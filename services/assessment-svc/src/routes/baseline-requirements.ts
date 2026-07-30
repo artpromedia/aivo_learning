@@ -291,6 +291,11 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
       };
       const learner = await loadLearner(db(), learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      // Route-level scope gate (defense-in-depth; the policy service enforces
+      // its own): requirement writes are parent-of-record / org-admin /
+      // service only — same-tenant enforced inside readAccessFor.
+      const writeAccess = await readAccessFor(db(), user, learner);
+      if (writeAccess !== "full") return reply.status(403).send({ error: "Access denied" });
 
       try {
         const result = await replaceRequirements(db(), {
@@ -300,6 +305,20 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
           startGate: body.startGate,
           allowParentWaiver: body.allowParentWaiver,
           request: req as any,
+        });
+        await emitAssessmentAudit({
+          db: db(),
+          request: req,
+          eventType: "BASELINE_REQUIREMENTS_REPLACED",
+          tenantId: learner.tenantId ?? null,
+          learnerId: learner.id,
+          resourceId: result.set.id,
+          details: {
+            version: result.set.version,
+            changed: result.changed,
+            requirementCount: result.requirements.length,
+            startGate: result.set.startGate,
+          },
         });
         return reply.send({
           learnerId: learner.id,
@@ -329,67 +348,122 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
 
   // ===================================================================
   // POST .../requirements/:requirementId/waive | /reinstate
+  //
+  // Registered as two LITERAL routes (not a `${action}` template loop): a
+  // computed path string is invisible to the route/parity/OpenAPI scanners,
+  // which reported the waive and reinstate endpoints as missing backends
+  // for the web client that calls them.
   // ===================================================================
-  for (const action of ["waive", "reinstate"] as const) {
-    app.post(
-      `/api/assessments/baseline/:learnerId/requirements/:requirementId/${action}`,
-      {
-        schema: {
-          tags: ["Baseline Readiness"],
-          security: [{ bearerAuth: [] }],
-          params: {
-            type: "object",
-            required: ["learnerId", "requirementId"],
-            properties: {
-              learnerId: { type: "string" },
-              requirementId: { type: "string" },
-            },
-          },
-          body: {
-            type: "object",
-            properties: { reason: { type: "string", maxLength: 500 } },
-            additionalProperties: false,
-          },
-        },
-        preHandler: authenticate,
+  const requirementActionSchema = {
+    tags: ["Baseline Readiness"],
+    security: [{ bearerAuth: [] }],
+    params: {
+      type: "object",
+      required: ["learnerId", "requirementId"],
+      properties: {
+        learnerId: { type: "string" },
+        requirementId: { type: "string" },
       },
-      async (req, reply) => {
-        const user = (req as any).user as AuthClaims;
-        const { learnerId, requirementId } = req.params as {
-          learnerId: string;
-          requirementId: string;
-        };
-        const { reason } = (req.body ?? {}) as { reason?: string };
-        const learner = await loadLearner(db(), learnerId);
-        if (!learner) return reply.status(404).send({ error: "Learner not found" });
-        if (!isUuid(requirementId)) {
-          return reply.status(400).send({ error: "Invalid requirementId" });
-        }
-        const role = String(user.role ?? "").toUpperCase();
-        if (role === "LEARNER") return reply.status(403).send({ error: "Access denied" });
+    },
+    body: {
+      type: "object",
+      properties: { reason: { type: "string", maxLength: 500 } },
+      additionalProperties: false,
+    },
+  } as const;
 
-        try {
-          const fn = action === "waive" ? waiveRequirement : reinstateRequirement;
-          const result = await fn(db(), {
-            learner,
-            actor: user,
-            requirementId,
-            reason: reason ?? null,
-            request: req as any,
-          });
-          return reply.send({
-            requirement: serializeRequirementRow(result.requirement),
-            readiness: result.readiness,
-          });
-        } catch (err: any) {
-          if (err?.statusCode && err.statusCode >= 400 && err.statusCode < 500) {
-            return reply.status(err.statusCode).send({ error: err.message });
-          }
-          throw err;
-        }
-      },
-    );
-  }
+  /** Shared body for the waive/reinstate handlers AFTER the route-level
+   *  auth + scope gates have passed (those stay inline in each registration
+   *  so the route boundary itself is auditable). */
+  const performRequirementAction = async (
+    action: "waive" | "reinstate",
+    input: { user: AuthClaims; learner: any; requirementId: string; reason: string | null; req: any; reply: any },
+  ) => {
+    const { user, learner, requirementId, reason, req, reply } = input;
+    try {
+      const fn = action === "waive" ? waiveRequirement : reinstateRequirement;
+      const result = await fn(db(), {
+        learner,
+        actor: user,
+        requirementId,
+        reason,
+        request: req,
+      });
+      await reply.send({
+        requirement: serializeRequirementRow(result.requirement),
+        readiness: result.readiness,
+      });
+      return true; // committed — the caller records the audit event
+    } catch (err: any) {
+      if (err?.statusCode && err.statusCode >= 400 && err.statusCode < 500) {
+        await reply.status(err.statusCode).send({ error: err.message });
+        return false; // refused — nothing happened, nothing to audit
+      }
+      throw err;
+    }
+  };
+
+  app.post(
+    "/api/assessments/baseline/:learnerId/requirements/:requirementId/waive",
+    { schema: requirementActionSchema, preHandler: authenticate },
+    async (req: any, reply: any) => {
+      const user = (req as any).user as AuthClaims;
+      const { learnerId, requirementId } = req.params as { learnerId: string; requirementId: string };
+      const { reason } = (req.body ?? {}) as { reason?: string };
+      const learner = await loadLearner(db(), learnerId);
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!isUuid(requirementId)) return reply.status(400).send({ error: "Invalid requirementId" });
+      // Scope gate: parent-of-record / org-admin / service only — same-tenant
+      // enforced inside readAccessFor (defense-in-depth; the policy service
+      // enforces its own).
+      const access = await readAccessFor(db(), user, learner);
+      if (access !== "full") return reply.status(403).send({ error: "Access denied" });
+      const committed = await performRequirementAction("waive", {
+        user, learner, requirementId, reason: reason ?? null, req, reply,
+      });
+      if (!committed) return;
+      await emitAssessmentAudit({
+        db: db(),
+        request: req,
+        eventType: "BASELINE_REQUIREMENT_WAIVED",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: requirementId,
+        details: { reason: reason ?? null },
+      });
+    },
+  );
+
+  app.post(
+    "/api/assessments/baseline/:learnerId/requirements/:requirementId/reinstate",
+    { schema: requirementActionSchema, preHandler: authenticate },
+    async (req: any, reply: any) => {
+      const user = (req as any).user as AuthClaims;
+      const { learnerId, requirementId } = req.params as { learnerId: string; requirementId: string };
+      const { reason } = (req.body ?? {}) as { reason?: string };
+      const learner = await loadLearner(db(), learnerId);
+      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!isUuid(requirementId)) return reply.status(400).send({ error: "Invalid requirementId" });
+      // Scope gate: parent-of-record / org-admin / service only — same-tenant
+      // enforced inside readAccessFor (defense-in-depth; the policy service
+      // enforces its own).
+      const access = await readAccessFor(db(), user, learner);
+      if (access !== "full") return reply.status(403).send({ error: "Access denied" });
+      const committed = await performRequirementAction("reinstate", {
+        user, learner, requirementId, reason: reason ?? null, req, reply,
+      });
+      if (!committed) return;
+      await emitAssessmentAudit({
+        db: db(),
+        request: req,
+        eventType: "BASELINE_REQUIREMENT_REINSTATED",
+        tenantId: learner.tenantId ?? null,
+        learnerId: learner.id,
+        resourceId: requirementId,
+        details: { reason: reason ?? null },
+      });
+    },
+  );
 
   // ===================================================================
   // GET /api/assessments/baseline/:learnerId/readiness

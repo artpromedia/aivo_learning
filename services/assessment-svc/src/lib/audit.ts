@@ -21,6 +21,11 @@ export type AssessmentAuditEventType =
   | "BASELINE_ASSESSMENT_STARTED"
   | "BASELINE_ASSESSMENT_PROGRESS"
   | "BASELINE_ASSESSMENT_COMPLETED"
+  // Care-team baseline readiness (ADR 0014): requirement-set replacement +
+  // parent/admin waiver lifecycle — child-record mutations, always audited.
+  | "BASELINE_REQUIREMENTS_REPLACED"
+  | "BASELINE_REQUIREMENT_WAIVED"
+  | "BASELINE_REQUIREMENT_REINSTATED"
   | "IEP_UPLOADED"
   | "IEP_EXTRACTED"
   | "IEP_SHARED_WITH_PARENT"

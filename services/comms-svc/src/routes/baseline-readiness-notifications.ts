@@ -35,7 +35,7 @@ import { sendEmail, isConfigured } from "../lib/postmark.js";
 import { emitCommsAudit } from "../lib/audit.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { pushToUser } from "../lib/device-tokens.js";
-import { authorized } from "./billing-notifications.js";
+import { matchesInternalServiceToken } from "@aivo/security";
 
 const logger = createLogger("comms-svc:baseline-readiness-notifications");
 
@@ -93,7 +93,13 @@ export function registerBaselineReadinessNotificationRoutes(
   app.post(
     "/api/comms/internal/baseline-readiness-event",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      if (!authorized(request)) return reply.status(401).send({ error: "Unauthorized" });
+      // Shared internal-service credential (x-internal-key): accepts both the
+      // TOKEN and KEY env names via the platform matcher, so a deployment
+      // that sets only INTERNAL_SERVICE_TOKEN doesn't silently 401 the
+      // assessment-svc outbox into infinite retries.
+      if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+        return reply.status(401).send({ error: "Unauthorized" });
+      }
       const body = (request.body as Record<string, unknown>) ?? {};
       const eventType = typeof body.eventType === "string" ? body.eventType : "";
       if (!eventType) return reply.code(400).send({ error: "eventType required" });
@@ -107,8 +113,18 @@ export function registerBaselineReadinessNotificationRoutes(
 
       const kind = readinessEventKind(eventType, payload);
       if (kind === "skip" || !learnerId) {
-        // Not a parent-notifiable transition (or unaddressable) — ack so the
-        // outbox retires the row.
+        // Not a parent-notifiable transition (or unaddressable). Record the
+        // skip durably BEFORE acking — the ack retires the upstream outbox
+        // row, so without a persisted trace a mis-classified event would
+        // vanish without any evidence it ever arrived.
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "BASELINE_READINESS_NOTIFICATION_SKIPPED",
+          tenantId: typeof body.tenantId === "string" ? body.tenantId : null,
+          userId: null,
+          details: { readinessEventType: eventType, learnerId: learnerId || null, idempotencyKey },
+        });
         return { ok: true, skipped: true };
       }
 

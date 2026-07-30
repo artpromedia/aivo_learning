@@ -2,26 +2,26 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 191,
+    "routes": 195,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 15,
-      "district_admin": 28,
+      "district_admin": 30,
       "internal": 1,
       "learner": 12,
       "org_admin": 5,
-      "parent": 41,
+      "parent": 43,
       "public": 43,
       "school_admin": 11,
       "staff": 8,
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 535,
-    "serviceWired": 366,
-    "nextLocal": 169,
+    "controls": 547,
+    "serviceWired": 373,
+    "nextLocal": 174,
     "unwired": 0,
-    "auditedNextLocalHandlers": 25
+    "auditedNextLocalHandlers": 29
   },
   "routes": [
     {
@@ -273,6 +273,18 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/district/baseline-policies",
+      "file": "apps/web/src/app/admin/district/baseline-policies/page.tsx",
+      "persona": "district_admin",
+      "controls": []
+    },
+    {
+      "route": "/admin/district/baseline-policies/[templateId]",
+      "file": "apps/web/src/app/admin/district/baseline-policies/[templateId]/page.tsx",
+      "persona": "district_admin",
+      "controls": []
     },
     {
       "route": "/admin/district/classrooms",
@@ -2798,6 +2810,27 @@
       ]
     },
     {
+      "route": "/onboarding/contributors",
+      "file": "apps/web/src/app/onboarding/contributors/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "inviteBaselineContributor",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors",
+          "auditWired": true
+        },
+        {
+          "name": "listTeamMembers",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/${encodeURIComponent(id)}/members",
+          "auditWired": null
+        }
+      ]
+    },
+    {
       "route": "/onboarding/create-pin",
       "file": "apps/web/src/app/onboarding/create-pin/page.tsx",
       "persona": "parent",
@@ -3536,10 +3569,73 @@
       ]
     },
     {
+      "route": "/parent/learners/[learnerId]/readiness",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/readiness/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
+        {
+          "name": "getBaselineReadinessHistory",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-readiness/history?limit=${encodeURIComponent(String(limit))}",
+          "auditWired": null
+        },
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "reinstateBaselineRequirement",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/requirements/${encodeURIComponent(requirementId)}/reinstate",
+          "auditWired": null
+        },
+        {
+          "name": "remindBaselineContributor",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors/${encodeURIComponent(requirementId)}/remind",
+          "auditWired": true
+        },
+        {
+          "name": "replaceBaselineContributor",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors/${encodeURIComponent(requirementId)}/replace",
+          "auditWired": true
+        },
+        {
+          "name": "waiveBaselineRequirement",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/requirements/${encodeURIComponent(requirementId)}/waive",
+          "auditWired": null
+        }
+      ]
+    },
+    {
       "route": "/parent/learners/[learnerId]/team",
       "file": "apps/web/src/app/parent/learners/[learnerId]/team/page.tsx",
       "persona": "parent",
       "controls": [
+        {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
         {
           "name": "getLearner",
           "wire": "service",
@@ -3581,6 +3677,13 @@
           "store": "services/family-svc",
           "path": "/api/learners/${encodeURIComponent(i.learnerId",
           "auditWired": null
+        },
+        {
+          "name": "updateBaselineContributorRequirement",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-contributors/${encodeURIComponent(requirementId)}",
+          "auditWired": true
         }
       ]
     },
@@ -4168,6 +4271,13 @@
       "file": "apps/web/src/app/parent/team/page.tsx",
       "persona": "parent",
       "controls": [
+        {
+          "name": "getBaselineReadiness",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline/${encodeURIComponent(learnerId)}/readiness",
+          "auditWired": null
+        },
         {
           "name": "listLearnersForParent",
           "wire": "service",
