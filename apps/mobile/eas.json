@@ -25,6 +25,9 @@
       "channel": "production",
       "autoIncrement": true,
       "distribution": "store",
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-16.4"
+      },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://app.aivolearning.com"
       }
