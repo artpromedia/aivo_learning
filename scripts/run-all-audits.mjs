@@ -70,6 +70,11 @@ export const GATES = [
   { key: "mobile:audit",           findings: ".sweep/findings-check-mobile-audit.json" },
   { key: "mobile:role-audit",      findings: ".sweep/findings-check-mobile-role-audit.json" },
   { key: "mobile:parity:strict",   findings: ".sweep/findings-check-mobile-parity-strict.json" },
+  // Phase 18 — route-intent CONTRACT audit (ADR 0015/0021): params preserved
+  // generically, destination consumption contracts + evidence, query-key
+  // declaration ⇄ consumption, global routes, aliases, CTA targets, mutating
+  // write parity + success guards, nav intent persistence.
+  { key: "route-intent:contract",  findings: ".sweep/findings-check-route-intent-contract.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
   { key: "adaptive:no-bypass",     findings: ".sweep/findings-check-adaptive-no-bypass.json" },
   { key: "platform-admin:no-fixtures", findings: ".sweep/findings-check-platform-admin-no-fixtures.json" },

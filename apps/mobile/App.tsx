@@ -392,10 +392,13 @@ function Shell() {
       }
       // One navigation carrying its own context: the pushed history entry owns
       // the intent (and the learner/tutor derived from it), so backing out of a
-      // deep link restores the previous entry's full context.
+      // deep link restores the previous entry's full context. A ?name carried
+      // by assessment/profile-review invitation links seeds the display title.
       navigate(intent.screen, {
         intent,
-        detail: intent.learnerContext ? { kind: "learner", id: intent.learnerContext, title: "" } : undefined,
+        detail: intent.learnerContext
+          ? { kind: "learner", id: intent.learnerContext, title: intent.query.name ?? "" }
+          : undefined,
         stageTutor: intent.params.tutorId ?? undefined,
       });
       return true;

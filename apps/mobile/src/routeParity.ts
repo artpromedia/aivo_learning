@@ -51,7 +51,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },
     // ?mode=homework re-enters the tutor stage in homework mode; the query is
     // preserved in the intent and consumed by TutorStage.
-    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "runId"] },
+    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode"] },
     stages: { mobileScreen: "tutors", component: "Tutors" },
     surfaces: { mobileScreen: "surfaces", component: "LearnerSurfaces" },
   },
@@ -202,10 +202,10 @@ export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileR
     teacher: { mobileScreen: "quizzes", component: "TeacherQuizzes" },
   },
   "accept-invite": {
-    parent: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token", "email"] },
-    caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token", "email"] },
-    teacher: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token", "email"] },
-    therapist: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token", "email"] },
+    parent: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
+    caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
+    teacher: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
+    therapist: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
   },
   "welcome/[token]": {
     parent: { mobileScreen: "accept-invite", component: "AcceptInvite" },
@@ -222,15 +222,15 @@ export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileR
   },
   // Care-team assessment invitation surface (web /assessment/[learnerId]?name=…).
   "assessment/[learnerId]": {
-    parent: { mobileScreen: "assessment", component: "Assessment", queryKeys: ["name"] },
-    caregiver: { mobileScreen: "assessment", component: "Assessment", queryKeys: ["name"] },
-    teacher: { mobileScreen: "assessment", component: "Assessment", queryKeys: ["name"] },
-    therapist: { mobileScreen: "assessment", component: "Assessment", queryKeys: ["name"] },
+    parent: { mobileScreen: "assessment", component: "Assessment" },
+    caregiver: { mobileScreen: "assessment", component: "Assessment" },
+    teacher: { mobileScreen: "assessment", component: "Assessment" },
+    therapist: { mobileScreen: "assessment", component: "Assessment" },
   },
   // Brain profile review (web /profile-review/[learnerId]?name=…) — the parent
   // watches/reviews the build on the BrainCloneWatch surface.
   "profile-review/[learnerId]": {
-    parent: { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch", queryKeys: ["name"] },
+    parent: { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
   },
 };
 

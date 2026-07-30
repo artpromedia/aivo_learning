@@ -63,7 +63,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     component: "TutorStage",
     consumes: ["tutorId"],
-    optionalQuery: ["mode", "runId"],
+    optionalQuery: ["mode"],
     fragments: [],
     subviews: [],
     evidence: ["stageTutor", "intent?.mode"],
@@ -111,7 +111,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     component: "BrainCloneWatch",
     consumes: ["learnerId"],
-    optionalQuery: ["name"],
+    optionalQuery: [],
     fragments: [],
     subviews: [],
     evidence: ["useApp("],
@@ -167,7 +167,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     component: "Assessment",
     consumes: ["learnerId"],
-    optionalQuery: ["name"],
+    optionalQuery: [],
     fragments: [],
     subviews: [],
     evidence: ["useApp("],
@@ -175,7 +175,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
   {
     component: "AcceptInvite",
     consumes: ["token"],
-    optionalQuery: ["token", "email"],
+    optionalQuery: ["token"],
     fragments: [],
     subviews: [],
     evidence: ["token"],

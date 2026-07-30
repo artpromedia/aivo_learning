@@ -68,6 +68,7 @@
     "mobile:audit": "node scripts/check-mobile-audit.mjs",
     "mobile:role-audit": "node scripts/check-mobile-role-audit.mjs",
     "mobile:parity:strict": "node scripts/check-mobile-parity-strict.mjs",
+    "route-intent:contract": "node scripts/check-route-intent-contract.mjs",
     "i18n:audit": "node scripts/i18n-audit.mjs",
     "mobile:i18n-consumption": "node scripts/check-mobile-i18n-consumption.mjs",
     "caregiver:scope-runtime": "node scripts/check-caregiver-scope.mjs",
