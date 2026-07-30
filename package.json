@@ -54,6 +54,7 @@
     "curriculum:state-claims": "node scripts/check-curriculum-state-claims.mjs",
     "route:audit": "node scripts/check-route-audit.mjs",
     "admin:separation": "node scripts/check-admin-separation.mjs",
+    "admin:platform-scope": "node scripts/check-admin-platform-scope.mjs",
     "rbac:audit": "node scripts/check-rbac-audit.mjs",
     "audit-trail:audit": "node scripts/check-audit-trail.mjs",
     "forms:audit": "node scripts/check-forms-audit.mjs",

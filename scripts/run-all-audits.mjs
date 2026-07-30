@@ -51,6 +51,10 @@ export const GATES = [
   { key: "curriculum:state-claims", findings: ".sweep/findings-check-curriculum-state-claims.json" },
   { key: "route:audit",            findings: ".sweep/findings-check-route-audit.json" },
   { key: "admin:separation",       findings: ".sweep/findings-admin-separation.json" },
+  // ADR 0015 / PE-01: every admin web route must carry a declared platform
+  // scope (rationale + owners + review date) — parity is never claimed by
+  // silently omitting the admin roles.
+  { key: "admin:platform-scope",   findings: ".sweep/findings-check-admin-platform-scope.json" },
   { key: "rbac:audit",             findings: ".sweep/findings-rbac-audit.json" },
   { key: "audit-trail:audit",      findings: ".sweep/findings-audit-trail.json" },
   { key: "forms:audit",            findings: ".sweep/findings-check-forms-audit.json" },
