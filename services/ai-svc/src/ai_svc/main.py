@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from ._observability import add_observability
 from .certification.verify import verify_agentic_boot
 from .routes.baseline_images import router as baseline_images_router
+from .routes.baseline_presentation import router as baseline_presentation_router
 from .routes.budget_admin import router as budget_admin_router
 from .routes.curriculum import router as curriculum_router
 from .routes.generate import router as generate_router
@@ -126,3 +127,4 @@ app.include_router(speech_buddy_router)
 app.include_router(speech_buddy_dsar_router)
 app.include_router(budget_admin_router)
 app.include_router(baseline_images_router)
+app.include_router(baseline_presentation_router)

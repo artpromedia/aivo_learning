@@ -36,6 +36,7 @@ __pycache__/
 *.egg-info/
 *.egg
 .venv/
+.venv-test/
 .coverage
 .pytest_cache/
 htmlcov/
