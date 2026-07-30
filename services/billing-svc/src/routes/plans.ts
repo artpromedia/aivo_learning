@@ -39,6 +39,9 @@ import {
   cancelStripeSubscriptionAtPeriodEnd,
   changeSubscriptionPlan,
   getPriceIdForPlan,
+  retrieveStripeSubscription,
+  stripeConfigured,
+  stripeUnixToDate,
   StripeNotConfiguredError,
 } from "../lib/stripe.js";
 import { enqueueFreeActivated } from "../lib/subscription-emails.js";
@@ -281,7 +284,47 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const user = (request as any).user as JWTPayload;
       if (!ensureBillingAccess(user, tenantId, reply)) return;
 
-      const row = await loadSubscriptionRow(db, tenantId);
+      let row = await loadSubscriptionRow(db, tenantId);
+      // Self-heal an implausible period end on STRIPE-MANAGED rows. Every
+      // self-serve paid plan bills monthly (billing-entitlements catalog), so
+      // a current_period_end more than ~70 days out (30-day trial + one month
+      // + slack) cannot come from Stripe — it is stale local data (a manual
+      // grant the checkout row inherited, or a missed webhook). Refresh once
+      // from Stripe and persist; after the heal the condition is false, so
+      // this never becomes a per-read Stripe call. Manual grants (no
+      // stripe_subscription_id) keep their own dates — those are honest.
+      const MAX_PLAUSIBLE_MONTHLY_PERIOD_MS = 70 * 24 * 60 * 60 * 1000;
+      if (
+        row?.stripeSubscriptionId &&
+        row.currentPeriodEnd instanceof Date &&
+        row.currentPeriodEnd.getTime() > Date.now() + MAX_PLAUSIBLE_MONTHLY_PERIOD_MS &&
+        stripeConfigured()
+      ) {
+        try {
+          const sub = await retrieveStripeSubscription(row.stripeSubscriptionId);
+          await db
+            .update(subscriptions)
+            .set({
+              stripeStatus: sub.status,
+              currentPeriodEnd: stripeUnixToDate(sub.current_period_end),
+              trialEndsAt: stripeUnixToDate(sub.trial_end),
+              cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+              updatedAt: new Date(),
+            })
+            .where(eq(subscriptions.id, row.id));
+          row = await loadSubscriptionRow(db, tenantId);
+          request.log.warn(
+            { tenantId, subscriptionId: row?.stripeSubscriptionId },
+            "billing: healed implausible current_period_end from Stripe",
+          );
+        } catch (err) {
+          // Reads never fail on a heal attempt — serve the stored row.
+          request.log.warn(
+            { tenantId, err: err instanceof Error ? err.message : String(err) },
+            "billing: period-end self-heal failed; serving stored row",
+          );
+        }
+      }
       if (!row) {
         // No row in DB → the tenant is on the Free plan. Absence of a
         // subscription record IS the Free tier (Sage + Nova, 60 pooled
@@ -505,25 +548,44 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       if (!ensureBillingAccess(user, tenantId, reply)) return;
       const row = await loadSubscriptionRow(db, tenantId);
       if (!row) return (reply as any).code(404).send({ error: "No active subscription" });
+      // Persist the AUTHORITATIVE state Stripe returns from the very update we
+      // just made — never only flip the local flag. The old behavior left a
+      // stale current_period_end on the row (e.g. a 365-day manual grant date,
+      // or a missed webhook), and the "keeps access until {date}" banner then
+      // showed a far-future date for a monthly subscription.
+      let refreshed: Record<string, unknown> = {};
       if (row.stripeSubscriptionId) {
         try {
-          await cancelStripeSubscriptionAtPeriodEnd(row.stripeSubscriptionId, true);
+          const sub = await cancelStripeSubscriptionAtPeriodEnd(row.stripeSubscriptionId, true);
+          refreshed = {
+            stripeStatus: sub.status,
+            currentPeriodEnd: stripeUnixToDate(sub.current_period_end),
+            trialEndsAt: stripeUnixToDate(sub.trial_end),
+            cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+          };
         } catch (err) {
           return handleStripeError(err, reply);
         }
       }
       await db
         .update(subscriptions)
-        .set({ cancelAtPeriodEnd: true, canceledAt: new Date(), updatedAt: new Date() })
+        .set({ cancelAtPeriodEnd: true, canceledAt: new Date(), updatedAt: new Date(), ...refreshed })
         .where(eq(subscriptions.id, row.id));
+      const effectivePeriodEnd =
+        (refreshed.currentPeriodEnd as Date | null | undefined) ?? row.currentPeriodEnd ?? null;
       await emitBillingAudit(db, auditLog, {
         eventType: "billing.subscription.cancel_scheduled",
         tenantId,
         userId: user.sub,
         resourceId: row.stripeSubscriptionId ?? row.id,
-        details: { currentPeriodEnd: row.currentPeriodEnd?.toISOString?.() ?? null },
+        details: { currentPeriodEnd: effectivePeriodEnd?.toISOString?.() ?? null },
       });
-      return { status: "cancelled", tenantId, cancelAtPeriodEnd: true };
+      return {
+        status: "cancelled",
+        tenantId,
+        cancelAtPeriodEnd: true,
+        currentPeriodEnd: effectivePeriodEnd?.toISOString?.() ?? null,
+      };
     },
   );
 
@@ -538,14 +600,21 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       if (!row?.stripeSubscriptionId)
         return reply.code(404).send({ error: "No active subscription" });
       if (!row.cancelAtPeriodEnd) return { status: "active", tenantId, cancelAtPeriodEnd: false };
+      let refreshed: Record<string, unknown> = {};
       try {
-        await cancelStripeSubscriptionAtPeriodEnd(row.stripeSubscriptionId, false);
+        const sub = await cancelStripeSubscriptionAtPeriodEnd(row.stripeSubscriptionId, false);
+        // Same authoritative-state refresh as the cancel route.
+        refreshed = {
+          stripeStatus: sub.status,
+          currentPeriodEnd: stripeUnixToDate(sub.current_period_end),
+          trialEndsAt: stripeUnixToDate(sub.trial_end),
+        };
       } catch (err) {
         return handleStripeError(err, reply);
       }
       await db
         .update(subscriptions)
-        .set({ cancelAtPeriodEnd: false, canceledAt: null, updatedAt: new Date() })
+        .set({ cancelAtPeriodEnd: false, canceledAt: null, updatedAt: new Date(), ...refreshed })
         .where(eq(subscriptions.id, row.id));
       await emitBillingAudit(db, auditLog, {
         eventType: "billing.subscription.resumed",
