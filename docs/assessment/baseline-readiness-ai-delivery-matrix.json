@@ -277,8 +277,11 @@
       "e2e": "real-service Playwright lane (assessment+family+data-governance booted via buildApp on real Postgres)"
     },
     "notes": [
-      "AIVO_LESSON_SCRIPT_MODE and AIVO_BASELINE_ITEM_MODE llm modes are certification-gated at boot; no certified scorecard is fabricated \u2014 production defaults stay authored_only / reviewed_bank until a real eval run seals one.",
-      "E2E scenarios 7/19/20/21 and 29-33/35-41 are covered by the app/service suites named in e2e/tests/baseline-readiness.e2e.spec.ts's delegated-coverage footer."
+      "AIVO_LESSON_SCRIPT_MODE and AIVO_BASELINE_ITEM_MODE llm modes are certification-gated at boot; no certified scorecard is fabricated. The REAL eval harnesses + sealers now exist (services/learning-svc/evals, services/ai-svc/tests/baseline_presentation_eval, .github/workflows/content-certification.yml, docs/quality/content-certification.md); certification requires a live run with provider keys + SEAL=1 + a digest-pinned image binding. Production defaults stay authored_only / reviewed_bank until then.",
+      "E2E scenarios 7/19/20/21 and 29-33/35-41 are covered by the app/service suites named in e2e/tests/baseline-readiness.e2e.spec.ts's delegated-coverage footer.",
+      "S27/S28 run LIVE in the e2e lane: the real Python brain-svc (uvicorn) parks on canonical readiness with PII-safe blocker codes and the clone route cannot bypass consent/readiness; the real assessment outbox drain delivers parent notifications through comms-svc's actual consumer (16/16 from a wiped database).",
+      "Step-up tokens on org policy mutations are single-use (shared consumed_step_up_jtis ledger; replay => 401 STEP_UP_REPLAYED).",
+      "Virgin-database first test runs are green: migrations serialize under a cross-process advisory lock and learning/family test scripts migrate before their parallel suites."
     ]
   }
 }

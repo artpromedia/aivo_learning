@@ -105,7 +105,10 @@
     "agent:eval:verify": "node scripts/ci/verify-agent-scorecard.mjs",
     "agent:eval:verify:test": "node --test scripts/ci/__tests__/verify-agent-scorecard.test.mjs",
     "lesson:eval:verify": "node scripts/ci/verify-lesson-scorecard.mjs",
-    "assessment:eval:verify": "node scripts/ci/verify-assessment-scorecard.mjs"
+    "assessment:eval:verify": "node scripts/ci/verify-assessment-scorecard.mjs",
+    "lesson:eval": "pnpm --filter @aivo/learning-svc lesson:eval",
+    "lesson:eval:test": "pnpm --filter @aivo/learning-svc lesson:eval:test",
+    "assessment:eval": "cd services/ai-svc && python3 -m pytest tests/baseline_presentation_eval -q -rA"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

@@ -1,0 +1,144 @@
+/**
+ * Generated-lesson eval runner (ADR 0014 Decision 6).
+ *
+ * Drives every corpus cell through the REAL production orchestration —
+ * resolveLeveledTemplate from src/services/lesson-script-generator.ts — with
+ * two injections and nothing else:
+ *
+ *   1. an in-memory ScriptStore (no DB; every run is a cold cache), and
+ *   2. a RECORDING wrapper around the generate function, so the raw ai-svc
+ *      response (content + quality gate log) is captured even when the
+ *      orchestration returns a typed failure. The wrapper never alters the
+ *      call: request building (subject/topic "(skill X)" suffix/contentType
+ *      LESSON_SHELL/brain_context) stays exactly the production code path —
+ *      the prompt is ai-svc's, never forked here.
+ *
+ * In live mode the generate function is the real generateLessonContent
+ * (HTTP → ai-svc POST /api/ai/generate, X-Internal-Auth), imported by the
+ * CLI only after AI_SVC_URL + INTERNAL_AI_TOKEN are verified present. In
+ * --dry-run it is the deterministic fake (fake-generator.ts).
+ *
+ * Fail-closed: an unreachable ai-svc in live mode is an EvalRunError, never
+ * a silent skip — a certification run that could not reach the model proves
+ * nothing and must say so loudly.
+ */
+import {
+  resolveLeveledTemplate,
+  type LeveledCell,
+  type ResolveLeveledOutcome,
+  type ScriptStore,
+} from "../src/services/lesson-script-generator.js";
+import type { Corpus, EvalCell } from "./corpus.js";
+
+/** The generate request resolveLeveledTemplate builds from a cell. */
+export interface GenerateParams {
+  subject: string;
+  topic: string;
+  gradeTarget: string;
+  deliveryLevel: string;
+  functioningLevel: string;
+  brainContext: Record<string, unknown>;
+  contentType?: string;
+  currentMastery?: number;
+  masteryTrend?: string;
+}
+
+/** The ai-svc /api/ai/generate response shape (content-generator.ts). */
+export interface GenerateResult {
+  content: string;
+  model: string;
+  promptTokens: number;
+  completionTokens: number;
+  qualityScore: number;
+  qualityGatePassed: boolean;
+  qualityGateLog: Record<string, unknown>;
+}
+
+export type GenerateFn = (params: GenerateParams) => Promise<GenerateResult>;
+
+export interface CellRunResult {
+  cell: EvalCell;
+  outcome: ResolveLeveledOutcome;
+  /** Raw generation capture — present even for typed failures. */
+  captured: GenerateResult | null;
+  /** Infra error detail when the generate call itself threw. */
+  error?: string;
+}
+
+export class EvalRunError extends Error {}
+
+const SILENT_LOG = { warn: () => {}, info: () => {} };
+
+function memoryStore(): ScriptStore {
+  let n = 0;
+  return {
+    loadActive: async () => null,
+    save: async () => {
+      n += 1;
+      return { id: `eval-run-${n}` };
+    },
+  };
+}
+
+export async function runCell(cell: EvalCell, generate: GenerateFn): Promise<CellRunResult> {
+  let captured: GenerateResult | null = null;
+  let error: string | undefined;
+  const recording = async (params: GenerateParams): Promise<GenerateResult> => {
+    try {
+      const result = await generate(params);
+      captured = result;
+      return result;
+    } catch (err) {
+      error = String(err);
+      throw err;
+    }
+  };
+  const outcome = await resolveLeveledTemplate(
+    memoryStore(),
+    cell as LeveledCell,
+    SILENT_LOG,
+    recording as never,
+  );
+  const result: CellRunResult = { cell, outcome, captured };
+  if (error !== undefined) result.error = error;
+  return result;
+}
+
+export interface RunCorpusOptions {
+  generate: GenerateFn;
+  /** live-http = real ai-svc over HTTP; dry-run = the built-in fake. */
+  executionMode: "live-http" | "dry-run";
+  onProgress?: (done: number, total: number, cellId: string) => void;
+}
+
+export async function runCorpus(corpus: Corpus, opts: RunCorpusOptions): Promise<CellRunResult[]> {
+  // The orchestration refuses to generate in authored_only mode; the eval
+  // measures the generation path, so pin the mode for THIS process only.
+  process.env.AIVO_LESSON_SCRIPT_MODE = "llm_required";
+  delete process.env.AIVO_FEATURE_GENERATED_LESSONS;
+
+  const cells = [...corpus.cells, ...corpus.adversarial];
+  const results: CellRunResult[] = [];
+  let done = 0;
+  for (const cell of cells) {
+    const result = await runCell(cell, opts.generate);
+    // Fail-closed: an infra failure (ai-svc unreachable / HTTP error) in a
+    // live run invalidates the whole run — nothing was measured for that
+    // cell and a certification must never quietly shrink its corpus.
+    if (
+      opts.executionMode === "live-http" &&
+      result.captured === null &&
+      result.outcome.outcome === "failed" &&
+      result.outcome.reason === "ai_unreachable"
+    ) {
+      throw new EvalRunError(
+        `ai-svc unreachable for cell ${cell.cellId}: ${result.error ?? result.outcome.detail ?? "unknown"} — ` +
+          "a certification run cannot proceed with an unreachable model path",
+      );
+    }
+    results.push(result);
+    done += 1;
+    opts.onProgress?.(done, cells.length, cell.cellId);
+  }
+  return results;
+}
