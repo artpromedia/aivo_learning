@@ -847,13 +847,29 @@ test.describe("baseline readiness — real services", () => {
        FROM adaptive_event_outbox WHERE learner_id = $1 AND source_service = 'assessment-svc'`,
       [fam.learnerId],
     );
-    const rows = all.filter((r: any) => READINESS_EVENTS.includes(r.event_type));
-    const types = rows.map((r: any) => r.event_type);
-    for (const wanted of READINESS_EVENTS) expect(types).toContain(wanted);
-    for (const row of rows) {
-      expect(row.audience).toBe("brain-svc");
+    const readinessRows = all.filter((r: any) => READINESS_EVENTS.includes(r.event_type));
+    // Two audiences by design (ADR 0014 + design doc 11): every readiness
+    // event reaches brain-svc's recheck route; parent-notifiable events
+    // (readiness_changed / canonical_completed) are ALSO addressed to
+    // comms-svc's notification consumer. No other audience may appear.
+    const brainRows = readinessRows.filter((r: any) => r.audience === "brain-svc");
+    const commsRows = readinessRows.filter((r: any) => r.audience === "comms-svc");
+    expect(readinessRows.length).toBe(brainRows.length + commsRows.length);
+    const brainTypes = brainRows.map((r: any) => r.event_type);
+    for (const wanted of READINESS_EVENTS) expect(brainTypes).toContain(wanted);
+    for (const row of brainRows) {
       expect(row.target_path).toBe("/api/brain/internal/readiness-recheck");
     }
+    const commsTypes = commsRows.map((r: any) => r.event_type);
+    expect(commsTypes).toContain("baseline.readiness_changed");
+    expect(commsTypes).toContain("assessment.canonical_completed");
+    for (const row of commsRows) {
+      expect(["baseline.readiness_changed", "assessment.canonical_completed"]).toContain(
+        row.event_type,
+      );
+      expect(row.target_path).toBe("/api/comms/internal/baseline-readiness-event");
+    }
+    const rows = brainRows;
     const readinessChanged = rows.find((r: any) => r.event_type === "baseline.readiness_changed");
     expect(readinessChanged.payload.learnerId).toBe(fam.learnerId);
     expect(typeof readinessChanged.payload.canStart).toBe("boolean");

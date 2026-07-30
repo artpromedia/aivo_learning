@@ -61,6 +61,8 @@ export const BASELINE_PREREQ_ERROR = "baseline_prerequisites_incomplete";
  * re-evaluate immediately instead of waiting on the polling cadence.
  */
 export const BRAIN_READINESS_RECHECK_PATH = "/api/brain/internal/readiness-recheck";
+/** comms-svc's internal consumer for readiness parent notifications (design doc 11). */
+export const COMMS_READINESS_EVENT_PATH = "/api/comms/internal/baseline-readiness-event";
 const SOURCE_SERVICE = "assessment-svc";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1477,6 +1479,24 @@ export async function enqueueReadinessChanged(
     targetPath: BRAIN_READINESS_RECHECK_PATH,
     idempotencyKey: `readiness:${input.learner.id}:${input.snapshot.snapshotHash}`,
   });
+  // Second audience (design doc 11): comms turns readiness transitions into
+  // parent notifications ("can start today" / "needs your decision"). Same
+  // payload, comms-keyed idempotency so both deliveries retire independently.
+  await enqueueAdaptiveEvent(tx, {
+    tenantId: input.learner.tenantId,
+    learnerId: input.learner.id,
+    eventType: EVENTS.BASELINE_READINESS_CHANGED,
+    aggregateType: "baseline_readiness",
+    aggregateId: input.readiness.requirementSetId,
+    payload: readinessChangedPayload(input.readiness, input.snapshot.id) as unknown as Record<
+      string,
+      unknown
+    >,
+    sourceService: SOURCE_SERVICE,
+    audience: "comms-svc",
+    targetPath: COMMS_READINESS_EVENT_PATH,
+    idempotencyKey: `readiness:${input.learner.id}:${input.snapshot.snapshotHash}:comms`,
+  });
 }
 
 export interface RecomputeResult {
@@ -1599,6 +1619,20 @@ export async function announceCanonicalCompletion(
     audience: "brain-svc",
     targetPath: BRAIN_READINESS_RECHECK_PATH,
     idempotencyKey: `canonical:${input.canonicalSourceType}:${input.canonicalSourceId}`,
+  });
+  // Second audience (design doc 11): requirement-grade completions earn the
+  // parent a "confirmed — counted" notification via comms.
+  await enqueueAdaptiveEvent(db, {
+    tenantId: input.learner.tenantId,
+    learnerId: input.learner.id,
+    eventType: EVENTS.ASSESSMENT_CANONICAL_COMPLETED,
+    aggregateType: "assessment_evidence",
+    aggregateId: input.canonicalSourceId,
+    payload: payload as unknown as Record<string, unknown>,
+    sourceService: SOURCE_SERVICE,
+    audience: "comms-svc",
+    targetPath: COMMS_READINESS_EVENT_PATH,
+    idempotencyKey: `canonical:${input.canonicalSourceType}:${input.canonicalSourceId}:comms`,
   });
 
   return recomputeReadiness(db, {

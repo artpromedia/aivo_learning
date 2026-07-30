@@ -155,11 +155,12 @@ async function start() {
   await bootstrapOpsAlerts({ service: "assessment-svc", app, beforeExit: () => app.close() });
 
   // Care-team readiness outbox drain (ADR 0014): deliver baseline.* /
-  // assessment.* events to brain-svc's internal readiness-recheck route with
-  // service auth, bounded retry, and dead-letter — fleet-safe via the shared
-  // advisory-lock scheduler (same pattern as learning-svc). Only started
-  // when BRAIN_SVC_URL is configured; the rows stay durably queued otherwise.
-  if (process.env.NODE_ENV !== "test" && process.env.BRAIN_SVC_URL) {
+  // assessment.* events to brain-svc's internal readiness-recheck route and
+  // comms-svc's parent-notification route with service auth, bounded retry,
+  // and dead-letter — fleet-safe via the shared advisory-lock scheduler
+  // (same pattern as learning-svc). Started when EITHER downstream is
+  // configured; rows for an unconfigured audience stay durably queued.
+  if (process.env.NODE_ENV !== "test" && (process.env.BRAIN_SVC_URL || process.env.COMMS_SVC_URL)) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const dbAny = db as any;
     const outboxHandle = startSafeCron({

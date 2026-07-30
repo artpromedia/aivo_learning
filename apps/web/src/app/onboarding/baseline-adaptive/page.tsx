@@ -238,6 +238,7 @@ export default function AdaptiveBaselinePage() {
       choiceId,
       Math.max(0, Date.now() - shownAt.current),
       inRetest.current,
+      item.servedItemId,
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
@@ -257,6 +258,7 @@ export default function AdaptiveBaselinePage() {
       item.servedActivityId,
       Math.max(0, Date.now() - shownAt.current),
       inRetest.current,
+      item.servedItemId,
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {

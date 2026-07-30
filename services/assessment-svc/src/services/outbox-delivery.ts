@@ -50,6 +50,47 @@ export async function deliverAssessmentOutboxRow(
       };
     }
   }
+  // comms-svc audience (ADR 0014, design doc 11): parent notifications for
+  // readiness transitions. comms authenticates internal calls with
+  // x-internal-key (INTERNAL_SERVICE_KEY), unlike brain's x-service-token.
+  if (row.audience === "comms-svc") {
+    const commsUrl = process.env.COMMS_SVC_URL;
+    if (!commsUrl) {
+      // Deployment without comms wiring: keep the row pending — it delivers
+      // once the URL is configured.
+      return { ok: false, error: "comms_svc_url_unset", retryable: true };
+    }
+    if (!row.targetPath) {
+      return { ok: false, error: "missing_target_path", retryable: false };
+    }
+    const key = process.env.INTERNAL_SERVICE_KEY;
+    if (!key) {
+      return { ok: false, error: "internal_service_key_unset", retryable: true };
+    }
+    try {
+      const res = await fetch(`${commsUrl}${row.targetPath}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-internal-key": key },
+        body: JSON.stringify({
+          eventType: row.eventType,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          idempotencyKey: row.idempotencyKey,
+          payload: row.payload,
+        }),
+      });
+      if (!res.ok) {
+        return { ok: false, error: `comms_http_${res.status}`, retryable: true };
+      }
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        retryable: true,
+      };
+    }
+  }
   if (row.audience !== "brain-svc") {
     // No other audience is produced by this service; an unknown one is a
     // producer bug, not a transient fault — dead-letter it for inspection.

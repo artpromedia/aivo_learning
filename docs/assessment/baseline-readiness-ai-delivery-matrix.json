@@ -210,33 +210,75 @@
       "id": "DEF-20",
       "summary": "Overlapping web team and assessment experiences with inconsistent capabilities",
       "evidence": "apps/web/src/app/parent/learners/[learnerId]/team/page.tsx (Hub A) vs apps/web/src/components/parent/views/TeamView.tsx (Hub B); AssessmentRunner vs RoleAssessmentRunner",
-      "resolution": "Shared MemberRow contract + requirement column on both hubs; RoleAssessmentRunner is the single submission engine (review→attest→submit); legacy runner path repointed",
+      "resolution": "Shared MemberRow contract + requirement column on both hubs; RoleAssessmentRunner is the single submission engine (review\u2192attest\u2192submit); legacy runner path repointed",
       "regressionTest": "apps/web/src/components/parent/__tests__/care-team-requirements.test.tsx",
       "status": "implemented"
     }
   ],
   "modes": {
     "AIVO_BASELINE_ITEM_MODE": {
-      "values": ["llm_required", "llm_preferred", "reviewed_bank"],
+      "values": [
+        "llm_required",
+        "llm_preferred",
+        "reviewed_bank"
+      ],
       "default": "reviewed_bank",
       "productionGate": "llm_required requires a sealed assessment-generation certification artifact",
-      "exemptions": ["PRE_SYMBOLIC observational mode", "adult structured instruments"]
+      "exemptions": [
+        "PRE_SYMBOLIC observational mode",
+        "adult structured instruments"
+      ]
     },
     "AIVO_LESSON_SCRIPT_MODE": {
-      "values": ["llm_required", "llm_preferred", "authored_only"],
+      "values": [
+        "llm_required",
+        "llm_preferred",
+        "authored_only"
+      ],
       "default": "authored_only",
       "productionGate": "llm modes require a sealed generated-lesson certification scorecard bound to model policy + prompt version + schema version + image digest",
       "rollback": "authored_only"
     }
   },
   "events": [
-    "relationship.invited", "relationship.accepted", "relationship.declined",
-    "relationship.expired", "relationship.suspended", "relationship.reactivated",
+    "relationship.invited",
+    "relationship.accepted",
+    "relationship.declined",
+    "relationship.expired",
+    "relationship.suspended",
+    "relationship.reactivated",
     "relationship.revoked",
-    "assessment.draft_saved", "assessment.submitted", "assessment.sync_pending",
-    "assessment.sync_failed", "assessment.canonical_completed", "assessment.invalidated",
-    "baseline.requirements_changed", "baseline.readiness_changed",
-    "baseline.started", "baseline.finalized",
-    "assessment.item.source_served", "lesson.source_served"
-  ]
+    "assessment.draft_saved",
+    "assessment.submitted",
+    "assessment.sync_pending",
+    "assessment.sync_failed",
+    "assessment.canonical_completed",
+    "assessment.invalidated",
+    "baseline.requirements_changed",
+    "baseline.readiness_changed",
+    "baseline.started",
+    "baseline.finalized",
+    "assessment.item.source_served",
+    "lesson.source_served"
+  ],
+  "verification": {
+    "verifiedAt": "2026-07-30",
+    "suites": {
+      "assessment-svc": "node:test full suite (real Postgres 16, frozen bank imported)",
+      "learning-svc": "node:test full suite (real Postgres 16)",
+      "family-svc": "node:test full suite",
+      "data-governance-svc": "vitest + node:test (durable consent on real Postgres)",
+      "brain-svc": "pytest + ruff + mypy",
+      "ai-svc": "pytest + ruff + mypy",
+      "comms-svc": "node:test full suite",
+      "web": "vitest full suite + next build + tsc",
+      "mobile": "node:test + jest-expo + tsc",
+      "platform-admin": "vitest + build",
+      "e2e": "real-service Playwright lane (assessment+family+data-governance booted via buildApp on real Postgres)"
+    },
+    "notes": [
+      "AIVO_LESSON_SCRIPT_MODE and AIVO_BASELINE_ITEM_MODE llm modes are certification-gated at boot; no certified scorecard is fabricated \u2014 production defaults stay authored_only / reviewed_bank until a real eval run seals one.",
+      "E2E scenarios 7/19/20/21 and 29-33/35-41 are covered by the app/service suites named in e2e/tests/baseline-readiness.e2e.spec.ts's delegated-coverage footer."
+    ]
+  }
 }

@@ -38,6 +38,14 @@ export interface RenderItem {
   surface: string;
   modalities: string[];
   lightReading: boolean;
+  /**
+   * Frozen generated-item instance id (ADR 0014). Present on every item the
+   * server serves through the presentation pipeline; /respond REQUIRES it to
+   * be echoed back for those sessions (stale/modified items are rejected).
+   */
+  servedItemId?: string;
+  /** Honest serving label: llm_generated | reviewed_bank | reviewed_bank_fallback | observational. */
+  sourceMode?: string;
 }
 export interface StartBaselineResult {
   sessionId: string;
@@ -134,13 +142,22 @@ export const respondAdaptiveBaseline = (
   responseTimeMs?: number,
   /** MUST be true when answering an item served in the supported_retest phase. */
   supported?: boolean,
+  /** Echo of RenderItem.servedItemId — REQUIRED for instance-tracked sessions (ADR 0014). */
+  servedItemId?: string,
 ) =>
   viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
     {
       method: "POST",
-      body: { sessionId, servedActivityId, response, responseTimeMs, ...(supported ? { supported: true } : {}) },
+      body: {
+        sessionId,
+        servedActivityId,
+        response,
+        responseTimeMs,
+        ...(supported ? { supported: true } : {}),
+        ...(servedItemId ? { servedItemId } : {}),
+      },
     },
     (w) => w,
     () => unavailable<RespondBaselineResult>(),
@@ -154,13 +171,22 @@ export const skipAdaptiveBaselineItem = (
   responseTimeMs?: number,
   /** MUST be true when skipping an item served in the supported_retest phase. */
   supported?: boolean,
+  /** Echo of RenderItem.servedItemId — REQUIRED for instance-tracked sessions (ADR 0014). */
+  servedItemId?: string,
 ) =>
   viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
     {
       method: "POST",
-      body: { sessionId, servedActivityId, skipped: true, responseTimeMs, ...(supported ? { supported: true } : {}) },
+      body: {
+        sessionId,
+        servedActivityId,
+        skipped: true,
+        responseTimeMs,
+        ...(supported ? { supported: true } : {}),
+        ...(servedItemId ? { servedItemId } : {}),
+      },
     },
     (w) => w,
     () => unavailable<RespondBaselineResult>(),

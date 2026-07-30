@@ -957,6 +957,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       renderProfile: adaptation.renderProfile,
       shellState: pickShellState(shellState),
       usage,
+      // Honest serve provenance (ADR 0014): the client renders truthful
+      // source labels from these — never from template-id heuristics. No
+      // model names reach learner UI (contentModel deliberately omitted).
+      contentSource: provenance.contentSource,
+      generationMode: provenance.generationMode,
+      ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
     });
   });
 
@@ -1613,7 +1619,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         request.log.warn({ event: "lesson_shell.engagement_failed", err: String(err) }, "engagement rollup failed (non-fatal)");
       }
 
-      // 6. one-payload session summary for every adult dashboard.
+      // 6. one-payload session summary for every adult dashboard. Carries the
+      // serve provenance (ADR 0014) so adult "Why this lesson?" surfaces
+      // render the truthful source label without a second query.
       await db
         .insert(lessonSessionSummaries)
         .values({
@@ -1624,7 +1632,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           subject: row.subject,
           skillCode: shellData.lesson.skillCode,
           completed: true,
-          summary,
+          summary: {
+            ...summary,
+            ...(row.contentSource ? { contentSource: row.contentSource } : {}),
+            ...(row.generationMode ? { generationMode: row.generationMode } : {}),
+            ...(row.fallbackReason ? { fallbackReason: row.fallbackReason } : {}),
+          },
         })
         .onConflictDoNothing();
       request.log.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");

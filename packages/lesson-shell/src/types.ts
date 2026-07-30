@@ -377,6 +377,15 @@ export interface PrepareLessonResponse {
   resume?: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
   /** Learner-safe context for system-state screens (e.g. reset day for weekly limit). */
   stateContext?: Record<string, string | number | null>;
+  // ---- Honest serve provenance (ADR 0014). Clients render truthful source
+  // labels from these — never from template-id heuristics. Model names are
+  // deliberately NOT part of this contract (never shown in learner UI).
+  /** generated | generated_reviewed | authored | authored_fallback | observational */
+  contentSource?: string;
+  /** AIVO_LESSON_SCRIPT_MODE in force at serve. */
+  generationMode?: string;
+  /** Present iff contentSource = authored_fallback — the typed reason, never silent. */
+  fallbackReason?: string;
 }
 
 export const ANSWER_RESULTS = ["correct", "incorrect", "support", "accepted"] as const;
