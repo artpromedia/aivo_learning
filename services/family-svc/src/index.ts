@@ -137,15 +137,15 @@ async function start() {
   // this throws (and the pod crash-loops visibly) when NATS is unreachable.
   await assertRealtimeBusReady();
 
-  await app.listen({ port: PORT, host: "0.0.0.0" });
-  logger.info(`Family service listening on port ${PORT}`);
-
   // Care-team relationship outbox drain (ADR 0014 Decision 4): deliver
   // relationship.* lifecycle events to assessment-svc's internal
   // relationship-event route with service auth, bounded retry, and
   // dead-letter — fleet-safe via the shared advisory-lock scheduler (same
   // pattern as assessment-svc/learning-svc). Only started when
   // ASSESSMENT_SVC_URL is configured; rows stay durably queued otherwise.
+  // MUST be wired BEFORE app.listen(): Fastify rejects addHook("onClose")
+  // on a listening instance, and this block only runs where the env var is
+  // set (staging/prod) — a post-listen hook here crash-loops the pod.
   if (process.env.NODE_ENV !== "test" && process.env.ASSESSMENT_SVC_URL) {
     const { drainAdaptiveOutboxOnce } = await import("@aivo/db");
     const { createDrizzleAdvisoryLock, createDrizzleLedger, startSafeCron } = await import(
@@ -175,6 +175,9 @@ async function start() {
     });
     app.addHook("onClose", async () => outboxHandle.stop());
   }
+
+  await app.listen({ port: PORT, host: "0.0.0.0" });
+  logger.info(`Family service listening on port ${PORT}`);
 
   // Curriculum parse-job sweep (ADR 0013): the durable queue's safety net.
   // Uploads kick a parse inline, but a crashed pod / transient ai-svc outage
