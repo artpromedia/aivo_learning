@@ -31,6 +31,8 @@ import { registerLearnerProfileRoutes } from "./routes/learner-profile.js";
 import { registerLearnerAdaptiveProfileRoutes } from "./routes/learner-adaptive-profile.js";
 import { registerBaselineRunRoutes } from "./routes/baseline-run.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
+import { registerBaselinePolicyTemplateRoutes } from "./routes/baseline-policy-templates.js";
+import { verifyAssessmentScorecardBoot } from "./services/baseline-item-mode.js";
 import { registerSensoryProfileRoutes } from "./routes/sensory-profile.js";
 import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-preferences.js";
 
@@ -121,6 +123,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerLearnerAdaptiveProfileRoutes(app);
   await registerBaselineRunRoutes(app);
   await registerBaselineRequirementRoutes(app);
+  await registerBaselinePolicyTemplateRoutes(app);
   await registerSensoryProfileRoutes(app);
   await registerAccessibilityPreferencesRoutes(app);
 
@@ -140,6 +143,11 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
 async function start() {
   // Typed env contract — throws BootEnvError (fatal) in production/staging.
   assertBootEnv(bootEnvContract);
+
+  // AIVO_BASELINE_ITEM_MODE + certification gate (ADR 0014 Decision 5):
+  // unknown mode or an uncertified llm mode refuses to boot in
+  // production/staging; dev logs and forces reviewed_bank in-process.
+  verifyAssessmentScorecardBoot(process.env, undefined, (msg) => logger.warn(msg));
 
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);

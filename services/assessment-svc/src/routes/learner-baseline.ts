@@ -39,6 +39,8 @@ import {
   persistReadinessSnapshot,
   BASELINE_PREREQ_ERROR,
 } from "../services/baseline-readiness.js";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { baselineReadinessBlockedTotal } from "../lib/metrics.js";
 import {
   fetchCurriculumContext,
   resolveCurriculumContextsBySubject,
@@ -628,6 +630,9 @@ async function enforceLegacyReadinessGate(
       : !ctx.readiness.canFinalize; // finalize is ALWAYS strict
   if (!blocked) return false;
 
+  for (const b of ctx.readiness.blockers) {
+    baselineReadinessBlockedTotal.increment(1, { reason: b.code });
+  }
   const snap = await persistReadinessSnapshot(db, {
     learner,
     readiness: ctx.readiness,
@@ -654,6 +659,30 @@ async function enforceLegacyReadinessGate(
     code: BASELINE_PREREQ_ERROR,
     ...(phase === "finalize" ? { state: "pending_resolution" } : {}),
     readiness: ctx.readiness,
+  });
+  return true;
+}
+
+/**
+ * BATCH-LLM BASELINE RETIREMENT (ADR 0014 Decision 5). The legacy batch
+ * generation entry points — GET /api/assessments/learner/baseline/:learnerId
+ * and the POST /api/ai/generate-baseline proxy — are retired from production
+ * routing: the server-authoritative /api/baseline/* run with per-item
+ * presentation (AIVO_BASELINE_ITEM_MODE) is the one production baseline.
+ * They answer 410 Gone (same pattern as the retired client-authoritative
+ * routes in learner-profile.ts) unless the migration-window escape hatch
+ * AIVO_FEATURE_LEGACY_CLIENT_BASELINE=1 is set; the flag-ON path keeps the
+ * Wave-1 readiness gate. The discovery status/chapter/complete routes REMAIN
+ * — they are the active fallback experience, not a batch-LLM entry point.
+ * Returns true when the request was answered (reply already sent).
+ */
+function legacyBatchBaselineRetired(reply: any): boolean {
+  if (resolveEnterpriseFlags(process.env).legacyClientBaseline) return false;
+  reply.status(410).send({
+    error: "gone",
+    message:
+      "The batch LLM baseline generation API is retired. Use the server-authoritative /api/baseline/:learnerId/{start,respond,finalize} routes (per-item presentation is governed by AIVO_BASELINE_ITEM_MODE).",
+    replacement: "/api/baseline/:learnerId",
   });
   return true;
 }
@@ -1374,6 +1403,9 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       preHandler: authenticate,
     },
     async (req, reply) => {
+      // Retired from production routing (ADR 0014 Decision 5) — 410 unless
+      // the legacyClientBaseline escape hatch is on.
+      if (legacyBatchBaselineRetired(reply)) return;
       const db = (app as any).db;
       const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
@@ -1601,6 +1633,9 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       preHandler: authenticate,
     },
     async (req, reply) => {
+      // Retired from production routing (ADR 0014 Decision 5) — 410 unless
+      // the legacyClientBaseline escape hatch is on.
+      if (legacyBatchBaselineRetired(reply)) return;
       try {
         const db = (app as any).db;
         // Forwarded payload starts from the caller's body; `learner_id`

@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
@@ -51,7 +52,40 @@ from sqlalchemy import text
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
+from brain_svc._observability import inc_counter, record_histogram
+
 logger = logging.getLogger("brain-svc.clone-job-worker")
+
+# ── Phase 12 observability (ADR 0014 Decision 7) ────────────────────────────
+# Counter: one increment per PARK DECISION REASON when a claimed job goes
+# (back) to awaiting_required_inputs. Reason labels are bounded machine code
+# FAMILIES only — consent_missing / readiness_unavailable / the blocker-code
+# family before any ':' detail — never member names, ids, or narratives.
+CLONE_WAITING_METRIC = "clone_waiting_required_inputs_total"
+# Histogram: wall-clock seconds of one canonical readiness recheck call
+# against assessment-svc (success or fail — the fail-closed path is exactly
+# the one worth watching).
+READINESS_RECHECK_LATENCY_METRIC = "clone_readiness_recheck_duration_seconds"
+
+
+def park_reason_families(readiness: dict[str, Any]) -> list[str]:
+    """Bounded reason-label families for a canFinalize=false park.
+
+    Strips each blocker code to its family (the part before ':'), dedupes
+    preserving order, and falls back to `not_finalizable` when the projection
+    carries no usable codes — mirroring readiness_blocker_codes' fallback.
+    """
+    families: list[str] = []
+    for blocker in readiness.get("blockers") or []:
+        if isinstance(blocker, dict) and blocker.get("code"):
+            family = str(blocker["code"]).split(":", 1)[0]
+            if family and family not in families:
+                families.append(family)
+    return families or ["not_finalizable"]
+
+
+def _count_park(reason: str) -> None:
+    inc_counter(CLONE_WAITING_METRIC, {"reason": reason})
 
 # Advisory-lock key for single-drainer election (distinct from the adaptive
 # outbox drain key in services/outbox.py).
@@ -245,10 +279,13 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
             "unrevoked consent found in the consent store.",
         )
         db.commit()
+        _count_park("consent_missing")
         return "awaiting_required_inputs"
 
     # Canonical readiness recheck (ADR 0014 Decision 7) — fail closed.
+    recheck_started = time.monotonic()
     readiness = await fetch_baseline_readiness(learner_id)
+    record_histogram(READINESS_RECHECK_LATENCY_METRIC, time.monotonic() - recheck_started)
     if readiness is None:
         _set_status(
             db, job["id"], "generating_profile",
@@ -262,6 +299,7 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
             failure_reason="readiness_unavailable",
         )
         db.commit()
+        _count_park("readiness_unavailable")
         return "awaiting_required_inputs"
 
     if not readiness.get("canFinalize"):
@@ -278,6 +316,8 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
             failure_reason=";".join(codes)[:500],
         )
         db.commit()
+        for family in park_reason_families(readiness):
+            _count_park(family)
         return "awaiting_required_inputs"
 
     # Policy drift: the job was queued under a pinned policy hash. A differing

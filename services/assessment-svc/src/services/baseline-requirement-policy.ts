@@ -30,6 +30,7 @@ import {
 } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { policyWaiverTotal } from "../lib/metrics.js";
 import {
   computePolicyHash,
   enqueueReadinessChanged,
@@ -569,6 +570,12 @@ async function applyWaiverAction(
       .set(patch)
       .where(eq(baselineRequirements.id, row.id))
       .returning();
+    if (action === "waive") {
+      policyWaiverTotal.increment(1, {
+        source: String(row.source ?? "unknown"),
+        role: String(actor.role ?? "unknown").toUpperCase(),
+      });
+    }
 
     const loaded = await loadBaselineReadiness(tx, { learnerId: learner.id });
     const prev = await latestReadinessSnapshot(tx, learner.id);

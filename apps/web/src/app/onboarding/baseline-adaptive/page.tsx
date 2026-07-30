@@ -30,6 +30,7 @@ import {
   type RenderItem,
   type RespondBaselineResult,
 } from "@/lib/api/baseline-new";
+import { classifyBaselineStartError } from "@/lib/onboarding/baseline-routing";
 
 /** Break-offer cadence — mirrors @aivo/adaptive-baseline BASELINE_BREAK_EVERY. */
 const BREAK_EVERY = 5;
@@ -51,6 +52,7 @@ const RESPONSE_MODES = [
 
 export default function AdaptiveBaselinePage() {
   const t = useTranslations("assessmentEcosystem.baseline");
+  const tw = useTranslations("learner.waiting");
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
@@ -61,7 +63,7 @@ export default function AdaptiveBaselinePage() {
   const [answered, setAnswered] = React.useState(0);
   const [phase, setPhase] = React.useState<
     | "intro" | "assent" | "access" | "loading" | "item" | "exitTicket"
-    | "finalizing" | "finalizeError" | "done" | "declined" | "error"
+    | "finalizing" | "finalizeError" | "done" | "declined" | "error" | "waiting"
   >("intro");
   const [busy, setBusy] = React.useState(false);
   const [assentInfo, setAssentInfo] = React.useState(false);
@@ -133,18 +135,25 @@ export default function AdaptiveBaselinePage() {
         setPhase("item");
       }
     } else {
+      const code = r.status === "error" ? r.error?.code : undefined;
+      const failure = classifyBaselineStartError(code);
+      // ADR 0014 readiness gate (board 1e): the server refused to open a
+      // session because a grown-up still owes required input. This is NOT an
+      // error the child caused and NOT a service outage — show the neutral,
+      // child-safe waiting screen (no blame, no admin vocabulary, no adult
+      // names) with a refresh affordance. Never fall through to the legacy
+      // quiz, which would bypass the server-enforced gate.
+      if (failure === "waiting_for_grown_ups") {
+        setPhase("waiting");
+        return;
+      }
       // Truthful topology fallback: assessment-svc being unconfigured or
       // unreachable is a DISTINGUISHABLE error (the BFF's SERVICE_UNCONFIGURED /
       // SERVICE_UNREACHABLE envelope surfaced by the transport). No session or
       // answers exist yet, so hand the flow to the legacy local baseline —
       // which persists via the web BFF — instead of dead-ending the parent on
       // a generic retry card that can never succeed.
-      const code = r.status === "error" ? r.error?.code : undefined;
-      if (
-        code === "SERVICE_UNCONFIGURED" ||
-        code === "SERVICE_UNREACHABLE" ||
-        code === "ADAPTIVE_BASELINE_UNAVAILABLE" // fixture-fallback alias for the same condition
-      ) {
+      if (failure === "service_unavailable") {
         // The legacy quiz is only a valid hand-off where the server allows it
         // (dev / explicitly self-contained topologies). In production a
         // missing assessment-svc is an operator error — show the honest
@@ -265,24 +274,48 @@ export default function AdaptiveBaselinePage() {
           <div className="mx-auto grid size-14 place-items-center rounded-full bg-[#F4F1FB] text-primary">
             <Sparkles className="size-7" aria-hidden />
           </div>
-          <p className="mt-5 text-sm font-extrabold uppercase tracking-[0.16em] text-teal-600">Parent part complete</p>
-          <h1 className="mt-2 font-heading text-[32px] font-bold text-[#1C1733]">Now it’s {name}’s turn for a gentle discovery</h1>
+          <p className="mt-5 text-sm font-extrabold uppercase tracking-[0.16em] text-teal-600">{t("introKicker")}</p>
+          <h1 className="mt-2 font-heading text-[32px] font-bold text-[#1C1733]">{t("introTitle", { name })}</h1>
           <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[#5B5470]">
-            Take a quick stretch or hand off the device. AIVO will ask one friendly activity at a time and adapt each next question from the Brain service—no fixed worksheet and no pass/fail score.
+            {t("introBody")}
           </p>
           <button
             type="button"
             onClick={() => setPhase("assent")}
             className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            Start {name}’s discovery <ArrowRight className="size-5" aria-hidden />
+            {t("introCta", { name })} <ArrowRight className="size-5" aria-hidden />
           </button>
           <button
             type="button"
             onClick={() => { /* baseline-intro-safe: pre-session exit (intro handoff / start-failed) — no session or answers exist yet, so there is nothing to persist */ router.push("/parent/home"); }}
             className="ml-0 mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline sm:ml-4 sm:inline sm:w-auto"
           >
-            Save and come back later
+            {t("saveLater")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Learner waiting state (board 1e): the server's readiness gate said a
+  // grown-up still owes required input. NEUTRAL and child-safe by design:
+  // no blame, no admin vocabulary, no adult names, no error styling — just a
+  // calm "getting it ready" with a refresh affordance (start() re-checks the
+  // server; the gate opens the moment the inputs are confirmed).
+  if (phase === "waiting") {
+    return (
+      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[560px] rounded-[28px] bg-white px-9 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
+          <h1 className="font-heading text-[clamp(26px,4vw,34px)] font-semibold text-[#1C1733]">{tw("title")}</h1>
+          <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-[#5B5470]">{tw("body")}</p>
+          <button
+            type="button"
+            onClick={() => void start()}
+            className="mt-7 min-h-[56px] rounded-full bg-gradient-primary px-8 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {tw("refresh")}
           </button>
         </div>
       </div>
@@ -424,7 +457,7 @@ export default function AdaptiveBaselinePage() {
     return (
       <div className={cn(SHELL, "items-center justify-center")}>
         <p className="text-lg font-semibold text-[#5B5470]">
-          {phase === "loading" ? "Setting up the activities…" : "Building the learning profile…"}
+          {phase === "loading" ? t("settingUp") : t("buildingProfile")}
         </p>
       </div>
     );
@@ -434,24 +467,23 @@ export default function AdaptiveBaselinePage() {
     return (
       <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
         <div className="max-w-[480px] rounded-[24px] bg-white px-8 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-          <h1 className="font-heading text-2xl font-bold">We couldn’t build the learning profile</h1>
+          <h1 className="font-heading text-2xl font-bold">{t("finalizeErrorTitle")}</h1>
           <p className="mt-2 text-[#5B5470]">
-            The activities are finished and {name}’s answers are saved — the last step just didn’t go
-            through. Please try again.
+            {t("finalizeErrorBody", { name })}
           </p>
           <button
             type="button"
             onClick={() => { if (sessionId) void finish(sessionId); }}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
           >
-            Try again <ArrowRight className="size-5" aria-hidden />
+            {t("finalizeErrorRetry")} <ArrowRight className="size-5" aria-hidden />
           </button>
           <button
             type="button"
             onClick={() => router.push("/parent/home")}
             className="mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline"
           >
-            Back home — you can retry later
+            {t("finalizeErrorHome")}
           </button>
         </div>
       </div>
@@ -462,14 +494,14 @@ export default function AdaptiveBaselinePage() {
     return (
       <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
         <div className="max-w-[480px] rounded-[24px] bg-white px-8 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-          <h1 className="font-heading text-2xl font-bold">We couldn’t start the baseline</h1>
-          <p className="mt-2 text-[#5B5470]">Please try again in a moment.</p>
+          <h1 className="font-heading text-2xl font-bold">{t("startErrorTitle")}</h1>
+          <p className="mt-2 text-[#5B5470]">{t("startErrorBody")}</p>
           <button
             type="button"
             onClick={() => { /* baseline-intro-safe: pre-session exit (intro handoff / start-failed) — no session or answers exist yet, so there is nothing to persist */ router.push("/parent/home"); }}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
           >
-            Back home
+            {t("startErrorHome")}
           </button>
         </div>
       </div>
@@ -560,16 +592,16 @@ export default function AdaptiveBaselinePage() {
     return (
       <div className={cn(SHELL, "place-items-center grid px-6")}>
         <div className="max-w-[520px] rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-          <h1 className="font-heading text-[32px] font-bold">All done!</h1>
+          <h1 className="font-heading text-[32px] font-bold">{t("doneTitle")}</h1>
           <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-[#5B5470]">
-            We adapted {answered} activities to find the right starting point for {name}.
+            {t("doneBody", { count: answered, name })}
           </p>
           <button
             type="button"
             onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)}
             className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple"
           >
-            See the plan <ArrowRight className="size-5" aria-hidden />
+            {t("doneCta")} <ArrowRight className="size-5" aria-hidden />
           </button>
         </div>
       </div>

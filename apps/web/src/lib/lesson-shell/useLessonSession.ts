@@ -29,6 +29,7 @@ import {
   prepareLessonShell,
   sendLessonShellEvent,
 } from "@/lib/api/lesson-shell";
+import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 
 export type LessonShellStatus =
   | "loading"
@@ -52,6 +53,8 @@ export interface LessonSessionView {
   stateContext: Record<string, string | number | null> | null;
   tutor: TutorShellIdentity | null;
   lesson: Lesson | null;
+  /** Persisted serve provenance when the prepare payload carries it (else null — never invented). */
+  contentProvenance: ContentProvenance | null;
   renderProfile: RenderProfile | null;
   sessionId: string | null;
   stepIndex: number;
@@ -146,6 +149,7 @@ export function useLessonSession(options: {
   const [stateContext, setStateContext] = React.useState<Record<string, string | number | null> | null>(null);
   const [tutor, setTutor] = React.useState<TutorShellIdentity | null>(null);
   const [lesson, setLesson] = React.useState<Lesson | null>(null);
+  const [contentProvenance, setContentProvenance] = React.useState<ContentProvenance | null>(null);
   const [renderProfile, setRenderProfile] = React.useState<RenderProfile | null>(null);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [stepIndex, setStepIndex] = React.useState(0);
@@ -240,6 +244,11 @@ export function useLessonSession(options: {
       }
       setSystemState(null);
       setSessionId(data.sessionId ?? null);
+      // Lesson source provenance (ADR 0014 Decision 6): read the persisted
+      // serve provenance IF the prepare payload carries it — absent keys stay
+      // null (nothing is ever invented client-side; the learner line renders
+      // only from a real contentSource enum).
+      setContentProvenance(readContentProvenance(data as unknown as Record<string, unknown>));
       setLesson(data.lesson ?? null);
       setRenderProfile(data.renderProfile ?? null);
       setStepIndex(data.stepIndex ?? 0);
@@ -477,6 +486,7 @@ export function useLessonSession(options: {
     stateContext,
     tutor,
     lesson,
+    contentProvenance,
     renderProfile,
     sessionId,
     stepIndex,

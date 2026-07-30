@@ -16,6 +16,7 @@ const TABS = [
   { key: "work", seg: "work" },
   { key: "brain", seg: "brain-profile" },
   { key: "team", seg: "team" },
+  { key: "readiness", seg: "readiness" },
 ];
 
 export function LearnerTabs({ learnerId }: { learnerId: string }) {

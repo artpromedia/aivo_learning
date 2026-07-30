@@ -36,6 +36,7 @@ import { TutorStage } from "@mobile/screens/TutorStage";
 import { Complete } from "@mobile/screens/Complete";
 import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { CareTeam } from "@mobile/screens/CareTeam";
+import { BaselineReadiness } from "@mobile/screens/BaselineReadiness";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { ParentHome } from "@mobile/screens/ParentHome";
 import { ParentIepReview } from "@mobile/screens/ParentIepReview";
@@ -241,6 +242,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     (role === "parent" || role === "caregiver") && screen === "brain" ? <ParentBrain tablet={tablet} /> :
     (role === "teacher" || role === "therapist") && screen === "adaptive" ? <BrainInsights tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
+    // Baseline Readiness Center (ADR 0014, board 1d): PARENT-ONLY — the
+    // canonical readiness projection names care-team members, which no other
+    // role (and never a learner) is entitled to browse from this surface.
+    role === "parent" && screen === "readiness" ? <BaselineReadiness tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     screen === "settings" ? <Settings tablet={tablet} /> :

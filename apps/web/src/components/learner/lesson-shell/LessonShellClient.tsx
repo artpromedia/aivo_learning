@@ -446,7 +446,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
               color={tutor.color}
               confidenceGoal={!!rp?.confidenceGoal}
             />
-            {rp && <MadeForYouCard renderProfile={rp} />}
+            {rp && <MadeForYouCard renderProfile={rp} contentProvenance={view.contentProvenance} />}
           </aside>
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">

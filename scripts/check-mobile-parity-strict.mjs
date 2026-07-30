@@ -206,6 +206,19 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "ParentHome:api.getLearnerEntitlements",
   "ParentHome:api.getMasteryMap",
   "ParentHome:api.listTeamMembers",
+  // (A) Mobile ParentHome additionally consults the CANONICAL baseline
+  // readiness (ADR 0014, phase 10 mobile): when the learner still needs the
+  // baseline and assessment-svc says waiting_for_required_inputs, the
+  // first-run card renders the honest waiting copy and routes the parent to
+  // the Readiness Center instead of a start CTA that would 409. Web's
+  // equivalent of that routing lives on the readiness page itself (the web
+  // home decides first-run from getBrainCloneReadiness only).
+  "ParentHome:api.getBaselineReadiness",
+  // (B) The web readiness center page reads the snapshot history through
+  // components/parent/readiness/ReadinessHistory (imported component, one hop
+  // deeper than the single-hop follow reaches); mobile calls the SAME shared
+  // api.getBaselineReadinessHistory wrapper in-screen.
+  "BaselineReadiness:api.getBaselineReadinessHistory",
   // (A) ParentCalendar backs parent+caregiver calendar. The caregiver calendar
   // web route reads calendar events via the shared caregiver surface; mobile
   // reads listCalendarEvents for the active learner (parent parity) which is

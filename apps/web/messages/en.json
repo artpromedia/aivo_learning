@@ -1184,6 +1184,183 @@
       "yourLearner": "your learner",
       "accessEnded": "Your access to that learner has ended. Showing {learner} instead."
     },
+    "readiness": {
+      "title": "Baseline readiness",
+      "subtitle": "What AIVO is waiting for before {learner}'s baseline can start.",
+      "asOf": "As of {time}",
+      "banner": {
+        "ready": "Ready",
+        "readyBody": "Everything required is in. {learner} can start the baseline whenever you're both ready.",
+        "readyCta": "Start the baseline",
+        "readyOptionalPending": "Ready — optional input pending",
+        "readyOptionalPendingBody": "{learner} can start now. Optional input that arrives later becomes a profile update — it never blocks anything.",
+        "waiting": "Waiting for {n, plural, one {1 required input} other {# required inputs}}",
+        "waitingBody": "The baseline starts as soon as every required input below is confirmed.",
+        "waitingCta": "Review the list below",
+        "needsDecision": "Needs your decision",
+        "needsDecisionBody": "A required input can't complete on its own — choose to remind, replace, or waive it below.",
+        "blockedByPolicy": "Blocked by {org} policy — contact {owner}",
+        "blockedByPolicyNoOwner": "Blocked by {org} policy",
+        "blockedByPolicyBody": "A requirement set by your {org} is still open. You can't waive it here — the policy owner can help with exceptions.",
+        "orgDistrict": "district",
+        "orgSchool": "school",
+        "orgProgramme": "programme"
+      },
+      "gates": {
+        "requiredTitle": "Required before the baseline",
+        "optionalTitle": "Optional input",
+        "optionalNeverBlocks": "Optional — never blocks {learner}",
+        "emptyRequired": "Nothing extra is required — just you is enough.",
+        "dueBy": "Due {date}",
+        "documentRow": "Document",
+        "unnamedMember": "Not yet assigned"
+      },
+      "chip": {
+        "requiredParent": "Required · you chose this",
+        "requiredOrg": "Required · {org} policy",
+        "requiredSystem": "Required · system minimum",
+        "optional": "Optional",
+        "waived": "Waived"
+      },
+      "evidence": {
+        "notStarted": "Not started",
+        "draftSaved": "Draft saved",
+        "submittedSyncing": "Submitted — syncing",
+        "submittedSyncingNote": "Doesn't count until confirmed",
+        "confirmedCounted": "Confirmed — counted ✓",
+        "syncFailed": "Submitted — confirmation failed, retrying"
+      },
+      "memberStatus": {
+        "not_invited": "Not invited yet",
+        "invited": "Invited · not yet accepted",
+        "accepted": "Accepted · not started",
+        "in_progress": "In progress",
+        "submitted_sync_pending": "Submitted — syncing",
+        "submitted_sync_failed": "Submitted — confirmation failed",
+        "completed": "Completed",
+        "declined": "Declined",
+        "expired": "Invitation expired",
+        "suspended": "Access paused",
+        "revoked": "Access removed",
+        "invalid": "No longer counts",
+        "waived": "Waived"
+      },
+      "actions": {
+        "remind": "Remind",
+        "reminded": "Reminded",
+        "replace": "Replace",
+        "waive": "Waive",
+        "reinstate": "Require again",
+        "working": "Working…"
+      },
+      "replaceDialog": {
+        "title": "Replace this contributor",
+        "body": "Their invitation is withdrawn and the requirement moves to the new person. Nothing already confirmed is deleted.",
+        "emailLabel": "New contributor's email",
+        "confirm": "Replace",
+        "cancel": "Cancel"
+      },
+      "waiveSheet": {
+        "title": "Waive this requirement?",
+        "reasonLabel": "Why are you waiving it?",
+        "reasonUnavailable": "This person isn't available right now",
+        "reasonEnough": "We have enough input without it",
+        "reasonOther": "Another reason",
+        "noteLabel": "Add a note (optional)",
+        "consequence": "AIVO will stop waiting for this input before {learner}'s baseline.",
+        "reversible": "This is reversible — you can require it again at any time, and nothing is deleted.",
+        "confirm": "Waive requirement",
+        "cancel": "Cancel"
+      },
+      "history": {
+        "title": "Requirement & evidence history",
+        "show": "Show history",
+        "hide": "Hide history",
+        "empty": "No readiness checks recorded yet.",
+        "canStartYes": "Could start",
+        "canStartNo": "Couldn't start yet",
+        "canFinalizeYes": "Could finalize",
+        "canFinalizeNo": "Couldn't finalize yet",
+        "policyVersion": "Policy v{version}",
+        "error": "The history couldn't be loaded."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Parent assessment",
+        "caregiver_assessment": "Caregiver assessment",
+        "teacher_assessment": "Teacher assessment",
+        "therapist_assessment": "Therapist assessment",
+        "iep_document": "IEP document",
+        "support_plan": "Support plan",
+        "other_authorized_evidence": "Other authorized evidence"
+      },
+      "blockers": {
+        "notInvited": "A required team member hasn't been invited yet",
+        "invitePending": "An invitation is still waiting to be accepted",
+        "assessmentIncomplete": "A required assessment isn't finished yet",
+        "declined": "A required team member declined",
+        "inviteExpired": "An invitation expired",
+        "suspended": "A required team member's access is paused",
+        "revoked": "A required team member's access was removed",
+        "documentMissing": "A required document is missing",
+        "generic": "A required input is missing"
+      },
+      "error": "Baseline readiness couldn't be loaded.",
+      "actionFailed": "That didn't go through — nothing was changed. Please try again."
+    },
+    "careTeam": {
+      "requirementColumn": "Baseline requirement",
+      "noRequirement": "No baseline requirement",
+      "contributedBadgeNote": "Contributed — not requirement proof",
+      "readinessLink": "Open baseline readiness",
+      "twoSwitches": {
+        "title": "Access & requirement",
+        "accessLabel": "Access",
+        "accessDesc": "What they can see and do for {learner}. Managed on the member.",
+        "requirementLabel": "Required for baseline",
+        "requirementDesc": "Whether AIVO waits for their input before {learner}'s baseline.",
+        "previewChange": "AIVO would wait for {next} instead of {current} required inputs.",
+        "previewNoChange": "No change to what AIVO waits for.",
+        "save": "Save requirement",
+        "saving": "Saving…",
+        "saved": "Saved — readiness updated.",
+        "failed": "The change didn't save. Nothing was changed — please try again.",
+        "orgManaged": "Set by {org} policy — managed by your {org}."
+      },
+      "contributors": {
+        "title": "Assessment contributors",
+        "subtitle": "The same team, instrument-first: who owes which assessment for {learner}."
+      },
+      "step": {
+        "title": "Who should contribute?",
+        "subtitle": "AIVO can also learn from teachers, caregivers, and therapists. Invite anyone you like — or no one.",
+        "justYouTitle": "Just you is enough",
+        "justYouBody": "Nothing extra is required. {name} can start right after this step, and you can invite people later at any time.",
+        "suggestionsTitle": "Already on {name}'s team",
+        "suggestionAdd": "Ask to contribute",
+        "suggestionAdded": "Will be asked",
+        "inviteTitle": "Invite someone new",
+        "roleLabel": "Their role",
+        "disciplineLabel": "Discipline",
+        "disciplineSpeech": "Speech",
+        "disciplineOccupational": "Occupational",
+        "disciplinePhysical": "Physical",
+        "disciplineBehavioral": "Behavioral",
+        "emailLabel": "Email",
+        "emailInvalid": "That doesn't look like an email address.",
+        "requiredToggle": "Wait for their input before the baseline starts",
+        "requiredNote": "Off means optional — their input improves the profile but never blocks {name}.",
+        "dueLabel": "Due date (optional)",
+        "sendInvite": "Send invite",
+        "sending": "Sending…",
+        "invited": "Invited — {email}",
+        "invitedRequired": "Invited and required — {email}",
+        "inviteFailed": "The invite didn't go through. Nothing was saved — please try again.",
+        "invitePartial": "The invite was created but one step didn't finish. Retry to complete it — nothing is duplicated.",
+        "skip": "Skip for now",
+        "continue": "Continue",
+        "continueBlocked": "Send or clear the invite form first"
+      }
+    },
     "learnerProfile": {
       "back": "Back to dashboard",
       "activeLearning": "Active learning",
@@ -1209,6 +1386,7 @@
         "homework": "Homework",
         "brain": "Brain Clone",
         "team": "Team",
+        "readiness": "Readiness",
         "work": "Work"
       },
       "overview": {
@@ -2753,6 +2931,7 @@
       "masteryConfidence": "Your goal today is confidence, not speed.",
       "madeForYou": "Made for {name}",
       "madeForYouTitle": "Made for you",
+      "madeForHowYouLearn": "Made for how you learn.",
       "whyThis": "Why this?",
       "minutesLeftWeek": "{minutes, plural, one {# minute} other {# minutes}} left this week",
       "todayWeLearn": "Today we're learning: {title}",
@@ -3073,11 +3252,39 @@
       "supports": "My supports",
       "settings": "Settings"
     },
+    "waiting": {
+      "title": "A grown-up is getting your learning adventure ready!",
+      "body": "You haven't done anything wrong.",
+      "refresh": "Check again",
+      "checking": "Checking…"
+    },
     "whyLesson": {
       "chip": "Why this lesson?",
       "classPlan": "Your class is working on {unit} — this lesson helps you with it! 🎯",
       "standards": "This matches what {grade} graders learn — you've got this! 🌟",
       "fallback": "This is just right for where you are — keep going! 🚀"
+    }
+  },
+  "lesson": {
+    "source": {
+      "heading": "Lesson source",
+      "aiGenerated": "AI generated & safety checked",
+      "aiGeneratedReviewed": "AI generated with reviewed replacements",
+      "reviewedBank": "Reviewed assessment-bank item",
+      "authored": "Authored lesson",
+      "authoredFallback": "Emergency fallback",
+      "observational": "Observational assessment",
+      "paused": "Safely paused",
+      "detail": {
+        "aiGenerated": "Written for this plan by AIVO's tutoring model, then checked for safety, accuracy, and accessibility before it was shown.",
+        "aiGeneratedReviewed": "Parts that failed a quality check were regenerated and reviewed before serving.",
+        "reviewedBank": "Served from the reviewed, human-calibrated assessment bank.",
+        "authored": "A human-authored lesson from the curriculum library.",
+        "authoredFallback": "Generation didn't complete, so a human-authored lesson was served instead — nothing was skipped.",
+        "observational": "An observational pathway — a grown-up records what they see; nothing is scored.",
+        "paused": "Content generation was required but unavailable, so this session paused safely instead of substituting."
+      },
+      "fallbackReason": "Reason code: {reason}"
     }
   },
   "homeworkHelper": {
@@ -4298,6 +4505,136 @@
     }
   },
   "admin": {
+    "baselinePolicies": {
+      "title": "Baseline policies",
+      "subtitle": "Versioned baseline requirement templates for learners in your organization.",
+      "new": "New policy",
+      "empty": "No baseline policies yet. Learners follow the system minimum (parent assessment only) until you publish one.",
+      "loadError": "Baseline policies couldn't be loaded.",
+      "notAvailable": "Baseline policy management isn't available in this deployment.",
+      "table": {
+        "name": "Policy",
+        "scope": "Scope",
+        "version": "Version",
+        "status": "Status",
+        "rules": "Rules",
+        "updated": "Updated"
+      },
+      "scope": {
+        "district": "District",
+        "school": "School",
+        "programme": "Programme"
+      },
+      "scopeRefLabel": "School / programme id",
+      "status": {
+        "draft": "Draft",
+        "active": "Active",
+        "superseded": "Superseded",
+        "archived": "Archived"
+      },
+      "editor": {
+        "nameLabel": "Policy name",
+        "scopeLabel": "Applies to",
+        "rulesTitle": "Requirement rules",
+        "rulesSubtitle": "Each rule stamps one requirement into every in-scope learner's baseline requirement set.",
+        "evidenceType": "Evidence",
+        "role": "Role",
+        "discipline": "Discipline",
+        "disciplineAny": "Any",
+        "required": "Required",
+        "optional": "Optional",
+        "dueDays": "Due (days)",
+        "dueDaysNone": "No deadline",
+        "waiverAllowed": "Waivable",
+        "waiverNotAllowed": "Not waivable",
+        "addRule": "Add rule",
+        "removeRule": "Remove rule",
+        "noRules": "No rules yet — add at least one before publishing.",
+        "saveDraft": "Save draft",
+        "saving": "Saving…",
+        "saved": "Draft saved.",
+        "saveFailed": "The draft didn't save. Please try again.",
+        "escalationLabel": "Exception contact shown to parents",
+        "escalationHint": "Name and contact families see on \"Blocked by policy\" rows."
+      },
+      "evidenceTypes": {
+        "parent_assessment": "Parent assessment",
+        "caregiver_assessment": "Caregiver assessment",
+        "teacher_assessment": "Teacher assessment",
+        "therapist_assessment": "Therapist assessment",
+        "iep_document": "IEP document",
+        "support_plan": "Support plan",
+        "other_authorized_evidence": "Other authorized evidence"
+      },
+      "publish": {
+        "cta": "Publish",
+        "title": "Publish this policy version?",
+        "previewTitle": "Before you publish",
+        "previewAffected": "{count, plural, one {1 learner} other {# learners}} in scope would get these requirements.",
+        "previewBlocked": "{count, plural, one {1 learner} other {# learners}} would currently be waiting on the new requirements.",
+        "previewUnavailable": "The coverage preview couldn't be loaded — you can still publish, but you won't see the affected count first.",
+        "confirm": "Publish policy",
+        "publishing": "Publishing…",
+        "failed": "Publishing failed. The policy is unchanged.",
+        "note": "Publishing takes effect immediately: it creates a new immutable active version and stamps in-scope learners' requirement sets. Sessions already started keep the policy they pinned.",
+        "applied": "Applied to {applied} of {total} learners in scope.",
+        "partial": "Applied to {applied} of {total} learners; {failed} failed. Publishing again retries only the failed learners.",
+        "stepUpAction": "Publish baseline policy"
+      },
+      "archive": {
+        "cta": "Archive",
+        "title": "Archive this policy?",
+        "body": "New learners stop receiving its requirements. Existing learner sets keep their history.",
+        "confirm": "Archive policy",
+        "failed": "Archiving failed. The policy is unchanged."
+      },
+      "history": {
+        "title": "Version history",
+        "activated": "Activated {date}",
+        "created": "Created {date}",
+        "empty": "No earlier versions."
+      },
+      "coverage": {
+        "title": "Coverage",
+        "subtitle": "How learners in scope stand against this policy. Counts and PII-safe blocker codes only — no family detail.",
+        "cta": "View coverage",
+        "total": "Learners in scope",
+        "ready": "Ready",
+        "blocked": "Waiting on required input",
+        "byCode": "Open blockers by code",
+        "table": {
+          "learner": "Learner",
+          "blockers": "Open blockers"
+        },
+        "blockedTitle": "Learners waiting on this policy",
+        "blockedEmpty": "No learner in scope is blocked by this policy right now.",
+        "exceptions": "Exceptions (waived rows)",
+        "exceptionsUnavailable": "Per-policy waiver detail isn't exposed by the service yet — waivers appear in each learner's readiness view and in the audit history below the policy.",
+        "empty": "No learners are in scope for this policy yet.",
+        "error": "Coverage couldn't be loaded."
+      },
+      "audit": {
+        "title": "Audit history",
+        "empty": "No audit entries yet.",
+        "error": "The audit history couldn't be loaded."
+      },
+      "create": {
+        "title": "New baseline policy",
+        "nameLabel": "Policy name",
+        "nameRequired": "Give the policy a name.",
+        "defaultRuleNote": "The draft starts with one teacher-assessment rule — edit or replace it before publishing.",
+        "confirm": "Create draft",
+        "creating": "Creating…",
+        "cancel": "Cancel",
+        "stepUpAction": "Create baseline policy"
+      },
+      "scopeReadOnly": "Scope is fixed when the policy is created.",
+      "immutableNote": "This version is {status} and immutable — publish changes as a new draft version (create a policy with the same name).",
+      "stepUp": {
+        "updateAction": "Edit baseline policy",
+        "archiveAction": "Archive baseline policy"
+      }
+    },
     "accountMenu": {
       "aria": "Account and workspace menu",
       "profile": "Your profile",
@@ -4340,6 +4677,7 @@
       "learnerImport": "Learner import",
       "settings": "Settings",
       "curriculum": "Curriculum",
+      "baselinePolicies": "Baseline policies",
       "invitations": "Invitations",
       "provisioning": "Provisioning",
       "transitionCompliance": "Transition compliance",
@@ -11620,7 +11958,12 @@
         "iepTag": "IEP",
         "learnerMeta": "Age {age} · {grade} · {streak}-day streak",
         "active": "Active",
-        "setup": "Setup"
+        "setup": "Setup",
+        "baselineWaitingEyebrow": "Getting ready",
+        "baselineWaitingTitle": "AIVO is waiting for input before {name}'s baseline",
+        "baselineWaitingBody": "The baseline starts as soon as every required care-team input is confirmed. Nothing is lost while you wait.",
+        "baselineWaitingCta": "See what's needed",
+        "baselineWaitingReassurance": "Optional input never blocks {name} — only the required pieces do."
       },
       "badges": {
         "title": "My badges",
@@ -12018,7 +12361,21 @@
         "statusExpired": "Invitation expired · resend to try again",
         "statusRevoked": "Access removed",
         "statusDeclined": "Invitation declined",
-        "emailPlaceholder": "teammate@email.com"
+        "emailPlaceholder": "teammate@email.com",
+        "duePlaceholder": "YYYY-MM-DD",
+        "dueInvalid": "Use the YYYY-MM-DD format for the due date, or leave it empty.",
+        "invitePartialRetry": "The invite was created but one step didn't finish. Send again to complete it — nothing is duplicated.",
+        "requirementSaved": "Saved — readiness updated.",
+        "requirementFailed": "The requirement change didn't save. Nothing was changed — please try again."
+      },
+      "readiness": {
+        "pickLearnerTitle": "Pick a learner first",
+        "pickLearnerBody": "Open a learner from your home screen to see their baseline readiness.",
+        "backHome": "Back to home",
+        "backTo": "Back to {name}",
+        "openCareTeam": "Manage the care team",
+        "historyBlockersIntro": "What was still open:",
+        "waiveReasonA11y": "Reason for waiving"
       },
       "scopeGate": {
         "noAccessTitle": "Nothing shared with you yet",
@@ -13219,6 +13576,23 @@
       "toastAnswer": "Got it — thank you ✨",
       "toastSkip": "No problem — we'll move on ✨",
       "welcomeBack": "Welcome back, {name} — picking up right where you left off 💜",
+      "introKicker": "Parent part complete",
+      "introTitle": "Now it's {name}'s turn for a gentle discovery",
+      "introBody": "Take a quick stretch or hand off the device. AIVO will ask one friendly activity at a time and adapt each next question from the Brain service—no fixed worksheet and no pass/fail score.",
+      "introCta": "Start {name}'s discovery",
+      "saveLater": "Save and come back later",
+      "settingUp": "Setting up the activities…",
+      "buildingProfile": "Building the learning profile…",
+      "finalizeErrorTitle": "We couldn't build the learning profile",
+      "finalizeErrorBody": "The activities are finished and {name}'s answers are saved — the last step just didn't go through. Please try again.",
+      "finalizeErrorRetry": "Try again",
+      "finalizeErrorHome": "Back home — you can retry later",
+      "startErrorTitle": "We couldn't start the baseline",
+      "startErrorBody": "Please try again in a moment.",
+      "startErrorHome": "Back home",
+      "doneTitle": "All done!",
+      "doneBody": "We adapted {count} activities to find the right starting point for {name}.",
+      "doneCta": "See the plan",
       "breakTitle": "Want a little break?",
       "breakBody": "Breathe, stretch, look out a window — everything is saved and waits for you.",
       "breakBreather": "🫁 Take a breather",

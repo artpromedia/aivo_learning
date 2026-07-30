@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
-  TicketPercent, Tablet, FileDown, BookOpenCheck, type LucideIcon,
+  TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -51,6 +51,9 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     items: [
       { navKey: "security", label: "Security ops", href: "/platform/security", icon: ShieldAlert },
       { navKey: "ai-governance", label: "AI governance", href: "/platform/ai-governance", icon: BrainCircuit },
+      // ADR 0014 (board 1i): readiness/sync/generation operational health —
+      // source-mode counters, outbox backlog, certification scorecards.
+      { navKey: "generation-health", label: "Baseline & Generation health", href: "/platform/generation-health", icon: Gauge },
       { navKey: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck },
       { navKey: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText },
     ],

@@ -86,6 +86,22 @@ jest.mock("@/lib/api", () => {
       }),
     ),
     listFindings: jest.fn(() => okLocal([])),
+    // Canonical baseline readiness (ADR 0014): both required inputs are in, so
+    // the active home renders (not the honest-waiting first-run card).
+    getBaselineReadiness: jest.fn((id: string) =>
+      okLocal({
+        learnerId: id,
+        status: "ready",
+        canStart: true,
+        canFinalize: true,
+        required: [],
+        optional: [],
+        blockers: [],
+        nextActions: [],
+        evaluatedAt: new Date().toISOString(),
+        readinessVersion: "baseline-readiness-2.0",
+      }),
+    ),
   };
 });
 

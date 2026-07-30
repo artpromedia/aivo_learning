@@ -146,6 +146,7 @@ after(async () => {
   await db.execute(sql`DELETE FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM learner_profiles WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM baseline_readiness_snapshots WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM baseline_generated_items WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM adaptive_baseline_sessions WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM baseline_requirement_sets WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM adaptive_event_outbox WHERE learner_id = ${learnerId}`);
@@ -195,15 +196,26 @@ test("start is refused 409 while the required teacher input is missing — no se
 });
 
 test("legacy generation route consults the same resolver (same 409)", { skip: SKIP }, async () => {
-  const res = await app.inject({
-    method: "GET",
-    url: `/api/assessments/learner/baseline/${learnerId}`,
-    headers: auth(),
-  });
-  assert.equal(res.statusCode, 409, res.body);
-  const body = res.json() as any;
-  assert.equal(body.code, "baseline_prerequisites_incomplete");
-  assert.equal(body.readiness.canStart, false);
+  // The batch-LLM generation route is retired (410) unless the
+  // legacyClientBaseline escape hatch is on (see
+  // test/baseline-legacy-retirement.test.ts for the 410 contract). The
+  // readiness-gate parity assertion here is about the FLAG-ON path.
+  const flagWas = process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE;
+  process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE = "true";
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/assessments/learner/baseline/${learnerId}`,
+      headers: auth(),
+    });
+    assert.equal(res.statusCode, 409, res.body);
+    const body = res.json() as any;
+    assert.equal(body.code, "baseline_prerequisites_incomplete");
+    assert.equal(body.readiness.canStart, false);
+  } finally {
+    if (flagWas === undefined) delete process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE;
+    else process.env.AIVO_FEATURE_LEGACY_CLIENT_BASELINE = flagWas;
+  }
 });
 
 test("requirement-grade teacher submission unlocks start; the session pins the policy", { skip: SKIP }, async () => {
@@ -253,7 +265,12 @@ test("requirement-grade teacher submission unlocks start; the session pins the p
 
 test("finalize re-checks the PINNED set: revoke mid-run → resumable 409, nothing committed", { skip: SKIP }, async () => {
   // Drive the adaptive run to completion.
-  type Item = { servedActivityId: string; choices?: Array<{ id: string }>; support?: unknown };
+  type Item = {
+    servedActivityId: string;
+    servedItemId?: string;
+    choices?: Array<{ id: string }>;
+    support?: unknown;
+  };
   let res = await app.inject({
     method: "POST",
     url: `/api/baseline/${learnerId}/start`,
@@ -278,6 +295,7 @@ test("finalize re-checks the PINNED set: revoke mid-run → resumable 409, nothi
       payload: {
         sessionId,
         servedActivityId: item.servedActivityId,
+        ...(item.servedItemId ? { servedItemId: item.servedItemId } : {}),
         response: item.choices?.[0]?.id ?? "0",
         responseTimeMs: 900,
         supported: item.support != null,

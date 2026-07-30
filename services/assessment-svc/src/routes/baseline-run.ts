@@ -48,7 +48,24 @@ import { canAccessLearner } from "../lib/learner-access.js";
 import { applyBaselineDeliveryLevel } from "../services/curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "../services/baseline-decision-provenance.js";
 import { resolveBaselineSnapshot } from "../services/baseline-bank-provider.js";
-import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "../services/baseline-bank.js";
+import {
+  makeSnapshot,
+  resolveItem,
+  type BankSnapshot,
+  type RenderSafeItem,
+  type ScoredBankItem,
+} from "../services/baseline-bank.js";
+import { baselineItemMode } from "../services/baseline-item-mode.js";
+import {
+  BASELINE_ITEM_UNAVAILABLE,
+  BaselineItemGenerationUnavailableError,
+  freezeAndServeInstance,
+  hashPayload,
+  prepareItemServing,
+  type PreparedServing,
+} from "../services/baseline-item-presenter.js";
+import { baselineGeneratedItems } from "@aivo/db";
+import { baselineReadinessBlockedTotal } from "../lib/metrics.js";
 import {
   personalizeBaselineSnapshot,
   type PersonalizationProvenance,
@@ -177,7 +194,39 @@ interface PersistedState extends SerializedServerSession {
   };
   /** Where the served pool came from, for provenance/audit. */
   personalization?: PersonalizationProvenance;
+  /**
+   * ADR 0014 Decision 5 — frozen-instance serving ledger. `servedCount` is
+   * the number of baseline_generated_items instances this session has
+   * created (the next serving's `sequence`); `servedInstance` pins the
+   * CURRENTLY PENDING serving the learner must answer. Sessions whose state
+   * predates this field ("legacy") keep the pre-instance answer path — the
+   * server never demands a servedItemId their client was never given.
+   */
+  servedCount?: number;
+  servedInstance?: {
+    id: string;
+    sequence: number;
+    /** Blueprint item id (== the payload's servedActivityId). */
+    itemId: string;
+    payloadHash: string;
+  } | null;
 }
+
+/** The wire item for an instance-tracked serving: frozen payload + provenance. */
+function servedWireItem(
+  payload: Record<string, unknown>,
+  instanceId: string,
+  sourceMode: string,
+): Record<string, unknown> {
+  return { ...payload, servedItemId: instanceId, sourceMode };
+}
+
+const ITEM_UNAVAILABLE_503 = {
+  error: BASELINE_ITEM_UNAVAILABLE,
+  code: BASELINE_ITEM_UNAVAILABLE,
+  retryable: true,
+  state: "preparing",
+} as const;
 
 /**
  * The snapshot a persisted session must be verified against: its own
@@ -277,10 +326,40 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           const existingSnapshot = await resolveSessionSnapshot(db, learner.id, persisted);
           const resumed = resumeServerSession({ session: existing, snapshot: existingSnapshot });
           if (!resumed.done && resumed.item) {
+            // Instance-tracked sessions re-serve the FROZEN payload (an
+            // already-served presentation is never regenerated); legacy
+            // sessions keep the plain render-safe item.
+            let wireItem: Record<string, unknown> = resumed.item as unknown as Record<
+              string,
+              unknown
+            >;
+            if (persisted.servedCount !== undefined && persisted.servedInstance) {
+              const [instRow] = await db
+                .select()
+                .from(baselineGeneratedItems)
+                .where(eq(baselineGeneratedItems.id, persisted.servedInstance.id))
+                .limit(1);
+              if (
+                instRow &&
+                instRow.sessionId === inProgress.id &&
+                instRow.status === "served" &&
+                instRow.blueprintItemKey === resumed.item.servedActivityId
+              ) {
+                wireItem = servedWireItem(
+                  instRow.generatedPayload as Record<string, unknown>,
+                  instRow.id,
+                  instRow.sourceMode,
+                );
+              } else {
+                // The frozen row is gone/answered while the state still pins
+                // it — fail closed exactly like snapshot drift below.
+                throw new Error("served_instance_missing_on_resume");
+              }
+            }
             return reply.send({
               sessionId: inProgress.id,
               bank: { bankId: existingSnapshot.bankId, bankVersion: existingSnapshot.bankVersion },
-              item: resumed.item,
+              item: wireItem,
               done: false,
               resumed: true,
               itemsAnswered: resumed.itemsAnswered,
@@ -309,6 +388,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // ─────────────────────────────────────────────────────────────────
       const readinessCtx = await loadBaselineReadiness(db, { learnerId: learner.id });
       if (readinessCtx.set.startGate === "strict" && !readinessCtx.readiness.canStart) {
+        for (const b of readinessCtx.readiness.blockers) {
+          baselineReadinessBlockedTotal.increment(1, { reason: b.code });
+        }
         const blockedSnap = await persistReadinessSnapshot(db, {
           learner,
           readiness: readinessCtx.readiness,
@@ -464,6 +546,50 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         readingDifficulty,
       });
 
+      // ─────────────────────────────────────────────────────────────────
+      // ITEM PRESENTATION PIPELINE (ADR 0014 Decision 5). The runner's
+      // blueprint selection is untouched (theta/IRT/stopping unchanged);
+      // what varies by AIVO_BASELINE_ITEM_MODE is the PRESENTATION surface
+      // and its frozen provenance instance. The ai-svc call happens BEFORE
+      // the transaction; the instance write + source event ride INSIDE it.
+      // llm_required failure ⇒ typed resumable 503, NO session row.
+      // ─────────────────────────────────────────────────────────────────
+      const itemMode = baselineItemMode(process.env);
+      let firstServing: PreparedServing | null = null;
+      let firstInstanceId: string | null = null;
+      if (item) {
+        const blueprint = resolveItem(snapshot, item.servedActivityId);
+        if (!blueprint) {
+          req.log?.error?.({ item_id: item.servedActivityId }, "baseline_start_blueprint_missing");
+          return reply.status(409).send({ error: "bank_integrity_error" });
+        }
+        try {
+          firstServing = await prepareItemServing(db, {
+            mode: itemMode,
+            learner: {
+              id: learner.id,
+              gradeLevel: bankParams.gradeBand,
+              functioningLevel: learner.functioningLevel ?? null,
+              communicationMode: learner.communicationMode ?? null,
+            },
+            snapshot,
+            item: blueprint,
+            renderItem: item,
+            sessionId: null,
+            readingSupport: readingDifficulty,
+            log: req.log,
+          });
+        } catch (err: any) {
+          if (err instanceof BaselineItemGenerationUnavailableError) {
+            // llm_required: no bank substitution EVER. No session row was
+            // created — the start is safely retryable ("preparing").
+            return reply.status(503).send({ ...ITEM_UNAVAILABLE_503, reason: err.reason });
+          }
+          throw err;
+        }
+        firstInstanceId = randomUUID();
+      }
+
       const state: PersistedState = {
         ...serializeServerSession(session),
         bankParams,
@@ -480,6 +606,16 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               },
             }
           : {}),
+        servedCount: firstServing ? 1 : 0,
+        servedInstance:
+          firstServing && firstInstanceId && item
+            ? {
+                id: firstInstanceId,
+                sequence: 0,
+                itemId: item.servedActivityId,
+                payloadHash: firstServing.payloadHash,
+              }
+            : null,
       };
       // Session creation is ATOMIC with its policy pin, the start snapshot,
       // and the baseline.started outbox event: the session pins the ACTIVE
@@ -500,6 +636,19 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             policyHash: readinessCtx.set.policyHash,
           })
           .returning();
+        // Frozen serving instance + mandatory source event, atomic with the
+        // session row (a payload can never reach a learner without its
+        // frozen provenance row — ADR 0014 Decision 5).
+        if (firstServing && firstInstanceId) {
+          await freezeAndServeInstance(tx, {
+            learner: { id: learner.id, tenantId: learner.tenantId },
+            sessionId: session.id,
+            sequence: 0,
+            bankRef: { bankId: snapshot.bankId, bankVersion: snapshot.bankVersion },
+            serving: firstServing,
+            instanceId: firstInstanceId,
+          });
+        }
         const startSnap = await persistReadinessSnapshot(tx, {
           learner,
           readiness: readinessCtx.readiness,
@@ -545,6 +694,15 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           bankVersion: snapshot.bankVersion,
           itemPoolSnapshotHash: snapshot.itemPoolSnapshotHash,
           snapshotSource: personalization ? "llm_personalized" : "bank",
+          itemMode,
+          ...(firstServing
+            ? {
+                firstItemSourceMode: firstServing.sourceMode,
+                ...(firstServing.fallbackReason
+                  ? { firstItemFallbackReason: firstServing.fallbackReason }
+                  : {}),
+              }
+            : {}),
           ...(personalization
             ? {
                 model: personalization.model,
@@ -560,7 +718,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       return reply.send({
         sessionId: row.id,
         bank: { bankId: snapshot.bankId, bankVersion: snapshot.bankVersion },
-        item, // render-safe only
+        // Render-safe only. Instance-tracked servings carry the frozen
+        // payload plus servedItemId (the instance id /respond must echo)
+        // and the honest sourceMode.
+        item:
+          firstServing && firstInstanceId
+            ? servedWireItem(firstServing.payload, firstInstanceId, firstServing.sourceMode)
+            : item,
         done,
       });
     },
@@ -586,6 +750,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           properties: {
             sessionId: { type: "string" },
             servedActivityId: { type: "string" },
+            // Frozen-instance id (RenderItem.servedItemId) — REQUIRED whenever
+            // the session state pinned a served instance (every session started
+            // since ADR 0014 Decision 5 landed). Legacy in-flight sessions,
+            // whose items never carried one, keep the pre-instance path.
+            servedItemId: { type: "string" },
             // Raw learner response (choice token / object). NEVER a correctness
             // flag. Required unless `skipped` is true.
             response: {},
@@ -608,6 +777,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const body = req.body as {
         sessionId: string;
         servedActivityId: string;
+        servedItemId?: string;
         response?: unknown;
         responseTimeMs?: number;
         supported?: boolean;
@@ -639,6 +809,52 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const session = hydrateServerSession(persisted);
       const snapshot = await resolveSessionSnapshot(db, learner.id, persisted);
 
+      // ─────────────────────────────────────────────────────────────────
+      // FROZEN-INSTANCE ENFORCEMENT (ADR 0014 Decision 5). When the state
+      // pinned a served instance, /respond MUST echo its id; the answer spec
+      // stays server-resolved from the bank snapshot (scoreResponse below —
+      // measurement untouched). Legacy sessions (no servedCount in state)
+      // keep the pre-instance answer path unchanged.
+      // ─────────────────────────────────────────────────────────────────
+      const instanceTracked = typeof persisted.servedCount === "number";
+      const pinned = instanceTracked ? (persisted.servedInstance ?? null) : null;
+      let pinnedRow: any = null;
+      if (pinned) {
+        if (!body.servedItemId) {
+          return reply.status(400).send({
+            error: "served_item_id_required",
+            message: "This session serves frozen item instances; echo item.servedItemId.",
+          });
+        }
+        const [inst] = await db
+          .select()
+          .from(baselineGeneratedItems)
+          .where(eq(baselineGeneratedItems.id, body.servedItemId))
+          .limit(1);
+        if (!inst) return reply.status(404).send({ error: "served_item_not_found" });
+        if (inst.sessionId !== row.id || inst.learnerId !== learner.id) {
+          return reply.status(403).send({ error: "served_item_wrong_session" });
+        }
+        if (
+          inst.id !== pinned.id ||
+          inst.status !== "served" ||
+          inst.sequence !== pinned.sequence ||
+          inst.blueprintItemKey !== body.servedActivityId
+        ) {
+          // Stale / duplicate / already-answered serving.
+          return reply.status(409).send({ error: "stale_served_item" });
+        }
+        // The frozen payload is the tamper boundary: the stored hash must
+        // still match the stored payload (and the pin taken at serve time).
+        if (
+          hashPayload(inst.generatedPayload) !== inst.payloadHash ||
+          inst.payloadHash !== pinned.payloadHash
+        ) {
+          return reply.status(409).send({ error: "served_item_integrity" });
+        }
+        pinnedRow = inst;
+      }
+
       let outcome;
       try {
         outcome = submitServerResponse({
@@ -665,6 +881,49 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // erase the learner's access choices (and the adult-evidence provenance)
       // on their first response and leave finalize composing the profile from
       // neutral defaults again.
+      // Next serving through the presentation pipeline (instance-tracked
+      // sessions only). The ai-svc call happens BEFORE the commit: under
+      // llm_required a generation failure answers a typed resumable 503 and
+      // NOTHING is committed — the learner's answer is not lost silently,
+      // the client retries the identical /respond, and the reviewed bank is
+      // never substituted.
+      const itemMode = baselineItemMode(process.env);
+      let nextServing: PreparedServing | null = null;
+      let nextInstanceId: string | null = null;
+      if (instanceTracked && outcome.item && !outcome.done) {
+        const blueprint = resolveItem(snapshot, outcome.item.servedActivityId);
+        if (!blueprint) {
+          req.log?.error?.(
+            { item_id: outcome.item.servedActivityId },
+            "baseline_respond_blueprint_missing",
+          );
+          return reply.status(409).send({ error: "bank_integrity_error" });
+        }
+        try {
+          nextServing = await prepareItemServing(db, {
+            mode: itemMode,
+            learner: {
+              id: learner.id,
+              gradeLevel: persisted.bankParams?.gradeBand ?? learner.gradeLevel ?? null,
+              functioningLevel: learner.functioningLevel ?? null,
+              communicationMode: learner.communicationMode ?? null,
+            },
+            snapshot,
+            item: blueprint,
+            renderItem: outcome.item as RenderSafeItem,
+            sessionId: row.id,
+            readingSupport: session.run.state.readingDifficulty === true,
+            log: req.log,
+          });
+        } catch (err: any) {
+          if (err instanceof BaselineItemGenerationUnavailableError) {
+            return reply.status(503).send({ ...ITEM_UNAVAILABLE_503, reason: err.reason });
+          }
+          throw err;
+        }
+        nextInstanceId = randomUUID();
+      }
+
       const nextState: PersistedState = {
         ...serializeServerSession(outcome.session),
         bankParams: persisted.bankParams,
@@ -676,16 +935,71 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // pinned-snapshot verification (bank_snapshot_mismatch → abandoned).
         ...(persisted.generatedBank ? { generatedBank: persisted.generatedBank } : {}),
         ...(persisted.personalization ? { personalization: persisted.personalization } : {}),
+        ...(instanceTracked
+          ? {
+              servedCount: (persisted.servedCount ?? 0) + (nextServing ? 1 : 0),
+              servedInstance:
+                nextServing && nextInstanceId && outcome.item
+                  ? {
+                      id: nextInstanceId,
+                      sequence: persisted.servedCount ?? 0,
+                      itemId: outcome.item.servedActivityId,
+                      payloadHash: nextServing.payloadHash,
+                    }
+                  : null,
+            }
+          : {}),
       };
-      await db
-        .update(adaptiveBaselineSessions)
-        .set({
-          state: nextState,
-          status: outcome.done ? "completed" : "in_progress",
-          completedAt: outcome.done ? new Date() : null,
-          updatedAt: new Date(),
-        })
-        .where(eq(adaptiveBaselineSessions.id, row.id));
+
+      // ONE transaction: the answered-instance terminal transition, the next
+      // frozen serving (+ its mandatory source event), and the session state
+      // all commit together with the server-side scoring result.
+      try {
+        await db.transaction(async (tx: any) => {
+          if (pinnedRow) {
+            const updated = await tx
+              .update(baselineGeneratedItems)
+              .set({ status: "answered", answeredAt: new Date() })
+              .where(
+                and(
+                  eq(baselineGeneratedItems.id, pinnedRow.id),
+                  eq(baselineGeneratedItems.status, "served"),
+                ),
+              )
+              .returning({ id: baselineGeneratedItems.id });
+            if (updated.length === 0) {
+              // A concurrent respond won the race — answered is terminal.
+              const staleErr: any = new Error("stale_served_item");
+              staleErr.code = "stale_served_item";
+              throw staleErr;
+            }
+          }
+          if (nextServing && nextInstanceId) {
+            await freezeAndServeInstance(tx, {
+              learner: { id: learner.id, tenantId: learner.tenantId },
+              sessionId: row.id,
+              sequence: persisted.servedCount ?? 0,
+              bankRef: { bankId: snapshot.bankId, bankVersion: snapshot.bankVersion },
+              serving: nextServing,
+              instanceId: nextInstanceId,
+            });
+          }
+          await tx
+            .update(adaptiveBaselineSessions)
+            .set({
+              state: nextState,
+              status: outcome.done ? "completed" : "in_progress",
+              completedAt: outcome.done ? new Date() : null,
+              updatedAt: new Date(),
+            })
+            .where(eq(adaptiveBaselineSessions.id, row.id));
+        });
+      } catch (err: any) {
+        if (err?.code === "stale_served_item") {
+          return reply.status(409).send({ error: "stale_served_item" });
+        }
+        throw err;
+      }
 
       // Audit the sensitive write (§18). Metadata only — no response content
       // or correctness is recorded in the trail.
@@ -700,7 +1014,12 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       });
 
       return reply.send({
-        item: outcome.item, // render-safe only (null when done)
+        // Render-safe only (null when done). Instance-tracked servings carry
+        // the frozen payload + servedItemId + honest sourceMode.
+        item:
+          nextServing && nextInstanceId
+            ? servedWireItem(nextServing.payload, nextInstanceId, nextServing.sourceMode)
+            : outcome.item,
         done: outcome.done,
         itemsAnswered: outcome.itemsAnswered,
         skipped: outcome.skipped,
@@ -1117,6 +1436,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         });
       } catch (err: any) {
         if (err instanceof BaselineFinalizeBlockedError) {
+          for (const b of err.loaded.readiness.blockers) {
+            baselineReadinessBlockedTotal.increment(1, { reason: b.code });
+          }
           // The PINNED requirement set is no longer satisfied (mid-run
           // revocation / invalidated evidence). The transaction rolled back
           // — responses preserved, no placement, no clone job, session still

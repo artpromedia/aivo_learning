@@ -35,6 +35,10 @@ import { lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import type { AccessPlan } from "@aivo/pedagogy";
 import { generateLessonContent } from "./content-generator.js";
+import {
+  recordLessonGenerationFailure,
+  recordLessonGenerationLatency,
+} from "../lib/metrics.js";
 import { lessonScriptMode } from "./lesson-script-mode.js";
 import { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 
@@ -229,6 +233,7 @@ export async function resolveLeveledTemplate(
   generate: Generate = generateLessonContent,
 ): Promise<ResolveLeveledOutcome> {
   if (lessonScriptMode() === "authored_only") {
+    recordLessonGenerationFailure("flag_off");
     return { outcome: "failed", reason: "flag_off", detail: "lesson script mode is authored_only" };
   }
   // Cell policy (which cells warrant generation) lives in the prepare route;
@@ -257,10 +262,13 @@ export async function resolveLeveledTemplate(
         { event: "lesson_gen.cached_invalid", cell: templateId(cell) },
         "cached generated script failed schema validation",
       );
+      recordLessonGenerationFailure("cached_invalid");
       return { outcome: "failed", reason: "cached_invalid" };
     }
 
     let result: Awaited<ReturnType<Generate>>;
+    // Latency covers exactly one ai-svc generation attempt (never cache hits).
+    const generationStartedAtMs = Date.now();
     try {
       result = await generate({
         subject: cell.subject,
@@ -274,18 +282,22 @@ export async function resolveLeveledTemplate(
         ...(cell.masteryTrend !== undefined ? { masteryTrend: cell.masteryTrend } : {}),
       });
     } catch (err) {
+      recordLessonGenerationLatency(generationStartedAtMs);
       log.warn(
         { event: "lesson_gen.ai_unreachable", cell: templateId(cell), err: String(err) },
         "ai-svc generation call failed",
       );
+      recordLessonGenerationFailure("ai_unreachable");
       return { outcome: "failed", reason: "ai_unreachable", detail: String(err) };
     }
+    recordLessonGenerationLatency(generationStartedAtMs);
 
     if (!result.qualityGatePassed) {
       log.warn(
         { event: "lesson_gen.quality_gate_failed", cell: templateId(cell), score: result.qualityScore },
         "generated script failed the quality gate",
       );
+      recordLessonGenerationFailure("quality_gate_failed");
       return {
         outcome: "failed",
         reason: "quality_gate_failed",
@@ -301,6 +313,7 @@ export async function resolveLeveledTemplate(
         { event: "lesson_gen.invalid_json", cell: templateId(cell) },
         "generated script was not valid JSON",
       );
+      recordLessonGenerationFailure("invalid_json");
       return { outcome: "failed", reason: "invalid_json" };
     }
 
@@ -310,6 +323,7 @@ export async function resolveLeveledTemplate(
         { event: "lesson_gen.schema_invalid", cell: templateId(cell) },
         "generated script failed lessonSchema validation",
       );
+      recordLessonGenerationFailure("schema_invalid");
       return { outcome: "failed", reason: "schema_invalid" };
     }
 
@@ -347,6 +361,7 @@ export async function resolveLeveledTemplate(
       { event: "lesson_gen.failed", cell: templateId(cell), err: String(err) },
       "leveled-script generation failed",
     );
+    recordLessonGenerationFailure("ai_unreachable");
     return { outcome: "failed", reason: "ai_unreachable", detail: String(err) };
   }
 }

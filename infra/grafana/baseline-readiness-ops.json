@@ -1,0 +1,341 @@
+{
+  "$$schema": "https://grafana.com/api/dashboards/v1",
+  "title": "AIVO — Baseline Readiness & AI Content Delivery Ops",
+  "uid": "aivo-baseline-readiness-ops",
+  "tags": ["aivo", "assessment-svc", "learning-svc", "brain-svc", "family-svc", "baseline-readiness", "adr-0014"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-6h", "to": "now" },
+  "templating": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Readiness evaluations (1h)",
+      "description": "Canonical resolver runs (assessment-svc loadBaselineReadiness) — every gate, projection and worker recheck lands here.",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum(increase(baseline_readiness_evaluations_total[1h]))", "refId": "A" }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Gate blocks (1h)",
+      "description": "Start/finalize/legacy 409 baseline_prerequisites_incomplete decisions (one increment per blocker reason).",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [
+        { "expr": "sum(increase(baseline_readiness_blocked_total[1h]))", "refId": "A" }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Canonical submission lag p95 (30m)",
+      "description": "Seconds from client-declared submit instant to the committed canonical row (adult instruments, all roles).",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 30 },
+              { "color": "red", "value": 300 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(canonical_submission_lag_seconds_bucket[30m])))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Policy waivers (24h)",
+      "description": "Requirement waivers granted (policy_waiver_total, any source/actor role). Waivers are legitimate but always worth eyes.",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [
+        { "expr": "sum(increase(policy_waiver_total[24h]))", "refId": "A" }
+      ],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Readiness blocked — by machine reason",
+      "description": "baseline_readiness_blocked_total{reason}: PII-safe blocker codes from the canonical resolver. A sudden new dominant code usually means a policy edit or an upstream sync outage.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [
+        {
+          "expr": "sum by (reason) (increase(baseline_readiness_blocked_total[10m]))",
+          "legendFormat": "{{reason}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "heatmap",
+      "title": "Requirement status heatmap (role × status, 10m increase)",
+      "description": "baseline_requirement_status_total: requirement entries observed per resolver evaluation, labeled role × status. Watch for growth in submitted_sync_failed / invalid cells.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [
+        {
+          "expr": "sum by (role, status) (increase(baseline_requirement_status_total[10m]))",
+          "legendFormat": "{{role}}/{{status}}",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Adult submission sync outcomes (by role × status)",
+      "description": "assessment_submission_sync_total: canonical_committed is the only requirement-satisfying rung; rejected/idempotent_replay tell the sync-health story.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [
+        {
+          "expr": "sum by (role, status) (increase(assessment_submission_sync_total[10m]))",
+          "legendFormat": "{{role}}/{{status}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Canonical submission lag (p50 / p95 / p99)",
+      "description": "canonical_submission_lag_seconds histogram — time from declared client submit to the committed canonical row.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(canonical_submission_lag_seconds_bucket[10m])))",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(canonical_submission_lag_seconds_bucket[10m])))",
+          "legendFormat": "p95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(canonical_submission_lag_seconds_bucket[10m])))",
+          "legendFormat": "p99",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Baseline ITEM serves — source-mode mix",
+      "description": "assessment_generation_total{source_mode}: llm_generated vs reviewed_bank vs reviewed_bank_fallback vs observational (AIVO_BASELINE_ITEM_MODE). Every serve is labeled; silent substitution is structurally impossible.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+      "targets": [
+        {
+          "expr": "sum by (source_mode) (increase(assessment_generation_total[10m]))",
+          "legendFormat": "{{source_mode}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "LESSON serves — source-mode mix",
+      "description": "lesson_generation_total{source_mode}: generated vs authored vs authored_fallback (AIVO_LESSON_SCRIPT_MODE). 'unknown' means a producer bug — see the UnknownLessonSourceModeServed alert.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+      "targets": [
+        {
+          "expr": "sum by (source_mode) (increase(lesson_generation_total[10m]))",
+          "legendFormat": "{{source_mode}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "stat",
+      "title": "Item fallback share (30m)",
+      "description": "reviewed_bank_fallback share of item serves while llm modes are on. SLO < 10 %.",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 28 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.05 },
+              { "color": "red", "value": 0.1 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(assessment_generation_total{source_mode=\"reviewed_bank_fallback\"}[30m])) / sum(rate(assessment_generation_total[30m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Lesson fallback share (30m)",
+      "description": "authored_fallback share of lesson serves under llm_preferred. SLO < 20 %.",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 28 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.1 },
+              { "color": "red", "value": 0.2 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(lesson_generation_total{source_mode=\"authored_fallback\"}[30m])) / sum(rate(lesson_generation_total[30m]))",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Lesson authored fallbacks — by typed reason",
+      "description": "lesson_authored_fallback_total{reason}: ai_unreachable / quality_gate_failed / invalid_json / schema_invalid / cached_invalid / flag_off.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 28 },
+      "targets": [
+        {
+          "expr": "sum by (reason) (increase(lesson_authored_fallback_total[10m]))",
+          "legendFormat": "{{reason}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Generation failures — by gate (items + lessons)",
+      "description": "assessment_generation_failure_total{gate} and lesson_generation_failure_total{gate}. gate=answer_verification on the item side = stale/modified served-item 409s (possible tampering or replay).",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 32 },
+      "targets": [
+        {
+          "expr": "sum by (gate) (increase(assessment_generation_failure_total[10m]))",
+          "legendFormat": "items/{{gate}}",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (gate) (increase(lesson_generation_failure_total[10m]))",
+          "legendFormat": "lessons/{{gate}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Generation latency p95 (items vs lessons)",
+      "description": "One ai-svc generation attempt each (cache hits record nothing).",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 36 },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(assessment_generation_latency_seconds_bucket[10m])))",
+          "legendFormat": "items p95",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(lesson_generation_latency_seconds_bucket[10m])))",
+          "legendFormat": "lessons p95",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Brain Clone parks — by reason family",
+      "description": "clone_waiting_required_inputs_total{reason}: consent_missing / readiness_unavailable / blocker-code families from the canonical readiness recheck. Sustained readiness_unavailable = assessment-svc unreachable from brain-svc.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 40 },
+      "targets": [
+        {
+          "expr": "sum by (reason) (increase(clone_waiting_required_inputs_total[10m]))",
+          "legendFormat": "{{reason}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Clone readiness recheck latency (p50 / p95)",
+      "description": "clone_readiness_recheck_duration_seconds: one canonical readiness call from the clone worker to assessment-svc (5s client timeout — the +Inf bucket is the fail-closed path).",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 44 },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(clone_readiness_recheck_duration_seconds_bucket[10m])))",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(clone_readiness_recheck_duration_seconds_bucket[10m])))",
+          "legendFormat": "p95",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Relationship event outbox (family-svc → assessment-svc)",
+      "description": "relationship_event_outbox_total{kind,status}: enqueued / deduped / delivered / failed on the durable relationship mirror. failed >> delivered for 15m usually means assessment-svc's internal relationship-event route or the service token is broken.",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 48 },
+      "targets": [
+        {
+          "expr": "sum by (kind, status) (increase(relationship_event_outbox_total[10m]))",
+          "legendFormat": "{{kind}}/{{status}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Requirement expirations + waivers",
+      "description": "requirement_expired_total{role} (anchoring invite/relationship expired) and policy_waiver_total{source,role}.",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 52 },
+      "targets": [
+        {
+          "expr": "sum by (role) (increase(requirement_expired_total[30m]))",
+          "legendFormat": "expired/{{role}}",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (source, role) (increase(policy_waiver_total[30m]))",
+          "legendFormat": "waiver/{{source}}/{{role}}",
+          "refId": "B"
+        }
+      ]
+    }
+  ]
+}

@@ -74,6 +74,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     overview: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage",
     billing: "manage", padwaitlist: "manage", subscriptions: "manage", coupons: "manage", seats: "manage",
     "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
+    "generation-health": "manage",
     compliance: "manage", audit: "manage", "feature-flags": "manage", "platform-config": "manage",
     impersonation: "manage", support: "manage", content: "manage", access: "manage", emails: "manage",
     pilots: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
@@ -81,7 +82,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   },
   devops: {
     overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
-    "platform-config": "read", "ai-governance": "read", audit: "read",
+    "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
   },
   finance: {
     overview: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage",
@@ -98,7 +99,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   },
   security: {
     overview: "read", security: "manage", audit: "manage", compliance: "manage",
-    impersonation: "manage", "ai-governance": "manage", learners: "read",
+    impersonation: "manage", "ai-governance": "manage", "generation-health": "read", learners: "read",
     "platform-config": "read", exports: "manage",
   },
   support: {
@@ -110,7 +111,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   // owning team, and that request leaves a trail.
   engineering: {
     overview: "read", "system-health": "read", jobs: "read", "feature-flags": "read",
-    "platform-config": "read", "ai-governance": "read", audit: "read",
+    "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
   },
   // Support minus impersonation. `impersonation` is absent on purpose and the
   // rbac test asserts it stays absent — this is the whole point of splitting
@@ -193,7 +194,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   { label: "Overview", keys: ["overview"] },
   { label: "Tenancy", keys: ["tenants", "provision", "pilots", "learners", "collaboration-limits"] },
   { label: "Billing", keys: ["billing", "subscriptions", "coupons", "seats", "padwaitlist"] },
-  { label: "Trust & safety", keys: ["security", "ai-governance", "compliance", "audit"] },
+  { label: "Trust & safety", keys: ["security", "ai-governance", "generation-health", "compliance", "audit"] },
   {
     label: "Platform ops",
     keys: [
@@ -227,6 +228,9 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   "collaboration-limits": Permission.BillingManage,
   security: Permission.SecurityRead,
   "ai-governance": Permission.AiRead,
+  // Baseline & Generation health (ADR 0014, board 1i): read-only operational
+  // aggregates (metrics families, outbox backlog, certification scorecards).
+  "generation-health": Permission.AiRead,
   compliance: Permission.ComplianceRead,
   audit: Permission.AuditRead,
   "feature-flags": Permission.FeatureFlagsRead,

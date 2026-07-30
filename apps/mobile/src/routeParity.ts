@@ -68,6 +68,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail" },
     "learners/[learnerId]/iep": { mobileScreen: "iep-review", component: "ParentIepReview" },
     "learners/[learnerId]/progress": { mobileScreen: "progress", component: "GuardianProgress" },
+    // Baseline Readiness Center (ADR 0014, board 1d) — parent-only surface;
+    // contextual (reached from CareTeam / ParentHome), so it has no nav-registry
+    // destination and destinations.ts derives it from this row.
+    "learners/[learnerId]/readiness": { mobileScreen: "readiness", component: "BaselineReadiness" },
     "learners/[learnerId]/team": { mobileScreen: "care-team", component: "CareTeam" },
     "learners/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     messages: { mobileScreen: "messages", component: "Messages" },

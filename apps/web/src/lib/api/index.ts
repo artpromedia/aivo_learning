@@ -969,6 +969,50 @@ export const replaceBaselineContributor = (learnerId: ID, requirementId: ID, ema
     { method: "POST", body: JSON.stringify({ email }) },
   );
 
+/** One persisted readiness snapshot (gate decisions + event recomputes). */
+export interface BaselineReadinessSnapshot {
+  id: string;
+  trigger: string;
+  baselineSessionId: string | null;
+  requirementSetId: string;
+  requirementSetVersion: number;
+  policyHash: string;
+  snapshotHash: string;
+  canStart: boolean;
+  canFinalize: boolean;
+  blockers: Array<{ code: string; requirementId?: string; evidenceType?: string; role?: string }> | null;
+  evidence: unknown;
+  createdAt: string;
+}
+/**
+ * Requirement/evidence history for the readiness center (parent-scoped thin
+ * BFF proxy over assessment-svc GET .../readiness/history).
+ */
+export const getBaselineReadinessHistory = (learnerId: ID, limit = 20) =>
+  call<{ learnerId: string; snapshots: BaselineReadinessSnapshot[] }>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/baseline-readiness/history?limit=${encodeURIComponent(String(limit))}`,
+  );
+
+/** Waive a family-controlled baseline requirement (reversible; server enforces source rules). */
+export const waiveBaselineRequirement = (learnerId: ID, requirementId: ID, reason?: string) =>
+  viaServiceWrite<{ requirement: unknown; readiness: BaselineReadiness }, { readiness: BaselineReadiness }>(
+    "assessment",
+    `/api/assessments/baseline/${encodeURIComponent(learnerId)}/requirements/${encodeURIComponent(requirementId)}/waive`,
+    { method: "POST", body: reason ? { reason } : {} },
+    (w) => ({ readiness: w.readiness }),
+    () => unavailable<{ readiness: BaselineReadiness }>("BASELINE_READINESS_UNAVAILABLE", "Baseline requirements are unavailable right now.", "AIVO-BR-503"),
+  );
+
+/** Reinstate a previously waived baseline requirement. */
+export const reinstateBaselineRequirement = (learnerId: ID, requirementId: ID, reason?: string) =>
+  viaServiceWrite<{ requirement: unknown; readiness: BaselineReadiness }, { readiness: BaselineReadiness }>(
+    "assessment",
+    `/api/assessments/baseline/${encodeURIComponent(learnerId)}/requirements/${encodeURIComponent(requirementId)}/reinstate`,
+    { method: "POST", body: reason ? { reason } : {} },
+    (w) => ({ readiness: w.readiness }),
+    () => unavailable<{ readiness: BaselineReadiness }>("BASELINE_READINESS_UNAVAILABLE", "Baseline requirements are unavailable right now.", "AIVO-BR-503"),
+  );
+
 // ---------- messaging ---------- (flipped → comms-svc)
 export const listConversations = () =>
   viaService<ThreadsWire, Conversation[]>("comms", "/api/comms/threads", adaptConversations, () => resolve<Conversation[]>([], []));

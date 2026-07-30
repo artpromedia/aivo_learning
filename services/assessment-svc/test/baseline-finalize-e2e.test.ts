@@ -40,7 +40,12 @@ async function driveToFinalizeReady(): Promise<string> {
     payload: { gradeBand: "3" },
   });
   assert.equal(start.statusCode, 200, start.body);
-  type Item = { servedActivityId: string; choices?: Array<{ id: string }>; support?: unknown };
+  type Item = {
+    servedActivityId: string;
+    servedItemId?: string;
+    choices?: Array<{ id: string }>;
+    support?: unknown;
+  };
   const body = start.json() as { sessionId: string; item?: Item; done: boolean };
   const sessionId = body.sessionId;
   let item = body.item;
@@ -54,6 +59,9 @@ async function driveToFinalizeReady(): Promise<string> {
       payload: {
         sessionId,
         servedActivityId: item.servedActivityId,
+        // Frozen-instance echo (ADR 0014 Decision 5): every serving carries
+        // its instance id and /respond must return it.
+        ...(item.servedItemId ? { servedItemId: item.servedItemId } : {}),
         response: item.choices?.[0]?.id ?? "0",
         responseTimeMs: 1200,
         // Supported-retest servings carry a `support` block and require the
@@ -121,6 +129,7 @@ after(async () => {
   await db.execute(sql`DELETE FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM learner_profiles WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM baseline_readiness_snapshots WHERE learner_id = ${learnerId}`);
+  await db.execute(sql`DELETE FROM baseline_generated_items WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM adaptive_baseline_sessions WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM baseline_requirement_sets WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM adaptive_event_outbox WHERE learner_id = ${learnerId}`);

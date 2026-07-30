@@ -145,6 +145,7 @@ async function cleanup(db: any, tenantId: string) {
     learners,
     parentAssessments,
     adaptiveBaselineSessions,
+    baselineGeneratedItems,
     baselineItemAudits,
     baselineReadinessSnapshots,
     baselineRequirementSets,
@@ -161,6 +162,8 @@ async function cleanup(db: any, tenantId: string) {
   await db
     .delete(baselineReadinessSnapshots)
     .where(eq(baselineReadinessSnapshots.tenantId, tenantId));
+  // Frozen serving instances FK-reference sessions (ADR 0014 Decision 5).
+  await db.delete(baselineGeneratedItems).where(eq(baselineGeneratedItems.tenantId, tenantId));
   await db.delete(adaptiveBaselineSessions).where(eq(adaptiveBaselineSessions.tenantId, tenantId));
   await db.delete(baselineRequirementSets).where(eq(baselineRequirementSets.tenantId, tenantId));
   await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.tenantId, tenantId));
@@ -313,6 +316,8 @@ test("e2e: start serves the personalized pool, respond scores against it across 
       payload: {
         sessionId: startBody.sessionId,
         servedActivityId: startBody.item.servedActivityId,
+        // Frozen-instance echo (ADR 0014 Decision 5).
+        ...(startBody.item.servedItemId ? { servedItemId: startBody.item.servedItemId } : {}),
         response: startBody.item.choices[0].id,
         responseTimeMs: 1200,
       },

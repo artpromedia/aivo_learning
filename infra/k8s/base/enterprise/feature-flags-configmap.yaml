@@ -90,6 +90,18 @@ data:
   # seals one (verify with pnpm lesson:eval:verify). Do not flip this by
   # hand; a breach of safety/correctness SLOs rolls back to authored_only.
   AIVO_LESSON_SCRIPT_MODE: "authored_only"
+  # LLM baseline item PRESENTATION mode (ADR 0014 Decision 5):
+  # reviewed_bank | llm_preferred | llm_required. Cert-gated: assessment-svc
+  # REFUSES TO BOOT in production/staging under an llm mode unless a sealed
+  # assessment-generation scorecard (docs/quality/assessment-generation-
+  # scorecard.schema.json) is mounted (ASSESSMENT_SCORECARD_PATH) and bound
+  # to the exact running image digest (ASSESSMENT_IMAGE_DIGEST), presentation
+  # prompt version, and model policy. NO certified scorecard exists yet — no
+  # live assessment-generation eval has run — so production stays
+  # reviewed_bank (the deterministic default; every serve still writes a
+  # provenance instance row + assessment.item.source_served event). Verify a
+  # candidate scorecard with pnpm assessment:eval:verify before flipping.
+  AIVO_BASELINE_ITEM_MODE: "reviewed_bank"
   # Agentic Main Brain monitor: OFF until monitor-agent@<version> holds a
   # passing production scorecard (runtime ceiling is shadow mode even when on).
   AIVO_FEATURE_MONITOR_AGENTIC_MODE: "false"

@@ -47,6 +47,11 @@ import {
   type AssessmentEvidencePayload,
   type BaselineReadinessChangedPayload,
 } from "@aivo/events";
+import {
+  baselineReadinessEvaluationsTotal,
+  baselineRequirementStatusTotal,
+  requirementExpiredTotal,
+} from "../lib/metrics.js";
 
 export const READINESS_VERSION = "baseline-readiness-2.0";
 export const BASELINE_PREREQ_ERROR = "baseline_prerequisites_incomplete";
@@ -1357,6 +1362,22 @@ export async function loadBaselineReadiness(
     officialEvidence,
     members,
   });
+
+  // Observability (ADR 0014 phase 8): one increment per resolver run, plus
+  // the per-requirement role x status distribution and expired anchors. Pure
+  // telemetry — never a decision input.
+  baselineReadinessEvaluationsTotal.increment();
+  for (const entry of [...evaluation.readiness.required, ...evaluation.readiness.optional]) {
+    const role =
+      (ROLE_FOR_EVIDENCE_TYPE[entry.evidenceType] ?? null) ?? entry.member?.role ?? "document";
+    baselineRequirementStatusTotal.increment(1, {
+      role,
+      status: entry.assessmentStatus,
+    });
+    if (entry.relationshipStatus === "expired") {
+      requirementExpiredTotal.increment(1, { role });
+    }
+  }
 
   return { ...evaluation, learner, set, requirements: requirementRows };
 }

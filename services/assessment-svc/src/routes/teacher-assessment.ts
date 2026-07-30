@@ -7,6 +7,7 @@ import {
   announceCanonicalCompletion,
   teacherAssessmentIsRequirementGrade,
 } from "../services/baseline-readiness.js";
+import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
 
 /**
  * Teacher-led intake feeding the adaptive baseline generator.
@@ -195,6 +196,9 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
             instrumentVersion: { type: "string", maxLength: 60 },
             sourcePlatform: { type: "string", maxLength: 30 },
             locale: { type: "string", maxLength: 20 },
+            // Optional client-declared local submission instant — feeds the
+            // canonical_submission_lag_seconds histogram (observability only).
+            clientSubmittedAt: { type: "string", maxLength: 40 },
           },
         },
       },
@@ -204,6 +208,7 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
       if (!claims) return;
       const db = (app as any).db;
       const body = req.body as any;
+      const receivedAtMs = Date.now();
 
       if (!isUuid(body.learnerId)) {
         return reply.status(400).send({ error: "Invalid learnerId" });
@@ -225,7 +230,13 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
           .from(teacherAssessments)
           .where(eq(teacherAssessments.clientAssessmentId, body.clientAssessmentId))
           .limit(1);
-        if (existing) return reply.send({ assessment: existing, idempotent: true });
+        if (existing) {
+          assessmentSubmissionSyncTotal.increment(1, {
+            role: "teacher",
+            status: "idempotent_replay",
+          });
+          return reply.send({ assessment: existing, idempotent: true });
+        }
       }
 
       const [assessment] = await db
@@ -253,6 +264,16 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
           updatedAt: new Date(),
         })
         .returning();
+
+      // Sync outcome + lag to the canonical row (ADR 0014 phase 10 metrics).
+      assessmentSubmissionSyncTotal.increment(1, {
+        role: "teacher",
+        status: "canonical_committed",
+      });
+      {
+        const clientTs = Date.parse(String(body.clientSubmittedAt ?? ""));
+        recordCanonicalSubmissionLag("teacher", Number.isFinite(clientTs) ? clientTs : receivedAtMs);
+      }
 
       await emitAssessmentAudit({
         db,

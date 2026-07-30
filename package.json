@@ -104,7 +104,8 @@
     "platform-admin:no-fixtures": "node scripts/check-platform-admin-no-fixtures.mjs",
     "agent:eval:verify": "node scripts/ci/verify-agent-scorecard.mjs",
     "agent:eval:verify:test": "node --test scripts/ci/__tests__/verify-agent-scorecard.test.mjs",
-    "lesson:eval:verify": "node scripts/ci/verify-lesson-scorecard.mjs"
+    "lesson:eval:verify": "node scripts/ci/verify-lesson-scorecard.mjs",
+    "assessment:eval:verify": "node scripts/ci/verify-assessment-scorecard.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

@@ -147,6 +147,15 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
     [activeLearnerId],
     [],
   );
+  // CANONICAL baseline readiness (ADR 0014): when the learner still needs the
+  // baseline AND the server says waiting_for_required_inputs, the first-run
+  // card must tell the truth — "AIVO is waiting", routing the parent to the
+  // Readiness Center — instead of offering a start that would 409.
+  const baselineReadiness = useData<Awaited<ReturnType<typeof api.getBaselineReadiness>>["data"] | null>(
+    () => (activeLearnerId ? (api.getBaselineReadiness(activeLearnerId) as any) : present<null>(null)),
+    [activeLearnerId],
+    null,
+  );
 
   const open = (l: Learner) => {
     setActiveLearnerId(l.id);
@@ -217,6 +226,45 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // First-run (board 1b): the baseline card IS the home — no zeros, no
       // stats, one quiet line where the story will grow.
       if (needsBaseline) {
+        // The canonical readiness projection decides WHICH first-run card
+        // renders (start vs honest waiting) — never decide before it answers,
+        // or a live "Start" CTA flashes on a gated baseline. A FAILED read
+        // falls through to the start card: the server still enforces the gate
+        // (409 → the child-safe waiting screen), so failing open here never
+        // fabricates a start.
+        if (baselineReadiness.status === "loading") {
+          return (
+            <View>
+              <HomeContextHeader greeting={greeting} switcher={switcher} />
+              <HomeSkeleton />
+            </View>
+          );
+        }
+        const waitingForInputs =
+          baselineReadiness.status === "success" &&
+          (baselineReadiness.data as any)?.status === "waiting_for_required_inputs";
+        if (waitingForInputs) {
+          // Honest waiting state: the required care-team inputs aren't
+          // confirmed yet, so the PARENT is routed to the Readiness Center
+          // (board 1d) — the learner-facing waiting screen stays in Baseline.
+          return (
+            <View>
+              <HomeContextHeader greeting={greeting} switcher={switcher} />
+              <PrimaryActionCard
+                icon="⏳"
+                eyebrow={t("baselineWaitingEyebrow")}
+                title={t("baselineWaitingTitle", { name })}
+                why={t("baselineWaitingBody")}
+                ctaLabel={t("baselineWaitingCta")}
+                onAct={() => navigate("readiness", { detail: activeDetail })}
+                reassurance={t("baselineWaitingReassurance", { name })}
+              />
+              <HomeMobileSection>
+                <CompactEmptyState icon="🌱" message={tp("story.noActivity", { name })} />
+              </HomeMobileSection>
+            </View>
+          );
+        }
         return (
           <View>
             <HomeContextHeader greeting={greeting} switcher={switcher} />

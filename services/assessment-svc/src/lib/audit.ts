@@ -85,7 +85,16 @@ export type AssessmentAuditEventType =
   | "BASELINE_REQUIREMENT_REINSTATED"
   | "BASELINE_READINESS_EVALUATED"
   | "BASELINE_START_BLOCKED"
-  | "BASELINE_FINALIZE_BLOCKED";
+  | "BASELINE_FINALIZE_BLOCKED"
+  // District/school policy templates (ADR 0014, migration 0189): every
+  // template lifecycle action is traceable, and PLATFORM_ADMIN reads of
+  // tenant-scoped aggregates are audited too.
+  | "BASELINE_POLICY_TEMPLATE_CREATED"
+  | "BASELINE_POLICY_TEMPLATE_UPDATED"
+  | "BASELINE_POLICY_TEMPLATE_ACTIVATED"
+  | "BASELINE_POLICY_TEMPLATE_ARCHIVED"
+  | "BASELINE_POLICY_TEMPLATE_COVERAGE_VIEWED"
+  | "BASELINE_POLICY_TEMPLATE_AUDIT_VIEWED";
 
 export interface EmitAssessmentAuditInput {
   db: any;

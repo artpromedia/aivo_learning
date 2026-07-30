@@ -87,37 +87,21 @@ export default function AssessmentPage() {
     router.replace(`/onboarding/assessment?${sp.toString()}`, { scroll: false });
   };
 
-  /** Post-submit routing — unchanged topology-aware baseline chain. */
-  const routeAfterSubmit = React.useCallback(async () => {
-    // The caller said the baseline is already complete — return there
-    // instead of chaining into a duplicate baseline session.
+  /**
+   * Post-submit routing (board 1c): a successful parent submit now routes to
+   * the NEW contributor step ("Who should contribute?") first; that page owns
+   * the topology-aware baseline hand-off (lib/onboarding/baseline-routing)
+   * on continue/skip. returnTo callers (baseline already complete) still go
+   * straight back — chaining them through contributors would be noise.
+   */
+  const routeAfterSubmit = React.useCallback(() => {
     if (returnTo) {
       router.push(returnTo);
       return;
     }
-    // Topology-aware baseline routing: the adaptive runner hard-requires
-    // assessment-svc. Ask the server (the same signal behind the BFF's
-    // SERVICE_UNCONFIGURED envelope) BEFORE routing; when the service is
-    // unconfigured (self-contained topology) go to the legacy local
-    // baseline, which persists via the web BFF. Probe failure keeps the
-    // adaptive default — the adaptive page itself falls back on a
-    // SERVICE_UNCONFIGURED/SERVICE_UNREACHABLE start error.
-    let adaptive = true;
-    let allowLegacy = true;
-    try {
-      const res = await fetch("/api/onboarding/baseline-config", { headers: { accept: "application/json" } });
-      const json = (await res.json()) as { data?: { adaptive?: boolean; allowLegacy?: boolean } };
-      adaptive = json?.data?.adaptive !== false;
-      allowLegacy = json?.data?.allowLegacy !== false;
-    } catch {
-      /* probe unreachable → keep the adaptive default */
-    }
-    // When the legacy quiz is not allowed (production without the
-    // self-contained opt-in), always route to the adaptive runner — a
-    // misconfigured assessment-svc then surfaces an honest error card
-    // instead of silently downgrading the baseline to a 4-question quiz.
-    const target = adaptive || !allowLegacy ? "/onboarding/baseline-adaptive" : "/onboarding/baseline";
-    router.push(`${target}?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`);
+    router.push(
+      `/onboarding/contributors?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`,
+    );
   }, [returnTo, router, learnerId, name]);
 
   /**

@@ -92,6 +92,7 @@ import {
   resolveLeveledTemplate,
   type LessonGenerationFailureReason,
 } from "../services/lesson-script-generator.js";
+import { recordAuthoredFallback, recordLessonServe } from "../lib/metrics.js";
 import { lessonScriptMode, type LessonScriptMode } from "../services/lesson-script-mode.js";
 import { pickNextSkill } from "../services/skill-sequencer.js";
 import {
@@ -725,6 +726,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentSource: "authored_fallback",
             fallbackReason: generated.reason,
           };
+          recordAuthoredFallback(generated.reason);
           request.log.info(
             {
               event: "fallback_lesson_used",
@@ -846,6 +848,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         idempotencyKey: `lesson-source-served:${row.id}`,
       });
       return row;
+    });
+
+    // Serve committed (session row + mandatory source event): count the mix
+    // by the honest source mode that was just persisted. Observation only —
+    // never a serving decision.
+    recordLessonServe({
+      contentSource: provenance.contentSource,
+      contentModel: provenance.contentModel,
+      tutorSlug,
     });
 
     await logShellEvent(db, {

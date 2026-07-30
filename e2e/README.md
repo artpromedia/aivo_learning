@@ -40,6 +40,36 @@ E2E_EXPECT_SHA=<deployed commit sha> \
 npx playwright test --project=staging-chromium
 ```
 
+### Baseline readiness — real services (Phase 13, ADR 0014)
+
+`tests/baseline-readiness.e2e.spec.ts` is a separate lane that does NOT boot apps/web. It
+stands up the REAL `assessment-svc` + `family-svc` + `data-governance-svc` Fastify apps
+in-process (via their own `buildApp()` factories, launched as a child `tsx` process by
+`utils/baseline-stack/launcher.ts`) against a REAL local Postgres 16 database, then drives
+the care-team readiness scenarios over real HTTP: canonical adult submissions, requirement
+policy PUT/waive, invite → accept/decline → suspend/revoke through family-svc, the durable
+relationship outbox delivered over HTTP to assessment-svc's internal recheck route, and the
+pinned start/finalize gates with clone-job stamping.
+
+Prerequisites (both already true after a normal dev setup):
+
+- local Postgres 16 with the `postgres`/`postgres` superuser (`pg_isready -h localhost`);
+- a repo-root `pnpm install` (the launcher runs under `packages/db/node_modules/.bin/tsx`).
+
+```bash
+cd e2e
+npm install
+npm run test:baseline-readiness
+```
+
+The launcher auto-creates + migrates the database
+(`aivo_e2e_baseline_readiness` by default — override with `E2E_BASELINE_DATABASE_URL`) and
+imports the frozen assessment bank (the `pnpm assessment:bank:import` prerequisite,
+idempotent). The first run therefore takes a few minutes; re-runs are fast. The spec
+self-skips under the default `playwright.config.ts` (it only runs when
+`playwright.baseline.config.ts` sets `E2E_BASELINE_STACK=1`), so the ordinary `api` /
+`ui-chromium` lanes are untouched.
+
 Override the server command (e.g. to test a production build):
 
 ```bash

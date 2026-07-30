@@ -22,6 +22,7 @@ import {
 } from "@aivo/db";
 import { EVENTS, type RelationshipLifecyclePayload } from "@aivo/events";
 import { isUuid } from "../auth.js";
+import { recordRelationshipOutboxEvent } from "./metrics.js";
 
 export type RelationshipLifecycleKind =
   | "invited"
@@ -96,7 +97,7 @@ export async function mirrorRelationshipLifecycle(
     kind: args.kind,
   };
   const timestampBucket = Math.floor(Date.now() / 60_000);
-  return enqueueAdaptiveEvent(dbLike, {
+  const result = await enqueueAdaptiveEvent(dbLike, {
     tenantId: isUuid(args.tenantId) ? args.tenantId : null,
     learnerId: isUuid(args.learnerId) ? args.learnerId : null,
     eventType: KIND_TO_EVENT[args.kind],
@@ -108,6 +109,14 @@ export async function mirrorRelationshipLifecycle(
     targetPath: RELATIONSHIP_EVENT_TARGET_PATH,
     idempotencyKey: `rel:${args.relationshipId}:${args.kind}:${timestampBucket}`,
   });
+  recordRelationshipOutboxEvent(args.kind, result.enqueued ? "enqueued" : "deduped");
+  return result;
+}
+
+/** Bounded kind label for a delivery row (payload.kind is the mirror's own field). */
+function kindOf(row: OutboxDeliveryRow): string | null {
+  const kind = (row.payload as { kind?: unknown } | null | undefined)?.kind;
+  return typeof kind === "string" ? kind : null;
 }
 
 /**
@@ -118,6 +127,16 @@ export async function mirrorRelationshipLifecycle(
  * dropped or faked.
  */
 export async function deliverFamilyOutboxRow(
+  row: OutboxDeliveryRow,
+): Promise<OutboxDeliveryResult> {
+  const result = await deliverFamilyOutboxRowInner(row);
+  // Phase 12 observability: count every delivery ATTEMPT's outcome (the
+  // outbox backoff/dead-letter still owns retry policy — this only observes).
+  recordRelationshipOutboxEvent(kindOf(row), result.ok ? "delivered" : "failed");
+  return result;
+}
+
+async function deliverFamilyOutboxRowInner(
   row: OutboxDeliveryRow,
 ): Promise<OutboxDeliveryResult> {
   if (row.audience !== RELATIONSHIP_EVENT_AUDIENCE) {

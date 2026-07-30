@@ -19,6 +19,37 @@ import type { OutboxDeliveryRow, OutboxDeliveryResult } from "@aivo/db";
 export async function deliverAssessmentOutboxRow(
   row: OutboxDeliveryRow,
 ): Promise<OutboxDeliveryResult> {
+  // Bus-only rows (audience "jetstream:<subject>" — the mandatory
+  // assessment.item.source_served provenance events, ADR 0014 Decision 5):
+  // publish the payload to the realtime bus instead of an HTTP service call.
+  // In production getRealtimeBus() throws when NATS is unreachable →
+  // retryable, so the transactional-outbox row is retried, never dropped.
+  if (row.audience.startsWith("jetstream:")) {
+    const subject = row.audience.slice("jetstream:".length);
+    if (!subject) {
+      return { ok: false, error: "jetstream audience without a subject", retryable: false };
+    }
+    try {
+      const { getRealtimeBus } = await import("../realtime/bus.js");
+      const bus = await getRealtimeBus();
+      await bus.publish(subject, {
+        type: row.eventType,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        payload: row.payload,
+        idempotencyKey: row.idempotencyKey,
+        correlationId: row.correlationId,
+        at: new Date().toISOString(),
+      });
+      return { ok: true };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        retryable: true,
+      };
+    }
+  }
   if (row.audience !== "brain-svc") {
     // No other audience is produced by this service; an unknown one is a
     // producer bug, not a transient fault — dead-letter it for inspection.
