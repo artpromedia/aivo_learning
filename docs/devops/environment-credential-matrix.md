@@ -201,7 +201,7 @@ platform-admin isolation set: `CF_ACCESS_AUD`, `CF_ACCESS_TEAM_DOMAIN`,
 |---|---|
 | `EXPO_TOKEN` | GitHub Environment secret (`mobile-internal` / `mobile-production`) |
 | `EAS_PROJECT_ID` | `6e49f707-4aec-471a-ad49-9039f277963f` (in `app.json`) |
-| Bundle / package | `com.aivo.mobile` (iOS + Android) |
+| Bundle / package | iOS `com.aivolearning.aivo` · Android `com.aivo.mobile` (Apple-side config — StoreKit `APPLE_BUNDLE_ID`, APNs `APNS_BUNDLE_ID` — must use the iOS id) |
 | `EXPO_PUBLIC_API_URL` | GitHub Variable per profile (preview→staging, production→prod) |
 | Profiles / channels | `development`, `preview`(staging/QA), `production` (separate OTA channels) |
 | Push | APNs (sandbox vs prod host) + FCM (separate projects) via comms-svc |

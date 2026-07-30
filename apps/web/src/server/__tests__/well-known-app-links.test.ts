@@ -20,9 +20,10 @@ import { fileURLToPath } from "node:url";
 import { GET as getAasa } from "../../app/.well-known/apple-app-site-association/route";
 import { GET as getAssetLinks } from "../../app/.well-known/assetlinks.json/route";
 import {
+  ANDROID_PACKAGE,
   APP_LINK_PATH_PREFIXES,
   APPLE_TEAM_ID_PLACEHOLDER,
-  MOBILE_BUNDLE_ID,
+  IOS_BUNDLE_ID,
 } from "../../app/.well-known/app-links";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -51,8 +52,8 @@ describe("GET /.well-known/apple-app-site-association", () => {
   it("uses NEXT_PUBLIC_APPLE_TEAM_ID for appIDs when set (no placeholder, no warning)", async () => {
     vi.stubEnv("NEXT_PUBLIC_APPLE_TEAM_ID", "TEAM1234XY");
     const body = (await (await getAasa()).json()) as AasaBody;
-    expect(body.applinks.details[0].appIDs).toEqual([`TEAM1234XY.${MOBILE_BUNDLE_ID}`]);
-    expect(body.webcredentials.apps).toEqual([`TEAM1234XY.${MOBILE_BUNDLE_ID}`]);
+    expect(body.applinks.details[0].appIDs).toEqual([`TEAM1234XY.${IOS_BUNDLE_ID}`]);
+    expect(body.webcredentials.apps).toEqual([`TEAM1234XY.${IOS_BUNDLE_ID}`]);
     expect(body.warning).toBeUndefined();
     expect(JSON.stringify(body)).not.toContain(APPLE_TEAM_ID_PLACEHOLDER);
   });
@@ -61,7 +62,7 @@ describe("GET /.well-known/apple-app-site-association", () => {
     vi.stubEnv("NEXT_PUBLIC_APPLE_TEAM_ID", "");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const body = (await (await getAasa()).json()) as AasaBody;
-    expect(body.applinks.details[0].appIDs).toEqual([`${APPLE_TEAM_ID_PLACEHOLDER}.${MOBILE_BUNDLE_ID}`]);
+    expect(body.applinks.details[0].appIDs).toEqual([`${APPLE_TEAM_ID_PLACEHOLDER}.${IOS_BUNDLE_ID}`]);
     expect(body.warning).toContain("NEXT_PUBLIC_APPLE_TEAM_ID");
     expect(warn).toHaveBeenCalledTimes(1);
   });
@@ -103,7 +104,7 @@ describe("GET /.well-known/assetlinks.json", () => {
     expect(body).toHaveLength(1);
     expect(body[0].relation).toEqual(["delegate_permission/common.handle_all_urls"]);
     expect(body[0].target.namespace).toBe("android_app");
-    expect(body[0].target.package_name).toBe(MOBILE_BUNDLE_ID);
+    expect(body[0].target.package_name).toBe(ANDROID_PACKAGE);
   });
 
   it("parses comma-separated fingerprints from ANDROID_SIGNING_FINGERPRINTS (trimmed, uppercased)", async () => {
@@ -133,6 +134,7 @@ describe("cross-artifact parity with apps/mobile/app.json", () => {
     const appJson = JSON.parse(readFileSync(MOBILE_APP_JSON, "utf8")) as {
       expo: {
         android: {
+          package: string;
           intentFilters: Array<{
             autoVerify?: boolean;
             data: Array<{ scheme: string; host: string; pathPrefix: string }>;
@@ -150,8 +152,11 @@ describe("cross-artifact parity with apps/mobile/app.json", () => {
       expect(d.host).toBe("app.aivolearning.com");
     }
     expect([...nativePrefixes].sort()).toEqual([...APP_LINK_PATH_PREFIXES].sort());
-    // iOS identity stays aligned too.
-    expect(appJson.expo.ios.bundleIdentifier).toBe(MOBILE_BUNDLE_ID);
+    // Platform identities stay aligned with what the web endpoints serve.
+    // They are intentionally DIFFERENT values (see app-links.ts): the AASA
+    // must carry the iOS bundle id, assetlinks the Android package.
+    expect(appJson.expo.android.package).toBe(ANDROID_PACKAGE);
+    expect(appJson.expo.ios.bundleIdentifier).toBe(IOS_BUNDLE_ID);
     expect(appJson.expo.ios.associatedDomains).toContain("applinks:app.aivolearning.com");
   });
 });

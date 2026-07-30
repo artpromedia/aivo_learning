@@ -17,7 +17,7 @@ recorded.
 | React | `18.3.1` |
 | Node | `v22.22.2` (`.nvmrc` at repo root) |
 | Package manager | **npm** for `apps/mobile` (`package-lock.json`); **pnpm 10.26.1** for the workspace. `apps/mobile` is deliberately NOT in `pnpm-workspace.yaml` — `pnpm --filter aivo-mobile <cmd>` silently no-ops with exit 0 |
-| iOS bundle id | `com.aivo.mobile` |
+| iOS bundle id | `com.aivolearning.aivo` (`com.aivo.mobile` was unavailable in the Apple Developer account) |
 | Android application id | `com.aivo.mobile` |
 | EAS project | `fb7fb48b-4d54-42f5-af77-eeaff23cb2e1`, owner `aivo-ai-learning-tech-inc` |
 | EAS profiles | `development`, `preview`, `production` (+ `submit.production` / `submit.internal`) |

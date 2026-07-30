@@ -17,11 +17,16 @@
  * Rationale + operator runbook: docs/mobile-app/19-app-links-and-aasa.md.
  */
 
-/** iOS bundle identifier == Android applicationId (apps/mobile/app.json). */
-export const MOBILE_BUNDLE_ID = "com.aivo.mobile";
+/**
+ * iOS bundle identifier (apps/mobile/app.json expo.ios.bundleIdentifier).
+ * Deliberately DIFFERENT from the Android package: the shared id was not
+ * available in the Apple Developer account, so iOS ships under its own id.
+ * The cross-artifact vitest suite keeps both in lockstep with app.json.
+ */
+export const IOS_BUNDLE_ID = "com.aivolearning.aivo";
 
-/** Android package name (same value; separate name for call-site clarity). */
-export const ANDROID_PACKAGE = MOBILE_BUNDLE_ID;
+/** Android package / applicationId (apps/mobile/app.json expo.android.package). */
+export const ANDROID_PACKAGE = "com.aivo.mobile";
 
 /**
  * Served verbatim when NEXT_PUBLIC_APPLE_TEAM_ID is unset. Clearly fake on
@@ -59,9 +64,9 @@ export const APP_LINK_PATH_PREFIXES = [
  */
 export const APP_LINK_EXCLUDED_PATTERNS = ["/admin/*", "/api/*", "/platform/*"] as const;
 
-/** `<TEAMID>.<bundle id>` — the AASA appID format. */
+/** `<TEAMID>.<iOS bundle id>` — the AASA appID format. */
 export function appleAppId(): string {
-  return `${appleTeamId()}.${MOBILE_BUNDLE_ID}`;
+  return `${appleTeamId()}.${IOS_BUNDLE_ID}`;
 }
 
 /** Apple Team ID from the environment, or the clearly-marked placeholder. */
