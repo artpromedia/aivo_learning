@@ -760,6 +760,7 @@
       "forgot": "Tu as oublié ton code PIN ?",
       "hi": "Salut {name} !",
       "kidSafe": "Adapté aux enfants",
+      "pickLearner": "Qui apprend aujourd’hui ?",
       "subtitle": "Tape tes 4 chiffres pour ouvrir ton espace d’apprentissage.",
       "title": "Saisis ton code PIN"
     },
@@ -1806,7 +1807,17 @@
         "status": "Statut",
         "subject": "Matière",
         "subtitle": "Les scores reflètent la maîtrise, pas un classement — des points de départ qu’AIVO utilise pour planifier.",
-        "title": "Carnet de notes"
+        "title": "Carnet de notes",
+        "category": "Catégorie",
+        "points": "Points",
+        "due": "À rendre",
+        "feedback": "Retour de l'enseignant",
+        "overall": "Note globale",
+        "missing": "Manquant",
+        "assigned": "Assigné",
+        "notGraded": "Pas encore noté",
+        "gradedOf": "{graded} sur {total} notés",
+        "noTeacherGrades": "Aucun travail noté par l'enseignant pour l'instant — l'activité des leçons se trouve dans l'onglet Devoirs."
       },
       "homework": {
         "continue": "Continuer",
@@ -10754,7 +10765,11 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "Programme",
         "curriculumConnectHint": "Connectez l’école depuis AIVO sur le web — cet onglet se mettra à jour automatiquement une fois la connexion configurée.",
-        "curriculumChangeSchoolHint": "Pour changer d’école ou de localisation, utilisez AIVO sur le web."
+        "curriculumChangeSchoolHint": "Pour changer d’école ou de localisation, utilisez AIVO sur le web.",
+        "tabHomework": "Devoirs",
+        "tabGradebook": "Carnet de notes",
+        "editProfile": "Modifier le profil",
+        "pinWrong": "Hmm, ce n'est pas ça. Réessaie ou demande à un adulte."
       },
       "brainCloneWatch": {
         "confHigh": "Confiance élevée",
@@ -11720,6 +11735,59 @@
         "openCareTeam": "Gérer l'équipe de soutien",
         "historyBlockersIntro": "Ce qui restait ouvert :",
         "waiveReasonA11y": "Raison de la dispense"
+      },
+      "linkRecovery": {
+        "staleTitle": "Rien à ouvrir ici",
+        "staleBody": "Cet écran a été restauré sans son lien. Retournez à l'accueil pour continuer.",
+        "goHome": "Aller à l'accueil",
+        "wrongRoleTitle": "Ce lien concerne un autre rôle",
+        "wrongRoleBody": "Il s'ouvre dans la vue {role} d'AIVO.",
+        "switchRole": "Passer à {role}",
+        "wrongAccountTitle": "Ce lien appartient à un autre compte",
+        "wrongAccountBody": "Il est destiné à un compte {role} que cette session n'inclut pas.",
+        "unsupportedTitle": "Cette page n'est pas encore dans l'appli",
+        "unsupportedBody": "Vous pouvez l'ouvrir en toute sécurité sur le web.",
+        "openOnWeb": "Ouvrir sur le web"
+      },
+      "resourceDetail": {
+        "share": "Partager le guide",
+        "related": "Guides associés",
+        "notFoundTitle": "Impossible de trouver ce guide",
+        "notFoundBody": "Il a peut-être été déplacé, ou le lien n'est plus à jour.",
+        "backToLibrary": "Retour aux ressources"
+      },
+      "homeworkSession": {
+        "title": "Devoirs de {subject}",
+        "meta": "{count} exercices · {date}",
+        "saveExit": "Enregistrer et quitter",
+        "notFoundTitle": "Impossible de trouver ces devoirs",
+        "notFoundBody": "Ils appartiennent peut-être à un autre profil, ou le lien n'est plus à jour.",
+        "backToHomework": "Retour aux devoirs",
+        "processingTitle": "Préparation en cours",
+        "processingBody": "Nous lisons tes devoirs — reviens dans un instant.",
+        "refresh": "Vérifier à nouveau",
+        "retry": "Réessayer",
+        "failedTitle": "Impossible de lire cet envoi",
+        "failedBody": "Essaie une nouvelle photo, ou saisis les exercices.",
+        "starting": "Ouverture de tes devoirs…",
+        "startErrorTitle": "Impossible d'ouvrir ces devoirs",
+        "startError": "L'aide aux devoirs est indisponible pour l'instant — réessaie dans un moment.",
+        "problemsHead": "Tes exercices",
+        "problemLabel": "Exercice {number}",
+        "markDone": "Marquer l'exercice {number} comme fait",
+        "chatHead": "Avancez ensemble",
+        "chatEmpty": "Bloqué sur un exercice ? Pose ta question ici, ton tuteur t'aidera indice par indice.",
+        "inputPlaceholder": "Pose une question sur un exercice…",
+        "send": "Envoyer",
+        "chatError": "L'envoi a échoué — réessaie.",
+        "tutorHandoff": "Ouvrir la scène du tuteur",
+        "finish": "Rendre ({done} sur {total} faits)",
+        "finishing": "Envoi en cours…",
+        "finishError": "Impossible de le rendre — ton travail est toujours là, réessaie.",
+        "finishedTitle": "Devoirs rendus !",
+        "finishedBody": "Tu as terminé {done} exercices sur {total}.",
+        "leaveGuard": "Ta discussion de devoirs est encore ouverte — partir maintenant la fermera.",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {

@@ -760,6 +760,7 @@
       "forgot": "忘记 PIN 了？",
       "hi": "你好，{name}！",
       "kidSafe": "儿童安全",
+      "pickLearner": "今天谁来学习？",
       "subtitle": "输入你的 4 个数字来打开你的学习空间。",
       "title": "输入你的 PIN"
     },
@@ -1806,7 +1807,17 @@
         "status": "状态",
         "subject": "科目",
         "subtitle": "分数反映的是掌握程度，而非排名——这是 AIVO 用来规划的起点。",
-        "title": "成绩册"
+        "title": "成绩册",
+        "category": "类别",
+        "points": "分数",
+        "due": "截止",
+        "feedback": "教师反馈",
+        "overall": "总成绩",
+        "missing": "缺交",
+        "assigned": "已布置",
+        "notGraded": "尚未评分",
+        "gradedOf": "已评分 {graded}/{total}",
+        "noTeacherGrades": "还没有教师评分的作业——课程活动请见“作业”标签页。"
       },
       "homework": {
         "continue": "继续",
@@ -10754,7 +10765,11 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "课程",
         "curriculumConnectHint": "请在网页版 AIVO 中连接学校——设置完成后，此标签页会自动更新。",
-        "curriculumChangeSchoolHint": "如需更改学校或位置，请使用网页版 AIVO。"
+        "curriculumChangeSchoolHint": "如需更改学校或位置，请使用网页版 AIVO。",
+        "tabHomework": "作业",
+        "tabGradebook": "成绩册",
+        "editProfile": "编辑资料",
+        "pinWrong": "嗯，不对哦。再试一次或找大人帮忙。"
       },
       "brainCloneWatch": {
         "confHigh": "高置信度",
@@ -11720,6 +11735,59 @@
         "openCareTeam": "管理关爱团队",
         "historyBlockersIntro": "当时尚未完成的内容：",
         "waiveReasonA11y": "豁免原因"
+      },
+      "linkRecovery": {
+        "staleTitle": "这里没有可打开的内容",
+        "staleBody": "此页面恢复时缺少链接。请返回主页继续。",
+        "goHome": "回到主页",
+        "wrongRoleTitle": "此链接属于其他角色",
+        "wrongRoleBody": "它会在 AIVO 的{role}视图中打开。",
+        "switchRole": "切换到{role}",
+        "wrongAccountTitle": "此链接属于其他账户",
+        "wrongAccountBody": "它面向的{role}账户不在当前登录范围内。",
+        "unsupportedTitle": "应用中还没有此页面",
+        "unsupportedBody": "你可以改为在网页上安全地打开它。",
+        "openOnWeb": "在网页中打开"
+      },
+      "resourceDetail": {
+        "share": "分享指南",
+        "related": "相关指南",
+        "notFoundTitle": "找不到该指南",
+        "notFoundBody": "它可能已被移动，或链接已过期。",
+        "backToLibrary": "返回资源库"
+      },
+      "homeworkSession": {
+        "title": "{subject}作业",
+        "meta": "{count} 道题 · {date}",
+        "saveExit": "保存并退出",
+        "notFoundTitle": "找不到该作业",
+        "notFoundBody": "它可能属于其他档案，或链接已过期。",
+        "backToHomework": "返回作业",
+        "processingTitle": "仍在准备中",
+        "processingBody": "我们正在识别你的作业——稍后再来看看。",
+        "refresh": "再查一次",
+        "retry": "重试",
+        "failedTitle": "无法识别该上传内容",
+        "failedBody": "试试重新拍照，或改为输入题目。",
+        "starting": "正在打开你的作业…",
+        "startErrorTitle": "无法打开此作业",
+        "startError": "作业帮助暂时不可用——请稍后再试。",
+        "problemsHead": "你的题目",
+        "problemLabel": "第 {number} 题",
+        "markDone": "将第 {number} 题标记为完成",
+        "chatHead": "一起攻克难题",
+        "chatEmpty": "卡住了？在这里提问，你的辅导老师会一步一步给你提示。",
+        "inputPlaceholder": "问一问某道题…",
+        "send": "发送",
+        "chatError": "没有发送成功——请重试。",
+        "tutorHandoff": "打开辅导舞台",
+        "finish": "提交（已完成 {done}/{total}）",
+        "finishing": "正在提交…",
+        "finishError": "提交失败——你的作业还在，请重试。",
+        "finishedTitle": "作业已提交！",
+        "finishedBody": "你完成了 {total} 道题中的 {done} 道。",
+        "leaveGuard": "你的作业对话仍在进行——现在离开会关闭它。",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {

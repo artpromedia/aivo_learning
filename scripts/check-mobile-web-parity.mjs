@@ -62,8 +62,15 @@ for (const role of roles) {
 
 const parityText = readFileSync(parityPath, "utf8");
 const components = new Set([...parityText.matchAll(/component:\s*"([^"]+)"/g)].map((m) => m[1]));
+// Pre-auth surfaces (reset-password, the signed-out invite path) are hosted by
+// the Login screen rather than the authenticated shell, so their components
+// route through Login.tsx — accepted alongside App.tsx.
+const loginTsx = readFileSync(path.join(root, "apps/mobile/src/screens/Login.tsx"), "utf8");
 for (const component of components) {
-  if (!appTsx.includes(`<${component}`) && !appTsx.includes(`import { ${component} }`)) {
+  const routed = [appTsx, loginTsx].some(
+    (src) => src.includes(`<${component}`) || src.includes(`import { ${component} }`) || src.includes(`${component},`),
+  );
+  if (!routed) {
     failures.push(`Mobile parity component ${component} is not routed/imported in apps/mobile/App.tsx`);
   }
 }

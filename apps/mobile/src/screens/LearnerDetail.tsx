@@ -1,19 +1,22 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, TextInput, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { View, Text, Pressable, ScrollView, TextInput, Modal, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun } from "@mobile/shared";
-import type { BrainCloneState } from "@/lib/api";
+import type { BrainCloneState, ParentGradebook } from "@/lib/api";
 import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clone";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card, EmojiTile, GradientButton } from "@mobile/components/ui";
 import { CurriculumTab } from "@mobile/components/CurriculumTab";
+import { PinGate } from "@mobile/screens/PinGate";
 import { Icon } from "@mobile/icons";
 
-type TabId = "overview" | "goals" | "progress" | "curriculum" | "brain" | "team";
+type TabId = "overview" | "goals" | "progress" | "curriculum" | "brain" | "team" | "homework" | "gradebook";
+const TAB_IDS: readonly TabId[] = ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"];
 const TABS: { id: TabId; label: string }[] = [
   { id: "overview", label: "tabOverview" },
   { id: "goals", label: "tabGoals" },
@@ -21,6 +24,8 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "curriculum", label: "tabCurriculum" },
   { id: "brain", label: "tabBrain" },
   { id: "team", label: "tabTeam" },
+  { id: "homework", label: "tabHomework" },
+  { id: "gradebook", label: "tabGradebook" },
 ];
 const barColor = (v: number) => (v >= 75 ? C.teal : v >= 60 ? C.blue : v >= 40 ? C.amber : C.pink);
 const Bar = ({ v }: { v: number }) => (
@@ -30,15 +35,30 @@ const masteryLabel: Record<string, string> = { new: "masteryNew", building: "mas
 
 /** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
 export function LearnerDetail({ tablet }: { tablet?: boolean }) {
-  const { detail, role, activeLearnerId, setScreen } = useApp();
+  const { detail, role, activeLearnerId, setScreen, navigate } = useApp();
+  const intent = useRouteIntent("learner-detail");
   const t = useTranslations("mobile.pages.learnerDetail");
-  // No learner in context → honest pick-a-learner guard below; never a
-  // hardcoded fallback identity.
-  // Learner in context, else the guardian's active learner — so arriving here
-  // from a restored route or a bare link resolves to the same learner the rest
-  // of the app is showing rather than the pick-a-learner state.
-  const id = detail?.id ?? activeLearnerId ?? "";
-  const [tab, setTab] = React.useState<TabId>("overview");
+  // An intent naming a learner is authoritative (deep link / subview route).
+  // Otherwise: learner in context, else the guardian's active learner — so
+  // arriving from a restored route or a bare link resolves to the learner the
+  // rest of the app is showing. NEVER a hardcoded fallback identity: with no
+  // learner at all, the honest pick-a-learner guard renders below.
+  const id = intent?.learnerContext ?? detail?.id ?? activeLearnerId ?? "";
+  // Deterministic subview entry (ADR 0021 / P-04): the route's declared
+  // subview (curriculum / brain / homework / gradebook / #fragment alias)
+  // opens THAT tab. The requested tab re-applies when a NEW intent arrives
+  // (quiz-A → quiz-B style re-entry), then the user tabs freely.
+  const requestedTab: TabId | null =
+    intent?.subview && (TAB_IDS as readonly string[]).includes(intent.subview) ? (intent.subview as TabId) : null;
+  const [tab, setTab] = React.useState<TabId>(requestedTab ?? "overview");
+  const intentKey = intent ? `${intent.canonicalPath}|${intent.subview ?? ""}|${intent.receivedAt}` : "";
+  const lastAppliedIntent = React.useRef(intentKey);
+  React.useEffect(() => {
+    if (intentKey && intentKey !== lastAppliedIntent.current) {
+      lastAppliedIntent.current = intentKey;
+      if (requestedTab) setTab(requestedTab);
+    }
+  }, [intentKey, requestedTab]);
   const roster = role === "teacher" || role === "therapist" ? "students" : "learners";
 
   const lr = useData<Learner | undefined>(() => (id ? api.getLearner(id) : Promise.resolve({ status: "success" as const, data: undefined })), [id], undefined);
@@ -58,6 +78,10 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const brainReadiness = useData<ReadinessReport | null>(() => api.getBrainCloneReadiness(id), [id], null);
   const brainClone = useData<BrainCloneState | null>(() => api.getBrainCloneState(id), [id], null);
   const brainChanges = useData<BrainProfileChangeRecord[]>(() => api.listBrainProfileChanges(id), [id], []);
+  // REAL parent gradebook (ADR 0021 / P-16): the shared learner-scoped
+  // teacher-grade read model — the same api.getParentGradebook the web
+  // gradebook tab renders. Never the lesson-run history dressed up as grades.
+  const gradebook = useData<ParentGradebook | null>(() => (id ? api.getParentGradebook(id) : Promise.resolve({ status: "success" as const, data: null })), [id], null);
 
   // Honest guard: reached without a learner in context (bare deep link or a
   // stale detail ref) — ask for a selection instead of showing anyone's data.
@@ -99,6 +123,27 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   is a learner-app-only screen and must never be a guardian/staff
                   destination (it previously dead-ended on an empty fallback). */}
               <GradientButton label={`${t("viewWork")}  →`} onPress={() => setScreen("learner-work")} />
+              {role === "parent" ? (
+                <Pressable
+                  onPress={() =>
+                    navigate("learner-edit", {
+                      detail: { kind: "learner", id, title: name },
+                      intent: navIntent({
+                        canonicalPath: `/parent/learners/${id}/edit`,
+                        role: "parent",
+                        screen: "learner-edit",
+                        params: { learnerId: id },
+                        mode: "edit",
+                        parentDestination: "learners",
+                      }),
+                    })
+                  }
+                  accessibilityRole="button"
+                  style={s.editBtn}
+                >
+                  <Text style={s.editBtnText}>{t("editProfile")}</Text>
+                </Pressable>
+              ) : null}
 
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
                 {TABS.map((tb) => (
@@ -121,7 +166,13 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   // GEN-ED Curriculum hub (web /parent/learners/[id]/curriculum
                   // parity): same family-svc reads via CurriculumTab.
                   tab === "curriculum" ? <CurriculumTab learnerId={id} name={learner!.firstName} /> :
-                  tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} readiness={brainReadiness.data} clone={brainClone.data} changes={brainChanges.data ?? []} /> :
+                  tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} readiness={brainReadiness.data} clone={brainClone.data} changes={brainChanges.data ?? []} highlightChangeId={intent?.query.change ?? null} /> :
+                  // Homework history + exact-run entry (web /parent/learners/
+                  // [id]/homework parity, P-15): learner identity pinned
+                  // through the in-place PIN handoff — never the first child.
+                  tab === "homework" ? <HomeworkTab runs={runs.data ?? []} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} /> :
+                  // REAL gradebook rows (P-16), same read model as web.
+                  tab === "gradebook" ? <GradebookTab book={gradebook.data ?? null} loading={gradebook.status === "loading"} /> :
                   role === "teacher" ? (
                     <View style={{ gap: 14 }}>
                       <InviteParentCard learnerId={id} name={learner!.firstName} />
@@ -389,12 +440,16 @@ function Brain({
   readiness,
   clone,
   changes,
+  highlightChangeId,
 }: {
   brain?: BrainProfile;
   name: string;
   readiness?: ReadinessReport | null;
   clone?: BrainCloneState | null;
   changes: BrainProfileChangeRecord[];
+  /** ?change=<id> from the brain-profile route — the named change record is
+   *  visually highlighted (web highlightChangeId parity). */
+  highlightChangeId?: string | null;
 }) {
   const { setScreen } = useApp();
   const t = useTranslations("mobile.pages.learnerDetail");
@@ -430,7 +485,13 @@ function Brain({
           </View>
           {/* recorded profile changes — server-composed summaries of real durable events */}
           {changes.map((c) => (
-            <Text key={c.id} style={s.brainItem}>• {c.summary}</Text>
+            <Text
+              key={c.id}
+              style={[s.brainItem, highlightChangeId === c.id && s.brainItemHighlight]}
+              accessibilityLabel={c.summary}
+            >
+              • {c.summary}
+            </Text>
           ))}
         </Card>
       )}
@@ -462,6 +523,171 @@ const Row = ({ k, v, last }: { k: string; v: string; last?: boolean }) => (
     <Text style={s.kvVal} numberOfLines={2}>{v}</Text>
   </View>
 );
+
+/**
+ * Homework history (web /parent/learners/[id]/homework parity) with the
+ * learner-pinned PIN handoff (P-15): Start/Continue on a run opens PIN entry
+ * for EXACTLY this learner — the child the parent is looking at — and a
+ * verified PIN flips the device into that learner's session, landing on the
+ * run's tutor stage. A wrong or locked PIN surfaces the server's answer;
+ * nothing ever falls back to the first learner on the roster.
+ */
+function HomeworkTab({
+  runs,
+  learnerId,
+  learnerName,
+  requestedRunId,
+}: {
+  runs: LessonRun[];
+  learnerId: string;
+  learnerName: string;
+  requestedRunId: string | null;
+}) {
+  const { role, currentUser, signInLearner, navigate } = useApp();
+  const t = useTranslations("mobile.pages.learnerDetail");
+  const th = useTranslations("parent.learnerProfile.homework");
+  const [pinFor, setPinFor] = React.useState<LessonRun | null>(null);
+  const [pinError, setPinError] = React.useState<string | null>(null);
+
+  const cta = (status: string) => (status === "completed" ? th("view") : status === "in_progress" ? th("continue") : th("start"));
+
+  const unlock = async (run: LessonRun, pin: string) => {
+    if (!currentUser) return;
+    setPinError(null);
+    // Exact learner, never substituted: the PIN is verified server-side for
+    // THIS learnerId under THIS parent's account.
+    const res = await signInLearner(currentUser.userId, learnerId, pin);
+    if (res.ok) {
+      // Signed in as the learner: land on the run's context — the tutor stage
+      // for an open run; the learner home for a completed one.
+      if (run.status === "completed") navigate("home", { mode: "reset" });
+      else navigate("stage", { stageTutor: run.tutorId });
+    } else {
+      setPinError(t("pinWrong"));
+    }
+  };
+
+  return (
+    <View style={{ gap: 14 }}>
+      <Card>
+        <Text style={s.cardHead}>{t("tabHomework")}</Text>
+        <Text style={s.cardSub}>{th("note", { name: learnerName })}</Text>
+        {runs.length === 0 ? (
+          <Text style={s.cardSub}>{th("empty")}</Text>
+        ) : (
+          runs.map((run, i) => {
+            const highlighted = requestedRunId === run.id;
+            return (
+              <View
+                key={run.id}
+                style={[
+                  s.teamRow,
+                  i < runs.length - 1 && s.kvDivider,
+                  highlighted && s.runHighlight,
+                ]}
+                accessibilityLabel={`${run.title} — ${run.status.replace("_", " ")}`}
+              >
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.teamName} numberOfLines={1}>{run.title}</Text>
+                  <Text style={s.teamEmail} numberOfLines={1}>{run.subject.toUpperCase()} · {run.status.replace("_", " ")}</Text>
+                </View>
+                {role === "parent" ? (
+                  <Pressable
+                    onPress={() => { setPinError(null); setPinFor(run); }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${cta(run.status)}: ${run.title}`}
+                    style={s.runCta}
+                  >
+                    <Text style={s.runCtaText}>{cta(run.status)}</Text>
+                  </Pressable>
+                ) : (
+                  <Tag label={run.status === "completed" ? t("done") : run.status === "in_progress" ? t("active") : t("ready")} tone={run.status === "completed" ? "ok" : run.status === "in_progress" ? "info" : "warn"} />
+                )}
+              </View>
+            );
+          })
+        )}
+      </Card>
+      <Modal visible={pinFor != null} animationType="slide" onRequestClose={() => setPinFor(null)}>
+        <View style={{ flex: 1, backgroundColor: C.bg }}>
+          {pinFor ? (
+            <PinGate
+              name={learnerName}
+              bg={C.primary}
+              onUnlock={(pin) => void unlock(pinFor, pin)}
+              error={pinError ?? undefined}
+              onExit={() => { setPinFor(null); setPinError(null); }}
+            />
+          ) : null}
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+/** REAL gradebook rows from the shared learner-scoped read model (P-16). */
+function GradebookTab({ book, loading }: { book: ParentGradebook | null; loading: boolean }) {
+  const t = useTranslations("parent.learnerProfile.gradebook");
+  if (loading) return null;
+  const rows = book?.rows ?? [];
+  const summary = book?.summary;
+  const statusLabel = (st: string) =>
+    st === "graded" ? t("graded") : st === "missing" ? t("missing") : st === "not_graded" ? t("notGraded") : t("assigned");
+  const tone = (st: string): "ok" | "warn" | "info" => (st === "graded" ? "ok" : st === "missing" ? "warn" : "info");
+  return (
+    <View style={{ gap: 14 }}>
+      <Card>
+        <Text style={s.cardHead}>{t("title")}</Text>
+        <Text style={s.cardSub}>{t("subtitle")}</Text>
+        {summary?.weightedPct != null ? (
+          <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, marginBottom: 8 }}>
+            <Text style={s.bigPct}>{summary.weightedPct}%</Text>
+            <Text style={[s.pct, { color: C.primary, marginBottom: 7 }]}>{summary.letterGrade}</Text>
+          </View>
+        ) : null}
+        <View style={s.chips}>
+          {(summary?.byCategory ?? []).map((c) => (
+            <View key={c.name} style={s.chip}>
+              <Text style={s.chipText}>{c.name} · {c.avgPct}% · {t("gradedOf", { graded: c.gradedCount, total: c.assignmentCount })}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+      {rows.length === 0 ? (
+        <Card><Text style={s.cardSub}>{t("noTeacherGrades")}</Text></Card>
+      ) : (
+        <Card>
+          {rows.map((r, i) => (
+            <View key={r.assignmentId} style={[{ paddingVertical: 10 }, i < rows.length - 1 && s.kvDivider]}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.teamName} numberOfLines={1}>{r.title}</Text>
+                  <Text style={s.teamEmail} numberOfLines={1}>
+                    {r.categoryName}
+                    {r.dueDate ? ` · ${t("due")} ${new Date(r.dueDate).toLocaleDateString()}` : ""}
+                  </Text>
+                </View>
+                <View style={{ alignItems: "flex-end", gap: 3 }}>
+                  <Text style={s.teamName}>
+                    {r.pointsEarned != null ? `${r.pointsEarned}/${r.maxPoints}` : `—/${r.maxPoints}`}
+                    {r.pct != null ? `  ${r.pct}% ${r.letterGrade}` : ""}
+                  </Text>
+                  <Tag label={statusLabel(r.status)} tone={tone(r.status)} />
+                </View>
+              </View>
+              {r.teacherNotes ? (
+                <View style={s.feedbackBox}>
+                  <Text style={s.feedbackLabel}>{t("feedback")}</Text>
+                  <Text style={s.feedbackText}>{r.teacherNotes}</Text>
+                </View>
+              ) : null}
+            </View>
+          ))}
+        </Card>
+      )}
+    </View>
+  );
+}
 
 function Team({ team, name, onManage }: { team?: TeamMember[]; name: string; onManage: () => void }) {
   const t = useTranslations("mobile.pages.learnerDetail");
@@ -537,7 +763,16 @@ const s = StyleSheet.create({
   monLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
   stdCode: { fontWeight: "800", fontSize: 14, color: C.ink },
   stdDesc: { fontSize: 12, color: C.muted, fontWeight: "600" },
+  editBtn: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, minHeight: TARGET.min, justifyContent: "center", marginTop: 10 },
+  editBtnText: { color: C.primary, fontWeight: "800", fontSize: 13 },
+  runHighlight: { borderWidth: 1.5, borderColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 10, marginHorizontal: -10 },
+  runCta: { borderWidth: 1, borderColor: C.primary, borderRadius: RADIUS.pill, paddingHorizontal: 13, minHeight: 38, justifyContent: "center" },
+  runCtaText: { color: C.primary, fontWeight: "800", fontSize: 12.5 },
+  feedbackBox: { backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 10, marginTop: 8 },
+  feedbackLabel: { fontSize: 10.5, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.4, color: C.primary },
+  feedbackText: { fontSize: 13, color: C.ink2, marginTop: 2, fontFamily: FONT.adultRegular },
   brainGrid: { flexDirection: "row", gap: 12 },
+  brainItemHighlight: { backgroundColor: C.warnWash, borderRadius: 6, paddingHorizontal: 4 },
   brainCol: { flex: 1, borderWidth: 1, borderRadius: RADIUS.md, padding: 13 },
   brainHead: { fontWeight: "800", fontSize: 13, marginBottom: 7 },
   brainItem: { fontSize: 12.5, color: C.ink2, fontWeight: "600", marginBottom: 4 },

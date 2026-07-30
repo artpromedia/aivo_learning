@@ -453,7 +453,9 @@
     "Document",
     "Discipline",
     "Programme",
-    "Active"
+    "Active",
+    "Points",
+    "+{xp} XP"
   ],
   "tutorNames": [
     "Nova",

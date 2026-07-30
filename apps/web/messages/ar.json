@@ -760,6 +760,7 @@
       "forgot": "هل نسيت رمز PIN؟",
       "hi": "مرحباً {name}!",
       "kidSafe": "آمن للأطفال",
+      "pickLearner": "من سيتعلّم اليوم؟",
       "subtitle": "اكتب أرقامك الأربعة لفتح مساحة تعلّمك.",
       "title": "أدخل رمز PIN الخاص بك"
     },
@@ -1806,7 +1807,17 @@
         "status": "الحالة",
         "subject": "المادة",
         "subtitle": "تعكس الدرجات الإتقان لا الترتيب — نقاط انطلاق يستخدمها AIVO للتخطيط.",
-        "title": "سجل الدرجات"
+        "title": "سجل الدرجات",
+        "category": "الفئة",
+        "points": "النقاط",
+        "due": "الاستحقاق",
+        "feedback": "ملاحظات المعلم",
+        "overall": "الدرجة الإجمالية",
+        "missing": "مفقود",
+        "assigned": "مُسند",
+        "notGraded": "لم يُقيَّم بعد",
+        "gradedOf": "تم تقييم {graded} من {total}",
+        "noTeacherGrades": "لا توجد واجبات قيَّمها المعلم بعد — نشاط الدروس موجود في تبويب الواجبات."
       },
       "homework": {
         "continue": "متابعة",
@@ -10754,7 +10765,11 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "المنهج",
         "curriculumConnectHint": "اربط المدرسة من AIVO على الويب — يتحدّث هذا التبويب تلقائياً بعد اكتمال الإعداد.",
-        "curriculumChangeSchoolHint": "لتغيير المدرسة أو الموقع، استخدم AIVO على الويب."
+        "curriculumChangeSchoolHint": "لتغيير المدرسة أو الموقع، استخدم AIVO على الويب.",
+        "tabHomework": "الواجبات",
+        "tabGradebook": "سجل الدرجات",
+        "editProfile": "تعديل الملف الشخصي",
+        "pinWrong": "همم، هذا غير صحيح. حاول مرة أخرى أو اطلب مساعدة شخص بالغ."
       },
       "brainCloneWatch": {
         "confHigh": "ثقة عالية",
@@ -11720,6 +11735,59 @@
         "openCareTeam": "إدارة فريق الرعاية",
         "historyBlockersIntro": "ما كان لا يزال مفتوحًا:",
         "waiveReasonA11y": "سبب الإعفاء"
+      },
+      "linkRecovery": {
+        "staleTitle": "لا يوجد شيء لفتحه هنا",
+        "staleBody": "تمت استعادة هذه الشاشة دون رابطها. عد إلى الصفحة الرئيسية للمتابعة.",
+        "goHome": "الانتقال إلى الرئيسية",
+        "wrongRoleTitle": "هذا الرابط مخصص لدور مختلف",
+        "wrongRoleBody": "يُفتح في عرض {role} في AIVO.",
+        "switchRole": "التبديل إلى {role}",
+        "wrongAccountTitle": "هذا الرابط يخص حسابًا آخر",
+        "wrongAccountBody": "موجه إلى حساب {role} لا يشمله تسجيل الدخول هذا.",
+        "unsupportedTitle": "هذه الصفحة ليست في التطبيق بعد",
+        "unsupportedBody": "يمكنك فتحها بأمان على الويب بدلًا من ذلك.",
+        "openOnWeb": "فتح على الويب"
+      },
+      "resourceDetail": {
+        "share": "مشاركة الدليل",
+        "related": "أدلة ذات صلة",
+        "notFoundTitle": "لم نتمكن من العثور على هذا الدليل",
+        "notFoundBody": "ربما تم نقله، أو أن الرابط قديم.",
+        "backToLibrary": "العودة إلى الموارد"
+      },
+      "homeworkSession": {
+        "title": "واجب {subject}",
+        "meta": "{count} مسائل · {date}",
+        "saveExit": "حفظ وخروج",
+        "notFoundTitle": "لم نتمكن من العثور على هذا الواجب",
+        "notFoundBody": "قد يخص ملفًا شخصيًا آخر، أو أن الرابط قديم.",
+        "backToHomework": "العودة إلى الواجبات",
+        "processingTitle": "ما زلنا نجهزه",
+        "processingBody": "نقرأ واجبك الآن — عد بعد لحظات.",
+        "refresh": "تحقق مجددًا",
+        "retry": "حاول مرة أخرى",
+        "failedTitle": "لم نتمكن من قراءة هذا الرفع",
+        "failedBody": "جرّب صورة جديدة أو اكتب المسائل بدلًا من ذلك.",
+        "starting": "جارٍ فتح واجبك…",
+        "startErrorTitle": "لم نتمكن من فتح هذا الواجب",
+        "startError": "مساعدة الواجبات غير متاحة الآن — حاول بعد قليل.",
+        "problemsHead": "مسائلك",
+        "problemLabel": "المسألة {number}",
+        "markDone": "وضع علامة إنجاز على المسألة {number}",
+        "chatHead": "لنحلها معًا",
+        "chatEmpty": "هل توقفت عند مسألة؟ اسأل هنا وسيساعدك معلمك تلميحًا تلو الآخر.",
+        "inputPlaceholder": "اسأل عن مسألة…",
+        "send": "إرسال",
+        "chatError": "لم يتم الإرسال — حاول مرة أخرى.",
+        "tutorHandoff": "فتح منصة المعلم",
+        "finish": "تسليم ({done} من {total} أُنجزت)",
+        "finishing": "جارٍ التسليم…",
+        "finishError": "لم نتمكن من التسليم — عملك ما زال هنا، حاول مجددًا.",
+        "finishedTitle": "تم تسليم الواجب!",
+        "finishedBody": "أنجزت {done} من {total} مسائل.",
+        "leaveGuard": "محادثة واجبك ما زالت مفتوحة — المغادرة الآن ستغلقها.",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {

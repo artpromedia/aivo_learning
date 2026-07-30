@@ -215,3 +215,86 @@ test("a deserialized entry keeps only a well-formed learner detail", () => {
   assert.equal(entry.detail, null); // numeric id is not a learner ref
   assert.equal(entry.stageTutor, null);
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RouteIntent carriage (ADR 0015 — nav persistence v2)
+// ─────────────────────────────────────────────────────────────────────────────
+import { navIntent, routeIntentKey } from "../routeParity.ts";
+
+const quizIntent = (id: string) =>
+  navIntent({ canonicalPath: `/quiz/${id}`, role: null, screen: "quizzes", params: { id }, parentDestination: "home" });
+
+test("distinct records (quiz A vs quiz B) create distinct history entries", () => {
+  let s = initialNavState("home");
+  s = navigate(s, "learner-detail", PARENT_TABS, { intent: quizIntent("A") });
+  const depthAfterA = s.stacks[activeDestination(s)].length;
+  s = navigate(s, "learner-detail", PARENT_TABS, { intent: quizIntent("A") });
+  assert.equal(s.stacks[activeDestination(s)].length, depthAfterA, "identical intent must dedupe");
+  s = navigate(s, "learner-detail", PARENT_TABS, { intent: quizIntent("B") });
+  assert.equal(s.stacks[activeDestination(s)].length, depthAfterA + 1, "a different record must push");
+  assert.notEqual(routeIntentKey(quizIntent("A")), routeIntentKey(quizIntent("B")));
+});
+
+test("Back restores the prior entry's COMPLETE RouteIntent", () => {
+  let s = initialNavState("home");
+  const first = navIntent({
+    canonicalPath: "/parent/learners/l-1/homework",
+    role: "parent",
+    screen: "learner-detail",
+    params: { learnerId: "l-1" },
+    query: { run: "r-9" },
+    subview: "homework",
+    parentDestination: "learners",
+  });
+  s = navigate(s, "learner-detail", PARENT_TABS, { intent: first, detail: learner("l-1") });
+  s = navigate(s, "care-team", PARENT_TABS, { detail: learner("l-2") });
+  const popped = goBack(s)!;
+  const entry = currentEntry(popped);
+  assert.equal(entry.intent?.subview, "homework");
+  assert.equal(entry.intent?.query.run, "r-9");
+  assert.equal(entry.intent?.params.learnerId, "l-1");
+  assert.equal(entry.detail?.id, "l-1");
+});
+
+test("v2 persistence round-trips the intent; v1 payloads migrate with intent null", () => {
+  let s = initialNavState("home");
+  s = navigate(s, "learner-detail", PARENT_TABS, { intent: quizIntent("A"), detail: learner("l1") });
+  const restored = deserializeNav(serializeNav(s))!;
+  assert.equal(currentEntry(restored).intent?.params.id, "A");
+  assert.equal(currentEntry(restored).intent?.canonicalPath, "/quiz/A");
+
+  // Legacy v1 payload (pre-intent): migrates safely, intent restores as null.
+  const v1 = JSON.stringify({
+    v: 1,
+    trail: ["home"],
+    stacks: { home: [{ screen: "home", detail: null, stageTutor: null }] },
+  });
+  const migrated = deserializeNav(v1)!;
+  assert.ok(migrated);
+  assert.equal(currentEntry(migrated).intent, null);
+});
+
+test("a tampered persisted intent collapses the whole restore to null (→ role home)", () => {
+  const tampered = JSON.stringify({
+    v: 2,
+    trail: ["home"],
+    stacks: {
+      home: [
+        {
+          screen: "home",
+          detail: null,
+          stageTutor: null,
+          intent: { v: 1, canonicalPath: "javascript:alert(1)", role: "parent", screen: "home", params: {}, query: {}, fragment: null, subview: null, mode: null, learnerContext: null, parentDestination: "home", source: "push", receivedAt: "now" },
+        },
+      ],
+    },
+  });
+  assert.equal(deserializeNav(tampered), null, "non-path canonicalPath must reject the restore");
+
+  const wrongTypes = JSON.stringify({
+    v: 2,
+    trail: ["home"],
+    stacks: { home: [{ screen: "home", detail: null, stageTutor: null, intent: { v: 1, canonicalPath: "/x", role: "parent", screen: "home", params: { a: 1 }, query: {}, fragment: null, subview: null, mode: null, learnerContext: null, parentDestination: "home", source: "push", receivedAt: "t" } }] },
+  });
+  assert.equal(deserializeNav(wrongTypes), null, "non-string param values must reject the restore");
+});

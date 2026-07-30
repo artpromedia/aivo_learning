@@ -152,7 +152,9 @@ function parseParity(text) {
     const block = text.slice(start, end);
     // Match entries: `"calendar": { mobileScreen: "calendar", component: "TeacherCalendar" }`
     // or unquoted `calendar: { ... }`.
-    const entryRe = /^\s{4}(?:"([^"]*)"|([A-Za-z0-9_/[\]-]+)):\s*\{\s*mobileScreen:\s*"([^"]+)"\s*,\s*component:\s*"([^"]+)"\s*\}/gm;
+    // Rows may carry context metadata beyond the screen/component pair
+    // (subview / mode / queryKeys / fragments — ADR 0021).
+    const entryRe = /^\s{4}(?:"([^"]*)"|([A-Za-z0-9_/[\]-]+)):\s*\{\s*mobileScreen:\s*"([^"]+)"\s*,\s*component:\s*"([^"]+)"/gm;
     const entries = [];
     let em;
     while ((em = entryRe.exec(block)) !== null) {

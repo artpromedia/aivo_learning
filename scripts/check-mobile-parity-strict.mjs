@@ -379,6 +379,21 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // capability.
   "LearnerDetail:api.getCurriculumHub",
   "LearnerDetail:api.listCurriculumRequests",
+  // (A) ResourceDetail ↔ parent/caregiver resources/[slug]: the web detail
+  // pages are static article renders — the library context (categories, the
+  // guardian's durable saved list) arrives from the LIST page they sit under.
+  // The mobile detail screen is cold-startable from a deep link, so it reads
+  // the same server library the mobile Resources list reads to resolve the
+  // slug, saved-state and related items. Structural (cold-start vs. nested
+  // page), not missing web capability.
+  "ResourceDetail:api.getResourceLibrary",
+  // (A) HomeworkSession ↔ learner/homework/[assignmentId]: the web session
+  // page receives the assignment via the route and renders the session-start
+  // response only; mobile additionally reads the learner's assignment list
+  // (the same listHomework read the homework surfaces share) to render the
+  // assignment's real status/details and the honest not-found/processing/
+  // failed states before starting a session. Structural, not drift.
+  "HomeworkSession:api.listHomework",
   // (A) TutorStage ↔ /learner/stage/[tutorId]: web resolves the active tutor
   // from the URL param and defers name/entitlement resolution to the
   // lesson-shell runtime (LessonShellClient receives tutorSlug directly).
@@ -497,7 +512,10 @@ function parseParity(text) {
     const closing = text.indexOf("};", start);
     const end = otherRoleStarts.length ? Math.min(...otherRoleStarts) : (closing === -1 ? text.length : closing);
     const block = text.slice(start, end);
-    const entryRe = /^\s{4}(?:"([^"]*)"|([A-Za-z0-9_/[\]-]+)):\s*\{\s*mobileScreen:\s*"([^"]+)"\s*,\s*component:\s*"([^"]+)"\s*\}/gm;
+    // Rows may carry context metadata beyond the screen/component pair
+    // (subview / mode / queryKeys / fragments — ADR 0021), so the match stops
+    // at the component and tolerates trailing fields before the close.
+    const entryRe = /^\s{4}(?:"([^"]*)"|([A-Za-z0-9_/[\]-]+)):\s*\{\s*mobileScreen:\s*"([^"]+)"\s*,\s*component:\s*"([^"]+)"/gm;
     const entries = [];
     let em;
     while ((em = entryRe.exec(block)) !== null) {
@@ -747,8 +765,9 @@ function exportLooksLikeComponent(file, name) {
     // Walk to the function body `{`.
     while (i < text.length && text[i] !== "{") i++;
     if (text[i] === "{") {
-      // Walk matching braces to find the body end (brace-only — strings
-      // skipped to avoid `{` in template literals breaking the count).
+      // Walk matching braces to find the body end (brace-only — strings AND
+      // comments skipped: an apostrophe inside a // comment must not open a
+      // phantom string and skew the depth count).
       const bodyStart = i;
       let depth = 1; i++;
       let inStr = null;
@@ -758,6 +777,16 @@ function exportLooksLikeComponent(file, name) {
           if (ch === "\\") { i += 2; continue; }
           if (ch === inStr) inStr = null;
           i++;
+          continue;
+        }
+        if (ch === "/" && text[i + 1] === "/") {
+          while (i < text.length && text[i] !== "\n") i++;
+          continue;
+        }
+        if (ch === "/" && text[i + 1] === "*") {
+          i += 2;
+          while (i < text.length && !(text[i] === "*" && text[i + 1] === "/")) i++;
+          i += 2;
           continue;
         }
         if (ch === '"' || ch === "'" || ch === "`") { inStr = ch; i++; continue; }

@@ -795,7 +795,8 @@
       "subtitle": "Type your 4 numbers to open your learning space.",
       "error": "Hmm, that’s not right. Try again or ask a grown-up.",
       "forgot": "Forgot your PIN?",
-      "askGrownup": "Ask a grown-up"
+      "askGrownup": "Ask a grown-up",
+      "pickLearner": "Who’s learning today?"
     },
     "plan": {
       "eyebrow": "Choose your plan",
@@ -1437,7 +1438,17 @@
         "graded": "Graded",
         "inProgress": "In progress",
         "ready": "Ready",
-        "empty": "No graded work yet"
+        "empty": "No graded work yet",
+        "category": "Category",
+        "points": "Points",
+        "due": "Due",
+        "feedback": "Teacher feedback",
+        "overall": "Overall grade",
+        "missing": "Missing",
+        "assigned": "Assigned",
+        "notGraded": "Not graded yet",
+        "gradedOf": "{graded} of {total} graded",
+        "noTeacherGrades": "No teacher-graded assignments yet — lesson activity lives on the Homework tab."
       },
       "homework": {
         "note": "Homework is light and optional — short, calm practice that builds on what {name} did in class. No pressure.",
@@ -11463,7 +11474,11 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "Curriculum",
         "curriculumConnectHint": "Connect the school from AIVO on the web — this tab updates automatically once it's set up.",
-        "curriculumChangeSchoolHint": "To change the school or location, use AIVO on the web."
+        "curriculumChangeSchoolHint": "To change the school or location, use AIVO on the web.",
+        "tabHomework": "Homework",
+        "tabGradebook": "Gradebook",
+        "editProfile": "Edit profile",
+        "pinWrong": "Hmm, that's not right. Try again or ask a grown-up."
       },
       "brainInsights": {
         "title": "Learning insights",
@@ -12429,6 +12444,59 @@
         "title": "Therapy goals",
         "titleWithClient": "Therapy goals · {name}",
         "sub": "Track articulation and language goals; contribute to the IEP."
+      },
+      "linkRecovery": {
+        "staleTitle": "Nothing to open here",
+        "staleBody": "This screen was restored without its link. Head home to keep going.",
+        "goHome": "Go to home",
+        "wrongRoleTitle": "This link is for a different role",
+        "wrongRoleBody": "It opens in the {role} view of AIVO.",
+        "switchRole": "Switch to {role}",
+        "wrongAccountTitle": "This link belongs to another account",
+        "wrongAccountBody": "It's addressed to a {role} account this sign-in doesn't include.",
+        "unsupportedTitle": "This page isn't in the app yet",
+        "unsupportedBody": "You can open it securely on the web instead.",
+        "openOnWeb": "Open on web"
+      },
+      "resourceDetail": {
+        "share": "Share guide",
+        "related": "Related guides",
+        "notFoundTitle": "We couldn't find that guide",
+        "notFoundBody": "It may have moved, or the link is out of date.",
+        "backToLibrary": "Back to resources"
+      },
+      "homeworkSession": {
+        "title": "{subject} homework",
+        "meta": "{count} problems · {date}",
+        "saveExit": "Save & exit",
+        "notFoundTitle": "We couldn't find that homework",
+        "notFoundBody": "It may belong to another profile, or the link is out of date.",
+        "backToHomework": "Back to homework",
+        "processingTitle": "Still getting it ready",
+        "processingBody": "We're reading your homework — check back in a moment.",
+        "refresh": "Check again",
+        "retry": "Try again",
+        "failedTitle": "We couldn't read that upload",
+        "failedBody": "Try a new photo, or type the problems instead.",
+        "starting": "Opening your homework…",
+        "startErrorTitle": "We couldn't open this homework",
+        "startError": "Homework help is unavailable right now — try again in a moment.",
+        "problemsHead": "Your problems",
+        "problemLabel": "Problem {number}",
+        "markDone": "Mark problem {number} done",
+        "chatHead": "Work through it together",
+        "chatEmpty": "Stuck on one? Ask here and your tutor will help — one hint at a time.",
+        "inputPlaceholder": "Ask about a problem…",
+        "send": "Send",
+        "chatError": "That didn't send — try again.",
+        "tutorHandoff": "Open the tutor stage",
+        "finish": "Turn in ({done} of {total} done)",
+        "finishing": "Turning in…",
+        "finishError": "We couldn't turn this in — your work is still here, try again.",
+        "finishedTitle": "Homework turned in!",
+        "finishedBody": "You finished {done} of {total} problems.",
+        "leaveGuard": "Your homework chat is still open — leaving now closes it.",
+        "xp": "+{xp} XP"
       }
     },
     "caregiverExtras": {

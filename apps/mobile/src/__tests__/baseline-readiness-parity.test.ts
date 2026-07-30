@@ -212,9 +212,10 @@ test("(e) the parent parity table declares the readiness route and it resolves a
   const row = WEB_TO_MOBILE_ROUTE_PARITY.parent["learners/[learnerId]/readiness"];
   assert.deepEqual(row, { mobileScreen: "readiness", component: "BaselineReadiness" });
   const resolved = resolveDeepRoute("parent", ["parent", "learners", "l-9", "readiness"]);
-  assert.ok(resolved);
-  assert.equal(resolved.screen, "readiness");
-  assert.equal(resolved.learnerId, "l-9");
+  assert.ok(resolved && resolved.status === "match");
+  assert.equal(resolved.intent.screen, "readiness");
+  assert.equal(resolved.intent.params.learnerId, "l-9");
+  assert.equal(resolved.intent.learnerContext, "l-9");
 });
 
 test("(e) no other role's table routes to the readiness screen (child never sees it)", () => {
@@ -223,7 +224,11 @@ test("(e) no other role's table routes to the readiness screen (child never sees
     for (const [pattern, row] of Object.entries(table)) {
       assert.notEqual(row.mobileScreen, "readiness", `${role}/${pattern} must not reach the readiness center`);
     }
-    assert.equal(resolveDeepRoute(role, ["learners", "l-9", "readiness"]), null);
+    // Fail-closed (ADR 0021): never a match — the readiness path resolves to a
+    // named recovery state for every non-parent role, not another surface.
+    const resolved = resolveDeepRoute(role, ["learners", "l-9", "readiness"]);
+    assert.ok(resolved == null || resolved.status !== "match", `${role} must not open the readiness center`);
+    if (resolved && resolved.status !== "match") assert.equal(resolved.intent.screen, "link-recovery");
   }
 });
 

@@ -1,0 +1,116 @@
+import * as React from "react";
+import { View, Linking } from "react-native";
+import { apiUrl } from "@/lib/api/wire/base";
+import { useApp } from "@mobile/AppContext";
+import { useTranslations } from "@mobile/i18n";
+import { RecoveryCard } from "@mobile/components/RecoveryCard";
+import type { Role } from "@mobile/shared";
+
+/**
+ * Deep-link recovery surface (ADR 0021, board 1b).
+ *
+ * Rendered when resolveDeepRoute ends wrong_role or unsupported: the link was
+ * REAL, it just cannot open in this session. Nothing is silently dropped and
+ * nothing mis-scopes:
+ *
+ *   • wrong role, and the account HOLDS that role → offer the switch; the held
+ *     link is re-resolved after the role flips (the pendingDeepLink round-trip
+ *     the shell already runs post-auth).
+ *   • wrong role the account does NOT hold → honest wrong-account state.
+ *   • unsupported first-party path (admin workspaces, web-only surfaces) →
+ *     secure web handoff on the SAME canonical path.
+ */
+export function LinkRecovery() {
+  const { intent, role, availableRoles, switchRole, setPendingDeepLink, goBack, canGoBack, navigate } = useApp();
+  const t = useTranslations("mobile.pages.linkRecovery");
+  const tr = useTranslations("mobile.roleName");
+
+  const goHome = () => {
+    if (canGoBack) goBack();
+    else navigate("home", { mode: "reset" });
+  };
+
+  if (!intent) {
+    // Reached without an intent (stale restore): nothing to recover — the only
+    // honest render is the way home.
+    return (
+      <View>
+        <RecoveryCard
+          kind="not-found"
+          title={t("staleTitle")}
+          body={t("staleBody")}
+          actions={[{ label: t("goHome"), onPress: goHome }]}
+        />
+      </View>
+    );
+  }
+
+  const addressedRole = intent.role;
+  const holdsRole = addressedRole !== null && (availableRoles as string[]).includes(addressedRole);
+  const webUrl = apiUrl(intent.canonicalPath);
+
+  const openOnWeb = () => { void Linking.openURL(webUrl).catch(() => {}); };
+
+  const retryAsRole = () => {
+    if (!addressedRole) return;
+    // Hold the FULL link context, then switch: the shell's pending-link effect
+    // re-resolves it under the new role — same pipeline as post-auth recovery.
+    setPendingDeepLink({
+      segments: intent.canonicalPath.split("/").filter(Boolean),
+      query: intent.query,
+      fragment: intent.fragment,
+      source: intent.source,
+      receivedAt: intent.receivedAt,
+      heldWhileRole: role,
+    });
+    void switchRole(addressedRole as Role);
+  };
+
+  if (addressedRole && holdsRole) {
+    return (
+      <View>
+        <RecoveryCard
+          kind="wrong-role"
+          title={t("wrongRoleTitle")}
+          body={t("wrongRoleBody", { role: tr(addressedRole) })}
+          detailLine={intent.canonicalPath}
+          actions={[
+            { label: t("switchRole", { role: tr(addressedRole) }), onPress: retryAsRole },
+            { label: t("goHome"), onPress: goHome, kind: "secondary" },
+          ]}
+        />
+      </View>
+    );
+  }
+
+  if (addressedRole && !holdsRole) {
+    return (
+      <View>
+        <RecoveryCard
+          kind="wrong-account"
+          title={t("wrongAccountTitle")}
+          body={t("wrongAccountBody", { role: tr(addressedRole) })}
+          detailLine={intent.canonicalPath}
+          actions={[{ label: t("goHome"), onPress: goHome }]}
+        />
+      </View>
+    );
+  }
+
+  // Unsupported first-party path — including global routes this role has no
+  // native mapping for. The web handoff keeps the exact canonical path.
+  return (
+    <View>
+      <RecoveryCard
+        kind="unsupported"
+        title={t("unsupportedTitle")}
+        body={t("unsupportedBody")}
+        detailLine={intent.canonicalPath}
+        actions={[
+          { label: t("openOnWeb"), onPress: openOnWeb },
+          { label: t("goHome"), onPress: goHome, kind: "secondary" },
+        ]}
+      />
+    </View>
+  );
+}

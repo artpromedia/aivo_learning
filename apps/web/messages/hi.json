@@ -760,6 +760,7 @@
       "forgot": "अपना PIN भूल गए?",
       "hi": "नमस्ते {name}!",
       "kidSafe": "बच्चों के लिए सुरक्षित",
+      "pickLearner": "आज कौन सीखेगा?",
       "subtitle": "अपने सीखने का स्थान खोलने के लिए अपने 4 अंक टाइप करें।",
       "title": "अपना PIN दर्ज करें"
     },
@@ -1806,7 +1807,17 @@
         "status": "स्थिति",
         "subject": "विषय",
         "subtitle": "स्कोर निपुणता दर्शाते हैं, रैंकिंग नहीं — शुरुआती बिंदु जिनका उपयोग AIVO योजना बनाने के लिए करता है।",
-        "title": "ग्रेडबुक"
+        "title": "ग्रेडबुक",
+        "category": "श्रेणी",
+        "points": "अंक",
+        "due": "नियत",
+        "feedback": "शिक्षक की प्रतिक्रिया",
+        "overall": "समग्र ग्रेड",
+        "missing": "अनुपस्थित",
+        "assigned": "सौंपा गया",
+        "notGraded": "अभी ग्रेड नहीं",
+        "gradedOf": "{total} में से {graded} ग्रेडेड",
+        "noTeacherGrades": "अभी तक शिक्षक द्वारा ग्रेड किए गए असाइनमेंट नहीं हैं — पाठ गतिविधि होमवर्क टैब में है।"
       },
       "homework": {
         "continue": "जारी रखें",
@@ -10754,7 +10765,11 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "पाठ्यक्रम",
         "curriculumConnectHint": "वेब पर AIVO से स्कूल जोड़ें — सेटअप पूरा होते ही यह टैब अपने आप अपडेट हो जाता है।",
-        "curriculumChangeSchoolHint": "स्कूल या स्थान बदलने के लिए वेब पर AIVO का उपयोग करें।"
+        "curriculumChangeSchoolHint": "स्कूल या स्थान बदलने के लिए वेब पर AIVO का उपयोग करें।",
+        "tabHomework": "होमवर्क",
+        "tabGradebook": "ग्रेडबुक",
+        "editProfile": "प्रोफ़ाइल संपादित करें",
+        "pinWrong": "हम्म, यह सही नहीं है। फिर से कोशिश करें या किसी बड़े से पूछें।"
       },
       "brainCloneWatch": {
         "confHigh": "उच्च विश्वास",
@@ -11720,6 +11735,59 @@
         "openCareTeam": "केयर टीम प्रबंधित करें",
         "historyBlockersIntro": "जो अभी बाकी था:",
         "waiveReasonA11y": "छूट देने का कारण"
+      },
+      "linkRecovery": {
+        "staleTitle": "यहाँ खोलने के लिए कुछ नहीं है",
+        "staleBody": "यह स्क्रीन बिना लिंक के बहाल हुई। जारी रखने के लिए होम पर जाएँ।",
+        "goHome": "होम पर जाएँ",
+        "wrongRoleTitle": "यह लिंक किसी अन्य भूमिका के लिए है",
+        "wrongRoleBody": "यह AIVO के {role} व्यू में खुलता है।",
+        "switchRole": "{role} पर स्विच करें",
+        "wrongAccountTitle": "यह लिंक किसी अन्य खाते का है",
+        "wrongAccountBody": "यह ऐसे {role} खाते के लिए है जो इस साइन-इन में शामिल नहीं है।",
+        "unsupportedTitle": "यह पेज अभी ऐप में नहीं है",
+        "unsupportedBody": "आप इसे वेब पर सुरक्षित रूप से खोल सकते हैं।",
+        "openOnWeb": "वेब पर खोलें"
+      },
+      "resourceDetail": {
+        "share": "गाइड साझा करें",
+        "related": "संबंधित गाइड",
+        "notFoundTitle": "वह गाइड नहीं मिली",
+        "notFoundBody": "शायद यह स्थानांतरित हो गई है, या लिंक पुराना है।",
+        "backToLibrary": "संसाधनों पर वापस जाएँ"
+      },
+      "homeworkSession": {
+        "title": "{subject} होमवर्क",
+        "meta": "{count} प्रश्न · {date}",
+        "saveExit": "सहेजें और बाहर निकलें",
+        "notFoundTitle": "वह होमवर्क नहीं मिला",
+        "notFoundBody": "यह किसी और प्रोफ़ाइल का हो सकता है, या लिंक पुराना है।",
+        "backToHomework": "होमवर्क पर वापस जाएँ",
+        "processingTitle": "अभी तैयार हो रहा है",
+        "processingBody": "हम आपका होमवर्क पढ़ रहे हैं — थोड़ी देर में देखें।",
+        "refresh": "फिर जाँचें",
+        "retry": "फिर कोशिश करें",
+        "failedTitle": "वह अपलोड नहीं पढ़ सके",
+        "failedBody": "नई फ़ोटो आज़माएँ, या प्रश्न टाइप करें।",
+        "starting": "आपका होमवर्क खुल रहा है…",
+        "startErrorTitle": "यह होमवर्क नहीं खोल सके",
+        "startError": "होमवर्क सहायता अभी उपलब्ध नहीं है — थोड़ी देर में फिर कोशिश करें।",
+        "problemsHead": "आपके प्रश्न",
+        "problemLabel": "प्रश्न {number}",
+        "markDone": "प्रश्न {number} को पूर्ण चिह्नित करें",
+        "chatHead": "मिलकर हल करें",
+        "chatEmpty": "किसी प्रश्न में अटक गए? यहाँ पूछें, आपका ट्यूटर एक-एक संकेत देकर मदद करेगा।",
+        "inputPlaceholder": "किसी प्रश्न के बारे में पूछें…",
+        "send": "भेजें",
+        "chatError": "भेजा नहीं गया — फिर कोशिश करें।",
+        "tutorHandoff": "ट्यूटर स्टेज खोलें",
+        "finish": "जमा करें ({total} में से {done} पूर्ण)",
+        "finishing": "जमा हो रहा है…",
+        "finishError": "जमा नहीं कर सके — आपका काम यहीं है, फिर कोशिश करें।",
+        "finishedTitle": "होमवर्क जमा हो गया!",
+        "finishedBody": "आपने {total} में से {done} प्रश्न पूरे किए।",
+        "leaveGuard": "आपकी होमवर्क चैट अभी खुली है — अभी जाने पर यह बंद हो जाएगी।",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {

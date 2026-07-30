@@ -1791,6 +1791,9 @@ export const listGradeCategories = () =>
 export const createGradeCategory = (input: { name: string; weight: number }) =>
   viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", "/api/family/teacher/grade-categories", { method: "POST", body: input }, (w) => w.category,
     () => unavailable<GradeCategory>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
+export const updateGradeCategory = (id: ID, patch: { name?: string; weight?: number; sortOrder?: number }) =>
+  viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.category,
+    () => unavailable<GradeCategory>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteGradeCategory = (id: ID) =>
   viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
     () => unavailable<{ deleted: true }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
@@ -1798,6 +1801,9 @@ export const listGradeAssignments = () =>
   viaService<{ assignments: GradeAssignment[] }, GradeAssignment[]>("family", "/api/family/teacher/grade-assignments", (w) => w?.assignments ?? [], () => ok<GradeAssignment[]>([]));
 export const createGradeAssignment = (input: { title: string; categoryId?: ID | null; maxPoints?: number; dueDate?: string | null }) =>
   viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", "/api/family/teacher/grade-assignments", { method: "POST", body: input }, (w) => w.assignment,
+    () => unavailable<GradeAssignment>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
+export const updateGradeAssignment = (id: ID, patch: { title?: string; categoryId?: ID | null; maxPoints?: number; dueDate?: string | null }) =>
+  viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.assignment,
     () => unavailable<GradeAssignment>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteGradeAssignment = (id: ID) =>
   viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
@@ -1811,6 +1817,44 @@ export const saveAssignmentScores = (id: ID, scores: { learnerId: ID; pointsEarn
     () => unavailable<{ saved: number }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const getPointsGradebook = () =>
   viaService<PointsGradebook, PointsGradebook>("family", "/api/family/teacher/grades", (w) => w, () => ok<PointsGradebook>({ categories: [], learners: [] }));
+
+// ---------- learner-scoped gradebook (guardian view — ADR 0021 / P-16) ----------
+// ONE read model shared by web and mobile: the learner's REAL teacher-graded
+// assignment rows (grade_categories/grade_assignments/grade_scores), never the
+// lesson-run history that used to stand in for grades.
+export interface ParentGradebookRow {
+  assignmentId: ID;
+  title: string;
+  categoryId: ID | null;
+  categoryName: string;
+  maxPoints: number;
+  dueDate: string | null;
+  pointsEarned: number | null;
+  pct: number | null;
+  letterGrade: string | null;
+  gradedAt: string | null;
+  teacherNotes: string | null;
+  /** Server-derived from persisted truth only — no excused/late claims exist in the schema. */
+  status: "graded" | "not_graded" | "missing" | "assigned";
+}
+export interface ParentGradebookCategorySummary {
+  categoryId: ID | null;
+  name: string;
+  weight: number;
+  avgPct: number;
+  gradedCount: number;
+  assignmentCount: number;
+}
+export interface ParentGradebook {
+  learnerId: ID;
+  categories: { id: ID; name: string; weight: number }[];
+  rows: ParentGradebookRow[];
+  summary: { weightedPct: number | null; letterGrade: string | null; byCategory: ParentGradebookCategorySummary[] };
+}
+export const getParentGradebook = (learnerId: ID) =>
+  viaService<ParentGradebook, ParentGradebook>(
+    "family", `/api/family/learners/${encodeURIComponent(learnerId)}/gradebook`, (w) => w,
+    () => ok<ParentGradebook>({ learnerId, categories: [], rows: [], summary: { weightedPct: null, letterGrade: null, byCategory: [] } }));
 
 // Mastery gradebook across the roster (per-learner skill mastery pivoted by subject).
 export const getTeacherGradebook = () =>

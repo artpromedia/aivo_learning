@@ -23,7 +23,7 @@ import { BrainInsights } from "@mobile/screens/BrainInsights";
 
 function TaskRow({ task, onChanged }: { task: BrainTask; onChanged: () => void }) {
   const t = useTranslations("mobile.pages.parentBrain");
-  const { role, setScreen, setDetail } = useApp();
+  const { role, navigate } = useApp();
   const [busy, setBusy] = React.useState(false);
   const unread = !task.readAt;
 
@@ -36,12 +36,15 @@ function TaskRow({ task, onChanged }: { task: BrainTask; onChanged: () => void }
       // can only land on a declared, role-scoped screen.
       const path = task.deepLink?.path;
       if (path) {
-        const resolved = resolveDeepRoute(role, path.split("/").filter(Boolean));
-        if (resolved) {
-          if (resolved.learnerId) {
-            setDetail({ kind: "learner", id: resolved.learnerId, title: task.title });
-          }
-          setScreen(resolved.screen);
+        const resolved = resolveDeepRoute(role, path.split("/").filter(Boolean), { source: "internal_link" });
+        // Only a real same-role match navigates; wrong-role/unsupported task
+        // links stay put (server-composed tasks should never carry them).
+        if (resolved && resolved.status === "match") {
+          const { intent } = resolved;
+          navigate(intent.screen, {
+            intent,
+            detail: intent.learnerContext ? { kind: "learner", id: intent.learnerContext, title: task.title } : undefined,
+          });
           return;
         }
       }

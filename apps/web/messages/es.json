@@ -760,6 +760,7 @@
       "forgot": "¿Olvidaste tu PIN?",
       "hi": "¡Hola, {name}!",
       "kidSafe": "Seguro para niños",
+      "pickLearner": "¿Quién va a aprender hoy?",
       "subtitle": "Escribe tus 4 números para abrir tu espacio de aprendizaje.",
       "title": "Introduce tu PIN"
     },
@@ -1806,7 +1807,17 @@
         "status": "Estado",
         "subject": "Materia",
         "subtitle": "Las puntuaciones reflejan el dominio, no una clasificación: puntos de partida que AIVO usa para planificar.",
-        "title": "Libro de calificaciones"
+        "title": "Libro de calificaciones",
+        "category": "Categoría",
+        "points": "Puntos",
+        "due": "Entrega",
+        "feedback": "Comentarios del docente",
+        "overall": "Nota global",
+        "missing": "Faltante",
+        "assigned": "Asignado",
+        "notGraded": "Aún sin calificar",
+        "gradedOf": "{graded} de {total} calificados",
+        "noTeacherGrades": "Aún no hay trabajos calificados por el docente; la actividad de lecciones está en la pestaña Tareas."
       },
       "homework": {
         "continue": "Continuar",
@@ -10754,7 +10765,11 @@
         "parentEmailPlaceholder": "madre@email.com",
         "tabCurriculum": "Plan de estudios",
         "curriculumConnectHint": "Conecta la escuela desde AIVO en la web — esta pestaña se actualizará automáticamente cuando esté configurada.",
-        "curriculumChangeSchoolHint": "Para cambiar la escuela o la ubicación, usa AIVO en la web."
+        "curriculumChangeSchoolHint": "Para cambiar la escuela o la ubicación, usa AIVO en la web.",
+        "tabHomework": "Tareas",
+        "tabGradebook": "Calificaciones",
+        "editProfile": "Editar perfil",
+        "pinWrong": "Mmm, eso no es correcto. Inténtalo de nuevo o pide ayuda a un adulto."
       },
       "brainCloneWatch": {
         "confHigh": "Confianza alta",
@@ -11720,6 +11735,59 @@
         "openCareTeam": "Gestionar el equipo de apoyo",
         "historyBlockersIntro": "Lo que seguía abierto:",
         "waiveReasonA11y": "Motivo de la exención"
+      },
+      "linkRecovery": {
+        "staleTitle": "No hay nada que abrir aquí",
+        "staleBody": "Esta pantalla se restauró sin su enlace. Vuelve al inicio para continuar.",
+        "goHome": "Ir al inicio",
+        "wrongRoleTitle": "Este enlace es para otro rol",
+        "wrongRoleBody": "Se abre en la vista de {role} de AIVO.",
+        "switchRole": "Cambiar a {role}",
+        "wrongAccountTitle": "Este enlace pertenece a otra cuenta",
+        "wrongAccountBody": "Está dirigido a una cuenta de {role} que este inicio de sesión no incluye.",
+        "unsupportedTitle": "Esta página aún no está en la app",
+        "unsupportedBody": "Puedes abrirla de forma segura en la web.",
+        "openOnWeb": "Abrir en la web"
+      },
+      "resourceDetail": {
+        "share": "Compartir guía",
+        "related": "Guías relacionadas",
+        "notFoundTitle": "No encontramos esa guía",
+        "notFoundBody": "Puede que se haya movido o que el enlace esté desactualizado.",
+        "backToLibrary": "Volver a recursos"
+      },
+      "homeworkSession": {
+        "title": "Tarea de {subject}",
+        "meta": "{count} ejercicios · {date}",
+        "saveExit": "Guardar y salir",
+        "notFoundTitle": "No encontramos esa tarea",
+        "notFoundBody": "Puede pertenecer a otro perfil o el enlace está desactualizado.",
+        "backToHomework": "Volver a tareas",
+        "processingTitle": "Aún lo estamos preparando",
+        "processingBody": "Estamos leyendo tu tarea; vuelve en un momento.",
+        "refresh": "Revisar de nuevo",
+        "retry": "Intentar de nuevo",
+        "failedTitle": "No pudimos leer esa carga",
+        "failedBody": "Prueba con otra foto o escribe los ejercicios.",
+        "starting": "Abriendo tu tarea…",
+        "startErrorTitle": "No pudimos abrir esta tarea",
+        "startError": "La ayuda con tareas no está disponible ahora; inténtalo en un momento.",
+        "problemsHead": "Tus ejercicios",
+        "problemLabel": "Ejercicio {number}",
+        "markDone": "Marcar el ejercicio {number} como hecho",
+        "chatHead": "Resuélvelo acompañado",
+        "chatEmpty": "¿Atascado en alguno? Pregunta aquí y tu tutor te ayudará, pista a pista.",
+        "inputPlaceholder": "Pregunta sobre un ejercicio…",
+        "send": "Enviar",
+        "chatError": "No se envió; inténtalo de nuevo.",
+        "tutorHandoff": "Abrir el escenario del tutor",
+        "finish": "Entregar ({done} de {total} hechos)",
+        "finishing": "Entregando…",
+        "finishError": "No pudimos entregarlo; tu trabajo sigue aquí, inténtalo de nuevo.",
+        "finishedTitle": "¡Tarea entregada!",
+        "finishedBody": "Terminaste {done} de {total} ejercicios.",
+        "leaveGuard": "Tu chat de tareas sigue abierto; si sales ahora se cerrará.",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {

@@ -9,7 +9,7 @@ import {
   classroomEnrollments,
   learners,
 } from "@aivo/db";
-import { authenticateRequest, isUuid } from "../auth.js";
+import { authenticateRequest, isUuid, verifyLearnerAccess } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 
 /** Standard +/- letter scale from a 0–100 percentage. */
@@ -276,6 +276,134 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
       saved += 1;
     }
     return { saved };
+  });
+
+  // ── Learner-scoped gradebook (guardian view — ADR 0021 / P-16) ──
+  //
+  // ONE read model for the parent/caregiver gradebook on web AND mobile: the
+  // learner's REAL teacher-graded assignment rows (the same grade_categories /
+  // grade_assignments / grade_scores the teacher surfaces write), never the
+  // lesson-run history that used to stand in for grades. Authorization is the
+  // standard read scope: parent owner or any ACCEPTED care-team relationship.
+  //
+  // Row status is derived from persisted truth only: "graded" (score row with
+  // points), "not_graded" (score row awaiting points), "missing" (due date
+  // passed, no score), "assigned" (not yet due). The schema carries no
+  // excused/late flags, so no such claim is ever rendered.
+  app.get("/api/family/learners/:learnerId/gradebook", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const { learnerId } = request.params as { learnerId: string };
+    if (!isUuid(learnerId)) return reply.code(400).send({ error: "invalid learnerId" });
+    if (!(await verifyLearnerAccess(db, claims, learnerId))) {
+      return reply.code(403).send({ error: "Access denied" });
+    }
+
+    // The learner's teachers: ACCEPTED invite links + classroom-enrollment owners.
+    const links = await db
+      .select({ teacherUserId: learnerTeachers.teacherUserId })
+      .from(learnerTeachers)
+      .where(and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.status, "ACCEPTED")));
+    const enrolled = await db
+      .select({ teacherId: classrooms.teacherId })
+      .from(classroomEnrollments)
+      .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
+      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)));
+    const teacherIds = Array.from(new Set([...links.map((l) => l.teacherUserId), ...enrolled.map((e) => e.teacherId)]));
+    if (!teacherIds.length) {
+      return { learnerId, categories: [], rows: [], summary: { weightedPct: null, letterGrade: null, byCategory: [] } };
+    }
+
+    const cats = await db
+      .select()
+      .from(gradeCategories)
+      .where(inArray(gradeCategories.teacherUserId, teacherIds))
+      .orderBy(gradeCategories.sortOrder);
+    const assignments = await db
+      .select()
+      .from(gradeAssignments)
+      .where(inArray(gradeAssignments.teacherUserId, teacherIds))
+      .orderBy(desc(gradeAssignments.createdAt));
+    const assignmentIds = assignments.map((a) => a.id);
+    const scores = assignmentIds.length
+      ? await db
+          .select()
+          .from(gradeScores)
+          .where(and(inArray(gradeScores.assignmentId, assignmentIds), eq(gradeScores.learnerId, learnerId)))
+      : [];
+    const scoreByAssignment = new Map(scores.map((s) => [s.assignmentId, s]));
+
+    const UNCAT = "__uncat__";
+    const catById = new Map(cats.map((c) => [c.id, c]));
+    const definedWeights = cats.map((c) => c.weight);
+    const uncatWeight = definedWeights.length ? definedWeights.reduce((a, b) => a + b, 0) / definedWeights.length : 1;
+
+    const now = Date.now();
+    const rows = assignments.map((a) => {
+      const score = scoreByAssignment.get(a.id);
+      const graded = score != null && score.pointsEarned != null;
+      const pct = graded && a.maxPoints ? Math.max(0, Math.min(150, (Number(score!.pointsEarned) / a.maxPoints) * 100)) : null;
+      const due = a.dueDate ? new Date(a.dueDate).getTime() : null;
+      const status = graded
+        ? "graded"
+        : score != null
+          ? "not_graded"
+          : due != null && due < now
+            ? "missing"
+            : "assigned";
+      return {
+        assignmentId: a.id,
+        title: a.title,
+        categoryId: a.categoryId,
+        categoryName: a.categoryId ? (catById.get(a.categoryId)?.name ?? "Uncategorized") : "Uncategorized",
+        maxPoints: a.maxPoints,
+        dueDate: a.dueDate ? new Date(a.dueDate).toISOString() : null,
+        pointsEarned: graded ? Number(score!.pointsEarned) : null,
+        pct: pct != null ? Math.round(pct) : null,
+        letterGrade: pct != null ? letterGrade(pct) : null,
+        gradedAt: graded ? new Date(score!.gradedAt).toISOString() : null,
+        teacherNotes: score?.notes ?? null,
+        status,
+      };
+    });
+
+    // Weighted summary — the SAME math as the teacher's computed gradebook.
+    const byCatPcts = new Map<string, number[]>();
+    for (const r of rows) {
+      if (r.pct == null) continue;
+      const key = r.categoryId ?? UNCAT;
+      const arr = byCatPcts.get(key) ?? [];
+      arr.push(r.pct);
+      byCatPcts.set(key, arr);
+    }
+    let weightedSum = 0;
+    let weightTotal = 0;
+    const byCategory = [...byCatPcts.entries()].map(([key, arr]) => {
+      const avg = Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+      const weight = key === UNCAT ? uncatWeight : (catById.get(key)?.weight ?? 1);
+      weightedSum += avg * weight;
+      weightTotal += weight;
+      return {
+        categoryId: key === UNCAT ? null : key,
+        name: key === UNCAT ? "Uncategorized" : (catById.get(key)?.name ?? "Uncategorized"),
+        weight,
+        avgPct: avg,
+        gradedCount: arr.length,
+        assignmentCount: rows.filter((r) => (r.categoryId ?? UNCAT) === key).length,
+      };
+    });
+    const weightedPct = weightTotal > 0 ? Math.round(weightedSum / weightTotal) : null;
+
+    return {
+      learnerId,
+      categories: cats.map((c) => ({ id: c.id, name: c.name, weight: c.weight })),
+      rows,
+      summary: {
+        weightedPct,
+        letterGrade: weightedPct != null ? letterGrade(weightedPct) : null,
+        byCategory,
+      },
+    };
   });
 
   // ── Computed gradebook (weighted % + letter grade per learner) ─

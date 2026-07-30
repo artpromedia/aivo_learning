@@ -760,6 +760,7 @@
       "forgot": "PIN vergessen?",
       "hi": "Hallo {name}!",
       "kidSafe": "Kindersicher",
+      "pickLearner": "Wer lernt heute?",
       "subtitle": "Gib deine 4 Zahlen ein, um deinen Lernbereich zu öffnen.",
       "title": "Gib deine PIN ein"
     },
@@ -1806,7 +1807,17 @@
         "status": "Status",
         "subject": "Fach",
         "subtitle": "Die Bewertungen spiegeln den Lernfortschritt wider, keine Rangordnung – Ausgangspunkte, die AIVO zur Planung nutzt.",
-        "title": "Notenbuch"
+        "title": "Notenbuch",
+        "category": "Kategorie",
+        "points": "Punkte",
+        "due": "Fällig",
+        "feedback": "Feedback der Lehrkraft",
+        "overall": "Gesamtnote",
+        "missing": "Fehlend",
+        "assigned": "Zugewiesen",
+        "notGraded": "Noch nicht benotet",
+        "gradedOf": "{graded} von {total} benotet",
+        "noTeacherGrades": "Noch keine von der Lehrkraft benoteten Aufgaben — die Lektionsaktivität findest du im Hausaufgaben-Tab."
       },
       "homework": {
         "continue": "Fortfahren",
@@ -10754,7 +10765,11 @@
         "parentEmailPlaceholder": "eltern@email.com",
         "tabCurriculum": "Lehrplan",
         "curriculumConnectHint": "Verbinden Sie die Schule über AIVO im Web — dieser Tab aktualisiert sich automatisch, sobald alles eingerichtet ist.",
-        "curriculumChangeSchoolHint": "Um Schule oder Standort zu ändern, nutzen Sie AIVO im Web."
+        "curriculumChangeSchoolHint": "Um Schule oder Standort zu ändern, nutzen Sie AIVO im Web.",
+        "tabHomework": "Hausaufgaben",
+        "tabGradebook": "Notenbuch",
+        "editProfile": "Profil bearbeiten",
+        "pinWrong": "Hmm, das stimmt nicht. Versuch es noch mal oder frag einen Erwachsenen."
       },
       "brainCloneWatch": {
         "confHigh": "Hohe Zuverlässigkeit",
@@ -11720,6 +11735,59 @@
         "openCareTeam": "Betreuungsteam verwalten",
         "historyBlockersIntro": "Was noch offen war:",
         "waiveReasonA11y": "Grund für den Verzicht"
+      },
+      "linkRecovery": {
+        "staleTitle": "Hier gibt es nichts zu öffnen",
+        "staleBody": "Dieser Bildschirm wurde ohne seinen Link wiederhergestellt. Geh zur Startseite, um weiterzumachen.",
+        "goHome": "Zur Startseite",
+        "wrongRoleTitle": "Dieser Link gehört zu einer anderen Rolle",
+        "wrongRoleBody": "Er öffnet sich in der {role}-Ansicht von AIVO.",
+        "switchRole": "Zu {role} wechseln",
+        "wrongAccountTitle": "Dieser Link gehört zu einem anderen Konto",
+        "wrongAccountBody": "Er ist an ein {role}-Konto gerichtet, das diese Anmeldung nicht umfasst.",
+        "unsupportedTitle": "Diese Seite gibt es noch nicht in der App",
+        "unsupportedBody": "Du kannst sie stattdessen sicher im Web öffnen.",
+        "openOnWeb": "Im Web öffnen"
+      },
+      "resourceDetail": {
+        "share": "Leitfaden teilen",
+        "related": "Ähnliche Leitfäden",
+        "notFoundTitle": "Wir konnten diesen Leitfaden nicht finden",
+        "notFoundBody": "Er wurde vielleicht verschoben, oder der Link ist veraltet.",
+        "backToLibrary": "Zurück zu den Ressourcen"
+      },
+      "homeworkSession": {
+        "title": "{subject}-Hausaufgabe",
+        "meta": "{count} Aufgaben · {date}",
+        "saveExit": "Speichern & beenden",
+        "notFoundTitle": "Wir konnten diese Hausaufgabe nicht finden",
+        "notFoundBody": "Sie gehört vielleicht zu einem anderen Profil, oder der Link ist veraltet.",
+        "backToHomework": "Zurück zu den Hausaufgaben",
+        "processingTitle": "Wird noch vorbereitet",
+        "processingBody": "Wir lesen deine Hausaufgabe — schau gleich wieder vorbei.",
+        "refresh": "Erneut prüfen",
+        "retry": "Erneut versuchen",
+        "failedTitle": "Wir konnten den Upload nicht lesen",
+        "failedBody": "Versuch ein neues Foto oder tippe die Aufgaben ein.",
+        "starting": "Deine Hausaufgabe wird geöffnet…",
+        "startErrorTitle": "Wir konnten diese Hausaufgabe nicht öffnen",
+        "startError": "Die Hausaufgabenhilfe ist gerade nicht verfügbar — versuch es gleich noch mal.",
+        "problemsHead": "Deine Aufgaben",
+        "problemLabel": "Aufgabe {number}",
+        "markDone": "Aufgabe {number} als erledigt markieren",
+        "chatHead": "Gemeinsam durchgehen",
+        "chatEmpty": "Kommst du nicht weiter? Frag hier — dein Tutor hilft dir, Hinweis für Hinweis.",
+        "inputPlaceholder": "Frag etwas zu einer Aufgabe…",
+        "send": "Senden",
+        "chatError": "Das wurde nicht gesendet — versuch es noch mal.",
+        "tutorHandoff": "Die Tutor-Bühne öffnen",
+        "finish": "Abgeben ({done} von {total} erledigt)",
+        "finishing": "Wird abgegeben…",
+        "finishError": "Abgeben hat nicht geklappt — deine Arbeit ist noch da, versuch es noch mal.",
+        "finishedTitle": "Hausaufgabe abgegeben!",
+        "finishedBody": "Du hast {done} von {total} Aufgaben geschafft.",
+        "leaveGuard": "Dein Hausaufgaben-Chat ist noch offen — wenn du jetzt gehst, wird er geschlossen.",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {

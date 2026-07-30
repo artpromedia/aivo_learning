@@ -760,6 +760,7 @@
       "forgot": "PINを忘れましたか？",
       "hi": "こんにちは、{name}さん！",
       "kidSafe": "キッズセーフ",
+      "pickLearner": "今日はだれが学びますか？",
       "subtitle": "4つの数字を入力して学習スペースを開きましょう。",
       "title": "PINを入力"
     },
@@ -1806,7 +1807,17 @@
         "status": "ステータス",
         "subject": "科目",
         "subtitle": "スコアは順位ではなく習熟度を表します — AIVOが計画に使う出発点です。",
-        "title": "成績表"
+        "title": "成績表",
+        "category": "カテゴリー",
+        "points": "得点",
+        "due": "期限",
+        "feedback": "先生からのフィードバック",
+        "overall": "総合成績",
+        "missing": "未提出",
+        "assigned": "出題済み",
+        "notGraded": "未採点",
+        "gradedOf": "{total}件中{graded}件採点済み",
+        "noTeacherGrades": "先生が採点した課題はまだありません。レッスンの記録は宿題タブにあります。"
       },
       "homework": {
         "continue": "続ける",
@@ -10754,7 +10765,11 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "カリキュラム",
         "curriculumConnectHint": "ウェブ版の AIVO から学校を接続してください——設定が完了すると、このタブは自動的に更新されます。",
-        "curriculumChangeSchoolHint": "学校または所在地の変更は、ウェブ版の AIVO をご利用ください。"
+        "curriculumChangeSchoolHint": "学校または所在地の変更は、ウェブ版の AIVO をご利用ください。",
+        "tabHomework": "宿題",
+        "tabGradebook": "成績表",
+        "editProfile": "プロフィールを編集",
+        "pinWrong": "うーん、ちがうみたい。もう一度ためすか、大人に聞いてね。"
       },
       "brainCloneWatch": {
         "confHigh": "高い信頼度",
@@ -11720,6 +11735,59 @@
         "openCareTeam": "ケアチームを管理",
         "historyBlockersIntro": "未解決だった項目:",
         "waiveReasonA11y": "免除の理由"
+      },
+      "linkRecovery": {
+        "staleTitle": "ここに開くものはありません",
+        "staleBody": "この画面はリンクなしで復元されました。ホームに戻って続けてください。",
+        "goHome": "ホームへ",
+        "wrongRoleTitle": "このリンクは別のロール用です",
+        "wrongRoleBody": "AIVOの{role}ビューで開きます。",
+        "switchRole": "{role}に切り替える",
+        "wrongAccountTitle": "このリンクは別のアカウントのものです",
+        "wrongAccountBody": "このサインインに含まれない{role}アカウント宛てです。",
+        "unsupportedTitle": "このページはまだアプリにありません",
+        "unsupportedBody": "代わりにウェブで安全に開けます。",
+        "openOnWeb": "ウェブで開く"
+      },
+      "resourceDetail": {
+        "share": "ガイドを共有",
+        "related": "関連ガイド",
+        "notFoundTitle": "そのガイドが見つかりません",
+        "notFoundBody": "移動されたか、リンクが古い可能性があります。",
+        "backToLibrary": "リソースに戻る"
+      },
+      "homeworkSession": {
+        "title": "{subject}の宿題",
+        "meta": "問題{count}問 · {date}",
+        "saveExit": "保存して終了",
+        "notFoundTitle": "その宿題が見つかりません",
+        "notFoundBody": "別のプロフィールのものか、リンクが古い可能性があります。",
+        "backToHomework": "宿題に戻る",
+        "processingTitle": "まだ準備中です",
+        "processingBody": "宿題を読み取っています。少し待ってからもう一度見てね。",
+        "refresh": "もう一度確認",
+        "retry": "もう一度ためす",
+        "failedTitle": "アップロードを読み取れませんでした",
+        "failedBody": "新しい写真を試すか、問題を入力してみてね。",
+        "starting": "宿題をひらいています…",
+        "startErrorTitle": "この宿題をひらけませんでした",
+        "startError": "宿題ヘルプはただいま利用できません。少ししてからもう一度ためしてね。",
+        "problemsHead": "あなたの問題",
+        "problemLabel": "問題{number}",
+        "markDone": "問題{number}を完了にする",
+        "chatHead": "いっしょに取り組もう",
+        "chatEmpty": "つまずいたら、ここで質問してね。チューターがヒントを少しずつ教えてくれるよ。",
+        "inputPlaceholder": "問題について聞いてみよう…",
+        "send": "送信",
+        "chatError": "送信できませんでした。もう一度ためしてね。",
+        "tutorHandoff": "チューターステージをひらく",
+        "finish": "提出する（{total}問中{done}問完了）",
+        "finishing": "提出しています…",
+        "finishError": "提出できませんでした。作業は残っているので、もう一度ためしてね。",
+        "finishedTitle": "宿題を提出したよ！",
+        "finishedBody": "{total}問中{done}問できたよ。",
+        "leaveGuard": "宿題チャットはまだひらいています。今はなれると閉じてしまいます。",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {

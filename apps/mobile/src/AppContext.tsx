@@ -20,8 +20,28 @@ import {
   type NavState,
 } from "@mobile/navigation/navState";
 import { contextualScreens, topLevelScreens } from "@mobile/navigation/destinations";
+import type { RouteIntent, RouteIntentSource } from "@mobile/routeParity";
 
 export type Scenario = "populated" | "empty" | "error";
+
+/**
+ * A deep link that arrived before it could be routed (signed out, or awaiting
+ * a role switch). The ENTIRE link context is held — segments, query, fragment,
+ * source, receipt time — so the post-auth resolution builds the same
+ * RouteIntent the link would have produced had the user been signed in
+ * (ADR 0021; nothing is reduced to bare segments).
+ */
+export interface PendingDeepLink {
+  segments: string[];
+  query: Record<string, string>;
+  fragment: string | null;
+  source: RouteIntentSource;
+  receivedAt: string;
+  /** The session role at hold time (null when signed out). The link is only
+   *  (re-)applied once the role DIFFERS — that's what makes the same pipeline
+   *  serve both post-auth recovery and the wrong-role "switch & retry". */
+  heldWhileRole: string | null;
+}
 
 /**
  * Where the shell resumed from, per signed-in user AND role.
@@ -113,6 +133,11 @@ interface AppState {
   setNavConfirm: (fn: ((message: string, proceed: () => void) => void) | null) => void;
   detail: DetailRef | null;
   setDetail: (d: DetailRef | null) => void;
+  /** The RouteIntent the current entry was opened for (null for plain nav). */
+  intent: RouteIntent | null;
+  /** A link held for after sign-in / role switch — full context, not segments. */
+  pendingDeepLink: PendingDeepLink | null;
+  setPendingDeepLink: (l: PendingDeepLink | null) => void;
   /** Token from an `accept-invite` deep link, pending acceptance. Cleared after the invite surface handles it. */
   pendingInviteToken: string | null;
   setPendingInviteToken: (t: string | null) => void;
@@ -145,6 +170,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [scenario, setScenario] = React.useState<Scenario>("populated");
   const [pendingInviteToken, setPendingInviteToken] = React.useState<string | null>(null);
   const [pendingResetToken, setPendingResetToken] = React.useState<string | null>(null);
+  const [pendingDeepLink, setPendingDeepLink] = React.useState<PendingDeepLink | null>(null);
 
   // ── Navigation ───────────────────────────────────────────────────────────
   // `screen`/`detail`/`stageTutor` are DERIVED from the stack's top entry, so a
@@ -153,6 +179,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const entry = currentEntry(nav);
   const screen = entry.screen;
   const detail = entry.detail;
+  const intent = entry.intent;
   const stageTutor = entry.stageTutor ?? "sage";
   const activeTab = activeDestination(nav);
   const canGoBack = canGoBackOf(nav);
@@ -404,8 +431,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles, resetNav]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, detail, setDetail, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, detail, setDetail, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -414,6 +441,19 @@ export function useApp(): AppState {
   const v = React.useContext(Ctx);
   if (!v) throw new Error("useApp must be used within AppProvider");
   return v;
+}
+
+/**
+ * The RouteIntent addressed to THIS screen, or null.
+ *
+ * A destination reads its requested record/subview/query through this hook —
+ * never by re-parsing a URL. The screen check keeps a stale intent from one
+ * surface from leaking into another that happens to render next; an intent
+ * whose screen doesn't match the caller is simply not that screen's command.
+ */
+export function useRouteIntent(screen: string): RouteIntent | null {
+  const { intent } = useApp();
+  return intent && intent.screen === screen ? intent : null;
 }
 
 /**

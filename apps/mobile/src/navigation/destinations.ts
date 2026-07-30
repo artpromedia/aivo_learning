@@ -34,16 +34,19 @@ const asNavRole = (role: Role): NavRole => (NAV_ROLES as string[]).includes(role
  * escape at all.
  */
 const FLOW_SCREENS: Partial<Record<Role, readonly string[]>> = {
-  learner: ["stage", "tutor", "complete", "tasks", "play", "badges", "gradebook"],
-  parent: ["onboarding", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing"],
-  caregiver: ["assessment", "learner-detail", "brain", "change-password"],
+  // "link-recovery" (every role) is the named recovery surface for deep links
+  // that resolve wrong-role/unsupported (ADR 0021) — a real, poppable screen,
+  // so no link is ever silently dropped.
+  learner: ["stage", "tutor", "complete", "tasks", "play", "badges", "gradebook", "link-recovery"],
+  parent: ["onboarding", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "link-recovery"],
+  caregiver: ["assessment", "learner-detail", "brain", "change-password", "link-recovery"],
   teacher: [
     "assessment", "learner-detail", "learner-work", "adaptive", "provision",
-    "iep-living", "iep-create", "iep-import", "change-password",
+    "iep-living", "iep-create", "iep-import", "change-password", "link-recovery",
   ],
   therapist: [
     "assessment", "learner-detail", "learner-work", "adaptive",
-    "iep-living", "iep-create", "iep-import", "change-password",
+    "iep-living", "iep-create", "iep-import", "change-password", "link-recovery",
   ],
 };
 

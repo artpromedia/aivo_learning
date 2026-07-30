@@ -760,6 +760,7 @@
       "forgot": "PIN을 잊으셨나요?",
       "hi": "안녕, {name}!",
       "kidSafe": "아이 안전",
+      "pickLearner": "오늘은 누가 배우나요?",
       "subtitle": "4자리 숫자를 입력해 학습 공간을 열어보세요.",
       "title": "PIN 입력"
     },
@@ -1806,7 +1807,17 @@
         "status": "상태",
         "subject": "과목",
         "subtitle": "점수는 순위가 아니라 숙달도를 반영합니다 — AIVO가 계획에 사용하는 출발점입니다.",
-        "title": "성적표"
+        "title": "성적표",
+        "category": "카테고리",
+        "points": "점수",
+        "due": "마감",
+        "feedback": "교사 피드백",
+        "overall": "전체 성적",
+        "missing": "미제출",
+        "assigned": "배정됨",
+        "notGraded": "아직 채점 전",
+        "gradedOf": "{total}개 중 {graded}개 채점됨",
+        "noTeacherGrades": "아직 교사가 채점한 과제가 없어요. 수업 활동은 숙제 탭에 있어요."
       },
       "homework": {
         "continue": "계속",
@@ -10754,7 +10765,11 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "커리큘럼",
         "curriculumConnectHint": "웹 버전 AIVO에서 학교를 연결해 주세요 — 설정이 끝나면 이 탭이 자동으로 업데이트돼요.",
-        "curriculumChangeSchoolHint": "학교나 위치를 변경하려면 웹 버전 AIVO를 이용해 주세요."
+        "curriculumChangeSchoolHint": "학교나 위치를 변경하려면 웹 버전 AIVO를 이용해 주세요.",
+        "tabHomework": "숙제",
+        "tabGradebook": "성적부",
+        "editProfile": "프로필 수정",
+        "pinWrong": "음, 맞지 않아요. 다시 해 보거나 어른에게 도움을 요청하세요."
       },
       "brainCloneWatch": {
         "confHigh": "높은 신뢰도",
@@ -11720,6 +11735,59 @@
         "openCareTeam": "케어팀 관리",
         "historyBlockersIntro": "당시 미해결 항목:",
         "waiveReasonA11y": "면제 사유"
+      },
+      "linkRecovery": {
+        "staleTitle": "여기에는 열 항목이 없어요",
+        "staleBody": "이 화면은 링크 없이 복원되었어요. 홈으로 이동해 계속하세요.",
+        "goHome": "홈으로 가기",
+        "wrongRoleTitle": "이 링크는 다른 역할용이에요",
+        "wrongRoleBody": "AIVO의 {role} 보기에서 열려요.",
+        "switchRole": "{role}(으)로 전환",
+        "wrongAccountTitle": "이 링크는 다른 계정의 것이에요",
+        "wrongAccountBody": "이 로그인에 포함되지 않은 {role} 계정 앞으로 온 링크예요.",
+        "unsupportedTitle": "이 페이지는 아직 앱에 없어요",
+        "unsupportedBody": "대신 웹에서 안전하게 열 수 있어요.",
+        "openOnWeb": "웹에서 열기"
+      },
+      "resourceDetail": {
+        "share": "가이드 공유",
+        "related": "관련 가이드",
+        "notFoundTitle": "해당 가이드를 찾을 수 없어요",
+        "notFoundBody": "이동되었거나 링크가 오래되었을 수 있어요.",
+        "backToLibrary": "리소스로 돌아가기"
+      },
+      "homeworkSession": {
+        "title": "{subject} 숙제",
+        "meta": "문제 {count}개 · {date}",
+        "saveExit": "저장하고 나가기",
+        "notFoundTitle": "해당 숙제를 찾을 수 없어요",
+        "notFoundBody": "다른 프로필의 것이거나 링크가 오래되었을 수 있어요.",
+        "backToHomework": "숙제로 돌아가기",
+        "processingTitle": "아직 준비 중이에요",
+        "processingBody": "숙제를 읽고 있어요. 잠시 후 다시 확인해 주세요.",
+        "refresh": "다시 확인",
+        "retry": "다시 시도",
+        "failedTitle": "업로드한 내용을 읽지 못했어요",
+        "failedBody": "새 사진을 찍거나 문제를 직접 입력해 보세요.",
+        "starting": "숙제를 여는 중…",
+        "startErrorTitle": "이 숙제를 열지 못했어요",
+        "startError": "숙제 도움을 지금 사용할 수 없어요. 잠시 후 다시 시도하세요.",
+        "problemsHead": "내 문제",
+        "problemLabel": "문제 {number}",
+        "markDone": "문제 {number}을(를) 완료로 표시",
+        "chatHead": "함께 풀어 보기",
+        "chatEmpty": "막히면 여기서 물어보세요. 튜터가 힌트를 하나씩 알려 줄 거예요.",
+        "inputPlaceholder": "문제에 대해 물어보세요…",
+        "send": "보내기",
+        "chatError": "전송되지 않았어요. 다시 시도하세요.",
+        "tutorHandoff": "튜터 스테이지 열기",
+        "finish": "제출하기 ({total}개 중 {done}개 완료)",
+        "finishing": "제출 중…",
+        "finishError": "제출하지 못했어요. 작업은 그대로 있으니 다시 시도하세요.",
+        "finishedTitle": "숙제를 제출했어요!",
+        "finishedBody": "{total}개 중 {done}개 문제를 끝냈어요.",
+        "leaveGuard": "숙제 채팅이 아직 열려 있어요. 지금 나가면 닫혀요.",
+        "xp": "+{xp} XP"
       }
     },
     "roleName": {

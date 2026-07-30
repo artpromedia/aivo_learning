@@ -31,6 +31,9 @@
  * contract, the deep-link table, or the Maestro flows.
  */
 import type { AssessInviteRole, DetailRef } from "@mobile/AppContext";
+// Relative + extensioned so the pure node test runner (no Metro alias
+// resolution) can load this module — same pattern the __tests__ files use.
+import { isValidRouteIntent, routeIntentKey, type RouteIntent } from "../routeParity.ts";
 
 /** Valid values for a restored `detail.assessRole` — anything else is dropped. */
 const ASSESS_INVITE_ROLES: ReadonlySet<string> = new Set(["teacher", "caregiver", "therapist"]);
@@ -40,6 +43,10 @@ export interface NavEntry {
   screen: string;
   detail: DetailRef | null;
   stageTutor: string | null;
+  /** The full RouteIntent this entry was opened for (ADR 0021), or null for
+   *  plain in-app navigation. Persisted (nav v2) and restored by Back, so the
+   *  destination re-renders with the exact requested record/subview/query. */
+  intent: RouteIntent | null;
 }
 
 export interface NavState {
@@ -61,6 +68,7 @@ export type NavMode =
 export interface NavigateOptions {
   detail?: DetailRef | null;
   stageTutor?: string | null;
+  intent?: RouteIntent | null;
   mode?: NavMode;
 }
 
@@ -68,6 +76,7 @@ const entry = (screen: string, o: NavigateOptions = {}): NavEntry => ({
   screen,
   detail: o.detail ?? null,
   stageTutor: o.stageTutor ?? null,
+  intent: o.intent ?? null,
 });
 
 /** A fresh state rooted at `screen` (the role's home). */
@@ -135,7 +144,7 @@ export function navigate(
     const stacks = existing ? state.stacks : { ...state.stacks, [screen]: [entry(screen, options)] };
     // An explicit context (e.g. a deep link naming a learner) re-roots the
     // destination so it renders for THAT learner rather than a stale one.
-    if (existing && (options.detail !== undefined || options.stageTutor !== undefined)) {
+    if (existing && (options.detail !== undefined || options.stageTutor !== undefined || options.intent !== undefined)) {
       return { trail, stacks: { ...state.stacks, [screen]: [entry(screen, options)] } };
     }
     return { trail, stacks };
@@ -146,8 +155,15 @@ export function navigate(
   const top = stack[stack.length - 1];
   const next = entry(screen, options);
   // Re-navigating to the identical screen+context is a no-op rather than a
-  // duplicate history entry (double-taps, re-delivered notifications).
-  if (top.screen === next.screen && top.detail?.id === next.detail?.id && top.stageTutor === next.stageTutor) {
+  // duplicate history entry (double-taps, re-delivered notifications). The
+  // intent KEY is part of the identity: quiz A and quiz B — or the same screen
+  // with a different subview/query — are DISTINCT entries (ADR 0021).
+  if (
+    top.screen === next.screen &&
+    top.detail?.id === next.detail?.id &&
+    top.stageTutor === next.stageTutor &&
+    routeIntentKey(top.intent) === routeIntentKey(next.intent)
+  ) {
     return state;
   }
   return { trail: state.trail, stacks: { ...state.stacks, [active]: [...stack, next] } };
@@ -210,40 +226,56 @@ export function pruneForRole(
 // Persistence
 // ---------------------------------------------------------------------------
 
-/** The serializable shape written to storage. Versioned so a future change to
- *  the model discards old state instead of mis-restoring it. */
+/** The serializable shape written to storage. Versioned so a change to the
+ *  model migrates (v1 → v2) or discards old state instead of mis-restoring it.
+ *  v2 added the per-entry RouteIntent (ADR 0021). */
 interface PersistedNav {
-  v: 1;
+  v: 1 | 2;
   trail: string[];
   stacks: Record<string, NavEntry[]>;
 }
 
 export function serializeNav(state: NavState): string {
-  return JSON.stringify({ v: 1, trail: state.trail, stacks: state.stacks } satisfies PersistedNav);
+  return JSON.stringify({ v: 2, trail: state.trail, stacks: state.stacks } satisfies PersistedNav);
 }
 
 /**
  * Parse persisted navigation. Returns null for anything unrecognised — a
  * restore is a convenience, never a reason to render an unvalidated screen.
  * The caller must still run `pruneForRole` against the CURRENT session's role.
+ *
+ *   • v1 payloads migrate safely: entries restore with `intent: null` (the
+ *     screens fall back to their in-screen context exactly as they did
+ *     before intents existed).
+ *   • v2 payloads validate every persisted intent structurally
+ *     (isValidRouteIntent). ANY invalid/tampered intent rejects the whole
+ *     restore — the shell then starts at the signed-in role's home, which is
+ *     always safe, rather than rendering unvalidated route context.
  */
 export function deserializeNav(raw: string | null | undefined): NavState | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as PersistedNav;
-    if (!parsed || parsed.v !== 1 || !Array.isArray(parsed.trail) || parsed.trail.length === 0) return null;
+    if (!parsed || (parsed.v !== 1 && parsed.v !== 2) || !Array.isArray(parsed.trail) || parsed.trail.length === 0) return null;
     if (!parsed.stacks || typeof parsed.stacks !== "object") return null;
     const stacks: Record<string, NavEntry[]> = {};
     for (const id of parsed.trail) {
       const stack = parsed.stacks[id];
       if (!Array.isArray(stack) || stack.length === 0) return null;
-      stacks[id] = stack.map((e) => {
+      const restored: NavEntry[] = [];
+      for (const e of stack) {
         const rawDetail = e?.detail as DetailRef | null | undefined;
         const assessRole =
           rawDetail && typeof rawDetail.assessRole === "string" && ASSESS_INVITE_ROLES.has(rawDetail.assessRole)
             ? (rawDetail.assessRole as AssessInviteRole)
             : undefined;
-        return {
+        const rawIntent = (e as { intent?: unknown } | null | undefined)?.intent ?? null;
+        if (parsed.v === 2 && rawIntent !== null && !isValidRouteIntent(rawIntent)) {
+          // Tampered or structurally stale route context: collapse the whole
+          // restore to home instead of guessing at a partial trail.
+          return null;
+        }
+        restored.push({
           screen: String(e?.screen ?? ""),
           detail:
             rawDetail && typeof rawDetail === "object" && typeof rawDetail.id === "string"
@@ -255,8 +287,10 @@ export function deserializeNav(raw: string | null | undefined): NavState | null 
                 }
               : null,
           stageTutor: typeof e?.stageTutor === "string" ? e.stageTutor : null,
-        };
-      });
+          intent: parsed.v === 2 && isValidRouteIntent(rawIntent) ? rawIntent : null,
+        });
+      }
+      stacks[id] = restored;
       if (stacks[id].some((e) => !e.screen)) return null;
     }
     return { trail: [...parsed.trail], stacks };

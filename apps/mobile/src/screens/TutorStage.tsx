@@ -3,7 +3,7 @@ import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-nati
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Tutor } from "@mobile/shared";
-import { useApp } from "@mobile/AppContext";
+import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -45,6 +45,11 @@ import {
  */
 export function TutorStage({ tablet }: { tablet?: boolean }) {
   const { setScreen, currentUser, stageTutor } = useApp();
+  // /learner/stage/[tutorId]?mode=homework (ADR 0021): the intent's mode is
+  // consumed here — the SAME useLessonSession mode switch the web stage page
+  // drives from its query string, so a homework-mode link opens homework mode.
+  const intent = useRouteIntent("stage");
+  const sessionMode: "lesson" | "homework" = intent?.mode === "homework" ? "homework" : "lesson";
   const t = useTranslations("learner.lesson");
   const learnerId = currentUser?.userId ?? null;
 
@@ -59,6 +64,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const session = useLessonSession({
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
+    mode: sessionMode,
     enabled: Boolean(learnerId),
     speak,
   });
