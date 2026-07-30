@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, TARGET, useResponsive } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type {
   CurriculumRequest,
@@ -10,7 +10,8 @@ import type {
 } from "@mobile/shared";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { DataState, EmptyState, FieldError } from "@mobile/components/StateKit";
+import { ConflictPanel, DataState, EmptyState, FieldError } from "@mobile/components/StateKit";
+import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { Card, GradientButton } from "@mobile/components/ui";
 
 /**
@@ -21,10 +22,11 @@ import { Card, GradientButton } from "@mobile/components/ui";
  * working set (paste-text intake → real uploadCurriculumDocument + parse-
  * progress polling, source documents, draft versions), and published versions
  * (publish targets multi-select + the three publication invariants, archive).
- * Reviewing a draft on the phone is deliberately READ-ONLY: the unit editor
- * (saveCurriculumVersionUnits / updateCurriculumVersionMeta) stays web-only,
- * while verify-standards, publish and archive are full parity here. All copy
- * comes from the SAME teacher.curriculum.* catalog keys the web page uses.
+ * Reviewing a draft is a FULL native editor (web ReviewEditor parity): version
+ * title via updateCurriculumVersionMeta, units/objectives/standards edited on
+ * a local draft and saved wholesale via saveCurriculumVersionUnits, plus
+ * verify-standards, publish and archive. All copy comes from the SAME
+ * teacher.curriculum.* catalog keys the web page uses.
  */
 
 type Section = "requests" | "mine" | "published";
@@ -673,10 +675,92 @@ export function TeacherSyllabus() {
 
 interface PublishOutcome { status: string; count: number; effectiveFrom: string }
 
+type VersionDetail = {
+  version: CurriculumVersionSummary & Record<string, unknown>;
+  units: CurriculumVersionUnit[];
+  assignments: Array<Record<string, unknown>>;
+};
+
+// ---------- local editable model (mirrors web ReviewEditor) ----------
+
+interface EditableStandard {
+  key: string;
+  code: string;
+  framework: string | null;
+  validationStatus: "valid" | "invalid" | "pending";
+}
+
+interface EditableObjective {
+  key: string;
+  text: string;
+  requirement: string;
+  cognitiveLevel: string | null;
+  standards: EditableStandard[];
+}
+
+interface EditableUnit {
+  key: string;
+  termNumber: number;
+  title: string;
+  durationWeeks: number;
+  topics: string[];
+  vocabulary: string[];
+  pacingStart: string | null;
+  pacingEnd: string | null;
+  confidence: number | null;
+  objectives: EditableObjective[];
+}
+
+let keySeq = 0;
+const nextKey = () => `k${++keySeq}`;
+
+function toEditable(units: CurriculumVersionUnit[]): EditableUnit[] {
+  return [...units]
+    .sort((a, b) => a.termNumber - b.termNumber || a.orderIndex - b.orderIndex)
+    .map((u) => ({
+      key: u.id || nextKey(),
+      termNumber: u.termNumber,
+      title: u.title,
+      durationWeeks: u.durationWeeks,
+      topics: u.topics ?? [],
+      vocabulary: u.vocabulary ?? [],
+      pacingStart: u.pacingStart,
+      pacingEnd: u.pacingEnd,
+      confidence: u.confidence,
+      objectives: [...(u.objectives ?? [])]
+        .sort((a, b) => a.orderIndex - b.orderIndex)
+        .map((o) => ({
+          key: o.id || nextKey(),
+          text: o.text,
+          requirement: o.requirement === "optional" ? "optional" : "required",
+          cognitiveLevel: o.cognitiveLevel,
+          standards: (o.standards ?? []).map((st) => ({
+            key: st.id || nextKey(),
+            code: st.code,
+            framework: st.framework ?? null,
+            validationStatus:
+              st.validationStatus === "valid" || st.validationStatus === "invalid"
+                ? st.validationStatus
+                : ("pending" as const),
+          })),
+        })),
+    }));
+}
+
+function standardTone(status: EditableStandard["validationStatus"]): Tone {
+  return status === "valid" ? "success" : status === "invalid" ? "error" : "neutral";
+}
+
 /**
- * Read-only draft review + verify-standards + publish. Unit/objective editing
- * stays on the web (deliberate phone divergence — stated in-screen via
- * mobile.pages.teacherSyllabus.editOnWeb).
+ * Draft review + FULL unit editing (web ReviewEditor parity). Loads the real
+ * version detail, edits a local draft, and saves via ONE wholesale
+ * saveCurriculumVersionUnits call (array order = orderIndex); the version
+ * title travels separately through updateCurriculumVersionMeta and only when
+ * changed. A save/publish 409 (immutable status / concurrent publish) renders
+ * an honest conflict state — the teacher chooses between keeping the local
+ * draft and reloading the server's newest version; nothing auto-resolves.
+ * PE-03: tablets render the unit editor and the source-document panel side by
+ * side; phones stack them.
  */
 function ReviewView({
   versionId,
@@ -690,8 +774,10 @@ function ReviewView({
   const t = useTranslations("teacher.curriculum");
   const tc = useTranslations("common");
   const tm = useTranslations("mobile.pages.teacherSyllabus");
+  const ta = useTranslations("mobile.actions");
+  const { tablet } = useResponsive();
 
-  const detail = useData<{ version: CurriculumVersionSummary & Record<string, unknown>; units: CurriculumVersionUnit[]; assignments: Array<Record<string, unknown>> } | null>(
+  const detail = useData<VersionDetail | null>(
     () => api.getCurriculumVersion(versionId),
     [versionId],
     null,
@@ -700,6 +786,140 @@ function ReviewView({
   const [banner, setBanner] = React.useState<{ text: string; warn?: boolean } | null>(null);
   const [validating, setValidating] = React.useState(false);
   const [publishOpen, setPublishOpen] = React.useState(false);
+
+  // ---- local editable draft --------------------------------------------------
+  const [units, setUnits] = React.useState<EditableUnit[]>([]);
+  const [versionTitle, setVersionTitle] = React.useState("");
+  /** JSON snapshot of the last-loaded draft — the dirty comparator. */
+  const [loadedSnapshot, setLoadedSnapshot] = React.useState<string | null>(null);
+  const [saving, setSaving] = React.useState(false);
+  /** Server's own 409 message; non-null renders the ConflictPanel. */
+  const [conflict, setConflict] = React.useState<string | null>(null);
+  /** Two-tap unit delete: first tap arms this key, the confirm removes. */
+  const [removeArmedKey, setRemoveArmedKey] = React.useState<string | null>(null);
+  const [leaveConfirm, setLeaveConfirm] = React.useState(false);
+
+  React.useEffect(() => {
+    if (detail.status === "success" && detail.data) {
+      const draft = toEditable(detail.data.units);
+      const title = String(detail.data.version.title ?? "");
+      setUnits(draft);
+      setVersionTitle(title);
+      setLoadedSnapshot(JSON.stringify({ title, units: draft }));
+      setRemoveArmedKey(null);
+    }
+  }, [detail.status, detail.data]);
+
+  const dirty =
+    loadedSnapshot !== null && JSON.stringify({ title: versionTitle, units }) !== loadedSnapshot;
+  useUnsavedChanges("teacher-syllabus-review", dirty, tm("unsavedDraft"));
+
+  const requestBack = () => {
+    if (dirty) setLeaveConfirm(true);
+    else onBack();
+  };
+
+  const patchUnit = (key: string, patch: Partial<EditableUnit>) =>
+    setUnits((prev) => prev.map((u) => (u.key === key ? { ...u, ...patch } : u)));
+
+  const moveUnit = (index: number, dir: -1 | 1) =>
+    setUnits((prev) => {
+      const next = [...prev];
+      const j = index + dir;
+      if (j < 0 || j >= next.length) return prev;
+      [next[index], next[j]] = [next[j], next[index]];
+      return next;
+    });
+
+  const addUnit = () =>
+    setUnits((prev) => [
+      ...prev,
+      {
+        key: nextKey(),
+        termNumber: prev.length > 0 ? prev[prev.length - 1].termNumber : 1,
+        title: "",
+        durationWeeks: 1,
+        topics: [],
+        vocabulary: [],
+        pacingStart: null,
+        pacingEnd: null,
+        confidence: null,
+        objectives: [],
+      },
+    ]);
+
+  const removeUnit = (key: string) => {
+    setUnits((prev) => prev.filter((u) => u.key !== key));
+    setRemoveArmedKey(null);
+  };
+
+  const patchObjective = (unitKey: string, objKey: string, patch: Partial<EditableObjective>) =>
+    setUnits((prev) =>
+      prev.map((u) =>
+        u.key === unitKey
+          ? { ...u, objectives: u.objectives.map((o) => (o.key === objKey ? { ...o, ...patch } : o)) }
+          : u,
+      ),
+    );
+
+  const save = async () => {
+    const data = detail.data;
+    if (saving || !data) return;
+    setSaving(true);
+    setBanner(null);
+    // Version title travels via the meta PATCH, and only when actually changed.
+    const trimmedTitle = versionTitle.trim();
+    if (trimmedTitle && trimmedTitle !== String(data.version.title ?? "")) {
+      const metaR = await api.updateCurriculumVersionMeta(versionId, { title: trimmedTitle });
+      if (metaR.status !== "success" || !metaR.data) {
+        setSaving(false);
+        if (metaR.error?.code === "SVC_409") {
+          // Immutable status / concurrent publish — surface the server's own
+          // words and let the teacher decide. Never auto-refetch here.
+          setConflict(metaR.error?.message || "");
+          return;
+        }
+        setBanner({ text: metaR.error?.message || tc("validation.saveFailed"), warn: true });
+        return;
+      }
+    }
+    const payload = units.map((u, i) => ({
+      termNumber: u.termNumber,
+      orderIndex: i, // array order is the order
+      title: u.title,
+      durationWeeks: u.durationWeeks,
+      topics: u.topics,
+      vocabulary: u.vocabulary,
+      pacingStart: u.pacingStart,
+      pacingEnd: u.pacingEnd,
+      confidence: u.confidence,
+      objectives: u.objectives
+        .filter((o) => o.text.trim())
+        .map((o) => ({
+          text: o.text,
+          requirement: o.requirement,
+          cognitiveLevel: o.cognitiveLevel,
+          // {code, framework} objects — the route accepts both shapes and this
+          // one preserves each standard's framework across saves.
+          standards: o.standards.map((st) => ({ code: st.code, framework: st.framework })),
+        })),
+    }));
+    const r = await api.saveCurriculumVersionUnits(versionId, payload);
+    setSaving(false);
+    if (r.status === "success" && r.data) {
+      setBanner({ text: t("review.savedToast") });
+      // Saves reset validation to pending server-side — the reload makes that
+      // visible (same as web's detail.reload()).
+      detail.reload();
+      return;
+    }
+    if (r.error?.code === "SVC_409") {
+      // Honest conflict state: the draft stays local until the teacher picks.
+      setConflict(r.error?.message || "");
+      return;
+    }
+    setBanner({ text: r.error?.message || tc("validation.saveFailed"), warn: true });
+  };
 
   const validate = async () => {
     if (validating) return;
@@ -720,38 +940,68 @@ function ReviewView({
 
   return (
     <View>
-      <Pressable onPress={onBack} accessibilityRole="button" style={{ marginBottom: 12 }}>
+      <Pressable onPress={requestBack} accessibilityRole="button" style={{ marginBottom: 12 }}>
         <Text style={s.backText}>← {tm("back")}</Text>
       </Pressable>
-      <DataState<{ version: CurriculumVersionSummary & Record<string, unknown>; units: CurriculumVersionUnit[]; assignments: Array<Record<string, unknown>> } | null>
-        r={detail}
-        isEmpty={(d) => !d}
-      >
+
+      {leaveConfirm ? (
+        <View style={{ marginBottom: 14 }}>
+          <Card>
+            <Text style={s.cardHead}>{ta("discardTitle")}</Text>
+            <Text style={s.metaLine}>{tm("unsavedDraft")}</Text>
+            <View style={s.actionRow}>
+              <Pressable accessibilityRole="button" onPress={() => setLeaveConfirm(false)} style={s.smallBtnGhost}>
+                <Text style={s.smallBtnGhostText}>{ta("discardCancel")}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => { setLeaveConfirm(false); onBack(); }}
+                style={[s.smallBtn, s.smallBtnDanger]}
+              >
+                <Text style={s.smallBtnDangerText}>{ta("discardConfirm")}</Text>
+              </Pressable>
+            </View>
+          </Card>
+        </View>
+      ) : null}
+
+      <DataState<VersionDetail | null> r={detail} isEmpty={(d) => !d}>
         {(data) => {
           const version = data!.version;
-          const units = data!.units;
-          const serverStandards = units.flatMap((u) => u.objectives.flatMap((o) => o.standards));
+          const editable = EDITABLE_VERSION_STATUSES.has(String(version.status));
+          // Server-truth standard states drive the publish acknowledgement gate.
+          const serverStandards = data!.units.flatMap((u) => u.objectives.flatMap((o) => o.standards));
           const hasPendingStandards = serverStandards.some(
             (st) => st.validationStatus !== "valid" && st.validationStatus !== "invalid",
           );
           const hasInvalidStandards = serverStandards.some((st) => st.validationStatus === "invalid");
-          const chip = versionStatusChip(version.status, t);
+          const chip = versionStatusChip(String(version.status), t);
+          const sourceDocumentId = typeof version.documentId === "string" ? version.documentId : null;
 
-          return (
+          const editor = (
             <View style={{ gap: 14 }}>
               <Card>
                 <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
-                  <Text style={[s.cardHead, { flex: 1, minWidth: 0 }]}>{version.title}</Text>
+                  <Text style={[s.cardHead, { flex: 1, minWidth: 0 }]}>{t("review.title")}</Text>
                   <Chip tone={chip.tone} label={chip.label} />
                 </View>
+                <Text style={s.fieldLabel}>{t("intake.titleLabel")}</Text>
+                <TextInput
+                  value={versionTitle}
+                  onChangeText={setVersionTitle}
+                  editable={editable && !saving}
+                  maxLength={255}
+                  accessibilityLabel={t("intake.titleLabel")}
+                  placeholderTextColor={C.muted}
+                  style={s.input}
+                />
                 <View style={s.chipRow}>
                   <Chip tone="teal" label={subjectLabel(version.subject, t)} />
                   {version.gradeLevel ? <Chip tone="neutral" label={version.gradeLevel} /> : null}
                   {version.academicYear ? <Chip tone="neutral" label={version.academicYear} /> : null}
                   <Chip tone="neutral" label={`v${version.versionNumber}`} />
                 </View>
-                <Text style={s.metaLine}>{t("review.banner")}</Text>
-                <Text style={s.metaLine}>{tm("editOnWeb")}</Text>
+                {editable ? <Text style={s.metaLine}>{t("review.banner")}</Text> : null}
               </Card>
 
               {banner ? (
@@ -760,63 +1010,297 @@ function ReviewView({
                 </View>
               ) : null}
 
-              {units.map((unit) => {
+              {conflict !== null ? (
+                <View style={{ gap: 8 }}>
+                  {conflict ? (
+                    <View style={[s.banner, s.bannerWarn, { marginBottom: 0 }]} accessibilityLiveRegion="polite">
+                      <Text style={[s.bannerText, s.bannerWarnText]}>{conflict}</Text>
+                    </View>
+                  ) : null}
+                  <ConflictPanel
+                    onKeepMine={() => setConflict(null)}
+                    onTakeNewest={() => {
+                      // The teacher confirmed: refetch and REPLACE the draft.
+                      setConflict(null);
+                      setPublishOpen(false);
+                      detail.reload();
+                    }}
+                  />
+                </View>
+              ) : null}
+
+              {units.map((unit, index) => {
                 const lowConfidence = unit.confidence != null && unit.confidence < 0.7;
+                const unitName = unit.title || t("review.unitTitle");
                 return (
-                  <Card key={unit.id}>
-                    <Text style={s.metaLabel}>{t("review.term", { n: unit.termNumber })}</Text>
-                    <Text style={s.reqLearner}>{unit.title}</Text>
-                    <Text style={s.metaLine}>{unit.durationWeeks} · {t("review.duration")}</Text>
-                    {lowConfidence ? <Text style={s.lowConfidence}>{t("review.lowConfidence")}</Text> : null}
-                    {unit.topics.length > 0 ? (
-                      <View style={{ marginTop: 8 }}>
-                        <Text style={s.metaLabel}>{t("review.topics")}</Text>
-                        <Text style={s.bodyText}>{unit.topics.join(" · ")}</Text>
+                  <Card key={unit.key}>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                      <Text style={s.metaLabel}>{t("review.term", { n: unit.termNumber })}</Text>
+                      <View style={{ flexDirection: "row", gap: 6 }}>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${t("review.moveUp")}: ${unitName}`}
+                          accessibilityState={{ disabled: !editable || index === 0 }}
+                          disabled={!editable || index === 0}
+                          onPress={() => moveUnit(index, -1)}
+                          style={[s.iconBtn, (!editable || index === 0) && s.btnDisabled]}
+                        >
+                          <Text style={s.iconBtnText}>↑</Text>
+                        </Pressable>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${t("review.moveDown")}: ${unitName}`}
+                          accessibilityState={{ disabled: !editable || index === units.length - 1 }}
+                          disabled={!editable || index === units.length - 1}
+                          onPress={() => moveUnit(index, 1)}
+                          style={[s.iconBtn, (!editable || index === units.length - 1) && s.btnDisabled]}
+                        >
+                          <Text style={s.iconBtnText}>↓</Text>
+                        </Pressable>
                       </View>
+                    </View>
+
+                    <Text style={s.fieldLabel}>{t("review.unitTitle")}</Text>
+                    <TextInput
+                      value={unit.title}
+                      onChangeText={(v) => patchUnit(unit.key, { title: v })}
+                      editable={editable}
+                      accessibilityLabel={t("review.unitTitle")}
+                      placeholderTextColor={C.muted}
+                      style={s.input}
+                    />
+
+                    <Text style={s.fieldLabel}>{t("review.duration")}</Text>
+                    <TextInput
+                      value={String(unit.durationWeeks)}
+                      onChangeText={(v) =>
+                        patchUnit(unit.key, { durationWeeks: Math.max(1, Number(v.replace(/[^0-9]/g, "")) || 1) })
+                      }
+                      editable={editable}
+                      keyboardType="number-pad"
+                      accessibilityLabel={t("review.duration")}
+                      placeholderTextColor={C.muted}
+                      style={s.input}
+                    />
+
+                    <Text style={s.fieldLabel}>{t("intake.termsLabel")}</Text>
+                    <View style={{ flexDirection: "row", gap: 8 }}>
+                      {[1, 2, 3, 4].map((n) => (
+                        <Pressable
+                          key={n}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: unit.termNumber === n, disabled: !editable }}
+                          disabled={!editable}
+                          onPress={() => patchUnit(unit.key, { termNumber: n })}
+                          style={[s.selChip, unit.termNumber === n && s.selChipActive]}
+                        >
+                          <Text style={[s.selChipText, unit.termNumber === n && s.selChipTextActive]}>{n}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+
+                    {lowConfidence ? (
+                      <Text style={s.lowConfidence}>
+                        {t("review.lowConfidence")} {t("review.confidence")}: {Math.round((unit.confidence ?? 0) * 100)}%
+                      </Text>
                     ) : null}
-                    {unit.objectives.length > 0 ? (
-                      <View style={{ marginTop: 8 }}>
-                        <Text style={s.metaLabel}>{t("review.objectives")}</Text>
-                        {unit.objectives.map((o) => (
-                          <View key={o.id} style={{ marginTop: 6 }}>
-                            <Text style={s.bodyText}>• {o.text}</Text>
-                            {o.standards.length > 0 ? (
-                              <View style={[s.chipRow, { marginLeft: 12 }]}>
-                                {o.standards.map((st) => (
-                                  <Chip
-                                    key={st.id}
-                                    tone={st.validationStatus === "valid" ? "success" : st.validationStatus === "invalid" ? "error" : "neutral"}
-                                    label={`${st.code} · ${
-                                      st.validationStatus === "valid"
-                                        ? t("review.validName")
-                                        : st.validationStatus === "invalid"
-                                          ? t("review.invalidName")
-                                          : t("review.pendingName")
-                                    }`}
-                                  />
-                                ))}
+
+                    <Text style={s.fieldLabel}>{t("review.topics")}</Text>
+                    <ChipListEditor
+                      values={unit.topics}
+                      disabled={!editable}
+                      inputLabel={t("review.topics")}
+                      addLabel={tc("actions.add")}
+                      removeLabel={tc("actions.remove")}
+                      onChange={(topics) => patchUnit(unit.key, { topics })}
+                    />
+
+                    <Text style={s.fieldLabel}>{t("review.vocabulary")}</Text>
+                    <ChipListEditor
+                      values={unit.vocabulary}
+                      disabled={!editable}
+                      inputLabel={t("review.vocabulary")}
+                      addLabel={tc("actions.add")}
+                      removeLabel={tc("actions.remove")}
+                      onChange={(vocabulary) => patchUnit(unit.key, { vocabulary })}
+                    />
+
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12 }}>
+                      <Text style={[s.fieldLabel, { marginTop: 0, marginBottom: 0 }]}>{t("review.objectives")}</Text>
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={!editable}
+                        onPress={() =>
+                          patchUnit(unit.key, {
+                            objectives: [
+                              ...unit.objectives,
+                              { key: nextKey(), text: "", requirement: "required", cognitiveLevel: null, standards: [] },
+                            ],
+                          })
+                        }
+                        style={[s.smallBtnGhost, !editable && s.btnDisabled]}
+                      >
+                        <Text style={s.smallBtnGhostText}>{t("review.addObjective")}</Text>
+                      </Pressable>
+                    </View>
+
+                    {unit.objectives.map((obj) => (
+                      <View key={obj.key} style={s.objBox}>
+                        <TextInput
+                          value={obj.text}
+                          onChangeText={(v) => patchObjective(unit.key, obj.key, { text: v })}
+                          editable={editable}
+                          multiline
+                          accessibilityLabel={t("review.objectives")}
+                          placeholderTextColor={C.muted}
+                          style={[s.input, s.objInput]}
+                        />
+                        <View style={{ flexDirection: "row", gap: 8, marginTop: 8, alignItems: "center", flexWrap: "wrap" }}>
+                          {(["required", "optional"] as const).map((req) => (
+                            <Pressable
+                              key={req}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: obj.requirement === req, disabled: !editable }}
+                              disabled={!editable}
+                              onPress={() => patchObjective(unit.key, obj.key, { requirement: req })}
+                              style={[s.selChip, obj.requirement === req && s.selChipActive]}
+                            >
+                              <Text style={[s.selChipText, obj.requirement === req && s.selChipTextActive]}>
+                                {req === "required" ? tm("objectiveRequired") : tm("objectiveOptional")}
+                              </Text>
+                            </Pressable>
+                          ))}
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel={`${tc("actions.remove")}: ${obj.text || t("review.objectives")}`}
+                            disabled={!editable}
+                            onPress={() =>
+                              patchUnit(unit.key, { objectives: unit.objectives.filter((o) => o.key !== obj.key) })
+                            }
+                            style={[s.smallBtnGhost, !editable && s.btnDisabled]}
+                          >
+                            <Text style={[s.smallBtnGhostText, { color: C.dangerInk }]}>{tc("actions.remove")}</Text>
+                          </Pressable>
+                        </View>
+
+                        <Text style={s.fieldLabel}>{t("review.standards")}</Text>
+                        {obj.standards.length > 0 ? (
+                          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                            {obj.standards.map((st) => (
+                              <View key={st.key} style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+                                <Chip
+                                  tone={standardTone(st.validationStatus)}
+                                  label={`${st.code} · ${
+                                    st.validationStatus === "valid"
+                                      ? t("review.validName")
+                                      : st.validationStatus === "invalid"
+                                        ? t("review.invalidName")
+                                        : t("review.pendingName")
+                                  }`}
+                                />
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`${tc("actions.remove")}: ${st.code}`}
+                                  disabled={!editable}
+                                  hitSlop={10}
+                                  onPress={() =>
+                                    patchObjective(unit.key, obj.key, {
+                                      standards: obj.standards.filter((x) => x.key !== st.key),
+                                    })
+                                  }
+                                >
+                                  <Text style={s.chipRemove}>×</Text>
+                                </Pressable>
                               </View>
-                            ) : null}
+                            ))}
                           </View>
-                        ))}
+                        ) : null}
+                        <StandardAdder
+                          disabled={!editable}
+                          codeLabel={tm("standardCode")}
+                          frameworkLabel={tm("standardFramework")}
+                          addLabel={tc("actions.add")}
+                          onAdd={(code, framework) => {
+                            if (obj.standards.some((x) => x.code === code)) return;
+                            patchObjective(unit.key, obj.key, {
+                              standards: [
+                                ...obj.standards,
+                                { key: nextKey(), code, framework: framework || null, validationStatus: "pending" },
+                              ],
+                            });
+                          }}
+                        />
                       </View>
-                    ) : null}
-                    {unit.vocabulary.length > 0 ? (
-                      <View style={{ marginTop: 8 }}>
-                        <Text style={s.metaLabel}>{t("review.vocabulary")}</Text>
-                        <Text style={s.bodyText}>{unit.vocabulary.join(" · ")}</Text>
+                    ))}
+
+                    {removeArmedKey === unit.key ? (
+                      <View style={{ marginTop: 10 }}>
+                        <Text style={s.metaLine}>{tm("removeUnitConfirm")}</Text>
+                        <View style={s.actionRow}>
+                          <Pressable
+                            accessibilityRole="button"
+                            onPress={() => removeUnit(unit.key)}
+                            style={[s.smallBtn, s.smallBtnDanger]}
+                          >
+                            <Text style={s.smallBtnDangerText}>{t("review.removeUnit")}</Text>
+                          </Pressable>
+                          <Pressable accessibilityRole="button" onPress={() => setRemoveArmedKey(null)} style={s.smallBtnGhost}>
+                            <Text style={s.smallBtnGhostText}>{tc("actions.cancel")}</Text>
+                          </Pressable>
+                        </View>
                       </View>
-                    ) : null}
+                    ) : (
+                      <View style={s.actionRow}>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${t("review.removeUnit")}: ${unitName}`}
+                          disabled={!editable}
+                          onPress={() => setRemoveArmedKey(unit.key)}
+                          style={[s.smallBtnGhost, !editable && s.btnDisabled]}
+                        >
+                          <Text style={[s.smallBtnGhostText, { color: C.dangerInk }]}>{t("review.removeUnit")}</Text>
+                        </Pressable>
+                      </View>
+                    )}
                   </Card>
                 );
               })}
 
               <View style={s.actionRow}>
-                <Pressable accessibilityRole="button" disabled={validating} onPress={validate} style={[s.smallBtnGhost, validating && s.btnDisabled]}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={!editable}
+                  onPress={addUnit}
+                  style={[s.smallBtnGhost, !editable && s.btnDisabled]}
+                >
+                  <Text style={s.smallBtnGhostText}>{t("review.addUnit")}</Text>
+                </Pressable>
+              </View>
+
+              <View style={s.actionRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={validating || !editable}
+                  onPress={validate}
+                  style={[s.smallBtnGhost, (validating || !editable) && s.btnDisabled]}
+                >
                   <Text style={s.smallBtnGhostText}>{validating ? t("review.validating") : t("review.validate")}</Text>
                 </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={saving || !editable}
+                  onPress={save}
+                  style={[s.smallBtn, (saving || !editable) && s.btnDisabled]}
+                >
+                  <Text style={s.smallBtnText}>{tc("actions.save")}</Text>
+                </Pressable>
                 {!publishOpen ? (
-                  <Pressable accessibilityRole="button" onPress={() => setPublishOpen(true)} style={s.smallBtn}>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={!editable}
+                    onPress={() => setPublishOpen(true)}
+                    style={[s.smallBtn, !editable && s.btnDisabled]}
+                  >
                     <Text style={s.smallBtnText}>{t("publish.cta")}</Text>
                   </Pressable>
                 ) : null}
@@ -829,13 +1313,195 @@ function ReviewView({
                   hasInvalidStandards={hasInvalidStandards}
                   onClose={() => setPublishOpen(false)}
                   onPublished={onPublished}
+                  onConflict={(message) => {
+                    setPublishOpen(false);
+                    setConflict(message);
+                  }}
                 />
               ) : null}
+            </View>
+          );
+
+          const sourcePanel = <SourceDocsPanel documentId={sourceDocumentId} />;
+
+          // PE-03: side-by-side source view is tablet-preferred; phones stack.
+          return tablet ? (
+            <View style={{ flexDirection: "row", gap: 14, alignItems: "flex-start" }}>
+              <View style={{ flex: 3, minWidth: 0 }}>{editor}</View>
+              <View style={{ flex: 2, minWidth: 0 }}>{sourcePanel}</View>
+            </View>
+          ) : (
+            <View style={{ gap: 14 }}>
+              {editor}
+              {sourcePanel}
             </View>
           );
         }}
       </DataState>
     </View>
+  );
+}
+
+/** Add/remove string chips (topics, vocabulary) — web ChipListEditor parity. */
+function ChipListEditor({
+  values,
+  disabled,
+  inputLabel,
+  addLabel,
+  removeLabel,
+  onChange,
+}: {
+  values: string[];
+  disabled?: boolean;
+  inputLabel: string;
+  addLabel: string;
+  removeLabel: string;
+  onChange: (next: string[]) => void;
+}) {
+  const [draft, setDraft] = React.useState("");
+  const add = () => {
+    const v = draft.trim();
+    if (!v) return;
+    if (!values.includes(v)) onChange([...values, v]);
+    setDraft("");
+  };
+  return (
+    <View>
+      {values.length > 0 ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+          {values.map((v, i) => (
+            <View key={`${v}-${i}`} style={s.editChip}>
+              <Text style={s.editChipText} numberOfLines={1}>{v}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${removeLabel}: ${v}`}
+                disabled={disabled}
+                hitSlop={10}
+                onPress={() => onChange(values.filter((_, j) => j !== i))}
+              >
+                <Text style={s.chipRemove}>×</Text>
+              </Pressable>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+        <TextInput
+          value={draft}
+          onChangeText={setDraft}
+          editable={!disabled}
+          onSubmitEditing={add}
+          accessibilityLabel={inputLabel}
+          placeholderTextColor={C.muted}
+          style={[s.input, { flex: 1 }]}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${addLabel}: ${inputLabel}`}
+          disabled={disabled || !draft.trim()}
+          onPress={add}
+          style={[s.smallBtnGhost, (disabled || !draft.trim()) && s.btnDisabled]}
+        >
+          <Text style={s.smallBtnGhostText}>{addLabel}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/** Inline "add a standard" editor: code + framework inputs (both persisted). */
+function StandardAdder({
+  disabled,
+  codeLabel,
+  frameworkLabel,
+  addLabel,
+  onAdd,
+}: {
+  disabled?: boolean;
+  codeLabel: string;
+  frameworkLabel: string;
+  addLabel: string;
+  onAdd: (code: string, framework: string) => void;
+}) {
+  const [code, setCode] = React.useState("");
+  const [framework, setFramework] = React.useState("");
+  const add = () => {
+    const c = code.trim();
+    if (!c) return;
+    onAdd(c, framework.trim());
+    setCode("");
+    setFramework("");
+  };
+  return (
+    <View style={{ marginTop: 8, flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+      <TextInput
+        value={code}
+        onChangeText={setCode}
+        editable={!disabled}
+        autoCapitalize="characters"
+        onSubmitEditing={add}
+        accessibilityLabel={codeLabel}
+        placeholder={codeLabel}
+        placeholderTextColor={C.muted}
+        style={[s.input, { flex: 1, minWidth: 120 }]}
+      />
+      <TextInput
+        value={framework}
+        onChangeText={setFramework}
+        editable={!disabled}
+        autoCapitalize="none"
+        onSubmitEditing={add}
+        accessibilityLabel={frameworkLabel}
+        placeholder={frameworkLabel}
+        placeholderTextColor={C.muted}
+        style={[s.input, { flex: 1, minWidth: 120 }]}
+      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${addLabel}: ${codeLabel}`}
+        disabled={disabled || !code.trim()}
+        onPress={add}
+        style={[s.smallBtnGhost, (disabled || !code.trim()) && s.btnDisabled]}
+      >
+        <Text style={s.smallBtnGhostText}>{addLabel}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/**
+ * Source-document panel for the review editor (web DocumentsPanel context).
+ * Shows the version's originating document when it is linked, else the full
+ * document list; read-only metadata — the intake section owns retry/upload.
+ */
+function SourceDocsPanel({ documentId }: { documentId: string | null }) {
+  const t = useTranslations("teacher.curriculum");
+  const docs = useData<CurriculumTeacherDocument[]>(() => api.listCurriculumDocuments(), [], []);
+  return (
+    <DataState<CurriculumTeacherDocument[]> r={docs} isEmpty={() => false}>
+      {(rows) => {
+        const linked = documentId ? rows.filter((d) => d.id === documentId) : [];
+        const shown = linked.length > 0 ? linked : rows;
+        return (
+          <Card>
+            <Text style={s.cardHead}>{t("documents.title")}</Text>
+            {shown.length === 0 ? <Text style={s.metaLine}>{t("documents.empty")}</Text> : null}
+            {shown.map((doc, i) => {
+              const chip = documentStatusChip(doc, t);
+              return (
+                <View key={doc.id} style={[s.docRow, i > 0 && s.divider]}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={s.docName} numberOfLines={1}>{doc.fileName}</Text>
+                    <Text style={s.metaLine}>{fmtDate(doc.uploadedAt)}</Text>
+                  </View>
+                  <Chip tone={chip.tone} label={chip.label} />
+                </View>
+              );
+            })}
+          </Card>
+        );
+      }}
+    </DataState>
   );
 }
 
@@ -846,12 +1512,15 @@ function PublishPanel({
   hasInvalidStandards,
   onClose,
   onPublished,
+  onConflict,
 }: {
   versionId: string;
   hasPendingStandards: boolean;
   hasInvalidStandards: boolean;
   onClose: () => void;
   onPublished: (outcome: PublishOutcome) => void;
+  /** A 409 (already published / stale status) — the caller renders the conflict state. */
+  onConflict: (message: string) => void;
 }) {
   const t = useTranslations("teacher.curriculum");
   const tc = useTranslations("common");
@@ -902,6 +1571,12 @@ function PublishPanel({
     const code = r.error?.details?.code;
     if (code === "invalid_standards") setErrorText(t("publish.blockedInvalid"));
     else if (code === "unverified_standards") setErrorText(t("publish.blockedUnverified"));
+    else if (r.error?.code === "SVC_409") {
+      // Concurrent publish / stale status — hand the server's own message to
+      // the conflict state; the caller never auto-resolves it.
+      onConflict(r.error?.message || "");
+      return;
+    }
     // Honest 403/anything-else: the service's own message.
     else setErrorText(r.error?.message || tc("states.errorToast"));
   };
@@ -1087,4 +1762,12 @@ const s = StyleSheet.create({
   invariants: { marginTop: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, gap: 5 },
   invariantText: { fontSize: 12.5, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
   cancelLink: { textAlign: "center", fontFamily: FONT.adultExtraBold, fontSize: 13, color: C.muted, paddingVertical: 12 },
+  // ---- review editor (web ReviewEditor parity) ----
+  iconBtn: { minWidth: TARGET.min, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.card },
+  iconBtnText: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.ink2 },
+  editChip: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 6 },
+  editChipText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2, maxWidth: 180 },
+  chipRemove: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.dangerInk, paddingHorizontal: 4 },
+  objBox: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, marginTop: 10, backgroundColor: C.slateSurface },
+  objInput: { height: 84, paddingTop: 10, textAlignVertical: "top" },
 });
