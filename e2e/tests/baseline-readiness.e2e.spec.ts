@@ -900,6 +900,167 @@ test.describe("baseline readiness — real services", () => {
   });
 
   // ═══════════════════════════════════════════════════════════════════════
+  // Scenarios 27 + 28 — LIVE Python brain-svc + live comms-svc. The REAL
+  // uvicorn-served brain app rechecks the REAL assessment-svc readiness over
+  // HTTP: parked jobs stay parked with structured blocker codes while a
+  // required input is missing, the direct clone route cannot bypass consent
+  // or readiness, and once the requirement completes the assessment outbox
+  // drain (real HTTP) notifies the parent through comms and unfreezes the
+  // recheck path.
+  // ═══════════════════════════════════════════════════════════════════════
+  test("S27/S28 (live): brain worker path parks on real readiness, clone route can't bypass, drain notifies the parent via comms", async () => {
+    const fam = await newFamily();
+    await submitParentAssessment(fam.learnerId, fam.parentToken);
+    const teacher = await acceptedMember(fam, "TEACHER", "Live Recheck Teacher");
+    await putRequirements(fam.learnerId, fam.parentToken, [
+      {
+        evidenceType: "teacher_assessment",
+        relationshipRole: "teacher",
+        requirementScope: "member_specific",
+        relationshipId: teacher.relationshipId,
+        assessorUserId: teacher.user.id,
+        required: true,
+      },
+    ]);
+    const blocked = await readiness(fam.learnerId, fam.parentToken);
+    expect(blocked.canStart).toBe(false);
+
+    // Real durable consent through data-governance's internal route — the
+    // exact rows brain-svc's COPPA gate reads.
+    const consent = await http(
+      "POST",
+      `${stack.dgovUrl}/api/data-governance/internal/consents`,
+      {
+        serviceToken: stack.internalToken,
+        body: {
+          subjectId: fam.learnerId,
+          consentTypes: ["child_data_collection", "ai_personalization"],
+          granted: true,
+          source: "e2e-baseline-stack",
+        },
+      },
+    );
+    expect([200, 201], JSON.stringify(consent.json)).toContain(consent.status);
+
+    // S28a — no consent ⇒ the direct clone route fails closed (403), so no
+    // alternate path skips the COPPA gate.
+    const noConsentFam = await newFamily();
+    await submitParentAssessment(noConsentFam.learnerId, noConsentFam.parentToken);
+    const noConsent = await http("POST", `${stack.brainUrl}/api/brain/clone`, {
+      serviceToken: stack.internalToken,
+      body: { learner_id: noConsentFam.learnerId },
+    });
+    expect(noConsent.status, JSON.stringify(noConsent.json)).toBe(403);
+    expect(JSON.stringify(noConsent.json)).toContain("consent");
+
+    // S28b — consent granted but canonical readiness blocked ⇒ 409 with
+    // structured blocker codes; the clone route consults the SAME live
+    // assessment-svc readiness the worker does.
+    const bypass = await http("POST", `${stack.brainUrl}/api/brain/clone`, {
+      serviceToken: stack.internalToken,
+      body: { learner_id: fam.learnerId },
+    });
+    expect(bypass.status, JSON.stringify(bypass.json)).toBe(409);
+    const bypassBody = JSON.stringify(bypass.json);
+    expect(bypassBody).toContain("readiness_incomplete");
+    // Blockers propagate the PII-safe blocker-code FAMILY, never member details.
+    expect(bypassBody).toContain("readiness:required_assessment_incomplete");
+
+    // S27 — a parked clone job stays parked: the internal recheck route
+    // claims it and re-parks it against LIVE readiness with PII-safe codes.
+    const jobId = `bcj_e2e_${Date.now()}`;
+    const nowIso = new Date().toISOString();
+    await stack.sql(
+      `INSERT INTO brain_clone_jobs
+         (id, tenant_id, learner_id, status, created_by, created_at, updated_at)
+       VALUES ($1, $2, $3, 'awaiting_required_inputs', 'e2e-baseline-stack', $4, $4)`,
+      [jobId, fam.tenantId, fam.learnerId, nowIso],
+    );
+    const recheck1 = await http(
+      "POST",
+      `${stack.brainUrl}/api/brain/internal/readiness-recheck`,
+      { serviceToken: stack.internalToken, body: { learnerId: fam.learnerId } },
+    );
+    expect(recheck1.status, JSON.stringify(recheck1.json)).toBe(200);
+    expect(recheck1.json.rechecked).toBeGreaterThanOrEqual(1);
+    const [parked] = await stack.sql<any>(
+      `SELECT status FROM brain_clone_jobs WHERE id = $1`,
+      [jobId],
+    );
+    expect(parked.status).toBe("awaiting_required_inputs");
+    const parkEvents = await stack.sql<any>(
+      `SELECT failure_reason FROM brain_clone_job_events
+        WHERE job_id = $1 AND failure_reason LIKE 'readiness:%'`,
+      [jobId],
+    );
+    expect(parkEvents.length).toBeGreaterThanOrEqual(1);
+    expect(
+      parkEvents.some((e: any) =>
+        String(e.failure_reason).includes("required_assessment_incomplete"),
+      ),
+    ).toBe(true);
+    // PII-safe: blocker codes never carry the teacher's name or email.
+    for (const e of parkEvents) {
+      expect(String(e.failure_reason)).not.toContain("Live Recheck Teacher");
+      expect(String(e.failure_reason)).not.toContain(teacher.user.email);
+    }
+
+    // Complete the requirement canonically (real HTTP) — readiness flips.
+    await submitTeacherAssessment(fam.learnerId, teacher.token);
+    const ready = await readiness(fam.learnerId, fam.parentToken);
+    expect(ready.canStart).toBe(true);
+    expect(ready.canFinalize).toBe(true);
+
+    // The REAL assessment outbox drain delivers over real HTTP: readiness
+    // events to brain's recheck route AND parent notifications to comms.
+    // Drain to dry (bounded): earlier tests in the run legitimately leave a
+    // pending backlog, and the drain claims oldest-first.
+    let deliveredTotal = 0;
+    for (let pass = 0; pass < 10; pass++) {
+      const stats = await stack.drainAssessmentOutbox();
+      deliveredTotal += stats.delivered;
+      if (stats.claimed === 0) break;
+    }
+    expect(deliveredTotal).toBeGreaterThanOrEqual(1);
+    const notes = await stack.sql<any>(
+      `SELECT template FROM parent_in_app_notifications
+        WHERE parent_id = $1 AND learner_id = $2`,
+      [fam.parent.id, fam.learnerId],
+    );
+    const templates = notes.map((n: any) => n.template);
+    expect(templates).toContain("baseline_evidence_confirmed");
+    expect(templates).toContain("baseline_ready");
+
+    // Recheck again: the job must NOT re-park for readiness (whatever the
+    // downstream build outcome, the readiness gate is now satisfied).
+    const beforeEvents = await stack.sql<any>(
+      `SELECT count(*)::int AS n FROM brain_clone_job_events
+        WHERE job_id = $1 AND failure_reason LIKE 'readiness:%'`,
+      [jobId],
+    );
+    const recheck2 = await http(
+      "POST",
+      `${stack.brainUrl}/api/brain/internal/readiness-recheck`,
+      { serviceToken: stack.internalToken, body: { learnerId: fam.learnerId } },
+    );
+    expect(recheck2.status, JSON.stringify(recheck2.json)).toBe(200);
+    const afterEvents = await stack.sql<any>(
+      `SELECT count(*)::int AS n FROM brain_clone_job_events
+        WHERE job_id = $1 AND failure_reason LIKE 'readiness:%'`,
+      [jobId],
+    );
+    expect(afterEvents[0].n).toBe(beforeEvents[0].n);
+
+    // The internal recheck route itself is token-gated (fail closed).
+    const unauth = await http(
+      "POST",
+      `${stack.brainUrl}/api/brain/internal/readiness-recheck`,
+      { body: { learnerId: fam.learnerId } },
+    );
+    expect(unauth.status).toBe(401);
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════
   // Scenario 12 — revoking a required teacher blocks readiness AND
   // invalidates live evidence links (history preserved, never deleted).
   // ═══════════════════════════════════════════════════════════════════════

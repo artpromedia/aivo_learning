@@ -43,18 +43,25 @@ npx playwright test --project=staging-chromium
 ### Baseline readiness — real services (Phase 13, ADR 0014)
 
 `tests/baseline-readiness.e2e.spec.ts` is a separate lane that does NOT boot apps/web. It
-stands up the REAL `assessment-svc` + `family-svc` + `data-governance-svc` Fastify apps
-in-process (via their own `buildApp()` factories, launched as a child `tsx` process by
-`utils/baseline-stack/launcher.ts`) against a REAL local Postgres 16 database, then drives
-the care-team readiness scenarios over real HTTP: canonical adult submissions, requirement
-policy PUT/waive, invite → accept/decline → suspend/revoke through family-svc, the durable
-relationship outbox delivered over HTTP to assessment-svc's internal recheck route, and the
-pinned start/finalize gates with clone-job stamping.
+stands up the REAL `assessment-svc` + `family-svc` + `data-governance-svc` + `comms-svc`
+Fastify apps in-process (via their own `buildApp()` factories, launched as a child `tsx`
+process by `utils/baseline-stack/launcher.ts`) PLUS the REAL Python `brain-svc` (uvicorn
+from `services/brain-svc/.venv`, its clone worker loop disabled — rechecks are driven
+deterministically through the internal readiness-recheck route) against a REAL local
+Postgres 16 database, then drives the care-team readiness scenarios over real HTTP:
+canonical adult submissions, requirement policy PUT/waive, invite → accept/decline →
+suspend/revoke through family-svc, the durable relationship outbox delivered over HTTP to
+assessment-svc's internal recheck route, the pinned start/finalize gates with clone-job
+stamping, live brain-svc parking on canonical readiness (S27) and clone-route bypass
+refusal (S28), and the assessment outbox drain delivering parent notifications through
+comms-svc's real consumer.
 
-Prerequisites (both already true after a normal dev setup):
+Prerequisites (all already true after a normal dev setup):
 
 - local Postgres 16 with the `postgres`/`postgres` superuser (`pg_isready -h localhost`);
-- a repo-root `pnpm install` (the launcher runs under `packages/db/node_modules/.bin/tsx`).
+- a repo-root `pnpm install` (the launcher runs under `packages/db/node_modules/.bin/tsx`);
+- the brain-svc venv: `cd services/brain-svc && python3 -m venv .venv && .venv/bin/pip
+  install -r requirements.txt` (the same environment its pytest suite uses).
 
 ```bash
 cd e2e

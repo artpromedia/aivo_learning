@@ -36,6 +36,7 @@ export const DEFAULT_DATABASE_URL =
   "postgres://postgres:postgres@localhost:5432/aivo_e2e_baseline_readiness";
 
 export const INTERNAL_SERVICE_TOKEN = "e2e-baseline-internal-token";
+export const INTERNAL_SERVICE_KEY = "e2e-baseline-internal-key";
 
 function randPort(): number {
   return 20000 + Math.floor(Math.random() * 20000);
@@ -45,6 +46,8 @@ export interface BaselineStack {
   assessmentUrl: string;
   familyUrl: string;
   dgovUrl: string;
+  commsUrl: string;
+  brainUrl: string;
   sidecarUrl: string;
   databaseUrl: string;
   internalToken: string;
@@ -52,6 +55,15 @@ export interface BaselineStack {
   sql<T = Record<string, unknown>>(sqlText: string, params?: unknown[]): Promise<T[]>;
   signJwt(payload: Record<string, unknown>, expiresIn?: string): Promise<string>;
   drainFamilyOutbox(): Promise<{
+    claimed: number;
+    delivered: number;
+    retried: number;
+    deadLettered: number;
+  }>;
+  /** One pass of assessment-svc's REAL outbox drain — delivers baseline.* /
+   *  assessment.* rows over real HTTP to brain-svc (readiness recheck) and
+   *  comms-svc (parent notifications). */
+  drainAssessmentOutbox(): Promise<{
     claimed: number;
     delivered: number;
     retried: number;
@@ -81,6 +93,8 @@ export async function startBaselineStack(): Promise<BaselineStack> {
     assessment: randPort(),
     family: randPort(),
     dgov: randPort(),
+    comms: randPort(),
+    brain: randPort(),
   };
   const jwtKeyDir = mkdtempSync(path.join(os.tmpdir(), "aivo-e2e-jwt-"));
   const tsxBin = path.join(repoRoot, "packages/db/node_modules/.bin/tsx");
@@ -96,14 +110,22 @@ export async function startBaselineStack(): Promise<BaselineStack> {
     E2E_ASSESSMENT_PORT: String(ports.assessment),
     E2E_FAMILY_PORT: String(ports.family),
     E2E_DGOV_PORT: String(ports.dgov),
+    E2E_COMMS_PORT: String(ports.comms),
+    E2E_BRAIN_PORT: String(ports.brain),
     ASSESSMENT_SVC_URL: `http://127.0.0.1:${ports.assessment}`,
+    // Real downstream targets for assessment-svc's outbox drain (the drain
+    // itself runs on demand via the sidecar, never as a background loop —
+    // buildApp() does not start the fleet cron).
+    BRAIN_SVC_URL: `http://127.0.0.1:${ports.brain}`,
+    COMMS_SVC_URL: `http://127.0.0.1:${ports.comms}`,
+    // comms-svc internal routes authenticate with x-internal-key.
+    INTERNAL_SERVICE_KEY,
     // Deterministic, hermetic behaviour: adaptive baseline v2 on, reviewed
     // bank serving, no external model/services.
     AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true",
     AIVO_BASELINE_ITEM_MODE: "reviewed_bank",
   };
   delete env.AI_SVC_URL;
-  delete env.BRAIN_SVC_URL;
   delete env.NATS_URL;
 
   const logs: string[] = [];
@@ -148,6 +170,8 @@ export async function startBaselineStack(): Promise<BaselineStack> {
     assessmentUrl: `http://127.0.0.1:${ports.assessment}`,
     familyUrl: `http://127.0.0.1:${ports.family}`,
     dgovUrl: `http://127.0.0.1:${ports.dgov}`,
+    commsUrl: `http://127.0.0.1:${ports.comms}`,
+    brainUrl: `http://127.0.0.1:${ports.brain}`,
     sidecarUrl,
     databaseUrl: DEFAULT_DATABASE_URL,
     internalToken: INTERNAL_SERVICE_TOKEN,
@@ -166,6 +190,13 @@ export async function startBaselineStack(): Promise<BaselineStack> {
       const { status, json } = await postJson(`${sidecarUrl}/drain-family-outbox`, {});
       if (status !== 200) {
         throw new Error(`sidecar /drain-family-outbox failed (${status}): ${json?.error}`);
+      }
+      return json;
+    },
+    async drainAssessmentOutbox() {
+      const { status, json } = await postJson(`${sidecarUrl}/drain-assessment-outbox`, {});
+      if (status !== 200) {
+        throw new Error(`sidecar /drain-assessment-outbox failed (${status}): ${json?.error}`);
       }
       return json;
     },

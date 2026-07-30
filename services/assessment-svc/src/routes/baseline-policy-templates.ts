@@ -72,6 +72,7 @@ import {
   baselinePolicyTemplates,
   baselineRequirementSets,
   baselineRequirements,
+  consumedStepUpJtis,
   enqueueAdaptiveEvent,
   BASELINE_TEMPLATE_SCOPES,
   BASELINE_EVIDENCE_TYPES,
@@ -139,14 +140,23 @@ const STEP_UP_SCOPE = "config:update";
  * Enforce the platform step-up convention on mutations when the
  * ADMIN_ENTERPRISE_STEP_UP_AUTH rollout flag is on. Returns true when the
  * request was refused (reply already sent).
+ *
+ * Single-use: consumption is an atomic INSERT ... ON CONFLICT DO NOTHING
+ * into the shared `consumed_step_up_jtis` ledger (same table + semantics as
+ * identity-svc's `checkAndConsumeJti`) — a conflict means the token was
+ * already spent anywhere in the fleet, so replay is rejected with
+ * STEP_UP_REPLAYED. Tokens without a jti cannot prove single-use and are
+ * refused outright.
  */
+const STEP_UP_JTI_RETENTION_MS = 6 * 60 * 1000; // ≥ token TTL (identity-svc parity)
+
 async function stepUpRefused(req: any, reply: any): Promise<boolean> {
   if (!loadAdminEnterpriseFlags().STEP_UP_AUTH) return false;
-  const challenge = () => {
+  const challenge = (code = "STEP_UP_REQUIRED") => {
     reply
       .header("WWW-Authenticate", "StepUp")
       .status(401)
-      .send({ error: "Step-up required", code: "STEP_UP_REQUIRED", scope: STEP_UP_SCOPE });
+      .send({ error: "Step-up required", code, scope: STEP_UP_SCOPE });
     return true;
   };
   const token = (req.headers["x-step-up-token"] || "") as string;
@@ -164,6 +174,18 @@ async function stepUpRefused(req: any, reply: any): Promise<boolean> {
   ) {
     return challenge();
   }
+  if (!claims.jti) return challenge();
+  const db = (req.server as any).db;
+  const inserted = await db
+    .insert(consumedStepUpJtis)
+    .values({
+      jti: claims.jti,
+      userId: claims.sub ?? null,
+      expiresAt: new Date(Date.now() + STEP_UP_JTI_RETENTION_MS),
+    })
+    .onConflictDoNothing()
+    .returning({ jti: consumedStepUpJtis.jti });
+  if (inserted.length === 0) return challenge("STEP_UP_REPLAYED");
   return false;
 }
 

@@ -37,7 +37,8 @@
  *   AIVO_FEATURE_ADAPTIVE_BASELINE_V2=true.
  */
 import { createServer } from "node:http";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -58,8 +59,72 @@ const SIDECAR_PORT = Number(requiredEnv("E2E_SIDECAR_PORT"));
 const ASSESSMENT_PORT = Number(requiredEnv("E2E_ASSESSMENT_PORT"));
 const FAMILY_PORT = Number(requiredEnv("E2E_FAMILY_PORT"));
 const DGOV_PORT = Number(requiredEnv("E2E_DGOV_PORT"));
+const COMMS_PORT = Number(requiredEnv("E2E_COMMS_PORT"));
+const BRAIN_PORT = Number(requiredEnv("E2E_BRAIN_PORT"));
 requiredEnv("INTERNAL_SERVICE_TOKEN");
+requiredEnv("INTERNAL_SERVICE_KEY");
 requiredEnv("JWT_KEY_DIR");
+
+/**
+ * Boot the REAL Python brain-svc (FastAPI via uvicorn from its own venv) so
+ * S27/S28 run against the production worker/route code instead of contract
+ * stubs. The venv is created by `python -m venv .venv && pip install -r
+ * requirements.txt` in services/brain-svc (the same environment its pytest
+ * suite uses). BRAIN_CLONE_WORKER_ENABLED=false keeps the polling loop off —
+ * the spec drives rechecks deterministically through the internal
+ * readiness-recheck route, which claims and processes parked jobs itself.
+ */
+async function startBrainSvc(): Promise<ChildProcess> {
+  const py = path.join(repoRoot, "services/brain-svc/.venv/bin/python");
+  if (!existsSync(py)) {
+    throw new Error(
+      "services/brain-svc/.venv is missing — create it with " +
+        "`cd services/brain-svc && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt` " +
+        "(the same venv its pytest suite uses) before running the baseline stack.",
+    );
+  }
+  const child = spawn(
+    py,
+    [
+      "-m",
+      "uvicorn",
+      "brain_svc.main:app",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(BRAIN_PORT),
+      "--app-dir",
+      path.join(repoRoot, "services/brain-svc/src"),
+      "--log-level",
+      "warning",
+    ],
+    {
+      env: {
+        ...process.env,
+        DATABASE_URL,
+        ASSESSMENT_SVC_URL: `http://127.0.0.1:${ASSESSMENT_PORT}`,
+        BRAIN_CLONE_WORKER_ENABLED: "false",
+        NODE_ENV: "development",
+      },
+      stdio: ["ignore", "inherit", "inherit"],
+    },
+  );
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) {
+      throw new Error(`brain-svc exited early with code ${child.exitCode}`);
+    }
+    try {
+      const res = await fetch(`http://127.0.0.1:${BRAIN_PORT}/health`);
+      if (res.ok) return child;
+    } catch {
+      /* not yet */
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  child.kill("SIGTERM");
+  throw new Error("brain-svc did not become healthy within 60s");
+}
 
 async function ensureDatabaseExists(url: string): Promise<void> {
   const parsed = new URL(url);
@@ -141,9 +206,24 @@ async function main() {
   await dgovApp.listen({ port: DGOV_PORT, host: "127.0.0.1" });
   console.log(`[baseline-stack] data-governance-svc listening on ${DGOV_PORT}`);
 
-  // ── family-svc durable outbox drain (invoked on demand by the spec) ───────
+  // comms-svc (real app): the parent-notification consumer for the
+  // assessment readiness outbox. NODE_ENV=development so the unconfigured
+  // email provider is a clean skip — the in-app notification write is the
+  // asserted, durable channel.
+  const { buildApp: buildCommsApp } = await import(pathToFileURL(path.join(repoRoot, "services/comms-svc/src/index.ts")).href);
+  const commsApp = await buildCommsApp(db);
+  await commsApp.listen({ port: COMMS_PORT, host: "127.0.0.1" });
+  console.log(`[baseline-stack] comms-svc listening on ${COMMS_PORT}`);
+
+  // brain-svc (real Python app, its own venv): S27/S28 run against the
+  // production internal-recheck route + clone gates.
+  const brainChild = await startBrainSvc();
+  console.log(`[baseline-stack] brain-svc listening on ${BRAIN_PORT}`);
+
+  // ── durable outbox drains (invoked on demand by the spec) ─────────────────
   const { drainAdaptiveOutboxOnce } = await import(pathToFileURL(path.join(repoRoot, "packages/db/src/adaptive-outbox.ts")).href);
   const { deliverFamilyOutboxRow } = await import(pathToFileURL(path.join(repoRoot, "services/family-svc/src/lib/relationship-outbox.ts")).href);
+  const { deliverAssessmentOutboxRow } = await import(pathToFileURL(path.join(repoRoot, "services/assessment-svc/src/services/outbox-delivery.ts")).href);
 
   // ── local-only test sidecar ───────────────────────────────────────────────
   const client = (db as unknown as { $client: any }).$client;
@@ -175,6 +255,20 @@ async function main() {
           });
           return respond(200, stats);
         }
+        if (req.method === "POST" && req.url === "/drain-assessment-outbox") {
+          // assessment-svc's REAL drain: delivers baseline.*/assessment.*
+          // rows over real HTTP to brain-svc's readiness-recheck route
+          // (BRAIN_SVC_URL) and comms-svc's notification route
+          // (COMMS_SVC_URL) — the same seam production's fleet-safe cron
+          // drives. Large batch so a spec can drain-to-dry in few passes
+          // (production uses the default batch on a 30s cadence instead).
+          const stats = await drainAdaptiveOutboxOnce(db, {
+            sourceService: "assessment-svc",
+            deliver: deliverAssessmentOutboxRow,
+            batchSize: 500,
+          });
+          return respond(200, stats);
+        }
         return respond(404, { error: "not_found" });
       } catch (err: any) {
         return respond(500, { error: err?.message ?? String(err) });
@@ -190,6 +284,8 @@ async function main() {
         assessment: ASSESSMENT_PORT,
         family: FAMILY_PORT,
         dgov: DGOV_PORT,
+        comms: COMMS_PORT,
+        brain: BRAIN_PORT,
         sidecar: SIDECAR_PORT,
       }),
   );
@@ -197,7 +293,13 @@ async function main() {
   const shutdown = async () => {
     try {
       sidecar.close();
-      await Promise.allSettled([assessmentApp.close(), familyApp.close(), dgovApp.close()]);
+      brainChild.kill("SIGTERM");
+      await Promise.allSettled([
+        assessmentApp.close(),
+        familyApp.close(),
+        dgovApp.close(),
+        commsApp.close(),
+      ]);
       await teardown();
     } finally {
       process.exit(0);

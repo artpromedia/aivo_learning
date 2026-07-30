@@ -72,7 +72,14 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
     // the summary truthfully carries contentSource="authored". The SourceLabel
     // renders from this enum; learning-svc-served summaries carry their own
     // persisted provenance instead.
-    const summary = { ...built, contentSource: "authored" as const };
+    const summary = {
+      ...built,
+      contentSource: "authored" as const,
+      // The web-local engine has no generation pipeline at all — its mode is
+      // structurally authored_only, stamped so the adult SourceLabel renders
+      // the complete, truthful provenance triple even on this degraded path.
+      generationMode: "authored_only" as const,
+    };
 
     if (!alreadyCompleted) {
       // 1. Session row: completed + final state (active_seconds = the usage ledger's final word).

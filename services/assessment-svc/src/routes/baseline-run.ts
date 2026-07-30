@@ -65,7 +65,10 @@ import {
   type PreparedServing,
 } from "../services/baseline-item-presenter.js";
 import { baselineGeneratedItems } from "@aivo/db";
-import { baselineReadinessBlockedTotal } from "../lib/metrics.js";
+import {
+  baselineReadinessBlockedTotal,
+  assessmentGenerationFailureTotal,
+} from "../lib/metrics.js";
 import {
   personalizeBaselineSnapshot,
   type PersonalizationProvenance,
@@ -831,8 +834,12 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           .from(baselineGeneratedItems)
           .where(eq(baselineGeneratedItems.id, body.servedItemId))
           .limit(1);
-        if (!inst) return reply.status(404).send({ error: "served_item_not_found" });
+        if (!inst) {
+          assessmentGenerationFailureTotal.increment(1, { gate: "answer_verification" });
+          return reply.status(404).send({ error: "served_item_not_found" });
+        }
         if (inst.sessionId !== row.id || inst.learnerId !== learner.id) {
+          assessmentGenerationFailureTotal.increment(1, { gate: "answer_verification" });
           return reply.status(403).send({ error: "served_item_wrong_session" });
         }
         if (
@@ -842,6 +849,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           inst.blueprintItemKey !== body.servedActivityId
         ) {
           // Stale / duplicate / already-answered serving.
+          assessmentGenerationFailureTotal.increment(1, { gate: "answer_verification" });
           return reply.status(409).send({ error: "stale_served_item" });
         }
         // The frozen payload is the tamper boundary: the stored hash must
@@ -850,6 +858,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           hashPayload(inst.generatedPayload) !== inst.payloadHash ||
           inst.payloadHash !== pinned.payloadHash
         ) {
+          assessmentGenerationFailureTotal.increment(1, { gate: "answer_verification" });
           return reply.status(409).send({ error: "served_item_integrity" });
         }
         pinnedRow = inst;
@@ -996,6 +1005,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         });
       } catch (err: any) {
         if (err?.code === "stale_served_item") {
+          assessmentGenerationFailureTotal.increment(1, { gate: "answer_verification" });
           return reply.status(409).send({ error: "stale_served_item" });
         }
         throw err;

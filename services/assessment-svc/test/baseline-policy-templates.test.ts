@@ -515,3 +515,62 @@ test("step-up: mutations require x-step-up-token when the rollout flag is on", {
     else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
   }
 });
+
+test("step-up: tokens are SINGLE-USE — a replayed jti is refused, a jti-less token never accepted", { skip: SKIP }, async () => {
+  const prev = process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+  process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "true";
+  const { signJWT } = await import("@aivo/security");
+  const { randomUUID } = await import("node:crypto");
+  const adminSub = (JSON.parse(
+    Buffer.from(adminToken.split(".")[1]!, "base64url").toString(),
+  ) as { sub: string }).sub;
+  const mint = (jti?: string) =>
+    signJWT(
+      {
+        sub: adminSub,
+        role: "DISTRICT_ADMIN",
+        tenantId: "",
+        purpose: "step-up",
+        scope: "config:update",
+        factor: "totp",
+        ...(jti ? { jti } : {}),
+      } as any,
+      "5m",
+    );
+  try {
+    // 1. A fresh single-use token authorizes exactly one mutation.
+    const stepUp = await mint(randomUUID().replace(/-/g, ""));
+    const first = await app.inject({
+      method: "POST",
+      url: "/api/assessments/baseline-policy-templates",
+      headers: { ...auth(adminToken), "x-step-up-token": stepUp },
+      payload: { ...TEMPLATE_BODY, name: `single-use ${Date.now()}` },
+    });
+    assert.equal(first.statusCode, 201, first.body);
+
+    // 2. Replaying the SAME token is rejected fleet-wide (shared jti ledger).
+    const replay = await app.inject({
+      method: "POST",
+      url: "/api/assessments/baseline-policy-templates",
+      headers: { ...auth(adminToken), "x-step-up-token": stepUp },
+      payload: { ...TEMPLATE_BODY, name: `replayed ${Date.now()}` },
+    });
+    assert.equal(replay.statusCode, 401, replay.body);
+    assert.equal((replay.json() as any).code, "STEP_UP_REPLAYED");
+    assert.equal(replay.headers["www-authenticate"], "StepUp");
+
+    // 3. A token WITHOUT a jti cannot prove single-use — refused outright.
+    const jtiless = await mint(undefined);
+    const noJti = await app.inject({
+      method: "POST",
+      url: "/api/assessments/baseline-policy-templates",
+      headers: { ...auth(adminToken), "x-step-up-token": jtiless },
+      payload: { ...TEMPLATE_BODY, name: `jti-less ${Date.now()}` },
+    });
+    assert.equal(noJti.statusCode, 401, noJti.body);
+    assert.equal((noJti.json() as any).code, "STEP_UP_REQUIRED");
+  } finally {
+    if (prev === undefined) delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
+    else process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = prev;
+  }
+});
