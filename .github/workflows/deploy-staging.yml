@@ -374,6 +374,12 @@ jobs:
       help_center_image: ${{ needs.resolve.outputs.help }}
       platform_admin_image: ${{ needs.resolve.outputs.admin }}
       platform_admin_overlay_path: infra/k8s/web/platform-admin/overlays/staging
+      # App-links identity (PUBLIC values — the .well-known routes serve them
+      # verbatim). Configure as GitHub Environment/repo Variables (preferred)
+      # or Secrets under the same names; the journey gate blocks certification
+      # while the AASA placeholder / empty fingerprint list is served.
+      apple_team_id: ${{ vars.NEXT_PUBLIC_APPLE_TEAM_ID || secrets.NEXT_PUBLIC_APPLE_TEAM_ID || '' }}
+      android_signing_fingerprints: ${{ vars.ANDROID_SIGNING_FINGERPRINTS || secrets.ANDROID_SIGNING_FINGERPRINTS || '' }}
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
 

@@ -426,6 +426,10 @@ jobs:
       # the production smoke — which marks it required — fails on connection-refused.
       platform_admin_image: ${{ needs.verify-promotion.outputs.admin }}
       platform_admin_overlay_path: infra/k8s/web/platform-admin/overlays/production
+      # App-links identity — same GitHub Variables/Secrets as staging (the
+      # Apple team and Play signing key are environment-independent).
+      apple_team_id: ${{ vars.NEXT_PUBLIC_APPLE_TEAM_ID || secrets.NEXT_PUBLIC_APPLE_TEAM_ID || '' }}
+      android_signing_fingerprints: ${{ vars.ANDROID_SIGNING_FINGERPRINTS || secrets.ANDROID_SIGNING_FINGERPRINTS || '' }}
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
 

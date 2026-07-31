@@ -65,6 +65,26 @@ fails the web build if they drift).
 Both routes are `force-dynamic`, so values are read per-request from the
 container environment — rotation needs a web redeploy/restart, not a rebuild.
 
+### How to provision (the ONE supported path)
+
+Both values are **public** (the `.well-known` files publish them verbatim), so
+per `infra/vault/README.md` they are pipeline-provisioned config, **not**
+Vault secrets:
+
+1. GitHub → repo **Settings → Secrets and variables → Actions → Variables**
+   (repo-level, or per `staging`/`production` Environment): create
+   `NEXT_PUBLIC_APPLE_TEAM_ID` and `ANDROID_SIGNING_FINGERPRINTS`.
+   (Secrets under the same names also work — Variables are preferred since
+   the values are public and stay readable/auditable.)
+2. Run the deploy: the `deploy` job (reusable-deploy.yml → "Ensure app-links
+   identity ConfigMap") validates the format fail-closed (10-char team ID,
+   colon-hex SHA-256 list), applies the `aivo-app-links-env` ConfigMap into
+   the target namespace, and restarts `web-learner` when the content changed.
+   `web-learner` `envFrom`s the ConfigMap (optional — absence never crashes
+   pods; the staging journey gate is the release blocker).
+3. Verify per the smoke section below; the staging `journey-evidence` job
+   re-runs `e2e/tests/staging/app-links.spec.ts` on every deploy.
+
 ## Rotating Android signing fingerprints
 
 1. Get the new SHA-256 fingerprint (Play Console after a key upgrade, or

@@ -47,6 +47,16 @@ on:
         type: string
         required: false
         default: ""
+      apple_team_id:
+        description: "Apple Developer Team ID for the AASA route (public value; empty = skip ConfigMap update)"
+        type: string
+        required: false
+        default: ""
+      android_signing_fingerprints:
+        description: "Comma-separated SHA-256 Play signing fingerprints for assetlinks (public values; empty = skip)"
+        type: string
+        required: false
+        default: ""
     secrets:
       KUBE_CONFIG:
         description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
@@ -138,6 +148,51 @@ jobs:
             bash scripts/ops/provision-web-db.sh "${ENVIRONMENT}" --no-restart
           fi
 
+      # App-links identity (AASA appID team prefix + assetlinks fingerprints).
+      # PUBLIC values — the .well-known routes publish them verbatim — so per
+      # infra/vault/README.md they are pipeline-provisioned config, not Vault
+      # secrets. Source of truth: GitHub Environment configuration
+      # (vars/secrets NEXT_PUBLIC_APPLE_TEAM_ID + ANDROID_SIGNING_FINGERPRINTS),
+      # passed down by the caller. web-learner envFroms the ConfigMap
+      # (optional), and the staging journey gate fails certification while the
+      # APPLETEAMID placeholder or an empty fingerprint list is served.
+      - name: Ensure app-links identity ConfigMap
+        if: ${{ inputs.apple_team_id != '' || inputs.android_signing_fingerprints != '' }}
+        env:
+          NS: ${{ inputs.namespace }}
+          APPLE_TEAM_ID: ${{ inputs.apple_team_id }}
+          ANDROID_FPS: ${{ inputs.android_signing_fingerprints }}
+        run: |
+          set -euo pipefail
+          # Each value validates only when provided — partial provisioning is
+          # allowed (each .well-known route fails independently at the journey
+          # gate), but a MALFORMED value always fails the deploy.
+          args=()
+          if [ -n "${APPLE_TEAM_ID}" ]; then
+            if ! printf '%s' "${APPLE_TEAM_ID}" | grep -Eq '^[A-Z0-9]{10}$'; then
+              echo "::error title=Bad Apple Team ID::NEXT_PUBLIC_APPLE_TEAM_ID must be the 10-char alphanumeric Team ID (developer.apple.com -> Membership), got a value of length ${#APPLE_TEAM_ID}."
+              exit 1
+            fi
+            args+=(--from-literal=NEXT_PUBLIC_APPLE_TEAM_ID="${APPLE_TEAM_ID}")
+          fi
+          if [ -n "${ANDROID_FPS}" ]; then
+            if ! printf '%s' "${ANDROID_FPS}" | grep -Eiq '^([0-9A-F]{2}(:[0-9A-F]{2}){31})(,[[:space:]]*([0-9A-F]{2}(:[0-9A-F]{2}){31}))*$'; then
+              echo "::error title=Bad Android fingerprints::ANDROID_SIGNING_FINGERPRINTS must be comma-separated colon-hex SHA-256 fingerprints (Play Console -> Setup -> App signing)."
+              exit 1
+            fi
+            args+=(--from-literal=ANDROID_SIGNING_FINGERPRINTS="${ANDROID_FPS}")
+          fi
+          before="$(kubectl -n "${NS}" get configmap aivo-app-links-env -o jsonpath='{.data}' 2>/dev/null || true)"
+          kubectl -n "${NS}" create configmap aivo-app-links-env "${args[@]}" \
+            --dry-run=client -o yaml | kubectl -n "${NS}" apply -f -
+          after="$(kubectl -n "${NS}" get configmap aivo-app-links-env -o jsonpath='{.data}')"
+          if [ "${before}" != "${after}" ]; then
+            echo "APP_LINKS_ENV_CHANGED=1" >> "$GITHUB_ENV"
+            echo "app-links ConfigMap updated in ${NS} — web-learner will be restarted after apply."
+          else
+            echo "app-links ConfigMap already up to date in ${NS}."
+          fi
+
       - name: Pin immutable digests into the overlay
         env:
           WEB: ${{ inputs.web_learner_image }}
@@ -170,6 +225,19 @@ jobs:
           set -euo pipefail
           [ -n "${WEB}" ] && kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
           [ -n "${HELP}" ] && kubectl -n "${NS}" rollout status deployment/web-help-center --timeout=300s
+
+      # envFrom does not hot-reload: when the app-links ConfigMap CONTENT
+      # changed but the image digest did not, the apply above triggers no new
+      # rollout and running pods keep the stale env. Explicit restart, gated on
+      # the change marker so steady-state deploys stay single-rollout.
+      - name: Restart web-learner on app-links env change (fail closed)
+        if: ${{ env.APP_LINKS_ENV_CHANGED == '1' }}
+        env:
+          NS: ${{ inputs.namespace }}
+        run: |
+          set -euo pipefail
+          kubectl -n "${NS}" rollout restart deployment/web-learner
+          kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
 
       # web-platform-admin lives in its OWN kustomize overlay (separate from the
       # web-learner/help-center overlay above), so it needs its own pin+apply.

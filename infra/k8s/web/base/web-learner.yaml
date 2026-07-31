@@ -52,6 +52,18 @@ spec:
             # to the legacy composition.
             - configMapRef:
                 name: aivo-web-flags
+            # App-links identity (NEXT_PUBLIC_APPLE_TEAM_ID +
+            # ANDROID_SIGNING_FINGERPRINTS) consumed by the AASA/assetlinks
+            # routes. PUBLIC values (both files publish them verbatim), so per
+            # infra/vault/README.md they do NOT live in Vault — the deploy
+            # workflow materializes this ConfigMap from GitHub Environment
+            # configuration (see reusable-deploy.yml "Ensure app-links
+            # identity"). Optional on purpose: absence must not crash pods —
+            # the staging journey gate (e2e app-links.spec.ts) is the
+            # release-blocking enforcement point for the placeholder.
+            - configMapRef:
+                name: aivo-app-links-env
+                optional: true
           env:
             # The web BFF owns its own schema + migration journal
             # (apps/web/src/server/db) and must NOT share the platform
