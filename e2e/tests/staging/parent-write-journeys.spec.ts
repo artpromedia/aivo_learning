@@ -134,7 +134,13 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
     expect(start.status(), await start.text()).toBe(200);
     let s1 = (await start.json()) as {
       sessionId: string;
-      item: { servedActivityId: string; choices: Array<{ id: string }> } | null;
+      item: {
+        servedActivityId: string;
+        // Instance-tracked sessions (frozen item instances) require the client
+        // to echo this id on respond; legacy sessions do not carry it.
+        servedItemId?: string;
+        choices: Array<{ id: string }>;
+      } | null;
       itemsAnswered?: number;
       phase?: string;
       done?: boolean;
@@ -154,6 +160,9 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
       data: {
         sessionId: s1.sessionId,
         servedActivityId: s1.item!.servedActivityId,
+        // Frozen-instance sessions require the echo (400 served_item_id_required
+        // otherwise); omit for legacy sessions that serve no servedItemId.
+        ...(s1.item!.servedItemId ? { servedItemId: s1.item!.servedItemId } : {}),
         response: s1.item!.choices[0]!.id,
         responseTimeMs: 2000,
         ...(s1.phase === "supported_retest" ? { supported: true } : {}),
