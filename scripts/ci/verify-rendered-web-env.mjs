@@ -79,16 +79,23 @@ const problems = [];
 if (!deploymentText) {
   problems.push("web-learner Deployment not found among base resources");
 } else {
-  // envFrom configMapRef names, in order.
-  const refs = [...deploymentText.matchAll(/configMapRef:\s*\n\s+name:\s*(\S+)/g)].map((m) => m[1]);
+  // envFrom configMapRef names, in order, with their k8s `optional` flag.
+  const refs = [...deploymentText.matchAll(
+    /configMapRef:\s*\n\s+name:\s*(\S+)(?:\s*\n\s+optional:\s*(true|false))?/g,
+  )].map((m) => ({ name: m[1], optional: m[2] === "true" }));
   const effective = {};
   for (const ref of refs) {
-    const data = configMaps.get(ref);
+    const data = configMaps.get(ref.name);
     if (!data) {
-      // aivo-common-env is a Secret; unknown ConfigMap refs outside this
-      // kustomization would not exist at pod start — flag them.
-      if (configMaps.size > 0 && ref !== "aivo-common-env") {
-        problems.push(`web-learner envFroms ConfigMap "${ref}" which is NOT in this kustomization`);
+      // aivo-common-env is a Secret; unknown REQUIRED ConfigMap refs outside
+      // this kustomization would not exist at pod start — flag them. An
+      // `optional: true` ref is the k8s-native declaration that absence is
+      // tolerated (the pod starts either way), used for pipeline-provisioned
+      // config like aivo-app-links-env (see reusable-deploy.yml) whose
+      // enforcement point is the staging journey gate, not pod start — so it
+      // is exempt here and contributes nothing to the effective env below.
+      if (configMaps.size > 0 && ref.name !== "aivo-common-env" && !ref.optional) {
+        problems.push(`web-learner envFroms ConfigMap "${ref.name}" which is NOT in this kustomization`);
       }
       continue;
     }
