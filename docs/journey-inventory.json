@@ -17,9 +17,9 @@
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 547,
-    "serviceWired": 373,
-    "nextLocal": 174,
+    "controls": 559,
+    "serviceWired": 380,
+    "nextLocal": 179,
     "unwired": 0,
     "auditedNextLocalHandlers": 29
   },
@@ -3832,18 +3832,25 @@
       "persona": "parent",
       "controls": [
         {
-          "name": "eraseLearnerData",
+          "name": "cancelAccountDeletionRequest",
           "wire": "next-local",
           "store": "web-bff",
-          "path": "/api/learners/${encodeURIComponent(learnerId)}/data-rights",
+          "path": "/api/account/deletion-request",
           "auditWired": false
         },
         {
-          "name": "listLearnersForParent",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/parent/learners",
-          "auditWired": null
+          "name": "getAccountDeletionRequest",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/account/deletion-request",
+          "auditWired": false
+        },
+        {
+          "name": "requestAccountDeletion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/account/deletion-request",
+          "auditWired": false
         }
       ]
     },
@@ -4090,6 +4097,13 @@
       "persona": "parent",
       "controls": [
         {
+          "name": "cancelAccountDeletionRequest",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/account/deletion-request",
+          "auditWired": false
+        },
+        {
           "name": "cancelSubscription",
           "wire": "service",
           "store": "services/billing-svc",
@@ -4136,6 +4150,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/learners/${encodeURIComponent(learnerId)}/data-rights",
+          "auditWired": false
+        },
+        {
+          "name": "getAccountDeletionRequest",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/account/deletion-request",
           "auditWired": false
         },
         {
@@ -4227,6 +4248,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/waitlist/reservations/${encodeURIComponent(id)}/refund",
+          "auditWired": false
+        },
+        {
+          "name": "requestAccountDeletion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/account/deletion-request",
           "auditWired": false
         },
         {
@@ -4452,6 +4480,13 @@
           "auditWired": null
         },
         {
+          "name": "getGradePolicy",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-policy",
+          "auditWired": null
+        },
+        {
           "name": "getPointsGradebook",
           "wire": "service",
           "store": "services/family-svc",
@@ -4477,6 +4512,20 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/teacher/grade-assignments/${encodeURIComponent(id)}/scores",
+          "auditWired": null
+        },
+        {
+          "name": "updateGradeAssignment",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-assignments/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "updateGradeCategory",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/grade-categories/${encodeURIComponent(id)}",
           "auditWired": null
         }
       ]
@@ -4613,10 +4662,31 @@
           "auditWired": null
         },
         {
+          "name": "deleteQuiz",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "getQuizImpact",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(id)}/impact",
+          "auditWired": null
+        },
+        {
           "name": "listQuizzes",
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/teacher/quizzes",
+          "auditWired": null
+        },
+        {
+          "name": "updateQuiz",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(id)}",
           "auditWired": null
         }
       ]
@@ -4634,6 +4704,13 @@
           "auditWired": null
         },
         {
+          "name": "deleteQuiz",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
           "name": "deleteQuizQuestion",
           "wire": "service",
           "store": "services/family-svc",
@@ -4645,6 +4722,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/teacher/quizzes/${encodeURIComponent(id)}",
+          "auditWired": null
+        },
+        {
+          "name": "getQuizImpact",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/quizzes/${encodeURIComponent(id)}/impact",
           "auditWired": null
         },
         {

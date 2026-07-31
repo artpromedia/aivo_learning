@@ -319,6 +319,11 @@ function QuizDetail({
   const [armDelete, setArmDelete] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
   const [removingId, setRemovingId] = React.useState<string | null>(null);
+  // Pre-delete impact gate (design F1): the version token from the impact
+  // read rides the DELETE as If-Match, so a quiz that changed since the gate
+  // was checked 409/412s instead of being deleted blind.
+  const [checkingImpact, setCheckingImpact] = React.useState(false);
+  const [deleteVersion, setDeleteVersion] = React.useState<string | null>(null);
 
   const questions = quiz.data?.questions ?? [];
   const status = quiz.data?.quiz.status ?? "draft";
@@ -358,21 +363,46 @@ function QuizDetail({
   };
 
   const removeQuiz = async () => {
-    if (deleting || statusBusy) return;
+    if (deleting || statusBusy || checkingImpact) return;
     if (!armDelete) {
-      // Two-tap confirm: the first tap arms, only the second one deletes.
+      // First tap: the server-side impact read gates the confirm (F1).
+      // Published quizzes are blocked with the actionable reason — never a
+      // raw delete error after the fact; the server enforces the same rule
+      // (409 state_changed) for every caller.
+      setCheckingImpact(true);
+      const impact = await api.getQuizImpact(id);
+      setCheckingImpact(false);
+      if (impact.status !== "success" || !impact.data) {
+        setBanner({ text: impact.error?.message ?? t("deleteError"), warn: true });
+        return;
+      }
+      if (!impact.data.canDelete) {
+        setBanner({ text: t("deleteBlockedPublished"), warn: true });
+        refresh();
+        return;
+      }
+      // Two-tap confirm kept: this tap arms, only the second one deletes.
+      setDeleteVersion(impact.data.version);
       setArmDelete(true);
       return;
     }
     setDeleting(true);
-    const res = await api.deleteQuiz(id);
+    const res = await api.deleteQuiz(id, deleteVersion ? { ifMatch: deleteVersion } : undefined);
     setDeleting(false);
     if (res.status === "success") {
       onDeleted();
-    } else {
-      setArmDelete(false);
-      setBanner({ text: res.error?.message ?? t("deleteError"), warn: true });
+      return;
     }
+    setArmDelete(false);
+    setDeleteVersion(null);
+    if (res.error?.code === "VERSION_CONFLICT" || res.error?.code === "STATE_CHANGED") {
+      // The quiz changed while the confirm was armed — re-read and re-run
+      // the gate with fresh state instead of retrying the stale delete.
+      refresh();
+      setBanner({ text: t("deleteConflict"), warn: true });
+      return;
+    }
+    setBanner({ text: res.error?.message ?? t("deleteError"), warn: true });
   };
 
   const removeQuestion = async (questionId: string) => {
@@ -478,14 +508,20 @@ function QuizDetail({
               ) : null}
               <Pressable
                 onPress={removeQuiz}
-                disabled={deleting}
+                disabled={deleting || checkingImpact}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: deleting }}
+                accessibilityState={{ disabled: deleting || checkingImpact }}
                 style={[s.dangerBtn, armDelete && s.dangerBtnArmed]}
               >
-                {deleting ? <ActivityIndicator size="small" color={C.dangerInkDeep} /> : null}
+                {deleting || checkingImpact ? <ActivityIndicator size="small" color={C.dangerInkDeep} /> : null}
                 <Text style={s.dangerBtnText}>
-                  {deleting ? t("deleting") : armDelete ? t("deleteConfirm") : t("delete")}
+                  {deleting
+                    ? t("deleting")
+                    : checkingImpact
+                      ? t("checkingImpact")
+                      : armDelete
+                        ? t("deleteConfirm")
+                        : t("delete")}
                 </Text>
               </Pressable>
             </View>

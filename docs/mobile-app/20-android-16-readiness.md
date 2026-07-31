@@ -87,12 +87,13 @@ its stated toolchain requirement governs.
 - **Wave 2:** none.
 
 ### Microphone
-- **Config:** `android.permission.RECORD_AUDIO` remains the only extra
-  permission in `app.json`; runtime prompt at first use is unchanged on
-  API 36. `expo-speech` (TTS) needs no permission.
-- **CI:** not device-exercised (emulator runs `-no-audio`); static audit
-  (`audit:e2e`) verifies flows/app ids; no API 36 behavior change affects a
-  runtime-prompted mic permission.
+- **Config:** the app records NO audio (`expo-speech` is TTS-only, no
+  recording API exists in source), so `android.permission.RECORD_AUDIO` was
+  REMOVED from `app.json` for the store release — an unused mic permission
+  fails Play review and would falsify the Data Safety form. Re-add it only
+  together with a real recording feature.
+- **CI:** static audit (`audit:e2e`) verifies flows/app ids; nothing to
+  device-exercise while no recording feature ships.
 - **Wave 2:** none.
 
 ### Notifications

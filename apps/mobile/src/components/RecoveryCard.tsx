@@ -19,7 +19,19 @@ export type RecoveryKind =
   | "revoked"
   | "expired"
   | "unsupported"
-  | "offline";
+  | "offline"
+  // billing/recovery kinds (design board 1j) — kept IDENTICAL to the web
+  // sibling's union in apps/web/src/components/states/RecoveryState.tsx and
+  // enforced by src/__tests__/recovery-kind-parity.test.ts. One taxonomy,
+  // both platforms.
+  | "store-unavailable"
+  | "purchase-pending"
+  | "reconciliation-delayed"
+  | "restore-empty"
+  | "app-too-old"
+  | "offline-write"
+  | "cross-device-conflict"
+  | "verify-delay";
 
 const ICON_FOR: Record<RecoveryKind, string> = {
   "wrong-role": "care-team",
@@ -29,6 +41,14 @@ const ICON_FOR: Record<RecoveryKind, string> = {
   expired: "sessions",
   unsupported: "settings",
   offline: "refresh",
+  "store-unavailable": "lock",
+  "purchase-pending": "sessions",
+  "reconciliation-delayed": "refresh",
+  "restore-empty": "resources",
+  "app-too-old": "settings",
+  "offline-write": "refresh",
+  "cross-device-conflict": "learners",
+  "verify-delay": "shield",
 };
 
 export interface RecoveryAction {
@@ -65,7 +85,9 @@ export function RecoveryCard({
       </View>
       <Text ref={headingRef} style={s.title} accessibilityRole="header">{title}</Text>
       <Text style={s.body}>{body}</Text>
-      {detailLine ? <Text style={s.detail} numberOfLines={1}>{detailLine}</Text> : null}
+      {/* Selectable (board 1j): the order ref / link path is support context
+          the user may need to copy — never sensitive data. */}
+      {detailLine ? <Text style={s.detail} numberOfLines={1} selectable>{detailLine}</Text> : null}
       <View style={s.actions}>
         {actions.map((a) => (
           <Pressable

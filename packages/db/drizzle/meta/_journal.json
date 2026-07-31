@@ -1345,6 +1345,13 @@
    "when": 1786155788000,
    "tag": "0191_google_play_billing",
    "breakpoints": true
+  },
+  {
+   "idx": 190,
+   "version": "7",
+   "when": 1786155848000,
+   "tag": "0192_account_deletion_requests",
+   "breakpoints": true
   }
  ]
 }

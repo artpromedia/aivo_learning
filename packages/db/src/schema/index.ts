@@ -97,3 +97,4 @@ export * from "./baseline-generated-items.js";
 export * from "./baseline-policy-templates.js";
 export * from "./export-jobs.js";
 export * from "./operation-receipts.js";
+export * from "./account-deletion.js";

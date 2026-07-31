@@ -443,7 +443,7 @@ jobs:
       - name: Assert every staging journey actually ran (fail closed)
         working-directory: e2e
         env:
-          MIN_JOURNEYS: "9"
+          MIN_JOURNEYS: "10"
         run: node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
 
       - name: Upload journey report

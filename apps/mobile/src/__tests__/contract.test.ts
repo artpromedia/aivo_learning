@@ -328,17 +328,34 @@ test("mobile billing: free→paid goes through real Stripe checkout, not plan-ch
 
 /**
  * Store-policy honesty: without Apple's External Purchase Link entitlement an
- * iOS build may not steer users to an outside payment flow. The gate must be
- * platform-keyed, the CTA must respect it, and iOS must get an honest
- * "start on the web" state — not a fake purchase UI, not a silent deep link.
+ * iOS build may not steer users to an outside payment flow, and a
+ * Play-distributed Android build may not either (Play Payments policy,
+ * G-09/AC-14). The gate lives in lib/distribution.ts (iOS always false,
+ * Android only "direct", default "play" fail-closed), the CTA must respect
+ * it, and store builds get an honest "start on the web" state — not a fake
+ * purchase UI, not a silent deep link.
  */
-test("mobile billing: iOS never silently deep-links an external purchase", () => {
+test("mobile billing: store builds never silently deep-link an external purchase", () => {
   const billing = read("apps/mobile/src/screens/Billing.tsx");
-  assert.match(billing, /EXTERNAL_CHECKOUT_ENABLED = Platform\.OS !== "ios"/);
-  assert.match(billing, /if \(!EXTERNAL_CHECKOUT_ENABLED\) return/);
-  // Honest iOS "start on the web" state, localized via the catalog.
-  assert.match(billing, /t\("startPlanWeb"\)/);
+  const planStep = read("apps/mobile/src/components/onboarding/PlanStep.tsx");
+  const distribution = read("apps/mobile/src/lib/distribution.ts");
+  const policy = read("apps/mobile/src/lib/distributionPolicy.ts");
+  // BOTH billing surfaces consume the distribution-aware gate — the old
+  // Platform.OS !== "ios" constant (which exposed Stripe to Play builds) is
+  // retired everywhere.
+  for (const src of [billing, planStep]) {
+    assert.match(src, /EXTERNAL_CHECKOUT_ENABLED = isExternalCheckoutEnabled\(\)/);
+    assert.doesNotMatch(src, /EXTERNAL_CHECKOUT_ENABLED = Platform\.OS !== "ios"/);
+    assert.match(src, /if \(!EXTERNAL_CHECKOUT_ENABLED\) return/);
+    // Honest "start on the web" state, localized via the catalog.
+    assert.match(src, /t(?:b)?\("startPlanWeb"\)/);
+  }
   assert.match(billingCopy.startPlanWeb, /Start your plan from aivo on the web/);
+  // The wrapper reads the EAS-stamped flag; the pure policy fails CLOSED to
+  // "play" so a store build missing the env var can never expose checkout.
+  assert.match(distribution, /process\.env\.EXPO_PUBLIC_DISTRIBUTION/);
+  assert.match(policy, /raw === "direct" \? "direct" : "play"/);
+  assert.match(policy, /if \(platform === "ios"\) return false;/);
 });
 
 /**

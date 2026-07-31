@@ -1,0 +1,49 @@
+# Restore with nothing to restore is NEUTRAL, never an error (AC-23,
+# recovery board 1j "restore-empty").
+#
+# The restore affordance only renders when a store rail is available in the
+# build (StoreKit on iOS, Play Billing on the Play-distributed Android
+# build), so the tap is conditional: when the rail is up on this device, an
+# empty restore must land on neutral copy — the restore-empty recovery card
+# ("No purchases to restore") or the store's neutral no-purchases line —
+# and never a danger-styled failure.
+#
+# HONESTY LIMIT (signed-device suite must cover): a NON-empty restore (real
+# tokens → POST /api/billing/google/restore → entitlement re-read) needs a
+# Play-signed build whose test account owns a subscription; Maestro cannot
+# fabricate store purchases and this flow does not pretend to.
+appId: com.aivo.mobile
+name: billing-restore-empty
+tags:
+  - parent
+  - billing
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink:
+    link: "https://app.aivolearning.com/parent/billing/upgrade?plan=pro"
+    autoVerify: true
+- extendedWaitUntil:
+    visible: "Billing & Plan"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Choose a plan"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Pro"
+- runFlow:
+    when:
+      visible: "Restore purchases"
+    commands:
+      - tapOn: "Restore purchases"
+      # Neutral outcome only — the restore-empty card or the no-previous-
+      # purchases notice; a store outage surfaces its own recovery card.
+      - extendedWaitUntil:
+          visible: "(No purchases to restore|No previous purchases found|The store isn't available right now)"
+          timeout: 30000

@@ -155,6 +155,13 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "BrainInsights:api.listFindings",
   "BrainInsights:api.listMasteryEvidence",
   "ParentBrain:api.listBrainTasks",
+  // (B) The web /teacher/quizzes surfaces perform the impact read inside
+  // components/teacher/QuizDeleteFlow.tsx (the gated delete dialog, boards
+  // 1b) — the "Flow" suffix is outside the followed page-backing suffixes,
+  // so the single-hop follow can't see it. Mobile TeacherQuizzes calls the
+  // SAME shared api.getQuizImpact before its two-tap delete; the capability
+  // exists on both platforms; the divergence is extraction-only.
+  "TeacherQuizzes:api.getQuizImpact",
   // (B) Every persona settings page renders the shared linked-identities
   // surface (components/account/ConnectedAccountsPanel — the exact
   // api.listAccountLinks read mobile Settings performs), but the panel is
@@ -171,6 +178,14 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "Settings:api.listPlans",
   "Settings:api.listTeamMembers",
   "Settings:api.getNotificationPreferences",
+  // (A)+(B) Account deletion status (store compliance, Apple 5.1.1(v) + Play):
+  // mobile Settings reads the owner's open deletion request for every ADULT
+  // role (learner-gated in the screen). Web hosts the same read inside
+  // components/account/AccountDeletionSection — the "Section" suffix is
+  // outside the followed page-backing suffixes — imported by the parent
+  // SettingsView (Account → Delete) and /parent/privacy/delete; the other
+  // role routes are covered by the same mobile screen (case A).
+  "Settings:api.getAccountDeletionRequest",
   // (A) RoleReports backs teacher/therapist/caregiver reports. Each branch reads
   // its own role's data (teacher KPIs + reports + per-report data; therapist
   // reports; caregiver mastery/homework/IEP/sessions/reports/prefs). Every read

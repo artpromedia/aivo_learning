@@ -222,6 +222,26 @@ export async function restorePurchases(): Promise<IapResult<SignedPurchase[]>> {
   }
 }
 
+/**
+ * Native App Store manage-subscriptions sheet (design F7: an Apple-origin
+ * subscription is managed on the Apple rail). react-native-iap 15.6.2 exposes
+ * this as showManageSubscriptionsIOS().
+ */
+export async function showManageSubscriptions(): Promise<IapResult<true>> {
+  const iap = loadIap();
+  if (!iap) {
+    return { ok: false, error: "App Store purchases are unavailable in this build.", code: "IAP_UNSUPPORTED" };
+  }
+  const connection = await ensureConnection(iap);
+  if (!connection.ok) return connection;
+  try {
+    await iap.showManageSubscriptionsIOS();
+    return { ok: true, value: true };
+  } catch (error) {
+    return failure(error, "Could not open App Store subscription management.", "IAP_MANAGE_FAILED");
+  }
+}
+
 export async function finishTransaction(
   purchase: SignedPurchase,
 ): Promise<IapResult<true>> {

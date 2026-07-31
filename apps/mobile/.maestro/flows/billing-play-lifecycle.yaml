@@ -1,0 +1,45 @@
+# Subscription lifecycle status card (design boards 1f/1g, gap G-10).
+#
+# The billing surface renders the SubscriptionStatusCard for whatever
+# lifecycle state the SERVER reports. A staging test account is on the Free
+# tier (or a plain active sub), so the honestly assertable states here are
+# the active-family card lines: "Renews {date}" or "Your plan is active."
+#
+# HONESTY LIMIT (signed-device suite must cover): grace_period,
+# billing_retry, on_hold, cancelled_active, expired, revoked, refunded and
+# pending_purchase are projected from real store events (Play RTDN / App
+# Store notifications) — Maestro cannot fabricate those server states, so
+# the full lifecycle ladder is covered by the billing-svc route tests plus
+# the rendered component matrix in
+# src/__tests__/components/billing-play.test.tsx, and end-to-end only on a
+# Play-signed device with billing test fixtures.
+appId: com.aivo.mobile
+name: billing-play-lifecycle
+tags:
+  - parent
+  - billing
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink:
+    link: "https://app.aivolearning.com/parent/billing/upgrade"
+    autoVerify: true
+- extendedWaitUntil:
+    visible: "Billing & Plan"
+    timeout: 30000
+# The lifecycle status card renders the server-reported state — for the
+# staging account that is the active-family variant.
+- extendedWaitUntil:
+    visible: "(Renews|Your plan is active)"
+    timeout: 20000
+# The plan picker is still the path to change plans (never a dead end).
+- scrollUntilVisible:
+    element:
+      text: "Choose a plan"
+    direction: DOWN
+    timeout: 20000

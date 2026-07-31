@@ -28,6 +28,7 @@ import { formatDate } from "@/lib/time";
 import { downloadPdf, downloadCsv, downloadJson } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
 import { ConnectedAccountsPanel } from "@/components/account/ConnectedAccountsPanel";
+import { AccountDeletionSection } from "@/components/account/AccountDeletionSection";
 import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
 import { Loading } from "@/components/states/Loading";
@@ -442,34 +443,10 @@ function ExportPanel() {
 }
 
 function DeletePanel({ goTab }: { goTab: (t: Tab) => void }) {
-  const t = useTranslations("parent.settings.account.deleteAccount");
-  const items = t.raw("items") as string[];
-  return (
-    <div className="rounded-[18px] border-[1.5px] border-red-200 bg-card p-[22px] shadow-card">
-      <div className="mb-1.5 flex items-center gap-2.5">
-        <span className="grid size-[38px] place-items-center rounded-[11px] bg-red-50">
-          <Trash2 className="size-5 text-error" aria-hidden />
-        </span>
-        <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-      </div>
-      <p className="mb-3.5 text-[13px] leading-relaxed text-muted">{t("body")}</p>
-      <div className="mb-4 rounded-xl border border-red-200 bg-red-50/50 px-4 py-3.5">
-        <div className="mb-1.5 text-[12.5px] font-extrabold text-red-700">{t("whatRemoved")}</div>
-        <div className="flex flex-col gap-1.5 text-[12.5px] text-red-900/80">
-          {items.map((it) => <div key={it}>• {it}</div>)}
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Real deletion lives in the privacy center (api.eraseLearnerData) — link there instead of a fake confirm. */}
-        <Link href="/parent/privacy/delete" className="rounded-xl bg-error px-5 py-3 text-[13.5px] font-extrabold text-white hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2">
-          {t("deleteBtn")}
-        </Link>
-        <button type="button" onClick={() => goTab("billing")} className="text-[13px] font-extrabold text-primary hover:underline">
-          {t("cancelInstead")}
-        </button>
-      </div>
-    </div>
-  );
+  // Real self-serve deletion REQUEST flow (Apple 5.1.1(v) + Play policy):
+  // type-to-confirm → POST /api/account/deletion-request → pending state
+  // re-read from GET. Shared with /parent/privacy/delete.
+  return <AccountDeletionSection onCancelSubscription={() => goTab("billing")} />;
 }
 
 function AccountRail({ name, goTab }: { name: string; goTab: (t: Tab) => void }) {

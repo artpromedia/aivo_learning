@@ -1,6 +1,6 @@
 # AIVO Platform — Release Readiness Report
 
-_Generated 2026-07-16T22:25:50.128Z · Git SHA `b682b54efb1c6947857a988cd215f3146c654de3` · by `scripts/ci/generate-readiness-report.mjs` from `.sweep/release-gate-report.json`_
+_Generated 2026-07-31T05:37:52.317Z · Git SHA `0fd7288393d2695d2372846a3ee8e72bbc997122` · by `scripts/ci/generate-readiness-report.mjs` from `.sweep/release-gate-report.json`_
 
 ## How to read this report
 
@@ -24,8 +24,8 @@ before the auditors on every invocation.
 
 | Metric | Value |
 |---|---|
-| Gates run | **36** |
-| Gates passing | **36** |
+| Gates run | **42** |
+| Gates passing | **42** |
 | Findings (any severity) | **0** |
 | Execution errors | 0 |
 
@@ -39,9 +39,12 @@ before the auditors on every invocation.
 | prod:no-demo | PASS | 0 | 0 | 0 | 0 |
 | prod:gaps | PASS | 0 | 0 | 0 | 0 |
 | prod:surface-contract | PASS | 0 | 0 | 0 | 0 |
+| journeys:inventory | PASS | 0 | 0 | 0 | 0 |
 | persistence:stubs | PASS | 0 | 0 | 0 | 0 |
+| curriculum:state-claims | PASS | 0 | 0 | 0 | 0 |
 | route:audit | PASS | 0 | 0 | 0 | 0 |
 | admin:separation | PASS | 0 | 0 | 0 | 0 |
+| admin:platform-scope | PASS | 0 | 0 | 0 | 0 |
 | rbac:audit | PASS | 0 | 0 | 0 | 0 |
 | audit-trail:audit | PASS | 0 | 0 | 0 | 0 |
 | forms:audit | PASS | 0 | 0 | 0 | 0 |
@@ -57,11 +60,13 @@ before the auditors on every invocation.
 | mobile:audit | PASS | 0 | 0 | 0 | 0 |
 | mobile:role-audit | PASS | 0 | 0 | 0 | 0 |
 | mobile:parity:strict | PASS | 0 | 0 | 0 | 0 |
+| route-intent:contract | PASS | 0 | 0 | 0 | 0 |
 | i18n:audit | PASS | 0 | 0 | 0 | 0 |
 | adaptive:no-bypass | PASS | 0 | 0 | 0 | 0 |
 | platform-admin:no-fixtures | PASS | 0 | 0 | 0 | 0 |
 | caregiver:scope-runtime | PASS | 0 | 0 | 0 | 0 |
 | mobile:identity-fail-closed | PASS | 0 | 0 | 0 | 0 |
+| mobile:store-identity | PASS | 0 | 0 | 0 | 0 |
 | no-fabricated-read-fallbacks | PASS | 0 | 0 | 0 | 0 |
 | no-placeholder-exports | PASS | 0 | 0 | 0 | 0 |
 | no-not-wired-exports | PASS | 0 | 0 | 0 | 0 |
@@ -71,6 +76,7 @@ before the auditors on every invocation.
 | ports:contract | PASS | 0 | 0 | 0 | 0 |
 | check:admin-e2e-wiring | PASS | 0 | 0 | 0 | 0 |
 | check:mobile-web-parity | PASS | 0 | 0 | 0 | 0 |
+| audit:mutation | PASS | 0 | 0 | 0 | 0 |
 
 ## Provenance
 

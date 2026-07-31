@@ -1,0 +1,85 @@
+# Store submission checklist — artifact of record
+
+Single source of truth for every console-only step of the AIVO Learning store
+submission (Apple App Store Connect + Google Play Console). Companion
+narrative + reviewer package: `docs/mobile-app/21-store-review-package.md`.
+
+**Status vocabulary (machine-parsed by
+`scripts/ci/generate-operational-readiness-report.mjs`):**
+
+- `DERIVED` — the value/state is derived from this repo and cited with its
+  source path. Nothing to click; keep in lockstep with the source.
+- `PENDING-OPERATOR` — a human must perform this in a store console (or
+  provision an environment value). **Never** reported as a pass; the exact
+  console location and the value to enter are given.
+- `BLOCKER` — a repo-verifiable gap that makes the item impossible or
+  non-compliant today. Must be fixed (or explicitly risk-accepted by the
+  release owner) before submission.
+
+Identity constants below come from `packages/mobile-store-contract/src/index.ts`
+(iOS bundle `com.aivolearning.aivo`, Android package `com.aivo.mobile`, Apple +
+Google product ids `aivo.pro.monthly` / `aivo.premium.monthly`, EAS project
+`fb7fb48b-4d54-42f5-af77-eeaff23cb2e1`). Do not restate them anywhere else.
+
+## 1. Identity, signing and app-links prerequisites
+
+| Item | Console location | Owner role | Status | Evidence / value (source) |
+|---|---|---|---|---|
+| iOS bundle id registered | developer.apple.com → Identifiers | Apple account holder | PENDING-OPERATOR | Register `com.aivolearning.aivo` (mobile-store-contract `IOS_BUNDLE_IDENTIFIER`; `com.aivo.mobile` was unavailable — never "align" the two, `docs/mobile-app/00-current-state-inventory.md`) |
+| ASC app record + numeric app id | App Store Connect → My Apps → New App | Release manager | PENDING-OPERATOR | Create with bundle `com.aivolearning.aivo`; record numeric id into `ASC_APP_ID` (EAS submit), `APPLE_APP_APPLE_ID` (billing-svc, required in production) and `NEXT_PUBLIC_APP_STORE_URL` (`apps/web/src/lib/app-stores.ts`) |
+| Play app record | Play Console → Create app | Release manager | PENDING-OPERATOR | Package `com.aivo.mobile`; listing URL default already `https://play.google.com/store/apps/details?id=com.aivo.mobile` (`apps/web/src/lib/app-stores.ts:8`) |
+| Apple Team ID provisioned to web | developer.apple.com → Membership → Team ID | DevOps | PENDING-OPERATOR | Set `NEXT_PUBLIC_APPLE_TEAM_ID` in the `aivo-common-env` Secret (staging + prod; `docs/devops/kubernetes-secrets-template.yaml`). Until set, AASA serves the `APPLETEAMID` placeholder and the app-links smoke gate (`scripts/smoke/smoke-host-routing.sh`) + staging journey (`e2e/tests/staging/app-links.spec.ts`) FAIL by design |
+| Play signing fingerprints provisioned to web | Play Console → Setup → App signing → SHA-256 | DevOps | PENDING-OPERATOR | Set `ANDROID_SIGNING_FINGERPRINTS` (comma-separated colon-hex-32) in `aivo-common-env`; empty list fails the same gates. Rotation runbook: `docs/mobile-app/19-app-links-and-aasa.md` |
+| AASA / assetlinks live verification | n/a (CLI/validators) | DevOps | PENDING-OPERATOR | After env provisioning run `pnpm smoke:production` (app-links section) and the Apple CDN / Google DAL checks in `docs/mobile-app/19-app-links-and-aasa.md` §Production smoke verification |
+| EAS submit credentials | expo.dev project `fb7fb48b-…` + GitHub env `mobile-production` | DevOps | PENDING-OPERATOR | `EXPO_TOKEN`, `APPLE_ID`, `ASC_APP_ID`, `APPLE_TEAM_ID`, `ASC_API_KEY_*`, `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_PATH` per `apps/mobile/eas.json` submit profiles; workflow `.github/workflows/mobile-release.yml` |
+| Export compliance (iOS) | ASC → App Information (auto from build) | Release manager | DERIVED | `ITSAppUsesNonExemptEncryption: false` already declared in `apps/mobile/app.json` `ios.infoPlist` — no per-build encryption questionnaire |
+
+## 2. App Privacy (Apple) + Data Safety (Google Play)
+
+Collection inventory derived from the app's real dependency list
+(`apps/mobile/package.json`), `apps/mobile/app.json` permissions, and the
+platform data model. Full mapping tables + rationale:
+`docs/mobile-app/21-store-review-package.md` §2.
+
+| Item | Console location | Owner role | Status | Evidence / value (source) |
+|---|---|---|---|---|
+| Apple App Privacy questionnaire | ASC → App Privacy | Release manager + privacy owner | PENDING-OPERATOR | Enter the derived data-type matrix from `21-store-review-package.md` §2.2 (Contact Info, User Content incl. photos, Health-adjacent clinical records, App Activity, Purchases, Identifiers=push token; all "linked to user"; **none used for tracking**) |
+| Apple "data used to track you" | ASC → App Privacy | Privacy owner | DERIVED | **No tracking.** No ads/analytics/attribution SDK exists in `apps/mobile/package.json`; no AppTrackingTransparency usage in source (`grep` clean). Declare "Data not used for tracking" |
+| Apple privacy manifests (PrivacyInfo.xcprivacy) | n/a — build artifact | Mobile lead | DERIVED | SDK 54 libraries ship their own manifests, aggregated by Xcode at archive: `react-native/React/Resources/PrivacyInfo.xcprivacy` (required-reasons `NSPrivacyAccessedAPICategoryUserDefaults` CA92.1 + `FileTimestamp` C617.1), plus `expo-application`, `expo-constants`, `expo-file-system`, `expo-notifications` manifests (verified in `apps/mobile/node_modules`). `app.json` `ios.privacyManifests` is currently unset — app-level additions only if ASC flags a missing reason on first archive upload |
+| Privacy-manifest archive verification | ASC → TestFlight build processing emails | Mobile lead | PENDING-OPERATOR | Upload the first production archive; resolve any ITMS-91053 (missing required-reason) email by adding the flagged category to `app.json` `ios.privacyManifests` |
+| Play Data Safety form | Play Console → App content → Data safety | Release manager + privacy owner | PENDING-OPERATOR | Enter the derived matrix from `21-store-review-package.md` §2.3 (Personal info, Photos, Health info, App activity, Purchase history, Device ids=push token; encrypted in transit; deletion path: declare "users can request deletion" with URL `https://app.aivolearning.com/delete-account` — in-app flow DERIVED, see §4) |
+| RECORD_AUDIO permission justification | Play Console → App content → Permissions declaration (+ Data safety audio row) | Mobile lead | DERIVED | RESOLVED: the unused `android.permission.RECORD_AUDIO` was removed from `apps/mobile/app.json` (no audio-recording API exists in source; `expo-speech` is TTS-only). Data Safety audio row = No collection; no Play permissions declaration needed |
+
+## 3. Target audience, age rating, families policy
+
+| Item | Console location | Owner role | Status | Evidence / value (source) |
+|---|---|---|---|---|
+| Apple age rating questionnaire | ASC → App Information → Age Rating | Release manager | PENDING-OPERATOR | Educational content, no objectionable material → expected 4+. Unrestricted web access = NO (no in-app browser in dependency list) |
+| Apple Kids Category decision | ASC → App Information → Category | Product + legal | PENDING-OPERATOR | Decision required, facts in `21-store-review-package.md` §3.1: app is USED BY children (learner PIN sign-in under parent accounts, COPPA consent records `consent_records` table) but is account-based and parent-managed. Kids Category is opt-in; opting in forbids any non-compliant data collection and restricts sign-in flows. Recommended posture documented there — record the decision here when made |
+| Play target audience declaration | Play Console → App content → Target audience and content | Release manager | PENDING-OPERATOR | Declare age groups **including under-13** (K-12 learners sign in) → mixed-audience app under the Families policy. Consequences documented in `21-store-review-package.md` §3.2 |
+| Families policy: no third-party ads | Play Console → App content → Ads declaration | Release manager | DERIVED | Declare **"No, my app does not contain ads"** — VERIFIED: zero ad SDKs in `apps/mobile/package.json` (full dependency list reproduced in `21-store-review-package.md` §2.1) |
+| Families policy: no tracking / IDs from children | same form | Privacy owner | DERIVED | No AAID/GAID usage (no analytics SDK); push uses app-scoped FCM/APNs tokens registered server-side (`services/comms-svc`, `packages/db/src/schema/device_tokens.ts`) |
+| Play child-safety standards (CSAE) declaration | Play Console → App content → Child safety standards | Legal + trust/safety | PENDING-OPERATOR | Requires published standards + child-safety contact. Repo anchors: `apps/web/src/app/legal/coppa` page, responsible-AI incident intake `services/responsible-ai-svc/src/routes/incidents.ts` |
+| US COPPA / verifiable parental consent | n/a (policy evidence) | Legal | DERIVED | Parent-gated learner creation writes `consent_records` (`COPPA_PARENTAL`, versioned) — mirrored by `scripts/ops/provision-review-accounts.mts` §3c; learner sign-in is PIN-under-parent only (`/signin/learner`) |
+
+## 4. Legal URLs, account deletion, subscription disclosures
+
+| Item | Console location | Owner role | Status | Evidence / value (source) |
+|---|---|---|---|---|
+| Privacy policy URL | ASC → App Privacy → Privacy Policy URL; Play Console → Store listing | Release manager | DERIVED | `https://app.aivolearning.com/privacy` — served by this repo (`apps/web/src/app/(marketing)/privacy/page.tsx`, content `apps/web/src/content/legal/privacy.md`); also `/legal/privacy` in-product. Canonical domain `aivolearning.com` is the EXTERNAL marketing origin (`ci/components.json` hostRoutingExternal) — if the console entry uses `https://aivolearning.com/privacy`, operator must confirm that origin serves the same document |
+| Terms of service URL | ASC → App Information (EULA field optional); Play listing | Release manager | DERIVED | `https://app.aivolearning.com/terms` (`apps/web/src/app/(marketing)/terms/page.tsx`, content `src/content/legal/terms.md`); in-product `/legal/terms` |
+| Account deletion URL (Play REQUIRED, Apple guideline 5.1.1(v)) | Play Console → App content → Data safety → Data deletion; ASC review notes | Release manager | DERIVED | `https://app.aivolearning.com/delete-account` (`apps/web/src/app/(marketing)/delete-account/page.tsx`, content `src/content/legal/delete-account.md`): in-app steps (Settings → Delete account, web + mobile — working flow, see the row below) + signed-out email path (`privacy@aivolearning.com`) + 30-day completion SLA |
+| In-app account deletion actually works for parents | n/a — repo evidence | Web/backend owner | DERIVED | RESOLVED: every adult account owner (parent/teacher/therapist/caregiver; learner sessions get a clear 403 — profiles belong to the parent) can INITIATE deletion in-app. `POST/GET/DELETE /api/account/deletion-request` (`apps/web/src/app/api/account/deletion-request/route.ts`) → `accountDeletion` compliance service (`apps/web/src/server/services/compliance/accountDeletion.ts`): durable `account_deletion_requests` row (web migration 0047 + platform migration 0192), idempotent create, self-cancel while pending, audit-chained, learner enumeration recorded for operators. UI: web Settings → Account → Delete + `/parent/privacy/delete` (`AccountDeletionSection`, type-to-confirm, pending state re-read from GET) and mobile `Settings` Delete-account card (two-tap confirm). Execution stays with the admin-gated erasure workflow with the published **30-day SLA** (`delete-account.md` §1/§4 updated to match) — store policies require a user-initiated path + disclosed timeline, not client-side hard-delete (FERPA/tenant governance) |
+| Subscription price disclosure — Pro | ASC → Subscriptions; Play Console → Products → Subscriptions | Release manager | PENDING-OPERATOR | Create product `aivo.pro.monthly` (both stores; Play base plan `monthly`): **AIVO Pro, USD $39.99/learner/month, 30-day trial (payment method required)** — derived from `packages/billing-entitlements/src/plans.ts` PLAN_CATALOG (`amountCents: 3999`, `trialDays: 30`, `requiresPaymentMethodForTrial: true`) |
+| Subscription price disclosure — Premium | same | Release manager | PENDING-OPERATOR | Product `aivo.premium.monthly`: **AIVO Premium, USD $59.99/learner/month, 30-day trial (payment method required)** (`amountCents: 5999`). One subscription covers exactly ONE learner (PLAN_CATALOG `learnerLimit` note) — state this in the listing description |
+| Restore-purchase instructions (both rails) | ASC review notes; Play review notes | Release manager | DERIVED | iOS: Billing screen → Restore purchases → server verify (`apps/mobile/src/screens/Billing.tsx` `restoreWithStoreKit` → `POST /api/billing/apple/…`). Android/Play: `POST /api/billing/google/restore` (max 25 tokens, masked echo; `services/billing-svc/src/routes/google-play.ts`) driven by the Play Billing client rail. Entitlement is ALWAYS server-verified before grant — no client-authoritative path |
+
+## 5. Review access + reviewer instructions
+
+| Item | Console location | Owner role | Status | Evidence / value (source) |
+|---|---|---|---|---|
+| Review accounts provisioned (all five roles) | n/a — ops script against production DB | DevOps | PENDING-OPERATOR | Run `scripts/ops/provision-review-accounts.mts` (runbook `scripts/ops/provision-review-accounts.md`): parent / teacher / therapist / caregiver adults + learner "Alex Review" with PIN, Premium entitlement, isolated tenant `seedKey=app-store-review`. Idempotent; re-run rotates the password |
+| Demo credentials entered | ASC → App Review Information (sign-in required); Play Console → App content → App access | Release manager | PENDING-OPERATOR | `testparent@aivolearning.com` + `REVIEW_PASSWORD`; add "all access instructions" from `21-store-review-package.md` §5 (covers learner PIN + role switching) |
+| Reviewer walkthrough notes | same notes fields | Release manager | PENDING-OPERATOR | Paste `21-store-review-package.md` §5 (Main Brain, baseline assessment, IEP, billing/restore flows with real route names) |
+| AI-generated-content disclosure | Play Console → App content (AI-generated content declaration); ASC review notes | Product + responsible-AI owner | PENDING-OPERATOR | Facts to declare, from repo: tutor/lesson content is LLM-generated, gated by `services/responsible-ai-svc` (policies/evaluate/incidents/optouts routes), release-gated by `scripts/check-main-brain-invariants.mjs` + model scorecards (`scripts/check-model-scorecards.mjs`); parent opt-outs exist (`optouts.ts`). Details `21-store-review-package.md` §6 |
+| Store submission IDs recorded | ASC + Play Console after submit | Release manager | PENDING-OPERATOR | Feed `IOS_SUBMISSION_ID` / `ANDROID_SUBMISSION_ID` (and `MOBILE_RELEASE_EVIDENCE=<path to mobile-release-evidence.json artifact>`) into `pnpm readiness:ops-report` so the generated readiness report carries the live evidence |

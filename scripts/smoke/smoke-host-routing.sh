@@ -26,6 +26,19 @@
 # (Strict-Transport-Security) is present on each live host. Missing HSTS on a
 # production host fails the run.
 #
+# App-links association files (store-submission contract): probes the AASA
+# (/.well-known/apple-app-site-association) and Digital Asset Links
+# (/.well-known/assetlinks.json) endpoints on the canonical app-links host.
+# Expected identities are PARSED from packages/mobile-store-contract/src/index.ts
+# (the ONE typed source of truth) — never re-declared here. Fail-closed in BOTH
+# environments: a redirect, wrong MIME, invalid JSON, the APPLETEAMID
+# placeholder, an appID not ending in the iOS bundle id, a wrong Android
+# package, an EMPTY fingerprint list, or a missing handle_all_urls relation all
+# FAIL the run. Staging serving the placeholder today is a FAILURE by design —
+# these are release blockers, not warnings.
+#   APP_LINKS_BASE_URL  override the probed origin (test harness / pre-DNS);
+#                       default https://<APP_LINKS_HOST from the contract>.
+#
 # Usage:
 #   smoke-host-routing.sh [--env staging|production] [--resolve-to <ingress-ip>]
 #                         [--timeout N]
@@ -184,6 +197,145 @@ if jq -e '.hostRoutingExternal' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
     echo "OK   external ${host} [root ${root_code}] (marketing wildcard; not deployed by this repo)"
   done
 fi
+
+# --- app-links association files (store-submission contract) ------------------
+# Both store fetchers (Apple's CDN, Google's Digital Asset Links verifier)
+# require a direct 200 with content-type application/json and NO redirects.
+# Everything asserted below is a release blocker for store submission.
+STORE_CONTRACT_SRC="${STORE_CONTRACT_SRC:-${REPO_ROOT}/packages/mobile-store-contract/src/index.ts}"
+WEB_APP_LINKS_SRC="${WEB_APP_LINKS_SRC:-${REPO_ROOT}/apps/web/src/app/.well-known/app-links.ts}"
+
+# Parse an `export const NAME = "value"` literal out of a TS source file so the
+# expected identities come from the canonical registry, not fresh literals.
+ts_const() { # <const-name> <file> -> echoes the string literal (empty if absent)
+  sed -n -E "s/^export const $1 = \"([^\"]+)\".*/\1/p" "$2" | head -n 1
+}
+
+[ -f "${STORE_CONTRACT_SRC}" ] || die "store contract source not found: ${STORE_CONTRACT_SRC}"
+[ -f "${WEB_APP_LINKS_SRC}" ] || die "web app-links source not found: ${WEB_APP_LINKS_SRC}"
+
+AL_IOS_BUNDLE_ID="$(ts_const IOS_BUNDLE_IDENTIFIER "${STORE_CONTRACT_SRC}")"
+AL_ANDROID_PACKAGE="$(ts_const ANDROID_PACKAGE_NAME "${STORE_CONTRACT_SRC}")"
+AL_HOST="$(ts_const APP_LINKS_HOST "${STORE_CONTRACT_SRC}")"
+AL_TEAM_PLACEHOLDER="$(ts_const APPLE_TEAM_ID_PLACEHOLDER "${WEB_APP_LINKS_SRC}")"
+[ -n "${AL_IOS_BUNDLE_ID}" ]   || die "could not parse IOS_BUNDLE_IDENTIFIER from ${STORE_CONTRACT_SRC}"
+[ -n "${AL_ANDROID_PACKAGE}" ] || die "could not parse ANDROID_PACKAGE_NAME from ${STORE_CONTRACT_SRC}"
+[ -n "${AL_HOST}" ]            || die "could not parse APP_LINKS_HOST from ${STORE_CONTRACT_SRC}"
+[ -n "${AL_TEAM_PLACEHOLDER}" ] || die "could not parse APPLE_TEAM_ID_PLACEHOLDER from ${WEB_APP_LINKS_SRC}"
+
+AL_BASE="${APP_LINKS_BASE_URL:-https://${AL_HOST}}"
+AL_BASE="${AL_BASE%/}"
+# --resolve-to only applies when we probe the real contract host over TLS.
+AL_RESOLVE_ARGS=()
+if [ -z "${APP_LINKS_BASE_URL:-}" ]; then
+  mapfile -t AL_RESOLVE_ARGS < <(curl_for "${AL_HOST}")
+fi
+
+echo
+echo "=== app-links association files (${AL_BASE}) ==="
+echo "  expecting appID *.${AL_IOS_BUNDLE_ID}, package ${AL_ANDROID_PACKAGE} (from mobile-store-contract)"
+
+# Shared fetch + transport checks. Never follows redirects (no -L): a 3xx IS
+# the failure — Apple/Google fetchers refuse redirects. Returns 0 when the
+# body is usable JSON, 1 when a transport-level failure was already recorded.
+al_fetch() { # <path> <label> <body-out>
+  local path="$1" label="$2" body_file="$3"
+  local hdr_file code url ctype
+  url="${AL_BASE}${path}"
+  hdr_file="$(mktemp)"
+  code="$(curl -sS --max-time "${TIMEOUT}" "${AL_RESOLVE_ARGS[@]}" \
+    -D "${hdr_file}" -o "${body_file}" -w '%{http_code}' "${url}" || echo 000)"
+  case "${code}" in
+    3??)
+      FAILURES+=("app-links ${label}: ${url} redirected (${code}) — Apple/Google fetchers refuse redirects; must be a direct 200")
+      echo "FAIL app-links ${label} redirect [${code}]" >&2
+      rm -f "${hdr_file}"; return 1 ;;
+    200) : ;;
+    *)
+      FAILURES+=("app-links ${label}: ${url} returned ${code} (want a direct 200)")
+      echo "FAIL app-links ${label} [${code}]" >&2
+      rm -f "${hdr_file}"; return 1 ;;
+  esac
+  # Exact MIME contract: content-type must be application/json (parameters ok).
+  ctype="$(tr -d '\r' < "${hdr_file}" | grep -iE '^content-type:' | tail -n 1 | sed -E 's/^[Cc]ontent-[Tt]ype:[[:space:]]*//')"
+  rm -f "${hdr_file}"
+  case "${ctype}" in
+    application/json|application/json\;*|application/json\ *) : ;;
+    *)
+      FAILURES+=("app-links ${label}: ${url} served content-type '${ctype:-<none>}' (want application/json)")
+      echo "FAIL app-links ${label} content-type '${ctype:-<none>}'" >&2
+      return 1 ;;
+  esac
+  if ! jq -e . "${body_file}" >/dev/null 2>&1; then
+    FAILURES+=("app-links ${label}: ${url} body is not valid JSON")
+    echo "FAIL app-links ${label} invalid JSON" >&2
+    return 1
+  fi
+  return 0
+}
+
+# 1) AASA — appIDs must be real (no placeholder) and Apple-facing (iOS bundle id).
+aasa_body="$(mktemp)"
+if al_fetch "/.well-known/apple-app-site-association" "AASA" "${aasa_body}"; then
+  mapfile -t AASA_APP_IDS < <(jq -r '[.applinks.details[]?.appIDs[]?] | .[]' "${aasa_body}" 2>/dev/null)
+  if [ "${#AASA_APP_IDS[@]}" -eq 0 ]; then
+    FAILURES+=("app-links AASA: no applinks.details[].appIDs served — iOS cannot associate the app")
+    echo "FAIL app-links AASA no appIDs" >&2
+  else
+    aasa_ok=1
+    for appid in "${AASA_APP_IDS[@]}"; do
+      if [[ "${appid}" == *"${AL_TEAM_PLACEHOLDER}"* ]]; then
+        FAILURES+=("app-links AASA: appID '${appid}' still carries the ${AL_TEAM_PLACEHOLDER} placeholder — NEXT_PUBLIC_APPLE_TEAM_ID is not provisioned (release blocker)")
+        echo "FAIL app-links AASA placeholder team id in '${appid}'" >&2
+        aasa_ok=0
+      fi
+      if [[ "${appid}" != *".${AL_IOS_BUNDLE_ID}" ]]; then
+        FAILURES+=("app-links AASA: appID '${appid}' does not end with .${AL_IOS_BUNDLE_ID} (the iOS bundle id from mobile-store-contract)")
+        echo "FAIL app-links AASA wrong bundle id in '${appid}'" >&2
+        aasa_ok=0
+      fi
+    done
+    [ "${aasa_ok}" = "1" ] && echo "PASS app-links AASA (${#AASA_APP_IDS[@]} appID(s), *.${AL_IOS_BUNDLE_ID})"
+  fi
+fi
+rm -f "${aasa_body}"
+
+# 2) assetlinks.json — android_app statement for the canonical package with a
+#    NON-EMPTY signing-fingerprint list and the handle_all_urls relation.
+al_body="$(mktemp)"
+if al_fetch "/.well-known/assetlinks.json" "assetlinks" "${al_body}"; then
+  stmt_count="$(jq -r '[.[] | select(.target.namespace == "android_app")] | length' "${al_body}" 2>/dev/null || echo 0)"
+  if [ "${stmt_count}" = "0" ]; then
+    FAILURES+=("app-links assetlinks: no android_app statement served")
+    echo "FAIL app-links assetlinks no android_app statement" >&2
+  else
+    assetlinks_ok=1
+    while IFS=$'\t' read -r pkg fp_count has_relation; do
+      if [ "${pkg}" != "${AL_ANDROID_PACKAGE}" ]; then
+        FAILURES+=("app-links assetlinks: package_name '${pkg}' != '${AL_ANDROID_PACKAGE}' (mobile-store-contract ANDROID_PACKAGE_NAME)")
+        echo "FAIL app-links assetlinks wrong package '${pkg}'" >&2
+        assetlinks_ok=0
+      fi
+      if [ "${fp_count}" = "0" ]; then
+        FAILURES+=("app-links assetlinks: sha256_cert_fingerprints is EMPTY — ANDROID_SIGNING_FINGERPRINTS is not provisioned; autoVerify can never succeed (release blocker)")
+        echo "FAIL app-links assetlinks empty fingerprint list" >&2
+        assetlinks_ok=0
+      fi
+      if [ "${has_relation}" != "true" ]; then
+        FAILURES+=("app-links assetlinks: relation is missing delegate_permission/common.handle_all_urls")
+        echo "FAIL app-links assetlinks missing handle_all_urls relation" >&2
+        assetlinks_ok=0
+      fi
+    done < <(jq -r '
+      .[] | select(.target.namespace == "android_app")
+      | [ .target.package_name,
+          (.target.sha256_cert_fingerprints | length),
+          (.relation | index("delegate_permission/common.handle_all_urls") != null) ]
+      | @tsv' "${al_body}")
+    [ "${assetlinks_ok}" = "1" ] && echo "PASS app-links assetlinks (${AL_ANDROID_PACKAGE}, fingerprints present, handle_all_urls)"
+  fi
+fi
+rm -f "${al_body}"
 
 echo
 echo "==================== host-routing summary (${ENVIRONMENT}) ===================="

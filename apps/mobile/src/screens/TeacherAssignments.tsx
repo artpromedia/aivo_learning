@@ -3,7 +3,7 @@ import { View, Text, TextInput, Pressable, ActivityIndicator, ScrollView, StyleS
 import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { PointsGradebook } from "@mobile/shared";
-import type { GradeAssignment, GradeCategory, GradeScoreRow } from "@/lib/contracts/types";
+import type { GradeAssignment, GradeCategory, GradePolicy, GradeScoreRow } from "@/lib/contracts/types";
 import { masteryColor } from "@/lib/grade";
 import { formatDate } from "@/lib/time";
 import { parseDueDateInput } from "@mobile/lib/readinessDisplay";
@@ -36,6 +36,11 @@ export function TeacherAssignments({ tablet }: { tablet?: boolean }) {
   const categories = useData<GradeCategory[]>(() => api.listGradeCategories(), [], []);
   const assignments = useData<GradeAssignment[]>(() => api.listGradeAssignments(), [], []);
   const grades = useData<PointsGradebook>(() => api.getPointsGradebook(), [], { categories: [], learners: [] });
+  // Grade weighting policy (web /teacher/assignments parity, board 1c): the
+  // category editor renders and gates by the SERVER's weight mode — never a
+  // local assumption. `relative` mirrors the web page's fallback.
+  const policyR = useData<GradePolicy>(() => api.getGradePolicy(), [], { weightMode: "relative", source: "fallback" });
+  const weightMode = policyR.data?.weightMode ?? "relative";
   const [scoreFor, setScoreFor] = React.useState<GradeAssignment | null>(null);
 
   const cats = categories.data ?? [];
@@ -52,7 +57,7 @@ export function TeacherAssignments({ tablet }: { tablet?: boolean }) {
       <Text style={s.sub}>{t("sub")}</Text>
       <View style={tablet ? s.cols : s.stack}>
         <View style={tablet ? s.colLeft : undefined}>
-          <CategoriesPanel r={categories} onChanged={reloadAll} />
+          <CategoriesPanel r={categories} weightMode={weightMode} onChanged={reloadAll} />
         </View>
         <View style={tablet ? s.colRight : s.stack}>
           <AssignmentsPanel r={assignments} cats={cats} catName={catName} onChanged={reloadAll} onEnterScores={setScoreFor} />
@@ -64,7 +69,11 @@ export function TeacherAssignments({ tablet }: { tablet?: boolean }) {
 }
 
 /** Weighted grade categories: list + add + inline edit + two-tap delete. */
-function CategoriesPanel({ r, onChanged }: { r: Res<GradeCategory[]>; onChanged: () => void }) {
+function CategoriesPanel({ r, weightMode, onChanged }: {
+  r: Res<GradeCategory[]>;
+  weightMode: GradePolicy["weightMode"];
+  onChanged: () => void;
+}) {
   const t = useTranslations("mobile.pages.teacherAssignments");
   const tw = useTranslations("teacher.assignments");
   const ta = useTranslations("common.actions");
@@ -89,9 +98,30 @@ function CategoriesPanel({ r, onChanged }: { r: Res<GradeCategory[]>; onChanged:
   const editNameOk = editName.trim().length > 0;
   const editWeightOk = editWeight.trim() !== "" && Number.isFinite(editWeightNum) && editWeightNum > 0;
 
+  // Live weight totals (web WeightTotalBar parity, board 1c): the drafted row
+  // value counts, so the bar and the percent_100 save gate reflect what WOULD
+  // be saved. `relative` mode never blocks — each category's share is its
+  // weight out of the total.
+  const list = r.data ?? [];
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+  const liveTotal = round2(
+    list.reduce(
+      (sum, c) => sum + (editId === c.id && editWeightOk ? editWeightNum : c.weight),
+      0,
+    ),
+  );
+  const pct = weightMode === "percent_100";
+  const pctBlocked = pct && liveTotal !== 100;
+
   const add = async () => {
     setTouched(true);
     if (!nameOk || !weightOk || busy) return;
+    // percent_100 policy: the category set must land on exactly 100 counting
+    // the new row — blocked with the named reason, draft kept.
+    if (pct && round2(liveTotal + weightNum) !== 100) {
+      setErr(tw("saveNeeds100"));
+      return;
+    }
     setBusy("add");
     setErr(null);
     const res = await api.createGradeCategory({ name: name.trim(), weight: weightNum });
@@ -107,6 +137,12 @@ function CategoriesPanel({ r, onChanged }: { r: Res<GradeCategory[]>; onChanged:
   const saveEdit = async (id: string) => {
     setEditTouched(true);
     if (!editNameOk || !editWeightOk || busy) return;
+    // percent_100 policy: saving is allowed only when the resulting total is
+    // exactly 100 (the bar above names the delta) — draft kept.
+    if (pctBlocked) {
+      setErr(tw("saveNeeds100"));
+      return;
+    }
     setBusy(`save:${id}`);
     setErr(null);
     const res = await api.updateGradeCategory(id, { name: editName.trim(), weight: editWeightNum });
@@ -131,6 +167,29 @@ function CategoriesPanel({ r, onChanged }: { r: Res<GradeCategory[]>; onChanged:
       <Text style={s.cardTitle} accessibilityRole="header">{tw("categories")}</Text>
       {r.status === "loading" ? <Loading /> : null}
       {r.status === "error" ? <ErrorState onRetry={r.reload} /> : null}
+      {/* Policy-aware weight bar (board 1c): percent_100 shows the live total
+          + the named delta and gates saves; relative states the share rule.
+          Hidden until at least one category exists (matrix: 1c empty). */}
+      {r.status === "success" && list.length > 0 ? (
+        pct ? (
+          <View
+            style={[s.weightBar, pctBlocked ? s.weightBarOff : s.weightBarOk]}
+            accessibilityLiveRegion="polite"
+          >
+            <Text style={pctBlocked ? s.weightBarTextOff : s.weightBarTextOk}>
+              {tw("weightBar.liveTotal", { total: liveTotal })}
+              {" · "}
+              {!pctBlocked
+                ? tw("weightBar.ok")
+                : liveTotal < 100
+                  ? tw("weightBar.addDelta", { delta: round2(100 - liveTotal) })
+                  : tw("weightBar.removeDelta", { delta: round2(liveTotal - 100) })}
+            </Text>
+          </View>
+        ) : (
+          <Text style={s.weightNote}>{tw("weightBar.relativeNote", { total: liveTotal })}</Text>
+        )
+      ) : null}
       {r.status === "success" ? (
         (r.data ?? []).length === 0 ? (
           <Text style={s.emptyText}>{t("categoriesEmpty")}</Text>
@@ -178,6 +237,11 @@ function CategoriesPanel({ r, onChanged }: { r: Res<GradeCategory[]>; onChanged:
               <View key={c.id} style={s.catRow}>
                 <Text style={s.catName} numberOfLines={1}>{c.name}</Text>
                 <Text style={s.catWeight}>{t("weightTimes", { weight: c.weight })}</Text>
+                {/* Relative policy: each category's effective share (web
+                    CategoryEditorRow parity). */}
+                {!pct && liveTotal > 0 ? (
+                  <Text style={s.catShare}>{tw("effectiveShare", { share: Math.round((c.weight / liveTotal) * 100) })}</Text>
+                ) : null}
                 <Pressable
                   onPress={() => startEdit(c)}
                   accessibilityRole="button"
@@ -795,6 +859,14 @@ const s = StyleSheet.create({
   miniBtnDanger: { borderColor: C.dangerBorderWarm, backgroundColor: C.dangerWashWarm },
   miniBtnDangerText: { fontSize: 12.5, fontWeight: "800", color: C.dangerInkDeep },
   catRow: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 8, flexWrap: "wrap" },
+  // policy-aware weight bar (board 1c)
+  weightBar: { borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 10 },
+  weightBarOk: { backgroundColor: C.successWash, borderColor: C.successBorder },
+  weightBarOff: { backgroundColor: C.warnWash, borderColor: C.warnBorderGoldSoft },
+  weightBarTextOk: { color: C.teal, fontWeight: "800", fontSize: 12.5 },
+  weightBarTextOff: { color: C.warnInk, fontWeight: "800", fontSize: 12.5 },
+  weightNote: { fontSize: 12, color: C.muted, fontWeight: "600", lineHeight: 17, marginBottom: 10 },
+  catShare: { fontSize: 11.5, fontWeight: "700", color: C.muted },
   catName: { flexGrow: 1, flexShrink: 1, minWidth: 90, fontSize: 13.5, fontWeight: "800", color: C.ink },
   catWeight: { fontSize: 12.5, fontWeight: "700", color: C.muted },
   addBox: { marginTop: 12, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 12 },

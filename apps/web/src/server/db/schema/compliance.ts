@@ -6,7 +6,8 @@
  * gate). `data_subject_requests` logs FERPA data-rights actions (export/correction/erasure) for the
  * SOC 2 evidence trail.
  */
-import { pgTable, text, timestamp, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
 
 /**
@@ -91,7 +92,45 @@ export const consentEvents = pgTable(
   (t) => [index("consent_event_idx").on(t.tenantId, t.learnerId)],
 );
 
+/**
+ * Self-serve account deletion REQUEST queue (migration 0047; store compliance —
+ * Apple App Review 5.1.1(v) + Google Play account-deletion policy). An account
+ * OWNER (parent / teacher / therapist / caregiver; never a learner session)
+ * queues, reads, and cancels a deletion request for their OWN account via
+ * `/api/account/deletion-request`. Inserting a row deletes NOTHING — execution
+ * stays with the admin-gated erasure workflow (FERPA/tenant governance), with
+ * a published 30-day completion SLA (content/legal/delete-account.md §4).
+ * Lifecycle: pending → processing → completed, or pending → cancelled. The
+ * partial unique index keeps at most ONE open (pending|processing) request per
+ * user — the idempotency anchor for the create call.
+ */
+export const accountDeletionRequests = pgTable(
+  "account_deletion_requests",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    /** Account owner (session userId) the request covers. */
+    userId: text("user_id").notNull(),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    status: text("status").notNull().default("pending"), // pending | processing | completed | cancelled
+    scope: text("scope").notNull().default("account"),
+    reason: text("reason"),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+    processedBy: text("processed_by"),
+    /** Operator context captured at request time (learner enumeration, notes). */
+    notes: text("notes"),
+  },
+  (t) => [
+    index("account_deletion_tenant_status_idx").on(t.tenantId, t.status),
+    uniqueIndex("account_deletion_open_per_user_uq")
+      .on(t.userId)
+      .where(sql`status in ('pending', 'processing')`),
+  ],
+);
+
 export type DpaAgreementRow = typeof dpaAgreements.$inferSelect;
 export type ConsentRow = typeof consents.$inferSelect;
 export type DataSubjectRequestRow = typeof dataSubjectRequests.$inferSelect;
 export type ConsentEventRow = typeof consentEvents.$inferSelect;
+export type AccountDeletionRequestRow = typeof accountDeletionRequests.$inferSelect;

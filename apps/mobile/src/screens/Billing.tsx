@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet, Platform, Linking, AppState } from "react-native";
+import { View, Text, Pressable, StyleSheet, Platform, Linking, AppState, ActivityIndicator } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type {
@@ -13,31 +13,33 @@ import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { DataState } from "@mobile/components/StateKit";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
-import { getProducts, requestPurchase, restorePurchases, finishTransaction, iapSupported, type IapProduct } from "@mobile/lib/iap";
-
-/**
- * StoreKit product ids for the self-serve plans (must match the server's
- * APPLE_PRODUCT_TO_PLAN registry in billing-svc lib/apple.ts and the App
- * Store Connect configuration). Purchases run through StoreKit on iOS; the
- * signed transaction is verified server-side before any entitlement.
- */
-const APPLE_SKU: Record<"pro" | "premium", string> = {
-  pro: "aivo.pro.monthly",
-  premium: "aivo.premium.monthly",
-};
+import { getProducts, requestPurchase, restorePurchases, finishTransaction, iapSupported, showManageSubscriptions, type IapProduct } from "@mobile/lib/iap";
+import {
+  playBillingSupported, getSubscriptionOffers, launchPurchase, queryPurchases,
+  launchSubscriptionUpdate, openPlaySubscriptions, defaultOfferFor,
+  type PlaySubscriptionProduct, type PlayPurchase, type PlayReplacementMode,
+} from "@mobile/lib/googlePlayBilling";
+import { getAndroidDistribution, isExternalCheckoutEnabled } from "@mobile/lib/distribution";
+import { APPLE_SKU, GOOGLE_SKU, GOOGLE_BASE_PLAN_ID } from "@mobile/lib/storeIdentity";
+import { RecoveryCard } from "@mobile/components/RecoveryCard";
+import { PlanStoreCard } from "@mobile/components/billing/PlanStoreCard";
+import { SubscriptionStatusCard } from "@mobile/components/billing/SubscriptionStatusCard";
+import { ProrationExplainer } from "@mobile/components/billing/ProrationExplainer";
 
 /**
  * Store-policy gate for external purchase links (Stripe Checkout / Billing
- * Portal opened in the device browser). Apple requires the StoreKit
- * "External Purchase Link" entitlement
- * (com.apple.developer.storekit.external-purchase-link) before an iOS app may
- * steer users to an outside payment flow — shipping the deep link without it
- * is an App Review rejection (guideline 3.1.1). Until that entitlement is
- * granted and wired into the iOS build, iOS renders an honest "start on the
- * web" state instead of silently deep-linking Stripe. Android and the web
- * preview have no such restriction.
+ * Portal opened in the device browser), now distribution-aware (gap G-09):
+ *   - iOS: always false — Apple requires the StoreKit "External Purchase
+ *     Link" entitlement (com.apple.developer.storekit.external-purchase-link)
+ *     before an iOS app may steer users to an outside payment flow
+ *     (guideline 3.1.1). Unchanged policy.
+ *   - Android: false on the Play-distributed build (Google Play Payments
+ *     policy — zero Stripe URLs reachable, AC-14); true only for the
+ *     "direct" sideload distribution. The flag comes from
+ *     EXPO_PUBLIC_DISTRIBUTION with a policy-safe "play" default.
+ *   - web preview: true.
  */
-const EXTERNAL_CHECKOUT_ENABLED = Platform.OS !== "ios";
+const EXTERNAL_CHECKOUT_ENABLED = isExternalCheckoutEnabled();
 
 /**
  * Parent billing & plans — REAL: current subscription (getBilling), the plan
@@ -56,6 +58,7 @@ const EXTERNAL_CHECKOUT_ENABLED = Platform.OS !== "ios";
 export function Billing({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const t = useTranslations("mobile.pages.billing");
+  const tr = useTranslations("mobile.components.recovery");
   // Billing is a tenant-scoped surface: a real tenant and user are REQUIRED.
   // No synthetic `"family"` tenant or empty-string user — an unauthenticated /
   // tenant-less session fails closed via the ErrorBoundary (RS-P1-04).
@@ -215,31 +218,43 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const [iapProducts, setIapProducts] = React.useState<IapProduct[]>([]);
   const [iapBusy, setIapBusy] = React.useState(false);
   const [restoring, setRestoring] = React.useState(false);
+  // Store-rail init failure (StoreKit product load / Play Billing connect) —
+  // surfaced as the store-unavailable recovery card (board 1j), retryable.
+  const [storeInitFailed, setStoreInitFailed] = React.useState<string | null>(null);
+  const [storeGen, setStoreGen] = React.useState(0);
 
-  // Load localized StoreKit prices once the iOS checkout flow is in view.
+  // Load localized StoreKit prices whenever the iOS store rail is available —
+  // store prices are the ONLY prices shown on a store rail (board 1f).
   React.useEffect(() => {
-    if (!iapOk || !checkoutFlow) return;
+    if (!iapOk) return;
     let alive = true;
     (async () => {
       const res = await getProducts([APPLE_SKU.pro, APPLE_SKU.premium]);
-      if (alive && res.ok) setIapProducts(res.value);
+      if (!alive) return;
+      if (res.ok) { setIapProducts(res.value); setStoreInitFailed(null); }
+      else setStoreInitFailed(res.error);
     })();
     return () => { alive = false; };
-  }, [iapOk, checkoutFlow]);
+  }, [iapOk, storeGen]);
 
   const applePriceFor = (plan: "pro" | "premium"): string | null =>
     iapProducts.find((p) => p.sku === APPLE_SKU[plan])?.localizedPrice ?? null;
 
-  const purchaseWithStoreKit = async (plan: "pro" | "premium") => {
+  const purchaseWithStoreKit = async (plan: "pro" | "premium", opts?: { planChange?: boolean }) => {
     if (iapBusy) return;
-    if (!termsAgreed) { setActionError(t("agreeTermsFirst")); return; }
-    if (!checkoutLearner) {
-      setActionError(
-        learners.length > 1
-          ? t("chooseLearner")
-          : t("addLearnerFirst"),
-      );
-      return;
+    // For a live-subscription plan change (design F6) the ProrationExplainer
+    // confirm + the App Store's own sheet are the explicit consent; the
+    // checkout consent block is not rendered in that flow.
+    if (!opts?.planChange) {
+      if (!termsAgreed) { setActionError(t("agreeTermsFirst")); return; }
+      if (!checkoutLearner) {
+        setActionError(
+          learners.length > 1
+            ? t("chooseLearner")
+            : t("addLearnerFirst"),
+        );
+        return;
+      }
     }
     setActionError(null);
     setIapBusy(true);
@@ -251,8 +266,9 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       return;
     }
     // Server verification is authoritative — the entitlement is written only
-    // after billing-svc verifies the JWS against Apple's cert chain.
-    const verify = await api.verifyApplePurchase(tid, plan, purchase.value.signedTransaction, checkoutLearner);
+    // after billing-svc verifies the JWS against Apple's cert chain. On a
+    // plan change the existing learner attribution is kept server-side.
+    const verify = await api.verifyApplePurchase(tid, plan, purchase.value.signedTransaction, checkoutLearner ?? undefined);
     setIapBusy(false);
     if (verify.status !== "success") {
       // Do NOT finish the transaction on a server rejection — StoreKit will
@@ -274,6 +290,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     }
     setSelected(null);
     setTermsAgreed(false);
+    setProrating(false);
     flash(t("planActive", { plan: planName(plan) }));
     subR.reload();
   };
@@ -321,6 +338,228 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     }
   };
 
+  // ---- Android: the REAL Google Play Billing rail (design F5, gap G-09) ----
+  // On the Play-distributed Android build the plan starts through Play
+  // Billing. The purchaseToken is verified SERVER-SIDE (billing-svc
+  // /api/billing/google/verify) before any entitlement; the server also
+  // acknowledges — this client NEVER acknowledges a Play purchase.
+  const isAndroid = Platform.OS === "android";
+  const playRail = isAndroid && getAndroidDistribution() === "play";
+  const playOk = playRail && playBillingSupported();
+  const [playProducts, setPlayProducts] = React.useState<PlaySubscriptionProduct[]>([]);
+  const [playBusy, setPlayBusy] = React.useState(false);
+  const [switchBusy, setSwitchBusy] = React.useState(false);
+  // "Confirming with AIVO…" — between store PURCHASED and the server's verify
+  // envelope. Over 10s → the verify-delay recovery card (interactions 1f/1g).
+  const [verifying, setVerifying] = React.useState(false);
+  const [verifyDelayed, setVerifyDelayed] = React.useState(false);
+  // A locally observed PENDING purchase (cash/carrier methods) — shown
+  // immediately; the server's pendingPurchase projection takes over via RTDN.
+  const [localPending, setLocalPending] = React.useState<{ productId: string } | null>(null);
+  const [restoreEmpty, setRestoreEmpty] = React.useState(false);
+  // Pre-sheet proration interstitial for store-origin plan changes (F6).
+  const [prorating, setProrating] = React.useState(false);
+
+  // Load Play offers (store-localized prices + intro offers) while the rail
+  // is available — store prices are the ONLY prices shown on a store rail.
+  React.useEffect(() => {
+    if (!playOk) return;
+    let alive = true;
+    (async () => {
+      const res = await getSubscriptionOffers([GOOGLE_SKU.pro, GOOGLE_SKU.premium]);
+      if (!alive) return;
+      if (res.ok) { setPlayProducts(res.value); setStoreInitFailed(null); }
+      else setStoreInitFailed(res.error);
+    })();
+    return () => { alive = false; };
+  }, [playOk, storeGen]);
+
+  const playProductFor = (plan: "pro" | "premium"): PlaySubscriptionProduct | null =>
+    playProducts.find((p) => p.sku === GOOGLE_SKU[plan]) ?? null;
+  const playPriceFor = (plan: "pro" | "premium"): string | null =>
+    playProductFor(plan)?.localizedPrice || null;
+  const playOfferFor = (plan: "pro" | "premium") => {
+    const product = playProductFor(plan);
+    return product ? defaultOfferFor(product, GOOGLE_BASE_PLAN_ID) : null;
+  };
+
+  // Manual re-check shared by the pending / reconciliation / verify-delay
+  // cards — 2s debounce (interactions board 1j).
+  const lastCheckRef = React.useRef(0);
+  const checkAgain = () => {
+    const now = Date.now();
+    if (now - lastCheckRef.current < 2000) return;
+    lastCheckRef.current = now;
+    subR.reload();
+    plansR.reload();
+  };
+
+  /**
+   * Server verification for a Play purchase. Success is claimed ONLY from the
+   * server's success envelope, then the subscription is re-read — a Play
+   * receipt alone never renders "active". On failure the purchaseToken is
+   * retained (module-local + at Google) so verification can be retried and
+   * the server can reconcile.
+   */
+  const verifyPlayPurchase = async (
+    plan: "pro" | "premium",
+    purchase: PlayPurchase,
+    termsAccepted: boolean,
+  ): Promise<void> => {
+    setVerifying(true);
+    setVerifyDelayed(false);
+    const delayTimer = setTimeout(() => setVerifyDelayed(true), 10_000);
+    const verify = await api.verifyGooglePurchase(
+      tid, plan, purchase.purchaseToken, purchase.productId,
+      checkoutLearner ?? undefined, termsAccepted,
+    );
+    clearTimeout(delayTimer);
+    setVerifying(false);
+    setVerifyDelayed(false);
+    if (verify.status !== "success" || !verify.data?.verified) {
+      // Fail LOUD, token kept — never a locally fabricated entitlement.
+      setActionError(
+        (verify.status === "error" && verify.error?.message) || t("verifyFailedTokenKept"),
+      );
+      subR.reload();
+      return;
+    }
+    if (verify.data.pending) {
+      // Play accepted the order but payment hasn't settled — honest pending
+      // card; RTDN + the server's pendingPurchase projection finish it.
+      setLocalPending({ productId: purchase.productId });
+      subR.reload();
+      return;
+    }
+    setSelected(null);
+    setTermsAgreed(false);
+    setProrating(false);
+    flash(t("planActive", { plan: planName(verify.data.plan ?? plan) }));
+    subR.reload();
+  };
+
+  const purchaseWithGooglePlay = async (plan: "pro" | "premium") => {
+    if (playBusy || verifying) return;
+    if (!termsAgreed) { setActionError(t("agreeTermsFirst")); return; }
+    if (!checkoutLearner) {
+      setActionError(
+        learners.length > 1
+          ? t("chooseLearner")
+          : t("addLearnerFirst"),
+      );
+      return;
+    }
+    setActionError(null);
+    setRestoreEmpty(false);
+    setPlayBusy(true);
+    const offer = playOfferFor(plan);
+    const purchase = await launchPurchase(GOOGLE_SKU[plan], offer?.offerToken);
+    if (!purchase.ok) {
+      setPlayBusy(false);
+      if (purchase.code === "IAP_PENDING") {
+        setLocalPending({ productId: GOOGLE_SKU[plan] });
+        subR.reload();
+        return;
+      }
+      // A user-cancelled purchase is a silent return (selection preserved).
+      if (purchase.code !== "IAP_CANCELLED") setActionError(purchase.error);
+      return;
+    }
+    await verifyPlayPurchase(plan, purchase.value, termsAgreed);
+    setPlayBusy(false);
+  };
+
+  // Restore on Android: current Play purchases → server restore → re-read.
+  // An EMPTY result is neutral (restore-empty card), never an error (AC-23).
+  const restoreWithGooglePlay = async () => {
+    if (restoring) return;
+    setActionError(null);
+    setRestoreEmpty(false);
+    setRestoring(true);
+    const owned = await queryPurchases();
+    if (!owned.ok) {
+      setRestoring(false);
+      setActionError(owned.error);
+      return;
+    }
+    if (owned.value.length === 0) {
+      setRestoring(false);
+      setRestoreEmpty(true);
+      return;
+    }
+    const res = await api.restoreGooglePurchases(
+      tid,
+      owned.value.map((p) => p.purchaseToken).slice(0, 25),
+    );
+    setRestoring(false);
+    if (res.status !== "success") {
+      setActionError(
+        (res.status === "error" && res.error?.message) || t("restoreFailed"),
+      );
+      return;
+    }
+    if ((res.data?.restored ?? 0) > 0) {
+      flash(t("restoreSuccess"));
+      subR.reload();
+    } else {
+      setRestoreEmpty(true);
+    }
+  };
+
+  /**
+   * Play-origin plan change (design F6): subscription update on the SAME
+   * rail, proration stated up front by the ProrationExplainer —
+   * "charge-prorated-price" for the upgrade, "deferred" for the downgrade.
+   * The replacement purchase is verified server-side like any purchase
+   * (linkedPurchaseToken is resolved by the server).
+   */
+  const switchWithGooglePlay = async () => {
+    if (switchBusy || verifying || !switchable(chosen) || !switchable(activePlan)) return;
+    setSwitchBusy(true);
+    setActionError(null);
+    // The old purchase token comes from Play itself — server responses only
+    // ever carry masked tokens.
+    const owned = await queryPurchases();
+    const oldPurchase = owned.ok
+      ? owned.value.find((p) => p.productId === GOOGLE_SKU[activePlan]) ?? null
+      : null;
+    if (!oldPurchase) {
+      setSwitchBusy(false);
+      setActionError(owned.ok ? t("playSwitchNoSub") : owned.error);
+      return;
+    }
+    const offer = playOfferFor(chosen);
+    if (!offer) {
+      setSwitchBusy(false);
+      setActionError(t("playOffersUnavailable"));
+      return;
+    }
+    const mode: PlayReplacementMode =
+      chosen === "premium" ? "charge-prorated-price" : "deferred";
+    const updated = await launchSubscriptionUpdate({
+      sku: GOOGLE_SKU[chosen],
+      offerToken: offer.offerToken,
+      oldSku: GOOGLE_SKU[activePlan],
+      oldPurchaseToken: oldPurchase.purchaseToken,
+      mode,
+    });
+    if (!updated.ok) {
+      setSwitchBusy(false);
+      if (updated.code === "IAP_PENDING") {
+        setLocalPending({ productId: GOOGLE_SKU[chosen] });
+        setProrating(false);
+        subR.reload();
+        return;
+      }
+      if (updated.code !== "IAP_CANCELLED") setActionError(updated.error);
+      return;
+    }
+    // termsAccepted: the parent confirmed the proration interstitial AND the
+    // Play sheet (mirrors the changePlan(tid, chosen, true) confirm step).
+    await verifyPlayPurchase(chosen, updated.value, true);
+    setSwitchBusy(false);
+  };
+
   // "Manage billing" → the REAL Stripe Billing Portal (update card / cancel /
   // invoices) for tenants with a live subscription. External link, so the same
   // store-policy gate applies as checkout.
@@ -344,21 +583,52 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     }
   };
 
+  // Purchase origin (design F6/F7): a subscription may only be changed or
+  // managed on the rail it was purchased on. Older backends don't send
+  // `origin`; a Stripe-managed row is the honest legacy inference.
+  const origin = subR.data?.origin
+    ?? (subR.data && subR.data.plan !== "free" && subR.data.stripeManaged ? "stripe" as const : undefined);
+  const liveSwitchTarget =
+    !needsCheckout && switchable(activePlan) && switchable(chosen) && chosen !== activePlan;
+  const googleSwitchFlow = liveSwitchTarget && origin === "google" && playOk;
+  const appleSwitchFlow = liveSwitchTarget && origin === "apple" && isIos && iapOk;
+
   const apply = async () => {
-    if (!chosen || switching || startingCheckout) return;
+    if (!chosen || switching || startingCheckout || playBusy || switchBusy || iapBusy || verifying) return;
     if (chosen === activePlan) { flash(t("alreadyOnPlan", { plan: planName(chosen) })); return; }
     if (!switchable(chosen)) {
       flash(t("manageFreeEnterprise"));
       return;
     }
     // FREE (or no-subscription) tenants have nothing to "change": the only
-    // honest path to Pro/Premium is a real purchase. On iOS that's StoreKit
-    // (server-verified); elsewhere it's Stripe Checkout. changePlan is never
+    // honest path to Pro/Premium is a real purchase. On iOS that's StoreKit,
+    // on Play-distributed Android it's Google Play Billing (both
+    // server-verified); elsewhere it's Stripe Checkout. changePlan is never
     // reached here — billing-svc 404s it, and the parent used to see a
     // misleading "couldn't switch" error.
     if (needsCheckout) {
       if (isIos && iapOk) { await purchaseWithStoreKit(chosen); return; }
+      if (playOk) { await purchaseWithGooglePlay(chosen); return; }
       await startCheckout(chosen);
+      return;
+    }
+    // A LIVE subscription changes plans on ITS OWN purchase rail (F6):
+    // store-origin subs get the proration interstitial then the store sheet;
+    // only a stripe-origin (web-purchased) sub uses the changePlan endpoint —
+    // and only where external checkout is allowed at all.
+    if (origin === "google") {
+      if (playOk) { setProrating(true); return; }
+      setActionError(t("googleOriginElsewhere"));
+      return;
+    }
+    if (origin === "apple") {
+      if (isIos && iapOk) { setProrating(true); return; }
+      setActionError(t("appleOriginElsewhere"));
+      return;
+    }
+    if (!EXTERNAL_CHECKOUT_ENABLED) {
+      // Play build + web-purchased sub: name the surface, never a Stripe URL.
+      setActionError(t("manageOnWebNamed"));
       return;
     }
     if (!confirming) { setConfirming(true); return; }
@@ -372,14 +642,76 @@ export function Billing({ tablet }: { tablet?: boolean }) {
     subR.reload();
   };
 
-  // The CTA hides while we wait on payment confirmation, and on iOS the
-  // checkout CTA is replaced by the honest web-fallback card (store policy).
-  // The CTA shows for: any non-iOS flow (Stripe), an in-app iOS StoreKit
-  // purchase (iapOk), or a live Pro⇄Premium switch. It is hidden only when an
-  // iOS build has NO StoreKit AND no external-checkout entitlement (the honest
-  // web-fallback renders instead), or while awaiting a browser checkout.
+  // Manage subscription (design F7, gap G-12): routed by purchase origin —
+  // stripe → Billing Portal (only when external checkout is allowed; a Play
+  // build names aivolearning.com instead), apple → the StoreKit
+  // manage-subscriptions sheet, google → the Play subscription center.
+  const manageSubscription = async () => {
+    if (origin === "apple") {
+      if (isIos && iapOk) {
+        const res = await showManageSubscriptions();
+        if (!res.ok) setActionError(res.error);
+      } else {
+        setActionError(t("appleOriginElsewhere"));
+      }
+      return;
+    }
+    if (origin === "google") {
+      if (isAndroid) {
+        const res = await openPlaySubscriptions(
+          switchable(activePlan) ? GOOGLE_SKU[activePlan] : undefined,
+        );
+        if (!res.ok) setActionError(res.error);
+      } else {
+        setActionError(t("googleOriginElsewhere"));
+      }
+      return;
+    }
+    if (EXTERNAL_CHECKOUT_ENABLED) { await openPortal(); return; }
+    setActionError(t("manageOnWebNamed"));
+  };
+
+  // The CTA hides while we wait on payment/verification, and on store-policy
+  // builds the checkout CTA only shows when a REAL purchase path exists:
+  // external Stripe checkout (direct/web builds), the iOS StoreKit rail, or
+  // the Android Play Billing rail. A store build whose rail is unavailable
+  // renders the honest web-fallback / store-unavailable card instead — never
+  // a dead CTA, never a hidden Stripe URL.
   const iosPurchaseFlow = checkoutFlow && isIos && iapOk;
-  const showCta = !awaitingPayment && (EXTERNAL_CHECKOUT_ENABLED || iosPurchaseFlow || !checkoutFlow);
+  const androidPlayFlow = checkoutFlow && playOk;
+  const prorationOpen = prorating && (googleSwitchFlow || appleSwitchFlow);
+  const showCta =
+    !awaitingPayment && !verifying && !prorationOpen &&
+    (EXTERNAL_CHECKOUT_ENABLED || iosPurchaseFlow || androidPlayFlow || !checkoutFlow);
+
+  // Server-tracked pending purchase (survives restarts — the projection is
+  // fed by RTDN). Older than 5 minutes → the reconciliation-delayed card.
+  const serverPending = subR.data?.pendingPurchase ?? null;
+  const pendingCreatedAt = serverPending?.createdAt ? Date.parse(serverPending.createdAt) : NaN;
+  const reconciliationDelayed =
+    !!serverPending && Number.isFinite(pendingCreatedAt) && Date.now() - pendingCreatedAt > 5 * 60_000;
+
+  // Once the server tracks the pending purchase (or resolved it into a live
+  // plan), the locally observed pending flag has served its purpose.
+  React.useEffect(() => {
+    if (!localPending) return;
+    const st = subR.data;
+    if (!st) return;
+    if (st.pendingPurchase) { setLocalPending(null); return; }
+    if (st.plan && st.plan !== "free" && (st.lifecycleStatus ?? "active") === "active") {
+      setLocalPending(null);
+    }
+  }, [subR.data, localPending]);
+
+  // Server-tracked recovery states auto-refresh on app foreground (board 1j)
+  // — reuses the same AppState pattern as the checkout wait above.
+  React.useEffect(() => {
+    if (!serverPending && !localPending) return;
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next === "active") { subR.reload(); plansR.reload(); }
+    });
+    return () => sub.remove();
+  }, [!!serverPending, !!localPending, subR.reload, plansR.reload]);
 
   // ---- Per-learner plan management (web /parent/billing/upgrade parity) ----
   // The web page receives the learner from the deep-link URL; the phone has no
@@ -435,33 +767,61 @@ export function Billing({ tablet }: { tablet?: boolean }) {
 
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>✓ {banner}</Text></View> : null}
 
+      {/* Lifecycle status card (boards 1f/1g, gap G-10): switches ONLY on the
+          canonical lifecycle enum + purchase origin — grace/retry/hold/
+          cancelled/expired/revoked/refunded each render their honest truth,
+          and the fix-payment CTA routes to the subscription's OWN rail. */}
       <DataState<BillingState | undefined> r={subR} isEmpty={(d) => !d}>
         {(state) => (
-          <View style={s.current}>
-            <View style={{ flex: 1 }}>
-              <View style={s.curRow}>
-                <Text style={s.curName}>{t("planLabel", { plan: planName(state!.plan) })}</Text>
-                <View style={s.activePill}><Text style={s.activeText}>{state!.status === "active" ? t("active") : state!.status.replace(/_/g, " ")}</Text></View>
-              </View>
-              <Text style={s.curMeta}>
-                {t("renews", { date: new Date(state!.renewsAt).toDateString() })}
-                {state!.paymentMethod ? ` · ${state!.paymentMethod.brand} ····${state!.paymentMethod.last4}` : ""}
-              </Text>
-            </View>
-          </View>
+          <SubscriptionStatusCard
+            state={state!}
+            planName={planName(state!.plan)}
+            onFixPayment={manageSubscription}
+            onResubscribe={manageSubscription}
+            onManage={manageSubscription}
+          />
         )}
       </DataState>
 
-      {/* Live subscriptions manage card / cancel / invoices in the real Stripe
-          Billing Portal. iOS hides the external link (store policy) and says
-          where to go instead — never a dead end, never a fake portal. */}
+      {/* Persistent pending-purchase card (F5): fed by the SERVER's
+          pendingPurchase projection so it survives restarts; the locally
+          observed PENDING result shows it immediately. NO retry button —
+          Play/RTDN completes the payment; Check again just re-reads. Older
+          than 5 minutes → the reconciliation-delayed card. */}
+      {serverPending || localPending ? (
+        <View style={{ marginTop: 12 }}>
+          <RecoveryCard
+            kind={reconciliationDelayed ? "reconciliation-delayed" : "purchase-pending"}
+            title={reconciliationDelayed ? tr("reconciliationTitle") : tr("purchasePendingTitle")}
+            body={reconciliationDelayed ? tr("reconciliationBody") : tr("purchasePendingBody")}
+            detailLine={serverPending?.orderRef ?? serverPending?.productId ?? localPending?.productId ?? null}
+            actions={[{ label: tr("checkAgain"), onPress: checkAgain }]}
+          />
+        </View>
+      ) : null}
+
+      {/* Manage subscription (F7, G-12) — routed by purchase origin: stripe →
+          Billing Portal (external-checkout builds only), apple → StoreKit
+          manage sheet, google → Play subscription center. A Play build with a
+          web-purchased sub names aivolearning.com — never a Stripe URL. */}
       {switchable(activePlan) ? (
-        EXTERNAL_CHECKOUT_ENABLED ? (
+        origin === "apple" || origin === "google" || EXTERNAL_CHECKOUT_ENABLED ? (
           <View style={{ marginTop: 10 }}>
-            <OutlineButton label={portalBusy ? t("openingPortal") : t("manageBilling")} onPress={openPortal} />
+            <OutlineButton
+              label={
+                portalBusy
+                  ? t("openingPortal")
+                  : origin === "apple"
+                    ? t("manageOnAppStore")
+                    : origin === "google"
+                      ? t("manageOnGooglePlay")
+                      : t("manageBilling")
+              }
+              onPress={manageSubscription}
+            />
           </View>
         ) : (
-          <Text style={s.webHint}>{t("manageBillingWeb")}</Text>
+          <Text style={s.webHint}>{t("manageOnWebNamed")}</Text>
         )
       ) : null}
 
@@ -471,36 +831,89 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           <View style={[s.plans, tablet && { flexDirection: "row" }]}>
             {list.map((p) => {
               const isChosen = chosen === p.id;
+              const storePlan = p.id === "pro" || p.id === "premium";
+              // On a store rail the STORE's localized price is the only price
+              // shown (board 1f/1g) — the catalog number is never rendered
+              // there; a not-yet-loaded price says so instead of substituting.
+              const storeRail = storePlan && ((isIos && iapOk) || playOk);
+              const storePrice = storePlan
+                ? playOk
+                  ? playPriceFor(p.id as "pro" | "premium")
+                  : applePriceFor(p.id as "pro" | "premium")
+                : null;
+              const offer = playOk && storePlan ? playOfferFor(p.id as "pro" | "premium") : null;
               return (
-                <Pressable
+                <PlanStoreCard
                   key={p.id}
+                  name={p.name}
+                  selected={isChosen}
                   // Selecting a different plan resets BOTH consent affordances:
                   // the two-tap confirm (live switch) and the checkout checkbox
-                  // (consent is per plan, exactly like the web).
-                  onPress={() => { setSelected(p.id); setConfirming(false); setTermsAgreed(false); setActionError(null); }}
-                  accessibilityRole="button"
-                  style={[s.plan, tablet && { flex: 1 }, isChosen && s.planActive]}
-                >
-                  <View style={s.planHead}>
-                    <Text style={s.planName}>{p.name}</Text>
-                    <View style={[s.radio, isChosen && s.radioOn]}>{isChosen ? <Icon name="check" size={12} color="#fff" strokeWidth={2.8} /> : null}</View>
-                  </View>
-                  <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 2, marginTop: 4 }}>
-                    <Text style={s.price}>${p.pricePerMonth}</Text>
-                    <Text style={s.cadence}>{p.pricePerMonth > 0 ? t("perMonth") : ""}</Text>
-                  </View>
-                  {p.current ? <Text style={s.currentTag}>{t("currentPlan")}</Text> : null}
-                  <View style={{ marginTop: 10, gap: 6 }}>
-                    {p.features.map((f) => (
-                      <View key={f} style={s.featRow}><Icon name="check" size={13} color={C.teal} strokeWidth={2.6} /><Text style={s.featText}>{f}</Text></View>
-                    ))}
-                  </View>
-                </Pressable>
+                  // (consent is per plan, exactly like the web) — plus the
+                  // proration interstitial and transient recovery states.
+                  onPress={() => { setSelected(p.id); setConfirming(false); setTermsAgreed(false); setActionError(null); setProrating(false); setRestoreEmpty(false); }}
+                  features={p.features}
+                  currentLabel={p.current ? t("currentPlan") : null}
+                  storeRail={storeRail}
+                  storePrice={storePrice}
+                  storePriceLoadingLabel={t("storePriceLoading")}
+                  offerChip={offer?.isIntroOffer ? t("introOffer", { price: offer.localizedPrice }) : null}
+                  catalogPrice={`$${p.pricePerMonth}`}
+                  perMonthLabel={p.pricePerMonth > 0 ? t("perMonth") : ""}
+                  tablet={tablet}
+                />
               );
             })}
           </View>
         )}
       </DataState>
+
+      {/* Store-origin plan change (F6): the proration interstitial states the
+          mode and date BEFORE the store sheet opens. Confirm launches the
+          store flow on the subscription's own rail; Cancel returns. */}
+      {prorationOpen && switchable(chosen) && switchable(activePlan) ? (
+        <ProrationExplainer
+          origin={googleSwitchFlow ? "google" : "apple"}
+          mode={chosen === "premium" ? "upgrade" : "downgrade"}
+          newPlanName={planName(chosen)}
+          oldPlanName={planName(activePlan)}
+          renewalDate={subR.data?.renewsAt ? new Date(subR.data.renewsAt).toDateString() : null}
+          busy={switchBusy || iapBusy || verifying}
+          onConfirm={() => {
+            if (googleSwitchFlow) { void switchWithGooglePlay(); return; }
+            void purchaseWithStoreKit(chosen as "pro" | "premium", { planChange: true });
+          }}
+          onCancel={() => setProrating(false)}
+        />
+      ) : null}
+
+      {/* Store rail init failure (board 1j): honest store-unavailable card
+          with a real retry — never a dead CTA, never a silent Stripe URL. */}
+      {storeInitFailed && (playRail || (isIos && iapOk)) ? (
+        <View style={{ marginTop: 14 }}>
+          <RecoveryCard
+            kind="store-unavailable"
+            title={tr("storeUnavailableTitle")}
+            body={tr("storeUnavailableBody")}
+            detailLine={storeInitFailed}
+            actions={[
+              { label: tr("tryAgain"), onPress: () => { setStoreInitFailed(null); setStoreGen((g) => g + 1); } },
+            ]}
+          />
+        </View>
+      ) : null}
+
+      {/* Neutral restore result (AC-23): nothing to restore is NOT an error. */}
+      {restoreEmpty ? (
+        <View style={{ marginTop: 14 }}>
+          <RecoveryCard
+            kind="restore-empty"
+            title={tr("restoreEmptyTitle")}
+            body={tr("restoreEmptyBody")}
+            actions={[{ label: t("backToPlans"), onPress: () => setRestoreEmpty(false) }]}
+          />
+        </View>
+      ) : null}
 
       {/* Free → paid: browser checkout is in flight. Foregrounding the app
           auto-reloads (AppState effect above); this card is the visible state
@@ -519,10 +932,10 @@ export function Billing({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
 
-      {/* Free → paid consent block (Android / web preview). The checkbox is a
+      {/* Free → paid consent block (all purchase rails). The checkbox is a
           REAL affordance — the CTA stays disabled until it's checked, mirroring
           the web's per-plan consent checkbox semantics. */}
-      {checkoutFlow && (EXTERNAL_CHECKOUT_ENABLED || iosPurchaseFlow) && !awaitingPayment ? (
+      {checkoutFlow && (EXTERNAL_CHECKOUT_ENABLED || iosPurchaseFlow || androidPlayFlow) && !awaitingPayment ? (
         <View style={s.checkoutBox}>
           {chosenDef && chosenDef.trialDays > 0 ? (
             <Text style={s.trialNote}>
@@ -578,15 +991,48 @@ export function Billing({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
 
-      {/* iOS store-policy fallback: no StoreKit available in this build AND no
-          external-purchase-link entitlement — the honest truth, never a fake
-          purchase UI. */}
-      {checkoutFlow && !EXTERNAL_CHECKOUT_ENABLED && !iapOk && !awaitingPayment ? (
+      {/* Android Play price hint — Google Play handles payment; the purchase
+          token is verified server-side before access is granted. */}
+      {androidPlayFlow && switchable(chosen) ? (
+        <View style={s.webFallback}>
+          <Icon name="lock" size={15} color={C.muted} />
+          <Text style={s.webFallbackText}>
+            {playPriceFor(chosen)
+              ? t("googlePlayPurchaseWithPrice", { price: playPriceFor(chosen)! })
+              : t("googlePlayPurchase")}
+          </Text>
+        </View>
+      ) : null}
+
+      {/* Store-policy fallback: neither a store rail nor the external-link
+          entitlement is available in this build — the honest truth, never a
+          fake purchase UI. */}
+      {checkoutFlow && !EXTERNAL_CHECKOUT_ENABLED && !iapOk && !playOk && !awaitingPayment ? (
         <View style={s.webFallback}>
           <Icon name="lock" size={15} color={C.muted} />
           <Text style={s.webFallbackText}>
             {t("startPlanWeb")}
           </Text>
+        </View>
+      ) : null}
+
+      {/* Between store PURCHASED and the server's verify envelope: honest
+          in-progress row; all plan interaction is locked (CTA hidden). Over
+          10 seconds → the verify-delay recovery card below. */}
+      {verifying ? (
+        <View style={s.verifyingRow} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={C.primary} />
+          <Text style={s.verifyingText}>{t("confirmingAivo")}</Text>
+        </View>
+      ) : null}
+      {verifying && verifyDelayed ? (
+        <View style={{ marginTop: 12 }}>
+          <RecoveryCard
+            kind="verify-delay"
+            title={tr("verifyDelayTitle")}
+            body={tr("verifyDelayBody")}
+            actions={[{ label: tr("checkAgain"), onPress: checkAgain }]}
+          />
         </View>
       ) : null}
 
@@ -604,27 +1050,32 @@ export function Billing({ tablet }: { tablet?: boolean }) {
                 ? t("switching")
                 : iapBusy
                   ? t("confirmingAppStore")
-                  : startingCheckout
-                    ? t("openingCheckout")
-                    : iosPurchaseFlow
-                      ? `${t("startPlan", { plan: planName(chosen) })}${applePriceFor(chosen as "pro" | "premium") ? ` · ${applePriceFor(chosen as "pro" | "premium")}` : ""}`
-                      : checkoutFlow
-                        ? t("startPlanCheckout", { plan: planName(chosen) })
-                        : confirming && chosen && switchable(chosen)
-                          ? t("confirmPrice", { plan: planName(chosen) })
-                          : chosen && chosen !== activePlan
-                            ? t("switchTo", { plan: planName(chosen) })
-                            : t("keepPlan", { plan: planName(activePlan) })
+                  : playBusy || switchBusy
+                    ? t("confirmingGooglePlay")
+                    : startingCheckout
+                      ? t("openingCheckout")
+                      : iosPurchaseFlow
+                        ? `${t("startPlan", { plan: planName(chosen) })}${applePriceFor(chosen as "pro" | "premium") ? ` · ${applePriceFor(chosen as "pro" | "premium")}` : ""}`
+                        : androidPlayFlow
+                          ? `${t("startPlan", { plan: planName(chosen) })}${playPriceFor(chosen as "pro" | "premium") ? ` · ${playPriceFor(chosen as "pro" | "premium")}` : ""}`
+                          : checkoutFlow
+                            ? t("startPlanCheckout", { plan: planName(chosen) })
+                            : confirming && chosen && switchable(chosen)
+                              ? t("confirmPrice", { plan: planName(chosen) })
+                              : chosen && chosen !== activePlan
+                                ? t("switchTo", { plan: planName(chosen) })
+                                : t("keepPlan", { plan: planName(activePlan) })
             }
             onPress={apply}
             // Checkout stays visually disabled until the consent box is checked
             // (and a learner is resolved); apply() re-checks and explains why.
-            style={(checkoutFlow && !checkoutReady) || iapBusy ? { opacity: 0.55 } : undefined}
+            style={(checkoutFlow && !checkoutReady) || iapBusy || playBusy || switchBusy ? { opacity: 0.55 } : undefined}
           />
-          {/* Restore previously purchased subscriptions (App Store requirement). */}
-          {iapOk ? (
+          {/* Restore previously purchased subscriptions (store requirement on
+              BOTH store rails — StoreKit and Google Play). */}
+          {iapOk || playOk ? (
             <Pressable
-              onPress={restoreWithStoreKit}
+              onPress={iapOk ? restoreWithStoreKit : restoreWithGooglePlay}
               accessibilityRole="button"
               accessibilityLabel={t("restorePreviousA11y")}
               style={s.restoreRow}
@@ -741,25 +1192,10 @@ const s = StyleSheet.create({
   sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
   banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
-  current: { flexDirection: "row", alignItems: "center", backgroundColor: C.primary, borderRadius: RADIUS.card, padding: 18, ...shadow(4) },
-  curRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  curName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: "#fff" },
-  activePill: { backgroundColor: "rgba(255,255,255,0.22)", borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 },
-  activeText: { color: "#fff", fontWeight: "800", fontSize: 11, textTransform: "capitalize" },
-  curMeta: { fontSize: 12.5, color: "rgba(255,255,255,0.85)", marginTop: 4, fontWeight: "600" },
+  // (current-plan + plan-card styles moved into components/billing/
+  // SubscriptionStatusCard and PlanStoreCard with the wave-2 extraction.)
   section: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginTop: 20, marginBottom: 10 },
   plans: { gap: 12 },
-  plan: { backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, ...shadow(2) },
-  planActive: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  planHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  planName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 17, color: C.ink },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
-  radioOn: { backgroundColor: C.primary, borderColor: C.primary },
-  price: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.ink },
-  cadence: { fontSize: 13, color: C.muted, fontWeight: "700", marginBottom: 5 },
-  currentTag: { fontSize: 11.5, fontWeight: "800", color: C.teal, marginTop: 6 },
-  featRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  featText: { fontSize: 13, color: C.ink2, fontWeight: "600" },
   note: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14, justifyContent: "center" },
   noteText: { fontSize: 12, color: C.muted, fontWeight: "600" },
   // free → paid checkout consent block
@@ -788,6 +1224,9 @@ const s = StyleSheet.create({
   restoreRow: { alignItems: "center", paddingVertical: 12, marginTop: 4 },
   restoreText: { fontSize: 13.5, fontWeight: "800", color: C.primary },
   webHint: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 10 },
+  // "Confirming with AIVO…" — store purchase accepted, server verify in flight
+  verifyingRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
+  verifyingText: { flex: 1, fontSize: 13.5, color: C.ink2, fontWeight: "700" },
   // honest action errors (checkout / portal) — retry is the CTA itself
   errBanner: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
   errText: { color: C.dangerInk, fontWeight: "700", fontSize: 13 },

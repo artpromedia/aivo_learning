@@ -3,11 +3,11 @@ import { View, Text, Pressable, TextInput, Switch, StyleSheet } from "react-nati
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
-import type { AccountLinkProvider } from "@/lib/api";
+import type { AccountLinkProvider, AccountDeletionRequestView } from "@/lib/api";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useData, present } from "@mobile/useData";
-import { DataState } from "@mobile/components/StateKit";
+import { DataState, Skeleton, ErrorState } from "@mobile/components/StateKit";
 import { Card, GradientButton, Tag } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 
@@ -253,6 +253,11 @@ export function Settings({ tablet }: { tablet?: boolean }) {
           ) : null}
 
           <RoleAccess role={role} setScreen={setScreen} />
+
+          {/* Store compliance (Apple 5.1.1(v) + Play): every ADULT account owner
+              can initiate deletion of their own account in-app. Learner profiles
+              belong to the parent account, so learner sessions get no entry. */}
+          {role !== "learner" ? <DeleteAccountCard flash={flash} /> : null}
         </View>
       </View>
     </View>
@@ -264,6 +269,94 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   function setDraftEmail(email: string) {
     setDraft((p) => ({ ...p, email }));
   }
+}
+
+/**
+ * Delete account (web parity: AccountDeletionSection / Settings → Account →
+ * Delete). Queues a durable deletion REQUEST via the shared api layer — the
+ * verified erasure workflow completes it within 30 days; nothing is deleted
+ * client-side. Two-tap confirm (TeacherQuizzes pattern): first tap arms and
+ * shows the consequence, second tap submits. The pending card renders ONLY
+ * from a (re-)read of api.getAccountDeletionRequest — never optimistically —
+ * and a pending request can be cancelled; once processing, the cancel control
+ * is replaced by an explanation (disabled controls carry reasons).
+ */
+function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
+  const t = useTranslations("mobile.pages.settings.deleteAccount");
+  const deletion = useData<AccountDeletionRequestView | null>(() => api.getAccountDeletionRequest(), [], null);
+  const [armed, setArmed] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [cancelling, setCancelling] = React.useState(false);
+
+  const submitRequest = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    const res = await api.requestAccountDeletion();
+    setSubmitting(false);
+    setArmed(false);
+    if (res.status === "success") {
+      flash(t("requested"));
+      // Pending card renders from the re-read, never from this response.
+      deletion.reload();
+    } else {
+      flash(res.error?.message ?? t("requestFailed"));
+    }
+  };
+
+  const cancelRequest = async () => {
+    if (cancelling) return;
+    setCancelling(true);
+    const res = await api.cancelAccountDeletionRequest();
+    setCancelling(false);
+    if (res.status === "success") {
+      flash(t("cancelled"));
+      deletion.reload();
+    } else {
+      flash(res.error?.message ?? t("cancelFailed"));
+    }
+  };
+
+  return (
+    <Card style={{ marginTop: 14 }}>
+      <Text style={s.cardTitle}>{t("title")}</Text>
+      <Text style={s.cardSub}>{t("sub")}</Text>
+      {deletion.status === "loading" ? <Skeleton lines={2} card={false} /> : null}
+      {deletion.status === "error" ? <ErrorState onRetry={deletion.reload} /> : null}
+      {deletion.status === "success" && deletion.data ? (
+        <View>
+          <Text style={s.rowTitle}>{t("pendingTitle")}</Text>
+          <Text style={s.rowSub}>{t("pendingBody", { date: fmtDate(deletion.data.requestedAt) })}</Text>
+          {deletion.data.status === "processing" ? (
+            <Text style={[s.rowSub, { marginTop: 8 }]}>{t("processingNote")}</Text>
+          ) : (
+            <Pressable onPress={() => void cancelRequest()} disabled={cancelling} accessibilityRole="button" style={s.outline}>
+              <Text style={s.outlineText}>{cancelling ? t("cancelling") : t("cancelRequest")}</Text>
+            </Pressable>
+          )}
+        </View>
+      ) : null}
+      {deletion.status === "success" && !deletion.data ? (
+        <View>
+          <Text style={s.rowSub}>{t("body")}</Text>
+          {armed ? (
+            <View>
+              <Text style={[s.rowSub, { marginTop: 10, color: C.dangerInk }]}>{t("armedWarning")}</Text>
+              <Pressable onPress={() => void submitRequest()} disabled={submitting} accessibilityRole="button" style={s.dangerFill}>
+                <Text style={s.dangerFillText}>{submitting ? t("submitting") : t("confirmTap")}</Text>
+              </Pressable>
+              <Pressable onPress={() => setArmed(false)} disabled={submitting} accessibilityRole="button" style={s.outline}>
+                <Text style={s.outlineText}>{t("keepAccount")}</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <Pressable onPress={() => setArmed(true)} accessibilityRole="button" style={s.dangerOutline}>
+              <Text style={s.dangerText}>{t("request")}</Text>
+            </Pressable>
+          )}
+        </View>
+      ) : null}
+    </Card>
+  );
 }
 
 function RoleAccess({ role, setScreen }: { role: string; setScreen: (screen: string) => void }) {
@@ -352,4 +445,7 @@ const s = StyleSheet.create({
   dangerText: { color: C.dangerInk, fontSize: 12.5, fontWeight: "800" },
   outline: { marginTop: 12, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
   outlineText: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
+  dangerOutline: { marginTop: 12, borderWidth: 1, borderColor: C.dangerInk, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
+  dangerFill: { marginTop: 12, backgroundColor: C.dangerInk, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
+  dangerFillText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },
 });

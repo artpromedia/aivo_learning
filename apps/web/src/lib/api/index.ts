@@ -1310,6 +1310,67 @@ export const restoreApplePurchases = (tid: ID, signedTransactions: string[]) =>
     (w) => w,
     () => unavailable<AppleRestoreResult>("BILLING_SERVICE_UNCONFIGURED", "Restoring purchases is unavailable right now.", "AIVO-BILLING-503"));
 
+// ---------- Google Play Billing (Android) — REAL backend ----------
+// The Android client obtains a Play purchaseToken and posts it here;
+// billing-svc verifies it against the Play Developer API, writes the ledger
+// row + canonical subscription/entitlement, and ACKNOWLEDGES THE PURCHASE
+// ITSELF (the client never acknowledges — a server-side ack needs no client
+// finish). `verified:true` never means a local-only optimistic state.
+export interface GoogleVerifyResult {
+  verified: true;
+  duplicate: boolean;
+  /** True when Play reports the payment as still pending (RTDN completes it). */
+  pending?: boolean;
+  /** False when verification succeeded but no entitlement was applied (e.g. pending). */
+  applied?: boolean;
+  tenantId: string;
+  plan: "pro" | "premium";
+  status: string;
+  lifecycleStatus?: string;
+  learnerId?: string | null;
+  /** MASKED (last 8) — the client keeps its own store-native purchase handle. */
+  purchaseToken?: string;
+  expiresAt: string | null;
+  acknowledged: boolean;
+}
+export interface GoogleRestoreResult {
+  tenantId: string;
+  restored: number;
+  skipped: number;
+  failed: number;
+  plan: "pro" | "premium" | null;
+  /** MASKED tokens — informational only; Play needs no client finish after the server acks. */
+  verifiedTokens: string[];
+}
+/** Verify a Play purchase and apply the entitlement (server-authoritative). */
+export const verifyGooglePurchase = (
+  tid: ID,
+  planId: "pro" | "premium",
+  purchaseToken: string,
+  productId: string,
+  learnerId?: ID,
+  termsAccepted?: boolean,
+) =>
+  viaServiceWrite<GoogleVerifyResult, GoogleVerifyResult>(
+    "billing", "/api/billing/google/verify",
+    {
+      method: "POST",
+      body: {
+        tenantId: tid, planId, purchaseToken, productId,
+        ...(learnerId ? { learnerId } : {}),
+        ...(termsAccepted !== undefined ? { termsAccepted } : {}),
+      },
+    },
+    (w) => w,
+    () => unavailable<GoogleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "Google Play verification is unavailable right now.", "AIVO-BILLING-503"));
+/** Restore current Play purchases (max 25 tokens; each verified + re-applied server-side). */
+export const restoreGooglePurchases = (tid: ID, purchaseTokens: string[]) =>
+  viaServiceWrite<GoogleRestoreResult, GoogleRestoreResult>(
+    "billing", "/api/billing/google/restore",
+    { method: "POST", body: { tenantId: tid, purchaseTokens } },
+    (w) => w,
+    () => unavailable<GoogleRestoreResult>("BILLING_SERVICE_UNCONFIGURED", "Restoring purchases is unavailable right now.", "AIVO-BILLING-503"));
+
 export interface FreeActivationResult {
   activated: true;
   plan: "free";
@@ -4381,6 +4442,31 @@ export const exportLearnerData = (learnerId: ID) =>
   call<unknown>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "export" }) });
 export const eraseLearnerData = (learnerId: ID) =>
   call<{ erased: boolean; tables: number }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "erase" }) });
+
+// ---------- Account deletion requests (Apple 5.1.1(v) + Play policy — REAL backend) ----------
+// BFF-local /api route (same-origin, session-cookie auth) → the compliance
+// accountDeletion service. Creating a request deletes NOTHING: it queues the
+// account for the admin-gated erasure workflow (30-day SLA). `call` surfaces
+// honest typed errors (NETWORK / server envelope) — never a fabricated success.
+export interface AccountDeletionRequestView {
+  id: ID;
+  status: "pending" | "processing" | "completed" | "cancelled";
+  scope: string;
+  requestedAt: ISODate;
+  reason: string | null;
+  cancelledAt: ISODate | null;
+  /** True when the server found an existing open request (idempotent create). */
+  alreadyRequested?: boolean;
+}
+export const requestAccountDeletion = (reason?: string) =>
+  call<AccountDeletionRequestView>(`/api/account/deletion-request`, {
+    method: "POST",
+    body: JSON.stringify(reason?.trim() ? { reason: reason.trim() } : {}),
+  });
+export const getAccountDeletionRequest = () =>
+  call<AccountDeletionRequestView | null>(`/api/account/deletion-request`);
+export const cancelAccountDeletionRequest = () =>
+  call<AccountDeletionRequestView>(`/api/account/deletion-request`, { method: "DELETE" });
 
 // ---------- Content Studio (ContentStudio.dc.html) — REAL backend ----------
 // Admin-only. Versioned draft → review → published, gated on curriculum + a11y reviewer checks.

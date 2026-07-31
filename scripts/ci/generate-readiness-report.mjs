@@ -92,6 +92,8 @@ writeFileSync(join(ROOT, "docs/platform-completion/release-readiness-report.md")
 // p2-p3 backlog: derived, honest — with a zero-finding gate it is empty.
 const backlogFindings = [];
 for (const g of gateReport.gates) {
+  // exit-code-only gates (e.g. audit:mutation) carry no findings file.
+  if (!g.findings_path) continue;
   const abs = join(ROOT, g.findings_path);
   if (!existsSync(abs)) continue;
   try {

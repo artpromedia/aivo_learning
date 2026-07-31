@@ -72,7 +72,10 @@ services/*/data/
 # local dev secrets/keys for adaptive-baseline wiring (never commit)
 .localdev/
 migrations-audit/
-release/
+# CI-time release artifacts land at the REPO ROOT only (release/release-manifest.json,
+# release/digests, release/certification — see build-artifacts.yml). Anchored so
+# committed docs/release/** (store-submission checklist of record) is not swallowed.
+/release/
 *.rendered.yaml
 .data/
 

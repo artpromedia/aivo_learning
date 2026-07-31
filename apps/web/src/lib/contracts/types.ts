@@ -7,6 +7,11 @@
  * + BACKEND-WIRING.md. Keep field names stable — they ARE the API.
  */
 
+import type {
+  PurchaseOrigin,
+  SubscriptionLifecycleStatus,
+} from "@aivo/billing-entitlements";
+
 // ---------- shared ----------
 export type ID = string;
 export type ISODate = string; // "2026-05-12" or full ISO timestamp
@@ -659,6 +664,28 @@ export interface BillingState {
   trialStartedAt?: string | null;
   /** Card on file (brand + last4) as reported by the billing provider. */
   paymentMethod?: { brand: string; last4: string } | null;
+  /**
+   * Purchase rail the subscription lives on (@aivo/billing-entitlements
+   * PurchaseOrigin). Absent for Free / older backends. A subscription may
+   * only be changed or managed on its own rail (design F6/F7).
+   */
+  origin?: PurchaseOrigin;
+  /**
+   * Canonical 11-value lifecycle enum (@aivo/billing-entitlements
+   * SUBSCRIPTION_LIFECYCLE_STATUSES) fed by Stripe webhooks, App Store Server
+   * Notifications and Play RTDN. Status surfaces switch on THIS — never on
+   * raw store payloads. Absent for older backends.
+   */
+  lifecycleStatus?: SubscriptionLifecycleStatus;
+  /** Deadline of the grace/billing-retry window (ISO), when in one. */
+  graceExpiresAt?: string | null;
+  /** Server-tracked store purchase awaiting completion (Play PENDING etc.). */
+  pendingPurchase?: {
+    rail: PurchaseOrigin;
+    orderRef: string | null;
+    productId: string | null;
+    createdAt: string | null;
+  } | null;
 }
 export interface Invoice { id: ID; date: ISODate; amount: string; status: "paid" | "open" | "failed"; pdfUrl?: string }
 

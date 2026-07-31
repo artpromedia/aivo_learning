@@ -6,7 +6,7 @@
  * normalized exactly like the package's `normalizeStoredPlan` so grandfathered subscribers map to
  * their all-access equivalent rather than silently breaking.
  */
-import { PLAN_CATALOG, getDisplayPrice } from "@aivo/billing-entitlements";
+import { PLAN_CATALOG, getDisplayPrice, isLifecycleStatus, isPurchaseOrigin } from "@aivo/billing-entitlements";
 import type { BillingPlan, BillingState, PlanId } from "@/lib/contracts/types";
 
 export interface PlanCatalogWire {
@@ -46,6 +46,19 @@ export interface SubscriptionWire {
   trialStartedAt?: string | null;
   trialConsentedAt?: string | null;
   paymentMethod: { brand: string | null; last4: string | null } | null;
+  /** Purchase rail ("stripe"|"apple"|"google") — absent for Free / older backends. */
+  origin?: string | null;
+  /** Canonical lifecycle enum value (stored ?? derived server-side). */
+  lifecycleStatus?: string | null;
+  /** Grace / billing-retry deadline (ISO) from lifecycle_context. */
+  graceExpiresAt?: string | null;
+  /** Server-tracked store purchase awaiting completion, or null. */
+  pendingPurchase?: {
+    rail?: string | null;
+    orderRef?: string | null;
+    productId?: string | null;
+    createdAt?: string | null;
+  } | null;
 }
 
 const KNOWN_PLAN_IDS: readonly PlanId[] = ["free", "pro", "premium", "enterprise"];
@@ -119,5 +132,25 @@ export function adaptSubscription(wire: SubscriptionWire): BillingState {
       wire.paymentMethod && wire.paymentMethod.last4
         ? { brand: wire.paymentMethod.brand ?? "card", last4: wire.paymentMethod.last4 }
         : null,
+    // Lifecycle projection (wave-2 billing rails). Values pass through ONLY
+    // when they are members of the canonical @aivo/billing-entitlements
+    // vocabularies — an unknown value from a newer/older backend is dropped
+    // rather than rendered (the legacy `status` above keeps the page honest).
+    ...(isPurchaseOrigin(wire.origin) ? { origin: wire.origin } : {}),
+    ...(isLifecycleStatus(wire.lifecycleStatus) ? { lifecycleStatus: wire.lifecycleStatus } : {}),
+    ...(wire.graceExpiresAt !== undefined ? { graceExpiresAt: wire.graceExpiresAt ?? null } : {}),
+    ...(wire.pendingPurchase !== undefined
+      ? {
+          pendingPurchase:
+            wire.pendingPurchase && isPurchaseOrigin(wire.pendingPurchase.rail)
+              ? {
+                  rail: wire.pendingPurchase.rail,
+                  orderRef: wire.pendingPurchase.orderRef ?? null,
+                  productId: wire.pendingPurchase.productId ?? null,
+                  createdAt: wire.pendingPurchase.createdAt ?? null,
+                }
+              : null,
+        }
+      : {}),
   };
 }

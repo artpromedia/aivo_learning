@@ -330,6 +330,13 @@
       "when": 1784916901530,
       "tag": "0046_iep_goal_structure",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1786155908000,
+      "tag": "0047_account_deletion_requests",
+      "breakpoints": true
     }
   ]
 }

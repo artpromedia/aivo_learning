@@ -1,0 +1,51 @@
+# Play-distribution policy proof at the UX level (design G-09 / AC-14).
+#
+# The Android build under test defaults to EXPO_PUBLIC_DISTRIBUTION=play
+# (lib/distribution.ts fails CLOSED to "play" when the var is missing), so
+# this flow asserts the store-policy truth Google Play review checks for:
+# selecting a paid plan must never surface a Stripe Checkout affordance —
+# no "continue to checkout" CTA, no browser-checkout waiting card.
+#
+# What renders instead depends on the device's Play Billing availability
+# (all three are honest Play-build states, asserted as an alternation):
+#   - Play rail up      → the consent checkbox block
+#   - Play rail down    → the store-unavailable recovery card
+#   - no rail at all    → the "start on the web" fallback hint
+#
+# HONESTY LIMIT (signed-device suite must cover): an actual Play purchase,
+# the PENDING → RTDN completion, upgrade/downgrade proration sheets and the
+# lifecycle ladder (grace → on_hold → revoked) all require a Play-signed
+# build with a licensed tester account — Maestro on an unsigned emulator
+# cannot perform store transactions and this flow does not pretend to.
+appId: com.aivo.mobile
+name: billing-play-no-stripe
+tags:
+  - parent
+  - billing
+  - android
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink:
+    link: "https://app.aivolearning.com/parent/billing/upgrade?plan=pro"
+    autoVerify: true
+- extendedWaitUntil:
+    visible: "Billing & Plan"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Choose a plan"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Pro"
+# One of the three honest Play-build purchase states must be on screen…
+- extendedWaitUntil:
+    visible: "(I agree to the Terms & Conditions|The store isn't available right now|Start your plan from aivo on the web)"
+    timeout: 20000
+# …and ZERO Stripe checkout affordances exist anywhere on this build.
+- assertNotVisible: "continue to checkout"
+- assertNotVisible: "Waiting for payment confirmation"

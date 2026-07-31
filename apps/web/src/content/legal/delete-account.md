@@ -15,11 +15,12 @@ The fastest way to request deletion is from inside the app or website where you 
 
 1. Sign in to AIVO as the parent or account owner.
 2. Open **Settings → Account**.
-3. Select **Delete account** (under the "Danger zone" section).
-4. Confirm on the **Privacy → Delete data** screen. You can choose to delete an individual learner profile or the entire account and all learners on it.
-5. Submit the request. You will receive confirmation, and the erasure is carried out under our verified deletion workflow.
+3. Select **Delete account** and type the confirmation word shown.
+4. Submit the request. It is queued immediately, you see its status on the same screen (with the option to cancel while it is still pending), and the erasure of your account and the learner profiles you manage is carried out under our verified deletion workflow and completed within **30 days** (see [Retention period](#12)).
 
-Teachers and therapists can request deletion of their own professional account the same way, from **Settings → Account → Delete account**. Deleting a professional account removes that person's access and their profile; it does not delete a learner's records, which belong to the learner's family or school.
+The same flow is available in the AIVO Learning mobile app under **Settings → Delete account**. If you want only a specific learner profile removed — not the whole account — email us as described in Section 2, or ask your school or district administrator for school-managed learners (Section 5).
+
+Teachers, therapists, and caregivers can request deletion of their own professional account the same way, from the mobile app's **Settings → Delete account** (parents can also use the website's Settings). Deleting a professional account removes that person's access and their profile; it does not delete a learner's records, which belong to the learner's family or school.
 
 <a id="2"></a>
 ## 2. Request deletion without signing in

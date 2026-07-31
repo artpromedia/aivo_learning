@@ -10,6 +10,12 @@ import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
 import { getProducts, requestPurchase, restorePurchases, finishTransaction, iapSupported, type IapProduct } from "@mobile/lib/iap";
+import {
+  playBillingSupported, getSubscriptionOffers, launchPurchase, queryPurchases, defaultOfferFor,
+  type PlaySubscriptionProduct,
+} from "@mobile/lib/googlePlayBilling";
+import { getAndroidDistribution, isExternalCheckoutEnabled } from "@mobile/lib/distribution";
+import { APPLE_SKU, GOOGLE_SKU, GOOGLE_BASE_PLAN_ID } from "@mobile/lib/storeIdentity";
 
 /**
  * Onboarding "Choose your plan" station (web PlanStep parity). Product rules
@@ -22,7 +28,11 @@ import { getProducts, requestPurchase, restorePurchases, finishTransaction, iapS
  *     → api.verifyApplePurchase (server-authoritative) → finishTransaction
  *     ONLY on server success. A rejected verification never finishes the
  *     native transaction, so StoreKit re-surfaces it for retry.
- *   - Paid path, non-iOS: api.startLearnerCheckout → Linking.openURL →
+ *   - Paid path, Play-distributed Android: the SAME Google Play rail
+ *     Billing.tsx uses — launchPurchase → api.verifyGooglePurchase
+ *     (server-authoritative; the SERVER acknowledges, never this client).
+ *     PENDING resolves via RTDN; completion is still the re-read plan.
+ *   - Paid path elsewhere: api.startLearnerCheckout → Linking.openURL →
  *     "Activating your plan…" pending card. Returning to the foreground
  *     re-reads api.getLearnerPlan; ONLY a server-visible non-free plan
  *     completes the step (webhook-confirmed — never a client claim).
@@ -31,22 +41,14 @@ import { getProducts, requestPurchase, restorePurchases, finishTransaction, iapS
  */
 
 /**
- * StoreKit product ids — must match billing-svc APPLE_PRODUCT_TO_PLAN
- * (lib/apple.ts) and screens/Billing.tsx APPLE_SKU.
+ * Store-policy gate for external purchase links (same distribution-aware
+ * module as Billing.tsx, gap G-09): iOS never deep-links Stripe (guideline
+ * 3.1.1) and the Play-distributed Android build never does either (Play
+ * Payments policy, AC-14) — those builds run their native store rail or
+ * render the honest "start on the web" card. Only direct-distribution
+ * Android and the web preview may open Stripe Checkout.
  */
-const APPLE_SKU: Record<"pro" | "premium", string> = {
-  pro: "aivo.pro.monthly",
-  premium: "aivo.premium.monthly",
-};
-
-/**
- * Store-policy gate for external purchase links (same policy const as
- * Billing.tsx): without the StoreKit external-purchase-link entitlement an
- * iOS build must never deep-link Stripe (App Review guideline 3.1.1) — it
- * renders the honest "start on the web" card instead. Android/web have no
- * such restriction.
- */
-const EXTERNAL_CHECKOUT_ENABLED = Platform.OS !== "ios";
+const EXTERNAL_CHECKOUT_ENABLED = isExternalCheckoutEnabled();
 
 type SelfServeId = "free" | "pro" | "premium";
 
@@ -60,6 +62,7 @@ export function PlanStep({
 }) {
   const tp = useTranslations("onboarding.plan");
   const tb = useTranslations("mobile.pages.billing");
+  const trc = useTranslations("mobile.components.recovery");
   const { locale } = useLocale();
   // Billing is tenant-scoped: a real tenant is REQUIRED (fail-closed, RS-P1-04).
   const tid = useSessionTenantId();
@@ -99,6 +102,16 @@ export function PlanStep({
 
   const isIos = Platform.OS === "ios";
   const iapOk = isIos && iapSupported();
+  // Play-distributed Android runs the Google Play rail (same gate family as
+  // Billing.tsx); direct-distribution Android keeps the Stripe checkout.
+  const isAndroid = Platform.OS === "android";
+  const playRail = isAndroid && getAndroidDistribution() === "play";
+  const playOk = playRail && playBillingSupported();
+  const [playProducts, setPlayProducts] = React.useState<PlaySubscriptionProduct[]>([]);
+  const [playBusy, setPlayBusy] = React.useState(false);
+  const [playPending, setPlayPending] = React.useState(false);
+  // Neutral (non-error) restore outcome — "nothing to restore" (AC-23).
+  const [restoreNotice, setRestoreNotice] = React.useState<string | null>(null);
 
   // Foregrounding the app re-reads the learner plan: after a browser checkout
   // (or a purchase started on another device) the ONLY thing that completes
@@ -123,8 +136,24 @@ export function PlanStep({
     };
   }, [iapOk]);
 
+  // Load localized Google Play prices when the Play rail is available.
+  React.useEffect(() => {
+    if (!playOk) return;
+    let alive = true;
+    (async () => {
+      const res = await getSubscriptionOffers([GOOGLE_SKU.pro, GOOGLE_SKU.premium]);
+      if (alive && res.ok) setPlayProducts(res.value);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [playOk]);
+
   const applePriceFor = (plan: "pro" | "premium"): string | null =>
     iapProducts.find((p) => p.sku === APPLE_SKU[plan])?.localizedPrice ?? null;
+
+  const playPriceFor = (plan: "pro" | "premium"): string | null =>
+    playProducts.find((p) => p.sku === GOOGLE_SKU[plan])?.localizedPrice || null;
 
   const trialDays = chosenDef?.trialDays ?? 30;
   const billingStartLabel = React.useMemo(() => {
@@ -251,6 +280,80 @@ export function PlanStep({
     learnerPlanR.reload();
   };
 
+  // ---- Paid, Play-distributed Android: Google Play Billing, server-verified ----
+  // Same honesty rules as Billing.tsx: the entitlement exists only after
+  // billing-svc verified the purchaseToken (and the SERVER acknowledges —
+  // this client never does). PENDING renders the honest pending card; RTDN
+  // and the foreground re-read finish it.
+  const purchaseWithGooglePlay = async (plan: "pro" | "premium") => {
+    if (playBusy) return;
+    if (!consented) {
+      setActionError(tb("agreeTermsFirst"));
+      return;
+    }
+    setActionError(null);
+    setPlayBusy(true);
+    const offersRes = playProducts.find((p) => p.sku === GOOGLE_SKU[plan]) ?? null;
+    const offer = offersRes ? defaultOfferFor(offersRes, GOOGLE_BASE_PLAN_ID) : null;
+    const purchase = await launchPurchase(GOOGLE_SKU[plan], offer?.offerToken);
+    if (!purchase.ok) {
+      setPlayBusy(false);
+      if (purchase.code === "IAP_PENDING") {
+        setPlayPending(true);
+        learnerPlanR.reload();
+        return;
+      }
+      if (purchase.code !== "IAP_CANCELLED") setActionError(purchase.error);
+      return;
+    }
+    const verify = await api.verifyGooglePurchase(
+      tid, plan, purchase.value.purchaseToken, purchase.value.productId, learnerId, consented,
+    );
+    setPlayBusy(false);
+    if (verify.status !== "success" || !verify.data?.verified) {
+      // Token retained (module-local + at Google) — honest error, retryable.
+      setActionError((verify.status === "error" && verify.error?.message) || tb("verifyFailedTokenKept"));
+      return;
+    }
+    if (verify.data.pending) {
+      setPlayPending(true);
+      learnerPlanR.reload();
+      return;
+    }
+    setVerifiedPlan(plan);
+    learnerPlanR.reload();
+  };
+
+  // Restore parity on the Play rail — an empty result is neutral (AC-23):
+  // it renders as a plain notice, never in the error box.
+  const restoreWithGooglePlay = async () => {
+    if (restoring) return;
+    setActionError(null);
+    setRestoreNotice(null);
+    setRestoring(true);
+    const owned = await queryPurchases();
+    if (!owned.ok) {
+      setRestoring(false);
+      setActionError(owned.error);
+      return;
+    }
+    if (owned.value.length === 0) {
+      setRestoring(false);
+      setRestoreNotice(tb("noPreviousPurchasesGoogle"));
+      return;
+    }
+    const res = await api.restoreGooglePurchases(
+      tid,
+      owned.value.map((p) => p.purchaseToken).slice(0, 25),
+    );
+    setRestoring(false);
+    if (res.status !== "success") {
+      setActionError((res.status === "error" && res.error?.message) || tb("restoreFailed"));
+      return;
+    }
+    learnerPlanR.reload();
+  };
+
   // ---------------------------------------------------------------- render
 
   // Server shows a real (non-free) plan, or StoreKit verify confirmed one:
@@ -317,6 +420,25 @@ export function PlanStep({
         <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
           <OutlineButton label={tb("checkAgain")} onPress={() => learnerPlanR.reload()} />
           <OutlineButton label={tb("backToPlans")} tint={C.muted} onPress={() => setAwaitingPayment(false)} />
+        </View>
+      </View>
+    );
+  }
+
+  // Play purchase accepted but payment still PENDING (cash/carrier/approval
+  // methods) — honest pending card, NO retry button; RTDN completes it
+  // server-side and the foreground re-read (effect above) finishes the step.
+  if (playPending) {
+    return (
+      <View>
+        <View style={s.waitCard} accessibilityLiveRegion="polite" testID="recovery-purchase-pending">
+          <ActivityIndicator color={C.warnInk} />
+          <Text style={s.waitTitle}>{trc("purchasePendingTitle")}</Text>
+          <Text style={s.waitBody}>{trc("purchasePendingBody")}</Text>
+        </View>
+        <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
+          <OutlineButton label={tb("checkAgain")} onPress={() => learnerPlanR.reload()} />
+          <OutlineButton label={tb("backToPlans")} tint={C.muted} onPress={() => setPlayPending(false)} />
         </View>
       </View>
     );
@@ -421,42 +543,59 @@ export function PlanStep({
                   </View>
                 ) : null}
 
-                {/* iOS with neither StoreKit nor the external-link entitlement:
-                    the honest web-fallback — Free remains available to continue. */}
-                {isIos && !iapOk ? (
+                {/* Android Play hint: Google Play handles payment; the server verifies. */}
+                {playOk ? (
+                  <View style={s.storeHint}>
+                    <Icon name="lock" size={14} color={C.slateMuted} />
+                    <Text style={s.storeHintText}>
+                      {playPriceFor(selected)
+                        ? tb("googlePlayPurchaseWithPrice", { price: playPriceFor(selected)! })
+                        : tb("googlePlayPurchase")}
+                    </Text>
+                  </View>
+                ) : null}
+
+                {/* A store build with no working store rail and no external-link
+                    entitlement: the honest web-fallback — Free remains
+                    available to continue. */}
+                {(isIos && !iapOk) || (playRail && !playOk) ? (
                   <View style={s.storeHint}>
                     <Icon name="lock" size={14} color={C.slateMuted} />
                     <Text style={s.storeHintText}>{tb("startPlanWeb")}</Text>
                   </View>
                 ) : null}
 
-                {(EXTERNAL_CHECKOUT_ENABLED || iapOk) && (selected === "pro" || selected === "premium") ? (
+                {(EXTERNAL_CHECKOUT_ENABLED || iapOk || playOk) && (selected === "pro" || selected === "premium") ? (
                   <View style={{ marginTop: 14 }}>
                     <GradientButton
                       label={
                         iapBusy
                           ? tb("confirmingAppStore")
-                          : busy
-                            ? tp("paidRedirecting")
-                            : isIos && iapOk
-                              ? tb("startPlan", { plan: chosenDef.name })
-                              : tp("paidCta")
+                          : playBusy
+                            ? tb("confirmingGooglePlay")
+                            : busy
+                              ? tp("paidRedirecting")
+                              : (isIos && iapOk) || playOk
+                                ? tb("startPlan", { plan: chosenDef.name })
+                                : tp("paidCta")
                       }
                       onPress={
-                        iapBusy || busy
+                        iapBusy || playBusy || busy
                           ? undefined
                           : isIos && iapOk
                             ? () => void purchaseWithStoreKit(selected)
-                            : () => void startCheckout(selected)
+                            : playOk
+                              ? () => void purchaseWithGooglePlay(selected)
+                              : () => void startCheckout(selected)
                       }
-                      style={!consented || iapBusy || busy ? { opacity: 0.55 } : undefined}
+                      style={!consented || iapBusy || playBusy || busy ? { opacity: 0.55 } : undefined}
                     />
                   </View>
                 ) : null}
 
-                {iapOk ? (
+                {iapOk || playOk ? (
                   <Pressable
-                    onPress={restoreWithStoreKit}
+                    onPress={iapOk ? restoreWithStoreKit : restoreWithGooglePlay}
                     disabled={restoring}
                     accessibilityRole="button"
                     accessibilityLabel={tb("restorePreviousA11y")}
@@ -464,6 +603,14 @@ export function PlanStep({
                   >
                     <Text style={s.restoreText}>{restoring ? tb("restoring") : tb("restorePurchases")}</Text>
                   </Pressable>
+                ) : null}
+
+                {/* Neutral restore outcome — not an error (AC-23). */}
+                {restoreNotice ? (
+                  <View style={s.storeHint} accessibilityLiveRegion="polite">
+                    <Icon name="check" size={14} color={C.slateMuted} />
+                    <Text style={s.storeHintText}>{restoreNotice}</Text>
+                  </View>
                 ) : null}
               </View>
             ) : null}

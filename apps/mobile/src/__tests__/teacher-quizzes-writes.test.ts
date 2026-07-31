@@ -115,6 +115,28 @@ test("unsaved-changes guards arm on the composer and the details editor", () => 
   assert.ok(src.includes('useUnsavedChanges("teacher-quiz-details"'), "title/subject editor must register a nav guard");
 });
 
+test("quiz delete adopts the pre-delete impact gate (design F1, server-enforced)", () => {
+  // The FIRST tap reads the server impact before anything arms…
+  const impactIdx = src.indexOf("api.getQuizImpact(");
+  const deleteIdx = src.indexOf("api.deleteQuiz(");
+  assert.ok(impactIdx > -1, "removeQuiz must read api.getQuizImpact before deleting");
+  assert.ok(deleteIdx > impactIdx, "the DELETE may only run after the impact gate");
+  // …a published quiz is BLOCKED with the actionable reason (unpublish first),
+  // never a raw deleteError after the fact.
+  assert.match(src, /canDelete/);
+  assert.ok(src.includes('t("deleteBlockedPublished")'), "publish-blocked reason must be the named copy");
+  // The two-tap confirm is kept (arm → confirm).
+  assert.match(src, /setArmDelete\(true\)/);
+  // The DELETE carries If-Match from the impact read's version token…
+  assert.match(src, /setDeleteVersion\(impact\.data\.version\)/);
+  assert.match(src, /ifMatch: deleteVersion/);
+  // …and a 409/412 re-reads + re-gates with the honest conflict banner
+  // instead of retrying the stale delete.
+  assert.match(src, /VERSION_CONFLICT/);
+  assert.match(src, /STATE_CHANGED/);
+  assert.ok(src.includes('t("deleteConflict")'), "conflict banner must be the named copy");
+});
+
 test("the screen consumes the RouteIntent (destination-contract evidence)", () => {
   assert.ok(src.includes("useRouteIntent("), "must read the RouteIntent addressed to the quizzes screen");
   assert.ok(src.includes("params.id"), "must open the EXACT quiz named by intent.params.id");

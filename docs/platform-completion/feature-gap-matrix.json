@@ -1,7 +1,7 @@
 {
   "generated": "by scripts/ci/generate-readiness-report.mjs from .sweep evidence (pnpm release:gate)",
-  "generated_at": "2026-07-16T22:25:50.128Z",
-  "git_sha": "b682b54efb1c6947857a988cd215f3146c654de3",
+  "generated_at": "2026-07-31T05:37:52.317Z",
+  "git_sha": "0fd7288393d2695d2372846a3ee8e72bbc997122",
   "byGate": {
     "check:no-coming-soon": {
       "P0": 0,
@@ -27,7 +27,19 @@
       "P2": 0,
       "P3": 0
     },
+    "journeys:inventory": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
+    },
     "persistence:stubs": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
+    },
+    "curriculum:state-claims": {
       "P0": 0,
       "P1": 0,
       "P2": 0,
@@ -40,6 +52,12 @@
       "P3": 0
     },
     "admin:separation": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
+    },
+    "admin:platform-scope": {
       "P0": 0,
       "P1": 0,
       "P2": 0,
@@ -135,6 +153,12 @@
       "P2": 0,
       "P3": 0
     },
+    "route-intent:contract": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
+    },
     "i18n:audit": {
       "P0": 0,
       "P1": 0,
@@ -160,6 +184,12 @@
       "P3": 0
     },
     "mobile:identity-fail-closed": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
+    },
+    "mobile:store-identity": {
       "P0": 0,
       "P1": 0,
       "P2": 0,
@@ -218,12 +248,18 @@
       "P1": 0,
       "P2": 0,
       "P3": 0
+    },
+    "audit:mutation": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
     }
   },
   "findings": [],
   "summary": {
-    "gates": 36,
-    "passing": 36,
+    "gates": 42,
+    "passing": 42,
     "total_findings": 0
   }
 }

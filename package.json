@@ -90,7 +90,7 @@
     "i18n:all": "pnpm i18n:audit && pnpm i18n:contract:test",
     "release:gate": "pnpm release-gate:selftest && node scripts/run-all-audits.mjs",
     "release-gate:selftest": "node --test scripts/release-gate/__tests__/release-gate.test.mjs",
-    "release:gate:meta": "node --test \"scripts/__tests__/*.test.mjs\" \"scripts/ci/__tests__/write-kubeconfig.test.mjs\"",
+    "release:gate:meta": "node --test \"scripts/__tests__/*.test.mjs\" \"scripts/ci/__tests__/write-kubeconfig.test.mjs\" \"scripts/smoke/__tests__/smoke-app-links.test.mjs\"",
     "audit:mutation": "node --test scripts/__tests__/auditor-mutation.test.mjs",
     "agent:eval:gate": "node scripts/ci/agent-eval-gate.mjs",
     "readiness:report": "node scripts/ci/generate-readiness-report.mjs",

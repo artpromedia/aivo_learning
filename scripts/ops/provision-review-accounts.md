@@ -12,7 +12,11 @@ No real learner data is involved and nothing outside that tenant is touched.
 | `testparent@aivolearning.com` | PARENT (family owner) | email + `REVIEW_PASSWORD` |
 | `testteacher@aivolearning.com` | TEACHER | email + `REVIEW_PASSWORD` |
 | `testtherapist@aivolearning.com` | THERAPIST | email + `REVIEW_PASSWORD` |
+| `testcaregiver@aivolearning.com` | CAREGIVER | email + `REVIEW_PASSWORD` |
 | “Alex Review” | LEARNER | profile pick under the parent + `REVIEW_LEARNER_PIN` (server-verified via `POST /api/auth/pin-login`) |
+
+All five platform review roles (parent, teacher, therapist, caregiver,
+learner-via-PIN) exist after one run.
 
 Access wiring uses the platform's real model:
 
@@ -23,6 +27,10 @@ Access wiring uses the platform's real model:
   accept-invite flow writes — plus an explicit `learner_access_grants`
   row (preset `therapist.clinical_full`, 16 permission rows) so clinical
   therapist surfaces pass the deny-by-default policy resolver;
+- caregiver visibility via an **ACCEPTED** `learner_caregivers` row (the
+  parent caregiver-invite auto-accept shape) plus a
+  `learner_access_grants` row (relationship `caregiver`, preset
+  `caregiver.full_support`, 23 permission rows);
 - Premium entitlement on both reads of
   `@aivo/entitlement-runtime` `loadLearnerPlan`: an `active`
   `learner_plan_assignments` row (`plan_id = premium`) and an ACTIVE
@@ -30,8 +38,8 @@ Access wiring uses the platform's real model:
   no Stripe objects behind it — reviewers get every feature, but the
   billing screen will show no card/invoices).
 
-All adult emails are marked verified; MFA is off (PARENT/TEACHER/THERAPIST
-are not MFA-forced roles). Password hashing mirrors identity-svc
+All adult emails are marked verified; MFA is off (PARENT/TEACHER/THERAPIST/
+CAREGIVER are not MFA-forced roles, and the review tenant does not force MFA). Password hashing mirrors identity-svc
 (`argon2.hash` → argon2id); the PIN mirrors `setLearnerPin`
 (`argon2.hash(pin, { type: argon2id })`).
 

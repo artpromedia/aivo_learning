@@ -28,6 +28,24 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MOBILE_APP_JSON = path.resolve(__dirname, "../../../..", "mobile", "app.json");
+const STORE_CONTRACT_SRC = path.resolve(
+  __dirname,
+  "../../../../..",
+  "packages",
+  "mobile-store-contract",
+  "src",
+  "index.ts",
+);
+
+/** Parse an `export const NAME = "value"` literal out of the canonical
+ * registry source — apps/web does not depend on @aivo/mobile-store-contract,
+ * so the lock reads the source from disk (same pattern as MOBILE_APP_JSON). */
+function contractConst(name: string): string {
+  const src = readFileSync(STORE_CONTRACT_SRC, "utf8");
+  const m = src.match(new RegExp(`^export const ${name} = "([^"]+)"`, "m"));
+  if (!m) throw new Error(`cannot parse ${name} from ${STORE_CONTRACT_SRC}`);
+  return m[1];
+}
 
 type AasaComponent = { "/": string; exclude?: boolean };
 type AasaBody = {
@@ -158,5 +176,50 @@ describe("cross-artifact parity with apps/mobile/app.json", () => {
     expect(appJson.expo.android.package).toBe(ANDROID_PACKAGE);
     expect(appJson.expo.ios.bundleIdentifier).toBe(IOS_BUNDLE_ID);
     expect(appJson.expo.ios.associatedDomains).toContain("applinks:app.aivolearning.com");
+  });
+});
+
+/**
+ * Store-submission readiness checks (WS8/WS9). What the routes serve once the
+ * two operator env vars are provisioned must be EXACTLY what the canonical
+ * registry (@aivo/mobile-store-contract) declares — the same shapes the live
+ * smoke gate (scripts/smoke/smoke-host-routing.sh app-links section) and the
+ * staging journey (e2e/tests/staging/app-links.spec.ts) assert against the
+ * deployed environment.
+ */
+describe("store-submission readiness (contract-locked)", () => {
+  const SHA256_FINGERPRINT_RE = /^[0-9A-F]{2}(:[0-9A-F]{2}){31}$/;
+
+  it("web identity constants equal the canonical mobile-store-contract values", () => {
+    expect(IOS_BUNDLE_ID).toBe(contractConst("IOS_BUNDLE_IDENTIFIER"));
+    expect(ANDROID_PACKAGE).toBe(contractConst("ANDROID_PACKAGE_NAME"));
+  });
+
+  it("with NEXT_PUBLIC_APPLE_TEAM_ID set, every served appID is exactly TEAMID.<contract iOS bundle id>", async () => {
+    const teamId = "TEAM1234XY";
+    vi.stubEnv("NEXT_PUBLIC_APPLE_TEAM_ID", teamId);
+    const body = (await (await getAasa()).json()) as AasaBody;
+    const expected = `${teamId}.${contractConst("IOS_BUNDLE_IDENTIFIER")}`;
+    for (const detail of body.applinks.details) {
+      expect(detail.appIDs).toEqual([expected]);
+    }
+    expect(body.webcredentials.apps).toEqual([expected]);
+    expect(body.warning).toBeUndefined();
+  });
+
+  it("with ANDROID_SIGNING_FINGERPRINTS set, every served fingerprint parses as colon-hex-32 SHA-256", async () => {
+    const fp1 =
+      "14:6D:E9:83:C5:73:06:50:D8:EE:B9:95:2F:34:FC:64:16:A0:83:42:E6:1D:BE:A8:8A:04:96:B2:3F:CF:44:E5";
+    const fp2 =
+      "aa:bb:cc:dd:ee:ff:00:11:22:33:44:55:66:77:88:99:aa:bb:cc:dd:ee:ff:00:11:22:33:44:55:66:77:88:99";
+    vi.stubEnv("ANDROID_SIGNING_FINGERPRINTS", `${fp1},${fp2}`);
+    const body = (await (await getAssetLinks()).json()) as Array<{
+      target: { package_name: string; sha256_cert_fingerprints: string[] };
+    }>;
+    expect(body[0].target.package_name).toBe(contractConst("ANDROID_PACKAGE_NAME"));
+    expect(body[0].target.sha256_cert_fingerprints).toHaveLength(2);
+    for (const fp of body[0].target.sha256_cert_fingerprints) {
+      expect(fp).toMatch(SHA256_FINGERPRINT_RE);
+    }
   });
 });

@@ -10,12 +10,16 @@
  *   - testtherapist@aivolearning.com  THERAPIST  (ACCEPTED parent-invited link
  *                                                 + explicit clinical-full
  *                                                 access grant)
- *   - one learner "Alex Review" that all three adults can reach through the
+ *   - testcaregiver@aivolearning.com  CAREGIVER  (ACCEPTED parent-invited link
+ *                                                 + caregiver.full_support
+ *                                                 access grant)
+ *   - one learner "Alex Review" that all four adults can reach through the
  *     platform's real access model (learners.parent_id for the parent;
- *     learner_teachers / learner_therapists ACCEPTED rows — exactly what the
- *     collaboration accept-invite flow writes — for teacher and therapist,
- *     plus a learner_access_grants row mirroring an accepted
- *     therapist.clinical_full invitation)
+ *     learner_teachers / learner_therapists / learner_caregivers ACCEPTED
+ *     rows — exactly what the collaboration accept-invite flow writes — for
+ *     teacher, therapist and caregiver, plus learner_access_grants rows
+ *     mirroring accepted therapist.clinical_full and caregiver.full_support
+ *     invitations)
  *   - Premium entitlement on both surfaces the entitlement runtime reads
  *     (packages/entitlement-runtime/src/learner-plan.ts): an active
  *     learner_plan_assignments row (planId=premium) and an ACTIVE tenant
@@ -39,7 +43,7 @@
  *                       across tenants tables directly, and RLS policies on
  *                       app_runtime would hide/deny the rows.
  *   REVIEW_PASSWORD     (required, >= 12 chars, no default) one shared
- *                       password for the three adult accounts. Hashed with
+ *                       password for the four adult accounts. Hashed with
  *                       argon2 exactly as identity-svc hashPassword does
  *                       (argon2.hash defaults → argon2id), verified by
  *                       identity-svc verifyPassword (argon2.verify).
@@ -87,6 +91,7 @@ const ADULTS = [
   { email: "testparent@aivolearning.com", name: "Test Parent", role: "PARENT" },
   { email: "testteacher@aivolearning.com", name: "Test Teacher", role: "TEACHER" },
   { email: "testtherapist@aivolearning.com", name: "Test Therapist", role: "THERAPIST" },
+  { email: "testcaregiver@aivolearning.com", name: "Test Caregiver", role: "CAREGIVER" },
 ] as const;
 
 // ── env validation (fail fast, never print secret values) ───────────────────
@@ -157,6 +162,14 @@ function clinicalFullPermissions(): Array<{ key: string; sensitive: string | nul
     (p) =>
       p.presets?.includes("therapist.clinical_full") &&
       p.validFor.includes("parent_invited_therapist"),
+  ).map((p) => ({ key: p.key, sensitive: p.sensitive ?? null }));
+}
+
+/** Permission set an accepted `caregiver.full_support` invitation materializes
+ *  (same accept flow), restricted to keys valid for the caregiver relationship. */
+function caregiverFullSupportPermissions(): Array<{ key: string; sensitive: string | null }> {
+  return LEARNER_PERMISSIONS.filter(
+    (p) => p.presets?.includes("caregiver.full_support") && p.validFor.includes("caregiver"),
   ).map((p) => ({ key: p.key, sensitive: p.sensitive ?? null }));
 }
 
@@ -272,10 +285,10 @@ async function main(): Promise<void> {
       record("tenant", tenantId, `${TENANT_NAME} (B2C_FAMILY)`, "unchanged");
     }
 
-    // 2) The three adult accounts.
+    // 2) The four adult accounts (parent, teacher, therapist, caregiver).
     const adults: Row[] = [];
     for (const spec of ADULTS) adults.push(await upsertAdult(sql, tenantId, spec));
-    const [parentU, teacherU, therapistU] = adults;
+    const [parentU, teacherU, therapistU, caregiverU] = adults;
 
     // 3) Learner user + learners row (looked up via the parent, like the
     //    B2C one-learner-per-parent model in identity-svc users.ts).
@@ -484,6 +497,92 @@ async function main(): Promise<void> {
       record("access_grant_permissions", grantId, `${perms.length} permission keys`, "unchanged");
     }
 
+    // 6c) Caregiver access — ACCEPTED learner_caregivers row (the exact shape
+    //     the parent caregiver-invite auto-accept path writes in family-svc
+    //     collaboration.ts; read by family-svc auth.ts + lib/policy.ts).
+    const caregiverLink = await sql`
+      SELECT id, status FROM learner_caregivers
+      WHERE learner_id = ${learner.id} AND caregiver_email = ${ADULTS[3].email}`;
+    if (caregiverLink.length === 0) {
+      const [cl] = await sql`
+        INSERT INTO learner_caregivers (tenant_id, learner_id, caregiver_email, caregiver_user_id,
+                                        invited_by, relationship, status, source, permissions,
+                                        counts_toward_plan, plan_id_at_creation, accepted_at)
+        VALUES (${tenantId}, ${learner.id}, ${ADULTS[3].email}, ${caregiverU.id},
+                ${parentU.id}, 'Grandparent', 'ACCEPTED', 'parent_invited',
+                ${["read_summary", "submit_observations"] as any}::jsonb,
+                true, ${PLAN_ID}, now())
+        RETURNING id`;
+      record("learner_caregivers", cl.id, "caregiver link ACCEPTED", "created");
+    } else {
+      await sql`
+        UPDATE learner_caregivers
+        SET caregiver_user_id = ${caregiverU.id}, status = 'ACCEPTED',
+            accepted_at = COALESCE(accepted_at, now()), suspended_at = NULL,
+            revoked_at = NULL, updated_at = now()
+        WHERE id = ${caregiverLink[0].id}`;
+      record(
+        "learner_caregivers",
+        caregiverLink[0].id,
+        "caregiver link ACCEPTED",
+        caregiverLink[0].status === "ACCEPTED" ? "unchanged" : "updated",
+      );
+    }
+
+    // 6d) …plus an ACCEPTED learner_access_grants row with the
+    //     caregiver.full_support preset (relationship `caregiver`), so
+    //     caregiver surfaces pass the deny-by-default policy resolver.
+    const cgPerms = caregiverFullSupportPermissions();
+    const cgGrantRows = await sql`
+      SELECT id, status FROM learner_access_grants
+      WHERE user_id = ${caregiverU.id} AND learner_id = ${learner.id}
+        AND relationship = 'caregiver' AND invitation_source = 'parent_invited'
+        AND status IN ('PENDING','ACCEPTED','SUSPENDED')`;
+    let cgGrantId: string;
+    if (cgGrantRows.length === 0) {
+      const [g] = await sql`
+        INSERT INTO learner_access_grants (tenant_id, learner_id, granted_by, user_id,
+                                           relationship, invitation_source, status, preset, effective_at)
+        VALUES (${tenantId}, ${learner.id}, ${parentU.id}, ${caregiverU.id},
+                'caregiver', 'parent_invited', 'ACCEPTED',
+                'caregiver.full_support', now())
+        RETURNING id`;
+      cgGrantId = g.id;
+      await sql`
+        INSERT INTO relationship_status_history (tenant_id, grant_id, from_status, to_status, actor_user_id)
+        VALUES (${tenantId}, ${cgGrantId}, 'PENDING', 'ACCEPTED', ${caregiverU.id})`;
+      record("learner_access_grants", cgGrantId, "caregiver grant ACCEPTED (full_support)", "created");
+    } else {
+      cgGrantId = cgGrantRows[0].id;
+      await sql`
+        UPDATE learner_access_grants
+        SET status = 'ACCEPTED', preset = 'caregiver.full_support', suspended_at = NULL,
+            revoked_at = NULL, updated_at = now()
+        WHERE id = ${cgGrantId}`;
+      record(
+        "learner_access_grants",
+        cgGrantId,
+        "caregiver grant ACCEPTED (full_support)",
+        cgGrantRows[0].status === "ACCEPTED" ? "unchanged" : "updated",
+      );
+    }
+    // Refresh caregiver permission rows (same delete + insert convergence).
+    const existingCgPerms = await sql`
+      SELECT permission_key FROM access_grant_permissions WHERE grant_id = ${cgGrantId}`;
+    const cgWant = cgPerms.map((p) => p.key).sort();
+    const cgHave = existingCgPerms.map((r: Row) => r.permission_key).sort();
+    if (cgWant.length !== cgHave.length || cgWant.some((k, i) => k !== cgHave[i])) {
+      await sql`DELETE FROM access_grant_permissions WHERE grant_id = ${cgGrantId}`;
+      for (const p of cgPerms) {
+        await sql`
+          INSERT INTO access_grant_permissions (grant_id, permission_key, sensitive_category, granted_by)
+          VALUES (${cgGrantId}, ${p.key}, ${p.sensitive}, ${parentU.id})`;
+      }
+      record("access_grant_permissions", cgGrantId, `${cgPerms.length} permission keys (caregiver)`, cgHave.length ? "updated" : "created");
+    } else {
+      record("access_grant_permissions", cgGrantId, `${cgPerms.length} permission keys (caregiver)`, "unchanged");
+    }
+
     // 7) Premium entitlement — BOTH reads of the shared resolver
     //    (@aivo/entitlement-runtime loadLearnerPlan):
     //    (a) tenant subscriptions row (fallback path + b2c invite entitlement),
@@ -550,12 +649,12 @@ async function main(): Promise<void> {
       );
     }
 
-    return { tenantId, parentU, teacherU, therapistU, learner, subscriptionId };
+    return { tenantId, parentU, teacherU, therapistU, caregiverU, learner, subscriptionId };
   });
 
   // ── post-commit verification (fail nonzero on ANY inconsistency) ───────────
   const problems: string[] = [];
-  const { tenantId, parentU, teacherU, therapistU, learner } = result as Row;
+  const { tenantId, parentU, teacherU, therapistU, caregiverU, learner } = result as Row;
 
   for (const spec of ADULTS) {
     const [u] = await sql`
@@ -605,6 +704,21 @@ async function main(): Promise<void> {
   if (grantSees.length === 0 || grantSees[0].perms < 1) {
     problems.push("therapist learner_access_grants ACCEPTED row (with permissions) missing");
   }
+  const caregiverSees = await sql`
+    SELECT learner_id FROM learner_caregivers
+    WHERE caregiver_user_id = ${caregiverU.id} AND status = 'ACCEPTED'`;
+  if (!caregiverSees.some((r: Row) => r.learner_id === learner.id)) {
+    problems.push("caregiver query (learner_caregivers ACCEPTED) does not resolve the learner");
+  }
+  const cgGrantSees = await sql`
+    SELECT g.id, count(p.id)::int AS perms
+    FROM learner_access_grants g
+    LEFT JOIN access_grant_permissions p ON p.grant_id = g.id
+    WHERE g.user_id = ${caregiverU.id} AND g.learner_id = ${learner.id} AND g.status = 'ACCEPTED'
+    GROUP BY g.id`;
+  if (cgGrantSees.length === 0 || cgGrantSees[0].perms < 1) {
+    problems.push("caregiver learner_access_grants ACCEPTED row (with permissions) missing");
+  }
 
   // Entitlement exactly as @aivo/entitlement-runtime loadLearnerPlan reads it.
   const [asg] = await sql`
@@ -636,6 +750,7 @@ async function main(): Promise<void> {
     { account: ADULTS[0].email, role: "PARENT", how: "email + REVIEW_PASSWORD", id: parentU.id },
     { account: ADULTS[1].email, role: "TEACHER", how: "email + REVIEW_PASSWORD", id: teacherU.id },
     { account: ADULTS[2].email, role: "THERAPIST", how: "email + REVIEW_PASSWORD", id: therapistU.id },
+    { account: ADULTS[3].email, role: "CAREGIVER", how: "email + REVIEW_PASSWORD", id: caregiverU.id },
     {
       account: `${LEARNER_NAME} (learner)`,
       role: "LEARNER",

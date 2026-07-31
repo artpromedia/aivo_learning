@@ -36,3 +36,7 @@ export async function finishTransaction(
 ): Promise<IapResult<true>> {
   return unsupported();
 }
+
+export async function showManageSubscriptions(): Promise<IapResult<true>> {
+  return unsupported();
+}

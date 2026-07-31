@@ -1,0 +1,49 @@
+/**
+ * Mobile-local mirror of @aivo/mobile-store-contract (the canonical typed
+ * store-identity registry in packages/mobile-store-contract/src/index.ts).
+ *
+ * WHY A MIRROR EXISTS (documented, deliberate): apps/mobile resolves
+ * workspace packages through explicit Metro/babel aliases in babel.config.js,
+ * and @aivo/mobile-store-contract is NOT aliased there (babel.config.js is
+ * owned by the toolchain wave and frozen). Rather than silently duplicating
+ * ids in every screen (the pre-wave-2 state: three APPLE_SKU copies), this is
+ * the ONE mobile-side copy, and it is DRIFT-LOCKED: the node:test contract
+ * test src/__tests__/store-identity.test.ts parses the package source and
+ * fails the build if any literal here diverges from the registry. This is the
+ * accepted RN pattern for un-aliased workspace constants.
+ *
+ * Never edit these values here first — change @aivo/mobile-store-contract and
+ * let the drift-lock test force this file to follow.
+ */
+
+/** Canonical Android applicationId (Play Console package). */
+export const ANDROID_PACKAGE_NAME = "com.aivo.mobile" as const;
+
+/**
+ * Apple StoreKit product ids for the self-serve plans — must match the
+ * server's APPLE_PRODUCT_TO_PLAN registry (billing-svc lib/apple.ts) and App
+ * Store Connect.
+ */
+export const APPLE_SKU: Record<"pro" | "premium", string> = {
+  pro: "aivo.pro.monthly",
+  premium: "aivo.premium.monthly",
+};
+
+/**
+ * Google Play subscription product ids — must match the server's Google
+ * product registry (billing-svc lib/google.ts) and the Play Console.
+ */
+export const GOOGLE_SKU: Record<"pro" | "premium", string> = {
+  pro: "aivo.pro.monthly",
+  premium: "aivo.premium.monthly",
+};
+
+/** The shared Play base plan id both subscription products use. */
+export const GOOGLE_BASE_PLAN_ID = "monthly" as const;
+
+/** Reverse lookup: Play product id → plan id (null = not one of ours). */
+export function planForGoogleSku(sku: string): "pro" | "premium" | null {
+  if (sku === GOOGLE_SKU.pro) return "pro";
+  if (sku === GOOGLE_SKU.premium) return "premium";
+  return null;
+}

@@ -67,8 +67,56 @@ const imageDigests = process.env.RELEASE_IMAGE_DIGESTS || null;
 const stagingUrl = process.env.STAGING_DEPLOY_URL || null;
 const iosBuildId = process.env.IOS_BUILD_ID || null;
 const androidBuildId = process.env.ANDROID_BUILD_ID || null;
-const iosStoreId = process.env.IOS_STORE_SUBMISSION_ID || null;
-const androidStoreId = process.env.ANDROID_STORE_SUBMISSION_ID || null;
+// Submission IDs: IOS_SUBMISSION_ID/ANDROID_SUBMISSION_ID are the canonical
+// names; the legacy *_STORE_SUBMISSION_ID names remain accepted.
+const iosStoreId = process.env.IOS_SUBMISSION_ID || process.env.IOS_STORE_SUBMISSION_ID || null;
+const androidStoreId =
+  process.env.ANDROID_SUBMISSION_ID || process.env.ANDROID_STORE_SUBMISSION_ID || null;
+
+// Mobile release evidence (mobile-release-evidence.json — produced by
+// scripts/ci/assert-eas-release.mjs, uploaded by mobile-release.yml). Read
+// only when MOBILE_RELEASE_EVIDENCE points at the downloaded artifact; a
+// missing/unreadable file stays "pending live run", never fabricated.
+const mobileEvidencePath = process.env.MOBILE_RELEASE_EVIDENCE || null;
+let mobileEvidence = null;
+if (mobileEvidencePath) {
+  try {
+    mobileEvidence = JSON.parse(readFileSync(resolve(mobileEvidencePath), "utf8"));
+  } catch (err) {
+    console.error(
+      `MOBILE_RELEASE_EVIDENCE=${mobileEvidencePath} could not be read/parsed (${err.message}); reporting as pending.`,
+    );
+    mobileEvidence = null;
+  }
+}
+
+// Store declarations checklist (docs/release/store-submission-checklist.md):
+// count the machine-readable statuses out of its markdown tables. A cell must
+// EQUAL one of the status words — prose mentions never count. Pending /
+// blocker counts are surfaced as such, never as passes.
+const CHECKLIST_PATH = "docs/release/store-submission-checklist.md";
+const CHECKLIST_STATUSES = ["DERIVED", "PENDING-OPERATOR", "BLOCKER"];
+function readChecklistCounts() {
+  let text;
+  try {
+    text = readFileSync(join(ROOT, CHECKLIST_PATH), "utf8");
+  } catch {
+    return null;
+  }
+  const counts = Object.fromEntries(CHECKLIST_STATUSES.map((s) => [s, 0]));
+  let total = 0;
+  for (const line of text.split("\n")) {
+    if (!line.trimStart().startsWith("|")) continue;
+    const cells = line.split("|").map((c) => c.trim());
+    const status = cells.find((c) => CHECKLIST_STATUSES.includes(c));
+    if (status) {
+      counts[status] += 1;
+      total += 1;
+    }
+  }
+  return { counts, total };
+}
+const checklist = readChecklistCounts();
 
 const pending = (value) => (value ? `\`${value}\`` : "_pending live run_");
 
@@ -135,6 +183,61 @@ lines.push(`| iOS production build ID | ${pending(iosBuildId)} |`);
 lines.push(`| iOS store submission ID | ${pending(iosStoreId)} |`);
 lines.push(`| Android production build ID | ${pending(androidBuildId)} |`);
 lines.push(`| Android store submission ID | ${pending(androidStoreId)} |`);
+lines.push("");
+
+lines.push("## Mobile release evidence");
+lines.push("");
+if (mobileEvidence) {
+  lines.push(
+    `Source: \`${mobileEvidencePath}\` (mobile-release-evidence artifact from mobile-release.yml).`,
+  );
+  lines.push("");
+  lines.push(`- track: \`${mobileEvidence.track ?? "?"}\` / version: \`${mobileEvidence.version ?? "?"}\``);
+  lines.push(`- generatedAt: \`${mobileEvidence.generatedAt ?? "?"}\``);
+  lines.push(`- result: **${mobileEvidence.result ?? "?"}**`);
+  const builds = Array.isArray(mobileEvidence.builds) ? mobileEvidence.builds : [];
+  if (builds.length > 0) {
+    lines.push("");
+    lines.push("| Platform | Build ID | Status | App version | Artifact |");
+    lines.push("|---|---|---|---|---|");
+    for (const b of builds) {
+      lines.push(
+        `| ${b.platform ?? "?"} | \`${b.buildId ?? "?"}\` | ${b.status ?? "?"} | ${b.appVersion ?? "?"} (${b.appBuildVersion ?? "?"}) | ${b.artifactUrl ? "yes" : "missing"} |`,
+      );
+    }
+  }
+  const problems = Array.isArray(mobileEvidence.problems) ? mobileEvidence.problems : [];
+  if (problems.length > 0 || mobileEvidence.result !== "PASS") {
+    lines.push("");
+    lines.push(`**Evidence problems (${problems.length}) — this is NOT a passing mobile release:**`);
+    for (const p of problems) lines.push(`- ${p}`);
+  }
+} else {
+  lines.push("_pending live run_ — set `MOBILE_RELEASE_EVIDENCE=<path to");
+  lines.push("mobile-release-evidence.json>` (artifact of `mobile-release.yml`, produced by");
+  lines.push("`scripts/ci/assert-eas-release.mjs`) to bind the EAS build/submit evidence here.");
+}
+lines.push("");
+
+lines.push("## Store declarations (console-only submission items)");
+lines.push("");
+lines.push(`Source of record: \`${CHECKLIST_PATH}\` (see also docs/mobile-app/21-store-review-package.md).`);
+lines.push("");
+if (checklist && checklist.total > 0) {
+  lines.push("| Status | Count | Meaning |");
+  lines.push("|---|---|---|");
+  lines.push(`| DERIVED | ${checklist.counts["DERIVED"]} | value derived from the repo (cited in the checklist) |`);
+  lines.push(`| PENDING-OPERATOR | ${checklist.counts["PENDING-OPERATOR"]} | console/provisioning action still required — NOT a pass |`);
+  lines.push(`| BLOCKER | ${checklist.counts["BLOCKER"]} | repo-verified gap blocking honest submission |`);
+  lines.push("");
+  const open = checklist.counts["PENDING-OPERATOR"] + checklist.counts["BLOCKER"];
+  lines.push(
+    `**${open} of ${checklist.total} checklist items are still open (${checklist.counts["PENDING-OPERATOR"]} operator actions, ${checklist.counts["BLOCKER"]} blockers).** ` +
+      "Store submission is not complete until every PENDING-OPERATOR row is executed in the console and every BLOCKER is resolved.",
+  );
+} else {
+  lines.push(`_Checklist not found or empty at \`${CHECKLIST_PATH}\` — store-declaration readiness cannot be assessed._`);
+}
 lines.push("");
 
 lines.push("## Reproduction commands");
