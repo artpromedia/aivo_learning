@@ -20,6 +20,8 @@ export const gradeCategories = pgTable(
     weight: real("weight").notNull().default(1),
     sortOrder: integer("sort_order").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
+    /** Version token for If-Match optimistic concurrency (0190). */
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (t) => [index("idx_grade_categories_teacher").on(t.tenantId, t.teacherUserId)],
 );
