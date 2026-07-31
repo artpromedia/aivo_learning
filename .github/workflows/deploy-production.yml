@@ -369,6 +369,7 @@ jobs:
             echo "### Mobile store-release evidence: VERIFIED"
             echo ""
             echo "- manifest commit: ${mcommit}"
+            # shellcheck disable=SC2016  # ${mr.*} below are JS template literals inside node -e — they must NOT shell-expand
             node -e '
               const mr = require("./release/release-manifest.json").mobileRelease;
               console.log(`- iOS build: ${mr.iosBuildId} (submission ${mr.iosSubmissionId})`);

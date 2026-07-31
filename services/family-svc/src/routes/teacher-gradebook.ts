@@ -12,7 +12,7 @@ import {
 import { authenticateRequest, isUuid, verifyLearnerAccess } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { ifMatchToken, versionOf } from "./teacher-quizzes.js";
-import { getLearnersByLearnerIdGradebookSchema } from "./schemas.js";
+import { getLearnersByLearnerIdGradebookSchema, getTeacherGradePolicySchema } from "./schemas.js";
 
 /** Standard +/- letter scale from a 0–100 percentage. */
 function letterGrade(pct: number): string {
@@ -103,7 +103,7 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
    * requires the weights to sum to 100. The shape leaves room for a future
    * percent_100 tenant policy without a client change.
    */
-  app.get("/api/family/teacher/grade-policy", async (request, reply) => {
+  app.get("/api/family/teacher/grade-policy", { schema: getTeacherGradePolicySchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     return { weightMode: "relative", source: "default" };

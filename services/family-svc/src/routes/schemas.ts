@@ -1714,3 +1714,71 @@ export const listAssignableCurriculumLearnersSchema = {
   summary: "GET /api/teacher/curriculum/assignable-learners",
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
 } as const;
+
+// ---------------------------------------------------------------------------
+// Teacher gradebook policy + quiz deletion impact (web parity, boards 1b/1c).
+// Typed response envelopes: both payloads are small, fully known shapes the
+// web gate dialogs render verbatim — no passthrough needed.
+// ---------------------------------------------------------------------------
+
+export const getTeacherGradePolicySchema = {
+  tags: ["Family"],
+  operationId: "getTeacherGradePolicy",
+  summary: "GET /api/family/teacher/grade-policy",
+  response: {
+    200: {
+      type: "object",
+      required: ["weightMode", "source"],
+      additionalProperties: true,
+      properties: {
+        weightMode: { type: "string", enum: ["relative", "percent_100"] },
+        source: { type: "string" },
+      },
+    },
+    401: errorResponse,
+  },
+} as const;
+
+const quizIdParams = {
+  type: "object",
+  required: ["id"],
+  additionalProperties: true,
+  properties: { id: { type: "string" } },
+} as const;
+
+export const getTeacherQuizImpactSchema = {
+  tags: ["Family"],
+  operationId: "getTeacherQuizImpact",
+  summary: "GET /api/family/teacher/quizzes/:id/impact",
+  params: quizIdParams,
+  response: {
+    200: {
+      type: "object",
+      required: [
+        "canDelete",
+        "status",
+        "questionCount",
+        "submissionCount",
+        "learnerCount",
+        "shareLinkActive",
+        "updatedAt",
+        "version",
+      ],
+      additionalProperties: true,
+      properties: {
+        canDelete: { type: "boolean" },
+        reason: { type: "string", enum: ["published"] },
+        status: { type: "string" },
+        questionCount: { type: "integer", minimum: 0 },
+        submissionCount: { type: "integer", minimum: 0 },
+        learnerCount: { type: "integer", minimum: 0 },
+        shareLinkActive: { type: "boolean" },
+        updatedAt: { type: "string" },
+        version: { type: "string" },
+      },
+    },
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;

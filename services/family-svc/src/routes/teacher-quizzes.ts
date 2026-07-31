@@ -12,7 +12,7 @@ import {
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyTeacherAccess, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
-import { getLearnerQuizzesSchema } from "./schemas.js";
+import { getLearnerQuizzesSchema, getTeacherQuizImpactSchema } from "./schemas.js";
 
 const QUESTION_TYPES = new Set(["multiple_choice", "true_false", "short_answer"]);
 
@@ -160,7 +160,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
    * `linkedAssignmentCount` are NOT in the payload — omitting a count is
    * honest; fabricating a zero is not.
    */
-  app.get("/api/family/teacher/quizzes/:id/impact", async (request, reply) => {
+  app.get("/api/family/teacher/quizzes/:id/impact", { schema: getTeacherQuizImpactSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!isTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });

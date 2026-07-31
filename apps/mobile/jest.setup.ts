@@ -8,6 +8,13 @@
 // @testing-library/react-native v13+ registers its Jest matchers automatically
 // on import — the old `extend-expect` entry point no longer exists.
 
+// Cold CI runners take >1s (RNTL's default waitFor timeout) to settle the
+// first async fixture load of a heavy screen (proven by the assessment-gate
+// suite flaking on ubuntu runners while green locally). Raise the ceiling —
+// assertions stay exactly as strict; only the patience changes.
+import { configure } from "@testing-library/react-native";
+configure({ asyncUtilTimeout: 10_000 });
+
 jest.mock("expo-secure-store", () => ({
   getItemAsync: jest.fn(async () => null),
   setItemAsync: jest.fn(async () => undefined),
