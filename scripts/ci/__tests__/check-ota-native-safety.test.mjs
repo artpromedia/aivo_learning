@@ -47,6 +47,8 @@ test("classifyPath: native-affecting paths and OTA-safe paths", () => {
     "apps/mobile/app.config.ts",
     "apps/mobile/eas.json",
     "apps/mobile/plugins/withLessonLock.js",
+    "apps/mobile/modules/lesson-lock/android/src/main/java/com/aivo/lessonlock/LessonLockModule.kt",
+    "apps/mobile/patches/some-native-dep+1.0.0.patch",
     "apps/mobile/android/build.gradle",
     "apps/mobile/ios/Podfile",
   ]) {

@@ -4,6 +4,15 @@ How `https://app.aivolearning.com/...` links open the mobile app, where the
 association files are served from, which env vars they read, and how to verify
 and rotate them in production.
 
+Identity note: the iOS bundle id (`com.aivolearning.aivo`) and Android package
+(`com.aivo.mobile`) are **deliberately different** and are owned by
+`packages/mobile-store-contract`. Every surface in this document (app.json,
+`app-links.ts`, AASA appID, assetlinks package_name) is locked to the contract
+by the release-blocking audit `pnpm mobile:store-identity` in addition to the
+vitest parity suite. All Apple-facing identities (AASA appID, StoreKit
+`APPLE_BUNDLE_ID`, APNs `APNS_BUNDLE_ID` topic) use the iOS id — never the
+Android package.
+
 ## The three artifacts
 
 | Artifact | Lives in | Serves |

@@ -72,6 +72,13 @@ export type FamilyAuditEventType =
   | "LEARNER_ENROLLED"
   | "GRADE_RECORDED"
   | "QUIZ_SUBMITTED"
+  // Teacher-authored instruction records (web parity wave): quiz + gradebook
+  // CRUD is audited with field names / counts only — never learner content.
+  | "QUIZ_UPDATED"
+  | "QUIZ_DELETED"
+  | "GRADE_CATEGORY_UPDATED"
+  | "GRADE_CATEGORY_DELETED"
+  | "GRADE_ASSIGNMENT_UPDATED"
   // Sprint C-12 (ADR 0042) — FERPA cross-role read of a child's profile.
   | "CHILD_PROFILE_DISCLOSED"
   // Parent-issued guardian/co-parent invite (the per-parent shortcut surfaced

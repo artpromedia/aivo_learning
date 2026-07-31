@@ -20,20 +20,33 @@
 //   - with --scorecard: sha256(file) != agentCertification.scorecardSha256,
 //     or the scorecard's gitSha != manifest commit
 //   - with --evidence-manifest: sha256(file) != evidenceManifestSha256
+//   - with --require-mobile-evidence (production promotion gate): FAIL when
+//     manifest.mobileRelease is missing, its gitSha != manifest commit, the
+//     bundle id / Android package differ from packages/mobile-store-contract,
+//     the profile is not "production", any buildId/submissionId is empty, or
+//     submitMode != "exact-id" (a --latest submission never verifies). With
+//     --mobile-evidence <path>: additionally sha256(file) must equal
+//     mobileRelease.evidenceSha256, the evidence must be result=PASS, carry
+//     the same ids, and (with --max-age-hours N) be newer than N hours.
 //
 // Inputs (env or argv):
 //   --manifest <path>          (or env MANIFEST; default release/release-manifest.json)
 //   --components-json <path>   (default ci/components.json)
 //   --scorecard <path>         optional: sealed scorecard file to hash-bind
 //   --evidence-manifest <path> optional: evidence manifest file to hash-bind
+//   --require-mobile-evidence  flag: enforce the mobileRelease binding
+//   --mobile-evidence <path>   optional: evidence file to hash-bind
+//   --max-age-hours <n>        optional: reject evidence older than n hours
 //
-// Pure Node, no external deps.
+// Pure Node, no external deps (the store contract is parsed from source via
+// scripts/check-mobile-store-identity.mjs — values are never restated here).
 // =============================================================================
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadStoreContract } from "../check-mobile-store-identity.mjs";
 
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
@@ -275,6 +288,119 @@ function main() {
     }
   }
 
+  // --- mobile store-release evidence (production promotion gate) ------------
+  const requireMobile = Boolean(args["require-mobile-evidence"]);
+  const mobileEvidenceArg =
+    typeof args["mobile-evidence"] === "string" ? args["mobile-evidence"] : null;
+  const maxAgeHours =
+    typeof args["max-age-hours"] === "string" ? Number(args["max-age-hours"]) : null;
+  if (requireMobile) {
+    const mr = manifest.mobileRelease;
+    if (!mr || typeof mr !== "object" || Array.isArray(mr)) {
+      errors.push(
+        "manifest.mobileRelease is missing — production promotion requires bound mobile store-release evidence (run Mobile Release first and rebuild the manifest with --mobile-evidence, or dispatch with require_mobile=false + a recorded reason for an emergency non-store promotion)"
+      );
+    } else {
+      let contract = null;
+      try {
+        contract = loadStoreContract();
+      } catch (err) {
+        errors.push(`cannot load packages/mobile-store-contract: ${err.message}`);
+      }
+      if (typeof mr.evidenceSha256 !== "string" || !SHA256_HEX_RE.test(mr.evidenceSha256)) {
+        errors.push(`mobileRelease.evidenceSha256 is not a 64-hex sha256: ${JSON.stringify(mr.evidenceSha256)}`);
+      }
+      if (mr.gitSha !== manifest.commit) {
+        errors.push(`mobileRelease.gitSha ${mr.gitSha} != manifest commit ${manifest.commit} — stale/foreign mobile release`);
+      }
+      if (contract && mr.iosBundleId !== contract.iosBundleId) {
+        errors.push(`mobileRelease.iosBundleId ${JSON.stringify(mr.iosBundleId)} != contract ${contract.iosBundleId}`);
+      }
+      if (contract && mr.androidPackage !== contract.androidPackage) {
+        errors.push(`mobileRelease.androidPackage ${JSON.stringify(mr.androidPackage)} != contract ${contract.androidPackage}`);
+      }
+      if (mr.profile !== "production") {
+        errors.push(`mobileRelease.profile is ${JSON.stringify(mr.profile)} — only production-profile builds are store releases`);
+      }
+      if (mr.submitMode !== "exact-id") {
+        errors.push(
+          `mobileRelease.submitMode is ${JSON.stringify(mr.submitMode)} — submissions must be exact-build-id ("--latest" evidence never verifies)`
+        );
+      }
+      for (const field of ["iosBuildId", "androidBuildId", "iosSubmissionId", "androidSubmissionId"]) {
+        if (typeof mr[field] !== "string" || mr[field].trim() === "") {
+          errors.push(`mobileRelease.${field} missing/empty — the store release is incomplete`);
+        }
+      }
+
+      if (mobileEvidenceArg) {
+        let evBytes = null;
+        try {
+          evBytes = readFileSync(mobileEvidenceArg);
+        } catch (err) {
+          errors.push(`cannot read --mobile-evidence ${mobileEvidenceArg}: ${err.message}`);
+        }
+        if (evBytes) {
+          const actual = createHash("sha256").update(evBytes).digest("hex");
+          if (actual !== mr.evidenceSha256) {
+            errors.push(
+              `sha256(--mobile-evidence file) ${actual} != mobileRelease.evidenceSha256 ${mr.evidenceSha256} — the evidence on hand is not the one this manifest binds`
+            );
+          }
+          try {
+            const ev = JSON.parse(evBytes.toString("utf8"));
+            if (ev.result !== "PASS") {
+              errors.push(`--mobile-evidence result is ${JSON.stringify(ev.result)} — only PASS evidence promotes`);
+            }
+            if (ev.gitSha !== manifest.commit) {
+              errors.push(`--mobile-evidence gitSha ${ev.gitSha} != manifest commit ${manifest.commit}`);
+            }
+            if (ev.submitMode !== "exact-id" || ev.usedLatestFlag === true) {
+              errors.push(
+                `--mobile-evidence submitMode=${JSON.stringify(ev.submitMode)} usedLatestFlag=${JSON.stringify(ev.usedLatestFlag)} — exact-build-id submission is required`
+              );
+            }
+            const evBuildId = (platform) =>
+              (Array.isArray(ev.builds) ? ev.builds : []).find((b) => b?.platform === platform)?.buildId ?? null;
+            if (evBuildId("ios") !== mr.iosBuildId) {
+              errors.push(`--mobile-evidence ios buildId ${evBuildId("ios")} != mobileRelease.iosBuildId ${mr.iosBuildId}`);
+            }
+            if (evBuildId("android") !== mr.androidBuildId) {
+              errors.push(
+                `--mobile-evidence android buildId ${evBuildId("android")} != mobileRelease.androidBuildId ${mr.androidBuildId}`
+              );
+            }
+            if (ev.iosSubmissionId !== mr.iosSubmissionId || ev.androidSubmissionId !== mr.androidSubmissionId) {
+              errors.push("--mobile-evidence submission ids do not match the manifest mobileRelease binding");
+            }
+            if (maxAgeHours !== null) {
+              if (!Number.isFinite(maxAgeHours) || maxAgeHours <= 0) {
+                errors.push(`--max-age-hours must be a positive number, got ${JSON.stringify(args["max-age-hours"])}`);
+              } else {
+                const generated = Date.parse(ev.generatedAt ?? "");
+                if (Number.isNaN(generated)) {
+                  errors.push(`--mobile-evidence generatedAt is unparseable: ${JSON.stringify(ev.generatedAt)}`);
+                } else {
+                  const ageHours = (Date.now() - generated) / 3_600_000;
+                  if (ageHours > maxAgeHours) {
+                    errors.push(
+                      `--mobile-evidence is stale: generated ${ev.generatedAt} (${ageHours.toFixed(1)}h ago) exceeds --max-age-hours ${maxAgeHours}`
+                    );
+                  }
+                  if (ageHours < -0.25) {
+                    errors.push(`--mobile-evidence generatedAt ${ev.generatedAt} is in the future — clock/evidence tampering`);
+                  }
+                }
+              }
+            }
+          } catch (err) {
+            errors.push(`--mobile-evidence is not valid JSON: ${err.message}`);
+          }
+        }
+      }
+    }
+  }
+
   // --- summary table ---------------------------------------------------------
   process.stdout.write(`\nRelease manifest: ${resolve(manifestPath)}\n`);
   process.stdout.write(`commit=${manifest.commit || "<none>"} ref=${manifest.ref || "<none>"} runId=${manifest.runId || "<none>"}\n`);
@@ -311,7 +437,9 @@ function main() {
   }
 
   process.stdout.write(
-    `OK: manifest valid (${rows.length} images, all digest-pinned, post-image agent certification bound).\n`
+    `OK: manifest valid (${rows.length} images, all digest-pinned, post-image agent certification bound${
+      requireMobile ? ", mobile store-release evidence bound" : ""
+    }).\n`
   );
 }
 

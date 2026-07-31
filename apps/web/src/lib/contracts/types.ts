@@ -829,15 +829,35 @@ export interface TeacherGradebook {
 }
 
 // Points/letter-grade gradebook (family-svc /api/family/teacher/grade-* + /grades).
-export interface GradeCategory { id: ID; name: string; weight: number; sortOrder?: number }
+export interface GradeCategory {
+  id: ID;
+  name: string;
+  weight: number;
+  sortOrder?: number;
+  /** Version token for If-Match optimistic concurrency (row updated_at, migration 0190). */
+  updatedAt?: ISODate;
+}
 export interface GradeAssignment {
   id: ID;
   title: string;
   categoryId?: ID | null;
   maxPoints: number;
   dueDate?: ISODate | null;
+  /** Existing column, vocabulary published (open) | closed — closed blocks score saving (403 assignment_closed). */
   status: string;
   scoredCount?: number;
+  /** Version token for If-Match optimistic concurrency. */
+  updatedAt?: ISODate;
+}
+/**
+ * Grade weighting policy (family-svc GET /api/family/teacher/grade-policy).
+ * `relative` is the live engine's truth (weights normalised at compute time);
+ * `percent_100` is reserved for a future tenant policy — the client renders
+ * both branches driven by this value, never by a local assumption.
+ */
+export interface GradePolicy {
+  weightMode: "relative" | "percent_100";
+  source: string;
 }
 export interface GradeScoreRow { learnerId: ID; name: string; pointsEarned: number | null; notes?: string | null }
 export interface PointsGradebookLearner {
@@ -864,6 +884,28 @@ export interface TeacherQuiz {
   status: QuizStatus;
   questionCount?: number;
   submissionCount?: number;
+  /** Version token for If-Match optimistic concurrency. */
+  updatedAt?: ISODate;
+}
+/**
+ * Pre-delete impact read (family-svc GET /teacher/quizzes/:id/impact).
+ * Everything the delete dialog shows comes from THIS payload — no
+ * client-derived counts (AC-04). reportCount / linkedAssignmentCount are
+ * deliberately absent: nothing in the schema backs them, and omitting a count
+ * is honest where fabricating a zero is not.
+ */
+export interface QuizImpact {
+  canDelete: boolean;
+  reason?: "published";
+  status: QuizStatus;
+  questionCount: number;
+  submissionCount: number;
+  /** Distinct learners with at least one submission. */
+  learnerCount: number;
+  shareLinkActive: boolean;
+  updatedAt: ISODate;
+  /** Version token to echo back via If-Match on the DELETE. */
+  version: string;
 }
 export interface QuizQuestion {
   id: ID;

@@ -11,6 +11,7 @@ export * from "./engagement.js";
 export * from "./billing.js";
 export * from "./invite-rate-limits.js";
 export * from "./apple-billing.js";
+export * from "./google-billing.js";
 export * from "./learner-billing.js";
 export * from "./audit.js";
 export * from "./learning.js";

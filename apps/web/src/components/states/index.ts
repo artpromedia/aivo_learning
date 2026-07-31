@@ -15,3 +15,5 @@ export { SavedBanner, PaymentFailed, SessionExpired } from "./Banners";
 export type { PaymentFailedProps, SessionExpiredProps } from "./Banners";
 export { StaleChip, RetryPending, SyncPendingBadge, RateLimited, PartialSuccess } from "./SyncStates";
 export { AccessRevoked, NoRelationship, ConflictPanel, PermissionRestricted } from "./AccessStates";
+export { RecoveryState } from "./RecoveryState";
+export type { RecoveryStateProps, RecoveryStateAction, RecoveryKind } from "./RecoveryState";

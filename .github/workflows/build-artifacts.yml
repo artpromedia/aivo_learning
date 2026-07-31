@@ -571,25 +571,62 @@ jobs:
           echo "Collected ${found} digest file(s)."
           ls -1 release/digests
 
+      # Store-release trains are mobile-first: when a successful "Mobile
+      # Release" run exists for this exact commit, its evidence is BOUND into
+      # the manifest (deploy-production's verify-mobile-evidence gate then
+      # verifies it byte-for-byte). When none exists, the manifest builds
+      # without the block and production promotion requires either a mobile
+      # release first or an explicit recorded require_mobile=false waiver.
+      - name: Discover mobile release evidence for this commit (bind when present)
+        id: mobile-evidence
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: |
+          set -euo pipefail
+          mobile_run="$(gh run list --workflow "Mobile Release" --commit "${SHA}" \
+            --status success --limit 20 --json databaseId --jq '.[0].databaseId' 2>/dev/null || true)"
+          if [ -z "${mobile_run}" ] || [ "${mobile_run}" = "null" ]; then
+            echo "No successful Mobile Release run for ${SHA} — manifest builds without mobile evidence."
+            echo "path=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if gh run download "${mobile_run}" --name mobile-release-evidence --dir release/mobile 2>/dev/null; then
+            evidence="$(find release/mobile -name 'mobile-release-evidence.json' -type f | head -1)"
+            if [ -n "${evidence}" ]; then
+              echo "Binding mobile evidence from Mobile Release run ${mobile_run}: ${evidence}"
+              echo "path=${evidence}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "::error title=Mobile evidence unreadable::Mobile Release run ${mobile_run} exists for ${SHA} but its mobile-release-evidence artifact could not be downloaded — refusing to silently drop it."
+          exit 1
+
       - name: Build release manifest (embeds the sealed certification)
         env:
           # env-indirected: step output never expands inside the script.
           SHA: ${{ steps.sha.outputs.sha }}
+          MOBILE_EVIDENCE: ${{ steps.mobile-evidence.outputs.path }}
         run: |
           set -euo pipefail
           test -f release/certification/agent-eval-scorecard.json || {
             echo "::error title=No sealed scorecard::the certify job did not publish agent-eval-scorecard.json — refusing to build a manifest."; exit 1; }
           test -f release/certification/agent-eval-evidence-manifest.json || {
             echo "::error title=No evidence manifest::the certify job did not publish agent-eval-evidence-manifest.json — refusing to build a manifest."; exit 1; }
-          node scripts/ci/build-release-manifest.mjs \
-            --commit "${SHA}" \
-            --ref "${GITHUB_REF}" \
-            --run-id "${GITHUB_RUN_ID}" \
-            --digests release/digests \
-            --scorecard release/certification/agent-eval-scorecard.json \
-            --evidence-manifest release/certification/agent-eval-evidence-manifest.json \
-            --certification-run-id "${GITHUB_RUN_ID}" \
+          args=(
+            --commit "${SHA}"
+            --ref "${GITHUB_REF}"
+            --run-id "${GITHUB_RUN_ID}"
+            --digests release/digests
+            --scorecard release/certification/agent-eval-scorecard.json
+            --evidence-manifest release/certification/agent-eval-evidence-manifest.json
+            --certification-run-id "${GITHUB_RUN_ID}"
             --out release/release-manifest.json
+          )
+          if [ -n "${MOBILE_EVIDENCE}" ]; then
+            args+=(--mobile-evidence "${MOBILE_EVIDENCE}")
+          fi
+          node scripts/ci/build-release-manifest.mjs "${args[@]}"
 
       - name: Verify release manifest (fail closed)
         run: |

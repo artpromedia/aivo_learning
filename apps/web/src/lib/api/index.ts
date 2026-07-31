@@ -17,8 +17,8 @@ import type {
   Tutor, TutorId, ISODate, LessonRun, Notification, ActivityEvent, ParentAssessment, EngagementState,
   HomeworkAssignment, HomeworkSessionStart, QuestWorld, QuestProgress, ShopItem, BreakActivity, XpAwardResult, Challenge, LeaderboardEntry,
   Kpi, AdminUser, DistrictRow, RosterStudent, TeacherRosterEntry, PendingInvite, TeacherCalendarEvent, TeacherReportData, TeacherGradebook,
-  GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook,
-  TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, LearnerQuizListItem, ID,
+  GradeCategory, GradeAssignment, GradeScoreRow, PointsGradebook, GradePolicy,
+  TeacherQuiz, QuizQuestion, QuizForTaking, QuizSubmissionResult, QuizResultRow, LearnerQuizListItem, QuizImpact, ID,
   AdminPilot, AdminLearnerRow, AdminBillingRow, AdminBillingKpis, AdminService, AdminTeamMember, AdminRoleCard, AdminFlag,
   AdminPlatformHealth, AdminSettings,
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
@@ -1757,12 +1757,25 @@ export const listQuizzes = () =>
   viaService<{ quizzes: TeacherQuiz[] }, TeacherQuiz[]>("family", "/api/family/teacher/quizzes", (w) => w?.quizzes ?? [], () => ok<TeacherQuiz[]>([]));
 export const getQuiz = (id: ID) =>
   viaService<{ quiz: TeacherQuiz; questions: QuizQuestion[] }, { quiz: TeacherQuiz; questions: QuizQuestion[] }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, (w) => w, () => ok({ quiz: { id, title: "", status: "draft" as const }, questions: [] as QuizQuestion[] }));
-export const updateQuiz = (id: ID, patch: { title?: string; subject?: string; description?: string; status?: string }) =>
-  viaServiceWrite<{ quiz: TeacherQuiz }, TeacherQuiz>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.quiz,
+// Optimistic concurrency: `opts.ifMatch` (a row's updatedAt ISO — the version
+// token from the record/impact read) rides the If-Match request header via
+// viaServiceWrite's additive headers. A stale token surfaces as code
+// VERSION_CONFLICT with details.serverRecord/serverUpdatedAt (412 mapping in
+// wire/transport.ts); absent = legacy unconditional write.
+const ifMatchHeaders = (opts?: { ifMatch?: string }): Record<string, string> | undefined =>
+  opts?.ifMatch ? { "if-match": opts.ifMatch } : undefined;
+export const updateQuiz = (id: ID, patch: { title?: string; subject?: string; description?: string; status?: string }, opts?: { ifMatch?: string }) =>
+  viaServiceWrite<{ quiz: TeacherQuiz }, TeacherQuiz>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "PATCH", body: patch, headers: ifMatchHeaders(opts) }, (w) => w.quiz,
     () => unavailable<TeacherQuiz>("FAMILY_SERVICE_UNAVAILABLE", "Quiz authoring is unavailable right now.", "AIVO-FAMILY-503"));
-export const deleteQuiz = (id: ID) =>
-  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
+export const deleteQuiz = (id: ID, opts?: { ifMatch?: string }) =>
+  viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}`, { method: "DELETE", headers: ifMatchHeaders(opts) }, () => ({ deleted: true }),
     () => unavailable<{ deleted: true }>("FAMILY_SERVICE_UNAVAILABLE", "Quiz authoring is unavailable right now.", "AIVO-FAMILY-503"));
+// Pre-delete impact read (F1). The delete gate renders ONLY this payload —
+// with the service down there is no truthful gate, so the fixture fallback is
+// a typed error, never invented counts.
+export const getQuizImpact = (id: ID) =>
+  viaService<QuizImpact, QuizImpact>("family", `/api/family/teacher/quizzes/${encodeURIComponent(id)}/impact`, (w) => w,
+    () => unavailable<QuizImpact>("FAMILY_SERVICE_UNAVAILABLE", "Deletion impact can’t be checked right now.", "AIVO-FAMILY-503"));
 export const addQuizQuestion = (quizId: ID, q: { type: string; prompt: string; options?: string[]; correctAnswer: string; points?: number }) =>
   viaServiceWrite<{ question: QuizQuestion }, QuizQuestion>("family", `/api/family/teacher/quizzes/${encodeURIComponent(quizId)}/questions`, { method: "POST", body: q }, (w) => w.question,
     () => unavailable<QuizQuestion>("FAMILY_SERVICE_UNAVAILABLE", "Quiz authoring is unavailable right now.", "AIVO-FAMILY-503"));
@@ -1791,9 +1804,15 @@ export const listGradeCategories = () =>
 export const createGradeCategory = (input: { name: string; weight: number }) =>
   viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", "/api/family/teacher/grade-categories", { method: "POST", body: input }, (w) => w.category,
     () => unavailable<GradeCategory>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
-export const updateGradeCategory = (id: ID, patch: { name?: string; weight?: number; sortOrder?: number }) =>
-  viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.category,
+export const updateGradeCategory = (id: ID, patch: { name?: string; weight?: number; sortOrder?: number }, opts?: { ifMatch?: string }) =>
+  viaServiceWrite<{ category: GradeCategory }, GradeCategory>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "PATCH", body: patch, headers: ifMatchHeaders(opts) }, (w) => w.category,
     () => unavailable<GradeCategory>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
+// Weight policy read (F2): drives the WeightTotalBar branch (relative vs
+// percent_100). Honest fallback — with the service down the panel shows its
+// error state instead of assuming a policy.
+export const getGradePolicy = () =>
+  viaService<GradePolicy, GradePolicy>("family", "/api/family/teacher/grade-policy", (w) => w,
+    () => unavailable<GradePolicy>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteGradeCategory = (id: ID) =>
   viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-categories/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),
     () => unavailable<{ deleted: true }>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
@@ -1802,8 +1821,8 @@ export const listGradeAssignments = () =>
 export const createGradeAssignment = (input: { title: string; categoryId?: ID | null; maxPoints?: number; dueDate?: string | null }) =>
   viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", "/api/family/teacher/grade-assignments", { method: "POST", body: input }, (w) => w.assignment,
     () => unavailable<GradeAssignment>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
-export const updateGradeAssignment = (id: ID, patch: { title?: string; categoryId?: ID | null; maxPoints?: number; dueDate?: string | null }) =>
-  viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }, (w) => w.assignment,
+export const updateGradeAssignment = (id: ID, patch: { title?: string; categoryId?: ID | null; maxPoints?: number; dueDate?: string | null; status?: "published" | "closed" }, opts?: { ifMatch?: string }) =>
+  viaServiceWrite<{ assignment: GradeAssignment }, GradeAssignment>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "PATCH", body: patch, headers: ifMatchHeaders(opts) }, (w) => w.assignment,
     () => unavailable<GradeAssignment>("FAMILY_SERVICE_UNAVAILABLE", "The gradebook is unavailable right now.", "AIVO-FAMILY-503"));
 export const deleteGradeAssignment = (id: ID) =>
   viaServiceWrite<unknown, { deleted: true }>("family", `/api/family/teacher/grade-assignments/${encodeURIComponent(id)}`, { method: "DELETE" }, () => ({ deleted: true }),

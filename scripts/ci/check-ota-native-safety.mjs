@@ -63,6 +63,12 @@ export function classifyPath(p) {
   if (/^apps\/mobile\/app\.config\.(js|ts|mjs|cjs|json)$/.test(p)) return "native";
   if (p === `${MOBILE_DIR}/eas.json`) return "native";
   if (p.startsWith(`${MOBILE_DIR}/plugins/`)) return "native";
+  // Local Expo native modules (Kotlin/Swift sources, e.g. modules/lesson-lock)
+  // compile into the binary — never OTA-shippable.
+  if (p.startsWith(`${MOBILE_DIR}/modules/`)) return "native";
+  // patch-package patches rewrite installed node_modules (potentially native
+  // build tooling or native sources) at install time.
+  if (p.startsWith(`${MOBILE_DIR}/patches/`)) return "native";
   if (p.startsWith(`${MOBILE_DIR}/android/`)) return "native";
   if (p.startsWith(`${MOBILE_DIR}/ios/`)) return "native";
   return null;

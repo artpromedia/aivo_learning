@@ -1,16 +1,85 @@
 # Release and EAS
 
+Identity (bundle id, Android package, EAS project/owner, store product ids)
+is owned by `packages/mobile-store-contract` and enforced release-blocking by
+`pnpm mobile:store-identity` (`scripts/check-mobile-store-identity.mjs`).
+Nothing in this document restates those values authoritatively.
+
 ## Profiles
 
-| Profile | Channel | Distribution | API base |
-| --- | --- | --- | --- |
-| `development` | `development` | internal, dev client | `http://localhost:3000` |
-| `preview` | `preview` | internal, auto-increment | `https://staging.aivolearning.com` |
-| `production` | `production` | store, auto-increment | `https://app.aivolearning.com` |
+| Profile | Channel | Distribution | `EXPO_PUBLIC_DISTRIBUTION` | API base |
+| --- | --- | --- | --- | --- |
+| `development` | `development` | internal, dev client | `direct` (local Stripe testing) | `http://localhost:3000` |
+| `preview` | `preview` | internal, auto-increment | `play` (policy-safe default) | `https://staging.aivolearning.com` |
+| `production` | `production` | store, auto-increment | `play` | `https://app.aivolearning.com` |
 
-`appVersionSource: remote`. Submit profiles exist for Play (`production`,
-`internal`) and App Store Connect, all reading credentials from environment
-variables — no secrets in the repo.
+`appVersionSource: remote`. The production iOS build uses the EAS **default**
+image for the pinned SDK (SDK 54 → Xcode 26) — there is deliberately no
+`ios.image` pin in `eas.json`; a stale pin is flagged by the identity audit.
+
+## Submit credentials (no secrets in the repo, no key files in eas.json)
+
+- **iOS**: the App Store Connect API key is **EAS-managed** — an operator
+  uploads it once with `eas credentials` (see
+  `scripts/ops/setup-ios-credentials.sh`). `eas.json` carries only the two
+  NON-SECRET identifiers, env-substituted at submit time:
+  `ascAppId: "$ASC_APP_ID"` and `appleTeamId: "$APPLE_TEAM_ID"`, exported in
+  `mobile-release.yml` from GitHub **variables** `vars.ASC_APP_ID` /
+  `vars.APPLE_TEAM_ID` (fail-closed preflight when unset). There is no
+  `ascApiKeyPath` / `appleId` and no key material on the runner.
+- **Android**: the Play Console service account JSON lives in the Environment
+  secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. The release workflow
+  materializes it to `RUNNER_TEMP/play-service-account.json` (0600), exports
+  `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_PATH` for the `serviceAccountKeyPath`
+  substitution, and removes the file in an `always()` step.
+- `scripts/ci/assert-eas-submit-config.mjs` runs BEFORE the build and fails
+  the run if any `$VAR` in the effective submit config is unresolved or any
+  `*Path` file is missing — credential problems surface in seconds, not
+  after 40 minutes of build time.
+
+## Store release flow (`.github/workflows/mobile-release.yml`)
+
+1. Preflight: `EXPO_TOKEN`, platform policy (production ⇒ both platforms),
+   ASC vars, Play JSON secret, then the effective-submit-config assertion.
+2. `eas build --profile production --json` (synchronous; quota exhaustion or
+   credential failure is RED, never blocked-green).
+3. `scripts/ci/assert-eas-release.mjs`: every required platform must have a
+   FINISHED build with an id + signed artifact URL. Writes
+   `mobile-release-evidence.json`: buildId, appVersion, `appBuildVersion`
+   (iOS buildNumber / Android versionCode), artifact URL, `runtimeVersion`
+   (the fingerprint hash), `gitCommitHash`, plus run-level `gitSha`,
+   `treeSha`, profile/track and the contract identities. EAS publishes no
+   archive digest, so the evidence states `artifactChecksumSource:
+   "eas-metadata"` — binding is the immutable build id + fingerprint +
+   build number + commit, and `eas submit` consumes the archive server-side
+   by build id.
+4. Submission is **by exact build id**: `eas submit --platform <p> --profile
+   <track> --id <buildId> --non-interactive --wait --json`. `--latest` is
+   banned (it can ship a different run's build).
+   `scripts/ci/assert-eas-submission.mjs` then requires a store submission id
+   per platform and appends `iosSubmissionId` / `androidSubmissionId`,
+   dashboard URLs, `ascAppId` and `playTrack` into the evidence
+   (`submitMode: "exact-id"`).
+5. A bounded poll (45 min) confirms each submission reached the
+   store-accepted terminal state (`FINISHED`); `ERRORED`/`CANCELED`/timeout
+   fail closed.
+6. The `mobile-release-evidence` artifact (400-day retention) is uploaded
+   even on red runs.
+
+## Release-manifest binding and production promotion
+
+`scripts/ci/build-release-manifest.mjs --mobile-evidence
+mobile-release-evidence.json` embeds a `mobileRelease` block (sha256 of the
+evidence bytes, gitSha, exact build + submission ids, bundle id / package
+checked against the contract, production profile).
+`scripts/ci/verify-release-manifest.mjs --require-mobile-evidence
+[--mobile-evidence <file>] [--max-age-hours N]` fail-closes on: missing
+block, hash mismatch, commit mismatch, wrong identities, non-production
+profile, any empty id, non-`exact-id` submit mode, stale evidence.
+`deploy-production.yml` runs this in its `verify-mobile-evidence` job, which
+`deploy-backend` needs; dispatching with `require_mobile=false` +
+a mandatory `mobile_waiver_reason` is the ONLY (recorded) escape, for
+emergency non-store promotions.
 
 ## OTA safety
 

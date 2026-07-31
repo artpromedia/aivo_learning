@@ -99,6 +99,15 @@ export const getSubscriptionSchema = {
         tenantId: { type: "string" },
         plan: { type: "string" },
         status: { type: "string" },
+        // Purchase origin (stripe|apple|google) — the only rail that may
+        // manage the subscription. Absent for Free (no subscription row).
+        origin: { type: "string", enum: ["stripe", "apple", "google"] },
+        // Canonical SubscriptionLifecycleStatus (billing-entitlements).
+        lifecycleStatus: { type: "string" },
+        graceExpiresAt: { type: ["string", "null"], format: "date-time" },
+        // In-flight store purchase record { rail, orderRef, productId,
+        // createdAt } or null (board 1g pending card).
+        pendingPurchase: { type: ["object", "null"], additionalProperties: true },
         paymentStatus: { type: ["string", "null"] },
         currentPeriodStart: { type: ["string", "null"], format: "date-time" },
         currentPeriodEnd: { type: ["string", "null"], format: "date-time" },

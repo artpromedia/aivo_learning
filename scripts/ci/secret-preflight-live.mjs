@@ -578,7 +578,9 @@ async function probeApns(env, targetEnv) {
   const p8 = env.APNS_PRIVATE_KEY;
   const keyId = env.APNS_KEY_ID;
   const teamId = env.APNS_TEAM_ID;
-  const topic = env.APNS_BUNDLE_ID || "com.aivo.mobile";
+  // Fallback topic = the iOS bundle id (packages/mobile-store-contract
+  // APNS_TOPIC). com.aivo.mobile is the Android package — APNs rejects it.
+  const topic = env.APNS_BUNDLE_ID || "com.aivolearning.aivo";
   let jwt;
   try {
     const header = b64url(JSON.stringify({ alg: "ES256", kid: keyId }));

@@ -142,13 +142,13 @@ test("teacher actions fetch report data for the SELECTED row (not a hardcoded fi
   assert.match(src, /teacherDetail/);
 });
 
-test("expo-file-system and expo-sharing are declared with SDK-52 ranges (native-affecting)", () => {
+test("expo-file-system and expo-sharing are declared with SDK-54 ranges (native-affecting)", () => {
   const pkg = JSON.parse(read("apps/mobile/package.json")) as { dependencies: Record<string, string> };
-  // Expo SDK 52-compatible ranges. Both are AUTOLINKED NATIVE modules — adding
+  // Expo SDK 54-compatible ranges. Both are AUTOLINKED NATIVE modules — adding
   // them requires a new native build before any OTA update relies on them
   // (reportFile.ts guards at runtime and falls back to text sharing).
-  assert.equal(pkg.dependencies["expo-file-system"], "~18.0.7");
-  assert.equal(pkg.dependencies["expo-sharing"], "~13.0.1");
+  assert.equal(pkg.dependencies["expo-file-system"], "~19.0.23");
+  assert.equal(pkg.dependencies["expo-sharing"], "~14.0.8");
   const lock = JSON.parse(read("apps/mobile/package-lock.json")) as {
     packages: Record<string, { version?: string } | undefined>;
   };

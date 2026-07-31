@@ -50,6 +50,33 @@ export const appleNotificationsReceived = createCounter(
   ["type", "outcome"], // outcome: applied, duplicate, unknown_type, unattributed, error
 );
 
+// Google Play Billing rail. `outcome` is bounded (verified, duplicate,
+// rejected, conflict, cross_tenant_replay, pending, error); RTDN `type`
+// comes from Play's fixed notificationType set (plus "voided"/"test").
+export const googleVerifications = createCounter("billing_google_verifications_total", [
+  "outcome",
+]);
+
+export const googleRtdnReceived = createCounter(
+  "billing_google_rtdn_received_total",
+  ["type", "outcome"], // outcome: applied, duplicate, revoked, unattributed, unknown_type, error
+);
+
+// Server-side acknowledgement of Play purchases (3-day revocation cliff).
+// outcome: acked (first attempt), retried (job succeeded later), exhausted
+// (cliff passed unacked → ops-alert), error (attempt failed, will retry).
+export const googleAcknowledgements = createCounter(
+  "billing_google_acknowledgements_total",
+  ["outcome"],
+);
+
+// Canonical lifecycle enum transitions (all rails). Both `from` and `to`
+// come from SUBSCRIPTION_LIFECYCLE_STATUSES — a bounded set.
+export const lifecycleTransitions = createCounter(
+  "billing_subscription_lifecycle_transitions_total",
+  ["from", "to"],
+);
+
 export const reconciliationRuns = createCounter("billing_reconciliation_runs_total", ["outcome"]);
 
 export const reconciliationDrift = createCounter(

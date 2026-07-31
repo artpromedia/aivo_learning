@@ -20,6 +20,23 @@ function normalize(s: string | null | undefined): string {
   return (s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+/** Row updatedAt → the version token clients echo back via If-Match. */
+export function versionOf(updatedAt: Date | string): string {
+  return new Date(updatedAt).toISOString();
+}
+
+/**
+ * Read the If-Match header as a version token. ETag-style quotes and a weak
+ * `W/` prefix are tolerated so a standards-following client still matches.
+ * Returns null when the header is absent (legacy callers — mobile still
+ * deletes without preconditions this wave, so absence means "no check").
+ */
+export function ifMatchToken(request: { headers: Record<string, unknown> }): string | null {
+  const raw = request.headers["if-match"];
+  if (typeof raw !== "string" || !raw.trim()) return null;
+  return raw.trim().replace(/^W\//i, "").replace(/^"(.*)"$/, "$1");
+}
+
 /**
  * Server-side auto-grader (never trusts a client `correct` flag). Objective types are graded
  * against the question's answer key; short_answer accepts any of a `|`-separated key list.
@@ -90,6 +107,18 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     if (!claims) return;
     if (!isTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     const { id } = request.params as { id: string };
+    const [current] = await db.select().from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1);
+    if (!current) return reply.code(404).send({ error: "Quiz not found" });
+    // Optimistic concurrency: enforced only when the caller presents a
+    // version (web always does); absent header = legacy unconditional write.
+    const presented = ifMatchToken(request as any);
+    if (presented !== null && presented !== versionOf(current.updatedAt)) {
+      return reply.code(412).send({
+        error: "version_conflict",
+        serverRecord: { quiz: current },
+        serverUpdatedAt: versionOf(current.updatedAt),
+      });
+    }
     const body = (request.body || {}) as { title?: string; subject?: string; description?: string; status?: string };
     const patch: Record<string, unknown> = { updatedAt: new Date() };
     if (typeof body.title === "string") patch.title = body.title.trim();
@@ -98,7 +127,60 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     if (typeof body.status === "string" && ["draft", "published", "archived"].includes(body.status)) patch.status = body.status;
     const [quiz] = await db.update(teacherQuizzes).set(patch).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.teacherUserId, claims.sub))).returning();
     if (!quiz) return reply.code(404).send({ error: "Quiz not found" });
+    // Audit the mutation with field NAMES only (title/description text never
+    // lands in the audit trail); the status enum value is operational, not
+    // content, so the transition is recorded.
+    const changed = Object.keys(patch).filter((k) => k !== "updatedAt");
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "QUIZ_UPDATED",
+      tenantId: claims.tenantId || null,
+      // Quiz authoring is teacher-scoped (not tied to one learner) — the
+      // empty learner sentinel matches the helper's required field shape.
+      learnerId: "",
+      resourceId: id,
+      details: {
+        changed,
+        ...(typeof patch.status === "string" ? { statusFrom: current.status, statusTo: patch.status } : {}),
+      },
+      actor: { userId: claims.sub, role: claims.role },
+    });
     return { quiz };
+  });
+
+  /**
+   * Pre-delete impact read (design F1): everything the delete dialog shows
+   * comes from THIS payload — the web client renders no client-derived
+   * counts. `version` (= updatedAt ISO) is echoed back via If-Match on the
+   * DELETE so the gate can't act on a stale read.
+   *
+   * Honest omissions: no reports table references teacher quizzes and
+   * grade_assignments carry no quiz link, so `reportCount` /
+   * `linkedAssignmentCount` are NOT in the payload — omitting a count is
+   * honest; fabricating a zero is not.
+   */
+  app.get("/api/family/teacher/quizzes/:id/impact", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (!isTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
+    const { id } = request.params as { id: string };
+    const [quiz] = await db.select().from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1);
+    if (!quiz) return reply.code(404).send({ error: "Quiz not found" });
+    const questions = await db.select({ id: quizQuestions.id }).from(quizQuestions).where(eq(quizQuestions.quizId, id));
+    const subs = await db.select({ id: quizSubmissions.id, learnerId: quizSubmissions.learnerId }).from(quizSubmissions).where(eq(quizSubmissions.quizId, id));
+    const learnerCount = new Set(subs.map((s) => s.learnerId)).size;
+    return {
+      canDelete: quiz.status !== "published",
+      ...(quiz.status === "published" ? { reason: "published" as const } : {}),
+      status: quiz.status,
+      questionCount: questions.length,
+      submissionCount: subs.length,
+      learnerCount,
+      shareLinkActive: quiz.status === "published",
+      updatedAt: versionOf(quiz.updatedAt),
+      version: versionOf(quiz.updatedAt),
+    };
   });
 
   app.delete("/api/family/teacher/quizzes/:id", async (request, reply) => {
@@ -106,13 +188,44 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     if (!claims) return;
     if (!isTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     const { id } = request.params as { id: string };
-    const [owned] = await db.select({ id: teacherQuizzes.id }).from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1);
+    const [owned] = await db.select().from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1);
     if (!owned) return reply.code(404).send({ error: "Quiz not found" });
+    // Stale version → 412 with the server record, so the client re-gates on
+    // truth instead of deleting through an outdated impact read.
+    const presented = ifMatchToken(request as any);
+    if (presented !== null && presented !== versionOf(owned.updatedAt)) {
+      return reply.code(412).send({
+        error: "version_conflict",
+        serverRecord: { quiz: owned },
+        serverUpdatedAt: versionOf(owned.updatedAt),
+      });
+    }
+    // Published quizzes are never deletable (F1) — server-authoritative, not
+    // a client gate. A caller whose impact read predates the publish gets
+    // this after the 412 path above; an unconditional caller gets it always.
+    if (owned.status === "published") {
+      return reply.code(409).send({ error: "state_changed", status: owned.status });
+    }
     const subs = await db.select({ id: quizSubmissions.id }).from(quizSubmissions).where(eq(quizSubmissions.quizId, id));
+    const questions = await db.select({ id: quizQuestions.id }).from(quizQuestions).where(eq(quizQuestions.quizId, id));
     if (subs.length) await db.delete(quizResponses).where(inArray(quizResponses.submissionId, subs.map((s) => s.id)));
     await db.delete(quizSubmissions).where(eq(quizSubmissions.quizId, id));
     await db.delete(quizQuestions).where(eq(quizQuestions.quizId, id));
     await db.delete(teacherQuizzes).where(eq(teacherQuizzes.id, id));
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "QUIZ_DELETED",
+      tenantId: claims.tenantId || null,
+      learnerId: "",
+      resourceId: id,
+      details: {
+        status: owned.status,
+        questionCount: questions.length,
+        submissionCount: subs.length,
+      },
+      actor: { userId: claims.sub, role: claims.role },
+    });
     return { deleted: true };
   });
 

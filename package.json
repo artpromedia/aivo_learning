@@ -73,6 +73,7 @@
     "mobile:i18n-consumption": "node scripts/check-mobile-i18n-consumption.mjs",
     "caregiver:scope-runtime": "node scripts/check-caregiver-scope.mjs",
     "mobile:identity-fail-closed": "node scripts/check-mobile-identity.mjs",
+    "mobile:store-identity": "node scripts/check-mobile-store-identity.mjs",
     "no-fabricated-read-fallbacks": "node scripts/check-fabricated-reads.mjs",
     "no-placeholder-exports": "node scripts/check-no-placeholder-exports.mjs",
     "no-not-wired-exports": "node scripts/check-no-not-wired-exports.mjs",

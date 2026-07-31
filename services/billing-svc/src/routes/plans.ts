@@ -20,14 +20,18 @@ import {
   ALL_PLAN_IDS,
   ALL_TUTOR_SKUS,
   computeEffectiveTutorSkus,
+  deriveLifecycleStatus,
   getIncludedTutorSkusForPlan,
+  isLifecycleStatus,
   isPlanId,
+  isPurchaseOrigin,
   isSelfServePlan,
   isTutorSku,
   normalizeStoredPlan,
   getDisplayPrice,
   PLAN_CATALOG as CANONICAL_PLANS,
   type PlanId,
+  type PurchaseOrigin,
   type SubscriptionRecord,
   type SubscriptionStatus,
   type TutorSubscriptionRecord,
@@ -344,10 +348,31 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           paymentMethod: null,
         };
       }
+      // Purchase origin = the rail that owns the subscription (the ONLY rail
+      // that may change or manage it — F7 manage hand-off). Absent for Free
+      // (no row); rows default to stripe (legacy rows predate `provider`).
+      const origin: PurchaseOrigin = isPurchaseOrigin(row.provider) ? row.provider : "stripe";
+      // Canonical lifecycle: stored value when a rail wrote it, otherwise
+      // derived from the legacy columns so old rows project correctly.
+      const lifecycleStatus = isLifecycleStatus(row.lifecycleStatus)
+        ? row.lifecycleStatus
+        : deriveLifecycleStatus(
+            row.stripeStatus ?? null,
+            row.status ?? null,
+            Boolean(row.cancelAtPeriodEnd),
+          );
+      const lifecycleContext = (row.lifecycleContext ?? {}) as Record<string, unknown>;
       return {
         tenantId,
         plan: row.plan,
         status: normalizeStatus(row.stripeStatus ?? null, row.status ?? null),
+        origin,
+        lifecycleStatus,
+        graceExpiresAt:
+          typeof lifecycleContext.graceExpiresAt === "string"
+            ? lifecycleContext.graceExpiresAt
+            : null,
+        pendingPurchase: row.pendingPurchase ?? null,
         paymentStatus: row.paymentStatus ?? null,
         currentPeriodStart: row.currentPeriodStart?.toISOString?.() ?? null,
         currentPeriodEnd: row.currentPeriodEnd?.toISOString?.() ?? null,

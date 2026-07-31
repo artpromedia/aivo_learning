@@ -10,8 +10,12 @@
  *
  * Configuration is env-driven and lazy, mirroring `getStripe()`:
  *
- *   APPLE_BUNDLE_ID      com.aivo.mobile — the iOS app's bundle identifier;
+ *   APPLE_BUNDLE_ID      com.aivolearning.aivo — the iOS app's bundle
+ *                        identifier (NOT the Android package com.aivo.mobile);
  *                        the verifier rejects JWS payloads for other bundles.
+ *                        Canonical value: @aivo/mobile-store-contract
+ *                        IOS_BUNDLE_IDENTIFIER — any other value rejects
+ *                        every real StoreKit transaction.
  *   APPLE_APP_APPLE_ID   Numeric App Store id of the app. REQUIRED in the
  *                        production environment (Apple omits it in sandbox).
  *   APPLE_ENVIRONMENT    sandbox | production. Staging MUST be sandbox and
@@ -41,6 +45,7 @@ import {
   type ResponseBodyV2DecodedPayload,
 } from "@apple/app-store-server-library";
 import { isSelfServePlan, type PlanId } from "@aivo/billing-entitlements";
+import { validateStoreEnvOverrides } from "@aivo/mobile-store-contract";
 
 export class AppleNotConfiguredError extends Error {
   constructor(missing: string) {
@@ -54,7 +59,7 @@ export type AppleSelfServePlan = Extract<PlanId, "pro" | "premium">;
 
 /**
  * PRODUCT → PLAN registry. App Store product identifiers (configured in App
- * Store Connect for com.aivo.mobile) map onto the canonical PlanId union
+ * Store Connect for com.aivolearning.aivo) map onto the canonical PlanId union
  * from @aivo/billing-entitlements — the mobile app and this service share
  * these ids, and the SERVER mapping is authoritative: a client-supplied
  * planId that disagrees with the verified transaction's productId is
@@ -109,6 +114,22 @@ export interface AppleConfig {
  * "verify-less".
  */
 export function getAppleConfig(): AppleConfig {
+  // Store-identity overrides are structurally validated against the typed
+  // contract (@aivo/mobile-store-contract): a malformed or cross-platform
+  // value (e.g. the ANDROID package com.aivo.mobile in APPLE_BUNDLE_ID)
+  // fails CLOSED here — the rail answers 503 instead of silently rejecting
+  // every real transaction at verify time.
+  const identityIssues = validateStoreEnvOverrides(process.env).filter(
+    (i) => i.field.startsWith("APPLE_") || i.field === "ASC_APP_ID",
+  );
+  if (identityIssues.length > 0) {
+    throw new AppleNotConfiguredError(
+      `invalid store identity override(s): ${identityIssues
+        .map((i) => `${i.field} (${i.problem})`)
+        .join("; ")}`,
+    );
+  }
+
   const bundleId = process.env.APPLE_BUNDLE_ID;
   if (!bundleId) throw new AppleNotConfiguredError("APPLE_BUNDLE_ID");
 

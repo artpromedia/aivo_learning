@@ -62,9 +62,16 @@ const ADULT_CASES: Case[] = [
   { name: "deleteQuiz", call: () => api.deleteQuiz("q1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "addQuizQuestion", call: () => api.addQuizQuestion("q1", { type: "true_false", prompt: "2+2=4?", correctAnswer: "true" }), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "deleteQuizQuestion", call: () => api.deleteQuizQuestion("q1", "qq1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
+  // teacher — quiz deletion gate (WS5): the impact READ feeds a destructive
+  // decision, so its fixture fallback must be a typed error too — invented
+  // zero-counts would green-light a delete the server never sanctioned.
+  { name: "getQuizImpact", call: () => api.getQuizImpact("q1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
   // teacher — gradebook
   { name: "createGradeCategory", call: () => api.createGradeCategory({ name: "Homework", weight: 1 }), code: "FAMILY_SERVICE_UNAVAILABLE" },
+  { name: "updateGradeCategory", call: () => api.updateGradeCategory("gc1", { weight: 2 }, { ifMatch: "v" }), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "deleteGradeCategory", call: () => api.deleteGradeCategory("gc1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
+  { name: "updateGradeAssignment", call: () => api.updateGradeAssignment("ga1", { maxPoints: 10 }, { ifMatch: "v" }), code: "FAMILY_SERVICE_UNAVAILABLE" },
+  { name: "getGradePolicy", call: () => api.getGradePolicy(), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "createGradeAssignment", call: () => api.createGradeAssignment({ title: "Midterm" }), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "deleteGradeAssignment", call: () => api.deleteGradeAssignment("ga1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "saveAssignmentScores", call: () => api.saveAssignmentScores("ga1", [{ learnerId: "l1", pointsEarned: 9 }]), code: "FAMILY_SERVICE_UNAVAILABLE" },

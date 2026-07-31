@@ -131,11 +131,14 @@ env:
   # BILL-007 — Apple StoreKit config (production App Store server).
   # APPLE_APP_APPLE_ID (numeric) comes from App Store Connect — the chart
   # skips empty env values, so this renders nothing until it is set.
-  APPLE_BUNDLE_ID: "com.aivo.mobile"
+  # APPLE_BUNDLE_ID MUST be the iOS bundle id (packages/mobile-store-contract
+  # IOS_BUNDLE_IDENTIFIER) — com.aivo.mobile is the ANDROID package; Apple
+  # signs StoreKit JWS for the iOS id and rejects everything else.
+  APPLE_BUNDLE_ID: "com.aivolearning.aivo"
   APPLE_ENVIRONMENT: "production"
   APPLE_APP_APPLE_ID: ""
-  APPLE_PRODUCT_PRO: "com.aivo.mobile.pro.monthly"
-  APPLE_PRODUCT_PREMIUM: "com.aivo.mobile.premium.monthly"
+  APPLE_PRODUCT_PRO: "aivo.pro.monthly"
+  APPLE_PRODUCT_PREMIUM: "aivo.premium.monthly"
   # BILL-004/005 — LIVE price IDs from the Stripe LIVE dashboard (empty
   # entries render nothing until set at deploy time).
   BILLING_TEST_MODE: "false"
@@ -251,6 +254,9 @@ externalSecrets:
       remoteRef: { key: aivo-prod/comms, property: APNS_KEY_ID }
     - secretKey: APNS_TEAM_ID
       remoteRef: { key: aivo-prod/comms, property: APNS_TEAM_ID }
+    # The vault value for APNS_BUNDLE_ID MUST be the iOS bundle id
+    # "com.aivolearning.aivo" (packages/mobile-store-contract APNS_TOPIC).
+    # com.aivo.mobile is the ANDROID package — APNs rejects it as a topic.
     - secretKey: APNS_BUNDLE_ID
       remoteRef: { key: aivo-prod/comms, property: APNS_BUNDLE_ID }
     - secretKey: FCM_SERVICE_ACCOUNT_JSON

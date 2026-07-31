@@ -1,10 +1,10 @@
 "use client";
 
-// English copy is source-of-truth here; lift to next-intl keys when teacher copy is translated.
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, ChevronRight, ListChecks } from "lucide-react";
+import { Plus, ChevronRight, ListChecks, MoreHorizontal, CheckCircle2 } from "lucide-react";
+import type { TeacherQuiz } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useTranslations } from "next-intl";
 import { useResult } from "@/lib/api/useResult";
@@ -15,6 +15,7 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ErrorState } from "@/components/states/ErrorState";
+import { QuizDeleteFlow, QUIZ_DELETED_BANNER_KEY } from "@/components/teacher/QuizDeleteFlow";
 
 const STATUS_TONE: Record<string, string> = {
   published: "bg-emerald-50 text-emerald-600",
@@ -25,20 +26,62 @@ const STATUS_TONE: Record<string, string> = {
 export default function TeacherQuizzesPage() {
   const { toast } = useToast();
   const router = useRouter();
+  const t = useTranslations("teacher.quizzes");
   const tc = useTranslations("common");
   const quizzes = useResult(() => api.listQuizzes(), []);
   const [open, setOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
   const [subject, setSubject] = React.useState("");
   const [saving, setSaving] = React.useState(false);
+  const [deleteFor, setDeleteFor] = React.useState<TeacherQuiz | null>(null);
+  const [deletedBanner, setDeletedBanner] = React.useState<string | null>(null);
+  const headingRef = React.useRef<HTMLHeadingElement>(null);
+  const bannerTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Success banner (5s auto-dismiss) + focus to the heading — after a delete
+  // on THIS page or one carried over from the workspace page (F1).
+  const showDeletedBanner = React.useCallback((quizTitle: string) => {
+    setDeletedBanner(quizTitle);
+    headingRef.current?.focus();
+    if (bannerTimer.current) clearTimeout(bannerTimer.current);
+    bannerTimer.current = setTimeout(() => setDeletedBanner(null), 5000);
+  }, []);
+  React.useEffect(() => {
+    try {
+      const carried = sessionStorage.getItem(QUIZ_DELETED_BANNER_KEY);
+      if (carried) {
+        sessionStorage.removeItem(QUIZ_DELETED_BANNER_KEY);
+        showDeletedBanner(carried);
+      }
+    } catch {
+      /* sessionStorage unavailable — banner is a nicety, never a blocker */
+    }
+    return () => { if (bannerTimer.current) clearTimeout(bannerTimer.current); };
+  }, [showDeletedBanner]);
 
   const create = async () => {
-    if (!title.trim()) { toast("A title is required", { tone: "error" }); return; }
+    if (!title.trim()) { toast(t("titleRequired"), { tone: "error" }); return; }
     setSaving(true);
     const r = await api.createQuiz({ title: title.trim(), subject: subject.trim() || undefined });
     setSaving(false);
     if (r.status === "success" && r.data) { setOpen(false); setTitle(""); setSubject(""); router.push(`/teacher/quizzes/${r.data.id}`); }
-    else toast("Couldn’t create the quiz", { tone: "error" });
+    else toast(t("createError"), { tone: "error" });
+  };
+
+  const setStatus = async (q: TeacherQuiz, status: "published" | "draft" | "archived") => {
+    if (status === "published" && (q.questionCount ?? 0) === 0) {
+      toast(t("publishNeedsQuestion"), { tone: "error" });
+      return;
+    }
+    const r = await api.updateQuiz(q.id, { status }, q.updatedAt ? { ifMatch: q.updatedAt } : undefined);
+    if (r.status === "success") {
+      quizzes.reload();
+    } else if (r.error?.code === "VERSION_CONFLICT" || r.error?.code === "STATE_CHANGED") {
+      toast(t("changedOnServer"), { tone: "error" });
+      quizzes.reload();
+    } else {
+      toast(t("updateError"), { tone: "error" });
+    }
   };
 
   const rows = quizzes.data ?? [];
@@ -47,48 +90,139 @@ export default function TeacherQuizzesPage() {
     <div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-[30px] font-bold text-ink">Quizzes</h1>
-          <p className="mt-1 text-[15px] text-muted">Build quizzes with auto-graded questions and review results.</p>
+          <h1 ref={headingRef} tabIndex={-1} className="font-heading text-[30px] font-bold text-ink outline-none">{t("title")}</h1>
+          <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
         </div>
         <button type="button" onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-          <Plus className="size-4" aria-hidden /> New quiz
+          <Plus className="size-4" aria-hidden /> {t("newQuiz")}
         </button>
       </div>
+
+      {deletedBanner && (
+        <div role="status" aria-live="polite" className="mt-3 flex items-center gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13.5px] font-extrabold text-emerald-700">
+          <CheckCircle2 className="size-4 shrink-0" aria-hidden /> {t("deletedBanner", { title: deletedBanner })}
+        </div>
+      )}
 
       <div className="mt-4">
         {quizzes.status === "loading" && <Loading label={tc("states.loading")} />}
         {quizzes.status === "error" && (
           <ErrorState title={tc("states.errorTitle")} onRetry={quizzes.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
-        {quizzes.status === "success" && rows.length === 0 && <EmptyState title="No quizzes yet" body="Create your first quiz to get started." variant="compact" />}
+        {quizzes.status === "success" && rows.length === 0 && <EmptyState title={t("emptyTitle")} body={t("emptyBody")} variant="compact" />}
         {rows.length > 0 && (
           <div className="flex flex-col gap-2.5">
             {rows.map((q) => (
-              <Link key={q.id} href={`/teacher/quizzes/${q.id}`} className="flex items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-primary/10"><ListChecks className="size-5 text-primary" aria-hidden /></span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-extrabold text-ink">{q.title}</div>
-                  <div className="text-xs text-muted">{q.subject ? `${q.subject} · ` : ""}{q.questionCount ?? 0} questions · {q.submissionCount ?? 0} submissions</div>
-                </div>
-                <span className={cn("shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold capitalize", STATUS_TONE[q.status])}>{q.status}</span>
-                <ChevronRight className="size-4 text-muted-faint" aria-hidden />
-              </Link>
+              <div key={q.id} className="flex items-center gap-1.5">
+                <Link href={`/teacher/quizzes/${q.id}`} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-primary/10"><ListChecks className="size-5 text-primary" aria-hidden /></span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[14px] font-extrabold text-ink">{q.title}</div>
+                    <div className="text-xs text-muted">
+                      {q.subject ? `${q.subject} · ` : ""}
+                      {t("questionsSubmissions", { questions: q.questionCount ?? 0, submissions: q.submissionCount ?? 0 })}
+                    </div>
+                  </div>
+                  <span className={cn("shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold", STATUS_TONE[q.status])}>
+                    {q.status === "published" ? t("statusPublished") : q.status === "archived" ? t("statusArchived") : t("statusDraft")}
+                  </span>
+                  <ChevronRight className="size-4 text-muted-faint" aria-hidden />
+                </Link>
+                <RowMenu
+                  label={t("rowMenuA11y", { title: q.title })}
+                  items={[
+                    q.status === "published"
+                      ? { label: t("unpublish"), onSelect: () => void setStatus(q, "draft") }
+                      : { label: t("publish"), onSelect: () => void setStatus(q, "published") },
+                    q.status === "archived"
+                      ? { label: t("unarchive"), onSelect: () => void setStatus(q, "draft") }
+                      : { label: t("archive"), onSelect: () => void setStatus(q, "archived") },
+                    { label: t("delete"), danger: true, onSelect: () => setDeleteFor(q) },
+                  ]}
+                />
+              </div>
             ))}
           </div>
         )}
       </div>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="New quiz" size="md" footer={
+      {deleteFor && (
+        <QuizDeleteFlow
+          quiz={{ id: deleteFor.id, title: deleteFor.title }}
+          open
+          onClose={() => setDeleteFor(null)}
+          onDeleted={() => {
+            const deletedTitle = deleteFor.title;
+            setDeleteFor(null);
+            quizzes.reload();
+            showDeletedBanner(deletedTitle);
+          }}
+          onStateRefreshed={() => quizzes.reload()}
+        />
+      )}
+
+      <Modal open={open} onClose={() => setOpen(false)} title={t("newQuiz")} size="md" footer={
         <>
-          <button type="button" onClick={create} disabled={saving} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{saving ? "Creating…" : "Create"}</button>
-          <button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Cancel</button>
+          <button type="button" onClick={create} disabled={saving} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{saving ? t("creating") : t("create")}</button>
+          <button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
         </>
       }>
         <div className="flex flex-col gap-3.5">
-          <div><Label htmlFor="q-title">Title</Label><Input id="q-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Unit 3 review" /></div>
-          <div><Label htmlFor="q-subject">Subject (optional)</Label><Input id="q-subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Math" /></div>
+          <div><Label htmlFor="q-title">{t("titleLabel")}</Label><Input id="q-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("titlePlaceholder")} /></div>
+          <div><Label htmlFor="q-subject">{t("subjectLabel")}</Label><Input id="q-subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder={t("subjectPlaceholder")} /></div>
         </div>
       </Modal>
+    </div>
+  );
+}
+
+/** Per-row ⋯ overflow menu: keyboard reachable, Esc closes, closes on outside click. */
+function RowMenu({ label, items }: { label: string; items: { label: string; onSelect: () => void; danger?: boolean }[] }) {
+  const [openMenu, setOpenMenu] = React.useState(false);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!openMenu) return;
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpenMenu(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpenMenu(false); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openMenu]);
+  return (
+    <div ref={rootRef} className="relative shrink-0">
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={openMenu}
+        onClick={() => setOpenMenu((o) => !o)}
+        className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <MoreHorizontal className="size-[18px]" aria-hidden />
+      </button>
+      {openMenu && (
+        <div role="menu" aria-label={label} className="absolute right-0 top-10 z-20 min-w-44 rounded-[12px] border border-default bg-card p-1 shadow-modal">
+          {items.map((item) => (
+            <button
+              key={item.label}
+              role="menuitem"
+              type="button"
+              onClick={() => { setOpenMenu(false); item.onSelect(); }}
+              className={cn(
+                "block w-full rounded-[9px] px-3 py-2 text-left text-[13px] font-extrabold hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                item.danger ? "text-error" : "text-ink",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

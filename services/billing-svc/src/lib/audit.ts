@@ -53,6 +53,14 @@ export type BillingAuditEventType =
   | "billing.apple.transaction_restored"
   | "billing.apple.notification_applied"
   | "billing.apple.entitlement_revoked"
+  // Google Play Billing rail (Workstream 4, Android store release).
+  | "billing.google.transaction_verified"
+  | "billing.google.transaction_restored"
+  | "billing.google.notification_applied"
+  | "billing.google.entitlement_revoked"
+  | "billing.google.replay_blocked"
+  | "billing.google.acknowledged"
+  | "billing.google.ack_retry_exhausted"
   // Per-learner subscription model (canonical 4-plan).
   | "learner.plan_assigned"
   | "learner.plan_upgraded"

@@ -11,6 +11,7 @@ import {
 } from "@aivo/db";
 import { authenticateRequest, isUuid, verifyLearnerAccess } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { ifMatchToken, versionOf } from "./teacher-quizzes.js";
 import { getLearnersByLearnerIdGradebookSchema } from "./schemas.js";
 
 /** Standard +/- letter scale from a 0–100 percentage. */
@@ -87,9 +88,25 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
         name: body.name.trim(),
         weight: typeof body.weight === "number" && body.weight > 0 ? body.weight : 1,
         sortOrder: body.sortOrder ?? 0,
+        // Explicit version stamp (0190) — the row is born with the token its
+        // first If-Match edit will present.
+        updatedAt: new Date(),
       } as any)
       .returning();
     return reply.code(201).send({ category: row });
+  });
+
+  /**
+   * Grade policy read (design F2). The compute engine treats category weight
+   * as RELATIVE — normalised at compute time (weightedSum / weightTotal in
+   * the /grades read below), so `relative` is the truthful report; nothing
+   * requires the weights to sum to 100. The shape leaves room for a future
+   * percent_100 tenant policy without a client change.
+   */
+  app.get("/api/family/teacher/grade-policy", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    return { weightMode: "relative", source: "default" };
   });
 
   app.patch("/api/family/teacher/grade-categories/:id", async (request, reply) => {
@@ -97,10 +114,24 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     if (!claims) return;
     if (!requireTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     const { id } = request.params as { id: string };
+    const [current] = await db
+      .select()
+      .from(gradeCategories)
+      .where(and(eq(gradeCategories.id, id), eq(gradeCategories.teacherUserId, claims.sub)))
+      .limit(1);
+    if (!current) return reply.code(404).send({ error: "Category not found" });
+    const presented = ifMatchToken(request as any);
+    if (presented !== null && presented !== versionOf(current.updatedAt)) {
+      return reply.code(412).send({
+        error: "version_conflict",
+        serverRecord: { category: current },
+        serverUpdatedAt: versionOf(current.updatedAt),
+      });
+    }
     const body = (request.body || {}) as { name?: string; weight?: number; sortOrder?: number };
-    const patch: Record<string, unknown> = {};
+    const patch: Record<string, unknown> = { updatedAt: new Date() };
     if (typeof body.name === "string") patch.name = body.name.trim();
-    if (typeof body.weight === "number" && body.weight > 0) patch.weight = body.weight;
+    if (typeof body.weight === "number" && Number.isFinite(body.weight) && body.weight > 0) patch.weight = body.weight;
     if (typeof body.sortOrder === "number") patch.sortOrder = body.sortOrder;
     const [row] = await db
       .update(gradeCategories)
@@ -108,6 +139,16 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
       .where(and(eq(gradeCategories.id, id), eq(gradeCategories.teacherUserId, claims.sub)))
       .returning();
     if (!row) return reply.code(404).send({ error: "Category not found" });
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "GRADE_CATEGORY_UPDATED",
+      tenantId: claims.tenantId || null,
+      learnerId: "",
+      resourceId: id,
+      details: { changed: Object.keys(patch).filter((k) => k !== "updatedAt") },
+      actor: { userId: claims.sub, role: claims.role },
+    });
     return { category: row };
   });
 
@@ -116,12 +157,36 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     if (!claims) return;
     if (!requireTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     const { id } = request.params as { id: string };
+    const [current] = await db
+      .select()
+      .from(gradeCategories)
+      .where(and(eq(gradeCategories.id, id), eq(gradeCategories.teacherUserId, claims.sub)))
+      .limit(1);
+    // Idempotent (existing contract): a repeat delete stays a quiet success —
+    // there is nothing to detach and nothing to audit.
+    if (!current) return { deleted: true };
     // Detach assignments from the category (keep their scores), then delete the category.
+    const detached = await db
+      .select({ id: gradeAssignments.id })
+      .from(gradeAssignments)
+      .where(and(eq(gradeAssignments.categoryId, id), eq(gradeAssignments.teacherUserId, claims.sub)));
     await db
       .update(gradeAssignments)
       .set({ categoryId: null } as any)
       .where(and(eq(gradeAssignments.categoryId, id), eq(gradeAssignments.teacherUserId, claims.sub)));
     await db.delete(gradeCategories).where(and(eq(gradeCategories.id, id), eq(gradeCategories.teacherUserId, claims.sub)));
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "GRADE_CATEGORY_DELETED",
+      tenantId: claims.tenantId || null,
+      learnerId: "",
+      resourceId: id,
+      // Reassignment note: these assignments became Uncategorized; their
+      // scores were untouched.
+      details: { detachedAssignments: detached.length },
+      actor: { userId: claims.sub, role: claims.role },
+    });
     return { deleted: true };
   });
 
@@ -168,16 +233,54 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     return reply.code(201).send({ assignment: row });
   });
 
+  /**
+   * Assignment edit (design F3). Existing learner scores are NEVER touched by
+   * an assignment edit — a maxPoints change re-frames the denominator, it
+   * does not re-scale entered points (AC-12; asserted in tests). `status`
+   * reuses the existing varchar column with the vocabulary
+   * published (open) | closed — `closed` blocks score saving below.
+   */
   app.patch("/api/family/teacher/grade-assignments/:id", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (!requireTeacher(claims)) return reply.code(403).send({ error: "Teacher access required" });
     const { id } = request.params as { id: string };
+    const [current] = await db
+      .select()
+      .from(gradeAssignments)
+      .where(and(eq(gradeAssignments.id, id), eq(gradeAssignments.teacherUserId, claims.sub)))
+      .limit(1);
+    if (!current) return reply.code(404).send({ error: "Assignment not found" });
+    const presented = ifMatchToken(request as any);
+    if (presented !== null && presented !== versionOf(current.updatedAt)) {
+      return reply.code(412).send({
+        error: "version_conflict",
+        serverRecord: { assignment: current },
+        serverUpdatedAt: versionOf(current.updatedAt),
+      });
+    }
     const body = (request.body || {}) as { title?: string; categoryId?: string | null; maxPoints?: number; dueDate?: string | null; status?: string };
+    // Validation is loud (400), never a silent drop — a rejected field the
+    // caller believes it saved is a data-integrity lie.
+    if (body.title !== undefined && (typeof body.title !== "string" || !body.title.trim())) {
+      return reply.code(400).send({ error: "title must be a non-empty string" });
+    }
+    if (body.maxPoints !== undefined && (typeof body.maxPoints !== "number" || !Number.isFinite(body.maxPoints) || body.maxPoints <= 0)) {
+      return reply.code(400).send({ error: "maxPoints must be a finite number greater than 0" });
+    }
+    if (body.categoryId !== undefined && body.categoryId !== null && !isUuid(body.categoryId)) {
+      return reply.code(400).send({ error: "categoryId must be a uuid or null" });
+    }
+    if (body.dueDate !== undefined && body.dueDate !== null && (typeof body.dueDate !== "string" || Number.isNaN(new Date(body.dueDate).getTime()))) {
+      return reply.code(400).send({ error: "dueDate must be a valid date string or null" });
+    }
+    if (body.status !== undefined && !["published", "closed"].includes(String(body.status))) {
+      return reply.code(400).send({ error: "status must be published | closed" });
+    }
     const patch: Record<string, unknown> = { updatedAt: new Date() };
     if (typeof body.title === "string") patch.title = body.title.trim();
-    if (body.categoryId !== undefined) patch.categoryId = body.categoryId && isUuid(body.categoryId) ? body.categoryId : null;
-    if (typeof body.maxPoints === "number" && body.maxPoints > 0) patch.maxPoints = body.maxPoints;
+    if (body.categoryId !== undefined) patch.categoryId = body.categoryId ?? null;
+    if (typeof body.maxPoints === "number") patch.maxPoints = body.maxPoints;
     if (body.dueDate !== undefined) patch.dueDate = body.dueDate ? new Date(body.dueDate) : null;
     if (typeof body.status === "string") patch.status = body.status;
     const [row] = await db
@@ -186,6 +289,22 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
       .where(and(eq(gradeAssignments.id, id), eq(gradeAssignments.teacherUserId, claims.sub)))
       .returning();
     if (!row) return reply.code(404).send({ error: "Assignment not found" });
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "GRADE_ASSIGNMENT_UPDATED",
+      tenantId: claims.tenantId || null,
+      learnerId: "",
+      resourceId: id,
+      details: {
+        changed: Object.keys(patch).filter((k) => k !== "updatedAt"),
+        ...(typeof patch.status === "string" ? { statusFrom: current.status, statusTo: patch.status } : {}),
+        ...(typeof patch.maxPoints === "number" && patch.maxPoints !== current.maxPoints
+          ? { maxPointsFrom: current.maxPoints, maxPointsTo: patch.maxPoints }
+          : {}),
+      },
+      actor: { userId: claims.sub, role: claims.role },
+    });
     return { assignment: row };
   });
 
@@ -237,11 +356,15 @@ export async function registerTeacherGradebookRoutes(app: FastifyInstance) {
     if (!isUuid(claims.tenantId)) return reply.code(400).send({ error: "tenant-scoped teacher required" });
     const { id } = request.params as { id: string };
     const [assignment] = await db
-      .select({ id: gradeAssignments.id })
+      .select({ id: gradeAssignments.id, status: gradeAssignments.status })
       .from(gradeAssignments)
       .where(and(eq(gradeAssignments.id, id), eq(gradeAssignments.teacherUserId, claims.sub)))
       .limit(1);
     if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
+    // A closed assignment accepts no further scores — reopen it to grade.
+    if (assignment.status === "closed") {
+      return reply.code(403).send({ error: "assignment_closed" });
+    }
     const body = (request.body || {}) as { scores?: { learnerId: string; pointsEarned: number | null; notes?: string }[] };
     const rosterIds = new Set((await rosterLearners(claims.sub)).map((l) => l.id));
     let saved = 0;

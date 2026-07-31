@@ -22,6 +22,16 @@ on:
         description: "Commit SHA to promote (must already be staging-certified)"
         required: true
         type: string
+      require_mobile:
+        description: "Require bound mobile store-release evidence (default true). Set false ONLY for an emergency web/backend-only promotion with no store release — a reason is mandatory and recorded in the job summary."
+        required: false
+        type: boolean
+        default: true
+      mobile_waiver_reason:
+        description: "Required when require_mobile=false: why this promotion ships without mobile store-release evidence (recorded in the job summary)."
+        required: false
+        type: string
+        default: ""
 
 concurrency:
   group: deploy-production
@@ -245,6 +255,129 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+  # ---------------------------------------------------------------------------
+  # verify-mobile-evidence: the mobile half of the promotion gate. By default
+  # (require_mobile=true) it downloads the release manifest from the build run
+  # AND the mobile-release-evidence artifact from the successful Mobile
+  # Release run for this exact commit, then runs verify-release-manifest.mjs
+  # --require-mobile-evidence: manifest.mobileRelease must exist, hash-bind
+  # the evidence bytes, match this commit, the store contract identities, the
+  # production profile, exact-build-id submissions and both submission ids —
+  # fail closed on every mismatch, including stale evidence (>168h).
+  # Emergency escape: dispatching with require_mobile=false waives ONLY this
+  # gate for a non-store promotion; a non-empty mobile_waiver_reason is
+  # mandatory and is recorded in the job summary (a silent bypass is refused).
+  # ---------------------------------------------------------------------------
+  verify-mobile-evidence:
+    needs: verify-promotion
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # gh run download of build + mobile-release artifacts
+    steps:
+      - name: Record emergency waiver (require_mobile=false — reason mandatory)
+        if: ${{ !inputs.require_mobile }}
+        env:
+          REASON: ${{ inputs.mobile_waiver_reason }}
+        run: |
+          set -euo pipefail
+          trimmed="$(printf '%s' "${REASON}" | tr -d '[:space:]')"
+          if [ -z "${trimmed}" ]; then
+            echo "::error title=Waiver reason required::require_mobile=false needs a non-empty mobile_waiver_reason. A silent mobile-evidence bypass is not allowed."
+            exit 1
+          fi
+          {
+            echo "### Mobile store-release evidence: WAIVED"
+            echo ""
+            echo "- require_mobile: false (emergency non-store promotion)"
+            echo "- reason: ${REASON}"
+            echo "- consequence: this promotion carries NO bound mobile build/submission"
+            echo "  evidence and is NOT a store-submittable release."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@v4
+        if: ${{ inputs.require_mobile }}
+        with:
+          persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
+
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.require_mobile }}
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Download manifest + mobile evidence for this SHA (fail closed)
+        if: ${{ inputs.require_mobile }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
+        run: |
+          set -euo pipefail
+          find_run_with_artifact() {
+            local workflow="$1" artifact="$2" run_id candidate candidate_names
+            run_id=""
+            while IFS= read -r candidate; do
+              [ -n "${candidate}" ] || continue
+              candidate_names="$(gh api --paginate \
+                "repos/${GITHUB_REPOSITORY}/actions/runs/${candidate}/artifacts?per_page=100" \
+                --jq '.artifacts[] | select(.expired == false) | .name')"
+              if printf '%s\n' "${candidate_names}" | grep -Fxq "${artifact}"; then
+                run_id="${candidate}"
+                break
+              fi
+            done < <(gh run list --workflow "${workflow}" \
+              --commit "${SHA}" --status success --limit 20 \
+              --json databaseId --jq '.[].databaseId')
+            printf '%s' "${run_id}"
+          }
+
+          build_run="$(find_run_with_artifact "Build & Publish Artifacts" "release-manifest")"
+          if [ -z "${build_run}" ] || [ "${build_run}" = "null" ]; then
+            echo "::error title=No release manifest for commit::No successful Build & Publish Artifacts run for ${SHA} carries a release-manifest artifact."
+            exit 1
+          fi
+          mobile_run="$(find_run_with_artifact "Mobile Release" "mobile-release-evidence")"
+          if [ -z "${mobile_run}" ] || [ "${mobile_run}" = "null" ]; then
+            echo "::error title=No mobile release for commit::No successful Mobile Release run for ${SHA} carries a mobile-release-evidence artifact. Run Mobile Release (track=production) for this commit first, or dispatch with require_mobile=false + a recorded reason for an emergency non-store promotion."
+            exit 1
+          fi
+          mkdir -p release mobile-evidence
+          gh run download "${build_run}" --name release-manifest --dir release
+          gh run download "${mobile_run}" --name mobile-release-evidence --dir mobile-evidence
+          test -f release/release-manifest.json || {
+            echo "::error title=No release manifest::the build run has no release-manifest.json."; exit 1; }
+          test -f mobile-evidence/mobile-release-evidence.json || {
+            echo "::error title=No mobile evidence::the Mobile Release run has no mobile-release-evidence.json."; exit 1; }
+
+      - name: Verify mobile evidence binding (fail closed)
+        if: ${{ inputs.require_mobile }}
+        env:
+          SHA: ${{ needs.verify-promotion.outputs.sha }}
+        run: |
+          set -euo pipefail
+          node scripts/ci/verify-release-manifest.mjs \
+            --manifest release/release-manifest.json \
+            --require-mobile-evidence \
+            --mobile-evidence mobile-evidence/mobile-release-evidence.json \
+            --max-age-hours 168
+          mcommit="$(node -e "console.log(require('./release/release-manifest.json').commit)")"
+          if [ "${mcommit}" != "${SHA}" ]; then
+            echo "::error title=Commit mismatch::manifest commit ${mcommit} != promoted ${SHA}. Refusing."
+            exit 1
+          fi
+          {
+            echo "### Mobile store-release evidence: VERIFIED"
+            echo ""
+            echo "- manifest commit: ${mcommit}"
+            node -e '
+              const mr = require("./release/release-manifest.json").mobileRelease;
+              console.log(`- iOS build: ${mr.iosBuildId} (submission ${mr.iosSubmissionId})`);
+              console.log(`- Android build: ${mr.androidBuildId} (submission ${mr.androidSubmissionId})`);
+              console.log(`- identities: ${mr.iosBundleId} / ${mr.androidPackage}`);
+              console.log(`- submit mode: ${mr.submitMode}, profile: ${mr.profile}, track: ${mr.track}`);
+            '
+          } >> "$GITHUB_STEP_SUMMARY"
+
   # Create/update the sealed-scorecard Secret that Helm mounts into ai-svc and
   # tutor-svc (agentScorecard.* in values-production-{ai,tutor}-svc.yaml).
   # Binds the `production` Environment so the required reviewer approves before
@@ -372,12 +505,18 @@ jobs:
           overwrite: true
 
   deploy-backend:
+    # verify-mobile-evidence is in this needs list via the require_mobile
+    # input contract: with the default require_mobile=true it hard-verifies
+    # the bound mobile store-release evidence; require_mobile=false records a
+    # mandatory waiver reason instead (emergency non-store promotion) — the
+    # job never silently passes.
     needs:
       [
         verify-promotion,
         deploy,
         verify-manifest,
         verify-certification,
+        verify-mobile-evidence,
         publish-scorecard-secret,
       ]
     uses: ./.github/workflows/reusable-helm-deploy.yml

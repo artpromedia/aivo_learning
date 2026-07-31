@@ -15,7 +15,15 @@ test("web and Android bundles never import the native StoreKit module", () => {
   assert.doesNotMatch(FALLBACK, /react-native-iap/);
   assert.match(FALLBACK, /code: "IAP_UNSUPPORTED"/);
   assert.match(FALLBACK, /iapSupported\(\): boolean \{\s*return false;/);
-  assert.match(NATIVE_CONFIG, /["']react-native-iap["']:[\s\S]*?android:\s*null/);
+});
+
+test("Android autolinking is ENABLED for the Play Billing native module", () => {
+  // The SDK 52-era exclusions (platforms.android: null for react-native-iap /
+  // react-native-nitro-modules) must stay gone: the Google Play Billing rail
+  // needs the native module compiled into the Android binary.
+  assert.doesNotMatch(NATIVE_CONFIG, /android:\s*null/);
+  assert.doesNotMatch(NATIVE_CONFIG, /["']react-native-iap["']\s*:\s*\{/);
+  assert.doesNotMatch(NATIVE_CONFIG, /["']react-native-nitro-modules["']\s*:\s*\{/);
 });
 
 test("iOS adapter uses the installed react-native-iap v15 contract", () => {

@@ -82,6 +82,10 @@ export const GATES = [
   // its own evidence file; the union of both suites is the release floor.
   { key: "caregiver:scope-runtime", findings: ".sweep/findings-check-caregiver-scope.json" },
   { key: "mobile:identity-fail-closed", findings: ".sweep/findings-check-mobile-identity.json" },
+  // WS3/WS8 — store-identity drift audit: every bundle-id / package /
+  // product-id / EAS-project surface must agree with
+  // packages/mobile-store-contract (the typed source of truth).
+  { key: "mobile:store-identity",  findings: ".sweep/findings-check-mobile-store-identity.json" },
   { key: "no-fabricated-read-fallbacks", findings: ".sweep/findings-check-fabricated-reads.json" },
   { key: "no-placeholder-exports", findings: ".sweep/findings-check-no-placeholder-exports.json" },
   { key: "no-not-wired-exports",   findings: ".sweep/findings-check-no-not-wired-exports.json" },

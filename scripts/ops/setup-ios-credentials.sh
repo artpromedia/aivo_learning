@@ -7,7 +7,9 @@
 # and apps/mobile/eas.json declares preview as "distribution": "internal",
 # which for iOS means AD HOC signing. Ad hoc needs two credential objects
 # stored on EAS — an Apple Distribution Certificate and an ad hoc
-# provisioning profile for com.aivo.mobile — and an ad hoc profile is only
+# provisioning profile for the iOS bundle id (com.aivolearning.aivo, read
+# from app.json below; com.aivo.mobile is the ANDROID package, not an Apple
+# identity) — and an ad hoc profile is only
 # valid for REGISTERED DEVICE UDIDs. Creating them requires an interactive
 # Apple sign-in (2FA), which non-interactive CI cannot do, so native-build
 # stays RED until an operator runs this once. Android is unaffected: its
@@ -91,8 +93,10 @@ In the menu that follows:
 Prefer an App Store Connect API key over an Apple ID password:
   App Store Connect → Users and Access → Integrations → App Store Connect API
   → generate a key with the Admin or App Manager role, download the .p8 ONCE.
-(eas.json already expects that convention for submits: ASC_API_KEY_ID /
-ASC_API_KEY_ISSUER_ID.)
+(Upload the key to EAS when prompted — submissions use the EAS-MANAGED key.
+eas.json carries only the non-secret identifiers "$ASC_APP_ID" /
+"$APPLE_TEAM_ID", exported by mobile-release.yml from GitHub vars; no
+ascApiKeyPath / key file ever appears in the repo or on a runner.)
 
 Apple limits distribution certificates per team (2–3). If you are at the cap,
 EAS offers to revoke one — check with your team first: revoking invalidates

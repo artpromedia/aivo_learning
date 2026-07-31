@@ -126,11 +126,14 @@ env:
   # BILL-007 — Apple StoreKit config (staging verifies against the sandbox).
   # APPLE_APP_APPLE_ID (numeric) comes from App Store Connect — the chart
   # skips empty env values, so this renders nothing until it is set.
-  APPLE_BUNDLE_ID: "com.aivo.mobile"
+  # APPLE_BUNDLE_ID MUST be the iOS bundle id (packages/mobile-store-contract
+  # IOS_BUNDLE_IDENTIFIER) — com.aivo.mobile is the ANDROID package; Apple
+  # signs StoreKit JWS for the iOS id and rejects everything else.
+  APPLE_BUNDLE_ID: "com.aivolearning.aivo"
   APPLE_ENVIRONMENT: "sandbox"
   APPLE_APP_APPLE_ID: ""
-  APPLE_PRODUCT_PRO: "com.aivo.mobile.pro.monthly"
-  APPLE_PRODUCT_PREMIUM: "com.aivo.mobile.premium.monthly"
+  APPLE_PRODUCT_PRO: "aivo.pro.monthly"
+  APPLE_PRODUCT_PREMIUM: "aivo.premium.monthly"
   # BILL-004/005 — test-mode price IDs from the Stripe TEST dashboard (empty
   # entries render nothing until set at deploy time).
   BILLING_TEST_MODE: "true"

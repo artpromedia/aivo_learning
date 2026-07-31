@@ -55,7 +55,10 @@ const COPY_SET = [
   "apps/web/src/app/teacher",
   "apps/web/src/app/therapist",
   "apps/web/src/app/quiz",
-  "apps/web/src/components/teacher/curriculum",
+  // Whole teacher components dir: curriculum evidence files PLUS the WS5
+  // write-capability hosts (QuizDeleteFlow / CategoryEditorRow /
+  // AssignmentEditModal) the CAPABILITY_EQUIVALENCE table now points at.
+  "apps/web/src/components/teacher",
   "apps/web/src/components/learner/HomeworkSessionClient.tsx",
 ];
 for (const rel of COPY_SET) {
@@ -216,3 +219,82 @@ test("FAILS when a required global route is dropped from GLOBAL_ROUTE_PARITY", (
   assert.equal(code, 1, `auditor must exit nonzero:\n${stdout}`);
   assert.match(stdout, /missing the required global route "reset-password"/);
 });
+
+// ---------------------------------------------------------------------------
+// WS5 promotion-scan + two-sided evidence coverage for the three formerly
+// web-absent teacher writes (quiz-delete / grade-category-update /
+// grade-assignment-update). Two mutation classes:
+//
+//   (a) the CAPABILITY_EQUIVALENCE entry is REVERTED to web:null while the
+//       web call still exists → the promotion scan must fire its P2
+//       ("promote … to two-sided evidence"). The table lives inside the
+//       auditor itself, so this class mutates a COPY of the auditor script
+//       and runs that copy against the pristine scratch tree. P2 does not
+//       flip the exit code — the assertion reads the findings output.
+//   (b) the web api call disappears while the entry claims two-sided → P1,
+//       exit 1 (same class as the grade-scores-save test above).
+// ---------------------------------------------------------------------------
+const PROMOTED = [
+  {
+    id: "quiz-delete",
+    apiCall: "api.deleteQuiz(",
+    webFile: "apps/web/src/components/teacher/QuizDeleteFlow.tsx",
+    webEvidenceLine: 'web: ["apps/web/src/components/teacher/QuizDeleteFlow.tsx", "api.deleteQuiz("],',
+  },
+  {
+    id: "grade-category-update",
+    apiCall: "api.updateGradeCategory(",
+    webFile: "apps/web/src/components/teacher/CategoryEditorRow.tsx",
+    webEvidenceLine: 'web: ["apps/web/src/components/teacher/CategoryEditorRow.tsx", "api.updateGradeCategory("],',
+  },
+  {
+    id: "grade-assignment-update",
+    apiCall: "api.updateGradeAssignment(",
+    webFile: "apps/web/src/components/teacher/AssignmentEditModal.tsx",
+    webEvidenceLine: 'web: ["apps/web/src/components/teacher/AssignmentEditModal.tsx", "api.updateGradeAssignment("],',
+  },
+];
+
+/** Run a MUTATED COPY of the auditor (table defects live in the script itself). */
+function runMutatedAuditor(transform) {
+  const original = fs.readFileSync(AUDITOR, "utf8");
+  const mutated = transform(original);
+  assert.notEqual(mutated, original, "auditor mutation must actually change the script");
+  const copyPath = path.join(SCRATCH, "check-route-intent-contract.mutated.mjs");
+  fs.writeFileSync(copyPath, mutated, "utf8");
+  try {
+    const stdout = execFileSync("node", [copyPath, "--repo", SCRATCH], { cwd: ROOT, encoding: "utf8" });
+    return { code: 0, stdout };
+  } catch (err) {
+    return { code: err.status ?? 1, stdout: `${err.stdout ?? ""}${err.stderr ?? ""}` };
+  } finally {
+    fs.rmSync(copyPath, { force: true });
+  }
+}
+
+for (const cap of PROMOTED) {
+  test(`P2 promotion finding when "${cap.id}" is reverted to web:null while the web call exists`, () => {
+    const { code, stdout } = runMutatedAuditor((s) => {
+      assert.ok(s.includes(cap.webEvidenceLine), `auditor must currently declare two-sided evidence for ${cap.id}`);
+      return s.replace(
+        cap.webEvidenceLine,
+        `web: null,\n    webAbsent: "Planted regression for the mutation suite: pretends the web lost this write although the component still calls it.",\n    apiCall: "${cap.apiCall}",`,
+      );
+    });
+    // P2 alone never flips the exit code — the finding itself is the assertion.
+    assert.equal(code, 0, `promotion finding is P2 (non-exit-blocking), got exit ${code}:\n${stdout}`);
+    assert.match(stdout, new RegExp(`capability "${cap.id}": the web now calls ${cap.apiCall.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\($/, "")}`));
+    assert.match(stdout, /promote the CAPABILITY_EQUIVALENCE entry from webAbsent to two-sided evidence/);
+    assert.match(stdout, /P2=[1-9]/);
+  });
+
+  test(`P1 when the web call behind two-sided "${cap.id}" disappears`, () => {
+    const { code, stdout } = withMutation(
+      cap.webFile,
+      (s) => s.replaceAll(cap.apiCall, cap.apiCall.replace("api.", "api.renamedProbe_")),
+      runAuditor,
+    );
+    assert.equal(code, 1, `auditor must exit nonzero:\n${stdout}`);
+    assert.match(stdout, new RegExp(`capability "${cap.id}": web side no longer shows`));
+  });
+}

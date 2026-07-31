@@ -6,7 +6,7 @@ name: Mobile E2E
 #
 #   android-e2e — BLOCKING on pull requests. Builds a debug-signed release APK
 #                 (expo prebuild + gradle :app:assembleRelease, JS bundled at
-#                 build time against the staging API), boots an x86_64 API-34
+#                 build time against the staging API), boots an x86_64 API-36
 #                 emulator under KVM, installs the APK and runs
 #                 `maestro test .maestro`. PRs run the deeplink-tagged critical
 #                 subset; the nightly schedule and workflow_dispatch (suite:
@@ -159,23 +159,6 @@ jobs:
       - name: E2E coverage floor (appId + name + journey depth)
         run: node --experimental-strip-types --test src/__tests__/e2e-coverage.test.ts
 
-      # tar 7 breaks @expo/cli's CJS interop (`require("tar").default` is
-      # undefined), which kills `expo prebuild` — see
-      # docs/mobile-app/18-build-and-e2e-runbook.md ("tar override broke expo
-      # prebuild"). The repo still pins tar ^7 via overrides; until the ^6.2.1
-      # pin lands in apps/mobile/package.json this step restores the CJS shape
-      # for THIS build only (nothing is committed). It self-disables once the
-      # installed tar is compatible.
-      - name: Guard — tar/@expo/cli interop for prebuild
-        run: |
-          if node -e "const t=require('tar'); process.exit(t && t.__esModule && t.default === undefined ? 1 : 0)"; then
-            echo "tar interop OK"
-          else
-            echo "::warning title=tar override incompatible with @expo/cli::Pinning tar ^6.2.1 for this build only. Land the pin in apps/mobile/package.json (runbook section: 'tar override broke expo prebuild') to retire this step."
-            npm pkg set overrides.tar='^6.2.1'
-            npm install --no-audit --no-fund
-          fi
-
       - name: Generate the native Android project (expo prebuild)
         run: npx expo prebuild --platform android --no-install
 
@@ -241,7 +224,10 @@ jobs:
           MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
           MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_FOREIGN_LEARNER_NAME }}
         with:
-          api-level: 34
+          # API 36 = Android 16, matching the app's compileSdk/targetSdk 36
+          # (app.json expo-build-properties) so the flows exercise the
+          # edge-to-edge + predictive-back behavior the store binary ships with.
+          api-level: 36
           arch: x86_64
           target: google_apis
           disable-animations: true
@@ -305,17 +291,6 @@ jobs:
 
       - name: Install (clean, lockfile-pinned)
         run: npm ci
-
-      # Same tar/@expo/cli interop guard as the Android job (see runbook).
-      - name: Guard — tar/@expo/cli interop for prebuild
-        run: |
-          if node -e "const t=require('tar'); process.exit(t && t.__esModule && t.default === undefined ? 1 : 0)"; then
-            echo "tar interop OK"
-          else
-            echo "::warning title=tar override incompatible with @expo/cli::Pinning tar ^6.2.1 for this build only (see docs/mobile-app/18-build-and-e2e-runbook.md)."
-            npm pkg set overrides.tar='^6.2.1'
-            npm install --no-audit --no-fund
-          fi
 
       # Generates ios/ AND runs `pod install` (CocoaPods ships on the macOS
       # runner image).

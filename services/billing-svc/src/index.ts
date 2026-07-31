@@ -25,6 +25,7 @@ import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlanRoutes } from "./routes/plans.js";
 import { registerWebhookRoutes } from "./routes/webhooks.js";
 import { registerAppleIapRoutes } from "./routes/apple-iap.js";
+import { registerGooglePlayRoutes } from "./routes/google-play.js";
 import { registerDailyJobsRoutes } from "./routes/daily-jobs.js";
 import { registerCouponRoutes } from "./routes/coupons.js";
 import { registerPilotProvisioningRoutes } from "./routes/pilot-provisioning.js";
@@ -43,6 +44,7 @@ import { runExpiryBatchForScheduler } from "./lib/expiryReminderService.js";
 import { runTrialEndingBatchForScheduler } from "./lib/trialEndingReminderService.js";
 import { runReconciliationForScheduler } from "./lib/reconciliationService.js";
 import { runUtilizationForScheduler } from "./jobs/utilization.js";
+import { runGoogleAckRetryForScheduler } from "./jobs/google-ack-retry.js";
 
 const logger = createLogger("billing-svc");
 const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
@@ -112,6 +114,9 @@ export async function buildApp(
   // iOS StoreKit IAP rail: purchase verify/restore + App Store Server
   // Notifications V2 (converges onto the same subscriptions rows as Stripe).
   registerAppleIapRoutes(app, db);
+  // Google Play Billing rail: verify/restore + RTDN Pub/Sub consumer
+  // (server-side Play API verification + acknowledgement; same rows again).
+  registerGooglePlayRoutes(app, db);
   registerDailyJobsRoutes(app, db);
   registerCouponRoutes(app, db);
   registerPilotProvisioningRoutes(app, db);
@@ -249,6 +254,26 @@ async function start() {
       "billing-svc: OPS_ALERTS_OUTBOX_PG_TABLE is set but pgOutboxClient was not wired",
     );
   }
+
+  // Google Play acknowledgement retry (~every 15 minutes): a verified Play
+  // purchase that failed its inline acknowledge is re-attempted here until
+  // it succeeds or the 3-day revocation cliff passes (then: exhausted metric
+  // + CRITICAL ops-alert page + audit event). Registered after the
+  // ops-alerts bootstrap so the pager client is available; no-ops cleanly
+  // when the Google rail is not configured.
+  const googleAckHandle = startSafeCron({
+    jobName: "billing.google-ack-retry",
+    periodMs: 15 * 60_000,
+    tickIntervalMs: 60_000,
+    ledger,
+    lock,
+    log: logger,
+    run: () =>
+      runGoogleAckRetryForScheduler(db, {
+        alert: (input) => opsAlerts.client.page(input),
+      }),
+  });
+  handles["billing.google-ack-retry"] = googleAckHandle;
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info({ port: PORT, outboxKind: opsAlerts.outbox.kind }, "AIVO Billing Service listening");

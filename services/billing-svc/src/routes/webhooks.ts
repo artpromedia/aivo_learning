@@ -8,7 +8,13 @@ import {
   invoicesCache,
   stripeWebhookEvents,
 } from "@aivo/db";
-import { isStoredPlanId, isTutorSku, type StoredPlanId, type TutorSku } from "@aivo/billing-entitlements";
+import {
+  deriveLifecycleStatus,
+  isStoredPlanId,
+  isTutorSku,
+  type StoredPlanId,
+  type TutorSku,
+} from "@aivo/billing-entitlements";
 import {
   getStripe,
   getWebhookSecret,
@@ -380,6 +386,11 @@ async function handleSubscriptionUpsert(
       stripePriceId: primaryPriceId,
       stripeStatus,
       status: mapStripeStatusToEnum(stripeStatus),
+      // Canonical lifecycle projection (additive — stripeStatus stays the
+      // authoritative legacy vocabulary): past_due→billing_retry,
+      // paused→paused, trialing→trialing, active+cancelAtPeriodEnd→
+      // cancelled_active, etc.
+      lifecycleStatus: deriveLifecycleStatus(stripeStatus, null, cancelAtPeriodEnd),
       cancelAtPeriodEnd,
       currentPeriodStart,
       currentPeriodEnd,
@@ -467,6 +478,7 @@ async function handleSubscriptionUpsert(
         stripePriceId: primaryPriceId,
         stripeStatus,
         status: mapStripeStatusToEnum(stripeStatus),
+        lifecycleStatus: deriveLifecycleStatus(stripeStatus, null, cancelAtPeriodEnd),
         cancelAtPeriodEnd,
         currentPeriodStart,
         currentPeriodEnd,
@@ -706,6 +718,7 @@ async function handleSubscriptionDeleted(
     .set({
       stripeStatus: "canceled",
       status: "CANCELLED",
+      lifecycleStatus: deriveLifecycleStatus("canceled", null, false),
       cancelAtPeriodEnd: false,
       canceledAt: unixToDate(sub.canceled_at ?? undefined) ?? new Date(),
       lastStripeEventAt: eventCreated,

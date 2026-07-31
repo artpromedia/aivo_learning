@@ -1,16 +1,14 @@
 /**
  * Component / acceptance test harness for the super-app (React Native).
  *
- * Dep-gated: the harness deps are not committed to package.json (they would
- * drift the standalone package-lock.json and fight the pnpm workspace's React
- * 19). apps/mobile is npm-standalone (NOT in pnpm-workspace.yaml — a
- * `pnpm --filter aivo-mobile <cmd>` silently no-ops with exit 0). Enable with
- * the version-pinned recipe (verified 2026-07: latest jest@30 breaks against
- * jest-expo@52's runtime — `clearMocksOnScope is not a function`):
- *   cd apps/mobile
- *   npm install --no-save --legacy-peer-deps jest@29.7.0 jest-expo@52.0.6 \
- *     @testing-library/react-native@12.9.0 react-test-renderer@18.3.1 @types/jest@29.5.14
- *   npm run test:components
+ * The harness deps are pinned in package.json + package-lock.json (jest 29.7 +
+ * jest-expo ~54 + @testing-library/react-native 13 + react-test-renderer
+ * 19.1.0 — the React 19.1 / Expo SDK 54 line), so a plain `npm ci` installs
+ * everything and `npm run test:components` just runs. apps/mobile is
+ * npm-standalone (NOT in pnpm-workspace.yaml — a `pnpm --filter aivo-mobile
+ * <cmd>` silently no-ops with exit 0). jest stays on 29.x: jest-expo 54's
+ * runtime is built against the jest 29 internals (babel-jest/jest-snapshot
+ * ^29 in its dependency tree).
  *
  * The pure-logic + contract tests (`cd apps/mobile && npm test`) need no extra
  * deps and run today via Node's native type stripping.
@@ -37,6 +35,12 @@ module.exports = {
     "^react$": "<rootDir>/node_modules/react",
     "^react/(.*)$": "<rootDir>/node_modules/react/$1",
     "^react-native$": "<rootDir>/node_modules/react-native",
+    // babel-preset-expo (SDK 54) rewrites process.env.EXPO_PUBLIC_* into
+    // imports of the `expo/virtual/env` virtual module. Shared web sources
+    // (@/ → ../../apps/web/src) get that import injected too, and it cannot
+    // resolve from the pnpm-managed apps/web tree — force it to THIS app's
+    // expo install (same reasoning as the react/react-native pins above).
+    "^expo/virtual/env$": "<rootDir>/node_modules/expo/virtual/env.js",
     // Workspace packages use ESM-style `./x.js` relative imports in TS
     // sources; strip the extension so jest resolves the .ts files (Metro
     // does the same via its resolver).

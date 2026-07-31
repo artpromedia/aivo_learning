@@ -359,6 +359,9 @@ seed_field comms TWILIO_FROM_NUMBER operator prod-only
 seed_field comms APNS_PRIVATE_KEY operator prod-only
 seed_field comms APNS_KEY_ID operator prod-only
 seed_field comms APNS_TEAM_ID operator prod-only
+# APNS_BUNDLE_ID value MUST be the iOS bundle id "com.aivolearning.aivo"
+# (packages/mobile-store-contract APNS_TOPIC) — NOT the Android package
+# com.aivo.mobile; APNs rejects a non-iOS topic.
 seed_field comms APNS_BUNDLE_ID operator prod-only
 seed_field comms FCM_SERVICE_ACCOUNT_JSON operator prod-only
 seed_field comms AIVO_SNS_WEBHOOK_SECRET hex32 optional

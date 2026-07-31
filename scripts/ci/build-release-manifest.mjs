@@ -30,6 +30,19 @@
 //     --scorecard <path>            SEALED scorecard from agent-certification
 //     --evidence-manifest <path>    evidence manifest written at sealing
 //     --certification-run-id <id>   workflow run id that sealed it
+//   mobile store-release evidence (OPTIONAL here, REQUIRED by the production
+//   promotion gate unless the operator waives it with require_mobile=false):
+//     --mobile-evidence <path>      mobile-release-evidence.json produced by
+//                                   mobile-release.yml (assert-eas-release +
+//                                   assert-eas-submission). Embeds a
+//                                   manifest.mobileRelease block binding the
+//                                   evidence bytes (sha256), git sha, exact
+//                                   build ids, store submission ids, bundle
+//                                   id / package (checked against
+//                                   packages/mobile-store-contract) and the
+//                                   production profile. Fail closed on any
+//                                   mismatch — a manifest never embeds
+//                                   evidence it cannot vouch for.
 //
 // Fails non-zero (loudly) if any REQUIRED component (required:true, kind !=
 // mobile) is missing a valid sha256 digest, or the scorecard is unsealed/
@@ -42,6 +55,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadStoreContract } from "../check-mobile-store-identity.mjs";
 
 const SCHEMA_VERSION = 1;
 const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
@@ -229,6 +243,83 @@ function buildAgentCertification({ scorecardPath, evidenceManifestPath, runId, c
   };
 }
 
+// Build the manifest.mobileRelease block from mobile-release-evidence.json.
+// Every check is fatal: an embedded mobile binding that does not match this
+// exact commit, the store contract and the production profile would let the
+// promotion gate "verify" a lie.
+function buildMobileRelease({ mobileEvidencePath, commit }) {
+  let evidenceBytes;
+  try {
+    evidenceBytes = readFileSync(mobileEvidencePath);
+  } catch (err) {
+    die(`cannot read --mobile-evidence ${mobileEvidencePath}: ${err.message}`);
+  }
+  let ev;
+  try {
+    ev = JSON.parse(evidenceBytes.toString("utf8"));
+  } catch (err) {
+    die(`--mobile-evidence ${mobileEvidencePath} is not valid JSON: ${err.message}`);
+  }
+  let contract;
+  try {
+    contract = loadStoreContract();
+  } catch (err) {
+    die(`cannot load packages/mobile-store-contract: ${err.message}`);
+  }
+
+  if (ev.result !== "PASS") {
+    die(`mobile evidence result is "${ev.result}" — only a PASS evidence file may enter a release manifest`);
+  }
+  if (ev.submitMode !== "exact-id" || ev.usedLatestFlag === true) {
+    die(
+      `mobile evidence submitMode is "${ev.submitMode}" (usedLatestFlag=${ev.usedLatestFlag}) — submissions must be exact-build-id, never --latest`
+    );
+  }
+  if (ev.gitSha !== commit) {
+    die(`mobile evidence gitSha ${ev.gitSha} != manifest commit ${commit} — stale/foreign mobile release`);
+  }
+  if (ev.profile !== "production") {
+    die(`mobile evidence profile is "${ev.profile}" — only production-profile builds are store releases`);
+  }
+  if (ev.iosBundleId !== contract.iosBundleId) {
+    die(`mobile evidence iosBundleId ${ev.iosBundleId} != contract ${contract.iosBundleId}`);
+  }
+  if (ev.androidPackage !== contract.androidPackage) {
+    die(`mobile evidence androidPackage ${ev.androidPackage} != contract ${contract.androidPackage}`);
+  }
+  const buildFor = (platform) => {
+    const b = Array.isArray(ev.builds) ? ev.builds.find((x) => x.platform === platform) : null;
+    if (!b || typeof b.buildId !== "string" || b.buildId === "") {
+      die(`mobile evidence has no ${platform} buildId — a store release requires both platforms`);
+    }
+    return b;
+  };
+  const ios = buildFor("ios");
+  const android = buildFor("android");
+  for (const [name, value] of [
+    ["iosSubmissionId", ev.iosSubmissionId],
+    ["androidSubmissionId", ev.androidSubmissionId],
+  ]) {
+    if (typeof value !== "string" || value === "") {
+      die(`mobile evidence ${name} missing/empty — the build was never submitted to the store`);
+    }
+  }
+  return {
+    evidenceSha256: createHash("sha256").update(evidenceBytes).digest("hex"),
+    gitSha: ev.gitSha,
+    iosBuildId: ios.buildId,
+    androidBuildId: android.buildId,
+    iosBundleId: ev.iosBundleId,
+    androidPackage: ev.androidPackage,
+    iosSubmissionId: ev.iosSubmissionId,
+    androidSubmissionId: ev.androidSubmissionId,
+    profile: ev.profile,
+    track: ev.track ?? null,
+    submitMode: ev.submitMode,
+    evidenceGeneratedAt: ev.generatedAt ?? null,
+  };
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
 
@@ -329,6 +420,12 @@ function main() {
     images,
   });
 
+  const mobileEvidencePath = args["mobile-evidence"] || process.env.MOBILE_RELEASE_EVIDENCE;
+  const mobileRelease =
+    mobileEvidencePath && typeof mobileEvidencePath === "string"
+      ? buildMobileRelease({ mobileEvidencePath, commit })
+      : undefined;
+
   const manifest = {
     schemaVersion: SCHEMA_VERSION,
     commit,
@@ -338,6 +435,7 @@ function main() {
     builtAt: new Date().toISOString(),
     images,
     agentCertification,
+    ...(mobileRelease ? { mobileRelease } : {}),
   };
 
   const outAbs = resolve(outPath);
@@ -349,7 +447,12 @@ function main() {
       `  commit=${commit}\n  tag=${tag}\n  images=${Object.keys(images).length}\n` +
       `  certification: scorecardSha256=${agentCertification.scorecardSha256} ` +
       `provider=${agentCertification.provider.name}/${agentCertification.provider.model} ` +
-      `run=${agentCertification.workflowRunId}\n`
+      `run=${agentCertification.workflowRunId}\n` +
+      (mobileRelease
+        ? `  mobileRelease: ios=${mobileRelease.iosBuildId} android=${mobileRelease.androidBuildId} ` +
+          `submissions=${mobileRelease.iosSubmissionId}/${mobileRelease.androidSubmissionId} ` +
+          `evidenceSha256=${mobileRelease.evidenceSha256}\n`
+        : "  mobileRelease: <none embedded> (production promotion requires it unless require_mobile=false)\n")
   );
 }
 

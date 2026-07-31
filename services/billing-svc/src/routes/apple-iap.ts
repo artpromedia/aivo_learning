@@ -42,6 +42,7 @@ import {
   isSelfServePlan,
   normalizeStoredPlan,
   type PlanId,
+  type SubscriptionLifecycleStatus,
 } from "@aivo/billing-entitlements";
 import { createLogger } from "@aivo/observability";
 import {
@@ -60,6 +61,7 @@ import {
   appleVerifications,
   appleNotificationsReceived,
   subscriptionStateTransitions,
+  lifecycleTransitions,
 } from "../lib/metrics.js";
 
 const log = createLogger("billing-svc.apple-iap");
@@ -72,8 +74,10 @@ const BILLING_MANAGER_ROLES = new Set([
   "SCHOOL_ADMIN",
 ]);
 
-/** Same bearer-JWT + active-role guard the other billing routes use (plans.ts). */
-async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
+/** Same bearer-JWT + active-role guard the other billing routes use (plans.ts).
+ *  Exported for the Google Play rail (routes/google-play.ts) — one guard,
+ *  one set of role rules, both store rails. */
+export async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
     return reply.status(401).send({ error: "Missing authorization header" });
@@ -104,7 +108,11 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
   (req as any).user = user;
 }
 
-function ensureBillingAccess(user: JWTPayload, tenantId: string, reply: FastifyReply): boolean {
+export function ensureBillingAccess(
+  user: JWTPayload,
+  tenantId: string,
+  reply: FastifyReply,
+): boolean {
   if (user.tenantId !== tenantId && !PRIVILEGED_ROLES.has(user.role)) {
     reply.status(403).send({ error: "Access denied" });
     return false;
@@ -129,6 +137,30 @@ export function mapAppleStatusToEnum(
       return "CANCELLED";
     default:
       return "ACTIVE";
+  }
+}
+
+/**
+ * Canonical lifecycle projection for the Apple rail (additive — the
+ * stripeStatus writes below stay untouched). REFUND/REVOKE carry a
+ * revocationDate on the verified transaction, which distinguishes a revoked
+ * entitlement from a plain period-end expiry.
+ */
+export function mapAppleToLifecycle(
+  status: AppleEntitlementStatus,
+  cancelAtPeriodEnd: boolean,
+  revoked: boolean,
+): SubscriptionLifecycleStatus {
+  if (revoked) return "revoked";
+  switch (status) {
+    case "past_due":
+      // Apple billing retry (incl. grace, subtype GRACE_PERIOD) — the
+      // access-keeping retry window.
+      return "billing_retry";
+    case "canceled":
+      return "expired";
+    default:
+      return cancelAtPeriodEnd ? "cancelled_active" : "active";
   }
 }
 
@@ -210,6 +242,11 @@ async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): 
     .where(eq(subscriptions.appleOriginalTransactionId, originalTransactionId))
     .limit(1);
 
+  const lifecycleStatus = mapAppleToLifecycle(
+    args.status,
+    args.cancelAtPeriodEnd,
+    Boolean(d.revocationDate),
+  );
   const values = {
     plan: args.plan,
     // `stripe_status` is the provider-agnostic authoritative status the
@@ -218,6 +255,9 @@ async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): 
     // exactly how the two rails converge on one read path.
     stripeStatus: args.status,
     status: mapAppleStatusToEnum(args.status),
+    // Canonical lifecycle enum (additive; the design-handoff status cards
+    // switch on this value only).
+    lifecycleStatus,
     paymentStatus: applePaymentStatusFor(args.status),
     cancelAtPeriodEnd: args.cancelAtPeriodEnd,
     currentPeriodStart: appleMsToDate(d.purchaseDate),
@@ -240,6 +280,10 @@ async function upsertAppleSubscription(db: any, args: AppleSubscriptionUpsert): 
     const prevStatus = (existing[0].stripeStatus as string | null) ?? "unknown";
     if (prevStatus !== args.status) {
       subscriptionStateTransitions.increment(1, { from: prevStatus, to: args.status });
+    }
+    const prevLifecycle = (existing[0].lifecycleStatus as string | null) ?? "none";
+    if (prevLifecycle !== lifecycleStatus) {
+      lifecycleTransitions.increment(1, { from: prevLifecycle, to: lifecycleStatus });
     }
     await db.update(subscriptions).set(values).where(eq(subscriptions.id, existing[0].id));
     return true;

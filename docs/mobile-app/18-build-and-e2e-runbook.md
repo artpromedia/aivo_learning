@@ -8,7 +8,7 @@ machine this one isn't.
 | Step | Command | Result |
 | --- | --- | --- |
 | JS bundle, all platforms | `npx expo export --platform all` | ✅ Android 8.33 MB / iOS 8.47 MB Hermes + web |
-| Native project generation | `npx expo prebuild --platform android` | ✅ (after the tar fix below) |
+| Native project generation | `npx expo prebuild --platform android` | ✅ |
 | **Android APK** | `env -u JAVA_TOOL_OPTIONS ./gradlew assembleDebug` | ✅ 125 MB, 4 ABIs, 738 tasks |
 | Typecheck | `npm run typecheck` | ✅ clean |
 | Unit + contract | `npm test` | ✅ 234 pass |
@@ -24,7 +24,13 @@ machine this one isn't.
 
 Neither was visible from reading the code; both needed a real build attempt.
 
-### 1. `tar` override broke `expo prebuild` — and therefore `eas build`
+### 1. `tar` override broke `expo prebuild` — RETIRED at SDK 54 (historical)
+
+> **Status (Expo SDK 54):** fully retired. `@expo/cli` 54.x depends on
+> `tar ^7.5.2` natively, so the `overrides.tar` pin, the
+> `patches/@expo+cli+*.patch` workaround and both "Guard — tar/@expo/cli
+> interop for prebuild" steps in `mobile-e2e.yml` were deleted. The section
+> below is kept as the historical record of the SDK 52-era failure.
 
 `apps/mobile/package.json` pinned `"overrides": { "tar": "^7.5.19" }`. tar 7
 sets `__esModule: true` with no `default` export, and `@expo/cli` does
@@ -54,15 +60,18 @@ No compatible library found for //ReactAndroid/hermestooling.
 android.arm64-v8a: User has minSdkVersion 21 but library was built for 24
 ```
 
-Declaring `minSdkVersion: 24` (plus `compileSdkVersion` 35 /
-`targetSdkVersion` 34) in `expo-build-properties` is the managed-workflow fix:
+Declaring `minSdkVersion: 24` (now alongside `compileSdkVersion` 36 /
+`targetSdkVersion` 36 and `kotlinVersion` 2.2.20 — the react-native-iap 15.6
+Android rail requires Kotlin 2.2+) in `expo-build-properties` is the
+managed-workflow fix:
 it propagates on **every** prebuild, local and EAS, rather than being patched
 into a generated directory that is regenerated and gitignored.
 
 ## The native APK — built
 
 `app-debug.apk`, 125 MB, all four ABIs (arm64-v8a, armeabi-v7a, x86, x86_64),
-`com.aivo.mobile`, compileSdk 35 / targetSdk 34, containing
+`com.aivo.mobile`, at the time compileSdk 35 / targetSdk 34 (now 36/36 after
+the SDK 54 upgrade), containing
 `libreactnative.so`, `libexpo-modules-core.so` and `classes.dex`. 738 Gradle
 tasks, BUILD SUCCESSFUL.
 
@@ -133,13 +142,13 @@ emulators in CI.**
   + `gradlew :app:assembleRelease` (debug-signed by the Expo template, so no
   keystore secrets; `EXPO_PUBLIC_API_URL` is baked at build time from the
   `EXPO_PUBLIC_STAGING_API_URL` repo variable), then
-  `reactivecircus/android-emulator-runner@v2` (API 34, x86_64) installs the
+  `reactivecircus/android-emulator-runner@v2` (API 36, x86_64) installs the
   APK and runs `maestro test .maestro`. PRs run the **deeplink-tagged critical
   subset**; the nightly schedule and `workflow_dispatch` (suite: full) run
-  **every flow**, including the android-only resilience flows. The two build
-  landmines documented below are handled in the workflow: the tar/@expo/cli
-  interop guard self-disables once the repo pins tar 6, and
-  `JAVA_TOOL_OPTIONS` is cleared for the Gradle invocation (CXX1210).
+  **every flow**, including the android-only resilience flows. One build
+  landmine remains handled in the workflow: `JAVA_TOOL_OPTIONS` is cleared for
+  the Gradle invocation (CXX1210). The tar/@expo/cli interop guard was removed
+  with the SDK 54 upgrade (see the retired section above).
 - **`ios-e2e` — schedule/dispatch only, never PR-blocking.** macos-latest,
   `expo prebuild --platform ios` + `xcodebuild -sdk iphonesimulator` with
   code signing disabled — a simulator build needs **no Apple credentials**.

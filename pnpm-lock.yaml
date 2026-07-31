@@ -1252,6 +1252,9 @@ importers:
       '@aivo/enterprise-core':
         specifier: workspace:*
         version: link:../../packages/enterprise-core
+      '@aivo/mobile-store-contract':
+        specifier: workspace:*
+        version: link:../../packages/mobile-store-contract
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

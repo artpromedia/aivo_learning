@@ -5,8 +5,8 @@
  * acceptance tests assert UI behavior against known backend responses without a
  * live network.
  */
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-require("@testing-library/react-native/extend-expect");
+// @testing-library/react-native v13+ registers its Jest matchers automatically
+// on import — the old `extend-expect` entry point no longer exists.
 
 jest.mock("expo-secure-store", () => ({
   getItemAsync: jest.fn(async () => null),

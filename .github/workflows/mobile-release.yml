@@ -9,12 +9,27 @@ name: Mobile Release
 #   - production track ALWAYS builds BOTH platforms (iOS + Android) with the
 #     production profile — a single-platform "production release" is refused;
 #   - missing EXPO_TOKEN, an unlinked EAS project, missing store credentials
-#     (submit fails) or EAS quota exhaustion FAIL the run — there is no path
-#     where a build that did not happen reports green;
+#     (the submit-config preflight fails BEFORE build minutes are spent) or
+#     EAS quota exhaustion FAIL the run — there is no path where a build that
+#     did not happen reports green;
 #   - the run asserts every required platform produced a FINISHED build with a
-#     signed artifact identifier, and writes mobile-release-evidence.json
-#     (build ids + artifact URLs) as a job output/artifact for the release
-#     manifest.
+#     signed artifact identifier, submits each platform by EXACT build id
+#     (`eas submit --id <build-id>` — NEVER `--latest`), asserts every store
+#     submission returned a submission id, polls each submission to its
+#     store-accepted terminal state, and writes mobile-release-evidence.json
+#     (build ids + submission ids + identity binding) as the artifact consumed
+#     by build-release-manifest.mjs --mobile-evidence and enforced by
+#     deploy-production.yml verify-mobile-evidence.
+#
+# Store credentials model:
+#   - iOS: the ASC API key is EAS-managed (uploaded once via `eas credentials`).
+#     eas.json carries ONLY the non-secret identifiers ascAppId/appleTeamId as
+#     "$ASC_APP_ID"/"$APPLE_TEAM_ID", exported here from GitHub VARS
+#     (vars.ASC_APP_ID / vars.APPLE_TEAM_ID) — fail-closed when unset.
+#   - Android: the Play service-account JSON lives in the Environment secret
+#     GOOGLE_PLAY_SERVICE_ACCOUNT_JSON and is materialized to a 0600 file in
+#     RUNNER_TEMP for the duration of the run (removed in an always() step);
+#     eas.json references it as "$GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_PATH".
 
 on:
   workflow_dispatch:
@@ -44,12 +59,14 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     # Production track requires the `mobile-production` Environment (reviewer
     # approval). Internal track uses a non-gated `mobile-internal` Environment.
     environment: ${{ inputs.track == 'production' && 'mobile-production' || 'mobile-internal' }}
     outputs:
       build-ids: ${{ steps.assert.outputs.build-ids }}
+      ios-submission-id: ${{ steps.submissions.outputs.ios-submission-id }}
+      android-submission-id: ${{ steps.submissions.outputs.android-submission-id }}
       version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
@@ -61,6 +78,9 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           TRACK: ${{ inputs.track }}
           PLATFORM: ${{ inputs.platform }}
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          HAS_PLAY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
         run: |
           set -euo pipefail
           fail=0
@@ -78,9 +98,25 @@ jobs:
             echo "::error title=Production release requires both platforms::track=production must use platform=all (got '${PLATFORM}'). Single-platform store pushes are internal-track only."
             fail=1
           fi
-          # Store submission also needs store creds configured in eas.json
-          # submit profiles; a missing credential fails `eas submit` below —
-          # it can never be skipped into a green run.
+          # iOS store submission (production track) needs the two NON-SECRET
+          # identifiers from GitHub vars — the ASC API key itself is
+          # EAS-managed and never touches this runner.
+          if [ "${TRACK}" = "production" ]; then
+            if [ -z "${ASC_APP_ID}" ]; then
+              echo "::error title=vars.ASC_APP_ID missing::Set the ASC_APP_ID repository/environment VARIABLE (numeric App Store Connect app id). eas submit cannot target the ASC app record without it."
+              fail=1
+            fi
+            if [ -z "${APPLE_TEAM_ID}" ]; then
+              echo "::error title=vars.APPLE_TEAM_ID missing::Set the APPLE_TEAM_ID repository/environment VARIABLE (10-char Apple Developer Team ID)."
+              fail=1
+            fi
+          fi
+          # Android submission (any track) needs the Play service-account JSON
+          # secret — it is materialized to a runner-temp file below.
+          if [ "${PLATFORM}" != "ios" ] && [ "${HAS_PLAY_JSON}" != "true" ]; then
+            echo "::error title=GOOGLE_PLAY_SERVICE_ACCOUNT_JSON missing::Add the Play service-account JSON as an Environment secret. Android store submission is impossible without it."
+            fail=1
+          fi
           [ "${fail}" -eq 0 ] || exit 1
 
       - uses: actions/setup-node@v4
@@ -98,6 +134,41 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Materialize Play service-account key (0600, RUNNER_TEMP)
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          set -euo pipefail
+          if [ "${PLATFORM}" = "ios" ]; then
+            echo "iOS-only run — no Play service-account key needed."
+            exit 0
+          fi
+          keyfile="${RUNNER_TEMP}/play-service-account.json"
+          (umask 077; printf '%s' "${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON}" > "${keyfile}")
+          chmod 0600 "${keyfile}"
+          KEYFILE="${keyfile}" node -e '
+            const fs = require("node:fs");
+            try { JSON.parse(fs.readFileSync(process.env.KEYFILE, "utf8")); }
+            catch { console.error("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is not valid JSON"); process.exit(1); }
+          '
+          echo "GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_PATH=${keyfile}" >> "$GITHUB_ENV"
+          echo "Play service-account key materialized at ${keyfile} (0600)."
+
+      - name: Preflight — effective submit config (fail closed, before build)
+        env:
+          TRACK: ${{ inputs.track }}
+          PLATFORM: ${{ inputs.platform }}
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          # Computes the EFFECTIVE submit config ($VAR substitution) for the
+          # chosen profile; any unresolved $VAR or missing *Path file fails
+          # NOW, not after 40 minutes of build time.
+          node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submit-config.mjs" \
+            --eas-json eas.json --profile "${TRACK}" --platform "${PLATFORM}"
 
       - name: Manage runtimeVersion / build number
         id: ver
@@ -131,18 +202,137 @@ jobs:
             exit 1
           fi
 
-      - name: Assert signed artifacts (build id + archive URL per platform)
+      - name: Assert signed artifacts (exact build id + archive URL per platform)
         id: assert
         env:
           TRACK: ${{ inputs.track }}
           PLATFORM: ${{ inputs.platform }}
+          PROFILE: production
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           set -euo pipefail
           # Assert FINISHED signed builds per required platform; writes
-          # mobile-release-evidence.json (kept even on failure) and the
-          # build-ids step output.
+          # mobile-release-evidence.json (kept even on failure) binding
+          # buildId + runtimeVersion fingerprint + appBuildVersion +
+          # gitSha/treeSha + contract identities, and the build-ids output.
+          TREE_SHA="$(git -C "${GITHUB_WORKSPACE}" rev-parse 'HEAD^{tree}')"
+          export TREE_SHA
           node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-release.mjs" eas-release-build.json mobile-release-evidence.json
+
+      - name: EAS submit by EXACT build id (never --latest)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          TRACK: ${{ inputs.track }}
+          PLATFORM: ${{ inputs.platform }}
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          # Submit the EXACT binaries this run built and asserted, by build
+          # id. `--latest` is banned: it can silently ship a DIFFERENT build
+          # (e.g. a parallel run's) — the evidence would then be a lie.
+          if [ "${PLATFORM}" = "all" ]; then platforms="ios android"; else platforms="${PLATFORM}"; fi
+          for p in ${platforms}; do
+            build_id="$(P="${p}" node -e '
+              const ev = require("./mobile-release-evidence.json");
+              const b = ev.builds.find((x) => x.platform === process.env.P);
+              if (!b || !b.buildId) { console.error("no asserted build id for " + process.env.P); process.exit(1); }
+              console.log(b.buildId);
+            ')"
+            echo "Submitting ${p} build ${build_id} to track '${TRACK}'..."
+            set +e
+            eas submit --platform "${p}" --profile "${TRACK}" --id "${build_id}" \
+              --non-interactive --wait --json \
+              > "eas-submit-${p}.json" 2> "eas-submit-${p}.log"
+            status=$?
+            set -e
+            cat "eas-submit-${p}.log"
+            if [ "${status}" -ne 0 ]; then
+              echo "::error title=Store submission FAILED (${p})::eas submit exited ${status} for build ${build_id}. The release did NOT reach the store; see log above."
+              exit 1
+            fi
+          done
+
+      - name: Assert submission ids + bind into evidence (fail closed)
+        id: submissions
+        env:
+          TRACK: ${{ inputs.track }}
+          PLATFORM: ${{ inputs.platform }}
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+        run: |
+          set -euo pipefail
+          # Every required platform must have a store submission id; the ids,
+          # dashboard URLs, ascAppId and Play track are appended to
+          # mobile-release-evidence.json (submitMode stays "exact-id").
+          submit_args=""
+          if [ "${PLATFORM}" != "android" ]; then submit_args="${submit_args} ios=eas-submit-ios.json"; fi
+          if [ "${PLATFORM}" != "ios" ]; then submit_args="${submit_args} android=eas-submit-android.json"; fi
+          # shellcheck disable=SC2086 # intentional word-splitting of platform=file pairs
+          node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submission.mjs" \
+            --evidence mobile-release-evidence.json --platform "${PLATFORM}" --track "${TRACK}" ${submit_args}
+
+      - name: Poll submissions to store-accepted terminal state (bounded, fail closed)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PLATFORM: ${{ inputs.platform }}
+          POLL_TIMEOUT_SECONDS: "2700"
+          POLL_INTERVAL_SECONDS: "30"
+        run: |
+          set -euo pipefail
+          # `eas submit --wait` already blocks until the submission reaches a
+          # terminal state, so the normal path short-circuits on the recorded
+          # FINISHED status. If any submission is still pending (e.g. --wait
+          # returned early), poll `eas submit:list --json` until FINISHED,
+          # fail closed on ERRORED/CANCELED/REJECTED, and fail closed on
+          # timeout — a submission of unknown state is NOT a shipped release.
+          if [ "${PLATFORM}" = "all" ]; then platforms="ios android"; else platforms="${PLATFORM}"; fi
+          deadline=$(( $(date +%s) + POLL_TIMEOUT_SECONDS ))
+          for p in ${platforms}; do
+            sub_id="$(P="${p}" node -e '
+              const ev = require("./mobile-release-evidence.json");
+              const s = (ev.submissions ?? []).find((x) => x.platform === process.env.P);
+              if (!s || !s.id) { console.error("no submission id recorded for " + process.env.P); process.exit(1); }
+              console.log(s.id);
+            ')"
+            recorded="$(P="${p}" node -e '
+              const ev = require("./mobile-release-evidence.json");
+              const s = (ev.submissions ?? []).find((x) => x.platform === process.env.P);
+              console.log(String(s?.status ?? "UNKNOWN").toUpperCase());
+            ')"
+            if [ "${recorded}" = "FINISHED" ]; then
+              echo "${p} submission ${sub_id} already FINISHED (store accepted)."
+              continue
+            fi
+            echo "${p} submission ${sub_id} status=${recorded} — polling eas submit:list..."
+            while :; do
+              status="UNKNOWN"
+              if eas submit:list --platform "${p}" --limit 25 --json --non-interactive \
+                  > "submit-list-${p}.json" 2> "submit-list-${p}.err"; then
+                status="$(node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submission.mjs" --status-of "${sub_id}" "submit-list-${p}.json")"
+              else
+                cat "submit-list-${p}.err"
+                echo "::warning::eas submit:list failed for ${p}; retrying until the poll deadline."
+              fi
+              case "${status}" in
+                FINISHED)
+                  echo "${p} submission ${sub_id} FINISHED (store accepted)."
+                  break
+                  ;;
+                ERRORED|CANCELED|CANCELLED|REJECTED)
+                  echo "::error title=Store submission ${status} (${p})::Submission ${sub_id} ended in terminal error state ${status}. The release did NOT reach the store."
+                  exit 1
+                  ;;
+                *)
+                  : # pending/unknown — keep polling
+                  ;;
+              esac
+              if [ "$(date +%s)" -ge "${deadline}" ]; then
+                echo "::error title=Submission polling timed out (${p})::Submission ${sub_id} did not reach a store-accepted terminal state within ${POLL_TIMEOUT_SECONDS}s. Unknown-state submissions are treated as FAILED (fail closed)."
+                exit 1
+              fi
+              sleep "${POLL_INTERVAL_SECONDS}"
+            done
+          done
 
       - name: Upload release evidence (always — red runs keep their proof too)
         if: always()
@@ -153,17 +343,12 @@ jobs:
           retention-days: 400
           if-no-files-found: warn
 
-      - name: EAS submit to store
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          TRACK: ${{ inputs.track }}
-          PLATFORM: ${{ inputs.platform }}
+      - name: Remove materialized Play service-account key (always)
+        if: always()
         run: |
           set -euo pipefail
-          # Submit the just-built binaries to the store. The submit profile in
-          # eas.json maps the track (internal testing vs production rollout).
-          # Missing store credentials fail here — never a skip.
-          eas submit --platform "${PLATFORM}" --profile "${TRACK}" --latest --non-interactive
+          rm -f "${RUNNER_TEMP}/play-service-account.json"
+          echo "Play service-account key removed from the runner."
 
       - name: Release notes + rollout monitoring note
         env:
@@ -172,16 +357,22 @@ jobs:
           PLATFORM: ${{ inputs.platform }}
           VERSION: ${{ steps.ver.outputs.version }}
           BUILD_IDS: ${{ steps.assert.outputs.build-ids }}
+          IOS_SUBMISSION_ID: ${{ steps.submissions.outputs.ios-submission-id }}
+          ANDROID_SUBMISSION_ID: ${{ steps.submissions.outputs.android-submission-id }}
         run: |
           set -euo pipefail
           {
-            echo "### Mobile release submitted"
+            echo "### Mobile release submitted (exact-build-id mode)"
             echo ""
             echo "- track: \`${TRACK}\`"
             echo "- platform: \`${PLATFORM}\`"
             echo "- version: \`${VERSION}\`"
             echo "- signed builds: \`${BUILD_IDS}\`"
-            echo "- evidence: \`mobile-release-evidence.json\` artifact (feed to the release manifest)"
+            echo "- iOS submission: \`${IOS_SUBMISSION_ID:-n/a}\`"
+            echo "- Android submission: \`${ANDROID_SUBMISSION_ID:-n/a}\`"
+            echo "- evidence: \`mobile-release-evidence.json\` artifact — feed it to"
+            echo "  \`build-release-manifest.mjs --mobile-evidence\`; production"
+            echo "  promotion verifies it via \`--require-mobile-evidence\`."
             echo ""
             echo "Post-release: monitor crash-free sessions + staged rollout in the"
             echo "store consoles (App Store Connect / Play Console) and via the Expo"

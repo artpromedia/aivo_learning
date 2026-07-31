@@ -162,9 +162,10 @@ const CAPABILITY_EQUIVALENCE = [
     web: ["apps/web/src/app/teacher/quizzes/[id]/page.tsx", "api.deleteQuizQuestion("],
     mobile: ["apps/mobile/src/screens/TeacherQuizzes.tsx", "api.deleteQuizQuestion("] },
   { id: "quiz-delete", route: "teacher/quizzes",
-    web: null,
-    webAbsent: "No web page calls api.deleteQuiz (lib/api exports it; only its honest-write-fallback test references it). Quiz deletion ships native-first with a two-tap confirm; the web teacher surface offers only draft/publish. Documented one-sided write — the promotion scan below flips this entry the day a web affordance lands.",
-    apiCall: "api.deleteQuiz(",
+    // Promoted to two-sided (WS5): web deletion lives in the shared
+    // QuizDeleteFlow (impact read → gated confirm → DELETE with If-Match),
+    // mounted by both the quiz list's overflow menu and the workspace page.
+    web: ["apps/web/src/components/teacher/QuizDeleteFlow.tsx", "api.deleteQuiz("],
     mobile: ["apps/mobile/src/screens/TeacherQuizzes.tsx", "api.deleteQuiz("] },
   { id: "quiz-publish", route: "teacher/quizzes",
     // Equivalence, not name identity: both platforms publish via the
@@ -178,20 +179,24 @@ const CAPABILITY_EQUIVALENCE = [
     web: ["apps/web/src/app/teacher/assignments/page.tsx", "api.createGradeCategory("],
     mobile: ["apps/mobile/src/screens/TeacherAssignments.tsx", "api.createGradeCategory("] },
   { id: "grade-category-update", route: "teacher/assignments",
-    web: null,
-    webAbsent: "The web assignments page hosts category add/delete + weight display but no edit affordance — api.updateGradeCategory is exported by lib/api and called by no web page; on web a mis-weighted category can only be deleted and re-created. Mobile-first write until the web edit affordance lands (promotion scan below).",
-    apiCall: "api.updateGradeCategory(",
+    // Promoted to two-sided (WS5): the assignments page renders
+    // CategoryEditorRow, whose inline form PATCHes with If-Match and
+    // resolves 412s via the yours/theirs ConflictResolver.
+    web: ["apps/web/src/components/teacher/CategoryEditorRow.tsx", "api.updateGradeCategory("],
     mobile: ["apps/mobile/src/screens/TeacherAssignments.tsx", "api.updateGradeCategory("] },
   { id: "grade-category-delete", route: "teacher/assignments",
-    web: ["apps/web/src/app/teacher/assignments/page.tsx", "api.deleteGradeCategory("],
+    // WS5: the delete moved off the page into CategoryEditorRow's two-stage
+    // inline confirm (reassignment sentence + Cancel/Confirm).
+    web: ["apps/web/src/components/teacher/CategoryEditorRow.tsx", "api.deleteGradeCategory("],
     mobile: ["apps/mobile/src/screens/TeacherAssignments.tsx", "api.deleteGradeCategory("] },
   { id: "grade-assignment-create", route: "teacher/assignments",
     web: ["apps/web/src/app/teacher/assignments/page.tsx", "api.createGradeAssignment("],
     mobile: ["apps/mobile/src/screens/TeacherAssignments.tsx", "api.createGradeAssignment("] },
   { id: "grade-assignment-update", route: "teacher/assignments",
-    web: null,
-    webAbsent: "The web assignments page hosts assignment create/delete/score entry but no edit affordance — api.updateGradeAssignment is exported by lib/api and called by no web page; fixing a title/points/due-date on web means delete + recreate (losing scores). Mobile-first write until the web edit affordance lands (promotion scan below).",
-    apiCall: "api.updateGradeAssignment(",
+    // Promoted to two-sided (WS5): the assignments page opens
+    // AssignmentEditModal (Edit per row), which PATCHes with If-Match,
+    // max-points ack, and 412 ConflictResolver — no delete-and-recreate path.
+    web: ["apps/web/src/components/teacher/AssignmentEditModal.tsx", "api.updateGradeAssignment("],
     mobile: ["apps/mobile/src/screens/TeacherAssignments.tsx", "api.updateGradeAssignment("] },
   { id: "grade-assignment-delete", route: "teacher/assignments",
     web: ["apps/web/src/app/teacher/assignments/page.tsx", "api.deleteGradeAssignment("],

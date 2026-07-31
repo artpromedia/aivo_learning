@@ -101,3 +101,102 @@ export type PurchaseOrigin = (typeof PURCHASE_ORIGINS)[number];
 export function isPurchaseOrigin(value: unknown): value is PurchaseOrigin {
   return typeof value === "string" && (PURCHASE_ORIGINS as readonly string[]).includes(value);
 }
+
+/* ---------------------------------------------------------------------------
+ * Lifecycle ⇄ legacy-status mapping helpers.
+ *
+ * The `subscriptions.stripe_status` column stores a lowercase provider-
+ * agnostic vocabulary (Stripe's own status strings; the Apple and Google
+ * rails write the same words) that the existing read paths normalize with
+ * plans.ts `normalizeStatus`. These helpers keep the NEW lifecycle enum and
+ * that legacy vocabulary in lockstep:
+ *
+ *   - `lifecycleToStripeStatus` — what a store rail writes into
+ *     `stripe_status` for a given lifecycle state, so `isSubscriptionActive`
+ *     and the learner-assignment pipeline keep working unchanged.
+ *   - `deriveLifecycleStatus` — projects OLD rows (written before the
+ *     `lifecycle_status` column existed) onto the lifecycle enum at read
+ *     time, so every subscription reports a lifecycle without a backfill.
+ * ------------------------------------------------------------------------ */
+
+/** Values a rail may store in `subscriptions.stripe_status` (lowercase). */
+export type StoredStripeStatus =
+  | "active"
+  | "trialing"
+  | "past_due"
+  | "unpaid"
+  | "canceled"
+  | "paused"
+  | "incomplete";
+
+/**
+ * Legacy `stripe_status` value for a lifecycle state. Access truth is
+ * preserved: states that keep access (LIFECYCLE_KEEPS_ACCESS) map onto
+ * values `isSubscriptionActive` accepts (active/trialing/past_due), states
+ * that pause or end access map onto values it rejects (unpaid/paused/
+ * canceled/incomplete).
+ */
+export function lifecycleToStripeStatus(status: SubscriptionLifecycleStatus): StoredStripeStatus {
+  switch (status) {
+    case "trialing":
+      return "trialing";
+    case "active":
+    // Cancelled-but-active keeps access until period end; the scheduled end
+    // travels on cancel_at_period_end, exactly like a Stripe cancel.
+    case "cancelled_active":
+      return "active";
+    // Store grace/billing-retry windows keep access on — the same contract
+    // as Stripe dunning (`past_due` + DEFAULT_PAST_DUE_GRACE = allow).
+    case "grace_period":
+    case "billing_retry":
+      return "past_due";
+    // Account hold: payment never recovered, access is OFF. `unpaid` is the
+    // Stripe word for exactly that and is rejected by isSubscriptionActive.
+    case "on_hold":
+      return "unpaid";
+    case "paused":
+      return "paused";
+    case "pending_purchase":
+      return "incomplete";
+    case "expired":
+    case "revoked":
+    case "refunded":
+      return "canceled";
+  }
+}
+
+/**
+ * Project a legacy row (stripe_status + old enum status + cancelAtPeriodEnd)
+ * onto the lifecycle enum. Used at READ time for rows written before
+ * `lifecycle_status` existed — never guesses store-only states (grace/hold
+ * arrive only via store notifications, which also write the real column).
+ */
+export function deriveLifecycleStatus(
+  stripeStatus: string | null | undefined,
+  legacyStatus: string | null | undefined,
+  cancelAtPeriodEnd: boolean,
+): SubscriptionLifecycleStatus {
+  const s = (stripeStatus || legacyStatus || "").toLowerCase();
+  switch (s) {
+    case "trialing":
+      return "trialing";
+    case "active":
+      return cancelAtPeriodEnd ? "cancelled_active" : "active";
+    case "past_due":
+      return "billing_retry";
+    case "unpaid":
+      return "on_hold";
+    case "paused":
+      return "paused";
+    case "incomplete":
+      return "pending_purchase";
+    case "canceled":
+    case "cancelled":
+    case "incomplete_expired":
+      return "expired";
+    default:
+      // Unknown/blank stored state: report the no-access truth rather than
+      // inventing an entitlement.
+      return "expired";
+  }
+}

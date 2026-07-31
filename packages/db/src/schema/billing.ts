@@ -105,6 +105,40 @@ export const subscriptions = pgTable(
      * handlers skip writes older than this (out-of-order redelivery guard).
      */
     lastAppleSignedDate: timestamp("last_apple_signed_date"),
+    /**
+     * Google Play purchase token — the Play analog of
+     * `stripe_subscription_id` / `apple_original_transaction_id` (stable for
+     * the life of the subscription; upgrades mint a new one chained via
+     * linkedPurchaseToken, and the upsert rebinds this column). Set only
+     * when provider = 'google' (drizzle/0191).
+     */
+    googlePurchaseToken: varchar("google_purchase_token", { length: 255 }),
+    /**
+     * DeveloperNotification `eventTimeMillis` of the most recent RTDN (or
+     * verify time) applied to this row — the Play analog of
+     * `last_stripe_event_at`. Handlers skip writes older than this
+     * (out-of-order redelivery guard).
+     */
+    lastGoogleEventTime: timestamp("last_google_event_time"),
+    /**
+     * Canonical SubscriptionLifecycleStatus (@aivo/billing-entitlements
+     * SUBSCRIPTION_LIFECYCLE_STATUSES) — the ONE vocabulary every billing
+     * status surface switches on. Written by all three rails; old rows
+     * (null) are projected at read time via deriveLifecycleStatus.
+     */
+    lifecycleStatus: varchar("lifecycle_status", { length: 32 }),
+    /**
+     * Lifecycle side-band facts the status cards render: graceExpiresAt,
+     * holdStartedAt, pauseResumesAt, revokedAt… Shape is additive JSON —
+     * consumers must tolerate missing keys.
+     */
+    lifecycleContext: jsonb("lifecycle_context"),
+    /**
+     * In-flight store purchase awaiting settlement (Play PENDING / RTDN
+     * resolution): { rail, orderRef, productId, createdAt }. Cleared when the
+     * purchase settles or is cancelled; drives the client's pending card.
+     */
+    pendingPurchase: jsonb("pending_purchase"),
     metadata: jsonb("metadata").default({}),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -115,6 +149,9 @@ export const subscriptions = pgTable(
     // One local subscription row per Apple subscription (originalTransactionId
     // is stable across renewals). NULLs (Stripe rows) don't participate.
     uniqueIndex("subscriptions_apple_orig_txn_unique").on(table.appleOriginalTransactionId),
+    // One local subscription row per Play subscription (purchaseToken is
+    // stable across renewals). NULLs (Stripe/Apple rows) don't participate.
+    uniqueIndex("subscriptions_google_purchase_token_unique").on(table.googlePurchaseToken),
   ],
 );
 

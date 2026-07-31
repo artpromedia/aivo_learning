@@ -107,15 +107,23 @@ export async function viaServiceWrite<W, T>(
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     if (body && typeof body === "object") {
       // Preserve structured server codes so callers can branch:
-      //   - subscription gate → SUBSCRIPTION_REQUIRED
-      //   - step-up gate      → STEP_UP_REQUIRED (with scope carried in details)
+      //   - subscription gate     → SUBSCRIPTION_REQUIRED
+      //   - step-up gate          → STEP_UP_REQUIRED (scope carried in details)
+      //   - If-Match precondition → VERSION_CONFLICT (412; details carries
+      //     serverRecord + serverUpdatedAt for the yours/theirs resolver)
+      //   - stale-state gate      → STATE_CHANGED (409; e.g. a quiz published
+      //     since the delete dialog's impact read — the caller must re-gate)
       // otherwise fall back to the generic SVC_<status>.
       const code =
         body.locked === true
           ? "SUBSCRIPTION_REQUIRED"
           : body.code === "STEP_UP_REQUIRED"
             ? "STEP_UP_REQUIRED"
-            : `SVC_${res.status}`;
+            : res.status === 412 && body.error === "version_conflict"
+              ? "VERSION_CONFLICT"
+              : res.status === 409 && body.error === "state_changed"
+                ? "STATE_CHANGED"
+                : `SVC_${res.status}`;
       const message = typeof body.message === "string" ? body.message : typeof body.error === "string" ? body.error : undefined;
       return serviceError<T>(svc, res.status, code, message, body);
     }
