@@ -46,6 +46,49 @@ function requireOrSkip(missing: boolean, what: string, how: string) {
 const BFF = (learnerId: string, leaf: string) =>
   `/api/bff/assessment/api/baseline/${encodeURIComponent(learnerId)}/${leaf}`;
 
+/**
+ * Baseline-readiness v2 (ADR 0014, `baseline-readiness-2.0`) gates NEW runs on
+ * the family's prerequisites and answers 409 `baseline_prerequisites_incomplete`.
+ * The fixture learner's long-lived run legitimately COMPLETES every N
+ * certification cycles (adaptive ladders end); the next fresh start then hits
+ * the gate until the fixture parent's own intake assessment exists. Satisfy it
+ * the way a real parent would — POST the parent intake through the deployed
+ * BFF as the signed-in parent — and retry ONCE. Only OUR OWN parent_assessment
+ * blocker is self-completable; any other blocker is a hard red gate (the
+ * readiness product working as designed, never something to skip past).
+ */
+async function startRun(
+  page: import("@playwright/test").Page,
+  data: Record<string, unknown> = {},
+): Promise<APIResponse> {
+  let start = await page.request.post(BFF(LEARNER_ID!, "start"), { data });
+  if (start.status() !== 409) return start;
+  const body = (await start.json().catch(() => null)) as {
+    code?: string;
+    readiness?: { blockers?: Array<{ evidenceType?: string; role?: string }> };
+  } | null;
+  if (body?.code !== "baseline_prerequisites_incomplete") return start;
+  const blockers = body?.readiness?.blockers ?? [];
+  const selfCompletable =
+    blockers.length > 0 &&
+    blockers.every((b) => b?.evidenceType === "parent_assessment" && b?.role === "parent");
+  expect(
+    selfCompletable,
+    `baseline start blocked by prerequisites this journey cannot satisfy as the fixture parent: ${JSON.stringify(blockers)}`,
+  ).toBe(true);
+  const intake = await page.request.post("/api/bff/assessment/api/assessments/parent", {
+    data: {
+      learnerId: LEARNER_ID!,
+      communicationMode: "verbal",
+      deviceInteraction: "independent",
+      responseMethod: "touch_select",
+    },
+  });
+  expect(intake.ok(), `parent intake completion failed: ${await intake.text()}`).toBe(true);
+  start = await page.request.post(BFF(LEARNER_ID!, "start"), { data });
+  return start;
+}
+
 function assertNoLeakage(payload: unknown, where: string) {
   const text = JSON.stringify(payload);
   for (const needle of ['"answerKey"', '"correct"', '"irt', '"difficulty"', '"discrimination"']) {
@@ -70,8 +113,8 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
   });
 
   test("adaptive baseline start persists a session and serves a render-safe item", async ({ page }) => {
-    const res = await page.request.post(BFF(LEARNER_ID!, "start"), {
-      data: { accessPreferences: { responseMode: "touch", readAloud: "onRequest" } },
+    const res = await startRun(page, {
+      accessPreferences: { responseMode: "touch", readAloud: "onRequest" },
     });
     expect(res.status(), await res.text()).toBe(200);
     const body = (await res.json()) as {
@@ -85,15 +128,24 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
   });
 
   test("respond writes server-side and a FRESH start resumes the same run", async ({ page }) => {
-    // Open (or resume) the run.
-    const start = await page.request.post(BFF(LEARNER_ID!, "start"), { data: {} });
+    // Open (or resume) the run; self-heal readiness if a completed prior run
+    // left the family gated on the parent intake (see startRun).
+    let start = await startRun(page);
     expect(start.status(), await start.text()).toBe(200);
-    const s1 = (await start.json()) as {
+    let s1 = (await start.json()) as {
       sessionId: string;
       item: { servedActivityId: string; choices: Array<{ id: string }> } | null;
       itemsAnswered?: number;
       phase?: string;
+      done?: boolean;
     };
+    if (!s1.item) {
+      // The resumed run is at its terminal state and can serve nothing — open
+      // a fresh run (readiness already satisfied) so there is an item to answer.
+      start = await startRun(page);
+      expect(start.status(), await start.text()).toBe(200);
+      s1 = (await start.json()) as typeof s1;
+    }
     expect(s1.item, "the run must serve an item to answer").toBeTruthy();
     const before = s1.itemsAnswered ?? 0;
 
@@ -108,20 +160,29 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
       },
     });
     expect(respond.status(), await respond.text()).toBe(200);
-    const r = (await respond.json()) as { itemsAnswered: number };
+    const r = (await respond.json()) as { itemsAnswered: number; done?: boolean };
     expect(r.itemsAnswered).toBeGreaterThan(before);
     assertNoLeakage(r, "respond payload");
 
-    // THE PERSISTENCE PROOF: a fresh request resumes the SAME durable session
-    // with the answer retained — not a new run, not in-memory state.
-    const again = await page.request.post(BFF(LEARNER_ID!, "start"), { data: {} });
-    expect(again.status()).toBe(200);
+    // THE PERSISTENCE PROOF, branched on what the server said the write did:
+    //  - run still open  → a fresh start resumes the SAME durable session with
+    //    the answer retained (not a new run, not in-memory state);
+    //  - answer CLOSED the run (adaptive ladders end; done:true) → the
+    //    completed state must itself be durable: a fresh start returns 200 and
+    //    opens a NEW session (a lost write would have left the old run open
+    //    and resumed it). Either way the write provably survived the request.
+    const again = await startRun(page);
+    expect(again.status(), await again.text()).toBe(200);
     const s2 = (await again.json()) as { sessionId: string; resumed?: boolean; itemsAnswered?: number };
-    expect(s2.sessionId).toBe(s1.sessionId);
-    expect(s2.resumed).toBe(true);
-    expect(s2.itemsAnswered ?? 0).toBeGreaterThanOrEqual(r.itemsAnswered);
-    // Deliberately NOT finalized: the fixture learner stays resumable for the
-    // next certification run.
+    if (r.done === true) {
+      expect(s2.sessionId, "completed run must not be resumed").not.toBe(s1.sessionId);
+    } else {
+      expect(s2.sessionId).toBe(s1.sessionId);
+      expect(s2.resumed).toBe(true);
+      expect(s2.itemsAnswered ?? 0).toBeGreaterThanOrEqual(r.itemsAnswered);
+    }
+    // Deliberately NOT finalized here: the fixture learner stays resumable for
+    // the next certification run (completion only ever comes from the ladder).
   });
 
   test("cross-tenant learner access fails closed for an authenticated parent", async ({ page }) => {
