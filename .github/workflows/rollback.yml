@@ -50,6 +50,8 @@ jobs:
     steps:
       # Checkout provides the shared kubeconfig helper (scripts/ci/write-kubeconfig.sh).
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # kubectl only — no git operations after checkout
 
       - name: Select target config (fail closed)
         id: cfg
