@@ -26,7 +26,8 @@ import path from "node:path";
  */
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../../.."); // apps/mobile/src/__tests__ → repo root
-const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8");
+// Normalize CRLF so literal-\n matchers work on Windows checkouts.
+const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8").replace(/\r\n/g, "\n");
 const screenSrc = () => read("apps/mobile/src/screens/TeacherSyllabus.tsx");
 
 test("ReviewView persists edits through the shared write endpoints", () => {

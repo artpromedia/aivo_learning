@@ -38,7 +38,8 @@ import { WEB_TO_MOBILE_ROUTE_PARITY, resolveDeepRoute } from "../routeParity.ts"
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../../..");
-const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8");
+// Normalize CRLF so literal-\n matchers work on Windows checkouts.
+const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8").replace(/\r\n/g, "\n");
 
 const careTeamSrc = read("apps/mobile/src/screens/CareTeam.tsx");
 const readinessScreenSrc = read("apps/mobile/src/screens/BaselineReadiness.tsx");

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 /**
  * E2E coverage floor.
@@ -18,7 +19,7 @@ import { join } from "node:path";
  * journeys.
  */
 
-const FLOWS = new URL("../../.maestro/flows/", import.meta.url).pathname;
+const FLOWS = fileURLToPath(new URL("../../.maestro/flows/", import.meta.url));
 
 interface Flow {
   file: string;
@@ -31,7 +32,8 @@ interface Flow {
 const flows: Flow[] = readdirSync(FLOWS)
   .filter((f) => f.endsWith(".yaml"))
   .map((file) => {
-    const source = readFileSync(join(FLOWS, file), "utf8");
+    // Normalize CRLF so the line-anchored regexes below work on Windows checkouts.
+    const source = readFileSync(join(FLOWS, file), "utf8").replace(/\r\n/g, "\n");
     const [front = "", ...rest] = source.split(/^---$/m);
     const tagBlock = /tags:\s*\n((?:\s*-\s*\S+\n)+)/.exec(front)?.[1] ?? "";
     return {
