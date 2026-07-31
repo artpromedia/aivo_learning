@@ -48,6 +48,9 @@ jobs:
     timeout-minutes: 15
     environment: ${{ inputs.environment }}
     steps:
+      # Checkout provides the shared kubeconfig helper (scripts/ci/write-kubeconfig.sh).
+      - uses: actions/checkout@v4
+
       - name: Select target config (fail closed)
         id: cfg
         env:
@@ -59,18 +62,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${ENVIRONMENT}" = "production" ]; then
-            ns="aivo-prod"; kc="${PRODUCTION_KUBE_CONFIG}"
+            ns="aivo-prod"; kcname="PRODUCTION_KUBE_CONFIG"
           else
-            ns="aivo-staging"; kc="${STAGING_KUBE_CONFIG}"
-          fi
-          if [ -z "${kc}" ]; then
-            echo "::error title=No kubeconfig::Missing kubeconfig secret for ${ENVIRONMENT}."
-            exit 1
+            ns="aivo-staging"; kcname="STAGING_KUBE_CONFIG"
           fi
           echo "ns=${ns}" >> "$GITHUB_OUTPUT"
-          mkdir -p "$HOME/.kube"
-          echo "${kc}" | base64 -d > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
+          bash scripts/ci/write-kubeconfig.sh "${kcname}"
 
       - name: Install kubectl
         run: |

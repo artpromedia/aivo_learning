@@ -255,6 +255,10 @@ jobs:
     timeout-minutes: 5
     environment: production
     steps:
+      # Checkout FIRST (it cleans the workspace) so the shared kubeconfig
+      # helper is available, then download the scorecard artifact on top.
+      - uses: actions/checkout@v4
+
       - name: Download verified scorecard
         uses: actions/download-artifact@v4
         with:
@@ -266,13 +270,7 @@ jobs:
           KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
         run: |
           set -euo pipefail
-          if [ -z "${KUBE_CONFIG}" ]; then
-            echo "::error title=No kubeconfig::PRODUCTION_KUBE_CONFIG is empty."
-            exit 1
-          fi
-          mkdir -p "$HOME/.kube"
-          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
           kubectl -n aivo-prod create secret generic agent-eval-scorecard \
             --from-file=agent-eval-scorecard.json=certification/agent-eval-scorecard.json \
             --dry-run=client -o yaml | kubectl -n aivo-prod apply -f -

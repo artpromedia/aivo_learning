@@ -334,12 +334,16 @@ jobs:
     runs-on: ubuntu-latest
     # Bind to the staging environment so this job reads the SAME
     # environment-scoped STAGING_KUBE_CONFIG the deploy/deploy-backend jobs use.
-    # Without it the job falls back to a repo-scoped secret with a different
-    # (non-base64) value and `base64 -d` fails with "invalid input", which is
-    # exactly what blocked the sealed-scorecard Secret (and thus deploy-backend).
+    # The shared helper (scripts/ci/write-kubeconfig.sh) accepts the secret as
+    # either raw kubeconfig YAML or base64 — so an environment-scoped raw value
+    # can never again strand the sealed-scorecard Secret (and deploy-backend).
     environment: staging
     timeout-minutes: 5
     steps:
+      # Checkout FIRST (it cleans the workspace) so the shared kubeconfig
+      # helper is available, then download the scorecard artifact on top.
+      - uses: actions/checkout@v4
+
       - name: Download verified scorecard
         uses: actions/download-artifact@v4
         with:
@@ -351,13 +355,7 @@ jobs:
           KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
         run: |
           set -euo pipefail
-          if [ -z "${KUBE_CONFIG}" ]; then
-            echo "::error title=No kubeconfig::STAGING_KUBE_CONFIG is empty."
-            exit 1
-          fi
-          mkdir -p "$HOME/.kube"
-          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
           kubectl -n aivo-staging create secret generic agent-eval-scorecard \
             --from-file=agent-eval-scorecard.json=certification/agent-eval-scorecard.json \
             --dry-run=client -o yaml | kubectl -n aivo-staging apply -f -

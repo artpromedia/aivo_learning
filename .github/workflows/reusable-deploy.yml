@@ -49,7 +49,7 @@ on:
         default: ""
     secrets:
       KUBE_CONFIG:
-        description: "base64-encoded kubeconfig for the target cluster"
+        description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
         required: true
     outputs:
       deployed:
@@ -123,9 +123,7 @@ jobs:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.kube"
-          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
 
       - name: Ensure dedicated web database secret
         if: ${{ inputs.web_learner_image != '' }}

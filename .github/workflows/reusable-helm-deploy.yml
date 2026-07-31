@@ -42,7 +42,7 @@ on:
         default: ""
     secrets:
       KUBE_CONFIG:
-        description: "base64-encoded kubeconfig for the target cluster"
+        description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
         required: true
     outputs:
       deployed:
@@ -158,13 +158,7 @@ jobs:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
         run: |
           set -euo pipefail
-          if [ -z "${KUBE_CONFIG}" ]; then
-            echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty."
-            exit 1
-          fi
-          mkdir -p "$HOME/.kube"
-          echo "${KUBE_CONFIG}" | base64 -d > "$HOME/.kube/config"
-          chmod 600 "$HOME/.kube/config"
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
 
       - name: Deploy from manifest (digest-pinned, fail-closed rollout)
         env:

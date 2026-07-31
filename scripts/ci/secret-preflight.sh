@@ -40,6 +40,12 @@ PREFLIGHT_SCOPE="${PREFLIGHT_SCOPE:-deploy}"
 MATRIX_PATH="${MATRIX_PATH:-docs/devops/environment-credential-matrix.json}"
 FAIL=0
 
+# Single source of truth for kubeconfig validation: the same helper the deploy
+# workflows execute (scripts/ci/write-kubeconfig.sh). Preflight and runtime can
+# never disagree about what a valid kubeconfig secret is.
+# shellcheck source=scripts/ci/write-kubeconfig.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/write-kubeconfig.sh"
+
 say() { printf '%-15s %s\n' "$1" "$2"; }
 
 check_present() {
@@ -53,8 +59,9 @@ check_present() {
   fi
 }
 
-# check_base64 NAME — kubeconfigs are provided base64-encoded. Never echoes.
-check_base64() {
+# check_kubeconfig NAME — kubeconfigs may be raw YAML or base64-encoded.
+# Validated with the exact same materializer the deploy path runs. Never echoes.
+check_kubeconfig() {
   local name="$1" required="$2"
   local value="${!name-}"
   if [ -z "${value}" ]; then
@@ -66,12 +73,16 @@ check_base64() {
     fi
     return
   fi
-  if printf '%s' "${value}" | base64 -d >/dev/null 2>&1; then
-    say "FOUND" "${name} (base64 ok)"
+  local tmpdir tmp
+  tmpdir="$(umask 077 && mktemp -d)"
+  tmp="${tmpdir}/kubeconfig"
+  if materialize_kubeconfig_value "${value}" "${tmp}"; then
+    say "FOUND" "${name} (kubeconfig ok)"
   else
-    say "INVALID FORMAT" "${name} (not base64)"
+    say "INVALID FORMAT" "${name} (not kubeconfig yaml/base64)"
     FAIL=1
   fi
+  cleanup_sensitive_dir "${tmpdir}"
 }
 
 echo "== AIVO secret preflight :: environment=${ENVIRONMENT} =="
@@ -82,12 +93,12 @@ echo
 echo "-- Layer 1: pipeline credentials (cluster access) --"
 case "${ENVIRONMENT}" in
   production)
-    check_base64 PRODUCTION_KUBE_CONFIG required
-    check_base64 STAGING_KUBE_CONFIG optional
+    check_kubeconfig PRODUCTION_KUBE_CONFIG required
+    check_kubeconfig STAGING_KUBE_CONFIG optional
     ;;
   staging)
-    check_base64 STAGING_KUBE_CONFIG required
-    check_base64 PRODUCTION_KUBE_CONFIG optional
+    check_kubeconfig STAGING_KUBE_CONFIG required
+    check_kubeconfig PRODUCTION_KUBE_CONFIG optional
     ;;
   development)
     say "skipped" "kubeconfig checks (development target)"
