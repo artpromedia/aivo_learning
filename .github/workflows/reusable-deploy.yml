@@ -61,6 +61,17 @@ on:
       KUBE_CONFIG:
         description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
         required: true
+      # App-links identity fallbacks. These are PUBLIC values (the .well-known
+      # routes serve them verbatim) — Variables are the preferred home, passed
+      # via the inputs above — but operators who stored them as repo Secrets
+      # are supported through this channel (the `secrets` context is illegal
+      # inside a reusable call's `with:` block, so they must arrive here).
+      NEXT_PUBLIC_APPLE_TEAM_ID:
+        description: "Apple Developer Team ID (fallback when not set as a repo Variable)"
+        required: false
+      ANDROID_SIGNING_FINGERPRINTS:
+        description: "Comma-separated SHA-256 Play signing fingerprints (fallback when not set as a repo Variable)"
+        required: false
     outputs:
       deployed:
         description: "JSON of the digests actually deployed"
@@ -157,13 +168,17 @@ jobs:
       # (optional), and the staging journey gate fails certification while the
       # APPLETEAMID placeholder or an empty fingerprint list is served.
       - name: Ensure app-links identity ConfigMap
-        if: ${{ inputs.apple_team_id != '' || inputs.android_signing_fingerprints != '' }}
         env:
           NS: ${{ inputs.namespace }}
-          APPLE_TEAM_ID: ${{ inputs.apple_team_id }}
-          ANDROID_FPS: ${{ inputs.android_signing_fingerprints }}
+          # Variables (inputs) win; repo Secrets of the same names are the fallback.
+          APPLE_TEAM_ID: ${{ inputs.apple_team_id != '' && inputs.apple_team_id || secrets.NEXT_PUBLIC_APPLE_TEAM_ID }}
+          ANDROID_FPS: ${{ inputs.android_signing_fingerprints != '' && inputs.android_signing_fingerprints || secrets.ANDROID_SIGNING_FINGERPRINTS }}
         run: |
           set -euo pipefail
+          if [ -z "${APPLE_TEAM_ID}" ] && [ -z "${ANDROID_FPS}" ]; then
+            echo "app-links identity not provisioned (no Variable or Secret named NEXT_PUBLIC_APPLE_TEAM_ID / ANDROID_SIGNING_FINGERPRINTS visible to this workflow) — skipping. The staging journey gate will hold certification RED until they exist."
+            exit 0
+          fi
           # Each value validates only when provided — partial provisioning is
           # allowed (each .well-known route fails independently at the journey
           # gate), but a MALFORMED value always fails the deploy.

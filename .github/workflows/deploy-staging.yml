@@ -375,13 +375,16 @@ jobs:
       platform_admin_image: ${{ needs.resolve.outputs.admin }}
       platform_admin_overlay_path: infra/k8s/web/platform-admin/overlays/staging
       # App-links identity (PUBLIC values — the .well-known routes serve them
-      # verbatim). Configure as GitHub Environment/repo Variables (preferred)
-      # or Secrets under the same names; the journey gate blocks certification
-      # while the AASA placeholder / empty fingerprint list is served.
-      apple_team_id: ${{ vars.NEXT_PUBLIC_APPLE_TEAM_ID || secrets.NEXT_PUBLIC_APPLE_TEAM_ID || '' }}
-      android_signing_fingerprints: ${{ vars.ANDROID_SIGNING_FINGERPRINTS || secrets.ANDROID_SIGNING_FINGERPRINTS || '' }}
+      # verbatim). Repo Variables preferred; the `secrets` context is ILLEGAL
+      # in a reusable call's `with:` block, so Secret-stored values travel
+      # through the secrets channel below instead. The journey gate blocks
+      # certification while the AASA placeholder / empty fingerprints are served.
+      apple_team_id: ${{ vars.NEXT_PUBLIC_APPLE_TEAM_ID || '' }}
+      android_signing_fingerprints: ${{ vars.ANDROID_SIGNING_FINGERPRINTS || '' }}
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+      NEXT_PUBLIC_APPLE_TEAM_ID: ${{ secrets.NEXT_PUBLIC_APPLE_TEAM_ID }}
+      ANDROID_SIGNING_FINGERPRINTS: ${{ secrets.ANDROID_SIGNING_FINGERPRINTS }}
 
   # ---------------------------------------------------------------------------
   # Exact-SHA journey evidence (WS7). Real-browser black-box journeys against
