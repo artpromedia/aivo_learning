@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
-  TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, type LucideIcon,
+  TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -56,6 +56,10 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "generation-health", label: "Baseline & Generation health", href: "/platform/generation-health", icon: Gauge },
       { navKey: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck },
       { navKey: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText },
+      // AIVO Focus operational health (Phase 19): sessions/failure queues,
+      // entitlement + store-reconciliation visibility, step-up-gated
+      // cross-tenant release. PII-safe: opaque ids only at platform scope.
+      { navKey: "focus-ops", label: "Focus Ops", href: "/platform/focus-ops", icon: LockKeyhole },
     ],
   },
   {

@@ -22,7 +22,7 @@
  * exactly like the Stripe reconciliation job when Stripe is absent.
  */
 import { eq } from "drizzle-orm";
-import { googlePlayTransactions } from "@aivo/db";
+import { googlePlayTransactions, focusAddonSubscriptions } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import {
   GoogleNotConfiguredError,
@@ -125,11 +125,17 @@ export async function runGoogleAckRetryOnce(
 
   // Superseded rows never linger here: the supersede path flips them to
   // 'not_required' at supersede time, so ack_state = 'pending' is the whole
-  // work queue.
+  // work queue. Focus ADD-ON purchases keep their ack bookkeeping on
+  // focus_addon_subscriptions (the add-on domain never writes the plan
+  // ledger), so both queues are scanned with the same cliff rules.
   const pending = await db
     .select()
     .from(googlePlayTransactions)
     .where(eq(googlePlayTransactions.ackState, "pending"));
+  const pendingFocus = await db
+    .select()
+    .from(focusAddonSubscriptions)
+    .where(eq(focusAddonSubscriptions.ackState, "pending"));
 
   let acked = 0;
   let failed = 0;
@@ -216,9 +222,119 @@ export async function runGoogleAckRetryOnce(
     }
   }
 
+  // Focus ADD-ON acknowledgements — same cliff/alert rules, own table.
+  for (const row of pendingFocus ?? []) {
+    if (!row.googlePurchaseToken || !row.productId) continue;
+    const createdAt: Date =
+      row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt ?? now);
+    const ageMs = now.getTime() - createdAt.getTime();
+
+    if (ageMs > ACK_REVOCATION_CLIFF_MS) {
+      await db
+        .update(focusAddonSubscriptions)
+        .set({ ackState: "exhausted", lastAckAttemptAt: now, updatedAt: now })
+        .where(eq(focusAddonSubscriptions.id, row.id));
+      googleAcknowledgements.increment(1, { outcome: "exhausted" });
+      exhausted++;
+      log.error("billing.google.ack_retry_exhausted", {
+        purchaseTokenSuffix: String(row.googlePurchaseToken ?? "").slice(-8),
+        productId: row.productId,
+        tenantId: row.tenantId,
+        addOnId: row.addOnId,
+        ageHours: Math.round(ageMs / 3_600_000),
+      });
+      await emitBillingAudit(db, log, {
+        eventType: "billing.google.ack_retry_exhausted",
+        tenantId: row.tenantId ?? null,
+        userId: row.accountOwnerId ?? null,
+        resourceId: String(row.googlePurchaseToken ?? "").slice(-8),
+        details: {
+          productId: row.productId,
+          addOnId: row.addOnId,
+          ageHours: Math.round(ageMs / 3_600_000),
+        },
+      });
+      if (opts.alert) {
+        await opts
+          .alert({
+            severity: "critical",
+            title: "billing-svc: Google Play acknowledgement exhausted (Focus add-on)",
+            message:
+              "A verified Play add-on purchase passed the 3-day acknowledgement cliff unacked; " +
+              "Google will revoke it. Investigate the Play API credentials/ack failures.",
+            context: {
+              purchaseTokenSuffix: String(row.googlePurchaseToken ?? "").slice(-8),
+              productId: row.productId,
+              tenantId: row.tenantId,
+              addOnId: row.addOnId,
+            },
+          })
+          .catch(() => undefined);
+      }
+      continue;
+    }
+
+    const attempt = {
+      ackAttempts: (row.ackAttempts ?? 0) + 1,
+      lastAckAttemptAt: new Date(),
+      updatedAt: new Date(),
+    };
+    try {
+      const purchase = await verifier.getSubscription(row.googlePurchaseToken);
+      if (purchase.acknowledgementState !== GOOGLE_ACK_STATE_ACKNOWLEDGED) {
+        await verifier.acknowledge(row.productId, row.googlePurchaseToken);
+      }
+      await db
+        .update(focusAddonSubscriptions)
+        .set({ ...attempt, ackState: "acknowledged", acknowledgedAt: new Date() })
+        .where(eq(focusAddonSubscriptions.id, row.id));
+      googleAcknowledgements.increment(1, { outcome: "retried" });
+      acked++;
+      continue;
+    } catch (err: any) {
+      googleAcknowledgements.increment(1, { outcome: "error" });
+      log.warn("google focus acknowledge attempt failed (will retry)", {
+        purchaseTokenSuffix: String(row.googlePurchaseToken ?? "").slice(-8),
+        productId: row.productId,
+        err: err?.message ?? String(err),
+      });
+      await db
+        .update(focusAddonSubscriptions)
+        .set(attempt)
+        .where(eq(focusAddonSubscriptions.id, row.id));
+      failed++;
+    }
+    if (ageMs > ACK_ALERT_AGE_MS) {
+      alerted++;
+      log.error("billing.google.ack_overdue", {
+        purchaseTokenSuffix: String(row.googlePurchaseToken ?? "").slice(-8),
+        productId: row.productId,
+        addOnId: row.addOnId,
+        ageHours: Math.round(ageMs / 3_600_000),
+      });
+      if (opts.alert) {
+        await opts
+          .alert({
+            severity: "warning",
+            title: "billing-svc: Google Play acknowledgement overdue (>24h, Focus add-on)",
+            message:
+              "A verified Play add-on purchase has been unacknowledged for over 24 hours " +
+              "(revocation after 3 days). The retry job keeps trying; investigate now.",
+            context: {
+              purchaseTokenSuffix: String(row.googlePurchaseToken ?? "").slice(-8),
+              productId: row.productId,
+              tenantId: row.tenantId,
+              addOnId: row.addOnId,
+            },
+          })
+          .catch(() => undefined);
+      }
+    }
+  }
+
   return {
     status: "ok",
-    scanned: (pending ?? []).length,
+    scanned: (pending ?? []).length + (pendingFocus ?? []).length,
     acked,
     failed,
     exhausted,

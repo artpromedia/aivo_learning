@@ -9,6 +9,10 @@ import {
   GOOGLE_SKU,
   GOOGLE_BASE_PLAN_ID,
   planForGoogleSku,
+  FOCUS_ADDON_ID,
+  APPLE_ADDON_SKU,
+  GOOGLE_ADDON_SKU,
+  addOnForSku,
 } from "../lib/storeIdentity.ts";
 
 /**
@@ -68,6 +72,30 @@ test("GOOGLE_BASE_PLAN_ID matches the canonical registry", () => {
     "GOOGLE_BASE_PLAN_ID",
   );
   assert.equal(GOOGLE_BASE_PLAN_ID, canonical);
+});
+
+test("FOCUS add-on SKUs match the canonical add-on registries", () => {
+  const focusId = extract(/FOCUS_ADDON_ID = "([^"]+)" as const/, "FOCUS_ADDON_ID");
+  assert.equal(FOCUS_ADDON_ID, focusId);
+  const appleBlock = extract(
+    /APPLE_ADDON_PRODUCT_IDS[^=]*=\s*\{([^}]+)\}/,
+    "APPLE_ADDON_PRODUCT_IDS",
+  );
+  const appleFocus = /focus:\s*"([^"]+)"/.exec(appleBlock)?.[1];
+  assert.equal(APPLE_ADDON_SKU.focus, appleFocus);
+  const googleBlock = extract(
+    /GOOGLE_ADDON_PRODUCT_IDS[^=]*=\s*\{([^}]+)\}/,
+    "GOOGLE_ADDON_PRODUCT_IDS",
+  );
+  const googleFocus = /focus:\s*"([^"]+)"/.exec(googleBlock)?.[1];
+  assert.equal(GOOGLE_ADDON_SKU.focus, googleFocus);
+});
+
+test("addOnForSku maps the focus product and rejects plan/foreign ids", () => {
+  assert.equal(addOnForSku(APPLE_ADDON_SKU.focus), "focus");
+  assert.equal(addOnForSku(GOOGLE_ADDON_SKU.focus), "focus");
+  assert.equal(addOnForSku(APPLE_SKU.pro), null);
+  assert.equal(addOnForSku("com.other.app.sub"), null);
 });
 
 test("planForGoogleSku inverts GOOGLE_SKU and rejects foreign ids", () => {

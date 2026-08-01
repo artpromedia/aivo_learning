@@ -14,6 +14,7 @@ import {
   revokeDeviceEnrollment, buildProvisioningPayload, normalizeCode, PAD_ADMIN_COMPONENT,
 } from "../services/devices/enrollment";
 import { authenticateDevice, hashEnrollToken } from "../services/devices/policy";
+import { applyCommandAck } from "../services/devices/mdm";
 import { remoteAction } from "../services/devices/service";
 
 const admin: Actor = { id: "ppl-okafor", role: "district_admin", tenantId: T };
@@ -109,11 +110,20 @@ describe("revocation fails closed", () => {
     expect((await audits("device_enrollment_revoke")).length).toBe(1);
   });
 
-  it("wipe implicitly revokes enrollment", async () => {
+  it("wipe revokes enrollment only after the device acknowledges the wipe command", async () => {
     const mint = await createEnrollment(db, admin, { apiBase: API });
     const result = await redeemEnrollment(db, { code: mint.code, serial: "PAD-88" });
     if ("error" in result) throw new Error("unexpected");
     await remoteAction(db, admin, result.deviceId, "wipe");
-    expect(await authenticateDevice(db, result.deviceId, result.enrollToken)).toBeNull();
+    // The command channel STAYS alive until verified delivery — a wipe that
+    // instantly revoked the token could never be delivered to an agent device.
+    const device = await authenticateDevice(db, result.deviceId, result.enrollToken);
+    expect(device).toBeTruthy();
+    const [cmd] = await db
+      .select()
+      .from(s.deviceCommands)
+      .where(and(eq(s.deviceCommands.deviceId, result.deviceId), eq(s.deviceCommands.command, "wipe")));
+    await applyCommandAck(db, device!, { id: cmd.id, state: "device_acknowledged" });
+    expect(await authenticateDevice(db, result.deviceId, result.enrollToken)).toBeNull(); // now fails closed
   });
 });

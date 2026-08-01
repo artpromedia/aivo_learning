@@ -66,6 +66,68 @@ export const GOOGLE_PRODUCT_IDS: Readonly<Record<StorePlanId, string>> = {
 };
 export const GOOGLE_BASE_PLAN_ID = "monthly" as const;
 
+/* ------------------------------- add-ons ---------------------------------- */
+
+/**
+ * Independent per-learner ADD-ON subscriptions sold as store products.
+ * Add-ons are not plans: they never join STORE_PLAN_IDS, and purchasing one
+ * never changes the learner's base plan. Catalog economics live in
+ * `@aivo/billing-entitlements` (`ADDON_CATALOG`); this file owns only the
+ * store-facing identity.
+ */
+export const FOCUS_ADDON_ID = "focus" as const;
+export const STORE_ADDON_IDS = [FOCUS_ADDON_ID] as const;
+export type StoreAddOnId = (typeof STORE_ADDON_IDS)[number];
+
+/**
+ * Apple StoreKit product identifiers for add-ons — these must exist in App
+ * Store Connect (auto-renewable subscription, its own subscription group so
+ * a Focus purchase never upgrades/downgrades a Pro/Premium base plan) and
+ * must never be regenerated.
+ */
+export const APPLE_ADDON_PRODUCT_IDS: Readonly<Record<StoreAddOnId, string>> = {
+  focus: "aivo.focus.monthly",
+};
+
+/**
+ * Google Play subscription product ids for add-ons. Symmetric with Apple;
+ * every add-on subscription uses the shared `monthly` base plan id.
+ */
+export const GOOGLE_ADDON_PRODUCT_IDS: Readonly<Record<StoreAddOnId, string>> = {
+  focus: "aivo.focus.monthly",
+};
+export const GOOGLE_ADDON_BASE_PLAN_ID = GOOGLE_BASE_PLAN_ID;
+
+/** Name (never the value) of the Stripe Price env var for the Focus add-on. */
+export const STRIPE_PRICE_FOCUS_ENV = "STRIPE_PRICE_FOCUS" as const;
+
+/** What a store product id resolves to on the entitlement side. */
+export type StoreProductEntitlement =
+  | { kind: "plan"; planId: StorePlanId }
+  | { kind: "addon"; addOnId: StoreAddOnId };
+
+/**
+ * Resolve a store product id (either store — the catalogs are symmetric) to
+ * its entitlement mapping. Returns `null` for unknown ids so verifiers fail
+ * closed instead of guessing.
+ */
+export function entitlementForStoreProductId(productId: string): StoreProductEntitlement | null {
+  for (const plan of STORE_PLAN_IDS) {
+    if (APPLE_PRODUCT_IDS[plan] === productId || GOOGLE_PRODUCT_IDS[plan] === productId) {
+      return { kind: "plan", planId: plan };
+    }
+  }
+  for (const addOn of STORE_ADDON_IDS) {
+    if (
+      APPLE_ADDON_PRODUCT_IDS[addOn] === productId ||
+      GOOGLE_ADDON_PRODUCT_IDS[addOn] === productId
+    ) {
+      return { kind: "addon", addOnId: addOn };
+    }
+  }
+  return null;
+}
+
 /* -------------------------- env-var name registry ------------------------- */
 
 /**
@@ -89,9 +151,13 @@ export const STORE_ENV_VARS = {
   /** Apple product-id overrides (billing-svc). */
   appleProductPro: "APPLE_PRODUCT_PRO",
   appleProductPremium: "APPLE_PRODUCT_PREMIUM",
+  appleProductFocus: "APPLE_PRODUCT_FOCUS",
   /** Google Play product-id overrides (billing-svc). */
   googleProductPro: "GOOGLE_PRODUCT_PRO",
   googleProductPremium: "GOOGLE_PRODUCT_PREMIUM",
+  googleProductFocus: "GOOGLE_PRODUCT_FOCUS",
+  /** Stripe Price id for the Focus add-on (billing-svc + web checkout). */
+  stripePriceFocus: STRIPE_PRICE_FOCUS_ENV,
   /** Google Play Developer API service-account JSON (billing-svc verifier). */
   googlePlayServiceAccount: "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON",
   /** Play package override (defaults to ANDROID_PACKAGE_NAME). */
@@ -169,10 +235,36 @@ export function validateStoreContract(): StoreIdentityIssue[] {
     if (!GOOGLE_PRODUCT_RE.test(GOOGLE_PRODUCT_IDS[plan]))
       push(`GOOGLE_PRODUCT_IDS.${plan}`, GOOGLE_PRODUCT_IDS[plan], "invalid Play product id");
   }
-  const appleValues = STORE_PLAN_IDS.map((p) => APPLE_PRODUCT_IDS[p]);
+  for (const addOn of STORE_ADDON_IDS) {
+    if (!APPLE_PRODUCT_RE.test(APPLE_ADDON_PRODUCT_IDS[addOn]))
+      push(
+        `APPLE_ADDON_PRODUCT_IDS.${addOn}`,
+        APPLE_ADDON_PRODUCT_IDS[addOn],
+        "invalid Apple product id",
+      );
+    if (!GOOGLE_PRODUCT_RE.test(GOOGLE_ADDON_PRODUCT_IDS[addOn]))
+      push(
+        `GOOGLE_ADDON_PRODUCT_IDS.${addOn}`,
+        GOOGLE_ADDON_PRODUCT_IDS[addOn],
+        "invalid Play product id",
+      );
+    if ((STORE_PLAN_IDS as readonly string[]).includes(addOn))
+      push("STORE_ADDON_IDS", addOn, "add-on id collides with a plan id — add-ons are not plans");
+    if (entitlementForStoreProductId(APPLE_ADDON_PRODUCT_IDS[addOn])?.kind !== "addon")
+      push(
+        `APPLE_ADDON_PRODUCT_IDS.${addOn}`,
+        APPLE_ADDON_PRODUCT_IDS[addOn],
+        "add-on product id must not collide with a plan product id",
+      );
+  }
+  const appleValues = STORE_PLAN_IDS.map((p) => APPLE_PRODUCT_IDS[p]).concat(
+    STORE_ADDON_IDS.map((a) => APPLE_ADDON_PRODUCT_IDS[a]),
+  );
   if (new Set(appleValues).size !== appleValues.length)
     push("APPLE_PRODUCT_IDS", appleValues.join(","), "duplicate Apple product ids");
-  const googleValues = STORE_PLAN_IDS.map((p) => GOOGLE_PRODUCT_IDS[p]);
+  const googleValues = STORE_PLAN_IDS.map((p) => GOOGLE_PRODUCT_IDS[p]).concat(
+    STORE_ADDON_IDS.map((a) => GOOGLE_ADDON_PRODUCT_IDS[a]),
+  );
   if (new Set(googleValues).size !== googleValues.length)
     push("GOOGLE_PRODUCT_IDS", googleValues.join(","), "duplicate Google product ids");
   return issues;
@@ -197,8 +289,10 @@ export function validateStoreEnvOverrides(
   check(STORE_ENV_VARS.ascAppId, /^\d+$/, "numeric App Store Connect app id");
   check(STORE_ENV_VARS.appleProductPro, APPLE_PRODUCT_RE, "Apple product id");
   check(STORE_ENV_VARS.appleProductPremium, APPLE_PRODUCT_RE, "Apple product id");
+  check(STORE_ENV_VARS.appleProductFocus, APPLE_PRODUCT_RE, "Apple product id");
   check(STORE_ENV_VARS.googleProductPro, GOOGLE_PRODUCT_RE, "Play product id");
   check(STORE_ENV_VARS.googleProductPremium, GOOGLE_PRODUCT_RE, "Play product id");
+  check(STORE_ENV_VARS.googleProductFocus, GOOGLE_PRODUCT_RE, "Play product id");
   check(STORE_ENV_VARS.googlePlayPackageName, ANDROID_PACKAGE_RE, "Android applicationId");
   check(STORE_ENV_VARS.apnsBundleId, BUNDLE_ID_RE, "bundle id");
   const apnsTopic = env[STORE_ENV_VARS.apnsBundleId];
@@ -261,4 +355,20 @@ export function googleProductIdFor(
   const name =
     plan === "pro" ? STORE_ENV_VARS.googleProductPro : STORE_ENV_VARS.googleProductPremium;
   return env[name]?.trim() || GOOGLE_PRODUCT_IDS[plan];
+}
+
+/** Effective Apple product id for an add-on (env override wins, contract default). */
+export function appleProductIdForAddOn(
+  addOn: StoreAddOnId,
+  env: Readonly<Record<string, string | undefined>> = {},
+): string {
+  return env[STORE_ENV_VARS.appleProductFocus]?.trim() || APPLE_ADDON_PRODUCT_IDS[addOn];
+}
+
+/** Effective Google product id for an add-on (env override wins, contract default). */
+export function googleProductIdForAddOn(
+  addOn: StoreAddOnId,
+  env: Readonly<Record<string, string | undefined>> = {},
+): string {
+  return env[STORE_ENV_VARS.googleProductFocus]?.trim() || GOOGLE_ADDON_PRODUCT_IDS[addOn];
 }

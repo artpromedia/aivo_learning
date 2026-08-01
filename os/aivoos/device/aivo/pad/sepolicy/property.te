@@ -1,0 +1,35 @@
+# AivoOS property types (labels applied by property_contexts in this dir).
+#
+# Both are declared with system_restricted_prop (system/sepolicy public
+# te_macros): system-owned, never settable outside /system — the treble
+# neverallow inside the macro blocks any non-coredomain setter at compile
+# time. Reads still require explicit get_prop grants, given below to exactly
+# the consumers each value has.
+
+# persist.aivoos.* — provisioning state markers:
+#   persist.aivoos.provisioned         1 | preowned  (one-shot guard)
+#   persist.aivoos.enrolled_at         epoch seconds when provisioning
+#                                      SETTLED on-device (server-side
+#                                      enrollment is the app's, and is NOT
+#                                      what this timestamp claims)
+#   persist.aivoos.enrollment_staged   1|0 — /oem/aivoos/enrollment.json
+#                                      exists (presence only, never content)
+system_restricted_prop(aivoos_prop)
+
+# ro.aivoos.* — build-stamped release identity (ro.aivoos.version from
+# os/aivoos/VERSION via aivoos_common.mk). Set once by init while loading
+# /product/build.prop.
+system_restricted_prop(aivoos_ro_prop)
+
+# Readers:
+#   shell     — test/smoke.sh getprop assertions over adb.
+#   appdomain — the AIVO app reads ro.aivoos.version via
+#               android.os.SystemProperties and reports it on
+#               /api/devices/sync (version string only; nothing else in
+#               these namespaces is app-readable — apps never see
+#               persist.aivoos.*).
+#   system_server — surfaces the version in bugreports/dumps.
+get_prop(shell, aivoos_prop)
+get_prop(shell, aivoos_ro_prop)
+get_prop(appdomain, aivoos_ro_prop)
+get_prop(system_server, aivoos_ro_prop)

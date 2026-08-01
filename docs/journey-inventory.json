@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 195,
+    "routes": 197,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 15,
@@ -10,16 +10,16 @@
       "internal": 1,
       "learner": 12,
       "org_admin": 5,
-      "parent": 43,
-      "public": 43,
+      "parent": 44,
+      "public": 44,
       "school_admin": 11,
       "staff": 8,
       "teacher": 15,
       "therapist": 11
     },
-    "controls": 559,
-    "serviceWired": 380,
-    "nextLocal": 179,
+    "controls": 575,
+    "serviceWired": 384,
+    "nextLocal": 191,
     "unwired": 0,
     "auditedNextLocalHandlers": 29
   },
@@ -362,20 +362,6 @@
           "auditWired": false
         },
         {
-          "name": "getDeviceFleet",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices",
-          "auditWired": false
-        },
-        {
-          "name": "getDevicePolicies",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/policies",
-          "auditWired": false
-        },
-        {
           "name": "getLockSessions",
           "wire": "next-local",
           "store": "web-bff",
@@ -408,13 +394,6 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/devices/${encodeURIComponent(deviceId)}/revoke-enrollment",
-          "auditWired": false
-        },
-        {
-          "name": "updateDevicePolicy",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/devices/policies",
           "auditWired": false
         }
       ]
@@ -1901,6 +1880,12 @@
       "controls": []
     },
     {
+      "route": "/focus",
+      "file": "apps/web/src/app/(marketing)/focus/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
       "route": "/for-districts",
       "file": "apps/web/src/app/(marketing)/for-districts/page.tsx",
       "persona": "public",
@@ -2210,6 +2195,13 @@
       "file": "apps/web/src/app/learner/stage/[tutorId]/page.tsx",
       "persona": "learner",
       "controls": [
+        {
+          "name": "getLearnerActiveFocusSession",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/learn/focus/session?learnerId=${encodeURIComponent(learnerId)}",
+          "auditWired": null
+        },
         {
           "name": "getLessonStageSession",
           "wire": "service",
@@ -2931,6 +2923,13 @@
       "persona": "parent",
       "controls": [
         {
+          "name": "getFocusEntitlement",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement",
+          "auditWired": false
+        },
+        {
           "name": "getLearnerPlan",
           "wire": "service",
           "store": "services/billing-svc",
@@ -2963,6 +2962,13 @@
           "wire": "service",
           "store": "services/billing-svc",
           "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/subjects",
+          "auditWired": null
+        },
+        {
+          "name": "startFocusAddonCheckout",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/checkout/session",
           "auditWired": null
         },
         {
@@ -3013,6 +3019,111 @@
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
           "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/focus",
+      "file": "apps/web/src/app/parent/focus/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getFocusEntitlement",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement",
+          "auditWired": false
+        },
+        {
+          "name": "getFocusPolicy",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/policy",
+          "auditWired": false
+        },
+        {
+          "name": "issueFocusRecovery",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices/${encodeURIComponent(deviceId)}/recovery",
+          "auditWired": false
+        },
+        {
+          "name": "listFocusDevices",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices",
+          "auditWired": false
+        },
+        {
+          "name": "listFocusPairings",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/pairing",
+          "auditWired": false
+        },
+        {
+          "name": "listFocusReleases",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices/${encodeURIComponent(deviceId)}/release",
+          "auditWired": false
+        },
+        {
+          "name": "listFocusSessions",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/sessions",
+          "auditWired": false
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "mintFocusPairingCode",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/pairing",
+          "auditWired": false
+        },
+        {
+          "name": "removeFocusDevice",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices/${encodeURIComponent(deviceId)}",
+          "auditWired": false
+        },
+        {
+          "name": "requestFocusRelease",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices/${encodeURIComponent(deviceId)}/release",
+          "auditWired": false
+        },
+        {
+          "name": "resolveFocusPairing",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/pairing/${encodeURIComponent(pairingId)}",
+          "auditWired": false
+        },
+        {
+          "name": "startFocusAddonCheckout",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/checkout/session",
+          "auditWired": null
+        },
+        {
+          "name": "updateFocusPolicy",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/policy",
+          "auditWired": false
         }
       ]
     },
@@ -4167,6 +4278,13 @@
           "auditWired": null
         },
         {
+          "name": "getFocusEntitlement",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement",
+          "auditWired": false
+        },
+        {
           "name": "getMyPadDeposits",
           "wire": "next-local",
           "store": "web-bff",
@@ -4276,6 +4394,13 @@
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/auth/sessions/${encodeURIComponent(sessionId)}",
+          "auditWired": null
+        },
+        {
+          "name": "startFocusAddonCheckout",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/checkout/session",
           "auditWired": null
         },
         {

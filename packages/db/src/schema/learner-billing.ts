@@ -346,13 +346,27 @@ export const enterpriseContractEntitlements = pgTable(
     contractId: uuid("contract_id")
       .references(() => enterpriseContracts.id)
       .notNull(),
-    /** all | subject | tutor. "all" = all-access; subject/tutor rows narrow it. */
+    /**
+     * all | subject | tutor | addon. "all" = all-access CONTENT; subject/
+     * tutor rows narrow it. "addon" rows (drizzle/0193) are the EXPLICIT
+     * enterprise inclusion of a per-learner add-on (e.g. Focus): an add-on
+     * is never inferred from plan=enterprise or from an "all" content row —
+     * without an explicit addon row the contract does not include it.
+     */
     entitlementType: varchar("entitlement_type", { length: 16 }).notNull(),
     subjectId: varchar("subject_id", { length: 40 }),
     tutorKey: varchar("tutor_key", { length: 20 }),
+    /** Canonical AddOnId when entitlement_type = 'addon' (e.g. "focus"). */
+    addOnId: varchar("add_on_id", { length: 20 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [index("enterprise_contract_entitlements_contract_idx").on(t.contractId)],
+  (t) => [
+    index("enterprise_contract_entitlements_contract_idx").on(t.contractId),
+    // One addon-inclusion row per (contract, add-on).
+    uniqueIndex("enterprise_contract_entitlements_addon_unique")
+      .on(t.contractId, t.addOnId)
+      .where(sql`${t.addOnId} is not null`),
+  ],
 );
 
 export const enterpriseSeatAssignments = pgTable(

@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   districtEnterpriseModeEnabled,
   ENTERPRISE_FLAG_ENV_VARS,
+  ENTERPRISE_FLAG_META,
+  FOCUS_FLAG_KEYS,
+  FOCUS_GLOBAL_KILL_ENV_VAR,
+  isFocusGloballyKilled,
   readBooleanFromSource,
   resolveEnterpriseFlags,
 } from "../enterprise-flags.js";
@@ -62,6 +66,15 @@ describe("resolveEnterpriseFlags", () => {
       // Evidence-ledger synthesis ships ON — submissions still persist when
       // an operator turns it off, so the safe default is enabled.
       evidenceProfileSynthesis: true,
+      // AIVO Focus rollout gates: dark until a rollout step opts in
+      // (docs/focus/rollout.md).
+      focusSessions: false,
+      focusIosShields: false,
+      focusAndroidPinning: false,
+      focusManagedAndroid: false,
+      // v2 IS the shipped Focus session protocol — the flag is a kill
+      // switch back to v1-only, so unset must not silently break sessions.
+      focusSessionV2Protocol: true,
     });
   });
 
@@ -113,6 +126,58 @@ describe("resolveEnterpriseFlags", () => {
         }).delegatedAdminRbacV2,
       ).toBe(true);
     });
+  });
+});
+
+describe("AIVO Focus flag family", () => {
+  it("registers every Focus flag with its AIVO_FEATURE_FOCUS_* env var", () => {
+    expect(ENTERPRISE_FLAG_ENV_VARS.focusSessions).toBe("AIVO_FEATURE_FOCUS_SESSIONS");
+    expect(ENTERPRISE_FLAG_ENV_VARS.focusIosShields).toBe("AIVO_FEATURE_FOCUS_IOS_SHIELDS");
+    expect(ENTERPRISE_FLAG_ENV_VARS.focusAndroidPinning).toBe("AIVO_FEATURE_FOCUS_ANDROID_PINNING");
+    expect(ENTERPRISE_FLAG_ENV_VARS.focusManagedAndroid).toBe("AIVO_FEATURE_FOCUS_MANAGED_ANDROID");
+    expect(ENTERPRISE_FLAG_ENV_VARS.focusSessionV2Protocol).toBe(
+      "AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL",
+    );
+  });
+
+  it("FOCUS_FLAG_KEYS is exactly the focus* manifest slice (a new focus flag must join the family)", () => {
+    const focusKeys = Object.keys(ENTERPRISE_FLAG_ENV_VARS)
+      .filter((k) => k.startsWith("focus"))
+      .sort();
+    expect([...FOCUS_FLAG_KEYS].sort()).toEqual(focusKeys);
+  });
+
+  it("rollout gates default OFF; the v2 protocol flag defaults ON (kill-switch semantics)", () => {
+    const flags = resolveEnterpriseFlags({});
+    expect(flags.focusSessions).toBe(false);
+    expect(flags.focusIosShields).toBe(false);
+    expect(flags.focusAndroidPinning).toBe(false);
+    expect(flags.focusManagedAndroid).toBe(false);
+    expect(flags.focusSessionV2Protocol).toBe(true);
+  });
+
+  it("META defaults match the resolver defaults for every focus flag", () => {
+    const flags = resolveEnterpriseFlags({});
+    for (const key of FOCUS_FLAG_KEYS) {
+      expect(ENTERPRISE_FLAG_META[key].defaultValue).toBe(flags[key]);
+      expect(ENTERPRISE_FLAG_META[key].envVar).toBe(ENTERPRISE_FLAG_ENV_VARS[key]);
+    }
+  });
+
+  it("META documents the kill semantics: new starts blocked, active sessions never stranded", () => {
+    // The invariant lives in the operator-facing descriptions — the flag
+    // console is where an operator decides whether pulling AIVO_KILL_FOCUS
+    // is safe mid-session, so the answer must be written there.
+    expect(ENTERPRISE_FLAG_META.focusSessions.description).toContain("AIVO_KILL_FOCUS");
+    expect(ENTERPRISE_FLAG_META.focusSessions.description).toMatch(/NEVER strands active sessions/);
+    expect(ENTERPRISE_FLAG_META.focusSessionV2Protocol.description).toMatch(/v1-only/);
+  });
+
+  it("isFocusGloballyKilled reads AIVO_KILL_FOCUS with booleanFromEnv parsing", () => {
+    expect(FOCUS_GLOBAL_KILL_ENV_VAR).toBe("AIVO_KILL_FOCUS");
+    expect(isFocusGloballyKilled({})).toBe(false);
+    expect(isFocusGloballyKilled({ AIVO_KILL_FOCUS: "1" })).toBe(true);
+    expect(isFocusGloballyKilled({ AIVO_KILL_FOCUS: "false" })).toBe(false);
   });
 });
 

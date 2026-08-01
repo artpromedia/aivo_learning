@@ -949,6 +949,17 @@ const ENTITLEMENT_CALL_RES = [
   /\btoCollaborationLimitError\s*\(/,
   /\bCOLLABORATION_ROLES\b/,
   /\bPLAN_CATALOG_VERSION\b/,
+  // Add-on catalog readers (packages/billing-entitlements/src/addons.ts) —
+  // the AIVO Focus routes gate on catalog activity/eligibility exactly like
+  // plan routes gate on PLAN_CATALOG; reading the add-on contract IS
+  // consulting entitlements.
+  /\bisAddOnId\s*\(/,
+  /\bisAddOnEligibleForBasePlan\s*\(/,
+  /\bgetAddOnDefinition\s*\(/,
+  /\bgetAddOnDisplayPrice\s*\(/,
+  /\bisSelfServeAddOn\s*\(/,
+  /\bADDON_CATALOG\b/,
+  /\bADDON_CATALOG_VERSION\b/,
   // Catalog constants — reading them counts as consulting the contract.
   /\bTUTOR_KEY_TO_SKU\b/,
   /\bTUTOR_SKU_TO_KEY\b/,

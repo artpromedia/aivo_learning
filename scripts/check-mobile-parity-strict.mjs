@@ -162,6 +162,16 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // SAME shared api.getQuizImpact before its two-tap delete; the capability
   // exists on both platforms; the divergence is extraction-only.
   "TeacherQuizzes:api.getQuizImpact",
+  // (B) The web /parent/focus page performs these exact reads through
+  // FocusEntitlementCard / FocusActiveSessionPanel / FocusPairingPanel —
+  // FocusCenterView is followed (View suffix) but the cards it imports are
+  // one hop deeper than the single-hop follow reaches ("Card" is outside the
+  // followed suffixes; the Panel components are imported BY the View, not by
+  // the page). Mobile ParentFocus calls the SAME shared api.* functions; the
+  // capability exists on both platforms; the divergence is extraction-only.
+  "ParentFocus:api.getFocusEntitlement",
+  "ParentFocus:api.listFocusReleases",
+  "ParentFocus:api.listFocusPairings",
   // (B) Every persona settings page renders the shared linked-identities
   // surface (components/account/ConnectedAccountsPanel — the exact
   // api.listAccountLinks read mobile Settings performs), but the panel is

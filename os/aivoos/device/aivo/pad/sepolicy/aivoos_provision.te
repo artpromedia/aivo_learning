@@ -1,21 +1,86 @@
-# Domain for the AivoOS first-boot provisioning service (init.aivoos.rc).
+# Domain for the AivoOS first-boot provisioning service (init.aivoos.rc →
+# provision/aivoos-provision.sh).
 #
-# BRING-UP POLICY — deliberately declared permissive so the ODM can integrate
-# and collect the exact denials on real hardware, then tighten. The ship gate
-# (README checklist + smoke test) requires this file to be ENFORCING: remove
-# the `permissive` line, add the allow rules audit2allow derives from a clean
-# first boot, and re-run test/smoke.sh green.
-type aivoos_provision, domain;
+# ENFORCING BASELINE — every allow rule below is tied to a concrete step of
+# aivoos-provision.sh (annotated per rule). -user builds compile with ONLY
+# these rules and run ENFORCING: the bring-up `permissive` statement is
+# wrapped in userdebug_or_eng() and does not exist in a -user policy.
+# scripts/aivoos/check-sepolicy.sh is the CI gate that keeps it that way.
+#
+# coredomain: this service executes from /product (a system partition) —
+# treble policy requires system-side domains to be coredomain, and the
+# system_restricted_prop setter neverallow (property.te) only admits
+# coredomain setters.
+
+type aivoos_provision, domain, coredomain;
 type aivoos_provision_exec, system_file_type, exec_type, file_type;
 
 init_daemon_domain(aivoos_provision)
 
+# BRING-UP ONLY (userdebug/eng): permissive lets the ODM collect the full
+# denial set on first hardware with audit2allow before tightening. It is
+# deliberately ABSENT from -user builds — a user image is enforcing, full
+# stop, and test/smoke.sh only reports ship-tier (exit 0) when getenforce
+# says Enforcing.
+userdebug_or_eng(`
 permissive aivoos_provision;
+')
 
-# Known-needed core rules (the enforcing baseline the ODM extends):
-# executing shell + toybox, running the dpm wrapper (app_process), talking to
-# device_policy / package services over binder, reading/writing the
-# persist.aivoos.* marker property, and logcat writes.
-allow aivoos_provision shell_exec:file rx_file_perms;
+# ---- script execution ------------------------------------------------------
+# The service binary is a shell script: init execs
+# /product/bin/aivoos-provision.sh and the kernel enters the domain through
+# the INTERPRETER (/system/bin/sh = shell_exec), so shell_exec is the
+# entrypoint; the interpreter then re-opens the script text
+# (aivoos_provision_exec) for reading.
+allow aivoos_provision shell_exec:file { entrypoint rx_file_perms };
+allow aivoos_provision aivoos_provision_exec:file r_file_perms;
+# getprop / setprop / log / date / grep are toybox applets
+# (/system/bin/toybox = toolbox_exec).
+allow aivoos_provision toolbox_exec:file rx_file_perms;
+# dpm, am and dumpsys are plain system_file executables in android-15
+# (dpm.sh/am.sh are `cmd <service>` wrappers; /system/bin/cmd and
+# /system/bin/dumpsys carry no dedicated exec type) — execute in-domain,
+# no transition.
 allow aivoos_provision system_file:file execute_no_trans;
+
+# ---- binder to system_server ----------------------------------------------
+# `dpm set-device-owner` → cmd device_policy → DevicePolicyManagerService;
+# `dumpsys device_policy` (pre-owner check) dumps the same service;
+# `am start` (pre-auth device-agent launch) → cmd activity → ATMS.
+binder_use(aivoos_provision)
+binder_call(aivoos_provision, servicemanager)
+binder_call(aivoos_provision, system_server)
+allow aivoos_provision device_policy_service:service_manager find;
+allow aivoos_provision package_service:service_manager find;
+allow aivoos_provision activity_service:service_manager find;
+allow aivoos_provision activity_task_service:service_manager find;
+# cmd/dumpsys hand our stdout/stderr fds to system_server, which writes the
+# command result back through them (pipes created by the shell).
+allow system_server aivoos_provision:fd use;
+allow system_server aivoos_provision:fifo_file { getattr read write };
+
+# ---- properties ------------------------------------------------------------
+# setprop persist.aivoos.provisioned / .enrolled_at / .enrollment_staged;
+# getprop of the same marker for the one-shot guard. Labeled by
+# property_contexts in this dir — without that file these setprops hit
+# default_prop and provisioning breaks under enforcing.
+set_prop(aivoos_provision, aivoos_prop)
+get_prop(aivoos_provision, aivoos_ro_prop)
+
+# ---- factory enrollment staging (presence check ONLY) ----------------------
+# The script stats /oem/aivoos/enrollment.json ([ -f ]) to publish
+# persist.aivoos.enrollment_staged. getattr/search ONLY — deliberately NO
+# read/open: the enrollment code inside that file must never be readable by
+# (or logged from) this domain; the policy itself enforces the privacy
+# contract. Only the app's ProvisioningStore consumes the file content.
+allow aivoos_provision oemfs:dir search;
+allow aivoos_provision oemfs:file getattr;
+
+# ---- logging ---------------------------------------------------------------
+# `log -p i -t aivoos …` writes through the logd socket.
+write_logd(aivoos_provision)
+
+# Legacy baseline kept from bring-up: the shell may spawn helpers that
+# sanity-drop ids; harmless for a root oneshot, required by toybox `log` on
+# some builds.
 allow aivoos_provision self:capability { setuid setgid };

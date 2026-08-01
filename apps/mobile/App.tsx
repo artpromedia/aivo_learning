@@ -18,6 +18,7 @@ import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { LessonLockProvider } from "@mobile/lessonLock/LessonLockProvider";
+import { FocusDeviceAgentProvider } from "@mobile/focus/FocusDeviceAgentProvider";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
 import { LearnerHeader } from "@mobile/components/LearnerHeader";
@@ -62,6 +63,8 @@ import { TeacherSyllabus } from "@mobile/screens/TeacherSyllabus";
 import { GuardianProgress } from "@mobile/screens/GuardianProgress";
 import { LearnerWork } from "@mobile/screens/LearnerWork";
 import { Billing } from "@mobile/screens/Billing";
+import { ParentFocus } from "@mobile/screens/ParentFocus";
+import { FocusBlockedCard } from "@mobile/components/FocusSessionChrome";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
 import { Settings } from "@mobile/screens/Settings";
 import { SpecialNeeds } from "@mobile/screens/SpecialNeeds";
@@ -129,6 +132,8 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
         <NavRail role="learner" tier={theme} />
         <View style={{ flex: 1 }}>
           <NavGuardDialog />
+          {/* The ONE supportive intercept card for every guard-blocked target. */}
+          <FocusBlockedCard />
           <LearnerBackRow tint={theme.text} />
           <LearnerHeader tablet />
           <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
@@ -141,6 +146,8 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <NavGuardDialog />
+      {/* The ONE supportive intercept card for every guard-blocked target. */}
+      <FocusBlockedCard />
       <LearnerBackRow tint={theme.text} />
       <LearnerHeader />
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
@@ -256,6 +263,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // role (and never a learner) is entitled to browse from this surface.
     role === "parent" && screen === "readiness" ? <BaselineReadiness tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
+    // Parent Focus Center (board 1c) — guardian roles only; the learner shell
+    // never routes here (the Focus Guard would rightly block it mid-session).
+    (role === "parent" || role === "caregiver") && screen === "parent-focus" ? <ParentFocus tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     screen === "settings" ? <Settings tablet={tablet} /> :
     screen === "messages" ? <Messages /> :
@@ -352,7 +362,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, interceptNav } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
@@ -412,7 +422,10 @@ function Shell() {
       const link = parseDeepLink(url);
       if (!link) return;
       if (link.kind === "foreign") {
-        // Not our host: never enters the in-app router. Hand to the OS browser.
+        // Not our host: never enters the in-app router. The Focus guard is
+        // consulted first — while a protected session runs, external links
+        // never leave the app (Phase 13). Otherwise hand to the OS browser.
+        if (!interceptNav({ kind: "external_link", targetScreen: null, url: link.url })) return;
         void Linking.openURL(link.url).catch(() => {});
         return;
       }
@@ -442,7 +455,7 @@ function Shell() {
         }
       }
     },
-    [routePath, setPendingInviteToken, setPendingResetToken, setPendingDeepLink],
+    [routePath, setPendingInviteToken, setPendingResetToken, setPendingDeepLink, interceptNav],
   );
 
   React.useEffect(() => {
@@ -531,7 +544,15 @@ export default function App() {
         <AppProvider>
           <StatusBar style="dark" />
           <ErrorBoundary>
-            <Shell />
+            {/* AIVO Focus ROOT DEVICE AGENT (Phase 7): mounted ABOVE the role
+                shells and BEFORE login so it survives sign-in, learner PIN,
+                role switches, logout, token refresh/expiry, backgrounding,
+                deep links, push taps and relaunches. Owns device identity,
+                entitlement+policy sync, the ONE Focus session machine, and
+                the Lesson Focus Guard. Renders no UI of its own. */}
+            <FocusDeviceAgentProvider>
+              <Shell />
+            </FocusDeviceAgentProvider>
           </ErrorBoundary>
         </AppProvider>
       </LocaleProvider>

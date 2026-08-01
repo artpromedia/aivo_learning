@@ -16,7 +16,8 @@
  *   node scripts/ci/generate-operational-readiness-report.mjs --sha <full-sha> \
  *     [--out docs/devops/production-readiness-report.generated.md]
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -117,6 +118,182 @@ function readChecklistCounts() {
   return { counts, total };
 }
 const checklist = readChecklistCounts();
+
+// ---------------------------------------------------------------------------
+// AIVO Focus per-surface readiness (Phase 25). Every row derives from a
+// repo-verifiable anchor or an explicit external-requirements ledger
+// (docs/release/focus-external-requirements.json — ships all-false, fail
+// closed). External/pending items NEVER render as a pass: the only statuses
+// are DERIVED (repo-cited code state, still dark behind its rollout flag),
+// PENDING-OPERATOR (console/entitlement/hardware action outstanding — not a
+// pass), FAIL-CLOSED (a fail-closed gate is currently failing, by design
+// until evidence lands), and BLOCKER (an in-repo anchor is missing).
+// ---------------------------------------------------------------------------
+const FOCUS_REQUIREMENTS_PATH = "docs/release/focus-external-requirements.json";
+
+function fileContains(rel, needle) {
+  try {
+    return readFileSync(join(ROOT, rel), "utf8").includes(needle);
+  } catch {
+    return false;
+  }
+}
+
+function focusChecklistPendingRows() {
+  try {
+    const text = readFileSync(join(ROOT, CHECKLIST_PATH), "utf8");
+    return text
+      .split("\n")
+      .filter((l) => /aivo\.focus\.monthly|Focus add-on/i.test(l) && l.includes("PENDING-OPERATOR"))
+      .length;
+  } catch {
+    return null;
+  }
+}
+
+function readFocusRequirements() {
+  try {
+    const parsed = JSON.parse(readFileSync(join(ROOT, FOCUS_REQUIREMENTS_PATH), "utf8"));
+    if (!parsed || typeof parsed !== "object" || typeof parsed.requirements !== "object") {
+      return null;
+    }
+    return parsed.requirements;
+  } catch {
+    return null; // missing/unparseable → affected rows render BLOCKED (fail closed)
+  }
+}
+
+/** A ledger requirement passes ONLY as flag===true with a non-empty evidenceRef. */
+function requirementStatus(requirements, key, flagField) {
+  if (!requirements || !requirements[key]) {
+    return {
+      status: "BLOCKER",
+      note: `${FOCUS_REQUIREMENTS_PATH} missing/unreadable — fail closed, cannot claim readiness`,
+    };
+  }
+  const r = requirements[key];
+  if (r[flagField] === true && typeof r.evidenceRef === "string" && r.evidenceRef.length > 0) {
+    return { status: "DERIVED", note: `recorded ${r.timestamp ?? "?"} — evidence: ${r.evidenceRef}` };
+  }
+  return {
+    status: "PENDING-OPERATOR",
+    note: `explicitly ${JSON.stringify(r[flagField])} in ${FOCUS_REQUIREMENTS_PATH} (${r.doc ?? "no doc"}) — NOT a pass`,
+  };
+}
+
+/** AivoOS image readiness — bound to the evidence gate's process exit status. */
+function aivoosEvidenceStatus() {
+  const res = spawnSync(process.execPath, [join(ROOT, "scripts/aivoos/check-release-evidence.mjs"), "--quiet"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  const code = res.status;
+  if (code === 0) return { status: "DERIVED", note: "pnpm aivoos:evidence exit 0 — every ledger item evidenced + fresh" };
+  if (code === 3) {
+    return {
+      status: "FAIL-CLOSED",
+      note: "pnpm aivoos:evidence exit 3 — evidence gaps in os/aivoos/release-evidence.json (expected until ODM BSP / AVB keys / HSM signing / physical smoke land); see docs/devices/aivoos-release-readiness.md",
+    };
+  }
+  return { status: "BLOCKER", note: `pnpm aivoos:evidence exit ${code ?? "?"} — broken evidence input; fix the ledger, do not bypass` };
+}
+
+function buildFocusReadinessRows() {
+  const requirements = readFocusRequirements();
+  const rows = [];
+
+  // Focus billing: catalog + store contract + billing-svc rails in-repo;
+  // store console products are operator actions counted from the checklist.
+  const billingAnchors = [
+    ["packages/billing-entitlements/src/addons.ts", '"focus"'],
+    ["packages/mobile-store-contract/src/index.ts", "aivo.focus.monthly"],
+    ["services/billing-svc/src/lib/apple.ts", "aivo.focus.monthly"],
+    ["services/billing-svc/src/lib/google.ts", "aivo.focus.monthly"],
+    ["services/billing-svc/src/lib/focus-addons.ts", "focus"],
+  ];
+  const missingBilling = billingAnchors.filter(([f, needle]) => !fileContains(f, needle));
+  const focusPendingRows = focusChecklistPendingRows();
+  if (missingBilling.length > 0) {
+    rows.push([
+      "Focus billing",
+      "BLOCKER",
+      `in-repo anchor missing: ${missingBilling.map(([f]) => `\`${f}\``).join(", ")}`,
+    ]);
+  } else if (focusPendingRows === null || focusPendingRows > 0) {
+    rows.push([
+      "Focus billing",
+      "PENDING-OPERATOR",
+      `catalog + Stripe/Apple/Google rails DERIVED in-repo; ${focusPendingRows ?? "?"} \`aivo.focus.monthly\` console row(s) still PENDING-OPERATOR in ${CHECKLIST_PATH} — store products are not created until executed`,
+    ]);
+  } else {
+    rows.push([
+      "Focus billing",
+      "DERIVED",
+      `catalog, store contract, and billing-svc rails cited in-repo; no open focus rows in ${CHECKLIST_PATH}`,
+    ]);
+  }
+
+  // Android standard (screen pinning tier).
+  rows.push(
+    existsSync(join(ROOT, "apps/mobile/plugins/withLessonLock.js")) &&
+      fileContains("packages/feature-flags/src/enterprise-flags.ts", "AIVO_FEATURE_FOCUS_ANDROID_PINNING")
+      ? [
+          "Android standard (screen pinning)",
+          "DERIVED",
+          "lock-task/pinning plugin + unified engine in-repo (`apps/mobile/plugins/withLessonLock.js`, `apps/mobile/modules/lesson-lock`); dark behind `AIVO_FEATURE_FOCUS_ANDROID_PINNING` (default false) until rollout step 3 (docs/focus/rollout.md)",
+        ]
+      : ["Android standard (screen pinning)", "BLOCKER", "pinning engine or rollout flag missing from the tree"],
+  );
+
+  // Managed Android (Device Owner lock task).
+  rows.push(
+    existsSync(join(ROOT, "apps/web/src/server/services/devices")) &&
+      fileContains("packages/feature-flags/src/enterprise-flags.ts", "AIVO_FEATURE_FOCUS_MANAGED_ANDROID")
+      ? [
+          "Managed Android (Device Owner)",
+          "DERIVED",
+          "Android Enterprise provisioning + enrollment + lock-task rail in-repo (`apps/web/src/server/services/devices`); dark behind `AIVO_FEATURE_FOCUS_MANAGED_ANDROID` (default false); on-hardware lock-task verification is part of the physical-device certification row below",
+        ]
+      : ["Managed Android (Device Owner)", "BLOCKER", "provisioning rail or rollout flag missing from the tree"],
+  );
+
+  // iOS code (modules + extensions + config plugin).
+  rows.push(
+    existsSync(join(ROOT, "apps/mobile/modules/aivo-focus")) &&
+      existsSync(join(ROOT, "apps/mobile/plugins/withAivoFocus.js"))
+      ? [
+          "iOS code (Family Controls module + extensions)",
+          "DERIVED",
+          "`apps/mobile/modules/aivo-focus` (module + 3 extension targets) + `apps/mobile/plugins/withAivoFocus.js` in-repo; distribution remains blocked by the entitlement row below — never ship-claimable from code alone",
+        ]
+      : ["iOS code (Family Controls module + extensions)", "BLOCKER", "aivo-focus native module or config plugin missing"],
+  );
+
+  // Apple Family Controls entitlement (external, fail closed).
+  const apple = requirementStatus(requirements, "appleFamilyControlsDistributionEntitlement", "granted");
+  rows.push(["Apple Family Controls entitlement", apple.status, apple.note]);
+
+  // Aivo Pad app/backend (web BFF focus domain + Pad integration kit).
+  rows.push(
+    existsSync(join(ROOT, "apps/web/src/server/db/schema/focus.ts")) && existsSync(join(ROOT, "os/aivoos"))
+      ? [
+          "Aivo Pad app/backend",
+          "DERIVED",
+          "web BFF Focus domain (`apps/web/src/server/db/schema/focus.ts` + `apps/web/src/server/services/focus`) and the AivoOS integration kit (`os/aivoos`) in-repo; Pad hardware image readiness is the AivoOS row below",
+        ]
+      : ["Aivo Pad app/backend", "BLOCKER", "focus BFF domain or os/aivoos integration kit missing"],
+  );
+
+  // AivoOS image (bound to the fail-closed evidence gate's exit status).
+  const aivoos = aivoosEvidenceStatus();
+  rows.push(["AivoOS image", aivoos.status, aivoos.note]);
+
+  // Physical-device certification (external, fail closed).
+  const cert = requirementStatus(requirements, "physicalDeviceCertification", "passed");
+  rows.push(["Physical-device certification", cert.status, cert.note]);
+
+  return rows;
+}
 
 const pending = (value) => (value ? `\`${value}\`` : "_pending live run_");
 
@@ -237,6 +414,24 @@ if (checklist && checklist.total > 0) {
   );
 } else {
   lines.push(`_Checklist not found or empty at \`${CHECKLIST_PATH}\` — store-declaration readiness cannot be assessed._`);
+}
+lines.push("");
+
+lines.push("## AIVO Focus readiness (per surface)");
+lines.push("");
+lines.push(
+  `Sources: repo anchors cited per row, \`${FOCUS_REQUIREMENTS_PATH}\` (external-requirements ledger, ships all-false / fail-closed), and the live exit status of \`pnpm aivoos:evidence\`. Rollout order + flag flips: \`docs/focus/rollout.md\`; privacy pack: \`docs/focus/privacy.md\`.`,
+);
+lines.push("");
+lines.push("**External or pending requirements never render as a pass**: `DERIVED` means");
+lines.push("the in-repo code state is cited (usually still dark behind its rollout flag);");
+lines.push("`PENDING-OPERATOR` and `FAIL-CLOSED` rows block Focus GA regardless of code");
+lines.push("state, and `BLOCKER` marks a missing in-repo anchor.");
+lines.push("");
+lines.push("| Focus surface | Status | Evidence / source |");
+lines.push("|---|---|---|");
+for (const [surface, status, note] of buildFocusReadinessRows()) {
+  lines.push(`| ${surface} | ${status} | ${note} |`);
 }
 lines.push("");
 

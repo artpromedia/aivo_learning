@@ -19,6 +19,18 @@ import type {
 
 export type * from "./types";
 
+// --- Focus Ops (admin-svc, Phase 19) ----------------------------------------
+/** Cross-tenant remote release — rides the SAME evidence-gated
+ *  focus_release_commands rail (state 'requested'; progress only ever comes
+ *  from device evidence). HIGH RISK: step-up scope `focus:release`
+ *  (HIGH_RISK_OPERATIONS "focus.release.crossTenant") + required reason. */
+export const requestFocusRelease = (tenantId: string, deviceId: string, reason: string) =>
+  bffMutate("POST", "admin/api/admin-svc/focus-ops/release", { tenantId, deviceId, reason });
+/** Quarantine flip on a device (suspends Focus eligibility until re-verify).
+ *  HIGH RISK: step-up scope `focus:release` ("focus.quarantine") + reason. */
+export const setFocusQuarantine = (tenantId: string, deviceId: string, quarantined: boolean, reason: string) =>
+  bffMutate("POST", "admin/api/admin-svc/focus-ops/quarantine", { tenantId, deviceId, quarantined, reason });
+
 // --- Tenants ----------------------------------------------------------------
 export const suspendTenant = (id: string, reason: string) =>
   bffMutate("POST", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/suspend`, { reason });

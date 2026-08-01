@@ -10,6 +10,7 @@ import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { CouponRedemptionCard } from "@/components/parent/CouponRedemptionCard";
+import { FocusAddonCard } from "@/components/parent/FocusAddonCard";
 
 /**
  * Parent-facing, learner-scoped plan & Pro subject management.
@@ -218,6 +219,14 @@ export function LearnerPlanManager({
             </p>
           )}
         </Card>
+      )}
+
+      {/* AIVO Focus add-on — its own card, visually separate from the plan
+          tiers above (never a fourth pricing column). Purchase/cancel is
+          fully independent of the plan; enterprise-sponsored learners get
+          Focus via contract, so the consumer card hides for them. */}
+      {tenantId && p.sponsorshipType !== "enterprise" && (
+        <FocusAddonCard learnerId={learnerId} tenantId={tenantId} />
       )}
 
       {/* Pilot / promo code entry. Redemption is tenant-scoped server-side;

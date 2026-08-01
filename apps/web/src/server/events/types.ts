@@ -82,6 +82,24 @@ export const EVENTS = {
   // brain-svc's clone-job worker enforces its COPPA gate against (ADR 0014 D7).
   CONSENT_RECORDED: "compliance.consent.recorded",
   CONSENT_REVOKED: "compliance.consent.revoked",
+  // ── AIVO Focus add-on + Focus Mode (docs/focus/implementation-log.md) ─────
+  // Per-learner Focus add-on entitlement lifecycle. Activation/deactivation is
+  // confirmed by a real rail event (Stripe webhook / Apple ASN / Play RTDN)
+  // before it is published; the durable consumer projects
+  // focus_addon_entitlements. Names mirror @aivo/focus-contract
+  // FOCUS_DOMAIN_EVENTS — keep both in lockstep.
+  FOCUS_ADDON_ACTIVATED: "focus.addon.activated",
+  FOCUS_ADDON_DEACTIVATED: "focus.addon.deactivated",
+  FOCUS_ADDON_LIFECYCLE_CHANGED: "focus.addon.lifecycle_changed",
+  // Focus session spine (server truth for parent history + Focus Ops).
+  FOCUS_SESSION_STARTED: "focus.session.started",
+  FOCUS_SESSION_SETTLED: "focus.session.settled",
+  // Learner-device linking lifecycle (pairing confirm / removal).
+  FOCUS_DEVICE_LINKED: "focus.device.linked",
+  FOCUS_DEVICE_REMOVED: "focus.device.removed",
+  // Adult release rail — verified only after device ack + native verification.
+  FOCUS_RELEASE_REQUESTED: "focus.release.requested",
+  FOCUS_RELEASE_VERIFIED: "focus.release.verified",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -221,4 +239,60 @@ export interface ContentQualityFailedPayload {
   score: number;
   /** The failing dimensions (e.g. "pii", "placeholder", "readability") — no raw text. */
   dimensions: string[];
+}
+
+/** focus.addon.{activated,deactivated,lifecycle_changed} — per-learner Focus
+ *  add-on lifecycle, published ONLY after a real rail confirmation (Stripe
+ *  webhook / Apple ASN / Play RTDN / enterprise contract provisioning).
+ *  Consumed by the durable "focus-addon-provisioner" which maintains the
+ *  focus_addon_entitlements projection. PII-safe: opaque ids only — never
+ *  receipts, purchase tokens, or Stripe secrets. */
+export interface FocusAddonLifecyclePayload {
+  learnerId: string;
+  addOnId: string;
+  /** AddOnSubscriptionStatus (@aivo/focus-contract). */
+  status: string;
+  /** stripe | apple | google | contract (device_included never projects). */
+  origin: string;
+  /** Rail-unique subscription reference (replay protection key). */
+  externalRef: string;
+  currentPeriodEnd: string | null;
+  graceExpiresAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  catalogVersion: string;
+  effectiveAt: string;
+}
+
+/** focus.session.{started,settled} — server truth for parent history + Focus
+ *  Ops. Opaque refs only; never lesson content or app identities. */
+export interface FocusSessionEventPayload {
+  sessionId: string;
+  clientOperationId: string;
+  deviceId: string;
+  learnerId: string;
+  sessionType: string;
+  verifiedCapability: string | null;
+  entitlementSource: string;
+  /** Present on settled: completed | released | expired | overridden. */
+  outcome?: string;
+  releaseReason?: string | null;
+}
+
+/** focus.device.{linked,removed} — learner-device link lifecycle. */
+export interface FocusDeviceLinkPayload {
+  deviceId: string;
+  learnerId: string;
+  actorId: string;
+  /** For linked: whether this link REASSIGNED the device from another learner. */
+  reassignedFromLearnerId?: string | null;
+}
+
+/** focus.release.{requested,verified} — adult release rail. `verified` fires
+ *  only after device acknowledgement + platform release verification. */
+export interface FocusReleaseEventPayload {
+  commandId: string;
+  deviceId: string;
+  sessionId: string | null;
+  requestedRole: string;
+  state: string;
 }

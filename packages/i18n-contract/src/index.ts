@@ -844,6 +844,56 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // homographs (Mode/Kiosk/Display/Pool are native words there), the ja
   // "New" badge convention, and one ICU-only version template.
   "AIVO Pad",
+  // AIVO Focus add-on: the product name stays verbatim in every locale
+  // (like AIVO Pro/Premium/Pad); its taglines and statements ARE translated.
+  "AIVO Focus",
+  // Focus Center + district Focus console (verified identical after
+  // translation): platform/OS/vendor brands, universal acronyms, ICU-only
+  // templates, fr/de/pt homographs-loanwords (Details/Parent/Quiz/App/
+  // Offline/Versions/Ring), and single-letter weekday abbreviations that
+  // coincide with English in fr/de day rows.
+  "Aivo Pad (AivoOS)",
+  "AivoOS",
+  "Android",
+  "iOS",
+  "iPhone / iPad",
+  "Google Play",
+  "Jamf Pro",
+  "Workspace ONE",
+  "MDM",
+  "OTA",
+  "OS",
+  "App",
+  "Details",
+  "Parent",
+  "Quiz",
+  "Offline",
+  "Offline · {hours}h",
+  "Versions",
+  "Ring {ring}",
+  "v{version}",
+  "{updated}/{total} · {pct}%",
+  "F",
+  "M",
+  "S",
+  "T",
+  // Mixed-case device brand as it appears in Focus rows ("AIVO Pad" above
+  // covers the marketing casing; device rows use "Aivo Pad").
+  "Aivo Pad",
+  // Restored from the previously generated registry (locales.json carried
+  // these without a source entry — the source is canonical, so they live
+  // here now): fr/de homographs and machine formats verified identical
+  // after translation.
+  "Signature",
+  "YYYY-MM-DD",
+  "Optional",
+  "Version",
+  "Document",
+  "Discipline",
+  "Programme",
+  "Active",
+  "Points",
+  "+{xp} XP",
   "Bluetooth",
   "MIL-STD-810G",
   "v{version} · {scope}",

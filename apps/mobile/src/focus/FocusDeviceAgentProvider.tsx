@@ -1,0 +1,716 @@
+/**
+ * FocusDeviceAgentProvider — the ROOT device agent (Phase 7). Mounted in
+ * App.tsx ABOVE the role shells (inside AppProvider/ErrorBoundary, before
+ * login) so it survives sign-in, learner PIN entry, role switches, logout,
+ * token refresh, session expiry, foreground/background cycles, deep links,
+ * push taps and relaunches. It owns:
+ *
+ *  - device identity + enrollment credentials (the SAME SecureStore keys
+ *    the Pad uses — aivo.device.id / aivo.device.enrollToken); the Aivo
+ *    Pad zero-touch autoEnroll path is preserved, and BYOD devices mint
+ *    identity through pairDevice(code) → POST /api/devices/focus/pair;
+ *  - entitlement + policy sync (POST /api/devices/focus/sync — sync IS the
+ *    heartbeat) on mount, on every foreground and after session ops, with
+ *    checksum-verified last-known-good policy persistence;
+ *  - the ONE FocusSessionMachine (Phase 8) with durable session recovery
+ *    across process death — recovery re-engages BEFORE pending route
+ *    intents are honored;
+ *  - command polling + ack (focus_release / focus_policy_refresh /
+ *    focus_reverify / focus_quarantine) through the sync cursor;
+ *  - the Lesson Focus Guard (Phase 13) via AppContext's route interceptor —
+ *    blocked attempts surface as typed events through context (this
+ *    provider renders NOTHING; role shells subscribe via hooks).
+ *
+ * Degraded-network resilience: every effect is wrapped so a failure before
+ * login (or anywhere else) can never crash the shell — an unenrolled or
+ * offline device simply stays idle with cached state governing.
+ */
+import * as React from "react";
+import { AppState, Platform } from "react-native";
+import { OfflineOutbox } from "@/lib/offline/offlineOutbox";
+import { apiUrl } from "@/lib/api/wire/base";
+import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { useApp } from "@mobile/AppContext";
+import {
+  loadDeviceCredentials,
+  saveDeviceCredentials,
+  type DeviceCredentials,
+} from "@mobile/lessonLock/deviceEnrollment";
+import { autoEnroll } from "@mobile/lessonLock/enrollment";
+import {
+  addLockStateListener,
+  engageFocus,
+  getLockState,
+  releaseFocus,
+  verifyManagedProvisioning,
+} from "../../modules/lesson-lock";
+import {
+  getAuthorizationStatus as iosGetAuthorizationStatus,
+  getCapability as iosGetCapability,
+  getShieldState as iosGetShieldState,
+  isNativeAvailable as iosNativeAvailable,
+  startShieldedInterval as iosStartShieldedInterval,
+  stopShieldedInterval as iosStopShieldedInterval,
+} from "../../modules/aivo-focus";
+import {
+  type EffectiveFocusPolicy,
+  type FocusCapabilityReport,
+  type FocusEntitlementResolution,
+  type FocusPolicyConfig,
+  type ProtectedSessionType,
+} from "./contract.ts";
+import {
+  createFocusDeviceApi,
+  focusStartOpId,
+  focusTerminalOpId,
+  FOCUS_ROUTES,
+} from "./api.ts";
+import {
+  createFocusCursorStore,
+  createFocusEntitlementStore,
+  createFocusPolicyStore,
+  createFocusSessionStore,
+  evaluatePolicyFreshness,
+  FOCUS_DLQ_KEY,
+  FOCUS_OUTBOX_KEY,
+  type StoredFocusPolicy,
+} from "./stores.ts";
+import {
+  FocusSessionMachine,
+  type FocusBeginRefusal,
+  type FocusBeginResult,
+  type FocusMachineSnapshot,
+} from "./focusSessionMachine.ts";
+import {
+  applyFocusSyncResponse,
+  buildFocusSyncRequest,
+  entitlementGrantsNow,
+  type FocusAgentEvent,
+} from "./agentCore.ts";
+import { buildCapabilityReport } from "./capabilityReport.ts";
+import { evaluateFocusNavAttempt, type FocusNavAttempt } from "./focusGuard.ts";
+
+/* ------------------------------------------------------------------ */
+/* Context shapes                                                      */
+/* ------------------------------------------------------------------ */
+
+export interface FocusBlockedEvent {
+  attempt: FocusNavAttempt;
+  reason: "protected_session" | "recovery_pending";
+  at: number;
+}
+
+export type FocusPairOutcome = "paired" | "denied" | "network" | "invalid";
+
+export interface FocusAgentContextValue {
+  /** Device credentials present (Pad-enrolled or BYOD-paired). */
+  enrolled: boolean;
+  deviceId: string | null;
+  /** Latest honest capability self-report (null before first build). */
+  capabilityReport: FocusCapabilityReport | null;
+  /** Redeem a pairing code → device identity (BYOD). */
+  pairDevice(code: string): Promise<FocusPairOutcome>;
+  /** Manual sync (also runs on mount/foreground/after session ops). */
+  sync(): Promise<void>;
+  /** Emergency assistance — ALWAYS releases, no adult auth, audited. */
+  emergencyRelease(): Promise<void>;
+  /** Adult release after the calling surface verified the adult locally. */
+  adultReleaseLocal(): Promise<void>;
+  /**
+   * Offline recovery: verify a signed single-use QR token with the server
+   * and, only on VERIFIED, release the active session. Returns whether the
+   * token verified — a false is a generic denial (never says why).
+   */
+  redeemRecoveryToken(token: string): Promise<boolean>;
+  /** Latest guard-blocked navigation attempt (surfaces render the card). */
+  lastBlocked: FocusBlockedEvent | null;
+  /** Legacy lesson-lock override released the platform natively. */
+  notifyExternalRelease(): void;
+}
+
+export interface FocusSessionContextValue {
+  snapshot: FocusMachineSnapshot;
+  begin(input: {
+    learnerId: string;
+    sessionType: ProtectedSessionType;
+    sessionRef: string;
+    allowReducedProtection?: boolean;
+  }): Promise<FocusBeginResult>;
+  complete(): Promise<void>;
+  endEarly(): Promise<void>;
+  startBreak(): Promise<boolean>;
+  endBreak(): Promise<void>;
+}
+
+export interface FocusPolicyContextValue {
+  config: FocusPolicyConfig;
+  version: number;
+  checksum: string;
+  fresh: boolean;
+}
+
+const IDLE_SNAPSHOT: FocusMachineSnapshot = {
+  state: "idle",
+  session: null,
+  refusal: null,
+  degradedCause: null,
+  breaksUsed: 0,
+  breakEndsAt: null,
+  guardActive: false,
+  reconciliationDelayed: false,
+};
+
+const noopAsync = async () => {};
+
+const DEFAULT_AGENT: FocusAgentContextValue = {
+  enrolled: false,
+  deviceId: null,
+  capabilityReport: null,
+  pairDevice: async () => "network",
+  sync: noopAsync,
+  emergencyRelease: noopAsync,
+  adultReleaseLocal: noopAsync,
+  redeemRecoveryToken: async () => false,
+  lastBlocked: null,
+  notifyExternalRelease: () => {},
+};
+
+const DEFAULT_SESSION: FocusSessionContextValue = {
+  snapshot: IDLE_SNAPSHOT,
+  begin: async () => ({ ok: false, refusal: "no_device_identity" as FocusBeginRefusal }),
+  complete: noopAsync,
+  endEarly: noopAsync,
+  startBreak: async () => false,
+  endBreak: noopAsync,
+};
+
+const AgentContext = React.createContext<FocusAgentContextValue>(DEFAULT_AGENT);
+const SessionContext = React.createContext<FocusSessionContextValue>(DEFAULT_SESSION);
+const EntitlementContext = React.createContext<FocusEntitlementResolution | null>(null);
+const PolicyContext = React.createContext<FocusPolicyContextValue | null>(null);
+
+export function useFocusAgent(): FocusAgentContextValue {
+  return React.useContext(AgentContext);
+}
+export function useFocusSession(): FocusSessionContextValue {
+  return React.useContext(SessionContext);
+}
+export function useFocusEntitlement(): FocusEntitlementResolution | null {
+  return React.useContext(EntitlementContext);
+}
+export function useFocusPolicy(): FocusPolicyContextValue | null {
+  return React.useContext(PolicyContext);
+}
+/** Optional bridge for the legacy lesson-lock delegate (override release). */
+export function useFocusExternalReleaseNotifier(): () => void {
+  return React.useContext(AgentContext).notifyExternalRelease;
+}
+
+/* ------------------------------------------------------------------ */
+/* Provider                                                            */
+/* ------------------------------------------------------------------ */
+
+function makeUuid(): string {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  if (c?.randomUUID) {
+    try {
+      return c.randomUUID();
+    } catch {
+      /* fall through */
+    }
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (ch) => {
+    const r = (Math.random() * 16) | 0;
+    const v = ch === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+function appIdentity(): { appVersion: string; appBuild: string } {
+  try {
+    // Guarded dynamic require (push.ts convention): never crashes when the
+    // native module is absent (web preview / bare node).
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const app = require("expo-application") as {
+      nativeApplicationVersion?: string | null;
+      nativeBuildVersion?: string | null;
+    };
+    return {
+      appVersion: app.nativeApplicationVersion ?? "unknown",
+      appBuild: app.nativeBuildVersion ?? "unknown",
+    };
+  } catch {
+    return { appVersion: "unknown", appBuild: "unknown" };
+  }
+}
+
+export function FocusDeviceAgentProvider({ children }: { children: React.ReactNode }) {
+  const { registerRouteInterceptor, currentUser } = useApp();
+
+  const [creds, setCreds] = React.useState<DeviceCredentials | null>(null);
+  const [snapshot, setSnapshot] = React.useState<FocusMachineSnapshot>(IDLE_SNAPSHOT);
+  const [storedPolicy, setStoredPolicy] = React.useState<StoredFocusPolicy | null>(null);
+  const [entitlement, setEntitlement] = React.useState<FocusEntitlementResolution | null>(null);
+  const [capabilityReport, setCapabilityReport] = React.useState<FocusCapabilityReport | null>(null);
+  const [lastBlocked, setLastBlocked] = React.useState<FocusBlockedEvent | null>(null);
+
+  const credsRef = React.useRef<DeviceCredentials | null>(null);
+  credsRef.current = creds;
+  const policyRef = React.useRef<StoredFocusPolicy | null>(null);
+  policyRef.current = storedPolicy;
+  const entitlementRef = React.useRef<FocusEntitlementResolution | null>(null);
+  entitlementRef.current = entitlement;
+  const snapshotRef = React.useRef<FocusMachineSnapshot>(IDLE_SNAPSHOT);
+  snapshotRef.current = snapshot;
+  const tenantRef = React.useRef<string>("");
+  tenantRef.current = currentUser?.tenantId ?? tenantRef.current ?? "";
+  const recoveryPendingRef = React.useRef(true);
+  const aivoosVersionRef = React.useRef<string | null>(null);
+
+  const outbox = React.useMemo(
+    () => new OfflineOutbox(secureKeyValueStore, FOCUS_OUTBOX_KEY, FOCUS_DLQ_KEY),
+    [],
+  );
+  const policyStore = React.useMemo(() => createFocusPolicyStore(secureKeyValueStore), []);
+  const sessionStore = React.useMemo(() => createFocusSessionStore(secureKeyValueStore), []);
+  const cursorStore = React.useMemo(() => createFocusCursorStore(secureKeyValueStore), []);
+  const entitlementStore = React.useMemo(() => createFocusEntitlementStore(secureKeyValueStore), []);
+
+  const api = React.useMemo(
+    () =>
+      createFocusDeviceApi({
+        fetchFn: fetch,
+        apiBase: apiUrl(""),
+        credentials: () => credsRef.current,
+      }),
+    [],
+  );
+
+  const machine = React.useMemo(() => {
+    const platform: "android" | "ios" | "none" =
+      Platform.OS === "android" ? "android" : Platform.OS === "ios" ? "ios" : "none";
+    return new FocusSessionMachine({
+      clock: { now: () => Date.now() },
+      uuid: makeUuid,
+      platform,
+      policy: () => {
+        const stored = policyRef.current;
+        if (!stored) return null;
+        return {
+          config: stored.envelope.config,
+          version: stored.envelope.version,
+          checksum: stored.envelope.checksum,
+          fresh: evaluatePolicyFreshness(stored, Date.now()).fresh,
+        };
+      },
+      entitlement: () => entitlementRef.current,
+      identity: () => {
+        const c = credsRef.current;
+        return c ? { tenantId: tenantRef.current, deviceId: c.deviceId } : null;
+      },
+      nativeAndroid:
+        platform === "android"
+          ? {
+              async engage(requested) {
+                const result = await engageFocus(requested);
+                if (result.aivoosVersion) aivoosVersionRef.current = result.aivoosVersion;
+                return {
+                  verified: result.verified,
+                  capability: result.capability,
+                  lockTaskModeState: result.lockTaskModeState,
+                  isDeviceOwner: result.isDeviceOwner,
+                  errorCode: result.errorCode,
+                  recoverable: result.recoverable,
+                };
+              },
+              async release() {
+                try {
+                  const result = await releaseFocus();
+                  return { released: result.released, verified: result.verified };
+                } catch {
+                  // Typed release failure: the caller re-queries; report the
+                  // honest non-verified outcome instead of throwing upward.
+                  return { released: false, verified: false };
+                }
+              },
+              getLockState: () => getLockState(),
+            }
+          : null,
+      nativeIos:
+        platform === "ios"
+          ? {
+              getAuthorizationStatus: () => iosGetAuthorizationStatus(),
+              startShieldedInterval: (o) => iosStartShieldedInterval(o),
+              stopShieldedInterval: () => iosStopShieldedInterval(),
+              getShieldState: () => iosGetShieldState(),
+            }
+          : null,
+      api: {
+        async start(req) {
+          const res = await api.startSession(req);
+          return res.ok ? { ok: true, data: res.data } : { ok: false, transient: res.transient };
+        },
+        async terminal(req) {
+          const res = await api.terminalSession(req);
+          return res.ok ? { ok: true, data: res.data } : { ok: false, transient: res.transient };
+        },
+      },
+      queue: {
+        async enqueueStart(req) {
+          await outbox.enqueue({
+            id: focusStartOpId(req.clientOperationId),
+            kind: "focus.start",
+            endpoint: FOCUS_ROUTES.sessionStart,
+            method: "POST",
+            body: req,
+          });
+        },
+        async enqueueTerminal(req) {
+          await outbox.enqueue({
+            id: focusTerminalOpId(req.clientOperationId),
+            kind: "focus.terminal",
+            endpoint: FOCUS_ROUTES.sessionTerminal,
+            method: "POST",
+            body: req,
+          });
+        },
+      },
+      storage: sessionStore,
+      onChange: (snap) => {
+        snapshotRef.current = snap;
+        setSnapshot(snap);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, outbox, sessionStore]);
+
+  /* -------------------------- capability report ------------------- */
+
+  const buildReport = React.useCallback(async (): Promise<FocusCapabilityReport> => {
+    const { appVersion, appBuild } = appIdentity();
+    const os: "android" | "ios" | "other" =
+      Platform.OS === "android" ? "android" : Platform.OS === "ios" ? "ios" : "other";
+    if (os === "android") {
+      const lockState = getLockState();
+      const provisioning = verifyManagedProvisioning();
+      return buildCapabilityReport({
+        os,
+        appVersion,
+        appBuild,
+        osVersion: String(Platform.Version ?? "unknown"),
+        android: {
+          moduleAvailable: lockState.capability !== "unavailable",
+          isDeviceOwner: lockState.isDeviceOwner,
+          lockTaskModeState: lockState.lockTaskModeState,
+          lockTaskPermitted: provisioning.lockTaskPermitted,
+          aivoosVersion: aivoosVersionRef.current,
+          padProvisioned: aivoosVersionRef.current !== null,
+          securityPatch: null,
+        },
+        ios: null,
+        lastFocusTestAt: null,
+        lastFocusTestPassed: null,
+      });
+    }
+    if (os === "ios") {
+      const capability = await iosGetCapability().catch(() => null);
+      return buildCapabilityReport({
+        os,
+        appVersion,
+        appBuild,
+        osVersion: String(Platform.Version ?? "unknown"),
+        android: null,
+        ios: capability
+          ? {
+              moduleAvailable: iosNativeAvailable(),
+              capability: capability.capability,
+              status: capability.status,
+              authorization: capability.authorization,
+              guidedAccess: capability.guidedAccess,
+              selection: capability.selection,
+            }
+          : {
+              moduleAvailable: false,
+              capability: "unavailable",
+              status: "unsupported",
+              authorization: "notDetermined",
+              guidedAccess: "not_configured",
+              selection: null,
+            },
+        lastFocusTestAt: capability?.lastShieldTestAt ?? null,
+        lastFocusTestPassed: capability?.lastShieldTestPassed ?? null,
+      });
+    }
+    return buildCapabilityReport({
+      os: "other",
+      appVersion,
+      appBuild,
+      osVersion: "unknown",
+      android: null,
+      ios: null,
+      lastFocusTestAt: null,
+      lastFocusTestPassed: null,
+    });
+  }, []);
+
+  /* -------------------------------- sync -------------------------- */
+
+  const refreshRequestedRef = React.useRef(false);
+
+  const sync = React.useCallback(async (): Promise<void> => {
+    const c = credsRef.current;
+    if (!c) return; // unenrolled/unpaired: honestly nothing to sync
+    try {
+      // Drain queued session ops first so the server's session echo is fresh.
+      await outbox
+        .flush({ fetchFn: fetch, apiBase: apiUrl(""), authHeader: `Bearer ${c.enrollToken}` })
+        .catch(() => {});
+      const report = await buildReport();
+      setCapabilityReport(report);
+      const req = buildFocusSyncRequest({
+        capabilityReport: report,
+        activeClientOperationId: snapshotRef.current.session?.clientOperationId ?? null,
+        commandCursor: await cursorStore.get(),
+        appliedPolicyVersion: policyRef.current?.envelope.version ?? null,
+        appliedPolicyChecksum: policyRef.current?.envelope.checksum ?? null,
+      });
+      const res = await api.sync(req);
+      if (!res.ok) return; // offline / server unhappy → cached state governs
+      await applyFocusSyncResponse(res.data, {
+        policyStore,
+        entitlementStore,
+        cursorStore,
+        machine: {
+          activeClientOperationId: () => snapshotRef.current.session?.clientOperationId ?? null,
+          adoptServerView: (view) => machine.adoptServerView(view),
+          adultRelease: () => machine.adultRelease("remote"),
+          entitlementEnded: () => machine.entitlementEnded(),
+          quarantine: () => machine.quarantine(),
+          isSessionActive: () => snapshotRef.current.session !== null,
+        },
+        now: () => Date.now(),
+        onEvent: (event: FocusAgentEvent) => {
+          if (event.kind === "policy_refresh_requested") refreshRequestedRef.current = true;
+        },
+      });
+      const stored = await policyStore.load();
+      policyRef.current = stored;
+      setStoredPolicy(stored);
+      const storedEnt = await entitlementStore.load();
+      entitlementRef.current = storedEnt?.resolution ?? null;
+      setEntitlement(storedEnt?.resolution ?? null);
+      if (refreshRequestedRef.current) {
+        refreshRequestedRef.current = false;
+        // One follow-up refresh (never a loop): the command asked for it.
+        await sync();
+      }
+    } catch {
+      /* degraded-network resilience: sync failures never crash the shell */
+    }
+  }, [api, buildReport, cursorStore, entitlementStore, machine, outbox, policyStore]);
+
+  /* ------------------------------- boot ---------------------------- */
+
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        let loaded = await loadDeviceCredentials();
+        if (!loaded) {
+          // Aivo Pad zero-touch: redeem provisioning extras on first launch.
+          const outcome = await autoEnroll();
+          if (outcome === "enrolled") loaded = await loadDeviceCredentials();
+        }
+        if (cancelled) return;
+        credsRef.current = loaded;
+        setCreds(loaded);
+        const stored = await policyStore.load();
+        if (cancelled) return;
+        policyRef.current = stored;
+        setStoredPolicy(stored);
+        const storedEnt = await entitlementStore.load();
+        if (cancelled) return;
+        entitlementRef.current = storedEnt?.resolution ?? null;
+        setEntitlement(storedEnt?.resolution ?? null);
+        // Recovery re-engages BEFORE any pending route intent is honored —
+        // the guard blocks routed intents while recoveryPending is true.
+        await machine.recover();
+      } catch {
+        /* pre-login resilience: the agent stays idle, never crashes */
+      } finally {
+        recoveryPendingRef.current = false;
+        if (!cancelled) {
+          try {
+            await sync();
+          } catch {
+            /* covered above */
+          }
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [entitlementStore, machine, policyStore, sync]);
+
+  /* --------------------------- watchdogs --------------------------- */
+
+  // Foreground: re-engage, enforce deadlines, sync (sync IS the heartbeat).
+  React.useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      void machine.reEngage().catch(() => {});
+      void machine.checkDeadline().catch(() => {});
+      void sync();
+    });
+    return () => sub.remove();
+  }, [machine, sync]);
+
+  // Lazy-expiry ticker while a session is live (and post-op sync).
+  const sessionLive = snapshot.session !== null;
+  React.useEffect(() => {
+    if (!sessionLive) return;
+    const timer = setInterval(() => {
+      void machine.checkDeadline().catch(() => {});
+    }, 15_000);
+    return () => clearInterval(timer);
+  }, [sessionLive, machine]);
+
+  // After a session settles (live → gone), push the settlement to the server.
+  const wasLiveRef = React.useRef(false);
+  React.useEffect(() => {
+    if (wasLiveRef.current && !sessionLive) void sync();
+    wasLiveRef.current = sessionLive;
+  }, [sessionLive, sync]);
+
+  // Android lock-state transitions: confirm pending pinning, detect exits.
+  React.useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const sub = addLockStateListener((event) => {
+      const state = snapshotRef.current.state;
+      if (state === "awaiting_platform_confirmation") {
+        void machine.confirmPlatform().catch(() => {});
+        return;
+      }
+      if (
+        event.lockTaskModeState === "LOCK_TASK_MODE_NONE" &&
+        snapshotRef.current.guardActive &&
+        snapshotRef.current.session !== null
+      ) {
+        void machine.handlePlatformDrop("pinning_exited").catch(() => {});
+      }
+    });
+    return () => sub.remove();
+  }, [machine]);
+
+  /* ----------------------------- guard ----------------------------- */
+
+  React.useEffect(
+    () =>
+      registerRouteInterceptor((attempt) => {
+        const snap = snapshotRef.current;
+        const decision = evaluateFocusNavAttempt(attempt, {
+          sessionState: snap.state,
+          sessionType: snap.session?.sessionType ?? null,
+          recoveryPending: recoveryPendingRef.current,
+        });
+        if (!decision.allow) {
+          setLastBlocked({ attempt, reason: decision.reason, at: Date.now() });
+          return false;
+        }
+        return true;
+      }),
+    [registerRouteInterceptor],
+  );
+
+  /* --------------------------- public API -------------------------- */
+
+  const pairDevice = React.useCallback(
+    async (code: string): Promise<FocusPairOutcome> => {
+      try {
+        const report = await buildReport();
+        const res = await api.pairDevice(code, report);
+        if (!res.ok) return res.reason;
+        await saveDeviceCredentials(res.credentials);
+        credsRef.current = res.credentials;
+        setCreds(res.credentials);
+        await sync();
+        return "paired";
+      } catch {
+        return "network";
+      }
+    },
+    [api, buildReport, sync],
+  );
+
+  const agentValue = React.useMemo<FocusAgentContextValue>(
+    () => ({
+      enrolled: creds !== null,
+      deviceId: creds?.deviceId ?? null,
+      capabilityReport,
+      pairDevice,
+      sync,
+      emergencyRelease: () => machine.emergencyRelease(),
+      adultReleaseLocal: () => machine.adultRelease("local"),
+      redeemRecoveryToken: async (token: string) => {
+        // The token is used once and never stored/logged; verification is
+        // server-side (hash compare, TTL, attempt cooldown, audit).
+        const creds = credsRef.current;
+        const active = machine.snapshot().session;
+        if (!creds || !active) return false;
+        const res = await api.verifyRecovery(creds.deviceId, token, active.clientOperationId);
+        if (!res.ok || !res.data?.verified) return false;
+        await machine.adultRelease("local");
+        return true;
+      },
+      lastBlocked,
+      notifyExternalRelease: () => {
+        void machine.adultRelease("local").catch(() => {});
+      },
+    }),
+    [creds, capabilityReport, pairDevice, sync, machine, lastBlocked],
+  );
+
+  const sessionValue = React.useMemo<FocusSessionContextValue>(
+    () => ({
+      snapshot,
+      begin: (input) => machine.begin(input),
+      complete: () => machine.complete(),
+      endEarly: () => machine.endEarly(),
+      startBreak: () => machine.startBreak(),
+      endBreak: () => machine.endBreak(),
+    }),
+    [snapshot, machine],
+  );
+
+  const policyValue = React.useMemo<FocusPolicyContextValue | null>(() => {
+    if (!storedPolicy) return null;
+    return {
+      config: storedPolicy.envelope.config,
+      version: storedPolicy.envelope.version,
+      checksum: storedPolicy.envelope.checksum,
+      fresh: evaluatePolicyFreshness(storedPolicy, Date.now()).fresh,
+    };
+  }, [storedPolicy]);
+
+  const entitlementValue = React.useMemo<FocusEntitlementResolution | null>(() => {
+    if (!entitlement) return null;
+    // Local validUntil enforcement mirrors the machine's own check.
+    return entitlementGrantsNow(entitlement, Date.now())
+      ? entitlement
+      : { ...entitlement, granted: false };
+  }, [entitlement]);
+
+  return (
+    <AgentContext.Provider value={agentValue}>
+      <SessionContext.Provider value={sessionValue}>
+        <EntitlementContext.Provider value={entitlementValue}>
+          <PolicyContext.Provider value={policyValue}>{children}</PolicyContext.Provider>
+        </EntitlementContext.Provider>
+      </SessionContext.Provider>
+    </AgentContext.Provider>
+  );
+}
+
+/** Referenced so the envelope type stays exported for consumers/tests. */
+export type { EffectiveFocusPolicy };

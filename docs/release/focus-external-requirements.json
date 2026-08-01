@@ -1,0 +1,19 @@
+{
+  "$comment": "AIVO Focus external-requirements ledger — read by scripts/ci/generate-operational-readiness-report.mjs (Focus readiness section) and cross-linked from docs/focus/rollout.md. FAIL-CLOSED by construction: every requirement ships explicitly false with no evidence, so Focus readiness lines render PENDING-OPERATOR (never a pass) until a human flips a value WITH an evidenceRef another human can verify (Apple portal/email record, signed certification run, CI run URL). A missing or unparseable file makes the report render the affected lines as BLOCKED — absence is never success. Do not baseline, waive, or pre-fill.",
+  "requirements": {
+    "appleFamilyControlsDistributionEntitlement": {
+      "granted": false,
+      "evidenceRef": null,
+      "timestamp": null,
+      "detail": "Apple must grant the Family Controls DISTRIBUTION entitlement (com.apple.developer.family-controls) for com.aivolearning.aivo AND all three aivo-focus extensions (DeviceActivityMonitor, ShieldConfiguration, ShieldAction). Development builds work without it; App Store / TestFlight signing FAILS without it, so iOS Focus readiness stays failed-closed and AIVO_FEATURE_FOCUS_IOS_SHIELDS stays false in production until this is recorded.",
+      "doc": "docs/mobile-app/22-ios-family-controls.md"
+    },
+    "physicalDeviceCertification": {
+      "passed": false,
+      "evidenceRef": null,
+      "timestamp": null,
+      "detail": "Focus protection-tier certification on REAL hardware: AIVO Pad user-build smoke (SELinux Enforcing) via the os/aivoos evidence ledger, the managed-Android lock-task 6-test verification suite (home/recents/notifications/relaunch/restart/adult-release) on a physical Device Owner tablet, standard-Android pinning verification, and iOS shield engagement on a dev-entitlement device. Emulator/Cuttlefish runs are NOT this evidence.",
+      "doc": "docs/devices/aivoos-release-readiness.md"
+    }
+  }
+}

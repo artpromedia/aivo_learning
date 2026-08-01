@@ -4,12 +4,23 @@ import { describe, it, expect } from "vitest";
 import {
   PLAN_CATALOG,
   ALL_PLAN_IDS as CANON_PLAN_IDS,
+  ADDON_CATALOG,
+  ALL_ADDON_IDS as CANON_ADDON_IDS,
   ALL_TUTOR_KEYS,
   getDisplayPrice,
+  getAddOnDisplayPrice,
   getIncludedTutorSkusForPlan,
 } from "@aivo/billing-entitlements";
 import { TUTORS } from "@aivo/brand/tutors";
-import { PLAN_REGISTRY, ALL_PLAN_IDS, ALL_TUTOR_PLAN_IDS, TUTOR_REGISTRY, TUTOR_COUNT } from "../registry";
+import {
+  PLAN_REGISTRY,
+  ALL_PLAN_IDS,
+  ALL_TUTOR_PLAN_IDS,
+  ADDON_REGISTRY,
+  ALL_ADDON_IDS,
+  TUTOR_REGISTRY,
+  TUTOR_COUNT,
+} from "../registry";
 
 /**
  * Drift gates: the help center's local registry snapshot MUST stay consistent
@@ -84,6 +95,59 @@ describe("plan registry drift (vs @aivo/billing-entitlements PLAN_CATALOG)", () 
       expect(getIncludedTutorSkusForPlan(id).length).toBe(14);
     }
   });
+});
+
+/**
+ * Add-on drift gates: the help center's AIVO Focus facts MUST stay pinned to
+ * the canonical add-on catalog (@aivo/billing-entitlements ADDON_CATALOG) —
+ * the same source self-serve checkout charges from. Add-ons are never plans:
+ * they must not appear in the plan registry and never change learning content.
+ */
+describe("add-on registry drift (vs @aivo/billing-entitlements ADDON_CATALOG)", () => {
+  it("models exactly the canonical add-on ids", () => {
+    expect([...ALL_ADDON_IDS]).toEqual([...CANON_ADDON_IDS]);
+    expect([...ALL_ADDON_IDS]).toEqual(["focus"]);
+  });
+
+  it("add-ons never leak into the plan registry (never a tier)", () => {
+    for (const addOn of ADDON_REGISTRY) {
+      expect(ALL_PLAN_IDS as readonly string[]).not.toContain(addOn.id);
+    }
+  });
+
+  for (const addOn of ADDON_REGISTRY) {
+    const canon = ADDON_CATALOG[addOn.id];
+
+    describe(addOn.id, () => {
+      it("matches the catalog price (cents + display label)", () => {
+        expect(addOn.priceCents).toBe(canon.amountCents);
+        expect(addOn.priceLabel).toBe(getAddOnDisplayPrice(addOn.id)); // "$9.99/learner/month"
+        expect(addOn.name).toBe(canon.displayName);
+        // Per-learner monthly is what every "per learner/month" claim rests on.
+        expect(canon.pricingModel).toBe("per_learner");
+        expect(canon.billingInterval).toBe("month");
+      });
+
+      it("matches the catalog trial policy (no trial)", () => {
+        expect(addOn.trialDays).toBe(canon.trialDays);
+        expect(canon.trialDays).toBe(0);
+        expect(canon.requiresPaymentMethodForTrial).toBe(false);
+      });
+
+      it("matches the catalog eligibility (Free/Pro/Premium + enterprise contract)", () => {
+        expect([...addOn.eligibleBasePlans]).toEqual([...canon.eligibleBasePlans]);
+        expect([...addOn.eligibleBasePlans]).toEqual(["free", "pro", "premium"]);
+        expect(addOn.enterpriseContractEligible).toBe(canon.enterpriseContractEligible);
+      });
+
+      it("matches the catalog audience (self-serve) and content neutrality", () => {
+        expect(addOn.selfServe).toBe(canon.selfServeCheckout && canon.active);
+        // Structural guarantee on BOTH sides: an add-on never changes content.
+        expect(addOn.changesLearningContent).toBe(false);
+        expect(canon.doesNotModifyContentEntitlements).toBe(true);
+      });
+    });
+  }
 });
 
 describe("tutor registry drift", () => {

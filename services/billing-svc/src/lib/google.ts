@@ -38,13 +38,17 @@ import { createSign } from "node:crypto";
 import {
   ANDROID_PACKAGE_NAME,
   GOOGLE_PRODUCT_IDS,
+  STORE_ADDON_IDS,
   STORE_PLAN_IDS,
   googleProductIdFor,
+  googleProductIdForAddOn,
   validateStoreEnvOverrides,
+  type StoreAddOnId,
   type StorePlanId,
 } from "@aivo/mobile-store-contract";
 import {
   isSelfServePlan,
+  type AddOnId,
   type PlanId,
   type SubscriptionLifecycleStatus,
 } from "@aivo/billing-entitlements";
@@ -102,6 +106,28 @@ export function getPlanForGoogleProductId(
 /** Play product id for a canonical plan (env override wins, contract default). */
 export function getGoogleProductIdForPlan(plan: GoogleSelfServePlan): string {
   return googleProductIdFor(plan as StorePlanId, process.env);
+}
+
+/**
+ * Canonical ADD-ON for a Play product id (aivo.focus.monthly → "focus"),
+ * resolved through @aivo/mobile-store-contract (env override
+ * GOOGLE_PRODUCT_FOCUS wins). Returns null for non-add-on products so
+ * verifiers fail closed instead of guessing — an add-on product must NEVER
+ * resolve to a plan and vice versa.
+ */
+export function getAddOnForGoogleProductId(
+  productId: string | null | undefined,
+): AddOnId | null {
+  if (!productId) return null;
+  for (const addOn of STORE_ADDON_IDS) {
+    if (googleProductIdForAddOn(addOn, process.env) === productId) return addOn;
+  }
+  return null;
+}
+
+/** Play product id for a canonical add-on (env override wins, contract default). */
+export function getGoogleProductIdForAddOn(addOn: AddOnId): string {
+  return googleProductIdForAddOn(addOn as StoreAddOnId, process.env);
 }
 
 export interface GoogleConfig {

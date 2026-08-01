@@ -18,6 +18,7 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/aivo-pad", priority: 0.9, changeFrequency: "weekly" },
   { path: "/aivo-pad/reserve", priority: 0.8, changeFrequency: "weekly" },
   { path: "/features", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/focus", priority: 0.8, changeFrequency: "monthly" },
   { path: "/virtual-brain", priority: 0.8, changeFrequency: "monthly" },
   { path: "/functioning-levels", priority: 0.7, changeFrequency: "monthly" },
   { path: "/tutors", priority: 0.8, changeFrequency: "monthly" },

@@ -215,6 +215,13 @@ export async function redeemEnrollment(
       pool: settled.pool,
       status: "compliant",
       enrollTokenHash: hashEnrollToken(enrollToken),
+      // Aivo Pad enrollment persists the management identity (Phase 18):
+      // commands route by these columns from now on — never by serial hash.
+      // The Pad is device-owner AivoOS with NO external MDM (in-app agent).
+      platform: "aivoos",
+      deviceClass: "aivo_pad",
+      managementMode: "aivo_pad",
+      mdmProvider: "none",
     })
     .returning();
 
@@ -252,7 +259,7 @@ export async function revokeDeviceEnrollment(db: Db, actor: Actor, deviceId: str
     .from(s.devices)
     .where(and(eq(s.devices.tenantId, actor.tenantId), eq(s.devices.id, deviceId)));
   if (!device) return false;
-  await db.update(s.devices).set({ enrollTokenHash: "" }).where(eq(s.devices.id, device.id));
+  await db.update(s.devices).set({ enrollTokenHash: "", revokedAt: new Date() }).where(eq(s.devices.id, device.id));
   await appendAudit(db, {
     tenantId: actor.tenantId,
     actorId: actor.id,

@@ -61,6 +61,21 @@ export type BillingAuditEventType =
   | "billing.google.replay_blocked"
   | "billing.google.acknowledged"
   | "billing.google.ack_retry_exhausted"
+  // AIVO Focus per-learner add-on (all three rails converge on
+  // focus_addon_subscriptions; never the plan pipeline).
+  | "billing.focus.checkout_created"
+  | "billing.focus.addon_verified"
+  | "billing.focus.addon_restored"
+  | "billing.focus.notification_applied"
+  | "billing.focus.addon_revoked"
+  | "billing.focus.cancel_scheduled"
+  | "billing.focus.resumed"
+  | "billing.focus.portal_opened"
+  | "billing.focus.cross_origin_blocked"
+  | "billing.focus.replay_blocked"
+  | "billing.focus.acknowledged"
+  | "billing.focus.contract_entitlement_provisioned"
+  | "billing.focus.contract_entitlement_removed"
   // Per-learner subscription model (canonical 4-plan).
   | "learner.plan_assigned"
   | "learner.plan_upgraded"

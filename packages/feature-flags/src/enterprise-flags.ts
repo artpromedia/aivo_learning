@@ -45,6 +45,12 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   stageRealSpeechCapture: "AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE",
   legacyClientBaseline: "AIVO_FEATURE_LEGACY_CLIENT_BASELINE",
   evidenceProfileSynthesis: "AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS",
+  // ── AIVO Focus (Phase 26 rollout controls — see docs/focus/rollout.md) ──
+  focusSessions: "AIVO_FEATURE_FOCUS_SESSIONS",
+  focusIosShields: "AIVO_FEATURE_FOCUS_IOS_SHIELDS",
+  focusAndroidPinning: "AIVO_FEATURE_FOCUS_ANDROID_PINNING",
+  focusManagedAndroid: "AIVO_FEATURE_FOCUS_MANAGED_ANDROID",
+  focusSessionV2Protocol: "AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -158,7 +164,75 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.evidenceProfileSynthesis,
       true,
     ),
+    // AIVO Focus rollout gates: default OFF (server-entitlement-driven
+    // clients see Focus only when the deployment opts a stage in — see
+    // docs/focus/rollout.md for the 8-step order these flags gate).
+    focusSessions: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.focusSessions, false),
+    focusIosShields: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.focusIosShields,
+      false,
+    ),
+    focusAndroidPinning: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.focusAndroidPinning,
+      false,
+    ),
+    focusManagedAndroid: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.focusManagedAndroid,
+      false,
+    ),
+    // Default TRUE (kill-switch, adaptiveBaselineV2 pattern): v2 is THE
+    // shipped Focus session protocol; the flag exists so operators can force
+    // v1-only acceptance during an incident. In-flight v2 sessions are never
+    // stranded by flipping it — they settle through their idempotent
+    // terminal path (release verify / lazy max-duration expiry).
+    focusSessionV2Protocol: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.focusSessionV2Protocol,
+      true,
+    ),
   };
+}
+
+// ---------------------------------------------------------------------------
+// AIVO Focus global kill switch.
+// ---------------------------------------------------------------------------
+
+/**
+ * The Focus flag family, as one list so the global kill and the rollout
+ * tooling can never miss a member when a new Focus flag is added.
+ */
+export const FOCUS_FLAG_KEYS = [
+  "focusSessions",
+  "focusIosShields",
+  "focusAndroidPinning",
+  "focusManagedAndroid",
+  "focusSessionV2Protocol",
+] as const satisfies readonly EnterpriseFlagKey[];
+
+/**
+ * `AIVO_KILL_FOCUS` — the ONE env var that stops the whole Focus feature
+ * family at once (on top of the per-flag `AIVO_KILL_FOCUS_*` switches the
+ * tenant resolver already derives via {@link killSwitchEnvVar}-style naming).
+ *
+ * Semantics (design invariant — a kill can never strand a child):
+ *   - Blocks NEW Focus session starts everywhere, instantly.
+ *   - NEVER strands active sessions: sessions already running keep their
+ *     pinned policy and settle through their idempotent terminal path
+ *     (completion, verified adult release, or lazy max-duration expiry).
+ *     Emergency exit, breaks, and accessibility tools are never flag-gated.
+ */
+export const FOCUS_GLOBAL_KILL_ENV_VAR = "AIVO_KILL_FOCUS";
+
+/** True when the operator has pulled the global Focus kill switch. */
+export function isFocusGloballyKilled(
+  source: Record<string, string | undefined> = typeof process !== "undefined" && process?.env
+    ? (process.env as Record<string, string | undefined>)
+    : {},
+): boolean {
+  return readBooleanFromSource(source, FOCUS_GLOBAL_KILL_ENV_VAR, false);
 }
 
 /**
@@ -410,6 +484,56 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     description:
       "assessment-svc materialises the assessment_evidence ledger + bundle snapshots and serves synthesized learner-adaptive-profile revisions with field-level provenance and human review (ADR 0009 §§1–3). Off → submissions still persist, but no synthesis runs.",
     surface: "ai",
+    riskBand: "medium",
+    defaultValue: true,
+  },
+  focusSessions: {
+    key: "focusSessions",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.focusSessions,
+    label: "AIVO Focus sessions (master rollout)",
+    description:
+      "Master rollout gate for the AIVO Focus add-on session engine: with it OFF the server refuses to START new Focus sessions and clients render Focus as not-yet-available (client gating is server-entitlement-driven; mobile has no env flags by design). Rollout order + per-step flag flips: docs/focus/rollout.md. Incident control: AIVO_KILL_FOCUS is the global Focus kill — it blocks NEW session starts across the whole family but NEVER strands active sessions, which settle through their idempotent terminal path (completion, verified adult release, or lazy max-duration expiry); emergency exit, breaks, and accessibility tools are never flag-gated.",
+    surface: "ux",
+    riskBand: "high",
+    defaultValue: false,
+  },
+  focusIosShields: {
+    key: "focusIosShields",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.focusIosShields,
+    label: "Focus iOS Screen Time shields",
+    description:
+      "Allows iOS devices to ENGAGE Family Controls / ManagedSettings shields for Focus sessions. OFF → iOS devices run honest Focus Guard only (in_app_focus_only) and readiness never advertises the shield tier. Hard external dependency: Apple's Family Controls DISTRIBUTION entitlement (docs/mobile-app/22-ios-family-controls.md) — readiness reporting stays failed-closed until the grant is recorded, so this flag must stay OFF in production until then. Kill (AIVO_KILL_FOCUS_IOS_SHIELDS or global AIVO_KILL_FOCUS): new sessions start guard-only; active shielded sessions settle normally — shields clear at their DeviceActivity interval end or lazy expiry, never stranding a child.",
+    surface: "ux",
+    riskBand: "high",
+    defaultValue: false,
+  },
+  focusAndroidPinning: {
+    key: "focusAndroidPinning",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.focusAndroidPinning,
+    label: "Focus Android screen pinning",
+    description:
+      "Allows standard (unmanaged) Android devices to use OS screen pinning as the Focus protection tier (android_screen_pinning — always labelled as exitable via the device's own gesture, NEVER as a device lock). OFF → standard Android runs Focus Guard only. Kill semantics as the family: blocks new pinned sessions only; a session already pinned finishes and settles via its idempotent terminal path (the OS gesture always remains available to an adult).",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  focusManagedAndroid: {
+    key: "focusManagedAndroid",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.focusManagedAndroid,
+    label: "Focus managed Android (Device Owner lock task)",
+    description:
+      "Enables the managed-Android Focus path: Android Enterprise QR provisioning into Device Owner, the 6-test lock-task verification suite, and the managed_android_lock_task tier ('Device locked to AIVO' may render ONLY after that verification passes — never from purchase or provisioning alone). OFF → no new managed provisioning or lock-task sessions; enrolled fleets keep policy sync. Kill (per-flag or global AIVO_KILL_FOCUS): blocks NEW lock-task sessions; devices already locked release through the verified release rail or lazy max-duration expiry — a kill never strands a locked device.",
+    surface: "enterprise",
+    riskBand: "high",
+    defaultValue: false,
+  },
+  focusSessionV2Protocol: {
+    key: "focusSessionV2Protocol",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.focusSessionV2Protocol,
+    label: "Focus session protocol v2 acceptance (kill switch)",
+    description:
+      "Server acceptance of the Focus session v2 wire protocol (capability-verified session records + release-ack rail). Default TRUE — v2 IS the shipped protocol; this is a KILL SWITCH, not a rollout gate (adaptiveBaselineV2 pattern: a missing configmap must not silently break shipped sessions). Flipping OFF forces v1-only acceptance for NEW sessions; in-flight v2 sessions are never rejected mid-session — they settle through their idempotent terminal path. The global AIVO_KILL_FOCUS also forces this off (v1-only) as part of stopping the family.",
+    surface: "ux",
     riskBand: "medium",
     defaultValue: true,
   },

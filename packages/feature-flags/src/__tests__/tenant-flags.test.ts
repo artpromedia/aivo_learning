@@ -75,6 +75,61 @@ describe("createTenantFlagResolver (Sprint B2)", () => {
 
   it("validates flag keys for override writers", () => {
     expect(isValidFlagKey("selfRegulationHub")).toBe(true);
+    expect(isValidFlagKey("focusSessions")).toBe(true);
     expect(isValidFlagKey("notARealFlag")).toBe(false);
+  });
+
+  describe("AIVO_KILL_FOCUS (global Focus family kill)", () => {
+    it("forces every focus flag off — beating env ON, tenant overrides, and the v2 default", async () => {
+      const resolver = createTenantFlagResolver({
+        env: {
+          AIVO_FEATURE_FOCUS_SESSIONS: "true",
+          AIVO_FEATURE_FOCUS_IOS_SHIELDS: "true",
+          AIVO_KILL_FOCUS: "1",
+        },
+        loadOverrides: async () => ({ focusManagedAndroid: true, focusAndroidPinning: true }),
+      });
+      const flags = await resolver.resolveForTenant("t1");
+      expect(flags.focusSessions).toBe(false); // env ON defeated
+      expect(flags.focusIosShields).toBe(false); // env ON defeated
+      expect(flags.focusManagedAndroid).toBe(false); // override defeated
+      expect(flags.focusAndroidPinning).toBe(false); // override defeated
+      // v2 acceptance falls back to v1-only: new starts are blocked anyway,
+      // and in-flight v2 sessions settle via their idempotent terminal path.
+      expect(flags.focusSessionV2Protocol).toBe(false);
+    });
+
+    it("does not touch non-focus flags and stays off when unset", async () => {
+      const resolver = createTenantFlagResolver({
+        env: { AIVO_KILL_FOCUS: "1", AIVO_FEATURE_LTI_13: "true" },
+        loadOverrides: async () => ({ selfRegulationHub: true }),
+      });
+      const flags = await resolver.resolveForTenant("t1");
+      expect(flags.lti13).toBe(true);
+      expect(flags.selfRegulationHub).toBe(true);
+
+      const noKill = createTenantFlagResolver({
+        env: { AIVO_FEATURE_FOCUS_SESSIONS: "true" },
+        loadOverrides: async () => null,
+      });
+      expect((await noKill.resolveForTenant("t1")).focusSessions).toBe(true);
+      expect((await noKill.resolveForTenant("t1")).focusSessionV2Protocol).toBe(true);
+    });
+
+    it("per-flag kill still works for a single focus flag (family stays up)", async () => {
+      const resolver = createTenantFlagResolver({
+        env: {
+          AIVO_FEATURE_FOCUS_SESSIONS: "true",
+          AIVO_FEATURE_FOCUS_IOS_SHIELDS: "true",
+          [killSwitchEnvVar("focusIosShields")]: "1",
+        },
+        loadOverrides: async () => null,
+      });
+      const flags = await resolver.resolveForTenant("t1");
+      expect(killSwitchEnvVar("focusIosShields")).toBe("AIVO_KILL_FOCUS_IOS_SHIELDS");
+      expect(flags.focusIosShields).toBe(false);
+      expect(flags.focusSessions).toBe(true);
+      expect(flags.focusSessionV2Protocol).toBe(true);
+    });
   });
 });

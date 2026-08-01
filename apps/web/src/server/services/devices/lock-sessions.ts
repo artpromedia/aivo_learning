@@ -20,7 +20,7 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
-import { effectivePolicyFor } from "./policy";
+import { effectivePolicyFor, verifyExitPasscode } from "./policy";
 
 export type LockSessionState = "locked" | "completed" | "overridden" | "expired";
 
@@ -208,7 +208,9 @@ export async function overrideLockSession(
   } else {
     const { config } = await effectivePolicyFor(db, device);
     const expected = config.kiosk.exitPasscode;
-    const allowed = config.lessonLock.allowTeacherOverride && Boolean(expected) && by.passcode === expected;
+    // Timing-safe, hash-aware compare (write-only passcode migration): the
+    // stored value may be `sha256:<hex>` or a legacy plaintext row.
+    const allowed = config.lessonLock.allowTeacherOverride && verifyExitPasscode(by.passcode, expected);
     if (!allowed) {
       await appendAudit(db, {
         tenantId: device.tenantId,

@@ -39,11 +39,15 @@ jobs:
       - name: Detect migration-affecting changes
         id: detect
         env:
-          BASE: ${{ github.base_ref }}
+          # The checkout above sets persist-credentials: false, so a `git fetch`
+          # here has no token and dies with "could not read Username" — which
+          # failed this job (and therefore SKIPPED migration-cycle) on every
+          # pull request. fetch-depth: 0 already has the base commit locally,
+          # so diff against the PR's base SHA directly and fetch nothing.
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          git fetch origin "${BASE}" --quiet
-          changed="$(git diff --name-only "origin/${BASE}...HEAD" -- \
+          changed="$(git diff --name-only "${BASE_SHA}...HEAD" -- \
             'packages/db/**' \
             'apps/web/src/server/db/migrations/**' \
             ':(glob)services/*/src/db/migrations/**' \
@@ -79,9 +83,25 @@ jobs:
     runs-on: ubuntu-latest
     # The full cold pipeline (typecheck + lint + test + build across 64 packages)
     # measures ~25 min; 20 min killed `turbo build` on every push and kept main
-    # red. 35 min covers the cold path; the .turbo cache below makes warm runs
-    # far faster.
-    timeout-minutes: 35
+    # red. The .turbo cache below makes warm runs far faster.
+    #
+    # AIVO Focus pushed the COLD path to ~34.5 min — measured twice on the Focus
+    # branch: 34m31s (vitest 22m41s + build 6m39s) and 34m23s (vitest 21m57s +
+    # build 7m38s). Both passed under the old 35 min cap with well under a
+    # minute to spare, which is not a margin — it is a coin flip on runner
+    # variance.
+    #
+    # The cold path is what MAIN actually runs after a merge like this one:
+    # Actions scopes caches so a default-branch run cannot restore a feature
+    # branch's cache, and Focus touches four shared packages (focus-contract,
+    # billing-entitlements, mobile-store-contract, db) that nearly the whole
+    # graph depends on, so main's restored cache is invalidated almost
+    # everywhere. 55 min restores real headroom over the measured cold path
+    # while still bounding a genuine hang.
+    #
+    # If this creeps up again, the fix is to split test and build into separate
+    # jobs rather than to keep raising one ceiling.
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:

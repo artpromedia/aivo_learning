@@ -154,3 +154,25 @@ export function adaptSubscription(wire: SubscriptionWire): BillingState {
       : {}),
   };
 }
+
+/**
+ * AIVO Focus add-on entitlement wire shape
+ * (GET /api/parent/learners/:learnerId/focus/entitlement). The resolution is
+ * the SERVER truth (@aivo/focus-contract FocusEntitlementResolution) —
+ * success screens re-read this; a checkout redirect never claims activation.
+ */
+export interface FocusEntitlementWire {
+  resolution: {
+    granted: boolean;
+    decision: string;
+    source: string;
+    status: string | null;
+    validUntil: number | null;
+    reconciliationDelayed: boolean;
+  };
+  /** Origin-routed manage info ("managed on <origin>" + where to manage it). */
+  manage: { origin: string | null; managedOn: string | null; manageUrl: string | null };
+  cancelAtPeriodEnd: boolean;
+  /** Canonical catalog display price (web surfaces only — mobile shows the store's localized price). */
+  displayPrice: string;
+}

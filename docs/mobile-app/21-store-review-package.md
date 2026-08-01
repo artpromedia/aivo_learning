@@ -10,7 +10,8 @@ pending items are never reported as passes.
 
 Identities: `packages/mobile-store-contract/src/index.ts` is the only source
 (iOS `com.aivolearning.aivo`, Android `com.aivo.mobile`, products
-`aivo.pro.monthly` / `aivo.premium.monthly`, app-links host
+`aivo.pro.monthly` / `aivo.premium.monthly` plus the AIVO Focus add-on
+`aivo.focus.monthly`, app-links host
 `app.aivolearning.com`). The app-links serving contract is release-gated:
 `scripts/smoke/smoke-host-routing.sh` (app-links section, runs in the
 production smoke chain via `reusable-smoke.yml` and in `pnpm smoke:staging` /
@@ -29,7 +30,10 @@ Premium) are per-learner subscriptions purchasable in-app through the
 platform-native rails (StoreKit on iOS, Play Billing on Play-distributed
 Android — `EXPO_PUBLIC_DISTRIBUTION=play`) with **server-side verification
 before any entitlement is granted** (`services/billing-svc`
-`/api/billing/apple/verify`, `/api/billing/google/verify`).
+`/api/billing/apple/verify`, `/api/billing/google/verify`). One optional
+add-on exists: **AIVO Focus** (`aivo.focus.monthly`), an independent
+per-learner subscription for distraction-free AIVO learning — see §5a for the
+reviewer-facing description.
 
 ## 2. Data collection inventory → store declarations
 
@@ -76,8 +80,9 @@ All collected data is **linked to the user** (account-based service);
 | Health & Fitness / sensitive → Health | Yes (decide wording with legal) | Therapy goals, clinical session records, special-needs/functioning profile (therapist + special-needs surfaces). If not declared under Health, declare under "Other Data Types" — do NOT omit |
 | Purchases → Purchase History | Yes | Subscription state (server-verified StoreKit/Play receipts; no card data in the app) |
 | Identifiers → Device ID | Yes | APNs/FCM push token (app-scoped, deleted on sign-out) |
-| Usage Data → Product Interaction | Yes | Lesson/mastery/progress records powering the adaptive engine and parent reports |
+| Usage Data → Product Interaction | Yes | Lesson/mastery/progress records powering the adaptive engine and parent reports. **Focus delta:** Focus session records (session type, protection tier, start/end timestamps, outcome) — AIVO sessions only, never third-party app usage (`docs/focus/privacy.md` §4) |
 | Location, Contacts, Browsing History, Financial Info, Search History, Diagnostics | No | No source of these exists in the dependency list or permissions |
+| Screen Time / Family Controls data (AIVO Focus) | **No** | Parent-picked shielded apps/categories/websites persist ONLY in on-device App Group storage; the server receives `{apps, categories, domains}` **counts** (`FocusCapabilityReport.iosSelection`, test-enforced — `docs/mobile-app/22-ios-family-controls.md`). Do not declare Screen Time collection; state the counts-only design in review notes |
 
 ### 2.3 Google Play Data Safety (Play Console → App content) — derived matrix
 
@@ -93,10 +98,11 @@ real (see §4) so "users can request deletion" is answered YES.
 | Photos and videos → Photos | Yes | Homework photo upload |
 | Health and fitness → Health info | Yes | Therapy/clinical records, functioning profile (same wording decision as Apple) |
 | Messages → Other in-app messages | Yes | Care-team messaging, tutor conversations |
-| App activity → App interactions | Yes | Learning progress/mastery |
+| App activity → App interactions | Yes | Learning progress/mastery. **Focus delta:** Focus session records (type, tier, timestamps, outcome) — AIVO sessions only |
+| App activity → Installed apps | No | **Focus does not change this**: pinning/lock-task manage the AIVO app itself; the device's app list is never read or transmitted (`docs/focus/privacy.md` §5) |
 | App info and performance | No | No crash/diagnostics SDK |
-| Device or other IDs | Yes | Push token only (app-scoped) |
-| Financial info → Purchase history | Yes | Subscription state; payments handled by Play/App Store/Stripe, never card data in-app |
+| Device or other IDs | Yes | Push token (app-scoped); **Focus delta:** opaque learner-device link id for Focus device management |
+| Financial info → Purchase history | Yes | Subscription state incl. the Focus add-on (`aivo.focus.monthly`); payments handled by Play/App Store/Stripe, never card data in-app |
 | Audio → Voice or sound recordings | No | Nothing records audio; the unused `RECORD_AUDIO` permission was removed from `app.json` (resolved BLOCKER) |
 
 ### 2.4 Apple privacy manifests (facts, verified in `apps/mobile/node_modules`)
@@ -187,6 +193,16 @@ web, as a durable REQUEST with a disclosed 30-day completion SLA:
 - **Storage**: `account_deletion_requests`
   (`packages/db/drizzle/0192_account_deletion_requests.sql` +
   web BFF migration `0047_account_deletion_requests.sql`).
+- **AIVO Focus data is in scope**: the erasure workflow deletes the
+  learner/tenant-scoped Focus tables with the education record
+  (`learner_device_links`, `focus_pairing_codes`, `focus_sessions`,
+  `focus_policies`, `focus_release_commands`, `focus_recovery_challenges`,
+  `focus_addon_entitlements`); billing records
+  (`focus_addon_subscriptions`/`focus_addon_events`) are detached from the
+  deleted identity but retained as financial records with opaque external
+  refs, and Apple/Google keep their own transaction history under the
+  user's store account. Full inventory + retention: `docs/focus/privacy.md`
+  §§1–3.
 
 No client-side hard-delete, by design: execution stays with the admin-gated
 erasure workflow (per-learner FERPA erasure + `services/data-governance-svc`
@@ -238,6 +254,48 @@ mobile app mirrors them via `packages/nav-registry`):
 6. Deep links: `https://app.aivolearning.com/{learner,parent,teacher,therapist,caregiver,quiz,assessment,…}`
    open the app (Universal Links / App Links; association files served at
    `/.well-known/`).
+
+## 5a. AIVO Focus add-on (`aivo.focus.monthly`) — reviewer notes
+
+What the reviewer sees: an **optional, per-learner add-on** presented as
+"AIVO Focus — distraction-free learning". It renders as an add-on card
+separate from the plan tiers (never a fourth plan), priced from the store's
+localized price on the store rails (catalog source of truth:
+`packages/billing-entitlements/src/addons.ts` ADDON_CATALOG — USD
+$9.99/learner/month, `trialDays: 0`, no trial). Purchasing Focus never
+changes the learner's base plan or any learning content, and cancelling
+either side never cancels the other. On Apple, `aivo.focus.monthly` lives in
+its **own subscription group**, so it can never present as an
+upgrade/downgrade of Pro/Premium.
+
+Points to state in both consoles' review notes:
+
+- **Parent-consented device features, honest about protection levels.** All
+  Focus device features are configured and consented to by the parent
+  (adult-role gated); the child never self-enrolls. The app is explicit
+  about what each device can actually do and never overclaims: an AIVO Pad
+  or a school-managed (Android Enterprise) device can fully lock to AIVO; a
+  standard Android device uses **screen pinning** (labelled as exitable via
+  the device's own unlock — never called a full lock); iOS uses Apple's
+  **Screen Time / Family Controls shields** on parent-chosen apps (chosen
+  app identities stay on-device; the server only sees counts); on any other
+  setup, "Focus Guard" protects only the AIVO app itself. "Device locked"
+  wording appears ONLY for the verified lock-task tiers.
+- **Not a parental-control app.** Focus protects AIVO learning sessions
+  only; it does not manage other apps' screen time, filter the web, or
+  track location. Emergency exit, breaks, read-aloud, and accessibility
+  tools are never blocked, and the emergency path needs no adult approval.
+- **Restore behavior.** The same Restore purchases button as the plans
+  covers Focus on both rails: iOS `POST /api/billing/apple/restore`,
+  Android `POST /api/billing/google/restore` — entitlement is always
+  server-verified before any grant, and an empty restore shows a neutral
+  "no purchase found" card, never an error.
+- **Manage/cancel.** Focus is managed and cancelled on its purchase rail:
+  the App Store subscription sheet (iOS), Google Play subscriptions
+  (Android), or aivolearning.com billing settings (web/Stripe). Cancelling
+  Focus is independent of the base plan; access continues to the end of the
+  paid period. The AIVO Pad includes Focus on the Pad (device-scoped
+  entitlement — never charged), so a Pad-only family has nothing to buy.
 
 ## 6. AI-generated content and child-safety disclosures
 

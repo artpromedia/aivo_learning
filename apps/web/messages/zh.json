@@ -1529,6 +1529,21 @@
       "body": "你没有做错任何事。",
       "refresh": "再看看",
       "checking": "正在查看…"
+    },
+    "focus": {
+      "chip": {
+        "on": "专注模式开启 🎯",
+        "minutesLeft": "剩余 {minutes} 分钟",
+        "a11y": "专注模式开启，{tier}，剩余 {minutes} 分钟"
+      },
+      "guard": {
+        "title": "一次做一件事 🎯",
+        "body": "先完成，或者请大人帮忙，再离开这个活动吧。",
+        "keepGoing": "继续加油",
+        "askAdult": "请大人帮忙",
+        "askAdultHint": "身边的大人可以帮你完成，或在他们自己的 AIVO 应用里结束专注模式。"
+      },
+      "degraded": "专注小助手关闭了——你的课程仍然受保护。"
     }
   },
   "parent": {
@@ -3284,6 +3299,328 @@
         "continue": "继续",
         "continueBlocked": "请先发送或清空邀请表单"
       }
+    },
+    "focus": {
+      "title": "专注中心",
+      "subtitle": "无干扰的 AIVO 学习——对每台设备能做什么保持诚实。",
+      "learnerSelector": "选择学习者",
+      "emptyTitle": "还没有学习者",
+      "emptyBody": "添加学习者后即可为其设备设置 AIVO Focus。",
+      "entitlement": {
+        "title": "AIVO Focus",
+        "subtitle": "{learner}的 Focus 订阅",
+        "state": {
+          "not_purchased": "未购买",
+          "included_on_aivo_pad": "Aivo Pad 已包含",
+          "active": "已生效",
+          "pending_purchase": "购买待确认",
+          "restoring": "正在恢复购买…",
+          "restore_empty": "未找到购买记录",
+          "trial_not_applicable": "无试用期",
+          "grace_period": "付款需要处理——Focus 保持开启",
+          "billing_retry": "正在重试付款——Focus 保持开启",
+          "play_account_hold": "付款已暂停",
+          "canceling_at_period_end": "将在本期结束时终止",
+          "expired": "已结束",
+          "revoked": "已撤销",
+          "refunded": "已退款",
+          "purchased_web": "已在网页购买",
+          "purchased_apple": "已在 Apple 购买",
+          "purchased_google": "已在 Google 购买",
+          "managed_by_another_origin": "在其他平台管理",
+          "store_unavailable": "商店暂不可用",
+          "reconciliation_delayed": "正在与商店确认…"
+        },
+        "stateBody": {
+          "not_purchased": "AIVO Focus 让{learner}的注意力集中在当前活动上——一份订阅覆盖其已关联的个人设备。它不会改变辅导老师、科目或学习时长。",
+          "included_on_aivo_pad": "Aivo Pad 在设备上自带 AIVO Focus——这台设备永远无需购买任何东西。",
+          "active": "{learner}的 AIVO Focus 已生效。",
+          "pending_purchase": "您的购买正在确认中。付款平台确认后 Focus 保护即会开启——可能需要片刻。",
+          "restoring": "正在商店中查找已有的 AIVO Focus 购买记录…",
+          "restore_empty": "在该商店账户中未找到 AIVO Focus 的购买记录。",
+          "trial_not_applicable": "AIVO Focus 没有试用期——它是一项简单的按月附加服务，可随时取消。",
+          "grace_period": "您的付款需要处理——在您解决期间，{learner}的 Focus 保持开启。",
+          "billing_retry": "我们正在重试您的付款——期间{learner}的 Focus 保持开启。",
+          "play_account_hold": "付款平台已暂停此订阅。在那里解决付款前，Focus 将暂停。",
+          "canceling_at_period_end": "AIVO Focus 将持续到 {date}，之后结束。{learner}的学习计划不变。",
+          "expired": "{learner}设备上的 Focus 已结束。学习计划不变——您可以随时重新开启 Focus。",
+          "revoked": "此 Focus 订阅已被付款平台撤销。{learner}的学习计划不变。",
+          "refunded": "此 Focus 购买已退款，Focus 已关闭。{learner}的学习计划不变。",
+          "purchased_web": "{learner}的 AIVO Focus 已生效——在网页购买。",
+          "purchased_apple": "{learner}的 AIVO Focus 已生效——在 Apple App Store 购买。",
+          "purchased_google": "{learner}的 AIVO Focus 已生效——在 Google Play 购买。",
+          "managed_by_another_origin": "{learner}的 AIVO Focus 已生效，由{origin}管理。如需更改或取消，请前往该平台。",
+          "store_unavailable": "目前无法连接商店。您的订阅不受影响——请稍后重试。",
+          "reconciliation_delayed": "我们仍在与付款平台确认此订阅。Focus 保护尚未开启——绝不会向您重复收费。"
+        },
+        "confirming": "正在确认您的购买… 付款平台确认后 Focus 即刻开启。",
+        "confirmSlow": "确认时间比平常长。您的付款是安全的——平台确认后订阅即会生效。",
+        "checkAgain": "再次检查",
+        "checkoutCanceled": "支付已取消——您未被扣款。",
+        "endsOn": "{date}结束",
+        "renewsOn": "{date}续订",
+        "manageWeb": "管理订阅",
+        "manageStore": "在{origin}管理",
+        "cancelIndependent": "取消 Focus 不会改变学习计划——取消学习计划也不会取消 Focus。",
+        "padIncludedNote": "Aivo Pad 自带 Focus——该设备永远不会被收费，也无需购买或恢复。",
+        "managedElsewhere": "此订阅由{origin}管理。请在那里管理或取消——我们绝不会在这里重复收费。",
+        "origin": {
+          "stripe": "网页",
+          "apple": "Apple App Store",
+          "google": "Google Play",
+          "contract": "您所在机构的合同",
+          "device_included": "Aivo Pad"
+        },
+        "purchase": {
+          "title": "添加 AIVO Focus",
+          "bullet1": "在课程、作业和测验中进行无干扰的 AIVO 学习",
+          "bullet2": "一份订阅覆盖该学习者已关联的个人设备",
+          "bullet3": "各设备能力不同——Focus 始终诚实说明每台设备能做什么",
+          "bullet4": "无试用期。可按您购买平台的规则随时取消",
+          "consent": "我同意每月从我的银行卡扣除 {price}，直至我取消。",
+          "starting": "正在启动支付…",
+          "cta": "在网页订阅",
+          "failed": "支付暂不可用。请重试或联系客服。"
+        }
+      },
+      "addonCard": {
+        "eyebrow": "附加服务",
+        "title": "AIVO Focus",
+        "blurb": "在受保护的学习时段中无干扰学习——独立于学习计划。",
+        "unavailable": "目前无法加载 Focus 状态。您上方的计划不受影响。",
+        "openCenter": "打开专注中心",
+        "managedOn": "由{origin}管理。",
+        "cancelIndependence": "购买与取消均独立于学习计划——取消其中一个绝不会取消另一个。",
+        "noTrial": "无试用 · 随时取消"
+      },
+      "session": {
+        "title": "当前状态",
+        "noneActive": "{learner}目前没有进行中的 Focus 学习时段。",
+        "claim": {
+          "deviceLocked": "设备已锁定在 AIVO",
+          "pinned": "已固定在 AIVO——成人可用本设备的解锁方式退出",
+          "shields": "正在屏蔽您选择的应用",
+          "guardOnly": "Focus 保护的是 AIVO 本身——设备上的其他应用仍可打开"
+        },
+        "timeLeft": "剩余 {minutes} 分钟",
+        "meta": "{device} · {type} · 开始于{started}",
+        "unknownDevice": "已关联设备",
+        "degradedNote": "本时段以降级保护运行——平台保护不可用，因此 Focus Guard 仅保护 AIVO 本身。",
+        "type": {
+          "tutor_lesson": "辅导课程",
+          "tutor_homework": "辅导作业",
+          "homework": "作业",
+          "quiz": "测验",
+          "baseline_assessment": "基线评估",
+          "assessment": "评估"
+        }
+      },
+      "release": {
+        "railLabel": "解除进度",
+        "step": {
+          "requested": "已请求",
+          "delivered": "已发送到设备",
+          "device_acknowledged": "设备已确认",
+          "releasePending": "正在验证解除",
+          "released": "已解除 ✓"
+        },
+        "status": {
+          "requested": "已请求解除——等待设备接收。",
+          "delivered": "已送达设备——等待设备确认。",
+          "device_acknowledged": "设备已确认——正在设备上验证解除。",
+          "platform_release_verified": "已解除 ✓——设备已验证解除。",
+          "completed": "已解除 ✓——设备已验证解除。",
+          "timed_out": "设备未及时响应，因此我们无法确认已解除。",
+          "failed": "设备无法验证解除。"
+        },
+        "failedTitle": "远程解除未完成",
+        "manualRecovery": "您可以重试、在设备上使用恢复码，或用您自己的账号在设备上结束该时段。",
+        "lazyExpiryPromise": "如果都不奏效，Focus 会在时段达到最长时间时自动解除——设备绝不会一直锁定。",
+        "retry": "重试解除",
+        "requestCta": "解除此时段",
+        "requesting": "正在请求…",
+        "requestFailed": "解除请求发送失败。请重试。",
+        "recoveryCta": "获取离线恢复码",
+        "recoveryMinting": "正在生成…",
+        "recoveryTitle": "离线恢复码",
+        "recoveryBody": "在设备上输入或扫描它即可在无网络时解除该时段。仅可使用一次，{minutes} 分钟后（{expires}）过期。",
+        "recoveryOnce": "仅显示一次——我们绝不存储或记录恢复码本身。",
+        "recoveryFailed": "恢复码生成失败。请重试。"
+      },
+      "devices": {
+        "title": "已关联设备",
+        "count": "{count, plural, other {# 台设备}}",
+        "empty": "{learner}还没有关联设备。在下方关联一台以设置 Focus。",
+        "lastSync": "上次同步",
+        "lastSession": "上次学习时段",
+        "lastTest": "保护测试",
+        "never": "尚未进行",
+        "testPassed": "{when}通过",
+        "testFailed": "{when}未通过",
+        "testNotRun": "尚未运行",
+        "padIncluded": "Aivo Pad——此设备已包含 Focus，永远不会被收费。",
+        "ios": {
+          "shieldCounts": "已屏蔽 {apps, plural, other {# 个应用}}、{categories, plural, other {# 个类别}}和{websites, plural, other {# 个网站}}",
+          "authorization": "屏幕使用时间权限",
+          "auth": {
+            "notDetermined": "尚未设置",
+            "approved_child": "已批准（儿童账户）",
+            "approved_individual": "已批准（个人）",
+            "denied": "未允许",
+            "restricted": "受限"
+          },
+          "lastConfigured": "上次配置{when}",
+          "privacyNote": "您选择的应用只保存在该设备上——AIVO 只能看到数量，永远看不到应用名称。"
+        },
+        "android": {
+          "locked": "已锁定在 AIVO（受管锁定已验证）",
+          "pinned": "当前已固定在 AIVO",
+          "pinnedHonest": "屏幕固定是有力的辅助，但不是完全锁定——可通过设备自身的解锁手势退出。",
+          "pinningReady": "屏幕固定已就绪——每次时段都会在设备上确认",
+          "managedOption": "关于受管设备选项",
+          "factoryResetWarning": "将平板变为完全受管设备需要恢复出厂设置——这会清空平板，请先备份。设置需从设备的首次开机界面进行。"
+        },
+        "details": "详情",
+        "remove": "移除",
+        "removedNote": "{device}已解除关联。进行中的 Focus 时段已先安全结束。",
+        "removeFailed": "设备移除失败。请重试。",
+        "removeTitle": "移除{device}？",
+        "removeBody": "该设备将与{learner}解除关联。若有进行中的 Focus 时段，会先安全结束——不会有任何设备保持锁定。您可以随时重新关联。",
+        "removeConfirm": "移除设备",
+        "removeCancel": "保留设备",
+        "drawer": {
+          "reassignTitle": "改派给其他学习者",
+          "reassignBody": "要将此设备转给其他学习者，请从该学习者的专注中心发起新的配对并确认改派——进行中的时段会先安全结束。",
+          "technicalTitle": "技术详情",
+          "deviceId": "设备 ID",
+          "setupState": "设置状态",
+          "managementMode": "管理模式",
+          "appVersion": "应用版本",
+          "osVersion": "系统版本",
+          "policyApplied": "已应用策略",
+          "linkedAt": "关联时间"
+        }
+      },
+      "pairing": {
+        "title": "关联设备",
+        "subtitle": "在{learner}的设备上安装 AIVO，然后在那里输入此码。未经您在此确认，任何设备都不会被关联。",
+        "mintCta": "生成配对码",
+        "minting": "正在生成…",
+        "mintedNote": "配对码已生成——请在设备上输入。",
+        "codeIntro": "在设备上输入此码",
+        "codeA11y": "配对码 {code}",
+        "expiresAt": "一次性——{time}过期",
+        "ttl": "一次性——{minutes} 分钟后过期",
+        "qrEquivalent": "在设备上扫描配对二维码等同于输入此码。",
+        "waitingHint": "等待设备连接…",
+        "revokeCta": "取消此码",
+        "connectedTitle": "{device}请求关联",
+        "connectedMeta": "平台：{platform}。只有您确认后才会关联。",
+        "platform": {
+          "aivoos": "Aivo Pad（AivoOS）",
+          "android": "Android",
+          "ios": "iPhone / iPad"
+        },
+        "reassignNotice": "此设备当前关联到另一位学习者。确认后将转移——进行中的 Focus 时段会先安全结束。",
+        "reassignExplicit": "请明确确认改派——该设备已关联到另一位学习者。",
+        "confirmCta": "确认并关联",
+        "confirmReassignCta": "确认改派",
+        "confirming": "正在确认…",
+        "declineCta": "拒绝",
+        "setupContinues": "已关联！设置将在设备上继续——保护测试完成后它会显示在上方。",
+        "confirmedNote": "设备已关联。设置将在设备上继续。",
+        "codeOnly": "配对码",
+        "state": {
+          "code_minted": "等待设备",
+          "waiting": "等待设备",
+          "device_connected": "需要您确认",
+          "parent_confirmed": "已确认",
+          "entitlement_checked": "订阅已核验",
+          "setup_pending": "设备上设置进行中",
+          "setup_complete": "设置完成",
+          "declined": "已拒绝",
+          "expired_code": "配对码已过期",
+          "denied": "无法关联",
+          "already_linked": "已关联",
+          "duplicate_hardware": "设备已注册",
+          "reassignment_pending": "改派待确认",
+          "revoked": "已取消"
+        }
+      },
+      "policy": {
+        "title": "时间与限制",
+        "subtitle": "{learner}学习时段的 Focus 规则。更改自下一时段生效——进行中的时段按开始时的规则完成。",
+        "savedNote": "已保存。这些规则自下一时段起生效。",
+        "saveFailed": "策略保存失败。请重试。",
+        "enabled": "为受保护时段开启 Focus",
+        "enabledHint": "关闭后，学习时段将不带 Focus 保护。",
+        "sessionTypes": "受保护的时段类型",
+        "maxDuration": "时段最长时长（分钟）",
+        "maxDurationRange": "{min} 到 {max} 分钟。达到该时长时 Focus 总会自动解除。",
+        "breaks": "休息",
+        "breakCount": "每时段休息次数",
+        "breakMinutes": "每次休息分钟数",
+        "reduced": {
+          "title": "当完全保护不可用时",
+          "honest": "降级保护即仅 AIVO Focus Guard：Focus 保护 AIVO 本身——设备上的其他应用仍可打开。",
+          "never": "绝不以降级保护运行",
+          "neverHint": "时段将等待设备的完全保护就绪。",
+          "ask": "每次询问我",
+          "askHint": "您按时段批准降级保护；批准会记录在该时段上。",
+          "allow": "允许降级保护",
+          "allowHint": "时段可以只用 Focus Guard 运行，并且总会诚实说明。"
+        },
+        "pinning": "允许 Android 屏幕固定",
+        "pinningHint": "固定是有力的辅助，不是完全锁定——成人可用设备自身的解锁方式退出。",
+        "iosShields": "在 iPhone / iPad 上要求应用屏蔽",
+        "iosShieldsHint": "所选应用被屏蔽前，时段不会就绪。应用选择只保存在设备上。",
+        "releaseRoles": "谁可以解除时段",
+        "releaseRolesHint": "解除始终使用成人自己的账号——不存在共享的万能密码。",
+        "role": {
+          "parent": "家长",
+          "caregiver": "照护者",
+          "teacher": "教师",
+          "district_admin": "学校/学区管理员"
+        },
+        "schedule": "Focus 时间表",
+        "scheduleHint": "Focus 时段可以开始的时间。没有时间窗即随时可以。",
+        "addWindow": "添加时间窗",
+        "removeWindow": "移除",
+        "days": "星期",
+        "day": {
+          "sun": "日",
+          "mon": "一",
+          "tue": "二",
+          "wed": "三",
+          "thu": "四",
+          "fri": "五",
+          "sat": "六"
+        },
+        "from": "从",
+        "to": "到",
+        "save": "保存规则",
+        "saving": "正在保存…",
+        "nextSessionNote": "自下一时段起生效。"
+      },
+      "history": {
+        "title": "最近的 Focus 活动",
+        "empty": "{learner}还没有 Focus 时段。",
+        "unknownDevice": "已关联设备",
+        "outcome": {
+          "completed": "已完成",
+          "released": "由成人解除",
+          "overridden": "由成人解除",
+          "expired": "时间已满"
+        }
+      },
+      "privacy": {
+        "title": "安全与隐私",
+        "iosCounts": "在 iPhone 和 iPad 上，您选择屏蔽的应用只保存在设备上——AIVO 只能看到类似「已屏蔽 6 个应用、2 个类别」的数量，永远看不到名称。",
+        "neverBlocked": "紧急求助、休息、朗读、AAC 和开关扫描永远不会被 Focus 阻止——启用它们也永远不需要成人。",
+        "identityRelease": "时段通过成人自己的账号或一次性恢复码解除——不存在共享的万能密码。",
+        "honestTiers": "每个保护标签都反映经过真实测试的设备能力。只有设备自身验证了锁定，才会显示「设备已锁定」。",
+        "noContentChange": "Focus 永远不会改变辅导老师、科目、学习时长或学习计划中的任何内容。"
+      }
     }
   },
   "teacher": {
@@ -3913,6 +4250,7 @@
       "builtWith": "用心为每一种心灵打造。❤️",
       "links": {
         "features": "功能",
+        "focus": "AIVO Focus",
         "pricing": "定价",
         "aiTutors": "AI 导师",
         "brainClone": "虚拟大脑",
@@ -4427,6 +4765,27 @@
           "contact": true
         }
       ],
+      "addon": {
+        "id": "focus",
+        "eyebrow": "可选加购",
+        "name": "AIVO Focus",
+        "tagline": "专注无干扰的 AIVO 学习",
+        "description": "一种温和支持的专注模式，帮助孩子专心完成 AIVO 的课程、作业和测验——如实说明每台设备能做什么，绝不是惩罚。",
+        "price": "$9.99",
+        "per": "/学习者/月",
+        "statements": [
+          "按学习者计费——每位学习者的 Focus 都是独立订阅",
+          "适用于 Free、Pro 和 Premium",
+          "不改变任何学习内容——不增减导师、科目或分钟数",
+          "一份订阅覆盖学习者已关联的个人设备",
+          "AIVO Pad 自带 Focus——无需额外购买",
+          "Enterprise：学校或学区合同包含时即可使用",
+          "无免费试用——Focus 立即生效",
+          "随时取消，不影响基础方案"
+        ],
+        "cta": "添加 AIVO Focus",
+        "learnMore": "了解 AIVO Focus"
+      },
       "includes": {
         "title": "每个方案都包含",
         "sub": "基础功能绝不另行收费。",
@@ -5502,6 +5861,157 @@
         "primary": "免费开始",
         "primaryHref": "/signup",
         "secondary": "查看定价",
+        "secondaryHref": "/pricing"
+      }
+    },
+    "focus": {
+      "meta": {
+        "title": "AIVO Focus——专注无干扰的 AIVO 学习",
+        "description": "AIVO Focus 是按学习者订阅的可选加购，让 AIVO 的课程、作业和测验始终保持在孩子设备的最前面。按设备如实说明的保护——适用于 Free、Pro 和 Premium，AIVO Pad 已内置。",
+        "keywords": "AIVO Focus, 专注模式, 无干扰学习, 专注加购, 屏幕固定, 屏幕使用时间, AIVO Pad"
+      },
+      "breadcrumb": "AIVO Focus",
+      "hero": {
+        "eyebrow": "AIVO Focus",
+        "title": "帮孩子专注于学习",
+        "sub": "AIVO Focus 是按学习者订阅的可选加购，让 AIVO 的课程、作业和测验始终保持在孩子设备的最前面——温和支持、坦诚相告，并且不改变任何学习内容。",
+        "ctaPrimary": "查看价格",
+        "ctaPrimaryHref": "/pricing",
+        "ctaSecondary": "免费开始",
+        "ctaSecondaryHref": "/signup",
+        "trust": "按学习者计费 · 适用于 Free、Pro 和 Premium · AIVO Pad 已内置",
+        "panelTitle": "Focus 能做什么",
+        "highlights": [
+          {
+            "value": "课程",
+            "label": "始终保持在最前面"
+          },
+          {
+            "value": "设备",
+            "label": "一份订阅全部覆盖"
+          },
+          {
+            "value": "坦诚",
+            "label": "如实说明每台设备的限制"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "简而言之",
+        "q": "什么是 AIVO Focus？",
+        "a": "AIVO Focus 是按学习者订阅的可选加购，带来专注无干扰的 AIVO 学习。专注会话期间，孩子的 AIVO 课程、作业或测验始终保持在最前面：AIVO Pad 或学校管理的 Android 设备可以完全锁定在 AIVO；普通 Android 设备会固定 AIVO 应用；iPhone 或 iPad 会用 Apple 的屏幕使用时间工具屏蔽你选择的应用；在其他任何配置下，Focus Guard 会保护 AIVO 应用本身。Focus 不改变任何学习内容，一份订阅覆盖学习者已关联的个人设备，AIVO Pad 免费内置 Focus，你可以随时取消——不影响基础方案。它不是通用的家长控制应用。",
+        "facts": [
+          "按学习者订阅的可选加购——适用于 Free、Pro 和 Premium",
+          "让 AIVO 学习保持在最前面——按设备如实说明",
+          "永远不会改变任何学习内容",
+          "一份订阅覆盖学习者已关联的个人设备",
+          "AIVO Pad 已内置——随时取消，不影响基础方案"
+        ]
+      },
+      "features": {
+        "title": "AIVO Focus 如何运作",
+        "sub": "为专注学习提供温和的支持——绝不是惩罚。",
+        "items": [
+          {
+            "title": "为 AIVO 学习打造的专注模式",
+            "body": "课程、作业和测验期间，当前活动始终保持在最前面，直到完成或由成人解除。"
+          },
+          {
+            "title": "按设备如实说明的保护",
+            "body": "AIVO Pad 或学校托管设备可以完全锁定在 AIVO；普通 Android 会固定应用；iPhone 和 iPad 屏蔽你选择的应用；其他情况下，Focus Guard 保护 AIVO 应用本身。你始终能看到每台设备真实的保护级别。"
+          },
+          {
+            "title": "一份订阅，覆盖所有设备",
+            "body": "一份 Focus 订阅即可覆盖学习者已关联的个人设备——不按设备收费。"
+          },
+          {
+            "title": "温和收尾的会话",
+            "body": "你可以设置时间表和最长时长；时间一到，会话温和结束——休息随时可以进行。"
+          },
+          {
+            "title": "以支持为本的设计",
+            "body": "休息、朗读和无障碍工具在每次会话中都可用，紧急退出永远不会被阻止。"
+          },
+          {
+            "title": "家长掌控一切",
+            "body": "你可以关联设备、设定规则、查看真实状态，并随时解除会话——Focus 永远不会更改导师、科目或分钟数。"
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "坦诚的设计",
+        "title": "是支持，不是监控",
+        "sub": "Focus 帮助孩子专注于 AIVO 学习——它不是通用的家长控制应用。",
+        "items": [
+          {
+            "title": "绝不是惩罚",
+            "body": "只用支持性的语言：被拦下时，会邀请孩子先完成或找成人帮忙——从不责备。"
+          },
+          {
+            "title": "如实的保护级别",
+            "body": "只有当设备可验证地锁定时，我们才说“已锁定”。每个级别都会为你和孩子清晰标注。"
+          },
+          {
+            "title": "无障碍永不被阻止",
+            "body": "紧急求助、休息、朗读以及孩子依赖的无障碍工具始终可用。"
+          },
+          {
+            "title": "默认保护隐私",
+            "body": "在 iPhone 和 iPad 上，你选择屏蔽的应用只保存在设备上——AIVO 只会看到数量，永远看不到应用名称。"
+          }
+        ],
+        "links": [
+          {
+            "label": "价格",
+            "href": "/pricing"
+          },
+          {
+            "label": "AIVO Pad",
+            "href": "/aivo-pad"
+          },
+          {
+            "label": "信任中心",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "关于 AIVO Focus 的问题",
+        "sub": "坦诚的细节，一目了然。",
+        "items": [
+          {
+            "q": "AIVO Focus 会锁定孩子的设备吗？",
+            "a": "只有在确实可行的情况下才会，而且我们始终如实说明。AIVO Pad 或学校管理的 Android 设备可以完全锁定在 AIVO。普通 Android 设备会固定 AIVO 应用——这是一个有力的帮手，孩子可以用设备自身的解锁方式退出。iPhone 或 iPad 会用 Apple 的屏幕使用时间工具屏蔽你选择的应用。在其他任何配置下，Focus Guard 会保护 AIVO 应用本身，其他应用保持开放。"
+          },
+          {
+            "q": "AIVO Focus 多少钱？",
+            "a": "AIVO Focus 按学习者按月计费——当前价格请查看价格页面。它适用于 Free、Pro 和 Premium，没有免费试用，你可以随时取消而不影响基础方案。学校和学区可通过合同包含它。"
+          },
+          {
+            "q": "Focus 是家长控制应用吗？",
+            "a": "不是。Focus 只做一件事：帮助孩子专注于 AIVO 的课程、作业和测验。它不管理其他应用的屏幕时间，不过滤网页，也不追踪孩子的位置。"
+          },
+          {
+            "q": "Focus 会改变孩子能学什么吗？",
+            "a": "永远不会。Focus 不会增加也不会移除导师、科目或分钟数——无论有没有 Focus，学习方案完全相同。"
+          },
+          {
+            "q": "AIVO Pad 呢？",
+            "a": "AIVO Pad 免费内置 Pad 上的 Focus。Focus 订阅用于覆盖学习者其他已关联的个人设备。"
+          },
+          {
+            "q": "紧急情况下孩子能退出吗？",
+            "a": "永远可以。紧急退出无需成人批准，休息、朗读和无障碍支持永远不会被阻止。"
+          }
+        ]
+      },
+      "cta": {
+        "title": "帮孩子找到专注",
+        "body": "免费开始，然后在账单设置中为任意学习者添加 AIVO Focus——随时可以取消。",
+        "primary": "免费开始",
+        "primaryHref": "/signup",
+        "secondary": "查看价格",
         "secondaryHref": "/pricing"
       }
     },
@@ -8230,6 +8740,243 @@
           "expired": "已过期"
         },
         "expires": "{when} 过期"
+      },
+      "focus": {
+        "kpi": {
+          "enrolled": "已注册设备",
+          "checkedIn": "{pct}% 近期已签到",
+          "verified": "保护已验证",
+          "verifiedNote": "已通过保护测试",
+          "sessions": "活跃 Focus 时段",
+          "sessionsNote": "当前进行中",
+          "attention": "需要关注",
+          "attentionNote": "离线 · 偏移 · 能力"
+        },
+        "col": {
+          "device": "设备",
+          "learner": "学习者",
+          "platform": "平台",
+          "capability": "能力",
+          "entitlement": "Focus 权益",
+          "session": "Focus 时段",
+          "policy": "策略",
+          "verifiedProtection": "上次验证",
+          "versions": "版本",
+          "mdm": "MDM",
+          "command": "命令",
+          "ota": "OTA",
+          "state": "状态"
+        },
+        "capability": {
+          "aivoos_verified": "AivoOS 已验证",
+          "managed_android_lock_task": "受管 Android",
+          "android_screen_pinning": "Android 屏幕固定",
+          "ios_family_controls": "iOS 屏幕使用时间屏蔽",
+          "ios_family_controls_guided_access": "iOS 屏蔽 + 引导式访问",
+          "ios_supervised_single_app": "iOS 单应用模式",
+          "in_app_focus_only": "仅 AIVO Focus Guard",
+          "unavailable": "不支持"
+        },
+        "capabilityStatus": {
+          "setup_incomplete": "设置未完成",
+          "permission_required": "需要权限",
+          "testing": "测试中",
+          "verified": "已验证",
+          "needs_attention": "需要关注",
+          "unsupported": "不支持"
+        },
+        "attentionReason": {
+          "drift": "策略偏移",
+          "permission_lost": "权限丢失",
+          "version": "版本过旧"
+        },
+        "platform": {
+          "aivoos": "AivoOS",
+          "android": "Android",
+          "ios": "iOS"
+        },
+        "managementMode": {
+          "aivo_pad": "Aivo Pad",
+          "android_device_owner": "Android 设备所有者",
+          "android_unmanaged": "Android（未受管）",
+          "ios_supervised": "iOS 受监督",
+          "ios_unsupervised": "iOS（未受管）"
+        },
+        "entitlement": {
+          "none": "无",
+          "device_included": "Aivo Pad 已包含",
+          "contract": "企业合同",
+          "stripe": "网页订阅",
+          "apple": "App Store 订阅",
+          "google": "Google Play 订阅"
+        },
+        "session": {
+          "active": "时段进行中",
+          "none": "无活跃时段",
+          "deadline": "至{time}"
+        },
+        "policy": {
+          "version": "v{version}",
+          "drift": "偏移",
+          "driftDetail": "设备已应用 v{applied}；当前为 v{current}",
+          "applied": "已应用 v{version}",
+          "notReported": "尚未上报",
+          "none": "无策略"
+        },
+        "test": {
+          "passed": "通过",
+          "failed": "未通过",
+          "never": "从未验证"
+        },
+        "versions": {
+          "app": "应用",
+          "os": "系统",
+          "aivoos": "AivoOS",
+          "unknown": "未上报"
+        },
+        "mdm": {
+          "none": "应用内代理",
+          "jamf": "Jamf Pro",
+          "workspace_one": "Workspace ONE"
+        },
+        "commandState": {
+          "queued": "排队中",
+          "dispatching": "派发中",
+          "provider_accepted": "提供方已接受",
+          "delivered": "已送达",
+          "device_acknowledged": "设备已确认",
+          "executing": "执行中",
+          "completed": "已完成",
+          "retrying": "重试中",
+          "timed_out": "已超时",
+          "failed": "失败",
+          "cancelled": "已取消"
+        },
+        "releaseState": {
+          "requested": "已请求",
+          "delivered": "已送达",
+          "device_acknowledged": "设备已确认",
+          "platform_release_verified": "解除已验证",
+          "completed": "已解除 ✓",
+          "timed_out": "已超时",
+          "failed": "失败"
+        },
+        "releaseRole": {
+          "parent": "家长",
+          "caregiver": "照护者",
+          "teacher": "教师",
+          "district_admin": "学区管理员",
+          "platform_support": "AIVO 客服"
+        },
+        "command": {
+          "lock": "锁定",
+          "locate": "定位",
+          "wipe": "抹除",
+          "push_ota": "OTA 更新",
+          "deploy_kiosk": "自助终端配置",
+          "focus_release": "Focus 解除",
+          "focus_policy_refresh": "刷新策略",
+          "focus_reverify": "重新验证保护",
+          "focus_quarantine": "隔离",
+          "none": "暂无命令"
+        },
+        "ota": {
+          "ring": "环 {ring}",
+          "updated": "安装已确认",
+          "pending": "等待设备确认"
+        },
+        "rings": {
+          "ring0": "环 0 · 金丝雀",
+          "ring1": "环 1 · 先行",
+          "ring2": "环 2 · 广泛",
+          "progress": "{updated}/{total} · {pct}%"
+        },
+        "bridge": {
+          "jamf": "Jamf Pro",
+          "workspace_one": "Workspace ONE",
+          "agent": "应用内设备代理",
+          "notConfigured": "未配置",
+          "noCommands": "未派发命令",
+          "devices": "{count} 台设备",
+          "lastCommand": "上次命令{time}"
+        },
+        "status": {
+          "compliant": "合规",
+          "offline": "离线",
+          "drift": "偏移",
+          "locked": "已锁定",
+          "wiped": "已抹除",
+          "offlineFor": "离线 · {hours} 小时"
+        },
+        "quarantined": "已隔离",
+        "revoked": "注册已撤销",
+        "linkedLearner": "关联学习者 ID",
+        "legacyAssigned": "旧版分配（显示名称）",
+        "unassigned": "未分配",
+        "drawer": {
+          "title": "{name} — 详情",
+          "open": "打开设备详情",
+          "technical": "技术标识符",
+          "deviceId": "设备 ID",
+          "serial": "序列号",
+          "managementMode": "管理模式",
+          "entitlementSource": "权益来源",
+          "policyChecksum": "当前策略",
+          "appliedChecksum": "已应用策略",
+          "lastSeen": "上次在线",
+          "lastHeartbeat": "上次心跳",
+          "never": "从未",
+          "recovery": "恢复与隔离",
+          "notQuarantined": "未隔离",
+          "commands": "命令时间线",
+          "releases": "解除命令",
+          "noReleases": "无解除命令",
+          "acked": "已确认{time}",
+          "verifiedNative": "本机已验证{time}"
+        },
+        "policyFocus": {
+          "title": "AIVO Focus",
+          "enabled": "为机构设备开启 Focus",
+          "enabledHint": "受保护时段按此策略启用 Focus；保存会递增版本号，设备将在下次同步时拉取。",
+          "protectedTypes": "受保护的时段类型",
+          "requiredCapability": "所需能力",
+          "reducedProtection": "降级保护",
+          "reducedNever": "绝不允许",
+          "reducedAsk": "询问家长/成人",
+          "reducedAllow": "允许",
+          "maxSessionMinutes": "时段最长分钟数",
+          "maxSessionMinutesHint": "5–120。超过后设备会自动解除，即使离线。",
+          "breakCount": "休息次数",
+          "breakMinutes": "休息分钟数",
+          "releaseRoles": "谁可以解除",
+          "screenPinningAllowed": "允许 Android 屏幕固定",
+          "iosShieldsRequired": "要求 iOS 屏幕使用时间屏蔽",
+          "minAppVersion": "最低应用版本",
+          "minAivoosVersion": "最低 AivoOS 版本",
+          "a11yNote": "无障碍许可只能增加：任何策略修改都不能移除紧急求助、休息、AAC 或开关扫描支持。"
+        },
+        "sessionType": {
+          "tutor_lesson": "辅导课程",
+          "tutor_homework": "辅导作业",
+          "homework": "作业",
+          "quiz": "测验",
+          "baseline_assessment": "基线评估",
+          "assessment": "评估"
+        },
+        "preview": {
+          "title": "生效策略预览",
+          "fleetGoverns": "没有分组策略的设备将在下次同步时拉取车队默认策略。",
+          "poolGoverns": "{scope}中的设备将在下次同步时拉取此分组策略（分组优先于车队）。",
+          "fleetFallback": "{scope}还没有已保存的策略——其设备将拉取车队默认策略。",
+          "version": "已保存版本",
+          "on": "开",
+          "off": "关",
+          "reduced": {
+            "never": "绝不",
+            "ask": "询问",
+            "allow": "允许"
+          }
+        }
       }
     },
     "impersonation": {
@@ -12136,6 +12883,22 @@
         "finishedBody": "你完成了 {total} 道题中的 {done} 道。",
         "leaveGuard": "你的作业对话仍在进行——现在离开会关闭它。",
         "xp": "+{xp} XP"
+      },
+      "parentFocus": {
+        "storePrice": "每位学习者每月 {price}——由您的应用商店收费",
+        "priceLoading": "正在加载商店价格…",
+        "purchaseCta": "通过应用商店订阅",
+        "purchasing": "正在打开应用商店…",
+        "restoreCta": "恢复购买",
+        "restoring": "正在查询应用商店…",
+        "manageOnWeb": "在网页管理",
+        "purchaseFailed": "购买未能完成。除非应用商店另有说明，否则您未被扣款。",
+        "verifyFailed": "我们尚未能与服务器确认此次购买。您的商店购买是安全的——恢复网络后请执行恢复购买。",
+        "restoreFailed": "恢复未能完成。请重试。",
+        "pendingStore": "应用商店仍在完成此次购买。确认后 Focus 即会开启。",
+        "activated": "{learner}的 AIVO Focus 已开启 🎉",
+        "restored": "已恢复——{learner}的 AIVO Focus 已开启。",
+        "storeUnavailable": "此设备不支持购买。您可以改在网页版专注中心订阅。"
       }
     },
     "roleName": {
@@ -14834,5 +15597,26 @@
       },
       "fallbackReason": "原因代码：{reason}"
     }
+  },
+  "focus": {
+    "capability": {
+      "aivoos_verified": "AivoOS 已验证",
+      "managed_android_lock_task": "受管 Android",
+      "android_screen_pinning": "Android 屏幕固定",
+      "ios_family_controls": "iOS 屏幕使用时间屏蔽",
+      "ios_family_controls_guided_access": "iOS 屏幕使用时间屏蔽 + 引导式访问",
+      "ios_supervised_single_app": "iOS 单应用模式（受监督）",
+      "in_app_focus_only": "仅 AIVO Focus Guard",
+      "unavailable": "不支持"
+    },
+    "capabilityStatus": {
+      "setup_incomplete": "设置未完成",
+      "permission_required": "需要权限",
+      "testing": "测试中…",
+      "verified": "已验证",
+      "needs_attention": "需要关注",
+      "unsupported": "不支持"
+    },
+    "tierDots": "保护强度 {filled}/{total}"
   }
 }

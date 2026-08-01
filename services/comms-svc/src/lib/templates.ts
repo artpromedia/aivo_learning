@@ -64,6 +64,14 @@ export function renderTemplate(
       return renderQuotaReached(data);
     case "renewal_reminder":
       return renderRenewalReminder(data);
+    // AIVO Focus add-on lifecycle (independent per-learner add-on — never a
+    // plan; supportive tone, price always from the passed amount variable).
+    case "focus_addon_purchased":
+      return renderFocusAddonPurchased(data);
+    case "focus_addon_cancel_scheduled":
+      return renderFocusAddonCancelScheduled(data);
+    case "focus_addon_payment_issue":
+      return renderFocusAddonPaymentIssue(data);
     case "school_admin_invite":
       return renderSchoolAdminInvite(data);
     case "teacher_invite":
@@ -854,6 +862,108 @@ function renderRenewalReminder(data: TemplateData) {
   };
 }
 
+// ─── AIVO Focus add-on lifecycle (independent per-learner add-on) ───────────
+// Focus is an independent per-learner add-on: purchasing or cancelling it
+// never touches the base plan, and it never changes learning content. Copy
+// stays supportive (design invariant: grace/retry never punish the learner —
+// "Focus stays on while you fix it"). The price is ALWAYS rendered from the
+// amount variables the caller passes (integer cents + currency, same as the
+// dunning emails) — never a hardcoded $ literal (@aivo/billing-entitlements
+// addons.ts header forbids independent price literals).
+
+function renderFocusAddonPurchased(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const learnerName = (data.learnerName as string) || "your learner";
+  const renewalDate = formatDateLong(data.currentPeriodEnd, "your next billing date");
+  const manageBillingLink = (data.manageBillingLink as string) || "#";
+  // Price from the passed amount only (e.g. amountCents: 999 → "$9.99").
+  const amountCents = Number(data.amountCents);
+  const priceLine =
+    Number.isFinite(amountCents) && amountCents > 0
+      ? `${formatMoney(amountCents, data.currency)} per learner per month`
+      : "";
+  const subject = `AIVO Focus is active for ${learnerName}`;
+  const html = simpleArchetype({
+    subject,
+    emoji: "🎯",
+    emojiBg: "#ECFDF5",
+    heading: `AIVO Focus is active for ${esc(learnerName)}`,
+    subheading: `Hi ${esc(name)} — your <b style="color:#0F172A;">AIVO Focus</b> add-on for <b style="color:#0F172A;">${esc(learnerName)}</b> is now active${priceLine ? ` at <b style="color:#0F172A;">${esc(priceLine)}</b>` : ""}. One subscription covers ${esc(learnerName)}'s linked personal devices, and the AIVO Pad already includes Focus on the Pad.`,
+    notice: {
+      tone: "neutral",
+      html: `Focus changes no learning content — ${esc(learnerName)}'s tutors, subjects, and minutes stay exactly the same. It renews on <b>${esc(renewalDate)}</b>, and you can cancel anytime, independently of your base plan.`,
+    },
+    cta: { href: escUrl(manageBillingLink), label: "Manage Focus" },
+  });
+  return {
+    subject,
+    html,
+    text: `Your AIVO Focus add-on for ${learnerName} is now active${priceLine ? ` at ${priceLine}` : ""}. One subscription covers ${learnerName}'s linked personal devices, and the AIVO Pad already includes Focus on the Pad.\n\nFocus changes no learning content — ${learnerName}'s tutors, subjects, and minutes stay exactly the same. It renews on ${renewalDate}, and you can cancel anytime, independently of your base plan.\n\nManage Focus: ${manageBillingLink}`,
+  };
+}
+
+function renderFocusAddonCancelScheduled(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const learnerName = (data.learnerName as string) || "your learner";
+  const effective = formatDateLong(data.effectiveAt, "the end of your billing period");
+  const manageBillingLink = (data.manageBillingLink as string) || "#";
+  const subject = `Your AIVO Focus cancellation for ${learnerName} is confirmed`;
+  const html = simpleArchetype({
+    subject,
+    heading: "Your Focus cancellation is confirmed",
+    subheading: `Hi ${esc(name)} — we've scheduled the <b style="color:#0F172A;">AIVO Focus</b> add-on for <b style="color:#0F172A;">${esc(learnerName)}</b> to cancel. Focus stays on until <b style="color:#0F172A;">${esc(effective)}</b>.`,
+    notice: {
+      tone: "info",
+      html: `${esc(learnerName)}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes. If ${esc(learnerName)} uses an AIVO Pad, Focus stays included on the Pad.`,
+    },
+    bodyHtml: `<div style="text-align:center;">Changed your mind? You can resume Focus anytime before ${esc(effective)} and nothing will be interrupted.</div>`,
+    cta: { href: escUrl(manageBillingLink), label: "Resume Focus" },
+  });
+  return {
+    subject,
+    html,
+    text: `Your AIVO Focus cancellation for ${learnerName} is confirmed. Focus stays on until ${effective}.\n\n${learnerName}'s learning plan is unchanged — cancelling Focus never touches the base plan, tutors, subjects, or minutes. If ${learnerName} uses an AIVO Pad, Focus stays included on the Pad.\n\nYou can resume Focus anytime before that date: ${manageBillingLink}`,
+  };
+}
+
+// Grace/retry notice — supportive by design: Focus STAYS ON while we retry;
+// the learner is never punished for a billing hiccup.
+function renderFocusAddonPaymentIssue(data: TemplateData) {
+  const name = (data.name as string) || "there";
+  const learnerName = (data.learnerName as string) || "your learner";
+  const amount = formatMoney(data.amountDueCents, data.currency);
+  const manageBillingLink = (data.manageBillingLink as string) || "#";
+  const hostedInvoiceUrl = (data.hostedInvoiceUrl as string) || "";
+  const subject = `Your payment needs attention — Focus stays on for ${learnerName}`;
+  const html = simpleArchetype({
+    subject,
+    emoji: "💛",
+    emojiBg: "#FFFBEB",
+    heading: "Your payment needs attention",
+    subheading: `Hi ${esc(name)} — the <b style="color:#0F172A;">${esc(amount)}</b> charge for ${esc(learnerName)}'s <b style="color:#0F172A;">AIVO Focus</b> add-on didn't go through. This usually means the card on file expired, was declined, or has insufficient funds.`,
+    notice: {
+      tone: "info",
+      html: `<b>Focus stays on for ${esc(learnerName)} while you fix it</b> — we'll retry automatically, and sessions are not interrupted.`,
+    },
+    bodyHtml: `<div style="text-align:center;">To keep things tidy, please update your payment method when you get a moment.${
+      hostedInvoiceUrl
+        ? ` You can also <a href="${escUrl(hostedInvoiceUrl)}" style="color:#7C3AED;">view and pay the invoice directly</a>.`
+        : ""
+    }</div>`,
+    cta: { href: escUrl(manageBillingLink), label: "Update payment method" },
+    footerLines: [
+      "If you've already updated your card or paid the invoice, you can ignore this email.",
+    ],
+  });
+  return {
+    subject,
+    html,
+    text: `The ${amount} charge for ${learnerName}'s AIVO Focus add-on didn't go through. Focus stays on for ${learnerName} while you fix it — we'll retry automatically, and sessions are not interrupted.\n\nUpdate your payment method: ${manageBillingLink}${
+      hostedInvoiceUrl ? `\nView and pay the invoice: ${hostedInvoiceUrl}` : ""
+    }`,
+  };
+}
+
 function renderSchoolAdminInvite(data: TemplateData) {
   const name = (data.name as string) || "there";
   const schoolName = (data.schoolName as string) || "your school";
@@ -1449,6 +1559,17 @@ export const AVAILABLE_TEMPLATES = [
   { id: "free_activated", name: "Free Plan Activated", channels: ["email", "in_app"] },
   { id: "quota_reached", name: "Free Weekly Quota Reached", channels: ["email", "in_app"] },
   { id: "renewal_reminder", name: "Renewal Reminder", channels: ["email", "in_app"] },
+  { id: "focus_addon_purchased", name: "AIVO Focus Add-on Purchased", channels: ["email", "in_app"] },
+  {
+    id: "focus_addon_cancel_scheduled",
+    name: "AIVO Focus Add-on Cancellation Scheduled",
+    channels: ["email", "in_app"],
+  },
+  {
+    id: "focus_addon_payment_issue",
+    name: "AIVO Focus Add-on Payment Issue (Grace)",
+    channels: ["email", "in_app"],
+  },
   { id: "school_admin_invite", name: "School Admin Invite", channels: ["email"] },
   { id: "teacher_invite", name: "Teacher Invite", channels: ["email"] },
   { id: "staff_credentials", name: "Staff Credentials (Temp Password)", channels: ["email"] },

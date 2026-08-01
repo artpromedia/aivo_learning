@@ -5,7 +5,8 @@ import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { LearnerQuizListItem, QuizForTaking, QuizSubmissionResult } from "@mobile/shared";
 import { masteryColor } from "@/lib/grade";
-import { useRouteIntent } from "@mobile/AppContext";
+import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -144,6 +145,7 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
 function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone: (submitted: boolean) => void }) {
   const t = useTranslations("learner.quizzes");
   const { theme, a11y } = useLearnerProfile();
+  const { currentUser } = useApp();
   // Web parity (/quiz/[id] take surface): the take shape arrives with the
   // answer key stripped server-side — the client never sees correct answers.
   const quiz = useData<QuizForTaking | undefined>(() => api.getQuizForTaking(id), [id], undefined as never);
@@ -152,6 +154,27 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
+
+  // AIVO Focus (Phase 14): quiz taking is a protectable session type. The
+  // quiz id is the session reference; protection engages only when the
+  // synced policy protects "quiz" and entitlement grants.
+  const focus = useProtectedSession({
+    sessionType: "quiz",
+    learnerId: currentUser?.userId ?? null,
+    sessionRef: id,
+    active: !result,
+  });
+  React.useEffect(() => {
+    // Server-graded submission is the verified completion.
+    if (result) void focus.complete();
+  }, [result, focus]);
+  const leave = React.useCallback(
+    (submitted: boolean) => {
+      // Release focus BEFORE leaving the take view (guard-ordered exit).
+      void focus.exit().finally(() => onDone(submitted));
+    },
+    [focus, onDone],
+  );
 
   const submit = async (questions: QuizForTaking["questions"]) => {
     if (submitting || result) return;
@@ -170,7 +193,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
 
   return (
     <View>
-      <Pressable onPress={() => onDone(!!result)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: 44 }]}>
+      <Pressable onPress={() => leave(!!result)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: 44 }]}>
         <Text style={[s.backText, { color: theme.accent }]}>←  {t("back")}</Text>
       </Pressable>
 
@@ -189,7 +212,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                 <Text style={[s.resultPct, { color: masteryColor(result.pctCorrect) }]}>{result.pctCorrect}%</Text>
                 <Text style={[s.resultScore, { color: theme.text }]}>{t("score", { pct: result.pctCorrect })}</Text>
                 <Text style={[s.resultMeta, { color: theme.textMuted }]}>{result.score} / {result.maxScore}</Text>
-                <Pressable onPress={() => onDone(true)} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 14 }]}>
+                <Pressable onPress={() => leave(true)} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 14 }]}>
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
                     <Text style={s.primaryText}>{t("title")}  →</Text>
                   </LinearGradient>

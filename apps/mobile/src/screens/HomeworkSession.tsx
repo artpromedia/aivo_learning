@@ -12,6 +12,7 @@ import { useTranslations, useLocale } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
+import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 
 /**
  * Assignment-specific homework session (web /learner/homework/[assignmentId] /
@@ -160,6 +161,25 @@ function SessionBody({
   // on-screen thread is not restored — same as the web client).
   useUnsavedChanges("homework-session", messages.length > 0 && !finished, t("leaveGuard"));
 
+  // AIVO Focus (Phase 14): protect the homework session per policy. The
+  // adapter engages only when the synced policy protects "homework" and
+  // entitlement grants; complete/exit follow the REAL lifecycle below.
+  const focus = useProtectedSession({
+    sessionType: "homework",
+    learnerId,
+    sessionRef: session?.sessionId ?? null,
+    active: session !== null && !finished,
+  });
+  React.useEffect(() => {
+    if (finished) void focus.complete();
+  }, [finished, focus]);
+  const exitSession = React.useCallback(() => {
+    // Release focus BEFORE navigating so the guard lets the exit through.
+    // There is no server pause call here (transcript is server-kept) — the
+    // existing exit semantics are unchanged.
+    void focus.exit().finally(onExit);
+  }, [focus, onExit]);
+
   const start = React.useCallback(async () => {
     setStarting(true);
     setStartError(null);
@@ -210,7 +230,7 @@ function SessionBody({
 
   return (
     <View style={tablet ? { maxWidth: 760 } : undefined}>
-      <Pressable onPress={onExit} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: 44 }]}>
+      <Pressable onPress={exitSession} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: 44 }]}>
         <Text style={[s.backText, { color: theme.accent }]}>←  {t("saveExit")}</Text>
       </Pressable>
 
@@ -230,7 +250,7 @@ function SessionBody({
           {typeof finished.xpEarned === "number" && finished.xpEarned > 0 ? (
             <Text style={[s.xp, { color: C.teal }]}>{t("xp", { xp: finished.xpEarned })}</Text>
           ) : null}
-          <Pressable onPress={onExit} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 12 }]}>
+          <Pressable onPress={exitSession} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 12 }]}>
             <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: hitTarget }]}>
               <Text style={s.primaryText}>{t("backToHomework")}</Text>
             </LinearGradient>
@@ -245,7 +265,7 @@ function SessionBody({
           kind="offline"
           title={t("startErrorTitle")}
           body={startError}
-          actions={[{ label: t("retry"), onPress: () => void start() }, { label: t("backToHomework"), onPress: onExit, kind: "secondary" }]}
+          actions={[{ label: t("retry"), onPress: () => void start() }, { label: t("backToHomework"), onPress: exitSession, kind: "secondary" }]}
         />
       ) : session ? (
         <>

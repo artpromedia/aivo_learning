@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { PLAN_CATALOG, ALL_PLAN_IDS } from "@aivo/billing-entitlements";
+import { PLAN_CATALOG, ALL_PLAN_IDS, ADDON_CATALOG, getAddOnDisplayPrice } from "@aivo/billing-entitlements";
 import { locales, defaultLocale } from "../config";
 
 /**
@@ -23,13 +23,25 @@ interface Tier {
   contact?: boolean;
 }
 
+/** The AIVO Focus add-on card rendered BELOW the tiers (never a 4th column). */
+interface AddOnCard {
+  id: string;
+  name: string;
+  price: string;
+  per: string;
+  statements: string[];
+  cta: string;
+  learnMore: string;
+}
+
 const dir = path.join(process.cwd(), "messages");
-const readTiers = (loc: string): Tier[] => {
+const readPricing = (loc: string): { tiers: Tier[]; addon?: AddOnCard } => {
   const obj = JSON.parse(fs.readFileSync(path.join(dir, `${loc}.json`), "utf8")) as {
-    marketing?: { pricing?: { tiers?: Tier[] } };
+    marketing?: { pricing?: { tiers?: Tier[]; addon?: AddOnCard } };
   };
-  return obj.marketing?.pricing?.tiers ?? [];
+  return { tiers: obj.marketing?.pricing?.tiers ?? [], addon: obj.marketing?.pricing?.addon };
 };
+const readTiers = (loc: string): Tier[] => readPricing(loc).tiers;
 
 /** "$39.99" derived from catalog cents — the only allowed price source. */
 const catalogPrice = (planId: "free" | "pro" | "premium"): string =>
@@ -83,6 +95,64 @@ describe("marketing.pricing tiers match PLAN_CATALOG", () => {
         expect(tiers[i].price, `${loc} tiers[${i}].price`).toBe(enTiers[i].price);
       }
       expect(tiers[3].price, `${loc} enterprise price is non-numeric`).not.toMatch(/\d/);
+    });
+  }
+});
+
+/**
+ * AIVO Focus add-on drift gate: the add-on card below the tiers must show the
+ * ADDON_CATALOG price (same source self-serve checkout charges from) in EVERY
+ * locale, must never appear as a plan tier, and must keep the 8 required
+ * purchase-card statements from the design handoff.
+ */
+describe("marketing.pricing.addon matches ADDON_CATALOG (AIVO Focus)", () => {
+  const focus = ADDON_CATALOG.focus;
+  /** "$9.99" derived from catalog cents — the only allowed price source. */
+  const addonCatalogPrice = `$${(focus.amountCents / 100).toFixed(2)}`;
+  const enAddon = readPricing(defaultLocale).addon!;
+
+  it("en carries the add-on card with the catalog identity and price", () => {
+    expect(enAddon, "marketing.pricing.addon missing in en").toBeTruthy();
+    expect(enAddon.id).toBe(focus.id);
+    expect(enAddon.name).toBe(focus.displayName); // "AIVO Focus"
+    expect(enAddon.price).toBe(addonCatalogPrice); // "$9.99"
+    expect(enAddon.per).toBe("/learner/mo");
+    // The display-price helper agrees with the composed card price.
+    expect(getAddOnDisplayPrice("focus")).toBe(`${addonCatalogPrice}/learner/month`);
+  });
+
+  it("the catalog facts the card advertises still hold (trial, eligibility, content)", () => {
+    // No trial — the card must never grow trial copy without the catalog changing.
+    expect(focus.trialDays).toBe(0);
+    expect(focus.requiresPaymentMethodForTrial).toBe(false);
+    // Works with Free, Pro, and Premium; enterprise is contract-resolved.
+    expect([...focus.eligibleBasePlans]).toEqual(["free", "pro", "premium"]);
+    expect(focus.enterpriseContractEligible).toBe(true);
+    // Per-learner monthly, self-serve, and structurally content-neutral.
+    expect(focus.pricingModel).toBe("per_learner");
+    expect(focus.billingInterval).toBe("month");
+    expect(focus.selfServeCheckout).toBe(true);
+    expect(focus.active).toBe(true);
+    expect(focus.doesNotModifyContentEntitlements).toBe(true);
+  });
+
+  it("en carries the 8 required purchase-card statements", () => {
+    expect(enAddon.statements).toHaveLength(8);
+  });
+
+  for (const loc of locales) {
+    it(`${loc}: add-on price is the (unlocalized) catalog price and never a plan tier`, () => {
+      const { tiers, addon } = readPricing(loc);
+      expect(addon, `${loc} marketing.pricing.addon missing`).toBeTruthy();
+      // Price is not translated: every locale shows exactly the catalog price.
+      expect(addon!.price, `${loc} addon.price`).toBe(addonCatalogPrice);
+      expect(addon!.id).toBe(focus.id);
+      expect(addon!.name).toBe(focus.displayName);
+      expect(addon!.statements, `${loc} addon.statements`).toHaveLength(8);
+      // The add-on renders separate from the plan tiers everywhere — it must
+      // never join the tier list as a 4th pricing column.
+      expect(tiers).toHaveLength(4);
+      expect(tiers.map((t) => t.plan)).not.toContain(focus.id);
     });
   }
 });

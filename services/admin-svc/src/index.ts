@@ -52,6 +52,7 @@ import { refreshDistrictAdaptiveDaily } from "./lib/district-adaptive-rollup.js"
 import { registerReportRoutes } from "./routes/reports.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
 import { registerFeatureFlagRoutes } from "./routes/feature-flags.js";
+import { registerFocusOpsRoutes } from "./routes/focus-ops.js";
 import { registerSecurityRoutes } from "./routes/security.js";
 import { registerPronunciationRoutes } from "./routes/pronunciation.js";
 import { registerSupportRoutes } from "./routes/support.js";
@@ -139,6 +140,9 @@ export async function buildApp(
     registerJobsRoutes(platform, db);
     registerGovernanceRoutes(platform, db);
     registerFeatureFlagRoutes(platform, db);
+    // AIVO Focus platform ops (Phase 19): cross-tenant Focus aggregates over
+    // the READ-ONLY apps/web projections + step-up-gated release/quarantine.
+    registerFocusOpsRoutes(platform, db);
     registerSecurityRoutes(platform, db);
     registerSupportRoutes(platform, db);
   });

@@ -1,6 +1,6 @@
 import { defineArticle } from "../define";
 import { h2, p, ul, ol, steps, note, tip, warn, privacy, table } from "../blocks";
-import { PLAN_REGISTRY, TUTOR_COUNT } from "../registry";
+import { PLAN_REGISTRY, TUTOR_COUNT, getAddOn } from "../registry";
 
 const CAT = "billing-plans";
 
@@ -23,6 +23,10 @@ const planRows = PLAN_REGISTRY.map((p) => [p.name, p.priceLabel, tutorCell(p), t
 
 const [FREE, PRO, PREMIUM, ENTERPRISE] = PLAN_REGISTRY;
 
+// The AIVO Focus add-on — all facts (price, trial, eligibility) come from the
+// registry snapshot, which the drift gate pins to ADDON_CATALOG.
+const FOCUS = getAddOn("focus");
+
 export const billingArticles = [
   defineArticle({
     slug: "plans-and-entitlements",
@@ -33,7 +37,7 @@ export const billingArticles = [
     audiences: ["parent", "district_admin", "public"],
     productAreas: ["billing"],
     tags: ["plans", "pricing", "free", "pro", "premium", "enterprise", "how do aivo free pro premium and enterprise differ", "entitlements", "what's included"],
-    related: ["free-plan", "aivo-pro", "aivo-premium", "enterprise-sponsorship", "trial-policy"],
+    related: ["free-plan", "aivo-pro", "aivo-premium", "enterprise-sponsorship", "trial-policy", "aivo-focus-add-on"],
     blocks: [
       p(`AIVO has **four plans**: **${FREE.name}**, **${PRO.name}**, **${PREMIUM.name}**, and **${ENTERPRISE.name}**. This table is generated from the current plan registry, so it matches what you'll see at checkout. For current prices, see the [pricing page](pricing).`),
       table(["Plan", "Price", "Tutors", "Trial"], planRows),
@@ -183,6 +187,42 @@ export const billingArticles = [
         "Admins manage seats and licenses centrally.",
       ),
       p("For pricing and setup, [Contact Sales](article:contact-sales). Admins: see [Seat and license management](article:seat-and-license-management)."),
+    ],
+  }),
+
+  defineArticle({
+    slug: "aivo-focus-add-on",
+    title: "AIVO Focus add-on",
+    summary: "An optional per-learner add-on for distraction-free AIVO learning — what it does, what it costs, and how it works on each device.",
+    categoryId: CAT,
+    subcategoryId: "plans",
+    audiences: ["parent", "district_admin", "public"],
+    productAreas: ["billing", "family", "mobile"],
+    tags: ["focus", "aivo focus", "add-on", "addon", "focus mode", "distraction free", "device lock", "screen pinning", "screen time", "aivo pad"],
+    related: ["plans-and-entitlements", "per-learner-subscriptions", "cancellation", "enterprise-sponsorship"],
+    blocks: [
+      p(`**${FOCUS.name}** (${FOCUS.priceLabel}) is an optional add-on for **distraction-free AIVO learning**. During a Focus session, your learner's AIVO lesson, homework, or quiz stays front and center on their device. It is an independent per-learner subscription: it works alongside ${FREE.name}, ${PRO.name}, and ${PREMIUM.name}, and it **never changes learning content** — no tutors, subjects, or minutes are added or removed. It is not a general parental-control app.`),
+      ul(...FOCUS.features),
+      h2("What Focus protects — honestly"),
+      p("Protection depends on the device, and AIVO always tells you which level a device really has:"),
+      ul(
+        "**AIVO Pad and school-managed Android devices** can fully lock to AIVO during a session — the strongest level.",
+        "**Standard Android devices** pin the AIVO app — a strong helper, not a full lock: your child can exit with the device's own unlock.",
+        "**iPhone and iPad** shield the apps you choose using Apple's Screen Time tools; the apps you pick stay private on the device (AIVO only sees counts, never app names).",
+        "**Everywhere else**, Focus Guard protects the AIVO app itself — other apps on the device stay open.",
+      ),
+      note("We only say “locked” when a device is verifiably locked. Emergency exit, breaks, read-aloud, and accessibility tools are never blocked by Focus."),
+      h2("Devices and the AIVO Pad"),
+      p("One Focus subscription covers the learner's **linked personal devices**. The **AIVO Pad includes Focus on the Pad at no extra charge** — a subscription is only needed for the learner's other devices."),
+      h2("Billing and cancellation"),
+      ul(
+        `Focus is priced **per learner** (${FOCUS.priceLabel}) — each learner's Focus is their own subscription, just like base plans.`,
+        "There is **no free trial** — Focus starts right away.",
+        "**Cancel anytime from Billing** — cancelling Focus keeps access until the end of the paid period and never changes the learner's base plan; cancelling the base plan doesn't cancel Focus either.",
+        "Bought it on the App Store or Google Play? Manage and cancel it there, according to that store's rules (store prices are localized and may vary by region).",
+        "Schools and districts can include Focus by contract under Enterprise — sponsored families don't purchase it. See [Enterprise sponsorship](article:enterprise-sponsorship).",
+      ),
+      tip("Focus is supportive by design: blocked taps invite your child to finish or ask an adult — never punitive language, and your child's learning plan is exactly the same with or without it."),
     ],
   }),
 

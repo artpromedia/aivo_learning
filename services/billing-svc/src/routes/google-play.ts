@@ -43,12 +43,15 @@ import {
   subscriptions,
   googlePlayTransactions,
   googlePlayNotificationEvents,
+  focusAddonSubscriptions,
 } from "@aivo/db";
 import {
+  isAddOnId,
   isPlanId,
   isSelfServePlan,
   normalizeStoredPlan,
   lifecycleToStripeStatus,
+  type AddOnId,
   type PlanId,
   type SubscriptionLifecycleStatus,
 } from "@aivo/billing-entitlements";
@@ -59,6 +62,7 @@ import {
   GOOGLE_ACK_STATE_ACKNOWLEDGED,
   GOOGLE_ACK_STATE_PENDING,
   createGoogleVerifier,
+  getAddOnForGoogleProductId,
   getPlanForGoogleProductId,
   googleCancelAtPeriodEnd,
   googleExpiryTime,
@@ -69,9 +73,18 @@ import {
   type GoogleVerifier,
   type GoogleVerifierFactory,
 } from "../lib/google.js";
+import {
+  addOnStatusFromGoogleState,
+  applyFocusAddonState,
+  recordFocusAddonAudit,
+  crossRailConflictMessage,
+  findCrossRailAddonConflict,
+  loadFocusAddonRowByIdentity,
+  type FocusAddonApplyResult,
+} from "../lib/focus-addons.js";
 import { requireAuth, ensureBillingAccess } from "./apple-iap.js";
 import { mapStripeStatusToEnum, paymentStatusFor } from "./webhooks.js";
-import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
+import { reconcileLearnerAssignment, loadLearnerRow } from "../lib/learner-assignments.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import {
   googleVerifications,
@@ -520,20 +533,35 @@ export function registerGooglePlayRoutes(
     const body = (request.body ?? {}) as {
       tenantId?: string;
       planId?: string;
+      addOnId?: string;
       learnerId?: string;
       purchaseToken?: string;
       productId?: string;
       termsAccepted?: boolean;
     };
-    if (!body.tenantId || !body.planId || !body.purchaseToken || !body.productId) {
+    if (!body.tenantId || !body.purchaseToken || !body.productId || (!body.planId && !body.addOnId)) {
+      return reply.code(400).send({
+        error: "tenantId, purchaseToken, productId and planId or addOnId are required",
+      });
+    }
+    if (body.planId && body.addOnId) {
       return reply
         .code(400)
-        .send({ error: "tenantId, planId, purchaseToken and productId are required" });
+        .send({ error: "Send either planId (base plan) or addOnId (add-on), not both" });
     }
-    if (!isPlanId(body.planId) || !isSelfServePlan(body.planId)) {
+    if (body.planId && (!isPlanId(body.planId) || !isSelfServePlan(body.planId))) {
+      // An add-on id in the planId field is rejected here too: "focus" is
+      // never a PlanId and must never enter the plan pipeline.
       return reply
         .code(400)
         .send({ error: "planId must be a self-serve plan (pro or premium)" });
+    }
+    if (body.addOnId && !isAddOnId(body.addOnId)) {
+      return reply.code(400).send({ error: `Unknown addOnId "${body.addOnId}"` });
+    }
+    if (body.addOnId && !body.learnerId) {
+      // Add-ons are strictly per learner — there is no tenant-level Focus.
+      return reply.code(400).send({ error: "learnerId is required for an add-on purchase" });
     }
     if (!ensureBillingAccess(user, body.tenantId, reply)) return;
 
@@ -568,8 +596,51 @@ export function registerGooglePlayRoutes(
         error: `Verified purchase does not contain product "${body.productId}"`,
       });
     }
+    // SERVER-authoritative product resolution: a product either maps to a
+    // base PLAN or to an ADD-ON — never both, never guessed.
+    const mappedAddOn = getAddOnForGoogleProductId(body.productId);
     const mappedPlan = getPlanForGoogleProductId(body.productId);
-    if (!mappedPlan) {
+    if (!mappedPlan && !mappedAddOn) {
+      googleVerifications.increment(1, { outcome: "rejected" });
+      return reply
+        .code(422)
+        .send({ error: `Unknown Google Play product "${body.productId}"` });
+    }
+    if (body.planId && !mappedPlan) {
+      googleVerifications.increment(1, { outcome: "rejected" });
+      return reply.code(422).send({
+        error: `Product "${body.productId}" is the ${mappedAddOn} add-on, not a base plan`,
+      });
+    }
+    if (body.addOnId && !mappedAddOn) {
+      googleVerifications.increment(1, { outcome: "rejected" });
+      return reply
+        .code(422)
+        .send({ error: `Product "${body.productId}" is a base plan, not an add-on` });
+    }
+    if (mappedAddOn && body.addOnId && mappedAddOn !== body.addOnId) {
+      googleVerifications.increment(1, { outcome: "rejected" });
+      return reply.code(422).send({
+        error: `Product "${body.productId}" maps to the ${mappedAddOn} add-on, not ${body.addOnId}`,
+      });
+    }
+
+    // ── ADD-ON verification (AIVO Focus): its own domain, never the plan
+    // pipeline, never `subscriptions` / `google_play_transactions`. ──
+    if (mappedAddOn && body.addOnId) {
+      return verifyGoogleFocusAddon(reply, {
+        verifier,
+        purchase,
+        addOnId: mappedAddOn,
+        tenantId: body.tenantId,
+        learnerId: body.learnerId!,
+        userId: user.sub,
+        purchaseToken: body.purchaseToken,
+        productId: body.productId,
+      });
+    }
+    if (!mappedPlan || !body.planId) {
+      // Unreachable (validation above) — kept as a fail-closed guard.
       googleVerifications.increment(1, { outcome: "rejected" });
       return reply
         .code(422)
@@ -792,6 +863,75 @@ export function registerGooglePlayRoutes(
       }
       const line = (purchase.lineItems ?? [])[0];
       const productId = line?.productId ?? null;
+      // ADD-ON restore (AIVO Focus): SAME-ORIGIN re-link only. Attribution
+      // (tenant + learner) comes from the purchase-time binding — a restore
+      // never invents a learner mapping, and a token bound to another
+      // tenant is never re-attached.
+      const restoreAddOn = getAddOnForGoogleProductId(productId);
+      if (restoreAddOn && productId) {
+        const expiresAt = googleExpiryTime(purchase);
+        const status = addOnStatusFromGoogleState(purchase.subscriptionState, expiresAt);
+        if (
+          status === "expired" ||
+          status === "revoked" ||
+          status === "refunded" ||
+          status === "pending"
+        ) {
+          skipped++;
+          continue;
+        }
+        const bound = await loadFocusAddonRowByIdentity(db, "googlePurchaseToken", token);
+        if (!bound) {
+          skipped++;
+          continue;
+        }
+        if (bound.tenantId !== body.tenantId) {
+          skipped++;
+          await recordFocusAddonAudit(db, {
+            eventType: "billing.focus.replay_blocked",
+            tenantId: body.tenantId,
+            userId: user.sub,
+            resourceId: maskPurchaseToken(token),
+            details: { addOnId: restoreAddOn, boundTenantId: bound.tenantId, source: "restore" },
+          });
+          continue;
+        }
+        await applyFocusAddonState(db, {
+          tenantId: bound.tenantId,
+          learnerId: bound.learnerId,
+          accountOwnerId: bound.accountOwnerId ?? user.sub,
+          addOnId: restoreAddOn,
+          provider: "google",
+          status,
+          identity: { column: "googlePurchaseToken", value: token },
+          productId,
+          currentPeriodStart: googleTimeToDate(purchase.startTime),
+          currentPeriodEnd: expiresAt,
+          cancelAtPeriodEnd: googleCancelAtPeriodEnd(purchase),
+          graceExpiresAt: status === "grace" ? expiresAt : null,
+          eventTime: new Date(),
+          eventPayload: { via: "restore", subscriptionState: purchase.subscriptionState ?? null },
+        });
+        if (purchase.acknowledgementState === GOOGLE_ACK_STATE_PENDING) {
+          await acknowledgeFocusAddonAfterEntitlement(db, verifier, {
+            productId,
+            purchaseToken: token,
+            tenantId: bound.tenantId,
+            userId: user.sub,
+            addOnId: restoreAddOn,
+          });
+        }
+        await recordFocusAddonAudit(db, {
+          eventType: "billing.focus.addon_restored",
+          tenantId: bound.tenantId,
+          userId: user.sub,
+          resourceId: maskPurchaseToken(token),
+          details: { addOnId: restoreAddOn, productId, status, learnerId: bound.learnerId },
+        });
+        restored++;
+        verifiedTokens.push(maskPurchaseToken(token));
+        continue;
+      }
       const plan = getPlanForGoogleProductId(productId);
       const lifecycle = mapGoogleStateToLifecycle(purchase);
       if (
@@ -1024,6 +1164,19 @@ export function registerGooglePlayRoutes(
       return "unknown_type";
     }
 
+    // ADD-ON notifications (AIVO Focus): a token bound in the add-on domain
+    // routes there and NEVER reaches the plan attribution below.
+    const focusRow = await loadFocusAddonRowByIdentity(db2, "googlePurchaseToken", purchaseToken);
+    if (focusRow) {
+      return handleGoogleFocusRtdn(db2, verifier, {
+        focusRow,
+        purchaseToken,
+        typeName,
+        eventTime,
+        override,
+      });
+    }
+
     // Attribute via the canonical subscription row first, then the ledger.
     const subRows = await db2
       .select()
@@ -1142,6 +1295,292 @@ export function registerGooglePlayRoutes(
         plan,
         lifecycleStatus: lifecycle,
         expiresAt: googleExpiryTime(purchase)?.toISOString() ?? null,
+      },
+    });
+    return revoked ? "revoked" : "applied";
+  }
+
+  /**
+   * ADD-ON purchase verification (AIVO Focus). Mirrors the plan pipeline's
+   * ordering guarantees — verify → durable entitlement write → acknowledge —
+   * but converges onto `focus_addon_subscriptions` and NEVER touches
+   * `subscriptions` / `google_play_transactions` / learner plan rows.
+   */
+  async function verifyGoogleFocusAddon(
+    reply: FastifyReply,
+    input: {
+      verifier: GoogleVerifier;
+      purchase: GoogleSubscriptionPurchaseV2;
+      addOnId: AddOnId;
+      tenantId: string;
+      learnerId: string;
+      userId: string;
+      purchaseToken: string;
+      productId: string;
+    },
+  ) {
+    const { verifier, purchase, addOnId, tenantId, learnerId, userId, purchaseToken, productId } =
+      input;
+    const learner = await loadLearnerRow(db, learnerId);
+    if (!learner || learner.tenantId !== tenantId) {
+      googleVerifications.increment(1, { outcome: "rejected" });
+      return reply.code(422).send({ error: "learnerId does not belong to this tenant" });
+    }
+    const expiresAt = googleExpiryTime(purchase);
+    const status = addOnStatusFromGoogleState(purchase.subscriptionState, expiresAt);
+    if (status === "expired" || status === "revoked" || status === "refunded") {
+      googleVerifications.increment(1, { outcome: "rejected" });
+      return reply
+        .code(422)
+        .send({ error: "This subscription has already expired or been revoked" });
+    }
+    // Replay protection: one Play purchase token, one binding, forever.
+    const bound = await loadFocusAddonRowByIdentity(db, "googlePurchaseToken", purchaseToken);
+    if (bound && (bound.tenantId !== tenantId || bound.learnerId !== learnerId)) {
+      googleVerifications.increment(1, { outcome: "cross_tenant_replay" });
+      await recordFocusAddonAudit(db, {
+        eventType: "billing.focus.replay_blocked",
+        tenantId,
+        userId,
+        resourceId: maskPurchaseToken(purchaseToken),
+        details: { addOnId, boundTenantId: bound.tenantId, productId },
+      });
+      return reply.code(409).send({
+        error:
+          "This purchase is already registered to a different account or learner. A purchase can only unlock what it was verified for.",
+        code: "cross_tenant_replay",
+      });
+    }
+    // Cross-rail guard: one live paid Focus per learner across ALL rails.
+    const conflict = await findCrossRailAddonConflict(db, tenantId, learnerId, addOnId, "google");
+    if (conflict) {
+      googleVerifications.increment(1, { outcome: "conflict" });
+      await recordFocusAddonAudit(db, {
+        eventType: "billing.focus.cross_origin_blocked",
+        tenantId,
+        userId,
+        resourceId: learnerId,
+        details: { addOnId, managedOn: conflict.managedOn, attemptedOn: "google" },
+      });
+      return reply.code(409).send({
+        error: crossRailConflictMessage(conflict.managedOn),
+        code: conflict.code,
+        managedOn: conflict.managedOn,
+      });
+    }
+    const pending = status === "pending";
+    const duplicate = Boolean(bound);
+    const ackState =
+      purchase.acknowledgementState === GOOGLE_ACK_STATE_ACKNOWLEDGED
+        ? ("acknowledged" as const)
+        : purchase.acknowledgementState === GOOGLE_ACK_STATE_PENDING
+          ? ("pending" as const)
+          : ("not_required" as const);
+    const result: FocusAddonApplyResult = await applyFocusAddonState(db, {
+      tenantId,
+      learnerId,
+      accountOwnerId: userId,
+      addOnId,
+      provider: "google",
+      status,
+      identity: { column: "googlePurchaseToken", value: purchaseToken },
+      productId,
+      currentPeriodStart: googleTimeToDate(purchase.startTime),
+      currentPeriodEnd: expiresAt,
+      cancelAtPeriodEnd: googleCancelAtPeriodEnd(purchase),
+      graceExpiresAt: status === "grace" ? expiresAt : null,
+      pendingPurchase: pending,
+      linkedReplacementTransactionId: purchase.linkedPurchaseToken ?? null,
+      eventTime: new Date(),
+      ackState,
+      eventPayload: { subscriptionState: purchase.subscriptionState ?? null, via: "verify" },
+    });
+    // Server-side acknowledge AFTER the durable entitlement write; a
+    // settled purchase must be acked within 3 days or Google revokes it.
+    // Pending purchases have nothing to acknowledge yet.
+    let acknowledged = ackState === "acknowledged";
+    if (!pending && ackState === "pending") {
+      acknowledged = await acknowledgeFocusAddonAfterEntitlement(db, verifier, {
+        productId,
+        purchaseToken,
+        tenantId,
+        userId,
+        addOnId,
+      });
+    }
+    await recordFocusAddonAudit(db, {
+      eventType: "billing.focus.addon_verified",
+      tenantId,
+      userId,
+      resourceId: maskPurchaseToken(purchaseToken),
+      details: {
+        addOnId,
+        productId,
+        learnerId,
+        status,
+        orderId: purchase.latestOrderId ?? null,
+        expiresAt: expiresAt?.toISOString() ?? null,
+      },
+    });
+    googleVerifications.increment(1, {
+      outcome: duplicate ? "duplicate" : pending ? "pending" : "verified",
+    });
+    // Success ONLY after verification + the durable entitlement write.
+    return {
+      verified: true,
+      duplicate,
+      pending,
+      applied: result.applied,
+      tenantId,
+      addOnId,
+      learnerId,
+      status,
+      purchaseToken: maskPurchaseToken(purchaseToken),
+      expiresAt: expiresAt?.toISOString() ?? null,
+      acknowledged,
+    };
+  }
+
+  /**
+   * Acknowledge a Focus add-on purchase after the entitlement write. An ack
+   * failure NEVER fails the request — the row keeps ack_state 'pending' and
+   * the billing.google-ack-retry job retries durably (3-day cliff).
+   */
+  async function acknowledgeFocusAddonAfterEntitlement(
+    db2: any,
+    verifier: GoogleVerifier,
+    args: {
+      productId: string;
+      purchaseToken: string;
+      tenantId: string;
+      userId: string | null;
+      addOnId: AddOnId;
+    },
+  ): Promise<boolean> {
+    try {
+      await verifier.acknowledge(args.productId, args.purchaseToken);
+      await db2
+        .update(focusAddonSubscriptions)
+        .set({
+          ackState: "acknowledged",
+          acknowledgedAt: new Date(),
+          lastAckAttemptAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(focusAddonSubscriptions.googlePurchaseToken, args.purchaseToken));
+      googleAcknowledgements.increment(1, { outcome: "acked" });
+      await recordFocusAddonAudit(db2, {
+        eventType: "billing.focus.acknowledged",
+        tenantId: args.tenantId,
+        userId: args.userId,
+        resourceId: maskPurchaseToken(args.purchaseToken),
+        details: { addOnId: args.addOnId, productId: args.productId },
+      });
+      return true;
+    } catch (err: any) {
+      googleAcknowledgements.increment(1, { outcome: "error" });
+      log.warn("google focus acknowledge failed after entitlement write (retry job picks it up)", {
+        purchaseTokenSuffix: args.purchaseToken.slice(-8),
+        productId: args.productId,
+        err: err?.message ?? String(err),
+      });
+      await db2
+        .update(focusAddonSubscriptions)
+        .set({ lastAckAttemptAt: new Date(), updatedAt: new Date() })
+        .where(eq(focusAddonSubscriptions.googlePurchaseToken, args.purchaseToken));
+      return false;
+    }
+  }
+
+  /**
+   * Apply one deduped RTDN to a Focus add-on binding. VERIFY-THEN-WRITE like
+   * the plan handler: fresh purchases.subscriptionsv2.get, REVOKED/VOIDED
+   * override the API's plain EXPIRED. Grace keeps the entitlement granted;
+   * ON_HOLD/PAUSED suspend it; renewal extends the period.
+   */
+  async function handleGoogleFocusRtdn(
+    db2: any,
+    verifier: GoogleVerifier,
+    input: {
+      focusRow: any;
+      purchaseToken: string;
+      typeName: string;
+      eventTime: Date;
+      override: SubscriptionLifecycleStatus | null;
+    },
+  ): Promise<"applied" | "revoked" | "recorded" | "unattributed" | "unknown_type"> {
+    const { focusRow, purchaseToken, typeName, eventTime, override } = input;
+    let purchase: GoogleSubscriptionPurchaseV2;
+    try {
+      purchase = await verifier.getSubscription(purchaseToken);
+    } catch (err: any) {
+      if (err instanceof GooglePurchaseInvalidError) {
+        purchase = { subscriptionState: "SUBSCRIPTION_STATE_EXPIRED", lineItems: [] };
+      } else {
+        throw err; // infra failure → 500 → Pub/Sub redelivers
+      }
+    }
+    const expiresAt = googleExpiryTime(purchase);
+    const status =
+      override === "revoked"
+        ? ("revoked" as const)
+        : override === "refunded"
+          ? ("refunded" as const)
+          : addOnStatusFromGoogleState(purchase.subscriptionState, expiresAt);
+    const pending = status === "pending";
+    const productId =
+      (purchase.lineItems ?? [])[0]?.productId ?? (focusRow.productId as string | null) ?? null;
+    const result = await applyFocusAddonState(db2, {
+      tenantId: focusRow.tenantId,
+      learnerId: focusRow.learnerId,
+      accountOwnerId: focusRow.accountOwnerId ?? null,
+      addOnId: focusRow.addOnId,
+      provider: "google",
+      status,
+      identity: { column: "googlePurchaseToken", value: purchaseToken },
+      productId,
+      currentPeriodStart: googleTimeToDate(purchase.startTime),
+      currentPeriodEnd: expiresAt,
+      cancelAtPeriodEnd: googleCancelAtPeriodEnd(purchase),
+      graceExpiresAt: status === "grace" ? expiresAt : null,
+      pendingPurchase: pending,
+      eventTime,
+      eventPayload: {
+        notificationType: typeName,
+        subscriptionState: purchase.subscriptionState ?? null,
+      },
+    });
+    // A purchase that settled via RTDN (e.g. PENDING → PURCHASED) still
+    // needs the server-side acknowledge.
+    if (
+      result.applied &&
+      productId &&
+      !pending &&
+      status !== "revoked" &&
+      status !== "refunded" &&
+      status !== "expired" &&
+      purchase.acknowledgementState === GOOGLE_ACK_STATE_PENDING
+    ) {
+      await acknowledgeFocusAddonAfterEntitlement(db2, verifier, {
+        productId,
+        purchaseToken,
+        tenantId: focusRow.tenantId,
+        userId: focusRow.accountOwnerId ?? null,
+        addOnId: focusRow.addOnId,
+      });
+    }
+    const revoked = status === "revoked" || status === "refunded";
+    await recordFocusAddonAudit(db2, {
+      eventType: revoked ? "billing.focus.addon_revoked" : "billing.focus.notification_applied",
+      tenantId: focusRow.tenantId,
+      userId: focusRow.accountOwnerId ?? null,
+      resourceId: maskPurchaseToken(purchaseToken),
+      details: {
+        addOnId: focusRow.addOnId,
+        notificationType: typeName,
+        status,
+        applied: result.applied,
+        expiresAt: expiresAt?.toISOString() ?? null,
       },
     });
     return revoked ? "revoked" : "applied";

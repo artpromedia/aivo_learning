@@ -860,3 +860,35 @@ export const getPlatformNotifications = (): Promise<PlatformNotification[]> =>
       { id: "n_2", tone: "warn", title: "AI budget warning — Lakeside Charter", meta: "1h ago · ai-governance", read: false },
       { id: "n_3", tone: "info", title: "New tenant trial started — Northgate", meta: "3h ago · tenants", read: true },
     ]);
+
+// --- AIVO Focus Ops (Phase 19) ----------------------------------------------
+
+/**
+ * Focus Ops summary tiles. Honest-unavailable discipline: when admin-svc (or
+ * its read-only view of the apps/web Focus tables) is unreachable, sections
+ * come back `null` and `webFocusAvailable: false` — the console renders
+ * "Unavailable", never a fabricated zero. No fixtures for this surface.
+ */
+export const getFocusOpsSummary = async (): Promise<import("./types").FocusOpsSummary> => {
+  const w = (await svcJson("admin", "/api/admin-svc/focus-ops/summary")) as any;
+  if (w == null) {
+    return {
+      asOf: new Date().toISOString(),
+      webFocusAvailable: false,
+      missingSources: ["admin-svc"],
+      sessions: null, releases: null, commands: null, protection: null, entitlements: null,
+      omitted: [],
+    };
+  }
+  return {
+    asOf: str(w.asOf, new Date().toISOString()),
+    webFocusAvailable: Boolean(w.webFocusAvailable),
+    missingSources: Array.isArray(w.missingSources) ? w.missingSources.map(String) : [],
+    sessions: w.sessions ?? null,
+    releases: w.releases ?? null,
+    commands: w.commands ?? null,
+    protection: w.protection ?? null,
+    entitlements: w.entitlements ?? null,
+    omitted: Array.isArray(w.omitted) ? w.omitted : [],
+  };
+};

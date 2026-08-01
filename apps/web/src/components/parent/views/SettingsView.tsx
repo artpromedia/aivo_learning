@@ -38,6 +38,7 @@ import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useParentLearners } from "../ParentLearnerContext";
 import { PadDepositsPanel } from "../PadDepositsPanel";
+import { FocusAddonCard } from "../FocusAddonCard";
 
 type Tab = "account" | "notifications" | "privacy" | "billing" | "team" | "security";
 const TABS: Tab[] = ["account", "notifications", "privacy", "billing", "team", "security"];
@@ -592,6 +593,9 @@ function BillingTab({ tenantId, name, learnerId }: { tenantId: string; name: str
       {view === "overview" && (
         <>
           <BillingOverview b={b} planInfo={planInfo} planLabel={planLabel} name={name} go={setView} tenantId={tenantId} reloadBilling={billing.reload} />
+          {/* AIVO Focus add-on — per-learner, separate from the plan card
+              above; purchase/cancel never touches the base plan. */}
+          {learnerId && <FocusAddonCard learnerId={learnerId} tenantId={tenantId} />}
           <PadDepositsPanel />
         </>
       )}

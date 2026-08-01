@@ -18,6 +18,23 @@ import android.os.PersistableBundle
  * enrollment code + API base) so the app can auto-enroll on first launch.
  */
 class LessonLockAdminReceiver : DeviceAdminReceiver() {
+  /**
+   * Lock-task transition callbacks — delivered by the system to the device
+   * owner's admin receiver only. Forwarded to the live module (if any) so the
+   * JS 'lockStateChanged' event fires immediately on managed devices; on
+   * unmanaged installs these never run and the module's on-resume poll is the
+   * detection path instead.
+   */
+  override fun onLockTaskModeEntering(context: Context, intent: Intent, pkg: String) {
+    super.onLockTaskModeEntering(context, intent, pkg)
+    LockStateBridge.notifyChanged()
+  }
+
+  override fun onLockTaskModeExiting(context: Context, intent: Intent) {
+    super.onLockTaskModeExiting(context, intent)
+    LockStateBridge.notifyChanged()
+  }
+
   override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
     super.onProfileProvisioningComplete(context, intent)
     val extras: PersistableBundle? = if (Build.VERSION.SDK_INT >= 33) {

@@ -139,12 +139,19 @@ env:
   APPLE_APP_APPLE_ID: ""
   APPLE_PRODUCT_PRO: "aivo.pro.monthly"
   APPLE_PRODUCT_PREMIUM: "aivo.premium.monthly"
+  # AIVO Focus per-learner ADD-ON product (packages/mobile-store-contract
+  # APPLE_ADDON_PRODUCT_IDS / GOOGLE_ADDON_PRODUCT_IDS — never a plan).
+  APPLE_PRODUCT_FOCUS: "aivo.focus.monthly"
+  GOOGLE_PRODUCT_FOCUS: "aivo.focus.monthly"
   # BILL-004/005 — LIVE price IDs from the Stripe LIVE dashboard (empty
   # entries render nothing until set at deploy time).
   BILLING_TEST_MODE: "false"
   STRIPE_PRICE_FAMILY: ""
   STRIPE_PRICE_PRO: ""
   STRIPE_PRICE_PREMIUM: ""
+  # AIVO Focus add-on LIVE price id ($9.99/learner/mo — must match
+  # ADDON_CATALOG in @aivo/billing-entitlements; Focus checkout 503s until set).
+  STRIPE_PRICE_FOCUS: ""
 
 # External secrets for production — ENABLED (Sprint: secrets-infra). The
 # control plane (ESO + Vault + k8s-secret-store ClusterSecretStore + Stakater

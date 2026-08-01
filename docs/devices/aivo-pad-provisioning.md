@@ -63,9 +63,25 @@ POST /api/devices/enroll            (unauthenticated; 10/min/IP)
   every device-facing call (`/api/devices/sync`, `/api/devices/lock-sessions`).
 - All failures are one generic 403 (`ENROLLMENT_DENIED`) — wrong, expired,
   and already-used codes are indistinguishable to a prober.
+- Redemption also PERSISTS the device's management identity (AIVO Focus
+  Phase 18, additive): `platform='aivoos'`, `device_class='aivo_pad'`,
+  `management_mode='aivo_pad'`, `mdm_provider='none'`. Every subsequent
+  command routes by these persisted columns — the legacy serial-hash bridge
+  selection is deleted. Provider `none` devices use the in-app agent channel
+  (`/api/devices/focus/sync` delivers commands; the device acknowledges with
+  evidence via `commandAcks`).
 - Revocation: `/api/devices/:id/revoke-enrollment` (console: "Revoke
-  enrollment…"), and wipe revokes implicitly. Revoked devices fail closed and
-  re-enroll only with a new code.
+  enrollment…") revokes immediately. Wipe now revokes on EVIDENCE: the
+  device row is marked wiped at dispatch, but the enrollment token is
+  cleared only when the wipe command is device-acknowledged (an agent-channel
+  device needs the live token to pull + ack the wipe). A lost device is the
+  explicit-revoke path, which still fails closed on the next request.
+- Additive Focus sibling (same invariants, family devices): parent-minted
+  pairing codes (`POST /api/devices/focus/pair`, unauthenticated, 10/min/IP,
+  sha256-at-rest, 10-minute TTL, single-use, generic `PAIRING_DENIED`)
+  create BYOD device rows with their reported management identity; NOTHING
+  links to a learner without explicit parent confirmation. Aivo Pads keep
+  enrolling via this contract's channels, never via pairing codes.
 
 ## 4. Provisioning channels
 
@@ -143,7 +159,18 @@ in non-production seeds for exercising the endpoints without a device.
    only) and never logged.
 3. Enrollment codes are single-use and expire; concurrent double-redeem has
    exactly one winner.
-4. Revocation (explicit or via wipe) must fail device auth closed on the
-   next request.
+4. Revocation must fail device auth closed on the next request — explicit
+   revoke immediately; wipe on the device's acknowledgement of the wipe
+   command (the channel stays alive exactly long enough to deliver it).
 5. The kiosk exit passcode never syncs to devices; overrides are verified
-   server-side only.
+   server-side only. MIGRATION (AIVO Focus wave): the passcode is now
+   WRITE-ONLY — hashed at rest (`sha256:<hex>`) on every policy upsert,
+   redacted (null) from admin GETs (null on write preserves the stored
+   secret), and compared timing-safe. Legacy plaintext rows keep verifying
+   through the same timing-safe path and re-hash on their next policy write;
+   MDM kiosk profiles can no longer embed the passcode once hashed.
+6. Focus session protocol v2 (`/api/devices/focus/sessions[…/terminal]`)
+   coexists with v1: every v2 session maintains a `lock_sessions` mirror row
+   (active→locked, completed→completed, released→overridden, expired→
+   expired) so the existing admin surfaces and v1 sync read one feed during
+   rollout. Old Pad clients keep using the v1 lock-session routes unchanged.

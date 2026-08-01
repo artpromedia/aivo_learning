@@ -18,6 +18,9 @@ import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile } from "@/hooks/useLearnerReadingPrefs";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { useStageSound } from "@/lib/lesson-shell/useStageSound";
+import { guardDecision } from "@/lib/focus/guard";
+import { useLearnerFocusSession } from "@/lib/focus/useLearnerFocusSession";
+import { GuardInterceptCard } from "@/components/learner/focus/GuardInterceptCard";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
 import { Button } from "@/components/primitives/Button";
@@ -73,6 +76,13 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const [exiting, setExiting] = React.useState(false);
   const [chatPrefill, setChatPrefill] = React.useState<string | null>(null);
 
+  // AIVO Focus (board 1i): the SERVER's view of an active protected session
+  // for this learner. Absent data renders the shell exactly as before —
+  // the chip and the guard only appear while a session is genuinely active,
+  // and exit works again the moment policy releases the session.
+  const focusSession = useLearnerFocusSession(learnerId);
+  const [guardOpen, setGuardOpen] = React.useState(false);
+
   // ---- sound cues (SPECS §4) — optional by contract; muted runs fully playable
   const sound = useStageSound();
   const prevPhaseRef = React.useRef(view.phase);
@@ -124,8 +134,16 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   }, [stepIdForSweep, stopSweep]);
 
   // Save the partial session, then leave. Resume is offered within 7 days.
+  // While a protected Focus session is active, the exit paths (header back +
+  // break overlay "End & save") show the supportive guard card instead —
+  // completion and session end release normally, and the guard drops the
+  // moment the server session ends or its deadline passes.
   const handleExit = React.useCallback(async () => {
     if (exiting) return;
+    if (guardDecision(focusSession).block) {
+      setGuardOpen(true);
+      return;
+    }
     setExiting(true);
     try {
       await view.exitAndSave();
@@ -133,7 +151,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
       router.push("/learner/stages");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exiting, router, view.exitAndSave]);
+  }, [exiting, focusSession, router, view.exitAndSave]);
 
   // Voice-unavailable is reported once per session, however many speak steps.
   const voiceFallbackSentRef = React.useRef(false);
@@ -428,6 +446,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         exiting={exiting}
         soundMuted={sound.muted}
         onToggleSound={sound.toggle}
+        focusSession={focusSession}
       />
 
       <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-3 lg:px-6 lg:pt-5">
@@ -521,6 +540,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
       {view.onBreak && (
         <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} />
       )}
+
+      {/* Supportive blocked-navigation card — every in-shell exit path funnels
+          through handleExit, so this is the ONE card for all blocked targets. */}
+      <GuardInterceptCard open={guardOpen} onKeepGoing={() => setGuardOpen(false)} />
+
 
       {view.breakNudge && !view.onBreak && (
         <div

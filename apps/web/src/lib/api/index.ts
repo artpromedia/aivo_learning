@@ -50,7 +50,17 @@ import type {
   MainBrainFinding, FindingsReport, MasteryEvidenceRow, TaskCenter, DistrictAdaptiveDaily,
 } from "./main-brain";
 import { apiUrl, authHeaders } from "./wire/base";
-import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
+import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire, type FocusEntitlementWire } from "./wire/billing";
+import type {
+  FocusDeviceWire,
+  FocusPolicyWire,
+  FocusPairingWire,
+  FocusPairingMintWire,
+  FocusReleaseWire,
+  FocusRecoveryWire,
+  FocusSessionsWire,
+  LearnerFocusSessionWire,
+} from "./wire/focus";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
 import { adaptLearners, buildIep, adaptTeamMembers, type ParentDashboardWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
 
@@ -1302,6 +1312,23 @@ export const verifyApplePurchase = (
     { method: "POST", body: { tenantId: tid, planId, signedTransaction, ...(learnerId ? { learnerId } : {}) } },
     (w) => w,
     () => unavailable<AppleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "App Store verification is unavailable right now.", "AIVO-BILLING-503"));
+/**
+ * Verify a StoreKit purchase of the FOCUS ADD-ON for a specific learner.
+ * Add-ons are never plans — the server maps aivo.focus.monthly to the
+ * focus_addon_subscriptions domain and the base plan is untouched.
+ */
+export const verifyAppleAddonPurchase = (
+  tid: ID,
+  addOnId: "focus",
+  learnerId: ID,
+  signedTransaction: string,
+) =>
+  viaServiceWrite<AppleVerifyResult, AppleVerifyResult>(
+    "billing", "/api/billing/apple/verify",
+    { method: "POST", body: { tenantId: tid, addOnId, learnerId, signedTransaction } },
+    (w) => w,
+    () => unavailable<AppleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "App Store verification is unavailable right now.", "AIVO-BILLING-503"));
+
 /** Restore previously purchased StoreKit transactions (each verified + re-applied). */
 export const restoreApplePurchases = (tid: ID, signedTransactions: string[]) =>
   viaServiceWrite<AppleRestoreResult, AppleRestoreResult>(
@@ -1363,6 +1390,31 @@ export const verifyGooglePurchase = (
     },
     (w) => w,
     () => unavailable<GoogleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "Google Play verification is unavailable right now.", "AIVO-BILLING-503"));
+/**
+ * Verify a Play purchase of the FOCUS ADD-ON for a specific learner. The
+ * server verifies against the Play Developer API, writes the add-on
+ * subscription row, and acknowledges the purchase itself — never a plan.
+ */
+export const verifyGoogleAddonPurchase = (
+  tid: ID,
+  addOnId: "focus",
+  learnerId: ID,
+  purchaseToken: string,
+  productId: string,
+  termsAccepted?: boolean,
+) =>
+  viaServiceWrite<GoogleVerifyResult, GoogleVerifyResult>(
+    "billing", "/api/billing/google/verify",
+    {
+      method: "POST",
+      body: {
+        tenantId: tid, addOnId, learnerId, purchaseToken, productId,
+        ...(termsAccepted !== undefined ? { termsAccepted } : {}),
+      },
+    },
+    (w) => w,
+    () => unavailable<GoogleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "Google Play verification is unavailable right now.", "AIVO-BILLING-503"));
+
 /** Restore current Play purchases (max 25 tokens; each verified + re-applied server-side). */
 export const restoreGooglePurchases = (tid: ID, purchaseTokens: string[]) =>
   viaServiceWrite<GoogleRestoreResult, GoogleRestoreResult>(
@@ -1584,6 +1636,130 @@ async function localBffCheckout(body: {
     },
   };
 }
+
+// ---------- AIVO Focus add-on (per-learner; server truth only) ----------
+
+/**
+ * The learner's Focus entitlement resolution + origin-routed manage info.
+ * Guardian-scoped server read — this is what success screens re-read after
+ * checkout (the redirect itself never claims activation).
+ */
+export const getFocusEntitlement = (learnerId: ID): Promise<Result<FocusEntitlementWire>> =>
+  call<FocusEntitlementWire>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement`);
+
+/**
+ * Start a Stripe Checkout for the AIVO Focus add-on ($ from the canonical
+ * catalog; no trial). `termsAccepted` must be the parent's REAL click — the
+ * server rejects checkout without it. A live entitlement on another rail
+ * fails with ADDON_ALREADY_ACTIVE ("managed on <origin>"); activation only
+ * ever happens via the Stripe webhook → focus.addon.activated chain.
+ */
+export const startFocusAddonCheckout = async (
+  tenantId: ID,
+  args: { learnerId: ID; termsAccepted: boolean },
+): Promise<Result<{ checkoutUrl?: string }>> => {
+  const body = {
+    tenantId,
+    purchaseKind: "addon" as const,
+    addOnId: "focus" as const,
+    learnerId: args.learnerId,
+    termsAccepted: args.termsAccepted,
+  };
+  const viaBillingSvc = await viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
+    "billing", `/api/billing/checkout/session`,
+    { method: "POST", body },
+    (w) => ({ checkoutUrl: w.checkoutUrl }),
+    () => call<{ checkoutUrl?: string }>(`/api/billing/checkout/session`, { method: "POST", body: JSON.stringify(body) }));
+  if (viaBillingSvc.status === "success" && viaBillingSvc.data?.checkoutUrl) return viaBillingSvc;
+  const code = viaBillingSvc.status === "error" ? viaBillingSvc.error?.code : undefined;
+  if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
+    return call<{ checkoutUrl?: string }>(`/api/billing/checkout/session`, { method: "POST", body: JSON.stringify(body) });
+  }
+  return viaBillingSvc;
+};
+
+// Parent Focus routes live under /api/parent/learners/:learnerId/focus/*;
+// paths are spelled inline so the backend-parity auditor can resolve them.
+
+/** The learner's LINKED Focus devices (guardian-scoped; counts only, no secrets). */
+export const listFocusDevices = (learnerId: ID): Promise<Result<FocusDeviceWire[]>> =>
+  call<FocusDeviceWire[]>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices`);
+
+/**
+ * Remove a learner-device link. The SERVER ends any active Focus session
+ * safely first (doc 06) — the UI explains that, it never has to do it.
+ */
+export const removeFocusDevice = (learnerId: ID, deviceId: ID): Promise<Result<{ removed: boolean }>> =>
+  call<{ removed: boolean }>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices/${encodeURIComponent(deviceId)}`, { method: "DELETE" });
+
+/** The learner's parent Focus policy (safe defaults until first save). */
+export const getFocusPolicy = (learnerId: ID): Promise<Result<FocusPolicyWire>> =>
+  call<FocusPolicyWire>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/policy`);
+
+/** Upsert the parent Focus policy — applies to the NEXT session, never a running one. */
+export const updateFocusPolicy = (learnerId: ID, config: unknown): Promise<Result<FocusPolicyWire>> =>
+  call<FocusPolicyWire>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/policy`, { method: "PUT", body: JSON.stringify({ config }) });
+
+/** Pending + recent pairing codes/states for the learner (lazy expiry applied). */
+export const listFocusPairings = (learnerId: ID): Promise<Result<FocusPairingWire[]>> =>
+  call<FocusPairingWire[]>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/pairing`);
+
+/** Mint a single-use 10-minute pairing code (the QR carries the same value). */
+export const mintFocusPairingCode = (learnerId: ID): Promise<Result<FocusPairingMintWire>> =>
+  call<FocusPairingMintWire>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/pairing`, { method: "POST", body: JSON.stringify({}) });
+
+/**
+ * Parent confirmation gate (board 1d: NOTHING links without it), plus
+ * decline/revoke. A reassignment answers REASSIGN_CONFIRMATION_REQUIRED until
+ * the parent explicitly re-confirms with confirmReassign: true.
+ */
+export const resolveFocusPairing = (
+  learnerId: ID,
+  pairingId: ID,
+  action: "confirm" | "decline" | "revoke",
+  confirmReassign?: boolean,
+): Promise<Result<{ pairing?: FocusPairingWire; entitlementGranted?: boolean } | FocusPairingWire>> =>
+  call<{ pairing?: FocusPairingWire; entitlementGranted?: boolean } | FocusPairingWire>(
+    `/api/parent/learners/${encodeURIComponent(learnerId)}/focus/pairing/${encodeURIComponent(pairingId)}`,
+    {
+      method: "POST",
+      body: JSON.stringify({ action, ...(confirmReassign !== undefined ? { confirmReassign } : {}) }),
+    },
+  );
+
+/**
+ * Request a remote release for the device's active session. The response is
+ * only "requested" — "Released ✓" is TRUE only when a later read shows
+ * platform_release_verified/completed (device-acknowledged, natively verified).
+ */
+export const requestFocusRelease = (learnerId: ID, deviceId: ID): Promise<Result<FocusReleaseWire>> =>
+  call<FocusReleaseWire>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices/${encodeURIComponent(deviceId)}/release`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+
+/** The device's release commands, newest first (lazy timeout applied server-side). */
+export const listFocusReleases = (learnerId: ID, deviceId: ID): Promise<Result<FocusReleaseWire[]>> =>
+  call<FocusReleaseWire[]>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices/${encodeURIComponent(deviceId)}/release`);
+
+/** Mint the signed offline-recovery token (single-use, 10-min TTL; shown once). */
+export const issueFocusRecovery = (learnerId: ID, deviceId: ID): Promise<Result<FocusRecoveryWire>> =>
+  call<FocusRecoveryWire>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/devices/${encodeURIComponent(deviceId)}/recovery`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+
+/** Active Focus sessions (per linked device) + recent history for the learner. */
+export const listFocusSessions = (learnerId: ID): Promise<Result<FocusSessionsWire>> =>
+  call<FocusSessionsWire>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/sessions`);
+
+/**
+ * Learner-scoped lightweight read: the learner's active Focus session, if
+ * any. The web lesson shell renders its Focus chip / navigation guard from
+ * THIS server truth — never from local assumptions.
+ */
+export const getLearnerActiveFocusSession = (learnerId: ID): Promise<Result<LearnerFocusSessionWire>> =>
+  call<LearnerFocusSessionWire>(`/api/learn/focus/session?learnerId=${encodeURIComponent(learnerId)}`);
 
 // ---------- coupons (pilot access + promotions) ----------
 // billing-svc owns the coupon engine. Validation is a public endpoint (the BFF

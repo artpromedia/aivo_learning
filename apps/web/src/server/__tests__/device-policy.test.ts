@@ -13,7 +13,7 @@ import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import {
   PolicyConfig, DEFAULT_POLICY, policyChecksum, listPolicies, upsertPolicy,
   effectivePolicyFor, diffPoliciesForDevice, deviceFacingConfig,
-  authenticateDevice, hashEnrollToken,
+  authenticateDevice, hashEnrollToken, hashExitPasscode,
 } from "../services/devices/policy";
 import { scanDrift } from "../services/devices/mdm";
 
@@ -32,10 +32,14 @@ const device = async (serial = "AIVO-0x41a9") => {
 describe("PolicyConfig schema", () => {
   it("fills legacy-compatible defaults from an empty object", () => {
     expect(DEFAULT_POLICY.kiosk.mode).toBe("single_app");
-    expect(DEFAULT_POLICY.kiosk.allowedApps).toEqual(["com.aivo.pad.app"]);
+    // The real app package — the stale com.aivo.pad.app id is gone.
+    expect(DEFAULT_POLICY.kiosk.allowedApps).toEqual(["com.aivo.mobile"]);
     expect(DEFAULT_POLICY.lessonLock.unlockOn).toBe("lesson_complete");
     expect(DEFAULT_POLICY.limits.maxOfflineDays).toBe(7);
     expect(DEFAULT_POLICY.flags.restrictExternalLinks).toBe(true);
+    // Focus block (Phase 10): present with safe defaults, off until enabled.
+    expect(DEFAULT_POLICY.focus.enabled).toBe(false);
+    expect(DEFAULT_POLICY.focus.maxSessionMinutes).toBe(45);
   });
 
   it("rejects malformed study windows and passcodes", () => {
@@ -52,13 +56,21 @@ describe("PolicyConfig schema", () => {
 });
 
 describe("policy CRUD + versioning", () => {
-  it("update bumps the version and recomputes the checksum, audited", async () => {
+  it("update bumps the version and recomputes the checksum, audited; the passcode is write-only", async () => {
     const [before] = (await listPolicies(db, admin)).filter((p) => p.scope === "fleet");
+    // Admin reads never return the exit passcode (write-only secret).
+    expect(before.config.kiosk.exitPasscode).toBeNull();
     const next = PolicyConfig.parse({ ...before.config, lessonLock: { ...before.config.lessonLock, maxSessionMinutes: 30 } });
     const updated = await upsertPolicy(db, admin, "fleet", next);
     expect(updated.version).toBe(before.version + 1);
     expect(updated.checksum).not.toBe(before.checksum);
-    expect(updated.checksum).toBe(policyChecksum(next));
+    // The redacted round-trip PRESERVED the stored secret ("2468", seeded as
+    // legacy plaintext) and migrated it to a strong hash on write — so the
+    // stored checksum covers next + the hashed passcode.
+    const stored = { ...next, kiosk: { ...next.kiosk, exitPasscode: hashExitPasscode("2468") } };
+    expect(updated.checksum).toBe(policyChecksum(stored));
+    const { config: persisted } = await effectivePolicyFor(db, await device());
+    expect(persisted.kiosk.exitPasscode).toBe(hashExitPasscode("2468")); // plaintext never persists again
     const audit = await db.select().from(s.auditEvents).where(eq(s.auditEvents.action, "device_policy_update"));
     expect(audit.length).toBe(1);
   });
