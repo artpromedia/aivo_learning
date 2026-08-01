@@ -1529,6 +1529,21 @@
       "body": "أنت لم تفعل أي شيء خطأ.",
       "refresh": "تحقق مرة أخرى",
       "checking": "جارٍ التحقق…"
+    },
+    "focus": {
+      "chip": {
+        "on": "التركيز مفعّل 🎯",
+        "minutesLeft": "{minutes} دقيقة متبقية",
+        "a11y": "التركيز مفعّل، {tier}، متبقٍ {minutes} دقيقة"
+      },
+      "guard": {
+        "title": "شيء واحد في كل مرة 🎯",
+        "body": "لننهِ أولًا أو نسأل شخصًا بالغًا قبل مغادرة هذا النشاط.",
+        "keepGoing": "أكمل",
+        "askAdult": "اسأل شخصًا بالغًا",
+        "askAdultHint": "يمكن لشخص بالغ قريب مساعدتك على الإنهاء، أو إنهاء التركيز من تطبيق AIVO الخاص به."
+      },
+      "degraded": "توقف مساعد التركيز — درسك لا يزال محميًا."
     }
   },
   "parent": {
@@ -3283,6 +3298,328 @@
         "skip": "التخطي حاليًا",
         "continue": "متابعة",
         "continueBlocked": "أرسلوا نموذج الدعوة أو امسحوه أولًا"
+      }
+    },
+    "focus": {
+      "title": "مركز التركيز",
+      "subtitle": "تعلُّم AIVO بلا تشتيت — بصدق حول ما يستطيع كل جهاز فعله.",
+      "learnerSelector": "اختر متعلّمًا",
+      "emptyTitle": "لا يوجد متعلمون بعد",
+      "emptyBody": "أضف متعلّمًا لإعداد AIVO Focus على أجهزته.",
+      "entitlement": {
+        "title": "AIVO Focus",
+        "subtitle": "اشتراك Focus لـ{learner}",
+        "state": {
+          "not_purchased": "غير مُشترى",
+          "included_on_aivo_pad": "مضمَّن في Aivo Pad",
+          "active": "نشط",
+          "pending_purchase": "الشراء قيد التأكيد",
+          "restoring": "جارٍ استعادة الشراء…",
+          "restore_empty": "لم يُعثر على أي شراء",
+          "trial_not_applicable": "لا توجد فترة تجريبية",
+          "grace_period": "الدفع يحتاج إلى انتباهك — يبقى Focus مفعّلًا",
+          "billing_retry": "تتم إعادة محاولة الدفع — يبقى Focus مفعّلًا",
+          "play_account_hold": "الدفع معلَّق",
+          "canceling_at_period_end": "ينتهي بنهاية الفترة",
+          "expired": "انتهى",
+          "revoked": "أُلغي",
+          "refunded": "استُرد المبلغ",
+          "purchased_web": "تم الشراء عبر الويب",
+          "purchased_apple": "تم الشراء عبر Apple",
+          "purchased_google": "تم الشراء عبر Google",
+          "managed_by_another_origin": "يُدار على منصة أخرى",
+          "store_unavailable": "المتجر غير متاح",
+          "reconciliation_delayed": "جارٍ التأكيد مع المتجر…"
+        },
+        "stateBody": {
+          "not_purchased": "يُبقي AIVO Focus انتباه {learner} على النشاط — اشتراك واحد يغطي أجهزته الشخصية المرتبطة. لا يغيّر أبدًا المعلّمين أو المواد أو وقت التعلّم.",
+          "included_on_aivo_pad": "يتضمّن Aivo Pad ميزة AIVO Focus على الجهاز نفسه — لا شيء يُشترى لهذا الجهاز أبدًا.",
+          "active": "AIVO Focus نشط لـ{learner}.",
+          "pending_purchase": "يجري تأكيد عملية الشراء. تُفعَّل حماية Focus عندما تؤكد منصة الدفع — قد يستغرق ذلك لحظات.",
+          "restoring": "جارٍ البحث في المتجر عن شراء سابق لـ AIVO Focus…",
+          "restore_empty": "لم يُعثر على أي شراء لـ AIVO Focus في حساب المتجر هذا.",
+          "trial_not_applicable": "لا توجد فترة تجريبية لـ AIVO Focus — إنه إضافة شهرية بسيطة يمكنك إلغاؤها في أي وقت.",
+          "grace_period": "يحتاج الدفع إلى انتباهك — يبقى Focus مفعّلًا لـ{learner} أثناء معالجتك للأمر.",
+          "billing_retry": "نعيد محاولة الدفع — يبقى Focus مفعّلًا لـ{learner} في هذه الأثناء.",
+          "play_account_hold": "علّقت منصة الدفع هذا الاشتراك. يتوقف Focus مؤقتًا حتى يُحل الدفع هناك.",
+          "canceling_at_period_end": "يبقى AIVO Focus مفعّلًا حتى {date} ثم ينتهي. خطة تعلّم {learner} لا تتغير.",
+          "expired": "انتهى Focus على أجهزة {learner}. خطة التعلّم لا تتغير — يمكنك إعادة تفعيل Focus في أي وقت.",
+          "revoked": "أُلغي هذا الاشتراك من قِبل منصة الدفع. خطة تعلّم {learner} لا تتغير.",
+          "refunded": "استُرد مبلغ هذا الشراء، لذلك تم إيقاف Focus. خطة تعلّم {learner} لا تتغير.",
+          "purchased_web": "AIVO Focus نشط لـ{learner} — تم الشراء عبر الويب.",
+          "purchased_apple": "AIVO Focus نشط لـ{learner} — تم الشراء عبر App Store من Apple.",
+          "purchased_google": "AIVO Focus نشط لـ{learner} — تم الشراء عبر Google Play.",
+          "managed_by_another_origin": "AIVO Focus نشط لـ{learner} ويُدار على {origin}. للتغيير أو الإلغاء، استخدم تلك المنصة.",
+          "store_unavailable": "تعذّر الوصول إلى المتجر الآن. اشتراكك لم يتغير — حاول مجددًا بعد قليل.",
+          "reconciliation_delayed": "ما زلنا نؤكد هذا الاشتراك مع منصة الدفع. حماية Focus ليست مفعّلة بعد — لن تُحاسَب مرتين أبدًا."
+        },
+        "confirming": "جارٍ تأكيد الشراء… يُفعَّل Focus فور تأكيد منصة الدفع.",
+        "confirmSlow": "يستغرق التأكيد وقتًا أطول من المعتاد. دفعتك آمنة — يُفعَّل الاشتراك فور تأكيد المنصة.",
+        "checkAgain": "تحقّق مرة أخرى",
+        "checkoutCanceled": "أُلغيت عملية الدفع — لم تُحاسَب.",
+        "endsOn": "ينتهي في {date}",
+        "renewsOn": "يتجدد في {date}",
+        "manageWeb": "إدارة الاشتراك",
+        "manageStore": "الإدارة على {origin}",
+        "cancelIndependent": "إلغاء Focus لا يغيّر خطة التعلّم أبدًا — وإلغاء الخطة لا يلغي Focus أبدًا.",
+        "padIncludedNote": "يتضمّن Aivo Pad ميزة Focus على الجهاز — هذا الجهاز لا يُحاسَب أبدًا ولا يحتاج إلى شراء أو استعادة.",
+        "managedElsewhere": "يُدار هذا الاشتراك على {origin}. أدره أو ألغه هناك — لن نحاسبك مرة ثانية هنا أبدًا.",
+        "origin": {
+          "stripe": "الويب",
+          "apple": "App Store من Apple",
+          "google": "Google Play",
+          "contract": "عقد مؤسستك",
+          "device_included": "Aivo Pad"
+        },
+        "purchase": {
+          "title": "إضافة AIVO Focus",
+          "bullet1": "تعلُّم AIVO بلا تشتيت أثناء الدروس والواجبات والاختبارات",
+          "bullet2": "اشتراك واحد يغطي الأجهزة الشخصية المرتبطة لهذا المتعلّم",
+          "bullet3": "تختلف القدرات باختلاف الجهاز — يخبرك Focus دائمًا بصدق بما يستطيع كل جهاز فعله",
+          "bullet4": "لا فترة تجريبية. يمكنك الإلغاء في أي وقت وفق قواعد منصة الشراء",
+          "consent": "أوافق على خصم {price} من بطاقتي شهريًا حتى أُلغي الاشتراك.",
+          "starting": "جارٍ بدء الدفع…",
+          "cta": "الاشتراك عبر الويب",
+          "failed": "الدفع غير متاح الآن. حاول مجددًا أو تواصل مع الدعم."
+        }
+      },
+      "addonCard": {
+        "eyebrow": "إضافة",
+        "title": "AIVO Focus",
+        "blurb": "تعلُّم بلا تشتيت أثناء الجلسات المحمية — منفصل عن خطة التعلّم.",
+        "unavailable": "تعذّر تحميل حالة Focus الآن. خطتك أعلاه غير متأثرة.",
+        "openCenter": "فتح مركز التركيز",
+        "managedOn": "يُدار على {origin}.",
+        "cancelIndependence": "الشراء والإلغاء مستقلان عن خطة التعلّم — إلغاء أحدهما لا يلغي الآخر أبدًا.",
+        "noTrial": "بلا فترة تجريبية · الإلغاء في أي وقت"
+      },
+      "session": {
+        "title": "الآن",
+        "noneActive": "لا توجد جلسة Focus جارية لـ{learner} الآن.",
+        "claim": {
+          "deviceLocked": "الجهاز مقفل على AIVO",
+          "pinned": "مثبَّت على AIVO — يمكن لشخص بالغ الخروج بقفل هذا الجهاز نفسه",
+          "shields": "يحجب التطبيقات التي اخترتها",
+          "guardOnly": "يحمي Focus تطبيق AIVO نفسه — تبقى بقية تطبيقات الجهاز مفتوحة"
+        },
+        "timeLeft": "{minutes} دقيقة متبقية",
+        "meta": "{device} · {type} · بدأت {started}",
+        "unknownDevice": "جهاز مرتبط",
+        "degradedNote": "تعمل هذه الجلسة بحماية مخفَّضة — لم تتوفر حماية المنصة، لذا يحمي Focus Guard تطبيق AIVO نفسه.",
+        "type": {
+          "tutor_lesson": "درس مع معلّم",
+          "tutor_homework": "واجب مع معلّم",
+          "homework": "واجب",
+          "quiz": "اختبار قصير",
+          "baseline_assessment": "تقييم أساسي",
+          "assessment": "تقييم"
+        }
+      },
+      "release": {
+        "railLabel": "تقدّم فك القفل",
+        "step": {
+          "requested": "مطلوب",
+          "delivered": "أُرسل إلى الجهاز",
+          "device_acknowledged": "أكّده الجهاز",
+          "releasePending": "جارٍ التحقق من فك القفل",
+          "released": "فُك القفل ✓"
+        },
+        "status": {
+          "requested": "طُلب فك القفل — بانتظار استلام الجهاز.",
+          "delivered": "سُلّم إلى الجهاز — بانتظار تأكيده.",
+          "device_acknowledged": "أكّد الجهاز — يجري التحقق من فك القفل على الجهاز نفسه.",
+          "platform_release_verified": "فُك القفل ✓ — تحقق الجهاز من فك القفل.",
+          "completed": "فُك القفل ✓ — تحقق الجهاز من فك القفل.",
+          "timed_out": "لم يستجب الجهاز في الوقت المحدد، لذا لا يمكننا الجزم بفك القفل.",
+          "failed": "تعذّر على الجهاز التحقق من فك القفل."
+        },
+        "failedTitle": "لم يكتمل فك القفل عن بُعد",
+        "manualRecovery": "يمكنك المحاولة مجددًا، أو استخدام رمز استرداد على الجهاز، أو إنهاء الجلسة على الجهاز بتسجيل دخولك الشخصي.",
+        "lazyExpiryPromise": "إن لم ينجح شيء، يفك Focus قفله بنفسه دائمًا عند بلوغ الجلسة مدتها القصوى — لا يبقى أي جهاز مقفلًا.",
+        "retry": "إعادة محاولة فك القفل",
+        "requestCta": "فك قفل هذه الجلسة",
+        "requesting": "جارٍ الطلب…",
+        "requestFailed": "تعذّر إرسال طلب فك القفل. حاول مجددًا.",
+        "recoveryCta": "الحصول على رمز استرداد دون اتصال",
+        "recoveryMinting": "جارٍ إنشاء الرمز…",
+        "recoveryTitle": "رمز الاسترداد دون اتصال",
+        "recoveryBody": "أدخله أو امسحه على الجهاز لفك قفل الجلسة دون إنترنت. يعمل مرة واحدة وينتهي خلال {minutes} دقيقة (عند {expires}).",
+        "recoveryOnce": "يُعرض مرة واحدة فقط — لا نخزّن الرمز نفسه ولا نسجّله أبدًا.",
+        "recoveryFailed": "تعذّر إنشاء رمز الاسترداد. حاول مجددًا."
+      },
+      "devices": {
+        "title": "الأجهزة المرتبطة",
+        "count": "{count, plural, zero {لا أجهزة} one {جهاز واحد} two {جهازان} few {# أجهزة} many {# جهازًا} other {# جهاز}}",
+        "empty": "لا توجد أجهزة مرتبطة لـ{learner} بعد. اربط جهازًا أدناه لإعداد Focus.",
+        "lastSync": "آخر مزامنة",
+        "lastSession": "آخر جلسة",
+        "lastTest": "اختبار الحماية",
+        "never": "ليس بعد",
+        "testPassed": "نجح {when}",
+        "testFailed": "لم ينجح {when}",
+        "testNotRun": "لم يُجرَ بعد",
+        "padIncluded": "Aivo Pad — ميزة Focus مضمّنة في هذا الجهاز، ولا يُحاسَب أبدًا.",
+        "ios": {
+          "shieldCounts": "تم حجب {apps, plural, zero {لا تطبيقات} one {تطبيق واحد} two {تطبيقين} few {# تطبيقات} many {# تطبيقًا} other {# تطبيق}} و{categories, plural, zero {لا فئات} one {فئة واحدة} two {فئتين} few {# فئات} many {# فئة} other {# فئة}} و{websites, plural, zero {لا مواقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعًا} other {# موقع}}",
+          "authorization": "إذن «مدة استخدام الجهاز»",
+          "auth": {
+            "notDetermined": "لم يُعد بعد",
+            "approved_child": "موافَق عليه (حساب طفل)",
+            "approved_individual": "موافَق عليه (فردي)",
+            "denied": "غير مسموح",
+            "restricted": "مقيَّد"
+          },
+          "lastConfigured": "آخر إعداد {when}",
+          "privacyNote": "تبقى التطبيقات التي تختارها خاصة على هذا الجهاز — لا يرى AIVO سوى الأعداد، ولا يرى أسماء التطبيقات أبدًا."
+        },
+        "android": {
+          "locked": "مقفل على AIVO (قفل مُدار مُتحقق منه)",
+          "pinned": "مثبَّت على AIVO الآن",
+          "pinnedHonest": "تثبيت الشاشة مساعد قوي وليس قفلًا كاملًا — يمكن الخروج منه بإيماءة فتح قفل الجهاز نفسه.",
+          "pinningReady": "تثبيت الشاشة جاهز — يُؤكَّد في كل جلسة على الجهاز",
+          "managedOption": "حول خيار الجهاز المُدار",
+          "factoryResetWarning": "تحويل جهاز لوحي إلى جهاز مُدار بالكامل يتطلب إعادة ضبط المصنع — سيؤدي ذلك إلى مسح الجهاز، فاحرص على النسخ الاحتياطي أولًا. يتم الإعداد من شاشة التشغيل الأول للجهاز."
+        },
+        "details": "التفاصيل",
+        "remove": "إزالة",
+        "removedNote": "أُلغي ربط {device}. أُنهيت أي جلسة Focus جارية بأمان أولًا.",
+        "removeFailed": "تعذّرت إزالة الجهاز. حاول مجددًا.",
+        "removeTitle": "إزالة {device}؟",
+        "removeBody": "سيُلغى ربط الجهاز بـ{learner}. إذا كانت هناك جلسة Focus جارية، تُنهى بأمان أولًا — لا يبقى شيء مقفلًا. يمكنك ربط الجهاز مجددًا في أي وقت.",
+        "removeConfirm": "إزالة الجهاز",
+        "removeCancel": "الاحتفاظ بالجهاز",
+        "drawer": {
+          "reassignTitle": "إعادة الإسناد إلى متعلّم آخر",
+          "reassignBody": "لنقل هذا الجهاز إلى متعلّم آخر، ابدأ اقترانًا جديدًا من مركز التركيز الخاص بذلك المتعلّم وأكّد إعادة الإسناد — تُنهى أي جلسة جارية بأمان أولًا.",
+          "technicalTitle": "تفاصيل تقنية",
+          "deviceId": "معرّف الجهاز",
+          "setupState": "حالة الإعداد",
+          "managementMode": "وضع الإدارة",
+          "appVersion": "إصدار التطبيق",
+          "osVersion": "إصدار النظام",
+          "policyApplied": "السياسة المطبَّقة",
+          "linkedAt": "تاريخ الربط"
+        }
+      },
+      "pairing": {
+        "title": "ربط جهاز",
+        "subtitle": "ثبّت AIVO على جهاز {learner} ثم أدخل هذا الرمز هناك. لا يُربط شيء دون تأكيدك هنا.",
+        "mintCta": "إنشاء رمز اقتران",
+        "minting": "جارٍ الإنشاء…",
+        "mintedNote": "أُنشئ رمز الاقتران — أدخله على الجهاز.",
+        "codeIntro": "أدخل هذا الرمز على الجهاز",
+        "codeA11y": "رمز الاقتران {code}",
+        "expiresAt": "للاستخدام مرة واحدة — ينتهي عند {time}",
+        "ttl": "للاستخدام مرة واحدة — ينتهي خلال {minutes} دقيقة",
+        "qrEquivalent": "مسح رمز QR للاقتران على الجهاز يُدخل هذا الرمز نفسه.",
+        "waitingHint": "بانتظار اتصال الجهاز…",
+        "revokeCta": "إلغاء هذا الرمز",
+        "connectedTitle": "{device} يريد الارتباط",
+        "connectedMeta": "المنصة: {platform}. لا يتم الربط إلا إذا أكّدت.",
+        "platform": {
+          "aivoos": "Aivo Pad (AivoOS)",
+          "android": "Android",
+          "ios": "iPhone / iPad"
+        },
+        "reassignNotice": "هذا الجهاز مرتبط حاليًا بمتعلّم آخر. سيؤدي التأكيد إلى نقله — تُنهى أي جلسة Focus جارية بأمان أولًا.",
+        "reassignExplicit": "يرجى تأكيد إعادة الإسناد صراحةً — الجهاز مرتبط بمتعلّم آخر.",
+        "confirmCta": "تأكيد وربط",
+        "confirmReassignCta": "تأكيد إعادة الإسناد",
+        "confirming": "جارٍ التأكيد…",
+        "declineCta": "رفض",
+        "setupContinues": "تم الربط! يستمر الإعداد على الجهاز — سيظهر أعلاه بعد اكتمال اختبار الحماية.",
+        "confirmedNote": "تم ربط الجهاز. يستمر الإعداد على الجهاز.",
+        "codeOnly": "رمز الاقتران",
+        "state": {
+          "code_minted": "بانتظار الجهاز",
+          "waiting": "بانتظار الجهاز",
+          "device_connected": "يحتاج إلى تأكيدك",
+          "parent_confirmed": "مؤكَّد",
+          "entitlement_checked": "تم التحقق من الاشتراك",
+          "setup_pending": "الإعداد مستمر على الجهاز",
+          "setup_complete": "اكتمل الإعداد",
+          "declined": "مرفوض",
+          "expired_code": "انتهت صلاحية الرمز",
+          "denied": "تعذّر الربط",
+          "already_linked": "مرتبط بالفعل",
+          "duplicate_hardware": "الجهاز مسجَّل بالفعل",
+          "reassignment_pending": "إعادة الإسناد معلّقة",
+          "revoked": "أُلغي"
+        }
+      },
+      "policy": {
+        "title": "الجدول والحدود",
+        "subtitle": "قواعد Focus لجلسات {learner}. تسري التغييرات على الجلسة التالية — الجلسة الجارية تُكمل بالقواعد التي بدأت بها.",
+        "savedNote": "تم الحفظ. تسري هذه القواعد اعتبارًا من الجلسة التالية.",
+        "saveFailed": "تعذّر حفظ السياسة. حاول مجددًا.",
+        "enabled": "تفعيل Focus للجلسات المحمية",
+        "enabledHint": "عند الإيقاف، تجري الجلسات دون حماية Focus.",
+        "sessionTypes": "أنواع الجلسات المحمية",
+        "maxDuration": "المدة القصوى للجلسة (بالدقائق)",
+        "maxDurationRange": "بين {min} و{max} دقيقة. يفك Focus قفله بنفسه دائمًا عند بلوغ هذه المدة.",
+        "breaks": "فترات الاستراحة",
+        "breakCount": "عدد الاستراحات في الجلسة",
+        "breakMinutes": "دقائق كل استراحة",
+        "reduced": {
+          "title": "إذا لم تتوفر الحماية الكاملة",
+          "honest": "الحماية المخفَّضة تعني AIVO Focus Guard فقط: يحمي Focus تطبيق AIVO نفسه — تبقى بقية تطبيقات الجهاز مفتوحة.",
+          "never": "عدم التشغيل بحماية مخفَّضة أبدًا",
+          "neverHint": "تنتظر الجلسة حتى تجهز الحماية الكاملة للجهاز.",
+          "ask": "اسألني كل مرة",
+          "askHint": "توافق على الحماية المخفَّضة لكل جلسة على حدة؛ وتُسجَّل موافقتك على الجلسة.",
+          "allow": "السماح بالحماية المخفَّضة",
+          "allowHint": "يمكن أن تعمل الجلسات بـ Focus Guard فقط، وتصرّح بذلك دائمًا بصدق."
+        },
+        "pinning": "السماح بتثبيت الشاشة على Android",
+        "pinningHint": "التثبيت مساعد قوي وليس قفلًا كاملًا — يمكن لشخص بالغ الخروج بقفل الجهاز نفسه.",
+        "iosShields": "اشتراط حجب التطبيقات على iPhone / iPad",
+        "iosShieldsHint": "لا تصبح الجلسة جاهزة حتى تُحجب التطبيقات المختارة. يبقى اختيار التطبيقات على الجهاز.",
+        "releaseRoles": "من يمكنه فك قفل الجلسة",
+        "releaseRolesHint": "يعتمد فك القفل دائمًا على تسجيل دخول الشخص البالغ نفسه — لا يوجد رمز رئيسي مشترك.",
+        "role": {
+          "parent": "ولي الأمر",
+          "caregiver": "مقدّم الرعاية",
+          "teacher": "المعلّم",
+          "district_admin": "مشرف المدرسة / المنطقة التعليمية"
+        },
+        "schedule": "جدول Focus",
+        "scheduleHint": "متى يمكن أن تبدأ جلسات Focus. عدم وجود نوافذ يعني في أي وقت.",
+        "addWindow": "إضافة نافذة زمنية",
+        "removeWindow": "إزالة",
+        "days": "أيام الأسبوع",
+        "day": {
+          "sun": "ح",
+          "mon": "ن",
+          "tue": "ث",
+          "wed": "ر",
+          "thu": "خ",
+          "fri": "ج",
+          "sat": "س"
+        },
+        "from": "من",
+        "to": "إلى",
+        "save": "حفظ القواعد",
+        "saving": "جارٍ الحفظ…",
+        "nextSessionNote": "يسري على الجلسة التالية."
+      },
+      "history": {
+        "title": "نشاط Focus الأخير",
+        "empty": "لا توجد جلسات Focus لـ{learner} بعد.",
+        "unknownDevice": "جهاز مرتبط",
+        "outcome": {
+          "completed": "اكتملت",
+          "released": "فكّها شخص بالغ",
+          "overridden": "فكّها شخص بالغ",
+          "expired": "اكتمل الوقت"
+        }
+      },
+      "privacy": {
+        "title": "الأمان والخصوصية",
+        "iosCounts": "على iPhone وiPad، تبقى التطبيقات التي تختار حجبها خاصة على الجهاز — لا يرى AIVO سوى أعداد مثل «6 تطبيقات وفئتان محجوبتان»، ولا يرى الأسماء أبدًا.",
+        "neverBlocked": "لا يحجب Focus أبدًا المساعدة الطارئة أو الاستراحات أو القراءة بصوت عالٍ أو وسائل التواصل البديلة أو المسح بالمفاتيح — وتفعيلها لا يحتاج أبدًا إلى شخص بالغ.",
+        "identityRelease": "تُفك الجلسات بتسجيل دخول الشخص البالغ نفسه أو برمز استرداد لمرة واحدة — لا يوجد رمز رئيسي مشترك.",
+        "honestTiers": "كل وسم حماية يعكس قدرة حقيقية مُختبرة للجهاز. لا تظهر عبارة «الجهاز مقفل» إلا عندما يتحقق الجهاز نفسه من القفل.",
+        "noContentChange": "لا يغيّر Focus أبدًا المعلّمين أو المواد أو دقائق التعلّم أو أي شيء آخر في خطة التعلّم."
       }
     }
   },
@@ -8403,6 +8740,243 @@
           "expired": "منتهي الصلاحية"
         },
         "expires": "تنتهي صلاحيته {when}"
+      },
+      "focus": {
+        "kpi": {
+          "enrolled": "الأجهزة المسجّلة",
+          "checkedIn": "{pct}% اتصلت مؤخرًا",
+          "verified": "حماية مُتحقق منها",
+          "verifiedNote": "اجتازت اختبار الحماية",
+          "sessions": "جلسات Focus النشطة",
+          "sessionsNote": "جارية الآن",
+          "attention": "تحتاج إلى انتباه",
+          "attentionNote": "غير متصل · انحراف · قدرة"
+        },
+        "col": {
+          "device": "الجهاز",
+          "learner": "المتعلّم",
+          "platform": "المنصة",
+          "capability": "القدرة",
+          "entitlement": "استحقاق Focus",
+          "session": "جلسة Focus",
+          "policy": "السياسة",
+          "verifiedProtection": "آخر تحقق",
+          "versions": "الإصدارات",
+          "mdm": "MDM",
+          "command": "الأوامر",
+          "ota": "OTA",
+          "state": "الحالة"
+        },
+        "capability": {
+          "aivoos_verified": "AivoOS مُتحقق منه",
+          "managed_android_lock_task": "Android مُدار",
+          "android_screen_pinning": "تثبيت شاشة Android",
+          "ios_family_controls": "حجب «مدة الاستخدام» في iOS",
+          "ios_family_controls_guided_access": "حجب iOS + الوصول الموجَّه",
+          "ios_supervised_single_app": "وضع التطبيق الواحد في iOS",
+          "in_app_focus_only": "AIVO Focus Guard فقط",
+          "unavailable": "غير مدعوم"
+        },
+        "capabilityStatus": {
+          "setup_incomplete": "الإعداد غير مكتمل",
+          "permission_required": "إذن مطلوب",
+          "testing": "قيد الاختبار",
+          "verified": "مُتحقق منه",
+          "needs_attention": "يحتاج إلى انتباه",
+          "unsupported": "غير مدعوم"
+        },
+        "attentionReason": {
+          "drift": "انحراف السياسة",
+          "permission_lost": "فُقد الإذن",
+          "version": "إصدار قديم"
+        },
+        "platform": {
+          "aivoos": "AivoOS",
+          "android": "Android",
+          "ios": "iOS"
+        },
+        "managementMode": {
+          "aivo_pad": "Aivo Pad",
+          "android_device_owner": "مالك جهاز Android",
+          "android_unmanaged": "Android (غير مُدار)",
+          "ios_supervised": "iOS خاضع للإشراف",
+          "ios_unsupervised": "iOS (غير مُدار)"
+        },
+        "entitlement": {
+          "none": "لا شيء",
+          "device_included": "مضمَّن في Aivo Pad",
+          "contract": "عقد مؤسسي",
+          "stripe": "اشتراك ويب",
+          "apple": "اشتراك App Store",
+          "google": "اشتراك Google Play"
+        },
+        "session": {
+          "active": "في جلسة",
+          "none": "لا جلسة نشطة",
+          "deadline": "حتى {time}"
+        },
+        "policy": {
+          "version": "الإصدار {version}",
+          "drift": "انحراف",
+          "driftDetail": "طبّق الجهاز الإصدار {applied}؛ والحالي هو {current}",
+          "applied": "طُبّق الإصدار {version}",
+          "notReported": "لم يُبلَّغ بعد",
+          "none": "لا سياسة"
+        },
+        "test": {
+          "passed": "نجح",
+          "failed": "فشل",
+          "never": "لم يُتحقق منه قط"
+        },
+        "versions": {
+          "app": "التطبيق",
+          "os": "النظام",
+          "aivoos": "AivoOS",
+          "unknown": "لم يُبلَّغ"
+        },
+        "mdm": {
+          "none": "وكيل داخل التطبيق",
+          "jamf": "Jamf Pro",
+          "workspace_one": "Workspace ONE"
+        },
+        "commandState": {
+          "queued": "في قائمة الانتظار",
+          "dispatching": "جارٍ الإرسال",
+          "provider_accepted": "قبِله المزوّد",
+          "delivered": "سُلّم",
+          "device_acknowledged": "أكّده الجهاز",
+          "executing": "قيد التنفيذ",
+          "completed": "اكتمل",
+          "retrying": "إعادة المحاولة",
+          "timed_out": "انتهت المهلة",
+          "failed": "فشل",
+          "cancelled": "أُلغي"
+        },
+        "releaseState": {
+          "requested": "مطلوب",
+          "delivered": "سُلّم",
+          "device_acknowledged": "أكّده الجهاز",
+          "platform_release_verified": "تم التحقق من فك القفل",
+          "completed": "فُك القفل ✓",
+          "timed_out": "انتهت المهلة",
+          "failed": "فشل"
+        },
+        "releaseRole": {
+          "parent": "ولي الأمر",
+          "caregiver": "مقدّم الرعاية",
+          "teacher": "المعلّم",
+          "district_admin": "مشرف المنطقة التعليمية",
+          "platform_support": "دعم AIVO"
+        },
+        "command": {
+          "lock": "قفل",
+          "locate": "تحديد الموقع",
+          "wipe": "مسح",
+          "push_ota": "تحديث OTA",
+          "deploy_kiosk": "ملف تعريف الكشك",
+          "focus_release": "فك قفل Focus",
+          "focus_policy_refresh": "تحديث السياسة",
+          "focus_reverify": "إعادة التحقق من الحماية",
+          "focus_quarantine": "حجر",
+          "none": "لا أوامر بعد"
+        },
+        "ota": {
+          "ring": "الحلقة {ring}",
+          "updated": "تم تأكيد التثبيت",
+          "pending": "بانتظار تأكيد الجهاز"
+        },
+        "rings": {
+          "ring0": "الحلقة 0 · كناري",
+          "ring1": "الحلقة 1 · مبكر",
+          "ring2": "الحلقة 2 · واسع",
+          "progress": "{updated}/{total} · {pct}%"
+        },
+        "bridge": {
+          "jamf": "Jamf Pro",
+          "workspace_one": "Workspace ONE",
+          "agent": "وكيل الجهاز داخل التطبيق",
+          "notConfigured": "غير مهيأ",
+          "noCommands": "لم تُرسل أوامر",
+          "devices": "{count} جهاز",
+          "lastCommand": "آخر أمر {time}"
+        },
+        "status": {
+          "compliant": "متوافق",
+          "offline": "غير متصل",
+          "drift": "انحراف",
+          "locked": "مقفل",
+          "wiped": "ممسوح",
+          "offlineFor": "غير متصل · {hours} ساعة"
+        },
+        "quarantined": "محجور",
+        "revoked": "أُلغي التسجيل",
+        "linkedLearner": "معرّف المتعلّم المرتبط",
+        "legacyAssigned": "إسناد قديم (اسم العرض)",
+        "unassigned": "غير مُسند",
+        "drawer": {
+          "title": "{name} — التفاصيل",
+          "open": "فتح تفاصيل الجهاز",
+          "technical": "المعرّفات التقنية",
+          "deviceId": "معرّف الجهاز",
+          "serial": "الرقم التسلسلي",
+          "managementMode": "وضع الإدارة",
+          "entitlementSource": "مصدر الاستحقاق",
+          "policyChecksum": "السياسة الحالية",
+          "appliedChecksum": "السياسة المطبَّقة",
+          "lastSeen": "آخر ظهور",
+          "lastHeartbeat": "آخر نبضة",
+          "never": "أبدًا",
+          "recovery": "الاسترداد والحجر",
+          "notQuarantined": "غير محجور",
+          "commands": "الخط الزمني للأوامر",
+          "releases": "أوامر فك القفل",
+          "noReleases": "لا أوامر فك قفل",
+          "acked": "أُكّد {time}",
+          "verifiedNative": "تُحقق منه محليًا {time}"
+        },
+        "policyFocus": {
+          "title": "AIVO Focus",
+          "enabled": "تفعيل Focus على أجهزة المؤسسة",
+          "enabledHint": "تُفعِّل الجلسات المحمية Focus وفق هذه السياسة؛ والحفظ يرفع الإصدار الذي تسحبه الأجهزة في المزامنة التالية.",
+          "protectedTypes": "أنواع الجلسات المحمية",
+          "requiredCapability": "القدرة المطلوبة",
+          "reducedProtection": "الحماية المخفَّضة",
+          "reducedNever": "عدم السماح أبدًا",
+          "reducedAsk": "سؤال ولي الأمر/شخص بالغ",
+          "reducedAllow": "السماح",
+          "maxSessionMinutes": "الحد الأقصى لدقائق الجلسة",
+          "maxSessionMinutesHint": "5–120. يفك الجهاز قفله بنفسه بعد ذلك حتى دون اتصال.",
+          "breakCount": "الاستراحات",
+          "breakMinutes": "دقائق الاستراحة",
+          "releaseRoles": "من يمكنه فك القفل",
+          "screenPinningAllowed": "السماح بتثبيت شاشة Android",
+          "iosShieldsRequired": "اشتراط حجب «مدة الاستخدام» في iOS",
+          "minAppVersion": "أدنى إصدار للتطبيق",
+          "minAivoosVersion": "أدنى إصدار لـ AivoOS",
+          "a11yNote": "سماحات إمكانية الوصول إضافية فقط: لا يمكن لأي تعديل على السياسة إزالة دعم الطوارئ أو الاستراحة أو التواصل البديل أو المسح بالمفاتيح."
+        },
+        "sessionType": {
+          "tutor_lesson": "درس مع معلّم",
+          "tutor_homework": "واجب مع معلّم",
+          "homework": "واجب",
+          "quiz": "اختبار قصير",
+          "baseline_assessment": "تقييم أساسي",
+          "assessment": "تقييم"
+        },
+        "preview": {
+          "title": "معاينة السياسة السارية",
+          "fleetGoverns": "الأجهزة بدون سياسة مجموعة تسحب الافتراضي الخاص بالأسطول في المزامنة التالية.",
+          "poolGoverns": "أجهزة {scope} تسحب سياسة المجموعة هذه في المزامنة التالية (المجموعة تتقدم على الأسطول).",
+          "fleetFallback": "لا توجد سياسة محفوظة لـ{scope} بعد — تسحب أجهزتها الافتراضي الخاص بالأسطول.",
+          "version": "الإصدار المحفوظ",
+          "on": "مفعّل",
+          "off": "متوقف",
+          "reduced": {
+            "never": "أبدًا",
+            "ask": "سؤال",
+            "allow": "سماح"
+          }
+        }
       }
     },
     "impersonation": {
@@ -12309,6 +12883,22 @@
         "finishedBody": "أنجزت {done} من {total} مسائل.",
         "leaveGuard": "محادثة واجبك ما زالت مفتوحة — المغادرة الآن ستغلقها.",
         "xp": "+{xp} XP"
+      },
+      "parentFocus": {
+        "storePrice": "{price} شهريًا لكل متعلّم — تُحصَّل عبر متجر التطبيقات لديك",
+        "priceLoading": "جارٍ تحميل سعر المتجر…",
+        "purchaseCta": "الاشتراك عبر متجر التطبيقات",
+        "purchasing": "جارٍ فتح متجر التطبيقات…",
+        "restoreCta": "استعادة الشراء",
+        "restoring": "جارٍ التحقق من متجر التطبيقات…",
+        "manageOnWeb": "الإدارة عبر الويب",
+        "purchaseFailed": "تعذّر إتمام الشراء. لم تُحاسَب ما لم يُظهر متجر التطبيقات خلاف ذلك.",
+        "verifyFailed": "لم نتمكن بعد من تأكيد الشراء مع خادمنا. شراؤك من المتجر آمن — استعده عند عودة الاتصال.",
+        "restoreFailed": "تعذّر إتمام الاستعادة. حاول مجددًا.",
+        "pendingStore": "ما زال متجر التطبيقات يُكمل هذا الشراء. يُفعَّل Focus فور تأكيده.",
+        "activated": "تم تفعيل AIVO Focus لـ{learner} 🎉",
+        "restored": "تمت الاستعادة — AIVO Focus مفعّل لـ{learner}.",
+        "storeUnavailable": "الشراء غير متاح على هذا الجهاز. يمكنك الاشتراك من مركز التركيز على الويب."
       }
     },
     "roleName": {
@@ -15007,5 +15597,26 @@
       },
       "fallbackReason": "رمز السبب: {reason}"
     }
+  },
+  "focus": {
+    "capability": {
+      "aivoos_verified": "AivoOS مُتحقق منه",
+      "managed_android_lock_task": "Android مُدار",
+      "android_screen_pinning": "تثبيت شاشة Android",
+      "ios_family_controls": "حجب «مدة الاستخدام» في iOS",
+      "ios_family_controls_guided_access": "حجب «مدة الاستخدام» في iOS + الوصول الموجَّه",
+      "ios_supervised_single_app": "وضع التطبيق الواحد في iOS (خاضع للإشراف)",
+      "in_app_focus_only": "AIVO Focus Guard فقط",
+      "unavailable": "غير مدعوم"
+    },
+    "capabilityStatus": {
+      "setup_incomplete": "الإعداد غير مكتمل",
+      "permission_required": "إذن مطلوب",
+      "testing": "قيد الاختبار…",
+      "verified": "مُتحقق منه",
+      "needs_attention": "يحتاج إلى انتباه",
+      "unsupported": "غير مدعوم"
+    },
+    "tierDots": "قوة الحماية {filled} من {total}"
   }
 }

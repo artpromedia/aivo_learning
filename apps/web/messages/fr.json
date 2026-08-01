@@ -1529,6 +1529,21 @@
       "body": "Tu n'as rien fait de mal.",
       "refresh": "Vérifier à nouveau",
       "checking": "Vérification…"
+    },
+    "focus": {
+      "chip": {
+        "on": "Focus est activé 🎯",
+        "minutesLeft": "{minutes} min restantes",
+        "a11y": "Focus activé, {tier}, il reste {minutes} minutes"
+      },
+      "guard": {
+        "title": "Une chose à la fois 🎯",
+        "body": "Finissons d'abord, ou demandons à un adulte avant de quitter cette activité.",
+        "keepGoing": "Continuer",
+        "askAdult": "Demander à un adulte",
+        "askAdultHint": "Un adulte à proximité peut t'aider à finir, ou arrêter Focus depuis sa propre app AIVO."
+      },
+      "degraded": "L'assistant de concentration s'est arrêté — ta leçon est toujours protégée."
     }
   },
   "parent": {
@@ -3283,6 +3298,328 @@
         "skip": "Passer pour l'instant",
         "continue": "Continuer",
         "continueBlocked": "Envoyez ou effacez d'abord le formulaire d'invitation"
+      }
+    },
+    "focus": {
+      "title": "Centre Focus",
+      "subtitle": "Un apprentissage AIVO sans distraction — honnête sur ce que chaque appareil peut faire.",
+      "learnerSelector": "Choisissez un apprenant",
+      "emptyTitle": "Pas encore d'apprenant",
+      "emptyBody": "Ajoutez un apprenant pour configurer AIVO Focus sur ses appareils.",
+      "entitlement": {
+        "title": "AIVO Focus",
+        "subtitle": "Abonnement Focus pour {learner}",
+        "state": {
+          "not_purchased": "Non acheté",
+          "included_on_aivo_pad": "Inclus avec l'Aivo Pad",
+          "active": "Actif",
+          "pending_purchase": "Achat en attente",
+          "restoring": "Restauration de l'achat…",
+          "restore_empty": "Aucun achat trouvé",
+          "trial_not_applicable": "Pas d'essai gratuit",
+          "grace_period": "Le paiement demande votre attention — Focus reste actif",
+          "billing_retry": "Nouvelle tentative de paiement — Focus reste actif",
+          "play_account_hold": "Paiement suspendu",
+          "canceling_at_period_end": "Se termine à la fin de la période",
+          "expired": "Terminé",
+          "revoked": "Révoqué",
+          "refunded": "Remboursé",
+          "purchased_web": "Acheté sur le web",
+          "purchased_apple": "Acheté sur Apple",
+          "purchased_google": "Acheté sur Google",
+          "managed_by_another_origin": "Géré sur une autre plateforme",
+          "store_unavailable": "Boutique indisponible",
+          "reconciliation_delayed": "Confirmation auprès de la boutique…"
+        },
+        "stateBody": {
+          "not_purchased": "AIVO Focus garde l'attention de {learner} sur l'activité — un seul abonnement couvre ses appareils personnels liés. Il ne change jamais les tuteurs, les matières ni le temps d'apprentissage.",
+          "included_on_aivo_pad": "L'Aivo Pad inclut AIVO Focus sur le Pad lui-même — rien à acheter pour cet appareil, jamais.",
+          "active": "AIVO Focus est actif pour {learner}.",
+          "pending_purchase": "Votre achat est en cours de confirmation. La protection Focus s'active dès que la plateforme de paiement confirme — cela peut prendre un instant.",
+          "restoring": "Recherche d'un achat AIVO Focus existant dans la boutique…",
+          "restore_empty": "Aucun achat AIVO Focus n'a été trouvé sur ce compte de la boutique.",
+          "trial_not_applicable": "AIVO Focus n'a pas d'essai gratuit — c'est un simple supplément mensuel que vous pouvez annuler à tout moment.",
+          "grace_period": "Votre paiement demande votre attention — Focus reste actif pour {learner} pendant que vous le réglez.",
+          "billing_retry": "Nous retentons votre paiement — Focus reste actif pour {learner} en attendant.",
+          "play_account_hold": "La plateforme de paiement a suspendu cet abonnement. Focus est en pause jusqu'à ce que le paiement y soit réglé.",
+          "canceling_at_period_end": "AIVO Focus reste actif jusqu'au {date}, puis se termine. Le plan d'apprentissage de {learner} ne change pas.",
+          "expired": "Focus est terminé sur les appareils de {learner}. Son plan d'apprentissage ne change pas — vous pouvez réactiver Focus à tout moment.",
+          "revoked": "Cet abonnement Focus a été révoqué par la plateforme de paiement. Le plan d'apprentissage de {learner} ne change pas.",
+          "refunded": "Cet achat Focus a été remboursé, Focus est donc désactivé. Le plan d'apprentissage de {learner} ne change pas.",
+          "purchased_web": "AIVO Focus est actif pour {learner} — acheté sur le web.",
+          "purchased_apple": "AIVO Focus est actif pour {learner} — acheté sur l'App Store d'Apple.",
+          "purchased_google": "AIVO Focus est actif pour {learner} — acheté sur Google Play.",
+          "managed_by_another_origin": "AIVO Focus est actif pour {learner} et géré sur {origin}. Pour le modifier ou l'annuler, utilisez cette plateforme.",
+          "store_unavailable": "La boutique est injoignable pour le moment. Votre abonnement ne change pas — réessayez dans un instant.",
+          "reconciliation_delayed": "Nous confirmons encore cet abonnement auprès de la plateforme de paiement. La protection Focus n'est pas encore active — cela ne vous facture jamais deux fois."
+        },
+        "confirming": "Confirmation de votre achat… Focus s'active dès que la plateforme de paiement confirme.",
+        "confirmSlow": "La confirmation prend plus de temps que d'habitude. Votre paiement est en sécurité — l'abonnement s'active dès que la plateforme le confirme.",
+        "checkAgain": "Vérifier à nouveau",
+        "checkoutCanceled": "Le paiement a été annulé — vous n'avez pas été débité.",
+        "endsOn": "Se termine le {date}",
+        "renewsOn": "Se renouvelle le {date}",
+        "manageWeb": "Gérer l'abonnement",
+        "manageStore": "Gérer sur {origin}",
+        "cancelIndependent": "Annuler Focus ne change jamais le plan d'apprentissage — et annuler le plan n'annule jamais Focus.",
+        "padIncludedNote": "L'Aivo Pad inclut Focus sur le Pad — cet appareil n'est jamais facturé et n'a jamais besoin d'achat ni de restauration.",
+        "managedElsewhere": "Cet abonnement est géré sur {origin}. Gérez-le ou annulez-le là-bas — nous ne vous facturerons jamais une seconde fois ici.",
+        "origin": {
+          "stripe": "le web",
+          "apple": "l'App Store d'Apple",
+          "google": "Google Play",
+          "contract": "le contrat de votre organisation",
+          "device_included": "Aivo Pad"
+        },
+        "purchase": {
+          "title": "Ajouter AIVO Focus",
+          "bullet1": "Un apprentissage AIVO sans distraction pendant les leçons, les devoirs et les quiz",
+          "bullet2": "Un seul abonnement couvre les appareils personnels liés de cet apprenant",
+          "bullet3": "Les capacités varient selon l'appareil — Focus est toujours honnête sur ce que chacun peut faire",
+          "bullet4": "Pas d'essai gratuit. Annulez à tout moment selon les règles de votre plateforme d'achat",
+          "consent": "J'accepte que ma carte soit débitée de {price} chaque mois jusqu'à mon annulation.",
+          "starting": "Ouverture du paiement…",
+          "cta": "S'abonner sur le web",
+          "failed": "Le paiement est indisponible pour le moment. Réessayez ou contactez l'assistance."
+        }
+      },
+      "addonCard": {
+        "eyebrow": "Supplément",
+        "title": "AIVO Focus",
+        "blurb": "Un apprentissage sans distraction pendant les sessions protégées — indépendant du plan d'apprentissage.",
+        "unavailable": "Le statut de Focus ne peut pas être chargé pour le moment. Votre plan ci-dessus n'est pas concerné.",
+        "openCenter": "Ouvrir le Centre Focus",
+        "managedOn": "Géré sur {origin}.",
+        "cancelIndependence": "L'achat et l'annulation sont indépendants du plan d'apprentissage — annuler l'un n'annule jamais l'autre.",
+        "noTrial": "sans essai · annulable à tout moment"
+      },
+      "session": {
+        "title": "En ce moment",
+        "noneActive": "Aucune session Focus n'est en cours pour {learner} en ce moment.",
+        "claim": {
+          "deviceLocked": "Appareil verrouillé sur AIVO",
+          "pinned": "Épinglé sur AIVO — un adulte peut quitter avec le déverrouillage de cet appareil",
+          "shields": "Protège les apps que vous avez choisies",
+          "guardOnly": "Focus protège AIVO lui-même — les autres apps de cet appareil restent ouvertes"
+        },
+        "timeLeft": "{minutes} min restantes",
+        "meta": "{device} · {type} · commencé {started}",
+        "unknownDevice": "Appareil lié",
+        "degradedNote": "Cette session fonctionne avec une protection réduite — la protection de la plateforme n'était pas disponible, le Focus Guard protège donc AIVO lui-même.",
+        "type": {
+          "tutor_lesson": "Leçon avec tuteur",
+          "tutor_homework": "Devoirs avec tuteur",
+          "homework": "Devoirs",
+          "quiz": "Quiz",
+          "baseline_assessment": "Évaluation initiale",
+          "assessment": "Évaluation"
+        }
+      },
+      "release": {
+        "railLabel": "Progression du déverrouillage",
+        "step": {
+          "requested": "Demandé",
+          "delivered": "Envoyé à l'appareil",
+          "device_acknowledged": "Reçu par l'appareil",
+          "releasePending": "Vérification du déverrouillage",
+          "released": "Déverrouillé ✓"
+        },
+        "status": {
+          "requested": "Déverrouillage demandé — en attente de réception par l'appareil.",
+          "delivered": "Transmis à l'appareil — en attente de sa confirmation.",
+          "device_acknowledged": "L'appareil a confirmé — vérification du déverrouillage sur l'appareil lui-même.",
+          "platform_release_verified": "Déverrouillé ✓ — l'appareil a vérifié le déverrouillage.",
+          "completed": "Déverrouillé ✓ — l'appareil a vérifié le déverrouillage.",
+          "timed_out": "L'appareil n'a pas répondu à temps, nous ne pouvons donc pas affirmer qu'il est déverrouillé.",
+          "failed": "L'appareil n'a pas pu vérifier le déverrouillage."
+        },
+        "failedTitle": "Le déverrouillage à distance n'a pas abouti",
+        "manualRecovery": "Vous pouvez réessayer, utiliser un code de récupération sur l'appareil, ou terminer la session sur l'appareil avec votre propre connexion.",
+        "lazyExpiryPromise": "Si rien ne fonctionne, Focus se libère toujours de lui-même quand la session atteint sa durée maximale — aucun appareil ne reste verrouillé.",
+        "retry": "Réessayer le déverrouillage",
+        "requestCta": "Déverrouiller cette session",
+        "requesting": "Demande en cours…",
+        "requestFailed": "La demande de déverrouillage n'a pas pu être envoyée. Réessayez.",
+        "recoveryCta": "Obtenir un code de récupération hors ligne",
+        "recoveryMinting": "Création du code…",
+        "recoveryTitle": "Code de récupération hors ligne",
+        "recoveryBody": "Saisissez-le ou scannez-le sur l'appareil pour libérer la session sans internet. Il fonctionne une seule fois et expire dans {minutes} minutes (à {expires}).",
+        "recoveryOnce": "Affiché une seule fois — nous ne stockons ni ne journalisons jamais le code lui-même.",
+        "recoveryFailed": "Le code de récupération n'a pas pu être créé. Réessayez."
+      },
+      "devices": {
+        "title": "Appareils liés",
+        "count": "{count, plural, one {# appareil} other {# appareils}}",
+        "empty": "Aucun appareil n'est encore lié pour {learner}. Liez-en un ci-dessous pour configurer Focus.",
+        "lastSync": "Dernière synchronisation",
+        "lastSession": "Dernière session",
+        "lastTest": "Test de protection",
+        "never": "Pas encore",
+        "testPassed": "Réussi {when}",
+        "testFailed": "Échoué {when}",
+        "testNotRun": "Pas encore effectué",
+        "padIncluded": "Aivo Pad — Focus est inclus sur cet appareil. Il n'est jamais facturé.",
+        "ios": {
+          "shieldCounts": "{apps, plural, one {# app} other {# apps}}, {categories, plural, one {# catégorie} other {# catégories}} et {websites, plural, one {# site web} other {# sites web}} protégés",
+          "authorization": "Autorisation Temps d'écran",
+          "auth": {
+            "notDetermined": "Pas encore configuré",
+            "approved_child": "Approuvé (compte enfant)",
+            "approved_individual": "Approuvé (individuel)",
+            "denied": "Non autorisé",
+            "restricted": "Restreint"
+          },
+          "lastConfigured": "dernière configuration {when}",
+          "privacyNote": "Les apps que vous choisissez restent privées sur cet appareil — AIVO ne voit que les nombres, jamais les noms des apps."
+        },
+        "android": {
+          "locked": "Verrouillé sur AIVO (verrouillage géré vérifié)",
+          "pinned": "Épinglé sur AIVO en ce moment",
+          "pinnedHonest": "L'épinglage d'écran est une aide solide, pas un verrouillage complet — on peut en sortir avec le geste de déverrouillage de l'appareil.",
+          "pinningReady": "Épinglage d'écran prêt — confirmé à chaque session sur l'appareil",
+          "managedOption": "À propos de l'option appareil géré",
+          "factoryResetWarning": "Transformer une tablette en appareil entièrement géré nécessite une réinitialisation d'usine — cela efface la tablette, sauvegardez-la d'abord. La configuration se fait depuis l'écran de premier démarrage de l'appareil."
+        },
+        "details": "Détails",
+        "remove": "Retirer",
+        "removedNote": "{device} a été délié. Toute session Focus en cours a d'abord été terminée en toute sécurité.",
+        "removeFailed": "L'appareil n'a pas pu être retiré. Réessayez.",
+        "removeTitle": "Retirer {device} ?",
+        "removeBody": "L'appareil sera délié de {learner}. Si une session Focus est en cours, elle est d'abord terminée en toute sécurité — rien ne reste verrouillé. Vous pouvez relier l'appareil à tout moment.",
+        "removeConfirm": "Retirer l'appareil",
+        "removeCancel": "Garder l'appareil",
+        "drawer": {
+          "reassignTitle": "Réattribuer à un autre apprenant",
+          "reassignBody": "Pour déplacer cet appareil vers un autre apprenant, lancez un nouveau jumelage depuis le Centre Focus de cet apprenant et confirmez la réattribution — toute session en cours est d'abord terminée en toute sécurité.",
+          "technicalTitle": "Détails techniques",
+          "deviceId": "ID de l'appareil",
+          "setupState": "État de configuration",
+          "managementMode": "Mode de gestion",
+          "appVersion": "Version de l'app",
+          "osVersion": "Version du système",
+          "policyApplied": "Règle appliquée",
+          "linkedAt": "Lié"
+        }
+      },
+      "pairing": {
+        "title": "Lier un appareil",
+        "subtitle": "Installez AIVO sur l'appareil de {learner}, puis saisissez ce code dessus. Rien ne se lie sans votre confirmation ici.",
+        "mintCta": "Créer un code de jumelage",
+        "minting": "Création…",
+        "mintedNote": "Code de jumelage créé — saisissez-le sur l'appareil.",
+        "codeIntro": "Saisissez ce code sur l'appareil",
+        "codeA11y": "Code de jumelage {code}",
+        "expiresAt": "Usage unique — expire à {time}",
+        "ttl": "Usage unique — expire dans {minutes} minutes",
+        "qrEquivalent": "Scanner le QR de jumelage sur l'appareil saisit ce même code.",
+        "waitingHint": "En attente de la connexion de l'appareil…",
+        "revokeCta": "Annuler ce code",
+        "connectedTitle": "{device} veut se lier",
+        "connectedMeta": "Plateforme : {platform}. La liaison n'a lieu que si vous la confirmez.",
+        "platform": {
+          "aivoos": "Aivo Pad (AivoOS)",
+          "android": "Android",
+          "ios": "iPhone / iPad"
+        },
+        "reassignNotice": "Cet appareil est actuellement lié à un autre apprenant. Confirmer le déplacera — toute session Focus en cours se termine d'abord en toute sécurité.",
+        "reassignExplicit": "Veuillez confirmer explicitement la réattribution — l'appareil est lié à un autre apprenant.",
+        "confirmCta": "Confirmer et lier",
+        "confirmReassignCta": "Confirmer la réattribution",
+        "confirming": "Confirmation…",
+        "declineCta": "Refuser",
+        "setupContinues": "Lié ! La configuration continue sur l'appareil — il apparaîtra ci-dessus une fois son test de protection terminé.",
+        "confirmedNote": "Appareil lié. La configuration continue sur l'appareil.",
+        "codeOnly": "Code de jumelage",
+        "state": {
+          "code_minted": "En attente de l'appareil",
+          "waiting": "En attente de l'appareil",
+          "device_connected": "Votre confirmation est requise",
+          "parent_confirmed": "Confirmé",
+          "entitlement_checked": "Abonnement vérifié",
+          "setup_pending": "Configuration en cours sur l'appareil",
+          "setup_complete": "Configuration terminée",
+          "declined": "Refusé",
+          "expired_code": "Code expiré",
+          "denied": "Liaison impossible",
+          "already_linked": "Déjà lié",
+          "duplicate_hardware": "Appareil déjà enregistré",
+          "reassignment_pending": "Réattribution en attente",
+          "revoked": "Annulé"
+        }
+      },
+      "policy": {
+        "title": "Horaires et limites",
+        "subtitle": "Règles Focus pour les sessions de {learner}. Les changements s'appliquent à la prochaine session — une session en cours se termine avec les règles avec lesquelles elle a commencé.",
+        "savedNote": "Enregistré. Ces règles s'appliquent à partir de la prochaine session.",
+        "saveFailed": "La règle n'a pas pu être enregistrée. Réessayez.",
+        "enabled": "Activer Focus pour les sessions protégées",
+        "enabledHint": "Si désactivé, les sessions se déroulent sans la protection Focus.",
+        "sessionTypes": "Types de session protégés",
+        "maxDuration": "Durée maximale de session (minutes)",
+        "maxDurationRange": "Entre {min} et {max} minutes. Focus se libère toujours de lui-même quand cette durée est atteinte.",
+        "breaks": "Pauses",
+        "breakCount": "Pauses par session",
+        "breakMinutes": "Minutes par pause",
+        "reduced": {
+          "title": "Si la protection complète n'est pas disponible",
+          "honest": "Protection réduite signifie AIVO Focus Guard seul : Focus protège AIVO lui-même — les autres apps de l'appareil restent ouvertes.",
+          "never": "Ne jamais fonctionner en protection réduite",
+          "neverHint": "La session attend que la protection complète de l'appareil soit prête.",
+          "ask": "Me demander à chaque fois",
+          "askHint": "Vous approuvez la protection réduite session par session ; votre accord est enregistré sur la session.",
+          "allow": "Autoriser la protection réduite",
+          "allowHint": "Les sessions peuvent fonctionner avec le Focus Guard seul, et elles le disent toujours honnêtement."
+        },
+        "pinning": "Autoriser l'épinglage d'écran sur Android",
+        "pinningHint": "L'épinglage est une aide solide, pas un verrouillage complet — un adulte peut en sortir avec le déverrouillage de l'appareil.",
+        "iosShields": "Exiger les boucliers d'apps sur iPhone / iPad",
+        "iosShieldsHint": "La session n'est pas prête tant que les apps choisies ne sont pas protégées. Le choix des apps reste sur l'appareil.",
+        "releaseRoles": "Qui peut déverrouiller une session",
+        "releaseRolesHint": "Les déverrouillages utilisent toujours la connexion de l'adulte lui-même — il n'existe pas de code maître partagé.",
+        "role": {
+          "parent": "Parent",
+          "caregiver": "Aidant·e",
+          "teacher": "Enseignant·e",
+          "district_admin": "Admin scolaire / de district"
+        },
+        "schedule": "Horaires de Focus",
+        "scheduleHint": "Quand les sessions Focus peuvent démarrer. Aucune plage signifie à tout moment.",
+        "addWindow": "Ajouter une plage horaire",
+        "removeWindow": "Retirer",
+        "days": "Jours de la semaine",
+        "day": {
+          "sun": "D",
+          "mon": "L",
+          "tue": "M",
+          "wed": "M",
+          "thu": "J",
+          "fri": "V",
+          "sat": "S"
+        },
+        "from": "De",
+        "to": "À",
+        "save": "Enregistrer les règles",
+        "saving": "Enregistrement…",
+        "nextSessionNote": "S'applique à la prochaine session."
+      },
+      "history": {
+        "title": "Activité Focus récente",
+        "empty": "Pas encore de session Focus pour {learner}.",
+        "unknownDevice": "Appareil lié",
+        "outcome": {
+          "completed": "Terminée",
+          "released": "Déverrouillée par un adulte",
+          "overridden": "Déverrouillée par un adulte",
+          "expired": "Durée atteinte"
+        }
+      },
+      "privacy": {
+        "title": "Sécurité et confidentialité",
+        "iosCounts": "Sur iPhone et iPad, les apps que vous choisissez de protéger restent privées sur l'appareil — AIVO ne voit que des nombres comme « 6 apps, 2 catégories protégées », jamais des noms.",
+        "neverBlocked": "L'aide d'urgence, les pauses, la lecture à voix haute, la CAA et le balayage par contacteur ne sont jamais bloqués par Focus — et les activer ne nécessite jamais un adulte.",
+        "identityRelease": "Les sessions sont déverrouillées avec la connexion de l'adulte lui-même ou un code de récupération à usage unique — il n'existe pas de code maître partagé.",
+        "honestTiers": "Chaque étiquette de protection reflète une capacité réelle et testée de l'appareil. « Appareil verrouillé » n'apparaît que lorsque l'appareil lui-même a vérifié le verrouillage.",
+        "noContentChange": "Focus ne change jamais les tuteurs, les matières, les minutes d'apprentissage ni quoi que ce soit d'autre du plan d'apprentissage."
       }
     }
   },
@@ -8403,6 +8740,243 @@
           "expired": "Expiré"
         },
         "expires": "expire {when}"
+      },
+      "focus": {
+        "kpi": {
+          "enrolled": "Appareils inscrits",
+          "checkedIn": "{pct}% récemment connectés",
+          "verified": "Protection vérifiée",
+          "verifiedNote": "ont réussi le test de protection",
+          "sessions": "Sessions Focus actives",
+          "sessionsNote": "en cours en ce moment",
+          "attention": "Attention requise",
+          "attentionNote": "hors ligne · dérive · capacité"
+        },
+        "col": {
+          "device": "Appareil",
+          "learner": "Apprenant",
+          "platform": "Plateforme",
+          "capability": "Capacité",
+          "entitlement": "Droit Focus",
+          "session": "Session Focus",
+          "policy": "Règle",
+          "verifiedProtection": "Dernière vérification",
+          "versions": "Versions",
+          "mdm": "MDM",
+          "command": "Commandes",
+          "ota": "OTA",
+          "state": "État"
+        },
+        "capability": {
+          "aivoos_verified": "AivoOS vérifié",
+          "managed_android_lock_task": "Android géré",
+          "android_screen_pinning": "Épinglage d'écran Android",
+          "ios_family_controls": "Bouclier Temps d'écran iOS",
+          "ios_family_controls_guided_access": "Bouclier iOS + Accès guidé",
+          "ios_supervised_single_app": "Mode app unique iOS",
+          "in_app_focus_only": "AIVO Focus Guard seul",
+          "unavailable": "Non pris en charge"
+        },
+        "capabilityStatus": {
+          "setup_incomplete": "Configuration incomplète",
+          "permission_required": "Autorisation requise",
+          "testing": "Test en cours",
+          "verified": "Vérifié",
+          "needs_attention": "Attention requise",
+          "unsupported": "Non pris en charge"
+        },
+        "attentionReason": {
+          "drift": "dérive de règle",
+          "permission_lost": "autorisation perdue",
+          "version": "version obsolète"
+        },
+        "platform": {
+          "aivoos": "AivoOS",
+          "android": "Android",
+          "ios": "iOS"
+        },
+        "managementMode": {
+          "aivo_pad": "Aivo Pad",
+          "android_device_owner": "Propriétaire d'appareil Android",
+          "android_unmanaged": "Android (non géré)",
+          "ios_supervised": "iOS supervisé",
+          "ios_unsupervised": "iOS (non géré)"
+        },
+        "entitlement": {
+          "none": "Aucun",
+          "device_included": "Inclus avec l'Aivo Pad",
+          "contract": "Contrat entreprise",
+          "stripe": "Abonnement web",
+          "apple": "Abonnement App Store",
+          "google": "Abonnement Google Play"
+        },
+        "session": {
+          "active": "En session",
+          "none": "Aucune session active",
+          "deadline": "jusqu'à {time}"
+        },
+        "policy": {
+          "version": "v{version}",
+          "drift": "Dérive",
+          "driftDetail": "L'appareil a appliqué la v{applied} ; l'actuelle est la v{current}",
+          "applied": "appliquée v{version}",
+          "notReported": "pas encore signalée",
+          "none": "Aucune règle"
+        },
+        "test": {
+          "passed": "Réussi",
+          "failed": "Échoué",
+          "never": "Jamais vérifié"
+        },
+        "versions": {
+          "app": "App",
+          "os": "Système",
+          "aivoos": "AivoOS",
+          "unknown": "Non signalée"
+        },
+        "mdm": {
+          "none": "Agent intégré",
+          "jamf": "Jamf Pro",
+          "workspace_one": "Workspace ONE"
+        },
+        "commandState": {
+          "queued": "En file",
+          "dispatching": "Envoi en cours",
+          "provider_accepted": "Accepté par le fournisseur",
+          "delivered": "Transmis",
+          "device_acknowledged": "Confirmé par l'appareil",
+          "executing": "En cours d'exécution",
+          "completed": "Terminé",
+          "retrying": "Nouvelle tentative",
+          "timed_out": "Délai dépassé",
+          "failed": "Échoué",
+          "cancelled": "Annulé"
+        },
+        "releaseState": {
+          "requested": "Demandé",
+          "delivered": "Transmis",
+          "device_acknowledged": "Confirmé par l'appareil",
+          "platform_release_verified": "Déverrouillage vérifié",
+          "completed": "Déverrouillé ✓",
+          "timed_out": "Délai dépassé",
+          "failed": "Échoué"
+        },
+        "releaseRole": {
+          "parent": "Parent",
+          "caregiver": "Aidant·e",
+          "teacher": "Enseignant·e",
+          "district_admin": "Admin de district",
+          "platform_support": "Assistance AIVO"
+        },
+        "command": {
+          "lock": "Verrouiller",
+          "locate": "Localiser",
+          "wipe": "Effacer",
+          "push_ota": "Mise à jour OTA",
+          "deploy_kiosk": "Profil kiosque",
+          "focus_release": "Déverrouillage Focus",
+          "focus_policy_refresh": "Actualiser la règle",
+          "focus_reverify": "Re-vérifier la protection",
+          "focus_quarantine": "Quarantaine",
+          "none": "Pas encore de commande"
+        },
+        "ota": {
+          "ring": "Anneau {ring}",
+          "updated": "Installation confirmée",
+          "pending": "En attente de confirmation de l'appareil"
+        },
+        "rings": {
+          "ring0": "Anneau 0 · canari",
+          "ring1": "Anneau 1 · précoce",
+          "ring2": "Anneau 2 · large",
+          "progress": "{updated}/{total} · {pct}%"
+        },
+        "bridge": {
+          "jamf": "Jamf Pro",
+          "workspace_one": "Workspace ONE",
+          "agent": "Agent intégré",
+          "notConfigured": "Non configuré",
+          "noCommands": "Aucune commande envoyée",
+          "devices": "{count} appareils",
+          "lastCommand": "dernière commande {time}"
+        },
+        "status": {
+          "compliant": "Conforme",
+          "offline": "Hors ligne",
+          "drift": "Dérive",
+          "locked": "Verrouillé",
+          "wiped": "Effacé",
+          "offlineFor": "Hors ligne · {hours} h"
+        },
+        "quarantined": "En quarantaine",
+        "revoked": "Inscription révoquée",
+        "linkedLearner": "ID de l'apprenant lié",
+        "legacyAssigned": "Attribution héritée (nom affiché)",
+        "unassigned": "Non attribué",
+        "drawer": {
+          "title": "{name} — détails",
+          "open": "Ouvrir les détails de l'appareil",
+          "technical": "Identifiants techniques",
+          "deviceId": "ID de l'appareil",
+          "serial": "Numéro de série",
+          "managementMode": "Mode de gestion",
+          "entitlementSource": "Source du droit",
+          "policyChecksum": "Règle actuelle",
+          "appliedChecksum": "Règle appliquée",
+          "lastSeen": "Vu pour la dernière fois",
+          "lastHeartbeat": "Dernier signal",
+          "never": "Jamais",
+          "recovery": "Récupération et quarantaine",
+          "notQuarantined": "Pas en quarantaine",
+          "commands": "Chronologie des commandes",
+          "releases": "Commandes de déverrouillage",
+          "noReleases": "Aucune commande de déverrouillage",
+          "acked": "confirmé {time}",
+          "verifiedNative": "vérifié nativement {time}"
+        },
+        "policyFocus": {
+          "title": "AIVO Focus",
+          "enabled": "Activer Focus sur les appareils de l'organisation",
+          "enabledHint": "Les sessions protégées activent Focus selon cette règle ; l'enregistrement incrémente la version que les appareils récupèrent à la prochaine synchronisation.",
+          "protectedTypes": "Types de session protégés",
+          "requiredCapability": "Capacité requise",
+          "reducedProtection": "Protection réduite",
+          "reducedNever": "Ne jamais autoriser",
+          "reducedAsk": "Demander à un adulte",
+          "reducedAllow": "Autoriser",
+          "maxSessionMinutes": "Minutes max de session",
+          "maxSessionMinutesHint": "5–120. L'appareil se libère de lui-même au-delà, même hors ligne.",
+          "breakCount": "Pauses",
+          "breakMinutes": "Minutes de pause",
+          "releaseRoles": "Qui peut déverrouiller",
+          "screenPinningAllowed": "Autoriser l'épinglage d'écran Android",
+          "iosShieldsRequired": "Exiger les boucliers Temps d'écran iOS",
+          "minAppVersion": "Version minimale de l'app",
+          "minAivoosVersion": "Version minimale d'AivoOS",
+          "a11yNote": "Les autorisations d'accessibilité sont uniquement additives : aucune modification de règle ne peut retirer les supports d'urgence, de pause, de CAA ou de balayage par contacteur."
+        },
+        "sessionType": {
+          "tutor_lesson": "Leçon avec tuteur",
+          "tutor_homework": "Devoirs avec tuteur",
+          "homework": "Devoirs",
+          "quiz": "Quiz",
+          "baseline_assessment": "Évaluation initiale",
+          "assessment": "Évaluation"
+        },
+        "preview": {
+          "title": "Aperçu de la règle effective",
+          "fleetGoverns": "Les appareils sans règle de groupe récupèrent la règle de flotte par défaut à la prochaine synchronisation.",
+          "poolGoverns": "Les appareils de {scope} récupèrent cette règle de groupe à la prochaine synchronisation (le groupe prime sur la flotte).",
+          "fleetFallback": "Pas encore de règle enregistrée pour {scope} — ses appareils récupèrent la règle de flotte par défaut.",
+          "version": "Version enregistrée",
+          "on": "Activé",
+          "off": "Désactivé",
+          "reduced": {
+            "never": "Jamais",
+            "ask": "Demander",
+            "allow": "Autoriser"
+          }
+        }
       }
     },
     "impersonation": {
@@ -12309,6 +12883,22 @@
         "finishedBody": "Tu as terminé {done} exercices sur {total}.",
         "leaveGuard": "Ta discussion de devoirs est encore ouverte — partir maintenant la fermera.",
         "xp": "+{xp} XP"
+      },
+      "parentFocus": {
+        "storePrice": "{price} par mois et par apprenant — facturé par votre boutique d'applications",
+        "priceLoading": "Chargement du prix de la boutique…",
+        "purchaseCta": "S'abonner via votre boutique d'applications",
+        "purchasing": "Ouverture de votre boutique d'applications…",
+        "restoreCta": "Restaurer l'achat",
+        "restoring": "Consultation de votre boutique d'applications…",
+        "manageOnWeb": "Gérer sur le web",
+        "purchaseFailed": "L'achat n'a pas pu être finalisé. Vous n'avez pas été débité, sauf indication contraire de votre boutique d'applications.",
+        "verifyFailed": "Nous n'avons pas encore pu confirmer l'achat auprès de notre serveur. Votre achat en boutique est en sécurité — restaurez-le une fois reconnecté.",
+        "restoreFailed": "La restauration n'a pas pu aboutir. Réessayez.",
+        "pendingStore": "Votre boutique d'applications finalise encore cet achat. Focus s'active dès sa confirmation.",
+        "activated": "AIVO Focus est activé pour {learner} 🎉",
+        "restored": "Restauré — AIVO Focus est activé pour {learner}.",
+        "storeUnavailable": "Les achats ne sont pas disponibles sur cet appareil. Vous pouvez vous abonner depuis le Centre Focus sur le web."
       }
     },
     "roleName": {
@@ -15007,5 +15597,26 @@
       },
       "fallbackReason": "Code de raison : {reason}"
     }
+  },
+  "focus": {
+    "capability": {
+      "aivoos_verified": "AivoOS vérifié",
+      "managed_android_lock_task": "Android géré",
+      "android_screen_pinning": "Épinglage d'écran Android",
+      "ios_family_controls": "Bouclier Temps d'écran iOS",
+      "ios_family_controls_guided_access": "Bouclier Temps d'écran iOS + Accès guidé",
+      "ios_supervised_single_app": "Mode app unique iOS (supervisé)",
+      "in_app_focus_only": "AIVO Focus Guard seul",
+      "unavailable": "Non pris en charge"
+    },
+    "capabilityStatus": {
+      "setup_incomplete": "Configuration incomplète",
+      "permission_required": "Autorisation requise",
+      "testing": "Test en cours…",
+      "verified": "Vérifié",
+      "needs_attention": "Attention requise",
+      "unsupported": "Non pris en charge"
+    },
+    "tierDots": "Niveau de protection {filled} sur {total}"
   }
 }

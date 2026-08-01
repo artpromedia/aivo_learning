@@ -1529,6 +1529,21 @@
       "body": "きみは何もわるくないよ。",
       "refresh": "もう一度見てみる",
       "checking": "確認中…"
+    },
+    "focus": {
+      "chip": {
+        "on": "フォーカス ON 🎯",
+        "minutesLeft": "残り {minutes} 分",
+        "a11y": "フォーカス ON、{tier}、残り {minutes} 分"
+      },
+      "guard": {
+        "title": "一つずつやろう 🎯",
+        "body": "このアクティビティを離れる前に、終わらせるか、大人に聞いてみよう。",
+        "keepGoing": "つづける",
+        "askAdult": "大人に聞く",
+        "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の AIVO アプリからフォーカスを終了できたりします。"
+      },
+      "degraded": "フォーカスのおたすけ機能はオフになったけど、レッスンはまだ守られているよ。"
     }
   },
   "parent": {
@@ -3283,6 +3298,328 @@
         "skip": "今はスキップ",
         "continue": "次へ",
         "continueBlocked": "先に招待フォームを送信するかクリアしてください"
+      }
+    },
+    "focus": {
+      "title": "フォーカスセンター",
+      "subtitle": "集中を妨げない AIVO 学習——各デバイスにできることを正直にお伝えします。",
+      "learnerSelector": "学習者を選択",
+      "emptyTitle": "学習者がまだいません",
+      "emptyBody": "学習者を追加すると、そのデバイスに AIVO Focus を設定できます。",
+      "entitlement": {
+        "title": "AIVO Focus",
+        "subtitle": "{learner}の Focus サブスクリプション",
+        "state": {
+          "not_purchased": "未購入",
+          "included_on_aivo_pad": "Aivo Pad に付属",
+          "active": "有効",
+          "pending_purchase": "購入確認待ち",
+          "restoring": "購入を復元中…",
+          "restore_empty": "購入が見つかりません",
+          "trial_not_applicable": "無料トライアルなし",
+          "grace_period": "お支払いの確認が必要です——Focus は有効のままです",
+          "billing_retry": "お支払いを再試行中——Focus は有効のままです",
+          "play_account_hold": "お支払いが保留中",
+          "canceling_at_period_end": "期間終了時に終了",
+          "expired": "終了しました",
+          "revoked": "取り消されました",
+          "refunded": "返金済み",
+          "purchased_web": "ウェブで購入済み",
+          "purchased_apple": "Apple で購入済み",
+          "purchased_google": "Google で購入済み",
+          "managed_by_another_origin": "別のプラットフォームで管理中",
+          "store_unavailable": "ストアに接続できません",
+          "reconciliation_delayed": "ストアと確認中…"
+        },
+        "stateBody": {
+          "not_purchased": "AIVO Focus は{learner}の注意を学習活動に向け続けます——1 つのサブスクリプションでリンク済みの個人デバイスをカバーします。チューター、教科、学習時間は決して変わりません。",
+          "included_on_aivo_pad": "Aivo Pad には本体に AIVO Focus が付属しています——このデバイスのために何かを購入する必要は一切ありません。",
+          "active": "{learner}の AIVO Focus は有効です。",
+          "pending_purchase": "購入を確認しています。決済プラットフォームが確認すると Focus の保護が有効になります——少し時間がかかることがあります。",
+          "restoring": "ストアで既存の AIVO Focus 購入を確認しています…",
+          "restore_empty": "このストアアカウントに AIVO Focus の購入は見つかりませんでした。",
+          "trial_not_applicable": "AIVO Focus に無料トライアルはありません——いつでも解約できるシンプルな月額アドオンです。",
+          "grace_period": "お支払いの確認が必要です——解決いただくあいだ、{learner}の Focus は有効のままです。",
+          "billing_retry": "お支払いを再試行しています——そのあいだ{learner}の Focus は有効のままです。",
+          "play_account_hold": "決済プラットフォームがこのサブスクリプションを保留にしました。そちらで解決されるまで Focus は一時停止します。",
+          "canceling_at_period_end": "AIVO Focus は {date} まで有効で、その後終了します。{learner}の学習プランは変わりません。",
+          "expired": "{learner}のデバイスで Focus は終了しました。学習プランは変わりません——いつでも再開できます。",
+          "revoked": "この Focus サブスクリプションは決済プラットフォームにより取り消されました。{learner}の学習プランは変わりません。",
+          "refunded": "この Focus 購入は返金されたため、Focus はオフです。{learner}の学習プランは変わりません。",
+          "purchased_web": "{learner}の AIVO Focus は有効です——ウェブで購入。",
+          "purchased_apple": "{learner}の AIVO Focus は有効です——Apple App Store で購入。",
+          "purchased_google": "{learner}の AIVO Focus は有効です——Google Play で購入。",
+          "managed_by_another_origin": "{learner}の AIVO Focus は有効で、{origin}で管理されています。変更や解約はそちらで行ってください。",
+          "store_unavailable": "現在ストアに接続できません。サブスクリプションは変わりません——しばらくしてからもう一度お試しください。",
+          "reconciliation_delayed": "このサブスクリプションを決済プラットフォームと確認中です。Focus の保護はまだ有効ではありません——二重請求は決して発生しません。"
+        },
+        "confirming": "購入を確認中… 決済プラットフォームが確認するとすぐに Focus が有効になります。",
+        "confirmSlow": "確認に通常より時間がかかっています。お支払いは安全です——プラットフォームが確認するとサブスクリプションが有効になります。",
+        "checkAgain": "もう一度確認",
+        "checkoutCanceled": "購入がキャンセルされました——請求は発生していません。",
+        "endsOn": "{date}に終了",
+        "renewsOn": "{date}に更新",
+        "manageWeb": "サブスクリプションを管理",
+        "manageStore": "{origin}で管理",
+        "cancelIndependent": "Focus の解約は学習プランを変えません——学習プランの解約も Focus を解約しません。",
+        "padIncludedNote": "Aivo Pad には Focus が付属しています——このデバイスに請求されることはなく、購入も復元も不要です。",
+        "managedElsewhere": "このサブスクリプションは{origin}で管理されています。管理や解約はそちらで行ってください——こちらで二重に請求することは決してありません。",
+        "origin": {
+          "stripe": "ウェブ",
+          "apple": "Apple App Store",
+          "google": "Google Play",
+          "contract": "所属組織の契約",
+          "device_included": "Aivo Pad"
+        },
+        "purchase": {
+          "title": "AIVO Focus を追加",
+          "bullet1": "レッスン・宿題・クイズ中の集中を妨げない AIVO 学習",
+          "bullet2": "1 つのサブスクリプションでこの学習者のリンク済み個人デバイスをカバー",
+          "bullet3": "デバイスごとに能力は異なります——Focus は各デバイスにできることを常に正直に示します",
+          "bullet4": "無料トライアルなし。購入プラットフォームの規約に従っていつでも解約できます",
+          "consent": "解約するまで毎月 {price} がカードに請求されることに同意します。",
+          "starting": "購入を開始しています…",
+          "cta": "ウェブで登録",
+          "failed": "現在購入できません。もう一度お試しいただくか、サポートにご連絡ください。"
+        }
+      },
+      "addonCard": {
+        "eyebrow": "アドオン",
+        "title": "AIVO Focus",
+        "blurb": "保護されたセッション中の集中学習——学習プランとは別のサービスです。",
+        "unavailable": "Focus の状態を現在読み込めません。上のプランには影響ありません。",
+        "openCenter": "フォーカスセンターを開く",
+        "managedOn": "{origin}で管理中。",
+        "cancelIndependence": "購入と解約は学習プランから独立しています——一方の解約が他方を解約することは決してありません。",
+        "noTrial": "トライアルなし · いつでも解約可"
+      },
+      "session": {
+        "title": "現在の状況",
+        "noneActive": "{learner}の Focus セッションは現在実行されていません。",
+        "claim": {
+          "deviceLocked": "デバイスは AIVO にロック中",
+          "pinned": "AIVO に固定中——大人はこのデバイスのロック解除で終了できます",
+          "shields": "選択したアプリをシールド中",
+          "guardOnly": "Focus は AIVO 自体を保護します——このデバイスの他のアプリは開いたままです"
+        },
+        "timeLeft": "残り {minutes} 分",
+        "meta": "{device} · {type} · {started}開始",
+        "unknownDevice": "リンク済みデバイス",
+        "degradedNote": "このセッションは弱い保護で実行中です——プラットフォームの保護が利用できなかったため、Focus Guard が AIVO 自体を保護しています。",
+        "type": {
+          "tutor_lesson": "チューターレッスン",
+          "tutor_homework": "チューター宿題",
+          "homework": "宿題",
+          "quiz": "クイズ",
+          "baseline_assessment": "ベースライン評価",
+          "assessment": "評価"
+        }
+      },
+      "release": {
+        "railLabel": "解除の進行状況",
+        "step": {
+          "requested": "リクエスト済み",
+          "delivered": "デバイスに送信済み",
+          "device_acknowledged": "デバイスが確認",
+          "releasePending": "解除を検証中",
+          "released": "解除済み ✓"
+        },
+        "status": {
+          "requested": "解除をリクエストしました——デバイスの受信を待っています。",
+          "delivered": "デバイスに配信されました——確認を待っています。",
+          "device_acknowledged": "デバイスが確認しました——デバイス上で解除を検証しています。",
+          "platform_release_verified": "解除済み ✓——デバイスが解除を検証しました。",
+          "completed": "解除済み ✓——デバイスが解除を検証しました。",
+          "timed_out": "デバイスが時間内に応答しなかったため、解除されたとは断言できません。",
+          "failed": "デバイスが解除を検証できませんでした。"
+        },
+        "failedTitle": "リモート解除が完了しませんでした",
+        "manualRecovery": "もう一度試すか、デバイスでリカバリーコードを使うか、ご自身のサインインでデバイス上のセッションを終了できます。",
+        "lazyExpiryPromise": "どれも機能しない場合でも、セッションが最長時間に達すると Focus は必ず自動解除されます——デバイスがロックされたままになることはありません。",
+        "retry": "解除を再試行",
+        "requestCta": "このセッションを解除",
+        "requesting": "リクエスト中…",
+        "requestFailed": "解除リクエストを送信できませんでした。もう一度お試しください。",
+        "recoveryCta": "オフライン用リカバリーコードを取得",
+        "recoveryMinting": "コードを作成中…",
+        "recoveryTitle": "オフライン用リカバリーコード",
+        "recoveryBody": "デバイスで入力またはスキャンすると、インターネットなしでセッションを解除できます。1 回のみ有効で、{minutes} 分後（{expires}）に失効します。",
+        "recoveryOnce": "表示は 1 回だけです——コード自体を保存・記録することは決してありません。",
+        "recoveryFailed": "リカバリーコードを作成できませんでした。もう一度お試しください。"
+      },
+      "devices": {
+        "title": "リンク済みデバイス",
+        "count": "{count, plural, other {# 台のデバイス}}",
+        "empty": "{learner}のデバイスはまだリンクされていません。下からリンクして Focus を設定しましょう。",
+        "lastSync": "最終同期",
+        "lastSession": "最後のセッション",
+        "lastTest": "保護テスト",
+        "never": "まだありません",
+        "testPassed": "{when}合格",
+        "testFailed": "{when}不合格",
+        "testNotRun": "未実施",
+        "padIncluded": "Aivo Pad——このデバイスには Focus が付属しています。請求されることはありません。",
+        "ios": {
+          "shieldCounts": "{apps, plural, other {# 個のアプリ}}、{categories, plural, other {# 個のカテゴリ}}、{websites, plural, other {# 件のウェブサイト}}をシールド中",
+          "authorization": "スクリーンタイムの許可",
+          "auth": {
+            "notDetermined": "未設定",
+            "approved_child": "承認済み（子どもアカウント）",
+            "approved_individual": "承認済み（個人）",
+            "denied": "許可されていません",
+            "restricted": "制限されています"
+          },
+          "lastConfigured": "最終設定 {when}",
+          "privacyNote": "選択したアプリはこのデバイス内だけに保存されます——AIVO に見えるのは数だけで、アプリ名は決して見えません。"
+        },
+        "android": {
+          "locked": "AIVO にロック中（管理ロック検証済み）",
+          "pinned": "現在 AIVO に固定中",
+          "pinnedHonest": "画面の固定は強力なサポートですが完全なロックではありません——デバイス自身のロック解除操作で終了できます。",
+          "pinningReady": "画面の固定は準備完了——セッションごとにデバイス上で確認されます",
+          "managedOption": "管理対象デバイスのオプションについて",
+          "factoryResetWarning": "タブレットを完全管理デバイスにするには初期化が必要です——タブレットが消去されるため、先にバックアップしてください。設定はデバイスの初回起動画面から行います。"
+        },
+        "details": "詳細",
+        "remove": "解除",
+        "removedNote": "{device}のリンクを解除しました。実行中の Focus セッションは先に安全に終了しました。",
+        "removeFailed": "デバイスを解除できませんでした。もう一度お試しください。",
+        "removeTitle": "{device}を解除しますか？",
+        "removeBody": "このデバイスは{learner}からリンク解除されます。Focus セッションが実行中の場合は先に安全に終了します——何もロックされたままになりません。いつでも再リンクできます。",
+        "removeConfirm": "デバイスを解除",
+        "removeCancel": "デバイスを維持",
+        "drawer": {
+          "reassignTitle": "別の学習者に割り当て直す",
+          "reassignBody": "このデバイスを別の学習者に移すには、その学習者のフォーカスセンターから新しいペアリングを開始し、再割り当てを確認してください——実行中のセッションは先に安全に終了します。",
+          "technicalTitle": "技術情報",
+          "deviceId": "デバイス ID",
+          "setupState": "設定状態",
+          "managementMode": "管理モード",
+          "appVersion": "アプリバージョン",
+          "osVersion": "OS バージョン",
+          "policyApplied": "適用済みポリシー",
+          "linkedAt": "リンク日時"
+        }
+      },
+      "pairing": {
+        "title": "デバイスをリンク",
+        "subtitle": "{learner}のデバイスに AIVO をインストールし、そこでこのコードを入力してください。ここでの確認なしには何もリンクされません。",
+        "mintCta": "ペアリングコードを作成",
+        "minting": "作成中…",
+        "mintedNote": "ペアリングコードを作成しました——デバイスで入力してください。",
+        "codeIntro": "デバイスでこのコードを入力",
+        "codeA11y": "ペアリングコード {code}",
+        "expiresAt": "1 回のみ有効——{time}に失効",
+        "ttl": "1 回のみ有効——{minutes} 分後に失効",
+        "qrEquivalent": "デバイスでペアリング QR をスキャンすると同じコードが入力されます。",
+        "waitingHint": "デバイスの接続を待っています…",
+        "revokeCta": "このコードをキャンセル",
+        "connectedTitle": "{device}がリンクを求めています",
+        "connectedMeta": "プラットフォーム：{platform}。あなたが確認した場合のみリンクされます。",
+        "platform": {
+          "aivoos": "Aivo Pad（AivoOS）",
+          "android": "Android",
+          "ios": "iPhone / iPad"
+        },
+        "reassignNotice": "このデバイスは現在別の学習者にリンクされています。確認すると移動します——実行中の Focus セッションは先に安全に終了します。",
+        "reassignExplicit": "再割り当てを明示的に確認してください——デバイスは別の学習者にリンクされています。",
+        "confirmCta": "確認してリンク",
+        "confirmReassignCta": "再割り当てを確認",
+        "confirming": "確認中…",
+        "declineCta": "拒否",
+        "setupContinues": "リンクしました！設定はデバイス上で続きます——保護テストが完了すると上に表示されます。",
+        "confirmedNote": "デバイスをリンクしました。設定はデバイス上で続きます。",
+        "codeOnly": "ペアリングコード",
+        "state": {
+          "code_minted": "デバイスを待機中",
+          "waiting": "デバイスを待機中",
+          "device_connected": "確認が必要です",
+          "parent_confirmed": "確認済み",
+          "entitlement_checked": "サブスクリプション確認済み",
+          "setup_pending": "デバイス上で設定中",
+          "setup_complete": "設定完了",
+          "declined": "拒否されました",
+          "expired_code": "コード失効",
+          "denied": "リンクできませんでした",
+          "already_linked": "リンク済み",
+          "duplicate_hardware": "デバイスは登録済み",
+          "reassignment_pending": "再割り当て待ち",
+          "revoked": "キャンセル済み"
+        }
+      },
+      "policy": {
+        "title": "スケジュールと制限",
+        "subtitle": "{learner}のセッションの Focus ルール。変更は次のセッションから適用されます——実行中のセッションは開始時のルールのまま終了します。",
+        "savedNote": "保存しました。これらのルールは次のセッションから適用されます。",
+        "saveFailed": "ポリシーを保存できませんでした。もう一度お試しください。",
+        "enabled": "保護対象セッションで Focus を有効化",
+        "enabledHint": "オフのとき、セッションは Focus の保護なしで実行されます。",
+        "sessionTypes": "保護対象のセッション種別",
+        "maxDuration": "セッションの最長時間（分）",
+        "maxDurationRange": "{min}〜{max} 分。この時間に達すると Focus は必ず自動解除されます。",
+        "breaks": "休憩",
+        "breakCount": "セッションあたりの休憩回数",
+        "breakMinutes": "休憩 1 回あたりの分数",
+        "reduced": {
+          "title": "完全な保護が利用できない場合",
+          "honest": "弱い保護とは AIVO Focus Guard のみのことです：Focus は AIVO 自体を保護し、デバイスの他のアプリは開いたままです。",
+          "never": "弱い保護では決して実行しない",
+          "neverHint": "デバイスの完全な保護が整うまでセッションは待機します。",
+          "ask": "毎回確認する",
+          "askHint": "セッションごとに弱い保護を承認します。承認はセッションに記録されます。",
+          "allow": "弱い保護を許可",
+          "allowHint": "セッションは Focus Guard のみで実行でき、そのことを常に正直に表示します。"
+        },
+        "pinning": "Android の画面固定を許可",
+        "pinningHint": "固定は強力なサポートですが完全なロックではありません——大人はデバイス自身のロック解除で終了できます。",
+        "iosShields": "iPhone / iPad でアプリのシールドを必須にする",
+        "iosShieldsHint": "選択したアプリがシールドされるまでセッションは準備完了になりません。アプリの選択はデバイス内に残ります。",
+        "releaseRoles": "セッションを解除できる人",
+        "releaseRolesHint": "解除は常に大人本人のサインインを使います——共有のマスターパスコードは存在しません。",
+        "role": {
+          "parent": "保護者",
+          "caregiver": "ケアギバー",
+          "teacher": "教師",
+          "district_admin": "学校/学区管理者"
+        },
+        "schedule": "Focus のスケジュール",
+        "scheduleHint": "Focus セッションを開始できる時間帯。枠がなければいつでも開始できます。",
+        "addWindow": "時間枠を追加",
+        "removeWindow": "削除",
+        "days": "曜日",
+        "day": {
+          "sun": "日",
+          "mon": "月",
+          "tue": "火",
+          "wed": "水",
+          "thu": "木",
+          "fri": "金",
+          "sat": "土"
+        },
+        "from": "開始",
+        "to": "終了",
+        "save": "ルールを保存",
+        "saving": "保存中…",
+        "nextSessionNote": "次のセッションから適用されます。"
+      },
+      "history": {
+        "title": "最近の Focus アクティビティ",
+        "empty": "{learner}の Focus セッションはまだありません。",
+        "unknownDevice": "リンク済みデバイス",
+        "outcome": {
+          "completed": "完了",
+          "released": "大人が解除",
+          "overridden": "大人が解除",
+          "expired": "時間満了"
+        }
+      },
+      "privacy": {
+        "title": "セキュリティとプライバシー",
+        "iosCounts": "iPhone と iPad では、シールドするアプリの選択はデバイス内に残ります——AIVO に見えるのは「6 個のアプリ、2 個のカテゴリをシールド中」のような数だけで、名前は決して見えません。",
+        "neverBlocked": "緊急ヘルプ、休憩、読み上げ、AAC、スイッチスキャンが Focus にブロックされることは決してありません——オンにするのに大人も必要ありません。",
+        "identityRelease": "セッションの解除は大人本人のサインインか 1 回限りのリカバリーコードで行います——共有のマスターパスコードは存在しません。",
+        "honestTiers": "すべての保護ラベルは、実際にテストされたデバイスの能力を反映しています。「デバイスロック中」はデバイス自身がロックを検証したときにのみ表示されます。",
+        "noContentChange": "Focus がチューター、教科、学習時間など学習プランの内容を変えることは決してありません。"
       }
     }
   },
@@ -8403,6 +8740,243 @@
           "expired": "期限切れ"
         },
         "expires": "有効期限 {when}"
+      },
+      "focus": {
+        "kpi": {
+          "enrolled": "登録済みデバイス",
+          "checkedIn": "{pct}% が最近チェックイン",
+          "verified": "保護検証済み",
+          "verifiedNote": "保護テストに合格",
+          "sessions": "アクティブな Focus セッション",
+          "sessionsNote": "現在実行中",
+          "attention": "要対応",
+          "attentionNote": "オフライン · ドリフト · 能力"
+        },
+        "col": {
+          "device": "デバイス",
+          "learner": "学習者",
+          "platform": "プラットフォーム",
+          "capability": "能力",
+          "entitlement": "Focus 権利",
+          "session": "Focus セッション",
+          "policy": "ポリシー",
+          "verifiedProtection": "最終検証",
+          "versions": "バージョン",
+          "mdm": "MDM",
+          "command": "コマンド",
+          "ota": "OTA",
+          "state": "状態"
+        },
+        "capability": {
+          "aivoos_verified": "AivoOS 検証済み",
+          "managed_android_lock_task": "管理対象 Android",
+          "android_screen_pinning": "Android 画面固定",
+          "ios_family_controls": "iOS スクリーンタイムシールド",
+          "ios_family_controls_guided_access": "iOS シールド + アクセスガイド",
+          "ios_supervised_single_app": "iOS シングルアプリモード",
+          "in_app_focus_only": "AIVO Focus Guard のみ",
+          "unavailable": "非対応"
+        },
+        "capabilityStatus": {
+          "setup_incomplete": "設定未完了",
+          "permission_required": "権限が必要",
+          "testing": "テスト中",
+          "verified": "検証済み",
+          "needs_attention": "要対応",
+          "unsupported": "非対応"
+        },
+        "attentionReason": {
+          "drift": "ポリシードリフト",
+          "permission_lost": "権限喪失",
+          "version": "バージョンが古い"
+        },
+        "platform": {
+          "aivoos": "AivoOS",
+          "android": "Android",
+          "ios": "iOS"
+        },
+        "managementMode": {
+          "aivo_pad": "Aivo Pad",
+          "android_device_owner": "Android デバイスオーナー",
+          "android_unmanaged": "Android（非管理）",
+          "ios_supervised": "iOS 監視対象",
+          "ios_unsupervised": "iOS（非管理）"
+        },
+        "entitlement": {
+          "none": "なし",
+          "device_included": "Aivo Pad に付属",
+          "contract": "エンタープライズ契約",
+          "stripe": "ウェブサブスクリプション",
+          "apple": "App Store サブスクリプション",
+          "google": "Google Play サブスクリプション"
+        },
+        "session": {
+          "active": "セッション中",
+          "none": "アクティブなセッションなし",
+          "deadline": "{time}まで"
+        },
+        "policy": {
+          "version": "v{version}",
+          "drift": "ドリフト",
+          "driftDetail": "デバイスは v{applied} を適用済み。現在は v{current}",
+          "applied": "v{version} 適用済み",
+          "notReported": "未報告",
+          "none": "ポリシーなし"
+        },
+        "test": {
+          "passed": "合格",
+          "failed": "不合格",
+          "never": "未検証"
+        },
+        "versions": {
+          "app": "アプリ",
+          "os": "OS",
+          "aivoos": "AivoOS",
+          "unknown": "未報告"
+        },
+        "mdm": {
+          "none": "アプリ内エージェント",
+          "jamf": "Jamf Pro",
+          "workspace_one": "Workspace ONE"
+        },
+        "commandState": {
+          "queued": "キュー待ち",
+          "dispatching": "送信中",
+          "provider_accepted": "プロバイダー受理",
+          "delivered": "配信済み",
+          "device_acknowledged": "デバイス確認済み",
+          "executing": "実行中",
+          "completed": "完了",
+          "retrying": "再試行中",
+          "timed_out": "タイムアウト",
+          "failed": "失敗",
+          "cancelled": "キャンセル済み"
+        },
+        "releaseState": {
+          "requested": "リクエスト済み",
+          "delivered": "配信済み",
+          "device_acknowledged": "デバイス確認済み",
+          "platform_release_verified": "解除検証済み",
+          "completed": "解除済み ✓",
+          "timed_out": "タイムアウト",
+          "failed": "失敗"
+        },
+        "releaseRole": {
+          "parent": "保護者",
+          "caregiver": "ケアギバー",
+          "teacher": "教師",
+          "district_admin": "学区管理者",
+          "platform_support": "AIVO サポート"
+        },
+        "command": {
+          "lock": "ロック",
+          "locate": "位置特定",
+          "wipe": "ワイプ",
+          "push_ota": "OTA アップデート",
+          "deploy_kiosk": "キオスクプロファイル",
+          "focus_release": "Focus 解除",
+          "focus_policy_refresh": "ポリシー更新",
+          "focus_reverify": "保護を再検証",
+          "focus_quarantine": "隔離",
+          "none": "コマンドはまだありません"
+        },
+        "ota": {
+          "ring": "リング {ring}",
+          "updated": "インストール確認済み",
+          "pending": "デバイスの確認待ち"
+        },
+        "rings": {
+          "ring0": "リング 0 · カナリア",
+          "ring1": "リング 1 · 先行",
+          "ring2": "リング 2 · 全体",
+          "progress": "{updated}/{total} · {pct}%"
+        },
+        "bridge": {
+          "jamf": "Jamf Pro",
+          "workspace_one": "Workspace ONE",
+          "agent": "アプリ内デバイスエージェント",
+          "notConfigured": "未設定",
+          "noCommands": "コマンド送信なし",
+          "devices": "{count} 台",
+          "lastCommand": "最終コマンド {time}"
+        },
+        "status": {
+          "compliant": "準拠",
+          "offline": "オフライン",
+          "drift": "ドリフト",
+          "locked": "ロック中",
+          "wiped": "ワイプ済み",
+          "offlineFor": "オフライン · {hours} 時間"
+        },
+        "quarantined": "隔離中",
+        "revoked": "登録取り消し済み",
+        "linkedLearner": "リンク済み学習者 ID",
+        "legacyAssigned": "旧割り当て（表示名）",
+        "unassigned": "未割り当て",
+        "drawer": {
+          "title": "{name} — 詳細",
+          "open": "デバイス詳細を開く",
+          "technical": "技術識別子",
+          "deviceId": "デバイス ID",
+          "serial": "シリアル番号",
+          "managementMode": "管理モード",
+          "entitlementSource": "権利の由来",
+          "policyChecksum": "現在のポリシー",
+          "appliedChecksum": "適用済みポリシー",
+          "lastSeen": "最終アクセス",
+          "lastHeartbeat": "最終ハートビート",
+          "never": "なし",
+          "recovery": "リカバリーと隔離",
+          "notQuarantined": "隔離されていません",
+          "commands": "コマンド履歴",
+          "releases": "解除コマンド",
+          "noReleases": "解除コマンドなし",
+          "acked": "確認 {time}",
+          "verifiedNative": "ネイティブ検証 {time}"
+        },
+        "policyFocus": {
+          "title": "AIVO Focus",
+          "enabled": "組織デバイスで Focus を有効化",
+          "enabledHint": "保護対象セッションはこのポリシーに従って Focus を有効にします。保存するとバージョンが上がり、デバイスは次回同期時に取得します。",
+          "protectedTypes": "保護対象のセッション種別",
+          "requiredCapability": "必要な能力",
+          "reducedProtection": "弱い保護",
+          "reducedNever": "決して許可しない",
+          "reducedAsk": "大人に確認する",
+          "reducedAllow": "許可する",
+          "maxSessionMinutes": "セッション最長分数",
+          "maxSessionMinutesHint": "5〜120。超えるとデバイスはオフラインでも自動解除します。",
+          "breakCount": "休憩回数",
+          "breakMinutes": "休憩分数",
+          "releaseRoles": "解除できる人",
+          "screenPinningAllowed": "Android 画面固定を許可",
+          "iosShieldsRequired": "iOS スクリーンタイムシールドを必須化",
+          "minAppVersion": "最低アプリバージョン",
+          "minAivoosVersion": "最低 AivoOS バージョン",
+          "a11yNote": "アクセシビリティ許可は追加のみ可能です。どのポリシー編集でも緊急・休憩・AAC・スイッチスキャンの支援を取り除くことはできません。"
+        },
+        "sessionType": {
+          "tutor_lesson": "チューターレッスン",
+          "tutor_homework": "チューター宿題",
+          "homework": "宿題",
+          "quiz": "クイズ",
+          "baseline_assessment": "ベースライン評価",
+          "assessment": "評価"
+        },
+        "preview": {
+          "title": "有効ポリシーのプレビュー",
+          "fleetGoverns": "グループポリシーのないデバイスは、次回同期時にフリート既定を取得します。",
+          "poolGoverns": "{scope}のデバイスは次回同期時にこのグループポリシーを取得します（グループがフリートに優先）。",
+          "fleetFallback": "{scope}には保存済みポリシーがまだありません——そのデバイスはフリート既定を取得します。",
+          "version": "保存済みバージョン",
+          "on": "オン",
+          "off": "オフ",
+          "reduced": {
+            "never": "不許可",
+            "ask": "確認",
+            "allow": "許可"
+          }
+        }
       }
     },
     "impersonation": {
@@ -12309,6 +12883,22 @@
         "finishedBody": "{total}問中{done}問できたよ。",
         "leaveGuard": "宿題チャットはまだひらいています。今はなれると閉じてしまいます。",
         "xp": "+{xp} XP"
+      },
+      "parentFocus": {
+        "storePrice": "学習者 1 人あたり月額 {price}——お使いのアプリストアから請求されます",
+        "priceLoading": "ストア価格を読み込み中…",
+        "purchaseCta": "アプリストアで登録",
+        "purchasing": "アプリストアを開いています…",
+        "restoreCta": "購入を復元",
+        "restoring": "アプリストアを確認中…",
+        "manageOnWeb": "ウェブで管理",
+        "purchaseFailed": "購入を完了できませんでした。アプリストアに表示がない限り、請求は発生していません。",
+        "verifyFailed": "サーバーでまだ購入を確認できていません。ストアでの購入は安全です——オンラインに戻ったら復元してください。",
+        "restoreFailed": "復元を完了できませんでした。もう一度お試しください。",
+        "pendingStore": "アプリストアがこの購入を処理中です。確認されると Focus がオンになります。",
+        "activated": "{learner}の AIVO Focus がオンになりました 🎉",
+        "restored": "復元しました——{learner}の AIVO Focus はオンです。",
+        "storeUnavailable": "このデバイスでは購入できません。ウェブのフォーカスセンターから登録できます。"
       }
     },
     "roleName": {
@@ -15007,5 +15597,26 @@
       },
       "fallbackReason": "理由コード: {reason}"
     }
+  },
+  "focus": {
+    "capability": {
+      "aivoos_verified": "AivoOS 検証済み",
+      "managed_android_lock_task": "管理対象 Android",
+      "android_screen_pinning": "Android 画面固定",
+      "ios_family_controls": "iOS スクリーンタイムシールド",
+      "ios_family_controls_guided_access": "iOS スクリーンタイムシールド + アクセスガイド",
+      "ios_supervised_single_app": "iOS シングルアプリモード（監視対象）",
+      "in_app_focus_only": "AIVO Focus Guard のみ",
+      "unavailable": "非対応"
+    },
+    "capabilityStatus": {
+      "setup_incomplete": "設定未完了",
+      "permission_required": "権限が必要",
+      "testing": "テスト中…",
+      "verified": "検証済み",
+      "needs_attention": "要対応",
+      "unsupported": "非対応"
+    },
+    "tierDots": "保護レベル {filled}/{total}"
   }
 }
