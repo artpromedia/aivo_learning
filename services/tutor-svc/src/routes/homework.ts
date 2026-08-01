@@ -1,6 +1,6 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
-import { homeworkAssignments, homeworkSessions, tutorSubscriptions, learners } from "@aivo/db";
+import { homeworkAssignments, homeworkSessions, learners } from "@aivo/db";
 import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { getActiveCurriculumFocus } from "./curriculum.js";
@@ -274,20 +274,6 @@ async function verifyLearnerOwnership(
   return learner.parentId === authUser.sub || learner.userId === authUser.sub;
 }
 
-async function checkSubscription(db: any, userId: string, sku: string): Promise<boolean> {
-  const subs = await db
-    .select()
-    .from(tutorSubscriptions)
-    .where(
-      and(
-        eq(tutorSubscriptions.userId, userId),
-        eq(tutorSubscriptions.tutorSku, sku),
-        eq(tutorSubscriptions.status, "active"),
-      ),
-    );
-  return subs.length > 0;
-}
-
 async function writeMasteryUpdate(
   learnerId: string,
   subject: string,
@@ -318,14 +304,6 @@ async function writeMasteryUpdate(
   } catch (err) {
     logger.error("Mastery write-back failed (non-blocking)", { err: String(err) });
   }
-}
-
-async function getParentIdForLearner(db: any, learnerId: string): Promise<string | null> {
-  const [learner] = await db
-    .select({ parentId: learners.parentId })
-    .from(learners)
-    .where(eq(learners.id, learnerId));
-  return learner?.parentId || null;
 }
 
 export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
@@ -366,18 +344,30 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         const detectedSubject = ocrData.detected_subject?.subject || "OTHER";
         const requiredSku = SUBJECT_TO_SKU[detectedSubject];
 
-        const parentId = await getParentIdForLearner(db, learnerId);
-        const subscriptionOwner = parentId || authUser.sub;
-
-        if (requiredSku) {
-          const hasSub = await checkSubscription(db, subscriptionOwner, requiredSku);
-          if (!hasSub) {
+        // Canonical per-learner entitlement gate (same policy as session
+        // start): the learner's EFFECTIVE plan decides — per-learner
+        // assignment → tenant subscription → Free — not the legacy per-SKU
+        // add-on table, which locked out entitled Free/Pro/Premium learners
+        // that never bought a standalone tutor add-on. Service callers
+        // bypass, matching the chat/agent/session paths.
+        if (authUser.role !== "service" && requiredSku && isTutorSku(requiredSku)) {
+          const [learnerTenantRow] = await db
+            .select({ tenantId: learners.tenantId })
+            .from(learners)
+            .where(eq(learners.id, learnerId));
+          const gate = await checkLearnerSessionAccess({
+            db,
+            learnerId,
+            tenantId: learnerTenantRow?.tenantId ?? null,
+            tutorKey: getTutorKeyForTutorSku(requiredSku),
+          });
+          if (gate && !gate.access.allowed) {
             return reply.code(403).send({
-              error: "Subscription required",
+              ...sessionDenialPayload(gate.access),
+              // Locked-state fields the homework clients key on (web + mobile).
               locked: true,
               requiredSku,
               detectedSubject,
-              message: `You need a ${detectedSubject.toLowerCase()} tutor subscription to get help with this homework.`,
             });
           }
         }
