@@ -1,0 +1,23 @@
+{
+  "name": "@aivo/focus-contract",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AIVO Focus shared domain contract — capability truth matrix, session state machine, entitlement lifecycle, policy fields, protocol v2 wire types, command/release lifecycles and analytics vocabulary. One contract for web server, mobile, admin consoles and services; UI claims and DB states must come from these enums, never ad-hoc strings.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/billing-entitlements": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

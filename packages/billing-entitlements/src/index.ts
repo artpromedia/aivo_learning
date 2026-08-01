@@ -10,6 +10,7 @@
  *   - tutors.ts    — the 14 tutors + SKUs
  *   - subjects.ts  — subjects + the subject↔tutor matrix (multi-domain aware)
  *   - plans.ts     — the 4 canonical plans + legacy normalization (grandfathering)
+ *   - addons.ts    — independent per-learner add-ons (AIVO Focus); never PlanIds
  *   - usage.ts     — weekly pooled-allowance metering math
  *   - access.ts    — resolveLearnerTutorAccess (the shared policy function)
  *   - recommend.ts — deterministic upgrade recommendations
@@ -22,6 +23,7 @@
 export * from "./tutors.js";
 export * from "./subjects.js";
 export * from "./plans.js";
+export * from "./addons.js";
 export * from "./status.js";
 export * from "./usage.js";
 export * from "./selection.js";
