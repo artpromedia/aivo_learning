@@ -14,6 +14,7 @@ import { registerBrainClonedConsumer } from "./services/brain/cloneEvents";
 import { registerHomeworkMasteryConsumer } from "./services/homework/homeworkEvents";
 import { registerTutorAddonConsumer } from "./services/billing/tutorAddons";
 import { registerFocusAddonConsumer } from "./services/billing/focusAddons";
+import { registerFocusAddonEventPoller } from "./services/billing/focusAddonProjector";
 import { registerLearnerPlanConsumer } from "./services/billing/learnerPlans";
 import { registerConsentGovernanceForwarder } from "./services/compliance/consentForwarding";
 import { setTransport, bridgeFromTransport } from "./events/bus";
@@ -35,6 +36,11 @@ export function bootstrapSubscribers(): void {
   registerHomeworkMasteryConsumer();
   registerTutorAddonConsumer();
   registerFocusAddonConsumer();
+  // Billing→web projector bridge (Phase 19): pulls Apple/Google/contract
+  // Focus add-on lifecycles from billing-svc's internal poll API into the
+  // same focus_addon_entitlements projection (guarded interval, no-op when
+  // BILLING_SVC_URL/INTERNAL_SERVICE_TOKEN are unset; FOCUS_ADDON_POLLER=off).
+  registerFocusAddonEventPoller(async () => (await import("./db/client")).getDb());
   registerLearnerPlanConsumer();
   registerConsentGovernanceForwarder();
   registered = true;

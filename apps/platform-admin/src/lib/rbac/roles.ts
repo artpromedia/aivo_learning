@@ -79,10 +79,16 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     impersonation: "manage", support: "manage", content: "manage", access: "manage", emails: "manage",
     pilots: "manage", "curriculum-mappings": "manage", provision: "manage", exports: "manage",
     "curriculum-ops": "manage",
+    // AIVO Focus Ops (Phase 19). MANAGE (cross-tenant release / quarantine)
+    // additionally requires Permission.DeviceManage + a fresh `focus:release`
+    // step-up server-side — only super's wildcard carries device:manage, so
+    // every other family below is read-only BY CONSTRUCTION, not just by map.
+    "focus-ops": "manage",
   },
   devops: {
     overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
+    "focus-ops": "read",
   },
   finance: {
     overview: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage",
@@ -100,11 +106,11 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   security: {
     overview: "read", security: "manage", audit: "manage", compliance: "manage",
     impersonation: "manage", "ai-governance": "manage", "generation-health": "read", learners: "read",
-    "platform-config": "read", exports: "manage",
+    "platform-config": "read", exports: "manage", "focus-ops": "read",
   },
   support: {
     overview: "read", support: "manage", impersonation: "manage", tenants: "read",
-    learners: "read", exports: "read",
+    learners: "read", exports: "read", "focus-ops": "read",
   },
   // Read-only across the operational surfaces an engineer needs to debug with.
   // No manage anywhere: an engineer who needs to change production asks the
@@ -112,6 +118,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   engineering: {
     overview: "read", "system-health": "read", jobs: "read", "feature-flags": "read",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
+    "focus-ops": "read",
   },
   // Support minus impersonation. `impersonation` is absent on purpose and the
   // rbac test asserts it stays absent — this is the whole point of splitting
@@ -194,7 +201,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   { label: "Overview", keys: ["overview"] },
   { label: "Tenancy", keys: ["tenants", "provision", "pilots", "learners", "collaboration-limits"] },
   { label: "Billing", keys: ["billing", "subscriptions", "coupons", "seats", "padwaitlist"] },
-  { label: "Trust & safety", keys: ["security", "ai-governance", "generation-health", "compliance", "audit"] },
+  { label: "Trust & safety", keys: ["security", "ai-governance", "generation-health", "compliance", "audit", "focus-ops"] },
   {
     label: "Platform ops",
     keys: [
@@ -239,6 +246,10 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   // fresh `platform.config` step-up grant and a change reference (flow #12).
   "platform-config": Permission.FeatureFlagsRead,
   impersonation: Permission.PlatformRead,
+  // AIVO Focus Ops (Phase 19): SEEING the console is platform-read; the two
+  // mutations (cross-tenant release, quarantine) are gated separately by
+  // Permission.DeviceManage + the `focus:release` step-up scope in admin-svc.
+  "focus-ops": Permission.PlatformRead,
   support: Permission.SupportRead,
   content: Permission.ContentManage,
   "curriculum-mappings": Permission.ContentManage,

@@ -85,7 +85,11 @@ export type StepUpScope =
   // revoke are high-risk org operations with their own scopes, so a grant
   // minted to enforce SSO cannot be replayed to mint a SCIM token.
   | "org:sso"
-  | "org:scim";
+  | "org:scim"
+  // AIVO Focus platform ops (Phase 19): cross-tenant remote release and
+  // device quarantine act on a child's protected session from the control
+  // plane — their own scope so no other grant can be replayed into them.
+  | "focus:release";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -114,6 +118,7 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "account:link",
   "org:sso",
   "org:scim",
+  "focus:release",
 ] as const;
 
 /**

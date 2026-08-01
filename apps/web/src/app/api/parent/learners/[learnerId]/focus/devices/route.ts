@@ -56,6 +56,23 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
         lastFocusTestPassed: d.lastFocusTestPassed,
         lastHeartbeatAt: d.lastHeartbeatAt ? new Date(d.lastHeartbeatAt).toISOString() : null,
         linkedAt: new Date(links.find((l) => l.deviceId === d.id)!.linkedAt).toISOString(),
+        // Platform setup truth for the Focus Center rows (drawer-safe subset).
+        // iOS shield selections travel as COUNTS ONLY — identities never
+        // reach the server, so they cannot appear here (invariant 7).
+        iosAuthorization: d.iosAuthorization,
+        guidedAccess: d.guidedAccess,
+        lockTaskState: d.lockTaskState,
+        isDeviceOwner: d.isDeviceOwner,
+        iosSelection:
+          d.iosSelectionApps !== null || d.iosSelectionCategories !== null || d.iosSelectionDomains !== null
+            ? {
+                apps: d.iosSelectionApps ?? 0,
+                categories: d.iosSelectionCategories ?? 0,
+                domains: d.iosSelectionDomains ?? 0,
+              }
+            : null,
+        policyVersionApplied: d.policyVersionApplied,
+        policyChecksumApplied: d.policyChecksumApplied,
       })),
     );
   });

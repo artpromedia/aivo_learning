@@ -195,7 +195,7 @@ describe("wipe keeps the command channel until verified delivery", () => {
   it("remoteAction wipe marks the device wiped but leaves the token; the ACK revokes it", async () => {
     const device = await anyDevice();
     const view = await remoteAction(db, admin, device.id, "wipe");
-    expect(view!.statusKind).toBe("wiped");
+    expect(view!.status).toBe("wiped");
     let [after] = await db.select().from(s.devices).where(eq(s.devices.id, device.id));
     expect(after.enrollTokenHash).not.toBe(""); // channel alive to deliver + ack the wipe
     const [cmd] = await db

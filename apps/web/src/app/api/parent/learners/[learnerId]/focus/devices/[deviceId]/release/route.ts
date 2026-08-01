@@ -1,11 +1,29 @@
 import { NextResponse } from "next/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
-import { requestRemoteRelease } from "@/server/services/focus/release";
+import { requestRemoteRelease, listReleaseCommands } from "@/server/services/focus/release";
 import { scopeGuardianLearner } from "../../../shared";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+/**
+ * GET /api/parent/learners/:learnerId/focus/devices/:deviceId/release — the
+ * device's release commands, newest first (lazy timeout applied). The Focus
+ * Center polls THIS to render the release rail truthfully: pending states
+ * stay "requested/delivered/acknowledged"; "Released ✓" appears only at
+ * platform_release_verified/completed. Guardian-scoped.
+ */
+export async function GET(_req: Request, { params }: { params: Promise<{ learnerId: string; deviceId: string }> }) {
+  return guard(async () => {
+    const auth = await authorize("brain:read");
+    if (auth instanceof NextResponse) return auth;
+    const { learnerId, deviceId } = await params;
+    const db = await getDb();
+    if (!(await scopeGuardianLearner(db, auth.actor, learnerId))) return fail("NOT_FOUND", "Learner not found", 404);
+    return ok(await listReleaseCommands(db, auth.actor.tenantId, deviceId));
+  });
+}
 
 /**
  * POST /api/parent/learners/:learnerId/focus/devices/:deviceId/release —

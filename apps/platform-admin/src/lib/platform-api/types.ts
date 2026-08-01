@@ -504,3 +504,99 @@ export interface ContractCollaborationLimits {
     allowTherapistInvitations: boolean;
   };
 }
+
+// ── AIVO Focus Ops (Phase 19) ────────────────────────────────────────────────
+
+/** Summary tiles for /platform/focus-ops. `null` sections = source
+ *  unavailable (surfaced as "Unavailable", NEVER rendered as zero). */
+export interface FocusOpsSummary {
+  asOf: string;
+  webFocusAvailable: boolean;
+  missingSources: string[];
+  sessions: { active: number; beyondDeadline: number; stranded: number } | null;
+  releases: {
+    last7d: { completed: number; failed: number; timedOut: number; inFlight: number };
+    slaMs: { p50: number | null; p95: number | null; samples: number };
+  } | null;
+  commands: { failed24h: number; timedOut24h: number } | null;
+  protection: {
+    testFailures: { aivoos: number; android: number; ios: number };
+    iosAuthorization: { denied: number; restricted: number };
+    needsAttention: { drift: number; permission_lost: number; version: number };
+    quarantined: number;
+  } | null;
+  entitlements: { byStatus: Record<string, number>; ackExhausted: number; stalePending: number } | null;
+  omitted: { metric: string; reason: string }[];
+}
+
+/** PII-safe Focus session row (opaque learner/device ids only). */
+export interface FocusOpsSessionRow {
+  id: string;
+  tenantId: string;
+  deviceId: string;
+  learnerId: string;
+  sessionType: string;
+  entitlementSource: string;
+  requestedCapability: string;
+  verifiedCapability: string | null;
+  state: string;
+  outcome: string | null;
+  releaseReason: string | null;
+  startedAt: string | null;
+  localDeadline: string | null;
+  settledAt: string | null;
+  beyondDeadline: boolean;
+}
+
+export interface FocusOpsReleaseRow {
+  id: string;
+  tenantId: string;
+  deviceId: string;
+  sessionId: string | null;
+  requestedRole: string;
+  state: string;
+  detail: string;
+  requestedAt: string | null;
+  deliveredAt: string | null;
+  acknowledgedAt: string | null;
+  verifiedAt: string | null;
+  completedAt: string | null;
+  latencyMs: number | null;
+}
+
+export interface FocusOpsDeviceRow {
+  id: string;
+  tenantId: string;
+  name: string;
+  serial: string;
+  status: string;
+  platform: string;
+  deviceClass: string;
+  managementMode: string;
+  mdmProvider: string;
+  capability: string;
+  capabilityStatus: string;
+  needsAttentionReason: string | null;
+  entitlementSource: string;
+  lastFocusTestAt: string | null;
+  lastFocusTestPassed: boolean | null;
+  quarantined: boolean;
+  lastSeenAt: string | null;
+}
+
+/** Read-only focus_addon_subscriptions row (billing-svc owned). */
+export interface FocusOpsEntitlementRow {
+  id: string;
+  tenantId: string;
+  learnerId: string;
+  addOnId: string;
+  origin: string;
+  status: string;
+  currentPeriodEnd: string | null;
+  graceExpiresAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  pendingPurchase: boolean;
+  ackState: string | null;
+  replacedTransaction: string | null;
+  updatedAt: string | null;
+}

@@ -91,6 +91,14 @@ export const HIGH_RISK_OPERATIONS: Record<string, HighRiskOperation> = {
   "data.export": { permission: Permission.AuditRead, scope: "data:export" },
   "jobs.destructive": { permission: Permission.JobsManage, scope: "config:update" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
+  // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the
+  // SAME evidence-gated focus_release_commands rail as parent/district
+  // releases (state 'requested'; progress only ever comes from device
+  // evidence), and quarantine flips a device's protection eligibility — both
+  // act on a child's session from the control plane, so both require a fresh
+  // step-up grant in the dedicated `focus:release` scope.
+  "focus.release.crossTenant": { permission: Permission.DeviceManage, scope: "focus:release" },
+  "focus.quarantine": { permission: Permission.DeviceManage, scope: "focus:release" },
 } as const;
 
 export type HighRiskOperationKey = keyof typeof HIGH_RISK_OPERATIONS;

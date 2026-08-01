@@ -1,0 +1,236 @@
+"use client";
+
+/**
+ * FocusActiveSessionPanel — the "right now" card (design board 1c/1j).
+ * Shows the active Focus session per device with a TIER-HONEST label:
+ * "Device locked to AIVO" renders ONLY when
+ * capabilityMayClaimDeviceLock(verifiedCapability); pinning says pinned,
+ * shields say shielded, guard-only carries the reduced-protection label.
+ * Includes the remote-release request flow (rendered truthfully via
+ * FocusReleaseRail — polling the SERVER command state) and offline
+ * recovery-code generation (10-minute TTL shown; token displayed once).
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { KeyRound, Lock, Shield, Timer } from "lucide-react";
+import {
+  capabilityLabelKey,
+  capabilityMayClaimDeviceLock,
+  isFocusCapability,
+  FOCUS_RECOVERY_QR,
+  FOCUS_RELEASE_COMMAND_TERMINALS,
+} from "@aivo/focus-contract";
+import * as api from "@/lib/api";
+import type { FocusDeviceWire, FocusReleaseWire, FocusSessionWire, FocusRecoveryWire } from "@/lib/api/wire/focus";
+import { Card } from "@/components/primitives/Card";
+import { Button } from "@/components/primitives/Button";
+import { formatTime } from "@/lib/time";
+import { FocusReleaseRail } from "./FocusReleaseRail";
+
+const RELEASE_POLL_MS = 5_000;
+
+function tierClaimKey(verifiedCapability: string | null): string {
+  // The one gate for "Device locked" (invariant 1). Unverified/unknown tiers
+  // fall to the guard-only reduced-protection claim — never upward.
+  if (verifiedCapability && isFocusCapability(verifiedCapability)) {
+    if (capabilityMayClaimDeviceLock(verifiedCapability)) return "claim.deviceLocked";
+    if (verifiedCapability === "android_screen_pinning") return "claim.pinned";
+    if (verifiedCapability === "ios_family_controls" || verifiedCapability === "ios_family_controls_guided_access")
+      return "claim.shields";
+  }
+  return "claim.guardOnly";
+}
+
+export function FocusActiveSessionPanel({
+  learnerId,
+  learnerName,
+  sessions,
+  devices,
+  onChanged,
+}: {
+  learnerId: string;
+  learnerName: string;
+  sessions: FocusSessionWire[];
+  devices: FocusDeviceWire[];
+  onChanged: () => void;
+}) {
+  const t = useTranslations("parent.focus.session");
+  if (sessions.length === 0) {
+    return (
+      <Card padding="lg">
+        <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
+        <p className="mt-2 text-[13.5px] text-muted">{t("noneActive", { learner: learnerName })}</p>
+      </Card>
+    );
+  }
+  return (
+    <Card padding="lg">
+      <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
+      <div className="mt-3 flex flex-col gap-4">
+        {sessions.map((session) => (
+          <ActiveSessionRow
+            key={session.id}
+            learnerId={learnerId}
+            session={session}
+            device={devices.find((d) => d.id === session.deviceId) ?? null}
+            onChanged={onChanged}
+          />
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function ActiveSessionRow({
+  learnerId,
+  session,
+  device,
+  onChanged,
+}: {
+  learnerId: string;
+  session: FocusSessionWire;
+  device: FocusDeviceWire | null;
+  onChanged: () => void;
+}) {
+  const t = useTranslations("parent.focus.session");
+  const tr = useTranslations("parent.focus.release");
+  const tAll = useTranslations();
+  const [now, setNow] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const [release, setRelease] = React.useState<FocusReleaseWire | null>(null);
+  const [releaseError, setReleaseError] = React.useState<string | null>(null);
+  const [releaseBusy, setReleaseBusy] = React.useState(false);
+  const [recovery, setRecovery] = React.useState<FocusRecoveryWire | null>(null);
+  const [recoveryBusy, setRecoveryBusy] = React.useState(false);
+  const [recoveryError, setRecoveryError] = React.useState<string | null>(null);
+
+  // Poll the server command state while a release is in flight — the rail
+  // renders only what the server recorded (never a timer-driven "done").
+  React.useEffect(() => {
+    if (!release || (FOCUS_RELEASE_COMMAND_TERMINALS as readonly string[]).includes(release.state)) return;
+    const id = setInterval(async () => {
+      const res = await api.listFocusReleases(learnerId, session.deviceId);
+      if (res.status === "success" && res.data) {
+        const mine = res.data.find((r) => r.id === release.id);
+        if (mine) {
+          setRelease(mine);
+          if ((FOCUS_RELEASE_COMMAND_TERMINALS as readonly string[]).includes(mine.state)) onChanged();
+        }
+      }
+    }, RELEASE_POLL_MS);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [release?.id, release?.state, learnerId, session.deviceId]);
+
+  const requestRelease = async () => {
+    setReleaseBusy(true);
+    setReleaseError(null);
+    const res = await api.requestFocusRelease(learnerId, session.deviceId);
+    setReleaseBusy(false);
+    if (res.status === "success" && res.data) setRelease(res.data);
+    else setReleaseError(res.error?.message ?? tr("requestFailed"));
+  };
+
+  const mintRecovery = async () => {
+    setRecoveryBusy(true);
+    setRecoveryError(null);
+    const res = await api.issueFocusRecovery(learnerId, session.deviceId);
+    setRecoveryBusy(false);
+    if (res.status === "success" && res.data) setRecovery(res.data);
+    else setRecoveryError(res.error?.message ?? tr("recoveryFailed"));
+  };
+
+  const deadline = new Date(session.localDeadline).getTime();
+  const minutesLeft = Math.max(0, Math.ceil((deadline - now) / 60_000));
+  const claimKey = tierClaimKey(session.verifiedCapability);
+  const mayClaimLock = claimKey === "claim.deviceLocked";
+  const degraded =
+    session.verifiedCapability !== null &&
+    session.requestedCapability !== session.verifiedCapability &&
+    session.verifiedCapability === "in_app_focus_only";
+  const tierLabel =
+    session.verifiedCapability && isFocusCapability(session.verifiedCapability)
+      ? tAll(capabilityLabelKey(session.verifiedCapability))
+      : tAll(capabilityLabelKey("in_app_focus_only"));
+
+  return (
+    <div className="rounded-xl border border-default p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          {mayClaimLock ? (
+            <Lock className="size-4 text-emerald-600" aria-hidden />
+          ) : (
+            <Shield className="size-4 text-sky-600" aria-hidden />
+          )}
+          <span className="text-sm font-extrabold text-ink">{t(claimKey)}</span>
+          <span className="rounded-pill bg-surface px-2 py-0.5 text-[11px] font-extrabold text-muted-strong">{tierLabel}</span>
+        </div>
+        <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">
+          <Timer className="size-3.5" aria-hidden /> {t("timeLeft", { minutes: minutesLeft })}
+        </span>
+      </div>
+      <p className="mt-1.5 text-[12.5px] text-muted">
+        {t("meta", {
+          device: device?.name ?? t("unknownDevice"),
+          type: t(`type.${session.sessionType}`),
+          started: formatTime(session.startedAt),
+        })}
+      </p>
+
+      {degraded && (
+        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] font-bold text-[#92400E]">
+          {t("degradedNote")}
+        </p>
+      )}
+
+      {/* Remote release — authenticated identity is the primary mechanism. */}
+      {!release ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <Button variant="secondary" size="sm" className="min-h-[44px]" onClick={() => void requestRelease()} disabled={releaseBusy}>
+            {releaseBusy ? tr("requesting") : tr("requestCta")}
+          </Button>
+          <button
+            type="button"
+            onClick={() => void mintRecovery()}
+            disabled={recoveryBusy}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[11px] border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <KeyRound className="size-4" aria-hidden /> {recoveryBusy ? tr("recoveryMinting") : tr("recoveryCta")}
+          </button>
+        </div>
+      ) : (
+        <div className="mt-3">
+          <FocusReleaseRail state={release.state} onRetry={() => void requestRelease()} />
+        </div>
+      )}
+      {releaseError && (
+        <p role="alert" className="mt-2 text-[13px] font-semibold text-error">
+          {releaseError}
+        </p>
+      )}
+
+      {/* Offline recovery: signed single-use code, 10-min TTL, shown once. */}
+      {recovery && (
+        <div className="mt-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
+          <p className="text-[13px] font-bold text-ink">{tr("recoveryTitle")}</p>
+          <p className="mt-1 text-[12.5px] text-muted">
+            {tr("recoveryBody", { minutes: FOCUS_RECOVERY_QR.ttlMinutes, expires: formatTime(recovery.expiresAt) })}
+          </p>
+          <code className="mt-2 block max-h-28 overflow-auto break-all rounded-lg border border-default bg-card p-3 font-mono text-[11px] text-muted-strong">
+            {recovery.token}
+          </code>
+          <p className="mt-2 text-[11.5px] text-muted-faint">{tr("recoveryOnce")}</p>
+        </div>
+      )}
+      {recoveryError && (
+        <p role="alert" className="mt-2 text-[13px] font-semibold text-error">
+          {recoveryError}
+        </p>
+      )}
+    </div>
+  );
+}

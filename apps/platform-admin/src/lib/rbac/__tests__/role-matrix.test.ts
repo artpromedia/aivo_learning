@@ -37,6 +37,12 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   "generation-health": { super: "M", devops: "R", security: "R", engineering: "R" },
   compliance: { super: "M", finance: "R", security: "M" },
   audit: { super: "M", devops: "R", security: "M", engineering: "R" },
+  // AIVO Focus Ops (Phase 19): cross-tenant Focus session/release health.
+  // Manage (remote release / quarantine) is super-only — the backend ALSO
+  // requires device:manage + a fresh `focus:release` step-up, so this row is
+  // UX truth backed by a server wall. Debug (devops/engineering), audit
+  // (security) and support families read the queues.
+  "focus-ops": { super: "M", devops: "R", security: "R", support: "R", engineering: "R" },
   "feature-flags": { super: "M", devops: "M", engineering: "R" },
   "platform-config": { super: "M", devops: "R", security: "R", engineering: "R" },
   impersonation: { super: "M", security: "M", support: "M" },
