@@ -1,2 +1,4 @@
-# The release APK is dropped here by the build pipeline — never committed.
+# The release APK is dropped here by scripts/aivoos/fetch-release-apk.sh
+# (verified, fail-closed) — never committed; nor is its recorded checksum.
 *.apk
+*.apk.sha256

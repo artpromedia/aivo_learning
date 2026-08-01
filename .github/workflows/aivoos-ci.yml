@@ -1,0 +1,236 @@
+name: aivoos-ci
+
+# AivoOS integration-kit CI (os/aivoos + scripts/aivoos).
+#
+# What runs WHERE, and why:
+#   - Validation jobs (shellcheck/bash -n, sepolicy gate, hadolint, release
+#     evidence, source SBOM) run on ubuntu-latest on EVERY PR touching the
+#     kit — they need only the repo checkout.
+#   - The full AOSP image build + Cuttlefish boot (aosp-build job) is
+#     workflow_dispatch-ONLY on the self-hosted `aosp-build` runner label:
+#     an AOSP-15 sync/build needs ~350–400 GB disk and hours on 32+ cores,
+#     and booting Cuttlefish needs /dev/kvm — neither exists on GitHub-hosted
+#     runners. Until such a runner is registered the job simply cannot be
+#     dispatched successfully, and the validation jobs above are the honest
+#     always-on floor.
+#
+# Smoke exit tiering (os/aivoos/test/smoke.sh): 0 = ship-gate green,
+# 2 = bring-up tier (surfaced as a warning, soft-fail), 1 = hard fail.
+
+on:
+  pull_request:
+    paths:
+      - "os/aivoos/**"
+      - "scripts/aivoos/**"
+      - ".github/workflows/aivoos-ci.yml"
+  workflow_dispatch:
+    inputs:
+      lunch_target:
+        description: Lunch target for the full AOSP build
+        type: choice
+        default: aivo_pad_cf-userdebug
+        options:
+          - aivo_pad_cf-userdebug
+          - aivo_pad_cf-user
+          - aivo_pad-userdebug
+          - aivo_pad-user
+
+concurrency:
+  group: aivoos-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: read-only by default; the sbom job adds id-token for
+# Cosign keyless signing (mirrors sbom-sign.yml).
+permissions:
+  contents: read
+
+jobs:
+  shell-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+      - name: shellcheck + bash -n (every aivoos shell script)
+        # shellcheck ships on ubuntu-latest runners; bash -n is the parse
+        # gate build.sh/smoke.sh get in lieu of an execution environment.
+        # The on-device provisioning script is mksh-targeted (#!/system/bin/sh);
+        # shellcheck is told so via --shell=dash (closest POSIX personality).
+        run: |
+          set -euo pipefail
+          shellcheck --version
+          mapfile -t bash_scripts < <(
+            find os/aivoos scripts/aivoos -type f -name '*.sh' \
+              ! -path '*/provision/*'
+          )
+          printf 'bash scripts:\n'; printf '  %s\n' "${bash_scripts[@]}"
+          shellcheck --enable=all --severity=warning "${bash_scripts[@]}"
+          for f in "${bash_scripts[@]}"; do bash -n "$f"; done
+          shellcheck --shell=dash --severity=warning \
+            os/aivoos/device/aivo/pad/provision/aivoos-provision.sh
+
+  sepolicy-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: No permissive SELinux can reach a -user build
+        run: bash scripts/aivoos/check-sepolicy.sh
+
+  dockerfile-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install hadolint (pinned, checksum-verified)
+        # Same tool + failure threshold as the repo's ci:docker-validate
+        # script; installed here because GitHub-hosted runners do not ship it.
+        run: |
+          set -euo pipefail
+          curl -sSfL -o /usr/local/bin/hadolint \
+            https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+          echo "56de6d5e5ec427e17b74fa48d51271c7fc0d61244bf5c90e828aab8362d55010  /usr/local/bin/hadolint" \
+            | sha256sum -c -
+          chmod +x /usr/local/bin/hadolint
+      - name: hadolint os/aivoos/build/Dockerfile
+        # .hadolint.yaml (repo root) is picked up automatically — same
+        # deliberate ignores as the app Dockerfiles.
+        run: hadolint --failure-threshold error os/aivoos/build/Dockerfile
+
+  release-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: AivoOS hardware release readiness (fail-closed status)
+        # Exit 0  = readiness MET (all external evidence present + fresh).
+        # Exit 3  = gate correctly FAILING CLOSED on missing external
+        #           deliverables (ODM BSP, AVB keys, HSM signing, smoke
+        #           evidence). That is the EXPECTED state until they land and
+        #           is surfaced as a warning, not a PR failure — PR CI must
+        #           not block app/Cuttlefish work on hardware externals
+        #           (docs/devices/aivoos-release-readiness.md). The release
+        #           operator consumes the exit code directly via
+        #           `pnpm aivoos:evidence`, where 3 DOES block.
+        # Exit 1  = broken evidence file — a real failure, fails this job.
+        run: |
+          set -uo pipefail
+          set +e
+          node scripts/aivoos/check-release-evidence.mjs | tee evidence.out
+          code=${PIPESTATUS[0]}
+          set -e
+          {
+            echo '## AivoOS hardware release readiness'
+            echo '```'
+            cat evidence.out
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" = "3" ]; then
+            echo "::warning::AivoOS hardware release readiness NOT met (fail-closed, expected until external deliverables land — see job summary)"
+            exit 0
+          fi
+          exit "$code"
+      - name: Upload findings evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: aivoos-release-evidence-findings
+          path: .sweep/findings-aivoos-release-evidence.json
+          retention-days: 30
+
+  sbom:
+    # SOURCE SBOM over os/aivoos only, following sbom-sign.yml conventions
+    # (Syft + Cosign keyless). HONEST LABELING: this inventories the
+    # integration kit's SOURCE FILES. An IMAGE SBOM (the packages inside a
+    # built AivoOS system image) requires a real AOSP build and can only be
+    # produced by the aosp-build job's artifacts — it is NOT claimed here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # required for Cosign keyless (OIDC) signing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Syft
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          syft version
+      - name: Generate source SBOM (SPDX + CycloneDX) for os/aivoos
+        run: |
+          syft dir:os/aivoos --source-name aivoos-integration-kit \
+            -o spdx-json=aivoos-sbom.spdx.json \
+            -o cyclonedx-json=aivoos-sbom.cdx.json
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3.7.0
+      - name: Keyless-sign the SBOMs
+        env:
+          COSIGN_EXPERIMENTAL: "1"
+        run: |
+          cosign sign-blob --yes --output-signature aivoos-sbom.spdx.sig aivoos-sbom.spdx.json
+          cosign sign-blob --yes --output-signature aivoos-sbom.cdx.sig aivoos-sbom.cdx.json
+      - name: Upload SBOMs + signatures
+        uses: actions/upload-artifact@v4
+        with:
+          name: aivoos-source-sbom-and-signatures
+          path: |
+            aivoos-sbom.spdx.json
+            aivoos-sbom.cdx.json
+            aivoos-sbom.spdx.sig
+            aivoos-sbom.cdx.sig
+          retention-days: 90
+
+  aosp-build:
+    # Full image build + Cuttlefish smoke. workflow_dispatch ONLY, on the
+    # self-hosted KVM/large-disk runner (see the header comment for why this
+    # can never run on ubuntu-latest). Secrets required on that runner's
+    # repo: AIVO_PAD_APK_URL + AIVO_PAD_APK_CERT_SHA256 (fetch-release-apk.sh
+    # fails closed without them — no APK, no build, no fake output).
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, aosp-build]
+    timeout-minutes: 600
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch + verify signed AIVO release APK (fail-closed)
+        env:
+          AIVO_PAD_APK_URL: ${{ secrets.AIVO_PAD_APK_URL }}
+          AIVO_PAD_APK_CERT_SHA256: ${{ secrets.AIVO_PAD_APK_CERT_SHA256 }}
+        run: |
+          scripts/aivoos/fetch-release-apk.sh \
+            os/aivoos/device/aivo/pad/prebuilts/AivoLearning/AivoLearning.apk
+      - name: Build image (pinned container + tag)
+        env:
+          LUNCH_TARGET: ${{ inputs.lunch_target }}
+        run: |
+          docker build -t aivoos-build os/aivoos/build
+          docker run --rm \
+            -v /srv/aosp:/aosp \
+            -v "$PWD/os/aivoos:/kit:ro" \
+            aivoos-build /kit/build/build.sh "$LUNCH_TARGET"
+      - name: Boot Cuttlefish + smoke test (honest tiering)
+        env:
+          LUNCH_TARGET: ${{ inputs.lunch_target }}
+        run: |
+          set -uo pipefail
+          variant="${LUNCH_TARGET##*-}"
+          tag="$(docker run --rm aivoos-build -c 'echo "$AOSP_TAG"')"
+          version="$(head -n1 os/aivoos/VERSION | tr -d '[:space:]')"
+          dist="/srv/aosp/dist/${LUNCH_TARGET}-${tag}-${version}"
+          set +e
+          scripts/aivoos/launch-cuttlefish.sh "$dist" --smoke --variant "$variant"
+          code=$?
+          set -e
+          if [ "$code" = "2" ]; then
+            echo "::warning::bring-up tier only — NOT ship-ready (see smoke report above)"
+            exit 0
+          fi
+          exit "$code"

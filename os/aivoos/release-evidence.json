@@ -1,0 +1,13 @@
+{
+  "$comment": "AivoOS hardware release evidence ledger — validated by scripts/aivoos/check-release-evidence.mjs (pnpm aivoos:evidence). Every item starts explicitly absent/false so readiness FAILS CLOSED until real evidence lands; never pre-fill a value without an evidenceRef a human can verify (CI run URL, dist SHA256SUMS.manifest path, signed ODM acceptance record, key-ceremony record). Rolling items expire after 168h. See docs/devices/aivoos-release-readiness.md.",
+  "aivoosVersion": "1.0.0-dev",
+  "items": {
+    "builtImageSha256": { "value": null, "evidenceRef": null, "timestamp": null },
+    "apkFingerprint": { "value": null, "evidenceRef": null, "timestamp": null },
+    "cuttlefishSmoke": { "exitCode": null, "evidenceRef": null, "timestamp": null },
+    "physicalDeviceSmoke": { "exitCode": null, "evidenceRef": null, "timestamp": null },
+    "odmBspDelivered": { "value": false, "evidenceRef": null, "timestamp": null },
+    "avbKeysProvisioned": { "value": false, "evidenceRef": null, "timestamp": null },
+    "hsmSigningConfigured": { "value": false, "evidenceRef": null, "timestamp": null }
+  }
+}

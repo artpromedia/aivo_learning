@@ -1,0 +1,13 @@
+# actionlint configuration (picked up by the BLOCKING actions-security gate
+# in security.yml and by `pnpm ci:workflow-lint`).
+#
+# Custom self-hosted runner labels used by this repo's workflows. actionlint
+# only knows GitHub-hosted labels out of the box; anything listed here must
+# correspond to a runner profile documented at its point of use.
+self-hosted-runner:
+  labels:
+    # AOSP image builder for AivoOS (aivoos-ci.yml aosp-build job +
+    # os/aivoos/ci/aivoos-image.yml template): KVM-capable, ~350-400 GB
+    # disk, 32+ cores. workflow_dispatch-only jobs; no such runner needs to
+    # exist for PR CI, which runs the ubuntu-latest validation jobs.
+    - aosp-build

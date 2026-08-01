@@ -1,0 +1,21 @@
+# AivoOS property labels.
+#
+# Compiled into system_ext_property_contexts automatically: the sepolicy
+# build collects every file named `property_contexts` from
+# SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS (BoardConfig.mk wires this dir there) —
+# see system/sepolicy/contexts/Android.bp `system_ext_property_contexts`
+# (srcs: `:property_contexts_files{.system_ext_private}`) at the pinned tag.
+#
+# Without these entries `setprop persist.aivoos.provisioned` lands on
+# default_prop and is DENIED under enforcing — i.e. this file is what makes
+# first-boot provisioning genuinely work on a -user build.
+#
+# Types are declared in property.te:
+#   aivoos_prop    — persist.aivoos.* provisioning state markers, written
+#                    only by the aivoos_provision domain (+ init for the
+#                    persist backing store).
+#   aivoos_ro_prop — ro.aivoos.* build-stamped release identity, set once by
+#                    init from /product/build.prop, world-readable so the
+#                    app can report ro.aivoos.version over /api/devices/sync.
+persist.aivoos.  u:object_r:aivoos_prop:s0     prefix string
+ro.aivoos.       u:object_r:aivoos_ro_prop:s0  prefix string

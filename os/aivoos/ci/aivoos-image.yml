@@ -1,10 +1,15 @@
-# AivoOS image build + smoke — CI TEMPLATE.
+# AivoOS image build + smoke — CI TEMPLATE for a DEDICATED BUILD-RUNNER REPO.
 #
-# Deliberately NOT under .github/workflows: this job needs a self-hosted,
-# KVM-capable builder with ~350+ GB of disk (label: aosp-build) plus the
-# signed release APK as an artifact — none of which exist in app CI. Copy
-# this file into the build runner's workflow directory (or this repo's, once
-# such a runner is registered) and it works as-is.
+# The always-on validation CI for this monorepo is
+# .github/workflows/aivoos-ci.yml (shellcheck, sepolicy gate, hadolint,
+# release evidence, source SBOM on every PR touching os/aivoos) — that
+# workflow also contains a workflow_dispatch copy of this build job. THIS
+# file stays a template for organizations that host the AOSP builder in a
+# separate repo: the job needs a self-hosted, KVM-capable builder with
+# ~350–400 GB of disk (label: aosp-build) plus the signed release APK
+# secrets — none of which exist in app CI. Copy it into that repo's workflow
+# directory; every script it calls exists in this repo (scripts/aivoos/*,
+# os/aivoos/build/*).
 name: aivoos-image
 
 on:
@@ -12,8 +17,16 @@ on:
     inputs:
       lunch_target:
         description: Lunch target
+        type: choice
         default: aivo_pad_cf-userdebug
-        required: true
+        options:
+          - aivo_pad_cf-userdebug
+          - aivo_pad_cf-user
+          - aivo_pad-userdebug
+          - aivo_pad-user
+
+permissions:
+  contents: read
 
 jobs:
   build-and-smoke:
@@ -22,32 +35,49 @@ jobs:
     steps:
       - name: Checkout kit
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - name: Fetch signed AIVO release APK
-        # Wire to the EAS build artifact store; the build refuses to run
-        # without it (build.sh checks) — an image without the app is not
-        # AivoOS.
+      - name: Fetch + verify signed AIVO release APK (fail-closed)
+        # Wired to the EAS build artifact store via secrets; the fetch script
+        # verifies the signer-cert fingerprint + package name and REFUSES
+        # otherwise — an image without the verified app is not AivoOS.
+        env:
+          AIVO_PAD_APK_URL: ${{ secrets.AIVO_PAD_APK_URL }}
+          AIVO_PAD_APK_CERT_SHA256: ${{ secrets.AIVO_PAD_APK_CERT_SHA256 }}
         run: |
-          ./scripts/fetch-release-apk.sh \
+          scripts/aivoos/fetch-release-apk.sh \
             os/aivoos/device/aivo/pad/prebuilts/AivoLearning/AivoLearning.apk
 
-      - name: Build image (Cuttlefish verification target)
+      - name: Build image (pinned container + tag)
+        env:
+          LUNCH_TARGET: ${{ inputs.lunch_target }}
         run: |
           docker build -t aivoos-build os/aivoos/build
           docker run --rm \
             -v /srv/aosp:/aosp \
-            -v "$PWD/os/aivoos:/kit" \
-            aivoos-build /kit/build/build.sh "${{ inputs.lunch_target }}"
+            -v "$PWD/os/aivoos:/kit:ro" \
+            aivoos-build /kit/build/build.sh "$LUNCH_TARGET"
 
       - name: Boot Cuttlefish + smoke test
         # Requires KVM on the runner. Exit 0 = ship-gate green (self-
         # provisioning device owner, enforcing). Exit 2 = bring-up tier —
         # surfaced as a soft failure so the ODM sees progress without
-        # pretending it is ship-ready.
+        # pretending it is ship-ready. Exit 1 = hard failure.
+        env:
+          LUNCH_TARGET: ${{ inputs.lunch_target }}
         run: |
-          ./scripts/launch-cuttlefish.sh /srv/aosp/src
-          os/aivoos/test/smoke.sh || {
-            code=$?
-            [ "$code" = "2" ] && echo "::warning::bring-up tier only (see smoke log)"
-            exit $code
-          }
+          set -uo pipefail
+          variant="${LUNCH_TARGET##*-}"
+          tag="$(docker run --rm aivoos-build -c 'echo "$AOSP_TAG"')"
+          version="$(head -n1 os/aivoos/VERSION | tr -d '[:space:]')"
+          dist="/srv/aosp/dist/${LUNCH_TARGET}-${tag}-${version}"
+          set +e
+          scripts/aivoos/launch-cuttlefish.sh "$dist" --smoke --variant "$variant"
+          code=$?
+          set -e
+          if [ "$code" = "2" ]; then
+            echo "::warning::bring-up tier only (see smoke report)"
+            exit 0
+          fi
+          exit "$code"

@@ -100,6 +100,8 @@
     "assessment:bank:import:v2": "pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts ../item-bank/data/assessment-bank-v2.json",
     "assessment:bank:validate": "node packages/item-bank/scripts/validate-bank.mjs packages/item-bank/data/assessment-bank-v2.json",
     "setup:hooks": "bash scripts/setup-hooks.sh",
+    "aivoos:evidence": "node scripts/aivoos/check-release-evidence.mjs",
+    "aivoos:sepolicy": "bash scripts/aivoos/check-sepolicy.sh",
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
     "main-brain:invariants": "node scripts/check-main-brain-invariants.mjs",
     "model:scorecards": "node scripts/check-model-scorecards.mjs",

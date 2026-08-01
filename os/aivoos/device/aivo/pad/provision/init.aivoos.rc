@@ -1,7 +1,10 @@
-# AivoOS first-boot provisioning service. Started once the framework is up
-# (sys.boot_completed); the script itself is a one-shot guarded by
-# persist.aivoos.provisioned, so starting it on every boot is safe and gives
-# free retry-on-next-boot semantics for transient first-boot failures.
+# AivoOS boot provisioning + pre-auth device-agent launch. Started once the
+# framework is up (sys.boot_completed) on EVERY boot: the device-owner step
+# inside the script is a one-shot guarded by persist.aivoos.provisioned
+# (free retry-on-next-boot semantics for transient first-boot failures),
+# while the enrollment-staging marker + the pre-auth app launch
+# (am start … --ez aivoPreAuthDeviceAgent true) run each boot by design —
+# a dedicated device boots into the AIVO agent, not an empty launcher.
 service aivoos_provision /product/bin/aivoos-provision.sh
     user root
     group root system
