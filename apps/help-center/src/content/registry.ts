@@ -16,10 +16,19 @@
  * PLAN_CATALOG — which now encodes this same 4-tier free/pro/premium/enterprise
  * model) by the drift gate, so a stale number fails CI instead of shipping.
  *
+ * Add-ons (approved product policy): independent per-learner subscriptions
+ * layered on a base plan — today only **AIVO Focus**. Add-ons are NOT plans:
+ * they never appear as a tier, never change learning content, and cancel
+ * independently of the base plan. Their facts are snapshotted in
+ * ADDON_REGISTRY below and pinned to @aivo/billing-entitlements ADDON_CATALOG
+ * by the same drift gate.
+ *
  * Validated by drift gates (src/content/__tests__/registry.drift.test.ts):
  *   • Tutor display data → @aivo/brand TUTORS (names/domains/emoji)
  *   • Plan ids, prices, trialDays, trialCardRequired, weekly minutes, and
  *     tutor counts → @aivo/billing-entitlements PLAN_CATALOG (direct equality)
+ *   • Add-on ids, prices, trial, eligibility → @aivo/billing-entitlements
+ *     ADDON_CATALOG (direct equality)
  */
 
 export type PlanId = "free" | "pro" | "premium" | "enterprise";
@@ -161,6 +170,67 @@ export function getPlan(id: PlanId): PlanFacts {
 
 /** Tiers that include the full tutor catalogue. */
 export const ALL_TUTOR_PLAN_IDS: readonly PlanId[] = PLAN_REGISTRY.filter((p) => p.includesAllTutors).map((p) => p.id);
+
+/* --------------------------------- Add-ons -------------------------------- */
+
+export type AddOnId = "focus";
+
+/**
+ * Facts snapshot for an independent per-learner add-on. Pinned to
+ * @aivo/billing-entitlements ADDON_CATALOG by the drift gate — an add-on is
+ * never a plan and never changes learning content.
+ */
+export interface AddOnFacts {
+  id: AddOnId;
+  name: string;
+  /** Audience-facing price label — pinned to ADDON_CATALOG by the drift gate. */
+  priceLabel: string;
+  /** Catalog price in cents per learner/month. */
+  priceCents: number;
+  /** Marketing tagline. */
+  tagline: string;
+  /** Self-serve purchase available? */
+  selfServe: boolean;
+  /** Trial in days (0 = none — Focus has no trial). */
+  trialDays: number;
+  /** Base plans a family may combine the add-on with (Enterprise = contract). */
+  eligibleBasePlans: readonly PlanId[];
+  /** May enterprise contracts include the add-on (contract-resolved)? */
+  enterpriseContractEligible: boolean;
+  /** Structural guarantee: an add-on never changes learning content. */
+  changesLearningContent: false;
+  features: string[];
+}
+
+export const ADDON_REGISTRY: readonly AddOnFacts[] = [
+  {
+    id: "focus",
+    name: "AIVO Focus",
+    priceLabel: "$9.99/learner/month",
+    priceCents: 999,
+    tagline: "Distraction-free AIVO learning — an optional per-learner add-on.",
+    selfServe: true,
+    trialDays: 0,
+    eligibleBasePlans: ["free", "pro", "premium"],
+    enterpriseContractEligible: true,
+    changesLearningContent: false,
+    features: [
+      "Keeps AIVO lessons, homework, and quizzes front and center during a Focus session",
+      "Works with Free, Pro, and Premium — the base plan is unchanged",
+      "One subscription covers the learner's linked personal devices",
+      "Included on the AIVO Pad at no extra charge",
+      "No free trial — starts right away; cancel anytime, independently of the base plan",
+    ],
+  },
+] as const;
+
+export const ALL_ADDON_IDS: readonly AddOnId[] = ADDON_REGISTRY.map((a) => a.id);
+
+export function getAddOn(id: AddOnId): AddOnFacts {
+  const addOn = ADDON_REGISTRY.find((a) => a.id === id);
+  if (!addOn) throw new Error(`Unknown add-on: ${id}`);
+  return addOn;
+}
 
 /* --------------------------------- Tutors --------------------------------- */
 

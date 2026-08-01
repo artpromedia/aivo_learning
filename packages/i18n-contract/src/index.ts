@@ -844,6 +844,9 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // homographs (Mode/Kiosk/Display/Pool are native words there), the ja
   // "New" badge convention, and one ICU-only version template.
   "AIVO Pad",
+  // AIVO Focus add-on: the product name stays verbatim in every locale
+  // (like AIVO Pro/Premium/Pad); its taglines and statements ARE translated.
+  "AIVO Focus",
   "Bluetooth",
   "MIL-STD-810G",
   "v{version} · {scope}",

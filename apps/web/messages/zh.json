@@ -3913,6 +3913,7 @@
       "builtWith": "用心为每一种心灵打造。❤️",
       "links": {
         "features": "功能",
+        "focus": "AIVO Focus",
         "pricing": "定价",
         "aiTutors": "AI 导师",
         "brainClone": "虚拟大脑",
@@ -4427,6 +4428,27 @@
           "contact": true
         }
       ],
+      "addon": {
+        "id": "focus",
+        "eyebrow": "可选加购",
+        "name": "AIVO Focus",
+        "tagline": "专注无干扰的 AIVO 学习",
+        "description": "一种温和支持的专注模式，帮助孩子专心完成 AIVO 的课程、作业和测验——如实说明每台设备能做什么，绝不是惩罚。",
+        "price": "$9.99",
+        "per": "/学习者/月",
+        "statements": [
+          "按学习者计费——每位学习者的 Focus 都是独立订阅",
+          "适用于 Free、Pro 和 Premium",
+          "不改变任何学习内容——不增减导师、科目或分钟数",
+          "一份订阅覆盖学习者已关联的个人设备",
+          "AIVO Pad 自带 Focus——无需额外购买",
+          "Enterprise：学校或学区合同包含时即可使用",
+          "无免费试用——Focus 立即生效",
+          "随时取消，不影响基础方案"
+        ],
+        "cta": "添加 AIVO Focus",
+        "learnMore": "了解 AIVO Focus"
+      },
       "includes": {
         "title": "每个方案都包含",
         "sub": "基础功能绝不另行收费。",
@@ -5502,6 +5524,157 @@
         "primary": "免费开始",
         "primaryHref": "/signup",
         "secondary": "查看定价",
+        "secondaryHref": "/pricing"
+      }
+    },
+    "focus": {
+      "meta": {
+        "title": "AIVO Focus——专注无干扰的 AIVO 学习",
+        "description": "AIVO Focus 是按学习者订阅的可选加购，让 AIVO 的课程、作业和测验始终保持在孩子设备的最前面。按设备如实说明的保护——适用于 Free、Pro 和 Premium，AIVO Pad 已内置。",
+        "keywords": "AIVO Focus, 专注模式, 无干扰学习, 专注加购, 屏幕固定, 屏幕使用时间, AIVO Pad"
+      },
+      "breadcrumb": "AIVO Focus",
+      "hero": {
+        "eyebrow": "AIVO Focus",
+        "title": "帮孩子专注于学习",
+        "sub": "AIVO Focus 是按学习者订阅的可选加购，让 AIVO 的课程、作业和测验始终保持在孩子设备的最前面——温和支持、坦诚相告，并且不改变任何学习内容。",
+        "ctaPrimary": "查看价格",
+        "ctaPrimaryHref": "/pricing",
+        "ctaSecondary": "免费开始",
+        "ctaSecondaryHref": "/signup",
+        "trust": "按学习者计费 · 适用于 Free、Pro 和 Premium · AIVO Pad 已内置",
+        "panelTitle": "Focus 能做什么",
+        "highlights": [
+          {
+            "value": "课程",
+            "label": "始终保持在最前面"
+          },
+          {
+            "value": "设备",
+            "label": "一份订阅全部覆盖"
+          },
+          {
+            "value": "坦诚",
+            "label": "如实说明每台设备的限制"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "简而言之",
+        "q": "什么是 AIVO Focus？",
+        "a": "AIVO Focus 是按学习者订阅的可选加购，带来专注无干扰的 AIVO 学习。专注会话期间，孩子的 AIVO 课程、作业或测验始终保持在最前面：AIVO Pad 或学校管理的 Android 设备可以完全锁定在 AIVO；普通 Android 设备会固定 AIVO 应用；iPhone 或 iPad 会用 Apple 的屏幕使用时间工具屏蔽你选择的应用；在其他任何配置下，Focus Guard 会保护 AIVO 应用本身。Focus 不改变任何学习内容，一份订阅覆盖学习者已关联的个人设备，AIVO Pad 免费内置 Focus，你可以随时取消——不影响基础方案。它不是通用的家长控制应用。",
+        "facts": [
+          "按学习者订阅的可选加购——适用于 Free、Pro 和 Premium",
+          "让 AIVO 学习保持在最前面——按设备如实说明",
+          "永远不会改变任何学习内容",
+          "一份订阅覆盖学习者已关联的个人设备",
+          "AIVO Pad 已内置——随时取消，不影响基础方案"
+        ]
+      },
+      "features": {
+        "title": "AIVO Focus 如何运作",
+        "sub": "为专注学习提供温和的支持——绝不是惩罚。",
+        "items": [
+          {
+            "title": "为 AIVO 学习打造的专注模式",
+            "body": "课程、作业和测验期间，当前活动始终保持在最前面，直到完成或由成人解除。"
+          },
+          {
+            "title": "按设备如实说明的保护",
+            "body": "AIVO Pad 或学校托管设备可以完全锁定在 AIVO；普通 Android 会固定应用；iPhone 和 iPad 屏蔽你选择的应用；其他情况下，Focus Guard 保护 AIVO 应用本身。你始终能看到每台设备真实的保护级别。"
+          },
+          {
+            "title": "一份订阅，覆盖所有设备",
+            "body": "一份 Focus 订阅即可覆盖学习者已关联的个人设备——不按设备收费。"
+          },
+          {
+            "title": "温和收尾的会话",
+            "body": "你可以设置时间表和最长时长；时间一到，会话温和结束——休息随时可以进行。"
+          },
+          {
+            "title": "以支持为本的设计",
+            "body": "休息、朗读和无障碍工具在每次会话中都可用，紧急退出永远不会被阻止。"
+          },
+          {
+            "title": "家长掌控一切",
+            "body": "你可以关联设备、设定规则、查看真实状态，并随时解除会话——Focus 永远不会更改导师、科目或分钟数。"
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "坦诚的设计",
+        "title": "是支持，不是监控",
+        "sub": "Focus 帮助孩子专注于 AIVO 学习——它不是通用的家长控制应用。",
+        "items": [
+          {
+            "title": "绝不是惩罚",
+            "body": "只用支持性的语言：被拦下时，会邀请孩子先完成或找成人帮忙——从不责备。"
+          },
+          {
+            "title": "如实的保护级别",
+            "body": "只有当设备可验证地锁定时，我们才说“已锁定”。每个级别都会为你和孩子清晰标注。"
+          },
+          {
+            "title": "无障碍永不被阻止",
+            "body": "紧急求助、休息、朗读以及孩子依赖的无障碍工具始终可用。"
+          },
+          {
+            "title": "默认保护隐私",
+            "body": "在 iPhone 和 iPad 上，你选择屏蔽的应用只保存在设备上——AIVO 只会看到数量，永远看不到应用名称。"
+          }
+        ],
+        "links": [
+          {
+            "label": "价格",
+            "href": "/pricing"
+          },
+          {
+            "label": "AIVO Pad",
+            "href": "/aivo-pad"
+          },
+          {
+            "label": "信任中心",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "关于 AIVO Focus 的问题",
+        "sub": "坦诚的细节，一目了然。",
+        "items": [
+          {
+            "q": "AIVO Focus 会锁定孩子的设备吗？",
+            "a": "只有在确实可行的情况下才会，而且我们始终如实说明。AIVO Pad 或学校管理的 Android 设备可以完全锁定在 AIVO。普通 Android 设备会固定 AIVO 应用——这是一个有力的帮手，孩子可以用设备自身的解锁方式退出。iPhone 或 iPad 会用 Apple 的屏幕使用时间工具屏蔽你选择的应用。在其他任何配置下，Focus Guard 会保护 AIVO 应用本身，其他应用保持开放。"
+          },
+          {
+            "q": "AIVO Focus 多少钱？",
+            "a": "AIVO Focus 按学习者按月计费——当前价格请查看价格页面。它适用于 Free、Pro 和 Premium，没有免费试用，你可以随时取消而不影响基础方案。学校和学区可通过合同包含它。"
+          },
+          {
+            "q": "Focus 是家长控制应用吗？",
+            "a": "不是。Focus 只做一件事：帮助孩子专注于 AIVO 的课程、作业和测验。它不管理其他应用的屏幕时间，不过滤网页，也不追踪孩子的位置。"
+          },
+          {
+            "q": "Focus 会改变孩子能学什么吗？",
+            "a": "永远不会。Focus 不会增加也不会移除导师、科目或分钟数——无论有没有 Focus，学习方案完全相同。"
+          },
+          {
+            "q": "AIVO Pad 呢？",
+            "a": "AIVO Pad 免费内置 Pad 上的 Focus。Focus 订阅用于覆盖学习者其他已关联的个人设备。"
+          },
+          {
+            "q": "紧急情况下孩子能退出吗？",
+            "a": "永远可以。紧急退出无需成人批准，休息、朗读和无障碍支持永远不会被阻止。"
+          }
+        ]
+      },
+      "cta": {
+        "title": "帮孩子找到专注",
+        "body": "免费开始，然后在账单设置中为任意学习者添加 AIVO Focus——随时可以取消。",
+        "primary": "免费开始",
+        "primaryHref": "/signup",
+        "secondary": "查看价格",
         "secondaryHref": "/pricing"
       }
     },

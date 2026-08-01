@@ -6651,6 +6651,7 @@
       "legal": "Legal",
       "links": {
         "features": "Features",
+        "focus": "AIVO Focus",
         "pricing": "Pricing",
         "aiTutors": "AI Tutors",
         "brainClone": "Virtual Brain",
@@ -8089,6 +8090,157 @@
         "secondaryHref": "/pricing"
       }
     },
+    "focus": {
+      "meta": {
+        "title": "AIVO Focus — Distraction-Free AIVO Learning",
+        "description": "AIVO Focus is an optional per-learner add-on that keeps AIVO lessons, homework, and quizzes front and center on your child's devices. Honest, device-aware protection — works with Free, Pro, and Premium, and the AIVO Pad includes it.",
+        "keywords": "AIVO Focus, focus mode, distraction-free learning, learning focus add-on, screen pinning, Screen Time shield, AIVO Pad"
+      },
+      "breadcrumb": "AIVO Focus",
+      "hero": {
+        "eyebrow": "AIVO Focus",
+        "title": "Help your child stay with their learning",
+        "sub": "AIVO Focus is an optional per-learner add-on that keeps AIVO lessons, homework, and quizzes front and center on your child's devices — supportively, honestly, and without changing any learning content.",
+        "ctaPrimary": "See pricing",
+        "ctaPrimaryHref": "/pricing",
+        "ctaSecondary": "Start free",
+        "ctaSecondaryHref": "/signup",
+        "trust": "Per learner · Works with Free, Pro, and Premium · Included on the AIVO Pad",
+        "panelTitle": "What Focus does",
+        "highlights": [
+          {
+            "value": "Lessons",
+            "label": "stay front and center"
+          },
+          {
+            "value": "Devices",
+            "label": "one subscription covers them"
+          },
+          {
+            "value": "Honest",
+            "label": "about each device's limits"
+          }
+        ]
+      },
+      "answer": {
+        "eyebrow": "In short",
+        "q": "What is AIVO Focus?",
+        "a": "AIVO Focus is an optional per-learner add-on for distraction-free AIVO learning. During a Focus session your child's AIVO lesson, homework, or quiz stays front and center: an AIVO Pad or a school-managed Android device can fully lock to AIVO, a standard Android device pins the AIVO app, an iPhone or iPad shields the apps you choose with Apple's Screen Time tools, and on any other setup Focus Guard protects the AIVO app itself. Focus changes no learning content, one subscription covers the learner's linked personal devices, the AIVO Pad includes Focus at no extra charge, and you can cancel anytime — independently of your base plan. It is not a general parental-control app.",
+        "facts": [
+          "Optional per-learner add-on — works with Free, Pro, and Premium",
+          "Keeps AIVO learning front and center — honestly, per device",
+          "Changes no learning content, ever",
+          "One subscription covers the learner's linked personal devices",
+          "Included on the AIVO Pad — cancel anytime, independently of your plan"
+        ]
+      },
+      "features": {
+        "title": "How AIVO Focus works",
+        "sub": "Supportive structure for focused learning — never a punishment.",
+        "items": [
+          {
+            "title": "Focus Mode for AIVO learning",
+            "body": "During lessons, homework, and quizzes, the activity stays front and center until it's finished or an adult releases it."
+          },
+          {
+            "title": "Honest, device-aware protection",
+            "body": "An AIVO Pad or managed school device can fully lock to AIVO; a standard Android device pins the app; iPhone and iPad shield the apps you choose; everywhere else, Focus Guard protects AIVO itself. You always see which level a device really has."
+          },
+          {
+            "title": "One subscription, all their devices",
+            "body": "A single Focus subscription covers the learner's linked personal devices — no per-device charges."
+          },
+          {
+            "title": "Sessions with a soft landing",
+            "body": "You set schedules and a maximum session length; when time is up, the session ends gently — and breaks are always allowed."
+          },
+          {
+            "title": "Supportive by design",
+            "body": "Breaks, read-aloud, and accessibility tools stay available in every session, and the emergency exit is never blocked."
+          },
+          {
+            "title": "Parents stay in charge",
+            "body": "You link devices, set the rules, see honest status, and can release a session anytime — and Focus never changes tutors, subjects, or minutes."
+          }
+        ]
+      },
+      "band": {
+        "dark": false,
+        "eyebrow": "Honest by design",
+        "title": "Support, not surveillance",
+        "sub": "Focus helps your child stay with their AIVO learning — it is not a general parental-control app.",
+        "items": [
+          {
+            "title": "Never a punishment",
+            "body": "Supportive language only: a blocked tap invites your child to finish or ask an adult — it never scolds."
+          },
+          {
+            "title": "Honest protection levels",
+            "body": "We only say “locked” when a device is verifiably locked. Every level is labeled clearly for you and your child."
+          },
+          {
+            "title": "Accessibility never blocked",
+            "body": "Emergency help, breaks, read-aloud, and the accessibility tools your child relies on always stay available."
+          },
+          {
+            "title": "Private by default",
+            "body": "On iPhone and iPad, the apps you pick to shield stay on the device — AIVO only ever sees counts, never app names."
+          }
+        ],
+        "links": [
+          {
+            "label": "Pricing",
+            "href": "/pricing"
+          },
+          {
+            "label": "AIVO Pad",
+            "href": "/aivo-pad"
+          },
+          {
+            "label": "Trust Center",
+            "href": "/trust"
+          }
+        ]
+      },
+      "faq": {
+        "title": "AIVO Focus questions",
+        "sub": "The honest details, up front.",
+        "items": [
+          {
+            "q": "Does AIVO Focus lock my child's device?",
+            "a": "Only where that is truly possible, and we always say so honestly. An AIVO Pad or a school-managed Android device can fully lock to AIVO. A standard Android device pins the AIVO app — a strong helper your child can exit with the device's own unlock. An iPhone or iPad shields the apps you choose using Apple's Screen Time tools. On any other setup, Focus Guard protects the AIVO app itself while other apps stay open."
+          },
+          {
+            "q": "How much does AIVO Focus cost?",
+            "a": "AIVO Focus is priced per learner, per month — see the pricing page for the current price. It works with Free, Pro, and Premium, has no free trial, and you can cancel anytime without touching your base plan. Schools and districts can include it by contract."
+          },
+          {
+            "q": "Is Focus a parental-control app?",
+            "a": "No. Focus does one thing: it helps your child stay with their AIVO lessons, homework, and quizzes. It doesn't manage other apps' screen time, filter the web, or track your child's location."
+          },
+          {
+            "q": "Does Focus change what my child can learn?",
+            "a": "Never. Focus adds no tutors, subjects, or minutes, and removes none — your learner's plan is exactly the same with or without it."
+          },
+          {
+            "q": "What about the AIVO Pad?",
+            "a": "The AIVO Pad includes Focus on the Pad at no extra charge. A Focus subscription covers the learner's other linked personal devices."
+          },
+          {
+            "q": "Can my child exit in an emergency?",
+            "a": "Always. The emergency exit needs no adult approval, and breaks, read-aloud, and accessibility supports are never blocked."
+          }
+        ]
+      },
+      "cta": {
+        "title": "Help your child find their focus",
+        "body": "Start free, then add AIVO Focus for any learner from your billing settings — and cancel anytime.",
+        "primary": "Start free",
+        "primaryHref": "/signup",
+        "secondary": "See pricing",
+        "secondaryHref": "/pricing"
+      }
+    },
     "virtualBrain": {
       "meta": {
         "title": "The Virtual Brain — How AIVO Personalizes Every Session",
@@ -8484,6 +8636,27 @@
           "contact": true
         }
       ],
+      "addon": {
+        "id": "focus",
+        "eyebrow": "Optional add-on",
+        "name": "AIVO Focus",
+        "tagline": "Distraction-free AIVO learning",
+        "description": "A supportive Focus Mode that helps your learner stay with their AIVO lessons, homework, and quizzes — honest about what each device can do, and never a punishment.",
+        "price": "$9.99",
+        "per": "/learner/mo",
+        "statements": [
+          "Priced per learner — each learner's Focus is their own subscription",
+          "Works with Free, Pro, and Premium",
+          "Changes no learning content — no new tutors, subjects, or minutes",
+          "One subscription covers the learner's linked personal devices",
+          "AIVO Pad includes Focus on the Pad — nothing extra to buy",
+          "Enterprise: included when your school or district's contract provides it",
+          "No free trial — Focus starts right away",
+          "Cancel anytime, independently of the base plan"
+        ],
+        "cta": "Add AIVO Focus",
+        "learnMore": "Learn more about AIVO Focus"
+      },
       "includes": {
         "title": "Every plan includes",
         "sub": "The essentials are never an upsell.",

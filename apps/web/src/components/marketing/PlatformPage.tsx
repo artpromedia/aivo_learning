@@ -4,6 +4,7 @@ import { ogLocale } from "@/i18n/config";
 import {
   BrainCircuit, GraduationCap, Eye, Target, LineChart, ShieldCheck, ClipboardList,
   SlidersHorizontal, RefreshCw, Lock, Database, Ban, Layers, Accessibility, HeartHandshake, Users, Smile,
+  TabletSmartphone, Timer,
 } from "lucide-react";
 import { JsonLd } from "./JsonLd";
 import { SolutionLayout, type SolutionContent } from "./SolutionLayout";
@@ -12,13 +13,15 @@ import {
   breadcrumbSchema, faqSchema, localizedAlternates,
 } from "@/lib/seo";
 
-export type PlatformNs = "features" | "virtualBrain" | "functioningLevels";
+export type PlatformNs = "features" | "virtualBrain" | "functioningLevels" | "focus";
 
 type Icon = React.ComponentType<{ className?: string }>;
 const ICONS: Record<PlatformNs, { features: Icon[]; band: Icon[] }> = {
   features: { features: [BrainCircuit, GraduationCap, Eye, Target, LineChart, ShieldCheck], band: [ShieldCheck, Lock, Accessibility, Ban] },
   virtualBrain: { features: [ClipboardList, BrainCircuit, SlidersHorizontal, RefreshCw, Lock, LineChart], band: [Lock, ShieldCheck, Ban, Database] },
   functioningLevels: { features: [Layers, SlidersHorizontal, Accessibility, HeartHandshake, LineChart, Users], band: [Accessibility, SlidersHorizontal, Smile, Lock] },
+  // AIVO Focus add-on feature page (marketing.focus).
+  focus: { features: [Target, ShieldCheck, TabletSmartphone, Timer, HeartHandshake, SlidersHorizontal], band: [Smile, Eye, Accessibility, Lock] },
 };
 
 /** Shared generateMetadata for the platform pages. */

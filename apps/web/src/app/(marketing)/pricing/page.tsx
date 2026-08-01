@@ -2,8 +2,8 @@ import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Check, ArrowRight, ChevronDown, Home, Users, Sparkles, Building2 } from "lucide-react";
-import { PLAN_CATALOG_VERSION, isPlanId, isSelfServePlan } from "@aivo/billing-entitlements";
+import { Check, ArrowRight, ChevronDown, Home, Users, Sparkles, Building2, Target } from "lucide-react";
+import { PLAN_CATALOG_VERSION, ADDON_CATALOG_VERSION, isPlanId, isSelfServePlan } from "@aivo/billing-entitlements";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema,
@@ -15,6 +15,15 @@ const PATH = "/pricing";
 const TIER_ICONS = [Home, Users, Sparkles, Building2];
 
 interface Tier { name: string; plan?: string; for: string; price: string; per: string; features: string[]; cta: string; featured: boolean; contact?: boolean }
+
+/**
+ * The AIVO Focus add-on card. Rendered BELOW the plan tiers, never as a 4th
+ * pricing column: add-ons are independent per-learner subscriptions, not
+ * plans. The price string in every locale is pinned to
+ * @aivo/billing-entitlements ADDON_CATALOG (amountCents) by
+ * src/i18n/__tests__/pricing-catalog-drift.test.ts — never hardcode it here.
+ */
+interface AddOnCard { id: string; eyebrow: string; name: string; tagline: string; description: string; price: string; per: string; statements: string[]; cta: string; learnMore: string }
 
 /**
  * CTA target for a tier. The i18n catalogs carry a locale-independent `plan`
@@ -50,6 +59,7 @@ export default async function PricingPage() {
   const hero = t.raw("hero") as { eyebrow: string; title: string; sub: string };
   const answer = t.raw("answer") as { eyebrow: string; q: string; a: string; facts: string[] };
   const tiers = t.raw("tiers") as Tier[];
+  const addon = t.raw("addon") as AddOnCard;
   const includes = t.raw("includes") as { title: string; sub: string; items: string[] };
   const faq = t.raw("faq") as { title: string; sub: string; items: { q: string; a: string }[] };
   const finalCta = t.raw("finalCta") as { title: string; body: string; primary: string; primaryHref: string; secondary: string; secondaryHref: string };
@@ -67,7 +77,14 @@ export default async function PricingPage() {
       primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
     },
     breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
-    pricingProductSchema({ name: "AIVO Learning plans", description: t("meta.description"), path: PATH, tiers }),
+    pricingProductSchema({
+      name: "AIVO Learning plans",
+      description: t("meta.description"),
+      path: PATH,
+      // The Focus add-on rides along as one more subscription offer; its price
+      // comes from the same drift-pinned catalogs as the tiers.
+      tiers: [...tiers.map((x) => ({ name: x.name, price: x.price, per: x.per })), { name: addon.name, price: addon.price, per: addon.per }],
+    }),
     faqSchema(faq.items),
   ];
 
@@ -121,6 +138,39 @@ export default async function PricingPage() {
             })}
           </div>
           <p className="mt-7 text-center text-sm text-[#A8A2BC]">{t("disclaimer")}</p>
+
+          {/* ADD-ON — deliberately separate from the plan tiers (a full-width
+              card below the columns, never a 4th column). AIVO Focus is an
+              independent per-learner add-on that changes no learning content. */}
+          <div className="mt-10" data-addon-catalog-version={ADDON_CATALOG_VERSION} data-addon-id={addon.id}>
+            <div className="rounded-[24px] border border-[#EAE4F7] bg-gradient-to-br from-[#FBFAFE] to-[#F4F1FB] p-8 sm:p-9">
+              <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+                <div className="max-w-[400px]">
+                  <span className="inline-flex items-center gap-2 rounded-pill bg-primary/10 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-primary-dark">{addon.eyebrow}</span>
+                  <div className="mt-4 flex items-center gap-3">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-primary text-white"><Target className="size-[22px]" aria-hidden /></span>
+                    <div>
+                      <div className="font-heading text-[22px] font-bold text-[#1C1733]">{addon.name}</div>
+                      <div className="text-sm font-semibold text-[#8A82A0]">{addon.tagline}</div>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-[14.5px] leading-relaxed text-[#5B5470]">{addon.description}</p>
+                  <div className="mt-5 font-heading text-[34px] font-bold leading-none text-[#1C1733]">{addon.price}<span className="text-base font-semibold text-[#8A82A0]">{addon.per}</span></div>
+                  <div className="mt-6 flex flex-wrap items-center gap-4">
+                    <Link href="/signup" className="inline-flex items-center gap-2 rounded-input bg-gradient-primary px-6 py-3 font-heading text-[15px] font-semibold text-white shadow-purple transition hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{addon.cta} <ArrowRight className="size-4" aria-hidden /></Link>
+                    <Link href="/focus" className="inline-flex items-center gap-1.5 font-heading text-[14.5px] font-semibold text-primary hover:text-primary-dark">{addon.learnMore} <ArrowRight className="size-4" aria-hidden /></Link>
+                  </div>
+                </div>
+                <ul className="grid flex-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                  {addon.statements.map((s) => (
+                    <li key={s} className="flex items-start gap-2.5 text-[14.5px] text-[#3A3553]">
+                      <Check className="mt-0.5 size-[18px] shrink-0 text-emerald-500" strokeWidth={2.4} aria-hidden />{s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

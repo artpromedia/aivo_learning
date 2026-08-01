@@ -10,7 +10,8 @@ pending items are never reported as passes.
 
 Identities: `packages/mobile-store-contract/src/index.ts` is the only source
 (iOS `com.aivolearning.aivo`, Android `com.aivo.mobile`, products
-`aivo.pro.monthly` / `aivo.premium.monthly`, app-links host
+`aivo.pro.monthly` / `aivo.premium.monthly` plus the AIVO Focus add-on
+`aivo.focus.monthly`, app-links host
 `app.aivolearning.com`). The app-links serving contract is release-gated:
 `scripts/smoke/smoke-host-routing.sh` (app-links section, runs in the
 production smoke chain via `reusable-smoke.yml` and in `pnpm smoke:staging` /
@@ -29,7 +30,10 @@ Premium) are per-learner subscriptions purchasable in-app through the
 platform-native rails (StoreKit on iOS, Play Billing on Play-distributed
 Android — `EXPO_PUBLIC_DISTRIBUTION=play`) with **server-side verification
 before any entitlement is granted** (`services/billing-svc`
-`/api/billing/apple/verify`, `/api/billing/google/verify`).
+`/api/billing/apple/verify`, `/api/billing/google/verify`). One optional
+add-on exists: **AIVO Focus** (`aivo.focus.monthly`), an independent
+per-learner subscription for distraction-free AIVO learning — see §5a for the
+reviewer-facing description.
 
 ## 2. Data collection inventory → store declarations
 
@@ -238,6 +242,48 @@ mobile app mirrors them via `packages/nav-registry`):
 6. Deep links: `https://app.aivolearning.com/{learner,parent,teacher,therapist,caregiver,quiz,assessment,…}`
    open the app (Universal Links / App Links; association files served at
    `/.well-known/`).
+
+## 5a. AIVO Focus add-on (`aivo.focus.monthly`) — reviewer notes
+
+What the reviewer sees: an **optional, per-learner add-on** presented as
+"AIVO Focus — distraction-free learning". It renders as an add-on card
+separate from the plan tiers (never a fourth plan), priced from the store's
+localized price on the store rails (catalog source of truth:
+`packages/billing-entitlements/src/addons.ts` ADDON_CATALOG — USD
+$9.99/learner/month, `trialDays: 0`, no trial). Purchasing Focus never
+changes the learner's base plan or any learning content, and cancelling
+either side never cancels the other. On Apple, `aivo.focus.monthly` lives in
+its **own subscription group**, so it can never present as an
+upgrade/downgrade of Pro/Premium.
+
+Points to state in both consoles' review notes:
+
+- **Parent-consented device features, honest about protection levels.** All
+  Focus device features are configured and consented to by the parent
+  (adult-role gated); the child never self-enrolls. The app is explicit
+  about what each device can actually do and never overclaims: an AIVO Pad
+  or a school-managed (Android Enterprise) device can fully lock to AIVO; a
+  standard Android device uses **screen pinning** (labelled as exitable via
+  the device's own unlock — never called a full lock); iOS uses Apple's
+  **Screen Time / Family Controls shields** on parent-chosen apps (chosen
+  app identities stay on-device; the server only sees counts); on any other
+  setup, "Focus Guard" protects only the AIVO app itself. "Device locked"
+  wording appears ONLY for the verified lock-task tiers.
+- **Not a parental-control app.** Focus protects AIVO learning sessions
+  only; it does not manage other apps' screen time, filter the web, or
+  track location. Emergency exit, breaks, read-aloud, and accessibility
+  tools are never blocked, and the emergency path needs no adult approval.
+- **Restore behavior.** The same Restore purchases button as the plans
+  covers Focus on both rails: iOS `POST /api/billing/apple/restore`,
+  Android `POST /api/billing/google/restore` — entitlement is always
+  server-verified before any grant, and an empty restore shows a neutral
+  "no purchase found" card, never an error.
+- **Manage/cancel.** Focus is managed and cancelled on its purchase rail:
+  the App Store subscription sheet (iOS), Google Play subscriptions
+  (Android), or aivolearning.com billing settings (web/Stripe). Cancelling
+  Focus is independent of the base plan; access continues to the end of the
+  paid period. The AIVO Pad includes Focus on the Pad (device-scoped
+  entitlement — never charged), so a Pad-only family has nothing to buy.
 
 ## 6. AI-generated content and child-safety disclosures
 
