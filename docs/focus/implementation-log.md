@@ -321,6 +321,36 @@ a class of mistake, not a one-off:
    branch enjoyed.** If it creeps again, split test and build into separate
    jobs rather than raising one ceiling further.
 
+7. **A latent flake in `alerts-proxy-svc` that this branch is the first to
+   expose.** CI failed with
+   `slo.routes.test.ts > ... > rejects observations without the service token —
+   Error: Hook timed out in 30000ms`. Not an assertion: the `beforeEach` boots a
+   fresh in-memory PGlite (WASM Postgres) per test, and that boot crossed its
+   30s budget. The timings say why — the same package runs in **14.4s locally
+   and took 339.76s in CI** (`slo.routes` alone 131.6s for 10 tests), because
+   turbo co-schedules a dozen other test tasks onto one 4-core runner.
+
+   Nothing in Focus touches this service. What Focus changes is whether the task
+   *runs at all*: `alerts-proxy-svc` depends on `@aivo/db`, which this branch
+   modifies, so turbo can no longer replay a cached result and the suite
+   actually executes — on this branch, and on main after the merge, where the
+   cache is equally cold. The flake was always there; it was hidden behind a
+   cache hit.
+
+   Fixed at the cause: a `vitest.config.ts` for the package sets
+   `hookTimeout: 120_000` / `testTimeout: 60_000`, and the four inline
+   `}, 30_000)` hook budgets were dropped so the config is the single source of
+   truth. That also covers the `afterEach` hooks, which carried no explicit
+   timeout and were silently sitting on vitest's 10s default — the same
+   exposure, one step behind. `include` is deliberately NOT set: the sibling
+   configs use `src/__tests__/**`, which here would have silently dropped the
+   four `src/*.test.ts` files (26 tests). Verified 8 files / 51 tests before and
+   after, and proved the config is live with a throwaway 12s hook that the 10s
+   default would have failed. **Lesson: a cached green task is not a passing
+   task. Changing a widely-depended-on package re-executes suites that have not
+   genuinely run in a long time, so their latent flakes become your merge's
+   problem.**
+
 Still failing for reasons outside this branch, and NOT masked:
 `dependency-review` / `security-gate` require Dependency Graph + GitHub
 Advanced Security to be enabled on the repository (owner setting), and
