@@ -39,9 +39,11 @@ Nothing in this document claims an approval that has not been recorded.
 - Config plugin `apps/mobile/plugins/withAivoFocus.js` (registered in
   `apps/mobile/app.json`): adds `com.apple.developer.family-controls` + App
   Group `group.com.aivolearning.aivo.focus` to the main target, creates the
-  three extension targets (own entitlements each), and declares
-  `ios.appExtensions` so EAS can provision per-extension credentials.
+  three extension targets (own bundle ids + entitlements files each).
   Deterministic and idempotent — verified by repeated `expo prebuild` runs.
+  It does NOT write `ios.appExtensions`: that key is not part of the Expo
+  config schema and `expo-doctor` fails the build on it. Per-extension EAS
+  credentials are an operator step — see "Extension credentials" below.
 - Contract/behavior tests: `apps/mobile/src/__tests__/aivo-focus-*.test.ts`
   (enum drift-locks against `packages/focus-contract`, counts-only privacy,
   typed errors, honest unsupervised refusal).
@@ -89,6 +91,21 @@ the grant — that is the pre-approval testing path, not evidence of approval.
   (`APP_GROUP`) and `modules/aivo-focus/ios/AivoFocusAppGroup.swift`
   (`identifier`); the contract test fails on drift. Never rename it in one
   place only, and never reuse it for non-Focus data.
+
+### 3a. Extension credentials (OPERATOR)
+
+The config plugin creates the three extension targets and their entitlements
+files, but it cannot provision their signing credentials — and it must not
+write `ios.appExtensions` into the app config (not in the Expo schema;
+`expo-doctor` fails on it, which is a blocking CI gate). Before the first
+EAS build that ships the extensions:
+
+- In the EAS dashboard (or `credentials.json`), add build credentials for
+  each extension identifier listed in §2, each carrying the App Group and
+  Family Controls capabilities.
+- Regenerate provisioning profiles for all four identifiers after the
+  distribution entitlement is granted — profiles minted before approval do
+  not carry the capability.
 
 ## 4. App Store Connect subscription product (OPERATOR)
 

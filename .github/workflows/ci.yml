@@ -39,11 +39,15 @@ jobs:
       - name: Detect migration-affecting changes
         id: detect
         env:
-          BASE: ${{ github.base_ref }}
+          # The checkout above sets persist-credentials: false, so a `git fetch`
+          # here has no token and dies with "could not read Username" — which
+          # failed this job (and therefore SKIPPED migration-cycle) on every
+          # pull request. fetch-depth: 0 already has the base commit locally,
+          # so diff against the PR's base SHA directly and fetch nothing.
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          git fetch origin "${BASE}" --quiet
-          changed="$(git diff --name-only "origin/${BASE}...HEAD" -- \
+          changed="$(git diff --name-only "${BASE_SHA}...HEAD" -- \
             'packages/db/**' \
             'apps/web/src/server/db/migrations/**' \
             ':(glob)services/*/src/db/migrations/**' \

@@ -17,6 +17,10 @@ build/
 # locally (so every local run passed) while CI had no such route.
 !apps/web/src/app/**/build/
 !apps/web/src/app/**/build/**
+# Same trap, AivoOS edition: os/aivoos/build/ holds the AOSP build CONTAINER
+# and entrypoint (source the dockerfile-lint gate reads), not build output.
+!os/aivoos/build/
+!os/aivoos/build/**
 dist/
 dist-test/
 next-env.d.ts

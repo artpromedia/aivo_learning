@@ -208,26 +208,15 @@ module.exports = function withAivoFocus(config) {
   }
   const marketingVersion = config.version || "1.0.0";
 
-  // Declare the extensions on the config so EAS Build provisions
-  // per-extension credentials (App Group + Family Controls capabilities).
+  // NOTE ON EXTENSION CREDENTIALS: `ios.appExtensions` is NOT part of the
+  // Expo config schema (expo-doctor rejects it as an additional property), so
+  // this plugin does not write it. The three extension targets are created
+  // below with their own bundle ids and entitlements files in the generated
+  // Xcode project; their App Group + Family Controls credentials are
+  // provisioned as an operator step (EAS dashboard / credentials.json) —
+  // documented in docs/mobile-app/22-ios-family-controls.md alongside the
+  // Family Controls distribution-entitlement request.
   config.ios = config.ios || {};
-  const appExtensions = Array.isArray(config.ios.appExtensions)
-    ? config.ios.appExtensions
-    : [];
-  for (const target of EXTENSION_TARGETS) {
-    const bundleIdentifier = `${appBundleId}.${target.bundleSuffix}`;
-    if (!appExtensions.some((e) => e && e.bundleIdentifier === bundleIdentifier)) {
-      appExtensions.push({
-        targetName: target.name,
-        bundleIdentifier,
-        entitlements: {
-          [FAMILY_CONTROLS_ENTITLEMENT]: true,
-          [APP_GROUPS_ENTITLEMENT]: [APP_GROUP],
-        },
-      });
-    }
-  }
-  config.ios.appExtensions = appExtensions;
 
   // Main target entitlements — additive only; associated domains, push and
   // any other existing entitlements pass through untouched.
