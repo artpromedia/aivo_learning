@@ -47,3 +47,24 @@ export function planForGoogleSku(sku: string): "pro" | "premium" | null {
   if (sku === GOOGLE_SKU.premium) return "premium";
   return null;
 }
+
+/**
+ * ADD-ON store products (AIVO Focus). Add-ons are never plans: the Focus
+ * subscription is independent of Pro/Premium and lives in its own Apple
+ * subscription group so a purchase can never upgrade/downgrade a base plan.
+ * Mirrors APPLE_ADDON_PRODUCT_IDS / GOOGLE_ADDON_PRODUCT_IDS in
+ * @aivo/mobile-store-contract (drift-locked by store-identity.test.ts).
+ */
+export const FOCUS_ADDON_ID = "focus" as const;
+export const APPLE_ADDON_SKU: Record<"focus", string> = {
+  focus: "aivo.focus.monthly",
+};
+export const GOOGLE_ADDON_SKU: Record<"focus", string> = {
+  focus: "aivo.focus.monthly",
+};
+
+/** Reverse lookup: store product id → add-on id (null = not an add-on). */
+export function addOnForSku(sku: string): "focus" | null {
+  if (sku === APPLE_ADDON_SKU.focus || sku === GOOGLE_ADDON_SKU.focus) return "focus";
+  return null;
+}

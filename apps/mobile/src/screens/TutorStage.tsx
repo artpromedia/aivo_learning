@@ -13,6 +13,7 @@ import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
 import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
+import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
 import {
   BreakOverlayCard,
   CompleteCard,
@@ -139,18 +140,24 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const tutorName = session.tutor?.name ?? activeTutor?.name ?? stageTutor.charAt(0).toUpperCase() + stageTutor.slice(1);
 
   const header = (
-    <View style={s.header}>
-      <View style={{ flex: 1 }}>
-        <Text style={s.headerTutor}>{session.tutor?.emoji ? `${session.tutor.emoji} ` : ""}{tutorName}</Text>
-        {session.lesson ? (
-          <Text style={s.headerStep}>
-            {t("stepOf", { current: Math.min(session.stepIndex + 1, session.lesson.steps.length), total: session.lesson.steps.length })}
-          </Text>
-        ) : null}
+    <View>
+      <View style={s.header}>
+        <View style={{ flex: 1 }}>
+          <Text style={s.headerTutor}>{session.tutor?.emoji ? `${session.tutor.emoji} ` : ""}{tutorName}</Text>
+          {session.lesson ? (
+            <Text style={s.headerStep}>
+              {t("stepOf", { current: Math.min(session.stepIndex + 1, session.lesson.steps.length), total: session.lesson.steps.length })}
+            </Text>
+          ) : null}
+        </View>
+        {/* Capability-accurate Focus status — renders only while protected. */}
+        <FocusStatusChip />
+        <Pressable onPress={exitAndSave} accessibilityRole="button" accessibilityLabel={t("a11y.exitLesson")} style={s.exitBtn}>
+          <Text style={s.exitBtnText}>{t("breakEndSave")}</Text>
+        </Pressable>
       </View>
-      <Pressable onPress={exitAndSave} accessibilityRole="button" accessibilityLabel={t("a11y.exitLesson")} style={s.exitBtn}>
-        <Text style={s.exitBtnText}>{t("breakEndSave")}</Text>
-      </Pressable>
+      {/* Honest reduced-protection note when platform protection degraded. */}
+      <FocusDegradedBanner />
     </View>
   );
 

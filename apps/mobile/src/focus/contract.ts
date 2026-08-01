@@ -251,6 +251,30 @@ export function capabilityMayClaimDeviceLock(capability: FocusCapability): boole
   return (DEVICE_LOCK_CAPABLE as readonly string[]).includes(capability);
 }
 
+/**
+ * Design truth-matrix tier (board 1a): 1 strongest … 5 guard-only;
+ * `null` = unavailable. Mirrors capabilityTruthTier in
+ * packages/focus-contract/src/capability.ts (drift-locked).
+ */
+export function capabilityTruthTier(capability: FocusCapability): 1 | 2 | 3 | 4 | 5 | null {
+  switch (capability) {
+    case "aivoos_verified":
+      return 1;
+    case "managed_android_lock_task":
+    case "ios_supervised_single_app":
+      return 2;
+    case "android_screen_pinning":
+      return 3;
+    case "ios_family_controls":
+    case "ios_family_controls_guided_access":
+      return 4;
+    case "in_app_focus_only":
+      return 5;
+    case "unavailable":
+      return null;
+  }
+}
+
 export type FocusCapabilityStatus =
   | "setup_incomplete"
   | "permission_required"

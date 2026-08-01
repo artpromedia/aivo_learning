@@ -1312,6 +1312,23 @@ export const verifyApplePurchase = (
     { method: "POST", body: { tenantId: tid, planId, signedTransaction, ...(learnerId ? { learnerId } : {}) } },
     (w) => w,
     () => unavailable<AppleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "App Store verification is unavailable right now.", "AIVO-BILLING-503"));
+/**
+ * Verify a StoreKit purchase of the FOCUS ADD-ON for a specific learner.
+ * Add-ons are never plans — the server maps aivo.focus.monthly to the
+ * focus_addon_subscriptions domain and the base plan is untouched.
+ */
+export const verifyAppleAddonPurchase = (
+  tid: ID,
+  addOnId: "focus",
+  learnerId: ID,
+  signedTransaction: string,
+) =>
+  viaServiceWrite<AppleVerifyResult, AppleVerifyResult>(
+    "billing", "/api/billing/apple/verify",
+    { method: "POST", body: { tenantId: tid, addOnId, learnerId, signedTransaction } },
+    (w) => w,
+    () => unavailable<AppleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "App Store verification is unavailable right now.", "AIVO-BILLING-503"));
+
 /** Restore previously purchased StoreKit transactions (each verified + re-applied). */
 export const restoreApplePurchases = (tid: ID, signedTransactions: string[]) =>
   viaServiceWrite<AppleRestoreResult, AppleRestoreResult>(
@@ -1373,6 +1390,31 @@ export const verifyGooglePurchase = (
     },
     (w) => w,
     () => unavailable<GoogleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "Google Play verification is unavailable right now.", "AIVO-BILLING-503"));
+/**
+ * Verify a Play purchase of the FOCUS ADD-ON for a specific learner. The
+ * server verifies against the Play Developer API, writes the add-on
+ * subscription row, and acknowledges the purchase itself — never a plan.
+ */
+export const verifyGoogleAddonPurchase = (
+  tid: ID,
+  addOnId: "focus",
+  learnerId: ID,
+  purchaseToken: string,
+  productId: string,
+  termsAccepted?: boolean,
+) =>
+  viaServiceWrite<GoogleVerifyResult, GoogleVerifyResult>(
+    "billing", "/api/billing/google/verify",
+    {
+      method: "POST",
+      body: {
+        tenantId: tid, addOnId, learnerId, purchaseToken, productId,
+        ...(termsAccepted !== undefined ? { termsAccepted } : {}),
+      },
+    },
+    (w) => w,
+    () => unavailable<GoogleVerifyResult>("BILLING_SERVICE_UNCONFIGURED", "Google Play verification is unavailable right now.", "AIVO-BILLING-503"));
+
 /** Restore current Play purchases (max 25 tokens; each verified + re-applied server-side). */
 export const restoreGooglePurchases = (tid: ID, purchaseTokens: string[]) =>
   viaServiceWrite<GoogleRestoreResult, GoogleRestoreResult>(

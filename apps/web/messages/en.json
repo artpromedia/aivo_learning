@@ -3653,7 +3653,8 @@
         "keepGoing": "Keep going",
         "askAdult": "Ask an adult",
         "askAdultHint": "A grown-up nearby can help you finish, or end Focus from their own AIVO app."
-      }
+      },
+      "degraded": "The focus helper turned off — your lesson is still protected."
     }
   },
   "lesson": {
@@ -13591,6 +13592,22 @@
         "finishedBody": "You finished {done} of {total} problems.",
         "leaveGuard": "Your homework chat is still open — leaving now closes it.",
         "xp": "+{xp} XP"
+      },
+      "parentFocus": {
+        "storePrice": "{price} per month, per learner — billed by your app store",
+        "priceLoading": "Loading the store price…",
+        "purchaseCta": "Subscribe with your app store",
+        "purchasing": "Opening your app store…",
+        "restoreCta": "Restore purchase",
+        "restoring": "Checking your app store…",
+        "manageOnWeb": "Manage on the web",
+        "purchaseFailed": "The purchase couldn't be completed. You haven't been charged unless your app store says otherwise.",
+        "verifyFailed": "We couldn't confirm the purchase with our server yet. Your app store purchase is safe — restore it once you're back online.",
+        "restoreFailed": "Restore couldn't be completed. Please try again.",
+        "pendingStore": "Your app store is still completing this purchase. Focus turns on when it confirms.",
+        "activated": "AIVO Focus is on for {learner} 🎉",
+        "restored": "Restored — AIVO Focus is on for {learner}.",
+        "storeUnavailable": "Purchases aren't available on this device. You can subscribe from the web Focus Center instead."
       }
     },
     "caregiverExtras": {

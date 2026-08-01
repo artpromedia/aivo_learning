@@ -67,6 +67,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // Post-checkout Stripe redirect landing — mobile returns to the same billing
     // screen, which reflects the updated plan once the webhook activates it.
     "billing/success": { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId", "plan"] },
+    // Parent Focus Center (AIVO Focus add-on; board 1c). ?learner preselects
+    // the learner; mobile purchases ride the STORE rails (never Stripe), so
+    // web checkout return states have no mobile equivalent by design.
+    focus: { mobileScreen: "parent-focus", component: "ParentFocus", queryKeys: ["learner"] },
     calendar: { mobileScreen: "calendar", component: "ParentCalendar" },
     home: { mobileScreen: "home", component: "ParentHome" },
     learners: { mobileScreen: "learners", component: "ParentHome" },

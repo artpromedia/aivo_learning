@@ -93,6 +93,16 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "query.learnerId", "query.plan"],
   },
   {
+    // Parent Focus Center (board 1c) — web /parent/focus?learner= parity;
+    // ?learner preselects the learner whose Focus cards render.
+    component: "ParentFocus",
+    consumes: [],
+    optionalQuery: ["learner"],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "query.learner"],
+  },
+  {
     component: "Settings",
     consumes: [],
     optionalQuery: ["tab"],

@@ -63,6 +63,8 @@ import { TeacherSyllabus } from "@mobile/screens/TeacherSyllabus";
 import { GuardianProgress } from "@mobile/screens/GuardianProgress";
 import { LearnerWork } from "@mobile/screens/LearnerWork";
 import { Billing } from "@mobile/screens/Billing";
+import { ParentFocus } from "@mobile/screens/ParentFocus";
+import { FocusBlockedCard } from "@mobile/components/FocusSessionChrome";
 import { ChangePassword } from "@mobile/screens/ChangePassword";
 import { Settings } from "@mobile/screens/Settings";
 import { SpecialNeeds } from "@mobile/screens/SpecialNeeds";
@@ -130,6 +132,8 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
         <NavRail role="learner" tier={theme} />
         <View style={{ flex: 1 }}>
           <NavGuardDialog />
+          {/* The ONE supportive intercept card for every guard-blocked target. */}
+          <FocusBlockedCard />
           <LearnerBackRow tint={theme.text} />
           <LearnerHeader tablet />
           <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
@@ -142,6 +146,8 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <NavGuardDialog />
+      {/* The ONE supportive intercept card for every guard-blocked target. */}
+      <FocusBlockedCard />
       <LearnerBackRow tint={theme.text} />
       <LearnerHeader />
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
@@ -257,6 +263,9 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // role (and never a learner) is entitled to browse from this surface.
     role === "parent" && screen === "readiness" ? <BaselineReadiness tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
+    // Parent Focus Center (board 1c) — guardian roles only; the learner shell
+    // never routes here (the Focus Guard would rightly block it mid-session).
+    (role === "parent" || role === "caregiver") && screen === "parent-focus" ? <ParentFocus tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     screen === "settings" ? <Settings tablet={tablet} /> :
     screen === "messages" ? <Messages /> :
