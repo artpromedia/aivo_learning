@@ -116,6 +116,12 @@ export interface FocusAgentContextValue {
   emergencyRelease(): Promise<void>;
   /** Adult release after the calling surface verified the adult locally. */
   adultReleaseLocal(): Promise<void>;
+  /**
+   * Offline recovery: verify a signed single-use QR token with the server
+   * and, only on VERIFIED, release the active session. Returns whether the
+   * token verified — a false is a generic denial (never says why).
+   */
+  redeemRecoveryToken(token: string): Promise<boolean>;
   /** Latest guard-blocked navigation attempt (surfaces render the card). */
   lastBlocked: FocusBlockedEvent | null;
   /** Legacy lesson-lock override released the platform natively. */
@@ -164,6 +170,7 @@ const DEFAULT_AGENT: FocusAgentContextValue = {
   sync: noopAsync,
   emergencyRelease: noopAsync,
   adultReleaseLocal: noopAsync,
+  redeemRecoveryToken: async () => false,
   lastBlocked: null,
   notifyExternalRelease: () => {},
 };
@@ -645,6 +652,17 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
       sync,
       emergencyRelease: () => machine.emergencyRelease(),
       adultReleaseLocal: () => machine.adultRelease("local"),
+      redeemRecoveryToken: async (token: string) => {
+        // The token is used once and never stored/logged; verification is
+        // server-side (hash compare, TTL, attempt cooldown, audit).
+        const creds = credsRef.current;
+        const active = machine.snapshot().session;
+        if (!creds || !active) return false;
+        const res = await api.verifyRecovery(creds.deviceId, token, active.clientOperationId);
+        if (!res.ok || !res.data?.verified) return false;
+        await machine.adultRelease("local");
+        return true;
+      },
       lastBlocked,
       notifyExternalRelease: () => {
         void machine.adultRelease("local").catch(() => {});

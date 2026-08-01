@@ -7,8 +7,9 @@ import type {
   FocusDeviceWire, FocusPairingWire, FocusReleaseWire, FocusSessionsWire,
 } from "@/lib/api/wire/focus";
 import type { FocusEntitlementWire } from "@/lib/api/wire/billing";
-import { useApp, useRouteIntent, useSessionTenantId, useSessionUserId } from "@mobile/AppContext";
-import { useData, present } from "@mobile/useData";
+import { useApp, useRouteIntent, useSessionTenantId } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
+import { useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { GradientButton, OutlineButton } from "@mobile/components/ui";
@@ -51,9 +52,10 @@ const RELEASE_DEAD = new Set(["timed_out", "failed"]);
 
 export function ParentFocus({ tablet: _tablet }: { tablet?: boolean }) {
   const t = useTranslations("parent.focus");
-  const parentId = useSessionUserId();
   const intent = useRouteIntent("parent-focus");
-  const learnersR = useData<Learner[]>(() => api.listLearnersForParent(parentId), [parentId], []);
+  // Guardian-scoped roster: a parent sees their own learners; a caregiver
+  // sees ONLY learners from ACCEPTED access grants — never the parent roster.
+  const scoped = useGuardianLearners();
   const [pickedLearner, setPickedLearner] = React.useState<string | null>(
     typeof intent?.query?.learner === "string" ? intent.query.learner : null,
   );
@@ -62,8 +64,9 @@ export function ParentFocus({ tablet: _tablet }: { tablet?: boolean }) {
     <View style={s.page}>
       <Text style={s.h1} accessibilityRole="header">{t("title")}</Text>
       <Text style={s.sub}>{t("subtitle")}</Text>
-      <DataState r={learnersR}>
-        {(list) => {
+      {((): React.ReactNode => {
+          if (scoped.loading) return <Text style={s.hint}>{t("entitlement.state.restoring")}</Text>;
+          const list = scoped.list;
           const activeId = pickedLearner ?? list[0]?.id ?? null;
           const learner = list.find((l) => l.id === activeId) ?? list[0];
           if (!learner) return <Text style={s.hint}>{t("emptyBody")}</Text>;
@@ -87,8 +90,7 @@ export function ParentFocus({ tablet: _tablet }: { tablet?: boolean }) {
               <LearnerFocusCards key={learner.id} learner={learner} />
             </View>
           );
-        }}
-      </DataState>
+      })()}
     </View>
   );
 }

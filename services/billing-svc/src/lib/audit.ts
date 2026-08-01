@@ -70,6 +70,7 @@ export type BillingAuditEventType =
   | "billing.focus.addon_revoked"
   | "billing.focus.cancel_scheduled"
   | "billing.focus.resumed"
+  | "billing.focus.portal_opened"
   | "billing.focus.cross_origin_blocked"
   | "billing.focus.replay_blocked"
   | "billing.focus.acknowledged"

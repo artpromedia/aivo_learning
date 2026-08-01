@@ -678,7 +678,7 @@ export function crossRailConflictMessage(managedOn: PurchaseOrigin): string {
 
 /* ------------------------------ audit sugar -------------------------------- */
 
-export async function auditFocusAddon(
+export async function recordFocusAddonAudit(
   db: any,
   args: {
     eventType:
@@ -693,7 +693,8 @@ export async function auditFocusAddon(
       | "billing.focus.replay_blocked"
       | "billing.focus.acknowledged"
       | "billing.focus.contract_entitlement_provisioned"
-      | "billing.focus.contract_entitlement_removed";
+      | "billing.focus.contract_entitlement_removed"
+      | "billing.focus.portal_opened";
     tenantId?: string | null;
     userId?: string | null;
     resourceId?: string | null;

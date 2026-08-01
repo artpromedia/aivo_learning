@@ -61,7 +61,7 @@ import {
 import {
   addOnStatusFromAppleNotification,
   applyFocusAddonState,
-  auditFocusAddon,
+  recordFocusAddonAudit,
   crossRailConflictMessage,
   findCrossRailAddonConflict,
   loadFocusAddonRowByIdentity,
@@ -529,7 +529,7 @@ export function registerAppleIapRoutes(
       );
       if (bound && (bound.tenantId !== body.tenantId || bound.learnerId !== learnerId)) {
         appleVerifications.increment(1, { outcome: "conflict" });
-        await auditFocusAddon(db, {
+        await recordFocusAddonAudit(db, {
           eventType: "billing.focus.replay_blocked",
           tenantId: body.tenantId,
           userId: user.sub,
@@ -552,7 +552,7 @@ export function registerAppleIapRoutes(
       );
       if (conflict) {
         appleVerifications.increment(1, { outcome: "conflict" });
-        await auditFocusAddon(db, {
+        await recordFocusAddonAudit(db, {
           eventType: "billing.focus.cross_origin_blocked",
           tenantId: body.tenantId,
           userId: user.sub,
@@ -584,7 +584,7 @@ export function registerAppleIapRoutes(
         eventTime: appleMsToDate(decoded.signedDate) ?? new Date(),
         eventPayload: { transactionId: decoded.transactionId, via: "verify" },
       });
-      await auditFocusAddon(db, {
+      await recordFocusAddonAudit(db, {
         eventType: "billing.focus.addon_verified",
         tenantId: body.tenantId,
         userId: user.sub,
@@ -802,7 +802,7 @@ export function registerAppleIapRoutes(
         }
         if (bound.tenantId !== body.tenantId) {
           skipped++;
-          await auditFocusAddon(db, {
+          await recordFocusAddonAudit(db, {
             eventType: "billing.focus.replay_blocked",
             tenantId: body.tenantId,
             userId: user.sub,
@@ -829,7 +829,7 @@ export function registerAppleIapRoutes(
           eventTime: appleMsToDate(decoded.signedDate) ?? new Date(),
           eventPayload: { transactionId: decoded.transactionId, via: "restore" },
         });
-        await auditFocusAddon(db, {
+        await recordFocusAddonAudit(db, {
           eventType: "billing.focus.addon_restored",
           tenantId: bound.tenantId,
           userId: user.sub,
@@ -1209,7 +1209,7 @@ export function registerAppleIapRoutes(
       eventPayload: { notificationType, subtype, transactionId: txn.transactionId },
     });
     const revoked = status === "revoked" || status === "refunded";
-    await auditFocusAddon(db2, {
+    await recordFocusAddonAudit(db2, {
       eventType: revoked ? "billing.focus.addon_revoked" : "billing.focus.notification_applied",
       tenantId: bound.tenantId,
       userId: bound.accountOwnerId ?? null,

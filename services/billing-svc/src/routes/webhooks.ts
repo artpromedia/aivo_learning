@@ -37,7 +37,7 @@ import {
 import {
   addOnStatusFromStripe,
   applyFocusAddonState,
-  auditFocusAddon,
+  recordFocusAddonAudit,
   isGrantingAddOnStatus,
   loadFocusAddonRowByIdentity,
 } from "../lib/focus-addons.js";
@@ -353,7 +353,7 @@ async function handleAddonSubscriptionEvent(
     eventPayload: { stripeStatus },
   });
   if (result.applied && result.previousStatus !== status) {
-    await auditFocusAddon(db, {
+    await recordFocusAddonAudit(db, {
       eventType:
         status === "revoked" || status === "refunded"
           ? "billing.focus.addon_revoked"
@@ -962,7 +962,7 @@ async function handleInvoiceUpsert(
           eventTime: eventCreated,
           eventPayload: { via: "invoice", invoiceId: invoice.id, paymentStatus },
         });
-        await auditFocusAddon(db, {
+        await recordFocusAddonAudit(db, {
           eventType: "billing.focus.notification_applied",
           tenantId: focusRow.tenantId,
           userId: focusRow.accountOwnerId ?? null,
@@ -1188,7 +1188,7 @@ async function handleChargeRefunded(
     eventTime: eventCreated,
     eventPayload: { via: "charge.refunded", chargeId: charge.id, invoiceId },
   });
-  await auditFocusAddon(db, {
+  await recordFocusAddonAudit(db, {
     eventType: "billing.focus.addon_revoked",
     tenantId: focusRow.tenantId,
     userId: focusRow.accountOwnerId ?? null,

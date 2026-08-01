@@ -76,7 +76,7 @@ import {
 import {
   addOnStatusFromGoogleState,
   applyFocusAddonState,
-  auditFocusAddon,
+  recordFocusAddonAudit,
   crossRailConflictMessage,
   findCrossRailAddonConflict,
   loadFocusAddonRowByIdentity,
@@ -887,7 +887,7 @@ export function registerGooglePlayRoutes(
         }
         if (bound.tenantId !== body.tenantId) {
           skipped++;
-          await auditFocusAddon(db, {
+          await recordFocusAddonAudit(db, {
             eventType: "billing.focus.replay_blocked",
             tenantId: body.tenantId,
             userId: user.sub,
@@ -921,7 +921,7 @@ export function registerGooglePlayRoutes(
             addOnId: restoreAddOn,
           });
         }
-        await auditFocusAddon(db, {
+        await recordFocusAddonAudit(db, {
           eventType: "billing.focus.addon_restored",
           tenantId: bound.tenantId,
           userId: user.sub,
@@ -1338,7 +1338,7 @@ export function registerGooglePlayRoutes(
     const bound = await loadFocusAddonRowByIdentity(db, "googlePurchaseToken", purchaseToken);
     if (bound && (bound.tenantId !== tenantId || bound.learnerId !== learnerId)) {
       googleVerifications.increment(1, { outcome: "cross_tenant_replay" });
-      await auditFocusAddon(db, {
+      await recordFocusAddonAudit(db, {
         eventType: "billing.focus.replay_blocked",
         tenantId,
         userId,
@@ -1355,7 +1355,7 @@ export function registerGooglePlayRoutes(
     const conflict = await findCrossRailAddonConflict(db, tenantId, learnerId, addOnId, "google");
     if (conflict) {
       googleVerifications.increment(1, { outcome: "conflict" });
-      await auditFocusAddon(db, {
+      await recordFocusAddonAudit(db, {
         eventType: "billing.focus.cross_origin_blocked",
         tenantId,
         userId,
@@ -1408,7 +1408,7 @@ export function registerGooglePlayRoutes(
         addOnId,
       });
     }
-    await auditFocusAddon(db, {
+    await recordFocusAddonAudit(db, {
       eventType: "billing.focus.addon_verified",
       tenantId,
       userId,
@@ -1469,7 +1469,7 @@ export function registerGooglePlayRoutes(
         })
         .where(eq(focusAddonSubscriptions.googlePurchaseToken, args.purchaseToken));
       googleAcknowledgements.increment(1, { outcome: "acked" });
-      await auditFocusAddon(db2, {
+      await recordFocusAddonAudit(db2, {
         eventType: "billing.focus.acknowledged",
         tenantId: args.tenantId,
         userId: args.userId,
@@ -1570,7 +1570,7 @@ export function registerGooglePlayRoutes(
       });
     }
     const revoked = status === "revoked" || status === "refunded";
-    await auditFocusAddon(db2, {
+    await recordFocusAddonAudit(db2, {
       eventType: revoked ? "billing.focus.addon_revoked" : "billing.focus.notification_applied",
       tenantId: focusRow.tenantId,
       userId: focusRow.accountOwnerId ?? null,

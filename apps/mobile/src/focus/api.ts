@@ -34,6 +34,8 @@ export const FOCUS_ROUTES = {
   sessionTerminal: "/api/devices/focus/sessions/terminal",
   /** POST { code, capabilityReport } → { deviceId, enrollToken } (BYOD pairing). */
   pair: "/api/devices/focus/pair",
+  /** POST { deviceId, token, clientOperationId } → { verified } (offline QR). */
+  recoveryVerify: "/api/devices/focus/recovery/verify",
 } as const;
 
 export interface FocusDeviceCredentials {
@@ -109,6 +111,18 @@ export interface FocusDeviceApi {
    * single-use code IS the authorization. Denials are generic by contract.
    */
   pairDevice(code: string, capabilityReport: FocusCapabilityReport): Promise<FocusPairResult>;
+  /**
+   * Verify a signed OFFLINE recovery QR token (single use, 10-min TTL,
+   * bound to the active session's clientOperationId; repeated failures cool
+   * down server-side with a security audit event). Success authorizes an
+   * adult release without an adult sign-in on THIS device. The token is
+   * never persisted or logged here.
+   */
+  verifyRecovery(
+    deviceId: string,
+    token: string,
+    clientOperationId: string,
+  ): Promise<FocusApiResult<{ verified: boolean }>>;
 }
 
 export function createFocusDeviceApi(deps: FocusApiDeps): FocusDeviceApi {
@@ -118,6 +132,12 @@ export function createFocusDeviceApi(deps: FocusApiDeps): FocusDeviceApi {
       devicePost<FocusSessionStartResponse>(deps, FOCUS_ROUTES.sessionStart, req),
     terminalSession: (req) =>
       devicePost<FocusSessionTerminalResponse>(deps, FOCUS_ROUTES.sessionTerminal, req),
+    verifyRecovery: (deviceId, token, clientOperationId) =>
+      devicePost<{ verified: boolean }>(deps, FOCUS_ROUTES.recoveryVerify, {
+        deviceId,
+        token,
+        clientOperationId,
+      }),
 
     async pairDevice(code, capabilityReport) {
       let status = 0;

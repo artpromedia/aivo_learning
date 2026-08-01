@@ -1,0 +1,49 @@
+# Parent Focus Center (board 1c) on mobile: sign in → open /parent/focus via
+# the deep link → the stacked cards render (entitlement · session · devices ·
+# pairing) → mint a single-use pairing code → the code + single-use TTL copy
+# shows → the parent-confirmation gate copy is present.
+#
+# The entitlement card is state-dependent (purchase CTA only when no grant,
+# store rails only on store builds), so this flow asserts the ALWAYS-rendered
+# truth surfaces: the center chrome, the pairing gate, and the honest
+# single-use code copy. Purchase/restore live in the signed-device suite —
+# Maestro cannot fabricate store purchases and this flow does not pretend to.
+#
+# HONESTY LIMIT: pairing completion (device redeems the code → parent
+# confirms → capability test) needs a second physical device; the two-device
+# lab suite covers it. This flow proves the parent side mints honestly.
+appId: com.aivo.mobile
+name: parent-focus-center
+tags:
+  - parent
+  - focus
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink:
+    link: "https://app.aivolearning.com/parent/focus"
+    autoVerify: true
+- extendedWaitUntil:
+    visible: "Focus Center"
+    timeout: 30000
+# The subtitle carries the product's honesty promise verbatim.
+- assertVisible: "Distraction-free AIVO learning — honest about what each device can do."
+# Entitlement card title (the add-on, separate from plan tiers).
+- assertVisible: "AIVO Focus"
+# Pairing card: nothing links without the parent's confirmation HERE.
+- scrollUntilVisible:
+    element:
+      text: "Link a device"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Create pairing code"
+- extendedWaitUntil:
+    visible: "Enter this code on the device"
+    timeout: 20000
+# Single-use + expiry honesty copy renders with the minted code.
+- assertVisible: "Single use — expires at .*"
+- assertVisible: "Waiting for the device to connect…"

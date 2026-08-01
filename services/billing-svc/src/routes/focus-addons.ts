@@ -50,7 +50,7 @@ import {
 import {
   addOnStatusFromStripe,
   applyFocusAddonState,
-  auditFocusAddon,
+  recordFocusAddonAudit,
   crossRailConflictMessage,
   loadLiveFocusAddonRow,
   resolveLearnerFocusAddon,
@@ -234,7 +234,7 @@ export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
     const live = await loadLiveFocusAddonRow(db, tenantId, scope.learner.id, FOCUS);
     if (live) {
       const managedOn = live.provider as "stripe" | "apple" | "google";
-      await auditFocusAddon(db, {
+      await recordFocusAddonAudit(db, {
         eventType: "billing.focus.cross_origin_blocked",
         tenantId,
         userId: scope.user.sub,
@@ -265,7 +265,7 @@ export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
         return reply.code(503).send({ error: "Stripe did not return a checkout URL" });
       }
       checkoutSessionsCreated.increment(1, { plan: `addon:${FOCUS}` });
-      await auditFocusAddon(db, {
+      await recordFocusAddonAudit(db, {
         eventType: "billing.focus.checkout_created",
         tenantId,
         userId: scope.user.sub,
@@ -325,7 +325,7 @@ export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
         eventTime: new Date(),
         eventPayload: { via: "cancel_endpoint" },
       });
-      await auditFocusAddon(db, {
+      await recordFocusAddonAudit(db, {
         eventType: "billing.focus.cancel_scheduled",
         tenantId,
         userId: scope.user.sub,
@@ -396,7 +396,7 @@ export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
         eventTime: new Date(),
         eventPayload: { via: "resume_endpoint" },
       });
-      await auditFocusAddon(db, {
+      await recordFocusAddonAudit(db, {
         eventType: "billing.focus.resumed",
         tenantId,
         userId: scope.user.sub,
@@ -440,6 +440,13 @@ export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
           returnUrl: (req.body ?? {}).returnUrl,
         });
         portalSessionsCreated.increment(1);
+        await recordFocusAddonAudit(db, {
+          eventType: "billing.focus.portal_opened",
+          tenantId,
+          userId: scope.user.sub,
+          resourceId: scope.learner.id,
+          details: { provider: "stripe" },
+        });
         return { portalUrl: portal.url };
       } catch (err) {
         return handleStripeError(err, reply);
@@ -522,7 +529,7 @@ export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
           .insert(enterpriseContractEntitlements)
           .values({ contractId, entitlementType: "addon", addOnId })
           .onConflictDoNothing();
-        await auditFocusAddon(db, {
+        await recordFocusAddonAudit(db, {
           eventType: "billing.focus.contract_entitlement_provisioned",
           tenantId: contract.tenantId ?? null,
           resourceId: contractId,
@@ -553,7 +560,7 @@ export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
         await db
           .delete(enterpriseContractEntitlements)
           .where(eq(enterpriseContractEntitlements.id, target.id));
-        await auditFocusAddon(db, {
+        await recordFocusAddonAudit(db, {
           eventType: "billing.focus.contract_entitlement_removed",
           resourceId: contractId,
           details: { addOnId },
