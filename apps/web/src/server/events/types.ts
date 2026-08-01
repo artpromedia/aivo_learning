@@ -82,6 +82,24 @@ export const EVENTS = {
   // brain-svc's clone-job worker enforces its COPPA gate against (ADR 0014 D7).
   CONSENT_RECORDED: "compliance.consent.recorded",
   CONSENT_REVOKED: "compliance.consent.revoked",
+  // ── AIVO Focus add-on + Focus Mode (docs/focus/implementation-log.md) ─────
+  // Per-learner Focus add-on entitlement lifecycle. Activation/deactivation is
+  // confirmed by a real rail event (Stripe webhook / Apple ASN / Play RTDN)
+  // before it is published; the durable consumer projects
+  // focus_addon_entitlements. Names mirror @aivo/focus-contract
+  // FOCUS_DOMAIN_EVENTS — keep both in lockstep.
+  FOCUS_ADDON_ACTIVATED: "focus.addon.activated",
+  FOCUS_ADDON_DEACTIVATED: "focus.addon.deactivated",
+  FOCUS_ADDON_LIFECYCLE_CHANGED: "focus.addon.lifecycle_changed",
+  // Focus session spine (server truth for parent history + Focus Ops).
+  FOCUS_SESSION_STARTED: "focus.session.started",
+  FOCUS_SESSION_SETTLED: "focus.session.settled",
+  // Learner-device linking lifecycle (pairing confirm / removal).
+  FOCUS_DEVICE_LINKED: "focus.device.linked",
+  FOCUS_DEVICE_REMOVED: "focus.device.removed",
+  // Adult release rail — verified only after device ack + native verification.
+  FOCUS_RELEASE_REQUESTED: "focus.release.requested",
+  FOCUS_RELEASE_VERIFIED: "focus.release.verified",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];

@@ -75,6 +75,19 @@ export const EVENTS = {
   // reasons, never silent.
   ASSESSMENT_ITEM_SOURCE_SERVED: "assessment.item.source_served",
   LESSON_SOURCE_SERVED: "lesson.source_served",
+  // AIVO Focus add-on + Focus Mode. billing-svc publishes focus.addon.* after
+  // a real rail event (Stripe webhook / Apple ASN / Play RTDN); the web BFF
+  // device domain publishes focus.session.* / focus.device.* /
+  // focus.release.*. Names mirror @aivo/focus-contract FOCUS_DOMAIN_EVENTS.
+  FOCUS_ADDON_ACTIVATED: "focus.addon.activated",
+  FOCUS_ADDON_DEACTIVATED: "focus.addon.deactivated",
+  FOCUS_ADDON_LIFECYCLE_CHANGED: "focus.addon.lifecycle_changed",
+  FOCUS_SESSION_STARTED: "focus.session.started",
+  FOCUS_SESSION_SETTLED: "focus.session.settled",
+  FOCUS_DEVICE_LINKED: "focus.device.linked",
+  FOCUS_DEVICE_REMOVED: "focus.device.removed",
+  FOCUS_RELEASE_REQUESTED: "focus.release.requested",
+  FOCUS_RELEASE_VERIFIED: "focus.release.verified",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
