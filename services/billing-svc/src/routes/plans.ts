@@ -17,11 +17,14 @@ import {
   tutorSessions,
 } from "@aivo/db";
 import {
+  ALL_ADDON_IDS,
   ALL_PLAN_IDS,
   ALL_TUTOR_SKUS,
   computeEffectiveTutorSkus,
   deriveLifecycleStatus,
+  getAddOnDisplayPrice,
   getIncludedTutorSkusForPlan,
+  isAddOnId,
   isLifecycleStatus,
   isPlanId,
   isPurchaseOrigin,
@@ -29,6 +32,7 @@ import {
   isTutorSku,
   normalizeStoredPlan,
   getDisplayPrice,
+  ADDON_CATALOG as CANONICAL_ADDONS,
   PLAN_CATALOG as CANONICAL_PLANS,
   type PlanId,
   type PurchaseOrigin,
@@ -260,9 +264,38 @@ const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
   };
 });
 
-// Add-ons were removed: both tiers are all-access. The catalog endpoint
-// keeps returning an (empty) `addons` array for backward compatibility.
-const ADDON_CATALOG = [] as const;
+// Per-learner ADD-ONS (AIVO Focus). Sourced from the canonical add-on
+// catalog in @aivo/billing-entitlements — never hardcode an amount here.
+// Add-ons are NOT plans: they render separately from the plan tiers, never
+// as a fourth pricing column, and purchasing one never changes the base
+// plan, tutors, subjects, weekly minutes, or collaboration seats. The wire
+// shape keeps the legacy `id/name/price/interval` fields (the `addons`
+// array predates Focus) and adds structured catalog data.
+const ADDON_CATALOG = ALL_ADDON_IDS.filter((id) => CANONICAL_ADDONS[id].active).map((id) => {
+  const def = CANONICAL_ADDONS[id];
+  return {
+    id: def.id,
+    name: def.displayName,
+    version: def.version,
+    price: def.amountCents / 100,
+    amountCents: def.amountCents,
+    currency: def.currency,
+    interval: def.billingInterval,
+    // WEB display only — mobile store UIs must render the store-localized
+    // price from StoreKit / Play Billing, never this string.
+    priceLabel: getAddOnDisplayPrice(def.id),
+    pricingModel: def.pricingModel,
+    perLearner: def.pricingModel === "per_learner",
+    trialDays: def.trialDays,
+    requiresPaymentMethodForTrial: def.requiresPaymentMethodForTrial,
+    eligibleBasePlans: def.eligibleBasePlans,
+    enterpriseContractEligible: def.enterpriseContractEligible,
+    selfServeCheckout: def.selfServeCheckout,
+    active: def.active,
+    description:
+      "Distraction-free AIVO learning on this learner's linked devices. Changes no plans, tutors, subjects, or minutes.",
+  };
+});
 
 function handleStripeError(err: unknown, reply: FastifyReply) {
   if (err instanceof StripeNotConfiguredError) {
@@ -466,7 +499,10 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         utmCampaign?: string;
       };
       if (!ensureBillingAccess(user, body.tenantId, reply)) return;
-      if (!isSelfServePlan(body.planId)) {
+      // Validate the id BEFORE indexing the catalog: an unknown value (or an
+      // add-on id like "focus" — add-ons are never plans and have their own
+      // checkout) must be a clean 400, not a crash.
+      if (!isPlanId(body.planId) || !isSelfServePlan(body.planId)) {
         return reply.code(400).send({
           error:
             "Only Pro and Premium are self-serve; Free needs no subscription and Enterprise is contact-sales",
@@ -963,5 +999,22 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
   }
   for (const plan of ALL_PLAN_IDS) {
     if (!isPlanId(plan)) throw new Error(`bad PLAN_ID in entitlements: ${plan}`);
+  }
+  // Add-ons are a separate product class: an AddOnId must never collide
+  // with a PlanId (Focus is not a fifth plan), and every served add-on must
+  // carry a real positive catalog amount — a zero/negative price would make
+  // checkout mis-charge.
+  for (const addon of ALL_ADDON_IDS) {
+    if (!isAddOnId(addon)) throw new Error(`bad ADDON_ID in entitlements: ${addon}`);
+    if (isPlanId(addon)) {
+      throw new Error(`ADDON_ID "${addon}" collides with a PlanId — add-ons are not plans`);
+    }
+    const def = CANONICAL_ADDONS[addon];
+    if (!Number.isInteger(def.amountCents) || def.amountCents <= 0) {
+      throw new Error(`ADDON "${addon}" has a non-positive amountCents: ${def.amountCents}`);
+    }
+    if (def.doesNotModifyContentEntitlements !== true) {
+      throw new Error(`ADDON "${addon}" must declare doesNotModifyContentEntitlements: true`);
+    }
   }
 }

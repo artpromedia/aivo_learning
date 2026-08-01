@@ -38,9 +38,11 @@ import {
 } from "@aivo/security";
 import { subscriptions, appleTransactions, appleNotificationEvents } from "@aivo/db";
 import {
+  isAddOnId,
   isPlanId,
   isSelfServePlan,
   normalizeStoredPlan,
+  type AddOnId,
   type PlanId,
   type SubscriptionLifecycleStatus,
 } from "@aivo/billing-entitlements";
@@ -49,13 +51,22 @@ import {
   AppleNotConfiguredError,
   appleMsToDate,
   createAppleVerifier,
+  getAddOnForAppleProductId,
   getPlanForAppleProductId,
   type AppleVerifier,
   type AppleVerifierFactory,
   type JWSTransactionDecodedPayload,
   type ResponseBodyV2DecodedPayload,
 } from "../lib/apple.js";
-import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
+import {
+  addOnStatusFromAppleNotification,
+  applyFocusAddonState,
+  auditFocusAddon,
+  crossRailConflictMessage,
+  findCrossRailAddonConflict,
+  loadFocusAddonRowByIdentity,
+} from "../lib/focus-addons.js";
+import { reconcileLearnerAssignment, loadLearnerRow } from "../lib/learner-assignments.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import {
   appleVerifications,
@@ -398,18 +409,33 @@ export function registerAppleIapRoutes(
     const body = (request.body ?? {}) as {
       tenantId?: string;
       planId?: string;
+      addOnId?: string;
       learnerId?: string;
       signedTransaction?: string;
     };
-    if (!body.tenantId || !body.planId || !body.signedTransaction) {
+    if (!body.tenantId || !body.signedTransaction || (!body.planId && !body.addOnId)) {
       return reply
         .code(400)
-        .send({ error: "tenantId, planId and signedTransaction are required" });
+        .send({ error: "tenantId, signedTransaction and planId or addOnId are required" });
     }
-    if (!isPlanId(body.planId) || !isSelfServePlan(body.planId)) {
+    if (body.planId && body.addOnId) {
+      return reply
+        .code(400)
+        .send({ error: "Send either planId (base plan) or addOnId (add-on), not both" });
+    }
+    if (body.planId && (!isPlanId(body.planId) || !isSelfServePlan(body.planId))) {
+      // An add-on id in the planId field is rejected here too: "focus" is
+      // never a PlanId and must never enter the plan pipeline.
       return reply
         .code(400)
         .send({ error: "planId must be a self-serve plan (pro or premium)" });
+    }
+    if (body.addOnId && !isAddOnId(body.addOnId)) {
+      return reply.code(400).send({ error: `Unknown addOnId "${body.addOnId}"` });
+    }
+    if (body.addOnId && !body.learnerId) {
+      // Add-ons are strictly per learner — there is no tenant-level Focus.
+      return reply.code(400).send({ error: "learnerId is required for an add-on purchase" });
     }
     if (!ensureBillingAccess(user, body.tenantId, reply)) return;
 
@@ -437,17 +463,39 @@ export function registerAppleIapRoutes(
         .code(422)
         .send({ error: "Verified payload is missing its transaction identity" });
     }
+    // SERVER-authoritative product resolution: a product either maps to a
+    // base PLAN or to an ADD-ON — never both, never guessed. The client's
+    // claimed planId/addOnId must agree with the verified productId.
+    const mappedAddOn = getAddOnForAppleProductId(decoded.productId);
     const mappedPlan = getPlanForAppleProductId(decoded.productId);
-    if (!mappedPlan) {
+    if (!mappedPlan && !mappedAddOn) {
       appleVerifications.increment(1, { outcome: "rejected" });
       return reply
         .code(422)
         .send({ error: `Unknown App Store product "${decoded.productId}"` });
     }
-    if (mappedPlan !== body.planId) {
+    if (body.planId && !mappedPlan) {
+      appleVerifications.increment(1, { outcome: "rejected" });
+      return reply.code(422).send({
+        error: `Product "${decoded.productId}" is the ${mappedAddOn} add-on, not a base plan`,
+      });
+    }
+    if (body.addOnId && !mappedAddOn) {
+      appleVerifications.increment(1, { outcome: "rejected" });
+      return reply.code(422).send({
+        error: `Product "${decoded.productId}" is a base plan, not an add-on`,
+      });
+    }
+    if (mappedPlan && body.planId && mappedPlan !== body.planId) {
       appleVerifications.increment(1, { outcome: "rejected" });
       return reply.code(422).send({
         error: `Product "${decoded.productId}" maps to the ${mappedPlan} plan, not ${body.planId}`,
+      });
+    }
+    if (mappedAddOn && body.addOnId && mappedAddOn !== body.addOnId) {
+      appleVerifications.increment(1, { outcome: "rejected" });
+      return reply.code(422).send({
+        error: `Product "${decoded.productId}" maps to the ${mappedAddOn} add-on, not ${body.addOnId}`,
       });
     }
     if (decoded.revocationDate) {
@@ -460,6 +508,119 @@ export function registerAppleIapRoutes(
     if (expiresDate && expiresDate.getTime() < Date.now()) {
       appleVerifications.increment(1, { outcome: "rejected" });
       return reply.code(422).send({ error: "This subscription has already expired" });
+    }
+
+    // ── ADD-ON verification (AIVO Focus): its own domain, never the plan
+    // pipeline, never `subscriptions` / `apple_transactions` plan rows. ──
+    if (mappedAddOn) {
+      const learnerId = body.learnerId!;
+      const learner = await loadLearnerRow(db, learnerId);
+      if (!learner || learner.tenantId !== body.tenantId) {
+        appleVerifications.increment(1, { outcome: "rejected" });
+        return reply
+          .code(422)
+          .send({ error: "learnerId does not belong to this tenant" });
+      }
+      // Replay protection: one originalTransactionId, one binding, forever.
+      const bound = await loadFocusAddonRowByIdentity(
+        db,
+        "appleOriginalTransactionId",
+        decoded.originalTransactionId,
+      );
+      if (bound && (bound.tenantId !== body.tenantId || bound.learnerId !== learnerId)) {
+        appleVerifications.increment(1, { outcome: "conflict" });
+        await auditFocusAddon(db, {
+          eventType: "billing.focus.replay_blocked",
+          tenantId: body.tenantId,
+          userId: user.sub,
+          resourceId: decoded.originalTransactionId,
+          details: { addOnId: mappedAddOn, boundTenantId: bound.tenantId },
+        });
+        return reply.code(409).send({
+          error:
+            "This purchase is already registered to a different account or learner. A purchase can only unlock what it was verified for.",
+          code: "cross_tenant_replay",
+        });
+      }
+      // Cross-rail guard: one live paid Focus per learner across ALL rails.
+      const conflict = await findCrossRailAddonConflict(
+        db,
+        body.tenantId,
+        learnerId,
+        mappedAddOn,
+        "apple",
+      );
+      if (conflict) {
+        appleVerifications.increment(1, { outcome: "conflict" });
+        await auditFocusAddon(db, {
+          eventType: "billing.focus.cross_origin_blocked",
+          tenantId: body.tenantId,
+          userId: user.sub,
+          resourceId: learnerId,
+          details: { addOnId: mappedAddOn, managedOn: conflict.managedOn, attemptedOn: "apple" },
+        });
+        return reply.code(409).send({
+          error: crossRailConflictMessage(conflict.managedOn),
+          code: conflict.code,
+          managedOn: conflict.managedOn,
+        });
+      }
+      const duplicate = Boolean(bound);
+      const result = await applyFocusAddonState(db, {
+        tenantId: body.tenantId,
+        learnerId,
+        accountOwnerId: user.sub,
+        addOnId: mappedAddOn,
+        provider: "apple",
+        status: "active",
+        identity: {
+          column: "appleOriginalTransactionId",
+          value: decoded.originalTransactionId,
+        },
+        productId: decoded.productId,
+        currentPeriodStart: appleMsToDate(decoded.purchaseDate),
+        currentPeriodEnd: expiresDate,
+        cancelAtPeriodEnd: false,
+        eventTime: appleMsToDate(decoded.signedDate) ?? new Date(),
+        eventPayload: { transactionId: decoded.transactionId, via: "verify" },
+      });
+      await auditFocusAddon(db, {
+        eventType: "billing.focus.addon_verified",
+        tenantId: body.tenantId,
+        userId: user.sub,
+        resourceId: decoded.originalTransactionId,
+        details: {
+          addOnId: mappedAddOn,
+          productId: decoded.productId,
+          transactionId: decoded.transactionId,
+          learnerId,
+          environment: String(decoded.environment ?? "unknown"),
+          expiresAt: expiresDate?.toISOString() ?? null,
+        },
+      });
+      appleVerifications.increment(1, { outcome: duplicate ? "duplicate" : "verified" });
+      // Success ONLY after verification + the durable entitlement write.
+      return {
+        verified: true,
+        duplicate,
+        applied: result.applied,
+        tenantId: body.tenantId,
+        addOnId: mappedAddOn,
+        learnerId,
+        status: (result.row?.status as string) ?? "active",
+        transactionId: decoded.transactionId,
+        originalTransactionId: decoded.originalTransactionId,
+        expiresAt: expiresDate?.toISOString() ?? null,
+      };
+    }
+
+    if (!mappedPlan) {
+      // Unreachable (the add-on branch returned above; unknown products
+      // 422'd earlier) — kept as a type-narrowing fail-closed guard.
+      appleVerifications.increment(1, { outcome: "rejected" });
+      return reply
+        .code(422)
+        .send({ error: `Unknown App Store product "${decoded.productId}"` });
     }
 
     // Cross-rail guard: a tenant with a live Stripe subscription must not
@@ -617,8 +778,74 @@ export function registerAppleIapRoutes(
         failed++;
         continue;
       }
-      const plan = getPlanForAppleProductId(decoded.productId);
       const expiresDate = appleMsToDate(decoded.expiresDate);
+      // ADD-ON restore (AIVO Focus): SAME-ORIGIN re-link only. Attribution
+      // (tenant + learner) comes from the purchase-time binding — a restore
+      // never invents a learner mapping, and a transaction bound to another
+      // tenant is never re-attached.
+      const restoreAddOn = getAddOnForAppleProductId(decoded.productId);
+      if (restoreAddOn) {
+        if (decoded.revocationDate || (expiresDate && expiresDate.getTime() < Date.now())) {
+          skipped++;
+          continue;
+        }
+        const bound = await loadFocusAddonRowByIdentity(
+          db,
+          "appleOriginalTransactionId",
+          decoded.originalTransactionId,
+        );
+        if (!bound) {
+          // Never verified here → no learner attribution exists. Skipped
+          // honestly; the purchase flow (verify with learnerId) attaches it.
+          skipped++;
+          continue;
+        }
+        if (bound.tenantId !== body.tenantId) {
+          skipped++;
+          await auditFocusAddon(db, {
+            eventType: "billing.focus.replay_blocked",
+            tenantId: body.tenantId,
+            userId: user.sub,
+            resourceId: decoded.originalTransactionId,
+            details: { addOnId: restoreAddOn, boundTenantId: bound.tenantId, source: "restore" },
+          });
+          continue;
+        }
+        await applyFocusAddonState(db, {
+          tenantId: bound.tenantId,
+          learnerId: bound.learnerId,
+          accountOwnerId: bound.accountOwnerId ?? user.sub,
+          addOnId: restoreAddOn,
+          provider: "apple",
+          status: "active",
+          identity: {
+            column: "appleOriginalTransactionId",
+            value: decoded.originalTransactionId,
+          },
+          productId: decoded.productId,
+          currentPeriodStart: appleMsToDate(decoded.purchaseDate),
+          currentPeriodEnd: expiresDate,
+          cancelAtPeriodEnd: Boolean(bound.cancelAtPeriodEnd),
+          eventTime: appleMsToDate(decoded.signedDate) ?? new Date(),
+          eventPayload: { transactionId: decoded.transactionId, via: "restore" },
+        });
+        await auditFocusAddon(db, {
+          eventType: "billing.focus.addon_restored",
+          tenantId: bound.tenantId,
+          userId: user.sub,
+          resourceId: decoded.originalTransactionId,
+          details: {
+            addOnId: restoreAddOn,
+            productId: decoded.productId,
+            transactionId: decoded.transactionId,
+            learnerId: bound.learnerId,
+          },
+        });
+        restored++;
+        verifiedTransactionIds.push(decoded.transactionId);
+        continue;
+      }
+      const plan = getPlanForAppleProductId(decoded.productId);
       if (
         !plan ||
         decoded.revocationDate ||
@@ -781,6 +1008,20 @@ export function registerAppleIapRoutes(
       : null;
     if (!txn?.originalTransactionId || !txn.transactionId) return "recorded";
 
+    // ADD-ON notifications (AIVO Focus) route to the add-on domain and must
+    // NEVER reach the plan attribution below — the stored-plan
+    // normalization there would grandfather an unknown value onto premium.
+    const notificationAddOn = getAddOnForAppleProductId(txn.productId);
+    if (notificationAddOn) {
+      return handleAppleFocusNotification(db2, {
+        notificationType,
+        subtype,
+        addOnId: notificationAddOn,
+        txn,
+        renewal,
+      });
+    }
+
     // Attribute to a tenant via the canonical subscription row first, then
     // the purchase-time ledger. A notification for a subscription we have
     // never seen is recorded + acknowledged (Apple sends these e.g. for
@@ -900,6 +1141,87 @@ export function registerAppleIapRoutes(
         cancelAtPeriodEnd,
         transactionId: txn.transactionId,
         expiresAt: appleMsToDate(txn.expiresDate)?.toISOString() ?? null,
+      },
+    });
+    return revoked ? "revoked" : "applied";
+  }
+
+  /**
+   * Apply one verified ADD-ON notification (AIVO Focus) to the add-on
+   * domain. Attribution comes STRICTLY from the purchase-time binding
+   * (focus_addon_subscriptions on originalTransactionId): a notification
+   * for an add-on we have never verified is recorded + acknowledged, never
+   * a fabricated grant. Grace/billing-retry keep the entitlement granted;
+   * REFUND/REVOKE turn it off immediately; renewals extend the period.
+   */
+  async function handleAppleFocusNotification(
+    db2: any,
+    input: {
+      notificationType: string;
+      subtype: string | null;
+      addOnId: AddOnId;
+      txn: JWSTransactionDecodedPayload;
+      renewal: Awaited<ReturnType<AppleVerifier["verifyAndDecodeRenewalInfo"]>> | null;
+    },
+  ): Promise<"applied" | "revoked" | "recorded" | "unknown_type" | "unattributed"> {
+    const { notificationType, subtype, addOnId, txn, renewal } = input;
+    const bound = await loadFocusAddonRowByIdentity(
+      db2,
+      "appleOriginalTransactionId",
+      txn.originalTransactionId!,
+    );
+    if (!bound) {
+      log.warn("apple focus notification: no local binding for add-on subscription", {
+        originalTransactionId: txn.originalTransactionId,
+        notificationType,
+      });
+      return "unattributed";
+    }
+    const expiresAt = appleMsToDate(txn.expiresDate);
+    const status = addOnStatusFromAppleNotification(notificationType, subtype, expiresAt);
+    if (status === null) {
+      log.info("apple focus notification: unhandled type acknowledged", {
+        notificationType,
+        subtype,
+      });
+      return "unknown_type";
+    }
+    // autoRenewStatus: 1 = will renew, 0 = auto-renew off (cancel at period end).
+    const cancelAtPeriodEnd = renewal
+      ? Number(renewal.autoRenewStatus ?? 1) === 0
+      : Boolean(bound.cancelAtPeriodEnd);
+    const graceExpiresAt =
+      status === "grace" ? appleMsToDate((renewal as any)?.gracePeriodExpiresDate) : null;
+    const result = await applyFocusAddonState(db2, {
+      tenantId: bound.tenantId,
+      learnerId: bound.learnerId,
+      accountOwnerId: bound.accountOwnerId ?? null,
+      addOnId,
+      provider: "apple",
+      status,
+      identity: { column: "appleOriginalTransactionId", value: txn.originalTransactionId! },
+      productId: txn.productId ?? bound.productId ?? null,
+      currentPeriodStart: appleMsToDate(txn.purchaseDate),
+      currentPeriodEnd: expiresAt,
+      cancelAtPeriodEnd,
+      graceExpiresAt,
+      eventTime: appleMsToDate(txn.signedDate) ?? new Date(),
+      eventPayload: { notificationType, subtype, transactionId: txn.transactionId },
+    });
+    const revoked = status === "revoked" || status === "refunded";
+    await auditFocusAddon(db2, {
+      eventType: revoked ? "billing.focus.addon_revoked" : "billing.focus.notification_applied",
+      tenantId: bound.tenantId,
+      userId: bound.accountOwnerId ?? null,
+      resourceId: txn.originalTransactionId!,
+      details: {
+        addOnId,
+        notificationType,
+        subtype,
+        status,
+        cancelAtPeriodEnd,
+        applied: result.applied,
+        expiresAt: expiresAt?.toISOString() ?? null,
       },
     });
     return revoked ? "revoked" : "applied";

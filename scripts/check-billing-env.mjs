@@ -131,6 +131,10 @@ const publishablePlain = inspect("STRIPE_PUBLISHABLE_KEY");
 const pricePro = inspect("STRIPE_PRICE_PRO");
 const pricePremium = inspect("STRIPE_PRICE_PREMIUM");
 const priceFamily = inspect("STRIPE_PRICE_FAMILY");
+// AIVO Focus per-learner ADD-ON price (billing-svc getPriceIdForAddOn — the
+// Focus checkout answers 503 STRIPE_PRICE_FOCUS until it is set; there is
+// deliberately NO fallback to another price).
+const priceFocus = inspect("STRIPE_PRICE_FOCUS");
 const appUrl = inspect("APP_URL", { credential: false });
 const appUrlPublic = inspect("NEXT_PUBLIC_APP_URL", { credential: false });
 
@@ -142,6 +146,7 @@ const vars = [
   pricePro,
   pricePremium,
   priceFamily,
+  priceFocus,
   appUrl,
   appUrlPublic,
 ];
@@ -238,7 +243,7 @@ for (const pub of [publishableNext, publishablePlain]) {
 }
 
 // --- Price ids (no live/test prefix — presence + shape only) ------------------
-for (const price of [pricePro, pricePremium, priceFamily]) {
+for (const price of [pricePro, pricePremium, priceFamily, priceFocus]) {
   if (!price.present) continue;
   if (price.kind === "product-id") {
     add(
@@ -270,6 +275,18 @@ for (const { plan, resolved, envs } of planResolution) {
     plan === "pro" ? "STRIPE_PRICE_PRO" : "STRIPE_PRICE_PREMIUM",
     `STRIPE_SECRET_KEY is set but the "${plan}" plan resolves no Stripe Price — POST /api/billing/checkout/session returns 503 STRIPE_PRICE_UNCONFIGURED for it`,
     `set ${envs}; price ids carry no test/live prefix, so run the live smoke test after cutover`,
+  );
+}
+
+// Add-on → price resolution mirrors getPriceIdForAddOn() in billing-svc
+// lib/stripe.ts: focus ← STRIPE_PRICE_FOCUS ONLY (no family/plan fallback —
+// an add-on billed against a plan price would mis-charge).
+if (secret.present && !priceFocus.present) {
+  add(
+    isProduction ? "P1" : "INFO",
+    "STRIPE_PRICE_FOCUS",
+    'STRIPE_SECRET_KEY is set but the "focus" add-on resolves no Stripe Price — the Focus add-on checkout returns 503 (fail-closed; the add-on simply cannot be purchased on the web rail)',
+    "set STRIPE_PRICE_FOCUS to the $9.99/learner/month Price (must match ADDON_CATALOG in @aivo/billing-entitlements)",
   );
 }
 

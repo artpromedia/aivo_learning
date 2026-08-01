@@ -70,6 +70,13 @@ export const googleAcknowledgements = createCounter(
   ["outcome"],
 );
 
+// AIVO Focus add-on lifecycle log appends. `event` is bounded
+// (activated, deactivated, lifecycle_changed).
+export const focusAddonLifecycleChanges = createCounter(
+  "billing_focus_addon_lifecycle_changes_total",
+  ["event"],
+);
+
 // Canonical lifecycle enum transitions (all rails). Both `from` and `to`
 // come from SUBSCRIPTION_LIFECYCLE_STATUSES — a bounded set.
 export const lifecycleTransitions = createCounter(

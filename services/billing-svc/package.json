@@ -14,6 +14,7 @@
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
+    "@aivo/focus-contract": "workspace:*",
     "@aivo/mobile-store-contract": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",

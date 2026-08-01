@@ -10,14 +10,17 @@ import {
 } from "@aivo/db";
 import {
   deriveLifecycleStatus,
+  isAddOnId,
   isStoredPlanId,
   isTutorSku,
+  type AddOnId,
   type StoredPlanId,
   type TutorSku,
 } from "@aivo/billing-entitlements";
 import {
   getStripe,
   getWebhookSecret,
+  getAddOnForPriceId,
   getPlanForPriceId,
   StripeNotConfiguredError,
   STRIPE_METADATA_TENANT_KEY,
@@ -27,7 +30,17 @@ import {
   STRIPE_METADATA_SUBJECTS_KEY,
   STRIPE_METADATA_CONSENT_AT_KEY,
   STRIPE_METADATA_CONSENT_VERSION_KEY,
+  STRIPE_METADATA_ADDON_KEY,
+  STRIPE_METADATA_PURCHASE_KIND_KEY,
+  STRIPE_PURCHASE_KIND_ADDON,
 } from "../lib/stripe.js";
+import {
+  addOnStatusFromStripe,
+  applyFocusAddonState,
+  auditFocusAddon,
+  isGrantingAddOnStatus,
+  loadFocusAddonRowByIdentity,
+} from "../lib/focus-addons.js";
 import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
 import {
   webhookEventsReceived,
@@ -210,6 +223,12 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
     case "customer.subscription.trial_will_end":
       await handleTrialWillEnd(db, event.data.object as Stripe.Subscription, log, eventCreated);
       return;
+    case "charge.refunded":
+      // Refund of an ADD-ON charge (AIVO Focus) → immediate revocation of
+      // the add-on entitlement. Plan charges are unaffected (plan refunds
+      // remain an operator workflow via admin-subscriptions).
+      await handleChargeRefunded(db, event.data.object as Stripe.Charge, log, eventCreated);
+      return;
     case "payment_method.attached":
       await handlePaymentMethodAttached(db, event.data.object as Stripe.PaymentMethod, log);
       return;
@@ -245,6 +264,108 @@ export function unixToDate(secs: number | null | undefined): Date | null {
   return new Date(secs * 1000);
 }
 
+/**
+ * ADD-ON detection for a Stripe subscription (AIVO Focus). The billed Price
+ * (STRIPE_PRICE_FOCUS) is authoritative; the `aivo_purchase_kind=addon` +
+ * `aivo_addon_id` metadata is the fallback for price rotations. Add-on
+ * subscriptions are projected onto `focus_addon_subscriptions` and MUST
+ * NEVER enter the plan pipeline — the plan fallback ("family") would
+ * otherwise mint a paid plan row from a $9.99 add-on.
+ */
+export function readAddOnFromSubscription(sub: Stripe.Subscription): AddOnId | null {
+  const priceAddOn = getAddOnForPriceId(sub.items?.data?.[0]?.price?.id ?? null);
+  if (priceAddOn) return priceAddOn;
+  const kind = sub.metadata?.[STRIPE_METADATA_PURCHASE_KIND_KEY];
+  const addOn = sub.metadata?.[STRIPE_METADATA_ADDON_KEY];
+  if (kind === STRIPE_PURCHASE_KIND_ADDON && typeof addOn === "string" && isAddOnId(addOn)) {
+    return addOn;
+  }
+  return null;
+}
+
+/** Same detection for a Checkout Session (metadata only — no items). */
+export function readAddOnFromSessionMetadata(
+  metadata: Stripe.Metadata | null | undefined,
+): AddOnId | null {
+  const kind = metadata?.[STRIPE_METADATA_PURCHASE_KIND_KEY];
+  const addOn = metadata?.[STRIPE_METADATA_ADDON_KEY];
+  if (kind === STRIPE_PURCHASE_KIND_ADDON && typeof addOn === "string" && isAddOnId(addOn)) {
+    return addOn;
+  }
+  return null;
+}
+
+/**
+ * Project one add-on subscription event onto `focus_addon_subscriptions`.
+ * Shared by created/updated/paused/resumed/deleted — the status mapping
+ * carries the difference. Never touches `subscriptions`,
+ * `learner_plan_assignments`, or tutor rows: cancelling Focus never cancels
+ * the base plan and vice versa.
+ */
+async function handleAddonSubscriptionEvent(
+  db: any,
+  sub: Stripe.Subscription,
+  addOnId: AddOnId,
+  log: any,
+  eventCreated: Date,
+  opts: { deleted?: boolean } = {},
+) {
+  const tenantId = readTenantFromMetadata(sub.metadata);
+  const learnerId = (sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] as string | undefined) ?? null;
+  const userId = (sub.metadata?.userId as string | undefined) ?? null;
+  const existing = await loadFocusAddonRowByIdentity(db, "stripeSubscriptionId", sub.id);
+  const effTenantId = tenantId ?? existing?.tenantId ?? null;
+  const effLearnerId = learnerId ?? existing?.learnerId ?? null;
+  if (!effTenantId || !effLearnerId) {
+    // An add-on subscription we cannot attribute grants nothing. Never
+    // fall through to the plan pipeline; acknowledge and let
+    // reconciliation surface it.
+    log.warn("addon subscription event without tenant/learner attribution", {
+      subId: sub.id,
+      addOnId,
+    });
+    return;
+  }
+  const stripeStatus = opts.deleted ? "canceled" : (sub.status as string);
+  let status = addOnStatusFromStripe(stripeStatus);
+  if (opts.deleted) {
+    // subscription.deleted at the scheduled period end is the natural
+    // expiry; an immediate deletion before period end is a hard cancel.
+    const periodEnd = unixToDate(sub.current_period_end);
+    status = periodEnd && periodEnd.getTime() > eventCreated.getTime() ? "canceled" : "expired";
+  }
+  const stripeCustomerId =
+    typeof sub.customer === "string" ? sub.customer : (sub.customer?.id ?? null);
+  const result = await applyFocusAddonState(db, {
+    tenantId: effTenantId,
+    learnerId: effLearnerId,
+    accountOwnerId: userId ?? existing?.accountOwnerId ?? null,
+    addOnId,
+    provider: "stripe",
+    status,
+    identity: { column: "stripeSubscriptionId", value: sub.id },
+    productId: sub.items?.data?.[0]?.price?.id ?? null,
+    externalCustomerId: stripeCustomerId,
+    currentPeriodStart: unixToDate(sub.current_period_start),
+    currentPeriodEnd: unixToDate(sub.current_period_end),
+    cancelAtPeriodEnd: opts.deleted ? false : Boolean(sub.cancel_at_period_end),
+    eventTime: eventCreated,
+    eventPayload: { stripeStatus },
+  });
+  if (result.applied && result.previousStatus !== status) {
+    await auditFocusAddon(db, {
+      eventType:
+        status === "revoked" || status === "refunded"
+          ? "billing.focus.addon_revoked"
+          : "billing.focus.notification_applied",
+      tenantId: effTenantId,
+      userId,
+      resourceId: sub.id,
+      details: { addOnId, learnerId: effLearnerId, status, stripeStatus },
+    });
+  }
+}
+
 async function handleCheckoutCompleted(
   db: any,
   session: Stripe.Checkout.Session,
@@ -254,6 +375,17 @@ async function handleCheckoutCompleted(
   const tenantId = session.client_reference_id ?? readTenantFromMetadata(session.metadata);
   if (!tenantId) {
     log.warn("Checkout session missing tenant id", { sessionId: session.id });
+    return;
+  }
+  // ADD-ON checkout (AIVO Focus): never create a plan `subscriptions` row —
+  // the plan fallback below would mint "family" from a $9.99 add-on. The
+  // authoritative add-on state lands on customer.subscription.created
+  // moments later and is projected onto focus_addon_subscriptions there.
+  if (readAddOnFromSessionMetadata(session.metadata)) {
+    log.info("checkout.completed: add-on checkout acknowledged (projected by subscription event)", {
+      sessionId: session.id,
+      tenantId,
+    });
     return;
   }
   // The real subscription state arrives via customer.subscription.created
@@ -337,6 +469,13 @@ async function handleSubscriptionUpsert(
   eventCreated: Date,
   eventType: string,
 ) {
+  // ADD-ON subscriptions (AIVO Focus) are projected onto their own domain
+  // and MUST never reach the plan pipeline below.
+  const addOnId = readAddOnFromSubscription(sub);
+  if (addOnId) {
+    await handleAddonSubscriptionEvent(db, sub, addOnId, log, eventCreated);
+    return;
+  }
   const tenantId = readTenantFromMetadata(sub.metadata);
   const primaryPriceId = sub.items.data[0]?.price?.id ?? null;
   // Plan resolution: the billed Stripe Price is authoritative (a portal or
@@ -701,6 +840,16 @@ async function handleSubscriptionDeleted(
   log: any,
   eventCreated: Date,
 ) {
+  // ADD-ON subscriptions end in their own domain; the plan cancellation
+  // machinery (tutor grace, subscription-ended email) must not run for a
+  // Focus add-on — and a Focus cancellation must never touch the plan.
+  const deletedAddOnId = readAddOnFromSubscription(sub);
+  if (deletedAddOnId) {
+    await handleAddonSubscriptionEvent(db, sub, deletedAddOnId, log, eventCreated, {
+      deleted: true,
+    });
+    return;
+  }
   const existing = await db
     .select()
     .from(subscriptions)
@@ -782,6 +931,48 @@ async function handleInvoiceUpsert(
     typeof invoice.subscription === "string"
       ? invoice.subscription
       : (invoice.subscription?.id ?? null);
+
+  // ADD-ON invoices (AIVO Focus): payment failure moves the add-on into the
+  // access-keeping billing_retry window; a later successful payment restores
+  // active. The plan invoice mirror/dunning below is for PLAN subscriptions.
+  if (stripeSubscriptionId) {
+    const focusRow = await loadFocusAddonRowByIdentity(
+      db,
+      "stripeSubscriptionId",
+      stripeSubscriptionId,
+    );
+    if (focusRow) {
+      const nextStatus =
+        paymentStatus === "payment_failed"
+          ? "billing_retry"
+          : isGrantingAddOnStatus(focusRow.status) || focusRow.status === "billing_retry"
+            ? "active"
+            : null;
+      if (nextStatus && focusRow.status !== nextStatus) {
+        await applyFocusAddonState(db, {
+          tenantId: focusRow.tenantId,
+          learnerId: focusRow.learnerId,
+          accountOwnerId: focusRow.accountOwnerId ?? null,
+          addOnId: focusRow.addOnId,
+          provider: "stripe",
+          status: nextStatus,
+          identity: { column: "stripeSubscriptionId", value: stripeSubscriptionId },
+          currentPeriodEnd: focusRow.currentPeriodEnd ?? null,
+          cancelAtPeriodEnd: Boolean(focusRow.cancelAtPeriodEnd),
+          eventTime: eventCreated,
+          eventPayload: { via: "invoice", invoiceId: invoice.id, paymentStatus },
+        });
+        await auditFocusAddon(db, {
+          eventType: "billing.focus.notification_applied",
+          tenantId: focusRow.tenantId,
+          userId: focusRow.accountOwnerId ?? null,
+          resourceId: stripeSubscriptionId,
+          details: { addOnId: focusRow.addOnId, status: nextStatus, invoiceId: invoice.id },
+        });
+      }
+      return;
+    }
+  }
 
   let tenantId = readTenantFromMetadata(invoice.metadata);
   let subscriptionUserId: string | null = null;
@@ -943,6 +1134,71 @@ async function upsertInvoiceCache(db: any, invoice: Stripe.Invoice, tenantId: st
   } else {
     await db.update(invoicesCache).set(values).where(eq(invoicesCache.id, existing[0].id));
   }
+}
+
+/**
+ * charge.refunded → immediate ADD-ON revocation. The charge names its
+ * invoice; the invoice mirror (or the invoice's subscription field on the
+ * charge object's expandable) names the subscription; a Focus row on that
+ * subscription is moved to `refunded` (entitlement OFF now — a refunded
+ * period is never kept). Charges that don't map to an add-on subscription
+ * are acknowledged untouched.
+ */
+async function handleChargeRefunded(
+  db: any,
+  charge: Stripe.Charge,
+  log: any,
+  eventCreated: Date,
+) {
+  const invoiceId =
+    typeof charge.invoice === "string" ? charge.invoice : (charge.invoice?.id ?? null);
+  if (!invoiceId) return;
+  let stripeSubscriptionId: string | null = null;
+  const inv =
+    typeof charge.invoice === "object" && charge.invoice
+      ? (charge.invoice as Stripe.Invoice)
+      : null;
+  if (inv?.subscription) {
+    stripeSubscriptionId =
+      typeof inv.subscription === "string" ? inv.subscription : (inv.subscription?.id ?? null);
+  }
+  if (!stripeSubscriptionId) {
+    const [row] = await db
+      .select({ stripeSubscriptionId: invoicesTable.stripeSubscriptionId })
+      .from(invoicesTable)
+      .where(eq(invoicesTable.stripeInvoiceId, invoiceId))
+      .limit(1);
+    stripeSubscriptionId = row?.stripeSubscriptionId ?? null;
+  }
+  if (!stripeSubscriptionId) return;
+  const focusRow = await loadFocusAddonRowByIdentity(
+    db,
+    "stripeSubscriptionId",
+    stripeSubscriptionId,
+  );
+  if (!focusRow) return;
+  await applyFocusAddonState(db, {
+    tenantId: focusRow.tenantId,
+    learnerId: focusRow.learnerId,
+    accountOwnerId: focusRow.accountOwnerId ?? null,
+    addOnId: focusRow.addOnId,
+    provider: "stripe",
+    status: "refunded",
+    identity: { column: "stripeSubscriptionId", value: stripeSubscriptionId },
+    eventTime: eventCreated,
+    eventPayload: { via: "charge.refunded", chargeId: charge.id, invoiceId },
+  });
+  await auditFocusAddon(db, {
+    eventType: "billing.focus.addon_revoked",
+    tenantId: focusRow.tenantId,
+    userId: focusRow.accountOwnerId ?? null,
+    resourceId: stripeSubscriptionId,
+    details: { addOnId: focusRow.addOnId, chargeId: charge.id, reason: "refund" },
+  });
+  log.info("charge.refunded: focus add-on revoked", {
+    subId: stripeSubscriptionId,
+    tenantId: focusRow.tenantId,
+  });
 }
 
 /**

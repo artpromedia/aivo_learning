@@ -1,5 +1,13 @@
 import Stripe from "stripe";
-import { PLAN_CATALOG, PLAN_CATALOG_VERSION, type PlanId } from "@aivo/billing-entitlements";
+import {
+  ADDON_CATALOG,
+  ADDON_CATALOG_VERSION,
+  PLAN_CATALOG,
+  PLAN_CATALOG_VERSION,
+  type AddOnId,
+  type PlanId,
+} from "@aivo/billing-entitlements";
+import { STRIPE_PRICE_FOCUS_ENV } from "@aivo/mobile-store-contract";
 
 /**
  * Lazy Stripe client. The service can boot without keys (for local dev
@@ -172,6 +180,18 @@ export const STRIPE_METADATA_TUTOR_SKU_KEY = "aivo_tutor_sku";
  */
 export const STRIPE_METADATA_CONSENT_AT_KEY = "aivo_terms_accepted_at";
 export const STRIPE_METADATA_CONSENT_VERSION_KEY = "aivo_terms_version";
+/**
+ * Per-learner ADD-ON purchases (AIVO Focus). `aivo_purchase_kind=addon` +
+ * `aivo_addon_id` mark a subscription as an add-on so the webhook projector
+ * routes it to `focus_addon_subscriptions` and NEVER into the plan pipeline
+ * (an add-on must never become a plan row or touch learner_plan_assignments).
+ * `aivo_catalog_version` stamps the ADDON_CATALOG_VERSION the purchase was
+ * made under.
+ */
+export const STRIPE_METADATA_ADDON_KEY = "aivo_addon_id";
+export const STRIPE_METADATA_PURCHASE_KIND_KEY = "aivo_purchase_kind";
+export const STRIPE_METADATA_CATALOG_VERSION_KEY = "aivo_catalog_version";
+export const STRIPE_PURCHASE_KIND_ADDON = "addon";
 
 export interface CheckoutForPlanArgs {
   tenantId: string;
@@ -371,6 +391,113 @@ export function getPlanForPriceId(priceId: string | null | undefined): SelfServe
     }
   }
   return null;
+}
+
+// ── Per-learner add-on checkout (AIVO Focus) ─────────────────────────────────
+
+/** Env var per self-serve add-on Stripe Price (name from the store contract). */
+const ADDON_PRICE_ENV: Record<AddOnId, string> = {
+  focus: STRIPE_PRICE_FOCUS_ENV,
+};
+
+/**
+ * Stripe Price ID for a self-serve add-on, sourced from env (never a
+ * hardcoded amount). Focus is $9.99 per learner per month — the displayed
+ * price comes from the canonical ADD-ON catalog and must match the
+ * configured Stripe Price. Throws StripeNotConfiguredError (→ 503) when
+ * unset: the rail is OFF, never guessed.
+ */
+export function getPriceIdForAddOn(addOn: AddOnId): string {
+  const envName = ADDON_PRICE_ENV[addOn];
+  const v = process.env[envName];
+  if (!v) throw new StripeNotConfiguredError(envName);
+  return v;
+}
+
+/**
+ * Map a Stripe Price id back to its canonical add-on via the configured
+ * STRIPE_PRICE_FOCUS env var — the webhook-side authority for "is this
+ * subscription an add-on", alongside the aivo_purchase_kind metadata.
+ */
+export function getAddOnForPriceId(priceId: string | null | undefined): AddOnId | null {
+  if (!priceId) return null;
+  for (const [addOn, envName] of Object.entries(ADDON_PRICE_ENV)) {
+    if (process.env[envName] && process.env[envName] === priceId) {
+      return addOn as AddOnId;
+    }
+  }
+  return null;
+}
+
+export interface CheckoutForAddOnArgs {
+  tenantId: string;
+  userId: string;
+  customerId?: string | null;
+  customerEmail?: string | null;
+  /** Canonical add-on ("focus"). */
+  addOnId: AddOnId;
+  /** REQUIRED: the learner this per-learner add-on subscription is for. */
+  learnerId: string;
+  successUrl?: string;
+  cancelUrl?: string;
+  /** When the parent accepted the subscription terms (required by the route). */
+  termsAcceptedAt?: Date | null;
+}
+
+/** Canonical add-on metadata applied to both the session and the subscription. */
+function addOnCheckoutMetadata(args: CheckoutForAddOnArgs): Record<string, string> {
+  const out: Record<string, string> = {
+    [STRIPE_METADATA_TENANT_KEY]: args.tenantId,
+    [STRIPE_METADATA_LEARNER_KEY]: args.learnerId,
+    [STRIPE_METADATA_ADDON_KEY]: args.addOnId,
+    [STRIPE_METADATA_PURCHASE_KIND_KEY]: STRIPE_PURCHASE_KIND_ADDON,
+    [STRIPE_METADATA_CATALOG_VERSION_KEY]: ADDON_CATALOG_VERSION,
+    userId: args.userId,
+  };
+  if (args.termsAcceptedAt) {
+    out[STRIPE_METADATA_CONSENT_AT_KEY] = args.termsAcceptedAt.toISOString();
+    out[STRIPE_METADATA_CONSENT_VERSION_KEY] = ADDON_CATALOG_VERSION;
+  }
+  return out;
+}
+
+/**
+ * Checkout session for a per-learner ADD-ON subscription. Independent of the
+ * base plan: a separate Stripe subscription, no trial (the add-on catalog
+ * carries trialDays 0 — "trial not applicable"), quantity always 1 (one
+ * learner). NEVER touches the plan checkout path.
+ */
+export async function createAddOnCheckoutSession(
+  args: CheckoutForAddOnArgs,
+): Promise<Stripe.Checkout.Session> {
+  const stripe = getStripe();
+  const catalog = ADDON_CATALOG[args.addOnId];
+  if (catalog.trialDays !== 0) {
+    // The Focus add-on has no trial by contract; a catalog change here must
+    // be a deliberate code change, not silently honored.
+    throw new Error(`add-on ${args.addOnId} declares trialDays ${catalog.trialDays}; expected 0`);
+  }
+  return stripe.checkout.sessions.create(
+    {
+      mode: "subscription",
+      success_url: args.successUrl ?? getReturnUrl("billing_success"),
+      cancel_url: args.cancelUrl ?? getReturnUrl("billing_cancel"),
+      customer: args.customerId ?? undefined,
+      customer_email: args.customerId ? undefined : (args.customerEmail ?? undefined),
+      line_items: [{ price: getPriceIdForAddOn(args.addOnId), quantity: 1 }],
+      client_reference_id: args.tenantId,
+      metadata: addOnCheckoutMetadata(args),
+      payment_method_collection: "always",
+      subscription_data: { metadata: addOnCheckoutMetadata(args) },
+      allow_promotion_codes: true,
+    },
+    {
+      // Keyed per learner, mirroring the plan-checkout convention: starting
+      // checkout for a second learner within Stripe's idempotency window
+      // must get a fresh session, never learner A's cached one.
+      idempotencyKey: `checkout:addon:${args.tenantId}:${args.addOnId}:${args.userId}:${args.learnerId}`,
+    },
+  );
 }
 
 // ── Invoice retrieval ────────────────────────────────────────────────────────

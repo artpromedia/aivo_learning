@@ -70,6 +70,21 @@ export const listPlansSchema = {
               price: { type: "number" },
               interval: { type: "string" },
               description: { type: "string" },
+              // Structured catalog data (AIVO Focus). Prices originate in
+              // @aivo/billing-entitlements ADDON_CATALOG; mobile store UIs
+              // render the store-localized price, never priceLabel.
+              amountCents: { type: "integer" },
+              currency: { type: "string" },
+              priceLabel: { type: "string" },
+              pricingModel: { type: "string" },
+              perLearner: { type: "boolean" },
+              trialDays: { type: "integer" },
+              requiresPaymentMethodForTrial: { type: "boolean" },
+              eligibleBasePlans: { type: "array", items: { type: "string" } },
+              enterpriseContractEligible: { type: "boolean" },
+              selfServeCheckout: { type: "boolean" },
+              active: { type: "boolean" },
+              version: { type: "string" },
             },
           },
         },

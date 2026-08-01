@@ -44,8 +44,13 @@ import {
   type JWSRenewalInfoDecodedPayload,
   type ResponseBodyV2DecodedPayload,
 } from "@apple/app-store-server-library";
-import { isSelfServePlan, type PlanId } from "@aivo/billing-entitlements";
-import { validateStoreEnvOverrides } from "@aivo/mobile-store-contract";
+import { isSelfServePlan, type AddOnId, type PlanId } from "@aivo/billing-entitlements";
+import {
+  STORE_ADDON_IDS,
+  appleProductIdForAddOn,
+  validateStoreEnvOverrides,
+  type StoreAddOnId,
+} from "@aivo/mobile-store-contract";
 
 export class AppleNotConfiguredError extends Error {
   constructor(missing: string) {
@@ -97,6 +102,28 @@ export function getAppleProductIdForPlan(plan: AppleSelfServePlan): string {
   const entry = Object.entries(APPLE_PRODUCT_TO_PLAN).find(([, p]) => p === plan);
   if (!entry) throw new AppleNotConfiguredError(PLAN_PRODUCT_ENV[plan]);
   return entry[0];
+}
+
+/**
+ * Canonical ADD-ON for an App Store product id (aivo.focus.monthly →
+ * "focus"), resolved through @aivo/mobile-store-contract so the identity
+ * lives in ONE place (env override APPLE_PRODUCT_FOCUS wins). Returns null
+ * for non-add-on products so verifiers fail closed instead of guessing —
+ * an add-on product must NEVER resolve to a plan and vice versa.
+ */
+export function getAddOnForAppleProductId(
+  productId: string | null | undefined,
+): AddOnId | null {
+  if (!productId) return null;
+  for (const addOn of STORE_ADDON_IDS) {
+    if (appleProductIdForAddOn(addOn, process.env) === productId) return addOn;
+  }
+  return null;
+}
+
+/** App Store product id for a canonical add-on (env override wins). */
+export function getAppleProductIdForAddOn(addOn: AddOnId): string {
+  return appleProductIdForAddOn(addOn as StoreAddOnId, process.env);
 }
 
 export interface AppleConfig {
