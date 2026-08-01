@@ -18,6 +18,11 @@ import {
   publishTutorAddonActivated,
   publishTutorAddonDeactivated,
 } from "./tutorAddons";
+import {
+  decodeFocusAddonPlan,
+  publishFocusAddonActivated,
+  publishFocusAddonDeactivated,
+} from "./focusAddons";
 
 /** Base consumer plans purchasable via the BFF checkout fallback. */
 const SELF_SERVE_BASE_PLANS = new Set(["pro", "premium"]);
@@ -125,6 +130,55 @@ async function emitTutorAddonLifecycle(db: Db, intent: s.PaymentIntentRow, statu
   });
 }
 
+/**
+ * Honest publisher seam for the FOCUS add-on lifecycle. The webhook is where
+ * the add-on subscription becomes real: a `succeeded` payment ACTIVATES the
+ * per-learner Focus entitlement; a terminal `failed` DEACTIVATES it. Learner
+ * recovered from the intent's structured `plan` descriptor
+ * ("focus-addon|<learnerId>", set at checkout) or the webhook attribution
+ * metadata (aivo_learner_id). One paid month per cycle; the Stripe
+ * subscription reference (gatewayRef) is the replay-protection key. NO-OP
+ * for base-plan and tutor-addon intents — Focus lifecycle never touches
+ * plan subscriptions, and cancelling Focus never cancels Pro/Premium.
+ */
+async function emitFocusAddonLifecycle(
+  db: Db,
+  intent: s.PaymentIntentRow,
+  status: "succeeded" | "failed",
+  attribution?: WebhookAttribution,
+): Promise<void> {
+  const descriptor = decodeFocusAddonPlan(intent.plan);
+  if (!descriptor) return; // not a Focus add-on subscription — nothing to do
+  const learnerId = descriptor.learnerId || attribution?.learnerId || "";
+  if (!learnerId) return; // never guess a learner for an entitlement grant
+  const now = new Date();
+  if (status === "succeeded") {
+    await publishFocusAddonActivated(db, {
+      tenantId: intent.tenantId,
+      learnerId,
+      status: "active",
+      origin: "stripe",
+      externalRef: intent.gatewayRef || intent.id,
+      currentPeriodEnd: new Date(now.getTime() + 30 * 86_400_000).toISOString(),
+      effectiveAt: now.toISOString(),
+      source: "billing-webhook",
+    });
+    return;
+  }
+  // Terminal failure/cancellation of the FOCUS subscription only. Grace and
+  // billing-retry states arrive from the canonical rails (billing-svc) as
+  // focus.addon.lifecycle_changed — a hard terminal here ends the grant.
+  await publishFocusAddonDeactivated(db, {
+    tenantId: intent.tenantId,
+    learnerId,
+    status: "expired",
+    origin: "stripe",
+    externalRef: intent.gatewayRef || intent.id,
+    effectiveAt: now.toISOString(),
+    source: "billing-webhook",
+  });
+}
+
 /** Per-country pricing (real amounts in minor units + ISO currency). */
 export const PRICING: Record<string, { amountCents: number; currency: string }> = {
   us: { amountCents: 1900, currency: "USD" }, // $19.00
@@ -197,6 +251,9 @@ export async function handleWebhook(db: Db, gatewayName: string, rawBody: string
   // provisions/deprovisions the learner's entitlement via the spine. No-op for base-plan intents.
   // The webhook itself is already idempotent (terminal intents short-circuit above), so this fires once.
   await emitTutorAddonLifecycle(db, intent, event.status);
+  // Focus add-on lifecycle: same honest post-rail trigger, independent of the
+  // base plan chain (no-op for non-focus intents).
+  await emitFocusAddonLifecycle(db, intent, event.status, event.attribution);
   // Base consumer-plan (pro/premium) lifecycle: a self-serve checkout settling
   // here grants (or, on failure, revokes) the learner's plan via the spine, so
   // a real payment actually moves the learner off Free. No-op for add-on intents.

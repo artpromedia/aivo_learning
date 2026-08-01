@@ -50,7 +50,7 @@ import type {
   MainBrainFinding, FindingsReport, MasteryEvidenceRow, TaskCenter, DistrictAdaptiveDaily,
 } from "./main-brain";
 import { apiUrl, authHeaders } from "./wire/base";
-import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire } from "./wire/billing";
+import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire, type FocusEntitlementWire } from "./wire/billing";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
 import { adaptLearners, buildIep, adaptTeamMembers, type ParentDashboardWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
 
@@ -1584,6 +1584,47 @@ async function localBffCheckout(body: {
     },
   };
 }
+
+// ---------- AIVO Focus add-on (per-learner; server truth only) ----------
+
+/**
+ * The learner's Focus entitlement resolution + origin-routed manage info.
+ * Guardian-scoped server read — this is what success screens re-read after
+ * checkout (the redirect itself never claims activation).
+ */
+export const getFocusEntitlement = (learnerId: ID): Promise<Result<FocusEntitlementWire>> =>
+  call<FocusEntitlementWire>(`/api/parent/learners/${encodeURIComponent(learnerId)}/focus/entitlement`);
+
+/**
+ * Start a Stripe Checkout for the AIVO Focus add-on ($ from the canonical
+ * catalog; no trial). `termsAccepted` must be the parent's REAL click — the
+ * server rejects checkout without it. A live entitlement on another rail
+ * fails with ADDON_ALREADY_ACTIVE ("managed on <origin>"); activation only
+ * ever happens via the Stripe webhook → focus.addon.activated chain.
+ */
+export const startFocusAddonCheckout = async (
+  tenantId: ID,
+  args: { learnerId: ID; termsAccepted: boolean },
+): Promise<Result<{ checkoutUrl?: string }>> => {
+  const body = {
+    tenantId,
+    purchaseKind: "addon" as const,
+    addOnId: "focus" as const,
+    learnerId: args.learnerId,
+    termsAccepted: args.termsAccepted,
+  };
+  const viaBillingSvc = await viaServiceWrite<{ checkoutUrl?: string; sessionId?: string }, { checkoutUrl?: string }>(
+    "billing", `/api/billing/checkout/session`,
+    { method: "POST", body },
+    (w) => ({ checkoutUrl: w.checkoutUrl }),
+    () => call<{ checkoutUrl?: string }>(`/api/billing/checkout/session`, { method: "POST", body: JSON.stringify(body) }));
+  if (viaBillingSvc.status === "success" && viaBillingSvc.data?.checkoutUrl) return viaBillingSvc;
+  const code = viaBillingSvc.status === "error" ? viaBillingSvc.error?.code : undefined;
+  if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
+    return call<{ checkoutUrl?: string }>(`/api/billing/checkout/session`, { method: "POST", body: JSON.stringify(body) });
+  }
+  return viaBillingSvc;
+};
 
 // ---------- coupons (pilot access + promotions) ----------
 // billing-svc owns the coupon engine. Validation is a public endpoint (the BFF

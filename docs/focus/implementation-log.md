@@ -125,3 +125,95 @@ The 12 merge-blocking invariants in PRODUCT-SPEC.md govern every surface below.
 
 Workstream sequencing: contracts → server domains → clients → OS/CI/i18n/tests → gates + report.
 All work lands in this one branch and one PR.
+
+## Phase 4–10 + 17–18 — Web BFF server domain (devices, focus, billing seam)
+
+Landed in `apps/web` (migration `0048_focus_devices` + down; journal idx 48):
+
+- **Shared Focus device model** — `devices` gains platform/device_class/
+  management_mode/mdm_provider/external_device_id, focus capability +
+  status + needs_attention_reason, app/OS/AivoOS/security-patch versions,
+  is_device_owner, iOS authorization/guided-access/lock-task snapshot,
+  iOS selection COUNTS (never identities), last focus test, heartbeat,
+  applied policy version/checksum, entitlement_source, setup_state,
+  quarantined, revoked_at. `learner_device_links` is the REAL learner
+  relation (partial-unique active link per device); `assignedTo` stays as a
+  display string. Pad enrollment stamps `management_mode='aivo_pad'`,
+  `platform='aivoos'`, `mdm_provider='none'`.
+- **Pairing (Phase 6)** — `focus_pairing_codes` + `services/focus/pairing.ts`:
+  single-use 8-char codes, sha256-at-rest, 10-min TTL, lazy expiry, generic
+  `PAIRING_DENIED`, duplicate-hardware + tenant-isolation denials, PARENT
+  CONFIRMATION gate (link + entitlement check), safe reassignment (sessions
+  end first), removal; routes `POST /api/devices/focus/pair` (10/min/IP) +
+  guardian-scoped `/api/parent/learners/:id/focus/pairing[…]`.
+- **Session protocol v2 (Phases 8–9)** — `focus_sessions`
+  (clientOperationId unique per device) + `services/focus/sessions.ts`:
+  idempotent start (replay → same serverSessionId + settledOutcome),
+  terminal settles even when the start never landed (echo reconstruction),
+  out-of-order safe (first outcome wins), ONE active session per device
+  (guarded supersession), server-clamped deadline (policy cap + 5-min
+  tolerance), lazy expiry on read, lesson-shell session-ref validation
+  (local refs must match tenant+learner; non-local refs stay opaque per the
+  lock-sessions posture). Every v2 session maintains a silent
+  `lock_sessions` mirror row so v1 admin surfaces/sync read one feed;
+  v1 routes untouched for old Pad clients.
+- **Policy (Phase 10)** — district `PolicyConfig` gains a `focus` block
+  (`services/focus/policy-schema.ts`, FOCUS_POLICY_LIMITS bounds,
+  additive-only accessibility allowances via schema transform,
+  `.default({})` forward-compat); NEW `focus_policies` parent-per-learner
+  store with versioned + sha256 sorted-key checksummed CRUD; effective
+  resolution: managed → district (pool over fleet), BYOD → linked learner's
+  parent policy, unlinked BYOD → null (fail closed); device envelope =
+  EffectiveFocusPolicy incl. validUntil from offlinePolicyLifetimeHours.
+  Kiosk `exitPasscode` never enters the focus envelope.
+- **Entitlement resolver (Phase 4)** —
+  `services/focus/entitlement.ts#resolveLearnerFocusEntitlement`: verified
+  Pad `device_included` (no subscription row) → contract → consumer active
+  → grace (window honored lazily) → DENIED. Sources 2–4 read the LOCAL
+  `focus_addon_entitlements` projection (documented choice: no synchronous
+  billing-svc call on the device hot path; billing-svc rails feed the same
+  projection through focus.addon.* events). Errors → denied +
+  reconciliationDelayed (UI may say "checking"; enforcement never claims).
+- **Billing BFF seam (Phase 5)** — checkout route accepts
+  `purchaseKind:'addon'` (guardian-scoped, termsAccepted required,
+  STRIPE_PRICE_FOCUS env, aivo_addon_id/aivo_purchase_kind/
+  aivo_catalog_version metadata, `/parent/focus` return URLs, NO trial,
+  catalog eligibility, cross-rail block "managed on <origin>"); webhook
+  decodes `focus-addon|<learnerId>` and publishes
+  FOCUS_ADDON_ACTIVATED/DEACTIVATED only after real settlement; durable
+  `focus-addon-provisioner` (`services/billing/focusAddons.ts`) upserts the
+  projection (idempotent, cross-rail Blocked backstop, externalRef unique
+  per origin for replay protection). Focus lifecycle never touches
+  learner_plan_assignments. Client: `startFocusAddonCheckout` /
+  `getFocusEntitlement` (+ `FocusEntitlementWire`).
+- **Release + recovery (Phase 17)** — `focus_release_commands`
+  (requested→delivered→device_acknowledged→platform_release_verified→
+  completed | timed_out | failed; every forward step device-evidence-gated,
+  lazy timeout), delivery via the focus sync command channel, ack/verify
+  device callbacks, roles checked against policy releaseRoles
+  (platform_support deferred); signed offline recovery QR (HMAC-SHA256 with
+  the session-secret discipline, 10-min TTL, single-use, bound to
+  clientOperationId) + device verify endpoint with 3-attempt → 5-min
+  cooldown + security audit. Legacy kiosk passcode is now WRITE-ONLY:
+  hashed at rest on upsert, redacted from GETs (null preserves), timing-safe
+  compare fixes lock-sessions.ts `===`.
+- **Command truthfulness (Phase 18)** — `bridgeForSerial` DELETED; commands
+  route by persisted `mdm_provider` (`bridgeForDevice`); provider `none` →
+  in-app agent channel (queued → delivered via focus sync → evidence acks);
+  production without provider creds = recorded `failed` configuration error
+  (sandbox seam is explicit and non-production only); DeviceCommandState
+  lifecycle columns (payload/delivered/acknowledged/completed); wipe keeps
+  the command channel until the device ACKS (then token revoked); OTA
+  `otaUpdated` only on device acknowledgement; `com.aivo.pad.app` removed
+  everywhere (default/fallbacks now `com.aivo.mobile`).
+- **Events/audit** — payload types for focus.addon/session/device/release
+  events (PII-safe, opaque ids); every mutation audited via appendAudit
+  with Blocked denials; consumer registered in bootstrap.
+- **Tests** — `focus-{pairing,sessions,policy,entitlement,release}.test.ts`
+  (40 tests) + updated `device-{mdm,policy,enrollment}`, `devices`,
+  `lock-session`, `checkout-session-route` suites; migration 0048 up+down
+  verified against Postgres 16.
+
+Deferred to later waves: parent/learner UI, mobile agent, platform Focus
+Ops console, billing-svc store rails (Apple ASN / Play RTDN handlers), i18n
+catalogs, helm env plumbing for STRIPE_PRICE_FOCUS.

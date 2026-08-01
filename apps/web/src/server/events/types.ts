@@ -240,3 +240,59 @@ export interface ContentQualityFailedPayload {
   /** The failing dimensions (e.g. "pii", "placeholder", "readability") — no raw text. */
   dimensions: string[];
 }
+
+/** focus.addon.{activated,deactivated,lifecycle_changed} — per-learner Focus
+ *  add-on lifecycle, published ONLY after a real rail confirmation (Stripe
+ *  webhook / Apple ASN / Play RTDN / enterprise contract provisioning).
+ *  Consumed by the durable "focus-addon-provisioner" which maintains the
+ *  focus_addon_entitlements projection. PII-safe: opaque ids only — never
+ *  receipts, purchase tokens, or Stripe secrets. */
+export interface FocusAddonLifecyclePayload {
+  learnerId: string;
+  addOnId: string;
+  /** AddOnSubscriptionStatus (@aivo/focus-contract). */
+  status: string;
+  /** stripe | apple | google | contract (device_included never projects). */
+  origin: string;
+  /** Rail-unique subscription reference (replay protection key). */
+  externalRef: string;
+  currentPeriodEnd: string | null;
+  graceExpiresAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  catalogVersion: string;
+  effectiveAt: string;
+}
+
+/** focus.session.{started,settled} — server truth for parent history + Focus
+ *  Ops. Opaque refs only; never lesson content or app identities. */
+export interface FocusSessionEventPayload {
+  sessionId: string;
+  clientOperationId: string;
+  deviceId: string;
+  learnerId: string;
+  sessionType: string;
+  verifiedCapability: string | null;
+  entitlementSource: string;
+  /** Present on settled: completed | released | expired | overridden. */
+  outcome?: string;
+  releaseReason?: string | null;
+}
+
+/** focus.device.{linked,removed} — learner-device link lifecycle. */
+export interface FocusDeviceLinkPayload {
+  deviceId: string;
+  learnerId: string;
+  actorId: string;
+  /** For linked: whether this link REASSIGNED the device from another learner. */
+  reassignedFromLearnerId?: string | null;
+}
+
+/** focus.release.{requested,verified} — adult release rail. `verified` fires
+ *  only after device acknowledgement + platform release verification. */
+export interface FocusReleaseEventPayload {
+  commandId: string;
+  deviceId: string;
+  sessionId: string | null;
+  requestedRole: string;
+  state: string;
+}

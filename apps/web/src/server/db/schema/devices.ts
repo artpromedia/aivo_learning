@@ -26,6 +26,47 @@ export const devices = pgTable(
     // device auth always denies (fail closed).
     enrollTokenHash: text("enroll_token_hash").notNull().default(""),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    // ── AIVO Focus shared device model (Phase 6) — all additive. Vocabulary
+    // comes from @aivo/focus-contract; the values are persisted at enrollment/
+    // pairing and NEVER inferred per-request (no serial-hash routing).
+    platform: text("platform").notNull().default("android"), // aivoos | android | ios
+    deviceClass: text("device_class").notNull().default("tablet"), // aivo_pad | phone | tablet
+    managementMode: text("management_mode").notNull().default("android_unmanaged"), // DeviceManagementMode
+    // MDM command channel: none | jamf | workspace_one. `none` = the in-app
+    // device agent (Aivo Pad + BYOD) — commands travel via /api/devices/focus/sync.
+    mdmProvider: text("mdm_provider").notNull().default("none"),
+    /** Device id in the external MDM ("" = none). */
+    externalDeviceId: text("external_device_id").notNull().default(""),
+    // Verified Focus capability truth (granted only by the protection TEST).
+    focusCapability: text("focus_capability").notNull().default("unavailable"), // FocusCapability
+    focusCapabilityStatus: text("focus_capability_status").notNull().default("setup_incomplete"), // FocusCapabilityStatus
+    needsAttentionReason: text("needs_attention_reason"), // drift | permission_lost | version
+    appVersion: text("app_version").notNull().default(""),
+    appBuild: text("app_build").notNull().default(""),
+    osVersion: text("os_version").notNull().default(""),
+    aivoosVersion: text("aivoos_version"),
+    securityPatch: text("security_patch"),
+    isDeviceOwner: boolean("is_device_owner").notNull().default(false),
+    // Authorization snapshot (device-reported platform truth; identities never
+    // travel — iOS Family Controls selections are stored as COUNTS ONLY).
+    iosAuthorization: text("ios_authorization"), // IosFocusAuthorizationStatus
+    guidedAccess: text("guided_access"), // GuidedAccessState
+    lockTaskState: text("lock_task_state"), // AndroidLockTaskModeState
+    iosSelectionApps: integer("ios_selection_apps"),
+    iosSelectionCategories: integer("ios_selection_categories"),
+    iosSelectionDomains: integer("ios_selection_domains"),
+    lastFocusTestAt: timestamp("last_focus_test_at", { withTimezone: true }),
+    lastFocusTestPassed: boolean("last_focus_test_passed"),
+    lastHeartbeatAt: timestamp("last_heartbeat_at", { withTimezone: true }),
+    /** Policy identity the device last reported as APPLIED (checksum drift detection). */
+    policyVersionApplied: integer("policy_version_applied"),
+    policyChecksumApplied: text("policy_checksum_applied"),
+    /** Focus entitlement source last resolved for this device ("none" until granted). */
+    entitlementSource: text("entitlement_source").notNull().default("none"),
+    /** Pairing/setup progress (DevicePairingState vocabulary; "" for pre-Focus rows). */
+    setupState: text("setup_state").notNull().default(""),
+    quarantined: boolean("quarantined").notNull().default(false),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index("device_tenant_idx").on(t.tenantId)],
@@ -103,13 +144,25 @@ export const deviceCommands = pgTable(
     tenantId: tenantCol(),
     deviceId: text("device_id").notNull(),
     serial: text("serial").notNull().default(""),
-    command: text("command").notNull(), // lock | locate | wipe | push_ota | deploy_kiosk
-    bridge: text("bridge").notNull().default("jamf"), // jamf | airwatch
-    status: text("status").notNull().default("queued"), // queued | sent | acknowledged | failed
+    command: text("command").notNull(), // lock | locate | wipe | push_ota | deploy_kiosk | focus_release | focus_policy_refresh | focus_reverify | focus_quarantine
+    // Channel the command was routed through: the device's PERSISTED provider
+    // (jamf | workspace_one, legacy rows "airwatch") or "agent" for the in-app
+    // device agent (mdm_provider = none) — never a serial-hash guess.
+    bridge: text("bridge").notNull().default("jamf"),
+    // DeviceCommandState (@aivo/focus-contract): queued → dispatching →
+    // provider_accepted/delivered → device_acknowledged → completed, or
+    // retrying | timed_out | failed | cancelled. Evidence-gated: terminal
+    // success states are only written after real provider/device evidence.
+    status: text("status").notNull().default("queued"),
     externalRef: text("external_ref").notNull().default(""),
     detail: text("detail").notNull().default(""),
+    /** Device-facing payload for agent-channel commands (opaque ids only). */
+    payload: jsonb("payload"),
     createdAt: createdAt(),
     sentAt: timestamp("sent_at", { withTimezone: true }),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
   },
   (t) => [index("device_command_idx").on(t.tenantId, t.deviceId)],
 );

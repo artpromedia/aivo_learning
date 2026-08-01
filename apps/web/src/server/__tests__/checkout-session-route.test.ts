@@ -230,3 +230,100 @@ describe("F-34 BFF checkout session route", () => {
     }
   });
 });
+
+describe("AIVO Focus add-on purchase kind", () => {
+  const addonReq = (over: Record<string, unknown> = {}) =>
+    req({ tenantId: T, purchaseKind: "addon", addOnId: "focus", learnerId: "liam", termsAccepted: true, ...over });
+
+  /** ppl-sarah IS a seeded guardian of liam (guardian scoping is enforced). */
+  const asGuardian = async () => {
+    const { sealSession } = await import("../../lib/auth/cookie-crypto");
+    currentCookie = await sealSession({ userId: "ppl-sarah", role: "parent", tenantId: T });
+  };
+
+  beforeEach(() => {
+    process.env.STRIPE_PRICE_FOCUS = "price_focus_test";
+  });
+
+  it("creates a learner-scoped Focus checkout: catalog price env, addon metadata, NO trial, focus return URLs", async () => {
+    await asGuardian();
+    const calls: { url: string; init?: RequestInit }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown, init?: RequestInit) => {
+        calls.push({ url: String(url), init });
+        return { ok: true, status: 200, json: async () => ({ id: "cs_focus_1", url: "https://checkout.stripe.com/c/cs_focus_1" }) } as unknown as Response;
+      }),
+    );
+    const { POST } = await import("../../app/api/billing/checkout/session/route");
+    const res = await POST(addonReq());
+    const body = await json(res);
+    expect(res.status).toBe(200);
+    expect(body.data?.checkoutUrl).toContain("cs_focus_1");
+
+    const sentBody = decodeURIComponent(String(calls[0].init?.body).replace(/\+/g, " "));
+    expect(sentBody).toContain("price_focus_test");
+    expect(sentBody).toContain("metadata[aivo_addon_id]=focus");
+    expect(sentBody).toContain("metadata[aivo_purchase_kind]=addon");
+    expect(sentBody).toContain("metadata[aivo_learner_id]=liam");
+    expect(sentBody).toContain("metadata[aivo_catalog_version]=");
+    expect(sentBody).not.toContain("trial_period_days"); // Focus has NO trial by catalog
+    expect(sentBody).toContain("/parent/focus?learner=liam&purchase=success");
+    expect(sentBody).toContain("/parent/focus?learner=liam&purchase=canceled");
+    expect(sentBody).not.toContain("aivo_plan_id"); // never a plan purchase
+
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const db = await getDb();
+    const rows = await db.select().from(s.paymentIntents).where(eq(s.paymentIntents.gatewayRef, "cs_focus_1"));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].plan).toBe("focus-addon|liam"); // descriptor, never a PlanId
+    expect(rows[0].amountCents).toBe(999); // from the canonical add-on catalog
+  });
+
+  it("blocks a cross-rail duplicate with 'managed on <origin>' (one active paid rail per learner)", async () => {
+    await asGuardian();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const db = await getDb();
+    await db
+      .insert(s.focusAddonEntitlements)
+      .values({ tenantId: T, learnerId: "liam", addOnId: "focus", status: "active", origin: "google", externalRef: "gp_1" })
+      .onConflictDoUpdate({
+        target: [s.focusAddonEntitlements.tenantId, s.focusAddonEntitlements.learnerId, s.focusAddonEntitlements.addOnId],
+        set: { status: "active", origin: "google", externalRef: "gp_1" },
+      });
+    try {
+      const { POST } = await import("../../app/api/billing/checkout/session/route");
+      const res = await POST(addonReq());
+      const body = await json(res);
+      expect(res.status).toBe(409);
+      expect(body.error?.code).toBe("ADDON_ALREADY_ACTIVE");
+      expect(body.error?.message).toContain("managed on google");
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      await db.delete(s.focusAddonEntitlements).where(eq(s.focusAddonEntitlements.learnerId, "liam"));
+    }
+  });
+
+  it("fails LOUD when STRIPE_PRICE_FOCUS is unset; 404s a non-guardian caller", async () => {
+    await asGuardian();
+    delete process.env.STRIPE_PRICE_FOCUS;
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { POST } = await import("../../app/api/billing/checkout/session/route");
+    let res = await POST(addonReq());
+    expect(res.status).toBe(503);
+    expect((await json(res)).error?.code).toBe("STRIPE_PRICE_UNCONFIGURED");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // parent-1 guards nobody — the learner is not revealed to exist.
+    const { sealSession } = await import("../../lib/auth/cookie-crypto");
+    currentCookie = await sealSession({ userId: "parent-1", role: "parent", tenantId: T, permissions: ["billing:manage"] });
+    process.env.STRIPE_PRICE_FOCUS = "price_focus_test";
+    res = await POST(addonReq());
+    expect(res.status).toBe(404);
+  });
+});

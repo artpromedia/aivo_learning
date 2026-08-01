@@ -64,9 +64,12 @@ export async function remoteAction(db: Db, actor: Actor, deviceId: string, actio
   const [device] = await db.select().from(s.devices).where(and(eq(s.devices.tenantId, actor.tenantId), eq(s.devices.id, deviceId)));
   if (!device) return null;
   if (action === "lock") await db.update(s.devices).set({ status: "locked" }).where(eq(s.devices.id, deviceId));
-  // Wipe also revokes the enrollment token: a wiped device must fail closed
-  // against every device-facing endpoint (sync, lock-sessions) immediately.
-  if (action === "wipe") await db.update(s.devices).set({ status: "wiped", assignedTo: "Unassigned", enrollTokenHash: "" }).where(eq(s.devices.id, deviceId));
+  // Wipe marks the device wiped but does NOT revoke the command channel yet:
+  // an agent-channel device still needs its enrollment token to pull + ack
+  // the wipe command. The token is revoked with evidence — on the device's
+  // wipe acknowledgement (mdm.ts applyCommandAck) — or explicitly via
+  // revokeDeviceEnrollment for a lost device.
+  if (action === "wipe") await db.update(s.devices).set({ status: "wiped", assignedTo: "Unassigned" }).where(eq(s.devices.id, deviceId));
   // Real MDM push: record + dispatch the command through the device's Jamf/AirWatch bridge.
   await dispatchCommand(db, actor, device, action);
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: `device_${action}`, resource: `device/${deviceId}`, outcome: action === "wipe" ? "Blocked" : "OK", details: { serial: device.serial } });

@@ -16,6 +16,7 @@ export * from "./blog";
 export * from "./learn";
 export * from "./scratch_pad";
 export * from "./devices";
+export * from "./focus";
 export * from "./monitoring";
 export * from "./billing";
 export * from "./pad_waitlist";

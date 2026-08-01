@@ -17,12 +17,26 @@
  */
 import { z } from "zod";
 import { NextResponse } from "next/server";
-import { PLAN_CATALOG, isPlanId, isSelfServePlan, type SelfServePlanId } from "@aivo/billing-entitlements";
+import {
+  PLAN_CATALOG,
+  ADDON_CATALOG,
+  ADDON_CATALOG_VERSION,
+  isPlanId,
+  isSelfServePlan,
+  isAddOnEligibleForBasePlan,
+  type PlanId,
+  type SelfServePlanId,
+} from "@aivo/billing-entitlements";
+import { STORE_ENV_VARS, FOCUS_ADDON_ID } from "@aivo/mobile-store-contract";
+import { ADDON_GRANTING_STATUSES } from "@aivo/focus-contract";
+import { and, eq } from "drizzle-orm";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { appendAudit } from "@/server/core/audit";
+import { encodeFocusAddonPlan } from "@/server/services/billing/focusAddons";
+import { scopeLocalLearner, loadLocalAssignment } from "@/server/services/billing/learnerPlanReads";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,10 +52,17 @@ const STRIPE_METADATA_TENANT_KEY = "aivo_tenant_id";
 const STRIPE_METADATA_PLAN_KEY = "aivo_plan_id";
 const STRIPE_METADATA_LEARNER_KEY = "aivo_learner_id";
 const STRIPE_METADATA_SUBJECTS_KEY = "aivo_selected_subjects";
+// Add-on attribution keys (billing-svc + the BFF webhook read the same set).
+const STRIPE_METADATA_ADDON_KEY = "aivo_addon_id";
+const STRIPE_METADATA_PURCHASE_KIND_KEY = "aivo_purchase_kind";
+const STRIPE_METADATA_CATALOG_VERSION_KEY = "aivo_catalog_version";
 
 const Body = z.object({
   tenantId: z.string().min(1).optional(),
-  planId: z.enum(["pro", "premium"]),
+  /** "plan" (default, F-34 behavior) or "addon" (per-learner AIVO Focus). */
+  purchaseKind: z.enum(["plan", "addon"]).default("plan"),
+  planId: z.enum(["pro", "premium"]).optional(),
+  addOnId: z.enum([FOCUS_ADDON_ID]).optional(),
   learnerId: z.string().min(1),
   selectedSubjects: z.array(z.string()).max(20).default([]),
   termsAccepted: z.boolean().optional(),
@@ -148,8 +169,13 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!isPlanId(planId) || !isSelfServePlan(planId)) {
-      return fail("PLAN_NOT_SELF_SERVE", `Plan "${planId}" cannot be purchased self-serve`, 400);
+    // ── ADD-ON purchase (AIVO Focus, learner-scoped) ──────────────────────
+    if (parsed.data.purchaseKind === "addon") {
+      return addonCheckout(req, auth.actor, { learnerId, addOnId: parsed.data.addOnId });
+    }
+
+    if (!planId || !isPlanId(planId) || !isSelfServePlan(planId)) {
+      return fail("PLAN_NOT_SELF_SERVE", `Plan "${planId ?? ""}" cannot be purchased self-serve`, 400);
     }
 
     const secretKey = (process.env.STRIPE_SECRET_KEY || "").trim();
@@ -278,4 +304,165 @@ export async function POST(req: Request) {
 
     return ok({ checkoutUrl: session.url, sessionId: session.id });
   });
+}
+
+const GRANTING_ADDON_STATUSES = new Set<string>(ADDON_GRANTING_STATUSES);
+
+/**
+ * Per-learner ADD-ON checkout (AIVO Focus). Same fail-loud Stripe fallback
+ * as the plan path, with the add-on invariants enforced up front:
+ *  - guardian-scoped: a non-admin caller must guard the learner (404 miss);
+ *  - price ONLY from the canonical add-on catalog + STRIPE_PRICE_FOCUS env;
+ *  - base-plan eligibility from the catalog (enterprise = contract-resolved,
+ *    never self-serve) — buying Focus NEVER changes the base plan;
+ *  - ONE active paid rail per learner: a live entitlement from any rail
+ *    blocks a second purchase with "managed on <origin>";
+ *  - activation happens ONLY via the Stripe webhook → focus.addon.activated
+ *    → durable consumer; this route never fabricates an entitlement.
+ */
+async function addonCheckout(
+  req: Request,
+  actor: { id: string; role: string; tenantId: string },
+  args: { learnerId: string; addOnId?: string },
+) {
+  const { learnerId } = args;
+  const addOnId = args.addOnId ?? FOCUS_ADDON_ID;
+  if (addOnId !== FOCUS_ADDON_ID) return fail("ADDON_UNKNOWN", `Unknown add-on "${addOnId}"`, 400);
+  const addOn = ADDON_CATALOG[addOnId];
+  if (!addOn.selfServeCheckout || !addOn.active) {
+    return fail("ADDON_NOT_SELF_SERVE", `Add-on "${addOnId}" cannot be purchased self-serve`, 400);
+  }
+
+  const db = await getDb();
+  // Guardian scoping (parents lack device:manage; billing:manage got us here,
+  // but the learner must still be THEIRS — admins may act tenant-wide).
+  const scoped = await scopeLocalLearner(db, actor as never, learnerId);
+  if (!scoped) return fail("NOT_FOUND", "Learner not found", 404);
+
+  // Base-plan eligibility from the canonical catalog. Enterprise learners get
+  // Focus via contract provisioning, never a consumer checkout.
+  const assignment = await loadLocalAssignment(db, actor.tenantId, learnerId);
+  const basePlan: PlanId =
+    assignment && assignment.status === "active" && isPlanId(assignment.planId) ? assignment.planId : "free";
+  if (!isAddOnEligibleForBasePlan(addOnId, basePlan)) {
+    return fail(
+      "ADDON_NOT_ELIGIBLE",
+      `AIVO Focus is not self-serve on the "${basePlan}" plan — enterprise inclusion is contract-managed.`,
+      409,
+    );
+  }
+
+  // Cross-rail duplicate guard: one active paid entitlement per learner
+  // across web/Apple/Google/contract. Blocked with "managed on <origin>".
+  const [live] = await db
+    .select()
+    .from(s.focusAddonEntitlements)
+    .where(
+      and(
+        eq(s.focusAddonEntitlements.tenantId, actor.tenantId),
+        eq(s.focusAddonEntitlements.learnerId, learnerId),
+        eq(s.focusAddonEntitlements.addOnId, addOnId),
+      ),
+    );
+  if (live && GRANTING_ADDON_STATUSES.has(live.status)) {
+    return fail(
+      "ADDON_ALREADY_ACTIVE",
+      `AIVO Focus for this learner is already managed on ${live.origin}. Manage or cancel it there first.`,
+      409,
+    );
+  }
+
+  const secretKey = (process.env.STRIPE_SECRET_KEY || "").trim();
+  if (!secretKey) {
+    return fail(
+      "CHECKOUT_UNCONFIGURED",
+      `Checkout is unavailable: no payment provider is configured. Set STRIPE_SECRET_KEY (+ ${STORE_ENV_VARS.stripePriceFocus}) to enable the in-app checkout fallback, or configure BILLING_SVC_URL.`,
+      503,
+    );
+  }
+  const priceId = (process.env[STORE_ENV_VARS.stripePriceFocus] || "").trim();
+  if (!priceId) {
+    return fail(
+      "STRIPE_PRICE_UNCONFIGURED",
+      `No Stripe Price configured for the "${addOnId}" add-on. Set ${STORE_ENV_VARS.stripePriceFocus}.`,
+      503,
+    );
+  }
+
+  const day = new Date().toISOString().slice(0, 10);
+  const idempotencyKey = `bff-checkout:${actor.tenantId}:${actor.id}:${learnerId}:addon-${addOnId}:${day}`;
+  const planDescriptor = encodeFocusAddonPlan(learnerId);
+  // Focus-specific return paths: the parent Focus center re-reads the SERVER
+  // entitlement — the success redirect itself never claims activation.
+  const successUrl = `${appBaseUrl(req)}/parent/focus?learner=${encodeURIComponent(learnerId)}&purchase=success&session_id={CHECKOUT_SESSION_ID}`;
+  const cancelUrl = `${appBaseUrl(req)}/parent/focus?learner=${encodeURIComponent(learnerId)}&purchase=canceled`;
+
+  let session: { id: string; url: string };
+  try {
+    session = await createStripeCheckoutSession({
+      secretKey,
+      priceId,
+      successUrl,
+      cancelUrl,
+      clientReferenceId: actor.tenantId,
+      idempotencyKey,
+      trialDays: addOn.trialDays, // 0 — Focus has NO trial by catalog
+      requiresPaymentMethodForTrial: addOn.requiresPaymentMethodForTrial,
+      metadata: {
+        [STRIPE_METADATA_TENANT_KEY]: actor.tenantId,
+        [STRIPE_METADATA_LEARNER_KEY]: learnerId,
+        [STRIPE_METADATA_ADDON_KEY]: addOnId,
+        [STRIPE_METADATA_PURCHASE_KIND_KEY]: "addon",
+        [STRIPE_METADATA_CATALOG_VERSION_KEY]: ADDON_CATALOG_VERSION,
+        userId: actor.id,
+        source: "bff-checkout-fallback",
+      },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Stripe Checkout failed";
+    await db
+      .insert(s.paymentIntents)
+      .values({
+        tenantId: actor.tenantId,
+        actorId: actor.id,
+        country: "us",
+        gateway: "stripe",
+        plan: planDescriptor,
+        amountCents: addOn.amountCents,
+        currency: addOn.currency,
+        status: "failed",
+        gatewayRef: "",
+        idempotencyKey,
+      })
+      .onConflictDoNothing();
+    return fail("STRIPE_CHECKOUT_FAILED", message, 502);
+  }
+
+  await db
+    .insert(s.paymentIntents)
+    .values({
+      tenantId: actor.tenantId,
+      actorId: actor.id,
+      country: "us",
+      gateway: "stripe",
+      plan: planDescriptor,
+      amountCents: addOn.amountCents,
+      currency: addOn.currency,
+      status: "pending",
+      gatewayRef: session.id,
+      idempotencyKey,
+    })
+    .onConflictDoNothing();
+
+  await appendAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "start_focus_addon_checkout",
+    resource: "billing/stripe",
+    subjectId: learnerId,
+    details: { addOnId, sessionId: session.id, catalogVersion: ADDON_CATALOG_VERSION, source: "bff-checkout-fallback" },
+  });
+
+  return ok({ checkoutUrl: session.url, sessionId: session.id });
 }

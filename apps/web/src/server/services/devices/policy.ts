@@ -23,21 +23,56 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
+import { FocusPolicySchema } from "../focus/policy-schema";
 
 // ---------------------------------------------------------------------------
 // Canonical PolicyConfig (zod is the single source of truth)
 // ---------------------------------------------------------------------------
 
+/** Marker prefix for a hashed-at-rest exit passcode (write-only migration). */
+const PASSCODE_HASH_PREFIX = "sha256:";
+const PASSCODE_HASH_RE = /^sha256:[0-9a-f]{64}$/;
+
+export function isHashedExitPasscode(value: string): boolean {
+  return PASSCODE_HASH_RE.test(value);
+}
+
+/** Strong hash for the kiosk exit passcode (stored form; plaintext never persists on write). */
+export function hashExitPasscode(plain: string): string {
+  return `${PASSCODE_HASH_PREFIX}${createHash("sha256").update(plain).digest("hex")}`;
+}
+
+/**
+ * Timing-safe passcode verification against the STORED value. Handles both
+ * the hashed-at-rest form (`sha256:<hex>`) and legacy plaintext rows written
+ * before the write-only migration (they re-hash on the next policy upsert).
+ * Both sides are digested before comparison so the compare is constant-time
+ * regardless of length.
+ */
+export function verifyExitPasscode(presented: string, stored: string | null): boolean {
+  if (!stored) return false;
+  const expectedDigest = isHashedExitPasscode(stored)
+    ? Buffer.from(stored.slice(PASSCODE_HASH_PREFIX.length), "hex")
+    : createHash("sha256").update(stored).digest();
+  const presentedDigest = createHash("sha256").update(presented).digest();
+  return expectedDigest.length === presentedDigest.length && timingSafeEqual(presentedDigest, expectedDigest);
+}
+
 export const KioskConfig = z.object({
   enabled: z.boolean().default(false),
   mode: z.enum(["single_app", "multi_app"]).default("single_app"),
-  allowedApps: z.array(z.string().min(1)).default(["com.aivo.pad.app"]),
+  allowedApps: z.array(z.string().min(1)).default(["com.aivo.mobile"]),
   lockHome: z.boolean().default(true),
   blockStatusBar: z.boolean().default(true),
   autoLaunch: z.boolean().default(true),
-  /** Teacher/parent kiosk-exit passcode. Server-side secret: verified by the
-   *  override endpoint and embedded in MDM profiles; never synced to devices. */
-  exitPasscode: z.string().min(4).max(32).nullable().default(null),
+  /** Teacher/parent kiosk-exit passcode. WRITE-ONLY server-side secret:
+   *  hashed at rest on upsert (`sha256:<hex>`), verified timing-safe by the
+   *  override endpoint, redacted from admin GETs, never synced to devices.
+   *  `null` on write PRESERVES the stored secret (write-only round-trip). */
+  exitPasscode: z
+    .union([z.string().regex(PASSCODE_HASH_RE), z.string().min(4).max(32)])
+    .nullable()
+    .default(null),
 });
 
 export const LessonLockConfig = z.object({
@@ -59,6 +94,11 @@ export const StudyWindow = z.object({
 export const PolicyConfig = z.object({
   kiosk: KioskConfig.default({}),
   lessonLock: LessonLockConfig.default({}),
+  /** AIVO Focus block (Phase 10) — shared FocusPolicyConfig shape from
+   *  @aivo/focus-contract. `.default({})` keeps every stored pre-Focus config
+   *  parseable (zod fills the defaults); accessibility allowances are
+   *  additive-only by schema. */
+  focus: FocusPolicySchema,
   studyWindows: z.array(StudyWindow).default([]),
   // true = the capability is allowed on the device.
   restrictions: z
@@ -134,12 +174,15 @@ export interface DevicePolicyView {
 }
 
 function toView(row: s.DevicePolicyRow): DevicePolicyView {
+  const config = PolicyConfig.parse(row.config);
   return {
     id: row.id,
     scope: row.scope,
     version: row.version,
     checksum: row.checksum,
-    config: PolicyConfig.parse(row.config),
+    // The exit passcode is WRITE-ONLY: admin reads never return it (null on
+    // write preserves the stored secret, so the redacted round-trip is safe).
+    config: { ...config, kiosk: { ...config.kiosk, exitPasscode: null } },
     updatedAt: new Date(row.updatedAt).toISOString(),
   };
 }
@@ -160,14 +203,26 @@ export async function listPolicies(db: Db, actor: Actor): Promise<DevicePolicyVi
     .map(toView);
 }
 
-/** Create/update the policy for a scope: version bump + checksum + audit. */
+/** Create/update the policy for a scope: version bump + checksum + audit.
+ *  The kiosk exit passcode is write-only: a plaintext value is hashed at
+ *  rest (`sha256:<hex>`); `null` preserves whatever secret is stored. */
 export async function upsertPolicy(db: Db, actor: Actor, scope: string, config: z.input<typeof PolicyConfig>): Promise<DevicePolicyView> {
   const parsed = PolicyConfig.parse(config);
-  const checksum = policyChecksum(parsed);
   const [existing] = await db
     .select()
     .from(s.devicePolicies)
     .where(and(eq(s.devicePolicies.tenantId, actor.tenantId), eq(s.devicePolicies.scope, scope)));
+  if (parsed.kiosk.exitPasscode === null && existing) {
+    // Write-only round-trip: a redacted read edited + saved keeps the secret.
+    const prior = PolicyConfig.parse(existing.config);
+    parsed.kiosk.exitPasscode = prior.kiosk.exitPasscode;
+  }
+  if (parsed.kiosk.exitPasscode && !isHashedExitPasscode(parsed.kiosk.exitPasscode)) {
+    // Migration on write: any plaintext (new value OR preserved legacy row)
+    // becomes a strong hash; the plaintext never persists again.
+    parsed.kiosk.exitPasscode = hashExitPasscode(parsed.kiosk.exitPasscode);
+  }
+  const checksum = policyChecksum(parsed);
   let row: s.DevicePolicyRow;
   if (existing) {
     [row] = await db
