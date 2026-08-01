@@ -140,6 +140,7 @@
       ],
       "expo-secure-store",
       "./plugins/withLessonLock",
+      "./plugins/withAivoFocus",
       [
         "expo-notifications",
         {
