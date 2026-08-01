@@ -300,6 +300,27 @@ a class of mistake, not a one-off:
    warning + step summary (never "success" — a skipped run claims no
    evidence); seeds present → it runs and a red device run still blocks.
 
+6. **`verify` was passing on ~1% of its time budget.** Not a failure — which
+   is why it nearly shipped. The `verify` job caps at `timeout-minutes`, and
+   Focus pushed the *cold* pipeline to ~34.5 min: measured 34m31s (vitest
+   22m41s + build 6m39s) and 34m23s (vitest 21m57s + build 7m38s) on two
+   separate heads. Both were green under the old 35 min cap, with 29s and 37s
+   to spare. Green, but on runner variance rather than on headroom.
+
+   This is specifically a **main** risk, not a branch risk. Actions scopes
+   caches so a default-branch run cannot restore a feature branch's cache;
+   after this merge, main restores its own pre-Focus cache, and because Focus
+   changes four shared packages (`focus-contract`, `billing-entitlements`,
+   `mobile-store-contract`, `db`) that nearly the whole graph depends on, that
+   restored cache is invalidated almost everywhere. So main's post-merge run
+   is the ~34.5 min cold path, against a 35 min ceiling. Raised to 55 min with
+   the measurements recorded in the workflow comment. **Lesson: a green check
+   is not the same as a check with margin — for any capped job, compare
+   measured duration against the cap, and evaluate the cap against the cache
+   state the _destination_ branch will actually have, not the one the feature
+   branch enjoyed.** If it creeps again, split test and build into separate
+   jobs rather than raising one ceiling further.
+
 Still failing for reasons outside this branch, and NOT masked:
 `dependency-review` / `security-gate` require Dependency Graph + GitHub
 Advanced Security to be enabled on the repository (owner setting), and
