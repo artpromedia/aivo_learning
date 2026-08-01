@@ -1,8 +1,21 @@
 /**
- * LessonLockProvider — wires the pure LessonLockController to the device:
- * enrollment credentials, the /api/devices/** endpoints (device-token auth),
- * the native Lock Task module, a durable offline queue, policy pull-sync, and
- * the AppState watchdog.
+ * LessonLockProvider — the AIVO Pad LEGACY (protocol v1) delegate of the
+ * AIVO Focus engine. It wires the pure LessonLockController to the device:
+ * enrollment credentials, the /api/devices/** v1 endpoints (device-token
+ * auth), the native Lock Task module, a durable offline queue, policy
+ * pull-sync, and the AppState watchdog.
+ *
+ * GENERALIZATION NOTE (AIVO Focus): screens no longer call useLessonLock
+ * directly — the ONE protected-session adapter
+ * (@mobile/focus/useProtectedSession) delegates into this provider for the
+ * tutor-stage session types, so the Pad's v1 behavior (engage-first,
+ * offline pair-cancel, unlockOn semantics, teacher override, this pill's
+ * Maestro-asserted copy) is preserved byte-for-byte while the v2 Focus
+ * session machine runs alongside. The root FocusDeviceAgentProvider syncs
+ * BOTH protocols: v1 /api/devices/sync here (Pad policy + lock-session
+ * echo) and v2 /api/devices/focus/sync in the agent. A server-verified
+ * teacher override here also notifies the focus engine so the v2 session
+ * settles as an adult release instead of believing protection still holds.
  *
  *  - Policy sync: on mount and every foreground, POST /api/devices/sync with
  *    the stored per-scope policy versions; the diff is applied to SecureStore
@@ -41,6 +54,7 @@ import {
 } from "./lessonLockController";
 import { loadDeviceCredentials, type DeviceCredentials } from "./deviceEnrollment";
 import { autoEnroll } from "./enrollment";
+import { useFocusExternalReleaseNotifier } from "@mobile/focus/FocusDeviceAgentProvider";
 
 const POLICY_STATE_KEY = "@aivo/lesson-lock-policy";
 const OUTBOX_KEY = "@aivo/lesson-lock-outbox";
@@ -102,6 +116,7 @@ interface SyncResponse {
 
 export function LessonLockProvider({ children }: { children: React.ReactNode }) {
   const t = useTranslations("learner.lessonLock");
+  const notifyFocusRelease = useFocusExternalReleaseNotifier();
   const [creds, setCreds] = React.useState<DeviceCredentials | null>(null);
   const [lock, setLock] = React.useState<LockStateSnapshot>(IDLE);
   const [policy, setPolicy] = React.useState<LessonLockPolicy | null>(null);
@@ -243,6 +258,18 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
     return () => sub.remove();
   }, [controller, sync]);
 
+  // Server-verified override releases the device NATIVELY through the v1
+  // controller; the focus engine must settle its v2 session as an adult
+  // release rather than believing protection still holds.
+  const requestOverride = React.useCallback(
+    async (passcode: string): Promise<OverrideResult> => {
+      const res = await controller.requestOverride(passcode);
+      if (res === "released") notifyFocusRelease();
+      return res;
+    },
+    [controller, notifyFocusRelease],
+  );
+
   const value = React.useMemo<LessonLockContextValue>(
     () => ({
       lock,
@@ -250,9 +277,9 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
       beginLesson: (learnerId, lessonRef) => controller.beginLesson(learnerId, lessonRef),
       completeLesson: () => controller.completeLesson(),
       endSession: () => controller.endSession(),
-      requestOverride: (passcode) => controller.requestOverride(passcode),
+      requestOverride,
     }),
-    [lock, creds, policy, controller],
+    [lock, creds, policy, controller, requestOverride],
   );
 
   return (
@@ -271,7 +298,7 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
       <OverridePrompt
         visible={promptVisible}
         onClose={() => setPromptVisible(false)}
-        onSubmit={(passcode) => controller.requestOverride(passcode)}
+        onSubmit={requestOverride}
       />
     </LessonLockContext.Provider>
   );

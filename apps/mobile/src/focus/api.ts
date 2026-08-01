@@ -1,0 +1,165 @@
+/**
+ * Focus device protocol v2 API — EVERY server path the device agent talks
+ * to lives in THIS file so a server-route reconciliation is a one-file
+ * change. Auth is the device-token Bearer (aivo.device.enrollToken), the
+ * same mechanism LessonLockProvider uses for /api/devices/** — never the
+ * user session.
+ *
+ * Pure + dependency-injected (fetch, apiBase, credentials) so the mapping
+ * logic is node-tested in src/__tests__/focus-agent.test.ts. The React
+ * provider wires the real fetch + SecureStore credentials in.
+ *
+ * Error taxonomy mirrors the house convention: `transient` (offline / 5xx /
+ * 408 / 429) means "queue and retry"; anything else is permanent. A missing
+ * credential is permanent-and-silent — an unenrolled/unpaired device makes
+ * no device calls at all.
+ */
+import type {
+  FocusCapabilityReport,
+  FocusSessionStartRequest,
+  FocusSessionStartResponse,
+  FocusSessionTerminalRequest,
+  FocusSessionTerminalResponse,
+  FocusSyncRequest,
+  FocusSyncResponse,
+} from "./contract.ts";
+
+/** The protocol v2 route paths (server implemented in parallel — keep here). */
+export const FOCUS_ROUTES = {
+  /** POST FocusSyncRequest → FocusSyncResponse (sync IS the heartbeat). */
+  sync: "/api/devices/focus/sync",
+  /** POST FocusSessionStartRequest → FocusSessionStartResponse. */
+  sessionStart: "/api/devices/focus/sessions",
+  /** POST FocusSessionTerminalRequest → FocusSessionTerminalResponse. */
+  sessionTerminal: "/api/devices/focus/sessions/terminal",
+  /** POST { code, capabilityReport } → { deviceId, enrollToken } (BYOD pairing). */
+  pair: "/api/devices/focus/pair",
+} as const;
+
+export interface FocusDeviceCredentials {
+  deviceId: string;
+  enrollToken: string;
+}
+
+export interface FocusApiDeps {
+  fetchFn: typeof fetch;
+  /** Absolute API origin ("" for same-origin dev). */
+  apiBase: string;
+  /** Current device credentials, or null when unenrolled/unpaired. */
+  credentials(): FocusDeviceCredentials | null;
+}
+
+export type FocusApiResult<T> =
+  | { ok: true; data: T; status: number }
+  | { ok: false; transient: boolean; status: number };
+
+export type FocusPairResult =
+  | { ok: true; credentials: FocusDeviceCredentials }
+  | { ok: false; reason: "denied" | "network" | "invalid" };
+
+const transientStatus = (status: number): boolean =>
+  status === 0 || status >= 500 || status === 408 || status === 429;
+
+function url(apiBase: string, path: string): string {
+  return `${apiBase.replace(/\/+$/, "")}${path}`;
+}
+
+async function devicePost<T>(
+  deps: FocusApiDeps,
+  path: string,
+  body: unknown,
+): Promise<FocusApiResult<T>> {
+  const creds = deps.credentials();
+  if (!creds) return { ok: false, transient: false, status: 0 };
+  let status = 0;
+  let json: unknown = null;
+  try {
+    const res = await deps.fetchFn(url(deps.apiBase, path), {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${creds.enrollToken}`,
+      },
+      body: JSON.stringify(body),
+    });
+    status = res.status;
+    json = await res.json().catch(() => null);
+  } catch {
+    return { ok: false, transient: true, status: 0 };
+  }
+  if (status === 200 && json && typeof json === "object") {
+    // Accept both bare payloads and the house `{ data: … }` envelope.
+    const data = ((json as { data?: unknown }).data ?? json) as T;
+    return { ok: true, data, status };
+  }
+  return { ok: false, transient: transientStatus(status), status };
+}
+
+export interface FocusDeviceApi {
+  sync(req: FocusSyncRequest): Promise<FocusApiResult<FocusSyncResponse>>;
+  startSession(
+    req: FocusSessionStartRequest,
+  ): Promise<FocusApiResult<FocusSessionStartResponse>>;
+  terminalSession(
+    req: FocusSessionTerminalRequest,
+  ): Promise<FocusApiResult<FocusSessionTerminalResponse>>;
+  /**
+   * Redeem a learner-device pairing code (BYOD identity mint). NOT
+   * device-authenticated — the device has no credentials yet; the
+   * single-use code IS the authorization. Denials are generic by contract.
+   */
+  pairDevice(code: string, capabilityReport: FocusCapabilityReport): Promise<FocusPairResult>;
+}
+
+export function createFocusDeviceApi(deps: FocusApiDeps): FocusDeviceApi {
+  return {
+    sync: (req) => devicePost<FocusSyncResponse>(deps, FOCUS_ROUTES.sync, req),
+    startSession: (req) =>
+      devicePost<FocusSessionStartResponse>(deps, FOCUS_ROUTES.sessionStart, req),
+    terminalSession: (req) =>
+      devicePost<FocusSessionTerminalResponse>(deps, FOCUS_ROUTES.sessionTerminal, req),
+
+    async pairDevice(code, capabilityReport) {
+      let status = 0;
+      let json: unknown = null;
+      try {
+        const res = await deps.fetchFn(url(deps.apiBase, FOCUS_ROUTES.pair), {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code, capabilityReport }),
+        });
+        status = res.status;
+        json = await res.json().catch(() => null);
+      } catch {
+        return { ok: false, reason: "network" };
+      }
+      if (status !== 200) {
+        return { ok: false, reason: transientStatus(status) ? "network" : "denied" };
+      }
+      const data = ((json as { data?: unknown } | null)?.data ?? json) as
+        | { deviceId?: unknown; enrollToken?: unknown }
+        | null;
+      if (!data || typeof data.deviceId !== "string" || typeof data.enrollToken !== "string") {
+        return { ok: false, reason: "invalid" };
+      }
+      return { ok: true, credentials: { deviceId: data.deviceId, enrollToken: data.enrollToken } };
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Outbox endpoints (generalized offline settlement)                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Outbox op ids for the idempotent start/terminal pair. Both ops share the
+ * clientOperationId identity; the server settles them in EITHER order
+ * (terminal carries the start echo). A queued start is NEVER deleted just
+ * because no response came back — the v2 server replays settled operations
+ * idempotently, which is the fix for the historical pair-cancel bug where
+ * a response-lost (but server-applied) start was dropped from the queue.
+ */
+export const focusStartOpId = (clientOperationId: string): string =>
+  `focus-start:${clientOperationId}`;
+export const focusTerminalOpId = (clientOperationId: string): string =>
+  `focus-terminal:${clientOperationId}`;

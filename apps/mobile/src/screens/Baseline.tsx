@@ -10,6 +10,7 @@ import {
   type RenderItem,
 } from "@/lib/api/baseline-new";
 import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
+import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 
 type Phase = "intro" | "loading" | "item" | "finalizing" | "done" | "error" | "finalizeError" | "waiting";
 
@@ -41,6 +42,21 @@ export function Baseline({
   // Server flips the run into supported_retest — answers to items served in
   // that phase must carry supported:true or the server 409s them.
   const inRetest = React.useRef(false);
+
+  // AIVO Focus (Phase 14): the adaptive baseline is a protectable session
+  // type. Engages while items are being served (policy + entitlement
+  // gated); the confirmed durable finalize is the verified completion, and
+  // an error/abandon path releases before the flow moves on.
+  const focus = useProtectedSession({
+    sessionType: "baseline_assessment",
+    learnerId,
+    sessionRef: sessionId,
+    active: phase === "item" || phase === "finalizing" || phase === "finalizeError",
+  });
+  React.useEffect(() => {
+    if (phase === "done") void focus.complete();
+    else if (phase === "error") void focus.exit();
+  }, [phase, focus]);
 
   /**
    * Finalize the run and advance ONLY on a confirmed durable write.

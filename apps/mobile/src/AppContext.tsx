@@ -21,6 +21,11 @@ import {
 } from "@mobile/navigation/navState";
 import { contextualScreens, topLevelScreens } from "@mobile/navigation/destinations";
 import type { RouteIntent, RouteIntentSource } from "@mobile/routeParity";
+// Type-only import (erased at runtime) — the guard decision logic itself
+// lives in src/focus/focusGuard.ts and registers through the interceptor.
+import type { FocusNavAttempt } from "@mobile/focus/focusGuard";
+
+export type { FocusNavAttempt } from "@mobile/focus/focusGuard";
 
 export type Scenario = "populated" | "empty" | "error";
 
@@ -131,6 +136,17 @@ interface AppState {
   registerNavGuard: (id: string, guard: () => string | null) => () => void;
   /** Set by the shell: shows the "discard changes?" prompt for a blocked back. */
   setNavConfirm: (fn: ((message: string, proceed: () => void) => void) | null) => void;
+  /**
+   * AIVO Focus route interceptor (Phase 13). ONE registered function is
+   * consulted before every navigation-shaped action — navigate/setScreen
+   * (incl. deep-link and push-routed intents), goBack (hardware/predictive
+   * back included), logout, role switch and session-expiry routing.
+   * Returning false consumes the attempt (the guard emits its own blocked
+   * event); with no interceptor registered everything proceeds unchanged.
+   */
+  registerRouteInterceptor: (fn: (attempt: FocusNavAttempt) => boolean) => () => void;
+  /** Consult the interceptor directly (the shell uses this for external links). */
+  interceptNav: (attempt: FocusNavAttempt) => boolean;
   detail: DetailRef | null;
   setDetail: (d: DetailRef | null) => void;
   /** The RouteIntent the current entry was opened for (null for plain nav). */
@@ -187,23 +203,55 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const navRole: Role = authRole ?? "learner";
   const topLevel = React.useMemo(() => topLevelScreens(navRole), [navRole]);
 
+  // ── AIVO Focus route interceptor (single slot; see AppState docs) ────────
+  const routeInterceptor = React.useRef<((attempt: FocusNavAttempt) => boolean) | null>(null);
+  const registerRouteInterceptor = React.useCallback(
+    (fn: (attempt: FocusNavAttempt) => boolean) => {
+      routeInterceptor.current = fn;
+      return () => {
+        if (routeInterceptor.current === fn) routeInterceptor.current = null;
+      };
+    },
+    [],
+  );
+  const interceptNav = React.useCallback((attempt: FocusNavAttempt): boolean => {
+    const fn = routeInterceptor.current;
+    if (!fn) return true;
+    try {
+      return fn(attempt);
+    } catch {
+      return true; // a broken guard must never brick navigation
+    }
+  }, []);
+
   const navigate = React.useCallback(
     (target: string, options: NavigateOptions = {}) => {
+      // Routed intents (deep links, push taps) declare their source; plain
+      // in-app navigation is "navigate". The Focus guard fails closed on all.
+      const source = options.intent?.source;
+      const kind =
+        source === "push"
+          ? ("push_route" as const)
+          : source === "universal_link" || source === "custom_scheme"
+            ? ("deep_link" as const)
+            : ("navigate" as const);
+      if (!interceptNav({ kind, targetScreen: target })) return;
       setNav((prev) => navigateIn(prev, target, topLevel, options));
     },
-    [topLevel],
+    [topLevel, interceptNav],
   );
 
   // Compatibility: setScreen carries the CURRENT entry's context forward, which
   // is what the long-standing `setDetail(...); setScreen(...)` pairing relies on.
   const setScreen = React.useCallback(
     (target: string) => {
+      if (!interceptNav({ kind: "navigate", targetScreen: target })) return;
       setNav((prev) => {
         const top = currentEntry(prev);
         return navigateIn(prev, target, topLevel, { detail: top.detail, stageTutor: top.stageTutor });
       });
     },
-    [topLevel],
+    [topLevel, interceptNav],
   );
 
   const setDetail = React.useCallback((d: DetailRef | null) => {
@@ -260,6 +308,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const goBack = React.useCallback((): boolean => {
     if (!canGoBackOf(nav)) return false;
+    // Focus guard first (hardware/predictive back included): a blocked back
+    // is CONSUMED (never falls through to the OS closing the app) and the
+    // guard surfaces its own supportive event.
+    const popped = goBackIn(nav);
+    const backTarget = popped ? currentEntry(popped).screen : null;
+    if (!interceptNav({ kind: "back", targetScreen: backTarget })) return true;
     for (const guard of guards.current.values()) {
       const message = guard();
       if (message) {
@@ -271,7 +325,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     popNow();
     return true;
-  }, [nav, popNow]);
+  }, [nav, popNow, interceptNav]);
 
   // Android hardware back. Returning true consumes the press; returning false
   // at the root lets the OS close the app, which is the behaviour users expect.
@@ -364,11 +418,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const sub = RNAppState.addEventListener("change", (state) => {
       if (state !== "active") return;
       void ensureFreshToken().then((status) => {
-        if (status === "signed-out") { setCurrentUser(null); setAuthRole(null); }
+        if (status === "signed-out") {
+          // Session-expiry routing is interceptable (Phase 13): while a Focus
+          // session is protected, dropping a learner to Login mid-activity is
+          // blocked; the next foreground re-checks and completes the drop
+          // once the protected session has ended. Tokens are already cleared
+          // by the auth layer either way — nothing here extends a session.
+          if (!interceptNav({ kind: "session_expiry", targetScreen: null })) return;
+          setCurrentUser(null); setAuthRole(null);
+        }
       });
     });
     return () => sub.remove();
-  }, []);
+  }, [interceptNav]);
 
   const signIn = React.useCallback(async (email: string, password: string) => {
     const res = await authSignIn(email, password);
@@ -400,7 +462,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // surfaced to the screen so PIN verification is never bypassed.
     return res;
   }, [resetNav]);
-  const logout = React.useCallback(() => { void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null); }, [resetNav]);
+  const logout = React.useCallback(() => {
+    if (!interceptNav({ kind: "logout", targetScreen: null })) return;
+    void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null);
+  }, [resetNav, interceptNav]);
 
   const acceptPasswordInvite = React.useCallback(async (token: string, password: string) => {
     const r = await authAcceptInvite(token, password);
@@ -426,13 +491,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
   const switchRole = React.useCallback(async (r: Role) => {
     if (r === authRole) return;
+    if (!interceptNav({ kind: "role_switch", targetScreen: null })) return;
     const ok = await authSetActiveRole(r, availableRoles);
     if (ok) { setActiveLearnerIdState(null); setAuthRole(r); resetNav(); }
-  }, [authRole, availableRoles, resetNav]);
+  }, [authRole, availableRoles, resetNav, interceptNav]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

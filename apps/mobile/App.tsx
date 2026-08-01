@@ -18,6 +18,7 @@ import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { LessonLockProvider } from "@mobile/lessonLock/LessonLockProvider";
+import { FocusDeviceAgentProvider } from "@mobile/focus/FocusDeviceAgentProvider";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
 import { LearnerHeader } from "@mobile/components/LearnerHeader";
@@ -352,7 +353,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, interceptNav } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
@@ -412,7 +413,10 @@ function Shell() {
       const link = parseDeepLink(url);
       if (!link) return;
       if (link.kind === "foreign") {
-        // Not our host: never enters the in-app router. Hand to the OS browser.
+        // Not our host: never enters the in-app router. The Focus guard is
+        // consulted first — while a protected session runs, external links
+        // never leave the app (Phase 13). Otherwise hand to the OS browser.
+        if (!interceptNav({ kind: "external_link", targetScreen: null, url: link.url })) return;
         void Linking.openURL(link.url).catch(() => {});
         return;
       }
@@ -442,7 +446,7 @@ function Shell() {
         }
       }
     },
-    [routePath, setPendingInviteToken, setPendingResetToken, setPendingDeepLink],
+    [routePath, setPendingInviteToken, setPendingResetToken, setPendingDeepLink, interceptNav],
   );
 
   React.useEffect(() => {
@@ -531,7 +535,15 @@ export default function App() {
         <AppProvider>
           <StatusBar style="dark" />
           <ErrorBoundary>
-            <Shell />
+            {/* AIVO Focus ROOT DEVICE AGENT (Phase 7): mounted ABOVE the role
+                shells and BEFORE login so it survives sign-in, learner PIN,
+                role switches, logout, token refresh/expiry, backgrounding,
+                deep links, push taps and relaunches. Owns device identity,
+                entitlement+policy sync, the ONE Focus session machine, and
+                the Lesson Focus Guard. Renders no UI of its own. */}
+            <FocusDeviceAgentProvider>
+              <Shell />
+            </FocusDeviceAgentProvider>
           </ErrorBoundary>
         </AppProvider>
       </LocaleProvider>

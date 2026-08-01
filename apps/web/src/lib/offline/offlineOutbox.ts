@@ -32,7 +32,13 @@ export type OutboxKind =
   | "scratchpad.autosave"
   | "scratchpad.submit"
   | "lessonlock.start"
-  | "lessonlock.complete";
+  | "lessonlock.complete"
+  // AIVO Focus protocol v2 session settlement (apps/mobile/src/focus). The
+  // start/terminal pair shares one clientOperationId; the server settles
+  // them idempotently in either order, so a queued start is NEVER removed
+  // just because its response was lost (unlike the v1 pair-cancel).
+  | "focus.start"
+  | "focus.terminal";
 export type OutboxMethod = "POST" | "PUT" | "PATCH";
 
 export interface OutboxOperation {

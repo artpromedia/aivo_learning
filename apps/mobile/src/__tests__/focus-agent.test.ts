@@ -1,0 +1,543 @@
+/**
+ * Focus device agent core tests: sha256/canonical-JSON correctness against
+ * node:crypto, checksum-verified policy adoption (mismatch keeps
+ * last-known-good), sync response application (entitlement, commands +
+ * cursor ack, mid-session entitlement end), capability-report truth rules
+ * (aivoos_verified only Pad-enrolled + device owner + verified; honest
+ * fallbacks), the one-file API route table, BYOD pairing outcomes, and the
+ * credential-less (pre-login/unenrolled) no-crash behavior.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { canonicalJson, policyConfigChecksum, sha256Hex, verifyPolicyEnvelope } from "../focus/checksum.ts";
+import {
+  createFocusCursorStore,
+  createFocusEntitlementStore,
+  createFocusPolicyStore,
+  createFocusSessionStore,
+  evaluatePolicyFreshness,
+  fitSessionRecord,
+  type FocusKeyValueStore,
+} from "../focus/stores.ts";
+import {
+  applyFocusSyncResponse,
+  buildFocusSyncRequest,
+  entitlementGrantsNow,
+  shouldProtectSession,
+  type FocusSyncMachinePort,
+} from "../focus/agentCore.ts";
+import { buildCapabilityReport } from "../focus/capabilityReport.ts";
+import { createFocusDeviceApi, FOCUS_ROUTES, focusStartOpId, focusTerminalOpId } from "../focus/api.ts";
+import type {
+  EffectiveFocusPolicy,
+  FocusCapabilityReport,
+  FocusPolicyConfig,
+  FocusSyncResponse,
+  PersistedFocusSession,
+} from "../focus/contract.ts";
+
+function memoryStore(): FocusKeyValueStore {
+  const map = new Map<string, string>();
+  return {
+    async getItem(key) {
+      return map.get(key) ?? null;
+    },
+    async setItem(key, value) {
+      map.set(key, value);
+    },
+    async removeItem(key) {
+      map.delete(key);
+    },
+  };
+}
+
+const CONFIG: FocusPolicyConfig = {
+  enabled: true,
+  protectedSessionTypes: ["tutor_lesson", "quiz"],
+  internalGuardRequired: true,
+  requiredCapability: "android_screen_pinning",
+  reducedProtectionAllowed: "ask",
+  screenPinningAllowed: true,
+  iosShieldsRequired: true,
+  guidedAccess: "recommended",
+  maxSessionMinutes: 45,
+  breakAllowance: { count: 2, minutes: 5 },
+  releaseRoles: ["parent"],
+  offlinePolicyLifetimeHours: 72,
+  minAppVersion: "",
+  minAivoosVersion: "",
+  accessibilityAllowances: ["system_accessibility_settings"],
+  schedule: [],
+  notificationBehavior: "allow_priority",
+};
+
+function envelope(config: FocusPolicyConfig, overrides: Partial<EffectiveFocusPolicy> = {}): EffectiveFocusPolicy {
+  return {
+    scope: "parent",
+    version: 3,
+    checksum: policyConfigChecksum(config),
+    generatedAt: new Date(1_000_000).toISOString(),
+    validUntil: new Date(1_000_000 + 24 * 60 * 60 * 1000).toISOString(),
+    config,
+    ...overrides,
+  };
+}
+
+/* --------------------------- checksum ------------------------------ */
+
+test("sha256Hex matches node:crypto across ascii, unicode and long inputs", () => {
+  const samples = [
+    "",
+    "abc",
+    "the quick brown fox jumps over the lazy dog",
+    "ünïcodé — ✓ 学习 🎯",
+    JSON.stringify(CONFIG),
+    "x".repeat(10_000),
+  ];
+  for (const s of samples) {
+    const expected = createHash("sha256").update(s, "utf8").digest("hex");
+    assert.equal(sha256Hex(s), expected, `sha256 mismatch for ${s.slice(0, 20)}…`);
+  }
+});
+
+test("canonicalJson sorts keys recursively and preserves array order", () => {
+  const a = canonicalJson({ b: 1, a: { d: [3, 1], c: 2 } });
+  const b = canonicalJson({ a: { c: 2, d: [3, 1] }, b: 1 });
+  assert.equal(a, b);
+  assert.equal(a, '{"a":{"c":2,"d":[3,1]},"b":1}');
+});
+
+test("verifyPolicyEnvelope accepts a good envelope and rejects tampering", () => {
+  const good = envelope(CONFIG);
+  assert.deepEqual(verifyPolicyEnvelope(good), { ok: true });
+  const tampered = { ...good, config: { ...CONFIG, maxSessionMinutes: 999 } };
+  assert.deepEqual(verifyPolicyEnvelope(tampered), { ok: false, reason: "checksum_mismatch" });
+});
+
+/* -------------------------- policy store --------------------------- */
+
+test("checksum-mismatch policy is rejected and the last-known-good keeps governing", async () => {
+  const store = createFocusPolicyStore(memoryStore());
+  const good = envelope(CONFIG);
+  assert.deepEqual(await store.accept(good, 1_000_000), { accepted: true });
+
+  const evil = envelope({ ...CONFIG, maxSessionMinutes: 600 }, { checksum: good.checksum, version: 4 });
+  const outcome = await store.accept(evil, 1_000_500);
+  assert.deepEqual(outcome, { accepted: false, reason: "checksum_mismatch" });
+
+  const kept = await store.load();
+  assert.equal(kept?.envelope.version, 3, "last-known-good version kept");
+  assert.equal(kept?.envelope.config.maxSessionMinutes, 45, "last-known-good config kept");
+});
+
+test("policy freshness: validUntil honored, offline lifetime extends from acceptance", () => {
+  const stored = { envelope: envelope(CONFIG), acceptedAt: 1_000_000 };
+  assert.equal(evaluatePolicyFreshness(stored, 1_000_000 + 60_000).fresh, true);
+  // Past validUntil (24h) but within offlinePolicyLifetimeHours (72h):
+  assert.equal(evaluatePolicyFreshness(stored, 1_000_000 + 30 * 60 * 60 * 1000).fresh, true);
+  // Past both:
+  assert.equal(evaluatePolicyFreshness(stored, 1_000_000 + 80 * 60 * 60 * 1000).fresh, false);
+});
+
+test("session store fits records under the SecureStore cap without losing identity", async () => {
+  const session: PersistedFocusSession = {
+    clientOperationId: "op-1",
+    tenantId: "t",
+    learnerId: "l",
+    deviceId: "d",
+    sessionType: "quiz",
+    sessionRef: "q-1",
+    entitlementSource: "stripe",
+    requestedCapability: "android_screen_pinning",
+    verifiedCapability: "android_screen_pinning",
+    policyVersion: 3,
+    policyChecksum: "abc",
+    startedAt: 1,
+    localDeadline: 2,
+    serverSessionId: null,
+    state: "active",
+    releaseReason: null,
+    retry: { attempts: 0, nextAttemptAt: null },
+    lastReconciledAt: null,
+    authorizationSnapshot: { blob: "y".repeat(4000) },
+  };
+  const fitted = fitSessionRecord(session);
+  assert.ok(JSON.stringify(fitted).length <= 1900, "fits the cap");
+  assert.equal(fitted.clientOperationId, "op-1", "identity preserved");
+  const store = createFocusSessionStore(memoryStore());
+  assert.equal(await store.save(session), true);
+  const loaded = await store.load();
+  assert.equal(loaded?.clientOperationId, "op-1");
+  await store.save(null);
+  assert.equal(await store.load(), null);
+});
+
+/* --------------------------- sync core ----------------------------- */
+
+function machinePort(overrides: Partial<FocusSyncMachinePort> = {}): {
+  port: FocusSyncMachinePort;
+  calls: string[];
+} {
+  const calls: string[] = [];
+  const port: FocusSyncMachinePort = {
+    activeClientOperationId: () => null,
+    async adoptServerView(view) {
+      calls.push(`adopt:${view ? view.clientOperationId : "null"}`);
+    },
+    async adultRelease() {
+      calls.push("release");
+    },
+    async entitlementEnded() {
+      calls.push("entitlementEnded");
+    },
+    async quarantine() {
+      calls.push("quarantine");
+    },
+    isSessionActive: () => false,
+    ...overrides,
+  };
+  return { port, calls };
+}
+
+function syncResponse(overrides: Partial<FocusSyncResponse> = {}): FocusSyncResponse {
+  return {
+    protocolVersion: 2,
+    serverTime: new Date(2_000_000).toISOString(),
+    entitlement: {
+      granted: true,
+      decision: "consumer_active",
+      source: "stripe",
+      status: "active",
+      validUntil: null,
+      reconciliationDelayed: false,
+    },
+    policy: envelope(CONFIG),
+    activeSession: null,
+    commands: [],
+    commandCursor: null,
+    ...overrides,
+  };
+}
+
+test("applyFocusSyncResponse: accepts verified policy, stores entitlement, acks cursor, handles commands", async () => {
+  const kv = memoryStore();
+  const policyStore = createFocusPolicyStore(kv);
+  const entitlementStore = createFocusEntitlementStore(kv);
+  const cursorStore = createFocusCursorStore(kv);
+  const { port, calls } = machinePort({ isSessionActive: () => true });
+
+  const res = syncResponse({
+    commands: [
+      { id: "c1", kind: "focus_release", state: "delivered", issuedAt: "t", payload: {} },
+      { id: "c2", kind: "focus_quarantine", state: "delivered", issuedAt: "t", payload: {} },
+      { id: "c3", kind: "focus_policy_refresh", state: "delivered", issuedAt: "t", payload: {} },
+      { id: "c4", kind: "focus_reverify", state: "delivered", issuedAt: "t", payload: {} },
+    ],
+    commandCursor: "cursor-9",
+  });
+  const outcome = await applyFocusSyncResponse(res, {
+    policyStore,
+    entitlementStore,
+    cursorStore,
+    machine: port,
+    now: () => 2_000_000,
+  });
+  assert.equal(outcome.policyAccepted, true);
+  assert.equal(outcome.commandsHandled, 4);
+  assert.ok(calls.includes("release") && calls.includes("quarantine"));
+  assert.equal(await cursorStore.get(), "cursor-9", "cursor acked");
+  assert.equal((await entitlementStore.load())?.resolution.granted, true);
+});
+
+test("applyFocusSyncResponse: tampered policy rejected, entitlement loss mid-session releases safely", async () => {
+  const kv = memoryStore();
+  const policyStore = createFocusPolicyStore(kv);
+  const entitlementStore = createFocusEntitlementStore(kv);
+  const cursorStore = createFocusCursorStore(kv);
+  await policyStore.accept(envelope(CONFIG), 1_000_000);
+  const { port, calls } = machinePort({ isSessionActive: () => true });
+
+  const evil = envelope({ ...CONFIG, maxSessionMinutes: 999 }, { checksum: "deadbeef", version: 9 });
+  const res = syncResponse({
+    policy: evil,
+    entitlement: {
+      granted: false,
+      decision: "denied",
+      source: "none",
+      status: null,
+      validUntil: null,
+      reconciliationDelayed: false,
+    },
+  });
+  const outcome = await applyFocusSyncResponse(res, {
+    policyStore,
+    entitlementStore,
+    cursorStore,
+    machine: port,
+    now: () => 2_000_000,
+  });
+  assert.equal(outcome.policyAccepted, false);
+  assert.equal((await policyStore.load())?.envelope.version, 3, "last-good kept");
+  assert.ok(calls.includes("entitlementEnded"), "mid-session entitlement loss → safe release");
+});
+
+test("entitlementGrantsNow enforces validUntil locally", () => {
+  assert.equal(entitlementGrantsNow({ granted: true, validUntil: null }, 5), true);
+  assert.equal(entitlementGrantsNow({ granted: true, validUntil: 10 }, 5), true);
+  assert.equal(entitlementGrantsNow({ granted: true, validUntil: 10 }, 11), false);
+  assert.equal(entitlementGrantsNow({ granted: false, validUntil: null }, 5), false);
+  assert.equal(entitlementGrantsNow(null, 5), false);
+});
+
+test("shouldProtectSession gates by policy type list + entitlement", () => {
+  const granted = { granted: true, reconciliationDelayed: false };
+  assert.equal(shouldProtectSession(CONFIG, granted, "quiz"), true);
+  assert.equal(shouldProtectSession(CONFIG, granted, "homework"), false, "type not protected");
+  assert.equal(shouldProtectSession({ ...CONFIG, enabled: false }, granted, "quiz"), false);
+  assert.equal(shouldProtectSession(null, granted, "quiz"), false);
+  assert.equal(shouldProtectSession(CONFIG, { granted: false, reconciliationDelayed: false }, "quiz"), false);
+  // Delayed reconciliation proceeds ONLY where policy allows reduced protection.
+  assert.equal(
+    shouldProtectSession(CONFIG, { granted: false, reconciliationDelayed: true }, "quiz"),
+    false,
+    'reducedProtectionAllowed "ask" is not an automatic grant',
+  );
+  assert.equal(
+    shouldProtectSession(
+      { ...CONFIG, reducedProtectionAllowed: "allow" },
+      { granted: false, reconciliationDelayed: true },
+      "quiz",
+    ),
+    true,
+  );
+});
+
+/* ----------------------- capability report ------------------------- */
+
+const REPORT_BASE = {
+  appVersion: "1.0.0",
+  appBuild: "100",
+  osVersion: "14",
+  lastFocusTestAt: null,
+  lastFocusTestPassed: null,
+};
+
+test("aivoos_verified only when Pad-provisioned AND device owner AND AivoOS present", () => {
+  const pad = buildCapabilityReport({
+    ...REPORT_BASE,
+    os: "android",
+    android: {
+      moduleAvailable: true,
+      isDeviceOwner: true,
+      lockTaskModeState: "LOCK_TASK_MODE_NONE",
+      lockTaskPermitted: true,
+      aivoosVersion: "2.1.0",
+      padProvisioned: true,
+      securityPatch: null,
+    },
+    ios: null,
+    lastFocusTestAt: 1_000,
+    lastFocusTestPassed: true,
+  });
+  assert.equal(pad.capability, "aivoos_verified");
+  assert.equal(pad.platform, "aivoos");
+  assert.equal(pad.managementMode, "aivo_pad");
+  assert.equal(pad.capabilityStatus, "verified");
+
+  // Same but NO passed protection test → never claims verified status.
+  const untested = buildCapabilityReport({
+    ...REPORT_BASE,
+    os: "android",
+    android: {
+      moduleAvailable: true,
+      isDeviceOwner: true,
+      lockTaskModeState: "LOCK_TASK_MODE_NONE",
+      lockTaskPermitted: true,
+      aivoosVersion: "2.1.0",
+      padProvisioned: true,
+      securityPatch: null,
+    },
+    ios: null,
+  });
+  assert.equal(untested.capability, "aivoos_verified");
+  assert.equal(untested.capabilityStatus, "testing", "verification is a TEST grant");
+
+  // Device owner without AivoOS → managed Android, never AivoOS.
+  const managed = buildCapabilityReport({
+    ...REPORT_BASE,
+    os: "android",
+    android: {
+      moduleAvailable: true,
+      isDeviceOwner: true,
+      lockTaskModeState: "LOCK_TASK_MODE_NONE",
+      lockTaskPermitted: true,
+      aivoosVersion: null,
+      padProvisioned: false,
+      securityPatch: null,
+    },
+    ios: null,
+    lastFocusTestAt: 1_000,
+    lastFocusTestPassed: true,
+  });
+  assert.equal(managed.capability, "managed_android_lock_task");
+  assert.equal(managed.managementMode, "android_device_owner");
+
+  // Plain Android → screen pinning at best; never a managed tier.
+  const plain = buildCapabilityReport({
+    ...REPORT_BASE,
+    os: "android",
+    android: {
+      moduleAvailable: true,
+      isDeviceOwner: false,
+      lockTaskModeState: "LOCK_TASK_MODE_PINNED",
+      lockTaskPermitted: false,
+      aivoosVersion: null,
+      padProvisioned: false,
+      securityPatch: null,
+    },
+    ios: null,
+  });
+  assert.equal(plain.capability, "android_screen_pinning");
+  assert.equal(plain.lockTaskModeState, "LOCK_TASK_MODE_PINNED");
+});
+
+test("honest fallbacks: absent module → in_app_focus_only; no platform → unavailable", () => {
+  const noModule = buildCapabilityReport({
+    ...REPORT_BASE,
+    os: "android",
+    android: {
+      moduleAvailable: false,
+      isDeviceOwner: false,
+      lockTaskModeState: null,
+      lockTaskPermitted: false,
+      aivoosVersion: null,
+      padProvisioned: false,
+      securityPatch: null,
+    },
+    ios: null,
+  });
+  assert.equal(noModule.capability, "in_app_focus_only");
+
+  const web = buildCapabilityReport({ ...REPORT_BASE, os: "other", android: null, ios: null });
+  assert.equal(web.capability, "unavailable");
+  assert.equal(web.capabilityStatus, "unsupported");
+
+  const ios = buildCapabilityReport({
+    ...REPORT_BASE,
+    os: "ios",
+    android: null,
+    ios: {
+      moduleAvailable: true,
+      capability: "ios_family_controls",
+      status: "verified",
+      authorization: "approved_child",
+      guidedAccess: "not_configured",
+      selection: { apps: 6, categories: 2, domains: 0 },
+    },
+  });
+  assert.equal(ios.capability, "ios_family_controls");
+  assert.equal(ios.managementMode, "ios_unsupervised", "never claims supervision without proof");
+  assert.deepEqual(ios.iosSelection, { apps: 6, categories: 2, domains: 0 });
+});
+
+/* ----------------------------- API --------------------------------- */
+
+test("all protocol v2 paths live in the one route table", () => {
+  assert.equal(FOCUS_ROUTES.sync, "/api/devices/focus/sync");
+  assert.equal(FOCUS_ROUTES.sessionStart, "/api/devices/focus/sessions");
+  assert.equal(FOCUS_ROUTES.sessionTerminal, "/api/devices/focus/sessions/terminal");
+  assert.equal(FOCUS_ROUTES.pair, "/api/devices/focus/pair");
+  assert.equal(focusStartOpId("x"), "focus-start:x");
+  assert.equal(focusTerminalOpId("x"), "focus-terminal:x");
+});
+
+test("device API: bearer device token, envelope tolerance, transient taxonomy, credential-less no-op", async () => {
+  const calls: Array<{ url: string; init: RequestInit }> = [];
+  let nextStatus = 200;
+  let nextBody: unknown = { data: { serverSessionId: "s1", replayed: false, settledOutcome: null, serverTime: "t" } };
+  const fetchFn = (async (url: string | URL | Request, init?: RequestInit) => {
+    calls.push({ url: String(url), init: init ?? {} });
+    return {
+      status: nextStatus,
+      json: async () => nextBody,
+    } as Response;
+  }) as typeof fetch;
+
+  let creds: { deviceId: string; enrollToken: string } | null = null;
+  const api = createFocusDeviceApi({ fetchFn, apiBase: "https://api.test", credentials: () => creds });
+
+  const req = {
+    protocolVersion: 2 as const,
+    clientOperationId: "op",
+    learnerId: "l",
+    sessionType: "quiz" as const,
+    sessionRef: "q",
+    requestedCapability: "android_screen_pinning" as const,
+    verifiedCapability: "android_screen_pinning" as const,
+    policyVersion: 1,
+    policyChecksum: "c",
+    startedAt: "t0",
+    localDeadline: "t1",
+  };
+
+  // No credentials → permanent-silent refusal, no network call (pre-login safe).
+  const unenrolled = await api.startSession(req);
+  assert.deepEqual(unenrolled, { ok: false, transient: false, status: 0 });
+  assert.equal(calls.length, 0);
+
+  creds = { deviceId: "d1", enrollToken: "tok-1" };
+  const ok = await api.startSession(req);
+  assert.equal(ok.ok, true);
+  assert.equal(calls[0].url, "https://api.test/api/devices/focus/sessions");
+  const headers = calls[0].init.headers as Record<string, string>;
+  assert.equal(headers.authorization, "Bearer tok-1", "device-token auth, not the user session");
+
+  nextStatus = 503;
+  const transient = await api.startSession(req);
+  assert.deepEqual(transient, { ok: false, transient: true, status: 503 });
+  nextStatus = 403;
+  const permanent = await api.startSession(req);
+  assert.deepEqual(permanent, { ok: false, transient: false, status: 403 });
+});
+
+test("pairing: success saves credentials shape; denial vs network vs invalid are distinct", async () => {
+  let nextStatus = 200;
+  let nextBody: unknown = { data: { deviceId: "dev-9", enrollToken: "tok-9" } };
+  const fetchFn = (async () =>
+    ({ status: nextStatus, json: async () => nextBody }) as Response) as typeof fetch;
+  const api = createFocusDeviceApi({ fetchFn, apiBase: "", credentials: () => null });
+  const report = buildCapabilityReport({ ...REPORT_BASE, os: "other", android: null, ios: null });
+
+  const ok = await api.pairDevice("CODE1234", report);
+  assert.deepEqual(ok, { ok: true, credentials: { deviceId: "dev-9", enrollToken: "tok-9" } });
+
+  nextStatus = 403;
+  assert.deepEqual(await api.pairDevice("BAD", report), { ok: false, reason: "denied" });
+  nextStatus = 503;
+  assert.deepEqual(await api.pairDevice("X", report), { ok: false, reason: "network" });
+  nextStatus = 200;
+  nextBody = { data: { nope: true } };
+  assert.deepEqual(await api.pairDevice("X", report), { ok: false, reason: "invalid" });
+});
+
+test("sync request builder carries the applied policy identity and active op", () => {
+  const report: FocusCapabilityReport = buildCapabilityReport({
+    ...REPORT_BASE,
+    os: "other",
+    android: null,
+    ios: null,
+  });
+  const req = buildFocusSyncRequest({
+    capabilityReport: report,
+    activeClientOperationId: "op-7",
+    commandCursor: "cur-1",
+    appliedPolicyVersion: 3,
+    appliedPolicyChecksum: "abc",
+  });
+  assert.equal(req.protocolVersion, 2);
+  assert.equal(req.activeClientOperationId, "op-7");
+  assert.equal(req.commandCursor, "cur-1");
+  assert.equal(req.appliedPolicyVersion, 3);
+  assert.equal(req.appliedPolicyChecksum, "abc");
+});

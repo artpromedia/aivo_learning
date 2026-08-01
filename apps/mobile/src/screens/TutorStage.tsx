@@ -12,7 +12,7 @@ import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
 import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
-import { useLessonLock } from "@mobile/lessonLock/LessonLockProvider";
+import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import {
   BreakOverlayCard,
   CompleteCard,
@@ -89,30 +89,36 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     }
   }, [session.status, session.sessionId]);
 
-  // Lesson Lock (AIVO Pad): the lesson session lifecycle drives the device
-  // lock. Engage when the session enters its first step (policy-gated inside
-  // the provider — no-op on unenrolled devices), release when the server
-  // confirms completion. beginLesson is idempotent per session id.
-  const lessonLock = useLessonLock();
+  // AIVO Focus protected session (Phase 14): the lesson-shell lifecycle
+  // drives ONE adapter that (a) delegates to the legacy Lesson Lock stack
+  // for the Aivo Pad v1 path — engage on first step, release on confirmed
+  // completion, unlockOn semantics on early exit, all policy-gated and
+  // no-op on unenrolled devices — and (b) runs the cross-platform Focus v2
+  // session when the synced policy protects lessons and entitlement grants.
+  const focusSession = useProtectedSession({
+    sessionType: sessionMode === "homework" ? "tutor_homework" : "tutor_lesson",
+    learnerId,
+    sessionRef: session.sessionId ?? null,
+    active: session.status === "inStep",
+  });
   React.useEffect(() => {
-    if (session.status === "inStep" && session.sessionId && learnerId) {
-      void lessonLock.beginLesson(learnerId, session.sessionId);
-    }
-  }, [session.status, session.sessionId, learnerId, lessonLock]);
-  React.useEffect(() => {
-    if (session.status === "complete") void lessonLock.completeLesson();
-  }, [session.status, lessonLock]);
+    if (session.status === "complete") void focusSession.complete();
+  }, [session.status, focusSession]);
 
   const exitAndSave = React.useCallback(() => {
-    // Ending the session early honors the policy's unlockOn: under
-    // "session_end" the device unlocks; under "lesson_complete" it stays
-    // locked TO THE AIVO APP (the learner lands on the in-app home) until the
-    // lesson is finished, a teacher overrides, or the session cap expires.
+    // The server-side pause/save is untouched (session.exitAndSave =
+    // pauseLessonShellSession, resumable 7 days). Ending early honors the
+    // Pad policy's unlockOn: under "session_end" the device unlocks; under
+    // "lesson_complete" it stays locked TO THE AIVO APP (the learner lands
+    // on the in-app home) until the lesson is finished, a teacher
+    // overrides, or the session cap expires. The v2 focus session settles
+    // with reason session_end BEFORE navigation so the guard lets us leave.
     void session.exitAndSave().finally(() => {
-      void lessonLock.endSession();
-      setScreen("home");
+      void focusSession.exit().finally(() => {
+        setScreen("home");
+      });
     });
-  }, [session, setScreen, lessonLock]);
+  }, [session, setScreen, focusSession]);
 
   // Fail closed: no authenticated learner → no lesson, no demo identity.
   if (!learnerId) {
