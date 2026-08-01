@@ -96,6 +96,12 @@ jobs:
   seed-preflight:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # This job deliberately does NOT check out the repo (it only reads secrets
+    # and vars), so the workflow-level `working-directory: apps/mobile` would
+    # point at a path that does not exist and bash would fail to start.
+    defaults:
+      run:
+        working-directory: .
     outputs:
       seeded: ${{ steps.detect.outputs.seeded }}
     steps:
