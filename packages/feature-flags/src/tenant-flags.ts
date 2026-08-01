@@ -18,6 +18,8 @@
  */
 import {
   ENTERPRISE_FLAG_ENV_VARS,
+  FOCUS_FLAG_KEYS,
+  isFocusGloballyKilled,
   resolveEnterpriseFlags,
   readBooleanFromSource,
   type EnterpriseFeatureFlags,
@@ -68,6 +70,14 @@ export function createTenantFlagResolver(options: TenantFlagResolverOptions): Te
       if (typeof override === "boolean") out[key] = override;
       // Kill switch wins over everything — including an ON override.
       if (readBooleanFromSource(env, killSwitchEnvVar(key), false)) out[key] = false;
+    }
+    // AIVO_KILL_FOCUS — family-wide Focus kill, same precedence as the
+    // per-flag kills (beats tenant overrides and env defaults). Semantics:
+    // blocks NEW Focus session starts (and forces v2 acceptance back to
+    // v1-only); active sessions are NEVER stranded — they settle through
+    // their idempotent terminal path (see FOCUS_GLOBAL_KILL_ENV_VAR docs).
+    if (isFocusGloballyKilled(env)) {
+      for (const key of FOCUS_FLAG_KEYS) out[key] = false;
     }
     return out;
   }

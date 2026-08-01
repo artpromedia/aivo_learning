@@ -105,6 +105,17 @@ data:
   # Agentic Main Brain monitor: OFF until monitor-agent@<version> holds a
   # passing production scorecard (runtime ceiling is shadow mode even when on).
   AIVO_FEATURE_MONITOR_AGENTIC_MODE: "false"
+  # ── AIVO Focus (add-on) rollout controls — keep in LOCKSTEP with
+  # infra/k8s/web/base/feature-flags-configmap.yaml (the map web pods
+  # actually envFrom; scripts/ci/check-web-feature-flags.mjs fails CI when
+  # the two maps disagree). Backend consumers (billing-svc Focus rails) read
+  # THIS map. Rollout order + per-step flips: docs/focus/rollout.md.
+  AIVO_FEATURE_FOCUS_SESSIONS: "false"
+  AIVO_FEATURE_FOCUS_IOS_SHIELDS: "false"
+  AIVO_FEATURE_FOCUS_ANDROID_PINNING: "false"
+  AIVO_FEATURE_FOCUS_MANAGED_ANDROID: "false"
+  # v2 is the shipped Focus session protocol — kill switch, ships true.
+  AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"
   # The Role Home Framework wave flags (AIVO_FEATURE_HOME_FRAMEWORK_W2..W5)
   # were removed in the W6 cleanup: the recomposed role homes are the only
   # composition, so the flags no longer exist in @aivo/feature-flags.

@@ -132,7 +132,23 @@ const ENV_NOT_A_FLAG = new Set([
 // adding an entry requires a comment naming the consumer that will land.
 // (tutorAgenticMode graduated 2026-07-13: consumed by tutor-svc
 // src/agent/agentic-availability.ts via tutorSession/agentSession gates.)
-const ALLOW_UNCONSUMED_MANIFEST_KEYS = new Set([]);
+const ALLOW_UNCONSUMED_MANIFEST_KEYS = new Set([
+  // AIVO Focus rollout flags (Phase 26): pre-staged one wave ahead of their
+  // consumers, which are landing on this same branch — the web BFF Focus
+  // session-start / readiness gate (apps/web/src/server/services/focus/
+  // sessions.ts reading focusSessions + focusSessionV2Protocol and the
+  // per-platform tier gates focusIosShields / focusAndroidPinning /
+  // focusManagedAndroid via the tenant resolver) and the billing-svc Focus
+  // store rails. Flags + k8s configmaps + docs/focus/rollout.md ship first
+  // so the consumers land against a registered, kill-switchable manifest
+  // (AIVO_KILL_FOCUS family kill) instead of ad-hoc env reads. REMOVE each
+  // key from this set as its consumer merges.
+  "focusSessions",
+  "focusIosShields",
+  "focusAndroidPinning",
+  "focusManagedAndroid",
+  "focusSessionV2Protocol",
+]);
 
 // Files whose `process.env.<X>` lookups are config helpers, NOT call sites
 // that gate behavior; skip env-var consumer reporting for these.

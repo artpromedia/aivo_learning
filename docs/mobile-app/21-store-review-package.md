@@ -80,8 +80,9 @@ All collected data is **linked to the user** (account-based service);
 | Health & Fitness / sensitive → Health | Yes (decide wording with legal) | Therapy goals, clinical session records, special-needs/functioning profile (therapist + special-needs surfaces). If not declared under Health, declare under "Other Data Types" — do NOT omit |
 | Purchases → Purchase History | Yes | Subscription state (server-verified StoreKit/Play receipts; no card data in the app) |
 | Identifiers → Device ID | Yes | APNs/FCM push token (app-scoped, deleted on sign-out) |
-| Usage Data → Product Interaction | Yes | Lesson/mastery/progress records powering the adaptive engine and parent reports |
+| Usage Data → Product Interaction | Yes | Lesson/mastery/progress records powering the adaptive engine and parent reports. **Focus delta:** Focus session records (session type, protection tier, start/end timestamps, outcome) — AIVO sessions only, never third-party app usage (`docs/focus/privacy.md` §4) |
 | Location, Contacts, Browsing History, Financial Info, Search History, Diagnostics | No | No source of these exists in the dependency list or permissions |
+| Screen Time / Family Controls data (AIVO Focus) | **No** | Parent-picked shielded apps/categories/websites persist ONLY in on-device App Group storage; the server receives `{apps, categories, domains}` **counts** (`FocusCapabilityReport.iosSelection`, test-enforced — `docs/mobile-app/22-ios-family-controls.md`). Do not declare Screen Time collection; state the counts-only design in review notes |
 
 ### 2.3 Google Play Data Safety (Play Console → App content) — derived matrix
 
@@ -97,10 +98,11 @@ real (see §4) so "users can request deletion" is answered YES.
 | Photos and videos → Photos | Yes | Homework photo upload |
 | Health and fitness → Health info | Yes | Therapy/clinical records, functioning profile (same wording decision as Apple) |
 | Messages → Other in-app messages | Yes | Care-team messaging, tutor conversations |
-| App activity → App interactions | Yes | Learning progress/mastery |
+| App activity → App interactions | Yes | Learning progress/mastery. **Focus delta:** Focus session records (type, tier, timestamps, outcome) — AIVO sessions only |
+| App activity → Installed apps | No | **Focus does not change this**: pinning/lock-task manage the AIVO app itself; the device's app list is never read or transmitted (`docs/focus/privacy.md` §5) |
 | App info and performance | No | No crash/diagnostics SDK |
-| Device or other IDs | Yes | Push token only (app-scoped) |
-| Financial info → Purchase history | Yes | Subscription state; payments handled by Play/App Store/Stripe, never card data in-app |
+| Device or other IDs | Yes | Push token (app-scoped); **Focus delta:** opaque learner-device link id for Focus device management |
+| Financial info → Purchase history | Yes | Subscription state incl. the Focus add-on (`aivo.focus.monthly`); payments handled by Play/App Store/Stripe, never card data in-app |
 | Audio → Voice or sound recordings | No | Nothing records audio; the unused `RECORD_AUDIO` permission was removed from `app.json` (resolved BLOCKER) |
 
 ### 2.4 Apple privacy manifests (facts, verified in `apps/mobile/node_modules`)
@@ -191,6 +193,16 @@ web, as a durable REQUEST with a disclosed 30-day completion SLA:
 - **Storage**: `account_deletion_requests`
   (`packages/db/drizzle/0192_account_deletion_requests.sql` +
   web BFF migration `0047_account_deletion_requests.sql`).
+- **AIVO Focus data is in scope**: the erasure workflow deletes the
+  learner/tenant-scoped Focus tables with the education record
+  (`learner_device_links`, `focus_pairing_codes`, `focus_sessions`,
+  `focus_policies`, `focus_release_commands`, `focus_recovery_challenges`,
+  `focus_addon_entitlements`); billing records
+  (`focus_addon_subscriptions`/`focus_addon_events`) are detached from the
+  deleted identity but retained as financial records with opaque external
+  refs, and Apple/Google keep their own transaction history under the
+  user's store account. Full inventory + retention: `docs/focus/privacy.md`
+  §§1–3.
 
 No client-side hard-delete, by design: execution stays with the admin-gated
 erasure workflow (per-learner FERPA erasure + `services/data-governance-svc`

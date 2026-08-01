@@ -78,6 +78,7 @@
     "no-placeholder-exports": "node scripts/check-no-placeholder-exports.mjs",
     "no-not-wired-exports": "node scripts/check-no-not-wired-exports.mjs",
     "agentic:release": "node scripts/check-agentic-release.mjs",
+    "audit:focus-truth": "node scripts/ci/check-focus-truth.mjs",
     "agent:eval:guard": "node scripts/agent-eval.mjs --guard-only",
     "agent:eval": "node scripts/agent-eval.mjs",
     "reports:production-source-wiring": "node scripts/check-reports-source-wiring.mjs",

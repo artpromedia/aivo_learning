@@ -51,3 +51,28 @@ data:
   # recording — a mic that "recorded" on a setTimeout while capturing
   # nothing — is removed.
   AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false"
+  # ── AIVO Focus (add-on) rollout controls — docs/focus/rollout.md ──────────
+  # The web BFF owns the Focus device/session/policy domain, so ALL Focus
+  # flags are web-read and must live in THIS map (web pods never see
+  # aivo-enterprise-flags). Declared explicitly even while dark so each OFF
+  # is an auditable rollout decision, not an accidental absence.
+  # Master rollout gate: OFF until rollout step 1 (internal test accounts).
+  AIVO_FEATURE_FOCUS_SESSIONS: "false"
+  # iOS shield engagement: OFF until Apple grants the Family Controls
+  # DISTRIBUTION entitlement (docs/mobile-app/22-ios-family-controls.md,
+  # fail-closed) AND rollout step 5 begins.
+  AIVO_FEATURE_FOCUS_IOS_SHIELDS: "false"
+  # Standard-Android screen pinning tier: OFF until rollout step 3.
+  AIVO_FEATURE_FOCUS_ANDROID_PINNING: "false"
+  # Managed Android (Device Owner lock task) tier: OFF until rollout step 4.
+  AIVO_FEATURE_FOCUS_MANAGED_ANDROID: "false"
+  # Focus session protocol v2 acceptance — KILL SWITCH, not a rollout gate:
+  # v2 is the shipped protocol, so this ships "true" (adaptiveBaselineV2
+  # lesson: a missing entry must not silently force v1-only). Flip to
+  # "false" ONLY as the documented v2→v1 rollback; in-flight v2 sessions
+  # settle via their idempotent terminal path.
+  AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"
+  # Incident control (not pre-declared here): setting AIVO_KILL_FOCUS=1 on
+  # the web deployment kills the whole Focus family at once — blocks NEW
+  # session starts, never strands active sessions (docs/focus/rollout.md
+  # §rollback). Per-flag kills: AIVO_KILL_FOCUS_<SUFFIX> of each var above.

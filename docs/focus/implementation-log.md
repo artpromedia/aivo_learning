@@ -217,3 +217,49 @@ Landed in `apps/web` (migration `0048_focus_devices` + down; journal idx 48):
 Deferred to later waves: parent/learner UI, mobile agent, platform Focus
 Ops console, billing-svc store rails (Apple ASN / Play RTDN handlers), i18n
 catalogs, helm env plumbing for STRIPE_PRICE_FOCUS.
+
+## Phases 21 (docs) + 25 + 26 — rollout machinery: flags, truth gate, readiness, docs
+
+- **Feature flags (Phase 26)** — `@aivo/feature-flags`: registered
+  `focusSessions` / `focusIosShields` / `focusAndroidPinning` /
+  `focusManagedAndroid` (rollout gates, default false) +
+  `focusSessionV2Protocol` (kill switch, default TRUE — v2 is the shipped
+  protocol; adaptiveBaselineV2 pattern) in `ENTERPRISE_FLAG_ENV_VARS`,
+  `resolveEnterpriseFlags`, and `ENTERPRISE_FLAG_META` (kill semantics
+  documented in the operator-facing descriptions). New `FOCUS_FLAG_KEYS`,
+  `FOCUS_GLOBAL_KILL_ENV_VAR = "AIVO_KILL_FOCUS"`, `isFocusGloballyKilled`;
+  the tenant resolver applies the global kill above overrides/env (forces
+  the whole family off, v2→v1-only) — blocks NEW session starts, never
+  strands active sessions. Mirrored into BOTH configmaps in lockstep
+  (`infra/k8s/web/base` + `infra/k8s/base/enterprise`). Package tests: 49
+  passing (defaults, META⇄resolver drift-lock, kill precedence).
+  Pre-staged flags allowlisted in `check-feature-flag-audit` with the
+  consumer that lands next named.
+- **Focus truth gate (Phase 26)** — `scripts/ci/check-focus-truth.mjs`
+  (`pnpm audit:focus-truth`, GATES entry, findings
+  `.sweep/findings-focus-truth.json`): P0 hardcoded protection-claim
+  strings outside i18n catalogs (comment-stripped scan; claims must render
+  from `focus.capability.*` keys), P1 capability wire literals in files
+  without the drift-locking contract import (@aivo/focus-contract or the
+  mobile `focus/contract` mirror), P0 `com.aivo.pad.app` regression guard.
+  Self-tests its own detection power on every run against
+  `scripts/ci/__fixtures__/focus-truth/` (4 planted violations + 3 clean
+  controls; fail-closed P0 if detection breaks). Zero findings on the
+  current tree.
+- **Readiness (Phase 25)** — `generate-operational-readiness-report.mjs`
+  gained "AIVO Focus readiness (per surface)": Focus billing, Android
+  standard, managed Android, iOS code, Apple Family Controls entitlement,
+  Aivo Pad app/backend, AivoOS image (bound to the live
+  `pnpm aivoos:evidence` exit status), physical-device certification. New
+  fail-closed ledger `docs/release/focus-external-requirements.json`
+  (explicit false values; PENDING-OPERATOR/FAIL-CLOSED never render as a
+  pass; missing ledger = BLOCKED).
+- **Docs (Phases 21/26)** — `docs/focus/rollout.md` (8-step rollout order
+  with per-step flag flips, old-Pad-API preservation + four removal
+  preconditions, rollback procedures for catalog/store/flags/v2-protocol/
+  AivoOS, incident quick card) and `docs/focus/privacy.md` (data
+  inventory, never-stored list, retention/deletion aligned with the
+  account-deletion flow, Apple App Privacy + Play Data Safety deltas,
+  parent consent snippet, COPPA/FERPA). `docs/mobile-app/21` §2.2/§2.3
+  gained the Focus declaration deltas and §4 the Focus-tables erasure
+  scope.

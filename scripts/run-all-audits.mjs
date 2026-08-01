@@ -95,6 +95,12 @@ export const GATES = [
   { key: "ports:contract",         findings: ".sweep/findings-check-service-port-contract.json" },
   { key: "check:admin-e2e-wiring", findings: ".sweep/findings-check-admin-e2e-wiring.json" },
   { key: "check:mobile-web-parity", findings: ".sweep/findings-check-mobile-web-parity.json" },
+  // AIVO Focus truth gate (design digest §14: "tier/claim strings render only
+  // from the tier enum"): P0 hardcoded protection-claim strings outside i18n
+  // catalogs, P1 capability literals without the drift-locking contract
+  // import, P0 stale com.aivo.pad.app bundle id. Self-tests its own
+  // detection power against scripts/ci/__fixtures__/focus-truth on every run.
+  { key: "audit:focus-truth",      findings: ".sweep/findings-focus-truth.json" },
   // Mutation tests validate that the auditors still detect planted defects.
   // Their process exit is the evidence; they intentionally emit no findings file.
   { key: "audit:mutation",         exitCodeGate: true },
