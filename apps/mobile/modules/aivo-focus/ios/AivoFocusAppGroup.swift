@@ -24,7 +24,10 @@ enum AivoFocusAppGroup {
   static let identifier = "group.com.aivolearning.aivo.focus"
 
   /// Named ManagedSettingsStore shared by the app and its extensions.
-  static let storeName = ManagedSettingsStore.Name("aivoFocus")
+  /// Computed because stored properties cannot carry availability and
+  /// ManagedSettingsStore.Name is iOS 16+ while the app targets 15.1.
+  @available(iOS 16.0, *)
+  static var storeName: ManagedSettingsStore.Name { ManagedSettingsStore.Name("aivoFocus") }
 
   /// DeviceActivity activity names (session interval + shield self-test).
   static let sessionActivityName = "aivo.focus.session"
