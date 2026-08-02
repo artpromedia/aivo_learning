@@ -11,7 +11,8 @@
       "channel": "development",
       "env": {
         "EXPO_PUBLIC_API_URL": "http://localhost:3000",
-        "EXPO_PUBLIC_DISTRIBUTION": "direct"
+        "EXPO_PUBLIC_DISTRIBUTION": "direct",
+        "AIVO_FOCUS_IOS": "1"
       }
     },
     "preview": {

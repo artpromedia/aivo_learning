@@ -202,6 +202,18 @@ function addExtensionTarget(proj, target, appBundleId, marketingVersion) {
 }
 
 module.exports = function withAivoFocus(config) {
+  // RELEASE GATE (docs/mobile-app/22-ios-family-controls.md): store-distribution
+  // signing fails until Apple grants the Family Controls distribution
+  // entitlement, so the entitlements + extension targets are added only when
+  // AIVO_FOCUS_IOS=1 (set in eas.json for development builds). Flip the flag
+  // on for all profiles once the grant is recorded.
+  if (process.env.AIVO_FOCUS_IOS !== "1") {
+    console.warn(
+      "withAivoFocus: skipped (AIVO_FOCUS_IOS != 1) — iOS ships without Focus " +
+        "entitlements/extensions until the Family Controls distribution grant.",
+    );
+    return config;
+  }
   const appBundleId = config.ios && config.ios.bundleIdentifier;
   if (!appBundleId) {
     throw new Error("withAivoFocus: ios.bundleIdentifier must be set in app.json");
