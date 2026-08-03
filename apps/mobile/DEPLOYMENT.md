@@ -138,6 +138,41 @@ GitHub → Actions → **Mobile** → Run workflow → set **build** = true and 
   isolation withheld the update from stale binaries). It needs a `build` +
   store release, not an update.
 
+## Android release optimization (R8) — Play Console "App optimization"
+
+Play Console scores every uploaded AAB on shrinking / obfuscation /
+optimization ("App optimization" on the bundle details page). Release builds
+enable **R8 minification + resource shrinking** via `expo-build-properties`
+in `app.json` (`enableMinifyInReleaseBuilds` +
+`enableShrinkResourcesInReleaseBuilds`) — without them every score shows
+red (`Low`, obfuscation ~1%, no R8 configuration reported).
+
+What to know when touching this:
+
+- **Keep rules** live in the same plugin block (`extraProguardRules`). The
+  three entries are load-bearing: Nitro Modules (react-native-iap v15 binds
+  Kotlin↔C++ over JNI by class name), Play Billing, and the local
+  `com.aivo.lessonlock` module (outside the `expo.modules.*` namespace that
+  expo-modules-core's consumer rules cover). Everything else (React Native,
+  Expo modules, Hermes) ships its own consumer ProGuard rules — do **not**
+  add blanket `-keep` rules for them; broad keeps directly lower the Play
+  optimization score this exists to fix.
+- **Crash symbolication is automatic.** For App Bundles, AGP embeds the R8
+  mapping file inside the AAB (`BUNDLE-METADATA/…/proguard.map`); Play
+  extracts it and deobfuscates crash/ANR stacks. No manual mapping upload.
+- **R8 issues only surface in release builds.** The `android-e2e` workflow
+  already builds `:app:assembleRelease`, so Maestro flows exercise the
+  minified binary on every PR. Still: after any change to native deps or
+  these rules, run a `preview` build and smoke-test the
+  obfuscation-sensitive paths on the internal track before production —
+  IAP purchase/restore, lesson lock engage/release, deep links, push
+  notifications, and OTA update application.
+- **This is a native-layer change** (plugin config → fingerprint change):
+  shipping or editing it requires a new store build; it cannot go out OTA.
+- Play may still advise "Upgrade to AGP version 9.0" — AGP is pinned by the
+  Expo SDK (SDK 54 → AGP 8.x). That row resolves on a future SDK upgrade;
+  it is advisory and does not block the optimization score improving.
+
 ## Universal links (deliberately NOT a catch-all)
 
 The Android intent filters in `app.json` and the AASA/assetlinks responses the

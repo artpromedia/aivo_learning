@@ -127,7 +127,10 @@
           "android": {
             "minSdkVersion": 24,
             "compileSdkVersion": 36,
-            "targetSdkVersion": 36
+            "targetSdkVersion": 36,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "# Nitro Modules (react-native-iap v15 runtime): HybridObjects bind over JNI by name — keep the generated bindings.\n-keep class com.margelo.nitro.** { *; }\n-dontwarn com.margelo.nitro.**\n# Google Play Billing (react-native-iap): keep the billing client so purchase/entitlement flows survive obfuscation.\n-keep class com.android.billingclient.** { *; }\n# Local lesson-lock Expo module: lives outside expo.modules.* (not covered by expo-modules-core consumer rules); module class, DeviceAdminReceiver and provisioning activity must keep their names.\n-keep class com.aivo.lessonlock.** { *; }"
           }
         }
       ],
