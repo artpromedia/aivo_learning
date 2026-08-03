@@ -248,7 +248,13 @@ jobs:
             set -e
             cat "eas-submit-${p}.log"
             if [ "${status}" -ne 0 ]; then
-              echo "::error title=Store submission FAILED (${p})::eas submit exited ${status} for build ${build_id}. The release did NOT reach the store; see log above."
+              # With --json the CLI's real error detail goes to stdout; stderr
+              # often carries only the generic "submit command failed." wrapper.
+              # Print both streams so a red submit is diagnosable from the job
+              # log alone (run 30746372442 died blind without this).
+              echo "--- eas-submit-${p}.json (stdout of failed submit) ---"
+              cat "eas-submit-${p}.json" 2>/dev/null || true
+              echo "::error title=Store submission FAILED (${p})::eas submit exited ${status} for build ${build_id}. The release did NOT reach the store; see logs above."
               exit 1
             fi
           done
