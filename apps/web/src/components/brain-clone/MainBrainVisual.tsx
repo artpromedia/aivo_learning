@@ -47,7 +47,7 @@ export function MainBrainVisual({
   return (
     <svg
       viewBox={BRAIN_VIEWBOX}
-      style={{ width: size, height: "auto", overflow: "visible" }}
+      style={{ width: "100%", maxWidth: size, height: "auto", overflow: "visible" }}
       role="presentation"
       aria-hidden="true"
       focusable="false"

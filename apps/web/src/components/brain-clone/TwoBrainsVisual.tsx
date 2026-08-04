@@ -64,15 +64,18 @@ export function TwoBrainsVisual({
 
   return (
     <div className="relative w-full" data-motion={reducedMotion ? "reduced" : "full"}>
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4">
-        <div className="flex justify-center">
+      {/* Fluid tracks (≈200:220:200 at full width) so the composition scales to ANY
+          container — the profile-tab embed is ~300px; fixed pixel tracks overflowed it
+          and the learner brain landed on top of the neighboring text column. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(64px,1.1fr)_minmax(0,1fr)] items-center gap-2 sm:gap-4">
+        <div className="flex min-w-0 justify-center">
           <MainBrainVisual
             size={200}
             animate={animate && !settled}
             reducedMotion={reducedMotion}
           />
         </div>
-        <div className="w-[110px] self-stretch sm:w-[220px]">
+        <div className="min-w-0 self-stretch">
           <BrainTransferStream
             active={building || (animate && !settled)}
             intensity={0.35 + ratio * 0.65}
@@ -81,7 +84,7 @@ export function TwoBrainsVisual({
             quiet={settled}
           />
         </div>
-        <div className="flex justify-center">
+        <div className="flex min-w-0 justify-center">
           <LearnerBrainVisual
             visualSignature={visualSignature}
             revealRatio={ratio}
@@ -93,16 +96,17 @@ export function TwoBrainsVisual({
         </div>
       </div>
 
-      {/* visible labels — meaning is in text, not colour (doc 08) */}
-      <div className="mt-1 flex items-start justify-between gap-3 text-center">
-        <div className="flex-1">
+      {/* visible labels — meaning is in text, not colour (doc 08); same tracks as the
+          graphics so each caption sits under its brain at every width */}
+      <div className="mt-1 grid grid-cols-[minmax(0,1fr)_minmax(64px,1.1fr)_minmax(0,1fr)] items-start gap-2 text-center sm:gap-4">
+        <div className="min-w-0">
           <div className={`text-[13px] font-extrabold ${primaryText}`}>{COPY.sourceBrainLabel}</div>
           <div className={`text-[11px] ${secondaryText}`}>{COPY.sourceBrainSub}</div>
         </div>
-        <div aria-hidden className={`self-center text-[11px] font-bold uppercase tracking-wide ${captionText}`}>
+        <div aria-hidden className={`min-w-0 self-center text-[11px] font-bold uppercase tracking-wide ${captionText}`}>
           {COPY.streamCaption}
         </div>
-        <div className="flex-1">
+        <div className="min-w-0">
           <div className={`text-[13px] font-extrabold ${primaryText}`}>{label}</div>
           <div className={`text-[11px] ${secondaryText}`}>
             {ratio >= 0.98
