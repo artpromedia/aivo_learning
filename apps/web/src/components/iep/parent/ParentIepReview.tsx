@@ -157,7 +157,10 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
       <div className="rounded-[22px] bg-gradient-to-r from-[#4C1D95] to-[#312E81] p-6 text-white">
         <div className="flex flex-wrap items-start gap-4">
           <div className="min-w-[240px] flex-1">
-            <h2 className="font-heading text-[1.55em] font-semibold">{firstName}&rsquo;s IEP — explained simply</h2>
+            {/* globals.css base h1–h5 rule sets color: var(--fg-1) — on this dark
+                gradient the heading must opt into white explicitly, inheritance
+                from the panel's text-white is not enough */}
+            <h2 className="font-heading text-[1.55em] font-semibold text-white">{firstName}&rsquo;s IEP — explained simply</h2>
             <p className="mt-1 max-w-[520px] text-[0.93em] leading-relaxed text-[#C4B5FD]">
               Everything here comes from evidence about {firstName}. AIVO drafts — the team and you decide. Nothing is final without you.
             </p>
