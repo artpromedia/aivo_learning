@@ -47,6 +47,29 @@ import { reviewAlignment, type ReviewAction } from "../instructional/alignment.j
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
 import { runInstructionalJob } from "../instructional/sync-runner.js";
 import { InMemorySyncQueue, type SyncQueue, type SyncJobType } from "../queue/retry.js";
+import {
+  bulkAcceptSchema,
+  bulkReviewSchema,
+  connectionHealthSchema,
+  deleteImportedDataSchema,
+  getCapabilitiesSchema,
+  googlePushSchema,
+  itemLearnersSchema,
+  learnerFeedSchema,
+  learnerItemDetailSchema,
+  learnerItemStateSchema,
+  listCoursesSchema,
+  listProvidersSchema,
+  mappingActionSchema,
+  parentClassworkSchema,
+  reviewAlignmentSchema,
+  teacherCoursesSchema,
+  teacherItemDetailSchema,
+  teacherItemsSchema,
+  triggerDiscoverySchema,
+  triggerSyncSchema,
+  updatePolicySchema,
+} from "./classroom-sync-schemas.js";
 
 const ADMIN_ROLES = ["PLATFORM_ADMIN", "DISTRICT_ADMIN"];
 const SCHOOL_ROLES = [...ADMIN_ROLES, "SCHOOL_ADMIN"];
@@ -213,7 +236,7 @@ export function registerClassroomSyncRoutes(
 
   // ── Provider catalog truth ───────────────────────────────────────────────
 
-  app.get("/api/classroom-sync/providers", async () => {
+  app.get("/api/classroom-sync/providers", { schema: listProvidersSchema }, async () => {
     // Static catalog claims are derived from the adapters themselves so
     // marketing copy can never outrun the code.
     const providers = ["google_classroom", "canvas_lms", "schoology"].map((id) => {
@@ -229,7 +252,7 @@ export function registerClassroomSyncRoutes(
 
   // ── Admin: capabilities / courses / mappings / policy / sync / health ────
 
-  app.get("/api/classroom-sync/connections/:connectionId/capabilities", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/connections/:connectionId/capabilities", { schema: getCapabilitiesSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const user = await requireRole(req, reply, SCHOOL_ROLES);
     if (!user) return;
     const connection = await loadConnection(db, user, req.params.connectionId);
@@ -252,6 +275,7 @@ export function registerClassroomSyncRoutes(
   app.post(
     "/api/classroom-sync/connections/:connectionId/discover",
     {
+      schema: triggerDiscoverySchema,
       preHandler: gate,
       ...audited("integration.classroom_sync.discovery_triggered", {
         entityType: "connection",
@@ -267,7 +291,7 @@ export function registerClassroomSyncRoutes(
     },
   );
 
-  app.get("/api/classroom-sync/connections/:connectionId/courses", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/connections/:connectionId/courses", { schema: listCoursesSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const user = await requireRole(req, reply, SCHOOL_ROLES);
     if (!user) return;
     const connection = await loadConnection(db, user, req.params.connectionId);
@@ -317,6 +341,7 @@ export function registerClassroomSyncRoutes(
   app.post(
     "/api/classroom-sync/mappings/:mappingId/confirm",
     {
+      schema: mappingActionSchema,
       preHandler: gate,
       ...audited("integration.classroom_sync.mapping_confirmed", {
         entityType: "external_course_mapping",
@@ -369,6 +394,7 @@ export function registerClassroomSyncRoutes(
   app.post(
     "/api/classroom-sync/mappings/:mappingId/ignore",
     {
+      schema: mappingActionSchema,
       preHandler: gate,
       ...audited("integration.classroom_sync.mapping_ignored", {
         entityType: "external_course_mapping",
@@ -407,6 +433,7 @@ export function registerClassroomSyncRoutes(
   app.post(
     "/api/classroom-sync/connections/:connectionId/mappings/bulk-accept",
     {
+      schema: bulkAcceptSchema,
       preHandler: gate,
       ...audited("integration.classroom_sync.mappings_bulk_accepted", {
         entityType: "connection",
@@ -459,6 +486,7 @@ export function registerClassroomSyncRoutes(
   app.put(
     "/api/classroom-sync/connections/:connectionId/policy",
     {
+      schema: updatePolicySchema,
       preHandler: gate,
       ...audited("integration.classroom_sync.policy_updated", {
         entityType: "connection",
@@ -504,6 +532,7 @@ export function registerClassroomSyncRoutes(
   app.post(
     "/api/classroom-sync/connections/:connectionId/sync",
     {
+      schema: triggerSyncSchema,
       preHandler: gate,
       ...audited("integration.classroom_sync.sync_triggered", {
         entityType: "connection",
@@ -531,7 +560,7 @@ export function registerClassroomSyncRoutes(
     },
   );
 
-  app.get("/api/classroom-sync/connections/:connectionId/health", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/connections/:connectionId/health", { schema: connectionHealthSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const user = await requireRole(req, reply, SCHOOL_ROLES);
     if (!user) return;
     const connection = await loadConnection(db, user, req.params.connectionId);
@@ -628,6 +657,7 @@ export function registerClassroomSyncRoutes(
   app.delete(
     "/api/classroom-sync/connections/:connectionId/data",
     {
+      schema: deleteImportedDataSchema,
       // Deliberately NOT flag-gated: operators can always unwind imports.
       ...audited("integration.classroom_sync.imported_data_deleted", {
         entityType: "connection",
@@ -653,7 +683,7 @@ export function registerClassroomSyncRoutes(
     return new Map(rows.map((c: any) => [String(c.id), c]));
   }
 
-  app.get("/api/classroom-sync/teacher/courses", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/teacher/courses", { schema: teacherCoursesSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const user = await requireRole(req, reply, ["TEACHER", ...ADMIN_ROLES]);
     if (!user) return;
     const myClassrooms = await teacherClassrooms(user);
@@ -700,7 +730,7 @@ export function registerClassroomSyncRoutes(
     return { courses };
   });
 
-  app.get("/api/classroom-sync/teacher/items", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/teacher/items", { schema: teacherItemsSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const user = await requireRole(req, reply, ["TEACHER", ...ADMIN_ROLES]);
     if (!user) return;
     const { courseId, filter } = req.query as { courseId?: string; filter?: string };
@@ -741,7 +771,7 @@ export function registerClassroomSyncRoutes(
     return { items };
   });
 
-  app.get("/api/classroom-sync/teacher/items/:itemId", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/teacher/items/:itemId", { schema: teacherItemDetailSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const user = await requireRole(req, reply, ["TEACHER", ...ADMIN_ROLES]);
     if (!user) return;
     const [row] = await db
@@ -785,6 +815,7 @@ export function registerClassroomSyncRoutes(
   app.post(
     "/api/classroom-sync/teacher/alignments/:alignmentId/review",
     {
+      schema: reviewAlignmentSchema,
       preHandler: gate,
       ...audited("integration.classroom_sync.alignment_reviewed", {
         entityType: "external_content_alignment",
@@ -821,6 +852,7 @@ export function registerClassroomSyncRoutes(
   app.post(
     "/api/classroom-sync/teacher/alignments/bulk-review",
     {
+      schema: bulkReviewSchema,
       preHandler: gate,
       ...audited("integration.classroom_sync.alignments_bulk_reviewed", {
         entityType: "external_content_alignment",
@@ -870,7 +902,7 @@ export function registerClassroomSyncRoutes(
     },
   );
 
-  app.get("/api/classroom-sync/teacher/items/:itemId/learners", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/teacher/items/:itemId/learners", { schema: itemLearnersSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const user = await requireRole(req, reply, ["TEACHER", ...ADMIN_ROLES]);
     if (!user) return;
     const [item] = await db
@@ -1037,7 +1069,7 @@ export function registerClassroomSyncRoutes(
     return entries;
   }
 
-  app.get("/api/classroom-sync/learner/:learnerId/classwork", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/learner/:learnerId/classwork", { schema: learnerFeedSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const authorized = await authorizeLearnerRead(req, reply, req.params.learnerId);
     if (!authorized) return;
     const { tab } = req.query as { tab?: string };
@@ -1045,7 +1077,7 @@ export function registerClassroomSyncRoutes(
     return { learnerId: req.params.learnerId, entries };
   });
 
-  app.get("/api/classroom-sync/learner/:learnerId/classwork/:itemId", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/learner/:learnerId/classwork/:itemId", { schema: learnerItemDetailSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const authorized = await authorizeLearnerRead(req, reply, req.params.learnerId);
     if (!authorized) return;
     const [row] = await db
@@ -1112,7 +1144,7 @@ export function registerClassroomSyncRoutes(
 
   app.post(
     "/api/classroom-sync/learner/:learnerId/classwork/:itemId/state",
-    { preHandler: gate },
+    { schema: learnerItemStateSchema, preHandler: gate },
     async (req: AnyReq, reply: AnyReply) => {
       const authorized = await authorizeLearnerRead(req, reply, req.params.learnerId);
       if (!authorized) return;
@@ -1149,7 +1181,7 @@ export function registerClassroomSyncRoutes(
 
   // ── Parent / caregiver (read-only) ───────────────────────────────────────
 
-  app.get("/api/classroom-sync/parent/learners/:learnerId/classwork", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+  app.get("/api/classroom-sync/parent/learners/:learnerId/classwork", { schema: parentClassworkSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const authorized = await authorizeLearnerRead(req, reply, req.params.learnerId);
     if (!authorized) return;
     const entries = await learnerFeed(req.params.learnerId);
@@ -1185,7 +1217,7 @@ export function registerClassroomSyncRoutes(
   // push request. The payload is a HINT only — we extract the courseId,
   // dedupe the messageId, and enqueue a course-level delta that re-fetches
   // fresh provider state. Never trust the notification body as the item.
-  app.post("/api/classroom-sync/notifications/google", async (req: AnyReq, reply: AnyReply) => {
+  app.post("/api/classroom-sync/notifications/google", { schema: googlePushSchema }, async (req: AnyReq, reply: AnyReply) => {
     if (!isFeatureEnabled("classroomSync") || !isFeatureEnabled("classroomSyncNotifications")) {
       return reply.code(202).send({ ok: true, skipped: "feature_disabled" });
     }
