@@ -12,6 +12,7 @@
 import { and, eq } from "drizzle-orm";
 import { integrationConnections, integrationSyncLogs } from "@aivo/db";
 import { runSyncInBackground } from "../routes/connectors.js";
+import { isInstructionalJobType, runInstructionalJob } from "../instructional/sync-runner.js";
 import {
   retryRowJob,
   DEFAULT_BACKOFF,
@@ -105,7 +106,34 @@ export function createSyncJobHandler(opts: SyncJobHandlerOptions) {
         syncLogId: syncLog.id,
       });
 
-      await runSyncInBackground(db, connection, syncLog.id);
+      if (isInstructionalJobType(job.type)) {
+        // Classroom Sync domains (ADR 0044): run the instructional job and
+        // write its terminal status into the same sync-log row. Roster sync
+        // continues through runSyncInBackground untouched.
+        const started = Date.now();
+        const result = await runInstructionalJob(db, connection, {
+          type: job.type,
+          externalCourseRowId: job.externalCourseRowId,
+        }, { syncLogId: syncLog.id });
+        const recordCount = Object.values(result.counts).reduce((a, b) => a + b, 0);
+        await db
+          .update(integrationSyncLogs)
+          .set({
+            status: result.status === "skipped" ? "completed" : result.status,
+            recordsSynced: recordCount,
+            recordsFailed: result.errors.length,
+            errors: result.errors,
+            details: { queueJob: true, attempt: job.attempt, domain: job.type, counts: result.counts, skipped: result.status === "skipped" },
+            completedAt: new Date(),
+            durationMs: Date.now() - started,
+          })
+          .where(eq(integrationSyncLogs.id, syncLog.id));
+        if (result.status === "failed") {
+          throw new Error(result.errors[0]?.message ?? `instructional job ${job.type} failed`);
+        }
+      } else {
+        await runSyncInBackground(db, connection, syncLog.id);
+      }
 
       logger.info({
         msg: "sync job done",

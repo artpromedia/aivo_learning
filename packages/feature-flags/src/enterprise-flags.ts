@@ -51,6 +51,14 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   focusAndroidPinning: "AIVO_FEATURE_FOCUS_ANDROID_PINNING",
   focusManagedAndroid: "AIVO_FEATURE_FOCUS_MANAGED_ANDROID",
   focusSessionV2Protocol: "AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL",
+  // Classroom Sync & Instructional Continuity (ADR 0044). classroomSync is
+  // the master gate for external instructional sync + every new surface;
+  // the sub-flags stage submissions read, focus influence, and provider
+  // change notifications independently per the rollout plan.
+  classroomSync: "AIVO_FEATURE_CLASSROOM_SYNC",
+  classroomSyncSubmissions: "AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS",
+  classroomSyncFocus: "AIVO_FEATURE_CLASSROOM_SYNC_FOCUS",
+  classroomSyncNotifications: "AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -192,6 +200,23 @@ export function resolveEnterpriseFlags(
       source,
       ENTERPRISE_FLAG_ENV_VARS.focusSessionV2Protocol,
       true,
+    ),
+    // Classroom Sync (ADR 0044): all default OFF — dark-launch first.
+    classroomSync: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.classroomSync, false),
+    classroomSyncSubmissions: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.classroomSyncSubmissions,
+      false,
+    ),
+    classroomSyncFocus: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.classroomSyncFocus,
+      false,
+    ),
+    classroomSyncNotifications: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.classroomSyncNotifications,
+      false,
     ),
   };
 }
@@ -536,6 +561,46 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     surface: "ux",
     riskBand: "medium",
     defaultValue: true,
+  },
+  classroomSync: {
+    key: "classroomSync",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.classroomSync,
+    label: "Classroom Sync (external instructional sync)",
+    description:
+      "Master gate for LMS instructional-content sync (Google Classroom first): course discovery, classwork/material import, teacher review, learner classwork feed, parent read-only view, and platform health surfaces. OFF → no new instructional sync runs and all Classroom Sync routes answer feature_disabled; imported data is retained untouched.",
+    surface: "integrations",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  classroomSyncSubmissions: {
+    key: "classroomSyncSubmissions",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.classroomSyncSubmissions,
+    label: "Classroom Sync submission-state read",
+    description:
+      "Allows read-only mirroring of eligible learner-submission state (turned in / returned) for connections whose district selected the classwork_submissions mode. OFF → submission chips render as 'Check in Classroom' links; no submission data is pulled.",
+    surface: "integrations",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  classroomSyncFocus: {
+    key: "classroomSyncFocus",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.classroomSyncFocus,
+    label: "Classroom Sync instructional-focus influence",
+    description:
+      "Lets approved external classwork influence the learner's next AIVO instructional focus (teacher pin > due-soon > new material, always below the published-curriculum authority). OFF → the feed still renders but external items never steer lesson/tutor focus.",
+    surface: "integrations",
+    riskBand: "high",
+    defaultValue: false,
+  },
+  classroomSyncNotifications: {
+    key: "classroomSyncNotifications",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.classroomSyncNotifications,
+    label: "Classroom Sync provider change notifications",
+    description:
+      "Enables Google Classroom Cloud Pub/Sub change-feed registrations and the push endpoint. OFF → polling reconciliation only (the reliability fallback that always stays on).",
+    surface: "integrations",
+    riskBand: "medium",
+    defaultValue: false,
   },
 };
 

@@ -48,9 +48,13 @@ export const CONNECTORS = [
     name: "Google Classroom",
     status: "available",
     category: "lms",
-    description: "Sync rosters, classes, and assignments from Google Classroom.",
+    // Capability truth (ADR 0044): grade passback is NOT implemented for
+    // Google Classroom and must not be advertised. Instructional read
+    // (courses/topics/classwork/materials/submission state) is real and its
+    // per-connection state comes from the capability resolver, not this list.
+    description: "Sync rosters, classes, topics, and classwork from Google Classroom.",
     icon: "google_classroom",
-    features: ["roster_sync", "class_sync", "teacher_sync", "grade_passback"],
+    features: ["roster_sync", "class_sync", "teacher_sync", "classwork_read", "material_read", "submission_state_read"],
     authType: "oauth2",
     docsUrl: "https://developers.google.com/classroom",
   },
@@ -81,9 +85,12 @@ export const CONNECTORS = [
     name: "Canvas LMS",
     status: "available",
     category: "lms",
-    description: "Connect with Instructure Canvas for class and roster management.",
+    // Capability truth (ADR 0044): "assignment_sync" implied two-way sync it
+    // never had. Canvas supports read-only instructional import (modules,
+    // assignments, pages/links) with the API-token credential model.
+    description: "Connect with Instructure Canvas for rosters and read-only classwork import.",
     icon: "canvas",
-    features: ["roster_sync", "class_sync", "assignment_sync"],
+    features: ["roster_sync", "class_sync", "classwork_read", "material_read", "submission_state_read"],
     authType: "api_key",
     docsUrl: "https://canvas.instructure.com/doc/api",
   },
@@ -92,9 +99,9 @@ export const CONNECTORS = [
     name: "Schoology",
     status: "available",
     category: "lms",
-    description: "Roster and class sync via Schoology/PowerSchool Learning.",
+    description: "Roster and class sync via Schoology/PowerSchool Learning, with read-only classwork import.",
     icon: "schoology",
-    features: ["roster_sync", "class_sync", "teacher_sync"],
+    features: ["roster_sync", "class_sync", "teacher_sync", "classwork_read"],
     authType: "oauth2",
     docsUrl: "https://developers.schoology.com",
   },

@@ -88,6 +88,18 @@ export const EVENTS = {
   FOCUS_DEVICE_REMOVED: "focus.device.removed",
   FOCUS_RELEASE_REQUESTED: "focus.release.requested",
   FOCUS_RELEASE_VERIFIED: "focus.release.verified",
+  // Classroom Sync & Instructional Continuity (ADR 0044). integration-svc
+  // emits these AFTER committed upserts via its transactional outbox;
+  // consumers must be replay-safe (dedupe on idempotencyKeyFor).
+  EXTERNAL_COURSE_DISCOVERED: "external.course.discovered",
+  EXTERNAL_COURSE_MAPPED: "external.course.mapped",
+  EXTERNAL_CLASSWORK_UPSERTED: "external.classwork.upserted",
+  EXTERNAL_CLASSWORK_DELETED: "external.classwork.deleted",
+  EXTERNAL_SUBMISSION_UPDATED: "external.submission.updated",
+  EXTERNAL_ALIGNMENT_REVIEWED: "external.alignment.reviewed",
+  LEARNER_INSTRUCTIONAL_QUEUE_REBUILT: "learner.instructional_queue.rebuilt",
+  INTEGRATION_REAUTH_REQUIRED: "integration.reauth_required",
+  INTEGRATION_SYNC_DEGRADED: "integration.sync_degraded",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];

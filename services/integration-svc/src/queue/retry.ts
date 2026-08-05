@@ -8,7 +8,19 @@
  * (BullMQ) is a thin shell and the retry semantics are pinned by tests.
  */
 
-export type SyncJobType = "sync.full" | "sync.delta" | "sync.row";
+export type SyncJobType =
+  | "sync.full"
+  | "sync.delta"
+  | "sync.row"
+  // Classroom Sync instructional domains (ADR 0044). Same queue, same retry
+  // contract; the worker dispatches on the "instructional." prefix.
+  | "instructional.discovery"
+  | "instructional.full"
+  | "instructional.delta"
+  | "instructional.submissions"
+  | "instructional.notifications"
+  | "instructional.reconcile"
+  | "instructional.delete";
 
 export interface SyncJob {
   type: SyncJobType;
@@ -16,6 +28,8 @@ export interface SyncJob {
   connectorId: string;
   /** For sync.row: the entity kind + sourcedId being (re)applied. */
   row?: { kind: string; sourcedId: string };
+  /** For instructional.delta/submissions: the external course row targeted. */
+  externalCourseRowId?: string;
   /** Sync-log row opened by the API tier at enqueue time, so the worker
    *  writes progress/terminal status into the row the caller is polling. */
   syncLogId?: string;

@@ -1359,6 +1359,13 @@
    "when": 1786155908000,
    "tag": "0193_focus_addon_subscriptions",
    "breakpoints": true
+  },
+  {
+   "idx": 192,
+   "version": "7",
+   "when": 1786155968000,
+   "tag": "0194_classroom_sync_domain",
+   "breakpoints": true
   }
  ]
 }

@@ -1,0 +1,514 @@
+/**
+ * Classroom Sync — orchestration runner for the instructional job domains.
+ *
+ * One entry point (`runInstructionalJob`) executes each BullMQ job type:
+ *
+ *   instructional.discovery      COURSE_DISCOVERY  (courses + suggestions)
+ *   instructional.full           INSTRUCTIONAL_FULL_SYNC (all mapped courses)
+ *   instructional.delta          INSTRUCTIONAL_DELTA_SYNC (one course, from a
+ *                                notification or targeted retry)
+ *   instructional.submissions    SUBMISSION_SYNC
+ *   instructional.notifications  NOTIFICATION_RENEWAL (renew before expiry)
+ *   instructional.reconcile      RECONCILIATION (full pull + tombstone repair)
+ *   instructional.delete         IMPORTED_DATA_DELETE (tombstone everything,
+ *                                delete provider registrations)
+ *
+ * Guarantees: per-(connection, domain, course) advisory locks so concurrent
+ * duplicates skip instead of colliding; per-course error isolation (one
+ * failing course never corrupts another's data — it lands in the log's
+ * errors[] and the run completes partial); idempotent upserts throughout;
+ * heartbeats onto the sync-log row so long jobs stay observably alive.
+ */
+import { and, eq, inArray, isNull, lte, sql } from "drizzle-orm";
+import {
+  externalCourses,
+  externalCourseMappings,
+  integrationNotificationRegistrations,
+  integrationSyncCursors,
+  integrationSyncLogs,
+} from "@aivo/db";
+import { decryptConnectionCredentials } from "../lib/credentials.js";
+import { isFeatureEnabled } from "../lib/feature-gate.js";
+import { getInstructionalConnector } from "./registry.js";
+import { grantedScopes, resolveCapabilities, resolveSyncMode } from "./capabilities.js";
+import { InstructionalError, type ConnectorContext } from "./contract.js";
+import {
+  persistCourseDelta,
+  persistDiscoveredCourses,
+  persistSubmissions,
+  resolveLearnerAssignments,
+  tombstoneConnectionData,
+  type ConnectionRow,
+} from "./ingest.js";
+import { suggestCourseMappings } from "./matching.js";
+import { upsertAlignmentSuggestions } from "./alignment.js";
+import { rebuildQueuesForCourse } from "./focus.js";
+
+export type InstructionalJobType =
+  | "instructional.discovery"
+  | "instructional.full"
+  | "instructional.delta"
+  | "instructional.submissions"
+  | "instructional.notifications"
+  | "instructional.reconcile"
+  | "instructional.delete";
+
+export const INSTRUCTIONAL_JOB_TYPES: readonly InstructionalJobType[] = [
+  "instructional.discovery",
+  "instructional.full",
+  "instructional.delta",
+  "instructional.submissions",
+  "instructional.notifications",
+  "instructional.reconcile",
+  "instructional.delete",
+];
+
+export function isInstructionalJobType(type: string): type is InstructionalJobType {
+  return (INSTRUCTIONAL_JOB_TYPES as readonly string[]).includes(type);
+}
+
+export interface InstructionalJobInput {
+  type: InstructionalJobType;
+  /** External course row id for targeted delta/submission jobs. */
+  externalCourseRowId?: string;
+}
+
+export interface InstructionalRunResult {
+  status: "completed" | "partial" | "failed" | "skipped";
+  counts: Record<string, number>;
+  errors: Array<{ message: string; courseId?: string; code?: string }>;
+}
+
+/** Advisory-lock key: stable 64-bit-ish hash via Postgres hashtextextended. */
+async function withDomainLock<T>(
+  db: any,
+  key: string,
+  fn: () => Promise<T>,
+): Promise<T | { skipped: true }> {
+  const [row] = await db.execute(
+    sql`SELECT pg_try_advisory_lock(hashtextextended(${key}, 42)) AS locked`,
+  );
+  const locked = (row as any)?.locked === true || (Array.isArray(row) && (row as any)[0]?.locked === true);
+  if (!locked) return { skipped: true };
+  try {
+    return await fn();
+  } finally {
+    await db.execute(sql`SELECT pg_advisory_unlock(hashtextextended(${key}, 42))`).catch(() => undefined);
+  }
+}
+
+function buildCtx(connection: any, fetchImpl?: typeof fetch): ConnectorContext {
+  return {
+    tenantId: connection.tenantId,
+    connectionId: connection.id,
+    credentials: decryptConnectionCredentials(connection.credentials) as Record<string, unknown>,
+    config: (connection.config ?? {}) as Record<string, unknown>,
+    fetchImpl,
+  };
+}
+
+async function heartbeat(db: any, syncLogId: string | undefined, details: Record<string, unknown>): Promise<void> {
+  if (!syncLogId) return;
+  try {
+    const [current] = await db
+      .select({ details: integrationSyncLogs.details })
+      .from(integrationSyncLogs)
+      .where(eq(integrationSyncLogs.id, syncLogId))
+      .limit(1);
+    await db
+      .update(integrationSyncLogs)
+      .set({ details: { ...((current?.details as object) ?? {}), ...details, heartbeatAt: new Date().toISOString() } })
+      .where(eq(integrationSyncLogs.id, syncLogId));
+  } catch {
+    // Heartbeat is observability, never correctness.
+  }
+}
+
+async function touchCursor(
+  db: any,
+  connection: ConnectionRow,
+  resourceType: string,
+  courseKey: string,
+  patch: Record<string, unknown>,
+): Promise<void> {
+  const now = new Date();
+  await db
+    .insert(integrationSyncCursors)
+    .values({
+      tenantId: connection.tenantId,
+      connectionId: connection.id,
+      courseKey,
+      resourceType,
+      cursor: {},
+      status: "IDLE",
+      ...patch,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [
+        integrationSyncCursors.connectionId,
+        integrationSyncCursors.resourceType,
+        integrationSyncCursors.courseKey,
+      ],
+      set: { ...patch, updatedAt: now },
+    });
+}
+
+/** Courses eligible for instructional sync on this connection. */
+async function mappedCourses(db: any, connection: ConnectionRow, allowAutoMatched: boolean) {
+  const statuses = allowAutoMatched ? ["CONFIRMED", "AUTO_MATCHED"] : ["CONFIRMED"];
+  return db
+    .select({ course: externalCourses })
+    .from(externalCourses)
+    .innerJoin(externalCourseMappings, eq(externalCourseMappings.externalCourseId, externalCourses.id))
+    .where(
+      and(
+        eq(externalCourses.connectionId, connection.id),
+        isNull(externalCourses.deletedAt),
+        inArray(externalCourseMappings.mappingStatus, statuses),
+      ),
+    );
+}
+
+export async function runInstructionalJob(
+  db: any,
+  connection: any,
+  job: InstructionalJobInput,
+  opts: { syncLogId?: string; fetchImpl?: typeof fetch } = {},
+): Promise<InstructionalRunResult> {
+  const errors: InstructionalRunResult["errors"] = [];
+  const counts: Record<string, number> = {};
+  const bump = (key: string, by = 1) => (counts[key] = (counts[key] ?? 0) + by);
+
+  if (!isFeatureEnabled("classroomSync") && job.type !== "instructional.delete") {
+    return { status: "skipped", counts, errors: [{ message: "classroomSync feature disabled" }] };
+  }
+
+  const connector = getInstructionalConnector(connection.connectorId);
+  if (!connector) {
+    return {
+      status: "skipped",
+      counts,
+      errors: [{ message: `${connection.connectorId} has no instructional adapter (roster-only provider)` }],
+    };
+  }
+
+  const connRow: ConnectionRow = {
+    id: connection.id,
+    tenantId: connection.tenantId,
+    connectorId: connection.connectorId,
+    config: connection.config ?? {},
+  };
+  const ctx = buildCtx(connection, opts.fetchImpl);
+  const mode = resolveSyncMode(ctx.config);
+  const reviewPolicy = ((connection.config as any)?.reviewPolicy ?? {}) as { autoMatchedIsAuthoritative?: boolean };
+  const allowAutoMatched = reviewPolicy.autoMatchedIsAuthoritative === true;
+
+  const capabilities = resolveCapabilities({
+    connector,
+    ctx,
+    connectionStatus: String(connection.status ?? "active"),
+    probe: null,
+  });
+  const usable = (cap: string) => capabilities.some((c) => c.capability === cap && c.status === "ACTIVE");
+
+  const lockKey = `classroom-sync:${connection.id}:${job.type}:${job.externalCourseRowId ?? ""}`;
+  const outcome = await withDomainLock(db, lockKey, async (): Promise<InstructionalRunResult> => {
+    switch (job.type) {
+      case "instructional.discovery": {
+        if (!usable("COURSE_DISCOVERY")) {
+          return { status: "skipped", counts, errors: [{ message: "COURSE_DISCOVERY not active for this connection", code: "capability_inactive" }] };
+        }
+        await touchCursor(db, connRow, "COURSES", "", { status: "SYNCING" });
+        const all: Array<import("./contract.js").InstructionalCourse> = [];
+        let cursor: string | undefined;
+        do {
+          const page = await connector.listCourses(ctx, cursor);
+          all.push(...page.courses);
+          cursor = page.nextCursor;
+          await heartbeat(db, opts.syncLogId, { domain: "discovery", coursesSeen: all.length });
+        } while (cursor);
+        const persisted = await persistDiscoveredCourses(db, connRow, all, { complete: true });
+        bump("coursesCreated", persisted.created);
+        bump("coursesUpdated", persisted.updated);
+        bump("coursesTombstoned", persisted.tombstoned);
+        const suggestions = await suggestCourseMappings(db, connRow);
+        bump("mappingSuggestions", suggestions.scored);
+        bump("mappingAutoMatched", suggestions.autoMatched);
+        bump("mappingConflicts", suggestions.conflicts);
+        await touchCursor(db, connRow, "COURSES", "", {
+          status: "IDLE",
+          lastFullReconciliationAt: new Date(),
+          lastIncrementalSyncAt: new Date(),
+          lastError: null,
+        });
+        return { status: "completed", counts, errors };
+      }
+
+      case "instructional.full":
+      case "instructional.reconcile": {
+        if (!usable("CLASSWORK_READ")) {
+          return { status: "skipped", counts, errors: [{ message: "CLASSWORK_READ not active for this connection", code: "capability_inactive" }] };
+        }
+        const rows = job.externalCourseRowId
+          ? await db
+              .select({ course: externalCourses })
+              .from(externalCourses)
+              .where(eq(externalCourses.id, job.externalCourseRowId))
+          : await mappedCourses(db, connRow, allowAutoMatched);
+        for (const { course } of rows) {
+          try {
+            await touchCursor(db, connRow, "COURSEWORK", course.externalId, { status: "SYNCING" });
+            const delta = await connector.pullCourseDelta(ctx, course.externalId);
+            const persisted = await persistCourseDelta(db, connRow, course.id, {
+              topics: delta.topics,
+              classwork: delta.classwork,
+              complete: delta.complete,
+            });
+            bump("topicsUpserted", persisted.topics.created + persisted.topics.updated);
+            bump("itemsCreated", persisted.items.created);
+            bump("itemsUpdated", persisted.items.updated);
+            bump("itemsTombstoned", persisted.items.tombstoned);
+            // Alignment suggestions for anything without a review yet + changed items.
+            const allItems = await db
+              .select({ id: sql<string>`id` })
+              .from(sql`external_classwork_items`)
+              .where(sql`external_course_id = ${course.id} AND deleted_at IS NULL`);
+            const aligned = await upsertAlignmentSuggestions(
+              db,
+              connRow,
+              allItems.map((r: any) => String(r.id)),
+            );
+            bump("alignmentsSuggested", aligned.suggested);
+            bump("alignmentsAutoApproved", aligned.autoApproved);
+            const learners = await resolveLearnerAssignments(db, connRow, course.id, { allowAutoMatched });
+            bump("learnerAssignments", learners.created + learners.updated);
+            bump("learnerAssignmentsRemoved", learners.tombstoned);
+            if (mode === "classwork_submissions" && usable("SUBMISSION_READ") && connector.listLearnerSubmissions) {
+              let subCursor: string | undefined;
+              do {
+                const page = await connector.listLearnerSubmissions(ctx, {
+                  externalCourseId: course.externalId,
+                  cursor: subCursor,
+                });
+                const subs = await persistSubmissions(db, connRow, course.id, page.submissions);
+                bump("submissionsUpserted", subs.created + subs.updated);
+                bump("submissionsSkipped", subs.skipped);
+                subCursor = page.nextCursor;
+              } while (subCursor);
+            }
+            const queues = await rebuildQueuesForCourse(db, connRow.tenantId, course.id);
+            bump("learnerQueuesRebuilt", queues.learners);
+            await touchCursor(db, connRow, "COURSEWORK", course.externalId, {
+              status: "IDLE",
+              cursor: delta.nextCursor,
+              lastIncrementalSyncAt: new Date(),
+              ...(delta.complete ? { lastFullReconciliationAt: new Date() } : {}),
+              lastError: null,
+            });
+            await heartbeat(db, opts.syncLogId, { domain: job.type, lastCourse: course.externalId, counts });
+          } catch (err: any) {
+            // Per-course isolation — record and continue with the next course.
+            const code = err instanceof InstructionalError ? err.code : undefined;
+            errors.push({ message: `course ${course.externalId}: ${err?.message ?? err}`, courseId: course.externalId, code });
+            await touchCursor(db, connRow, "COURSEWORK", course.externalId, {
+              status: "ERROR",
+              lastError: String(err?.message ?? err).slice(0, 500),
+            });
+            if (code === "REAUTH_REQUIRED") break; // No point hammering more courses on a dead grant.
+          }
+        }
+        const anySuccess = Object.values(counts).some((n) => n > 0);
+        return {
+          status: errors.length === 0 ? "completed" : anySuccess ? "partial" : "failed",
+          counts,
+          errors,
+        };
+      }
+
+      case "instructional.delta": {
+        if (!job.externalCourseRowId) {
+          return { status: "failed", counts, errors: [{ message: "instructional.delta requires externalCourseRowId" }] };
+        }
+        return runInstructionalJob(db, connection, { type: "instructional.full", externalCourseRowId: job.externalCourseRowId }, opts);
+      }
+
+      case "instructional.submissions": {
+        if (!(mode === "classwork_submissions" && usable("SUBMISSION_READ") && connector.listLearnerSubmissions)) {
+          return { status: "skipped", counts, errors: [{ message: "SUBMISSION_READ not active for this connection", code: "capability_inactive" }] };
+        }
+        const rows = job.externalCourseRowId
+          ? await db.select({ course: externalCourses }).from(externalCourses).where(eq(externalCourses.id, job.externalCourseRowId))
+          : await mappedCourses(db, connRow, allowAutoMatched);
+        for (const { course } of rows) {
+          try {
+            let subCursor: string | undefined;
+            do {
+              const page = await connector.listLearnerSubmissions!(ctx, {
+                externalCourseId: course.externalId,
+                cursor: subCursor,
+              });
+              const subs = await persistSubmissions(db, connRow, course.id, page.submissions);
+              bump("submissionsUpserted", subs.created + subs.updated);
+              bump("submissionsSkipped", subs.skipped);
+              subCursor = page.nextCursor;
+            } while (subCursor);
+            await touchCursor(db, connRow, "SUBMISSIONS", course.externalId, {
+              status: "IDLE",
+              lastIncrementalSyncAt: new Date(),
+              lastError: null,
+            });
+          } catch (err: any) {
+            const code = err instanceof InstructionalError ? err.code : undefined;
+            errors.push({ message: `submissions ${course.externalId}: ${err?.message ?? err}`, courseId: course.externalId, code });
+            if (code === "REAUTH_REQUIRED") break;
+          }
+        }
+        return { status: errors.length === 0 ? "completed" : "partial", counts, errors };
+      }
+
+      case "instructional.notifications": {
+        if (!usable("CHANGE_NOTIFICATIONS") || !connector.registerChangeFeed) {
+          return { status: "skipped", counts, errors: [{ message: "CHANGE_NOTIFICATIONS not active for this connection", code: "capability_inactive" }] };
+        }
+        const horizon = new Date(Date.now() + 24 * 3600_000);
+        // Ensure every mapped course has a registration; renew any expiring.
+        const targets = await mappedCourses(db, connRow, allowAutoMatched);
+        for (const { course } of targets) {
+          const [existing] = await db
+            .select()
+            .from(integrationNotificationRegistrations)
+            .where(
+              and(
+                eq(integrationNotificationRegistrations.connectionId, connection.id),
+                eq(integrationNotificationRegistrations.feedType, "COURSE_WORK_CHANGES"),
+                eq(integrationNotificationRegistrations.courseKey, course.externalId),
+              ),
+            )
+            .limit(1);
+          try {
+            if (!existing || existing.status !== "ACTIVE" || !existing.expiresAt || existing.expiresAt <= horizon) {
+              const registration =
+                existing?.providerRegistrationId && existing.status === "ACTIVE" && connector.renewChangeFeed
+                  ? await connector.renewChangeFeed(ctx, {
+                      providerRegistrationId: existing.providerRegistrationId,
+                      feedType: "COURSE_WORK_CHANGES",
+                      externalCourseId: course.externalId,
+                    })
+                  : await connector.registerChangeFeed(ctx, course.externalId);
+              await db
+                .insert(integrationNotificationRegistrations)
+                .values({
+                  tenantId: connection.tenantId,
+                  connectionId: connection.id,
+                  courseKey: course.externalId,
+                  providerRegistrationId: registration.providerRegistrationId,
+                  feedType: "COURSE_WORK_CHANGES",
+                  expiresAt: registration.expiresAt ? new Date(registration.expiresAt) : null,
+                  status: "ACTIVE",
+                  grantUserExternalId: registration.grantUserExternalId ?? null,
+                  renewalAttempts: 0,
+                  lastError: null,
+                  deletedAt: null,
+                  updatedAt: new Date(),
+                })
+                .onConflictDoUpdate({
+                  target: [
+                    integrationNotificationRegistrations.connectionId,
+                    integrationNotificationRegistrations.feedType,
+                    integrationNotificationRegistrations.courseKey,
+                  ],
+                  set: {
+                    providerRegistrationId: registration.providerRegistrationId,
+                    expiresAt: registration.expiresAt ? new Date(registration.expiresAt) : null,
+                    status: "ACTIVE",
+                    renewalAttempts: 0,
+                    lastError: null,
+                    deletedAt: null,
+                    updatedAt: new Date(),
+                  },
+                });
+              bump("registrationsRenewed");
+            }
+          } catch (err: any) {
+            const code = err instanceof InstructionalError ? err.code : undefined;
+            errors.push({ message: `registration ${course.externalId}: ${err?.message ?? err}`, courseId: course.externalId, code });
+            if (existing) {
+              await db
+                .update(integrationNotificationRegistrations)
+                .set({
+                  status: "ERROR",
+                  renewalAttempts: (existing.renewalAttempts ?? 0) + 1,
+                  lastError: String(err?.message ?? err).slice(0, 500),
+                  updatedAt: new Date(),
+                })
+                .where(eq(integrationNotificationRegistrations.id, existing.id));
+            }
+            if (code === "REAUTH_REQUIRED") break;
+          }
+        }
+        return { status: errors.length === 0 ? "completed" : "partial", counts, errors };
+      }
+
+      case "instructional.delete": {
+        // Delete provider registrations first (best-effort), then tombstone.
+        const registrations = await db
+          .select()
+          .from(integrationNotificationRegistrations)
+          .where(
+            and(
+              eq(integrationNotificationRegistrations.connectionId, connection.id),
+              isNull(integrationNotificationRegistrations.deletedAt),
+            ),
+          );
+        for (const reg of registrations) {
+          if (connector.deleteChangeFeed && reg.providerRegistrationId) {
+            await connector
+              .deleteChangeFeed(ctx, {
+                providerRegistrationId: reg.providerRegistrationId,
+                feedType: reg.feedType as "COURSE_WORK_CHANGES",
+                externalCourseId: reg.courseKey,
+              })
+              .catch((err: any) => errors.push({ message: `registration delete ${reg.courseKey}: ${err?.message ?? err}` }));
+          }
+          await db
+            .update(integrationNotificationRegistrations)
+            .set({ status: "DELETED", deletedAt: new Date(), updatedAt: new Date() })
+            .where(eq(integrationNotificationRegistrations.id, reg.id));
+          bump("registrationsDeleted");
+        }
+        const tombstoned = await tombstoneConnectionData(db, connection.id);
+        bump("coursesTombstoned", tombstoned.courses);
+        return { status: errors.length === 0 ? "completed" : "partial", counts, errors };
+      }
+    }
+  });
+
+  if ((outcome as { skipped?: boolean }).skipped) {
+    return {
+      status: "skipped",
+      counts,
+      errors: [{ message: `another ${job.type} run holds the lock for this connection/course` }],
+    };
+  }
+  return outcome as InstructionalRunResult;
+}
+
+/**
+ * Registrations expiring within 24h across ALL connections — the
+ * NOTIFICATION_RENEWAL cron uses this to fan out per-connection jobs.
+ */
+export async function connectionsNeedingRenewal(db: any): Promise<string[]> {
+  const horizon = new Date(Date.now() + 24 * 3600_000);
+  const rows = await db
+    .selectDistinct({ connectionId: integrationNotificationRegistrations.connectionId })
+    .from(integrationNotificationRegistrations)
+    .where(
+      and(
+        eq(integrationNotificationRegistrations.status, "ACTIVE"),
+        isNull(integrationNotificationRegistrations.deletedAt),
+        lte(integrationNotificationRegistrations.expiresAt, horizon),
+      ),
+    );
+  return rows.map((r: any) => String(r.connectionId));
+}

@@ -99,3 +99,4 @@ export * from "./baseline-policy-templates.js";
 export * from "./export-jobs.js";
 export * from "./operation-receipts.js";
 export * from "./account-deletion.js";
+export * from "./classroom-sync.js";

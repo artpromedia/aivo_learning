@@ -89,6 +89,88 @@ async function start() {
     logger.info("connector-sync-watchdog disabled (AIVO_FEATURE_SIS_SYNC off)");
   }
 
+  // Classroom Sync (ADR 0044) schedulers — only while the feature is on:
+  //   - notification renewal: re-register provider change feeds before expiry;
+  //   - polling reconciliation: the reliability fallback that repairs missed
+  //     notifications with a nightly full pull per connection;
+  //   - event-dedup retention: purge expired provider message ids.
+  if (resolveEnterpriseFlags(process.env as Record<string, string | undefined>).classroomSync) {
+    const { inArray, eq, and, lte } = await import("drizzle-orm");
+    const { integrationConnections } = await import("@aivo/db");
+    const { connectionsNeedingRenewal } = await import("./instructional/sync-runner.js");
+    const { instructionalProviders } = await import("./instructional/registry.js");
+    startSafeCron({
+      jobName: "integration.classroom-sync-notification-renewal",
+      lock: createDrizzleAdvisoryLock(db as never),
+      ledger: createDrizzleLedger(db as never),
+      log: logger,
+      run: async () => {
+        const connectionIds = await connectionsNeedingRenewal(db);
+        for (const connectionId of connectionIds) {
+          const [connection] = await (db as any)
+            .select()
+            .from(integrationConnections)
+            .where(eq(integrationConnections.id, connectionId))
+            .limit(1);
+          if (!connection) continue;
+          await queue.enqueue({
+            type: "instructional.notifications",
+            tenantId: connection.tenantId,
+            connectorId: connection.connectorId,
+            attempt: 1,
+          });
+        }
+        return { status: "ok", sent: connectionIds.length };
+      },
+    });
+    startSafeCron({
+      jobName: "integration.classroom-sync-reconciliation",
+      lock: createDrizzleAdvisoryLock(db as never),
+      ledger: createDrizzleLedger(db as never),
+      log: logger,
+      run: async () => {
+        const rows = await (db as any)
+          .select()
+          .from(integrationConnections)
+          .where(
+            and(
+              inArray(integrationConnections.connectorId, instructionalProviders()),
+              inArray(integrationConnections.status, ["active", "authorized"]),
+            ),
+          );
+        let sent = 0;
+        for (const connection of rows) {
+          const mode = (connection.config as { syncMode?: string } | null)?.syncMode;
+          if (mode !== "classwork" && mode !== "classwork_submissions") continue;
+          await queue.enqueue({
+            type: "instructional.reconcile",
+            tenantId: connection.tenantId,
+            connectorId: connection.connectorId,
+            attempt: 1,
+          });
+          sent++;
+        }
+        return { status: "ok", sent };
+      },
+    });
+    startSafeCron({
+      jobName: "integration.classroom-sync-dedup-retention",
+      lock: createDrizzleAdvisoryLock(db as never),
+      ledger: createDrizzleLedger(db as never),
+      log: logger,
+      run: async () => {
+        const { integrationEventDedup } = await import("@aivo/db");
+        const purged = await (db as any)
+          .delete(integrationEventDedup)
+          .where(lte(integrationEventDedup.expiresAt, new Date()))
+          .returning({ id: integrationEventDedup.id });
+        return { status: "ok", sent: purged.length };
+      },
+    });
+  } else {
+    logger.info("classroom-sync schedulers disabled (AIVO_FEATURE_CLASSROOM_SYNC off)");
+  }
+
   // SIS import crash-recovery: re-claim and re-run jobs whose runner died
   // mid-flight (stuck in queued/running past the stale cutoff). Idempotent —
   // roster upserts are keyed on a natural sourcedId, so a re-run converges.

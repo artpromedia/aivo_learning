@@ -20,11 +20,18 @@ import { resolveEnterpriseFlags, ENTERPRISE_FLAG_ENV_VARS } from "@aivo/feature-
  * a map lookup) which keeps the off→on transition restart-free in dev and
  * lets tests exercise both states in one process.
  */
-export type GatedFeature = "lti13" | "sisSync";
+export type GatedFeature =
+  | "lti13"
+  | "sisSync"
+  // Classroom Sync (ADR 0044): master gate + staged sub-capabilities.
+  | "classroomSync"
+  | "classroomSyncSubmissions"
+  | "classroomSyncFocus"
+  | "classroomSyncNotifications";
 
 export function isFeatureEnabled(feature: GatedFeature): boolean {
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-  return feature === "lti13" ? flags.lti13 : flags.sisSync;
+  return flags[feature];
 }
 
 export function requireFeature(feature: GatedFeature) {

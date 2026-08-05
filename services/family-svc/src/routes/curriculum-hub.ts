@@ -8,8 +8,18 @@
  * 10-state truth model is computed HERE from persisted conditions so no
  * client ever invents a "connected" claim:
  *
- *   CLASSROOM_CONNECTED  active published teacher/classroom assignment
+ *   CLASSROOM_CONNECTED  active PUBLISHED teacher/classroom assignment (only)
  *   DISTRICT_CONNECTED   active published school/district assignment
+ *   TEACHER_CURRICULUM   legacy teacher weekly focus (curriculum_uploads) —
+ *                        real teacher signal, NOT a published connection
+ *   LMS_CONNECTED        healthy canonical LMS connection + ≥1 CONFIRMED
+ *                        mapped course containing this learner
+ *   LMS_SYNC_STALE       LMS-connected but the last successful sync is old
+ *   LMS_PERMISSION_REQUIRED  LMS connection needs reauthorization
+ *   LMS_NO_MAPPED_COURSES    LMS connection healthy, nothing mapped for the
+ *                        learner yet
+ *   LMS_PARTIAL_SYNC     LMS-connected but the latest run only partially
+ *                        succeeded
  *   STANDARDS_ALIGNED    jurisdiction standards only (pacing NOT connected)
  *   TEACHER_REQUESTED    open request sent/delivered/accepted
  *   TEACHER_WORKING      request in progress
@@ -18,13 +28,24 @@
  *   STALE_OR_EXPIRED     the only assignment's window has closed
  *   NO_MATCH             no district confirmed and no framework resolvable
  *   FALLBACK             grade-level fallback while nothing better exists
+ *
+ * Classroom Sync (ADR 0044) semantics fix: TEACHER curriculum sources no
+ * longer collapse into CLASSROOM_CONNECTED. A published assignment keeps
+ * CLASSROOM_CONNECTED; the legacy weekly upload is truthfully
+ * TEACHER_CURRICULUM; and LMS states require a live canonical connection
+ * plus a confirmed course mapping — never inferred from mere affiliation.
  */
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   curriculumAssignments,
   curriculumRequests,
   curriculumVersions,
+  externalCourseMappings,
+  externalCourses,
+  externalLearnerAssignments,
+  integrationConnections,
+  integrationSyncLogs,
   learnerAffiliationHistory,
   learners,
 } from "@aivo/db";
@@ -55,13 +76,98 @@ async function fetchContext(learnerId: string, subject: string): Promise<any | n
   }
 }
 
+export interface LmsStatus {
+  /** LMS_CONNECTED | LMS_SYNC_STALE | LMS_PERMISSION_REQUIRED | LMS_NO_MAPPED_COURSES | LMS_PARTIAL_SYNC */
+  state: string;
+  provider: string;
+  connectionId: string;
+  mappedCourseCount: number;
+  lastSuccessAt: string | null;
+}
+
+const LMS_STALE_HOURS = 48;
+
+/**
+ * Persisted-truth LMS status for one learner: requires a canonical
+ * connection AND (for the connected states) at least one CONFIRMED mapped
+ * course whose imported items include this learner. Never derived from
+ * school/district affiliation alone.
+ */
+export async function resolveLmsStatus(db: any, tenantId: string, learnerId: string): Promise<LmsStatus | null> {
+  const connections = await db
+    .select()
+    .from(integrationConnections)
+    .where(
+      and(
+        eq(integrationConnections.tenantId, tenantId),
+        eq(integrationConnections.connectorType, "lms"),
+        inArray(integrationConnections.status, ["active", "authorized", "syncing", "error"]),
+      ),
+    );
+  if (connections.length === 0) return null;
+
+  for (const connection of connections) {
+    const base = {
+      provider: String(connection.connectorId),
+      connectionId: String(connection.id),
+    };
+    if (connection.status === "error") {
+      return { ...base, state: "LMS_PERMISSION_REQUIRED", mappedCourseCount: 0, lastSuccessAt: null };
+    }
+    // Confirmed mapped courses whose imported items reach this learner.
+    const [mapped] = await db
+      .select({ n: sql<number>`count(distinct ${externalCourses.id})` })
+      .from(externalLearnerAssignments)
+      .innerJoin(
+        externalCourses,
+        sql`${externalCourses.id} = (select external_course_id from external_classwork_items where id = ${externalLearnerAssignments.classworkItemId})`,
+      )
+      .innerJoin(externalCourseMappings, eq(externalCourseMappings.externalCourseId, externalCourses.id))
+      .where(
+        and(
+          eq(externalLearnerAssignments.learnerId, learnerId),
+          isNull(externalLearnerAssignments.deletedAt),
+          eq(externalCourses.connectionId, connection.id),
+          eq(externalCourseMappings.mappingStatus, "CONFIRMED"),
+        ),
+      );
+    const mappedCourseCount = Number(mapped?.n ?? 0);
+    if (mappedCourseCount === 0) {
+      return { ...base, state: "LMS_NO_MAPPED_COURSES", mappedCourseCount: 0, lastSuccessAt: null };
+    }
+
+    const [lastRun] = await db
+      .select()
+      .from(integrationSyncLogs)
+      .where(
+        and(
+          eq(integrationSyncLogs.connectionId, connection.id),
+          inArray(integrationSyncLogs.status, ["completed", "partial"]),
+        ),
+      )
+      .orderBy(desc(integrationSyncLogs.startedAt))
+      .limit(1);
+    const lastSuccessAt = lastRun?.completedAt ? new Date(lastRun.completedAt).toISOString() : null;
+    if (!lastSuccessAt || Date.now() - new Date(lastSuccessAt).getTime() > LMS_STALE_HOURS * 3600_000) {
+      return { ...base, state: "LMS_SYNC_STALE", mappedCourseCount, lastSuccessAt };
+    }
+    if (lastRun.status === "partial") {
+      return { ...base, state: "LMS_PARTIAL_SYNC", mappedCourseCount, lastSuccessAt };
+    }
+    return { ...base, state: "LMS_CONNECTED", mappedCourseCount, lastSuccessAt };
+  }
+  return null;
+}
+
 function deriveState(args: {
   context: any | null;
   request: any | null;
   scheduled: boolean;
   expiredOnly: boolean;
+  lms?: LmsStatus | null;
+  lmsHasSubjectWork?: boolean;
 }): string {
-  const { context, request, scheduled, expiredOnly } = args;
+  const { context, request, scheduled, expiredOnly, lms, lmsHasSubjectWork } = args;
   if (request) {
     if (request.status === "IN_PROGRESS") return "TEACHER_WORKING";
     if (request.status === "NEEDS_REVIEW") return "NEEDS_REVIEW";
@@ -71,6 +177,11 @@ function deriveState(args: {
       if (context?.sourceStatus !== "published") return "TEACHER_REQUESTED";
     }
   }
+  // LMS classwork for this subject, with a live confirmed connection,
+  // reports the LMS truth-state — including its stale/partial variants.
+  if (lms && lmsHasSubjectWork) {
+    return lms.state;
+  }
   if (context?.sourceStatus === "published") {
     const src = context.curriculumSource;
     if (src === "teacher_uploaded_plan") return "CLASSROOM_CONNECTED";
@@ -79,9 +190,9 @@ function deriveState(args: {
   if (scheduled) return "SCHEDULED";
   if (expiredOnly) return "STALE_OR_EXPIRED";
   if (context?.curriculumSource === "teacher_uploaded_plan") {
-    // Legacy weekly focus (pre-assignment cutover) still reads as the
-    // classroom plan — the sourceStatus makes the backing visible.
-    return "CLASSROOM_CONNECTED";
+    // Legacy weekly focus (pre-assignment cutover): a real teacher signal,
+    // but NOT a published classroom connection — say what it actually is.
+    return "TEACHER_CURRICULUM";
   }
   if (context?.curriculumSource === "jurisdictional_curriculum" && context?.framework) {
     return "STANDARDS_ALIGNED";
@@ -129,6 +240,32 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
     for (const r of requests) subjects.add(String(r.subject));
     for (const a of assignments) subjects.add(String(a.subject));
 
+    // Classroom Sync (ADR 0044): persisted LMS truth for this learner, plus
+    // which subjects actually have approved imported classwork.
+    const lms = await resolveLmsStatus(db, String(learner.tenantId), learnerId).catch(() => null);
+    const lmsSubjects = new Set<string>();
+    if (lms) {
+      try {
+        const subjectRows = await db.execute(sql`
+          SELECT DISTINCT lower(coalesce(a.subject, '')) AS subject
+          FROM external_learner_assignments ela
+          JOIN external_classwork_items i ON i.id = ela.classwork_item_id
+          LEFT JOIN external_content_alignments a ON a.classwork_item_id = i.id
+          WHERE ela.learner_id = ${learnerId}
+            AND ela.deleted_at IS NULL
+            AND i.deleted_at IS NULL
+            AND a.review_status IN ('APPROVED', 'EDITED', 'SUPPLEMENTAL')
+        `);
+        const iter = Array.isArray(subjectRows) ? subjectRows : (subjectRows as any).rows ?? [];
+        for (const row of iter) {
+          if (row.subject) lmsSubjects.add(String(row.subject));
+        }
+      } catch {
+        // Missing tables (pre-migration environments) degrade to no LMS
+        // subject rows — never a fabricated connected claim.
+      }
+    }
+
     const today = new Date().toISOString().slice(0, 10);
     const rows = [];
     for (const subject of subjects) {
@@ -160,7 +297,14 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
 
       rows.push({
         subject,
-        state: deriveState({ context, request: openRequest, scheduled, expiredOnly }),
+        state: deriveState({
+          context,
+          request: openRequest,
+          scheduled,
+          expiredOnly,
+          lms,
+          lmsHasSubjectWork: lmsSubjects.has(subject),
+        }),
         source: context
           ? {
               type: context.curriculumSource,
@@ -242,6 +386,7 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
         parentConfirmedAt: learner.parentConfirmedAt ?? null,
       },
       subjects: rows,
+      lms,
       versions: history,
       affiliationHistory: affiliationHistory.map((h: any) => ({
         id: h.id,

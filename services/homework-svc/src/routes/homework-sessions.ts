@@ -27,6 +27,92 @@ import {
 
 const SESSIONS = new Map<string, HomeworkSessionRecord>();
 
+/**
+ * Classroom Sync (ADR 0044): resolve + authorize an external classwork item
+ * as this learner's companion-session source. Requires a live (non-tombstoned)
+ * learner assignment row — an item another learner was assigned is a 404,
+ * never a leak. Returns the provenance block persisted on the session.
+ */
+async function resolveSourceContext(
+  db: any,
+  learnerId: string,
+  sourceItemId: string,
+): Promise<HomeworkSessionRecord["sourceContext"] | undefined> {
+  const {
+    externalClassworkItems,
+    externalContentAlignments,
+    externalCourses,
+    externalLearnerAssignments,
+  } = await import("@aivo/db");
+  const { and, eq, isNull } = await import("drizzle-orm");
+  const [assignment] = await db
+    .select()
+    .from(externalLearnerAssignments)
+    .where(
+      and(
+        eq(externalLearnerAssignments.classworkItemId, sourceItemId),
+        eq(externalLearnerAssignments.learnerId, learnerId),
+        isNull(externalLearnerAssignments.deletedAt),
+      ),
+    )
+    .limit(1);
+  if (!assignment) return undefined;
+  const [row] = await db
+    .select({
+      item: externalClassworkItems,
+      course: externalCourses,
+      alignment: externalContentAlignments,
+    })
+    .from(externalClassworkItems)
+    .innerJoin(externalCourses, eq(externalClassworkItems.externalCourseId, externalCourses.id))
+    .leftJoin(externalContentAlignments, eq(externalContentAlignments.classworkItemId, externalClassworkItems.id))
+    .where(eq(externalClassworkItems.id, sourceItemId))
+    .limit(1);
+  if (!row) return undefined;
+  const authoritative = ["APPROVED", "EDITED"].includes(String(row.alignment?.reviewStatus ?? ""));
+  return {
+    itemId: String(row.item.id),
+    provider: String(row.item.provider),
+    connectionId: String(row.item.connectionId),
+    externalCourseId: String(row.course.externalId),
+    externalItemId: String(row.item.externalId),
+    title: String(row.item.title),
+    courseName: row.course.name ? String(row.course.name) : null,
+    itemKind: String(row.item.itemKind),
+    alternateUrl: row.item.alternateUrl ? String(row.item.alternateUrl) : null,
+    dueAt: assignment.dueAt
+      ? new Date(assignment.dueAt).toISOString()
+      : row.item.dueAt
+        ? new Date(row.item.dueAt).toISOString()
+        : null,
+    sourceUpdatedAt: row.item.sourceUpdatedAt ? new Date(row.item.sourceUpdatedAt).toISOString() : null,
+    contentFingerprint: row.item.contentFingerprint ? String(row.item.contentFingerprint) : null,
+    alignmentId: row.alignment ? String(row.alignment.id) : null,
+    curriculumVersionId: row.alignment?.curriculumVersionId ? String(row.alignment.curriculumVersionId) : null,
+    unitId: row.alignment?.unitId ? String(row.alignment.unitId) : null,
+    objectiveIds: Array.isArray(row.alignment?.objectiveIds) ? row.alignment.objectiveIds.map(String) : [],
+    standardIds: Array.isArray(row.alignment?.standardIds) ? row.alignment.standardIds.map(String) : [],
+    reviewStatus: row.alignment ? String(row.alignment.reviewStatus) : null,
+    mode: authoritative ? "authoritative" : "supplemental",
+    selectionReason: authoritative ? "approved_external_item" : "supplemental_external_item",
+  };
+}
+
+/** Companion start = the feed entry moves to SELECTED (AIVO-side state only). */
+async function markQueueEntrySelected(db: any, learnerId: string, itemId: string): Promise<void> {
+  const { learnerInstructionalQueue } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  await db
+    .update(learnerInstructionalQueue)
+    .set({ state: "SELECTED", selectedAt: new Date(), updatedAt: new Date() })
+    .where(
+      and(
+        eq(learnerInstructionalQueue.learnerId, learnerId),
+        eq(learnerInstructionalQueue.itemKey, itemId),
+      ),
+    );
+}
+
 async function requireSession(
   id: string,
   db: any | null | undefined,
@@ -59,6 +145,12 @@ export function registerHomeworkSessionRoutes(
       subject: string;
       topic?: string;
       profile?: HomeworkProfile;
+      /**
+       * Classroom Sync (ADR 0044): external classwork item row id to start
+       * an AIVO companion session for. The learner must actually be
+       * assigned the item; its provenance is persisted as sourceContext.
+       */
+      sourceItemId?: string;
     };
   }>("/api/homework-sessions", async (request, reply) => {
     const body = request.body;
@@ -69,6 +161,17 @@ export function registerHomeworkSessionRoutes(
     // the resolved learner row so a body.tenantId spoof is irrelevant.
     const ownership = await requireLearnerAccess(db, request, reply, body.learnerId);
     if (!ownership) return;
+
+    // Companion mode: resolve + authorize the external source item BEFORE
+    // creating anything, so a bad reference fails clean.
+    let sourceContext: HomeworkSessionRecord["sourceContext"];
+    if (body.sourceItemId) {
+      if (!db) return reply.code(503).send({ error: "Companion sessions require a database" });
+      sourceContext = await resolveSourceContext(db, ownership.learnerId, body.sourceItemId);
+      if (!sourceContext) {
+        return reply.code(404).send({ error: "Classwork item not found for this learner" });
+      }
+    }
 
     const adaptation = body.profile
       ? adaptHomeworkForProfile(body.subject, body.topic, body.profile)
@@ -96,15 +199,19 @@ export function registerHomeworkSessionRoutes(
       learnerId: ownership.learnerId,
       tenantId: ownership.tenantId,
       subject: body.subject,
-      topic: body.topic,
+      topic: sourceContext ? sourceContext.title : body.topic,
       profile: body.profile,
       adaptation,
       stepState: initialStepState(),
+      sourceContext,
       events: [],
       problems: [],
     };
     SESSIONS.set(session.id, session);
     await persistHomeworkSessionState(db, session);
+    if (sourceContext) {
+      await markQueueEntrySelected(db, ownership.learnerId, sourceContext.itemId).catch(() => undefined);
+    }
     await emitHomeworkAudit({
       request,
       eventType: "HOMEWORK_SESSION_STARTED",
@@ -115,6 +222,13 @@ export function registerHomeworkSessionRoutes(
         subject: body.subject,
         topic: body.topic,
         persisted: persisted !== undefined,
+        ...(sourceContext
+          ? {
+              sourceItemId: sourceContext.itemId,
+              sourceProvider: sourceContext.provider,
+              sourceMode: sourceContext.mode,
+            }
+          : {}),
       },
     });
     return reply.code(201).send(session);

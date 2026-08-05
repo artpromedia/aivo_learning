@@ -1,7 +1,14 @@
 /**
- * Google Classroom roster connector mapping (web integrations domain). Mirrors the canonical
- * connector in integration-svc: normalize a Classroom teacher/student record (from
- * courses.teachers / courses.students) into the shared RosterRecord. Pure + unit-tested.
+ * Google Classroom CLIENT-PAYLOAD validator (web integrations domain).
+ *
+ * NOT a provider connector. This never calls the Classroom API — it only
+ * normalizes a client-supplied roster payload (the CSV/manual roster-import
+ * path) into the shared RosterRecord before handing it to the canonical
+ * importer via remoteSisImport. ALL real provider behaviour — OAuth,
+ * extraction, capability discovery, instructional sync — is owned by
+ * services/integration-svc (roster: connectors/google_classroom;
+ * instructional: instructional/google-classroom, ADR 0016). Do not grow
+ * provider logic here; extend the canonical service instead.
  */
 import type { RosterRecord } from "./oneroster";
 

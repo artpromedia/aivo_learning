@@ -17,6 +17,36 @@ export interface HomeworkSessionRecord {
   profile?: HomeworkProfile;
   adaptation?: ReturnType<typeof adaptHomeworkForProfile>;
   stepState: HomeworkStepState;
+  /**
+   * Classroom Sync (ADR 0044): full provenance of the external classwork
+   * item this session is a companion for. AIVO adapts explanation/pace/
+   * scaffolding around the item but never alters the teacher's source
+   * instructions, due date, or submission destination — the L4 header and
+   * L5 handoff render from this block.
+   */
+  sourceContext?: {
+    itemId: string;
+    provider: string;
+    connectionId: string;
+    externalCourseId: string;
+    externalItemId: string;
+    title: string;
+    courseName: string | null;
+    itemKind: string;
+    alternateUrl: string | null;
+    dueAt: string | null;
+    sourceUpdatedAt: string | null;
+    contentFingerprint: string | null;
+    alignmentId: string | null;
+    curriculumVersionId: string | null;
+    unitId: string | null;
+    objectiveIds: string[];
+    standardIds: string[];
+    reviewStatus: string | null;
+    /** authoritative (approved alignment) vs supplemental practice. */
+    mode: "authoritative" | "supplemental";
+    selectionReason: string;
+  };
   events: Array<{ at: string; eventType: string }>;
   /**
    * Detected/worked problems for this session. `prompt` is the OCR/extracted text;
