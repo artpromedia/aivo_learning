@@ -503,6 +503,59 @@ export const getParentClasswork = (learnerId: string) =>
     (w) => ({ learnerId: w.learnerId, updatedAt: w.updatedAt ?? null, entries: w.entries ?? [] }),
     unavailable);
 
+// ── School people linking (S3, SCHOOL_ADMIN scope) ──────────────────────────
+
+export type SchoolPeopleFilter = "unlinked" | "linked" | "all";
+
+/** A provider identity from roster sync — linked to a canonical AIVO account or waiting in the queue. */
+export interface SchoolPerson {
+  id: string;
+  connectionId: string;
+  provider: string | null;
+  externalId: string;
+  externalType: "student" | "teacher";
+  name: string | null;
+  email: string | null;
+  aivoId: string | null;
+  linked: boolean;
+  lastSyncedAt: string | null;
+}
+
+export interface SchoolPersonLink {
+  id: string;
+  aivoId: string | null;
+  linked: boolean;
+}
+
+/**
+ * Unlinked people stay invisible to learners (their items sync but never
+ * publish) — this queue is where school staff resolve them. Default filter
+ * is the unlinked queue; pass "linked"/"all" for the other views.
+ */
+export const listSchoolPeople = (filter?: SchoolPeopleFilter) =>
+  viaService<{ people?: SchoolPerson[] }, SchoolPerson[]>(
+    SVC, `/api/classroom-sync/school/people${filter ? `?filter=${enc(filter)}` : ""}`,
+    (w) => w.people ?? [], unavailable);
+
+/**
+ * Link a provider identity to a canonical AIVO account. Students must exist
+ * in the school's tenant — a cross-tenant or unknown learner id is a 404
+ * (SVC_404), never a silent success. The backend re-resolves learner
+ * assignments immediately, so newly linked learners receive synced work.
+ */
+export const linkSchoolPerson = (rosterMappingId: string, aivoId: string) =>
+  viaServiceWrite<{ mapping?: SchoolPersonLink }, SchoolPersonLink | null>(
+    SVC, `/api/classroom-sync/school/people/${enc(rosterMappingId)}/link`,
+    { method: "POST", body: { aivoId } },
+    (w) => w.mapping ?? null, unavailable);
+
+/** Reversible: unlinking ends imported access now; nothing synced is deleted. */
+export const unlinkSchoolPerson = (rosterMappingId: string) =>
+  viaServiceWrite<{ mapping?: SchoolPersonLink }, SchoolPersonLink | null>(
+    SVC, `/api/classroom-sync/school/people/${enc(rosterMappingId)}/link`,
+    { method: "DELETE" },
+    (w) => w.mapping ?? null, unavailable);
+
 // ── Companion session (homework-svc) ────────────────────────────────────────
 
 /**

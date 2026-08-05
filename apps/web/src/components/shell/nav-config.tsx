@@ -173,6 +173,12 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
     { key: "admin.nav.learnerImport", href: "/admin/school/import", icon: Upload, roles: ["school_admin"] },
+    // ★Classroom Sync, school view (ADR 0044, handoff S1–S4): course mapping +
+    // people linking over the school's slice of the district's LMS connections.
+    // Principal-only (SPED leads have no classroom-sync authority server-side);
+    // district admins use /admin/district/integrations. Phone: More sheet —
+    // school_admin's four named tabs (doc 11) stay unchanged.
+    { key: "admin.nav.schoolIntegrations", href: "/admin/school/integrations", icon: RefreshCcw, roles: ["school_admin"] },
     // Shared account/settings surface (/admin/settings) — profile plus the
     // admin-svc-backed security-policy / system-health / tenant-record cards.
     // Visible to every admin role in this app; the backend enforces which of
