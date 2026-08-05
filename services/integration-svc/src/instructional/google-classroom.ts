@@ -84,6 +84,9 @@ async function gcRequest(
   params: Record<string, string | undefined> = {},
 ): Promise<Record<string, any>> {
   const doFetch: FetchLike = ctx.fetchImpl ?? fetch;
+  // Resolve the token BEFORE the retry loop: a missing token is
+  // REAUTH_REQUIRED immediately, never a retried "provider unavailable".
+  const token = accessToken(ctx);
   const url = new URL(`${baseUrl(ctx)}${path}`);
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined) url.searchParams.set(k, v);
@@ -98,7 +101,7 @@ async function gcRequest(
     let res: Response;
     try {
       res = await doFetch(url.toString(), {
-        headers: { authorization: `Bearer ${accessToken(ctx)}`, accept: "application/json" },
+        headers: { authorization: `Bearer ${token}`, accept: "application/json" },
         signal: AbortSignal.timeout(20_000),
       });
     } catch (err: any) {
