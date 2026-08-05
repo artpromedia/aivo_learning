@@ -28,6 +28,7 @@ import {
   externalLearnerAssignments,
   learnerInstructionalQueue,
 } from "@aivo/db";
+import { isFeatureEnabled } from "../lib/feature-gate.js";
 
 export const PRIORITY_BANDS = {
   TEACHER_PINNED: 0,
@@ -75,15 +76,26 @@ export function planQueueEntry(input: {
   alignment: { id: string; reviewStatus: string; pinnedAt: Date | null } | null;
   provenance: Record<string, unknown>;
   now?: Date;
+  /**
+   * classroomSyncFocus gate: when false, external items still materialize
+   * (the learner feed renders them) but priority is capped at the
+   * CURRICULUM_ACTIVE band — external work can never steer instructional
+   * focus above the published curriculum until the flag turns on.
+   */
+  focusInfluenceEnabled?: boolean;
 }): QueueEntryPlan | null {
   const { item, alignment, provenance } = input;
   const now = input.now ?? new Date();
+  const focusInfluence = input.focusInfluenceEnabled ?? isFeatureEnabled("classroomSyncFocus");
   if (item.deletedAt || item.sourceState !== "PUBLISHED") return null;
   if (!alignment) return null;
   if (!AUTHORITATIVE_REVIEW.includes(alignment.reviewStatus) && alignment.reviewStatus !== "SUPPLEMENTAL") {
     return null; // PENDING / REJECTED / IGNORED never reach the learner feed.
   }
-  const authoritative = AUTHORITATIVE_REVIEW.includes(alignment.reviewStatus);
+  const reviewAuthoritative = AUTHORITATIVE_REVIEW.includes(alignment.reviewStatus);
+  // Banding authority additionally requires the focus-influence gate; the
+  // provenance keeps the honest review truth either way.
+  const authoritative = reviewAuthoritative && focusInfluence;
   const isAssignment = item.itemKind !== "MATERIAL" && item.itemKind !== "ANNOUNCEMENT";
   const sourceType = isAssignment ? ("EXTERNAL_ASSIGNMENT" as const) : ("EXTERNAL_MATERIAL" as const);
 
@@ -119,7 +131,12 @@ export function planQueueEntry(input: {
     priorityReason,
     availableAt: item.availableAt,
     dueAt: item.dueAt,
-    provenance: { ...provenance, supplemental: !authoritative, reviewStatus: alignment.reviewStatus },
+    provenance: {
+      ...provenance,
+      supplemental: !reviewAuthoritative,
+      focusInfluence,
+      reviewStatus: alignment.reviewStatus,
+    },
   };
 }
 

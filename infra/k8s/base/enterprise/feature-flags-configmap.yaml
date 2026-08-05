@@ -116,6 +116,13 @@ data:
   AIVO_FEATURE_FOCUS_MANAGED_ANDROID: "false"
   # v2 is the shipped Focus session protocol — kill switch, ships true.
   AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"
+  # ── Classroom Sync (ADR 0016) — external LMS instructional sync ──────────
+  # Dark launch: schema + code ship with every gate OFF. Flip per the rollout
+  # order in docs/integrations/classroom-sync-operations.md.
+  AIVO_FEATURE_CLASSROOM_SYNC: "false"
+  AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS: "false"
+  AIVO_FEATURE_CLASSROOM_SYNC_FOCUS: "false"
+  AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS: "false"
   # The Role Home Framework wave flags (AIVO_FEATURE_HOME_FRAMEWORK_W2..W5)
   # were removed in the W6 cleanup: the recomposed role homes are the only
   # composition, so the flags no longer exist in @aivo/feature-flags.
