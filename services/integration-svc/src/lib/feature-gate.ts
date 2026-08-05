@@ -31,7 +31,22 @@ export type GatedFeature =
 
 export function isFeatureEnabled(feature: GatedFeature): boolean {
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-  return flags[feature];
+  // Explicit property reads (not flags[feature]) so the feature-flag audit
+  // can statically see every flag's consumer.
+  switch (feature) {
+    case "lti13":
+      return flags.lti13;
+    case "sisSync":
+      return flags.sisSync;
+    case "classroomSync":
+      return flags.classroomSync;
+    case "classroomSyncSubmissions":
+      return flags.classroomSyncSubmissions;
+    case "classroomSyncFocus":
+      return flags.classroomSyncFocus;
+    case "classroomSyncNotifications":
+      return flags.classroomSyncNotifications;
+  }
 }
 
 export function requireFeature(feature: GatedFeature) {

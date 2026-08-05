@@ -9157,7 +9157,6 @@
         "statusUnavailable": "उपलब्ध नहीं",
         "connect": "कनेक्ट करें",
         "manage": "प्रबंधित करें",
-        "comingSoon": "जल्द आ रहा",
         "notLinkedTitle": "पहले कनेक्शन पूरा करें",
         "notLinkedBody": "इस प्रदाता का अभी सक्रिय कनेक्शन नहीं है। कोर्स और सिंक प्रबंधन के लिए कनेक्ट करें।",
         "panelLabel": "{name} कनेक्शन",
@@ -9233,7 +9232,8 @@
         "impactItems": "{count} कक्षा कार्य आइटम",
         "impactMappings": "{count} पुष्टिकृत मैपिंग",
         "impactTombstoned": "AIVO से हटाए जाएँगे",
-        "impactUnlinked": "अनलिंक होंगे"
+        "impactUnlinked": "अनलिंक होंगे",
+        "notConnectable": "इस ज़िले के लिए कनेक्शन उपलब्ध नहीं है"
       }
     },
     "schoolIntegrations": {

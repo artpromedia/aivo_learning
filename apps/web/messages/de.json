@@ -9157,7 +9157,6 @@
         "statusUnavailable": "Nicht verfügbar",
         "connect": "Verbinden",
         "manage": "Verwalten",
-        "comingSoon": "Demnächst",
         "notLinkedTitle": "Zuerst die Verbindung abschließen",
         "notLinkedBody": "Dieser Anbieter hat noch keine aktive Verbindung. Verbinden Sie ihn, um Kurse und Sync zu verwalten.",
         "panelLabel": "{name}-Verbindung",
@@ -9233,7 +9232,8 @@
         "impactItems": "{count} Aufgaben-Einträge",
         "impactMappings": "{count} bestätigte Zuordnungen",
         "impactTombstoned": "werden aus AIVO entfernt",
-        "impactUnlinked": "werden getrennt"
+        "impactUnlinked": "werden getrennt",
+        "notConnectable": "Für diesen Bezirk nicht zur Verbindung verfügbar"
       }
     },
     "schoolIntegrations": {

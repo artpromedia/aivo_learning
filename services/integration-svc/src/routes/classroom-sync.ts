@@ -1397,7 +1397,10 @@ export function registerClassroomSyncRoutes(
   // fresh provider state. Never trust the notification body as the item.
   app.post("/api/classroom-sync/notifications/google", { schema: googlePushSchema }, async (req: AnyReq, reply: AnyReply) => {
     if (!isFeatureEnabled("classroomSync") || !isFeatureEnabled("classroomSyncNotifications")) {
-      return reply.code(202).send({ ok: true, skipped: "feature_disabled" });
+      // Feature dark: acknowledge with an empty 204 so Pub/Sub stops
+      // redelivering a push we deliberately will not process — no body, no
+      // success claim, nothing persisted.
+      return reply.code(204).send();
     }
     const audience = process.env.GC_PUBSUB_PUSH_AUDIENCE;
     const expectedSa = process.env.GC_PUBSUB_PUSH_SERVICE_ACCOUNT;

@@ -310,7 +310,7 @@ function ProviderCard({
             {t("manage")}
           </button>
         ) : (
-          <span className="text-[12px] font-bold text-muted">{t("comingSoon")}</span>
+          <span className="text-[12px] font-bold text-muted">{t("notConnectable")}</span>
         )}
       </div>
     </article>

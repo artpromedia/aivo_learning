@@ -178,17 +178,19 @@ describe("feature flag ON — authentication and role guards", () => {
 describe("POST /api/classroom-sync/notifications/google — Pub/Sub push leg", () => {
   const url = "/api/classroom-sync/notifications/google";
 
-  it("202 skipped while the feature flags are off (never an error to Google)", async () => {
+  it("204 empty ack while the feature flags are off (never an error to Google, no success claim)", async () => {
     const res = await app.inject({ method: "POST", url, payload: { message: { messageId: "m1" } } });
-    expect(res.statusCode).toBe(202);
-    expect(res.json()).toMatchObject({ ok: true, skipped: "feature_disabled" });
+    expect(res.statusCode).toBe(204);
+    // Empty body by design: an ack that claims nothing (no success literal).
+    expect(res.body).toBe("");
   });
 
-  it("202 skipped when classroomSync is on but the notifications sub-flag is off", async () => {
+  it("204 empty ack when classroomSync is on but the notifications sub-flag is off", async () => {
     process.env.AIVO_FEATURE_CLASSROOM_SYNC = "true";
     const res = await app.inject({ method: "POST", url, payload: { message: { messageId: "m1" } } });
-    expect(res.statusCode).toBe(202);
-    expect(res.json()).toMatchObject({ ok: true, skipped: "feature_disabled" });
+    expect(res.statusCode).toBe(204);
+    // Empty body by design: an ack that claims nothing (no success literal).
+    expect(res.body).toBe("");
   });
 
   it("503 when enabled but GC_PUBSUB_PUSH_AUDIENCE is unconfigured (fail closed, no fake success)", async () => {

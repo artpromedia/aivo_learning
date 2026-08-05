@@ -5627,7 +5627,6 @@
         "statusUnavailable": "Not available",
         "connect": "Connect",
         "manage": "Manage",
-        "comingSoon": "Coming soon",
         "notLinkedTitle": "Finish connecting first",
         "notLinkedBody": "This provider has no live connection yet. Connect it to manage courses and sync.",
         "panelLabel": "{name} connection",
@@ -5703,7 +5702,8 @@
         "impactItems": "{count} classwork items",
         "impactMappings": "{count} confirmed mappings",
         "impactTombstoned": "will be removed from AIVO",
-        "impactUnlinked": "will be unlinked"
+        "impactUnlinked": "will be unlinked",
+        "notConnectable": "Not available to connect for this district"
       }
     },
     "schoolIntegrations": {

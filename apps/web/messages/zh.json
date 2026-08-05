@@ -9157,7 +9157,6 @@
         "statusUnavailable": "不可用",
         "connect": "连接",
         "manage": "管理",
-        "comingSoon": "即将推出",
         "notLinkedTitle": "请先完成连接",
         "notLinkedBody": "该服务商尚无有效连接。连接后即可管理课程与同步。",
         "panelLabel": "{name} 连接",
@@ -9233,7 +9232,8 @@
         "impactItems": "{count} 个作业条目",
         "impactMappings": "{count} 个已确认映射",
         "impactTombstoned": "将从 AIVO 移除",
-        "impactUnlinked": "将被取消关联"
+        "impactUnlinked": "将被取消关联",
+        "notConnectable": "此学区暂不可连接"
       }
     },
     "schoolIntegrations": {

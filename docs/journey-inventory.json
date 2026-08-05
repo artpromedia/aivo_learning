@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 197,
+    "routes": 203,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 15,
-      "district_admin": 30,
+      "district_admin": 31,
       "internal": 1,
-      "learner": 12,
+      "learner": 14,
       "org_admin": 5,
-      "parent": 44,
+      "parent": 45,
       "public": 44,
-      "school_admin": 11,
+      "school_admin": 12,
       "staff": 8,
-      "teacher": 15,
+      "teacher": 16,
       "therapist": 11
     },
-    "controls": 575,
-    "serviceWired": 384,
-    "nextLocal": 191,
+    "controls": 582,
+    "serviceWired": 388,
+    "nextLocal": 194,
     "unwired": 0,
     "auditedNextLocalHandlers": 29
   },
@@ -454,6 +454,34 @@
       ]
     },
     {
+      "route": "/admin/district/integrations",
+      "file": "apps/web/src/app/admin/district/integrations/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "connectIntegration",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/integrations/${encodeURIComponent(id)}/connect",
+          "auditWired": false
+        },
+        {
+          "name": "getIntegrations",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/integrations",
+          "auditWired": false
+        },
+        {
+          "name": "listDistrictClassrooms",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/classrooms${districtQs({",
+          "auditWired": null
+        }
+      ]
+    },
+    {
       "route": "/admin/district/interventions",
       "file": "apps/web/src/app/admin/district/interventions/page.tsx",
       "persona": "district_admin",
@@ -865,6 +893,41 @@
           "wire": "service",
           "store": "services/admin-svc",
           "path": null,
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/integrations",
+      "file": "apps/web/src/app/admin/school/integrations/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "getIntegrations",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/integrations",
+          "auditWired": false
+        },
+        {
+          "name": "getSchoolClassroomRoster",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolClassrooms",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolTeachers",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers${schoolStaffQs(schoolId)}",
           "auditWired": null
         }
       ]
@@ -2062,6 +2125,18 @@
     {
       "route": "/learner/calm",
       "file": "apps/web/src/app/learner/calm/page.tsx",
+      "persona": "learner",
+      "controls": []
+    },
+    {
+      "route": "/learner/classwork",
+      "file": "apps/web/src/app/learner/classwork/page.tsx",
+      "persona": "learner",
+      "controls": []
+    },
+    {
+      "route": "/learner/classwork/[itemId]",
+      "file": "apps/web/src/app/learner/classwork/[itemId]/page.tsx",
       "persona": "learner",
       "controls": []
     },
@@ -3435,6 +3510,12 @@
       ]
     },
     {
+      "route": "/parent/learners/[learnerId]/classwork",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/classwork/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/parent/learners/[learnerId]/curriculum",
       "file": "apps/web/src/app/parent/learners/[learnerId]/curriculum/page.tsx",
       "persona": "parent",
@@ -4668,6 +4749,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/teacher/classroom-sync",
+      "file": "apps/web/src/app/teacher/classroom-sync/page.tsx",
+      "persona": "teacher",
+      "controls": []
     },
     {
       "route": "/teacher/gradebook",

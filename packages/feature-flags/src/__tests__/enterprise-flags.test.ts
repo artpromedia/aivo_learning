@@ -75,6 +75,12 @@ describe("resolveEnterpriseFlags", () => {
       // v2 IS the shipped Focus session protocol — the flag is a kill
       // switch back to v1-only, so unset must not silently break sessions.
       focusSessionV2Protocol: true,
+      // Classroom Sync (ADR 0016): dark launch — every gate ships OFF until
+      // the rollout order in docs/integrations/classroom-sync-operations.md.
+      classroomSync: false,
+      classroomSyncSubmissions: false,
+      classroomSyncFocus: false,
+      classroomSyncNotifications: false,
     });
   });
 

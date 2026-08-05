@@ -9157,7 +9157,6 @@
         "statusUnavailable": "غير متاح",
         "connect": "اتصال",
         "manage": "إدارة",
-        "comingSoon": "قريبًا",
         "notLinkedTitle": "أكمل الاتصال أولًا",
         "notLinkedBody": "لا يوجد اتصال فعّال لهذا المزوّد بعد. اربطه لإدارة المقررات والمزامنة.",
         "panelLabel": "اتصال {name}",
@@ -9233,7 +9232,8 @@
         "impactItems": "{count} عناصر واجبات",
         "impactMappings": "{count} روابط مؤكدة",
         "impactTombstoned": "ستُزال من AIVO",
-        "impactUnlinked": "سيُفك ربطها"
+        "impactUnlinked": "سيُفك ربطها",
+        "notConnectable": "غير متاح للربط في هذه المنطقة التعليمية"
       }
     },
     "schoolIntegrations": {

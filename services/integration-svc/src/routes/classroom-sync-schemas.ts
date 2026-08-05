@@ -395,7 +395,7 @@ export const googlePushSchema = {
   body: passthroughObject,
   response: {
     200: passthroughObject,
-    202: passthroughObject,
+    204: { type: "null" },
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,

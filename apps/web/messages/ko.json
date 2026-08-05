@@ -9157,7 +9157,6 @@
         "statusUnavailable": "사용 불가",
         "connect": "연결",
         "manage": "관리",
-        "comingSoon": "곧 제공",
         "notLinkedTitle": "먼저 연결을 완료하세요",
         "notLinkedBody": "이 서비스에는 아직 활성 연결이 없습니다. 연결하면 과목과 동기화를 관리할 수 있습니다.",
         "panelLabel": "{name} 연결",
@@ -9233,7 +9232,8 @@
         "impactItems": "과제 항목 {count}개",
         "impactMappings": "확정 매핑 {count}개",
         "impactTombstoned": "이 AIVO에서 제거됩니다",
-        "impactUnlinked": "이 연결 해제됩니다"
+        "impactUnlinked": "이 연결 해제됩니다",
+        "notConnectable": "이 교육구에서는 연결할 수 없습니다"
       }
     },
     "schoolIntegrations": {

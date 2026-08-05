@@ -74,9 +74,9 @@ test.describe("Classroom Sync — security invariants", () => {
     const res = await request.post(PUSH, {
       data: { message: { messageId: "e2e-fake", data: "" } },
     });
-    // Feature off → 202 skip (nothing processed); on but unconfigured → 503;
+    // Feature off → 204 empty ack (nothing processed); on but unconfigured → 503;
     // configured → 401 without Google's OIDC token. Never a processing 200.
-    expect([202, 401, 404, 502, 503]).toContain(res.status());
+    expect([204, 401, 404, 502, 503]).toContain(res.status());
   });
 });
 

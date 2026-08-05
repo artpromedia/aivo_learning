@@ -9157,7 +9157,6 @@
         "statusUnavailable": "利用不可",
         "connect": "接続",
         "manage": "管理",
-        "comingSoon": "近日対応",
         "notLinkedTitle": "まず接続を完了してください",
         "notLinkedBody": "このプロバイダーには有効な接続がまだありません。接続するとコースと同期を管理できます。",
         "panelLabel": "{name} の接続",
@@ -9233,7 +9232,8 @@
         "impactItems": "課題 {count} 件",
         "impactMappings": "確定済み対応付け {count} 件",
         "impactTombstoned": "が AIVO から削除されます",
-        "impactUnlinked": "の関連付けが解除されます"
+        "impactUnlinked": "の関連付けが解除されます",
+        "notConnectable": "この学区では接続できません"
       }
     },
     "schoolIntegrations": {

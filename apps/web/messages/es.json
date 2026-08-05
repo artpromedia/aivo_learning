@@ -9157,7 +9157,6 @@
         "statusUnavailable": "No disponible",
         "connect": "Conectar",
         "manage": "Gestionar",
-        "comingSoon": "Próximamente",
         "notLinkedTitle": "Termine la conexión primero",
         "notLinkedBody": "Este proveedor aún no tiene conexión activa. Conéctelo para gestionar cursos y sincronizar.",
         "panelLabel": "Conexión de {name}",
@@ -9233,7 +9232,8 @@
         "impactItems": "{count} elementos de trabajo",
         "impactMappings": "{count} asignaciones confirmadas",
         "impactTombstoned": "se eliminarán de AIVO",
-        "impactUnlinked": "se desvincularán"
+        "impactUnlinked": "se desvincularán",
+        "notConnectable": "No disponible para conectar en este distrito"
       }
     },
     "schoolIntegrations": {
