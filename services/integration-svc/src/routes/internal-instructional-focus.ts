@@ -1,0 +1,118 @@
+/**
+ * Internal instructional-focus read (Classroom Sync, ADR 0016).
+ *
+ * GET /api/internal/classroom-sync/learners/:learnerId/instructional-focus
+ *   ?subject=math (optional) →
+ *   {
+ *     learnerId,
+ *     focusEnabled,          // classroomSyncFocus flag state
+ *     entries: [{            // ACTIVE/SELECTED queue rows, priority order
+ *       id, sourceType, priority, priorityReason, state,
+ *       dueAt, availableAt, selectedAt,
+ *       item: { id, title, itemKind, alternateUrl } | null,
+ *       provenance,          // provider/connection/course/alignment block
+ *     }],
+ *   }
+ *
+ * The external OVERLAY companion to brain-svc's published-curriculum
+ * resolver: learning-svc / tutor-svc call this to know whether an approved
+ * external item should shape the next session (teacher pin > due-soon >
+ * new material — always below the published curriculum's authority, and
+ * only while AIVO_FEATURE_CLASSROOM_SYNC_FOCUS is on). Consumers treat
+ * `focusEnabled: false` (or an empty list) as "no overlay" and fall back
+ * to the resolver alone; they must never invent authority from this route.
+ *
+ * Auth: INTERNAL_SERVICE_TOKEN bearer only; 503 fail-closed when unset.
+ * Subject filtering matches the alignment's subject when one exists —
+ * unaligned/supplemental rows only surface without a subject filter.
+ */
+import type { FastifyInstance } from "fastify";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import {
+  externalClassworkItems,
+  externalContentAlignments,
+  learnerInstructionalQueue,
+} from "@aivo/db";
+import { isFeatureEnabled } from "../lib/feature-gate.js";
+
+async function requireServiceToken(req: any, reply: any) {
+  const expected = process.env.INTERNAL_SERVICE_TOKEN;
+  if (!expected) {
+    return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
+  }
+  const auth = req.headers.authorization;
+  if (!auth?.startsWith("Bearer ") || auth.slice(7) !== expected) {
+    return reply.status(401).send({ error: "Service token required" });
+  }
+}
+
+export function registerInternalInstructionalFocusRoutes(app: FastifyInstance, db: any): void {
+  app.get<{ Params: { learnerId: string }; Querystring: { subject?: string } }>(
+    "/api/internal/classroom-sync/learners/:learnerId/instructional-focus",
+    { preHandler: requireServiceToken },
+    async (req, reply) => {
+      if (!db) {
+        return reply
+          .status(503)
+          .send({ error: "integration-svc: database is not provisioned — focus reads are unavailable" });
+      }
+      const { learnerId } = req.params;
+      const subject = req.query.subject ? String(req.query.subject).toLowerCase() : null;
+
+      if (!isFeatureEnabled("classroomSync")) {
+        return { learnerId, focusEnabled: false, entries: [] };
+      }
+      const focusEnabled = isFeatureEnabled("classroomSyncFocus");
+
+      const rows = await db
+        .select({
+          entry: learnerInstructionalQueue,
+          item: externalClassworkItems,
+          alignment: externalContentAlignments,
+        })
+        .from(learnerInstructionalQueue)
+        .leftJoin(
+          externalClassworkItems,
+          eq(learnerInstructionalQueue.classworkItemId, externalClassworkItems.id),
+        )
+        .leftJoin(
+          externalContentAlignments,
+          eq(learnerInstructionalQueue.alignmentId, externalContentAlignments.id),
+        )
+        .where(
+          and(
+            eq(learnerInstructionalQueue.learnerId, learnerId),
+            inArray(learnerInstructionalQueue.sourceType, [
+              "EXTERNAL_ASSIGNMENT",
+              "EXTERNAL_MATERIAL",
+            ]),
+            inArray(learnerInstructionalQueue.state, ["ACTIVE", "SELECTED"]),
+            subject
+              ? sql`lower(coalesce(${externalContentAlignments.subject}, '')) = ${subject}`
+              : sql`true`,
+          ),
+        )
+        .orderBy(asc(learnerInstructionalQueue.priority))
+        .limit(20);
+
+      return {
+        learnerId,
+        focusEnabled,
+        entries: rows.map(({ entry, item }: any) => ({
+          id: entry.id,
+          sourceType: entry.sourceType,
+          priority: entry.priority,
+          priorityReason: entry.priorityReason,
+          state: entry.state,
+          dueAt: entry.dueAt,
+          availableAt: entry.availableAt,
+          selectedAt: entry.selectedAt,
+          item: item
+            ? { id: item.id, title: item.title, itemKind: item.itemKind, alternateUrl: item.alternateUrl }
+            : null,
+          provenance: entry.provenance,
+        })),
+      };
+    },
+  );
+}

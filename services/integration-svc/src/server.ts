@@ -11,6 +11,7 @@ import { registerLtiRoutes, registerLtiOidcRoutes } from "./routes/lti.js";
 import { createDbLtiStore, createMemoryLtiStore } from "./lti/store.js";
 import { registerConnectorRoutes } from "./routes/connectors.js";
 import { registerClassroomSyncRoutes } from "./routes/classroom-sync.js";
+import { registerInternalInstructionalFocusRoutes } from "./routes/internal-instructional-focus.js";
 import { registerHealthRoutes as registerConnectorHealthRoutes } from "./routes/connectors-health.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { installAuditing } from "@aivo/audit-client";
@@ -121,6 +122,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // Self-authenticating per route (role-scoped JWTs; the Pub/Sub push leg
   // verifies Google's OIDC push identity itself).
   registerClassroomSyncRoutes(app, db ?? undefined, options.queue ?? null);
+  registerInternalInstructionalFocusRoutes(app, db ?? null);
   registerInternalReportsRoutes(app, db ?? null);
   registerConnectorHealthRoutes(app);
 
