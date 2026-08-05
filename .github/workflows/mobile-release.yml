@@ -14,12 +14,15 @@ name: Mobile Release
 #     did not happen reports green;
 #   - the run asserts every required platform produced a FINISHED build with a
 #     signed artifact identifier, submits each platform by EXACT build id
-#     (`eas submit --id <build-id>` — NEVER `--latest`), asserts every store
-#     submission returned a submission id, polls each submission to its
-#     store-accepted terminal state, and writes mobile-release-evidence.json
-#     (build ids + submission ids + identity binding) as the artifact consumed
-#     by build-release-manifest.mjs --mobile-evidence and enforced by
-#     deploy-production.yml verify-mobile-evidence.
+#     (`eas submit --id <build-id>` — NEVER `--latest`), captures the
+#     submission id from the CLI's submission-details URL (`eas submit` has no
+#     --json flag — see the submit step), verifies via `eas submit:view --json`
+#     that the submission's submittedBuild IS that exact build, polls each
+#     submission to its store-accepted terminal state, and writes
+#     mobile-release-evidence.json (build ids + submission ids + identity
+#     binding) as the artifact consumed by build-release-manifest.mjs
+#     --mobile-evidence and enforced by deploy-production.yml
+#     verify-mobile-evidence.
 #
 # Store credentials model:
 #   - iOS: the ASC API key is EAS-managed (uploaded once via `eas credentials`).
@@ -132,7 +135,12 @@ jobs:
 
       - uses: expo/expo-github-action@v8
         with:
-          eas-version: latest
+          # Pinned, not `latest`. This pipeline needs `eas submit:view` (json
+          # record + submittedBuild binding), which ships in eas-cli >= 21.5.0;
+          # the CLI that `latest` resolved to during run 30746372442 (21.4.0)
+          # had no submit:view/submit:list at all. Store-release behavior only
+          # changes when this pin is bumped deliberately.
+          eas-version: 21.5.0
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Materialize Play service-account key (0600, RUNNER_TEMP)
@@ -166,7 +174,9 @@ jobs:
           set -euo pipefail
           # Computes the EFFECTIVE submit config ($VAR substitution) for the
           # chosen profile; any unresolved $VAR or missing *Path file fails
-          # NOW, not after 40 minutes of build time.
+          # NOW, not after 40 minutes of build time. Validation only here —
+          # the submit step re-runs this with --apply AFTER the build so the
+          # project `eas build` uploads still carries the pristine eas.json.
           node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submit-config.mjs" \
             --eas-json eas.json --profile "${TRACK}" --platform "${PLATFORM}"
 
@@ -228,9 +238,27 @@ jobs:
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
         run: |
           set -euo pipefail
+          # Materialize the RESOLVED submit config into eas.json now that the
+          # build (which uploads the pristine file) is done: eas-cli only
+          # env-evaluates serviceAccountKeyPath/ascApiKey* submit fields, so
+          # ascAppId/appleTeamId would otherwise reach the store as the
+          # literal string "$ASC_APP_ID". Also re-proves the key file still
+          # exists right before it is needed.
+          node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submit-config.mjs" \
+            --eas-json eas.json --profile "${TRACK}" --platform "${PLATFORM}" --apply
           # Submit the EXACT binaries this run built and asserted, by build
           # id. `--latest` is banned: it can silently ship a DIFFERENT build
           # (e.g. a parallel run's) — the evidence would then be a lie.
+          #
+          # NO --json on `eas submit` — the flag has NEVER existed on that
+          # command, and oclif's nonexistent-flag error is what killed runs
+          # 30728559396/30746372442 in ~2s (the real message went to a stdout
+          # capture that nothing printed). The human output streams to the job log
+          # via tee, the submission id is parsed from the printed
+          # submission-details URL, and `eas submit:view <id> --json`
+          # (eas-cli >= 21.5.0) provides the machine-readable record — whose
+          # submittedBuild binding the assert step verifies against the
+          # evidence build id.
           if [ "${PLATFORM}" = "all" ]; then platforms="ios android"; else platforms="${PLATFORM}"; fi
           for p in ${platforms}; do
             build_id="$(P="${p}" node -e '
@@ -242,21 +270,19 @@ jobs:
             echo "Submitting ${p} build ${build_id} to track '${TRACK}'..."
             set +e
             eas submit --platform "${p}" --profile "${TRACK}" --id "${build_id}" \
-              --non-interactive --wait --json \
-              > "eas-submit-${p}.json" 2> "eas-submit-${p}.log"
-            status=$?
+              --non-interactive --wait 2>&1 | tee "eas-submit-${p}.log"
+            status=${PIPESTATUS[0]}
             set -e
-            cat "eas-submit-${p}.log"
             if [ "${status}" -ne 0 ]; then
-              # With --json the CLI's real error detail goes to stdout; stderr
-              # often carries only the generic "submit command failed." wrapper.
-              # Print both streams so a red submit is diagnosable from the job
-              # log alone (run 30746372442 died blind without this).
-              echo "--- eas-submit-${p}.json (stdout of failed submit) ---"
-              cat "eas-submit-${p}.json" 2>/dev/null || true
-              echo "::error title=Store submission FAILED (${p})::eas submit exited ${status} for build ${build_id}. The release did NOT reach the store; see logs above."
+              echo "::error title=Store submission FAILED (${p})::eas submit exited ${status} for build ${build_id}. The release did NOT reach the store; see log above."
               exit 1
             fi
+            sub_id="$(grep -Eo 'submissions/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' "eas-submit-${p}.log" | head -n 1 | cut -d/ -f2 || true)"
+            if [ -z "${sub_id}" ]; then
+              echo "::error title=Submission id missing (${p})::eas submit exited 0 but printed no submission-details URL to parse. An untracked submission cannot be certified — treating as FAILED."
+              exit 1
+            fi
+            eas submit:view "${sub_id}" --json > "submit-view-${p}.json"
           done
 
       - name: Assert submission ids + bind into evidence (fail closed)
@@ -267,12 +293,14 @@ jobs:
           ASC_APP_ID: ${{ vars.ASC_APP_ID }}
         run: |
           set -euo pipefail
-          # Every required platform must have a store submission id; the ids,
-          # dashboard URLs, ascAppId and Play track are appended to
-          # mobile-release-evidence.json (submitMode stays "exact-id").
+          # Every required platform must have a store submission id whose
+          # submittedBuild (per `eas submit:view --json`) IS the asserted
+          # build; the ids, dashboard URLs, ascAppId and Play track are
+          # appended to mobile-release-evidence.json (submitMode stays
+          # "exact-id").
           submit_args=""
-          if [ "${PLATFORM}" != "android" ]; then submit_args="${submit_args} ios=eas-submit-ios.json"; fi
-          if [ "${PLATFORM}" != "ios" ]; then submit_args="${submit_args} android=eas-submit-android.json"; fi
+          if [ "${PLATFORM}" != "android" ]; then submit_args="${submit_args} ios=submit-view-ios.json"; fi
+          if [ "${PLATFORM}" != "ios" ]; then submit_args="${submit_args} android=submit-view-android.json"; fi
           # shellcheck disable=SC2086 # intentional word-splitting of platform=file pairs
           node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submission.mjs" \
             --evidence mobile-release-evidence.json --platform "${PLATFORM}" --track "${TRACK}" ${submit_args}
@@ -288,9 +316,11 @@ jobs:
           # `eas submit --wait` already blocks until the submission reaches a
           # terminal state, so the normal path short-circuits on the recorded
           # FINISHED status. If any submission is still pending (e.g. --wait
-          # returned early), poll `eas submit:list --json` until FINISHED,
-          # fail closed on ERRORED/CANCELED/REJECTED, and fail closed on
-          # timeout — a submission of unknown state is NOT a shipped release.
+          # returned early), poll `eas submit:view <id> --json` until
+          # FINISHED, fail closed on ERRORED/CANCELED/REJECTED, and fail
+          # closed on timeout — a submission of unknown state is NOT a
+          # shipped release. (view, not list: exact lookup by id, and it
+          # exists on the pinned CLI; it takes no --non-interactive flag.)
           if [ "${PLATFORM}" = "all" ]; then platforms="ios android"; else platforms="${PLATFORM}"; fi
           deadline=$(( $(date +%s) + POLL_TIMEOUT_SECONDS ))
           for p in ${platforms}; do
@@ -309,15 +339,15 @@ jobs:
               echo "${p} submission ${sub_id} already FINISHED (store accepted)."
               continue
             fi
-            echo "${p} submission ${sub_id} status=${recorded} — polling eas submit:list..."
+            echo "${p} submission ${sub_id} status=${recorded} — polling eas submit:view..."
             while :; do
               status="UNKNOWN"
-              if eas submit:list --platform "${p}" --limit 25 --json --non-interactive \
-                  > "submit-list-${p}.json" 2> "submit-list-${p}.err"; then
-                status="$(node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submission.mjs" --status-of "${sub_id}" "submit-list-${p}.json")"
+              if eas submit:view "${sub_id}" --json \
+                  > "submit-view-${p}.json" 2> "submit-view-${p}.err"; then
+                status="$(node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submission.mjs" --status-of "${sub_id}" "submit-view-${p}.json")"
               else
-                cat "submit-list-${p}.err"
-                echo "::warning::eas submit:list failed for ${p}; retrying until the poll deadline."
+                cat "submit-view-${p}.err"
+                echo "::warning::eas submit:view failed for ${p}; retrying until the poll deadline."
               fi
               case "${status}" in
                 FINISHED)

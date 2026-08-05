@@ -1,28 +1,38 @@
 #!/usr/bin/env node
 /**
- * assert-eas-submission.mjs — fail-closed parsing of `eas submit --json`
+ * assert-eas-submission.mjs — fail-closed parsing of `eas submit:view --json`
  * output, binding store submission ids into mobile-release-evidence.json.
+ *
+ * (`eas submit` itself has NO --json flag — the workflow parses the
+ * submission id from the CLI's printed submission-details URL and fetches
+ * the machine-readable record with `eas submit:view <id> --json`, which
+ * includes the `submittedBuild` relation used for exact-build binding.)
  *
  * Modes:
  *
  * 1) Bind mode (default):
  *      node assert-eas-submission.mjs --evidence <mobile-release-evidence.json>
  *           [--platform ios|android|all] [--track <track>]
- *           ios=<eas-submit-ios.json> android=<eas-submit-android.json>
- *    For every REQUIRED platform: parses the submit JSON, requires a
- *    submission id, and appends into the evidence file:
+ *           ios=<submit-view-ios.json> android=<submit-view-android.json>
+ *    For every REQUIRED platform: parses the submission JSON, requires a
+ *    submission id, requires `submittedBuild.id` to EQUAL the buildId this
+ *    run asserted into the evidence (exact-id certification, verified from
+ *    EAS's own records — not just "we passed --id"), and appends into the
+ *    evidence file:
  *      iosSubmissionId / androidSubmissionId,
  *      submissionDashboardUrls (expo.dev per-submission pages),
- *      submissions[] ({platform, id, status, logsUrl}),
+ *      submissions[] ({platform, id, status, submittedBuildId, logsUrl}),
  *      ascAppId (from env ASC_APP_ID when exported), playTrack.
- *    Fails non-zero when a required platform has no parseable submission id
- *    or a submission is already in a terminal error state. Writes the merged
- *    evidence BEFORE exiting so red runs keep their proof.
+ *    Fails non-zero when a required platform has no parseable submission id,
+ *    the submitted-build binding is missing/mismatched, or a submission is
+ *    already in a terminal error state. Writes the merged evidence BEFORE
+ *    exiting so red runs keep their proof.
  *    GITHUB_OUTPUT (optional) receives ios-submission-id / android-submission-id.
  *
  * 2) Status mode (used by the workflow poll loop):
- *      node assert-eas-submission.mjs --status-of <submission-id> <list.json>
- *    <list.json> is `eas submit:list --json` output (array or single object).
+ *      node assert-eas-submission.mjs --status-of <submission-id> <view.json>
+ *    <view.json> is `eas submit:view <id> --json` output (a single object;
+ *    an array of submissions is also accepted).
  *    Prints the submission's status (or UNKNOWN) to stdout and exits 0 —
  *    the CALLER decides pass/fail per status; this mode only reports.
  */
@@ -54,7 +64,7 @@ function main() {
     const wanted = argv[statusIdx + 1];
     const file = argv.find((a, i) => i > statusIdx + 1 && !a.startsWith("--"));
     if (!wanted || !file) {
-      console.error("usage: assert-eas-submission.mjs --status-of <submission-id> <list.json>");
+      console.error("usage: assert-eas-submission.mjs --status-of <submission-id> <view.json>");
       process.exit(2);
     }
     let status = "UNKNOWN";
@@ -114,14 +124,14 @@ function main() {
   for (const platform of required) {
     const file = args.files[platform];
     if (!file) {
-      problems.push(`no submit JSON provided for required platform ${platform}`);
+      problems.push(`no submission JSON provided for required platform ${platform}`);
       continue;
     }
     let parsed;
     try {
       parsed = readJson(file);
     } catch (err) {
-      problems.push(`${platform}: cannot parse submit output ${file}: ${err.message}`);
+      problems.push(`${platform}: cannot parse submission record ${file}: ${err.message}`);
       continue;
     }
     const entry = flattenSubmissions(parsed).find(
@@ -130,16 +140,36 @@ function main() {
     const id = entry?.id ?? null;
     const status = entry?.status ? String(entry.status).toUpperCase() : null;
     if (!id) {
-      problems.push(`${platform}: eas submit returned no submission id — the store submission did not happen`);
+      problems.push(`${platform}: no submission id in ${file} — the store submission did not happen`);
       continue;
     }
     if (status && TERMINAL_BAD.has(status)) {
       problems.push(`${platform}: submission ${id} is in terminal error state ${status}`);
     }
-    const logsUrl = entry?.logsUrl ?? entry?.submissionInfo?.logsUrl ?? null;
+    // Exact-build binding, from EAS's side of the ledger: the submission's
+    // submittedBuild must be the very build this run asserted. A missing
+    // relation is as disqualifying as a mismatch — evidence never guesses.
+    const expectedBuildId =
+      (evidence.builds ?? []).find((b) => normalizePlatform(b.platform) === platform)?.buildId ?? null;
+    const submittedBuildId = entry?.submittedBuild?.id ?? null;
+    if (!expectedBuildId) {
+      problems.push(`${platform}: evidence has no asserted buildId to bind the submission against`);
+    } else if (!submittedBuildId) {
+      problems.push(
+        `${platform}: submission ${id} carries no submittedBuild.id — cannot prove it shipped build ${expectedBuildId}`,
+      );
+    } else if (submittedBuildId !== expectedBuildId) {
+      problems.push(
+        `${platform}: submission ${id} shipped build ${submittedBuildId}, not the asserted build ${expectedBuildId}`,
+      );
+    }
+    const logsUrl =
+      entry?.logsUrl ??
+      entry?.submissionInfo?.logsUrl ??
+      (Array.isArray(entry?.logFiles) ? (entry.logFiles[0] ?? null) : null);
     const dashboardUrl =
       owner && slug ? `https://expo.dev/accounts/${owner}/projects/${slug}/submissions/${id}` : logsUrl;
-    submissions.push({ platform, id, status, logsUrl });
+    submissions.push({ platform, id, status, submittedBuildId, logsUrl });
     if (dashboardUrl) dashboardUrls[platform] = dashboardUrl;
   }
 
@@ -170,7 +200,9 @@ function main() {
   }
 
   for (const s of submissions) {
-    console.log(`store submission OK: ${s.platform} submission ${s.id} status=${s.status ?? "?"}`);
+    console.log(
+      `store submission OK: ${s.platform} submission ${s.id} status=${s.status ?? "?"} build=${s.submittedBuildId}`,
+    );
   }
   if (process.env.GITHUB_OUTPUT) {
     if (iosSubmissionId) fs.appendFileSync(process.env.GITHUB_OUTPUT, `ios-submission-id=${iosSubmissionId}\n`);

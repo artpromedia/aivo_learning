@@ -22,11 +22,15 @@ image for the pinned SDK (SDK 54 → Xcode 26) — there is deliberately no
 - **iOS**: the App Store Connect API key is **EAS-managed** — an operator
   uploads it once with `eas credentials` (see
   `scripts/ops/setup-ios-credentials.sh`). `eas.json` carries only the two
-  NON-SECRET identifiers, env-substituted at submit time:
-  `ascAppId: "$ASC_APP_ID"` and `appleTeamId: "$APPLE_TEAM_ID"`, exported in
-  `mobile-release.yml` from GitHub **variables** `vars.ASC_APP_ID` /
-  `vars.APPLE_TEAM_ID` (fail-closed preflight when unset). There is no
-  `ascApiKeyPath` / `appleId` and no key material on the runner.
+  NON-SECRET identifiers as placeholders: `ascAppId: "$ASC_APP_ID"` and
+  `appleTeamId: "$APPLE_TEAM_ID"`, exported in `mobile-release.yml` from
+  GitHub **variables** `vars.ASC_APP_ID` / `vars.APPLE_TEAM_ID` (fail-closed
+  preflight when unset). eas-cli does **not** env-evaluate these two fields
+  (its whitelist covers only `serviceAccountKeyPath`/`ascApiKey*`), so the
+  release workflow resolves them into the runner's `eas.json` with
+  `assert-eas-submit-config.mjs --apply` after the build, before `eas
+  submit`. There is no `ascApiKeyPath` / `appleId` and no key material on
+  the runner.
 - **Android**: the Play Console service account JSON lives in the Environment
   secret `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`. The release workflow
   materializes it to `RUNNER_TEMP/play-service-account.json` (0600), exports
@@ -35,7 +39,9 @@ image for the pinned SDK (SDK 54 → Xcode 26) — there is deliberately no
 - `scripts/ci/assert-eas-submit-config.mjs` runs BEFORE the build and fails
   the run if any `$VAR` in the effective submit config is unresolved or any
   `*Path` file is missing — credential problems surface in seconds, not
-  after 40 minutes of build time.
+  after 40 minutes of build time. The submit step re-runs it with `--apply`
+  (after the build, so the uploaded project keeps the pristine `eas.json`)
+  to write the resolved literals for the CLI to consume.
 
 ## Store release flow (`.github/workflows/mobile-release.yml`)
 
@@ -54,15 +60,22 @@ image for the pinned SDK (SDK 54 → Xcode 26) — there is deliberately no
    build number + commit, and `eas submit` consumes the archive server-side
    by build id.
 4. Submission is **by exact build id**: `eas submit --platform <p> --profile
-   <track> --id <buildId> --non-interactive --wait --json`. `--latest` is
-   banned (it can ship a different run's build).
-   `scripts/ci/assert-eas-submission.mjs` then requires a store submission id
-   per platform and appends `iosSubmissionId` / `androidSubmissionId`,
-   dashboard URLs, `ascAppId` and `playTrack` into the evidence
-   (`submitMode: "exact-id"`).
-5. A bounded poll (45 min) confirms each submission reached the
-   store-accepted terminal state (`FINISHED`); `ERRORED`/`CANCELED`/timeout
-   fail closed.
+   <track> --id <buildId> --non-interactive --wait`. `--latest` is banned
+   (it can ship a different run's build), and there is deliberately **no
+   `--json`** — `eas submit` has never had that flag; passing it is an
+   instant nonexistent-flag death (runs 30728559396/30746372442). The
+   workflow tees the CLI's human output into the job log, parses the
+   submission id from the printed submission-details URL, and captures the
+   machine-readable record with `eas submit:view <id> --json` (eas-cli ≥
+   21.5.0 — the workflow pins `eas-version` for exactly this reason).
+   `scripts/ci/assert-eas-submission.mjs` then requires a store submission
+   id per platform, requires the record's `submittedBuild.id` to equal the
+   asserted buildId (exact-id certification from EAS's own ledger), and
+   appends `iosSubmissionId` / `androidSubmissionId`, dashboard URLs,
+   `ascAppId` and `playTrack` into the evidence (`submitMode: "exact-id"`).
+5. A bounded poll (45 min) on `eas submit:view <id> --json` confirms each
+   submission reached the store-accepted terminal state (`FINISHED`);
+   `ERRORED`/`CANCELED`/timeout fail closed.
 6. The `mobile-release-evidence` artifact (400-day retention) is uploaded
    even on red runs.
 

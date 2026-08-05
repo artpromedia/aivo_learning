@@ -3,9 +3,8 @@
  * assert-eas-submit-config.mjs — fail-closed preflight for `eas submit`.
  *
  * Reads eas.json plus the CURRENT process environment and computes the
- * EFFECTIVE submit configuration for a given profile/platform selection —
- * exactly the substitution EAS performs on "$VAR" values. It fails BEFORE
- * any build minutes are spent when:
+ * EFFECTIVE submit configuration for a given profile/platform selection.
+ * It fails BEFORE any build minutes are spent when:
  *
  *   - the submit profile (or a required platform section) is missing,
  *   - an iOS section is empty (non-interactive submission needs at least
@@ -16,9 +15,17 @@
  *   - any *Path field points to a file that does not exist on this runner
  *     (e.g. the Play service-account key was not materialized).
  *
+ * --apply additionally writes the RESOLVED values back into eas.json (the
+ * runner's checkout copy — never committed). This is load-bearing, not
+ * cosmetic: eas-cli env-substitutes ONLY `serviceAccountKeyPath` (Android)
+ * and `ascApiKeyPath`/`ascApiKeyIssuerId`/`ascApiKeyId` (iOS) in submit
+ * profiles (@expo/eas-json `*FieldsToEvaluate`). `ascAppId`/`appleTeamId`
+ * are consumed VERBATIM, so without --apply an iOS submission would target
+ * the literal string "$ASC_APP_ID" at App Store Connect.
+ *
  * Usage:
  *   node assert-eas-submit-config.mjs --profile <production|internal>
- *        [--platform ios|android|all] [--eas-json <path>]
+ *        [--platform ios|android|all] [--eas-json <path>] [--apply]
  *
  * Exit: non-zero on any problem; prints the resolved (non-secret) config.
  * The values involved are identifiers and file paths — never key material.
@@ -26,11 +33,12 @@
 import fs from "node:fs";
 
 function parseArgs(argv) {
-  const out = { profile: null, platform: "all", easJson: "eas.json" };
+  const out = { profile: null, platform: "all", easJson: "eas.json", apply: false };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--profile") out.profile = argv[++i];
     else if (argv[i] === "--platform") out.platform = argv[++i];
     else if (argv[i] === "--eas-json") out.easJson = argv[++i];
+    else if (argv[i] === "--apply") out.apply = true;
   }
   return out;
 }
@@ -133,6 +141,19 @@ function main() {
     process.exit(1);
   }
   process.stdout.write("OK: submit config fully resolved (no unresolved $VARs, all *Path files present).\n");
+
+  if (args.apply) {
+    // eas-cli evaluates only the *FieldsToEvaluate whitelist; every other
+    // "$VAR" (ascAppId, appleTeamId, ...) would reach the store verbatim.
+    // Persist the resolved values so the CLI reads literals.
+    for (const platform of Object.keys(effective)) {
+      eas.submit[args.profile][platform] = effective[platform];
+    }
+    fs.writeFileSync(args.easJson, `${JSON.stringify(eas, null, 2)}\n`);
+    process.stdout.write(
+      `APPLIED: resolved submit.${args.profile} values written to ${args.easJson} (runner copy only).\n`,
+    );
+  }
 }
 
 main();
