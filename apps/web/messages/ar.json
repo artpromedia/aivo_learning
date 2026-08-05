@@ -1516,7 +1516,8 @@
       "play": "اللعب",
       "surfaces": "الأسطح",
       "supports": "أدوات دعمي",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "classwork": "واجباتي الصفية"
     },
     "whyLesson": {
       "chip": "لماذا هذا الدرس؟",
@@ -1544,6 +1545,36 @@
         "askAdultHint": "يمكن لشخص بالغ قريب مساعدتك على الإنهاء، أو إنهاء التركيز من تطبيق AIVO الخاص به."
       },
       "degraded": "توقف مساعد التركيز — درسك لا يزال محميًا."
+    },
+    "classwork": {
+      "title": "واجباتي الصفية",
+      "subtitle": "أعمال فصلي المدرسي في مكان واحد.",
+      "tabsLabel": "مرشحات الواجبات",
+      "tabToday": "اليوم",
+      "tabUpcoming": "قادم",
+      "tabNeedsAttention": "يحتاج انتباهًا",
+      "tabDone": "منجز",
+      "notConnectedTitle": "لا يوجد اتصال بعد",
+      "notConnectedBody": "عندما تربط مدرستي فصلها، ستظهر أعمالي هنا.",
+      "emptyTitle": "لا شيء هنا الآن 🎈",
+      "emptyBody": "ستظهر هنا الواجبات الجديدة من مدرستي.",
+      "trustNote": "يساعدني AIVO على التدرب — لكنني أسلّم عملي في Google Classroom.",
+      "untitled": "واجب صفي",
+      "removedAtSource": "أزاله معلمي — لا شيء يضيع",
+      "checkInSource": "تحقق في {provider}",
+      "back": "العودة إلى واجباتي",
+      "points": "{points} نقطة",
+      "noSourceStatus": "لا يمكن لـ AIVO رؤية حالة التسليم — تحقق في {provider}.",
+      "attachments": "المرفقات",
+      "practiceCta": "تدرّب مع AIVO",
+      "practiceStarting": "جارٍ تجهيز التدريب…",
+      "practiceFailed": "تعذّر بدء التدريب. حاول مرة أخرى بعد قليل.",
+      "openIn": "فتح في {provider}",
+      "linkBrokenTitle": "لم يعمل هذا الرابط",
+      "linkBrokenBody": "يمكنني فتح واجباتي من القائمة.",
+      "wasDueStillOpen": "كان الاستحقاق {day} — لا يزال مفتوحًا",
+      "dueOn": "الاستحقاق {day}",
+      "restrictedAttachment": "مرفق من {provider}"
     }
   },
   "parent": {
@@ -1936,7 +1967,8 @@
         "progress": "التقدم",
         "team": "الفريق",
         "work": "الأعمال",
-        "readiness": "الجاهزية"
+        "readiness": "الجاهزية",
+        "classwork": "الواجبات"
       },
       "team": {
         "empty": "لا يوجد أعضاء في الفريق بعد",
@@ -3063,7 +3095,13 @@
         "SCHEDULED": "يبدأ في {date}",
         "STALE_OR_EXPIRED": "من العام الدراسي الماضي — يحتاج إلى تحديث",
         "NO_MATCH": "لم نتمكن من تأكيد منطقة تعليمية",
-        "FALLBACK": "تعلّم على مستوى الصف ريثما يكتمل ربط المدرسة"
+        "FALLBACK": "تعلّم على مستوى الصف ريثما يكتمل ربط المدرسة",
+        "TEACHER_CURRICULUM": "يتبع خطة الفصل للمعلم {teacher}",
+        "LMS_CONNECTED": "متصل بفصل المدرسة",
+        "LMS_SYNC_STALE": "قد تكون واجبات المدرسة متأخرة",
+        "LMS_PERMISSION_REQUIRED": "اتصال فصل المدرسة يحتاج إلى انتباه",
+        "LMS_NO_MAPPED_COURSES": "متصل — بانتظار ربط الصفوف",
+        "LMS_PARTIAL_SYNC": "قد تكون بعض واجبات المدرسة ناقصة"
       },
       "nowLearning": "يتعلم الآن",
       "sourceLabel": "المصدر",
@@ -3621,6 +3659,18 @@
         "honestTiers": "كل وسم حماية يعكس قدرة حقيقية مُختبرة للجهاز. لا تظهر عبارة «الجهاز مقفل» إلا عندما يتحقق الجهاز نفسه من القفل.",
         "noContentChange": "لا يغيّر Focus أبدًا المعلّمين أو المواد أو دقائق التعلّم أو أي شيء آخر في خطة التعلّم."
       }
+    },
+    "classwork": {
+      "title": "الواجبات الصفية",
+      "subtitle": "أعمال فصل طفلك المدرسي، إلى جانب تدريبه في AIVO.",
+      "notConnectedTitle": "فصل المدرسة غير متصل",
+      "notConnectedBody": "عندما تربط المدرسة فصلها، ستظهر أعمال طفلك هنا.",
+      "updatedAt": "آخر تحديث {when}",
+      "mayBeBehind": "آخر تحديث {when} — قد يكون هذا العرض متأخرًا",
+      "noUpdatesYet": "لم يصل شيء من المدرسة بعد",
+      "emptyTitle": "لا واجبات صفية بعد",
+      "emptyBody": "ستظهر هنا الأعمال المكلَّفة في فصل المدرسة.",
+      "untitled": "واجب صفي"
     }
   },
   "teacher": {
@@ -3635,7 +3685,8 @@
       "settings": "الإعدادات",
       "assignments": "الواجبات",
       "gradebook": "سجل الدرجات",
-      "quizzes": "الاختبارات القصيرة"
+      "quizzes": "الاختبارات القصيرة",
+      "classroomSync": "مزامنة الفصل"
     },
     "assignments": {
       "addCategory": "إضافة فئة",
@@ -4190,6 +4241,67 @@
       "mine": {
         "empty": "لا توجد مناهج بعد — ارفع منهجاً أو اكتب واحداً للبدء."
       }
+    },
+    "classroomSync": {
+      "title": "مزامنة الفصل",
+      "subtitle": "راجع الواجبات المستوردة وواءِمها مع تدريب AIVO.",
+      "disabledTitle": "مزامنة الفصل غير مفعّلة في منطقتك التعليمية",
+      "disabledBody": "اسأل المسؤول عن تفعيلها.",
+      "noCoursesTitle": "لا يوجد فصل متصل بعد",
+      "noCoursesBody": "عندما تربط مدرستك مزوّد الفصل وتربط مقرراتك، ستظهر الواجبات المستوردة هنا. اسأل المسؤول.",
+      "pickCourse": "اختر مقررًا لمراجعة عناصره.",
+      "mappedTo": "مرتبط بـ {name}",
+      "notMapped": "غير مرتبط بصف AIVO بعد",
+      "pendingCount": "{count} بانتظار المراجعة",
+      "inboxLabel": "صندوق مراجعة {name}",
+      "filtersLabel": "تصفية العناصر",
+      "filter": {
+        "pending": "بحاجة لمراجعة",
+        "approved": "معتمد",
+        "supplemental": "تكميلي",
+        "deleted": "أُزيل في المصدر"
+      },
+      "bulkApproveCta": "اعتماد المحدد ({count})",
+      "bulkApproved": "تم اعتماد {count}",
+      "bulkPartial": "اعتُمد {done} · فشل {failed}",
+      "actionFailed": "لم ينجح ذلك — لم يتغير شيء",
+      "allCaughtUp": "أنجزت كل شيء 🎉",
+      "allCaughtUpBody": "لا شيء يحتاج مراجعتك في هذا المرشح.",
+      "selectItem": "تحديد {title}",
+      "removedAtSource": "أُزيل في المصدر",
+      "pickItem": "حدد عنصرًا لعرض تفاصيله.",
+      "points": "{points} نقطة",
+      "syncedAt": "تمت المزامنة {when}",
+      "openIn": "فتح في {provider}",
+      "attachments": "المرفقات",
+      "suggestionTitle": "مواءمة مقترحة",
+      "subject": "المادة",
+      "unit": "الوحدة",
+      "objectives": "الأهداف",
+      "why": "السبب",
+      "reviewed": {
+        "approve": "تم اعتماد المواءمة",
+        "edit": "تم تحديث الربط",
+        "reject": "رُفضت المواءمة",
+        "supplemental": "وُسم كتكميلي",
+        "ignore": "تم تجاهل العنصر",
+        "pin": "مثبّت",
+        "unpin": "أُلغي التثبيت"
+      },
+      "approve": "اعتماد",
+      "editMapping": "تعديل الربط",
+      "supplemental": "تكميلي",
+      "ignore": "تجاهل",
+      "pin": "تثبيت",
+      "unpin": "إلغاء التثبيت",
+      "noSuggestion": "لا اقتراح مواءمة لهذا العنصر بعد.",
+      "learnersTitle": "المتعلمون ({count})",
+      "noSubmissionScope": "الحالة في الفصل",
+      "objectivesHint": "الأهداف (مفصولة بفواصل)",
+      "saveMapping": "حفظ الربط",
+      "cancel": "إلغاء",
+      "openAtSource": "فتح في المصدر",
+      "reviewOnWeb": "راجع المواءمات واعتمدها في تطبيق الويب."
     }
   },
   "marketing": {
@@ -9026,7 +9138,103 @@
       "servicesTitle": "حالة الخدمة",
       "sub": "أعلام الميزات وحالة الخدمة المباشرة.",
       "title": "التكاملات والأعلام",
-      "uptime": "مدّة تشغيل واجهة برمجة التطبيقات"
+      "uptime": "مدّة تشغيل واجهة برمجة التطبيقات",
+      "classroomSync": {
+        "title": "مزامنة الفصل",
+        "subtitle": "اربط مزوّدي الفصول، واربط المقررات، وتحكم فيما تتم مزامنته.",
+        "oauthConnected": "تم توصيل مزوّد الفصل",
+        "oauthError": "لم يكتمل الاتصال — لم يتغير شيء",
+        "connectFailed": "تعذّر بدء الاتصال",
+        "disabledTitle": "مزامنة الفصل غير مفعّلة في منطقتك التعليمية",
+        "disabledBody": "اطلب من ممثل AIVO تفعيلها ثم عد إلى هنا.",
+        "catalogTitle": "مزوّدو الفصول",
+        "catalogSub": "مزامنة تعليمية: مقررات وواجبات ومواد — لا يكتب AIVO أبدًا إلى المزوّد.",
+        "noProviders": "لا يتوفر مزوّدو فصول بعد",
+        "rosterTitle": "القوائم والهوية",
+        "statusConnected": "متصل",
+        "statusNotConnected": "غير متصل",
+        "statusFinishSetup": "متصل — أكمل الإعداد",
+        "statusUnavailable": "غير متاح",
+        "connect": "اتصال",
+        "manage": "إدارة",
+        "comingSoon": "قريبًا",
+        "notLinkedTitle": "أكمل الاتصال أولًا",
+        "notLinkedBody": "لا يوجد اتصال فعّال لهذا المزوّد بعد. اربطه لإدارة المقررات والمزامنة.",
+        "panelLabel": "اتصال {name}",
+        "tabOverview": "نظرة عامة",
+        "tabCourses": "المقررات",
+        "tabPolicy": "السياسة",
+        "tabHistory": "السجل",
+        "tabData": "البيانات",
+        "syncStarted": "بدأت المزامنة",
+        "syncFailed": "لم ينجح ذلك — لم يتغير شيء",
+        "reauthTitle": "إعادة الاتصال مطلوبة",
+        "reauthBody": "انتهى تفويض المزوّد. أعد الاتصال لمنح الوصول مجددًا — إعادة المحاولة وحدها لا تكفي.",
+        "reconnect": "إعادة الاتصال",
+        "retrySync": "إعادة محاولة المزامنة",
+        "tileCourses": "المقررات",
+        "tileMapped": "مرتبطة",
+        "tileItems": "العناصر",
+        "tileBacklog": "بانتظار المراجعة",
+        "lastSuccess": "آخر مزامنة ناجحة:",
+        "neverSynced": "أبدًا",
+        "capabilitiesTitle": "القدرات",
+        "capabilitiesLoading": "جارٍ فحص القدرات…",
+        "capabilitiesNone": "لا معلومات عن القدرات بعد",
+        "searchCourses": "بحث في المقررات",
+        "discoverCourses": "اكتشاف المقررات",
+        "bulkAccept": "قبول {count} من المطابقات المقترحة",
+        "bulkAcceptNone": "لا اقتراحات واضحة للقبول",
+        "discoverStarted": "بدأ اكتشاف المقررات",
+        "bulkAccepted": "قُبل {count} · فشل {failed}",
+        "mappingConfirmed": "تم تأكيد الربط",
+        "mappingIgnored": "تم تجاهل الربط",
+        "noCourses": "لم تُكتشف مقررات بعد",
+        "noCoursesBody": "شغّل الاكتشاف لجلب قائمة مقررات هذا الاتصال.",
+        "openAtSource": "فتح في المصدر",
+        "noSuggestion": "لا اقتراح ربط بعد",
+        "why": "لماذا؟",
+        "pickClass": "اختر صف AIVO",
+        "confirm": "تأكيد",
+        "ignore": "تجاهل",
+        "modeTitle": "ما تتم مزامنته",
+        "modeSub": "اختر أقل قدر من البيانات تحتاجه منطقتك. يمكنك تغييره لاحقًا.",
+        "modeRoster": "القوائم فقط",
+        "modeRosterBody": "يقرأ AIVO قوائم الصفوف والمعلمين فقط. لا واجبات ولا أعمال طلاب.",
+        "modeClasswork": "القوائم + الواجبات",
+        "modeClassworkBody": "يقرأ AIVO أيضًا الواجبات والمواد ليوائم المعلمون التدريب. تبقى تسليمات الطلاب خارج النطاق.",
+        "modeSubmissions": "القوائم + الواجبات + حالة التسليم",
+        "modeSubmissionsBody": "يقرأ AIVO أيضًا ما إذا سُلّم العمل — الحالة فقط، وليس محتوى التسليمات أبدًا.",
+        "reviewTitle": "مراجعة المعلم",
+        "reviewSub": "كيف تتحول المواءمات المقترحة إلى تدريب. يمكن للمعلمين التشدد دائمًا، لا التساهل.",
+        "autoApprove": "الاعتماد التلقائي للمواءمات عالية الثقة",
+        "autoApproveThreshold": "اعتماد تلقائي عند ثقة {pct}% فأكثر",
+        "autoApproveThresholdLabel": "عتبة الثقة للاعتماد التلقائي",
+        "includeArchived": "تضمين المقررات المؤرشفة",
+        "savePolicy": "حفظ السياسة",
+        "policySaved": "تم حفظ السياسة",
+        "policySaveFailed": "تعذّر حفظ السياسة — لم يتغير شيء",
+        "syncNow": "مزامنة الآن",
+        "noRuns": "لا عمليات مزامنة بعد",
+        "runCounts": "تمت مزامنة {synced} · فشل {failed}",
+        "runErrors": "{count} أخطاء",
+        "runRef": "للدعم: التشغيل {id}",
+        "dangerTitle": "حذف البيانات المستوردة",
+        "dangerBody": "يزيل كل المقررات والعناصر والروابط المستوردة من هذا المزوّد. لا يُمس المزوّد نفسه أبدًا. يبقى سجل التدريب لدى المتعلمين.",
+        "deleteData": "حذف البيانات المستوردة…",
+        "deleteTitle": "هل تحذف بيانات هذا الاتصال المستوردة؟",
+        "deleteDesc": "يضع علامة حذف على كل ما استُورد من المزوّد. لا يغيّر شيئًا لدى المزوّد.",
+        "deleteTypeLabel": "اكتب DISCONNECT للتأكيد",
+        "deleteConfirm": "حذف البيانات المستوردة",
+        "deleteAudit": "يُسجَّل هذا الإجراء في سجل التدقيق.",
+        "deleteStarted": "بدأ الحذف",
+        "deleteFailed": "لم يبدأ الحذف — لم يتغير شيء",
+        "impactCourses": "{count} مقررات",
+        "impactItems": "{count} عناصر واجبات",
+        "impactMappings": "{count} روابط مؤكدة",
+        "impactTombstoned": "ستُزال من AIVO",
+        "impactUnlinked": "سيُفك ربطها"
+      }
     },
     "learners": {
       "errorTitle": "تعذّر علينا تحميل المتعلّمين",
@@ -10073,7 +10281,9 @@
       "privacy": "الخصوصية",
       "sectionUtility": "المزيد",
       "brain": "العقل الرئيسي",
-      "badgeLabel": "{label}، {count} جديد"
+      "badgeLabel": "{label}، {count} جديد",
+      "classroomSync": "الفصل",
+      "classwork": "الواجبات"
     },
     "actions": {
       "close": "إغلاق",
@@ -14313,7 +14523,63 @@
     },
     "warehouseBody": "بثّ أحداث التعلم إلى مستودع البيانات لديك عبر Caliper وxAPI، أو استخدم واجهة REST/GraphQL بمفتاح محدّد الصلاحيات.",
     "warehouseTitle": "بثّ مستودع البيانات",
-    "writebackTitle": "الكتابة العكسية لـ SIS / LMS"
+    "writebackTitle": "الكتابة العكسية لـ SIS / LMS",
+    "classroomSync": {
+      "capability": {
+        "COURSE_DISCOVERY": "اكتشاف المقررات",
+        "TOPIC_SYNC": "المواضيع",
+        "CLASSWORK_READ": "الواجبات الصفية",
+        "MATERIAL_READ": "المواد",
+        "SUBMISSION_READ": "حالة التسليم",
+        "CHANGE_NOTIFICATIONS": "تنبيهات التغيير",
+        "SOURCE_LAUNCH_LINK": "روابط فتح الفصل",
+        "SUBMISSION_WRITE": "تسليم الأعمال",
+        "GRADE_WRITEBACK": "إرجاع الدرجات"
+      },
+      "capabilityStatus": {
+        "ACTIVE": "نشط",
+        "NOT_GRANTED": "غير ممنوح",
+        "NOT_SUPPORTED": "غير مدعوم",
+        "DISABLED_BY_POLICY": "معطل بموجب السياسة",
+        "DEGRADED": "متدهور",
+        "REAUTH_REQUIRED": "إعادة الاتصال مطلوبة"
+      },
+      "mapping": {
+        "PENDING": "بحاجة إلى مطابقة",
+        "AUTO_MATCHED": "مطابقة مقترحة",
+        "CONFIRMED": "مؤكد",
+        "CONFLICT": "تعارض",
+        "IGNORED": "متجاهل"
+      },
+      "confidence": {
+        "high": "تطابق عالٍ، {pct}%",
+        "medium": "تطابق متوسط، {pct}%",
+        "low": "تطابق منخفض، {pct}%"
+      },
+      "due": {
+        "on": "الاستحقاق {day}",
+        "past": "كان الاستحقاق {day} — لا يزال مفتوحًا"
+      },
+      "source": {
+        "ASSIGNED": "معيّن",
+        "TURNED_IN": "تم التسليم",
+        "RETURNED": "أُعيد",
+        "RECLAIMED": "غير مسلّم",
+        "NEW": "معيّن",
+        "CREATED": "معيّن"
+      },
+      "practice": {
+        "NOT_STARTED": "التدريب لم يبدأ",
+        "IN_PROGRESS": "التدريب جارٍ",
+        "COMPLETE": "اكتمل التدريب"
+      },
+      "attachment": {
+        "restricted": "مرفق من {provider}",
+        "untitled": "مرفق",
+        "open": "فتح",
+        "openAtSource": "فتح في المصدر"
+      }
+    }
   },
   "progress": {
     "align": {

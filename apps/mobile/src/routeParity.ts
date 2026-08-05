@@ -42,6 +42,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // HomeworkSessionClient). The assignment-SPECIFIC session screen consumes
     // the assignmentId — never the generic intake with the id dropped.
     "homework/[assignmentId]": { mobileScreen: "homework-session", component: "HomeworkSession" },
+    // Classroom Sync (ADR 0044): unified external-classwork feed + item
+    // detail. The item screen consumes the itemId — a specific classwork link
+    // never lands on the generic feed.
+    classwork: { mobileScreen: "classwork", component: "Classwork" },
+    "classwork/[itemId]": { mobileScreen: "classwork-item", component: "ClassworkItem" },
     // Learner quiz list (web /learner/quizzes). The take surface is the GLOBAL
     // /quiz/[id] route (GLOBAL_ROUTE_PARITY below) which the same screen hosts
     // by consuming intent.params.id.
@@ -96,6 +101,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "learners/[learnerId]/gradebook": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "gradebook" },
     // Homework history tab; ?run opens the exact lesson-run when supplied.
     "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "homework", queryKeys: ["run"] },
+    // Classroom Sync (ADR 0044): read-only classwork mirror for the parent.
+    // Own screen (not a LearnerDetail subview) — the read is the dedicated
+    // parent classwork endpoint, and the surface carries no controls.
+    "learners/[learnerId]/classwork": { mobileScreen: "parent-classwork", component: "ParentClasswork" },
     "learners/[learnerId]/iep": { mobileScreen: "iep-review", component: "ParentIepReview" },
     "learners/[learnerId]/progress": { mobileScreen: "progress", component: "GuardianProgress" },
     // Baseline Readiness Center (ADR 0014, board 1d) — parent-only surface;
@@ -147,6 +156,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "": { mobileScreen: "home", component: "TeacherHome" },
     assignments: { mobileScreen: "assignments", component: "TeacherAssignments" },
     calendar: { mobileScreen: "calendar", component: "TeacherCalendar" },
+    // Classroom Sync review surface (ADR 0044): course cards + pending
+    // counts on the phone; the full split-pane alignment inbox is a web
+    // surface (the same reads back both).
+    "classroom-sync": { mobileScreen: "classroom-sync", component: "TeacherClassroomSync" },
     gradebook: { mobileScreen: "gradebook", component: "TeacherGradebook" },
     iep: { mobileScreen: "iep", component: "TeacherIep" },
     "learners/provision": { mobileScreen: "provision", component: "ProvisionLearner" },

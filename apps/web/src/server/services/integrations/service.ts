@@ -96,6 +96,11 @@ export async function getIntegrations(db: Db, actor: Actor): Promise<Integration
       connected: c.connected,
       records: c.records > 0 ? c.records.toLocaleString("en-US") : undefined,
       lastSync: relTime(c.lastSyncAt),
+      // Classroom Sync (ADR 0044): the district console needs the connector id
+      // to join the provider catalog, and the canonical integration-svc
+      // connection uuid to drive /api/classroom-sync/connections/* reads.
+      provider: c.provider,
+      remoteConnectionId: c.remoteConnectionId,
     })),
     writeback: platforms.map((p) => ({
       id: p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: p.name, icon: p.icon, iconBg: p.iconBg,

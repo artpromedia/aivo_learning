@@ -50,6 +50,16 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     deepLink: "/learner/calm",
   },
   {
+    // Classroom Sync (ADR 0044): the unified external-classwork feed. Learner
+    // phone tabs are full (regulation-first), so it lives in the More top
+    // group at priority 1.
+    role: "learner", id: "classwork", route: "/learner/classwork", mobileScreen: "classwork",
+    labelKey: "learner.nav.classwork", nativeLabelKey: "mobile.nav.classwork",
+    icon: "RefreshCcw", nativeIcon: "refresh",
+    learnerScoped: false, priority: 1, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    deepLink: "/learner/classwork",
+  },
+  {
     role: "learner", id: "quizzes", route: "/learner/quizzes", mobileScreen: "quizzes",
     labelKey: "learner.nav.quizzes", nativeLabelKey: "mobile.nav.quizzes",
     icon: "ListChecks", nativeIcon: "notes",
@@ -220,6 +230,16 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     icon: "MessageSquare", nativeIcon: "messages",
     learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: 4,
     deepLink: "/teacher/messages", badgeSource: "messages.unread",
+  },
+  {
+    // Classroom Sync (ADR 0044): imported provider classwork review — course
+    // cards, alignment inbox, per-item learner visibility. More-menu item;
+    // the four teacher phone tabs stay as designed.
+    role: "teacher", id: "classroom-sync", route: "/teacher/classroom-sync", mobileScreen: "classroom-sync",
+    labelKey: "teacher.nav.classroomSync", nativeLabelKey: "mobile.nav.classroomSync",
+    icon: "RefreshCcw", nativeIcon: "refresh",
+    learnerScoped: false, priority: 1, desktopSection: "practice", tablet: "drawer", phoneTab: null,
+    deepLink: "/teacher/classroom-sync",
   },
   {
     role: "teacher", id: "assignments", route: "/teacher/assignments", mobileScreen: "assignments",

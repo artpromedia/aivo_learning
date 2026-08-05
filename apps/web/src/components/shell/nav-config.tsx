@@ -67,7 +67,7 @@ const ICONS: Record<string, LucideIcon> = {
   Home, Users, CalendarClock, CalendarDays, MessageSquare, FileBarChart, BookOpen,
   ShieldCheck, Bell, Settings, ClipboardList, Target, TrendingUp, Lightbulb,
   GraduationCap, NotebookPen, ListChecks, HeartHandshake, Sparkles, Leaf, Star,
-  Gamepad2, LayoutGrid, Lock,
+  Gamepad2, LayoutGrid, Lock, RefreshCcw,
 };
 
 /** The lucide component for a registry destination (Home is the safe default). */
@@ -152,6 +152,10 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.exports", href: "/admin/district/exports", icon: FileDown, roles: ["district_admin"] },
     { key: "admin.nav.sso", href: "/admin/district/sso", icon: KeyRound, roles: ["district_admin"] },
     { key: "admin.nav.scim", href: "/admin/district/scim", icon: RefreshCcw, roles: ["district_admin"] },
+    // ★Classroom Sync (ADR 0044): LMS/classroom provider connections, course
+    // mapping, sync policy + health. Lives in the phone "More" sheet — the
+    // four district phone tabs are named by doc 11 and stay unchanged.
+    { key: "admin.nav.integrations", href: "/admin/district/integrations", icon: RefreshCcw, roles: ["district_admin"] },
     { key: "admin.nav.districtSettings", href: "/admin/district/settings", icon: Settings, roles: ["district_admin"] },
     // School-admin console (scoped to the caller's school by the backend).
     // Items shared by school_admin + sped_lead surface the SPED workspace too;

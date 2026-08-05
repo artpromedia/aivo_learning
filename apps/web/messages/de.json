@@ -1516,7 +1516,8 @@
       "play": "Spielen",
       "surfaces": "Oberflächen",
       "supports": "Meine Hilfen",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "classwork": "Meine Aufgaben"
     },
     "whyLesson": {
       "chip": "Warum diese Lektion?",
@@ -1544,6 +1545,36 @@
         "askAdultHint": "Ein Erwachsener in der Nähe kann dir beim Fertigwerden helfen oder Focus in seiner eigenen AIVO-App beenden."
       },
       "degraded": "Der Focus-Helfer hat sich ausgeschaltet — deine Lektion ist weiterhin geschützt."
+    },
+    "classwork": {
+      "title": "Meine Aufgaben",
+      "subtitle": "Aufgaben aus meinem Klassenzimmer, an einem Ort.",
+      "tabsLabel": "Aufgabenfilter",
+      "tabToday": "Heute",
+      "tabUpcoming": "Demnächst",
+      "tabNeedsAttention": "Braucht Aufmerksamkeit",
+      "tabDone": "Erledigt",
+      "notConnectedTitle": "Noch nichts verbunden",
+      "notConnectedBody": "Sobald meine Schule ihr Klassenzimmer verbindet, erscheinen meine Aufgaben hier.",
+      "emptyTitle": "Gerade nichts hier 🎈",
+      "emptyBody": "Neue Aufgaben meiner Schule erscheinen hier.",
+      "trustNote": "AIVO hilft mir beim Üben — abgeben tue ich es weiter in Google Classroom.",
+      "untitled": "Aufgabe",
+      "removedAtSource": "von der Lehrkraft entfernt — nichts geht verloren",
+      "checkInSource": "In {provider} nachsehen",
+      "back": "Zurück zu meinen Aufgaben",
+      "points": "{points} Punkte",
+      "noSourceStatus": "AIVO sieht den Abgabestatus nicht — sieh in {provider} nach.",
+      "attachments": "Anhänge",
+      "practiceCta": "Mit AIVO üben",
+      "practiceStarting": "Übung wird vorbereitet …",
+      "practiceFailed": "Die Übung konnte nicht starten. Versuch es gleich noch einmal.",
+      "openIn": "In {provider} öffnen",
+      "linkBrokenTitle": "Der Link hat nicht funktioniert",
+      "linkBrokenBody": "Ich kann meine Aufgaben stattdessen aus der Liste öffnen.",
+      "wasDueStillOpen": "war fällig {day} — noch offen",
+      "dueOn": "Fällig {day}",
+      "restrictedAttachment": "Anhang aus {provider}"
     }
   },
   "parent": {
@@ -1936,7 +1967,8 @@
         "progress": "Fortschritt",
         "team": "Team",
         "work": "Arbeiten",
-        "readiness": "Bereitschaft"
+        "readiness": "Bereitschaft",
+        "classwork": "Aufgaben"
       },
       "team": {
         "empty": "Noch keine Teammitglieder",
@@ -3063,7 +3095,13 @@
         "SCHEDULED": "Beginnt am {date}",
         "STALE_OR_EXPIRED": "Aus dem letzten Schuljahr — braucht eine Aktualisierung",
         "NO_MATCH": "Wir konnten keinen Bezirk bestätigen",
-        "FALLBACK": "Lernen auf Klassenstufen-Basis, während die Schulverbindung abgeschlossen wird"
+        "FALLBACK": "Lernen auf Klassenstufen-Basis, während die Schulverbindung abgeschlossen wird",
+        "TEACHER_CURRICULUM": "Folgt dem Klassenplan von {teacher}",
+        "LMS_CONNECTED": "Mit dem Klassenzimmer der Schule verbunden",
+        "LMS_SYNC_STALE": "Schulaufgaben sind evtl. nicht aktuell",
+        "LMS_PERMISSION_REQUIRED": "Die Verbindung zum Klassenzimmer braucht Aufmerksamkeit",
+        "LMS_NO_MAPPED_COURSES": "Verbunden — Klassen müssen noch verknüpft werden",
+        "LMS_PARTIAL_SYNC": "Einige Schulaufgaben fehlen evtl."
       },
       "nowLearning": "Lernt gerade",
       "sourceLabel": "Quelle",
@@ -3621,6 +3659,18 @@
         "honestTiers": "Jedes Schutz-Label spiegelt eine echte, getestete Gerätefähigkeit wider. „Gerät gesperrt“ erscheint nur, wenn das Gerät selbst die Sperre verifiziert hat.",
         "noContentChange": "Focus ändert nie Tutoren, Fächer, Lernminuten oder irgendetwas anderes am Lernplan."
       }
+    },
+    "classwork": {
+      "title": "Aufgaben",
+      "subtitle": "Aufgaben aus dem Klassenzimmer Ihres Kindes, zusammen mit der AIVO-Übung.",
+      "notConnectedTitle": "Das Klassenzimmer der Schule ist nicht verbunden",
+      "notConnectedBody": "Sobald die Schule ihr Klassenzimmer verbindet, erscheinen die Aufgaben Ihres Kindes hier.",
+      "updatedAt": "Aktualisiert {when}",
+      "mayBeBehind": "Aktualisiert {when} — diese Ansicht kann veraltet sein",
+      "noUpdatesYet": "Von der Schule ist noch nichts angekommen",
+      "emptyTitle": "Noch keine Aufgaben",
+      "emptyBody": "Im Klassenzimmer verteilte Aufgaben erscheinen hier.",
+      "untitled": "Aufgabe"
     }
   },
   "teacher": {
@@ -3635,7 +3685,8 @@
       "settings": "Einstellungen",
       "assignments": "Aufgaben",
       "gradebook": "Notenbuch",
-      "quizzes": "Quizze"
+      "quizzes": "Quizze",
+      "classroomSync": "Klassen-Sync"
     },
     "assignments": {
       "addCategory": "Kategorie hinzufügen",
@@ -4190,6 +4241,67 @@
       "mine": {
         "empty": "Noch keine Lehrpläne — laden Sie einen hoch oder schreiben Sie einen, um loszulegen."
       }
+    },
+    "classroomSync": {
+      "title": "Klassen-Sync",
+      "subtitle": "Importierte Aufgaben prüfen und AIVO-Übungen zuordnen.",
+      "disabledTitle": "Klassen-Sync ist für Ihren Bezirk nicht aktiviert",
+      "disabledBody": "Fragen Sie Ihre Verwaltung nach der Aktivierung.",
+      "noCoursesTitle": "Noch kein Klassenzimmer verbunden",
+      "noCoursesBody": "Sobald Ihre Schule einen Anbieter verbindet und Ihre Kurse zuordnet, erscheinen importierte Aufgaben hier. Fragen Sie Ihre Verwaltung.",
+      "pickCourse": "Wählen Sie einen Kurs, um seine Einträge zu prüfen.",
+      "mappedTo": "Zugeordnet zu {name}",
+      "notMapped": "Noch keiner AIVO-Klasse zugeordnet",
+      "pendingCount": "{count} zu prüfen",
+      "inboxLabel": "Prüf-Eingang für {name}",
+      "filtersLabel": "Einträge filtern",
+      "filter": {
+        "pending": "Zu prüfen",
+        "approved": "Freigegeben",
+        "supplemental": "Ergänzend",
+        "deleted": "An der Quelle entfernt"
+      },
+      "bulkApproveCta": "Auswahl freigeben ({count})",
+      "bulkApproved": "{count} freigegeben",
+      "bulkPartial": "{done} freigegeben · {failed} fehlgeschlagen",
+      "actionFailed": "Das hat nicht geklappt — nichts wurde geändert",
+      "allCaughtUp": "Alles erledigt 🎉",
+      "allCaughtUpBody": "In diesem Filter ist nichts zu prüfen.",
+      "selectItem": "{title} auswählen",
+      "removedAtSource": "An der Quelle entfernt",
+      "pickItem": "Wählen Sie einen Eintrag, um Details zu sehen.",
+      "points": "{points} Pkt.",
+      "syncedAt": "synchronisiert {when}",
+      "openIn": "In {provider} öffnen",
+      "attachments": "Anhänge",
+      "suggestionTitle": "Vorgeschlagene Zuordnung",
+      "subject": "Fach",
+      "unit": "Einheit",
+      "objectives": "Lernziele",
+      "why": "Warum",
+      "reviewed": {
+        "approve": "Zuordnung freigegeben",
+        "edit": "Zuordnung aktualisiert",
+        "reject": "Zuordnung abgelehnt",
+        "supplemental": "Als ergänzend markiert",
+        "ignore": "Eintrag ignoriert",
+        "pin": "Angeheftet",
+        "unpin": "Losgelöst"
+      },
+      "approve": "Freigeben",
+      "editMapping": "Zuordnung bearbeiten",
+      "supplemental": "Ergänzend",
+      "ignore": "Ignorieren",
+      "pin": "Anheften",
+      "unpin": "Lösen",
+      "noSuggestion": "Für diesen Eintrag gibt es noch keinen Zuordnungsvorschlag.",
+      "learnersTitle": "Lernende ({count})",
+      "noSubmissionScope": "Der Status liegt im Klassenzimmer",
+      "objectivesHint": "Lernziele (durch Kommas getrennt)",
+      "saveMapping": "Zuordnung speichern",
+      "cancel": "Abbrechen",
+      "openAtSource": "Im Original öffnen",
+      "reviewOnWeb": "Zuordnungen prüfen und freigeben Sie in der Web-App."
     }
   },
   "marketing": {
@@ -9026,7 +9138,103 @@
       "servicesTitle": "Dienststatus",
       "sub": "Feature-Flags und Live-Dienststatus.",
       "title": "Integrationen & Flags",
-      "uptime": "API-Verfügbarkeit"
+      "uptime": "API-Verfügbarkeit",
+      "classroomSync": {
+        "title": "Klassen-Sync",
+        "subtitle": "Anbieter verbinden, Kurse zuordnen und steuern, was synchronisiert wird.",
+        "oauthConnected": "Anbieter verbunden",
+        "oauthError": "Die Verbindung wurde nicht abgeschlossen — nichts wurde geändert",
+        "connectFailed": "Die Verbindung konnte nicht gestartet werden",
+        "disabledTitle": "Klassen-Sync ist für Ihren Bezirk nicht aktiviert",
+        "disabledBody": "Bitten Sie Ihren AIVO-Ansprechpartner um Aktivierung und kommen Sie dann hierher zurück.",
+        "catalogTitle": "Klassenzimmer-Anbieter",
+        "catalogSub": "Unterrichts-Sync: Kurse, Aufgaben, Materialien — AIVO schreibt nie zum Anbieter zurück.",
+        "noProviders": "Noch keine Anbieter verfügbar",
+        "rosterTitle": "Roster & Identität",
+        "statusConnected": "Verbunden",
+        "statusNotConnected": "Nicht verbunden",
+        "statusFinishSetup": "Verbunden — Einrichtung abschließen",
+        "statusUnavailable": "Nicht verfügbar",
+        "connect": "Verbinden",
+        "manage": "Verwalten",
+        "comingSoon": "Demnächst",
+        "notLinkedTitle": "Zuerst die Verbindung abschließen",
+        "notLinkedBody": "Dieser Anbieter hat noch keine aktive Verbindung. Verbinden Sie ihn, um Kurse und Sync zu verwalten.",
+        "panelLabel": "{name}-Verbindung",
+        "tabOverview": "Übersicht",
+        "tabCourses": "Kurse",
+        "tabPolicy": "Richtlinie",
+        "tabHistory": "Verlauf",
+        "tabData": "Daten",
+        "syncStarted": "Synchronisierung gestartet",
+        "syncFailed": "Das hat nicht geklappt — nichts wurde geändert",
+        "reauthTitle": "Neuverbindung nötig",
+        "reauthBody": "Die Autorisierung des Anbieters ist abgelaufen. Verbinden Sie neu — ein bloßer Wiederholungsversuch reicht nicht.",
+        "reconnect": "Neu verbinden",
+        "retrySync": "Sync wiederholen",
+        "tileCourses": "Kurse",
+        "tileMapped": "Zugeordnet",
+        "tileItems": "Einträge",
+        "tileBacklog": "Prüfstau",
+        "lastSuccess": "Letzte erfolgreiche Synchronisierung:",
+        "neverSynced": "nie",
+        "capabilitiesTitle": "Funktionen",
+        "capabilitiesLoading": "Funktionen werden geprüft …",
+        "capabilitiesNone": "Noch keine Funktionsinformationen",
+        "searchCourses": "Kurse suchen",
+        "discoverCourses": "Kurse erkennen",
+        "bulkAccept": "{count} Vorschläge übernehmen",
+        "bulkAcceptNone": "Keine eindeutigen Vorschläge zum Übernehmen",
+        "discoverStarted": "Kurserkennung gestartet",
+        "bulkAccepted": "{count} übernommen · {failed} fehlgeschlagen",
+        "mappingConfirmed": "Zuordnung bestätigt",
+        "mappingIgnored": "Zuordnung ignoriert",
+        "noCourses": "Noch keine Kurse erkannt",
+        "noCoursesBody": "Starten Sie die Erkennung, um die Kursliste dieser Verbindung zu laden.",
+        "openAtSource": "Im Original öffnen",
+        "noSuggestion": "Noch kein Zuordnungsvorschlag",
+        "why": "Warum?",
+        "pickClass": "AIVO-Klasse wählen",
+        "confirm": "Bestätigen",
+        "ignore": "Ignorieren",
+        "modeTitle": "Was synchronisiert wird",
+        "modeSub": "Wählen Sie so wenig Daten wie nötig. Sie können das später ändern.",
+        "modeRoster": "Nur Roster",
+        "modeRosterBody": "AIVO liest Klassenlisten und Lehrkräfte. Keine Aufgaben, keine Schülerarbeiten.",
+        "modeClasswork": "Roster + Aufgaben",
+        "modeClassworkBody": "AIVO liest zusätzlich Aufgaben und Materialien, damit Lehrkräfte Übungen zuordnen können. Schülerabgaben bleiben außen vor.",
+        "modeSubmissions": "Roster + Aufgaben + Abgabestatus",
+        "modeSubmissionsBody": "AIVO liest zusätzlich, ob Arbeiten abgegeben wurden — nur den Status, nie den Inhalt.",
+        "reviewTitle": "Lehrkraft-Review",
+        "reviewSub": "Wie Vorschläge zu Übungen werden. Lehrkräfte dürfen strenger sein, nie lockerer.",
+        "autoApprove": "Zuordnungen mit hoher Konfidenz automatisch freigeben",
+        "autoApproveThreshold": "Auto-Freigabe ab {pct}% Konfidenz",
+        "autoApproveThresholdLabel": "Konfidenzschwelle für Auto-Freigabe",
+        "includeArchived": "Archivierte Kurse einbeziehen",
+        "savePolicy": "Richtlinie speichern",
+        "policySaved": "Richtlinie gespeichert",
+        "policySaveFailed": "Die Richtlinie konnte nicht gespeichert werden — nichts wurde geändert",
+        "syncNow": "Jetzt synchronisieren",
+        "noRuns": "Noch keine Sync-Läufe",
+        "runCounts": "{synced} synchronisiert · {failed} fehlgeschlagen",
+        "runErrors": "{count} Fehler",
+        "runRef": "Für den Support: Lauf {id}",
+        "dangerTitle": "Importierte Daten löschen",
+        "dangerBody": "Entfernt alle importierten Kurse, Einträge und Zuordnungen dieses Anbieters. Der Anbieter selbst bleibt unberührt. Der Übungsverlauf bleibt bei den Lernenden.",
+        "deleteData": "Importierte Daten löschen …",
+        "deleteTitle": "Importierte Daten dieser Verbindung löschen?",
+        "deleteDesc": "Alles Importierte wird als gelöscht markiert. Beim Anbieter ändert sich nichts.",
+        "deleteTypeLabel": "Geben Sie DISCONNECT ein, um zu bestätigen",
+        "deleteConfirm": "Importierte Daten löschen",
+        "deleteAudit": "Diese Aktion wird im Audit-Log festgehalten.",
+        "deleteStarted": "Löschung gestartet",
+        "deleteFailed": "Die Löschung startete nicht — nichts wurde geändert",
+        "impactCourses": "{count} Kurse",
+        "impactItems": "{count} Aufgaben-Einträge",
+        "impactMappings": "{count} bestätigte Zuordnungen",
+        "impactTombstoned": "werden aus AIVO entfernt",
+        "impactUnlinked": "werden getrennt"
+      }
     },
     "learners": {
       "errorTitle": "Lernende konnten nicht geladen werden",
@@ -10073,7 +10281,9 @@
       "privacy": "Datenschutz",
       "sectionUtility": "Mehr",
       "brain": "Hauptgehirn",
-      "badgeLabel": "{label}, {count} neue"
+      "badgeLabel": "{label}, {count} neue",
+      "classroomSync": "Klasse",
+      "classwork": "Aufgaben"
     },
     "actions": {
       "close": "Schließen",
@@ -14313,7 +14523,63 @@
     },
     "warehouseBody": "Streamen Sie Lernereignisse über Caliper & xAPI in Ihr Warehouse oder rufen Sie die REST-/GraphQL-API mit einem eingeschränkten Schlüssel ab.",
     "warehouseTitle": "Data-Warehouse-Streaming",
-    "writebackTitle": "SIS-/LMS-Rückschreibung"
+    "writebackTitle": "SIS-/LMS-Rückschreibung",
+    "classroomSync": {
+      "capability": {
+        "COURSE_DISCOVERY": "Kurserkennung",
+        "TOPIC_SYNC": "Themen",
+        "CLASSWORK_READ": "Aufgaben",
+        "MATERIAL_READ": "Materialien",
+        "SUBMISSION_READ": "Abgabestatus",
+        "CHANGE_NOTIFICATIONS": "Änderungshinweise",
+        "SOURCE_LAUNCH_LINK": "Links zum Klassenzimmer",
+        "SUBMISSION_WRITE": "Abgeben von Arbeiten",
+        "GRADE_WRITEBACK": "Notenrückgabe"
+      },
+      "capabilityStatus": {
+        "ACTIVE": "Aktiv",
+        "NOT_GRANTED": "Nicht erteilt",
+        "NOT_SUPPORTED": "Nicht unterstützt",
+        "DISABLED_BY_POLICY": "Per Richtlinie aus",
+        "DEGRADED": "Eingeschränkt",
+        "REAUTH_REQUIRED": "Neu verbinden nötig"
+      },
+      "mapping": {
+        "PENDING": "Zuordnung offen",
+        "AUTO_MATCHED": "Vorgeschlagene Zuordnung",
+        "CONFIRMED": "Bestätigt",
+        "CONFLICT": "Konflikt",
+        "IGNORED": "Ignoriert"
+      },
+      "confidence": {
+        "high": "Hohe Übereinstimmung, {pct}%",
+        "medium": "Mittlere Übereinstimmung, {pct}%",
+        "low": "Geringe Übereinstimmung, {pct}%"
+      },
+      "due": {
+        "on": "Fällig {day}",
+        "past": "war fällig {day} — noch offen"
+      },
+      "source": {
+        "ASSIGNED": "Zugewiesen",
+        "TURNED_IN": "Abgegeben",
+        "RETURNED": "Zurückgegeben",
+        "RECLAIMED": "Nicht abgegeben",
+        "NEW": "Zugewiesen",
+        "CREATED": "Zugewiesen"
+      },
+      "practice": {
+        "NOT_STARTED": "Übung nicht begonnen",
+        "IN_PROGRESS": "Übung läuft",
+        "COMPLETE": "Übung abgeschlossen"
+      },
+      "attachment": {
+        "restricted": "Anhang aus {provider}",
+        "untitled": "Anhang",
+        "open": "Öffnen",
+        "openAtSource": "Im Original öffnen"
+      }
+    }
   },
   "progress": {
     "align": {

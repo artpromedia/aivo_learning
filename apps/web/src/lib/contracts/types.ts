@@ -1201,6 +1201,10 @@ export interface EnterpriseKpi { label: string; value: string; note: string; col
 export interface RosterConnection {
   id: ID; name: string; mark: string; brand: string; detail: string;
   connected: boolean; records?: string; lastSync?: string;
+  /** Connector id (e.g. "google_classroom") — keys the Classroom Sync provider catalog. */
+  provider?: string;
+  /** Canonical integration-svc connection uuid — the id every /api/classroom-sync/connections/* route takes. */
+  remoteConnectionId?: string | null;
 }
 export interface WritebackConnector {
   id: ID; name: string; icon: string; iconBg: string; detail: string;

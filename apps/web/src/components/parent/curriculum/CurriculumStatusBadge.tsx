@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * GEN-ED Curriculum Alignment (ADR 0013) — the 10-state per-subject status
- * badge for the parent Curriculum hub. The state itself is computed
+ * GEN-ED Curriculum Alignment (ADR 0013) + Classroom Sync (ADR 0044) — the
+ * 16-state per-subject status badge for the parent Curriculum hub. The state itself is computed
  * server-side (family-svc curriculum-hub); this component only maps a
  * persisted state string to a tone + label. Status is NEVER color-only:
  * every badge renders the leading dot AND the text label.
@@ -27,6 +27,14 @@ export const CURRICULUM_STATES = [
   "STALE_OR_EXPIRED",
   "NO_MATCH",
   "FALLBACK",
+  // Classroom Sync (ADR 0044) — teacher-authored plans and LMS-fed pacing.
+  // Parent-facing labels stay jargon-free (no "sync/OAuth/scope" words).
+  "TEACHER_CURRICULUM",
+  "LMS_CONNECTED",
+  "LMS_SYNC_STALE",
+  "LMS_PERMISSION_REQUIRED",
+  "LMS_NO_MAPPED_COURSES",
+  "LMS_PARTIAL_SYNC",
 ] as const;
 export type CurriculumState = (typeof CURRICULUM_STATES)[number];
 
@@ -41,6 +49,12 @@ const TONES: Record<CurriculumState, BadgeTone> = {
   STALE_OR_EXPIRED: "error",
   NO_MATCH: "neutral",
   FALLBACK: "neutral",
+  TEACHER_CURRICULUM: "info",
+  LMS_CONNECTED: "teal",
+  LMS_SYNC_STALE: "warning",
+  LMS_PERMISSION_REQUIRED: "warning",
+  LMS_NO_MAPPED_COURSES: "neutral",
+  LMS_PARTIAL_SYNC: "warning",
 };
 
 export interface CurriculumStatusValues {

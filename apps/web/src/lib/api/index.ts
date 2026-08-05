@@ -42,6 +42,9 @@ import type {
   TeamRole,
 } from "../brain-clone";
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
+// Classroom Sync (ADR 0044) — split module, re-exported so both `api.*`
+// callers and direct module imports (the admin-scim pattern) work.
+export * from "./classroom-sync";
 export type {
   MainBrainFinding, FindingsReport, FindingType, MasteryEvidenceRow, BrainTask, TaskCenter,
   DistrictAdaptiveDaily, DistrictAdaptiveRow,

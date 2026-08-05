@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * CurriculumStatusBadge — invariant coverage:
- *   1. every one of the 10 curriculum states renders BOTH a non-color dot
+ *   1. every one of the 16 curriculum states renders BOTH a non-color dot
  *      and a text label (status is never color-only, WCAG 1.4.1)
  *   2. STANDARDS_ALIGNED always renders the "School pacing is not
  *      connected." disclaimer sentence (design invariant 2 — a standards
@@ -71,9 +71,11 @@ afterEach(() => {
   root = null;
 });
 
-describe("CurriculumStatusBadge (10-state truth model)", () => {
-  it("covers exactly the 10 server states", () => {
-    expect(CURRICULUM_STATES).toHaveLength(10);
+describe("CurriculumStatusBadge (16-state truth model)", () => {
+  it("covers exactly the 16 server states", () => {
+    // 10 original ADR-0013 states + 6 Classroom Sync (ADR 0044) states
+    // (TEACHER_CURRICULUM + the 5 LMS_* connection states).
+    expect(CURRICULUM_STATES).toHaveLength(16);
     const stateKeys = Object.keys(
       (en as Record<string, any>).parent.curriculum.states,
     ).filter((k) => !k.endsWith("_disclaimer"));

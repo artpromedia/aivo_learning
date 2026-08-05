@@ -1516,7 +1516,8 @@
       "play": "놀이",
       "surfaces": "화면",
       "supports": "나의 지원",
-      "settings": "설정"
+      "settings": "설정",
+      "classwork": "내 수업 과제"
     },
     "whyLesson": {
       "chip": "왜 이 수업일까?",
@@ -1544,6 +1545,36 @@
         "askAdultHint": "가까이 있는 어른이 끝내는 걸 도와주거나, 어른의 AIVO 앱에서 포커스를 끝낼 수 있어요."
       },
       "degraded": "포커스 도우미가 꺼졌어요 — 수업은 여전히 보호되고 있어요."
+    },
+    "classwork": {
+      "title": "내 수업 과제",
+      "subtitle": "우리 학교 교실의 과제를 한곳에서 봐요.",
+      "tabsLabel": "과제 필터",
+      "tabToday": "오늘",
+      "tabUpcoming": "예정",
+      "tabNeedsAttention": "확인 필요",
+      "tabDone": "완료",
+      "notConnectedTitle": "아직 연결된 것이 없어요",
+      "notConnectedBody": "학교가 교실을 연결하면 내 과제가 여기에 보여요.",
+      "emptyTitle": "지금은 아무것도 없어요 🎈",
+      "emptyBody": "학교의 새 과제가 여기에 표시돼요.",
+      "trustNote": "AIVO는 연습을 도와줘요 — 제출은 Google Classroom에서 해요.",
+      "untitled": "수업 과제",
+      "removedAtSource": "선생님이 삭제했어요 — 아무것도 사라지지 않아요",
+      "checkInSource": "{provider}에서 확인",
+      "back": "내 수업 과제로 돌아가기",
+      "points": "{points}점",
+      "noSourceStatus": "AIVO는 제출 상태를 볼 수 없어요 — {provider}에서 확인하세요.",
+      "attachments": "첨부파일",
+      "practiceCta": "AIVO로 연습하기",
+      "practiceStarting": "연습 준비 중…",
+      "practiceFailed": "연습을 시작하지 못했어요. 잠시 후 다시 시도하세요.",
+      "openIn": "{provider}에서 열기",
+      "linkBrokenTitle": "링크가 작동하지 않았어요",
+      "linkBrokenBody": "목록에서 과제를 열 수 있어요.",
+      "wasDueStillOpen": "{day} 마감이었어요 — 아직 열려 있어요",
+      "dueOn": "{day} 마감",
+      "restrictedAttachment": "{provider}의 첨부파일"
     }
   },
   "parent": {
@@ -1936,7 +1967,8 @@
         "progress": "진행 상황",
         "team": "팀",
         "work": "작업",
-        "readiness": "준비 상태"
+        "readiness": "준비 상태",
+        "classwork": "수업 과제"
       },
       "team": {
         "empty": "아직 팀원이 없습니다",
@@ -3063,7 +3095,13 @@
         "SCHEDULED": "{date}에 시작해요",
         "STALE_OR_EXPIRED": "지난 학년도의 자료예요 — 업데이트가 필요해요",
         "NO_MATCH": "교육구를 확인하지 못했어요",
-        "FALLBACK": "학교 연결이 완료될 때까지 학년 수준 학습을 진행해요"
+        "FALLBACK": "학교 연결이 완료될 때까지 학년 수준 학습을 진행해요",
+        "TEACHER_CURRICULUM": "{teacher} 선생님의 수업 계획을 따르는 중",
+        "LMS_CONNECTED": "학교 교실과 연결됨",
+        "LMS_SYNC_STALE": "학교 과제 정보가 최신이 아닐 수 있어요",
+        "LMS_PERMISSION_REQUIRED": "학교 교실 연결에 확인이 필요해요",
+        "LMS_NO_MAPPED_COURSES": "연결됨 — 학급 연결 대기 중",
+        "LMS_PARTIAL_SYNC": "학교 과제 일부가 누락되었을 수 있어요"
       },
       "nowLearning": "지금 배우는 중",
       "sourceLabel": "출처",
@@ -3621,6 +3659,18 @@
         "honestTiers": "모든 보호 라벨은 실제로 테스트된 기기 기능을 반영합니다. \"기기 잠김\"은 기기 스스로 잠금을 검증했을 때만 표시됩니다.",
         "noContentChange": "Focus는 튜터, 과목, 학습 시간 등 학습 플랜의 어떤 것도 절대 바꾸지 않습니다."
       }
+    },
+    "classwork": {
+      "title": "수업 과제",
+      "subtitle": "자녀 학교 교실의 과제와 AIVO 연습을 함께 보여줍니다.",
+      "notConnectedTitle": "학교 교실이 연결되어 있지 않아요",
+      "notConnectedBody": "학교가 교실을 연결하면 자녀의 과제가 여기에 표시됩니다.",
+      "updatedAt": "{when} 업데이트됨",
+      "mayBeBehind": "{when} 업데이트됨 — 최신이 아닐 수 있어요",
+      "noUpdatesYet": "아직 학교에서 온 내용이 없어요",
+      "emptyTitle": "아직 수업 과제가 없어요",
+      "emptyBody": "학교 교실에서 배정된 과제가 여기에 표시됩니다.",
+      "untitled": "수업 과제"
     }
   },
   "teacher": {
@@ -3635,7 +3685,8 @@
       "settings": "설정",
       "assignments": "과제",
       "gradebook": "성적부",
-      "quizzes": "퀴즈"
+      "quizzes": "퀴즈",
+      "classroomSync": "클래스 동기화"
     },
     "assignments": {
       "addCategory": "카테고리 추가",
@@ -4190,6 +4241,67 @@
       "mine": {
         "empty": "아직 커리큘럼이 없습니다 — 업로드하거나 직접 작성해 시작해 보세요."
       }
+    },
+    "classroomSync": {
+      "title": "클래스 동기화",
+      "subtitle": "가져온 수업 과제를 검토하고 AIVO 연습에 맞춰 정렬하세요.",
+      "disabledTitle": "소속 교육구에서 클래스 동기화가 활성화되어 있지 않습니다",
+      "disabledBody": "활성화는 관리자에게 문의하세요.",
+      "noCoursesTitle": "아직 연결된 교실이 없습니다",
+      "noCoursesBody": "학교가 교실 서비스를 연결하고 과목을 매핑하면 가져온 과제가 여기에 표시됩니다. 관리자에게 문의하세요.",
+      "pickCourse": "과목을 선택해 항목을 검토하세요.",
+      "mappedTo": "{name}에 매핑됨",
+      "notMapped": "아직 AIVO 학급에 매핑되지 않음",
+      "pendingCount": "검토할 항목 {count}개",
+      "inboxLabel": "{name} 검토함",
+      "filtersLabel": "항목 필터",
+      "filter": {
+        "pending": "검토 필요",
+        "approved": "승인됨",
+        "supplemental": "보충",
+        "deleted": "원본에서 삭제됨"
+      },
+      "bulkApproveCta": "선택 항목 승인({count})",
+      "bulkApproved": "{count}개 승인됨",
+      "bulkPartial": "{done}개 승인 · {failed}개 실패",
+      "actionFailed": "실패했습니다 — 변경된 것은 없습니다",
+      "allCaughtUp": "모두 확인했어요 🎉",
+      "allCaughtUpBody": "이 필터에는 검토할 항목이 없습니다.",
+      "selectItem": "{title} 선택",
+      "removedAtSource": "원본에서 삭제됨",
+      "pickItem": "항목을 선택하면 세부 정보가 표시됩니다.",
+      "points": "{points}점",
+      "syncedAt": "{when} 동기화됨",
+      "openIn": "{provider}에서 열기",
+      "attachments": "첨부파일",
+      "suggestionTitle": "추천 정렬",
+      "subject": "과목",
+      "unit": "단원",
+      "objectives": "학습 목표",
+      "why": "이유",
+      "reviewed": {
+        "approve": "정렬이 승인되었습니다",
+        "edit": "매핑이 업데이트되었습니다",
+        "reject": "정렬이 거부되었습니다",
+        "supplemental": "보충으로 표시됨",
+        "ignore": "항목이 무시되었습니다",
+        "pin": "고정됨",
+        "unpin": "고정 해제됨"
+      },
+      "approve": "승인",
+      "editMapping": "매핑 수정",
+      "supplemental": "보충",
+      "ignore": "무시",
+      "pin": "고정",
+      "unpin": "고정 해제",
+      "noSuggestion": "이 항목에 대한 정렬 제안이 아직 없습니다.",
+      "learnersTitle": "학습자({count})",
+      "noSubmissionScope": "상태는 교실에 있습니다",
+      "objectivesHint": "학습 목표(쉼표로 구분)",
+      "saveMapping": "매핑 저장",
+      "cancel": "취소",
+      "openAtSource": "원본에서 열기",
+      "reviewOnWeb": "정렬 검토와 승인은 웹 앱에서 하세요."
     }
   },
   "marketing": {
@@ -9026,7 +9138,103 @@
       "servicesTitle": "서비스 상태",
       "sub": "기능 플래그 및 실시간 서비스 상태입니다.",
       "title": "통합 및 플래그",
-      "uptime": "API 가동 시간"
+      "uptime": "API 가동 시간",
+      "classroomSync": {
+        "title": "클래스 동기화",
+        "subtitle": "교실 서비스를 연결하고 과목을 매핑하며 동기화 범위를 관리하세요.",
+        "oauthConnected": "교실 서비스가 연결되었습니다",
+        "oauthError": "연결이 완료되지 않았습니다 — 변경된 것은 없습니다",
+        "connectFailed": "연결을 시작할 수 없습니다",
+        "disabledTitle": "소속 교육구에서 클래스 동기화가 활성화되어 있지 않습니다",
+        "disabledBody": "AIVO 담당자에게 활성화를 요청한 뒤 다시 방문하세요.",
+        "catalogTitle": "교실 서비스",
+        "catalogSub": "수업 동기화: 과목·과제·자료 — AIVO는 절대 서비스에 기록하지 않습니다.",
+        "noProviders": "아직 사용 가능한 교실 서비스가 없습니다",
+        "rosterTitle": "명부·계정 연동",
+        "statusConnected": "연결됨",
+        "statusNotConnected": "연결 안 됨",
+        "statusFinishSetup": "연결됨 — 설정을 마치세요",
+        "statusUnavailable": "사용 불가",
+        "connect": "연결",
+        "manage": "관리",
+        "comingSoon": "곧 제공",
+        "notLinkedTitle": "먼저 연결을 완료하세요",
+        "notLinkedBody": "이 서비스에는 아직 활성 연결이 없습니다. 연결하면 과목과 동기화를 관리할 수 있습니다.",
+        "panelLabel": "{name} 연결",
+        "tabOverview": "개요",
+        "tabCourses": "과목",
+        "tabPolicy": "정책",
+        "tabHistory": "기록",
+        "tabData": "데이터",
+        "syncStarted": "동기화를 시작했습니다",
+        "syncFailed": "실패했습니다 — 변경된 것은 없습니다",
+        "reauthTitle": "재연결이 필요합니다",
+        "reauthBody": "서비스 인증이 만료되었습니다. 다시 연결해 접근 권한을 부여하세요 — 재시도만으로는 해결되지 않습니다.",
+        "reconnect": "다시 연결",
+        "retrySync": "동기화 재시도",
+        "tileCourses": "과목",
+        "tileMapped": "매핑됨",
+        "tileItems": "항목",
+        "tileBacklog": "검토 대기",
+        "lastSuccess": "마지막 성공 동기화:",
+        "neverSynced": "없음",
+        "capabilitiesTitle": "기능",
+        "capabilitiesLoading": "기능 확인 중…",
+        "capabilitiesNone": "아직 기능 정보가 없습니다",
+        "searchCourses": "과목 검색",
+        "discoverCourses": "과목 검색 실행",
+        "bulkAccept": "추천 매칭 {count}개 수락",
+        "bulkAcceptNone": "수락할 명확한 제안이 없습니다",
+        "discoverStarted": "과목 검색을 시작했습니다",
+        "bulkAccepted": "{count}개 수락 · {failed}개 실패",
+        "mappingConfirmed": "매핑이 확정되었습니다",
+        "mappingIgnored": "매핑이 무시되었습니다",
+        "noCourses": "아직 검색된 과목이 없습니다",
+        "noCoursesBody": "검색을 실행해 이 연결의 과목 목록을 가져오세요.",
+        "openAtSource": "원본에서 열기",
+        "noSuggestion": "아직 매핑 제안이 없습니다",
+        "why": "이유",
+        "pickClass": "AIVO 학급 선택",
+        "confirm": "확정",
+        "ignore": "무시",
+        "modeTitle": "동기화 범위",
+        "modeSub": "교육구에 필요한 최소한의 데이터를 선택하세요. 나중에 변경할 수 있습니다.",
+        "modeRoster": "명부만",
+        "modeRosterBody": "AIVO는 학급 명단과 교사만 읽습니다. 과제와 학생 결과물은 제외됩니다.",
+        "modeClasswork": "명부 + 수업 과제",
+        "modeClassworkBody": "AIVO는 과제와 자료도 읽어 교사가 연습을 맞출 수 있게 합니다. 학생 제출물은 제외됩니다.",
+        "modeSubmissions": "명부 + 과제 + 제출 상태",
+        "modeSubmissionsBody": "AIVO는 제출 여부도 읽습니다 — 상태만 읽고, 제출물 내용은 절대 읽지 않습니다.",
+        "reviewTitle": "교사 검토",
+        "reviewSub": "추천 정렬이 연습이 되는 방식입니다. 교사는 더 엄격하게만 조정할 수 있습니다.",
+        "autoApprove": "높은 신뢰도 정렬 자동 승인",
+        "autoApproveThreshold": "신뢰도 {pct}% 이상 자동 승인",
+        "autoApproveThresholdLabel": "자동 승인 신뢰도 기준",
+        "includeArchived": "보관된 과목 포함",
+        "savePolicy": "정책 저장",
+        "policySaved": "정책이 저장되었습니다",
+        "policySaveFailed": "정책을 저장하지 못했습니다 — 변경된 것은 없습니다",
+        "syncNow": "지금 동기화",
+        "noRuns": "아직 동기화 실행이 없습니다",
+        "runCounts": "{synced}개 동기화 · {failed}개 실패",
+        "runErrors": "오류 {count}개",
+        "runRef": "지원용: 실행 {id}",
+        "dangerTitle": "가져온 데이터 삭제",
+        "dangerBody": "이 서비스에서 가져온 모든 과목·항목·매핑을 제거합니다. 서비스 자체는 건드리지 않습니다. 연습 기록은 학습자에게 남습니다.",
+        "deleteData": "가져온 데이터 삭제…",
+        "deleteTitle": "이 연결의 가져온 데이터를 삭제할까요?",
+        "deleteDesc": "서비스에서 가져온 모든 것을 삭제 처리합니다. 서비스 쪽은 아무것도 바뀌지 않습니다.",
+        "deleteTypeLabel": "확인하려면 DISCONNECT를 입력하세요",
+        "deleteConfirm": "가져온 데이터 삭제",
+        "deleteAudit": "이 작업은 감사 로그에 기록됩니다.",
+        "deleteStarted": "삭제를 시작했습니다",
+        "deleteFailed": "삭제가 시작되지 않았습니다 — 변경된 것은 없습니다",
+        "impactCourses": "과목 {count}개",
+        "impactItems": "과제 항목 {count}개",
+        "impactMappings": "확정 매핑 {count}개",
+        "impactTombstoned": "이 AIVO에서 제거됩니다",
+        "impactUnlinked": "이 연결 해제됩니다"
+      }
     },
     "learners": {
       "errorTitle": "학습자를 불러올 수 없습니다",
@@ -10073,7 +10281,9 @@
       "privacy": "개인정보",
       "sectionUtility": "더보기",
       "brain": "중앙 두뇌",
-      "badgeLabel": "{label}, 새 항목 {count}개"
+      "badgeLabel": "{label}, 새 항목 {count}개",
+      "classroomSync": "클래스",
+      "classwork": "수업 과제"
     },
     "actions": {
       "close": "닫기",
@@ -14313,7 +14523,63 @@
     },
     "warehouseBody": "Caliper 및 xAPI를 통해 학습 이벤트를 데이터 웨어하우스로 스트리밍하거나, 범위가 지정된 키로 REST/GraphQL API를 호출하세요.",
     "warehouseTitle": "데이터 웨어하우스 스트리밍",
-    "writebackTitle": "SIS / LMS 쓰기 저장"
+    "writebackTitle": "SIS / LMS 쓰기 저장",
+    "classroomSync": {
+      "capability": {
+        "COURSE_DISCOVERY": "수업 검색",
+        "TOPIC_SYNC": "주제",
+        "CLASSWORK_READ": "수업 과제",
+        "MATERIAL_READ": "자료",
+        "SUBMISSION_READ": "제출 상태",
+        "CHANGE_NOTIFICATIONS": "변경 알림",
+        "SOURCE_LAUNCH_LINK": "교실 링크",
+        "SUBMISSION_WRITE": "과제 제출",
+        "GRADE_WRITEBACK": "성적 회신"
+      },
+      "capabilityStatus": {
+        "ACTIVE": "활성",
+        "NOT_GRANTED": "허용 안 됨",
+        "NOT_SUPPORTED": "지원 안 됨",
+        "DISABLED_BY_POLICY": "정책상 꺼짐",
+        "DEGRADED": "성능 저하",
+        "REAUTH_REQUIRED": "재연결 필요"
+      },
+      "mapping": {
+        "PENDING": "매칭 필요",
+        "AUTO_MATCHED": "추천 매칭",
+        "CONFIRMED": "확정됨",
+        "CONFLICT": "충돌",
+        "IGNORED": "무시됨"
+      },
+      "confidence": {
+        "high": "높은 일치, {pct}%",
+        "medium": "중간 일치, {pct}%",
+        "low": "낮은 일치, {pct}%"
+      },
+      "due": {
+        "on": "{day} 마감",
+        "past": "{day} 마감이었어요 — 아직 열려 있어요"
+      },
+      "source": {
+        "ASSIGNED": "배정됨",
+        "TURNED_IN": "제출함",
+        "RETURNED": "반환됨",
+        "RECLAIMED": "제출 취소됨",
+        "NEW": "배정됨",
+        "CREATED": "배정됨"
+      },
+      "practice": {
+        "NOT_STARTED": "연습 시작 전",
+        "IN_PROGRESS": "연습 진행 중",
+        "COMPLETE": "연습 완료"
+      },
+      "attachment": {
+        "restricted": "{provider}의 첨부파일",
+        "untitled": "첨부파일",
+        "open": "열기",
+        "openAtSource": "원본에서 열기"
+      }
+    }
   },
   "progress": {
     "align": {

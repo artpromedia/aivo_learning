@@ -32,6 +32,11 @@ import { Gradebook } from "@mobile/screens/Gradebook";
 import { Calm } from "@mobile/screens/Calm";
 import { Homework } from "@mobile/screens/Homework";
 import { HomeworkSession } from "@mobile/screens/HomeworkSession";
+// Classroom Sync (ADR 0044) surfaces.
+import { Classwork } from "@mobile/screens/Classwork";
+import { ClassworkItem } from "@mobile/screens/ClassworkItem";
+import { TeacherClassroomSync } from "@mobile/screens/TeacherClassroomSync";
+import { ParentClasswork } from "@mobile/screens/ParentClasswork";
 import { Quizzes } from "@mobile/screens/Quizzes";
 import { Play } from "@mobile/screens/Play";
 import { TutorStage } from "@mobile/screens/TutorStage";
@@ -117,6 +122,8 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "gradebook": body = <Gradebook tablet={tablet} />; break;
     case "homework": body = <Homework tablet={tablet} />; break;
     case "homework-session": body = <HomeworkSession tablet={tablet} />; break;
+    case "classwork": body = <Classwork tablet={tablet} />; break;
+    case "classwork-item": body = <ClassworkItem tablet={tablet} />; break;
     case "quizzes": body = <Quizzes tablet={tablet} />; break;
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
@@ -293,6 +300,8 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "parent" && screen === "iep-review" ? <ParentIepReview /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
+    role === "teacher" && screen === "classroom-sync" ? <TeacherClassroomSync tablet={tablet} /> :
+    (role === "parent" || role === "caregiver") && screen === "parent-classwork" ? <ParentClasswork tablet={tablet} /> :
     role === "teacher" && screen === "assignments" ? <TeacherAssignments tablet={tablet} /> :
     role === "teacher" && (screen === "home" || screen === "students") ? <TeacherHome /> :
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :

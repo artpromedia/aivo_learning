@@ -1516,7 +1516,8 @@
       "play": "游戏",
       "surfaces": "界面",
       "supports": "我的支持",
-      "settings": "设置"
+      "settings": "设置",
+      "classwork": "我的课堂作业"
     },
     "whyLesson": {
       "chip": "为什么学这一课？",
@@ -1544,6 +1545,36 @@
         "askAdultHint": "身边的大人可以帮你完成，或在他们自己的 AIVO 应用里结束专注模式。"
       },
       "degraded": "专注小助手关闭了——你的课程仍然受保护。"
+    },
+    "classwork": {
+      "title": "我的课堂作业",
+      "subtitle": "学校课堂的作业，都在这里。",
+      "tabsLabel": "作业筛选",
+      "tabToday": "今天",
+      "tabUpcoming": "即将",
+      "tabNeedsAttention": "需要注意",
+      "tabDone": "已完成",
+      "notConnectedTitle": "还没有连接任何内容",
+      "notConnectedBody": "学校连接课堂后，我的作业会显示在这里。",
+      "emptyTitle": "现在这里没有内容 🎈",
+      "emptyBody": "学校布置的新作业会显示在这里。",
+      "trustNote": "AIVO 帮我练习 — 交作业还是在 Google Classroom。",
+      "untitled": "课堂作业",
+      "removedAtSource": "老师已移除 — 什么都不会丢",
+      "checkInSource": "在 {provider} 查看",
+      "back": "返回我的课堂作业",
+      "points": "{points} 分",
+      "noSourceStatus": "AIVO 看不到提交状态 — 请在 {provider} 查看。",
+      "attachments": "附件",
+      "practiceCta": "用 AIVO 练习",
+      "practiceStarting": "正在准备练习…",
+      "practiceFailed": "练习未能开始。请稍后再试。",
+      "openIn": "在 {provider} 打开",
+      "linkBrokenTitle": "该链接无效",
+      "linkBrokenBody": "可以从列表打开我的作业。",
+      "wasDueStillOpen": "{day} 已到期 — 仍可提交",
+      "dueOn": "{day} 截止",
+      "restrictedAttachment": "来自 {provider} 的附件"
     }
   },
   "parent": {
@@ -1936,7 +1967,8 @@
         "progress": "进度",
         "team": "团队",
         "work": "作品",
-        "readiness": "就绪情况"
+        "readiness": "就绪情况",
+        "classwork": "课堂作业"
       },
       "team": {
         "empty": "暂无团队成员",
@@ -3063,7 +3095,13 @@
         "SCHEDULED": "将于 {date} 开始",
         "STALE_OR_EXPIRED": "来自上一学年——需要更新",
         "NO_MATCH": "我们无法确认学区",
-        "FALLBACK": "在完成学校连接期间，先按年级水平学习"
+        "FALLBACK": "在完成学校连接期间，先按年级水平学习",
+        "TEACHER_CURRICULUM": "按照 {teacher} 的课堂计划",
+        "LMS_CONNECTED": "已连接学校课堂",
+        "LMS_SYNC_STALE": "学校作业可能滞后",
+        "LMS_PERMISSION_REQUIRED": "学校课堂的连接需要处理",
+        "LMS_NO_MAPPED_COURSES": "已连接 — 等待关联班级",
+        "LMS_PARTIAL_SYNC": "部分学校作业可能缺失"
       },
       "nowLearning": "正在学习",
       "sourceLabel": "来源",
@@ -3621,6 +3659,18 @@
         "honestTiers": "每个保护标签都反映经过真实测试的设备能力。只有设备自身验证了锁定，才会显示「设备已锁定」。",
         "noContentChange": "Focus 永远不会改变辅导老师、科目、学习时长或学习计划中的任何内容。"
       }
+    },
+    "classwork": {
+      "title": "课堂作业",
+      "subtitle": "孩子学校课堂的作业，以及在 AIVO 的练习。",
+      "notConnectedTitle": "学校课堂尚未连接",
+      "notConnectedBody": "学校连接课堂后，孩子的作业会显示在这里。",
+      "updatedAt": "更新于 {when}",
+      "mayBeBehind": "更新于 {when} — 此视图可能滞后",
+      "noUpdatesYet": "还没有收到学校的内容",
+      "emptyTitle": "还没有课堂作业",
+      "emptyBody": "学校课堂布置的作业会显示在这里。",
+      "untitled": "课堂作业"
     }
   },
   "teacher": {
@@ -3635,7 +3685,8 @@
       "settings": "设置",
       "assignments": "作业",
       "gradebook": "成绩册",
-      "quizzes": "测验"
+      "quizzes": "测验",
+      "classroomSync": "课堂同步"
     },
     "assignments": {
       "addCategory": "添加类别",
@@ -4190,6 +4241,67 @@
       "mine": {
         "empty": "还没有课程——上传或编写一个即可开始。"
       }
+    },
+    "classroomSync": {
+      "title": "课堂同步",
+      "subtitle": "审核导入的课堂作业并将其对齐到 AIVO 练习。",
+      "disabledTitle": "您的学区未启用课堂同步",
+      "disabledBody": "请联系管理员启用。",
+      "noCoursesTitle": "尚未连接课堂",
+      "noCoursesBody": "学校连接课堂服务并映射您的课程后，导入的作业会显示在这里。请联系管理员。",
+      "pickCourse": "选择一门课程以审核其条目。",
+      "mappedTo": "已映射到 {name}",
+      "notMapped": "尚未映射到 AIVO 班级",
+      "pendingCount": "{count} 项待审核",
+      "inboxLabel": "{name} 的审核收件箱",
+      "filtersLabel": "筛选条目",
+      "filter": {
+        "pending": "待审核",
+        "approved": "已批准",
+        "supplemental": "补充",
+        "deleted": "已在源处移除"
+      },
+      "bulkApproveCta": "批准所选（{count}）",
+      "bulkApproved": "已批准 {count} 项",
+      "bulkPartial": "已批准 {done} 项 · 失败 {failed} 项",
+      "actionFailed": "操作失败 — 未做任何更改",
+      "allCaughtUp": "全部处理完毕 🎉",
+      "allCaughtUpBody": "此筛选下没有需要审核的内容。",
+      "selectItem": "选择 {title}",
+      "removedAtSource": "已在源处移除",
+      "pickItem": "选择一个条目查看详情。",
+      "points": "{points} 分",
+      "syncedAt": "{when} 同步",
+      "openIn": "在 {provider} 打开",
+      "attachments": "附件",
+      "suggestionTitle": "建议的对齐",
+      "subject": "学科",
+      "unit": "单元",
+      "objectives": "学习目标",
+      "why": "原因",
+      "reviewed": {
+        "approve": "对齐已批准",
+        "edit": "映射已更新",
+        "reject": "对齐已拒绝",
+        "supplemental": "已标记为补充",
+        "ignore": "条目已忽略",
+        "pin": "已置顶",
+        "unpin": "已取消置顶"
+      },
+      "approve": "批准",
+      "editMapping": "编辑映射",
+      "supplemental": "补充",
+      "ignore": "忽略",
+      "pin": "置顶",
+      "unpin": "取消置顶",
+      "noSuggestion": "此条目暂无对齐建议。",
+      "learnersTitle": "学生（{count}）",
+      "noSubmissionScope": "状态以课堂为准",
+      "objectivesHint": "学习目标（逗号分隔）",
+      "saveMapping": "保存映射",
+      "cancel": "取消",
+      "openAtSource": "在源处打开",
+      "reviewOnWeb": "请在网页应用中审核并批准对齐。"
     }
   },
   "marketing": {
@@ -9026,7 +9138,103 @@
       "servicesTitle": "服务状态",
       "sub": "功能开关与实时服务状态。",
       "title": "集成与开关",
-      "uptime": "API 可用率"
+      "uptime": "API 可用率",
+      "classroomSync": {
+        "title": "课堂同步",
+        "subtitle": "连接课堂服务、映射课程并管理同步内容。",
+        "oauthConnected": "课堂服务已连接",
+        "oauthError": "连接未完成 — 未做任何更改",
+        "connectFailed": "无法启动连接",
+        "disabledTitle": "您的学区未启用课堂同步",
+        "disabledBody": "请 AIVO 代表启用后再回到此处。",
+        "catalogTitle": "课堂服务商",
+        "catalogSub": "教学同步：课程、作业、资料 — AIVO 绝不向服务商回写。",
+        "noProviders": "暂无可用的课堂服务商",
+        "rosterTitle": "名册与身份",
+        "statusConnected": "已连接",
+        "statusNotConnected": "未连接",
+        "statusFinishSetup": "已连接 — 请完成设置",
+        "statusUnavailable": "不可用",
+        "connect": "连接",
+        "manage": "管理",
+        "comingSoon": "即将推出",
+        "notLinkedTitle": "请先完成连接",
+        "notLinkedBody": "该服务商尚无有效连接。连接后即可管理课程与同步。",
+        "panelLabel": "{name} 连接",
+        "tabOverview": "概览",
+        "tabCourses": "课程",
+        "tabPolicy": "策略",
+        "tabHistory": "历史",
+        "tabData": "数据",
+        "syncStarted": "同步已开始",
+        "syncFailed": "操作失败 — 未做任何更改",
+        "reauthTitle": "需要重新连接",
+        "reauthBody": "服务商授权已失效。请重新连接以再次授予访问权限 — 仅重试无法解决。",
+        "reconnect": "重新连接",
+        "retrySync": "重试同步",
+        "tileCourses": "课程",
+        "tileMapped": "已映射",
+        "tileItems": "条目",
+        "tileBacklog": "待审核",
+        "lastSuccess": "上次成功同步：",
+        "neverSynced": "从未",
+        "capabilitiesTitle": "能力",
+        "capabilitiesLoading": "正在检查能力…",
+        "capabilitiesNone": "暂无能力信息",
+        "searchCourses": "搜索课程",
+        "discoverCourses": "发现课程",
+        "bulkAccept": "接受 {count} 个建议匹配",
+        "bulkAcceptNone": "没有可接受的明确建议",
+        "discoverStarted": "课程发现已开始",
+        "bulkAccepted": "已接受 {count} 个 · 失败 {failed} 个",
+        "mappingConfirmed": "映射已确认",
+        "mappingIgnored": "映射已忽略",
+        "noCourses": "尚未发现课程",
+        "noCoursesBody": "运行发现以拉取此连接的课程列表。",
+        "openAtSource": "在源处打开",
+        "noSuggestion": "暂无映射建议",
+        "why": "原因",
+        "pickClass": "选择 AIVO 班级",
+        "confirm": "确认",
+        "ignore": "忽略",
+        "modeTitle": "同步内容",
+        "modeSub": "选择学区所需的最少数据。以后可以更改。",
+        "modeRoster": "仅名册",
+        "modeRosterBody": "AIVO 只读取班级名单和教师。不含作业，不含学生作品。",
+        "modeClasswork": "名册 + 课堂作业",
+        "modeClassworkBody": "AIVO 还会读取作业和资料，便于教师对齐练习。学生提交内容不在范围内。",
+        "modeSubmissions": "名册 + 作业 + 提交状态",
+        "modeSubmissionsBody": "AIVO 还会读取作业是否已提交 — 仅状态，绝不读取提交内容。",
+        "reviewTitle": "教师审核",
+        "reviewSub": "建议对齐如何成为练习。教师只能更严格，不能更宽松。",
+        "autoApprove": "自动批准高置信度对齐",
+        "autoApproveThreshold": "置信度达 {pct}% 或以上时自动批准",
+        "autoApproveThresholdLabel": "自动批准置信度阈值",
+        "includeArchived": "包含已归档课程",
+        "savePolicy": "保存策略",
+        "policySaved": "策略已保存",
+        "policySaveFailed": "策略保存失败 — 未做任何更改",
+        "syncNow": "立即同步",
+        "noRuns": "尚无同步运行",
+        "runCounts": "已同步 {synced} · 失败 {failed}",
+        "runErrors": "{count} 个错误",
+        "runRef": "供支持使用：运行 {id}",
+        "dangerTitle": "删除导入的数据",
+        "dangerBody": "移除从该服务商导入的所有课程、条目和映射。绝不影响服务商本身。练习历史保留给学生。",
+        "deleteData": "删除导入的数据…",
+        "deleteTitle": "删除此连接导入的数据？",
+        "deleteDesc": "这会将从服务商导入的所有内容标记删除。服务商侧不会有任何变化。",
+        "deleteTypeLabel": "输入 DISCONNECT 以确认",
+        "deleteConfirm": "删除导入的数据",
+        "deleteAudit": "此操作会记录在审计日志中。",
+        "deleteStarted": "删除已开始",
+        "deleteFailed": "删除未开始 — 未做任何更改",
+        "impactCourses": "{count} 门课程",
+        "impactItems": "{count} 个作业条目",
+        "impactMappings": "{count} 个已确认映射",
+        "impactTombstoned": "将从 AIVO 移除",
+        "impactUnlinked": "将被取消关联"
+      }
     },
     "learners": {
       "errorTitle": "无法加载学习者",
@@ -10073,7 +10281,9 @@
       "privacy": "隐私",
       "sectionUtility": "更多",
       "brain": "核心大脑",
-      "badgeLabel": "{label}，{count} 条新内容"
+      "badgeLabel": "{label}，{count} 条新内容",
+      "classroomSync": "课堂",
+      "classwork": "课堂作业"
     },
     "actions": {
       "close": "关闭",
@@ -14313,7 +14523,63 @@
     },
     "warehouseBody": "通过 Caliper 和 xAPI 将学习事件流式传输到你的数据仓库，或使用范围受限的密钥调用 REST/GraphQL API。",
     "warehouseTitle": "数据仓库流式传输",
-    "writebackTitle": "SIS / LMS 回写"
+    "writebackTitle": "SIS / LMS 回写",
+    "classroomSync": {
+      "capability": {
+        "COURSE_DISCOVERY": "课程发现",
+        "TOPIC_SYNC": "主题",
+        "CLASSWORK_READ": "课堂作业",
+        "MATERIAL_READ": "资料",
+        "SUBMISSION_READ": "提交状态",
+        "CHANGE_NOTIFICATIONS": "变更提醒",
+        "SOURCE_LAUNCH_LINK": "课堂跳转链接",
+        "SUBMISSION_WRITE": "提交作业",
+        "GRADE_WRITEBACK": "成绩回写"
+      },
+      "capabilityStatus": {
+        "ACTIVE": "已启用",
+        "NOT_GRANTED": "未授权",
+        "NOT_SUPPORTED": "不支持",
+        "DISABLED_BY_POLICY": "按政策停用",
+        "DEGRADED": "降级",
+        "REAUTH_REQUIRED": "需要重新连接"
+      },
+      "mapping": {
+        "PENDING": "待匹配",
+        "AUTO_MATCHED": "建议匹配",
+        "CONFIRMED": "已确认",
+        "CONFLICT": "冲突",
+        "IGNORED": "已忽略"
+      },
+      "confidence": {
+        "high": "高匹配度 {pct}%",
+        "medium": "中匹配度 {pct}%",
+        "low": "低匹配度 {pct}%"
+      },
+      "due": {
+        "on": "{day} 截止",
+        "past": "{day} 已到期 — 仍可提交"
+      },
+      "source": {
+        "ASSIGNED": "已布置",
+        "TURNED_IN": "已提交",
+        "RETURNED": "已发还",
+        "RECLAIMED": "已撤回",
+        "NEW": "已布置",
+        "CREATED": "已布置"
+      },
+      "practice": {
+        "NOT_STARTED": "练习未开始",
+        "IN_PROGRESS": "练习进行中",
+        "COMPLETE": "练习已完成"
+      },
+      "attachment": {
+        "restricted": "来自 {provider} 的附件",
+        "untitled": "附件",
+        "open": "打开",
+        "openAtSource": "在源处打开"
+      }
+    }
   },
   "progress": {
     "align": {

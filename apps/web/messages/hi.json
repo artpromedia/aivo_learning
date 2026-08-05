@@ -1516,7 +1516,8 @@
       "play": "खेलें",
       "surfaces": "सरफेस",
       "supports": "मेरी सहायताएँ",
-      "settings": "सेटिंग्स"
+      "settings": "सेटिंग्स",
+      "classwork": "मेरा कक्षा कार्य"
     },
     "whyLesson": {
       "chip": "यह पाठ क्यों?",
@@ -1544,6 +1545,36 @@
         "askAdultHint": "पास का कोई बड़ा तुम्हें पूरा करने में मदद कर सकता है, या अपने AIVO ऐप से फ़ोकस बंद कर सकता है।"
       },
       "degraded": "फ़ोकस सहायक बंद हो गया — तुम्हारा पाठ अब भी सुरक्षित है।"
+    },
+    "classwork": {
+      "title": "मेरा कक्षा कार्य",
+      "subtitle": "मेरे स्कूल की कक्षा का काम, एक ही जगह।",
+      "tabsLabel": "कार्य फ़िल्टर",
+      "tabToday": "आज",
+      "tabUpcoming": "आगामी",
+      "tabNeedsAttention": "ध्यान चाहिए",
+      "tabDone": "पूरा हुआ",
+      "notConnectedTitle": "अभी कुछ जुड़ा नहीं है",
+      "notConnectedBody": "जब मेरा स्कूल कक्षा जोड़ेगा, मेरा काम यहाँ दिखेगा।",
+      "emptyTitle": "अभी यहाँ कुछ नहीं 🎈",
+      "emptyBody": "मेरे स्कूल का नया काम यहाँ दिखेगा।",
+      "trustNote": "AIVO मुझे अभ्यास में मदद करता है — जमा मैं Google Classroom में ही करता/करती हूँ।",
+      "untitled": "कक्षा कार्य",
+      "removedAtSource": "मेरे शिक्षक ने हटाया — कुछ नहीं खोया",
+      "checkInSource": "{provider} में देखें",
+      "back": "मेरे कक्षा कार्य पर वापस",
+      "points": "{points} अंक",
+      "noSourceStatus": "AIVO जमा की स्थिति नहीं देख सकता — {provider} में देखें।",
+      "attachments": "अनुलग्नक",
+      "practiceCta": "AIVO के साथ अभ्यास करें",
+      "practiceStarting": "अभ्यास तैयार हो रहा है…",
+      "practiceFailed": "अभ्यास शुरू नहीं हो सका। थोड़ी देर में फिर कोशिश करें।",
+      "openIn": "{provider} में खोलें",
+      "linkBrokenTitle": "वह लिंक काम नहीं किया",
+      "linkBrokenBody": "मैं सूची से अपना काम खोल सकता/सकती हूँ।",
+      "wasDueStillOpen": "{day} को नियत था — अभी भी खुला",
+      "dueOn": "{day} तक",
+      "restrictedAttachment": "{provider} से अनुलग्नक"
     }
   },
   "parent": {
@@ -1936,7 +1967,8 @@
         "progress": "प्रगति",
         "team": "टीम",
         "work": "कार्य",
-        "readiness": "तैयारी"
+        "readiness": "तैयारी",
+        "classwork": "कक्षा कार्य"
       },
       "team": {
         "empty": "अभी तक कोई टीम सदस्य नहीं",
@@ -3063,7 +3095,13 @@
         "SCHEDULED": "{date} से शुरू",
         "STALE_OR_EXPIRED": "पिछले स्कूल वर्ष का है — अपडेट ज़रूरी है",
         "NO_MATCH": "हम डिस्ट्रिक्ट की पुष्टि नहीं कर सके",
-        "FALLBACK": "स्कूल कनेक्शन पूरा होने तक ग्रेड-स्तर की पढ़ाई"
+        "FALLBACK": "स्कूल कनेक्शन पूरा होने तक ग्रेड-स्तर की पढ़ाई",
+        "TEACHER_CURRICULUM": "{teacher} की कक्षा योजना का पालन",
+        "LMS_CONNECTED": "स्कूल की कक्षा से जुड़ा है",
+        "LMS_SYNC_STALE": "स्कूल का काम पीछे हो सकता है",
+        "LMS_PERMISSION_REQUIRED": "स्कूल कक्षा के कनेक्शन पर ध्यान चाहिए",
+        "LMS_NO_MAPPED_COURSES": "जुड़ा है — कक्षाओं के लिंक होने की प्रतीक्षा",
+        "LMS_PARTIAL_SYNC": "स्कूल का कुछ काम गायब हो सकता है"
       },
       "nowLearning": "अभी सीख रहे हैं",
       "sourceLabel": "स्रोत",
@@ -3621,6 +3659,18 @@
         "honestTiers": "हर सुरक्षा लेबल डिवाइस की वास्तविक, परीक्षण की गई क्षमता दर्शाता है। \"डिवाइस लॉक है\" तभी दिखता है जब डिवाइस ने स्वयं लॉक सत्यापित किया हो।",
         "noContentChange": "Focus कभी भी ट्यूटर, विषय, सीखने के मिनट या सीखने की योजना की कोई और चीज़ नहीं बदलता।"
       }
+    },
+    "classwork": {
+      "title": "कक्षा कार्य",
+      "subtitle": "आपके बच्चे की स्कूल कक्षा का काम, साथ में AIVO अभ्यास।",
+      "notConnectedTitle": "स्कूल की कक्षा कनेक्ट नहीं है",
+      "notConnectedBody": "जब स्कूल अपनी कक्षा जोड़ेगा, आपके बच्चे का काम यहाँ दिखेगा।",
+      "updatedAt": "{when} को अपडेट हुआ",
+      "mayBeBehind": "{when} को अपडेट — यह जानकारी पीछे हो सकती है",
+      "noUpdatesYet": "स्कूल से अभी कुछ नहीं आया है",
+      "emptyTitle": "अभी कोई कक्षा कार्य नहीं",
+      "emptyBody": "स्कूल कक्षा में दिया गया काम यहाँ दिखेगा।",
+      "untitled": "कक्षा कार्य"
     }
   },
   "teacher": {
@@ -3635,7 +3685,8 @@
       "settings": "सेटिंग्स",
       "assignments": "असाइनमेंट",
       "gradebook": "ग्रेडबुक",
-      "quizzes": "क्विज़"
+      "quizzes": "क्विज़",
+      "classroomSync": "क्लासरूम सिंक"
     },
     "assignments": {
       "addCategory": "श्रेणी जोड़ें",
@@ -4190,6 +4241,67 @@
       "mine": {
         "empty": "अभी कोई पाठ्यक्रम नहीं — शुरू करने के लिए एक अपलोड करें या लिखें।"
       }
+    },
+    "classroomSync": {
+      "title": "क्लासरूम सिंक",
+      "subtitle": "आयातित कक्षा कार्य की समीक्षा करें और उसे AIVO अभ्यास से जोड़ें।",
+      "disabledTitle": "आपके ज़िले में क्लासरूम सिंक सक्षम नहीं है",
+      "disabledBody": "इसे सक्षम कराने के लिए अपने प्रशासक से पूछें।",
+      "noCoursesTitle": "अभी कोई कक्षा जुड़ी नहीं है",
+      "noCoursesBody": "जब आपका स्कूल कक्षा प्रदाता जोड़कर आपके कोर्स मैप करेगा, आयातित काम यहाँ दिखेगा। अपने प्रशासक से पूछें।",
+      "pickCourse": "आइटम देखने के लिए कोई कोर्स चुनें।",
+      "mappedTo": "{name} से मैप किया गया",
+      "notMapped": "अभी किसी AIVO कक्षा से मैप नहीं",
+      "pendingCount": "{count} समीक्षा के लिए",
+      "inboxLabel": "{name} की समीक्षा सूची",
+      "filtersLabel": "आइटम फ़िल्टर करें",
+      "filter": {
+        "pending": "समीक्षा ज़रूरी",
+        "approved": "स्वीकृत",
+        "supplemental": "पूरक",
+        "deleted": "मूल में हटाया गया"
+      },
+      "bulkApproveCta": "चयनित स्वीकृत करें ({count})",
+      "bulkApproved": "{count} स्वीकृत",
+      "bulkPartial": "{done} स्वीकृत · {failed} विफल",
+      "actionFailed": "यह काम नहीं किया — कुछ नहीं बदला",
+      "allCaughtUp": "सब हो गया 🎉",
+      "allCaughtUpBody": "इस फ़िल्टर में समीक्षा के लिए कुछ नहीं।",
+      "selectItem": "{title} चुनें",
+      "removedAtSource": "मूल में हटाया गया",
+      "pickItem": "विवरण देखने के लिए कोई आइटम चुनें।",
+      "points": "{points} अंक",
+      "syncedAt": "{when} सिंक हुआ",
+      "openIn": "{provider} में खोलें",
+      "attachments": "अनुलग्नक",
+      "suggestionTitle": "सुझाया गया संरेखण",
+      "subject": "विषय",
+      "unit": "इकाई",
+      "objectives": "उद्देश्य",
+      "why": "क्यों",
+      "reviewed": {
+        "approve": "संरेखण स्वीकृत",
+        "edit": "मैपिंग अपडेट हुई",
+        "reject": "संरेखण अस्वीकृत",
+        "supplemental": "पूरक चिह्नित",
+        "ignore": "आइटम अनदेखा",
+        "pin": "पिन किया",
+        "unpin": "पिन हटाया"
+      },
+      "approve": "स्वीकृत करें",
+      "editMapping": "मैपिंग संपादित करें",
+      "supplemental": "पूरक",
+      "ignore": "अनदेखा करें",
+      "pin": "पिन करें",
+      "unpin": "पिन हटाएँ",
+      "noSuggestion": "इस आइटम के लिए अभी कोई सुझाव नहीं।",
+      "learnersTitle": "शिक्षार्थी ({count})",
+      "noSubmissionScope": "स्थिति कक्षा में है",
+      "objectivesHint": "उद्देश्य (कॉमा से अलग)",
+      "saveMapping": "मैपिंग सहेजें",
+      "cancel": "रद्द करें",
+      "openAtSource": "मूल स्रोत में खोलें",
+      "reviewOnWeb": "वेब ऐप में संरेखण की समीक्षा और स्वीकृति करें।"
     }
   },
   "marketing": {
@@ -9026,7 +9138,103 @@
       "servicesTitle": "सेवा स्थिति",
       "sub": "फ़ीचर फ़्लैग और लाइव सेवा स्थिति।",
       "title": "इंटीग्रेशन और फ़्लैग",
-      "uptime": "API अपटाइम"
+      "uptime": "API अपटाइम",
+      "classroomSync": {
+        "title": "क्लासरूम सिंक",
+        "subtitle": "कक्षा प्रदाता जोड़ें, कोर्स मैप करें और तय करें कि क्या सिंक हो।",
+        "oauthConnected": "कक्षा प्रदाता जुड़ गया",
+        "oauthError": "कनेक्शन पूरा नहीं हुआ — कुछ नहीं बदला",
+        "connectFailed": "कनेक्शन शुरू नहीं हो सका",
+        "disabledTitle": "आपके ज़िले में क्लासरूम सिंक सक्षम नहीं है",
+        "disabledBody": "अपने AIVO प्रतिनिधि से इसे सक्षम करवाएँ, फिर यहाँ लौटें।",
+        "catalogTitle": "कक्षा प्रदाता",
+        "catalogSub": "शैक्षणिक सिंक: कोर्स, काम, सामग्री — AIVO कभी प्रदाता में नहीं लिखता।",
+        "noProviders": "अभी कोई कक्षा प्रदाता उपलब्ध नहीं",
+        "rosterTitle": "रोस्टर और पहचान",
+        "statusConnected": "जुड़ा हुआ",
+        "statusNotConnected": "जुड़ा नहीं",
+        "statusFinishSetup": "जुड़ा — सेटअप पूरा करें",
+        "statusUnavailable": "उपलब्ध नहीं",
+        "connect": "कनेक्ट करें",
+        "manage": "प्रबंधित करें",
+        "comingSoon": "जल्द आ रहा",
+        "notLinkedTitle": "पहले कनेक्शन पूरा करें",
+        "notLinkedBody": "इस प्रदाता का अभी सक्रिय कनेक्शन नहीं है। कोर्स और सिंक प्रबंधन के लिए कनेक्ट करें।",
+        "panelLabel": "{name} कनेक्शन",
+        "tabOverview": "सारांश",
+        "tabCourses": "कोर्स",
+        "tabPolicy": "नीति",
+        "tabHistory": "इतिहास",
+        "tabData": "डेटा",
+        "syncStarted": "सिंक शुरू हुआ",
+        "syncFailed": "यह काम नहीं किया — कुछ नहीं बदला",
+        "reauthTitle": "पुनः कनेक्शन ज़रूरी",
+        "reauthBody": "प्रदाता की अनुमति समाप्त हो गई। पहुँच फिर देने के लिए पुनः कनेक्ट करें — केवल पुनः प्रयास से नहीं होगा।",
+        "reconnect": "पुनः कनेक्ट करें",
+        "retrySync": "सिंक फिर से करें",
+        "tileCourses": "कोर्स",
+        "tileMapped": "मैप किए",
+        "tileItems": "आइटम",
+        "tileBacklog": "समीक्षा बाकी",
+        "lastSuccess": "अंतिम सफल सिंक:",
+        "neverSynced": "कभी नहीं",
+        "capabilitiesTitle": "क्षमताएँ",
+        "capabilitiesLoading": "क्षमताएँ जाँची जा रही हैं…",
+        "capabilitiesNone": "अभी क्षमता जानकारी नहीं",
+        "searchCourses": "कोर्स खोजें",
+        "discoverCourses": "कोर्स खोजें (डिस्कवर)",
+        "bulkAccept": "{count} सुझाए मिलान स्वीकारें",
+        "bulkAcceptNone": "स्वीकारने योग्य स्पष्ट सुझाव नहीं",
+        "discoverStarted": "कोर्स खोज शुरू हुई",
+        "bulkAccepted": "{count} स्वीकृत · {failed} विफल",
+        "mappingConfirmed": "मैपिंग की पुष्टि हुई",
+        "mappingIgnored": "मैपिंग अनदेखी की गई",
+        "noCourses": "अभी कोई कोर्स नहीं मिला",
+        "noCoursesBody": "इस कनेक्शन की कोर्स सूची लाने के लिए खोज चलाएँ।",
+        "openAtSource": "मूल स्रोत में खोलें",
+        "noSuggestion": "अभी कोई मैपिंग सुझाव नहीं",
+        "why": "क्यों?",
+        "pickClass": "AIVO कक्षा चुनें",
+        "confirm": "पुष्टि करें",
+        "ignore": "अनदेखा करें",
+        "modeTitle": "क्या सिंक होगा",
+        "modeSub": "जितना कम डेटा चाहिए उतना चुनें। बाद में बदल सकते हैं।",
+        "modeRoster": "केवल रोस्टर",
+        "modeRosterBody": "AIVO कक्षा सूची और शिक्षक पढ़ता है। कोई कक्षा कार्य या छात्र कार्य नहीं।",
+        "modeClasswork": "रोस्टर + कक्षा कार्य",
+        "modeClassworkBody": "AIVO असाइनमेंट और सामग्री भी पढ़ता है ताकि शिक्षक अभ्यास जोड़ सकें। छात्र सबमिशन बाहर रहते हैं।",
+        "modeSubmissions": "रोस्टर + कार्य + सबमिशन स्थिति",
+        "modeSubmissionsBody": "AIVO यह भी पढ़ता है कि काम जमा हुआ या नहीं — केवल स्थिति, कभी सामग्री नहीं।",
+        "reviewTitle": "शिक्षक समीक्षा",
+        "reviewSub": "सुझाए संरेखण अभ्यास कैसे बनते हैं। शिक्षक सख़्त हो सकते हैं, ढीले नहीं।",
+        "autoApprove": "उच्च-विश्वास संरेखण स्वतः स्वीकृत करें",
+        "autoApproveThreshold": "{pct}% या अधिक विश्वास पर स्वतः स्वीकृति",
+        "autoApproveThresholdLabel": "स्वतः स्वीकृति की विश्वास सीमा",
+        "includeArchived": "संग्रहीत कोर्स शामिल करें",
+        "savePolicy": "नीति सहेजें",
+        "policySaved": "नीति सहेजी गई",
+        "policySaveFailed": "नीति सहेजी नहीं जा सकी — कुछ नहीं बदला",
+        "syncNow": "अभी सिंक करें",
+        "noRuns": "अभी कोई सिंक रन नहीं",
+        "runCounts": "{synced} सिंक · {failed} विफल",
+        "runErrors": "{count} त्रुटियाँ",
+        "runRef": "सहायता हेतु: रन {id}",
+        "dangerTitle": "आयातित डेटा हटाएँ",
+        "dangerBody": "इस प्रदाता से आयातित सभी कोर्स, आइटम और मैपिंग हटाता है। प्रदाता अछूता रहता है। अभ्यास इतिहास शिक्षार्थियों के पास रहता है।",
+        "deleteData": "आयातित डेटा हटाएँ…",
+        "deleteTitle": "इस कनेक्शन का आयातित डेटा हटाएँ?",
+        "deleteDesc": "प्रदाता से आयातित सब कुछ हटाया चिह्नित होगा। प्रदाता में कुछ नहीं बदलता।",
+        "deleteTypeLabel": "पुष्टि के लिए DISCONNECT लिखें",
+        "deleteConfirm": "आयातित डेटा हटाएँ",
+        "deleteAudit": "यह कार्रवाई ऑडिट लॉग में दर्ज होती है।",
+        "deleteStarted": "हटाना शुरू हुआ",
+        "deleteFailed": "हटाना शुरू नहीं हुआ — कुछ नहीं बदला",
+        "impactCourses": "{count} कोर्स",
+        "impactItems": "{count} कक्षा कार्य आइटम",
+        "impactMappings": "{count} पुष्टिकृत मैपिंग",
+        "impactTombstoned": "AIVO से हटाए जाएँगे",
+        "impactUnlinked": "अनलिंक होंगे"
+      }
     },
     "learners": {
       "errorTitle": "हम लर्नर लोड नहीं कर सके",
@@ -10073,7 +10281,9 @@
       "privacy": "गोपनीयता",
       "sectionUtility": "और",
       "brain": "मुख्य मस्तिष्क",
-      "badgeLabel": "{label}, {count} नए"
+      "badgeLabel": "{label}, {count} नए",
+      "classroomSync": "क्लासरूम",
+      "classwork": "कक्षा कार्य"
     },
     "actions": {
       "close": "बंद करें",
@@ -14313,7 +14523,63 @@
     },
     "warehouseBody": "Caliper और xAPI के माध्यम से अधिगम इवेंट अपने वेयरहाउस में स्ट्रीम करें, या स्कोप्ड कुंजी के साथ REST/GraphQL API खींचें।",
     "warehouseTitle": "डेटा वेयरहाउस स्ट्रीमिंग",
-    "writebackTitle": "SIS / LMS राइट-बैक"
+    "writebackTitle": "SIS / LMS राइट-बैक",
+    "classroomSync": {
+      "capability": {
+        "COURSE_DISCOVERY": "कोर्स खोज",
+        "TOPIC_SYNC": "विषय",
+        "CLASSWORK_READ": "कक्षा कार्य",
+        "MATERIAL_READ": "सामग्री",
+        "SUBMISSION_READ": "सबमिशन स्थिति",
+        "CHANGE_NOTIFICATIONS": "बदलाव सूचनाएँ",
+        "SOURCE_LAUNCH_LINK": "कक्षा लिंक",
+        "SUBMISSION_WRITE": "काम जमा करना",
+        "GRADE_WRITEBACK": "ग्रेड वापसी"
+      },
+      "capabilityStatus": {
+        "ACTIVE": "सक्रिय",
+        "NOT_GRANTED": "अनुमति नहीं",
+        "NOT_SUPPORTED": "समर्थित नहीं",
+        "DISABLED_BY_POLICY": "नीति से बंद",
+        "DEGRADED": "अवनत",
+        "REAUTH_REQUIRED": "पुनः कनेक्ट ज़रूरी"
+      },
+      "mapping": {
+        "PENDING": "मिलान बाकी",
+        "AUTO_MATCHED": "सुझाया मिलान",
+        "CONFIRMED": "पुष्टि हुई",
+        "CONFLICT": "टकराव",
+        "IGNORED": "अनदेखा"
+      },
+      "confidence": {
+        "high": "उच्च मिलान, {pct}%",
+        "medium": "मध्यम मिलान, {pct}%",
+        "low": "कम मिलान, {pct}%"
+      },
+      "due": {
+        "on": "{day} तक",
+        "past": "{day} को नियत था — अभी भी खुला"
+      },
+      "source": {
+        "ASSIGNED": "सौंपा गया",
+        "TURNED_IN": "जमा किया",
+        "RETURNED": "लौटाया गया",
+        "RECLAIMED": "जमा नहीं",
+        "NEW": "सौंपा गया",
+        "CREATED": "सौंपा गया"
+      },
+      "practice": {
+        "NOT_STARTED": "अभ्यास शुरू नहीं",
+        "IN_PROGRESS": "अभ्यास जारी",
+        "COMPLETE": "अभ्यास पूरा"
+      },
+      "attachment": {
+        "restricted": "{provider} से अनुलग्नक",
+        "untitled": "अनुलग्नक",
+        "open": "खोलें",
+        "openAtSource": "मूल स्रोत में खोलें"
+      }
+    }
   },
   "progress": {
     "align": {

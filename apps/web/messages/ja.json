@@ -1516,7 +1516,8 @@
       "play": "プレイ",
       "surfaces": "画面",
       "supports": "私のサポート",
-      "settings": "設定"
+      "settings": "設定",
+      "classwork": "わたしの課題"
     },
     "whyLesson": {
       "chip": "なんでこのレッスン？",
@@ -1544,6 +1545,36 @@
         "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の AIVO アプリからフォーカスを終了できたりします。"
       },
       "degraded": "フォーカスのおたすけ機能はオフになったけど、レッスンはまだ守られているよ。"
+    },
+    "classwork": {
+      "title": "わたしの課題",
+      "subtitle": "学校の課題をひとつの場所で。",
+      "tabsLabel": "課題フィルター",
+      "tabToday": "今日",
+      "tabUpcoming": "今後",
+      "tabNeedsAttention": "要チェック",
+      "tabDone": "完了",
+      "notConnectedTitle": "まだ何も接続されていません",
+      "notConnectedBody": "学校が教室を接続すると、課題がここに表示されます。",
+      "emptyTitle": "いまは何もありません 🎈",
+      "emptyBody": "学校からの新しい課題がここに表示されます。",
+      "trustNote": "AIVOは練習のおてつだい — 提出はGoogle Classroomでします。",
+      "untitled": "課題",
+      "removedAtSource": "先生が削除しました — 何も失われません",
+      "checkInSource": "{provider} で確認",
+      "back": "わたしの課題にもどる",
+      "points": "{points} 点",
+      "noSourceStatus": "AIVOには提出状況が見えません — {provider} で確認してね。",
+      "attachments": "添付ファイル",
+      "practiceCta": "AIVOで練習する",
+      "practiceStarting": "練習を準備中…",
+      "practiceFailed": "練習を開始できませんでした。少ししてからもう一度試してね。",
+      "openIn": "{provider} で開く",
+      "linkBrokenTitle": "リンクを開けませんでした",
+      "linkBrokenBody": "課題は一覧から開けます。",
+      "wasDueStillOpen": "{day} 期限 — まだ提出できます",
+      "dueOn": "{day} 提出",
+      "restrictedAttachment": "{provider} の添付ファイル"
     }
   },
   "parent": {
@@ -1936,7 +1967,8 @@
         "progress": "進捗",
         "team": "チーム",
         "work": "作品",
-        "readiness": "準備状況"
+        "readiness": "準備状況",
+        "classwork": "課題"
       },
       "team": {
         "empty": "チームメンバーはまだいません",
@@ -3063,7 +3095,13 @@
         "SCHEDULED": "{date} に開始",
         "STALE_OR_EXPIRED": "昨年度のもの——更新が必要です",
         "NO_MATCH": "学区を確認できませんでした",
-        "FALLBACK": "学校との接続が完了するまで、学年相当の学習を行います"
+        "FALLBACK": "学校との接続が完了するまで、学年相当の学習を行います",
+        "TEACHER_CURRICULUM": "{teacher} の授業プランに沿っています",
+        "LMS_CONNECTED": "学校の教室と接続済み",
+        "LMS_SYNC_STALE": "学校の課題情報が最新でない可能性があります",
+        "LMS_PERMISSION_REQUIRED": "学校の教室との接続に確認が必要です",
+        "LMS_NO_MAPPED_COURSES": "接続済み — クラスの関連付け待ち",
+        "LMS_PARTIAL_SYNC": "学校の課題の一部が欠けている可能性があります"
       },
       "nowLearning": "今学んでいること",
       "sourceLabel": "出典",
@@ -3621,6 +3659,18 @@
         "honestTiers": "すべての保護ラベルは、実際にテストされたデバイスの能力を反映しています。「デバイスロック中」はデバイス自身がロックを検証したときにのみ表示されます。",
         "noContentChange": "Focus がチューター、教科、学習時間など学習プランの内容を変えることは決してありません。"
       }
+    },
+    "classwork": {
+      "title": "課題",
+      "subtitle": "お子さまの学校の課題と、AIVOでの練習をまとめて表示します。",
+      "notConnectedTitle": "学校の教室はまだ接続されていません",
+      "notConnectedBody": "学校が教室を接続すると、お子さまの課題がここに表示されます。",
+      "updatedAt": "{when} 更新",
+      "mayBeBehind": "{when} 更新 — 表示が最新でない場合があります",
+      "noUpdatesYet": "学校からはまだ何も届いていません",
+      "emptyTitle": "課題はまだありません",
+      "emptyBody": "学校の教室で出された課題がここに表示されます。",
+      "untitled": "課題"
     }
   },
   "teacher": {
@@ -3635,7 +3685,8 @@
       "settings": "設定",
       "assignments": "課題",
       "gradebook": "成績簿",
-      "quizzes": "クイズ"
+      "quizzes": "クイズ",
+      "classroomSync": "クラス同期"
     },
     "assignments": {
       "addCategory": "カテゴリを追加",
@@ -4190,6 +4241,67 @@
       "mine": {
         "empty": "まだカリキュラムがありません——アップロードするか、作成して始めましょう。"
       }
+    },
+    "classroomSync": {
+      "title": "クラス同期",
+      "subtitle": "取り込んだ課題を確認し、AIVOの練習に対応付けます。",
+      "disabledTitle": "この学区ではクラス同期が有効になっていません",
+      "disabledBody": "有効化については管理者にお問い合わせください。",
+      "noCoursesTitle": "接続された教室はまだありません",
+      "noCoursesBody": "学校がプロバイダーを接続してコースを割り当てると、取り込んだ課題がここに表示されます。管理者にお問い合わせください。",
+      "pickCourse": "コースを選んで項目を確認します。",
+      "mappedTo": "{name} に対応付け済み",
+      "notMapped": "AIVOクラスに未対応付け",
+      "pendingCount": "要確認 {count} 件",
+      "inboxLabel": "{name} のレビュー受信箱",
+      "filtersLabel": "項目を絞り込む",
+      "filter": {
+        "pending": "要確認",
+        "approved": "承認済み",
+        "supplemental": "補助教材",
+        "deleted": "元で削除済み"
+      },
+      "bulkApproveCta": "選択を承認（{count}）",
+      "bulkApproved": "{count} 件を承認しました",
+      "bulkPartial": "承認 {done} 件 · 失敗 {failed} 件",
+      "actionFailed": "実行できませんでした — 何も変更されていません",
+      "allCaughtUp": "すべて確認済み 🎉",
+      "allCaughtUpBody": "このフィルターに確認が必要な項目はありません。",
+      "selectItem": "{title} を選択",
+      "removedAtSource": "元で削除済み",
+      "pickItem": "項目を選択すると詳細が表示されます。",
+      "points": "{points} 点",
+      "syncedAt": "{when} 同期",
+      "openIn": "{provider} で開く",
+      "attachments": "添付ファイル",
+      "suggestionTitle": "推奨アラインメント",
+      "subject": "教科",
+      "unit": "単元",
+      "objectives": "学習目標",
+      "why": "理由",
+      "reviewed": {
+        "approve": "アラインメントを承認しました",
+        "edit": "対応付けを更新しました",
+        "reject": "アラインメントを却下しました",
+        "supplemental": "補助教材にしました",
+        "ignore": "項目を無視しました",
+        "pin": "ピン留めしました",
+        "unpin": "ピン留めを外しました"
+      },
+      "approve": "承認",
+      "editMapping": "対応付けを編集",
+      "supplemental": "補助教材",
+      "ignore": "無視",
+      "pin": "ピン留め",
+      "unpin": "ピン留め解除",
+      "noSuggestion": "この項目のアラインメント候補はまだありません。",
+      "learnersTitle": "学習者（{count}）",
+      "noSubmissionScope": "状況は教室側にあります",
+      "objectivesHint": "学習目標（カンマ区切り）",
+      "saveMapping": "対応付けを保存",
+      "cancel": "キャンセル",
+      "openAtSource": "元の場所で開く",
+      "reviewOnWeb": "アラインメントの確認と承認はウェブアプリで行えます。"
     }
   },
   "marketing": {
@@ -9026,7 +9138,103 @@
       "servicesTitle": "サービスステータス",
       "sub": "機能フラグとリアルタイムのサービスステータス。",
       "title": "連携とフラグ",
-      "uptime": "API 稼働率"
+      "uptime": "API 稼働率",
+      "classroomSync": {
+        "title": "クラス同期",
+        "subtitle": "プロバイダーを接続し、コースを対応付け、同期範囲を管理します。",
+        "oauthConnected": "プロバイダーを接続しました",
+        "oauthError": "接続は完了しませんでした — 何も変更されていません",
+        "connectFailed": "接続を開始できませんでした",
+        "disabledTitle": "この学区ではクラス同期が有効になっていません",
+        "disabledBody": "AIVO担当者に有効化を依頼し、その後ここに戻ってください。",
+        "catalogTitle": "教室プロバイダー",
+        "catalogSub": "授業データの同期：コース・課題・教材 — AIVOがプロバイダーへ書き込むことはありません。",
+        "noProviders": "利用できるプロバイダーはまだありません",
+        "rosterTitle": "名簿とID連携",
+        "statusConnected": "接続済み",
+        "statusNotConnected": "未接続",
+        "statusFinishSetup": "接続済み — 設定を完了してください",
+        "statusUnavailable": "利用不可",
+        "connect": "接続",
+        "manage": "管理",
+        "comingSoon": "近日対応",
+        "notLinkedTitle": "まず接続を完了してください",
+        "notLinkedBody": "このプロバイダーには有効な接続がまだありません。接続するとコースと同期を管理できます。",
+        "panelLabel": "{name} の接続",
+        "tabOverview": "概要",
+        "tabCourses": "コース",
+        "tabPolicy": "ポリシー",
+        "tabHistory": "履歴",
+        "tabData": "データ",
+        "syncStarted": "同期を開始しました",
+        "syncFailed": "実行できませんでした — 何も変更されていません",
+        "reauthTitle": "再接続が必要です",
+        "reauthBody": "プロバイダーの認可が失効しました。再接続してアクセスを再付与してください — 再試行だけでは直りません。",
+        "reconnect": "再接続",
+        "retrySync": "同期を再試行",
+        "tileCourses": "コース",
+        "tileMapped": "対応付け済み",
+        "tileItems": "項目",
+        "tileBacklog": "レビュー待ち",
+        "lastSuccess": "最後に成功した同期：",
+        "neverSynced": "なし",
+        "capabilitiesTitle": "機能",
+        "capabilitiesLoading": "機能を確認中…",
+        "capabilitiesNone": "機能情報はまだありません",
+        "searchCourses": "コースを検索",
+        "discoverCourses": "コースを検出",
+        "bulkAccept": "候補 {count} 件を承認",
+        "bulkAcceptNone": "承認できる明確な候補はありません",
+        "discoverStarted": "コース検出を開始しました",
+        "bulkAccepted": "承認 {count} 件 · 失敗 {failed} 件",
+        "mappingConfirmed": "対応付けを確定しました",
+        "mappingIgnored": "対応付けを無視しました",
+        "noCourses": "検出されたコースはまだありません",
+        "noCoursesBody": "検出を実行すると、この接続のコース一覧を取得します。",
+        "openAtSource": "元の場所で開く",
+        "noSuggestion": "対応付け候補はまだありません",
+        "why": "理由",
+        "pickClass": "AIVOクラスを選択",
+        "confirm": "確定",
+        "ignore": "無視",
+        "modeTitle": "同期する範囲",
+        "modeSub": "学区に必要な最小限のデータを選択してください。後から変更できます。",
+        "modeRoster": "名簿のみ",
+        "modeRosterBody": "AIVOはクラス名簿と教師のみを読み取ります。課題や児童生徒の成果物は対象外です。",
+        "modeClasswork": "名簿 + 課題",
+        "modeClassworkBody": "AIVOは課題と教材も読み取り、教師が練習を対応付けられるようにします。児童生徒の提出物は対象外のままです。",
+        "modeSubmissions": "名簿 + 課題 + 提出状況",
+        "modeSubmissionsBody": "AIVOは提出の有無も読み取ります — 状況のみで、提出物の内容は決して読み取りません。",
+        "reviewTitle": "教師レビュー",
+        "reviewSub": "候補が練習になる流れです。教師はより厳格にはできますが、緩くはできません。",
+        "autoApprove": "高信頼のアラインメントを自動承認",
+        "autoApproveThreshold": "信頼度 {pct}% 以上で自動承認",
+        "autoApproveThresholdLabel": "自動承認の信頼度しきい値",
+        "includeArchived": "アーカイブ済みコースを含める",
+        "savePolicy": "ポリシーを保存",
+        "policySaved": "ポリシーを保存しました",
+        "policySaveFailed": "ポリシーを保存できませんでした — 何も変更されていません",
+        "syncNow": "今すぐ同期",
+        "noRuns": "同期の実行はまだありません",
+        "runCounts": "同期 {synced} 件 · 失敗 {failed} 件",
+        "runErrors": "エラー {count} 件",
+        "runRef": "サポート用：実行 {id}",
+        "dangerTitle": "取り込みデータを削除",
+        "dangerBody": "このプロバイダーから取り込んだコース・項目・対応付けをすべて削除します。プロバイダー側には一切影響しません。練習履歴は学習者に残ります。",
+        "deleteData": "取り込みデータを削除…",
+        "deleteTitle": "この接続の取り込みデータを削除しますか？",
+        "deleteDesc": "プロバイダーから取り込んだすべてを削除済みにします。プロバイダー側は何も変わりません。",
+        "deleteTypeLabel": "確認のため DISCONNECT と入力",
+        "deleteConfirm": "取り込みデータを削除",
+        "deleteAudit": "この操作は監査ログに記録されます。",
+        "deleteStarted": "削除を開始しました",
+        "deleteFailed": "削除を開始できませんでした — 何も変更されていません",
+        "impactCourses": "コース {count} 件",
+        "impactItems": "課題 {count} 件",
+        "impactMappings": "確定済み対応付け {count} 件",
+        "impactTombstoned": "が AIVO から削除されます",
+        "impactUnlinked": "の関連付けが解除されます"
+      }
     },
     "learners": {
       "errorTitle": "学習者を読み込めませんでした",
@@ -10073,7 +10281,9 @@
       "privacy": "プライバシー",
       "sectionUtility": "その他",
       "brain": "メインブレイン",
-      "badgeLabel": "{label}、新着 {count} 件"
+      "badgeLabel": "{label}、新着 {count} 件",
+      "classroomSync": "クラス",
+      "classwork": "課題"
     },
     "actions": {
       "close": "閉じる",
@@ -14313,7 +14523,63 @@
     },
     "warehouseBody": "CaliperとxAPIを介して学習イベントをデータウェアハウスにストリーミングするか、スコープ付きキーでREST/GraphQL APIを呼び出します。",
     "warehouseTitle": "データウェアハウスへのストリーミング",
-    "writebackTitle": "SIS／LMSへの書き戻し"
+    "writebackTitle": "SIS／LMSへの書き戻し",
+    "classroomSync": {
+      "capability": {
+        "COURSE_DISCOVERY": "コース検出",
+        "TOPIC_SYNC": "トピック",
+        "CLASSWORK_READ": "課題",
+        "MATERIAL_READ": "教材",
+        "SUBMISSION_READ": "提出状況",
+        "CHANGE_NOTIFICATIONS": "変更通知",
+        "SOURCE_LAUNCH_LINK": "教室リンク",
+        "SUBMISSION_WRITE": "課題の提出",
+        "GRADE_WRITEBACK": "成績書き戻し"
+      },
+      "capabilityStatus": {
+        "ACTIVE": "有効",
+        "NOT_GRANTED": "未許可",
+        "NOT_SUPPORTED": "非対応",
+        "DISABLED_BY_POLICY": "ポリシーで無効",
+        "DEGRADED": "低下中",
+        "REAUTH_REQUIRED": "再接続が必要"
+      },
+      "mapping": {
+        "PENDING": "マッチ待ち",
+        "AUTO_MATCHED": "候補あり",
+        "CONFIRMED": "確定済み",
+        "CONFLICT": "競合",
+        "IGNORED": "無視"
+      },
+      "confidence": {
+        "high": "高一致 {pct}%",
+        "medium": "中一致 {pct}%",
+        "low": "低一致 {pct}%"
+      },
+      "due": {
+        "on": "{day} 提出",
+        "past": "{day} 期限 — まだ提出できます"
+      },
+      "source": {
+        "ASSIGNED": "割り当て済み",
+        "TURNED_IN": "提出済み",
+        "RETURNED": "返却済み",
+        "RECLAIMED": "未提出",
+        "NEW": "割り当て済み",
+        "CREATED": "割り当て済み"
+      },
+      "practice": {
+        "NOT_STARTED": "練習は未開始",
+        "IN_PROGRESS": "練習中",
+        "COMPLETE": "練習完了"
+      },
+      "attachment": {
+        "restricted": "{provider} の添付ファイル",
+        "untitled": "添付ファイル",
+        "open": "開く",
+        "openAtSource": "元の場所で開く"
+      }
+    }
   },
   "progress": {
     "align": {

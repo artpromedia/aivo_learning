@@ -18,7 +18,9 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const remoteConnectionId = url.searchParams.get("remoteConnectionId");
   const localConnectionId = url.searchParams.get("localConnectionId");
-  const destination = new URL("/dashboard/district/integrations", url.origin);
+  // The district console lives at /admin/district/integrations — the old
+  // /dashboard/* path never existed in this app and 404'd the OAuth return.
+  const destination = new URL("/admin/district/integrations", url.origin);
 
   if (!remoteConnectionId || !localConnectionId) {
     destination.searchParams.set("error", "oauth_reconciliation_context_missing");

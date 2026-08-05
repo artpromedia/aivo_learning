@@ -61,6 +61,25 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.assignmentId"],
   },
   {
+    // Classroom Sync item detail (ADR 0044): a link to one classwork item
+    // must open THAT item, never the generic feed.
+    component: "ClassworkItem",
+    consumes: ["itemId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.itemId"],
+  },
+  {
+    // Parent read-only classwork mirror (ADR 0044) — learner-scoped read.
+    component: "ParentClasswork",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.learnerId"],
+  },
+  {
     component: "TutorStage",
     consumes: ["tutorId"],
     optionalQuery: ["mode"],

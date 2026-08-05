@@ -1432,7 +1432,8 @@
         "brain": "Brain Clone",
         "team": "Team",
         "readiness": "Readiness",
-        "work": "Work"
+        "work": "Work",
+        "classwork": "Classwork"
       },
       "overview": {
         "overallMastery": "Overall mastery",
@@ -2634,7 +2635,13 @@
         "SCHEDULED": "Starts {date}",
         "STALE_OR_EXPIRED": "From last school year — needs an update",
         "NO_MATCH": "We couldn't confirm a district",
-        "FALLBACK": "Grade-level learning while the school connection is completed"
+        "FALLBACK": "Grade-level learning while the school connection is completed",
+        "TEACHER_CURRICULUM": "Following {teacher}'s classroom plan",
+        "LMS_CONNECTED": "Connected to the school's classroom",
+        "LMS_SYNC_STALE": "School classwork may be behind",
+        "LMS_PERMISSION_REQUIRED": "The school's classroom connection needs attention",
+        "LMS_NO_MAPPED_COURSES": "Connected — waiting for classes to be linked",
+        "LMS_PARTIAL_SYNC": "Some school classwork may be missing"
       },
       "nowLearning": "Now learning",
       "sourceLabel": "Source",
@@ -3015,6 +3022,18 @@
         "honestTiers": "Every protection label reflects a real, tested device capability. \"Device locked\" only appears when the device itself verified the lock.",
         "noContentChange": "Focus never changes tutors, subjects, learning minutes, or anything else in the learning plan."
       }
+    },
+    "classwork": {
+      "title": "Classwork",
+      "subtitle": "Work from your child's school classroom, with their AIVO practice alongside.",
+      "notConnectedTitle": "The school classroom isn't connected",
+      "notConnectedBody": "When the school connects its classroom, your child's work appears here.",
+      "updatedAt": "Updated {when}",
+      "mayBeBehind": "Updated {when} — this view may be behind",
+      "noUpdatesYet": "Nothing has arrived from the school yet",
+      "emptyTitle": "No classwork yet",
+      "emptyBody": "Work assigned in the school classroom will appear here.",
+      "untitled": "Classwork"
     }
   },
   "learner": {
@@ -3627,7 +3646,8 @@
       "play": "Play",
       "surfaces": "Surfaces",
       "supports": "My supports",
-      "settings": "Settings"
+      "settings": "Settings",
+      "classwork": "My Classwork"
     },
     "waiting": {
       "title": "A grown-up is getting your learning adventure ready!",
@@ -3655,6 +3675,36 @@
         "askAdultHint": "A grown-up nearby can help you finish, or end Focus from their own AIVO app."
       },
       "degraded": "The focus helper turned off — your lesson is still protected."
+    },
+    "classwork": {
+      "title": "My Classwork",
+      "subtitle": "Work from my school's classroom, in one place.",
+      "tabsLabel": "Classwork filters",
+      "tabToday": "Today",
+      "tabUpcoming": "Upcoming",
+      "tabNeedsAttention": "Needs attention",
+      "tabDone": "Done",
+      "notConnectedTitle": "Nothing is connected yet",
+      "notConnectedBody": "When my school connects its classroom, my work shows up here.",
+      "emptyTitle": "Nothing here right now 🎈",
+      "emptyBody": "New classwork from my school will show up here.",
+      "trustNote": "AIVO helps me practice — I still turn it in, in Google Classroom.",
+      "untitled": "Classwork",
+      "removedAtSource": "removed by my teacher — nothing is lost",
+      "checkInSource": "Check in {provider}",
+      "back": "Back to My Classwork",
+      "points": "{points} points",
+      "noSourceStatus": "AIVO can't see turn-in status — check in {provider}.",
+      "attachments": "Attachments",
+      "practiceCta": "Practice with AIVO",
+      "practiceStarting": "Getting practice ready…",
+      "practiceFailed": "Practice couldn't start. Try again in a moment.",
+      "openIn": "Open in {provider}",
+      "linkBrokenTitle": "That link didn't work",
+      "linkBrokenBody": "I can open my classwork from the list instead.",
+      "wasDueStillOpen": "was due {day} — still open",
+      "dueOn": "Due {day}",
+      "restrictedAttachment": "Attachment from {provider}"
     }
   },
   "lesson": {
@@ -3840,7 +3890,8 @@
       "calendar": "Calendar",
       "messages": "Messages",
       "reports": "Reports",
-      "settings": "Settings"
+      "settings": "Settings",
+      "classroomSync": "Classroom Sync"
     },
     "assignments": {
       "title": "Assignments & grades",
@@ -4395,6 +4446,67 @@
       "mine": {
         "empty": "No curricula yet — upload or write one to get started."
       }
+    },
+    "classroomSync": {
+      "title": "Classroom Sync",
+      "subtitle": "Review imported classwork and align it to AIVO practice.",
+      "disabledTitle": "Classroom Sync isn't enabled for your district",
+      "disabledBody": "Ask your administrator about enabling it.",
+      "noCoursesTitle": "No classroom connected yet",
+      "noCoursesBody": "When your school connects a classroom provider and maps your courses, imported classwork shows up here. Ask your admin.",
+      "pickCourse": "Pick a course to review its items.",
+      "mappedTo": "Mapped to {name}",
+      "notMapped": "Not mapped to an AIVO class yet",
+      "pendingCount": "{count} to review",
+      "inboxLabel": "Review inbox for {name}",
+      "filtersLabel": "Filter items",
+      "filter": {
+        "pending": "Needs review",
+        "approved": "Approved",
+        "supplemental": "Supplemental",
+        "deleted": "Removed at source"
+      },
+      "bulkApproveCta": "Approve selected ({count})",
+      "bulkApproved": "{count} approved",
+      "bulkPartial": "{done} approved · {failed} failed",
+      "actionFailed": "That didn't work — nothing was changed",
+      "allCaughtUp": "All caught up 🎉",
+      "allCaughtUpBody": "Nothing needs your review in this filter.",
+      "selectItem": "Select {title}",
+      "removedAtSource": "Removed at source",
+      "pickItem": "Select an item to see its details.",
+      "points": "{points} pts",
+      "syncedAt": "synced {when}",
+      "openIn": "Open in {provider}",
+      "attachments": "Attachments",
+      "suggestionTitle": "Suggested alignment",
+      "subject": "Subject",
+      "unit": "Unit",
+      "objectives": "Objectives",
+      "why": "Why",
+      "reviewed": {
+        "approve": "Alignment approved",
+        "edit": "Mapping updated",
+        "reject": "Alignment rejected",
+        "supplemental": "Marked supplemental",
+        "ignore": "Item ignored",
+        "pin": "Pinned",
+        "unpin": "Unpinned"
+      },
+      "approve": "Approve",
+      "editMapping": "Edit mapping",
+      "supplemental": "Supplemental",
+      "ignore": "Ignore",
+      "pin": "Pin",
+      "unpin": "Unpin",
+      "noSuggestion": "No alignment suggestion for this item yet.",
+      "learnersTitle": "Learners ({count})",
+      "noSubmissionScope": "Status lives in the classroom",
+      "objectivesHint": "Objectives (comma-separated)",
+      "saveMapping": "Save mapping",
+      "cancel": "Cancel",
+      "openAtSource": "Open at source",
+      "reviewOnWeb": "Review and approve alignments on the web app."
     }
   },
   "therapist": {
@@ -5495,7 +5607,103 @@
       "uptime": "API uptime",
       "latency": "Avg latency",
       "queue": "Queue depth",
-      "errorTitle": "We couldn’t load integrations"
+      "errorTitle": "We couldn’t load integrations",
+      "classroomSync": {
+        "title": "Classroom Sync",
+        "subtitle": "Connect classroom providers, map courses, and govern what syncs.",
+        "oauthConnected": "Classroom provider connected",
+        "oauthError": "The connection didn't complete — nothing was changed",
+        "connectFailed": "The connection couldn't be started",
+        "disabledTitle": "Classroom Sync isn't enabled for your district",
+        "disabledBody": "Ask your AIVO representative to enable it, then come back here.",
+        "catalogTitle": "Classroom providers",
+        "catalogSub": "Instructional sync: courses, classwork, materials — AIVO never writes back to the provider.",
+        "noProviders": "No classroom providers are available yet",
+        "rosterTitle": "Rostering & identity",
+        "statusConnected": "Connected",
+        "statusNotConnected": "Not connected",
+        "statusFinishSetup": "Connected — finish setup",
+        "statusUnavailable": "Not available",
+        "connect": "Connect",
+        "manage": "Manage",
+        "comingSoon": "Coming soon",
+        "notLinkedTitle": "Finish connecting first",
+        "notLinkedBody": "This provider has no live connection yet. Connect it to manage courses and sync.",
+        "panelLabel": "{name} connection",
+        "tabOverview": "Overview",
+        "tabCourses": "Courses",
+        "tabPolicy": "Policy",
+        "tabHistory": "History",
+        "tabData": "Data",
+        "syncStarted": "Sync started",
+        "syncFailed": "That didn't work — nothing was changed",
+        "reauthTitle": "Reconnection needed",
+        "reauthBody": "The provider's authorization has lapsed. Reconnect to grant access again — a retry alone won't fix this.",
+        "reconnect": "Reconnect",
+        "retrySync": "Retry sync",
+        "tileCourses": "Courses",
+        "tileMapped": "Mapped",
+        "tileItems": "Items",
+        "tileBacklog": "Review backlog",
+        "lastSuccess": "Last successful sync:",
+        "neverSynced": "never",
+        "capabilitiesTitle": "Capabilities",
+        "capabilitiesLoading": "Checking capabilities…",
+        "capabilitiesNone": "No capability information yet",
+        "searchCourses": "Search courses",
+        "discoverCourses": "Discover courses",
+        "bulkAccept": "Accept {count} suggested matches",
+        "bulkAcceptNone": "No unambiguous suggestions to accept",
+        "discoverStarted": "Course discovery started",
+        "bulkAccepted": "{count} accepted · {failed} failed",
+        "mappingConfirmed": "Mapping confirmed",
+        "mappingIgnored": "Mapping ignored",
+        "noCourses": "No courses discovered yet",
+        "noCoursesBody": "Run discovery to pull this connection's course list.",
+        "openAtSource": "Open at source",
+        "noSuggestion": "No mapping suggestion yet",
+        "why": "Why?",
+        "pickClass": "Choose an AIVO class",
+        "confirm": "Confirm",
+        "ignore": "Ignore",
+        "modeTitle": "What syncs",
+        "modeSub": "Pick the least data your district needs. You can change this later.",
+        "modeRoster": "Roster only",
+        "modeRosterBody": "AIVO reads class lists and teachers. No classwork, no student work.",
+        "modeClasswork": "Roster + classwork",
+        "modeClassworkBody": "AIVO also reads assignments and materials so teachers can align practice. Student submissions stay out.",
+        "modeSubmissions": "Roster + classwork + submission status",
+        "modeSubmissionsBody": "AIVO also reads whether work was turned in — status only, never the content of student submissions.",
+        "reviewTitle": "Teacher review",
+        "reviewSub": "How suggested alignments become practice. Teachers can always be stricter, never looser.",
+        "autoApprove": "Auto-approve high-confidence alignments",
+        "autoApproveThreshold": "Auto-approve at {pct}% confidence or higher",
+        "autoApproveThresholdLabel": "Auto-approve confidence threshold",
+        "includeArchived": "Include archived courses",
+        "savePolicy": "Save policy",
+        "policySaved": "Policy saved",
+        "policySaveFailed": "The policy couldn't be saved — nothing was changed",
+        "syncNow": "Sync now",
+        "noRuns": "No sync runs yet",
+        "runCounts": "{synced} synced · {failed} failed",
+        "runErrors": "{count} errors",
+        "runRef": "For support: run {id}",
+        "dangerTitle": "Delete imported data",
+        "dangerBody": "Removes every course, item, and mapping imported from this provider. The provider itself is never touched. Practice history stays with learners.",
+        "deleteData": "Delete imported data…",
+        "deleteTitle": "Delete this connection's imported data?",
+        "deleteDesc": "This tombstones everything imported from the provider. It does not change anything at the provider.",
+        "deleteTypeLabel": "Type DISCONNECT to confirm",
+        "deleteConfirm": "Delete imported data",
+        "deleteAudit": "This action is recorded in the audit log.",
+        "deleteStarted": "Deletion started",
+        "deleteFailed": "Deletion didn't start — nothing was changed",
+        "impactCourses": "{count} courses",
+        "impactItems": "{count} classwork items",
+        "impactMappings": "{count} confirmed mappings",
+        "impactTombstoned": "will be removed from AIVO",
+        "impactUnlinked": "will be unlinked"
+      }
     },
     "reports": {
       "title": "Reports",
@@ -10762,7 +10970,9 @@
       "team": "Care team",
       "privacy": "Privacy",
       "sectionUtility": "More",
-      "badgeLabel": "{label}, {count} new"
+      "badgeLabel": "{label}, {count} new",
+      "classroomSync": "Classroom",
+      "classwork": "Classwork"
     },
     "actions": {
       "close": "Close",
@@ -14307,7 +14517,63 @@
       "errorTitle": "Couldn't load integrations"
     },
     "emitCaliper": "Emit Caliper",
-    "emitXapi": "Emit xAPI"
+    "emitXapi": "Emit xAPI",
+    "classroomSync": {
+      "capability": {
+        "COURSE_DISCOVERY": "Course discovery",
+        "TOPIC_SYNC": "Topics",
+        "CLASSWORK_READ": "Classwork",
+        "MATERIAL_READ": "Materials",
+        "SUBMISSION_READ": "Submission status",
+        "CHANGE_NOTIFICATIONS": "Change alerts",
+        "SOURCE_LAUNCH_LINK": "Open-in-classroom links",
+        "SUBMISSION_WRITE": "Turning in work",
+        "GRADE_WRITEBACK": "Grade write-back"
+      },
+      "capabilityStatus": {
+        "ACTIVE": "Active",
+        "NOT_GRANTED": "Not granted",
+        "NOT_SUPPORTED": "Not supported",
+        "DISABLED_BY_POLICY": "Off by policy",
+        "DEGRADED": "Degraded",
+        "REAUTH_REQUIRED": "Reconnect needed"
+      },
+      "mapping": {
+        "PENDING": "Needs a match",
+        "AUTO_MATCHED": "Suggested match",
+        "CONFIRMED": "Confirmed",
+        "CONFLICT": "Conflict",
+        "IGNORED": "Ignored"
+      },
+      "confidence": {
+        "high": "High match, {pct}%",
+        "medium": "Medium match, {pct}%",
+        "low": "Low match, {pct}%"
+      },
+      "due": {
+        "on": "Due {day}",
+        "past": "was due {day} — still open"
+      },
+      "source": {
+        "ASSIGNED": "Assigned",
+        "TURNED_IN": "Turned in",
+        "RETURNED": "Returned",
+        "RECLAIMED": "Unsubmitted",
+        "NEW": "Assigned",
+        "CREATED": "Assigned"
+      },
+      "practice": {
+        "NOT_STARTED": "Practice not started",
+        "IN_PROGRESS": "Practice in progress",
+        "COMPLETE": "Practice complete"
+      },
+      "attachment": {
+        "restricted": "Attachment from {provider}",
+        "untitled": "Attachment",
+        "open": "Open",
+        "openAtSource": "Open at source"
+      }
+    }
   },
   "trust": {
     "back": "Platform admin",

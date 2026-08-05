@@ -91,6 +91,16 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     ],
   },
   {
+    // Classroom Sync fleet health (design A1, ADR 0044). Deliberately rides
+    // the `settings` navKey: doc 03's access matrix has no `integrations` row,
+    // and the console is content-free aggregates every operator family may
+    // see — the same PlatformRead grant Settings carries. Own group so the
+    // per-group React keys (navKey) stay unique; NAV_ICONS is keyed by navKey
+    // too, so both rows share the Settings2 glyph (last write wins).
+    label: "Integrations",
+    items: [{ navKey: "settings", label: "Integrations health", href: "/platform/integrations", icon: Settings2 }],
+  },
+  {
     label: "Account",
     items: [{ navKey: "settings", label: "Settings & integrations", href: "/platform/settings", icon: Settings2 }],
   },
