@@ -106,10 +106,24 @@ legacy weekly upload, and (soon) LMS-imported work.
 ## Consequences
 
 - Canvas/Schoology implement the same contract truthfully: Canvas reads
-  modules/assignments/pages and submissions; Schoology reads
-  sections/assignments with constructed source links; both report
-  `NOT_SUPPORTED` for what they cannot do, and a connection without
-  classwork grants is honestly ROSTER_ONLY.
+  modules/assignments/pages plus per-assignment AND course-wide
+  submissions; Schoology reads sections/assignments, topics via the course
+  folder tree (bounded walk), and a read-only submission mirror from the
+  per-grade-item revisions endpoint; both report `NOT_SUPPORTED` for what
+  they cannot do (change notifications, write-back), and a connection
+  without classwork grants is honestly ROSTER_ONLY.
+- Google deltas are incremental: `orderBy=updateTime desc` with a stored
+  cursor early-stop makes the nothing-changed case a single page; only
+  full/reconcile pulls (complete=true) may tombstone.
+- learning-svc consumes the internal instructional-focus route at session
+  creation: with `AIVO_FEATURE_CLASSROOM_SYNC_FOCUS` on, the top approved
+  non-supplemental queue entry steers the lesson topic (pin > due-soon >
+  new material) carrying the teacher-approved alignment's curriculum
+  claims and full external provenance; explicit supplemental exploration
+  still wins, and overlay absence/failure degrades to the resolver alone.
+- School staff resolve unmatched provider identities through audited,
+  reversible link/unlink routes; a link change immediately re-derives
+  learner targeting and instructional queues for the connection's courses.
 - Learner access ends with source enrollment: learner-assignment rows
   tombstone when roster/assignee targeting no longer includes the learner,
   and disconnect (`instructional.delete`) tombstones the import wholesale

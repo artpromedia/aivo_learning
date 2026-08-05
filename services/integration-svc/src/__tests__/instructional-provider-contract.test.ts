@@ -208,8 +208,8 @@ const FIXTURES: ProviderFixture[] = [
     deltaCourseId: "sec-0",
     launchLinkPrefix: "https://app.schoology.com/",
     expectTopics: false,
-    optionalMethodsAbsent: ["listLearnerSubmissions", "registerChangeFeed", "renewChangeFeed", "deleteChangeFeed"],
-    optionalMethodsPresent: [],
+    optionalMethodsAbsent: ["registerChangeFeed", "renewChangeFeed", "deleteChangeFeed"],
+    optionalMethodsPresent: ["listLearnerSubmissions"],
   },
 ];
 

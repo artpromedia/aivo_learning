@@ -34,7 +34,8 @@ export type DownstreamService =
   | "brain-svc"
   | "subject-brain-svc"
   | "problem-session-svc"
-  | "responsible-ai-svc";
+  | "responsible-ai-svc"
+  | "integration-svc";
 
 export const downstreamFailures = createCounter("learning_svc_downstream_failures_total", [
   "service",

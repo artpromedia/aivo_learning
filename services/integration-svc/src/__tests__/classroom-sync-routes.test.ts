@@ -76,13 +76,15 @@ describe("GET /api/classroom-sync/providers — catalog truth", () => {
       expect((byCap.get("COURSE_DISCOVERY") as any).status).toBe("NOT_GRANTED");
       expect((byCap.get("CLASSWORK_READ") as any).status).toBe("NOT_GRANTED");
     }
-    // Provider-specific honesty: schoology implements no change notifications
-    // or submission read; canvas no change notifications.
+    // Provider-specific honesty: neither schoology nor canvas implements
+    // change notifications; schoology's topic sync (course folders) and
+    // submission read (revision mirror) ARE implemented, so an unconnected
+    // catalog reports them NOT_GRANTED — supported, awaiting a grant.
     const schoology = providers.find((p: any) => p.id === "schoology");
     const schoologyCaps = new Map(schoology.capabilities.map((c: any) => [c.capability, c.status]));
     expect(schoologyCaps.get("CHANGE_NOTIFICATIONS")).toBe("NOT_SUPPORTED");
-    expect(schoologyCaps.get("SUBMISSION_READ")).toBe("NOT_SUPPORTED");
-    expect(schoologyCaps.get("TOPIC_SYNC")).toBe("NOT_SUPPORTED");
+    expect(schoologyCaps.get("SUBMISSION_READ")).toBe("NOT_GRANTED");
+    expect(schoologyCaps.get("TOPIC_SYNC")).toBe("NOT_GRANTED");
     const canvas = providers.find((p: any) => p.id === "canvas_lms");
     const canvasCaps = new Map(canvas.capabilities.map((c: any) => [c.capability, c.status]));
     expect(canvasCaps.get("CHANGE_NOTIFICATIONS")).toBe("NOT_SUPPORTED");

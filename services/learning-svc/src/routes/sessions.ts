@@ -187,6 +187,58 @@ async function fetchCurriculumContext(
   return null;
 }
 
+// ---- Classroom Sync (ADR 0016): external instructional-focus overlay ----
+// The published-curriculum resolver above stays authoritative for WHAT the
+// curriculum is; integration-svc's internal focus route serves the OVERLAY —
+// approved external classwork (teacher pin > due-soon > new material) that
+// may shape the next session while AIVO_FEATURE_CLASSROOM_SYNC_FOCUS is on.
+// Failure or an empty list degrades to the resolver alone; this call can
+// never invent authority (focusEnabled: false ends the story).
+const INTEGRATION_SVC_URL = process.env.INTEGRATION_SVC_URL ?? "http://localhost:3068";
+
+interface ExternalFocusEntry {
+  id: string;
+  sourceType: string;
+  priority: number;
+  priorityReason: string;
+  state: string;
+  dueAt: string | null;
+  item: { id: string; title: string; itemKind: string; alternateUrl: string | null } | null;
+  provenance: Record<string, unknown>;
+}
+
+async function fetchExternalInstructionalFocus(
+  learnerId: string,
+  subject: string,
+  ctx: DowntreamCallContext = {},
+): Promise<{ focusEnabled: boolean; entries: ExternalFocusEntry[] } | null> {
+  const endpoint = "GET /api/internal/classroom-sync/learners/:learnerId/instructional-focus";
+  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  if (!token) return null; // No service identity → no overlay, never a guess.
+  try {
+    const res = await fetch(
+      `${INTEGRATION_SVC_URL}/api/internal/classroom-sync/learners/${encodeURIComponent(learnerId)}/instructional-focus?subject=${encodeURIComponent(subject)}`,
+      { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(2_500) },
+    );
+    if (res.ok) return (await res.json()) as { focusEnabled: boolean; entries: ExternalFocusEntry[] };
+    // 404/503 = integration-svc absent or dark — a normal degraded state,
+    // only unexpected statuses are worth a downstream-failure report.
+    if (res.status !== 404 && res.status !== 503) {
+      reportDownstreamFailure({
+        service: "integration-svc",
+        endpoint,
+        statusCode: res.status,
+        correlationId: ctx.correlationId,
+        learnerId: ctx.learnerId ?? learnerId,
+        tracker: ctx.tracker,
+      });
+    }
+  } catch {
+    // Timeout/unreachable: overlay silently absent; resolver truth stands.
+  }
+  return null;
+}
+
 /**
  * Map a resolved curriculum context onto the lesson_sessions provenance
  * columns. Always returns a writable object — when the resolver is
@@ -807,20 +859,83 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       body.supplemental === true &&
       clientTopic !== null &&
       clientTopic !== resolvedTopic;
-    const lessonTopic = authoritative
-      ? supplementalRun
-        ? clientTopic!
-        : resolvedTopic
-      : (clientTopic ?? `Introduction to ${subject}`);
-    if (authoritative && !supplementalRun && clientTopic !== null && clientTopic !== lessonTopic) {
+
+    // Classroom Sync (ADR 0016): approved external classwork may steer the
+    // topic ABOVE the resolver's active objective (teacher pin > due-soon >
+    // new material — the queue is already priority-ordered), but never above
+    // an explicit supplemental exploration the learner asked for, and only
+    // while the focus flag is on (focusEnabled). Supplemental external items
+    // never steer — the queue marks them provenance.supplemental.
+    let externalFocusEntry: ExternalFocusEntry | null = null;
+    if (!supplementalRun) {
+      const focus = await fetchExternalInstructionalFocus(learnerId, subject, downstreamCtx);
+      if (focus?.focusEnabled) {
+        externalFocusEntry =
+          focus.entries.find(
+            (entry) =>
+              entry.provenance?.supplemental !== true &&
+              typeof entry.item?.title === "string" &&
+              entry.item.title.length > 0,
+          ) ?? null;
+      }
+    }
+    const externalFocusRun = externalFocusEntry !== null;
+
+    const lessonTopic = externalFocusRun
+      ? externalFocusEntry!.item!.title
+      : authoritative
+        ? supplementalRun
+          ? clientTopic!
+          : resolvedTopic
+        : (clientTopic ?? `Introduction to ${subject}`);
+    if (externalFocusRun) {
+      request.log.info(
+        {
+          event: "curriculum_topic.external_focus_selected",
+          learnerId,
+          subject,
+          lessonTopic,
+          priorityReason: externalFocusEntry!.priorityReason,
+          queueEntryId: externalFocusEntry!.id,
+        },
+        "classroom-sync run: approved external classwork selected as the instructional focus",
+      );
+    } else if (authoritative && !supplementalRun && clientTopic !== null && clientTopic !== lessonTopic) {
       request.log.info(
         { event: "curriculum_topic.client_topic_ignored", learnerId, subject, lessonTopic },
         "curriculum-synced run: client topic ignored in favor of the resolved objective (send supplemental:true to explore off-plan)",
       );
     }
+    const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
+    const asStrOrNull = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
     const curriculumProvenanceBlob = supplementalRun
       ? { ...provenance.curriculumProvenance, supplementalTopic: true }
-      : provenance.curriculumProvenance;
+      : externalFocusRun
+        ? {
+            ...provenance.curriculumProvenance,
+            externalFocus: {
+              queueEntryId: externalFocusEntry!.id,
+              sourceType: externalFocusEntry!.sourceType,
+              selectionReason: externalFocusEntry!.priorityReason,
+              itemId: externalFocusEntry!.item!.id,
+              itemKind: externalFocusEntry!.item!.itemKind,
+              alternateUrl: externalFocusEntry!.item!.alternateUrl,
+              provider: asStrOrNull(focusProv.provider),
+              connectionId: asStrOrNull(focusProv.connectionId),
+              externalCourseId: asStrOrNull(focusProv.externalCourseId),
+              externalItemId: asStrOrNull(focusProv.externalItemId),
+              alignmentId: asStrOrNull(focusProv.alignmentId),
+              fingerprint: asStrOrNull(focusProv.fingerprint),
+              reviewStatus: asStrOrNull(focusProv.reviewStatus),
+            },
+          }
+        : provenance.curriculumProvenance;
+    // External-focus runs carry the ALIGNMENT's approved curriculum claims
+    // (version/unit/objectives the teacher mapped the item to) instead of
+    // the resolver's active-unit claims the topic no longer follows.
+    const focusObjectiveIds = Array.isArray(focusProv.objectiveIds)
+      ? (focusProv.objectiveIds as unknown[]).filter((o): o is string => typeof o === "string")
+      : [];
 
     const [session] = await db
       .insert(lessonSessions)
@@ -844,10 +959,23 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         pacingWeekId: provenance.pacingWeekId,
         effectiveDate: provenance.effectiveDate,
         // A supplemental exploration lesson must not carry published-objective
-        // provenance it doesn't follow.
-        curriculumVersionId: supplementalRun ? null : provenance.curriculumVersionId,
-        curriculumUnitId: supplementalRun ? null : provenance.curriculumUnitId,
-        curriculumObjectiveIds: supplementalRun ? [] : provenance.curriculumObjectiveIds,
+        // provenance it doesn't follow; an external-focus lesson carries the
+        // teacher-approved ALIGNMENT's claims, not the resolver unit's.
+        curriculumVersionId: supplementalRun
+          ? null
+          : externalFocusRun
+            ? asStrOrNull(focusProv.curriculumVersionId)
+            : provenance.curriculumVersionId,
+        curriculumUnitId: supplementalRun
+          ? null
+          : externalFocusRun
+            ? asStrOrNull(focusProv.unitId)
+            : provenance.curriculumUnitId,
+        curriculumObjectiveIds: supplementalRun
+          ? []
+          : externalFocusRun
+            ? focusObjectiveIds
+            : provenance.curriculumObjectiveIds,
         ...(startedAt ? { startedAt } : {}),
         ...(durationSeconds > 0 ? { durationSeconds } : {}),
       })
@@ -879,10 +1007,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
 
     try {
       // Curriculum grounding for the prompt builder. Withheld on supplemental
-      // runs — instructing the model to teach THE objective while generating
-      // an off-plan exploration topic would poison both.
+      // AND external-focus runs — instructing the model to teach THE resolver
+      // objective while generating for a different topic would poison both.
       const curriculumContextParam =
-        curriculumContext && !supplementalRun
+        curriculumContext && !supplementalRun && !externalFocusRun
           ? {
               curriculumSource: provenance.curriculumSource,
               sourceStatus:
@@ -1005,8 +1133,10 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // so the prompt could cite it. A failure downgrades the claim
       // (objective ids dropped, validation_failed stamped) instead of
       // shipping false provenance.
+      // External-focus runs are validated by their teacher-approved alignment
+      // (the review gate), not by the resolver-objective topic check below.
       const curriculumSynced =
-        authoritative && !supplementalRun && objectiveDetails.some((o) => o.id !== null);
+        authoritative && !supplementalRun && !externalFocusRun && objectiveDetails.some((o) => o.id !== null);
       const groundingValid =
         !curriculumSynced ||
         (lessonTopic === resolvedTopic &&

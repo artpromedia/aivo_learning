@@ -9,10 +9,10 @@ observability, and rollout/rollback. Companion to ADR 0016 and
 | Capability | Google Classroom | Canvas LMS | Schoology |
 |---|---|---|---|
 | COURSE_DISCOVERY | ✅ | ✅ | ✅ |
-| TOPIC_SYNC | ✅ (topics) | ✅ (modules) | ⊘ NOT_SUPPORTED |
-| CLASSWORK_READ | ✅ | ✅ (assignments) | ✅ (assignments) |
-| MATERIAL_READ | ✅ | ✅ (module items) | ✅ (attachment metadata) |
-| SUBMISSION_READ | ✅ (mode-gated) | ✅ (token-permission-gated) | ⊘ NOT_SUPPORTED |
+| TOPIC_SYNC | ✅ (topics) | ✅ (modules) | ✅ (course folders, bounded walk) |
+| CLASSWORK_READ | ✅ (incremental deltas via updateTime early-stop) | ✅ (assignments) | ✅ (assignments) |
+| MATERIAL_READ | ✅ | ✅ (module items) | ✅ (folder documents/pages metadata) |
+| SUBMISSION_READ | ✅ (mode-gated) | ✅ (per-assignment + course-wide students/submissions) | ✅ (revision mirror, latest per learner) |
 | CHANGE_NOTIFICATIONS | ✅ (Pub/Sub) | ⊘ NOT_SUPPORTED | ⊘ NOT_SUPPORTED |
 | SOURCE_LAUNCH_LINK | ✅ | ✅ | ✅ (constructed) |
 | SUBMISSION_WRITE | ⊘ NOT_SUPPORTED | ⊘ NOT_SUPPORTED | ⊘ NOT_SUPPORTED |
@@ -28,7 +28,7 @@ classwork capabilities are all inactive is labelled ROSTER_ONLY.
 |---|---|---|
 | `instructional.discovery` | admin "Discover courses" | full course list + mapping suggestions; tombstones vanished courses |
 | `instructional.full` | admin "Sync now" | all confirmed-mapped courses; per-course failure isolation |
-| `instructional.delta` | Pub/Sub push, targeted retry | one course, full re-fetch (Classroom has no updatedAfter filter) |
+| `instructional.delta` | Pub/Sub push, targeted retry | one course, INCREMENTAL: stored cursor rides into the adapter (Classroom: orderBy=updateTime desc + early-stop — one page when nothing changed); complete=false so deltas never tombstone |
 | `instructional.submissions` | mode `classwork_submissions` | read-only submission mirror |
 | `instructional.notifications` | renewal cron (24 h horizon) | registration create/renew/delete |
 | `instructional.reconcile` | nightly cron | polling fallback; repairs missed notifications |

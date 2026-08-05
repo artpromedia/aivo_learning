@@ -27,6 +27,10 @@ import {
   type InstructionalCourse,
   type InstructionalCursor,
   type InstructionalDelta,
+  type InstructionalSubmission,
+  type InstructionalTopic,
+  type SubmissionPage,
+  type SubmissionQuery,
 } from "./contract.js";
 
 const DEFAULT_API_BASE = "https://api.schoology.com/v1";
@@ -107,15 +111,166 @@ export function mapSchoologyAssignment(a: Record<string, any>, sectionId: string
   };
 }
 
+/**
+ * Folder traversal bounds — Schoology course folders are a tree; we walk it
+ * breadth-first with hard caps so a pathological course can never wedge a
+ * sync run.
+ */
+const FOLDER_MAX_DEPTH = 3;
+const FOLDER_MAX_COUNT = 50;
+
+/** One folder-item row from GET /courses/{id}/folder/{folderId}. */
+export interface SchoologyFolderItem {
+  id: string | number;
+  title?: string;
+  type?: string;
+  body?: string;
+  location?: string;
+}
+
+/**
+ * Walk a course's folder tree (bounded BFS). Returns the folders as topics
+ * plus an item→folder association for assignments and the non-assignment
+ * materials encountered. Failures on any folder are tolerated — the course
+ * still syncs, just without that branch's topics.
+ */
+export async function walkSchoologyFolders(
+  ctx: ConnectorContext,
+  courseId: string,
+): Promise<{
+  topics: InstructionalTopic[];
+  assignmentFolder: Map<string, string>;
+  materials: Array<{ item: SchoologyFolderItem; folderId: string }>;
+}> {
+  const topics: InstructionalTopic[] = [];
+  const assignmentFolder = new Map<string, string>();
+  const materials: Array<{ item: SchoologyFolderItem; folderId: string }> = [];
+  const queue: Array<{ folderId: string; depth: number }> = [{ folderId: "0", depth: 0 }];
+  const seen = new Set<string>(["0"]);
+  let position = 0;
+
+  while (queue.length > 0 && topics.length < FOLDER_MAX_COUNT) {
+    const { folderId, depth } = queue.shift()!;
+    let body: any;
+    try {
+      body = await sgyRequest(
+        ctx,
+        `/courses/${encodeURIComponent(courseId)}/folder/${encodeURIComponent(folderId)}`,
+      );
+    } catch {
+      continue; // A missing/forbidden folder never fails the course.
+    }
+    const items: SchoologyFolderItem[] = Array.isArray(body?.["folder-item"]) ? body["folder-item"] : [];
+    for (const item of items) {
+      const id = String(item.id ?? "");
+      if (!id) continue;
+      const type = String(item.type ?? "");
+      if (type === "folder") {
+        if (!seen.has(id) && depth < FOLDER_MAX_DEPTH) {
+          seen.add(id);
+          queue.push({ folderId: id, depth: depth + 1 });
+        }
+        topics.push({
+          externalId: id,
+          title: sanitizeText(item.title, 500) ?? "Folder",
+          position: position++,
+        });
+      } else if (type === "assignment" || type === "assessment") {
+        if (folderId !== "0") assignmentFolder.set(id, folderId);
+      } else {
+        materials.push({ item, folderId });
+      }
+    }
+  }
+  return { topics, assignmentFolder, materials };
+}
+
+/** A non-assignment folder item → MATERIAL classwork (metadata + section link). */
+export function mapSchoologyFolderMaterial(
+  entry: { item: SchoologyFolderItem; folderId: string },
+  sectionId: string,
+): InstructionalClasswork {
+  const { item, folderId } = entry;
+  return {
+    externalId: `material-${item.id}`,
+    itemKind: "MATERIAL",
+    title: sanitizeText(item.title, 500) ?? "Material",
+    description: sanitizeText(item.body),
+    sourceState: "PUBLISHED",
+    assigneeMode: "ALL_LEARNERS",
+    topicExternalId: folderId !== "0" ? folderId : undefined,
+    // Folder items expose an API `location`, not a web URL — the section's
+    // materials page is the canonical, always-valid launch target.
+    alternateUrl: safeUrl(`${WEB_BASE}/course/${sectionId}/materials`),
+    attachments: [],
+  };
+}
+
+/** Latest revision per learner from a submissions page (GET …/submissions/{id}/). */
+export function reduceSchoologyRevisions(
+  revisions: Array<Record<string, any>>,
+  gradeItemId: string,
+): InstructionalSubmission[] {
+  const latestByUid = new Map<string, Record<string, any>>();
+  for (const rev of revisions) {
+    const uid = String(rev.uid ?? "");
+    if (!uid) continue;
+    const prior = latestByUid.get(uid);
+    if (!prior || Number(rev.created ?? 0) >= Number(prior.created ?? 0)) {
+      latestByUid.set(uid, rev);
+    }
+  }
+  return [...latestByUid.values()].map((rev) => ({
+    externalId: `${gradeItemId}:${String(rev.uid)}`,
+    classworkExternalId: gradeItemId,
+    learnerExternalId: String(rev.uid),
+    // draft=1 → still being written (CREATED); otherwise the revision IS the
+    // turn-in. Grades are not read here — Schoology grades live on a
+    // separate endpoint and are out of scope for the submission mirror.
+    sourceState: String(rev.draft) === "1" ? "CREATED" : "TURNED_IN",
+    late: rev.late != null ? String(rev.late) === "1" : undefined,
+    submittedAt:
+      rev.created != null ? new Date(Number(rev.created) * 1000).toISOString() : undefined,
+    sourceUpdatedAt:
+      rev.created != null ? new Date(Number(rev.created) * 1000).toISOString() : undefined,
+    alternateUrl: safeUrl(`${WEB_BASE}/assignment/${gradeItemId}`),
+    attachments: [],
+  }));
+}
+
+async function listSectionAssignmentIds(ctx: ConnectorContext, sectionId: string): Promise<string[]> {
+  const ids: string[] = [];
+  let start = 0;
+  for (;;) {
+    const body = await sgyRequest(
+      ctx,
+      `/sections/${encodeURIComponent(sectionId)}/assignments?limit=${PAGE_LIMIT}&start=${start}`,
+    );
+    const rows: any[] = Array.isArray(body?.assignment) ? body.assignment : [];
+    ids.push(...rows.map((a) => String(a.id)));
+    if (rows.length < PAGE_LIMIT) break;
+    start += PAGE_LIMIT;
+  }
+  return ids;
+}
+
 export const schoologyInstructional: InstructionalConnector = {
   provider: "schoology",
 
   implementedCapabilities(): readonly InstructionalCapability[] {
-    // TOPIC_SYNC, SUBMISSION_READ, CHANGE_NOTIFICATIONS, SUBMISSION_WRITE,
-    // GRADE_WRITEBACK are absent on purpose — they resolve NOT_SUPPORTED
-    // and the connection is labelled ROSTER_ONLY when classwork read is
-    // not granted either.
-    return ["COURSE_DISCOVERY", "CLASSWORK_READ", "MATERIAL_READ", "SOURCE_LAUNCH_LINK"];
+    // CHANGE_NOTIFICATIONS, SUBMISSION_WRITE, GRADE_WRITEBACK remain absent
+    // on purpose — Schoology exposes no public change feed and no write
+    // path exists here; they resolve NOT_SUPPORTED. Topics come from the
+    // course folder tree; submissions from the per-grade-item revisions
+    // endpoint (read-only mirror).
+    return [
+      "COURSE_DISCOVERY",
+      "TOPIC_SYNC",
+      "CLASSWORK_READ",
+      "MATERIAL_READ",
+      "SUBMISSION_READ",
+      "SOURCE_LAUNCH_LINK",
+    ];
   },
 
   requiredScopes(): string[] {
@@ -152,20 +307,110 @@ export const schoologyInstructional: InstructionalConnector = {
     _cursor?: InstructionalCursor,
   ): Promise<InstructionalDelta> {
     const section = encodeURIComponent(externalCourseId);
-    const classwork: InstructionalClasswork[] = [];
+
+    // Assignments (paged).
+    const rawAssignments: any[] = [];
     let start = 0;
     for (;;) {
       const body = await sgyRequest(ctx, `/sections/${section}/assignments?limit=${PAGE_LIMIT}&start=${start}`);
       const rows: any[] = Array.isArray(body?.assignment) ? body.assignment : [];
-      classwork.push(...rows.map((a) => mapSchoologyAssignment(a, externalCourseId)));
+      rawAssignments.push(...rows);
       if (rows.length < PAGE_LIMIT) break;
       start += PAGE_LIMIT;
     }
+
+    // Topics + materials from the course folder tree. Folders hang off the
+    // parent COURSE, so resolve the section's course_id first; every step
+    // is tolerated — a deployment that denies folder reads still syncs
+    // assignments (topics simply stay empty, as before).
+    let topics: InstructionalTopic[] = [];
+    let assignmentFolder = new Map<string, string>();
+    let folderMaterials: InstructionalClasswork[] = [];
+    try {
+      const sectionDetail = await sgyRequest(ctx, `/sections/${section}`);
+      const courseId = sectionDetail?.course_id != null ? String(sectionDetail.course_id) : null;
+      if (courseId) {
+        const walked = await walkSchoologyFolders(ctx, courseId);
+        topics = walked.topics;
+        assignmentFolder = walked.assignmentFolder;
+        folderMaterials = walked.materials.map((entry) => mapSchoologyFolderMaterial(entry, externalCourseId));
+      }
+    } catch {
+      // Section detail or folder walk unavailable — assignments still sync.
+    }
+
+    const classwork: InstructionalClasswork[] = [
+      ...rawAssignments.map((a) => {
+        const mapped = mapSchoologyAssignment(a, externalCourseId);
+        const folder = assignmentFolder.get(String(a.id));
+        return folder ? { ...mapped, topicExternalId: folder } : mapped;
+      }),
+      ...folderMaterials,
+    ];
+
     return {
-      topics: [],
+      topics,
       classwork,
       complete: true,
       nextCursor: { updatedAfter: new Date().toISOString() },
+    };
+  },
+
+  /**
+   * Read-only submission mirror via the per-grade-item revisions endpoint.
+   * Cursor format `${assignmentIndex}:${start}` walks every assignment of
+   * the section across calls; a grade item the grant cannot read is skipped
+   * (partial truth beats a failed course).
+   */
+  async listLearnerSubmissions(ctx: ConnectorContext, input: SubmissionQuery): Promise<SubmissionPage> {
+    const section = input.externalCourseId;
+    const targeted = input.classworkExternalId;
+
+    if (targeted) {
+      const startAt = input.cursor ? Number(input.cursor) : 0;
+      const body = await sgyRequest(
+        ctx,
+        `/sections/${encodeURIComponent(section)}/submissions/${encodeURIComponent(targeted)}/?limit=${PAGE_LIMIT}&start=${startAt}`,
+      );
+      const revisions: any[] = Array.isArray(body?.revision) ? body.revision : [];
+      return {
+        submissions: reduceSchoologyRevisions(revisions, targeted),
+        nextCursor: revisions.length === PAGE_LIMIT ? String(startAt + PAGE_LIMIT) : undefined,
+      };
+    }
+
+    const [aIdxRaw, startRaw] = (input.cursor ?? "0:0").split(":");
+    const aIdx = Number(aIdxRaw) || 0;
+    const startAt = Number(startRaw) || 0;
+    const assignmentIds = await listSectionAssignmentIds(ctx, section);
+    if (aIdx >= assignmentIds.length) return { submissions: [] };
+
+    const gradeItemId = assignmentIds[aIdx];
+    let revisions: any[] = [];
+    let readable = true;
+    try {
+      const body = await sgyRequest(
+        ctx,
+        `/sections/${encodeURIComponent(section)}/submissions/${encodeURIComponent(gradeItemId)}/?limit=${PAGE_LIMIT}&start=${startAt}`,
+      );
+      revisions = Array.isArray(body?.revision) ? body.revision : [];
+    } catch (err) {
+      if (err instanceof InstructionalError && (err.code === "SCOPE_MISSING" || err.code === "NOT_FOUND")) {
+        readable = false; // Skip this grade item, keep walking the rest.
+      } else {
+        throw err;
+      }
+    }
+
+    const morePages = readable && revisions.length === PAGE_LIMIT;
+    const nextCursor = morePages
+      ? `${aIdx}:${startAt + PAGE_LIMIT}`
+      : aIdx + 1 < assignmentIds.length
+        ? `${aIdx + 1}:0`
+        : undefined;
+    return {
+      submissions: readable ? reduceSchoologyRevisions(revisions, gradeItemId) : [],
+      nextCursor,
     };
   },
 };

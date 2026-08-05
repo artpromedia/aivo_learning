@@ -263,16 +263,23 @@ export const canvasInstructional: InstructionalConnector = {
 
   async listLearnerSubmissions(ctx: ConnectorContext, input: SubmissionQuery): Promise<SubmissionPage> {
     const course = encodeURIComponent(input.externalCourseId);
-    // classworkExternalId carries our `assignment-<id>` prefix.
+    // classworkExternalId carries our `assignment-<id>` prefix. Without one,
+    // the course-wide listing endpoint (students/submissions with
+    // student_ids[]=all) covers every assignment in one paged sweep — each
+    // row carries its assignment_id, which mapCanvasSubmission projects back
+    // onto our `assignment-<id>` identity.
     const rawId = input.classworkExternalId?.replace(/^assignment-/, "");
-    if (!rawId) {
-      throw new InstructionalError("NOT_SUPPORTED", "Canvas submission sync requires a specific assignment id");
-    }
     const path =
       input.cursor ??
-      `/api/v1/courses/${course}/assignments/${encodeURIComponent(rawId)}/submissions?per_page=${PER_PAGE}`;
+      (rawId
+        ? `/api/v1/courses/${course}/assignments/${encodeURIComponent(rawId)}/submissions?per_page=${PER_PAGE}`
+        : `/api/v1/courses/${course}/students/submissions?student_ids%5B%5D=all&per_page=${PER_PAGE}`);
     const page = await canvasRequest(ctx, path);
     const rows: any[] = Array.isArray(page.body) ? page.body : [];
-    return { submissions: rows.map(mapCanvasSubmission), nextCursor: page.next };
+    // Unsubmitted shells (no id / no submitted_at and workflow unsubmitted)
+    // are kept — CREATED state — but rows without an assignment_id are
+    // unmappable and dropped rather than guessed.
+    const usable = rows.filter((s) => s.assignment_id != null);
+    return { submissions: usable.map(mapCanvasSubmission), nextCursor: page.next };
   },
 };

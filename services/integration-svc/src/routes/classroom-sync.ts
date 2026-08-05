@@ -34,6 +34,7 @@ import {
   integrationConnections,
   integrationEventDedup,
   integrationNotificationRegistrations,
+  integrationRosterMappings,
   integrationSyncCursors,
   integrationSyncLogs,
   learnerInstructionalQueue,
@@ -45,6 +46,7 @@ import { getInstructionalConnector } from "../instructional/registry.js";
 import { catalogCapabilities, resolveCapabilities } from "../instructional/capabilities.js";
 import { reviewAlignment, type ReviewAction } from "../instructional/alignment.js";
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
+import { resolveLearnerAssignments } from "../instructional/ingest.js";
 import { runInstructionalJob } from "../instructional/sync-runner.js";
 import { InMemorySyncQueue, type SyncQueue, type SyncJobType } from "../queue/retry.js";
 import {
@@ -130,6 +132,27 @@ function serializeAttachment(att: any) {
     accessState: att.accessState,
     position: att.position,
   };
+}
+
+/** Re-derive learner targeting + queues for one course after a link change. */
+async function resolveLearnerAssignmentsForCourse(
+  db: any,
+  connection: any,
+  externalCourseRowId: string,
+  allowAutoMatched: boolean,
+): Promise<void> {
+  await resolveLearnerAssignments(
+    db,
+    {
+      id: connection.id,
+      tenantId: connection.tenantId,
+      connectorId: connection.connectorId,
+      config: connection.config ?? {},
+    },
+    externalCourseRowId,
+    { allowAutoMatched },
+  );
+  await rebuildQueuesForCourse(db, connection.tenantId, externalCourseRowId);
 }
 
 function serializeItem(item: any, course: any, alignment: any | null) {
@@ -1210,6 +1233,161 @@ export function registerClassroomSyncRoutes(
       })),
     };
   });
+
+  // ── School-scoped people linking (S3) ────────────────────────────────────
+  //
+  // Provider identities that roster sync could not auto-link stay invisible
+  // to learners (their items sync but never publish). School staff resolve
+  // them here: list the unlinked queue, link to a canonical learner/teacher,
+  // or unlink a mistake. Every action is audited and reversible.
+
+  app.get("/api/classroom-sync/school/people", { preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
+    const user = await requireRole(req, reply, SCHOOL_ROLES);
+    if (!user) return;
+    const { filter } = req.query as { filter?: string };
+    const connections = await db
+      .select({ id: integrationConnections.id, connectorId: integrationConnections.connectorId })
+      .from(integrationConnections)
+      .where(
+        and(
+          isPlatform(user) ? sql`true` : eq(integrationConnections.tenantId, tenantOf(user)),
+          eq(integrationConnections.connectorType, "lms"),
+        ),
+      );
+    if (connections.length === 0) return { people: [] };
+    const providerByConnection = new Map(connections.map((c: any) => [String(c.id), String(c.connectorId)]));
+    const rows = await db
+      .select()
+      .from(integrationRosterMappings)
+      .where(
+        and(
+          inArray(
+            integrationRosterMappings.connectionId,
+            connections.map((c: any) => c.id),
+          ),
+          inArray(integrationRosterMappings.externalType, ["student", "teacher"]),
+          filter === "linked"
+            ? sql`${integrationRosterMappings.aivoId} IS NOT NULL`
+            : filter === "all"
+              ? sql`true`
+              : sql`${integrationRosterMappings.aivoId} IS NULL`,
+        ),
+      )
+      .orderBy(desc(integrationRosterMappings.lastSyncedAt))
+      .limit(500);
+    return {
+      people: rows.map((m: any) => ({
+        id: m.id,
+        connectionId: m.connectionId,
+        provider: providerByConnection.get(String(m.connectionId)) ?? null,
+        externalId: m.externalId,
+        externalType: m.externalType,
+        // externalData carries only what roster sync stored (name/email) —
+        // rendered to school staff who already see rosters.
+        name: (m.externalData as any)?.name ?? null,
+        email: (m.externalData as any)?.email ?? null,
+        aivoId: m.aivoId,
+        linked: m.aivoId != null,
+        lastSyncedAt: m.lastSyncedAt,
+      })),
+    };
+  });
+
+  app.post(
+    "/api/classroom-sync/school/people/:rosterMappingId/link",
+    {
+      preHandler: gate,
+      ...audited("integration.classroom_sync.person_linked", {
+        entityType: "integration_roster_mapping",
+        entityId: (r: AnyReq) => r.params?.rosterMappingId ?? "",
+      }),
+    },
+    async (req: AnyReq, reply: AnyReply) => {
+      const user = await requireRole(req, reply, SCHOOL_ROLES);
+      if (!user) return;
+      const body = (req.body ?? {}) as { aivoId?: string };
+      if (!body.aivoId) return reply.code(400).send({ error: "aivoId is required" });
+      const [mapping] = await db
+        .select({ mapping: integrationRosterMappings, connection: integrationConnections })
+        .from(integrationRosterMappings)
+        .innerJoin(integrationConnections, eq(integrationRosterMappings.connectionId, integrationConnections.id))
+        .where(eq(integrationRosterMappings.id, req.params.rosterMappingId))
+        .limit(1);
+      if (!mapping || (!isPlatform(user) && mapping.connection.tenantId !== tenantOf(user))) {
+        return reply.code(404).send({ error: "Roster mapping not found" });
+      }
+      // The link target must exist in the SAME tenant with the right kind:
+      // students link to learners, teachers to users. Cross-tenant ids 404.
+      if (mapping.mapping.externalType === "student") {
+        const [learner] = await db
+          .select({ id: learners.id, tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.id, body.aivoId))
+          .limit(1);
+        if (!learner || String(learner.tenantId) !== String(mapping.connection.tenantId)) {
+          return reply.code(404).send({ error: "Learner not found in this tenant" });
+        }
+      }
+      const [updated] = await db
+        .update(integrationRosterMappings)
+        .set({ aivoId: body.aivoId, updatedAt: new Date() })
+        .where(eq(integrationRosterMappings.id, mapping.mapping.id))
+        .returning();
+      // A new identity link changes learner targeting: refresh assignments +
+      // queues for every mapped course of the connection.
+      const courses = await db
+        .select({ id: externalCourses.id })
+        .from(externalCourses)
+        .where(and(eq(externalCourses.connectionId, mapping.connection.id), isNull(externalCourses.deletedAt)));
+      const allowAutoMatched =
+        ((mapping.connection.config as any)?.reviewPolicy?.autoMatchedIsAuthoritative ?? false) === true;
+      for (const course of courses) {
+        await resolveLearnerAssignmentsForCourse(db, mapping.connection, course.id, allowAutoMatched);
+      }
+      return { mapping: { id: updated.id, aivoId: updated.aivoId, linked: true } };
+    },
+  );
+
+  app.delete(
+    "/api/classroom-sync/school/people/:rosterMappingId/link",
+    {
+      preHandler: gate,
+      ...audited("integration.classroom_sync.person_unlinked", {
+        entityType: "integration_roster_mapping",
+        entityId: (r: AnyReq) => r.params?.rosterMappingId ?? "",
+      }),
+    },
+    async (req: AnyReq, reply: AnyReply) => {
+      const user = await requireRole(req, reply, SCHOOL_ROLES);
+      if (!user) return;
+      const [mapping] = await db
+        .select({ mapping: integrationRosterMappings, connection: integrationConnections })
+        .from(integrationRosterMappings)
+        .innerJoin(integrationConnections, eq(integrationRosterMappings.connectionId, integrationConnections.id))
+        .where(eq(integrationRosterMappings.id, req.params.rosterMappingId))
+        .limit(1);
+      if (!mapping || (!isPlatform(user) && mapping.connection.tenantId !== tenantOf(user))) {
+        return reply.code(404).send({ error: "Roster mapping not found" });
+      }
+      const [updated] = await db
+        .update(integrationRosterMappings)
+        .set({ aivoId: null, updatedAt: new Date() })
+        .where(eq(integrationRosterMappings.id, mapping.mapping.id))
+        .returning();
+      // Unlinking removes targeting on the next resolution pass; do it now
+      // so imported access ends immediately, not at the next sync.
+      const courses = await db
+        .select({ id: externalCourses.id })
+        .from(externalCourses)
+        .where(and(eq(externalCourses.connectionId, mapping.connection.id), isNull(externalCourses.deletedAt)));
+      const allowAutoMatched =
+        ((mapping.connection.config as any)?.reviewPolicy?.autoMatchedIsAuthoritative ?? false) === true;
+      for (const course of courses) {
+        await resolveLearnerAssignmentsForCourse(db, mapping.connection, course.id, allowAutoMatched);
+      }
+      return { mapping: { id: updated.id, aivoId: null, linked: false } };
+    },
+  );
 
   // ── Google Cloud Pub/Sub push endpoint ───────────────────────────────────
   //

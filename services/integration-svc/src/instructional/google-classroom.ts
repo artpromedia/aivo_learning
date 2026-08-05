@@ -164,6 +164,48 @@ async function gcPaged(
   return out;
 }
 
+/**
+ * Incremental page-through: orders by updateTime descending and STOPS
+ * paging as soon as a page's tail is at or before `updatedAfter`, returning
+ * only the newer items. Classroom has no updatedAfter filter, but it does
+ * support `orderBy=updateTime desc` on courseWork/courseWorkMaterials — so
+ * a delta pull touches one page in the common nothing-changed case instead
+ * of enumerating the whole course. Items lacking updateTime are kept
+ * conservatively (never silently dropped from a delta).
+ */
+async function gcPagedUpdatedAfter(
+  ctx: ConnectorContext,
+  path: string,
+  key: string,
+  updatedAfter: string,
+  params: Record<string, string | undefined> = {},
+): Promise<Array<Record<string, any>>> {
+  const cutoff = Date.parse(updatedAfter);
+  const out: Array<Record<string, any>> = [];
+  let pageToken: string | undefined;
+  for (;;) {
+    const body = await gcRequest(ctx, path, {
+      ...params,
+      orderBy: "updateTime desc",
+      pageSize: String(PAGE_SIZE),
+      ...(pageToken ? { pageToken } : {}),
+    });
+    const items: Array<Record<string, any>> = body[key] ?? [];
+    let sawOlder = false;
+    for (const item of items) {
+      const updated = item.updateTime ? Date.parse(String(item.updateTime)) : NaN;
+      if (Number.isFinite(updated) && Number.isFinite(cutoff) && updated <= cutoff) {
+        sawOlder = true;
+        continue; // Everything after this is older still — but finish the page defensively.
+      }
+      out.push(item);
+    }
+    pageToken = body.nextPageToken;
+    if (sawOlder || !pageToken) break;
+  }
+  return out;
+}
+
 // ── Pure mappers (exported for unit tests) ─────────────────────────────────
 
 const COURSE_STATES: Record<string, InstructionalCourse["state"]> = {
@@ -428,19 +470,40 @@ export const googleClassroomInstructional: InstructionalConnector = {
     cursor?: InstructionalCursor,
   ): Promise<InstructionalDelta> {
     const course = encodeURIComponent(externalCourseId);
-    // Classroom exposes no updatedAfter filter — every pull enumerates the
-    // full live set (complete=true) and the ingester diffs by fingerprint and
-    // tombstones what disappeared. Draft/scheduled items are only visible to
-    // teacher/admin grants; a learner-grant connection simply never sees them.
+    // Two modes. FULL (no cursor.updatedAfter): enumerate the complete live
+    // set (complete=true) so the ingester can diff by fingerprint and
+    // tombstone what disappeared — Classroom has no server-side
+    // updatedAfter filter, so this remains the reconciliation truth pull.
+    // INCREMENTAL (cursor.updatedAfter set): order by updateTime desc and
+    // stop paging at already-seen items — one page in the nothing-changed
+    // case; complete=false so the ingester never tombstones from it.
+    // Draft/scheduled items are only visible to teacher/admin grants; a
+    // learner-grant connection simply never sees them.
+    const incremental = typeof cursor?.updatedAfter === "string" && cursor.updatedAfter.length > 0;
+    // High-water mark stamped BEFORE the pull, minus a small skew, so
+    // updates racing this pull land in the next delta instead of vanishing.
+    const nextUpdatedAfter = new Date(Date.now() - 120_000).toISOString();
     const [topicsRaw, courseworkRaw, materialsRaw] = await Promise.all([
       gcPaged(ctx, `/courses/${course}/topics`, "topic").catch((err) => {
         if (err instanceof InstructionalError && err.code === "SCOPE_MISSING") return [];
         throw err;
       }),
-      gcPaged(ctx, `/courses/${course}/courseWork`, "courseWork", {
-        courseWorkStates: "PUBLISHED",
-      }),
-      gcPaged(ctx, `/courses/${course}/courseWorkMaterials`, "courseWorkMaterial").catch((err) => {
+      incremental
+        ? gcPagedUpdatedAfter(ctx, `/courses/${course}/courseWork`, "courseWork", cursor!.updatedAfter!, {
+            courseWorkStates: "PUBLISHED",
+          })
+        : gcPaged(ctx, `/courses/${course}/courseWork`, "courseWork", {
+            courseWorkStates: "PUBLISHED",
+          }),
+      (incremental
+        ? gcPagedUpdatedAfter(
+            ctx,
+            `/courses/${course}/courseWorkMaterials`,
+            "courseWorkMaterial",
+            cursor!.updatedAfter!,
+          )
+        : gcPaged(ctx, `/courses/${course}/courseWorkMaterials`, "courseWorkMaterial")
+      ).catch((err) => {
         if (err instanceof InstructionalError && err.code === "SCOPE_MISSING") return [];
         throw err;
       }),
@@ -453,8 +516,8 @@ export const googleClassroomInstructional: InstructionalConnector = {
     return {
       topics: topicsRaw.map(mapGcTopic),
       classwork,
-      complete: true,
-      nextCursor: { updatedAfter: new Date().toISOString() },
+      complete: !incremental,
+      nextCursor: { updatedAfter: nextUpdatedAfter },
     };
   },
 

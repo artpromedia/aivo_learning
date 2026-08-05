@@ -246,9 +246,18 @@ export async function runInstructionalJob(
       }
 
       case "instructional.full":
-      case "instructional.reconcile": {
+      case "instructional.reconcile":
+      case "instructional.delta": {
         if (!usable("CLASSWORK_READ")) {
           return { status: "skipped", counts, errors: [{ message: "CLASSWORK_READ not active for this connection", code: "capability_inactive" }] };
+        }
+        // Delta jobs are incremental: the stored per-course cursor rides into
+        // the adapter (updateTime early-stop for Classroom) and the returned
+        // delta is complete=false, so tombstoning stays a full/reconcile-only
+        // behaviour. Full/reconcile always pull without a cursor.
+        const incremental = job.type === "instructional.delta";
+        if (incremental && !job.externalCourseRowId) {
+          return { status: "failed", counts, errors: [{ message: "instructional.delta requires externalCourseRowId" }] };
         }
         const rows = job.externalCourseRowId
           ? await db
@@ -258,8 +267,23 @@ export async function runInstructionalJob(
           : await mappedCourses(db, connRow, allowAutoMatched);
         for (const { course } of rows) {
           try {
+            let storedCursor: import("./contract.js").InstructionalCursor | undefined;
+            if (incremental) {
+              const [cursorRow] = await db
+                .select({ cursor: integrationSyncCursors.cursor })
+                .from(integrationSyncCursors)
+                .where(
+                  and(
+                    eq(integrationSyncCursors.connectionId, connection.id),
+                    eq(integrationSyncCursors.resourceType, "COURSEWORK"),
+                    eq(integrationSyncCursors.courseKey, course.externalId),
+                  ),
+                )
+                .limit(1);
+              storedCursor = (cursorRow?.cursor as import("./contract.js").InstructionalCursor) ?? undefined;
+            }
             await touchCursor(db, connRow, "COURSEWORK", course.externalId, { status: "SYNCING" });
-            const delta = await connector.pullCourseDelta(ctx, course.externalId);
+            const delta = await connector.pullCourseDelta(ctx, course.externalId, storedCursor);
             const persisted = await persistCourseDelta(db, connRow, course.id, {
               topics: delta.topics,
               classwork: delta.classwork,
@@ -324,13 +348,6 @@ export async function runInstructionalJob(
           counts,
           errors,
         };
-      }
-
-      case "instructional.delta": {
-        if (!job.externalCourseRowId) {
-          return { status: "failed", counts, errors: [{ message: "instructional.delta requires externalCourseRowId" }] };
-        }
-        return runInstructionalJob(db, connection, { type: "instructional.full", externalCourseRowId: job.externalCourseRowId }, opts);
       }
 
       case "instructional.submissions": {
