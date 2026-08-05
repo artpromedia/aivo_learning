@@ -159,7 +159,7 @@ export async function resolveLmsStatus(db: any, tenantId: string, learnerId: str
   return null;
 }
 
-function deriveState(args: {
+export function deriveState(args: {
   context: any | null;
   request: any | null;
   scheduled: boolean;
