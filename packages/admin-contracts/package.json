@@ -30,6 +30,10 @@
     "./org": {
       "types": "./dist/org.d.ts",
       "import": "./dist/org.js"
+    },
+    "./read-state": {
+      "types": "./dist/read-state.d.ts",
+      "import": "./dist/read-state.js"
     }
   },
   "scripts": {

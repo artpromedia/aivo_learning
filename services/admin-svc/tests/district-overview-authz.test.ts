@@ -90,11 +90,42 @@ test("district overview: admin reads their OWN district (200)", { skip: SKIP }, 
     // fields would silently break the district console.
     const body = res.json() as {
       districtId: string;
-      spedSummary: { reviewWindowDays: number; bySchool: unknown[] };
+      orgKind: string;
+      compliance: { state: string };
+      spedSummary: {
+        reviewWindowDays: number;
+        bySchool: unknown[];
+        reviewBuckets: Record<string, number>;
+      };
+      trend: Array<{ observed: boolean }>;
+      readState: { contractVersion: number; sources: Record<string, { state: string }> };
     };
     assert.equal(body.districtId, tenantA.id);
     assert.equal(body.spedSummary.reviewWindowDays, 120);
     assert.ok(Array.isArray(body.spedSummary.bySchool));
+    // SPEC P0-1/§12: district compliance is `not_configured` until a
+    // tenant-scoped evidence model exists — NEVER the platform SOC-2 score.
+    assert.equal(body.compliance.state, "not_configured");
+    assert.equal(body.readState.sources.compliance?.state, "not_configured");
+    // SPEC §18-2: the additive envelope names every district source.
+    assert.equal(body.readState.contractVersion, 1);
+    for (const key of [
+      "identity", "roster", "pilots", "trend", "activity", "rosterSync", "setup", "sped",
+    ]) {
+      assert.ok(body.readState.sources[key], `source ${key} present`);
+    }
+    // SPEC §7: review urgency buckets are real DB counts.
+    for (const bucket of ["overdue", "due7", "due30", "due120"]) {
+      assert.equal(
+        typeof body.spedSummary.reviewBuckets[bucket],
+        "number",
+        `reviewBuckets.${bucket}`,
+      );
+    }
+    // Doc 02 terminology: a B2B_DISTRICT tenant resolves to the district kind.
+    assert.equal(body.orgKind, "district");
+    // P0-3: every trend point declares whether it was observed.
+    assert.ok(body.trend.every((p) => typeof p.observed === "boolean"));
   } finally {
     await teardown(app, db);
   }
@@ -132,15 +163,20 @@ test("district overview: admin requesting ANOTHER district is refused (403)", { 
   }
 });
 
-test("district overview: platform admin may read any district (200)", { skip: SKIP }, async () => {
-  const { app, db, tenantB, authPlatform } = await bootstrap();
+// SPEC P0-4: raw operator tokens are refused on customer overview routes —
+// even for the tenant the token is pinned to. Operators impersonate, and the
+// impersonation token carries the customer role.
+test("district overview: raw PLATFORM_ADMIN token is refused (403)", { skip: SKIP }, async () => {
+  const { app, db, tenantA, tenantB, authPlatform } = await bootstrap();
   try {
-    const res = await app.inject({
-      method: "GET",
-      url: `/admin/districts/${tenantB.id}/overview`,
-      headers: authPlatform,
-    });
-    assert.equal(res.statusCode, 200, res.body);
+    for (const tenant of [tenantA, tenantB]) {
+      const res = await app.inject({
+        method: "GET",
+        url: `/admin/districts/${tenant.id}/overview`,
+        headers: authPlatform,
+      });
+      assert.equal(res.statusCode, 403, res.body);
+    }
   } finally {
     await teardown(app, db);
   }

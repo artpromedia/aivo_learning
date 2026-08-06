@@ -12,6 +12,13 @@ import {
   isCustomerVisibleTier, type ComplianceControl,
 } from "./compliance";
 import { ORG_KINDS, ORG_TERM_REFERENCE, orgTermKey } from "./org";
+import {
+  ADMIN_READ_STATES,
+  freshnessOf,
+  isAdminReadState,
+  isReadable,
+  worstState,
+} from "./read-state";
 
 describe("grid query state ↔ URL", () => {
   const query: GridQueryState = {
@@ -159,5 +166,40 @@ describe("sponsor terminology (doc 02)", () => {
 
   it("derives stable i18n keys", () => {
     expect(orgTermKey("nonprofit", "units")).toBe("org.term.nonprofit.units");
+  });
+});
+
+describe("per-source read states (enterprise-admin SPEC §3)", () => {
+  it("ranks failure states strictly above data-bearing states", () => {
+    expect(worstState("ok", "empty")).toBe("ok");
+    expect(worstState("ok", "stale")).toBe("stale");
+    expect(worstState("ok", "partial", "unavailable")).toBe("unavailable");
+    expect(worstState("empty", "permission_limited")).toBe("permission_limited");
+    expect(worstState()).toBe("ok");
+  });
+
+  it("treats a truthful empty as readable and a failed read as not", () => {
+    // Honesty rule 1: a failed read never renders as 0 — `unavailable` must
+    // never be classified as a state a number may render under.
+    expect(isReadable("empty")).toBe(true);
+    expect(isReadable("ok")).toBe(true);
+    expect(isReadable("unavailable")).toBe(false);
+    expect(isReadable("permission_limited")).toBe(false);
+    expect(isReadable("not_configured")).toBe(false);
+  });
+
+  it("maps every state to a freshness badge word", () => {
+    for (const state of ADMIN_READ_STATES) {
+      expect(["live", "stale", "partial", "estimated", "unavailable"]).toContain(
+        freshnessOf(state),
+      );
+    }
+    expect(freshnessOf("empty")).toBe("live");
+    expect(freshnessOf("not_configured")).toBe("unavailable");
+  });
+
+  it("guards unknown strings", () => {
+    expect(isAdminReadState("ok")).toBe(true);
+    expect(isAdminReadState("zeroed")).toBe(false);
   });
 });

@@ -16,7 +16,8 @@
  *   - admin in tenant A requesting :schoolId of tenant B → 403
  *     (forbidden_cross_tenant, caught by requireSchoolAdmin before the
  *     route handler even runs)
- *   - PLATFORM_ADMIN may read across tenants → 200
+ *   - raw PLATFORM_ADMIN token → 403 (SPEC P0-4: operators impersonate;
+ *     the impersonation token carries the customer role + tenant pin)
  *   - non-admin role (TEACHER) → 403
  *
  * DATABASE_URL required; skipped otherwise so the suite runs in CI
@@ -225,7 +226,7 @@ test(
 );
 
 test(
-  "caseload drilldown: platform admin may read across tenants (200)",
+  "caseload drilldown: raw PLATFORM_ADMIN token is refused (403, SPEC P0-4)",
   { skip: SKIP },
   async () => {
     const { app, db, tenantB, therapistB, authPlatform } = await bootstrap();
@@ -235,7 +236,8 @@ test(
         url: `/admin/schools/${tenantB.id}/caseload/${therapistB.id}`,
         headers: authPlatform,
       });
-      assert.equal(res.statusCode, 200, res.body);
+      assert.equal(res.statusCode, 403, res.body);
+      assert.equal((res.json() as any).error, "forbidden", res.body);
     } finally {
       await teardown(app, db);
     }
