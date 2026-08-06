@@ -67,13 +67,16 @@ export async function bffMutate<T>(
     });
     if (res.status === 401) {
       // Surface a step-up requirement so the island can open <StepUpDialog/> and
-      // retry once the session carries a fresh grant. Case-insensitive: most
-      // admin-svc routes reply `step_up_required`, the evidence routes reply
-      // `STEP_UP_REQUIRED` — both mean the same thing.
-      const j = (await res.json().catch(() => ({}))) as { code?: string };
+      // retry once the session carries a fresh grant. The marker is matched in
+      // BOTH `code` and `error`, case-insensitively: several admin-svc routes
+      // (feature flags, platform-config, tenant suspend, seat-limit) reply
+      // `{ error: "step_up_required" }` with no `code` field at all — matching
+      // `code` alone silently turned their step-up prompts into dead HTTP_401s.
+      const j = (await res.json().catch(() => ({}))) as { code?: string; error?: string };
+      const marker = (j.code ?? j.error ?? "").toLowerCase();
       return {
         status: "error",
-        error: j.code?.toLowerCase() === "step_up_required" ? "step_up_required" : "HTTP_401",
+        error: marker === "step_up_required" ? "step_up_required" : "HTTP_401",
       };
     }
     if (!res.ok) {

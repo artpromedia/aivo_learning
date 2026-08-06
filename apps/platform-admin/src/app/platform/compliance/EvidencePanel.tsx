@@ -23,9 +23,10 @@ import type { EvidenceBundleRow, OverviewReadState } from "@/lib/platform-api/ty
  * `data:export` scope); useStepUp opens the dialog on demand and the BFF
  * forwards the minted token. Every download is verified: the sha256 the
  * server recorded rides the response header and is compared against the
- * bundle row before we claim success. Rendered ONLY for wire-role
- * PLATFORM_ADMIN (the page gates) — the backend accepts no one else, so no
- * other family sees controls that would 403.
+ * bundle row before we claim success. Rendered for compliance MANAGERS
+ * (doc-03: Platform Super Admin + Security & Trust) — exactly the wire roles
+ * admin-svc's evidence routes enforce, so no family ever sees controls that
+ * would 403.
  */
 const fmtSize = (bytes: number): string =>
   bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;

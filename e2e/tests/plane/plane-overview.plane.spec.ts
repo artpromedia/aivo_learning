@@ -174,9 +174,20 @@ test.describe("AOVR-evidence — the real Export evidence workflow on the compli
     await context.close();
   });
 
-  test("SECURITY gets no evidence panel — the backend accepts only PLATFORM_ADMIN, so nothing renders that would 403", async ({ browser, baseURL }) => {
+  test("Security & Trust manages compliance per doc-03 — the panel renders with the same controls", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1200 } });
     await signInAs(context, baseURL!, "SECURITY");
+    const page = await context.newPage();
+    await page.goto("/platform/compliance");
+    const panel = page.getByRole("region", { name: "Evidence bundles" });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Generate bundle…" })).toBeVisible();
+    await context.close();
+  });
+
+  test("a compliance READER (finance) gets no evidence panel — manage-only surface, nothing renders that would 403", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1200 } });
+    await signInAs(context, baseURL!, "FINANCE");
     const page = await context.newPage();
     await page.goto("/platform/compliance");
     await page.getByRole("heading", { name: "Compliance" }).first().waitFor();

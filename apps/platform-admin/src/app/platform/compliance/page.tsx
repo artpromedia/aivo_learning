@@ -9,11 +9,13 @@ export default async function CompliancePage() {
   const session = await requireConsole("compliance");
   const canManage = mayManage(session, "compliance");
   // Evidence export is the REAL admin-svc bundle workflow (list / generate /
-  // audited step-up downloads) — surfaced only for wire-role PLATFORM_ADMIN,
-  // because that is exactly who the backend routes accept; any other family
-  // would render controls that 403. (The data-governance export-job path
-  // still has no platform.compliance generator — that route stays absent.)
-  const showEvidence = session.wireRole === "PLATFORM_ADMIN";
+  // audited step-up downloads). Rendered for compliance MANAGERS — per doc-03
+  // that is Platform Super Admin and Security & Trust, and admin-svc's
+  // evidence routes now enforce exactly those two wire roles, so the UX gate
+  // and the backend gate agree by construction. (The data-governance
+  // export-job path still has no platform.compliance generator — that route
+  // stays absent.)
+  const showEvidence = canManage;
   // Server-side read feeds the stat strip only; the list itself is fetched by
   // the grid through the cursor endpoint one page at a time.
   const [src, evidence] = await Promise.all([

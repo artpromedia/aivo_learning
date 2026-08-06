@@ -6,7 +6,7 @@
  *                                                      (step-up `data:export`)
  * - `POST /api/admin-svc/compliance/evidence/run`    — trigger an
  *                                                      ad-hoc bundle now
- *                                                      (PLATFORM_ADMIN +
+ *                                                      (compliance manager +
  *                                                      step-up only)
  *
  * Downloads emit `Content-Disposition` with the bundle filename; the
@@ -19,7 +19,7 @@ import path from "path";
 import { evidenceBundles } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { desc, eq } from "drizzle-orm";
-// `verifyJWT` retained above only for `requirePlatformAdmin`.
+// `verifyJWT` retained above only for `requireComplianceManager`.
 import { EVIDENCE_DIR, generateEvidenceBundle } from "../lib/soc2-evidence.js";
 import { logAuditEvent } from "./audit.js";
 import {
@@ -28,14 +28,26 @@ import {
   adminSvcComplianceEvidenceRunSchema,
 } from "./schemas.js";
 
-async function requirePlatformAdmin(req: any, reply: any) {
+/**
+ * Compliance-manager gate, matching the published doc-03 access matrix:
+ * compliance is MANAGED by Platform Super Admin and Security & Trust, and
+ * Role.SECURITY's permission set carries Permission.ComplianceManage — the
+ * same permission the `compliance.export` step-up operation requires, so the
+ * generate/download step-up can actually be minted by both families. (This
+ * route previously accepted PLATFORM_ADMIN only — narrower than doc-03; the
+ * mismatch was documented in the control-panel gap audit and is now
+ * reconciled for the evidence surface.)
+ */
+const EVIDENCE_ROLES = new Set(["PLATFORM_ADMIN", "SECURITY"]);
+
+async function requireComplianceManager(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer "))
     return reply.status(401).send({ error: "Missing authorization header" });
   try {
     const payload = await verifyJWT(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN")
-      return reply.status(403).send({ error: "Platform admin access required" });
+    if (!EVIDENCE_ROLES.has(payload.role))
+      return reply.status(403).send({ error: "Compliance manager access required" });
     req.user = payload;
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
@@ -82,12 +94,15 @@ async function requireDataExportStepUp(req: any, reply: any) {
     /* ignored */
   }
   if (res.ok && body?.valid) return; // includes flag-off skipped:true
-  // Map identity's response back to client-facing status codes.
+  // Map identity's response back to client-facing status codes. The marker is
+  // lowercase `step_up_required` in BOTH `error` and `code` — the fleet
+  // convention every other admin-svc route follows, and what the platform-admin
+  // BFF client matches to open the StepUpDialog.
   const reason = body?.reason || "unknown";
   const status = res.status === 401 ? 401 : reason === "missing-fields" ? 401 : 403;
   return reply.status(status).send({
-    error: "Step-up rejected",
-    code: "STEP_UP_REQUIRED",
+    error: "step_up_required",
+    code: "step_up_required",
     scope: "data:export",
     reason,
   });
@@ -96,7 +111,7 @@ async function requireDataExportStepUp(req: any, reply: any) {
 export function registerEvidenceRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/compliance/evidence",
-    { schema: getAdminSvcComplianceEvidenceSchema, preHandler: requirePlatformAdmin },
+    { schema: getAdminSvcComplianceEvidenceSchema, preHandler: requireComplianceManager },
     async () => {
       const rows = await db
         .select()
@@ -111,7 +126,7 @@ export function registerEvidenceRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/compliance/evidence/:date",
     {
       schema: getAdminSvcComplianceEvidenceByDateSchema,
-      preHandler: [requirePlatformAdmin, requireDataExportStepUp],
+      preHandler: [requireComplianceManager, requireDataExportStepUp],
     },
     async (req: any, reply) => {
       const { date } = req.params as { date: string };
@@ -156,7 +171,7 @@ export function registerEvidenceRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/compliance/evidence/run",
     {
       schema: adminSvcComplianceEvidenceRunSchema,
-      preHandler: [requirePlatformAdmin, requireDataExportStepUp],
+      preHandler: [requireComplianceManager, requireDataExportStepUp],
     },
     async (req: any) => {
       const result = await generateEvidenceBundle(db);

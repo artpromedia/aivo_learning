@@ -144,7 +144,8 @@ definition create, invoice create, feature-flag create, and the
 `platform.compliance` export dataset (no generator in data-governance-svc —
 compliance evidence instead ships through admin-svc's real evidence-bundle
 workflow on the compliance console: list / step-up generate / audited,
-sha256-verified downloads, PLATFORM_ADMIN only).
+sha256-verified downloads, for compliance managers — super + Security &
+Trust, the exact wire roles the backend enforces).
 
 ## Accessible chart contract (`components/ui/charts.tsx`)
 

@@ -353,9 +353,10 @@ export interface ComplianceRow {
 
 /**
  * A SOC 2 evidence bundle (admin-svc `evidence_bundles`): one tar.gz per UTC
- * day. Listing is wire-role PLATFORM_ADMIN; generating and downloading
- * additionally require a fresh `data:export` step-up and are audited
- * (`EVIDENCE_GENERATED` / `EVIDENCE_DOWNLOADED`).
+ * day. Listing is for compliance managers (wire roles PLATFORM_ADMIN and
+ * SECURITY, per doc-03); generating and downloading additionally require a
+ * fresh `data:export` step-up and are audited (`EVIDENCE_GENERATED` /
+ * `EVIDENCE_DOWNLOADED`).
  */
 export interface EvidenceBundleRow {
   id: string;

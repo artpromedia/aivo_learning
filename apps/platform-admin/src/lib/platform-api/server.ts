@@ -1318,9 +1318,10 @@ const adaptEvidenceRows = (w: any): EvidenceBundleRow[] =>
   }));
 
 /**
- * Last 30 daily evidence bundles. Backend is wire-role PLATFORM_ADMIN only —
- * callers must gate on `session.wireRole` so no other family renders a panel
- * its requests would 403.
+ * Last 30 daily evidence bundles. Backend accepts compliance managers only
+ * (wire roles PLATFORM_ADMIN + SECURITY — doc-03's compliance-manage row);
+ * callers gate on `canManage(role, "compliance")`, which resolves to exactly
+ * those two families, so no one renders a panel their requests would 403.
  */
 export const getEvidenceBundles = (): Promise<EvidenceBundleRow[]> =>
   read("admin", "/api/admin-svc/compliance/evidence",
