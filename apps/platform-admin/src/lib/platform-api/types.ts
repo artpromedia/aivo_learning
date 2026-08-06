@@ -351,6 +351,24 @@ export interface ComplianceRow {
   evidence?: string;
 }
 
+/**
+ * A SOC 2 evidence bundle (admin-svc `evidence_bundles`): one tar.gz per UTC
+ * day. Listing is wire-role PLATFORM_ADMIN; generating and downloading
+ * additionally require a fresh `data:export` step-up and are audited
+ * (`EVIDENCE_GENERATED` / `EVIDENCE_DOWNLOADED`).
+ */
+export interface EvidenceBundleRow {
+  id: string;
+  /** YYYY-MM-DD the bundle covers (UTC). */
+  bundleDate: string;
+  filename: string;
+  sizeBytes: number;
+  sha256: string;
+  /** Per-artifact item counts, for at-a-glance review. */
+  summary: Record<string, number>;
+  generatedAt: string;
+}
+
 export interface AiCostRow {
   tenant: string;
   type: string;

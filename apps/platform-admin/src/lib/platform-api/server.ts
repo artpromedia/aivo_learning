@@ -11,7 +11,7 @@ import type {
   SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref, EmailEventRow,
   CurriculumMappingRow, SeatRow, PlatformMetrics, UsageTrends, PilotStatusRow,
   CouponRow, CouponAnalytics, SupportTicketDetail, SupportTicketComment,
-  PadWaitlistView, PadWaitlistRow, OverviewSourceResult,
+  PadWaitlistView, PadWaitlistRow, OverviewSourceResult, EvidenceBundleRow,
 } from "./types";
 import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
 
@@ -1295,4 +1295,46 @@ export const readCouponsSource = (): Promise<OverviewSourceResult<CouponRow[]>> 
     source: "billing-svc · coupons",
     adapt: adaptCouponRows,
     fixture: getCoupons,
+  });
+
+// --- Compliance evidence bundles (admin-svc, SOC 2 daily tar.gz) -------------
+
+const adaptEvidenceRows = (w: any): EvidenceBundleRow[] =>
+  A(w, "bundles", "items").map((r: any) => ({
+    id: str(r.id),
+    bundleDate: str(r.bundleDate ?? r.bundle_date),
+    filename: str(r.filename),
+    sizeBytes: num(r.sizeBytes ?? r.size_bytes),
+    sha256: str(r.sha256),
+    summary:
+      r.summary && typeof r.summary === "object" && !Array.isArray(r.summary)
+        ? Object.fromEntries(
+            Object.entries(r.summary as Record<string, unknown>)
+              .filter(([, v]) => typeof v === "number")
+              .map(([k, v]) => [k, v as number]),
+          )
+        : {},
+    generatedAt: iso(r.generatedAt ?? r.generated_at),
+  }));
+
+/**
+ * Last 30 daily evidence bundles. Backend is wire-role PLATFORM_ADMIN only —
+ * callers must gate on `session.wireRole` so no other family renders a panel
+ * its requests would 403.
+ */
+export const getEvidenceBundles = (): Promise<EvidenceBundleRow[]> =>
+  read("admin", "/api/admin-svc/compliance/evidence",
+    adaptEvidenceRows,
+    () => [
+      { id: "eb_002", bundleDate: "2026-08-01", filename: "evidence-2026-08-01.tar.gz", sizeBytes: 482133, sha256: "9f2c6d1e8a4b7c3d5e6f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d", summary: { accessReviews: 9, auditMerkleRoots: 24, configChanges: 3, backupChecks: 1 }, generatedAt: "2026-08-01T03:10:00Z" },
+      { id: "eb_001", bundleDate: "2026-07-31", filename: "evidence-2026-07-31.tar.gz", sizeBytes: 468902, sha256: "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b", summary: { accessReviews: 9, auditMerkleRoots: 24, configChanges: 1, backupChecks: 1 }, generatedAt: "2026-07-31T03:10:00Z" },
+    ]);
+
+export const readEvidenceSource = (): Promise<OverviewSourceResult<EvidenceBundleRow[]>> =>
+  readSource({
+    svc: "admin",
+    path: "/api/admin-svc/compliance/evidence",
+    source: "admin-svc · evidence bundles",
+    adapt: adaptEvidenceRows,
+    fixture: getEvidenceBundles,
   });

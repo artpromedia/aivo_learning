@@ -67,9 +67,14 @@ export async function bffMutate<T>(
     });
     if (res.status === 401) {
       // Surface a step-up requirement so the island can open <StepUpDialog/> and
-      // retry once the session carries a fresh grant.
+      // retry once the session carries a fresh grant. Case-insensitive: most
+      // admin-svc routes reply `step_up_required`, the evidence routes reply
+      // `STEP_UP_REQUIRED` — both mean the same thing.
       const j = (await res.json().catch(() => ({}))) as { code?: string };
-      return { status: "error", error: j.code === "step_up_required" ? "step_up_required" : "HTTP_401" };
+      return {
+        status: "error",
+        error: j.code?.toLowerCase() === "step_up_required" ? "step_up_required" : "HTTP_401",
+      };
     }
     if (!res.ok) {
       // Surface the backend's own error message (e.g. "Billing service

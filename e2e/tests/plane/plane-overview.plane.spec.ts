@@ -156,6 +156,37 @@ test.describe("AOVR-role — four roles, four truthful compositions @1440", () =
   });
 });
 
+test.describe("AOVR-evidence — the real Export evidence workflow on the compliance console", () => {
+  test("super sees the evidence panel: fixture bundles, generate + audited downloads", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1200 } });
+    await signInAs(context, baseURL!, "PLATFORM_ADMIN");
+    const page = await context.newPage();
+    await page.goto("/platform/compliance");
+    const panel = page.getByRole("region", { name: "Evidence bundles" });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Generate bundle…" })).toBeVisible();
+    // Fixture bundles render with dates, sizes, digests, and download actions.
+    await expect(panel.getByText("2026-08-01")).toBeVisible();
+    await expect(panel.getByText("2026-07-31")).toBeVisible();
+    expect(await panel.getByRole("button", { name: /Download evidence bundle/ }).count()).toBe(2);
+    // Provenance rides the panel like every other read surface.
+    await expect(panel.locator('[data-e2e="provenance"]')).toBeVisible();
+    await context.close();
+  });
+
+  test("SECURITY gets no evidence panel — the backend accepts only PLATFORM_ADMIN, so nothing renders that would 403", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1200 } });
+    await signInAs(context, baseURL!, "SECURITY");
+    const page = await context.newPage();
+    await page.goto("/platform/compliance");
+    await page.getByRole("heading", { name: "Compliance" }).first().waitFor();
+    await expect(page.getByRole("region", { name: "Evidence bundles" })).toHaveCount(0);
+    const body = await page.locator("body").innerHTML();
+    expect(body).not.toContain("Generate bundle");
+    await context.close();
+  });
+});
+
 test.describe("AOVR-drill — attention items are real destinations", () => {
   test("clicking the first attention item lands on its console", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1100 } });

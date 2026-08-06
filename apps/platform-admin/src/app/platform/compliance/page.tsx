@@ -1,15 +1,25 @@
-import { requireConsole, mayManage } from "@/lib/auth/console";
+import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { readComplianceSource } from "@/lib/platform-api/server";
+import { readComplianceSource, readEvidenceSource } from "@/lib/platform-api/server";
 import { ComplianceClient } from "./ComplianceClient";
+import { EvidencePanel } from "./EvidencePanel";
 
 export default async function CompliancePage() {
   const session = await requireConsole("compliance");
   const canManage = mayManage(session, "compliance");
+  // Evidence export is the REAL admin-svc bundle workflow (list / generate /
+  // audited step-up downloads) — surfaced only for wire-role PLATFORM_ADMIN,
+  // because that is exactly who the backend routes accept; any other family
+  // would render controls that 403. (The data-governance export-job path
+  // still has no platform.compliance generator — that route stays absent.)
+  const showEvidence = session.wireRole === "PLATFORM_ADMIN";
   // Server-side read feeds the stat strip only; the list itself is fetched by
   // the grid through the cursor endpoint one page at a time.
-  const src = await readComplianceSource();
+  const [src, evidence] = await Promise.all([
+    readComplianceSource(),
+    showEvidence ? readEvidenceSource() : Promise.resolve(null),
+  ]);
   const rows = src.data ?? [];
   const v = (n: number) => (src.data == null ? null : String(n));
 
@@ -19,10 +29,6 @@ export default async function CompliancePage() {
 
   return (
     <>
-      {/* No "Export evidence" CTA: the governed export-job workflow's
-          platform.compliance dataset has no generator in data-governance-svc
-          (jobs would always fail with generator_unavailable), so the CTA was
-          removed rather than routed into a guaranteed-failing flow. */}
       <PageHeader
         title="Compliance"
         subtitle="Frameworks, controls, and evidence."
@@ -38,6 +44,15 @@ export default async function CompliancePage() {
         ]}
       />
       <ComplianceClient canManage={canManage} />
+      {showEvidence && evidence ? (
+        <EvidencePanel
+          bundles={evidence.data ?? []}
+          state={evidence.state}
+          source={evidence.source}
+          readAt={evidence.readAt}
+          operator={operatorOf(session)}
+        />
+      ) : null}
     </>
   );
 }

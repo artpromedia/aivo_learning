@@ -249,6 +249,60 @@ export const previewJurisdiction = (input: {
 export const toggleFlag = (key: string, on: boolean, reason: string) =>
   bffMutate("PATCH", `admin/api/admin-svc/feature-flags/${encodeURIComponent(key)}`, { enabled: on, reason });
 
+// --- Compliance evidence bundles ---------------------------------------------
+/**
+ * Generate today's SOC 2 evidence bundle now. Real persisted mutation:
+ * admin-svc writes the tar.gz + `evidence_bundles` row and audits
+ * `EVIDENCE_GENERATED`. Requires wire-role PLATFORM_ADMIN and a fresh
+ * `data:export` step-up (surfaced as `step_up_required` for useStepUp).
+ */
+export const runEvidenceBundle = () =>
+  bffMutate<{ status?: string; bundleDate?: string; sha256?: string; sizeBytes?: number }>(
+    "POST",
+    "admin/api/admin-svc/compliance/evidence/run",
+    {},
+  );
+
+/**
+ * Download one evidence bundle through the BFF (which forwards the session's
+ * minted `data:export` step-up token). The download is audited server-side
+ * (`EVIDENCE_DOWNLOADED`); the server's recorded sha256 rides the
+ * `x-evidence-sha256` header so the caller can verify the bytes it saved
+ * against the record. Browser-only (creates an object URL to save the file).
+ */
+export async function downloadEvidenceBundle(
+  date: string,
+): Promise<Result<{ filename: string; sha256: string }>> {
+  try {
+    const res = await fetch(
+      `/api/bff/admin/api/admin-svc/compliance/evidence/${encodeURIComponent(date)}`,
+      { headers: { accept: "application/gzip" }, cache: "no-store" },
+    );
+    if (!res.ok) {
+      const j = (await res.json().catch(() => ({}))) as { code?: string; error?: string; reason?: string };
+      if (j.code?.toLowerCase() === "step_up_required") {
+        return { status: "error", error: "step_up_required" };
+      }
+      return { status: "error", error: j.error ? `${j.error}${j.reason ? ` (${j.reason})` : ""}` : `HTTP_${res.status}` };
+    }
+    const sha256 = res.headers.get("x-evidence-sha256") ?? "";
+    const disposition = res.headers.get("content-disposition") ?? "";
+    const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? `evidence-${date}.tar.gz`;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    return { status: "success", data: { filename, sha256 } };
+  } catch {
+    return { status: "error", error: "NETWORK" };
+  }
+}
+
 // --- Global content (content-cms pack import) --------------------------------
 // The pack import path is the real content-creation flow: admin-svc validates
 // the document (structural bar), persists it in a transaction and audits

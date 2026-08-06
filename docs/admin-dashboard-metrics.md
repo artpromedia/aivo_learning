@@ -141,7 +141,10 @@ No widget pretends these exist (do-not-render-until-implemented): service
 latency history, support case-volume/median-age series, waitlist signups over
 time, auto-refresh, saved/pinned workspaces, global record search, job
 definition create, invoice create, feature-flag create, and the
-`platform.compliance` export dataset (no generator in data-governance-svc).
+`platform.compliance` export dataset (no generator in data-governance-svc —
+compliance evidence instead ships through admin-svc's real evidence-bundle
+workflow on the compliance console: list / step-up generate / audited,
+sha256-verified downloads, PLATFORM_ADMIN only).
 
 ## Accessible chart contract (`components/ui/charts.tsx`)
 
