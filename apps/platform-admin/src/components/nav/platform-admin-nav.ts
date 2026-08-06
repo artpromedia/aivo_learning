@@ -127,6 +127,26 @@ export const NAV_ICONS: Record<string, LucideIcon> = Object.fromEntries(
   PLATFORM_NAV.flatMap((g) => g.items.map((it) => [it.navKey, it.icon] as const)),
 );
 
+/**
+ * Create-intent contract (command-center spec, Phase 1 §3). Every `?new=<key>`
+ * a palette action may emit is registered here with the console that consumes
+ * it (via `useCreateIntent(<key>)` in that console's client island). The
+ * route-intent test asserts the two sides agree, and the clicks auditor fails
+ * any `?new=` intent that no destination consumes — a palette action can no
+ * longer navigate somewhere and silently do nothing.
+ *
+ * "New feature flag" was REMOVED (not registered): the flag catalog is a
+ * static, code-defined map (admin-svc feature-flags.ts rejects unknown keys
+ * with 404) — there is no create-flag backend, so there is no create-flag
+ * affordance anywhere.
+ */
+export const CREATE_INTENTS = {
+  operator: { navKey: "access", href: "/platform/access" },
+  incident: { navKey: "security", href: "/platform/security" },
+  key: { navKey: "settings", href: "/platform/settings" },
+} as const;
+export type CreateIntent = keyof typeof CREATE_INTENTS;
+
 /** Quick-action launcher entries for the command palette, each tied to a console. */
 export interface PaletteAction {
   navKey: string;
@@ -141,7 +161,6 @@ export const PALETTE_ACTIONS: PaletteAction[] = [
   { navKey: "provision", label: "Provision organization", href: "/platform/provision", manage: true },
   { navKey: "access", label: "Invite operator", href: "/platform/access?new=operator", manage: true },
   { navKey: "security", label: "Open security incident", href: "/platform/security?new=incident", manage: true },
-  { navKey: "feature-flags", label: "New feature flag", href: "/platform/feature-flags?new=flag", manage: true },
   { navKey: "settings", label: "Generate API key", href: "/platform/settings?new=key" },
   { navKey: "padwaitlist", label: "Review Pad deposits", href: "/platform/pad-waitlist?tab=Deposits" },
 ];

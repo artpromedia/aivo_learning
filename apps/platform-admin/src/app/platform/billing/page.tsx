@@ -1,5 +1,5 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
-import { PageHeader, Button } from "@/components/primitives";
+import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getBillingRows } from "@/lib/platform-api/server";
 import { BillingClient } from "./BillingClient";
@@ -18,10 +18,13 @@ export default async function BillingPage() {
 
   return (
     <>
+      {/* No "New invoice" CTA: invoices are written exclusively by the Stripe
+          webhook pipeline — there is no operator-facing invoice-create backend,
+          so there is no invoice-create affordance. */}
       <PageHeader
         title="Global billing"
         subtitle="Cross-tenant billing operations."
-        actions={canManage ? <Button>New invoice</Button> : <ReadOnlyPill />}
+        actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[

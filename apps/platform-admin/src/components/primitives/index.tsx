@@ -1,23 +1,56 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 /**
- * Visual primitives \u2014 aligned with the AIVO Learning Design System.
+ * Visual primitives — aligned with the AIVO Learning Design System.
  * Cards use generous rounding + soft slate-tinted shadows on white, headings
  * use Fredoka, primary actions use AIVO purple with a violet-tinted hover
  * shadow. Tones (ok/warn/danger/info) come from `aivo.success/warning/error`.
  */
 
+/**
+ * Static surface. Deliberately NO hover elevation — a static card must not
+ * imitate a clickable one (affordance honesty, command-center spec §7.3/A10).
+ * Interactive surfaces use `InteractiveCard` (or a real link/button inside).
+ */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div
+    <div className={cn("rounded-2xl border border-plane-200 bg-white p-6 shadow-sm", className)}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A card that IS a navigation target: whole surface is one link, with hover
+ * border + elevation and a visible focus ring. The only card variant that may
+ * respond to the pointer.
+ */
+export function InteractiveCard({
+  href,
+  children,
+  className,
+  ariaLabel,
+}: {
+  href: string;
+  children: ReactNode;
+  className?: string;
+  ariaLabel?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-label={ariaLabel}
       className={cn(
-        "rounded-2xl border border-plane-200 bg-white p-6 shadow-sm transition hover:shadow-md",
+        "group block rounded-2xl border border-plane-200 bg-white p-6 shadow-sm transition",
+        "hover:border-plane-300 hover:shadow-md",
+        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
         className,
       )}
     >
       {children}
-    </div>
+    </Link>
   );
 }
 
@@ -47,45 +80,103 @@ export function Badge({
   );
 }
 
-export function Button({
-  children,
-  onClick,
-  type = "button",
-  variant = "primary",
-  disabled,
-  className,
-}: {
+type ButtonVariant = "primary" | "ghost" | "secondary" | "danger";
+
+const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
+  // AIVO purple primary, with the violet-tinted shadow on hover that mirrors
+  // the customer-facing CTAs in design_handoff_aivo_lms/colors_and_type.css.
+  primary:
+    "bg-aivo-primary text-white shadow-sm hover:bg-aivo-primary-dark hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
+  secondary:
+    "bg-white text-aivo-primary ring-1 ring-inset ring-aivo-primary/30 hover:bg-aivo-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
+  ghost: "bg-transparent text-plane-700 hover:bg-plane-100",
+  danger:
+    "bg-internal text-white hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-internal",
+};
+
+const BUTTON_BASE =
+  "inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
+
+interface ButtonCommonProps {
   children: ReactNode;
-  onClick?: () => void;
-  type?: "button" | "submit";
-  variant?: "primary" | "ghost" | "secondary" | "danger";
+  variant?: ButtonVariant;
   disabled?: boolean;
   className?: string;
-}) {
-  const variants: Record<string, string> = {
-    // AIVO purple primary, with the violet-tinted shadow on hover that mirrors
-    // the customer-facing CTAs in design_handoff_aivo_lms/colors_and_type.css.
-    primary:
-      "bg-aivo-primary text-white shadow-sm hover:bg-aivo-primary-dark hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
-    secondary:
-      "bg-white text-aivo-primary ring-1 ring-inset ring-aivo-primary/30 hover:bg-aivo-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
-    ghost: "bg-transparent text-plane-700 hover:bg-plane-100",
-    danger:
-      "bg-internal text-white hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-internal",
-  };
+  "aria-label"?: string;
+}
+
+/**
+ * Inert-by-construction protection (command-center spec, Phase 1): a visible
+ * Button MUST carry a real outcome. The discriminated union below makes a
+ * handler-less `type="button"` a **compile error** — the only legal shapes are:
+ *
+ *   · `onClick` handler (a real client-side outcome)
+ *   · `type="submit"` (submits the enclosing real form)
+ *   · `formAction` (Server Action / form target)
+ *
+ * Navigation renders as `ButtonLink` (a real href), and static labels/status
+ * use `Badge`/`ReadOnlyPill` — never button styling. The clicks auditor
+ * (scripts/check-clicks-audit.mjs) enforces the same rule textually so a cast
+ * can't smuggle an inert control past the type system.
+ */
+type ButtonActionProps =
+  | { onClick: MouseEventHandler<HTMLButtonElement>; type?: "button"; formAction?: never }
+  | { type: "submit"; onClick?: MouseEventHandler<HTMLButtonElement>; formAction?: never }
+  | {
+      formAction: string | ((formData: FormData) => void | Promise<void>);
+      type?: "submit";
+      onClick?: never;
+    };
+
+export type ButtonProps = ButtonCommonProps & ButtonActionProps;
+
+export function Button(props: ButtonProps) {
+  const { children, variant = "primary", disabled, className } = props;
+  const onClick = "onClick" in props ? props.onClick : undefined;
+  const formAction = "formAction" in props ? props.formAction : undefined;
+  const type = props.type ?? (formAction ? "submit" : "button");
   return (
     <button
       type={type}
       onClick={onClick}
+      formAction={formAction}
       disabled={disabled}
-      className={cn(
-        "inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
-        variants[variant],
-        className,
-      )}
+      aria-label={props["aria-label"]}
+      className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], className)}
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * Navigation styled as a button — the ONLY way to give a link button visuals.
+ * `href` is mandatory, so a "button" that goes nowhere cannot be expressed.
+ */
+export function ButtonLink({
+  children,
+  href,
+  variant = "primary",
+  className,
+  prefetch,
+  "aria-label": ariaLabel,
+}: {
+  children: ReactNode;
+  href: string;
+  variant?: ButtonVariant;
+  className?: string;
+  prefetch?: boolean;
+  "aria-label"?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      prefetch={prefetch}
+      aria-label={ariaLabel}
+      className={cn(BUTTON_BASE, BUTTON_VARIANTS[variant], className)}
+    >
+      {children}
+    </Link>
   );
 }
 

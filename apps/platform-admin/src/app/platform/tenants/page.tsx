@@ -1,5 +1,5 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
-import { PageHeader, Button } from "@/components/primitives";
+import { PageHeader, ButtonLink } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getTenants } from "@/lib/platform-api/server";
 import { TenantsClient } from "./TenantsClient";
@@ -12,6 +12,10 @@ import { TenantsClient } from "./TenantsClient";
 export default async function TenantsPage() {
   const session = await requireConsole("tenants");
   const canManage = mayManage(session, "tenants");
+  // Tenant creation IS the provisioning wizard (atomic tenant + entitlement +
+  // first-admin invite) — there is no separate direct-create flow, so the CTA
+  // navigates there and appears only for operators who can run the wizard.
+  const canProvision = mayManage(session, "provision");
   // The stat strip reads the CURRENT summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time, so the
   // full tenant list never crosses to the browser (D20).
@@ -26,7 +30,13 @@ export default async function TenantsPage() {
       <PageHeader
         title="Tenants & districts"
         subtitle="Cross-tenant provisioning and lifecycle."
-        actions={canManage ? <Button>New tenant</Button> : <ReadOnlyPill />}
+        actions={
+          canManage ? (
+            canProvision ? <ButtonLink href="/platform/provision">New tenant</ButtonLink> : null
+          ) : (
+            <ReadOnlyPill />
+          )
+        }
       />
       <StatStrip
         items={[

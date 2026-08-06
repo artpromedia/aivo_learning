@@ -1,5 +1,5 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
-import { PageHeader, Button } from "@/components/primitives";
+import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getContentRows } from "@/lib/platform-api/server";
 import { ContentClient } from "./ContentClient";
@@ -21,10 +21,13 @@ export default async function ContentPage() {
 
   return (
     <>
+      {/* Pack creation is the client island's "Import pack…" flow (validate →
+          persisted import via content-cms) — the header carries no server-side
+          CTA because the dialog needs client state. */}
       <PageHeader
         title="Global content"
         subtitle="Platform-wide content library, review, and publishing."
-        actions={canManage ? <Button>New pack</Button> : <ReadOnlyPill />}
+        actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[

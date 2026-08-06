@@ -1,5 +1,5 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
-import { PageHeader, Button } from "@/components/primitives";
+import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getFeatureFlags } from "@/lib/platform-api/server";
 import { FeatureFlagsClient } from "./FeatureFlagsClient";
@@ -17,10 +17,13 @@ export default async function FeatureFlagsPage() {
 
   return (
     <>
+      {/* No "New flag" CTA: the flag catalog is code-defined (admin-svc
+          rejects unknown keys with 404) — there is no create-flag backend, so
+          there is no create-flag affordance. Toggling lives on each row. */}
       <PageHeader
         title="Feature flags"
         subtitle="Global flags. Writes require step-up."
-        actions={canManage ? <Button>New flag</Button> : <ReadOnlyPill />}
+        actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[

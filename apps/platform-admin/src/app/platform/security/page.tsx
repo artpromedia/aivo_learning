@@ -1,5 +1,5 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
-import { PageHeader, Button } from "@/components/primitives";
+import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getSecurityIncidents } from "@/lib/platform-api/server";
 import { SecurityClient } from "./SecurityClient";
@@ -18,10 +18,13 @@ export default async function SecurityPage() {
 
   return (
     <>
+      {/* Incident creation is the client island's "Open incident…" dialog
+          (real POST + audit), also opened by the palette's ?new=incident
+          intent — the header carries no server-side CTA. */}
       <PageHeader
         title="Security operations"
         subtitle="Incidents, risks, and policy."
-        actions={canManage ? <Button>Open incident</Button> : <ReadOnlyPill />}
+        actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[

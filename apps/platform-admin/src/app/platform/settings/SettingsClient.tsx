@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "@/components/primitives";
 import { cn } from "@/lib/cn";
 import { revokeSession, createApiKey, revokeApiKey, createWebhook, updateNotificationPrefs } from "@/lib/platform-api";
+import { useCreateIntent } from "@/lib/use-create-intent";
 import type { SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref } from "@/lib/platform-api/types";
 
 const TABS = [
@@ -30,11 +31,26 @@ export function SettingsClient({
   const router = useRouter();
   const [tab, setTab] = useState<TabKey>("profile");
   const [secret, setSecret] = useState<string | null>(null);
+  const [creatingKey, setCreatingKey] = useState(false);
 
-  async function newKey() {
-    const res = await createApiKey({ label: "New key", scope: "read-only" });
-    if (res.status === "success" && res.data?.secret) setSecret(res.data.secret);
+  // Palette intent: /platform/settings?new=key jumps to the keys tab and opens
+  // the real create-key dialog (never a silent mutation on navigation).
+  useCreateIntent("key", () => {
+    setTab("keys");
+    setCreatingKey(true);
+  });
+
+  async function newKey(input: { label: string; scope: "read-only" | "read-write" }): Promise<string | null> {
+    const res = await createApiKey(input);
+    if (res.status !== "success") {
+      throw new Error(res.status === "error" ? res.error : "The key could not be created.");
+    }
+    // The backend returns the plaintext exactly once, under `plaintext` (or
+    // legacy `secret`) at the top level or nested under the created key.
+    const plain = res.data?.plaintext ?? res.data?.secret ?? res.data?.key?.plaintext ?? null;
+    if (plain) setSecret(plain);
     router.refresh();
+    return plain;
   }
 
   return (
@@ -82,8 +98,8 @@ export function SettingsClient({
       {tab === "keys" ? (
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs text-slate-500">Secrets are shown once on creation; only a hash + prefix are stored. Key creation requires step-up.</p>
-            <Button onClick={newKey}>Create key…</Button>
+            <p className="text-xs text-slate-500">Secrets are shown once on creation; only a hash + prefix are stored.</p>
+            <Button onClick={() => setCreatingKey(true)}>Create key…</Button>
           </div>
           {secret ? (
             <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
@@ -125,6 +141,63 @@ export function SettingsClient({
       ) : null}
 
       {tab === "notifications" ? <NotificationsTab prefs={prefs} /> : null}
+
+      {creatingKey ? (
+        <CreateKeyDialog
+          onCancel={() => setCreatingKey(false)}
+          onSubmit={async (input) => {
+            await newKey(input);
+            setCreatingKey(false);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Real key creation: the operator names the key and picks its scope before the
+ * mutation runs (POST /api/admin-svc/api-keys — persisted, audited, plaintext
+ * returned once). Replaces the old zero-input "Create key" that silently
+ * minted a hardcoded read-only key.
+ */
+function CreateKeyDialog({
+  onCancel,
+  onSubmit,
+}: {
+  onCancel: () => void;
+  onSubmit: (input: { label: string; scope: "read-only" | "read-write" }) => Promise<void>;
+}) {
+  const [label, setLabel] = useState("");
+  const [scope, setScope] = useState<"read-only" | "read-write">("read-only");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
+      <div role="dialog" aria-modal="true" aria-label="Create API key" className="w-[min(440px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <h2 className="font-heading text-lg font-semibold text-ink">Create API key</h2>
+        <p className="mt-1.5 text-[13px] text-slate-500">The secret is shown once after creation; only a hash and prefix are stored.</p>
+        <label className="mt-4 block text-xs font-bold text-slate-600">Key label
+          <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} placeholder="CI read-only" className="mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20" />
+        </label>
+        <label className="mt-3 block text-xs font-bold text-slate-600">Scope
+          <select value={scope} onChange={(e) => setScope(e.target.value as typeof scope)} className="mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light">
+            <option value="read-only">Read-only</option>
+            <option value="read-write">Read-write</option>
+          </select>
+        </label>
+        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+        <div className="mt-5 flex justify-end gap-2.5">
+          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+          <Button disabled={busy} onClick={async () => {
+            if (!label.trim()) { setErr("Name the key so its purpose is auditable."); return; }
+            setBusy(true); setErr(null);
+            try { await onSubmit({ label: label.trim(), scope }); }
+            catch (e) { setErr(e instanceof Error ? e.message : "The key could not be created."); }
+            finally { setBusy(false); }
+          }}>{busy ? "Creating…" : "Create key"}</Button>
+        </div>
+      </div>
     </div>
   );
 }

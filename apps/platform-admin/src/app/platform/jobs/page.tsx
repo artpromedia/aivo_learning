@@ -1,5 +1,5 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
-import { PageHeader, Button } from "@/components/primitives";
+import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getJobs } from "@/lib/platform-api/server";
 import { JobsClient } from "./JobsClient";
@@ -17,10 +17,13 @@ export default async function JobsPage() {
 
   return (
     <>
+      {/* No "New job" CTA: job definitions live in the code-defined
+          JOB_REGISTRY (packages/scheduling) — there is no create-job backend,
+          so there is no create-job affordance. Run-now lives on each row. */}
       <PageHeader
         title="Background jobs"
         subtitle="Platform schedules and runners."
-        actions={canManage ? <Button>New job</Button> : <ReadOnlyPill />}
+        actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[

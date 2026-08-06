@@ -249,11 +249,39 @@ export const previewJurisdiction = (input: {
 export const toggleFlag = (key: string, on: boolean, reason: string) =>
   bffMutate("PATCH", `admin/api/admin-svc/feature-flags/${encodeURIComponent(key)}`, { enabled: on, reason });
 
+// --- Global content (content-cms pack import) --------------------------------
+// The pack import path is the real content-creation flow: admin-svc validates
+// the document (structural bar), persists it in a transaction and audits
+// `content_pack.imported`. Validate is a pure dry-run (no write).
+export interface PackValidation {
+  ok: boolean;
+  issueCount: number;
+  issues: { code: string; detail?: string; path?: string }[];
+  publishable?: boolean;
+  floorIssueCount?: number;
+  floorIssues?: { code: string; detail?: string; path?: string }[];
+}
+export const validateContentPack = (pack: unknown) =>
+  bffMutate<PackValidation>("POST", "admin/api/admin/content-cms/packs/validate", { pack });
+export const importContentPack = (pack: unknown) =>
+  bffMutate<{ id?: string }>("POST", "admin/api/admin/content-cms/packs", { pack });
+
 // --- Security / jobs --------------------------------------------------------
 // admin-svc resolves an incident by PATCHing it to a terminal status; the
 // resolution is audited server-side. `reason` is captured in the confirm UI.
 export const resolveIncident = (id: string, reason: string) =>
   bffMutate("PATCH", `admin/api/admin-svc/security/incidents/${encodeURIComponent(id)}`, { status: "resolved", reason });
+/**
+ * Open a security incident. Real persisted mutation: admin-svc inserts the
+ * incident row and audits `security_incident_created`. Wire severities are the
+ * backend's sev1..sev4 scale (sev3 is the server default).
+ */
+export const createIncident = (input: {
+  title: string;
+  summary?: string;
+  severity?: "sev1" | "sev2" | "sev3" | "sev4";
+  customerImpact?: boolean;
+}) => bffMutate("POST", "admin/api/admin-svc/security/incidents", input);
 export const runJob = (id: string, reason?: string) =>
   bffMutate("POST", `admin/api/admin-svc/jobs/${encodeURIComponent(id)}/run-now`, { reason });
 

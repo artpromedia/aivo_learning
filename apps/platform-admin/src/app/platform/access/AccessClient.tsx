@@ -6,6 +6,7 @@ import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { inviteOperator } from "@/lib/platform-api";
+import { useCreateIntent } from "@/lib/use-create-intent";
 import type { OperatorRow } from "@/lib/platform-api/types";
 
 export interface MatrixRow {
@@ -82,6 +83,11 @@ export function AccessClient({
   // holds its own cursor page and re-fetches when this counter changes.
   const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
+
+  // Palette intent: /platform/access?new=operator opens the real invite dialog.
+  useCreateIntent("operator", () => {
+    if (canManage) setInviting(true);
+  });
 
   const fetcher = useMemo(() => cursorFetcher("identity/api/admin/staff", adaptOperator), []);
 

@@ -63,6 +63,10 @@ const ALLOW_FILES = new Set([
   "apps/mobile/src/components/Button.tsx",
   // The Cta component — wrapping Pressable, callers supply onPress.
   "apps/mobile/src/components/Cta.tsx",
+  // Platform-admin Button/ButtonLink primitives — the discriminated prop union
+  // already makes an inert call site a compile error; the wrapper itself
+  // forwards handler/href from callers.
+  "apps/platform-admin/src/components/primitives/index.tsx",
 ]);
 
 // Inline `onPress={() => {}}` is sometimes used inside Modal sheets to
@@ -91,6 +95,10 @@ const MODAL_SHEET_HINTS = [
 const SCAN_ROOTS = [
   "apps/web/src",
   "apps/mobile/src",
+  // The internal control plane. Its Button/ButtonLink primitives carry a
+  // compile-time action union; this audit is the textual backstop (a cast or
+  // spread can defeat the type system, but not both layers).
+  "apps/platform-admin/src",
 ];
 
 const SCAN_GLOBS = new Set([".tsx", ".jsx"]);
@@ -432,6 +440,87 @@ function findNamedHandlerBody(text, name) {
 }
 
 // ---------------------------------------------------------------------------
+// Platform-admin route registry — every internal /platform href must resolve
+// to a real App Router page. Built lazily from the page.tsx tree.
+// ---------------------------------------------------------------------------
+let platformAdminRoutes = null;
+
+function loadPlatformAdminRoutes() {
+  if (platformAdminRoutes) return platformAdminRoutes;
+  platformAdminRoutes = new Set();
+  const appDir = path.join(ROOT, "apps/platform-admin/src/app");
+  const pages = [];
+  walk(appDir, (f) => path.basename(f) === "page.tsx", pages);
+  for (const page of pages) {
+    const rel = path.relative(appDir, path.dirname(page)).split(path.sep).join("/");
+    // Route groups `(group)` collapse; dynamic `[param]` segments become a
+    // wildcard marker the matcher below understands.
+    const route =
+      "/" +
+      rel
+        .split("/")
+        .filter((seg) => seg && !(seg.startsWith("(") && seg.endsWith(")")))
+        .map((seg) => (seg.startsWith("[") ? "*" : seg))
+        .join("/");
+    platformAdminRoutes.add(route === "/" ? "/" : route);
+  }
+  return platformAdminRoutes;
+}
+
+function platformAdminRouteExists(href) {
+  const routes = loadPlatformAdminRoutes();
+  const normalized = href.replace(/\/$/, "") || "/";
+  if (routes.has(normalized)) return true;
+  // Wildcard match for dynamic segments.
+  const parts = normalized.split("/");
+  outer: for (const route of routes) {
+    const rparts = route.split("/");
+    if (rparts.length !== parts.length) continue;
+    for (let i = 0; i < rparts.length; i++) {
+      if (rparts[i] !== "*" && rparts[i] !== parts[i]) continue outer;
+    }
+    return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------
+// Platform-admin ?new= intent contract — every `?new=<intent>` a link emits
+// must be consumed by a destination via useCreateIntent("<intent>"). A palette
+// action that navigates and then silently does nothing is a dead action.
+// ---------------------------------------------------------------------------
+function checkPlatformAdminIntents(files) {
+  const emitted = new Map(); // intent -> [{file, line}]
+  const consumed = new Set();
+  for (const file of files) {
+    if (!relativize(file).startsWith("apps/platform-admin/")) continue;
+    const text = readFile(file);
+    if (!text) continue;
+    const emitRe = /\?new=([a-zA-Z0-9_-]+)/g;
+    let m;
+    while ((m = emitRe.exec(text)) !== null) {
+      const line = text.slice(0, m.index).split("\n").length;
+      const list = emitted.get(m[1]) ?? [];
+      list.push({ file, line });
+      emitted.set(m[1], list);
+    }
+    const consumeRe = /useCreateIntent\(\s*["']([a-zA-Z0-9_-]+)["']/g;
+    while ((m = consumeRe.exec(text)) !== null) consumed.add(m[1]);
+  }
+  for (const [intent, sites] of emitted) {
+    if (consumed.has(intent)) continue;
+    const site = sites[0];
+    pushFinding(
+      "P1",
+      site.file,
+      site.line,
+      `?new=${intent} intent is emitted but no destination consumes it (no useCreateIntent("${intent}") anywhere) — the action navigates and then silently does nothing`,
+      `?new=${intent}`,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Per-file state.
 // ---------------------------------------------------------------------------
 const findings = [];
@@ -553,10 +642,12 @@ function isInertButton(tag, ancestry) {
 // Per-file scan.
 // ---------------------------------------------------------------------------
 function scanFile(file, text) {
+  const isPlatformAdmin = relativize(file).startsWith("apps/platform-admin/");
   // Cheap fast-path: file must contain at least one of the JSX shapes we care
   // about. We also include ANY `on[A-Z]…={…}` prop (custom handler) since
   // those can be passed a no-op arrow from a call site even when the parent
-  // file doesn't use <button>/<Pressable>.
+  // file doesn't use <button>/<Pressable>. Platform-admin files additionally
+  // scan for the Button/ButtonLink primitives and internal hrefs.
   if (
     !/<button\b/.test(text) &&
     !/<Pressable\b/.test(text) &&
@@ -564,7 +655,8 @@ function scanFile(file, text) {
     !/onClick\s*=/.test(text) &&
     !/onPress\s*=/.test(text) &&
     !/role\s*=\s*["']button["']/.test(text) &&
-    !/\bon[A-Z]\w*\s*=\s*\{/.test(text)
+    !/\bon[A-Z]\w*\s*=\s*\{/.test(text) &&
+    !(isPlatformAdmin && (/<Button\b/.test(text) || /<ButtonLink\b/.test(text) || /href=/.test(text)))
   ) {
     return;
   }
@@ -632,15 +724,17 @@ function scanFile(file, text) {
       }
 
       // Inline dead arrow — strip block + line comments so a body that's
-      // literally `(...) => { /* todo */ }` registers as empty.
+      // literally `(...) => { /* todo */ }` registers as empty. The tests are
+      // ANCHORED to the whole expression: a real handler whose body merely
+      // CONTAINS a no-op callback (e.g. `onSuccess: () => {}` passed to a
+      // helper) is not a dead click.
       const exprNoComments = expr
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/\/\/[^\n]*/g, "")
         .trim();
       if (
-        DEAD_ARROW_RE.test(exprNoComments) ||
-        DEAD_ARROW_NOPAREN_RE.test(exprNoComments) ||
-        /^(?:async\s+)?\(\s*[^)]*\s*\)\s*=>\s*\{\s*\}\s*$/.test(exprNoComments)
+        /^(?:async\s+)?\(\s*[^)]*\s*\)\s*=>\s*(?:\{\s*\}|undefined\b|null\b|void\s+0\b)\s*$/.test(exprNoComments) ||
+        /^(?:async\s+)?[a-zA-Z_$][\w$]*\s*=>\s*(?:\{\s*\}|undefined\b|null\b|void\s+0\b)\s*$/.test(exprNoComments)
       ) {
         pushFinding(
           "P1",
@@ -747,6 +841,59 @@ function scanFile(file, text) {
         `<button ${attrs.trim().slice(0, 140)}>`,
       );
     }
+
+    // ------- Platform-admin Button primitive: must carry a real outcome -------
+    // The prop union makes this a compile error, but a `{...spread}` or `as any`
+    // can defeat tsc — this is the textual backstop. A <Button> needs one of:
+    // onClick, type="submit", or formAction. (ButtonLink handles navigation.)
+    if (isPlatformAdmin && tag.tagName === "Button") {
+      const hasOutcome =
+        /\bonClick\s*=/.test(attrs) ||
+        getAttrString(attrs, "type") === "submit" ||
+        /\bformAction\s*=/.test(attrs) ||
+        /\{\s*\.\.\./.test(attrs); // prop spread — outcome supplied by caller
+      if (!hasOutcome) {
+        pushFinding(
+          "P1",
+          file,
+          tag.lineNo,
+          "<Button> has no onClick, no type=\"submit\", and no formAction — inert control-plane affordance",
+          `<Button ${attrs.trim().slice(0, 140)}>`,
+        );
+      }
+    }
+
+    // ------- Platform-admin ButtonLink: navigation must have a destination ----
+    if (isPlatformAdmin && tag.tagName === "ButtonLink") {
+      const href = getAttrString(attrs, "href");
+      const hasHrefExpr = /\bhref\s*=\s*\{/.test(attrs);
+      if (!href && !hasHrefExpr) {
+        pushFinding(
+          "P1",
+          file,
+          tag.lineNo,
+          "<ButtonLink> has no href — a navigation button that goes nowhere",
+          `<ButtonLink ${attrs.trim().slice(0, 140)}>`,
+        );
+      }
+    }
+
+    // ------- Platform-admin: internal hrefs must resolve to a real page -------
+    if (isPlatformAdmin && (tag.tagName === "Link" || tag.tagName === "ButtonLink" || tag.tagName === "a")) {
+      const href = getAttrString(attrs, "href");
+      if (href && href.startsWith("/platform")) {
+        const pathOnly = href.split(/[?#]/)[0];
+        if (!platformAdminRouteExists(pathOnly)) {
+          pushFinding(
+            "P1",
+            file,
+            tag.lineNo,
+            `href "${pathOnly}" does not resolve to any apps/platform-admin page — dead destination`,
+            `<${tag.tagName} href="${href}">`,
+          );
+        }
+      }
+    }
   }
 
   // ------- Stuck-disabled: literal disabled={true} with no enable path -------
@@ -776,6 +923,7 @@ function run() {
     scanned++;
     scanFile(file, text);
   }
+  checkPlatformAdminIntents(files);
 
   // Dedupe within a file/line/message.
   const seen = new Set();

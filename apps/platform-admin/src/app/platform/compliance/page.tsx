@@ -1,5 +1,5 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
-import { PageHeader, Button } from "@/components/primitives";
+import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getComplianceRows } from "@/lib/platform-api/server";
 import { ComplianceClient } from "./ComplianceClient";
@@ -17,10 +17,14 @@ export default async function CompliancePage() {
 
   return (
     <>
+      {/* No "Export evidence" CTA: the governed export-job workflow's
+          platform.compliance dataset has no generator in data-governance-svc
+          (jobs would always fail with generator_unavailable), so the CTA was
+          removed rather than routed into a guaranteed-failing flow. */}
       <PageHeader
         title="Compliance"
         subtitle="Frameworks, controls, and evidence."
-        actions={canManage ? <Button>Export evidence</Button> : <ReadOnlyPill />}
+        actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[

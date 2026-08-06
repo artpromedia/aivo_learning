@@ -589,11 +589,19 @@ export const getEmailEvents = (): Promise<EmailEventRow[]> =>
 
 // --- Security operations ----------------------------------------------------
 
+// The backend severity scale is sev1..sev4 (sev1 = most severe). Map it onto
+// the console's critical/high/medium/low so "critical" counts include sev1
+// rows — previously "sev1" slipped through unmapped and critical read as 0.
+const SEV_MAP: Record<string, SecurityIncidentRow["severity"]> = {
+  sev1: "critical", sev2: "high", sev3: "medium", sev4: "low",
+  critical: "critical", high: "high", medium: "medium", low: "low",
+};
+
 export const getSecurityIncidents = (): Promise<SecurityIncidentRow[]> =>
   read("admin", "/api/admin-svc/security/incidents",
     (w) => A(w, "incidents", "items").map((r: any) => ({
       id: str(r.id),
-      severity: str(r.severity ?? "low").toLowerCase() as SecurityIncidentRow["severity"],
+      severity: SEV_MAP[str(r.severity ?? "low").toLowerCase()] ?? "low",
       title: str(r.title ?? r.summary, "incident"),
       status: ((s) => (s.includes("resolv") || s.includes("closed") ? "resolved" : s.includes("invest") || s.includes("review") ? "investigating" : "open"))(str(r.status).toLowerCase()) as SecurityIncidentRow["status"],
       openedAt: iso(r.detectedAt ?? r.createdAt),
