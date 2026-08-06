@@ -253,8 +253,10 @@ export const toggleFlag = (key: string, on: boolean, reason: string) =>
 /**
  * Generate today's SOC 2 evidence bundle now. Real persisted mutation:
  * admin-svc writes the tar.gz + `evidence_bundles` row and audits
- * `EVIDENCE_GENERATED`. Requires wire-role PLATFORM_ADMIN and a fresh
- * `data:export` step-up (surfaced as `step_up_required` for useStepUp).
+ * `EVIDENCE_GENERATED`. Requires Permission.ComplianceManage (doc-03's
+ * compliance managers: super + Security & Trust, narrowed bags enforced) and
+ * a fresh `data:export` step-up (surfaced as `step_up_required` for
+ * useStepUp).
  */
 export const runEvidenceBundle = () =>
   bffMutate<{ status?: string; bundleDate?: string; sha256?: string; sizeBytes?: number }>(
@@ -280,7 +282,9 @@ export async function downloadEvidenceBundle(
     );
     if (!res.ok) {
       const j = (await res.json().catch(() => ({}))) as { code?: string; error?: string; reason?: string };
-      if (j.code?.toLowerCase() === "step_up_required") {
+      // Same tolerant marker matching as bffMutate: either field, any casing,
+      // any error status — the refusal variants differ per route generation.
+      if ((j.code ?? j.error ?? "").toLowerCase() === "step_up_required") {
         return { status: "error", error: "step_up_required" };
       }
       return { status: "error", error: j.error ? `${j.error}${j.reason ? ` (${j.reason})` : ""}` : `HTTP_${res.status}` };

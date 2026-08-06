@@ -65,20 +65,6 @@ export async function bffMutate<T>(
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
     });
-    if (res.status === 401) {
-      // Surface a step-up requirement so the island can open <StepUpDialog/> and
-      // retry once the session carries a fresh grant. The marker is matched in
-      // BOTH `code` and `error`, case-insensitively: several admin-svc routes
-      // (feature flags, platform-config, tenant suspend, seat-limit) reply
-      // `{ error: "step_up_required" }` with no `code` field at all — matching
-      // `code` alone silently turned their step-up prompts into dead HTTP_401s.
-      const j = (await res.json().catch(() => ({}))) as { code?: string; error?: string };
-      const marker = (j.code ?? j.error ?? "").toLowerCase();
-      return {
-        status: "error",
-        error: marker === "step_up_required" ? "step_up_required" : "HTTP_401",
-      };
-    }
     if (!res.ok) {
       // Surface the backend's own error message (e.g. "Billing service
       // unreachable; no district was created") instead of flattening every
@@ -93,6 +79,21 @@ export async function bffMutate<T>(
         code?: string;
         field?: string;
       };
+      // Step-up requirement — surfaced FIRST, regardless of status code, so
+      // the island can open <StepUpDialog/> and retry with a fresh grant.
+      // Backends are inconsistent on the wire: most admin-svc routes reply
+      // 401 `{ error: "step_up_required" }` with no `code`; the evidence
+      // routes reply `error`+`code` and map an invalid/expired/consumed token
+      // to 403. Matching `code` OR `error`, case-insensitively, on ANY error
+      // status is what makes every variant open the dialog instead of dying
+      // as an opaque HTTP_4xx.
+      const marker = (j.code ?? j.error ?? "").toLowerCase();
+      if (marker === "step_up_required") {
+        return { status: "error", error: "step_up_required" };
+      }
+      if (res.status === 401) {
+        return { status: "error", error: "HTTP_401" };
+      }
       const detail = String(j.error ?? j.message ?? "").trim();
       const out: { status: "error"; error: string; code?: string; field?: string } = {
         status: "error",

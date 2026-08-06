@@ -17,9 +17,9 @@ import { FastifyInstance } from "fastify";
 import { promises as fs } from "fs";
 import path from "path";
 import { evidenceBundles } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { Permission } from "@aivo/security";
 import { desc, eq } from "drizzle-orm";
-// `verifyJWT` retained above only for `requireComplianceManager`.
+import { requirePermission } from "../lib/permissions.js";
 import { EVIDENCE_DIR, generateEvidenceBundle } from "../lib/soc2-evidence.js";
 import { logAuditEvent } from "./audit.js";
 import {
@@ -29,29 +29,20 @@ import {
 } from "./schemas.js";
 
 /**
- * Compliance-manager gate, matching the published doc-03 access matrix:
- * compliance is MANAGED by Platform Super Admin and Security & Trust, and
- * Role.SECURITY's permission set carries Permission.ComplianceManage — the
- * same permission the `compliance.export` step-up operation requires, so the
- * generate/download step-up can actually be minted by both families. (This
- * route previously accepted PLATFORM_ADMIN only — narrower than doc-03; the
- * mismatch was documented in the control-panel gap audit and is now
- * reconciled for the evidence surface.)
+ * Compliance-manager gate via the canonical effective-permission check
+ * (lib/permissions.ts): the VERIFIED token's explicit permission bag is
+ * authoritative — a narrowed SECURITY operator whose bag omits
+ * `compliance:manage`, or a fully revoked one (`permissions: []`), is 403'd
+ * even though the role baseline would pass. `ComplianceManage`'s role
+ * baselines are exactly PLATFORM_ADMIN (wildcard) + SECURITY — the published
+ * doc-03 compliance-manage row — so this is the role gate AND the narrowing
+ * gate in one, using the same helper every other permission-checked
+ * admin-svc route uses. (Previously this file hand-rolled a role-string-only
+ * check accepting PLATFORM_ADMIN alone: narrower than doc-03 for roles, and
+ * blind to narrowing — the exact gap lib/permissions.ts exists to close.)
  */
-const EVIDENCE_ROLES = new Set(["PLATFORM_ADMIN", "SECURITY"]);
-
 async function requireComplianceManager(req: any, reply: any) {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer "))
-    return reply.status(401).send({ error: "Missing authorization header" });
-  try {
-    const payload = await verifyJWT(auth.slice(7));
-    if (!EVIDENCE_ROLES.has(payload.role))
-      return reply.status(403).send({ error: "Compliance manager access required" });
-    req.user = payload;
-  } catch {
-    return reply.status(401).send({ error: "Invalid token" });
-  }
+  await requirePermission(req, reply, Permission.ComplianceManage);
 }
 
 /**
