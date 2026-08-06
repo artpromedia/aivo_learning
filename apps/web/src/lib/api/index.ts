@@ -33,6 +33,7 @@ import type {
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
 } from "../contracts/types";
+import type { AdminReadStateEnvelope } from "@aivo/admin-contracts/read-state";
 import type {
   BrainProfileChangeRecord,
   DistrictBrainStatusCounts,
@@ -2369,7 +2370,10 @@ export interface ImpersonationSessionRecord {
 // (the BFF forwards the caller's identity token; a mismatched id is refused).
 export interface DistrictOverview {
   districtId: string;
-  districtName: string;
+  /** Real tenant name; null when unresolved — the client localizes a generic label. */
+  districtName: string | null;
+  /** Terminology-only org kind (doc 02): label substitution, never IA/permissions. */
+  orgKind: "district" | "nonprofit" | "foundation";
   generatedAt: string;
   windowDays: number;
   schools: { total: number; delta30d: number };
@@ -2386,18 +2390,45 @@ export interface DistrictOverview {
       extraSchools: number;
     }>;
   };
-  compliance: { score: number; band: string };
+  /**
+   * SPEC P0-1/§12: no tenant-scoped compliance evidence model exists, so the
+   * KPI is hard-gated to its state word. The platform SOC-2 register must
+   * never render as a district's own score.
+   */
+  compliance: { state: "not_configured" };
   setupSignals: {
     schoolsCount: number;
     adminsCount: number;
     rosteringCount: number;
     brandingDone: boolean;
   };
-  trend: Array<{ day: string; mastery: number; onTrack: number; atRisk: number; needsSupport: number }>;
+  /** `observed:false` days are gaps (no snapshot), never real zeros (P0-3). */
+  trend: Array<{
+    day: string;
+    observed: boolean;
+    mastery: number;
+    onTrack: number;
+    atRisk: number;
+    needsSupport: number;
+  }>;
   hasTrend: boolean;
-  learnersBySchool: { total: number; slices: Array<{ schoolId: string; name: string; learners: number }> };
-  recentActivity: Array<{ id: string; title: string; icon: string; subtitle: string | null; createdAt: string }>;
+  learnersBySchool: {
+    total: number;
+    slices: Array<{ schoolId: string; name: string | null; learners: number }>;
+    /** Rollup beyond the top 5 — the client localizes the "Other" label (P2-2). */
+    others: { schools: number; learners: number } | null;
+  };
+  /** Machine action codes — all display strings are client-localized (P2-2). */
+  recentActivity: Array<{
+    id: string;
+    action: string;
+    resourceType: string;
+    subtitle: string | null;
+    createdAt: string;
+  }>;
   schoolsNotRostered: number;
+  /** Per-source read outcomes (SPEC §18-2) — check before rendering figures. */
+  readState: AdminReadStateEnvelope;
   /**
    * District-wide SPED roll-up (SCHOOL-SPED-002 / Inc 33). Every value
    * is a real count aggregated from the same tables that drive the
@@ -2413,6 +2444,8 @@ export interface DistrictOverview {
     activeInterventions: number;
     /** Mirrors the school-overview review window so the metrics align. */
     reviewWindowDays: number;
+    /** Real review-urgency counts (SPEC §7) — never derived from capped lists. */
+    reviewBuckets: { overdue: number; due7: number; due30: number; due120: number };
     /**
      * Per-school breakdown (SCHOOL-SPED-002 / Inc 34b). Same four
      * metrics, GROUPed BY learners.school_id. Schools with zero SPED
@@ -2424,7 +2457,7 @@ export interface DistrictOverview {
      */
     bySchool: Array<{
       schoolId: string;
-      schoolName: string;
+      schoolName: string | null;
       activeIepGoals: number;
       activeCaseloadAssignments: number;
       upcomingIepReviews: number;
@@ -2440,12 +2473,21 @@ export interface SchoolOverview {
   generatedAt: string;
   windowDays: number;
   counts: { learners: number; teachers: number; classes: number };
+  /**
+   * Percentage 0–100. Honest only when `completionObserved` — with no
+   * sessions in the window the value is a filler 0 and the UI must render
+   * "no observations", never 0% (P0-3).
+   */
   completionRate: number;
+  completionObserved: boolean;
   activeIepGoals: number;
   newLearners30d: number;
   newClasses30d: number;
-  supportBreakdown: Array<{ label: string; count: number }>;
-  termTrend: Array<{ day: string; completionRate: number }>;
+  /** `key` is the stable i18n handle; `label` is the English reference. */
+  supportBreakdown: Array<{ key: string; label: string; count: number }>;
+  /** `observed:false` days are gaps (no sessions), never real 0% (P0-3). */
+  termTrend: Array<{ day: string; observed: boolean; completionRate: number }>;
+  hasTermTrend: boolean;
   classes: Array<{
     id: string;
     name: string;
@@ -2460,6 +2502,22 @@ export interface SchoolOverview {
   }>;
   rostering: { total: number; complete: number; unassigned: number };
   recentImports: Array<{ jobId: string; status: string; total: number; errors: number; createdAt: string }>;
+  /**
+   * SIS connection state — server truth from integration_connections
+   * (P1-1). The client renders THIS after every mutation re-read; local
+   * state is only ever a pending marker.
+   */
+  sis: {
+    connections: Array<{
+      connectorId: string;
+      connectorName: string;
+      status: string;
+      lastSyncAt: string | null;
+    }>;
+    connected: boolean;
+  };
+  /** Real review-urgency counts (SPEC §7) — never derived from capped lists. */
+  reviewBuckets: { overdue: number; due7: number; due30: number; due120: number };
   /**
    * Upcoming IEP annual reviews for the school's active learners
    * (SCHOOL-SPED-001 / Inc 26). Sorted earliest-first so overdue reviews
@@ -2569,6 +2627,12 @@ export interface SchoolOverview {
       revokedAt: string | null;
     }>;
   };
+  /**
+   * Per-source read outcomes (SPEC §18-2). Sources a SPED lead's role
+   * excludes report `permission_limited` — their reads never ran and their
+   * payload fields are neutral, not zeros to render.
+   */
+  readState: AdminReadStateEnvelope;
 }
 
 export const getDistrictOverview = (districtId: string) =>
