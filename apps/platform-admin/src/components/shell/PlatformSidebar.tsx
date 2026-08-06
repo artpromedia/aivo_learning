@@ -3,14 +3,25 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { NAV_ICONS, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
 import { ROLES, type PlatformRole } from "@/lib/rbac/roles";
 
 /**
- * Sidebar — branded header, grouped nav (already filtered to the operator's role
- * server-side and passed in via serialisable `groups`), operator card, sign-out.
- * Icons are resolved from NAV_ICONS by navKey (functions can't cross RSC props).
+ * Sidebar — branded header, six collapsible workflow groups (already filtered
+ * to the operator's role server-side and passed in via serialisable `groups`),
+ * operator card, sign-out. Icons are resolved from NAV_ICONS by navKey
+ * (functions can't cross RSC props).
+ *
+ * Collapse behavior (command-center spec §10):
+ *   · group headers toggle with Enter/Space and carry aria-expanded;
+ *   · the group containing the active route auto-expands on route change;
+ *   · a collapsed group with the active route inside shows a purple edge tick;
+ *   · collapsed state persists locally per operator role (there is no
+ *     operator-preference API yet — localStorage is the documented store);
+ *   · chevron rotation is ≤200ms and snaps under prefers-reduced-motion.
  *
  * Responsive modes (doc 11; D4 fix):
  *   ≥1280 (`plane-wide`)  this full 264px sidebar
@@ -19,6 +30,24 @@ import { ROLES, type PlatformRole } from "@/lib/rbac/roles";
  * The internal banner and environment chip live in PlatformShell/Topbar and
  * never collapse at any width.
  */
+
+/** Active when exact, or when inside a nested route (prefix match, spec §7). */
+export function isNavItemActive(pathname: string, href: string): boolean {
+  return pathname === href || (href !== "/platform" && pathname.startsWith(href + "/"));
+}
+
+const storageKey = (role: PlatformRole) => `plane.nav.collapsed.${role}`;
+
+function readCollapsed(role: PlatformRole): string[] {
+  try {
+    const raw = window.localStorage.getItem(storageKey(role));
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export function PlatformSidebar({
   groups,
   role,
@@ -33,11 +62,43 @@ export function PlatformSidebar({
 }) {
   const pathname = usePathname();
   const meta = ROLES[role];
+  // Server render: all groups expanded (stable markup, no storage access).
+  // After mount the persisted collapse state applies — minus the active group,
+  // which always auto-expands so the current route stays visible.
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    setCollapsed(new Set(readCollapsed(role)));
+  }, [role]);
+  useEffect(() => {
+    const activeGroup = groups.find((g) => g.items.some((it) => isNavItemActive(pathname, it.href)));
+    if (!activeGroup) return;
+    setCollapsed((prev) => {
+      if (!prev.has(activeGroup.label)) return prev;
+      const next = new Set(prev);
+      next.delete(activeGroup.label);
+      return next;
+    });
+  }, [pathname, groups]);
+
+  const toggle = (label: string) => {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
+      try {
+        window.localStorage.setItem(storageKey(role), JSON.stringify([...next]));
+      } catch {
+        // Storage may be unavailable (private mode) — collapse still works for
+        // the session; it just won't persist.
+      }
+      return next;
+    });
+  };
 
   return (
     <aside
       className={cn(
-        "h-full w-[264px] shrink-0 flex-col overflow-y-auto border-r border-plane-200 bg-white",
+        "h-full w-[264px] shrink-0 flex-col border-r border-plane-200 bg-white",
         drawer ? "flex" : "hidden plane-wide:flex",
       )}
     >
@@ -53,39 +114,65 @@ export function PlatformSidebar({
         </div>
       </div>
 
-      <nav className="flex-1 px-[11px] py-3">
-        {groups.map((group) => (
-          <div key={group.label} className="mb-[15px]">
-            <div className="px-[10px] pb-[7px] text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-300">
-              {group.label}
+      <nav className="min-h-0 flex-1 overflow-y-auto px-[11px] py-3">
+        {groups.map((group) => {
+          const isCollapsed = collapsed.has(group.label);
+          const hasActiveChild = group.items.some((it) => isNavItemActive(pathname, it.href));
+          return (
+            <div key={group.label} className="mb-2.5">
+              <button
+                type="button"
+                onClick={() => toggle(group.label)}
+                aria-expanded={!isCollapsed}
+                className={cn(
+                  "relative flex w-full items-center gap-1.5 rounded-lg px-[10px] py-[7px] text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 transition hover:bg-plane-50 hover:text-slate-500",
+                  "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-aivo-primary",
+                )}
+              >
+                {/* Collapsed group holding the ACTIVE route: purple edge tick so
+                    the current location never disappears entirely. */}
+                {isCollapsed && hasActiveChild ? (
+                  <span aria-hidden className="absolute -left-px top-1 bottom-1 w-[4px] rounded-full bg-aivo-primary" />
+                ) : null}
+                <ChevronDown
+                  aria-hidden
+                  className={cn(
+                    "h-3 w-3 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+                    isCollapsed ? "-rotate-90" : "",
+                  )}
+                />
+                <span className="flex-1">{group.label}</span>
+              </button>
+              {!isCollapsed ? (
+                <div className="mt-0.5 flex flex-col gap-0.5">
+                  {group.items.map((item) => {
+                    const active = isNavItemActive(pathname, item.href);
+                    const Icon = NAV_ICONS[item.navKey];
+                    return (
+                      <Link
+                        key={item.navKey}
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex items-center gap-2.5 rounded-xl px-[11px] py-2 text-[13.5px] font-semibold transition",
+                          active
+                            ? "bg-gradient-to-r from-aivo-primary to-aivo-primary-dark text-white shadow-purple"
+                            : "text-slate-600 hover:bg-aivo-primary/5 hover:text-aivo-primary-dark",
+                        )}
+                      >
+                        {Icon ? <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-white" : "text-slate-400")} /> : null}
+                        <span className="flex-1 whitespace-nowrap">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : null}
             </div>
-            <div className="flex flex-col gap-0.5">
-              {group.items.map((item) => {
-                const active = pathname === item.href;
-                const Icon = NAV_ICONS[item.navKey];
-                return (
-                  <Link
-                    key={item.navKey}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-2.5 rounded-xl px-[11px] py-2 text-[13.5px] font-semibold transition",
-                      active
-                        ? "bg-gradient-to-r from-aivo-primary to-aivo-primary-dark text-white shadow-purple"
-                        : "text-slate-600 hover:bg-aivo-primary/5 hover:text-aivo-primary-dark",
-                    )}
-                  >
-                    {Icon ? <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-white" : "text-slate-400")} /> : null}
-                    <span className="flex-1 whitespace-nowrap">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </nav>
 
-      <div className="mt-auto border-t border-plane-100 p-[13px]">
+      <div className="mt-auto shrink-0 border-t border-plane-100 p-[13px]">
         <div className="flex items-center gap-[11px] rounded-2xl border border-plane-100 bg-plane-50 px-2.5 py-[9px]">
           <span
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold text-white"
@@ -133,7 +220,7 @@ export function PlatformRail({ groups }: { groups: SerializableNavGroup[] }) {
         {groups.map((group) => (
           <div key={group.label} className="mb-2 border-b border-plane-100 pb-2 last:border-b-0">
             {group.items.map((item) => {
-              const active = pathname === item.href;
+              const active = isNavItemActive(pathname, item.href);
               const Icon = NAV_ICONS[item.navKey];
               return (
                 <Link

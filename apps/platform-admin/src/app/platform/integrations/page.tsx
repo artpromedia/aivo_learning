@@ -10,12 +10,12 @@ import { IntegrationsClient } from "./IntegrationsClient";
  * inside the per-row "details" disclosure. Per-connection drill-in stays in
  * the district console, not the control plane.
  *
- * Gate: rides the `settings` navKey (PlatformRead — every operator family
- * reaches Settings), the least-invasive valid key in the doc-03 matrix; a
- * dedicated `integrations` console would need a new access-matrix row.
+ * Gate: its own `integrations` navKey (command-center spec §3) with a doc-03
+ * matrix row — read for every operator family, the same de-facto visibility
+ * it had while riding the `settings` key. Ends the duplicate-navKey era.
  */
 export default async function PlatformIntegrationsPage() {
-  await requireConsole("settings");
+  await requireConsole("integrations");
   const integrations = await getIntegrations();
 
   return (

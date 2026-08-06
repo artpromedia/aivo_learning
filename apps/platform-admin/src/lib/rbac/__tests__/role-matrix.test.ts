@@ -53,6 +53,11 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   emails: { super: "M", marketing: "R" },
   access: { super: "M" },
   exports: { super: "M", finance: "R", security: "M", support: "R" },
+  // Classroom Sync fleet health — its own navKey per the command-center spec.
+  // READ for every family (including super: the console is read-only
+  // aggregates by contract), exactly the visibility it had while riding the
+  // `settings` key — no role gained or lost access in the split.
+  integrations: { super: "R", devops: "R", finance: "R", sales: "R", marketing: "R", security: "R", support: "R", engineering: "R", care: "R" },
 };
 
 describe("nine platform role families (doc 03)", () => {

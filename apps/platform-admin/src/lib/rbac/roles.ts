@@ -84,33 +84,37 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // step-up server-side — only super's wildcard carries device:manage, so
     // every other family below is read-only BY CONSTRUCTION, not just by map.
     "focus-ops": "manage",
+    // Classroom Sync fleet health — read-only aggregates by contract (ADR
+    // 0044); read even for super because there is nothing to manage.
+    integrations: "read",
   },
   devops: {
     overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
-    "focus-ops": "read",
+    "focus-ops": "read", integrations: "read",
   },
   finance: {
     overview: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage",
     coupons: "manage", seats: "manage", "collaboration-limits": "manage", tenants: "read",
-    compliance: "read", exports: "read",
+    compliance: "read", exports: "read", integrations: "read",
   },
   sales: {
     overview: "read", tenants: "manage", billing: "read", padwaitlist: "read", subscriptions: "read",
     coupons: "read", seats: "read", "collaboration-limits": "read", provision: "manage",
+    integrations: "read",
   },
   marketing: {
     overview: "read", content: "manage", "curriculum-mappings": "manage", tenants: "read",
-    "ai-governance": "read", emails: "read",
+    "ai-governance": "read", emails: "read", integrations: "read",
   },
   security: {
     overview: "read", security: "manage", audit: "manage", compliance: "manage",
     impersonation: "manage", "ai-governance": "manage", "generation-health": "read", learners: "read",
-    "platform-config": "read", exports: "manage", "focus-ops": "read",
+    "platform-config": "read", exports: "manage", "focus-ops": "read", integrations: "read",
   },
   support: {
     overview: "read", support: "manage", impersonation: "manage", tenants: "read",
-    learners: "read", exports: "read", "focus-ops": "read",
+    learners: "read", exports: "read", "focus-ops": "read", integrations: "read",
   },
   // Read-only across the operational surfaces an engineer needs to debug with.
   // No manage anywhere: an engineer who needs to change production asks the
@@ -118,13 +122,14 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   engineering: {
     overview: "read", "system-health": "read", jobs: "read", "feature-flags": "read",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
-    "focus-ops": "read",
+    "focus-ops": "read", integrations: "read",
   },
   // Support minus impersonation. `impersonation` is absent on purpose and the
   // rbac test asserts it stays absent — this is the whole point of splitting
   // Care out of Support.
   care: {
     overview: "read", support: "manage", tenants: "read", learners: "read",
+    integrations: "read",
   },
 };
 
@@ -206,7 +211,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
     label: "Platform ops",
     keys: [
       "system-health", "jobs", "feature-flags", "platform-config", "support", "content",
-      "curriculum-mappings", "curriculum-ops", "impersonation", "emails",
+      "curriculum-mappings", "curriculum-ops", "impersonation", "emails", "integrations",
     ],
   },
   { label: "Governance", keys: ["access", "exports"] },
@@ -246,6 +251,9 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   // fresh `platform.config` step-up grant and a change reference (flow #12).
   "platform-config": Permission.FeatureFlagsRead,
   impersonation: Permission.PlatformRead,
+  // Classroom Sync fleet health — its own navKey (command-center spec §3).
+  // Read-only aggregates; the same PlatformRead it carried on the settings key.
+  integrations: Permission.PlatformRead,
   // AIVO Focus Ops (Phase 19): SEEING the console is platform-read; the two
   // mutations (cross-tenant release, quarantine) are gated separately by
   // Permission.DeviceManage + the `focus:release` step-up scope in admin-svc.

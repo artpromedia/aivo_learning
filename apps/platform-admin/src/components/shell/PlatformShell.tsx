@@ -34,7 +34,10 @@ export function PlatformShell({
   }));
   // Palette actions are filtered to consoles the operator can manage — forbidden
   // actions never reach the browser (the leakage fix the HANDOFF calls out).
+  // `settings` no longer sits in the sidebar (operator menu owns it) but every
+  // role reaches it, so its palette actions stay available.
   const seen = new Set(groups.flatMap((g) => g.items.map((it) => it.navKey)));
+  seen.add("settings");
   const actions = PALETTE_ACTIONS.filter(
     (a) => seen.has(a.navKey) && (!a.manage || canManage(session.role, a.navKey)),
   ).map((a) => ({ label: a.label, href: a.href }));
@@ -77,6 +80,8 @@ export function PlatformShell({
             notifications={notifications}
             navGroups={groups}
             actions={actions}
+            operator={{ name: session.name, email: session.email, initials }}
+            role={session.role}
             menuSlot={
               <PlatformNavDrawer
                 groups={groups}

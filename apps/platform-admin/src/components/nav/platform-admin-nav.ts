@@ -2,14 +2,18 @@ import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
-  TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, type LucideIcon,
+  TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, type LucideIcon,
 } from "lucide-react";
 
 /**
- * Platform Admin navigation registry, grouped to mirror the design.
- * Items are filtered by the operator's role server-side (see navForRole) BEFORE
- * render — a Finance operator never receives the markup/hrefs for tenant
- * suspension, etc. `navKey` is the RBAC key used by lib/rbac/roles.ts.
+ * Platform Admin navigation registry — six WORKFLOW groups (command-center
+ * spec §3). Route URLs are unchanged; only grouping moved. Items are filtered
+ * by the operator's role server-side (see navForRole) BEFORE render — a
+ * Finance operator never receives the markup/hrefs for tenant suspension.
+ * `navKey` is the RBAC key used by lib/rbac/roles.ts; every key is UNIQUE
+ * (the old two-groups-share-`settings` React-key/NAV_ICONS collision is gone:
+ * Integrations health now carries its own `integrations` navKey, and account
+ * Settings moved out of the sidebar into the topbar operator menu).
  */
 export interface PlatformNavItem {
   navKey: string;
@@ -24,7 +28,7 @@ export interface PlatformNavGroup {
 
 export const PLATFORM_NAV: PlatformNavGroup[] = [
   {
-    label: "Operations",
+    label: "Command Center",
     items: [
       { navKey: "overview", label: "Overview", href: "/platform", icon: LayoutDashboard },
       { navKey: "system-health", label: "System health", href: "/platform/system-health", icon: Activity },
@@ -32,58 +36,61 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     ],
   },
   {
-    label: "Tenancy & billing",
+    label: "Customers & Revenue",
     items: [
       { navKey: "tenants", label: "Tenants & districts", href: "/platform/tenants", icon: Building2 },
       { navKey: "provision", label: "Provision", href: "/platform/provision", icon: Wand2 },
       { navKey: "pilots", label: "Pilots", href: "/platform/pilots", icon: Rocket },
-      { navKey: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap },
+      { navKey: "seats", label: "Seat enforcement", href: "/platform/seats", icon: Armchair },
       { navKey: "billing", label: "Global billing", href: "/platform/billing", icon: CreditCard },
-      { navKey: "padwaitlist", label: "AIVO Pad waitlist", href: "/platform/pad-waitlist", icon: Tablet },
       { navKey: "subscriptions", label: "Subscriptions", href: "/platform/subscriptions", icon: ReceiptText },
       { navKey: "coupons", label: "Coupons & promotions", href: "/platform/coupons", icon: TicketPercent },
-      { navKey: "seats", label: "Seat enforcement", href: "/platform/seats", icon: Armchair },
+      { navKey: "padwaitlist", label: "AIVO Pad waitlist", href: "/platform/pad-waitlist", icon: Tablet },
       { navKey: "collaboration-limits", label: "Collaboration limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal },
     ],
   },
   {
-    label: "Trust & safety",
+    label: "Learning & Content",
     items: [
-      { navKey: "security", label: "Security ops", href: "/platform/security", icon: ShieldAlert },
-      { navKey: "ai-governance", label: "AI governance", href: "/platform/ai-governance", icon: BrainCircuit },
+      { navKey: "learners", label: "Learners", href: "/platform/learners", icon: GraduationCap },
+      { navKey: "content", label: "Global content", href: "/platform/content", icon: BookOpen },
+      { navKey: "curriculum-mappings", label: "Curriculum mappings", href: "/platform/curriculum-mappings", icon: MapPinned },
+      // Curriculum alignment ops: ingestion parse queues, cross-tenant
+      // coverage/fallback aggregates, stale sources, low-confidence drafts.
+      { navKey: "curriculum-ops", label: "Curriculum ops", href: "/platform/curriculum-ops", icon: BookOpenCheck },
       // ADR 0014 (board 1i): readiness/sync/generation operational health —
       // source-mode counters, outbox backlog, certification scorecards.
       { navKey: "generation-health", label: "Baseline & Generation health", href: "/platform/generation-health", icon: Gauge },
-      { navKey: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck },
-      { navKey: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText },
-      // AIVO Focus operational health (Phase 19): sessions/failure queues,
-      // entitlement + store-reconciliation visibility, step-up-gated
-      // cross-tenant release. PII-safe: opaque ids only at platform scope.
-      { navKey: "focus-ops", label: "Focus Ops", href: "/platform/focus-ops", icon: LockKeyhole },
     ],
   },
   {
-    label: "Platform",
+    label: "Platform Operations",
     items: [
       { navKey: "feature-flags", label: "Feature flags", href: "/platform/feature-flags", icon: Flag },
       // Versioned configuration changes (draft → validate → diff → justify →
       // step-up → apply/schedule → receipt), split out of Settings so that
       // changing how the platform behaves is never a plain form save.
       { navKey: "platform-config", label: "Platform configuration", href: "/platform/config", icon: SlidersHorizontal },
-      { navKey: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog },
-      { navKey: "support", label: "Support", href: "/platform/support", icon: LifeBuoy },
-      { navKey: "content", label: "Global content", href: "/platform/content", icon: BookOpen },
-      { navKey: "curriculum-mappings", label: "Curriculum mappings", href: "/platform/curriculum-mappings", icon: MapPinned },
-      // Curriculum alignment ops: ingestion parse queues, cross-tenant
-      // coverage/fallback aggregates, stale sources, low-confidence drafts.
-      { navKey: "curriculum-ops", label: "Curriculum ops", href: "/platform/curriculum-ops", icon: BookOpenCheck },
       { navKey: "emails", label: "Email delivery", href: "/platform/emails", icon: Mail },
+      // AIVO Focus operational health (Phase 19): sessions/failure queues,
+      // entitlement + store-reconciliation visibility, step-up-gated
+      // cross-tenant release. PII-safe: opaque ids only at platform scope.
+      { navKey: "focus-ops", label: "Focus Ops", href: "/platform/focus-ops", icon: LockKeyhole },
+      // Classroom Sync fleet health (design A1, ADR 0044) — its own navKey
+      // (command-center spec §3): unique React keys, its own icon, and a
+      // doc-03 matrix row (read for every family, matching the de-facto
+      // behavior it had while riding the `settings` key).
+      { navKey: "integrations", label: "Integrations health", href: "/platform/integrations", icon: Cable },
     ],
   },
   {
-    label: "Governance",
+    label: "Trust & Governance",
     items: [
-      { navKey: "access", label: "Access & roles", href: "/platform/access", icon: KeyRound },
+      { navKey: "security", label: "Security ops", href: "/platform/security", icon: ShieldAlert },
+      { navKey: "ai-governance", label: "AI governance", href: "/platform/ai-governance", icon: BrainCircuit },
+      { navKey: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck },
+      { navKey: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText },
+      { navKey: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog },
       // The export job queue. Every sensitive extract in the control plane is
       // an asynchronous, policy-checked, audited job that lands here — there is
       // no synchronous "download everything" button anywhere.
@@ -91,20 +98,26 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     ],
   },
   {
-    // Classroom Sync fleet health (design A1, ADR 0044). Deliberately rides
-    // the `settings` navKey: doc 03's access matrix has no `integrations` row,
-    // and the console is content-free aggregates every operator family may
-    // see — the same PlatformRead grant Settings carries. Own group so the
-    // per-group React keys (navKey) stay unique; NAV_ICONS is keyed by navKey
-    // too, so both rows share the Settings2 glyph (last write wins).
-    label: "Integrations",
-    items: [{ navKey: "settings", label: "Integrations health", href: "/platform/integrations", icon: Settings2 }],
-  },
-  {
-    label: "Account",
-    items: [{ navKey: "settings", label: "Settings & integrations", href: "/platform/settings", icon: Settings2 }],
+    label: "Administration",
+    items: [
+      { navKey: "access", label: "Access & roles", href: "/platform/access", icon: KeyRound },
+      { navKey: "support", label: "Support", href: "/platform/support", icon: LifeBuoy },
+    ],
   },
 ];
+
+/**
+ * Account-scoped Settings (profile, sessions, API keys, webhooks, notification
+ * prefs) is NOT an operational console — it lives in the topbar operator menu,
+ * not the sidebar. The route and its `settings` navKey/permission gate are
+ * unchanged.
+ */
+export const OPERATOR_MENU_ITEM = {
+  navKey: "settings",
+  label: "Settings & integrations",
+  href: "/platform/settings",
+  icon: Settings2,
+} as const;
 
 /** A serialisable nav item (no icon) for crossing the server→client boundary. */
 export interface SerializableNavItem {
@@ -122,9 +135,13 @@ export interface SerializableNavGroup {
  * (functions aren't serialisable), so the server passes serialisable groups and
  * the client sidebar looks the icon up here by navKey. Icons aren't secret —
  * only forbidden hrefs/labels matter, and those are filtered server-side.
+ * Every navKey is unique, so this map is collision-free by construction (the
+ * nav-registry test pins that).
  */
 export const NAV_ICONS: Record<string, LucideIcon> = Object.fromEntries(
-  PLATFORM_NAV.flatMap((g) => g.items.map((it) => [it.navKey, it.icon] as const)),
+  PLATFORM_NAV.flatMap((g) => g.items.map((it) => [it.navKey, it.icon] as const)).concat([
+    [OPERATOR_MENU_ITEM.navKey, OPERATOR_MENU_ITEM.icon] as const,
+  ]),
 );
 
 /**
