@@ -1,5 +1,5 @@
-"use client";
-
+// No "use client": this chrome is stateless, so server components (the
+// dashboard) render it with zero hydration; client islands may still import it.
 import { CircleDot, Clock3, CircleSlash, Sigma, TriangleAlert, RotateCw, Info } from "lucide-react";
 import type { AdminStateId } from "@aivo/state-contract";
 import { COPY } from "@/copy";

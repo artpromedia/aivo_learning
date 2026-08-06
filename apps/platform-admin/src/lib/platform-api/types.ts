@@ -1,5 +1,53 @@
 /** Platform Admin data contracts (self-contained; no import from apps/web). */
 
+// ── Overview read-state contract (command-center spec, Phase 2) ──────────────
+
+/**
+ * The truthful outcome of one overview source read. The dashboard NEVER
+ * renders a number whose read failed:
+ *
+ *   ok                 — read succeeded, rows/values present
+ *   empty              — read succeeded and the result is genuinely empty
+ *   stale              — a prior value is being served with its age (only
+ *                        when a caching layer explicitly supports it — none
+ *                        does today, so no reader produces this state yet)
+ *   partial            — the aggregate succeeded but named sub-sources failed
+ *   estimated          — the value is a modelled estimate, not a measurement
+ *   not_configured     — the deployment identifiably lacks this integration
+ *                        (e.g. the service URL env var is unset)
+ *   permission_limited — the backend refused this operator (403); data MUST
+ *                        stay null so nothing leaks
+ *   unavailable        — the read failed (timeout / 5xx / network); never
+ *                        rendered as zero
+ */
+export type OverviewReadState =
+  | "ok"
+  | "empty"
+  | "stale"
+  | "partial"
+  | "estimated"
+  | "not_configured"
+  | "permission_limited"
+  | "unavailable";
+
+export interface OverviewSourceResult<T> {
+  state: OverviewReadState;
+  /** Adapted payload; null exactly when the read failed or was refused. */
+  data: T | null;
+  /** Owning service + aggregate, e.g. "admin-svc · seats". */
+  source: string;
+  /** When THIS server read the source (request time) — ISO 8601 UTC. */
+  readAt: string;
+  /** Backend-reported data timestamp, only when the source emits one. */
+  sourceAsOf?: string;
+  /** Named sub-sources that failed, for `partial` aggregates. */
+  missingSources?: string[];
+  /** Machine-readable failure reason (e.g. "http_502", "timeout"). */
+  reasonCode?: string;
+  /** True when a retry could plausibly succeed (transient failures). */
+  retryable?: boolean;
+}
+
 export type Result<T> =
   | { status: "success"; data: T }
   /**

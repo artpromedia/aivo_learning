@@ -1,0 +1,44 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { RotateCw } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+/**
+ * Manual refresh — the ONLY auto-nothing control: it re-runs the server
+ * readers via a full RSC refresh and announces the outcome politely. There is
+ * no auto-refresh (no backing for one), so none is rendered.
+ */
+export function RefreshButton({ snapshotLabel }: { snapshotLabel: string }) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [announce, setAnnounce] = useState("");
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setAnnounce("");
+          startTransition(() => {
+            router.refresh();
+            setAnnounce(`Re-read from source — ${snapshotLabel}`);
+          });
+        }}
+        disabled={pending}
+        className={cn(
+          "inline-flex h-8 items-center gap-1.5 rounded-xl border border-plane-200 bg-white px-3 text-[12.5px] font-extrabold text-slate-600 transition",
+          "hover:bg-plane-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
+          "disabled:cursor-not-allowed disabled:opacity-60",
+        )}
+      >
+        <RotateCw aria-hidden className={cn("h-3.5 w-3.5", pending ? "animate-spin motion-reduce:animate-none" : "")} />
+        {pending ? "Refreshing…" : "Refresh"}
+      </button>
+      <span aria-live="polite" className="sr-only">
+        {announce}
+      </span>
+    </>
+  );
+}

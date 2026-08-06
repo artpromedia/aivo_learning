@@ -1,239 +1,353 @@
-import type { ReactNode } from "react";
-import { cn } from "@/lib/cn";
-import {
-  linePoints,
-  linePath,
-  areaPath,
-  donutArcs,
-  bars,
-  clampPct,
-} from "@/lib/charts/geometry";
+import { linePoints, linePath, areaPath, donutArcs, bars, clampPct, niceCeil } from "@/lib/charts/geometry";
 
 /**
- * Dependency-free SVG chart kit for the platform-admin console. Every chart is a
- * pure server component (no "use client"), so the operational dashboard streams
- * fully-rendered markup — no charting library in the bundle, no hydration. The
- * geometry lives in `@/lib/charts/geometry` and is unit-tested separately.
+ * Dependency-free SVG chart kit for the platform-admin console — v2, the
+ * decision-grade/accessible generation (command-center spec, Phase 6).
  *
- * All charts share `ChartCard`, which owns the title/legend chrome plus the
- * loading / empty / error states the dashboard needs (§7).
+ * Every chart is a pure server component (no "use client"): the dashboard
+ * streams fully-rendered markup with no charting library and no hydration.
+ * Contract per chart:
+ *   · stable `id`, SVG <title>/<desc> referenced via aria-labelledby;
+ *   · visible axis values and units;
+ *   · exact values reachable without vision — every chart renders its own
+ *     "View as table" disclosure from the SAME data (parity by construction);
+ *   · series differ by dash pattern + marker shape as well as color;
+ *   · colors come from the `chart.*` / semantic token classes only — no
+ *     hardcoded hex here.
+ * Nothing animates; there is nothing for prefers-reduced-motion to disable.
  */
 
-type State = "ok" | "empty" | "error" | "loading";
+/** Token-backed series styles: color + dash + marker (never color alone). */
+export const SERIES_STYLE = [
+  { stroke: "stroke-chart-1", fill: "fill-chart-1", dash: undefined, marker: "circle" as const },
+  { stroke: "stroke-chart-2", fill: "fill-chart-2", dash: "6 4", marker: "square" as const },
+  { stroke: "stroke-chart-3", fill: "fill-chart-3", dash: "2 4", marker: "triangle" as const },
+];
 
-export function ChartCard({
-  title,
-  subtitle,
-  badge,
-  state = "ok",
-  errorDetail,
-  footer,
-  className,
-  children,
+/** Token-backed semantic fills for bar tones. */
+export const TONE_FILL: Record<"ok" | "warn" | "danger" | "neutral", string> = {
+  ok: "fill-aivo-success",
+  warn: "fill-aivo-warning",
+  danger: "fill-aivo-error",
+  neutral: "fill-chart-6",
+};
+
+const TONE_LEGEND: Record<"ok" | "warn" | "danger" | "neutral", string> = {
+  ok: "bg-aivo-success",
+  warn: "bg-aivo-warning",
+  danger: "bg-aivo-error",
+  neutral: "bg-chart-6",
+};
+
+const SERIES_LEGEND = ["bg-chart-1", "bg-chart-2", "bg-chart-3"];
+
+function Marker({ shape, x, y, className }: { shape: "circle" | "square" | "triangle"; x: number; y: number; className: string }) {
+  if (shape === "circle") return <circle cx={x} cy={y} r={2.6} className={className} />;
+  if (shape === "square") return <rect x={x - 2.4} y={y - 2.4} width={4.8} height={4.8} className={className} />;
+  return <path d={`M ${x} ${y - 3} L ${x + 2.8} ${y + 2.4} L ${x - 2.8} ${y + 2.4} Z`} className={className} />;
+}
+
+/**
+ * The programmatic equivalent of a chart: a real table of the same values,
+ * behind an accessible <details> disclosure (no JS, keyboard-complete).
+ */
+export function ChartDataTable({
+  caption,
+  columns,
+  rows,
 }: {
-  title: string;
-  subtitle?: string;
-  badge?: ReactNode;
-  state?: State;
-  errorDetail?: string;
-  footer?: ReactNode;
-  className?: string;
-  children?: ReactNode;
+  caption: string;
+  columns: string[];
+  rows: (string | number)[][];
 }) {
   return (
-    <div className={cn("rounded-2xl border border-plane-200 bg-white p-5 shadow-sm", className)}>
-      <div className="mb-3 flex items-start justify-between gap-2">
-        <div>
-          <h3 className="font-heading text-[14.5px] font-semibold text-ink">{title}</h3>
-          {subtitle ? <p className="mt-0.5 text-[12px] text-slate-400">{subtitle}</p> : null}
-        </div>
-        {badge}
+    <details className="mt-2">
+      <summary className="cursor-pointer text-[12px] font-extrabold text-aivo-primary-dark underline decoration-dotted underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary">
+        View as table
+      </summary>
+      <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-plane-100">
+        <table className="w-full text-[12.5px]">
+          <caption className="sr-only">{caption}</caption>
+          <thead>
+            <tr className="border-b border-plane-100 bg-plane-50 text-left text-[10.5px] uppercase tracking-[0.06em] text-slate-400">
+              {columns.map((c) => (
+                <th key={c} scope="col" className="px-3 py-2 font-extrabold">{c}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i} className="border-t border-plane-50">
+                {r.map((cell, j) => (
+                  <td key={j} className={j === 0 ? "px-3 py-1.5 font-semibold text-slate-600" : "px-3 py-1.5 tabular-nums text-ink"}>
+                    {typeof cell === "number" ? cell.toLocaleString("en-US") : cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      {state === "ok" ? (
-        children
-      ) : (
-        <ChartPlaceholder state={state} errorDetail={errorDetail} />
-      )}
-      {state === "ok" && footer ? <div className="mt-3">{footer}</div> : null}
-    </div>
+    </details>
   );
 }
 
-function ChartPlaceholder({ state, errorDetail }: { state: State; errorDetail?: string }) {
-  if (state === "loading") {
-    return (
-      <div className="space-y-2.5 py-2" aria-hidden>
-        <div className="h-3 w-1/3 animate-pulse rounded bg-plane-100" />
-        <div className="h-28 w-full animate-pulse rounded-xl bg-plane-100" />
-        <div className="h-3 w-1/2 animate-pulse rounded bg-plane-100" />
-      </div>
-    );
-  }
-  if (state === "error") {
-    return (
-      <div className="grid h-32 place-items-center rounded-xl border border-dashed border-red-200 bg-red-50/40 px-4 text-center">
-        <div>
-          <p className="text-[13px] font-semibold text-red-700">Couldn’t load this metric</p>
-          <p className="mt-0.5 text-[11.5px] text-red-500">{errorDetail || "The upstream service was unreachable."}</p>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="grid h-32 place-items-center rounded-xl border border-dashed border-plane-200 bg-plane-50 px-4 text-center">
-      <p className="text-[12.5px] font-semibold text-slate-400">No data yet</p>
-    </div>
-  );
-}
+// ── Trend (multi-series line, labeled axes, markers, table) ─────────────────
 
-// ── Trend (multi-series area + line) ────────────────────────────────────────
-
-export interface TrendSeries {
+export interface TrendSeriesV2 {
   label: string;
-  color: string;
   values: number[];
 }
 
-export function TrendChart({
+export function AccessibleTrendChart({
+  id,
+  title,
+  description,
+  unit,
   labels,
   series,
   height = 180,
 }: {
+  /** Stable id — the aria-labelledby anchor. */
+  id: string;
+  title: string;
+  description: string;
+  unit: string;
   labels: string[];
-  series: TrendSeries[];
+  series: TrendSeriesV2[];
   height?: number;
 }) {
   const W = 640;
   const H = height;
-  const padX = 8;
+  const padX = 34; // room for y-axis tick values
   const padY = 14;
-  const max = Math.max(1, ...series.flatMap((s) => s.values));
+  const rawMax = Math.max(1, ...series.flatMap((s) => s.values));
+  const max = niceCeil(rawMax);
   const baselineY = H - padY;
-  const gridYs = [0.25, 0.5, 0.75].map((t) => padY + (H - padY * 2) * t);
+  const plotH = H - padY * 2;
+  const ticks = [0, 0.5, 1].map((t) => ({
+    y: baselineY - plotH * t,
+    value: Math.round(max * t),
+  }));
 
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" preserveAspectRatio="none" role="img">
-        {gridYs.map((y, i) => (
-          <line key={i} x1={0} x2={W} y1={y} y2={y} stroke="#EEF1F6" strokeWidth={1} />
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-auto w-full"
+        role="img"
+        aria-labelledby={`${id}-title ${id}-desc`}
+      >
+        <title id={`${id}-title`}>{title}</title>
+        <desc id={`${id}-desc`}>{description}</desc>
+        {ticks.map((t) => (
+          <g key={t.y}>
+            <line x1={padX} x2={W} y1={t.y} y2={t.y} className="stroke-chart-grid" strokeWidth={1} />
+            <text x={padX - 6} y={t.y + 3.5} textAnchor="end" className="fill-chart-axis" style={{ fontSize: 10, fontWeight: 700 }}>
+              {t.value.toLocaleString("en-US")}
+            </text>
+          </g>
         ))}
-        {series.map((s) => {
-          const pts = linePoints(s.values, { width: W, height: H, padX, padY, min: 0, max });
-          const gid = `grad-${s.label.replace(/\W/g, "")}`;
+        {series.map((s, si) => {
+          const style = SERIES_STYLE[si % SERIES_STYLE.length];
+          const pts = linePoints(s.values, { width: W - padX, height: H, padX: 4, padY, min: 0, max }).map((p) => ({
+            x: p.x + padX,
+            y: p.y,
+          }));
+          if (pts.length === 0) return null;
+          const markerEvery = Math.max(1, Math.ceil(pts.length / 16));
           return (
             <g key={s.label}>
-              <defs>
-                <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={s.color} stopOpacity={0.22} />
-                  <stop offset="100%" stopColor={s.color} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <path d={areaPath(pts, baselineY)} fill={`url(#${gid})`} />
-              <path d={linePath(pts)} fill="none" stroke={s.color} strokeWidth={2.25} strokeLinejoin="round" strokeLinecap="round" />
-              {pts.length <= 14
-                ? pts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={2.4} fill={s.color} />)
-                : null}
+              {si === 0 ? <path d={areaPath(pts, baselineY)} className={style.fill} fillOpacity={0.08} /> : null}
+              <path
+                d={linePath(pts)}
+                fill="none"
+                strokeWidth={2.25}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                strokeDasharray={style.dash}
+                className={style.stroke}
+              />
+              {pts
+                .filter((_, i) => i % markerEvery === 0 || i === pts.length - 1)
+                .map((p, i) => (
+                  <Marker key={i} shape={style.marker} x={p.x} y={p.y} className={style.fill} />
+                ))}
             </g>
           );
         })}
       </svg>
-      <div className="mt-2 flex items-center justify-between text-[10.5px] font-semibold text-slate-400">
+      <div className="mt-1 flex items-center justify-between pl-[34px] text-[10.5px] font-semibold text-slate-400">
         <span>{labels[0]}</span>
         {labels.length > 2 ? <span>{labels[Math.floor(labels.length / 2)]}</span> : null}
         <span>{labels[labels.length - 1]}</span>
       </div>
-      <Legend items={series.map((s) => ({ label: s.label, color: s.color }))} />
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="text-[11px] font-bold text-slate-400">{unit}</span>
+        {series.map((s, si) => {
+          const style = SERIES_STYLE[si % SERIES_STYLE.length];
+          return (
+            <span key={s.label} className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+              <span className={`h-2.5 w-2.5 ${style.marker === "circle" ? "rounded-full" : style.marker === "triangle" ? "[clip-path:polygon(50%_0,100%_100%,0_100%)]" : "rounded-[2px]"} ${SERIES_LEGEND[si % SERIES_LEGEND.length]}`} />
+              {s.label}
+              {style.dash ? <span className="text-[10px] text-slate-400">(dashed)</span> : null}
+            </span>
+          );
+        })}
+      </div>
+      <ChartDataTable
+        caption={`${title} — exact values`}
+        columns={["Day", ...series.map((s) => s.label)]}
+        rows={labels.map((l, i) => [l, ...series.map((s) => s.values[i] ?? 0)])}
+      />
     </div>
   );
 }
 
-// ── Bars ────────────────────────────────────────────────────────────────────
+// ── Bars (labeled values, semantic tones, table) ────────────────────────────
 
-export interface BarDatum {
+export interface BarDatumV2 {
   label: string;
   value: number;
-  color?: string;
+  tone?: "ok" | "warn" | "danger" | "neutral";
 }
 
-export function BarsChart({ data, height = 170, accent = "#7C3AED" }: { data: BarDatum[]; height?: number; accent?: string }) {
+export function AccessibleBarsChart({
+  id,
+  title,
+  description,
+  unit,
+  data,
+  height = 150,
+}: {
+  id: string;
+  title: string;
+  description: string;
+  unit: string;
+  data: BarDatumV2[];
+  height?: number;
+}) {
   const W = 640;
   const H = height;
   const padY = 6;
-  const rects = bars(data.map((d) => d.value), { width: W, height: H, gap: Math.max(8, 640 / data.length / 3), padY });
+  const rects = bars(data.map((d) => d.value), { width: W, height: H, gap: Math.max(8, 640 / Math.max(1, data.length) / 3), padY });
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" preserveAspectRatio="none" role="img">
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" preserveAspectRatio="none" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+        <title id={`${id}-title`}>{title}</title>
+        <desc id={`${id}-desc`}>{description}</desc>
+        <line x1={0} x2={W} y1={H - padY} y2={H - padY} className="stroke-chart-grid" strokeWidth={1} />
         {rects.map((r, i) => (
-          <g key={i}>
-            <rect x={r.x} y={r.y} width={r.width} height={Math.max(r.height, data[i].value > 0 ? 2 : 0)} rx={5} fill={data[i].color || accent} />
-          </g>
+          <rect
+            key={i}
+            x={r.x}
+            y={r.y}
+            width={r.width}
+            height={Math.max(r.height, data[i].value > 0 ? 2 : 0)}
+            rx={5}
+            className={data[i].tone ? TONE_FILL[data[i].tone!] : "fill-chart-1"}
+          />
         ))}
       </svg>
-      <div className="mt-2 grid text-center text-[10.5px] font-semibold text-slate-500" style={{ gridTemplateColumns: `repeat(${data.length}, minmax(0, 1fr))` }}>
+      <div className="mt-2 grid text-center text-[10.5px] font-semibold text-slate-500" style={{ gridTemplateColumns: `repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` }}>
         {data.map((d) => (
           <div key={d.label} className="min-w-0">
             <div className="truncate" title={d.label}>{d.label}</div>
-            <div className="font-extrabold text-ink">{d.value.toLocaleString()}</div>
+            <div className="font-extrabold tabular-nums text-ink">{d.value.toLocaleString("en-US")}</div>
           </div>
         ))}
       </div>
+      <div className="mt-1 text-[11px] font-bold text-slate-400">{unit}</div>
+      <ChartDataTable
+        caption={`${title} — exact values`}
+        columns={["Category", unit]}
+        rows={data.map((d) => [d.label, d.value])}
+      />
     </div>
   );
 }
 
-// ── Donut ─────────────────────────────────────────────────────────────────
+// ── Donut (true part-of-whole only; legend carries exact values) ────────────
 
-export interface Slice {
+export interface SliceV2 {
   label: string;
   value: number;
-  color: string;
 }
 
-export function DonutChart({ slices, size = 168, thickness = 26, centerLabel, centerValue }: {
-  slices: Slice[];
+const SLICE_FILL = ["fill-chart-1", "fill-chart-2", "fill-chart-3", "fill-chart-4", "fill-chart-5", "fill-chart-6"];
+const SLICE_LEGEND = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5", "bg-chart-6"];
+
+export function AccessibleDonutChart({
+  id,
+  title,
+  description,
+  slices,
+  centerLabel,
+  size = 156,
+  thickness = 24,
+}: {
+  id: string;
+  title: string;
+  description: string;
+  slices: SliceV2[];
+  centerLabel: string;
   size?: number;
   thickness?: number;
-  centerLabel?: string;
-  centerValue?: string;
 }) {
   const total = slices.reduce((s, x) => s + Math.max(0, x.value), 0);
   const arcs = donutArcs(slices.map((s) => s.value), { size, thickness });
   const r = size / 2 - thickness / 2;
   return (
-    <div className="flex items-center gap-4">
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="shrink-0" role="img">
-        {arcs.map((a, i) =>
-          a.full ? (
-            <circle key={i} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={slices[i].color} strokeWidth={thickness} />
-          ) : a.d ? (
-            <path key={i} d={a.d} fill={slices[i].color} />
-          ) : null,
-        )}
-        <text x={size / 2} y={size / 2 - 4} textAnchor="middle" className="fill-ink font-heading" style={{ fontSize: 22, fontWeight: 600 }}>
-          {centerValue ?? total.toLocaleString()}
-        </text>
-        <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="fill-slate-400" style={{ fontSize: 10.5, fontWeight: 700 }}>
-          {centerLabel ?? "total"}
-        </text>
-      </svg>
-      <ul className="min-w-0 flex-1 space-y-1.5">
-        {slices.map((s) => {
-          const pct = total > 0 ? Math.round((Math.max(0, s.value) / total) * 100) : 0;
-          return (
-            <li key={s.label} className="flex items-center gap-2 text-[12.5px]">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: s.color }} />
-              <span className="min-w-0 flex-1 truncate text-slate-600">{s.label}</span>
-              <span className="font-bold tabular-nums text-ink">{s.value.toLocaleString()}</span>
-              <span className="w-9 text-right tabular-nums text-slate-400">{pct}%</span>
-            </li>
-          );
-        })}
-      </ul>
+    <div>
+      <div className="flex items-center gap-4">
+        <svg
+          viewBox={`0 0 ${size} ${size}`}
+          width={size}
+          height={size}
+          className="shrink-0"
+          role="img"
+          aria-labelledby={`${id}-title ${id}-desc`}
+        >
+          <title id={`${id}-title`}>{title}</title>
+          <desc id={`${id}-desc`}>{description}</desc>
+          {arcs.map((a, i) =>
+            a.full ? (
+              <circle key={i} cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={thickness} className={SLICE_FILL[i % SLICE_FILL.length].replace("fill-", "stroke-")} />
+            ) : a.d ? (
+              <path key={i} d={a.d} className={SLICE_FILL[i % SLICE_FILL.length]} />
+            ) : null,
+          )}
+          <text x={size / 2} y={size / 2 - 4} textAnchor="middle" className="fill-ink font-heading" style={{ fontSize: 21, fontWeight: 600 }}>
+            {total.toLocaleString("en-US")}
+          </text>
+          <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="fill-chart-axis" style={{ fontSize: 10.5, fontWeight: 700 }}>
+            {centerLabel}
+          </text>
+        </svg>
+        <ul className="min-w-0 flex-1 space-y-1.5">
+          {slices.map((s, i) => {
+            const pct = total > 0 ? Math.round((Math.max(0, s.value) / total) * 100) : 0;
+            return (
+              <li key={s.label} className="flex items-center gap-2 text-[12.5px]">
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${SLICE_LEGEND[i % SLICE_LEGEND.length]}`} />
+                <span className="min-w-0 flex-1 truncate text-slate-600">{s.label}</span>
+                <span className="font-bold tabular-nums text-ink">{s.value.toLocaleString("en-US")}</span>
+                <span className="w-9 text-right tabular-nums text-slate-400">{pct}%</span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <ChartDataTable
+        caption={`${title} — exact values`}
+        columns={["Category", "Count", "Share"]}
+        rows={slices.map((s) => [s.label, s.value, total > 0 ? `${Math.round((Math.max(0, s.value) / total) * 100)}%` : "0%"])}
+      />
     </div>
   );
 }
 
-// ── Progress ─────────────────────────────────────────────────────────────────
+// ── Progress (retained — used by the Pilots console) ────────────────────────
 
 export function ProgressBar({ value, max, label, tone = "#7C3AED", caption }: {
   value: number;
@@ -252,75 +366,9 @@ export function ProgressBar({ value, max, label, tone = "#7C3AED", caption }: {
         </div>
       ) : null}
       <div className="h-2.5 w-full overflow-hidden rounded-full bg-plane-100">
-        <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: tone }} />
+        <div className="h-full rounded-full transition-all motion-reduce:transition-none" style={{ width: `${pct}%`, background: tone }} />
       </div>
       {caption ? <p className="mt-1 text-[11px] text-slate-400">{caption}</p> : null}
-    </div>
-  );
-}
-
-// ── Funnel ───────────────────────────────────────────────────────────────────
-
-export interface FunnelStep {
-  label: string;
-  value: number;
-  color?: string;
-}
-
-export function Funnel({ steps, accent = "#06B6D4" }: { steps: FunnelStep[]; accent?: string }) {
-  const top = Math.max(1, ...steps.map((s) => s.value));
-  return (
-    <ul className="space-y-2">
-      {steps.map((s, i) => {
-        const pct = clampPct((s.value / top) * 100);
-        const ofTop = steps[0]?.value ? Math.round((s.value / steps[0].value) * 100) : 0;
-        return (
-          <li key={s.label}>
-            <div className="mb-0.5 flex items-center justify-between text-[12px]">
-              <span className="font-semibold text-slate-600">{s.label}</span>
-              <span className="tabular-nums text-slate-400">
-                <span className="font-bold text-ink">{s.value.toLocaleString()}</span>
-                {i > 0 ? <span className="ml-1.5">{ofTop}%</span> : null}
-              </span>
-            </div>
-            <div className="h-6 w-full overflow-hidden rounded-lg bg-plane-100">
-              <div className="h-full rounded-lg" style={{ width: `${Math.max(pct, 4)}%`, background: s.color || accent }} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-// ── Sparkline (inline trend for KPI cards) ──────────────────────────────────
-
-export function Sparkline({ values, color = "#7C3AED", width = 96, height = 28 }: {
-  values: number[];
-  color?: string;
-  width?: number;
-  height?: number;
-}) {
-  if (values.length < 2) return null;
-  const pts = linePoints(values, { width, height, padX: 1, padY: 3, min: 0 });
-  return (
-    <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="overflow-visible" aria-hidden>
-      <path d={areaPath(pts, height - 1)} fill={color} fillOpacity={0.12} />
-      <path d={linePath(pts)} fill="none" stroke={color} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={pts[pts.length - 1].x} cy={pts[pts.length - 1].y} r={2} fill={color} />
-    </svg>
-  );
-}
-
-function Legend({ items }: { items: { label: string; color: string }[] }) {
-  return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-      {items.map((it) => (
-        <span key={it.label} className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
-          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: it.color }} />
-          {it.label}
-        </span>
-      ))}
     </div>
   );
 }
