@@ -84,6 +84,7 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
     return (
       <Link
         href={kpi.href}
+        data-e2e="kpi-card"
         aria-label={`${kpi.label}${kpi.value ? `, ${kpi.value}` : ", unavailable"} — open ${kpi.label.toLowerCase()} detail`}
         className={cn(
           cls,
@@ -94,5 +95,5 @@ export function PrimaryKpiCard({ kpi }: { kpi: KpiView }) {
       </Link>
     );
   }
-  return <div className={cn(cls, "cursor-default")}>{body}</div>;
+  return <div data-e2e="kpi-card" className={cn(cls, "cursor-default")}>{body}</div>;
 }

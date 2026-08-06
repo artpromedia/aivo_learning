@@ -83,7 +83,10 @@ export function PlatformShell({
             operator={{ name: session.name, email: session.email, initials }}
             role={session.role}
             menuSlot={
+              // key silences a React list warning: an element passed through a
+              // server→client prop slot is treated as an array position.
               <PlatformNavDrawer
+                key="nav-drawer"
                 groups={groups}
                 role={session.role}
                 operator={{ name: session.name, email: session.email, initials }}

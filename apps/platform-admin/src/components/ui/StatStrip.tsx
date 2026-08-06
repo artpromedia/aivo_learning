@@ -53,7 +53,7 @@ export function StatStrip({ items, provenance }: { items: StatItem[]; provenance
         ))}
       </div>
       {provenance ? (
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 px-1">
+        <div data-e2e="provenance" className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 px-1">
           <FreshnessBadge
             freshness={freshnessOf(provenance.state)}
             asOf={provenance.sourceAsOf ? utcTime(provenance.sourceAsOf) : undefined}

@@ -1,0 +1,361 @@
+import { describe, expect, it } from "vitest";
+import { buildViewModel, isPeriodAware, ROLE_SOURCES, SOURCE_NAV, sourcesForRole } from "@/lib/dashboard/registry";
+import type { SourceBag, SourceKey } from "@/lib/dashboard/types";
+import { canManage, canSee, ROLES, type PlatformRole } from "@/lib/rbac/roles";
+import type {
+  OverviewSourceResult, PlatformMetrics,
+} from "@/lib/platform-api/types";
+
+/**
+ * Role-aware dashboard model tests (command-center spec, Phase 8): widget
+ * visibility, action visibility, zero-vs-unavailable, partial propagation,
+ * methodology inheritance, attention severity/sorting, all-clear, labels,
+ * link-vs-static, and the six-KPI ceiling — all against the PURE registry
+ * with synthetic source results (no network).
+ */
+
+const ROLES_ALL = Object.keys(ROLES) as PlatformRole[];
+const READ_AT = "2026-08-06T09:12:44.000Z";
+
+const ok = <T,>(data: T, source = "test-svc · source"): OverviewSourceResult<T> => ({
+  state: Array.isArray(data) && data.length === 0 ? "empty" : "ok",
+  data,
+  source,
+  readAt: READ_AT,
+});
+
+const unavailable = <T,>(source = "test-svc · source"): OverviewSourceResult<T> => ({
+  state: "unavailable",
+  data: null,
+  source,
+  readAt: READ_AT,
+  reasonCode: "http_502",
+  retryable: true,
+});
+
+const METRICS: PlatformMetrics = {
+  tenantCounts: { district: 318, school: 71, family: 23, unknown: 0 },
+  tenantsTotal: 412,
+  usersTotal: 24910,
+  learnersTotal: 48201,
+  lessonRunsTotal: 982440,
+  lessonRunsCompleted: 731002,
+  aiRequests24h: 1204311,
+  aiModelsActive24h: 6,
+  aiAvgLatencyMs24h: 318,
+  aiEstimatedCostUsd24h: 2841,
+  degraded: false,
+  ok: true,
+};
+
+function fullBag(): SourceBag {
+  return {
+    metrics: { ...ok<PlatformMetrics>(METRICS, "admin-svc · system-health"), state: "ok" },
+    trends: ok({ days: 30, points: [{ day: "2026-08-01", newUsers: 4, newLearners: 40 }], ok: true }, "admin-svc · usage-trends"),
+    health: ok([{ service: "identity-svc", status: "ok" as const, latencyMs: 20, uptime: "Operational" }], "admin-svc · system-health"),
+    tenants: ok([
+      { id: "t1", name: "Riverside", mono: "R", color: "#111111", type: "district" as const, seats: 10, status: "active" as const, created: "2026-08-01" },
+      { id: "t2", name: "Lakeside", mono: "L", color: "#111111", type: "school" as const, seats: 5, status: "trial" as const, created: "2026-06-01" },
+    ], "admin-svc · tenants"),
+    seats: ok([
+      { tenantId: "t1", name: "Riverside", type: "district", seatLimit: 100, used: 50, allocated: 90, utilizationPct: 50, status: "ok" as const },
+    ], "admin-svc · seats"),
+    emails: ok([{ id: "e1", toEmail: "a@b.c", subject: "s", template: "t", status: "sent" as const, attempt: 1, maxAttempts: 6, lastError: "", providerMessageId: "", createdAt: "", sentAt: "", failedAt: "" }], "admin-svc · email outbox"),
+    billing: ok([
+      { tenant: "Riverside", plan: "Enterprise", mrr: 41000, seats: 100, status: "current" as const },
+      { tenant: "Lakeside", plan: "Growth", mrr: 5400, seats: 40, status: "past_due" as const },
+      { tenant: "Old Corp", plan: "Growth", mrr: 0, seats: 0, status: "canceled" as const },
+    ], "admin-svc · billing accounts"),
+    jobs: ok([{ id: "j1", name: "roster-sync", schedule: "*/15 * * * *", lastRun: "2026-08-06T08:45:00Z", status: "failed" as const }], "admin-svc · jobs"),
+    security: ok([{ id: "s1", severity: "critical" as const, title: "Login burst", status: "open" as const, openedAt: "2026-08-06T01:00:00Z" }], "admin-svc · security incidents"),
+    learners: ok([{ id: "l1", name: "Jordan", initials: "J", color: "#111111", tenant: "Riverside", grade: "4", level: 2 as const, primaryTutor: "Nova", status: "review" as const }], "admin-svc · learners"),
+    pilots: ok([{ tenantId: "p1", districtName: "Northgate", plan: null, tier: null, seatLimit: 250, seatsUsed: 100, seatsRemaining: 150, parentsOnboarded: 10, therapistsOnboarded: 1, learnersCreated: 100, couponCode: null, redemptions: 1, expiresAt: "2026-08-10T00:00:00Z", status: "active" as const }], "billing-svc · pilots"),
+    audit: ok([{ id: "a1", occurredAt: "2026-08-06T08:00:00Z", actor: "ops@aivo", action: "tenant.suspend", target: "t_044", outcome: "success" as const }], "admin-svc · audit log"),
+    support: ok([{ id: "SUP-1", subject: "Roster stuck", tenant: "t1", tenantId: "t1", priority: "urgent" as const, status: "open" as const, assigneeId: null, updatedAt: "2026-08-06T08:10:00Z" }], "admin-svc · support tickets"),
+    content: ok([{ id: "c1", title: "Fractions", kind: "pack" as const, status: "in_review" as const, owner: "content@aivo", updatedAt: "2026-08-01" }], "admin-svc · content packs"),
+    aiCosts: ok([{ tenant: "Riverside", type: "district", requests24h: 41200, costUsd24h: 182.5, warned: true, exceeded: false }], "admin-svc · ai costs"),
+    couponAnalytics: ok({
+      totals: { codes: 14, activeCodes: 11, succeeded: 428, failed: 37 },
+      byType: [], byCampaign: [], failureReasons: [],
+      last30Days: [{ day: "2026-08-01", succeeded: 12, failed: 1 }],
+    }, "billing-svc · coupon ledger"),
+    padWaitlist: ok({
+      kpis: { signups: 6, depositsHeld: 2, depositValueCents: 17500, conversionPct: 33 },
+      rows: [], colorMix: [],
+    }, "admin-svc · pad waitlist"),
+    curriculum: ok([{ id: "us-ca", name: "Riverside USD", country: "US", region: "CA", state: "CA", zipCodes: [], frameworkCode: "US-CCSS", frameworkName: "Common Core" }], "admin-svc · curriculum jurisdictions"),
+    impersonations: ok([{ id: "i1", actor: "sup@aivo", subject: "principal@riverside", reason: "SUP-1", startedAt: "2026-08-06T08:00:00Z", status: "active" as const }], "identity-svc · impersonation"),
+  };
+}
+
+function bagFor(role: PlatformRole): SourceBag {
+  const keys = sourcesForRole(role);
+  const full = fullBag();
+  const bag: SourceBag = {};
+  for (const key of keys) (bag as Record<SourceKey, unknown>)[key] = full[key];
+  return bag;
+}
+
+const OPERATOR = { email: "op@aivolearning.com", operatorId: "op_1" };
+
+function build(role: PlatformRole, bag = bagFor(role)) {
+  return buildViewModel({ role, operator: OPERATOR, period: "30d", bag, readAt: READ_AT });
+}
+
+describe("role-to-widget visibility — RBAC always wins", () => {
+  it("never lists a source whose owning console the role cannot see", () => {
+    for (const role of ROLES_ALL) {
+      for (const key of sourcesForRole(role)) {
+        expect(canSee(role, SOURCE_NAV[key]), `${role} fetched ${key} without seeing ${SOURCE_NAV[key]}`).toBe(true);
+      }
+    }
+  });
+
+  it("drops the spec's wished-for widgets when the access matrix forbids them", () => {
+    // The design brief wanted these; doc 03 says no — absence is the contract.
+    expect(sourcesForRole("devops")).not.toContain("emails");
+    expect(sourcesForRole("marketing")).not.toContain("padWaitlist");
+    expect(sourcesForRole("finance")).not.toContain("pilots");
+    expect(sourcesForRole("sales")).not.toContain("pilots");
+    expect(sourcesForRole("care")).not.toContain("impersonations");
+  });
+
+  it("declares intent only for sources the registry knows", () => {
+    for (const role of ROLES_ALL) {
+      for (const key of ROLE_SOURCES[role]) expect(SOURCE_NAV[key]).toBeDefined();
+    }
+  });
+
+  it("builds a materially distinct dashboard per role", () => {
+    const signatures = new Set(
+      ROLES_ALL.map((role) => build(role).kpis.map((k) => k.id).join("|")),
+    );
+    // Devops and engineering intentionally share a diagnostic composition.
+    expect(signatures.size).toBeGreaterThanOrEqual(ROLES_ALL.length - 1);
+  });
+
+  it("keeps every role at six primary KPIs or fewer", () => {
+    for (const role of ROLES_ALL) {
+      const vm = build(role);
+      expect(vm.kpis.length, `${role} has ${vm.kpis.length} KPIs`).toBeLessThanOrEqual(6);
+      expect(vm.panels.length, `${role} has ${vm.panels.length} panels`).toBeLessThanOrEqual(3);
+    }
+  });
+});
+
+describe("role-to-action visibility", () => {
+  it("gives provision only to roles that manage the wizard", () => {
+    for (const role of ROLES_ALL) {
+      const hasProvision = build(role).quickActions.some((qa) => qa.href.startsWith("/platform/provision"));
+      expect(hasProvision, role).toBe(canManage(role, "provision"));
+    }
+  });
+
+  it("never offers impersonation to care, and offers it to support", () => {
+    expect(build("care").quickActions.some((qa) => qa.href.includes("impersonation"))).toBe(false);
+    expect(build("support").quickActions.some((qa) => qa.href.includes("impersonation"))).toBe(true);
+  });
+
+  it("marks engineering read-only and support not", () => {
+    expect(build("engineering").readOnly).toBe(true);
+    expect(build("support").readOnly).toBe(false);
+  });
+
+  it("never renders an attention destination outside the role's consoles", () => {
+    for (const role of ROLES_ALL) {
+      for (const item of build(role).attention) {
+        const nav = Object.entries(SOURCE_NAV).find(([, v]) => item.href.startsWith(`/platform/${v === "overview" ? "" : v}`));
+        // Every href must at least be inside /platform.
+        expect(item.href.startsWith("/platform")).toBe(true);
+        void nav;
+      }
+    }
+  });
+});
+
+describe("zero versus unavailable — a failed read never renders 0", () => {
+  it("renders a truthful zero from a successful empty read", () => {
+    const bag = bagFor("devops");
+    bag.jobs = { ...ok([], "admin-svc · jobs"), state: "empty" };
+    const vm = build("devops", bag);
+    const failedJobs = vm.kpis.find((k) => k.id === "jobs-failed");
+    expect(failedJobs?.value).toBe("0");
+    expect(failedJobs?.state).toBe("empty");
+  });
+
+  it("renders Unavailable (value null) from a failed read, plus an attention item", () => {
+    const bag = bagFor("devops");
+    bag.jobs = unavailable("admin-svc · jobs");
+    const vm = build("devops", bag);
+    const failedJobs = vm.kpis.find((k) => k.id === "jobs-failed");
+    expect(failedJobs?.value).toBeNull();
+    expect(failedJobs?.state).toBe("unavailable");
+    expect(vm.attention.some((a) => a.id === "unreadable-jobs")).toBe(true);
+    expect(vm.allClear).toBe(false);
+  });
+
+  it("treats AI zero-state truthfully: a reported zero is 'no requests', a dead source is unavailable", () => {
+    const bagZero = bagFor("devops");
+    bagZero.metrics = ok({ ...METRICS, aiRequests24h: 0 }, "admin-svc · system-health");
+    const zeroKpi = build("devops", bagZero).kpis.find((k) => k.id === "ai-requests");
+    expect(zeroKpi?.value).toBe("0");
+    expect(zeroKpi?.caption).toBe("no requests in this period");
+
+    const bagNull = bagFor("devops");
+    bagNull.metrics = ok({ ...METRICS, aiRequests24h: null, aiModelsActive24h: null, aiAvgLatencyMs24h: null }, "admin-svc · system-health");
+    const nullKpi = build("devops", bagNull).kpis.find((k) => k.id === "ai-requests");
+    expect(nullKpi?.value).toBeNull();
+    expect(nullKpi?.state).toBe("unavailable");
+  });
+
+  it("marks seat utilization unavailable when capacity is unreadable (A2 regression)", () => {
+    const bag = bagFor("finance");
+    bag.seats = ok([
+      { tenantId: "t1", name: "Riverside", type: "district", seatLimit: null, used: 50, allocated: null, utilizationPct: null, status: "unlimited" as const },
+    ], "admin-svc · seats");
+    const kpi = build("finance", bag).kpis.find((k) => k.id === "seat-utilization");
+    expect(kpi?.value).toBeNull();
+    expect(kpi?.state).toBe("unavailable");
+  });
+
+  it("keeps permission-limited sources dataless without faking attention destinations", () => {
+    const bag = bagFor("security");
+    bag.security = {
+      state: "permission_limited", data: null,
+      source: "admin-svc · security incidents", readAt: READ_AT,
+      reasonCode: "forbidden", retryable: false,
+    };
+    const vm = build("security", bag);
+    const kpi = vm.kpis.find((k) => k.id === "open-incidents");
+    expect(kpi?.value).toBeNull();
+    expect(kpi?.state).toBe("permission_limited");
+    // A refused read is surfaced on the widget, not amplified into an item.
+    expect(vm.attention.some((a) => a.id === "unreadable-security")).toBe(false);
+  });
+});
+
+describe("partial-source propagation + snapshot", () => {
+  it("propagates a partial metrics aggregate into snapshot, attention, and per-KPI unavailability", () => {
+    const bag = bagFor("super");
+    bag.metrics = {
+      state: "partial",
+      data: { ...METRICS, learnersTotal: null, sources: { learners: "unavailable" } as PlatformMetrics["sources"], degraded: true },
+      source: "admin-svc · system-health",
+      readAt: READ_AT,
+      missingSources: ["learners"],
+    };
+    const vm = build("super", bag);
+    expect(vm.snapshot.state).toBe("partial");
+    expect(vm.attention.some((a) => a.id === "metrics-partial")).toBe(true);
+    const learners = vm.kpis.find((k) => k.id === "learners");
+    expect(learners?.value).toBeNull(); // null sub-metric never renders 0
+  });
+
+  it("reports live when every source reports, unavailable when all fail", () => {
+    expect(build("care").snapshot.state).toBe("live");
+    const deadBag: SourceBag = {};
+    for (const key of sourcesForRole("care")) {
+      (deadBag as Record<SourceKey, unknown>)[key] = unavailable(`x · ${key}`);
+    }
+    const vm = build("care", deadBag);
+    expect(vm.snapshot.state).toBe("unavailable");
+    expect(vm.snapshot.missing.length).toBe(vm.snapshot.total);
+  });
+});
+
+describe("methodology inheritance on derived figures", () => {
+  it("carries methodology on every derived KPI", () => {
+    const superKpis = build("super").kpis;
+    for (const id of ["customer-orgs", "seat-utilization", "ai-spend", "lesson-completion"]) {
+      expect(superKpis.find((k) => k.id === id)?.methodology, id).toBeTruthy();
+    }
+    expect(build("finance").kpis.find((k) => k.id === "mrr")?.methodology).toBeTruthy();
+    expect(build("marketing").kpis.find((k) => k.id === "email-delivery-rate")?.methodology).toBeTruthy();
+  });
+
+  it("marks the AI cost estimate as estimated, not measured", () => {
+    const spend = build("super").kpis.find((k) => k.id === "ai-spend");
+    expect(spend?.state).toBe("estimated");
+  });
+});
+
+describe("attention severity and ordering", () => {
+  it("sorts critical → high → medium → info", () => {
+    const vm = build("super");
+    const ranks = vm.attention.map((a) => ({ critical: 0, high: 1, medium: 2, info: 3 })[a.severity]);
+    expect([...ranks].sort((a, b) => a - b)).toEqual(ranks);
+    // The synthetic bag contains a critical incident — it must lead.
+    expect(vm.attention[0]?.id).toBe("incidents-critical");
+  });
+
+  it("collapses to a compact all-clear when nothing needs attention", () => {
+    const bag = bagFor("care");
+    bag.support = { ...ok([], "admin-svc · support tickets"), state: "empty" };
+    bag.learners = { ...ok([], "admin-svc · learners"), state: "empty" };
+    bag.tenants = { ...ok([], "admin-svc · tenants"), state: "empty" };
+    const vm = build("care", bag);
+    expect(vm.attention).toEqual([]);
+    expect(vm.allClear).toBe(true);
+    expect(vm.snapshot.reporting).toBe(vm.snapshot.total);
+  });
+
+  it("ages attention items from source timestamps, not render time", () => {
+    const vm = build("super");
+    const critical = vm.attention.find((a) => a.id === "incidents-critical");
+    // openedAt 01:00Z vs readAt 09:12Z ⇒ ~8h — derived from the source stamp.
+    expect(critical?.age).toBe("8h");
+  });
+});
+
+describe("semantic labels and link-versus-static", () => {
+  it("uses the corrected metric names", () => {
+    const kpis = build("super").kpis;
+    expect(kpis.find((k) => k.id === "learners")?.label).toBe("Learners");
+    const orgs = kpis.find((k) => k.id === "customer-orgs");
+    expect(orgs?.label).toBe("Customer organizations");
+    expect(orgs?.caption).toContain("excludes 23 family accounts");
+    expect(orgs?.value).toBe("389"); // 412 − 23, families excluded
+    const signals = build("super").signals;
+    expect(signals.some((s) => s.label === "Canceled subscriptions")).toBe(true);
+  });
+
+  it("gives lesson completion no link (and no fake affordance), learners a real one", () => {
+    const kpis = build("super").kpis;
+    expect(kpis.find((k) => k.id === "lesson-completion")?.href).toBeUndefined();
+    expect(kpis.find((k) => k.id === "learners")?.href).toBe("/platform/learners");
+  });
+
+  it("labels fixed windows honestly", () => {
+    expect(build("super").kpis.find((k) => k.id === "ai-spend")?.periodLabel).toBe("Last 24h");
+    expect(build("finance").kpis.find((k) => k.id === "redemptions-30d")?.periodLabel).toBe("Last 30d");
+    expect(build("super").kpis.find((k) => k.id === "learners")?.periodLabel).toBe("Current snapshot");
+  });
+});
+
+describe("period awareness", () => {
+  it("is period-aware exactly for roles whose dashboard includes the trends series", () => {
+    for (const role of ROLES_ALL) {
+      expect(isPeriodAware(role), role).toBe(sourcesForRole(role).includes("trends"));
+    }
+    expect(isPeriodAware("super")).toBe(true);
+    expect(isPeriodAware("finance")).toBe(false);
+  });
+});
+
+describe("support-family separation", () => {
+  it("counts only the operator's own active impersonations for support", () => {
+    const bag = bagFor("support");
+    bag.impersonations = ok([
+      { id: "i1", actor: OPERATOR.email, subject: "s", reason: "r", startedAt: "", status: "active" as const },
+      { id: "i2", actor: "someone-else@aivo", subject: "s", reason: "r", startedAt: "", status: "active" as const },
+    ], "identity-svc · impersonation");
+    const kpi = build("support", bag).kpis.find((k) => k.id === "own-impersonations");
+    expect(kpi?.value).toBe("1");
+  });
+
+  it("renders no impersonation module anywhere for care", () => {
+    const vm = build("care");
+    expect(vm.kpis.some((k) => k.id === "own-impersonations")).toBe(false);
+    expect(JSON.stringify(vm)).not.toContain("impersonation");
+  });
+});

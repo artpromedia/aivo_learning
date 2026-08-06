@@ -2,13 +2,13 @@
   "name": "@aivo/platform-admin",
   "version": "0.1.0",
   "private": true,
-  "description": "AIVO internal Platform Admin control plane — served ONLY at admin.aivolearning.com behind Cloudflare Access. Physically separate from the customer-facing enterprise admin app (apps/web).",
+  "description": "AIVO internal Platform Admin control plane \u2014 served ONLY at admin.aivolearning.com behind Cloudflare Access. Physically separate from the customer-facing enterprise admin app (apps/web).",
   "scripts": {
     "dev": "next dev --port 3200",
     "build": "next build",
     "start": "next start --port 3200",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
     "test": "vitest run",
     "test:watch": "vitest"
   },

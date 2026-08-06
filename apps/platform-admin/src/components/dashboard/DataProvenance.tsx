@@ -23,7 +23,7 @@ export function DataProvenance({
   className?: string;
 }) {
   return (
-    <div className={className}>
+    <div className={className} data-e2e="provenance">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <FreshnessBadge freshness={freshnessOf(state)} asOf={sourceAsOf ? utcTime(sourceAsOf) : undefined} />
         <SourceLine source={source} updated={`read ${utcTime(readAt)} UTC`} methodology={methodology} />

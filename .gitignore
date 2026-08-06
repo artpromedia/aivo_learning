@@ -91,3 +91,4 @@ migrations-audit/
 
 # Local object-storage fallback for syllabus/curriculum uploads (dev/test)
 /data/
+.next-degraded/

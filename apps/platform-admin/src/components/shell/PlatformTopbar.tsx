@@ -7,7 +7,7 @@ import { Search, ShieldCheck, Settings2 } from "lucide-react";
 import { CommandPalette } from "./CommandPalette";
 import { NotificationsMenu, type PlatformNotification } from "./NotificationsMenu";
 import { OPERATOR_MENU_ITEM, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
-import { isNavItemActive } from "./PlatformSidebar";
+import { isNavItemActive } from "@/lib/nav-active";
 import { ROLES, type PlatformRole } from "@/lib/rbac/roles";
 
 /**

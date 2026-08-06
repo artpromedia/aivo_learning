@@ -79,3 +79,27 @@ The three items previously documented as limitations are now fixed:
 Remaining by-design note:
 
 - **The provisioning wizard does not create learners/schools/teachers** — deferred to CSV import + org dashboards. The Pilots console surfaces live activation counts as they are onboarded.
+
+---
+
+## F. Command Center v2 (branch `claude/platform-admin-command-center-v2`)
+
+The approved command-center redesign closed the remaining action/truthfulness gaps. Full architecture in `docs/admin-dashboard-metrics.md`.
+
+| Area | Finding (pre-fix) | Resolution | Status |
+|---|---|---|---|
+| Tenants "New tenant" | Inert server-rendered `<Button>` (no handler possible) | `ButtonLink → /platform/provision` (the wizard IS the create flow); shown only to operators holding provision manage | **Fixed** |
+| Security "Open incident" | Inert | Real `NewIncidentDialog` in `SecurityClient` → `POST /api/admin-svc/security/incidents` (persisted + audited `security_incident_created`); also opened by the palette's `?new=incident` | **Fixed** |
+| Content "New pack" | Inert | Real "Import pack…" flow: server validate (`POST /packs/validate`) → persisted import (`POST /api/admin/content-cms/packs`, audited `content_pack.imported`) | **Fixed** |
+| Jobs "New job" | Inert | **Removed** — the job catalog is the code-defined `JOB_REGISTRY` (packages/scheduling); no create-job backend exists | **Removed (no backend)** |
+| Billing "New invoice" | Inert | **Removed** — invoices are written exclusively by the Stripe webhook pipeline | **Removed (no backend)** |
+| Feature flags "New flag" | Inert (and palette action `?new=flag`) | **Removed** from header + palette — `PATCH /feature-flags/:key` toggles known keys only (404 on unknown); no create backend | **Removed (no backend)** |
+| Compliance "Export evidence" | Inert | **Removed** — the `platform.compliance` export dataset has no generator in data-governance-svc (`generator_unavailable`); routing there would mint guaranteed-failing jobs | **Removed (no generator)** |
+| Palette `?new=` intents | Navigated then silently did nothing | `useCreateIntent` consumption: `access?new=operator` opens the invite dialog, `security?new=incident` the incident dialog, `settings?new=key` jumps to the keys tab + opens a real create-key dialog (label + scope — replaces the old zero-input silent mint) | **Fixed** |
+| Inert buttons by construction | `Button` compiled without any outcome | Discriminated prop union (onClick / type="submit" / formAction) + `ButtonLink` for navigation; `@ts-expect-error` test pins the compile error; `clicks:audit` now scans `apps/platform-admin/src` (inert `<Button>`, hrefless `<ButtonLink>`, dead internal hrefs, unconsumed `?new=`) | **Fixed** |
+| Failed reads rendering 0 | Derived counts filtered fallback `[]` | `OverviewSourceResult` contract + per-source readers; dashboard + all console stat strips render explicit `Unavailable` with provenance; `seatUtil ?? 0` (A2) fixed | **Fixed** |
+| One dashboard, nine roles | Same body for all | Server-side role registry (`lib/dashboard/registry.ts`), per-role KPIs/panels/queues, sources never fetched without `canSee` | **Fixed** |
+| sev1..sev4 severity mismatch | Wire `sev1` rows missed "critical" counts | Mapped sev1→critical … sev4→low in both incident adapters | **Fixed** |
+| Duplicate `settings` navKey | React-key + NAV_ICONS collision | `integrations` navKey (read for all nine families — the same de-facto visibility, no role gained access); account Settings moved to the topbar operator menu | **Fixed** |
+
+Known limitation (documented, unchanged): several admin-svc mutation routes gate on wire role `PLATFORM_ADMIN` only (`requirePlatformAdmin`), while doc-03 grants e.g. Security & Trust manage on the security console — a SECURITY-role operator's resolve/create calls 403 at the backend. The UI keeps doc-03's UX gates (consistent with the consoles); reconciling admin-svc's role checks with doc-03 is a backend policy change deliberately out of this redesign's scope.

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "comment": "Typechecks the vitest suites (excluded from the app tsconfig on purpose). This is what makes the @ts-expect-error assertions in button-union.test.tsx a real compile-time gate: if the Button action union ever widens, `pnpm typecheck` fails here.",
+  "include": [
+    "next-env.d.ts",
+    "src/**/__tests__/**/*.ts",
+    "src/**/__tests__/**/*.tsx"
+  ],
+  "exclude": ["node_modules"]
+}

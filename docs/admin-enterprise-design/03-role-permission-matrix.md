@@ -34,7 +34,10 @@ care:        { overview: read, support: manage, tenants: read, learners: read }
 | emails | M | | | | R | | | | |
 | access | M | | | | | | | | |
 | exports ★ | M | | R(billing) | | | M | R(support) | | |
+| integrations ★ | R | R | R | R | R | R | R | R | R |
 | settings | M | M | M | M | M | M | M | M | M |
+
+`integrations` ★ (command-center v2): Classroom Sync fleet health gets its own navKey/row — **read for every family, including super** (the console is read-only aggregates by contract, ADR 0044). This is the exact visibility it had while riding the `settings` key, so no role gained or lost access in the split; the role-matrix test pins the row.
 
 Per-role extras (brief's dimensions): **High-risk** = M consoles' step-up ops only (see step-up matrix). **Export** = only roles with exports access, per dataset policy (10). **Impersonation** = super/security/support (audited; care excluded by design). **Data-class access** below. **Environment**: staging open to all 9; production mutations = the role's M set; break-glass = super only, dual-logged. Explicitly narrowed sets (a grant can subtract navKeys per operator) render the narrowed-permission chrome (12).
 

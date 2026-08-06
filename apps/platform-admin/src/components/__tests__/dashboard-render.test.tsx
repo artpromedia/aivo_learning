@@ -1,0 +1,169 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AccessibleBarsChart, AccessibleDonutChart, AccessibleTrendChart } from "@/components/ui/charts";
+import { PrimaryKpiCard } from "@/components/dashboard/PrimaryKpiCard";
+import { AttentionCenter } from "@/components/dashboard/AttentionCenter";
+import { InsightPanel } from "@/components/dashboard/InsightPanel";
+import type { AttentionItem, KpiView, PanelView } from "@/lib/dashboard/types";
+
+/**
+ * Server-render tests (node env, no DOM): accessible names, chart↔table data
+ * parity by markup, and the truthful KPI states — a failed read must never
+ * render a numeral.
+ */
+
+const READ_AT = "2026-08-06T09:12:44.000Z";
+
+describe("accessible chart contract", () => {
+  it("names the trend chart via svg title/desc + aria-labelledby, shows axis values, and mirrors every value in the table", () => {
+    const html = renderToStaticMarkup(
+      <AccessibleTrendChart
+        id="t1"
+        title="Platform growth"
+        description="Growth of learners and users."
+        unit="sign-ups/day"
+        labels={["08-01", "08-02", "08-03"]}
+        series={[
+          { label: "New learners", values: [40, 55, 61] },
+          { label: "New users", values: [4, 6, 7] },
+        ]}
+      />,
+    );
+    expect(html).toContain('aria-labelledby="t1-title t1-desc"');
+    expect(html).toContain('<title id="t1-title">Platform growth</title>');
+    expect(html).toContain('<desc id="t1-desc">Growth of learners and users.</desc>');
+    expect(html).toContain('role="img"');
+    // y-axis tick values render (niceCeil of 61 → 100; ticks 0/50/100).
+    expect(html).toContain(">100<");
+    expect(html).toContain(">50<");
+    expect(html).toContain(">0<");
+    // Table parity: every plotted value appears in the disclosure table.
+    expect(html).toContain("View as table");
+    for (const v of ["40", "55", "61", "4", "6", "7"]) expect(html).toContain(`>${v}<`);
+    // Non-color differentiation: second series is dashed.
+    expect(html).toContain("stroke-dasharray");
+  });
+
+  it("keeps bars↔table parity and labels the unit", () => {
+    const html = renderToStaticMarkup(
+      <AccessibleBarsChart
+        id="b1"
+        title="Subscription status"
+        description="Accounts by billing status."
+        unit="accounts"
+        data={[
+          { label: "Current", value: 12, tone: "ok" },
+          { label: "Past due", value: 3, tone: "warn" },
+        ]}
+      />,
+    );
+    expect(html).toContain('aria-labelledby="b1-title b1-desc"');
+    expect(html).toContain(">12<");
+    expect(html).toContain(">3<");
+    expect(html).toContain("Past due");
+    expect(html).toContain("accounts");
+    expect(html).toContain("View as table");
+  });
+
+  it("gives the donut exact values and shares in legend AND table", () => {
+    const html = renderToStaticMarkup(
+      <AccessibleDonutChart
+        id="d1"
+        title="Email delivery"
+        description="Outbox by status."
+        slices={[
+          { label: "Sent", value: 90 },
+          { label: "Failed", value: 10 },
+        ]}
+        centerLabel="messages"
+      />,
+    );
+    expect(html).toContain('aria-labelledby="d1-title d1-desc"');
+    expect(html).toContain(">90<");
+    expect(html).toContain(">10<");
+    expect(html).toContain("90%");
+    expect(html).toContain("10%");
+    expect(html).toContain("View as table");
+  });
+});
+
+describe("KPI card truthful states", () => {
+  const base: KpiView = {
+    id: "x", label: "Failed jobs", value: "3", periodLabel: "Current snapshot",
+    state: "ok", source: "admin-svc · jobs", readAt: READ_AT,
+  };
+
+  it("renders a linked KPI as one anchor with an accessible name", () => {
+    const html = renderToStaticMarkup(<PrimaryKpiCard kpi={{ ...base, href: "/platform/jobs?tab=Failed" }} />);
+    expect(html).toContain("<a ");
+    expect(html).toContain('href="/platform/jobs?tab=Failed"');
+    expect(html).toContain("aria-label");
+  });
+
+  it("renders a static KPI with no anchor and no interactive affordance", () => {
+    const html = renderToStaticMarkup(<PrimaryKpiCard kpi={base} />);
+    expect(html).not.toContain("<a ");
+    expect(html).toContain("cursor-default");
+  });
+
+  it("never prints a numeral for a failed read — Unavailable instead of 0", () => {
+    const html = renderToStaticMarkup(
+      <PrimaryKpiCard kpi={{ ...base, value: null, state: "unavailable" }} />,
+    );
+    expect(html).toContain("Unavailable");
+    expect(html).toContain("It is not zero");
+    expect(html).not.toContain(">0<");
+  });
+
+  it("says Limited by policy for a backend refusal", () => {
+    const html = renderToStaticMarkup(
+      <PrimaryKpiCard kpi={{ ...base, value: null, state: "permission_limited" }} />,
+    );
+    expect(html).toContain("Limited by policy");
+  });
+
+  it("shows provenance (source + freshness) on every card", () => {
+    const html = renderToStaticMarkup(<PrimaryKpiCard kpi={base} />);
+    expect(html).toContain("admin-svc · jobs");
+    expect(html).toContain("Live");
+    expect(html).toContain("read 09:12:44 UTC");
+  });
+});
+
+describe("attention center", () => {
+  const snapshot = { state: "live" as const, reporting: 5, total: 5, missing: [], readAt: READ_AT };
+
+  it("renders items most-severe-first with word+glyph severity and one destination link each", () => {
+    const items: AttentionItem[] = [
+      { id: "a", severity: "critical", title: "Services down", detail: "identity-svc", consoleLabel: "System health", source: "s", href: "/platform/system-health" },
+      { id: "b", severity: "medium", title: "Pilots expiring", detail: "Northgate", consoleLabel: "Pilots", source: "s", href: "/platform/pilots" },
+    ];
+    const html = renderToStaticMarkup(<AttentionCenter items={items} allClear={false} snapshot={snapshot} />);
+    expect(html.indexOf("Services down")).toBeLessThan(html.indexOf("Pilots expiring"));
+    expect(html).toContain("Critical");
+    expect(html).toContain("▲");
+    expect(html).toContain("Watch");
+    expect(html).toContain('href="/platform/system-health"');
+  });
+
+  it("collapses to one compact all-clear statement", () => {
+    const html = renderToStaticMarkup(<AttentionCenter items={[]} allClear snapshot={snapshot} />);
+    expect(html).toContain("All clear — 5 sources reporting");
+    expect(html).toContain("read 09:12:44 UTC");
+  });
+});
+
+describe("insight panel degraded chrome", () => {
+  it("renders explicit unavailable chrome, never an empty plot", () => {
+    const panel: PanelView = {
+      kind: "bars", id: "p1", title: "Subscription status", unit: "accounts",
+      periodLabel: "Current snapshot", state: "unavailable",
+      source: "admin-svc · billing accounts", readAt: READ_AT,
+      insight: "Billing accounts unreadable.", data: [],
+    };
+    const html = renderToStaticMarkup(<InsightPanel panel={panel} />);
+    expect(html).toContain("unavailable, not zero");
+    // No chart renders (the only svg is the freshness badge glyph).
+    expect(html).not.toContain('role="img"');
+  });
+});

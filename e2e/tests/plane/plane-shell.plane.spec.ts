@@ -67,7 +67,8 @@ test.describe("ANAV-plane — the control plane's navigation ladder", () => {
         expect(box && box.width, "rail links are icon-sized").toBeLessThan(90);
       } else {
         // Drawer mode: nav sits behind the labeled Menu button; Esc restores.
-        const menu = page.getByRole("button", { name: "Menu" });
+        // exact: the topbar operator menu also matches /Menu/ loosely.
+        const menu = page.getByRole("button", { name: "Menu", exact: true });
         await expect(menu).toBeVisible();
         await menu.click();
         const drawer = page.getByRole("dialog", { name: "Navigation" });
@@ -94,8 +95,11 @@ test.describe("role-filtered navigation (doc 03 matrix, server-side)", () => {
     await signInAs(context, baseURL!, "CUSTOMER_CARE");
     const page = await context.newPage();
     await page.goto("/platform");
-    await expect(page.getByRole("link", { name: "Support" })).toBeVisible();
-    // Server-filtered before render: the href never reaches the browser.
+    // Presence is asserted in the NAV (the dashboard body now carries its own
+    // role-scoped links, e.g. "Open support →" — same console, different job).
+    await expect(page.locator("aside").getByRole("link", { name: "Support", exact: true })).toBeVisible();
+    // Server-filtered before render: the href never reaches the browser —
+    // asserted page-wide, so the dashboard cannot leak it either.
     await expect(page.getByRole("link", { name: "Impersonation" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Global billing" })).toHaveCount(0);
     await context.close();
@@ -106,8 +110,8 @@ test.describe("role-filtered navigation (doc 03 matrix, server-side)", () => {
     await signInAs(context, baseURL!, "ENGINEERING");
     const page = await context.newPage();
     await page.goto("/platform");
-    await expect(page.getByRole("link", { name: "System health" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Feature flags" })).toBeVisible();
+    await expect(page.locator("aside").getByRole("link", { name: "System health", exact: true })).toBeVisible();
+    await expect(page.locator("aside").getByRole("link", { name: "Feature flags", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Impersonation" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Global billing" })).toHaveCount(0);
     await context.close();
@@ -119,8 +123,8 @@ test.describe("role-filtered navigation (doc 03 matrix, server-side)", () => {
     const page = await context.newPage();
     await page.goto("/platform");
     await expect(page.getByText(BANNER)).toBeVisible();
-    await expect(page.getByRole("link", { name: "Security ops" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Impersonation" })).toBeVisible();
+    await expect(page.locator("aside").getByRole("link", { name: "Security ops", exact: true })).toBeVisible();
+    await expect(page.locator("aside").getByRole("link", { name: "Impersonation", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Global billing" })).toHaveCount(0);
     await context.close();
   });

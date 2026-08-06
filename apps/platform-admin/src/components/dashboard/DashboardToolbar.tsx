@@ -67,7 +67,7 @@ export function DashboardToolbar({
       ))}
 
       <span className="ml-auto inline-flex flex-wrap items-center gap-2.5">
-        <span className="text-[12.5px] font-bold text-slate-500 tabular-nums">
+        <span data-e2e="read-at" className="text-[12.5px] font-bold text-slate-500 tabular-nums">
           Read from source {utcTime(vm.snapshot.readAt)}
         </span>
         <SnapshotStatus snapshot={vm.snapshot} />

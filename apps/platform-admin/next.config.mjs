@@ -9,6 +9,10 @@ const nextConfig = {
   // Self-contained server bundle so the Platform Admin container ships only the
   // standalone server + static assets. See apps/platform-admin/Dockerfile.
   output: "standalone",
+  // The e2e plane harness boots a SECOND dev server (degraded-state suite) —
+  // give it its own build dir so two `next dev` processes never share .next.
+  // Unset everywhere else, so builds and the primary dev server are unchanged.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Monorepo: trace from the repo root so workspace files the tracer needs are copied in.
   outputFileTracingRoot: path.join(__dirname, "../../"),
   // Never leak the framework/version fingerprint from an internal control plane.

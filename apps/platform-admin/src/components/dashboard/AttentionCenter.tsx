@@ -22,7 +22,7 @@ const SEVERITY_CHROME: Record<AttentionSeverity, { word: string; glyph: string; 
 function AttentionRow({ item }: { item: AttentionItem }) {
   const chrome = SEVERITY_CHROME[item.severity];
   return (
-    <li>
+    <li data-e2e="attention-item">
       <Link
         href={item.href}
         className={cn(
@@ -46,7 +46,7 @@ function AttentionRow({ item }: { item: AttentionItem }) {
         </span>
         <span className="ml-auto shrink-0 text-right">
           <span className="block text-[12px] font-extrabold text-slate-500">{item.consoleLabel}</span>
-          <span className="mt-0.5 block text-[11px] font-semibold text-slate-400">
+          <span data-e2e="age" className="mt-0.5 block text-[11px] font-semibold text-slate-400">
             {item.source}
             {item.age ? ` · ${item.age}` : ""}
           </span>
@@ -77,7 +77,7 @@ export function AttentionCenter({
           <span className="text-[13.5px] font-extrabold text-emerald-700">
             All clear — {snapshot.reporting} source{snapshot.reporting === 1 ? "" : "s"} reporting
           </span>
-          <span className="text-[12.5px] font-semibold text-slate-500">
+          <span data-e2e="read-at" className="text-[12.5px] font-semibold text-slate-500">
             read {utcTime(snapshot.readAt)} UTC · no exceptions across your granted scopes
           </span>
         </div>

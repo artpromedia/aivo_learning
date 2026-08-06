@@ -8,6 +8,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { NAV_ICONS, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
 import { ROLES, type PlatformRole } from "@/lib/rbac/roles";
+import { isNavItemActive } from "@/lib/nav-active";
 
 /**
  * Sidebar — branded header, six collapsible workflow groups (already filtered
@@ -30,11 +31,6 @@ import { ROLES, type PlatformRole } from "@/lib/rbac/roles";
  * The internal banner and environment chip live in PlatformShell/Topbar and
  * never collapse at any width.
  */
-
-/** Active when exact, or when inside a nested route (prefix match, spec §7). */
-export function isNavItemActive(pathname: string, href: string): boolean {
-  return pathname === href || (href !== "/platform" && pathname.startsWith(href + "/"));
-}
 
 const storageKey = (role: PlatformRole) => `plane.nav.collapsed.${role}`;
 

@@ -4,16 +4,22 @@ One registry per app (platform keeps `platform-admin-nav.ts`; customer admin get
 
 ## Platform Admin (host: admin.aivolearning.com)
 
-Groups mirror the live registry; additions in place:
+Groups mirror the live registry (command-center v2: six WORKFLOW groups, all
+route URLs unchanged, no one-item groups, collapsible with per-role local
+persistence + auto-expand of the active group):
 
-- **Operations**: Overview · System health · Background jobs
-- **Tenancy & billing**: Tenants & organizations · Provision (wizard) · Pilots · Learners · Global billing · Subscriptions · Coupons & promotions · Seat enforcement · Collaboration limits · AIVO Pad waitlist & deposits
-- **Trust & safety**: Security ops · AI governance · Compliance (platform-scoped; see 06 §G) · Global audit
-- **Platform**: Feature flags · ★Platform configuration (versioned config-change flow, 05 §C — splits out of Settings) · Impersonation · Support cases · Global content · Curriculum mappings · Email delivery
-- **Governance**: Access & roles · ★Exports (job queue + policy view, 10)
-- **Account**: Operator settings & integrations
+- **Command Center**: Overview · System health · Background jobs
+- **Customers & Revenue**: Tenants & districts · Provision (wizard) · Pilots · Seat enforcement · Global billing · Subscriptions · Coupons & promotions · AIVO Pad waitlist & deposits · Collaboration limits
+- **Learning & Content**: Learners · Global content · Curriculum mappings · Curriculum ops · Baseline & Generation health
+- **Platform Operations**: Feature flags · ★Platform configuration (versioned config-change flow, 05 §C — splits out of Settings) · Email delivery · Focus Ops · Integrations health (own `integrations` navKey — ends the `settings` key share)
+- **Trust & Governance**: Security ops · AI governance · Compliance (platform-scoped; see 06 §G) · Global audit · Impersonation · ★Exports (job queue + policy view, 10)
+- **Administration**: Access & roles · Support cases
 
-Chrome invariants: red internal-use banner (exists) · environment chip w/ region (exists) · step-up chip (exists) · **★impersonation/acting-for chip** in topbar whenever an impersonation session is active · ⌘K palette (exists; actions stay manage-filtered) · ★compact-rail + drawer breakpoints (11).
+Account-scoped **Operator settings & integrations** left the sidebar for the
+topbar operator menu (avatar → profile, Settings & integrations, sign-out);
+route and permission gate unchanged.
+
+Chrome invariants: red internal-use banner (exists) · environment chip w/ region (exists) · step-up chip (exists) · **★impersonation/acting-for chip** in topbar whenever an impersonation session is active · ONE ⌘K palette trigger labeled "Jump to console or action" (actions stay manage-filtered; no record-search implication) · ★compact-rail + drawer breakpoints (11).
 
 ## District / Sponsor organization admin (host: app.aivolearning.com/admin)
 
