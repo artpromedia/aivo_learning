@@ -1,7 +1,7 @@
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getAiCosts, getSafetyIncidents } from "@/lib/platform-api/server";
+import { readAiCostsSource, readSafetyIncidentsSource } from "@/lib/platform-api/server";
 import { AiGovernanceClient } from "./AiGovernanceClient";
 
 /**
@@ -14,7 +14,11 @@ export default async function AiGovernancePage() {
   // The stat strip reads the CURRENT summaries server-side; the lists
   // themselves are fetched by the grids through the cursor endpoints one page
   // at a time, so neither dataset crosses to the browser in full (D20).
-  const [costs, incidents] = await Promise.all([getAiCosts(), getSafetyIncidents()]);
+  const [costsSrc, incidentsSrc] = await Promise.all([readAiCostsSource(), readSafetyIncidentsSource()]);
+  const costs = costsSrc.data ?? [];
+  const incidents = incidentsSrc.data ?? [];
+  const vc = (s: string) => (costsSrc.data == null ? null : s);
+  const vi = (s: string) => (incidentsSrc.data == null ? null : s);
 
   const spend = costs.reduce((a, c) => a + c.costUsd24h, 0);
   const overCap = costs.filter((c) => c.exceeded).length;
@@ -25,11 +29,12 @@ export default async function AiGovernancePage() {
     <>
       <PageHeader title="AI governance" subtitle="Per-tenant AI spend, budgets, and safety incidents." actions={<ReadOnlyPill />} />
       <StatStrip
+        provenance={costsSrc}
         items={[
-          { label: "AI spend (24h)", value: `$${spend.toFixed(2)}`, tone: "info" },
-          { label: "Over budget", value: String(overCap), tone: overCap ? "danger" : "ok" },
-          { label: "Open safety", value: String(open), tone: open ? "warn" : "ok" },
-          { label: "High severity", value: String(high), tone: high ? "danger" : "ok" },
+          { label: "AI spend (24h)", value: vc(`$${spend.toFixed(2)}`), tone: "info" },
+          { label: "Over budget", value: vc(String(overCap)), tone: overCap ? "danger" : "ok" },
+          { label: "Open safety", value: vi(String(open)), tone: open ? "warn" : "ok" },
+          { label: "High severity", value: vi(String(high)), tone: high ? "danger" : "ok" },
         ]}
       />
       <AiGovernanceClient />

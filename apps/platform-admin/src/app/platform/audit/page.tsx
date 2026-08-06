@@ -1,7 +1,7 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getAuditEvents } from "@/lib/platform-api/server";
+import { readAuditSource } from "@/lib/platform-api/server";
 import { AuditClient } from "./AuditClient";
 
 export default async function AuditPage() {
@@ -10,7 +10,9 @@ export default async function AuditPage() {
   // The stat strip reads the CURRENT summary server-side; the trail itself is
   // fetched by the grid through the cursor endpoint one page at a time, so the
   // full log never crosses to the browser (D20).
-  const rows = await getAuditEvents();
+  const src = await readAuditSource();
+  const rows = src.data ?? [];
+  const v = (n: number) => (src.data == null ? null : String(n));
 
   const successes = rows.filter((r) => r.outcome === "success").length;
   const failures = rows.filter((r) => r.outcome === "failure").length;
@@ -24,11 +26,12 @@ export default async function AuditPage() {
         actions={<ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Events", value: String(rows.length) },
-          { label: "Successes", value: String(successes), tone: "ok" },
-          { label: "Failures", value: String(failures), tone: "danger" },
-          { label: "Actors", value: String(actors) },
+          { label: "Events", value: v(rows.length) },
+          { label: "Successes", value: v(successes), tone: "ok" },
+          { label: "Failures", value: v(failures), tone: "danger" },
+          { label: "Actors", value: v(actors) },
         ]}
       />
       <AuditClient canManage={canManage} />

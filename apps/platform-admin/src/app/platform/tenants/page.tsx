@@ -1,7 +1,7 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader, ButtonLink } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getTenants } from "@/lib/platform-api/server";
+import { readTenantsSource } from "@/lib/platform-api/server";
 import { TenantsClient } from "./TenantsClient";
 
 /**
@@ -19,7 +19,9 @@ export default async function TenantsPage() {
   // The stat strip reads the CURRENT summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time, so the
   // full tenant list never crosses to the browser (D20).
-  const tenants = await getTenants();
+  const src = await readTenantsSource();
+  const tenants = src.data ?? [];
+  const v = (n: number) => (src.data == null ? null : String(n));
 
   const active = tenants.filter((t) => t.status === "active").length;
   const trial = tenants.filter((t) => t.status === "trial").length;
@@ -39,11 +41,12 @@ export default async function TenantsPage() {
         }
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Total tenants", value: String(tenants.length), foot: "across the platform" },
-          { label: "Active", value: String(active), tone: "ok" },
-          { label: "Trials", value: String(trial), tone: "warn" },
-          { label: "Suspended", value: String(suspended), tone: "danger" },
+          { label: "Total tenants", value: v(tenants.length), foot: "across the platform" },
+          { label: "Active", value: v(active), tone: "ok" },
+          { label: "Trials", value: v(trial), tone: "warn" },
+          { label: "Suspended", value: v(suspended), tone: "danger" },
         ]}
       />
       <TenantsClient canManage={canManage} operator={operatorOf(session)} />

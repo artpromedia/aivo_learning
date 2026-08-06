@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { FreshnessBadge, SourceLine } from "@/components/ui/FreshnessBadge";
+import { freshnessOf, utcTime } from "@/lib/dashboard/provenance";
+import type { OverviewReadState } from "@/lib/platform-api/types";
 
 type Tone = "neutral" | "ok" | "warn" | "danger" | "info";
 const DOT: Record<Tone, string> = {
@@ -7,25 +10,57 @@ const DOT: Record<Tone, string> = {
 
 export interface StatItem {
   label: string;
-  value: string;
+  /** null = the summary read failed — renders an explicit Unavailable, never 0. */
+  value: string | null;
   foot?: string;
   tone?: Tone;
 }
 
-/** The 4-up summary strip above each console's table. */
-export function StatStrip({ items }: { items: StatItem[] }) {
+export interface StatProvenance {
+  state: OverviewReadState;
+  source: string;
+  readAt: string;
+  sourceAsOf?: string;
+}
+
+/**
+ * The 4-up summary strip above each console's table. When the page passes the
+ * source read result, the strip carries one provenance line for all four
+ * figures — and a failed read shows "Unavailable" cells instead of zeros.
+ */
+export function StatStrip({ items, provenance }: { items: StatItem[]; provenance?: StatProvenance }) {
   return (
-    <div className="mb-[18px] grid grid-cols-2 gap-3.5 md:grid-cols-4">
-      {items.map((s) => (
-        <div key={s.label} className="rounded-2xl border border-plane-200 bg-white px-[18px] py-[15px] shadow-sm">
-          <div className="flex items-center gap-2">
-            <span className={`inline-block h-2 w-2 rounded-full ${DOT[s.tone ?? "neutral"]}`} />
-            <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">{s.label}</span>
+    <div className="mb-[18px]">
+      <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
+        {items.map((s) => (
+          <div key={s.label} className="rounded-2xl border border-plane-200 bg-white px-[18px] py-[15px] shadow-sm">
+            <div className="flex items-center gap-2">
+              <span className={`inline-block h-2 w-2 rounded-full ${s.value == null ? "bg-slate-300" : DOT[s.tone ?? "neutral"]}`} />
+              <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">{s.label}</span>
+            </div>
+            {s.value == null ? (
+              <div
+                className="mt-[9px] font-heading text-[14px] font-semibold text-freshness-unavailable"
+                title="This figure could not be read. It is not zero."
+              >
+                Unavailable
+              </div>
+            ) : (
+              <div className="mt-[7px] font-heading text-[23px] font-semibold tabular-nums text-ink">{s.value}</div>
+            )}
+            {s.foot && s.value != null ? <div className="mt-px text-[11.5px] font-semibold text-slate-400">{s.foot}</div> : null}
           </div>
-          <div className="mt-[7px] font-heading text-[23px] font-semibold text-ink">{s.value}</div>
-          {s.foot ? <div className="mt-px text-[11.5px] font-semibold text-slate-400">{s.foot}</div> : null}
+        ))}
+      </div>
+      {provenance ? (
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 px-1">
+          <FreshnessBadge
+            freshness={freshnessOf(provenance.state)}
+            asOf={provenance.sourceAsOf ? utcTime(provenance.sourceAsOf) : undefined}
+          />
+          <SourceLine source={provenance.source} updated={`read ${utcTime(provenance.readAt)} UTC`} />
         </div>
-      ))}
+      ) : null}
     </div>
   );
 }

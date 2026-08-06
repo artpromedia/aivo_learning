@@ -1,7 +1,7 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getFeatureFlags } from "@/lib/platform-api/server";
+import { readFeatureFlagsSource } from "@/lib/platform-api/server";
 import { FeatureFlagsClient } from "./FeatureFlagsClient";
 
 export default async function FeatureFlagsPage() {
@@ -9,7 +9,9 @@ export default async function FeatureFlagsPage() {
   const canManage = mayManage(session, "feature-flags");
   // The stat strip reads the CURRENT summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time (D20).
-  const rows = await getFeatureFlags();
+  const src = await readFeatureFlagsSource();
+  const rows = src.data ?? [];
+  const v = (n: number) => (src.data == null ? null : String(n));
 
   const enabled = rows.filter((r) => r.enabled).length;
   const disabled = rows.filter((r) => !r.enabled).length;
@@ -26,11 +28,12 @@ export default async function FeatureFlagsPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Flags", value: String(rows.length) },
-          { label: "Enabled", value: String(enabled), tone: "ok" },
-          { label: "Disabled", value: String(disabled), tone: "neutral" },
-          { label: "Global", value: String(global) },
+          { label: "Flags", value: v(rows.length) },
+          { label: "Enabled", value: v(enabled), tone: "ok" },
+          { label: "Disabled", value: v(disabled), tone: "neutral" },
+          { label: "Global", value: v(global) },
         ]}
       />
       <FeatureFlagsClient canManage={canManage} operator={operatorOf(session)} />

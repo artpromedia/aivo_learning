@@ -1,7 +1,7 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getContentRows } from "@/lib/platform-api/server";
+import { readContentSource } from "@/lib/platform-api/server";
 import { ContentClient } from "./ContentClient";
 
 /**
@@ -13,7 +13,9 @@ export default async function ContentPage() {
   const canManage = mayManage(session, "content");
   // The stat strip reads the summary server-side; the list itself is fetched
   // by the grid through the cursor endpoint one page at a time (D20).
-  const rows = await getContentRows();
+  const src = await readContentSource();
+  const rows = src.data ?? [];
+  const v = (n: number) => (src.data == null ? null : String(n));
 
   const published = rows.filter((r) => r.status === "published").length;
   const inReview = rows.filter((r) => r.status === "in_review").length;
@@ -30,11 +32,12 @@ export default async function ContentPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Items", value: String(rows.length), foot: "across the platform" },
-          { label: "Published", value: String(published), tone: "ok" },
-          { label: "In review", value: String(inReview), tone: "warn" },
-          { label: "Draft", value: String(draft), tone: "neutral" },
+          { label: "Items", value: v(rows.length), foot: "across the platform" },
+          { label: "Published", value: v(published), tone: "ok" },
+          { label: "In review", value: v(inReview), tone: "warn" },
+          { label: "Draft", value: v(draft), tone: "neutral" },
         ]}
       />
       <ContentClient canManage={canManage} />

@@ -1,7 +1,7 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getEmailEvents } from "@/lib/platform-api/server";
+import { readEmailsSource } from "@/lib/platform-api/server";
 import { EmailsClient } from "./EmailsClient";
 
 const FAILED = ["failed", "dead_letter", "bounced", "complained"];
@@ -18,7 +18,9 @@ export default async function EmailsPage() {
   const canManage = mayManage(session, "emails");
   // The stat strip reads the CURRENT summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time (D20).
-  const rows = await getEmailEvents();
+  const src = await readEmailsSource();
+  const rows = src.data ?? [];
+  const v = (n: number) => (src.data == null ? null : String(n));
 
   const sent = rows.filter((r) => r.status === "sent").length;
   const failed = rows.filter((r) => FAILED.includes(r.status)).length;
@@ -32,11 +34,12 @@ export default async function EmailsPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Recent", value: String(rows.length) },
-          { label: "Sent", value: String(sent), tone: "ok" },
-          { label: "Failed", value: String(failed), tone: failed > 0 ? "danger" : "neutral" },
-          { label: "Pending", value: String(pending), tone: pending > 0 ? "warn" : "neutral" },
+          { label: "Recent", value: v(rows.length) },
+          { label: "Sent", value: v(sent), tone: "ok" },
+          { label: "Failed", value: v(failed), tone: failed > 0 ? "danger" : "neutral" },
+          { label: "Pending", value: v(pending), tone: pending > 0 ? "warn" : "neutral" },
         ]}
       />
       <EmailsClient canManage={canManage} operator={operatorOf(session)} />

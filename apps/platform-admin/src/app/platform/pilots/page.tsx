@@ -1,7 +1,7 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getPilots } from "@/lib/platform-api/server";
+import { readPilotsSource } from "@/lib/platform-api/server";
 import { PilotsClient } from "./PilotsClient";
 
 /**
@@ -18,7 +18,9 @@ export default async function PilotsPage() {
   // The stat strip aggregates the CURRENT read model server-side; the list
   // itself is fetched by the grid through the cursor endpoint one page at a
   // time, so the pilot roster never crosses to the browser as a prop (D20).
-  const pilots = await getPilots();
+  const src = await readPilotsSource();
+  const pilots = src.data ?? [];
+  const v = (s: string) => (src.data == null ? null : s);
 
   const active = pilots.filter((p) => p.status === "active").length;
   const expired = pilots.filter((p) => p.status === "expired").length;
@@ -33,11 +35,12 @@ export default async function PilotsPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Pilots", value: String(pilots.length) },
-          { label: "Active", value: String(active), tone: "ok" },
-          { label: "Expired", value: String(expired), tone: expired > 0 ? "warn" : "neutral" },
-          { label: "Learners onboarded", value: learners.toLocaleString(), foot: `${seatsAllocated.toLocaleString()} seats allocated` },
+          { label: "Pilots", value: v(String(pilots.length)) },
+          { label: "Active", value: v(String(active)), tone: "ok" },
+          { label: "Expired", value: v(String(expired)), tone: expired > 0 ? "warn" : "neutral" },
+          { label: "Learners onboarded", value: v(learners.toLocaleString()), foot: `${seatsAllocated.toLocaleString()} seats allocated` },
         ]}
       />
       <PilotsClient canManage={canManage} operator={operatorOf(session)} />

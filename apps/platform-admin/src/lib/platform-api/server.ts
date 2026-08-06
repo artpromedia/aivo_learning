@@ -382,10 +382,12 @@ const adaptCoupon = (r: any): CouponRow => ({
   expiresAt: r.expires_at ? iso(r.expires_at) : null,
 });
 
+const adaptCouponRows = (w: any): CouponRow[] => A(w, "coupons").map(adaptCoupon);
+
 /** All coupon codes (pilot access, subscription grants, checkout discounts). */
 export const getCoupons = (): Promise<CouponRow[]> =>
   read("billing", "/api/billing/admin/coupons",
-    (w) => A(w, "coupons").map(adaptCoupon),
+    adaptCouponRows,
     () => [
       { code: "PILOT-NORTHGATE", description: "Northgate USD pilot", couponType: "PROVISIONING", discountPct: 0, maxRedemptions: 1, maxRedemptionsPerUser: null, redemptions: 1, active: true, emailBound: false, assignedEmail: null, campaign: "district-pilots-2026", grantsTier: "enterprise", grantsPlan: "enterprise", grantsSeatLimit: 250, grantsDurationDays: 180, createdAt: "2026-03-01T00:00:00Z", startsAt: null, expiresAt: "2026-09-01T00:00:00Z" },
       { code: "FAMILY-SPRING-30", description: "Spring family promo", couponType: "DISCOUNT", discountPct: 30, maxRedemptions: 500, maxRedemptionsPerUser: 1, redemptions: 212, active: true, emailBound: false, assignedEmail: null, campaign: "spring-2026", grantsTier: null, grantsPlan: null, grantsSeatLimit: null, grantsDurationDays: null, createdAt: "2026-03-15T00:00:00Z", startsAt: null, expiresAt: "2026-06-30T00:00:00Z" },
@@ -634,19 +636,21 @@ export const getSeatRows = (): Promise<SeatRow[]> =>
 
 // --- Feature flags ----------------------------------------------------------
 
+const adaptFlagRows = (w: any): FeatureFlagRow[] => {
+  const groups = [w?.flags?.enterprise, w?.flags?.sprintPipeline].filter(Array.isArray) as any[][];
+  const flat = groups.length ? groups.flat() : A(w, "flags", "items");
+  return flat.map((r: any) => ({
+    key: str(r.key ?? r.envVar),
+    description: str(r.label ?? r.description ?? r.name, ""),
+    enabled: Boolean(r.active ?? r.enabled),
+    rollout: (r.active ?? r.enabled) ? 100 : 0,
+    scope: "global" as const,
+  }));
+};
+
 export const getFeatureFlags = (): Promise<FeatureFlagRow[]> =>
   read("admin", "/api/admin-svc/feature-flags",
-    (w) => {
-      const groups = [w?.flags?.enterprise, w?.flags?.sprintPipeline].filter(Array.isArray) as any[][];
-      const flat = groups.length ? groups.flat() : A(w, "flags", "items");
-      return flat.map((r: any) => ({
-        key: str(r.key ?? r.envVar),
-        description: str(r.label ?? r.description ?? r.name, ""),
-        enabled: Boolean(r.active ?? r.enabled),
-        rollout: (r.active ?? r.enabled) ? 100 : 0,
-        scope: "global" as const,
-      }));
-    },
+    adaptFlagRows,
     () => [
       { key: "brain_clone_v2", description: "Two-brain provenance clone", enabled: true, rollout: 100, scope: "global" },
       { key: "tutor_voice_beta", description: "Voice tutor (beta)", enabled: false, rollout: 0, scope: "global" },
@@ -749,14 +753,17 @@ export const getJobs = (): Promise<JobRow[]> =>
 
 // --- Compliance -------------------------------------------------------------
 
+const adaptComplianceRows = (w: any): ComplianceRow[] =>
+  A(w, "controls", "items").map((r: any) => ({
+    framework: str(r.category, "Control"),
+    control: str(r.label ?? r.id),
+    status: ((s) => (["pass", "ok", "met", "green"].includes(s) ? "met" : ["fail", "gap", "red"].includes(s) ? "gap" : "in_progress"))(str(r.status).toLowerCase()) as ComplianceRow["status"],
+    evidence: r.evidence ? str(r.evidence) : undefined,
+  }));
+
 export const getComplianceRows = (): Promise<ComplianceRow[]> =>
   read<ComplianceRow[]>("admin", "/api/admin-svc/compliance/controls",
-    (w) => A(w, "controls", "items").map((r: any) => ({
-      framework: str(r.category, "Control"),
-      control: str(r.label ?? r.id),
-      status: ((s) => (["pass", "ok", "met", "green"].includes(s) ? "met" : ["fail", "gap", "red"].includes(s) ? "gap" : "in_progress"))(str(r.status).toLowerCase()) as ComplianceRow["status"],
-      evidence: r.evidence ? str(r.evidence) : undefined,
-    })),
+    adaptComplianceRows,
     () => [
       { framework: "SOC 2", control: "CC6.1 — Logical access", status: "met", evidence: "evidence/cc6.1.pdf" },
       { framework: "FERPA", control: "Data minimization", status: "in_progress" },
@@ -782,17 +789,20 @@ export const getAiCosts = (): Promise<AiCostRow[]> =>
       { tenant: "Lakeside Charter", type: "school", requests24h: 9800, costUsd24h: 61.2, warned: true, exceeded: false },
     ]);
 
+const adaptSafetyRows = (w: any): SafetyIncidentRow[] =>
+  A(w, "items", "moderation").map((r: any) => ({
+    id: str(r.id),
+    severity: ((c) => (c >= 0.8 ? "high" : c >= 0.5 ? "medium" : "low"))(num(r.flagConfidence)) as SafetyIncidentRow["severity"],
+    category: str(r.flagReason ?? r.contentType, "flag"),
+    summary: str(r.contentType ?? r.content, ""),
+    tenant: r.tenantId ? str(r.tenantId) : null,
+    status: ((s) => (s.includes("resolv") || s.includes("clear") ? "resolved" : s.includes("review") ? "reviewing" : "open"))(str(r.status).toLowerCase()) as SafetyIncidentRow["status"],
+    openedAt: iso(r.createdAt),
+  }));
+
 export const getSafetyIncidents = (): Promise<SafetyIncidentRow[]> =>
   read("admin", "/api/admin-svc/moderation",
-    (w) => A(w, "items", "moderation").map((r: any) => ({
-      id: str(r.id),
-      severity: ((c) => (c >= 0.8 ? "high" : c >= 0.5 ? "medium" : "low"))(num(r.flagConfidence)) as SafetyIncidentRow["severity"],
-      category: str(r.flagReason ?? r.contentType, "flag"),
-      summary: str(r.contentType ?? r.content, ""),
-      tenant: r.tenantId ? str(r.tenantId) : null,
-      status: ((s) => (s.includes("resolv") || s.includes("clear") ? "resolved" : s.includes("review") ? "reviewing" : "open"))(str(r.status).toLowerCase()) as SafetyIncidentRow["status"],
-      openedAt: iso(r.createdAt),
-    })),
+    adaptSafetyRows,
     () => [
       { id: "si_1", severity: "high", category: "self-harm signal", summary: "tutor-turn", tenant: "Riverside USD", status: "reviewing", openedAt: "2026-06-25T19:30:00Z" },
     ]);
@@ -1248,4 +1258,41 @@ export const readImpersonationSource = (): Promise<OverviewSourceResult<Imperson
     source: "identity-svc · impersonation",
     adapt: adaptImpersonationRows,
     fixture: getImpersonationSessions,
+  });
+
+/** Console-strip source readers (truthful 4-up summaries, spec Phase 5 §2). */
+export const readFeatureFlagsSource = (): Promise<OverviewSourceResult<FeatureFlagRow[]>> =>
+  readSource({
+    svc: "admin",
+    path: "/api/admin-svc/feature-flags",
+    source: "admin-svc · feature flags",
+    adapt: adaptFlagRows,
+    fixture: getFeatureFlags,
+  });
+
+export const readComplianceSource = (): Promise<OverviewSourceResult<ComplianceRow[]>> =>
+  readSource({
+    svc: "admin",
+    path: "/api/admin-svc/compliance/controls",
+    source: "admin-svc · compliance controls",
+    adapt: adaptComplianceRows,
+    fixture: getComplianceRows,
+  });
+
+export const readSafetyIncidentsSource = (): Promise<OverviewSourceResult<SafetyIncidentRow[]>> =>
+  readSource({
+    svc: "admin",
+    path: "/api/admin-svc/moderation",
+    source: "admin-svc · moderation",
+    adapt: adaptSafetyRows,
+    fixture: getSafetyIncidents,
+  });
+
+export const readCouponsSource = (): Promise<OverviewSourceResult<CouponRow[]>> =>
+  readSource({
+    svc: "billing",
+    path: "/api/billing/admin/coupons",
+    source: "billing-svc · coupons",
+    adapt: adaptCouponRows,
+    fixture: getCoupons,
   });

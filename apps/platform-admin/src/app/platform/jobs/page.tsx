@@ -1,7 +1,7 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getJobs } from "@/lib/platform-api/server";
+import { readJobsSource } from "@/lib/platform-api/server";
 import { JobsClient } from "./JobsClient";
 
 export default async function JobsPage() {
@@ -9,7 +9,9 @@ export default async function JobsPage() {
   const canManage = mayManage(session, "jobs");
   // The stat strip reads the CURRENT summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time (D20).
-  const jobs = await getJobs();
+  const src = await readJobsSource();
+  const jobs = src.data ?? [];
+  const v = (n: number) => (src.data == null ? null : String(n));
 
   const running = jobs.filter((r) => r.status === "running").length;
   const failed = jobs.filter((r) => r.status === "failed").length;
@@ -26,11 +28,12 @@ export default async function JobsPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Jobs", value: String(jobs.length) },
-          { label: "Running", value: String(running), tone: "warn" },
-          { label: "Failed", value: String(failed), tone: "danger" },
-          { label: "Healthy", value: String(healthy), tone: "ok" },
+          { label: "Jobs", value: v(jobs.length) },
+          { label: "Running", value: v(running), tone: "warn" },
+          { label: "Failed", value: v(failed), tone: "danger" },
+          { label: "Healthy", value: v(healthy), tone: "ok" },
         ]}
       />
       <JobsClient canManage={canManage} operator={operatorOf(session)} />

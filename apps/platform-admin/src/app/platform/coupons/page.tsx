@@ -1,7 +1,7 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getCoupons, getCouponAnalytics } from "@/lib/platform-api/server";
+import { readCouponsSource, readCouponAnalyticsSource } from "@/lib/platform-api/server";
 import { CouponsClient } from "./CouponsClient";
 
 /**
@@ -21,7 +21,11 @@ export default async function CouponsPage() {
   const canManage = mayManage(session, "coupons");
   // `coupons` feeds ONLY the stat strip; the codes list itself is fetched by
   // the grid through the cursor endpoint one page at a time (D20).
-  const [coupons, analytics] = await Promise.all([getCoupons(), getCouponAnalytics()]);
+  const [couponsSrc, analyticsSrc] = await Promise.all([readCouponsSource(), readCouponAnalyticsSource()]);
+  const coupons = couponsSrc.data ?? [];
+  const analytics = analyticsSrc.data;
+  const vc = (s: string) => (couponsSrc.data == null ? null : s);
+  const va = (s: string) => (analytics == null ? null : s);
 
   const active = coupons.filter((c) => c.active).length;
 
@@ -33,21 +37,22 @@ export default async function CouponsPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={couponsSrc}
         items={[
-          { label: "Codes", value: String(coupons.length), foot: `${active} active` },
-          { label: "Redemptions", value: analytics.totals.succeeded.toLocaleString(), tone: "ok" },
+          { label: "Codes", value: vc(String(coupons.length)), foot: `${active} active` },
+          { label: "Redemptions", value: va(analytics ? analytics.totals.succeeded.toLocaleString() : ""), tone: "ok" },
           {
             label: "Failed attempts",
-            value: analytics.totals.failed.toLocaleString(),
-            tone: analytics.totals.failed > 0 ? "warn" : "neutral",
-            foot: analytics.failureReasons[0]
+            value: va(analytics ? analytics.totals.failed.toLocaleString() : ""),
+            tone: analytics && analytics.totals.failed > 0 ? "warn" : "neutral",
+            foot: analytics?.failureReasons[0]
               ? `top: ${analytics.failureReasons[0].reason}`
               : undefined,
           },
           {
             label: "Campaigns",
-            value: String(analytics.byCampaign.length),
-            foot: analytics.byCampaign[0] ? `top: ${analytics.byCampaign[0].campaign}` : undefined,
+            value: va(String(analytics?.byCampaign.length ?? "")),
+            foot: analytics?.byCampaign[0] ? `top: ${analytics.byCampaign[0].campaign}` : undefined,
           },
         ]}
       />

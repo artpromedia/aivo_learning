@@ -1,7 +1,7 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getCurriculumMappings } from "@/lib/platform-api/server";
+import { readCurriculumSource } from "@/lib/platform-api/server";
 import { CurriculumMappingsClient } from "./CurriculumMappingsClient";
 
 /**
@@ -16,7 +16,9 @@ export default async function CurriculumMappingsPage() {
   const canManage = mayManage(session, "curriculum-mappings");
   // The stat strip reads the catalogue summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time.
-  const rows = await getCurriculumMappings();
+  const src = await readCurriculumSource();
+  const rows = src.data ?? [];
+  const v = (n: number) => (src.data == null ? null : String(n));
 
   const us = rows.filter((r) => r.country === "US").length;
   const intl = rows.length - us;
@@ -30,11 +32,12 @@ export default async function CurriculumMappingsPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Mappings", value: String(rows.length) },
-          { label: "US districts", value: String(us) },
-          { label: "International", value: String(intl), tone: intl > 0 ? "ok" : "neutral" },
-          { label: "Frameworks", value: String(frameworks) },
+          { label: "Mappings", value: v(rows.length) },
+          { label: "US districts", value: v(us) },
+          { label: "International", value: v(intl), tone: intl > 0 ? "ok" : "neutral" },
+          { label: "Frameworks", value: v(frameworks) },
         ]}
       />
       <CurriculumMappingsClient canManage={canManage} />

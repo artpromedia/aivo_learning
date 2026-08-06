@@ -1,7 +1,7 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getBillingRows, getTenants } from "@/lib/platform-api/server";
+import { getTenants, readBillingSource } from "@/lib/platform-api/server";
 import { SubscriptionsClient } from "./SubscriptionsClient";
 
 /**
@@ -19,7 +19,9 @@ export default async function SubscriptionsPage() {
   // fetched by the grid through the cursor endpoint one page at a time, so the
   // full accounts array never crosses to the browser (D20). Tenants feed the
   // provision dialog's picker only.
-  const [rows, tenants] = await Promise.all([getBillingRows(), getTenants()]);
+  const [src, tenants] = await Promise.all([readBillingSource(), getTenants()]);
+  const rows = src.data ?? [];
+  const v = (s: string) => (src.data == null ? null : s);
 
   const current = rows.filter((r) => r.status === "current").length;
   const pastDue = rows.filter((r) => r.status === "past_due").length;
@@ -33,11 +35,12 @@ export default async function SubscriptionsPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Subscriptions", value: String(rows.length) },
-          { label: "Current", value: String(current), tone: "ok" },
-          { label: "Past due", value: String(pastDue), tone: pastDue > 0 ? "danger" : "neutral" },
-          { label: "Seats", value: seats.toLocaleString() },
+          { label: "Subscriptions", value: v(String(rows.length)) },
+          { label: "Current", value: v(String(current)), tone: "ok" },
+          { label: "Past due", value: v(String(pastDue)), tone: pastDue > 0 ? "danger" : "neutral" },
+          { label: "Seats", value: v(seats.toLocaleString()) },
         ]}
       />
       <SubscriptionsClient tenants={tenants} canManage={canManage} operator={operatorOf(session)} />

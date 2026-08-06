@@ -1,7 +1,7 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getSupportCases } from "@/lib/platform-api/server";
+import { readSupportSource } from "@/lib/platform-api/server";
 import { SupportClient } from "./SupportClient";
 
 /**
@@ -14,7 +14,9 @@ export default async function SupportPage() {
   const canManage = mayManage(session, "support");
   // Server read feeds the stat strip ONLY; the case list itself is fetched by
   // the grid through the cursor endpoint one page at a time.
-  const rows = await getSupportCases();
+  const src = await readSupportSource();
+  const rows = src.data ?? [];
+  const v = (n: number) => (src.data == null ? null : String(n));
 
   const open = rows.filter((r) => r.status === "open" || r.status === "in_progress").length;
   const escalated = rows.filter((r) => r.status === "escalated").length;
@@ -29,11 +31,12 @@ export default async function SupportPage() {
         actions={canManage ? null : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Open", value: String(open), foot: "across the platform" },
-          { label: "Escalated", value: String(escalated), tone: "danger" },
-          { label: "Urgent", value: String(urgent), tone: "danger" },
-          { label: "Closed", value: String(closed), tone: "ok" },
+          { label: "Open", value: v(open), foot: "across the platform" },
+          { label: "Escalated", value: v(escalated), tone: "danger" },
+          { label: "Urgent", value: v(urgent), tone: "danger" },
+          { label: "Closed", value: v(closed), tone: "ok" },
         ]}
       />
       <SupportClient canManage={canManage} />

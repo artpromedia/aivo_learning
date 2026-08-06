@@ -1,7 +1,7 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { getBillingRows } from "@/lib/platform-api/server";
+import { readBillingSource } from "@/lib/platform-api/server";
 import { BillingClient } from "./BillingClient";
 
 export default async function BillingPage() {
@@ -10,7 +10,9 @@ export default async function BillingPage() {
   // The stat strip reads the CURRENT summary server-side; the account list is
   // fetched by the grid through the cursor endpoint one page at a time, so the
   // full accounts array never crosses to the browser.
-  const rows = await getBillingRows();
+  const src = await readBillingSource();
+  const rows = src.data ?? [];
+  const v = (s: string) => (src.data == null ? null : s);
 
   const totalMrr = rows.reduce((sum, r) => sum + r.mrr, 0);
   const pastDue = rows.filter((r) => r.status === "past_due").length;
@@ -27,11 +29,12 @@ export default async function BillingPage() {
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        provenance={src}
         items={[
-          { label: "Total MRR", value: `$${totalMrr.toLocaleString()}` },
-          { label: "Accounts", value: String(rows.length) },
-          { label: "Past due", value: String(pastDue), tone: "danger" },
-          { label: "Canceled", value: String(canceled), tone: "neutral" },
+          { label: "Total MRR", value: v(`$${totalMrr.toLocaleString()}`) },
+          { label: "Accounts", value: v(String(rows.length)) },
+          { label: "Past due", value: v(String(pastDue)), tone: "danger" },
+          { label: "Canceled", value: v(String(canceled)), tone: "neutral" },
         ]}
       />
       <BillingClient canManage={canManage} />
