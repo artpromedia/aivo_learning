@@ -264,7 +264,7 @@ jobs:
         run: |
           df -h /
           rm -rf app/build/intermediates app/build/tmp app/.cxx
-          ls -lh app/build/outputs/apk/release/app-release.apk
+          du -h app/build/outputs/apk/release/app-release.apk
           df -h /
 
       - name: Install Maestro CLI
@@ -380,7 +380,7 @@ jobs:
       - name: Select Xcode 16.x (RN 0.81 toolchain — newer clang breaks Pods/fmt)
         working-directory: ${{ github.workspace }}
         run: |
-          XCODE=$(ls -d /Applications/Xcode_16.*.app 2>/dev/null | sort -V | tail -1)
+          XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_16.*.app' 2>/dev/null | sort -V | tail -1)
           if [ -z "$XCODE" ]; then
             echo "::error title=No Xcode 16.x on runner::This image ships no Xcode 16.x. RN 0.81's Pods (fmt) do not compile under newer clang's consteval rules — update the pin here deliberately alongside a React Native upgrade, not by letting the image float."
             exit 1
