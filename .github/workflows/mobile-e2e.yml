@@ -336,7 +336,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
           script: |
-            for attempt in 1 2 3; do adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk && break; echo "::warning::APK install attempt $attempt failed — waiting 10 s before retry"; sleep 10; done
+            for attempt in 1 2 3; do adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk && break; if [ "$attempt" = 3 ]; then echo "::error::APK install failed after 3 attempts"; exit 1; fi; echo "::warning::APK install attempt $attempt failed — waiting 10 s before retry"; sleep 10; done
             # Android 12+ hands https VIEW intents straight to the default
             # browser unless the domain is VERIFIED (production assetlinks —
             # unreachable from an emulator) or user-approved. Maestro's
