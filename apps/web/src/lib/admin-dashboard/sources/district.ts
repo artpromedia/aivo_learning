@@ -1,0 +1,266 @@
+import "server-only";
+
+/**
+ * District / sponsor-organization source readers (redesign Phase 4).
+ *
+ * One authenticated read of the district overview read model backs most
+ * sources; each logical source then projects INDEPENDENTLY through the
+ * backend's per-source read-state envelope — a failed sub-read carries its
+ * own state into its own card. This is NOT "wrap the monolith in ok": the
+ * state of every projected source comes from the backend's per-source
+ * envelope (P0-2), and a transport-level failure degrades every projected
+ * source to the transport outcome. The district IEP window source is an
+ * independent in-process read model.
+ *
+ * Authorization doctrine: the caller passes the VERIFIED role/scope and the
+ * list of sources the registry authorized. Only those keys are projected —
+ * an unauthorized source is never fetched, never serialized, never in the
+ * bag (absent ≠ unavailable).
+ */
+import {
+  okResult,
+  partialResult,
+  type AdminSourceResult,
+  type AdminSourceScope,
+} from "@aivo/admin-contracts";
+import type { DistrictOverview, OverviewSourceEnvelope, DistrictIepSummary } from "@/lib/api";
+import type { SessionData } from "@/lib/auth/session";
+import { readService, failedSource, type ServiceReadFailed } from "./server";
+
+export interface DistrictSourceBag {
+  organizationSummary?: AdminSourceResult<{
+    name: string | null;
+    orgKind: "district" | "nonprofit" | "foundation";
+    seatLimit: number | null;
+  }>;
+  schools?: AdminSourceResult<NonNullable<DistrictOverview["schools"]>>;
+  learners?: AdminSourceResult<NonNullable<DistrictOverview["learners"]>>;
+  seats?: AdminSourceResult<NonNullable<DistrictOverview["pilots"]>>;
+  participationTrend?: AdminSourceResult<{
+    trendDays: NonNullable<DistrictOverview["trendDays"]>;
+    hasTrend: boolean;
+    observedTrendDays: number;
+    windowDays: number;
+  }>;
+  rosterHealth?: AdminSourceResult<{
+    schoolsTotal: number | null;
+    schoolsNotRostered: number | null;
+  }>;
+  compliance?: AdminSourceResult<DistrictOverview["compliance"]>;
+  learnersBySchool?: AdminSourceResult<NonNullable<DistrictOverview["learnersBySchool"]>>;
+  districtSped?: AdminSourceResult<NonNullable<DistrictOverview["spedSummary"]>>;
+  districtIep?: AdminSourceResult<DistrictIepSummary>;
+  setupSignals?: AdminSourceResult<NonNullable<DistrictOverview["setupSignals"]>>;
+  auditActivity?: AdminSourceResult<NonNullable<DistrictOverview["recentActivity"]>>;
+}
+
+import { DISTRICT_SOURCE_KEYS, type DistrictSourceKey } from "./keys";
+
+export { DISTRICT_SOURCE_KEYS };
+export type { DistrictSourceKey };
+
+const SOURCE_LABEL: Record<DistrictSourceKey, string> = {
+  organizationSummary: "admin-svc · district overview · organization",
+  schools: "admin-svc · district overview · schools",
+  learners: "admin-svc · district overview · learners",
+  seats: "admin-svc · district overview · pilots & seats",
+  participationTrend: "admin-svc · district_mastery_daily",
+  rosterHealth: "admin-svc · integration_connections",
+  compliance: "admin-svc · district compliance evidence",
+  learnersBySchool: "admin-svc · district overview · learners by school",
+  districtSped: "admin-svc · district overview · SPED roll-up",
+  districtIep: "web · iep compliance read model",
+  setupSignals: "admin-svc · district overview · setup",
+  auditActivity: "admin-svc · district_activity_log",
+};
+
+/** Map a backend envelope + section into a typed AdminSourceResult. */
+function project<T>(
+  key: DistrictSourceKey,
+  envelope: OverviewSourceEnvelope | undefined,
+  data: T | null,
+  scope: AdminSourceScope,
+  extras: { methodology?: string } = {},
+): AdminSourceResult<T> {
+  const source = SOURCE_LABEL[key];
+  if (!envelope) {
+    return {
+      state: "unavailable",
+      data: null,
+      source,
+      readAt: new Date().toISOString(),
+      reasonCode: "envelope_missing",
+      retryable: true,
+      scope,
+    };
+  }
+  const readable =
+    envelope.state === "ok" || envelope.state === "empty" || envelope.state === "partial";
+  return {
+    state: envelope.state,
+    data: readable ? data : null,
+    source,
+    readAt: envelope.readAt,
+    ...(envelope.sourceAsOf ? { sourceAsOf: envelope.sourceAsOf } : {}),
+    ...(envelope.missingSources ? { missingSources: envelope.missingSources } : {}),
+    ...(envelope.reasonCode ? { reasonCode: envelope.reasonCode } : {}),
+    ...(envelope.retryable !== undefined ? { retryable: envelope.retryable } : {}),
+    ...(extras.methodology ? { methodology: extras.methodology } : {}),
+    scope,
+  };
+}
+
+/**
+ * Read every AUTHORIZED district source. `keys` comes from the registry
+ * (role intent ∩ verified scope) — nothing outside it is fetched or
+ * projected.
+ */
+export async function readDistrictSources(
+  session: SessionData,
+  tenantId: string,
+  keys: readonly DistrictSourceKey[],
+): Promise<DistrictSourceBag> {
+  const bag: DistrictSourceBag = {};
+  const want = new Set(keys);
+  const scope: AdminSourceScope = { tenantId, kind: "organization" };
+  const overviewBacked = DISTRICT_SOURCE_KEYS.filter((k) => k !== "districtIep");
+  const needsOverview = overviewBacked.some((k) => want.has(k));
+
+  const [overviewRead, iepRead] = await Promise.all([
+    needsOverview
+      ? readService<DistrictOverview>(
+          "admin",
+          `/admin/districts/${encodeURIComponent(tenantId)}/overview`,
+          session,
+        )
+      : Promise.resolve(null),
+    want.has("districtIep") ? readDistrictIepSummary() : Promise.resolve(null),
+  ]);
+
+  if (overviewRead) {
+    if (overviewRead.kind === "failed") {
+      for (const key of overviewBacked) {
+        if (!want.has(key)) continue;
+        bag[key] = failedSource(overviewRead as ServiceReadFailed, {
+          source: SOURCE_LABEL[key],
+          readAt: new Date().toISOString(),
+          scope,
+        }) as never;
+      }
+    } else {
+      const d = overviewRead.body;
+      const env = d.sources;
+      if (want.has("organizationSummary")) {
+        bag.organizationSummary = project(
+          "organizationSummary",
+          env.organizationSummary,
+          d.districtName !== null || d.orgKind !== null
+            ? { name: d.districtName, orgKind: d.orgKind ?? "district", seatLimit: d.seatLimit }
+            : null,
+          scope,
+        );
+      }
+      if (want.has("schools")) bag.schools = project("schools", env.schools, d.schools, scope);
+      if (want.has("learners")) bag.learners = project("learners", env.learners, d.learners, scope);
+      if (want.has("seats")) bag.seats = project("seats", env.seats, d.pilots, scope);
+      if (want.has("participationTrend")) {
+        bag.participationTrend = project(
+          "participationTrend",
+          env.participationTrend,
+          d.trendDays
+            ? {
+                trendDays: d.trendDays,
+                hasTrend: d.hasTrend,
+                observedTrendDays: d.observedTrendDays,
+                windowDays: d.windowDays,
+              }
+            : null,
+          scope,
+        );
+      }
+      if (want.has("rosterHealth")) {
+        bag.rosterHealth = project(
+          "rosterHealth",
+          env.rosterHealth,
+          { schoolsTotal: d.schools?.total ?? null, schoolsNotRostered: d.schoolsNotRostered },
+          scope,
+          { methodology: "rosterHealth" },
+        );
+      }
+      if (want.has("compliance")) {
+        bag.compliance = project("compliance", env.compliance, d.compliance, scope, {
+          methodology: "compliance",
+        });
+      }
+      if (want.has("learnersBySchool")) {
+        bag.learnersBySchool = project("learnersBySchool", env.learnersBySchool, d.learnersBySchool, scope);
+      }
+      if (want.has("districtSped")) {
+        bag.districtSped = project("districtSped", env.districtSped, d.spedSummary, scope);
+      }
+      if (want.has("setupSignals")) {
+        bag.setupSignals = project("setupSignals", env.setupSignals, d.setupSignals, scope);
+      }
+      if (want.has("auditActivity")) {
+        bag.auditActivity = project("auditActivity", env.auditActivity, d.recentActivity, scope);
+      }
+    }
+  }
+
+  if (want.has("districtIep") && iepRead) {
+    bag.districtIep = iepRead;
+  }
+  return bag;
+}
+
+/**
+ * District IEP window counts — an INDEPENDENT in-process read model
+ * (apps/web local iep tables, tenant-scoped through the verified actor).
+ * Failure degrades this one source, nothing else.
+ */
+async function readDistrictIepSummary(): Promise<AdminSourceResult<DistrictIepSummary>> {
+  const readAt = new Date().toISOString();
+  const source = SOURCE_LABEL.districtIep;
+  try {
+    const [{ getActor }, { can, isAdmin }, { getDb }, { getDistrictIepSummary }] = await Promise.all([
+      import("@/server/core/http"),
+      import("@/server/core/rbac"),
+      import("@/server/db/client"),
+      import("@/server/services/iep/compliance"),
+    ]);
+    const actor = await getActor();
+    if (!actor || !can(actor, "iep:read") || !isAdmin(actor.role)) {
+      return {
+        state: "permission_limited",
+        data: null,
+        source,
+        readAt,
+        reasonCode: "iep_read_denied",
+        retryable: false,
+        scope: { tenantId: actor?.tenantId ?? "", kind: "organization" },
+      };
+    }
+    const db = await getDb();
+    const summary = await getDistrictIepSummary(db, actor);
+    const empty = summary.active === 0 && summary.overdue === 0 && summary.dueForReview === 0;
+    return okResult(summary, {
+      source,
+      readAt,
+      isEmpty: empty,
+      methodology: "districtIep",
+      scope: { tenantId: actor.tenantId, kind: "organization" },
+    });
+  } catch {
+    return {
+      state: "unavailable",
+      data: null,
+      source,
+      readAt,
+      reasonCode: "read_failed",
+      retryable: true,
+    };
+  }
+}
+
+/** Test hook: a partial bag entry for registry unit tests. */
+export const __testing = { project, partialResult };

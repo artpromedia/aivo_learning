@@ -72,7 +72,13 @@ Classes: `ops` (health/jobs/flags) · `tenantMeta` (org names, seats, status) ·
 | SPED workspace consoles | | R (oversight) | M |
 | Audit activity | M (org) | R (school) ★ | R (own actions) |
 
-**Boundary fix**: remove `platform_admin` from `admin/district/layout.tsx` and `admin/school/layout.tsx` allow-lists (D17). Operator inspection = impersonation workflow only (banner + audit + time-boxed).
+**Boundary fix — IMPLEMENTED (redesign P0-4)**: PLATFORM_ADMIN is removed from **every customer endpoint**, not just the web layouts. As built:
+
+- admin-svc namespace walls: `requireEnterpriseActor` refuses any non-customer role, PLATFORM_ADMIN included (`services/admin-svc/src/lib/namespace-guards.ts`); `requirePlatformActor` symmetrically refuses customer roles on the platform namespace.
+- Customer read models: the district overview admits only DISTRICT_ADMIN / NONPROFIT_ADMIN / FOUNDATION_ADMIN with a `payload.tenantId === :districtId` pin (`services/admin-svc/src/routes/district-overview.ts`); the school overview admits SCHOOL_ADMIN / SPED_LEAD / DISTRICT_ADMIN with the same tenant pin (`services/admin-svc/src/routes/school-overview.ts`).
+- identity-svc hooks: `require-district-admin.ts` no longer admits PLATFORM_ADMIN and the former `?tenantId=` **query override is removed** (scope comes exclusively from the verified token); `require-school-admin.ts` likewise dropped PLATFORM_ADMIN and the former `?schoolId=` any-school targeting — school-scoped roles are verified against the durable `school_admin_assignments` table.
+
+Operator inspection = **audited impersonation workflow only**: the impersonation token carries the CUSTOMER role being impersonated + customer tenant + `impersonatedBy` attribution, passes the gates as the customer role, and every sensitive-read audit row attributes the operator (`actorId`) while recording the customer actor (`onBehalfOfId`). Pinned by `services/admin-svc/tests/district-overview-authz.test.ts` (direct PLATFORM_ADMIN token 403 on any tenant; impersonation token 200 + audited attribution; impersonation-shaped token with a platform role still 403).
 
 ## Step-up requirement matrix (scope names from `@aivo/security` StepUpScope)
 

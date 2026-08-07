@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { verifyJWT, isPlatformRole, isEnterpriseAdminRole, Role } from "@aivo/security";
+import { verifyJWT, isPlatformRole, isEnterpriseAdminRole } from "@aivo/security";
 
 /**
  * Namespace role-family guards (admin separation §13).
@@ -13,8 +13,16 @@ import { verifyJWT, isPlatformRole, isEnterpriseAdminRole, Role } from "@aivo/se
  * to) each route's granular `requirePermission`:
  *
  *   - requirePlatformActor   → only internal platform roles (isPlatformRole)
- *   - requireEnterpriseActor → org admins (isEnterpriseAdminRole) + PLATFORM_ADMIN
- *                              as a superuser break-glass
+ *   - requireEnterpriseActor → org admins (isEnterpriseAdminRole) ONLY
+ *
+ * PLATFORM_ADMIN is deliberately NOT admitted to the enterprise namespace
+ * (redesign P0-4). A platform operator who needs to see a customer console
+ * uses the audited impersonation workflow: identity-svc mints a token that
+ * carries the CUSTOMER role being impersonated plus `impersonatedBy`
+ * operator attribution, so it passes these gates the same way the
+ * customer's own staff does and stays distinguishable in every audit row.
+ * Ordinary cross-tenant platform access to customer data was neither
+ * attributed nor announced — the service now refuses it.
  *
  * Role family comes from the verified JWT, never a client-supplied header.
  */
@@ -50,11 +58,15 @@ export async function requirePlatformActor(req: FastifyRequest, reply: FastifyRe
   }
 }
 
-/** Enterprise namespace: org admins, plus PLATFORM_ADMIN as superuser. */
+/**
+ * Enterprise namespace: org admins only. A PLATFORM_ADMIN token is refused
+ * here like any other non-customer role — operators enter through audited
+ * impersonation, which arrives carrying the customer role (P0-4).
+ */
 export async function requireEnterpriseActor(req: FastifyRequest, reply: FastifyReply): Promise<void> {
   const payload = await verified(req, reply);
   if (!payload) return;
-  if (!isEnterpriseAdminRole(payload.role) && payload.role !== Role.PLATFORM_ADMIN) {
+  if (!isEnterpriseAdminRole(payload.role)) {
     reply.code(403).send({ error: "enterprise_namespace_forbidden", role: payload.role });
   }
 }

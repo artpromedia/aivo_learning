@@ -40,6 +40,42 @@ Chrome invariants: red internal-use banner (exists) · environment chip w/ regio
 
 Route stays under `/admin/school/*` but the shell renders the SPED workspace label (exists) + **SPED-scoped nav**: SPED overview · IEP reviews (deadline queue) · Caseload · Therapist workload · Interventions · Parent acknowledgements · Missing consent · Team assignments · Upcoming meetings · Review deadlines · Reports · Staff context (read-only) · ★Assigned-school switcher (multi-school SPED leads; ScopeSwitcher contract, 14). Principal-only items (staff management, learner import, notifications config) are **absent from the SPED nav** — not disabled, absent; attempting a principal-only deep link renders `perm.denied` with role explanation (journey SPL-06).
 
+## Implemented grouped navigation (as built — redesign Phase 11)
+
+The customer-admin flat nav is now a **grouped** nav, declared in
+`apps/web/src/components/shell/nav-config.tsx` (`ADMIN_GROUP_DEFS` +
+`adminNavGroups`). Grouping is a pure **partition** of the role-filtered flat
+list: it can only arrange items the role already holds, never add one, and any
+authorized item a group map misses lands in the role's last group — nothing
+authorized becomes deep-link-only. Group labels localize via
+`admin.navGroups.*`; district labels adapt to sponsor `orgKind` through
+`org.term.*` (label substitution, no fork).
+
+- **District/Sponsor Admin — 5 groups**: Command Center (`/admin`) · Org &
+  people (schools, learners, staff, admins, families, invitations) · Learning
+  & support (classrooms, curriculum, baseline policies, IEP & compliance,
+  interventions, analytics) · Data & operations (provisioning, usage, devices,
+  integrations, exports) · Trust & administration (safety, residency,
+  transition compliance, activity, SSO, SCIM, district settings, settings).
+- **School Admin — 4 groups**: Command Center · School operations (classes,
+  staff, import, integrations, devices) · SPED & support (SPED, reviews,
+  caseload, interventions) · Insights & administration (reports,
+  notifications, settings).
+- **SPED Lead — 3 groups**: Today (`/admin`) · SPED work (SPED, reviews,
+  caseload, interventions) · Context & account (classes, reports, settings).
+
+Phone tabs (`ADMIN_PHONE_TABS`, same file): district = Overview / Learners /
+Compliance / Reports & exports; school = Overview / Classes / Import /
+Reports; **SPED = Today / Reviews / Caseload / Interventions** (the SPED
+families/consent console stays one tap away in More — this supersedes the
+earlier "Meetings" fourth tab in doc 11). Everything not tabbed stays
+reachable through the More sheet (rule 2 below).
+
+The shared `/admin` landing is no longer a role-switched pair of overview
+components (`DistrictOverview.tsx` / `SchoolOverview.tsx` are **deleted**): it
+is one server-built dashboard shell with three role compositions — see
+`docs/customer-admin-dashboard.md`.
+
 ## Cross-app IA rules
 
 1. Registry is server-filtered per role before render (platform pattern extends to customer admin).

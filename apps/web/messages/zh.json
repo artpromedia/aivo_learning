@@ -9709,7 +9709,8 @@
         "validate": "校验",
         "validating": "正在校验…",
         "validRows": "有效",
-        "warningRows": "警告"
+        "warningRows": "警告",
+        "metricCompletionNoActivity": "无课程活动"
       },
       "scopeName": "学校工作区",
       "scopeNameSped": "学校工作区 · SPED",
@@ -10320,6 +10321,368 @@
         "updateAction": "编辑基线政策",
         "archiveAction": "归档基线政策"
       }
+    },
+    "dashboard": {
+      "state": {
+        "live": "实时",
+        "empty": "暂无数据",
+        "stale": "已过时",
+        "partial": "部分",
+        "estimated": "估算值",
+        "notConfigured": "未设置",
+        "permissionLimited": "受策略限制",
+        "unavailable": "不可用"
+      },
+      "freshness": {
+        "readAt": "读取于 {time}",
+        "sourceAge": "数据为 {age} 前",
+        "unit": {
+          "minute": "{value, plural, other {# 分钟}}",
+          "hour": "{value, plural, other {# 小时}}",
+          "day": "{value, plural, other {# 天}}"
+        },
+        "missingSources": "缺少：{sources}"
+      },
+      "snapshot": {
+        "live": "实时",
+        "partial": "部分",
+        "stale": "已过时",
+        "unavailable": "不可用",
+        "reporting": "{total} 个来源中有 {reporting} 个在报告",
+        "missingTitle": "未报告的来源：{sources}"
+      },
+      "toolbar": {
+        "refresh": "刷新",
+        "refreshing": "正在从来源重新读取…",
+        "periodLabel": "趋势周期"
+      },
+      "period": {
+        "snapshot": "当前快照",
+        "last30": "过去 30 天",
+        "last90": "过去 90 天",
+        "next120": "未来 120 天",
+        "option": {
+          "7d": "7 天",
+          "30d": "30 天",
+          "90d": "90 天"
+        }
+      },
+      "header": {
+        "fallbackWorkspace": "您的工作区",
+        "readOnly": "只读"
+      },
+      "section": {
+        "kpis": "关键数字",
+        "panels": "洞察",
+        "managedPolicies": "由您的组织管理"
+      },
+      "severity": {
+        "critical": "严重",
+        "warning": "警告",
+        "notice": "提示"
+      },
+      "scope": {
+        "organization": "组织",
+        "organizationDistrict": "学区",
+        "school": "本校",
+        "caseload": "您的个案"
+      },
+      "attention": {
+        "sectionLabel": "需要关注",
+        "heading": "需要关注",
+        "allClear": "暂无需要关注的事项。",
+        "allClearDetail": "全部 {total} 个来源已于 {time} UTC 读取。",
+        "sourceUnreadable": "{source} 未响应",
+        "sourceNotConfigured": "此来源尚未设置——其数字被暂缓显示，而非为零。",
+        "sourceUnavailableImpact": "其数字将显示为不可用——绝不会显示为零。请在控制台重试。",
+        "iepOverdue": "{count, plural, other {# 项 IEP 审查已逾期}}",
+        "iepOverdueImpact": "法定审查期限已过——请立即安排。",
+        "iepOverdueOldest": "最早一项已逾期 {days, plural, other {# 天}}——请立即安排。",
+        "iepDueSoon": "{count, plural, other {# 项 IEP 审查将在 30 天内到期}}",
+        "iepDue7": "{count, plural, other {# 项 IEP 审查将在 7 天内到期}}",
+        "iepDueSoonImpact": "请在法定期限截止前安排会议。",
+        "notRostered": {
+          "schools": "{count, plural, other {# 所学校没有 SIS 名册同步}}",
+          "programs": "{count, plural, other {# 个项目没有 SIS 名册同步}}",
+          "partnerSites": "{count, plural, other {# 个合作站点没有 SIS 名册同步}}"
+        },
+        "notRosteredImpact": "这些站点的名册不会同步——可能缺少学习者。",
+        "seatUtilization": "席位使用率达合同额度的 {pct}",
+        "seatUtilizationImpact": "记录的阈值为 {threshold}%。请在注册被阻止前规划席位。",
+        "unassignedLearners": "{count, plural, other {# 名学习者未加入任何班级}}",
+        "unassignedLearnersImpact": "未分配的学习者不会获得课程计划或教师。",
+        "importFailed": "上次名册导入失败",
+        "importErrors": "{count, plural, other {上次名册导入有 # 个错误}}",
+        "importImpact": "作业 {jobId}——请打开导入控制台查看验证报告。",
+        "consentRevoked": "{count, plural, other {# 条同意记录已被撤销}}",
+        "consentRevokedImpact": "没有有效的同意记录，服务不得继续。"
+      },
+      "kpi": {
+        "enrolledLearners": "已注册学习者",
+        "active": {
+          "schools": "活跃学校",
+          "programs": "活跃项目",
+          "partnerSites": "活跃合作站点"
+        },
+        "seatUtilization": "席位使用率",
+        "iepReviewsDue": "到期的 IEP 审查",
+        "iepReviewsOverdueCaption": "{overdue, plural, =0 {无逾期} other {# 项逾期}}",
+        "rosterHealth": "名册与同步健康度",
+        "rosterHealthCaption": {
+          "schools": "已建立有效 SIS 连接的学校",
+          "programs": "已建立有效 SIS 连接的项目",
+          "partnerSites": "已建立有效 SIS 连接的合作站点"
+        },
+        "compliance": "合规证据",
+        "activeLearners": "活跃学习者",
+        "staff": "教职员",
+        "classes": "班级",
+        "lessonCompletion": "课程完成率",
+        "completionCaption": "{sessions, plural, other {本周期内 # 个课程会话}}",
+        "unassignedLearners": "未加入班级的学习者",
+        "activeIeps": "有效 IEP",
+        "overdueReviews": "逾期审查",
+        "due7": "7 天内到期",
+        "due30": "30 天内到期",
+        "activeCaseload": "活跃个案",
+        "caseloadCaption": "{therapists, plural, other {分布于 # 位治疗师}}",
+        "activeInterventions": "进行中的干预"
+      },
+      "methodology": {
+        "disclosureLabel": "此数字的计算方式",
+        "seatUtilization": "已注册学习者除以组织记录中约定的席位额度。",
+        "iepReviews": "基于已定稿且带审查日期的 IEP 档案计数，使用不设上限的数据库计数——绝非截断的预览列表。",
+        "rosterHealth": "按学校 id 匹配、集成连接处于已授权、活跃或同步中状态的学校。",
+        "complianceNotConfigured": "组织范围的合规证据尚未设置。不计算任何得分——绝不使用 AIVO 平台自身的控制项。",
+        "lessonCompletion": "已完成的课程会话除以窗口内启动的全部会话。没有会话就没有百分比——绝不会是 0%。",
+        "rostering": "已加入至少一个班级的学习者与完整名册之比。",
+        "classHealth": "班级状态取自其可用的最强信号：成绩册平均掌握度，其次是课程完成率。",
+        "participationTrend": "组织每日快照，记录学习者掌握度与达标占比。没有快照的日子是空缺，不是零。",
+        "spedRollup": "按站点统计的有效 IEP 目标、个案分配、即将到来的审查和干预。",
+        "caseload": "治疗师与学习者的有效分配。预览有限；个案控制台提供完整的分页名单。"
+      },
+      "panel": {
+        "participationTrend": "参与趋势",
+        "learnersBy": {
+          "schools": "按学校统计的学习者",
+          "programs": "按项目统计的学习者",
+          "partnerSites": "按合作站点统计的学习者"
+        },
+        "spedBy": {
+          "schools": "按学校统计的 IEP 审查",
+          "programs": "按项目统计的 IEP 审查",
+          "partnerSites": "按合作站点统计的 IEP 审查"
+        },
+        "completionTrend": "课程完成趋势",
+        "classHealth": "班级健康度分布",
+        "rosterHealth": "名册健康度",
+        "reviewDistribution": "审查期限分布",
+        "caseloadByTherapist": "按治疗师统计的个案",
+        "interventionsByTier": "按层级统计的干预"
+      },
+      "unit": {
+        "percentOfLearners": "% 学习者",
+        "learners": "学习者",
+        "iepReviews": "IEP 审查",
+        "percentCompleted": "% 已完成",
+        "classes": "班级",
+        "reviews": "审查",
+        "interventions": "干预"
+      },
+      "series": {
+        "onTrack": "达标",
+        "mastery": "掌握度",
+        "completion": "完成率"
+      },
+      "insight": {
+        "participationTrend": "此窗口内{days, plural, other {观察到 # 天}}；未观察的日子显示为空缺。",
+        "noObservations": "此周期内没有观察数据。",
+        "learnersBySchool": "{school} 注册人数最多，共 {count, plural, other {# 名学习者}}。",
+        "noEnrollmentYet": "尚无学习者注册。",
+        "spedRollup": "全组织有 {reviews, plural, other {# 项审查}}到期；{caseload} 个有效个案分配。",
+        "completionTrend": "过去 30 天共 {sessions, plural, other {# 个课程会话}}；没有会话的日子显示为空缺。",
+        "noLessonActivity": "此周期内没有课程活动。",
+        "classesNeedSupport": "{count, plural, other {# 个班级}}目前需要支持。",
+        "classesHealthy": "没有班级低于支持阈值。",
+        "unassigned": "{count, plural, other {# 名学习者}}未加入任何班级。",
+        "allRostered": "每位学习者都已分配班级。",
+        "reviewsOverdue": "{count, plural, other {# 项审查}}已超过法定期限。",
+        "reviewsOnTrack": "没有审查超过期限。",
+        "caseload": "显示前 {shown} 位（共 {therapists, plural, other {# 位治疗师}}）· {total} 个有效分配。",
+        "caseloadTruncated": "显示前 {shown} 位（共 {therapists, plural, other {# 位治疗师}}）——聚合有上限；完整的分页名单在个案控制台（{total} 个有效分配）。",
+        "caseloadNoTotal": "显示前 {shown} 位（共 {therapists, plural, other {# 位治疗师}}）——无法读取不设上限的总数。",
+        "interventions": "{total, plural, other {# 项进行中的干预}}。",
+        "interventionsTruncated": "层级分布涵盖 {total} 项进行中干预里最近的 {inHistogram} 项——其余请查看控制台。",
+        "notReadable": "在能够读取此数据源之前，相关数值将被隐藏。"
+      },
+      "label": {
+        "otherSchools": "{count, plural, other {其他（# 所学校）}}",
+        "unnamedSchool": "名称不可用",
+        "unnamedTherapist": "姓名不可用",
+        "noData": "无数据",
+        "inClasses": "已在班级",
+        "unassigned": "未分配",
+        "overdue": "已逾期",
+        "due7": "≤ 7 天内到期",
+        "due8to30": "8–30 天内到期",
+        "due31to120": "31–120 天内到期",
+        "tier": "第 {tier} 层"
+      },
+      "queue": {
+        "title": {
+          "schools": "需要关注的学校",
+          "programs": "需要关注的项目",
+          "partnerSites": "需要关注的合作站点"
+        },
+        "titleSchool": "需要关注的学习者与班级",
+        "titleSped": "今日 SPED 优先事项",
+        "col": {
+          "school": "学校",
+          "program": "项目",
+          "partnerSite": "合作站点",
+          "iepReviews": "IEP 审查",
+          "caseload": "个案",
+          "interventions": "干预",
+          "learnerOrClass": "学习者 / 班级",
+          "issue": "问题",
+          "detail": "详情",
+          "learner": "学习者",
+          "obligation": "义务",
+          "due": "到期"
+        },
+        "cell": {
+          "reviewOverdue": "{days, plural, other {已逾期 # 天}}",
+          "reviewDue": "{days, plural, other {# 天后到期}}",
+          "obligationIep": "IEP 年度审查",
+          "classNeedsSupport": "需要支持",
+          "noTeacher": "未分配教师",
+          "learnersAffected": "{count, plural, other {# 名学习者}}"
+        },
+        "showing": "显示 {shown} / {total}",
+        "aggregationPartial": "聚合有上限",
+        "emptyDistrict": "目前没有站点需要关注。",
+        "emptySchool": "目前没有学习者或班级需要关注。",
+        "emptySped": "目前没有到期的 SPED 义务。"
+      },
+      "activity": {
+        "heading": "近期活动（已审计）",
+        "openLog": "打开活动日志",
+        "unavailable": "活动来源未响应——不可用，而非为空。",
+        "empty": "本次读取没有已审计的操作。",
+        "action": {
+          "sis_sync_completed": "SIS 同步已完成",
+          "admin_invited": "已邀请管理员",
+          "report_generated": "已生成报告",
+          "compliance_check_passed": "合规检查已通过",
+          "school_created": "已添加学校",
+          "branding_updated": "品牌信息已更新"
+        }
+      },
+      "signals": {
+        "heading": "更多信号"
+      },
+      "signal": {
+        "activePilots": "进行中的试点",
+        "adminInvites": "待接受的管理员邀请",
+        "activeInterventions": "进行中的干预",
+        "observedTrendDays": "已观察的趋势天数",
+        "consentActive": "有效同意记录",
+        "consentRevoked": "已撤销的同意记录",
+        "classesWithIeps": "含 IEP 学习者的班级",
+        "activeIepGoals": "有效 IEP 目标",
+        "newClasses30d": "新增班级（30 天）",
+        "support": {
+          "standard": "标准支持",
+          "supported": "有支持",
+          "low-verbal": "低口语",
+          "non-verbal": "非口语",
+          "pre-symbolic": "前符号期"
+        }
+      },
+      "action": {
+        "inviteAdmin": "邀请管理员",
+        "reportsExports": "报告与导出",
+        "importRoster": "导入名册",
+        "manageClasses": "管理班级",
+        "openReviews": "IEP 审查",
+        "openCaseload": "个案",
+        "provisionLearner": "开通学习者账号"
+      },
+      "panelState": {
+        "permissionLimited": "您的角色不包含这些数据。数值被暂缓显示——不是零。",
+        "notConfigured": "此来源尚未设置。数值被暂缓显示——不是零。",
+        "unavailable": "此来源未响应。数值被暂缓显示——不是零。",
+        "empty": "此周期内暂无观察数据。"
+      },
+      "chart": {
+        "viewAsTable": "以表格查看",
+        "noObservation": "无观察数据",
+        "share": "占比"
+      },
+      "managed": {
+        "byOrg": "由 {organization} 管理",
+        "version": "策略版本 {version}",
+        "asOf": "截至 {date}",
+        "inheritedValue": "继承的设置：",
+        "cannotChangeHere": "此设置继承自您的组织，无法在此处更改。",
+        "whereManaged": "此设置的管理位置",
+        "contactAdmin": "对继承的设置有疑问？请联系您的组织管理员。"
+      },
+      "compliance": {
+        "drawerTitle": "合规方法说明",
+        "notConfiguredExplainer": "组织范围的合规证据尚未设置，因此不计算得分。证据到位后，得分将是下列控制项的加权度量——绝不使用 AIVO 平台自身的认证。",
+        "calculationVersion": "计算版本：{version}",
+        "controlModelHeading": "组织模型中的控制项",
+        "missingEvidence": "需要证据",
+        "evidencePresent": "证据已存档",
+        "excludedHeading": "排除的控制项",
+        "setUpEvidence": "设置合规证据",
+        "control": {
+          "dpa-status": "数据处理协议",
+          "ferpa-agreement": "FERPA 协议",
+          "coppa-consent": "COPPA 同意状况",
+          "staff-access-reviews": "员工访问权审查",
+          "sso-enforcement": "SSO 强制执行",
+          "mfa-adoption": "MFA 采用率",
+          "dormant-accounts": "休眠账户治理",
+          "data-residency": "数据驻留",
+          "export-hygiene": "导出治理",
+          "iep-timeliness": "IEP 审查及时性",
+          "required-notices": "必需通知",
+          "staff-training": "员工培训",
+          "policy-exceptions": "策略例外",
+          "retention-configured": "保留策略配置",
+          "roster-accuracy": "名册准确性",
+          "consent-coverage": "同意覆盖率"
+        }
+      },
+      "scopeSwitcher": {
+        "label": "切换工作区"
+      },
+      "noTenant": {
+        "title": "您的工作区未关联任何组织",
+        "body": "您的管理员账户没有组织上下文，因此无法读取数据。请重新登录——如果问题持续存在，请联系您的组织管理员。",
+        "cta": "重新登录"
+      }
+    },
+    "navGroups": {
+      "commandCenter": "指挥中心",
+      "orgPeople": "组织与人员",
+      "learningSupport": "学习与学生支持",
+      "dataOps": "数据与运营",
+      "trustAdmin": "信任与管理",
+      "schoolOps": "学校运营",
+      "spedSupport": "SPED 与干预",
+      "insightsAdmin": "洞察与管理",
+      "today": "今天",
+      "spedWork": "IEP 审查与个案",
+      "contextAccount": "学校背景与账户"
+    },
+    "jump": {
+      "trigger": "跳转到…",
+      "dialogLabel": "跳转到页面",
+      "placeholder": "输入页面名称…",
+      "noMatches": "没有匹配的页面。"
     }
   },
   "mobile": {

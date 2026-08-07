@@ -71,6 +71,16 @@ export function mintCookie(role: Role, userId: string = SEEDED[role]): string {
   return `aivo_session=${sealSession({ userId, role })}`;
 }
 
+/**
+ * Cookie with an EXPLICIT tenant claim — the shape a real login mints. The
+ * redesigned customer-admin dashboard resolves its scope exclusively from
+ * the session's tenant claim, so dashboard-composition journeys mint this
+ * instead of the claimless chrome cookie.
+ */
+export function mintTenantCookie(role: Role, tenantId: string, userId: string = SEEDED[role]): string {
+  return `aivo_session=${sealSession({ userId, role, tenantId })}`;
+}
+
 /** Cookie header for an authenticated actor of `role`. */
 export function authHeaders(role: Role, userId?: string): Record<string, string> {
   return { Cookie: mintCookie(role, userId) };

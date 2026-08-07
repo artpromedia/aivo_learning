@@ -142,9 +142,9 @@ export async function registerDistrictSchoolAssignmentRoutes(app: FastifyInstanc
   // MINT — create a new active assignment. Step-up required. Verifies
   // that the school belongs to the caller's tenant (DISTRICT_ADMIN
   // can't grant access to another district's school) and that the
-  // target user belongs to the caller's tenant too. PLATFORM_ADMIN is
-  // already cross-tenant via the global district-scope hook's
-  // `?tenantId=` override.
+  // target user belongs to the caller's tenant too. There is no
+  // cross-tenant path: platform operators arrive only via audited
+  // impersonation already scoped to the customer tenant (P0-4).
   // ----------------------------------------------------------------
   app.post(
     "/api/district/school-assignments",

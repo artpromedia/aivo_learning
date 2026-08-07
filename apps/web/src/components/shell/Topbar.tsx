@@ -8,11 +8,16 @@ import { signOutAction } from "@/lib/auth/actions";
 import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { isCustomerAdminRole } from "@/lib/admin/access";
+import { AdminJumpPalette } from "./AdminJumpPalette";
 
 /**
  * The shared top bar: area label, role chip, language, and the authenticated
  * user's own avatar and name (initials generated from that name — never a
- * canned persona).
+ * canned persona). Customer-admin roles additionally get the "Jump to…"
+ * palette (SPEC §14) — role-filtered navigation ONLY; no learner/staff/global
+ * search is implied because no scoped search endpoint exists. There is no
+ * notifications bell for the same reason (no endpoint).
  */
 export async function Topbar({ user, areaLabel }: { user: User; areaLabel: string }) {
   const t = await getTranslations();
@@ -25,6 +30,7 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
         {roleLabel}
       </span>
       <div className="ms-auto flex items-center gap-2 sm:gap-3">
+        {isCustomerAdminRole(user.role) ? <AdminJumpPalette role={user.role} /> : null}
         <LanguageSwitcher variant="light" />
         <div className="hidden text-end sm:block">
           <div className="text-sm font-extrabold leading-tight text-ink">{user.name}</div>

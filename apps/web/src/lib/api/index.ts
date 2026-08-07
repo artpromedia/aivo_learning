@@ -2367,13 +2367,54 @@ export interface ImpersonationSessionRecord {
 // These are REAL, tenant-scoped aggregates — the backend pins a non-platform
 // admin to their own tenant, so the caller passes their OWN tenant/school id
 // (the BFF forwards the caller's identity token; a mismatched id is refused).
+/**
+ * Per-source read-state envelope (redesign P0-2 / SPEC §18-2) — each logical
+ * source on an overview payload reports its own outcome. Mirrors the shared
+ * @aivo/admin-contracts AdminReadState vocabulary (backend subset).
+ */
+export interface OverviewSourceEnvelope {
+  state: "ok" | "empty" | "partial" | "not_configured" | "permission_limited" | "unavailable";
+  /** When the service read the source — ISO 8601 UTC. */
+  readAt: string;
+  /** Backend data timestamp when one genuinely exists (e.g. last snapshot day). */
+  sourceAsOf?: string;
+  /** Named sub-sources that failed, for `partial`. */
+  missingSources?: string[];
+  reasonCode?: string;
+  retryable?: boolean;
+}
+
 export interface DistrictOverview {
   districtId: string;
-  districtName: string;
+  /** Null when the tenant read failed — the client renders a localized fallback. */
+  districtName: string | null;
+  /** Sponsor terminology adapts through orgKind; null when the tenant read failed. */
+  orgKind: "district" | "nonprofit" | "foundation" | null;
+  /** Contracted seat entitlement; null when unconfigured or the read failed. */
+  seatLimit: number | null;
   generatedAt: string;
   windowDays: number;
-  schools: { total: number; delta30d: number };
-  learners: { total: number; delta30d: number };
+  /** Per-source read states (P0-2): a failed source degrades one card, never the page. */
+  sources: Record<
+    | "organizationSummary"
+    | "schools"
+    | "learners"
+    | "seats"
+    | "participationTrend"
+    | "integrationHealth"
+    | "staffInvites"
+    | "branding"
+    | "districtSped"
+    | "auditActivity"
+    | "compliance"
+    | "learnersBySchool"
+    | "setupSignals"
+    | "rosterHealth",
+    OverviewSourceEnvelope
+  >;
+  /** Null when the schools source failed (never a fabricated zero). */
+  schools: { total: number; delta30d: number } | null;
+  learners: { total: number; delta30d: number } | null;
   pilots: {
     activeTotal: number;
     delta30d: number;
@@ -2385,52 +2426,86 @@ export interface DistrictOverview {
       leadSchool: string | null;
       extraSchools: number;
     }>;
+  } | null;
+  /**
+   * District compliance (P0-1): `not_configured` with a NULL score until the
+   * tenant-scoped evidence model ships. NEVER derived from AIVO's platform
+   * SOC-2 control register. The approved control model rides along so the
+   * methodology drawer can name what will be measured.
+   */
+  compliance: {
+    state: "not_configured";
+    score: number | null;
+    calculationVersion: string;
+    controlModel: string[];
+    includedControls: string[];
+    excludedControls: Array<{ id: string; reason: string }>;
+    weights: Record<string, number>;
+    missingEvidence: string[];
+    reasonCode: string;
+    remediationPath: string;
   };
-  compliance: { score: number; band: string };
   setupSignals: {
     schoolsCount: number;
     adminsCount: number;
     rosteringCount: number;
     brandingDone: boolean;
-  };
+  } | null;
+  /** Legacy zero-filled series — EMPTY when hasTrend is false (never an all-zero line). */
   trend: Array<{ day: string; mastery: number; onTrack: number; atRisk: number; needsSupport: number }>;
+  /** Honest per-day series: unobserved days carry NULL metrics (gaps, not zeros). */
+  trendDays: Array<{
+    day: string;
+    observed: boolean;
+    mastery: number | null;
+    onTrack: number | null;
+    atRisk: number | null;
+    needsSupport: number | null;
+  }> | null;
   hasTrend: boolean;
-  learnersBySchool: { total: number; slices: Array<{ schoolId: string; name: string; learners: number }> };
-  recentActivity: Array<{ id: string; title: string; icon: string; subtitle: string | null; createdAt: string }>;
-  schoolsNotRostered: number;
+  observedTrendDays: number;
+  learnersBySchool: {
+    total: number;
+    slices: Array<{
+      schoolId: string;
+      /** Null for the collapsed remainder slice (client localizes) or when the school name is unknown. */
+      name: string | null;
+      kind: "school" | "other";
+      schoolsInGroup?: number;
+      learners: number;
+    }>;
+  } | null;
+  recentActivity: Array<{
+    id: string;
+    /** Raw action code — the client localizes (server English `title` is a compat fallback). */
+    action: string;
+    title: string;
+    icon: string;
+    subtitle: string | null;
+    actorName: string | null;
+    createdAt: string;
+  }> | null;
+  schoolsNotRostered: number | null;
   /**
-   * District-wide SPED roll-up (SCHOOL-SPED-002 / Inc 33). Every value
-   * is a real count aggregated from the same tables that drive the
-   * school-level SPED workspace (Inc 25/26/31/32) — district admins
-   * see the same "due in the next ~4 months" boundary their SPED leads
-   * see. Absent / 0 when the district has no learners with the relevant
-   * records.
+   * District-wide SPED roll-up. Null when the SPED source read failed —
+   * rendered as `unavailable`, never zeros. schoolName is null (not
+   * "Unknown") when the schools relationship read failed.
    */
   spedSummary: {
     activeIepGoals: number;
     activeCaseloadAssignments: number;
     upcomingIepReviews: number;
     activeInterventions: number;
-    /** Mirrors the school-overview review window so the metrics align. */
     reviewWindowDays: number;
-    /**
-     * Per-school breakdown (SCHOOL-SPED-002 / Inc 34b). Same four
-     * metrics, GROUPed BY learners.school_id. Schools with zero SPED
-     * workload across ALL four metrics are excluded — they'd render
-     * as an all-zero row of noise. A school can appear in the parent
-     * `learnersBySchool` list but be absent here (no SPED workload).
-     * Sorted by `activeIepGoals` DESC, with `activeCaseloadAssignments`
-     * as the tiebreaker.
-     */
     bySchool: Array<{
       schoolId: string;
-      schoolName: string;
+      schoolName: string | null;
       activeIepGoals: number;
       activeCaseloadAssignments: number;
       upcomingIepReviews: number;
       activeInterventions: number;
     }>;
-  };
+  } | null;
 }
 
 export interface SchoolOverview {
@@ -2439,96 +2514,83 @@ export interface SchoolOverview {
   schoolName: string | null;
   generatedAt: string;
   windowDays: number;
-  counts: { learners: number; teachers: number; classes: number };
-  completionRate: number;
-  activeIepGoals: number;
-  newLearners30d: number;
-  newClasses30d: number;
-  supportBreakdown: Array<{ label: string; count: number }>;
-  termTrend: Array<{ day: string; completionRate: number }>;
+  /** Per-source read states (P0-2). */
+  sources: Record<
+    | "schoolSummary"
+    | "learners"
+    | "staff"
+    | "classes"
+    | "lessonActivity"
+    | "classHealth"
+    | "rosterHealth"
+    | "imports"
+    | "schoolIep"
+    | "caseload"
+    | "interventions"
+    | "consent",
+    OverviewSourceEnvelope
+  >;
+  counts: { learners: number | null; teachers: number | null; classes: number | null };
+  /**
+   * NULL when there is no lesson activity in the window or the read failed —
+   * "no observations" must never render as 0% (P0-3). A true observed zero
+   * (sessions exist, none completed) IS 0.
+   */
+  completionRate: number | null;
+  hasLessonActivity: boolean | null;
+  sessionsInWindow: number | null;
+  activeIepGoals: number | null;
+  /** Real unbounded window COUNTs for review-deadline KPIs (never from the capped list). */
+  iepWindows: {
+    activeIeps: number;
+    reviewsOverdue: number;
+    reviewsDue7: number;
+    reviewsDue30: number;
+    reviewsDue120: number;
+    windowDays: number;
+  } | null;
+  newLearners30d: number | null;
+  newClasses30d: number | null;
+  supportBreakdown: Array<{ label: string; count: number }> | null;
+  /** Honest per-day series: days with no sessions carry NULL (gaps, not zeros). */
+  termTrend: Array<{ day: string; completionRate: number | null; sessions: number }> | null;
   classes: Array<{
     id: string;
     name: string;
     grade: string | null;
     teacherName: string | null;
     learners: number;
+    /** Null for SPED_LEAD sessions (P1-2 narrowing) and when no gradebook data exists. */
     avgMastery: number | null;
     assignmentsDue: number;
     iepLearners: number;
     completionRate: number | null;
     status: "on_track" | "at_risk" | "needs_support" | "no_data";
-  }>;
-  rostering: { total: number; complete: number; unassigned: number };
-  recentImports: Array<{ jobId: string; status: string; total: number; errors: number; createdAt: string }>;
-  /**
-   * Upcoming IEP annual reviews for the school's active learners
-   * (SCHOOL-SPED-001 / Inc 26). Sorted earliest-first so overdue reviews
-   * land at the top of the SPED workspace. `daysUntilReview` is signed —
-   * negative values are overdue. Capped at 10 per request; the per-
-   * learner IEP view is the full list. Absent (or `[]`) when no learner
-   * in the school has a finalised IEP with a reviewDate set.
-   */
+  }> | null;
+  /** Null for SPED_LEAD sessions (principal console) and on read failure. */
+  rostering: { total: number; complete: number; unassigned: number } | null;
+  /** Null for SPED_LEAD sessions (principal console) and on read failure. */
+  recentImports: Array<{ jobId: string; status: string; total: number; errors: number; createdAt: string }> | null;
   upcomingIepReviews: Array<{
     learnerId: string;
     learnerName: string;
-    /** ISO-8601 timestamp from the iep_profiles.review_date column. */
     reviewDate: string;
     daysUntilReview: number;
     overdue: boolean;
-  }>;
-  /**
-   * SPED caseload rolled up by therapist (SCHOOL-SPED-002 / Inc 31).
-   * Derived from active `caseload_assignments` rows joined to users +
-   * learners. Sorted by `activeLearnerCount` descending so the heaviest
-   * caseloads land at the top of the SPED workspace. Capped at 10
-   * therapists; `sampleLearners` is the first 5 learners per therapist
-   * (preview only — the full per-therapist roster is a drill-down for
-   * a future increment). Absent (or `[]`) when no active caseload row
-   * exists in the school's tenant.
-   */
+  }> | null;
   caseloadByTherapist: Array<{
     therapistUserId: string;
     therapistName: string | null;
     therapistEmail: string | null;
     activeLearnerCount: number;
     sampleLearners: Array<{ id: string; name: string }>;
-  }>;
-  /**
-   * Truncation metadata for the caseload aggregate (SCHOOL-SPED-002 /
-   * Inc 40b). The per-therapist preview is computed over a bounded
-   * 200-row scan; when a school has more active assignments than that,
-   * `caseloadTruncated` is `true` and `caseloadTotalActive` carries the
-   * real total so the UI can render "showing top N of M (truncated)".
-   * For schools under the cap, `caseloadTruncated === false` and the
-   * top-N rollup IS the full set.
-   */
-  caseloadTotalActive: number;
-  caseloadTruncated: boolean;
-  /**
-   * SPED intervention monitoring (SCHOOL-SPED-002 / Inc 32). Active
-   * interventions for learners in the school's tenant, with a tier
-   * histogram (MTSS: 1 = universal, 2 = targeted, 3 = intensive) and
-   * the most-recent N as a preview list. Hard-limited at the backend
-   * to INTERVENTION_ROW_LIMIT (200) — schools exceeding the cap
-   * surface only the most-recent rows; the per-learner intervention
-   * detail page is a future drill-down. `activeTotal` is the count
-   * actually returned (bounded by the cap), not the unconstrained
-   * district-wide total.
-   */
+  }> | null;
+  /** Truthful truncation metadata: the rollup covers `caseloadScanned` of `caseloadTotalActive` rows. */
+  caseloadTotalActive: number | null;
+  caseloadScanned: number | null;
+  caseloadTruncated: boolean | null;
   interventionsSummary: {
-    /**
-     * Real unbounded count from the DB. The tier histogram below may
-     * cover fewer than this — see `inHistogram` + `truncated`.
-     */
     activeTotal: number;
-    /**
-     * Number of active intervention rows the `byTier` histogram and
-     * `recent` preview were computed from (bounded by the backend's
-     * INTERVENTION_ROW_LIMIT = 200). `activeTotal === inHistogram`
-     * means the histogram is the full picture; otherwise the tier
-     * mix is biased toward the most-recent rows and `truncated` is
-     * true.
-     */
     inHistogram: number;
     truncated: boolean;
     byTier: Array<{ tier: number; count: number }>;
@@ -2538,19 +2600,9 @@ export interface SchoolOverview {
       learnerName: string;
       type: string;
       tier: number;
-      /** ISO-8601 or null when the row had no start_date. */
       startDate: string | null;
     }>;
-  };
-  /**
-   * Parent acknowledgments / consent (SCHOOL-SPED-002 / Inc 34a). Active
-   * vs revoked tallies, a per-consent-type histogram, and the most-
-   * recent N records as a preview. Scoping path:
-   * `consent_records.child_id → users.id → learners.user_id →
-   * learners.tenant_id`. Backend hard-limits the scan to 200 rows so
-   * `activeTotal + revokedTotal` may be less than the schoolwide
-   * lifetime total; the page labels this honestly.
-   */
+  } | null;
   parentAcknowledgmentsSummary: {
     activeTotal: number;
     revokedTotal: number;
@@ -2563,12 +2615,12 @@ export interface SchoolOverview {
       learnerName: string;
       parentId: string;
       parentName: string | null;
+      /** Always null for SPED_LEAD sessions (P1-2 narrowing). */
       parentEmail: string | null;
       grantedAt: string;
-      /** ISO-8601 when revoked, null when still active. */
       revokedAt: string | null;
     }>;
-  };
+  } | null;
 }
 
 export const getDistrictOverview = (districtId: string) =>

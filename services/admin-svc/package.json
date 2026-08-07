@@ -10,11 +10,13 @@
     "test": "pnpm --filter @aivo/db run build && pnpm --filter @aivo/db run db:migrate && node --test --import tsx tests/*.test.ts"
   },
   "dependencies": {
+    "@aivo/admin-contracts": "workspace:*",
     "@aivo/audit-client": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/feature-flags": "workspace:*",
+    "@aivo/learner-import": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/scheduling": "workspace:*",
@@ -26,8 +28,7 @@
     "argon2": "^0.44.0",
     "drizzle-orm": "^0.44.2",
     "fastify": "^5.8.5",
-    "jose": "^6.0.11",
-    "@aivo/learner-import": "workspace:*"
+    "jose": "^6.0.11"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

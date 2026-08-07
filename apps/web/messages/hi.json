@@ -9709,7 +9709,8 @@
         "validate": "सत्यापित करें",
         "validating": "सत्यापित किया जा रहा है…",
         "validRows": "मान्य",
-        "warningRows": "चेतावनियां"
+        "warningRows": "चेतावनियां",
+        "metricCompletionNoActivity": "कोई लेसन गतिविधि नहीं"
       },
       "scopeName": "स्कूल कार्यक्षेत्र",
       "scopeNameSped": "स्कूल कार्यक्षेत्र · SPED",
@@ -10320,6 +10321,368 @@
         "updateAction": "बेसलाइन नीति संपादित करें",
         "archiveAction": "बेसलाइन नीति संग्रहित करें"
       }
+    },
+    "dashboard": {
+      "state": {
+        "live": "लाइव",
+        "empty": "अभी कोई डेटा नहीं",
+        "stale": "पुराना",
+        "partial": "आंशिक",
+        "estimated": "अनुमानित",
+        "notConfigured": "सेट अप नहीं",
+        "permissionLimited": "नीति द्वारा सीमित",
+        "unavailable": "अनुपलब्ध"
+      },
+      "freshness": {
+        "readAt": "{time} पर पढ़ा गया",
+        "sourceAge": "डेटा {age} पुराना",
+        "unit": {
+          "minute": "{value, plural, one {# मिनट} other {# मिनट}}",
+          "hour": "{value, plural, one {# घंटा} other {# घंटे}}",
+          "day": "{value, plural, one {# दिन} other {# दिन}}"
+        },
+        "missingSources": "गायब: {sources}"
+      },
+      "snapshot": {
+        "live": "लाइव",
+        "partial": "आंशिक",
+        "stale": "पुराना",
+        "unavailable": "अनुपलब्ध",
+        "reporting": "{total} में से {reporting} स्रोत",
+        "missingTitle": "रिपोर्ट न करने वाले स्रोत: {sources}"
+      },
+      "toolbar": {
+        "refresh": "रिफ़्रेश करें",
+        "refreshing": "स्रोत से दोबारा पढ़ा जा रहा है…",
+        "periodLabel": "ट्रेंड अवधि"
+      },
+      "period": {
+        "snapshot": "वर्तमान स्नैपशॉट",
+        "last30": "पिछले 30 दिन",
+        "last90": "पिछले 90 दिन",
+        "next120": "अगले 120 दिन",
+        "option": {
+          "7d": "7 दिन",
+          "30d": "30 दिन",
+          "90d": "90 दिन"
+        }
+      },
+      "header": {
+        "fallbackWorkspace": "आपका वर्कस्पेस",
+        "readOnly": "केवल पढ़ने के लिए"
+      },
+      "section": {
+        "kpis": "मुख्य आँकड़े",
+        "panels": "इनसाइट्स",
+        "managedPolicies": "आपके संगठन द्वारा प्रबंधित"
+      },
+      "severity": {
+        "critical": "गंभीर",
+        "warning": "चेतावनी",
+        "notice": "सूचना"
+      },
+      "scope": {
+        "organization": "संगठन",
+        "organizationDistrict": "डिस्ट्रिक्ट",
+        "school": "यह स्कूल",
+        "caseload": "आपका केसलोड"
+      },
+      "attention": {
+        "sectionLabel": "ध्यान देने की ज़रूरत",
+        "heading": "ध्यान देने की ज़रूरत",
+        "allClear": "किसी चीज़ पर ध्यान देने की ज़रूरत नहीं है।",
+        "allClearDetail": "सभी {total} स्रोत {time} UTC पर पढ़े गए।",
+        "sourceUnreadable": "{source} ने जवाब नहीं दिया",
+        "sourceNotConfigured": "यह स्रोत अभी सेट अप नहीं है — इसके आँकड़े रोके गए हैं, शून्य नहीं हैं।",
+        "sourceUnavailableImpact": "इसके आँकड़े अनुपलब्ध दिखते हैं — कभी शून्य नहीं। कंसोल से फिर से कोशिश करें।",
+        "iepOverdue": "{count, plural, one {# IEP समीक्षा अतिदेय है} other {# IEP समीक्षाएँ अतिदेय हैं}}",
+        "iepOverdueImpact": "क़ानूनी समीक्षा की समय-सीमाएँ बीत चुकी हैं — तुरंत शेड्यूल करें।",
+        "iepOverdueOldest": "सबसे पुरानी {days, plural, one {# दिन} other {# दिन}} पहले बीत गई — तुरंत शेड्यूल करें।",
+        "iepDueSoon": "{count, plural, one {# IEP समीक्षा 30 दिनों के भीतर देय है} other {# IEP समीक्षाएँ 30 दिनों के भीतर देय हैं}}",
+        "iepDue7": "{count, plural, one {# IEP समीक्षा 7 दिनों के भीतर देय है} other {# IEP समीक्षाएँ 7 दिनों के भीतर देय हैं}}",
+        "iepDueSoonImpact": "क़ानूनी समय-सीमा बीतने से पहले बैठकों की योजना बनाएँ।",
+        "notRostered": {
+          "schools": "{count, plural, one {# स्कूल में SIS रोस्टरिंग नहीं है} other {# स्कूलों में SIS रोस्टरिंग नहीं है}}",
+          "programs": "{count, plural, one {# प्रोग्राम में SIS रोस्टरिंग नहीं है} other {# प्रोग्रामों में SIS रोस्टरिंग नहीं है}}",
+          "partnerSites": "{count, plural, one {# पार्टनर साइट में SIS रोस्टरिंग नहीं है} other {# पार्टनर साइटों में SIS रोस्टरिंग नहीं है}}"
+        },
+        "notRosteredImpact": "इन साइटों के रोस्टर सिंक नहीं होते — लर्नर छूट सकते हैं।",
+        "seatUtilization": "सीट उपयोग अनुबंधित सीमा के {pct} पर",
+        "seatUtilizationImpact": "दर्ज सीमा: {threshold}%। नामांकन अवरुद्ध होने से पहले सीटों की योजना बनाएँ।",
+        "unassignedLearners": "{count, plural, one {# लर्नर किसी कक्षा में नहीं है} other {# लर्नर किसी कक्षा में नहीं हैं}}",
+        "unassignedLearnersImpact": "असाइन न किए गए लर्नर को कोई लेसन योजना या शिक्षक नहीं मिलता।",
+        "importFailed": "पिछला रोस्टर इंपोर्ट विफल रहा",
+        "importErrors": "{count, plural, one {पिछले रोस्टर इंपोर्ट में # त्रुटि थी} other {पिछले रोस्टर इंपोर्ट में # त्रुटियाँ थीं}}",
+        "importImpact": "जॉब {jobId} — सत्यापन रिपोर्ट के लिए इंपोर्ट कंसोल खोलें।",
+        "consentRevoked": "{count, plural, one {# सहमति रिकॉर्ड वापस लिया गया} other {# सहमति रिकॉर्ड वापस लिए गए}}",
+        "consentRevokedImpact": "सक्रिय सहमति दर्ज हुए बिना सेवाएँ आगे नहीं बढ़ सकतीं।"
+      },
+      "kpi": {
+        "enrolledLearners": "नामांकित लर्नर",
+        "active": {
+          "schools": "सक्रिय स्कूल",
+          "programs": "सक्रिय प्रोग्राम",
+          "partnerSites": "सक्रिय पार्टनर साइटें"
+        },
+        "seatUtilization": "सीट उपयोग",
+        "iepReviewsDue": "देय IEP समीक्षाएँ",
+        "iepReviewsOverdueCaption": "{overdue, plural, =0 {कोई अतिदेय नहीं} one {# अतिदेय} other {# अतिदेय}}",
+        "rosterHealth": "रोस्टर और सिंक स्थिति",
+        "rosterHealthCaption": {
+          "schools": "सक्रिय SIS कनेक्शन वाले स्कूल",
+          "programs": "सक्रिय SIS कनेक्शन वाले प्रोग्राम",
+          "partnerSites": "सक्रिय SIS कनेक्शन वाली पार्टनर साइटें"
+        },
+        "compliance": "अनुपालन साक्ष्य",
+        "activeLearners": "सक्रिय लर्नर",
+        "staff": "स्टाफ",
+        "classes": "कक्षाएँ",
+        "lessonCompletion": "लेसन पूर्णता",
+        "completionCaption": "{sessions, plural, one {इस अवधि में # सत्र} other {इस अवधि में # सत्र}}",
+        "unassignedLearners": "कक्षा में नहीं जुड़े लर्नर",
+        "activeIeps": "सक्रिय IEP",
+        "overdueReviews": "अतिदेय समीक्षाएँ",
+        "due7": "7 दिनों के भीतर देय",
+        "due30": "30 दिनों के भीतर देय",
+        "activeCaseload": "सक्रिय केसलोड",
+        "caseloadCaption": "{therapists, plural, one {# थेरेपिस्ट के पास} other {# थेरेपिस्टों के पास}}",
+        "activeInterventions": "सक्रिय हस्तक्षेप"
+      },
+      "methodology": {
+        "disclosureLabel": "यह आँकड़ा कैसे निकाला जाता है",
+        "seatUtilization": "नामांकित लर्नर को आपके संगठन रिकॉर्ड की अनुबंधित सीट सीमा से भाग देकर।",
+        "iepReviews": "समीक्षा तिथि वाले अंतिम IEP प्रोफ़ाइलों से गिनती, असीमित डेटाबेस काउंट के साथ — कभी भी सीमित प्रीव्यू सूची नहीं।",
+        "rosterHealth": "ऐसे स्कूल जिनका इंटीग्रेशन कनेक्शन अधिकृत, सक्रिय या सिंकिंग स्थिति में है, स्कूल id से मिलान।",
+        "complianceNotConfigured": "संगठन-स्तर का अनुपालन साक्ष्य अभी सेट अप नहीं है। कोई स्कोर नहीं निकाला जाता — इसमें कभी भी AIVO के अपने प्लेटफ़ॉर्म नियंत्रण इस्तेमाल नहीं होते।",
+        "lessonCompletion": "पूर्ण हुए लेसन सत्रों को अवधि में शुरू हुए सभी सत्रों से भाग देकर। सत्र न होने पर कोई प्रतिशत नहीं — कभी 0% नहीं।",
+        "rostering": "कम से कम एक कक्षा में असाइन किए गए लर्नर बनाम पूरा रोस्टर।",
+        "classHealth": "कक्षा की स्थिति उसके सबसे मज़बूत उपलब्ध संकेत से: ग्रेडबुक की औसत निपुणता, फिर लेसन पूर्णता।",
+        "participationTrend": "लर्नर निपुणता और सही-राह हिस्सेदारी का दैनिक संगठन स्नैपशॉट। बिना स्नैपशॉट वाले दिन रिक्त हैं, शून्य नहीं।",
+        "spedRollup": "प्रत्येक साइट पर सक्रिय IEP लक्ष्यों, केसलोड असाइनमेंट, आगामी समीक्षाओं और हस्तक्षेपों की गिनती।",
+        "caseload": "सक्रिय थेरेपिस्ट–लर्नर असाइनमेंट। सीमित प्रीव्यू; पूरा पेजिनेटेड रोस्टर केसलोड कंसोल में है।"
+      },
+      "panel": {
+        "participationTrend": "भागीदारी ट्रेंड",
+        "learnersBy": {
+          "schools": "स्कूल के अनुसार लर्नर",
+          "programs": "प्रोग्राम के अनुसार लर्नर",
+          "partnerSites": "पार्टनर साइट के अनुसार लर्नर"
+        },
+        "spedBy": {
+          "schools": "स्कूल के अनुसार IEP समीक्षाएँ",
+          "programs": "प्रोग्राम के अनुसार IEP समीक्षाएँ",
+          "partnerSites": "पार्टनर साइट के अनुसार IEP समीक्षाएँ"
+        },
+        "completionTrend": "लेसन पूर्णता ट्रेंड",
+        "classHealth": "कक्षा स्वास्थ्य वितरण",
+        "rosterHealth": "रोस्टर स्वास्थ्य",
+        "reviewDistribution": "समीक्षा समय-सीमा वितरण",
+        "caseloadByTherapist": "थेरेपिस्ट के अनुसार केसलोड",
+        "interventionsByTier": "स्तर के अनुसार हस्तक्षेप"
+      },
+      "unit": {
+        "percentOfLearners": "% लर्नर",
+        "learners": "लर्नर",
+        "iepReviews": "IEP समीक्षाएँ",
+        "percentCompleted": "% पूर्ण",
+        "classes": "कक्षाएँ",
+        "reviews": "समीक्षाएँ",
+        "interventions": "हस्तक्षेप"
+      },
+      "series": {
+        "onTrack": "सही राह पर",
+        "mastery": "निपुणता",
+        "completion": "पूर्णता"
+      },
+      "insight": {
+        "participationTrend": "इस अवधि में {days, plural, one {# दिन देखा गया} other {# दिन देखे गए}}; बिना डेटा वाले दिन रिक्त दिखते हैं।",
+        "noObservations": "इस अवधि में कोई अवलोकन नहीं।",
+        "learnersBySchool": "{school} में सबसे अधिक नामांकन है — {count, plural, one {# लर्नर} other {# लर्नर}}।",
+        "noEnrollmentYet": "अभी कोई लर्नर नामांकित नहीं है।",
+        "spedRollup": "पूरे संगठन में {reviews, plural, one {# समीक्षा देय} other {# समीक्षाएँ देय}}; {caseload} सक्रिय केसलोड असाइनमेंट।",
+        "completionTrend": "पिछले 30 दिनों में {sessions, plural, one {# सत्र} other {# सत्र}}; बिना सत्र वाले दिन रिक्त दिखते हैं।",
+        "noLessonActivity": "इस अवधि में कोई लेसन गतिविधि नहीं।",
+        "classesNeedSupport": "{count, plural, one {# कक्षा को} other {# कक्षाओं को}} अभी सहायता चाहिए।",
+        "classesHealthy": "कोई कक्षा सहायता सीमा से नीचे नहीं है।",
+        "unassigned": "{count, plural, one {# लर्नर किसी कक्षा में नहीं है} other {# लर्नर किसी कक्षा में नहीं हैं}}।",
+        "allRostered": "हर लर्नर किसी कक्षा में असाइन है।",
+        "reviewsOverdue": "{count, plural, one {# समीक्षा क़ानूनी समय-सीमा पार कर चुकी है} other {# समीक्षाएँ क़ानूनी समय-सीमा पार कर चुकी हैं}}।",
+        "reviewsOnTrack": "किसी समीक्षा ने समय-सीमा पार नहीं की है।",
+        "caseload": "{therapists, plural, one {# थेरेपिस्ट} other {# थेरेपिस्टों}} में से शीर्ष {shown} दिखाए गए · {total} सक्रिय असाइनमेंट।",
+        "caseloadTruncated": "{therapists, plural, one {# थेरेपिस्ट} other {# थेरेपिस्टों}} में से शीर्ष {shown} दिखाए गए — एकत्रीकरण सीमित है; पूरा पेजिनेटेड रोस्टर केसलोड कंसोल में है ({total} सक्रिय असाइनमेंट)।",
+        "caseloadNoTotal": "{therapists, plural, one {# थेरेपिस्ट} other {# थेरेपिस्टों}} में से शीर्ष {shown} दिखाए गए — असीमित कुल पढ़ा नहीं जा सका।",
+        "interventions": "{total, plural, one {# सक्रिय हस्तक्षेप} other {# सक्रिय हस्तक्षेप}}।",
+        "interventionsTruncated": "स्तर मिश्रण {total} सक्रिय हस्तक्षेपों में से सबसे हाल के {inHistogram} को कवर करता है — बाकी के लिए कंसोल देखें।",
+        "notReadable": "जब तक इस स्रोत को पढ़ा नहीं जा सकता, मान रोक दिए जाते हैं।"
+      },
+      "label": {
+        "otherSchools": "{count, plural, one {अन्य (# स्कूल)} other {अन्य (# स्कूल)}}",
+        "unnamedSchool": "नाम उपलब्ध नहीं",
+        "unnamedTherapist": "नाम उपलब्ध नहीं",
+        "noData": "कोई डेटा नहीं",
+        "inClasses": "कक्षाओं में",
+        "unassigned": "असाइन नहीं",
+        "overdue": "अतिदेय",
+        "due7": "देय ≤ 7 दिन",
+        "due8to30": "देय 8–30 दिन",
+        "due31to120": "देय 31–120 दिन",
+        "tier": "स्तर {tier}"
+      },
+      "queue": {
+        "title": {
+          "schools": "ध्यान चाहने वाले स्कूल",
+          "programs": "ध्यान चाहने वाले प्रोग्राम",
+          "partnerSites": "ध्यान चाहने वाली पार्टनर साइटें"
+        },
+        "titleSchool": "ध्यान चाहने वाले लर्नर और कक्षाएँ",
+        "titleSped": "आज की SPED प्राथमिकताएँ",
+        "col": {
+          "school": "स्कूल",
+          "program": "प्रोग्राम",
+          "partnerSite": "पार्टनर साइट",
+          "iepReviews": "IEP समीक्षाएँ",
+          "caseload": "केसलोड",
+          "interventions": "हस्तक्षेप",
+          "learnerOrClass": "लर्नर / कक्षा",
+          "issue": "समस्या",
+          "detail": "विवरण",
+          "learner": "लर्नर",
+          "obligation": "दायित्व",
+          "due": "देय"
+        },
+        "cell": {
+          "reviewOverdue": "{days, plural, one {# दिन अतिदेय} other {# दिन अतिदेय}}",
+          "reviewDue": "{days, plural, one {# दिन में देय} other {# दिनों में देय}}",
+          "obligationIep": "वार्षिक IEP समीक्षा",
+          "classNeedsSupport": "सहायता चाहिए",
+          "noTeacher": "कोई शिक्षक असाइन नहीं",
+          "learnersAffected": "{count, plural, one {# लर्नर} other {# लर्नर}}"
+        },
+        "showing": "{total} में से {shown} दिखा रहे हैं",
+        "aggregationPartial": "एकत्रीकरण सीमित है",
+        "emptyDistrict": "अभी किसी साइट को ध्यान की ज़रूरत नहीं है।",
+        "emptySchool": "अभी किसी लर्नर या कक्षा को ध्यान की ज़रूरत नहीं है।",
+        "emptySped": "अभी कोई SPED दायित्व देय नहीं है।"
+      },
+      "activity": {
+        "heading": "हाल की गतिविधि (ऑडिट की गई)",
+        "openLog": "गतिविधि लॉग खोलें",
+        "unavailable": "गतिविधि स्रोत ने जवाब नहीं दिया — अनुपलब्ध, खाली नहीं।",
+        "empty": "इस रीड में कोई ऑडिट की गई कार्रवाई नहीं।",
+        "action": {
+          "sis_sync_completed": "SIS सिंक पूरा हुआ",
+          "admin_invited": "प्रशासक आमंत्रित",
+          "report_generated": "रिपोर्ट जनरेट हुई",
+          "compliance_check_passed": "अनुपालन जाँच पास",
+          "school_created": "स्कूल जोड़ा गया",
+          "branding_updated": "ब्रांडिंग अपडेट हुई"
+        }
+      },
+      "signals": {
+        "heading": "और संकेत"
+      },
+      "signal": {
+        "activePilots": "सक्रिय पायलट",
+        "adminInvites": "खुले प्रशासक आमंत्रण",
+        "activeInterventions": "सक्रिय हस्तक्षेप",
+        "observedTrendDays": "देखे गए ट्रेंड दिन",
+        "consentActive": "सक्रिय सहमति रिकॉर्ड",
+        "consentRevoked": "वापस लिए गए सहमति रिकॉर्ड",
+        "classesWithIeps": "IEP लर्नर वाली कक्षाएँ",
+        "activeIepGoals": "सक्रिय IEP लक्ष्य",
+        "newClasses30d": "नई कक्षाएँ (30 दिन)",
+        "support": {
+          "standard": "मानक सहायता",
+          "supported": "सहायता प्राप्त",
+          "low-verbal": "कम मौखिक",
+          "non-verbal": "अमौखिक",
+          "pre-symbolic": "प्रतीक-पूर्व"
+        }
+      },
+      "action": {
+        "inviteAdmin": "प्रशासक आमंत्रित करें",
+        "reportsExports": "रिपोर्ट और एक्सपोर्ट",
+        "importRoster": "रोस्टर इंपोर्ट करें",
+        "manageClasses": "कक्षाएँ प्रबंधित करें",
+        "openReviews": "IEP समीक्षाएँ",
+        "openCaseload": "केसलोड",
+        "provisionLearner": "लर्नर प्रोविज़न करें"
+      },
+      "panelState": {
+        "permissionLimited": "आपकी भूमिका में यह डेटा शामिल नहीं है। मान रोके गए हैं — शून्य नहीं।",
+        "notConfigured": "यह स्रोत अभी सेट अप नहीं है। मान रोके गए हैं — शून्य नहीं।",
+        "unavailable": "इस स्रोत ने जवाब नहीं दिया। मान रोके गए हैं — शून्य नहीं।",
+        "empty": "इस अवधि में अभी कोई अवलोकन नहीं।"
+      },
+      "chart": {
+        "viewAsTable": "तालिका के रूप में देखें",
+        "noObservation": "कोई अवलोकन नहीं",
+        "share": "हिस्सा"
+      },
+      "managed": {
+        "byOrg": "{organization} द्वारा प्रबंधित",
+        "version": "नीति संस्करण {version}",
+        "asOf": "{date} तक",
+        "inheritedValue": "विरासत में मिली सेटिंग:",
+        "cannotChangeHere": "यह सेटिंग आपके संगठन से विरासत में मिली है और यहाँ बदली नहीं जा सकती।",
+        "whereManaged": "यह कहाँ प्रबंधित होती है",
+        "contactAdmin": "विरासत में मिली सेटिंग के बारे में सवाल? अपने संगठन प्रशासक से संपर्क करें।"
+      },
+      "compliance": {
+        "drawerTitle": "अनुपालन पद्धति",
+        "notConfiguredExplainer": "संगठन-स्तर का अनुपालन साक्ष्य अभी सेट अप नहीं है, इसलिए कोई स्कोर नहीं निकाला जाता। साक्ष्य आने पर स्कोर नीचे दिए नियंत्रणों का भारित माप होगा — यह कभी भी AIVO के अपने प्लेटफ़ॉर्म प्रमाणन का उपयोग नहीं करता।",
+        "calculationVersion": "गणना संस्करण: {version}",
+        "controlModelHeading": "संगठन मॉडल के नियंत्रण",
+        "missingEvidence": "साक्ष्य आवश्यक",
+        "evidencePresent": "साक्ष्य दर्ज",
+        "excludedHeading": "बाहर रखे गए नियंत्रण",
+        "setUpEvidence": "अनुपालन साक्ष्य सेट अप करें",
+        "control": {
+          "dpa-status": "डेटा प्रोसेसिंग समझौता",
+          "ferpa-agreement": "FERPA समझौता",
+          "coppa-consent": "COPPA सहमति स्थिति",
+          "staff-access-reviews": "स्टाफ पहुँच समीक्षाएँ",
+          "sso-enforcement": "SSO प्रवर्तन",
+          "mfa-adoption": "MFA अपनाना",
+          "dormant-accounts": "निष्क्रिय खातों की सफ़ाई",
+          "data-residency": "डेटा निवास",
+          "export-hygiene": "एक्सपोर्ट स्वच्छता",
+          "iep-timeliness": "IEP समीक्षा समयबद्धता",
+          "required-notices": "आवश्यक सूचनाएँ",
+          "staff-training": "स्टाफ प्रशिक्षण",
+          "policy-exceptions": "नीति अपवाद",
+          "retention-configured": "प्रतिधारण कॉन्फ़िगरेशन",
+          "roster-accuracy": "रोस्टर सटीकता",
+          "consent-coverage": "सहमति कवरेज"
+        }
+      },
+      "scopeSwitcher": {
+        "label": "वर्कस्पेस बदलें"
+      },
+      "noTenant": {
+        "title": "आपका वर्कस्पेस किसी संगठन से जुड़ा नहीं है",
+        "body": "आपके प्रशासक खाते में कोई संगठन संदर्भ नहीं है, इसलिए कोई डेटा नहीं पढ़ा जा सकता। दोबारा साइन इन करें — अगर यह बना रहे, तो अपने संगठन प्रशासक से संपर्क करें।",
+        "cta": "दोबारा साइन इन करें"
+      }
+    },
+    "navGroups": {
+      "commandCenter": "कमांड सेंटर",
+      "orgPeople": "संगठन और लोग",
+      "learningSupport": "लर्निंग और छात्र सहायता",
+      "dataOps": "डेटा और संचालन",
+      "trustAdmin": "ट्रस्ट और प्रशासन",
+      "schoolOps": "स्कूल संचालन",
+      "spedSupport": "SPED और हस्तक्षेप",
+      "insightsAdmin": "इनसाइट्स और प्रशासन",
+      "today": "आज",
+      "spedWork": "IEP समीक्षाएँ और केसलोड",
+      "contextAccount": "स्कूल संदर्भ और खाता"
+    },
+    "jump": {
+      "trigger": "पेज पर जाएँ…",
+      "dialogLabel": "किसी पेज पर जाएँ",
+      "placeholder": "पेज का नाम लिखें…",
+      "noMatches": "कोई पेज मेल नहीं खाता।"
     }
   },
   "mobile": {

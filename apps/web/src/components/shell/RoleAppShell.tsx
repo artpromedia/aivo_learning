@@ -33,7 +33,7 @@ export async function RoleAppShell({ navGroup, user, areaLabel, children }: Role
           user={{ name: user.name, email: user.email, role: user.role, avatarUrl: user.avatarUrl }}
         />
       ) : (
-        <AdminResponsiveNav navGroup={navGroup} role={user.role} />
+        <AdminResponsiveNav navGroup={navGroup} role={user.role} orgId={user.tenantId ?? null} />
       )}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <Topbar user={user} areaLabel={areaLabel} />

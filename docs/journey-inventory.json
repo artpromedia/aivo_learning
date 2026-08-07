@@ -17,11 +17,11 @@
       "teacher": 16,
       "therapist": 11
     },
-    "controls": 582,
-    "serviceWired": 388,
-    "nextLocal": 194,
+    "controls": 571,
+    "serviceWired": 383,
+    "nextLocal": 188,
     "unwired": 0,
-    "auditedNextLocalHandlers": 29
+    "auditedNextLocalHandlers": 27
   },
   "routes": [
     {
@@ -75,57 +75,7 @@
       "route": "/admin",
       "file": "apps/web/src/app/admin/page.tsx",
       "persona": "org_admin",
-      "controls": [
-        {
-          "name": "connectIntegration",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/integrations/${encodeURIComponent(id)}/connect",
-          "auditWired": false
-        },
-        {
-          "name": "getDistrictIepSummary",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/iep/district/summary",
-          "auditWired": false
-        },
-        {
-          "name": "getDistrictOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getMyWorkspaces",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/auth/memberships",
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "runRosterSync",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/integrations/${encodeURIComponent(id)}/sync",
-          "auditWired": false
-        },
-        {
-          "name": "switchWorkspace",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/auth/switch-workspace",
-          "auditWired": true
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/admin/compliance/residency",
@@ -604,36 +554,7 @@
       "route": "/admin/district/overview",
       "file": "apps/web/src/app/admin/district/overview/page.tsx",
       "persona": "district_admin",
-      "controls": [
-        {
-          "name": "getDistrictIepSummary",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/iep/district/summary",
-          "auditWired": false
-        },
-        {
-          "name": "getDistrictOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getMyWorkspaces",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/auth/memberships",
-          "auditWired": null
-        },
-        {
-          "name": "switchWorkspace",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/auth/switch-workspace",
-          "auditWired": true
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/admin/district/provisioning",

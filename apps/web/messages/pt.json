@@ -9709,7 +9709,8 @@
         "validate": "Validar",
         "validating": "Validando…",
         "validRows": "Válidas",
-        "warningRows": "Avisos"
+        "warningRows": "Avisos",
+        "metricCompletionNoActivity": "Sem atividade de lições"
       },
       "scopeName": "Espaço de trabalho da escola",
       "scopeNameSped": "Espaço de trabalho da escola · SPED",
@@ -10320,6 +10321,368 @@
         "updateAction": "Editar política de avaliação inicial",
         "archiveAction": "Arquivar política de avaliação inicial"
       }
+    },
+    "dashboard": {
+      "state": {
+        "live": "Ao vivo",
+        "empty": "Ainda sem dados",
+        "stale": "Desatualizado",
+        "partial": "Parcial",
+        "estimated": "Estimado",
+        "notConfigured": "Não configurado",
+        "permissionLimited": "Limitado por política",
+        "unavailable": "Indisponível"
+      },
+      "freshness": {
+        "readAt": "lido às {time}",
+        "sourceAge": "dados de {age} atrás",
+        "unit": {
+          "minute": "{value, plural, one {# minuto} other {# minutos}}",
+          "hour": "{value, plural, one {# hora} other {# horas}}",
+          "day": "{value, plural, one {# dia} other {# dias}}"
+        },
+        "missingSources": "faltando: {sources}"
+      },
+      "snapshot": {
+        "live": "Ao vivo",
+        "partial": "Parcial",
+        "stale": "Desatualizado",
+        "unavailable": "Indisponível",
+        "reporting": "{reporting} de {total} fontes",
+        "missingTitle": "Fontes sem reportar: {sources}"
+      },
+      "toolbar": {
+        "refresh": "Atualizar",
+        "refreshing": "Relendo da fonte…",
+        "periodLabel": "Período da tendência"
+      },
+      "period": {
+        "snapshot": "Retrato atual",
+        "last30": "Últimos 30 dias",
+        "last90": "Últimos 90 dias",
+        "next120": "Próximos 120 dias",
+        "option": {
+          "7d": "7 dias",
+          "30d": "30 dias",
+          "90d": "90 dias"
+        }
+      },
+      "header": {
+        "fallbackWorkspace": "Seu espaço de trabalho",
+        "readOnly": "Somente leitura"
+      },
+      "section": {
+        "kpis": "Números-chave",
+        "panels": "Análises",
+        "managedPolicies": "Gerenciado pela sua organização"
+      },
+      "severity": {
+        "critical": "Crítico",
+        "warning": "Alerta",
+        "notice": "Aviso"
+      },
+      "scope": {
+        "organization": "Organização",
+        "organizationDistrict": "Distrito",
+        "school": "Esta escola",
+        "caseload": "Seus casos"
+      },
+      "attention": {
+        "sectionLabel": "Requer atenção",
+        "heading": "Requer atenção",
+        "allClear": "Nada requer atenção.",
+        "allClearDetail": "Todas as {total} fontes foram lidas às {time} UTC.",
+        "sourceUnreadable": "{source} não respondeu",
+        "sourceNotConfigured": "Esta fonte ainda não está configurada — os números ficam retidos, não são zero.",
+        "sourceUnavailableImpact": "Os números aparecem como indisponíveis — nunca como zero. Tente novamente pelo console.",
+        "iepOverdue": "{count, plural, one {# revisão de IEP está atrasada} other {# revisões de IEP estão atrasadas}}",
+        "iepOverdueImpact": "Os prazos legais de revisão expiraram — agende imediatamente.",
+        "iepOverdueOldest": "A mais antiga venceu há {days, plural, one {# dia} other {# dias}} — agende imediatamente.",
+        "iepDueSoon": "{count, plural, one {# revisão de IEP vence em até 30 dias} other {# revisões de IEP vencem em até 30 dias}}",
+        "iepDue7": "{count, plural, one {# revisão de IEP vence em até 7 dias} other {# revisões de IEP vencem em até 7 dias}}",
+        "iepDueSoonImpact": "Planeje as reuniões antes que o prazo legal expire.",
+        "notRostered": {
+          "schools": "{count, plural, one {# escola não tem listas do SIS} other {# escolas não têm listas do SIS}}",
+          "programs": "{count, plural, one {# programa não tem listas do SIS} other {# programas não têm listas do SIS}}",
+          "partnerSites": "{count, plural, one {# unidade parceira não tem listas do SIS} other {# unidades parceiras não têm listas do SIS}}"
+        },
+        "notRosteredImpact": "As listas dessas unidades não sincronizam — alunos podem estar faltando.",
+        "seatUtilization": "Uso de vagas em {pct} do contratado",
+        "seatUtilizationImpact": "Limite documentado: {threshold}%. Planeje vagas antes que a matrícula seja bloqueada.",
+        "unassignedLearners": "{count, plural, one {# aluno não está em nenhuma turma} other {# alunos não estão em nenhuma turma}}",
+        "unassignedLearnersImpact": "Alunos sem turma não recebem plano de lições nem professor.",
+        "importFailed": "A última importação de listas falhou",
+        "importErrors": "{count, plural, one {A última importação de listas teve # erro} other {A última importação de listas teve # erros}}",
+        "importImpact": "Tarefa {jobId} — abra o console de importação para ver o relatório de validação.",
+        "consentRevoked": "{count, plural, one {# registro de consentimento foi revogado} other {# registros de consentimento foram revogados}}",
+        "consentRevokedImpact": "Os serviços não podem prosseguir sem um consentimento ativo registrado."
+      },
+      "kpi": {
+        "enrolledLearners": "Alunos matriculados",
+        "active": {
+          "schools": "Escolas ativas",
+          "programs": "Programas ativos",
+          "partnerSites": "Unidades parceiras ativas"
+        },
+        "seatUtilization": "Uso de vagas",
+        "iepReviewsDue": "Revisões de IEP a vencer",
+        "iepReviewsOverdueCaption": "{overdue, plural, =0 {nenhuma atrasada} one {# atrasada} other {# atrasadas}}",
+        "rosterHealth": "Saúde das listas e sincronização",
+        "rosterHealthCaption": {
+          "schools": "escolas com conexão SIS ativa",
+          "programs": "programas com conexão SIS ativa",
+          "partnerSites": "unidades parceiras com conexão SIS ativa"
+        },
+        "compliance": "Evidências de conformidade",
+        "activeLearners": "Alunos ativos",
+        "staff": "Equipe",
+        "classes": "Turmas",
+        "lessonCompletion": "Conclusão de lições",
+        "completionCaption": "{sessions, plural, one {# sessão neste período} other {# sessões neste período}}",
+        "unassignedLearners": "Alunos sem turma",
+        "activeIeps": "IEPs ativos",
+        "overdueReviews": "Revisões atrasadas",
+        "due7": "Vencem em até 7 dias",
+        "due30": "Vencem em até 30 dias",
+        "activeCaseload": "Casos ativos",
+        "caseloadCaption": "{therapists, plural, one {com # terapeuta} other {com # terapeutas}}",
+        "activeInterventions": "Intervenções ativas"
+      },
+      "methodology": {
+        "disclosureLabel": "Como este número é calculado",
+        "seatUtilization": "Alunos matriculados divididos pelas vagas contratadas no cadastro da sua organização.",
+        "iepReviews": "Contadas a partir de perfis de IEP finalizados com data de revisão, usando contagens de banco sem limite — nunca uma prévia truncada.",
+        "rosterHealth": "Escolas com conexão de integração em estado autorizado, ativo ou sincronizando, associadas pelo id da escola.",
+        "complianceNotConfigured": "As evidências de conformidade no escopo da organização ainda não foram configuradas. Nenhuma pontuação é calculada — isso nunca usa os controles da própria plataforma AIVO.",
+        "lessonCompletion": "Sessões de lição concluídas divididas por todas as sessões iniciadas na janela. Sem sessões não há porcentagem — nunca 0%.",
+        "rostering": "Alunos atribuídos a pelo menos uma turma em relação à lista completa.",
+        "classHealth": "Status da turma a partir do sinal mais forte disponível: domínio médio no diário de notas e, depois, conclusão de lições.",
+        "participationTrend": "Retrato diário da organização com o domínio dos alunos e a parcela no caminho certo. Dias sem retrato são lacunas, não zeros.",
+        "spedRollup": "Contagens por unidade de metas de IEP ativas, atribuições de casos, próximas revisões e intervenções.",
+        "caseload": "Atribuições ativas terapeuta–aluno. Prévia limitada; o console de casos tem a lista completa paginada."
+      },
+      "panel": {
+        "participationTrend": "Tendência de participação",
+        "learnersBy": {
+          "schools": "Alunos por escola",
+          "programs": "Alunos por programa",
+          "partnerSites": "Alunos por unidade parceira"
+        },
+        "spedBy": {
+          "schools": "Revisões de IEP por escola",
+          "programs": "Revisões de IEP por programa",
+          "partnerSites": "Revisões de IEP por unidade parceira"
+        },
+        "completionTrend": "Tendência de conclusão de lições",
+        "classHealth": "Distribuição da saúde das turmas",
+        "rosterHealth": "Saúde das listas",
+        "reviewDistribution": "Distribuição dos prazos de revisão",
+        "caseloadByTherapist": "Casos por terapeuta",
+        "interventionsByTier": "Intervenções por nível"
+      },
+      "unit": {
+        "percentOfLearners": "% de alunos",
+        "learners": "alunos",
+        "iepReviews": "revisões de IEP",
+        "percentCompleted": "% concluído",
+        "classes": "turmas",
+        "reviews": "revisões",
+        "interventions": "intervenções"
+      },
+      "series": {
+        "onTrack": "No caminho certo",
+        "mastery": "Domínio",
+        "completion": "Conclusão"
+      },
+      "insight": {
+        "participationTrend": "{days, plural, one {# dia observado} other {# dias observados}} nesta janela; dias não observados aparecem como lacunas.",
+        "noObservations": "Nenhuma observação neste período.",
+        "learnersBySchool": "{school} tem a maior matrícula, com {count, plural, one {# aluno} other {# alunos}}.",
+        "noEnrollmentYet": "Ainda não há alunos matriculados.",
+        "spedRollup": "{reviews, plural, one {# revisão a vencer} other {# revisões a vencer}} em toda a organização; {caseload} atribuições de casos ativas.",
+        "completionTrend": "{sessions, plural, one {# sessão} other {# sessões}} nos últimos 30 dias; dias sem sessões aparecem como lacunas.",
+        "noLessonActivity": "Sem atividade de lições neste período.",
+        "classesNeedSupport": "{count, plural, one {# turma precisa} other {# turmas precisam}} de apoio agora.",
+        "classesHealthy": "Nenhuma turma está abaixo do limite de apoio.",
+        "unassigned": "{count, plural, one {# aluno não está} other {# alunos não estão}} em nenhuma turma.",
+        "allRostered": "Todos os alunos estão atribuídos a uma turma.",
+        "reviewsOverdue": "{count, plural, one {# revisão passou} other {# revisões passaram}} do prazo legal.",
+        "reviewsOnTrack": "Nenhuma revisão passou do prazo.",
+        "caseload": "Mostrando os {shown} primeiros de {therapists, plural, one {# terapeuta} other {# terapeutas}} · {total} atribuições ativas.",
+        "caseloadTruncated": "Mostrando os {shown} primeiros de {therapists, plural, one {# terapeuta} other {# terapeutas}} — a agregação é limitada; a lista completa paginada está no console de casos ({total} atribuições ativas).",
+        "caseloadNoTotal": "Mostrando os {shown} primeiros de {therapists, plural, one {# terapeuta} other {# terapeutas}} — não foi possível ler o total sem limite.",
+        "interventions": "{total, plural, one {# intervenção ativa} other {# intervenções ativas}}.",
+        "interventionsTruncated": "A distribuição por nível cobre as {inHistogram} intervenções ativas mais recentes de {total} — veja o console para as demais.",
+        "notReadable": "Os valores ficam retidos até que esta fonte possa ser lida."
+      },
+      "label": {
+        "otherSchools": "{count, plural, one {Outras (# escola)} other {Outras (# escolas)}}",
+        "unnamedSchool": "Nome indisponível",
+        "unnamedTherapist": "Nome indisponível",
+        "noData": "Sem dados",
+        "inClasses": "Em turmas",
+        "unassigned": "Sem turma",
+        "overdue": "Atrasadas",
+        "due7": "Vencem em ≤ 7 dias",
+        "due8to30": "Vencem em 8–30 dias",
+        "due31to120": "Vencem em 31–120 dias",
+        "tier": "Nível {tier}"
+      },
+      "queue": {
+        "title": {
+          "schools": "Escolas que exigem atenção",
+          "programs": "Programas que exigem atenção",
+          "partnerSites": "Unidades parceiras que exigem atenção"
+        },
+        "titleSchool": "Alunos e turmas que exigem atenção",
+        "titleSped": "Prioridades SPED de hoje",
+        "col": {
+          "school": "Escola",
+          "program": "Programa",
+          "partnerSite": "Unidade parceira",
+          "iepReviews": "Revisões de IEP",
+          "caseload": "Casos",
+          "interventions": "Intervenções",
+          "learnerOrClass": "Aluno / turma",
+          "issue": "Problema",
+          "detail": "Detalhe",
+          "learner": "Aluno",
+          "obligation": "Obrigação",
+          "due": "Vencimento"
+        },
+        "cell": {
+          "reviewOverdue": "{days, plural, one {Atrasada # dia} other {Atrasada # dias}}",
+          "reviewDue": "{days, plural, one {Vence em # dia} other {Vence em # dias}}",
+          "obligationIep": "Revisão anual do IEP",
+          "classNeedsSupport": "Precisa de apoio",
+          "noTeacher": "Sem professor atribuído",
+          "learnersAffected": "{count, plural, one {# aluno} other {# alunos}}"
+        },
+        "showing": "Mostrando {shown} de {total}",
+        "aggregationPartial": "a agregação é limitada",
+        "emptyDistrict": "Nenhuma unidade exige atenção no momento.",
+        "emptySchool": "Nenhum aluno ou turma exige atenção no momento.",
+        "emptySped": "Nenhuma obrigação SPED vence no momento."
+      },
+      "activity": {
+        "heading": "Atividade recente (auditada)",
+        "openLog": "Abrir registro de atividades",
+        "unavailable": "A fonte de atividade não respondeu — indisponível, não vazia.",
+        "empty": "Nenhuma ação auditada nesta leitura.",
+        "action": {
+          "sis_sync_completed": "Sincronização do SIS concluída",
+          "admin_invited": "Administrador convidado",
+          "report_generated": "Relatório gerado",
+          "compliance_check_passed": "Verificação de conformidade aprovada",
+          "school_created": "Escola adicionada",
+          "branding_updated": "Identidade visual atualizada"
+        }
+      },
+      "signals": {
+        "heading": "Mais sinais"
+      },
+      "signal": {
+        "activePilots": "Pilotos ativos",
+        "adminInvites": "Convites de administrador em aberto",
+        "activeInterventions": "Intervenções ativas",
+        "observedTrendDays": "Dias de tendência observados",
+        "consentActive": "Registros de consentimento ativos",
+        "consentRevoked": "Registros de consentimento revogados",
+        "classesWithIeps": "Turmas com alunos com IEP",
+        "activeIepGoals": "Metas de IEP ativas",
+        "newClasses30d": "Turmas novas (30 dias)",
+        "support": {
+          "standard": "Apoio padrão",
+          "supported": "Com apoio",
+          "low-verbal": "Verbal limitado",
+          "non-verbal": "Não verbal",
+          "pre-symbolic": "Pré-simbólico"
+        }
+      },
+      "action": {
+        "inviteAdmin": "Convidar administrador",
+        "reportsExports": "Relatórios e exportações",
+        "importRoster": "Importar listas",
+        "manageClasses": "Gerenciar turmas",
+        "openReviews": "Revisões de IEP",
+        "openCaseload": "Casos",
+        "provisionLearner": "Provisionar um aluno"
+      },
+      "panelState": {
+        "permissionLimited": "Seu papel não inclui estes dados. Os valores ficam retidos — não são zero.",
+        "notConfigured": "Esta fonte ainda não está configurada. Os valores ficam retidos — não são zero.",
+        "unavailable": "Esta fonte não respondeu. Os valores ficam retidos — não são zero.",
+        "empty": "Ainda não há observações neste período."
+      },
+      "chart": {
+        "viewAsTable": "Ver como tabela",
+        "noObservation": "Sem observação",
+        "share": "Parcela"
+      },
+      "managed": {
+        "byOrg": "Gerenciado por {organization}",
+        "version": "Versão da política {version}",
+        "asOf": "em {date}",
+        "inheritedValue": "Configuração herdada:",
+        "cannotChangeHere": "Esta configuração é herdada da sua organização e não pode ser alterada aqui.",
+        "whereManaged": "Onde isso é gerenciado",
+        "contactAdmin": "Dúvidas sobre uma configuração herdada? Fale com o administrador da sua organização."
+      },
+      "compliance": {
+        "drawerTitle": "Metodologia de conformidade",
+        "notConfiguredExplainer": "As evidências de conformidade no escopo da organização ainda não foram configuradas, então nenhuma pontuação é calculada. Quando as evidências chegarem, a pontuação será uma medida ponderada dos controles abaixo — ela nunca usa a certificação da própria plataforma AIVO.",
+        "calculationVersion": "Versão do cálculo: {version}",
+        "controlModelHeading": "Controles no modelo da organização",
+        "missingEvidence": "Evidência necessária",
+        "evidencePresent": "Evidência registrada",
+        "excludedHeading": "Controles excluídos",
+        "setUpEvidence": "Configurar evidências de conformidade",
+        "control": {
+          "dpa-status": "Acordo de tratamento de dados",
+          "ferpa-agreement": "Acordo FERPA",
+          "coppa-consent": "Postura de consentimento COPPA",
+          "staff-access-reviews": "Revisões de acesso da equipe",
+          "sso-enforcement": "Aplicação de SSO",
+          "mfa-adoption": "Adoção de MFA",
+          "dormant-accounts": "Higiene de contas inativas",
+          "data-residency": "Residência de dados",
+          "export-hygiene": "Higiene de exportações",
+          "iep-timeliness": "Pontualidade das revisões de IEP",
+          "required-notices": "Avisos obrigatórios",
+          "staff-training": "Treinamento da equipe",
+          "policy-exceptions": "Exceções de política",
+          "retention-configured": "Configuração de retenção",
+          "roster-accuracy": "Precisão das listas",
+          "consent-coverage": "Cobertura de consentimento"
+        }
+      },
+      "scopeSwitcher": {
+        "label": "Trocar de espaço de trabalho"
+      },
+      "noTenant": {
+        "title": "Seu espaço de trabalho não está vinculado a uma organização",
+        "body": "Sua conta de administrador não tem contexto de organização, então nenhum dado pode ser lido. Entre novamente — se isso persistir, fale com o administrador da sua organização.",
+        "cta": "Entrar novamente"
+      }
+    },
+    "navGroups": {
+      "commandCenter": "Central de comando",
+      "orgPeople": "Organização e pessoas",
+      "learningSupport": "Aprendizagem e apoio ao aluno",
+      "dataOps": "Dados e operações",
+      "trustAdmin": "Confiança e administração",
+      "schoolOps": "Operações da escola",
+      "spedSupport": "SPED e intervenções",
+      "insightsAdmin": "Análises e administração",
+      "today": "Hoje",
+      "spedWork": "Revisões de IEP e casos",
+      "contextAccount": "Contexto da escola e conta"
+    },
+    "jump": {
+      "trigger": "Ir para…",
+      "dialogLabel": "Ir para uma página",
+      "placeholder": "Digite o nome de uma página…",
+      "noMatches": "Nenhuma página corresponde."
     }
   },
   "mobile": {

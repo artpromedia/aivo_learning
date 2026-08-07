@@ -6,7 +6,8 @@
  * in-memory for tests / local dev) following the dpa-store precedent in
  * data-governance-svc. The matrix survives restart and is auditable.
  *
- * RBAC: allowed for PLATFORM_ADMIN, DISTRICT_ADMIN, SCHOOL_ADMIN.
+ * RBAC: allowed for DISTRICT_ADMIN and SCHOOL_ADMIN (customer roles only —
+ * platform operators use audited impersonation, redesign P0-4).
  * Note: finer school-ownership scoping is enforced at the BFF/identity layer.
  */
 import type { FastifyInstance } from "fastify";
@@ -29,7 +30,10 @@ export type { NotificationMatrix };
 // ---------------------------------------------------------------------------
 // RBAC helper
 // ---------------------------------------------------------------------------
-const ALLOWED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
+// PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
+// console routes. Platform operators enter only through audited impersonation,
+// whose token carries the customer role + tenant + impersonatedBy attribution.
+const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
 
 async function requireSchoolAdmin(
   req: any,
@@ -51,12 +55,14 @@ async function requireSchoolAdmin(
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
       return null;
     }
-    // Tenant/school scoping (closes IDOR S-04): non-PLATFORM admins are pinned
-    // to their own school — the `:schoolId` path param must equal the caller's
-    // tenantId. PLATFORM_ADMIN is intentionally allowed cross-tenant. Mirrors
-    // school-overview.ts so every school-scoped admin route enforces the same.
+    // Tenant/school scoping (closes IDOR S-04): EVERY caller is pinned to
+    // their own school — the `:schoolId` path param must equal the caller's
+    // tenantId (the school IS a tenant). No role name bypasses the pin;
+    // impersonation tokens carry the customer tenant so they pin the same
+    // way. Mirrors school-overview.ts so every school-scoped admin route
+    // enforces the same boundary.
     const scopedSchoolId = (req.params as { schoolId?: string } | undefined)?.schoolId;
-    if (payload.role !== "PLATFORM_ADMIN" && scopedSchoolId && payload.tenantId !== scopedSchoolId) {
+    if (scopedSchoolId && payload.tenantId !== scopedSchoolId) {
       reply.code(403).send({ error: "forbidden_cross_tenant" });
       return null;
     }

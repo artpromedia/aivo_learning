@@ -1,10 +1,27 @@
+import {
+  ageBetween as sharedAgeBetween,
+  isReadable as sharedIsReadable,
+  pctOf as sharedPctOf,
+  snapshotOf as sharedSnapshotOf,
+  utcTime as sharedUtcTime,
+  worstState as sharedWorstState,
+} from "@aivo/admin-contracts";
 import type { Freshness } from "@/components/ui/FreshnessBadge";
 import type { OverviewReadState, OverviewSourceResult } from "@/lib/platform-api/types";
-import type { SnapshotState, SnapshotView } from "./types";
+import type { SnapshotView } from "./types";
 
 /**
  * Provenance + freshness helpers (command-center spec, Phase 2/§9). Pure —
  * unit-tested with synthetic source results.
+ *
+ * The read-state semantics (readability, weakest-state inheritance, snapshot
+ * roll-up, null-propagating percentage, source-age formatting) are the SHARED
+ * dashboard contract in @aivo/admin-contracts — one meaning for both admin
+ * surfaces, so the control plane and the customer console cannot drift. This
+ * module delegates to it and keeps only platform-local presentation concerns
+ * (the FreshnessBadge vocabulary and en-US-pinned numeric formatting).
+ * OverviewReadState is the same literal union as the shared AdminReadState,
+ * so delegation is type-transparent.
  */
 
 /** Map a source read state onto the freshness badge vocabulary. */
@@ -27,60 +44,30 @@ export function freshnessOf(state: OverviewReadState): Freshness {
 
 /** True when the read produced data an operator may count on. */
 export function isReadable(state: OverviewReadState): boolean {
-  return state === "ok" || state === "empty" || state === "partial" || state === "estimated" || state === "stale";
+  return sharedIsReadable(state);
 }
 
 /**
  * Weakest-state inheritance for derived metrics: a figure computed from
  * several sources is only as trustworthy as its weakest input.
  */
-const STATE_RANK: Record<OverviewReadState, number> = {
-  ok: 0,
-  empty: 0,
-  estimated: 1,
-  stale: 2,
-  partial: 3,
-  not_configured: 4,
-  permission_limited: 4,
-  unavailable: 5,
-};
-
 export function worstState(...states: OverviewReadState[]): OverviewReadState {
-  let worst: OverviewReadState = "ok";
-  for (const s of states) if (STATE_RANK[s] > STATE_RANK[worst]) worst = s;
-  return worst;
+  return sharedWorstState(...states);
 }
 
 /** Overall snapshot chip = worst-of across every source the role requested. */
 export function snapshotOf(results: OverviewSourceResult<unknown>[], readAt: string): SnapshotView {
-  const missing = results.filter((r) => !isReadable(r.state)).map((r) => r.source);
-  const reporting = results.length - missing.length;
-  let state: SnapshotState = "live";
-  if (results.length > 0 && missing.length === results.length) state = "unavailable";
-  else if (missing.length > 0 || results.some((r) => r.state === "partial")) state = "partial";
-  else if (results.some((r) => r.state === "stale")) state = "stale";
-  return { state, reporting, total: results.length, missing, readAt };
+  return sharedSnapshotOf(results, readAt);
 }
 
 /** "09:12:44" (UTC) from an ISO timestamp — the toolbar's read-at clock. */
 export function utcTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toISOString().slice(11, 19);
+  return sharedUtcTime(iso);
 }
 
 /** Compact age from a SOURCE timestamp relative to the read time. */
 export function ageBetween(sourceIso: string | undefined, readAtIso: string): string | undefined {
-  if (!sourceIso) return undefined;
-  const s = Date.parse(sourceIso);
-  const r = Date.parse(readAtIso);
-  if (Number.isNaN(s) || Number.isNaN(r)) return undefined;
-  const mins = Math.max(0, Math.round((r - s) / 60_000));
-  if (mins < 1) return "<1m";
-  if (mins < 60) return `${mins}m`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 48) return `${hours}h`;
-  return `${Math.floor(hours / 24)}d`;
+  return sharedAgeBetween(sourceIso, readAtIso);
 }
 
 /** Deterministic en-US formatting (server locale must not change a numeral). */
@@ -98,7 +85,5 @@ export function fmtMoneyCents(cents: number): string {
 
 /** Null-propagating percentage — a missing input yields null, never 0. */
 export function pctOf(numerator: number | null, denominator: number | null): number | null {
-  if (numerator == null || denominator == null) return null;
-  if (denominator <= 0) return numerator > 0 ? null : 0;
-  return Math.round((numerator / denominator) * 100);
+  return sharedPctOf(numerator, denominator);
 }

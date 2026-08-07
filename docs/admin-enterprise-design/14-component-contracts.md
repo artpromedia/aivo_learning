@@ -30,4 +30,60 @@ Format per component: purpose · key props · states (ids from 12) · a11y · re
 ## States & feedback
 - **ErrorState / EmptyState / PermissionDenied** ⟳ (web `states/*` — reuse in both apps) · **PartialDataState / AccessRevoked / SessionExpired / ConflictState** ✳ per 12 · **Drawer/Modal** ⟳ (platform Drawer + web Modal — align focus contract) · **Toast/Banner** ⟳ (never sole record of failure) · **FormField/Combobox/DateRangePicker** ⟳/✳ (web primitives base; DateRangePicker new, locale-aware).
 
+## Customer-admin dashboard family (as built — `apps/web/src/components/admin/`)
+
+The redesigned `/admin` dashboard shipped its own component family (server
+components unless noted), replacing the deleted `DistrictOverview.tsx` /
+`SchoolOverview.tsx` monoliths. All render from the pure view model in
+`apps/web/src/lib/admin-dashboard/types.ts`:
+
+- **AdminDashboardShell** — the ONE shared anatomy: toolbar → Needs Attention
+  → ≤6 KPIs → decision panels → work queue + activity → inherited policies →
+  collapsed signals; three role compositions, one shell.
+- **AdminDashboardToolbar** — scope header (org/school name, orgKind chip,
+  role chip, read-only chip), snapshot status, period links (only when
+  `periodAware`), quick actions, refresh.
+- **AdminAttentionCenter** — exception-first list; severity word + non-color
+  glyph; all-clear collapses to one row; whole-row links.
+- **AdminPrimaryKpiGrid / AdminPrimaryKpiCard** — ≤6 cards; `value: null`
+  renders the state word (never 0); scope/period chips, methodology
+  disclosure, provenance footer; threshold-driven warn/danger ring.
+- **AdminInsightPanel** — accessible chart + textual insight + provenance +
+  drill link; unreadable states render explanations, empty renders
+  supportive copy.
+- **AdminRoleWorkQueue** — top slice of real work with honest "showing N of
+  M" + `aggregationPartial`; the dataset never moves to the browser.
+- **AdminRecentActivity** — audited feed localizing from raw action codes;
+  unreadable ≠ empty.
+- **AdminSecondarySignals** — collapsed `<details>`; values only when
+  countable, else state words.
+- **AdminProvenance / AdminFreshnessBadge / AdminSnapshotStatus** — the
+  read-state chrome: state chip, source name, `readAt`, `sourceAsOf` age
+  (nothing rendered when the backend reported no data timestamp).
+- **AdminMethodologyDrawer** — zero-JS compliance methodology record (06 §G);
+  fulfills the **MethodologyDrawer** contract above for the district tier.
+- **ManagedByOrganizationNotice** — inherited-policy lock state (renders only
+  from a real policy source; today none exists, so it never renders).
+- **ScopeSwitcher** — fulfills the ScopeSwitcher contract above; renders
+  nothing with <2 real assignments (no fake dropdown) — absent today because
+  the web session has no multi-school assignment model.
+- **PermissionChangedState** — explained denied/no-context state with a safe
+  destination (journey SPL-06 behavior).
+- **AdminRefreshButton** (client) — the dashboard's one always-on client
+  island; manual refresh only.
+- **Charts: AdminTrendChart / AdminBarsChart / AdminDonutChart +
+  ChartDataTable** (`admin/charts/AdminCharts.tsx`) — server SVG,
+  title/desc/aria-labelledby, dash+marker series differentiation, gaps for
+  null points (never zeros), "View as table" parity from the same data;
+  fulfills the **ChartCard/AccessibleChart** contract for the customer
+  dashboards.
+- **Primitives: AdminButton / AdminButtonLink** (`admin/ui/AdminButton.tsx`,
+  client) — discriminated action union (onClick | type:"submit" |
+  formAction); inert buttons are compile errors; links require `href`.
+  **AdminInteractiveCard / AdminStaticCard** (`admin/ui/AdminInteractiveCard.tsx`)
+  — interactive = one whole-surface link with hover affordance; static =
+  flat, never lifts, cannot carry a link.
+
+Full behavioral contracts: `docs/customer-admin-dashboard.md`.
+
 Each contract ships in the packet with: full props table, permission props (`access`, `stepUpScope`), localization keys, error behavior, web implementation target file, and the existing component it replaces (deprecation list in 15).

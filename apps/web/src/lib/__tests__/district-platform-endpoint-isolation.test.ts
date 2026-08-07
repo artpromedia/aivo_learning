@@ -54,8 +54,19 @@ const readCode = (rel: string) => stripComments(read(rel));
 // platform settings/health/tenant routes (see the dedicated block below).
 const CUSTOMER_ADMIN_SOURCES = [
   "components/admin/AdminAccountMenu.tsx",
-  "components/admin/DistrictOverview.tsx",
-  "components/admin/SchoolOverview.tsx",
+  // Redesigned customer-admin command center (one shared architecture,
+  // three role compositions) — held to the same invariant.
+  "components/admin/dashboard/AdminDashboardShell.tsx",
+  "components/admin/dashboard/AdminDashboardToolbar.tsx",
+  "components/admin/SchoolSpedWorkspace.tsx",
+  "lib/admin-dashboard/build-dashboard.ts",
+  "lib/admin-dashboard/registry.ts",
+  "lib/admin-dashboard/district-builders.ts",
+  "lib/admin-dashboard/school-builders.ts",
+  "lib/admin-dashboard/sped-builders.ts",
+  "lib/admin-dashboard/sources/district.ts",
+  "lib/admin-dashboard/sources/school.ts",
+  "lib/admin-dashboard/sources/sped.ts",
   // New district-admin consoles (DoD §15/§16/§17) — held to the same invariant.
   "components/admin/DistrictInvitations.tsx",
   "components/admin/DistrictCurriculumConsole.tsx",
@@ -165,16 +176,17 @@ describe("no demo organization name leaks into the customer console (§5 regress
 });
 
 describe("overview headers render the real, tenant-scoped organization name (§4)", () => {
-  it("DistrictOverview binds the eyebrow + account menu to the payload's districtName", () => {
-    const src = read("components/admin/DistrictOverview.tsx");
-    // Real name comes from the tenant-scoped overview payload, not an i18n stub.
-    expect(src).toContain("overview.data.districtName");
-    expect(src).toContain("workspaceName={districtName");
-  });
-
-  it("SchoolOverview binds the eyebrow + account menu to the payload's schoolName", () => {
-    const src = read("components/admin/SchoolOverview.tsx");
-    expect(src).toContain("overview.data.schoolName");
+  it("the dashboard header binds the REAL org/school display name from the tenant-scoped payload", () => {
+    // The orchestrator refines the scope's displayName from the payload's
+    // organization/school summary source — never an i18n stub, never a
+    // client-supplied hint.
+    const orchestrator = read("lib/admin-dashboard/build-dashboard.ts");
+    expect(orchestrator).toContain("displayName: org.data.name");
+    expect(orchestrator).toContain("displayName: bag.schoolSummary.data.name");
+    // And the toolbar renders exactly that scope field (with a localized
+    // fallback when the read failed — null, never a fake name).
+    const toolbar = read("components/admin/dashboard/AdminDashboardToolbar.tsx");
+    expect(toolbar).toContain("vm.scope.displayName");
   });
 
   it("AdminAccountMenu uses the scoped memberships endpoint, not the platform tenant list", () => {

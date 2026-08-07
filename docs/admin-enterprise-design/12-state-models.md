@@ -25,6 +25,28 @@ Extends the unified 22-state taxonomy (design_handoff_unified/04) — admin surf
 
 `data.live` · `data.stale {asOf}` · `data.partial {missing sources}` · `data.estimated {methodology}` · `data.unavailable {retry}` — rendered by FreshnessBadge/DataQualityBadge + per-widget states; a failed read is NEVER a zero; estimated never unlabeled.
 
+**IMPLEMENTED end-to-end on the customer dashboards** as the shared 8-state
+read contract `AdminReadState` in `packages/admin-contracts/src/dashboard.ts`:
+`ok` · `empty` · `stale` · `partial` · `estimated` · `not_configured` ·
+`permission_limited` · `unavailable`. Every source read resolves to an
+`AdminSourceResult` envelope (state, data-null-when-unreadable, source name,
+`readAt` vs `sourceAsOf`, missingSources, reasonCode); the backend read
+models emit per-source envelopes (`services/admin-svc/src/lib/source-read.ts`,
+district/school overview `sources` maps) and the web dashboard projects them
+through to every KPI/panel/queue card (`AdminProvenance` renders the state
+word + source + read time + data age). Binding rules, all test-pinned
+(`services/admin-svc/tests/overview-honesty.test.ts`,
+`apps/web/src/lib/admin-dashboard/__tests__/registry.test.ts`): a failed read
+renders its state word, never 0; no observations ≠ 0% (`empty`, gated);
+`permission_limited` data stays null; derived figures inherit the weakest
+input state (`worstState`) and carry methodology; read time is never passed
+off as data time. Mapping to this taxonomy: `data.live`→`ok`,
+`data.stale`→`stale`, `data.partial`→`partial`, `data.estimated`→`estimated`,
+`data.unavailable`→`unavailable`, plus the two states this vocabulary lacked
+— `empty` (successful zero, still countable) and
+`not_configured`/`permission_limited` (identifiably absent vs refused, both
+number-free). Full contract: `docs/customer-admin-dashboard.md` §2.
+
 ## Mutation lifecycle (gap L)
 
 idle · validating · stepup-required · stepup-in-progress · submitting · server-accepted · background-processing · succeeded · partially-succeeded · failed · conflict · rolled-back · cancelled · timed-out — rules in 10; receipts on every terminal state.

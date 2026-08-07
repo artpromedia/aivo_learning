@@ -23,8 +23,9 @@ import {
   appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt } from "drizzle-orm";
 import { utcDayKey } from "../lib/usage-trends.js";
+import { attempt, envelopeOf, type SourceEnvelope } from "../lib/source-read.js";
 
 /** Window used for the term-progress trend + completion rate. */
 const TERM_WINDOW_DAYS = 30;
@@ -74,9 +75,17 @@ const ALLOWED_ROLES = new Set([
   // (`/admin/school/sped`, SCHOOL-SPED-001). Read-only — every mutation
   // route in admin-svc still admits SCHOOL_ADMIN-only.
   "SPED_LEAD",
+  // DISTRICT_ADMIN is admitted by ROLE but never by role alone: the tenant
+  // pin below still requires payload.tenantId === :schoolId (the school IS
+  // a tenant), i.e. an explicit identity relationship — a district admin
+  // whose organization tenant is not this school's tenant is refused. No
+  // separate name-based cross-tenant path exists (redesign Phase 2).
   "DISTRICT_ADMIN",
-  "PLATFORM_ADMIN",
 ]);
+// PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): this is a CUSTOMER
+// read model carrying learner names and parent contact PII. Platform
+// operators enter only through audited impersonation, whose token carries
+// the customer role + customer tenant + `impersonatedBy` attribution.
 
 /**
  * Functioning level → display label + stable ordering. This is the real,
@@ -92,12 +101,14 @@ const FUNCTIONING_LEVELS: Array<{ key: string; label: string }> = [
 ];
 
 /**
- * RBAC: allowed for SCHOOL_ADMIN, DISTRICT_ADMIN, PLATFORM_ADMIN.
+ * RBAC: allowed for SCHOOL_ADMIN, SPED_LEAD (read model only), DISTRICT_ADMIN.
  *
  * Tenant ownership: the web-admin BFF only ever calls this with the caller's
- * own `session.tenantId` as `:schoolId`, so a SCHOOL_ADMIN/DISTRICT_ADMIN is
- * pinned to their own tenant — requesting any other `:schoolId` is refused
- * (closes the IDOR). PLATFORM_ADMIN is intentionally allowed cross-tenant.
+ * own `session.tenantId` as `:schoolId`, so EVERY caller is pinned to their
+ * own tenant — requesting any other `:schoolId` is refused (closes the IDOR).
+ * There is no cross-tenant path: platform operators arrive exclusively via
+ * audited impersonation tokens that carry the customer role + tenant +
+ * `impersonatedBy` attribution (redesign P0-4).
  */
 async function requireSchoolAdmin(req: any, reply: any, schoolId: string) {
   const auth = req.headers.authorization as string | undefined;
@@ -118,7 +129,7 @@ async function requireSchoolAdmin(req: any, reply: any, schoolId: string) {
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
       return null;
     }
-    if (payload.role !== "PLATFORM_ADMIN" && payload.tenantId !== schoolId) {
+    if (payload.tenantId !== schoolId) {
       reply.code(403).send({ error: "forbidden_cross_tenant" });
       return null;
     }
@@ -189,16 +200,8 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       const { schoolId } = req.params;
       const actor = await requireSchoolAdmin(req, reply, schoolId);
       if (!actor) return;
-      // The school's display name (the school IS a tenant). Lightweight indexed
-      // lookup so the overview header can render the REAL school name instead of
-      // a generic workspace label. Null when the tenant row is missing — the
-      // client falls back to its generic label rather than crashing.
-      const [schoolRow] = await db
-        .select({ name: tenants.name })
-        .from(tenants)
-        .where(eq(tenants.id, schoolId))
-        .limit(1);
       const now = new Date();
+      const readAt = now.toISOString();
       const termSince = new Date(now.getTime() - (TERM_WINDOW_DAYS - 1) * DAY_MS);
       termSince.setUTCHours(0, 0, 0, 0);
       const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY_MS);
@@ -208,284 +211,412 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       // warning window most SPED teams plan annual reviews against.
       const reviewWindowEnd = new Date(now.getTime() + UPCOMING_REVIEW_WINDOW_DAYS * DAY_MS);
 
+      // ------------------------------------------------------------------
+      // Independent source reads (P0-2 / SPEC §18-2). Each logical source
+      // resolves on its own: a failed read degrades ONE section to
+      // `unavailable` in the `sources` map and nulls its fields — it never
+      // 500s the dashboard and never renders as zero.
+      // ------------------------------------------------------------------
       const [
-        learnerRows,
-        teacherRows,
-        classRows,
-        sessionRows,
-        gradebookRows,
-        iepLearnerRows,
-        [iepGoalRow],
-        assignmentRows,
-        importRows,
-        upcomingReviewRows,
-        caseloadRows,
-        [caseloadTotalRow],
-        interventionRows,
-        [interventionTotalRow],
-        consentRows,
+        summaryRead,
+        learnersRead,
+        staffRead,
+        classesRead,
+        sessionsRead,
+        gradebookRead,
+        iepRead,
+        assignmentsRead,
+        importsRead,
+        caseloadRead,
+        interventionsRead,
+        consentRead,
       ] = await Promise.all([
-        db
-          .select({
-            id: learners.id,
-            functioningLevel: learners.functioningLevel,
-            createdAt: learners.createdAt,
-          })
-          .from(learners)
-          .where(eq(learners.tenantId, schoolId)),
-        db
-          .select({ id: users.id, name: users.name })
-          .from(users)
-          .where(
-            and(
-              eq(users.tenantId, schoolId),
-              eq(users.role, "TEACHER"),
-              isNull(users.deactivatedAt),
+        attempt(() =>
+          db
+            .select({ name: tenants.name })
+            .from(tenants)
+            .where(eq(tenants.id, schoolId))
+            .limit(1),
+        ),
+        attempt(() =>
+          db
+            .select({
+              id: learners.id,
+              functioningLevel: learners.functioningLevel,
+              createdAt: learners.createdAt,
+            })
+            .from(learners)
+            .where(eq(learners.tenantId, schoolId)),
+        ),
+        attempt(() =>
+          db
+            .select({ id: users.id, name: users.name })
+            .from(users)
+            .where(
+              and(
+                eq(users.tenantId, schoolId),
+                eq(users.role, "TEACHER"),
+                isNull(users.deactivatedAt),
+              ),
             ),
-          ),
-        db
-          .select({
-            id: adminClassrooms.id,
-            name: adminClassrooms.name,
-            grade: adminClassrooms.grade,
-            teacherIds: adminClassrooms.teacherIds,
-            learnerIds: adminClassrooms.learnerIds,
-            createdAt: adminClassrooms.createdAt,
-          })
-          .from(adminClassrooms)
-          .where(eq(adminClassrooms.schoolId, schoolId)),
-        db
-          .select({
-            learnerId: lessonSessions.learnerId,
-            status: lessonSessions.status,
-            startedAt: lessonSessions.startedAt,
-          })
-          .from(lessonSessions)
-          .where(and(eq(lessonSessions.tenantId, schoolId), gte(lessonSessions.startedAt, termSince))),
-        db
-          .select({ learnerId: gradebookEntries.learnerId, masteryScore: gradebookEntries.masteryScore })
-          .from(gradebookEntries)
-          .where(eq(gradebookEntries.tenantId, schoolId)),
-        db
-          .select({ learnerId: iepProfiles.learnerId })
-          .from(iepProfiles)
-          .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
-          .where(eq(learners.tenantId, schoolId)),
-        db
-          .select({ count: count() })
-          .from(iepGoals)
-          .innerJoin(learners, eq(iepGoals.learnerId, learners.id))
-          .where(and(eq(learners.tenantId, schoolId), eq(iepGoals.status, "active"))),
-        db
-          .select({
-            learnerIds: teacherLessonAssignments.learnerIds,
-            dueDate: teacherLessonAssignments.dueDate,
-          })
-          .from(teacherLessonAssignments)
-          .where(
-            and(
-              eq(teacherLessonAssignments.tenantId, schoolId),
-              eq(teacherLessonAssignments.status, "active"),
+        ),
+        attempt(() =>
+          db
+            .select({
+              id: adminClassrooms.id,
+              name: adminClassrooms.name,
+              grade: adminClassrooms.grade,
+              teacherIds: adminClassrooms.teacherIds,
+              learnerIds: adminClassrooms.learnerIds,
+              createdAt: adminClassrooms.createdAt,
+            })
+            .from(adminClassrooms)
+            .where(eq(adminClassrooms.schoolId, schoolId)),
+        ),
+        attempt(() =>
+          db
+            .select({
+              learnerId: lessonSessions.learnerId,
+              status: lessonSessions.status,
+              startedAt: lessonSessions.startedAt,
+            })
+            .from(lessonSessions)
+            .where(and(eq(lessonSessions.tenantId, schoolId), gte(lessonSessions.startedAt, termSince))),
+        ),
+        attempt(() =>
+          db
+            .select({ learnerId: gradebookEntries.learnerId, masteryScore: gradebookEntries.masteryScore })
+            .from(gradebookEntries)
+            .where(eq(gradebookEntries.tenantId, schoolId)),
+        ),
+        // IEP read model: learners-with-IEPs + active goal count + the
+        // upcoming review deadlines + REAL window counts (redesign Phase 8:
+        // SPED KPIs must come from unbounded COUNTs, never derived from the
+        // capped preview list). One legal-obligation source, one fate.
+        attempt(async () => {
+          const dueIn = (days: number) => new Date(now.getTime() + days * DAY_MS);
+          const [
+            iepLearnerRows,
+            [iepGoalRow],
+            upcomingReviewRows,
+            [activeIepRow],
+            [overdueRow],
+            [due7Row],
+            [due30Row],
+            [due120Row],
+          ] = await Promise.all([
+            db
+              .select({ learnerId: iepProfiles.learnerId })
+              .from(iepProfiles)
+              .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+              .where(eq(learners.tenantId, schoolId)),
+            db
+              .select({ count: count() })
+              .from(iepGoals)
+              .innerJoin(learners, eq(iepGoals.learnerId, learners.id))
+              .where(and(eq(learners.tenantId, schoolId), eq(iepGoals.status, "active"))),
+            db
+              .select({
+                learnerId: iepProfiles.learnerId,
+                learnerName: learners.name,
+                reviewDate: iepProfiles.reviewDate,
+                lifecycleState: iepProfiles.lifecycleState,
+              })
+              .from(iepProfiles)
+              .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+              .where(
+                and(
+                  eq(learners.tenantId, schoolId),
+                  isNotNull(iepProfiles.reviewDate),
+                  eq(iepProfiles.lifecycleState, "finalised"),
+                  gte(iepProfiles.reviewDate, new Date(now.getTime() - 365 * DAY_MS)),
+                  lt(iepProfiles.reviewDate, reviewWindowEnd),
+                ),
+              )
+              .orderBy(asc(iepProfiles.reviewDate))
+              .limit(UPCOMING_REVIEW_LIMIT * 2),
+            // Active (finalised) IEPs — learners under legal obligations.
+            db
+              .select({ count: count() })
+              .from(iepProfiles)
+              .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+              .where(
+                and(
+                  eq(learners.tenantId, schoolId),
+                  eq(iepProfiles.lifecycleState, "finalised"),
+                ),
+              ),
+            // Overdue reviews (reviewDate in the past, within a year back).
+            db
+              .select({ count: count() })
+              .from(iepProfiles)
+              .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+              .where(
+                and(
+                  eq(learners.tenantId, schoolId),
+                  isNotNull(iepProfiles.reviewDate),
+                  eq(iepProfiles.lifecycleState, "finalised"),
+                  gte(iepProfiles.reviewDate, new Date(now.getTime() - 365 * DAY_MS)),
+                  lt(iepProfiles.reviewDate, now),
+                ),
+              ),
+            // Due within 7 days (not yet overdue).
+            db
+              .select({ count: count() })
+              .from(iepProfiles)
+              .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+              .where(
+                and(
+                  eq(learners.tenantId, schoolId),
+                  isNotNull(iepProfiles.reviewDate),
+                  eq(iepProfiles.lifecycleState, "finalised"),
+                  gte(iepProfiles.reviewDate, now),
+                  lt(iepProfiles.reviewDate, dueIn(7)),
+                ),
+              ),
+            // Due within 30 days (not yet overdue).
+            db
+              .select({ count: count() })
+              .from(iepProfiles)
+              .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+              .where(
+                and(
+                  eq(learners.tenantId, schoolId),
+                  isNotNull(iepProfiles.reviewDate),
+                  eq(iepProfiles.lifecycleState, "finalised"),
+                  gte(iepProfiles.reviewDate, now),
+                  lt(iepProfiles.reviewDate, dueIn(30)),
+                ),
+              ),
+            // Due within the 120-day early-warning window (not yet overdue).
+            db
+              .select({ count: count() })
+              .from(iepProfiles)
+              .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+              .where(
+                and(
+                  eq(learners.tenantId, schoolId),
+                  isNotNull(iepProfiles.reviewDate),
+                  eq(iepProfiles.lifecycleState, "finalised"),
+                  gte(iepProfiles.reviewDate, now),
+                  lt(iepProfiles.reviewDate, dueIn(UPCOMING_REVIEW_WINDOW_DAYS)),
+                ),
+              ),
+          ]);
+          return {
+            iepLearnerRows,
+            iepGoalRow,
+            upcomingReviewRows,
+            windows: {
+              activeIeps: Number(activeIepRow?.count ?? 0),
+              reviewsOverdue: Number(overdueRow?.count ?? 0),
+              reviewsDue7: Number(due7Row?.count ?? 0),
+              reviewsDue30: Number(due30Row?.count ?? 0),
+              reviewsDue120: Number(due120Row?.count ?? 0),
+              windowDays: UPCOMING_REVIEW_WINDOW_DAYS,
+            },
+          };
+        }),
+        attempt(() =>
+          db
+            .select({
+              learnerIds: teacherLessonAssignments.learnerIds,
+              dueDate: teacherLessonAssignments.dueDate,
+            })
+            .from(teacherLessonAssignments)
+            .where(
+              and(
+                eq(teacherLessonAssignments.tenantId, schoolId),
+                eq(teacherLessonAssignments.status, "active"),
+              ),
             ),
-          ),
-        db
-          .select({
-            jobId: learnerImportJobs.jobId,
-            status: learnerImportJobs.status,
-            progress: learnerImportJobs.progress,
-            errors: learnerImportJobs.errors,
-            createdAt: learnerImportJobs.createdAt,
-          })
-          .from(learnerImportJobs)
-          .where(eq(learnerImportJobs.schoolId, schoolId))
-          .orderBy(desc(learnerImportJobs.createdAt))
-          .limit(6),
-        // Upcoming IEP review deadlines (SCHOOL-SPED-001 / Inc 26):
-        // every learner in this tenant whose IEP profile has a real
-        // reviewDate within the early-warning window (or overdue). Joined
-        // to learners so we can show the name; ordered earliest-first so
-        // overdue reviews land at the top of the SPED workspace. Cap to
-        // UPCOMING_REVIEW_LIMIT — the SPED workspace surface, not a
-        // search interface; the full list lives in the per-learner IEP
-        // view.
-        db
-          .select({
-            learnerId: iepProfiles.learnerId,
-            learnerName: learners.name,
-            reviewDate: iepProfiles.reviewDate,
-            lifecycleState: iepProfiles.lifecycleState,
-          })
-          .from(iepProfiles)
-          .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
-          .where(
-            and(
-              eq(learners.tenantId, schoolId),
-              isNotNull(iepProfiles.reviewDate),
-              // Active IEPs only — archived/draft don't have legal
-              // review obligations.
-              eq(iepProfiles.lifecycleState, "finalised"),
-              // Anything due in the next N days OR already overdue
-              // (the < condition catches the upper bound; overdue rows
-              // are naturally below `now`).
-              gte(iepProfiles.reviewDate, new Date(now.getTime() - 365 * DAY_MS)),
-              // Upper bound: stop fetching reviews more than ~4 months
-              // out so the planner doesn't scan a year of future rows
-              // when only the imminent ones matter.
-              lt(iepProfiles.reviewDate, reviewWindowEnd),
-            ),
-          )
-          .orderBy(asc(iepProfiles.reviewDate))
-          .limit(UPCOMING_REVIEW_LIMIT * 2),
-        // SPED caseload (SCHOOL-SPED-002 / Inc 31). Active therapist↔
-        // learner assignments scoped to the school's tenant, joined to
-        // user (therapist name/email) and learner (name). Grouped in JS
-        // because Drizzle's TS API doesn't ergonomically express
-        // array_agg + group-by. Hard-limited to 200 rows so a huge
-        // tenant doesn't blow up — covers 20 therapists × 10 learners
-        // each, well over typical school caseload size. Schools with
-        // more caseload than this surface only the top therapists by
-        // learner count; the per-therapist drill-down (later increment)
-        // will paginate.
-        db
-          .select({
-            therapistUserId: caseloadAssignments.therapistUserId,
-            therapistName: users.name,
-            therapistEmail: users.email,
-            learnerId: caseloadAssignments.learnerId,
-            learnerName: learners.name,
-          })
-          .from(caseloadAssignments)
-          .innerJoin(users, eq(caseloadAssignments.therapistUserId, users.id))
-          .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
-          .where(
-            and(
-              eq(caseloadAssignments.tenantId, schoolId),
-              eq(caseloadAssignments.status, "active"),
-              isNull(users.deactivatedAt),
-              eq(learners.tenantId, schoolId),
-            ),
-          )
-          .orderBy(asc(users.name), asc(learners.name))
-          .limit(CASELOAD_SCAN_LIMIT),
-        // Total active caseload assignments for honest truncation
-        // labelling (Inc 40b). Without this, the SPED workspace shows
-        // "top 10 therapists" silently truncated when a school has
-        // more than CASELOAD_SCAN_LIMIT active rows.
-        db
-          .select({ count: count() })
-          .from(caseloadAssignments)
-          .where(
-            and(
-              eq(caseloadAssignments.tenantId, schoolId),
-              eq(caseloadAssignments.status, "active"),
-            ),
-          ),
-        // SPED interventions (SCHOOL-SPED-002 / Inc 32). Active
-        // interventions for learners in this school's tenant. The
-        // interventions table has no tenant_id column — scope is
-        // enforced via the learners.tenant_id join. `progress_notes`
-        // and `description` are excluded from this rollup (they can be
-        // large/free-form); the per-learner intervention detail is a
-        // future drill-down. Hard-limit at INTERVENTION_ROW_LIMIT to
-        // keep this read O(1) for very large schools.
-        db
-          .select({
-            id: interventions.id,
-            learnerId: interventions.learnerId,
-            learnerName: learners.name,
-            type: interventions.type,
-            tier: interventions.tier,
-            status: interventions.status,
-            startDate: interventions.startDate,
-            endDate: interventions.endDate,
-          })
-          .from(interventions)
-          .innerJoin(learners, eq(interventions.learnerId, learners.id))
-          .where(
-            and(
-              eq(learners.tenantId, schoolId),
-              eq(interventions.status, "active"),
-            ),
-          )
-          .orderBy(desc(interventions.startDate))
-          .limit(INTERVENTION_ROW_LIMIT),
-        // Total active interventions for honest truncation labelling
-        // (Inc 40b). When more than INTERVENTION_ROW_LIMIT exist, the
-        // tier histogram is undercounted relative to this total — the
-        // UI surfaces `truncated: true` so the SPED lead knows the
-        // histogram only reflects the most-recent N rows.
-        db
-          .select({ count: count() })
-          .from(interventions)
-          .innerJoin(learners, eq(interventions.learnerId, learners.id))
-          .where(
-            and(
-              eq(learners.tenantId, schoolId),
-              eq(interventions.status, "active"),
-            ),
-          ),
-        // Parent acknowledgments / consent (SCHOOL-SPED-002 / Inc 34a).
-        // consent_records has no tenant_id column — scoping is via the
-        // double join `consent_records.child_id (uuid → users.id) →
-        // learners.user_id → learners.tenant_id`. The parent_id join is
-        // deferred to a follow-up query in JS to avoid aliasing the
-        // users table twice (drizzle's TS API for aliasing is verbose;
-        // a second indexed-by-id lookup is simpler and just as fast for
-        // 200-row windows).
-        db
-          .select({
-            id: consentRecords.id,
-            consentType: consentRecords.consentType,
-            version: consentRecords.version,
-            grantedAt: consentRecords.grantedAt,
-            revokedAt: consentRecords.revokedAt,
-            parentId: consentRecords.parentId,
-            learnerId: learners.id,
-            learnerName: learners.name,
-          })
-          .from(consentRecords)
-          .innerJoin(users, eq(consentRecords.childId, users.id))
-          .innerJoin(learners, eq(learners.userId, users.id))
-          .where(eq(learners.tenantId, schoolId))
-          .orderBy(desc(consentRecords.grantedAt))
-          .limit(CONSENT_ROW_LIMIT),
+        ),
+        attempt(() =>
+          db
+            .select({
+              jobId: learnerImportJobs.jobId,
+              status: learnerImportJobs.status,
+              progress: learnerImportJobs.progress,
+              errors: learnerImportJobs.errors,
+              createdAt: learnerImportJobs.createdAt,
+            })
+            .from(learnerImportJobs)
+            .where(eq(learnerImportJobs.schoolId, schoolId))
+            .orderBy(desc(learnerImportJobs.createdAt))
+            .limit(6),
+        ),
+        // SPED caseload: bounded scan + honest unbounded total (Inc 31/40b).
+        attempt(async () => {
+          const [caseloadRows, [caseloadTotalRow]] = await Promise.all([
+            db
+              .select({
+                therapistUserId: caseloadAssignments.therapistUserId,
+                therapistName: users.name,
+                therapistEmail: users.email,
+                learnerId: caseloadAssignments.learnerId,
+                learnerName: learners.name,
+              })
+              .from(caseloadAssignments)
+              .innerJoin(users, eq(caseloadAssignments.therapistUserId, users.id))
+              .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
+              .where(
+                and(
+                  eq(caseloadAssignments.tenantId, schoolId),
+                  eq(caseloadAssignments.status, "active"),
+                  isNull(users.deactivatedAt),
+                  eq(learners.tenantId, schoolId),
+                ),
+              )
+              .orderBy(asc(users.name), asc(learners.name))
+              .limit(CASELOAD_SCAN_LIMIT),
+            db
+              .select({ count: count() })
+              .from(caseloadAssignments)
+              .where(
+                and(
+                  eq(caseloadAssignments.tenantId, schoolId),
+                  eq(caseloadAssignments.status, "active"),
+                ),
+              ),
+          ]);
+          return { caseloadRows, caseloadTotalRow };
+        }),
+        // SPED interventions: bounded rows + honest unbounded total (Inc 32/40b).
+        attempt(async () => {
+          const [interventionRows, [interventionTotalRow]] = await Promise.all([
+            db
+              .select({
+                id: interventions.id,
+                learnerId: interventions.learnerId,
+                learnerName: learners.name,
+                type: interventions.type,
+                tier: interventions.tier,
+                status: interventions.status,
+                startDate: interventions.startDate,
+                endDate: interventions.endDate,
+              })
+              .from(interventions)
+              .innerJoin(learners, eq(interventions.learnerId, learners.id))
+              .where(
+                and(
+                  eq(learners.tenantId, schoolId),
+                  eq(interventions.status, "active"),
+                ),
+              )
+              .orderBy(desc(interventions.startDate))
+              .limit(INTERVENTION_ROW_LIMIT),
+            db
+              .select({ count: count() })
+              .from(interventions)
+              .innerJoin(learners, eq(interventions.learnerId, learners.id))
+              .where(
+                and(
+                  eq(learners.tenantId, schoolId),
+                  eq(interventions.status, "active"),
+                ),
+              ),
+          ]);
+          return { interventionRows, interventionTotalRow };
+        }),
+        // Parent acknowledgments / consent (Inc 34a) — scoping path:
+        // consent_records.child_id → users.id → learners.user_id →
+        // learners.tenant_id (consent_records has no tenant column).
+        attempt(() =>
+          db
+            .select({
+              id: consentRecords.id,
+              consentType: consentRecords.consentType,
+              version: consentRecords.version,
+              grantedAt: consentRecords.grantedAt,
+              revokedAt: consentRecords.revokedAt,
+              parentId: consentRecords.parentId,
+              learnerId: learners.id,
+              learnerName: learners.name,
+            })
+            .from(consentRecords)
+            .innerJoin(users, eq(consentRecords.childId, users.id))
+            .innerJoin(learners, eq(learners.userId, users.id))
+            .where(eq(learners.tenantId, schoolId))
+            .orderBy(desc(consentRecords.grantedAt))
+            .limit(CONSENT_ROW_LIMIT),
+        ),
       ]);
 
-      const teacherMap = new Map<string, string>(
-        (teacherRows as Array<{ id: string; name: string }>).map((row) => [row.id, row.name]),
-      );
+      // ------------------------------------------------------------------
+      // Section assembly. Failed inputs null their sections (never zero).
+      // ------------------------------------------------------------------
+      const learnerRows = learnersRead.ok
+        ? (learnersRead.value as Array<{ id: string; functioningLevel: string | null; createdAt: Date | string }>)
+        : null;
+      const teacherRows = staffRead.ok
+        ? (staffRead.value as Array<{ id: string; name: string }>)
+        : null;
+      const classRows = classesRead.ok
+        ? (classesRead.value as Array<{
+            id: string;
+            name: string;
+            grade: string | null;
+            teacherIds: string[] | null;
+            learnerIds: string[] | null;
+            createdAt: Date | string;
+          }>)
+        : null;
+      const sessionRows = sessionsRead.ok
+        ? (sessionsRead.value as Array<{ learnerId: string; status: string | null; startedAt: Date | string }>)
+        : null;
+      const gradebookRows = gradebookRead.ok
+        ? (gradebookRead.value as Array<{ learnerId: string; masteryScore: number | null }>)
+        : null;
 
-      // Lesson-session rollups: school-wide completion, per-day trend, per-learner.
-      let schoolCompleted = 0;
-      let schoolTotal = 0;
+      const teacherMap = new Map<string, string>((teacherRows ?? []).map((row) => [row.id, row.name]));
+
+      // ------------------------------------------------------------------
+      // Lesson-session rollups (P0-3). "No sessions in the window" is an
+      // EMPTY observation set: completionRate is NULL — the UI says "No
+      // lesson activity in this period", never 0%. A day with sessions
+      // but zero completions is a TRUE 0. Each trend day carries its
+      // session count so the client can render gaps for unobserved days.
+      // ------------------------------------------------------------------
+      let completionRate: number | null = null;
+      let hasLessonActivity: boolean | null = null;
+      let sessionsInWindow: number | null = null;
+      let termTrend: Array<{ day: string; completionRate: number | null; sessions: number }> | null = null;
       const sessByLearner = new Map<string, { c: number; t: number }>();
-      const sessByDay = new Map<string, { c: number; t: number }>();
-      for (const s of sessionRows as Array<{ learnerId: string; status: string | null; startedAt: Date | string }>) {
-        const done = s.status === "COMPLETED";
-        schoolTotal += 1;
-        if (done) schoolCompleted += 1;
-        const lb = sessByLearner.get(s.learnerId) ?? { c: 0, t: 0 };
-        lb.t += 1;
-        if (done) lb.c += 1;
-        sessByLearner.set(s.learnerId, lb);
-        const day = utcDayKey(new Date(s.startedAt));
-        const dayBucket = sessByDay.get(day) ?? { c: 0, t: 0 };
-        dayBucket.t += 1;
-        if (done) dayBucket.c += 1;
-        sessByDay.set(day, dayBucket);
+      if (sessionRows) {
+        let schoolCompleted = 0;
+        let schoolTotal = 0;
+        const sessByDay = new Map<string, { c: number; t: number }>();
+        for (const s of sessionRows) {
+          const done = s.status === "COMPLETED";
+          schoolTotal += 1;
+          if (done) schoolCompleted += 1;
+          const lb = sessByLearner.get(s.learnerId) ?? { c: 0, t: 0 };
+          lb.t += 1;
+          if (done) lb.c += 1;
+          sessByLearner.set(s.learnerId, lb);
+          const day = utcDayKey(new Date(s.startedAt));
+          const dayBucket = sessByDay.get(day) ?? { c: 0, t: 0 };
+          dayBucket.t += 1;
+          if (done) dayBucket.c += 1;
+          sessByDay.set(day, dayBucket);
+        }
+        sessionsInWindow = schoolTotal;
+        hasLessonActivity = schoolTotal > 0;
+        completionRate = schoolTotal > 0 ? Math.round((schoolCompleted / schoolTotal) * 100) : null;
+        termTrend = Array.from({ length: TERM_WINDOW_DAYS }, (_, index) => {
+          const day = utcDayKey(new Date(termSince.getTime() + index * DAY_MS));
+          const bucket = sessByDay.get(day);
+          return {
+            day,
+            sessions: bucket?.t ?? 0,
+            completionRate: bucket && bucket.t > 0 ? Math.round((bucket.c / bucket.t) * 100) : null,
+          };
+        });
       }
-      const completionRate = schoolTotal > 0 ? Math.round((schoolCompleted / schoolTotal) * 100) : 0;
-
-      // Continuous zero-filled completion trend across the term window (UTC).
-      const termTrend = Array.from({ length: TERM_WINDOW_DAYS }, (_, index) => {
-        const day = utcDayKey(new Date(termSince.getTime() + index * DAY_MS));
-        const bucket = sessByDay.get(day);
-        return { day, completionRate: bucket && bucket.t > 0 ? Math.round((bucket.c / bucket.t) * 100) : 0 };
-      });
 
       // Per-learner mastery (averaged across the learner's gradebook skills).
       const masteryByLearner = new Map<string, { sum: number; count: number }>();
-      for (const g of gradebookRows as Array<{ learnerId: string; masteryScore: number | null }>) {
+      for (const g of gradebookRows ?? []) {
         // Skip rows with no recorded mastery so they don't drag averages to 0.
         if (g.masteryScore === null || g.masteryScore === undefined) continue;
         const m = masteryByLearner.get(g.learnerId) ?? { sum: 0, count: 0 };
@@ -494,178 +625,209 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         masteryByLearner.set(g.learnerId, m);
       }
 
-      const iepSet = new Set(
-        (iepLearnerRows as Array<{ learnerId: string }>).map((row) => row.learnerId),
-      );
+      const iep = iepRead.ok
+        ? (iepRead.value as {
+            iepLearnerRows: Array<{ learnerId: string }>;
+            iepGoalRow?: { count: number };
+            upcomingReviewRows: Array<{
+              learnerId: string;
+              learnerName: string;
+              reviewDate: Date | string | null;
+              lifecycleState: string;
+            }>;
+            windows: {
+              activeIeps: number;
+              reviewsOverdue: number;
+              reviewsDue7: number;
+              reviewsDue30: number;
+              reviewsDue120: number;
+              windowDays: number;
+            };
+          })
+        : null;
+      const iepSet = new Set((iep?.iepLearnerRows ?? []).map((row) => row.learnerId));
 
       // Assignments still due (real future due dates, school-scoped, active only).
-      const dueAssignments = (assignmentRows as Array<{ learnerIds: unknown; dueDate: string | null }>).filter(
-        (a) => {
-          const due = a.dueDate ? String(a.dueDate).slice(0, 10) : null;
-          return due !== null && due >= todayKey;
-        },
-      );
-
-      // Support breakdown by functioning level (real, ordered).
-      const flCount = new Map<string, number>();
-      for (const l of learnerRows as Array<{ functioningLevel: string | null }>) {
-        const key = l.functioningLevel ?? "STANDARD";
-        flCount.set(key, (flCount.get(key) ?? 0) + 1);
-      }
-      const supportBreakdown = FUNCTIONING_LEVELS.filter((f) => (flCount.get(f.key) ?? 0) > 0).map((f) => ({
-        label: f.label,
-        count: flCount.get(f.key) ?? 0,
-      }));
-
-      const newLearners30d = (learnerRows as Array<{ createdAt: Date | string }>).filter(
-        (l) => new Date(l.createdAt) >= thirtyDaysAgo,
-      ).length;
-      const newClasses30d = (classRows as Array<{ createdAt: Date | string }>).filter(
-        (c) => new Date(c.createdAt) >= thirtyDaysAgo,
-      ).length;
-
-      // Per-class metrics.
-      const classes = (
-        classRows as Array<{
-          id: string;
-          name: string;
-          grade: string | null;
-          teacherIds: string[] | null;
-          learnerIds: string[] | null;
-          createdAt: Date | string;
-        }>
-      )
-        .map((c) => {
-          const ids = Array.isArray(c.learnerIds) ? c.learnerIds : [];
-          const idSet = new Set(ids);
-
-          let masterySum = 0;
-          let masteryCount = 0;
-          let completed = 0;
-          let totalSessions = 0;
-          let iepLearners = 0;
-          for (const id of ids) {
-            const m = masteryByLearner.get(id);
-            if (m && m.count > 0) {
-              masterySum += m.sum / m.count;
-              masteryCount += 1;
-            }
-            const s = sessByLearner.get(id);
-            if (s) {
-              completed += s.c;
-              totalSessions += s.t;
-            }
-            if (iepSet.has(id)) iepLearners += 1;
-          }
-          const avgMastery = masteryCount > 0 ? Math.round(masterySum / masteryCount) : null;
-          const classCompletion = totalSessions > 0 ? Math.round((completed / totalSessions) * 100) : null;
-
-          let assignmentsDue = 0;
-          for (const a of dueAssignments) {
-            const al = Array.isArray(a.learnerIds) ? (a.learnerIds as string[]) : [];
-            if (al.some((x) => idSet.has(x))) assignmentsDue += 1;
-          }
-
-          const teacherName =
-            Array.isArray(c.teacherIds) && c.teacherIds.length > 0
-              ? teacherMap.get(c.teacherIds[0]) ?? null
-              : null;
-
-          return {
-            id: c.id,
-            name: c.name,
-            grade: c.grade,
-            teacherName,
-            learners: ids.length,
-            avgMastery,
-            assignmentsDue,
-            iepLearners,
-            completionRate: classCompletion,
-            status: classStatus(avgMastery ?? classCompletion),
-          };
-        })
-        .sort((a, b) => a.name.localeCompare(b.name));
-
-      // Rostering: learners assigned to at least one class vs. unassigned.
-      const assignedSet = new Set<string>();
-      for (const c of classRows as Array<{ learnerIds: string[] | null }>) {
-        for (const id of Array.isArray(c.learnerIds) ? c.learnerIds : []) assignedSet.add(id);
-      }
-      const totalLearners = (learnerRows as Array<{ id: string }>).length;
-      let complete = 0;
-      for (const l of learnerRows as Array<{ id: string }>) {
-        if (assignedSet.has(l.id)) complete += 1;
-      }
-      const rostering = { total: totalLearners, complete, unassigned: totalLearners - complete };
-
-      const recentImports = (
-        importRows as Array<{
-          jobId: string;
-          status: string;
-          progress: unknown;
-          errors: string[] | null;
-          createdAt: Date | string;
-        }>
-      ).map((r) => {
-        const progress = (r.progress && typeof r.progress === "object" ? r.progress : {}) as Record<
-          string,
-          unknown
-        >;
-        return {
-          jobId: r.jobId,
-          status: String(r.status),
-          total: Number(progress.total ?? 0),
-          errors: Array.isArray(r.errors) ? r.errors.length : 0,
-          createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
-        };
+      const assignmentRows = assignmentsRead.ok
+        ? (assignmentsRead.value as Array<{ learnerIds: unknown; dueDate: string | null }>)
+        : null;
+      const dueAssignments = (assignmentRows ?? []).filter((a) => {
+        const due = a.dueDate ? String(a.dueDate).slice(0, 10) : null;
+        return due !== null && due >= todayKey;
       });
 
-      // Upcoming IEP reviews (SCHOOL-SPED-001 / Inc 26). Compute
-      // `daysUntilReview` server-side so the client doesn't have to
-      // re-implement timezone handling; negative values are overdue.
-      const upcomingIepReviews = (
-        upcomingReviewRows as Array<{
-          learnerId: string;
-          learnerName: string;
-          reviewDate: Date | string | null;
-          lifecycleState: string;
-        }>
-      )
-        .map((r) => {
-          const reviewDate = r.reviewDate instanceof Date
-            ? r.reviewDate
-            : r.reviewDate
-              ? new Date(r.reviewDate)
-              : null;
-          if (!reviewDate) return null;
-          const daysUntilReview = Math.round(
-            (reviewDate.getTime() - now.getTime()) / DAY_MS,
-          );
-          return {
-            learnerId: r.learnerId,
-            learnerName: r.learnerName,
-            reviewDate: reviewDate.toISOString(),
-            daysUntilReview,
-            overdue: daysUntilReview < 0,
-          };
-        })
-        .filter(
-          (r): r is {
+      // Support breakdown by functioning level (real, ordered).
+      let supportBreakdown: Array<{ label: string; count: number }> | null = null;
+      if (learnerRows) {
+        const flCount = new Map<string, number>();
+        for (const l of learnerRows) {
+          const key = l.functioningLevel ?? "STANDARD";
+          flCount.set(key, (flCount.get(key) ?? 0) + 1);
+        }
+        supportBreakdown = FUNCTIONING_LEVELS.filter((f) => (flCount.get(f.key) ?? 0) > 0).map((f) => ({
+          label: f.label,
+          count: flCount.get(f.key) ?? 0,
+        }));
+      }
+
+      const newLearners30d = learnerRows
+        ? learnerRows.filter((l) => new Date(l.createdAt) >= thirtyDaysAgo).length
+        : null;
+      const newClasses30d = classRows
+        ? classRows.filter((c) => new Date(c.createdAt) >= thirtyDaysAgo).length
+        : null;
+
+      // Per-class metrics. Derived from classes + gradebook + sessions +
+      // IEP membership; the class list renders when the classes read
+      // succeeded, and the sources map records which enrichment inputs
+      // were missing (partial) so the client can label the columns.
+      const classes = classRows
+        ? classRows
+            .map((c) => {
+              const ids = Array.isArray(c.learnerIds) ? c.learnerIds : [];
+              const idSet = new Set(ids);
+
+              let masterySum = 0;
+              let masteryCount = 0;
+              let completed = 0;
+              let totalSessions = 0;
+              let iepLearners = 0;
+              for (const id of ids) {
+                const m = masteryByLearner.get(id);
+                if (m && m.count > 0) {
+                  masterySum += m.sum / m.count;
+                  masteryCount += 1;
+                }
+                const s = sessByLearner.get(id);
+                if (s) {
+                  completed += s.c;
+                  totalSessions += s.t;
+                }
+                if (iepSet.has(id)) iepLearners += 1;
+              }
+              const avgMastery = masteryCount > 0 ? Math.round(masterySum / masteryCount) : null;
+              const classCompletion = totalSessions > 0 ? Math.round((completed / totalSessions) * 100) : null;
+
+              let assignmentsDue = 0;
+              for (const a of dueAssignments) {
+                const al = Array.isArray(a.learnerIds) ? (a.learnerIds as string[]) : [];
+                if (al.some((x) => idSet.has(x))) assignmentsDue += 1;
+              }
+
+              const teacherName =
+                Array.isArray(c.teacherIds) && c.teacherIds.length > 0
+                  ? teacherMap.get(c.teacherIds[0]) ?? null
+                  : null;
+
+              return {
+                id: c.id,
+                name: c.name,
+                grade: c.grade,
+                teacherName,
+                learners: ids.length,
+                avgMastery,
+                assignmentsDue,
+                iepLearners,
+                completionRate: classCompletion,
+                status: classStatus(avgMastery ?? classCompletion),
+              };
+            })
+            .sort((a, b) => a.name.localeCompare(b.name))
+        : null;
+
+      // Rostering: learners assigned to at least one class vs. unassigned.
+      let rostering: { total: number; complete: number; unassigned: number } | null = null;
+      if (learnerRows && classRows) {
+        const assignedSet = new Set<string>();
+        for (const c of classRows) {
+          for (const id of Array.isArray(c.learnerIds) ? c.learnerIds : []) assignedSet.add(id);
+        }
+        let complete = 0;
+        for (const l of learnerRows) {
+          if (assignedSet.has(l.id)) complete += 1;
+        }
+        rostering = { total: learnerRows.length, complete, unassigned: learnerRows.length - complete };
+      }
+
+      const importRows = importsRead.ok
+        ? (importsRead.value as Array<{
+            jobId: string;
+            status: string;
+            progress: unknown;
+            errors: string[] | null;
+            createdAt: Date | string;
+          }>)
+        : null;
+      const recentImports = importRows
+        ? importRows.map((r) => {
+            const progress = (r.progress && typeof r.progress === "object" ? r.progress : {}) as Record<
+              string,
+              unknown
+            >;
+            return {
+              jobId: r.jobId,
+              status: String(r.status),
+              total: Number(progress.total ?? 0),
+              errors: Array.isArray(r.errors) ? r.errors.length : 0,
+              createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
+            };
+          })
+        : null;
+
+      // Upcoming IEP reviews (SCHOOL-SPED-001 / Inc 26). daysUntilReview is
+      // computed server-side; negative values are overdue.
+      const upcomingIepReviews = iep
+        ? iep.upcomingReviewRows
+            .map((r) => {
+              const reviewDate = r.reviewDate instanceof Date
+                ? r.reviewDate
+                : r.reviewDate
+                  ? new Date(r.reviewDate)
+                  : null;
+              if (!reviewDate) return null;
+              const daysUntilReview = Math.round((reviewDate.getTime() - now.getTime()) / DAY_MS);
+              return {
+                learnerId: r.learnerId,
+                learnerName: r.learnerName,
+                reviewDate: reviewDate.toISOString(),
+                daysUntilReview,
+                overdue: daysUntilReview < 0,
+              };
+            })
+            .filter(
+              (r): r is {
+                learnerId: string;
+                learnerName: string;
+                reviewDate: string;
+                daysUntilReview: number;
+                overdue: boolean;
+              } => r !== null,
+            )
+            .slice(0, UPCOMING_REVIEW_LIMIT)
+        : null;
+
+      // SPED caseload aggregation (Inc 31/40b) with truthful truncation.
+      let caseloadByTherapist: Array<{
+        therapistUserId: string;
+        therapistName: string | null;
+        therapistEmail: string | null;
+        activeLearnerCount: number;
+        sampleLearners: Array<{ id: string; name: string }>;
+      }> | null = null;
+      let caseloadTotalActive: number | null = null;
+      let caseloadTruncated: boolean | null = null;
+      let caseloadScanned: number | null = null;
+      if (caseloadRead.ok) {
+        const { caseloadRows, caseloadTotalRow } = caseloadRead.value as {
+          caseloadRows: Array<{
+            therapistUserId: string;
+            therapistName: string | null;
+            therapistEmail: string | null;
             learnerId: string;
             learnerName: string;
-            reviewDate: string;
-            daysUntilReview: number;
-            overdue: boolean;
-          } => r !== null,
-        )
-        .slice(0, UPCOMING_REVIEW_LIMIT);
-
-      // SPED caseload aggregation (SCHOOL-SPED-002 / Inc 31). Group the
-      // flat (therapist, learner) row stream by therapist, count active
-      // learners, and keep the first CASELOAD_SAMPLE_LEARNER_LIMIT
-      // learner names as a preview. Sorted by learner count descending
-      // so the heaviest caseloads land at the top of the SPED workspace.
-      const caseloadByTherapist = (() => {
+          }>;
+          caseloadTotalRow?: { count: number };
+        };
         const byTherapist = new Map<
           string,
           {
@@ -676,13 +838,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             sampleLearners: Array<{ id: string; name: string }>;
           }
         >();
-        for (const r of caseloadRows as Array<{
-          therapistUserId: string;
-          therapistName: string | null;
-          therapistEmail: string | null;
-          learnerId: string;
-          learnerName: string;
-        }>) {
+        for (const r of caseloadRows) {
           let entry = byTherapist.get(r.therapistUserId);
           if (!entry) {
             entry = {
@@ -699,58 +855,59 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             entry.sampleLearners.push({ id: r.learnerId, name: r.learnerName });
           }
         }
-        return [...byTherapist.values()]
+        caseloadByTherapist = [...byTherapist.values()]
           .sort((a, b) => b.activeLearnerCount - a.activeLearnerCount)
           .slice(0, CASELOAD_THERAPIST_LIMIT);
-      })();
-      // Truncation metadata (Inc 40b). The aggregation is computed
-      // over the bounded CASELOAD_SCAN_LIMIT rows; when the school's
-      // total active caseload exceeds the scan window, the SPED
-      // workspace needs to know — otherwise a school with 250 active
-      // assignments shows "top 10 therapists out of … unknown" with
-      // no indication that 50 rows were dropped from the rollup.
-      const caseloadTotalActive = Number(caseloadTotalRow?.count ?? 0);
-      const caseloadTruncated =
-        caseloadTotalActive > (caseloadRows as unknown[]).length;
-
-      // SPED interventions aggregation (SCHOOL-SPED-002 / Inc 32).
-      // Count active interventions by tier (the MTSS standard: tier 1 =
-      // universal, tier 2 = targeted, tier 3 = intensive) and surface
-      // the most-recent INTERVENTION_RECENT_LIMIT rows as a preview.
-      // The tier histogram drives the SPED workspace's intensity-mix
-      // metric; the recent list shows what's just been added.
-      const interventionRowsTyped = interventionRows as Array<{
-        id: string;
-        learnerId: string;
-        learnerName: string;
-        type: string;
-        tier: number;
-        status: string | null;
-        startDate: Date | string | null;
-        endDate: Date | string | null;
-      }>;
-      const interventionsByTier = new Map<number, number>();
-      for (const r of interventionRowsTyped) {
-        interventionsByTier.set(r.tier, (interventionsByTier.get(r.tier) ?? 0) + 1);
+        // Truncation metadata (Inc 40b): the rollup covers a bounded scan;
+        // the true total names how many active assignments exist so the UI
+        // can say "showing N of M" and link to the paginated console.
+        caseloadTotalActive = Number(caseloadTotalRow?.count ?? 0);
+        caseloadScanned = caseloadRows.length;
+        caseloadTruncated = caseloadTotalActive > caseloadRows.length;
       }
-      // Truncation metadata (Inc 40b). `activeTotal` is the real
-      // unbounded COUNT from the DB; `inHistogram` is the bounded
-      // count the tier histogram covers. When activeTotal > inHistogram
-      // the UI surfaces `truncated: true` so the SPED lead knows the
-      // histogram only reflects the most-recent INTERVENTION_ROW_LIMIT
-      // rows. The `recent` list is always a true preview (≤ 10).
-      const interventionsRealTotal = Number(interventionTotalRow?.count ?? 0);
-      const interventionsInHistogram = interventionRowsTyped.length;
-      const interventionsSummary = {
-        activeTotal: interventionsRealTotal,
-        inHistogram: interventionsInHistogram,
-        truncated: interventionsRealTotal > interventionsInHistogram,
-        byTier: [...interventionsByTier.entries()]
-          .sort((a, b) => a[0] - b[0])
-          .map(([tier, count]) => ({ tier, count })),
-        recent: interventionRowsTyped
-          .slice(0, INTERVENTION_RECENT_LIMIT)
-          .map((r) => ({
+
+      // SPED interventions aggregation (Inc 32/40b) with truthful truncation.
+      let interventionsSummary: {
+        activeTotal: number;
+        inHistogram: number;
+        truncated: boolean;
+        byTier: Array<{ tier: number; count: number }>;
+        recent: Array<{
+          id: string;
+          learnerId: string;
+          learnerName: string;
+          type: string;
+          tier: number;
+          startDate: string | null;
+        }>;
+      } | null = null;
+      if (interventionsRead.ok) {
+        const { interventionRows, interventionTotalRow } = interventionsRead.value as {
+          interventionRows: Array<{
+            id: string;
+            learnerId: string;
+            learnerName: string;
+            type: string;
+            tier: number;
+            status: string | null;
+            startDate: Date | string | null;
+            endDate: Date | string | null;
+          }>;
+          interventionTotalRow?: { count: number };
+        };
+        const interventionsByTier = new Map<number, number>();
+        for (const r of interventionRows) {
+          interventionsByTier.set(r.tier, (interventionsByTier.get(r.tier) ?? 0) + 1);
+        }
+        const interventionsRealTotal = Number(interventionTotalRow?.count ?? 0);
+        interventionsSummary = {
+          activeTotal: interventionsRealTotal,
+          inHistogram: interventionRows.length,
+          truncated: interventionsRealTotal > interventionRows.length,
+          byTier: [...interventionsByTier.entries()]
+            .sort((a, b) => a[0] - b[0])
+            .map(([tier, tierCount]) => ({ tier, count: tierCount })),
+          recent: interventionRows.slice(0, INTERVENTION_RECENT_LIMIT).map((r) => ({
             id: r.id,
             learnerId: r.learnerId,
             learnerName: r.learnerName,
@@ -762,79 +919,188 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
                   : new Date(r.startDate).toISOString())
               : null,
           })),
-      };
-
-      // Parent acknowledgments aggregation (SCHOOL-SPED-002 / Inc 34a).
-      // Roll up active vs revoked + a per-type histogram, then load
-      // parent display names for the recent slice so the SPED page can
-      // render "Granted by <parent>" without each row triggering a
-      // round trip.
-      const consentRowsTyped = consentRows as Array<{
-        id: string;
-        consentType: string;
-        version: string;
-        grantedAt: Date | string;
-        revokedAt: Date | string | null;
-        parentId: string;
-        learnerId: string;
-        learnerName: string;
-      }>;
-      let activeAck = 0;
-      let revokedAck = 0;
-      const byType = new Map<string, number>();
-      for (const r of consentRowsTyped) {
-        if (r.revokedAt) revokedAck += 1;
-        else activeAck += 1;
-        byType.set(r.consentType, (byType.get(r.consentType) ?? 0) + 1);
+        };
       }
-      // Resolve parent display names for the recent slice only — the
-      // histogram/count metrics don't need them.
-      const recentSlice = consentRowsTyped.slice(0, CONSENT_RECENT_LIMIT);
-      const parentNameById = new Map<string, { name: string; email: string | null }>();
-      if (recentSlice.length > 0) {
-        const parentIds = [...new Set(recentSlice.map((r) => r.parentId))];
-        const parentRows = await db
-          .select({ id: users.id, name: users.name, email: users.email })
-          .from(users)
-          .where(inArray(users.id, parentIds));
-        for (const p of parentRows as Array<{ id: string; name: string; email: string | null }>) {
-          parentNameById.set(p.id, { name: p.name, email: p.email });
+
+      // Parent acknowledgments aggregation (Inc 34a).
+      let parentAcknowledgmentsSummary: {
+        activeTotal: number;
+        revokedTotal: number;
+        byType: Array<{ consentType: string; count: number }>;
+        recent: Array<{
+          id: string;
+          consentType: string;
+          version: string;
+          learnerId: string;
+          learnerName: string;
+          parentId: string;
+          parentName: string | null;
+          parentEmail: string | null;
+          grantedAt: string;
+          revokedAt: string | null;
+        }>;
+      } | null = null;
+      if (consentRead.ok) {
+        const consentRowsTyped = consentRead.value as Array<{
+          id: string;
+          consentType: string;
+          version: string;
+          grantedAt: Date | string;
+          revokedAt: Date | string | null;
+          parentId: string;
+          learnerId: string;
+          learnerName: string;
+        }>;
+        let activeAck = 0;
+        let revokedAck = 0;
+        const byType = new Map<string, number>();
+        for (const r of consentRowsTyped) {
+          if (r.revokedAt) revokedAck += 1;
+          else activeAck += 1;
+          byType.set(r.consentType, (byType.get(r.consentType) ?? 0) + 1);
         }
+        // Resolve parent display names for the recent slice only — a
+        // failed name lookup degrades names to null, not the section.
+        const recentSlice = consentRowsTyped.slice(0, CONSENT_RECENT_LIMIT);
+        const parentNameById = new Map<string, { name: string; email: string | null }>();
+        if (recentSlice.length > 0) {
+          const parentIds = [...new Set(recentSlice.map((r) => r.parentId))];
+          const parentsRead = await attempt(() =>
+            db
+              .select({ id: users.id, name: users.name, email: users.email })
+              .from(users)
+              .where(inArray(users.id, parentIds)),
+          );
+          if (parentsRead.ok) {
+            for (const p of parentsRead.value as Array<{ id: string; name: string; email: string | null }>) {
+              parentNameById.set(p.id, { name: p.name, email: p.email });
+            }
+          }
+        }
+        parentAcknowledgmentsSummary = {
+          activeTotal: activeAck,
+          revokedTotal: revokedAck,
+          byType: [...byType.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .map(([consentType, typeCount]) => ({ consentType, count: typeCount })),
+          recent: recentSlice.map((r) => ({
+            id: r.id,
+            consentType: r.consentType,
+            version: r.version,
+            learnerId: r.learnerId,
+            learnerName: r.learnerName,
+            parentId: r.parentId,
+            parentName: parentNameById.get(r.parentId)?.name ?? null,
+            parentEmail: parentNameById.get(r.parentId)?.email ?? null,
+            grantedAt:
+              r.grantedAt instanceof Date
+                ? r.grantedAt.toISOString()
+                : new Date(r.grantedAt).toISOString(),
+            revokedAt: r.revokedAt
+              ? (r.revokedAt instanceof Date
+                  ? r.revokedAt.toISOString()
+                  : new Date(r.revokedAt).toISOString())
+              : null,
+          })),
+        };
       }
-      const parentAcknowledgmentsSummary = {
-        activeTotal: activeAck,
-        revokedTotal: revokedAck,
-        byType: [...byType.entries()]
-          .sort((a, b) => b[1] - a[1])
-          .map(([consentType, count]) => ({ consentType, count })),
-        recent: recentSlice.map((r) => ({
-          id: r.id,
-          consentType: r.consentType,
-          version: r.version,
-          learnerId: r.learnerId,
-          learnerName: r.learnerName,
-          parentId: r.parentId,
-          parentName: parentNameById.get(r.parentId)?.name ?? null,
-          parentEmail: parentNameById.get(r.parentId)?.email ?? null,
-          grantedAt:
-            r.grantedAt instanceof Date
-              ? r.grantedAt.toISOString()
-              : new Date(r.grantedAt).toISOString(),
-          revokedAt: r.revokedAt
-            ? (r.revokedAt instanceof Date
-                ? r.revokedAt.toISOString()
-                : new Date(r.revokedAt).toISOString())
-            : null,
-        })),
-      };
 
-      // Sensitive-read audit (Inc 35). The SchoolOverview surface
-      // includes learner names (upcoming reviews, caseload preview,
-      // interventions, parent acks), so each fetch is a sensitive read
-      // that should leave an audit trail. Details record what was in
-      // scope (counts) without copying learner-identifiable rows into
-      // the audit row — the underlying data is recoverable from the
-      // database if it's needed later.
+      // ------------------------------------------------------------------
+      // SPED-scoped projection narrowing (P1-2 / SPEC §18-4). A SPED lead's
+      // fetch must not carry data their workspace never renders and their
+      // role does not own:
+      //   - exact class mastery (avgMastery) is dropped; the class list is
+      //     narrowed to classes with IEP learners (their staff context),
+      //   - parent EMAIL addresses are dropped from consent records
+      //     (display name is what the workspace renders),
+      //   - roster/import operations are principal consoles — those
+      //     sections null out and report `permission_limited`, which the
+      //     client renders as absent, not broken.
+      // Narrowing happens SERVER-side so the data is never serialized to
+      // the browser, not hidden with CSS.
+      // ------------------------------------------------------------------
+      const isSpedLead = actor.role === "SPED_LEAD";
+      const classesOut = isSpedLead
+        ? (classes ? classes.filter((c) => c.iepLearners > 0).map((c) => ({ ...c, avgMastery: null })) : null)
+        : classes;
+      const rosteringOut = isSpedLead ? null : rostering;
+      const recentImportsOut = isSpedLead ? null : recentImports;
+      const parentAcknowledgmentsOut = parentAcknowledgmentsSummary
+        ? {
+            ...parentAcknowledgmentsSummary,
+            recent: parentAcknowledgmentsSummary.recent.map((r) =>
+              isSpedLead ? { ...r, parentEmail: null } : r,
+            ),
+          }
+        : null;
+
+      // ------------------------------------------------------------------
+      // Per-source read-state envelope (P0-2). Derived sections report
+      // `partial` and NAME missing inputs.
+      // ------------------------------------------------------------------
+      const missingFor = (...reads: Array<{ read: { ok: boolean }; name: string }>) =>
+        reads.filter((r) => !r.read.ok).map((r) => r.name);
+      const classHealthMissing = missingFor(
+        { read: gradebookRead, name: "gradebook" },
+        { read: sessionsRead, name: "lessonSessions" },
+        { read: iepRead, name: "iepProfiles" },
+        { read: assignmentsRead, name: "teacherLessonAssignments" },
+        { read: staffRead, name: "staff" },
+      );
+      const rosteringMissing = missingFor(
+        { read: learnersRead, name: "learners" },
+        { read: classesRead, name: "classes" },
+      );
+      const sources = {
+        schoolSummary: envelopeOf(summaryRead, readAt, {
+          empty: summaryRead.ok && (summaryRead.value as unknown[]).length === 0,
+        }),
+        learners: envelopeOf(learnersRead, readAt, {
+          empty: !!learnerRows && learnerRows.length === 0,
+        }),
+        staff: envelopeOf(staffRead, readAt, {
+          empty: !!teacherRows && teacherRows.length === 0,
+        }),
+        classes: envelopeOf(classesRead, readAt, {
+          empty: !!classRows && classRows.length === 0,
+        }),
+        lessonActivity: envelopeOf(sessionsRead, readAt, {
+          empty: hasLessonActivity === false,
+        }),
+        classHealth: !classesRead.ok
+          ? envelopeOf(classesRead, readAt)
+          : classHealthMissing.length > 0
+            ? { state: "partial" as const, readAt, missingSources: classHealthMissing }
+            : envelopeOf(classesRead, readAt, { empty: !!classes && classes.length === 0 }),
+        rosterHealth: isSpedLead
+          ? { state: "permission_limited" as const, readAt, retryable: false }
+          : rosteringMissing.length > 0
+            ? { state: "partial" as const, readAt, missingSources: rosteringMissing }
+            : envelopeOf({ ok: true }, readAt, { empty: rostering?.total === 0 }),
+        imports: isSpedLead
+          ? { state: "permission_limited" as const, readAt, retryable: false }
+          : envelopeOf(importsRead, readAt, {
+              empty: !!recentImports && recentImports.length === 0,
+              sourceAsOf: recentImports?.[0]?.createdAt,
+            }),
+        schoolIep: envelopeOf(iepRead, readAt, {
+          empty: !!iep && iep.iepLearnerRows.length === 0,
+        }),
+        caseload: envelopeOf(caseloadRead, readAt, {
+          empty: caseloadTotalActive === 0,
+        }),
+        interventions: envelopeOf(interventionsRead, readAt, {
+          empty: interventionsSummary?.activeTotal === 0,
+        }),
+        consent: envelopeOf(consentRead, readAt, {
+          empty:
+            !!parentAcknowledgmentsSummary
+            && parentAcknowledgmentsSummary.activeTotal + parentAcknowledgmentsSummary.revokedTotal === 0,
+        }),
+      } satisfies Record<string, SourceEnvelope & { missingSources?: string[] }>;
+
+      // Sensitive-read audit (Inc 35). Counts only; failed sections audit
+      // as -1 (unknown) rather than a fabricated 0.
       await auditSpedRead(
         db,
         "school_sped_overview_view",
@@ -842,42 +1108,56 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         { type: "school", id: schoolId },
         {
           surface: "sped_workspace",
-          learners: totalLearners,
-          activeIepGoals: Number(iepGoalRow?.count ?? 0),
-          upcomingReviews: upcomingIepReviews.length,
-          caseloadTherapists: caseloadByTherapist.length,
-          activeInterventions: interventionsSummary.activeTotal,
-          parentAcknowledgments:
-            parentAcknowledgmentsSummary.activeTotal
-            + parentAcknowledgmentsSummary.revokedTotal,
+          learners: learnerRows?.length ?? -1,
+          activeIepGoals: iep ? Number(iep.iepGoalRow?.count ?? 0) : -1,
+          upcomingReviews: upcomingIepReviews?.length ?? -1,
+          caseloadTherapists: caseloadByTherapist?.length ?? -1,
+          activeInterventions: interventionsSummary?.activeTotal ?? -1,
+          parentAcknowledgments: parentAcknowledgmentsSummary
+            ? parentAcknowledgmentsSummary.activeTotal + parentAcknowledgmentsSummary.revokedTotal
+            : -1,
+          degradedSources: Object.entries(sources)
+            .filter(([, s]) => s.state === "unavailable" || s.state === "partial")
+            .map(([k]) => k),
         },
       );
 
       return {
         schoolId,
-        schoolName: schoolRow?.name ?? null,
-        generatedAt: now.toISOString(),
+        schoolName: summaryRead.ok
+          ? ((summaryRead.value as Array<{ name: string }>)[0]?.name ?? null)
+          : null,
+        generatedAt: readAt,
         windowDays: TERM_WINDOW_DAYS,
+        sources,
         counts: {
-          learners: totalLearners,
-          teachers: (teacherRows as unknown[]).length,
-          classes: (classRows as unknown[]).length,
+          learners: learnerRows?.length ?? null,
+          teachers: teacherRows?.length ?? null,
+          classes: classRows?.length ?? null,
         },
+        // NULL when there is no lesson activity in the window (or the read
+        // failed) — "no observations" must never render as 0% (P0-3).
         completionRate,
-        activeIepGoals: Number(iepGoalRow?.count ?? 0),
+        hasLessonActivity,
+        sessionsInWindow,
+        activeIepGoals: iep ? Number(iep.iepGoalRow?.count ?? 0) : null,
+        // Real window COUNTs for the review-deadline KPIs (never derived
+        // from the capped preview list below). Null when the read failed.
+        iepWindows: iep ? iep.windows : null,
         newLearners30d,
         newClasses30d,
         supportBreakdown,
         termTrend,
-        classes,
-        rostering,
-        recentImports,
+        classes: classesOut,
+        rostering: rosteringOut,
+        recentImports: recentImportsOut,
         upcomingIepReviews,
         caseloadByTherapist,
         caseloadTotalActive,
+        caseloadScanned,
         caseloadTruncated,
         interventionsSummary,
-        parentAcknowledgmentsSummary,
+        parentAcknowledgmentsSummary: parentAcknowledgmentsOut,
       };
     },
   );

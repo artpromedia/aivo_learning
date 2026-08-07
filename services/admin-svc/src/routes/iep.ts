@@ -16,7 +16,14 @@ import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { iepEvaluations, iepProfiles } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 
+// Two audiences, two routes, no blending (redesign P0-4):
+//   /iep/evaluations — CUSTOMER read, DISTRICT_ADMIN only, always pinned to
+//                      the caller's verified tenant. Operators arrive via
+//                      audited impersonation carrying DISTRICT_ADMIN.
+//   /iep/profiles    — PLATFORM read (cross-tenant rollup, no tenant column),
+//                      PLATFORM_ADMIN only; never rendered to customers.
 const IEP_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
+const IEP_CUSTOMER_ROLES = new Set(["DISTRICT_ADMIN"]);
 
 async function requireIepAdmin(req: any, reply: any): Promise<boolean> {
   const auth = req.headers.authorization;
@@ -60,11 +67,12 @@ export function registerIepRoutes(app: FastifyInstance, db: any): void {
     async (req, reply) => {
       if (!(await requireIepAdmin(req, reply))) return;
       const actor = (req as any).user;
-      // Platform admins see all tenants; district admins only their own.
-      const scope =
-        actor.role === "PLATFORM_ADMIN"
-          ? undefined
-          : eq(iepEvaluations.tenantId, actor.tenantId);
+      // CUSTOMER read: district admins only, always pinned to their own
+      // verified tenant (redesign P0-4 — no cross-tenant path).
+      if (!IEP_CUSTOMER_ROLES.has(actor.role as string)) {
+        return reply.status(403).send({ error: "District admin access required" });
+      }
+      const scope = eq(iepEvaluations.tenantId, actor.tenantId);
 
       const countRows = await db
         .select({ key: iepEvaluations.status, n: sql<number>`count(*)` })

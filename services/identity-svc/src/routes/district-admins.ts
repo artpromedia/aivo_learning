@@ -2,7 +2,7 @@
  * Sprint 8: delegated district admin management.
  *
  * Endpoints under /api/district/admins let a DISTRICT_ADMIN (or
- * PLATFORM_ADMIN impersonating one) manage peer admins in their tenant
+ * an impersonation token carrying DISTRICT_ADMIN) manage peer admins in their tenant
  * without involving Replit/AIVO support. Every mutation requires a
  * valid step-up token (`scope: district:admin-mgmt`) and is dual-logged
  * to district_activity_log + admin_audit_log.

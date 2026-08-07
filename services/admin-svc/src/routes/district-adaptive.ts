@@ -21,11 +21,13 @@ import {
   suppressSmallCells,
 } from "../lib/district-adaptive-rollup.js";
 
+// PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): platform operators
+// enter customer read models only via audited impersonation tokens that
+// carry the customer role + tenant + impersonatedBy attribution.
 const DISTRICT_ROLES = new Set([
   "DISTRICT_ADMIN",
   "NONPROFIT_ADMIN",
   "FOUNDATION_ADMIN",
-  "PLATFORM_ADMIN",
 ]);
 const SCHOOL_ROLES = new Set(["SCHOOL_ADMIN", "SPED_LEAD"]);
 
@@ -60,7 +62,7 @@ export function registerDistrictAdaptiveRoutes(app: FastifyInstance, db: Databas
     if (!isDistrict && !isSchool) {
       return reply.code(403).send({ error: "forbidden" });
     }
-    if (claims.role !== "PLATFORM_ADMIN" && claims.tenantId !== tenantId) {
+    if (claims.tenantId !== tenantId) {
       return reply.code(403).send({ error: "forbidden_cross_tenant" });
     }
 
