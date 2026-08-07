@@ -159,6 +159,27 @@ jobs:
         with:
           persist-credentials: false # no git operations after checkout
 
+      # The stock ubuntu runner leaves ~20 GB free, and this job spends it
+      # all: Gradle + R8 build (~6 GB of intermediates) BEFORE the emulator
+      # action even downloads the API-36 system image (~2 GB packed, ~3 GB
+      # installed) and provisions AVD userdata. Run 2026-08-07 died exactly
+      # there: "Google APIs Intel x86_64 Atom System Image: No space left on
+      # device", so the AVD never launched. Evict the toolchains this job
+      # never touches — NEVER /usr/local/lib/android, that IS the SDK the
+      # emulator action uses.
+      - name: Free runner disk space (emulator system image needs headroom)
+        working-directory: ${{ github.workspace }}
+        run: |
+          echo "::group::df before"
+          df -h /
+          echo "::endgroup::"
+          sudo rm -rf /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift \
+            /usr/local/.ghcup /opt/ghc /usr/local/share/powershell /usr/local/share/boost || true
+          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
+          echo "::group::df after"
+          df -h /
+          echo "::endgroup::"
+
       # KVM for a usable emulator on the ubuntu runner (the documented
       # android-emulator-runner setup — without this the AVD is unusably slow).
       - name: Enable KVM group perms
@@ -234,6 +255,17 @@ jobs:
       - name: Build release APK
         working-directory: apps/mobile/android
         run: env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon
+
+      # The emulator step still ahead needs the freed space (system image +
+      # AVD userdata); only the APK under app/build/outputs is consumed from
+      # here on. R8/AGP intermediates are several GB of pure leftovers.
+      - name: Drop build intermediates (keep the APK)
+        working-directory: apps/mobile/android
+        run: |
+          df -h /
+          rm -rf app/build/intermediates app/build/tmp app/.cxx
+          ls -lh app/build/outputs/apk/release/app-release.apk
+          df -h /
 
       - name: Install Maestro CLI
         working-directory: ${{ github.workspace }}

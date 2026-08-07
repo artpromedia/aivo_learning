@@ -12750,6 +12750,7 @@
         "sessionDates": "أُنشئت {created} - تنتهي {expires}",
         "signOut": "تسجيل الخروج",
         "signOutOthers": "تسجيل الخروج من الجلسات الأخرى",
+        "signOutThisDevice": "تسجيل الخروج من هذا الجهاز",
         "connectedAccounts": "الحسابات المرتبطة",
         "connectedAccountsSub": "مزوّدو تسجيل الدخول المرتبطون بهذا الحساب. اربطهم أو ألغِ ربطهم من إعدادات الأمان على الويب.",
         "linked": "مرتبط",

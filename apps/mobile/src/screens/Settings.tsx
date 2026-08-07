@@ -25,7 +25,7 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 const fmtDate = (iso?: string) => (iso ? new Date(iso).toDateString() : "Unknown");
 
 export function Settings({ tablet }: { tablet?: boolean }) {
-  const { role, currentUser, setScreen, navigate } = useApp();
+  const { role, currentUser, setScreen, navigate, logout } = useApp();
   const intent = useRouteIntent("settings");
   const t = useTranslations("mobile.pages.settings");
   // /parent/settings?tab=billing (ADR 0021): mobile hosts billing management
@@ -205,6 +205,13 @@ export function Settings({ tablet }: { tablet?: boolean }) {
             </DataState>
             <Pressable onPress={() => void signOutOtherDevices()} accessibilityRole="button" style={s.outline}>
               <Text style={s.outlineText}>{t("signOutOthers")}</Text>
+            </Pressable>
+            {/* Ending THIS device's session routes through AppContext.logout
+                (focus-guard interception, push dereg, nav reset to sign-in) —
+                the per-session rows above only revoke OTHER devices via the
+                sessions API and would leave this client signed in. */}
+            <Pressable onPress={logout} accessibilityRole="button" style={s.outline}>
+              <Text style={[s.outlineText, { color: C.dangerInk }]}>{t("signOutThisDevice")}</Text>
             </Pressable>
             {accountLinks.status === "success" && (accountLinks.data ?? []).length > 0 ? (
               <View style={{ marginTop: 12 }}>

@@ -23,6 +23,15 @@ tags:
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # Deep-link straight at the foreign tenant's learner detail…
 - openLink: "aivo://parent/learners/${MAESTRO_FOREIGN_LEARNER_ID}"
+# iOS: custom-scheme links pop SpringBoard's open-in-app confirmation; the
+# link must actually be delivered for the denial below to mean anything.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true
 # …denied: no foreign data renders, the parent stays on their own home.
 - assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}
 - assertVisible: "Tap a learner to see progress, goals, and their care team."
@@ -33,4 +42,11 @@ tags:
 - assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}
 # And the foreign upgrade/billing deep link must not surface foreign plan data.
 - openLink: "aivo://parent/billing/upgrade?learnerId=${MAESTRO_FOREIGN_LEARNER_ID}"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true
 - assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}

@@ -47,7 +47,7 @@ them; Maestro injects `MAESTRO_*`-prefixed shell variables into flows).
 
 | Variable | Used by | Meaning |
 | --- | --- | --- |
-| `MAESTRO_PARENT_EMAIL` / `MAESTRO_PARENT_PASSWORD` | parent/billing/offline/cross-tenant flows | Seeded parent account. For the subject flow it must guard a learner on an **active Pro plan**. |
+| `MAESTRO_PARENT_EMAIL` / `MAESTRO_PARENT_PASSWORD` | parent/billing/offline/cross-tenant flows **and every learner flow** | Seeded parent account. For the subject flow it must guard a learner on an **active Pro plan**. Learner flows need it because the profile picker renders from device memory that only a parent sign-in creates (`helpers/learner-sign-in.yaml` bootstraps parent → sign out on this device → picker). |
 | `MAESTRO_CAREGIVER_EMAIL` / `MAESTRO_CAREGIVER_PASSWORD` | `login-caregiver` | Seeded caregiver account. |
 | `MAESTRO_TEACHER_EMAIL` / `MAESTRO_TEACHER_PASSWORD` | `login-teacher` | Seeded teacher account. |
 | `MAESTRO_THERAPIST_EMAIL` / `MAESTRO_THERAPIST_PASSWORD` | `login-therapist` | Seeded therapist account. |
@@ -63,7 +63,7 @@ them; Maestro injects `MAESTRO_*`-prefixed shell variables into flows).
 | Flow | What it proves |
 | --- | --- |
 | `login-parent` / `login-caregiver` / `login-teacher` / `login-therapist` | Each adult persona's real email/password sign-in lands on that role's home surface. |
-| `login-learner` | Learner profile-tile + real PIN verification (identity-svc `pin-login`) lands in the kid shell. |
+| `login-learner` | Learner profile-tile + real PIN verification (identity-svc `pin-login`) lands in the kid shell. The helper first signs the seeded parent in and back out on-device (that is what populates the picker — `src/familyDevice.ts`). |
 | `learner-lesson-complete` | Happy path: tutor picker → adaptive lesson-shell session → server-acknowledged completion → summary screen. |
 | `parent-pro-subject-selection` | The new Pro subject workflow: Settings → Billing → per-learner **Manage learning plan** → toggle subject → Save → asserts the banner that renders **only after the server confirmed the `PUT /api/billing/learners/:id/subjects` write** (then reverts). |
 | `offline-resume` | (Android-only) Cold start offline resumes the persisted session; data screens fail loud offline; in-place retry recovers once back online. |

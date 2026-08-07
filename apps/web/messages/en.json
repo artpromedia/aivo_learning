@@ -13500,6 +13500,7 @@
         "sessionDates": "Created {created} - expires {expires}",
         "signOut": "Sign out",
         "signOutOthers": "Sign out other sessions",
+        "signOutThisDevice": "Sign out on this device",
         "connectedAccounts": "Connected accounts",
         "connectedAccountsSub": "Sign-in providers linked to this account. Link or unlink from the web security settings.",
         "linked": "Linked",

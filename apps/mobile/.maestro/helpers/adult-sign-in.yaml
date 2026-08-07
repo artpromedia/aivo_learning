@@ -12,6 +12,18 @@ appId: com.aivo.mobile
 ---
 - launchApp:
     clearState: true
+# iOS only: a custom-scheme openLink in an EARLIER flow leaves SpringBoard's
+# `Open in "AIVO Learning"?` confirmation on screen — it outlives launchApp
+# and occludes every assertion until dismissed (nightly 2026-08-07: one
+# leftover alert failed six unrelated flows at their first "Welcome back"
+# wait). Cancel is safe here: dismissing must NOT navigate, and a fresh
+# launch sits on the sign-in card, which renders no "Cancel" of its own.
+- runFlow:
+    when:
+      platform: iOS
+      visible: "Open in .*AIVO.*"
+    commands:
+      - tapOn: "Cancel"
 # The splash auto-advances; wait for the sign-in card.
 - extendedWaitUntil:
     visible: "Welcome back"
@@ -19,12 +31,22 @@ appId: com.aivo.mobile
 - tapOn: ${ROLE_LABEL}
 - tapOn: "Enter your email address"
 - inputText: ${EMAIL}
+# Dismiss the e-mail keyboard BEFORE aiming at the password field. With the
+# keyboard up the field sits underneath it, and the tap — aimed via the
+# pre-keyboard hierarchy — lands on the keys instead: focus never moves and
+# the password types into the still-focused e-mail field (nightly
+# 2026-08-07: the failure hierarchy showed e-mail+password concatenated in
+# the e-mail input and the password field empty).
+- hideKeyboard
 - tapOn: "Your password"
 - inputText: ${PASSWORD}
 # Dismiss the soft keyboard so the CTA is tappable on small screens.
 - hideKeyboard
 - tapOn: "Sign in as ${ROLE_LABEL}"
-# Adult shell header — present for every signed-in adult role.
+# Signed in = the sign-in card is GONE. Waiting for "AIVO Learning" here was
+# a tautology: the sign-in card's own logo carries that accessibility text,
+# so a refused login still "passed" and only surfaced at the caller's first
+# role-home assertion. Each caller still asserts its role's real home.
 - extendedWaitUntil:
-    visible: "AIVO Learning"
+    notVisible: "Sign in as ${ROLE_LABEL}"
     timeout: 30000

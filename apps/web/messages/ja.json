@@ -12750,6 +12750,7 @@
         "sessionDates": "作成 {created} - 有効期限 {expires}",
         "signOut": "サインアウト",
         "signOutOthers": "他のセッションからサインアウト",
+        "signOutThisDevice": "このデバイスからサインアウト",
         "connectedAccounts": "連携済みアカウント",
         "connectedAccountsSub": "このアカウントに連携されているサインインプロバイダー。連携や解除はウェブのセキュリティ設定から行えます。",
         "linked": "連携済み",
