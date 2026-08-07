@@ -142,7 +142,10 @@ jobs:
     # Skipped — NOT passed — when the seeds are absent; see seed-preflight.
     if: needs.seed-preflight.outputs.seeded == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 90 (was 60): the nightly runs EVERY flow, and the first green build on
+    # main must also pay a cold Gradle cache. The PR deeplink subset finishes
+    # far inside this — the cap only bounds the worst case.
+    timeout-minutes: 90
     # BLOCKING on PRs — a red device run must not merge. (false is the default;
     # stated explicitly because this job exists to gate, not to advise.)
     continue-on-error: false
@@ -201,6 +204,25 @@ jobs:
 
       - name: Generate the native Android project (expo prebuild)
         run: npx expo prebuild --platform android --no-install
+
+      # Expo's generated gradle.properties caps the build JVM at
+      # -Xmx2048m -XX:MaxMetaspaceSize=512m. With R8 minify + shrinkResources
+      # enabled (app.json expo-build-properties) that Metaspace ceiling is not
+      # survivable on the 4-core/16 GB runner: every nightly died here with
+      # repeated "Metaspace" worker crashes, thrashing until the job timeout —
+      # the emulator step never ran once. Appended keys win (last occurrence
+      # takes precedence), so this raises ONLY the CI build's memory without
+      # forking the Expo template.
+      - name: Raise Gradle build memory (R8/Kotlin need more Metaspace)
+        working-directory: apps/mobile/android
+        run: |
+          {
+            echo ""
+            echo "# CI override — see 'Raise Gradle build memory' step in mobile-e2e.yml"
+            echo "org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1536m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
+            echo "kotlin.daemon.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1024m"
+          } >> gradle.properties
+          tail -4 gradle.properties
 
       - name: Set up Gradle (with caching)
         uses: gradle/actions/setup-gradle@v4
@@ -306,7 +328,15 @@ jobs:
     #   • Push-notification taps and StoreKit purchases are not exercisable on
     #     a simulator; the flows already avoid depending on them.
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
-    runs-on: macos-latest
+    # Pinned image (was macos-latest): when the floating label rolled to a
+    # newer image, its default clang broke the Pods `fmt` target — FMT_STRING's
+    # consteval check ("call to consteval function ... is not a constant
+    # expression" in format-inl.h) fails under the stricter C++20 constant
+    # evaluation, so xcodebuild exited 65 on every nightly before a single
+    # flow ran. RN 0.81's blessed toolchain is Xcode 16.x; pin the image AND
+    # select the newest 16.x explicitly below so image drift becomes a loud,
+    # attributable failure instead of a silent compiler swap.
+    runs-on: macos-15
     timeout-minutes: 90
     env:
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
@@ -314,6 +344,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      - name: Select Xcode 16.x (RN 0.81 toolchain — newer clang breaks Pods/fmt)
+        working-directory: ${{ github.workspace }}
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_16.*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then
+            echo "::error title=No Xcode 16.x on runner::This image ships no Xcode 16.x. RN 0.81's Pods (fmt) do not compile under newer clang's consteval rules — update the pin here deliberately alongside a React Native upgrade, not by letting the image float."
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
 
       - uses: pnpm/action-setup@v4
         with:
