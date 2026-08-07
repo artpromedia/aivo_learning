@@ -337,6 +337,19 @@ jobs:
           emulator-options: -no-snapshot -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
           script: |
             adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+            # Android 12+ hands https VIEW intents straight to the default
+            # browser unless the domain is VERIFIED (production assetlinks —
+            # unreachable from an emulator) or user-approved. Maestro's
+            # openLink autoVerify bypass did not take on API 36: the round-4
+            # failure hierarchies showed Chrome's first-run screen exactly
+            # where the app should have been for every https universal-link
+            # flow. Approve the declared app-link domain the way a user would
+            # in Settings → Open by default, so those flows test the APP.
+            PKG=$(node -p "require('./apps/mobile/app.json').expo.android.package")
+            HOST=app.aivolearning.com
+            adb shell pm set-app-links --package "$PKG" 2 "$HOST" || echo "::warning::pm set-app-links failed — https app links may open Chrome"
+            adb shell pm set-app-links-user-selection --user 0 --package "$PKG" true "$HOST" || echo "::warning::pm set-app-links-user-selection failed — https app links may open Chrome"
+            adb shell pm get-app-links "$PKG" || true
             maestro test apps/mobile/.maestro ${{ steps.scope.outputs.tag_args }}
 
       # Maestro writes screenshots + view hierarchies for failed flows — the
