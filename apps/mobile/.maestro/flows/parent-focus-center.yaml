@@ -24,9 +24,27 @@ tags:
       ROLE_LABEL: "Parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
-- openLink:
-    link: "https://app.aivolearning.com/parent/focus"
-    autoVerify: true
+# Same route, per-platform transport. Android exercises the REAL https app
+# link (autoVerify pins the domain). On iOS an UNSIGNED simulator build can
+# never pass AASA validation — https would open Safari, not the app — so the
+# identical path travels the custom scheme; SpringBoard then asks
+# `Open in "AIVO Learning"?` and the tap confirms it (the alert otherwise
+# outlives this flow and poisons every later one).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - openLink:
+          link: "https://app.aivolearning.com/parent/focus"
+          autoVerify: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - openLink: "aivo://parent/focus"
+      - tapOn:
+          text: "Open"
+          optional: true
 - extendedWaitUntil:
     visible: "Focus Center"
     timeout: 30000

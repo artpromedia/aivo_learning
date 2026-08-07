@@ -12750,6 +12750,7 @@
         "sessionDates": "बनाया गया {created} - समाप्ति {expires}",
         "signOut": "साइन आउट",
         "signOutOthers": "अन्य सत्रों से साइन आउट करें",
+        "signOutThisDevice": "इस डिवाइस से साइन आउट करें",
         "connectedAccounts": "कनेक्ट किए गए खाते",
         "connectedAccountsSub": "इस खाते से जुड़े साइन-इन प्रदाता। वेब सुरक्षा सेटिंग्स से लिंक या अनलिंक करें।",
         "linked": "लिंक किया गया",

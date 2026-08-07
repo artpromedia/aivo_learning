@@ -12750,6 +12750,7 @@
         "sessionDates": "Erstellt {created} - läuft ab {expires}",
         "signOut": "Abmelden",
         "signOutOthers": "Andere Sitzungen abmelden",
+        "signOutThisDevice": "Auf diesem Gerät abmelden",
         "connectedAccounts": "Verknüpfte Konten",
         "connectedAccountsSub": "Mit diesem Konto verknüpfte Anmeldeanbieter. Verknüpfen oder trennen Sie sie in den Web-Sicherheitseinstellungen.",
         "linked": "Verknüpft",

@@ -12750,6 +12750,7 @@
         "sessionDates": "Créée {created} - expire {expires}",
         "signOut": "Se déconnecter",
         "signOutOthers": "Déconnecter les autres sessions",
+        "signOutThisDevice": "Se déconnecter de cet appareil",
         "connectedAccounts": "Comptes connectés",
         "connectedAccountsSub": "Fournisseurs de connexion liés à ce compte. Liez ou déliez depuis les paramètres de sécurité web.",
         "linked": "Lié",

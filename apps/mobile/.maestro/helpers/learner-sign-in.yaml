@@ -1,20 +1,53 @@
-# Reusable learner sign-in subflow (profile picker + kid PIN gate).
+# Reusable learner sign-in subflow (device-family bootstrap → profile picker
+# → kid PIN gate).
 #
 # Invoked via runFlow with:
 #   LEARNER_NAME — the learner's first name as shown on the profile tile
 #   PIN_D1..PIN_D4 — the four PIN digits as separate values (the PIN pad is
 #     tap-only Pressables, so inputText can't type into it)
+# Also reads MAESTRO_PARENT_EMAIL / MAESTRO_PARENT_PASSWORD directly (Maestro
+# injects MAESTRO_-prefixed environment variables into every flow).
+#
+# WHY the parent leg exists: the login screen's profile picker renders from
+# DEVICE memory (src/familyDevice.ts) — only a successful PARENT sign-in on
+# this device remembers the family, and launchApp/clearState wipes that
+# memory. Starting straight at the picker therefore always finds the honest
+# "ask a grown-up" empty state (nightly 2026-08-07: every learner flow died
+# there). So this subflow bootstraps the way a real household does: the
+# parent signs in (persisting the family), signs out on this device
+# (Settings → "Sign out on this device"; sign-out keeps the family memory),
+# and hands the device to the learner.
 #
 # PIN verification is REAL (identity-svc pin-login via the BFF) — a wrong PIN
 # surfaces an error and this subflow fails, it is never bypassed client-side.
 appId: com.aivo.mobile
 ---
-- launchApp:
-    clearState: true
+- runFlow:
+    file: adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# Hand the device off: sign the parent out ON THIS DEVICE, landing back on
+# the sign-in card. (Settings lives behind the More sheet for every adult.)
+- tapOn: "More"
+- scrollUntilVisible:
+    element:
+      text: "Settings"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Sign out on this device"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Sign out on this device"
 - extendedWaitUntil:
     visible: "Welcome back"
     timeout: 20000
-# Switch the sign-in card to the learner profile picker.
+# Switch the sign-in card to the learner profile picker — now populated from
+# the family this device just remembered.
 - tapOn: "Learner"
 - extendedWaitUntil:
     visible: "Choose your profile"

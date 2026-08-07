@@ -24,13 +24,30 @@ tags:
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
 # Attempt the parent billing deep link (the upgrade-email link) as the learner.
 - openLink: "aivo://parent/billing/upgrade?learnerId=${MAESTRO_LEARNER_ID}"
+# iOS: confirm SpringBoard's open-in-app prompt so the link is DELIVERED —
+# the denial below must be the app router's refusal, not the alert's.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true
 # Denied: no billing surface may appear for a learner session…
 - assertNotVisible: "Billing & Plan"
 - assertNotVisible: "Manage learning plan"
 - assertNotVisible: "Additional subjects .Pro."
 # …and the learner is still inside the kid shell.
 - assertVisible: "Calm Space"
-# Same via the universal-link form.
-- openLink: "https://app.aivolearning.com/parent/billing/upgrade?learnerId=${MAESTRO_LEARNER_ID}"
-- assertNotVisible: "Billing & Plan"
-- assertVisible: "Calm Space"
+# Same via the universal-link form — Android only: an unsigned iOS simulator
+# build can never associate app.aivolearning.com (no AASA), so on iOS this
+# https link would just foreground Safari and the assertions would run
+# against the browser, proving nothing about the app. The custom-scheme
+# denial above already covers the route on iOS.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - openLink: "https://app.aivolearning.com/parent/billing/upgrade?learnerId=${MAESTRO_LEARNER_ID}"
+      - assertNotVisible: "Billing & Plan"
+      - assertVisible: "Calm Space"

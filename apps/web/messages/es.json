@@ -12750,6 +12750,7 @@
         "sessionDates": "Creada {created} - expira {expires}",
         "signOut": "Cerrar sesión",
         "signOutOthers": "Cerrar otras sesiones",
+        "signOutThisDevice": "Cerrar sesión en este dispositivo",
         "connectedAccounts": "Cuentas conectadas",
         "connectedAccountsSub": "Proveedores de inicio de sesión vinculados a esta cuenta. Vincula o desvincula desde la configuración de seguridad web.",
         "linked": "Vinculado",

@@ -159,6 +159,27 @@ jobs:
         with:
           persist-credentials: false # no git operations after checkout
 
+      # The stock ubuntu runner leaves ~20 GB free, and this job spends it
+      # all: Gradle + R8 build (~6 GB of intermediates) BEFORE the emulator
+      # action even downloads the API-36 system image (~2 GB packed, ~3 GB
+      # installed) and provisions AVD userdata. Run 2026-08-07 died exactly
+      # there: "Google APIs Intel x86_64 Atom System Image: No space left on
+      # device", so the AVD never launched. Evict the toolchains this job
+      # never touches — NEVER /usr/local/lib/android, that IS the SDK the
+      # emulator action uses.
+      - name: Free runner disk space (emulator system image needs headroom)
+        working-directory: ${{ github.workspace }}
+        run: |
+          echo "::group::df before"
+          df -h /
+          echo "::endgroup::"
+          sudo rm -rf /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift \
+            /usr/local/.ghcup /opt/ghc /usr/local/share/powershell /usr/local/share/boost || true
+          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
+          echo "::group::df after"
+          df -h /
+          echo "::endgroup::"
+
       # KVM for a usable emulator on the ubuntu runner (the documented
       # android-emulator-runner setup — without this the AVD is unusably slow).
       - name: Enable KVM group perms
@@ -235,6 +256,17 @@ jobs:
         working-directory: apps/mobile/android
         run: env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon
 
+      # The emulator step still ahead needs the freed space (system image +
+      # AVD userdata); only the APK under app/build/outputs is consumed from
+      # here on. R8/AGP intermediates are several GB of pure leftovers.
+      - name: Drop build intermediates (keep the APK)
+        working-directory: apps/mobile/android
+        run: |
+          df -h /
+          rm -rf app/build/intermediates app/build/tmp app/.cxx
+          du -h app/build/outputs/apk/release/app-release.apk
+          df -h /
+
       - name: Install Maestro CLI
         working-directory: ${{ github.workspace }}
         run: |
@@ -289,6 +321,15 @@ jobs:
           # API 36 = Android 16, matching the app's compileSdk/targetSdk 36
           # (app.json expo-build-properties) so the flows exercise the
           # edge-to-edge + predictive-back behavior the store binary ships with.
+          #
+          # profile is REQUIRED: without it the action creates the SDK's
+          # generic 320x640 @160dpi AVD, where the sign-in card folds — the
+          # first PR device run found "Welcome back" and the role chips but
+          # the e-mail field sat below the fold, so all 11 helper-driven
+          # flows died at "Enter your email address". pixel_7 (1080x2400
+          # @420dpi) is the phone class the app actually targets — and the
+          # class the iOS job already simulates.
+          profile: pixel_7
           api-level: 36
           arch: x86_64
           target: google_apis
@@ -308,6 +349,46 @@ jobs:
           path: ~/.maestro/tests
           retention-days: 7
           if-no-files-found: ignore
+
+      # Belt to the artifact's braces: artifact archives are not retrievable
+      # from every operator context (API-scoped sessions can read JOB LOGS but
+      # not artifact downloads), so on failure the load-bearing evidence is
+      # printed into the log too — the run's command trail and a compact text
+      # digest of every failure screen-hierarchy: what was ACTUALLY on screen,
+      # readable without downloading anything. Input values are deliberately
+      # excluded from the trail (Maestro logs typed text verbatim).
+      - name: Surface Maestro failure evidence in the job log
+        if: failure()
+        working-directory: ${{ github.workspace }}
+        run: |
+          ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
+          if [ -z "$ROOT" ]; then echo "no maestro debug output"; exit 0; fi
+          LOG=$(find "$ROOT" -maxdepth 1 -name 'maestro.log' -type f | head -1)
+          if [ -n "$LOG" ]; then
+            echo "::group::maestro.log command trail (inputs excluded)"
+            grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
+            echo "::endgroup::"
+          fi
+          echo "::group::screen hierarchies at failure (text digest)"
+          find "$ROOT" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
+          import json, sys
+          for path in sys.argv[1:]:
+              print("=== " + path.split("/.maestro/tests/", 1)[-1])
+              try:
+                  d = json.load(open(path))
+              except Exception as exc:
+                  print("  unreadable:", exc)
+                  continue
+              def walk(n, depth=0):
+                  a = n.get("attributes", {})
+                  t = a.get("text") or a.get("accessibilityText") or a.get("hintText") or ""
+                  if t:
+                      print("  " * depth + repr(t)[:110])
+                  for c in n.get("children", []):
+                      walk(c, depth + 1)
+              walk(d)
+          '
+          echo "::endgroup::"
 
   ios-e2e:
     # Scheduled/dispatch only — never PR-blocking. A SIMULATOR build needs no
@@ -348,7 +429,7 @@ jobs:
       - name: Select Xcode 16.x (RN 0.81 toolchain — newer clang breaks Pods/fmt)
         working-directory: ${{ github.workspace }}
         run: |
-          XCODE=$(ls -d /Applications/Xcode_16.*.app 2>/dev/null | sort -V | tail -1)
+          XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_16.*.app' 2>/dev/null | sort -V | tail -1)
           if [ -z "$XCODE" ]; then
             echo "::error title=No Xcode 16.x on runner::This image ships no Xcode 16.x. RN 0.81's Pods (fmt) do not compile under newer clang's consteval rules — update the pin here deliberately alongside a React Native upgrade, not by letting the image float."
             exit 1
