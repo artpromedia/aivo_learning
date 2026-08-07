@@ -23,6 +23,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { PolicyStatusPill } from "@/components/admin/baseline-policies/PolicyStatusPill";
 import { StepUpDialog } from "@/components/admin/StepUpDialog";
+import { PolicyExceptionsQueue } from "@/components/admin/PolicyExceptionsQueue";
 import { cn } from "@/lib/cn";
 
 export default function BaselinePoliciesListPage() {
@@ -162,6 +163,10 @@ export default function BaselinePoliciesListPage() {
           </table>
         </div>
       )}
+
+      {/* Policy-exception queue (Round 2): pending requests decided here —
+          approve is step-up gated and applies the waiver server-side. */}
+      <PolicyExceptionsQueue />
 
       {createOpen && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-ink/40 px-4" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setCreateOpen(false)}>

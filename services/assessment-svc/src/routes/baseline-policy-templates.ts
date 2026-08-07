@@ -150,7 +150,10 @@ const STEP_UP_SCOPE = "config:update";
  */
 const STEP_UP_JTI_RETENTION_MS = 6 * 60 * 1000; // ≥ token TTL (identity-svc parity)
 
-async function stepUpRefused(req: any, reply: any): Promise<boolean> {
+// Exported: the policy-exception routes (same domain, same `config:update`
+// scope, same single-use ledger) enforce the identical step-up contract on
+// exception APPROVAL (doc 03: "Policy exception approve — step-up yes").
+export async function stepUpRefused(req: any, reply: any): Promise<boolean> {
   if (!loadAdminEnterpriseFlags().STEP_UP_AUTH) return false;
   const challenge = (code = "STEP_UP_REQUIRED") => {
     reply

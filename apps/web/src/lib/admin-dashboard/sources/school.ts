@@ -44,6 +44,9 @@ export interface SchoolSourceBag {
     scanned: number | null;
     truncated: boolean | null;
   }>;
+  auditActivity?: AdminSourceResult<NonNullable<SchoolOverview["recentAuditActivity"]>>;
+  /** META (not a source): what window the endpoint actually applied. */
+  periodResolution?: SchoolOverview["periodResolution"];
 }
 
 import { SCHOOL_SOURCE_KEYS, type SchoolSourceKey } from "./keys";
@@ -64,6 +67,7 @@ const SOURCE_LABEL: Record<SchoolSourceKey, string> = {
   interventions: "admin-svc · interventions",
   consent: "admin-svc · consent_records",
   caseload: "admin-svc · caseload_assignments",
+  auditActivity: "admin-svc · admin_audit_log",
 };
 
 function project<T>(
@@ -107,6 +111,7 @@ export async function readSchoolSources(
   schoolId: string,
   keys: readonly SchoolSourceKey[],
   scopeKind: "school" | "caseload",
+  period?: string,
 ): Promise<SchoolSourceBag> {
   const bag: SchoolSourceBag = {};
   const want = new Set(keys);
@@ -115,7 +120,7 @@ export async function readSchoolSources(
 
   const read = await readService<SchoolOverview>(
     "admin",
-    `/admin/schools/${encodeURIComponent(schoolId)}/overview`,
+    `/admin/schools/${encodeURIComponent(schoolId)}/overview${period ? `?period=${encodeURIComponent(period)}` : ""}`,
     session,
   );
 
@@ -133,6 +138,7 @@ export async function readSchoolSources(
 
   const d = read.body;
   const env = d.sources;
+  if (d.periodResolution) bag.periodResolution = d.periodResolution;
   if (want.has("schoolSummary")) {
     bag.schoolSummary = project("schoolSummary", env.schoolSummary, { name: d.schoolName }, scope);
   }
@@ -195,6 +201,9 @@ export async function readSchoolSources(
   }
   if (want.has("consent")) {
     bag.consent = project("consent", env.consent, d.parentAcknowledgmentsSummary, scope);
+  }
+  if (want.has("auditActivity")) {
+    bag.auditActivity = project("auditActivity", env.auditActivity, d.recentAuditActivity, scope);
   }
   if (want.has("caseload")) {
     bag.caseload = project(

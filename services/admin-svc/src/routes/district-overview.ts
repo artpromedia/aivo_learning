@@ -43,11 +43,17 @@ import {
 import { DISTRICT_CONTROLS } from "@aivo/admin-contracts";
 import { verifyJWT } from "@aivo/security";
 import { attempt, envelopeOf, type SourceEnvelope, type SourceReadState } from "../lib/source-read.js";
+import { resolvePeriodWindow } from "../lib/period-window.js";
 import { and, count, desc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
 
 
 const TREND_WINDOW_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Period handling (redesign follow-up: the dashboard period control is REAL
+// end-to-end): fixed windows validate against an allowlist; "term"/"year"
+// resolve against the tenant's dated school-calendar terms; anything else
+// falls back to the 90-day default with `periodResolution` saying why.
+// See ../lib/period-window.ts.
 // Sponsor-org admins (nonprofit / foundation) are district-equivalent: they
 // land on the SAME district console, whose landing widget is this overview.
 // identity-svc's shared /api/district/* hook already admits them
@@ -174,7 +180,7 @@ async function auditDistrictRead(
 }
 
 export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
-  app.get<{ Params: { districtId: string } }>(
+  app.get<{ Params: { districtId: string }; Querystring: { period?: string } }>(
     "/admin/districts/:districtId/overview",
     async (req, reply) => {
       const tid = req.params.districtId;
@@ -183,7 +189,15 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
       const now = new Date();
       const readAt = now.toISOString();
       const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY_MS);
-      const trendSince = new Date(now.getTime() - (TREND_WINDOW_DAYS - 1) * DAY_MS);
+      const periodResolution = await resolvePeriodWindow(
+        db,
+        tid,
+        req.query?.period,
+        TREND_WINDOW_DAYS,
+        now,
+      );
+      const trendWindowDays = periodResolution.windowDays;
+      const trendSince = new Date(now.getTime() - (trendWindowDays - 1) * DAY_MS);
       trendSince.setUTCHours(0, 0, 0, 0);
       const trendSinceKey = trendSince.toISOString().slice(0, 10);
 
@@ -639,7 +653,7 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
           const lastDay = [...trendByDay.keys()].sort().at(-1);
           if (lastDay) trendSourceAsOf = `${lastDay}T00:00:00.000Z`;
         }
-        trendDays = Array.from({ length: TREND_WINDOW_DAYS }, (_, index) => {
+        trendDays = Array.from({ length: trendWindowDays }, (_, index) => {
           const key = new Date(trendSince.getTime() + index * DAY_MS).toISOString().slice(0, 10);
           const point = trendByDay.get(key);
           return {
@@ -898,7 +912,8 @@ export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
             })()
           : null,
         generatedAt: readAt,
-        windowDays: TREND_WINDOW_DAYS,
+        windowDays: trendWindowDays,
+        periodResolution,
         sources,
         schools: schoolsSection,
         learners: learnersSection,

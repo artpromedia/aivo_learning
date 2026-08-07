@@ -18,6 +18,9 @@ const KNOWN_ACTIONS = new Set([
   "compliance.check.passed",
   "school.created",
   "branding.updated",
+  "school_sped_overview_view",
+  "school_caseload_drilldown_view",
+  "district_overview_view",
 ]);
 
 export async function AdminRecentActivity({ activity }: { activity: ActivityView }) {

@@ -9710,7 +9710,16 @@
         "validating": "검증하는 중…",
         "validRows": "유효",
         "warningRows": "경고",
-        "metricCompletionNoActivity": "수업 활동 없음"
+        "metricCompletionNoActivity": "수업 활동 없음",
+        "assignLearner": "이 학급에 학습자 배정",
+        "assignConfirm": "배정",
+        "selectLearner": "학습자 선택…",
+        "learnerAssigned": "학습자가 배정되었습니다 — 명단을 서버에서 다시 불러왔습니다.",
+        "assignFailed": "학습자를 배정할 수 없습니다.",
+        "directoryUnavailable": "지금은 학습자 디렉터리를 사용할 수 없습니다.",
+        "noUnassignedLearners": "디렉터리의 모든 학습자가 이미 이 명단에 있습니다.",
+        "spedReviewsActionsCol": "작업",
+        "spedCaseloadRosterActionsCol": "작업"
       },
       "scopeName": "학교 작업 공간",
       "scopeNameSped": "학교 작업 공간 · SPED",
@@ -10364,8 +10373,15 @@
         "option": {
           "7d": "7일",
           "30d": "30일",
-          "90d": "90일"
-        }
+          "90d": "90일",
+          "term": "이번 학기",
+          "year": "학년도"
+        },
+        "last7": "최근 7일",
+        "lastNDays": "최근 {days}일",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "등록된 학기 일정이 없습니다 — 대신 최근 {days}일을 표시합니다",
+        "calendarUnreadable": "학기 일정을 읽을 수 없습니다 — 대신 최근 {days}일을 표시합니다"
       },
       "header": {
         "fallbackWorkspace": "내 워크스페이스",
@@ -10415,7 +10431,9 @@
         "importErrors": "{count, plural, other {마지막 명단 가져오기에 오류 #건이 있었습니다}}",
         "importImpact": "작업 {jobId} — 가져오기 콘솔에서 검증 보고서를 확인하세요.",
         "consentRevoked": "{count, plural, other {동의 기록 #건이 철회되었습니다}}",
-        "consentRevokedImpact": "유효한 동의 기록 없이는 서비스를 진행할 수 없습니다."
+        "consentRevokedImpact": "유효한 동의 기록 없이는 서비스를 진행할 수 없습니다.",
+        "consentGaps": "{count, plural, other {학습자 #명의 동의 기록이 없습니다}}",
+        "consentGapsImpact": "유효한 동의가 없으면 서비스를 진행할 수 없습니다."
       },
       "kpi": {
         "enrolledLearners": "등록된 학습자",
@@ -10446,7 +10464,8 @@
         "due30": "30일 이내 기한",
         "activeCaseload": "활성 담당 학생",
         "caseloadCaption": "{therapists, plural, other {치료사 #명이 담당}}",
-        "activeInterventions": "활성 중재"
+        "activeInterventions": "활성 중재",
+        "consentGaps": "동의 공백"
       },
       "methodology": {
         "disclosureLabel": "이 수치의 계산 방식",
@@ -10459,7 +10478,8 @@
         "classHealth": "학급 상태는 사용 가능한 가장 강한 신호로 판단합니다: 성적부 평균 숙달도, 그다음 수업 완료율.",
         "participationTrend": "학습자 숙달도와 순조 비율을 담은 조직 일일 스냅샷입니다. 스냅샷이 없는 날은 공백이며 0이 아닙니다.",
         "spedRollup": "기관별 활성 IEP 목표, 담당 배정, 예정된 검토, 중재 건수입니다.",
-        "caseload": "치료사–학습자 활성 배정입니다. 미리보기는 제한되어 있으며, 전체 페이지 명단은 담당 콘솔에 있습니다."
+        "caseload": "치료사–학습자 활성 배정입니다. 미리보기는 제한되어 있으며, 전체 페이지 명단은 담당 콘솔에 있습니다.",
+        "consentGaps": "확정된 IEP 학습자 중 유효한 동의 기록이 없는 수 — 제한된 미리보기 목록이 아닌 무제한 데이터베이스 카운트입니다."
       },
       "panel": {
         "participationTrend": "참여 트렌드",
@@ -10575,7 +10595,10 @@
           "report_generated": "보고서 생성됨",
           "compliance_check_passed": "규정 준수 점검 통과",
           "school_created": "학교 추가됨",
-          "branding_updated": "브랜딩 업데이트됨"
+          "branding_updated": "브랜딩 업데이트됨",
+          "school_sped_overview_view": "SPED 워크스페이스 조회(감사 기록됨)",
+          "school_caseload_drilldown_view": "케이스로드 명단 조회(감사 기록됨)",
+          "district_overview_view": "교육구 개요 조회(감사 기록됨)"
         }
       },
       "signals": {
@@ -10682,7 +10705,109 @@
       "trigger": "바로 가기…",
       "dialogLabel": "페이지로 이동",
       "placeholder": "페이지 이름을 입력하세요…",
-      "noMatches": "일치하는 페이지가 없습니다."
+      "noMatches": "일치하는 페이지가 없습니다.",
+      "placeholderSearch": "페이지, 학습자, 교직원 검색…",
+      "searching": "검색 중…",
+      "searchUnavailable": "지금은 검색을 사용할 수 없습니다.",
+      "noResults": "일치하는 항목이 없습니다.",
+      "sectionLearners": "학습자",
+      "sectionStaff": "교직원"
+    },
+    "bell": {
+      "open": "알림",
+      "openWithUnread": "알림 — {count, plural, other {읽지 않음 #개}}",
+      "heading": "알림",
+      "unreadCount": "{count, plural, =0 {읽지 않은 알림 없음} other {읽지 않음 #개}}",
+      "loading": "알림을 불러오는 중…",
+      "unavailable": "지금은 알림을 사용할 수 없습니다.",
+      "empty": "알림이 없습니다.",
+      "priorityHigh": "높음",
+      "truncated": "{total}개 중 {shown}개 표시"
+    },
+    "scopeSwitcher": {
+      "label": "워크스페이스",
+      "switchFailed": "워크스페이스를 전환할 수 없습니다."
+    },
+    "spedActions": {
+      "escalate": "에스컬레이션",
+      "escalating": "에스컬레이션 중…",
+      "escalateDone": "에스컬레이션 완료 — {count, plural, other {관리자 #명}}에게 알림을 보냈습니다",
+      "escalateAlready": "이미 에스컬레이션됨",
+      "escalateFailed": "이 기한을 에스컬레이션할 수 없습니다.",
+      "escalatedChip": "에스컬레이션됨",
+      "consentGapsHeading": "{count, plural, other {학습자 #명}}에게 유효한 동의가 없습니다",
+      "consentGapsSub": "확정된 IEP가 있지만 유효한 동의 기록이 없는 학습자입니다 — 해당 학습자에게는 서비스를 진행할 수 없습니다.",
+      "consentGapsNoPreview": "지금은 이 집계에 해당하는 학습자 목록을 사용할 수 없습니다.",
+      "consentGapsTruncated": "동의가 누락된 학습자 {total}명 중 {shown}명을 표시합니다.",
+      "resend": "요청 다시 보내기",
+      "resending": "보내는 중…",
+      "resendDone": "동의 요청을 보호자에게 보냈습니다.",
+      "resendFailed": "동의 요청을 보낼 수 없습니다.",
+      "resendSentChip": "보냄",
+      "locksTitle": "조직이 의무화한 정책 잠금",
+      "locksSub": "조직이 {learners, plural, other {학습자 #명}}에 대해 {locked, plural, other {요건 #개}}를 잠갔습니다 · {pending, plural, =0 {대기 중인 예외 없음} other {대기 중인 예외 #건}}",
+      "locksUnavailable": "지금은 정책 잠금을 사용할 수 없습니다.",
+      "locksLearnerCol": "학습자",
+      "locksRequirementCol": "요건",
+      "locksSourceCol": "의무화 주체",
+      "locksActionsCol": "작업",
+      "locksTruncated": "잠긴 요건 {total}개 중 {shown}개를 표시합니다.",
+      "locksSource": {
+        "district": "조직",
+        "programme": "프로그램"
+      },
+      "requestException": "예외 요청",
+      "exceptionPendingChip": "예외 대기 중",
+      "exceptionModalTitle": "{learner}에 대한 정책 예외 요청",
+      "exceptionModalBody": "조직 관리자에게 잠긴 요건 “{requirement}”의 면제를 요청합니다. 결정은 기록되고 감사 대상이 됩니다.",
+      "exceptionReasonLabel": "사유(필수)",
+      "exceptionReasonRequired": "사유를 입력해야 합니다.",
+      "exceptionRequested": "예외를 요청했습니다 — 조직 관리자에게 알림을 보냈습니다.",
+      "exceptionFailed": "예외 요청을 제출할 수 없습니다.",
+      "exceptionSubmit": "요청 제출",
+      "exceptionSubmitting": "제출 중…",
+      "cancel": "취소",
+      "reassign": "재배정",
+      "reassignModalTitle": "{learner} 재배정",
+      "reassignModalBody": "이 학습자를 다른 치료사의 활성 담당 목록으로 이동합니다. 변경은 원자적으로 처리되며 감사 대상입니다. 사유는 필수입니다.",
+      "reassignTargetLabel": "새 치료사",
+      "reassignTargetPlaceholder": "치료사 선택…",
+      "reassignReasonLabel": "사유(필수)",
+      "reassignDone": "{learner}을(를) 재배정했습니다 — 담당 현황을 서버에서 다시 불러왔습니다.",
+      "reassignFailed": "이 학습자를 재배정할 수 없습니다.",
+      "reassignSubmit": "재배정",
+      "reassignSubmitting": "재배정 중…"
+    },
+    "policyExceptions": {
+      "title": "정책 예외",
+      "subtitle": "조직이 의무화한 기초 평가 요건의 면제를 요청하는 학교 교직원의 신청입니다. 승인에는 확인이 필요하며, 승인 시 면제가 적용됩니다.",
+      "loading": "예외를 불러오는 중…",
+      "unavailable": "지금은 정책 예외를 사용할 수 없습니다.",
+      "nonePending": "대기 중인 예외 요청이 없습니다.",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "{role} 요청 · 정책: {template}",
+      "noTemplate": "기록된 템플릿 없음",
+      "deny": "거부",
+      "approve": "승인",
+      "status": {
+        "approved": "승인됨",
+        "denied": "거부됨",
+        "revoked": "취소됨"
+      },
+      "approveModalTitle": "{learner}에 대한 예외 승인",
+      "denyModalTitle": "{learner}에 대한 예외 거부",
+      "approveModalBody": "승인하면 이 학습자에 대해 잠긴 요건 “{requirement}”이(가) 면제됩니다. 면제에는 예외 ID가 기록되며 감사 대상이 됩니다.",
+      "denyModalBody": "거부하면 요건 “{requirement}”이(가) 계속 적용됩니다. 입력한 사유는 기록되어 요청자에게 표시됩니다.",
+      "decisionReasonLabel": "결정 사유(필수)",
+      "reasonRequired": "결정 사유를 입력해야 합니다.",
+      "cancel": "취소",
+      "deciding": "결정을 기록하는 중…",
+      "approveConfirm": "승인 및 면제",
+      "denyConfirm": "요청 거부",
+      "approved": "예외가 승인되었습니다 — 면제가 적용되었습니다.",
+      "denied": "예외가 거부되었습니다.",
+      "decisionFailed": "결정을 기록할 수 없습니다.",
+      "stepUpAction": "정책 예외 승인"
     }
   },
   "mobile": {

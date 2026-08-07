@@ -80,7 +80,9 @@ export interface BuildInput {
 function bagResults(bag: Record<string, AdminSourceResult<unknown> | undefined>): AdminSourceResult<unknown>[] {
   const seen = new Set<AdminSourceResult<unknown>>();
   for (const value of Object.values(bag)) {
-    if (value) seen.add(value);
+    // Bags may carry META entries (periodResolution) alongside source
+    // envelopes — only values with a read state participate in the snapshot.
+    if (value && typeof (value as { state?: unknown }).state === "string") seen.add(value);
   }
   return [...seen];
 }
@@ -97,6 +99,8 @@ export function buildViewModel(input: BuildInput): CustomerAdminDashboardViewMod
 
   const results = bagResults(bag as Record<string, AdminSourceResult<unknown> | undefined>);
   const periodAware = body.panels.some((p) => p.kind === "trend");
+  const periodResolution =
+    (bag as { periodResolution?: CustomerAdminDashboardViewModel["periodResolution"] }).periodResolution ?? null;
   // A role is read-only on this dashboard when it holds no real mutation
   // quick-action (today: SPED lead — drill-downs only).
   const readOnly = role === "sped_lead";
@@ -106,6 +110,7 @@ export function buildViewModel(input: BuildInput): CustomerAdminDashboardViewMod
     scope,
     period,
     periodAware,
+    periodResolution,
     snapshot: snapshotOf(results, readAt),
     ...body,
     readOnly,

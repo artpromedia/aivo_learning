@@ -9710,7 +9710,16 @@
         "validating": "Validando…",
         "validRows": "Válidas",
         "warningRows": "Advertencias",
-        "metricCompletionNoActivity": "Sin actividad de lecciones"
+        "metricCompletionNoActivity": "Sin actividad de lecciones",
+        "assignLearner": "Asignar un estudiante a esta clase",
+        "assignConfirm": "Asignar",
+        "selectLearner": "Elige un estudiante…",
+        "learnerAssigned": "Estudiante asignado — la lista se recargó desde el servidor.",
+        "assignFailed": "No se pudo asignar al estudiante.",
+        "directoryUnavailable": "El directorio de estudiantes no está disponible en este momento.",
+        "noUnassignedLearners": "Todos los estudiantes del directorio ya están en esta lista.",
+        "spedReviewsActionsCol": "Acciones",
+        "spedCaseloadRosterActionsCol": "Acciones"
       },
       "scopeName": "Espacio de trabajo de la escuela",
       "scopeNameSped": "Espacio de trabajo de la escuela · SPED",
@@ -10364,8 +10373,15 @@
         "option": {
           "7d": "7 días",
           "30d": "30 días",
-          "90d": "90 días"
-        }
+          "90d": "90 días",
+          "term": "Este periodo",
+          "year": "Año escolar"
+        },
+        "last7": "Últimos 7 días",
+        "lastNDays": "Últimos {days} días",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "No hay calendario de periodos registrado — se muestran los últimos {days} días",
+        "calendarUnreadable": "No se pudo leer el calendario de periodos — se muestran los últimos {days} días"
       },
       "header": {
         "fallbackWorkspace": "Tu espacio de trabajo",
@@ -10415,7 +10431,9 @@
         "importErrors": "{count, plural, one {La última importación de listas tuvo # error} other {La última importación de listas tuvo # errores}}",
         "importImpact": "Trabajo {jobId}: abre la consola de importación para ver el informe de validación.",
         "consentRevoked": "{count, plural, one {Se revocó # registro de consentimiento} other {Se revocaron # registros de consentimiento}}",
-        "consentRevokedImpact": "Los servicios no pueden continuar sin un consentimiento activo registrado."
+        "consentRevokedImpact": "Los servicios no pueden continuar sin un consentimiento activo registrado.",
+        "consentGaps": "{count, plural, one {A # estudiante le falta un registro de consentimiento} other {A # estudiantes les faltan registros de consentimiento}}",
+        "consentGapsImpact": "Los servicios no pueden continuar sin un consentimiento activo archivado."
       },
       "kpi": {
         "enrolledLearners": "Estudiantes inscritos",
@@ -10446,7 +10464,8 @@
         "due30": "Vencen dentro de 30 días",
         "activeCaseload": "Casos activos",
         "caseloadCaption": "{therapists, plural, one {entre # terapeuta} other {entre # terapeutas}}",
-        "activeInterventions": "Intervenciones activas"
+        "activeInterventions": "Intervenciones activas",
+        "consentGaps": "Brechas de consentimiento"
       },
       "methodology": {
         "disclosureLabel": "Cómo se calcula esta cifra",
@@ -10459,7 +10478,8 @@
         "classHealth": "Estado de la clase según su señal disponible más fuerte: dominio promedio del libro de calificaciones y, luego, finalización de lecciones.",
         "participationTrend": "Instantánea diaria de la organización con el dominio de los estudiantes y la proporción al día. Los días sin instantánea son vacíos, no ceros.",
         "spedRollup": "Conteos por sede de metas de IEP activas, asignaciones de casos, próximas revisiones e intervenciones.",
-        "caseload": "Asignaciones activas terapeuta–estudiante. Vista previa acotada; la consola de casos tiene la lista completa paginada."
+        "caseload": "Asignaciones activas terapeuta–estudiante. Vista previa acotada; la consola de casos tiene la lista completa paginada.",
+        "consentGaps": "Estudiantes con un IEP finalizado sin ningún registro de consentimiento activo — un recuento ilimitado de la base de datos, nunca derivado de la lista de vista previa acotada."
       },
       "panel": {
         "participationTrend": "Tendencia de participación",
@@ -10575,7 +10595,10 @@
           "report_generated": "Informe generado",
           "compliance_check_passed": "Verificación de cumplimiento aprobada",
           "school_created": "Escuela añadida",
-          "branding_updated": "Imagen de marca actualizada"
+          "branding_updated": "Imagen de marca actualizada",
+          "school_sped_overview_view": "Espacio SPED consultado (lectura auditada)",
+          "school_caseload_drilldown_view": "Lista de casos consultada (lectura auditada)",
+          "district_overview_view": "Resumen del distrito consultado (lectura auditada)"
         }
       },
       "signals": {
@@ -10682,7 +10705,109 @@
       "trigger": "Ir a…",
       "dialogLabel": "Ir a una página",
       "placeholder": "Escribe el nombre de una página…",
-      "noMatches": "Ninguna página coincide."
+      "noMatches": "Ninguna página coincide.",
+      "placeholderSearch": "Busca páginas, estudiantes, personal…",
+      "searching": "Buscando…",
+      "searchUnavailable": "La búsqueda no está disponible en este momento.",
+      "noResults": "Sin coincidencias.",
+      "sectionLearners": "Estudiantes",
+      "sectionStaff": "Personal"
+    },
+    "bell": {
+      "open": "Notificaciones",
+      "openWithUnread": "Notificaciones — {count, plural, one {# sin leer} other {# sin leer}}",
+      "heading": "Notificaciones",
+      "unreadCount": "{count, plural, =0 {ninguna sin leer} one {# sin leer} other {# sin leer}}",
+      "loading": "Cargando notificaciones…",
+      "unavailable": "Las notificaciones no están disponibles en este momento.",
+      "empty": "No hay notificaciones.",
+      "priorityHigh": "Alta",
+      "truncated": "Mostrando {shown} de {total}"
+    },
+    "scopeSwitcher": {
+      "label": "Espacio de trabajo",
+      "switchFailed": "No se pudo cambiar de espacio de trabajo."
+    },
+    "spedActions": {
+      "escalate": "Escalar",
+      "escalating": "Escalando…",
+      "escalateDone": "Escalado — se notificó a {count, plural, one {# administrador} other {# administradores}}",
+      "escalateAlready": "Ya escalado",
+      "escalateFailed": "No se pudo escalar esta fecha límite.",
+      "escalatedChip": "Escalado",
+      "consentGapsHeading": "{count, plural, one {# estudiante no tiene consentimiento activo} other {# estudiantes no tienen consentimiento activo}}",
+      "consentGapsSub": "Estudiantes con un IEP finalizado y sin consentimiento activo registrado — los servicios no pueden continuar para ellos.",
+      "consentGapsNoPreview": "La lista de estudiantes para este recuento no está disponible en este momento.",
+      "consentGapsTruncated": "Mostrando {shown} de {total} estudiantes sin consentimiento activo.",
+      "resend": "Reenviar solicitud",
+      "resending": "Enviando…",
+      "resendDone": "Solicitud de consentimiento enviada al padre, madre o tutor.",
+      "resendFailed": "No se pudo enviar la solicitud de consentimiento.",
+      "resendSentChip": "Enviada",
+      "locksTitle": "Bloqueos de política exigidos por la organización",
+      "locksSub": "{locked, plural, one {# requisito bloqueado} other {# requisitos bloqueados}} por tu organización en {learners, plural, one {# estudiante} other {# estudiantes}} · {pending, plural, =0 {ninguna excepción pendiente} one {# excepción pendiente} other {# excepciones pendientes}}",
+      "locksUnavailable": "Los bloqueos de política no están disponibles en este momento.",
+      "locksLearnerCol": "Estudiante",
+      "locksRequirementCol": "Requisito",
+      "locksSourceCol": "Exigido por",
+      "locksActionsCol": "Acciones",
+      "locksTruncated": "Mostrando {shown} de {total} requisitos bloqueados.",
+      "locksSource": {
+        "district": "Organización",
+        "programme": "Programa"
+      },
+      "requestException": "Solicitar excepción",
+      "exceptionPendingChip": "Excepción pendiente",
+      "exceptionModalTitle": "Solicitar una excepción de política para {learner}",
+      "exceptionModalBody": "Esto pide al administrador de tu organización que exima el requisito bloqueado «{requirement}». La decisión se registra y se audita.",
+      "exceptionReasonLabel": "Motivo (obligatorio)",
+      "exceptionReasonRequired": "Se requiere un motivo.",
+      "exceptionRequested": "Excepción solicitada — se notificó a los administradores de tu organización.",
+      "exceptionFailed": "No se pudo presentar la solicitud de excepción.",
+      "exceptionSubmit": "Enviar solicitud",
+      "exceptionSubmitting": "Enviando…",
+      "cancel": "Cancelar",
+      "reassign": "Reasignar",
+      "reassignModalTitle": "Reasignar a {learner}",
+      "reassignModalBody": "Mueve a este estudiante a la carga de casos activa de otro terapeuta. El cambio es atómico y se audita; se requiere un motivo.",
+      "reassignTargetLabel": "Nuevo terapeuta",
+      "reassignTargetPlaceholder": "Elige un terapeuta…",
+      "reassignReasonLabel": "Motivo (obligatorio)",
+      "reassignDone": "{learner} reasignado — las cargas de casos se recargaron desde el servidor.",
+      "reassignFailed": "No se pudo reasignar a este estudiante.",
+      "reassignSubmit": "Reasignar",
+      "reassignSubmitting": "Reasignando…"
+    },
+    "policyExceptions": {
+      "title": "Excepciones de política",
+      "subtitle": "Solicitudes del personal escolar para eximir un requisito de línea base exigido por la organización. La aprobación requiere verificación y aplica la exención.",
+      "loading": "Cargando excepciones…",
+      "unavailable": "Las excepciones de política no están disponibles en este momento.",
+      "nonePending": "No hay solicitudes de excepción pendientes.",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "Solicitada por {role} · Política: {template}",
+      "noTemplate": "sin plantilla registrada",
+      "deny": "Denegar",
+      "approve": "Aprobar",
+      "status": {
+        "approved": "Aprobada",
+        "denied": "Denegada",
+        "revoked": "Revocada"
+      },
+      "approveModalTitle": "Aprobar la excepción para {learner}",
+      "denyModalTitle": "Denegar la excepción para {learner}",
+      "approveModalBody": "Al aprobar, se exime el requisito bloqueado «{requirement}» para este estudiante. La exención lleva el id de la excepción y se audita.",
+      "denyModalBody": "Al denegar, el requisito «{requirement}» sigue vigente. Tu motivo se registra y se muestra al solicitante.",
+      "decisionReasonLabel": "Motivo de la decisión (obligatorio)",
+      "reasonRequired": "Se requiere un motivo para la decisión.",
+      "cancel": "Cancelar",
+      "deciding": "Registrando la decisión…",
+      "approveConfirm": "Aprobar y eximir",
+      "denyConfirm": "Denegar solicitud",
+      "approved": "Excepción aprobada — la exención está aplicada.",
+      "denied": "Excepción denegada.",
+      "decisionFailed": "No se pudo registrar la decisión.",
+      "stepUpAction": "Aprobar una excepción de política"
     }
   },
   "mobile": {

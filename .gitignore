@@ -33,6 +33,11 @@ cycle-evidence/
 
 # test / coverage
 coverage/
+# …but NOT Next.js route directories that are legitimately named "coverage"
+# (the baseline-policy coverage BFF proxy). Without this negation the route
+# file silently never reaches git — which is exactly how the coverage seam
+# went missing while its client + upstream both existed.
+!apps/web/src/app/api/admin/baseline-policies/\[templateId\]/coverage/
 
 # python (services: ai-svc, brain-svc, curriculum-svc)
 __pycache__/

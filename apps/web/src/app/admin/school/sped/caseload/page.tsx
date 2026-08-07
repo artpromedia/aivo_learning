@@ -16,5 +16,5 @@ import { SchoolSpedWorkspace } from "@/components/admin/SchoolSpedWorkspace";
  */
 export default async function SchoolSpedCaseloadPage() {
   const session = await getSession();
-  return <SchoolSpedWorkspace schoolId={session?.tenantId ?? null} section="caseload" />;
+  return <SchoolSpedWorkspace schoolId={session?.tenantId ?? null} viewerRole={session?.role === "school_admin" ? "school_admin" : "sped_lead"} section="caseload" />;
 }

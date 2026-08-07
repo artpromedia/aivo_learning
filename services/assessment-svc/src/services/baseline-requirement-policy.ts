@@ -466,6 +466,38 @@ export interface WaiverResult {
   readiness: BaselineReadinessProjection;
 }
 
+/**
+ * Waive a LOCKED org requirement under an APPROVED policy exception.
+ *
+ * `waiver_allowed = false` rows are refused by every normal waiver path
+ * (assertWaiverAuthority throws before anything else) — the exception
+ * workflow is the ONE authority that may cross that line, and only after a
+ * district admin approved the recorded request under step-up. The waiver
+ * columns carry the exception id so the enforcement row and the decision
+ * record stay permanently linked.
+ */
+export async function waiveRequirementByPolicyException(
+  db: any,
+  input: {
+    learner: any;
+    actor: PolicyActor;
+    requirementId: string;
+    exceptionId: string;
+    reason?: string | null;
+    request: FastifyRequest;
+  },
+): Promise<WaiverResult> {
+  return applyWaiverAction(
+    db,
+    {
+      ...input,
+      reason: `policy_exception:${input.exceptionId}${input.reason ? ` — ${input.reason}` : ""}`,
+    },
+    "waive",
+    { kind: "policy_exception", exceptionId: input.exceptionId },
+  );
+}
+
 /** Waive a requirement (audited, reversible pre-baseline runtime lever). */
 export async function waiveRequirement(
   db: any,
@@ -504,6 +536,7 @@ async function applyWaiverAction(
     request: FastifyRequest;
   },
   action: "waive" | "reinstate",
+  override?: { kind: "policy_exception"; exceptionId: string },
 ): Promise<WaiverResult> {
   const { learner, actor } = input;
   return db.transaction(async (tx: any) => {
@@ -529,7 +562,10 @@ async function applyWaiverAction(
       throw err;
     }
 
-    assertWaiverAuthority(actor, learner, set, row, action);
+    // An approved policy exception is the one authority allowed past the
+    // normal waiver gate (including waiver_allowed = false) — the approval
+    // route has already verified the district-admin + step-up contract.
+    if (!override) assertWaiverAuthority(actor, learner, set, row, action);
 
     const now = new Date();
     const currentlyWaived =
@@ -621,6 +657,7 @@ async function applyWaiverAction(
         evidenceType: row.evidenceType,
         source: row.source,
         ...(action === "waive" ? { reason: input.reason ?? null } : {}),
+        ...(override ? { authority: override.kind, policyExceptionId: override.exceptionId } : {}),
         canStart: loaded.readiness.canStart,
         canFinalize: loaded.readiness.canFinalize,
       },

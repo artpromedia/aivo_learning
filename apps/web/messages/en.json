@@ -6484,7 +6484,16 @@
         "updated": "Updated",
         "skipped": "Skipped",
         "startOver": "Start over",
-        "metricCompletionNoActivity": "No lesson activity"
+        "metricCompletionNoActivity": "No lesson activity",
+        "assignLearner": "Assign a learner to this class",
+        "assignConfirm": "Assign",
+        "selectLearner": "Choose a learner…",
+        "learnerAssigned": "Learner assigned — roster reloaded from the server.",
+        "assignFailed": "Could not assign the learner.",
+        "directoryUnavailable": "The learner directory is unavailable right now.",
+        "noUnassignedLearners": "Every learner in the directory is already on this roster.",
+        "spedReviewsActionsCol": "Actions",
+        "spedCaseloadRosterActionsCol": "Actions"
       },
       "scopeName": "School workspace",
       "scopeNameSped": "School workspace · SPED",
@@ -7372,8 +7381,15 @@
         "option": {
           "7d": "7 days",
           "30d": "30 days",
-          "90d": "90 days"
-        }
+          "90d": "90 days",
+          "term": "This term",
+          "year": "School year"
+        },
+        "last7": "Last 7 days",
+        "lastNDays": "Last {days} days",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "No term calendar on file — showing the last {days} days instead",
+        "calendarUnreadable": "Term calendar could not be read — showing the last {days} days instead"
       },
       "header": {
         "fallbackWorkspace": "Your workspace",
@@ -7423,7 +7439,9 @@
         "importErrors": "{count, plural, one {The last roster import had # error} other {The last roster import had # errors}}",
         "importImpact": "Job {jobId} — open the import console for the validation report.",
         "consentRevoked": "{count, plural, one {# consent record was revoked} other {# consent records were revoked}}",
-        "consentRevokedImpact": "Services may not proceed without an active consent on file."
+        "consentRevokedImpact": "Services may not proceed without an active consent on file.",
+        "consentGaps": "{count, plural, one {# learner is missing a consent record} other {# learners are missing consent records}}",
+        "consentGapsImpact": "Services can't proceed without an active consent on file."
       },
       "kpi": {
         "enrolledLearners": "Enrolled learners",
@@ -7454,7 +7472,8 @@
         "due30": "Due within 30 days",
         "activeCaseload": "Active caseload",
         "caseloadCaption": "{therapists, plural, one {across # therapist} other {across # therapists}}",
-        "activeInterventions": "Active interventions"
+        "activeInterventions": "Active interventions",
+        "consentGaps": "Consent gaps"
       },
       "methodology": {
         "disclosureLabel": "How this figure is calculated",
@@ -7467,7 +7486,8 @@
         "classHealth": "Class status from its strongest available signal: average gradebook mastery, then lesson completion.",
         "participationTrend": "Daily organization snapshot of learner mastery and on-track share. Days without a snapshot are gaps, not zeros.",
         "spedRollup": "Per-site counts of active IEP goals, caseload assignments, upcoming reviews and interventions.",
-        "caseload": "Active therapist–learner assignments. Bounded preview; the caseload console has the full paginated roster."
+        "caseload": "Active therapist–learner assignments. Bounded preview; the caseload console has the full paginated roster.",
+        "consentGaps": "Learners under a finalised IEP with no active consent record on file — an unbounded database count, never derived from the bounded preview list."
       },
       "panel": {
         "participationTrend": "Participation trend",
@@ -7583,7 +7603,10 @@
           "report_generated": "Report generated",
           "compliance_check_passed": "Compliance check passed",
           "school_created": "School added",
-          "branding_updated": "Branding updated"
+          "branding_updated": "Branding updated",
+          "school_sped_overview_view": "SPED workspace viewed (audited read)",
+          "school_caseload_drilldown_view": "Caseload roster viewed (audited read)",
+          "district_overview_view": "District overview viewed (audited read)"
         }
       },
       "signals": {
@@ -7690,7 +7713,109 @@
       "trigger": "Jump to…",
       "dialogLabel": "Jump to a page",
       "placeholder": "Type a page name…",
-      "noMatches": "No pages match."
+      "noMatches": "No pages match.",
+      "placeholderSearch": "Search pages, learners, staff…",
+      "searching": "Searching…",
+      "searchUnavailable": "Search is unavailable right now.",
+      "noResults": "No matches.",
+      "sectionLearners": "Learners",
+      "sectionStaff": "Staff"
+    },
+    "bell": {
+      "open": "Notifications",
+      "openWithUnread": "Notifications — {count, plural, one {# unread} other {# unread}}",
+      "heading": "Notifications",
+      "unreadCount": "{count, plural, =0 {none unread} one {# unread} other {# unread}}",
+      "loading": "Loading notifications…",
+      "unavailable": "Notifications are unavailable right now.",
+      "empty": "No notifications.",
+      "priorityHigh": "High",
+      "truncated": "Showing {shown} of {total}"
+    },
+    "scopeSwitcher": {
+      "label": "Workspace",
+      "switchFailed": "Could not switch workspace."
+    },
+    "spedActions": {
+      "escalate": "Escalate",
+      "escalating": "Escalating…",
+      "escalateDone": "Escalated — {count, plural, one {# admin} other {# admins}} notified",
+      "escalateAlready": "Already escalated",
+      "escalateFailed": "Could not escalate this deadline.",
+      "escalatedChip": "Escalated",
+      "consentGapsHeading": "{count, plural, one {# learner is} other {# learners are}} missing an active consent",
+      "consentGapsSub": "Learners under a finalised IEP with no active consent on file — services cannot proceed for them.",
+      "consentGapsNoPreview": "The learner list for this count is unavailable right now.",
+      "consentGapsTruncated": "Showing {shown} of {total} learners with a consent gap.",
+      "resend": "Resend request",
+      "resending": "Sending…",
+      "resendDone": "Consent request sent to the parent.",
+      "resendFailed": "Could not send the consent request.",
+      "resendSentChip": "Sent",
+      "locksTitle": "Org-mandated policy locks",
+      "locksSub": "{locked, plural, one {# requirement} other {# requirements}} locked by your organization across {learners, plural, one {# learner} other {# learners}} · {pending, plural, =0 {no pending exceptions} one {# pending exception} other {# pending exceptions}}",
+      "locksUnavailable": "Policy locks are unavailable right now.",
+      "locksLearnerCol": "Learner",
+      "locksRequirementCol": "Requirement",
+      "locksSourceCol": "Mandated by",
+      "locksActionsCol": "Actions",
+      "locksTruncated": "Showing {shown} of {total} locked requirements.",
+      "locksSource": {
+        "district": "Organization",
+        "programme": "Program"
+      },
+      "requestException": "Request exception",
+      "exceptionPendingChip": "Exception pending",
+      "exceptionModalTitle": "Request a policy exception for {learner}",
+      "exceptionModalBody": "This asks your organization's administrator to waive the locked requirement “{requirement}”. The decision is recorded and audited.",
+      "exceptionReasonLabel": "Reason (required)",
+      "exceptionReasonRequired": "A reason is required.",
+      "exceptionRequested": "Exception requested — your organization's administrators were notified.",
+      "exceptionFailed": "Could not file the exception request.",
+      "exceptionSubmit": "Submit request",
+      "exceptionSubmitting": "Submitting…",
+      "cancel": "Cancel",
+      "reassign": "Reassign",
+      "reassignModalTitle": "Reassign {learner}",
+      "reassignModalBody": "Moves this learner to another therapist's active caseload. The change is atomic and audited; a reason is required.",
+      "reassignTargetLabel": "New therapist",
+      "reassignTargetPlaceholder": "Choose a therapist…",
+      "reassignReasonLabel": "Reason (required)",
+      "reassignDone": "{learner} reassigned — caseloads reloaded from the server.",
+      "reassignFailed": "Could not reassign this learner.",
+      "reassignSubmit": "Reassign",
+      "reassignSubmitting": "Reassigning…"
+    },
+    "policyExceptions": {
+      "title": "Policy exceptions",
+      "subtitle": "Requests from school staff to waive an org-mandated baseline requirement. Approval requires verification and applies the waiver.",
+      "loading": "Loading exceptions…",
+      "unavailable": "Policy exceptions are unavailable right now.",
+      "nonePending": "No pending exception requests.",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "Requested by a {role} · Policy: {template}",
+      "noTemplate": "no template on record",
+      "deny": "Deny",
+      "approve": "Approve",
+      "status": {
+        "approved": "Approved",
+        "denied": "Denied",
+        "revoked": "Revoked"
+      },
+      "approveModalTitle": "Approve exception for {learner}",
+      "denyModalTitle": "Deny exception for {learner}",
+      "approveModalBody": "Approving waives the locked requirement “{requirement}” for this learner. The waiver carries the exception id and is audited.",
+      "denyModalBody": "Denying keeps the requirement “{requirement}” enforced. Your reason is recorded and shown to the requester.",
+      "decisionReasonLabel": "Decision reason (required)",
+      "reasonRequired": "A decision reason is required.",
+      "cancel": "Cancel",
+      "deciding": "Recording decision…",
+      "approveConfirm": "Approve and waive",
+      "denyConfirm": "Deny request",
+      "approved": "Exception approved — the waiver is applied.",
+      "denied": "Exception denied.",
+      "decisionFailed": "Could not record the decision.",
+      "stepUpAction": "Approve a policy exception"
     }
   },
   "marketing": {

@@ -50,6 +50,28 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
                 {t(`admin.dashboard.period.option.${p}`)}
               </Link>
             ))}
+            {vm.periodResolution && (vm.period === "term" || vm.period === "year") ? (
+              vm.periodResolution.resolved && vm.periodResolution.termStart ? (
+                // Read-back truth: the REAL calendar window that was applied.
+                <span className="ms-1 rounded-full border border-default bg-surface px-2.5 py-1 text-[11px] font-semibold text-muted" role="status">
+                  {t("admin.dashboard.period.resolvedWindow", {
+                    start: vm.periodResolution.termStart,
+                    end: vm.periodResolution.termEnd ?? vm.periodResolution.termStart,
+                  })}
+                </span>
+              ) : !vm.periodResolution.resolved ? (
+                // Honest non-resolution: no term calendar → fixed fallback,
+                // stated in words. Never a silently pretended term.
+                <span className="ms-1 rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-[11px] font-semibold text-warning" role="status">
+                  {t(
+                    vm.periodResolution.reasonCode === "calendar_unreadable"
+                      ? "admin.dashboard.period.calendarUnreadable"
+                      : "admin.dashboard.period.noTermCalendar",
+                    { days: vm.periodResolution.windowDays },
+                  )}
+                </span>
+              ) : null
+            ) : null}
           </nav>
         ) : (
           <span className="rounded-full border border-default bg-surface px-3 py-1.5 text-xs font-semibold text-muted">

@@ -23,12 +23,19 @@ import {
   appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt, notExists, or } from "drizzle-orm";
 import { utcDayKey } from "../lib/usage-trends.js";
 import { attempt, envelopeOf, type SourceEnvelope } from "../lib/source-read.js";
+import { resolvePeriodWindow } from "../lib/period-window.js";
 
-/** Window used for the term-progress trend + completion rate. */
+/** Default window used for the term-progress trend + completion rate. */
 const TERM_WINDOW_DAYS = 30;
+// Period handling (redesign follow-up: the dashboard period control is REAL
+// end-to-end): fixed windows validate against an allowlist; "term"/"year"
+// resolve against the tenant's dated school-calendar terms; anything else —
+// including a tenant with no term calendar — falls back to the 30-day
+// default and the response's `periodResolution` says exactly what happened.
+// See ../lib/period-window.ts.
 const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * SPED workspace (SCHOOL-SPED-001/002): early-warning window for annual IEP
@@ -56,6 +63,8 @@ const INTERVENTION_RECENT_LIMIT = 10;
 const CASELOAD_SCAN_LIMIT = 200;
 /** Cap on the consent rows we scan for the parent-acknowledgments rollup. */
 const CONSENT_ROW_LIMIT = 200;
+/** Bounded consent-gap preview (the unbounded truth stays in the COUNT). */
+const CONSENT_GAP_PREVIEW_LIMIT = 10;
 /**
  * Pagination bounds for the per-therapist caseload drilldown
  * (Inc 39c / Phase 5 hardening). The hard cap stays at 500 — a single
@@ -194,7 +203,7 @@ async function auditSpedRead(
 }
 
 export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
-  app.get<{ Params: { schoolId: string } }>(
+  app.get<{ Params: { schoolId: string }; Querystring: { period?: string } }>(
     "/admin/schools/:schoolId/overview",
     async (req, reply) => {
       const { schoolId } = req.params;
@@ -202,7 +211,15 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       if (!actor) return;
       const now = new Date();
       const readAt = now.toISOString();
-      const termSince = new Date(now.getTime() - (TERM_WINDOW_DAYS - 1) * DAY_MS);
+      const periodResolution = await resolvePeriodWindow(
+        db,
+        schoolId,
+        req.query?.period,
+        TERM_WINDOW_DAYS,
+        now,
+      );
+      const activityWindowDays = periodResolution.windowDays;
+      const termSince = new Date(now.getTime() - (activityWindowDays - 1) * DAY_MS);
       termSince.setUTCHours(0, 0, 0, 0);
       const thirtyDaysAgo = new Date(now.getTime() - 30 * DAY_MS);
       const todayKey = utcDayKey(now);
@@ -230,6 +247,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         caseloadRead,
         interventionsRead,
         consentRead,
+        auditRead,
       ] = await Promise.all([
         attempt(() =>
           db
@@ -521,25 +539,104 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         // Parent acknowledgments / consent (Inc 34a) — scoping path:
         // consent_records.child_id → users.id → learners.user_id →
         // learners.tenant_id (consent_records has no tenant column).
-        attempt(() =>
-          db
+        attempt(async () => {
+          // Learners under a finalised IEP with NO active consent record.
+          // Reused twice below: once counted (unbounded), once previewed
+          // (bounded list the resend-consent action needs REAL ids from).
+          const consentGapWhere = and(
+            eq(learners.tenantId, schoolId),
+            eq(iepProfiles.lifecycleState, "finalised"),
+            isNotNull(learners.userId),
+            notExists(
+              db
+                .select({ one: consentRecords.id })
+                .from(consentRecords)
+                .where(
+                  and(
+                    eq(consentRecords.childId, learners.userId),
+                    isNull(consentRecords.revokedAt),
+                  ),
+                ),
+            ),
+          );
+          const [consentRows, [consentGapRow], consentGapPreview] = await Promise.all([
+            db
+              .select({
+                id: consentRecords.id,
+                consentType: consentRecords.consentType,
+                version: consentRecords.version,
+                grantedAt: consentRecords.grantedAt,
+                revokedAt: consentRecords.revokedAt,
+                parentId: consentRecords.parentId,
+                learnerId: learners.id,
+                learnerName: learners.name,
+              })
+              .from(consentRecords)
+              .innerJoin(users, eq(consentRecords.childId, users.id))
+              .innerJoin(learners, eq(learners.userId, users.id))
+              .where(eq(learners.tenantId, schoolId))
+              .orderBy(desc(consentRecords.grantedAt))
+              .limit(CONSENT_ROW_LIMIT),
+            // Consent GAPS (redesign follow-up): real unbounded COUNT of
+            // DISTINCT learners; "no active record" = no consent row for
+            // the learner's user that isn't revoked.
+            db
+              .select({ count: count() })
+              .from(iepProfiles)
+              .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+              .where(consentGapWhere),
+            // Bounded preview of the SAME gap set (Round 2): the SPED
+            // console's "resend consent request" action must point at a
+            // REAL learner row. Explicitly truncated via the count above.
+            db
+              .select({ learnerId: learners.id, learnerName: learners.name })
+              .from(iepProfiles)
+              .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
+              .where(consentGapWhere)
+              .orderBy(asc(learners.name))
+              .limit(CONSENT_GAP_PREVIEW_LIMIT),
+          ]);
+          const consentGapCount = Number(consentGapRow?.count ?? 0);
+          return {
+            consentRows,
+            consentGapCount,
+            consentGapPreview,
+            consentGapPreviewTruncated: consentGapCount > consentGapPreview.length,
+          };
+        }),
+        // School-scoped AUDITED ACTIVITY (redesign follow-up). The hash-
+        // chained admin_audit_log already records every sensitive admin
+        // action with the school's tenantId; this is a read over that
+        // real trail. SPED leads see their OWN actions only (design §7:
+        // "audited activity — own actions") — the school-wide feed names
+        // other staff and is a principal surface.
+        attempt(() => {
+          const base = eq(adminAuditLog.tenantId, schoolId);
+          const scoped =
+            actor.role === "SPED_LEAD"
+              ? and(
+                  base,
+                  or(
+                    eq(adminAuditLog.actorId, actor.sub),
+                    eq(adminAuditLog.onBehalfOfId, actor.sub),
+                  ),
+                )
+              : base;
+          return db
             .select({
-              id: consentRecords.id,
-              consentType: consentRecords.consentType,
-              version: consentRecords.version,
-              grantedAt: consentRecords.grantedAt,
-              revokedAt: consentRecords.revokedAt,
-              parentId: consentRecords.parentId,
-              learnerId: learners.id,
-              learnerName: learners.name,
+              seq: adminAuditLog.seq,
+              action: adminAuditLog.action,
+              actorEmail: adminAuditLog.actorEmail,
+              actorRole: adminAuditLog.actorRole,
+              onBehalfOfId: adminAuditLog.onBehalfOfId,
+              resourceType: adminAuditLog.resourceType,
+              createdAt: adminAuditLog.createdAt,
             })
-            .from(consentRecords)
-            .innerJoin(users, eq(consentRecords.childId, users.id))
-            .innerJoin(learners, eq(learners.userId, users.id))
-            .where(eq(learners.tenantId, schoolId))
-            .orderBy(desc(consentRecords.grantedAt))
-            .limit(CONSENT_ROW_LIMIT),
-        ),
+            .from(adminAuditLog)
+            .where(scoped)
+            .orderBy(desc(adminAuditLog.seq))
+            .limit(6);
+        }),
       ]);
 
       // ------------------------------------------------------------------
@@ -603,7 +700,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         sessionsInWindow = schoolTotal;
         hasLessonActivity = schoolTotal > 0;
         completionRate = schoolTotal > 0 ? Math.round((schoolCompleted / schoolTotal) * 100) : null;
-        termTrend = Array.from({ length: TERM_WINDOW_DAYS }, (_, index) => {
+        termTrend = Array.from({ length: activityWindowDays }, (_, index) => {
           const day = utcDayKey(new Date(termSince.getTime() + index * DAY_MS));
           const bucket = sessByDay.get(day);
           return {
@@ -926,6 +1023,16 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       let parentAcknowledgmentsSummary: {
         activeTotal: number;
         revokedTotal: number;
+        /**
+         * Learners under a finalised IEP with NO active consent on file —
+         * a real unbounded COUNT (redesign follow-up: the consent-gaps
+         * KPI is backed, never derived from the bounded preview).
+         */
+        consentGapCount: number;
+        /** Bounded, explicitly-truncated preview of the gap set (Round 2):
+         *  the resend-consent action targets these REAL learner rows. */
+        consentGapPreview: Array<{ learnerId: string; learnerName: string }>;
+        consentGapPreviewTruncated: boolean;
         byType: Array<{ consentType: string; count: number }>;
         recent: Array<{
           id: string;
@@ -941,16 +1048,22 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         }>;
       } | null = null;
       if (consentRead.ok) {
-        const consentRowsTyped = consentRead.value as Array<{
-          id: string;
-          consentType: string;
-          version: string;
-          grantedAt: Date | string;
-          revokedAt: Date | string | null;
-          parentId: string;
-          learnerId: string;
-          learnerName: string;
-        }>;
+        const consentGroup = consentRead.value as {
+          consentRows: Array<{
+            id: string;
+            consentType: string;
+            version: string;
+            grantedAt: Date | string;
+            revokedAt: Date | string | null;
+            parentId: string;
+            learnerId: string;
+            learnerName: string;
+          }>;
+          consentGapCount: number;
+          consentGapPreview: Array<{ learnerId: string; learnerName: string }>;
+          consentGapPreviewTruncated: boolean;
+        };
+        const consentRowsTyped = consentGroup.consentRows;
         let activeAck = 0;
         let revokedAck = 0;
         const byType = new Map<string, number>();
@@ -980,6 +1093,9 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         parentAcknowledgmentsSummary = {
           activeTotal: activeAck,
           revokedTotal: revokedAck,
+          consentGapCount: consentGroup.consentGapCount,
+          consentGapPreview: consentGroup.consentGapPreview,
+          consentGapPreviewTruncated: consentGroup.consentGapPreviewTruncated,
           byType: [...byType.entries()]
             .sort((a, b) => b[1] - a[1])
             .map(([consentType, typeCount]) => ({ consentType, count: typeCount })),
@@ -1004,6 +1120,31 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           })),
         };
       }
+
+      // School-scoped audited activity rows (already role-narrowed at the
+      // query: SPED leads read their own actions only).
+      const auditRows = auditRead.ok
+        ? (auditRead.value as Array<{
+            seq: number | string;
+            action: string;
+            actorEmail: string | null;
+            actorRole: string | null;
+            onBehalfOfId: string | null;
+            resourceType: string | null;
+            createdAt: Date | string;
+          }>)
+        : null;
+      const recentAuditActivity = auditRows
+        ? auditRows.map((r) => ({
+            id: String(r.seq),
+            action: r.action,
+            actorEmail: r.actorEmail,
+            actorRole: r.actorRole,
+            onBehalfOf: r.onBehalfOfId !== null,
+            resourceType: r.resourceType,
+            createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : String(r.createdAt),
+          }))
+        : null;
 
       // ------------------------------------------------------------------
       // SPED-scoped projection narrowing (P1-2 / SPEC §18-4). A SPED lead's
@@ -1095,7 +1236,12 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         consent: envelopeOf(consentRead, readAt, {
           empty:
             !!parentAcknowledgmentsSummary
-            && parentAcknowledgmentsSummary.activeTotal + parentAcknowledgmentsSummary.revokedTotal === 0,
+            && parentAcknowledgmentsSummary.activeTotal + parentAcknowledgmentsSummary.revokedTotal === 0
+            && parentAcknowledgmentsSummary.consentGapCount === 0,
+        }),
+        auditActivity: envelopeOf(auditRead, readAt, {
+          empty: !!recentAuditActivity && recentAuditActivity.length === 0,
+          sourceAsOf: recentAuditActivity?.[0]?.createdAt,
         }),
       } satisfies Record<string, SourceEnvelope & { missingSources?: string[] }>;
 
@@ -1128,7 +1274,8 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           ? ((summaryRead.value as Array<{ name: string }>)[0]?.name ?? null)
           : null,
         generatedAt: readAt,
-        windowDays: TERM_WINDOW_DAYS,
+        windowDays: activityWindowDays,
+        periodResolution,
         sources,
         counts: {
           learners: learnerRows?.length ?? null,
@@ -1158,6 +1305,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         caseloadTruncated,
         interventionsSummary,
         parentAcknowledgmentsSummary: parentAcknowledgmentsOut,
+        recentAuditActivity,
       };
     },
   );

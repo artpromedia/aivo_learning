@@ -52,6 +52,8 @@ export interface DistrictSourceBag {
   districtIep?: AdminSourceResult<DistrictIepSummary>;
   setupSignals?: AdminSourceResult<NonNullable<DistrictOverview["setupSignals"]>>;
   auditActivity?: AdminSourceResult<NonNullable<DistrictOverview["recentActivity"]>>;
+  /** META (not a source): what window the endpoint actually applied. */
+  periodResolution?: DistrictOverview["periodResolution"];
 }
 
 import { DISTRICT_SOURCE_KEYS, type DistrictSourceKey } from "./keys";
@@ -119,6 +121,7 @@ export async function readDistrictSources(
   session: SessionData,
   tenantId: string,
   keys: readonly DistrictSourceKey[],
+  period?: string,
 ): Promise<DistrictSourceBag> {
   const bag: DistrictSourceBag = {};
   const want = new Set(keys);
@@ -130,7 +133,7 @@ export async function readDistrictSources(
     needsOverview
       ? readService<DistrictOverview>(
           "admin",
-          `/admin/districts/${encodeURIComponent(tenantId)}/overview`,
+          `/admin/districts/${encodeURIComponent(tenantId)}/overview${period ? `?period=${encodeURIComponent(period)}` : ""}`,
           session,
         )
       : Promise.resolve(null),
@@ -150,6 +153,7 @@ export async function readDistrictSources(
     } else {
       const d = overviewRead.body;
       const env = d.sources;
+      if (d.periodResolution) bag.periodResolution = d.periodResolution;
       if (want.has("organizationSummary")) {
         bag.organizationSummary = project(
           "organizationSummary",

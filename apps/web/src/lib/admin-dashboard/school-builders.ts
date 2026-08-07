@@ -5,6 +5,7 @@ import { isCountable } from "@aivo/admin-contracts";
 import type { SchoolSourceBag } from "./sources/school";
 import { CUSTOMER_THRESHOLDS, daysUntil } from "./thresholds";
 import type {
+  ActivityView,
   AttentionItemView,
   CustomerAdminDashboardViewModel,
   CustomerAdminScope,
@@ -26,10 +27,26 @@ import {
 
 type Body = Omit<
   CustomerAdminDashboardViewModel,
-  "snapshot" | "periodAware" | "readOnly" | "role" | "period" | "scope"
+  "snapshot" | "periodAware" | "periodResolution" | "readOnly" | "role" | "period" | "scope"
 >;
 
 const SNAPSHOT_PERIOD: IntlText = { key: "admin.dashboard.period.snapshot" };
+
+const WINDOW_LABEL: Record<number, string> = {
+  7: "admin.dashboard.period.last7",
+  30: "admin.dashboard.period.last30",
+  90: "admin.dashboard.period.last90",
+};
+function windowLabel(days: number | undefined, fallback: string): IntlText {
+  if (days !== undefined && WINDOW_LABEL[days]) return { key: WINDOW_LABEL[days] };
+  // Calendar-resolved windows (term/year) have no fixed length — say the
+  // REAL day count rather than mislabeling it as a canned range.
+  if (days !== undefined && days > 0) {
+    return { key: "admin.dashboard.period.lastNDays", params: { days } };
+  }
+  return { key: fallback };
+}
+
 const SCHOOL_SCOPE: IntlText = { key: "admin.dashboard.scope.school" };
 
 /** Import job states that mean the job did not finish cleanly. */
@@ -89,7 +106,7 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
       ...provenanceOf(la),
       methodology: { key: "admin.dashboard.methodology.lessonCompletion" },
       scope: SCHOOL_SCOPE,
-      period: { key: "admin.dashboard.period.last30" },
+      period: windowLabel(isCountable(la) ? la.data.windowDays : undefined, "admin.dashboard.period.last30"),
     };
   }
 
@@ -226,7 +243,7 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
       id: "completion-trend",
       title: { key: "admin.dashboard.panel.completionTrend" },
       unit: { key: "admin.dashboard.unit.percentCompleted" },
-      period: { key: "admin.dashboard.period.last30" },
+      period: windowLabel(isCountable(la) ? la.data.windowDays : undefined, "admin.dashboard.period.last30"),
       scope: SCHOOL_SCOPE,
       state: hasActivity === false ? "empty" : la.state,
       ...provenanceOf(la),
@@ -411,13 +428,32 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
     });
   }
 
+  // Audited activity — a REAL read over the hash-chained admin_audit_log,
+  // school-scoped (redesign follow-up; the feed is no longer absent).
+  let activity: ActivityView | null = null;
+  if (bag.auditActivity) {
+    const act = bag.auditActivity;
+    activity = {
+      rows: (isCountable(act) ? act.data : []).map((r) => ({
+        id: r.id,
+        action: r.action,
+        fallbackTitle: humanizeAction(r.action),
+        subtitle: r.resourceType,
+        actorName: r.actorEmail,
+        at: r.createdAt,
+      })),
+      state: act.state,
+      ...provenanceOf(act),
+    };
+  }
+
   return {
     attention: finalizeAttention(attention),
     allClear: attention.length === 0,
     kpis,
     panels,
     queue,
-    activity: null, // no school-scoped audited feed exists in this read model — absent, not fabricated
+    activity,
     signals,
     quickActions: [
       { id: "import-roster", label: { key: "admin.dashboard.action.importRoster" }, href: "/admin/school/import" },
@@ -426,6 +462,12 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
     inheritedPolicies: [],
     complianceDetail: null,
   };
+}
+
+/** Compat fallback title from a raw audit action code (client localizes known codes). */
+export function humanizeAction(action: string): string {
+  const words = action.split(/[._]/).join(" ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export { daysUntil };

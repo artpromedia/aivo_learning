@@ -13,6 +13,12 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
+import {
+  ConsentGapPanel,
+  EscalateIepButton,
+  PolicyLocksCard,
+  ReassignCaseloadButton,
+} from "@/components/admin/SpedActions";
 
 /**
  * The SPED workspace consoles (admin design docs 02/08). One component,
@@ -49,9 +55,16 @@ export type SpedWorkspaceSection = "overview" | "reviews" | "caseload" | "interv
 export function SchoolSpedWorkspace({
   schoolId,
   section = "overview",
+  viewerRole = "sped_lead",
 }: {
   schoolId: string | null;
   section?: SpedWorkspaceSection;
+  /**
+   * Verified role from the SERVER session (the page passes it; never a
+   * client claim). Caseload rebalancing renders for school_admin only —
+   * family-svc refuses sped_lead, so the control would be vaporware there.
+   */
+  viewerRole?: "school_admin" | "sped_lead";
 }) {
   const t = useTranslations("admin.school.pages");
   const tcommon = useTranslations("common");
@@ -245,6 +258,15 @@ export function SchoolSpedWorkspace({
                 {t("spedAcknowledgmentsSub", { limit: 200 })}
               </p>
             </div>
+            {/* Consent GAPS first (Round 2): the real finalised-IEP-without-
+                active-consent set, with the audited resend action. */}
+            {schoolId && data.parentAcknowledgmentsSummary ? (
+              <ConsentGapPanel
+                schoolId={schoolId}
+                summary={data.parentAcknowledgmentsSummary}
+                onChanged={overview.reload}
+              />
+            ) : null}
             {acknowledgments.activeTotal === 0
             && acknowledgments.revokedTotal === 0 ? (
               <EmptyState title={t("spedAcknowledgmentsEmpty")} />
@@ -368,6 +390,12 @@ export function SchoolSpedWorkspace({
               </ul>
             </section>
           ) : null}
+
+          {/* Org-mandated policy locks (Round 2): real stamped enforcement
+              rows (waiver_allowed = false) + the exception-request flow.
+              Renders nothing when the tenant has no locks; renders an
+              explicit unavailable line when the read fails. */}
+          <PolicyLocksCard />
         </>
       )}
 
@@ -394,6 +422,9 @@ export function SchoolSpedWorkspace({
                     <th className="px-4 py-3 font-medium">{t("spedReviewsLearnerCol")}</th>
                     <th className="px-4 py-3 font-medium">{t("spedReviewsDueCol")}</th>
                     <th className="px-4 py-3 font-medium">{t("spedReviewsStatusCol")}</th>
+                    <th className="px-4 py-3 text-right font-medium">
+                      <span className="sr-only">{t("spedReviewsActionsCol")}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -418,6 +449,14 @@ export function SchoolSpedWorkspace({
                             {t("spedReviewsDueIn", { days: r.daysUntilReview })}
                           </span>
                         )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {/* Escalate to the school's admins (Round 2): durable
+                            task-center rows + hash-chained audit; the server
+                            verifies the deadline is real before anything. */}
+                        {schoolId ? (
+                          <EscalateIepButton schoolId={schoolId} learnerId={r.learnerId} />
+                        ) : null}
                       </td>
                     </tr>
                   ))}
@@ -567,6 +606,11 @@ export function SchoolSpedWorkspace({
                         <th className="px-4 py-3 font-medium">
                           {t("spedCaseloadRosterAssignedCol")}
                         </th>
+                        {viewerRole === "school_admin" ? (
+                          <th className="px-4 py-3 text-right font-medium">
+                            <span className="sr-only">{t("spedCaseloadRosterActionsCol")}</span>
+                          </th>
+                        ) : null}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -581,6 +625,26 @@ export function SchoolSpedWorkspace({
                           <td className="px-4 py-3 tabular-nums text-muted">
                             {formatReviewDate(l.assignedAt)}
                           </td>
+                          {viewerRole === "school_admin" && drilldownTherapist ? (
+                            <td className="px-4 py-3 text-right">
+                              {/* Rebalance (Round 2): atomic end+create in
+                                  family-svc with a required reason; both
+                                  reads below refresh from the server. */}
+                              <ReassignCaseloadButton
+                                assignmentId={l.assignmentId}
+                                learnerName={l.learnerName}
+                                currentTherapistId={drilldownTherapist.id}
+                                therapistOptions={caseloadRows.map((c) => ({
+                                  id: c.therapistUserId,
+                                  name: c.therapistName ?? c.therapistUserId,
+                                }))}
+                                onDone={() => {
+                                  drilldown.reload();
+                                  overview.reload();
+                                }}
+                              />
+                            </td>
+                          ) : null}
                         </tr>
                       ))}
                     </tbody>

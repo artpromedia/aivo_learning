@@ -1161,6 +1161,91 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     return reply.send({ ok: true });
   });
 
+  // Rebalance: atomically move ONE learner from one therapist's active
+  // caseload to another's (Round 2 of the customer-admin redesign). The
+  // partial-unique index `uniq_caseload_active` (one ACTIVE row per
+  // therapist × learner × org) makes end-then-insert the only legal shape;
+  // doing both in one transaction means a crash can never leave the learner
+  // assigned to nobody or to two therapists. A reason is REQUIRED — it is
+  // the audit trail's answer to "why did this caseload change".
+  app.post("/api/access/caseload/:id/reassign", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (claims.role !== "district_admin" && claims.role !== "school_admin" && claims.role !== "platform_admin") {
+      return reply.code(403).send({ error: "Only district admins may reassign caseloads" });
+    }
+    const { id } = request.params as { id: string };
+    const body = (request.body ?? {}) as { toTherapistUserId?: string; reason?: string };
+    const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+    if (!isUuid(id) || !isUuid(body.toTherapistUserId ?? "")) {
+      return reply.code(400).send({ error: "id and toTherapistUserId required" });
+    }
+    if (reason.length < 3) {
+      return reply.code(400).send({ error: "reason required" });
+    }
+    const [existing] = await db
+      .select()
+      .from(caseloadAssignments)
+      .where(eq(caseloadAssignments.id, id))
+      .limit(1);
+    if (!existing || existing.tenantId !== claims.tenantId) {
+      // Cross-tenant rows are indistinguishable from missing ones.
+      return reply.code(404).send({ error: "Caseload not found" });
+    }
+    if (existing.status !== "active") {
+      return reply.code(409).send({ error: "assignment_not_active", status: existing.status });
+    }
+    if (existing.therapistUserId === body.toTherapistUserId) {
+      return reply.code(409).send({ error: "same_therapist" });
+    }
+    let created: typeof caseloadAssignments.$inferSelect | undefined;
+    try {
+      await db.transaction(async (tx) => {
+        await tx
+          .update(caseloadAssignments)
+          .set({ status: "ended", endedAt: new Date(), updatedAt: new Date() })
+          .where(eq(caseloadAssignments.id, id));
+        const [row] = await tx
+          .insert(caseloadAssignments)
+          .values({
+            tenantId: existing.tenantId,
+            therapistUserId: body.toTherapistUserId!,
+            learnerId: existing.learnerId,
+            organizationId: existing.organizationId,
+            schoolId: existing.schoolId,
+            status: "active",
+            assignedBy: claims.sub,
+          })
+          .returning();
+        created = row;
+      });
+    } catch (err: any) {
+      // uniq_caseload_active: the target therapist already carries this
+      // learner — the transaction rolled back, nothing changed. Drizzle
+      // wraps the pg error, so the SQLSTATE may sit on `cause`.
+      if (String(err?.code) === "23505" || String(err?.cause?.code) === "23505") {
+        return reply.code(409).send({ error: "already_assigned_to_target" });
+      }
+      throw err;
+    }
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "CASELOAD_REASSIGNED",
+      tenantId: existing.tenantId,
+      learnerId: existing.learnerId,
+      resourceId: created!.id,
+      actor: { userId: claims.sub, role: claims.role },
+      details: {
+        fromTherapistUserId: existing.therapistUserId,
+        toTherapistUserId: body.toTherapistUserId,
+        endedAssignmentId: id,
+        reason,
+      },
+    });
+    return reply.code(201).send({ ended: id, assignment: created });
+  });
+
   app.get("/api/access/caseload/me", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;

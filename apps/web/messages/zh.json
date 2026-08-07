@@ -9710,7 +9710,16 @@
         "validating": "正在校验…",
         "validRows": "有效",
         "warningRows": "警告",
-        "metricCompletionNoActivity": "无课程活动"
+        "metricCompletionNoActivity": "无课程活动",
+        "assignLearner": "将学员分配到此班级",
+        "assignConfirm": "分配",
+        "selectLearner": "选择学员…",
+        "learnerAssigned": "学员已分配 — 名单已从服务器重新加载。",
+        "assignFailed": "无法分配该学员。",
+        "directoryUnavailable": "学员目录目前不可用。",
+        "noUnassignedLearners": "目录中的所有学员都已在此名单上。",
+        "spedReviewsActionsCol": "操作",
+        "spedCaseloadRosterActionsCol": "操作"
       },
       "scopeName": "学校工作区",
       "scopeNameSped": "学校工作区 · SPED",
@@ -10364,8 +10373,15 @@
         "option": {
           "7d": "7 天",
           "30d": "30 天",
-          "90d": "90 天"
-        }
+          "90d": "90 天",
+          "term": "本学期",
+          "year": "学年"
+        },
+        "last7": "过去 7 天",
+        "lastNDays": "过去 {days} 天",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "未登记学期日历 — 改为显示过去 {days} 天",
+        "calendarUnreadable": "无法读取学期日历 — 改为显示过去 {days} 天"
       },
       "header": {
         "fallbackWorkspace": "您的工作区",
@@ -10415,7 +10431,9 @@
         "importErrors": "{count, plural, other {上次名册导入有 # 个错误}}",
         "importImpact": "作业 {jobId}——请打开导入控制台查看验证报告。",
         "consentRevoked": "{count, plural, other {# 条同意记录已被撤销}}",
-        "consentRevokedImpact": "没有有效的同意记录，服务不得继续。"
+        "consentRevokedImpact": "没有有效的同意记录，服务不得继续。",
+        "consentGaps": "{count, plural, other {# 名学习者缺少同意记录}}",
+        "consentGapsImpact": "没有有效同意记录，服务无法继续。"
       },
       "kpi": {
         "enrolledLearners": "已注册学习者",
@@ -10446,7 +10464,8 @@
         "due30": "30 天内到期",
         "activeCaseload": "活跃个案",
         "caseloadCaption": "{therapists, plural, other {分布于 # 位治疗师}}",
-        "activeInterventions": "进行中的干预"
+        "activeInterventions": "进行中的干预",
+        "consentGaps": "同意书缺口"
       },
       "methodology": {
         "disclosureLabel": "此数字的计算方式",
@@ -10459,7 +10478,8 @@
         "classHealth": "班级状态取自其可用的最强信号：成绩册平均掌握度，其次是课程完成率。",
         "participationTrend": "组织每日快照，记录学习者掌握度与达标占比。没有快照的日子是空缺，不是零。",
         "spedRollup": "按站点统计的有效 IEP 目标、个案分配、即将到来的审查和干预。",
-        "caseload": "治疗师与学习者的有效分配。预览有限；个案控制台提供完整的分页名单。"
+        "caseload": "治疗师与学习者的有效分配。预览有限；个案控制台提供完整的分页名单。",
+        "consentGaps": "已定稿 IEP 且没有有效同意记录的学习者——来自数据库的无上限计数，绝不从有限的预览列表推算。"
       },
       "panel": {
         "participationTrend": "参与趋势",
@@ -10575,7 +10595,10 @@
           "report_generated": "已生成报告",
           "compliance_check_passed": "合规检查已通过",
           "school_created": "已添加学校",
-          "branding_updated": "品牌信息已更新"
+          "branding_updated": "品牌信息已更新",
+          "school_sped_overview_view": "已查看 SPED 工作区（审计读取）",
+          "school_caseload_drilldown_view": "已查看个案名册（审计读取）",
+          "district_overview_view": "已查看学区概览（审计读取）"
         }
       },
       "signals": {
@@ -10682,7 +10705,109 @@
       "trigger": "跳转到…",
       "dialogLabel": "跳转到页面",
       "placeholder": "输入页面名称…",
-      "noMatches": "没有匹配的页面。"
+      "noMatches": "没有匹配的页面。",
+      "placeholderSearch": "搜索页面、学习者、教职员…",
+      "searching": "正在搜索…",
+      "searchUnavailable": "搜索目前不可用。",
+      "noResults": "没有匹配项。",
+      "sectionLearners": "学习者",
+      "sectionStaff": "教职员"
+    },
+    "bell": {
+      "open": "通知",
+      "openWithUnread": "通知 — {count, plural, other {# 条未读}}",
+      "heading": "通知",
+      "unreadCount": "{count, plural, =0 {无未读} other {# 条未读}}",
+      "loading": "正在加载通知…",
+      "unavailable": "通知目前不可用。",
+      "empty": "暂无通知。",
+      "priorityHigh": "高",
+      "truncated": "显示 {shown} 条，共 {total} 条"
+    },
+    "scopeSwitcher": {
+      "label": "工作区",
+      "switchFailed": "无法切换工作区。"
+    },
+    "spedActions": {
+      "escalate": "上报",
+      "escalating": "正在上报…",
+      "escalateDone": "已上报 — 已通知 {count, plural, other {# 位管理员}}",
+      "escalateAlready": "已上报过",
+      "escalateFailed": "无法上报此截止日期。",
+      "escalatedChip": "已上报",
+      "consentGapsHeading": "{count, plural, other {# 名学员缺少有效的授权同意}}",
+      "consentGapsSub": "已定稿 IEP 但没有有效授权同意记录的学员 — 无法为其继续提供服务。",
+      "consentGapsNoPreview": "此计数对应的学员列表目前不可用。",
+      "consentGapsTruncated": "显示 {shown} 名，共 {total} 名缺少授权同意的学员。",
+      "resend": "重新发送请求",
+      "resending": "正在发送…",
+      "resendDone": "授权同意请求已发送给家长。",
+      "resendFailed": "无法发送授权同意请求。",
+      "resendSentChip": "已发送",
+      "locksTitle": "组织强制的策略锁定",
+      "locksSub": "您的组织已锁定 {locked, plural, other {# 项要求}}，涉及 {learners, plural, other {# 名学员}} · {pending, plural, =0 {无待处理例外} other {# 项待处理例外}}",
+      "locksUnavailable": "策略锁定目前不可用。",
+      "locksLearnerCol": "学员",
+      "locksRequirementCol": "要求",
+      "locksSourceCol": "强制来源",
+      "locksActionsCol": "操作",
+      "locksTruncated": "显示 {shown} 项，共 {total} 项已锁定要求。",
+      "locksSource": {
+        "district": "组织",
+        "programme": "项目"
+      },
+      "requestException": "申请例外",
+      "exceptionPendingChip": "例外待处理",
+      "exceptionModalTitle": "为 {learner} 申请策略例外",
+      "exceptionModalBody": "这将请求您组织的管理员豁免已锁定的要求“{requirement}”。该决定会被记录并接受审计。",
+      "exceptionReasonLabel": "原因（必填）",
+      "exceptionReasonRequired": "必须填写原因。",
+      "exceptionRequested": "例外已申请 — 已通知您组织的管理员。",
+      "exceptionFailed": "无法提交例外申请。",
+      "exceptionSubmit": "提交申请",
+      "exceptionSubmitting": "正在提交…",
+      "cancel": "取消",
+      "reassign": "重新分配",
+      "reassignModalTitle": "重新分配 {learner}",
+      "reassignModalBody": "将该学员移至另一位治疗师的活跃个案。此更改是原子操作并接受审计；必须填写原因。",
+      "reassignTargetLabel": "新治疗师",
+      "reassignTargetPlaceholder": "选择治疗师…",
+      "reassignReasonLabel": "原因（必填）",
+      "reassignDone": "已重新分配 {learner} — 个案已从服务器重新加载。",
+      "reassignFailed": "无法重新分配该学员。",
+      "reassignSubmit": "重新分配",
+      "reassignSubmitting": "正在重新分配…"
+    },
+    "policyExceptions": {
+      "title": "策略例外",
+      "subtitle": "学校教职员提交的申请，用于豁免组织强制的基线要求。批准需要验证，并会应用豁免。",
+      "loading": "正在加载例外…",
+      "unavailable": "策略例外目前不可用。",
+      "nonePending": "没有待处理的例外申请。",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "由{role}申请 · 策略：{template}",
+      "noTemplate": "无模板记录",
+      "deny": "拒绝",
+      "approve": "批准",
+      "status": {
+        "approved": "已批准",
+        "denied": "已拒绝",
+        "revoked": "已撤销"
+      },
+      "approveModalTitle": "批准 {learner} 的例外",
+      "denyModalTitle": "拒绝 {learner} 的例外",
+      "approveModalBody": "批准后将为该学员豁免已锁定的要求“{requirement}”。豁免记录携带例外 ID 并接受审计。",
+      "denyModalBody": "拒绝后，要求“{requirement}”将继续生效。您的理由会被记录并展示给申请人。",
+      "decisionReasonLabel": "决定原因（必填）",
+      "reasonRequired": "必须填写决定原因。",
+      "cancel": "取消",
+      "deciding": "正在记录决定…",
+      "approveConfirm": "批准并豁免",
+      "denyConfirm": "拒绝申请",
+      "approved": "例外已批准 — 豁免已应用。",
+      "denied": "例外已拒绝。",
+      "decisionFailed": "无法记录该决定。",
+      "stepUpAction": "批准策略例外"
     }
   },
   "mobile": {

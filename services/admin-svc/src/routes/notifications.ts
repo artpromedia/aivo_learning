@@ -134,6 +134,9 @@ export function registerNotificationRoutes(
         actorRole: actor.role,
         resourceType: "notification_preferences",
         resourceId: schoolId,
+        // The school IS a tenant (route pin) — stamping it makes the write
+        // visible to the school-scoped audited activity feed.
+        tenantId: schoolId,
         details: {
           schoolId,
           eventTypeCount: Object.keys(matrix).length,

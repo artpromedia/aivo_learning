@@ -9710,7 +9710,16 @@
         "validating": "検証中…",
         "validRows": "有効",
         "warningRows": "警告",
-        "metricCompletionNoActivity": "レッスン活動なし"
+        "metricCompletionNoActivity": "レッスン活動なし",
+        "assignLearner": "このクラスに学習者を割り当てる",
+        "assignConfirm": "割り当てる",
+        "selectLearner": "学習者を選択…",
+        "learnerAssigned": "学習者を割り当てました — 名簿をサーバーから再読み込みしました。",
+        "assignFailed": "学習者を割り当てられませんでした。",
+        "directoryUnavailable": "学習者ディレクトリは現在利用できません。",
+        "noUnassignedLearners": "ディレクトリのすべての学習者は、すでにこの名簿に登録されています。",
+        "spedReviewsActionsCol": "操作",
+        "spedCaseloadRosterActionsCol": "操作"
       },
       "scopeName": "学校ワークスペース",
       "scopeNameSped": "学校ワークスペース · SPED",
@@ -10364,8 +10373,15 @@
         "option": {
           "7d": "7 日間",
           "30d": "30 日間",
-          "90d": "90 日間"
-        }
+          "90d": "90 日間",
+          "term": "今学期",
+          "year": "学年度"
+        },
+        "last7": "過去7日間",
+        "lastNDays": "過去 {days} 日",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "学期カレンダーが登録されていません — 代わりに過去 {days} 日を表示しています",
+        "calendarUnreadable": "学期カレンダーを読み取れませんでした — 代わりに過去 {days} 日を表示しています"
       },
       "header": {
         "fallbackWorkspace": "あなたのワークスペース",
@@ -10415,7 +10431,9 @@
         "importErrors": "{count, plural, other {前回の名簿インポートに # 件のエラーがありました}}",
         "importImpact": "ジョブ {jobId} — 検証レポートはインポートコンソールで確認してください。",
         "consentRevoked": "{count, plural, other {# 件の同意記録が取り消されました}}",
-        "consentRevokedImpact": "有効な同意記録がないままサービスを継続することはできません。"
+        "consentRevokedImpact": "有効な同意記録がないままサービスを継続することはできません。",
+        "consentGaps": "{count, plural, other {#人の学習者に同意記録がありません}}",
+        "consentGapsImpact": "有効な同意記録がないままではサービスを進められません。"
       },
       "kpi": {
         "enrolledLearners": "在籍学習者",
@@ -10446,7 +10464,8 @@
         "due30": "30 日以内に期限",
         "activeCaseload": "アクティブな担当ケース",
         "caseloadCaption": "{therapists, plural, other {# 名のセラピストが担当}}",
-        "activeInterventions": "実施中の介入"
+        "activeInterventions": "実施中の介入",
+        "consentGaps": "同意のギャップ"
       },
       "methodology": {
         "disclosureLabel": "この数値の算出方法",
@@ -10459,7 +10478,8 @@
         "classHealth": "クラスの状態は、利用可能な最も強いシグナルから判定します: 成績簿の平均習熟度、次にレッスン完了率。",
         "participationTrend": "学習者の習熟度と順調割合を組織単位で記録する日次スナップショットです。スナップショットのない日は空白であり、ゼロではありません。",
         "spedRollup": "拠点ごとの有効な IEP 目標、担当ケース割り当て、今後のレビュー、介入の件数です。",
-        "caseload": "セラピストと学習者の有効な割り当てです。プレビューは件数制限付きです。完全なページ付き名簿は担当ケースコンソールにあります。"
+        "caseload": "セラピストと学習者の有効な割り当てです。プレビューは件数制限付きです。完全なページ付き名簿は担当ケースコンソールにあります。",
+        "consentGaps": "確定済みIEPの学習者のうち有効な同意記録がない人数 — 上限付きプレビュー一覧からではなく、データベースの無制限カウントです。"
       },
       "panel": {
         "participationTrend": "参加トレンド",
@@ -10575,7 +10595,10 @@
           "report_generated": "レポートを生成しました",
           "compliance_check_passed": "コンプライアンスチェックに合格しました",
           "school_created": "学校を追加しました",
-          "branding_updated": "ブランディングを更新しました"
+          "branding_updated": "ブランディングを更新しました",
+          "school_sped_overview_view": "SPEDワークスペースを表示（監査対象の読み取り）",
+          "school_caseload_drilldown_view": "ケースロード名簿を表示（監査対象の読み取り）",
+          "district_overview_view": "学区概要を表示（監査対象の読み取り）"
         }
       },
       "signals": {
@@ -10682,7 +10705,109 @@
       "trigger": "ページへ移動…",
       "dialogLabel": "ページへ移動",
       "placeholder": "ページ名を入力…",
-      "noMatches": "一致するページがありません。"
+      "noMatches": "一致するページがありません。",
+      "placeholderSearch": "ページ、学習者、スタッフを検索…",
+      "searching": "検索中…",
+      "searchUnavailable": "検索は現在利用できません。",
+      "noResults": "一致する項目がありません。",
+      "sectionLearners": "学習者",
+      "sectionStaff": "スタッフ"
+    },
+    "bell": {
+      "open": "通知",
+      "openWithUnread": "通知 — {count, plural, other {未読#件}}",
+      "heading": "通知",
+      "unreadCount": "{count, plural, =0 {未読なし} other {未読#件}}",
+      "loading": "通知を読み込み中…",
+      "unavailable": "通知は現在利用できません。",
+      "empty": "通知はありません。",
+      "priorityHigh": "高",
+      "truncated": "{total}件中{shown}件を表示"
+    },
+    "scopeSwitcher": {
+      "label": "ワークスペース",
+      "switchFailed": "ワークスペースを切り替えられませんでした。"
+    },
+    "spedActions": {
+      "escalate": "エスカレーション",
+      "escalating": "エスカレーション中…",
+      "escalateDone": "エスカレーションしました — {count, plural, other {管理者#名}}に通知しました",
+      "escalateAlready": "エスカレーション済み",
+      "escalateFailed": "この期限をエスカレーションできませんでした。",
+      "escalatedChip": "エスカレーション済み",
+      "consentGapsHeading": "{count, plural, other {#名の学習者}}に有効な同意がありません",
+      "consentGapsSub": "確定済みの IEP があるのに有効な同意が登録されていない学習者です — その学習者へのサービスは進められません。",
+      "consentGapsNoPreview": "この件数に対応する学習者リストは現在利用できません。",
+      "consentGapsTruncated": "有効な同意のない学習者{total}名中{shown}名を表示しています。",
+      "resend": "依頼を再送",
+      "resending": "送信中…",
+      "resendDone": "同意依頼を保護者に送信しました。",
+      "resendFailed": "同意依頼を送信できませんでした。",
+      "resendSentChip": "送信済み",
+      "locksTitle": "組織が義務付けたポリシーロック",
+      "locksSub": "組織により{locked, plural, other {#件の要件}}がロックされています（対象: {learners, plural, other {学習者#名}}） · {pending, plural, =0 {保留中の例外なし} other {保留中の例外#件}}",
+      "locksUnavailable": "ポリシーロックは現在利用できません。",
+      "locksLearnerCol": "学習者",
+      "locksRequirementCol": "要件",
+      "locksSourceCol": "義務付け元",
+      "locksActionsCol": "操作",
+      "locksTruncated": "ロック済み要件{total}件中{shown}件を表示しています。",
+      "locksSource": {
+        "district": "組織",
+        "programme": "プログラム"
+      },
+      "requestException": "例外を申請",
+      "exceptionPendingChip": "例外申請中",
+      "exceptionModalTitle": "{learner} のポリシー例外を申請",
+      "exceptionModalBody": "ロックされた要件「{requirement}」の免除を組織の管理者に依頼します。決定は記録され、監査対象になります。",
+      "exceptionReasonLabel": "理由（必須）",
+      "exceptionReasonRequired": "理由は必須です。",
+      "exceptionRequested": "例外を申請しました — 組織の管理者に通知しました。",
+      "exceptionFailed": "例外申請を送信できませんでした。",
+      "exceptionSubmit": "申請を送信",
+      "exceptionSubmitting": "送信中…",
+      "cancel": "キャンセル",
+      "reassign": "再割り当て",
+      "reassignModalTitle": "{learner} を再割り当て",
+      "reassignModalBody": "この学習者を別のセラピストのアクティブな担当ケースに移動します。変更はアトミックに行われ、監査対象になります。理由は必須です。",
+      "reassignTargetLabel": "新しいセラピスト",
+      "reassignTargetPlaceholder": "セラピストを選択…",
+      "reassignReasonLabel": "理由（必須）",
+      "reassignDone": "{learner} を再割り当てしました — 担当ケースをサーバーから再読み込みしました。",
+      "reassignFailed": "この学習者を再割り当てできませんでした。",
+      "reassignSubmit": "再割り当て",
+      "reassignSubmitting": "再割り当て中…"
+    },
+    "policyExceptions": {
+      "title": "ポリシー例外",
+      "subtitle": "組織が義務付けたベースライン要件の免除を求める学校スタッフからの申請です。承認には確認が必要で、承認すると免除が適用されます。",
+      "loading": "例外を読み込み中…",
+      "unavailable": "ポリシー例外は現在利用できません。",
+      "nonePending": "保留中の例外申請はありません。",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "{role}による申請 · ポリシー: {template}",
+      "noTemplate": "テンプレートの記録なし",
+      "deny": "却下",
+      "approve": "承認",
+      "status": {
+        "approved": "承認済み",
+        "denied": "却下済み",
+        "revoked": "取り消し済み"
+      },
+      "approveModalTitle": "{learner} の例外を承認",
+      "denyModalTitle": "{learner} の例外を却下",
+      "approveModalBody": "承認すると、この学習者についてロックされた要件「{requirement}」が免除されます。免除には例外 ID が付与され、監査対象になります。",
+      "denyModalBody": "却下すると、要件「{requirement}」は引き続き適用されます。理由は記録され、申請者に表示されます。",
+      "decisionReasonLabel": "決定理由（必須）",
+      "reasonRequired": "決定理由は必須です。",
+      "cancel": "キャンセル",
+      "deciding": "決定を記録中…",
+      "approveConfirm": "承認して免除",
+      "denyConfirm": "申請を却下",
+      "approved": "例外を承認しました — 免除が適用されました。",
+      "denied": "例外を却下しました。",
+      "decisionFailed": "決定を記録できませんでした。",
+      "stepUpAction": "ポリシー例外の承認"
     }
   },
   "mobile": {

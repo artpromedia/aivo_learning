@@ -21,6 +21,7 @@ import type {
   AdminSnapshotView,
   AdminSourceResult,
   CustomerAdminRole,
+  PeriodResolution,
 } from "@aivo/admin-contracts";
 import type { OrgKind } from "@aivo/admin-contracts";
 
@@ -236,6 +237,12 @@ export interface CustomerAdminDashboardViewModel {
   period: AcademicPeriod;
   /** True when at least one widget reacts to the period control. */
   periodAware: boolean;
+  /**
+   * What window the backend ACTUALLY applied (read-back truth for the
+   * toolbar). Null when no overview read reported one (e.g. every source
+   * failed) — the toolbar then renders no window claim at all.
+   */
+  periodResolution: PeriodResolution | null;
   snapshot: AdminSnapshotView;
   attention: AttentionItemView[];
   allClear: boolean;

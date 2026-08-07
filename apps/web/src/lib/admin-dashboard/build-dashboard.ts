@@ -31,7 +31,7 @@ export async function buildCustomerAdminDashboard(
   const readAt = new Date().toISOString();
 
   if (role === "district_admin") {
-    const bag = await readDistrictSources(session, scope.tenantId, keys as readonly DistrictSourceKey[]);
+    const bag = await readDistrictSources(session, scope.tenantId, keys as readonly DistrictSourceKey[], period);
     // Refine terminology + display name from the organization source (data
     // from the tenant record — never a client hint).
     const org = bag.organizationSummary;
@@ -47,13 +47,14 @@ export async function buildCustomerAdminDashboard(
       scope.schoolId ?? scope.tenantId,
       keys as readonly SchoolSourceKey[],
       "school",
+      period,
     );
     const refined = bag.schoolSummary?.data
       ? { ...scope, displayName: bag.schoolSummary.data.name }
       : scope;
     return buildViewModel({ role, scope: refined, period, bag, readAt });
   }
-  const bag = await readSpedSources(session, scope.schoolId ?? scope.tenantId, keys as readonly SpedSourceKey[]);
+  const bag = await readSpedSources(session, scope.schoolId ?? scope.tenantId, keys as readonly SpedSourceKey[], period);
   const refined = bag.schoolSummary?.data
     ? { ...scope, displayName: bag.schoolSummary.data.name }
     : scope;

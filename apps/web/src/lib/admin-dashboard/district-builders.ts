@@ -29,10 +29,26 @@ import {
 
 type Body = Omit<
   CustomerAdminDashboardViewModel,
-  "snapshot" | "periodAware" | "readOnly" | "role" | "period" | "scope"
+  "snapshot" | "periodAware" | "periodResolution" | "readOnly" | "role" | "period" | "scope"
 >;
 
 const SNAPSHOT_PERIOD: IntlText = { key: "admin.dashboard.period.snapshot" };
+
+const WINDOW_LABEL: Record<number, string> = {
+  7: "admin.dashboard.period.last7",
+  30: "admin.dashboard.period.last30",
+  90: "admin.dashboard.period.last90",
+};
+function windowLabel(days: number | undefined, fallback: string): IntlText {
+  if (days !== undefined && WINDOW_LABEL[days]) return { key: WINDOW_LABEL[days] };
+  // Calendar-resolved windows (term/year) have no fixed length — say the
+  // REAL day count rather than mislabeling it as a canned range.
+  if (days !== undefined && days > 0) {
+    return { key: "admin.dashboard.period.lastNDays", params: { days } };
+  }
+  return { key: fallback };
+}
+
 
 export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAdminScope): Body {
   const orgKind = scope.orgKind;
@@ -238,7 +254,7 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
       id: "participation-trend",
       title: { key: "admin.dashboard.panel.participationTrend" },
       unit: { key: "admin.dashboard.unit.percentOfLearners" },
-      period: { key: "admin.dashboard.period.last90" },
+      period: windowLabel(isCountable(trend) ? trend.data.windowDays : undefined, "admin.dashboard.period.last90"),
       scope: scopeChip,
       state: hasTrend ? trend.state : trend.state === "ok" ? "empty" : trend.state,
       ...provenanceOf(trend),

@@ -9710,7 +9710,16 @@
         "validating": "सत्यापित किया जा रहा है…",
         "validRows": "मान्य",
         "warningRows": "चेतावनियां",
-        "metricCompletionNoActivity": "कोई लेसन गतिविधि नहीं"
+        "metricCompletionNoActivity": "कोई लेसन गतिविधि नहीं",
+        "assignLearner": "इस कक्षा में एक शिक्षार्थी असाइन करें",
+        "assignConfirm": "असाइन करें",
+        "selectLearner": "शिक्षार्थी चुनें…",
+        "learnerAssigned": "शिक्षार्थी असाइन किया गया — सूची सर्वर से फिर लोड की गई।",
+        "assignFailed": "शिक्षार्थी असाइन नहीं किया जा सका।",
+        "directoryUnavailable": "शिक्षार्थी निर्देशिका अभी उपलब्ध नहीं है।",
+        "noUnassignedLearners": "निर्देशिका के सभी शिक्षार्थी पहले से इस सूची में हैं।",
+        "spedReviewsActionsCol": "कार्रवाइयाँ",
+        "spedCaseloadRosterActionsCol": "कार्रवाइयाँ"
       },
       "scopeName": "स्कूल कार्यक्षेत्र",
       "scopeNameSped": "स्कूल कार्यक्षेत्र · SPED",
@@ -10364,8 +10373,15 @@
         "option": {
           "7d": "7 दिन",
           "30d": "30 दिन",
-          "90d": "90 दिन"
-        }
+          "90d": "90 दिन",
+          "term": "यह टर्म",
+          "year": "स्कूल वर्ष"
+        },
+        "last7": "पिछले 7 दिन",
+        "lastNDays": "पिछले {days} दिन",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "कोई टर्म कैलेंडर दर्ज नहीं है — इसके बजाय पिछले {days} दिन दिखाए जा रहे हैं",
+        "calendarUnreadable": "टर्म कैलेंडर पढ़ा नहीं जा सका — इसके बजाय पिछले {days} दिन दिखाए जा रहे हैं"
       },
       "header": {
         "fallbackWorkspace": "आपका वर्कस्पेस",
@@ -10415,7 +10431,9 @@
         "importErrors": "{count, plural, one {पिछले रोस्टर इंपोर्ट में # त्रुटि थी} other {पिछले रोस्टर इंपोर्ट में # त्रुटियाँ थीं}}",
         "importImpact": "जॉब {jobId} — सत्यापन रिपोर्ट के लिए इंपोर्ट कंसोल खोलें।",
         "consentRevoked": "{count, plural, one {# सहमति रिकॉर्ड वापस लिया गया} other {# सहमति रिकॉर्ड वापस लिए गए}}",
-        "consentRevokedImpact": "सक्रिय सहमति दर्ज हुए बिना सेवाएँ आगे नहीं बढ़ सकतीं।"
+        "consentRevokedImpact": "सक्रिय सहमति दर्ज हुए बिना सेवाएँ आगे नहीं बढ़ सकतीं।",
+        "consentGaps": "{count, plural, one {# लर्नर का सहमति रिकॉर्ड नहीं है} other {# लर्नर के सहमति रिकॉर्ड नहीं हैं}}",
+        "consentGapsImpact": "सक्रिय सहमति रिकॉर्ड के बिना सेवाएँ आगे नहीं बढ़ सकतीं।"
       },
       "kpi": {
         "enrolledLearners": "नामांकित लर्नर",
@@ -10446,7 +10464,8 @@
         "due30": "30 दिनों के भीतर देय",
         "activeCaseload": "सक्रिय केसलोड",
         "caseloadCaption": "{therapists, plural, one {# थेरेपिस्ट के पास} other {# थेरेपिस्टों के पास}}",
-        "activeInterventions": "सक्रिय हस्तक्षेप"
+        "activeInterventions": "सक्रिय हस्तक्षेप",
+        "consentGaps": "सहमति अंतराल"
       },
       "methodology": {
         "disclosureLabel": "यह आँकड़ा कैसे निकाला जाता है",
@@ -10459,7 +10478,8 @@
         "classHealth": "कक्षा की स्थिति उसके सबसे मज़बूत उपलब्ध संकेत से: ग्रेडबुक की औसत निपुणता, फिर लेसन पूर्णता।",
         "participationTrend": "लर्नर निपुणता और सही-राह हिस्सेदारी का दैनिक संगठन स्नैपशॉट। बिना स्नैपशॉट वाले दिन रिक्त हैं, शून्य नहीं।",
         "spedRollup": "प्रत्येक साइट पर सक्रिय IEP लक्ष्यों, केसलोड असाइनमेंट, आगामी समीक्षाओं और हस्तक्षेपों की गिनती।",
-        "caseload": "सक्रिय थेरेपिस्ट–लर्नर असाइनमेंट। सीमित प्रीव्यू; पूरा पेजिनेटेड रोस्टर केसलोड कंसोल में है।"
+        "caseload": "सक्रिय थेरेपिस्ट–लर्नर असाइनमेंट। सीमित प्रीव्यू; पूरा पेजिनेटेड रोस्टर केसलोड कंसोल में है।",
+        "consentGaps": "अंतिम IEP वाले लर्नर जिनके पास कोई सक्रिय सहमति रिकॉर्ड नहीं है — डेटाबेस की असीमित गिनती, कभी सीमित पूर्वावलोकन सूची से नहीं।"
       },
       "panel": {
         "participationTrend": "भागीदारी ट्रेंड",
@@ -10575,7 +10595,10 @@
           "report_generated": "रिपोर्ट जनरेट हुई",
           "compliance_check_passed": "अनुपालन जाँच पास",
           "school_created": "स्कूल जोड़ा गया",
-          "branding_updated": "ब्रांडिंग अपडेट हुई"
+          "branding_updated": "ब्रांडिंग अपडेट हुई",
+          "school_sped_overview_view": "SPED वर्कस्पेस देखा गया (ऑडिट की गई रीड)",
+          "school_caseload_drilldown_view": "केसलोड रोस्टर देखा गया (ऑडिट की गई रीड)",
+          "district_overview_view": "डिस्ट्रिक्ट अवलोकन देखा गया (ऑडिट की गई रीड)"
         }
       },
       "signals": {
@@ -10682,7 +10705,109 @@
       "trigger": "पेज पर जाएँ…",
       "dialogLabel": "किसी पेज पर जाएँ",
       "placeholder": "पेज का नाम लिखें…",
-      "noMatches": "कोई पेज मेल नहीं खाता।"
+      "noMatches": "कोई पेज मेल नहीं खाता।",
+      "placeholderSearch": "पेज, लर्नर, स्टाफ खोजें…",
+      "searching": "खोजा जा रहा है…",
+      "searchUnavailable": "खोज अभी उपलब्ध नहीं है।",
+      "noResults": "कोई मेल नहीं।",
+      "sectionLearners": "लर्नर",
+      "sectionStaff": "स्टाफ"
+    },
+    "bell": {
+      "open": "सूचनाएं",
+      "openWithUnread": "सूचनाएं — {count, plural, one {# अपठित} other {# अपठित}}",
+      "heading": "सूचनाएं",
+      "unreadCount": "{count, plural, =0 {कोई अपठित नहीं} one {# अपठित} other {# अपठित}}",
+      "loading": "सूचनाएं लोड हो रही हैं…",
+      "unavailable": "सूचनाएं अभी उपलब्ध नहीं हैं।",
+      "empty": "कोई सूचना नहीं।",
+      "priorityHigh": "उच्च",
+      "truncated": "{total} में से {shown} दिखाई जा रही हैं"
+    },
+    "scopeSwitcher": {
+      "label": "कार्यस्थान",
+      "switchFailed": "कार्यस्थान नहीं बदला जा सका।"
+    },
+    "spedActions": {
+      "escalate": "एस्केलेट करें",
+      "escalating": "एस्केलेट किया जा रहा है…",
+      "escalateDone": "एस्केलेट किया गया — {count, plural, one {# एडमिन को} other {# एडमिन को}} सूचित किया गया",
+      "escalateAlready": "पहले से एस्केलेट किया गया",
+      "escalateFailed": "यह समय-सीमा एस्केलेट नहीं की जा सकी।",
+      "escalatedChip": "एस्केलेट किया गया",
+      "consentGapsHeading": "{count, plural, one {# शिक्षार्थी के पास सक्रिय सहमति नहीं है} other {# शिक्षार्थियों के पास सक्रिय सहमति नहीं है}}",
+      "consentGapsSub": "अंतिम रूप दिए गए IEP वाले शिक्षार्थी जिनकी कोई सक्रिय सहमति दर्ज नहीं है — उनके लिए सेवाएं आगे नहीं बढ़ सकतीं।",
+      "consentGapsNoPreview": "इस गिनती की शिक्षार्थी सूची अभी उपलब्ध नहीं है।",
+      "consentGapsTruncated": "सक्रिय सहमति के बिना {total} शिक्षार्थियों में से {shown} दिखाए जा रहे हैं।",
+      "resend": "अनुरोध फिर भेजें",
+      "resending": "भेजा जा रहा है…",
+      "resendDone": "सहमति अनुरोध अभिभावक को भेजा गया।",
+      "resendFailed": "सहमति अनुरोध नहीं भेजा जा सका।",
+      "resendSentChip": "भेजा गया",
+      "locksTitle": "संगठन द्वारा अनिवार्य नीति लॉक",
+      "locksSub": "आपके संगठन द्वारा {learners, plural, one {# शिक्षार्थी} other {# शिक्षार्थियों}} के लिए {locked, plural, one {# ज़रूरत लॉक की गई} other {# ज़रूरतें लॉक की गईं}} · {pending, plural, =0 {कोई लंबित अपवाद नहीं} one {# लंबित अपवाद} other {# लंबित अपवाद}}",
+      "locksUnavailable": "नीति लॉक अभी उपलब्ध नहीं हैं।",
+      "locksLearnerCol": "शिक्षार्थी",
+      "locksRequirementCol": "ज़रूरत",
+      "locksSourceCol": "अनिवार्य करने वाला",
+      "locksActionsCol": "कार्रवाइयाँ",
+      "locksTruncated": "{total} लॉक की गई ज़रूरतों में से {shown} दिखाई जा रही हैं।",
+      "locksSource": {
+        "district": "संगठन",
+        "programme": "प्रोग्राम"
+      },
+      "requestException": "अपवाद का अनुरोध करें",
+      "exceptionPendingChip": "अपवाद लंबित",
+      "exceptionModalTitle": "{learner} के लिए नीति अपवाद का अनुरोध करें",
+      "exceptionModalBody": "इससे आपके संगठन के एडमिन से लॉक की गई ज़रूरत “{requirement}” में छूट देने का अनुरोध किया जाता है। निर्णय दर्ज और ऑडिट किया जाता है।",
+      "exceptionReasonLabel": "कारण (आवश्यक)",
+      "exceptionReasonRequired": "कारण देना आवश्यक है।",
+      "exceptionRequested": "अपवाद का अनुरोध किया गया — आपके संगठन के एडमिन को सूचित कर दिया गया।",
+      "exceptionFailed": "अपवाद अनुरोध दर्ज नहीं किया जा सका।",
+      "exceptionSubmit": "अनुरोध सबमिट करें",
+      "exceptionSubmitting": "सबमिट किया जा रहा है…",
+      "cancel": "रद्द करें",
+      "reassign": "फिर असाइन करें",
+      "reassignModalTitle": "{learner} को फिर असाइन करें",
+      "reassignModalBody": "इस शिक्षार्थी को दूसरे थेरेपिस्ट के सक्रिय केसलोड में ले जाता है। बदलाव एटॉमिक है और ऑडिट होता है; कारण देना आवश्यक है।",
+      "reassignTargetLabel": "नया थेरेपिस्ट",
+      "reassignTargetPlaceholder": "थेरेपिस्ट चुनें…",
+      "reassignReasonLabel": "कारण (आवश्यक)",
+      "reassignDone": "{learner} को फिर असाइन किया गया — केसलोड सर्वर से फिर लोड किए गए।",
+      "reassignFailed": "इस शिक्षार्थी को फिर असाइन नहीं किया जा सका।",
+      "reassignSubmit": "फिर असाइन करें",
+      "reassignSubmitting": "फिर असाइन किया जा रहा है…"
+    },
+    "policyExceptions": {
+      "title": "नीति अपवाद",
+      "subtitle": "संगठन द्वारा अनिवार्य बेसलाइन ज़रूरत में छूट देने के लिए स्कूल स्टाफ के अनुरोध। मंज़ूरी के लिए सत्यापन आवश्यक है और इससे छूट लागू होती है।",
+      "loading": "अपवाद लोड हो रहे हैं…",
+      "unavailable": "नीति अपवाद अभी उपलब्ध नहीं हैं।",
+      "nonePending": "कोई लंबित अपवाद अनुरोध नहीं।",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "{role} द्वारा अनुरोधित · नीति: {template}",
+      "noTemplate": "कोई टेम्पलेट दर्ज नहीं",
+      "deny": "अस्वीकार करें",
+      "approve": "मंज़ूर करें",
+      "status": {
+        "approved": "मंज़ूर",
+        "denied": "अस्वीकृत",
+        "revoked": "रद्द किया गया"
+      },
+      "approveModalTitle": "{learner} के लिए अपवाद मंज़ूर करें",
+      "denyModalTitle": "{learner} के लिए अपवाद अस्वीकार करें",
+      "approveModalBody": "मंज़ूरी देने पर इस शिक्षार्थी के लिए लॉक की गई ज़रूरत “{requirement}” में छूट मिल जाती है। छूट में अपवाद id शामिल रहता है और यह ऑडिट होती है।",
+      "denyModalBody": "अस्वीकार करने पर ज़रूरत “{requirement}” लागू बनी रहती है। आपका कारण दर्ज होता है और अनुरोधकर्ता को दिखाया जाता है।",
+      "decisionReasonLabel": "निर्णय का कारण (आवश्यक)",
+      "reasonRequired": "निर्णय का कारण देना आवश्यक है।",
+      "cancel": "रद्द करें",
+      "deciding": "निर्णय दर्ज किया जा रहा है…",
+      "approveConfirm": "मंज़ूर करें और छूट दें",
+      "denyConfirm": "अनुरोध अस्वीकार करें",
+      "approved": "अपवाद मंज़ूर — छूट लागू कर दी गई।",
+      "denied": "अपवाद अस्वीकृत।",
+      "decisionFailed": "निर्णय दर्ज नहीं किया जा सका।",
+      "stepUpAction": "नीति अपवाद मंज़ूर करें"
     }
   },
   "mobile": {

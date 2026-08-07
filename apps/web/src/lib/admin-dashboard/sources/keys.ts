@@ -45,7 +45,8 @@ export type SchoolSourceKey =
   | "schoolIep"
   | "interventions"
   | "consent"
-  | "caseload";
+  | "caseload"
+  | "auditActivity";
 
 export const SCHOOL_SOURCE_KEYS: readonly SchoolSourceKey[] = [
   "schoolSummary",
@@ -60,6 +61,7 @@ export const SCHOOL_SOURCE_KEYS: readonly SchoolSourceKey[] = [
   "interventions",
   "consent",
   "caseload",
+  "auditActivity",
 ] as const;
 
 /**
@@ -74,7 +76,8 @@ export type SpedSourceKey =
   | "caseload"
   | "interventions"
   | "consent"
-  | "spedClasses";
+  | "spedClasses"
+  | "spedActivity";
 
 export const SPED_SOURCE_KEYS: readonly SpedSourceKey[] = [
   "schoolSummary",
@@ -84,4 +87,5 @@ export const SPED_SOURCE_KEYS: readonly SpedSourceKey[] = [
   "interventions",
   "consent",
   "spedClasses",
+  "spedActivity",
 ] as const;

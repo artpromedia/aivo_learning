@@ -305,12 +305,21 @@ As built today:
 
 ## 8. Period behavior
 
-- `AcademicPeriod = "7d" | "30d" | "90d"` with default `30d`
-  (`dashboard.ts:100-110`). These are the only windows the customer data
-  layer honors today (school overview `TERM_WINDOW_DAYS = 30`,
-  `school-overview.ts:31`; district `TREND_WINDOW_DAYS = 90`,
-  `district-overview.ts:49`). **Term/school-year options are deliberately
-  absent until an endpoint supports them** (`dashboard.ts:95-98`).
+- `AcademicPeriod = "7d" | "30d" | "90d" | "term" | "year"` with default
+  `30d`. The three fixed windows resolve locally. **"term" and "year"
+  resolve server-side against the tenant's REAL dated school-calendar terms**
+  (`school_calendars` × `school_calendar_terms`, written by the pacing
+  domain): the shared resolver (`services/admin-svc/src/lib/period-window.ts`)
+  picks the MODAL current term across the tenant's calendars ("term") or the
+  earliest term start of the current calendars' school year ("year"), capped
+  at 366 days. Both overview endpoints report what they actually applied in
+  `periodResolution` (`PeriodResolution` in `@aivo/admin-contracts`).
+- **Honest non-resolution**: a tenant with no term calendar (or no term
+  containing today) keeps the route's fixed fallback window and the response
+  says why (`reasonCode: no_term_calendar | no_current_term |
+  calendar_unreadable`). The toolbar renders that in words next to the
+  period control — it never silently pretends a term. A resolved term/year
+  renders its real date window as a read-back chip.
 - `parseAcademicPeriod` (`dashboard.ts:113`) validates the `?period=` URL
   param server-side; bad input falls back to the default — the page never
   errors on a garbage param (`page.tsx`).
@@ -323,7 +332,9 @@ As built today:
   a trend panel rendered".
 - Every KPI/panel carries an explicit period chip naming its real window
   ("Last 30 days", "Last 90 days", "Next 120 days", or "Snapshot") — no
-  widget implies it reacts to a control it ignores.
+  widget implies it reacts to a control it ignores. Calendar-resolved
+  windows label their REAL day count ("Last {N} days") rather than a canned
+  range (`windowLabel` in both builders).
 
 ## 9. Scope enforcement
 
@@ -468,28 +479,31 @@ fails the file.
 | `e2e/tests/ui/admin-dashboard.ui.spec.ts` | Playwright journeys: with admin-svc deliberately unconfigured, all three role dashboards still render (toolbar, snapshot chip, refresh) with state words and **zero** fabricated `0%`; three materially different compositions (district compliance drawer present, school empty-gated completion, SPED deadline-first with principal affordances ABSENT from content and chrome); skip-link keyboard access |
 | `e2e/tests/ui/admin-dashboard-visual.ui.spec.ts` | Unmasked visual goldens of the dashboard content itself: 3 roles × 4 widths (1440/1100/800/390) + district RTL (Arabic), masking only nondeterministic timestamps (`[role=status]`, `[data-provenance]`); gated behind `E2E_VISUAL=1` |
 
-## 14. Known capabilities deliberately NOT rendered
+## 14. Formerly-absent capabilities — now BACKED (Round 2)
 
-Ground rule: a visible affordance must carry a real, authorized outcome.
-Where the backend does not exist, the affordance is **absent** — not
-disabled, not mocked. The current do-not-render list:
+Ground rule unchanged: a visible affordance must carry a real, authorized
+outcome. Round 2 shipped real backings for the twelve capabilities that were
+deliberately absent, so each now renders — from real data, with server
+read-back, or states its honest degraded word:
 
-| Capability | Why absent |
+| Capability | Real backing |
 |---|---|
-| Resolve roster conflict (flow #25) | no conflict-resolution backend |
-| Escalate IEP deadline (flow #27 escalation) | no escalation/notification backend |
-| Rebalance caseload | no receipted assignment-change backend |
-| Resend consent request | no rate-limited resend backend |
-| Approve policy exception (flow #28) | no exception workflow backend (`InheritedPolicyView.exceptionRequestable` is always false today) |
-| Notifications bell | no admin notification feed backend |
-| Learner/staff global search | no customer-scoped search backend |
-| Scope switcher | no multi-school assignment model in the web session — `ScopeSwitcher.tsx` renders nothing with <2 real assignments, and the dashboard passes an empty list by construction |
-| Inherited policy locks | no org→school policy read model — `inheritedPolicies` is `[]` in every builder (§10) |
-| School/SPED audited activity feed | no school-scoped audit read model exposed — `activity: null` in the school and SPED builders |
-| "Consent gaps" KPI | no gap source; only active/revoked consent totals exist, and a gap cannot be derived honestly |
-| Term/school-year periods | no endpoint supports them — `ACADEMIC_PERIODS` is deliberately `7d/30d/90d` only (`dashboard.ts:95-102`) |
+| Resolve roster conflict | assign-to-class on the classroom detail (`SchoolClassroomDetail` → `POST /admin/schools/:id/classrooms/:cid/roster`, audited `classroom_roster_changed` now stamped with the school tenant; roster re-read after the write) |
+| Escalate IEP deadline | `POST /admin/schools/:id/iep/:learnerId/escalate` (admin-svc verifies the finalised IEP + review date, fans out deduped `notification_tasks` rows to active school admins, hash-chained audit `iep_deadline_escalated`); button on the SPED reviews table |
+| Rebalance caseload | `POST /api/access/caseload/:id/reassign` (family-svc, atomic end+create under `uniq_caseload_active`, REQUIRED reason, `CASELOAD_REASSIGNED` audit); school_admin-only control in the caseload drilldown (family-svc refuses sped_lead) |
+| Resend consent request | `POST /admin/schools/:id/consent/:learnerId/resend` (verifies the gap is still real, 24h rate limit READ FROM THE AUDIT TRAIL, comms-svc in-app + push delivery, honest 502/503 when comms can't deliver); per-learner buttons on the consent-gap panel |
+| Approve policy exception | `baseline_policy_exceptions` table (migration 0195) + assessment-svc lifecycle: request (must point at a REAL locked row), approve (DISTRICT_ADMIN + step-up `config:update`, applies the waiver in the same transaction, waiver reason carries the exception id), deny (reason recorded); district queue on the baseline-policies page |
+| Notifications bell | the existing durable task-center (`notification_tasks` + comms-svc `GET /api/comms/tasks` / `POST /:id/read`) — new producers: learner-import completion, staff-import completion, IEP escalations, exception requests/decisions; bell in the topbar with server unread counts |
+| Learner/staff search | palette search: district via the real paginated `/api/district/learners|staff?search=` reads; school roles filter the real `/api/school/learners` + `/api/school/teachers` directories; SPED = learners only (no StaffRead) |
+| Scope switcher | `GET /api/auth/memberships` + `POST /api/auth/switch-workspace` (server-side re-authorization + session re-mint); renders only when the account truly has ≥2 workspaces |
+| Inherited policy locks | `GET /api/assessments/baseline-policy-locks` — tenant aggregate over STAMPED enforcement rows (`waiver_allowed = false`, org sources, active sets) with a bounded rows listing; locks card on the SPED workspace feeds the exception-request flow |
+| School/SPED audited activity feed | school-tenant slice of `admin_audit_log` in the overview read model (SPED leads see own actions only); the classroom/import/notification writers now stamp `tenantId` so their events appear |
+| "Consent gaps" KPI | unbounded COUNT of finalised-IEP learners with no active consent + bounded `consentGapPreview` (explicitly truncated) powering the resend action |
+| Term/school-year periods | calendar-resolved windows with honest non-resolution (§8) |
 
-Each of these becomes a rendering change, not a redesign, the day its backend
-ships: the component contracts (`ScopeSwitcher`,
-`ManagedByOrganizationNotice`, the activity slot, the quick-action list) are
-already in place and light up from real data.
+What remains honestly absent: a therapist DIRECTORY at school scope does not
+exist, so the rebalance target picker offers therapists with active caseloads
+(the real rows the read model has) — a dedicated directory endpoint would
+widen the picker, not change the flow. Separate B2B_SCHOOL tenants still have
+no parent-district link anywhere in the schema, so "inherited" policy locks
+are the same-tenant stamped-requirement truth, never a cross-tenant fiction.

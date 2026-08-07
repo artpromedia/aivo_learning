@@ -23,6 +23,7 @@ import {
   type NormalizedLearner,
 } from "@aivo/learner-import";
 import { logAuditEvent } from "./audit.js";
+import { notifyTenantAdmins } from "../lib/admin-notify.js";
 import {
   type ImportJobRecord,
   type LearnerImportStore,
@@ -277,7 +278,9 @@ export function registerLearnerImportRoutes(
             job.errors = promotionErrors.length ? promotionErrors : null;
             await store.saveJob(job);
 
-            // Emit audit event upon completion.
+            // Emit audit event upon completion. tenantId = the school tenant
+            // (verified via the route pin) so the school-scoped audited
+            // activity feed sees the import — a NULL tenant hid it before.
             void logAuditEvent(db, {
               action: "learner_import_completed",
               actorId: actor.sub,
@@ -285,6 +288,7 @@ export function registerLearnerImportRoutes(
               actorRole: actor.role,
               resourceType: "learner_import",
               resourceId: job.jobId,
+              tenantId: schoolId,
               details: {
                 schoolId,
                 ...finalProgress,
@@ -296,6 +300,29 @@ export function registerLearnerImportRoutes(
               },
             }).catch(() => {
               // Fire-and-forget; audit failure must not fail the import.
+            });
+            // Durable completion receipt in the admin task-center (the same
+            // notification_tasks rows the topbar bell reads). Best-effort:
+            // a notify outage never fails the finished import.
+            void notifyTenantAdmins(db, {
+              tenantId: schoolId,
+              roles: ["SCHOOL_ADMIN"],
+              kind: "learner_import_completed",
+              title:
+                job.status === "done"
+                  ? `Learner import finished: ${promotion.promoted} provisioned`
+                  : "Learner import failed",
+              body:
+                job.status === "done"
+                  ? `${promotion.promoted} learners provisioned` +
+                    (promotion.failed > 0 ? `, ${promotion.failed} failed` : "") +
+                    ` (job ${job.jobId}).`
+                  : `No learners were provisioned (job ${job.jobId}). Open the import console for row-level errors.`,
+              path: "/admin/school/import",
+              priority: job.status === "done" ? "normal" : "high",
+              dedupeKey: `learner_import_completed:${job.jobId}`,
+            }).catch(() => {
+              /* best-effort — the durable job row is the source of truth */
             });
           } catch (err) {
             job.status = "failed";

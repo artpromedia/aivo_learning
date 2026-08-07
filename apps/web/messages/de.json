@@ -9710,7 +9710,16 @@
         "validating": "Wird validiert …",
         "validRows": "Gültig",
         "warningRows": "Warnungen",
-        "metricCompletionNoActivity": "Keine Lektionsaktivität"
+        "metricCompletionNoActivity": "Keine Lektionsaktivität",
+        "assignLearner": "Eine/n Lernende/n dieser Klasse zuweisen",
+        "assignConfirm": "Zuweisen",
+        "selectLearner": "Lernende/n auswählen…",
+        "learnerAssigned": "Lernende/r zugewiesen — die Liste wurde vom Server neu geladen.",
+        "assignFailed": "Lernende/r konnte nicht zugewiesen werden.",
+        "directoryUnavailable": "Das Lernenden-Verzeichnis ist derzeit nicht verfügbar.",
+        "noUnassignedLearners": "Alle Lernenden im Verzeichnis stehen bereits auf dieser Liste.",
+        "spedReviewsActionsCol": "Aktionen",
+        "spedCaseloadRosterActionsCol": "Aktionen"
       },
       "scopeName": "Schul-Arbeitsbereich",
       "scopeNameSped": "Schul-Arbeitsbereich · SPED",
@@ -10364,8 +10373,15 @@
         "option": {
           "7d": "7 Tage",
           "30d": "30 Tage",
-          "90d": "90 Tage"
-        }
+          "90d": "90 Tage",
+          "term": "Dieser Abschnitt",
+          "year": "Schuljahr"
+        },
+        "last7": "Letzte 7 Tage",
+        "lastNDays": "Letzte {days} Tage",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "Kein Abschnittskalender hinterlegt — stattdessen werden die letzten {days} Tage angezeigt",
+        "calendarUnreadable": "Der Abschnittskalender konnte nicht gelesen werden — stattdessen werden die letzten {days} Tage angezeigt"
       },
       "header": {
         "fallbackWorkspace": "Ihr Arbeitsbereich",
@@ -10415,7 +10431,9 @@
         "importErrors": "{count, plural, one {Der letzte Listenimport hatte # Fehler} other {Der letzte Listenimport hatte # Fehler}}",
         "importImpact": "Auftrag {jobId} — öffnen Sie die Import-Konsole für den Validierungsbericht.",
         "consentRevoked": "{count, plural, one {# Einwilligung wurde widerrufen} other {# Einwilligungen wurden widerrufen}}",
-        "consentRevokedImpact": "Ohne aktive dokumentierte Einwilligung dürfen Leistungen nicht fortgesetzt werden."
+        "consentRevokedImpact": "Ohne aktive dokumentierte Einwilligung dürfen Leistungen nicht fortgesetzt werden.",
+        "consentGaps": "{count, plural, one {Für # Lernenden fehlt ein Einwilligungsnachweis} other {Für # Lernende fehlen Einwilligungsnachweise}}",
+        "consentGapsImpact": "Ohne aktive Einwilligung können Leistungen nicht fortgesetzt werden."
       },
       "kpi": {
         "enrolledLearners": "Eingeschriebene Lernende",
@@ -10446,7 +10464,8 @@
         "due30": "Fällig innerhalb von 30 Tagen",
         "activeCaseload": "Aktive Fälle",
         "caseloadCaption": "{therapists, plural, one {verteilt auf # Therapeuten} other {verteilt auf # Therapeuten}}",
-        "activeInterventions": "Aktive Interventionen"
+        "activeInterventions": "Aktive Interventionen",
+        "consentGaps": "Einwilligungslücken"
       },
       "methodology": {
         "disclosureLabel": "So wird diese Zahl berechnet",
@@ -10459,7 +10478,8 @@
         "classHealth": "Klassenstatus aus dem stärksten verfügbaren Signal: durchschnittliche Beherrschung im Notenbuch, dann Lektionsabschluss.",
         "participationTrend": "Tägliche Momentaufnahme der Organisation zu Beherrschung und Auf-Kurs-Anteil der Lernenden. Tage ohne Momentaufnahme sind Lücken, keine Nullen.",
         "spedRollup": "Zählungen je Standort zu aktiven IEP-Zielen, Fallzuweisungen, anstehenden Überprüfungen und Interventionen.",
-        "caseload": "Aktive Zuweisungen Therapeut–Lernender. Begrenzte Vorschau; die vollständige paginierte Liste liegt in der Fallkonsole."
+        "caseload": "Aktive Zuweisungen Therapeut–Lernender. Begrenzte Vorschau; die vollständige paginierte Liste liegt in der Fallkonsole.",
+        "consentGaps": "Lernende mit finalisiertem IEP ohne aktiven Einwilligungsnachweis — eine unbegrenzte Datenbankzählung, nie aus der begrenzten Vorschauliste abgeleitet."
       },
       "panel": {
         "participationTrend": "Teilnahmetrend",
@@ -10575,7 +10595,10 @@
           "report_generated": "Bericht erstellt",
           "compliance_check_passed": "Compliance-Prüfung bestanden",
           "school_created": "Schule hinzugefügt",
-          "branding_updated": "Branding aktualisiert"
+          "branding_updated": "Branding aktualisiert",
+          "school_sped_overview_view": "SPED-Arbeitsbereich eingesehen (auditierter Lesezugriff)",
+          "school_caseload_drilldown_view": "Fallliste eingesehen (auditierter Lesezugriff)",
+          "district_overview_view": "Bezirksübersicht eingesehen (auditierter Lesezugriff)"
         }
       },
       "signals": {
@@ -10682,7 +10705,109 @@
       "trigger": "Springen zu…",
       "dialogLabel": "Zu einer Seite springen",
       "placeholder": "Seitennamen eingeben…",
-      "noMatches": "Keine Seite stimmt überein."
+      "noMatches": "Keine Seite stimmt überein.",
+      "placeholderSearch": "Seiten, Lernende, Personal suchen…",
+      "searching": "Wird gesucht…",
+      "searchUnavailable": "Die Suche ist derzeit nicht verfügbar.",
+      "noResults": "Keine Treffer.",
+      "sectionLearners": "Lernende",
+      "sectionStaff": "Personal"
+    },
+    "bell": {
+      "open": "Benachrichtigungen",
+      "openWithUnread": "Benachrichtigungen — {count, plural, one {# ungelesen} other {# ungelesen}}",
+      "heading": "Benachrichtigungen",
+      "unreadCount": "{count, plural, =0 {keine ungelesen} one {# ungelesen} other {# ungelesen}}",
+      "loading": "Benachrichtigungen werden geladen…",
+      "unavailable": "Benachrichtigungen sind derzeit nicht verfügbar.",
+      "empty": "Keine Benachrichtigungen.",
+      "priorityHigh": "Hoch",
+      "truncated": "{shown} von {total} werden angezeigt"
+    },
+    "scopeSwitcher": {
+      "label": "Arbeitsbereich",
+      "switchFailed": "Arbeitsbereich konnte nicht gewechselt werden."
+    },
+    "spedActions": {
+      "escalate": "Eskalieren",
+      "escalating": "Wird eskaliert…",
+      "escalateDone": "Eskaliert — {count, plural, one {# Admin benachrichtigt} other {# Admins benachrichtigt}}",
+      "escalateAlready": "Bereits eskaliert",
+      "escalateFailed": "Diese Frist konnte nicht eskaliert werden.",
+      "escalatedChip": "Eskaliert",
+      "consentGapsHeading": "{count, plural, one {# Lernende/r ohne aktive Einwilligung} other {# Lernende ohne aktive Einwilligung}}",
+      "consentGapsSub": "Lernende mit finalisiertem IEP, aber ohne aktive Einwilligung — für sie können keine Leistungen erbracht werden.",
+      "consentGapsNoPreview": "Die Lernenden-Liste zu dieser Zahl ist derzeit nicht verfügbar.",
+      "consentGapsTruncated": "{shown} von {total} Lernenden ohne aktive Einwilligung werden angezeigt.",
+      "resend": "Anfrage erneut senden",
+      "resending": "Wird gesendet…",
+      "resendDone": "Einwilligungsanfrage an die Eltern gesendet.",
+      "resendFailed": "Die Einwilligungsanfrage konnte nicht gesendet werden.",
+      "resendSentChip": "Gesendet",
+      "locksTitle": "Von der Organisation vorgegebene Richtlinien-Sperren",
+      "locksSub": "{locked, plural, one {# Anforderung} other {# Anforderungen}} von Ihrer Organisation gesperrt, bei {learners, plural, one {# Lernenden} other {# Lernenden}} · {pending, plural, =0 {keine ausstehenden Ausnahmen} one {# ausstehende Ausnahme} other {# ausstehende Ausnahmen}}",
+      "locksUnavailable": "Richtlinien-Sperren sind derzeit nicht verfügbar.",
+      "locksLearnerCol": "Lernende/r",
+      "locksRequirementCol": "Anforderung",
+      "locksSourceCol": "Vorgegeben von",
+      "locksActionsCol": "Aktionen",
+      "locksTruncated": "{shown} von {total} gesperrten Anforderungen werden angezeigt.",
+      "locksSource": {
+        "district": "Organisation",
+        "programme": "Programm"
+      },
+      "requestException": "Ausnahme beantragen",
+      "exceptionPendingChip": "Ausnahme ausstehend",
+      "exceptionModalTitle": "Richtlinien-Ausnahme für {learner} beantragen",
+      "exceptionModalBody": "Damit wird die Administration Ihrer Organisation gebeten, die gesperrte Anforderung „{requirement}“ auszusetzen. Die Entscheidung wird protokolliert und auditiert.",
+      "exceptionReasonLabel": "Grund (erforderlich)",
+      "exceptionReasonRequired": "Ein Grund ist erforderlich.",
+      "exceptionRequested": "Ausnahme beantragt — die Administrator:innen Ihrer Organisation wurden benachrichtigt.",
+      "exceptionFailed": "Der Ausnahmeantrag konnte nicht eingereicht werden.",
+      "exceptionSubmit": "Antrag senden",
+      "exceptionSubmitting": "Wird gesendet…",
+      "cancel": "Abbrechen",
+      "reassign": "Neu zuweisen",
+      "reassignModalTitle": "{learner} neu zuweisen",
+      "reassignModalBody": "Verschiebt diese/n Lernende/n in den aktiven Fallbestand einer anderen Therapeutin oder eines anderen Therapeuten. Die Änderung erfolgt atomar und wird auditiert; ein Grund ist erforderlich.",
+      "reassignTargetLabel": "Neue/r Therapeut/in",
+      "reassignTargetPlaceholder": "Therapeut/in auswählen…",
+      "reassignReasonLabel": "Grund (erforderlich)",
+      "reassignDone": "{learner} neu zugewiesen — die Fallbestände wurden vom Server neu geladen.",
+      "reassignFailed": "Diese/r Lernende konnte nicht neu zugewiesen werden.",
+      "reassignSubmit": "Neu zuweisen",
+      "reassignSubmitting": "Wird neu zugewiesen…"
+    },
+    "policyExceptions": {
+      "title": "Richtlinien-Ausnahmen",
+      "subtitle": "Anträge des Schulpersonals, eine von der Organisation vorgegebene Baseline-Anforderung auszusetzen. Die Genehmigung erfordert eine Verifizierung und wendet die Befreiung an.",
+      "loading": "Ausnahmen werden geladen…",
+      "unavailable": "Richtlinien-Ausnahmen sind derzeit nicht verfügbar.",
+      "nonePending": "Keine ausstehenden Ausnahmeanträge.",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "Beantragt von {role} · Richtlinie: {template}",
+      "noTemplate": "keine Vorlage hinterlegt",
+      "deny": "Ablehnen",
+      "approve": "Genehmigen",
+      "status": {
+        "approved": "Genehmigt",
+        "denied": "Abgelehnt",
+        "revoked": "Widerrufen"
+      },
+      "approveModalTitle": "Ausnahme für {learner} genehmigen",
+      "denyModalTitle": "Ausnahme für {learner} ablehnen",
+      "approveModalBody": "Mit der Genehmigung wird die gesperrte Anforderung „{requirement}“ für diese/n Lernende/n ausgesetzt. Die Befreiung trägt die Ausnahme-ID und wird auditiert.",
+      "denyModalBody": "Bei Ablehnung bleibt die Anforderung „{requirement}“ in Kraft. Ihr Grund wird protokolliert und der antragstellenden Person angezeigt.",
+      "decisionReasonLabel": "Entscheidungsgrund (erforderlich)",
+      "reasonRequired": "Ein Entscheidungsgrund ist erforderlich.",
+      "cancel": "Abbrechen",
+      "deciding": "Entscheidung wird gespeichert…",
+      "approveConfirm": "Genehmigen und aussetzen",
+      "denyConfirm": "Antrag ablehnen",
+      "approved": "Ausnahme genehmigt — die Befreiung ist angewendet.",
+      "denied": "Ausnahme abgelehnt.",
+      "decisionFailed": "Die Entscheidung konnte nicht gespeichert werden.",
+      "stepUpAction": "Eine Richtlinien-Ausnahme genehmigen"
     }
   },
   "mobile": {

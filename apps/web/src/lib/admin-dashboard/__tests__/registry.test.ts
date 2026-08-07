@@ -244,7 +244,7 @@ describe("school composition — no-observation truth (P0-3)", () => {
     imports: ok([]),
     schoolIep: ok({ activeIepGoals: 12, windows: IEP_WINDOWS, upcomingReviews: [] }),
     interventions: ok({ activeTotal: 5, inHistogram: 5, truncated: false, byTier: [], recent: [] }),
-    consent: ok({ activeTotal: 10, revokedTotal: 0, byType: [], recent: [] }),
+    consent: ok({ activeTotal: 10, revokedTotal: 0, consentGapCount: 0, byType: [], recent: [] }),
     caseload: ok({ byTherapist: [], totalActive: 0, scanned: 0, truncated: false }),
   };
 
@@ -319,11 +319,11 @@ describe("SPED composition — a DISTINCT role composition", () => {
       truncated: false,
     }),
     interventions: ok({ activeTotal: 26, inHistogram: 26, truncated: false, byTier: [{ tier: 2, count: 26 }], recent: [] }),
-    consent: ok({ activeTotal: 20, revokedTotal: 2, byType: [], recent: [] }),
+    consent: ok({ activeTotal: 20, revokedTotal: 2, consentGapCount: 6, byType: [], recent: [] }),
     spedClasses: ok([]),
   };
 
-  it("SPED KPIs are the deadline windows + caseload + interventions — not the principal set", () => {
+  it("SPED KPIs are the deadline windows + caseload + consent gaps — not the principal set", () => {
     const body = buildSpedViewModel(spedBag, caseloadScope);
     expect(body.kpis.map((k) => k.id)).toEqual([
       "active-ieps",
@@ -331,8 +331,13 @@ describe("SPED composition — a DISTINCT role composition", () => {
       "due-7",
       "due-30",
       "caseload",
-      "interventions",
+      "consent-gaps",
     ]);
+    // The consent-gaps KPI is a REAL unbounded count with methodology.
+    const gaps = body.kpis.find((k) => k.id === "consent-gaps");
+    expect(gaps!.value).toBe("6");
+    expect(gaps!.status).toBe("warn");
+    expect(gaps!.methodology).toBeDefined();
     const school = buildSchoolViewModel(
       {
         schoolSummary: ok({ name: "x" }),

@@ -1,12 +1,17 @@
 /**
- * Scope switcher (SPEC §14) — renders ONLY when the caller has MULTIPLE
- * real assignments. Assignments must come from a verified source (the
- * session's durable school-assignment set); with zero or one assignment
- * this renders nothing at all — no fake dropdown, no single-item menu.
+ * IN-TENANT scope switcher (SPEC §14) — renders ONLY when the caller has
+ * MULTIPLE real school assignments inside ONE tenant. Assignments must come
+ * from a verified source (the identity token's `availableSchoolIds` set);
+ * with zero or one assignment this renders nothing at all — no fake
+ * dropdown, no single-item menu.
  *
- * Today the web session carries no multi-school assignment set, so the
- * dashboard passes an empty list and this stays absent by construction
- * (SPEC §18-5: the switcher ships the day the assignment model does).
+ * Round 2 shipped the CROSS-WORKSPACE switcher (AdminScopeSwitcher in the
+ * topbar, backed by identity-svc tenant memberships + server-side session
+ * re-mint) — that is the real multi-org affordance today. THIS component
+ * covers the other axis (multiple schools within one tenant), which the web
+ * session still does not carry, so the dashboard passes an empty list and
+ * it stays absent by construction until `availableSchoolIds` reaches the
+ * web session (SPEC §18-5).
  */
 import { getTranslations } from "next-intl/server";
 

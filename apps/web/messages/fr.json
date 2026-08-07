@@ -9710,7 +9710,16 @@
         "validating": "Validation…",
         "validRows": "Valides",
         "warningRows": "Avertissements",
-        "metricCompletionNoActivity": "Aucune activité de leçon"
+        "metricCompletionNoActivity": "Aucune activité de leçon",
+        "assignLearner": "Affecter un apprenant à cette classe",
+        "assignConfirm": "Affecter",
+        "selectLearner": "Choisissez un apprenant…",
+        "learnerAssigned": "Apprenant affecté — la liste a été rechargée depuis le serveur.",
+        "assignFailed": "Impossible d’affecter l’apprenant.",
+        "directoryUnavailable": "Le répertoire des apprenants est indisponible pour le moment.",
+        "noUnassignedLearners": "Tous les apprenants du répertoire figurent déjà sur cette liste.",
+        "spedReviewsActionsCol": "Actions",
+        "spedCaseloadRosterActionsCol": "Actions"
       },
       "scopeName": "Espace de travail de l’école",
       "scopeNameSped": "Espace de travail de l’école · SPED",
@@ -10364,8 +10373,15 @@
         "option": {
           "7d": "7 jours",
           "30d": "30 jours",
-          "90d": "90 jours"
-        }
+          "90d": "90 jours",
+          "term": "Ce trimestre",
+          "year": "Année scolaire"
+        },
+        "last7": "7 derniers jours",
+        "lastNDays": "{days} derniers jours",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "Aucun calendrier des trimestres enregistré — affichage des {days} derniers jours à la place",
+        "calendarUnreadable": "Le calendrier des trimestres n’a pas pu être lu — affichage des {days} derniers jours à la place"
       },
       "header": {
         "fallbackWorkspace": "Votre espace de travail",
@@ -10415,7 +10431,9 @@
         "importErrors": "{count, plural, one {La dernière importation de listes comportait # erreur} other {La dernière importation de listes comportait # erreurs}}",
         "importImpact": "Tâche {jobId} — ouvrez la console d'importation pour le rapport de validation.",
         "consentRevoked": "{count, plural, one {# enregistrement de consentement a été révoqué} other {# enregistrements de consentement ont été révoqués}}",
-        "consentRevokedImpact": "Les services ne peuvent pas se poursuivre sans un consentement actif au dossier."
+        "consentRevokedImpact": "Les services ne peuvent pas se poursuivre sans un consentement actif au dossier.",
+        "consentGaps": "{count, plural, one {# apprenant n'a pas de dossier de consentement} other {# apprenants n'ont pas de dossier de consentement}}",
+        "consentGapsImpact": "Les services ne peuvent pas se poursuivre sans un consentement actif au dossier."
       },
       "kpi": {
         "enrolledLearners": "Apprenants inscrits",
@@ -10446,7 +10464,8 @@
         "due30": "À échéance sous 30 jours",
         "activeCaseload": "Dossiers actifs",
         "caseloadCaption": "{therapists, plural, one {répartis sur # thérapeute} other {répartis sur # thérapeutes}}",
-        "activeInterventions": "Interventions actives"
+        "activeInterventions": "Interventions actives",
+        "consentGaps": "Lacunes de consentement"
       },
       "methodology": {
         "disclosureLabel": "Comment ce chiffre est calculé",
@@ -10459,7 +10478,8 @@
         "classHealth": "État de la classe d'après son signal disponible le plus fort : maîtrise moyenne du carnet de notes, puis achèvement des leçons.",
         "participationTrend": "Instantané quotidien, à l'échelle de l'organisation, de la maîtrise des apprenants et de la part sur la bonne voie. Les jours sans instantané sont des trous, pas des zéros.",
         "spedRollup": "Comptages par site des objectifs IEP actifs, des affectations de dossiers, des révisions à venir et des interventions.",
-        "caseload": "Affectations thérapeute–apprenant actives. Aperçu borné ; la console des dossiers contient la liste complète paginée."
+        "caseload": "Affectations thérapeute–apprenant actives. Aperçu borné ; la console des dossiers contient la liste complète paginée.",
+        "consentGaps": "Apprenants sous IEP finalisé sans dossier de consentement actif — un décompte illimité en base de données, jamais dérivé de la liste d'aperçu bornée."
       },
       "panel": {
         "participationTrend": "Tendance de participation",
@@ -10575,7 +10595,10 @@
           "report_generated": "Rapport généré",
           "compliance_check_passed": "Contrôle de conformité réussi",
           "school_created": "École ajoutée",
-          "branding_updated": "Image de marque mise à jour"
+          "branding_updated": "Image de marque mise à jour",
+          "school_sped_overview_view": "Espace SPED consulté (lecture auditée)",
+          "school_caseload_drilldown_view": "Liste de dossiers consultée (lecture auditée)",
+          "district_overview_view": "Vue d'ensemble du district consultée (lecture auditée)"
         }
       },
       "signals": {
@@ -10682,7 +10705,109 @@
       "trigger": "Aller à…",
       "dialogLabel": "Aller à une page",
       "placeholder": "Saisissez le nom d'une page…",
-      "noMatches": "Aucune page ne correspond."
+      "noMatches": "Aucune page ne correspond.",
+      "placeholderSearch": "Rechercher des pages, des apprenants, du personnel…",
+      "searching": "Recherche en cours…",
+      "searchUnavailable": "La recherche est indisponible pour le moment.",
+      "noResults": "Aucune correspondance.",
+      "sectionLearners": "Apprenants",
+      "sectionStaff": "Personnel"
+    },
+    "bell": {
+      "open": "Notifications",
+      "openWithUnread": "Notifications — {count, plural, one {# non lue} other {# non lues}}",
+      "heading": "Notifications",
+      "unreadCount": "{count, plural, =0 {aucune non lue} one {# non lue} other {# non lues}}",
+      "loading": "Chargement des notifications…",
+      "unavailable": "Les notifications sont indisponibles pour le moment.",
+      "empty": "Aucune notification.",
+      "priorityHigh": "Élevée",
+      "truncated": "Affichage de {shown} sur {total}"
+    },
+    "scopeSwitcher": {
+      "label": "Espace de travail",
+      "switchFailed": "Impossible de changer d’espace de travail."
+    },
+    "spedActions": {
+      "escalate": "Faire remonter",
+      "escalating": "Remontée en cours…",
+      "escalateDone": "Remontée effectuée — {count, plural, one {# administrateur notifié} other {# administrateurs notifiés}}",
+      "escalateAlready": "Déjà remontée",
+      "escalateFailed": "Impossible de faire remonter cette échéance.",
+      "escalatedChip": "Remontée",
+      "consentGapsHeading": "{count, plural, one {# apprenant n’a pas de consentement actif} other {# apprenants n’ont pas de consentement actif}}",
+      "consentGapsSub": "Apprenants avec un IEP finalisé mais sans consentement actif au dossier — les services ne peuvent pas se poursuivre pour eux.",
+      "consentGapsNoPreview": "La liste des apprenants pour ce décompte est indisponible pour le moment.",
+      "consentGapsTruncated": "Affichage de {shown} sur {total} apprenants sans consentement actif.",
+      "resend": "Renvoyer la demande",
+      "resending": "Envoi…",
+      "resendDone": "Demande de consentement envoyée au parent.",
+      "resendFailed": "Impossible d’envoyer la demande de consentement.",
+      "resendSentChip": "Envoyée",
+      "locksTitle": "Verrous de politique imposés par l’organisation",
+      "locksSub": "{locked, plural, one {# exigence verrouillée} other {# exigences verrouillées}} par votre organisation pour {learners, plural, one {# apprenant} other {# apprenants}} · {pending, plural, =0 {aucune exception en attente} one {# exception en attente} other {# exceptions en attente}}",
+      "locksUnavailable": "Les verrous de politique sont indisponibles pour le moment.",
+      "locksLearnerCol": "Apprenant",
+      "locksRequirementCol": "Exigence",
+      "locksSourceCol": "Imposé par",
+      "locksActionsCol": "Actions",
+      "locksTruncated": "Affichage de {shown} sur {total} exigences verrouillées.",
+      "locksSource": {
+        "district": "Organisation",
+        "programme": "Programme"
+      },
+      "requestException": "Demander une exception",
+      "exceptionPendingChip": "Exception en attente",
+      "exceptionModalTitle": "Demander une exception de politique pour {learner}",
+      "exceptionModalBody": "Cette demande invite l’administrateur de votre organisation à dispenser de l’exigence verrouillée « {requirement} ». La décision est enregistrée et auditée.",
+      "exceptionReasonLabel": "Motif (obligatoire)",
+      "exceptionReasonRequired": "Un motif est obligatoire.",
+      "exceptionRequested": "Exception demandée — les administrateurs de votre organisation ont été notifiés.",
+      "exceptionFailed": "Impossible d’envoyer la demande d’exception.",
+      "exceptionSubmit": "Envoyer la demande",
+      "exceptionSubmitting": "Envoi…",
+      "cancel": "Annuler",
+      "reassign": "Réaffecter",
+      "reassignModalTitle": "Réaffecter {learner}",
+      "reassignModalBody": "Déplace cet apprenant vers la charge de travail active d’un autre thérapeute. Le changement est atomique et audité ; un motif est obligatoire.",
+      "reassignTargetLabel": "Nouveau thérapeute",
+      "reassignTargetPlaceholder": "Choisissez un thérapeute…",
+      "reassignReasonLabel": "Motif (obligatoire)",
+      "reassignDone": "{learner} réaffecté — les charges de travail ont été rechargées depuis le serveur.",
+      "reassignFailed": "Impossible de réaffecter cet apprenant.",
+      "reassignSubmit": "Réaffecter",
+      "reassignSubmitting": "Réaffectation…"
+    },
+    "policyExceptions": {
+      "title": "Exceptions aux politiques",
+      "subtitle": "Demandes du personnel scolaire visant à dispenser d’une exigence de bilan initial imposée par l’organisation. L’approbation nécessite une vérification et applique la dispense.",
+      "loading": "Chargement des exceptions…",
+      "unavailable": "Les exceptions aux politiques sont indisponibles pour le moment.",
+      "nonePending": "Aucune demande d’exception en attente.",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "Demandée par {role} · Politique : {template}",
+      "noTemplate": "aucun modèle enregistré",
+      "deny": "Refuser",
+      "approve": "Approuver",
+      "status": {
+        "approved": "Approuvée",
+        "denied": "Refusée",
+        "revoked": "Révoquée"
+      },
+      "approveModalTitle": "Approuver l’exception pour {learner}",
+      "denyModalTitle": "Refuser l’exception pour {learner}",
+      "approveModalBody": "L’approbation dispense cet apprenant de l’exigence verrouillée « {requirement} ». La dispense porte l’identifiant de l’exception et est auditée.",
+      "denyModalBody": "Le refus maintient l’exigence « {requirement} » en vigueur. Votre motif est enregistré et présenté au demandeur.",
+      "decisionReasonLabel": "Motif de la décision (obligatoire)",
+      "reasonRequired": "Un motif de décision est obligatoire.",
+      "cancel": "Annuler",
+      "deciding": "Enregistrement de la décision…",
+      "approveConfirm": "Approuver et dispenser",
+      "denyConfirm": "Refuser la demande",
+      "approved": "Exception approuvée — la dispense est appliquée.",
+      "denied": "Exception refusée.",
+      "decisionFailed": "Impossible d’enregistrer la décision.",
+      "stepUpAction": "Approuver une exception de politique"
     }
   },
   "mobile": {

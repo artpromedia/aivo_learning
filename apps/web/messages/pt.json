@@ -9710,7 +9710,16 @@
         "validating": "Validando…",
         "validRows": "Válidas",
         "warningRows": "Avisos",
-        "metricCompletionNoActivity": "Sem atividade de lições"
+        "metricCompletionNoActivity": "Sem atividade de lições",
+        "assignLearner": "Atribuir um estudante a esta turma",
+        "assignConfirm": "Atribuir",
+        "selectLearner": "Escolha um estudante…",
+        "learnerAssigned": "Estudante atribuído — a lista foi recarregada do servidor.",
+        "assignFailed": "Não foi possível atribuir o estudante.",
+        "directoryUnavailable": "O diretório de estudantes está indisponível no momento.",
+        "noUnassignedLearners": "Todos os estudantes do diretório já estão nesta lista.",
+        "spedReviewsActionsCol": "Ações",
+        "spedCaseloadRosterActionsCol": "Ações"
       },
       "scopeName": "Espaço de trabalho da escola",
       "scopeNameSped": "Espaço de trabalho da escola · SPED",
@@ -10364,8 +10373,15 @@
         "option": {
           "7d": "7 dias",
           "30d": "30 dias",
-          "90d": "90 dias"
-        }
+          "90d": "90 dias",
+          "term": "Este período",
+          "year": "Ano letivo"
+        },
+        "last7": "Últimos 7 dias",
+        "lastNDays": "Últimos {days} dias",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "Nenhum calendário de períodos registrado — exibindo os últimos {days} dias",
+        "calendarUnreadable": "Não foi possível ler o calendário de períodos — exibindo os últimos {days} dias"
       },
       "header": {
         "fallbackWorkspace": "Seu espaço de trabalho",
@@ -10415,7 +10431,9 @@
         "importErrors": "{count, plural, one {A última importação de listas teve # erro} other {A última importação de listas teve # erros}}",
         "importImpact": "Tarefa {jobId} — abra o console de importação para ver o relatório de validação.",
         "consentRevoked": "{count, plural, one {# registro de consentimento foi revogado} other {# registros de consentimento foram revogados}}",
-        "consentRevokedImpact": "Os serviços não podem prosseguir sem um consentimento ativo registrado."
+        "consentRevokedImpact": "Os serviços não podem prosseguir sem um consentimento ativo registrado.",
+        "consentGaps": "{count, plural, one {# aluno está sem registro de consentimento} other {# alunos estão sem registros de consentimento}}",
+        "consentGapsImpact": "Os serviços não podem prosseguir sem um consentimento ativo arquivado."
       },
       "kpi": {
         "enrolledLearners": "Alunos matriculados",
@@ -10446,7 +10464,8 @@
         "due30": "Vencem em até 30 dias",
         "activeCaseload": "Casos ativos",
         "caseloadCaption": "{therapists, plural, one {com # terapeuta} other {com # terapeutas}}",
-        "activeInterventions": "Intervenções ativas"
+        "activeInterventions": "Intervenções ativas",
+        "consentGaps": "Lacunas de consentimento"
       },
       "methodology": {
         "disclosureLabel": "Como este número é calculado",
@@ -10459,7 +10478,8 @@
         "classHealth": "Status da turma a partir do sinal mais forte disponível: domínio médio no diário de notas e, depois, conclusão de lições.",
         "participationTrend": "Retrato diário da organização com o domínio dos alunos e a parcela no caminho certo. Dias sem retrato são lacunas, não zeros.",
         "spedRollup": "Contagens por unidade de metas de IEP ativas, atribuições de casos, próximas revisões e intervenções.",
-        "caseload": "Atribuições ativas terapeuta–aluno. Prévia limitada; o console de casos tem a lista completa paginada."
+        "caseload": "Atribuições ativas terapeuta–aluno. Prévia limitada; o console de casos tem a lista completa paginada.",
+        "consentGaps": "Alunos com IEP finalizado sem registro de consentimento ativo — uma contagem ilimitada do banco de dados, nunca derivada da lista de prévia limitada."
       },
       "panel": {
         "participationTrend": "Tendência de participação",
@@ -10575,7 +10595,10 @@
           "report_generated": "Relatório gerado",
           "compliance_check_passed": "Verificação de conformidade aprovada",
           "school_created": "Escola adicionada",
-          "branding_updated": "Identidade visual atualizada"
+          "branding_updated": "Identidade visual atualizada",
+          "school_sped_overview_view": "Espaço SPED visualizado (leitura auditada)",
+          "school_caseload_drilldown_view": "Lista de casos visualizada (leitura auditada)",
+          "district_overview_view": "Visão geral do distrito visualizada (leitura auditada)"
         }
       },
       "signals": {
@@ -10682,7 +10705,109 @@
       "trigger": "Ir para…",
       "dialogLabel": "Ir para uma página",
       "placeholder": "Digite o nome de uma página…",
-      "noMatches": "Nenhuma página corresponde."
+      "noMatches": "Nenhuma página corresponde.",
+      "placeholderSearch": "Pesquise páginas, estudantes, equipe…",
+      "searching": "Buscando…",
+      "searchUnavailable": "A pesquisa está indisponível no momento.",
+      "noResults": "Nenhuma correspondência.",
+      "sectionLearners": "Alunos",
+      "sectionStaff": "Equipe"
+    },
+    "bell": {
+      "open": "Notificações",
+      "openWithUnread": "Notificações — {count, plural, one {# não lida} other {# não lidas}}",
+      "heading": "Notificações",
+      "unreadCount": "{count, plural, =0 {nenhuma não lida} one {# não lida} other {# não lidas}}",
+      "loading": "Carregando notificações…",
+      "unavailable": "As notificações estão indisponíveis no momento.",
+      "empty": "Nenhuma notificação.",
+      "priorityHigh": "Alta",
+      "truncated": "Exibindo {shown} de {total}"
+    },
+    "scopeSwitcher": {
+      "label": "Espaço de trabalho",
+      "switchFailed": "Não foi possível trocar de espaço de trabalho."
+    },
+    "spedActions": {
+      "escalate": "Escalar",
+      "escalating": "Escalando…",
+      "escalateDone": "Escalado — {count, plural, one {# administrador notificado} other {# administradores notificados}}",
+      "escalateAlready": "Já escalado",
+      "escalateFailed": "Não foi possível escalar este prazo.",
+      "escalatedChip": "Escalado",
+      "consentGapsHeading": "{count, plural, one {# estudante sem consentimento ativo} other {# estudantes sem consentimento ativo}}",
+      "consentGapsSub": "Estudantes com IEP finalizado e sem consentimento ativo registrado — os serviços não podem prosseguir para eles.",
+      "consentGapsNoPreview": "A lista de estudantes desta contagem está indisponível no momento.",
+      "consentGapsTruncated": "Exibindo {shown} de {total} estudantes sem consentimento ativo.",
+      "resend": "Reenviar solicitação",
+      "resending": "Enviando…",
+      "resendDone": "Solicitação de consentimento enviada ao responsável.",
+      "resendFailed": "Não foi possível enviar a solicitação de consentimento.",
+      "resendSentChip": "Enviada",
+      "locksTitle": "Bloqueios de política exigidos pela organização",
+      "locksSub": "{locked, plural, one {# requisito bloqueado} other {# requisitos bloqueados}} pela sua organização em {learners, plural, one {# estudante} other {# estudantes}} · {pending, plural, =0 {nenhuma exceção pendente} one {# exceção pendente} other {# exceções pendentes}}",
+      "locksUnavailable": "Os bloqueios de política estão indisponíveis no momento.",
+      "locksLearnerCol": "Estudante",
+      "locksRequirementCol": "Requisito",
+      "locksSourceCol": "Exigido por",
+      "locksActionsCol": "Ações",
+      "locksTruncated": "Exibindo {shown} de {total} requisitos bloqueados.",
+      "locksSource": {
+        "district": "Organização",
+        "programme": "Programa"
+      },
+      "requestException": "Solicitar exceção",
+      "exceptionPendingChip": "Exceção pendente",
+      "exceptionModalTitle": "Solicitar uma exceção de política para {learner}",
+      "exceptionModalBody": "Isso pede ao administrador da sua organização que dispense o requisito bloqueado “{requirement}”. A decisão é registrada e auditada.",
+      "exceptionReasonLabel": "Motivo (obrigatório)",
+      "exceptionReasonRequired": "É necessário informar um motivo.",
+      "exceptionRequested": "Exceção solicitada — os administradores da sua organização foram notificados.",
+      "exceptionFailed": "Não foi possível registrar a solicitação de exceção.",
+      "exceptionSubmit": "Enviar solicitação",
+      "exceptionSubmitting": "Enviando…",
+      "cancel": "Cancelar",
+      "reassign": "Reatribuir",
+      "reassignModalTitle": "Reatribuir {learner}",
+      "reassignModalBody": "Move este estudante para os casos ativos de outro terapeuta. A mudança é atômica e auditada; é necessário informar um motivo.",
+      "reassignTargetLabel": "Novo terapeuta",
+      "reassignTargetPlaceholder": "Escolha um terapeuta…",
+      "reassignReasonLabel": "Motivo (obrigatório)",
+      "reassignDone": "{learner} reatribuído — os casos foram recarregados do servidor.",
+      "reassignFailed": "Não foi possível reatribuir este estudante.",
+      "reassignSubmit": "Reatribuir",
+      "reassignSubmitting": "Reatribuindo…"
+    },
+    "policyExceptions": {
+      "title": "Exceções de política",
+      "subtitle": "Solicitações da equipe escolar para dispensar um requisito de avaliação inicial exigido pela organização. A aprovação requer verificação e aplica a dispensa.",
+      "loading": "Carregando exceções…",
+      "unavailable": "As exceções de política estão indisponíveis no momento.",
+      "nonePending": "Nenhuma solicitação de exceção pendente.",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "Solicitada por {role} · Política: {template}",
+      "noTemplate": "nenhum modelo registrado",
+      "deny": "Negar",
+      "approve": "Aprovar",
+      "status": {
+        "approved": "Aprovada",
+        "denied": "Negada",
+        "revoked": "Revogada"
+      },
+      "approveModalTitle": "Aprovar exceção para {learner}",
+      "denyModalTitle": "Negar exceção para {learner}",
+      "approveModalBody": "A aprovação dispensa o requisito bloqueado “{requirement}” para este estudante. A dispensa carrega o id da exceção e é auditada.",
+      "denyModalBody": "A negação mantém o requisito “{requirement}” em vigor. Seu motivo é registrado e exibido ao solicitante.",
+      "decisionReasonLabel": "Motivo da decisão (obrigatório)",
+      "reasonRequired": "É necessário informar o motivo da decisão.",
+      "cancel": "Cancelar",
+      "deciding": "Registrando a decisão…",
+      "approveConfirm": "Aprovar e dispensar",
+      "denyConfirm": "Negar solicitação",
+      "approved": "Exceção aprovada — a dispensa foi aplicada.",
+      "denied": "Exceção negada.",
+      "decisionFailed": "Não foi possível registrar a decisão.",
+      "stepUpAction": "Aprovar uma exceção de política"
     }
   },
   "mobile": {

@@ -162,6 +162,9 @@ export function registerClassroomRoutes(
         actorRole: actor.role,
         resourceType: "classroom",
         resourceId: classroom.id,
+        // The school IS a tenant (route pin) — stamping it makes the write
+        // visible to the school-scoped audited activity feed.
+        tenantId: schoolId,
         details: { schoolId, name, grade },
       }).catch(() => {});
 
@@ -287,6 +290,7 @@ export function registerClassroomRoutes(
         actorRole: actor.role,
         resourceType: "classroom",
         resourceId: id,
+        tenantId: schoolId,
         details: {
           schoolId,
           before: { name: before.name, grade: before.grade },
@@ -322,6 +326,7 @@ export function registerClassroomRoutes(
         actorRole: actor.role,
         resourceType: "classroom",
         resourceId: id,
+        tenantId: schoolId,
         details: { schoolId, name: classroom.name },
       }).catch(() => {});
 
@@ -382,6 +387,7 @@ export function registerClassroomRoutes(
         actorRole: actor.role,
         resourceType: "classroom",
         resourceId: id,
+        tenantId: schoolId,
         details: {
           schoolId,
           addLearnerIds,

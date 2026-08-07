@@ -2384,6 +2384,20 @@ export interface OverviewSourceEnvelope {
   retryable?: boolean;
 }
 
+/** What trend window the overview ACTUALLY applied for `?period=` — term and
+ *  year resolve against real school-calendar terms; `resolved: false` means
+ *  the fallback fixed window was used and `reasonCode` says why. */
+export interface OverviewPeriodResolution {
+  requested: string;
+  resolved: boolean;
+  windowDays: number;
+  source: "fixed" | "school_calendar_terms";
+  termStart?: string;
+  termEnd?: string;
+  academicYear?: string | null;
+  reasonCode?: "no_term_calendar" | "no_current_term" | "calendar_unreadable";
+}
+
 export interface DistrictOverview {
   districtId: string;
   /** Null when the tenant read failed — the client renders a localized fallback. */
@@ -2394,6 +2408,7 @@ export interface DistrictOverview {
   seatLimit: number | null;
   generatedAt: string;
   windowDays: number;
+  periodResolution?: OverviewPeriodResolution;
   /** Per-source read states (P0-2): a failed source degrades one card, never the page. */
   sources: Record<
     | "organizationSummary"
@@ -2514,6 +2529,7 @@ export interface SchoolOverview {
   schoolName: string | null;
   generatedAt: string;
   windowDays: number;
+  periodResolution?: OverviewPeriodResolution;
   /** Per-source read states (P0-2). */
   sources: Record<
     | "schoolSummary"
@@ -2527,7 +2543,8 @@ export interface SchoolOverview {
     | "schoolIep"
     | "caseload"
     | "interventions"
-    | "consent",
+    | "consent"
+    | "auditActivity",
     OverviewSourceEnvelope
   >;
   counts: { learners: number | null; teachers: number | null; classes: number | null };
@@ -2606,6 +2623,12 @@ export interface SchoolOverview {
   parentAcknowledgmentsSummary: {
     activeTotal: number;
     revokedTotal: number;
+    /** Finalised-IEP learners with NO active consent on file (unbounded COUNT). */
+    consentGapCount: number;
+    /** Bounded, explicitly-truncated preview of the gap set — the
+     *  resend-consent action targets these REAL learner rows. */
+    consentGapPreview?: Array<{ learnerId: string; learnerName: string }>;
+    consentGapPreviewTruncated?: boolean;
     byType: Array<{ consentType: string; count: number }>;
     recent: Array<{
       id: string;
@@ -2621,6 +2644,20 @@ export interface SchoolOverview {
       revokedAt: string | null;
     }>;
   } | null;
+  /**
+   * School-scoped audited activity from the hash-chained admin_audit_log
+   * (redesign follow-up). SPED_LEAD sessions receive their OWN actions only
+   * (narrowed at the query). Null when the read failed.
+   */
+  recentAuditActivity: Array<{
+    id: string;
+    action: string;
+    actorEmail: string | null;
+    actorRole: string | null;
+    onBehalfOf: boolean;
+    resourceType: string | null;
+    createdAt: string;
+  }> | null;
 }
 
 export const getDistrictOverview = (districtId: string) =>
@@ -4062,6 +4099,230 @@ export const revokeSchoolTeacherInvite = (inviteId: string, schoolId?: string | 
     { method: "DELETE" },
     (w) => ({ success: Boolean(w.success) }),
     identityBackendUnavailable,
+  );
+
+// ---------- Round 2: school directory + action endpoints (real backings) ----------
+
+/** Full school learner directory (identity-svc, LearnerRead-gated). The
+ *  endpoint is unpaginated by design (school-sized lists); the palette
+ *  filters client-side over these REAL rows — never fixtures. */
+export interface SchoolLearnerDirectoryRow {
+  id: string;
+  userId: string | null;
+  name: string;
+  gradeLevel: string | null;
+  schoolId: string | null;
+}
+export const listSchoolLearnersDirectory = (schoolId?: string | null) =>
+  viaService<{ learners?: SchoolLearnerDirectoryRow[] }, SchoolLearnerDirectoryRow[]>(
+    "identity",
+    `/api/school/learners${schoolStaffQs(schoolId)}`,
+    (w) => (Array.isArray(w?.learners) ? w.learners : []),
+    identityBackendUnavailable,
+  );
+
+/** Roster mutation behind the "resolve roster conflict" work-queue action.
+ *  The response is the server's read-back of the changed roster — the UI
+ *  re-renders from it (and a follow-up roster GET), never from an echo. */
+export const updateSchoolClassroomRoster = (
+  schoolId: string,
+  classroomId: string,
+  changes: {
+    addLearnerIds?: string[];
+    removeLearnerIds?: string[];
+    addCoTeacherIds?: string[];
+    removeCoTeacherIds?: string[];
+  },
+) =>
+  viaServiceWrite<
+    { ok: boolean; classroom: { id: string; learnerIds: string[]; coTeacherIds: string[]; updatedAt?: string } },
+    { ok: boolean; classroom: { id: string; learnerIds: string[]; coTeacherIds: string[]; updatedAt?: string } }
+  >(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/classrooms/${encodeURIComponent(classroomId)}/roster`,
+    { method: "POST", body: changes },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+/** Escalate a REAL IEP review deadline to the school's admins (durable
+ *  task-center rows + hash-chained audit; admin-svc verifies the deadline). */
+export interface IepEscalationReceipt {
+  escalated: boolean;
+  alreadyEscalated?: boolean;
+  learnerId: string;
+  reviewDate: string;
+  notified: Array<{ taskId: string; userId: string }>;
+  deduped: number;
+}
+export const escalateIepDeadline = (schoolId: string, learnerId: string, note?: string) =>
+  viaServiceWrite<IepEscalationReceipt, IepEscalationReceipt>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/iep/${encodeURIComponent(learnerId)}/escalate`,
+    { method: "POST", body: note ? { note } : {} },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+/** Resend the consent request for a learner with a VERIFIED consent gap.
+ *  Errors surface as-is: 409 consent_already_active / resend_rate_limited,
+ *  502/503 when comms can't deliver — no fake success, ever. */
+export interface ConsentResendReceipt {
+  sent: boolean;
+  learnerId: string;
+  parentId: string;
+  notificationId: string | null;
+  sentAt: string;
+}
+export const resendConsentRequest = (schoolId: string, learnerId: string) =>
+  viaServiceWrite<ConsentResendReceipt, ConsentResendReceipt>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/consent/${encodeURIComponent(learnerId)}/resend`,
+    { method: "POST", body: {} },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+/** Atomic caseload rebalance (family-svc owns caseload_assignments): ends the
+ *  active assignment and creates the new one in ONE transaction; the returned
+ *  rows are the server read-back. Reason is required (audit trail). */
+export interface CaseloadReassignReceipt {
+  ended: string;
+  assignment: {
+    id: string;
+    therapistUserId: string;
+    learnerId: string;
+    organizationId: string | null;
+    schoolId: string | null;
+    status: string;
+  };
+}
+export const reassignCaseload = (assignmentId: string, toTherapistUserId: string, reason: string) =>
+  viaServiceWrite<CaseloadReassignReceipt, CaseloadReassignReceipt>(
+    "family",
+    `/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign`,
+    { method: "POST", body: { toTherapistUserId, reason } },
+    (w) => w,
+    () =>
+      unavailable<CaseloadReassignReceipt>(
+        "FAMILY_SERVICE_UNAVAILABLE",
+        "Caseload changes are unavailable right now.",
+        "AIVO-FAMILY-503",
+      ),
+  );
+
+// ---------- Round 2: baseline policy locks + exceptions (assessment-svc) ----------
+
+function assessmentBackendUnavailable<T>(): Promise<Result<T>> {
+  return unavailable<T>(
+    "ASSESSMENT_BACKEND_UNAVAILABLE",
+    "Assessment backend is unavailable.",
+    "AIVO-ASSESS-503",
+  );
+}
+
+/** Tenant aggregate of org-mandated, non-waivable requirement rows — what
+ *  "inherited policy locks" truthfully are (same-tenant stamped enforcement). */
+export interface BaselinePolicyLocks {
+  tenantId: string;
+  asOf: string;
+  lockedRequirements: number;
+  learnersUnderOrgPolicy: number;
+  policySources: number;
+  policyVersions: number;
+  waivedLockedRequirements: number;
+  pendingExceptions: number;
+  rows?: BaselinePolicyLockRow[];
+  rowsTruncated?: boolean;
+}
+export interface BaselinePolicyLockRow {
+  requirementId: string;
+  learnerId: string;
+  learnerName: string;
+  evidenceType: string;
+  source: string;
+  dueAt: string | null;
+  policyHash: string;
+  pendingExceptionId: string | null;
+}
+function locksQs(opts: { includeRows?: boolean; limit?: number }): string {
+  return opts.includeRows ? `?include=rows&limit=${opts.limit ?? 25}` : "";
+}
+export const getBaselinePolicyLocks = (opts: { includeRows?: boolean; limit?: number } = {}) =>
+  viaService<BaselinePolicyLocks, BaselinePolicyLocks>(
+    "assessment",
+    `/api/assessments/baseline-policy-locks${locksQs(opts)}`,
+    (w) => w,
+    assessmentBackendUnavailable,
+  );
+
+export interface PolicyExceptionRow {
+  id: string;
+  requirementId: string;
+  learnerId: string;
+  learnerName: string;
+  templateId: string | null;
+  templateName: string | null;
+  reason: string;
+  status: "pending" | "approved" | "denied" | "revoked";
+  requestedBy: string;
+  requestedRole: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  decisionReason: string | null;
+  evidenceType: string;
+  requirementSource: string;
+  createdAt: string;
+}
+function exceptionsQs(status?: string): string {
+  return status ? `?status=${encodeURIComponent(status)}` : "";
+}
+export const listPolicyExceptions = (status?: string) =>
+  viaService<{ exceptions?: PolicyExceptionRow[] }, PolicyExceptionRow[]>(
+    "assessment",
+    `/api/assessments/baseline-policy-exceptions${exceptionsQs(status)}`,
+    (w) => (Array.isArray(w?.exceptions) ? w.exceptions : []),
+    assessmentBackendUnavailable,
+  );
+export const requestPolicyException = (requirementId: string, reason: string) =>
+  viaServiceWrite<{ exception: PolicyExceptionRow }, { exception: PolicyExceptionRow }>(
+    "assessment",
+    "/api/assessments/baseline-policy-exceptions",
+    { method: "POST", body: { requirementId, reason } },
+    (w) => w,
+    assessmentBackendUnavailable,
+  );
+/** Approve requires a fresh step-up grant (`config:update`) — forwarded as
+ *  x-step-up-token; the backend consumes the single-use jti. Deny is a
+ *  decision with a reason, no step-up (doc 03 specifies approve only). */
+export interface PolicyExceptionDecision {
+  exception: PolicyExceptionRow;
+  readiness?: { canStart: boolean; canFinalize: boolean } | null;
+}
+type PolicyExceptionDecisionWire = PolicyExceptionDecision & { requirement?: unknown };
+export const approvePolicyException = (
+  exceptionId: string,
+  decisionReason: string,
+  stepUpToken?: string,
+) =>
+  viaServiceWrite<PolicyExceptionDecisionWire, PolicyExceptionDecision>(
+    "assessment",
+    `/api/assessments/baseline-policy-exceptions/${encodeURIComponent(exceptionId)}/approve`,
+    {
+      method: "POST",
+      body: { decisionReason },
+      ...(stepUpToken ? { headers: { "x-step-up-token": stepUpToken } } : {}),
+    },
+    (w) => w,
+    assessmentBackendUnavailable,
+  );
+export const denyPolicyException = (exceptionId: string, decisionReason: string) =>
+  viaServiceWrite<PolicyExceptionDecisionWire, PolicyExceptionDecision>(
+    "assessment",
+    `/api/assessments/baseline-policy-exceptions/${encodeURIComponent(exceptionId)}/deny`,
+    { method: "POST", body: { decisionReason } },
+    (w) => w,
+    assessmentBackendUnavailable,
   );
 // ---------- platform security policy / system health / tenant record (admin-svc) ----------
 // The /admin/settings surface is wired STRAIGHT through the BFF to admin-svc —

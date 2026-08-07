@@ -8,7 +8,9 @@
  */
 import { isCountable } from "@aivo/admin-contracts";
 import type { SpedSourceBag } from "./sources/sped";
+import { humanizeAction } from "./school-builders";
 import type {
+  ActivityView,
   AttentionItemView,
   CustomerAdminDashboardViewModel,
   CustomerAdminScope,
@@ -19,6 +21,7 @@ import type {
   SignalRowView,
 } from "./types";
 import {
+  countOf,
   countValue,
   finalizeAttention,
   finalizeKpis,
@@ -28,7 +31,7 @@ import {
 
 type Body = Omit<
   CustomerAdminDashboardViewModel,
-  "snapshot" | "periodAware" | "readOnly" | "role" | "period" | "scope"
+  "snapshot" | "periodAware" | "periodResolution" | "readOnly" | "role" | "period" | "scope"
 >;
 
 const SNAPSHOT_PERIOD: IntlText = { key: "admin.dashboard.period.snapshot" };
@@ -100,21 +103,26 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
     };
   }
 
-  let interventionsKpi: KpiView | null = null;
-  if (bag.interventions) {
-    interventionsKpi = {
-      id: "interventions",
-      label: { key: "admin.dashboard.kpi.activeInterventions" },
-      value: countValue(bag.interventions, (d) => d.activeTotal),
-      state: bag.interventions.state,
-      ...provenanceOf(bag.interventions),
+  // Consent gaps — the SPEC's sixth SPED KPI, now backed by a REAL
+  // unbounded COUNT (finalised-IEP learners with no active consent).
+  let consentGapsKpi: KpiView | null = null;
+  if (bag.consent) {
+    const gaps = countOf(bag.consent, (d) => d.consentGapCount);
+    consentGapsKpi = {
+      id: "consent-gaps",
+      label: { key: "admin.dashboard.kpi.consentGaps" },
+      value: gaps === null ? null : gaps.toLocaleString("en-US"),
+      state: bag.consent.state,
+      ...provenanceOf(bag.consent),
+      methodology: { key: "admin.dashboard.methodology.consentGaps" },
       scope: CASELOAD_SCOPE,
       period: SNAPSHOT_PERIOD,
-      href: "/admin/school/sped/interventions",
+      href: "/admin/school/sped",
+      ...(gaps !== null && gaps > 0 ? { status: "warn" as const } : {}),
     };
   }
 
-  const kpis = finalizeKpis([activeIepsKpi, overdueKpi, due7Kpi, due30Kpi, caseloadKpi, interventionsKpi]);
+  const kpis = finalizeKpis([activeIepsKpi, overdueKpi, due7Kpi, due30Kpi, caseloadKpi, consentGapsKpi]);
 
   // ---------------------------------------------------------- Attention
   const attention: AttentionItemView[] = [];
@@ -147,6 +155,19 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
       ...provenanceOf(bag.reviewDeadlines),
       href: "/admin/school/sped/reviews",
       consoleLabel: { key: "admin.nav.spedReviews" },
+    });
+  }
+  if (bag.consent && isCountable(bag.consent) && bag.consent.data.consentGapCount > 0) {
+    attention.push({
+      id: "consent-gaps",
+      severity: "warning",
+      title: { key: "admin.dashboard.attention.consentGaps", params: { count: bag.consent.data.consentGapCount } },
+      impact: { key: "admin.dashboard.attention.consentGapsImpact" },
+      count: bag.consent.data.consentGapCount,
+      scope: CASELOAD_SCOPE,
+      ...provenanceOf(bag.consent),
+      href: "/admin/school/sped",
+      consoleLabel: { key: "admin.nav.sped" },
     });
   }
   if (bag.consent && isCountable(bag.consent) && bag.consent.data.revokedTotal > 0) {
@@ -353,6 +374,15 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
       href: "/admin/school/classes",
     });
   }
+  if (bag.interventions) {
+    signals.push({
+      id: "interventions-total",
+      label: { key: "admin.dashboard.signal.activeInterventions" },
+      value: countValue(bag.interventions, (d) => d.activeTotal),
+      state: bag.interventions.state,
+      href: "/admin/school/sped/interventions",
+    });
+  }
   if (bag.activeIeps) {
     signals.push({
       id: "active-goals",
@@ -362,13 +392,32 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
     });
   }
 
+  // Own audited actions — REAL read over admin_audit_log, narrowed to the
+  // SPED lead's own rows at the query (redesign follow-up).
+  let activity: ActivityView | null = null;
+  if (bag.spedActivity) {
+    const act = bag.spedActivity;
+    activity = {
+      rows: (isCountable(act) ? act.data : []).map((r) => ({
+        id: r.id,
+        action: r.action,
+        fallbackTitle: humanizeAction(r.action),
+        subtitle: r.resourceType,
+        actorName: r.actorEmail,
+        at: r.createdAt,
+      })),
+      state: act.state,
+      ...provenanceOf(act),
+    };
+  }
+
   return {
     attention: finalizeAttention(attention),
     allClear: attention.length === 0,
     kpis,
     panels,
     queue,
-    activity: null, // own-actions audit feed is not exposed by this read model — absent, not fabricated
+    activity,
     signals,
     // Read-only role: every "action" is a drill-down to an authorized console.
     quickActions: [

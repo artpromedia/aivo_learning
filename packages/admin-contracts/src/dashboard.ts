@@ -93,17 +93,27 @@ export interface AdminSourceResult<T> {
 // ---------------------------------------------------------------------------
 
 /**
- * The trend windows the customer data layer honors today (school-overview
- * TERM_WINDOW_DAYS = 30, district TREND_WINDOW_DAYS = 90). Term/school-year
- * options are deliberately absent until an endpoint supports them (SPEC §8).
+ * The trend windows the customer data layer honors (SPEC §8). The three
+ * fixed windows are always available. "term" and "year" resolve SERVER-SIDE
+ * against the tenant's REAL school-calendar terms (`school_calendar_terms`,
+ * written by the pacing domain): the endpoint reports what it applied in
+ * `periodResolution`, and when a tenant has no term calendar it says so and
+ * falls back to the default fixed window — it never invents a term.
  */
-export type AcademicPeriod = "7d" | "30d" | "90d";
+export type AcademicPeriod = "7d" | "30d" | "90d" | "term" | "year";
 
-export const ACADEMIC_PERIODS: readonly AcademicPeriod[] = ["7d", "30d", "90d"] as const;
+export const ACADEMIC_PERIODS: readonly AcademicPeriod[] = [
+  "7d",
+  "30d",
+  "90d",
+  "term",
+  "year",
+] as const;
 
 export const DEFAULT_ACADEMIC_PERIOD: AcademicPeriod = "30d";
 
-export const ACADEMIC_PERIOD_DAYS: Record<AcademicPeriod, number> = {
+/** Fixed-window day counts; term/year have none (calendar-resolved). */
+export const ACADEMIC_PERIOD_DAYS: Partial<Record<AcademicPeriod, number>> = {
   "7d": 7,
   "30d": 30,
   "90d": 90,
@@ -114,6 +124,27 @@ export function parseAcademicPeriod(raw: string | null | undefined): AcademicPer
   return (ACADEMIC_PERIODS as readonly string[]).includes(raw ?? "")
     ? (raw as AcademicPeriod)
     : DEFAULT_ACADEMIC_PERIOD;
+}
+
+/**
+ * What window the overview endpoint ACTUALLY applied for the requested
+ * period — the read-side truth the toolbar renders. `resolved: false` means
+ * the request asked for a calendar window the tenant cannot express
+ * (`reasonCode` says why) and the endpoint used the fallback fixed window
+ * instead; the UI must say so rather than silently pretending.
+ */
+export interface PeriodResolution {
+  requested: string;
+  resolved: boolean;
+  /** Days of history actually queried. */
+  windowDays: number;
+  /** "fixed" for 7d/30d/90d, "school_calendar_terms" for term/year. */
+  source: "fixed" | "school_calendar_terms";
+  /** Real calendar window (YYYY-MM-DD) when term/year resolved. */
+  termStart?: string;
+  termEnd?: string;
+  academicYear?: string | null;
+  reasonCode?: "no_term_calendar" | "no_current_term" | "calendar_unreadable";
 }
 
 // ---------------------------------------------------------------------------

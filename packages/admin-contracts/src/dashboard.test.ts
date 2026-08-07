@@ -172,7 +172,10 @@ describe("periods", () => {
     for (const period of ACADEMIC_PERIODS) expect(parseAcademicPeriod(period)).toBe(period);
     expect(parseAcademicPeriod("365d")).toBe(DEFAULT_ACADEMIC_PERIOD);
     expect(parseAcademicPeriod(null)).toBe(DEFAULT_ACADEMIC_PERIOD);
-    expect(parseAcademicPeriod("term")).toBe(DEFAULT_ACADEMIC_PERIOD);
+    // Round 2: term/year are REAL periods now (calendar-resolved server-side).
+    expect(parseAcademicPeriod("term")).toBe("term");
+    expect(parseAcademicPeriod("year")).toBe("year");
+    expect(parseAcademicPeriod("semester")).toBe(DEFAULT_ACADEMIC_PERIOD);
   });
 });
 

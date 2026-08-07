@@ -30,6 +30,7 @@ import {
   entityTemplateCsv,
   type FieldSpec,
 } from "../lib/csv-import.js";
+import { notifyTenantAdmins } from "../lib/admin-notify.js";
 
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): bulk school/staff
 // imports are CUSTOMER mutations. Platform operators use audited
@@ -362,6 +363,23 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
         totalValid: result.valid.length,
         unresolvedSchools: [...unresolvedSchools],
       },
+    });
+    // Durable completion receipt in the admin task-center (the same
+    // notification_tasks rows the topbar bell reads). Best-effort — the
+    // audited import result above is the source of truth.
+    void notifyTenantAdmins(db, {
+      tenantId,
+      roles: ["SCHOOL_ADMIN", "DISTRICT_ADMIN"],
+      kind: "teachers_import_completed",
+      title: `Staff import finished: ${invited} invited, ${updated} updated`,
+      body:
+        `${invited} invited, ${alreadyInvited} already invited, ${updated} updated, ${assigned} assigned` +
+        (unresolvedSchools.size > 0 ? `; unresolved schools: ${[...unresolvedSchools].join(", ")}` : "") +
+        ".",
+      path: "/admin/school/staff",
+      dedupeKey: `teachers_import_completed:${tenantId}:${new Date().toISOString()}`,
+    }).catch(() => {
+      /* best-effort */
     });
     return {
       ok: true,
