@@ -1782,3 +1782,46 @@ export const getTeacherQuizImpactSchema = {
     404: errorResponse,
   },
 } as const;
+
+/**
+ * Round 3 — atomic caseload rebalance (end + create under
+ * uniq_caseload_active). New routes ship WITH a schema so the
+ * check:openapi-coverage ratchet never regresses past its baseline.
+ */
+export const reassignCaseloadSchema = {
+  tags: ["Access"],
+  operationId: "reassignCaseload",
+  summary: "POST /api/access/caseload/:id/reassign",
+  params: {
+    type: "object",
+    required: ["id"],
+    additionalProperties: true,
+    properties: { id: { type: "string" } },
+  },
+  body: {
+    type: "object",
+    required: ["toTherapistUserId", "reason"],
+    additionalProperties: true,
+    properties: {
+      toTherapistUserId: { type: "string" },
+      reason: { type: "string", minLength: 3, maxLength: 500 },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["ended", "assignment"],
+      additionalProperties: true,
+      properties: {
+        ended: { type: "string" },
+        assignment: passthroughObject,
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    422: errorResponse,
+  },
+} as const;
