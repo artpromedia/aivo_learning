@@ -152,7 +152,10 @@ test("reassign: reason required; therapist forbidden; cross-tenant invisible", {
     payload: { toTherapistUserId: s.therapistB.id },
   });
   assert.equal(noReason.statusCode, 400);
-  assert.match(noReason.json().error, /reason/);
+  // The route ships a Fastify schema (openapi-coverage ratchet); the
+  // validator's refusal serializes through the shared errorResponse
+  // envelope — family-svc's convention keeps only the `error` word.
+  assert.equal(noReason.json().error, "Bad Request");
 
   const therapistToken = await tokenFor(s.therapistA, "therapist", s.tenant.id);
   const forbidden = await app.inject({

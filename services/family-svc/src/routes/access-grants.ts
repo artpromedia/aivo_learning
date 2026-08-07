@@ -23,6 +23,7 @@
  */
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
+import { reassignCaseloadSchema } from "./schemas.js";
 import { and, eq, inArray, or } from "drizzle-orm";
 import {
   learnerAccessGrants,
@@ -1168,7 +1169,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
   // doing both in one transaction means a crash can never leave the learner
   // assigned to nobody or to two therapists. A reason is REQUIRED — it is
   // the audit trail's answer to "why did this caseload change".
-  app.post("/api/access/caseload/:id/reassign", async (request, reply) => {
+  app.post("/api/access/caseload/:id/reassign", { schema: reassignCaseloadSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (claims.role !== "district_admin" && claims.role !== "school_admin" && claims.role !== "platform_admin") {
