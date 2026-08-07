@@ -350,6 +350,46 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # Belt to the artifact's braces: artifact archives are not retrievable
+      # from every operator context (API-scoped sessions can read JOB LOGS but
+      # not artifact downloads), so on failure the load-bearing evidence is
+      # printed into the log too — the run's command trail and a compact text
+      # digest of every failure screen-hierarchy: what was ACTUALLY on screen,
+      # readable without downloading anything. Input values are deliberately
+      # excluded from the trail (Maestro logs typed text verbatim).
+      - name: Surface Maestro failure evidence in the job log
+        if: failure()
+        working-directory: ${{ github.workspace }}
+        run: |
+          ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
+          if [ -z "$ROOT" ]; then echo "no maestro debug output"; exit 0; fi
+          LOG=$(find "$ROOT" -maxdepth 1 -name 'maestro.log' -type f | head -1)
+          if [ -n "$LOG" ]; then
+            echo "::group::maestro.log command trail (inputs excluded)"
+            grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
+            echo "::endgroup::"
+          fi
+          echo "::group::screen hierarchies at failure (text digest)"
+          find "$ROOT" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
+          import json, sys
+          for path in sys.argv[1:]:
+              print("=== " + path.split("/.maestro/tests/", 1)[-1])
+              try:
+                  d = json.load(open(path))
+              except Exception as exc:
+                  print("  unreadable:", exc)
+                  continue
+              def walk(n, depth=0):
+                  a = n.get("attributes", {})
+                  t = a.get("text") or a.get("accessibilityText") or a.get("hintText") or ""
+                  if t:
+                      print("  " * depth + repr(t)[:110])
+                  for c in n.get("children", []):
+                      walk(c, depth + 1)
+              walk(d)
+          '
+          echo "::endgroup::"
+
   ios-e2e:
     # Scheduled/dispatch only — never PR-blocking. A SIMULATOR build needs no
     # Apple credentials: xcodebuild against the iphonesimulator SDK with code
