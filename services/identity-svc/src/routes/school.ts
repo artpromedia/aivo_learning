@@ -24,7 +24,7 @@ import {
   appendAudit,
   adminAuditLog,
 } from "@aivo/db";
-import { eq, and, isNull } from "drizzle-orm";
+import { eq, and, isNull, inArray } from "drizzle-orm";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { Permission } from "@aivo/security";
@@ -35,6 +35,7 @@ import {
   type PermissionScope,
 } from "../lib/permissions.js";
 import { alignmentWithEnrolledGrade } from "../services/enrollment-alignment.js";
+import { loadSchoolAssignments } from "../lib/school-assignments.js";
 
 const logger = createLogger("identity-svc.school");
 
@@ -506,6 +507,70 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         user: { id: learnerUser.id, name: learnerUser.name, role: learnerUser.role },
         placeholderParent: { id: placeholderParent.id, name: placeholderParent.name },
       });
+    },
+  );
+
+  // --- LIST therapists (tenant directory) ----------------------------
+  // The school-scope therapist DIRECTORY (Round 3 / rebalance-caseload
+  // follow-up). Therapists serve at TENANT level in this codebase (the
+  // caseload drilldown verifies users.tenantId, not users.schoolId), so
+  // the directory is tenant-scoped — every therapist a caseload could be
+  // rebalanced to. StaffRead-gated like the teacher list; deactivated
+  // rows are included WITH their deactivatedAt so consumers can filter
+  // honestly instead of silently hiding history.
+  app.get(
+    "/api/school/therapists",
+    { preHandler: requireSchoolAdmin },
+    async (req: any, reply: any) => {
+      if (!(await ensureSchoolPermission(req, reply, Permission.StaffRead))) return;
+      const therapists = await db
+        .select({
+          id: users.id,
+          email: users.email,
+          name: users.name,
+          schoolId: users.schoolId,
+          deactivatedAt: users.deactivatedAt,
+          lastLoginAt: users.lastLoginAt,
+          createdAt: users.createdAt,
+        })
+        .from(users)
+        .where(and(eq(users.tenantId, req.tenantId), eq(users.role, "THERAPIST")))
+        .orderBy(users.name);
+      return { therapists };
+    },
+  );
+
+  // --- MY school assignments (campus scope switcher) -----------------
+  // The caller's OWN durable school assignments with real school names —
+  // the read model behind the in-tenant campus switcher (Round 3). Same
+  // resolver the token minter uses (school_admin_assignments + the legacy
+  // users.schoolId pin), so what the switcher offers is exactly what
+  // `hasSchoolAssignment` will authorize on the school-scoped routes.
+  // No extra permission gate: this is the caller's own assignment list,
+  // already implied by passing the requireSchoolAdmin role gate.
+  app.get(
+    "/api/school/assignments",
+    { preHandler: requireSchoolAdmin },
+    async (req: any) => {
+      const sub = req.user?.sub as string;
+      const assignments = await loadSchoolAssignments(db, sub, req.tenantId);
+      const ids = assignments.map((a) => a.schoolId);
+      const nameById = new Map<string, string>();
+      if (ids.length > 0) {
+        const rows = await db
+          .select({ id: schools.id, name: schools.name })
+          .from(schools)
+          .where(and(inArray(schools.id, ids), eq(schools.tenantId, req.tenantId)));
+        for (const r of rows) nameById.set(r.id, r.name);
+      }
+      return {
+        assignments: assignments.map((a) => ({
+          schoolId: a.schoolId,
+          schoolName: nameById.get(a.schoolId) ?? null,
+          role: a.role,
+        })),
+        primarySchoolId: (req.user?.schoolId as string | undefined) ?? null,
+      };
     },
   );
 }

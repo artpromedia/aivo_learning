@@ -17,8 +17,8 @@
       "teacher": 16,
       "therapist": 11
     },
-    "controls": 596,
-    "serviceWired": 408,
+    "controls": 600,
+    "serviceWired": 412,
     "nextLocal": 188,
     "unwired": 0,
     "auditedNextLocalHandlers": 27
@@ -993,6 +993,13 @@
           "auditWired": null
         },
         {
+          "name": "listSchoolTherapists",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/therapists",
+          "auditWired": null
+        },
+        {
           "name": "reassignCaseload",
           "wire": "service",
           "store": "services/family-svc",
@@ -1046,6 +1053,13 @@
           "wire": "service",
           "store": "services/admin-svc",
           "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolTherapists",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/therapists",
           "auditWired": null
         },
         {
@@ -1105,6 +1119,13 @@
           "auditWired": null
         },
         {
+          "name": "listSchoolTherapists",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/therapists",
+          "auditWired": null
+        },
+        {
           "name": "reassignCaseload",
           "wire": "service",
           "store": "services/family-svc",
@@ -1158,6 +1179,13 @@
           "wire": "service",
           "store": "services/admin-svc",
           "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolTherapists",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/therapists",
           "auditWired": null
         },
         {

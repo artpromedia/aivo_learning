@@ -4103,6 +4103,49 @@ export const revokeSchoolTeacherInvite = (inviteId: string, schoolId?: string | 
 
 // ---------- Round 2: school directory + action endpoints (real backings) ----------
 
+/** Tenant therapist DIRECTORY (identity-svc, StaffRead-gated; Round 3).
+ *  Therapists serve at tenant level in this codebase, so this is every
+ *  therapist a caseload could be rebalanced to — deactivated rows carry
+ *  their deactivatedAt so consumers filter honestly. */
+export interface SchoolTherapistRow {
+  id: string;
+  email: string | null;
+  name: string | null;
+  schoolId: string | null;
+  deactivatedAt: string | null;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+export const listSchoolTherapists = () =>
+  viaService<{ therapists?: SchoolTherapistRow[] }, SchoolTherapistRow[]>(
+    "identity",
+    "/api/school/therapists",
+    (w) => (Array.isArray(w?.therapists) ? w.therapists : []),
+    identityBackendUnavailable,
+  );
+
+/** The caller's OWN durable school assignments with real names (Round 3) —
+ *  the read model behind the in-tenant campus switcher. What this returns
+ *  is exactly what `hasSchoolAssignment` authorizes on school routes. */
+export interface MySchoolAssignment {
+  schoolId: string;
+  schoolName: string | null;
+  role: string;
+}
+export const listMySchoolAssignments = () =>
+  viaService<
+    { assignments?: MySchoolAssignment[]; primarySchoolId?: string | null },
+    { assignments: MySchoolAssignment[]; primarySchoolId: string | null }
+  >(
+    "identity",
+    "/api/school/assignments",
+    (w) => ({
+      assignments: Array.isArray(w?.assignments) ? w.assignments : [],
+      primarySchoolId: w?.primarySchoolId ?? null,
+    }),
+    identityBackendUnavailable,
+  );
+
 /** Full school learner directory (identity-svc, LearnerRead-gated). The
  *  endpoint is unpaginated by design (school-sized lists); the palette
  *  filters client-side over these REAL rows — never fixtures. */

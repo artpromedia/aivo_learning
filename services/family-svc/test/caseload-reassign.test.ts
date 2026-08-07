@@ -188,6 +188,44 @@ test("reassign: reason required; therapist forbidden; cross-tenant invisible", {
   assert.equal(row.status, "active");
 });
 
+test("reassign: target must be a REAL active tenant therapist → 422 otherwise", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const s = await seed(db);
+  const token = await tokenFor(s.admin, "school_admin", s.tenant.id);
+
+  // A parent (same tenant, wrong role) cannot become a caseload holder.
+  const wrongRole = await app.inject({
+    method: "POST",
+    url: `/api/access/caseload/${s.assignment.id}/reassign`,
+    headers: { Authorization: `Bearer ${token}` },
+    payload: { toTherapistUserId: s.parent.id, reason: "role confusion" },
+  });
+  assert.equal(wrongRole.statusCode, 422, wrongRole.body);
+  assert.equal(wrongRole.json().error, "target_not_an_active_therapist");
+
+  // A deactivated therapist is refused too.
+  const { users, caseloadAssignments } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  await db
+    .update(users)
+    .set({ deactivatedAt: new Date() })
+    .where(eq(users.id, s.therapistB.id));
+  const deactivated = await app.inject({
+    method: "POST",
+    url: `/api/access/caseload/${s.assignment.id}/reassign`,
+    headers: { Authorization: `Bearer ${token}` },
+    payload: { toTherapistUserId: s.therapistB.id, reason: "gone therapist" },
+  });
+  assert.equal(deactivated.statusCode, 422);
+
+  // Nothing changed either way: the original assignment is still active.
+  const [row] = await db
+    .select()
+    .from(caseloadAssignments)
+    .where(eq(caseloadAssignments.id, s.assignment.id));
+  assert.equal(row.status, "active");
+});
+
 test("reassign: target already carries the learner → 409, transaction rolled back", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const s = await seed(db);

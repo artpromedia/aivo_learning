@@ -1198,6 +1198,23 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     if (existing.therapistUserId === body.toTherapistUserId) {
       return reply.code(409).send({ error: "same_therapist" });
     }
+    // The target must be a REAL, active therapist of the SAME tenant —
+    // an arbitrary uuid (or a teacher, or a deactivated account) must not
+    // become a caseload holder (Round 3 hardening; the directory endpoint
+    // the picker reads offers exactly this set).
+    const [target] = await db
+      .select({ id: users.id, role: users.role, tenantId: users.tenantId, deactivatedAt: users.deactivatedAt })
+      .from(users)
+      .where(eq(users.id, body.toTherapistUserId!))
+      .limit(1);
+    if (
+      !target ||
+      target.tenantId !== claims.tenantId ||
+      target.role !== "THERAPIST" ||
+      target.deactivatedAt !== null
+    ) {
+      return reply.code(422).send({ error: "target_not_an_active_therapist" });
+    }
     let created: typeof caseloadAssignments.$inferSelect | undefined;
     try {
       await db.transaction(async (tx) => {

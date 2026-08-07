@@ -332,14 +332,11 @@ export function ReassignCaseloadButton({
   assignmentId,
   learnerName,
   currentTherapistId,
-  therapistOptions,
   onDone,
 }: {
   assignmentId: string;
   learnerName: string;
   currentTherapistId: string;
-  /** Real candidates from the caseload read model (therapists of this school). */
-  therapistOptions: Array<{ id: string; name: string }>;
   onDone: () => void;
 }) {
   const t = useTranslations("admin.spedActions");
@@ -349,7 +346,21 @@ export function ReassignCaseloadButton({
   const [reason, setReason] = React.useState("");
   const [busy, setBusy] = React.useState(false);
 
-  const candidates = therapistOptions.filter((opt) => opt.id !== currentTherapistId);
+  // The REAL tenant therapist directory (Round 3) — every therapist a
+  // caseload could move to, not just those already carrying one. Loads
+  // only when the modal opens; an unreadable directory renders its honest
+  // state inside the modal, never a silently shorter list.
+  const directory = useResult<api.SchoolTherapistRow[]>(
+    () =>
+      open
+        ? api.listSchoolTherapists()
+        : Promise.resolve({ status: "success", data: [] } satisfies Result<api.SchoolTherapistRow[]>),
+    [open],
+  );
+  const candidates =
+    directory.status === "success"
+      ? (directory.data ?? []).filter((row) => row.id !== currentTherapistId && row.deactivatedAt === null)
+      : [];
 
   const submit = async () => {
     if (busy || !target || reason.trim().length < 3) return;
@@ -367,9 +378,6 @@ export function ReassignCaseloadButton({
     }
   };
 
-  // No other therapist to move to — no fake control.
-  if (candidates.length === 0) return null;
-
   return (
     <>
       <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)}>
@@ -385,6 +393,13 @@ export function ReassignCaseloadButton({
           <label htmlFor="reassign-target" className="block text-sm font-semibold text-foreground">
             {t("reassignTargetLabel")}
           </label>
+          {directory.status === "loading" ? (
+            <p className="text-sm text-muted" role="status">{t("reassignDirectoryLoading")}</p>
+          ) : directory.status === "error" ? (
+            <p className="text-sm text-muted" role="status">{t("reassignDirectoryUnavailable")}</p>
+          ) : candidates.length === 0 ? (
+            <p className="text-sm text-muted">{t("reassignNoOtherTherapists")}</p>
+          ) : (
           <select
             id="reassign-target"
             value={target}
@@ -394,10 +409,11 @@ export function ReassignCaseloadButton({
             <option value="">{t("reassignTargetPlaceholder")}</option>
             {candidates.map((opt) => (
               <option key={opt.id} value={opt.id}>
-                {opt.name}
+                {opt.name || opt.email || opt.id}
               </option>
             ))}
           </select>
+          )}
           <label htmlFor="reassign-reason" className="block text-sm font-semibold text-foreground">
             {t("reassignReasonLabel")}
           </label>

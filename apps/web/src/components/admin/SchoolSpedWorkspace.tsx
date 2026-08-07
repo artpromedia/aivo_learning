@@ -634,10 +634,6 @@ export function SchoolSpedWorkspace({
                                 assignmentId={l.assignmentId}
                                 learnerName={l.learnerName}
                                 currentTherapistId={drilldownTherapist.id}
-                                therapistOptions={caseloadRows.map((c) => ({
-                                  id: c.therapistUserId,
-                                  name: c.therapistName ?? c.therapistUserId,
-                                }))}
                                 onDone={() => {
                                   drilldown.reload();
                                   overview.reload();

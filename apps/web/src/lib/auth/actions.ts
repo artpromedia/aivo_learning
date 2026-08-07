@@ -154,6 +154,10 @@ export async function signInWithRole(
     // Forward session-supplied permissions so grant-aware can() works across the
     // BFF boundary (ADMIN-RBAC-002). Mirrors identity-svc's buildAccessTokenClaims.
     ...(result.permissions != null ? { permissions: result.permissions } : {}),
+    // School-scope claims (Round 3): primary pin + durable assignment set,
+    // decoded from the identity token — powers the campus scope switcher.
+    ...(result.schoolId ? { schoolId: result.schoolId } : {}),
+    ...(result.availableSchoolIds ? { availableSchoolIds: result.availableSchoolIds } : {}),
   });
   redirect(returnTo ?? roleHome(result.role));
 }
@@ -222,6 +226,10 @@ export async function verifyMfaAction(
     ...(result.email ? { email: result.email } : {}),
     ...(result.name ? { name: result.name } : {}),
     ...(result.permissions != null ? { permissions: result.permissions } : {}),
+    // School-scope claims (Round 3): primary pin + durable assignment set,
+    // decoded from the identity token — powers the campus scope switcher.
+    ...(result.schoolId ? { schoolId: result.schoolId } : {}),
+    ...(result.availableSchoolIds ? { availableSchoolIds: result.availableSchoolIds } : {}),
   });
   redirect(safeReturnToRaw(returnTo ?? "") ?? roleHome(result.role));
 }
@@ -362,6 +370,10 @@ export async function verifyWebauthnMfaAction(
     ...(result.email ? { email: result.email } : {}),
     ...(result.name ? { name: result.name } : {}),
     ...(result.permissions != null ? { permissions: result.permissions } : {}),
+    // School-scope claims (Round 3): primary pin + durable assignment set,
+    // decoded from the identity token — powers the campus scope switcher.
+    ...(result.schoolId ? { schoolId: result.schoolId } : {}),
+    ...(result.availableSchoolIds ? { availableSchoolIds: result.availableSchoolIds } : {}),
   });
   redirect(safeReturnToRaw(returnTo ?? "") ?? roleHome(result.role));
 }
@@ -440,6 +452,10 @@ export async function acceptInviteWithPassword(
     email: result.email,
     ...(result.name ? { name: result.name } : {}),
     ...(result.permissions != null ? { permissions: result.permissions } : {}),
+    // School-scope claims (Round 3): primary pin + durable assignment set,
+    // decoded from the identity token — powers the campus scope switcher.
+    ...(result.schoolId ? { schoolId: result.schoolId } : {}),
+    ...(result.availableSchoolIds ? { availableSchoolIds: result.availableSchoolIds } : {}),
   });
 
   // Guardian onboarding handoff → the parent assessment for their child.

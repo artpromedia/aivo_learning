@@ -89,6 +89,10 @@ export async function POST(req: Request) {
     // Carry the user's name so the UI greets them by name, never by email.
     ...(result.name ? { name: result.name } : {}),
     ...(result.permissions != null ? { permissions: result.permissions } : {}),
+    // School-scope claims (Round 3): primary pin + durable assignment set,
+    // decoded from the identity token — powers the campus scope switcher.
+    ...(result.schoolId ? { schoolId: result.schoolId } : {}),
+    ...(result.availableSchoolIds ? { availableSchoolIds: result.availableSchoolIds } : {}),
   });
   return NextResponse.json({ status: "success", data: { userId: result.userId, role: result.role, tenantId: result.tenantId } });
 }

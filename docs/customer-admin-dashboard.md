@@ -501,9 +501,28 @@ read-back, or states its honest degraded word:
 | "Consent gaps" KPI | unbounded COUNT of finalised-IEP learners with no active consent + bounded `consentGapPreview` (explicitly truncated) powering the resend action |
 | Term/school-year periods | calendar-resolved windows with honest non-resolution (§8) |
 
-What remains honestly absent: a therapist DIRECTORY at school scope does not
-exist, so the rebalance target picker offers therapists with active caseloads
-(the real rows the read model has) — a dedicated directory endpoint would
-widen the picker, not change the flow. Separate B2B_SCHOOL tenants still have
-no parent-district link anywhere in the schema, so "inherited" policy locks
-are the same-tenant stamped-requirement truth, never a cross-tenant fiction.
+Round 3 closed the two remaining gaps:
+
+- **Therapist directory at school scope** now exists — identity-svc
+  `GET /api/school/therapists` (StaffRead-gated, tenant-scoped, deactivated
+  rows carry their `deactivatedAt`). The rebalance picker reads it live, so
+  every active tenant therapist is a valid target — and family-svc's
+  reassign route now REFUSES any target that is not an active tenant
+  therapist (422), so the directory and the mutation enforce the same set.
+- **In-tenant campus switcher** is live — the web session now carries the
+  identity token's `schoolId` + `availableSchoolIds` claims (minted from
+  durable `school_admin_assignments`), identity-svc
+  `GET /api/school/assignments` returns the caller's own assignment set
+  with real school names, and `SchoolCampusScope` feeds the (previously
+  dormant) `ScopeSwitcher` on the campus-scoped school surfaces. The
+  `?school=` URL param is honored only when the VERIFIED session's set
+  contains it, and identity-svc re-verifies every override through
+  `hasSchoolAssignment` — the URL is a preference, never an authority.
+  It renders only for admins with ≥2 real assignments.
+
+Still true by design: separate B2B_SCHOOL tenants have no parent-district
+link anywhere in the schema, so "inherited" policy locks are the
+same-tenant stamped-requirement truth, never a cross-tenant fiction; and
+the campus switcher scopes the school DIRECTORY surfaces (identity-backed),
+while tenant-level aggregates (the dashboard read models) remain honestly
+tenant-wide.
