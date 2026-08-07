@@ -13,6 +13,12 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
+import {
+  ConsentGapPanel,
+  EscalateIepButton,
+  PolicyLocksCard,
+  ReassignCaseloadButton,
+} from "@/components/admin/SpedActions";
 
 /**
  * The SPED workspace consoles (admin design docs 02/08). One component,
@@ -49,9 +55,16 @@ export type SpedWorkspaceSection = "overview" | "reviews" | "caseload" | "interv
 export function SchoolSpedWorkspace({
   schoolId,
   section = "overview",
+  viewerRole = "sped_lead",
 }: {
   schoolId: string | null;
   section?: SpedWorkspaceSection;
+  /**
+   * Verified role from the SERVER session (the page passes it; never a
+   * client claim). Caseload rebalancing renders for school_admin only —
+   * family-svc refuses sped_lead, so the control would be vaporware there.
+   */
+  viewerRole?: "school_admin" | "sped_lead";
 }) {
   const t = useTranslations("admin.school.pages");
   const tcommon = useTranslations("common");
@@ -106,13 +119,36 @@ export function SchoolSpedWorkspace({
   if (!overview.data) return <EmptyState title={tcommon("states.empty")} />;
 
   const data = overview.data;
-  const totalLearners = data.counts.learners;
-  const learnersWithIeps = data.classes.reduce((acc, c) => acc + (c.iepLearners ?? 0), 0);
-  const completionPct = Math.round(data.completionRate * 100);
+  const totalLearners = data.counts.learners ?? 0;
+  const classesRows = data.classes ?? [];
+  const learnersWithIeps = classesRows.reduce((acc, c) => acc + (c.iepLearners ?? 0), 0);
+  // completionRate is already a 0–100 percentage, and NULL when the school
+  // had no lesson activity in the window (P0-3) — "no observations" renders
+  // its own label, never 0%.
+  const completionPct = data.completionRate;
 
-  const classesWithIeps = data.classes
+  const classesWithIeps = classesRows
     .filter((c) => (c.iepLearners ?? 0) > 0)
     .sort((a, b) => (b.iepLearners ?? 0) - (a.iepLearners ?? 0));
+  // Nullable sections (per-source read states, P0-2): a failed source is
+  // rendered from its empty shape here — the dedicated dashboard renders
+  // the richer state words; this workspace guards against crashes.
+  const acknowledgments = data.parentAcknowledgmentsSummary ?? {
+    activeTotal: 0,
+    revokedTotal: 0,
+    byType: [],
+    recent: [],
+  };
+  const supportBreakdown = data.supportBreakdown ?? [];
+  const upcomingReviews = data.upcomingIepReviews ?? [];
+  const caseloadRows = data.caseloadByTherapist ?? [];
+  const interventions = data.interventionsSummary ?? {
+    activeTotal: 0,
+    inHistogram: 0,
+    truncated: false,
+    byTier: [],
+    recent: [],
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 py-6">
@@ -138,7 +174,7 @@ export function SchoolSpedWorkspace({
             <MetricCard
               icon={<Sparkles className="size-5 text-primary" aria-hidden />}
               label={t("metricActiveGoals")}
-              value={data.activeIepGoals.toLocaleString()}
+              value={(data.activeIepGoals ?? 0).toLocaleString()}
               desc={t("metricActiveGoalsDesc")}
             />
             <MetricCard
@@ -150,13 +186,13 @@ export function SchoolSpedWorkspace({
             <MetricCard
               icon={<TrendingUp className="size-5 text-sky-500" aria-hidden />}
               label={t("metricNewLearners30d")}
-              value={data.newLearners30d.toLocaleString()}
+              value={(data.newLearners30d ?? 0).toLocaleString()}
               desc={t("metricNewLearners30dDesc")}
             />
             <MetricCard
               icon={<TrendingUp className="size-5 text-amber-600" aria-hidden />}
               label={t("metricCompletion")}
-              value={`${completionPct}%`}
+              value={completionPct === null ? t("metricCompletionNoActivity") : `${completionPct}%`}
               desc={t("metricCompletionDesc")}
             />
           </section>
@@ -222,25 +258,34 @@ export function SchoolSpedWorkspace({
                 {t("spedAcknowledgmentsSub", { limit: 200 })}
               </p>
             </div>
-            {data.parentAcknowledgmentsSummary.activeTotal === 0
-            && data.parentAcknowledgmentsSummary.revokedTotal === 0 ? (
+            {/* Consent GAPS first (Round 2): the real finalised-IEP-without-
+                active-consent set, with the audited resend action. */}
+            {schoolId && data.parentAcknowledgmentsSummary ? (
+              <ConsentGapPanel
+                schoolId={schoolId}
+                summary={data.parentAcknowledgmentsSummary}
+                onChanged={overview.reload}
+              />
+            ) : null}
+            {acknowledgments.activeTotal === 0
+            && acknowledgments.revokedTotal === 0 ? (
               <EmptyState title={t("spedAcknowledgmentsEmpty")} />
             ) : (
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
                   <span className="rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700">
                     {t("spedAcknowledgmentsActive", {
-                      count: data.parentAcknowledgmentsSummary.activeTotal,
+                      count: acknowledgments.activeTotal,
                     })}
                   </span>
-                  {data.parentAcknowledgmentsSummary.revokedTotal > 0 && (
+                  {acknowledgments.revokedTotal > 0 && (
                     <span className="rounded-full bg-red-50 px-3 py-1 font-semibold text-error">
                       {t("spedAcknowledgmentsRevoked", {
-                        count: data.parentAcknowledgmentsSummary.revokedTotal,
+                        count: acknowledgments.revokedTotal,
                       })}
                     </span>
                   )}
-                  {data.parentAcknowledgmentsSummary.byType.map((bt) => (
+                  {acknowledgments.byType.map((bt) => (
                     <span
                       key={bt.consentType}
                       className="rounded-full bg-card px-3 py-1 text-foreground"
@@ -252,7 +297,7 @@ export function SchoolSpedWorkspace({
                     </span>
                   ))}
                 </div>
-                {data.parentAcknowledgmentsSummary.recent.length > 0 && (
+                {acknowledgments.recent.length > 0 && (
                   <div className="overflow-hidden rounded-lg border border-border bg-card">
                     <h3 className="border-b border-border bg-muted/30 px-4 py-2 text-xs font-medium uppercase tracking-wide text-muted">
                       {t("spedAcknowledgmentsRecentTitle")}
@@ -275,7 +320,7 @@ export function SchoolSpedWorkspace({
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">
-                        {data.parentAcknowledgmentsSummary.recent.map((ack) => (
+                        {acknowledgments.recent.map((ack) => (
                           <tr key={ack.id} className="hover:bg-muted/10">
                             <td className="px-4 py-3 font-medium text-foreground">
                               {ack.learnerName}
@@ -322,7 +367,7 @@ export function SchoolSpedWorkspace({
 
           {/* Support-category breakdown. Real aggregates from the school
               overview; suppressed when empty (don't render an empty list). */}
-          {data.supportBreakdown.length > 0 ? (
+          {supportBreakdown.length > 0 ? (
             <section className="space-y-3">
               <div>
                 <h2 className="text-xl font-semibold text-foreground">
@@ -331,7 +376,7 @@ export function SchoolSpedWorkspace({
                 <p className="text-sm text-muted">{t("supportCategoriesSub")}</p>
               </div>
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {data.supportBreakdown.map((b) => (
+                {supportBreakdown.map((b) => (
                   <li
                     key={b.label}
                     className="flex items-center justify-between rounded-md border border-border bg-card px-4 py-3"
@@ -345,6 +390,12 @@ export function SchoolSpedWorkspace({
               </ul>
             </section>
           ) : null}
+
+          {/* Org-mandated policy locks (Round 2): real stamped enforcement
+              rows (waiver_allowed = false) + the exception-request flow.
+              Renders nothing when the tenant has no locks; renders an
+              explicit unavailable line when the read fails. */}
+          <PolicyLocksCard />
         </>
       )}
 
@@ -361,7 +412,7 @@ export function SchoolSpedWorkspace({
             </h2>
             <p className="text-sm text-muted">{t("spedReviewsSub")}</p>
           </div>
-          {data.upcomingIepReviews.length === 0 ? (
+          {upcomingReviews.length === 0 ? (
             <EmptyState title={t("spedReviewsEmpty")} />
           ) : (
             <div className="overflow-hidden rounded-lg border border-border bg-card">
@@ -371,10 +422,13 @@ export function SchoolSpedWorkspace({
                     <th className="px-4 py-3 font-medium">{t("spedReviewsLearnerCol")}</th>
                     <th className="px-4 py-3 font-medium">{t("spedReviewsDueCol")}</th>
                     <th className="px-4 py-3 font-medium">{t("spedReviewsStatusCol")}</th>
+                    <th className="px-4 py-3 text-right font-medium">
+                      <span className="sr-only">{t("spedReviewsActionsCol")}</span>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {data.upcomingIepReviews.map((r) => (
+                  {upcomingReviews.map((r) => (
                     <tr key={r.learnerId} className="hover:bg-muted/10">
                       <td className="px-4 py-3 font-medium text-foreground">{r.learnerName}</td>
                       <td className="px-4 py-3 tabular-nums text-muted">
@@ -395,6 +449,14 @@ export function SchoolSpedWorkspace({
                             {t("spedReviewsDueIn", { days: r.daysUntilReview })}
                           </span>
                         )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {/* Escalate to the school's admins (Round 2): durable
+                            task-center rows + hash-chained audit; the server
+                            verifies the deadline is real before anything. */}
+                        {schoolId ? (
+                          <EscalateIepButton schoolId={schoolId} learnerId={r.learnerId} />
+                        ) : null}
                       </td>
                     </tr>
                   ))}
@@ -420,17 +482,17 @@ export function SchoolSpedWorkspace({
               <p className="text-sm text-muted">
                 {t("spedCaseloadSub", { limit: 10 })}
               </p>
-              {data.caseloadTruncated && (
+              {data.caseloadTruncated === true && (
                 <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
                   <AlertTriangle className="size-3.5" aria-hidden />
                   {t("spedCaseloadTruncated", {
                     limit: 10,
-                    total: data.caseloadTotalActive,
+                    total: data.caseloadTotalActive ?? 0,
                   })}
                 </p>
               )}
             </div>
-            {data.caseloadByTherapist.length === 0 ? (
+            {caseloadRows.length === 0 ? (
               <EmptyState title={t("spedCaseloadEmpty")} />
             ) : (
               <div className="overflow-hidden rounded-lg border border-border bg-card">
@@ -452,7 +514,7 @@ export function SchoolSpedWorkspace({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {data.caseloadByTherapist.map((t1) => {
+                    {caseloadRows.map((t1) => {
                       const overflow =
                         t1.activeLearnerCount - t1.sampleLearners.length;
                       return (
@@ -544,6 +606,11 @@ export function SchoolSpedWorkspace({
                         <th className="px-4 py-3 font-medium">
                           {t("spedCaseloadRosterAssignedCol")}
                         </th>
+                        {viewerRole === "school_admin" ? (
+                          <th className="px-4 py-3 text-right font-medium">
+                            <span className="sr-only">{t("spedCaseloadRosterActionsCol")}</span>
+                          </th>
+                        ) : null}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -558,6 +625,22 @@ export function SchoolSpedWorkspace({
                           <td className="px-4 py-3 tabular-nums text-muted">
                             {formatReviewDate(l.assignedAt)}
                           </td>
+                          {viewerRole === "school_admin" && drilldownTherapist ? (
+                            <td className="px-4 py-3 text-right">
+                              {/* Rebalance (Round 2): atomic end+create in
+                                  family-svc with a required reason; both
+                                  reads below refresh from the server. */}
+                              <ReassignCaseloadButton
+                                assignmentId={l.assignmentId}
+                                learnerName={l.learnerName}
+                                currentTherapistId={drilldownTherapist.id}
+                                onDone={() => {
+                                  drilldown.reload();
+                                  overview.reload();
+                                }}
+                              />
+                            </td>
+                          ) : null}
                         </tr>
                       ))}
                     </tbody>
@@ -625,27 +708,27 @@ export function SchoolSpedWorkspace({
             <p className="text-sm text-muted">
               {t("spedInterventionsSub", { limit: 10 })}
             </p>
-            {data.interventionsSummary.truncated && (
+            {interventions.truncated && (
               <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
                 <AlertTriangle className="size-3.5" aria-hidden />
                 {t("spedInterventionsTruncated", {
-                  inHistogram: data.interventionsSummary.inHistogram,
-                  total: data.interventionsSummary.activeTotal,
+                  inHistogram: interventions.inHistogram,
+                  total: interventions.activeTotal,
                 })}
               </p>
             )}
           </div>
-          {data.interventionsSummary.activeTotal === 0 ? (
+          {interventions.activeTotal === 0 ? (
             <EmptyState title={t("spedInterventionsEmpty")} />
           ) : (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
                 <span className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary">
                   {t("spedInterventionsTotal", {
-                    count: data.interventionsSummary.activeTotal,
+                    count: interventions.activeTotal,
                   })}
                 </span>
-                {data.interventionsSummary.byTier.map((b) => (
+                {interventions.byTier.map((b) => (
                   <span
                     key={b.tier}
                     className="rounded-full bg-card px-3 py-1 text-foreground"
@@ -657,7 +740,7 @@ export function SchoolSpedWorkspace({
                   </span>
                 ))}
               </div>
-              {data.interventionsSummary.recent.length > 0 && (
+              {interventions.recent.length > 0 && (
                 <div className="overflow-hidden rounded-lg border border-border bg-card">
                   <h3 className="border-b border-border bg-muted/30 px-4 py-2 text-xs font-medium uppercase tracking-wide text-muted">
                     {t("spedInterventionsRecentTitle")}
@@ -680,7 +763,7 @@ export function SchoolSpedWorkspace({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
-                      {data.interventionsSummary.recent.map((iv) => (
+                      {interventions.recent.map((iv) => (
                         <tr key={iv.id} className="hover:bg-muted/10">
                           <td className="px-4 py-3 font-medium text-foreground">
                             {iv.learnerName}

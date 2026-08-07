@@ -30,6 +30,17 @@ export interface SessionData {
    */
   permissions?: readonly string[];
   /**
+   * The admin's primary school (identity token `schoolId` claim) and their
+   * FULL durable in-tenant school-assignment set (`availableSchoolIds`,
+   * minted for SCHOOL_ADMIN / SPED_LEAD from school_admin_assignments —
+   * Round 3). Decoded from the identity-svc token at session mint, the
+   * same trust path as `permissions`; every consumer that ACTS on a school
+   * id still re-verifies against `hasSchoolAssignment` server-side. The
+   * campus scope switcher renders only when this set truly has ≥2 entries.
+   */
+  schoolId?: string;
+  availableSchoolIds?: readonly string[];
+  /**
    * Set while this admin is impersonating another user ("View As", M4). `accessToken`/`role`/
    * `userId`/`tenantId` above describe the SUBJECT (so the BFF forwards the impersonation token and
    * the UI renders as them); `impersonator` snapshots the admin's own session so /impersonate/stop

@@ -24,6 +24,21 @@ Every design acceptance criterion → verifiable test artifact. Journey IDs from
 | Impersonation visually distinct | AIMP-01 both apps (band + receipt acting-for) | A5 |
 | Localization (customer) | i18n audit extended to admin.* namespaces; de/ar fixtures | A10 |
 
+## Customer dashboard redesign — shipped test artifacts
+
+The redesigned `/admin` dashboard added these concrete tests (they satisfy the
+"Honest data", "Compliance tenant-scoped", "Every control maps to real
+backend", and separation rows above for the customer surface):
+
+| Test file | Pins |
+|---|---|
+| `services/admin-svc/tests/overview-honesty.test.ts` | Read-model data truth vs real Postgres: no-activity → null + `empty` (never 0%); true observed 0% vs null gaps; SPED_LEAD projection narrowing (no class mastery / parent emails / imports / rostering); district compliance `not_configured` + NULL score independent of the platform SOC-2 register (16-control model, `district-evidence-v1`); trend honesty (`hasTrend` false → empty series, all days unobserved; `sourceAsOf` = last snapshot day) |
+| `services/admin-svc/tests/district-overview-authz.test.ts` | Tenant-ownership IDOR guard; direct PLATFORM_ADMIN token 403 (P0-4); impersonation token allowed + audited with operator attribution; expired impersonation 401; platform-role-with-impersonatedBy still 403; sponsor-admin admit/refuse matrix |
+| `apps/web/src/lib/admin-dashboard/__tests__/registry.test.ts` | Registry intent ∩ verified scope (mismatch → NO sources); SPED vocabulary cannot express principal sources; ≤6 KPIs in the builder; state-word-never-number; `permission_limited` silent + numberless; not_configured compliance; empty-gated completion; attention ordering; SPED truncation truth + readOnly; orgKind = terminology only; `periodAware` only with trend panels |
+| `apps/web/src/components/admin/ui/__tests__/admin-button-union.test.tsx` | AdminButton discriminated action union — inert buttons and href-less links are compile errors (the "inert control" acceptance row, enforced by types) |
+| `e2e/tests/ui/admin-dashboard.ui.spec.ts` | Playwright journeys: all three role dashboards render honestly with every source unreadable (state words, zero fabricated `0%`); three materially different compositions; principal affordances absent for SPED (content + chrome); skip-link keyboard access |
+| `e2e/tests/ui/admin-dashboard-visual.ui.spec.ts` | Unmasked dashboard-content goldens: 3 roles × 4 widths (1440/1100/800/390) + district RTL (ar), masking only nondeterministic timestamps; gated behind `E2E_VISUAL=1` |
+
 ## Visual-regression fixture matrix (admin)
 
 Axes: app (platform/customer) × width (320…1440, 200%) × context states (impersonating, step-up active, break-glass, read-only, narrowed) × data (thousands-rows grid, empty, partial, unavailable) × locale (en, de, ar customer-only) × density (dense/comfortable). Named set: platform shell ×{1440, 1024-rail, drawer, break-glass}; customer shells ×{district, school, SPED}×{1280, 820, 390, ar}; AdminDataGrid ×{full, empty, permission-limited, partial, card-mode, RTL}; ExportWizard steps 3/8/10; SSO enforcement gate; SCIM one-time display; OperationReceipt ×{ok, partial, audit.delayed}; MethodologyDrawer; state sheet (12 ids).

@@ -4,10 +4,16 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/lib/contracts/types";
-import { adminPhoneLayout, navItemsForRole, type NavGroup, type NavItem } from "./nav-config";
+import {
+  adminNavGroups,
+  adminPhoneLayout,
+  navItemsForRole,
+  type NavGroup,
+  type NavItem,
+} from "./nav-config";
 
 /**
  * Responsive navigation for the ADMIN consoles (admin design doc 11; packet
@@ -27,11 +33,44 @@ import { adminPhoneLayout, navItemsForRole, type NavGroup, type NavItem } from "
  * 200% zoom puts a desktop into the rail/tab classes by definition — nav
  * never disappears at any width (acceptance ANAV-01).
  */
-export function AdminResponsiveNav({ navGroup, role }: { navGroup: NavGroup; role: Role }) {
+export function AdminResponsiveNav({
+  navGroup,
+  role,
+  orgId,
+}: {
+  navGroup: NavGroup;
+  role: Role;
+  /** Tenant/organization id — scopes the persisted collapse state. */
+  orgId?: string | null;
+}) {
   const t = useTranslations();
   const pathname = usePathname() ?? "";
   const items = navItemsForRole(navGroup, role);
+  const groups = React.useMemo(() => adminNavGroups(role), [role]);
   const [moreOpen, setMoreOpen] = React.useState(false);
+
+  // Collapse state persists per role AND organization (redesign Phase 11).
+  const storageKey = `aivo-admin-nav-collapsed:${role}:${orgId ?? "default"}`;
+  const [collapsed, setCollapsed] = React.useState<Record<string, boolean>>({});
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw) setCollapsed(JSON.parse(raw) as Record<string, boolean>);
+    } catch {
+      /* first visit / private mode — every group starts expanded */
+    }
+  }, [storageKey]);
+  const toggleGroup = (id: string) => {
+    setCollapsed((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        /* persistence is best-effort */
+      }
+      return next;
+    });
+  };
 
   // Any navigation closes the sheet.
   React.useEffect(() => setMoreOpen(false), [pathname]);
@@ -48,31 +87,64 @@ export function AdminResponsiveNav({ navGroup, role }: { navGroup: NavGroup; rol
   // Classes/Import/Reports while a SPED lead tabs their own consoles.
   const { tabs, more: moreItems } = adminPhoneLayout(role);
 
+  const renderItem = (item: NavItem, dense = false) => {
+    const active = isActive(item);
+    const Icon = item.icon;
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex items-center gap-3 rounded-xl px-3 text-sm transition-colors",
+          dense ? "py-2" : "py-2.5",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+          active ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-muted-strong hover:bg-surface hover:text-ink",
+        )}
+      >
+        <Icon className="size-[18px] shrink-0" aria-hidden />
+        <span className="min-w-0 break-words">{t(item.key)}</span>
+      </Link>
+    );
+  };
+
   return (
     <>
-      {/* ≥1280: full sidebar */}
+      {/* ≥1280: full sidebar — grouped, collapsible, active group auto-expands */}
       <aside className="hidden w-[256px] shrink-0 flex-col border-r border-default bg-card xl:flex">
         <div className="flex h-16 items-center px-6">
           <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-7 w-auto" />
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label={t("nav.primary")}>
-          {items.map((item) => {
-            const active = isActive(item);
-            const Icon = item.icon;
+        <nav className="flex-1 space-y-2 overflow-y-auto px-3 py-2" aria-label={t("nav.primary")}>
+          {groups.map((group) => {
+            // The command-center anchor renders as a plain top-level link.
+            if (group.id === "command-center") {
+              return <div key={group.id}>{group.items.map((item) => renderItem(item))}</div>;
+            }
+            const containsActive = group.items.some((item) => isActive(item));
+            // The active route's group always shows its items.
+            const isOpen = containsActive || !collapsed[group.id];
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                  active ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-muted-strong hover:bg-surface hover:text-ink",
-                )}
-              >
-                <Icon className="size-[18px] shrink-0" aria-hidden />
-                {t(item.key)}
-              </Link>
+              <div key={group.id}>
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={`admin-nav-group-${group.id}`}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-extrabold uppercase tracking-wide text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <span className="min-w-0 break-words text-start">{t(group.labelKey)}</span>
+                  <ChevronDown
+                    className={cn("ms-auto size-4 shrink-0 transition-transform", isOpen ? "" : "-rotate-90 rtl:rotate-90")}
+                    aria-hidden
+                  />
+                </button>
+                {isOpen ? (
+                  <div id={`admin-nav-group-${group.id}`} className="mt-0.5 space-y-0.5">
+                    {group.items.map((item) => renderItem(item, true))}
+                  </div>
+                ) : null}
+              </div>
             );
           })}
         </nav>

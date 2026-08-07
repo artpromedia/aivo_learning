@@ -488,7 +488,10 @@
     "{count, plural, one {# pt} other {# pts}}",
     "Option {number}",
     "Question",
-    "Questions"
+    "Questions",
+    "Actions",
+    "{start} – {end}",
+    "{learner} — {requirement}"
   ],
   "tutorNames": [
     "Nova",

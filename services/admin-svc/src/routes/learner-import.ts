@@ -8,7 +8,8 @@
  * Jobs survive restart and learner rows upsert idempotently on
  * (schoolId, external_id).
  *
- * RBAC: allowed for PLATFORM_ADMIN, DISTRICT_ADMIN, SCHOOL_ADMIN.
+ * RBAC: allowed for DISTRICT_ADMIN and SCHOOL_ADMIN (customer roles only —
+ * platform operators use audited impersonation, redesign P0-4).
  * Note: finer school-ownership scoping is enforced at the BFF/identity layer.
  */
 import type { FastifyInstance } from "fastify";
@@ -22,6 +23,7 @@ import {
   type NormalizedLearner,
 } from "@aivo/learner-import";
 import { logAuditEvent } from "./audit.js";
+import { notifyTenantAdmins } from "../lib/admin-notify.js";
 import {
   type ImportJobRecord,
   type LearnerImportStore,
@@ -40,7 +42,10 @@ import { verifyJWT } from "@aivo/security";
 // ---------------------------------------------------------------------------
 // RBAC helper
 // ---------------------------------------------------------------------------
-const ALLOWED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
+// PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
+// console routes. Platform operators enter only through audited impersonation,
+// whose token carries the customer role + tenant + impersonatedBy attribution.
+const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
 
 async function requireSchoolAdmin(
   req: any,
@@ -62,12 +67,14 @@ async function requireSchoolAdmin(
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
       return null;
     }
-    // Tenant/school scoping (closes IDOR S-04): non-PLATFORM admins are pinned
-    // to their own school — the `:schoolId` path param must equal the caller's
-    // tenantId. PLATFORM_ADMIN is intentionally allowed cross-tenant. Mirrors
-    // school-overview.ts so every school-scoped admin route enforces the same.
+    // Tenant/school scoping (closes IDOR S-04): EVERY caller is pinned to
+    // their own school — the `:schoolId` path param must equal the caller's
+    // tenantId (the school IS a tenant). No role name bypasses the pin;
+    // impersonation tokens carry the customer tenant so they pin the same
+    // way. Mirrors school-overview.ts so every school-scoped admin route
+    // enforces the same boundary.
     const scopedSchoolId = (req.params as { schoolId?: string } | undefined)?.schoolId;
-    if (payload.role !== "PLATFORM_ADMIN" && scopedSchoolId && payload.tenantId !== scopedSchoolId) {
+    if (scopedSchoolId && payload.tenantId !== scopedSchoolId) {
       reply.code(403).send({ error: "forbidden_cross_tenant" });
       return null;
     }
@@ -271,7 +278,9 @@ export function registerLearnerImportRoutes(
             job.errors = promotionErrors.length ? promotionErrors : null;
             await store.saveJob(job);
 
-            // Emit audit event upon completion.
+            // Emit audit event upon completion. tenantId = the school tenant
+            // (verified via the route pin) so the school-scoped audited
+            // activity feed sees the import — a NULL tenant hid it before.
             void logAuditEvent(db, {
               action: "learner_import_completed",
               actorId: actor.sub,
@@ -279,6 +288,7 @@ export function registerLearnerImportRoutes(
               actorRole: actor.role,
               resourceType: "learner_import",
               resourceId: job.jobId,
+              tenantId: schoolId,
               details: {
                 schoolId,
                 ...finalProgress,
@@ -290,6 +300,29 @@ export function registerLearnerImportRoutes(
               },
             }).catch(() => {
               // Fire-and-forget; audit failure must not fail the import.
+            });
+            // Durable completion receipt in the admin task-center (the same
+            // notification_tasks rows the topbar bell reads). Best-effort:
+            // a notify outage never fails the finished import.
+            void notifyTenantAdmins(db, {
+              tenantId: schoolId,
+              roles: ["SCHOOL_ADMIN"],
+              kind: "learner_import_completed",
+              title:
+                job.status === "done"
+                  ? `Learner import finished: ${promotion.promoted} provisioned`
+                  : "Learner import failed",
+              body:
+                job.status === "done"
+                  ? `${promotion.promoted} learners provisioned` +
+                    (promotion.failed > 0 ? `, ${promotion.failed} failed` : "") +
+                    ` (job ${job.jobId}).`
+                  : `No learners were provisioned (job ${job.jobId}). Open the import console for row-level errors.`,
+              path: "/admin/school/import",
+              priority: job.status === "done" ? "normal" : "high",
+              dedupeKey: `learner_import_completed:${job.jobId}`,
+            }).catch(() => {
+              /* best-effort — the durable job row is the source of truth */
             });
           } catch (err) {
             job.status = "failed";

@@ -67,6 +67,10 @@ const ALLOW_FILES = new Set([
   // already makes an inert call site a compile error; the wrapper itself
   // forwards handler/href from callers.
   "apps/platform-admin/src/components/primitives/index.tsx",
+  // Customer-admin AdminButton/AdminButtonLink primitives (redesign Phase 10)
+  // — same compile-time action union as the platform primitives; the wrapper
+  // forwards handler/formAction/href from callers.
+  "apps/web/src/components/admin/ui/AdminButton.tsx",
 ]);
 
 // Inline `onPress={() => {}}` is sometimes used inside Modal sheets to
@@ -485,6 +489,49 @@ function platformAdminRouteExists(href) {
 }
 
 // ---------------------------------------------------------------------------
+// Customer-admin route registry — every internal /admin href a customer-admin
+// surface emits must resolve to a real apps/web App Router page (redesign
+// Phase 10: no dead destinations on the enterprise consoles).
+// ---------------------------------------------------------------------------
+let customerAdminRoutes = null;
+
+function loadCustomerAdminRoutes() {
+  if (customerAdminRoutes) return customerAdminRoutes;
+  customerAdminRoutes = new Set();
+  const appDir = path.join(ROOT, "apps/web/src/app");
+  const pages = [];
+  walk(appDir, (f) => path.basename(f) === "page.tsx", pages);
+  for (const page of pages) {
+    const rel = path.relative(appDir, path.dirname(page)).split(path.sep).join("/");
+    const route =
+      "/" +
+      rel
+        .split("/")
+        .filter((seg) => seg && !(seg.startsWith("(") && seg.endsWith(")")))
+        .map((seg) => (seg.startsWith("[") ? "*" : seg))
+        .join("/");
+    customerAdminRoutes.add(route === "/" ? "/" : route);
+  }
+  return customerAdminRoutes;
+}
+
+function customerAdminRouteExists(href) {
+  const routes = loadCustomerAdminRoutes();
+  const normalized = href.replace(/\/$/, "") || "/";
+  if (routes.has(normalized)) return true;
+  const parts = normalized.split("/");
+  outer: for (const route of routes) {
+    const rparts = route.split("/");
+    if (rparts.length !== parts.length) continue;
+    for (let i = 0; i < rparts.length; i++) {
+      if (rparts[i] !== "*" && rparts[i] !== parts[i]) continue outer;
+    }
+    return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------
 // Platform-admin ?new= intent contract — every `?new=<intent>` a link emits
 // must be consumed by a destination via useCreateIntent("<intent>"). A palette
 // action that navigates and then silently does nothing is a dead action.
@@ -642,7 +689,12 @@ function isInertButton(tag, ancestry) {
 // Per-file scan.
 // ---------------------------------------------------------------------------
 function scanFile(file, text) {
-  const isPlatformAdmin = relativize(file).startsWith("apps/platform-admin/");
+  const rel0 = relativize(file);
+  const isPlatformAdmin = rel0.startsWith("apps/platform-admin/");
+  // Customer-admin surfaces (redesign Phase 10): the enterprise consoles in
+  // apps/web get the same action-truth backstops as the control plane.
+  const isCustomerAdmin =
+    rel0.startsWith("apps/web/src/app/admin/") || rel0.startsWith("apps/web/src/components/admin/");
   // Cheap fast-path: file must contain at least one of the JSX shapes we care
   // about. We also include ANY `on[A-Z]…={…}` prop (custom handler) since
   // those can be passed a no-op arrow from a call site even when the parent
@@ -656,7 +708,8 @@ function scanFile(file, text) {
     !/onPress\s*=/.test(text) &&
     !/role\s*=\s*["']button["']/.test(text) &&
     !/\bon[A-Z]\w*\s*=\s*\{/.test(text) &&
-    !(isPlatformAdmin && (/<Button\b/.test(text) || /<ButtonLink\b/.test(text) || /href=/.test(text)))
+    !(isPlatformAdmin && (/<Button\b/.test(text) || /<ButtonLink\b/.test(text) || /href=/.test(text))) &&
+    !(isCustomerAdmin && (/<AdminButton\b/.test(text) || /<AdminButtonLink\b/.test(text) || /href=/.test(text)))
   ) {
     return;
   }
@@ -875,6 +928,41 @@ function scanFile(file, text) {
           "<ButtonLink> has no href — a navigation button that goes nowhere",
           `<ButtonLink ${attrs.trim().slice(0, 140)}>`,
         );
+      }
+    }
+
+    // ------- Customer-admin AdminButtonLink: navigation must have a destination
+    if (isCustomerAdmin && tag.tagName === "AdminButtonLink") {
+      const href = getAttrString(attrs, "href");
+      const hasHrefExpr = /\bhref\s*=\s*\{/.test(attrs);
+      if (!href && !hasHrefExpr) {
+        pushFinding(
+          "P1",
+          file,
+          tag.lineNo,
+          "<AdminButtonLink> has no href — a navigation button that goes nowhere",
+          `<AdminButtonLink ${attrs.trim().slice(0, 140)}>`,
+        );
+      }
+    }
+
+    // ------- Customer-admin: internal /admin hrefs must resolve to a page ----
+    if (
+      isCustomerAdmin &&
+      (tag.tagName === "Link" || tag.tagName === "AdminButtonLink" || tag.tagName === "AdminInteractiveCard" || tag.tagName === "a")
+    ) {
+      const href = getAttrString(attrs, "href");
+      if (href && href.startsWith("/admin")) {
+        const pathOnly = href.split(/[?#]/)[0];
+        if (!customerAdminRouteExists(pathOnly)) {
+          pushFinding(
+            "P1",
+            file,
+            tag.lineNo,
+            `href "${pathOnly}" does not resolve to any apps/web page — dead destination`,
+            `<${tag.tagName} href="${href}">`,
+          );
+        }
       }
     }
 

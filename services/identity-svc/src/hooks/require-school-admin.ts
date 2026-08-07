@@ -1,13 +1,19 @@
 /**
  * School-scoped admin gate (preHandler).
  *
- * Admits SCHOOL_ADMIN, SPED_LEAD, DISTRICT_ADMIN, and PLATFORM_ADMIN. The
+ * Admits SCHOOL_ADMIN, SPED_LEAD, and DISTRICT_ADMIN. The
  * hook is the role-gate — fine-grained permission boundaries (StaffRead,
  * TeacherCreate, LearnerCreate, etc.) are enforced per route by
  * `ensureSchoolPermission`, so this hook can safely admit SPED_LEAD even
  * though SPED leads MUST NOT manage staff: `permissionsForCurrentRole`
  * leaves Staff/Teacher/UserManage out of their set and the per-route gate
  * rejects them at the next layer.
+ *
+ * PLATFORM_ADMIN is deliberately not admitted (redesign P0-4): platform
+ * operators reach school consoles only through the audited impersonation
+ * workflow, whose token carries the customer role + tenant + schoolId +
+ * `impersonatedBy` attribution — the former `?schoolId=` any-school
+ * targeting is gone with it.
  *
  * Scope resolution (ADMIN-SCOPE-001 / Inc 24):
  *   - SCHOOL_ADMIN / SPED_LEAD: the requested schoolId (from query/body/
@@ -20,13 +26,11 @@
  *   - DISTRICT_ADMIN: the requested schoolId is taken at face value; the
  *     route handler is responsible for verifying tenant ownership when
  *     it reads/writes school-scoped data.
- *   - PLATFORM_ADMIN: may target any school via ?schoolId=, no tenant
- *     restriction at this layer.
  */
 import { verifyJWT } from "@aivo/security";
 import { hasSchoolAssignment } from "../lib/school-assignments.js";
 
-const ADMITTED_ROLES = ["SCHOOL_ADMIN", "SPED_LEAD", "DISTRICT_ADMIN", "PLATFORM_ADMIN"];
+const ADMITTED_ROLES = ["SCHOOL_ADMIN", "SPED_LEAD", "DISTRICT_ADMIN"];
 const SCHOOL_SCOPED_ROLES = ["SCHOOL_ADMIN", "SPED_LEAD"];
 
 export interface SchoolScopeResolution {
@@ -46,8 +50,8 @@ export interface SchoolScopeRejection {
  * Fastify-aware wrapper.
  *
  * Returns `{ ok: true, tenantId, schoolId }` for an admit, with `schoolId`
- * undefined when the caller (PLATFORM_ADMIN with no ?schoolId=) is
- * deliberately operating across schools.
+ * undefined when a DISTRICT_ADMIN request names no specific school (the
+ * route handler then scopes by tenant).
  */
 export async function resolveSchoolScope(
   db: any,
@@ -65,7 +69,7 @@ export async function resolveSchoolScope(
   }
 
   const tid = payload.tenantId;
-  if (!tid && role !== "PLATFORM_ADMIN") {
+  if (!tid) {
     return { ok: false, status: 400, error: "No tenant context" };
   }
 
@@ -103,10 +107,9 @@ export async function resolveSchoolScope(
     return { ok: true, tenantId: tid, schoolId: target };
   }
 
-  // DISTRICT_ADMIN / PLATFORM_ADMIN. PLATFORM_ADMIN may omit tenant
-  // entirely; DISTRICT_ADMIN always has one. The route handler still
+  // DISTRICT_ADMIN — always tenant-scoped. The route handler still
   // verifies tenant ownership of any school it reads/writes.
-  return { ok: true, tenantId: tid ?? "", schoolId: requestedSchoolId };
+  return { ok: true, tenantId: tid, schoolId: requestedSchoolId };
 }
 
 export async function requireSchoolAdmin(req: any, reply: any) {

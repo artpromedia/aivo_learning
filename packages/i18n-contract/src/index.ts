@@ -930,6 +930,12 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "Option {number}",
   "Question",
   "Questions",
+  // Verified identical after translation (added with the admin bell/policy-exceptions
+  // round): a fr homograph table header, and two ICU placeholder-only templates
+  // (a date-range window and a "learner — requirement" row title).
+  "Actions",
+  "{start} – {end}",
+  "{learner} — {requirement}",
 ];
 
 /* ============================================================================

@@ -1,24 +1,59 @@
 import { redirect } from "next/navigation";
+import { isCustomerAdminRole, parseAcademicPeriod } from "@aivo/admin-contracts";
 import { getSession } from "@/lib/auth/session";
-import { DistrictOverview } from "@/components/admin/DistrictOverview";
-import { SchoolOverview } from "@/components/admin/SchoolOverview";
+import { buildCustomerAdminDashboard } from "@/lib/admin-dashboard/build-dashboard";
+import { AdminDashboardShell } from "@/components/admin/dashboard/AdminDashboardShell";
+import { AdminMethodologyDrawer } from "@/components/admin/dashboard/AdminMethodologyDrawer";
+import { PermissionChangedState } from "@/components/admin/dashboard/PermissionChangedState";
 
-export default async function AdminOverviewPage() {
+export const dynamic = "force-dynamic";
+
+/**
+ * Customer-admin command center (redesign Phase 6). Server component:
+ *   1. verify the session,
+ *   2. resolve the customer role + authoritative scope FROM the session,
+ *   3. validate the academic period from the URL (bad input falls back),
+ *   4. build the role-filtered view model (only authorized sources are
+ *      read; one failed source degrades one card),
+ *   5. render the shared shell — three role compositions, one anatomy.
+ *
+ * No broad raw dataset reaches the browser: the view model carries only
+ * what renders. Platform roles are never served here — they live on the
+ * isolated control plane and enter customer consoles only through audited
+ * impersonation (which arrives holding a customer role).
+ */
+export default async function AdminOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/signin");
-  // District/school admins render their own scoped console. The caller's tenant
-  // UUID (their district id, or for a school admin their school id) comes from
-  // the session and is passed to the real, tenant-scoped overview endpoint.
-  if (session.role === "district_admin")
-    return <DistrictOverview districtId={session.tenantId ?? null} />;
-  // school_admin (principals) and sped_lead (school-scoped SPED administrators)
-  // both land on the school overview; the overview itself adapts permission-
-  // sensitive cards to the role (section 2.4 of the admin-review plan).
-  if (session.role === "school_admin" || session.role === "sped_lead")
-    return <SchoolOverview schoolId={session.tenantId ?? null} role={session.role} />;
-  // Platform Admin is NOT a customer role and is no longer served from this app.
-  // It lives on the isolated control plane at admin.aivolearning.com. Anyone who
-  // reaches here with a platform role is sent to sign in (they cannot have a
-  // valid enterprise session) — never rendered a platform surface here.
-  redirect("/signin");
+  // Platform roles are never served here (they live on the isolated control
+  // plane and enter customer consoles only via audited impersonation, which
+  // arrives holding a customer role) — same rule the layouts enforce.
+  if (!isCustomerAdminRole(session.role)) redirect("/signin");
+  const period = parseAcademicPeriod((await searchParams).period);
+  const vm = await buildCustomerAdminDashboard(session, period);
+  if (!vm) {
+    // A customer-admin session WITHOUT an organization context (no tenant
+    // claim) gets an explained state inside the shell — nothing is fetched,
+    // nothing zeros, navigation stays usable.
+    return (
+      <PermissionChangedState
+        titleKey="admin.dashboard.noTenant.title"
+        bodyKey="admin.dashboard.noTenant.body"
+        safeHref="/signin"
+        safeLabelKey="admin.dashboard.noTenant.cta"
+      />
+    );
+  }
+
+  // District/sponsor admins additionally get the compliance methodology
+  // drawer (SPEC §12) — the truthful "why there is no score yet" record.
+  return (
+    <AdminDashboardShell vm={vm}>
+      {vm.complianceDetail ? <AdminMethodologyDrawer compliance={vm.complianceDetail} /> : null}
+    </AdminDashboardShell>
+  );
 }

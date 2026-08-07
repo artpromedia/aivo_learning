@@ -197,6 +197,161 @@ export function navItemsForRole(group: NavGroup, role: Role): NavItem[] {
 }
 
 /**
+ * Grouped admin navigation (redesign Phase 11, SPEC §4–6). The flat
+ * role-filtered list becomes ≤6 understandable workflow groups per role.
+ *
+ * Grouping is a PARTITION of `navItemsForRole` output — it can only arrange
+ * items the role already holds, never add one, so no role gains access
+ * through regrouping and no unauthorized label/href reaches the browser.
+ * Any authorized item a group map misses lands in the role's LAST group
+ * (nothing authorized becomes deep-link-only).
+ *
+ * Group labels localize via `admin.navGroups.*`; district labels adapt to
+ * sponsor orgKind through the same `org.term.*` data as everything else —
+ * label substitution, no fork.
+ */
+export interface AdminNavGroup {
+  id: string;
+  /** i18n key under admin.navGroups.* */
+  labelKey: string;
+  items: NavItem[];
+}
+
+const ADMIN_GROUP_DEFS: Readonly<
+  Partial<Record<Role, ReadonlyArray<{ id: string; labelKey: string; hrefs: readonly string[] }>>>
+> = {
+  district_admin: [
+    { id: "command-center", labelKey: "admin.navGroups.commandCenter", hrefs: ["/admin"] },
+    {
+      id: "org-people",
+      labelKey: "admin.navGroups.orgPeople",
+      hrefs: [
+        "/admin/district/schools",
+        "/admin/district/learners",
+        "/admin/district/staff",
+        "/admin/district/admins",
+        "/admin/district/families",
+        "/admin/district/invitations",
+      ],
+    },
+    {
+      id: "learning-support",
+      labelKey: "admin.navGroups.learningSupport",
+      hrefs: [
+        "/admin/district/classrooms",
+        "/admin/district/curriculum",
+        "/admin/district/baseline-policies",
+        "/admin/district/iep",
+        "/admin/district/interventions",
+        "/admin/district/analytics",
+      ],
+    },
+    {
+      id: "data-ops",
+      labelKey: "admin.navGroups.dataOps",
+      hrefs: [
+        "/admin/district/provisioning",
+        "/admin/district/usage",
+        "/admin/district/devices",
+        "/admin/district/integrations",
+        "/admin/district/exports",
+      ],
+    },
+    {
+      id: "trust-admin",
+      labelKey: "admin.navGroups.trustAdmin",
+      hrefs: [
+        "/admin/safety",
+        "/admin/compliance/residency",
+        "/admin/compliance/transition",
+        "/admin/district/activity",
+        "/admin/district/sso",
+        "/admin/district/scim",
+        "/admin/district/settings",
+        "/admin/settings",
+      ],
+    },
+  ],
+  school_admin: [
+    { id: "command-center", labelKey: "admin.navGroups.commandCenter", hrefs: ["/admin"] },
+    {
+      id: "school-ops",
+      labelKey: "admin.navGroups.schoolOps",
+      hrefs: [
+        "/admin/school/classes",
+        "/admin/school/staff",
+        "/admin/school/import",
+        "/admin/school/integrations",
+        "/admin/district/devices",
+      ],
+    },
+    {
+      id: "sped-support",
+      labelKey: "admin.navGroups.spedSupport",
+      hrefs: [
+        "/admin/school/sped",
+        "/admin/school/sped/reviews",
+        "/admin/school/sped/caseload",
+        "/admin/school/sped/interventions",
+      ],
+    },
+    {
+      id: "insights-admin",
+      labelKey: "admin.navGroups.insightsAdmin",
+      hrefs: ["/admin/school/reports", "/admin/school/notifications", "/admin/settings"],
+    },
+  ],
+  sped_lead: [
+    { id: "command-center", labelKey: "admin.navGroups.today", hrefs: ["/admin"] },
+    {
+      id: "sped-work",
+      labelKey: "admin.navGroups.spedWork",
+      hrefs: [
+        "/admin/school/sped",
+        "/admin/school/sped/reviews",
+        "/admin/school/sped/caseload",
+        "/admin/school/sped/interventions",
+      ],
+    },
+    {
+      id: "context-account",
+      labelKey: "admin.navGroups.contextAccount",
+      hrefs: ["/admin/school/classes", "/admin/school/reports", "/admin/settings"],
+    },
+  ],
+};
+
+/**
+ * The grouped desktop navigation for an admin role. Pure partition of the
+ * role-filtered flat list: every authorized item appears in exactly one
+ * group; items the group map doesn't name fall into the role's last group.
+ */
+export function adminNavGroups(role: Role): AdminNavGroup[] {
+  const items = navItemsForRole("admin", role);
+  const defs = ADMIN_GROUP_DEFS[role];
+  if (!defs || defs.length === 0) {
+    return [{ id: "all", labelKey: "admin.navGroups.commandCenter", items }];
+  }
+  const byHref = new Map(items.map((item) => [item.href, item]));
+  const used = new Set<string>();
+  const groups: AdminNavGroup[] = defs.map((def) => {
+    const groupItems: NavItem[] = [];
+    for (const href of def.hrefs) {
+      const item = byHref.get(href);
+      if (item) {
+        groupItems.push(item);
+        used.add(href);
+      }
+    }
+    return { id: def.id, labelKey: def.labelKey, items: groupItems };
+  });
+  // Safety net: anything authorized but unmapped stays reachable.
+  const leftovers = items.filter((item) => !used.has(item.href));
+  if (leftovers.length > 0) groups[groups.length - 1].items.push(...leftovers);
+  return groups.filter((group) => group.items.length > 0);
+}
+
+/**
  * Phone tabs per admin role (admin design doc 11) — the four consoles that own
  * the bottom bar under 768px. Doc 11 names them per role, and registry order
  * cannot express that: the SPED cluster leads the school block for SPED leads,
@@ -206,7 +361,15 @@ export function navItemsForRole(group: NavGroup, role: Role): NavItem[] {
 export const ADMIN_PHONE_TABS: Readonly<Partial<Record<Role, readonly string[]>>> = {
   district_admin: ["/admin", "/admin/district/learners", "/admin/district/iep", "/admin/district/exports"],
   school_admin: ["/admin", "/admin/school/classes", "/admin/school/import", "/admin/school/reports"],
-  sped_lead: ["/admin", "/admin/school/sped", "/admin/school/sped/reviews", "/admin/school/sped/caseload"],
+  // Redesign Phase 11: a SPED lead's day is Today → Reviews → Caseload →
+  // Interventions; the SPED families/consent console stays one tap away in
+  // More.
+  sped_lead: [
+    "/admin",
+    "/admin/school/sped/reviews",
+    "/admin/school/sped/caseload",
+    "/admin/school/sped/interventions",
+  ],
 };
 
 /**

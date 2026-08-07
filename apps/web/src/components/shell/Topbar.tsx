@@ -8,11 +8,22 @@ import { signOutAction } from "@/lib/auth/actions";
 import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { isCustomerAdminRole } from "@/lib/admin/access";
+import { AdminJumpPalette } from "./AdminJumpPalette";
+import { AdminNotificationsBell } from "@/components/admin/AdminNotificationsBell";
+import { AdminScopeSwitcher } from "@/components/admin/AdminScopeSwitcher";
 
 /**
  * The shared top bar: area label, role chip, language, and the authenticated
  * user's own avatar and name (initials generated from that name — never a
- * canned persona).
+ * canned persona). Customer-admin roles additionally get (Round 2, all
+ * backed by real endpoints):
+ *  - the workspace scope switcher (identity-svc memberships; renders only
+ *    when the account truly has ≥2 workspaces),
+ *  - the "Jump to…" palette (SPEC §14) — role-filtered navigation plus
+ *    role-scoped learner/staff search over the real directory endpoints,
+ *  - the notifications bell (durable notification_tasks task-center via
+ *    comms-svc; server unread counts, audited read receipts).
  */
 export async function Topbar({ user, areaLabel }: { user: User; areaLabel: string }) {
   const t = await getTranslations();
@@ -25,6 +36,13 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
         {roleLabel}
       </span>
       <div className="ms-auto flex items-center gap-2 sm:gap-3">
+        {isCustomerAdminRole(user.role) ? (
+          <>
+            <AdminScopeSwitcher />
+            <AdminJumpPalette role={user.role} />
+            <AdminNotificationsBell />
+          </>
+        ) : null}
         <LanguageSwitcher variant="light" />
         <div className="hidden text-end sm:block">
           <div className="text-sm font-extrabold leading-tight text-ink">{user.name}</div>

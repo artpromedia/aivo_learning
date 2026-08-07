@@ -5,7 +5,12 @@
  * route under that prefix somehow ships without the tenant-scope hook.
  *
  * The hook injects `req.tenantId` and `req.user` for downstream
- * handlers. PLATFORM_ADMIN may impersonate any tenant via `?tenantId=`.
+ * handlers. Tenant scope comes EXCLUSIVELY from the verified token —
+ * a query-supplied `?tenantId=` is never trusted. PLATFORM_ADMIN is
+ * deliberately not admitted (redesign P0-4): platform operators reach
+ * the district console only through the audited impersonation workflow,
+ * whose token carries the customer role + customer tenant +
+ * `impersonatedBy` attribution.
  */
 import { FastifyInstance } from "fastify";
 import { verifyJWT } from "@aivo/security";
@@ -28,14 +33,15 @@ export async function requireDistrictAdmin(req: any, reply: any) {
   // the same /signin/district surface (DISTRICT_ROLES in auth.ts), and are
   // scoped to their OWN tenant below. Omitting them here 403'd every widget in
   // the NGO/nonprofit/foundation console after the login fix (F-19/F-42).
-  const DISTRICT_CONSOLE_ROLES = ["DISTRICT_ADMIN", "PLATFORM_ADMIN", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"];
+  // PLATFORM_ADMIN is deliberately absent (redesign P0-4): operators arrive
+  // via audited impersonation carrying one of these customer roles, and the
+  // former `?tenantId=` override is gone — request-supplied scope is never
+  // trusted (ground rule 8).
+  const DISTRICT_CONSOLE_ROLES = ["DISTRICT_ADMIN", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"];
   if (!DISTRICT_CONSOLE_ROLES.includes(payload.role as string)) {
     return reply.status(403).send({ error: "District admin access required" });
   }
-  const tid =
-    payload.role === "PLATFORM_ADMIN"
-      ? (req.query as any)?.tenantId || payload.tenantId
-      : payload.tenantId;
+  const tid = payload.tenantId;
   if (!tid) {
     return reply.status(400).send({ error: "No tenant context" });
   }

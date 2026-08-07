@@ -9709,7 +9709,17 @@
         "validate": "検証",
         "validating": "検証中…",
         "validRows": "有効",
-        "warningRows": "警告"
+        "warningRows": "警告",
+        "metricCompletionNoActivity": "レッスン活動なし",
+        "assignLearner": "このクラスに学習者を割り当てる",
+        "assignConfirm": "割り当てる",
+        "selectLearner": "学習者を選択…",
+        "learnerAssigned": "学習者を割り当てました — 名簿をサーバーから再読み込みしました。",
+        "assignFailed": "学習者を割り当てられませんでした。",
+        "directoryUnavailable": "学習者ディレクトリは現在利用できません。",
+        "noUnassignedLearners": "ディレクトリのすべての学習者は、すでにこの名簿に登録されています。",
+        "spedReviewsActionsCol": "操作",
+        "spedCaseloadRosterActionsCol": "操作"
       },
       "scopeName": "学校ワークスペース",
       "scopeNameSped": "学校ワークスペース · SPED",
@@ -10320,6 +10330,487 @@
         "updateAction": "ベースラインポリシーを編集",
         "archiveAction": "ベースラインポリシーをアーカイブ"
       }
+    },
+    "dashboard": {
+      "state": {
+        "live": "ライブ",
+        "empty": "データはまだありません",
+        "stale": "古いデータ",
+        "partial": "一部のみ",
+        "estimated": "推定値",
+        "notConfigured": "未設定",
+        "permissionLimited": "ポリシーによる制限",
+        "unavailable": "利用不可"
+      },
+      "freshness": {
+        "readAt": "{time} に読み取り",
+        "sourceAge": "データは {age} 前のもの",
+        "unit": {
+          "minute": "{value, plural, other {# 分}}",
+          "hour": "{value, plural, other {# 時間}}",
+          "day": "{value, plural, other {# 日}}"
+        },
+        "missingSources": "不足: {sources}"
+      },
+      "snapshot": {
+        "live": "ライブ",
+        "partial": "一部のみ",
+        "stale": "古いデータ",
+        "unavailable": "利用不可",
+        "reporting": "{total} ソース中 {reporting} が報告中",
+        "missingTitle": "未報告のソース: {sources}"
+      },
+      "toolbar": {
+        "refresh": "更新",
+        "refreshing": "ソースから再読み取り中…",
+        "periodLabel": "トレンド期間"
+      },
+      "period": {
+        "snapshot": "現在のスナップショット",
+        "last30": "過去 30 日",
+        "last90": "過去 90 日",
+        "next120": "今後 120 日",
+        "option": {
+          "7d": "7 日間",
+          "30d": "30 日間",
+          "90d": "90 日間",
+          "term": "今学期",
+          "year": "学年度"
+        },
+        "last7": "過去7日間",
+        "lastNDays": "過去 {days} 日",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "学期カレンダーが登録されていません — 代わりに過去 {days} 日を表示しています",
+        "calendarUnreadable": "学期カレンダーを読み取れませんでした — 代わりに過去 {days} 日を表示しています"
+      },
+      "header": {
+        "fallbackWorkspace": "あなたのワークスペース",
+        "readOnly": "読み取り専用"
+      },
+      "section": {
+        "kpis": "主要な数値",
+        "panels": "インサイト",
+        "managedPolicies": "組織による管理"
+      },
+      "severity": {
+        "critical": "重大",
+        "warning": "警告",
+        "notice": "通知"
+      },
+      "scope": {
+        "organization": "組織",
+        "organizationDistrict": "学区",
+        "school": "この学校",
+        "caseload": "担当ケース"
+      },
+      "attention": {
+        "sectionLabel": "要対応",
+        "heading": "要対応",
+        "allClear": "対応が必要な項目はありません。",
+        "allClearDetail": "{total} 件のソースすべてを {time} UTC に読み取りました。",
+        "sourceUnreadable": "{source} が応答しませんでした",
+        "sourceNotConfigured": "このソースはまだ設定されていません — 数値は保留され、ゼロではありません。",
+        "sourceUnavailableImpact": "数値は利用不可として表示され、決してゼロにはなりません。コンソールから再試行してください。",
+        "iepOverdue": "{count, plural, other {# 件の IEP レビューが期限超過です}}",
+        "iepOverdueImpact": "法定レビュー期限を過ぎています — 直ちに予定を組んでください。",
+        "iepOverdueOldest": "最も古いものは {days, plural, other {# 日}}前に期限切れ — 直ちに予定を組んでください。",
+        "iepDueSoon": "{count, plural, other {# 件の IEP レビューが 30 日以内に期限を迎えます}}",
+        "iepDue7": "{count, plural, other {# 件の IEP レビューが 7 日以内に期限を迎えます}}",
+        "iepDueSoonImpact": "法定期限が切れる前に会議を計画してください。",
+        "notRostered": {
+          "schools": "{count, plural, other {# 校に SIS の名簿連携がありません}}",
+          "programs": "{count, plural, other {# 件のプログラムに SIS の名簿連携がありません}}",
+          "partnerSites": "{count, plural, other {# 件のパートナー拠点に SIS の名簿連携がありません}}"
+        },
+        "notRosteredImpact": "これらの拠点の名簿は同期されません — 学習者が欠けている可能性があります。",
+        "seatUtilization": "シート利用率が契約枠の {pct} に達しています",
+        "seatUtilizationImpact": "文書化されたしきい値: {threshold}%。登録がブロックされる前にシートを計画してください。",
+        "unassignedLearners": "{count, plural, other {# 名の学習者がどのクラスにも所属していません}}",
+        "unassignedLearnersImpact": "未割り当ての学習者にはレッスン計画も教師も付きません。",
+        "importFailed": "前回の名簿インポートが失敗しました",
+        "importErrors": "{count, plural, other {前回の名簿インポートに # 件のエラーがありました}}",
+        "importImpact": "ジョブ {jobId} — 検証レポートはインポートコンソールで確認してください。",
+        "consentRevoked": "{count, plural, other {# 件の同意記録が取り消されました}}",
+        "consentRevokedImpact": "有効な同意記録がないままサービスを継続することはできません。",
+        "consentGaps": "{count, plural, other {#人の学習者に同意記録がありません}}",
+        "consentGapsImpact": "有効な同意記録がないままではサービスを進められません。"
+      },
+      "kpi": {
+        "enrolledLearners": "在籍学習者",
+        "active": {
+          "schools": "アクティブな学校",
+          "programs": "アクティブなプログラム",
+          "partnerSites": "アクティブなパートナー拠点"
+        },
+        "seatUtilization": "シート利用率",
+        "iepReviewsDue": "期限を迎える IEP レビュー",
+        "iepReviewsOverdueCaption": "{overdue, plural, =0 {期限超過なし} other {# 件が期限超過}}",
+        "rosterHealth": "名簿・同期の状態",
+        "rosterHealthCaption": {
+          "schools": "有効な SIS 接続のある学校",
+          "programs": "有効な SIS 接続のあるプログラム",
+          "partnerSites": "有効な SIS 接続のあるパートナー拠点"
+        },
+        "compliance": "コンプライアンス証跡",
+        "activeLearners": "アクティブな学習者",
+        "staff": "スタッフ",
+        "classes": "クラス",
+        "lessonCompletion": "レッスン完了率",
+        "completionCaption": "{sessions, plural, other {この期間のセッション # 件}}",
+        "unassignedLearners": "クラス未所属の学習者",
+        "activeIeps": "有効な IEP",
+        "overdueReviews": "期限超過のレビュー",
+        "due7": "7 日以内に期限",
+        "due30": "30 日以内に期限",
+        "activeCaseload": "アクティブな担当ケース",
+        "caseloadCaption": "{therapists, plural, other {# 名のセラピストが担当}}",
+        "activeInterventions": "実施中の介入",
+        "consentGaps": "同意のギャップ"
+      },
+      "methodology": {
+        "disclosureLabel": "この数値の算出方法",
+        "seatUtilization": "在籍学習者数を、組織レコード上の契約シート枠で割った値です。",
+        "iepReviews": "レビュー日付を持つ確定済み IEP プロファイルから、上限のないデータベース集計で数えます — 件数を絞ったプレビュー一覧は使いません。",
+        "rosterHealth": "統合接続が承認済み・アクティブ・同期中のいずれかの状態にある学校を、学校 ID で照合します。",
+        "complianceNotConfigured": "組織スコープのコンプライアンス証跡はまだ設定されていません。スコアは算出されません — AIVO プラットフォーム自体の統制を使うことは決してありません。",
+        "lessonCompletion": "完了したレッスンセッションを、期間内に開始された全セッションで割った値です。セッションがなければパーセンテージもありません — 決して 0% にはなりません。",
+        "rostering": "少なくとも 1 つのクラスに割り当てられた学習者と、名簿全体との比較です。",
+        "classHealth": "クラスの状態は、利用可能な最も強いシグナルから判定します: 成績簿の平均習熟度、次にレッスン完了率。",
+        "participationTrend": "学習者の習熟度と順調割合を組織単位で記録する日次スナップショットです。スナップショットのない日は空白であり、ゼロではありません。",
+        "spedRollup": "拠点ごとの有効な IEP 目標、担当ケース割り当て、今後のレビュー、介入の件数です。",
+        "caseload": "セラピストと学習者の有効な割り当てです。プレビューは件数制限付きです。完全なページ付き名簿は担当ケースコンソールにあります。",
+        "consentGaps": "確定済みIEPの学習者のうち有効な同意記録がない人数 — 上限付きプレビュー一覧からではなく、データベースの無制限カウントです。"
+      },
+      "panel": {
+        "participationTrend": "参加トレンド",
+        "learnersBy": {
+          "schools": "学校別の学習者",
+          "programs": "プログラム別の学習者",
+          "partnerSites": "パートナー拠点別の学習者"
+        },
+        "spedBy": {
+          "schools": "学校別の IEP レビュー",
+          "programs": "プログラム別の IEP レビュー",
+          "partnerSites": "パートナー拠点別の IEP レビュー"
+        },
+        "completionTrend": "レッスン完了トレンド",
+        "classHealth": "クラス健全度の分布",
+        "rosterHealth": "名簿の状態",
+        "reviewDistribution": "レビュー期限の分布",
+        "caseloadByTherapist": "セラピスト別の担当ケース",
+        "interventionsByTier": "ティア別の介入"
+      },
+      "unit": {
+        "percentOfLearners": "学習者の %",
+        "learners": "学習者",
+        "iepReviews": "IEP レビュー",
+        "percentCompleted": "完了 %",
+        "classes": "クラス",
+        "reviews": "レビュー",
+        "interventions": "介入"
+      },
+      "series": {
+        "onTrack": "順調",
+        "mastery": "習熟度",
+        "completion": "完了率"
+      },
+      "insight": {
+        "participationTrend": "このウィンドウで{days, plural, other {# 日を観測}}。未観測の日は空白として表示されます。",
+        "noObservations": "この期間に観測はありません。",
+        "learnersBySchool": "{school} の在籍が最多で、{count, plural, other {# 名の学習者}}がいます。",
+        "noEnrollmentYet": "まだ学習者が在籍していません。",
+        "spedRollup": "組織全体で{reviews, plural, other {# 件のレビュー}}が期限を迎えます。有効な担当ケース割り当ては {caseload} 件です。",
+        "completionTrend": "過去 30 日間で{sessions, plural, other {# 件のセッション}}。セッションのない日は空白として表示されます。",
+        "noLessonActivity": "この期間のレッスン活動はありません。",
+        "classesNeedSupport": "{count, plural, other {# クラス}}が今すぐ支援を必要としています。",
+        "classesHealthy": "支援しきい値を下回るクラスはありません。",
+        "unassigned": "{count, plural, other {# 名の学習者}}がどのクラスにも所属していません。",
+        "allRostered": "すべての学習者がクラスに割り当てられています。",
+        "reviewsOverdue": "{count, plural, other {# 件のレビュー}}が法定期限を過ぎています。",
+        "reviewsOnTrack": "期限を過ぎたレビューはありません。",
+        "caseload": "{therapists, plural, other {# 名のセラピスト}}のうち上位 {shown} 名を表示 · 有効な割り当て {total} 件。",
+        "caseloadTruncated": "{therapists, plural, other {# 名のセラピスト}}のうち上位 {shown} 名を表示 — 集計には上限があります。完全なページ付き名簿は担当ケースコンソールにあります（有効な割り当て {total} 件）。",
+        "caseloadNoTotal": "{therapists, plural, other {# 名のセラピスト}}のうち上位 {shown} 名を表示 — 上限のない合計を読み取れませんでした。",
+        "interventions": "{total, plural, other {実施中の介入 # 件}}。",
+        "interventionsTruncated": "ティア構成は {total} 件の実施中介入のうち直近の {inHistogram} 件を対象としています — 残りはコンソールをご覧ください。",
+        "notReadable": "このソースを読み取れるようになるまで、値は表示されません。"
+      },
+      "label": {
+        "otherSchools": "{count, plural, other {その他（# 校）}}",
+        "unnamedSchool": "名称不明",
+        "unnamedTherapist": "氏名不明",
+        "noData": "データなし",
+        "inClasses": "クラス所属",
+        "unassigned": "未割り当て",
+        "overdue": "期限超過",
+        "due7": "期限まで 7 日以内",
+        "due8to30": "期限まで 8–30 日",
+        "due31to120": "期限まで 31–120 日",
+        "tier": "ティア {tier}"
+      },
+      "queue": {
+        "title": {
+          "schools": "対応が必要な学校",
+          "programs": "対応が必要なプログラム",
+          "partnerSites": "対応が必要なパートナー拠点"
+        },
+        "titleSchool": "対応が必要な学習者とクラス",
+        "titleSped": "今日の SPED 優先事項",
+        "col": {
+          "school": "学校",
+          "program": "プログラム",
+          "partnerSite": "パートナー拠点",
+          "iepReviews": "IEP レビュー",
+          "caseload": "担当ケース",
+          "interventions": "介入",
+          "learnerOrClass": "学習者 / クラス",
+          "issue": "問題",
+          "detail": "詳細",
+          "learner": "学習者",
+          "obligation": "義務",
+          "due": "期限"
+        },
+        "cell": {
+          "reviewOverdue": "{days, plural, other {# 日超過}}",
+          "reviewDue": "{days, plural, other {あと # 日で期限}}",
+          "obligationIep": "IEP 年次レビュー",
+          "classNeedsSupport": "支援が必要",
+          "noTeacher": "担当教師なし",
+          "learnersAffected": "{count, plural, other {# 名の学習者}}"
+        },
+        "showing": "{total} 件中 {shown} 件を表示",
+        "aggregationPartial": "集計には上限があります",
+        "emptyDistrict": "現在、対応が必要な拠点はありません。",
+        "emptySchool": "現在、対応が必要な学習者・クラスはありません。",
+        "emptySped": "現在、期限を迎える SPED の義務はありません。"
+      },
+      "activity": {
+        "heading": "最近のアクティビティ（監査済み）",
+        "openLog": "アクティビティログを開く",
+        "unavailable": "アクティビティソースが応答しませんでした — 利用不可であり、空ではありません。",
+        "empty": "この読み取りに監査済みの操作はありません。",
+        "action": {
+          "sis_sync_completed": "SIS 同期が完了しました",
+          "admin_invited": "管理者を招待しました",
+          "report_generated": "レポートを生成しました",
+          "compliance_check_passed": "コンプライアンスチェックに合格しました",
+          "school_created": "学校を追加しました",
+          "branding_updated": "ブランディングを更新しました",
+          "school_sped_overview_view": "SPEDワークスペースを表示（監査対象の読み取り）",
+          "school_caseload_drilldown_view": "ケースロード名簿を表示（監査対象の読み取り）",
+          "district_overview_view": "学区概要を表示（監査対象の読み取り）"
+        }
+      },
+      "signals": {
+        "heading": "その他のシグナル"
+      },
+      "signal": {
+        "activePilots": "実施中のパイロット",
+        "adminInvites": "未承諾の管理者招待",
+        "activeInterventions": "実施中の介入",
+        "observedTrendDays": "観測されたトレンド日数",
+        "consentActive": "有効な同意記録",
+        "consentRevoked": "取り消された同意記録",
+        "classesWithIeps": "IEP 学習者のいるクラス",
+        "activeIepGoals": "有効な IEP 目標",
+        "newClasses30d": "新規クラス（30 日）",
+        "support": {
+          "standard": "標準サポート",
+          "supported": "サポートあり",
+          "low-verbal": "低言語",
+          "non-verbal": "非言語",
+          "pre-symbolic": "前象徴期"
+        }
+      },
+      "action": {
+        "inviteAdmin": "管理者を招待",
+        "reportsExports": "レポートとエクスポート",
+        "importRoster": "名簿をインポート",
+        "manageClasses": "クラスを管理",
+        "openReviews": "IEP レビュー",
+        "openCaseload": "担当ケース",
+        "provisionLearner": "学習者をプロビジョニング"
+      },
+      "panelState": {
+        "permissionLimited": "あなたのロールにはこのデータが含まれていません。値は保留されます — ゼロではありません。",
+        "notConfigured": "このソースはまだ設定されていません。値は保留されます — ゼロではありません。",
+        "unavailable": "このソースが応答しませんでした。値は保留されます — ゼロではありません。",
+        "empty": "この期間の観測はまだありません。"
+      },
+      "chart": {
+        "viewAsTable": "表で表示",
+        "noObservation": "観測なし",
+        "share": "割合"
+      },
+      "managed": {
+        "byOrg": "{organization} が管理",
+        "version": "ポリシーバージョン {version}",
+        "asOf": "{date} 時点",
+        "inheritedValue": "継承された設定:",
+        "cannotChangeHere": "この設定は組織から継承されており、ここでは変更できません。",
+        "whereManaged": "この設定の管理場所",
+        "contactAdmin": "継承された設定について質問がある場合は、組織の管理者にお問い合わせください。"
+      },
+      "compliance": {
+        "drawerTitle": "コンプライアンスの算出方法",
+        "notConfiguredExplainer": "組織スコープのコンプライアンス証跡がまだ設定されていないため、スコアは算出されません。証跡が揃うと、スコアは以下の統制の加重指標になります — AIVO プラットフォーム自体の認証を使うことは決してありません。",
+        "calculationVersion": "計算バージョン: {version}",
+        "controlModelHeading": "組織モデルの統制",
+        "missingEvidence": "証跡が必要",
+        "evidencePresent": "証跡あり",
+        "excludedHeading": "除外された統制",
+        "setUpEvidence": "コンプライアンス証跡を設定",
+        "control": {
+          "dpa-status": "データ処理契約",
+          "ferpa-agreement": "FERPA 契約",
+          "coppa-consent": "COPPA 同意状況",
+          "staff-access-reviews": "スタッフのアクセスレビュー",
+          "sso-enforcement": "SSO の強制",
+          "mfa-adoption": "MFA の導入",
+          "dormant-accounts": "休眠アカウントの整理",
+          "data-residency": "データレジデンシー",
+          "export-hygiene": "エクスポートの衛生管理",
+          "iep-timeliness": "IEP レビューの適時性",
+          "required-notices": "必須通知",
+          "staff-training": "スタッフ研修",
+          "policy-exceptions": "ポリシー例外",
+          "retention-configured": "保持設定",
+          "roster-accuracy": "名簿の正確性",
+          "consent-coverage": "同意のカバレッジ"
+        }
+      },
+      "scopeSwitcher": {
+        "label": "ワークスペースを切り替え"
+      },
+      "noTenant": {
+        "title": "ワークスペースが組織にリンクされていません",
+        "body": "管理者アカウントに組織コンテキストがないため、データを読み取れません。再度サインインしてください — 解決しない場合は、組織の管理者にお問い合わせください。",
+        "cta": "再度サインイン"
+      }
+    },
+    "navGroups": {
+      "commandCenter": "コマンドセンター",
+      "orgPeople": "組織とメンバー",
+      "learningSupport": "学習と生徒支援",
+      "dataOps": "データと運用",
+      "trustAdmin": "信頼と管理",
+      "schoolOps": "学校運営",
+      "spedSupport": "SPED と介入",
+      "insightsAdmin": "インサイトと管理",
+      "today": "今日",
+      "spedWork": "IEP レビューと担当ケース",
+      "contextAccount": "学校コンテキストとアカウント"
+    },
+    "jump": {
+      "trigger": "ページへ移動…",
+      "dialogLabel": "ページへ移動",
+      "placeholder": "ページ名を入力…",
+      "noMatches": "一致するページがありません。",
+      "placeholderSearch": "ページ、学習者、スタッフを検索…",
+      "searching": "検索中…",
+      "searchUnavailable": "検索は現在利用できません。",
+      "noResults": "一致する項目がありません。",
+      "sectionLearners": "学習者",
+      "sectionStaff": "スタッフ"
+    },
+    "bell": {
+      "open": "通知",
+      "openWithUnread": "通知 — {count, plural, other {未読#件}}",
+      "heading": "通知",
+      "unreadCount": "{count, plural, =0 {未読なし} other {未読#件}}",
+      "loading": "通知を読み込み中…",
+      "unavailable": "通知は現在利用できません。",
+      "empty": "通知はありません。",
+      "priorityHigh": "高",
+      "truncated": "{total}件中{shown}件を表示"
+    },
+    "scopeSwitcher": {
+      "label": "ワークスペース",
+      "switchFailed": "ワークスペースを切り替えられませんでした。"
+    },
+    "spedActions": {
+      "escalate": "エスカレーション",
+      "escalating": "エスカレーション中…",
+      "escalateDone": "エスカレーションしました — {count, plural, other {管理者#名}}に通知しました",
+      "escalateAlready": "エスカレーション済み",
+      "escalateFailed": "この期限をエスカレーションできませんでした。",
+      "escalatedChip": "エスカレーション済み",
+      "consentGapsHeading": "{count, plural, other {#名の学習者}}に有効な同意がありません",
+      "consentGapsSub": "確定済みの IEP があるのに有効な同意が登録されていない学習者です — その学習者へのサービスは進められません。",
+      "consentGapsNoPreview": "この件数に対応する学習者リストは現在利用できません。",
+      "consentGapsTruncated": "有効な同意のない学習者{total}名中{shown}名を表示しています。",
+      "resend": "依頼を再送",
+      "resending": "送信中…",
+      "resendDone": "同意依頼を保護者に送信しました。",
+      "resendFailed": "同意依頼を送信できませんでした。",
+      "resendSentChip": "送信済み",
+      "locksTitle": "組織が義務付けたポリシーロック",
+      "locksSub": "組織により{locked, plural, other {#件の要件}}がロックされています（対象: {learners, plural, other {学習者#名}}） · {pending, plural, =0 {保留中の例外なし} other {保留中の例外#件}}",
+      "locksUnavailable": "ポリシーロックは現在利用できません。",
+      "locksLearnerCol": "学習者",
+      "locksRequirementCol": "要件",
+      "locksSourceCol": "義務付け元",
+      "locksActionsCol": "操作",
+      "locksTruncated": "ロック済み要件{total}件中{shown}件を表示しています。",
+      "locksSource": {
+        "district": "組織",
+        "programme": "プログラム"
+      },
+      "requestException": "例外を申請",
+      "exceptionPendingChip": "例外申請中",
+      "exceptionModalTitle": "{learner} のポリシー例外を申請",
+      "exceptionModalBody": "ロックされた要件「{requirement}」の免除を組織の管理者に依頼します。決定は記録され、監査対象になります。",
+      "exceptionReasonLabel": "理由（必須）",
+      "exceptionReasonRequired": "理由は必須です。",
+      "exceptionRequested": "例外を申請しました — 組織の管理者に通知しました。",
+      "exceptionFailed": "例外申請を送信できませんでした。",
+      "exceptionSubmit": "申請を送信",
+      "exceptionSubmitting": "送信中…",
+      "cancel": "キャンセル",
+      "reassign": "再割り当て",
+      "reassignModalTitle": "{learner} を再割り当て",
+      "reassignModalBody": "この学習者を別のセラピストのアクティブな担当ケースに移動します。変更はアトミックに行われ、監査対象になります。理由は必須です。",
+      "reassignTargetLabel": "新しいセラピスト",
+      "reassignTargetPlaceholder": "セラピストを選択…",
+      "reassignDirectoryLoading": "セラピストディレクトリを読み込み中…",
+      "reassignDirectoryUnavailable": "セラピストディレクトリは現在利用できません。",
+      "reassignNoOtherTherapists": "この組織には、再割り当てできる他のアクティブなセラピストがいません。",
+      "reassignReasonLabel": "理由（必須）",
+      "reassignDone": "{learner} を再割り当てしました — 担当ケースをサーバーから再読み込みしました。",
+      "reassignFailed": "この学習者を再割り当てできませんでした。",
+      "reassignSubmit": "再割り当て",
+      "reassignSubmitting": "再割り当て中…"
+    },
+    "policyExceptions": {
+      "title": "ポリシー例外",
+      "subtitle": "組織が義務付けたベースライン要件の免除を求める学校スタッフからの申請です。承認には確認が必要で、承認すると免除が適用されます。",
+      "loading": "例外を読み込み中…",
+      "unavailable": "ポリシー例外は現在利用できません。",
+      "nonePending": "保留中の例外申請はありません。",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "{role}による申請 · ポリシー: {template}",
+      "noTemplate": "テンプレートの記録なし",
+      "deny": "却下",
+      "approve": "承認",
+      "status": {
+        "approved": "承認済み",
+        "denied": "却下済み",
+        "revoked": "取り消し済み"
+      },
+      "approveModalTitle": "{learner} の例外を承認",
+      "denyModalTitle": "{learner} の例外を却下",
+      "approveModalBody": "承認すると、この学習者についてロックされた要件「{requirement}」が免除されます。免除には例外 ID が付与され、監査対象になります。",
+      "denyModalBody": "却下すると、要件「{requirement}」は引き続き適用されます。理由は記録され、申請者に表示されます。",
+      "decisionReasonLabel": "決定理由（必須）",
+      "reasonRequired": "決定理由は必須です。",
+      "cancel": "キャンセル",
+      "deciding": "決定を記録中…",
+      "approveConfirm": "承認して免除",
+      "denyConfirm": "申請を却下",
+      "approved": "例外を承認しました — 免除が適用されました。",
+      "denied": "例外を却下しました。",
+      "decisionFailed": "決定を記録できませんでした。",
+      "stepUpAction": "ポリシー例外の承認"
     }
   },
   "mobile": {

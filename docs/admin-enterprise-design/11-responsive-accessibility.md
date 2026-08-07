@@ -6,7 +6,7 @@
 - ≥1280: persistent 256px sidebar, grouped per 02, badges (tasks/notifications)
 - 1024–1279: collapsible 72px icon rail (tooltips + accessible names)
 - 768–1023: 88px rail (icon + ≥11px label) + drawer for overflow
-- <768 (mobile web): top bar (org chip, page title, bell) + 4 labeled bottom tabs + More — tabs per role: District {Overview, Learners, Compliance, Reports}+More; School {Overview, Classes, Import, Reports}+More; SPED {Overview, Reviews, Caseload, Meetings}+More
+- <768 (mobile web): top bar (org chip, page title, bell) + 4 labeled bottom tabs + More — tabs per role (as built in `ADMIN_PHONE_TABS`, `apps/web/src/components/shell/nav-config.tsx`): District {Overview, Learners, Compliance, Reports & exports}+More; School {Overview, Classes, Import, Reports}+More; SPED {Today (`/admin`), Reviews, Caseload, Interventions}+More — the redesign replaced the earlier SPED "Meetings" tab; the SPED families/consent console stays one tap away in More
 - 200% zoom: desktop widths behave as the 640–720px class → rail + drawer, no horizontal scroll of chrome
 - Always visible: current role area label (exists), org name + orgKind chip, school chip/switcher (school-scoped roles), ScopeSwitcher for multi-school SPED leads; nav never disappears at any width (kills `hidden lg:flex` for admin group)
 

@@ -88,8 +88,10 @@ async function requireTenantAdmin(req: any, reply: any) {
     return reply.status(401).send({ error: "Missing authorization" });
   try {
     const payload = await verifyJWT<any>(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN" && payload.role !== "DISTRICT_ADMIN") {
-      return reply.status(403).send({ error: "District or platform admin required" });
+    // Customer endpoint: DISTRICT_ADMIN only (redesign P0-4). Platform
+    // operators arrive via audited impersonation carrying DISTRICT_ADMIN.
+    if (payload.role !== "DISTRICT_ADMIN") {
+      return reply.status(403).send({ error: "District admin required" });
     }
     req.user = payload;
   } catch {
@@ -98,7 +100,7 @@ async function requireTenantAdmin(req: any, reply: any) {
 }
 
 function ensureTenantScope(req: any, tenantId: string): boolean {
-  return req.user.role === "PLATFORM_ADMIN" || req.user.tenantId === tenantId;
+  return req.user.tenantId === tenantId;
 }
 
 export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
@@ -106,10 +108,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/scim-tokens",
     { schema: getAdminSvcScimTokensSchema, preHandler: requireTenantAdmin },
     async (req: any, reply) => {
-      const tenantId =
-        req.user.role === "PLATFORM_ADMIN"
-          ? (req.query?.tenantId as string) || req.user.tenantId
-          : req.user.tenantId;
+      const tenantId = req.user.tenantId;
       if (!tenantId) return reply.status(400).send({ error: "tenantId required" });
 
       // Lazy rotation sweep: a rotation leaves the old token alive for the
@@ -364,10 +363,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/scim-unmapped-groups",
     { schema: getAdminSvcScimUnmappedGroupsSchema, preHandler: requireTenantAdmin },
     async (req: any, reply) => {
-      const tenantId =
-        req.user.role === "PLATFORM_ADMIN"
-          ? (req.query?.tenantId as string) || req.user.tenantId
-          : req.user.tenantId;
+      const tenantId = req.user.tenantId;
       if (!tenantId) return reply.status(400).send({ error: "tenantId required" });
       const includeResolved = req.query?.includeResolved === "1";
       const where = includeResolved
@@ -424,10 +420,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/scim-activity",
     { schema: getAdminSvcScimActivitySchema, preHandler: requireTenantAdmin },
     async (req: any, reply) => {
-      const tenantId =
-        req.user.role === "PLATFORM_ADMIN"
-          ? (req.query?.tenantId as string) || req.user.tenantId
-          : req.user.tenantId;
+      const tenantId = req.user.tenantId;
       if (!tenantId) return reply.status(400).send({ error: "tenantId required" });
       const rows = await db
         .select({ action: adminAuditLog.action, n: count() })
@@ -457,10 +450,7 @@ export function registerScimTokenRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/scim-activity/rows",
     { schema: getAdminSvcScimActivityRowsSchema, preHandler: requireTenantAdmin },
     async (req: any, reply) => {
-      const tenantId =
-        req.user.role === "PLATFORM_ADMIN"
-          ? (req.query?.tenantId as string) || req.user.tenantId
-          : req.user.tenantId;
+      const tenantId = req.user.tenantId;
       if (!tenantId) return reply.status(400).send({ error: "tenantId required" });
 
       const limit = 50;

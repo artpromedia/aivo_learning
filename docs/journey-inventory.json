@@ -17,11 +17,11 @@
       "teacher": 16,
       "therapist": 11
     },
-    "controls": 582,
-    "serviceWired": 388,
-    "nextLocal": 194,
+    "controls": 600,
+    "serviceWired": 412,
+    "nextLocal": 188,
     "unwired": 0,
-    "auditedNextLocalHandlers": 29
+    "auditedNextLocalHandlers": 27
   },
   "routes": [
     {
@@ -75,57 +75,7 @@
       "route": "/admin",
       "file": "apps/web/src/app/admin/page.tsx",
       "persona": "org_admin",
-      "controls": [
-        {
-          "name": "connectIntegration",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/integrations/${encodeURIComponent(id)}/connect",
-          "auditWired": false
-        },
-        {
-          "name": "getDistrictIepSummary",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/iep/district/summary",
-          "auditWired": false
-        },
-        {
-          "name": "getDistrictOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getMyWorkspaces",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/auth/memberships",
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "runRosterSync",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/integrations/${encodeURIComponent(id)}/sync",
-          "auditWired": false
-        },
-        {
-          "name": "switchWorkspace",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/auth/switch-workspace",
-          "auditWired": true
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/admin/compliance/residency",
@@ -278,7 +228,29 @@
       "route": "/admin/district/baseline-policies",
       "file": "apps/web/src/app/admin/district/baseline-policies/page.tsx",
       "persona": "district_admin",
-      "controls": []
+      "controls": [
+        {
+          "name": "approvePolicyException",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-exceptions/${encodeURIComponent(exceptionId)}/approve",
+          "auditWired": null
+        },
+        {
+          "name": "denyPolicyException",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-exceptions/${encodeURIComponent(exceptionId)}/deny",
+          "auditWired": null
+        },
+        {
+          "name": "listPolicyExceptions",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-exceptions${exceptionsQs(status)}",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/admin/district/baseline-policies/[templateId]",
@@ -604,36 +576,7 @@
       "route": "/admin/district/overview",
       "file": "apps/web/src/app/admin/district/overview/page.tsx",
       "persona": "district_admin",
-      "controls": [
-        {
-          "name": "getDistrictIepSummary",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/iep/district/summary",
-          "auditWired": false
-        },
-        {
-          "name": "getDistrictOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getMyWorkspaces",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/auth/memberships",
-          "auditWired": null
-        },
-        {
-          "name": "switchWorkspace",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/auth/switch-workspace",
-          "auditWired": true
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/admin/district/provisioning",
@@ -866,6 +809,20 @@
           "store": "services/admin-svc",
           "path": null,
           "auditWired": null
+        },
+        {
+          "name": "listSchoolLearnersDirectory",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/learners${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        },
+        {
+          "name": "updateSchoolClassroomRoster",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
         }
       ]
     },
@@ -1008,6 +965,20 @@
       "persona": "school_admin",
       "controls": [
         {
+          "name": "escalateIepDeadline",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getBaselinePolicyLocks",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
+          "auditWired": null
+        },
+        {
           "name": "getSchoolOverview",
           "wire": "service",
           "store": "services/admin-svc",
@@ -1016,6 +987,34 @@
         },
         {
           "name": "getSchoolTherapistCaseload",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolTherapists",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/therapists",
+          "auditWired": null
+        },
+        {
+          "name": "reassignCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
+          "auditWired": null
+        },
+        {
+          "name": "requestPolicyException",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-exceptions",
+          "auditWired": null
+        },
+        {
+          "name": "resendConsentRequest",
           "wire": "service",
           "store": "services/admin-svc",
           "path": null,
@@ -1029,6 +1028,20 @@
       "persona": "school_admin",
       "controls": [
         {
+          "name": "escalateIepDeadline",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getBaselinePolicyLocks",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
+          "auditWired": null
+        },
+        {
           "name": "getSchoolOverview",
           "wire": "service",
           "store": "services/admin-svc",
@@ -1037,6 +1050,34 @@
         },
         {
           "name": "getSchoolTherapistCaseload",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolTherapists",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/therapists",
+          "auditWired": null
+        },
+        {
+          "name": "reassignCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
+          "auditWired": null
+        },
+        {
+          "name": "requestPolicyException",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-exceptions",
+          "auditWired": null
+        },
+        {
+          "name": "resendConsentRequest",
           "wire": "service",
           "store": "services/admin-svc",
           "path": null,
@@ -1050,6 +1091,20 @@
       "persona": "school_admin",
       "controls": [
         {
+          "name": "escalateIepDeadline",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getBaselinePolicyLocks",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
+          "auditWired": null
+        },
+        {
           "name": "getSchoolOverview",
           "wire": "service",
           "store": "services/admin-svc",
@@ -1058,6 +1113,34 @@
         },
         {
           "name": "getSchoolTherapistCaseload",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolTherapists",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/therapists",
+          "auditWired": null
+        },
+        {
+          "name": "reassignCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
+          "auditWired": null
+        },
+        {
+          "name": "requestPolicyException",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-exceptions",
+          "auditWired": null
+        },
+        {
+          "name": "resendConsentRequest",
           "wire": "service",
           "store": "services/admin-svc",
           "path": null,
@@ -1071,6 +1154,20 @@
       "persona": "school_admin",
       "controls": [
         {
+          "name": "escalateIepDeadline",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "getBaselinePolicyLocks",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
+          "auditWired": null
+        },
+        {
           "name": "getSchoolOverview",
           "wire": "service",
           "store": "services/admin-svc",
@@ -1079,6 +1176,34 @@
         },
         {
           "name": "getSchoolTherapistCaseload",
+          "wire": "service",
+          "store": "services/admin-svc",
+          "path": null,
+          "auditWired": null
+        },
+        {
+          "name": "listSchoolTherapists",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/therapists",
+          "auditWired": null
+        },
+        {
+          "name": "reassignCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
+          "auditWired": null
+        },
+        {
+          "name": "requestPolicyException",
+          "wire": "service",
+          "store": "services/assessment-svc",
+          "path": "/api/assessments/baseline-policy-exceptions",
+          "auditWired": null
+        },
+        {
+          "name": "resendConsentRequest",
           "wire": "service",
           "store": "services/admin-svc",
           "path": null,

@@ -49,6 +49,9 @@ export interface IdentityLoginOk {
    * every request handler to decode the JWT (ADMIN-RBAC-002).
    */
   permissions?: readonly string[];
+  /** School-scope claims (Round 3): primary pin + durable assignment set. */
+  schoolId?: string;
+  availableSchoolIds?: readonly string[];
   /**
    * Raw refresh token — ONLY present when the login was forwarded with
    * `x-aivo-client: native` (see the mobile token route). identity-svc keeps
@@ -163,6 +166,7 @@ export async function loginWithIdentity(
     return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
   }
   const permissions = extractTokenPermissions(body.accessToken);
+  const schoolScope = extractSchoolScopeClaims(body.accessToken);
   return {
     ok: true,
     userId: body.user.id,
@@ -171,6 +175,7 @@ export async function loginWithIdentity(
     accessToken: body.accessToken,
     ...(body.user.name ? { name: body.user.name } : {}),
     ...(permissions != null ? { permissions } : {}),
+    ...schoolScope,
     // Only ever present for native-flagged logins (see forwardHeaders above);
     // identity-svc omits it entirely for cookie-based web logins.
     ...(typeof body.refreshToken === "string" && body.refreshToken
@@ -220,6 +225,9 @@ export interface IdentityMfaVerifyOk {
   name?: string;
   /** Same claim extraction as loginWithIdentity (ADMIN-RBAC-002). */
   permissions?: readonly string[];
+  /** School-scope claims (Round 3): primary pin + durable assignment set. */
+  schoolId?: string;
+  availableSchoolIds?: readonly string[];
   /** True when the challenge was satisfied with a recovery code (the UI may want to warn). */
   usedRecoveryCode?: boolean;
 }
@@ -306,6 +314,7 @@ function mapMfaVerifySuccess(body: {
     return { ok: false, status: 502, error: "identity-svc returned an unexpected response" };
   }
   const permissions = extractTokenPermissions(body.accessToken);
+  const schoolScope = extractSchoolScopeClaims(body.accessToken);
   return {
     ok: true,
     userId: body.user.id,
@@ -315,6 +324,7 @@ function mapMfaVerifySuccess(body: {
     ...(body.user.email ? { email: body.user.email } : {}),
     ...(body.user.name ? { name: body.user.name } : {}),
     ...(permissions != null ? { permissions } : {}),
+    ...schoolScope,
     ...(body.usedRecoveryCode ? { usedRecoveryCode: true } : {}),
   };
 }
@@ -524,6 +534,9 @@ export interface IdentityAcceptOk {
   email: string;
   name?: string;
   permissions?: readonly string[];
+  /** School-scope claims (Round 3): primary pin + durable assignment set. */
+  schoolId?: string;
+  availableSchoolIds?: readonly string[];
   /** Guardian onboarding handoff — present when the invite was bound to a learner. */
   onboarding?: { learnerId: string; next: string; learnerName?: string };
 }
@@ -558,6 +571,7 @@ export async function acceptIdentityInvite(
     return { ok: false, status: res.status, error: body?.error ?? "Could not accept this invitation." };
   }
   const permissions = extractTokenPermissions(body.accessToken);
+  const schoolScope = extractSchoolScopeClaims(body.accessToken);
   return {
     ok: true,
     userId: body.user.id,
@@ -567,6 +581,7 @@ export async function acceptIdentityInvite(
     email: body.user.email,
     name: body.user.name,
     ...(permissions != null ? { permissions } : {}),
+    ...schoolScope,
     ...(body.onboarding ? { onboarding: body.onboarding } : {}),
   };
 }
@@ -581,13 +596,7 @@ export async function acceptIdentityInvite(
  */
 function extractTokenPermissions(token: string): readonly string[] | undefined {
   try {
-    const part = token.split(".")[1];
-    if (!part) return undefined;
-    const padded = part.replace(/-/g, "+").replace(/_/g, "/");
-    const json = typeof Buffer !== "undefined"
-      ? Buffer.from(padded, "base64").toString("utf8")
-      : atob(padded);
-    const payload = JSON.parse(json) as { permissions?: unknown };
+    const payload = decodeTokenPayload(token) as { permissions?: unknown };
     if (!Array.isArray(payload.permissions)) return undefined;
     // Canonical policy (Phase 1): an explicitly EMPTY bag is a decision
     // ("no permissions"), so it round-trips as [] — collapsing it to
@@ -595,5 +604,45 @@ function extractTokenPermissions(token: string): readonly string[] | undefined {
     return payload.permissions.filter((p): p is string => typeof p === "string");
   } catch {
     return undefined;
+  }
+}
+
+function decodeTokenPayload(token: string): unknown {
+  const part = token.split(".")[1];
+  if (!part) throw new Error("malformed token");
+  const padded = part.replace(/-/g, "+").replace(/_/g, "/");
+  const json = typeof Buffer !== "undefined"
+    ? Buffer.from(padded, "base64").toString("utf8")
+    : atob(padded);
+  return JSON.parse(json);
+}
+
+/**
+ * School-scope claims (Round 3): identity-svc mints `schoolId` (primary
+ * pin) and `availableSchoolIds` (the durable school_admin_assignments set)
+ * for SCHOOL_ADMIN / SPED_LEAD tokens. Same trust rationale as
+ * extractTokenPermissions — decoded from a token we received DIRECTLY from
+ * identity-svc, and every server-side consumer that acts on a school id
+ * re-verifies via hasSchoolAssignment. Undefined on any decode failure.
+ */
+export function extractSchoolScopeClaims(
+  token: string,
+): { schoolId?: string; availableSchoolIds?: readonly string[] } {
+  try {
+    const payload = decodeTokenPayload(token) as {
+      schoolId?: unknown;
+      availableSchoolIds?: unknown;
+    };
+    const out: { schoolId?: string; availableSchoolIds?: readonly string[] } = {};
+    if (typeof payload.schoolId === "string" && payload.schoolId) out.schoolId = payload.schoolId;
+    if (Array.isArray(payload.availableSchoolIds)) {
+      const ids = payload.availableSchoolIds.filter(
+        (v): v is string => typeof v === "string" && v.length > 0,
+      );
+      if (ids.length > 0) out.availableSchoolIds = ids;
+    }
+    return out;
+  } catch {
+    return {};
   }
 }

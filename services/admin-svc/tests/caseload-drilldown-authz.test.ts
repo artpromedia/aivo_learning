@@ -16,7 +16,9 @@
  *   - admin in tenant A requesting :schoolId of tenant B → 403
  *     (forbidden_cross_tenant, caught by requireSchoolAdmin before the
  *     route handler even runs)
- *   - PLATFORM_ADMIN may read across tenants → 200
+ *   - direct PLATFORM_ADMIN token → 403 for every tenant (P0-4; audited
+ *     impersonation carrying a customer role is the only operator path)
+ *   - impersonation token (customer role + impersonatedBy) → 200 own tenant
  *   - non-admin role (TEACHER) → 403
  *
  * DATABASE_URL required; skipped otherwise so the suite runs in CI
@@ -225,15 +227,45 @@ test(
 );
 
 test(
-  "caseload drilldown: platform admin may read across tenants (200)",
+  "caseload drilldown: direct PLATFORM_ADMIN token is refused (403) — impersonation is the only operator path (P0-4)",
   { skip: SKIP },
   async () => {
-    const { app, db, tenantB, therapistB, authPlatform } = await bootstrap();
+    const { app, db, tenantA, tenantB, therapistA, therapistB, authPlatform } = await bootstrap();
     try {
+      for (const [tenant, therapist] of [
+        [tenantA, therapistA],
+        [tenantB, therapistB],
+      ] as const) {
+        const res = await app.inject({
+          method: "GET",
+          url: `/admin/schools/${tenant.id}/caseload/${therapist.id}`,
+          headers: authPlatform,
+        });
+        assert.equal(res.statusCode, 403, res.body);
+      }
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "caseload drilldown: impersonation token (customer role) may read its OWN tenant's therapist (200)",
+  { skip: SKIP },
+  async () => {
+    const { app, db, tenantA, therapistA } = await bootstrap();
+    const { signJWT } = await import("@aivo/security");
+    try {
+      const token = await signJWT({
+        sub: "88888888-8888-8888-8888-888888888888",
+        role: "SPED_LEAD",
+        tenantId: tenantA.id,
+        impersonatedBy: "99999999-9999-9999-9999-999999999999",
+      } as any);
       const res = await app.inject({
         method: "GET",
-        url: `/admin/schools/${tenantB.id}/caseload/${therapistB.id}`,
-        headers: authPlatform,
+        url: `/admin/schools/${tenantA.id}/caseload/${therapistA.id}`,
+        headers: { Authorization: `Bearer ${token}` },
       });
       assert.equal(res.statusCode, 200, res.body);
     } finally {

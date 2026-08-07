@@ -117,6 +117,7 @@ describe("SPED workspace page surface", () => {
     // nullable date), and nullable parent name/email (a system-created
     // user can lack a display name).
     const sample: SchoolOverview["parentAcknowledgmentsSummary"] = {
+      consentGapCount: 0,
       activeTotal: 12,
       revokedTotal: 1,
       byType: [

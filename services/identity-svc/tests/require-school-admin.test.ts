@@ -9,8 +9,10 @@
  *      JWTs through `@aivo/security`, a mocked `req.server.db` that
  *      stands in for the assignments table.
  *
- * The hook used to admit SCHOOL_ADMIN / DISTRICT_ADMIN / PLATFORM_ADMIN
- * only; SPED_LEAD is now admitted at the role-gate too, with the
+ * The hook admits SCHOOL_ADMIN / SPED_LEAD / DISTRICT_ADMIN. PLATFORM_ADMIN
+ * is refused outright (redesign P0-4 — operators arrive via audited
+ * impersonation carrying a customer role); SPED_LEAD is admitted at the
+ * role-gate, with the
  * per-route `ensureSchoolPermission` enforcing fine-grained boundaries
  * (Staff/Teacher/UserManage remain denied because SPED_LEAD doesn't carry
  * those permissions).
@@ -86,7 +88,7 @@ test("resolveSchoolScope rejects when no role is present", async () => {
   if (!result.ok) assert.equal(result.status, 403);
 });
 
-test("resolveSchoolScope requires a tenant for every non-PLATFORM_ADMIN role", async () => {
+test("resolveSchoolScope requires a tenant for every admitted role", async () => {
   const db = mockDb({ assignments: [] });
   for (const role of ["SCHOOL_ADMIN", "SPED_LEAD", "DISTRICT_ADMIN"]) {
     const result = await resolveSchoolScope(db, { role, sub: "u1" }, undefined);
@@ -194,25 +196,21 @@ test("resolveSchoolScope passes through DISTRICT_ADMIN's requested schoolId unch
   }
 });
 
-test("resolveSchoolScope admits PLATFORM_ADMIN with no tenant and no schoolId", async () => {
+// Redesign P0-4: a raw PLATFORM_ADMIN token is refused at this gate. The
+// audited impersonation workflow mints a token carrying the CUSTOMER role
+// (SCHOOL_ADMIN / SPED_LEAD / DISTRICT_ADMIN) + tenant + schoolId, so
+// operators pass through the same branches as customer staff above.
+test("resolveSchoolScope refuses PLATFORM_ADMIN outright (impersonation-only, P0-4)", async () => {
   const db = mockDb({ assignments: [] });
-  const result = await resolveSchoolScope(
-    db,
-    { role: "PLATFORM_ADMIN", sub: "u1" },
-    undefined,
-  );
-  assert.equal(result.ok, true);
-});
-
-test("resolveSchoolScope admits PLATFORM_ADMIN with a cross-tenant schoolId", async () => {
-  const db = mockDb({ assignments: [] });
-  const result = await resolveSchoolScope(
-    db,
-    { role: "PLATFORM_ADMIN", sub: "u1" },
-    "any-school",
-  );
-  assert.equal(result.ok, true);
-  if (result.ok) assert.equal(result.schoolId, "any-school");
+  for (const requested of [undefined, "any-school"]) {
+    const result = await resolveSchoolScope(
+      db,
+      { role: "PLATFORM_ADMIN", sub: "u1", tenantId: "t-platform" },
+      requested,
+    );
+    assert.equal(result.ok, false, "PLATFORM_ADMIN must be refused");
+    if (!result.ok) assert.equal(result.status, 403);
+  }
 });
 
 // ---------- Fastify-aware preHandler ----------
@@ -386,7 +384,7 @@ test("requireSchoolAdmin admits DISTRICT_ADMIN and reads schoolId from query", a
   assert.equal(req.schoolId, "s2");
 });
 
-test("requireSchoolAdmin admits PLATFORM_ADMIN and reads schoolId from query", async () => {
+test("requireSchoolAdmin refuses a raw PLATFORM_ADMIN token (403, P0-4)", async () => {
   const token = await signJWT({
     sub: "u1",
     role: "PLATFORM_ADMIN",
@@ -395,6 +393,5 @@ test("requireSchoolAdmin admits PLATFORM_ADMIN and reads schoolId from query", a
   const req = makeReq({ authorization: `Bearer ${token}` }, { query: { schoolId: "s3" } });
   const reply = makeReply();
   await requireSchoolAdmin(req, reply);
-  assert.equal(reply._status, null);
-  assert.equal(req.schoolId, "s3");
+  assert.equal(reply._status, 403);
 });

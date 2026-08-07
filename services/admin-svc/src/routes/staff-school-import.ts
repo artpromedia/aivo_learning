@@ -14,9 +14,10 @@
  *     POST /api/admin-svc/teachers/import/run
  *     GET  /api/admin-svc/teachers/import/template
  *
- * Writes are tenant-scoped to the caller (PLATFORM_ADMIN may target a tenant via
- * the body) and audited on admin_audit_log. Idempotent: schools key on
- * (tenant, name), teachers on (tenant, email); a re-run updates in place.
+ * Writes are tenant-scoped to the caller's VERIFIED tenant (a body-supplied
+ * tenantId is never trusted — redesign ground rule 8) and audited on
+ * admin_audit_log. Idempotent: schools key on (tenant, name), teachers on
+ * (tenant, email); a re-run updates in place.
  */
 import type { FastifyInstance } from "fastify";
 import crypto from "crypto";
@@ -29,8 +30,12 @@ import {
   entityTemplateCsv,
   type FieldSpec,
 } from "../lib/csv-import.js";
+import { notifyTenantAdmins } from "../lib/admin-notify.js";
 
-const ALLOWED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
+// PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): bulk school/staff
+// imports are CUSTOMER mutations. Platform operators use audited
+// impersonation, which arrives carrying the customer role + tenant.
+const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
 const MAX_ROWS = 10_000;
 const INVITE_TTL_HOURS = 72;
 
@@ -92,12 +97,13 @@ async function requireOrgAdmin(req: any, reply: any): Promise<Caller | null> {
   }
 }
 
-/** The tenant to write into: the caller's own, unless a platform admin targets one. */
-function effectiveTenantId(caller: Caller, body: Record<string, unknown>): string | null {
-  if (caller.role === "PLATFORM_ADMIN") {
-    const t = typeof body.tenantId === "string" ? body.tenantId : caller.tenantId;
-    return t ?? null;
-  }
+/**
+ * The tenant to write into: ALWAYS the caller's own verified tenant. A
+ * request-body tenantId is never trusted (redesign ground rule 8); the
+ * former PLATFORM_ADMIN body-targeting path is gone with P0-4 — operators
+ * arrive via impersonation already scoped to the customer tenant.
+ */
+function effectiveTenantId(caller: Caller, _body: Record<string, unknown>): string | null {
   return caller.tenantId ?? null;
 }
 
@@ -357,6 +363,23 @@ export function registerStaffSchoolImportRoutes(app: FastifyInstance, db: any): 
         totalValid: result.valid.length,
         unresolvedSchools: [...unresolvedSchools],
       },
+    });
+    // Durable completion receipt in the admin task-center (the same
+    // notification_tasks rows the topbar bell reads). Best-effort — the
+    // audited import result above is the source of truth.
+    void notifyTenantAdmins(db, {
+      tenantId,
+      roles: ["SCHOOL_ADMIN", "DISTRICT_ADMIN"],
+      kind: "teachers_import_completed",
+      title: `Staff import finished: ${invited} invited, ${updated} updated`,
+      body:
+        `${invited} invited, ${alreadyInvited} already invited, ${updated} updated, ${assigned} assigned` +
+        (unresolvedSchools.size > 0 ? `; unresolved schools: ${[...unresolvedSchools].join(", ")}` : "") +
+        ".",
+      path: "/admin/school/staff",
+      dedupeKey: `teachers_import_completed:${tenantId}:${new Date().toISOString()}`,
+    }).catch(() => {
+      /* best-effort */
     });
     return {
       ok: true,

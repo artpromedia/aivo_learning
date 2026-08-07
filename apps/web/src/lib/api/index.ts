@@ -2367,13 +2367,69 @@ export interface ImpersonationSessionRecord {
 // These are REAL, tenant-scoped aggregates — the backend pins a non-platform
 // admin to their own tenant, so the caller passes their OWN tenant/school id
 // (the BFF forwards the caller's identity token; a mismatched id is refused).
+/**
+ * Per-source read-state envelope (redesign P0-2 / SPEC §18-2) — each logical
+ * source on an overview payload reports its own outcome. Mirrors the shared
+ * @aivo/admin-contracts AdminReadState vocabulary (backend subset).
+ */
+export interface OverviewSourceEnvelope {
+  state: "ok" | "empty" | "partial" | "not_configured" | "permission_limited" | "unavailable";
+  /** When the service read the source — ISO 8601 UTC. */
+  readAt: string;
+  /** Backend data timestamp when one genuinely exists (e.g. last snapshot day). */
+  sourceAsOf?: string;
+  /** Named sub-sources that failed, for `partial`. */
+  missingSources?: string[];
+  reasonCode?: string;
+  retryable?: boolean;
+}
+
+/** What trend window the overview ACTUALLY applied for `?period=` — term and
+ *  year resolve against real school-calendar terms; `resolved: false` means
+ *  the fallback fixed window was used and `reasonCode` says why. */
+export interface OverviewPeriodResolution {
+  requested: string;
+  resolved: boolean;
+  windowDays: number;
+  source: "fixed" | "school_calendar_terms";
+  termStart?: string;
+  termEnd?: string;
+  academicYear?: string | null;
+  reasonCode?: "no_term_calendar" | "no_current_term" | "calendar_unreadable";
+}
+
 export interface DistrictOverview {
   districtId: string;
-  districtName: string;
+  /** Null when the tenant read failed — the client renders a localized fallback. */
+  districtName: string | null;
+  /** Sponsor terminology adapts through orgKind; null when the tenant read failed. */
+  orgKind: "district" | "nonprofit" | "foundation" | null;
+  /** Contracted seat entitlement; null when unconfigured or the read failed. */
+  seatLimit: number | null;
   generatedAt: string;
   windowDays: number;
-  schools: { total: number; delta30d: number };
-  learners: { total: number; delta30d: number };
+  periodResolution?: OverviewPeriodResolution;
+  /** Per-source read states (P0-2): a failed source degrades one card, never the page. */
+  sources: Record<
+    | "organizationSummary"
+    | "schools"
+    | "learners"
+    | "seats"
+    | "participationTrend"
+    | "integrationHealth"
+    | "staffInvites"
+    | "branding"
+    | "districtSped"
+    | "auditActivity"
+    | "compliance"
+    | "learnersBySchool"
+    | "setupSignals"
+    | "rosterHealth",
+    OverviewSourceEnvelope
+  >;
+  /** Null when the schools source failed (never a fabricated zero). */
+  schools: { total: number; delta30d: number } | null;
+  learners: { total: number; delta30d: number } | null;
   pilots: {
     activeTotal: number;
     delta30d: number;
@@ -2385,52 +2441,86 @@ export interface DistrictOverview {
       leadSchool: string | null;
       extraSchools: number;
     }>;
+  } | null;
+  /**
+   * District compliance (P0-1): `not_configured` with a NULL score until the
+   * tenant-scoped evidence model ships. NEVER derived from AIVO's platform
+   * SOC-2 control register. The approved control model rides along so the
+   * methodology drawer can name what will be measured.
+   */
+  compliance: {
+    state: "not_configured";
+    score: number | null;
+    calculationVersion: string;
+    controlModel: string[];
+    includedControls: string[];
+    excludedControls: Array<{ id: string; reason: string }>;
+    weights: Record<string, number>;
+    missingEvidence: string[];
+    reasonCode: string;
+    remediationPath: string;
   };
-  compliance: { score: number; band: string };
   setupSignals: {
     schoolsCount: number;
     adminsCount: number;
     rosteringCount: number;
     brandingDone: boolean;
-  };
+  } | null;
+  /** Legacy zero-filled series — EMPTY when hasTrend is false (never an all-zero line). */
   trend: Array<{ day: string; mastery: number; onTrack: number; atRisk: number; needsSupport: number }>;
+  /** Honest per-day series: unobserved days carry NULL metrics (gaps, not zeros). */
+  trendDays: Array<{
+    day: string;
+    observed: boolean;
+    mastery: number | null;
+    onTrack: number | null;
+    atRisk: number | null;
+    needsSupport: number | null;
+  }> | null;
   hasTrend: boolean;
-  learnersBySchool: { total: number; slices: Array<{ schoolId: string; name: string; learners: number }> };
-  recentActivity: Array<{ id: string; title: string; icon: string; subtitle: string | null; createdAt: string }>;
-  schoolsNotRostered: number;
+  observedTrendDays: number;
+  learnersBySchool: {
+    total: number;
+    slices: Array<{
+      schoolId: string;
+      /** Null for the collapsed remainder slice (client localizes) or when the school name is unknown. */
+      name: string | null;
+      kind: "school" | "other";
+      schoolsInGroup?: number;
+      learners: number;
+    }>;
+  } | null;
+  recentActivity: Array<{
+    id: string;
+    /** Raw action code — the client localizes (server English `title` is a compat fallback). */
+    action: string;
+    title: string;
+    icon: string;
+    subtitle: string | null;
+    actorName: string | null;
+    createdAt: string;
+  }> | null;
+  schoolsNotRostered: number | null;
   /**
-   * District-wide SPED roll-up (SCHOOL-SPED-002 / Inc 33). Every value
-   * is a real count aggregated from the same tables that drive the
-   * school-level SPED workspace (Inc 25/26/31/32) — district admins
-   * see the same "due in the next ~4 months" boundary their SPED leads
-   * see. Absent / 0 when the district has no learners with the relevant
-   * records.
+   * District-wide SPED roll-up. Null when the SPED source read failed —
+   * rendered as `unavailable`, never zeros. schoolName is null (not
+   * "Unknown") when the schools relationship read failed.
    */
   spedSummary: {
     activeIepGoals: number;
     activeCaseloadAssignments: number;
     upcomingIepReviews: number;
     activeInterventions: number;
-    /** Mirrors the school-overview review window so the metrics align. */
     reviewWindowDays: number;
-    /**
-     * Per-school breakdown (SCHOOL-SPED-002 / Inc 34b). Same four
-     * metrics, GROUPed BY learners.school_id. Schools with zero SPED
-     * workload across ALL four metrics are excluded — they'd render
-     * as an all-zero row of noise. A school can appear in the parent
-     * `learnersBySchool` list but be absent here (no SPED workload).
-     * Sorted by `activeIepGoals` DESC, with `activeCaseloadAssignments`
-     * as the tiebreaker.
-     */
     bySchool: Array<{
       schoolId: string;
-      schoolName: string;
+      schoolName: string | null;
       activeIepGoals: number;
       activeCaseloadAssignments: number;
       upcomingIepReviews: number;
       activeInterventions: number;
     }>;
-  };
+  } | null;
 }
 
 export interface SchoolOverview {
@@ -2439,96 +2529,85 @@ export interface SchoolOverview {
   schoolName: string | null;
   generatedAt: string;
   windowDays: number;
-  counts: { learners: number; teachers: number; classes: number };
-  completionRate: number;
-  activeIepGoals: number;
-  newLearners30d: number;
-  newClasses30d: number;
-  supportBreakdown: Array<{ label: string; count: number }>;
-  termTrend: Array<{ day: string; completionRate: number }>;
+  periodResolution?: OverviewPeriodResolution;
+  /** Per-source read states (P0-2). */
+  sources: Record<
+    | "schoolSummary"
+    | "learners"
+    | "staff"
+    | "classes"
+    | "lessonActivity"
+    | "classHealth"
+    | "rosterHealth"
+    | "imports"
+    | "schoolIep"
+    | "caseload"
+    | "interventions"
+    | "consent"
+    | "auditActivity",
+    OverviewSourceEnvelope
+  >;
+  counts: { learners: number | null; teachers: number | null; classes: number | null };
+  /**
+   * NULL when there is no lesson activity in the window or the read failed —
+   * "no observations" must never render as 0% (P0-3). A true observed zero
+   * (sessions exist, none completed) IS 0.
+   */
+  completionRate: number | null;
+  hasLessonActivity: boolean | null;
+  sessionsInWindow: number | null;
+  activeIepGoals: number | null;
+  /** Real unbounded window COUNTs for review-deadline KPIs (never from the capped list). */
+  iepWindows: {
+    activeIeps: number;
+    reviewsOverdue: number;
+    reviewsDue7: number;
+    reviewsDue30: number;
+    reviewsDue120: number;
+    windowDays: number;
+  } | null;
+  newLearners30d: number | null;
+  newClasses30d: number | null;
+  supportBreakdown: Array<{ label: string; count: number }> | null;
+  /** Honest per-day series: days with no sessions carry NULL (gaps, not zeros). */
+  termTrend: Array<{ day: string; completionRate: number | null; sessions: number }> | null;
   classes: Array<{
     id: string;
     name: string;
     grade: string | null;
     teacherName: string | null;
     learners: number;
+    /** Null for SPED_LEAD sessions (P1-2 narrowing) and when no gradebook data exists. */
     avgMastery: number | null;
     assignmentsDue: number;
     iepLearners: number;
     completionRate: number | null;
     status: "on_track" | "at_risk" | "needs_support" | "no_data";
-  }>;
-  rostering: { total: number; complete: number; unassigned: number };
-  recentImports: Array<{ jobId: string; status: string; total: number; errors: number; createdAt: string }>;
-  /**
-   * Upcoming IEP annual reviews for the school's active learners
-   * (SCHOOL-SPED-001 / Inc 26). Sorted earliest-first so overdue reviews
-   * land at the top of the SPED workspace. `daysUntilReview` is signed —
-   * negative values are overdue. Capped at 10 per request; the per-
-   * learner IEP view is the full list. Absent (or `[]`) when no learner
-   * in the school has a finalised IEP with a reviewDate set.
-   */
+  }> | null;
+  /** Null for SPED_LEAD sessions (principal console) and on read failure. */
+  rostering: { total: number; complete: number; unassigned: number } | null;
+  /** Null for SPED_LEAD sessions (principal console) and on read failure. */
+  recentImports: Array<{ jobId: string; status: string; total: number; errors: number; createdAt: string }> | null;
   upcomingIepReviews: Array<{
     learnerId: string;
     learnerName: string;
-    /** ISO-8601 timestamp from the iep_profiles.review_date column. */
     reviewDate: string;
     daysUntilReview: number;
     overdue: boolean;
-  }>;
-  /**
-   * SPED caseload rolled up by therapist (SCHOOL-SPED-002 / Inc 31).
-   * Derived from active `caseload_assignments` rows joined to users +
-   * learners. Sorted by `activeLearnerCount` descending so the heaviest
-   * caseloads land at the top of the SPED workspace. Capped at 10
-   * therapists; `sampleLearners` is the first 5 learners per therapist
-   * (preview only — the full per-therapist roster is a drill-down for
-   * a future increment). Absent (or `[]`) when no active caseload row
-   * exists in the school's tenant.
-   */
+  }> | null;
   caseloadByTherapist: Array<{
     therapistUserId: string;
     therapistName: string | null;
     therapistEmail: string | null;
     activeLearnerCount: number;
     sampleLearners: Array<{ id: string; name: string }>;
-  }>;
-  /**
-   * Truncation metadata for the caseload aggregate (SCHOOL-SPED-002 /
-   * Inc 40b). The per-therapist preview is computed over a bounded
-   * 200-row scan; when a school has more active assignments than that,
-   * `caseloadTruncated` is `true` and `caseloadTotalActive` carries the
-   * real total so the UI can render "showing top N of M (truncated)".
-   * For schools under the cap, `caseloadTruncated === false` and the
-   * top-N rollup IS the full set.
-   */
-  caseloadTotalActive: number;
-  caseloadTruncated: boolean;
-  /**
-   * SPED intervention monitoring (SCHOOL-SPED-002 / Inc 32). Active
-   * interventions for learners in the school's tenant, with a tier
-   * histogram (MTSS: 1 = universal, 2 = targeted, 3 = intensive) and
-   * the most-recent N as a preview list. Hard-limited at the backend
-   * to INTERVENTION_ROW_LIMIT (200) — schools exceeding the cap
-   * surface only the most-recent rows; the per-learner intervention
-   * detail page is a future drill-down. `activeTotal` is the count
-   * actually returned (bounded by the cap), not the unconstrained
-   * district-wide total.
-   */
+  }> | null;
+  /** Truthful truncation metadata: the rollup covers `caseloadScanned` of `caseloadTotalActive` rows. */
+  caseloadTotalActive: number | null;
+  caseloadScanned: number | null;
+  caseloadTruncated: boolean | null;
   interventionsSummary: {
-    /**
-     * Real unbounded count from the DB. The tier histogram below may
-     * cover fewer than this — see `inHistogram` + `truncated`.
-     */
     activeTotal: number;
-    /**
-     * Number of active intervention rows the `byTier` histogram and
-     * `recent` preview were computed from (bounded by the backend's
-     * INTERVENTION_ROW_LIMIT = 200). `activeTotal === inHistogram`
-     * means the histogram is the full picture; otherwise the tier
-     * mix is biased toward the most-recent rows and `truncated` is
-     * true.
-     */
     inHistogram: number;
     truncated: boolean;
     byTier: Array<{ tier: number; count: number }>;
@@ -2538,22 +2617,18 @@ export interface SchoolOverview {
       learnerName: string;
       type: string;
       tier: number;
-      /** ISO-8601 or null when the row had no start_date. */
       startDate: string | null;
     }>;
-  };
-  /**
-   * Parent acknowledgments / consent (SCHOOL-SPED-002 / Inc 34a). Active
-   * vs revoked tallies, a per-consent-type histogram, and the most-
-   * recent N records as a preview. Scoping path:
-   * `consent_records.child_id → users.id → learners.user_id →
-   * learners.tenant_id`. Backend hard-limits the scan to 200 rows so
-   * `activeTotal + revokedTotal` may be less than the schoolwide
-   * lifetime total; the page labels this honestly.
-   */
+  } | null;
   parentAcknowledgmentsSummary: {
     activeTotal: number;
     revokedTotal: number;
+    /** Finalised-IEP learners with NO active consent on file (unbounded COUNT). */
+    consentGapCount: number;
+    /** Bounded, explicitly-truncated preview of the gap set — the
+     *  resend-consent action targets these REAL learner rows. */
+    consentGapPreview?: Array<{ learnerId: string; learnerName: string }>;
+    consentGapPreviewTruncated?: boolean;
     byType: Array<{ consentType: string; count: number }>;
     recent: Array<{
       id: string;
@@ -2563,12 +2638,26 @@ export interface SchoolOverview {
       learnerName: string;
       parentId: string;
       parentName: string | null;
+      /** Always null for SPED_LEAD sessions (P1-2 narrowing). */
       parentEmail: string | null;
       grantedAt: string;
-      /** ISO-8601 when revoked, null when still active. */
       revokedAt: string | null;
     }>;
-  };
+  } | null;
+  /**
+   * School-scoped audited activity from the hash-chained admin_audit_log
+   * (redesign follow-up). SPED_LEAD sessions receive their OWN actions only
+   * (narrowed at the query). Null when the read failed.
+   */
+  recentAuditActivity: Array<{
+    id: string;
+    action: string;
+    actorEmail: string | null;
+    actorRole: string | null;
+    onBehalfOf: boolean;
+    resourceType: string | null;
+    createdAt: string;
+  }> | null;
 }
 
 export const getDistrictOverview = (districtId: string) =>
@@ -4010,6 +4099,273 @@ export const revokeSchoolTeacherInvite = (inviteId: string, schoolId?: string | 
     { method: "DELETE" },
     (w) => ({ success: Boolean(w.success) }),
     identityBackendUnavailable,
+  );
+
+// ---------- Round 2: school directory + action endpoints (real backings) ----------
+
+/** Tenant therapist DIRECTORY (identity-svc, StaffRead-gated; Round 3).
+ *  Therapists serve at tenant level in this codebase, so this is every
+ *  therapist a caseload could be rebalanced to — deactivated rows carry
+ *  their deactivatedAt so consumers filter honestly. */
+export interface SchoolTherapistRow {
+  id: string;
+  email: string | null;
+  name: string | null;
+  schoolId: string | null;
+  deactivatedAt: string | null;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+export const listSchoolTherapists = () =>
+  viaService<{ therapists?: SchoolTherapistRow[] }, SchoolTherapistRow[]>(
+    "identity",
+    "/api/school/therapists",
+    (w) => (Array.isArray(w?.therapists) ? w.therapists : []),
+    identityBackendUnavailable,
+  );
+
+/** The caller's OWN durable school assignments with real names (Round 3) —
+ *  the read model behind the in-tenant campus switcher. What this returns
+ *  is exactly what `hasSchoolAssignment` authorizes on school routes. */
+export interface MySchoolAssignment {
+  schoolId: string;
+  schoolName: string | null;
+  role: string;
+}
+export const listMySchoolAssignments = () =>
+  viaService<
+    { assignments?: MySchoolAssignment[]; primarySchoolId?: string | null },
+    { assignments: MySchoolAssignment[]; primarySchoolId: string | null }
+  >(
+    "identity",
+    "/api/school/assignments",
+    (w) => ({
+      assignments: Array.isArray(w?.assignments) ? w.assignments : [],
+      primarySchoolId: w?.primarySchoolId ?? null,
+    }),
+    identityBackendUnavailable,
+  );
+
+/** Full school learner directory (identity-svc, LearnerRead-gated). The
+ *  endpoint is unpaginated by design (school-sized lists); the palette
+ *  filters client-side over these REAL rows — never fixtures. */
+export interface SchoolLearnerDirectoryRow {
+  id: string;
+  userId: string | null;
+  name: string;
+  gradeLevel: string | null;
+  schoolId: string | null;
+}
+export const listSchoolLearnersDirectory = (schoolId?: string | null) =>
+  viaService<{ learners?: SchoolLearnerDirectoryRow[] }, SchoolLearnerDirectoryRow[]>(
+    "identity",
+    `/api/school/learners${schoolStaffQs(schoolId)}`,
+    (w) => (Array.isArray(w?.learners) ? w.learners : []),
+    identityBackendUnavailable,
+  );
+
+/** Roster mutation behind the "resolve roster conflict" work-queue action.
+ *  The response is the server's read-back of the changed roster — the UI
+ *  re-renders from it (and a follow-up roster GET), never from an echo. */
+export const updateSchoolClassroomRoster = (
+  schoolId: string,
+  classroomId: string,
+  changes: {
+    addLearnerIds?: string[];
+    removeLearnerIds?: string[];
+    addCoTeacherIds?: string[];
+    removeCoTeacherIds?: string[];
+  },
+) =>
+  viaServiceWrite<
+    { ok: boolean; classroom: { id: string; learnerIds: string[]; coTeacherIds: string[]; updatedAt?: string } },
+    { ok: boolean; classroom: { id: string; learnerIds: string[]; coTeacherIds: string[]; updatedAt?: string } }
+  >(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/classrooms/${encodeURIComponent(classroomId)}/roster`,
+    { method: "POST", body: changes },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+/** Escalate a REAL IEP review deadline to the school's admins (durable
+ *  task-center rows + hash-chained audit; admin-svc verifies the deadline). */
+export interface IepEscalationReceipt {
+  escalated: boolean;
+  alreadyEscalated?: boolean;
+  learnerId: string;
+  reviewDate: string;
+  notified: Array<{ taskId: string; userId: string }>;
+  deduped: number;
+}
+export const escalateIepDeadline = (schoolId: string, learnerId: string, note?: string) =>
+  viaServiceWrite<IepEscalationReceipt, IepEscalationReceipt>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/iep/${encodeURIComponent(learnerId)}/escalate`,
+    { method: "POST", body: note ? { note } : {} },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+/** Resend the consent request for a learner with a VERIFIED consent gap.
+ *  Errors surface as-is: 409 consent_already_active / resend_rate_limited,
+ *  502/503 when comms can't deliver — no fake success, ever. */
+export interface ConsentResendReceipt {
+  sent: boolean;
+  learnerId: string;
+  parentId: string;
+  notificationId: string | null;
+  sentAt: string;
+}
+export const resendConsentRequest = (schoolId: string, learnerId: string) =>
+  viaServiceWrite<ConsentResendReceipt, ConsentResendReceipt>(
+    "admin",
+    `/admin/schools/${encodeURIComponent(schoolId)}/consent/${encodeURIComponent(learnerId)}/resend`,
+    { method: "POST", body: {} },
+    (w) => w,
+    adminBackendUnavailable,
+  );
+
+/** Atomic caseload rebalance (family-svc owns caseload_assignments): ends the
+ *  active assignment and creates the new one in ONE transaction; the returned
+ *  rows are the server read-back. Reason is required (audit trail). */
+export interface CaseloadReassignReceipt {
+  ended: string;
+  assignment: {
+    id: string;
+    therapistUserId: string;
+    learnerId: string;
+    organizationId: string | null;
+    schoolId: string | null;
+    status: string;
+  };
+}
+export const reassignCaseload = (assignmentId: string, toTherapistUserId: string, reason: string) =>
+  viaServiceWrite<CaseloadReassignReceipt, CaseloadReassignReceipt>(
+    "family",
+    `/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign`,
+    { method: "POST", body: { toTherapistUserId, reason } },
+    (w) => w,
+    () =>
+      unavailable<CaseloadReassignReceipt>(
+        "FAMILY_SERVICE_UNAVAILABLE",
+        "Caseload changes are unavailable right now.",
+        "AIVO-FAMILY-503",
+      ),
+  );
+
+// ---------- Round 2: baseline policy locks + exceptions (assessment-svc) ----------
+
+function assessmentBackendUnavailable<T>(): Promise<Result<T>> {
+  return unavailable<T>(
+    "ASSESSMENT_BACKEND_UNAVAILABLE",
+    "Assessment backend is unavailable.",
+    "AIVO-ASSESS-503",
+  );
+}
+
+/** Tenant aggregate of org-mandated, non-waivable requirement rows — what
+ *  "inherited policy locks" truthfully are (same-tenant stamped enforcement). */
+export interface BaselinePolicyLocks {
+  tenantId: string;
+  asOf: string;
+  lockedRequirements: number;
+  learnersUnderOrgPolicy: number;
+  policySources: number;
+  policyVersions: number;
+  waivedLockedRequirements: number;
+  pendingExceptions: number;
+  rows?: BaselinePolicyLockRow[];
+  rowsTruncated?: boolean;
+}
+export interface BaselinePolicyLockRow {
+  requirementId: string;
+  learnerId: string;
+  learnerName: string;
+  evidenceType: string;
+  source: string;
+  dueAt: string | null;
+  policyHash: string;
+  pendingExceptionId: string | null;
+}
+function locksQs(opts: { includeRows?: boolean; limit?: number }): string {
+  return opts.includeRows ? `?include=rows&limit=${opts.limit ?? 25}` : "";
+}
+export const getBaselinePolicyLocks = (opts: { includeRows?: boolean; limit?: number } = {}) =>
+  viaService<BaselinePolicyLocks, BaselinePolicyLocks>(
+    "assessment",
+    `/api/assessments/baseline-policy-locks${locksQs(opts)}`,
+    (w) => w,
+    assessmentBackendUnavailable,
+  );
+
+export interface PolicyExceptionRow {
+  id: string;
+  requirementId: string;
+  learnerId: string;
+  learnerName: string;
+  templateId: string | null;
+  templateName: string | null;
+  reason: string;
+  status: "pending" | "approved" | "denied" | "revoked";
+  requestedBy: string;
+  requestedRole: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  decisionReason: string | null;
+  evidenceType: string;
+  requirementSource: string;
+  createdAt: string;
+}
+function exceptionsQs(status?: string): string {
+  return status ? `?status=${encodeURIComponent(status)}` : "";
+}
+export const listPolicyExceptions = (status?: string) =>
+  viaService<{ exceptions?: PolicyExceptionRow[] }, PolicyExceptionRow[]>(
+    "assessment",
+    `/api/assessments/baseline-policy-exceptions${exceptionsQs(status)}`,
+    (w) => (Array.isArray(w?.exceptions) ? w.exceptions : []),
+    assessmentBackendUnavailable,
+  );
+export const requestPolicyException = (requirementId: string, reason: string) =>
+  viaServiceWrite<{ exception: PolicyExceptionRow }, { exception: PolicyExceptionRow }>(
+    "assessment",
+    "/api/assessments/baseline-policy-exceptions",
+    { method: "POST", body: { requirementId, reason } },
+    (w) => w,
+    assessmentBackendUnavailable,
+  );
+/** Approve requires a fresh step-up grant (`config:update`) — forwarded as
+ *  x-step-up-token; the backend consumes the single-use jti. Deny is a
+ *  decision with a reason, no step-up (doc 03 specifies approve only). */
+export interface PolicyExceptionDecision {
+  exception: PolicyExceptionRow;
+  readiness?: { canStart: boolean; canFinalize: boolean } | null;
+}
+type PolicyExceptionDecisionWire = PolicyExceptionDecision & { requirement?: unknown };
+export const approvePolicyException = (
+  exceptionId: string,
+  decisionReason: string,
+  stepUpToken?: string,
+) =>
+  viaServiceWrite<PolicyExceptionDecisionWire, PolicyExceptionDecision>(
+    "assessment",
+    `/api/assessments/baseline-policy-exceptions/${encodeURIComponent(exceptionId)}/approve`,
+    {
+      method: "POST",
+      body: { decisionReason },
+      ...(stepUpToken ? { headers: { "x-step-up-token": stepUpToken } } : {}),
+    },
+    (w) => w,
+    assessmentBackendUnavailable,
+  );
+export const denyPolicyException = (exceptionId: string, decisionReason: string) =>
+  viaServiceWrite<PolicyExceptionDecisionWire, PolicyExceptionDecision>(
+    "assessment",
+    `/api/assessments/baseline-policy-exceptions/${encodeURIComponent(exceptionId)}/deny`,
+    { method: "POST", body: { decisionReason } },
+    (w) => w,
+    assessmentBackendUnavailable,
   );
 // ---------- platform security policy / system health / tenant record (admin-svc) ----------
 // The /admin/settings surface is wired STRAIGHT through the BFF to admin-svc —

@@ -65,18 +65,19 @@ describe("admin navigation never disappears", () => {
     }
   });
 
-  it("leads the SPED lead's tabs with the SPED consoles (doc 02 SPED-scoped nav)", () => {
-    // For a SPED lead the tabs are the shared /admin overview plus their own
-    // consoles — not borrowed principal consoles.
+  it("leads the SPED lead's tabs with their day: Today, Reviews, Caseload, Interventions (redesign Phase 11)", () => {
+    // For a SPED lead the tabs are the shared /admin Today view plus their
+    // deadline-driven consoles — not borrowed principal consoles.
     expect(adminPhoneLayout("sped_lead").tabs.map((item) => item.href)).toEqual([
       "/admin",
-      "/admin/school/sped",
       "/admin/school/sped/reviews",
       "/admin/school/sped/caseload",
+      "/admin/school/sped/interventions",
     ]);
-    // Interventions sits behind More on phones but stays reachable (rule 2).
+    // The SPED families/consent console sits behind More on phones but stays
+    // reachable (rule 2).
     const hrefs = navItemsForRole("admin", "sped_lead").map((item) => item.href);
-    expect(hrefs).toContain("/admin/school/sped/interventions");
+    expect(hrefs).toContain("/admin/school/sped");
   });
 
   it("leaves no route to the deleted static sidebar", () => {

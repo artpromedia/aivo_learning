@@ -30,6 +30,18 @@
     "./org": {
       "types": "./dist/org.d.ts",
       "import": "./dist/org.js"
+    },
+    "./dashboard": {
+      "types": "./dist/dashboard.d.ts",
+      "import": "./dist/dashboard.js"
+    },
+    "./provenance": {
+      "types": "./dist/provenance.d.ts",
+      "import": "./dist/provenance.js"
+    },
+    "./chart-geometry": {
+      "types": "./dist/chart-geometry.d.ts",
+      "import": "./dist/chart-geometry.js"
     }
   },
   "scripts": {

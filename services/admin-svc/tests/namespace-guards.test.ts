@@ -54,14 +54,20 @@ test("requirePlatformActor admits platform roles, rejects customer roles", async
   assert.equal(await run(requirePlatformActor, null), 401, "missing token → 401");
 });
 
-test("requireEnterpriseActor admits org admins + PLATFORM_ADMIN, rejects scoped internal/consumer", async () => {
+test("requireEnterpriseActor admits org admins ONLY — every platform role is refused (P0-4)", async () => {
   const { signJWT, requireEnterpriseActor } = await load();
   const mk = (role: string) => signJWT({ sub: "u1", role, tenantId: "t1" } as any);
 
   assert.equal(await run(requireEnterpriseActor, await mk("DISTRICT_ADMIN")), null, "DISTRICT_ADMIN allowed");
   assert.equal(await run(requireEnterpriseActor, await mk("SCHOOL_ADMIN")), null, "SCHOOL_ADMIN allowed");
   assert.equal(await run(requireEnterpriseActor, await mk("SPED_LEAD")), null, "SPED_LEAD allowed");
-  assert.equal(await run(requireEnterpriseActor, await mk("PLATFORM_ADMIN")), null, "PLATFORM_ADMIN superuser allowed");
+  assert.equal(await run(requireEnterpriseActor, await mk("NONPROFIT_ADMIN")), null, "NONPROFIT_ADMIN allowed");
+  assert.equal(await run(requireEnterpriseActor, await mk("FOUNDATION_ADMIN")), null, "FOUNDATION_ADMIN allowed");
+  // Redesign P0-4: the enterprise namespace is customer-only. A platform
+  // operator reaches it exclusively through audited impersonation, which
+  // arrives holding one of the customer roles above — a raw PLATFORM_ADMIN
+  // token is refused like any other non-customer role.
+  assert.equal(await run(requireEnterpriseActor, await mk("PLATFORM_ADMIN")), 403, "PLATFORM_ADMIN blocked (impersonation-only)");
   assert.equal(await run(requireEnterpriseActor, await mk("FINANCE")), 403, "FINANCE (platform-only) blocked");
   assert.equal(await run(requireEnterpriseActor, await mk("PARENT")), 403, "PARENT blocked");
 });

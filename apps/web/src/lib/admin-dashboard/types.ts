@@ -1,0 +1,264 @@
+/**
+ * Customer-admin dashboard view model (redesign SPEC §3/§8).
+ *
+ * PURE data, built server-side by the registry from role-authorized source
+ * reads. Components are projections: if a figure isn't in the view model it
+ * doesn't render, and no component re-derives a number from raw arrays.
+ *
+ * All human-facing copy travels as next-intl KEYS (+ ICU params) — never
+ * pre-rendered English — because every customer string must localize
+ * (ground rule 15). Values that are already data (names, counts formatted
+ * per-locale at render time) travel as data.
+ *
+ * The read-state vocabulary, severity ordering, periods and envelope shapes
+ * are the SHARED contract in @aivo/admin-contracts — one meaning across
+ * both admin surfaces, no drift.
+ */
+import type {
+  AcademicPeriod,
+  AdminAttentionSeverity,
+  AdminReadState,
+  AdminSnapshotView,
+  AdminSourceResult,
+  CustomerAdminRole,
+  PeriodResolution,
+} from "@aivo/admin-contracts";
+import type { OrgKind } from "@aivo/admin-contracts";
+
+export type {
+  AcademicPeriod,
+  AdminAttentionSeverity,
+  AdminReadState,
+  AdminSnapshotView,
+  AdminSourceResult,
+  CustomerAdminRole,
+  OrgKind,
+};
+
+/** A localizable line: next-intl key + ICU params. */
+export interface IntlText {
+  key: string;
+  params?: Record<string, string | number>;
+}
+
+/** The verified scope a dashboard is built for. Derived from the session, never the request. */
+export interface CustomerAdminScope {
+  kind: "organization" | "school" | "caseload";
+  tenantId: string;
+  /** Present for school-scoped roles (the school IS a tenant in this deployment model). */
+  schoolId?: string;
+  /** Organization terminology family; defaults to "district" until the org read resolves. */
+  orgKind: OrgKind;
+  /** Real display name of the org/school when the summary source resolved. */
+  displayName: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Widgets
+// ---------------------------------------------------------------------------
+
+export interface KpiView {
+  id: string;
+  label: IntlText;
+  /**
+   * Pre-formatted display value. NULL exactly when the state makes a number
+   * dishonest (unavailable / permission_limited / not_configured / empty
+   * without a countable zero) — the card renders its state word instead.
+   */
+  value: string | null;
+  /** Optional unit line under the value (localized). */
+  caption?: IntlText;
+  state: AdminReadState;
+  /** Human-stable source name, e.g. "admin-svc · school overview · lessonActivity". */
+  source: string;
+  readAt: string;
+  sourceAsOf?: string;
+  /** Present on every derived figure (how the number was produced). */
+  methodology?: IntlText;
+  /** Scope chip: whose data this is. */
+  scope: IntlText;
+  /** Period chip — only on period-bearing KPIs; snapshot KPIs carry the snapshot label. */
+  period: IntlText;
+  /** Real drill-down destination; absent = static card with NO link affordance. */
+  href?: string;
+  /** Set ONLY when a documented threshold is crossed (thresholds.ts). */
+  status?: "warn" | "danger";
+  /** Signed delta vs a REAL comparison series; absent when no comparison exists. */
+  deltaPct?: number;
+}
+
+export interface AttentionItemView {
+  id: string;
+  severity: AdminAttentionSeverity;
+  title: IntlText;
+  /** One-line operational impact. */
+  impact: IntlText;
+  count?: number;
+  /** Scope chip (organization / school / caseload / N schools). */
+  scope: IntlText;
+  source: string;
+  readAt: string;
+  sourceAsOf?: string;
+  /** Age or deadline line (localized, derived from SOURCE timestamps). */
+  age?: IntlText;
+  /** Valid drill-down destination the current role may open (always present). */
+  href: string;
+  /** Label for the drill-down (owning console). */
+  consoleLabel: IntlText;
+}
+
+export type PanelTone = "ok" | "warn" | "danger" | "neutral";
+
+interface PanelBase {
+  id: string;
+  title: IntlText;
+  /** Unit label (localized). */
+  unit: IntlText;
+  period: IntlText;
+  scope: IntlText;
+  state: AdminReadState;
+  source: string;
+  readAt: string;
+  sourceAsOf?: string;
+  missingSources?: string[];
+  /** One-sentence textual reading of the data. */
+  insight: IntlText;
+  drill?: { href: string; label: IntlText };
+  methodology?: IntlText;
+}
+
+export interface TrendPanelView extends PanelBase {
+  kind: "trend";
+  /** X labels (ISO day keys — formatted per locale at render). */
+  labels: string[];
+  series: Array<{
+    label: IntlText;
+    /** NULL points are unobserved days — rendered as gaps, never zeros. */
+    values: Array<number | null>;
+  }>;
+  /** Observation counts per label (drives gap rendering + table parity). */
+  observations?: number[];
+}
+
+export interface BarsPanelView extends PanelBase {
+  kind: "bars";
+  data: Array<{ label: IntlText | { raw: string }; value: number; tone?: PanelTone }>;
+}
+
+export interface DonutPanelView extends PanelBase {
+  kind: "donut";
+  slices: Array<{ label: IntlText | { raw: string }; value: number }>;
+  centerLabel: IntlText;
+  footnote?: IntlText;
+}
+
+export type PanelView = TrendPanelView | BarsPanelView | DonutPanelView;
+
+export interface QueueCellView {
+  /** Either raw data text (names, dates) or a localizable key. */
+  text?: string;
+  textKey?: IntlText;
+  tone?: PanelTone;
+  strong?: boolean;
+}
+
+export interface QueueView {
+  title: IntlText;
+  columns: IntlText[];
+  rows: Array<{ id: string; href?: string; cells: QueueCellView[] }>;
+  /** Total rows in the read — rows above are the top slice ("showing N of M"). */
+  totalInRead: number;
+  /** True when the underlying aggregation itself was truncated server-side. */
+  aggregationPartial?: boolean;
+  console: { href: string; label: IntlText };
+  state: AdminReadState;
+  source: string;
+  readAt: string;
+  sourceAsOf?: string;
+  emptyLabel: IntlText;
+}
+
+export interface ActivityRowView {
+  id: string;
+  /** Raw action code; the component localizes via `admin.activity.<code>` with fallback. */
+  action: string;
+  fallbackTitle: string;
+  subtitle: string | null;
+  actorName: string | null;
+  at: string;
+}
+
+export interface ActivityView {
+  rows: ActivityRowView[];
+  state: AdminReadState;
+  source: string;
+  readAt: string;
+  sourceAsOf?: string;
+  href?: string;
+}
+
+export interface SignalRowView {
+  id: string;
+  label: IntlText;
+  /** Null renders the state word, never a number. */
+  value: string | null;
+  state: AdminReadState;
+  href?: string;
+}
+
+export interface QuickActionView {
+  id: string;
+  label: IntlText;
+  href: string;
+}
+
+export interface InheritedPolicyView {
+  id: string;
+  label: IntlText;
+  /** Inherited value as display text (already resolved server-side). */
+  value: IntlText | { raw: string };
+  /** Organization display name shown in "Managed by {org}". */
+  organizationName: string;
+  policyVersion?: string;
+  sourceAsOf?: string;
+  /** True only when a REAL exception workflow exists (today: none). */
+  exceptionRequestable: boolean;
+  /** Explanatory destination (district policy console / help page). */
+  href: string;
+}
+
+// ---------------------------------------------------------------------------
+// The dashboard view model
+// ---------------------------------------------------------------------------
+
+export interface CustomerAdminDashboardViewModel {
+  role: CustomerAdminRole;
+  scope: CustomerAdminScope;
+  period: AcademicPeriod;
+  /** True when at least one widget reacts to the period control. */
+  periodAware: boolean;
+  /**
+   * What window the backend ACTUALLY applied (read-back truth for the
+   * toolbar). Null when no overview read reported one (e.g. every source
+   * failed) — the toolbar then renders no window claim at all.
+   */
+  periodResolution: PeriodResolution | null;
+  snapshot: AdminSnapshotView;
+  attention: AttentionItemView[];
+  allClear: boolean;
+  /** Capped at MAX_PRIMARY_KPIS in the builder — never by CSS. */
+  kpis: KpiView[];
+  panels: PanelView[];
+  queue: QueueView | null;
+  activity: ActivityView | null;
+  signals: SignalRowView[];
+  quickActions: QuickActionView[];
+  readOnly: boolean;
+  inheritedPolicies: InheritedPolicyView[];
+  /**
+   * District-only: the compliance evidence detail behind the methodology
+   * drawer (SPEC §12). Null for school/SPED compositions and when the
+   * compliance source was not readable.
+   */
+  complianceDetail: import("@/lib/api").DistrictOverview["compliance"] | null;
+}

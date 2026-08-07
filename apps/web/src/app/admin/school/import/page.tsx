@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { getSession } from "@/lib/auth/session";
 import { LearnerImport } from "@/components/admin/LearnerImport";
 
@@ -11,6 +12,7 @@ import { LearnerImport } from "@/components/admin/LearnerImport";
  */
 export default async function SchoolLearnerImportPage() {
   const session = await getSession();
+  const t = await getTranslations();
   return (
     <div>
       <div className="mb-4 flex justify-end">
@@ -18,7 +20,7 @@ export default async function SchoolLearnerImportPage() {
           href="/admin/school/learners/provision"
           className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <UserPlus className="size-4" aria-hidden /> Provision a learner
+          <UserPlus className="size-4" aria-hidden /> {t("admin.dashboard.action.provisionLearner")}
         </Link>
       </div>
       <LearnerImport schoolId={session?.tenantId ?? null} />

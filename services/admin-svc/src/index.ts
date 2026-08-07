@@ -46,6 +46,7 @@ import { registerLearnerImportRoutes } from "./routes/learner-import.js";
 import { registerStaffSchoolImportRoutes } from "./routes/staff-school-import.js";
 import { registerClassroomRoutes } from "./routes/classrooms.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
+import { registerSchoolActionRoutes } from "./routes/school-actions.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
 import { registerDistrictAdaptiveRoutes } from "./routes/district-adaptive.js";
 import { refreshDistrictAdaptiveDaily } from "./lib/district-adaptive-rollup.js";
@@ -170,6 +171,7 @@ export async function buildApp(
     registerLearnerImportRoutes(ent, db);
     registerStaffSchoolImportRoutes(ent, db);
     registerNotificationRoutes(ent, db);
+    registerSchoolActionRoutes(ent, db);
   });
 
   // ── SHARED / dual-use endpoints ─────────────────────────────────────────

@@ -9709,7 +9709,17 @@
         "validate": "Validar",
         "validating": "Validando…",
         "validRows": "Válidas",
-        "warningRows": "Advertencias"
+        "warningRows": "Advertencias",
+        "metricCompletionNoActivity": "Sin actividad de lecciones",
+        "assignLearner": "Asignar un estudiante a esta clase",
+        "assignConfirm": "Asignar",
+        "selectLearner": "Elige un estudiante…",
+        "learnerAssigned": "Estudiante asignado — la lista se recargó desde el servidor.",
+        "assignFailed": "No se pudo asignar al estudiante.",
+        "directoryUnavailable": "El directorio de estudiantes no está disponible en este momento.",
+        "noUnassignedLearners": "Todos los estudiantes del directorio ya están en esta lista.",
+        "spedReviewsActionsCol": "Acciones",
+        "spedCaseloadRosterActionsCol": "Acciones"
       },
       "scopeName": "Espacio de trabajo de la escuela",
       "scopeNameSped": "Espacio de trabajo de la escuela · SPED",
@@ -10320,6 +10330,487 @@
         "updateAction": "Editar política de línea base",
         "archiveAction": "Archivar política de línea base"
       }
+    },
+    "dashboard": {
+      "state": {
+        "live": "En vivo",
+        "empty": "Aún sin datos",
+        "stale": "Desactualizado",
+        "partial": "Parcial",
+        "estimated": "Estimado",
+        "notConfigured": "Sin configurar",
+        "permissionLimited": "Limitado por política",
+        "unavailable": "No disponible"
+      },
+      "freshness": {
+        "readAt": "leído a las {time}",
+        "sourceAge": "datos de hace {age}",
+        "unit": {
+          "minute": "{value, plural, one {# minuto} other {# minutos}}",
+          "hour": "{value, plural, one {# hora} other {# horas}}",
+          "day": "{value, plural, one {# día} other {# días}}"
+        },
+        "missingSources": "faltan: {sources}"
+      },
+      "snapshot": {
+        "live": "En vivo",
+        "partial": "Parcial",
+        "stale": "Desactualizado",
+        "unavailable": "No disponible",
+        "reporting": "{reporting} de {total} fuentes",
+        "missingTitle": "Fuentes que no informan: {sources}"
+      },
+      "toolbar": {
+        "refresh": "Actualizar",
+        "refreshing": "Releyendo desde la fuente…",
+        "periodLabel": "Período de tendencia"
+      },
+      "period": {
+        "snapshot": "Instantánea actual",
+        "last30": "Últimos 30 días",
+        "last90": "Últimos 90 días",
+        "next120": "Próximos 120 días",
+        "option": {
+          "7d": "7 días",
+          "30d": "30 días",
+          "90d": "90 días",
+          "term": "Este periodo",
+          "year": "Año escolar"
+        },
+        "last7": "Últimos 7 días",
+        "lastNDays": "Últimos {days} días",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "No hay calendario de periodos registrado — se muestran los últimos {days} días",
+        "calendarUnreadable": "No se pudo leer el calendario de periodos — se muestran los últimos {days} días"
+      },
+      "header": {
+        "fallbackWorkspace": "Tu espacio de trabajo",
+        "readOnly": "Solo lectura"
+      },
+      "section": {
+        "kpis": "Cifras clave",
+        "panels": "Análisis",
+        "managedPolicies": "Administrado por tu organización"
+      },
+      "severity": {
+        "critical": "Crítico",
+        "warning": "Advertencia",
+        "notice": "Aviso"
+      },
+      "scope": {
+        "organization": "Organización",
+        "organizationDistrict": "Distrito",
+        "school": "Esta escuela",
+        "caseload": "Tus casos"
+      },
+      "attention": {
+        "sectionLabel": "Requiere atención",
+        "heading": "Requiere atención",
+        "allClear": "Nada requiere atención.",
+        "allClearDetail": "Las {total} fuentes se leyeron a las {time} UTC.",
+        "sourceUnreadable": "{source} no respondió",
+        "sourceNotConfigured": "Esta fuente aún no está configurada: sus cifras se retienen, no son cero.",
+        "sourceUnavailableImpact": "Sus cifras se muestran como no disponibles, nunca como cero. Reintenta desde la consola.",
+        "iepOverdue": "{count, plural, one {# revisión de IEP está vencida} other {# revisiones de IEP están vencidas}}",
+        "iepOverdueImpact": "Los plazos legales de revisión ya vencieron: programa de inmediato.",
+        "iepOverdueOldest": "La más antigua venció hace {days, plural, one {# día} other {# días}}: programa de inmediato.",
+        "iepDueSoon": "{count, plural, one {# revisión de IEP vence dentro de 30 días} other {# revisiones de IEP vencen dentro de 30 días}}",
+        "iepDue7": "{count, plural, one {# revisión de IEP vence dentro de 7 días} other {# revisiones de IEP vencen dentro de 7 días}}",
+        "iepDueSoonImpact": "Planifica las reuniones antes de que venza el plazo legal.",
+        "notRostered": {
+          "schools": "{count, plural, one {# escuela no tiene listas del SIS} other {# escuelas no tienen listas del SIS}}",
+          "programs": "{count, plural, one {# programa no tiene listas del SIS} other {# programas no tienen listas del SIS}}",
+          "partnerSites": "{count, plural, one {# sede asociada no tiene listas del SIS} other {# sedes asociadas no tienen listas del SIS}}"
+        },
+        "notRosteredImpact": "Las listas de estas sedes no se sincronizan: podrían faltar estudiantes.",
+        "seatUtilization": "Uso de plazas en el {pct} de lo contratado",
+        "seatUtilizationImpact": "Umbral documentado: {threshold}%. Planifica plazas antes de que se bloquee la inscripción.",
+        "unassignedLearners": "{count, plural, one {# estudiante no está en ninguna clase} other {# estudiantes no están en ninguna clase}}",
+        "unassignedLearnersImpact": "Los estudiantes sin asignar no reciben plan de lecciones ni docente.",
+        "importFailed": "La última importación de listas falló",
+        "importErrors": "{count, plural, one {La última importación de listas tuvo # error} other {La última importación de listas tuvo # errores}}",
+        "importImpact": "Trabajo {jobId}: abre la consola de importación para ver el informe de validación.",
+        "consentRevoked": "{count, plural, one {Se revocó # registro de consentimiento} other {Se revocaron # registros de consentimiento}}",
+        "consentRevokedImpact": "Los servicios no pueden continuar sin un consentimiento activo registrado.",
+        "consentGaps": "{count, plural, one {A # estudiante le falta un registro de consentimiento} other {A # estudiantes les faltan registros de consentimiento}}",
+        "consentGapsImpact": "Los servicios no pueden continuar sin un consentimiento activo archivado."
+      },
+      "kpi": {
+        "enrolledLearners": "Estudiantes inscritos",
+        "active": {
+          "schools": "Escuelas activas",
+          "programs": "Programas activos",
+          "partnerSites": "Sedes asociadas activas"
+        },
+        "seatUtilization": "Uso de plazas",
+        "iepReviewsDue": "Revisiones de IEP por vencer",
+        "iepReviewsOverdueCaption": "{overdue, plural, =0 {ninguna vencida} one {# vencida} other {# vencidas}}",
+        "rosterHealth": "Salud de listas y sincronización",
+        "rosterHealthCaption": {
+          "schools": "escuelas con conexión SIS activa",
+          "programs": "programas con conexión SIS activa",
+          "partnerSites": "sedes asociadas con conexión SIS activa"
+        },
+        "compliance": "Evidencia de cumplimiento",
+        "activeLearners": "Estudiantes activos",
+        "staff": "Personal",
+        "classes": "Clases",
+        "lessonCompletion": "Finalización de lecciones",
+        "completionCaption": "{sessions, plural, one {# sesión en este período} other {# sesiones en este período}}",
+        "unassignedLearners": "Estudiantes sin clase",
+        "activeIeps": "IEP activos",
+        "overdueReviews": "Revisiones vencidas",
+        "due7": "Vencen dentro de 7 días",
+        "due30": "Vencen dentro de 30 días",
+        "activeCaseload": "Casos activos",
+        "caseloadCaption": "{therapists, plural, one {entre # terapeuta} other {entre # terapeutas}}",
+        "activeInterventions": "Intervenciones activas",
+        "consentGaps": "Brechas de consentimiento"
+      },
+      "methodology": {
+        "disclosureLabel": "Cómo se calcula esta cifra",
+        "seatUtilization": "Estudiantes inscritos divididos por las plazas contratadas en el registro de tu organización.",
+        "iepReviews": "Contadas a partir de perfiles de IEP finalizados con fecha de revisión, usando conteos de base de datos sin límite, nunca una vista previa acotada.",
+        "rosterHealth": "Escuelas con una conexión de integración en estado autorizado, activo o en sincronización, emparejadas por id de escuela.",
+        "complianceNotConfigured": "La evidencia de cumplimiento a nivel de organización aún no está configurada. No se calcula puntuación alguna; esto nunca usa los controles de la propia plataforma AIVO.",
+        "lessonCompletion": "Sesiones de lección completadas divididas por todas las sesiones iniciadas en el período. Sin sesiones no hay porcentaje, nunca 0%.",
+        "rostering": "Estudiantes asignados al menos a una clase frente a la lista completa.",
+        "classHealth": "Estado de la clase según su señal disponible más fuerte: dominio promedio del libro de calificaciones y, luego, finalización de lecciones.",
+        "participationTrend": "Instantánea diaria de la organización con el dominio de los estudiantes y la proporción al día. Los días sin instantánea son vacíos, no ceros.",
+        "spedRollup": "Conteos por sede de metas de IEP activas, asignaciones de casos, próximas revisiones e intervenciones.",
+        "caseload": "Asignaciones activas terapeuta–estudiante. Vista previa acotada; la consola de casos tiene la lista completa paginada.",
+        "consentGaps": "Estudiantes con un IEP finalizado sin ningún registro de consentimiento activo — un recuento ilimitado de la base de datos, nunca derivado de la lista de vista previa acotada."
+      },
+      "panel": {
+        "participationTrend": "Tendencia de participación",
+        "learnersBy": {
+          "schools": "Estudiantes por escuela",
+          "programs": "Estudiantes por programa",
+          "partnerSites": "Estudiantes por sede asociada"
+        },
+        "spedBy": {
+          "schools": "Revisiones de IEP por escuela",
+          "programs": "Revisiones de IEP por programa",
+          "partnerSites": "Revisiones de IEP por sede asociada"
+        },
+        "completionTrend": "Tendencia de finalización de lecciones",
+        "classHealth": "Distribución de salud de clases",
+        "rosterHealth": "Salud de las listas",
+        "reviewDistribution": "Distribución de plazos de revisión",
+        "caseloadByTherapist": "Casos por terapeuta",
+        "interventionsByTier": "Intervenciones por nivel"
+      },
+      "unit": {
+        "percentOfLearners": "% de estudiantes",
+        "learners": "estudiantes",
+        "iepReviews": "revisiones de IEP",
+        "percentCompleted": "% completado",
+        "classes": "clases",
+        "reviews": "revisiones",
+        "interventions": "intervenciones"
+      },
+      "series": {
+        "onTrack": "Al día",
+        "mastery": "Dominio",
+        "completion": "Finalización"
+      },
+      "insight": {
+        "participationTrend": "{days, plural, one {# día observado} other {# días observados}} en este período; los días sin observación se muestran como vacíos.",
+        "noObservations": "No hay observaciones en este período.",
+        "learnersBySchool": "{school} tiene la mayor inscripción con {count, plural, one {# estudiante} other {# estudiantes}}.",
+        "noEnrollmentYet": "Aún no hay estudiantes inscritos.",
+        "spedRollup": "{reviews, plural, one {# revisión por vencer} other {# revisiones por vencer}} en toda la organización; {caseload} asignaciones de casos activas.",
+        "completionTrend": "{sessions, plural, one {# sesión} other {# sesiones}} en los últimos 30 días; los días sin sesiones se muestran como vacíos.",
+        "noLessonActivity": "No hay actividad de lecciones en este período.",
+        "classesNeedSupport": "{count, plural, one {# clase necesita} other {# clases necesitan}} apoyo ahora.",
+        "classesHealthy": "Ninguna clase está por debajo del umbral de apoyo.",
+        "unassigned": "{count, plural, one {# estudiante no está} other {# estudiantes no están}} en ninguna clase.",
+        "allRostered": "Todos los estudiantes están asignados a una clase.",
+        "reviewsOverdue": "{count, plural, one {# revisión ha superado} other {# revisiones han superado}} el plazo legal.",
+        "reviewsOnTrack": "Ninguna revisión ha superado su plazo.",
+        "caseload": "Se muestran los {shown} primeros de {therapists, plural, one {# terapeuta} other {# terapeutas}} · {total} asignaciones activas.",
+        "caseloadTruncated": "Se muestran los {shown} primeros de {therapists, plural, one {# terapeuta} other {# terapeutas}}; la agregación es acotada y la lista completa paginada está en la consola de casos ({total} asignaciones activas).",
+        "caseloadNoTotal": "Se muestran los {shown} primeros de {therapists, plural, one {# terapeuta} other {# terapeutas}}; no se pudo leer el total sin límite.",
+        "interventions": "{total, plural, one {# intervención activa} other {# intervenciones activas}}.",
+        "interventionsTruncated": "La distribución por nivel cubre las {inHistogram} intervenciones activas más recientes de {total}; consulta la consola para ver el resto.",
+        "notReadable": "Los valores se retienen hasta que esta fuente pueda leerse."
+      },
+      "label": {
+        "otherSchools": "{count, plural, one {Otras (# escuela)} other {Otras (# escuelas)}}",
+        "unnamedSchool": "Nombre no disponible",
+        "unnamedTherapist": "Nombre no disponible",
+        "noData": "Sin datos",
+        "inClasses": "En clases",
+        "unassigned": "Sin asignar",
+        "overdue": "Vencidas",
+        "due7": "Vencen en ≤ 7 días",
+        "due8to30": "Vencen en 8–30 días",
+        "due31to120": "Vencen en 31–120 días",
+        "tier": "Nivel {tier}"
+      },
+      "queue": {
+        "title": {
+          "schools": "Escuelas que requieren atención",
+          "programs": "Programas que requieren atención",
+          "partnerSites": "Sedes asociadas que requieren atención"
+        },
+        "titleSchool": "Estudiantes y clases que requieren atención",
+        "titleSped": "Prioridades SPED de hoy",
+        "col": {
+          "school": "Escuela",
+          "program": "Programa",
+          "partnerSite": "Sede asociada",
+          "iepReviews": "Revisiones de IEP",
+          "caseload": "Casos",
+          "interventions": "Intervenciones",
+          "learnerOrClass": "Estudiante / clase",
+          "issue": "Problema",
+          "detail": "Detalle",
+          "learner": "Estudiante",
+          "obligation": "Obligación",
+          "due": "Vence"
+        },
+        "cell": {
+          "reviewOverdue": "{days, plural, one {Vencida hace # día} other {Vencida hace # días}}",
+          "reviewDue": "{days, plural, one {Vence en # día} other {Vence en # días}}",
+          "obligationIep": "Revisión anual del IEP",
+          "classNeedsSupport": "Necesita apoyo",
+          "noTeacher": "Sin docente asignado",
+          "learnersAffected": "{count, plural, one {# estudiante} other {# estudiantes}}"
+        },
+        "showing": "Mostrando {shown} de {total}",
+        "aggregationPartial": "la agregación es acotada",
+        "emptyDistrict": "Ninguna sede requiere atención en este momento.",
+        "emptySchool": "Ningún estudiante ni clase requiere atención en este momento.",
+        "emptySped": "Ninguna obligación SPED vence en este momento."
+      },
+      "activity": {
+        "heading": "Actividad reciente (auditada)",
+        "openLog": "Abrir registro de actividad",
+        "unavailable": "La fuente de actividad no respondió: no disponible, no vacía.",
+        "empty": "No hay acciones auditadas en esta lectura.",
+        "action": {
+          "sis_sync_completed": "Sincronización de SIS completada",
+          "admin_invited": "Administrador invitado",
+          "report_generated": "Informe generado",
+          "compliance_check_passed": "Verificación de cumplimiento aprobada",
+          "school_created": "Escuela añadida",
+          "branding_updated": "Imagen de marca actualizada",
+          "school_sped_overview_view": "Espacio SPED consultado (lectura auditada)",
+          "school_caseload_drilldown_view": "Lista de casos consultada (lectura auditada)",
+          "district_overview_view": "Resumen del distrito consultado (lectura auditada)"
+        }
+      },
+      "signals": {
+        "heading": "Más señales"
+      },
+      "signal": {
+        "activePilots": "Pilotos activos",
+        "adminInvites": "Invitaciones de administrador abiertas",
+        "activeInterventions": "Intervenciones activas",
+        "observedTrendDays": "Días de tendencia observados",
+        "consentActive": "Registros de consentimiento activos",
+        "consentRevoked": "Registros de consentimiento revocados",
+        "classesWithIeps": "Clases con estudiantes con IEP",
+        "activeIepGoals": "Metas de IEP activas",
+        "newClasses30d": "Clases nuevas (30 días)",
+        "support": {
+          "standard": "Apoyo estándar",
+          "supported": "Con apoyo",
+          "low-verbal": "Verbal limitado",
+          "non-verbal": "No verbal",
+          "pre-symbolic": "Presimbólico"
+        }
+      },
+      "action": {
+        "inviteAdmin": "Invitar administrador",
+        "reportsExports": "Informes y exportaciones",
+        "importRoster": "Importar listas",
+        "manageClasses": "Gestionar clases",
+        "openReviews": "Revisiones de IEP",
+        "openCaseload": "Casos",
+        "provisionLearner": "Dar de alta a un estudiante"
+      },
+      "panelState": {
+        "permissionLimited": "Tu rol no incluye estos datos. Los valores se retienen, no son cero.",
+        "notConfigured": "Esta fuente aún no está configurada. Los valores se retienen, no son cero.",
+        "unavailable": "Esta fuente no respondió. Los valores se retienen, no son cero.",
+        "empty": "Aún no hay observaciones en este período."
+      },
+      "chart": {
+        "viewAsTable": "Ver como tabla",
+        "noObservation": "Sin observación",
+        "share": "Proporción"
+      },
+      "managed": {
+        "byOrg": "Administrado por {organization}",
+        "version": "Versión de política {version}",
+        "asOf": "al {date}",
+        "inheritedValue": "Configuración heredada:",
+        "cannotChangeHere": "Esta configuración se hereda de tu organización y no puede cambiarse aquí.",
+        "whereManaged": "Dónde se administra esto",
+        "contactAdmin": "¿Preguntas sobre una configuración heredada? Contacta al administrador de tu organización."
+      },
+      "compliance": {
+        "drawerTitle": "Metodología de cumplimiento",
+        "notConfiguredExplainer": "La evidencia de cumplimiento a nivel de organización aún no está configurada, por lo que no se calcula puntuación. Cuando llegue la evidencia, la puntuación será una medida ponderada de los controles siguientes; nunca usa la certificación de la propia plataforma AIVO.",
+        "calculationVersion": "Versión del cálculo: {version}",
+        "controlModelHeading": "Controles en el modelo de la organización",
+        "missingEvidence": "Se necesita evidencia",
+        "evidencePresent": "Evidencia registrada",
+        "excludedHeading": "Controles excluidos",
+        "setUpEvidence": "Configurar evidencia de cumplimiento",
+        "control": {
+          "dpa-status": "Acuerdo de tratamiento de datos",
+          "ferpa-agreement": "Acuerdo FERPA",
+          "coppa-consent": "Postura de consentimiento COPPA",
+          "staff-access-reviews": "Revisiones de acceso del personal",
+          "sso-enforcement": "Aplicación obligatoria de SSO",
+          "mfa-adoption": "Adopción de MFA",
+          "dormant-accounts": "Higiene de cuentas inactivas",
+          "data-residency": "Residencia de datos",
+          "export-hygiene": "Higiene de exportaciones",
+          "iep-timeliness": "Puntualidad de revisiones de IEP",
+          "required-notices": "Avisos obligatorios",
+          "staff-training": "Capacitación del personal",
+          "policy-exceptions": "Excepciones de política",
+          "retention-configured": "Configuración de retención",
+          "roster-accuracy": "Exactitud de las listas",
+          "consent-coverage": "Cobertura de consentimiento"
+        }
+      },
+      "scopeSwitcher": {
+        "label": "Cambiar de espacio de trabajo"
+      },
+      "noTenant": {
+        "title": "Tu espacio de trabajo no está vinculado a una organización",
+        "body": "Tu cuenta de administrador no tiene contexto de organización, así que no se pueden leer datos. Inicia sesión de nuevo y, si el problema persiste, contacta al administrador de tu organización.",
+        "cta": "Iniciar sesión de nuevo"
+      }
+    },
+    "navGroups": {
+      "commandCenter": "Centro de mando",
+      "orgPeople": "Organización y personas",
+      "learningSupport": "Aprendizaje y apoyo estudiantil",
+      "dataOps": "Datos y operaciones",
+      "trustAdmin": "Confianza y administración",
+      "schoolOps": "Operaciones escolares",
+      "spedSupport": "SPED e intervenciones",
+      "insightsAdmin": "Análisis y administración",
+      "today": "Hoy",
+      "spedWork": "Revisiones de IEP y casos",
+      "contextAccount": "Contexto escolar y cuenta"
+    },
+    "jump": {
+      "trigger": "Ir a…",
+      "dialogLabel": "Ir a una página",
+      "placeholder": "Escribe el nombre de una página…",
+      "noMatches": "Ninguna página coincide.",
+      "placeholderSearch": "Busca páginas, estudiantes, personal…",
+      "searching": "Buscando…",
+      "searchUnavailable": "La búsqueda no está disponible en este momento.",
+      "noResults": "Sin coincidencias.",
+      "sectionLearners": "Estudiantes",
+      "sectionStaff": "Personal"
+    },
+    "bell": {
+      "open": "Notificaciones",
+      "openWithUnread": "Notificaciones — {count, plural, one {# sin leer} other {# sin leer}}",
+      "heading": "Notificaciones",
+      "unreadCount": "{count, plural, =0 {ninguna sin leer} one {# sin leer} other {# sin leer}}",
+      "loading": "Cargando notificaciones…",
+      "unavailable": "Las notificaciones no están disponibles en este momento.",
+      "empty": "No hay notificaciones.",
+      "priorityHigh": "Alta",
+      "truncated": "Mostrando {shown} de {total}"
+    },
+    "scopeSwitcher": {
+      "label": "Espacio de trabajo",
+      "switchFailed": "No se pudo cambiar de espacio de trabajo."
+    },
+    "spedActions": {
+      "escalate": "Escalar",
+      "escalating": "Escalando…",
+      "escalateDone": "Escalado — se notificó a {count, plural, one {# administrador} other {# administradores}}",
+      "escalateAlready": "Ya escalado",
+      "escalateFailed": "No se pudo escalar esta fecha límite.",
+      "escalatedChip": "Escalado",
+      "consentGapsHeading": "{count, plural, one {# estudiante no tiene consentimiento activo} other {# estudiantes no tienen consentimiento activo}}",
+      "consentGapsSub": "Estudiantes con un IEP finalizado y sin consentimiento activo registrado — los servicios no pueden continuar para ellos.",
+      "consentGapsNoPreview": "La lista de estudiantes para este recuento no está disponible en este momento.",
+      "consentGapsTruncated": "Mostrando {shown} de {total} estudiantes sin consentimiento activo.",
+      "resend": "Reenviar solicitud",
+      "resending": "Enviando…",
+      "resendDone": "Solicitud de consentimiento enviada al padre, madre o tutor.",
+      "resendFailed": "No se pudo enviar la solicitud de consentimiento.",
+      "resendSentChip": "Enviada",
+      "locksTitle": "Bloqueos de política exigidos por la organización",
+      "locksSub": "{locked, plural, one {# requisito bloqueado} other {# requisitos bloqueados}} por tu organización en {learners, plural, one {# estudiante} other {# estudiantes}} · {pending, plural, =0 {ninguna excepción pendiente} one {# excepción pendiente} other {# excepciones pendientes}}",
+      "locksUnavailable": "Los bloqueos de política no están disponibles en este momento.",
+      "locksLearnerCol": "Estudiante",
+      "locksRequirementCol": "Requisito",
+      "locksSourceCol": "Exigido por",
+      "locksActionsCol": "Acciones",
+      "locksTruncated": "Mostrando {shown} de {total} requisitos bloqueados.",
+      "locksSource": {
+        "district": "Organización",
+        "programme": "Programa"
+      },
+      "requestException": "Solicitar excepción",
+      "exceptionPendingChip": "Excepción pendiente",
+      "exceptionModalTitle": "Solicitar una excepción de política para {learner}",
+      "exceptionModalBody": "Esto pide al administrador de tu organización que exima el requisito bloqueado «{requirement}». La decisión se registra y se audita.",
+      "exceptionReasonLabel": "Motivo (obligatorio)",
+      "exceptionReasonRequired": "Se requiere un motivo.",
+      "exceptionRequested": "Excepción solicitada — se notificó a los administradores de tu organización.",
+      "exceptionFailed": "No se pudo presentar la solicitud de excepción.",
+      "exceptionSubmit": "Enviar solicitud",
+      "exceptionSubmitting": "Enviando…",
+      "cancel": "Cancelar",
+      "reassign": "Reasignar",
+      "reassignModalTitle": "Reasignar a {learner}",
+      "reassignModalBody": "Mueve a este estudiante a la carga de casos activa de otro terapeuta. El cambio es atómico y se audita; se requiere un motivo.",
+      "reassignTargetLabel": "Nuevo terapeuta",
+      "reassignTargetPlaceholder": "Elige un terapeuta…",
+      "reassignDirectoryLoading": "Cargando el directorio de terapeutas…",
+      "reassignDirectoryUnavailable": "El directorio de terapeutas no está disponible en este momento.",
+      "reassignNoOtherTherapists": "No hay otro terapeuta activo en esta organización al que reasignar.",
+      "reassignReasonLabel": "Motivo (obligatorio)",
+      "reassignDone": "{learner} reasignado — las cargas de casos se recargaron desde el servidor.",
+      "reassignFailed": "No se pudo reasignar a este estudiante.",
+      "reassignSubmit": "Reasignar",
+      "reassignSubmitting": "Reasignando…"
+    },
+    "policyExceptions": {
+      "title": "Excepciones de política",
+      "subtitle": "Solicitudes del personal escolar para eximir un requisito de línea base exigido por la organización. La aprobación requiere verificación y aplica la exención.",
+      "loading": "Cargando excepciones…",
+      "unavailable": "Las excepciones de política no están disponibles en este momento.",
+      "nonePending": "No hay solicitudes de excepción pendientes.",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "Solicitada por {role} · Política: {template}",
+      "noTemplate": "sin plantilla registrada",
+      "deny": "Denegar",
+      "approve": "Aprobar",
+      "status": {
+        "approved": "Aprobada",
+        "denied": "Denegada",
+        "revoked": "Revocada"
+      },
+      "approveModalTitle": "Aprobar la excepción para {learner}",
+      "denyModalTitle": "Denegar la excepción para {learner}",
+      "approveModalBody": "Al aprobar, se exime el requisito bloqueado «{requirement}» para este estudiante. La exención lleva el id de la excepción y se audita.",
+      "denyModalBody": "Al denegar, el requisito «{requirement}» sigue vigente. Tu motivo se registra y se muestra al solicitante.",
+      "decisionReasonLabel": "Motivo de la decisión (obligatorio)",
+      "reasonRequired": "Se requiere un motivo para la decisión.",
+      "cancel": "Cancelar",
+      "deciding": "Registrando la decisión…",
+      "approveConfirm": "Aprobar y eximir",
+      "denyConfirm": "Denegar solicitud",
+      "approved": "Excepción aprobada — la exención está aplicada.",
+      "denied": "Excepción denegada.",
+      "decisionFailed": "No se pudo registrar la decisión.",
+      "stepUpAction": "Aprobar una excepción de política"
     }
   },
   "mobile": {

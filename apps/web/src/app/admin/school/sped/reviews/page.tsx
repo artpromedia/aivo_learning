@@ -16,5 +16,5 @@ import { SchoolSpedWorkspace } from "@/components/admin/SchoolSpedWorkspace";
  */
 export default async function SchoolSpedReviewsPage() {
   const session = await getSession();
-  return <SchoolSpedWorkspace schoolId={session?.tenantId ?? null} section="reviews" />;
+  return <SchoolSpedWorkspace schoolId={session?.tenantId ?? null} viewerRole={session?.role === "school_admin" ? "school_admin" : "sped_lead"} section="reviews" />;
 }

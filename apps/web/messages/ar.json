@@ -9709,7 +9709,17 @@
         "validate": "تحقق",
         "validating": "جارٍ التحقق…",
         "validRows": "صالح",
-        "warningRows": "تحذيرات"
+        "warningRows": "تحذيرات",
+        "metricCompletionNoActivity": "لا نشاط دروس",
+        "assignLearner": "إسناد متعلم إلى هذا الفصل",
+        "assignConfirm": "إسناد",
+        "selectLearner": "اختر متعلمًا…",
+        "learnerAssigned": "تم إسناد المتعلم — أُعيد تحميل القائمة من الخادم.",
+        "assignFailed": "تعذّر إسناد المتعلم.",
+        "directoryUnavailable": "دليل المتعلمين غير متاح في الوقت الحالي.",
+        "noUnassignedLearners": "كل متعلم في الدليل مدرج بالفعل في هذه القائمة.",
+        "spedReviewsActionsCol": "الإجراءات",
+        "spedCaseloadRosterActionsCol": "الإجراءات"
       },
       "scopeName": "مساحة عمل المدرسة",
       "scopeNameSped": "مساحة عمل المدرسة · التربية الخاصة",
@@ -10320,6 +10330,487 @@
         "updateAction": "تعديل سياسة خط الأساس",
         "archiveAction": "أرشفة سياسة خط الأساس"
       }
+    },
+    "dashboard": {
+      "state": {
+        "live": "مباشر",
+        "empty": "لا بيانات بعد",
+        "stale": "قديمة",
+        "partial": "جزئية",
+        "estimated": "تقديرية",
+        "notConfigured": "غير مُعدّ",
+        "permissionLimited": "مقيَّد بالسياسة",
+        "unavailable": "غير متاح"
+      },
+      "freshness": {
+        "readAt": "قُرئت في {time}",
+        "sourceAge": "عمر البيانات {age}",
+        "unit": {
+          "minute": "{value, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+          "hour": "{value, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
+          "day": "{value, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
+        },
+        "missingSources": "مفقودة: {sources}"
+      },
+      "snapshot": {
+        "live": "مباشر",
+        "partial": "جزئية",
+        "stale": "قديمة",
+        "unavailable": "غير متاح",
+        "reporting": "{reporting} من {total} مصادر",
+        "missingTitle": "مصادر لا تُبلّغ: {sources}"
+      },
+      "toolbar": {
+        "refresh": "تحديث",
+        "refreshing": "إعادة القراءة من المصدر…",
+        "periodLabel": "فترة الاتجاه"
+      },
+      "period": {
+        "snapshot": "اللقطة الحالية",
+        "last30": "آخر 30 يومًا",
+        "last90": "آخر 90 يومًا",
+        "next120": "الـ 120 يومًا القادمة",
+        "option": {
+          "7d": "7 أيام",
+          "30d": "30 يومًا",
+          "90d": "90 يومًا",
+          "term": "هذا الفصل الدراسي",
+          "year": "العام الدراسي"
+        },
+        "last7": "آخر 7 أيام",
+        "lastNDays": "آخر {days} يومًا",
+        "resolvedWindow": "{start} – {end}",
+        "noTermCalendar": "لا يوجد تقويم للفصول الدراسية — يتم عرض آخر {days} يومًا بدلاً من ذلك",
+        "calendarUnreadable": "تعذّرت قراءة تقويم الفصول الدراسية — يتم عرض آخر {days} يومًا بدلاً من ذلك"
+      },
+      "header": {
+        "fallbackWorkspace": "مساحة عملك",
+        "readOnly": "للقراءة فقط"
+      },
+      "section": {
+        "kpis": "أرقام رئيسية",
+        "panels": "رؤى",
+        "managedPolicies": "تُدار من قبل مؤسستك"
+      },
+      "severity": {
+        "critical": "حرج",
+        "warning": "تحذير",
+        "notice": "تنبيه"
+      },
+      "scope": {
+        "organization": "المؤسسة",
+        "organizationDistrict": "المنطقة التعليمية",
+        "school": "هذه المدرسة",
+        "caseload": "حالاتك"
+      },
+      "attention": {
+        "sectionLabel": "يتطلب الانتباه",
+        "heading": "يتطلب الانتباه",
+        "allClear": "لا شيء يتطلب الانتباه.",
+        "allClearDetail": "قُرئت المصادر الـ {total} جميعها في {time} UTC.",
+        "sourceUnreadable": "{source} لم يستجب",
+        "sourceNotConfigured": "هذا المصدر غير مُعدّ بعد — أرقامه محجوبة، وليست صفرًا.",
+        "sourceUnavailableImpact": "تظهر أرقامه على أنها غير متاحة — وليست صفرًا أبدًا. أعد المحاولة من وحدة التحكم.",
+        "iepOverdue": "{count, plural, one {مراجعة IEP واحدة متأخرة} two {مراجعتا IEP متأخرتان} few {# مراجعات IEP متأخرة} many {# مراجعة IEP متأخرة} other {# مراجعة IEP متأخرة}}",
+        "iepOverdueImpact": "انقضت المهل القانونية للمراجعة — حدِّد المواعيد فورًا.",
+        "iepOverdueOldest": "أقدمها انقضت منذ {days, plural, one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} — حدِّد المواعيد فورًا.",
+        "iepDueSoon": "{count, plural, one {مراجعة IEP واحدة تستحق خلال 30 يومًا} two {مراجعتا IEP تستحقان خلال 30 يومًا} few {# مراجعات IEP تستحق خلال 30 يومًا} many {# مراجعة IEP تستحق خلال 30 يومًا} other {# مراجعة IEP تستحق خلال 30 يومًا}}",
+        "iepDue7": "{count, plural, one {مراجعة IEP واحدة تستحق خلال 7 أيام} two {مراجعتا IEP تستحقان خلال 7 أيام} few {# مراجعات IEP تستحق خلال 7 أيام} many {# مراجعة IEP تستحق خلال 7 أيام} other {# مراجعة IEP تستحق خلال 7 أيام}}",
+        "iepDueSoonImpact": "خطِّط للاجتماعات قبل انقضاء المهلة القانونية.",
+        "notRostered": {
+          "schools": "{count, plural, one {مدرسة واحدة بلا مزامنة قوائم من SIS} two {مدرستان بلا مزامنة قوائم من SIS} few {# مدارس بلا مزامنة قوائم من SIS} many {# مدرسة بلا مزامنة قوائم من SIS} other {# مدرسة بلا مزامنة قوائم من SIS}}",
+          "programs": "{count, plural, one {برنامج واحد بلا مزامنة قوائم من SIS} two {برنامجان بلا مزامنة قوائم من SIS} few {# برامج بلا مزامنة قوائم من SIS} many {# برنامجًا بلا مزامنة قوائم من SIS} other {# برنامج بلا مزامنة قوائم من SIS}}",
+          "partnerSites": "{count, plural, one {موقع شريك واحد بلا مزامنة قوائم من SIS} two {موقعان شريكان بلا مزامنة قوائم من SIS} few {# مواقع شريكة بلا مزامنة قوائم من SIS} many {# موقعًا شريكًا بلا مزامنة قوائم من SIS} other {# موقع شريك بلا مزامنة قوائم من SIS}}"
+        },
+        "notRosteredImpact": "قوائم هذه المواقع لا تتزامن — قد يكون هناك متعلّمون مفقودون.",
+        "seatUtilization": "استخدام المقاعد عند {pct} من المخصص التعاقدي",
+        "seatUtilizationImpact": "الحد الموثَّق: {threshold}%. خطِّط للمقاعد قبل أن يُحظر التسجيل.",
+        "unassignedLearners": "{count, plural, one {متعلّم واحد ليس في أي صف} two {متعلّمان ليسا في أي صف} few {# متعلّمين ليسوا في أي صف} many {# متعلّمًا ليسوا في أي صف} other {# متعلّم ليسوا في أي صف}}",
+        "unassignedLearnersImpact": "المتعلّمون غير المعيَّنين لا يحصلون على خطة دروس ولا معلّم.",
+        "importFailed": "فشل آخر استيراد للقوائم",
+        "importErrors": "{count, plural, one {آخر استيراد للقوائم تضمّن خطأً واحدًا} two {آخر استيراد للقوائم تضمّن خطأين} few {آخر استيراد للقوائم تضمّن # أخطاء} many {آخر استيراد للقوائم تضمّن # خطأً} other {آخر استيراد للقوائم تضمّن # خطأ}}",
+        "importImpact": "المهمة {jobId} — افتح وحدة تحكم الاستيراد للاطلاع على تقرير التحقق.",
+        "consentRevoked": "{count, plural, one {سُحب سجل موافقة واحد} two {سُحب سجلا موافقة} few {سُحبت # سجلات موافقة} many {سُحب # سجل موافقة} other {سُحب # سجل موافقة}}",
+        "consentRevokedImpact": "لا يجوز أن تستمر الخدمات دون موافقة سارية مسجَّلة.",
+        "consentGaps": "{count, plural, zero {لا يوجد متعلّمون بلا سجل موافقة} one {متعلّم واحد بلا سجل موافقة} two {متعلّمان بلا سجل موافقة} few {# متعلّمين بلا سجلات موافقة} many {# متعلّمًا بلا سجلات موافقة} other {# متعلّم بلا سجلات موافقة}}",
+        "consentGapsImpact": "لا يمكن متابعة الخدمات دون موافقة نشطة في الملف."
+      },
+      "kpi": {
+        "enrolledLearners": "المتعلّمون المسجَّلون",
+        "active": {
+          "schools": "مدارس نشطة",
+          "programs": "برامج نشطة",
+          "partnerSites": "مواقع شريكة نشطة"
+        },
+        "seatUtilization": "استخدام المقاعد",
+        "iepReviewsDue": "مراجعات IEP المستحقة",
+        "iepReviewsOverdueCaption": "{overdue, plural, =0 {لا متأخرات} one {واحدة متأخرة} two {اثنتان متأخرتان} few {# متأخرات} many {# متأخرة} other {# متأخرة}}",
+        "rosterHealth": "سلامة القوائم والمزامنة",
+        "rosterHealthCaption": {
+          "schools": "مدارس لديها اتصال SIS نشط",
+          "programs": "برامج لديها اتصال SIS نشط",
+          "partnerSites": "مواقع شريكة لديها اتصال SIS نشط"
+        },
+        "compliance": "أدلة الامتثال",
+        "activeLearners": "متعلّمون نشطون",
+        "staff": "الموظفون",
+        "classes": "الصفوف",
+        "lessonCompletion": "إكمال الدروس",
+        "completionCaption": "{sessions, plural, one {جلسة واحدة في هذه الفترة} two {جلستان في هذه الفترة} few {# جلسات في هذه الفترة} many {# جلسة في هذه الفترة} other {# جلسة في هذه الفترة}}",
+        "unassignedLearners": "متعلّمون ليسوا في صف",
+        "activeIeps": "خطط IEP نشطة",
+        "overdueReviews": "مراجعات متأخرة",
+        "due7": "تستحق خلال 7 أيام",
+        "due30": "تستحق خلال 30 يومًا",
+        "activeCaseload": "الحالات النشطة",
+        "caseloadCaption": "{therapists, plural, one {لدى أخصائي واحد} two {لدى أخصائيين اثنين} few {موزعة على # أخصائيين} many {موزعة على # أخصائيًا} other {موزعة على # أخصائي}}",
+        "activeInterventions": "التدخّلات النشطة",
+        "consentGaps": "فجوات الموافقة"
+      },
+      "methodology": {
+        "disclosureLabel": "كيفية حساب هذا الرقم",
+        "seatUtilization": "عدد المتعلّمين المسجَّلين مقسومًا على مخصص المقاعد المتعاقد عليه في سجل مؤسستك.",
+        "iepReviews": "تُحتسب من ملفات IEP النهائية التي لها تاريخ مراجعة، باستخدام عدّ غير محدود في قاعدة البيانات — وليس قائمة معاينة مقتطعة أبدًا.",
+        "rosterHealth": "المدارس التي لديها اتصال تكامل في حالة مصرَّح بها أو نشطة أو قيد المزامنة، مطابقةً بمعرّف المدرسة.",
+        "complianceNotConfigured": "أدلة الامتثال على نطاق المؤسسة غير مُعدّة بعد. لا تُحتسب أي نتيجة — ولا تُستخدم أبدًا ضوابط منصة AIVO نفسها.",
+        "lessonCompletion": "جلسات الدروس المكتملة مقسومة على جميع الجلسات التي بدأت في النافذة. لا جلسات يعني لا نسبة مئوية — وليس 0% أبدًا.",
+        "rostering": "المتعلّمون المعيَّنون في صف واحد على الأقل مقابل القائمة الكاملة.",
+        "classHealth": "حالة الصف من أقوى إشارة متاحة: متوسط الإتقان في سجل الدرجات، ثم إكمال الدروس.",
+        "participationTrend": "لقطة يومية على مستوى المؤسسة لإتقان المتعلّمين ونسبة من هم على المسار الصحيح. الأيام بلا لقطة فجوات، لا أصفار.",
+        "spedRollup": "أعداد لكل موقع لأهداف IEP النشطة وتعيينات الحالات والمراجعات القادمة والتدخّلات.",
+        "caseload": "التعيينات النشطة بين الأخصائيين والمتعلّمين. معاينة محدودة؛ وحدة تحكم الحالات فيها القائمة الكاملة المقسّمة على صفحات.",
+        "consentGaps": "المتعلّمون بخطة IEP نهائية دون سجل موافقة نشط — عدّ غير محدود من قاعدة البيانات، ولا يُشتق أبدًا من قائمة المعاينة المحدودة."
+      },
+      "panel": {
+        "participationTrend": "اتجاه المشاركة",
+        "learnersBy": {
+          "schools": "المتعلّمون حسب المدرسة",
+          "programs": "المتعلّمون حسب البرنامج",
+          "partnerSites": "المتعلّمون حسب الموقع الشريك"
+        },
+        "spedBy": {
+          "schools": "مراجعات IEP حسب المدرسة",
+          "programs": "مراجعات IEP حسب البرنامج",
+          "partnerSites": "مراجعات IEP حسب الموقع الشريك"
+        },
+        "completionTrend": "اتجاه إكمال الدروس",
+        "classHealth": "توزيع سلامة الصفوف",
+        "rosterHealth": "سلامة القوائم",
+        "reviewDistribution": "توزيع مواعيد المراجعة",
+        "caseloadByTherapist": "الحالات حسب الأخصائي",
+        "interventionsByTier": "التدخّلات حسب المستوى"
+      },
+      "unit": {
+        "percentOfLearners": "% من المتعلّمين",
+        "learners": "متعلّمون",
+        "iepReviews": "مراجعات IEP",
+        "percentCompleted": "% مكتمل",
+        "classes": "صفوف",
+        "reviews": "مراجعات",
+        "interventions": "تدخّلات"
+      },
+      "series": {
+        "onTrack": "على المسار",
+        "mastery": "الإتقان",
+        "completion": "الإكمال"
+      },
+      "insight": {
+        "participationTrend": "{days, plural, one {يوم واحد مرصود} two {يومان مرصودان} few {# أيام مرصودة} many {# يومًا مرصودًا} other {# يوم مرصود}} في هذه النافذة؛ الأيام غير المرصودة تظهر كفجوات.",
+        "noObservations": "لا رصدات في هذه الفترة.",
+        "learnersBySchool": "{school} لديها أكبر عدد من المسجَّلين بواقع {count, plural, one {متعلّم واحد} two {متعلّمين اثنين} few {# متعلّمين} many {# متعلّمًا} other {# متعلّم}}.",
+        "noEnrollmentYet": "لم يُسجَّل أي متعلّم بعد.",
+        "spedRollup": "{reviews, plural, one {مراجعة واحدة مستحقة} two {مراجعتان مستحقتان} few {# مراجعات مستحقة} many {# مراجعة مستحقة} other {# مراجعة مستحقة}} على مستوى المؤسسة؛ {caseload} تعيين حالة نشط.",
+        "completionTrend": "{sessions, plural, one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} في آخر 30 يومًا؛ الأيام بلا جلسات تظهر كفجوات.",
+        "noLessonActivity": "لا نشاط دروس في هذه الفترة.",
+        "classesNeedSupport": "{count, plural, one {صف واحد يحتاج} two {صفان يحتاجان} few {# صفوف تحتاج} many {# صفًا تحتاج} other {# صف يحتاج}} إلى الدعم الآن.",
+        "classesHealthy": "لا صف تحت عتبة الدعم.",
+        "unassigned": "{count, plural, one {متعلّم واحد ليس} two {متعلّمان ليسا} few {# متعلّمين ليسوا} many {# متعلّمًا ليسوا} other {# متعلّم ليسوا}} في أي صف.",
+        "allRostered": "كل متعلّم معيَّن في صف.",
+        "reviewsOverdue": "{count, plural, one {مراجعة واحدة تجاوزت} two {مراجعتان تجاوزتا} few {# مراجعات تجاوزت} many {# مراجعة تجاوزت} other {# مراجعة تجاوزت}} المهلة القانونية.",
+        "reviewsOnTrack": "لا مراجعة تجاوزت موعدها.",
+        "caseload": "عرض أفضل {shown} من {therapists, plural, one {أخصائي واحد} two {أخصائيين اثنين} few {# أخصائيين} many {# أخصائيًا} other {# أخصائي}} · {total} تعيين نشط.",
+        "caseloadTruncated": "عرض أفضل {shown} من {therapists, plural, one {أخصائي واحد} two {أخصائيين اثنين} few {# أخصائيين} many {# أخصائيًا} other {# أخصائي}} — التجميع محدود؛ القائمة الكاملة المقسّمة على صفحات في وحدة تحكم الحالات ({total} تعيين نشط).",
+        "caseloadNoTotal": "عرض أفضل {shown} من {therapists, plural, one {أخصائي واحد} two {أخصائيين اثنين} few {# أخصائيين} many {# أخصائيًا} other {# أخصائي}} — تعذّرت قراءة الإجمالي غير المحدود.",
+        "interventions": "{total, plural, one {تدخّل نشط واحد} two {تدخّلان نشطان} few {# تدخّلات نشطة} many {# تدخّلًا نشطًا} other {# تدخّل نشط}}.",
+        "interventionsTruncated": "يغطي توزيع المستويات أحدث {inHistogram} من أصل {total} من التدخّلات النشطة — راجع وحدة التحكم للبقية.",
+        "notReadable": "تُحجب القيم حتى يمكن قراءة هذا المصدر."
+      },
+      "label": {
+        "otherSchools": "{count, plural, one {أخرى (مدرسة واحدة)} two {أخرى (مدرستان)} few {أخرى (# مدارس)} many {أخرى (# مدرسة)} other {أخرى (# مدرسة)}}",
+        "unnamedSchool": "الاسم غير متاح",
+        "unnamedTherapist": "الاسم غير متاح",
+        "noData": "لا بيانات",
+        "inClasses": "في صفوف",
+        "unassigned": "غير معيَّنين",
+        "overdue": "متأخرة",
+        "due7": "تستحق خلال ≤ 7 أيام",
+        "due8to30": "تستحق خلال 8–30 يومًا",
+        "due31to120": "تستحق خلال 31–120 يومًا",
+        "tier": "المستوى {tier}"
+      },
+      "queue": {
+        "title": {
+          "schools": "مدارس تتطلب الانتباه",
+          "programs": "برامج تتطلب الانتباه",
+          "partnerSites": "مواقع شريكة تتطلب الانتباه"
+        },
+        "titleSchool": "متعلّمون وصفوف يتطلبون الانتباه",
+        "titleSped": "أولويات SPED اليوم",
+        "col": {
+          "school": "المدرسة",
+          "program": "البرنامج",
+          "partnerSite": "الموقع الشريك",
+          "iepReviews": "مراجعات IEP",
+          "caseload": "الحالات",
+          "interventions": "التدخّلات",
+          "learnerOrClass": "المتعلّم / الصف",
+          "issue": "المشكلة",
+          "detail": "التفاصيل",
+          "learner": "المتعلّم",
+          "obligation": "الالتزام",
+          "due": "الاستحقاق"
+        },
+        "cell": {
+          "reviewOverdue": "{days, plural, one {متأخرة يومًا واحدًا} two {متأخرة يومين} few {متأخرة # أيام} many {متأخرة # يومًا} other {متأخرة # يوم}}",
+          "reviewDue": "{days, plural, one {تستحق خلال يوم واحد} two {تستحق خلال يومين} few {تستحق خلال # أيام} many {تستحق خلال # يومًا} other {تستحق خلال # يوم}}",
+          "obligationIep": "مراجعة IEP السنوية",
+          "classNeedsSupport": "يحتاج إلى دعم",
+          "noTeacher": "لا معلّم معيَّن",
+          "learnersAffected": "{count, plural, one {متعلّم واحد} two {متعلّمان} few {# متعلّمين} many {# متعلّمًا} other {# متعلّم}}"
+        },
+        "showing": "عرض {shown} من {total}",
+        "aggregationPartial": "التجميع محدود",
+        "emptyDistrict": "لا موقع يتطلب الانتباه حاليًا.",
+        "emptySchool": "لا متعلّم أو صف يتطلب الانتباه حاليًا.",
+        "emptySped": "لا التزام SPED مستحق حاليًا."
+      },
+      "activity": {
+        "heading": "النشاط الأخير (مدقَّق)",
+        "openLog": "فتح سجل النشاط",
+        "unavailable": "مصدر النشاط لم يستجب — غير متاح، وليس فارغًا.",
+        "empty": "لا إجراءات مدقَّقة في هذه القراءة.",
+        "action": {
+          "sis_sync_completed": "اكتملت مزامنة SIS",
+          "admin_invited": "تمت دعوة مسؤول",
+          "report_generated": "تم إنشاء تقرير",
+          "compliance_check_passed": "اجتاز فحص الامتثال",
+          "school_created": "أُضيفت مدرسة",
+          "branding_updated": "حُدّثت الهوية البصرية",
+          "school_sped_overview_view": "تمت مشاهدة مساحة عمل SPED (قراءة مدقّقة)",
+          "school_caseload_drilldown_view": "تمت مشاهدة قائمة الحالات (قراءة مدقّقة)",
+          "district_overview_view": "تمت مشاهدة نظرة عامة على المنطقة التعليمية (قراءة مدقّقة)"
+        }
+      },
+      "signals": {
+        "heading": "إشارات إضافية"
+      },
+      "signal": {
+        "activePilots": "تجارب رائدة نشطة",
+        "adminInvites": "دعوات مسؤولين معلّقة",
+        "activeInterventions": "تدخّلات نشطة",
+        "observedTrendDays": "أيام الاتجاه المرصودة",
+        "consentActive": "سجلات موافقة سارية",
+        "consentRevoked": "سجلات موافقة مسحوبة",
+        "classesWithIeps": "صفوف فيها متعلّمو IEP",
+        "activeIepGoals": "أهداف IEP نشطة",
+        "newClasses30d": "صفوف جديدة (30 يومًا)",
+        "support": {
+          "standard": "دعم قياسي",
+          "supported": "مدعوم",
+          "low-verbal": "لفظي محدود",
+          "non-verbal": "غير لفظي",
+          "pre-symbolic": "قبل رمزي"
+        }
+      },
+      "action": {
+        "inviteAdmin": "دعوة مسؤول",
+        "reportsExports": "التقارير والتصدير",
+        "importRoster": "استيراد القوائم",
+        "manageClasses": "إدارة الصفوف",
+        "openReviews": "مراجعات IEP",
+        "openCaseload": "الحالات",
+        "provisionLearner": "إنشاء حساب متعلّم"
+      },
+      "panelState": {
+        "permissionLimited": "دورك لا يشمل هذه البيانات. القيم محجوبة — وليست صفرًا.",
+        "notConfigured": "هذا المصدر غير مُعدّ بعد. القيم محجوبة — وليست صفرًا.",
+        "unavailable": "هذا المصدر لم يستجب. القيم محجوبة — وليست صفرًا.",
+        "empty": "لا رصدات في هذه الفترة بعد."
+      },
+      "chart": {
+        "viewAsTable": "عرض كجدول",
+        "noObservation": "لا رصد",
+        "share": "النسبة"
+      },
+      "managed": {
+        "byOrg": "يُدار بواسطة {organization}",
+        "version": "إصدار السياسة {version}",
+        "asOf": "اعتبارًا من {date}",
+        "inheritedValue": "الإعداد المَوروث:",
+        "cannotChangeHere": "هذا الإعداد موروث من مؤسستك ولا يمكن تغييره هنا.",
+        "whereManaged": "أين يُدار هذا الإعداد",
+        "contactAdmin": "لديك أسئلة حول إعداد موروث؟ تواصل مع مسؤول مؤسستك."
+      },
+      "compliance": {
+        "drawerTitle": "منهجية الامتثال",
+        "notConfiguredExplainer": "أدلة الامتثال على نطاق المؤسسة غير مُعدّة بعد، لذا لا تُحتسب نتيجة. عند ورود الأدلة ستكون النتيجة مقياسًا مرجَّحًا للضوابط أدناه — ولا تُستخدم أبدًا شهادة منصة AIVO نفسها.",
+        "calculationVersion": "إصدار الحساب: {version}",
+        "controlModelHeading": "الضوابط في نموذج المؤسسة",
+        "missingEvidence": "الدليل مطلوب",
+        "evidencePresent": "الدليل مسجَّل",
+        "excludedHeading": "الضوابط المستبعدة",
+        "setUpEvidence": "إعداد أدلة الامتثال",
+        "control": {
+          "dpa-status": "اتفاقية معالجة البيانات",
+          "ferpa-agreement": "اتفاقية FERPA",
+          "coppa-consent": "وضع موافقة COPPA",
+          "staff-access-reviews": "مراجعات وصول الموظفين",
+          "sso-enforcement": "فرض SSO",
+          "mfa-adoption": "اعتماد MFA",
+          "dormant-accounts": "نظافة الحسابات الخاملة",
+          "data-residency": "إقامة البيانات",
+          "export-hygiene": "نظافة التصدير",
+          "iep-timeliness": "التزام مواعيد مراجعات IEP",
+          "required-notices": "الإشعارات المطلوبة",
+          "staff-training": "تدريب الموظفين",
+          "policy-exceptions": "استثناءات السياسة",
+          "retention-configured": "إعداد الاحتفاظ",
+          "roster-accuracy": "دقة القوائم",
+          "consent-coverage": "تغطية الموافقات"
+        }
+      },
+      "scopeSwitcher": {
+        "label": "تبديل مساحة العمل"
+      },
+      "noTenant": {
+        "title": "مساحة عملك غير مرتبطة بأي مؤسسة",
+        "body": "حساب المسؤول الخاص بك بلا سياق مؤسسة، لذا يتعذّر قراءة أي بيانات. سجّل الدخول مجددًا — وإذا استمرت المشكلة فتواصل مع مسؤول مؤسستك.",
+        "cta": "تسجيل الدخول مجددًا"
+      }
+    },
+    "navGroups": {
+      "commandCenter": "مركز القيادة",
+      "orgPeople": "المؤسسة والأشخاص",
+      "learningSupport": "التعلّم ودعم الطلاب",
+      "dataOps": "البيانات والعمليات",
+      "trustAdmin": "الثقة والإدارة",
+      "schoolOps": "عمليات المدرسة",
+      "spedSupport": "SPED والتدخّلات",
+      "insightsAdmin": "الرؤى والإدارة",
+      "today": "اليوم",
+      "spedWork": "مراجعات IEP والحالات",
+      "contextAccount": "سياق المدرسة والحساب"
+    },
+    "jump": {
+      "trigger": "الانتقال إلى…",
+      "dialogLabel": "الانتقال إلى صفحة",
+      "placeholder": "اكتب اسم الصفحة…",
+      "noMatches": "لا توجد صفحات مطابقة.",
+      "placeholderSearch": "ابحث في الصفحات والمتعلمين والموظفين…",
+      "searching": "جارٍ البحث…",
+      "searchUnavailable": "البحث غير متاح في الوقت الحالي.",
+      "noResults": "لا توجد نتائج مطابقة.",
+      "sectionLearners": "المتعلمون",
+      "sectionStaff": "الموظفون"
+    },
+    "bell": {
+      "open": "الإشعارات",
+      "openWithUnread": "الإشعارات — {count, plural, zero {لا إشعارات غير مقروءة} one {إشعار واحد غير مقروء} two {إشعاران غير مقروءين} few {# إشعارات غير مقروءة} many {# إشعارًا غير مقروء} other {# إشعار غير مقروء}}",
+      "heading": "الإشعارات",
+      "unreadCount": "{count, plural, zero {لا إشعارات غير مقروءة} one {إشعار واحد غير مقروء} two {إشعاران غير مقروءين} few {# إشعارات غير مقروءة} many {# إشعارًا غير مقروء} other {# إشعار غير مقروء}}",
+      "loading": "جارٍ تحميل الإشعارات…",
+      "unavailable": "الإشعارات غير متاحة في الوقت الحالي.",
+      "empty": "لا توجد إشعارات.",
+      "priorityHigh": "عالية",
+      "truncated": "عرض {shown} من {total}"
+    },
+    "scopeSwitcher": {
+      "label": "مساحة العمل",
+      "switchFailed": "تعذّر تبديل مساحة العمل."
+    },
+    "spedActions": {
+      "escalate": "تصعيد",
+      "escalating": "جارٍ التصعيد…",
+      "escalateDone": "تم التصعيد — تم إبلاغ {count, plural, zero {لا مسؤولين} one {مسؤول واحد} two {مسؤولَين} few {# مسؤولين} many {# مسؤولاً} other {# مسؤول}}",
+      "escalateAlready": "تم التصعيد بالفعل",
+      "escalateFailed": "تعذّر تصعيد هذا الموعد النهائي.",
+      "escalatedChip": "تم التصعيد",
+      "consentGapsHeading": "{count, plural, zero {لا يوجد متعلمون تنقصهم موافقة نشطة} one {متعلم واحد تنقصه موافقة نشطة} two {متعلمان تنقصهما موافقة نشطة} few {# متعلمين تنقصهم موافقة نشطة} many {# متعلمًا تنقصهم موافقة نشطة} other {# متعلم تنقصه موافقة نشطة}}",
+      "consentGapsSub": "متعلمون لديهم IEP نهائي دون موافقة نشطة مسجّلة — لا يمكن مواصلة الخدمات لهم.",
+      "consentGapsNoPreview": "قائمة المتعلمين لهذا العدد غير متاحة في الوقت الحالي.",
+      "consentGapsTruncated": "عرض {shown} من {total} من المتعلمين الذين تنقصهم موافقة نشطة.",
+      "resend": "إعادة إرسال الطلب",
+      "resending": "جارٍ الإرسال…",
+      "resendDone": "تم إرسال طلب الموافقة إلى ولي الأمر.",
+      "resendFailed": "تعذّر إرسال طلب الموافقة.",
+      "resendSentChip": "تم الإرسال",
+      "locksTitle": "أقفال السياسة المفروضة من المؤسسة",
+      "locksSub": "{locked, plural, zero {لا متطلبات مقفلة} one {متطلب واحد مقفل} two {متطلبان مقفلان} few {# متطلبات مقفلة} many {# متطلبًا مقفلاً} other {# متطلب مقفل}} من مؤسستك لدى {learners, plural, zero {لا متعلمين} one {متعلم واحد} two {متعلمَين} few {# متعلمين} many {# متعلمًا} other {# متعلم}} · {pending, plural, zero {لا استثناءات معلّقة} one {استثناء واحد معلّق} two {استثناءان معلّقان} few {# استثناءات معلّقة} many {# استثناءً معلّقًا} other {# استثناء معلّق}}",
+      "locksUnavailable": "أقفال السياسة غير متاحة في الوقت الحالي.",
+      "locksLearnerCol": "المتعلم",
+      "locksRequirementCol": "المتطلب",
+      "locksSourceCol": "مفروض من",
+      "locksActionsCol": "الإجراءات",
+      "locksTruncated": "عرض {shown} من {total} من المتطلبات المقفلة.",
+      "locksSource": {
+        "district": "المؤسسة",
+        "programme": "البرنامج"
+      },
+      "requestException": "طلب استثناء",
+      "exceptionPendingChip": "استثناء معلّق",
+      "exceptionModalTitle": "طلب استثناء من السياسة للمتعلم {learner}",
+      "exceptionModalBody": "يطلب هذا من مسؤول مؤسستك الإعفاء من المتطلب المقفل «{requirement}». يتم تسجيل القرار وتدقيقه.",
+      "exceptionReasonLabel": "السبب (مطلوب)",
+      "exceptionReasonRequired": "السبب مطلوب.",
+      "exceptionRequested": "تم طلب الاستثناء — تم إبلاغ مسؤولي مؤسستك.",
+      "exceptionFailed": "تعذّر تقديم طلب الاستثناء.",
+      "exceptionSubmit": "إرسال الطلب",
+      "exceptionSubmitting": "جارٍ الإرسال…",
+      "cancel": "إلغاء",
+      "reassign": "إعادة الإسناد",
+      "reassignModalTitle": "إعادة إسناد {learner}",
+      "reassignModalBody": "ينقل هذا المتعلم إلى الحالات النشطة لدى معالج آخر. التغيير ذرّي ويخضع للتدقيق؛ السبب مطلوب.",
+      "reassignTargetLabel": "المعالج الجديد",
+      "reassignTargetPlaceholder": "اختر معالجًا…",
+      "reassignDirectoryLoading": "جارٍ تحميل دليل المعالجين…",
+      "reassignDirectoryUnavailable": "دليل المعالجين غير متاح في الوقت الحالي.",
+      "reassignNoOtherTherapists": "لا يوجد معالج نشط آخر في هذه المؤسسة لإعادة الإسناد إليه.",
+      "reassignReasonLabel": "السبب (مطلوب)",
+      "reassignDone": "تمت إعادة إسناد {learner} — أُعيد تحميل الحالات من الخادم.",
+      "reassignFailed": "تعذّرت إعادة إسناد هذا المتعلم.",
+      "reassignSubmit": "إعادة الإسناد",
+      "reassignSubmitting": "جارٍ إعادة الإسناد…"
+    },
+    "policyExceptions": {
+      "title": "استثناءات السياسة",
+      "subtitle": "طلبات من موظفي المدرسة للإعفاء من متطلب خط أساس مفروض من المؤسسة. تتطلب الموافقة تحققًا وتُطبِّق الإعفاء.",
+      "loading": "جارٍ تحميل الاستثناءات…",
+      "unavailable": "استثناءات السياسة غير متاحة في الوقت الحالي.",
+      "nonePending": "لا توجد طلبات استثناء معلّقة.",
+      "rowTitle": "{learner} — {requirement}",
+      "rowMeta": "مقدَّم من {role} · السياسة: {template}",
+      "noTemplate": "لا يوجد قالب مسجّل",
+      "deny": "رفض",
+      "approve": "موافقة",
+      "status": {
+        "approved": "موافَق عليه",
+        "denied": "مرفوض",
+        "revoked": "مُلغى"
+      },
+      "approveModalTitle": "الموافقة على الاستثناء للمتعلم {learner}",
+      "denyModalTitle": "رفض الاستثناء للمتعلم {learner}",
+      "approveModalBody": "الموافقة تعفي هذا المتعلم من المتطلب المقفل «{requirement}». يحمل الإعفاء معرّف الاستثناء ويخضع للتدقيق.",
+      "denyModalBody": "الرفض يُبقي المتطلب «{requirement}» ساريًا. يُسجَّل سببك ويُعرض على مقدّم الطلب.",
+      "decisionReasonLabel": "سبب القرار (مطلوب)",
+      "reasonRequired": "سبب القرار مطلوب.",
+      "cancel": "إلغاء",
+      "deciding": "جارٍ تسجيل القرار…",
+      "approveConfirm": "الموافقة والإعفاء",
+      "denyConfirm": "رفض الطلب",
+      "approved": "تمت الموافقة على الاستثناء — تم تطبيق الإعفاء.",
+      "denied": "تم رفض الاستثناء.",
+      "decisionFailed": "تعذّر تسجيل القرار.",
+      "stepUpAction": "الموافقة على استثناء من السياسة"
     }
   },
   "mobile": {

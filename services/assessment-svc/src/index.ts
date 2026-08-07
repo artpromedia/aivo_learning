@@ -32,6 +32,7 @@ import { registerLearnerAdaptiveProfileRoutes } from "./routes/learner-adaptive-
 import { registerBaselineRunRoutes } from "./routes/baseline-run.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
 import { registerBaselinePolicyTemplateRoutes } from "./routes/baseline-policy-templates.js";
+import { registerBaselinePolicyExceptionRoutes } from "./routes/baseline-policy-exceptions.js";
 import { verifyAssessmentScorecardBoot } from "./services/baseline-item-mode.js";
 import { registerSensoryProfileRoutes } from "./routes/sensory-profile.js";
 import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-preferences.js";
@@ -124,6 +125,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerBaselineRunRoutes(app);
   await registerBaselineRequirementRoutes(app);
   await registerBaselinePolicyTemplateRoutes(app);
+  await registerBaselinePolicyExceptionRoutes(app);
   await registerSensoryProfileRoutes(app);
   await registerAccessibilityPreferencesRoutes(app);
 

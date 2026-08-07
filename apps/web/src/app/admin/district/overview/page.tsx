@@ -1,17 +1,33 @@
 import { redirect } from "next/navigation";
+import { parseAcademicPeriod } from "@aivo/admin-contracts";
 import { getSession } from "@/lib/auth/session";
-import { DistrictOverview } from "@/components/admin/DistrictOverview";
+import { buildCustomerAdminDashboard } from "@/lib/admin-dashboard/build-dashboard";
+import { AdminDashboardShell } from "@/components/admin/dashboard/AdminDashboardShell";
+import { AdminMethodologyDrawer } from "@/components/admin/dashboard/AdminMethodologyDrawer";
+
+export const dynamic = "force-dynamic";
 
 /**
- * Canonical district overview route (DoD §4). The shared `/admin` index also
- * role-switches to this same console (DoD §3), but district admins get a stable,
- * bookmarkable URL here that the sidebar links to directly. The district-admin
- * layout gate (`/admin/district/layout.tsx`) already enforces the role; the
- * caller's real district id comes from their authenticated session (never demo
- * fallback) and drives the tenant-scoped overview endpoint.
+ * Canonical district overview route (DoD §4) — a stable, bookmarkable URL
+ * for the same command center the `/admin` index renders for district
+ * admins. One shared architecture, one view model; the district-admin
+ * layout gate already enforces the role and the scope comes from the
+ * verified session.
  */
-export default async function DistrictOverviewPage() {
+export default async function DistrictOverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/signin");
-  return <DistrictOverview districtId={session.tenantId ?? null} />;
+  const period = parseAcademicPeriod((await searchParams).period);
+  const vm = await buildCustomerAdminDashboard(session, period);
+  if (!vm) redirect("/admin");
+  if (vm.role !== "district_admin") redirect("/admin");
+  return (
+    <AdminDashboardShell vm={vm}>
+      {vm.complianceDetail ? <AdminMethodologyDrawer compliance={vm.complianceDetail} /> : null}
+    </AdminDashboardShell>
+  );
 }
