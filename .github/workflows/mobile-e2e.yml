@@ -321,6 +321,15 @@ jobs:
           # API 36 = Android 16, matching the app's compileSdk/targetSdk 36
           # (app.json expo-build-properties) so the flows exercise the
           # edge-to-edge + predictive-back behavior the store binary ships with.
+          #
+          # profile is REQUIRED: without it the action creates the SDK's
+          # generic 320x640 @160dpi AVD, where the sign-in card folds — the
+          # first PR device run found "Welcome back" and the role chips but
+          # the e-mail field sat below the fold, so all 11 helper-driven
+          # flows died at "Enter your email address". pixel_7 (1080x2400
+          # @420dpi) is the phone class the app actually targets — and the
+          # class the iOS job already simulates.
+          profile: pixel_7
           api-level: 36
           arch: x86_64
           target: google_apis
