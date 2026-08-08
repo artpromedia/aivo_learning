@@ -60,6 +60,9 @@ export function ExplainerPlayer({
   const [voiceOn, setVoiceOn] = React.useState(true);
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
   const [done, setDone] = React.useState(false);
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
+  const sectionRef = React.useRef<HTMLElement | null>(null);
+  const fullscreenBtnRef = React.useRef<HTMLButtonElement | null>(null);
 
   const reducedMotion = useReducedMotion() || reducedMotionPreferred;
   const cues = React.useMemo(() => globalCues(script), [script]);
@@ -155,6 +158,29 @@ export function ExplainerPlayer({
     });
   }, [onEvent]);
 
+  // ---- fullscreen (tier 2, design §18/§20): the player section goes
+  // fullscreen (never fullscreen-only chrome for Start lesson — that stays
+  // outside by contract); Esc exits natively and focus RETURNS to the
+  // fullscreen button (design §20 focus restoration).
+  const toggleFullscreen = React.useCallback(() => {
+    const el = sectionRef.current;
+    if (!el || typeof el.requestFullscreen !== "function") return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.();
+    } else {
+      void el.requestFullscreen().catch(() => {});
+    }
+  }, []);
+  React.useEffect(() => {
+    const onChange = () => {
+      const active = Boolean(document.fullscreenElement);
+      setIsFullscreen(active);
+      if (!active) fullscreenBtnRef.current?.focus();
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
   // ---- keyboard map (design §18): guarded so form controls keep their keys.
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -172,6 +198,10 @@ export function ExplainerPlayer({
         seekTo(playheadMs + 5_000);
       } else if (k === "c") {
         toggleCaptions();
+      } else if (k === "m") {
+        setVoiceOn((v) => !v);
+      } else if (k === "f") {
+        toggleFullscreen();
       } else if (k === "t") {
         setTranscriptOpen((open) => {
           if (!open) onEvent("explainer_transcript_opened", { context: "during" });
@@ -181,7 +211,7 @@ export function ExplainerPlayer({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onEvent, playheadMs, seekTo, toggleCaptions, togglePlay]);
+  }, [onEvent, playheadMs, seekTo, toggleCaptions, toggleFullscreen, togglePlay]);
 
   const remaining = remainingSeconds(total, playheadMs);
   const captionLines = captionsOn && activeCue ? wrapCaption(activeCue.text, largeText ? 28 : 32, 2) : [];
@@ -189,7 +219,12 @@ export function ExplainerPlayer({
   const durationLabel = fmtClock(total);
 
   return (
-    <section role="group" aria-label={t("a11yPlayer", { tutor: tutorName })} className="flex flex-col gap-2.5">
+    <section
+      ref={sectionRef}
+      role="group"
+      aria-label={t("a11yPlayer", { tutor: tutorName })}
+      className={cn("flex flex-col gap-2.5", isFullscreen && "justify-center bg-white p-4")}
+    >
       {/* ---- dark stage -------------------------------------------------- */}
       <div
         className="relative w-full overflow-hidden rounded-[14px]"
@@ -282,6 +317,15 @@ export function ExplainerPlayer({
         >
           <span aria-hidden className="text-[12px] font-black">T</span>
         </ControlButton>
+        <ControlButton
+          label={isFullscreen ? t("exitFullscreen") : t("fullscreen")}
+          pressed={isFullscreen}
+          tutorColor={tutorColor}
+          onClick={toggleFullscreen}
+          buttonRef={fullscreenBtnRef}
+        >
+          <span aria-hidden className="text-[14px] font-black">⛶</span>
+        </ControlButton>
       </div>
 
       <div className="flex items-center justify-between px-0.5" aria-live="polite">
@@ -331,6 +375,7 @@ function ControlButton({
   tutorColor,
   onClick,
   children,
+  buttonRef,
 }: {
   label: string;
   pressed?: boolean;
@@ -338,9 +383,11 @@ function ControlButton({
   tutorColor: string;
   onClick: () => void;
   children: React.ReactNode;
+  buttonRef?: React.Ref<HTMLButtonElement>;
 }) {
   return (
     <button
+      ref={buttonRef}
       type="button"
       aria-label={label}
       aria-pressed={pressed}

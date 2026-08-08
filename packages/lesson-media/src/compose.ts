@@ -396,14 +396,34 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     lessonFactRefs: ["nextUp"],
   });
 
+  // ---- Described-narration variant (design §19) ---------------------------
+  // audioDescriptionPreferred weaves each scene's visual description INTO
+  // the narration as a leading cue — one voice, no channel switching —
+  // wherever the visual carries information the narration doesn't already
+  // speak. When no scene needs describing, the variant is identical to the
+  // standard render (served without duplication: same fingerprint inputs
+  // would still differ, but the content converges by construction).
+  const woven = profile.audioDescriptionPreferred
+    ? drafts.map((d) => {
+        const description = describedNarrationCue(d);
+        if (!description) return d;
+        return {
+          ...d,
+          texts: [description, ...d.texts],
+          optionalCueIndexes: d.optionalCueIndexes?.map((i) => i + 1),
+        };
+      })
+    : drafts;
+
   // ---- Timeline assembly + duration policy (clamp 75–110s) ----------------
-  let scenes = drafts.map((d) => finalizeScene(d, mul, settle));
+  let scenes = woven.map((d) => finalizeScene(d, mul, settle));
   let total = scenes.reduce((a, s) => a + s.durationMs, 0);
 
   if (total > EXPLAINER_MAX_DURATION_MS) {
     // Flex rule 1: drop optional cues from the end (never from the spine's
-    // core narration).
-    const trimmed = drafts.map((d) => ({
+    // core narration, never a described-narration cue — access isn't
+    // optional).
+    const trimmed = woven.map((d) => ({
       ...d,
       texts: d.texts.filter((_, i) => !(d.optionalCueIndexes ?? []).includes(i)),
     }));
@@ -413,7 +433,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
   if (total > EXPLAINER_MAX_DURATION_MS) {
     // Flex rule 2: tighten settles down to 60% before giving up.
     const tightSettle = Math.round(settle * 0.6);
-    scenes = drafts.map((d) => finalizeScene(d, mul, tightSettle));
+    scenes = woven.map((d) => finalizeScene(d, mul, tightSettle));
     total = scenes.reduce((a, s) => a + s.durationMs, 0);
   }
   if (total < EXPLAINER_MIN_DURATION_MS) {
@@ -505,6 +525,23 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/** Visual kinds whose content the narration does not already speak. */
+const DESCRIBABLE_VISUALS: ReadonlySet<string> = new Set(["bars", "sentence", "scene", "compare", "codeTrace"]);
+
+/**
+ * The leading described-narration cue for a scene, or null when the scene
+ * needs no describing (no visual, decorative visual, narration already
+ * carries it) or cannot fit one (cue length/count limits — the transcript
+ * still carries the description either way).
+ */
+function describedNarrationCue(draft: SceneDraft): string | null {
+  if (!draft.visual || !DESCRIBABLE_VISUALS.has(draft.visual.type)) return null;
+  const description = describeVisual(draft.visual);
+  if (!description || description.length > 220) return null;
+  if (draft.texts.length >= 6) return null;
+  return description;
+}
 
 function sentenceize(item: string): string {
   const trimmed = item.trim().replace(/[.!?]+$/, "");

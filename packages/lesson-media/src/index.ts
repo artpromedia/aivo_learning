@@ -6,3 +6,4 @@ export * from "./captions.js";
 export * from "./fallback.js";
 export * from "./state.js";
 export * from "./safety.js";
+export * from "./adult.js";

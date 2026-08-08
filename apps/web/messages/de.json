@@ -1476,7 +1476,9 @@
         "reportOther": "Etwas anderes",
         "a11yPlayer": "Vorschau-Player von {tutor}",
         "a11ySeek": "{position} von {duration}; Szene {current}, {label}",
-        "contentLanguageNote": "Diese Vorschau ist auf Englisch"
+        "contentLanguageNote": "Diese Vorschau ist auf Englisch",
+        "fullscreen": "Vollbild",
+        "exitFullscreen": "Vollbild beenden"
       }
     },
     "scratchPad": {
@@ -3115,7 +3117,15 @@
       "confidence": "Selbstvertrauens-Check: begann bei „{start}“, endete bei „{end}“",
       "nextStep": "Empfohlener nächster Schritt",
       "homeworkTie": "Verbindung zu den Hausaufgaben",
-      "supportsActive": "Aktive Unterstützungen"
+      "supportsActive": "Aktive Unterstützungen",
+      "explainerOffered": "Vorschau angeboten",
+      "explainerWatched": "Vorschau angesehen",
+      "explainerPartial": "Vorschau teilweise angesehen",
+      "explainerSkipped": "Vorschau übersprungen",
+      "explainerFallback": "Vorschau stattdessen gelesen oder angehört",
+      "explainerUnavailable": "Die Vorschau war nicht verfügbar",
+      "explainerNote": "Vorschauen sind freiwillig und werden nie bewertet",
+      "explainerSkipNote": "Überspringen ist völlig in Ordnung — manche Lernende starten lieber direkt"
     },
     "progress": {
       "title": "Fortschritt",

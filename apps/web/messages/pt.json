@@ -1476,7 +1476,9 @@
         "reportOther": "Outra coisa",
         "a11yPlayer": "Player da prévia de {tutor}",
         "a11ySeek": "{position} de {duration}; cena {current}, {label}",
-        "contentLanguageNote": "Esta prévia está em inglês"
+        "contentLanguageNote": "Esta prévia está em inglês",
+        "fullscreen": "Tela cheia",
+        "exitFullscreen": "Sair da tela cheia"
       }
     },
     "scratchPad": {
@@ -3115,7 +3117,15 @@
       "confidence": "Check-in de confiança: começou em “{start}” e terminou em “{end}”",
       "nextStep": "Próximo passo recomendado",
       "homeworkTie": "Conexão com o dever de casa",
-      "supportsActive": "Apoios ativos"
+      "supportsActive": "Apoios ativos",
+      "explainerOffered": "Prévia oferecida",
+      "explainerWatched": "Prévia assistida",
+      "explainerPartial": "Prévia assistida em parte",
+      "explainerSkipped": "Prévia pulada",
+      "explainerFallback": "Prévia lida ou ouvida em vez disso",
+      "explainerUnavailable": "A prévia não estava disponível",
+      "explainerNote": "As prévias são opcionais e nunca recebem nota",
+      "explainerSkipNote": "Pular é uma escolha válida — alguns alunos preferem começar direto"
     },
     "progress": {
       "title": "Progresso",

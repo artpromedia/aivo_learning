@@ -88,3 +88,4 @@ data:
   # OFF: the prepare response carries no explainer descriptor and the ready
   # stage renders exactly as before. Kill: AIVO_KILL_LESSON_EXPLAINERS=1.
   AIVO_FEATURE_LESSON_EXPLAINERS: "false"
+  AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS: "false"

@@ -23,14 +23,16 @@
  * descriptor is simply absent) and the lesson serves exactly as before.
  */
 import { createHash } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gte, sql } from "drizzle-orm";
 import {
+  districtSettings,
   lessonExplainerAssets,
   lessonExplainerEvents,
   lessonSessionExplainers,
 } from "@aivo/db";
 import {
   applyExplainerLedgerEvent,
+  buildExplainerAdultRollup,
   canonicalCacheKeyInput,
   canonicalProfileFingerprintInput,
   composeExplainerScript,
@@ -41,13 +43,21 @@ import {
   EXPLAINER_COMPOSER_VERSION,
   EXPLAINER_MODES,
   EXPLAINER_SCHEMA_VERSION,
+  type ExplainerAdultRollup,
   type ExplainerLedger,
   type ExplainerMode,
   type ExplainerProfile,
   type ExplainerScript,
   type LessonExplainerDescriptor,
 } from "@aivo/lesson-media";
-import { readBooleanFromSource, resolveEnterpriseFlags } from "@aivo/feature-flags";
+import {
+  createTenantFlagResolver,
+  isValidFlagKey,
+  readBooleanFromSource,
+  resolveEnterpriseFlags,
+  type TenantFlagResolver,
+  type TenantOverrides,
+} from "@aivo/feature-flags";
 import type { Lesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
 import {
   recordExplainerServe,
@@ -78,8 +88,96 @@ export function lessonExplainersEnabled(env: EnvSource = process.env): boolean {
   return lessonExplainerMode(env) !== "off";
 }
 
+// ---------------------------------------------------------------------------
+// Tenant policy (ADR 0017 Decision 7): districts may narrow the flag through
+// the canonical per-tenant override store (district_settings.feature_overrides
+// via createTenantFlagResolver — kill switch > tenant override > env default).
+// A tenant can only toggle availability; the contract-level invariants
+// (captions, transcript, skip, no mastery coupling) are not policy knobs.
+// ---------------------------------------------------------------------------
+
+let tenantResolver: TenantFlagResolver | null = null;
+let tenantResolverDb: unknown = null;
+
+function resolverFor(db: any): TenantFlagResolver {
+  if (tenantResolver && tenantResolverDb === db) return tenantResolver;
+  tenantResolverDb = db;
+  tenantResolver = createTenantFlagResolver({
+    loadOverrides: async (tenantId: string): Promise<TenantOverrides> => {
+      const [settings] = await db
+        .select({ featureOverrides: districtSettings.featureOverrides })
+        .from(districtSettings)
+        .where(eq(districtSettings.tenantId, tenantId))
+        .limit(1);
+      const raw = (settings?.featureOverrides || {}) as Record<string, unknown>;
+      const out: TenantOverrides = {};
+      for (const [key, value] of Object.entries(raw)) {
+        if (isValidFlagKey(key) && typeof value === "boolean") out[key] = value;
+      }
+      return out;
+    },
+  });
+  return tenantResolver;
+}
+
+/**
+ * The serving-policy question with the tenant layer applied. Resolver
+ * failure degrades to the env default — never to a crash and never to a
+ * silently-widened rollout (the kill switch is checked first either way).
+ */
+export async function lessonExplainersEnabledForTenant(
+  db: any,
+  tenantId: string | null | undefined,
+  env: EnvSource = process.env,
+): Promise<boolean> {
+  if (readBooleanFromSource(env, LESSON_EXPLAINER_KILL_ENV, false)) return false;
+  if (lessonExplainerMode(env) === "off") return false;
+  try {
+    const flags = await resolverFor(db).resolveForTenant(tenantId);
+    return flags.personalizedLessonExplainers;
+  } catch {
+    return lessonExplainersEnabled(env);
+  }
+}
+
 function sha256Hex(input: string): string {
   return createHash("sha256").update(input).digest("hex");
+}
+
+export const SESSION_UNIQUE_DAILY_CAP_ENV = "AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP";
+const SESSION_UNIQUE_DAILY_CAP_DEFAULT = 1000;
+
+/**
+ * Pick the generation strategy for this serve. session_unique requires its
+ * own flag AND headroom under the daily cap — budget exhaustion degrades to
+ * the shared profile_cell strategy, never to a blocked lesson.
+ */
+async function resolveGenerationStrategy(
+  db: any,
+  env: EnvSource = process.env,
+): Promise<"profile_cell" | "session_unique"> {
+  const flags = resolveEnterpriseFlags(env as Record<string, string | undefined>);
+  if (!flags.sessionUniqueExplainers) return "profile_cell";
+  const capRaw = Number(env[SESSION_UNIQUE_DAILY_CAP_ENV]);
+  const cap = Number.isFinite(capRaw) && capRaw >= 0 ? capRaw : SESSION_UNIQUE_DAILY_CAP_DEFAULT;
+  try {
+    const dayStart = new Date();
+    dayStart.setUTCHours(0, 0, 0, 0);
+    const [row] = await db
+      .select({ n: sql<number>`count(*)` })
+      .from(lessonExplainerAssets)
+      .where(
+        and(
+          eq(lessonExplainerAssets.generationStrategy, "session_unique"),
+          gte(lessonExplainerAssets.createdAt, dayStart),
+        ),
+      );
+    if (Number(row?.n ?? 0) >= cap) return "profile_cell";
+  } catch {
+    // Cap unreadable → the conservative choice is the shared cell.
+    return "profile_cell";
+  }
+  return "session_unique";
 }
 
 interface MinimalLog {
@@ -99,6 +197,13 @@ export interface EnsureExplainerArgs {
   pacing: "slow" | "moderate" | "fast";
   locale: string;
   tutor: Pick<TutorShellIdentity, "slug" | "name" | "emoji">;
+  /**
+   * Composition-relevant accessibility prefs from the learner's canonical
+   * stored profile (learner_accessibility_prefs). audioFirst selects the
+   * described-narration variant (design §19); purely-visual render params
+   * (reduced motion, high contrast, AAC) stay client-side.
+   */
+  accessibility?: { audioDescriptionPreferred?: boolean };
   log: MinimalLog;
 }
 
@@ -114,6 +219,7 @@ export function safeExplainerProfile(args: {
   pacing: "slow" | "moderate" | "fast";
   locale: string;
   tutorSlug: string;
+  accessibility?: { audioDescriptionPreferred?: boolean };
 }): ExplainerProfile {
   return deriveExplainerProfile({
     renderProfile: {
@@ -131,6 +237,9 @@ export function safeExplainerProfile(args: {
     // client chrome localizes and the offer states the content language.
     locale: "en",
     tutorSlug: args.tutorSlug,
+    accessibility: {
+      audioDescriptionPreferred: Boolean(args.accessibility?.audioDescriptionPreferred),
+    },
   });
 }
 
@@ -223,15 +332,24 @@ export async function ensureExplainerForSession(
     pacing: args.pacing,
     locale: args.locale,
     tutorSlug: args.tutor.slug,
+    accessibility: args.accessibility,
   });
   const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile));
+
+  // Generation strategy (ADR 0017 Decision 5): profile_cell shares one asset
+  // per (content × safe profile) cell across learners. session_unique
+  // (pilot-only flag, budget-capped) mints a PER-SESSION asset row instead —
+  // the deletion/retention unit becomes the session, so learner-record
+  // deletion can remove it without touching anyone else's asset. The salt is
+  // the opaque session id hash — still zero learner identity in the key.
+  const strategy = await resolveGenerationStrategy(db);
   const cacheKey = sha256Hex(
     canonicalCacheKeyInput({
       lessonContentHash: args.lessonContentHash,
       profileFingerprint: fingerprint,
       locale: profile.locale,
       tutorSlug: profile.tutorSlug,
-    }),
+    }) + (strategy === "session_unique" ? `|session:${sha256Hex(args.lessonSessionId).slice(0, 16)}` : ""),
   );
 
   let [asset] = await db
@@ -272,7 +390,7 @@ export async function ensureExplainerForSession(
         tutorSlug: args.tutor.slug,
         skillCode: script.skillCode,
         locale: profile.locale,
-        generationStrategy: "profile_cell",
+        generationStrategy: strategy,
         status: "active",
         storyboard: script,
         durationMs: script.totalDurationMs,
@@ -368,6 +486,59 @@ export async function getExplainerForSession(
     .where(eq(lessonExplainerAssets.id, assignment.assetId));
   if (!asset) return null;
   return descriptorFrom({ asset, ledger: ledgerOf(assignment), visualsFirst: args.visualsFirst });
+}
+
+/**
+ * Adult-visibility rollup for the SessionSummary (design §23). Reports the
+ * session's HISTORY: if an assignment exists the learner really was offered
+ * the preview, so the rollup is attached regardless of the flag's current
+ * state. Returns null when the session never had an explainer (fields stay
+ * absent — the summary is byte-identical to a pre-feature one).
+ */
+export async function explainerAdultRollupForSession(
+  db: any,
+  lessonSessionId: string,
+): Promise<ExplainerAdultRollup | null> {
+  const [assignment] = await db
+    .select()
+    .from(lessonSessionExplainers)
+    .where(eq(lessonSessionExplainers.lessonSessionId, lessonSessionId));
+  if (!assignment) return null;
+
+  const [asset] = await db
+    .select({ durationMs: lessonExplainerAssets.durationMs, status: lessonExplainerAssets.status })
+    .from(lessonExplainerAssets)
+    .where(eq(lessonExplainerAssets.id, assignment.assetId));
+
+  // Captions/speed come from the accepted completion event, when one exists
+  // — the only per-playback detail adults may see (design §23).
+  let completionStats: { speedUsed?: number; captionsOn?: boolean } | null = null;
+  const [completedEvent] = await db
+    .select({ payload: lessonExplainerEvents.payload })
+    .from(lessonExplainerEvents)
+    .where(
+      and(
+        eq(lessonExplainerEvents.lessonSessionId, lessonSessionId),
+        eq(lessonExplainerEvents.eventType, "explainer_completed"),
+      ),
+    )
+    .limit(1);
+  if (completedEvent?.payload && typeof completedEvent.payload === "object") {
+    const p = completedEvent.payload as Record<string, unknown>;
+    completionStats = {
+      ...(typeof p.speedUsed === "number" ? { speedUsed: p.speedUsed } : {}),
+      ...(typeof p.captionsOn === "boolean" ? { captionsOn: p.captionsOn } : {}),
+    };
+  }
+
+  return buildExplainerAdultRollup({
+    playbackState: (assignment.playbackState as ExplainerLedger["state"]) ?? "not_started",
+    progressMs: assignment.progressMs,
+    durationMs: asset?.durationMs ?? null,
+    fallbackUsed: assignment.fallbackUsed,
+    assetUnavailable: asset ? asset.status !== "active" : true,
+    completionStats,
+  });
 }
 
 const LEDGER_EVENT_TYPES: Record<string, "played" | "progress" | "completed" | "skipped" | "replayed"> = {

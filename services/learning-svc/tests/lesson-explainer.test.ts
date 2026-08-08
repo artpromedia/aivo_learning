@@ -320,6 +320,99 @@ test("skip persists; the lesson machine never learns the explainer exists", { sk
   assert.equal(res.json().advance, true);
 });
 
+test("session summary carries the explainer context for adults (design §23)", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  const fam = await seedFamily();
+  const prep = await prepare(fam);
+  const sessionId = prep.body.sessionId;
+  const ex = prep.body.explainer;
+  assert.ok(ex);
+
+  await postEvent(fam, sessionId, {
+    eventType: "explainer_skipped",
+    explainerId: ex.explainerId,
+    payload: { fromState: "offer", positionBucket: 0, surface: "web" },
+    clientEventId: "evt-rollup-skip",
+  });
+  const complete = await app.inject({
+    method: "POST",
+    url: `/api/learning/lesson-shell/${sessionId}/complete`,
+    headers: { authorization: `Bearer ${fam.parentToken}` },
+    payload: {},
+  });
+  assert.equal(complete.statusCode, 200);
+  const summary = complete.json().summary;
+  assert.equal(summary.explainerOffered, true);
+  assert.equal(summary.explainerOutcome, "skipped");
+  assert.ok(Array.isArray(summary.explainerSupports));
+  // Context, never a score: mastery fields are exactly the shell's own.
+  assert.equal(typeof summary.masteryTo, "number");
+
+  // A flag-off session (no assignment) completes with the fields ABSENT —
+  // byte-identical to a pre-feature summary.
+  delete process.env[FLAG];
+  try {
+    const off = await seedFamily();
+    const offPrep = await prepare(off);
+    assert.equal(offPrep.body.explainer, undefined);
+    const offComplete = await app.inject({
+      method: "POST",
+      url: `/api/learning/lesson-shell/${offPrep.body.sessionId}/complete`,
+      headers: { authorization: `Bearer ${off.parentToken}` },
+      payload: {},
+    });
+    const offSummary = offComplete.json().summary;
+    assert.equal(offSummary.explainerOffered, undefined);
+    assert.equal(offSummary.explainerOutcome, undefined);
+    assert.equal(offSummary.explainerSupports, undefined);
+  } finally {
+    process.env[FLAG] = "true";
+  }
+});
+
+test("audioFirst accessibility pref serves the described-narration variant", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  const fam = await seedFamily();
+  const { learnerAccessibilityPrefs } = await import("@aivo/db");
+  await db.insert(learnerAccessibilityPrefs).values({
+    learnerId: fam.learnerId,
+    prefs: { audioFirst: true, captionsAlwaysOn: true },
+  } as any);
+
+  const prep = await prepare(fam);
+  const ex = prep.body.explainer;
+  assert.ok(ex, "descriptor attached");
+  // The described variant weaves each describable visual's description in
+  // as a leading narration cue — one voice, no channel switching (§19).
+  const described = ex.script.scenes.some(
+    (s: any) => s.visual && s.cues[0]?.text === s.accessibilityDescription,
+  );
+  assert.equal(described, true, "at least one scene leads with its visual description");
+  // Distinct profile cell from the standard variant: a learner without the
+  // pref gets the standard render, not this one.
+  const plain = await seedFamily();
+  const plainPrep = await prepare(plain);
+  assert.ok(plainPrep.body.explainer);
+  assert.notEqual(plainPrep.body.explainer.profileHash, ex.profileHash);
+});
+
+test("a tenant override can turn the feature off below an ON environment", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  const fam = await seedFamily();
+  const { districtSettings } = await import("@aivo/db");
+  await db.insert(districtSettings).values({
+    tenantId: fam.tenantId,
+    featureOverrides: { personalizedLessonExplainers: false },
+  } as any);
+  const { body } = await prepare(fam);
+  assert.equal(body.status, "ready", "the lesson still serves");
+  assert.equal(body.explainer, undefined, "tenant override removes the descriptor");
+  // A tenant WITHOUT an override keeps the environment default.
+  const plain = await seedFamily();
+  const plainRes = await prepare(plain);
+  assert.ok(plainRes.body.explainer, "env-on tenant unaffected");
+});
+
 test("kill switch wins over the enabled flag", { skip: SKIP }, async () => {
   process.env[FLAG] = "true";
   process.env[KILL] = "true";
@@ -330,6 +423,44 @@ test("kill switch wins over the enabled flag", { skip: SKIP }, async () => {
     assert.equal(body.explainer, undefined, "kill switch removes the descriptor");
   } finally {
     delete process.env[KILL];
+  }
+});
+
+test("session_unique strategy mints per-session asset rows (pilot flag)", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  process.env.AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS = "true";
+  try {
+    const fam = await seedFamily();
+    const first = await prepare(fam);
+    const a = first.body.explainer;
+    assert.ok(a, "descriptor attached");
+    const second = await prepare(fam, { startFresh: true });
+    const b = second.body.explainer;
+    assert.ok(b);
+    // Two sessions, two assets — the session is the deletion/retention unit.
+    assert.notEqual(a.explainerId, b.explainerId, "per-session asset rows");
+    const { lessonExplainerAssets } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [row] = await db
+      .select({ strategy: lessonExplainerAssets.generationStrategy })
+      .from(lessonExplainerAssets)
+      .where(eq(lessonExplainerAssets.id, a.explainerId));
+    assert.equal(row.strategy, "session_unique");
+    // Still zero learner identity anywhere near the cache identity.
+    assert.ok(!a.profileHash.includes(fam.learnerId));
+
+    // Cap exhaustion degrades to the shared profile_cell — never a block.
+    process.env.AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP = "0";
+    const capped = await prepare(fam, { startFresh: true });
+    assert.ok(capped.body.explainer, "lesson still gets a preview");
+    const [cappedRow] = await db
+      .select({ strategy: lessonExplainerAssets.generationStrategy })
+      .from(lessonExplainerAssets)
+      .where(eq(lessonExplainerAssets.id, capped.body.explainer.explainerId));
+    assert.equal(cappedRow.strategy, "profile_cell");
+  } finally {
+    delete process.env.AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS;
+    delete process.env.AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP;
   }
 });
 

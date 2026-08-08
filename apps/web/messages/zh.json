@@ -1476,7 +1476,9 @@
         "reportOther": "其他问题",
         "a11yPlayer": "{tutor}的预览播放器",
         "a11ySeek": "{duration}中的{position}；第 {current} 幕，{label}",
-        "contentLanguageNote": "此预览为英语"
+        "contentLanguageNote": "此预览为英语",
+        "fullscreen": "全屏",
+        "exitFullscreen": "退出全屏"
       }
     },
     "scratchPad": {
@@ -3089,7 +3091,15 @@
       "confidence": "信心记录：开始时为“{start}”，结束时为“{end}”",
       "nextStep": "建议的下一步",
       "homeworkTie": "与作业的关联",
-      "supportsActive": "已启用的支持"
+      "supportsActive": "已启用的支持",
+      "explainerOffered": "已提供预览",
+      "explainerWatched": "已观看预览",
+      "explainerPartial": "预览观看了一部分",
+      "explainerSkipped": "已跳过预览",
+      "explainerFallback": "改为阅读或收听了预览",
+      "explainerUnavailable": "预览当时不可用",
+      "explainerNote": "预览是可选的，绝不计分",
+      "explainerSkipNote": "跳过也很好 — 有些学习者更喜欢直接开始"
     },
     "adaptationExplainability": {
       "title": "课程如何调整",

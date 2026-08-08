@@ -1476,7 +1476,9 @@
         "reportOther": "Otra cosa",
         "a11yPlayer": "Reproductor del avance de {tutor}",
         "a11ySeek": "{position} de {duration}; escena {current}, {label}",
-        "contentLanguageNote": "Este avance está en inglés"
+        "contentLanguageNote": "Este avance está en inglés",
+        "fullscreen": "Pantalla completa",
+        "exitFullscreen": "Salir de pantalla completa"
       }
     },
     "scratchPad": {
@@ -3115,7 +3117,15 @@
       "confidence": "Registro de confianza: comenzó en «{start}» y terminó en «{end}»",
       "nextStep": "Próximo paso recomendado",
       "homeworkTie": "Conexión con la tarea",
-      "supportsActive": "Apoyos activos"
+      "supportsActive": "Apoyos activos",
+      "explainerOffered": "Avance ofrecido",
+      "explainerWatched": "Avance visto",
+      "explainerPartial": "Avance visto en parte",
+      "explainerSkipped": "Avance omitido",
+      "explainerFallback": "Avance leído o escuchado en su lugar",
+      "explainerUnavailable": "El avance no estaba disponible",
+      "explainerNote": "Los avances son opcionales y nunca se califican",
+      "explainerSkipNote": "Omitirlo está bien — algunos estudiantes prefieren empezar directamente"
     },
     "progress": {
       "title": "Progreso",

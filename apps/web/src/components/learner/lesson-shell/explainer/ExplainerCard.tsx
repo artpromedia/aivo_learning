@@ -39,6 +39,8 @@ export interface ExplainerCardProps {
   tutor: TutorShellIdentity;
   largeText: boolean;
   reducedMotionPreferred: boolean;
+  /** captionsAlwaysOn pref: locks captions on and hides the off affordance. */
+  captionsLocked?: boolean;
   onBegin: () => void;
   onComplete: (stats: ExplainerPlayerStats) => void;
   onSkip: (fromState: "offer" | "playing" | "paused") => void;
@@ -52,6 +54,7 @@ export function ExplainerCard({
   tutor,
   largeText,
   reducedMotionPreferred,
+  captionsLocked = false,
   onBegin,
   onComplete,
   onSkip,
@@ -187,7 +190,7 @@ export function ExplainerCard({
           tutorColor={tutor.color}
           tutorName={tutor.name}
           largeText={largeText}
-          captionsLocked={false}
+          captionsLocked={captionsLocked}
           reducedMotionPreferred={reducedMotionPreferred}
           onComplete={onComplete}
           onEvent={onEvent}

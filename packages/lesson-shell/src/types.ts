@@ -500,6 +500,13 @@ export const sessionSummarySchema = z.object({
   supportsActive: z.array(z.string()),
   nextUp: z.string(),
   homeworkTie: z.string().nullable(),
+  // ---- Pre-lesson explainer context (ADR 0017, design §23). Optional and
+  // additive: absent when the feature is off. Adults see this as CONTEXT,
+  // never a score — skipping is a fine choice, nothing here feeds mastery,
+  // and no seek-level analytics exist by construction.
+  explainerOffered: z.boolean().optional(),
+  explainerOutcome: z.enum(["watched", "partial", "skipped", "fallback", "unavailable"]).optional(),
+  explainerSupports: z.array(z.string()).optional(),
 });
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 

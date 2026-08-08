@@ -129,6 +129,9 @@ data:
   # AIVO_KILL_LESSON_EXPLAINERS=1 forces the family off instantly; the
   # descriptor goes absent and lessons keep serving unchanged.
   AIVO_FEATURE_LESSON_EXPLAINERS: "false"
+  # Pilot-only per-session asset rows (deletion/retention isolation);
+  # capped by AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP (default 1000).
+  AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS: "false"
   # The Role Home Framework wave flags (AIVO_FEATURE_HOME_FRAMEWORK_W2..W5)
   # were removed in the W6 cleanup: the recomposed role homes are the only
   # composition, so the flags no longer exist in @aivo/feature-flags.

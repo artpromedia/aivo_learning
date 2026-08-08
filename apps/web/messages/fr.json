@@ -1476,7 +1476,9 @@
         "reportOther": "Autre chose",
         "a11yPlayer": "Lecteur d'aperçu de {tutor}",
         "a11ySeek": "{position} sur {duration} ; scène {current}, {label}",
-        "contentLanguageNote": "Cet aperçu est en anglais"
+        "contentLanguageNote": "Cet aperçu est en anglais",
+        "fullscreen": "Plein écran",
+        "exitFullscreen": "Quitter le plein écran"
       }
     },
     "scratchPad": {
@@ -3115,7 +3117,15 @@
       "confidence": "Bilan de confiance : a commencé à « {start} », a terminé à « {end} »",
       "nextStep": "Prochaine étape recommandée",
       "homeworkTie": "Lien avec les devoirs",
-      "supportsActive": "Soutiens actifs"
+      "supportsActive": "Soutiens actifs",
+      "explainerOffered": "Aperçu proposé",
+      "explainerWatched": "Aperçu regardé",
+      "explainerPartial": "Aperçu regardé en partie",
+      "explainerSkipped": "Aperçu passé",
+      "explainerFallback": "Aperçu lu ou écouté à la place",
+      "explainerUnavailable": "L'aperçu n'était pas disponible",
+      "explainerNote": "Les aperçus sont facultatifs et jamais notés",
+      "explainerSkipNote": "Passer l'aperçu est un choix valable — certains élèves préfèrent se lancer directement"
     },
     "progress": {
       "title": "Progression",

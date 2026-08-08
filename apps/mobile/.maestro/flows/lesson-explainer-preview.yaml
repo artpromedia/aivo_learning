@@ -1,0 +1,58 @@
+# Personalized Lesson Explainer (ADR 0017): sign in → open a tutor lesson →
+# the welcome step offers the preview → watch a few seconds with captions →
+# skip → the lesson is STILL startable (the §30 invariant this flow pins).
+#
+# Requires AIVO_FEATURE_LESSON_EXPLAINERS=true on the environment under
+# test; when the flag is dark the offer never renders and this flow is not
+# scheduled (tag-filtered), keeping the always-on suites byte-identical.
+appId: com.aivo.mobile
+name: lesson-explainer-preview
+tags:
+  - learner
+  - explainer
+  - flag-gated
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- tapOn: "(Continue Quest|Browse tutors).*"
+- extendedWaitUntil:
+    visible: "Who shall we learn with today?"
+    timeout: 20000
+- tapOn:
+    text: "Start"
+    index: 0
+# The welcome step renders with the explainer offer between the lesson
+# content and the Start-lesson actions (design §4 order).
+- extendedWaitUntil:
+    visible: "A quick look before we start"
+    timeout: 30000
+- assertVisible: "Watch preview"
+- assertVisible: "Skip for now"
+# "Start lesson" is enabled in EVERY explainer state — visible right now,
+# before any playback decision.
+- assertVisible: "Start lesson"
+# Watch: playback starts only from this explicit tap (no autoplay anywhere).
+- tapOn: "Watch preview"
+# The player is live: scene meta + remaining time render honestly in words
+# (never a fake percent). Storyboard caption text is lesson content, so the
+# flow asserts the chrome patterns rather than narration literals.
+- extendedWaitUntil:
+    visible: "Scene .*"
+    timeout: 15000
+- assertVisible: ".*seconds left"
+# Skip mid-playback — a neutral, first-class path.
+- tapOn: "Skip for now"
+# The settled state is one quiet line + reopen; no guilt styling.
+- assertVisible: "Preview available anytime"
+- assertVisible: "Open preview"
+# THE invariant: the lesson still starts after skipping the preview.
+- tapOn: "Start lesson"
+- extendedWaitUntil:
+    visible: "Step .*"
+    timeout: 30000

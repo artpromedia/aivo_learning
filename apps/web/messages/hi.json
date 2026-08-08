@@ -1476,7 +1476,9 @@
         "reportOther": "कुछ और",
         "a11yPlayer": "{tutor} का झलक प्लेयर",
         "a11ySeek": "{duration} में से {position}; दृश्य {current}, {label}",
-        "contentLanguageNote": "यह झलक अंग्रेज़ी में है"
+        "contentLanguageNote": "यह झलक अंग्रेज़ी में है",
+        "fullscreen": "पूर्ण स्क्रीन",
+        "exitFullscreen": "पूर्ण स्क्रीन से बाहर निकलें"
       }
     },
     "scratchPad": {
@@ -3115,7 +3117,15 @@
       "confidence": "आत्मविश्वास जाँच: शुरुआत “{start}” से हुई, समापन “{end}” पर हुआ",
       "nextStep": "सुझाया गया अगला कदम",
       "homeworkTie": "होमवर्क से जुड़ाव",
-      "supportsActive": "सक्रिय सहायता"
+      "supportsActive": "सक्रिय सहायता",
+      "explainerOffered": "झलक दी गई",
+      "explainerWatched": "झलक देखी गई",
+      "explainerPartial": "झलक आंशिक रूप से देखी गई",
+      "explainerSkipped": "झलक छोड़ी गई",
+      "explainerFallback": "झलक को पढ़ा या सुना गया",
+      "explainerUnavailable": "झलक उपलब्ध नहीं थी",
+      "explainerNote": "झलकें वैकल्पिक हैं और इन पर कभी अंक नहीं मिलते",
+      "explainerSkipNote": "छोड़ना भी ठीक है — कुछ शिक्षार्थी सीधे शुरू करना पसंद करते हैं"
     },
     "progress": {
       "title": "प्रगति",

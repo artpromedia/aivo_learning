@@ -1476,7 +1476,9 @@
         "reportOther": "その他",
         "a11yPlayer": "{tutor}のプレビュープレーヤー",
         "a11ySeek": "{duration}中{position}；シーン {current}、{label}",
-        "contentLanguageNote": "このプレビューは英語です"
+        "contentLanguageNote": "このプレビューは英語です",
+        "fullscreen": "全画面",
+        "exitFullscreen": "全画面を終了"
       }
     },
     "scratchPad": {
@@ -3115,7 +3117,15 @@
       "confidence": "自信チェック:開始時は「{start}」、終了時は「{end}」",
       "nextStep": "おすすめの次のステップ",
       "homeworkTie": "宿題とのつながり",
-      "supportsActive": "有効なサポート"
+      "supportsActive": "有効なサポート",
+      "explainerOffered": "プレビューを提示",
+      "explainerWatched": "プレビューを視聴",
+      "explainerPartial": "プレビューを途中まで視聴",
+      "explainerSkipped": "プレビューをスキップ",
+      "explainerFallback": "プレビューを読む・聞くで代用",
+      "explainerUnavailable": "プレビューは利用できませんでした",
+      "explainerNote": "プレビューは任意で、採点されることはありません",
+      "explainerSkipNote": "スキップしても大丈夫 — すぐ始めたい学習者もいます"
     },
     "progress": {
       "title": "進捗",

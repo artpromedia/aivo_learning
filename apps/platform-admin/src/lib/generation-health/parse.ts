@@ -97,6 +97,63 @@ export function labelDistribution(family: MetricFamily, labelKey: string): Array
 }
 
 // ---------------------------------------------------------------------------
+// Lesson Explainers (ADR 0017) — derived operational summary
+// ---------------------------------------------------------------------------
+
+export interface ExplainerOpsSummary {
+  /** True iff the running learning-svc build exports explainer families. */
+  present: boolean;
+  /** lesson_explainer_serves_total sum (ready + retired_cell decisions). */
+  serves: number;
+  /** hits/(hits+misses) from the serve counter's cache label; null = no serves. */
+  cacheHitRate: number | null;
+  /** Serve decisions that hit a retired cell (asset pulled by review). */
+  retiredCellServes: number;
+  /** Typed composition failures (descriptor absent; lesson unaffected). */
+  composeFailures: Array<{ label: string; value: number }>;
+  /** Accepted engagement events by type. */
+  playbackByEvent: Array<{ label: string; value: number }>;
+  /** Accepted engagement events by surface (web/phone/tablet/pad). */
+  playbackBySurface: Array<{ label: string; value: number }>;
+}
+
+/** True for the families the Lesson Explainers section derives from. */
+export function isExplainerFamily(name: string): boolean {
+  return name.startsWith("lesson_explainer_");
+}
+
+/**
+ * Derive the Lesson Explainers section from the learning-svc metric
+ * families. Pure and honest: absent families mean `present: false` — the
+ * console says "not exported", it never renders an invented zero.
+ */
+export function pickExplainerSummary(families: Map<string, MetricFamily>): ExplainerOpsSummary {
+  const serves = families.get("lesson_explainer_serves_total") ?? null;
+  const failures = families.get("lesson_explainer_compose_failures_total") ?? null;
+  const playback = families.get("lesson_explainer_playback_total") ?? null;
+  const present = Boolean(serves || failures || playback);
+
+  let hits = 0;
+  let misses = 0;
+  let retiredCellServes = 0;
+  for (const s of serves?.samples ?? []) {
+    if (s.labels.cache === "hit") hits += s.value;
+    else if (s.labels.cache === "miss") misses += s.value;
+    if (s.labels.outcome === "retired_cell") retiredCellServes += s.value;
+  }
+
+  return {
+    present,
+    serves: serves?.total ?? 0,
+    cacheHitRate: hits + misses > 0 ? hits / (hits + misses) : null,
+    retiredCellServes,
+    composeFailures: failures ? labelDistribution(failures, "reason") : [],
+    playbackByEvent: playback ? labelDistribution(playback, "event") : [],
+    playbackBySurface: playback ? labelDistribution(playback, "surface") : [],
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Sealed certification scorecards (ADR 0014 Decision 6)
 // ---------------------------------------------------------------------------
 

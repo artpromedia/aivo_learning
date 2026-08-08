@@ -24,6 +24,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   brainStates,
   enqueueAdaptiveEvent,
+  learnerAccessibilityPrefs,
   learners,
   learnerProfiles,
   lessonSessions,
@@ -95,8 +96,9 @@ import {
 import { recordAuthoredFallback, recordLessonServe } from "../lib/metrics.js";
 import {
   ensureExplainerForSession,
+  explainerAdultRollupForSession,
   getExplainerForSession,
-  lessonExplainersEnabled,
+  lessonExplainersEnabledForTenant,
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
 import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
@@ -470,7 +472,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // I'm-stuck support) but the client never re-offers a settled gate —
         // the server ledger inside the descriptor carries that state.
         let resumedExplainer: LessonExplainerDescriptor | null = null;
-        if (lessonExplainersEnabled()) {
+        if (await lessonExplainersEnabledForTenant(db, tenantId)) {
           try {
             resumedExplainer = await getExplainerForSession(db, {
               lessonSessionId: row.id,
@@ -977,8 +979,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // profile; any failure attaches nothing and the lesson serves as
     // before. Never a step, never blocking, never mastery-coupled.
     let explainer: LessonExplainerDescriptor | null = null;
-    if (lessonExplainersEnabled()) {
+    if (await lessonExplainersEnabledForTenant(db, tenantId)) {
       try {
+        // Composition-relevant accessibility pref (design §19): audioFirst
+        // selects the described-narration variant. Stored canonical profile,
+        // best-effort read — absent row means the standard variant.
+        let audioDescriptionPreferred = false;
+        try {
+          const [prefsRow] = await db
+            .select({ prefs: learnerAccessibilityPrefs.prefs })
+            .from(learnerAccessibilityPrefs)
+            .where(eq(learnerAccessibilityPrefs.learnerId, learnerId));
+          audioDescriptionPreferred = Boolean((prefsRow?.prefs as { audioFirst?: unknown } | null)?.audioFirst);
+        } catch {
+          /* prefs unreadable → standard variant */
+        }
         explainer = await ensureExplainerForSession(db, {
           tenantId,
           lessonSessionId: session.id,
@@ -990,6 +1005,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           pacing: adaptation.pacing,
           locale: "en",
           tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
+          accessibility: { audioDescriptionPreferred },
           log: request.log,
         });
       } catch (err) {
@@ -1268,7 +1284,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Session not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId);
     if (!access) return;
-    if (!lessonExplainersEnabled()) return { explainer: null };
+    if (!(await lessonExplainersEnabledForTenant(db, access.tenantId))) return { explainer: null };
     const shellData = shellOf(row);
     try {
       const explainer = await getExplainerForSession(db, {
@@ -1369,6 +1385,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       now,
       completed: true,
     });
+
+    // Explainer context for adults (ADR 0017, design §23): attached iff the
+    // session ever had an assignment — honest history, never a score, never
+    // a blocker (best effort; the completion write proceeds regardless).
+    try {
+      const explainerRollup = await explainerAdultRollupForSession(db, sessionId);
+      if (explainerRollup) {
+        summary.explainerOffered = explainerRollup.explainerOffered;
+        if (explainerRollup.explainerOutcome) summary.explainerOutcome = explainerRollup.explainerOutcome;
+        summary.explainerSupports = explainerRollup.explainerSupports;
+      }
+    } catch (err) {
+      request.log.warn({ event: "lesson_explainer.rollup_failed", err: String(err) }, "explainer summary rollup failed (non-fatal)");
+    }
 
     const durationSeconds = Math.max(60, Math.round(state.activeMs / 1000));
 

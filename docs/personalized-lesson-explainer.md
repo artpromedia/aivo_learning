@@ -154,6 +154,24 @@ scoped) exactly like every other lesson-shell route.
   fabricate a rendition (`media[]` stays absent until the render pipeline
   exists).
 - Flag off / kill on ⇒ descriptor absent ⇒ ready stage byte-identical.
+- **Tenant policy**: districts can narrow availability through the
+  canonical per-tenant override store
+  (`district_settings.feature_overrides.personalizedLessonExplainers`,
+  resolved via `createTenantFlagResolver` — kill switch > tenant override >
+  env default; resolver failure degrades to the env default). Tenants can
+  only toggle availability: captions, transcript, skip and the no-mastery
+  rule are contract invariants, not policy knobs.
+- **`sessionUniqueExplainers`** (`AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS`,
+  pilot, default off): mints one asset row PER LESSON SESSION instead of
+  the shared profile cell, making the session the deletion/retention unit
+  (learner-record deletion removes it without touching anyone else's
+  asset). The cache-key salt is the opaque session-id hash — still zero
+  learner identity. Budget-capped by
+  `AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP` (default 1000); cap exhaustion
+  degrades to the shared cell, never blocks a lesson. Visual uniqueness
+  arrives with generative composition — in the deterministic baseline the
+  strategy's value is the retention isolation, and it is documented as
+  exactly that.
 
 ## Fallback ladder (typed, truthful, evented)
 
@@ -188,6 +206,16 @@ reader fallback serves and the lesson always starts.
   reader; current cue marked with `aria-current`, never focus-stealing.
 - Every scene carries a required `accessibilityDescription` (composition
   fails without it) — the described-narration/transcript-reader source.
+- **Described-narration variant** (design §19): the stored canonical
+  accessibility profile's `audioFirst` selects `audioDescriptionPreferred`
+  at prepare; the composer weaves each describable visual's description in
+  as a LEADING narration cue (one voice, no channel switching) wherever
+  the visual carries information narration doesn't speak, and the variant
+  is identical when nothing needs describing. Description cues are never
+  dropped by the duration flex rules (access isn't optional). The variant
+  is its own cache cell (the pref is part of the fingerprint).
+- `captionsAlwaysOn` from the same stored profile locks captions on and
+  hides the off affordance on web.
 - Reduced motion = OS signal (matchMedia / AccessibilityInfo) ∪ profile
   pref; opacity-only steps timed to the same narration beats; same
   narration, captions and duration.
@@ -200,20 +228,26 @@ reader fallback serves and the lesson always starts.
 - No autoplay audio anywhere: narration starts only from the Watch tap.
 - No flashing, no parallax, ≤2 concurrent animated elements (design §21).
 
-## Adult visibility
+## Adult visibility (design §23)
 
-v1 exposes no new adult surfaces. The engagement ledger and
-`lesson_session_explainers` are the data source for the SessionSummary
-rollup fields (`explainerOffered/Outcome/Supports`) when that surface
-lands; nothing links watching to mastery, and skip is never framed as
-noncompliance (design §23).
+The SessionSummary carries three optional fields — `explainerOffered`,
+`explainerOutcome` (`watched | partial | skipped | fallback | unavailable`)
+and `explainerSupports[]` — populated at lesson completion from the
+session's ledger (`buildExplainerAdultRollup` in `@aivo/lesson-media`;
+best-effort, absent when the session never had an assignment). The shared
+adult summary card (`LessonShellSummaryCard`) renders it as ONE quiet row
+with the mandated framing: "Previews are optional and never graded", and
+for skips, "Skipping is a fine choice — some learners prefer to jump in".
+Percent is 10-bucketed and capped at 90% (never a precise trace); the only
+per-playback details are captions/speed from the accepted completion
+event. Nothing links watching to mastery.
 
 ## Usage metering
 
 Explainer playback does NOT deduct from weekly interactive tutoring
 minutes and emits no usage-ledger writes (ADR 0017 Decision 11).
 
-## Observability
+## Observability + platform operations
 
 learning-svc Prometheus series (privacy-safe labels only — closed unions +
 tutor catalogue, never learner/session/tenant identity):
@@ -221,6 +255,14 @@ tutor catalogue, never learner/session/tenant identity):
 - `lesson_explainer_serves_total{outcome,tutor,cache}`
 - `lesson_explainer_compose_failures_total{reason}`
 - `lesson_explainer_playback_total{event,surface}`
+
+The platform-admin **Baseline & Generation health** console
+(`/platform/generation-health`) carries a dedicated **Lesson Explainers**
+section derived from these families (`pickExplainerSummary`): serves,
+cache-hit rate, retired-cell serves, typed compose failures, and playback
+engagement by event/surface (badged "never learning evidence"). Honest by
+construction: an unreadable learning-svc renders "unknown, not zero", and
+a dark feature renders "not exported yet" — never an invented tile.
 
 ## Test evidence
 
@@ -242,20 +284,33 @@ tutor catalogue, never learner/session/tenant identity):
   RNTL tests: offer/no-autoplay, captions, unmount stops narration,
   completed/settled states, fallback reader, hidden = null.
 
+## Web-local runtime
+
+The self-contained (in-process PGlite) topology serves the SAME feature
+through the same engine: `composeLocalExplainer` runs the shared composer
+at local prepare, the storyboard + ledger persist inside
+`web_lesson_shell_sessions.session_data`, and the local routes
+(`/api/lesson-shell/:id/explainer[/events]`) mirror learning-svc's —
+idempotent on `clientEventId` against `web_lesson_shell_events`, asset-
+binding enforced, ledger advanced by the shared pure transitions. The api
+client uses the standard dual transport (BFF first, local on
+setup-degrade), so dev/e2e exercise the full feature without learning-svc.
+
 ## Deliberately deferred (recorded, not silently dropped)
 
 - Encoded MP4/HLS renditions, private object storage, authenticated range
   delivery, `lesson-media-svc` (attach behind the same descriptor;
-  requirements in ADR 0017).
+  requirements in ADR 0017). Concretely blocked here on real render
+  infrastructure (no FFmpeg in the build/deploy images yet) — must not be
+  faked.
 - ai-svc `LESSON_EXPLAINER_STORYBOARD` generative narration (must consume
   the same whitelisted input and pass the same gates + a sealed scorecard).
 - Generative clips (`optional_generated_clip` is contract-reserved,
   nonessential by schema, default off).
-- `session_unique` strategy (pilot-only, flag-gated).
-- Platform-admin Generation Health section, tenant policy knobs, adult
-  history rollup fields, audio-description variant beyond the described
-  narration source data, fullscreen + volume tier-2 controls, Maestro
-  E2E flows, per-tenant budget caps (no per-serve cost exists in the
-  deterministic baseline).
-- The web in-process (self-contained PGlite) lesson runtime does not serve
-  explainers; the feature requires learning-svc.
+- Visual uniqueness for `session_unique` (arrives with generative
+  composition; the strategy's retention isolation is live).
+- Ops asset-detail view with retire/regenerate actions (retirement is live
+  via the `status='retired'` review lever on the asset row; a step-up-auth
+  console action needs the platform-admin write path + receipts).
+- Maestro flows beyond `lesson-explainer-preview` (offline-cache, tablet
+  two-column, reduced-motion device runs) and device-lab visual capture.

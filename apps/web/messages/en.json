@@ -2611,7 +2611,15 @@
       "confidence": "Confidence check-in: started “{start}”, ended “{end}”",
       "nextStep": "Recommended next step",
       "homeworkTie": "Homework connection",
-      "supportsActive": "Supports active"
+      "supportsActive": "Supports active",
+      "explainerOffered": "Preview offered",
+      "explainerWatched": "Preview watched",
+      "explainerPartial": "Preview partly watched",
+      "explainerSkipped": "Preview skipped",
+      "explainerFallback": "Preview read or listened to instead",
+      "explainerUnavailable": "Preview wasn't available",
+      "explainerNote": "Previews are optional and never graded",
+      "explainerSkipNote": "Skipping is a fine choice — some learners prefer to jump in"
     },
     "progress": {
       "title": "Progress",
@@ -3606,7 +3614,9 @@
         "reportOther": "Something else",
         "a11yPlayer": "{tutor}'s preview player",
         "a11ySeek": "{position} of {duration}; scene {current}, {label}",
-        "contentLanguageNote": "This preview is in English"
+        "contentLanguageNote": "This preview is in English",
+        "fullscreen": "Fullscreen",
+        "exitFullscreen": "Exit fullscreen"
       }
     },
     "scratchPad": {

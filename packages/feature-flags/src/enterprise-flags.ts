@@ -62,6 +62,10 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // Personalized Lesson Explainer (ADR 0017): the optional ~90s pre-lesson
   // preview. Kill switch AIVO_KILL_LESSON_EXPLAINERS derives automatically.
   personalizedLessonExplainers: "AIVO_FEATURE_LESSON_EXPLAINERS",
+  // Pilot-only: per-session explainer asset rows (deletion/retention
+  // isolation). Requires personalizedLessonExplainers; budget-capped via
+  // AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP.
+  sessionUniqueExplainers: "AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -224,6 +228,11 @@ export function resolveEnterpriseFlags(
     personalizedLessonExplainers: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.personalizedLessonExplainers,
+      false,
+    ),
+    sessionUniqueExplainers: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.sessionUniqueExplainers,
       false,
     ),
   };
@@ -616,6 +625,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "Personalized Lesson Explainers",
     description:
       "Optional ~90-second pre-lesson preview composed from the validated lesson script (ADR 0017). OFF → the prepare response carries no explainer descriptor and the ready stage renders exactly as before; never blocks lesson access, never affects mastery. Kill switch: AIVO_KILL_LESSON_EXPLAINERS.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  sessionUniqueExplainers: {
+    key: "sessionUniqueExplainers",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.sessionUniqueExplainers,
+    label: "Session-unique explainer assets (pilot)",
+    description:
+      "Pilot-only: mints one explainer asset row PER LESSON SESSION instead of the shared profile cell, making the session the deletion/retention unit (learner-record deletion removes it without touching anyone else's asset). Content stays deterministic and PII-free; capped by AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP (cap exhaustion degrades to the shared cell, never blocks a lesson). Requires personalizedLessonExplainers.",
     surface: "ux",
     riskBand: "low",
     defaultValue: false,

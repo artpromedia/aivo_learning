@@ -325,6 +325,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         // OS setting ∪ approved pref; the OS signal is read inside the
         // player (matchMedia) and wins even when the pref is unset.
         reducedMotionPreferred={!!a11yProfile?.reducedMotion}
+        captionsLocked={!!a11yProfile?.captionsAlwaysOn}
         onBegin={view.beginExplainer}
         onComplete={view.completeExplainer}
         onSkip={view.skipExplainer}

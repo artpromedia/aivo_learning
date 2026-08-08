@@ -3,8 +3,10 @@ import { readFile } from "node:fs/promises";
 import { serviceBaseUrl } from "@/lib/platform-api/service-registry";
 import {
   parsePrometheusText,
+  pickExplainerSummary,
   pickGenerationFamilies,
   validateScorecard,
+  type ExplainerOpsSummary,
   type MetricFamily,
   type ScorecardState,
 } from "./parse";
@@ -46,6 +48,9 @@ export interface GenerationHealthView {
   metrics: ServiceMetricsRead[];
   outbox: OutboxBacklogRead[];
   scorecards: { lesson: ScorecardState; assessment: ScorecardState };
+  /** Lesson Explainers (ADR 0017) — derived from learning-svc /metrics.
+   *  Null when learning-svc itself is unreadable (unknown ≠ zero). */
+  explainers: ExplainerOpsSummary | null;
 }
 
 async function fetchText(url: string, headers?: Record<string, string>): Promise<string | null> {
@@ -58,16 +63,20 @@ async function fetchText(url: string, headers?: Record<string, string>): Promise
   }
 }
 
-async function readServiceMetrics(service: "assessment" | "learning"): Promise<ServiceMetricsRead> {
+async function readServiceMetrics(
+  service: "assessment" | "learning",
+): Promise<ServiceMetricsRead & { explainers: ExplainerOpsSummary | null }> {
   const base = serviceBaseUrl(service);
-  if (!base) return { service, configured: false, reachable: false, families: [] };
+  if (!base) return { service, configured: false, reachable: false, families: [], explainers: null };
   const text = await fetchText(`${base}/metrics`, { accept: "text/plain" });
-  if (text == null) return { service, configured: true, reachable: false, families: [] };
+  if (text == null) return { service, configured: true, reachable: false, families: [], explainers: null };
+  const families = parsePrometheusText(text);
   return {
     service,
     configured: true,
     reachable: true,
-    families: pickGenerationFamilies(parsePrometheusText(text)),
+    families: pickGenerationFamilies(families),
+    explainers: service === "learning" ? pickExplainerSummary(families) : null,
   };
 }
 
@@ -130,5 +139,6 @@ export async function getGenerationHealth(): Promise<GenerationHealthView> {
     metrics: [assessmentMetrics, learningMetrics],
     outbox: [assessmentOutbox, learningOutbox],
     scorecards: { lesson: lessonCard, assessment: assessmentCard },
+    explainers: learningMetrics.explainers,
   };
 }

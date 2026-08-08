@@ -1476,7 +1476,9 @@
         "reportOther": "شيء آخر",
         "a11yPlayer": "مشغّل معاينة {tutor}",
         "a11ySeek": "{position} من {duration}؛ المشهد {current}، {label}",
-        "contentLanguageNote": "هذه المعاينة باللغة الإنجليزية"
+        "contentLanguageNote": "هذه المعاينة باللغة الإنجليزية",
+        "fullscreen": "ملء الشاشة",
+        "exitFullscreen": "الخروج من ملء الشاشة"
       }
     },
     "scratchPad": {
@@ -3115,7 +3117,15 @@
       "confidence": "متابعة الثقة: بدأ عند «{start}» وانتهى عند «{end}»",
       "nextStep": "الخطوة التالية الموصى بها",
       "homeworkTie": "الصلة بالواجب",
-      "supportsActive": "أشكال الدعم المفعّلة"
+      "supportsActive": "أشكال الدعم المفعّلة",
+      "explainerOffered": "تم عرض المعاينة",
+      "explainerWatched": "تمت مشاهدة المعاينة",
+      "explainerPartial": "تمت مشاهدة جزء من المعاينة",
+      "explainerSkipped": "تم تخطي المعاينة",
+      "explainerFallback": "تمت قراءة المعاينة أو الاستماع إليها بدلًا من ذلك",
+      "explainerUnavailable": "لم تكن المعاينة متاحة",
+      "explainerNote": "المعاينات اختيارية ولا تُقيَّم أبدًا",
+      "explainerSkipNote": "التخطي خيار جيد — بعض المتعلمين يفضلون البدء مباشرة"
     },
     "progress": {
       "title": "التقدّم",

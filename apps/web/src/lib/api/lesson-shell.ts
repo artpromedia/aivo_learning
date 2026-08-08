@@ -142,10 +142,10 @@ export function sendLessonShellEvent(
 
 // ---- Personalized Lesson Explainer (ADR 0017) ------------------------------
 // Engagement-only transport: nothing here can reach the step machine or the
-// scoring ladder. The local in-process runtime does not serve explainers in
-// v1 (the self-contained topology prepares without a descriptor), so these
-// target the learning-svc route only — a failure is handled by the caller's
-// durable outbox, never by fabricating success.
+// scoring ladder. Dual transport like every shell call — learning-svc BFF
+// first, the in-process runtime on setup-degrade codes (the SAME composer +
+// ledger engine on both paths). A failed event post is handled by the
+// caller's durable outbox, never by fabricating success.
 
 export interface ExplainerEventBody {
   eventType: string;
@@ -159,14 +159,14 @@ export function sendLessonShellExplainerEvent(
   input: ExplainerEventBody,
 ): Promise<Result<{ accepted: boolean; duplicate: boolean; playback: LessonExplainerDescriptor["playback"] }>> {
   const id = encodeURIComponent(sessionId);
-  return jsonCall(`/api/bff/learning/api/learning/lesson-shell/${id}/explainer/events`, input);
+  return dual(`/api/learning/lesson-shell/${id}/explainer/events`, `/api/lesson-shell/${id}/explainer/events`, input);
 }
 
 export function getLessonShellExplainer(
   sessionId: string,
 ): Promise<Result<{ explainer: LessonExplainerDescriptor | null }>> {
   const id = encodeURIComponent(sessionId);
-  return jsonCall(`/api/bff/learning/api/learning/lesson-shell/${id}/explainer`);
+  return dual(`/api/learning/lesson-shell/${id}/explainer`, `/api/lesson-shell/${id}/explainer`);
 }
 
 export function pauseLessonShellSession(sessionId: string): Promise<Result<{ accepted: boolean; resumableUntil?: string }>> {
