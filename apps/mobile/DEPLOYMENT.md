@@ -124,6 +124,30 @@ Want a staging gate instead of updating production on every merge? Point the
 GitHub → Actions → **Mobile** → Run workflow → set **build** = true and pick a
 **profile**. Or locally: `eas build --profile production --platform all`.
 
+## iOS purpose strings (App Review 2.5.1 / 5.1.1)
+
+The built `Info.plist` gets its permission purpose strings from `app.json`
+plugin options — and every Expo plugin **injects a vague default** ("Allow
+$(PRODUCT_NAME) to access your microphone") for each permission its native
+module *could* use, whether or not the app uses it. Apple rejects builds for
+exactly that: a purpose string for a feature the app doesn't have, or one that
+doesn't say why access is needed (v1.0 build 40 was rejected for the
+`expo-image-picker` microphone default and the `expo-secure-store` Face ID
+default; neither capability is used anywhere).
+
+The policy, enforced by hand in `app.json`:
+
+- Declare a purpose string **only** for a permission a shipped flow actually
+  requests; set every other permission a plugin offers to `false` so the key is
+  stripped from the plist (`microphonePermission: false`,
+  `faceIDPermission: false`).
+- Write kept strings to say **what the user did, what is accessed, and what
+  the data is used for** — never the "App needs X access" pattern.
+- When adding a native dependency, check its config plugin for permission
+  defaults (`grep -r UsageDescription node_modules/<pkg>/plugin/`) and either
+  disable or overwrite each one, then verify the result with
+  `npx expo config --type introspect` before requesting a store build.
+
 ## Troubleshooting
 
 - **`publish-update` fails fast in "Preflight"** → exactly what the error says:
