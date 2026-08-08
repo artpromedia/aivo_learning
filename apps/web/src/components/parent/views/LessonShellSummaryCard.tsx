@@ -127,8 +127,41 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
           {t("supportsActive")}: {summary.supportsActive.join(" · ")}
         </p>
       )}
+
+      {/* Pre-lesson explainer context (ADR 0017, design §23): one quiet row,
+          never a score. Skip is explicitly framed as a fine choice; nothing
+          here links watching to mastery. Absent fields render nothing. */}
+      {summary.explainerOffered && (
+        <div className="mt-3 rounded-[12px] bg-slate-50 px-4 py-2.5">
+          <p className="text-[12.5px] text-slate-600">
+            <span aria-hidden>▶ </span>
+            {t(explainerOutcomeKey(summary.explainerOutcome))}
+            {(summary.explainerSupports?.length ?? 0) > 0 && <> · {summary.explainerSupports!.join(" · ")}</>}
+          </p>
+          <p className="mt-0.5 text-[11.5px] text-slate-400">
+            {summary.explainerOutcome === "skipped" ? t("explainerSkipNote") : t("explainerNote")}
+          </p>
+        </div>
+      )}
     </article>
   );
+}
+
+function explainerOutcomeKey(outcome: SessionSummary["explainerOutcome"]): string {
+  switch (outcome) {
+    case "watched":
+      return "explainerWatched";
+    case "partial":
+      return "explainerPartial";
+    case "skipped":
+      return "explainerSkipped";
+    case "fallback":
+      return "explainerFallback";
+    case "unavailable":
+      return "explainerUnavailable";
+    default:
+      return "explainerOffered";
+  }
 }
 
 function Stat({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>; label: string; value: string }) {

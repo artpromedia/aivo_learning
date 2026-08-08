@@ -81,6 +81,10 @@ describe("resolveEnterpriseFlags", () => {
       classroomSyncSubmissions: false,
       classroomSyncFocus: false,
       classroomSyncNotifications: false,
+      // Personalized Lesson Explainer (ADR 0017): dark launch — OFF until
+      // evaluation + operational readiness complete.
+      personalizedLessonExplainers: false,
+      sessionUniqueExplainers: false,
     });
   });
 

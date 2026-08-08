@@ -55,6 +55,7 @@ import type { Actor } from "../../core/rbac";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { loadLocalAssignment, toLearnerPlanInfo } from "../billing/learnerPlanReads";
+import { composeLocalExplainer, localExplainerDescriptor, localExplainersEnabled } from "./explainer";
 
 // ---------------------------------------------------------------------------
 // Shell session payload (web_lesson_shell_sessions.session_data)
@@ -69,6 +70,8 @@ export interface ShellSessionData {
   lessonVersion: number;
   composer: { name: string; version: string };
   selectionRationale: string;
+  /** Pre-lesson explainer (ADR 0017) — additive; absent = feature off. */
+  explainer?: import("./explainer").LocalExplainerData;
 }
 
 export function isTutorKey(value: string): value is TutorKey {
@@ -509,12 +512,18 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         eventType: "lesson_resumed",
         payload: { stepIndex: resumed.state.stepIndex },
       });
+      // Resumed sessions keep their explainer reachable; the server ledger
+      // inside the descriptor stops the client from re-offering a settled
+      // gate (ADR 0017 Decision 10).
+      const resumedExplainer =
+        localExplainersEnabled() && resumed.explainer ? localExplainerDescriptor(resumed.explainer) : null;
       return state("ready", {
         sessionId: row.id,
         lesson: resumed.lesson,
         stepIndex: resumed.state.stepIndex,
         renderProfile: resumed.renderProfile,
         shellState: pickShellState(resumed.state),
+        ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
       });
     }
     // Resume target evaporated — fall through to a fresh prepare.
@@ -607,6 +616,18 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     selectionRationale: selection.context.rationale,
   };
 
+  // Pre-lesson explainer (ADR 0017): compose deterministically from the
+  // exact composed lesson; the storyboard + ledger persist inside the same
+  // session_data JSONB. Best-effort — a null attaches nothing and the
+  // lesson serves exactly as before.
+  if (localExplainersEnabled()) {
+    const explainer = composeLocalExplainer({
+      sessionData,
+      tutor: { slug: identity.slug, name: identity.name, emoji: identity.emoji },
+    });
+    if (explainer) sessionData.explainer = explainer;
+  }
+
   const [session] = await db
     .insert(s.webLessonShellSessions)
     .values({
@@ -637,6 +658,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     },
   });
 
+  const freshExplainer = sessionData.explainer ? localExplainerDescriptor(sessionData.explainer) : null;
   return state("ready", {
     sessionId: session.id,
     lesson: composed.lesson,
@@ -651,6 +673,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
           resetsAt: usageNow.resetsAt,
         }
       : null,
+    ...(freshExplainer ? { explainer: freshExplainer } : {}),
   });
 }
 

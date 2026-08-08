@@ -94,6 +94,92 @@ export default async function GenerationHealthPage() {
         </Card>
       )}
 
+      {/* ── Lesson Explainers (ADR 0017) — derived from learning-svc ──── */}
+      <h2 className="mb-2 mt-8 font-heading text-[15px] font-semibold text-ink">Lesson Explainers</h2>
+      {view.explainers == null ? (
+        <Card className="border-slate-200">
+          <p className="text-[13px] font-semibold text-muted">
+            learning-svc /metrics could not be read — explainer serving health is unknown, not zero.
+          </p>
+        </Card>
+      ) : !view.explainers.present ? (
+        <Card className="border-slate-200">
+          <p className="text-[13px] font-semibold text-muted">
+            The running learning-svc build exports no lesson_explainer_* families yet — the feature is dark
+            (AIVO_FEATURE_LESSON_EXPLAINERS off) or no serve has been attempted since boot.
+          </p>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Card>
+            <div className="flex items-center gap-2.5">
+              <span className="font-heading text-[15px] font-semibold text-ink">Serving</span>
+              <Badge tone={view.explainers.retiredCellServes > 0 ? "warn" : "ok"}>
+                {view.explainers.retiredCellServes > 0 ? "retired cells hit" : "healthy"}
+              </Badge>
+            </div>
+            <dl className="mt-3 grid grid-cols-3 gap-3">
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-wide text-muted">Serves</dt>
+                <dd className="mt-0.5 font-heading text-[20px] font-bold text-ink">{view.explainers.serves}</dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-wide text-muted">Cache hit rate</dt>
+                <dd className="mt-0.5 font-heading text-[20px] font-bold text-ink">
+                  {view.explainers.cacheHitRate == null ? "—" : `${Math.round(view.explainers.cacheHitRate * 100)}%`}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-wide text-muted">Retired-cell serves</dt>
+                <dd className="mt-0.5 font-heading text-[20px] font-bold text-ink">{view.explainers.retiredCellServes}</dd>
+              </div>
+            </dl>
+            {view.explainers.composeFailures.length > 0 && (
+              <div className="mt-3">
+                <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted">
+                  Compose failures (typed; descriptor absent, lesson unaffected)
+                </div>
+                <ul className="mt-1.5 space-y-1">
+                  {view.explainers.composeFailures.map((f) => (
+                    <li key={f.label} className="flex items-center gap-2 text-[12px]">
+                      <span className="font-mono text-muted">{f.label}</span>
+                      <span className="ms-auto font-bold text-ink">{f.value}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Card>
+          <Card>
+            <div className="flex items-center gap-2.5">
+              <span className="font-heading text-[15px] font-semibold text-ink">Playback engagement</span>
+              <Badge tone="info">never learning evidence</Badge>
+            </div>
+            {view.explainers.playbackByEvent.length === 0 ? (
+              <p className="mt-3 text-[12.5px] font-semibold text-muted">No engagement events recorded since boot.</p>
+            ) : (
+              <>
+                <ul className="mt-3 space-y-1">
+                  {view.explainers.playbackByEvent.slice(0, 8).map((d) => (
+                    <li key={d.label} className="flex items-center gap-2 text-[12px]">
+                      <span className="font-mono text-muted">{d.label}</span>
+                      <span className="ms-auto font-bold text-ink">{d.value}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {view.explainers.playbackBySurface.map((d) => (
+                    <Badge key={d.label} tone="info">
+                      {d.label}: {d.value}
+                    </Badge>
+                  ))}
+                </div>
+              </>
+            )}
+          </Card>
+        </div>
+      )}
+
       {/* ── Certification state (sealed scorecards) ───────────────────── */}
       <h2 className="mb-2 mt-8 font-heading text-[15px] font-semibold text-ink">Generated-content certification</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

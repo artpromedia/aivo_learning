@@ -24,6 +24,7 @@ The shell renders `PrepareLessonResponse` → `Lesson`/`Step` ([lesson-script-sc
 | Break overlay (timer-free, breathing circle, focus-trap) | `BreakOverlay` |
 | Completion summary (stars, mastery from→to, next up, homework tie) | `CompleteOverlay` |
 | Mastery/confidence meter, made-for-you chips, "Why this?" | `MasteryMeter`, `MadeForYouCard`, `WhyThisChip` |
+| Pre-lesson explainer (~90s storyboard preview, ADR 0017 — welcome step only, always skippable, never scored) | `explainer/ExplainerCard` + `explainer/ExplainerPlayer` |
 | Setup/error states | `LessonStateScreen` |
 
 State + transport: `useLessonSession` (`apps/web/src/lib/lesson-shell/`) owns the per-step feedback machine and calls the dual-transport API layer (`lib/api/lesson-shell.ts`) — learning-svc BFF first, in-process mirror on setup-degrade codes, **same engine on both paths**.

@@ -87,6 +87,8 @@ export interface StepActivityProps {
   onNext: () => void;
   onExit: () => void;
   onVoiceUnsupported: () => void;
+  /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
+  explainerSlot?: React.ReactNode;
 }
 
 export function StepActivity(props: StepActivityProps) {
@@ -162,7 +164,7 @@ function promptFor(step: Step, renderProfile: RenderProfile | null): string {
   return (renderProfile?.simplifiedCopy && step.simplePrompt) || step.prompt;
 }
 
-function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit }: StepActivityProps) {
+function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   return (
     <View style={s.card}>
@@ -176,6 +178,9 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
       <Text style={s.bodyLine}>{lesson.byEnd}</Text>
       <Text style={s.sectionHead}>{t("whyItMatters")}</Text>
       <Text style={s.bodyLine}>{lesson.why}</Text>
+      {/* Pre-lesson explainer (ADR 0017): between the welcome content and
+          the actions (design §4). Absent = feature off = unchanged card. */}
+      {explainerSlot}
       <Pressable
         onPress={() => { void onAnswer({ acknowledged: true }, "tap").then(onNext); }}
         disabled={awaitingNext}

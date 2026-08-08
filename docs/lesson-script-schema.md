@@ -112,3 +112,16 @@ eval run certifies against the new contract) and — because the version is
 part of the `generated_lesson_scripts` provenance chain via
 `LESSON_PROMPT_VERSION`/`MODEL_POLICY_VERSION` cache keys — keeps historical
 sessions interpretable against the schema they were served under.
+
+## Derived contract: the lesson explainer (`lesson-explainer/1`)
+
+The Personalized Lesson Explainer (ADR 0017,
+[personalized-lesson-explainer.md](personalized-lesson-explainer.md)) is a
+DERIVED artifact of this schema, never an extension of it: the storyboard
+composer (`@aivo/lesson-media`) compiles scenes exclusively from validated
+`Lesson` fields (`title`, `objective`, `already`, `byEnd`, teach
+chunks/visuals, the guided step's choices, `hints[0]`, `nextUp`) and may
+introduce no new facts. `lessonSchema` itself is unchanged — the explainer
+descriptor rides `PrepareLessonResponse.explainer?` additively, versioned
+independently as `lesson-explainer/1`, so nothing here invalidates sealed
+lesson scorecards.

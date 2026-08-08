@@ -15,6 +15,7 @@ import * as React from "react";
 import type {
   AnswerResponse,
   Lesson,
+  LessonExplainerDescriptor,
   PrepareLessonResponse,
   RenderProfile,
   SessionSummary,
@@ -28,6 +29,8 @@ import {
   pauseLessonShellSession,
   prepareLessonShell,
   sendLessonShellEvent,
+  sendLessonShellExplainerEvent,
+  type ExplainerEventBody,
 } from "@/lib/api/lesson-shell";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 
@@ -46,6 +49,19 @@ export type LessonShellStatus =
   | "error";
 
 export type StepPhase = "idle" | "right" | "wrong" | "support" | "accepted";
+
+/**
+ * Client presentation state for the pre-lesson explainer (ADR 0017).
+ * The SERVER owns the durable ledger (descriptor.playback); this is only
+ * how the ready stage presents it right now:
+ *  - "hidden": no descriptor, or a resumed session (never re-offered);
+ *  - "offer": the poster card with Watch / Skip;
+ *  - "playing": the storyboard player is on stage;
+ *  - "completed": the settled final frame ("You're ready…") this visit;
+ *  - "settled": the quiet one-line reopen state (skipped earlier, or
+ *    completed on another device/session — no guilt styling, ever).
+ */
+export type ExplainerViewState = "hidden" | "offer" | "playing" | "completed" | "settled";
 
 export interface LessonSessionView {
   status: LessonShellStatus;
@@ -86,6 +102,10 @@ export interface LessonSessionView {
   /** breakReminders flag: nudge after this many steps without a break. */
   breakNudge: boolean;
   error: string | null;
+  /** Pre-lesson explainer descriptor (ADR 0017). Null = feature off. */
+  explainer: LessonExplainerDescriptor | null;
+  /** Presentation state for the ready-stage explainer surfaces. */
+  explainerView: ExplainerViewState;
 }
 
 export interface LessonSessionActions {
@@ -108,6 +128,20 @@ export interface LessonSessionActions {
   stageEvent: (type: string, payload: Record<string, string | number | boolean>) => void;
   retryCompletion: () => void;
   dismissBreakNudge: () => void;
+  // ---- Explainer actions (ADR 0017). One shared transition semantic for
+  // web and mobile; nothing here can touch steps, scoring or mastery.
+  /** Explicit learner action: start playback ("Watch preview" / reopen). */
+  beginExplainer: () => void;
+  /** The final scene settled (≥95%) — persist completion, show "You're ready". */
+  completeExplainer: (stats: { watchedPct: number; speedUsed: number; captionsOn: boolean }) => void;
+  /** Skip — a neutral, first-class path. Persisted; never blocks the lesson. */
+  skipExplainer: (fromState: "offer" | "playing" | "paused") => void;
+  /** Watch again after completion/skip (never re-blocks anything). */
+  replayExplainer: (kind: "full" | "10s" | "in_lesson") => void;
+  /** Leave the player without a settled outcome (back to the offer card). */
+  closeExplainer: () => void;
+  /** Engagement telemetry passthrough (caption toggle, speed, transcript…). */
+  logExplainerEvent: (eventType: string, payload: Record<string, unknown>) => void;
 }
 
 const LESSON_STAGE_ORDER = ["ready", "learn", "guided", "practice", "show", "reflect"] as const;
@@ -141,8 +175,24 @@ export function useLessonSession(options: {
   mode?: "lesson" | "homework";
   enabled?: boolean;
   speak?: (text: string) => void;
+  /** Playback surface for explainer engagement events (default "web"). */
+  explainerSurface?: "web" | "phone" | "tablet" | "pad";
+  /**
+   * Durable fallback for explainer events: when the live POST fails, the
+   * event is handed here (mobile wires its offline outbox; web may too).
+   * Absence means best-effort only — never fabricated success either way.
+   */
+  queueExplainerEvent?: (sessionId: string, body: ExplainerEventBody) => Promise<unknown>;
 }): LessonSessionView & LessonSessionActions {
-  const { learnerId, tutorSlug, mode = "lesson", enabled = true, speak } = options;
+  const {
+    learnerId,
+    tutorSlug,
+    mode = "lesson",
+    enabled = true,
+    speak,
+    explainerSurface = "web",
+    queueExplainerEvent,
+  } = options;
 
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
   const [systemState, setSystemState] = React.useState<PrepareLessonResponse["status"] | null>(null);
@@ -172,6 +222,8 @@ export function useLessonSession(options: {
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
   const [breakNudge, setBreakNudge] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [explainer, setExplainer] = React.useState<LessonExplainerDescriptor | null>(null);
+  const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
   const [reloadKey, setReloadKey] = React.useState(0);
   const startOptsRef = React.useRef<{ resumeSessionId?: string; startFresh?: boolean }>({});
   const stepsSinceBreakRef = React.useRef(0);
@@ -267,6 +319,24 @@ export function useLessonSession(options: {
             }
           : null,
       );
+      // ---- Explainer (ADR 0017): descriptor absent = feature off = nothing
+      // renders. The SERVER ledger decides the initial presentation: a fresh
+      // ready storyboard is offered on the welcome step only; a settled
+      // (completed/skipped) ledger never re-blocks — it collapses to the
+      // quiet reopen line; a resumed session (stepIndex > 0) is never
+      // re-offered but keeps watch-again reachable via the settled line.
+      const ex = data.explainer ?? null;
+      setExplainer(ex);
+      const atWelcome = (data.stepIndex ?? 0) === 0;
+      if (!ex) {
+        setExplainerView("hidden");
+      } else if (ex.playback.state === "completed" || ex.playback.state === "skipped") {
+        setExplainerView(atWelcome ? "settled" : "hidden");
+      } else if (atWelcome && ex.status === "ready" && ex.script) {
+        setExplainerView("offer");
+      } else {
+        setExplainerView("hidden");
+      }
       setStatus("inStep");
     });
     return () => {
@@ -471,6 +541,82 @@ export function useLessonSession(options: {
     [sessionId, step?.id],
   );
 
+  // ---- Explainer slice (ADR 0017) -----------------------------------------
+  // Events are engagement-only, idempotent on clientEventId, and can never
+  // fail the learner: a failed POST hands the event to the durable outbox
+  // (when wired) and the UI proceeds — with no fake server confirmation.
+  const explainerRef = React.useRef(explainer);
+  explainerRef.current = explainer;
+  const sendExplainerEventSafe = React.useCallback(
+    (eventType: string, payload: Record<string, unknown>) => {
+      const ex = explainerRef.current;
+      if (!sessionId || !ex) return;
+      const body: ExplainerEventBody = {
+        eventType,
+        explainerId: ex.explainerId,
+        payload: { ...payload, surface: explainerSurface },
+        clientEventId: eid(),
+      };
+      void sendLessonShellExplainerEvent(sessionId, body).then(
+        (result) => {
+          if (result.status === "success" && result.data?.playback) {
+            setExplainer((prev) => (prev ? { ...prev, playback: result.data!.playback } : prev));
+          } else if (queueExplainerEvent) {
+            void queueExplainerEvent(sessionId, body).catch(() => {});
+          }
+        },
+        () => {
+          if (queueExplainerEvent) void queueExplainerEvent(sessionId, body).catch(() => {});
+        },
+      );
+    },
+    [explainerSurface, queueExplainerEvent, sessionId],
+  );
+
+  const beginExplainer = React.useCallback(() => {
+    setExplainerView("playing");
+    sendExplainerEventSafe("explainer_played", { positionBucket: 0 });
+  }, [sendExplainerEventSafe]);
+
+  const completeExplainer = React.useCallback(
+    (stats: { watchedPct: number; speedUsed: number; captionsOn: boolean }) => {
+      setExplainerView("completed");
+      sendExplainerEventSafe("explainer_completed", {
+        watchedPct: Math.max(0, Math.min(100, Math.round(stats.watchedPct))),
+        speedUsed: stats.speedUsed,
+        captionsOn: stats.captionsOn,
+      });
+    },
+    [sendExplainerEventSafe],
+  );
+
+  const skipExplainer = React.useCallback(
+    (fromState: "offer" | "playing" | "paused") => {
+      setExplainerView("settled");
+      sendExplainerEventSafe("explainer_skipped", { fromState, positionBucket: 0 });
+    },
+    [sendExplainerEventSafe],
+  );
+
+  const replayExplainer = React.useCallback(
+    (kind: "full" | "10s" | "in_lesson") => {
+      setExplainerView("playing");
+      sendExplainerEventSafe("explainer_replayed", { kind });
+    },
+    [sendExplainerEventSafe],
+  );
+
+  const closeExplainer = React.useCallback(() => {
+    setExplainerView((view) => (view === "playing" ? "offer" : view));
+  }, []);
+
+  const logExplainerEvent = React.useCallback(
+    (eventType: string, payload: Record<string, unknown>) => {
+      sendExplainerEventSafe(eventType, payload);
+    },
+    [sendExplainerEventSafe],
+  );
+
   const start = React.useCallback((opts?: { resumeSessionId?: string; startFresh?: boolean }) => {
     startOptsRef.current = opts ?? {};
     setReloadKey((k) => k + 1);
@@ -511,6 +657,8 @@ export function useLessonSession(options: {
     summary,
     breakNudge,
     error,
+    explainer,
+    explainerView,
     start,
     answer,
     next,
@@ -526,5 +674,11 @@ export function useLessonSession(options: {
     stageEvent,
     retryCompletion,
     dismissBreakNudge: () => setBreakNudge(false),
+    beginExplainer,
+    completeExplainer,
+    skipExplainer,
+    replayExplainer,
+    closeExplainer,
+    logExplainerEvent,
   };
 }

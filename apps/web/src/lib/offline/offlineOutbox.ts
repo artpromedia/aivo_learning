@@ -38,7 +38,11 @@ export type OutboxKind =
   // them idempotently in either order, so a queued start is NEVER removed
   // just because its response was lost (unlike the v1 pair-cancel).
   | "focus.start"
-  | "focus.terminal";
+  | "focus.terminal"
+  // Personalized Lesson Explainer engagement events (ADR 0017) — best-effort
+  // by contract; the durable queue only makes the best effort durable. The
+  // server is idempotent on (sessionId, clientEventId), so replays are safe.
+  | "explainer.event";
 export type OutboxMethod = "POST" | "PUT" | "PATCH";
 
 export interface OutboxOperation {
@@ -241,6 +245,31 @@ export function queueLessonShellCompletion(
     endpoint: `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/complete`,
     method: "POST",
     body: {},
+  });
+}
+
+/**
+ * Queue one explainer engagement event (ADR 0017) for a later flush. The
+ * clientEventId doubles as the idempotency key on both sides: the outbox
+ * de-dupes locally and the server's partial unique index de-dupes durably,
+ * so a flush racing a live retry stores exactly one row.
+ */
+export function queueExplainerEvent(
+  outbox: OfflineOutbox,
+  sessionId: string,
+  body: {
+    eventType: string;
+    explainerId: string;
+    payload: Record<string, unknown>;
+    clientEventId: string;
+  },
+): Promise<OutboxOperation> {
+  return outbox.enqueue({
+    id: `explainer-event:${sessionId}:${body.clientEventId}`,
+    kind: "explainer.event",
+    endpoint: `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/explainer/events`,
+    method: "POST",
+    body,
   });
 }
 

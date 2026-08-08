@@ -382,6 +382,20 @@ export const NATIVE_TOKENS = {
     purple600: "#9333EA",
     purple950: "#4A044E",
   },
+  explainer: {
+    fieldFrom: "#241F38",
+    fieldTo: "#1E1B2E",
+    controlBar: "#14111F",
+    controlOutline: "#4C4368",
+    textMuted: "#8B80AB",
+    accent: "#A78BFA",
+    accentText: "#C4B5FD",
+    accentSecondary: "#67E8F9",
+    captionScrim: "rgba(10, 8, 20, 0.88)",
+    captionText: "#FFFFFF",
+    hcScrim: "#000000",
+    hcText: "#FFFFFF",
+  },
 } as const;
 
 /** Every :root custom property with its literal value — used by the parity tests
@@ -621,6 +635,18 @@ export const WEB_VARS: Readonly<Record<string, string>> = {
   "--focus-ring-offset": "2px",
   "--focus-ring-color": "#7C3AED",
   "--mask-stencil": "#000000",
+  "--explainer-field-from": "#241F38",
+  "--explainer-field-to": "#1E1B2E",
+  "--explainer-control-bar": "#14111F",
+  "--explainer-control-outline": "#4C4368",
+  "--explainer-text-muted": "#8B80AB",
+  "--explainer-accent": "#A78BFA",
+  "--explainer-accent-text": "#C4B5FD",
+  "--explainer-accent-secondary": "#67E8F9",
+  "--explainer-caption-scrim": "rgba(10, 8, 20, 0.88)",
+  "--explainer-caption-text": "#FFFFFF",
+  "--explainer-hc-scrim": "#000000",
+  "--explainer-hc-text": "#FFFFFF",
 };
 
 /** The admin namespace with every reference resolved to a literal, for the two
