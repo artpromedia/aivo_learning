@@ -10,6 +10,7 @@
  */
 import type {
   AnswerResponse,
+  LessonExplainerDescriptor,
   PrepareLessonResponse,
   SessionSummary,
   ShellEventType,
@@ -138,6 +139,35 @@ export function sendLessonShellEvent(
 // (listLessonShellTutors is declared above with the canonical
 // @aivo/lesson-shell TutorShellDefinition type — both remediation lines
 // added this endpoint wrapper; one copy survives the merge.)
+
+// ---- Personalized Lesson Explainer (ADR 0017) ------------------------------
+// Engagement-only transport: nothing here can reach the step machine or the
+// scoring ladder. The local in-process runtime does not serve explainers in
+// v1 (the self-contained topology prepares without a descriptor), so these
+// target the learning-svc route only — a failure is handled by the caller's
+// durable outbox, never by fabricating success.
+
+export interface ExplainerEventBody {
+  eventType: string;
+  explainerId: string;
+  payload: Record<string, unknown>;
+  clientEventId: string;
+}
+
+export function sendLessonShellExplainerEvent(
+  sessionId: string,
+  input: ExplainerEventBody,
+): Promise<Result<{ accepted: boolean; duplicate: boolean; playback: LessonExplainerDescriptor["playback"] }>> {
+  const id = encodeURIComponent(sessionId);
+  return jsonCall(`/api/bff/learning/api/learning/lesson-shell/${id}/explainer/events`, input);
+}
+
+export function getLessonShellExplainer(
+  sessionId: string,
+): Promise<Result<{ explainer: LessonExplainerDescriptor | null }>> {
+  const id = encodeURIComponent(sessionId);
+  return jsonCall(`/api/bff/learning/api/learning/lesson-shell/${id}/explainer`);
+}
 
 export function pauseLessonShellSession(sessionId: string): Promise<Result<{ accepted: boolean; resumableUntil?: string }>> {
   const id = encodeURIComponent(sessionId);

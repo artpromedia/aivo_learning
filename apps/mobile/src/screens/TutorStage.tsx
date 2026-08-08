@@ -10,7 +10,8 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
-import { queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
+import { queueExplainerEvent, queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
+import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
@@ -68,6 +69,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     mode: sessionMode,
     enabled: Boolean(learnerId),
     speak,
+    // Explainer engagement events (ADR 0017): surface label + the durable
+    // outbox fallback, so a dropped POST replays idempotently on flush.
+    explainerSurface: tablet ? "tablet" : "phone",
+    queueExplainerEvent: (sessionId, body) =>
+      queueExplainerEvent(outbox, sessionId, body).then(() => flushOutbox()),
   });
 
   React.useEffect(() => () => stopSpeaking(), []);
@@ -226,6 +232,24 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   } else if (session.onBreak) {
     body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} />;
   } else if (session.step && session.lesson && session.tutor) {
+    // Pre-lesson explainer (ADR 0017): mounts inside the welcome step only.
+    // Descriptor absent (flag off) ⇒ slot null ⇒ the card is unchanged.
+    const explainerSlot =
+      session.step.kind === "welcome" && session.explainer && session.explainerView !== "hidden" ? (
+        <ExplainerCardNative
+          explainer={session.explainer}
+          view={session.explainerView}
+          tutor={session.tutor}
+          largeText={Boolean(session.renderProfile?.largeText)}
+          reducedMotion={false}
+          tablet={tablet}
+          onBegin={session.beginExplainer}
+          onComplete={session.completeExplainer}
+          onSkip={session.skipExplainer}
+          onReplay={session.replayExplainer}
+          onEvent={session.logExplainerEvent}
+        />
+      ) : null;
     const activity = (
       <StepActivity
         key={session.step.id}
@@ -239,6 +263,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onNext={session.next}
         onExit={exitAndSave}
         onVoiceUnsupported={session.voiceFallback}
+        explainerSlot={explainerSlot}
       />
     );
     const feedback = (

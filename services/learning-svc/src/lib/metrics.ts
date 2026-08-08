@@ -92,3 +92,53 @@ export function recordLessonGenerationLatency(startedAtMs: number): void {
     lessonGenerationLatencySeconds.record(seconds);
   }
 }
+
+// ---------------------------------------------------------------------------
+// Personalized Lesson Explainer (ADR 0017). Privacy-safe by construction:
+// labels are closed unions (outcome, typed reason, event type, surface) and
+// the fixed tutor catalogue — never learner/session/tenant identity.
+// ---------------------------------------------------------------------------
+
+/** One explainer serve decision at prepare (ready / retired_cell). */
+export const lessonExplainerServesTotal = createCounter("lesson_explainer_serves_total", [
+  "outcome",
+  "tutor",
+  "cache",
+]);
+
+/** One typed composition failure (descriptor absent; lesson unaffected). */
+export const lessonExplainerComposeFailuresTotal = createCounter(
+  "lesson_explainer_compose_failures_total",
+  ["reason"],
+);
+
+/** One accepted engagement event, by type and surface. */
+export const lessonExplainerPlaybackTotal = createCounter("lesson_explainer_playback_total", [
+  "event",
+  "surface",
+]);
+
+export function recordExplainerServe(args: {
+  outcome: "ready" | "retired_cell";
+  tutorSlug: string;
+  cacheHit: boolean;
+}): void {
+  lessonExplainerServesTotal.increment(1, {
+    outcome: args.outcome,
+    tutor: args.tutorSlug,
+    cache: args.cacheHit ? "hit" : "miss",
+  });
+}
+
+export function recordExplainerComposeFailure(reason: string): void {
+  lessonExplainerComposeFailuresTotal.increment(1, { reason });
+}
+
+const KNOWN_EXPLAINER_SURFACES: ReadonlySet<string> = new Set(["web", "phone", "tablet", "pad"]);
+
+export function recordExplainerPlayback(args: { eventType: string; surface: string }): void {
+  lessonExplainerPlaybackTotal.increment(1, {
+    event: args.eventType,
+    surface: KNOWN_EXPLAINER_SURFACES.has(args.surface) ? args.surface : "web",
+  });
+}

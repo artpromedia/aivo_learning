@@ -236,6 +236,18 @@
   --focus-ring-offset: 2px;
   --focus-ring-color: var(--aivo-primary);
   --mask-stencil: #000000;
+  --explainer-field-from: #241F38;
+  --explainer-field-to: #1E1B2E;
+  --explainer-control-bar: #14111F;
+  --explainer-control-outline: #4C4368;
+  --explainer-text-muted: #8B80AB;
+  --explainer-accent: #A78BFA;
+  --explainer-accent-text: #C4B5FD;
+  --explainer-accent-secondary: #67E8F9;
+  --explainer-caption-scrim: rgba(10, 8, 20, 0.88);
+  --explainer-caption-text: #FFFFFF;
+  --explainer-hc-scrim: #000000;
+  --explainer-hc-text: #FFFFFF;
 }
 
 :root[lang="zh"] {

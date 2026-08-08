@@ -43,6 +43,7 @@ import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonChip } from "./WhyLessonChip";
 import { WhyThisChip } from "./WhyThisChip";
 import { FOCUS_RING, ringStyle, stepPromptText, stepReadAloudText, tutorOrFallback } from "./identity";
+import { ExplainerCard } from "./explainer/ExplainerCard";
 
 export interface LessonShellClientProps {
   learnerId: string;
@@ -310,6 +311,28 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     </div>
   ) : null;
 
+  // Pre-lesson explainer (ADR 0017): mounts inside the welcome step only,
+  // between the welcome content and the Start-lesson actions (design §4).
+  // Descriptor absent (flag off) ⇒ slot null ⇒ the ready stage renders
+  // byte-identical to a build without the feature.
+  const explainerSlot =
+    step.kind === "welcome" && view.explainer && view.explainerView !== "hidden" ? (
+      <ExplainerCard
+        explainer={view.explainer}
+        view={view.explainerView}
+        tutor={tutor}
+        largeText={largeText}
+        // OS setting ∪ approved pref; the OS signal is read inside the
+        // player (matchMedia) and wins even when the pref is unset.
+        reducedMotionPreferred={!!a11yProfile?.reducedMotion}
+        onBegin={view.beginExplainer}
+        onComplete={view.completeExplainer}
+        onSkip={view.skipExplainer}
+        onReplay={view.replayExplainer}
+        onEvent={view.logExplainerEvent}
+      />
+    ) : null;
+
   const canvas = (
     <div className="rounded-[28px] border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
       <div className="flex flex-wrap items-center gap-2">
@@ -365,6 +388,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           soundCue={sound.cue}
           speak={(text) => view.readAloud(text)}
           onLearnerEvent={view.stageEvent}
+          explainerSlot={explainerSlot}
         />
       </div>
 

@@ -84,3 +84,7 @@ data:
   AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_FOCUS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS: "false"
+  # ── Personalized Lesson Explainer (ADR 0017) — mirrors enterprise flags ──
+  # OFF: the prepare response carries no explainer descriptor and the ready
+  # stage renders exactly as before. Kill: AIVO_KILL_LESSON_EXPLAINERS=1.
+  AIVO_FEATURE_LESSON_EXPLAINERS: "false"

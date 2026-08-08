@@ -43,6 +43,8 @@ export interface StepActivityProps {
   speak?: (text: string) => void;
   /** LearnerEvent stream sink (Session 4). */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
+  explainerSlot?: React.ReactNode;
 }
 
 /**
@@ -67,6 +69,7 @@ export function StepActivity({
   soundCue,
   speak,
   onLearnerEvent,
+  explainerSlot,
 }: StepActivityProps) {
   const largeText = !!renderProfile?.largeText;
 
@@ -83,6 +86,7 @@ export function StepActivity({
             void onAnswer({ acknowledged: true }, "tap").then(() => onNext());
           }}
           onNotToday={onExit}
+          explainerSlot={explainerSlot}
         />
       );
     case "teach":

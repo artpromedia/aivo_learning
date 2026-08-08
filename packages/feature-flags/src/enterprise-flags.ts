@@ -59,6 +59,9 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   classroomSyncSubmissions: "AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS",
   classroomSyncFocus: "AIVO_FEATURE_CLASSROOM_SYNC_FOCUS",
   classroomSyncNotifications: "AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS",
+  // Personalized Lesson Explainer (ADR 0017): the optional ~90s pre-lesson
+  // preview. Kill switch AIVO_KILL_LESSON_EXPLAINERS derives automatically.
+  personalizedLessonExplainers: "AIVO_FEATURE_LESSON_EXPLAINERS",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -216,6 +219,11 @@ export function resolveEnterpriseFlags(
     classroomSyncNotifications: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.classroomSyncNotifications,
+      false,
+    ),
+    personalizedLessonExplainers: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.personalizedLessonExplainers,
       false,
     ),
   };
@@ -600,6 +608,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Enables Google Classroom Cloud Pub/Sub change-feed registrations and the push endpoint. OFF → polling reconciliation only (the reliability fallback that always stays on).",
     surface: "integrations",
     riskBand: "medium",
+    defaultValue: false,
+  },
+  personalizedLessonExplainers: {
+    key: "personalizedLessonExplainers",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.personalizedLessonExplainers,
+    label: "Personalized Lesson Explainers",
+    description:
+      "Optional ~90-second pre-lesson preview composed from the validated lesson script (ADR 0017). OFF → the prepare response carries no explainer descriptor and the ready stage renders exactly as before; never blocks lesson access, never affects mastery. Kill switch: AIVO_KILL_LESSON_EXPLAINERS.",
+    surface: "ux",
+    riskBand: "low",
     defaultValue: false,
   },
 };

@@ -31,6 +31,13 @@ export const C = T.color;
  */
 export const ART = T.illustration;
 
+/**
+ * Personalized Lesson Explainer stage palette (ADR 0017, design §30):
+ * the dark-on-purpose playback field. Tutor accents come from the session's
+ * TutorShellIdentity at runtime; these are the structural stage colours.
+ */
+export const EXPLAINER = T.explainer;
+
 /** Brand gradients. */
 export const GRADIENT = T.gradient.brand;
 export const GRADIENT_CTA = T.gradient.cta;

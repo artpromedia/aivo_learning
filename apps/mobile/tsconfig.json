@@ -27,6 +27,9 @@
       "@aivo/lesson-shell": [
         "../../packages/lesson-shell/src/index"
       ],
+      "@aivo/lesson-media": [
+        "../../packages/lesson-media/src/index"
+      ],
       "@aivo/content-pack/*": [
         "../../packages/content-pack/src/*"
       ],

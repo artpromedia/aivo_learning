@@ -12,6 +12,7 @@
 import { z } from "zod";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
+import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
 
 // ---------------------------------------------------------------------------
 // Lesson script schema (specs/03 §1)
@@ -386,6 +387,14 @@ export interface PrepareLessonResponse {
   generationMode?: string;
   /** Present iff contentSource = authored_fallback — the typed reason, never silent. */
   fallbackReason?: string;
+  /**
+   * Optional pre-lesson explainer (ADR 0017; design handoff
+   * `design_handoff_lesson_explainer`). Absent = feature off or
+   * disabled_by_policy — the ready stage renders byte-identical to a build
+   * without the feature. NOT a Step: the durable machine, scoring ladder,
+   * mastery, stars and confidence are structurally unreachable from it.
+   */
+  explainer?: LessonExplainerDescriptor;
 }
 
 export const ANSWER_RESULTS = ["correct", "incorrect", "support", "accepted"] as const;

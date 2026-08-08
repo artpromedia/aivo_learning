@@ -14,10 +14,16 @@ export interface WelcomeCardProps {
   busy: boolean;
   onStart: () => void;
   onNotToday: () => void;
+  /**
+   * Pre-lesson explainer surface (ADR 0017), mounted between the welcome
+   * content and the actions (design §4 order). Absent = feature off — the
+   * card renders exactly as before.
+   */
+  explainerSlot?: React.ReactNode;
 }
 
 /** "Lesson ready" welcome: objective, prior knowledge, goal and the why. */
-export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNotToday }: WelcomeCardProps) {
+export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNotToday, explainerSlot }: WelcomeCardProps) {
   const t = useTranslations("learner.lesson");
   return (
     <section className="space-y-4">
@@ -59,6 +65,8 @@ export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNot
           {renderProfile.brainLine}
         </p>
       )}
+
+      {explainerSlot}
 
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <button

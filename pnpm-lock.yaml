@@ -201,6 +201,9 @@ importers:
       '@aivo/identity-display':
         specifier: workspace:*
         version: link:../../packages/identity-display
+      '@aivo/lesson-media':
+        specifier: workspace:*
+        version: link:../../packages/lesson-media
       '@aivo/lesson-shell':
         specifier: workspace:*
         version: link:../../packages/lesson-shell
@@ -645,6 +648,22 @@ importers:
         specifier: ^4.1.8
         version: 4.1.9(@types/node@22.19.21)(@vitest/coverage-v8@4.1.9)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.5(@types/node@22.19.21)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
 
+  packages/lesson-media:
+    dependencies:
+      zod:
+        specifier: ^3.24.1
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.19.21
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.19.21)(jsdom@29.1.1(@noble/hashes@2.2.0))(terser@5.48.0)
+
   packages/lesson-shell:
     dependencies:
       '@aivo/billing-entitlements':
@@ -653,6 +672,9 @@ importers:
       '@aivo/content-pack':
         specifier: workspace:*
         version: link:../content-pack
+      '@aivo/lesson-media':
+        specifier: workspace:*
+        version: link:../lesson-media
       zod:
         specifier: ^3.24.1
         version: 3.25.76
@@ -1823,6 +1845,12 @@ importers:
       '@aivo/events':
         specifier: workspace:*
         version: link:../../packages/events
+      '@aivo/feature-flags':
+        specifier: workspace:*
+        version: link:../../packages/feature-flags
+      '@aivo/lesson-media':
+        specifier: workspace:*
+        version: link:../../packages/lesson-media
       '@aivo/lesson-shell':
         specifier: workspace:*
         version: link:../../packages/lesson-shell

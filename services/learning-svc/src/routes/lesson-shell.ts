@@ -93,6 +93,13 @@ import {
   type LessonGenerationFailureReason,
 } from "../services/lesson-script-generator.js";
 import { recordAuthoredFallback, recordLessonServe } from "../lib/metrics.js";
+import {
+  ensureExplainerForSession,
+  getExplainerForSession,
+  lessonExplainersEnabled,
+  recordExplainerEvent,
+} from "../services/lesson-explainer.js";
+import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
 import { lessonScriptMode, type LessonScriptMode } from "../services/lesson-script-mode.js";
 import { pickNextSkill } from "../services/skill-sequencer.js";
 import {
@@ -459,12 +466,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           sessionId: row.id, tenantId, learnerId, tutorSlug,
           eventType: "lesson_resumed", payload: { stepIndex: resumed.state.stepIndex },
         });
+        // Resumed sessions keep their explainer reachable (watch-again /
+        // I'm-stuck support) but the client never re-offers a settled gate —
+        // the server ledger inside the descriptor carries that state.
+        let resumedExplainer: LessonExplainerDescriptor | null = null;
+        if (lessonExplainersEnabled()) {
+          try {
+            resumedExplainer = await getExplainerForSession(db, {
+              lessonSessionId: row.id,
+              visualsFirst: Boolean(resumed.renderProfile?.visualsFirst),
+            });
+          } catch (err) {
+            request.log.warn({ event: "lesson_explainer.resume_fetch_failed", err: String(err) }, "explainer fetch failed on resume (non-fatal)");
+          }
+        }
         return state("ready", {
           sessionId: row.id,
           lesson: resumed.lesson,
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
+          ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
         });
       }
       // Fall through to fresh prepare when the resume target evaporated.
@@ -950,6 +972,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    // ---- Personalized Lesson Explainer (ADR 0017): best-effort, additive.
+    // Composed from the EXACT served lesson + the learner-safe render
+    // profile; any failure attaches nothing and the lesson serves as
+    // before. Never a step, never blocking, never mastery-coupled.
+    let explainer: LessonExplainerDescriptor | null = null;
+    if (lessonExplainersEnabled()) {
+      try {
+        explainer = await ensureExplainerForSession(db, {
+          tenantId,
+          lessonSessionId: session.id,
+          lesson: composed.lesson,
+          lessonTemplateId: composed.templateId,
+          lessonVersion: composed.lessonVersion,
+          lessonContentHash: contentHash ?? `unhashed:${composed.templateId}`,
+          renderProfile: adaptation.renderProfile,
+          pacing: adaptation.pacing,
+          locale: "en",
+          tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
+          log: request.log,
+        });
+      } catch (err) {
+        request.log.warn({ event: "lesson_explainer.ensure_failed", err: String(err) }, "explainer ensure failed (non-fatal; lesson serves without a preview)");
+      }
+    }
+
     return state("ready", {
       sessionId: session.id,
       lesson: composed.lesson,
@@ -963,6 +1010,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       contentSource: provenance.contentSource,
       generationMode: provenance.generationMode,
       ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
+      ...(explainer ? { explainer } : {}),
     });
   });
 
@@ -1201,6 +1249,79 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       eventType: "lesson_abandoned", payload: {},
     });
     return { accepted: true };
+  });
+
+  // ---- Personalized Lesson Explainer (ADR 0017) -----------------------------
+  // Engagement-only surfaces: nothing here can reach the step machine,
+  // scoring ladder, mastery, stars or confidence — the explainer is not a
+  // Step and these routes only read/write the explainer's own tables.
+  app.get("/api/learning/lesson-shell/:sessionId/explainer", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "getLessonShellExplainer",
+      summary: "Fetch the session's pre-lesson explainer descriptor (absent = feature off)",
+      response: { 200: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    if (!lessonExplainersEnabled()) return { explainer: null };
+    const shellData = shellOf(row);
+    try {
+      const explainer = await getExplainerForSession(db, {
+        lessonSessionId: sessionId,
+        visualsFirst: Boolean(shellData?.renderProfile?.visualsFirst),
+      });
+      return { explainer };
+    } catch (err) {
+      request.log.warn({ event: "lesson_explainer.fetch_failed", err: String(err) }, "explainer fetch failed (non-fatal)");
+      return { explainer: null };
+    }
+  });
+
+  app.post("/api/learning/lesson-shell/:sessionId/explainer/events", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "recordLessonShellExplainerEvent",
+      summary: "Append one idempotent explainer engagement event (never learning evidence)",
+      body: LOOSE,
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const parsed = explainerEventRequestSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.code(400).send({ error: "invalid_explainer_event", issues: parsed.error.issues });
+    }
+    const body = parsed.data;
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+
+    const payload = body.payload as Record<string, unknown>;
+    const positionBucket = typeof payload.positionBucket === "number" ? payload.positionBucket : null;
+    const result = await recordExplainerEvent(db, {
+      lessonSessionId: sessionId,
+      tenantId: access.tenantId,
+      learnerId: row.learnerId,
+      explainerId: body.explainerId,
+      eventType: body.eventType,
+      payload,
+      clientEventId: body.clientEventId,
+      positionMs: positionBucket != null ? positionBucket * 1000 : null,
+      surface: typeof payload.surface === "string" ? payload.surface : null,
+      log: request.log,
+    });
+    if (!result) {
+      // No assignment, or the event references an asset not assigned to
+      // this session — reject rather than silently re-point.
+      return reply.code(409).send({ error: "explainer_not_assigned" });
+    }
+    return { accepted: result.accepted, duplicate: result.duplicate, playback: result.playback };
   });
 
   // ---- Complete ---------------------------------------------------------------

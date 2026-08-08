@@ -101,3 +101,4 @@ export * from "./export-jobs.js";
 export * from "./operation-receipts.js";
 export * from "./account-deletion.js";
 export * from "./classroom-sync.js";
+export * from "./lesson-explainer.js";

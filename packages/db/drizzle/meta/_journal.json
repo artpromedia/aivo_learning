@@ -1373,6 +1373,13 @@
    "when": 1786156028000,
    "tag": "0195_baseline_policy_exceptions",
    "breakpoints": true
+  },
+  {
+   "idx": 194,
+   "version": "7",
+   "when": 1786156088000,
+   "tag": "0196_lesson_explainers",
+   "breakpoints": true
   }
  ]
 }
