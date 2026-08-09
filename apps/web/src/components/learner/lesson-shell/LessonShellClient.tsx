@@ -174,6 +174,18 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     view.openChat(true);
   };
 
+  // Offline continuity (design §3): offline is NOT a gate. The banner sits on
+  // top of the shell while navigator.onLine is false; the saved lesson keeps
+  // playing and telemetry queues durably (flushed on reconnect by the hook).
+  const offlineBanner = !view.online ? (
+    <div
+      role="status"
+      className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-[14px] font-extrabold text-amber-800"
+    >
+      {t("offlineBanner")}
+    </div>
+  ) : null;
+
   // ---------------------------------------------------------------- states
   if (view.status === "loading") {
     return (
@@ -253,16 +265,20 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   }
 
   if (view.status === "completeError") {
-    // The completion write failed — be honest instead of celebrating.
+    // The completion write failed — be honest instead of celebrating. Offline,
+    // the banner explains why; the hook retries on its own when we're back.
     return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <ErrorState
-          title={t("completeErrorTitle")}
-          body={t("completeErrorBody")}
-          onRetry={view.retryCompletion}
-          retryLabel={t("tryAgain")}
-        />
-      </div>
+      <>
+        {offlineBanner}
+        <div className="mx-auto max-w-md px-4 py-16">
+          <ErrorState
+            title={t("completeErrorTitle")}
+            body={t("completeErrorBody")}
+            onRetry={view.retryCompletion}
+            retryLabel={t("tryAgain")}
+          />
+        </div>
+      </>
     );
   }
 
@@ -470,6 +486,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           : `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
       }}
     >
+      {offlineBanner}
       <LessonHeader
         tutor={tutor}
         lessonTitle={lesson.title}

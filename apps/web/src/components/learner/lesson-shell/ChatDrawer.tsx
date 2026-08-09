@@ -64,7 +64,9 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
       const result = await api.tutorTurn(learnerId, {
         tutorId: tutorSlug,
         signal: "explain",
-        context: { sessionId, stepId, prompt: stepPrompt, message: text },
+        // `mode` rides along so the server's deterministic homework guardrail
+        // still applies when no durable session is attached.
+        context: { sessionId, stepId, prompt: stepPrompt, message: text, mode },
       });
       const reply = result.status === "success" && result.data?.utterance ? result.data.utterance : t("chatError");
       setMessages((prev) => [...prev, { role: "tutor", text: reply }]);

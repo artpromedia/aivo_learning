@@ -3400,6 +3400,7 @@
       "completeSaving": "Saving your lesson…",
       "completeErrorTitle": "We couldn't save your lesson",
       "completeErrorBody": "Your answers are safe on this screen. Try saving again in a moment.",
+      "offlineBanner": "📡 No internet — your saved lesson still works. I'll save everything when we're back.",
       "resumeTitle": "Welcome back! Want to keep going?",
       "resumeBody": "You were on step {step} of {lesson}. Your stars are safe.",
       "resumeKeepGoing": "Keep going",

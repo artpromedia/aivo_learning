@@ -25,10 +25,13 @@ import type {
 import {
   answerLessonShellStep,
   completeLessonShellSession,
+  flushLessonShellEventOutbox,
   listLessonShellTutors,
   pauseLessonShellSession,
   prepareLessonShell,
+  queueLessonShellExplainerEvent,
   sendLessonShellEvent,
+  sendLessonShellEventDurable,
   sendLessonShellExplainerEvent,
   type ExplainerEventBody,
 } from "@/lib/api/lesson-shell";
@@ -101,6 +104,12 @@ export interface LessonSessionView {
   summary: SessionSummary | null;
   /** breakReminders flag: nudge after this many steps without a break. */
   breakNudge: boolean;
+  /**
+   * navigator.onLine mirror (design §3: offline is NOT a gate). False renders
+   * the offline banner; nothing else is gated on it — the saved lesson keeps
+   * playing while telemetry queues durably and flushes on reconnect.
+   */
+  online: boolean;
   error: string | null;
   /** Pre-lesson explainer descriptor (ADR 0017). Null = feature off. */
   explainer: LessonExplainerDescriptor | null;
@@ -221,6 +230,9 @@ export function useLessonSession(options: {
   const [resume, setResume] = React.useState<LessonSessionView["resume"]>(null);
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
   const [breakNudge, setBreakNudge] = React.useState(false);
+  // Starts true (matches the server-rendered markup); the connectivity effect
+  // corrects it from navigator.onLine right after hydration.
+  const [online, setOnline] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [explainer, setExplainer] = React.useState<LessonExplainerDescriptor | null>(null);
   const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
@@ -364,6 +376,41 @@ export function useLessonSession(options: {
     }
   }, []);
 
+  // ---- Offline continuity (design §3: offline is NOT a gate) --------------
+  // Mirror navigator.onLine for the banner, flush the durable event outbox on
+  // reconnect and on a slow interval (leftovers from earlier visits included),
+  // and re-run a completion that failed offline the moment we're back — the
+  // honest completeError screen stays up until the server truly confirms.
+  const statusRef = React.useRef(status);
+  statusRef.current = status;
+  const sessionIdRef = React.useRef(sessionId);
+  sessionIdRef.current = sessionId;
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    setOnline(navigator.onLine !== false);
+    const flushTick = () => {
+      if (navigator.onLine === false) return;
+      void flushLessonShellEventOutbox();
+    };
+    const handleOnline = () => {
+      setOnline(true);
+      flushTick();
+      if (statusRef.current === "completeError" && sessionIdRef.current) {
+        void finishLesson(sessionIdRef.current);
+      }
+    };
+    const handleOffline = () => setOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    const interval = window.setInterval(flushTick, 30_000);
+    flushTick();
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+      window.clearInterval(interval);
+    };
+  }, [finishLesson]);
+
   const advanceTo = React.useCallback((nextIndex: number | null, completed: boolean) => {
     setPhase("idle");
     setFeedback(null);
@@ -398,7 +445,14 @@ export function useLessonSession(options: {
           clientEventId: eid(),
         });
         if (result.status !== "success" || !result.data) {
-          setError(result.error?.message ?? "That didn't save — try again.");
+          // Answers are never silently queued — the verdict drives the UI, so
+          // the learner keeps their response on screen and simply retries.
+          // A raw transport message ("Network error") is not kid-facing copy.
+          setError(
+            result.error?.code === "NETWORK"
+              ? "That didn't save — try again."
+              : result.error?.message ?? "That didn't save — try again.",
+          );
           return;
         }
         const verdict: AnswerResponse = result.data;
@@ -443,6 +497,11 @@ export function useLessonSession(options: {
 
   const stuck = React.useCallback(async () => {
     if (!sessionId || !step) return;
+    // Deliberately LIVE (not durable-queued): the server's response carries
+    // the next support rung the learner sees right now. Replaying a queued
+    // hint_requested later would advance the server ladder invisibly and
+    // charge hints nobody saw. Offline, the tap simply does nothing and the
+    // banner explains why.
     const result = await sendLessonShellEvent(sessionId, {
       eventType: "hint_requested",
       stepId: step.id,
@@ -462,7 +521,7 @@ export function useLessonSession(options: {
     if (!step) return;
     if (step.anotherWay) setAnotherWayText(step.anotherWay);
     if (sessionId) {
-      void sendLessonShellEvent(sessionId, {
+      void sendLessonShellEventDurable(sessionId, {
         eventType: "another_way_requested",
         stepId: step.id,
         clientEventId: eid(),
@@ -474,7 +533,7 @@ export function useLessonSession(options: {
     (text: string) => {
       speak?.(text);
       if (sessionId) {
-        void sendLessonShellEvent(sessionId, {
+        void sendLessonShellEventDurable(sessionId, {
           eventType: "read_aloud_requested",
           stepId: step?.id,
           clientEventId: eid(),
@@ -490,14 +549,14 @@ export function useLessonSession(options: {
     setBreaks((b) => b + 1);
     stepsSinceBreakRef.current = 0;
     if (sessionId) {
-      await sendLessonShellEvent(sessionId, { eventType: "break_started", stepId: step?.id, clientEventId: eid() });
+      await sendLessonShellEventDurable(sessionId, { eventType: "break_started", stepId: step?.id, clientEventId: eid() });
     }
   }, [sessionId, step?.id]);
 
   const endBreak = React.useCallback(async () => {
     setOnBreak(false);
     if (sessionId) {
-      await sendLessonShellEvent(sessionId, { eventType: "break_ended", stepId: step?.id, clientEventId: eid() });
+      await sendLessonShellEventDurable(sessionId, { eventType: "break_ended", stepId: step?.id, clientEventId: eid() });
     }
   }, [sessionId, step?.id]);
 
@@ -508,7 +567,7 @@ export function useLessonSession(options: {
   const logChat = React.useCallback(
     (message: string) => {
       if (!sessionId) return;
-      void sendLessonShellEvent(sessionId, {
+      void sendLessonShellEventDurable(sessionId, {
         eventType: "chat_message",
         stepId: step?.id,
         payload: { length: message.length },
@@ -520,7 +579,7 @@ export function useLessonSession(options: {
 
   const voiceFallback = React.useCallback(() => {
     if (!sessionId) return;
-    void sendLessonShellEvent(sessionId, {
+    void sendLessonShellEventDurable(sessionId, {
       eventType: "voice_fallback_used",
       stepId: step?.id,
       clientEventId: eid(),
@@ -531,7 +590,7 @@ export function useLessonSession(options: {
   const stageEvent = React.useCallback(
     (type: string, payload: Record<string, string | number | boolean>) => {
       if (!sessionId) return;
-      void sendLessonShellEvent(sessionId, {
+      void sendLessonShellEventDurable(sessionId, {
         eventType: type as never,
         stepId: step?.id,
         payload,
@@ -544,7 +603,8 @@ export function useLessonSession(options: {
   // ---- Explainer slice (ADR 0017) -----------------------------------------
   // Events are engagement-only, idempotent on clientEventId, and can never
   // fail the learner: a failed POST hands the event to the durable outbox
-  // (when wired) and the UI proceeds — with no fake server confirmation.
+  // (the injected one when wired — mobile's SecureStore queue — else the web
+  // localStorage outbox) and the UI proceeds, with no fake server confirmation.
   const explainerRef = React.useRef(explainer);
   explainerRef.current = explainer;
   const sendExplainerEventSafe = React.useCallback(
@@ -557,17 +617,23 @@ export function useLessonSession(options: {
         payload: { ...payload, surface: explainerSurface },
         clientEventId: eid(),
       };
+      const handOff = () => {
+        if (queueExplainerEvent) void queueExplainerEvent(sessionId, body).catch(() => {});
+        else queueLessonShellExplainerEvent(sessionId, body);
+      };
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        handOff();
+        return;
+      }
       void sendLessonShellExplainerEvent(sessionId, body).then(
         (result) => {
           if (result.status === "success" && result.data?.playback) {
             setExplainer((prev) => (prev ? { ...prev, playback: result.data!.playback } : prev));
-          } else if (queueExplainerEvent) {
-            void queueExplainerEvent(sessionId, body).catch(() => {});
+          } else {
+            handOff();
           }
         },
-        () => {
-          if (queueExplainerEvent) void queueExplainerEvent(sessionId, body).catch(() => {});
-        },
+        () => handOff(),
       );
     },
     [explainerSurface, queueExplainerEvent, sessionId],
@@ -656,6 +722,7 @@ export function useLessonSession(options: {
     resume,
     summary,
     breakNudge,
+    online,
     error,
     explainer,
     explainerView,

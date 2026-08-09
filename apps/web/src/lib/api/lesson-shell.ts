@@ -117,15 +117,25 @@ export function answerLessonShellStep(
   );
 }
 
+export interface ShellEventInput {
+  eventType: ShellEventType;
+  stepId?: string;
+  payload?: Record<string, unknown>;
+  clientEventId: string;
+}
+
+export interface ShellEventResult {
+  accepted: boolean;
+  support: { kind: string; text: string } | null;
+  shellState?: Record<string, unknown>;
+  /** True when the event went to the durable offline outbox, not the server. */
+  queued?: boolean;
+}
+
 export function sendLessonShellEvent(
   sessionId: string,
-  input: {
-    eventType: ShellEventType;
-    stepId?: string;
-    payload?: Record<string, unknown>;
-    clientEventId: string;
-  },
-): Promise<Result<{ accepted: boolean; support: { kind: string; text: string } | null; shellState?: Record<string, unknown> }>> {
+  input: ShellEventInput,
+): Promise<Result<ShellEventResult>> {
   const id = encodeURIComponent(sessionId);
   return dual(`/api/learning/lesson-shell/${id}/event`, `/api/lesson-shell/${id}/event`, input);
 }
@@ -167,6 +177,140 @@ export function getLessonShellExplainer(
 ): Promise<Result<{ explainer: LessonExplainerDescriptor | null }>> {
   const id = encodeURIComponent(sessionId);
   return dual(`/api/learning/lesson-shell/${id}/explainer`, `/api/lesson-shell/${id}/explainer`);
+}
+
+// ---- Offline shell-event outbox (design handoff README §3) -----------------
+// "offline is NOT a gate": the saved lesson keeps playing, and fire-and-forget
+// telemetry (shell events + explainer engagement) queues durably in
+// localStorage when the device is offline or the POST dies on the network,
+// then flushes on reconnect. Entries are keyed sessionId+clientEventId — the
+// same key the server dedupes on — so a flush racing a live retry stores
+// exactly one row. Interactive calls whose RESPONSE drives the UI (prepare,
+// answer, the hint ladder, complete) are never queued here; they keep their
+// honest error/retry paths in useLessonSession.
+
+type QueuedShellOp =
+  | { id: string; kind: "event"; sessionId: string; body: ShellEventInput; queuedAt: number; attempts: number }
+  | { id: string; kind: "explainer"; sessionId: string; body: ExplainerEventBody; queuedAt: number; attempts: number };
+
+const SHELL_OUTBOX_KEY = "aivo.lesson-shell.event-outbox.v1";
+/** Telemetry cap — beyond it the OLDEST events drop (never the lesson). */
+const SHELL_OUTBOX_MAX = 200;
+/** Non-network rejections retry this many flushes, then drop (poison guard). */
+const SHELL_OUTBOX_MAX_ATTEMPTS = 5;
+
+function readShellOutbox(): QueuedShellOp[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(SHELL_OUTBOX_KEY) ?? "[]");
+    return Array.isArray(parsed) ? (parsed as QueuedShellOp[]) : [];
+  } catch {
+    return []; // corrupt/blocked storage degrades to best-effort — never throws
+  }
+}
+
+function writeShellOutbox(queue: QueuedShellOp[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(SHELL_OUTBOX_KEY, JSON.stringify(queue.slice(-SHELL_OUTBOX_MAX)));
+  } catch {
+    // Quota/blocked — the event stays best-effort; a lesson never crashes on telemetry.
+  }
+}
+
+function enqueueShellOp(op: Omit<QueuedShellOp, "queuedAt" | "attempts">): void {
+  const queue = readShellOutbox();
+  if (queue.some((existing) => existing.id === op.id)) return; // idempotent enqueue
+  writeShellOutbox([...queue, { ...op, queuedAt: Date.now(), attempts: 0 } as QueuedShellOp]);
+}
+
+/** Queue one shell event for the next flush (keyed sessionId+clientEventId). */
+export function queueLessonShellEvent(sessionId: string, body: ShellEventInput): void {
+  enqueueShellOp({ id: `event:${sessionId}:${body.clientEventId}`, kind: "event", sessionId, body });
+}
+
+/** Queue one explainer engagement event (ADR 0017) for the next flush. */
+export function queueLessonShellExplainerEvent(sessionId: string, body: ExplainerEventBody): void {
+  enqueueShellOp({ id: `explainer:${sessionId}:${body.clientEventId}`, kind: "explainer", sessionId, body });
+}
+
+/** Pending queued shell/explainer events (all sessions). */
+export function pendingLessonShellEventCount(): number {
+  return readShellOutbox().length;
+}
+
+let shellOutboxFlushInFlight = false;
+
+/**
+ * Replay queued events in FIFO order through the normal dual transport. A
+ * network failure stops the drain (still offline — order preserved, retried
+ * next flush); any other rejection counts an attempt and the op drops after
+ * SHELL_OUTBOX_MAX_ATTEMPTS so one poison event can never wedge the queue.
+ */
+export async function flushLessonShellEventOutbox(): Promise<{ sent: number; kept: number }> {
+  if (shellOutboxFlushInFlight) return { sent: 0, kept: pendingLessonShellEventCount() };
+  const queue = readShellOutbox();
+  if (queue.length === 0) return { sent: 0, kept: 0 };
+  shellOutboxFlushInFlight = true;
+  try {
+    const remaining: QueuedShellOp[] = [];
+    let sent = 0;
+    let stopped = false;
+    for (const op of queue) {
+      if (stopped) {
+        remaining.push(op);
+        continue;
+      }
+      const result =
+        op.kind === "explainer"
+          ? await sendLessonShellExplainerEvent(op.sessionId, op.body)
+          : await sendLessonShellEvent(op.sessionId, op.body);
+      if (result.status === "success") {
+        sent += 1;
+        continue;
+      }
+      if (result.error?.code === "NETWORK") {
+        remaining.push(op);
+        stopped = true;
+        continue;
+      }
+      const attempted = { ...op, attempts: op.attempts + 1 };
+      if (attempted.attempts < SHELL_OUTBOX_MAX_ATTEMPTS) remaining.push(attempted);
+    }
+    // Merge back anything enqueued while the flush was awaiting.
+    const flushedIds = new Set(queue.map((op) => op.id));
+    const appended = readShellOutbox().filter((op) => !flushedIds.has(op.id));
+    writeShellOutbox([...remaining, ...appended]);
+    return { sent, kept: remaining.length + appended.length };
+  } finally {
+    shellOutboxFlushInFlight = false;
+  }
+}
+
+/**
+ * Fire-and-forget shell telemetry that survives being offline: try the live
+ * POST, and hand a network casualty to the durable outbox instead of losing
+ * it. The queued result is explicit (`accepted: false, queued: true`) — never
+ * a fabricated server confirmation. Not for calls whose response drives UI.
+ */
+export async function sendLessonShellEventDurable(
+  sessionId: string,
+  input: ShellEventInput,
+): Promise<Result<ShellEventResult>> {
+  const queued: Result<ShellEventResult> = {
+    status: "success",
+    data: { accepted: false, support: null, queued: true },
+  };
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    queueLessonShellEvent(sessionId, input);
+    return queued;
+  }
+  const result = await sendLessonShellEvent(sessionId, input);
+  if (result.status === "error" && result.error?.code === "NETWORK") {
+    queueLessonShellEvent(sessionId, input);
+    return queued;
+  }
+  return result;
 }
 
 export function pauseLessonShellSession(sessionId: string): Promise<Result<{ accepted: boolean; resumableUntil?: string }>> {

@@ -26,6 +26,11 @@ const Body = z.object({
       stepId: z.string().max(80).nullish(),
       prompt: z.string().max(400).nullish(),
       message: z.string().max(600).nullish(),
+      // Deterministic chat routes (homework guardrail): the shell mode and the
+      // current step's first hint. Durable session state wins when a sessionId
+      // is present — these are the no-session fallback (mobile / Pad).
+      mode: z.enum(["lesson", "homework"]).nullish(),
+      hint: z.string().max(300).nullish(),
     })
     .optional(),
 });

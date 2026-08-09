@@ -335,6 +335,8 @@ export const sceneSpecSchema = z
     nudge: z.string().optional(),
     oops: z.string().optional(),
     win: z.string().optional(),
+    /** Alternate representation for the stuck/solve-together ladders. */
+    another: z.string().optional(),
 
     // ---- elements ----
     manipulatives: z.array(sceneManipulativeGroupSchema).optional(),

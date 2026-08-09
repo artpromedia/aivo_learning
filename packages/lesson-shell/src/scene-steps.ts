@@ -25,6 +25,7 @@ export function sceneToStep(scene: SceneSpec, options?: { id?: string; stage?: L
     stage,
     prompt: scene.prompt,
     hints: scene.nudge ? [scene.nudge] : [],
+    ...(scene.another ? { anotherWay: scene.another } : {}),
     feedbackRight: scene.win,
   };
 

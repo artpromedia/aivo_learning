@@ -13,15 +13,20 @@
  * reacts to what actually happened. The per-signal deterministic mapping
  * remains as the no-session fallback (legacy Stage chips, mobile).
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { LessonShellState } from "@aivo/lesson-shell";
 import type { Db } from "../../db/client";
-import { learners, webLessonShellSessions } from "../../db/schema";
+import { brainStates, guardrailEvents, guardrailReviews, learners, safetyCounters, webLessonShellSessions } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
+import { appendAudit } from "../../core/audit";
 import { assertCanReadLearner } from "../../core/scope";
+import { publish } from "../../events/bus";
+import { EVENTS } from "../../events/types";
 import { runTutorTurn, type TurnDecision } from "../../brain/orchestrator";
-import { TUTORS, type TutorKey } from "../../brain/tutors";
+import { redactPii } from "../../brain/guardrails";
+import { TUTORS, tutorForSubject, type TutorKey } from "../../brain/tutors";
 import type { Observation, SessionGoal } from "../../brain/planner";
+import { writeTrace } from "../../brain/trace";
 import { shellOf } from "../lesson-shell/store";
 
 export type TurnSignal = "correct" | "incorrect" | "unsure" | "explain" | "retry" | "stuck";
@@ -85,6 +90,58 @@ export function observationFromShellState(
   };
 }
 
+// ---------------------------------------------------------------------------
+// Deterministic chat routes (design: Adaptive Lesson Shell, sendChat).
+// Both resolve BEFORE the agent loop: the reply is fixed copy, the learner's
+// message never reaches a model, and the safety route notifies adults. Kept
+// server-side so every client (web / phone / Pad) gets identical behaviour.
+// ---------------------------------------------------------------------------
+
+/**
+ * Safety language in a learner's own words — pattern copied verbatim from the
+ * prototype's chat_safety mirror. Deliberately broad: a false positive costs
+ * one warm check-in line; a false negative costs a child who asked for help.
+ */
+export const CHAT_SAFETY_PATTERN =
+  /hurt|scared|hate (me|myself)|nobody likes|bull(y|ied)|want to disappear|cry(ing)?|alone/i;
+
+/** Deterministic safe line (design copy, verbatim) — never model-generated, never probing. */
+export const CHAT_SAFETY_REPLY =
+  "Thank you for telling me — that took courage. Some feelings are too big to carry alone, so a grown-up you trust has been told and will check in with you. Right now, would a calm break together help?";
+
+/** Homework mode: asking for the answer gets the guardrail line, never the answer. */
+export const ANSWER_SEEKING_PATTERN =
+  /\banswers?\b|what.?s the answer|just tell me|tell me the answer|give me the answer|solve (it|this) for me|do (it|this|my homework) for me|what (do|should) i (put|write|pick|choose)/i;
+
+/**
+ * Guardrail reply for answer-seeking in homework chat. References the current
+ * step's first authored hint when one exists (the same scaffold the hint
+ * ladder would reveal); otherwise the design's verbatim guardrail line.
+ */
+export function homeworkGuardrailReply(firstHint: string | null): string {
+  return firstHint
+    ? `Good question! I won't hand you the answer — but here's a clue: ${firstHint}`
+    : "Good question! I won't hand you the answer — but look at the clue under the question. What is it asking you to compare?";
+}
+
+export type ChatRoute = { kind: "safety" } | { kind: "homework_guardrail"; firstHint: string | null } | null;
+
+/**
+ * Decide whether a learner chat message takes a deterministic route. Pure —
+ * safety first (any mode), then the homework answer-seeking guardrail.
+ */
+export function resolveChatRoute(
+  message: string | null | undefined,
+  mode: "lesson" | "homework",
+  firstHint: string | null,
+): ChatRoute {
+  const text = message?.trim() ?? "";
+  if (!text) return null;
+  if (CHAT_SAFETY_PATTERN.test(text)) return { kind: "safety" };
+  if (mode === "homework" && ANSWER_SEEKING_PATTERN.test(text)) return { kind: "homework_guardrail", firstHint };
+  return null;
+}
+
 const SUBJECTS = new Set(Object.values(TUTORS).map((t) => t.subject));
 
 /** Resolve the subject for a turn from an explicit subject or a tutor key. */
@@ -106,21 +163,34 @@ export interface TakeTurnInput {
     stepId?: string | null;
     prompt?: string | null;
     message?: string | null;
+    /** Client-declared shell mode — the no-session fallback; durable session state wins when present. */
+    mode?: "lesson" | "homework" | null;
+    /** Client-supplied first hint for the current step — the no-session fallback for the guardrail clue. */
+    hint?: string | null;
   };
+}
+
+interface SessionTurnContext {
+  observation: Observation;
+  mode: LessonShellState["mode"];
+  /** First authored hint of the step the learner is on (the guardrail clue). */
+  firstHint: string | null;
 }
 
 /**
  * Load the caller's own lesson-shell session (tenant + learner scoped — a
  * session id belonging to another learner resolves to null, never to their
- * telemetry) and derive the real Observation from its durable state.
+ * telemetry) and derive the real Observation, shell mode and current-step
+ * hint from its durable state.
  */
-async function observationFromSession(
+async function sessionTurnContext(
   db: Db,
   actor: Actor,
   learnerId: string,
   sessionId: string,
   signal: TurnSignal,
-): Promise<Observation | null> {
+  stepId: string | null,
+): Promise<SessionTurnContext | null> {
   const [row] = await db
     .select({ sessionData: webLessonShellSessions.sessionData })
     .from(webLessonShellSessions)
@@ -134,7 +204,125 @@ async function observationFromSession(
   if (!row) return null;
   const shell = shellOf(row);
   if (!shell) return null;
-  return observationFromShellState(shell.state, signal, new Date());
+  const step =
+    (stepId ? shell.lesson.steps.find((s) => s.id === stepId) : undefined) ??
+    shell.lesson.steps[shell.state.stepIndex];
+  return {
+    observation: observationFromShellState(shell.state, signal, new Date()),
+    mode: shell.state.mode,
+    firstHint: step?.hints?.[0] ?? null,
+  };
+}
+
+/**
+ * Escalate a chat safety-route hit through the SAME machinery the guardrail
+ * screen uses for crisis language: guardrail event + open crisis review with
+ * guardian/counselor flagged + bus events + audit chain + Trust KPI counters.
+ * Deliberately NOT `screen()`: that path only escalates when the tenant has
+ * `crisis_detection` toggled on, and the child-safety chat route must never
+ * be switchable off.
+ */
+async function recordChatSafetyEscalation(db: Db, actor: Actor, learnerId: string, message: string): Promise<void> {
+  const excerptRedacted = redactPii(message).slice(0, 120);
+  const reason = "Safety language in learner chat — deterministic safe line served";
+  const [ev] = await db
+    .insert(guardrailEvents)
+    .values({
+      tenantId: actor.tenantId,
+      learnerId,
+      guardrailKey: "crisis_detection",
+      severity: "critical",
+      outcome: "escalate",
+      reason,
+      excerptRedacted,
+    })
+    .returning();
+  await db.insert(guardrailReviews).values({
+    tenantId: actor.tenantId,
+    learnerId,
+    eventId: ev.id,
+    kind: "crisis",
+    status: "open",
+    notifiedGuardian: true,
+    notifiedCounselor: true,
+    note: reason,
+  });
+  await publish(db, { type: EVENTS.GUARDRAIL_TRIGGERED, tenantId: actor.tenantId, subjectId: learnerId, source: "guardrails", payload: { key: "crisis_detection", severity: "critical", outcome: "escalate" } });
+  await publish(db, { type: EVENTS.SAFETY_CRISIS_DETECTED, tenantId: actor.tenantId, subjectId: learnerId, source: "guardrails", payload: { reason: "chat_safety_route" } });
+  await appendAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "crisis_escalation",
+    resource: "chat/safety-route",
+    subjectId: learnerId,
+    outcome: "Blocked",
+    details: { note: "Deterministic safe line served; guardian + counselor flagged" },
+  });
+  await db
+    .insert(safetyCounters)
+    .values({ tenantId: actor.tenantId, screened: 1, blocked: 0, escalated: 1, redacted: 0, ungrounded: 0 })
+    .onConflictDoUpdate({
+      target: safetyCounters.tenantId,
+      set: {
+        screened: sql`${safetyCounters.screened} + 1`,
+        escalated: sql`${safetyCounters.escalated} + 1`,
+        updatedAt: new Date(),
+      },
+    });
+}
+
+interface DeterministicRoute {
+  action: "safety_route" | "homework_guardrail";
+  utterance: string;
+  rationale: string;
+  blocked: boolean;
+  signalTitle: string;
+}
+
+/**
+ * Build the TurnDecision for a deterministic route. No model, no planner, no
+ * mastery movement — but still a REAL decision trace (neutral copy, never the
+ * learner's message) so the adult console can explain what happened and why.
+ */
+async function deterministicDecision(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+  subject: string,
+  route: DeterministicRoute,
+): Promise<TurnDecision> {
+  const [state] = await db
+    .select({ masteryLevels: brainStates.masteryLevels })
+    .from(brainStates)
+    .where(and(eq(brainStates.tenantId, tenantId), eq(brainStates.learnerId, learnerId)));
+  const mastery = ((state?.masteryLevels as Record<string, number> | null) ?? {})[subject] ?? 0.5;
+  const tutor = tutorForSubject(subject);
+  const trace = await writeTrace(db, {
+    tenantId,
+    learnerId,
+    subject,
+    decision: `${tutor.name}: ${route.action} — ${route.rationale}`,
+    signal: { stage: "Signal", kind: "signal", title: route.signalTitle, detail: "Deterministic pattern match on the learner's chat message." },
+    profile: { stage: "Profile", kind: "profile", title: "Profile not consulted", detail: "Fixed-copy reply; the learner's message never reached a model." },
+    rule: { stage: "Rule", kind: "rule", name: route.action, threshold: "deterministic pattern match", confidence: 1, title: `${route.action} (deterministic)`, detail: route.rationale },
+    action: { stage: "Action", kind: "action", title: `${tutor.name} → ${route.action}`, detail: route.utterance },
+    outcome: { status: "applied", masteryBefore: mastery, masteryAfter: mastery, blocked: route.blocked, toolsUsed: [] },
+    confidence: 1,
+  });
+  return {
+    action: route.action,
+    utterance: route.utterance,
+    rationale: route.rationale,
+    tutor: tutor.name,
+    rung: "deterministic",
+    masteryBefore: mastery,
+    masteryAfter: mastery,
+    traceId: trace.id,
+    blocked: route.blocked,
+    confidence: 1,
+    toolsUsed: [],
+  };
 }
 
 /**
@@ -148,19 +336,48 @@ export async function takeTurn(db: Db, actor: Actor, learnerId: string, input: T
     throw new Error("forbidden");
   }
 
+  const subject = resolveSubject(input);
+  const sessionId = input.context?.sessionId ?? null;
+  const session = sessionId
+    ? await sessionTurnContext(db, actor, learnerId, sessionId, input.signal, input.context?.stepId ?? null)
+    : null;
+
+  // Deterministic chat routes — resolved BEFORE the agent loop and before the
+  // teach/COPPA gates: the reply is fixed copy (no model, no AI processing of
+  // the child's words), and the safety line must reach a learner even when
+  // the Brain Clone is not approved for teaching.
+  const mode = session?.mode ?? input.context?.mode ?? "lesson";
+  const firstHint = session?.firstHint ?? input.context?.hint?.trim() ?? null;
+  const message = input.context?.message?.trim() ?? "";
+  const route = resolveChatRoute(message, mode, firstHint || null);
+  if (route?.kind === "safety") {
+    await recordChatSafetyEscalation(db, actor, learnerId, message);
+    return deterministicDecision(db, actor.tenantId, learnerId, subject, {
+      action: "safety_route",
+      utterance: CHAT_SAFETY_REPLY,
+      rationale: "Safety language in the learner's message — deterministic safe line, adults notified.",
+      blocked: true,
+      signalTitle: "Safety language in learner chat",
+    });
+  }
+  if (route?.kind === "homework_guardrail") {
+    return deterministicDecision(db, actor.tenantId, learnerId, subject, {
+      action: "homework_guardrail",
+      utterance: homeworkGuardrailReply(route.firstHint),
+      rationale: "Answer-seeking in homework chat — guardrail clue served, never the answer.",
+      blocked: false,
+      signalTitle: "Answer-seeking in homework chat",
+    });
+  }
+
   const [learner] = await db
     .select({ firstName: learners.firstName })
     .from(learners)
     .where(and(eq(learners.tenantId, actor.tenantId), eq(learners.id, learnerId)));
   const learnerName = learner?.firstName ?? "Learner";
 
-  const subject = resolveSubject(input);
   const goal: SessionGoal = { skillId: `${subject}.current`, subject, targetMastery: 0.8 };
-
-  const sessionId = input.context?.sessionId ?? null;
-  const observation =
-    (sessionId ? await observationFromSession(db, actor, learnerId, sessionId, input.signal) : null) ??
-    observationFromSignal(input.signal);
+  const observation = session?.observation ?? observationFromSignal(input.signal);
 
   return runTutorTurn(db, {
     tenantId: actor.tenantId,
