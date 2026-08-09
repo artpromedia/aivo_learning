@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 
 import litellm
 
@@ -8,6 +9,41 @@ from .budget_caps import get_ledger
 logger = logging.getLogger("ai-svc.llm_gateway")
 
 litellm.set_verbose = False
+
+
+def _upstream_timeout_seconds() -> float:
+    """Per-request ceiling on a single provider call.
+
+    Without this the client socket is the ONLY bound: a provider that accepts
+    a request and then never answers hangs the await forever. That is not
+    theoretical — it failed a post-image certification run, where one Gemini
+    turn went out and never returned while the service stayed healthy, and the
+    eval died on its own 180 s budget having scored nothing.
+
+    A hang is also the one failure the model-fallback loop below cannot see:
+    that loop only advances `except Exception`, so a call that never raises
+    never falls back. Bounding the call converts a silent hang into an
+    ordinary error, which the existing fallback and circuit breaker already
+    handle.
+
+    Deliberately shorter than the certification client's 180 s budget so a
+    stuck provider surfaces as a fast, retryable failure with room to try the
+    next model, rather than consuming the caller's entire allowance.
+    """
+    raw = os.getenv("AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS", "").strip()
+    if raw:
+        try:
+            parsed = float(raw)
+            if parsed > 0:
+                return parsed
+            logger.warning(
+                "AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS=%s is not positive; using default", raw
+            )
+        except ValueError:
+            logger.warning(
+                "AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS=%s is not a number; using default", raw
+            )
+    return 45.0
 
 MODEL_PRIORITY = [
     "anthropic/claude-opus-4-7",
@@ -179,6 +215,9 @@ async def generate_completion(
                     {"role": "user", "content": user_prompt},
                 ],
                 "max_tokens": max_tokens,
+                # Bound the provider call so a hang raises instead of blocking
+                # forever — the `except` below then tries the next model.
+                "timeout": _upstream_timeout_seconds(),
             }
             if model not in MODELS_WITHOUT_TEMPERATURE:
                 kwargs["temperature"] = temperature
@@ -263,6 +302,9 @@ async def generate_chat_completion(
                 "model": model,
                 "messages": shaped_messages,
                 "max_tokens": max_tokens,
+                # Same bound as the completion path: a provider that accepts
+                # the request and never answers must not hang this await.
+                "timeout": _upstream_timeout_seconds(),
             }
             if model not in MODELS_WITHOUT_TEMPERATURE:
                 chat_kwargs["temperature"] = temperature
