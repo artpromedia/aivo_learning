@@ -137,11 +137,17 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "AIVO uses your photos so you can upload homework to work through together.",
-          "cameraPermission": "AIVO uses the camera so you can snap a photo of your homework."
+          "photosPermission": "AIVO opens your photo library only when you choose to upload a picture — like a homework page or a document photo — so it can be reviewed with you in the app. Photos you pick are used for that upload only.",
+          "cameraPermission": "AIVO uses the camera only when you tap to snap a photo of your homework so you can work through it together in the app. Photos are used for that upload only.",
+          "microphonePermission": false
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "./plugins/withLessonLock",
       "./plugins/withAivoFocus",
       [
