@@ -35,7 +35,7 @@ import {
   AppRouterContext,
   type AppRouterInstance,
 } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import AdaptiveBaselineRunner from "@/app/onboarding/baseline-adaptive/page";
+import AdaptiveBaselineRunner from "@/app/onboarding/baseline-adaptive/AdaptiveBaselineRunner";
 
 /**
  * Map a runner destination to the learner-context surface.
