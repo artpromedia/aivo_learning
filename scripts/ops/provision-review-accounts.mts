@@ -267,10 +267,11 @@ async function main(): Promise<void> {
       note: "Dedicated app-store-review tenant. No real learner data. Rotate/disable after review.",
     };
     if (tenantRows.length === 0) {
+      // Prod tenants.status is an ENUM (tenant_status) with UPPERCASE labels.
       const [t] = await sql`
         INSERT INTO tenants (name, type, licensing_tier, settings, status)
         VALUES (${TENANT_NAME}, 'B2C_FAMILY', 'B2C_PARENT_PAY',
-                ${tenantSettings as any}::jsonb, 'active')
+                ${tenantSettings as any}::jsonb, 'ACTIVE')
         RETURNING id`;
       tenantId = t.id;
       record("tenant", tenantId, `${TENANT_NAME} (B2C_FAMILY)`, "created");
@@ -278,7 +279,7 @@ async function main(): Promise<void> {
       tenantId = tenantRows[0].id;
       await sql`
         UPDATE tenants
-        SET name = ${TENANT_NAME}, status = 'active', suspended_at = NULL,
+        SET name = ${TENANT_NAME}, status = 'ACTIVE', suspended_at = NULL,
             suspension_reason = NULL, settings = ${tenantSettings as any}::jsonb,
             updated_at = now()
         WHERE id = ${tenantId}`;
