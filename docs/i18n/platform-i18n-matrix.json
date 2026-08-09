@@ -131,97 +131,97 @@
       "app": "apps/web",
       "catalog": "apps/web/messages",
       "sourceLocale": "en",
-      "totalKeys": 12180,
+      "totalKeys": 12411,
       "locales": {
         "es": {
           "present": true,
-          "totalKeys": 12180,
-          "missingKeys": 27,
+          "totalKeys": 12411,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
-          "placeholderMismatch": 6,
-          "translatedPct": 99.8,
-          "classification": "partially localized"
+          "placeholderMismatch": 0,
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "fr": {
           "present": true,
-          "totalKeys": 12180,
-          "missingKeys": 27,
+          "totalKeys": 12411,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
-          "placeholderMismatch": 6,
-          "translatedPct": 99.8,
-          "classification": "partially localized"
+          "placeholderMismatch": 0,
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "de": {
           "present": true,
-          "totalKeys": 12180,
-          "missingKeys": 27,
+          "totalKeys": 12411,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
-          "placeholderMismatch": 6,
-          "translatedPct": 99.8,
-          "classification": "partially localized"
+          "placeholderMismatch": 0,
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "pt": {
           "present": true,
-          "totalKeys": 12180,
-          "missingKeys": 27,
+          "totalKeys": 12411,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
-          "placeholderMismatch": 6,
-          "translatedPct": 99.8,
-          "classification": "partially localized"
+          "placeholderMismatch": 0,
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "zh": {
           "present": true,
-          "totalKeys": 12180,
-          "missingKeys": 27,
+          "totalKeys": 12411,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
-          "placeholderMismatch": 6,
-          "translatedPct": 99.8,
-          "classification": "partially localized"
+          "placeholderMismatch": 0,
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "ja": {
           "present": true,
-          "totalKeys": 12180,
-          "missingKeys": 27,
+          "totalKeys": 12411,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
-          "placeholderMismatch": 6,
-          "translatedPct": 99.8,
-          "classification": "partially localized"
+          "placeholderMismatch": 0,
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "ko": {
           "present": true,
-          "totalKeys": 12180,
-          "missingKeys": 27,
+          "totalKeys": 12411,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
-          "placeholderMismatch": 6,
-          "translatedPct": 99.8,
-          "classification": "partially localized"
+          "placeholderMismatch": 0,
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "ar": {
           "present": true,
-          "totalKeys": 12180,
-          "missingKeys": 27,
+          "totalKeys": 12411,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
-          "placeholderMismatch": 6,
-          "translatedPct": 99.8,
-          "classification": "partially localized"
+          "placeholderMismatch": 0,
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "hi": {
           "present": true,
-          "totalKeys": 12180,
-          "missingKeys": 27,
+          "totalKeys": 12411,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
-          "placeholderMismatch": 6,
-          "translatedPct": 99.8,
-          "classification": "partially localized"
+          "placeholderMismatch": 0,
+          "translatedPct": 100,
+          "classification": "fully localized"
         }
       }
     },
@@ -377,16 +377,16 @@
     }
   ],
   "backlog": {
-    "missingKeys": 243,
+    "missingKeys": 0,
     "emptyValues": 0,
     "englishIdentical": 0,
     "englishSeededServerMaps": 0
   },
   "summary": {
-    "total": 36,
+    "total": 0,
     "p0": 0,
-    "p1": 27,
-    "p2": 9,
+    "p1": 0,
+    "p2": 0,
     "p3": 0
   }
 }

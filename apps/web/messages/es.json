@@ -981,7 +981,8 @@
       },
       "lockedErrorTitle": "No se pudo enviar",
       "lockedErrorBody": "No pudimos avisar a tu adulto esta vez. ¿Quieres intentarlo de nuevo?",
-      "lockedRetry": "Intentar de nuevo"
+      "lockedRetry": "Intentar de nuevo",
+      "anySubject": "Cualquier materia"
     },
     "stage": {
       "back": "Inicio",
@@ -1294,7 +1295,13 @@
         "offlineCta": "Seguir intentando",
         "voiceTitle": "No puedo oírte en este dispositivo",
         "voiceSub": "No pasa nada — puedes tocar o escribir todo.",
-        "voiceCta": "Continuar tocando y escribiendo"
+        "voiceCta": "Continuar tocando y escribiendo",
+        "baselineSub": "Un calentamiento rápido le muestra a {tutor} por dónde empezar. Sin notas — solo para conocerte.",
+        "entitlementTitle": "Este tutor te está esperando",
+        "entitlementSub": "Pide a un adulto que desbloquee a {tutor} en el plan de tu familia.",
+        "weeklyLimitTitle": "¡Hiciste TODO tu aprendizaje de esta semana!",
+        "weeklyLimitSub": "Tu cerebro también crece mientras descansas.",
+        "emptyCurriculumTitle": "Estamos planeando tus lecciones"
       },
       "homework": {
         "title": "Ayuda con la tarea",
@@ -1325,7 +1332,10 @@
         "soundToggle": "Activar o desactivar los sonidos de la lección",
         "ladderUsed": "{rung} — ya usada",
         "ladderLocked": "{rung} — se desbloquea después de los pasos anteriores",
-        "moveProgress": "{done} de {total} movimientos hechos"
+        "moveProgress": "{done} de {total} movimientos hechos",
+        "openChat": "Hazle una pregunta a {tutor}",
+        "inkCanvas": "Espacio para dibujar — dibuja con el dedo",
+        "keyWordSpeak": "Escuchar la palabra {word}"
       },
       "noHintPenaltyBadge": "Sin castigo por pistas — pedir ayuda es de listos",
       "breakSaved": "Tu lugar queda guardado 7 días. El reloj nunca corre mientras descansas.",
@@ -1423,8 +1433,29 @@
           "turnBigger": "Girar {degrees}° más",
           "turnSmaller": "Girar {degrees}° menos",
           "xAlone": "x quedó solo — ¡x = {value}!",
-          "yourTurn": "Tu turno — ¡tócalo de vuelta!"
-        }
+          "yourTurn": "Tu turno — ¡tócalo de vuelta!",
+          "anotherLabel": "Otra forma",
+          "encourageLabel": "De tu tutor",
+          "hintLabel": "Pista",
+          "imStuck": "No sé cómo seguir",
+          "missAngle": "Estás en {degrees}° — ¿hacia qué lado te acercas más a {target}°?",
+          "missArea": "Cuenta las unidades de la cuadrícula en cada lado y luego multiplica.",
+          "missCorner": "({x}, {y}) no se alinea con los dos vecinos.",
+          "missEvidence": "Es cierto — pero ¿MUESTRA que la afirmación ocurre?",
+          "missLabel": "Sigue intentando",
+          "missLine": "Fíjate dónde tu línea toca cada punto con estrella.",
+          "missTick": "Esa marca es {index}/{total} — vuelve a contar tus saltos desde 0.",
+          "notYet": "Todavía no — mira la pista e inténtalo otra vez.",
+          "solveTogether": "Vamos a hacerlo juntos — {another}",
+          "solveTogetherPlain": "Vamos a hacerlo juntos — este lo sacamos en equipo.",
+          "stuckEncourage": "Adivinar también es aprender — inténtalo como puedas. Estoy aquí contigo.",
+          "supportLabel": "Lo logramos juntos",
+          "togetherWin": "Lo logramos juntos. {win}",
+          "winFallback": "¡Eso es — lo lograste!",
+          "winLabel": "Lo lograste"
+        },
+        "oopsFull": "Ese lugar está ocupado — prueba otro.",
+        "oopsWrongSpot": "Prueba en otro lugar."
       },
       "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte.",
       "madeForHowYouLearn": "Hecho para tu forma de aprender.",
@@ -1473,7 +1504,32 @@
         "contentLanguageNote": "Este avance está en inglés",
         "fullscreen": "Pantalla completa",
         "exitFullscreen": "Salir de pantalla completa"
-      }
+      },
+      "stagePlan": {
+        "ready": "Bienvenida + cómo te sientes",
+        "learn": "Tarjeta para aprender — una idea a la vez",
+        "guided": "Probamos uno juntos",
+        "practice": "Actividad estrella",
+        "show": "Muestra lo que sabes (la primera pista no penaliza)",
+        "reflect": "Cómo te sentiste + qué sigue"
+      },
+      "chatThinking": "Pensando…",
+      "offlineBanner": "📡 Sin internet — tu lección guardada sigue funcionando. Tu progreso se sincroniza cuando vuelvas a conectarte.",
+      "completeConfidence": "Cómo te sentiste: {start} → {end}",
+      "hearItFirst": "Escúchalo primero",
+      "aacTitle": "Palabras rápidas (AAC)",
+      "aacHelp": "Necesito ayuda",
+      "aacAgain": "Otra vez, por favor",
+      "aacDidIt": "¡Lo logré!",
+      "aacBreak": "Un descanso, por favor",
+      "aacNote": "Al tocar, se dice en voz alta y {tutor} se entera.",
+      "moreSupports": "Más apoyos",
+      "saveExitWaits": "Guardar y salir — la lección te espera 7 días",
+      "todaysPlan": "El plan de hoy",
+      "planHere": "· aquí",
+      "keyWordsTapToHear": "Palabras clave — toca para escucharlas",
+      "inkStartOver": "Empezar de nuevo",
+      "inkImDone": "¡Ya terminé! ✨"
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",
@@ -1915,7 +1971,115 @@
         "sensory": "Perfil sensorial",
         "subjectsGlance": "Materias de un vistazo",
         "supportDefaults": "Apoyos predeterminados",
-        "yes": "Sí"
+        "yes": "Sí",
+        "no": "No",
+        "tutorStyle": "Estilo del tutor",
+        "state": {
+          "approved": "Aprobado",
+          "awaitingReview": "Esperando tu revisión",
+          "inProgress": "En construcción",
+          "revision": "revisión {n}",
+          "approvedByYou": "aprobado por ti el {date}",
+          "approvedOn": "aprobado el {date}",
+          "corrections": "{n, plural, one {# corrección en revisión} other {# correcciones en revisión}}"
+        },
+        "correction": {
+          "suggest": "Sugerir una corrección",
+          "cancel": "Cancelar",
+          "submit": "Enviar a revisión",
+          "submitting": "Enviando…",
+          "valueLabel": "Lo que debería decir",
+          "valuePlaceholder": "El valor que esperarías aquí",
+          "noteLabel": "Añadir una nota (opcional)",
+          "notePlaceholder": "Lo que ayude a la revisión: lo que has visto en casa…",
+          "yoursUnderReview": "Tu corrección — en revisión",
+          "teamUnderReview": "Una corrección de tu equipo — en revisión",
+          "reviewExplainer": "Las correcciones se revisan antes de que algo cambie: hasta entonces, las lecciones de {name} siguen usando el perfil aprobado.",
+          "required": "Primero añade el valor corregido.",
+          "error": "No pudimos enviar esa corrección. Inténtalo de nuevo.",
+          "sent": "Corrección enviada a revisión."
+        },
+        "story": {
+          "watch": "Mira cómo funciona · 39 s",
+          "hide": "Ocultar el video",
+          "eyebrow": "Cómo AIVO construye el cerebro de aprendizaje de {name}",
+          "badge": "Historia de confianza para las familias · bucle de 39 s",
+          "fallbackName": "tu estudiante",
+          "brainLabel": "Cerebro de aprendizaje de {name}",
+          "pause": "Pausa",
+          "play": "Reproducir",
+          "restart": "Reiniciar",
+          "showText": "Leerlo como texto",
+          "hideText": "Ocultar el texto",
+          "storyboardTitle": "Escena por escena",
+          "sceneSeconds": "{seconds} s",
+          "sceneAnnounce": "Escena {index} de {total}: {scene}.",
+          "footnote": "Es una explicación, no un medidor de estado: cada conclusión conserva su fuente y el video nunca muestra un porcentaje de progreso del modelo.",
+          "signals": {
+            "pace": "ritmo constante",
+            "visuals": "le encantan las imágenes",
+            "retries": "reintentar ayuda",
+            "bigText": "texto grande"
+          },
+          "nodes": {
+            "pace": "ritmo",
+            "visualsFirst": "primero lo visual",
+            "speechFirst": "primero la voz",
+            "bigTargets": "zonas táctiles grandes",
+            "gentleRetries": "reintentos amables",
+            "readAloud": "lectura en voz alta"
+          },
+          "reviewCard": {
+            "title": "Revisa el cerebro de {name}",
+            "subtitle": "{count} conclusiones · cada una muestra su fuente",
+            "subtitleGeneric": "Cada conclusión muestra su fuente",
+            "stamp": "✓ Aprobado por ti · revisión {revision}",
+            "stampGeneric": "✓ Aprobado por ti"
+          },
+          "correction": "«Primero la voz, por favor»",
+          "flags": {
+            "checking": "comprobando…",
+            "updated": "actualizado ✓"
+          },
+          "provenance": {
+            "approved": "Aprobado por la familia · rev. {revision}",
+            "approvedGeneric": "Aprobado por la familia",
+            "teachingOnly": "Solo para enseñar — nunca para anuncios",
+            "labeled": "Las inferencias de AIVO van etiquetadas"
+          },
+          "scenes": {
+            "warmup": {
+              "name": "Calentamiento",
+              "desc": "Las señales iniciales vuelan hacia el cerebro",
+              "caption": "El calentamiento de {name} muestra su forma de aprender: ritmo, logros, reintentos. Sin notas."
+            },
+            "patterns": {
+              "name": "Patrones",
+              "desc": "Las señales se conectan en un perfil de aprendizaje etiquetado",
+              "caption": "AIVO convierte esas señales en un perfil de aprendizaje: el cerebro de {name}."
+            },
+            "tutors": {
+              "name": "Tutores",
+              "desc": "Los {count} tutores se reúnen en torno a un único cerebro",
+              "caption": "Los {count} tutores leen el mismo cerebro: una sola criatura, una sola imagen."
+            },
+            "approval": {
+              "name": "Aprobación",
+              "desc": "Revisas las conclusiones y las apruebas",
+              "caption": "Nada se usa hasta que tú lo revisas y lo apruebas."
+            },
+            "correction": {
+              "name": "Corrección",
+              "desc": "Una corrección de la familia actualiza una conclusión",
+              "caption": "¿Ves algo que no encaja? Corrígelo: el cambio llega antes de la siguiente lección."
+            },
+            "yours": {
+              "name": "Tuyo",
+              "desc": "Etiquetas de procedencia y la promesa final",
+              "caption": "Un gemelo digital de cómo aprende mejor {name}. Tuyo para verlo, tuyo para corregirlo."
+            }
+          }
+        }
       },
       "edit": {
         "error": "No se pudo guardar; inténtalo de nuevo.",
@@ -8557,7 +8721,14 @@
         "schoolsFieldPrincipalEmail": "Correo del director/a",
         "schoolsFieldPhone": "Teléfono",
         "schoolsEmptyTitle": "Aún no hay escuelas",
-        "schoolsEmptyBody": "Añade tu primera escuela para empezar a inscribir estudiantes y personal."
+        "schoolsEmptyBody": "Añade tu primera escuela para empezar a inscribir estudiantes y personal.",
+        "settingsSectionPrivacy": "Privacidad e informes",
+        "settingsPerLearnerDrilldown": "Desglose por estudiante",
+        "settingsPerLearnerDrilldownHint": "Desactivado de forma predeterminada para que los informes del distrito sean ante todo agregados: los administradores ven las tendencias de la escuela y del distrito sin abrir registros individuales de estudiantes. Actívalo solo si la política de privacidad de tu distrito permite la revisión por estudiante desde la consola del distrito.",
+        "drilldownOffTitle": "El desglose por estudiante está desactivado en tu distrito",
+        "drilldownOffBody": "Los informes del distrito siguen siendo ante todo agregados: las tendencias de la escuela y del distrito son visibles, pero los registros individuales de los estudiantes están cerrados desde esta consola. Un administrador del distrito puede activar el desglose por estudiante en la configuración del distrito.",
+        "drilldownOffNote": "El desglose por estudiante está desactivado en tu distrito. Los nombres siguen apareciendo para gestionar las listas, pero las páginas de detalle de cada estudiante están cerradas.",
+        "drilldownOpenSettings": "Abrir la configuración del distrito"
       },
       "activity": [
         {
@@ -8638,7 +8809,39 @@
         }
       ],
       "sub": "Supervisa el progreso del distrito, gestiona las escuelas y apoya a cada estudiante.",
-      "title": "Resumen del distrito"
+      "title": "Resumen del distrito",
+      "certification": {
+        "title": "Certificación de contenido",
+        "rollback": "Si se incumple un SLO de seguridad o de exactitud, la entrega vuelve automáticamente a contenido creado solo por personas.",
+        "sealedAt": "Cuadro de resultados sellado {time}",
+        "mode": {
+          "authored_only": "Las lecciones entregan únicamente contenido creado por personas — no se usa ningún guion de lección generado.",
+          "llm_preferred": "Los guiones de lección generados se entregan primero; si la generación falla, se entrega la plantilla creada por personas con un motivo registrado.",
+          "llm_required": "Los guiones de lección generados son obligatorios; si la generación falla, se devuelve un estado explícito de no disponible en lugar de un sustituto.",
+          "killSwitch": "Las lecciones generadas están desactivadas a nivel de despliegue — solo contenido creado por personas, sea cual sea el modo de entrega solicitado.",
+          "unrecognized": "El modo de entrega configurado no es uno que esta versión reconozca:",
+          "unknown": "No se pudo leer el modo de entrega."
+        },
+        "status": {
+          "certified": "Cuadro de resultados sellado verificado",
+          "not_certified": "Aún sin certificar",
+          "not_required": "No se requiere certificación"
+        },
+        "field": {
+          "modelPolicy": "Política de modelo",
+          "promptFamily": "Familia de indicaciones",
+          "schema": "Esquema de lección",
+          "evaluator": "Evaluador",
+          "absent": "Aún sin certificar"
+        },
+        "reason": {
+          "path_unset": "No hay ningún cuadro de resultados sellado montado para este despliegue.",
+          "unreadable": "No se pudo leer el archivo del cuadro de resultados configurado.",
+          "invalid_json": "El archivo del cuadro de resultados configurado no es JSON válido.",
+          "seal_missing": "El cuadro de resultados no lleva sello sha256, así que nada de lo que contiene puede considerarse fiable.",
+          "seal_mismatch": "El sello del cuadro de resultados no coincide con su contenido — se modificó después de sellarlo, por lo que no se muestran sus versiones."
+        }
+      }
     },
     "accountMenu": {
       "aria": "Menú de cuenta y espacio de trabajo",
@@ -9809,7 +10012,41 @@
       "supportTitle": "Desglose del apoyo a los estudiantes",
       "title": "Resumen de la escuela",
       "titleSped": "Espacio de trabajo de SPED",
-      "viewAllClasses": "Ver todas las clases"
+      "viewAllClasses": "Ver todas las clases",
+      "serve": {
+        "gridTitle": "Preparación por tutor",
+        "gridFootnote": "Cada fila lee el modo de entrega y el origen del contenido registrados en las sesiones de lección de esta misma escuela — la misma procedencia que lleva la lección del estudiante. Los tutores sin sesiones en el período no informan ningún estado.",
+        "fallbackReason": "Motivo de la alternativa: {reason}",
+        "lastServed": "Última entrega {time}",
+        "state": {
+          "no_recent_sessions": "Sin sesiones recientes",
+          "unstamped": "Origen no registrado",
+          "generated": "Generada",
+          "mixed": "Generada + de autor",
+          "authored": "De autor",
+          "fallback": "Recurrió a contenido de autor"
+        },
+        "detail": {
+          "noSessions": "No se entregó ninguna lección en este período",
+          "notReadable": "No se pudieron leer los registros de entrega",
+          "unstamped": "{sessions, plural, one {# lección entregada sin origen registrado} other {# lecciones entregadas sin origen registrado}}",
+          "served": "Modo {modes} · Fuente {sources}",
+          "servedNoMode": "Fuente {sources}"
+        }
+      },
+      "consent": {
+        "title": "Consentimiento de personalización",
+        "note": "La personalización solo funciona sobre un perfil de aprendizaje aprobado. Los perfiles rechazados siguen aprendiendo: cada lección se entrega con contenido determinista creado por personas.",
+        "bucket": {
+          "active": "Personalización activa",
+          "pending": "Pendiente de aprobación de la familia",
+          "declined": "Rechazado — solo lecciones deterministas"
+        },
+        "withheld": "Retenido",
+        "population": "{count, plural, one {# perfil de estudiante leído} other {# perfiles de estudiante leídos}}",
+        "unclassified": "{count, plural, one {# perfil tiene otro estado y no se cuenta en los grupos anteriores} other {# perfiles tienen otro estado y no se cuentan en los grupos anteriores}}",
+        "suppressionNote": "Los recuentos por grupo se retienen por debajo de {threshold} estudiantes para que nadie pueda ser identificado a partir de ellos."
+      }
     },
     "scope": {
       "district": "DISTRITO",
@@ -10527,7 +10764,9 @@
         "participationTrend": "Instantánea diaria de la organización con el dominio de los estudiantes y la proporción al día. Los días sin instantánea son vacíos, no ceros.",
         "spedRollup": "Conteos por sede de metas de IEP activas, asignaciones de casos, próximas revisiones e intervenciones.",
         "caseload": "Asignaciones activas terapeuta–estudiante. Vista previa acotada; la consola de casos tiene la lista completa paginada.",
-        "consentGaps": "Estudiantes con un IEP finalizado sin ningún registro de consentimiento activo — un recuento ilimitado de la base de datos, nunca derivado de la lista de vista previa acotada."
+        "consentGaps": "Estudiantes con un IEP finalizado sin ningún registro de consentimiento activo — un recuento ilimitado de la base de datos, nunca derivado de la lista de vista previa acotada.",
+        "serveProvenance": "Recuentos por tutor del origen registrado en cada lección completada (generada, revisada, de autor o alternativa de autor), más el modo de entrega vigente. Un tutor sin sesiones en el período no tiene ningún estado que informar.",
+        "personalizationConsent": "Estudiantes agrupados por el estado de aprobación de su registro de perfil de aprendizaje: la misma condición que decide si una lección puede personalizarse."
       },
       "panel": {
         "participationTrend": "Tendencia de participación",
@@ -10677,7 +10916,8 @@
         "manageClasses": "Gestionar clases",
         "openReviews": "Revisiones de IEP",
         "openCaseload": "Casos",
-        "provisionLearner": "Dar de alta a un estudiante"
+        "provisionLearner": "Dar de alta a un estudiante",
+        "serveReadiness": "Preparación de los tutores"
       },
       "panelState": {
         "permissionLimited": "Tu rol no incluye estos datos. Los valores se retienen, no son cero.",
@@ -14286,11 +14526,45 @@
     },
     "teacher": {
       "title": "Aprendizaje adaptativo",
-      "subtitle": "Estándares objetivo, dominio con y sin apoyo, piezas base que faltan y solicitudes de revisión de este estudiante."
+      "subtitle": "Estándares objetivo, dominio con y sin apoyo, piezas base que faltan y solicitudes de revisión de este estudiante.",
+      "reteach": {
+        "title": "Registro de reenseñanza",
+        "diagnosisConceptGap": "Vacío de concepto — la idea no había calado antes de la comprobación",
+        "diagnosisHintDependent": "Dependencia de las pistas — la escalera de pistas sostuvo la comprobación",
+        "diagnosisModalityMismatch": "Desajuste de modalidad — los pasos anteriores fueron autónomos, pero después la representación de la comprobación no encajó",
+        "plan": "{tutor} volvió a enseñar {skill} de otra forma dentro de «{lesson}» y después comprobó de nuevo la misma habilidad.",
+        "recheckPassed": "La nueva comprobación se superó de forma autónoma.",
+        "recheckSupported": "La nueva comprobación aún necesitó el apoyo de resolverlo juntos.",
+        "recheckPending": "La nueva comprobación todavía no se ha respondido.",
+        "invariant": "El dominio se actualiza solo cuando la nueva comprobación se supera de forma autónoma."
+      },
+      "recommendations": {
+        "title": "Recomendaciones · tú decides",
+        "note": "AIVO sugiere; tú decides. Nada se aplica hasta que lo aceptas.",
+        "accept": "Aceptar",
+        "notNow": "Ahora no",
+        "acceptedConfirmation": "Aceptado — en cola para el próximo plan de lecciones.",
+        "reviewInCurriculum": "Revisar en Plan de estudios",
+        "dismissedSuppressed": "Ahora no — AIVO no volverá a sugerirlo durante 2 semanas.",
+        "dismissedRecorded": "Ahora no — tu decisión queda registrada y esta sugerencia se cierra.",
+        "footer": "Tu decisión se registra con tu nombre y con la evidencia que respalda la sugerencia."
+      }
     },
     "therapist": {
       "title": "Acceso y apoyos",
-      "subtitle": "Barreras de acceso, respuesta a los apoyos y observaciones relevantes para la prestación de tu servicio."
+      "subtitle": "Barreras de acceso, respuesta a los apoyos y observaciones relevantes para la prestación de tu servicio.",
+      "gentle": {
+        "title": "Sesiones de práctica · valoración amable",
+        "goalsLabel": "Objetivos que fijaste",
+        "groupHeading": "{tutor} · materia {subject}",
+        "sessionsLine": "{count, plural, one {# sesión de práctica} other {# sesiones de práctica}} · nunca cronometradas.",
+        "acceptedLine": "{count, plural, one {# intento aceptado} other {# intentos aceptados}} — los intentos nunca se marcan como incorrectos.",
+        "typedFallbackLine": "Alternativa escrita usada {count, plural, one {una vez} other {# veces}} — cuenta igual.",
+        "confidenceLabel": "Tendencia de confianza (registros del estudiante)",
+        "confidenceTrend": "«{start}» → «{end}»",
+        "checkinsLabel": "Registros · nunca se califican",
+        "attribution": "Las sesiones de práctica se listan junto a los objetivos que fijaste, sin atribuirse a ninguno de ellos — AIVO nunca asigna por su cuenta una sesión a un objetivo."
+      }
     },
     "caregiver": {
       "title": "Novedades del aprendizaje",
@@ -15715,7 +15989,59 @@
       "startErrorHome": "Volver al inicio",
       "doneTitle": "¡Todo listo!",
       "doneBody": "Adaptamos {count} actividades para encontrar el punto de partida adecuado para {name}.",
-      "doneCta": "Ver el plan"
+      "doneCta": "Ver el plan",
+      "pauseTitle": "Tu calentamiento se toma una pausita",
+      "pauseBody": "El creador de preguntas no pudo prepararse. No se pierde nada — tu sitio queda guardado justo aquí.",
+      "pauseRetry": "Intentar de nuevo",
+      "pauseExit": "Volver más tarde",
+      "provenanceHint": "De dónde salió esta pregunta",
+      "earlyDoneTitle": "¡Con eso basta, gracias!",
+      "earlyDoneBody": "Tus tutores ya saben por dónde empezar. Aquí nada fue una nota: un «todavía no lo sé» solo nos dice por dónde empezar con calma.",
+      "areas": {
+        "counting": "Contar",
+        "operations": "Sumar y restar",
+        "place_value": "Valor posicional",
+        "fractions": "Fracciones",
+        "measurement": "Medir y datos",
+        "shapes": "Figuras",
+        "ratios": "Razones",
+        "numbers": "Números",
+        "expressions": "Expresiones",
+        "functions": "Funciones",
+        "data": "Datos y azar",
+        "letter_sounds": "Sonidos de las letras",
+        "story_reading": "Leer cuentos",
+        "fact_reading": "Leer para buscar datos",
+        "words": "Palabras y gramática",
+        "writing": "Escritura",
+        "speaking_listening": "Hablar y escuchar",
+        "math": "Matemáticas",
+        "reading": "Lectura",
+        "science": "Ciencias",
+        "social_studies": "Estudios sociales",
+        "speech": "Sonidos del habla",
+        "feelings": "Emociones y amistad",
+        "life_skills": "Habilidades para la vida",
+        "focus": "Organizarse",
+        "general": "Calentamiento"
+      },
+      "learner": {
+        "introKicker": "Te toca",
+        "introTitle": "Vamos a encontrar tu punto de partida, {name}",
+        "introBody": "Unas cuantas preguntas de calentamiento para que tus tutores sepan por dónde empezar. Sin notas. Sin reloj. «Todavía no lo sé» siempre es una buena respuesta.",
+        "introCta": "¡Estoy listo/a!",
+        "saveLater": "Ahora mismo no",
+        "finishLater": "Guardar y parar aquí",
+        "backHome": "Volver a mis tutores",
+        "declinedBody": "Dijiste «ahora no» — y eso cuenta. El calentamiento estará aquí cuando te sientas listo/a. No se registró nada.",
+        "doneBody": "Tus tutores ya saben por dónde empezar. Recuerda: aquí nada fue una nota.",
+        "doneCta": "Volver a mis tutores",
+        "finalizeErrorBody": "Terminaste las preguntas y tus respuestas están guardadas — solo el último paso no salió. Vamos a intentarlo otra vez.",
+        "finalizeErrorHome": "Volver a mis tutores — lo intentamos más tarde",
+        "startErrorHome": "Volver a mis tutores",
+        "pauseExit": "Volver a mis tutores",
+        "ungradedNote": "buscando tu nivel — las respuestas no se marcan como correctas ni incorrectas"
+      }
     },
     "roleRunner": {
       "loading": "Cargando tu evaluación…",
