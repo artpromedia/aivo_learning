@@ -66,7 +66,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  gateTitle: { fontWeight: "800", fontSize: 16, color: C.ink, fontFamily: FONT.display, textAlign: "center" },
+  gateTitle: { fontWeight: "800", fontSize: 16, color: C.ink, fontFamily: FONT.heading, textAlign: "center" },
   gateBody: { fontSize: 13, color: C.muted, fontFamily: FONT.body, textAlign: "center" },
   gateBtn: {
     marginTop: 6,
