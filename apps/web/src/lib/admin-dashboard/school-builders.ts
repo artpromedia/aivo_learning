@@ -3,7 +3,7 @@
  */
 import { isCountable, type AdminSourceResult } from "@aivo/admin-contracts";
 import type { SchoolSourceBag } from "./sources/school";
-import type { PersonalizationConsentRead, TutorReadinessRead } from "./sources/school-serve";
+import type { PersonalizationConsentRead, TutorReadinessRead } from "./sources/serve-provenance";
 import { CUSTOMER_THRESHOLDS, daysUntil } from "./thresholds";
 import type {
   ActivityView,
@@ -465,6 +465,10 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
     quickActions: [
       { id: "import-roster", label: { key: "admin.dashboard.action.importRoster" }, href: "/admin/school/import" },
       { id: "manage-classes", label: { key: "admin.dashboard.action.manageClasses" }, href: "/admin/school/classes" },
+      // Per-tutor serve readiness + personalization consent live on the
+      // reports console (both are school-scoped rollups of the school's own
+      // records) — this is the route to them from the command center.
+      { id: "serve-readiness", label: { key: "admin.dashboard.action.serveReadiness" }, href: "/admin/school/reports" },
     ],
     inheritedPolicies: [],
     complianceDetail: null,
@@ -627,6 +631,7 @@ export function buildConsentRollup(
       tone: CONSENT_TONE[id],
     })),
     learnersTotal: population,
+    unclassified: suppress || data === null ? null : data.other,
     suppressedCells: suppress ? buckets.map((b) => b.id) : [],
     smallCellThreshold: threshold,
     state: result.state,

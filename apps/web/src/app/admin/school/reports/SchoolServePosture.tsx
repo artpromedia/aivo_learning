@@ -13,7 +13,8 @@ import { getTranslations, getFormatter } from "next-intl/server";
 import { isReadable } from "@aivo/admin-contracts";
 import { listTutorShells } from "@aivo/lesson-shell";
 import { buildConsentRollup, buildTutorReadinessGrid } from "@/lib/admin-dashboard/school-builders";
-import { readSchoolServeSources, smallCellThreshold } from "@/lib/admin-dashboard/sources/school-serve";
+import { readSchoolServeSources } from "@/lib/admin-dashboard/sources/school-serve";
+import { smallCellThreshold } from "@/lib/admin-dashboard/sources/serve-provenance";
 import type {
   ConsentRollupView,
   PanelTone,
@@ -177,6 +178,11 @@ async function ConsentRollupCard({ rollup }: { rollup: ConsentRollupView }) {
           {rollup.learnersTotal !== null ? (
             <p className="mt-3 text-[11.5px] text-muted-faint">
               {t("admin.school.consent.population", { count: rollup.learnersTotal })}
+            </p>
+          ) : null}
+          {rollup.unclassified !== null && rollup.unclassified > 0 ? (
+            <p className="mt-1 text-[11.5px] text-muted-faint">
+              {t("admin.school.consent.unclassified", { count: rollup.unclassified })}
             </p>
           ) : null}
           {suppressed ? (

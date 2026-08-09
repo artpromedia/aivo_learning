@@ -6878,6 +6878,7 @@
         },
         "withheld": "Withheld",
         "population": "{count, plural, one {# learner profile read} other {# learner profiles read}}",
+        "unclassified": "{count, plural, one {# profile carries another status and is not counted in the groups above} other {# profiles carry another status and are not counted in the groups above}}",
         "suppressionNote": "Group counts are withheld below {threshold} learners so no individual can be identified from them."
       }
     },
@@ -7921,6 +7922,7 @@
         "reportsExports": "Reports & exports",
         "importRoster": "Import roster",
         "manageClasses": "Manage classes",
+        "serveReadiness": "Tutor readiness",
         "openReviews": "IEP reviews",
         "openCaseload": "Caseload",
         "provisionLearner": "Provision a learner"
@@ -16012,6 +16014,7 @@
       "pauseBody": "The question maker couldn't get ready. Nothing is lost — your spot is saved right here.",
       "pauseRetry": "Try again",
       "pauseExit": "Come back later",
+      "provenanceHint": "Where this question came from",
       "earlyDoneTitle": "That's plenty — thank you!",
       "earlyDoneBody": "Your tutors know a good place to start now. Nothing here was a grade — a \"not sure yet\" just tells us where to begin gently.",
       "areas": {

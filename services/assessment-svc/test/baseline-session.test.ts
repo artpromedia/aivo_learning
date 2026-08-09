@@ -237,7 +237,14 @@ test("render-safe items carry no psychometrics or answer key", () => {
   for (const forbidden of ["difficulty", "discrimination", "answerKey", "skillId", "subjectId", "baseline", "correct"]) {
     assert.ok(!keys.includes(forbidden), `render item leaked "${forbidden}"`);
   }
-  assert.deepEqual(keys.sort(), ["choices", "lightReading", "modalities", "prompt", "servedActivityId", "surface"]);
+  // Exhaustive allowlist — a new field on the wire must be argued for HERE.
+  // `area` (the learner-facing topic chip) is a coarse curriculum key derived
+  // server-side; the assertion below pins that it is NOT the skillId in
+  // disguise.
+  assert.deepEqual(keys.sort(), ["area", "choices", "lightReading", "modalities", "prompt", "servedActivityId", "surface"]);
+  const bankItem = bank.items[0]!;
+  assert.notEqual(st.item!.area, bankItem.baseline.skillId);
+  assert.ok(/^[a-z_]+$/.test(String(st.item!.area)), "area must be a coarse snake_case key");
   assert.doesNotThrow(() => assertRenderSafe(st.item));
   // And the guard actually fires on a leak.
   assert.throws(() => assertRenderSafe({ ...st.item, difficulty: 1.2 }), /render_safety_violation/);

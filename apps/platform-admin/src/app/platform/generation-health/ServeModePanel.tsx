@@ -40,14 +40,14 @@ export function ServeModePanel({
             <Badge tone="warn">mode unknown</Badge>
           )}
           {row.killSwitch.state === "engaged" ? <Badge tone="neutral">generation killed</Badge> : null}
-          <span className="ms-auto text-[11.5px] font-semibold text-muted">
+          <span className="ms-auto text-[11.5px] font-semibold text-slate-500">
             {row.environment.source
               ? `environment from ${row.environment.source}`
               : "no runtime value identifies this environment"}
           </span>
         </div>
 
-        <p className="mt-2 text-[12.5px] font-semibold text-muted">
+        <p className="mt-2 text-[12.5px] font-semibold text-slate-500">
           {row.mode
             ? "Mode evidenced by the generationMode persisted on the most recent lesson serve — what actually served, not what a config file says."
             : `Effective AIVO_LESSON_SCRIPT_MODE is unknown: ${row.modeUnknownReason}. It is NOT assumed to be authored_only.`}
@@ -69,7 +69,7 @@ export function ServeModePanel({
           </p>
         ) : null}
 
-        <p className="mt-3 text-[11.5px] font-semibold text-muted">
+        <p className="mt-3 text-[11.5px] font-semibold text-slate-500">
           One control plane reads one environment. The serve mode of any OTHER environment is not readable from here —
           that console is deployed beside its own services.
         </p>
@@ -99,7 +99,7 @@ export function ServeModePanel({
               </div>
             ) : null}
 
-            <p className="mt-2.5 text-[11.5px] font-semibold text-muted">
+            <p className="mt-2.5 text-[11.5px] font-semibold text-slate-500">
               Every fallback carries its typed reason — silent fallback is a schema violation.
             </p>
 
@@ -123,18 +123,18 @@ export function ServeModePanel({
               <ul className="mt-2.5 space-y-1">
                 {fallback.byReason.map((d) => (
                   <li key={d.label} className="flex items-center gap-2 text-[12px]">
-                    <span className="font-mono text-muted">{d.label}</span>
+                    <span className="font-mono text-slate-500">{d.label}</span>
                     <span className="ms-auto font-bold text-ink">{d.value}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-[11.5px] font-semibold text-muted">
+              <p className="mt-2 text-[11.5px] font-semibold text-slate-500">
                 No fallback-reason samples exported — the breakdown is unknown, not empty.
               </p>
             )}
 
-            <p className="mt-2.5 text-[11px] font-semibold text-muted">
+            <p className="mt-2.5 text-[11px] font-semibold text-slate-500">
               The design asks for a 7-day window. These are instantaneous counter reads, cumulative since the
               learning-svc process started; a true 7-day rate needs a range query against the metrics backend, which
               the control plane has no configured reader for. The window is stated rather than assumed.
@@ -153,7 +153,7 @@ export function ServeModePanel({
             </div>
 
             {gateway.state === "not_configured" ? (
-              <p className="mt-2 text-[12.5px] font-semibold text-muted">
+              <p className="mt-2 text-[12.5px] font-semibold text-slate-500">
                 AI_SVC_URL is not configured for the control plane — provider-key presence and moderation lockouts
                 cannot be read here. Unknown, not healthy.
               </p>
@@ -184,7 +184,7 @@ export function ServeModePanel({
               </>
             )}
 
-            <p className="mt-2.5 text-[11px] font-semibold text-muted">
+            <p className="mt-2.5 text-[11px] font-semibold text-slate-500">
               Read from ai-svc&apos;s keyless readiness document (configured keys, model priority, circuit-breaker
               lockouts). No live-call probe is issued from this console — a probe that spends tokens per page view
               would be both a cost bug and a fake signal.
@@ -226,11 +226,11 @@ export function ServeModePanel({
             </table>
           </div>
         ) : serves.state === "read" ? (
-          <p className="text-[12.5px] font-semibold text-muted">
+          <p className="text-[12.5px] font-semibold text-slate-500">
             learning-svc returned no serve rows — a truthful empty result, not a failed read.
           </p>
         ) : serves.state === "not_configured" ? (
-          <p className="text-[12.5px] font-semibold text-muted">
+          <p className="text-[12.5px] font-semibold text-slate-500">
             LEARNING_SVC_URL is not configured for the control plane — serve provenance cannot be read in this
             environment.
           </p>
@@ -257,7 +257,7 @@ export function ServeModePanel({
           recorded to the audit log with the operator identity and timestamp by admin-svc. Learners in session finish
           the script they were already served.
         </p>
-        <p className="mt-2 text-[11.5px] font-semibold text-muted">
+        <p className="mt-2 text-[11.5px] font-semibold text-slate-500">
           The platform exposes no versioned config domain for AIVO_LESSON_SCRIPT_MODE, so this control writes the
           AIVO_FEATURE_GENERATED_LESSONS kill switch — the mechanism that forces authored_only regardless of the mode
           value. What that write reaches, and what it does not, is spelled out before you confirm.
@@ -271,7 +271,7 @@ export function ServeModePanel({
             }
           />
         ) : (
-          <p className="mt-3 text-[12.5px] font-semibold text-muted">
+          <p className="mt-3 text-[12.5px] font-semibold text-slate-500">
             Your operator role does not manage feature flags, so the rollback control is not offered here. The write
             requires <span className="font-mono">feature_flags:write</span> and a fresh step-up; admin-svc enforces
             both regardless of what this page renders.

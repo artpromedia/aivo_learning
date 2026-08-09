@@ -233,10 +233,15 @@ export function LessonChat({
 }
 
 const s = StyleSheet.create({
-  // Pad right panel — design width 340 with a left border and a soft shadow.
+  // Pad right panel — the design's 340px drawer. A definite min/max height
+  // keeps the message log's `flex: 1` meaningful inside the tablet row (RN has
+  // no viewport-anchored drawer: the lesson surface scrolls in the app
+  // chrome's ScrollView, so the panel is a column, not an overlay).
   panel: {
     width: 340,
-    alignSelf: "stretch",
+    alignSelf: "flex-start",
+    minHeight: 480,
+    maxHeight: 720,
     backgroundColor: "#fff",
     borderWidth: 1,
     borderColor: C.border,

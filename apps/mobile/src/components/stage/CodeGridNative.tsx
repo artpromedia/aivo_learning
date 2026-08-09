@@ -9,6 +9,7 @@ import * as React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C } from "@mobile/theme";
 
@@ -103,6 +104,14 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
     });
   };
 
+  const askHint = () => {
+    if (scene.nudge) setCoachLine(scene.nudge);
+    setHintsUsed((h) => h + 1);
+    // One-rung ladder natively — always the nudge (rung 0), same
+    // payload shape as the web Stage's help emitter.
+    emitEvent("stage_help_request", { rung: 0 });
+  };
+
   return (
     <View style={c.card}>
       <Text style={c.status} accessibilityLiveRegion="polite">
@@ -121,58 +130,72 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearner
           );
         })}
       </View>
+      {/* Switch-scan (design §10): plan chips + every builder control. */}
       <View style={c.planRow} accessibilityLabel={t("planLabel")}>
         <Text style={c.planLabel}>{t("planLabel")}</Text>
         {plan.map((dir, i) => {
           const meta = DIRS.find((d) => d.dir === dir)!;
+          const removeStep = () => { if (!awaitingNext && !running) setPlan((p) => p.filter((_, j) => j !== i)); };
           return (
-            <Pressable
+            <ScanTarget
               key={`${i}-${dir}`}
-              disabled={awaitingNext || running}
-              onPress={() => setPlan((p) => p.filter((_, j) => j !== i))}
-              accessibilityRole="button"
-              accessibilityLabel={t("a11yRemoveStep", { n: i + 1, dir: t(meta.key) })}
-              style={c.planChip}
+              onActivate={removeStep}
+              label={t("a11yRemoveStep", { n: i + 1, dir: t(meta.key) })}
+              enabled={!awaitingNext && !running}
+              radius={9}
             >
-              <Text style={{ fontSize: 17 }}>{meta.arrow}</Text>
-            </Pressable>
+              <Pressable
+                disabled={awaitingNext || running}
+                onPress={removeStep}
+                accessibilityRole="button"
+                accessibilityLabel={t("a11yRemoveStep", { n: i + 1, dir: t(meta.key) })}
+                style={c.planChip}
+              >
+                <Text style={{ fontSize: 17 }}>{meta.arrow}</Text>
+              </Pressable>
+            </ScanTarget>
           );
         })}
       </View>
       <View style={c.controlsRow}>
-        {DIRS.map((d) => (
+        {DIRS.map((d) => {
+          const full = plan.length >= 12;
+          const addStep = () => { if (!awaitingNext && !running && !full) setPlan((p) => [...p, d.dir]); };
+          return (
+            <ScanTarget
+              key={d.dir}
+              onActivate={addStep}
+              label={t("a11yAddStep", { dir: t(d.key) })}
+              enabled={!awaitingNext && !running && !full}
+              radius={11}
+            >
+              <Pressable
+                disabled={awaitingNext || running || full}
+                onPress={addStep}
+                accessibilityRole="button"
+                accessibilityLabel={t("a11yAddStep", { dir: t(d.key) })}
+                style={c.dirBtn}
+              >
+                <Text style={{ fontSize: 19 }}>{d.arrow}</Text>
+              </Pressable>
+            </ScanTarget>
+          );
+        })}
+        <ScanTarget onActivate={run} label={t("go")} enabled={!awaitingNext && !running && plan.length > 0} radius={999}>
           <Pressable
-            key={d.dir}
-            disabled={awaitingNext || running || plan.length >= 12}
-            onPress={() => setPlan((p) => [...p, d.dir])}
+            disabled={awaitingNext || running || plan.length === 0}
+            onPress={run}
             accessibilityRole="button"
-            accessibilityLabel={t("a11yAddStep", { dir: t(d.key) })}
-            style={c.dirBtn}
+            style={[c.goBtn, { backgroundColor: tutor.color }, (awaitingNext || running || plan.length === 0) && { opacity: 0.5 }]}
           >
-            <Text style={{ fontSize: 19 }}>{d.arrow}</Text>
+            <Text style={c.goBtnText}>▶ {t("go")}</Text>
           </Pressable>
-        ))}
-        <Pressable
-          disabled={awaitingNext || running || plan.length === 0}
-          onPress={run}
-          accessibilityRole="button"
-          style={[c.goBtn, { backgroundColor: tutor.color }, (awaitingNext || running || plan.length === 0) && { opacity: 0.5 }]}
-        >
-          <Text style={c.goBtnText}>▶ {t("go")}</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            if (scene.nudge) setCoachLine(scene.nudge);
-            setHintsUsed((h) => h + 1);
-            // One-rung ladder natively — always the nudge (rung 0), same
-            // payload shape as the web Stage's help emitter.
-            emitEvent("stage_help_request", { rung: 0 });
-          }}
-          accessibilityRole="button"
-          style={c.hintBtn}
-        >
-          <Text style={[c.hintBtnText, { color: tutor.color }]}>{t("hint")}</Text>
-        </Pressable>
+        </ScanTarget>
+        <ScanTarget onActivate={askHint} label={t("hint")} radius={999}>
+          <Pressable onPress={askHint} accessibilityRole="button" style={c.hintBtn}>
+            <Text style={[c.hintBtnText, { color: tutor.color }]}>{t("hint")}</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
     </View>
   );

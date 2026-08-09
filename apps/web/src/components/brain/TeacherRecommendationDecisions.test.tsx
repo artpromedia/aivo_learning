@@ -1,0 +1,174 @@
+// @vitest-environment jsdom
+/**
+ * Teacher "Recommendations · you decide" (Adult & Admin Console).
+ *
+ *   • quiet surface: an unavailable recommendation service renders nothing;
+ *   • Accept writes the SAME decision the parent card writes and confirms
+ *     with the design's "queued for the next lesson plan." plus a review link
+ *     (never an undo we do not have);
+ *   • "Not now" declines with a decision record that carries the requested
+ *     two-week window, and only PROMISES the two weeks when the decided row
+ *     comes back with a live suppression window;
+ *   • a failed decision keeps the buttons and toasts — never a fake outcome.
+ */
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type { ProfileRecommendation } from "@/lib/api/recommendation-approvals";
+
+vi.mock("next-intl", async () => {
+  const messages = (await import("../../../messages/en.json")).default as Record<string, unknown>;
+  const lookup = (path: string): unknown =>
+    path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), messages);
+  return {
+    useTranslations: (ns: string) => (key: string, vals?: Record<string, unknown>) => {
+      const raw = lookup(`${ns}.${key}`);
+      if (typeof raw !== "string") throw new Error(`Missing i18n key: ${ns}.${key}`);
+      return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+    },
+  };
+});
+
+const toastSpy = vi.fn();
+vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast: toastSpy }) }));
+
+const listPending = vi.fn();
+const decide = vi.fn();
+const dismiss = vi.fn();
+vi.mock("@/lib/api/recommendation-approvals", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api/recommendation-approvals")>(
+    "@/lib/api/recommendation-approvals",
+  );
+  return {
+    ...actual,
+    listPendingProfileRecommendations: () => listPending(),
+    decideProfileRecommendation: (...args: unknown[]) => decide(...args),
+    dismissProfileRecommendationForNow: (...args: unknown[]) => dismiss(...args),
+  };
+});
+
+import { TeacherRecommendationDecisions } from "./TeacherRecommendationDecisions";
+
+const REC: ProfileRecommendation = {
+  id: "rec-1",
+  learnerId: "learner-1",
+  type: "delivery_level_change",
+  title: "Re-teach add-within-5 with the ten frame",
+  parentSummary: "Two solve-together steps this week.",
+  teacherSummary: "Two solve-together steps this week; concept gap from the re-teach ledger.",
+  currentValue: "K",
+  proposedValue: "K",
+  confidence: 0.86,
+  safety: {
+    requiresParentApproval: true,
+    affectsIEP: false,
+    affectsInstructionalAccess: false,
+    reversible: true,
+  },
+  status: "PENDING",
+  createdAt: "2026-08-05T10:00:00.000Z",
+  updatedAt: "2026-08-05T10:00:00.000Z",
+};
+
+let container: HTMLDivElement | null = null;
+let root: Root | null = null;
+
+async function render(ui: React.ReactElement) {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  await act(async () => {
+    root!.render(ui);
+  });
+  return container;
+}
+
+function button(label: string): HTMLButtonElement {
+  const found = [...(container?.querySelectorAll("button") ?? [])].find(
+    (b) => (b.textContent ?? "").trim() === label,
+  );
+  if (!found) throw new Error(`No button labelled ${label}`);
+  return found as HTMLButtonElement;
+}
+
+afterEach(() => {
+  if (root) act(() => root!.unmount());
+  container?.remove();
+  root = null;
+  container = null;
+  vi.clearAllMocks();
+});
+
+describe("TeacherRecommendationDecisions", () => {
+  it("renders nothing when the recommendation service is unavailable", async () => {
+    listPending.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "off" } });
+    const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" />);
+    expect(el.textContent).toBe("");
+  });
+
+  it("shows the teacher projection with a worded confidence, not a bare number", async () => {
+    listPending.mockResolvedValue({ status: "success", data: [REC] });
+    const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" />);
+    const text = el.textContent ?? "";
+    expect(text).toContain("Recommendations · you decide");
+    expect(text).toContain("Two solve-together steps this week; concept gap from the re-teach ledger.");
+    expect(text).toContain("AIVO is confident in this");
+  });
+
+  it("Accept records the decision and confirms with the lesson-plan copy plus a review link", async () => {
+    listPending.mockResolvedValue({ status: "success", data: [REC] });
+    decide.mockResolvedValue({ status: "success", data: { ...REC, status: "APPROVED" } });
+    const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" />);
+    await act(async () => {
+      button("Accept").click();
+    });
+    expect(decide).toHaveBeenCalledWith("rec-1", "accept");
+    const text = el.textContent ?? "";
+    expect(text).toContain("Accepted — queued for the next lesson plan.");
+    expect(text).toContain("Review in Curriculum");
+    expect(el.querySelector("a")?.getAttribute("href")).toBe("/teacher/syllabus");
+    // The prototype's undo promise is deliberately not shipped.
+    expect(text).not.toContain("undo");
+  });
+
+  it("'Not now' promises two weeks only when the server returns a live window", async () => {
+    listPending.mockResolvedValue({ status: "success", data: [REC] });
+    dismiss.mockResolvedValue({
+      status: "success",
+      data: { ...REC, status: "DECLINED", cooldownUntil: "2099-01-01T00:00:00.000Z" },
+    });
+    const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" />);
+    await act(async () => {
+      button("Not now").click();
+    });
+    expect(dismiss).toHaveBeenCalledWith("rec-1");
+    expect(el.textContent).toContain("Not now — AIVO will not re-suggest for 2 weeks.");
+  });
+
+  it("'Not now' falls back to the recorded-decision copy without a server window", async () => {
+    listPending.mockResolvedValue({ status: "success", data: [REC] });
+    dismiss.mockResolvedValue({ status: "success", data: { ...REC, status: "DECLINED" } });
+    const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" />);
+    await act(async () => {
+      button("Not now").click();
+    });
+    const text = el.textContent ?? "";
+    expect(text).toContain("Not now — your decision is recorded and this suggestion is closed.");
+    expect(text).not.toContain("2 weeks");
+  });
+
+  it("a failed decision toasts and keeps the choice open", async () => {
+    listPending.mockResolvedValue({ status: "success", data: [REC] });
+    decide.mockResolvedValue({ status: "error", error: { code: "SVC_500", message: "boom" } });
+    const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" />);
+    await act(async () => {
+      button("Accept").click();
+    });
+    expect(toastSpy).toHaveBeenCalled();
+    expect(el.textContent).not.toContain("Accepted — queued for the next lesson plan.");
+    expect(button("Accept")).toBeTruthy();
+  });
+});

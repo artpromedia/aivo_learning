@@ -320,7 +320,15 @@ export function respondToItem(input: RespondInput): RespondResult {
   // items near θ, re-serve them with support instead of finishing — the
   // teach-prompt-retest signal that distinguishes "can't yet" from "can
   // with support". θ is frozen from here on.
-  const retest = input.enableSupportedRetest ? pickRetestItems(state, bank) : [];
+  //
+  // EXCEPT after an early-done stop. "We have what we need at this level" is
+  // the learner's own two-skips-in-a-row signal; answering it by re-serving
+  // items they already missed — with a teaching prompt attached — is exactly
+  // the push the rule exists to prevent, and evidence gathered from a learner
+  // who is disengaging is not evidence worth having. The supported-level
+  // signal is simply absent for these runs, which is honest.
+  const retest =
+    input.enableSupportedRetest && !earlyDone ? pickRetestItems(state, bank) : [];
   if (retest.length === 0) {
     return {
       ok: true,

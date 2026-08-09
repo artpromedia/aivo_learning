@@ -22,6 +22,12 @@
  * code; useSearchParams/usePathname read different contexts and are
  * untouched. The context import is the same semi-public module Next's own
  * testing docs and next-router-mock rely on.
+ *
+ * Routing was only half the problem: the runner's COPY is parent-voice too
+ * ("Parent part complete", "hand off the device", "See the plan"), which
+ * makes no sense to the child holding the device. `context="learner"` swaps
+ * exactly the keys that have a learner variant (see LEARNER_COPY_KEYS in the
+ * runner) — the parent onboarding route keeps its copy untouched.
  */
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -68,7 +74,7 @@ export function LearnerBaselineClient() {
   );
   return (
     <AppRouterContext.Provider value={scopedRouter}>
-      <AdaptiveBaselineRunner />
+      <AdaptiveBaselineRunner context="learner" />
     </AppRouterContext.Provider>
   );
 }

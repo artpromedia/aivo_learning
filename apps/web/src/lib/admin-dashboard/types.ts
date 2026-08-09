@@ -299,6 +299,12 @@ export interface ConsentRollupView {
   rows: ConsentRollupRowView[];
   /** Population the rollup covers (learner brain states read). Null if unreadable. */
   learnersTotal: number | null;
+  /**
+   * Profiles whose approval status is none of the three buckets. Disclosed so
+   * the three rows are never mistaken for the whole population; null when
+   * unreadable or withheld by small-cell suppression.
+   */
+  unclassified: number | null;
   /** Buckets withheld because the population is under the small-cell threshold. */
   suppressedCells: ConsentBucketId[];
   smallCellThreshold: number;

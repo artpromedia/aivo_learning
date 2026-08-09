@@ -15,6 +15,8 @@ import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
+import { LessonChat } from "@mobile/components/LessonChat";
+import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import {
   AacQuickWords,
   BreakOverlayCard,
@@ -195,9 +197,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         <View style={s.gate}>
           <Text style={s.gateTitle}>{t("states.inactiveTitle")}</Text>
           <Text style={s.gateBody}>{t("states.inactiveSub")}</Text>
-          <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={s.gateBtn}>
-            <Text style={s.gateBtnText}>{t("states.inactiveCta")}</Text>
-          </Pressable>
+          <ScanTarget onActivate={() => setScreen("home")} label={t("states.inactiveCta")} radius={RADIUS.md}>
+            <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={s.gateBtn}>
+              <Text style={s.gateBtnText}>{t("states.inactiveCta")}</Text>
+            </Pressable>
+          </ScanTarget>
         </View>
       </View>
     );
@@ -218,9 +222,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         </View>
         {/* Capability-accurate Focus status — renders only while protected. */}
         <FocusStatusChip />
-        <Pressable onPress={exitAndSave} accessibilityRole="button" accessibilityLabel={t("a11y.exitLesson")} style={s.exitBtn}>
-          <Text style={s.exitBtnText}>{t("breakEndSave")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={exitAndSave} label={t("a11y.exitLesson")} radius={RADIUS.md}>
+          <Pressable onPress={exitAndSave} accessibilityRole="button" accessibilityLabel={t("a11y.exitLesson")} style={s.exitBtn}>
+            <Text style={s.exitBtnText}>{t("breakEndSave")}</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
       {/* Honest reduced-protection note when platform protection degraded. */}
       <FocusDegradedBanner />
@@ -240,9 +246,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       <View style={s.gate}>
         <Text style={s.gateTitle}>{t("states.unavailableTitle", { tutor: tutorName })}</Text>
         <Text style={s.gateBody}>{session.error ?? t("states.unavailableSub", { tutor: tutorName })}</Text>
-        <Pressable onPress={() => session.start()} accessibilityRole="button" style={s.gateBtn}>
-          <Text style={s.gateBtnText}>{t("states.unavailableCta")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={() => session.start()} label={t("states.unavailableCta")} radius={RADIUS.md}>
+          <Pressable onPress={() => session.start()} accessibilityRole="button" style={s.gateBtn}>
+            <Text style={s.gateBtnText}>{t("states.unavailableCta")}</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
     );
   } else if (session.status === "systemState" && session.systemState) {
@@ -277,9 +285,11 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       <View style={s.gate}>
         <Text style={s.gateTitle}>{t("completeErrorTitle")}</Text>
         <Text style={s.gateBody}>{t("completeErrorBody")}</Text>
-        <Pressable onPress={session.retryCompletion} accessibilityRole="button" style={s.gateBtn}>
-          <Text style={s.gateBtnText}>{t("tryAgain")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={session.retryCompletion} label={t("tryAgain")} radius={RADIUS.md}>
+          <Pressable onPress={session.retryCompletion} accessibilityRole="button" style={s.gateBtn}>
+            <Text style={s.gateBtnText}>{t("tryAgain")}</Text>
+          </Pressable>
+        </ScanTarget>
         {/* True by construction: the effect above queued this completion in the
             durable outbox and armed the foreground auto-flush. */}
         <Text style={[s.gateBody, { marginTop: 10, fontSize: 12.5 }]}>
@@ -355,6 +365,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // its rail plus the AAC quick-words strip under the stage area; the phone
     // gets the bottom pill bar (stuck · read aloud · break · ⋯ sheet) instead
     // of the inline toolbar — same actions, the design's phone shape.
+    const openChat = () => session.openChat(true);
     const supports = session.step.kind !== "welcome" ? (
       tablet ? (
         <SupportToolbar
@@ -362,6 +373,9 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           onAnotherWay={() => void session.anotherWay()}
           onReadAloud={readCurrentAloud}
           onBreak={() => void session.startBreak()}
+          // Pad design: the support pill's fifth action is "💬 Ask {tutor}".
+          onAskTutor={openChat}
+          tutorName={shellTutor.name}
           disabled={session.awaitingNext}
         />
       ) : (
@@ -372,6 +386,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           onReadAloud={readCurrentAloud}
           onBreak={() => void session.startBreak()}
           onAnotherWay={() => void session.anotherWay()}
+          // Phone design: "💬 Ask {tutor}" lives in the "⋯" more-sheet.
+          onAskTutor={openChat}
           onExit={exitAndSave}
         />
       )
@@ -379,16 +395,50 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     const aacStrip = tablet && session.step.kind !== "welcome" ? (
       <AacQuickWords tutorName={shellTutor.name} disabled={session.awaitingNext} onTap={handleAac} />
     ) : null;
+    // In-lesson chat (web ChatDrawer parity): the SAME api.tutorTurn call with
+    // the SAME { sessionId, stepId, prompt, mode } context, so the server's
+    // deterministic homework guardrail and crisis-safety routes apply here
+    // exactly as they do on web. Phone → bottom sheet; Pad → 340px side panel.
+    const stepPrompt = session.renderProfile?.simplifiedCopy
+      ? session.step.simplePrompt ?? session.step.prompt
+      : session.step.prompt;
+    const chat = session.chatOpen ? (
+      <LessonChat
+        variant={tablet ? "panel" : "sheet"}
+        tutor={shellTutor}
+        learnerId={learnerId}
+        tutorSlug={stageTutor}
+        mode={sessionMode}
+        sessionId={session.sessionId}
+        stepId={session.step.id}
+        stepPrompt={stepPrompt || null}
+        onClose={() => session.openChat(false)}
+        onLog={session.logChat}
+      />
+    ) : null;
     body = tablet ? (
       <View style={s.twoCol}>
-        <View style={{ flex: 1.2 }}>{activity}{feedback}{aacStrip}</View>
-        <View style={{ flex: 1 }}>{supports}</View>
+        <View style={{ flex: 1.2 }}>{activity}{feedback}</View>
+        {/* Pad live rail (design): today's plan · key words · AAC · brain line. */}
+        <View style={{ flex: 1 }}>
+          {supports}
+          <LessonLiveRail
+            step={session.step}
+            lesson={session.lesson}
+            tutor={shellTutor}
+            renderProfile={session.renderProfile}
+            stageIndex={session.stageIndex}
+            aacSlot={aacStrip}
+          />
+        </View>
+        {chat}
       </View>
     ) : (
       <>
         {activity}
         {feedback}
         {supports}
+        {chat}
       </>
     );
   } else {
@@ -419,21 +469,25 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       {session.breakNudge && !session.onBreak ? (
         <View style={s.nudgeBar} accessibilityLiveRegion="polite">
           <Text style={s.nudgeText}>{t("breakNudge")}</Text>
-          <Pressable
-            onPress={() => void session.startBreak()}
-            accessibilityRole="button"
-            style={s.nudgeTakeBtn}
-          >
-            <Text style={s.nudgeTakeText}>{t("takeBreak")}</Text>
-          </Pressable>
-          <Pressable
-            onPress={session.dismissBreakNudge}
-            accessibilityRole="button"
-            accessibilityLabel={t("breakNudgeDismiss")}
-            style={s.nudgeDismissBtn}
-          >
-            <Text style={s.nudgeDismissText}>{t("breakNudgeDismiss")}</Text>
-          </Pressable>
+          <ScanTarget onActivate={() => void session.startBreak()} label={t("takeBreak")} radius={999}>
+            <Pressable
+              onPress={() => void session.startBreak()}
+              accessibilityRole="button"
+              style={s.nudgeTakeBtn}
+            >
+              <Text style={s.nudgeTakeText}>{t("takeBreak")}</Text>
+            </Pressable>
+          </ScanTarget>
+          <ScanTarget onActivate={session.dismissBreakNudge} label={t("breakNudgeDismiss")} radius={999}>
+            <Pressable
+              onPress={session.dismissBreakNudge}
+              accessibilityRole="button"
+              accessibilityLabel={t("breakNudgeDismiss")}
+              style={s.nudgeDismissBtn}
+            >
+              <Text style={s.nudgeDismissText}>{t("breakNudgeDismiss")}</Text>
+            </Pressable>
+          </ScanTarget>
         </View>
       ) : null}
     </View>

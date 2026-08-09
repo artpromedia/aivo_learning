@@ -104,6 +104,14 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
     timersRef.current.push(setTimeout(playPattern, 900));
   };
 
+  const askHint = () => {
+    if (scene.nudge) setCoachLine(scene.nudge);
+    setHintsUsed((h) => h + 1);
+    // One-rung ladder natively — always the nudge (rung 0), same
+    // payload shape as the web Stage's help emitter.
+    emitEvent("stage_help_request", { rung: 0 });
+  };
+
   return (
     <View style={r.card}>
       <Text style={r.status} accessibilityLiveRegion="polite">
@@ -116,43 +124,45 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearn
           </View>
         ))}
       </View>
+      {/* Switch-scan (design §10): every pad and both controls are targets. */}
       <View style={r.padsRow}>
         {PADS.map((pad, i) => (
-          <Pressable
+          <ScanTarget
             key={pad.key}
-            disabled={awaitingNext || playing}
-            onPress={() => tapPad(i)}
-            accessibilityRole="button"
-            accessibilityLabel={t("a11yPad", { name: t(pad.key) })}
-            style={[r.pad, lit === i && r.padLit]}
+            onActivate={() => tapPad(i)}
+            label={t("a11yPad", { name: t(pad.key) })}
+            enabled={!awaitingNext && !playing}
+            radius={20}
           >
-            <Text style={{ fontSize: 30 }}>{pad.emoji}</Text>
-            <Text style={r.padLabel}>{t(pad.key)}</Text>
-          </Pressable>
+            <Pressable
+              disabled={awaitingNext || playing}
+              onPress={() => tapPad(i)}
+              accessibilityRole="button"
+              accessibilityLabel={t("a11yPad", { name: t(pad.key) })}
+              style={[r.pad, lit === i && r.padLit]}
+            >
+              <Text style={{ fontSize: 30 }}>{pad.emoji}</Text>
+              <Text style={r.padLabel}>{t(pad.key)}</Text>
+            </Pressable>
+          </ScanTarget>
         ))}
       </View>
       <View style={r.actionsRow}>
-        <Pressable
-          disabled={awaitingNext || playing}
-          onPress={playPattern}
-          accessibilityRole="button"
-          style={[r.hearBtn, { backgroundColor: tutor.color }, (awaitingNext || playing) && { opacity: 0.6 }]}
-        >
-          <Text style={r.hearBtnText}>🎧 {t("hearBeat")}</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            if (scene.nudge) setCoachLine(scene.nudge);
-            setHintsUsed((h) => h + 1);
-            // One-rung ladder natively — always the nudge (rung 0), same
-            // payload shape as the web Stage's help emitter.
-            emitEvent("stage_help_request", { rung: 0 });
-          }}
-          accessibilityRole="button"
-          style={r.hintBtn}
-        >
-          <Text style={[r.hintBtnText, { color: tutor.color }]}>{t("hint")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={playPattern} label={t("hearBeat")} enabled={!awaitingNext && !playing} radius={999}>
+          <Pressable
+            disabled={awaitingNext || playing}
+            onPress={playPattern}
+            accessibilityRole="button"
+            style={[r.hearBtn, { backgroundColor: tutor.color }, (awaitingNext || playing) && { opacity: 0.6 }]}
+          >
+            <Text style={r.hearBtnText}>🎧 {t("hearBeat")}</Text>
+          </Pressable>
+        </ScanTarget>
+        <ScanTarget onActivate={askHint} label={t("hint")} radius={999}>
+          <Pressable onPress={askHint} accessibilityRole="button" style={r.hintBtn}>
+            <Text style={[r.hintBtnText, { color: tutor.color }]}>{t("hint")}</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
     </View>
   );

@@ -335,9 +335,10 @@ export default function AdaptiveBaselinePage({
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
-      // The answer WAS accepted; only the NEXT item's generation failed under
-      // llm_required, and the server rolled the whole respond back rather than
-      // substitute a bank item. Replaying the identical request is the resume.
+      // The server prepares the NEXT item BEFORE persisting this answer, so an
+      // llm_required generation failure commits nothing at all rather than
+      // substitute a bank item. The pending choice is still selected on the
+      // card, and replaying the identical request is the honest resume.
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
         resumePaused.current = () => commit(choiceId);
         setPhase("paused");
@@ -795,7 +796,7 @@ export default function AdaptiveBaselinePage({
             onClick={() => router.push("/parent/home")}
             className="rounded-full bg-white px-4 py-2 text-sm font-bold text-[#5B5470] shadow-[0_2px_12px_rgba(60,40,110,0.10)] hover:text-[#1C1733] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            {t("finishLater")}
+            {c("finishLater")}
           </button>
         </div>
       </header>
@@ -806,7 +807,35 @@ export default function AdaptiveBaselinePage({
               {t("togetherHint")}
             </p>
           )}
+          {/* Ungraded framing, learner context only: the parent session already
+              carries it in the intro they read; the learner sees the stage. */}
+          {isLearner && (
+            <p className="mb-2 text-right text-xs font-extrabold text-[#8A83A0]">
+              {t("learner.ungradedNote")}
+            </p>
+          )}
           <div className="rounded-[28px] bg-white p-[clamp(18px,3vw,34px)] shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+            {/* What this item is about + where it came from. Both are SERVER
+                facts (area key from the item's curriculum metadata, provenance
+                from the frozen serving row per ADR 0014 Decision 5) — the chip
+                is omitted rather than guessed when the server sent neither. */}
+            {(areaLabel(item?.area) || provenanceChip(item)) && (
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                {areaLabel(item?.area) && (
+                  <span className="rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-3 py-1 text-[11px] font-extrabold text-[#5B21B6]">
+                    {areaLabel(item?.area)}
+                  </span>
+                )}
+                {provenanceChip(item) && (
+                  <span
+                    className="rounded-full border border-[#E2E8F0] px-3 py-1 font-mono text-[11px] font-bold text-[#64748B]"
+                    title={t("provenanceHint")}
+                  >
+                    {provenanceChip(item)}
+                  </span>
+                )}
+              </div>
+            )}
             <div className="font-heading text-[clamp(23px,3.4vw,38px)] font-semibold leading-snug text-[#1C1733]">
               {item?.prompt}
             </div>
@@ -836,7 +865,7 @@ export default function AdaptiveBaselinePage({
               <button
                 type="button"
                 disabled={!pendingChoice || busy}
-                onClick={commit}
+                onClick={() => void commit()}
                 className={cn(
                   "min-h-[56px] rounded-full px-9 font-heading text-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                   pendingChoice && !busy

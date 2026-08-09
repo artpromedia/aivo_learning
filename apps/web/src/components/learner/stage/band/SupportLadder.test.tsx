@@ -246,6 +246,56 @@ describe("EvidenceHighlighter — the same ladder on a reading interface", () =>
   });
 });
 
+describe("CoordinatePlane — a mis-tapped corner counts, but never completes the activity", () => {
+  // Rectangle (1,1) (5,1) (1,4): missing corner (5,4), area 12.
+  const scene = bandScene("band-coordplot-area");
+
+  function gridPoint(x: number, y: number): Element {
+    const point = container.querySelector(`[role="button"][aria-label="Point (${x}, ${y})"]`);
+    if (!point) throw new Error(`no grid point (${x}, ${y})`);
+    return point;
+  }
+  const clickEl = (el: Element) =>
+    act(() => {
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+
+  it("reveals the nudge on a wrong intersection, then solves the area together", () => {
+    const onSubmit = vi.fn();
+    render(
+      <BandActivity
+        scene={scene}
+        tutor={tutor}
+        awaitingNext={false}
+        sound={stageSound()}
+        onSubmit={onSubmit}
+        onLearnerEvent={vi.fn()}
+      />,
+    );
+
+    // Half an answer: the miss counts and the hint arrives, but nothing is
+    // submitted — completion only ever goes through a judged response.
+    clickEl(gridPoint(3, 3));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(text()).toContain(scene.nudge!);
+
+    clickEl(gridPoint(5, 4));
+    const input = container.querySelector<HTMLInputElement>("#coord-area")!;
+    const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")!.set!;
+    act(() => {
+      setValue.call(input, "10");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() => {
+      container.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+
+    // Attempt #2 overall (the corner tap was #1) → straight to together.
+    expect(onSubmit).toHaveBeenCalledWith({ sceneResponse: { values: { x: 5, y: 4, area: 10 } } }, { hintsUsed: 1 });
+    expect(text()).toContain(`Let's do it together — ${scene.another!}`);
+  });
+});
+
 describe("FunctionGrapher — the ladder on the 9–12 studio interface", () => {
   // y = 2x through (1,2) and (3,6): expected { m: 2, b: 0 }; starts at m=1,b=0.
   const scene = bandScene("band-funcgraph-origin");

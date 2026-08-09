@@ -5,7 +5,7 @@
  */
 import { ageBetween, isCountable, pctOf, worstState, type AdminSourceResult } from "@aivo/admin-contracts";
 import type { DistrictSourceBag } from "./sources/district";
-import type { LessonCertificationRead, ScorecardIdentity } from "./sources/lesson-certification";
+import type { LessonCertificationRead, ScorecardIdentity } from "./sources/lesson-certification-verify";
 import { CUSTOMER_THRESHOLDS } from "./thresholds";
 import type {
   ActivityView,

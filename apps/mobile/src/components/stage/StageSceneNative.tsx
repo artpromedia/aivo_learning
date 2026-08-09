@@ -50,6 +50,7 @@ import {
 } from "@aivo/stage-engine/scene-engine";
 import { nearestZone } from "@aivo/stage-engine/geometry";
 import { STAGE_THEME_KEYS, getThemePack } from "@aivo/stage-engine/theme-packs";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C } from "@mobile/theme";
 
@@ -285,6 +286,8 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
     return responder;
   };
 
+  const beginWorking = () => setState((s) => toWorking(s));
+
   const itemSize = Math.max(44, 76 * scale);
   const zoneSize = Math.max(48, 84 * scale);
   const showPad = state.phase === "working" && scene.answer.kind !== "placement" && scene.answer.kind !== "none";
@@ -308,70 +311,99 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
             </View>
           ) : null}
 
-          {/* drop zones */}
+          {/* drop zones — switch-scan targets (design §10). The absolute
+              placement lives on the ScanTarget wrapper so the highlight ring
+              lands exactly on the zone and the geometry is unchanged. */}
           {state.zones.map((zone) => {
             const eligible = hoverZone === zone.index || (state.selectedId != null && zone.filled < zone.capacity);
             const filled = zone.filled > 0;
+            const zoneLabel = `${zone.label ?? `${pack.zoneWord} ${zone.index + 1}`} — ${filled ? t("stage.zoneFilled") : t("stage.zoneEmpty")}`;
             return (
-              <Pressable
+              <ScanTarget
                 key={zone.index}
-                onPress={() => handleTapZone(zone.index)}
-                accessibilityRole="button"
-                accessibilityLabel={`${zone.label ?? `${pack.zoneWord} ${zone.index + 1}`} — ${filled ? t("stage.zoneFilled") : t("stage.zoneEmpty")}`}
-                style={[
-                  n.zone,
-                  {
-                    left: px(zone.center.x) - zoneSize / 2,
-                    top: py(zone.center.y) - zoneSize / 2,
-                    width: zoneSize,
-                    height: zoneSize,
-                    borderRadius: zoneSize / 2,
-                    borderStyle: filled ? "solid" : "dashed",
-                    borderColor: eligible ? pack.accent : filled ? "rgba(255,255,255,.25)" : "rgba(255,255,255,.45)",
-                    backgroundColor: eligible ? "rgba(255,255,255,.22)" : filled ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.05)",
-                  },
-                ]}
+                onActivate={() => handleTapZone(zone.index)}
+                label={zoneLabel}
+                enabled={!awaitingNext && state.phase === "working"}
+                radius={zoneSize / 2}
+                style={{
+                  position: "absolute",
+                  left: px(zone.center.x) - zoneSize / 2,
+                  top: py(zone.center.y) - zoneSize / 2,
+                  width: zoneSize,
+                  height: zoneSize,
+                  zIndex: 2,
+                }}
               >
-                {!filled ? <Text style={n.zoneGhost}>{zone.emoji ?? zone.index + 1}</Text> : null}
-                {zone.bin && zone.label ? <Text style={n.zoneLabel}>{zone.label}</Text> : null}
-                {zone.sublabel ? <Text style={n.zoneLabel}>{zone.sublabel}</Text> : null}
-              </Pressable>
+                <Pressable
+                  onPress={() => handleTapZone(zone.index)}
+                  accessibilityRole="button"
+                  accessibilityLabel={zoneLabel}
+                  style={[
+                    n.zone,
+                    {
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: zoneSize / 2,
+                      borderStyle: filled ? "solid" : "dashed",
+                      borderColor: eligible ? pack.accent : filled ? "rgba(255,255,255,.25)" : "rgba(255,255,255,.45)",
+                      backgroundColor: eligible ? "rgba(255,255,255,.22)" : filled ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.05)",
+                    },
+                  ]}
+                >
+                  {!filled ? <Text style={n.zoneGhost}>{zone.emoji ?? zone.index + 1}</Text> : null}
+                  {zone.bin && zone.label ? <Text style={n.zoneLabel}>{zone.label}</Text> : null}
+                  {zone.sublabel ? <Text style={n.zoneLabel}>{zone.sublabel}</Text> : null}
+                </Pressable>
+              </ScanTarget>
             );
           })}
 
-          {/* manipulatives */}
+          {/* manipulatives — tap-tap select is the scannable action (the drag
+              path stays on the inner view's PanResponder, untouched). */}
           {state.items.map((item) => {
             const selected = state.selectedId === item.id;
             const isText = item.label.length > 2;
             return (
-              <View
+              <ScanTarget
                 key={item.id}
-                {...responderFor(item.id).panHandlers}
-                accessible
-                accessibilityRole="button"
-                accessibilityLabel={itemAriaLabel(state, item.id)}
-                style={[
-                  n.item,
-                  {
-                    left: px(item.position.x) - itemSize / 2,
-                    top: py(item.position.y) - itemSize / 2,
-                    width: itemSize,
-                    height: itemSize,
-                    borderRadius: itemSize / 2,
-                    borderColor: RING_COLORS[item.group] ?? RING_COLORS[0],
-                    transform: [{ scale: dragId === item.id ? 1.14 : selected ? 1.1 : item.zone >= 0 ? 0.94 : 1 }],
-                    zIndex: dragId === item.id ? 12 : 5,
-                  },
-                  selected && n.itemSelected,
-                ]}
+                onActivate={() => handleTapItem(item.id)}
+                label={itemAriaLabel(state, item.id)}
+                enabled={!awaitingNext && state.phase === "working" && !item.prePlaced}
+                radius={itemSize / 2}
+                style={{
+                  position: "absolute",
+                  left: px(item.position.x) - itemSize / 2,
+                  top: py(item.position.y) - itemSize / 2,
+                  width: itemSize,
+                  height: itemSize,
+                  zIndex: dragId === item.id ? 12 : 5,
+                }}
               >
-                <Text style={isText ? n.itemText : { fontSize: itemSize * 0.5 }}>{item.label}</Text>
-                {item.badge > 0 ? (
-                  <View style={n.badge}>
-                    <Text style={n.badgeText}>{item.badge}</Text>
-                  </View>
-                ) : null}
-              </View>
+                <View
+                  {...responderFor(item.id).panHandlers}
+                  accessible
+                  accessibilityRole="button"
+                  accessibilityLabel={itemAriaLabel(state, item.id)}
+                  style={[
+                    n.item,
+                    {
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: itemSize / 2,
+                      borderColor: RING_COLORS[item.group] ?? RING_COLORS[0],
+                      transform: [{ scale: dragId === item.id ? 1.14 : selected ? 1.1 : item.zone >= 0 ? 0.94 : 1 }],
+                    },
+                    selected && n.itemSelected,
+                  ]}
+                >
+                  <Text style={isText ? n.itemText : { fontSize: itemSize * 0.5 }}>{item.label}</Text>
+                  {item.badge > 0 ? (
+                    <View style={n.badge}>
+                      <Text style={n.badgeText}>{item.badge}</Text>
+                    </View>
+                  ) : null}
+                </View>
+              </ScanTarget>
             );
           })}
 
@@ -412,16 +444,20 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
                 </Text>
                 <Text style={n.instructionPrompt}>{prompt}</Text>
                 <View style={n.instructionRow}>
-                  <Pressable onPress={readAloud} accessibilityRole="button" accessibilityLabel={t("stage.a11yReadAloud")} style={n.speakBtn}>
-                    <Text style={{ fontSize: 18 }}>🔊</Text>
-                  </Pressable>
-                  <Pressable
-                    onPress={() => setState((s) => toWorking(s))}
-                    accessibilityRole="button"
-                    style={n.goBtn}
-                  >
-                    <Text style={n.goBtnText}>{t("stage.letsGo")}</Text>
-                  </Pressable>
+                  <ScanTarget onActivate={readAloud} label={t("stage.a11yReadAloud")} radius={23}>
+                    <Pressable onPress={readAloud} accessibilityRole="button" accessibilityLabel={t("stage.a11yReadAloud")} style={n.speakBtn}>
+                      <Text style={{ fontSize: 18 }}>🔊</Text>
+                    </Pressable>
+                  </ScanTarget>
+                  <ScanTarget onActivate={beginWorking} label={t("stage.letsGo")} radius={999}>
+                    <Pressable
+                      onPress={beginWorking}
+                      accessibilityRole="button"
+                      style={n.goBtn}
+                    >
+                      <Text style={n.goBtnText}>{t("stage.letsGo")}</Text>
+                    </Pressable>
+                  </ScanTarget>
                 </View>
               </View>
             </View>
@@ -442,14 +478,16 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
             <View style={n.themeDots}>
               {STAGE_THEME_KEYS.map((key) => {
                 const themePack = getThemePack(key);
+                const pick = () => setState((s) => switchTheme(s, key));
                 return (
-                  <Pressable
-                    key={key}
-                    onPress={() => setState((s) => switchTheme(s, key))}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("stage.a11yTheme", { name: themePack.name })}
-                    style={[n.themeDot, { backgroundColor: themePack.dot, borderColor: state.themeKey === key ? "#fff" : "transparent" }]}
-                  />
+                  <ScanTarget key={key} onActivate={pick} label={t("stage.a11yTheme", { name: themePack.name })} radius={11}>
+                    <Pressable
+                      onPress={pick}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("stage.a11yTheme", { name: themePack.name })}
+                      style={[n.themeDot, { backgroundColor: themePack.dot, borderColor: state.themeKey === key ? "#fff" : "transparent" }]}
+                    />
+                  </ScanTarget>
                 );
               })}
             </View>
@@ -460,9 +498,11 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
       {/* prompt + read-aloud (below the stage on small screens) */}
       {state.phase === "working" || state.phase === "celebration" ? (
         <View style={n.promptRow}>
-          <Pressable onPress={readAloud} accessibilityRole="button" accessibilityLabel={t("stage.a11yReadAloud")} style={n.speakBtnLight}>
-            <Text style={{ fontSize: 16 }}>🔊</Text>
-          </Pressable>
+          <ScanTarget onActivate={readAloud} label={t("stage.a11yReadAloud")} radius={20}>
+            <Pressable onPress={readAloud} accessibilityRole="button" accessibilityLabel={t("stage.a11yReadAloud")} style={n.speakBtnLight}>
+              <Text style={{ fontSize: 16 }}>🔊</Text>
+            </Pressable>
+          </ScanTarget>
           <Text style={n.promptText}>{prompt}</Text>
         </View>
       ) : null}
@@ -480,17 +520,19 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
         <View style={n.ladderRow} accessibilityLabel={t("imStuck")}>
           {ladderLabels.map((label, rung) => {
             const locked = rung > state.helpUsed;
+            const operable = !(locked && rung !== 0);
             return (
-              <Pressable
-                key={label}
-                disabled={locked && rung !== 0}
-                onPress={() => help(rung as 0 | 1 | 2)}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: locked && rung !== 0 }}
-                style={[n.ladderChip, locked && rung !== 0 && { opacity: 0.45 }]}
-              >
-                <Text style={[n.ladderChipText, { color: tutor.color }]}>{label}</Text>
-              </Pressable>
+              <ScanTarget key={label} onActivate={() => help(rung as 0 | 1 | 2)} label={label} enabled={operable} radius={999}>
+                <Pressable
+                  disabled={!operable}
+                  onPress={() => help(rung as 0 | 1 | 2)}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !operable }}
+                  style={[n.ladderChip, !operable && { opacity: 0.45 }]}
+                >
+                  <Text style={[n.ladderChipText, { color: tutor.color }]}>{label}</Text>
+                </Pressable>
+              </ScanTarget>
             );
           })}
         </View>
@@ -506,33 +548,42 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearn
             </Text>
           </View>
           <View style={n.padGrid}>
-            {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => (
-              <Pressable
-                key={key}
-                onPress={() => setState((s) => padInput(s, key))}
-                disabled={awaitingNext}
-                accessibilityRole="button"
-                accessibilityLabel={key === "del" ? t("stage.a11yDelete") : key}
-                style={n.padKey}
-              >
-                <Text style={n.padKeyText}>{key === "del" ? "⌫" : key}</Text>
-              </Pressable>
-            ))}
+            {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => {
+              const press = () => setState((s) => padInput(s, key));
+              const keyLabel = key === "del" ? t("stage.a11yDelete") : key;
+              return (
+                <ScanTarget key={key} onActivate={press} label={keyLabel} enabled={!awaitingNext} radius={12} style={n.padKeyWrap}>
+                  <Pressable
+                    onPress={press}
+                    disabled={awaitingNext}
+                    accessibilityRole="button"
+                    accessibilityLabel={keyLabel}
+                    style={n.padKey}
+                  >
+                    <Text style={n.padKeyText}>{key === "del" ? "⌫" : key}</Text>
+                  </Pressable>
+                </ScanTarget>
+              );
+            })}
           </View>
-          <Pressable
-            onPress={runCheck}
-            disabled={awaitingNext || state.entry === ""}
-            accessibilityRole="button"
-            style={[n.checkBtn, (awaitingNext || state.entry === "") && { opacity: 0.55 }]}
-          >
-            <Text style={n.checkBtnText}>{t("stage.check")}</Text>
-          </Pressable>
+          <ScanTarget onActivate={runCheck} label={t("stage.check")} enabled={!awaitingNext && state.entry !== ""} radius={999}>
+            <Pressable
+              onPress={runCheck}
+              disabled={awaitingNext || state.entry === ""}
+              accessibilityRole="button"
+              style={[n.checkBtn, (awaitingNext || state.entry === "") && { opacity: 0.55 }]}
+            >
+              <Text style={n.checkBtnText}>{t("stage.check")}</Text>
+            </Pressable>
+          </ScanTarget>
         </View>
       ) : null}
       {state.phase === "working" && scene.answer.kind === "placement" ? (
-        <Pressable onPress={runCheck} disabled={awaitingNext} accessibilityRole="button" style={[n.checkBtn, awaitingNext && { opacity: 0.55 }]}>
-          <Text style={n.checkBtnText}>{t("stage.check")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={runCheck} label={t("stage.check")} enabled={!awaitingNext} radius={999}>
+          <Pressable onPress={runCheck} disabled={awaitingNext} accessibilityRole="button" style={[n.checkBtn, awaitingNext && { opacity: 0.55 }]}>
+            <Text style={n.checkBtnText}>{t("stage.check")}</Text>
+          </Pressable>
+        </ScanTarget>
       ) : null}
     </View>
   );
@@ -542,10 +593,12 @@ const n = StyleSheet.create({
   card: { gap: 10 },
   containerPanel: { position: "absolute", borderRadius: 20, borderWidth: 1.5, borderColor: "rgba(255,255,255,.22)", backgroundColor: "rgba(255,255,255,.09)", padding: 8 },
   containerLabel: { color: "rgba(255,255,255,.9)", fontWeight: "700", fontSize: 13 },
-  zone: { position: "absolute", borderWidth: 3, alignItems: "center", justifyContent: "center", zIndex: 2 },
+  // Position/z-order live on the ScanTarget wrapper (see the zone/item
+  // renderers); these keep only the visual box so the two compose cleanly.
+  zone: { borderWidth: 3, alignItems: "center", justifyContent: "center" },
   zoneGhost: { color: "rgba(255,255,255,.4)", fontWeight: "700", fontSize: 18 },
   zoneLabel: { position: "absolute", bottom: -18, color: "rgba(255,255,255,.85)", fontWeight: "800", fontSize: 10, width: 120, textAlign: "center" },
-  item: { position: "absolute", borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,.14)" },
+  item: { borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,.14)" },
   itemSelected: { shadowColor: "#fff", shadowOpacity: 0.9, shadowRadius: 6, elevation: 8, borderColor: "#fff" },
   itemText: { color: "#fff", fontWeight: "800", fontSize: 13, textAlign: "center" },
   badge: { position: "absolute", right: -5, top: -5, width: 24, height: 24, borderRadius: 12, backgroundColor: C.primary, borderWidth: 2, borderColor: "#fff", alignItems: "center", justifyContent: "center" },
@@ -583,7 +636,10 @@ const n = StyleSheet.create({
   dockLabel: { fontSize: 11, fontWeight: "800", textTransform: "uppercase", color: C.slateMuted },
   dockEntry: { minWidth: 56, textAlign: "center", fontSize: 22, fontWeight: "800", color: C.slateInk, backgroundColor: C.slateSurface, borderRadius: 10, borderWidth: 2, borderColor: C.slateBorder, paddingHorizontal: 8, paddingVertical: 2 },
   padGrid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  padKey: { width: "31%", height: 46, borderRadius: 12, borderWidth: 1, borderColor: C.slateBorderSoft, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 1 },
+  // The 3-per-row width lives on the ScanTarget wrapper (the flex child of
+  // padGrid); the key itself fills it.
+  padKeyWrap: { width: "31%" },
+  padKey: { width: "100%", height: 46, borderRadius: 12, borderWidth: 1, borderColor: C.slateBorderSoft, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 1 },
   padKeyText: { fontSize: 19, fontWeight: "700", color: C.slateInk },
   checkBtn: { height: 48, borderRadius: 999, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   checkBtnText: { color: "#fff", fontWeight: "800", fontSize: 16 },
