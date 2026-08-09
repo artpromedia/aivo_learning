@@ -134,3 +134,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Brain-driven reducedMotion render flag (design §5): same calm treatment
+   as the OS setting, scoped to the lesson shell that set the class. */
+.shell-reduced-motion,
+.shell-reduced-motion *,
+.shell-reduced-motion *::before,
+.shell-reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

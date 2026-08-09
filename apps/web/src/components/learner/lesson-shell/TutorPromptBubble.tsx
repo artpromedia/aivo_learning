@@ -65,7 +65,7 @@ export function TutorPromptBubble({ tutor, text, largeText, autoRead, onReadAlou
             type="button"
             onClick={onReadAloud}
             className={cn(
-              "inline-flex min-h-[36px] items-center gap-1.5 rounded-pill bg-white/85 px-3.5 py-1.5 text-[12.5px] font-bold",
+              "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill bg-white/85 px-3.5 py-1.5 text-[12.5px] font-bold",
               FOCUS_RING,
             )}
             style={{ color: tutor.color, ...ringStyle(tutor.color) }}

@@ -42,7 +42,7 @@ import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonChip } from "./WhyLessonChip";
 import { WhyThisChip } from "./WhyThisChip";
-import { FOCUS_RING, ringStyle, stepPromptText, stepReadAloudText, tutorOrFallback } from "./identity";
+import { FOCUS_RING, highContrastIdentity, ringStyle, stepPromptText, stepReadAloudText, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
 
 export interface LessonShellClientProps {
@@ -70,10 +70,16 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // software-only method the web shell can drive end-to-end (1-switch
   // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
   const a11yProfile = useLearnerAccessibilityProfile(learnerId);
-  const aacMethod = a11yProfile?.aacInputMethod ?? "touch";
-  const aacScanEnabled = !!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2");
+  // Brain-driven render flags arrive with the prepared session; the shell
+  // honors them alongside the canonical accessibility prefs (design §5:
+  // flags consumed by every surface — either source alone is sufficient).
+  const rpFlags = view.renderProfile;
+  const aacMethod = a11yProfile?.aacInputMethod ?? (rpFlags?.switchScan ? "switch_1" : "touch");
+  const aacScanEnabled =
+    (!!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2")) || !!rpFlags?.switchScan;
+  const reducedMotion = !!a11yProfile?.reducedMotion || !!rpFlags?.reducedMotion;
 
-  const tutor = tutorOrFallback(view.tutor, tutorSlug);
+  const tutor = highContrastIdentity(tutorOrFallback(view.tutor, tutorSlug), !!rpFlags?.highContrast);
   const [exiting, setExiting] = React.useState(false);
   const [chatPrefill, setChatPrefill] = React.useState<string | null>(null);
 
@@ -324,7 +330,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         largeText={largeText}
         // OS setting ∪ approved pref; the OS signal is read inside the
         // player (matchMedia) and wins even when the pref is unset.
-        reducedMotionPreferred={!!a11yProfile?.reducedMotion}
+        reducedMotionPreferred={reducedMotion}
         captionsLocked={!!a11yProfile?.captionsAlwaysOn}
         onBegin={view.beginExplainer}
         onComplete={view.completeExplainer}
@@ -457,9 +463,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     >
       <AACScanRoot activateKey={[" ", "Enter"]}>
     <div
-      className="min-h-screen"
+      className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
       style={{
-        background: `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
+        background: rpFlags?.highContrast
+          ? "#FFFFFF"
+          : `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
       }}
     >
       <LessonHeader
@@ -580,7 +588,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           <button
             type="button"
             onClick={() => void view.startBreak()}
-            className={cn("min-h-[36px] whitespace-nowrap rounded-pill bg-white/15 px-3 text-[12.5px] font-extrabold hover:bg-white/25 focus-visible:ring-white", FOCUS_RING)}
+            className={cn("min-h-[44px] whitespace-nowrap rounded-pill bg-white/15 px-3 text-[12.5px] font-extrabold hover:bg-white/25 focus-visible:ring-white", FOCUS_RING)}
           >
             {t("takeBreak")}
           </button>
@@ -588,7 +596,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
             type="button"
             onClick={view.dismissBreakNudge}
             aria-label={t("breakNudgeDismiss")}
-            className={cn("grid size-9 place-items-center rounded-full hover:bg-white/15 focus-visible:ring-white", FOCUS_RING)}
+            className={cn("grid size-11 place-items-center rounded-full hover:bg-white/15 focus-visible:ring-white", FOCUS_RING)}
           >
             <X className="size-4" aria-hidden />
           </button>

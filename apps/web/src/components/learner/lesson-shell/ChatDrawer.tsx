@@ -140,7 +140,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
                 disabled={thinking}
                 onClick={() => void send(chip)}
                 className={cn(
-                  "min-h-[36px] rounded-pill bg-surface px-3 py-1.5 text-[12px] font-bold text-primary hover:bg-primary/10 disabled:opacity-60 focus-visible:ring-primary",
+                  "min-h-[44px] rounded-pill bg-surface px-3 py-1.5 text-[12px] font-bold text-primary hover:bg-primary/10 disabled:opacity-60 focus-visible:ring-primary",
                   FOCUS_RING,
                 )}
               >

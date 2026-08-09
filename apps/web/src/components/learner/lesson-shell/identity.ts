@@ -26,6 +26,17 @@ export function tutorOrFallback(tutor: TutorShellIdentity | null, tutorSlug: str
 }
 
 /**
+ * High-contrast identity transform (design §5: tutor tint → white, borders
+ * and ink → near-black, primary #4C1D95). Applied once where the shell
+ * resolves its tutor tokens, so every component inherits it — structure and
+ * copy never change, only the paint.
+ */
+export function highContrastIdentity(tutor: TutorShellIdentity, enabled: boolean): TutorShellIdentity {
+  if (!enabled) return tutor;
+  return { ...tutor, color: "#4C1D95", tint: "#FFFFFF", border: "#0F172A" };
+}
+
+/**
  * WCAG 2.2 focus ring (specs/04 §2): 3px, offset 2. Pair with `ringStyle()`
  * to paint the ring in the tutor accent, or add `focus-visible:ring-primary`
  * for the brand accent.

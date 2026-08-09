@@ -117,7 +117,7 @@ export function CoachDock({
                         : rung.label
                   }
                   className={cn(
-                    "inline-flex min-h-[36px] items-center gap-1 rounded-pill px-3.5 text-[12.5px] font-extrabold transition",
+                    "inline-flex min-h-[44px] items-center gap-1 rounded-pill px-3.5 text-[12.5px] font-extrabold transition",
                     FOCUS_RING,
                     rung.state === "done" && "bg-surface text-muted",
                     rung.state === "current" && "shadow-card",

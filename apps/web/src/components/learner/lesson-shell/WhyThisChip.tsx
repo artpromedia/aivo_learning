@@ -22,7 +22,7 @@ export function WhyThisChip({ text }: { text: string }) {
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "inline-flex min-h-[32px] items-center gap-1 rounded-pill border-[1.5px] border-dashed border-violet-300 bg-violet-50 px-3 py-1 text-[11.5px] font-extrabold text-violet-700 hover:bg-violet-100 focus-visible:ring-violet-400",
+          "inline-flex min-h-[44px] items-center gap-1 rounded-pill border-[1.5px] border-dashed border-violet-300 bg-violet-50 px-3 py-1 text-[11.5px] font-extrabold text-violet-700 hover:bg-violet-100 focus-visible:ring-violet-400",
           FOCUS_RING,
         )}
       >

@@ -232,6 +232,12 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   } else if (session.onBreak) {
     body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} />;
   } else if (session.step && session.lesson && session.tutor) {
+    // Brain-driven render flags (design §5): high contrast swaps the tutor
+    // accents for the near-black-on-white set; reduced motion reaches the
+    // explainer player (the OS setting still wins inside it).
+    const shellTutor = session.renderProfile?.highContrast
+      ? { ...session.tutor, color: "#4C1D95", tint: "#FFFFFF", border: "#0F172A" }
+      : session.tutor;
     // Pre-lesson explainer (ADR 0017): mounts inside the welcome step only.
     // Descriptor absent (flag off) ⇒ slot null ⇒ the card is unchanged.
     const explainerSlot =
@@ -239,9 +245,9 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         <ExplainerCardNative
           explainer={session.explainer}
           view={session.explainerView}
-          tutor={session.tutor}
+          tutor={shellTutor}
           largeText={Boolean(session.renderProfile?.largeText)}
-          reducedMotion={false}
+          reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
           tablet={tablet}
           onBegin={session.beginExplainer}
           onComplete={session.completeExplainer}
@@ -256,7 +262,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         step={session.step}
         lesson={session.lesson}
         renderProfile={session.renderProfile}
-        tutor={session.tutor}
+        tutor={shellTutor}
         phase={session.phase}
         awaitingNext={session.awaitingNext}
         onAnswer={session.answer}
