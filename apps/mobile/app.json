@@ -150,6 +150,7 @@
       ],
       "./plugins/withLessonLock",
       "./plugins/withAivoFocus",
+      "./plugins/withFmtXcodeCompatibility",
       [
         "expo-notifications",
         {

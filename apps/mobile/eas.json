@@ -42,8 +42,8 @@
         "releaseStatus": "completed"
       },
       "ios": {
-        "ascAppId": "$ASC_APP_ID",
-        "appleTeamId": "$APPLE_TEAM_ID"
+        "ascAppId": "6797368881",
+        "appleTeamId": "7647FA7MXK"
       }
     },
     "internal": {
