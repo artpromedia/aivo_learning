@@ -35,6 +35,7 @@ import {
   promptLine,
   releaseSoft,
   resolveMotionFlags,
+  returnHome,
   sceneAddends,
   selectItem,
   setCoach,
@@ -76,6 +77,15 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
   const [particles, setParticles] = React.useState<Array<Record<string, string>>>([]);
   const strokesRef = React.useRef<InkStroke[]>([]);
   const submittedRef = React.useRef(false);
+  const wrongDropsRef = React.useRef(0);
+  const [oopsToast, setOopsToast] = React.useState<string | null>(null);
+  const oopsTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(
+    () => () => {
+      if (oopsTimerRef.current) clearTimeout(oopsTimerRef.current);
+    },
+    [],
+  );
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
   const dragRef = React.useRef<{ id: string; startX: number; startY: number; originX: number; originY: number; moved: boolean } | null>(null);
@@ -153,11 +163,34 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     return { x: ((clientX - rect.left) / rect.width) * 100, y: ((clientY - rect.top) / rect.height) * 100 };
   };
 
+  // Rejected drop (design README §6: wrong-drop toast + auto-hint): a brief
+  // oops toast — the scene's authored line when it has one — and, after the
+  // FIRST wrong drop only, the scene's nudge auto-arrives as help rung 0.
+  // Never red, never a penalty: the work stays on the board.
+  const handleRejectedDrop = (itemId: string, zoneIndex: number, reason: "occupied" | "rejected") => {
+    sound.cue("soft");
+    touchIdle();
+    // Drift back home so a not-placed item never rests on a zone (no-op for
+    // the tap-tap path, where the item never left home).
+    setState((s) => returnHome(s, itemId));
+    emitEvent("stage_drop", { itemId, zone: zoneIndex, rejected: true, reason });
+    setOopsToast(scene.oops ?? t(reason === "occupied" ? "oopsFull" : "oopsWrongSpot"));
+    if (oopsTimerRef.current) clearTimeout(oopsTimerRef.current);
+    oopsTimerRef.current = setTimeout(() => setOopsToast(null), 2600);
+    if (wrongDropsRef.current === 0) {
+      setState((s) => helpRung(s, 0).state);
+      emitEvent("scaffold_applied", { reason: "wrong_drop_auto_hint", rung: 0 });
+    }
+    wrongDropsRef.current += 1;
+  };
+
   const handlePlace = (id: string, zoneIndex: number) => {
     const result = placeItem(state, id, zoneIndex);
     if (result.ok) {
       setState(result.state);
       sound.cue("snap");
+      if (oopsTimerRef.current) clearTimeout(oopsTimerRef.current);
+      setOopsToast(null);
       const order = result.order;
       setTimeout(() => sound.count(order), 110);
       touchIdle();
@@ -166,8 +199,10 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
         // "All aboard!" — theme-pack copy, interpolated from the scene.
         setState((s) => setCoach(s, themeCopy(pack.copy.full, sceneAddends(scene))));
       }
-    } else {
+    } else if (result.reason === "not_working") {
       sound.cue("soft");
+    } else {
+      handleRejectedDrop(id, zoneIndex, result.reason);
     }
     setHoverZone(-1);
   };
@@ -379,11 +414,17 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
                 type="button"
                 aria-label={`${zone.label ?? `${pack.zoneWord} ${zone.index + 1}`} — ${filled ? t("zoneFilled") : t("zoneEmpty")}`}
                 onClick={() => {
+                  const selectedId = state.selectedId;
                   const result = tapZone(state, zone.index);
                   if (result.ok) {
                     setState(result.state);
                     sound.cue("snap");
+                    if (oopsTimerRef.current) clearTimeout(oopsTimerRef.current);
+                    setOopsToast(null);
                     setTimeout(() => sound.count(result.order), 110);
+                  } else if (selectedId && result.reason !== "not_working") {
+                    // Tap-tap alternative gets the same wrong-drop treatment.
+                    handleRejectedDrop(selectedId, zone.index, result.reason);
                   }
                 }}
                 className={cn("absolute z-[2] grid place-items-center rounded-full", FOCUS_RING)}
@@ -479,6 +520,17 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
 
           {/* soft (incorrect) dim — auto-releases; work stays on the board */}
           <div className="pointer-events-none absolute inset-0 z-10" style={{ background: `rgba(15,23,42,${STAGE_MOTION.sceneDimOpacity})`, opacity: state.soft ? 1 : 0, transition: `opacity ${motion.sceneDimMs}ms ease` }} aria-hidden />
+
+          {/* wrong-drop oops toast — brief, warm, auto-dismisses */}
+          {oopsToast && (
+            <div
+              role="status"
+              className="pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 rounded-[16px] border px-[18px] py-3 text-[15px] font-extrabold motion-safe:animate-pop-in"
+              style={{ top: 14, maxWidth: 560, background: "#FFF7ED", borderColor: "#FED7AA", color: "#9A3412" }}
+            >
+              {oopsToast}
+            </div>
+          )}
 
           {/* prompt card */}
           {(state.phase === "working" || state.phase === "celebration") && (

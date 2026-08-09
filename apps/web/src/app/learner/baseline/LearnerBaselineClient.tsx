@@ -1,0 +1,74 @@
+"use client";
+
+/**
+ * Learner-surface wrapper for the adaptive baseline warm-up runner (design
+ * handoff README §2 places baseline at /learner/baseline; `Baseline
+ * Warm-up.dc.html` is the learner-context flow feeding the
+ * `baseline_required` lesson gate).
+ *
+ * The runner at /onboarding/baseline-adaptive is the single source of truth
+ * for the warm-up — assent, access check, server-authoritative items
+ * (ADR 0014), breaks, exit ticket, finalize — and is rendered here verbatim
+ * rather than forked, so the two entry points can never drift. It was written
+ * for the parent onboarding session though, so every exit it knows routes to
+ * parent surfaces (/parent/home, /onboarding/brain-review, the legacy
+ * /onboarding/baseline fallback), all of which are role-gated to parents and
+ * would dead-end a learner session on RoleDenied.
+ *
+ * So this wrapper provides a scoped app router whose push/replace map each
+ * parent-context destination to its learner-context equivalent — the tutor
+ * shelf. `useRouter()` (next/navigation) is `useContext(AppRouterContext)`,
+ * so the runner picks the mapped router up without any change to its own
+ * code; useSearchParams/usePathname read different contexts and are
+ * untouched. The context import is the same semi-public module Next's own
+ * testing docs and next-router-mock rely on.
+ */
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import {
+  AppRouterContext,
+  type AppRouterInstance,
+} from "next/dist/shared/lib/app-router-context.shared-runtime";
+import AdaptiveBaselineRunner from "@/app/onboarding/baseline-adaptive/page";
+
+/**
+ * Map a runner destination to the learner-context surface.
+ *
+ * - Completion ("See the plan") sends a parent to /onboarding/brain-review;
+ *   a learner lands back on the tutor shelf, where the baseline_required
+ *   gate has lifted.
+ * - "Finish later" / "Not now" / error exits point at /parent/home; the
+ *   learner's home surface is the shelf (progress is saved server-side and
+ *   the session resumes on the next visit).
+ * - The legacy-quiz fallback (/onboarding/baseline, assessment-svc
+ *   unreachable in a self-contained topology) is a parent-session surface;
+ *   the learner's honest way back is the shelf, whose gate offers the
+ *   warm-up again.
+ *
+ * Kept as a prefix catch-all over /parent/* + /onboarding/* so a future
+ * parent-surface exit added to the runner can never dead-end a child on a
+ * RoleDenied screen.
+ */
+function learnerDestination(href: string): string {
+  if (href.startsWith("/parent/") || href.startsWith("/onboarding/")) {
+    return "/learner/stages";
+  }
+  return href;
+}
+
+export function LearnerBaselineClient() {
+  const appRouter = useRouter();
+  const scopedRouter = React.useMemo<AppRouterInstance>(
+    () => ({
+      ...appRouter,
+      push: (href, options) => appRouter.push(learnerDestination(href), options),
+      replace: (href, options) => appRouter.replace(learnerDestination(href), options),
+    }),
+    [appRouter],
+  );
+  return (
+    <AppRouterContext.Provider value={scopedRouter}>
+      <AdaptiveBaselineRunner />
+    </AppRouterContext.Provider>
+  );
+}

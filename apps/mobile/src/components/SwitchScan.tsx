@@ -13,6 +13,27 @@ interface ScanCtx {
 }
 const Ctx = React.createContext<ScanCtx | null>(null);
 
+/** Session-scoped enable line into the provider (see useRenderProfileSwitchScan). */
+const SessionScanCtx = React.createContext<((on: boolean) => void) | null>(null);
+
+/**
+ * Brain render-profile enable source (design §5): a lesson session whose
+ * `renderProfile.switchScan` flag is on turns scanning on for the duration of
+ * that surface, even when the learner's device preference is off — EITHER
+ * source alone suffices, exactly as the web shell resolves it
+ * (LessonShellClient: aacScanEnabled = prefs-scanning OR renderProfile flag).
+ * The flag clears when the calling surface unmounts, so the device preference
+ * alone decides everywhere else.
+ */
+export function useRenderProfileSwitchScan(on: boolean): void {
+  const set = React.useContext(SessionScanCtx);
+  React.useEffect(() => {
+    if (!set) return;
+    set(on);
+    return () => set(false);
+  }, [on, set]);
+}
+
 /** Single-switch scanning: a highlight auto-advances through registered targets; one action
  *  ("Select" bar, or Space/Enter on web) activates the highlighted target. Mounts a control bar
  *  when the learner's scanning mode is on. The scan interval comes from the
@@ -20,7 +41,11 @@ const Ctx = React.createContext<ScanCtx | null>(null);
  *  devices via learnerProfile) — not a hardcoded constant. */
 export function SwitchScanProvider({ children }: { children: React.ReactNode }) {
   const t = useTranslations("mobile.components.switchScan");
-  const { scanning, audioFirst, scanDelayMs } = useLearnerProfile();
+  const { scanning: profileScanning, audioFirst, scanDelayMs } = useLearnerProfile();
+  // Render-profile flag from the ACTIVE lesson session (design §5): either the
+  // learner's synced preference or the session's Brain-driven flag enables.
+  const [sessionScan, setSessionScan] = React.useState(false);
+  const scanning = profileScanning || sessionScan;
   const targets = React.useRef<Target[]>([]);
   const [order, setOrder] = React.useState<string[]>([]);
   const [idx, setIdx] = React.useState(0);
@@ -78,7 +103,7 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
 
   return (
     <Ctx.Provider value={{ enabled: scanning, register, activeId }}>
-      {children}
+      <SessionScanCtx.Provider value={setSessionScan}>{children}</SessionScanCtx.Provider>
       {scanning && order.length ? (
         <View style={s.bar} accessibilityRole="toolbar">
           <View style={{ flex: 1 }}>

@@ -15,13 +15,16 @@ export interface LessonRoadmapProps {
 /**
  * The six-stage lesson roadmap. Done = ✓ emerald, current = tutor tint +
  * pulse (motion-safe only), upcoming = slate. Never color-only: done stages
- * carry a ✓ glyph and every item has a state-bearing aria-label.
+ * carry a ✓ glyph and every item has a state-bearing aria-label. The rail
+ * variant also carries each stage's plan line (design `stagePlan`, canonical
+ * copy in `ALL_TUTORS_STAGE_PLAN` from `@aivo/content-pack/lessons`).
  */
 export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapProps) {
   const t = useTranslations("learner.lesson");
 
   const items = LESSON_STAGES.map((stage, i) => {
     const label = t(`stages.${stage}`);
+    const plan = t(`stagePlan.${stage}`);
     const state: "done" | "current" | "upcoming" = i < currentIndex ? "done" : i === currentIndex ? "current" : "upcoming";
     const aria =
       state === "done"
@@ -29,7 +32,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
         : state === "current"
           ? t("a11y.stageCurrent", { stage: label })
           : t("a11y.stageUpcoming", { stage: label });
-    return { stage, label, state, aria };
+    return { stage, label, plan, state, aria };
   });
 
   const dot = (state: "done" | "current" | "upcoming") =>
@@ -75,7 +78,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
 
   return (
     <ol aria-label={t("a11y.roadmap")} className="space-y-1.5 rounded-[18px] border border-subtle bg-white p-3 shadow-card">
-      {items.map(({ stage, label, state, aria }) => (
+      {items.map(({ stage, label, plan, state, aria }) => (
         <li
           key={stage}
           aria-label={aria}
@@ -88,8 +91,11 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
           style={state === "current" ? { background: tutor.tint, borderColor: tutor.border, color: tutor.color } : undefined}
         >
           {dot(state)}
-          <span className="text-[13px] font-extrabold" aria-hidden>
-            {label}
+          <span className="min-w-0" aria-hidden>
+            <span className="block text-[13px] font-extrabold">{label}</span>
+            <span className={cn("block text-[11.5px] font-semibold leading-snug", state === "current" ? "opacity-80" : "text-muted-faint")}>
+              {plan}
+            </span>
           </span>
         </li>
       ))}

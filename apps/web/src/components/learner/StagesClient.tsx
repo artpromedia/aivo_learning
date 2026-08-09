@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, Play, Lock } from "lucide-react";
+import { ChevronLeft, Play, Lock, ArrowRight } from "lucide-react";
+import { getTutorShell } from "@aivo/lesson-shell";
 import type { Tutor } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { listLessonShellTutors } from "@/lib/api/lesson-shell";
@@ -35,6 +36,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const t = useTranslations("learner.stages");
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
+  const th = useTranslations("learner.lesson.homework");
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   // Backend-authoritative shell registry: which tutor shells exist is decided
   // by the server (GET /api/lesson-shell/tutors, mirroring learning-svc). The
@@ -43,6 +45,15 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   // the hub.
   const shellRegistry = useResult(() => listLessonShellTutors(), []);
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
+  // Each card carries the tutor's promise line (design shelf). The
+  // backend-authoritative registry wins; the shared shell registry is the
+  // deterministic fallback when that call degrades.
+  const promiseFor = (id: string): string =>
+    (shellRegistry.status === "success"
+      ? shellRegistry.data?.tutors.find((entry) => entry.slug === id)?.promise
+      : undefined) ??
+    getTutorShell(id)?.promise ??
+    "";
   const [locked, setLocked] = React.useState<Tutor | null>(null);
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "error">("idle");
   // i18n keys marked "new" below aren't in messages/*.json yet (translator-owned);
@@ -101,6 +112,24 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
         </div>
       )}
 
+      {/* Homework help — an always-present mode entry, never entitlement-gated
+          (homework is a desk frame, not a 15th tutor). */}
+      <Link
+        href="/learner/homework"
+        className="mb-5 flex items-center gap-4 rounded-[24px] border border-[#99F6E4] bg-[#F0FDFA] px-5 py-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        <span aria-hidden className="grid size-[54px] shrink-0 place-items-center rounded-[18px] border border-[#99F6E4] bg-white text-[28px]">
+          🎒
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-heading text-[19px] font-semibold text-[#0F766E]">{th("title")}</span>
+          <span className="block text-[14px] font-semibold text-[#115E59]">{th("promise")}</span>
+        </span>
+        <span className="hidden shrink-0 items-center gap-1 rounded-pill bg-[#CCFBF1] px-3.5 py-1.5 text-[13px] font-extrabold text-[#0F766E] sm:flex">
+          {t("anySubject")} <ArrowRight className="size-3.5" aria-hidden />
+        </span>
+      </Link>
+
       {tutors.status === "loading" && <Loading label={tc("states.loading")} />}
       {tutors.status === "error" && (
         <ErrorState onRetry={tutors.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
@@ -136,8 +165,11 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                   </div>
                   <div className="p-4">
                     <div className="font-heading text-[17px] font-semibold text-ink">{tt(tutor.id)}</div>
-                    <div className="mb-2.5 h-[33px] text-[12.5px] leading-snug text-muted-faint">
+                    <div className="text-[12.5px] leading-snug text-muted-faint">
                       {tt(`subjects.${tutor.subject}`)}
+                    </div>
+                    <div className="mb-2.5 mt-1 min-h-[36px] text-[12.5px] leading-snug text-muted">
+                      {promiseFor(tutor.id)}
                     </div>
                     <div className="flex items-center justify-between">
                       <span className={isLocked ? "text-xs font-bold text-slate-400" : "text-xs font-bold text-muted"}>

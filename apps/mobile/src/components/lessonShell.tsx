@@ -10,10 +10,11 @@
  * languages), so web and mobile speak with one voice.
  */
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { View, Text, Pressable, TextInput, Modal, StyleSheet } from "react-native";
 import type { Lesson, PrepareLessonResponse, RenderProfile, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { speak } from "@mobile/speak";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
@@ -87,6 +88,9 @@ export interface StepActivityProps {
   onNext: () => void;
   onExit: () => void;
   onVoiceUnsupported: () => void;
+  /** LearnerEvent stream sink (stage_* events) — same contract as web's
+   *  StepActivity.onLearnerEvent, persisted per session via stageEvent. */
+  onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
   explainerSlot?: React.ReactNode;
 }
@@ -113,6 +117,7 @@ export function StepActivity(props: StepActivityProps) {
             tutor={props.tutor}
             awaitingNext={props.awaitingNext}
             onAnswer={props.onAnswer}
+            onLearnerEvent={props.onLearnerEvent}
           />
         );
       }
@@ -135,6 +140,7 @@ export function StepActivity(props: StepActivityProps) {
             tutor={props.tutor}
             awaitingNext={props.awaitingNext}
             onAnswer={props.onAnswer}
+            onLearnerEvent={props.onLearnerEvent}
           />
         );
       }
@@ -147,6 +153,7 @@ export function StepActivity(props: StepActivityProps) {
             tutor={props.tutor}
             awaitingNext={props.awaitingNext}
             onAnswer={props.onAnswer}
+            onLearnerEvent={props.onLearnerEvent}
           />
         );
       }
@@ -510,23 +517,54 @@ function OrderPicker({ step, renderProfile, awaitingNext, phase, onAnswer }: Ste
 }
 
 /**
- * Speak steps on mobile: native speech capture isn't wired in this build, so
- * the honest path is the type-instead fallback the contract already defines
- * ("Say it or type it — both count the same"). The voice_fallback_used event
- * is logged once so educators see the modality substitution.
+ * Speak steps on mobile — the design's hear-it / my-turn / typed-fallback
+ * ladder, honestly rendered (no capture consent on this build, so no mic
+ * pretense — AIVO-P1-14, same as web's practice mode):
+ *   • "🔊 Hear it first" models the target line via TTS (step.micSeed);
+ *   • the say-it-aloud attestation counts the same as speaking on web
+ *     ({ saidAloud: true }, no fallback event — the learner DID speak);
+ *   • typing counts too, and ONLY a typed submit logs voice_fallback_used
+ *     (once per step) so educators see a real modality substitution, not
+ *     an automatic flag on every speak step.
  */
 function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsupported }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
   const [text, setText] = React.useState("");
   const large = Boolean(renderProfile?.largeText);
-  const flagged = React.useRef(false);
-  React.useEffect(() => {
-    if (!flagged.current) { flagged.current = true; onVoiceUnsupported(); }
-  }, [onVoiceUnsupported]);
+  const typedFlagged = React.useRef(false);
+  const hearLine = step.micSeed ?? step.readAloud ?? promptFor(step, renderProfile);
+  const submitTyped = () => {
+    const v = text.trim();
+    if (!v || awaitingNext) return;
+    if (!typedFlagged.current) { typedFlagged.current = true; onVoiceUnsupported(); }
+    void onAnswer({ text: v }, "type");
+  };
   return (
     <View style={s.card}>
       <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
-      <Text style={s.smallStep}>{t("speakOrType")}</Text>
+      {/* Model first, always (design: hear-it before my-turn). */}
+      <Pressable
+        onPress={() => speak(hearLine)}
+        disabled={awaitingNext}
+        accessibilityRole="button"
+        accessibilityLabel={t("hearItFirst")}
+        style={[s.hearItBtn, awaitingNext && s.btnDisabled]}
+      >
+        <Text style={s.hearItBtnText}>🔊 {t("hearItFirst")}</Text>
+      </Pressable>
+      {step.micSeed ? <Text style={s.ccLine}>{t("ccLine", { text: step.micSeed })}</Text> : null}
+      {/* Say-it-aloud attestation — the primary path, never second-class. */}
+      <Text style={[s.bodyLine, large && s.largeText]}>{t("sayItPractice")}</Text>
+      <Pressable
+        onPress={() => { if (!awaitingNext) void onAnswer({ saidAloud: true }, "tap"); }}
+        disabled={awaitingNext}
+        accessibilityRole="button"
+        style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+      >
+        <Text style={s.primaryBtnText}>{t("speakFallback")}</Text>
+      </Pressable>
+      {/* Equal-status type path (voice_fallback_used logs on actual use). */}
+      <Text style={[s.smallStep, { marginTop: 12 }]}>{t("speakOrType")}</Text>
       <TextInput
         value={text}
         onChangeText={setText}
@@ -537,12 +575,12 @@ function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsuppo
         multiline
       />
       <Pressable
-        onPress={() => { const v = text.trim(); if (v) void onAnswer({ text: v }, "type"); }}
+        onPress={submitTyped}
         disabled={awaitingNext || !text.trim()}
         accessibilityRole="button"
-        style={[s.primaryBtn, (awaitingNext || !text.trim()) && s.btnDisabled]}
+        style={[s.ghostSendBtn, (awaitingNext || !text.trim()) && s.btnDisabled]}
       >
-        <Text style={s.primaryBtnText}>{t("send")}</Text>
+        <Text style={s.ghostSendBtnText}>{t("send")}</Text>
       </Pressable>
     </View>
   );
@@ -679,6 +717,136 @@ export function SupportToolbar({ onStuck, onAnotherWay, onReadAloud, onBreak, di
   );
 }
 
+export type AacKind = "help" | "again" | "did_it" | "break";
+
+/**
+ * AAC quick-words strip (Pad design, right-rail card): a 2×2 grid of the four
+ * phrases a low/non-verbal learner reaches for most. Tapping speaks the phrase
+ * and routes to the matching support (stuck ladder / re-speak prompt / break),
+ * with every tap logged as a stage_help_request `{ aac: … }` event — the
+ * caller (TutorStage) owns speech + actions so this stays a pure surface.
+ * Every cell is a switch-scan target (design §5: all actionable controls
+ * reachable).
+ */
+export function AacQuickWords({ tutorName, disabled, onTap }: {
+  tutorName: string;
+  disabled?: boolean;
+  onTap: (kind: AacKind, phrase: string) => void;
+}) {
+  const t = useTranslations("learner.lesson");
+  const chips: Array<{ k: AacKind; e: string; label: string }> = [
+    { k: "help", e: "🙋", label: t("aacHelp") },
+    { k: "again", e: "🔁", label: t("aacAgain") },
+    { k: "did_it", e: "✅", label: t("aacDidIt") },
+    { k: "break", e: "🌤️", label: t("aacBreak") },
+  ];
+  return (
+    <View style={s.aacCard}>
+      <Text style={s.aacTitle}>{t("aacTitle")}</Text>
+      <View style={s.aacGrid}>
+        {chips.map((chip) => (
+          <ScanTarget
+            key={chip.k}
+            onActivate={() => onTap(chip.k, chip.label)}
+            label={chip.label}
+            enabled={!disabled}
+            style={s.aacCell}
+          >
+            <Pressable
+              onPress={() => onTap(chip.k, chip.label)}
+              disabled={disabled}
+              accessibilityRole="button"
+              accessibilityLabel={chip.label}
+              style={[s.aacBtn, disabled && s.btnDisabled]}
+            >
+              <Text style={{ fontSize: 20 }} accessibilityElementsHidden>{chip.e}</Text>
+              <Text style={s.aacBtnText}>{chip.label}</Text>
+            </Pressable>
+          </ScanTarget>
+        ))}
+      </View>
+      <Text style={s.aacNote}>{t("aacNote", { tutor: tutorName })}</Text>
+    </View>
+  );
+}
+
+/**
+ * Phone bottom support bar (phone design): one pill bar — I'm stuck · 🔊 read
+ * aloud · 🌤️ break · ⋯ more — where "⋯" opens a bottom sheet with the two
+ * remaining supports (another way / save & exit, "lesson waits 7 days"). It
+ * REPLACES the inline SupportToolbar on phone; the tablet layout keeps the
+ * toolbar in its rail. In-flow at the bottom of the lesson surface (the screen
+ * scroll container is owned by the app chrome, so a viewport-fixed bar is not
+ * available to this component).
+ */
+export function PhoneSupportBar({ tutor, disabled, onStuck, onReadAloud, onBreak, onAnotherWay, onExit }: {
+  tutor: TutorShellIdentity;
+  disabled?: boolean;
+  onStuck: () => void;
+  onReadAloud: () => void;
+  onBreak: () => void;
+  onAnotherWay: () => void;
+  onExit: () => void;
+}) {
+  const t = useTranslations("learner.lesson");
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const close = () => setMoreOpen(false);
+  const iconBtn = (emoji: string, label: string, onPress: () => void, extra?: object) => (
+    <ScanTarget onActivate={onPress} label={label} enabled={!disabled} radius={23}>
+      <Pressable
+        onPress={onPress}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        style={[s.supportBarIconBtn, extra, disabled && s.btnDisabled]}
+      >
+        <Text style={{ fontSize: 16 }} accessibilityElementsHidden>{emoji}</Text>
+      </Pressable>
+    </ScanTarget>
+  );
+  return (
+    <>
+      <View style={s.supportBar}>
+        <ScanTarget onActivate={onStuck} label={t("imStuck")} enabled={!disabled} radius={999} style={{ flex: 1 }}>
+          <Pressable
+            onPress={onStuck}
+            disabled={disabled}
+            accessibilityRole="button"
+            style={[s.supportBarStuck, { backgroundColor: tutor.tint }, disabled && s.btnDisabled]}
+          >
+            <Text style={[s.supportBarStuckText, { color: tutor.color }]}>💡 {t("imStuck")}</Text>
+          </Pressable>
+        </ScanTarget>
+        {iconBtn("🔊", t("supportReadAloud"), onReadAloud)}
+        {iconBtn("🌤️", t("takeBreak"), onBreak)}
+        {iconBtn("⋯", t("moreSupports"), () => setMoreOpen(true), s.supportBarMoreBtn)}
+      </View>
+      <Modal visible={moreOpen} transparent animationType="slide" onRequestClose={close}>
+        <View style={s.sheetWrap}>
+          <Pressable style={{ flex: 1 }} onPress={close} accessibilityRole="button" accessibilityLabel={t("breakNudgeDismiss")} />
+          <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={t("moreSupports")}>
+            <View style={s.sheetHandle} />
+            <Pressable
+              onPress={() => { close(); onAnotherWay(); }}
+              accessibilityRole="button"
+              style={s.sheetRow}
+            >
+              <Text style={s.sheetRowText}>🔄 {t("anotherWay")}</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => { close(); onExit(); }}
+              accessibilityRole="button"
+              style={s.sheetRow}
+            >
+              <Text style={s.sheetRowText}>🚪 {t("saveExitWaits")}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // System states, resume, break, completion
 // ---------------------------------------------------------------------------
@@ -767,6 +935,7 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
  *  (useLessonSession status "complete" carries the durable SessionSummary). */
 export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onDone: () => void }) {
   const t = useTranslations("learner.lesson");
+  const conf = summary.confidence;
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("completeTitle")}</Text>
@@ -776,6 +945,14 @@ export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onD
         <Stat label={t("completeHints")} value={String(summary.hintsUsed)} />
         <Stat label={t("completeMastery")} value={`${summary.masteryFrom}→${summary.masteryTo}`} />
       </View>
+      {/* Confidence journey (design: "How it felt" on the completion sheet).
+          Rendered only from REAL captured check-in/reflect chips — a missing
+          side shows a dash, never an invented feeling. */}
+      {conf?.start || conf?.end ? (
+        <View style={s.confRow}>
+          <Text style={s.confText}>{t("completeConfidence", { start: conf?.start ?? "—", end: conf?.end ?? "—" })}</Text>
+        </View>
+      ) : null}
       {summary.flagsUsed.map((flag) => (
         <Text key={flag} style={s.bodyLine}>• {flag}</Text>
       ))}
@@ -869,4 +1046,36 @@ const s = StyleSheet.create({
   stat: { flex: 1, backgroundColor: C.primaryWash4, borderRadius: RADIUS.md, padding: 10, alignItems: "center" },
   statValue: { fontWeight: "800", fontSize: 15, color: C.ink },
   statLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
+
+  // Completion confidence line ("How it felt: … → …").
+  confRow: { backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.primaryBorderMuted, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 14, alignItems: "center", marginBottom: 10 },
+  confText: { fontSize: 12.5, fontWeight: "800", color: C.ink },
+
+  // Speak card (hear-it / attestation / typed fallback).
+  hearItBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, minHeight: 48, alignItems: "center", justifyContent: "center", marginBottom: 6 },
+  hearItBtnText: { fontWeight: "800", fontSize: 14.5, color: C.primary },
+  ccLine: { fontSize: 12, fontWeight: "800", color: C.muted, textAlign: "center", marginBottom: 8 },
+  ghostSendBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center" },
+  ghostSendBtnText: { color: C.ink2, fontWeight: "800", fontSize: 13.5 },
+
+  // AAC quick-words strip (tablet rail card, 2×2 grid, ≥64px cells).
+  aacCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14, marginTop: 12, ...shadow(2) },
+  aacTitle: { fontSize: 11, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase", color: C.primary, marginBottom: 8 },
+  aacGrid: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  aacCell: { flexBasis: "47%", flexGrow: 1 },
+  aacBtn: { alignItems: "center", justifyContent: "center", gap: 4, borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 6, minHeight: 64, backgroundColor: "#fff" },
+  aacBtnText: { fontSize: 12, fontWeight: "800", color: C.ink },
+  aacNote: { marginTop: 8, fontSize: 10.5, color: C.muted, fontWeight: "700" },
+
+  // Phone bottom support bar + "⋯" bottom sheet.
+  supportBar: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, padding: 6, marginBottom: 12, ...shadow(6) },
+  supportBarStuck: { borderRadius: RADIUS.pill, minHeight: 46, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  supportBarStuckText: { fontSize: 13, fontWeight: "800" },
+  supportBarIconBtn: { width: 46, minHeight: 46, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  supportBarMoreBtn: { backgroundColor: C.divider },
+  sheetWrap: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,.35)" },
+  sheet: { backgroundColor: "#fff", borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 26, gap: 6, ...shadow(14) },
+  sheetHandle: { width: 40, height: 4, borderRadius: RADIUS.pill, backgroundColor: C.border, alignSelf: "center", marginBottom: 14 },
+  sheetRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 14, minHeight: 50 },
+  sheetRowText: { fontSize: 14.5, fontWeight: "800", color: C.ink },
 });

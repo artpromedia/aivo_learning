@@ -56,7 +56,10 @@ export function LessonStateScreen({ state, tutor: tutorIn, tutorSlug, learnerId,
       ctas = [
         {
           label: t("states.baselineCta"),
-          href: `/onboarding/baseline-adaptive?learnerId=${encodeURIComponent(learnerId)}`,
+          // Learner-context warm-up entry (design handoff README §2) — the
+          // onboarding runner route is parent-gated and would RoleDenied a
+          // learner session.
+          href: `/learner/baseline?learnerId=${encodeURIComponent(learnerId)}`,
           variant: "primary",
         },
         backCta(t("states.baselineCta2"), "ghost"),

@@ -7,7 +7,7 @@ import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
-import { ScanTarget } from "@mobile/components/SwitchScan";
+import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { queueExplainerEvent, queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
@@ -16,15 +16,18 @@ import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
 import {
+  AacQuickWords,
   BreakOverlayCard,
   CompleteCard,
   FeedbackBanner,
   LessonRoadmap,
   MasteryBar,
+  PhoneSupportBar,
   ResumeCard,
   StepActivity,
   SupportToolbar,
   SystemStateCard,
+  type AacKind,
 } from "@mobile/components/lessonShell";
 
 /**
@@ -78,11 +81,42 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
 
   React.useEffect(() => () => stopSpeaking(), []);
 
+  // Brain render-profile switch-scan flag (design §5): the session's flag is
+  // a SECOND enable source for the app-level scanner — either the learner's
+  // synced device preference or this flag alone suffices, as on web. Clears
+  // when the lesson surface unmounts.
+  useRenderProfileSwitchScan(Boolean(session.renderProfile?.switchScan));
+
   // Offline durability: arm the foreground auto-flush once, keep a durable
   // local copy of each prepared lesson, and queue a failed completion write so
   // it retries in the background (and across app restarts) — the copy on the
   // completeError card promises exactly this, no more.
   React.useEffect(() => { startOutboxAutoFlush(); }, []);
+
+  // Offline banner signal (design §3: offline is NOT a gate). Two honest
+  // sources: the hook's navigator.onLine mirror (real on web builds; native
+  // has no such API and stays true) and the durable outbox depth — queued
+  // writes mean our API is unreachable, the native equivalent of "offline".
+  // While anything is queued this screen also keeps draining the outbox, so
+  // the banner's promise ("saves when we're back") is actively true here.
+  const [queuedWrites, setQueuedWrites] = React.useState(0);
+  React.useEffect(() => {
+    let alive = true;
+    const tick = () => {
+      void outbox
+        .size()
+        .then((n) => {
+          if (!alive) return;
+          setQueuedWrites(n);
+          if (n > 0) void flushOutbox();
+        })
+        .catch(() => {});
+    };
+    tick();
+    const iv = setInterval(tick, 12000);
+    return () => { alive = false; clearInterval(iv); };
+  }, []);
+  const offline = session.online === false || queuedWrites > 0;
   React.useEffect(() => {
     if (session.status === "inStep" && session.sessionId && session.lesson && learnerId) {
       void lessonCache
@@ -126,6 +160,32 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       });
     });
   }, [session, setScreen, focusSession]);
+
+  // Read the current step aloud (accommodation-aware) — one path shared by
+  // the support toolbar, the phone bottom bar and the AAC "Again please".
+  const readCurrentAloud = React.useCallback(() => {
+    const step = session.step;
+    if (!step) return;
+    session.readAloud(step.readAloud ?? (session.renderProfile?.simplifiedCopy ? step.simplePrompt ?? step.prompt : step.prompt));
+  }, [session]);
+
+  // AAC quick words (Pad design): every tap speaks and logs stage_help_request
+  // `{ aac: … }` (prototype parity), then routes to its support — help opens
+  // the stuck ladder, again re-speaks the prompt (read_aloud_requested), break
+  // starts a break; "I did it" is the spoken phrase + the logged event only.
+  const handleAac = React.useCallback(
+    (kind: AacKind, phrase: string) => {
+      session.stageEvent("stage_help_request", { aac: kind });
+      if (kind === "again") {
+        readCurrentAloud();
+        return;
+      }
+      speak(phrase);
+      if (kind === "help") void session.stuck();
+      else if (kind === "break") void session.startBreak();
+    },
+    [session, readCurrentAloud],
+  );
 
   // Fail closed: no authenticated learner → no lesson, no demo identity.
   if (!learnerId) {
@@ -269,6 +329,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onNext={session.next}
         onExit={exitAndSave}
         onVoiceUnsupported={session.voiceFallback}
+        onLearnerEvent={session.stageEvent}
         explainerSlot={explainerSlot}
       />
     );
@@ -290,21 +351,37 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         ) : null}
       </>
     );
+    // Supports per surface (design parity): the tablet keeps the toolbar in
+    // its rail plus the AAC quick-words strip under the stage area; the phone
+    // gets the bottom pill bar (stuck · read aloud · break · ⋯ sheet) instead
+    // of the inline toolbar — same actions, the design's phone shape.
     const supports = session.step.kind !== "welcome" ? (
-      <SupportToolbar
-        onStuck={() => void session.stuck()}
-        onAnotherWay={() => void session.anotherWay()}
-        onReadAloud={() => {
-          const step = session.step!;
-          session.readAloud(step.readAloud ?? (session.renderProfile?.simplifiedCopy ? step.simplePrompt ?? step.prompt : step.prompt));
-        }}
-        onBreak={() => void session.startBreak()}
-        disabled={session.awaitingNext}
-      />
+      tablet ? (
+        <SupportToolbar
+          onStuck={() => void session.stuck()}
+          onAnotherWay={() => void session.anotherWay()}
+          onReadAloud={readCurrentAloud}
+          onBreak={() => void session.startBreak()}
+          disabled={session.awaitingNext}
+        />
+      ) : (
+        <PhoneSupportBar
+          tutor={shellTutor}
+          disabled={session.awaitingNext}
+          onStuck={() => void session.stuck()}
+          onReadAloud={readCurrentAloud}
+          onBreak={() => void session.startBreak()}
+          onAnotherWay={() => void session.anotherWay()}
+          onExit={exitAndSave}
+        />
+      )
+    ) : null;
+    const aacStrip = tablet && session.step.kind !== "welcome" ? (
+      <AacQuickWords tutorName={shellTutor.name} disabled={session.awaitingNext} onTap={handleAac} />
     ) : null;
     body = tablet ? (
       <View style={s.twoCol}>
-        <View style={{ flex: 1.2 }}>{activity}{feedback}</View>
+        <View style={{ flex: 1.2 }}>{activity}{feedback}{aacStrip}</View>
         <View style={{ flex: 1 }}>{supports}</View>
       </View>
     ) : (
@@ -322,6 +399,14 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   return (
     <View>
       <BackToHome />
+      {/* Offline is NOT a gate (design §3): the saved lesson keeps playing,
+          writes queue durably, and this persistent top banner says exactly
+          that — same copy/key as the web shell's banner. */}
+      {offline && (inLesson || session.status === "saving" || session.status === "completeError") ? (
+        <View style={s.offlineBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          <Text style={s.offlineBannerText}>{t("offlineBanner")}</Text>
+        </View>
+      ) : null}
       {header}
       {inLesson ? <LessonRoadmap stageIndex={session.stageIndex} /> : null}
       {inLesson ? <MasteryBar masteryStart={session.masteryStart} masteryEst={session.masteryEst} stars={session.stars} /> : null}
@@ -371,6 +456,10 @@ const s = StyleSheet.create({
   twoCol: { flexDirection: "row", gap: 18, alignItems: "flex-start" },
   usageBanner: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGold, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
   usageBannerText: { fontWeight: "800", fontSize: 13, color: C.warnInkBrown },
+
+  // Offline continuity strip (design §3) — persistent, non-blocking, top.
+  offlineBanner: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGold, borderRadius: RADIUS.md, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 10 },
+  offlineBannerText: { fontSize: 11.5, fontWeight: "800", color: C.warnInkBrown, textAlign: "center" },
 
   // Break-nudge banner (web LessonShellClient parity): gentle prompt after a
   // few steps without a break, always dismissible.

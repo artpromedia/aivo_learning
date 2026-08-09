@@ -386,7 +386,9 @@ export function useLessonSession(options: {
   const sessionIdRef = React.useRef(sessionId);
   sessionIdRef.current = sessionId;
   React.useEffect(() => {
-    if (typeof window === "undefined") return;
+    // React Native has a window global without DOM event methods — this
+    // shared hook must not throw there (native reads `online` differently).
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
     setOnline(navigator.onLine !== false);
     const flushTick = () => {
       if (navigator.onLine === false) return;

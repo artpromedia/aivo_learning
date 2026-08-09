@@ -21,6 +21,11 @@ export interface RhythmPadsNativeProps {
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
   ) => Promise<void>;
+  /** LearnerEvent stream (same payload shapes as web's StageScene emitter):
+   *  each echo tap logs stage_tap_count — a wrong-order tap resets locally
+   *  (replay, never a server miss), so the tap stream is the durable
+   *  evidence of the echo work. */
+  onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }
 
 const PADS = [
@@ -30,7 +35,7 @@ const PADS = [
 ] as const;
 const BEAT_MS = 520;
 
-export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: RhythmPadsNativeProps) {
+export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent }: RhythmPadsNativeProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const pattern = React.useMemo(
     () => (scene.answer.kind === "echo" ? scene.answer.pattern : []),
@@ -43,6 +48,14 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: Rhyth
   const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
   const submittedRef = React.useRef(false);
   const timersRef = React.useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const onLearnerEventRef = React.useRef(onLearnerEvent);
+  onLearnerEventRef.current = onLearnerEvent;
+  const emitEvent = React.useCallback(
+    (type: string, payload: Record<string, string | number | boolean> = {}) => {
+      onLearnerEventRef.current?.(type, { sceneId: scene.sceneId, ...payload });
+    },
+    [scene.sceneId],
+  );
 
   React.useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
 
@@ -73,6 +86,9 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: Rhyth
     setLit(pad);
     timersRef.current.push(setTimeout(() => setLit(-1), 180));
     const position = echoed.length;
+    // Echo tap evidence (design event dictionary): pad identity + the tap's
+    // ordinal in the current echo attempt, stamped with the sceneId.
+    emitEvent("stage_tap_count", { itemId: `pad-${pad}`, count: position + 1 });
     if (pattern[position] === pad) {
       const next = [...echoed, pad];
       setEchoed(next);
@@ -127,6 +143,9 @@ export function RhythmPadsNative({ scene, tutor, awaitingNext, onAnswer }: Rhyth
           onPress={() => {
             if (scene.nudge) setCoachLine(scene.nudge);
             setHintsUsed((h) => h + 1);
+            // One-rung ladder natively — always the nudge (rung 0), same
+            // payload shape as the web Stage's help emitter.
+            emitEvent("stage_help_request", { rung: 0 });
           }}
           accessibilityRole="button"
           style={r.hintBtn}

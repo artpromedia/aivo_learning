@@ -21,6 +21,11 @@ export interface CodeGridNativeProps {
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
   ) => Promise<void>;
+  /** LearnerEvent stream (same payload shapes as web's StageScene emitter):
+   *  every run logs stage_answer_submit — a failed run stays local (the plan
+   *  is editable, never a server miss), so this event is the only durable
+   *  evidence of those attempts. */
+  onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }
 
 type Dir = "u" | "d" | "l" | "r";
@@ -42,7 +47,7 @@ function stepFrom([x, y]: [number, number], dir: Dir): [number, number] {
   return [Math.max(0, Math.min(COLS - 1, next[0])), Math.max(0, Math.min(ROWS - 1, next[1]))];
 }
 
-export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGridNativeProps) {
+export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent }: CodeGridNativeProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const [plan, setPlan] = React.useState<Dir[]>(() => scene.code?.seed ?? []);
   const [robo, setRobo] = React.useState<[number, number]>(START);
@@ -50,7 +55,16 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGri
   const [hintsUsed, setHintsUsed] = React.useState(0);
   const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
   const submittedRef = React.useRef(false);
+  const attemptsRef = React.useRef(0);
   const timersRef = React.useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const onLearnerEventRef = React.useRef(onLearnerEvent);
+  onLearnerEventRef.current = onLearnerEvent;
+  const emitEvent = React.useCallback(
+    (type: string, payload: Record<string, string | number | boolean> = {}) => {
+      onLearnerEventRef.current?.(type, { sceneId: scene.sceneId, ...payload });
+    },
+    [scene.sceneId],
+  );
 
   React.useEffect(() => () => timersRef.current.forEach(clearTimeout), []);
 
@@ -69,7 +83,13 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGri
             timersRef.current.push(
               setTimeout(() => {
                 setRunning(false);
-                if (position[0] === GOAL[0] && position[1] === GOAL[1]) {
+                const reached = position[0] === GOAL[0] && position[1] === GOAL[1];
+                attemptsRef.current += 1;
+                emitEvent("stage_answer_submit", {
+                  verdict: reached ? "correct" : "incorrect",
+                  attempts: attemptsRef.current,
+                });
+                if (reached) {
                   submittedRef.current = true;
                   void onAnswer({ sceneResponse: { reachedGoal: true } }, "tap", { hintsUsed });
                 } else {
@@ -144,6 +164,9 @@ export function CodeGridNative({ scene, tutor, awaitingNext, onAnswer }: CodeGri
           onPress={() => {
             if (scene.nudge) setCoachLine(scene.nudge);
             setHintsUsed((h) => h + 1);
+            // One-rung ladder natively — always the nudge (rung 0), same
+            // payload shape as the web Stage's help emitter.
+            emitEvent("stage_help_request", { rung: 0 });
           }}
           accessibilityRole="button"
           style={c.hintBtn}

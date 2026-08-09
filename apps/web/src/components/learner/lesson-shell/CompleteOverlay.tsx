@@ -2,20 +2,33 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { SessionSummary, TutorShellIdentity } from "@aivo/lesson-shell";
+import { HOMEWORK_SHELL, getTutorShell, type SessionSummary, type TutorShellIdentity } from "@aivo/lesson-shell";
 import { Button } from "@/components/primitives/Button";
 
 /**
  * Lesson-complete celebration (state 11): stat tiles, the mastery
- * before→after bar (animates from → to, motion-safe), next-up and homework
- * connection, then the two exits. Rendered only after the completion write
- * succeeded — never a fake celebration.
+ * before→after bar (animates from → to, motion-safe) under the tutor's own
+ * meter label, the "how it felt" confidence line, the session's story chips
+ * (struggle told as story, never penalty), next-up and homework connection,
+ * then the two exits. Rendered only after the completion write succeeded —
+ * never a fake celebration.
  */
 export function CompleteOverlay({ summary, tutor }: { summary: SessionSummary; tutor: TutorShellIdentity }) {
   const t = useTranslations("learner.lesson");
   const from = Math.max(0, Math.min(100, Math.round(summary.masteryFrom)));
   const to = Math.max(0, Math.min(100, Math.round(summary.masteryTo)));
   const [barPct, setBarPct] = React.useState(from);
+
+  // Homework sessions keep the subject tutor's slug but wear the homework
+  // desk frame (prepare merges HOMEWORK_SHELL presentation over the tutor),
+  // so the frame — not the slug — decides the homework meter label; the
+  // registry's meterLabel covers Harmony's "Feeling stronger".
+  const meterLabel =
+    tutor.shell === HOMEWORK_SHELL.shell
+      ? t("masteryHomework")
+      : getTutorShell(tutor.slug)?.meterLabel === "feeling"
+        ? t("masteryFeeling")
+        : t("completeMastery");
 
   React.useEffect(() => {
     const raf = requestAnimationFrame(() => setBarPct(to));
@@ -65,7 +78,7 @@ export function CompleteOverlay({ summary, tutor }: { summary: SessionSummary; t
 
         <div className="mt-5">
           <div className="flex items-center justify-between text-[12px] font-extrabold text-muted">
-            <span>{t("completeMastery")}</span>
+            <span>{meterLabel}</span>
             <span>
               {from}% → {to}%
             </span>
@@ -75,7 +88,7 @@ export function CompleteOverlay({ summary, tutor }: { summary: SessionSummary; t
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={to}
-            aria-label={t("completeMastery")}
+            aria-label={meterLabel}
             aria-valuetext={`${from}% → ${to}%`}
             className="mt-1.5 h-3 overflow-hidden rounded-pill bg-slate-100"
           >
@@ -85,6 +98,25 @@ export function CompleteOverlay({ summary, tutor }: { summary: SessionSummary; t
             />
           </div>
         </div>
+
+        {summary.confidence.end && (
+          <div
+            className="mt-4 rounded-[16px] border px-4 py-3 text-center text-[13.5px] font-extrabold text-ink"
+            style={{ background: tutor.tint, borderColor: tutor.border }}
+          >
+            {t("completeConfidence", { start: summary.confidence.start ?? "—", end: summary.confidence.end })}
+          </div>
+        )}
+
+        {summary.flagsUsed.length > 0 && (
+          <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+            {summary.flagsUsed.map((flag) => (
+              <span key={flag} className="rounded-pill bg-slate-100 px-3 py-1 text-[12.5px] font-extrabold text-slate-600">
+                {flag}
+              </span>
+            ))}
+          </div>
+        )}
 
         <div className="mt-4 rounded-[16px] border px-4 py-3.5" style={{ background: tutor.tint, borderColor: tutor.border }}>
           <div className="text-[11.5px] font-extrabold uppercase tracking-wide" style={{ color: tutor.color }}>

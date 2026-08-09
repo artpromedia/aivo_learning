@@ -63,6 +63,9 @@ export interface StageSceneNativeProps {
     inputMode: "tap" | "type" | "voice",
     opts?: { hintsUsed?: number },
   ) => Promise<void>;
+  /** LearnerEvent stream (same contract as web StageScene.onLearnerEvent):
+   *  stage_* events persisted per session by the caller. */
+  onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }
 
 const DESIGN_W = 1280;
@@ -76,7 +79,7 @@ const WORLD_GRADIENTS: Record<string, [string, string, string, string]> = {
   dinosaurs: [C.successInkDeepest, C.successInkDeep, C.successInk, C.green],
 };
 
-export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer }: StageSceneNativeProps) {
+export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer, onLearnerEvent }: StageSceneNativeProps) {
   const t = useTranslations("learner.lesson");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
   const [hostWidth, setHostWidth] = React.useState(0);
@@ -86,6 +89,18 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer }: Stage
   const submittedRef = React.useRef(false);
   const stateRef = React.useRef(state);
   stateRef.current = state;
+
+  // LearnerEvent stream — identical payload shapes to the web StageScene
+  // (stage_drop/stage_tap_count/stage_answer_submit/stage_help_request, every
+  // payload stamped with the sceneId).
+  const onLearnerEventRef = React.useRef(onLearnerEvent);
+  onLearnerEventRef.current = onLearnerEvent;
+  const emitEvent = React.useCallback(
+    (type: string, payload: Record<string, string | number | boolean> = {}) => {
+      onLearnerEventRef.current?.(type, { sceneId: scene.sceneId, ...payload });
+    },
+    [scene.sceneId],
+  );
 
   const pack = getThemePack(state.themeKey);
   const prompt = promptLine(scene, pack);
@@ -136,23 +151,39 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer }: Stage
     if (awaitingNext || submittedRef.current) return;
     const outcome = checkAnswer(stateRef.current);
     setState(outcome.state);
+    if (outcome.verdict !== "needs_input") {
+      emitEvent("stage_answer_submit", { verdict: outcome.verdict, attempts: outcome.state.attempts });
+    }
     if (outcome.verdict === "correct" || outcome.verdict === "accepted") {
       submit(outcome.state);
     }
   };
 
   const handleTapZone = (zoneIndex: number) => {
+    // tapZone places the SELECTED item — capture its id for the drop event.
+    const itemId = stateRef.current.selectedId;
     const result = tapZone(stateRef.current, zoneIndex);
-    if (result.ok) setState(result.state);
+    if (result.ok) {
+      setState(result.state);
+      if (itemId) emitEvent("stage_drop", { itemId, zone: zoneIndex, order: result.order });
+    }
   };
 
   const handleTapItem = (id: string) => {
+    // Web parity: tapping an already-placed counted item replays its count
+    // (stage_tap_count); tapping an unplaced item selects it for tap-tap.
+    const item = stateRef.current.items.find((it) => it.id === id);
+    if (item && item.zone >= 0) {
+      if (item.badge > 0) emitEvent("stage_tap_count", { itemId: id, count: item.badge });
+      return;
+    }
     setState((s) => selectItem(s, id));
   };
 
   const help = (rung: 0 | 1 | 2) => {
     const result = helpRung(stateRef.current, rung);
     setState(result.state);
+    emitEvent("stage_help_request", { rung });
     if (result.showMe) {
       result.showMe.moves.forEach((move, i) => {
         setTimeout(() => {
@@ -192,6 +223,7 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer }: Stage
       onPanResponderGrant: () => {
         const item = stateRef.current.items.find((it) => it.id === id);
         if (item) dragPositions.current.set(id, { ...item.position });
+        emitEvent("stage_drag_start", { itemId: id });
       },
       onPanResponderMove: (_evt, g) => {
         const item = stateRef.current.items.find((it) => it.id === id);
@@ -230,8 +262,10 @@ export function StageSceneNative({ scene, tutor, awaitingNext, onAnswer }: Stage
         );
         if (target >= 0) {
           const placed = placeItem(stateRef.current, id, target);
-          if (placed.ok) setState(placed.state);
-          else setState((s) => ({ ...s, items: s.items.map((it) => (it.id === id ? { ...it, position: it.home } : it)) }));
+          if (placed.ok) {
+            setState(placed.state);
+            emitEvent("stage_drop", { itemId: id, zone: target, order: placed.order });
+          } else setState((s) => ({ ...s, items: s.items.map((it) => (it.id === id ? { ...it, position: it.home } : it)) }));
         } else {
           setState((s) => ({
             ...s,

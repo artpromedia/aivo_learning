@@ -60,6 +60,9 @@ const renderProfile: RenderProfile = {
   confidenceGoal: false,
   voiceSupport: false,
   extraWaitTime: false,
+  reducedMotion: false,
+  highContrast: false,
+  switchScan: false,
   supports: [],
   brainLine: "",
 };
