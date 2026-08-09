@@ -89,3 +89,15 @@ data:
   # stage renders exactly as before. Kill: AIVO_KILL_LESSON_EXPLAINERS=1.
   AIVO_FEATURE_LESSON_EXPLAINERS: "false"
   AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS: "false"
+  # ── Lesson serve posture (read-only reporting) — mirrors enterprise flags ─
+  # The district content-certification card and the school serve-posture grid
+  # resolve the effective lesson serve mode in the WEB pod, so this
+  # back-compat kill switch must be visible here or those surfaces would
+  # report a posture that differs from the one learning-svc actually enforces.
+  # Read semantics (resolveServeMode): ABSENT means "kill switch not engaged";
+  # an explicitly falsy value ENGAGES it and forces authored_only. It never
+  # enables generation by itself — AIVO_LESSON_SCRIPT_MODE is the enablement
+  # mechanism, and it is certification-gated at boot. Value mirrors
+  # infra/k8s/base/enterprise/feature-flags-configmap.yaml ("false" =
+  # engaged platform-wide); keep the two in lockstep.
+  AIVO_FEATURE_GENERATED_LESSONS: "false"
