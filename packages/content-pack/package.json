@@ -31,6 +31,11 @@
       "types": "./dist/scenes/index.d.ts",
       "import": "./dist/scenes/index.js",
       "default": "./dist/scenes/index.js"
+    },
+    "./lessons": {
+      "types": "./dist/lessons/index.d.ts",
+      "import": "./dist/lessons/index.js",
+      "default": "./dist/lessons/index.js"
     }
   },
   "files": [

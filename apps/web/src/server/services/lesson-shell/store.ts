@@ -378,8 +378,9 @@ export function duplicateAnswerResponse(shellData: ShellSessionData) {
 }
 
 // ---------------------------------------------------------------------------
-// Prepare — the full gate chain (entitlement → usage → brain → baseline →
-// resume → adaptation → selection/composition)
+// Prepare — the full gate chain in design §3 priority order (brain →
+// baseline → curriculum → entitlement → usage → resume → adaptation →
+// selection/composition)
 // ---------------------------------------------------------------------------
 
 export interface PrepareInput {
@@ -425,7 +426,34 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const now = new Date();
   const tutorSku = TUTOR_KEY_TO_SKU[tutorSlug];
 
-  // Gate 2 — entitlement (web-local plan store, deriveUnlockedTutors policy).
+  // Gate priority (design §3): learner_inactive → missing_brain →
+  // baseline_required → empty_curriculum → subscription_needed →
+  // weekly_limit_reached → tutor_unavailable. Setup gates outrank the
+  // commerce gates — a learner missing setup sees the actionable setup
+  // screen, never a locked door first.
+
+  // Gate 2 — learning brain (durable web-local Brain Clone; absent ≠ svc-down).
+  const brainRow = await latestBrainState(db, tenantId, learnerId);
+  if (!brainRow) {
+    return state("missing_brain", { stateContext: { reason: "no_brain_state" } });
+  }
+  if (brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
+    return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
+  }
+
+  // Gate 3 — baseline (skippable for homework mode — the assignment anchors level).
+  const baseline = await baselineStatus(db, tenantId, learnerId, brainRow);
+  if (mode === "lesson" && !baseline.complete) {
+    return state("baseline_required", { stateContext: { subject: identity.subject } });
+  }
+
+  // Gate 4 — curriculum floor: a resolvable grade context is the minimum unit of alignment.
+  const gradeLevel = learnerRow.grade?.trim() || null;
+  if (!gradeLevel) {
+    return state("empty_curriculum", { stateContext: { reason: "grade_unresolvable" } });
+  }
+
+  // Gate 5 — entitlement (web-local plan store, deriveUnlockedTutors policy).
   // A lapsed paid plan reads "subscription_inactive" (renew), a tutor outside
   // an ACTIVE plan reads "tutor_locked" (upgrade/add) — two different fixes
   // for the adult, so two different reasons.
@@ -441,7 +469,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     });
   }
 
-  // Gate 3 — weekly usage (Free plan only; pooled allowance, Monday UTC reset).
+  // Gate 5b — weekly usage (Free plan only; pooled allowance, Monday UTC reset).
   let usageNow: WeeklyUsage | null = null;
   if (plan.usageLimited) {
     usageNow = await weeklyShellUsage(db, tenantId, learnerId, now);
@@ -455,27 +483,6 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         },
       });
     }
-  }
-
-  // Gate 4 — learning brain (durable web-local Brain Clone; absent ≠ svc-down).
-  const brainRow = await latestBrainState(db, tenantId, learnerId);
-  if (!brainRow) {
-    return state("missing_brain", { stateContext: { reason: "no_brain_state" } });
-  }
-  if (brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
-    return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
-  }
-
-  // Gate 5 — baseline (skippable for homework mode — the assignment anchors level).
-  const baseline = await baselineStatus(db, tenantId, learnerId, brainRow);
-  if (mode === "lesson" && !baseline.complete) {
-    return state("baseline_required", { stateContext: { subject: identity.subject } });
-  }
-
-  // Curriculum floor: a resolvable grade context is the minimum unit of alignment.
-  const gradeLevel = learnerRow.grade?.trim() || null;
-  if (!gradeLevel) {
-    return state("empty_curriculum", { stateContext: { reason: "grade_unresolvable" } });
   }
 
   // Gate 6 — resume: an in-flight shell session for (learner, tutor, mode) within 7 days.
@@ -656,6 +663,17 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
       difficultyBand: adaptation.difficultyBand,
       composer: composed.composer,
     },
+  });
+  // Design §4: the stage stream opens with the first stage; later
+  // boundaries are emitted from the answer path.
+  await logShellEvent(db, {
+    sessionId: session.id,
+    tenantId,
+    learnerId,
+    tutorSlug,
+    eventType: "stage_started",
+    stepId: composed.lesson.steps[0]?.id,
+    payload: { stage: composed.lesson.steps[0]?.stage ?? "ready" },
   });
 
   const freshExplainer = sessionData.explainer ? localExplainerDescriptor(sessionData.explainer) : null;

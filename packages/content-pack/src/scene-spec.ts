@@ -160,6 +160,11 @@ export const sceneAnswerSchema = z.discriminatedUnion("kind", [
       correct: z.union([z.number(), z.string()]),
       /** Question shown with the choices ("How many altogether?"). */
       question: z.string().optional(),
+      /**
+       * Option-index subset served under the reducedChoices render flag
+       * (design §5: MCQs drop to 2 options). Must keep the correct option.
+       */
+      reduced: z.array(z.number().int().min(0)).optional(),
     })
     .strict(),
   /** Enter/say the target count (tap counter, numeric entry). */
@@ -218,9 +223,42 @@ export const sceneCodeSchema = z
   .object({
     /** Pre-seeded plan for debug scenes ("u","d","l","r" steps). */
     seed: z.array(z.enum(["u", "d", "l", "r"])).optional(),
+    /**
+     * Board geometry (design `grid: {w,h,start,goal}`; origin top-left,
+     * start/goal as [col,row]). Absent = the renderer's default board.
+     */
+    grid: z
+      .object({
+        w: z.number().int().min(2).max(10),
+        h: z.number().int().min(2).max(10),
+        start: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+        goal: z.tuple([z.number().int().min(0), z.number().int().min(0)]),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export type SceneCode = z.infer<typeof sceneCodeSchema>;
+
+/** Rhythm-pad voice (Cadence `pads` scenes): emoji face, name, tone. */
+export const scenePadSchema = z
+  .object({
+    emoji: z.string().min(1),
+    label: z.string().min(1),
+    /** Tone frequency in Hz (sound-off mode lights the pad instead). */
+    freq: z.number().min(20).max(8000),
+  })
+  .strict();
+export type ScenePad = z.infer<typeof scenePadSchema>;
+
+/** Check-in card (checkin scenes): emoji face + learner-facing label. */
+export const sceneCardSchema = z
+  .object({
+    emoji: z.string().min(1),
+    label: z.string().min(1),
+  })
+  .strict();
+export type SceneCard = z.infer<typeof sceneCardSchema>;
 
 /**
  * Flagship band-interface payloads (Session 3 §3; the Curriculum design
@@ -305,6 +343,10 @@ export const sceneSpecSchema = z
     zones: z.array(sceneZoneSchema).optional(),
     speech: sceneSpeechSchema.optional(),
     code: sceneCodeSchema.optional(),
+    /** Pad voices for `pads` scenes (index order = echo-pattern indexes). */
+    pads: z.array(scenePadSchema).min(2).max(6).optional(),
+    /** Card set for `checkin` scenes (all cards are right answers). */
+    cards: z.array(sceneCardSchema).min(2).max(6).optional(),
     bandActivity: sceneBandActivitySchema.optional(),
 
     answer: sceneAnswerSchema,

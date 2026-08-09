@@ -35,7 +35,14 @@ describe("AllTutors scene migration", () => {
     const scene = ALL_TUTORS_SCENES.find((s) => s.sceneId === "nova-add-within-5")!;
     expect(scene.prompt).toBe("3 astronauts are on the Moon. 2 more just landed. How many astronauts altogether?");
     expect(scene.win).toBe("5 astronauts — counted like a captain!");
-    expect(scene.answer).toEqual({ kind: "choice", options: [4, 5, 6], correct: 5, question: "How many altogether?" });
+    expect(scene.answer).toEqual({
+      kind: "choice",
+      options: [4, 5, 6],
+      correct: 5,
+      question: "How many altogether?",
+      // Design reducedChoices subset — keeps the correct option (5).
+      reduced: [1, 2],
+    });
     expect(evaluateSceneAnswer(scene, { value: 5 })).toBe("correct");
   });
 

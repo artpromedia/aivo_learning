@@ -70,6 +70,10 @@ describe("sceneToStep", () => {
       step: jumps, shell: getTutorShell("vigor")!,
       answer: { count: 5 }, priorAttempts: 0, hintsUsed: 0,
     });
-    expect(done.result).toBe("correct");
+    // Gentle tutors (Vigor) land movement as accepted — never a correctness
+    // verdict (design §3: no wrong states, half-weight, still a star).
+    expect(done.result).toBe("accepted");
+    expect(done.advance).toBe(true);
+    expect(done.starsDelta).toBe(1);
   });
 });

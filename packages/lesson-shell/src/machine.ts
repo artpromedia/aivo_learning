@@ -65,8 +65,12 @@ export function isResumable(state: LessonShellState, lesson: Lesson, now: Date):
   if (state.completedAt) return false;
   if (state.stepIndex <= 0) return false;
   if (state.stepIndex >= lesson.steps.length) return false;
-  const started = Date.parse(state.startedAt);
-  return now.getTime() - started <= RESUME_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+  // The 7-day window anchors to the pause (design §3 resume: lesson_paused
+  // persists for 7 days); un-paused states (crash/tab close) fall back to
+  // the last clock advance so a long-lived session isn't penalized for its
+  // start date.
+  const anchor = Date.parse(state.pausedAt ?? state.clockAt ?? state.startedAt);
+  return now.getTime() - anchor <= RESUME_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 }
 
 export interface ApplyAnswerInput {

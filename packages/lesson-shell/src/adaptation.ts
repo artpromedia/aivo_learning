@@ -73,6 +73,13 @@ const ACCOMMODATION_FLAGS: Record<string, keyof RenderProfile> = {
   extra_wait_time: "extraWaitTime",
   voice_input: "voiceSupport",
   speech_support: "voiceSupport",
+  reduced_motion: "reducedMotion",
+  calm_motion: "reducedMotion",
+  limit_animations: "reducedMotion",
+  high_contrast: "highContrast",
+  switch_access: "switchScan",
+  switch_scanning: "switchScan",
+  switch_scan: "switchScan",
 };
 
 /** Learner-friendly support-chip names (specs/01 §Made-for-you). */
@@ -85,6 +92,9 @@ const SUPPORT_CHIP: Partial<Record<keyof RenderProfile, string>> = {
   simplifiedCopy: "Simple words",
   breakReminders: "Break reminders",
   extraWaitTime: "No rush",
+  reducedMotion: "Calm screens",
+  highContrast: "High contrast",
+  switchScan: "Switch scanning",
 };
 
 export function normalizeAccommodations(raw: unknown): string[] {
@@ -158,6 +168,9 @@ export function deriveAdaptationProfile(input: DeriveAdaptationInput): TutorAdap
     confidenceGoal: false,
     voiceSupport: true,
     extraWaitTime: false,
+    reducedMotion: false,
+    highContrast: false,
+    switchScan: false,
   };
   for (const acc of accommodations) {
     const flag = ACCOMMODATION_FLAGS[acc];
@@ -262,6 +275,9 @@ export function standardRenderProfile(): RenderProfile {
     confidenceGoal: false,
     voiceSupport: true,
     extraWaitTime: false,
+    reducedMotion: false,
+    highContrast: false,
+    switchScan: false,
     supports: [],
     brainLine: "I picked this because you're ready for the next step.",
   };

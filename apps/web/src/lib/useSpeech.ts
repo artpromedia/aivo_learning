@@ -22,7 +22,7 @@ export function useSpeech() {
       if (!supported || !text) return false;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.rate = opts?.rate ?? 0.95; // a touch slower ΓÇö calmer for younger learners
+      u.rate = opts?.rate ?? 0.92; // a touch slower ΓÇö calmer for younger learners
       u.pitch = opts?.pitch ?? 1;
       if (opts?.lang) u.lang = opts.lang;
       u.onstart = () => setSpeaking(true);

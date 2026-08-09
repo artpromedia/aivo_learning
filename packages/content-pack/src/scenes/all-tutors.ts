@@ -33,7 +33,7 @@ export const ALL_TUTORS_SCENE_INPUTS: SceneSpecInput[] = [
       { label: "🧑‍🚀", category: "a" }, { label: "🧑‍🚀", category: "a" },
     ],
     zones: [{ accepts: "*" }, { accepts: "*" }, { accepts: "*" }, { accepts: "*" }, { accepts: "*" }],
-    answer: { kind: "choice", options: [4, 5, 6], correct: 5, question: "How many altogether?" },
+    answer: { kind: "choice", options: [4, 5, 6], correct: 5, question: "How many altogether?", reduced: [1, 2] },
     scaffolds: ["ten-frame"],
   },
   {
@@ -244,6 +244,8 @@ export const ALL_TUTORS_SCENE_INPUTS: SceneSpecInput[] = [
     sceneId: "pixel-program-the-robot", tutor: "pixel", band: "k5", theme: "pixel-world",
     skill: "Sequencing · Grade 1", title: "Program the robot",
     primitive: "code",
+    // Design board (all-tutors-data.js): 4×4, Robo bottom-left, star up-right.
+    code: { grid: { w: 4, h: 4, start: [0, 3], goal: [2, 1] } },
     prompt: "Give Robo directions to reach the star. Tap arrows to make a plan, then press Go.",
     greet: "Robo only does exactly what your plan says. Build it, then Go!",
     nudge: "Robo needs to go up and to the right. Count the squares.",
@@ -305,6 +307,13 @@ export const ALL_TUTORS_SCENE_INPUTS: SceneSpecInput[] = [
     sceneId: "harmony-inside-weather", tutor: "harmony", band: "k5", theme: "harmony-world",
     skill: "Self-awareness", title: "Inside weather",
     primitive: "checkin",
+    // Design weather cards — every one is a right answer.
+    cards: [
+      { emoji: "☀️", label: "Sunny" },
+      { emoji: "⛅", label: "Cloudy" },
+      { emoji: "🌧️", label: "Rainy" },
+      { emoji: "⛈️", label: "Stormy" },
+    ],
     prompt: "How is your weather inside today? Tap the card that feels most true. There is no wrong answer.",
     greet: "Every feeling is allowed here. Which one is visiting you?",
     nudge: "Close your eyes for one breath. What do you notice in your body?",
@@ -385,7 +394,12 @@ export const ALL_TUTORS_SCENE_INPUTS: SceneSpecInput[] = [
     nudge: "Watch which pads light up, in order. Then copy.",
     oops: "Close! Let me play it once more — listen for the order.",
     win: "You echoed the beat — that is rhythm!",
-    // Pads 0/1/2 = drum/clap/bell (SPECS §4 pad voices): drum, clap, drum, bell.
+    // Pads 0/1/2 = drum/clap/bell (design pad voices): drum, clap, drum, bell.
+    pads: [
+      { emoji: "🥁", label: "drum", freq: 180 },
+      { emoji: "👏", label: "clap", freq: 420 },
+      { emoji: "🔔", label: "bell", freq: 880 },
+    ],
     answer: { kind: "echo", pattern: [0, 1, 0, 2] },
     scaffolds: [],
   },

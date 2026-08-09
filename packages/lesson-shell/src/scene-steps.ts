@@ -55,7 +55,11 @@ export function sceneToStep(scene: SceneSpec, options?: { id?: string; stage?: L
         ...base,
         kind: "checkin",
         stage: options?.stage ?? "ready",
-        choices: FEELINGS_CHOICES,
+        // The scene's own card set wins (design weather cards); the generic
+        // feelings chips remain the fallback for card-less scenes.
+        choices: scene.cards?.length
+          ? scene.cards.map((c) => ({ t: c.label, e: c.emoji }))
+          : FEELINGS_CHOICES,
         scene,
       });
     case "ink":

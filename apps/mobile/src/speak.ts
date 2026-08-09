@@ -18,7 +18,7 @@ export function speak(text: string, opts: SpeakOptions = {}): void {
   try {
     Speech.stop(); // never overlap utterances
     Speech.speak(text, {
-      rate: opts.rate ?? 0.96,
+      rate: opts.rate ?? 0.92, // design token: matches the web shell's calm rate
       pitch: opts.pitch ?? 1.05,
       language: opts.language,
       onStart: opts.onStart,

@@ -27,7 +27,9 @@ export type AacInputMethod = (typeof AAC_INPUT_METHODS)[number];
 /** Bounds for the AAC scan / dwell time, in milliseconds. */
 export const MIN_AAC_SCAN_DELAY_MS = 300;
 export const MAX_AAC_SCAN_DELAY_MS = 5000;
-export const DEFAULT_AAC_SCAN_DELAY_MS = 1200;
+// Design token (Adaptive Lesson Shell §5): 1.5s auto-advance between
+// scanned controls. Adults can still tune 300–5000ms per learner.
+export const DEFAULT_AAC_SCAN_DELAY_MS = 1500;
 
 export function clampScanDelayMs(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_AAC_SCAN_DELAY_MS;

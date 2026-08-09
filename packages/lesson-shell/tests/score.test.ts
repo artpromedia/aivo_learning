@@ -118,7 +118,9 @@ describe("I'm-stuck ladder", () => {
       prompt: "Do 3 frog jumps — tap after each one.", moves: 3, hints: [],
     });
     const done = scoreAnswer({ step: move, shell: GENTLE, answer: { count: 3 }, priorAttempts: 0, hintsUsed: 0 });
-    expect(done.result).toBe("correct");
+    // Gentle tutors land movement as accepted — never a correctness verdict
+    // (design §3: no wrong states, half-weight mastery, still a star).
+    expect(done.result).toBe("accepted");
     expect(done.advance).toBe(true);
     expect(done.starsDelta).toBe(1);
   });

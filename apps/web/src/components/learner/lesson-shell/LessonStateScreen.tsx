@@ -52,7 +52,7 @@ export function LessonStateScreen({ state, tutor: tutorIn, tutorSlug, learnerId,
       break;
     case "baseline_required":
       title = t("states.baselineTitle");
-      sub = t("states.baselineSub");
+      sub = t("states.baselineSub", { tutor: name });
       ctas = [
         {
           label: t("states.baselineCta"),
@@ -65,8 +65,10 @@ export function LessonStateScreen({ state, tutor: tutorIn, tutorSlug, learnerId,
     case "subscription_needed":
       // No prices to learners; the hub never lists un-entitled tutors, so
       // the way forward is back to the team.
+      // {tutor} stays passed even where the English copy no longer uses it —
+      // not-yet-resynced locale catalogs may still interpolate it.
       title = t("states.entitlementTitle", { tutor: name });
-      sub = t("states.entitlementSub");
+      sub = t("states.entitlementSub", { tutor: name });
       ctas = [backCta(t("states.entitlementCta2"))];
       break;
     case "weekly_limit_reached": {

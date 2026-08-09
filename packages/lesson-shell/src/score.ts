@@ -171,6 +171,26 @@ export function scoreAnswer(input: ScoreInput): ScoreOutcome {
 
   const correct = isAnswerCorrect(step, answer);
 
+  // Gentle tutors (Echo, Vigor, Harmony): speak and movement submissions
+  // always land as accepted — half-weight mastery, a star, and never a
+  // correctness verdict in either direction (design §3 credit ladder:
+  // "submissions accepted, half-weight mastery, no wrong states, no timers").
+  if (shell.scoringMode === "gentle" && (step.kind === "speak" || step.kind === "move")) {
+    return {
+      result: "accepted",
+      masteryDelta: Math.round(fullDelta * 0.5),
+      starsDelta: 1,
+      revealHint: null,
+      revealAnotherWay: null,
+      advance: true,
+      feedback: correct
+        ? (step.feedbackRight ?? pick(ENCOURAGE, step.id))
+        : step.kind === "speak"
+          ? "I heard a great try — let's say it together once more. 💗"
+          : pick(ENCOURAGE, step.id),
+    };
+  }
+
   if (correct) {
     const usedHelp = hintsUsed > 0 || priorAttempts > 0;
     const forgiveFirstHint = Boolean(step.noHintPenalty) && hintsUsed <= 1 && priorAttempts === 0;
@@ -183,19 +203,6 @@ export function scoreAnswer(input: ScoreInput): ScoreOutcome {
       revealAnotherWay: null,
       advance: true,
       feedback: step.feedbackRight ?? pick(ENCOURAGE, step.id),
-    };
-  }
-
-  // Gentle tutors never mark a speak attempt wrong: model it again, accept.
-  if (step.kind === "speak" && shell.scoringMode === "gentle") {
-    return {
-      result: "accepted",
-      masteryDelta: Math.round(fullDelta * 0.5),
-      starsDelta: 1,
-      revealHint: null,
-      revealAnotherWay: null,
-      advance: true,
-      feedback: "I heard a great try — let's say it together once more. 💗",
     };
   }
 

@@ -414,6 +414,49 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .where(eq(learners.id, learnerId));
     if (!learnerRow) return state("learner_inactive");
 
+    // Gate priority (design §3): learner_inactive → missing_brain →
+    // baseline_required → empty_curriculum → subscription_needed →
+    // weekly_limit_reached → tutor_unavailable. Setup gates outrank the
+    // commerce gates — a learner missing setup sees the actionable setup
+    // screen, never a locked door first.
+
+    // Learning brain: read the durable row directly (absent ≠ svc-down).
+    const [brainRow] = await db
+      .select()
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId))
+      .orderBy(desc(brainStates.version))
+      .limit(1);
+    if (!brainRow) {
+      return state("missing_brain", { stateContext: { reason: "no_brain_state" } });
+    }
+    if (brainRow.approvalStatus && brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
+      return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
+    }
+
+    // Baseline (skippable for homework mode — the assignment anchors level).
+    const [profileRow] = await db
+      .select({
+        baselineCompletedAt: learnerProfiles.baselineCompletedAt,
+        subjectThetas: learnerProfiles.subjectThetas,
+        modalityFit: learnerProfiles.modalityFit,
+        frustrationTolerance: learnerProfiles.frustrationTolerance,
+      })
+      .from(learnerProfiles)
+      .where(eq(learnerProfiles.learnerId, learnerId));
+    if (mode === "lesson" && !profileRow?.baselineCompletedAt) {
+      return state("baseline_required", { stateContext: { subject: identity.subject } });
+    }
+
+    // Curriculum: a resolvable grade context is the minimum unit of alignment.
+    const alignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
+    const gradeLevel =
+      (typeof alignment.grade_band === "string" && alignment.grade_band) ||
+      (learnerRow.gradeLevel ?? null);
+    if (!gradeLevel) {
+      return state("empty_curriculum", { stateContext: { reason: "grade_unresolvable" } });
+    }
+
     // Entitlement + weekly usage (server-side; same policy as the legacy path).
     const callerRole = (request as any).auth?.role;
     const allowUngated = String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() === "true";
@@ -511,43 +554,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         sessionId: resumable.id, tenantId, learnerId, tutorSlug,
         eventType: "lesson_abandoned", payload: { reason: "start_fresh" },
       });
-    }
-
-    // Learning brain: read the durable row directly (absent ≠ svc-down).
-    const [brainRow] = await db
-      .select()
-      .from(brainStates)
-      .where(eq(brainStates.learnerId, learnerId))
-      .orderBy(desc(brainStates.version))
-      .limit(1);
-    if (!brainRow) {
-      return state("missing_brain", { stateContext: { reason: "no_brain_state" } });
-    }
-    if (brainRow.approvalStatus && brainRow.approvalStatus !== "approved" && brainRow.approvalStatus !== "amended") {
-      return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
-    }
-
-    // Baseline (skippable for homework mode — the assignment anchors level).
-    const [profileRow] = await db
-      .select({
-        baselineCompletedAt: learnerProfiles.baselineCompletedAt,
-        subjectThetas: learnerProfiles.subjectThetas,
-        modalityFit: learnerProfiles.modalityFit,
-        frustrationTolerance: learnerProfiles.frustrationTolerance,
-      })
-      .from(learnerProfiles)
-      .where(eq(learnerProfiles.learnerId, learnerId));
-    if (mode === "lesson" && !profileRow?.baselineCompletedAt) {
-      return state("baseline_required", { stateContext: { subject: identity.subject } });
-    }
-
-    // Curriculum: a resolvable grade context is the minimum unit of alignment.
-    const alignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
-    const gradeLevel =
-      (typeof alignment.grade_band === "string" && alignment.grade_band) ||
-      (learnerRow.gradeLevel ?? null);
-    if (!gradeLevel) {
-      return state("empty_curriculum", { stateContext: { reason: "grade_unresolvable" } });
     }
 
     // Adaptation profile (brain-svc model → deterministic fallback).
@@ -893,6 +899,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
       },
     });
+    // Design §4: the stage stream opens with the first stage; later
+    // boundaries are emitted from the answer path.
+    await logShellEvent(db, {
+      sessionId: session.id, tenantId, learnerId, tutorSlug,
+      eventType: "stage_started", stepId: composed.lesson.steps[0]?.id,
+      payload: { stage: composed.lesson.steps[0]?.stage ?? "ready" },
+    });
 
     // Adaptation is data: persist the plan + its explanations so every
     // decision in this lesson is answerable later (spec §16/§17). Best
@@ -1122,6 +1135,28 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       stepId: step.id, clientEventId: `${body.clientEventId}:verdict`,
       payload: { masteryDelta: outcome.masteryDelta, starsDelta: outcome.starsDelta },
     });
+    // Miss #1: the ladder auto-reveals hint 1 — that IS a scaffold (design §3
+    // support ladder: `scaffold_applied · auto hint`), logged distinctly from
+    // the solve-together scaffold above.
+    if (outcome.result === "incorrect" && outcome.revealHint) {
+      await logShellEvent(db, {
+        sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+        eventType: "scaffold_applied", stepId: step.id, clientEventId: `${body.clientEventId}:scaffold`,
+        payload: { kind: "auto_hint" },
+      });
+    }
+    // Stage boundary: emit stage_started when the advance crosses into a new
+    // stage (design §4: all surfaces emit identically — so the server owns it).
+    if (outcome.advance && !applied.completedLesson) {
+      const nextStep = nextLesson.steps[finalState.stepIndex];
+      if (nextStep && nextStep.stage !== step.stage) {
+        await logShellEvent(db, {
+          sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
+          eventType: "stage_started", stepId: nextStep.id, clientEventId: `${body.clientEventId}:stage`,
+          payload: { stage: nextStep.stage },
+        });
+      }
+    }
     if (contPlan) {
       await logShellEvent(db, {
         sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,

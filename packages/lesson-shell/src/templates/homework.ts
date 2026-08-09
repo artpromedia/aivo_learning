@@ -4,10 +4,85 @@
  * "Tonight's homework" is the guided-support script from the design handoff
  * (`design_handoff_lesson_shell/lesson-data.js`) — the copy is final design
  * intent and must not be reworded casually.
+ *
+ * v2 carries the refreshed Understand → Connect → Solve → Prove → Plan copy
+ * from the Adaptive Lesson Shell design package (`all-tutors-data.js`,
+ * `homework.steps`); v1 stays registered as the rollback target. The Solve
+ * check rides `isCheck` (1.5× base credit) instead of an authored delta, and
+ * the exit ticket has no wrong answers.
  */
 import type { LessonTemplate } from "../types.js";
 
 export const HOMEWORK_TEMPLATES: LessonTemplate[] = [
+  {
+    id: "homework.guided-support.v2",
+    tutorSlug: "homework",
+    version: 2,
+    skillCode: "HW.guided-support",
+    difficultyBand: "on_grade",
+    lesson: {
+      title: "Tonight’s homework",
+      objective: "Understand the question, solve it yourself, and prove it.",
+      why: "I won’t do it for you. I’ll make sure you CAN do it.",
+      already: ["Fraction bars from Nova’s lessons"],
+      byEnd: "By the end you’ll solve question 1 yourself — and have a plan for the rest.",
+      skillCode: "Guided homework support",
+      steps: [
+        {
+          id: "hw1", stage: "ready", kind: "intake",
+          prompt: "Show me tonight’s homework. Snap a photo, upload it, or tell me about it.",
+          subjects: [{ t: "Math", e: "🔢" }, { t: "Reading", e: "📚" }, { t: "Science", e: "🔬" }, { t: "Other", e: "✨" }],
+          hints: [],
+          brainWhy: "I match your homework to your class curriculum so we practice it the same way.",
+        },
+        {
+          id: "hw2", stage: "learn", kind: "mcq",
+          prompt: "Question 1 says: \"Circle the bigger fraction: 1/2 or 1/4.\" What is it ASKING you to do?",
+          simplePrompt: "What is question 1 asking?",
+          choices: [{ t: "Show which fraction is bigger", correct: true }, { t: "Add the two fractions" }, { t: "Turn them into pizzas" }],
+          reduced: [0, 1],
+          hints: ["Read the first word of the question again: CIRCLE the bigger one.", "It wants a comparison — bigger or smaller."],
+          anotherWay: "Underline the doing-word in the question. “Circle the bigger…” — so your job is to compare.",
+          feedbackRight: "Exactly — understand first, solve second.",
+        },
+        {
+          id: "hw3", stage: "guided", kind: "mcq",
+          prompt: "What do you already know that can help? You learned this with Nova!",
+          choices: [{ t: "A bigger bottom number means SMALLER pieces", correct: true }, { t: "A bigger bottom number means bigger pieces" }],
+          hints: ["Picture a fraction bar cut into 2 pieces, and one cut into 4. Which pieces are bigger?"],
+          anotherWay: "Fraction bars: halves are big pieces. Fourths are small pieces.",
+          feedbackRight: "Yes — your Nova learning just showed up for homework duty.",
+        },
+        {
+          id: "hw4", stage: "practice", kind: "mcq",
+          prompt: "Your turn — solve it. Which is bigger: 1/2 or 1/4?",
+          choices: [{ t: "1/2", correct: true }, { t: "1/4" }],
+          hints: ["Halves are bigger pieces than fourths."],
+          anotherWay: "Fold a paper in half. Fold another in fourths. Which piece is bigger?",
+          feedbackRight: "Solved — by you, not me. That’s the deal!",
+          isCheck: true,
+        },
+        {
+          id: "hw5", stage: "show", kind: "mcq",
+          prompt: "Check your work — how can you PROVE it on your worksheet?",
+          choices: [{ t: "Draw two bars, shade 1/2 and 1/4, compare", correct: true }, { t: "Circle one and hope" }, { t: "Ask me for the answer" }],
+          reduced: [0, 1],
+          hints: ["Proof is something your teacher can SEE."],
+          anotherWay: "Draw it: a bar cut in 2 with one shaded, a bar cut in 4 with one shaded. The shading shows it.",
+          feedbackRight: "That’s proof a teacher can see. Strong work.",
+        },
+        {
+          id: "hw6", stage: "reflect", kind: "exit",
+          prompt: "Question 1 is done — by you. What should you submit, and what’s the plan for 2 and 3?",
+          choices: [{ t: "Yes — I’ve got this", e: "💪" }, { t: "One more together first", e: "🤝" }],
+          hints: [],
+          feedbackRight: "Go get it. I’m right here if a question fights back. 🎒",
+        },
+      ],
+      nextUp: "Questions 4–6 solo · I’ll tell Nova what we practiced",
+      homeworkTie: "Fractions worksheet · due tomorrow",
+    },
+  },
   {
     id: "homework.guided-support.v1",
     tutorSlug: "homework",

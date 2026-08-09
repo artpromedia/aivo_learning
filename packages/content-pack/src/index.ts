@@ -87,7 +87,9 @@ export {
   type SceneAnswer,
   type SceneBand,
   type SceneBandActivity,
+  type SceneCard,
   type SceneCode,
+  type ScenePad,
   type SceneContainer,
   type SceneManipulativeGroup,
   type ScenePrimitive,
@@ -101,6 +103,20 @@ export {
 } from "./scene-spec.js";
 
 export { ALL_TUTORS_SCENES, BAND_SCENES, SEED_SCENES, findFallbackScene, getSeedScene } from "./scenes/index.js";
+
+export {
+  ALL_TUTORS_CHECKIN,
+  ALL_TUTORS_LESSON_CONTENT,
+  ALL_TUTORS_REFLECT,
+  ALL_TUTORS_STAGE_PLAN,
+  getAllTutorsLessonContent,
+  type AllTutorsChip,
+  type AllTutorsChoice,
+  type AllTutorsLessonContent,
+  type AllTutorsLessonMeta,
+  type AllTutorsMcqItem,
+  type AllTutorsTeach,
+} from "./lessons/index.js";
 
 export {
   evaluateSceneAnswer,

@@ -182,7 +182,9 @@ export const lessonSchema = z
           message: `step ${step.id}: mcq/guided steps need a correct choice`,
         });
       }
-      if (step.kind === "order" && (!step.items?.length || !step.answer?.length)) {
+      // Scene-backed order steps (Pixel code plans) are evaluated by the
+      // scene's deterministic answer rule, not an authored item sequence.
+      if (step.kind === "order" && !step.scene && (!step.items?.length || !step.answer?.length)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, message: `step ${step.id}: order steps need items + answer` });
       }
     }
@@ -219,6 +221,15 @@ export const renderProfileSchema = z.object({
   confidenceGoal: z.boolean(),
   voiceSupport: z.boolean(),
   extraWaitTime: z.boolean(),
+  // Adaptive Lesson Shell design package §5: flags consumed by every
+  // surface. Defaulted so profiles persisted before the fields existed
+  // still parse (absent = off, never a silent behaviour change).
+  /** Positional animation off; state changes render as opacity-only. */
+  reducedMotion: z.boolean().default(false),
+  /** Tutor tint → white, ink/borders → near-black, primary #4C1D95. */
+  highContrast: z.boolean().default(false),
+  /** Switch scanning: timed highlight over visible enabled controls. */
+  switchScan: z.boolean().default(false),
   /** Learner-friendly support chips ("Read aloud", "Smaller steps") for the Made-for-you card. */
   supports: z.array(z.string()),
   /** Learner-safe brain line for the Made-for-you card. */

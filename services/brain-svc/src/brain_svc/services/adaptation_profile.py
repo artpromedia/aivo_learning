@@ -71,6 +71,13 @@ ACCOMMODATION_FLAGS: dict[str, str] = {
     "extra_wait_time": "extraWaitTime",
     "voice_input": "voiceSupport",
     "speech_support": "voiceSupport",
+    "reduced_motion": "reducedMotion",
+    "calm_motion": "reducedMotion",
+    "limit_animations": "reducedMotion",
+    "high_contrast": "highContrast",
+    "switch_access": "switchScan",
+    "switch_scanning": "switchScan",
+    "switch_scan": "switchScan",
 }
 
 # Learner-friendly support-chip names (specs/01 §Made-for-you). Insertion order
@@ -84,6 +91,9 @@ SUPPORT_CHIPS: dict[str, str] = {
     "simplifiedCopy": "Simple words",
     "breakReminders": "Break reminders",
     "extraWaitTime": "No rush",
+    "reducedMotion": "Calm screens",
+    "highContrast": "High contrast",
+    "switchScan": "Switch scanning",
 }
 
 
@@ -267,6 +277,9 @@ def derive_adaptation_profile(
         "confidenceGoal": False,
         "voiceSupport": True,
         "extraWaitTime": False,
+        "reducedMotion": False,
+        "highContrast": False,
+        "switchScan": False,
     }
     for acc in accommodations:
         flag = ACCOMMODATION_FLAGS.get(acc)

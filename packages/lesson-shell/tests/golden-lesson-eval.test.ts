@@ -22,6 +22,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { ALL_TUTOR_KEYS } from "@aivo/billing-entitlements";
+import { expandedSources, expandedZones } from "@aivo/content-pack/scene-answer";
+import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import { deriveAdaptationProfile, standardRenderProfile } from "../src/adaptation.js";
 import type { BrainSnapshotLike } from "../src/adaptation.js";
 import { composeLesson } from "../src/compose.js";
@@ -76,7 +78,41 @@ const ANCHOR_TEMPLATES: LessonTemplate[] = [NOVA_TEMPLATES[0], SAGE_TEMPLATES[0]
 // Simulated-learner harness (pure; mirrors the learning-svc answer route)
 // ---------------------------------------------------------------------------
 
+/** A correct placements array: every non-distractor source into an accepting zone. */
+function correctPlacementsFor(scene: SceneSpec): number[] {
+  const sources = expandedSources(scene);
+  const zones = expandedZones(scene);
+  const load = zones.map(() => 0);
+  return sources.map((source) => {
+    if (source.category === "x") return -1; // distractors never need a home
+    const zi = zones.findIndex(
+      (z, i) => (z.accepts === "*" || z.accepts === source.category) && load[i] < (z.capacity ?? 1),
+    );
+    if (zi >= 0) load[zi] += 1;
+    return zi;
+  });
+}
+
 function correctAnswerFor(step: Step): RawAnswer {
+  // Scene-backed steps (any kind) answer through the scene's deterministic
+  // answer rule — mirrors how the Stage submits.
+  if (step.scene) {
+    const answer = step.scene.answer;
+    switch (answer.kind) {
+      case "choice":
+        return { sceneResponse: { value: answer.correct } };
+      case "count":
+        return { sceneResponse: { value: answer.target } };
+      case "placement":
+        return { sceneResponse: { placements: correctPlacementsFor(step.scene) } };
+      case "echo":
+        return { sceneResponse: { echoed: [...answer.pattern] } };
+      case "goal":
+        return { sceneResponse: { reachedGoal: true } };
+      default:
+        return { sceneResponse: {} };
+    }
+  }
   switch (step.kind) {
     case "mcq":
     case "guided":
@@ -90,12 +126,6 @@ function correctAnswerFor(step: Step): RawAnswer {
     case "move":
       // Learner-paced movement: the client submits once the target is reached.
       return { count: step.moves ?? 1 };
-    case "manipulate": {
-      const answer = step.scene!.answer;
-      if (answer.kind === "choice") return { sceneResponse: { value: answer.correct } };
-      if (answer.kind === "count") return { sceneResponse: { value: answer.target } };
-      return { sceneResponse: { placements: [] } };
-    }
     case "speak":
       return { transcript: step.micSeed ?? "here is my whole answer out loud" };
     case "checkin":

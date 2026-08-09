@@ -139,6 +139,38 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
       clientEventId: `${body.clientEventId}:verdict`,
       payload: { masteryDelta: outcome.masteryDelta, starsDelta: outcome.starsDelta },
     });
+    // Miss #1: the ladder auto-reveals hint 1 — that IS a scaffold (design §3
+    // support ladder: `scaffold_applied · auto hint`), logged distinctly from
+    // the solve-together scaffold above.
+    if (outcome.result === "incorrect" && outcome.revealHint) {
+      await logShellEvent(db, {
+        sessionId,
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        tutorSlug: row.tutorSlug,
+        eventType: "scaffold_applied",
+        stepId: step.id,
+        clientEventId: `${body.clientEventId}:scaffold`,
+        payload: { kind: "auto_hint" },
+      });
+    }
+    // Stage boundary: emit stage_started when the advance crosses into a new
+    // stage (design §4: all surfaces emit identically — so the server owns it).
+    if (outcome.advance && !applied.completedLesson) {
+      const nextStep = nextLesson.steps[finalState.stepIndex];
+      if (nextStep && nextStep.stage !== step.stage) {
+        await logShellEvent(db, {
+          sessionId,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          tutorSlug: row.tutorSlug,
+          eventType: "stage_started",
+          stepId: nextStep.id,
+          clientEventId: `${body.clientEventId}:stage`,
+          payload: { stage: nextStep.stage },
+        });
+      }
+    }
     if (contPlan) {
       await logShellEvent(db, {
         sessionId,
