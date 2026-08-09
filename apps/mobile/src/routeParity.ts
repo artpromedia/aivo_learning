@@ -36,6 +36,10 @@ export interface MobileRouteParity {
 export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRouteParity>> = {
   learner: {
     "": { mobileScreen: "home", component: "LearnerHome" },
+    // Learner-context adaptive warm-up (web /learner/baseline). Hosts the SAME
+    // server-authoritative runner the parent onboarding flow uses; only the
+    // identity source and the completion landing differ.
+    baseline: { mobileScreen: "baseline", component: "LearnerBaseline" },
     calm: { mobileScreen: "calm", component: "Calm" },
     homework: { mobileScreen: "homework", component: "Homework" },
     // Guided homework-session surface (web /learner/homework/[assignmentId],

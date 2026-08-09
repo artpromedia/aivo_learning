@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 203,
+    "routes": 204,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 15,
       "district_admin": 31,
       "internal": 1,
-      "learner": 14,
+      "learner": 15,
       "org_admin": 5,
       "parent": 45,
       "public": 44,
@@ -17,8 +17,8 @@
       "teacher": 16,
       "therapist": 11
     },
-    "controls": 600,
-    "serviceWired": 412,
+    "controls": 606,
+    "serviceWired": 418,
     "nextLocal": 188,
     "unwired": 0,
     "auditedNextLocalHandlers": 27
@@ -417,6 +417,13 @@
           "auditWired": false
         },
         {
+          "name": "getDistrictSettings",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/settings",
+          "auditWired": null
+        },
+        {
           "name": "getIepAdminAnalytics",
           "wire": "next-local",
           "store": "web-bff",
@@ -464,6 +471,13 @@
           "store": "services/identity-svc",
           "path": "/api/district/interventions",
           "auditWired": null
+        },
+        {
+          "name": "getDistrictSettings",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/settings",
+          "auditWired": null
         }
       ]
     },
@@ -501,6 +515,13 @@
       "persona": "district_admin",
       "controls": [
         {
+          "name": "getDistrictSettings",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/settings",
+          "auditWired": null
+        },
+        {
           "name": "listDistrictLearners",
           "wire": "service",
           "store": "services/identity-svc",
@@ -534,6 +555,13 @@
           "store": "web-bff",
           "path": "/api/admin/learners/${encodeURIComponent(id)}/brain-status",
           "auditWired": true
+        },
+        {
+          "name": "getDistrictSettings",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/district/settings",
+          "auditWired": null
         },
         {
           "name": "overrideLearnerCurriculum",
@@ -2246,6 +2274,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/learner/baseline",
+      "file": "apps/web/src/app/learner/baseline/page.tsx",
+      "persona": "learner",
+      "controls": []
     },
     {
       "route": "/learner/calm",
@@ -5499,6 +5533,20 @@
           "store": "web-bff",
           "path": "/api/therapist/session-notes",
           "auditWired": false
+        },
+        {
+          "name": "listCaseload",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/caseload",
+          "auditWired": null
+        },
+        {
+          "name": "listTherapyGoals",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/therapist/goals/${encodeURIComponent(clientId)}",
+          "auditWired": null
         },
         {
           "name": "listTherapySessionNotes",

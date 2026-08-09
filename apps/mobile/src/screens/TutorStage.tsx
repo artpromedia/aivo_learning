@@ -261,6 +261,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         context={session.stateContext}
         onRetry={() => session.start()}
         onBack={() => setScreen("home")}
+        onStartBaseline={() => setScreen("baseline")}
       />
     );
   } else if (session.status === "resumeOffer" && session.resume) {

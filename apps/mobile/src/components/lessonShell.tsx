@@ -1000,12 +1000,14 @@ const STATE_COPY: Record<SystemState, { title: string; sub: string; retry?: bool
 /** specs/04 system states — never blame the learner, always a way forward.
  *  The gate REASON is always surfaced (entitlement, quota, baseline, …),
  *  never a generic retry loop. */
-export function SystemStateCard({ state, tutorName, context, onRetry, onBack }: {
+export function SystemStateCard({ state, tutorName, context, onRetry, onBack, onStartBaseline }: {
   state: SystemState;
   tutorName: string;
   context: Record<string, string | number | null> | null;
   onRetry: () => void;
   onBack: () => void;
+  /** baseline_required only: opens the learner-context warm-up (web parity). */
+  onStartBaseline?: () => void;
 }) {
   const t = useTranslations("learner.lesson");
   const copy = STATE_COPY[state];
@@ -1021,6 +1023,15 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack }: 
         <ScanTarget onActivate={onRetry} label={t("states.unavailableCta")} radius={RADIUS.md}>
           <Pressable onPress={onRetry} accessibilityRole="button" style={s.primaryBtn}>
             <Text style={s.primaryBtnText}>{t("states.unavailableCta")}</Text>
+          </Pressable>
+        </ScanTarget>
+      ) : null}
+      {/* The warm-up gate gets a real way forward, not just an explanation —
+          the same "Start my warm-up" CTA the web gate offers. */}
+      {state === "baseline_required" && onStartBaseline ? (
+        <ScanTarget onActivate={onStartBaseline} label={t("states.baselineCta")} radius={RADIUS.md}>
+          <Pressable onPress={onStartBaseline} accessibilityRole="button" style={s.primaryBtn}>
+            <Text style={s.primaryBtnText}>{t("states.baselineCta")}</Text>
           </Pressable>
         </ScanTarget>
       ) : null}

@@ -45,6 +45,7 @@ import { LearnerDetail } from "@mobile/screens/LearnerDetail";
 import { EditLearner } from "@mobile/screens/EditLearner";
 import { CareTeam } from "@mobile/screens/CareTeam";
 import { BaselineReadiness } from "@mobile/screens/BaselineReadiness";
+import { LearnerBaseline } from "@mobile/screens/LearnerBaseline";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { ParentHome } from "@mobile/screens/ParentHome";
 import { ParentIepReview } from "@mobile/screens/ParentIepReview";
@@ -269,6 +270,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // canonical readiness projection names care-team members, which no other
     // role (and never a learner) is entitled to browse from this surface.
     role === "parent" && screen === "readiness" ? <BaselineReadiness tablet={tablet} /> :
+    // Learner-context warm-up (web parity: /learner/baseline). LEARNER-ONLY:
+    // the runner acts on the signed-in learner's own id, so no other role
+    // reaches it here — parents run the same runner inside Onboarding.
+    role === "learner" && screen === "baseline" ? <LearnerBaseline tablet={tablet} /> :
     screen === "billing" ? <Billing tablet={tablet} /> :
     // Parent Focus Center (board 1c) — guardian roles only; the learner shell
     // never routes here (the Focus Guard would rightly block it mid-session).
