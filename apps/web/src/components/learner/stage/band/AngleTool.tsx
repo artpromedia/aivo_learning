@@ -7,14 +7,16 @@
  * the flat ray stays fixed and the gold ray rotates via large ± buttons
  * (ArrowUp/ArrowDown too), over a faint protractor arc with 15° ticks.
  * A live degree readout narrates every turn; "Check" submits
- * `{ sceneResponse: { value: degrees } }` against the scene's deterministic
- * `range` answer (target ± tolerance) — engine code decides correctness,
- * never this component (GROUNDRULES).
+ * `{ sceneResponse: { value: degrees } }` through the shared support
+ * ladder, which judges it with the scene's deterministic `range` answer
+ * (target ± tolerance) — engine code decides correctness, never this
+ * component (GROUNDRULES).
  *
  * Wrong = soft: brief dim + gentle motion-safe wiggle, the scene's `oops`
  * copy in the coach line, the ray stays where the learner left it, retry
- * open. No red, no timers, no buzzers. 9–12 renders studio-quiet: no idle
- * bob, subdued copy sizes.
+ * open. Miss #1 auto-reveals the nudge, miss #2 opens solve-together — on
+ * the host's support rail. No red, no timers, no buzzers. 9–12 renders
+ * studio-quiet: no idle bob, subdued copy sizes.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -22,6 +24,7 @@ import type { SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
+import type { SupportLadder } from "./useSupportLadder";
 
 export interface AngleToolProps {
   scene: SceneSpec;
@@ -32,7 +35,7 @@ export interface AngleToolProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+  ladder: SupportLadder;
 }
 
 /** Design-space geometry (1280×800 stage; SVG placed at 460,180). */
@@ -43,7 +46,7 @@ const ARC = 70; // gold angle-arc radius
 
 const clampDeg = (value: number) => Math.min(180, Math.max(0, Math.round(value)));
 
-export function AngleTool({ scene, tutor, awaitingNext, sound, onSubmit }: AngleToolProps) {
+export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleToolProps) {
   const t = useTranslations("learner.lesson.stage.band");
 
   // Deterministic config: start angle from the band payload, success rule
@@ -56,19 +59,17 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, onSubmit }: Angle
 
   const [degrees, setDegrees] = React.useState(startDeg);
   const [coach, setCoach] = React.useState(scene.greet ?? scene.prompt);
-  const [solved, setSolved] = React.useState(false);
   const [soft, setSoft] = React.useState(false);
   const [wiggling, setWiggling] = React.useState(false);
-  const [helpUsed, setHelpUsed] = React.useState(0);
   const [scale, setScale] = React.useState(0.5);
 
   const hostRef = React.useRef<HTMLDivElement | null>(null);
-  const submittedRef = React.useRef(false);
   const wasOnTargetRef = React.useRef(Math.abs(startDeg - target) <= tolerance);
   const softTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const wiggleTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const onTarget = Math.abs(degrees - target) <= tolerance;
+  const solved = ladder.resolved;
   const locked = solved || awaitingNext;
 
   // fitStage: uniform scale of the 1280×800 design space to the host width.
@@ -125,30 +126,25 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, onSubmit }: Angle
   });
 
   const runCheck = () => {
-    if (locked || submittedRef.current) return;
-    if (Math.abs(degrees - target) <= tolerance) {
-      // Correct: submit once; the shell owns the verdict cue + celebration.
-      submittedRef.current = true;
-      setSolved(true);
+    if (locked) return;
+    const wrongMessage = scene.oops ?? t("missAngle", { degrees, target });
+    if (ladder.landed({ value: degrees }, { wrongMessage })) {
       if (scene.win) setCoach(scene.win);
-      onSubmit({ sceneResponse: { value: degrees } }, { hintsUsed: helpUsed });
-    } else {
-      // Soft treatment: oops copy, brief dim, gentle wiggle. Work stays put.
-      setCoach(scene.oops || scene.nudge || scene.prompt);
-      setSoft(true);
-      if (softTimerRef.current) clearTimeout(softTimerRef.current);
-      softTimerRef.current = setTimeout(() => setSoft(false), 1600);
-      setWiggling(true);
-      if (wiggleTimerRef.current) clearTimeout(wiggleTimerRef.current);
-      wiggleTimerRef.current = setTimeout(() => setWiggling(false), 500);
+      return;
     }
+    // Soft treatment: oops copy, brief dim, gentle wiggle. Work stays put.
+    setCoach(wrongMessage);
+    setSoft(true);
+    if (softTimerRef.current) clearTimeout(softTimerRef.current);
+    softTimerRef.current = setTimeout(() => setSoft(false), 1600);
+    setWiggling(true);
+    if (wiggleTimerRef.current) clearTimeout(wiggleTimerRef.current);
+    wiggleTimerRef.current = setTimeout(() => setWiggling(false), 500);
   };
 
   const giveNudge = () => {
     if (locked) return;
-    setHelpUsed((h) => h + 1);
-    setCoach(scene.nudge || scene.greet || scene.prompt);
-    sound.cue("tap");
+    ladder.stuck();
   };
 
   // Ray geometry — matches the design math (angleX2/angleY2, arcPath, ticks).

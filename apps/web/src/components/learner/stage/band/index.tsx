@@ -5,16 +5,24 @@
  * interface component (Session 3 §3). Every branch is a SceneSpec-driven
  * component with a full interaction loop, judged by the scene's
  * deterministic answer rule.
+ *
+ * The host also owns the support ladder (`useSupportLadder`) and renders
+ * it below the interface: the hint cards, the feedback banner, and the
+ * "I'm stuck" walk. State lives here so a miss that auto-reveals the
+ * nudge and a later "I'm stuck" tap share one ladder — the tap goes to
+ * `another`, never back to the hint the learner already has.
  */
 import * as React from "react";
-import type { SceneSpec } from "@aivo/content-pack";
+import type { SceneResponse, SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { AngleTool } from "./AngleTool";
 import { BalanceAlgebra } from "./BalanceAlgebra";
+import { BandSupportRail } from "./BandSupportRail";
 import { CoordinatePlane } from "./CoordinatePlane";
 import { EvidenceHighlighter } from "./EvidenceHighlighter";
 import { FractionLine } from "./FractionLine";
 import { FunctionGrapher } from "./FunctionGrapher";
+import { useSupportLadder } from "./useSupportLadder";
 
 export interface BandActivityProps {
   scene: SceneSpec;
@@ -25,24 +33,43 @@ export interface BandActivityProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+  onSubmit: (response: { sceneResponse: SceneResponse }, opts: { hintsUsed: number }) => void;
+  /** LearnerEvent stream sink (Session 4) — stage_help_request lives here. */
+  onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
 }
 
-export function BandActivity(props: BandActivityProps) {
-  switch (props.scene.bandActivity?.kind) {
-    case "fracline":
-      return <FractionLine {...props} />;
-    case "angle":
-      return <AngleTool {...props} />;
-    case "balance":
-      return <BalanceAlgebra {...props} />;
-    case "coordplot":
-      return <CoordinatePlane {...props} />;
-    case "evidence":
-      return <EvidenceHighlighter {...props} />;
-    case "funcgraph":
-      return <FunctionGrapher {...props} />;
-    default:
-      return null;
-  }
+export function BandActivity({ scene, tutor, awaitingNext, sound, onSubmit, onLearnerEvent }: BandActivityProps) {
+  const ladder = useSupportLadder({ scene, onSubmit, onLearnerEvent, sound });
+  const props = { scene, tutor, awaitingNext, sound, ladder };
+
+  const activity = (() => {
+    switch (scene.bandActivity?.kind) {
+      case "fracline":
+        return <FractionLine {...props} />;
+      case "angle":
+        return <AngleTool {...props} />;
+      case "balance":
+        return <BalanceAlgebra {...props} />;
+      case "coordplot":
+        return <CoordinatePlane {...props} />;
+      case "evidence":
+        return <EvidenceHighlighter {...props} />;
+      case "funcgraph":
+        return <FunctionGrapher {...props} />;
+      default:
+        return null;
+    }
+  })();
+
+  if (!activity) return null;
+
+  return (
+    <div>
+      {activity}
+      <BandSupportRail ladder={ladder} tutor={tutor} />
+    </div>
+  );
 }
+
+export type { BandFeedback, BandHelpCard, BandHelpRung, SupportLadder } from "./useSupportLadder";
+export { useSupportLadder } from "./useSupportLadder";

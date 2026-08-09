@@ -215,13 +215,29 @@ interface PersistedState extends SerializedServerSession {
   } | null;
 }
 
-/** The wire item for an instance-tracked serving: frozen payload + provenance. */
+/**
+ * The wire item for an instance-tracked serving: frozen payload + provenance.
+ *
+ * The provenance the client renders as the item's monospace chip (ADR 0014
+ * Decision 5, design `Baseline Warm-up.dc.html`) is exactly these three
+ * facts, and all three are SERVER truth — never a client guess:
+ *   - `itemMode`   — the configured AIVO_BASELINE_ITEM_MODE for this serve;
+ *   - `sourceMode` — what the serving ACTUALLY was (llm_generated /
+ *                    reviewed_bank / reviewed_bank_fallback / observational),
+ *                    so an llm_preferred run that fell back says so;
+ *   - `servedSequence` — the frozen instance's 0-based index in the session
+ *                    ("frozen item N" is `servedSequence + 1`).
+ * They ride beside the frozen payload rather than inside it: the payload hash
+ * pins the presentation, and the mode/sequence are serving facts, not content.
+ */
 function servedWireItem(
   payload: Record<string, unknown>,
   instanceId: string,
   sourceMode: string,
+  itemMode: string,
+  servedSequence: number,
 ): Record<string, unknown> {
-  return { ...payload, servedItemId: instanceId, sourceMode };
+  return { ...payload, servedItemId: instanceId, sourceMode, itemMode, servedSequence };
 }
 
 const ITEM_UNAVAILABLE_503 = {
@@ -352,6 +368,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
                   instRow.generatedPayload as Record<string, unknown>,
                   instRow.id,
                   instRow.sourceMode,
+                  // Policy mode = the currently configured one; the per-serve
+                  // truth is `instRow.sourceMode`, which is frozen on the row
+                  // and is what the chip leads with.
+                  baselineItemMode(process.env),
+                  instRow.sequence ?? persisted.servedInstance.sequence,
                 );
               } else {
                 // The frozen row is gone/answered while the state still pins
@@ -726,7 +747,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // and the honest sourceMode.
         item:
           firstServing && firstInstanceId
-            ? servedWireItem(firstServing.payload, firstInstanceId, firstServing.sourceMode)
+            ? servedWireItem(
+                firstServing.payload,
+                firstInstanceId,
+                firstServing.sourceMode,
+                itemMode,
+                0,
+              )
             : item,
         done,
       });
@@ -1020,7 +1047,12 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         tenantId: learner.tenantId ?? null,
         learnerId: learner.id,
         resourceId: row.id,
-        details: { itemsAnswered: outcome.itemsAnswered, done: outcome.done, skipped: outcome.skipped },
+        details: {
+          itemsAnswered: outcome.itemsAnswered,
+          done: outcome.done,
+          skipped: outcome.skipped,
+          earlyDone: outcome.earlyDone,
+        },
       });
 
       return reply.send({
@@ -1028,7 +1060,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // the frozen payload + servedItemId + honest sourceMode.
         item:
           nextServing && nextInstanceId
-            ? servedWireItem(nextServing.payload, nextInstanceId, nextServing.sourceMode)
+            ? servedWireItem(
+                nextServing.payload,
+                nextInstanceId,
+                nextServing.sourceMode,
+                itemMode,
+                persisted.servedCount ?? 0,
+              )
             : outcome.item,
         done: outcome.done,
         itemsAnswered: outcome.itemsAnswered,
@@ -1036,6 +1074,12 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // Dynamic-assessment phase AFTER this answer; when it flips to
         // "supported_retest" the item above carries its support prompt.
         phase: outcome.phase,
+        // The run ended because the learner said "not sure yet" twice in a
+        // row — "we have what we need at this level". The client owes that a
+        // DISTINCT completion state ("That's plenty — thank you!"), never the
+        // ordinary "all done" copy, which would read as if the skips had been
+        // measured. False for every other ending, bank exhaustion included.
+        earlyDone: outcome.earlyDone,
       });
     },
   );

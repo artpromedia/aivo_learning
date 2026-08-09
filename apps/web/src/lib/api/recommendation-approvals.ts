@@ -31,6 +31,15 @@ export interface ProfileRecommendation {
   type: string; // e.g. "delivery_level_change" | "rebaseline_request"
   title: string;
   parentSummary: string;
+  /** Teacher projection of the same candidate; only sent to teacher relationships. */
+  teacherSummary?: string | null;
+  /**
+   * Suppression window the service stamps on a decided row — candidate
+   * generation drops duplicates of the same dedupKey while it is open
+   * (services/recommendation-svc `dedupeAgainstPending`). Absent on rows that
+   * carry no window; never written by this client.
+   */
+  cooldownUntil?: string | null;
   currentValue: unknown;
   proposedValue: unknown;
   confidence: number;
@@ -69,6 +78,51 @@ export function listPendingProfileRecommendations(
  * is rejected with 400, so the body carries only the optional reason.
  * Accept applies the effect server-side; decline only records the decision.
  */
+/**
+ * The "Not now" window the teacher lens promises ("AIVO will not re-suggest
+ * for 2 weeks"). Matches recommendation-svc's own PROPOSAL_COOLDOWN_DAYS —
+ * at most one proposal per (learner, type) per 14 days.
+ */
+export const NOT_NOW_SUPPRESSION_DAYS = 14;
+
+/** ISO instant the suppression window closes, from a decision made at `at`. */
+export function notNowSuppressedUntil(at: Date = new Date()): string {
+  return new Date(at.getTime() + NOT_NOW_SUPPRESSION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
+
+/**
+ * A "Not now" dismissal: the same decline decision-record the parent surface
+ * writes, with the requested suppression window carried in the decision's
+ * reason (the only free field the decide route accepts — `declineReason` is
+ * persisted on the row and travels into the decision audit event).
+ *
+ * The row's own `cooldownUntil` — the field recommendation-svc's candidate
+ * dedupe honours — is set service-side, not by this client. Callers therefore
+ * confirm the two-week promise from what the SERVER returns
+ * (`suppressionActive` below), never from the request they just made.
+ */
+export function dismissProfileRecommendationForNow(
+  recommendationId: string,
+  at: Date = new Date(),
+): Promise<Result<ProfileRecommendation | null>> {
+  return decideProfileRecommendation(
+    recommendationId,
+    "decline",
+    `not_now · no re-suggest before ${notNowSuppressedUntil(at)}`,
+  );
+}
+
+/** True when the decided row carries a still-open suppression window. */
+export function suppressionActive(
+  rec: Pick<ProfileRecommendation, "cooldownUntil"> | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  const until = rec?.cooldownUntil;
+  if (!until) return false;
+  const ts = Date.parse(until);
+  return Number.isFinite(ts) && ts > now.getTime();
+}
+
 export function decideProfileRecommendation(
   recommendationId: string,
   decision: "accept" | "decline",

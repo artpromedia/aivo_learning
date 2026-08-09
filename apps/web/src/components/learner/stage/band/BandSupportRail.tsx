@@ -1,0 +1,103 @@
+"use client";
+
+/**
+ * BandSupportRail — the band host's help surface: the hint cards the
+ * ladder has revealed, the feedback banner (🌱 keep going / 🤝 together /
+ * ⭐ you got it), and the single "I'm stuck" button that walks
+ * hint → another → encouragement (design package
+ * `Band Activities 6-12.dc.html`, hintRows / fb / stuck).
+ *
+ * One polite live region carries every arrival, the way StageScene keeps
+ * one coach line: help and verdicts are announced once, in order.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { cn } from "@/lib/cn";
+import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
+import type { BandFeedbackTone, BandHelpRung, SupportLadder } from "./useSupportLadder";
+
+const CARD_SKIN: Record<BandHelpRung, { background: string; borderColor: string }> = {
+  hint: { background: "#FFFBEB", borderColor: "#FDE68A" },
+  another: { background: "#EEF2FF", borderColor: "#C7D2FE" },
+  encourage: { background: "#F5F3FF", borderColor: "#DDD6FE" },
+};
+
+const CARD_LABEL: Record<BandHelpRung, string> = {
+  hint: "hintLabel",
+  another: "anotherLabel",
+  encourage: "encourageLabel",
+};
+
+const TONE_SKIN: Record<BandFeedbackTone, { background: string; borderColor: string; color: string }> = {
+  miss: { background: "#FFF7ED", borderColor: "#FED7AA", color: "#9A3412" },
+  support: { background: "#EEF2FF", borderColor: "#C7D2FE", color: "#4338CA" },
+  win: { background: "#ECFDF5", borderColor: "#A7F3D0", color: "#047857" },
+};
+
+const TONE_LABEL: Record<BandFeedbackTone, string> = {
+  miss: "missLabel",
+  support: "supportLabel",
+  win: "winLabel",
+};
+
+export interface BandSupportRailProps {
+  ladder: SupportLadder;
+  tutor: TutorShellIdentity;
+}
+
+export function BandSupportRail({ ladder, tutor }: BandSupportRailProps) {
+  const t = useTranslations("learner.lesson.stage.band");
+  const feedback = ladder.feedback;
+
+  return (
+    <div className="mt-4 flex flex-col gap-3">
+      <div aria-live="polite" className="flex flex-col gap-2 empty:hidden">
+        {ladder.cards.map((card, i) => (
+          <div
+            key={`${card.rung}-${i}`}
+            className="flex items-start gap-2.5 rounded-[14px] border px-3.5 py-2.5"
+            style={CARD_SKIN[card.rung]}
+          >
+            <span aria-hidden className="text-[16px] leading-6">
+              {card.icon}
+            </span>
+            <p className="text-[13.5px] font-bold leading-relaxed text-slate-700">
+              <span className="sr-only">{t(CARD_LABEL[card.rung])}: </span>
+              {card.text}
+            </p>
+          </div>
+        ))}
+        {feedback && (
+          <div
+            className="flex items-center gap-3 rounded-[18px] border px-4 py-3.5"
+            style={TONE_SKIN[feedback.tone]}
+          >
+            <span aria-hidden className="text-[24px] leading-7 motion-safe:animate-pop-in">
+              {feedback.icon}
+            </span>
+            <p className="flex-1 text-[15px] font-extrabold leading-relaxed" style={{ color: TONE_SKIN[feedback.tone].color }}>
+              <span className="sr-only">{t(TONE_LABEL[feedback.tone])}: </span>
+              {feedback.message}
+            </p>
+          </div>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={ladder.resolved}
+          onClick={ladder.stuck}
+          className={cn(
+            "h-12 rounded-pill px-5 text-[13.5px] font-extrabold disabled:opacity-50",
+            FOCUS_RING,
+          )}
+          style={{ ...ringStyle(tutor.color), background: tutor.tint, color: tutor.color }}
+        >
+          <span aria-hidden>💡 </span>
+          {t("imStuck")}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -14,6 +14,12 @@
  *   → "speak", feelings → "checkin", rhythm → "pads" (echo), move →
  *   "move" (count), canvas → "ink". `theme` carries the tutor's world key
  *   (per-tutor world art; not one of the three swappable packs).
+ *
+ * Lingua locale follow-up: the two Spanish scenes mark their word chips
+ * `lang: "es"` and carry `targetVoice: "es-ES"` — those words are target
+ * language, so the Stage renders them with an HTML `lang` attribute and
+ * always speaks them in the target-language voice, whatever the UI locale
+ * is. (The per-locale lesson-script copy payload is a separate contract.)
  */
 import type { SceneSpecInput } from "../scene-spec.js";
 
@@ -462,14 +468,19 @@ export const ALL_TUTORS_SCENE_INPUTS: SceneSpecInput[] = [
     sceneId: "lingua-first-spanish-words", tutor: "lingua", band: "k5", theme: "lingua-world",
     skill: "Vocabulary · Spanish", title: "First Spanish words",
     primitive: "manipulate", variant: "bin",
+    // The words are the target language; the prompt/greet/nudge copy is UI
+    // locale (Lingua locale design: UI strings localize, target-language
+    // words keep their own script AND their own voice).
+    targetVoice: "es-ES",
     prompt: "These are Spanish words. Match each word to its picture. Say them out loud!",
     greet: "Gato… sol… agua. Which picture goes with gato?",
     nudge: "Gato purrs. Sol shines. Agua splashes.",
     oops: "Try saying it out loud — what does it sound like?",
     win: "¡Muy bien! Three Spanish words are yours now.",
     sources: [
-      { label: "gato", category: "cat", text: true }, { label: "sol", category: "sun", text: true },
-      { label: "agua", category: "wat", text: true },
+      { label: "gato", category: "cat", text: true, lang: "es" },
+      { label: "sol", category: "sun", text: true, lang: "es" },
+      { label: "agua", category: "wat", text: true, lang: "es" },
     ],
     zones: [
       { accepts: "cat", emoji: "🐱", bin: true },
@@ -483,14 +494,16 @@ export const ALL_TUTORS_SCENE_INPUTS: SceneSpecInput[] = [
     sceneId: "lingua-count-in-spanish", tutor: "lingua", band: "k5", theme: "lingua-world",
     skill: "Numbers · Spanish", title: "Count in Spanish",
     primitive: "manipulate", variant: "tile",
+    targetVoice: "es-ES",
     prompt: "Spanish numbers have their own music: uno, dos, tres. Put them in counting order.",
     greet: "Uno means one! Where does it go?",
     nudge: "Uno-one, dos-two, tres-three. Count up!",
     oops: "Count on your fingers: uno… dos… tres.",
     win: "Uno, dos, tres — counting in two languages!",
     sources: [
-      { label: "dos", category: "n2", text: true }, { label: "tres", category: "n3", text: true },
-      { label: "uno", category: "n1", text: true },
+      { label: "dos", category: "n2", text: true, lang: "es" },
+      { label: "tres", category: "n3", text: true, lang: "es" },
+      { label: "uno", category: "n1", text: true, lang: "es" },
     ],
     zones: [
       { accepts: "n1", sublabel: "1" }, { accepts: "n2", sublabel: "2" }, { accepts: "n3", sublabel: "3" },

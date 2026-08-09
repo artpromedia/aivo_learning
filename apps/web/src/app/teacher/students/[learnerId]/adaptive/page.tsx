@@ -17,8 +17,10 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { GraduationCap } from "lucide-react";
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
+import { ReteachLedgerPanel } from "@/components/brain/ReteachLedgerPanel";
 import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
+import { TeacherRecommendationDecisions } from "@/components/brain/TeacherRecommendationDecisions";
 import { TeamBrainSection } from "@/components/brain-clone/TeamBrainSection";
 
 export default function TeacherAdaptivePage() {
@@ -45,6 +47,12 @@ export default function TeacherAdaptivePage() {
         suggestLabel="Add your input →"
       />
       <TaskCenterCard />
+      {/* Adult console teacher lens: "Recommendations · you decide" writes to
+          the SAME recommendation-svc store the parent card uses; the re-teach
+          ledger is the per-learner drill-in over recorded ADAPT/RETEACH
+          branches. Both stay silent when there is nothing real to show. */}
+      <TeacherRecommendationDecisions learnerId={learnerId} />
+      <ReteachLedgerPanel learnerId={learnerId} />
       <FindingsFeed learnerId={learnerId} includeResolved />
       <SkillEvidenceTable learnerId={learnerId} limit={40} />
     </div>

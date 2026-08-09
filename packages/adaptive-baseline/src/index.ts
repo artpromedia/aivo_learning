@@ -445,15 +445,55 @@ export function recordSkip(input: RecordSkipInput): BaselineState {
   };
 }
 
+/**
+ * Consecutive skips that end the run at the current level: two "not sure yet"s
+ * in a row is the learner telling us we are past their edge, and ADR 0009 §4
+ * forbids reading a skip as a wrong answer — so the honest response is to STOP
+ * asking, not to keep serving until MIN_ITEMS. Design: `Baseline Warm-up.dc.html`
+ * ("Stop rules: bank exhausted, or two skips in a row = we have what we need at
+ * this level").
+ */
+export const SKIP_STREAK_STOP = 2;
+
+/**
+ * Trailing run of consecutive SKIPPED servings (0 when the last serving was
+ * answered). Unlike `assessFrustration`'s struggle streak — which looks
+ * *past* skips because a skip is never a struggle signal — this counts the
+ * skips themselves: they are the learner's own "this level is not for me
+ * right now" signal.
+ */
+export function trailingSkipStreak(state: BaselineState): number {
+  let streak = 0;
+  for (let i = state.administered.length - 1; i >= 0; i--) {
+    if (!state.administered[i]!.skipped) break;
+    streak += 1;
+  }
+  return streak;
+}
+
 export interface StopDecision {
   stop: boolean;
   reason:
     | "max_items"
+    | "bank_exhausted"
+    | "skip_streak"
     | "se_below_threshold"
     | "placement_stable"
     | "min_items_pending"
     | "in_progress";
   se: number;
+  /** Trailing run of consecutive skips behind this decision. */
+  skipStreak: number;
+  /**
+   * True when the run ended on a "we have what we need at this level" signal
+   * — the learner's own consecutive skips — rather than on a measurement
+   * bound (SE / placement) or a fatigue bound (MAX_ITEMS). Hosts render a
+   * DISTINCT completion state for it ("That's plenty — thank you!") so the
+   * learner is thanked rather than told the warm-up "finished" as if their
+   * skips had been measured. Bank exhaustion is NOT early-done: the level had
+   * nothing left to ask, which is the ordinary end of the run.
+   */
+  earlyDone: boolean;
 }
 
 export interface StopOptions {
@@ -476,6 +516,14 @@ export interface StopOptions {
    * Compute with `coreSubjectsCovered(state, bank, sb)`.
    */
   holdForSubjectCoverage?: boolean;
+  /**
+   * The bank has no unserved item left for this learner at this level —
+   * `pickNextItem` would return `null`. Nothing is left to ask, so the run
+   * ends whatever the θ precision says (and *before* the MIN_ITEMS floor,
+   * which otherwise reports "in progress" for a run that can never continue).
+   * The host computes it; the engine stays free of bank bookkeeping here.
+   */
+  bankExhausted?: boolean;
 }
 
 /** True once every core subject has received at least `sb.minItems` items. */
@@ -505,6 +553,12 @@ export function placementOffset(theta: number, boundaries: readonly number[]): n
 /**
  * Stop when any of:
  *   - MAX_ITEMS administered (hard cap);
+ *   - `SKIP_STREAK_STOP` skips IN A ROW — "we have what we need at this
+ *     level". This is checked BEFORE the MIN_ITEMS floor on purpose: a
+ *     learner who has just said "not sure yet" twice must not be walked
+ *     through four more items to satisfy a measurement quota;
+ *   - the bank at this level is exhausted (`opts.bankExhausted`) — also
+ *     before MIN_ITEMS, since a run with nothing left to serve cannot go on;
  *   - ≥ MIN_ITEMS AND the θ ± SE interval sits inside one placement band
  *     (the decision is made — asking more is fatigue, not information);
  *   - ≥ MIN_ITEMS AND SE(θ) ≤ SE_STOP.
@@ -517,17 +571,29 @@ export function shouldStop(state: BaselineState, opts: StopOptions = {}): StopDe
   // skipped items alone.
   const n = state.administered.length;
   const se = state.infoSum > 0 ? 1 / Math.sqrt(state.infoSum) : Infinity;
-  if (n >= MAX_ITEMS) return { stop: true, reason: "max_items", se };
-  if (n < MIN_ITEMS) return { stop: false, reason: "min_items_pending", se };
+  const skipStreak = trailingSkipStreak(state);
+  const decide = (
+    stop: boolean,
+    reason: StopDecision["reason"],
+    earlyDone = false,
+  ): StopDecision => ({ stop, reason, se, skipStreak, earlyDone });
+
+  if (n >= MAX_ITEMS) return decide(true, "max_items");
+  // The learner's own signal wins over the item quota. A skip carries no
+  // ability information, so this can never be a measurement claim — it is a
+  // "that's plenty, thank you" end, and `earlyDone` marks it as one.
+  if (skipStreak >= SKIP_STREAK_STOP) return decide(true, "skip_streak", true);
+  if (opts.bankExhausted) return decide(true, "bank_exhausted");
+  if (n < MIN_ITEMS) return decide(false, "min_items_pending");
   if (!opts.holdForSubjectCoverage) {
     if (opts.placementBoundaries && opts.placementBoundaries.length > 0 && Number.isFinite(se)) {
       const lo = placementOffset(state.theta - se, opts.placementBoundaries);
       const hi = placementOffset(state.theta + se, opts.placementBoundaries);
-      if (lo === hi) return { stop: true, reason: "placement_stable", se };
+      if (lo === hi) return decide(true, "placement_stable");
     }
-    if (se <= SE_STOP) return { stop: true, reason: "se_below_threshold", se };
+    if (se <= SE_STOP) return decide(true, "se_below_threshold");
   }
-  return { stop: false, reason: "in_progress", se };
+  return decide(false, "in_progress");
 }
 
 export interface ModalityFit {

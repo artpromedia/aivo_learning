@@ -60,8 +60,12 @@ export interface StageSceneProps {
   awaitingNext: boolean;
   sound: Pick<StageSoundControls, "cue" | "count">;
   onSubmit: (response: Record<string, unknown>, opts: { hintsUsed: number }) => void;
-  /** Read a line aloud (TTS). */
-  speak?: (text: string) => void;
+  /**
+   * Read a line aloud (TTS). `opts.lang` forces a voice locale — the Stage
+   * passes the scene's target-language voice for target-language words
+   * (see `speakTargetWord`), so they never come out in the UI-locale voice.
+   */
+  speak?: (text: string, opts?: { lang?: string }) => void;
   /** LearnerEvent stream (Session 4): persisted per session by the caller. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   /**
@@ -119,6 +123,22 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
   const motion = resolveMotionFlags({ prefersReducedMotion: reducedMotion, band: scene.band });
   const pack = getThemePack(state.themeKey);
   const prompt = promptLine(scene, pack);
+
+  // ---- target-language sources (Lingua locale design) --------------------
+  // A source carrying `lang` is TARGET-LANGUAGE content (the Spanish word
+  // chips): its chip renders with that HTML lang attribute, and tapping it —
+  // or landing it in a zone — ALWAYS speaks it in the scene's target voice,
+  // whatever the UI locale is. UI copy (prompt, zone labels, coach) keeps the
+  // UI-locale voice. `state.items` is index-aligned with `scene.sources`
+  // (initScene maps them 1:1), so an item's index is its source's index.
+  const sourceLangAt = (index: number): string | undefined => scene.sources?.[index]?.lang;
+  const speakTargetWord = (itemId: string) => {
+    const index = state.items.findIndex((it) => it.id === itemId);
+    const lang = index < 0 ? undefined : sourceLangAt(index);
+    // Region-qualified scene voice wins ("es-ES"); the markup tag ("es") is
+    // the fallback — either way it is the target language, never the UI one.
+    if (lang) speak?.(state.items[index].label, { lang: scene.targetVoice ?? lang });
+  };
 
   // fitStage: uniform scale of the 1280×800 space to the host width.
   React.useEffect(() => {
@@ -200,6 +220,7 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       setTimeout(() => sound.count(order), 110);
       touchIdle();
       emitEvent("stage_drop", { itemId: id, zone: zoneIndex, order });
+      speakTargetWord(id); // the word lands: say it in the target voice
       if (result.allPlaced) {
         // "All aboard!" — theme-pack copy, interpolated from the scene.
         setState((s) => setCoach(s, themeCopy(pack.copy.full, sceneAddends(scene))));
@@ -253,6 +274,7 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
       }
       setState((s) => selectItem(s, id));
       sound.cue("pick");
+      speakTargetWord(id);
       return;
     }
     const item = state.items.find((it) => it.id === id);
@@ -445,6 +467,7 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
                     if (oopsTimerRef.current) clearTimeout(oopsTimerRef.current);
                     setOopsToast(null);
                     setTimeout(() => sound.count(result.order), 110);
+                    if (selectedId) speakTargetWord(selectedId);
                   } else if (selectedId && result.reason !== "not_working") {
                     // Tap-tap alternative gets the same wrong-drop treatment.
                     handleRejectedDrop(selectedId, zone.index, result.reason);
@@ -479,9 +502,11 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
           })}
 
           {/* manipulatives */}
-          {state.items.map((item) => {
+          {state.items.map((item, index) => {
             const selected = state.selectedId === item.id;
             const dragging = dragRef.current?.id === item.id && dragRef.current.moved;
+            // Target-language chips carry their own lang; UI chrome does not.
+            const itemLang = sourceLangAt(index);
             return (
               <div
                 key={item.id}
@@ -496,6 +521,7 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
                     event.preventDefault();
                     setState((s) => selectItem(s, item.id));
                     sound.cue("pick");
+                    speakTargetWord(item.id);
                   }
                 }}
                 className="absolute touch-none"
@@ -526,7 +552,7 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
                         : "0 8px 16px rgba(2,6,23,.32)",
                   }}
                 >
-                  <span aria-hidden className={cn(item.label.length > 2 && "text-[20px] font-extrabold text-white")}>{item.label}</span>
+                  <span aria-hidden lang={itemLang} className={cn(item.label.length > 2 && "text-[20px] font-extrabold text-white")}>{item.label}</span>
                 </span>
                 {item.badge > 0 && (
                   <span

@@ -13,6 +13,8 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { LessonShellSummariesSection } from "@/components/parent/views/LessonShellSummaryCard";
+import { GentleSessionRollup } from "@/components/brain/GentleSessionRollup";
+import { useTherapistScope } from "@/components/therapist/TherapistScope";
 
 const COLORS = ["#0D9488", "#7C3AED", "#0EA5E9", "#EC4899", "#6366F1", "#F59E0B"];
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -24,6 +26,9 @@ export default function TherapistSessionsPage() {
   // Real clock — upcoming/done was previously classified against a frozen
   // reference date, so every session after it stayed "Upcoming" forever.
   const [now] = React.useState(() => Date.now());
+  // The active client from the therapist's own scope (same source the goals
+  // page uses) — the gentle roll-up is per learner, never per caseload.
+  const scope = useTherapistScope();
   const sessions = useResult(() => api.listTherapySessions(), []);
   const rows = [...(sessions.data ?? [])].sort((a, b) => +new Date(b.startsAt) - +new Date(a.startsAt));
 
@@ -84,6 +89,15 @@ export default function TherapistSessionsPage() {
     <div>
       <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+
+      {/* Gentle-scoring roll-up for the active client: accepted attempts,
+          typed fallbacks, confidence chips and never-scored check-ins from the
+          real session ledger. Renders nothing when no gentle practice exists. */}
+      {scope.activeLearnerId && (
+        <div className="mt-4">
+          <GentleSessionRollup learnerId={scope.activeLearnerId} />
+        </div>
+      )}
 
       <div className="mt-4">
         {sessions.status === "loading" && <Loading label={tc("states.loading")} />}

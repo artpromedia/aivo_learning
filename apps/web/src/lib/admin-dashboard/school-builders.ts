@@ -1,19 +1,26 @@
 /**
  * School / program admin dashboard composition (SPEC §8). Pure.
  */
-import { isCountable } from "@aivo/admin-contracts";
+import { isCountable, type AdminSourceResult } from "@aivo/admin-contracts";
 import type { SchoolSourceBag } from "./sources/school";
+import type { PersonalizationConsentRead, TutorReadinessRead } from "./sources/school-serve";
 import { CUSTOMER_THRESHOLDS, daysUntil } from "./thresholds";
 import type {
   ActivityView,
   AttentionItemView,
+  ConsentBucketId,
+  ConsentRollupView,
   CustomerAdminDashboardViewModel,
   CustomerAdminScope,
   IntlText,
   KpiView,
+  PanelTone,
   PanelView,
   QueueView,
   SignalRowView,
+  TutorReadinessGridView,
+  TutorReadinessRowView,
+  TutorServeState,
 } from "./types";
 import {
   countOf,
@@ -461,6 +468,171 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
     ],
     inheritedPolicies: [],
     complianceDetail: null,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Per-tutor readiness grid (design "School admin" lens)
+// ---------------------------------------------------------------------------
+
+/** contentSource values that mean the script was model-generated. */
+const GENERATED_SOURCES = new Set(["generated", "generated_reviewed"]);
+/** contentSource values that mean an authored template served. */
+const AUTHORED_SOURCES = new Set(["authored", "bank", "reviewed_bank", "reviewed_bank_fallback"]);
+/** contentSource values that ARE a degraded serve (a generation failed). */
+const FALLBACK_SOURCES = new Set(["authored_fallback", "reviewed_bank_fallback"]);
+
+const SERVE_TONE: Record<TutorServeState, PanelTone> = {
+  no_recent_sessions: "neutral",
+  unstamped: "neutral",
+  generated: "ok",
+  mixed: "ok",
+  authored: "neutral",
+  fallback: "warn",
+};
+
+/**
+ * Derive one tutor's serve state from its aggregate. The ordering is the
+ * honesty ordering: absence beats every claim, an unstamped serve is never
+ * read as authored, and a single fallback in the window outranks a wall of
+ * clean serves (a degraded serve is the fact the principal needs).
+ */
+export function tutorServeState(agg: {
+  sessions: number;
+  unstamped: number;
+  bySource: Array<{ contentSource: string; count: number }>;
+  fallbackReason: string | null;
+}): TutorServeState {
+  if (agg.sessions === 0) return "no_recent_sessions";
+  const stamped = agg.bySource.reduce((sum, s) => sum + s.count, 0);
+  if (stamped === 0) return "unstamped";
+  const fallback = agg.bySource.some((s) => FALLBACK_SOURCES.has(s.contentSource));
+  if (fallback || agg.fallbackReason) return "fallback";
+  const generated = agg.bySource.some((s) => GENERATED_SOURCES.has(s.contentSource));
+  const authored = agg.bySource.some((s) => AUTHORED_SOURCES.has(s.contentSource));
+  if (generated && authored) return "mixed";
+  if (generated) return "generated";
+  if (authored) return "authored";
+  // A stamped enum this build does not classify: say so rather than guess.
+  return "unstamped";
+}
+
+/**
+ * The 14-tutor readiness grid. Every canonical tutor gets a row — the grid is
+ * the roster of what the school CAN serve — and a tutor with no sessions in
+ * the window carries the "no recent sessions" state, never a fabricated
+ * healthy one.
+ */
+export function buildTutorReadinessGrid(
+  result: AdminSourceResult<TutorReadinessRead> | undefined,
+  tutors: ReadonlyArray<{ slug: string; name: string; emoji: string; subject: string }>,
+): TutorReadinessGridView | null {
+  if (!result) return null;
+  const data = isCountable(result) ? result.data : null;
+  const byTutor = new Map((data?.tutors ?? []).map((t) => [t.tutorSlug, t]));
+
+  const rows: TutorReadinessRowView[] = tutors.map((tutor) => {
+    const agg = byTutor.get(tutor.slug);
+    const base = agg ?? {
+      tutorSlug: tutor.slug,
+      sessions: 0,
+      unstamped: 0,
+      bySource: [] as Array<{ contentSource: string; count: number }>,
+      generationModes: [] as string[],
+      fallbackReason: null as string | null,
+      lastServedAt: null as string | null,
+    };
+    const state = data === null ? "no_recent_sessions" : tutorServeState(base);
+    const modes = base.generationModes.join(" · ");
+    const sources = base.bySource.map((s) => s.contentSource).join(" · ");
+    const detail: IntlText =
+      data === null
+        ? { key: "admin.school.serve.detail.notReadable" }
+        : state === "no_recent_sessions"
+          ? { key: "admin.school.serve.detail.noSessions" }
+          : state === "unstamped"
+            ? { key: "admin.school.serve.detail.unstamped", params: { sessions: base.sessions } }
+            : modes
+              ? { key: "admin.school.serve.detail.served", params: { modes, sources } }
+              : { key: "admin.school.serve.detail.servedNoMode", params: { sources } };
+    return {
+      tutorSlug: tutor.slug,
+      name: tutor.name,
+      emoji: tutor.emoji,
+      subject: tutor.subject,
+      state,
+      statusLabel: { key: `admin.school.serve.state.${state}` },
+      tone: SERVE_TONE[state],
+      sessions: base.sessions,
+      detail,
+      bySource: base.bySource,
+      fallbackReason: base.fallbackReason,
+      lastServedAt: base.lastServedAt,
+    };
+  });
+
+  return {
+    title: { key: "admin.school.serve.gridTitle" },
+    scope: SCHOOL_SCOPE,
+    period: windowLabel(data?.window.days, "admin.dashboard.period.last30"),
+    rows,
+    tutorsWithActivity: rows.filter((r) => r.sessions > 0).length,
+    state: result.state,
+    ...provenanceOf(result),
+    footnote: { key: "admin.school.serve.gridFootnote" },
+    methodology: { key: "admin.dashboard.methodology.serveProvenance" },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Personalization-consent roll-up (design "School admin" lens)
+// ---------------------------------------------------------------------------
+
+const CONSENT_TONE: Record<ConsentBucketId, PanelTone> = {
+  active: "ok",
+  pending: "warn",
+  declined: "neutral",
+};
+
+/**
+ * Learner counts by personalization-consent state, from the brain-state
+ * approval gate. Small-cell suppression mirrors the served district rollup
+ * (services/admin-svc/src/lib/district-adaptive-rollup.ts `suppressSmallCells`):
+ * below the threshold the POPULATION stays visible — it is not a sensitive
+ * subgroup — and every subgroup count is withheld.
+ */
+export function buildConsentRollup(
+  result: AdminSourceResult<PersonalizationConsentRead> | undefined,
+  threshold: number,
+): ConsentRollupView | null {
+  if (!result) return null;
+  const data = isCountable(result) ? result.data : null;
+  const population = data === null ? null : data.learnersTotal;
+  const suppress = population !== null && population > 0 && population < threshold;
+  const buckets: Array<{ id: ConsentBucketId; count: number | null }> = [
+    { id: "active", count: data === null ? null : data.active },
+    { id: "pending", count: data === null ? null : data.pending },
+    { id: "declined", count: data === null ? null : data.declined },
+  ];
+
+  return {
+    title: { key: "admin.school.consent.title" },
+    scope: SCHOOL_SCOPE,
+    period: SNAPSHOT_PERIOD,
+    rows: buckets.map(({ id, count }) => ({
+      id,
+      label: { key: `admin.school.consent.bucket.${id}` },
+      value: suppress || count === null ? null : count.toLocaleString("en-US"),
+      suppressed: suppress,
+      tone: CONSENT_TONE[id],
+    })),
+    learnersTotal: population,
+    suppressedCells: suppress ? buckets.map((b) => b.id) : [],
+    smallCellThreshold: threshold,
+    state: result.state,
+    ...provenanceOf(result),
+    note: { key: "admin.school.consent.note" },
+    methodology: { key: "admin.dashboard.methodology.personalizationConsent" },
   };
 }
 

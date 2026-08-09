@@ -656,6 +656,33 @@ export const getFeatureFlags = (): Promise<FeatureFlagRow[]> =>
       { key: "tutor_voice_beta", description: "Voice tutor (beta)", enabled: false, rollout: 0, scope: "global" },
     ]);
 
+/**
+ * The AIVO_FEATURE_GENERATED_LESSONS kill switch as admin-svc resolves it
+ * (env + persisted runtime override), for the serve-mode panel (ADR 0014
+ * Decision 6). Deliberately NOT built on `read`: this reading feeds a
+ * "generation is off / on" statement, so an unreachable inventory must stay
+ * distinguishable from a flag the backend does not publish — collapsing both
+ * to `false` would report generation as safely disabled when it is simply
+ * unknown. No fixture path: this getter never substitutes data.
+ */
+export type GeneratedLessonsFlagRead =
+  | { state: "unavailable"; reason: string }
+  | { state: "absent" }
+  | { state: "read"; active: boolean };
+
+export async function getGeneratedLessonsFlag(): Promise<GeneratedLessonsFlagRead> {
+  const meta = await svcJsonMeta("admin", "/api/admin-svc/feature-flags");
+  if (!meta.ok) return { state: "unavailable", reason: meta.reason };
+  const w = meta.body as any;
+  const groups = [w?.flags?.enterprise, w?.flags?.sprintPipeline].filter(Array.isArray) as any[][];
+  const flat = groups.length ? groups.flat() : A(w, "flags", "items");
+  const row = flat.find(
+    (r: any) => str(r?.key) === "generatedLessons" || str(r?.envVar) === "AIVO_FEATURE_GENERATED_LESSONS",
+  );
+  if (!row) return { state: "absent" };
+  return { state: "read", active: Boolean(row.active ?? row.enabled) };
+}
+
 // --- Global audit -----------------------------------------------------------
 
 const adaptAuditRows = (w: any): AuditRow[] =>

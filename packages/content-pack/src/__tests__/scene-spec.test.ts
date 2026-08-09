@@ -161,6 +161,105 @@ describe("SceneSpec v1 — deterministic answer rules", () => {
   });
 });
 
+describe("SceneSpec v1 — target-language sources (Lingua locale design)", () => {
+  /**
+   * Target-language content is marked per SOURCE, not per scene: the Lingua
+   * locale design marks the WORD chips `lang="es"` while zone labels and the
+   * surrounding UI stay in the learner's UI locale. `targetVoice` is
+   * scene-level because the voice is one choice for the whole scene.
+   */
+  function linguaScene(overrides: Record<string, unknown> = {}): unknown {
+    return {
+      sceneId: "lingua-words-test",
+      tutor: "lingua",
+      band: "k5",
+      theme: "lingua-world",
+      skill: "Vocabulary · Spanish",
+      primitive: "manipulate",
+      variant: "bin",
+      targetVoice: "es-ES",
+      prompt: "These are Spanish words. Match each word to its picture.",
+      sources: [
+        { label: "gato", category: "cat", text: true, lang: "es" },
+        { label: "sol", category: "sun", text: true, lang: "es" },
+      ],
+      zones: [
+        { accepts: "cat", emoji: "🐱", bin: true },
+        { accepts: "sun", emoji: "☀️", bin: true },
+      ],
+      answer: { kind: "placement" },
+      scaffolds: [],
+      ...overrides,
+    };
+  }
+
+  it("accepts per-source lang alongside a scene-level targetVoice", () => {
+    const result = validateSceneSpec(linguaScene());
+    expect(result.issues).toEqual([]);
+    expect(result.scene?.targetVoice).toBe("es-ES");
+    expect(result.scene?.sources?.map((s) => s.lang)).toEqual(["es", "es"]);
+  });
+
+  it("is additive: both fields are optional, and scenes without them still validate", () => {
+    const plain = validateSceneSpec(
+      linguaScene({
+        targetVoice: undefined,
+        sources: [
+          { label: "gato", category: "cat", text: true },
+          { label: "sol", category: "sun", text: true },
+        ],
+      }),
+    );
+    expect(plain.issues).toEqual([]);
+    expect(plain.scene?.targetVoice).toBeUndefined();
+    expect(plain.scene?.sources?.[0].lang).toBeUndefined();
+    // The hero fixture — no target language anywhere — is unaffected.
+    expect(validateSceneSpec(HERO).issues).toEqual([]);
+  });
+
+  it("marks target language per source, so UI-locale sources can sit beside it", () => {
+    const mixed = validateSceneSpec(
+      linguaScene({
+        sources: [
+          { label: "gato", category: "cat", text: true, lang: "es" },
+          { label: "☀️", category: "sun" },
+        ],
+      }),
+    );
+    expect(mixed.issues).toEqual([]);
+    expect(mixed.scene?.sources?.map((s) => s.lang)).toEqual(["es", undefined]);
+  });
+
+  it("accepts BCP-47 shapes (language, language-region, language-script)", () => {
+    for (const tag of ["es", "es-ES", "es-419", "ar", "zh-Hant", "pt-BR"]) {
+      expect(validateSceneSpec(linguaScene({ targetVoice: tag })).issues, tag).toEqual([]);
+    }
+  });
+
+  it("rejects tags that are not BCP-47 shaped", () => {
+    for (const junk of ["español", "spanish", "e", "es_ES", "es-", 7, ""]) {
+      const scene = validateSceneSpec(linguaScene({ targetVoice: junk }));
+      expect(scene.ok, String(junk)).toBe(false);
+      const source = validateSceneSpec(
+        linguaScene({
+          sources: [
+            { label: "gato", category: "cat", text: true, lang: junk },
+            { label: "sol", category: "sun", text: true },
+          ],
+        }),
+      );
+      expect(source.ok, String(junk)).toBe(false);
+    }
+  });
+
+  it("round-trips both fields through JSON unchanged", () => {
+    const parsed = sceneSpecSchema.parse(linguaScene());
+    const reparsed = sceneSpecSchema.parse(JSON.parse(JSON.stringify(parsed)));
+    expect(reparsed).toEqual(parsed);
+    expect(reparsed.sources?.[0]).toEqual({ label: "gato", category: "cat", text: true, lang: "es" });
+  });
+});
+
 describe("SceneSpec v1 — alignment + seeds", () => {
   it("maps every primitive to a step kind", () => {
     for (const primitive of SCENE_PRIMITIVES) {

@@ -17,6 +17,7 @@ import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
+import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
 import { StageSceneNative } from "@mobile/components/stage/StageSceneNative";
 import { useTranslations } from "@mobile/i18n";
@@ -159,8 +160,25 @@ export function StepActivity(props: StepActivityProps) {
       }
       return <SceneFallbackCard {...props} />;
     case "ink":
-      // Free-draw ink stays on the acknowledge fallback natively (unscored
-      // by design); the full ink layer is a web surface for v1 (ADR-003).
+      // Real free-draw ink natively (react-native-svg + the core touch
+      // responder, the ScratchPadCanvasNative pattern). Unscored by contract:
+      // ink scenes carry `answer: { kind: "none" }`, so "I'm done ✨" submits
+      // the same acknowledge payload the server lands as accepted. A scene-less
+      // ink step (authoring gap) still falls back honestly.
+      if (step.scene) {
+        return (
+          <InkCanvasNative
+            step={step}
+            scene={step.scene}
+            tutor={props.tutor}
+            awaitingNext={props.awaitingNext}
+            prompt={promptFor(step, props.renderProfile) || step.scene.prompt}
+            largeText={Boolean(props.renderProfile?.largeText)}
+            onAnswer={props.onAnswer}
+            onLearnerEvent={props.onLearnerEvent}
+          />
+        );
+      }
       return <SceneFallbackCard {...props} />;
     default:
       return null;
@@ -173,6 +191,10 @@ function promptFor(step: Step, renderProfile: RenderProfile | null): string {
 
 function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, onExit, explainerSlot }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
+  const start = () => {
+    if (awaitingNext) return;
+    void onAnswer({ acknowledged: true }, "tap").then(onNext);
+  };
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("todayWeLearn", { title: lesson.title })}</Text>
@@ -188,17 +210,21 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
       {/* Pre-lesson explainer (ADR 0017): between the welcome content and
           the actions (design §4). Absent = feature off = unchanged card. */}
       {explainerSlot}
-      <Pressable
-        onPress={() => { void onAnswer({ acknowledged: true }, "tap").then(onNext); }}
-        disabled={awaitingNext}
-        accessibilityRole="button"
-        style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
-      >
-        <Text style={s.primaryBtnText}>{t("startLesson")}</Text>
-      </Pressable>
-      <Pressable onPress={onExit} accessibilityRole="button" style={s.ghostBtn}>
-        <Text style={s.ghostBtnText}>{t("notToday")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={start} label={t("startLesson")} enabled={!awaitingNext} radius={RADIUS.md}>
+        <Pressable
+          onPress={start}
+          disabled={awaitingNext}
+          accessibilityRole="button"
+          style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+        >
+          <Text style={s.primaryBtnText}>{t("startLesson")}</Text>
+        </Pressable>
+      </ScanTarget>
+      <ScanTarget onActivate={onExit} label={t("notToday")} radius={RADIUS.md}>
+        <Pressable onPress={onExit} accessibilityRole="button" style={s.ghostBtn}>
+          <Text style={s.ghostBtnText}>{t("notToday")}</Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }
@@ -210,6 +236,11 @@ function TeachCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivity
   const [page, setPage] = React.useState(0);
   const isLast = !paged || page >= chunks.length - 1;
   const large = Boolean(renderProfile?.largeText);
+  const advance = () => {
+    if (awaitingNext) return;
+    if (!isLast) { setPage((p) => p + 1); return; }
+    void onAnswer({ acknowledged: true }, "tap");
+  };
   return (
     <View style={s.card}>
       {step.title ? <Text style={s.cardTitle}>{step.title}</Text> : null}
@@ -228,17 +259,16 @@ function TeachCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivity
           <View style={s.chipRow}>{step.vocab.map((w) => <View key={w} style={s.vocabChip}><Text style={s.vocabChipText}>{w}</Text></View>)}</View>
         </View>
       ) : null}
-      <Pressable
-        onPress={() => {
-          if (!isLast) { setPage((p) => p + 1); return; }
-          void onAnswer({ acknowledged: true }, "tap");
-        }}
-        disabled={awaitingNext}
-        accessibilityRole="button"
-        style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
-      >
-        <Text style={s.primaryBtnText}>{isLast ? t("gotItNext") : t("next")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={advance} label={isLast ? t("gotItNext") : t("next")} enabled={!awaitingNext} radius={RADIUS.md}>
+        <Pressable
+          onPress={advance}
+          disabled={awaitingNext}
+          accessibilityRole="button"
+          style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+        >
+          <Text style={s.primaryBtnText}>{isLast ? t("gotItNext") : t("next")}</Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }
@@ -404,6 +434,10 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
 
   if (answer.kind === "count" || answer.kind === "range" || answer.kind === "values") {
     const numeric = answer.kind !== "values";
+    const submitEntry = () => {
+      if (entry === "" || awaitingNext) return;
+      void onAnswer({ sceneResponse: { value: Number.parseInt(entry, 10) } }, "tap");
+    };
     return (
       <View style={s.card}>
         <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
@@ -417,17 +451,21 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
               accessibilityLabel={t("stage.myAnswer")}
               style={s.sceneEntry}
             />
-            <Pressable
-              onPress={() => {
-                if (entry === "" || awaitingNext) return;
-                void onAnswer({ sceneResponse: { value: Number.parseInt(entry, 10) } }, "tap");
-              }}
-              disabled={entry === "" || awaitingNext}
-              accessibilityRole="button"
-              style={[s.primaryBtn, (entry === "" || awaitingNext) && s.btnDisabled]}
+            <ScanTarget
+              onActivate={submitEntry}
+              label={t("stage.check")}
+              enabled={entry !== "" && !awaitingNext}
+              radius={RADIUS.md}
             >
-              <Text style={s.primaryBtnText}>{t("stage.check")}</Text>
-            </Pressable>
+              <Pressable
+                onPress={submitEntry}
+                disabled={entry === "" || awaitingNext}
+                accessibilityRole="button"
+                style={[s.primaryBtn, (entry === "" || awaitingNext) && s.btnDisabled]}
+              >
+                <Text style={s.primaryBtnText}>{t("stage.check")}</Text>
+              </Pressable>
+            </ScanTarget>
           </>
         ) : (
           <Text style={s.smallStep}>{t("sceneNeedsStage")}</Text>
@@ -437,20 +475,23 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
   }
 
   if (answer.kind === "none") {
+    const acknowledge = () => {
+      if (awaitingNext) return;
+      void onAnswer({ sceneResponse: {} }, "tap");
+    };
     return (
       <View style={s.card}>
         <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
-        <Pressable
-          onPress={() => {
-            if (awaitingNext) return;
-            void onAnswer({ sceneResponse: {} }, "tap");
-          }}
-          disabled={awaitingNext}
-          accessibilityRole="button"
-          style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
-        >
-          <Text style={s.primaryBtnText}>{t("next")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={acknowledge} label={t("next")} enabled={!awaitingNext} radius={RADIUS.md}>
+          <Pressable
+            onPress={acknowledge}
+            disabled={awaitingNext}
+            accessibilityRole="button"
+            style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+          >
+            <Text style={s.primaryBtnText}>{t("next")}</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
     );
   }
@@ -470,6 +511,8 @@ function OrderPicker({ step, renderProfile, awaitingNext, phase, onAnswer }: Ste
   const [picks, setPicks] = React.useState<number[]>([]);
   const large = Boolean(renderProfile?.largeText);
   const done = picks.length === items.length && items.length > 0;
+  const reset = () => { if (!awaitingNext) setPicks([]); };
+  const submitOrder = () => { if (done && !awaitingNext) void onAnswer({ order: picks }, "tap"); };
   return (
     <View style={s.card}>
       <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
@@ -477,22 +520,28 @@ function OrderPicker({ step, renderProfile, awaitingNext, phase, onAnswer }: Ste
       <View style={s.choiceWrap}>
         {items.map((item, i) => {
           const pos = picks.indexOf(i);
+          const label = `${item.e ? `${item.e} ` : ""}${item.t}`;
+          const place = () => {
+            if (awaitingNext || phase === "support") return;
+            setPicks((prev) => (prev.includes(i) ? prev.filter((p) => p !== i) : [...prev, i]));
+          };
           return (
-            <Pressable
-              key={`${step.id}-${i}`}
-              onPress={() => {
-                if (awaitingNext || phase === "support") return;
-                setPicks((prev) => (prev.includes(i) ? prev.filter((p) => p !== i) : [...prev, i]));
-              }}
-              disabled={awaitingNext}
-              accessibilityRole="button"
-              accessibilityState={{ selected: pos >= 0 }}
-              style={[s.choice, pos >= 0 && s.choicePicked]}
-            >
-              <Text style={[s.choiceText, large && s.largeText]}>
-                {pos >= 0 ? `${pos + 1}. ` : ""}{item.e ? `${item.e} ` : ""}{item.t}
-              </Text>
-            </Pressable>
+            // AAC input parity with ChoiceList: every order item is reachable
+            // by the scanner and by the platform switch pathway, and leaves the
+            // cycle while it cannot be operated.
+            <ScanTarget key={`${step.id}-${i}`} onActivate={place} label={label} enabled={!awaitingNext && phase !== "support"}>
+              <Pressable
+                onPress={place}
+                disabled={awaitingNext}
+                accessibilityRole="button"
+                accessibilityState={{ selected: pos >= 0 }}
+                style={[s.choice, pos >= 0 && s.choicePicked]}
+              >
+                <Text style={[s.choiceText, large && s.largeText]}>
+                  {pos >= 0 ? `${pos + 1}. ` : ""}{item.e ? `${item.e} ` : ""}{item.t}
+                </Text>
+              </Pressable>
+            </ScanTarget>
           );
         })}
       </View>
@@ -500,17 +549,33 @@ function OrderPicker({ step, renderProfile, awaitingNext, phase, onAnswer }: Ste
         <Text style={s.smallStep}>{t("orderReveal")}: {step.answer.map((i) => items[i]?.t).join(" → ")}</Text>
       ) : null}
       <View style={{ flexDirection: "row", gap: 10 }}>
-        <Pressable onPress={() => setPicks([])} disabled={awaitingNext || picks.length === 0} accessibilityRole="button" style={[s.ghostBtn, { flex: 1 }]}>
-          <Text style={s.ghostBtnText}>{t("resetOrder")}</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => { if (done) void onAnswer({ order: picks }, "tap"); }}
-          disabled={!done || awaitingNext}
-          accessibilityRole="button"
-          style={[s.primaryBtn, { flex: 1, marginTop: 0 }, (!done || awaitingNext) && s.btnDisabled]}
+        <ScanTarget
+          onActivate={reset}
+          label={t("resetOrder")}
+          enabled={!awaitingNext && picks.length > 0}
+          radius={RADIUS.md}
+          style={{ flex: 1 }}
         >
-          <Text style={s.primaryBtnText}>{t("next")}</Text>
-        </Pressable>
+          <Pressable onPress={reset} disabled={awaitingNext || picks.length === 0} accessibilityRole="button" style={s.ghostBtn}>
+            <Text style={s.ghostBtnText}>{t("resetOrder")}</Text>
+          </Pressable>
+        </ScanTarget>
+        <ScanTarget
+          onActivate={submitOrder}
+          label={t("next")}
+          enabled={done && !awaitingNext}
+          radius={RADIUS.md}
+          style={{ flex: 1 }}
+        >
+          <Pressable
+            onPress={submitOrder}
+            disabled={!done || awaitingNext}
+            accessibilityRole="button"
+            style={[s.primaryBtn, { marginTop: 0 }, (!done || awaitingNext) && s.btnDisabled]}
+          >
+            <Text style={s.primaryBtnText}>{t("next")}</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
     </View>
   );
@@ -539,30 +604,36 @@ function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsuppo
     if (!typedFlagged.current) { typedFlagged.current = true; onVoiceUnsupported(); }
     void onAnswer({ text: v }, "type");
   };
+  const hearIt = () => { if (!awaitingNext) speak(hearLine); };
+  const attest = () => { if (!awaitingNext) void onAnswer({ saidAloud: true }, "tap"); };
   return (
     <View style={s.card}>
       <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
       {/* Model first, always (design: hear-it before my-turn). */}
-      <Pressable
-        onPress={() => speak(hearLine)}
-        disabled={awaitingNext}
-        accessibilityRole="button"
-        accessibilityLabel={t("hearItFirst")}
-        style={[s.hearItBtn, awaitingNext && s.btnDisabled]}
-      >
-        <Text style={s.hearItBtnText}>🔊 {t("hearItFirst")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={hearIt} label={t("hearItFirst")} enabled={!awaitingNext} radius={RADIUS.pill}>
+        <Pressable
+          onPress={hearIt}
+          disabled={awaitingNext}
+          accessibilityRole="button"
+          accessibilityLabel={t("hearItFirst")}
+          style={[s.hearItBtn, awaitingNext && s.btnDisabled]}
+        >
+          <Text style={s.hearItBtnText}>🔊 {t("hearItFirst")}</Text>
+        </Pressable>
+      </ScanTarget>
       {step.micSeed ? <Text style={s.ccLine}>{t("ccLine", { text: step.micSeed })}</Text> : null}
       {/* Say-it-aloud attestation — the primary path, never second-class. */}
       <Text style={[s.bodyLine, large && s.largeText]}>{t("sayItPractice")}</Text>
-      <Pressable
-        onPress={() => { if (!awaitingNext) void onAnswer({ saidAloud: true }, "tap"); }}
-        disabled={awaitingNext}
-        accessibilityRole="button"
-        style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
-      >
-        <Text style={s.primaryBtnText}>{t("speakFallback")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={attest} label={t("speakFallback")} enabled={!awaitingNext} radius={RADIUS.md}>
+        <Pressable
+          onPress={attest}
+          disabled={awaitingNext}
+          accessibilityRole="button"
+          style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+        >
+          <Text style={s.primaryBtnText}>{t("speakFallback")}</Text>
+        </Pressable>
+      </ScanTarget>
       {/* Equal-status type path (voice_fallback_used logs on actual use). */}
       <Text style={[s.smallStep, { marginTop: 12 }]}>{t("speakOrType")}</Text>
       <TextInput
@@ -574,14 +645,16 @@ function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsuppo
         style={s.input}
         multiline
       />
-      <Pressable
-        onPress={submitTyped}
-        disabled={awaitingNext || !text.trim()}
-        accessibilityRole="button"
-        style={[s.ghostSendBtn, (awaitingNext || !text.trim()) && s.btnDisabled]}
-      >
-        <Text style={s.ghostSendBtnText}>{t("send")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={submitTyped} label={t("send")} enabled={!awaitingNext && text.trim() !== ""} radius={RADIUS.md}>
+        <Pressable
+          onPress={submitTyped}
+          disabled={awaitingNext || !text.trim()}
+          accessibilityRole="button"
+          style={[s.ghostSendBtn, (awaitingNext || !text.trim()) && s.btnDisabled]}
+        >
+          <Text style={s.ghostSendBtnText}>{t("send")}</Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }
@@ -590,21 +663,29 @@ function IntakeCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivit
   const t = useTranslations("learner.lesson");
   const [text, setText] = React.useState("");
   const subjects = step.subjects ?? [];
+  const sendTyped = () => {
+    const v = text.trim();
+    if (v && !awaitingNext) void onAnswer({ text: v }, "type");
+  };
   return (
     <View style={s.card}>
       <Text style={s.cardPrompt}>{promptFor(step, renderProfile)}</Text>
       <View style={s.chipRow}>
-        {subjects.map((subject, i) => (
-          <Pressable
-            key={subject.t}
-            onPress={() => { if (!awaitingNext) void onAnswer({ choiceIndex: i, subject: subject.t }, "tap"); }}
-            disabled={awaitingNext}
-            accessibilityRole="button"
-            style={s.subjectChip}
-          >
-            <Text style={s.subjectChipText}>{subject.e ? `${subject.e} ` : ""}{subject.t}</Text>
-          </Pressable>
-        ))}
+        {subjects.map((subject, i) => {
+          const pick = () => { if (!awaitingNext) void onAnswer({ choiceIndex: i, subject: subject.t }, "tap"); };
+          return (
+            <ScanTarget key={subject.t} onActivate={pick} label={subject.t} enabled={!awaitingNext} radius={RADIUS.md}>
+              <Pressable
+                onPress={pick}
+                disabled={awaitingNext}
+                accessibilityRole="button"
+                style={s.subjectChip}
+              >
+                <Text style={s.subjectChipText}>{subject.e ? `${subject.e} ` : ""}{subject.t}</Text>
+              </Pressable>
+            </ScanTarget>
+          );
+        })}
       </View>
       <TextInput
         value={text}
@@ -615,14 +696,16 @@ function IntakeCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivit
         style={s.input}
         multiline
       />
-      <Pressable
-        onPress={() => { const v = text.trim(); if (v) void onAnswer({ text: v }, "type"); }}
-        disabled={awaitingNext || !text.trim()}
-        accessibilityRole="button"
-        style={[s.primaryBtn, (awaitingNext || !text.trim()) && s.btnDisabled]}
-      >
-        <Text style={s.primaryBtnText}>{t("send")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={sendTyped} label={t("send")} enabled={!awaitingNext && text.trim() !== ""} radius={RADIUS.md}>
+        <Pressable
+          onPress={sendTyped}
+          disabled={awaitingNext || !text.trim()}
+          accessibilityRole="button"
+          style={[s.primaryBtn, (awaitingNext || !text.trim()) && s.btnDisabled]}
+        >
+          <Text style={s.primaryBtnText}>{t("send")}</Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }
@@ -694,25 +777,40 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
   );
 }
 
-export function SupportToolbar({ onStuck, onAnotherWay, onReadAloud, onBreak, disabled }: {
+/**
+ * Tablet/Pad support toolbar. The Pad design's support pill carries FIVE
+ * actions — I'm stuck · Another way · Read aloud · Break · 💬 Ask {tutor} —
+ * so the chat affordance lives here on the rail (the phone reaches it from
+ * the "⋯" sheet instead). `onAskTutor` is optional: surfaces without a live
+ * chat (none today) simply render the original four chips.
+ * Every chip is a switch-scan target (design §10).
+ */
+export function SupportToolbar({ onStuck, onAnotherWay, onReadAloud, onBreak, onAskTutor, tutorName, disabled }: {
   onStuck: () => void;
   onAnotherWay: () => void;
   onReadAloud: () => void;
   onBreak: () => void;
+  onAskTutor?: () => void;
+  tutorName?: string;
   disabled?: boolean;
 }) {
   const t = useTranslations("learner.lesson");
-  const chip = (label: string, onPress: () => void, bg: string, color: string) => (
-    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={[s.supportChip, { backgroundColor: bg }, disabled && s.btnDisabled]}>
-      <Text style={[s.supportChipText, { color }]}>{label}</Text>
-    </Pressable>
+  const chip = (key: string, label: string, onPress: () => void, bg: string, color: string) => (
+    <ScanTarget key={key} onActivate={onPress} label={label} enabled={!disabled} radius={RADIUS.md}>
+      <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={[s.supportChip, { backgroundColor: bg }, disabled && s.btnDisabled]}>
+        <Text style={[s.supportChipText, { color }]}>{label}</Text>
+      </Pressable>
+    </ScanTarget>
   );
   return (
     <View style={s.chipRow}>
-      {chip(t("imStuck"), onStuck, C.warnWash, C.warnInkBrown)}
-      {chip(t("supportAnotherWay"), onAnotherWay, C.blueWash, C.blue)}
-      {chip(t("supportReadAloud"), onReadAloud, C.successWashCool, C.teal)}
-      {chip(t("takeBreak"), onBreak, C.primaryWash2, C.primary)}
+      {chip("stuck", t("imStuck"), onStuck, C.warnWash, C.warnInkBrown)}
+      {chip("another", t("supportAnotherWay"), onAnotherWay, C.blueWash, C.blue)}
+      {chip("read", t("supportReadAloud"), onReadAloud, C.successWashCool, C.teal)}
+      {chip("break", t("takeBreak"), onBreak, C.primaryWash2, C.primary)}
+      {onAskTutor
+        ? chip("ask", `💬 ${t("askTutor", { tutor: tutorName ?? "" })}`, onAskTutor, C.primaryWash2, C.primary)
+        : null}
     </View>
   );
 }
@@ -779,13 +877,15 @@ export function AacQuickWords({ tutorName, disabled, onTap }: {
  * scroll container is owned by the app chrome, so a viewport-fixed bar is not
  * available to this component).
  */
-export function PhoneSupportBar({ tutor, disabled, onStuck, onReadAloud, onBreak, onAnotherWay, onExit }: {
+export function PhoneSupportBar({ tutor, disabled, onStuck, onReadAloud, onBreak, onAnotherWay, onAskTutor, onExit }: {
   tutor: TutorShellIdentity;
   disabled?: boolean;
   onStuck: () => void;
   onReadAloud: () => void;
   onBreak: () => void;
   onAnotherWay: () => void;
+  /** Opens the in-lesson chat sheet — the phone design's "💬 Ask {tutor}" row. */
+  onAskTutor?: () => void;
   onExit: () => void;
 }) {
   const t = useTranslations("learner.lesson");
@@ -826,20 +926,41 @@ export function PhoneSupportBar({ tutor, disabled, onStuck, onReadAloud, onBreak
           <Pressable style={{ flex: 1 }} onPress={close} accessibilityRole="button" accessibilityLabel={t("breakNudgeDismiss")} />
           <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={t("moreSupports")}>
             <View style={s.sheetHandle} />
-            <Pressable
-              onPress={() => { close(); onAnotherWay(); }}
-              accessibilityRole="button"
-              style={s.sheetRow}
-            >
-              <Text style={s.sheetRowText}>🔄 {t("anotherWay")}</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => { close(); onExit(); }}
-              accessibilityRole="button"
-              style={s.sheetRow}
-            >
-              <Text style={s.sheetRowText}>🚪 {t("saveExitWaits")}</Text>
-            </Pressable>
+            {/* Phone design row order: another way · ask {tutor} · save & exit. */}
+            <ScanTarget onActivate={() => { close(); onAnotherWay(); }} label={t("anotherWay")} radius={RADIUS.md}>
+              <Pressable
+                onPress={() => { close(); onAnotherWay(); }}
+                accessibilityRole="button"
+                style={s.sheetRow}
+              >
+                <Text style={s.sheetRowText}>🔄 {t("anotherWay")}</Text>
+              </Pressable>
+            </ScanTarget>
+            {onAskTutor ? (
+              <ScanTarget
+                onActivate={() => { close(); onAskTutor(); }}
+                label={t("a11y.openChat", { tutor: tutor.name })}
+                radius={RADIUS.md}
+              >
+                <Pressable
+                  onPress={() => { close(); onAskTutor(); }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("a11y.openChat", { tutor: tutor.name })}
+                  style={s.sheetRow}
+                >
+                  <Text style={s.sheetRowText}>💬 {t("askTutor", { tutor: tutor.name })}</Text>
+                </Pressable>
+              </ScanTarget>
+            ) : null}
+            <ScanTarget onActivate={() => { close(); onExit(); }} label={t("saveExitWaits")} radius={RADIUS.md}>
+              <Pressable
+                onPress={() => { close(); onExit(); }}
+                accessibilityRole="button"
+                style={s.sheetRow}
+              >
+                <Text style={s.sheetRowText}>🚪 {t("saveExitWaits")}</Text>
+              </Pressable>
+            </ScanTarget>
           </View>
         </View>
       </Modal>
@@ -884,13 +1005,17 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack }: 
         <Text style={s.masteryUp}>{t("states.weeklyLimitResets", { day: resetsAt.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) })}</Text>
       ) : null}
       {copy.retry ? (
-        <Pressable onPress={onRetry} accessibilityRole="button" style={s.primaryBtn}>
-          <Text style={s.primaryBtnText}>{t("states.unavailableCta")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={onRetry} label={t("states.unavailableCta")} radius={RADIUS.md}>
+          <Pressable onPress={onRetry} accessibilityRole="button" style={s.primaryBtn}>
+            <Text style={s.primaryBtnText}>{t("states.unavailableCta")}</Text>
+          </Pressable>
+        </ScanTarget>
       ) : null}
-      <Pressable onPress={onBack} accessibilityRole="button" style={s.ghostBtn}>
-        <Text style={s.ghostBtnText}>{t("states.inactiveCta")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={onBack} label={t("states.inactiveCta")} radius={RADIUS.md}>
+        <Pressable onPress={onBack} accessibilityRole="button" style={s.ghostBtn}>
+          <Text style={s.ghostBtnText}>{t("states.inactiveCta")}</Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }
@@ -905,12 +1030,16 @@ export function ResumeCard({ resume, onKeepGoing, onStartFresh }: {
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("resumeTitle")}</Text>
       <Text style={s.bodyLine}>{t("resumeBody", { step: resume.stepIndex + 1, lesson: resume.lessonTitle })}</Text>
-      <Pressable onPress={onKeepGoing} accessibilityRole="button" style={s.primaryBtn}>
-        <Text style={s.primaryBtnText}>{t("resumeKeepGoing")}</Text>
-      </Pressable>
-      <Pressable onPress={onStartFresh} accessibilityRole="button" style={s.ghostBtn}>
-        <Text style={s.ghostBtnText}>{t("resumeStartFresh")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={onKeepGoing} label={t("resumeKeepGoing")} radius={RADIUS.md}>
+        <Pressable onPress={onKeepGoing} accessibilityRole="button" style={s.primaryBtn}>
+          <Text style={s.primaryBtnText}>{t("resumeKeepGoing")}</Text>
+        </Pressable>
+      </ScanTarget>
+      <ScanTarget onActivate={onStartFresh} label={t("resumeStartFresh")} radius={RADIUS.md}>
+        <Pressable onPress={onStartFresh} accessibilityRole="button" style={s.ghostBtn}>
+          <Text style={s.ghostBtnText}>{t("resumeStartFresh")}</Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }
@@ -921,12 +1050,16 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
     <View style={[s.card, { alignItems: "center" }]}>
       <Text style={s.cardTitle}>{t("breakTitle")}</Text>
       <Text style={[s.bodyLine, { textAlign: "center" }]}>{t("breakBody")}</Text>
-      <Pressable onPress={onResume} accessibilityRole="button" style={s.primaryBtn}>
-        <Text style={s.primaryBtnText}>{t("breakResume")}</Text>
-      </Pressable>
-      <Pressable onPress={onExit} accessibilityRole="button" style={s.ghostBtn}>
-        <Text style={s.ghostBtnText}>{t("breakEndSave")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={onResume} label={t("breakResume")} radius={RADIUS.md}>
+        <Pressable onPress={onResume} accessibilityRole="button" style={s.primaryBtn}>
+          <Text style={s.primaryBtnText}>{t("breakResume")}</Text>
+        </Pressable>
+      </ScanTarget>
+      <ScanTarget onActivate={onExit} label={t("breakEndSave")} radius={RADIUS.md}>
+        <Pressable onPress={onExit} accessibilityRole="button" style={s.ghostBtn}>
+          <Text style={s.ghostBtnText}>{t("breakEndSave")}</Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }
@@ -964,9 +1097,11 @@ export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onD
           <Text style={s.bodyLine}>{summary.homeworkTie}</Text>
         </>
       ) : null}
-      <Pressable onPress={onDone} accessibilityRole="button" style={s.primaryBtn}>
-        <Text style={s.primaryBtnText}>{t("completeBack")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={onDone} label={t("completeBack")} radius={RADIUS.md}>
+        <Pressable onPress={onDone} accessibilityRole="button" style={s.primaryBtn}>
+          <Text style={s.primaryBtnText}>{t("completeBack")}</Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }

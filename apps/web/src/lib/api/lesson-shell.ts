@@ -343,3 +343,50 @@ export function listLessonShellSummaries(
   const id = encodeURIComponent(learnerId);
   return dual(`/api/learning/lesson-shell/summaries/${id}`, `/api/lesson-shell/summaries/${id}`);
 }
+
+// ---- Adult-console session ledger (design handoff §7) ----------------------
+// The SessionSummary payload flattens the ADAPT/RETEACH branch into a story
+// chip and carries no gentle-scoring counts at all. The teacher re-teach
+// drill-in and the therapist gentle roll-up need the underlying ledger, so
+// they read this projection over the SAME stored sessions + event log
+// (server/services/lesson-shell/adultLedger.ts).
+//
+// First-party route only — there is no learning-svc endpoint to dual against,
+// so nothing is attempted through the BFF. In a learning-svc topology the
+// web-local session table is empty and this returns no rows; the surfaces
+// that consume it then render nothing rather than inventing evidence.
+
+export interface ShellLedgerReteachEntry {
+  skillCode: string;
+  diagnosis: "hint_dependent" | "concept_gap" | "modality_mismatch";
+  at: string;
+  /** null = the inserted re-check has not been answered yet. */
+  passed: boolean | null;
+}
+
+export interface ShellLedgerSession {
+  sessionId: string;
+  tutorSlug: string;
+  tutorName: string;
+  subject: string;
+  mode: string;
+  status: string;
+  scoringMode: "graded" | "gentle" | "unscored_reflective" | null;
+  lessonTitle: string;
+  skillCode: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  reteach: ShellLedgerReteachEntry[];
+  acceptedAttempts: number;
+  voiceFallbacks: number;
+  checkins: string[];
+  confidence: { start: string | null; end: string | null };
+}
+
+export function listLessonShellLedger(
+  learnerId: string,
+): Promise<Result<{ sessions: ShellLedgerSession[] }>> {
+  return jsonCall<{ sessions: ShellLedgerSession[] }>(
+    `/api/lesson-shell/ledger/${encodeURIComponent(learnerId)}`,
+  );
+}

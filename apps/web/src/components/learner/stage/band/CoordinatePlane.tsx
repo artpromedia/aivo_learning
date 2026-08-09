@@ -5,7 +5,11 @@
  * rectangle corners are plotted; the learner taps grid intersections to
  * place the missing one, then answers the area. Wrong intersection →
  * soft treatment with the scene's oops copy; the placed work stays.
- * Deterministic against `scene.bandActivity.coordplot` config only.
+ *
+ * A mis-tapped intersection is half an answer, so it runs the ladder's
+ * `miss` (counts the attempt, auto-reveals the nudge) but never completes
+ * the activity — completion only ever goes through the judged corner +
+ * area submission, evaluated by the scene's `values` answer.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -13,6 +17,7 @@ import type { SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
+import type { SupportLadder } from "./useSupportLadder";
 
 export interface CoordinatePlaneProps {
   scene: SceneSpec;
@@ -23,13 +28,13 @@ export interface CoordinatePlaneProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+  ladder: SupportLadder;
 }
 
 const SIZE = 8; // grid runs 0..8 both axes
 const CELL = 44; // px per unit in the SVG viewBox
 
-export function CoordinatePlane({ scene, tutor, awaitingNext, sound, onSubmit }: CoordinatePlaneProps) {
+export function CoordinatePlane({ scene, tutor, awaitingNext, sound, ladder }: CoordinatePlaneProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const activity = scene.bandActivity?.kind === "coordplot" ? scene.bandActivity : null;
   const given = React.useMemo(() => activity?.given ?? [[2, 1], [6, 1], [6, 4]], [activity]);
@@ -37,40 +42,37 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, onSubmit }:
 
   const [placed, setPlaced] = React.useState<[number, number] | null>(null);
   const [area, setArea] = React.useState("");
-  const [hintsUsed, setHintsUsed] = React.useState(0);
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
-  const submittedRef = React.useRef(false);
+  const locked = ladder.resolved || awaitingNext;
 
   const px = (x: number) => 30 + x * CELL;
   const py = (y: number) => 30 + (SIZE - y) * CELL;
   const width = 60 + SIZE * CELL;
 
   const tapPoint = (x: number, y: number) => {
-    if (awaitingNext || placed || submittedRef.current) return;
+    if (locked || placed) return;
     if (x === missing[0] && y === missing[1]) {
       sound.cue("snap");
       setPlaced([x, y]);
       setStatus(t("cornerPlaced"));
-    } else {
-      sound.cue("soft");
-      setStatus(scene.oops ?? scene.nudge ?? scene.prompt);
+      return;
     }
+    const wrongMessage = scene.oops ?? t("missCorner", { x, y });
+    setStatus(wrongMessage);
+    ladder.miss(wrongMessage);
   };
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!placed || area.trim() === "" || awaitingNext || submittedRef.current) return;
-    submittedRef.current = true;
-    onSubmit(
-      { sceneResponse: { values: { x: placed[0], y: placed[1], area: Number.parseInt(area, 10) } } },
-      { hintsUsed },
-    );
+    if (!placed || area.trim() === "" || locked) return;
+    const response = { values: { x: placed[0], y: placed[1], area: Number.parseInt(area, 10) } };
+    if (ladder.landed(response, { wrongMessage: t("missArea") })) setStatus(scene.win ?? status);
+    else setStatus(t("missArea"));
   };
 
   const nudge = () => {
-    if (scene.nudge) setStatus(scene.nudge);
-    setHintsUsed((h) => h + 1);
-    sound.cue("tap");
+    if (locked) return;
+    ladder.stuck();
   };
 
   return (
@@ -144,7 +146,7 @@ export function CoordinatePlane({ scene, tutor, awaitingNext, sound, onSubmit }:
             />
             <button
               type="submit"
-              disabled={awaitingNext || area.trim() === ""}
+              disabled={locked || area.trim() === ""}
               className={cn("h-12 rounded-pill px-6 font-heading text-[16px] font-semibold text-white disabled:opacity-60", FOCUS_RING)}
               style={{ background: tutor.color, ...ringStyle(tutor.color) }}
             >

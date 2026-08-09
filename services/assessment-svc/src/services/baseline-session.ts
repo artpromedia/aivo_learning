@@ -155,6 +155,13 @@ export type SubmitServerResult =
       itemsAnswered: number;
       /** Dynamic-assessment phase AFTER this answer. */
       phase: RunPhase;
+      /**
+       * The run ended on the engine's EARLY-DONE signal (two skips in a row —
+       * "we have what we need at this level"). The client renders a DISTINCT
+       * completion state for it; every other ending, bank exhaustion
+       * included, reports false.
+       */
+      earlyDone: boolean;
     }
   | { ok: false; reason: RespondRejection };
 
@@ -208,6 +215,7 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
       theta: input.session.run.state.theta, // frozen
       itemsAnswered: input.session.itemsAnswered,
       phase: outcome.session.phase,
+      earlyDone: outcome.session.earlyDone === true,
     };
   }
 
@@ -245,6 +253,7 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
     theta: outcome.theta,
     itemsAnswered,
     phase,
+    earlyDone: outcome.session.earlyDone === true,
   };
 }
 
@@ -254,6 +263,9 @@ export interface ResumeServerResult {
   done: boolean;
   itemsAnswered: number;
   phase: RunPhase;
+  /** Carried from the persisted run so a resumed-then-finished run keeps its
+   *  distinct "That's plenty — thank you!" completion state. */
+  earlyDone: boolean;
 }
 
 /**
@@ -278,6 +290,7 @@ export function resumeServerSession(input: {
     done: run.phase === "done" || item === null,
     itemsAnswered: input.session.itemsAnswered,
     phase: run.phase,
+    earlyDone: run.earlyDone === true,
   };
 }
 

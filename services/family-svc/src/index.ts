@@ -39,6 +39,7 @@ import { registerFamilyCalendarTutorsRoutes } from "./routes/family-calendar-tut
 import { registerAivoContextRoutes } from "./routes/aivo-context.js";
 import { registerAccessGrantRoutes } from "./routes/access-grants.js";
 import { registerBrainApprovalRoutes } from "./routes/brain-approval.js";
+import { registerBrainCorrectionRoutes } from "./routes/brain-corrections.js";
 import { registerGuardianAndPinHelpRoutes } from "./routes/guardian-and-pin-help.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { assertRealtimeBusReady } from "./realtime/bus.js";
@@ -118,6 +119,7 @@ export async function buildApp() {
   await registerAivoContextRoutes(app);
   await registerAccessGrantRoutes(app);
   await registerBrainApprovalRoutes(app);
+  await registerBrainCorrectionRoutes(app);
   await registerGuardianAndPinHelpRoutes(app);
   // Test-only seed helpers (no-op unless FAMILY_TEST_MODE=1 outside production).
   registerTestHelperRoutes(app);

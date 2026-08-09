@@ -409,7 +409,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           soundNote={sound.note}
           onHearModel={step.micSeed ? () => view.readAloud(step.micSeed!) : undefined}
           soundCue={sound.cue}
-          speak={(text) => view.readAloud(text)}
+          speak={(text, opts) => view.readAloud(text, opts)}
           onLearnerEvent={view.stageEvent}
           explainerSlot={explainerSlot}
         />

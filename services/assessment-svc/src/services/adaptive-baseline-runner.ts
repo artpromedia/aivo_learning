@@ -82,6 +82,16 @@ export interface RunSession {
   retestQueue: string[];
   /** Supported answers — a SEPARATE ledger; θ never sees these. */
   supportedRetest: SupportedRetestRecord[];
+  /**
+   * The independent run ended on the engine's EARLY-DONE signal — two skips
+   * in a row, "we have what we need at this level" (design `Baseline
+   * Warm-up.dc.html`). Pinned on the session because the run may still have a
+   * supported-retest tail (and a resume) between the stop decision and the
+   * client's completion screen, and the distinct "That's plenty — thank you!"
+   * copy must survive both. Absent/false on every other ending, including
+   * bank exhaustion.
+   */
+  earlyDone?: boolean;
 }
 
 /** jsonb-friendly shape persisted in `adaptive_baseline_sessions.state`. */
@@ -97,6 +107,8 @@ export interface SerializedRunSession {
   phase?: RunPhase;
   retestQueue?: string[];
   supportedRetest?: SupportedRetestRecord[];
+  /** Optional so legacy rows (pre-early-done) hydrate cleanly. */
+  earlyDone?: boolean;
 }
 
 export function serializeSession(s: RunSession): SerializedRunSession {
@@ -110,6 +122,7 @@ export function serializeSession(s: RunSession): SerializedRunSession {
     phase: s.phase,
     retestQueue: s.retestQueue,
     supportedRetest: s.supportedRetest,
+    earlyDone: s.earlyDone === true,
   };
 }
 
@@ -126,6 +139,7 @@ export function hydrateSession(s: SerializedRunSession): RunSession {
     phase: s.phase ?? "independent",
     retestQueue: s.retestQueue ?? [],
     supportedRetest: s.supportedRetest ?? [],
+    earlyDone: s.earlyDone === true,
   };
 }
 
@@ -141,14 +155,28 @@ export interface StartResult {
   stop: StopDecision;
 }
 
-/** Shared stop/selection options for one bank. */
+/**
+ * Shared stop/selection options for one bank, plus the candidate the selector
+ * would serve next.
+ *
+ * The candidate is resolved BEFORE the stop decision because its absence is
+ * itself a stop rule: an exhausted level has nothing left to ask, so the run
+ * ends there instead of handing the client a `null` item while still claiming
+ * to be in progress (design `Baseline Warm-up.dc.html`: "Stop rules: bank
+ * exhausted, or two skips in a row"). `pickNextItem` is pure, so resolving it
+ * first costs nothing but the arithmetic.
+ */
 function runOptions(state: BaselineState, bank: readonly BaselineItem[]) {
   const subjectBalance = subjectBalanceForBank(bank);
+  const pick = { applyFrustrationCeiling: true, subjectBalance } as const;
+  const candidate = pickNextItem(state, bank, pick);
   return {
-    pick: { applyFrustrationCeiling: true, subjectBalance } as const,
+    pick,
+    candidate,
     stop: {
       placementBoundaries: DELIVERY_THETA_BOUNDARIES,
       holdForSubjectCoverage: !coreSubjectsCovered(state, bank, subjectBalance),
+      bankExhausted: candidate === null,
     } as const,
   };
 }
@@ -161,7 +189,7 @@ export function startRun(input: StartInput): StartResult {
   });
   const opts = runOptions(state, input.bank);
   const stop = shouldStop(state, opts.stop);
-  const nextItem = !stop.stop ? pickNextItem(state, input.bank, opts.pick) : null;
+  const nextItem = !stop.stop ? opts.candidate : null;
   return {
     session: {
       state,
@@ -169,6 +197,7 @@ export function startRun(input: StartInput): StartResult {
       phase: nextItem ? "independent" : "done",
       retestQueue: [],
       supportedRetest: [],
+      earlyDone: false,
     },
     nextItem,
     stop,
@@ -262,9 +291,15 @@ export function respondToItem(input: RespondInput): RespondResult {
   }
   const opts = runOptions(state, bank);
   const stop = shouldStop(state, opts.stop);
+  // "That's plenty — thank you!" — the run ended on the learner's own two
+  // consecutive skips, not on a measurement or fatigue bound. Pinned on the
+  // session so the retest tail and any resume carry it to the completion card.
+  const earlyDone = stop.earlyDone === true;
 
   if (!stop.stop) {
-    const nextItem = pickNextItem(state, bank, opts.pick);
+    // `bankExhausted` is part of the stop decision, so a non-stop here always
+    // has a candidate; the `?? null` stays as a defensive floor.
+    const nextItem = opts.candidate;
     return {
       ok: true,
       session: {
@@ -273,6 +308,7 @@ export function respondToItem(input: RespondInput): RespondResult {
         phase: "independent",
         retestQueue: [],
         supportedRetest: [],
+        earlyDone: false,
       },
       nextItem,
       stop,
@@ -288,7 +324,14 @@ export function respondToItem(input: RespondInput): RespondResult {
   if (retest.length === 0) {
     return {
       ok: true,
-      session: { state, lastServedItemId: null, phase: "done", retestQueue: [], supportedRetest: [] },
+      session: {
+        state,
+        lastServedItemId: null,
+        phase: "done",
+        retestQueue: [],
+        supportedRetest: [],
+        earlyDone,
+      },
       nextItem: null,
       stop,
       theta: state.theta,
@@ -302,6 +345,7 @@ export function respondToItem(input: RespondInput): RespondResult {
       phase: "supported_retest",
       retestQueue: retest.map((it) => it.id),
       supportedRetest: [],
+      earlyDone,
     },
     nextItem: retest[0]!,
     stop,
@@ -364,6 +408,9 @@ export function respondToRetest(input: RetestRespondInput): RetestRespondResult 
       phase: nextItemId ? "supported_retest" : "done",
       retestQueue,
       supportedRetest,
+      // The independent run's ending is a property of THAT run — the retest
+      // tail neither creates nor clears it, it just carries it forward.
+      earlyDone: session.earlyDone === true,
     },
     nextItemId,
     done: nextItemId === null,

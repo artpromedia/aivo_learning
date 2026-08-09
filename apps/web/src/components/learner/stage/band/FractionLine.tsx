@@ -8,15 +8,15 @@
  * where numerator/denominator lives, hop arcs count the hops from zero,
  * and a check confirms the pick.
  *
- * Correctness is a deterministic config comparison (GROUNDRULES): the
- * tapped tick index against the scene `answer` — `choice.correct` (tick
- * index options) or `count.target`, falling back to the activity's
- * numerator. Never heuristic, never a model.
+ * Correctness is the scene's deterministic answer rule, run by the shared
+ * support ladder (`useSupportLadder` → `evaluateSceneAnswer`). Never
+ * heuristic, never a model.
  *
  * Wrong = soft treatment only: a motion-safe wiggle on the tapped tick,
  * the scene's `oops` copy in the one aria-live status line, work stays on
- * the board, retry allowed. No red, no timers, no buzzers. Verdict cues
- * (win/soft) belong to the shell — this component only taps and counts.
+ * the board, retry allowed. Miss #1 auto-reveals the scene's nudge and
+ * miss #2 opens solve-together — both live on the host's support rail.
+ * No red, no timers, no buzzers.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -24,6 +24,7 @@ import type { SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
+import type { SupportLadder } from "./useSupportLadder";
 
 export interface FractionLineProps {
   scene: SceneSpec;
@@ -34,13 +35,13 @@ export interface FractionLineProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+  ladder: SupportLadder;
 }
 
 /** Vertical center of the number line inside the 190px track region (px). */
 const LINE_CENTER = 98;
 
-export function FractionLine({ scene, tutor, awaitingNext, sound, onSubmit }: FractionLineProps) {
+export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: FractionLineProps) {
   const t = useTranslations("learner.lesson.stage.band");
 
   const activity = scene.bandActivity?.kind === "fracline" ? scene.bandActivity : null;
@@ -49,10 +50,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, onSubmit }: Fr
 
   const [selected, setSelected] = React.useState(-1);
   const [wrongTick, setWrongTick] = React.useState(-1);
-  const [solved, setSolved] = React.useState(false);
-  const [hintsUsed, setHintsUsed] = React.useState(0);
   const [status, setStatus] = React.useState<string>(() => scene.greet ?? scene.prompt);
-  const submittedRef = React.useRef(false);
   const wrongTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(
@@ -64,27 +62,14 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, onSubmit }: Fr
 
   const quiet = scene.band === "9-12";
 
-  // Deterministic target: choice answers carry tick-index options, count
-  // answers carry the numerator; the activity's numerator is the fallback.
-  const targetTick = React.useMemo(() => {
-    const answer = scene.answer;
-    if (answer.kind === "choice") {
-      const raw = answer.correct;
-      const parsed = typeof raw === "number" ? raw : Number.parseInt(raw, 10);
-      if (Number.isFinite(parsed)) return parsed;
-    }
-    if (answer.kind === "count") return answer.target;
-    return numerator;
-  }, [scene.answer, numerator]);
-
   if (!activity) return null;
 
-  const locked = solved || awaitingNext;
+  const locked = ladder.resolved || awaitingNext;
   const hops = Math.max(selected, 0);
   const stepPercent = 100 / denominator;
 
   const tapTick = (index: number) => {
-    if (locked || submittedRef.current) return;
+    if (locked) return;
     setSelected(index);
     setWrongTick(-1);
     sound.cue("tap");
@@ -93,28 +78,23 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, onSubmit }: Fr
   };
 
   const confirmTick = () => {
-    if (selected < 0 || locked || submittedRef.current) return;
-    if (selected === targetTick) {
-      // Correct: submit once — the shell owns the verdict cue and celebration.
-      submittedRef.current = true;
-      setSolved(true);
+    if (selected < 0 || locked) return;
+    const wrongMessage = scene.oops ?? t("missTick", { index: selected, total: denominator });
+    if (ladder.landed({ value: selected }, { wrongMessage })) {
       setStatus(scene.win ?? scene.prompt);
-      onSubmit({ sceneResponse: { value: selected } }, { hintsUsed });
-    } else {
-      // Soft treatment: oops copy + motion-safe wiggle; the pick stays on
-      // the board and the learner can retry. No sound — the host handles it.
-      setStatus(scene.oops || scene.nudge || scene.prompt);
-      setWrongTick(selected);
-      if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
-      wrongTimerRef.current = window.setTimeout(() => setWrongTick(-1), 500);
+      return;
     }
+    // Soft treatment: oops copy + motion-safe wiggle; the pick stays on
+    // the board and the learner can retry. The ladder owns the verdict cue.
+    setStatus(wrongMessage);
+    setWrongTick(selected);
+    if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
+    wrongTimerRef.current = window.setTimeout(() => setWrongTick(-1), 500);
   };
 
   const askNudge = () => {
     if (locked) return;
-    setHintsUsed((n) => n + 1);
-    setStatus(scene.nudge ?? scene.prompt);
-    sound.cue("tap");
+    ladder.stuck();
   };
 
   return (

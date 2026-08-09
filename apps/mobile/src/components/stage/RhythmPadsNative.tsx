@@ -9,6 +9,7 @@ import * as React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { SceneSpec } from "@aivo/content-pack/scene-spec";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C, ART } from "@mobile/theme";
 

@@ -1540,7 +1540,115 @@
         "rewardsHelp": "Rewards that help",
         "avoid": "Avoid",
         "avoidValue": "Time pressure",
-        "subjectsGlance": "Subjects at a glance"
+        "subjectsGlance": "Subjects at a glance",
+        "no": "No",
+        "tutorStyle": "Tutor style",
+        "state": {
+          "approved": "Approved",
+          "awaitingReview": "Waiting for your review",
+          "inProgress": "Building",
+          "revision": "revision {n}",
+          "approvedByYou": "approved by you {date}",
+          "approvedOn": "approved {date}",
+          "corrections": "{n, plural, one {# correction under review} other {# corrections under review}}"
+        },
+        "correction": {
+          "suggest": "Suggest a correction",
+          "cancel": "Cancel",
+          "submit": "Send for review",
+          "submitting": "Sending…",
+          "valueLabel": "What it should say",
+          "valuePlaceholder": "The value you’d expect here",
+          "noteLabel": "Add a note (optional)",
+          "notePlaceholder": "Anything that helps the review — what you’ve seen at home…",
+          "yoursUnderReview": "Your correction — under review",
+          "teamUnderReview": "A correction from your team — under review",
+          "reviewExplainer": "Corrections are reviewed before anything changes — {name}’s lessons keep using the approved profile until then.",
+          "required": "Add the corrected value first.",
+          "error": "We couldn’t send that correction. Please try again.",
+          "sent": "Correction sent for review."
+        },
+        "story": {
+          "watch": "Watch how it works · 39s",
+          "hide": "Hide the film",
+          "eyebrow": "How AIVO builds {name}’s learning brain",
+          "badge": "Parent trust story · 39s loop",
+          "fallbackName": "your learner",
+          "brainLabel": "{name}’s Learning Brain",
+          "pause": "Pause",
+          "play": "Play",
+          "restart": "Restart",
+          "showText": "Read as text",
+          "hideText": "Hide text",
+          "storyboardTitle": "Scene by scene",
+          "sceneSeconds": "{seconds}s",
+          "sceneAnnounce": "Scene {index} of {total}: {scene}.",
+          "footnote": "An explanation, not a status meter: every conclusion keeps its source, and the film never shows a model-progress percentage.",
+          "signals": {
+            "pace": "steady pace",
+            "visuals": "loves visuals",
+            "retries": "retries help",
+            "bigText": "big text"
+          },
+          "nodes": {
+            "pace": "pace",
+            "visualsFirst": "visuals first",
+            "speechFirst": "speech-first",
+            "bigTargets": "big targets",
+            "gentleRetries": "gentle retries",
+            "readAloud": "read aloud"
+          },
+          "reviewCard": {
+            "title": "Review {name}’s Brain",
+            "subtitle": "{count} conclusions · every one shows its source",
+            "subtitleGeneric": "Every conclusion shows its source",
+            "stamp": "✓ Approved by you · revision {revision}",
+            "stampGeneric": "✓ Approved by you"
+          },
+          "correction": "“Speech first, please”",
+          "flags": {
+            "checking": "checking…",
+            "updated": "updated ✓"
+          },
+          "provenance": {
+            "approved": "Parent-approved · rev {revision}",
+            "approvedGeneric": "Parent-approved",
+            "teachingOnly": "Teaching only — never ads",
+            "labeled": "AIVO inferences labeled"
+          },
+          "scenes": {
+            "warmup": {
+              "name": "Warm-up",
+              "desc": "Baseline signals fly into the brain",
+              "caption": "{name}’s warm-up shows how they learn — pace, wins, retries. No grades."
+            },
+            "patterns": {
+              "name": "Patterns",
+              "desc": "Signals connect into a labeled learning profile",
+              "caption": "AIVO turns those signals into a learning profile: {name}’s Brain."
+            },
+            "tutors": {
+              "name": "Tutors",
+              "desc": "All {count} tutors gather around the one brain",
+              "caption": "All {count} tutors read the same Brain — one child, one picture."
+            },
+            "approval": {
+              "name": "Approval",
+              "desc": "You review the conclusions and approve them",
+              "caption": "Nothing is used until you review and approve it."
+            },
+            "correction": {
+              "name": "Correction",
+              "desc": "A parent correction updates a conclusion",
+              "caption": "See something off? Correct it — the fix lands before the next lesson."
+            },
+            "yours": {
+              "name": "Yours",
+              "desc": "Provenance chips and the closing promise",
+              "caption": "A digital twin of how {name} learns best. Yours to see, yours to correct."
+            }
+          }
+        }
       },
       "team": {
         "title": "{name}’s care team",
@@ -3388,6 +3496,7 @@
       "chatWhy": "Why is this true?",
       "chatClose": "Back to the lesson",
       "chatError": "I couldn't think of an answer just now — try again in a moment.",
+      "chatThinking": "Thinking…",
       "homeworkGuardrail": "🛡️ I help you learn it — I won't do it for you.",
       "breakTitle": "Break time with Cloud",
       "breakBody": "Breathe with me. Your lesson will wait — I promise. No timers here.",
@@ -3420,6 +3529,11 @@
       "aacNote": "Tapping speaks it out loud and tells {tutor}.",
       "moreSupports": "More supports",
       "saveExitWaits": "Save & exit — lesson waits 7 days",
+      "todaysPlan": "Today's plan",
+      "planHere": "· here",
+      "keyWordsTapToHear": "Key words — tap to hear",
+      "inkStartOver": "Start over",
+      "inkImDone": "I'm done ✨",
       "resumeTitle": "Welcome back! Want to keep going?",
       "resumeBody": "You were on step {step} of {lesson}. Your stars are safe.",
       "resumeKeepGoing": "Keep going",
@@ -3490,7 +3604,10 @@
         "soundToggle": "Turn lesson sounds on or off",
         "ladderUsed": "{rung} — already used",
         "ladderLocked": "{rung} — unlocks after the earlier steps",
-        "moveProgress": "{done} of {total} movements done"
+        "moveProgress": "{done} of {total} movements done",
+        "openChat": "Ask {tutor} a question",
+        "inkCanvas": "Drawing space — draw with your finger",
+        "keyWordSpeak": "Hear the word {word}"
       },
       "noHintPenaltyBadge": "No hint penalty — asking is smart",
       "breakSaved": "Your spot is saved for 7 days. The clock never runs while you rest.",
@@ -3559,6 +3676,7 @@
           "a11ySlopeUp": "Increase slope",
           "a11yTick": "Tick {index} of {total}",
           "a11yXBlock": "The x block",
+          "anotherLabel": "Another way",
           "areaQuestion": "Area (square units)",
           "balanceReads": "The scale reads x + {left} = {right}",
           "check": "Check",
@@ -3569,13 +3687,24 @@
           "dirLeft": "left",
           "dirRight": "right",
           "dirUp": "up",
+          "encourageLabel": "From your tutor",
           "evidenceConfirm": "This is my evidence",
           "go": "Go",
           "hearBeat": "Hear the beat",
           "hint": "A hint",
+          "hintLabel": "Hint",
           "hopsCounted": "{count} hops",
+          "imStuck": "I'm stuck",
           "inkDone": "Done — show {tutor}",
           "interceptLabel": "intercept b",
+          "missAngle": "You're at {degrees}° — which way gets closer to {target}°?",
+          "missArea": "Count the grid units along each side, then multiply.",
+          "missCorner": "({x}, {y}) doesn't line up with both neighbors.",
+          "missEvidence": "True fact — but does it SHOW the claim happening?",
+          "missLabel": "Keep going",
+          "missLine": "Check where your line meets each starred point.",
+          "missTick": "That tick is {index}/{total} — count your hops from 0 again.",
+          "notYet": "Not yet — check the clue and try again.",
           "nudge": "A nudge",
           "onTarget": "Now at {degrees}°",
           "onTargetBadge": "Right angle!",
@@ -3586,9 +3715,16 @@
           "planLabel": "Robo's plan",
           "running": "Robo is following the plan…",
           "slopeLabel": "slope m",
+          "solveTogether": "Let's do it together — {another}",
+          "solveTogetherPlain": "Let's do it together — we'll take this one as a team.",
+          "stuckEncourage": "Guessing is learning — take your best shot. I'm right here.",
+          "supportLabel": "Together we got it",
           "tapSentence": "Tap the sentence that is direct evidence for the claim.",
+          "togetherWin": "Together we got it. {win}",
           "turnBigger": "Turn bigger by {degrees}°",
           "turnSmaller": "Turn smaller by {degrees}°",
+          "winFallback": "That's it — you landed it.",
+          "winLabel": "You got it",
           "xAlone": "x stands alone — x = {value}!",
           "yourTurn": "Your turn — play it back!"
         }
@@ -6386,6 +6522,38 @@
       "schoolsTitle": "Schools",
       "schoolsSub": "All schools in {name}.",
       "pilotStatus": "Pilot status",
+      "certification": {
+        "title": "Content certification",
+        "rollback": "If a safety or correctness SLO is breached, serving rolls back automatically to authored-only content.",
+        "sealedAt": "Scorecard sealed {time}",
+        "mode": {
+          "authored_only": "Lessons serve authored content only — no generated lesson scripts are in use.",
+          "llm_preferred": "Generated lesson scripts serve first; a generation failure serves the authored template with a recorded reason.",
+          "llm_required": "Generated lesson scripts are required; a generation failure returns an explicit unavailable state instead of a substitute.",
+          "killSwitch": "Generated lessons are switched off at the deployment level — authored content only, whatever the serve mode requests.",
+          "unrecognized": "The configured serve mode is not one this build recognizes:",
+          "unknown": "The serve mode could not be read."
+        },
+        "status": {
+          "certified": "Sealed scorecard verified",
+          "not_certified": "Not yet certified",
+          "not_required": "No certification required"
+        },
+        "field": {
+          "modelPolicy": "Model policy",
+          "promptFamily": "Prompt family",
+          "schema": "Lesson schema",
+          "evaluator": "Evaluator",
+          "absent": "Not yet certified"
+        },
+        "reason": {
+          "path_unset": "No sealed scorecard is mounted for this deployment.",
+          "unreadable": "The configured scorecard file could not be read.",
+          "invalid_json": "The configured scorecard file is not valid JSON.",
+          "seal_missing": "The scorecard carries no sha256 seal, so nothing on it can be trusted.",
+          "seal_mismatch": "The scorecard's seal does not match its contents — it was changed after sealing, so its versions are not shown."
+        }
+      },
       "iepCardTitle": "IEP compliance",
       "iepCardLink": "Open IEP console",
       "activityTitle": "Recent activity",
@@ -6678,6 +6846,39 @@
         "onTrack": "On track",
         "atRisk": "At risk",
         "needsSupport": "Needs support"
+      },
+      "serve": {
+        "gridTitle": "Per-tutor readiness",
+        "gridFootnote": "Each row reads the serve mode and content source recorded on this school's own lesson sessions — the same provenance the learner's lesson carries. Tutors with no sessions in the window report no state.",
+        "fallbackReason": "Fallback reason: {reason}",
+        "lastServed": "Last served {time}",
+        "state": {
+          "no_recent_sessions": "No recent sessions",
+          "unstamped": "Source not recorded",
+          "generated": "Generated",
+          "mixed": "Generated + authored",
+          "authored": "Authored",
+          "fallback": "Fell back to authored"
+        },
+        "detail": {
+          "noSessions": "No lessons served in this window",
+          "notReadable": "Serve records could not be read",
+          "unstamped": "{sessions, plural, one {# lesson served without a recorded source} other {# lessons served without a recorded source}}",
+          "served": "{modes} · {sources}",
+          "servedNoMode": "{sources}"
+        }
+      },
+      "consent": {
+        "title": "Personalization consent",
+        "note": "Personalization runs only on an approved learning profile. Declined profiles keep learning — every lesson is served from deterministic authored content instead.",
+        "bucket": {
+          "active": "Personalization active",
+          "pending": "Pending parent approval",
+          "declined": "Declined — deterministic lessons only"
+        },
+        "withheld": "Withheld",
+        "population": "{count, plural, one {# learner profile read} other {# learner profiles read}}",
+        "suppressionNote": "Group counts are withheld below {threshold} learners so no individual can be identified from them."
       }
     },
     "deviceBilling": {
@@ -7570,7 +7771,9 @@
         "participationTrend": "Daily organization snapshot of learner mastery and on-track share. Days without a snapshot are gaps, not zeros.",
         "spedRollup": "Per-site counts of active IEP goals, caseload assignments, upcoming reviews and interventions.",
         "caseload": "Active therapist–learner assignments. Bounded preview; the caseload console has the full paginated roster.",
-        "consentGaps": "Learners under a finalised IEP with no active consent record on file — an unbounded database count, never derived from the bounded preview list."
+        "consentGaps": "Learners under a finalised IEP with no active consent record on file — an unbounded database count, never derived from the bounded preview list.",
+        "serveProvenance": "Per-tutor counts of the source recorded on each completed lesson (generated, reviewed, authored, or authored fallback) plus the serve mode in force. A tutor with no sessions in the window has no state to report.",
+        "personalizationConsent": "Learners grouped by the approval status on their learning-profile record — the same gate that decides whether a lesson may be personalized."
       },
       "panel": {
         "participationTrend": "Participation trend",
@@ -15602,11 +15805,45 @@
     },
     "teacher": {
       "title": "Adaptive learning",
-      "subtitle": "Target standards, mastery with and without support, building-block gaps, and review requests for this student."
+      "subtitle": "Target standards, mastery with and without support, building-block gaps, and review requests for this student.",
+      "reteach": {
+        "title": "Re-teach ledger",
+        "diagnosisConceptGap": "Concept gap — the idea hadn't landed before the check",
+        "diagnosisHintDependent": "Hint-dependent — the hint ladder carried the check",
+        "diagnosisModalityMismatch": "Modality mismatch — earlier steps were independent, then the check's representation didn't click",
+        "plan": "{tutor} re-taught {skill} another way inside \"{lesson}\", then re-checked the same skill.",
+        "recheckPassed": "Re-check passed independently.",
+        "recheckSupported": "Re-check still needed solve-together support.",
+        "recheckPending": "Re-check hasn't been answered yet.",
+        "invariant": "Mastery updates only when the re-check passes independently."
+      },
+      "recommendations": {
+        "title": "Recommendations · you decide",
+        "note": "AIVO suggests; you decide. Nothing is applied until you accept it.",
+        "accept": "Accept",
+        "notNow": "Not now",
+        "acceptedConfirmation": "Accepted — queued for the next lesson plan.",
+        "reviewInCurriculum": "Review in Curriculum",
+        "dismissedSuppressed": "Not now — AIVO will not re-suggest for 2 weeks.",
+        "dismissedRecorded": "Not now — your decision is recorded and this suggestion is closed.",
+        "footer": "Your decision is recorded with your name and the evidence behind the suggestion."
+      }
     },
     "therapist": {
       "title": "Access & supports",
-      "subtitle": "Access barriers, support responsiveness, and findings relevant to your service delivery."
+      "subtitle": "Access barriers, support responsiveness, and findings relevant to your service delivery.",
+      "gentle": {
+        "title": "Practice sessions · gentle scoring",
+        "goalsLabel": "Goals you set",
+        "groupHeading": "{tutor} · {subject}",
+        "sessionsLine": "{count, plural, one {# practice session} other {# practice sessions}} · never timed.",
+        "acceptedLine": "{count, plural, one {# attempt accepted} other {# attempts accepted}} — attempts are never marked wrong.",
+        "typedFallbackLine": "Typed fallback used {count, plural, one {once} other {# times}} — it counts equally.",
+        "confidenceLabel": "Confidence trend (learner check-ins)",
+        "confidenceTrend": "\"{start}\" → \"{end}\"",
+        "checkinsLabel": "Check-ins · never scored",
+        "attribution": "Practice sessions are listed alongside the goals you set, not attributed to one of them — AIVO never assigns a session to a goal on its own."
+      }
     },
     "caregiver": {
       "title": "Learning updates",
@@ -15770,7 +16007,58 @@
       "modeTouch": "Tapping choices",
       "modeKeyboard": "Mouse & keyboard",
       "modeSpeech": "Saying answers out loud",
-      "modePartner": "With a helper"
+      "modePartner": "With a helper",
+      "pauseTitle": "Your warm-up is taking a little pause",
+      "pauseBody": "The question maker couldn't get ready. Nothing is lost — your spot is saved right here.",
+      "pauseRetry": "Try again",
+      "pauseExit": "Come back later",
+      "earlyDoneTitle": "That's plenty — thank you!",
+      "earlyDoneBody": "Your tutors know a good place to start now. Nothing here was a grade — a \"not sure yet\" just tells us where to begin gently.",
+      "areas": {
+        "counting": "Counting",
+        "operations": "Adding & taking away",
+        "place_value": "Place value",
+        "fractions": "Fractions",
+        "measurement": "Measuring & data",
+        "shapes": "Shapes",
+        "ratios": "Ratios",
+        "numbers": "Numbers",
+        "expressions": "Expressions",
+        "functions": "Functions",
+        "data": "Data & chance",
+        "letter_sounds": "Letter sounds",
+        "story_reading": "Story reading",
+        "fact_reading": "Reading for facts",
+        "words": "Words & grammar",
+        "writing": "Writing",
+        "speaking_listening": "Talking & listening",
+        "math": "Math",
+        "reading": "Reading",
+        "science": "Science",
+        "social_studies": "Social studies",
+        "speech": "Speech sounds",
+        "feelings": "Feelings & friendship",
+        "life_skills": "Life skills",
+        "focus": "Getting organised",
+        "general": "Warm-up"
+      },
+      "learner": {
+        "introKicker": "Your turn",
+        "introTitle": "Let's find your starting point, {name}",
+        "introBody": "A few warm-up questions so your tutors know where to begin. No grades. No timer. \"Not sure yet\" is always a fine answer.",
+        "introCta": "I'm ready",
+        "saveLater": "Not right now",
+        "finishLater": "Save & stop here",
+        "backHome": "Back to my tutors",
+        "declinedBody": "You said \"not now\" — and that counts. The warm-up will be here whenever you feel ready. Nothing was recorded.",
+        "doneBody": "Your tutors now know a good place to start. Remember: nothing here was a grade.",
+        "doneCta": "Back to my tutors",
+        "finalizeErrorBody": "You finished the questions and your answers are saved — the last step just didn't go through. Let's try it again.",
+        "finalizeErrorHome": "Back to my tutors — we'll try again later",
+        "startErrorHome": "Back to my tutors",
+        "pauseExit": "Back to my tutors",
+        "ungradedNote": "finding your level — answers aren't marked right or wrong"
+      }
     },
     "roleRunner": {
       "loading": "Loading your assessment…",

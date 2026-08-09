@@ -1,0 +1,178 @@
+"use client";
+
+/**
+ * Teacher lens "Recommendations · you decide" (Adult & Admin Console).
+ *
+ * The SAME recommendation-svc store the parent approval card writes to
+ * (lib/api/recommendation-approvals) — recommendation-svc already accepts a
+ * teacher as a deciding role when the teacher actually holds the roster
+ * relationship, so this surface adds a teacher-facing decision UI, not a
+ * second store.
+ *
+ * Copy contract (design):
+ *   Accept   → "queued for the next lesson plan."
+ *   Not now  → "AIVO will not re-suggest for 2 weeks."
+ *
+ * Two honesty adjustments to the prototype copy, both deliberate:
+ *   - The prototype's "You can undo in Curriculum" is not offered: no undo /
+ *     revert path exists for an applied recommendation in this codebase, so
+ *     the confirmation links to the curriculum workspace to REVIEW the plan
+ *     instead of promising a control that isn't there.
+ *   - The two-week line renders only when the decided row comes back with a
+ *     live suppression window; otherwise the confirmation says exactly what
+ *     is true — the decision is recorded and the suggestion is closed.
+ *
+ * Quiet surface, like the parent card: with recommendation-svc unconfigured
+ * the BFF answers 503 and this renders NOTHING rather than an error.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Check, Lightbulb, X } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { useResult } from "@/lib/api/useResult";
+import { useToast } from "@/components/primitives/Toast";
+import { ConfidencePhrase } from "@/components/brain/state-kit";
+import {
+  decideProfileRecommendation,
+  dismissProfileRecommendationForNow,
+  listPendingProfileRecommendations,
+  suppressionActive,
+  type ProfileRecommendation,
+} from "@/lib/api/recommendation-approvals";
+
+type Outcome =
+  | { kind: "accepted" }
+  | { kind: "dismissed"; suppressed: boolean };
+
+/** Teacher projection when the server sent one; the shared summary otherwise. */
+export function decisionSummary(rec: ProfileRecommendation): string {
+  const teacher = rec.teacherSummary?.trim();
+  return teacher && teacher.length > 0 ? teacher : rec.parentSummary;
+}
+
+export function TeacherRecommendationDecisions({
+  learnerId,
+  curriculumHref = "/teacher/syllabus",
+}: {
+  learnerId: string;
+  curriculumHref?: string;
+}) {
+  const t = useTranslations("brain.teacher.recommendations");
+  const tc = useTranslations("common");
+  const { toast } = useToast();
+
+  const recs = useResult<ProfileRecommendation[]>(
+    () => (learnerId ? listPendingProfileRecommendations(learnerId) : new Promise<never>(() => {})),
+    [learnerId],
+  );
+
+  const [decided, setDecided] = React.useState<Record<string, Outcome>>({});
+  const [busyId, setBusyId] = React.useState<string | null>(null);
+
+  const accept = async (rec: ProfileRecommendation) => {
+    setBusyId(rec.id);
+    const r = await decideProfileRecommendation(rec.id, "accept");
+    setBusyId(null);
+    if (r.status !== "success") {
+      toast(tc("states.errorToast"), { tone: "error" });
+      return;
+    }
+    setDecided((prev) => ({ ...prev, [rec.id]: { kind: "accepted" } }));
+  };
+
+  const dismiss = async (rec: ProfileRecommendation) => {
+    setBusyId(rec.id);
+    const r = await dismissProfileRecommendationForNow(rec.id);
+    setBusyId(null);
+    if (r.status !== "success") {
+      toast(tc("states.errorToast"), { tone: "error" });
+      return;
+    }
+    // The two-week promise is only made when the server's own row carries the
+    // window — a client-side timer is not a suppression.
+    setDecided((prev) => ({
+      ...prev,
+      [rec.id]: { kind: "dismissed", suppressed: suppressionActive(r.data) },
+    }));
+  };
+
+  if (recs.status !== "success") return null;
+  const items = recs.data ?? [];
+  if (items.length === 0) return null;
+
+  return (
+    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <h2 className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.11em] text-primary">
+        <Lightbulb className="h-4 w-4" aria-hidden />
+        {t("title")}
+      </h2>
+      <p className="mt-1 text-[12.5px] text-muted-faint">{t("note")}</p>
+      <ul className="mt-3 flex flex-col gap-2.5">
+        {items.map((rec) => {
+          const outcome = decided[rec.id];
+          const busy = busyId === rec.id;
+          return (
+            <li key={rec.id} className="rounded-[14px] border border-subtle bg-surface p-4">
+              <div className="text-[13.5px] font-extrabold text-ink">{rec.title}</div>
+              <p className="mt-0.5 text-[12.5px] font-semibold leading-relaxed text-muted">
+                {decisionSummary(rec)}
+              </p>
+              <div className="mt-1">
+                <ConfidencePhrase confidence={rec.confidence} />
+              </div>
+
+              {!outcome && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void accept(rec)}
+                    disabled={busy}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-pill bg-primary px-4 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+                    {t("accept")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void dismiss(rec)}
+                    disabled={busy}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 py-2 text-[12.5px] font-extrabold text-muted-strong disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <X className="h-4 w-4" aria-hidden />
+                    {t("notNow")}
+                  </button>
+                </div>
+              )}
+
+              {outcome && (
+                <p
+                  className={cn(
+                    "mt-3 text-[12px] font-extrabold",
+                    outcome.kind === "accepted" ? "text-emerald-700" : "text-muted-strong",
+                  )}
+                >
+                  {outcome.kind === "accepted" ? (
+                    <>
+                      {t("acceptedConfirmation")}{" "}
+                      <a
+                        href={curriculumHref}
+                        className="underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      >
+                        {t("reviewInCurriculum")}
+                      </a>
+                    </>
+                  ) : outcome.suppressed ? (
+                    t("dismissedSuppressed")
+                  ) : (
+                    t("dismissedRecorded")
+                  )}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-3 text-[11.5px] font-bold leading-relaxed text-muted-faint">{t("footer")}</p>
+    </section>
+  );
+}

@@ -1,20 +1,36 @@
-import { requireConsole } from "@/lib/auth/console";
+import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader, Card, Badge } from "@/components/primitives";
 import { getGenerationHealth } from "@/lib/generation-health/server";
 import { labelDistribution, type MetricFamily } from "@/lib/generation-health/parse";
+import { getServeModeView } from "@/lib/serve-mode/server";
+import { ServeModePanel } from "./ServeModePanel";
 
 /**
- * /platform/generation-health — Baseline & Generation health (board 1i).
+ * /platform/generation-health — Baseline & Generation health (board 1i) and
+ * the platform lens of the Adult & Admin Console design.
  *
  * Read-only operational view over REAL sources only: the assessment/learning
  * `/metrics` counter families (source-mode + fallback distributions when the
  * running build exports them), the durable outbox backlog (submission/sync
  * health), and the sealed generation-certification scorecards. A source that
  * does not exist is reported as absent/unknown — never rendered as a zero.
+ *
+ * The serve-mode panel (effective lesson serve mode, authored-fallback rate,
+ * gateway posture, recent serve provenance, audited rollback) rides the SAME
+ * /metrics read — one scrape per render — plus its own three reads. The one
+ * mutation on this page (rollback to authored_only) is step-up gated and
+ * audited by admin-svc; seeing the console remains read-only authority.
  */
 export default async function GenerationHealthPage() {
-  await requireConsole("generation-health");
+  const session = await requireConsole("generation-health");
   const view = await getGenerationHealth();
+
+  const learning = view.metrics.find((m) => m.service === "learning");
+  const serveMode = await getServeModeView({
+    learningFamilies: learning?.families ?? [],
+    learningMetricsReachable: Boolean(learning?.reachable),
+    lessonScorecard: view.scorecards.lesson,
+  });
 
   const anyFamilies = view.metrics.some((m) => m.families.length > 0);
 
@@ -22,7 +38,16 @@ export default async function GenerationHealthPage() {
     <>
       <PageHeader
         title="Baseline & Generation health"
-        subtitle="Source-mode distribution, submission/sync backlog, and generated-content certification state."
+        subtitle="Serve modes, source-mode distribution, submission/sync backlog, and generated-content certification state."
+      />
+
+      <ServeModePanel
+        view={serveMode}
+        // The rollback writes a FEATURE FLAG, so the UX gate mirrors the real
+        // backend authority (feature_flags:write) rather than this console's
+        // own read permission. admin-svc re-checks it either way.
+        canRollBack={mayManage(session, "feature-flags")}
+        operator={operatorOf(session)}
       />
 
       {/* ── Submission & sync health (durable outbox backlog) ─────────── */}

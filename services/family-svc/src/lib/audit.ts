@@ -93,6 +93,9 @@ export type FamilyAuditEventType =
   // caregiver observation, and free-text plan/profile change requests.
   | "PARENT_AIVO_CONTEXT_SUBMITTED"
   | "PARENT_CHANGE_REQUEST_SUBMITTED"
+  // Parent field-level correction on the learning-brain profile. Recorded as a
+  // review request against a revision — it never mutates the governed profile.
+  | "PARENT_BRAIN_CORRECTION_SUBMITTED"
   // Parent "Request custom report" — opens a support ticket for the team.
   | "CUSTOM_REPORT_REQUESTED"
   // Parent-created family calendar event.

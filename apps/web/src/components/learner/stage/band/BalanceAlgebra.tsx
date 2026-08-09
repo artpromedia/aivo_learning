@@ -6,8 +6,14 @@
  * scale. Tapping a one-tile removes one from BOTH pans (the scale can
  * never unbalance — legality is structural, not scolded); when x stands
  * alone the learner locks in x = remaining right count. Deterministic
- * throughout (GROUNDRULES): the confirm compares against the scene's
- * `values` answer server-side too.
+ * throughout (GROUNDRULES): the confirm goes through the shared support
+ * ladder, which judges it against the scene's `values` answer with the
+ * same rule the server re-runs.
+ *
+ * Note on the ladder: keeping the pans paired makes a wrong confirm
+ * unreachable here by construction — the miss → solve-together rungs are
+ * wired all the same (a scene may author a different balance), and the
+ * host's "I'm stuck" walk is the affordance this interface leans on.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -15,6 +21,7 @@ import type { SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
+import type { SupportLadder } from "./useSupportLadder";
 
 export interface BalanceAlgebraProps {
   scene: SceneSpec;
@@ -25,27 +32,26 @@ export interface BalanceAlgebraProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+  ladder: SupportLadder;
 }
 
-export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, onSubmit }: BalanceAlgebraProps) {
+export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, ladder }: BalanceAlgebraProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const activity = scene.bandActivity?.kind === "balance" ? scene.bandActivity : null;
   const startLeft = activity?.leftUnits ?? 3;
   const startRight = activity?.rightUnits ?? 7;
 
   const [removed, setRemoved] = React.useState(0);
-  const [hintsUsed, setHintsUsed] = React.useState(0);
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
-  const submittedRef = React.useRef(false);
 
   const left = startLeft - removed;
   const right = startRight - removed;
   const xAlone = left === 0;
   const quiet = scene.band === "9-12";
+  const locked = ladder.resolved || awaitingNext;
 
   const removeOne = () => {
-    if (awaitingNext || xAlone || submittedRef.current) return;
+    if (locked || xAlone) return;
     sound.cue("snap");
     const next = removed + 1;
     setRemoved(next);
@@ -58,15 +64,13 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, onSubmit }: 
   };
 
   const confirm = () => {
-    if (awaitingNext || !xAlone || submittedRef.current) return;
-    submittedRef.current = true;
-    onSubmit({ sceneResponse: { values: { x: right } } }, { hintsUsed });
+    if (locked || !xAlone) return;
+    if (ladder.landed({ values: { x: right } })) setStatus(scene.win ?? status);
   };
 
   const nudge = () => {
-    if (scene.nudge) setStatus(scene.nudge);
-    setHintsUsed((h) => h + 1);
-    sound.cue("tap");
+    if (locked) return;
+    ladder.stuck();
   };
 
   const pan = (units: number, hasX: boolean, side: "left" | "right") => (
@@ -80,7 +84,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, onSubmit }: 
         <button
           key={i}
           type="button"
-          disabled={awaitingNext || xAlone}
+          disabled={locked || xAlone}
           aria-label={t("a11yRemoveOne")}
           onClick={removeOne}
           className={cn("grid size-11 place-items-center rounded-[10px] bg-white font-heading text-[17px] font-bold text-slate-900 shadow-sm active:scale-95", FOCUS_RING)}
@@ -125,7 +129,7 @@ export function BalanceAlgebra({ scene, tutor, awaitingNext, sound, onSubmit }: 
         {xAlone && (
           <button
             type="button"
-            disabled={awaitingNext}
+            disabled={locked}
             onClick={confirm}
             className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white motion-safe:animate-pop-in", FOCUS_RING)}
             style={{ background: tutor.color, ...ringStyle(tutor.color) }}

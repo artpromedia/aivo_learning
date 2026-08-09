@@ -30,6 +30,14 @@ export interface RenderChoice {
   id: string;
   label: string;
 }
+/** ADR 0014 `AIVO_BASELINE_ITEM_MODE` — the configured delivery policy. */
+export type BaselineItemMode = "reviewed_bank" | "llm_preferred" | "llm_required";
+/** What a serving ACTUALLY was, as recorded on its frozen provenance row. */
+export type BaselineSourceMode =
+  | "llm_generated"
+  | "reviewed_bank"
+  | "reviewed_bank_fallback"
+  | "observational";
 /** Exactly what the server allows the client to render — no key/params. */
 export interface RenderItem {
   servedActivityId: string;
@@ -45,7 +53,51 @@ export interface RenderItem {
    */
   servedItemId?: string;
   /** Honest serving label: llm_generated | reviewed_bank | reviewed_bank_fallback | observational. */
-  sourceMode?: string;
+  sourceMode?: BaselineSourceMode | string;
+  /** Configured item mode for this serve (ADR 0014 Decision 5). */
+  itemMode?: BaselineItemMode | string;
+  /** 0-based index of the frozen serving in this session ("frozen item N" = +1). */
+  servedSequence?: number;
+  /**
+   * Coarse curriculum area key for the item's topic chip ("counting",
+   * "letter_sounds", …). Server-derived from the item's real curriculum
+   * metadata — the client only translates it.
+   */
+  area?: string;
+}
+
+/**
+ * The item card's monospace provenance chip (design `Baseline
+ * Warm-up.dc.html`, ADR 0014 Decision 5).
+ *
+ * Built from what the SERVER said about this serving, never from a client
+ * assumption — and it leads with `sourceMode` (what the serving actually was)
+ * rather than the configured mode, so an `llm_preferred` run that fell back to
+ * the reviewed bank says "reviewed_bank fallback" instead of claiming the
+ * presentation was individualized. Returns null when the server sent no
+ * provenance (legacy pre-instance sessions): a missing chip is honest, an
+ * invented one is not.
+ */
+export function provenanceChip(item: RenderItem | null | undefined): string | null {
+  if (!item?.sourceMode) return null;
+  const frozen =
+    typeof item.servedSequence === "number" && Number.isFinite(item.servedSequence)
+      ? ` · frozen item ${item.servedSequence + 1}`
+      : "";
+  switch (item.sourceMode) {
+    case "llm_generated":
+      return item.itemMode === "llm_required"
+        ? "llm_required · certification-gated"
+        : "llm_preferred · presentation individualized · verified vs blueprint";
+    case "reviewed_bank_fallback":
+      return `llm_preferred · reviewed_bank fallback${frozen}`;
+    case "observational":
+      return `observational · no generated presentation${frozen}`;
+    case "reviewed_bank":
+      return `reviewed_bank${frozen}`;
+    default:
+      return `${item.sourceMode}${frozen}`;
+  }
 }
 export interface StartBaselineResult {
   sessionId: string;
@@ -69,6 +121,14 @@ export interface RespondBaselineResult {
   skipped?: boolean;
   /** Phase AFTER this answer — the next item is served under it. */
   phase?: BaselinePhase;
+  /**
+   * The run ended on the engine's early-done signal — two "not sure yet"s in
+   * a row, "we have what we need at this level". The completion screen owes
+   * this a DISTINCT state ("That's plenty — thank you!"): saying "all done,
+   * we adapted N activities" here would read as if the skips had been scored.
+   * Absent/false for every other ending, bank exhaustion included.
+   */
+  earlyDone?: boolean;
 }
 export interface FinalizeBaselineResult {
   learnerId: string;
@@ -95,6 +155,50 @@ export interface AccessPreferences {
 
 /** The 409 gate code assessment-svc returns when required baseline evidence is missing (ADR 0014). */
 export const BASELINE_PREREQUISITES_INCOMPLETE = "baseline_prerequisites_incomplete";
+
+/**
+ * ADR 0014 Decision 5, `llm_required`: the question maker could not produce a
+ * presentation, so the server answered a TYPED, RESUMABLE 503 and committed
+ * NOTHING — no session row on start, no state change on respond. There is no
+ * silent reviewed-bank substitution behind this code, which is exactly why the
+ * client must render it as its own resumable pause state ("Your warm-up is
+ * taking a little pause… Nothing is lost — your spot is saved") and retry the
+ * identical request, rather than folding it into the generic error card.
+ */
+export const BASELINE_ITEM_UNAVAILABLE = "baseline_item_generation_unavailable";
+
+/** Typed reasons carried by a `baseline_item_generation_unavailable` 503. */
+export type BaselineItemUnavailableReason =
+  | "ai_unreachable"
+  | "presentation_rejected"
+  | "budget_exhausted"
+  | "timeout";
+
+/**
+ * Re-label the transport's generic `SVC_503` when the body is the typed
+ * item-unavailable envelope, so callers branch on a first-class code (same
+ * pattern as the readiness gate below). Everything else passes through
+ * untouched — an ordinary 503 stays an ordinary 503.
+ */
+function labelItemUnavailable<T>(res: Result<T>): Result<T> {
+  if (res.status !== "error" || !res.error) return res;
+  if (res.error.details?.code !== BASELINE_ITEM_UNAVAILABLE) return res;
+  return { status: "error", error: { ...res.error, code: BASELINE_ITEM_UNAVAILABLE } };
+}
+
+/** True when a failed start/respond/skip is the typed, resumable pause state. */
+export function isBaselineItemUnavailable(error: { code?: string } | undefined): boolean {
+  return error?.code === BASELINE_ITEM_UNAVAILABLE;
+}
+
+/** The typed reason behind a pause, when the server supplied one. */
+export function baselineItemUnavailableReason(
+  error: { code?: string; details?: Record<string, unknown> } | undefined,
+): BaselineItemUnavailableReason | null {
+  if (!isBaselineItemUnavailable(error)) return null;
+  const reason = error?.details?.reason;
+  return typeof reason === "string" ? (reason as BaselineItemUnavailableReason) : null;
+}
 
 /**
  * Extract the readiness projection carried by a `baseline_prerequisites_incomplete`
@@ -131,10 +235,13 @@ export const startAdaptiveBaseline = async (
       error: { ...res.error, code: BASELINE_PREREQUISITES_INCOMPLETE },
     };
   }
-  return res;
+  // Same treatment for the llm_required pause: a typed, resumable state that
+  // must NOT be mistaken for the service being down (which would hand the
+  // flow to the legacy local quiz and quietly abandon the certified path).
+  return labelItemUnavailable(res);
 };
 
-export const respondAdaptiveBaseline = (
+export const respondAdaptiveBaseline = async (
   learnerId: ID,
   sessionId: string,
   servedActivityId: string,
@@ -145,26 +252,28 @@ export const respondAdaptiveBaseline = (
   /** Echo of RenderItem.servedItemId — REQUIRED for instance-tracked sessions (ADR 0014). */
   servedItemId?: string,
 ) =>
-  viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
-    "assessment",
-    `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
-    {
-      method: "POST",
-      body: {
-        sessionId,
-        servedActivityId,
-        response,
-        responseTimeMs,
-        ...(supported ? { supported: true } : {}),
-        ...(servedItemId ? { servedItemId } : {}),
+  labelItemUnavailable(
+    await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
+      "assessment",
+      `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
+      {
+        method: "POST",
+        body: {
+          sessionId,
+          servedActivityId,
+          response,
+          responseTimeMs,
+          ...(supported ? { supported: true } : {}),
+          ...(servedItemId ? { servedItemId } : {}),
+        },
       },
-    },
-    (w) => w,
-    () => unavailable<RespondBaselineResult>(),
+      (w) => w,
+      () => unavailable<RespondBaselineResult>(),
+    ),
   );
 
 /** "Skip this one" (ADR 0009 §4): served-but-skipped, ZERO measurement effect. */
-export const skipAdaptiveBaselineItem = (
+export const skipAdaptiveBaselineItem = async (
   learnerId: ID,
   sessionId: string,
   servedActivityId: string,
@@ -174,22 +283,24 @@ export const skipAdaptiveBaselineItem = (
   /** Echo of RenderItem.servedItemId — REQUIRED for instance-tracked sessions (ADR 0014). */
   servedItemId?: string,
 ) =>
-  viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
-    "assessment",
-    `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
-    {
-      method: "POST",
-      body: {
-        sessionId,
-        servedActivityId,
-        skipped: true,
-        responseTimeMs,
-        ...(supported ? { supported: true } : {}),
-        ...(servedItemId ? { servedItemId } : {}),
+  labelItemUnavailable(
+    await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
+      "assessment",
+      `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
+      {
+        method: "POST",
+        body: {
+          sessionId,
+          servedActivityId,
+          skipped: true,
+          responseTimeMs,
+          ...(supported ? { supported: true } : {}),
+          ...(servedItemId ? { servedItemId } : {}),
+        },
       },
-    },
-    (w) => w,
-    () => unavailable<RespondBaselineResult>(),
+      (w) => w,
+      () => unavailable<RespondBaselineResult>(),
+    ),
   );
 
 export const finalizeAdaptiveBaseline = (learnerId: ID, sessionId: string, exitTicket?: BaselineExitTicket) =>

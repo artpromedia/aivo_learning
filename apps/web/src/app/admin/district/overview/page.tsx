@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth/session";
 import { buildCustomerAdminDashboard } from "@/lib/admin-dashboard/build-dashboard";
 import { AdminDashboardShell } from "@/components/admin/dashboard/AdminDashboardShell";
 import { AdminMethodologyDrawer } from "@/components/admin/dashboard/AdminMethodologyDrawer";
+import { ContentCertificationCard } from "./ContentCertificationCard";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ export default async function DistrictOverviewPage({
   if (vm.role !== "district_admin") redirect("/admin");
   return (
     <AdminDashboardShell vm={vm}>
+      <ContentCertificationCard />
       {vm.complianceDetail ? <AdminMethodologyDrawer compliance={vm.complianceDetail} /> : null}
     </AdminDashboardShell>
   );

@@ -92,19 +92,31 @@ export async function viaServiceWrite<W, T>(
     if (fixtureFallbackEnabled()) return fallback();
     return serviceError<T>(svc, 502, "SERVICE_UNREACHABLE", `Could not reach "${svc}"`);
   }
+  // A 502/503 body is parsed ONCE and reused by the generic error path below.
+  // `res.json()` a second time throws (the body stream is already consumed),
+  // so re-reading it there used to yield `null` and flatten every TYPED 503
+  // envelope — e.g. ADR 0014's resumable
+  // `baseline_item_generation_unavailable` — down to a bare SVC_503 with no
+  // details, leaving the caller unable to tell a typed pause from an outage.
+  let earlyBody: Record<string, unknown> | null = null;
+  let earlyBodyRead = false;
   if (res.status === 502 || res.status === 503) {
-    const body = (await res.json().catch(() => null)) as { error?: { code?: string; message?: string } } | null;
-    const code = body?.error?.code;
+    earlyBody = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    earlyBodyRead = true;
+    const envelope = earlyBody?.error as { code?: string; message?: string } | undefined;
+    const code = envelope && typeof envelope === "object" ? envelope.code : undefined;
     if (fixtureFallbackEnabled() && (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE")) return fallback();
     if (code === "SERVICE_UNCONFIGURED" || code === "SERVICE_UNREACHABLE") {
-      return serviceError<T>(svc, res.status, code, body?.error?.message);
+      return serviceError<T>(svc, res.status, code, envelope?.message);
     }
   }
   if (!res.ok) {
     // Surface the service's structured error body (e.g. a subscription gate's
     // { locked, requiredSku, detectedSubject }) so callers can branch on it
     // instead of only seeing a generic SVC_<status> code.
-    const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    const body = earlyBodyRead
+      ? earlyBody
+      : ((await res.json().catch(() => null)) as Record<string, unknown> | null);
     if (body && typeof body === "object") {
       // Preserve structured server codes so callers can branch:
       //   - subscription gate     → SUBSCRIPTION_REQUIRED

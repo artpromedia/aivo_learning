@@ -228,6 +228,122 @@ export interface InheritedPolicyView {
 }
 
 // ---------------------------------------------------------------------------
+// School serve posture (adult-console follow-up)
+// ---------------------------------------------------------------------------
+
+/**
+ * A tutor's serve state over the readiness window, derived ONLY from the
+ * provenance stamped on lesson sessions. There is no "assumed healthy" value:
+ * a tutor with no sessions is `no_recent_sessions`, and sessions that were
+ * never stamped are `unstamped` — both are honest unknowns, not readiness.
+ */
+export type TutorServeState =
+  | "no_recent_sessions"
+  | "unstamped"
+  | "generated"
+  | "mixed"
+  | "authored"
+  | "fallback";
+
+export interface TutorReadinessRowView {
+  tutorSlug: string;
+  /** Tutor identity from the shared registry (never a fixture). */
+  name: string;
+  emoji: string;
+  subject: string;
+  state: TutorServeState;
+  statusLabel: IntlText;
+  tone: PanelTone;
+  /** Sessions seen in the window (stamped + unstamped). */
+  sessions: number;
+  /** The served serve-mode + source line, or the honest unknown. */
+  detail: IntlText;
+  /** Counts by the REAL persisted contentSource enum; empty when unstamped. */
+  bySource: Array<{ contentSource: string; count: number }>;
+  /** Most recent typed fallback reason in the window; null when none. */
+  fallbackReason: string | null;
+  /** Newest stamped serve; null when the tutor had no sessions. */
+  lastServedAt: string | null;
+}
+
+export interface TutorReadinessGridView {
+  title: IntlText;
+  scope: IntlText;
+  period: IntlText;
+  rows: TutorReadinessRowView[];
+  /** Tutors with at least one session in the window. */
+  tutorsWithActivity: number;
+  state: AdminReadState;
+  source: string;
+  readAt: string;
+  sourceAsOf?: string;
+  footnote: IntlText;
+  methodology?: IntlText;
+}
+
+export type ConsentBucketId = "active" | "pending" | "declined";
+
+export interface ConsentRollupRowView {
+  id: ConsentBucketId;
+  label: IntlText;
+  /** Null when suppressed or unreadable — never a fabricated zero. */
+  value: string | null;
+  suppressed: boolean;
+  tone: PanelTone;
+}
+
+export interface ConsentRollupView {
+  title: IntlText;
+  scope: IntlText;
+  period: IntlText;
+  rows: ConsentRollupRowView[];
+  /** Population the rollup covers (learner brain states read). Null if unreadable. */
+  learnersTotal: number | null;
+  /** Buckets withheld because the population is under the small-cell threshold. */
+  suppressedCells: ConsentBucketId[];
+  smallCellThreshold: number;
+  state: AdminReadState;
+  source: string;
+  readAt: string;
+  sourceAsOf?: string;
+  note: IntlText;
+  methodology?: IntlText;
+}
+
+// ---------------------------------------------------------------------------
+// District content certification (read-only)
+// ---------------------------------------------------------------------------
+
+export type CertificationFieldId = "modelPolicy" | "promptFamily" | "schema" | "evaluator";
+
+export interface CertificationFieldView {
+  id: CertificationFieldId;
+  label: IntlText;
+  /** The sealed identifier; null renders "not yet certified", never a guess. */
+  value: string | null;
+}
+
+export interface ContentCertificationView {
+  title: IntlText;
+  /** What the serve mode is, said plainly. */
+  serveModeLabel: IntlText;
+  /** Raw env value when it is not a recognized mode (shown verbatim). */
+  serveModeRaw: string | null;
+  certification: "certified" | "not_certified" | "not_required";
+  statusLabel: IntlText;
+  fields: CertificationFieldView[];
+  sealedAt: string | null;
+  /** Why the scorecard is not trusted (localized); null when it is. */
+  reasonLabel: IntlText | null;
+  /** The auto-rollback guarantee — always shown, it is the standing rule. */
+  rollbackNote: IntlText;
+  state: AdminReadState;
+  source: string;
+  readAt: string;
+  sourceAsOf?: string;
+}
+
+// ---------------------------------------------------------------------------
 // The dashboard view model
 // ---------------------------------------------------------------------------
 

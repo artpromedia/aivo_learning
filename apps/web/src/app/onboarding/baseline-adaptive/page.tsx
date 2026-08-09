@@ -26,6 +26,8 @@ import {
   respondAdaptiveBaseline,
   skipAdaptiveBaselineItem,
   finalizeAdaptiveBaseline,
+  isBaselineItemUnavailable,
+  provenanceChip,
   type BaselineExitTicket,
   type RenderItem,
   type RespondBaselineResult,
@@ -34,6 +36,56 @@ import { classifyBaselineStartError } from "@/lib/onboarding/baseline-routing";
 
 /** Break-offer cadence — mirrors @aivo/adaptive-baseline BASELINE_BREAK_EVERY. */
 const BREAK_EVERY = 5;
+
+/**
+ * Who is holding the device. The runner was written for the PARENT onboarding
+ * session, so its copy hands work over ("Parent part complete", "hand off the
+ * device") and its finish sends the reader to the plan — all wrong in a
+ * learner's own session at /learner/baseline (design `Baseline
+ * Warm-up.dc.html`, which is the learner-context flow).
+ */
+export type BaselineRunnerContext = "parent" | "learner";
+
+/**
+ * Keys with a learner-voice variant under `assessmentEcosystem.baseline.learner.*`.
+ * Anything not listed falls through to the shared string, so the parent
+ * onboarding copy is unchanged by construction rather than by review.
+ */
+const LEARNER_COPY_KEYS = new Set([
+  "introKicker",
+  "introTitle",
+  "introBody",
+  "introCta",
+  "saveLater",
+  "finishLater",
+  "backHome",
+  "declinedBody",
+  "doneBody",
+  "doneCta",
+  "finalizeErrorBody",
+  "finalizeErrorHome",
+  "startErrorHome",
+  "pauseExit",
+]);
+
+/**
+ * Area keys the catalog has copy for (mirrors `areaKeyForItem` in
+ * assessment-svc). An unknown key is humanized rather than dropped: the chip
+ * still tells the learner what the item is about, and a bank that grows a new
+ * area does not silently lose its label.
+ */
+const AREA_KEYS = new Set([
+  "counting", "operations", "place_value", "fractions", "measurement", "shapes",
+  "ratios", "numbers", "expressions", "functions", "data", "letter_sounds",
+  "story_reading", "fact_reading", "words", "writing", "speaking_listening",
+  "math", "reading", "science", "social_studies", "speech", "feelings",
+  "life_skills", "focus", "general",
+]);
+
+function humanizeArea(area: string): string {
+  const words = area.replace(/[_-]+/g, " ").trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : "";
+}
 
 const SHELL = "font-rounded flex min-h-screen flex-col bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] text-[#1C1733]";
 // The learner-facing item beats keep the calm-stage MECHANICS (no correctness
@@ -50,9 +102,25 @@ const RESPONSE_MODES = [
   { id: "partner", labelKey: "modePartner", emoji: "🤝" },
 ];
 
-export default function AdaptiveBaselinePage() {
+export default function AdaptiveBaselinePage({
+  context = "parent",
+}: { context?: BaselineRunnerContext } = {}) {
   const t = useTranslations("assessmentEcosystem.baseline");
   const tw = useTranslations("learner.waiting");
+  const isLearner = context === "learner";
+  /** Context-aware copy: learner variant when one exists, shared string otherwise. */
+  const c = React.useCallback(
+    (key: string, values?: Record<string, string | number>) =>
+      isLearner && LEARNER_COPY_KEYS.has(key) ? t(`learner.${key}`, values) : t(key, values),
+    [isLearner, t],
+  );
+  const areaLabel = React.useCallback(
+    (area: string | undefined): string | null => {
+      if (!area) return null;
+      return AREA_KEYS.has(area) ? t(`areas.${area}`) : humanizeArea(area);
+    },
+    [t],
+  );
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
@@ -64,8 +132,19 @@ export default function AdaptiveBaselinePage() {
   const [phase, setPhase] = React.useState<
     | "intro" | "assent" | "access" | "loading" | "item" | "exitTicket"
     | "finalizing" | "finalizeError" | "done" | "declined" | "error" | "waiting"
+    // ADR 0014 Decision 5, llm_required: the question maker could not produce
+    // a presentation. A TYPED, RESUMABLE pause — never a silent reviewed-bank
+    // substitution, and never the generic error card, because nothing failed
+    // for the learner and nothing was lost.
+    | "paused"
   >("intro");
   const [busy, setBusy] = React.useState(false);
+  // The action that hit the pause, replayed verbatim by "Try again" (the
+  // server committed nothing, so the identical request is the correct retry).
+  const resumePaused = React.useRef<(() => Promise<void>) | null>(null);
+  // The run ended on the server's early-done signal (two skips in a row) —
+  // the completion screen owes that its own copy.
+  const [earlyDone, setEarlyDone] = React.useState(false);
   const [assentInfo, setAssentInfo] = React.useState(false);
   const [responseMode, setResponseMode] = React.useState<string | null>(null);
   const [readAloud, setReadAloud] = React.useState<"always" | "onRequest" | "off">("onRequest");
@@ -136,6 +215,16 @@ export default function AdaptiveBaselinePage() {
       }
     } else {
       const code = r.status === "error" ? r.error?.code : undefined;
+      // llm_required could not generate the FIRST item: no session row was
+      // created, so retrying start is exactly the right resume. Checked before
+      // the topology classifier so this never reads as "assessment-svc is
+      // down" and hands the child to the legacy local quiz — that would be the
+      // silent bank substitution ADR 0014 forbids, wearing a different hat.
+      if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
+        resumePaused.current = start;
+        setPhase("paused");
+        return;
+      }
       const failure = classifyBaselineStartError(code);
       // ADR 0014 readiness gate (board 1e): the server refused to open a
       // session because a grown-up still owes required input. This is NOT an
@@ -209,6 +298,10 @@ export default function AdaptiveBaselinePage() {
     inRetest.current = data.phase === "supported_retest";
     setAnswered(data.itemsAnswered);
     if (data.done || !data.item) {
+      // "We have what we need at this level" — the server's early-done signal
+      // (two skips in a row) gets its own completion copy; claiming "all done,
+      // we adapted N activities" here would read as if the skips were scored.
+      setEarlyDone(data.earlyDone === true);
       // Exit ticket first (learner voice) — finalize happens when it's done.
       setPhase("exitTicket");
       return;
@@ -227,8 +320,8 @@ export default function AdaptiveBaselinePage() {
     }
   }
 
-  async function commit() {
-    const choiceId = pendingChoice;
+  async function commit(choiceOverride?: string) {
+    const choiceId = choiceOverride ?? pendingChoice;
     if (busy || !item || !sessionId || !choiceId) return;
     setBusy(true);
     const r = await respondAdaptiveBaseline(
@@ -242,6 +335,14 @@ export default function AdaptiveBaselinePage() {
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
+      // The answer WAS accepted; only the NEXT item's generation failed under
+      // llm_required, and the server rolled the whole respond back rather than
+      // substitute a bank item. Replaying the identical request is the resume.
+      if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
+        resumePaused.current = () => commit(choiceId);
+        setPhase("paused");
+        return;
+      }
       setPhase("error");
       return;
     }
@@ -262,10 +363,26 @@ export default function AdaptiveBaselinePage() {
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
+      if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
+        resumePaused.current = skip;
+        setPhase("paused");
+        return;
+      }
       setPhase("error");
       return;
     }
     applyOutcome(r.data, t("toastSkip"));
+  }
+
+  /** "Try again" on the pause card — replays the exact request that paused. */
+  async function retryPaused() {
+    const again = resumePaused.current;
+    if (!again) {
+      setPhase(sessionId ? "item" : "intro");
+      return;
+    }
+    setPhase(sessionId ? "item" : "loading");
+    await again();
   }
 
 
@@ -276,24 +393,24 @@ export default function AdaptiveBaselinePage() {
           <div className="mx-auto grid size-14 place-items-center rounded-full bg-[#F4F1FB] text-primary">
             <Sparkles className="size-7" aria-hidden />
           </div>
-          <p className="mt-5 text-sm font-extrabold uppercase tracking-[0.16em] text-teal-600">{t("introKicker")}</p>
-          <h1 className="mt-2 font-heading text-[32px] font-bold text-[#1C1733]">{t("introTitle", { name })}</h1>
+          <p className="mt-5 text-sm font-extrabold uppercase tracking-[0.16em] text-teal-600">{c("introKicker")}</p>
+          <h1 className="mt-2 font-heading text-[32px] font-bold text-[#1C1733]">{c("introTitle", { name })}</h1>
           <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[#5B5470]">
-            {t("introBody")}
+            {c("introBody")}
           </p>
           <button
             type="button"
             onClick={() => setPhase("assent")}
             className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            {t("introCta", { name })} <ArrowRight className="size-5" aria-hidden />
+            {c("introCta", { name })} <ArrowRight className="size-5" aria-hidden />
           </button>
           <button
             type="button"
             onClick={() => { /* baseline-intro-safe: pre-session exit (intro handoff / start-failed) — no session or answers exist yet, so there is nothing to persist */ router.push("/parent/home"); }}
             className="ml-0 mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline sm:ml-4 sm:inline sm:w-auto"
           >
-            {t("saveLater")}
+            {c("saveLater")}
           </button>
         </div>
       </div>
@@ -334,14 +451,14 @@ export default function AdaptiveBaselinePage() {
           <div className="max-w-[560px] rounded-[28px] bg-white p-9 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
             <h1 className="font-heading text-[30px] font-bold text-[#1C1733]">{t("declinedTitle")}</h1>
             <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-[#5B5470]">
-              {t("declinedBody", { name })}
+              {c("declinedBody", { name })}
             </p>
             <button
               type="button"
               onClick={() => router.push("/parent/home")}
               className="mt-7 rounded-full bg-gradient-primary px-8 py-4 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              {t("backHome")}
+              {c("backHome")}
             </button>
           </div>
         </div>
@@ -471,7 +588,7 @@ export default function AdaptiveBaselinePage() {
         <div className="max-w-[480px] rounded-[24px] bg-white px-8 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
           <h1 className="font-heading text-2xl font-bold">{t("finalizeErrorTitle")}</h1>
           <p className="mt-2 text-[#5B5470]">
-            {t("finalizeErrorBody", { name })}
+            {c("finalizeErrorBody", { name })}
           </p>
           <button
             type="button"
@@ -485,7 +602,7 @@ export default function AdaptiveBaselinePage() {
             onClick={() => router.push("/parent/home")}
             className="mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline"
           >
-            {t("finalizeErrorHome")}
+            {c("finalizeErrorHome")}
           </button>
         </div>
       </div>
@@ -503,7 +620,41 @@ export default function AdaptiveBaselinePage() {
             onClick={() => { /* baseline-intro-safe: pre-session exit (intro handoff / start-failed) — no session or answers exist yet, so there is nothing to persist */ router.push("/parent/home"); }}
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
           >
-            {t("startErrorHome")}
+            {c("startErrorHome")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── llm_required PAUSE (ADR 0014 Decision 5): the question maker could not
+  // produce a presentation, so the server answered a typed 503 and committed
+  // NOTHING — no bank item was quietly served in its place. Resumable by
+  // design: the spot is saved and "Try again" replays the identical request.
+  if (phase === "paused") {
+    return (
+      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[520px] rounded-[28px] bg-white px-9 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <div className="text-5xl" aria-hidden>🔧</div>
+          <h1 className="mt-3 font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-[#1C1733]">
+            {t("pauseTitle")}
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[#5B5470]">
+            {t("pauseBody")}
+          </p>
+          <button
+            type="button"
+            onClick={() => void retryPaused()}
+            className="mt-7 min-h-[52px] rounded-full bg-gradient-primary px-8 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {t("pauseRetry")}
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push("/parent/home")}
+            className="mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline"
+          >
+            {c("pauseExit")}
           </button>
         </div>
       </div>
@@ -594,16 +745,22 @@ export default function AdaptiveBaselinePage() {
     return (
       <div className={cn(SHELL, "place-items-center grid px-6")}>
         <div className="max-w-[520px] rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-          <h1 className="font-heading text-[32px] font-bold">{t("doneTitle")}</h1>
+          {/* Early-done = the learner said "not sure yet" twice in a row and the
+              server stopped ("we have what we need at this level"). Its own
+              copy on purpose: "we adapted N activities" would present a run the
+              learner opted out of as a completed measurement. */}
+          <h1 className="font-heading text-[32px] font-bold">
+            {earlyDone ? t("earlyDoneTitle") : t("doneTitle")}
+          </h1>
           <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-[#5B5470]">
-            {t("doneBody", { count: answered, name })}
+            {earlyDone ? t("earlyDoneBody") : c("doneBody", { count: answered, name })}
           </p>
           <button
             type="button"
             onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)}
             className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple"
           >
-            {t("doneCta")} <ArrowRight className="size-5" aria-hidden />
+            {c("doneCta")} <ArrowRight className="size-5" aria-hidden />
           </button>
         </div>
       </div>

@@ -16,7 +16,23 @@ import { useToast } from "@/components/primitives/Toast";
 import { BrainProfileSummary } from "@/components/brain-clone/BrainProfileSummary";
 import { BrainChangeSummary } from "@/components/brain-clone/BrainChangeSummary";
 import { ProfileVersionTimeline } from "@/components/brain-clone/ProfileVersionTimeline";
+import { BrainCloneStoryDisclosure } from "@/components/brain-clone/BrainCloneStory";
+import {
+  BrainProfileStateLine,
+  formatStateDate,
+} from "@/components/brain-clone/BrainProfileStateLine";
+import {
+  BrainCorrectableField,
+  type BrainCorrectableFieldCopy,
+  type CorrectionSubmission,
+} from "@/components/brain-clone/BrainCorrectableField";
 import { signatureForLearner } from "@/components/brain-clone/brain-visual";
+import {
+  correctionsForField,
+  correctionsUnderReview,
+  getBrainProfileCorrections,
+  submitBrainProfileCorrection,
+} from "@/lib/api/brain-corrections";
 import {
   learnerLabel,
   orderDecisions,
@@ -35,14 +51,6 @@ function ProfileCard({ title, children }: { title: string; children: React.React
       <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{title}</div>
       {children}
     </Card>
-  );
-}
-function Row({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
-  return (
-    <div className="flex justify-between text-[13px]">
-      <span className="text-muted">{k}</span>
-      <span className={accent ? "font-bold text-emerald-500" : "font-bold text-ink"}>{v}</span>
-    </div>
   );
 }
 
@@ -65,6 +73,10 @@ export default function BrainProfileTab() {
   // S3 change feed (BC-04). Until the wire is served this errors — we then render the honest
   // "not available yet" note (deep link only) instead of fabricating change history.
   const changes = useResult(() => api.listBrainProfileChanges(learnerId), [learnerId]);
+  // Parent field-level corrections + the state line's real inputs (revision, the
+  // recorded approval). Served by family-svc; until it is reachable this errors
+  // and the page renders read-only rows — never a fabricated empty review queue.
+  const corrections = useResult(() => getBrainProfileCorrections(learnerId), [learnerId]);
   const [ackedIds, setAckedIds] = React.useState<Record<string, string>>({});
   const [ackPendingId, setAckPendingId] = React.useState<string | null>(null);
   const [regenOpen, setRegenOpen] = React.useState(false);
@@ -126,8 +138,70 @@ export default function BrainProfileTab() {
     readiness.data?.status ??
     (b.status === "approved" ? "approved" : b.status === "pending_review" ? "review_required" : "ready_to_build");
   const hasIep = readiness.data?.sources.some((s) => s.type === "iep_document" && s.status === "complete") ?? false;
-  const topInsights = orderDecisions(profileToDecisions(b, { hasIep })).filter(
+  const allDecisions = profileToDecisions(b, { hasIep });
+  const topInsights = orderDecisions(allDecisions).filter(
     (d) => !d.provenance.needsMoreEvidence,
+  );
+  // Inference labeling reuses the SAME provenance the insight chips use — a field
+  // is labeled "AIVO inference" only when the decision behind it has no human or
+  // observed source. Fields with no decision on file are never labeled either way.
+  const isInference = (decisionId: string) =>
+    allDecisions.find((d) => d.id === decisionId)?.provenance.isInference ?? false;
+
+  /* ── Parent corrections (design: "1 correction under review") ──────────────
+     Corrections are review requests: they render on their field, sourced and
+     pending, and never replace the value lessons actually use. */
+  const correctionRows = corrections.data?.corrections ?? [];
+  const pendingCorrections = correctionsUnderReview(correctionRows);
+  // The write path is offered only when the read was actually served.
+  const correctionsServed = corrections.status === "success";
+  const approvedAt = corrections.data?.approval?.approvedAt ?? "";
+  const stateRevision = corrections.data?.profile?.revision ?? cloneState.data?.version;
+
+  const submitCorrection = async (input: CorrectionSubmission) => {
+    const res = await submitBrainProfileCorrection(learnerId, input);
+    if (res.status === "success") {
+      toast(t("correction.sent"), { tone: "success" });
+      corrections.reload();
+      return true;
+    }
+    return false;
+  };
+
+  const correctionCopy: Partial<BrainCorrectableFieldCopy> = {
+    suggest: t("correction.suggest"),
+    cancel: t("correction.cancel"),
+    submit: t("correction.submit"),
+    submitting: t("correction.submitting"),
+    valueLabel: t("correction.valueLabel"),
+    valuePlaceholder: t("correction.valuePlaceholder"),
+    noteLabel: t("correction.noteLabel"),
+    notePlaceholder: t("correction.notePlaceholder"),
+    yoursUnderReview: t("correction.yoursUnderReview"),
+    teamUnderReview: t("correction.teamUnderReview"),
+    reviewExplainer: t("correction.reviewExplainer", { name }),
+    required: t("correction.required"),
+    error: t("correction.error"),
+  };
+
+  /** One correctable profile row, wired to the real corrections feed. */
+  const field = (
+    fieldPath: string,
+    fieldLabel: string,
+    value: string,
+    opts: { inference?: boolean; valueContent?: React.ReactNode; valueClassName?: string } = {},
+  ) => (
+    <BrainCorrectableField
+      fieldPath={fieldPath}
+      label={fieldLabel}
+      value={value}
+      isInference={opts.inference}
+      valueContent={opts.valueContent}
+      valueClassName={opts.valueClassName}
+      corrections={correctionsForField(correctionRows, fieldPath)}
+      onSubmit={correctionsServed ? submitCorrection : undefined}
+      copy={correctionCopy}
+    />
   );
 
   // S3 rows with optimistic acks applied (rolled back on API failure).
@@ -152,6 +226,32 @@ export default function BrainProfileTab() {
 
   return (
     <div className="space-y-4">
+      {/* Parent-lens state line (design): "Approved · revision 4 · approved by you
+          Jul 12 · 1 correction under review". Each segment renders only when the
+          store actually recorded it. */}
+      <BrainProfileStateLine
+        status={cloneStatus}
+        revision={stateRevision}
+        approval={
+          corrections.data?.approval
+            ? {
+                approvedByYou: corrections.data.approval.approvedByYou,
+                approvedAt: corrections.data.approval.approvedAt,
+              }
+            : null
+        }
+        correctionsUnderReview={pendingCorrections.length}
+        copy={{
+          approved: t("state.approved"),
+          awaitingReview: t("state.awaitingReview"),
+          inProgress: t("state.inProgress"),
+          revision: t("state.revision", { n: stateRevision ?? 0 }),
+          approvedByYou: t("state.approvedByYou", { date: formatStateDate(approvedAt) }),
+          approvedOn: t("state.approvedOn", { date: formatStateDate(approvedAt) }),
+          corrections: t("state.corrections", { n: pendingCorrections.length }),
+        }}
+      />
+
       {/* RE1 — Learning Brain summary embed (design handoff; sits above the existing cards) */}
       <BrainProfileSummary
         learnerFirstName={name}
@@ -162,6 +262,17 @@ export default function BrainProfileTab() {
         topInsights={topInsights}
         onSeeAll={() => router.push(`/parent/learners/${learnerId}/brain-clone-watch`)}
         onReplay={() => router.push(`/parent/learners/${learnerId}/brain-clone-watch`)}
+      />
+
+      {/* The 39s parent trust film, opt-in and collapsed, right under "Review {name}'s Brain".
+          It explains how the profile is built; the summary above it reports what it says. Real
+          numbers only — the revision travels only once the parent has actually approved one. */}
+      <BrainCloneStoryDisclosure
+        learnerFirstName={name}
+        conclusionCount={topInsights.length}
+        revision={
+          cloneStatus === "approved" || cloneStatus === "amended" ? stateRevision : undefined
+        }
       />
 
       {/* S3 — profile changes + acknowledgement (renders only from a real served feed; a deep link
@@ -218,46 +329,92 @@ export default function BrainProfileTab() {
       <div className="font-heading text-[15px] font-bold text-ink">{t("learningProfile")}</div>
       <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
         <ProfileCard title={t("sensory")}>
-          <Row k={t("pattern")} v={b.sensory.pattern} />
-          <div className="mb-1.5 mt-1.5 text-[13px] text-muted">{t("sensitivities")}</div>
-          <div className="flex flex-wrap gap-1.5">
-            {b.sensory.sensitivities.map((s) => (
-              <span key={s} className="rounded-md bg-[#F4EFE6] px-2 py-1 text-[11px] font-extrabold text-muted-strong">{s}</span>
-            ))}
+          <div className="flex flex-col gap-2">
+            {field("sensory.pattern", t("pattern"), b.sensory.pattern, {
+              inference: isInference("sensory_profile"),
+            })}
+            {field("sensory.sensitivities", t("sensitivities"), b.sensory.sensitivities.join(", "), {
+              inference: isInference("sensory_profile"),
+              valueContent: (
+                <div className="flex flex-wrap gap-1.5">
+                  {b.sensory.sensitivities.map((s) => (
+                    <span key={s} className="rounded-md bg-[#F4EFE6] px-2 py-1 text-[11px] font-extrabold text-muted-strong">{s}</span>
+                  ))}
+                </div>
+              ),
+            })}
           </div>
         </ProfileCard>
         <ProfileCard title={t("attention")}>
-          <div className="flex flex-col gap-1.5">
-            <Row k={t("focusWindow")} v={t("minutes", { count: b.attention.focusWindowMin })} />
-            <Row k={t("breaks")} v={b.attention.breakStyle} />
-            <Row k={t("movementHelps")} v={t("yes")} accent={b.attention.movementHelps} />
+          <div className="flex flex-col gap-2">
+            {field("attention.focusWindowMin", t("focusWindow"), t("minutes", { count: b.attention.focusWindowMin }), {
+              inference: isInference("attention_pacing"),
+            })}
+            {field("attention.breakStyle", t("breaks"), b.attention.breakStyle, {
+              inference: isInference("attention_pacing"),
+            })}
+            {field(
+              "attention.movementHelps",
+              t("movementHelps"),
+              b.attention.movementHelps ? t("yes") : t("no"),
+              {
+                inference: isInference("attention_pacing"),
+                valueClassName: b.attention.movementHelps ? "font-bold text-emerald-500" : "font-bold text-ink",
+              },
+            )}
           </div>
         </ProfileCard>
         <ProfileCard title={t("comfort")}>
-          <div className="flex flex-col gap-1.5">
-            <Row k={t("reading")} v={tm(b.comfort.reading)} />
-            <Row k={t("math")} v={tm(b.comfort.math)} />
+          <div className="flex flex-col gap-2">
+            {field("comfort.reading", t("reading"), tm(b.comfort.reading), {
+              inference: isInference("start_reading"),
+            })}
+            {field("comfort.math", t("math"), tm(b.comfort.math), {
+              inference: isInference("start_math"),
+            })}
           </div>
         </ProfileCard>
         <ProfileCard title={t("modalities")}>
-          <div className="flex flex-wrap gap-1.5">
-            {b.modalities.map((mod) => (
-              <span key={mod} className="rounded-full bg-primary/10 px-2.5 py-1 text-[11.5px] font-extrabold text-primary-dark">{mod}</span>
-            ))}
-          </div>
+          {field("modalities", t("modalities"), b.modalities.join(", "), {
+            valueContent: (
+              <div className="flex flex-wrap gap-1.5">
+                {b.modalities.map((mod) => (
+                  <span key={mod} className="rounded-full bg-primary/10 px-2.5 py-1 text-[11.5px] font-extrabold text-primary-dark">{mod}</span>
+                ))}
+              </div>
+            ),
+          })}
         </ProfileCard>
         <ProfileCard title={t("supportDefaults")}>
-          <div className="flex flex-col gap-1.5 text-[12.5px] text-ink">
-            {b.supports.map((s) => (
-              <div key={s}>{s} · <b className="text-emerald-500">{t("on")}</b></div>
-            ))}
-          </div>
+          {field("supports", t("supportDefaults"), b.supports.join(", "), {
+            valueContent: (
+              <div className="flex flex-col gap-1.5 text-[12.5px] text-ink">
+                {b.supports.map((s) => (
+                  <div key={s}>{s} · <b className="text-emerald-500">{t("on")}</b></div>
+                ))}
+              </div>
+            ),
+          })}
         </ProfileCard>
         <ProfileCard title={t("motivation")}>
-          <div className="text-[12.5px] text-muted">{t("rewardsHelp")}</div>
-          <div className="mb-2 text-[13px] font-semibold text-ink">{b.motivators.join(" · ")}</div>
-          <div className="text-[12.5px] text-muted">{t("avoid")}</div>
-          <div className="text-[13px] font-semibold text-ink">{t("avoidValue")}</div>
+          <div className="flex flex-col gap-2">
+            <div className="text-[12.5px] text-muted">{t("rewardsHelp")}</div>
+            {field("motivators", t("motivation"), b.motivators.join(", "), {
+              inference: isInference("motivation"),
+              valueContent: (
+                <div className="text-[13px] font-semibold text-ink">{b.motivators.join(" · ")}</div>
+              ),
+            })}
+            <div className="text-[12.5px] text-muted">{t("avoid")}</div>
+            <div className="text-[13px] font-semibold text-ink">{t("avoidValue")}</div>
+          </div>
+        </ProfileCard>
+        {/* The tutor style is the one profile value AIVO infers rather than reads
+            from a person — labeled as such, and correctable like any other row. */}
+        <ProfileCard title={t("tutorStyle")}>
+          {field("tutorPersona", t("tutorStyle"), b.tutorPersona, {
+            inference: isInference("tutor_persona"),
+          })}
         </ProfileCard>
       </div>
 

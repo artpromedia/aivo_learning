@@ -3,12 +3,15 @@
  * Pure: bag in, view model body out. orgKind only changes TERMINOLOGY keys
  * (label substitution), never the composition — one interface, no fork.
  */
-import { ageBetween, isCountable, pctOf, worstState } from "@aivo/admin-contracts";
+import { ageBetween, isCountable, pctOf, worstState, type AdminSourceResult } from "@aivo/admin-contracts";
 import type { DistrictSourceBag } from "./sources/district";
+import type { LessonCertificationRead, ScorecardIdentity } from "./sources/lesson-certification";
 import { CUSTOMER_THRESHOLDS } from "./thresholds";
 import type {
   ActivityView,
   AttentionItemView,
+  CertificationFieldId,
+  ContentCertificationView,
   CustomerAdminDashboardViewModel,
   CustomerAdminScope,
   IntlText,
@@ -436,4 +439,63 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
 /** Age chip for attention rows derived from SOURCE timestamps. */
 export function sourceAge(sourceAsOf: string | undefined, readAt: string): string | undefined {
   return ageBetween(sourceAsOf, readAt);
+}
+
+// ---------------------------------------------------------------------------
+// Content certification (read-only card, design "District" lens)
+// ---------------------------------------------------------------------------
+
+const CERTIFICATION_FIELDS: ReadonlyArray<{ id: CertificationFieldId; pick: (i: ScorecardIdentity) => string | null }> = [
+  { id: "modelPolicy", pick: (i) => i.modelPolicy },
+  { id: "promptFamily", pick: (i) => i.promptFamily },
+  { id: "schema", pick: (i) => i.schema },
+  { id: "evaluator", pick: (i) => i.evaluator },
+];
+
+/**
+ * The sealed-scorecard identity, read-only. Every identifier is whatever the
+ * mounted scorecard actually sealed; a field the scorecard does not carry
+ * renders "not yet certified" rather than a plausible-looking version. The
+ * auto-rollback sentence is always shown because it is the standing rule:
+ * a safety/correctness SLO breach drops the deployment back to authored-only
+ * (learning-svc refuses to serve an llm mode without a valid sealed card).
+ */
+export function buildContentCertificationCard(
+  result: AdminSourceResult<LessonCertificationRead> | undefined,
+): ContentCertificationView | null {
+  if (!result) return null;
+  const data = isCountable(result) ? result.data : null;
+  const identity = data ? data.identity : { modelPolicy: null, promptFamily: null, schema: null, evaluator: null };
+
+  const serveModeLabel: IntlText = !data
+    ? { key: "admin.district.certification.mode.unknown" }
+    : data.serveMode === null
+      ? { key: "admin.district.certification.mode.unrecognized" }
+      : data.killSwitchEngaged && data.serveModeRaw && data.serveModeRaw !== "authored_only"
+        ? { key: "admin.district.certification.mode.killSwitch" }
+        : { key: `admin.district.certification.mode.${data.serveMode}` };
+
+  const certification = data?.certification ?? "not_certified";
+  const reasonLabel: IntlText | null =
+    data && data.reason && certification !== "certified"
+      ? { key: `admin.district.certification.reason.${data.reason}` }
+      : null;
+
+  return {
+    title: { key: "admin.district.certification.title" },
+    serveModeLabel,
+    serveModeRaw: data?.serveMode === null ? (data?.serveModeRaw ?? null) : null,
+    certification,
+    statusLabel: { key: `admin.district.certification.status.${certification}` },
+    fields: CERTIFICATION_FIELDS.map(({ id, pick }) => ({
+      id,
+      label: { key: `admin.district.certification.field.${id}` },
+      value: pick(identity),
+    })),
+    sealedAt: data?.sealedAt ?? null,
+    reasonLabel,
+    rollbackNote: { key: "admin.district.certification.rollback" },
+    state: result.state,
+    ...provenanceOf(result),
+  };
 }

@@ -78,6 +78,19 @@ export interface RenderSafeItem {
   lightReading: boolean;
   /** Present ONLY on supported-retest servings. */
   support?: RenderSafeSupport;
+  /**
+   * Stable AREA KEY for the learner-facing "what is this about" chip
+   * (design `Baseline Warm-up.dc.html`: Counting / Letter sounds / …).
+   *
+   * Derived server-side from the item's real curriculum metadata (see
+   * `areaKeyForItem`) and deliberately NOT the raw `skillId`/`subjectId`: it
+   * is a coarse, non-identifying topic key ("counting", "letter_sounds"),
+   * carries no standard code, no psychometrics and no answer information, and
+   * cannot be used to reconstruct the bank's selection vocabulary. The client
+   * maps it to translated copy — a display STRING is never shipped from here,
+   * so the chip localizes like the rest of the UI.
+   */
+  area?: string;
 }
 
 /** Keys that must NEVER appear on a payload sent to the client. */
@@ -178,6 +191,81 @@ export function bankBaselineItems(snapshot: BankSnapshot): BaselineItem[] {
   return snapshot.items.map((it) => it.baseline);
 }
 
+/**
+ * CCSS math domain / ELA strand → coarse area key. These are the standards'
+ * OWN top-level groupings (the segment between the grade and the standard
+ * number in `ccss-math.K.CC.B.5` / `ccss-ela.1.RF.3`), so the chip says what
+ * the bank actually says — nothing is inferred from the prompt text.
+ */
+const CCSS_MATH_DOMAIN_AREA: Record<string, string> = {
+  CC: "counting",
+  OA: "operations",
+  NBT: "place_value",
+  NF: "fractions",
+  MD: "measurement",
+  G: "shapes",
+  RP: "ratios",
+  NS: "numbers",
+  EE: "expressions",
+  F: "functions",
+  SP: "data",
+};
+const CCSS_ELA_STRAND_AREA: Record<string, string> = {
+  RF: "letter_sounds",
+  RL: "story_reading",
+  RI: "fact_reading",
+  L: "words",
+  W: "writing",
+  SL: "speaking_listening",
+};
+/** Bank `subjectId` → area key, the fallback when no standard is parseable. */
+const SUBJECT_AREA: Record<string, string> = {
+  math: "math",
+  mathematics: "math",
+  ela: "reading",
+  english: "reading",
+  reading: "reading",
+  literacy: "reading",
+  writing: "writing",
+  science: "science",
+  social_studies: "social_studies",
+  "social-studies": "social_studies",
+  speech: "speech",
+  sel: "feelings",
+  life_skills: "life_skills",
+  "life-skills": "life_skills",
+  executive_function: "focus",
+  "executive-function": "focus",
+};
+
+/**
+ * Coarse, non-identifying AREA KEY for an item's learner-facing chip.
+ *
+ * Reads the item's real curriculum metadata in order of specificity:
+ * CCSS math domain / ELA strand → PRE-K foundation subject → NGSS (science)
+ * → bank subject → `"general"`. Never returns the standard code itself.
+ */
+export function areaKeyForItem(item: ScoredBankItem): string {
+  const skillId = (item.baseline.skillId ?? "").trim();
+  const parts = skillId.split(".");
+  const head = (parts[0] ?? "").toLowerCase();
+  if (/^ccss[-_]?math$/.test(head) && parts[2]) {
+    const area = CCSS_MATH_DOMAIN_AREA[parts[2].toUpperCase()];
+    if (area) return area;
+  }
+  if (/^ccss[-_]?ela$/.test(head) && parts[2]) {
+    const area = CCSS_ELA_STRAND_AREA[parts[2].toUpperCase()];
+    if (area) return area;
+  }
+  if (head === "prek" && parts[1]) {
+    const area = SUBJECT_AREA[parts[1].toLowerCase()];
+    if (area) return area;
+  }
+  if (head === "ngss") return "science";
+  const subject = (item.baseline.subjectId ?? "").trim().toLowerCase();
+  return SUBJECT_AREA[subject] ?? "general";
+}
+
 /** Project to render-safe content. No psychometrics, no answer key. */
 export function toRenderSafeItem(item: ScoredBankItem): RenderSafeItem {
   return {
@@ -187,6 +275,7 @@ export function toRenderSafeItem(item: ScoredBankItem): RenderSafeItem {
     surface: item.surface,
     modalities: [...item.baseline.modalities],
     lightReading: item.baseline.lightReading,
+    area: areaKeyForItem(item),
   };
 }
 

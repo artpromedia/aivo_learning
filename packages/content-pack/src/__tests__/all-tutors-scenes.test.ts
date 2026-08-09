@@ -75,6 +75,32 @@ describe("AllTutors scene migration", () => {
     expect(evaluateSceneAnswer(scene, { reachedGoal: true })).toBe("correct");
   });
 
+  it("spot check 6 — Lingua Spanish scenes: word chips are target language, voice is es-ES", () => {
+    const linguaScenes = ALL_TUTORS_SCENES.filter(
+      (s) => s.sceneId === "lingua-first-spanish-words" || s.sceneId === "lingua-count-in-spanish",
+    );
+    expect(linguaScenes).toHaveLength(2);
+    for (const scene of linguaScenes) {
+      // Target-language words are ALWAYS spoken with the target-language
+      // voice, whatever the UI locale is (Lingua locale design).
+      expect(scene.targetVoice, scene.sceneId).toBe("es-ES");
+      // Every word chip is marked target language; the UI copy is not.
+      expect(scene.sources?.map((s) => s.lang), scene.sceneId).toEqual(["es", "es", "es"]);
+      expect((scene as unknown as Record<string, unknown>).lang, scene.sceneId).toBeUndefined();
+    }
+    const words = linguaScenes[0].sources?.map((s) => s.label);
+    expect(words).toEqual(["gato", "sol", "agua"]);
+  });
+
+  it("no other scene claims a target language (UI-locale content stays unmarked)", () => {
+    for (const scene of ALL_TUTORS_SCENES.filter((s) => s.tutor !== "lingua")) {
+      expect(scene.targetVoice, scene.sceneId).toBeUndefined();
+      for (const source of scene.sources ?? []) {
+        expect(source.lang, `${scene.sceneId}/${source.label}`).toBeUndefined();
+      }
+    }
+  });
+
   it("every manipulate scene has coherent sources/zones for play", () => {
     for (const scene of ALL_TUTORS_SCENES.filter((s) => s.primitive === "manipulate")) {
       expect(expandedSources(scene).length, scene.sceneId).toBeGreaterThan(0);

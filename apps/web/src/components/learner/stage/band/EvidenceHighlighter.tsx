@@ -3,8 +3,10 @@
 /**
  * EvidenceHighlighter — the flagship `evidence` band interface: a claim
  * card plus sentences; the learner highlights the one that is DIRECT
- * evidence and confirms. Wrong picks stay visible (work on the board)
- * with the design's background-vs-evidence nudge; nothing turns red.
+ * evidence and confirms. Wrong picks stay visible but dimmed (work on the
+ * board) with the design's background-vs-evidence nudge; nothing turns
+ * red. Miss #1 auto-reveals the scene's nudge, miss #2 opens
+ * solve-together — both land on the host's support rail.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -12,6 +14,7 @@ import type { SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
+import type { SupportLadder } from "./useSupportLadder";
 
 export interface EvidenceHighlighterProps {
   scene: SceneSpec;
@@ -22,30 +25,36 @@ export interface EvidenceHighlighterProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+  ladder: SupportLadder;
 }
 
-export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, onSubmit }: EvidenceHighlighterProps) {
+export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, ladder }: EvidenceHighlighterProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const activity = scene.bandActivity?.kind === "evidence" ? scene.bandActivity : null;
   const claim = activity?.claim ?? "";
   const sentences = activity?.sentences ?? [];
 
   const [selected, setSelected] = React.useState(-1);
-  const [hintsUsed, setHintsUsed] = React.useState(0);
+  const [tried, setTried] = React.useState<number[]>([]);
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
-  const submittedRef = React.useRef(false);
+  const locked = ladder.resolved || awaitingNext;
 
   const confirm = () => {
-    if (selected < 0 || awaitingNext || submittedRef.current) return;
-    submittedRef.current = true;
-    onSubmit({ sceneResponse: { value: selected } }, { hintsUsed });
+    if (selected < 0 || locked) return;
+    const wrongMessage = scene.oops ?? t("missEvidence");
+    if (ladder.landed({ value: selected }, { wrongMessage })) {
+      setStatus(scene.win ?? status);
+      return;
+    }
+    // The sentence they tried stays on the board, dimmed — never removed,
+    // never red: ruling one out IS the reading skill.
+    setTried((prev) => (prev.includes(selected) ? prev : [...prev, selected]));
+    setStatus(wrongMessage);
   };
 
   const nudge = () => {
-    if (scene.nudge) setStatus(scene.nudge);
-    setHintsUsed((h) => h + 1);
-    sound.cue("tap");
+    if (locked) return;
+    ladder.stuck();
   };
 
   return (
@@ -59,13 +68,14 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, onSubmi
       <div role="radiogroup" aria-label={t("tapSentence")} className="flex flex-col gap-2">
         {sentences.map((sentence, i) => {
           const isSelected = selected === i;
+          const isTried = tried.includes(i);
           return (
             <button
               key={i}
               type="button"
               role="radio"
               aria-checked={isSelected}
-              disabled={awaitingNext}
+              disabled={locked}
               onClick={() => {
                 setSelected(i);
                 sound.cue("pick");
@@ -74,6 +84,7 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, onSubmi
                 "min-h-[44px] rounded-[14px] border-2 px-3.5 py-2.5 text-left text-[15.5px] font-bold leading-relaxed text-slate-700 transition",
                 FOCUS_RING,
                 isSelected ? "shadow-sm" : "border-slate-100 hover:bg-slate-50",
+                isTried && !isSelected && "opacity-50",
               )}
               style={isSelected ? { borderColor: tutor.color, background: tutor.tint, ...ringStyle(tutor.color) } : ringStyle(tutor.color)}
             >
@@ -92,7 +103,7 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, onSubmi
         </button>
         <button
           type="button"
-          disabled={selected < 0 || awaitingNext}
+          disabled={selected < 0 || locked}
           onClick={confirm}
           className={cn("h-12 rounded-pill px-6 font-heading text-[16px] font-semibold text-white disabled:opacity-50", FOCUS_RING)}
           style={{ background: tutor.color, ...ringStyle(tutor.color) }}

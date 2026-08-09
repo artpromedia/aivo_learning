@@ -88,6 +88,16 @@ export const SCENE_PRIMITIVE_TO_STEP_KIND: Record<ScenePrimitive, string> = {
   code: "order",
 };
 
+/**
+ * BCP-47 language tag ("es", "es-ES", "ar", "zh-Hant"). Shape-checked only:
+ * the tag registry is not vendored into the content contract, so the schema
+ * rejects obvious junk and leaves resolution to the platform voice/locale
+ * layer.
+ */
+const bcp47Schema = z
+  .string()
+  .regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, "must be a BCP-47 language tag (e.g. \"es\", \"es-ES\")");
+
 /** Generator-style manipulative group (SPECS §2 hero dialect). */
 export const sceneManipulativeGroupSchema = z
   .object({
@@ -111,6 +121,16 @@ export const sceneSourceSchema = z
     text: z.boolean().optional(),
     /** Pre-placed into this zone index at scene start (Make-10 style). */
     prePlaced: z.number().int().min(0).optional(),
+    /**
+     * BCP-47 tag when this item is TARGET-LANGUAGE content (Lingua: the
+     * Spanish word chips). Per-source, not per-scene: the Lingua locale
+     * design marks the word chips `lang="es"` while the zone labels and the
+     * surrounding UI stay in the learner's UI locale. The Stage renders the
+     * chip with this `lang` attribute and speaks it with the scene's
+     * `targetVoice` — target-language words keep their own script and their
+     * own voice whatever the UI locale is.
+     */
+    lang: bcp47Schema.optional(),
   })
   .strict();
 export type SceneSource = z.infer<typeof sceneSourceSchema>;
@@ -328,6 +348,16 @@ export const sceneSpecSchema = z
     primitive: z.enum(SCENE_PRIMITIVES),
     /** Manipulate layout variant (AllTutors: ring | bin | tile). */
     variant: z.enum(["ring", "bin", "tile"]).optional(),
+    /**
+     * Voice locale for this scene's target-language content — a
+     * region-qualified BCP-47 tag ("es-ES"), because voice selection wants a
+     * region where markup only wants the language. Every source carrying
+     * `lang` is spoken with THIS voice, never the UI-locale voice (Lingua
+     * locale design: "target-language words are always spoken with the
+     * target-language voice"). Absent = nothing on this scene is
+     * target-language.
+     */
+    targetVoice: bcp47Schema.optional(),
 
     // ---- copy block (design-approved child-facing language) ----
     prompt: z.string().min(1),

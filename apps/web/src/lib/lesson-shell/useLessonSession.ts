@@ -127,7 +127,7 @@ export interface LessonSessionActions {
   next: () => void;
   stuck: () => Promise<void>;
   anotherWay: () => Promise<void>;
-  readAloud: (text: string) => void;
+  readAloud: (text: string, opts?: { lang?: string }) => void;
   startBreak: () => Promise<void>;
   endBreak: () => Promise<void>;
   exitAndSave: () => Promise<void>;
@@ -183,7 +183,8 @@ export function useLessonSession(options: {
   tutorSlug: string;
   mode?: "lesson" | "homework";
   enabled?: boolean;
-  speak?: (text: string) => void;
+  /** `opts.lang` forces a voice locale (target-language words keep their own voice). */
+  speak?: (text: string, opts?: { lang?: string }) => void;
   /** Playback surface for explainer engagement events (default "web"). */
   explainerSurface?: "web" | "phone" | "tablet" | "pad";
   /**
@@ -532,8 +533,8 @@ export function useLessonSession(options: {
   }, [sessionId, step]);
 
   const readAloud = React.useCallback(
-    (text: string) => {
-      speak?.(text);
+    (text: string, opts?: { lang?: string }) => {
+      speak?.(text, opts);
       if (sessionId) {
         void sendLessonShellEventDurable(sessionId, {
           eventType: "read_aloud_requested",

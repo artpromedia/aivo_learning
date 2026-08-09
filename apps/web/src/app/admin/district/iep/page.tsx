@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
+import type { DistrictSettings } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
@@ -44,6 +46,22 @@ const TONE: Record<string, string> = {
 };
 
 /**
+ * Per-learner drill-down gate (design §7 — off by default for District),
+ * resolved exactly as the district roster does
+ * (app/admin/district/learners/page.tsx): the `perLearnerDrilldown` boolean in
+ * the district feature-override row. Absent, loading or unreadable all fail
+ * CLOSED — the compliance rows still render, the per-learner deep link does
+ * not.
+ */
+const PER_LEARNER_DRILLDOWN_KEY = "perLearnerDrilldown";
+function perLearnerDrilldownEnabled(d: DistrictSettings): boolean {
+  const f = d.features.find((x) => x.key === PER_LEARNER_DRILLDOWN_KEY);
+  if (f) return f.enabled;
+  const raw = d.featureOverrides?.[PER_LEARNER_DRILLDOWN_KEY];
+  return raw === true || raw === "true";
+}
+
+/**
  * District IEP & Compliance — real, tenant-scoped compliance counts
  * (GET /api/district/iep/summary) over a learners-with-IEPs roster
  * (GET /api/district/iep/learners), sorted by review date so the most
@@ -57,6 +75,11 @@ export default function DistrictIepPage() {
   const sum = useResult(() => api.getDistrictIepSummary(), []);
   const lrn = useResult(() => api.getDistrictIepLearners(), []);
   const ev = useResult(() => api.getDistrictIepEvaluations(), []);
+  // Tenant privacy setting — links render only once drill-down is KNOWN on.
+  const settingsRes = useResult(() => api.getDistrictSettings(), []);
+  const drilldown =
+    settingsRes.status === "success" && !!settingsRes.data && perLearnerDrilldownEnabled(settingsRes.data);
+  const settingsPending = settingsRes.status === "loading";
 
   const s = sum.status === "success" ? sum.data : undefined;
   const learners = lrn.status === "success" ? lrn.data?.iepLearners ?? [] : [];
@@ -81,6 +104,22 @@ export default function DistrictIepPage() {
     <div>
       <h1 className="font-heading text-[28px] font-bold text-ink">{t("iepTitle")}</h1>
       <p className="mb-5 text-sm text-muted-faint">{t("iepSub")}</p>
+
+      {/* Honest drill-down notice — compliance rows stay, per-learner links are closed. */}
+      {!settingsPending && !drilldown && (
+        <div className="mb-4 flex items-start gap-2.5 rounded-[14px] border border-default bg-surface px-4 py-3">
+          <Lock className="mt-0.5 size-4 shrink-0 text-muted-faint" aria-hidden />
+          <p className="text-[13px] text-muted-strong">
+            {t("drilldownOffNote")}{" "}
+            <Link
+              href="/admin/district/settings"
+              className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {t("drilldownOpenSettings")}
+            </Link>
+          </p>
+        </div>
+      )}
 
       {/* compliance summary tiles */}
       {sum.status === "loading" && <Loading label={tc("states.loading")} />}
@@ -140,12 +179,7 @@ export default function DistrictIepPage() {
                 const rs = reviewStatus(row.reviewDate);
                 return (
                   <div key={row.iepId} className={cn(COLS, "items-center border-b border-subtle py-3 last:border-0")}>
-                    <Link
-                      href={`/admin/district/learners/${row.learnerId}`}
-                      className="truncate text-[13.5px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      {row.learnerName}
-                    </Link>
+                    <LearnerName id={row.learnerId} name={row.learnerName} drilldown={drilldown} />
                     <span className="text-[13px] text-muted-strong">{row.gradeLevel ?? "—"}</span>
                     <span className="text-[13px] text-muted-strong">{titleCase(row.status)}</span>
                     <span className="truncate text-[13px] text-muted-strong">{titleCase(row.disabilityCategory)}</span>
@@ -199,12 +233,7 @@ export default function DistrictIepPage() {
               </div>
               {evals.map((row) => (
                 <div key={row.id} className={cn(EVAL_COLS, "items-center border-b border-subtle py-3 last:border-0")}>
-                  <Link
-                    href={`/admin/district/learners/${row.learnerId}`}
-                    className="truncate text-[13.5px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    {row.learnerName}
-                  </Link>
+                  <LearnerName id={row.learnerId} name={row.learnerName} drilldown={drilldown} />
                   <span className="text-[13px] text-muted-strong">{row.gradeLevel ?? "—"}</span>
                   <span className="text-[13px] text-muted-strong">{titleCase(row.status)}</span>
                   <span className="text-[13px] text-muted-strong">{fmtDate(row.submittedAt ?? row.createdAt)}</span>
@@ -214,5 +243,22 @@ export default function DistrictIepPage() {
           ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * Learner name cell. The row itself is unchanged when drill-down is off — the
+ * compliance list is aggregate work either way — only the per-learner deep
+ * link is withheld.
+ */
+function LearnerName({ id, name, drilldown }: { id: string; name: string; drilldown: boolean }) {
+  if (!drilldown) return <span className="truncate text-[13.5px] font-extrabold text-ink">{name}</span>;
+  return (
+    <Link
+      href={`/admin/district/learners/${id}`}
+      className="truncate text-[13.5px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      {name}
+    </Link>
   );
 }

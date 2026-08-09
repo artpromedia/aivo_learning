@@ -1825,3 +1825,61 @@ export const reassignCaseloadSchema = {
     422: errorResponse,
   },
 } as const;
+
+/**
+ * Parent field-level corrections on the learning-brain profile (parent lens).
+ * A correction is an append-only review request — the response carries the
+ * derived "under_review" | "applied" status, never a mutated profile.
+ */
+export const getLearnersByLearnerIdBrainCorrectionsSchema = {
+  tags: ["Family"],
+  operationId: "getLearnersByLearnerIdBrainCorrections",
+  summary: "GET /api/family/learners/:learnerId/brain/corrections",
+  params: learnerIdParam,
+  response: {
+    200: {
+      type: "object",
+      required: ["learnerId", "corrections"],
+      additionalProperties: true,
+      properties: {
+        learnerId: { type: "string" },
+        profile: { ...passthroughObject, nullable: true },
+        approval: { ...passthroughObject, nullable: true },
+        corrections: passthroughArray,
+      },
+    },
+    403: errorResponse,
+  },
+} as const;
+
+export const postLearnersByLearnerIdBrainCorrectionsSchema = {
+  tags: ["Family"],
+  operationId: "postLearnersByLearnerIdBrainCorrections",
+  summary: "POST /api/family/learners/:learnerId/brain/corrections",
+  params: learnerIdParam,
+  body: {
+    type: "object",
+    required: ["fieldPath", "correctedValue"],
+    additionalProperties: true,
+    properties: {
+      fieldPath: { type: "string", maxLength: 128 },
+      correctedValue: { type: "string", minLength: 1, maxLength: 500 },
+      originalValue: { type: "string", maxLength: 500 },
+      note: { type: "string", maxLength: 2000 },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["submitted", "correction"],
+      additionalProperties: true,
+      properties: {
+        submitted: { type: "boolean" },
+        correction: passthroughObject,
+      },
+    },
+    400: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;

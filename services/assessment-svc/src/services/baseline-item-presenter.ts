@@ -244,6 +244,10 @@ function bankSurfacePayload(renderItem: RenderSafeItem): Record<string, unknown>
     surface: renderItem.surface,
     modalities: [...renderItem.modalities],
     lightReading: renderItem.lightReading,
+    // Coarse curriculum area key for the learner-facing chip. Frozen with the
+    // rest of the presentation so the served payload and the provenance row
+    // describe the same thing.
+    ...(renderItem.area ? { area: renderItem.area } : {}),
     ...(renderItem.support ? { support: renderItem.support } : {}),
   };
   assertRenderSafe(payload);
@@ -590,6 +594,9 @@ export async function prepareItemServing(db: any, input: PrepareServingInput): P
     surface: renderItem.surface,
     modalities: [...renderItem.modalities],
     lightReading: renderItem.lightReading,
+    // Area is BLUEPRINT metadata, not generated copy — the LLM individualizes
+    // presentation, it does not get to relabel what the item measures.
+    ...(renderItem.area ? { area: renderItem.area } : {}),
     ...(renderItem.support ? { support: renderItem.support } : {}),
   };
   assertRenderSafe(payload);

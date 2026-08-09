@@ -40,7 +40,8 @@ export interface StepActivityProps {
   onHearModel?: () => void;
   /** Manipulate steps: full sound controls + TTS for the Stage. */
   soundCue?: (name: "pick" | "snap" | "tap" | "tick" | "soft" | "chime" | "win") => void;
-  speak?: (text: string) => void;
+  /** `opts.lang` forces a voice locale (Stage target-language words). */
+  speak?: (text: string, opts?: { lang?: string }) => void;
   /** LearnerEvent stream sink (Session 4). */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
@@ -177,6 +178,7 @@ export function StepActivity({
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
             onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+            onLearnerEvent={onLearnerEvent}
           />
         );
       }

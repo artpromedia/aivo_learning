@@ -3,8 +3,10 @@
 /**
  * FunctionGrapher — the flagship `funcgraph` band interface (9–12 studio
  * register: quiet, no bob, subdued). Two starred points; slope/intercept
- * steppers redraw y = mx + b live; "Check" submits {m, b}. Deterministic
- * against the scene `values` answer.
+ * steppers redraw y = mx + b live; "Check" submits {m, b} through the
+ * shared support ladder, judged deterministically against the scene
+ * `values` answer. Miss #1 auto-reveals the nudge, miss #2 opens
+ * solve-together on the host's support rail.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -12,6 +14,7 @@ import type { SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
+import type { SupportLadder } from "./useSupportLadder";
 
 export interface FunctionGrapherProps {
   scene: SceneSpec;
@@ -22,42 +25,41 @@ export interface FunctionGrapherProps {
     count: (n: number) => void;
     note: (freq: number) => void;
   };
-  onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
+  ladder: SupportLadder;
 }
 
 const RANGE = 6; // axes run -6..6
 const CELL = 30;
 
-export function FunctionGrapher({ scene, tutor, awaitingNext, sound, onSubmit }: FunctionGrapherProps) {
+export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: FunctionGrapherProps) {
   const t = useTranslations("learner.lesson.stage.band");
   const activity = scene.bandActivity?.kind === "funcgraph" ? scene.bandActivity : null;
   const points = activity?.points ?? [[1, 1], [3, 5]];
 
   const [m, setM] = React.useState(1);
   const [b, setB] = React.useState(0);
-  const [hintsUsed, setHintsUsed] = React.useState(0);
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
-  const submittedRef = React.useRef(false);
+  const locked = ladder.resolved || awaitingNext;
 
   const px = (x: number) => (x + RANGE) * CELL + 20;
   const py = (y: number) => (RANGE - y) * CELL + 20;
   const width = RANGE * 2 * CELL + 40;
 
   const step = (setter: React.Dispatch<React.SetStateAction<number>>, delta: number) => {
-    if (awaitingNext) return;
+    if (locked) return;
     sound.cue("tap");
     setter((v) => Math.max(-9, Math.min(9, v + delta)));
   };
 
   const check = () => {
-    if (awaitingNext || submittedRef.current) return;
-    submittedRef.current = true;
-    onSubmit({ sceneResponse: { values: { m, b } } }, { hintsUsed });
+    if (locked) return;
+    const wrongMessage = scene.oops ?? t("missLine");
+    setStatus(ladder.landed({ values: { m, b } }, { wrongMessage }) ? (scene.win ?? status) : wrongMessage);
   };
 
   const nudge = () => {
-    if (scene.nudge) setStatus(scene.nudge);
-    setHintsUsed((h) => h + 1);
+    if (locked) return;
+    ladder.stuck();
   };
 
   const equation = `y = ${m}x ${b < 0 ? "−" : "+"} ${Math.abs(b)}`;
@@ -113,7 +115,7 @@ export function FunctionGrapher({ scene, tutor, awaitingNext, sound, onSubmit }:
         </button>
         <button
           type="button"
-          disabled={awaitingNext}
+          disabled={locked}
           onClick={check}
           className={cn("h-12 rounded-pill px-6 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
           style={{ background: tutor.color, ...ringStyle(tutor.color) }}
