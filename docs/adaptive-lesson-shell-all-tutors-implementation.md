@@ -61,6 +61,30 @@ Branch: `claude/prompt-design-implementation-0cgeey`.
 - Golden-run harness extended to answer scene-backed steps through the
   scene answer rule (placement/echo/goal).
 
+### Also implemented (second wave)
+
+- Web offline continuity: durable shell-event outbox (idempotent on
+  `sessionId+clientEventId`, FIFO drain on reconnect), offline banner with
+  prototype copy, completion auto-retry on reconnect.
+- Deterministic chat routes server-side: homework answer-seeking guardrail
+  (references the step's authored hint, never the answer) and the crisis
+  safety route (model bypassed; guardrail-review + audit machinery
+  notified) — pinned by a 30-test suite.
+- `/learner/baseline` learner-context warm-up entry (reusing the adaptive
+  runner); gate CTA rerouted.
+- Completion overlay meter label + confidence line + story chips; shelf
+  promise lines + Homework help entry card; stage wrong-drop coach toast +
+  auto-hint; roadmap plan copy aligned.
+- District per-learner drill-down default-OFF as a tenant privacy setting,
+  enforced in the console UI **and** at the identity-svc learner-detail
+  route (fail closed).
+- Stage renderers consume the new scene payloads (code grid geometry, pad
+  voices, reduced choice subsets) with jsdom suites.
+- Mobile parity: switchScan flag → scanner, offline banner, completion
+  confidence line, native stage_* event emission, speak "Hear it first" +
+  honest typed fallback, Pad AAC quick-words strip, phone bottom support
+  bar + more-sheet.
+
 ## Known follow-ups (design features not yet fully implemented)
 
 Tracked from the gap analysis; none are silently claimed as done:
@@ -73,7 +97,14 @@ Tracked from the gap analysis; none are silently claimed as done:
   therapist goal-aligned gentle roll-up.
 - Phone/Pad: in-lesson chat sheet/panel, Pad live rail (Today's plan / Key
   words / brain line), full switch-scan coverage of every actionable
-  control, native ink canvas (currently a fallback card).
-- Band Activities 6–12 and Lingua locale/RTL demo parity beyond the seeded
-  band scenes; Brain Clone Story film surface.
+  control, native ink canvas (currently a fallback card), viewport-pinned
+  phone support bar (scroll container lives outside the lesson surface).
+- Baseline runner comps polish: typed `llm_required` pause card, item
+  provenance chips, two-skips-in-a-row early stop, learner-voice copy for
+  runner-owned intro/done beats.
+- Band Activities 6–12 renderer ladder (auto-hint/solve-together inside
+  the band interfaces); Lingua lesson-script locale payload + RTL
+  mirroring + target-language voice; Brain Clone Story film surface.
 - Cross-locale copy refresh for the new gate-state strings (Crowdin).
+- District deep links from IEP/interventions pages land on the honest
+  "drill-down is off" screen; their link chrome could hide when disabled.

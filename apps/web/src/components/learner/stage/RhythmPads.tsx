@@ -2,8 +2,9 @@
 
 /**
  * RhythmPads — the AllTutors rhythm primitive: "Hear the beat" plays the
- * scene's echo pattern (pads light in order at the beat step; SPECS §4
- * pad voices), then the learner echoes it back. A wrong-order tap gets
+ * scene's echo pattern (pads light in order at the beat step; voices from
+ * scene.pads when authored, SPECS §4 fallback set otherwise), then the
+ * learner echoes it back. A wrong-order tap gets
  * the gentle wiggle + the scene's oops copy, the pattern replays, and
  * the echo resets — never a red X. Sound off stays fully playable: the
  * lights carry the beat.
@@ -28,7 +29,15 @@ export interface RhythmPadsProps {
   onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
 }
 
-const PADS = [
+/** A resolved pad voice: face, learner-visible name, tone frequency. */
+interface PadVoice {
+  emoji: string;
+  label: string;
+  freq: number;
+}
+
+/** Fallback voices for scenes without `pads` (labels are i18n keys). */
+const FALLBACK_PADS = [
   { emoji: "🥁", key: "padDrum" },
   { emoji: "👏", key: "padClap" },
   { emoji: "🔔", key: "padBell" },
@@ -39,6 +48,20 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
   const pattern = React.useMemo(
     () => (scene.answer.kind === "echo" ? scene.answer.pattern : []),
     [scene.answer],
+  );
+  // Pad voices from the scene when authored (design: drum 180 / clap 420 /
+  // bell 880), else the STAGE_PAD_FREQS fallback set. Sound-off mode stays
+  // fully playable either way — the lights carry the beat.
+  const voices: PadVoice[] = React.useMemo(
+    () =>
+      scene.pads?.length
+        ? scene.pads.map((pad) => ({ emoji: pad.emoji, label: pad.label, freq: pad.freq }))
+        : FALLBACK_PADS.map((pad, i) => ({
+            emoji: pad.emoji,
+            label: t(pad.key),
+            freq: STAGE_PAD_FREQS[i % STAGE_PAD_FREQS.length],
+          })),
+    [scene.pads, t],
   );
 
   const [lit, setLit] = React.useState(-1);
@@ -63,7 +86,7 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
       timersRef.current.push(
         window.setTimeout(() => {
           setLit(pad);
-          sound.note(STAGE_PAD_FREQS[pad % STAGE_PAD_FREQS.length]);
+          sound.note(voices[pad % voices.length].freq);
           timersRef.current.push(window.setTimeout(() => setLit(-1), STAGE_MOTION.beatStepMs - 120));
           if (i === pattern.length - 1) {
             timersRef.current.push(
@@ -76,11 +99,11 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
         }, STAGE_MOTION.beatStepMs * i),
       );
     });
-  }, [pattern, playing, sound, t]);
+  }, [pattern, playing, sound, t, voices]);
 
   const tapPad = (pad: number) => {
     if (awaitingNext || playing || submittedRef.current) return;
-    sound.note(STAGE_PAD_FREQS[pad % STAGE_PAD_FREQS.length]);
+    sound.note(voices[pad % voices.length].freq);
     setLit(pad);
     window.setTimeout(() => setLit(-1), 180);
     const position = echoed.length;
@@ -115,17 +138,17 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
       <div className="mb-4 flex items-center justify-center gap-2" aria-hidden>
         {pattern.map((pad, i) => (
           <span key={i} className="grid size-9 place-items-center rounded-full text-[16px]" style={{ background: i < echoed.length ? "rgba(255,255,255,.9)" : "rgba(255,255,255,.15)" }}>
-            {i < echoed.length ? PADS[pad].emoji : "·"}
+            {i < echoed.length ? voices[pad % voices.length].emoji : "·"}
           </span>
         ))}
       </div>
       <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-        {PADS.map((pad, i) => (
+        {voices.map((pad, i) => (
           <button
-            key={pad.key}
+            key={`${i}-${pad.label}`}
             type="button"
             disabled={awaitingNext || playing}
-            aria-label={t("a11yPad", { name: t(pad.key) })}
+            aria-label={t("a11yPad", { name: pad.label })}
             onClick={() => tapPad(i)}
             className={cn(
               "flex size-24 flex-col items-center justify-center gap-1 rounded-[22px] border-2 text-[34px] transition active:scale-95",
@@ -140,7 +163,7 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit }: Rhyt
             }}
           >
             <span aria-hidden>{pad.emoji}</span>
-            <span className="text-[11.5px] font-extrabold text-white/85">{t(pad.key)}</span>
+            <span className="text-[11.5px] font-extrabold text-white/85">{pad.label}</span>
           </button>
         ))}
       </div>

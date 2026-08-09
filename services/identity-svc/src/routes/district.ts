@@ -41,7 +41,7 @@ import {
 import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
 import { aggregateMastery, MASTERY_WINDOW_DAYS } from "../lib/mastery.js";
 import { parseLogoDataUrl } from "../lib/branding-validation.js";
-import { buildDistrictSettings } from "../lib/district-settings.js";
+import { buildDistrictSettings, isPerLearnerDrilldownEnabled } from "../lib/district-settings.js";
 import { evaluateBrandPalette } from "@aivo/brand";
 import {
   getDistrictStatsSchema,
@@ -729,6 +729,17 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     { schema: getDistrictLearnersByIdSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
       if (!(await ensureDistrictPermission(req, reply, Permission.LearnerRead))) return;
+      // Per-learner drill-down is a tenant privacy setting, default OFF
+      // (design §7). Enforced here — not only in the console UI — so a
+      // direct API call cannot bypass the aggregate-first policy.
+      const [settingsRow] = await db
+        .select({ featureOverrides: districtSettings.featureOverrides })
+        .from(districtSettings)
+        .where(eq(districtSettings.tenantId, req.tenantId))
+        .limit(1);
+      if (!isPerLearnerDrilldownEnabled(settingsRow?.featureOverrides)) {
+        return reply.status(403).send({ error: "per_learner_drilldown_disabled" });
+      }
       const { id } = req.params as { id: string };
       const [learner] = await db
         .select()

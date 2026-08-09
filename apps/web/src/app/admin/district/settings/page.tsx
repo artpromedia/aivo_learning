@@ -10,6 +10,7 @@ import {
   Bell,
   KeyRound,
   Palette,
+  ShieldCheck,
   ToggleLeft,
   UserPlus,
 } from "lucide-react";
@@ -52,6 +53,25 @@ export default function DistrictSettingsPage() {
 }
 
 type T = ReturnType<typeof useTranslations>;
+
+/**
+ * Per-learner drill-down (design §7 — off by default for District). The toggle
+ * persists as the `perLearnerDrilldown` boolean in the district
+ * feature-override store (`district_settings.feature_overrides`, the row the
+ * feature-overrides section below also edits), so it rides the existing
+ * `PUT /api/district/settings` write with no new endpoint. Absent key = OFF.
+ */
+const PER_LEARNER_DRILLDOWN_KEY = "perLearnerDrilldown";
+
+/** Effective drill-down state from the settings read model — the server
+ *  boolifies overrides into `features`; the raw jsonb is the back-compat
+ *  fallback. Anything else fails CLOSED (off). */
+function perLearnerDrilldownEnabled(d: DistrictSettings): boolean {
+  const f = d.features.find((x) => x.key === PER_LEARNER_DRILLDOWN_KEY);
+  if (f) return f.enabled;
+  const raw = d.featureOverrides?.[PER_LEARNER_DRILLDOWN_KEY];
+  return raw === true || raw === "true";
+}
 
 function SettingsBody({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: () => void }) {
   return (
@@ -142,6 +162,9 @@ function SettingsBody({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: (
 
       {/* Feature overrides — editable (F-35b) */}
       <FeatureOverridesSection d={d} t={t} onSaved={onSaved} />
+
+      {/* Privacy & reporting — per-learner drill-down, off by default (design §7) */}
+      <PrivacySection d={d} t={t} onSaved={onSaved} />
 
       {/* Provisioning policy */}
       <Section
@@ -443,6 +466,60 @@ function BrandingSection({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved
           <Field label={t("settingsBrandingLogo")} valueNode={<BoolPill on={d.brandingSummary.hasLogo} t={t} onLabel={t("settingsBrandingCustom")} offLabel={t("settingsBrandingDefault")} />} />
         </>
       )}
+      {ed.editing && (
+        <EditorFooter t={t} saving={ed.saving} error={ed.error} onCancel={ed.cancel} onSave={ed.commit} />
+      )}
+    </Section>
+  );
+}
+
+/**
+ * Privacy & reporting (design §7): per-learner drill-down is OFF by default so
+ * district reporting stays aggregate-first — the district console shows school
+ * and district trends without opening individual learner records. Saving
+ * merges the toggle into the EXISTING feature overrides (never clobbering
+ * other keys) and persists through the same `updateDistrictSettings` write the
+ * feature-overrides section uses; the learners list and learner detail pages
+ * read the saved value and close per-learner links/pages while it is off.
+ */
+function PrivacySection({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: () => void }) {
+  const [on, setOn] = React.useState(false);
+  const enabled = perLearnerDrilldownEnabled(d);
+  const configured =
+    d.features.some((f) => f.key === PER_LEARNER_DRILLDOWN_KEY) ||
+    Object.prototype.hasOwnProperty.call(d.featureOverrides ?? {}, PER_LEARNER_DRILLDOWN_KEY);
+  const ed = useSectionEditor(
+    async () => {
+      // Preserve every other stored override; only this key changes.
+      const merged: Record<string, boolean> = Object.fromEntries(d.features.map((f) => [f.key, f.enabled]));
+      merged[PER_LEARNER_DRILLDOWN_KEY] = on;
+      return { featureOverrides: merged };
+    },
+    onSaved,
+    t,
+  );
+
+  const open = () => {
+    setOn(enabled);
+    ed.open();
+  };
+
+  return (
+    <Section
+      icon={<ShieldCheck className="size-5" aria-hidden />}
+      title={t("settingsSectionPrivacy")}
+      badge={configured ? <Badge tone="teal">{t("settingsConfigured")}</Badge> : <Badge tone="slate">{t("settingsPlatformDefault")}</Badge>}
+      action={ed.editing ? undefined : <EditButton t={t} onClick={open} />}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[13.5px] font-bold text-ink">{t("settingsPerLearnerDrilldown")}</span>
+        {ed.editing ? (
+          <Toggle on={on} onChange={setOn} label={t("settingsPerLearnerDrilldown")} />
+        ) : (
+          <BoolPill on={enabled} t={t} onLabel={t("settingsEnabled")} offLabel={t("settingsDisabled")} />
+        )}
+      </div>
+      <p className="text-[12.5px] leading-relaxed text-muted-faint">{t("settingsPerLearnerDrilldownHint")}</p>
       {ed.editing && (
         <EditorFooter t={t} saving={ed.saving} error={ed.error} onCancel={ed.cancel} onSave={ed.commit} />
       )}

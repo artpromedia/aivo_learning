@@ -4,6 +4,8 @@
  * CodeGrid — Pixel's code-grid / debug primitive: arrow chips build a
  * plan (scene.code.seed pre-fills debug scenes), tapping a chip removes
  * it, "Go" runs the plan deterministically at the robot step cadence.
+ * The board comes from scene.code.grid ({w,h,start,goal} — [col,row],
+ * origin top-left) when authored, else the original 5×4 fallback.
  * Robo reaching the star submits the goal; a miss is framed as "check
  * the plan" (the scene's oops copy) — NEVER "you failed". The plan stays
  * for editing after every run.
@@ -29,10 +31,19 @@ export interface CodeGridProps {
 }
 
 type Dir = "u" | "d" | "l" | "r";
-const COLS = 5;
-const ROWS = 4;
-const START: [number, number] = [0, 0]; // bottom-left (x, y up)
-const GOAL: [number, number] = [2, 2];
+/** Board geometry — the design's `code.grid` shape: [col,row], origin top-left. */
+interface GridSpec {
+  w: number;
+  h: number;
+  start: [number, number];
+  goal: [number, number];
+}
+/**
+ * Fallback board for scenes without `code.grid`: the original 5×4 with
+ * Robo bottom-left and the star mid-board (the pre-grid constants,
+ * re-expressed in [col,row] origin-top-left coordinates).
+ */
+const FALLBACK_GRID: GridSpec = { w: 5, h: 4, start: [0, 3], goal: [2, 1] };
 const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "u", arrow: "⬆️", key: "dirUp" },
   { dir: "d", arrow: "⬇️", key: "dirDown" },
@@ -40,16 +51,20 @@ const DIRS: Array<{ dir: Dir; arrow: string; key: string }> = [
   { dir: "r", arrow: "➡️", key: "dirRight" },
 ];
 
-function stepFrom([x, y]: [number, number], dir: Dir): [number, number] {
+function stepFrom([x, y]: [number, number], dir: Dir, grid: GridSpec): [number, number] {
+  // Origin top-left: "up" (toward the top of the grid) decreases the row.
   const next: [number, number] =
-    dir === "u" ? [x, y + 1] : dir === "d" ? [x, y - 1] : dir === "l" ? [x - 1, y] : [x + 1, y];
-  return [Math.max(0, Math.min(COLS - 1, next[0])), Math.max(0, Math.min(ROWS - 1, next[1]))];
+    dir === "u" ? [x, y - 1] : dir === "d" ? [x, y + 1] : dir === "l" ? [x - 1, y] : [x + 1, y];
+  return [Math.max(0, Math.min(grid.w - 1, next[0])), Math.max(0, Math.min(grid.h - 1, next[1]))];
 }
 
 export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGridProps) {
   const t = useTranslations("learner.lesson.stage.band");
+  // Board from the scene when authored (design: Pixel 4×4, start [0,3],
+  // goal [2,1]); the original constants otherwise.
+  const grid: GridSpec = scene.code?.grid ?? FALLBACK_GRID;
   const [plan, setPlan] = React.useState<Dir[]>(() => scene.code?.seed ?? []);
-  const [robo, setRobo] = React.useState<[number, number]>(START);
+  const [robo, setRobo] = React.useState<[number, number]>(() => [grid.start[0], grid.start[1]]);
   const [running, setRunning] = React.useState(false);
   const [hintsUsed, setHintsUsed] = React.useState(0);
   const [coachLine, setCoachLine] = React.useState(() => scene.greet ?? scene.prompt);
@@ -72,20 +87,20 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
   const run = () => {
     if (awaitingNext || running || plan.length === 0 || submittedRef.current) return;
     setRunning(true);
-    setRobo(START);
+    setRobo(grid.start);
     setCoachLine(t("running"));
-    let position = START;
+    let position = grid.start;
     plan.forEach((dir, i) => {
       timersRef.current.push(
         window.setTimeout(() => {
-          position = stepFrom(position, dir);
+          position = stepFrom(position, dir, grid);
           setRobo(position);
           sound.cue("tap");
           if (i === plan.length - 1) {
             timersRef.current.push(
               window.setTimeout(() => {
                 setRunning(false);
-                const reached = position[0] === GOAL[0] && position[1] === GOAL[1];
+                const reached = position[0] === grid.goal[0] && position[1] === grid.goal[1];
                 if (reached) {
                   submittedRef.current = true;
                   onSubmit({ sceneResponse: { reachedGoal: true } }, { hintsUsed });
@@ -113,12 +128,17 @@ export function CodeGrid({ scene, tutor, awaitingNext, sound, onSubmit }: CodeGr
       <p aria-live="polite" role="status" className="mb-4 text-[15px] font-bold text-white/90">
         {coachLine}
       </p>
-      <div className="mx-auto grid w-fit grid-cols-5 gap-1.5" role="img" aria-label={t("a11yCodeGrid", { x: GOAL[0] + 1, y: GOAL[1] + 1 })}>
-        {Array.from({ length: ROWS * COLS }, (_, i) => {
-          const x = i % COLS;
-          const y = ROWS - 1 - Math.floor(i / COLS);
+      <div
+        className="mx-auto grid w-fit gap-1.5"
+        style={{ gridTemplateColumns: `repeat(${grid.w}, auto)` }}
+        role="img"
+        aria-label={t("a11yCodeGrid", { x: grid.goal[0] + 1, y: grid.goal[1] + 1 })}
+      >
+        {Array.from({ length: grid.w * grid.h }, (_, i) => {
+          const x = i % grid.w;
+          const y = Math.floor(i / grid.w);
           const isRobo = robo[0] === x && robo[1] === y;
-          const isGoal = GOAL[0] === x && GOAL[1] === y;
+          const isGoal = grid.goal[0] === x && grid.goal[1] === y;
           return (
             <span
               key={i}

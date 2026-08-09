@@ -7,8 +7,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   buildDistrictSettings,
+  isPerLearnerDrilldownEnabled,
   resolveOrgType,
   resolveCurriculumPolicy,
+  PER_LEARNER_DRILLDOWN_KEY,
   type DistrictSettingsInput,
 } from "../src/lib/district-settings.js";
 
@@ -145,6 +147,32 @@ test("branding summary flags custom vs default; features list reflects overrides
   assert.equal(custom.features.find((f) => f.key === "betaTutor")?.enabled, false);
 });
 
+// ---------- privacy: per-learner drill-down (design §7 — off by default) ----------
+
+test("per-learner drill-down is OFF by default; only a stored override changes it", () => {
+  const dflt = buildDistrictSettings(base());
+  assert.equal(dflt.privacy.perLearnerDrilldownEnabled, false);
+  assert.equal(dflt.privacy.source, "default");
+
+  const on = buildDistrictSettings(
+    base({ settingsRow: { featureOverrides: { [PER_LEARNER_DRILLDOWN_KEY]: true } } }),
+  );
+  assert.equal(on.privacy.perLearnerDrilldownEnabled, true);
+  assert.equal(on.privacy.source, "configured");
+
+  const explicitOff = buildDistrictSettings(
+    base({ settingsRow: { featureOverrides: { [PER_LEARNER_DRILLDOWN_KEY]: false } } }),
+  );
+  assert.equal(explicitOff.privacy.perLearnerDrilldownEnabled, false);
+  assert.equal(explicitOff.privacy.source, "configured");
+
+  // A malformed (non-boolean, non-truthy-string) override still fails CLOSED.
+  const junk = buildDistrictSettings(
+    base({ settingsRow: { featureOverrides: { [PER_LEARNER_DRILLDOWN_KEY]: { nested: true } } } }),
+  );
+  assert.equal(junk.privacy.perLearnerDrilldownEnabled, false);
+});
+
 // ---------- provisioning ----------
 
 test("provisioning policy defaults to enabled for seat-licensed tenants", () => {
@@ -207,6 +235,22 @@ test("resolveCurriculumPolicy returns the platform default when unconfigured", (
   assert.equal(p.allowSchoolOverrides, true);
   assert.equal(p.allowManualOverrides, true);
   assert.equal(p.unmappedLearnerBehavior, "manual_review");
+});
+
+// ---------- per-learner drill-down route gate (fail closed) ----------
+
+test("isPerLearnerDrilldownEnabled fails closed on absent/malformed overrides", () => {
+  assert.equal(isPerLearnerDrilldownEnabled(undefined), false);
+  assert.equal(isPerLearnerDrilldownEnabled(null), false);
+  assert.equal(isPerLearnerDrilldownEnabled("nope"), false);
+  assert.equal(isPerLearnerDrilldownEnabled({}), false);
+  assert.equal(isPerLearnerDrilldownEnabled({ [PER_LEARNER_DRILLDOWN_KEY]: "banana" }), false);
+  assert.equal(isPerLearnerDrilldownEnabled({ [PER_LEARNER_DRILLDOWN_KEY]: false }), false);
+});
+
+test("isPerLearnerDrilldownEnabled honors an explicit true override only", () => {
+  assert.equal(isPerLearnerDrilldownEnabled({ [PER_LEARNER_DRILLDOWN_KEY]: true }), true);
+  assert.equal(isPerLearnerDrilldownEnabled({ [PER_LEARNER_DRILLDOWN_KEY]: "true" }), true);
 });
 
 test("resolveCurriculumPolicy reads a configured override from tenant settings", () => {

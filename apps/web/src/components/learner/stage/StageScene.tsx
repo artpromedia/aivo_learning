@@ -64,12 +64,17 @@ export interface StageSceneProps {
   speak?: (text: string) => void;
   /** LearnerEvent stream (Session 4): persisted per session by the caller. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
+  /**
+   * Render profile `reducedChoices` flag (design §5): choice answers render
+   * only the scene's `answer.reduced` option-index subset when on.
+   */
+  reducedChoices?: boolean;
 }
 
 const RING_COLORS = ["#A78BFA", "#67E8F9"];
 const inkAssessor = new StubInkAssessor();
 
-export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak, onLearnerEvent }: StageSceneProps) {
+export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak, onLearnerEvent, reducedChoices }: StageSceneProps) {
   const t = useTranslations("learner.lesson.stage");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
   const [reading, setReading] = React.useState(-1);
@@ -364,6 +369,24 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
   };
 
   const checkDisabled = state.entry === "" && strokesRef.current.length === 0 && scene.answer.kind !== "placement";
+  // Choice answers render as option chips ("number pad or choice chips" —
+  // scene-spec). REDUCED CHOICES RULE (design §5): with the reducedChoices
+  // render flag on and the scene serving `answer.reduced`, only that
+  // option-index subset renders — the contract guarantees the correct
+  // option is in it, so scoring never changes, only the visible choices.
+  const choiceAnswer = scene.answer.kind === "choice" ? scene.answer : null;
+  const choiceOptionIndexes = choiceAnswer
+    ? reducedChoices && choiceAnswer.reduced?.length
+      ? choiceAnswer.reduced.filter((i) => i >= 0 && i < choiceAnswer.options.length)
+      : choiceAnswer.options.map((_, i) => i)
+    : [];
+  const pickChoice = (option: number | string) => {
+    sound.cue("tap");
+    touchIdle();
+    // The engine's number pad is digit-at-a-time (padInput); a chip sets the
+    // whole entry in one tap. checkAnswer still decides correctness.
+    setState((s) => (s.phase === "working" ? { ...s, entry: String(option) } : s));
+  };
   const words = prompt.split(/\s+/).filter(Boolean);
   const helpRungs: Array<{ label: string; rung: 0 | 1 | 2 }> = [
     { label: t("ladderNudge"), rung: 0 },
@@ -584,22 +607,48 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
                   {state.entry === "" ? "—" : state.entry}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-1.5">
-                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-label={key === "del" ? t("a11yDelete") : key}
-                    onClick={() => {
-                      sound.cue("tap");
-                      setState((s) => padInput(s, key));
-                    }}
-                    className={cn("h-[46px] rounded-[14px] border border-slate-100 bg-white font-heading text-[21px] font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
-                  >
-                    {key === "del" ? "⌫" : key}
-                  </button>
-                ))}
-              </div>
+              {choiceAnswer ? (
+                <>
+                  {choiceAnswer.question && (
+                    <p className="text-[14px] font-extrabold leading-snug text-slate-700">{choiceAnswer.question}</p>
+                  )}
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label={choiceAnswer.question ?? t("myAnswer")}>
+                    {choiceOptionIndexes.map((optionIndex) => {
+                      const option = choiceAnswer.options[optionIndex];
+                      const picked = state.entry !== "" && state.entry === String(option);
+                      return (
+                        <button
+                          key={optionIndex}
+                          type="button"
+                          aria-pressed={picked}
+                          onClick={() => pickChoice(option)}
+                          className={cn("h-[52px] min-w-[64px] flex-1 rounded-[14px] border-2 bg-white font-heading text-[21px] font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
+                          style={{ borderColor: picked ? tutor.color : "#E2E8F0" }}
+                        >
+                          {String(option)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"].map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-label={key === "del" ? t("a11yDelete") : key}
+                      onClick={() => {
+                        sound.cue("tap");
+                        setState((s) => padInput(s, key));
+                      }}
+                      className={cn("h-[46px] rounded-[14px] border border-slate-100 bg-white font-heading text-[21px] font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
+                    >
+                      {key === "del" ? "⌫" : key}
+                    </button>
+                  ))}
+                </div>
+              )}
               <button
                 type="button"
                 disabled={checkDisabled || awaitingNext}

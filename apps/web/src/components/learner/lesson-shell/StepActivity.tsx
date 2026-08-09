@@ -190,6 +190,7 @@ export function StepActivity({
           onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
           speak={speak}
           onLearnerEvent={onLearnerEvent}
+          reducedChoices={!!renderProfile?.reducedChoices}
         />
       );
     case "move":

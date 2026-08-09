@@ -132,6 +132,17 @@ export function resolveCurriculumPolicy(tenantSettings: Json | null | undefined)
       };
 }
 
+/**
+ * Per-learner drill-down (Adaptive Lesson Shell design §7: "per-child
+ * drill-down off by default for District"). Stored as a boolean under this key
+ * in `district_settings.feature_overrides` — the same per-tenant override
+ * store identity-svc already consults for `forceMfa` and the enterprise
+ * feature flags — so it persists through the existing
+ * `PUT /api/district/settings` featureOverrides write with no new column.
+ * Absent = OFF: district reporting is aggregate-first by default.
+ */
+export const PER_LEARNER_DRILLDOWN_KEY = "perLearnerDrilldown";
+
 const NOTIFICATION_CATEGORIES: Array<{ key: string; label: string; default: boolean }> = [
   { key: "emailNotifications", label: "Email notifications", default: true },
   { key: "invitationEmails", label: "Invitation emails", default: true },
@@ -166,6 +177,9 @@ export interface DistrictSettingsView {
   sso: { enabled: boolean; provider: string | null; status: string };
   brandingSummary: { displayName: string | null; primaryColor: string | null; hasLogo: boolean; source: "custom" | "default" };
   features: Array<{ key: string; enabled: boolean; source: "district" }>;
+  /** Privacy posture (design §7): per-learner drill-down is OFF unless the
+   *  district has stored an explicit `perLearnerDrilldown: true` override. */
+  privacy: { perLearnerDrilldownEnabled: boolean; source: "configured" | "default" };
   provisioningPolicy: {
     districtLearnerProvisioning: boolean;
     schoolLearnerProvisioning: boolean;
@@ -186,6 +200,19 @@ export interface DistrictSettingsView {
     periodEnd: string | null;
     source: "seat_pool" | "subscription" | "tenant";
   };
+}
+
+/**
+ * Route-level gate for per-learner drill-down, from a raw featureOverrides
+ * blob. Fail closed: absent row, malformed value, or anything but an
+ * explicit true all mean OFF (aggregate-first district reporting) — the
+ * same semantics the settings view reports.
+ */
+export function isPerLearnerDrilldownEnabled(featureOverrides: unknown): boolean {
+  if (!featureOverrides || typeof featureOverrides !== "object") return false;
+  const overrides = featureOverrides as Record<string, unknown>;
+  if (!Object.prototype.hasOwnProperty.call(overrides, PER_LEARNER_DRILLDOWN_KEY)) return false;
+  return asBool(overrides[PER_LEARNER_DRILLDOWN_KEY], false);
 }
 
 export function buildDistrictSettings(input: DistrictSettingsInput): DistrictSettingsView {
@@ -241,6 +268,20 @@ export function buildDistrictSettings(input: DistrictSettingsInput): DistrictSet
     enabled: asBool(value, false),
     source: "district" as const,
   }));
+
+  // --- Privacy: per-learner drill-down. Default OFF (aggregate-first district
+  //     reporting); only an explicitly stored override changes it, and a
+  //     truthy-but-non-boolean value still normalizes through asBool. ---
+  const hasDrilldownOverride = Object.prototype.hasOwnProperty.call(
+    featureOverrides,
+    PER_LEARNER_DRILLDOWN_KEY,
+  );
+  const privacy: DistrictSettingsView["privacy"] = {
+    perLearnerDrilldownEnabled: hasDrilldownOverride
+      ? asBool(featureOverrides[PER_LEARNER_DRILLDOWN_KEY], false)
+      : false,
+    source: hasDrilldownOverride ? "configured" : "default",
+  };
 
   // --- Provisioning policy: configured override or derived platform default. ---
   const pp = (settings.provisioning as Json) ?? null;
@@ -313,6 +354,7 @@ export function buildDistrictSettings(input: DistrictSettingsInput): DistrictSet
     sso,
     brandingSummary,
     features,
+    privacy,
     provisioningPolicy,
     license,
   };

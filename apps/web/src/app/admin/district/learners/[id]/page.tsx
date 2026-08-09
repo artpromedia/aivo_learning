@@ -4,8 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
 import * as api from "@/lib/api";
+import type { DistrictSettings } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -23,16 +24,24 @@ function fmtDate(s: string | null): string {
   return isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
 }
 
-/** District → learner detail. Real GET /api/district/learners/:id (tenant-scoped). */
-export default function DistrictLearnerDetailPage() {
-  const params = useParams<{ id: string }>();
-  const id = (params?.id as string) ?? "";
-  const t = useTranslations("admin.district.pages");
-  const tcol = useTranslations("admin.cols");
-  const tc = useTranslations("common");
-  const res = useResult(() => api.getDistrictLearner(id), [id]);
+/**
+ * Per-learner drill-down gate (design §7 — off by default for District).
+ * Reads the `perLearnerDrilldown` boolean the settings console stores in the
+ * district feature-override row (`district_settings.feature_overrides`);
+ * absent or unreadable fails CLOSED, so an individual learner record never
+ * opens (and is never even fetched) unless the district turned drill-down on.
+ */
+const PER_LEARNER_DRILLDOWN_KEY = "perLearnerDrilldown";
+function perLearnerDrilldownEnabled(d: DistrictSettings): boolean {
+  const f = d.features.find((x) => x.key === PER_LEARNER_DRILLDOWN_KEY);
+  if (f) return f.enabled;
+  const raw = d.featureOverrides?.[PER_LEARNER_DRILLDOWN_KEY];
+  return raw === true || raw === "true";
+}
 
-  const back = (
+function BackLink() {
+  const tc = useTranslations("common");
+  return (
     <Link
       href="/admin/district/learners"
       className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -40,6 +49,67 @@ export default function DistrictLearnerDetailPage() {
       <ArrowLeft className="size-4" aria-hidden /> {tc("actions.back")}
     </Link>
   );
+}
+
+/**
+ * District → learner detail, behind the tenant drill-down setting. The gate
+ * resolves FIRST: while it is off, the learner record is not fetched at all —
+ * the page states honestly that drill-down is off and points the admin (every
+ * viewer here is a district admin) at the settings toggle. Only a confirmed
+ * "on" mounts the real detail view below, which behaves exactly as before.
+ */
+export default function DistrictLearnerDetailPage() {
+  const params = useParams<{ id: string }>();
+  const id = (params?.id as string) ?? "";
+  const t = useTranslations("admin.district.pages");
+  const tc = useTranslations("common");
+  const settingsRes = useResult(() => api.getDistrictSettings(), []);
+
+  if (settingsRes.status === "loading")
+    return <div><BackLink /><Loading label={tc("states.loading")} /></div>;
+  if (settingsRes.status === "error")
+    return (
+      <div>
+        <BackLink />
+        <ErrorState
+          onRetry={settingsRes.reload}
+          retryLabel={tc("actions.tryAgain")}
+          helpLabel={tc("actions.getHelp")}
+        />
+      </div>
+    );
+  if (!settingsRes.data || !perLearnerDrilldownEnabled(settingsRes.data)) {
+    return (
+      <div>
+        <BackLink />
+        <EmptyState
+          variant="compact"
+          icon={<Lock className="size-7" aria-hidden />}
+          title={t("drilldownOffTitle")}
+          body={t("drilldownOffBody")}
+          action={
+            <Link
+              href="/admin/district/settings"
+              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 font-heading text-[14px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {t("drilldownOpenSettings")}
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
+  return <LearnerDetailBody id={id} />;
+}
+
+/** The pre-existing learner detail view — unchanged behavior once drill-down is on. */
+function LearnerDetailBody({ id }: { id: string }) {
+  const t = useTranslations("admin.district.pages");
+  const tcol = useTranslations("admin.cols");
+  const tc = useTranslations("common");
+  const res = useResult(() => api.getDistrictLearner(id), [id]);
+
+  const back = <BackLink />;
 
   if (res.status === "loading") return <div>{back}<Loading label={tc("states.loading")} /></div>;
   if (res.status === "error")
