@@ -3,11 +3,12 @@
  *
  * The engine decides the rule — two skips in a row ⇒ stop, "we have what we
  * need at this level" — and pins it in `@aivo/adaptive-baseline`'s
- * `shouldStop().earlyDone` (covered by that package's own
- * `skip-streak-stop.test.ts`). What is covered HERE is everything that stands
- * between that decision and the client's completion card, because each of
- * those hops has already lost a field once (`accessPreferences` was dropped on
- * every /respond before the route started carrying it forward):
+ * `shouldStop().earlyDone` (unit-covered by that package's own
+ * `skip-streak-stop.test.ts`). The last two tests here drive that rule
+ * end-to-end through the orchestrator; the first four cover everything that
+ * stands between the decision and the client's completion card, because each
+ * of those hops has already lost a field once (`accessPreferences` was dropped
+ * on every /respond before the route started carrying it forward):
  *
  *   1. the jsonb state round-trip — the ONLY channel between two HTTP requests;
  *   2. the supported-retest tail, which runs AFTER the stop decision and must
@@ -35,6 +36,7 @@ import {
   type ScoredBankItem,
 } from "../src/services/baseline-bank.js";
 import {
+  startServerSession,
   submitServerResponse,
   resumeServerSession,
   serializeServerSession,
@@ -165,6 +167,59 @@ test("earlyDone reaches the /respond result the route puts on the wire", () => {
   assert.equal(plain.ok, true);
   if (!plain.ok) return;
   assert.equal(plain.earlyDone, false);
+});
+
+// --- end-to-end through the real engine stop rule ---------------------------
+
+/** Dense bank so the run ends on the STOP RULE, never on exhaustion. */
+const DENSE: BankSnapshot = makeSnapshot({
+  bankId: "dense-bank",
+  bankVersion: "v1",
+  items: Array.from({ length: 24 }, (_, i) => mkItem(`d${i}`, -2.4 + (i * 4.8) / 23)),
+});
+
+function submit(
+  session: ServerSession,
+  opts: { skipped?: boolean; correct?: boolean } = {},
+): Extract<ReturnType<typeof submitServerResponse>, { ok: true }> {
+  const out = submitServerResponse({
+    session,
+    snapshot: DENSE,
+    servedActivityId: session.run.lastServedItemId!,
+    response: opts.skipped ? undefined : opts.correct === false ? "b" : "a",
+    supported: session.run.phase === "supported_retest",
+    skipped: opts.skipped,
+  });
+  assert.equal(out.ok, true, `submit rejected: ${JSON.stringify(!out.ok && out)}`);
+  return out as Extract<typeof out, { ok: true }>;
+}
+
+test("two skips in a row end the run early — and the flag reaches the response", () => {
+  const { session } = startServerSession({ snapshot: DENSE });
+  const first = submit(session, { skipped: true });
+  assert.equal(first.done, false, "one skip is not a signal — the warm-up continues");
+  assert.equal(first.earlyDone, false);
+
+  const second = submit(first.session, { skipped: true });
+  assert.equal(second.done, true, "two skips in a row: we have what we need at this level");
+  assert.equal(second.earlyDone, true, "the response carries the distinct early-done state");
+  assert.equal(second.phase, "done");
+  // Neither skip was measured: θ never moved and no answer was counted.
+  assert.equal(second.theta, session.run.state.theta);
+  assert.equal(second.itemsAnswered, 0);
+  // And no supported-retest tail is pushed at a learner who just opted out.
+  assert.equal(second.session.run.retestQueue.length, 0);
+});
+
+test("skip → answer → skip does NOT end the run (the streak is broken)", () => {
+  const { session } = startServerSession({ snapshot: DENSE });
+  const a = submit(session, { skipped: true });
+  const b = submit(a.session, { correct: true });
+  const cResp = submit(b.session, { skipped: true });
+  assert.equal(cResp.done, false, "an answer between skips is not a two-skip streak");
+  assert.equal(cResp.earlyDone, false);
+  assert.equal(cResp.session.run.phase, "independent");
+  assert.ok(cResp.session.run.lastServedItemId, "the warm-up keeps serving");
 });
 
 test("resume keeps the distinct ending after a stop-and-come-back", () => {

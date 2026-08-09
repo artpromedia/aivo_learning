@@ -870,12 +870,20 @@ export function AacQuickWords({ tutorName, disabled, onTap }: {
 
 /**
  * Phone bottom support bar (phone design): one pill bar — I'm stuck · 🔊 read
- * aloud · 🌤️ break · ⋯ more — where "⋯" opens a bottom sheet with the two
- * remaining supports (another way / save & exit, "lesson waits 7 days"). It
- * REPLACES the inline SupportToolbar on phone; the tablet layout keeps the
- * toolbar in its rail. In-flow at the bottom of the lesson surface (the screen
- * scroll container is owned by the app chrome, so a viewport-fixed bar is not
- * available to this component).
+ * aloud · 🌤️ break · ⋯ more — where "⋯" opens a bottom sheet with the
+ * remaining supports (another way / 💬 ask {tutor} / save & exit, "lesson waits
+ * 7 days"). It REPLACES the inline SupportToolbar on phone; the tablet layout
+ * keeps the toolbar in its rail.
+ *
+ * IN-FLOW, not pinned — and that is a checked conclusion, not an omission.
+ * App.tsx renders the learner surface as
+ * `<ScrollView contentContainerStyle={…}>{<TutorStage/>}</ScrollView>`, so
+ * TutorStage's root View IS the scrolling content: `position: "absolute"`
+ * anywhere inside it anchors to the content box and scrolls away with it,
+ * and RN has no viewport-fixed positioning. Pinning would mean App.tsx
+ * hoisting a non-scrolling footer slot beside the ScrollView (a chrome-level
+ * change, not a lesson-shell one). A transparent Modal is not a substitute:
+ * its native window swallows touches meant for the lesson underneath.
  */
 export function PhoneSupportBar({ tutor, disabled, onStuck, onReadAloud, onBreak, onAnotherWay, onAskTutor, onExit }: {
   tutor: TutorShellIdentity;
@@ -923,7 +931,12 @@ export function PhoneSupportBar({ tutor, disabled, onStuck, onReadAloud, onBreak
       </View>
       <Modal visible={moreOpen} transparent animationType="slide" onRequestClose={close}>
         <View style={s.sheetWrap}>
-          <Pressable style={{ flex: 1 }} onPress={close} accessibilityRole="button" accessibilityLabel={t("breakNudgeDismiss")} />
+          {/* The scrim is this sheet's ONLY "leave without choosing" path, so
+              it has to be in the scan cycle too — otherwise a switch user who
+              opens "⋯" can only get out by taking one of the three actions. */}
+          <ScanTarget onActivate={close} label={t("breakNudgeDismiss")} radius={0} style={{ flex: 1 }}>
+            <Pressable style={{ flex: 1 }} onPress={close} accessibilityRole="button" accessibilityLabel={t("breakNudgeDismiss")} />
+          </ScanTarget>
           <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={t("moreSupports")}>
             <View style={s.sheetHandle} />
             {/* Phone design row order: another way · ask {tutor} · save & exit. */}

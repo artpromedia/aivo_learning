@@ -24,6 +24,17 @@
  *
  * Every control is a switch-scan target (design §10: every actionable control
  * reachable). The scanner's own Move/Select bar is never scanned.
+ *
+ * ONE honest limit on the phone variant: React Native presents `Modal` in its
+ * own native window, which sits above the app-root scan bar — so while the
+ * sheet is open the AIVO scanner's Move/Select controls are occluded on
+ * native. The registrations here are still real (they drive the sheet on web
+ * builds, where Modal shares the DOM), and the PLATFORM switch pathway — iOS
+ * Switch Control / Android Switch Access, which every ScanTarget exposes as an
+ * accessibility element with an activate action — reaches the sheet natively.
+ * The Pad variant is an in-tree panel with no such caveat. This is the same
+ * constraint the existing "⋯" more-sheet already lives under; lifting it means
+ * hoisting the scan bar into every Modal, which belongs in SwitchScan itself.
  */
 import * as React from "react";
 import {
@@ -217,6 +228,9 @@ export function LessonChat({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={s.sheetWrap}>
+        {/* Tap-outside scrim. Deliberately NOT a scan target: it duplicates the
+            header's ✕ (which is one), and a full-screen invisible target in the
+            cycle would be a trap rather than an affordance. */}
         <Pressable
           style={{ flex: 1 }}
           onPress={onClose}
@@ -239,6 +253,9 @@ const s = StyleSheet.create({
   // chrome's ScrollView, so the panel is a column, not an overlay).
   panel: {
     width: 340,
+    // A 1116px Pad has room for the design's full 340; a 820px tablet does
+    // not, so the panel yields rather than crushing the stage beside it.
+    maxWidth: "45%",
     alignSelf: "flex-start",
     minHeight: 480,
     maxHeight: 720,

@@ -306,7 +306,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // accents for the near-black-on-white set; reduced motion reaches the
     // explainer player (the OS setting still wins inside it).
     const shellTutor = session.renderProfile?.highContrast
-      ? { ...session.tutor, color: "#4C1D95", tint: "#FFFFFF", border: "#0F172A" }
+      ? { ...session.tutor, color: C.primaryHighContrast, tint: C.slateBg, border: C.slateInk }
       : session.tutor;
     // Pre-lesson explainer (ADR 0017): mounts inside the welcome step only.
     // Descriptor absent (flag off) ⇒ slot null ⇒ the card is unchanged.
