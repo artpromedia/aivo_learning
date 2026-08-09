@@ -981,7 +981,8 @@
       },
       "lockedErrorTitle": "送信できませんでした",
       "lockedErrorBody": "今回はおとなに知らせられませんでした。もう一度ためしてみる？",
-      "lockedRetry": "もう一度"
+      "lockedRetry": "もう一度",
+      "anySubject": "どの教科でも"
     },
     "stage": {
       "back": "ホーム",
@@ -1294,7 +1295,13 @@
         "offlineCta": "もういちどためす",
         "voiceTitle": "この端末では声が聞こえないみたい",
         "voiceSub": "だいじょうぶ — ぜんぶタップと入力でできるよ。",
-        "voiceCta": "タップと入力でつづける"
+        "voiceCta": "タップと入力でつづける",
+        "baselineSub": "かんたんなウォームアップで、{tutor}がどこからはじめるかわかるよ。成績はつかないよ — きみのことを知りたいだけ。",
+        "entitlementTitle": "このチューターがきみを待っているよ",
+        "entitlementSub": "おとなのひとに、ファミリープランで{tutor}を使えるようにしてもらってね。",
+        "weeklyLimitTitle": "今週のまなびをぜんぶやりきったね！",
+        "weeklyLimitSub": "休んでいるあいだも、きみの脳は育っているよ。",
+        "emptyCurriculumTitle": "きみのレッスンをいま計画しているよ"
       },
       "homework": {
         "title": "宿題サポート",
@@ -1325,7 +1332,10 @@
         "soundToggle": "レッスンの音のオン・オフ",
         "ladderUsed": "{rung} — 使用ずみ",
         "ladderLocked": "{rung} — 前のステップのあとで使えるよ",
-        "moveProgress": "{total}回中{done}回の動きができた"
+        "moveProgress": "{total}回中{done}回の動きができた",
+        "openChat": "{tutor}に質問する",
+        "inkCanvas": "おえかきスペース — ゆびでかけるよ",
+        "keyWordSpeak": "ことば「{word}」を聞く"
       },
       "noHintPenaltyBadge": "ヒントのペナルティなし — 聞くのはかしこいこと",
       "breakSaved": "きみの場所は7日間保存されるよ。休んでいる間、時計は動かない。",
@@ -1423,8 +1433,29 @@
           "turnBigger": "{degrees}°大きく回す",
           "turnSmaller": "{degrees}°小さく回す",
           "xAlone": "xがひとりに — x = {value}!",
-          "yourTurn": "きみの番 — まねして鳴らそう!"
-        }
+          "yourTurn": "きみの番 — まねして鳴らそう!",
+          "anotherLabel": "べつのやりかた",
+          "encourageLabel": "チューターから",
+          "hintLabel": "ヒント",
+          "imStuck": "こまっちゃった",
+          "missAngle": "いまは{degrees}° — どっちに回すと{target}°に近づくかな？",
+          "missArea": "それぞれの辺のマスを数えて、かけ算してみよう。",
+          "missCorner": "({x}, {y}) は両どなりの点とそろっていないよ。",
+          "missEvidence": "たしかに本当のことだね — でも、主張がおきていることを見せているかな？",
+          "missLabel": "つづけよう",
+          "missLine": "線が星のついた点とどこで交わるか見てみよう。",
+          "missTick": "その目盛りは{index}/{total}だよ — 0からもういちどホップを数えてみよう。",
+          "notYet": "まだだよ — ヒントを見てもういちどやってみよう。",
+          "solveTogether": "いっしょにやってみよう — {another}",
+          "solveTogetherPlain": "いっしょにやってみよう — これはチームでいこう。",
+          "stuckEncourage": "当ててみるのも学びだよ — 思いきってやってみて。ここにいるからね。",
+          "supportLabel": "いっしょにできたね",
+          "togetherWin": "いっしょにできたね。{win}",
+          "winFallback": "そのとおり — ばっちりだね。",
+          "winLabel": "できたね"
+        },
+        "oopsFull": "そこはもういっぱいだよ — べつのところにしてみよう。",
+        "oopsWrongSpot": "べつのところにおいてみよう。"
       },
       "sceneNeedsStage": "このアクティビティは大きなステージで遊ぶよ — この部分はパソコンや大きな画面で開いてね。",
       "madeForHowYouLearn": "きみの学び方に合わせて作ったよ。",
@@ -1473,7 +1504,32 @@
         "contentLanguageNote": "このプレビューは英語です",
         "fullscreen": "全画面",
         "exitFullscreen": "全画面を終了"
-      }
+      },
+      "stagePlan": {
+        "ready": "ごあいさつ + きもちチェック",
+        "learn": "おしえカード — 一度にひとつずつ",
+        "guided": "いっしょにひとつやってみる",
+        "practice": "とっておきのアクティビティ",
+        "show": "できるところを見せよう（さいしょのヒントは減点なし）",
+        "reflect": "どんな気分だった + つぎはなにをする"
+      },
+      "chatThinking": "かんがえているよ…",
+      "offlineBanner": "📡 インターネットがないよ — 保存したレッスンはそのまま使えるよ。ネットにつながったら、進みぐあいが同期されるよ。",
+      "completeConfidence": "きもちのうつりかわり：{start} → {end}",
+      "hearItFirst": "まず聞いてみる",
+      "aacTitle": "すぐ使えることば（AAC）",
+      "aacHelp": "たすけてほしい",
+      "aacAgain": "もういちどおねがい",
+      "aacDidIt": "できたよ",
+      "aacBreak": "休けいしたい",
+      "aacNote": "タップすると声に出して、{tutor}にも伝わるよ。",
+      "moreSupports": "ほかのサポート",
+      "saveExitWaits": "保存して終わる — レッスンは 7 日間待っててくれるよ",
+      "todaysPlan": "きょうのプラン",
+      "planHere": "· いまここ",
+      "keyWordsTapToHear": "だいじなことば — タップで聞けるよ",
+      "inkStartOver": "さいしょからやりなおす",
+      "inkImDone": "できあがり ✨"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
@@ -1915,7 +1971,115 @@
         "sensory": "感覚プロフィール",
         "subjectsGlance": "科目のひと目での概要",
         "supportDefaults": "サポートの初期設定",
-        "yes": "はい"
+        "yes": "はい",
+        "no": "いいえ",
+        "tutorStyle": "チューターのスタイル",
+        "state": {
+          "approved": "承認済み",
+          "awaitingReview": "あなたのレビュー待ち",
+          "inProgress": "作成中",
+          "revision": "第{n}版",
+          "approvedByYou": "{date}にあなたが承認",
+          "approvedOn": "{date}に承認",
+          "corrections": "{n, plural, other {#件の修正をレビュー中}}"
+        },
+        "correction": {
+          "suggest": "修正を提案する",
+          "cancel": "キャンセル",
+          "submit": "レビューに送る",
+          "submitting": "送信中…",
+          "valueLabel": "正しい内容",
+          "valuePlaceholder": "ここに入るはずだと思う内容",
+          "noteLabel": "メモを追加（任意）",
+          "notePlaceholder": "レビューの参考になること——ご家庭で気づいたことなど…",
+          "yoursUnderReview": "あなたの修正 — レビュー中",
+          "teamUnderReview": "チームからの修正 — レビュー中",
+          "reviewExplainer": "修正は反映される前にレビューされます — それまで{name}さんのレッスンは承認済みのプロフィールを使い続けます。",
+          "required": "まず修正後の内容を入力してください。",
+          "error": "その修正を送信できませんでした。もう一度お試しください。",
+          "sent": "修正をレビューに送りました。"
+        },
+        "story": {
+          "watch": "しくみを見る · 39秒",
+          "hide": "動画を閉じる",
+          "eyebrow": "AIVO が{name}さんの学習ブレインをつくるしくみ",
+          "badge": "保護者向けの信頼ストーリー · 39秒ループ",
+          "fallbackName": "お子さま",
+          "brainLabel": "{name}さんの学習ブレイン",
+          "pause": "一時停止",
+          "play": "再生",
+          "restart": "最初から再生",
+          "showText": "テキストで読む",
+          "hideText": "テキストを隠す",
+          "storyboardTitle": "シーンごとに見る",
+          "sceneSeconds": "{seconds}秒",
+          "sceneAnnounce": "シーン {index}／{total}：{scene}。",
+          "footnote": "これはステータスメーターではなく説明です。すべての結論は根拠を保持し、この動画がモデルの進捗率を示すことはありません。",
+          "signals": {
+            "pace": "一定のペース",
+            "visuals": "視覚が好き",
+            "retries": "やり直しが効く",
+            "bigText": "大きな文字"
+          },
+          "nodes": {
+            "pace": "ペース",
+            "visualsFirst": "視覚優先",
+            "speechFirst": "音声優先",
+            "bigTargets": "大きめのタップ領域",
+            "gentleRetries": "やさしいやり直し",
+            "readAloud": "読み上げ"
+          },
+          "reviewCard": {
+            "title": "{name}さんのブレインをレビュー",
+            "subtitle": "{count}件の結論 · どれも根拠を表示",
+            "subtitleGeneric": "すべての結論が根拠を表示します",
+            "stamp": "✓ あなたが承認 · 第{revision}版",
+            "stampGeneric": "✓ あなたが承認"
+          },
+          "correction": "「音声を優先してください」",
+          "flags": {
+            "checking": "確認中…",
+            "updated": "更新済み ✓"
+          },
+          "provenance": {
+            "approved": "保護者が承認 · 第{revision}版",
+            "approvedGeneric": "保護者が承認",
+            "teachingOnly": "指導のためだけに使用 — 広告には使いません",
+            "labeled": "AIVO の推論には表示が付きます"
+          },
+          "scenes": {
+            "warmup": {
+              "name": "ウォームアップ",
+              "desc": "ベースラインのシグナルがブレインに集まる",
+              "caption": "{name}さんのウォームアップから、学び方が見えてきます — ペース、できたこと、やり直し。成績はつきません。"
+            },
+            "patterns": {
+              "name": "パターン",
+              "desc": "シグナルがつながり、表示付きの学習プロフィールになる",
+              "caption": "AIVO はそれらのシグナルを学習プロフィール、つまり{name}さんのブレインにまとめます。"
+            },
+            "tutors": {
+              "name": "チューター",
+              "desc": "{count}人のチューター全員が一つのブレインを囲む",
+              "caption": "{count}人のチューター全員が同じブレインを読みます — 一人の子どもに、一つの姿。"
+            },
+            "approval": {
+              "name": "承認",
+              "desc": "あなたが結論を確認して承認する",
+              "caption": "あなたが確認して承認するまで、何も使われません。"
+            },
+            "correction": {
+              "name": "修正",
+              "desc": "保護者の修正が結論を更新する",
+              "caption": "気になるところがあれば修正してください — 直しは次のレッスンまでに反映されます。"
+            },
+            "yours": {
+              "name": "あなたのもの",
+              "desc": "出所を示すチップと、最後の約束",
+              "caption": "{name}さんがいちばん学びやすい方法のデジタルツインです。見るのも直すのも、あなたです。"
+            }
+          }
+        }
       },
       "edit": {
         "error": "保存できませんでした。もう一度お試しください。",
@@ -8557,7 +8721,14 @@
         "schoolsFieldPrincipalEmail": "校長のメールアドレス",
         "schoolsFieldPhone": "電話番号",
         "schoolsEmptyTitle": "学校はまだありません",
-        "schoolsEmptyBody": "最初の学校を追加して、学習者とスタッフの登録を始めましょう。"
+        "schoolsEmptyBody": "最初の学校を追加して、学習者とスタッフの登録を始めましょう。",
+        "settingsSectionPrivacy": "プライバシーとレポート",
+        "settingsPerLearnerDrilldown": "学習者単位のドリルダウン",
+        "settingsPerLearnerDrilldownHint": "学区のレポートを集計中心に保つため、既定ではオフです。管理者は個々の学習者レコードを開かずに、学校と学区の傾向を確認できます。学区のプライバシーポリシーが学区コンソールからの学習者単位の閲覧を認めている場合にのみ、オンにしてください。",
+        "drilldownOffTitle": "この学区では学習者単位のドリルダウンがオフです",
+        "drilldownOffBody": "学区のレポートは集計中心です。学校と学区の傾向は表示されますが、個々の学習者レコードはこのコンソールでは開けません。学区管理者は「学区設定」で学習者単位のドリルダウンをオンにできます。",
+        "drilldownOffNote": "この学区では学習者単位のドリルダウンがオフです。名簿管理のため氏名は一覧に残りますが、学習者の詳細ページは開けません。",
+        "drilldownOpenSettings": "学区設定を開く"
       },
       "activity": [
         {
@@ -8638,7 +8809,39 @@
         }
       ],
       "sub": "学区の進捗を監視し、学校を管理し、すべての学習者を支援します。",
-      "title": "学区の概要"
+      "title": "学区の概要",
+      "certification": {
+        "title": "コンテンツ認証",
+        "rollback": "安全性または正確性の SLO が破られた場合、配信は自動的に人が作成したコンテンツのみに戻ります。",
+        "sealedAt": "スコアカードの封印 {time}",
+        "mode": {
+          "authored_only": "レッスンは人が作成したコンテンツのみを配信します — 生成されたレッスンスクリプトは使用していません。",
+          "llm_preferred": "生成されたレッスンスクリプトを優先して配信します。生成に失敗した場合は、理由を記録したうえで人が作成したテンプレートを配信します。",
+          "llm_required": "生成されたレッスンスクリプトが必須です。生成に失敗した場合は、代替を返さず、明示的に利用不可の状態を返します。",
+          "killSwitch": "生成レッスンはデプロイ単位で無効化されています — 配信モードが何を要求しても、人が作成したコンテンツのみを使用します。",
+          "unrecognized": "設定された配信モードは、このビルドが認識できないものです：",
+          "unknown": "配信モードを読み取れませんでした。"
+        },
+        "status": {
+          "certified": "封印済みスコアカードを検証しました",
+          "not_certified": "未認証",
+          "not_required": "認証は不要です"
+        },
+        "field": {
+          "modelPolicy": "モデルポリシー",
+          "promptFamily": "プロンプトファミリー",
+          "schema": "レッスンスキーマ",
+          "evaluator": "評価器",
+          "absent": "未認証"
+        },
+        "reason": {
+          "path_unset": "このデプロイには封印済みスコアカードがマウントされていません。",
+          "unreadable": "設定されたスコアカードファイルを読み取れませんでした。",
+          "invalid_json": "設定されたスコアカードファイルは有効な JSON ではありません。",
+          "seal_missing": "このスコアカードには sha256 の封印がないため、記載内容はいずれも信頼できません。",
+          "seal_mismatch": "スコアカードの封印が内容と一致しません — 封印後に変更されているため、記載されたバージョンは表示しません。"
+        }
+      }
     },
     "accountMenu": {
       "aria": "アカウントとワークスペースのメニュー",
@@ -9809,7 +10012,41 @@
       "supportTitle": "学習者のサポート内訳",
       "title": "学校の概要",
       "titleSped": "SPEDワークスペース",
-      "viewAllClasses": "すべてのクラスを表示"
+      "viewAllClasses": "すべてのクラスを表示",
+      "serve": {
+        "gridTitle": "チューター別の準備状況",
+        "gridFootnote": "各行は、この学校自身のレッスンセッションに記録された配信モードとコンテンツソースを読み取ります — 学習者のレッスンが持つ出所情報と同じものです。対象期間にセッションがないチューターは、状態を報告しません。",
+        "fallbackReason": "フォールバックの理由：{reason}",
+        "lastServed": "最終配信 {time}",
+        "state": {
+          "no_recent_sessions": "最近のセッションなし",
+          "unstamped": "ソース未記録",
+          "generated": "生成",
+          "mixed": "生成 + 人が作成",
+          "authored": "人が作成",
+          "fallback": "人が作成した内容にフォールバック"
+        },
+        "detail": {
+          "noSessions": "この期間に配信されたレッスンはありません",
+          "notReadable": "配信記録を読み取れませんでした",
+          "unstamped": "{sessions, plural, other {#件のレッスンがソース未記録で配信されました}}",
+          "served": "モード {modes} · ソース {sources}",
+          "servedNoMode": "ソース {sources}"
+        }
+      },
+      "consent": {
+        "title": "パーソナライズの同意",
+        "note": "パーソナライズは、承認済みの学習プロフィールがある場合にのみ動作します。辞退した場合も学習は続きます — すべてのレッスンは決定論的な、人が作成したコンテンツで配信されます。",
+        "bucket": {
+          "active": "パーソナライズ有効",
+          "pending": "保護者の承認待ち",
+          "declined": "辞退 — 決定論的なレッスンのみ"
+        },
+        "withheld": "非表示",
+        "population": "{count, plural, other {#件の学習者プロフィールを読み取りました}}",
+        "unclassified": "{count, plural, other {#件のプロフィールは別のステータスのため、上記のグループには含まれていません}}",
+        "suppressionNote": "学習者が {threshold} 人未満のグループの件数は、個人が特定されないように非表示にします。"
+      }
     },
     "scope": {
       "district": "地区",
@@ -10527,7 +10764,9 @@
         "participationTrend": "学習者の習熟度と順調割合を組織単位で記録する日次スナップショットです。スナップショットのない日は空白であり、ゼロではありません。",
         "spedRollup": "拠点ごとの有効な IEP 目標、担当ケース割り当て、今後のレビュー、介入の件数です。",
         "caseload": "セラピストと学習者の有効な割り当てです。プレビューは件数制限付きです。完全なページ付き名簿は担当ケースコンソールにあります。",
-        "consentGaps": "確定済みIEPの学習者のうち有効な同意記録がない人数 — 上限付きプレビュー一覧からではなく、データベースの無制限カウントです。"
+        "consentGaps": "確定済みIEPの学習者のうち有効な同意記録がない人数 — 上限付きプレビュー一覧からではなく、データベースの無制限カウントです。",
+        "serveProvenance": "完了した各レッスンに記録されたソース（生成、レビュー済み、人が作成、人が作成へのフォールバック）と、その時点で有効な配信モードを、チューター別に集計します。対象期間にセッションのないチューターには、報告できる状態がありません。",
+        "personalizationConsent": "学習プロフィールのレコードに記録された承認ステータスで学習者を分類します — レッスンをパーソナライズしてよいかを判断するのと同じ条件です。"
       },
       "panel": {
         "participationTrend": "参加トレンド",
@@ -10677,7 +10916,8 @@
         "manageClasses": "クラスを管理",
         "openReviews": "IEP レビュー",
         "openCaseload": "担当ケース",
-        "provisionLearner": "学習者をプロビジョニング"
+        "provisionLearner": "学習者をプロビジョニング",
+        "serveReadiness": "チューターの準備状況"
       },
       "panelState": {
         "permissionLimited": "あなたのロールにはこのデータが含まれていません。値は保留されます — ゼロではありません。",
@@ -14286,11 +14526,45 @@
     },
     "teacher": {
       "title": "アダプティブ学習",
-      "subtitle": "この生徒の目標スタンダード、サポートありとサポートなしの習得状況、土台のスキルの抜け、そして確認の依頼。"
+      "subtitle": "この生徒の目標スタンダード、サポートありとサポートなしの習得状況、土台のスキルの抜け、そして確認の依頼。",
+      "reteach": {
+        "title": "再指導の記録",
+        "diagnosisConceptGap": "概念のギャップ — 確認テストの前に、その考え方が定着していませんでした",
+        "diagnosisHintDependent": "ヒント依存 — 確認テストはヒントの段階的な支援に支えられていました",
+        "diagnosisModalityMismatch": "モダリティの不一致 — 前の手順は自力でできていましたが、確認テストの表し方がしっくりきませんでした",
+        "plan": "{tutor}は「{lesson}」の中で{skill}を別の方法で教え直し、その後、同じスキルを再確認しました。",
+        "recheckPassed": "再確認は自力で合格しました。",
+        "recheckSupported": "再確認では、まだ「いっしょに解く」サポートが必要でした。",
+        "recheckPending": "再確認はまだ回答されていません。",
+        "invariant": "習熟度が更新されるのは、再確認に自力で合格したときだけです。"
+      },
+      "recommendations": {
+        "title": "提案 · 決めるのはあなたです",
+        "note": "AIVO は提案するだけで、決めるのはあなたです。あなたが承認するまで、何も適用されません。",
+        "accept": "承認する",
+        "notNow": "今はしない",
+        "acceptedConfirmation": "承認しました — 次のレッスン計画に反映されます。",
+        "reviewInCurriculum": "「カリキュラム」で確認する",
+        "dismissedSuppressed": "今はしない — AIVO は 2 週間、再提案しません。",
+        "dismissedRecorded": "今はしない — あなたの判断を記録し、この提案は終了しました。",
+        "footer": "あなたの判断は、氏名と提案の根拠となった証跡とともに記録されます。"
+      }
     },
     "therapist": {
       "title": "アクセスとサポート",
-      "subtitle": "アクセスの障壁、サポートへの反応、そしてあなたのサービス提供に関わる気づき。"
+      "subtitle": "アクセスの障壁、サポートへの反応、そしてあなたのサービス提供に関わる気づき。",
+      "gentle": {
+        "title": "練習セッション · やさしい採点",
+        "goalsLabel": "あなたが設定した目標",
+        "groupHeading": "{tutor}・{subject}",
+        "sessionsLine": "{count, plural, other {#回の練習セッション}} · 時間は計りません。",
+        "acceptedLine": "{count, plural, other {#回の試行を受け付けました}} — 試行が不正解とされることはありません。",
+        "typedFallbackLine": "入力による代替手段を{count, plural, other {#回}}使用 — 同じように扱われます。",
+        "confidenceLabel": "自信の推移（学習者のチェックイン）",
+        "confidenceTrend": "「{start}」 → 「{end}」",
+        "checkinsLabel": "チェックイン · 採点はしません",
+        "attribution": "練習セッションは、あなたが設定した目標と並べて表示されるだけで、いずれかの目標に紐づけられるわけではありません — AIVO がセッションを目標に自動で割り当てることはありません。"
+      }
     },
     "caregiver": {
       "title": "学びのお知らせ",
@@ -15715,7 +15989,59 @@
       "startErrorHome": "ホームへ戻る",
       "doneTitle": "おつかれさまでした！",
       "doneBody": "{count}個のアクティビティを調整して、{name}さんにぴったりのスタート地点を見つけました。",
-      "doneCta": "プランを見る"
+      "doneCta": "プランを見る",
+      "pauseTitle": "ウォームアップはちょっとひと休み",
+      "pauseBody": "問題をつくる係が、まだ準備できていないみたい。なくなるものはないよ — きみの続きはここに保存してあるよ。",
+      "pauseRetry": "もう一度ためす",
+      "pauseExit": "あとでもどってくる",
+      "provenanceHint": "この問題がどこから来たか",
+      "earlyDoneTitle": "これでじゅうぶん — ありがとう！",
+      "earlyDoneBody": "きみのチューターは、はじめるのにちょうどいい場所がわかったよ。ここでは成績はつかないよ —「まだよくわからない」も、やさしくはじめる場所を教えてくれるんだ。",
+      "areas": {
+        "counting": "かずをかぞえる",
+        "operations": "たしざんとひきざん",
+        "place_value": "位取り",
+        "fractions": "分数",
+        "measurement": "測定とデータ",
+        "shapes": "かたち",
+        "ratios": "比と割合",
+        "numbers": "数",
+        "expressions": "式",
+        "functions": "関数",
+        "data": "データと確率",
+        "letter_sounds": "文字の音",
+        "story_reading": "物語を読む",
+        "fact_reading": "説明文を読む",
+        "words": "ことばと文法",
+        "writing": "書くこと",
+        "speaking_listening": "話すこと・聞くこと",
+        "math": "算数",
+        "reading": "読み",
+        "science": "理科",
+        "social_studies": "社会科",
+        "speech": "発音",
+        "feelings": "きもちと友だち",
+        "life_skills": "生活スキル",
+        "focus": "段取りと整理",
+        "general": "ウォームアップ"
+      },
+      "learner": {
+        "introKicker": "きみの番だよ",
+        "introTitle": "{name}さん、はじめる場所をいっしょに見つけよう",
+        "introBody": "ウォームアップの質問をいくつか。きみのチューターが、どこからはじめればいいかわかるよ。成績もタイマーもないよ。「まだよくわからない」も、いつだっていい答えだよ。",
+        "introCta": "準備できたよ",
+        "saveLater": "今はやめておく",
+        "finishLater": "保存してここでおしまい",
+        "backHome": "チューターにもどる",
+        "declinedBody": "きみは「今はやらない」と言ったね — それも大切な気持ちだよ。準備ができたら、ウォームアップはいつでもここで待っているよ。何も記録されていないよ。",
+        "doneBody": "きみのチューターは、はじめるのにちょうどいい場所がわかったよ。おぼえておいてね、ここでは成績はつかないよ。",
+        "doneCta": "チューターにもどる",
+        "finalizeErrorBody": "質問はぜんぶ終わって、答えも保存されているよ — 最後のステップだけがうまくいかなかったんだ。もういちどやってみよう。",
+        "finalizeErrorHome": "チューターにもどる — あとでもういちどためそう",
+        "startErrorHome": "チューターにもどる",
+        "pauseExit": "チューターにもどる",
+        "ungradedNote": "きみに合うレベルをさがしているよ — 答えに○×はつかないよ"
+      }
     },
     "roleRunner": {
       "loading": "アセスメントを読み込んでいます…",

@@ -981,7 +981,8 @@
       },
       "lockedErrorTitle": "没有发出去",
       "lockedErrorBody": "这次没能告诉你的大人。要再试一次吗？",
-      "lockedRetry": "再试一次"
+      "lockedRetry": "再试一次",
+      "anySubject": "任意科目"
     },
     "stage": {
       "back": "首页",
@@ -1294,7 +1295,13 @@
         "offlineCta": "继续尝试",
         "voiceTitle": "这台设备上我听不到你的声音",
         "voiceSub": "没关系 — 你可以用点按和打字完成所有内容。",
-        "voiceCta": "用点按和打字继续"
+        "voiceCta": "用点按和打字继续",
+        "baselineSub": "一次小小的热身，就能让{tutor}知道该从哪里开始。没有分数 — 只是想认识你。",
+        "entitlementTitle": "这位辅导老师正在等你",
+        "entitlementSub": "请大人在家庭套餐里解锁{tutor}。",
+        "weeklyLimitTitle": "这一周的学习你全部完成啦！",
+        "weeklyLimitSub": "休息的时候，你的大脑也在长大哦。",
+        "emptyCurriculumTitle": "你的课程正在安排中"
       },
       "homework": {
         "title": "作业帮助",
@@ -1325,7 +1332,10 @@
         "soundToggle": "打开或关闭课程声音",
         "ladderUsed": "{rung} — 已使用",
         "ladderLocked": "{rung} — 完成前面的步骤后解锁",
-        "moveProgress": "已完成 {done} / {total} 个动作"
+        "moveProgress": "已完成 {done} / {total} 个动作",
+        "openChat": "向{tutor}提问",
+        "inkCanvas": "绘画区 — 用手指画画",
+        "keyWordSpeak": "听“{word}”这个词"
       },
       "noHintPenaltyBadge": "提示不扣分 — 会提问才聪明",
       "breakSaved": "你的位置会保留 7 天。休息时,时钟永远不会走。",
@@ -1423,8 +1433,29 @@
           "turnBigger": "增大 {degrees}°",
           "turnSmaller": "减小 {degrees}°",
           "xAlone": "x 独自站立 — x = {value}!",
-          "yourTurn": "轮到你了 — 拍出来!"
-        }
+          "yourTurn": "轮到你了 — 拍出来!",
+          "anotherLabel": "换个方法",
+          "encourageLabel": "来自你的辅导老师",
+          "hintLabel": "提示",
+          "imStuck": "我卡住了",
+          "missAngle": "你现在是 {degrees}° — 往哪边转会更接近 {target}°？",
+          "missArea": "数一数每条边上有几格，然后相乘。",
+          "missCorner": "({x}, {y}) 和两边的相邻点没有对齐。",
+          "missEvidence": "这是事实 — 但它能证明论点确实发生了吗？",
+          "missLabel": "继续加油",
+          "missLine": "看看你的线和每个星星点相交在哪里。",
+          "missTick": "那个刻度是 {index}/{total} — 从 0 开始重新数一数你跳了几下。",
+          "notYet": "还不对 — 看看线索再试一次。",
+          "solveTogether": "我们一起来做 — {another}",
+          "solveTogetherPlain": "我们一起来做 — 这一题我们组队搞定。",
+          "stuckEncourage": "猜一猜也是学习 — 大胆试试看。我就在你身边。",
+          "supportLabel": "我们一起做到了",
+          "togetherWin": "我们一起做到了。{win}",
+          "winFallback": "就是这样 — 你做到了。",
+          "winLabel": "你做到了"
+        },
+        "oopsFull": "这个位置满了 — 换一个试试。",
+        "oopsWrongSpot": "换个位置试试。"
       },
       "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。",
       "madeForHowYouLearn": "为你的学习方式量身打造。",
@@ -1473,7 +1504,32 @@
         "contentLanguageNote": "此预览为英语",
         "fullscreen": "全屏",
         "exitFullscreen": "退出全屏"
-      }
+      },
+      "stagePlan": {
+        "ready": "欢迎 + 心情小签到",
+        "learn": "讲解卡 — 一次讲一个要点",
+        "guided": "我们一起试一个",
+        "practice": "招牌活动",
+        "show": "展示你会的（第一个提示不扣分）",
+        "reflect": "感觉怎么样 + 接下来做什么"
+      },
+      "chatThinking": "思考中……",
+      "offlineBanner": "📡 没有网络 — 你保存好的课程照样能上。等你重新联网，进度就会同步。",
+      "completeConfidence": "感觉的变化：{start} → {end}",
+      "hearItFirst": "先听一听",
+      "aacTitle": "快捷用语（AAC）",
+      "aacHelp": "我需要帮助",
+      "aacAgain": "请再来一次",
+      "aacDidIt": "我做到了",
+      "aacBreak": "我想休息一下",
+      "aacNote": "点一下就会读出来，还会告诉{tutor}。",
+      "moreSupports": "更多帮助",
+      "saveExitWaits": "保存并退出 — 课程会等你 7 天",
+      "todaysPlan": "今天的计划",
+      "planHere": "· 现在在这里",
+      "keyWordsTapToHear": "关键词 — 点一下就能听",
+      "inkStartOver": "重新开始",
+      "inkImDone": "我完成啦 ✨"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",
@@ -1915,7 +1971,115 @@
         "sensory": "感官特征",
         "subjectsGlance": "科目概览",
         "supportDefaults": "支持默认设置",
-        "yes": "是"
+        "yes": "是",
+        "no": "否",
+        "tutorStyle": "辅导老师风格",
+        "state": {
+          "approved": "已批准",
+          "awaitingReview": "等待你审阅",
+          "inProgress": "构建中",
+          "revision": "第 {n} 版",
+          "approvedByYou": "由你于 {date} 批准",
+          "approvedOn": "于 {date} 批准",
+          "corrections": "{n, plural, other {# 项更正正在审阅中}}"
+        },
+        "correction": {
+          "suggest": "提出更正",
+          "cancel": "取消",
+          "submit": "提交审阅",
+          "submitting": "正在提交……",
+          "valueLabel": "正确的内容应该是",
+          "valuePlaceholder": "你认为这里应该是什么",
+          "noteLabel": "添加备注（可选）",
+          "notePlaceholder": "任何有助于审阅的信息——例如你在家里观察到的情况……",
+          "yoursUnderReview": "你的更正 — 审阅中",
+          "teamUnderReview": "来自你团队的更正 — 审阅中",
+          "reviewExplainer": "更正会先经过审阅，然后才会生效——在此之前，{name} 的课程仍会使用已批准的档案。",
+          "required": "请先填写更正后的内容。",
+          "error": "我们无法提交这条更正。请重试。",
+          "sent": "更正已提交审阅。"
+        },
+        "story": {
+          "watch": "观看运作方式 · 39 秒",
+          "hide": "隐藏影片",
+          "eyebrow": "AIVO 如何构建 {name} 的学习大脑",
+          "badge": "家长信任故事 · 39 秒循环",
+          "fallbackName": "你的孩子",
+          "brainLabel": "{name} 的学习大脑",
+          "pause": "暂停",
+          "play": "播放",
+          "restart": "重新播放",
+          "showText": "以文字阅读",
+          "hideText": "隐藏文字",
+          "storyboardTitle": "逐幕来看",
+          "sceneSeconds": "{seconds} 秒",
+          "sceneAnnounce": "第 {index} 幕，共 {total} 幕：{scene}。",
+          "footnote": "这是一段说明，而不是进度条：每条结论都保留其来源，影片中也从不显示模型进度百分比。",
+          "signals": {
+            "pace": "节奏稳定",
+            "visuals": "喜欢图像",
+            "retries": "重试有帮助",
+            "bigText": "大字号"
+          },
+          "nodes": {
+            "pace": "节奏",
+            "visualsFirst": "图像优先",
+            "speechFirst": "语音优先",
+            "bigTargets": "大触控目标",
+            "gentleRetries": "温和重试",
+            "readAloud": "朗读"
+          },
+          "reviewCard": {
+            "title": "审阅 {name} 的大脑",
+            "subtitle": "{count} 条结论 · 每条都显示来源",
+            "subtitleGeneric": "每条结论都显示来源",
+            "stamp": "✓ 已由你批准 · 第 {revision} 版",
+            "stampGeneric": "✓ 已由你批准"
+          },
+          "correction": "“请优先使用语音”",
+          "flags": {
+            "checking": "检查中……",
+            "updated": "已更新 ✓"
+          },
+          "provenance": {
+            "approved": "家长已批准 · 第 {revision} 版",
+            "approvedGeneric": "家长已批准",
+            "teachingOnly": "仅用于教学 — 绝不用于广告",
+            "labeled": "AIVO 的推断均已标注"
+          },
+          "scenes": {
+            "warmup": {
+              "name": "热身",
+              "desc": "基线信号汇入大脑",
+              "caption": "{name} 的热身展现了他们的学习方式——节奏、成功、重试。没有分数。"
+            },
+            "patterns": {
+              "name": "规律",
+              "desc": "信号连结成一份带标注的学习档案",
+              "caption": "AIVO 把这些信号转化为一份学习档案：{name} 的大脑。"
+            },
+            "tutors": {
+              "name": "辅导老师",
+              "desc": "全部 {count} 位辅导老师围绕同一个大脑",
+              "caption": "全部 {count} 位辅导老师读取同一个大脑——一个孩子，一幅完整的画像。"
+            },
+            "approval": {
+              "name": "批准",
+              "desc": "你审阅这些结论并予以批准",
+              "caption": "在你审阅并批准之前，任何内容都不会被使用。"
+            },
+            "correction": {
+              "name": "更正",
+              "desc": "家长的一次更正会更新一条结论",
+              "caption": "发现不对的地方？直接更正——修改会在下一节课之前生效。"
+            },
+            "yours": {
+              "name": "属于你",
+              "desc": "来源标签与结尾的承诺",
+              "caption": "这是 {name} 最佳学习方式的数字孪生。你可以查看，也可以更正。"
+            }
+          }
+        }
       },
       "edit": {
         "error": "无法保存——请重试。",
@@ -8557,7 +8721,14 @@
         "schoolsFieldPrincipalEmail": "校长邮箱",
         "schoolsFieldPhone": "电话",
         "schoolsEmptyTitle": "还没有学校",
-        "schoolsEmptyBody": "添加您的第一所学校，开始注册学习者和教职员工。"
+        "schoolsEmptyBody": "添加您的第一所学校，开始注册学习者和教职员工。",
+        "settingsSectionPrivacy": "隐私与报表",
+        "settingsPerLearnerDrilldown": "单个学习者下钻",
+        "settingsPerLearnerDrilldownHint": "默认关闭，以保持学区报表以汇总数据为先：管理员无需打开个别学习者的记录，即可查看学校和学区的趋势。仅当您学区的隐私政策允许从学区控制台查看单个学习者时，才启用此项。",
+        "drilldownOffTitle": "您的学区已关闭单个学习者下钻",
+        "drilldownOffBody": "学区报表以汇总数据为先：可以查看学校和学区的趋势，但个别学习者的记录在此控制台中不予开放。学区管理员可以在“学区设置”中启用单个学习者下钻。",
+        "drilldownOffNote": "您的学区已关闭单个学习者下钻。名单管理仍会列出姓名，但学习者详情页不予开放。",
+        "drilldownOpenSettings": "打开学区设置"
       },
       "activity": [
         {
@@ -8638,7 +8809,39 @@
         }
       ],
       "sub": "监控学区进展、管理学校，并为每位学习者提供支持。",
-      "title": "学区概览"
+      "title": "学区概览",
+      "certification": {
+        "title": "内容认证",
+        "rollback": "若安全性或正确性 SLO 被突破，投放会自动回退为仅使用人工编写的内容。",
+        "sealedAt": "记分卡封存于 {time}",
+        "mode": {
+          "authored_only": "课程仅投放人工编写的内容 — 未使用任何生成的课程脚本。",
+          "llm_preferred": "优先投放生成的课程脚本；生成失败时会投放人工编写的模板，并记录失败原因。",
+          "llm_required": "必须使用生成的课程脚本；生成失败时会明确返回不可用状态，而不是任何替代内容。",
+          "killSwitch": "生成课程已在部署层面关闭 — 无论投放模式如何要求，都只使用人工编写的内容。",
+          "unrecognized": "此版本无法识别所配置的投放模式：",
+          "unknown": "无法读取投放模式。"
+        },
+        "status": {
+          "certified": "封存记分卡已验证",
+          "not_certified": "尚未认证",
+          "not_required": "无需认证"
+        },
+        "field": {
+          "modelPolicy": "模型策略",
+          "promptFamily": "提示词族",
+          "schema": "课程结构定义",
+          "evaluator": "评估器",
+          "absent": "尚未认证"
+        },
+        "reason": {
+          "path_unset": "此部署未挂载任何封存记分卡。",
+          "unreadable": "无法读取所配置的记分卡文件。",
+          "invalid_json": "所配置的记分卡文件不是有效的 JSON。",
+          "seal_missing": "该记分卡没有 sha256 封印，因此其中的任何内容都不可信。",
+          "seal_mismatch": "记分卡的封印与其内容不符 — 它在封存之后被改动过，因此不显示其中的版本信息。"
+        }
+      }
     },
     "accountMenu": {
       "aria": "账户和工作区菜单",
@@ -9809,7 +10012,41 @@
       "supportTitle": "学员支持细分",
       "title": "学校概览",
       "titleSped": "SPED 工作区",
-      "viewAllClasses": "查看所有班级"
+      "viewAllClasses": "查看所有班级",
+      "serve": {
+        "gridTitle": "各辅导老师的就绪情况",
+        "gridFootnote": "每一行读取的是本校自身课程会话中记录的投放模式和内容来源 — 与学习者课程所携带的来源信息完全相同。在该时间段内没有会话的辅导老师不报告任何状态。",
+        "fallbackReason": "回退原因：{reason}",
+        "lastServed": "最近投放于 {time}",
+        "state": {
+          "no_recent_sessions": "近期无会话",
+          "unstamped": "未记录来源",
+          "generated": "生成内容",
+          "mixed": "生成 + 人工编写",
+          "authored": "人工编写",
+          "fallback": "已回退到人工编写内容"
+        },
+        "detail": {
+          "noSessions": "此时间段内未投放任何课程",
+          "notReadable": "无法读取投放记录",
+          "unstamped": "{sessions, plural, other {# 节课投放时未记录来源}}",
+          "served": "模式 {modes} · 来源 {sources}",
+          "servedNoMode": "来源 {sources}"
+        }
+      },
+      "consent": {
+        "title": "个性化同意",
+        "note": "只有在学习档案获得批准后，个性化才会运行。未同意的学习者照样继续学习 — 他们的每一节课都改为投放确定性的人工编写内容。",
+        "bucket": {
+          "active": "个性化已启用",
+          "pending": "等待家长批准",
+          "declined": "已拒绝 — 仅提供确定性课程"
+        },
+        "withheld": "已隐去",
+        "population": "{count, plural, other {已读取 # 份学习者档案}}",
+        "unclassified": "{count, plural, other {# 份档案属于其他状态，未计入上述分组}}",
+        "suppressionNote": "当学习者少于 {threshold} 人时，分组计数会被隐去，以免据此识别出个人。"
+      }
     },
     "scope": {
       "district": "学区",
@@ -10527,7 +10764,9 @@
         "participationTrend": "组织每日快照，记录学习者掌握度与达标占比。没有快照的日子是空缺，不是零。",
         "spedRollup": "按站点统计的有效 IEP 目标、个案分配、即将到来的审查和干预。",
         "caseload": "治疗师与学习者的有效分配。预览有限；个案控制台提供完整的分页名单。",
-        "consentGaps": "已定稿 IEP 且没有有效同意记录的学习者——来自数据库的无上限计数，绝不从有限的预览列表推算。"
+        "consentGaps": "已定稿 IEP 且没有有效同意记录的学习者——来自数据库的无上限计数，绝不从有限的预览列表推算。",
+        "serveProvenance": "按辅导老师统计每节已完成课程所记录的内容来源（生成、已审核、人工编写或人工编写回退），以及当时生效的投放模式。在该时间段内没有会话的辅导老师没有可报告的状态。",
+        "personalizationConsent": "按学习档案记录上的批准状态对学习者分组 — 这与决定一节课是否可以个性化的判定条件完全相同。"
       },
       "panel": {
         "participationTrend": "参与趋势",
@@ -10677,7 +10916,8 @@
         "manageClasses": "管理班级",
         "openReviews": "IEP 审查",
         "openCaseload": "个案",
-        "provisionLearner": "开通学习者账号"
+        "provisionLearner": "开通学习者账号",
+        "serveReadiness": "辅导老师就绪情况"
       },
       "panelState": {
         "permissionLimited": "您的角色不包含这些数据。数值被暂缓显示——不是零。",
@@ -14286,11 +14526,45 @@
     },
     "teacher": {
       "title": "自适应学习",
-      "subtitle": "该学生的目标标准、在支持下掌握与独立掌握的情况、基础技能缺口，以及审核请求。"
+      "subtitle": "该学生的目标标准、在支持下掌握与独立掌握的情况、基础技能缺口，以及审核请求。",
+      "reteach": {
+        "title": "重教记录",
+        "diagnosisConceptGap": "概念缺口 — 在检测之前，这个概念还没有真正建立起来",
+        "diagnosisHintDependent": "依赖提示 — 检测是靠提示阶梯撑下来的",
+        "diagnosisModalityMismatch": "呈现方式不匹配 — 前面的步骤都是独立完成的，但检测所用的呈现方式没能理解",
+        "plan": "{tutor}在“{lesson}”中用另一种方式重新讲解了{skill}，随后对同一技能进行了复检。",
+        "recheckPassed": "复检已独立通过。",
+        "recheckSupported": "复检仍需要“一起解决”的支持。",
+        "recheckPending": "复检尚未作答。",
+        "invariant": "只有当复检被独立通过时，掌握度才会更新。"
+      },
+      "recommendations": {
+        "title": "建议 · 由您决定",
+        "note": "AIVO 只提建议，决定权在您。在您接受之前，任何建议都不会被应用。",
+        "accept": "接受",
+        "notNow": "暂不采纳",
+        "acceptedConfirmation": "已接受 — 已排入下一份课程计划。",
+        "reviewInCurriculum": "在“课程”中查看",
+        "dismissedSuppressed": "暂不采纳 — AIVO 在 2 周内不会再次建议。",
+        "dismissedRecorded": "暂不采纳 — 您的决定已记录，此建议已关闭。",
+        "footer": "您的决定会连同您的姓名和该建议所依据的证据一并记录。"
+      }
     },
     "therapist": {
       "title": "可及性与支持",
-      "subtitle": "可及性障碍、对支持的反应，以及与您的服务提供相关的发现。"
+      "subtitle": "可及性障碍、对支持的反应，以及与您的服务提供相关的发现。",
+      "gentle": {
+        "title": "练习会话 · 温和评分",
+        "goalsLabel": "您设定的目标",
+        "groupHeading": "{tutor}·{subject}",
+        "sessionsLine": "{count, plural, other {# 次练习会话}} · 从不计时。",
+        "acceptedLine": "{count, plural, other {已接受 # 次尝试}} — 尝试从不会被判为错误。",
+        "typedFallbackLine": "使用打字替代方式 {count, plural, other {# 次}} — 它同样计入。",
+        "confidenceLabel": "信心变化趋势（学习者签到）",
+        "confidenceTrend": "“{start}” → “{end}”",
+        "checkinsLabel": "签到 · 从不评分",
+        "attribution": "练习会话与您设定的目标并列显示，而不会归属到其中某一个目标 — AIVO 绝不会自行把某次会话归到某个目标上。"
+      }
     },
     "caregiver": {
       "title": "学习动态",
@@ -15715,7 +15989,59 @@
       "startErrorHome": "返回主页",
       "doneTitle": "全部完成！",
       "doneBody": "我们通过 {count} 个自适应活动为 {name} 找到了合适的起点。",
-      "doneCta": "查看计划"
+      "doneCta": "查看计划",
+      "pauseTitle": "你的热身要小小地暂停一下",
+      "pauseBody": "出题的小帮手还没准备好。什么都不会丢 — 你的进度就保存在这里。",
+      "pauseRetry": "再试一次",
+      "pauseExit": "稍后再来",
+      "provenanceHint": "这道题的来源",
+      "earlyDoneTitle": "这样就够啦 — 谢谢你！",
+      "earlyDoneBody": "现在你的辅导老师们知道该从哪里开始了。这里的一切都不是分数——“还不确定”只是告诉我们该从哪里轻轻起步。",
+      "areas": {
+        "counting": "数数",
+        "operations": "加法与减法",
+        "place_value": "数位",
+        "fractions": "分数",
+        "measurement": "测量与数据",
+        "shapes": "图形",
+        "ratios": "比与比例",
+        "numbers": "数与运算",
+        "expressions": "代数式",
+        "functions": "函数",
+        "data": "数据与概率",
+        "letter_sounds": "字母发音",
+        "story_reading": "故事阅读",
+        "fact_reading": "说明文阅读",
+        "words": "词汇与语法",
+        "writing": "写作",
+        "speaking_listening": "说与听",
+        "math": "数学",
+        "reading": "阅读",
+        "science": "科学",
+        "social_studies": "社会",
+        "speech": "语音发音",
+        "feelings": "情绪与友谊",
+        "life_skills": "生活技能",
+        "focus": "条理与整理",
+        "general": "热身"
+      },
+      "learner": {
+        "introKicker": "轮到你了",
+        "introTitle": "{name}，我们一起找到你的起点吧",
+        "introBody": "先做几道热身题，让你的辅导老师知道该从哪里开始。没有分数，也没有计时。“还不确定”永远是个很好的答案。",
+        "introCta": "我准备好了",
+        "saveLater": "现在先不要",
+        "finishLater": "保存并到此为止",
+        "backHome": "回到我的辅导老师",
+        "declinedBody": "你说了“现在不要”——这也很重要。等你准备好了，热身随时都在。什么都没有被记录。",
+        "doneBody": "现在你的辅导老师们知道该从哪里开始了。记住：这里的一切都不是分数。",
+        "doneCta": "回到我的辅导老师",
+        "finalizeErrorBody": "题目你已经全部答完，答案也保存好了 — 只是最后一步没有成功。我们再试一次吧。",
+        "finalizeErrorHome": "回到我的辅导老师 — 我们稍后再试",
+        "startErrorHome": "回到我的辅导老师",
+        "pauseExit": "回到我的辅导老师",
+        "ungradedNote": "正在了解你的水平 — 答案不分对错"
+      }
     },
     "roleRunner": {
       "loading": "正在加载你的评估…",

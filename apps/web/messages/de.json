@@ -981,7 +981,8 @@
       },
       "lockedErrorTitle": "Das hat nicht geklappt",
       "lockedErrorBody": "Wir konnten deinen Erwachsenen diesmal nicht benachrichtigen. Nochmal versuchen?",
-      "lockedRetry": "Nochmal versuchen"
+      "lockedRetry": "Nochmal versuchen",
+      "anySubject": "Alle Fächer"
     },
     "stage": {
       "back": "Start",
@@ -1294,7 +1295,13 @@
         "offlineCta": "Weiter versuchen",
         "voiceTitle": "Ich kann dich auf diesem Gerät nicht hören",
         "voiceSub": "Kein Problem — du kannst alles antippen oder tippen.",
-        "voiceCta": "Mit Tippen weitermachen"
+        "voiceCta": "Mit Tippen weitermachen",
+        "baselineSub": "Ein kurzes Aufwärmen zeigt {tutor}, wo es losgeht. Keine Noten — wir lernen dich nur kennen.",
+        "entitlementTitle": "Dieser Tutor wartet auf dich",
+        "entitlementSub": "Bitte eine erwachsene Person, {tutor} in eurem Familientarif freizuschalten.",
+        "weeklyLimitTitle": "Du hast diese Woche ALLES gelernt!",
+        "weeklyLimitSub": "Dein Gehirn wächst auch, während du dich ausruhst.",
+        "emptyCurriculumTitle": "Deine Lektionen werden gerade geplant"
       },
       "homework": {
         "title": "Hausaufgabenhilfe",
@@ -1325,7 +1332,10 @@
         "soundToggle": "Lektionstöne ein- oder ausschalten",
         "ladderUsed": "{rung} — schon benutzt",
         "ladderLocked": "{rung} — wird nach den früheren Stufen freigeschaltet",
-        "moveProgress": "{done} von {total} Bewegungen geschafft"
+        "moveProgress": "{done} von {total} Bewegungen geschafft",
+        "openChat": "{tutor} eine Frage stellen",
+        "inkCanvas": "Malfläche — male mit dem Finger",
+        "keyWordSpeak": "Das Wort {word} anhören"
       },
       "noHintPenaltyBadge": "Keine Hinweis-Strafe — Fragen ist klug",
       "breakSaved": "Dein Platz bleibt 7 Tage gespeichert. Die Uhr läuft nie, während du dich ausruhst.",
@@ -1423,8 +1433,29 @@
           "turnBigger": "Um {degrees}° vergrößern",
           "turnSmaller": "Um {degrees}° verkleinern",
           "xAlone": "x steht allein — x = {value}!",
-          "yourTurn": "Du bist dran — spiel es nach!"
-        }
+          "yourTurn": "Du bist dran — spiel es nach!",
+          "anotherLabel": "Noch ein Weg",
+          "encourageLabel": "Von deinem Tutor",
+          "hintLabel": "Tipp",
+          "imStuck": "Ich komme nicht weiter",
+          "missAngle": "Du bist bei {degrees}° — in welche Richtung kommst du näher an {target}°?",
+          "missArea": "Zähl die Kästchen an jeder Seite und multipliziere dann.",
+          "missCorner": "({x}, {y}) liegt nicht auf einer Linie mit beiden Nachbarn.",
+          "missEvidence": "Stimmt — aber ZEIGT es auch, dass die Behauptung passiert?",
+          "missLabel": "Weiter so",
+          "missLine": "Schau, wo deine Linie jeden Sternpunkt trifft.",
+          "missTick": "Dieser Strich ist {index}/{total} — zähl deine Sprünge noch mal ab 0.",
+          "notYet": "Noch nicht — schau dir den Hinweis an und versuch es noch mal.",
+          "solveTogether": "Machen wir es zusammen — {another}",
+          "solveTogetherPlain": "Machen wir es zusammen — diese nehmen wir als Team.",
+          "stuckEncourage": "Raten gehört zum Lernen — probier einfach. Ich bin direkt bei dir.",
+          "supportLabel": "Zusammen haben wir es geschafft",
+          "togetherWin": "Zusammen haben wir es geschafft. {win}",
+          "winFallback": "Genau — du hast es geschafft.",
+          "winLabel": "Du hast es"
+        },
+        "oopsFull": "Der Platz ist schon belegt — probier einen anderen.",
+        "oopsWrongSpot": "Probier einen anderen Platz."
       },
       "sceneNeedsStage": "Diese Aktivität läuft auf der großen Bühne — öffne sie an einem Computer oder größeren Bildschirm, um diesen Teil zu spielen.",
       "madeForHowYouLearn": "Gemacht für die Art, wie du lernst.",
@@ -1473,7 +1504,32 @@
         "contentLanguageNote": "Diese Vorschau ist auf Englisch",
         "fullscreen": "Vollbild",
         "exitFullscreen": "Vollbild beenden"
-      }
+      },
+      "stagePlan": {
+        "ready": "Willkommen + Gefühle-Check",
+        "learn": "Lernkarte — eine Idee nach der anderen",
+        "guided": "Wir probieren eine zusammen",
+        "practice": "Deine besondere Aktivität",
+        "show": "Zeig, was du kannst (erster Tipp ohne Abzug)",
+        "reflect": "Wie hat es sich angefühlt + was kommt als Nächstes"
+      },
+      "chatThinking": "Ich denke nach…",
+      "offlineBanner": "📡 Kein Internet — deine gespeicherte Lektion geht trotzdem. Dein Fortschritt wird synchronisiert, sobald du wieder online bist.",
+      "completeConfidence": "Wie es sich angefühlt hat: {start} → {end}",
+      "hearItFirst": "Erst anhören",
+      "aacTitle": "Schnelle Wörter (AAC)",
+      "aacHelp": "Ich brauche Hilfe",
+      "aacAgain": "Nochmal bitte",
+      "aacDidIt": "Ich hab’s geschafft",
+      "aacBreak": "Pause bitte",
+      "aacNote": "Antippen sagt es laut — und {tutor} erfährt es.",
+      "moreSupports": "Mehr Unterstützung",
+      "saveExitWaits": "Speichern & beenden — die Lektion wartet 7 Tage",
+      "todaysPlan": "Der Plan für heute",
+      "planHere": "· hier",
+      "keyWordsTapToHear": "Wichtige Wörter — antippen zum Hören",
+      "inkStartOver": "Neu anfangen",
+      "inkImDone": "Ich bin fertig ✨"
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",
@@ -1915,7 +1971,115 @@
         "sensory": "Sensorisches Profil",
         "subjectsGlance": "Fächer auf einen Blick",
         "supportDefaults": "Standard-Unterstützung",
-        "yes": "Ja"
+        "yes": "Ja",
+        "no": "Nein",
+        "tutorStyle": "Tutor-Stil",
+        "state": {
+          "approved": "Genehmigt",
+          "awaitingReview": "Wartet auf Ihre Prüfung",
+          "inProgress": "Wird erstellt",
+          "revision": "Revision {n}",
+          "approvedByYou": "von Ihnen genehmigt {date}",
+          "approvedOn": "genehmigt {date}",
+          "corrections": "{n, plural, one {# Korrektur in Prüfung} other {# Korrekturen in Prüfung}}"
+        },
+        "correction": {
+          "suggest": "Korrektur vorschlagen",
+          "cancel": "Abbrechen",
+          "submit": "Zur Prüfung senden",
+          "submitting": "Wird gesendet…",
+          "valueLabel": "Was dort stehen sollte",
+          "valuePlaceholder": "Der Wert, den Sie hier erwarten würden",
+          "noteLabel": "Notiz hinzufügen (optional)",
+          "notePlaceholder": "Alles, was der Prüfung hilft — was Sie zu Hause beobachtet haben…",
+          "yoursUnderReview": "Ihre Korrektur — in Prüfung",
+          "teamUnderReview": "Eine Korrektur aus Ihrem Team — in Prüfung",
+          "reviewExplainer": "Korrekturen werden geprüft, bevor sich etwas ändert — bis dahin nutzen die Lektionen von {name} weiterhin das genehmigte Profil.",
+          "required": "Bitte tragen Sie zuerst den korrigierten Wert ein.",
+          "error": "Wir konnten diese Korrektur nicht senden. Bitte versuchen Sie es erneut.",
+          "sent": "Korrektur zur Prüfung gesendet."
+        },
+        "story": {
+          "watch": "Ansehen, wie es funktioniert · 39 Sek.",
+          "hide": "Film ausblenden",
+          "eyebrow": "Wie AIVO das Lerngehirn von {name} aufbaut",
+          "badge": "Vertrauensgeschichte für Eltern · Schleife, 39 Sek.",
+          "fallbackName": "Ihrem Kind",
+          "brainLabel": "Lerngehirn von {name}",
+          "pause": "Anhalten",
+          "play": "Abspielen",
+          "restart": "Neu starten",
+          "showText": "Als Text lesen",
+          "hideText": "Text ausblenden",
+          "storyboardTitle": "Szene für Szene",
+          "sceneSeconds": "{seconds} Sek.",
+          "sceneAnnounce": "Szene {index} von {total}: {scene}.",
+          "footnote": "Eine Erklärung, keine Fortschrittsanzeige: Jede Schlussfolgerung behält ihre Quelle, und der Film zeigt nie einen Prozentwert zum Modellfortschritt.",
+          "signals": {
+            "pace": "gleichmäßiges Tempo",
+            "visuals": "liebt Bilder",
+            "retries": "neue Versuche helfen",
+            "bigText": "große Schrift"
+          },
+          "nodes": {
+            "pace": "Tempo",
+            "visualsFirst": "Bilder zuerst",
+            "speechFirst": "Sprache zuerst",
+            "bigTargets": "große Tippflächen",
+            "gentleRetries": "sanfte Wiederholungen",
+            "readAloud": "vorlesen"
+          },
+          "reviewCard": {
+            "title": "Das Gehirn von {name} prüfen",
+            "subtitle": "{count} Schlussfolgerungen · jede zeigt ihre Quelle",
+            "subtitleGeneric": "Jede Schlussfolgerung zeigt ihre Quelle",
+            "stamp": "✓ Von Ihnen genehmigt · Revision {revision}",
+            "stampGeneric": "✓ Von Ihnen genehmigt"
+          },
+          "correction": "„Bitte zuerst Sprache“",
+          "flags": {
+            "checking": "wird geprüft…",
+            "updated": "aktualisiert ✓"
+          },
+          "provenance": {
+            "approved": "Von Eltern genehmigt · Rev. {revision}",
+            "approvedGeneric": "Von Eltern genehmigt",
+            "teachingOnly": "Nur für den Unterricht — niemals für Werbung",
+            "labeled": "AIVO-Schlussfolgerungen sind gekennzeichnet"
+          },
+          "scenes": {
+            "warmup": {
+              "name": "Aufwärmen",
+              "desc": "Signale aus dem Aufwärmen fliegen ins Gehirn",
+              "caption": "Das Aufwärmen von {name} zeigt, wie gelernt wird — Tempo, Erfolge, neue Versuche. Keine Noten."
+            },
+            "patterns": {
+              "name": "Muster",
+              "desc": "Signale verbinden sich zu einem gekennzeichneten Lernprofil",
+              "caption": "AIVO macht aus diesen Signalen ein Lernprofil: das Gehirn von {name}."
+            },
+            "tutors": {
+              "name": "Tutoren",
+              "desc": "Alle {count} Tutoren versammeln sich um das eine Gehirn",
+              "caption": "Alle {count} Tutoren lesen dasselbe Gehirn — ein Kind, ein Bild."
+            },
+            "approval": {
+              "name": "Genehmigung",
+              "desc": "Sie prüfen die Schlussfolgerungen und genehmigen sie",
+              "caption": "Nichts wird verwendet, bevor Sie es geprüft und genehmigt haben."
+            },
+            "correction": {
+              "name": "Korrektur",
+              "desc": "Eine Korrektur der Eltern aktualisiert eine Schlussfolgerung",
+              "caption": "Stimmt etwas nicht? Korrigieren Sie es — die Änderung greift vor der nächsten Lektion."
+            },
+            "yours": {
+              "name": "Ihres",
+              "desc": "Herkunfts-Chips und das abschließende Versprechen",
+              "caption": "Ein digitaler Zwilling der besten Lernweise von {name}. Sie sehen ihn, Sie korrigieren ihn."
+            }
+          }
+        }
       },
       "edit": {
         "error": "Konnte nicht gespeichert werden – bitte versuchen Sie es erneut.",
@@ -8557,7 +8721,14 @@
         "schoolsFieldPrincipalEmail": "E-Mail der Schulleitung",
         "schoolsFieldPhone": "Telefon",
         "schoolsEmptyTitle": "Noch keine Schulen",
-        "schoolsEmptyBody": "Fügen Sie Ihre erste Schule hinzu, um Lernende und Personal aufzunehmen."
+        "schoolsEmptyBody": "Fügen Sie Ihre erste Schule hinzu, um Lernende und Personal aufzunehmen.",
+        "settingsSectionPrivacy": "Datenschutz & Berichte",
+        "settingsPerLearnerDrilldown": "Detailansicht je Lernendem",
+        "settingsPerLearnerDrilldownHint": "Standardmäßig aus, damit die Bezirksberichte zuerst aggregiert bleiben: Administratoren sehen Trends von Schule und Bezirk, ohne einzelne Lernendenakten zu öffnen. Aktivieren Sie dies nur, wenn die Datenschutzrichtlinie Ihres Bezirks eine Einzelansicht aus der Bezirkskonsole erlaubt.",
+        "drilldownOffTitle": "Die Detailansicht je Lernendem ist für Ihren Bezirk deaktiviert",
+        "drilldownOffBody": "Die Bezirksberichte bleiben zuerst aggregiert: Trends von Schule und Bezirk sind sichtbar, einzelne Lernendenakten sind aus dieser Konsole jedoch nicht zugänglich. Eine Bezirksadministratorin oder ein Bezirksadministrator kann die Detailansicht je Lernendem in den Bezirkseinstellungen aktivieren.",
+        "drilldownOffNote": "Die Detailansicht je Lernendem ist für Ihren Bezirk deaktiviert. Namen bleiben für die Listenverwaltung sichtbar, die Detailseiten der Lernenden sind jedoch geschlossen.",
+        "drilldownOpenSettings": "Bezirkseinstellungen öffnen"
       },
       "activity": [
         {
@@ -8638,7 +8809,39 @@
         }
       ],
       "sub": "Überwache den Bezirksfortschritt, verwalte Schulen und unterstütze jede:n Lernende:n.",
-      "title": "Bezirksübersicht"
+      "title": "Bezirksübersicht",
+      "certification": {
+        "title": "Inhaltszertifizierung",
+        "rollback": "Wird ein SLO für Sicherheit oder Korrektheit verletzt, schaltet die Auslieferung automatisch auf ausschließlich redaktionell erstellte Inhalte zurück.",
+        "sealedAt": "Scorecard versiegelt {time}",
+        "mode": {
+          "authored_only": "Lektionen liefern ausschließlich redaktionell erstellte Inhalte aus — es werden keine generierten Lektionsskripte verwendet.",
+          "llm_preferred": "Generierte Lektionsskripte werden zuerst ausgeliefert; scheitert die Generierung, wird die redaktionelle Vorlage mit einem protokollierten Grund ausgeliefert.",
+          "llm_required": "Generierte Lektionsskripte sind erforderlich; scheitert die Generierung, wird ein ausdrücklicher Status „nicht verfügbar“ zurückgegeben statt eines Ersatzes.",
+          "killSwitch": "Generierte Lektionen sind auf Deployment-Ebene abgeschaltet — ausschließlich redaktionelle Inhalte, unabhängig davon, was der Auslieferungsmodus anfordert.",
+          "unrecognized": "Der konfigurierte Auslieferungsmodus ist diesem Build nicht bekannt:",
+          "unknown": "Der Auslieferungsmodus konnte nicht gelesen werden."
+        },
+        "status": {
+          "certified": "Versiegelte Scorecard verifiziert",
+          "not_certified": "Noch nicht zertifiziert",
+          "not_required": "Keine Zertifizierung erforderlich"
+        },
+        "field": {
+          "modelPolicy": "Modellrichtlinie",
+          "promptFamily": "Prompt-Familie",
+          "schema": "Lektionsschema",
+          "evaluator": "Prüfverfahren",
+          "absent": "Noch nicht zertifiziert"
+        },
+        "reason": {
+          "path_unset": "Für dieses Deployment ist keine versiegelte Scorecard eingebunden.",
+          "unreadable": "Die konfigurierte Scorecard-Datei konnte nicht gelesen werden.",
+          "invalid_json": "Die konfigurierte Scorecard-Datei ist kein gültiges JSON.",
+          "seal_missing": "Die Scorecard trägt kein sha256-Siegel, daher kann nichts darauf als vertrauenswürdig gelten.",
+          "seal_mismatch": "Das Siegel der Scorecard passt nicht zu ihrem Inhalt — sie wurde nach dem Versiegeln geändert, daher werden ihre Versionen nicht angezeigt."
+        }
+      }
     },
     "accountMenu": {
       "aria": "Konto- und Arbeitsbereichsmenü",
@@ -9809,7 +10012,41 @@
       "supportTitle": "Aufschlüsselung der Lernendenförderung",
       "title": "Schulübersicht",
       "titleSped": "SPED-Arbeitsbereich",
-      "viewAllClasses": "Alle Klassen anzeigen"
+      "viewAllClasses": "Alle Klassen anzeigen",
+      "serve": {
+        "gridTitle": "Bereitschaft je Tutor",
+        "gridFootnote": "Jede Zeile liest den Auslieferungsmodus und die Inhaltsquelle, die auf den eigenen Lektionssitzungen dieser Schule festgehalten sind — dieselbe Herkunft, die auch die Lektion der oder des Lernenden trägt. Tutoren ohne Sitzungen im Zeitfenster melden keinen Status.",
+        "fallbackReason": "Grund für den Rückfall: {reason}",
+        "lastServed": "Zuletzt ausgeliefert {time}",
+        "state": {
+          "no_recent_sessions": "Keine aktuellen Sitzungen",
+          "unstamped": "Quelle nicht erfasst",
+          "generated": "Generiert",
+          "mixed": "Generiert + redaktionell",
+          "authored": "Redaktionell",
+          "fallback": "Rückfall auf redaktionell"
+        },
+        "detail": {
+          "noSessions": "In diesem Zeitfenster wurden keine Lektionen ausgeliefert",
+          "notReadable": "Auslieferungsdatensätze konnten nicht gelesen werden",
+          "unstamped": "{sessions, plural, one {# Lektion ohne erfasste Quelle ausgeliefert} other {# Lektionen ohne erfasste Quelle ausgeliefert}}",
+          "served": "Modus {modes} · Quelle {sources}",
+          "servedNoMode": "Quelle {sources}"
+        }
+      },
+      "consent": {
+        "title": "Einwilligung zur Personalisierung",
+        "note": "Personalisierung läuft nur auf einem genehmigten Lernprofil. Abgelehnte Profile lernen weiter — jede Lektion wird stattdessen aus deterministischen, redaktionell erstellten Inhalten ausgeliefert.",
+        "bucket": {
+          "active": "Personalisierung aktiv",
+          "pending": "Wartet auf Genehmigung der Eltern",
+          "declined": "Abgelehnt — nur deterministische Lektionen"
+        },
+        "withheld": "Zurückgehalten",
+        "population": "{count, plural, one {# Lernprofil gelesen} other {# Lernprofile gelesen}}",
+        "unclassified": "{count, plural, one {# Profil hat einen anderen Status und wird in den Gruppen oben nicht mitgezählt} other {# Profile haben einen anderen Status und werden in den Gruppen oben nicht mitgezählt}}",
+        "suppressionNote": "Gruppenzahlen werden unterhalb von {threshold} Lernenden zurückgehalten, damit daraus keine Einzelperson identifiziert werden kann."
+      }
     },
     "scope": {
       "district": "BEZIRK",
@@ -10527,7 +10764,9 @@
         "participationTrend": "Tägliche Momentaufnahme der Organisation zu Beherrschung und Auf-Kurs-Anteil der Lernenden. Tage ohne Momentaufnahme sind Lücken, keine Nullen.",
         "spedRollup": "Zählungen je Standort zu aktiven IEP-Zielen, Fallzuweisungen, anstehenden Überprüfungen und Interventionen.",
         "caseload": "Aktive Zuweisungen Therapeut–Lernender. Begrenzte Vorschau; die vollständige paginierte Liste liegt in der Fallkonsole.",
-        "consentGaps": "Lernende mit finalisiertem IEP ohne aktiven Einwilligungsnachweis — eine unbegrenzte Datenbankzählung, nie aus der begrenzten Vorschauliste abgeleitet."
+        "consentGaps": "Lernende mit finalisiertem IEP ohne aktiven Einwilligungsnachweis — eine unbegrenzte Datenbankzählung, nie aus der begrenzten Vorschauliste abgeleitet.",
+        "serveProvenance": "Zählungen je Tutor der Quelle, die auf jeder abgeschlossenen Lektion erfasst wurde (generiert, geprüft, redaktionell oder redaktioneller Rückfall), plus der geltende Auslieferungsmodus. Ein Tutor ohne Sitzungen im Zeitfenster hat keinen Status zu melden.",
+        "personalizationConsent": "Lernende gruppiert nach dem Genehmigungsstatus in ihrem Lernprofil-Datensatz — dieselbe Schranke, die entscheidet, ob eine Lektion personalisiert werden darf."
       },
       "panel": {
         "participationTrend": "Teilnahmetrend",
@@ -10677,7 +10916,8 @@
         "manageClasses": "Klassen verwalten",
         "openReviews": "IEP-Überprüfungen",
         "openCaseload": "Fälle",
-        "provisionLearner": "Lernenden anlegen"
+        "provisionLearner": "Lernenden anlegen",
+        "serveReadiness": "Tutor-Bereitschaft"
       },
       "panelState": {
         "permissionLimited": "Ihre Rolle umfasst diese Daten nicht. Werte werden zurückgehalten — nicht null.",
@@ -14286,11 +14526,45 @@
     },
     "teacher": {
       "title": "Adaptives Lernen",
-      "subtitle": "Angestrebte Standards, Beherrschung mit und ohne Unterstützung, fehlende Bausteine und Prüfanfragen für diese Schülerin bzw. diesen Schüler."
+      "subtitle": "Angestrebte Standards, Beherrschung mit und ohne Unterstützung, fehlende Bausteine und Prüfanfragen für diese Schülerin bzw. diesen Schüler.",
+      "reteach": {
+        "title": "Protokoll der erneuten Vermittlung",
+        "diagnosisConceptGap": "Konzeptlücke — die Idee war vor der Überprüfung noch nicht angekommen",
+        "diagnosisHintDependent": "Hinweisabhängig — die Hinweisleiter hat die Überprüfung getragen",
+        "diagnosisModalityMismatch": "Modalitäts-Konflikt — die früheren Schritte gelangen selbstständig, dann passte die Darstellung der Überprüfung nicht",
+        "plan": "{tutor} hat {skill} in „{lesson}“ auf eine andere Weise erneut vermittelt und dieselbe Fähigkeit danach noch einmal überprüft.",
+        "recheckPassed": "Die erneute Überprüfung wurde selbstständig bestanden.",
+        "recheckSupported": "Die erneute Überprüfung brauchte weiterhin Unterstützung durch gemeinsames Lösen.",
+        "recheckPending": "Die erneute Überprüfung wurde noch nicht beantwortet.",
+        "invariant": "Der Beherrschungsgrad wird nur aktualisiert, wenn die erneute Überprüfung selbstständig bestanden wird."
+      },
+      "recommendations": {
+        "title": "Empfehlungen · Sie entscheiden",
+        "note": "AIVO schlägt vor; Sie entscheiden. Nichts wird angewendet, bevor Sie es annehmen.",
+        "accept": "Annehmen",
+        "notNow": "Jetzt nicht",
+        "acceptedConfirmation": "Angenommen — für den nächsten Lektionsplan vorgemerkt.",
+        "reviewInCurriculum": "Im Lehrplan prüfen",
+        "dismissedSuppressed": "Jetzt nicht — AIVO schlägt dies 2 Wochen lang nicht erneut vor.",
+        "dismissedRecorded": "Jetzt nicht — Ihre Entscheidung ist festgehalten und dieser Vorschlag ist abgeschlossen.",
+        "footer": "Ihre Entscheidung wird mit Ihrem Namen und den Belegen hinter dem Vorschlag festgehalten."
+      }
     },
     "therapist": {
       "title": "Zugang & Unterstützungen",
-      "subtitle": "Zugangshürden, Ansprechen auf Unterstützung und Beobachtungen, die für Ihre Leistungserbringung relevant sind."
+      "subtitle": "Zugangshürden, Ansprechen auf Unterstützung und Beobachtungen, die für Ihre Leistungserbringung relevant sind.",
+      "gentle": {
+        "title": "Übungssitzungen · sanfte Bewertung",
+        "goalsLabel": "Von Ihnen gesetzte Ziele",
+        "groupHeading": "{tutor} · Fach {subject}",
+        "sessionsLine": "{count, plural, one {# Übungssitzung} other {# Übungssitzungen}} · nie unter Zeitdruck.",
+        "acceptedLine": "{count, plural, one {# Versuch angenommen} other {# Versuche angenommen}} — Versuche werden nie als falsch markiert.",
+        "typedFallbackLine": "Tipp-Alternative {count, plural, one {einmal} other {# Mal}} genutzt — sie zählt genauso viel.",
+        "confidenceLabel": "Verlauf des Selbstvertrauens (Rückmeldungen der Lernenden)",
+        "confidenceTrend": "„{start}“ → „{end}“",
+        "checkinsLabel": "Rückmeldungen · nie bewertet",
+        "attribution": "Übungssitzungen werden neben den von Ihnen gesetzten Zielen aufgeführt, nicht einem davon zugeordnet — AIVO ordnet eine Sitzung niemals von sich aus einem Ziel zu."
+      }
     },
     "caregiver": {
       "title": "Neues zum Lernen",
@@ -15715,7 +15989,59 @@
       "startErrorHome": "Zurück zur Startseite",
       "doneTitle": "Alles geschafft!",
       "doneBody": "Wir haben {count} Aktivitäten angepasst, um den richtigen Startpunkt für {name} zu finden.",
-      "doneCta": "Plan ansehen"
+      "doneCta": "Plan ansehen",
+      "pauseTitle": "Dein Aufwärmen macht kurz Pause",
+      "pauseBody": "Der Fragen-Macher war nicht rechtzeitig bereit. Nichts geht verloren — dein Platz ist genau hier gespeichert.",
+      "pauseRetry": "Noch mal versuchen",
+      "pauseExit": "Später wiederkommen",
+      "provenanceHint": "Woher diese Frage kommt",
+      "earlyDoneTitle": "Das reicht schon — danke dir!",
+      "earlyDoneBody": "Deine Tutoren wissen jetzt, wo sie gut anfangen können. Nichts hier war eine Note — ein „weiß ich noch nicht“ zeigt uns nur, wo wir sanft beginnen.",
+      "areas": {
+        "counting": "Zählen",
+        "operations": "Plus & Minus",
+        "place_value": "Stellenwert",
+        "fractions": "Brüche",
+        "measurement": "Messen & Daten",
+        "shapes": "Formen",
+        "ratios": "Verhältnisse",
+        "numbers": "Zahlen",
+        "expressions": "Terme",
+        "functions": "Funktionen",
+        "data": "Daten & Zufall",
+        "letter_sounds": "Buchstabenlaute",
+        "story_reading": "Geschichten lesen",
+        "fact_reading": "Sachtexte lesen",
+        "words": "Wörter & Grammatik",
+        "writing": "Schreiben",
+        "speaking_listening": "Sprechen & Zuhören",
+        "math": "Mathe",
+        "reading": "Lesen",
+        "science": "Naturwissenschaften",
+        "social_studies": "Gesellschaftskunde",
+        "speech": "Sprechlaute",
+        "feelings": "Gefühle & Freundschaft",
+        "life_skills": "Alltagsfähigkeiten",
+        "focus": "Sich organisieren",
+        "general": "Aufwärmen"
+      },
+      "learner": {
+        "introKicker": "Du bist dran",
+        "introTitle": "Finden wir deinen Startpunkt, {name}",
+        "introBody": "Ein paar Aufwärmfragen, damit deine Tutoren wissen, wo sie anfangen. Keine Noten. Keine Uhr. „Weiß ich noch nicht“ ist immer eine gute Antwort.",
+        "introCta": "Ich bin bereit",
+        "saveLater": "Gerade nicht",
+        "finishLater": "Speichern & hier aufhören",
+        "backHome": "Zurück zu meinen Tutoren",
+        "declinedBody": "Du hast „jetzt nicht“ gesagt — und das zählt. Das Aufwärmen wartet hier, wann immer du bereit bist. Es wurde nichts aufgezeichnet.",
+        "doneBody": "Deine Tutoren wissen jetzt, wo sie gut anfangen können. Denk dran: Nichts hier war eine Note.",
+        "doneCta": "Zurück zu meinen Tutoren",
+        "finalizeErrorBody": "Du hast die Fragen geschafft und deine Antworten sind gespeichert — nur der letzte Schritt hat nicht geklappt. Versuchen wir es noch mal.",
+        "finalizeErrorHome": "Zurück zu meinen Tutoren — wir versuchen es später noch mal",
+        "startErrorHome": "Zurück zu meinen Tutoren",
+        "pauseExit": "Zurück zu meinen Tutoren",
+        "ungradedNote": "wir finden dein Level — Antworten werden nicht als richtig oder falsch bewertet"
+      }
     },
     "roleRunner": {
       "loading": "Deine Einschätzung wird geladen…",

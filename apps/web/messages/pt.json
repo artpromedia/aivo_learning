@@ -981,7 +981,8 @@
       },
       "lockedErrorTitle": "Não foi enviado",
       "lockedErrorBody": "Não conseguimos avisar seu adulto desta vez. Quer tentar de novo?",
-      "lockedRetry": "Tentar de novo"
+      "lockedRetry": "Tentar de novo",
+      "anySubject": "Qualquer matéria"
     },
     "stage": {
       "back": "Início",
@@ -1294,7 +1295,13 @@
         "offlineCta": "Continuar tentando",
         "voiceTitle": "Não consigo ouvir você neste aparelho",
         "voiceSub": "Sem problema — você pode tocar ou digitar tudo.",
-        "voiceCta": "Continuar tocando e digitando"
+        "voiceCta": "Continuar tocando e digitando",
+        "baselineSub": "Um aquecimento rapidinho mostra para {tutor} por onde começar. Sem notas — é só para te conhecer.",
+        "entitlementTitle": "Este tutor está esperando por você",
+        "entitlementSub": "Peça a um adulto para desbloquear {tutor} no plano da sua família.",
+        "weeklyLimitTitle": "Você aprendeu TUDO esta semana!",
+        "weeklyLimitSub": "Seu cérebro também cresce enquanto você descansa.",
+        "emptyCurriculumTitle": "Suas lições estão sendo planejadas"
       },
       "homework": {
         "title": "Ajuda com o dever",
@@ -1325,7 +1332,10 @@
         "soundToggle": "Ligar ou desligar os sons da lição",
         "ladderUsed": "{rung} — já usada",
         "ladderLocked": "{rung} — desbloqueia depois das etapas anteriores",
-        "moveProgress": "{done} de {total} movimentos feitos"
+        "moveProgress": "{done} de {total} movimentos feitos",
+        "openChat": "Fazer uma pergunta para {tutor}",
+        "inkCanvas": "Espaço de desenho — desenhe com o dedo",
+        "keyWordSpeak": "Ouvir a palavra {word}"
       },
       "noHintPenaltyBadge": "Sem castigo por dicas — pedir ajuda é inteligente",
       "breakSaved": "Seu lugar fica guardado por 7 dias. O relógio nunca corre enquanto você descansa.",
@@ -1423,8 +1433,29 @@
           "turnBigger": "Girar mais {degrees}°",
           "turnSmaller": "Girar menos {degrees}°",
           "xAlone": "x ficou sozinho — x = {value}!",
-          "yourTurn": "Sua vez — toque de volta!"
-        }
+          "yourTurn": "Sua vez — toque de volta!",
+          "anotherLabel": "Outro jeito",
+          "encourageLabel": "Do seu tutor",
+          "hintLabel": "Dica",
+          "imStuck": "Não sei continuar",
+          "missAngle": "Você está em {degrees}° — para que lado chega mais perto de {target}°?",
+          "missArea": "Conte as unidades da grade em cada lado e depois multiplique.",
+          "missCorner": "({x}, {y}) não fica alinhado com os dois vizinhos.",
+          "missEvidence": "É verdade — mas isso MOSTRA a afirmação acontecendo?",
+          "missLabel": "Continue",
+          "missLine": "Veja onde a sua linha encontra cada ponto com estrela.",
+          "missTick": "Essa marca é {index}/{total} — conte seus pulos de novo a partir do 0.",
+          "notYet": "Ainda não — olhe a pista e tente de novo.",
+          "solveTogether": "Vamos fazer juntos — {another}",
+          "solveTogetherPlain": "Vamos fazer juntos — esta a gente resolve em equipe.",
+          "stuckEncourage": "Chutar também é aprender — mande o seu melhor palpite. Estou bem aqui.",
+          "supportLabel": "Juntos a gente conseguiu",
+          "togetherWin": "Juntos a gente conseguiu. {win}",
+          "winFallback": "É isso — você acertou em cheio.",
+          "winLabel": "Você conseguiu"
+        },
+        "oopsFull": "Esse lugar já está cheio — tente outro.",
+        "oopsWrongSpot": "Tente um lugar diferente."
       },
       "sceneNeedsStage": "Esta atividade acontece no Palco grande — abra em um computador ou tela maior para jogar esta parte.",
       "madeForHowYouLearn": "Feito para o seu jeito de aprender.",
@@ -1473,7 +1504,32 @@
         "contentLanguageNote": "Esta prévia está em inglês",
         "fullscreen": "Tela cheia",
         "exitFullscreen": "Sair da tela cheia"
-      }
+      },
+      "stagePlan": {
+        "ready": "Boas-vindas + como você está",
+        "learn": "Carta de ensino — uma ideia por vez",
+        "guided": "Vamos tentar uma juntos",
+        "practice": "Atividade especial",
+        "show": "Mostre o que você sabe (primeira dica sem castigo)",
+        "reflect": "Como foi + o que vem depois"
+      },
+      "chatThinking": "Pensando…",
+      "offlineBanner": "📡 Sem internet — sua lição salva continua funcionando. O progresso sincroniza quando você voltar a ficar online.",
+      "completeConfidence": "Como foi: {start} → {end}",
+      "hearItFirst": "Ouça primeiro",
+      "aacTitle": "Palavras rápidas (AAC)",
+      "aacHelp": "Preciso de ajuda",
+      "aacAgain": "De novo, por favor",
+      "aacDidIt": "Eu consegui",
+      "aacBreak": "Pausa, por favor",
+      "aacNote": "Tocar fala em voz alta e avisa {tutor}.",
+      "moreSupports": "Mais apoios",
+      "saveExitWaits": "Salvar e sair — a lição espera 7 dias",
+      "todaysPlan": "O plano de hoje",
+      "planHere": "· aqui",
+      "keyWordsTapToHear": "Palavras-chave — toque para ouvir",
+      "inkStartOver": "Começar de novo",
+      "inkImDone": "Terminei ✨"
     },
     "scratchPad": {
       "toolbarLabel": "Ferramentas de desenho",
@@ -1915,7 +1971,115 @@
         "sensory": "Perfil sensorial",
         "subjectsGlance": "Matérias em resumo",
         "supportDefaults": "Apoios padrão",
-        "yes": "Sim"
+        "yes": "Sim",
+        "no": "Não",
+        "tutorStyle": "Estilo do tutor",
+        "state": {
+          "approved": "Aprovado",
+          "awaitingReview": "Aguardando a sua revisão",
+          "inProgress": "Em construção",
+          "revision": "revisão {n}",
+          "approvedByYou": "aprovado por você em {date}",
+          "approvedOn": "aprovado em {date}",
+          "corrections": "{n, plural, one {# correção em revisão} other {# correções em revisão}}"
+        },
+        "correction": {
+          "suggest": "Sugerir uma correção",
+          "cancel": "Cancelar",
+          "submit": "Enviar para revisão",
+          "submitting": "Enviando…",
+          "valueLabel": "O que deveria constar aqui",
+          "valuePlaceholder": "O valor que você esperaria encontrar",
+          "noteLabel": "Adicionar uma observação (opcional)",
+          "notePlaceholder": "Qualquer coisa que ajude na revisão — o que você observou em casa…",
+          "yoursUnderReview": "Sua correção — em revisão",
+          "teamUnderReview": "Uma correção da sua equipe — em revisão",
+          "reviewExplainer": "As correções são revisadas antes de qualquer mudança — até lá, as lições de {name} continuam usando o perfil aprovado.",
+          "required": "Informe primeiro o valor corrigido.",
+          "error": "Não conseguimos enviar essa correção. Tente novamente.",
+          "sent": "Correção enviada para revisão."
+        },
+        "story": {
+          "watch": "Veja como funciona · 39 s",
+          "hide": "Ocultar o filme",
+          "eyebrow": "Como a AIVO constrói o cérebro de aprendizado de {name}",
+          "badge": "História de confiança para a família · loop de 39 s",
+          "fallbackName": "sua criança",
+          "brainLabel": "Cérebro de Aprendizado de {name}",
+          "pause": "Pausar",
+          "play": "Reproduzir",
+          "restart": "Recomeçar",
+          "showText": "Ler como texto",
+          "hideText": "Ocultar o texto",
+          "storyboardTitle": "Cena a cena",
+          "sceneSeconds": "{seconds} s",
+          "sceneAnnounce": "Cena {index} de {total}: {scene}.",
+          "footnote": "Uma explicação, não um medidor de status: cada conclusão guarda a sua origem, e o filme nunca mostra uma porcentagem de progresso do modelo.",
+          "signals": {
+            "pace": "ritmo constante",
+            "visuals": "adora imagens",
+            "retries": "tentar de novo ajuda",
+            "bigText": "texto grande"
+          },
+          "nodes": {
+            "pace": "ritmo",
+            "visualsFirst": "imagens primeiro",
+            "speechFirst": "fala primeiro",
+            "bigTargets": "alvos de toque grandes",
+            "gentleRetries": "novas tentativas gentis",
+            "readAloud": "ler em voz alta"
+          },
+          "reviewCard": {
+            "title": "Revisar o Cérebro de {name}",
+            "subtitle": "{count} conclusões · cada uma mostra a sua origem",
+            "subtitleGeneric": "Cada conclusão mostra a sua origem",
+            "stamp": "✓ Aprovado por você · revisão {revision}",
+            "stampGeneric": "✓ Aprovado por você"
+          },
+          "correction": "“Fala primeiro, por favor”",
+          "flags": {
+            "checking": "verificando…",
+            "updated": "atualizado ✓"
+          },
+          "provenance": {
+            "approved": "Aprovado pela família · rev. {revision}",
+            "approvedGeneric": "Aprovado pela família",
+            "teachingOnly": "Só para ensinar — nunca para anúncios",
+            "labeled": "Inferências da AIVO são identificadas"
+          },
+          "scenes": {
+            "warmup": {
+              "name": "Aquecimento",
+              "desc": "Os sinais do aquecimento voam para o cérebro",
+              "caption": "O aquecimento de {name} mostra o jeito de aprender — ritmo, conquistas, novas tentativas. Sem notas."
+            },
+            "patterns": {
+              "name": "Padrões",
+              "desc": "Os sinais se conectam em um perfil de aprendizado identificado",
+              "caption": "A AIVO transforma esses sinais em um perfil de aprendizado: o Cérebro de {name}."
+            },
+            "tutors": {
+              "name": "Tutores",
+              "desc": "Todos os {count} tutores se reúnem em torno de um único cérebro",
+              "caption": "Todos os {count} tutores leem o mesmo Cérebro — uma criança, um retrato."
+            },
+            "approval": {
+              "name": "Aprovação",
+              "desc": "Você revisa as conclusões e aprova cada uma",
+              "caption": "Nada é usado até você revisar e aprovar."
+            },
+            "correction": {
+              "name": "Correção",
+              "desc": "Uma correção da família atualiza uma conclusão",
+              "caption": "Viu algo estranho? Corrija — o ajuste entra antes da próxima lição."
+            },
+            "yours": {
+              "name": "Seu",
+              "desc": "Selos de origem e a promessa final",
+              "caption": "Um gêmeo digital do jeito que {name} aprende melhor. Seu para ver, seu para corrigir."
+            }
+          }
+        }
       },
       "edit": {
         "error": "Não foi possível salvar — tente novamente.",
@@ -8557,7 +8721,14 @@
         "schoolsFieldPrincipalEmail": "E-mail do(a) diretor(a)",
         "schoolsFieldPhone": "Telefone",
         "schoolsEmptyTitle": "Ainda não há escolas",
-        "schoolsEmptyBody": "Adicione sua primeira escola para começar a matricular alunos e equipe."
+        "schoolsEmptyBody": "Adicione sua primeira escola para começar a matricular alunos e equipe.",
+        "settingsSectionPrivacy": "Privacidade e relatórios",
+        "settingsPerLearnerDrilldown": "Detalhamento por aluno",
+        "settingsPerLearnerDrilldownHint": "Desligado por padrão para manter os relatórios do distrito agregados em primeiro lugar: os administradores veem tendências da escola e do distrito sem abrir registros individuais de alunos. Ative apenas se a política de privacidade do seu distrito permitir a análise por aluno no console do distrito.",
+        "drilldownOffTitle": "O detalhamento por aluno está desligado no seu distrito",
+        "drilldownOffBody": "Os relatórios do distrito continuam agregados em primeiro lugar: as tendências da escola e do distrito ficam visíveis, mas os registros individuais de alunos estão fechados neste console. Um administrador do distrito pode ativar o detalhamento por aluno nas configurações do distrito.",
+        "drilldownOffNote": "O detalhamento por aluno está desligado no seu distrito. Os nomes continuam listados para a gestão das listas, mas as páginas de detalhes dos alunos estão fechadas.",
+        "drilldownOpenSettings": "Abrir as configurações do distrito"
       },
       "activity": [
         {
@@ -8638,7 +8809,39 @@
         }
       ],
       "sub": "Acompanhe o progresso do distrito, gerencie escolas e apoie cada aluno.",
-      "title": "Visão geral do distrito"
+      "title": "Visão geral do distrito",
+      "certification": {
+        "title": "Certificação de conteúdo",
+        "rollback": "Se um SLO de segurança ou de correção for violado, a entrega volta automaticamente para conteúdo somente autoral.",
+        "sealedAt": "Scorecard selado {time}",
+        "mode": {
+          "authored_only": "As lições entregam apenas conteúdo autoral — nenhum roteiro de lição gerado está em uso.",
+          "llm_preferred": "Os roteiros de lição gerados são entregues primeiro; se a geração falhar, o modelo autoral é entregue com um motivo registrado.",
+          "llm_required": "Os roteiros de lição gerados são obrigatórios; se a geração falhar, é retornado um estado explícito de indisponibilidade, e não um substituto.",
+          "killSwitch": "As lições geradas estão desligadas no nível da implantação — somente conteúdo autoral, seja qual for o modo de entrega solicitado.",
+          "unrecognized": "O modo de entrega configurado não é reconhecido por esta versão:",
+          "unknown": "Não foi possível ler o modo de entrega."
+        },
+        "status": {
+          "certified": "Scorecard selado verificado",
+          "not_certified": "Ainda não certificado",
+          "not_required": "Nenhuma certificação necessária"
+        },
+        "field": {
+          "modelPolicy": "Política de modelo",
+          "promptFamily": "Família de prompts",
+          "schema": "Esquema da lição",
+          "evaluator": "Avaliador",
+          "absent": "Ainda não certificado"
+        },
+        "reason": {
+          "path_unset": "Nenhum scorecard selado está montado para esta implantação.",
+          "unreadable": "Não foi possível ler o arquivo de scorecard configurado.",
+          "invalid_json": "O arquivo de scorecard configurado não é um JSON válido.",
+          "seal_missing": "O scorecard não traz selo sha256, portanto nada nele pode ser considerado confiável.",
+          "seal_mismatch": "O selo do scorecard não corresponde ao seu conteúdo — ele foi alterado depois de selado, por isso as versões não são exibidas."
+        }
+      }
     },
     "accountMenu": {
       "aria": "Menu de conta e espaço de trabalho",
@@ -9809,7 +10012,41 @@
       "supportTitle": "Detalhamento de apoio aos estudantes",
       "title": "Visão geral da escola",
       "titleSped": "Espaço de trabalho SPED",
-      "viewAllClasses": "Ver todas as turmas"
+      "viewAllClasses": "Ver todas as turmas",
+      "serve": {
+        "gridTitle": "Prontidão por tutor",
+        "gridFootnote": "Cada linha lê o modo de entrega e a origem do conteúdo registrados nas próprias sessões de lição desta escola — a mesma procedência que a lição do aluno carrega. Tutores sem sessões na janela não informam nenhum estado.",
+        "fallbackReason": "Motivo do fallback: {reason}",
+        "lastServed": "Última entrega {time}",
+        "state": {
+          "no_recent_sessions": "Nenhuma sessão recente",
+          "unstamped": "Origem não registrada",
+          "generated": "Gerado",
+          "mixed": "Gerado + autoral",
+          "authored": "Autoral",
+          "fallback": "Voltou para autoral"
+        },
+        "detail": {
+          "noSessions": "Nenhuma lição entregue nesta janela",
+          "notReadable": "Não foi possível ler os registros de entrega",
+          "unstamped": "{sessions, plural, one {# lição entregue sem origem registrada} other {# lições entregues sem origem registrada}}",
+          "served": "Modo {modes} · Fonte {sources}",
+          "servedNoMode": "Fonte {sources}"
+        }
+      },
+      "consent": {
+        "title": "Consentimento de personalização",
+        "note": "A personalização funciona apenas com um perfil de aprendizado aprovado. Os perfis recusados continuam aprendendo — cada lição é entregue a partir de conteúdo autoral determinístico.",
+        "bucket": {
+          "active": "Personalização ativa",
+          "pending": "Aguardando aprovação da família",
+          "declined": "Recusado — apenas lições determinísticas"
+        },
+        "withheld": "Omitido",
+        "population": "{count, plural, one {# perfil de aluno lido} other {# perfis de alunos lidos}}",
+        "unclassified": "{count, plural, one {# perfil tem outro status e não é contado nos grupos acima} other {# perfis têm outro status e não são contados nos grupos acima}}",
+        "suppressionNote": "As contagens de grupo são omitidas abaixo de {threshold} alunos para que ninguém possa ser identificado a partir delas."
+      }
     },
     "scope": {
       "district": "DISTRITO",
@@ -10527,7 +10764,9 @@
         "participationTrend": "Retrato diário da organização com o domínio dos alunos e a parcela no caminho certo. Dias sem retrato são lacunas, não zeros.",
         "spedRollup": "Contagens por unidade de metas de IEP ativas, atribuições de casos, próximas revisões e intervenções.",
         "caseload": "Atribuições ativas terapeuta–aluno. Prévia limitada; o console de casos tem a lista completa paginada.",
-        "consentGaps": "Alunos com IEP finalizado sem registro de consentimento ativo — uma contagem ilimitada do banco de dados, nunca derivada da lista de prévia limitada."
+        "consentGaps": "Alunos com IEP finalizado sem registro de consentimento ativo — uma contagem ilimitada do banco de dados, nunca derivada da lista de prévia limitada.",
+        "serveProvenance": "Contagens por tutor da origem registrada em cada lição concluída (gerada, revisada, autoral ou fallback autoral), além do modo de entrega em vigor. Um tutor sem sessões na janela não tem estado a informar.",
+        "personalizationConsent": "Alunos agrupados pelo status de aprovação no registro do perfil de aprendizado — o mesmo controle que decide se uma lição pode ser personalizada."
       },
       "panel": {
         "participationTrend": "Tendência de participação",
@@ -10677,7 +10916,8 @@
         "manageClasses": "Gerenciar turmas",
         "openReviews": "Revisões de IEP",
         "openCaseload": "Casos",
-        "provisionLearner": "Provisionar um aluno"
+        "provisionLearner": "Provisionar um aluno",
+        "serveReadiness": "Prontidão dos tutores"
       },
       "panelState": {
         "permissionLimited": "Seu papel não inclui estes dados. Os valores ficam retidos — não são zero.",
@@ -14286,11 +14526,45 @@
     },
     "teacher": {
       "title": "Aprendizagem adaptativa",
-      "subtitle": "Padrões-alvo, domínio com e sem apoio, peças-base que faltam e pedidos de revisão para este estudante."
+      "subtitle": "Padrões-alvo, domínio com e sem apoio, peças-base que faltam e pedidos de revisão para este estudante.",
+      "reteach": {
+        "title": "Registro de reensino",
+        "diagnosisConceptGap": "Lacuna de conceito — a ideia ainda não tinha sido compreendida antes da verificação",
+        "diagnosisHintDependent": "Dependente de dicas — a escada de dicas sustentou a verificação",
+        "diagnosisModalityMismatch": "Incompatibilidade de modalidade — os passos anteriores foram independentes, mas a representação da verificação não fez sentido",
+        "plan": "{tutor} reensinou {skill} de outro jeito dentro de “{lesson}” e depois verificou a mesma habilidade novamente.",
+        "recheckPassed": "A nova verificação foi aprovada de forma independente.",
+        "recheckSupported": "A nova verificação ainda precisou do apoio de resolver junto.",
+        "recheckPending": "A nova verificação ainda não foi respondida.",
+        "invariant": "O domínio só é atualizado quando a nova verificação é aprovada de forma independente."
+      },
+      "recommendations": {
+        "title": "Recomendações · você decide",
+        "note": "A AIVO sugere; você decide. Nada é aplicado até você aceitar.",
+        "accept": "Aceitar",
+        "notNow": "Agora não",
+        "acceptedConfirmation": "Aceito — na fila para o próximo plano de lição.",
+        "reviewInCurriculum": "Revisar no Currículo",
+        "dismissedSuppressed": "Agora não — a AIVO não vai sugerir de novo por 2 semanas.",
+        "dismissedRecorded": "Agora não — sua decisão foi registrada e esta sugestão está encerrada.",
+        "footer": "Sua decisão é registrada com o seu nome e com as evidências por trás da sugestão."
+      }
     },
     "therapist": {
       "title": "Acesso e apoios",
-      "subtitle": "Barreiras de acesso, resposta aos apoios e observações relevantes para o seu atendimento."
+      "subtitle": "Barreiras de acesso, resposta aos apoios e observações relevantes para o seu atendimento.",
+      "gentle": {
+        "title": "Sessões de prática · pontuação gentil",
+        "goalsLabel": "Metas que você definiu",
+        "groupHeading": "{tutor} · matéria {subject}",
+        "sessionsLine": "{count, plural, one {# sessão de prática} other {# sessões de prática}} · nunca cronometradas.",
+        "acceptedLine": "{count, plural, one {# tentativa aceita} other {# tentativas aceitas}} — as tentativas nunca são marcadas como erradas.",
+        "typedFallbackLine": "Alternativa digitada usada {count, plural, one {uma vez} other {# vezes}} — ela conta igual.",
+        "confidenceLabel": "Tendência de confiança (check-ins do aluno)",
+        "confidenceTrend": "“{start}” → “{end}”",
+        "checkinsLabel": "Check-ins · nunca pontuados",
+        "attribution": "As sessões de prática são listadas ao lado das metas que você definiu, sem serem atribuídas a nenhuma delas — a AIVO nunca associa uma sessão a uma meta por conta própria."
+      }
     },
     "caregiver": {
       "title": "Novidades da aprendizagem",
@@ -15715,7 +15989,59 @@
       "startErrorHome": "Voltar ao início",
       "doneTitle": "Tudo pronto!",
       "doneBody": "Adaptamos {count} atividades para encontrar o ponto de partida certo para {name}.",
-      "doneCta": "Ver o plano"
+      "doneCta": "Ver o plano",
+      "pauseTitle": "Seu aquecimento vai dar uma pausinha",
+      "pauseBody": "O criador de perguntas não conseguiu ficar pronto. Nada se perdeu — seu lugar está guardado bem aqui.",
+      "pauseRetry": "Tentar de novo",
+      "pauseExit": "Voltar depois",
+      "provenanceHint": "De onde veio esta pergunta",
+      "earlyDoneTitle": "Já é bastante — obrigado!",
+      "earlyDoneBody": "Seus tutores já sabem um bom lugar para começar. Nada aqui foi uma nota — um “ainda não sei” só nos mostra por onde começar com calma.",
+      "areas": {
+        "counting": "Contagem",
+        "operations": "Somar e tirar",
+        "place_value": "Valor posicional",
+        "fractions": "Frações",
+        "measurement": "Medidas e dados",
+        "shapes": "Formas",
+        "ratios": "Razões",
+        "numbers": "Números",
+        "expressions": "Expressões",
+        "functions": "Funções",
+        "data": "Dados e probabilidade",
+        "letter_sounds": "Sons das letras",
+        "story_reading": "Leitura de histórias",
+        "fact_reading": "Leitura em busca de fatos",
+        "words": "Palavras e gramática",
+        "writing": "Escrita",
+        "speaking_listening": "Falar e ouvir",
+        "math": "Matemática",
+        "reading": "Leitura",
+        "science": "Ciências",
+        "social_studies": "Estudos sociais",
+        "speech": "Sons da fala",
+        "feelings": "Sentimentos e amizade",
+        "life_skills": "Habilidades para a vida",
+        "focus": "Se organizar",
+        "general": "Aquecimento"
+      },
+      "learner": {
+        "introKicker": "Sua vez",
+        "introTitle": "Vamos encontrar o seu ponto de partida, {name}",
+        "introBody": "Algumas perguntas de aquecimento para os seus tutores saberem por onde começar. Sem notas. Sem cronômetro. “Ainda não sei” sempre é uma boa resposta.",
+        "introCta": "Estou pronto",
+        "saveLater": "Agora não",
+        "finishLater": "Salvar e parar por aqui",
+        "backHome": "Voltar para meus tutores",
+        "declinedBody": "Você disse “agora não” — e isso conta. O aquecimento estará aqui quando você se sentir pronto. Nada foi registrado.",
+        "doneBody": "Seus tutores agora sabem um bom lugar para começar. Lembre-se: nada aqui foi uma nota.",
+        "doneCta": "Voltar para meus tutores",
+        "finalizeErrorBody": "Você terminou as perguntas e suas respostas estão salvas — só a última etapa não foi concluída. Vamos tentar de novo.",
+        "finalizeErrorHome": "Voltar para meus tutores — a gente tenta de novo depois",
+        "startErrorHome": "Voltar para meus tutores",
+        "pauseExit": "Voltar para meus tutores",
+        "ungradedNote": "descobrindo o seu nível — as respostas não são marcadas como certas ou erradas"
+      }
     },
     "roleRunner": {
       "loading": "Carregando sua avaliação…",
