@@ -41,7 +41,6 @@ export function modelMatchesExpected(observedModel: string, expectedModel: strin
   if (!observed || !expected) return false;
   if (observed === expected) return true;
   if (observed.startsWith(`${expected}-`)) return true;
-  if (expected.startsWith(`${observed}-`)) return true;
   return false;
 }
 
@@ -129,7 +128,7 @@ export class LiveModelClient {
       headers: {
         "content-type": "application/json",
         "x-internal-auth": this.config.token,
-        authorization: this.config.token,
+        authorization: "Bearer " + this.config.token,
       },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(30_000),

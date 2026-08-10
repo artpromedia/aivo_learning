@@ -23,4 +23,7 @@ test("modelMatchesExpected tolerates provider-prefix and dated suffix variants",
 
 test("modelMatchesExpected rejects different model families", () => {
   assert.equal(modelMatchesExpected("gpt-5.6", "gemini/gemini-3.1-flash-lite"), false);
+  assert.equal(modelMatchesExpected("claude-sonnet", "claude-sonnet-4-5"), false);
+  assert.equal(modelMatchesExpected("", "claude-sonnet-4-5"), false);
+  assert.equal(modelMatchesExpected("   ", "claude-sonnet-4-5"), false);
 });
