@@ -1471,6 +1471,13 @@
    "when": 1786156448007,
    "tag": "0209_curriculum_lifecycle",
    "breakpoints": true
+  },
+  {
+   "idx": 208,
+   "version": "7",
+   "when": 1786156448008,
+   "tag": "0210_curriculum_pack_overlays",
+   "breakpoints": true
   }
  ]
 }

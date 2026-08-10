@@ -79,6 +79,10 @@ class ContentPack:
     license: str | None = None
     # Tombstone timestamp when retired (ISO string); None while live.
     retired_at: str | None = None
+    # GL-A4-6: narrower-than-district bindings, as (scope_type, scope_id)
+    # pairs — "school"/"class"/"learner". A pack with overlay bindings is
+    # served to those scopes IN ADDITION to its district list.
+    overlays: tuple[tuple[str, str], ...] = ()
 
 
 class Catalogue:
@@ -299,6 +303,52 @@ class Catalogue:
             out.append(p)
         return sorted(out, key=lambda p: p.id)
 
+    # GL-A4-6: overlay precedence, narrowest first. A learner overlay wins
+    # over their class, which wins over the school, which wins over the
+    # district's own packs — and the aivo_global baseline is the floor.
+    OVERLAY_PRECEDENCE = ("learner", "class", "school")
+
+    def resolve_packs_for_scope(
+        self,
+        district_id: str | None = None,
+        school_id: str | None = None,
+        class_id: str | None = None,
+        learner_id: str | None = None,
+        subject: str | None = None,
+        grade_band: str | None = None,
+    ) -> list[ContentPack]:
+        """Packs serving a learner at their NARROWEST bound scope (GL-A4-6).
+
+        If any overlay matches at a narrower scope, ONLY that scope's packs
+        are returned — an accelerated class does not also receive the
+        district's default sequence for the same subject. With no overlay
+        match the result is exactly the district resolution (so existing
+        callers are unaffected), which already includes the aivo_global
+        baseline.
+        """
+        scope_ids = {"learner": learner_id, "class": class_id, "school": school_id}
+        served = self.list_packs(subject=subject, grade_band=grade_band)
+        for scope_type in self.OVERLAY_PRECEDENCE:
+            scope_id = scope_ids.get(scope_type)
+            if not scope_id:
+                continue
+            matched = [p for p in served if (scope_type, scope_id) in p.overlays]
+            if matched:
+                return sorted(matched, key=lambda p: p.id)
+        # No overlay matched: the district view. An overlay-BOUND pack is
+        # excluded here even when it lists the district — binding a pack to a
+        # school/class/learner is what makes it that scope's pack, so it must
+        # not leak into the district's default sequence.
+        if district_id is None:
+            return [p for p in served if not p.overlays]
+        return [
+            p
+            for p in self.list_packs(
+                subject=subject, grade_band=grade_band, district_id=district_id
+            )
+            if not p.overlays
+        ]
+
     def skill_is_available_to_district(self, skill_id: str, district_id: str) -> bool:
         return any(skill_id in pack.skill_ids for pack in self.list_packs(district_id=district_id))
 
@@ -379,6 +429,12 @@ def _parse_snapshot(raw: dict) -> Catalogue:
             lifecycle_status=p.get("lifecycleStatus", "approved"),
             license=p.get("license"),
             retired_at=p.get("retiredAt"),
+            overlays=tuple(
+                (str(o.get("scopeType", "")), str(o.get("scopeId", "")))
+                # `overlays: None` is the authoring "leave untouched"
+                # sentinel, not a binding list — it reads as no bindings here.
+                for o in (p.get("overlays") or [])
+            ),
         )
         for p in raw.get("contentPacks", [])
     ]

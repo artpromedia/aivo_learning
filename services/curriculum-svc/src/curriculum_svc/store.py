@@ -226,6 +226,19 @@ class PostgresCatalogueStore(_BaseStore):
                 for r in cur.fetchall()
             ]
 
+            # GL-A4-6: school/class/learner overlay bindings, attached to
+            # their pack so the read model resolves narrowest-wins.
+            cur.execute(
+                "SELECT pack_id, scope_type, scope_id FROM curriculum_pack_overlays"
+            )
+            overlays_by_pack: dict[str, list[dict]] = {}
+            for pack_id, scope_type, scope_id in cur.fetchall():
+                overlays_by_pack.setdefault(pack_id, []).append(
+                    {"scopeType": scope_type, "scopeId": scope_id}
+                )
+            for pack in packs:
+                pack["overlays"] = overlays_by_pack.get(pack["id"], [])
+
             self._raw = {"districts": districts, "skills": skills, "contentPacks": packs}
             self._invalidate()
 
@@ -339,6 +352,20 @@ class PostgresCatalogueStore(_BaseStore):
                 p.get("retiredBy"),
             ),
         )
+        # GL-A4-6: overlays are replaced wholesale with the pack's declared
+        # set — an upsert that OMITS `overlays` leaves them untouched, so a
+        # content edit never silently unbinds a school/class/learner.
+        overlays = p.get("overlays")
+        if overlays is not None:
+            cur.execute(
+                "DELETE FROM curriculum_pack_overlays WHERE pack_id = %s", (p["id"],)
+            )
+            for overlay in overlays:
+                cur.execute(
+                    "INSERT INTO curriculum_pack_overlays (pack_id, scope_type, scope_id) "
+                    "VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
+                    (p["id"], overlay["scopeType"], overlay["scopeId"]),
+                )
 
 
 # ── Process-wide store singleton ──────────────────────────────────────

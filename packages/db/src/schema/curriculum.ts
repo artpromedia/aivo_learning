@@ -6,6 +6,7 @@ import {
   timestamp,
   jsonb,
   index,
+  uniqueIndex,
   primaryKey,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
@@ -137,4 +138,29 @@ export const curriculumContentPacks = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("curriculum_content_packs_subject_grade_idx").on(t.subject, t.gradeBand)],
+);
+
+/**
+ * School / class / learner curriculum overlays (GL-A4-6). One row per
+ * (pack, scope) binding; resolution is narrowest-wins
+ * (learner > class > school > district > aivo_global). An overlay never
+ * mutates the pack — removing the binding restores the next-broadest scope.
+ */
+export const curriculumPackOverlays = pgTable(
+  "curriculum_pack_overlays",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    packId: varchar("pack_id", { length: 128 })
+      .notNull()
+      .references(() => curriculumContentPacks.id, { onDelete: "cascade" }),
+    /** school | class | learner. */
+    scopeType: varchar("scope_type", { length: 16 }).notNull(),
+    scopeId: varchar("scope_id", { length: 128 }).notNull(),
+    createdBy: varchar("created_by", { length: 128 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("curriculum_pack_overlay_unique").on(t.packId, t.scopeType, t.scopeId),
+    index("curriculum_pack_overlays_scope_idx").on(t.scopeType, t.scopeId),
+  ],
 );

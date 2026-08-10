@@ -150,6 +150,9 @@ def lookup(
     region: str | None = Query(default=None, max_length=64),
     postalCode: str | None = Query(default=None, max_length=12),
     districtId: str | None = Query(default=None, max_length=128),
+    schoolId: str | None = Query(default=None, max_length=128),
+    classId: str | None = Query(default=None, max_length=128),
+    learnerId: str | None = Query(default=None, max_length=128),
     _auth: Principal = Depends(require_service_or_user),
 ) -> LookupResponse:
     """Lookup over the jurisdiction-scoped catalogue.
@@ -164,6 +167,13 @@ def lookup(
     `skillId` returns one specific skill node plus its immediate
     prerequisites only when that skill is available in the learner's
     jurisdiction curriculum.
+
+    GL-A4-6: `schoolId` / `classId` / `learnerId` select curriculum
+    OVERLAYS. Resolution is narrowest-wins (learner > class > school >
+    district) — when an overlay matches, only that scope's packs are
+    returned, so an accelerated class does not also receive the district's
+    default sequence. With no overlay match the result is exactly the
+    district resolution, so existing callers are unaffected.
     """
     if not subject and not gradeBand and not skillId:
         raise HTTPException(
@@ -208,7 +218,14 @@ def lookup(
             skillIds=list(p.skill_ids),
             districtIds=list(p.district_ids),
         )
-        for p in cat.list_packs(subject=subject, grade_band=gradeBand, district_id=district.id)
+        for p in cat.resolve_packs_for_scope(
+            district_id=district.id,
+            school_id=schoolId,
+            class_id=classId,
+            learner_id=learnerId,
+            subject=subject,
+            grade_band=gradeBand,
+        )
     ]
     return LookupResponse(
         district=DistrictOut.from_district(district),
@@ -227,14 +244,23 @@ class PrereqPathResponse(BaseModel):
 @router.get("/skills/{skill_id}/path", response_model=PrereqPathResponse)
 def prereq_path(
     skill_id: str,
-    zipCode: str = Query(..., min_length=5, max_length=10),
+    zipCode: str | None = Query(default=None, max_length=10),
+    postalCode: str | None = Query(default=None, max_length=16),
+    country: str | None = Query(default=None, max_length=2),
+    region: str | None = Query(default=None, max_length=64),
+    districtId: str | None = Query(default=None, max_length=128),
     _auth: Principal = Depends(require_service_or_user),
 ) -> PrereqPathResponse:
     """Return the prerequisite chain leading up to a skill, prerequisites
     first, filtered to the learner's district curriculum.
+
+    GL-A4-6: internationalized — accepts the SAME jurisdiction arguments as
+    /lookup (country + optional region/postalCode, or districtId), not just
+    a US ZIP. A bare zipCode stays a US lookup, so existing callers are
+    unaffected; a non-US learner is no longer locked out of prerequisites.
     """
     cat = get_catalogue()
-    _, district = _resolve_district_from_zip(zipCode)
+    district = _resolve_lookup_district(country, region, zipCode, postalCode, districtId)
     target = cat.get_skill(skill_id)
     if not target:
         raise HTTPException(status_code=404, detail=f"Unknown skill_id: {skill_id}")

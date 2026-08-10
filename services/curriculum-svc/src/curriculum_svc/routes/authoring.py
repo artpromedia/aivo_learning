@@ -92,6 +92,13 @@ class SkillIn(BaseModel):
     prerequisites: list[str] = Field(default_factory=list)
 
 
+class OverlayIn(BaseModel):
+    """GL-A4-6: a school/class/learner binding for a pack."""
+
+    scopeType: str = Field(min_length=1, max_length=16)
+    scopeId: str = Field(min_length=1, max_length=128)
+
+
 class PackIn(BaseModel):
     id: str = Field(min_length=1, max_length=128)
     title: str = Field(min_length=1, max_length=256)
@@ -106,6 +113,9 @@ class PackIn(BaseModel):
     lifecycleStatus: str = "draft"
     # SPDX-style license id; None = unspecified (never fabricated).
     license: str | None = Field(default=None, max_length=64)
+    # GL-A4-6: school/class/learner overlay bindings. Omitted (None) leaves
+    # existing bindings untouched; [] explicitly clears them.
+    overlays: list[OverlayIn] | None = None
 
 
 class TransitionIn(BaseModel):
@@ -308,6 +318,15 @@ def upsert_pack(
     if existing is not None:
         record["lifecycleStatus"] = existing.lifecycle_status
         record["retiredAt"] = existing.retired_at
+        # GL-A4-6: omitting `overlays` preserves the existing bindings — a
+        # content edit never silently unbinds a school/class/learner. Send
+        # an explicit [] to clear them.
+        if body.overlays is None:
+            record["overlays"] = [
+                {"scopeType": st, "scopeId": sid} for (st, sid) in existing.overlays
+            ]
+    elif record.get("overlays") is None:
+        record["overlays"] = []
     store.upsert("contentPacks", record)
     _audit(principal, "upsert", "pack", body.id)
     return WriteResult(status="ok", kind="pack", id=body.id)
