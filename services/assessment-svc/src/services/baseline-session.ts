@@ -136,6 +136,14 @@ export interface SubmitServerInput {
    * no θ update, no accuracy, no frustration, no retest-miss, no confidence.
    */
   skipped?: boolean;
+  /**
+   * An ACCESS BARRIER confounded this serving (shared invariant 4). The
+   * serving is consumed with ZERO measurement effect — like a skip — but is
+   * recorded distinctly: it never counts toward the learner's skip-streak
+   * stop signal and is tallied as a barrier, not a skip. The response is
+   * never scored (`response` may be omitted).
+   */
+  accessBarrier?: { kind: string };
   responseTimeMs?: number;
   affect?: ItemResponse["affect"];
   consumedModality?: ItemResponse["consumedModality"];
@@ -183,21 +191,25 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
   const item = resolveItem(input.snapshot, input.servedActivityId);
   if (!item) return { ok: false, reason: "unknown_item" };
 
+  const barrier = input.accessBarrier ?? null;
   const skipped = Boolean(input.skipped);
   // Server scores against the held key. The client cannot mark itself
-  // correct. A skip is never scored — there is nothing to score.
-  const correct = skipped ? false : scoreResponse(item, input.response);
+  // correct. A skip is never scored — there is nothing to score. A
+  // barrier-confounded serving is never scored either (invariant 4).
+  const correct = skipped || barrier ? false : scoreResponse(item, input.response);
 
   if (inRetest) {
     // Supported retest: record in the separate ledger with the support the
     // server actually served. θ is NEVER updated here. A skipped retest
-    // serving leaves the queue without becoming an attempt.
+    // serving leaves the queue without becoming an attempt — and a
+    // barrier-confounded one leaves the same way (the barrier event row is
+    // the route's record of WHY).
     const outcome = respondToRetest({
       session: input.session.run,
       itemId: input.servedActivityId,
       correctWithSupport: correct,
       promptType: supportForItem(item).promptType,
-      skipped,
+      skipped: skipped || barrier !== null,
     });
     if (!outcome.ok) return { ok: false, reason: outcome.reason };
     return {
@@ -228,13 +240,14 @@ export function submitServerResponse(input: SubmitServerInput): SubmitServerResu
     affect: input.affect,
     consumedModality: input.consumedModality,
     skipped,
+    accessBarrier: barrier ?? undefined,
     enableSupportedRetest: true,
   });
   if (!outcome.ok) return { ok: false, reason: outcome.reason };
 
   const phase = outcome.session.phase;
-  // itemsAnswered = SCORED θ-evidence volume; a skip doesn't add to it.
-  const itemsAnswered = input.session.itemsAnswered + (skipped ? 0 : 1);
+  // itemsAnswered = SCORED θ-evidence volume; skips and barriers don't add.
+  const itemsAnswered = input.session.itemsAnswered + (skipped || barrier ? 0 : 1);
   return {
     ok: true,
     session: {

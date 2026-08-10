@@ -12,10 +12,11 @@
   "dependencies": {
     "@aivo/accessibility-contract": "workspace:*",
     "@aivo/adaptive-baseline": "workspace:*",
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/brand": "workspace:*",
     "@aivo/db": "workspace:*",
-    "@aivo/feature-flags": "workspace:*",
     "@aivo/events": "workspace:*",
+    "@aivo/feature-flags": "workspace:*",
     "@aivo/item-bank": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",

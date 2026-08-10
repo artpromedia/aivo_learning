@@ -1187,6 +1187,9 @@ importers:
       '@aivo/adaptive-baseline':
         specifier: workspace:*
         version: link:../../packages/adaptive-baseline
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/aivo-intelligence-contracts
       '@aivo/brand':
         specifier: workspace:*
         version: link:../../packages/brand

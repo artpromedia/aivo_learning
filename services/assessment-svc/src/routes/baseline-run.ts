@@ -24,12 +24,14 @@ import {
   learners,
   learnerProfiles,
   adaptiveBaselineSessions,
+  accessBarrierEvents,
   brainProfileChanges,
   brainCloneJobs,
   brainCloneJobEvents,
   learnerSkillMastery,
   enqueueAdaptiveEvent,
 } from "@aivo/db";
+import { ACCESS_BARRIER_KINDS } from "@aivo/aivo-intelligence-contracts";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
 import { randomUUID } from "node:crypto";
 import {
@@ -795,6 +797,20 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             // "Skip this one" (ADR 0009 §4): recorded served-but-skipped with
             // ZERO measurement effect — never scored, never a wrong answer.
             skipped: { type: "boolean" },
+            // Access barrier (shared invariant 4): the serving was confounded
+            // by a barrier to access (device failure, AAC latency, sensory
+            // regulation, …). Consumed with ZERO measurement effect, recorded
+            // as an AccessBarrierEvent — never scored, never a wrong answer,
+            // never the learner's own skip signal.
+            accessBarrier: {
+              type: "object",
+              required: ["kind"],
+              properties: {
+                kind: { type: "string" },
+                responseMode: { type: "string" },
+                note: { type: "string" },
+              },
+            },
           },
         },
       },
@@ -812,9 +828,21 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         responseTimeMs?: number;
         supported?: boolean;
         skipped?: boolean;
+        accessBarrier?: { kind: string; responseMode?: string; note?: string };
       };
-      if (!body.skipped && body.response === undefined) {
-        return reply.status(400).send({ error: "response is required unless skipped is true" });
+      if (!body.skipped && !body.accessBarrier && body.response === undefined) {
+        return reply
+          .status(400)
+          .send({ error: "response is required unless skipped or accessBarrier is set" });
+      }
+      if (
+        body.accessBarrier &&
+        !(ACCESS_BARRIER_KINDS as readonly string[]).includes(body.accessBarrier.kind)
+      ) {
+        return reply.status(400).send({
+          error: "unknown_barrier_kind",
+          allowed: ACCESS_BARRIER_KINDS,
+        });
       }
 
       const learner = await loadLearner(db, learnerId);
@@ -901,6 +929,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           responseTimeMs: body.responseTimeMs,
           supported: body.supported,
           skipped: body.skipped,
+          accessBarrier: body.accessBarrier ? { kind: body.accessBarrier.kind } : undefined,
         });
       } catch (err: any) {
         // Snapshot drift / render-safety violation — fail closed.
@@ -1029,6 +1058,21 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               updatedAt: new Date(),
             })
             .where(eq(adaptiveBaselineSessions.id, row.id));
+          // Invariant 4: the barrier's durable record commits WITH the
+          // session state that excluded the serving — never separately.
+          if (body.accessBarrier) {
+            await tx.insert(accessBarrierEvents).values({
+              tenantId: learner.tenantId ?? "unscoped",
+              learnerId: learner.id,
+              sessionId: row.id,
+              sourceContext: "baseline_run",
+              barrierKind: body.accessBarrier.kind,
+              responseMode: body.accessBarrier.responseMode ?? null,
+              excludedEvidenceIds: [body.servedActivityId],
+              note: body.accessBarrier.note ?? null,
+              occurredAt: new Date(),
+            });
+          }
         });
       } catch (err: any) {
         if (err?.code === "stale_served_item") {

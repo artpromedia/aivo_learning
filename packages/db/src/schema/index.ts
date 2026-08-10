@@ -102,3 +102,4 @@ export * from "./operation-receipts.js";
 export * from "./account-deletion.js";
 export * from "./classroom-sync.js";
 export * from "./lesson-explainer.js";
+export * from "./access-barriers.js";

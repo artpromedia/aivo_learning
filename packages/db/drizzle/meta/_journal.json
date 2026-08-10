@@ -1387,6 +1387,13 @@
    "when": 1786156148000,
    "tag": "0197_adaptive_next_action_decisions",
    "breakpoints": true
+  },
+  {
+   "idx": 196,
+   "version": "7",
+   "when": 1786156208000,
+   "tag": "0198_access_barrier_events",
+   "breakpoints": true
   }
  ]
 }

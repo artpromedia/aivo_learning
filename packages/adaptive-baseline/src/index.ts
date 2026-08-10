@@ -99,6 +99,19 @@ export interface ItemResponse {
    * safety cap still bounds the session.
    */
   skipped?: boolean;
+  /**
+   * True when an ACCESS BARRIER confounded the serving (device failure,
+   * AAC latency, sensory regulation, motor latency, …). Shared invariant 4:
+   * a barrier is never an incorrect answer AND never an ability signal —
+   * barrier records carry `skipped: true` so every scoring path (θ, Fisher
+   * info, subject θs, accuracy, retest miss pool, calibration replay)
+   * excludes them through the proven skip machinery, while this flag keeps
+   * them distinguishable: they do NOT count toward the learner's own
+   * skip-streak stop signal, and they are tallied separately in the result.
+   */
+  accessBarrier?: boolean;
+  /** Barrier taxonomy value (ACCESS_BARRIER_KINDS in @aivo/aivo-intelligence-contracts). */
+  barrierKind?: string;
 }
 
 export interface BaselineState {
@@ -445,6 +458,50 @@ export function recordSkip(input: RecordSkipInput): BaselineState {
   };
 }
 
+export interface RecordAccessBarrierInput {
+  state: BaselineState;
+  item: BaselineItem;
+  /** Barrier taxonomy value (ACCESS_BARRIER_KINDS in the contracts package). */
+  barrierKind: string;
+  /** Time elapsed before the barrier was reported, ms. */
+  responseTimeMs?: number;
+}
+
+/**
+ * Record an ACCESS BARRIER on the served item (shared invariant 4: barriers
+ * are not incorrect answers and never ability-estimation features). θ,
+ * Fisher information, and skill coverage are untouched; the record carries
+ * `skipped: true` so every existing scoring exclusion applies, plus
+ * `accessBarrier: true` + `barrierKind` so it is distinguishable from the
+ * learner's own skip everywhere it matters: it does not extend or reset the
+ * skip-streak stop signal, is tallied as `itemsBarrier` (not
+ * `itemsSkipped`), and the host persists it as an AccessBarrierEvent.
+ *
+ * Returns a *new* state — the input is not mutated.
+ */
+export function recordAccessBarrier(input: RecordAccessBarrierInput): BaselineState {
+  const { state, item } = input;
+  return {
+    theta: state.theta,
+    infoSum: state.infoSum,
+    administered: [
+      ...state.administered,
+      {
+        itemId: item.id,
+        correct: false,
+        skipped: true,
+        accessBarrier: true,
+        barrierKind: input.barrierKind,
+        responseTimeMs: input.responseTimeMs ?? 0,
+      },
+    ],
+    // Skill NOT marked covered: the skill was never measured; once the
+    // barrier resolves, a different item for it may still be served.
+    coveredSkills: state.coveredSkills,
+    readingDifficulty: state.readingDifficulty,
+  };
+}
+
 /**
  * Consecutive skips that end the run at the current level: two "not sure yet"s
  * in a row is the learner telling us we are past their edge, and ADR 0009 §4
@@ -465,7 +522,12 @@ export const SKIP_STREAK_STOP = 2;
 export function trailingSkipStreak(state: BaselineState): number {
   let streak = 0;
   for (let i = state.administered.length - 1; i >= 0; i--) {
-    if (!state.administered[i]!.skipped) break;
+    const record = state.administered[i]!;
+    // Barrier records are TRANSPARENT to the streak: a device failure is
+    // not the learner saying "this level is not for me", so it neither
+    // extends nor resets their own two-skips signal.
+    if (record.accessBarrier) continue;
+    if (!record.skipped) break;
     streak += 1;
   }
   return streak;
@@ -729,16 +791,21 @@ export interface BaselineResult {
   itemsAdministered: number;
   /** Items the learner explicitly skipped (served, never scored). */
   itemsSkipped: number;
+  /** Servings confounded by an access barrier (excluded from everything;
+   *  distinct from the learner's own skips). */
+  itemsBarrier: number;
   profile: LearningProfile;
 }
 
 /** Convenience: end the assessment and produce the final result. */
 export function finalize(state: BaselineState, bank: readonly BaselineItem[]): BaselineResult {
-  const skipped = state.administered.filter((r) => r.skipped).length;
+  const barrier = state.administered.filter((r) => r.accessBarrier).length;
+  const skipped = state.administered.filter((r) => r.skipped && !r.accessBarrier).length;
   return {
     finalTheta: state.theta,
-    itemsAdministered: state.administered.length - skipped,
+    itemsAdministered: state.administered.length - skipped - barrier,
     itemsSkipped: skipped,
+    itemsBarrier: barrier,
     profile: buildLearningProfile(state, bank),
   };
 }

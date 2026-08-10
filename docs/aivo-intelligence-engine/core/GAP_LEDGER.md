@@ -71,7 +71,7 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A5-1 | No AccessBarrierEvent in the assessment path: a barrier-confounded run scores into θ like any response (contract now exists; producers/exclusion missing) | open |
+| GL-A5-1 | No AccessBarrierEvent in the assessment path: a barrier-confounded run scores into θ like any response | closed@pending — recordAccessBarrier in @aivo/adaptive-baseline (skip-machinery exclusion, streak-transparent, separate tally), threaded through submitServerResponse/respondToItem, access_barrier_events table (migration 0198), /respond accepts accessBarrier{kind} validated against ACCESS_BARRIER_KINDS with the event row committed in the session transaction |
 | GL-A5-2 | No item-exposure control (pure max-information selection; no Sympson-Hetter/caps) | open |
 | GL-A5-3 | θ is Elo-SGD not MLE/EAP; stored 3-PL c-parameter never used | open (documented-adequate for current bands; revisit at A5 completion) |
 | GL-A5-4 | No adult/post-secondary instruments; PRE_K floors to K inconsistently between vocabularies | open |

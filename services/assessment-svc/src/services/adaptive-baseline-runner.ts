@@ -22,6 +22,7 @@ import {
   initBaseline,
   pickNextItem,
   pickRetestItems,
+  recordAccessBarrier,
   recordResponse,
   recordSkip,
   shouldStop,
@@ -237,6 +238,15 @@ export interface RespondInput {
    */
   skipped?: boolean;
   /**
+   * Present when an ACCESS BARRIER confounded the serving (shared invariant
+   * 4: device failure, AAC latency, sensory regulation, … are never
+   * incorrect answers and never ability signals). The serving is consumed
+   * and excluded from every scoring path, does NOT count toward the
+   * learner's skip-streak stop, and the route persists it as an
+   * AccessBarrierEvent. `correct` and `skipped` are ignored.
+   */
+  accessBarrier?: { kind: string };
+  /**
    * Opt-in to the dynamic-assessment pass: when the stop rule fires and the
    * learner missed items near θ, the session enters "supported_retest"
    * instead of finishing. Off by default so legacy callers (the client-bank
@@ -275,7 +285,16 @@ export function respondToItem(input: RespondInput): RespondResult {
   }
 
   let state;
-  if (input.skipped) {
+  if (input.accessBarrier) {
+    // Barrier: consumed and excluded from everything, distinguishable from
+    // the learner's own skip (no streak effect, separate tally).
+    state = recordAccessBarrier({
+      state: session.state,
+      item,
+      barrierKind: input.accessBarrier.kind,
+      responseTimeMs: input.responseTimeMs,
+    });
+  } else if (input.skipped) {
     // Explicit skip: recorded so the item is never re-served, but θ /
     // info / coverage stay untouched (recordSkip's purity contract).
     state = recordSkip({ state: session.state, item, responseTimeMs: input.responseTimeMs });
