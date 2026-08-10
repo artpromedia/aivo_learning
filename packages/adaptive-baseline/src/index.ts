@@ -62,22 +62,58 @@ export interface BaselineItem {
    * Optional: items without a subject contribute to the overall θ only.
    */
   subjectId?: string;
+  /**
+   * IRT 3-PL pseudo-guessing (`c`) — the floor probability a learner far
+   * below the item's difficulty still answers correctly by guessing
+   * (≈0.25 for 4-option multiple choice). GL-A5-3: the item bank has
+   * ALWAYS authored this (`IrtParams.c`) and the engine silently ignored
+   * it, which systematically OVERESTIMATES θ for low-ability learners —
+   * a guessed-right answer was credited as ability. Omitted ⇒ 0, which
+   * collapses every formula back to the exact 2-PL behaviour, so
+   * uncalibrated banks are unaffected.
+   */
+  guessing?: number;
+}
+
+/** Clamp a guessing parameter into [0, 0.5); anything outside is unusable. */
+function guessingOf(item: BaselineItem): number {
+  const c = item.guessing;
+  if (typeof c !== "number" || !Number.isFinite(c) || c <= 0) return 0;
+  // A c at or above 0.5 would make the item uninformative at every θ; treat
+  // an authoring error as "no guessing" rather than degrading measurement.
+  return c < 0.5 ? c : 0;
 }
 
 /** 2-PL discrimination default — `a=1` reduces every formula to 1-PL. */
 export const DEFAULT_DISCRIMINATION = 1;
 
-/** P(correct | θ, item) under the 2-PL model: sigmoid(a·(θ − b)). */
+/**
+ * P(correct | θ, item) under the 3-PL model:
+ *   c + (1 − c)·sigmoid(a·(θ − b))
+ * With c = 0 (the default) this is exactly the previous 2-PL formula.
+ */
 export function itemProbability(theta: number, item: BaselineItem): number {
   const a = item.discrimination ?? DEFAULT_DISCRIMINATION;
-  return 1 / (1 + Math.exp(-a * (theta - item.difficulty)));
+  const c = guessingOf(item);
+  const p2 = 1 / (1 + Math.exp(-a * (theta - item.difficulty)));
+  return c + (1 - c) * p2;
 }
 
-/** Fisher information the item carries about θ: a²·p·(1−p). */
+/**
+ * Fisher information the item carries about θ. Under 3-PL:
+ *   I = a²·((p − c)/(1 − c))²·(1 − p)/p
+ * which reduces to the 2-PL a²·p·(1−p) when c = 0. A guessable item
+ * carries LESS information than its raw p(1−p) suggests — that is exactly
+ * the correction the stored c-parameter existed to make.
+ */
 export function itemInformation(theta: number, item: BaselineItem): number {
   const a = item.discrimination ?? DEFAULT_DISCRIMINATION;
+  const c = guessingOf(item);
   const p = itemProbability(theta, item);
-  return a * a * p * (1 - p);
+  if (c === 0) return a * a * p * (1 - p);
+  if (p <= 0 || p >= 1) return 0;
+  const ratio = (p - c) / (1 - c);
+  return a * a * ratio * ratio * ((1 - p) / p);
 }
 
 export interface ItemResponse {
@@ -463,13 +499,19 @@ export function recordResponse(input: RecordResponseInput): BaselineState {
     );
   }
   const a = item.discrimination ?? DEFAULT_DISCRIMINATION;
+  const c = guessingOf(item);
   const p = itemProbability(state.theta, item);
   const correct = response.correct ? 1 : 0;
-  // 2-PL stochastic-gradient θ update: the log-likelihood gradient wrt θ
-  // is a·(correct − p), so a high-discrimination answer moves θ more.
-  const nextTheta = state.theta + K * a * (correct - p);
-  // 2-PL Fisher information: a²·p·(1−p).
-  const info = a * a * p * (1 - p);
+  // Stochastic-gradient θ update. The 3-PL log-likelihood gradient wrt θ is
+  //   a·((p − c)/(1 − c))·((correct − p)/p)
+  // which collapses to the 2-PL a·(correct − p) when c = 0. The correction
+  // matters most where it should (GL-A5-3): a correct answer on a highly
+  // guessable item moves θ LESS, because guessing already explains part of
+  // it — the engine no longer credits a lucky guess as ability.
+  const gradient =
+    c === 0 || p <= 0 ? a * (correct - p) : a * ((p - c) / (1 - c)) * ((correct - p) / p);
+  const nextTheta = state.theta + K * gradient;
+  const info = itemInformation(state.theta, item);
   const nextCovered = new Set(state.coveredSkills);
   nextCovered.add(item.skillId.toLowerCase());
   return {

@@ -35,6 +35,9 @@ interface LoadedItem {
   lightReading: boolean;
   irtA: number;
   irtB: number;
+  /** IRT 3-PL guessing (GL-A5-3). Stored since the bank schema existed
+   *  (assessment_bank_items.irt_c) and previously dropped on load. */
+  irtC: number;
 }
 
 interface LoadedBank {
@@ -97,6 +100,7 @@ export async function loadFrozenBank(db: any, bankId = BASELINE_BANK_ID): Promis
     lightReading: Boolean(r.lightReading),
     irtA: Number(r.irtA),
     irtB: Number(r.irtB),
+    irtC: Number(r.irtC ?? 0),
   }));
   const bank: LoadedBank = { version: version.version, contentHash: version.contentHash, items };
   cache.set(bankId, bank);
@@ -116,10 +120,10 @@ function hash32(s: string): number {
 function toScored(item: LoadedItem, learnerGradeBand: string | null): ScoredBankItem {
   // AUTHORED calibrated IRT drives difficulty (activates the authored_irt
   // path); no runtime synthesis.
-  const { difficulty, discrimination } = difficultyForItem({
+  const { difficulty, discrimination, guessing } = difficultyForItem({
     skillId: item.skillId,
     learnerGradeBand,
-    authoredIrt: { a: item.irtA, b: item.irtB },
+    authoredIrt: { a: item.irtA, b: item.irtB, c: item.irtC },
   });
   const modalities = (item.modalities.length > 0 ? item.modalities : ["visual"]) as ScoredBankItem["baseline"]["modalities"];
   return {
@@ -130,6 +134,7 @@ function toScored(item: LoadedItem, learnerGradeBand: string | null): ScoredBank
       modalities,
       lightReading: item.lightReading,
       discrimination,
+      ...(guessing !== undefined ? { guessing } : {}),
       subjectId: item.subject,
     },
     prompt: item.prompt,

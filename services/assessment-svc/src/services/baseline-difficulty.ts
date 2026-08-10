@@ -22,6 +22,12 @@ import { gradeBandFromSkillId } from "@aivo/item-bank";
 export interface ItemDifficulty {
   difficulty: number; // IRT b, logit scale
   discrimination: number; // IRT a (>0)
+  /**
+   * IRT 3-PL guessing (c), when the bank authored one (GL-A5-3). Absent
+   * for proxy/default difficulties — an uncalibrated item has no measured
+   * guessing floor, and inventing one would be fabricated calibration.
+   */
+  guessing?: number;
   /** Where the difficulty came from — for provenance/telemetry. */
   source: "authored_irt" | "grade_band_proxy" | "default";
 }
@@ -49,13 +55,18 @@ export function difficultyForItem(opts: {
   skillId: string;
   learnerGradeBand?: string | null;
   /** Authored IRT, when a calibrated bank provides it. */
-  authoredIrt?: { b?: number; a?: number } | null;
+  authoredIrt?: { b?: number; a?: number; c?: number } | null;
 }): ItemDifficulty {
   const irt = opts.authoredIrt;
   if (irt && typeof irt.b === "number" && Number.isFinite(irt.b)) {
+    // GL-A5-3: carry the authored guessing parameter through. The bank has
+    // always stored `c` (IrtParams.c) and the engine silently dropped it,
+    // which overestimates θ for low-ability learners on guessable items.
+    const c = typeof irt.c === "number" && Number.isFinite(irt.c) && irt.c > 0 ? irt.c : undefined;
     return {
       difficulty: clamp(irt.b, -MAX_ABS_DIFFICULTY, MAX_ABS_DIFFICULTY),
       discrimination: typeof irt.a === "number" && irt.a > 0 ? irt.a : 1,
+      ...(c !== undefined ? { guessing: c } : {}),
       source: "authored_irt",
     };
   }
