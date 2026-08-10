@@ -1,31 +1,53 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "",
+  "candidateSha": "87da257c",
   "contractVersion": "1.0.0",
   "completedCapabilities": [
-    "contract-bootstrap:aivo-intelligence-contracts@1.0.0",
-    "contract-bootstrap:json-schema-artifacts",
-    "contract-bootstrap:golden-fixtures",
-    "contract-bootstrap:compatibility-tests"
+    "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
+    "contract-bootstrap:aivo-intelligence-contracts@1.0.0 (19 contracts, JSON Schemas, fixtures, 76 tests)",
+    "contract-bootstrap:grounding-amendment (pins/trends/statuses/subject-aliases match persisted reality)",
+    "brain-svc:next-action-teach-gate (adaptation only from approved|amended revisions)",
+    "learning-svc:a7-decision-persistence (adaptive_next_action_decisions + receipts + first contracts consumer)",
+    "learning-svc:a2-explainer-event-atomicity (single transaction, checked CAS, honest duplicates)"
   ],
   "changedPaths": [
     "packages/aivo-intelligence-contracts/**",
-    "docs/aivo-intelligence-engine/parallel/CONTRACT_FREEZE_V1.md",
-    "docs/aivo-intelligence-engine/parallel/claude-core-status.json",
-    "docs/aivo-intelligence-engine/parallel/claude-to-codex-impact.md"
+    "packages/db/src/schema/adaptive.ts",
+    "packages/db/drizzle/0197_adaptive_next_action_decisions.sql",
+    "packages/db/drizzle/down/0197_adaptive_next_action_decisions.down.sql",
+    "packages/db/drizzle/meta/_journal.json",
+    "services/brain-svc/src/brain_svc/routes/brain.py",
+    "services/brain-svc/tests/test_next_action_approved_gate.py",
+    "services/learning-svc/src/services/skill-sequencer.ts",
+    "services/learning-svc/src/services/adaptive-lesson-planner.ts",
+    "services/learning-svc/src/services/lesson-explainer.ts",
+    "services/learning-svc/src/routes/lesson-shell.ts",
+    "services/learning-svc/tests/next-action-decision.test.ts",
+    "services/learning-svc/tests/explainer-event-atomicity.test.ts",
+    "services/learning-svc/package.json",
+    "docs/aivo-intelligence-engine/**",
+    "pnpm-lock.yaml"
   ],
-  "migrations": [],
+  "migrations": [
+    "0197_adaptive_next_action_decisions (up + reviewed down; db:check:down green; additive CREATE TABLE + 2 indexes, no data movement)"
+  ],
   "apiOrContractChanges": [
-    "NEW @aivo/aivo-intelligence-contracts@1.0.0 — 19 frozen V1 contracts, shared vocabularies, readiness states, error/unavailable envelopes; see CONTRACT_FREEZE_V1.md"
+    "NEW @aivo/aivo-intelligence-contracts@1.0.0 — see CONTRACT_FREEZE_V1.md",
+    "brain-svc GET /{learner}/next-action now selects only approval_status IN (approved, amended); learners without an approved revision receive the cold-start suggestion (previously: mastery-derived output from unapproved revisions)",
+    "learning-svc POST /lesson-shell/:id/explainer-event response gains additive ledgerAdvanced boolean; playback is now always durable state (previously could be an uncommitted optimistic value)",
+    "learning-svc persistAdaptiveLessonPlan returns {planPersisted, decisionId} receipt (was void)"
   ],
   "tests": [
-    "packages/aivo-intelligence-contracts: vitest 68 tests (vocabulary invariants, schema acceptance/rejection, invariant proofs, JSON-schema artifact sync) — all passing",
-    "packages/aivo-intelligence-contracts: tsc --noEmit clean",
-    "packages/aivo-intelligence-contracts: schemas:check clean"
+    "packages/aivo-intelligence-contracts: 76 vitest tests + tsc + schemas:check green",
+    "services/brain-svc: 325 pytest green (incl. 3 new next-action regression tests)",
+    "services/learning-svc: sequencer 6/6, decision 6/6, explainer-atomicity 4/4, grade-target 9/9 green locally; DB-gated suites (lesson-shell, adaptive-routes, lesson-explainer) require Postgres and run in CI",
+    "packages/db: db:check:down green (214/214 down files)"
   ],
   "knownIntegrationNeeds": [
-    "Codex lane must cherry-pick the contract bootstrap commit before contract-dependent capability-pack work",
-    "candidateSha updates at each pushed milestone; empty until first push completes"
+    "Codex lane must cherry-pick the contract bootstrap commits (ec0efa46 + 19ba2732) before contract-dependent work",
+    "apps/web: retire web-local Brain writes + approvalSync (GL-A1-5) and decide the per-student LoRA conflict with invariant 14 (GL-A8-3) — recorded in claude-to-codex-impact.md",
+    "curriculumVersion pin has no producer until Workstream A4 lands (GL-A4-1): decision rows carry NULL there truthfully",
+    "DB-gated learning-svc suites must run in CI against migration 0197 before merge to the integration branch"
   ],
-  "releaseRecommendation": "HOLD — bootstrap only; core-lane workstreams A1-A9 in progress; audit matrix and gap ledger pending audit completion"
+  "releaseRecommendation": "HOLD — bootstrap + audit + first invariant closures complete and green; Workstreams A1 (dual-write), A3, A4, A5 remainder, A6 remainder, A7 remainder, A8, A9 remain open per docs/aivo-intelligence-engine/core/GAP_LEDGER.md"
 }

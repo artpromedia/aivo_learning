@@ -1,0 +1,130 @@
+# Gap Ledger — Core Intelligence Plane
+
+- **Audited base:** `AUDITED_BASE_SHA=11b3d51327b69b6fe4c3c1f0c952a90ff97e8278`
+- **Companion:** `CURRENT_STATE_MATRIX.md` (what is real; do not reimplement)
+- Status values: `open`, `in-progress`, `closed@<sha>`, `handoff` (product-lane
+  ownership — recorded in `../parallel/claude-to-codex-impact.md`).
+
+Every row was VERIFIED against source at the audited base — these are not
+assumptions. Earlier gap claims not listed here were found already fixed in
+main (the audit's explicit purpose; e.g. ADR 0012 step 2 approved-read
+selectors, instruction-side revision pinning 0178/0184, teach-gate parity,
+bank-insufficiency fail-closed states all EXIST and were wrongly presumed
+missing by older documents).
+
+## Closed this lane (with evidence)
+
+| id | Gap | Status |
+|---|---|---|
+| GL-A0-1 | No shared machine-contract package; 4 subject vocabularies coexisted with no map; no readiness/error-envelope vocabulary anywhere | closed@ec0efa46+19ba2732 — `@aivo/aivo-intelligence-contracts@1.0.0` (19 contracts, JSON Schemas, fixtures, 76 tests) |
+| GL-A1-1 | `GET /api/brain/{learner}/next-action` read the LATEST brain row — adaptation from unapproved revisions | closed@5e5ad15d — teach-gate filter + cold-start fallback + regression tests (325 brain-svc tests green) |
+| GL-A7-1 | Next-skill decision invisible: no candidate set, no reason codes, no decision record, planner persistence returned void with no receipt | closed@1054fffe — `decideNextSkill` full record; `adaptive_next_action_decisions` (migration 0197 + reviewed down); receipts; learning-svc is the first contracts consumer |
+| GL-A2-1 | Explainer event insert + ledger transition non-atomic; CAS result discarded; duplicates answered a stale ledger; `accepted` constant | closed@87da257c — one transaction, checked CAS with bounded reconciliation, current-ledger duplicates, `ledgerAdvanced` fact, concurrency tests |
+
+## Workstream A1 — Brain consolidation (ADR 0012 completion)
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-A1-2 | No dual-write flag anywhere (grep DUAL_WRITE/BRAIN_CANONICAL = 0 hits); ADR 0012 step 3 unimplemented, ADR still "proposed" | open |
+| GL-A1-3 | No drift-reconciliation job or alert for the dual-write window | open |
+| GL-A1-4 | No backfill migration web-local `brain_states` → shared (version history + approval provenance would be lost today) | open |
+| GL-A1-5 | Web-local Brain write path still live (`apps/web/src/server/services/brain/*` writes + approves a web-BFF-local row) | handoff (apps/web is product-lane) + open (canonical write API, core lane) |
+| GL-A1-6 | family-svc brain-approval workaround still live and still called via approvalSync with swallowed failures | open (family-svc is core-lane) |
+| GL-A1-7 | 9 declared in-flight CLONE_STATUSES never emitted; `brain_clone_job_events.stage` never populated | open |
+| GL-A1-8 | `generatorVersion`/`assessmentVersions`/`sourceSnapshotHash` declared but never read; no supersede-on-newer-evidence transition from approved/amended | open |
+
+## Workstream A2 — Explainer server/data hardening (remaining)
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-A2-2 | Assignment freshness rewrite updates by id only (no CAS), resets playback in place, keeps no revision history | open |
+| GL-A2-3 | Quota accounting is a global (not tenant/learner-scoped) read-then-act count(*) race, not a ledger | open |
+| GL-A2-4 | SHA-256 binding escape hatch: `contentHash ?? \`unhashed:${templateId}\`` can bind an asset to a non-hash sentinel | open |
+| GL-A2-5 | Explainer rows absent from governance erase() fan-out (retention/deletion gap) | open |
+| GL-A2-6 | No serve-decision receipts (strategy chosen, cache hit, kill-switch state not persisted) | open |
+
+## Workstream A3 — Privacy, purpose, lineage
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-A3-1 | No purpose-based governance: consentType is unconstrained varchar(80); only enumerated vocabulary is 2 forwarded types in the web BFF | open |
+| GL-A3-2 | No effective periods / lawful basis / jurisdiction on any consent shape | open |
+| GL-A3-3 | Three divergent consent stores (governance consents, users consent_records, speech_buddy_consents) unreconciled | open |
+| GL-A3-4 | Audit receipts unsigned (sha256 chain only, no signer identity); DSAR erasure receipt is an unsigned jsonb blob | open |
+| GL-A3-5 | No pseudonymization primitive (research export uses positional P-numbers, unstable and tenant-unscoped) | open |
+| GL-A3-6 | Legal hold modeled twice, incompletely; no legal-hold entity | open |
+| GL-A3-7 | No membership-inference / inversion / memorization / poisoning test harness | open |
+
+## Workstream A4 — Curriculum authority
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-A4-1 | NO curriculumVersion pin exists anywhere — the pin in VersionPins has no producer yet | open |
+| GL-A4-2 | Served catalogue covers 2 of 16 subjects (ela+math only); the 16-subject skill-graphs package is NOT wired into curriculum-svc despite README claims | open |
+| GL-A4-3 | Grade coverage stops at 8 (no 9-12 anywhere); international seeds are stubs (18 skills total) | open |
+| GL-A4-4 | Node kinds limited to district/skill/pack; course/unit/standard/objective live only in unserved curriculum-alignment tables; no misconception model | open |
+| GL-A4-5 | No approval/review/retirement lifecycle; hard deletes with no tombstones; no license metadata on entities | open |
+| GL-A4-6 | Overlays district-only (school/class/learner overlay tables exist but unserved); `/path` still US-zipCode-only | open |
+| GL-A4-7 | Skill-id formats diverge between content-pack (dotted lowercase) and skill-graphs (hyphenated original casing) — same CCSS standard has two ids | open |
+
+## Workstream A5 — Assessment (remaining)
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-A5-1 | No AccessBarrierEvent in the assessment path: a barrier-confounded run scores into θ like any response (contract now exists; producers/exclusion missing) | open |
+| GL-A5-2 | No item-exposure control (pure max-information selection; no Sympson-Hetter/caps) | open |
+| GL-A5-3 | θ is Elo-SGD not MLE/EAP; stored 3-PL c-parameter never used | open (documented-adequate for current bands; revisit at A5 completion) |
+| GL-A5-4 | No adult/post-secondary instruments; PRE_K floors to K inconsistently between vocabularies | open |
+| GL-A5-5 | Version-pin format inconsistency (`sha256:` prefixed vs bare hex vs FNV-1a; bank version varchar vs integer for the same concept) | open |
+| GL-A5-6 | No DIF analysis pipeline; field-test → promote workflow not systematized | open |
+
+## Workstream A6 — Learner state (remaining)
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-A6-1 | Same skill-state shape defined 4× (SQLAlchemy/Drizzle/wire JSON/checkpoint jsonb) with no cross-check — contract now exists; converters/parity tests to the 4 shapes missing | open |
+| GL-A6-2 | No goal-progress state for speech/SEL/EF/life/PE beyond generic BKT p (contract exists; no producer) | open |
+| GL-A6-3 | No multidimensional rubric state anywhere | open |
+| GL-A6-4 | learner_skill_mastery has no evidence-age column; staleness approximated per-run; SubjectRollup fields mostly never populated | open |
+| GL-A6-5 | No FK/registry validation between skill-graph ids and mastery skill ids — unknown skills silently create rows | open |
+| GL-A6-6 | No runtime link from DKT serving env-vars to model_scorecards at request time (CI-side gate only); no artifact digest on served state | open |
+| GL-A6-7 | Baseline θ and BKT θ never reconciled or versioned together | open |
+
+## Workstream A7 — Policy (remaining)
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-A7-2 | recommendation-svc candidates are boolean rule matches with count-proxy confidence; no calibrated scores, no ranking | open |
+| GL-A7-3 | No AdaptivePolicyOutcome closed loop (nothing links applied recommendations/plans to measured outcomes) | open |
+| GL-A7-4 | policyVersion ungoverned (3 unrelated literals in one varchar column, no registry) | open |
+| GL-A7-5 | No learned ranker (shadow-first) — deterministic floor only, which is the charter's production floor; shadow ranker not started | open |
+| GL-A7-6 | recommendation-svc has zero runtime validation and no shared-contract consumption | open |
+
+## Workstream A8 — Self-hosted model plane
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-A8-1 | No model gateway service (model-serving-svc absent); nothing serves any AIVO_MODEL_FAMILY id | open |
+| GL-A8-2 | Hosted-provider-only routing (LiteLLM) — charter invariant 13 unmet; MODEL_PRIORITY duplicated verbatim in ai-svc and brain-svc; brain-svc copy lacks timeout/breaker/budget | open |
+| GL-A8-3 | Per-student LoRA serving in apps/web conflicts with invariant 14 (personalization ≠ per-student weights) | handoff (product-lane decision; core gateway will not serve per-student adapters) |
+| GL-A8-4 | Egress network policy does not model LLM-provider hosts at all (no allowlist, no egress proxy, no per-tenant policy); no-egress enforcement unbuilt | open |
+| GL-A8-5 | No deployment stages (offline→shadow→staging→canary→production), no rollback bindings, no dataset-manifest concept, no dataOrigin on any eval (invariant 19 has no runtime carrier) | open |
+| GL-A8-6 | Two unreconciled scorecard systems (ai-svc sealed image scorecard vs contracts ModelScorecardRef vs mastery model_scorecards) | open |
+| GL-A8-7 | Track A/Track B training pipelines (corpus, dedup, tokenizer, distributed pretraining, distillation) not started | open |
+
+## Workstream A9 — MLOps/SRE (remaining)
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-A9-1 | No provider/routing decision receipts binding generated output to (model, prompt version, gates, deployment) | open |
+| GL-A9-2 | Budget enforcement per-replica in-process only; no fleet-wide quota surface; 429s carry free text not `quota-exhausted` envelopes | open |
+| GL-A9-3 | ai-svc / brain-svc / mastery-svc / curriculum-svc emit ad-hoc errors, not ApiErrorEnvelope/UnavailableStateEnvelope (contract exists; adoption pending) | open |
+
+## Cross-cutting — events & validation
+
+| id | Verified gap | Status |
+|---|---|---|
+| GL-X-1 | No event-envelope schema version anywhere; three divergent envelopes with live field drift; EVENTS registry duplicated (packages/events vs web) with unequal membership | open |
+| GL-X-2 | Services mirror event payloads by hand instead of depending on @aivo/events at runtime; JetStream subject helper not exported | open |
+| GL-X-3 | No decision-plane event names (next-best-action, policy outcome, capability pack, deployment binding) | open |
+| GL-X-4 | correlationId/causationId not carried by the shared envelope | open |
