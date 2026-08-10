@@ -1031,3 +1031,6 @@ export function estimateSubjectThetas(
   }
   return out;
 }
+
+// Differential Item Functioning + field-test promotion (GL-A5-6).
+export * from "./dif.js";
