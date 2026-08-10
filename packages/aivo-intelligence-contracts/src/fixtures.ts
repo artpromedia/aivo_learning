@@ -15,6 +15,7 @@ import type {
 import type {
   LearnerGoalProgressState,
   LearnerSkillState,
+  LearnerRubricState,
 } from "./learner-state.js";
 import type {
   ActionCandidate,
@@ -187,6 +188,21 @@ export const learnerGoalProgressStateFixture: LearnerGoalProgressState = {
   status: "progressing",
   evidenceChannel: "independent",
   observedStateVersion: 42,
+  computedAt: "2026-07-14T09:40:00Z",
+};
+
+export const learnerRubricStateFixture: LearnerRubricState = {
+  tenantId: "ten_district_0114",
+  learnerId: "lrn_01hzy2xq77",
+  rubricId: "rub_narrative_writing_g4_v2",
+  artifactId: "sub_essay_01hzy_seed",
+  dimensions: [
+    { dimensionId: "ideas", level: 2, levelMax: 3, scaleLabels: ["beginning", "developing", "proficient", "advanced"] },
+    { dimensionId: "organization", level: 1, levelMax: 3, scaleLabels: ["beginning", "developing", "proficient", "advanced"] },
+    { dimensionId: "conventions", level: 3, levelMax: 3, scaleLabels: ["beginning", "developing", "proficient", "advanced"] },
+  ],
+  evidenceChannel: "independent",
+  scoredBy: "usr_teacher_0091",
   computedAt: "2026-07-14T09:40:00Z",
 };
 
@@ -375,6 +391,7 @@ export const CONTRACT_FIXTURES = {
   AccessBarrierEvent: accessBarrierEventFixture,
   LearnerSkillState: learnerSkillStateFixture,
   LearnerGoalProgressState: learnerGoalProgressStateFixture,
+  LearnerRubricState: learnerRubricStateFixture,
   ActionCandidate: actionCandidateFixture,
   NextBestLearningActionDecision: nextBestLearningActionDecisionFixture,
   AdaptivePolicyOutcome: adaptivePolicyOutcomeFixture,

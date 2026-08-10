@@ -5,6 +5,7 @@ import {
   therapyGoals,
   therapySessions,
   goalProgressMeasurements,
+  rubricAssessmentDimensions,
   brainInsights,
   teacherInsights,
   learners,
@@ -18,6 +19,11 @@ import {
   validateMeasurementInput,
   type MeasurementRow,
 } from "../services/goal-progress.js";
+import {
+  computeRubricStates,
+  validateDimensionInput,
+  type RubricDimensionRow,
+} from "../services/rubric-state.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getIepGoalsSchema,
@@ -489,6 +495,127 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
 
       const { states, excluded } = computeGoalProgressStates(
         rows as unknown as MeasurementRow[],
+        new Date().toISOString(),
+      );
+      return { states, excluded };
+    },
+  );
+
+  /**
+   * GL-A6-3 — score one rubric dimension. The per-dimension VECTOR is the
+   * state; nothing here means an average. Idempotent per
+   * (artifact, dimension, channel) — a re-score updates in place.
+   */
+  app.post<{
+    Params: { learnerId: string };
+    Body: {
+      rubricId?: string;
+      artifactId?: string;
+      dimensionId?: string;
+      level?: number;
+      levelMax?: number;
+      scaleLabels?: unknown;
+      evidenceChannel?: string;
+    };
+  }>("/api/family/rubric-assessments/:learnerId", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+
+    const { learnerId } = request.params;
+    const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
+    if (!learnerIds.includes(learnerId)) {
+      return reply.code(403).send({ error: "no access to this learner" });
+    }
+    const body = request.body ?? {};
+    const issues = validateDimensionInput(body);
+    if (!body.rubricId) issues.push("rubricId: required");
+    if (!body.artifactId) issues.push("artifactId: required");
+    if (issues.length > 0) {
+      return reply.code(400).send({
+        error: {
+          code: "validation-failed",
+          message: "request validation failed",
+          retryable: false,
+          details: { issues },
+        },
+      });
+    }
+
+    const [learner] = await db
+      .select({ tenantId: learners.tenantId })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    const tenantId = learner?.tenantId ?? claims.tenantId;
+
+    const [row] = await db
+      .insert(rubricAssessmentDimensions)
+      .values({
+        tenantId,
+        learnerId,
+        rubricId: body.rubricId!,
+        artifactId: body.artifactId!,
+        dimensionId: body.dimensionId!,
+        level: body.level!,
+        levelMax: body.levelMax!,
+        scaleLabels: body.scaleLabels as unknown[],
+        evidenceChannel: body.evidenceChannel!,
+        scoredBy: claims.sub,
+      })
+      .onConflictDoUpdate({
+        target: [
+          rubricAssessmentDimensions.artifactId,
+          rubricAssessmentDimensions.dimensionId,
+          rubricAssessmentDimensions.evidenceChannel,
+        ],
+        set: {
+          level: body.level!,
+          levelMax: body.levelMax!,
+          scaleLabels: body.scaleLabels as unknown[],
+          scoredBy: claims.sub,
+          scoredAt: new Date(),
+        },
+      })
+      .returning();
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "RUBRIC_DIMENSION_SCORED",
+      tenantId,
+      learnerId,
+      resourceId: row!.id,
+      details: {
+        rubricId: body.rubricId,
+        dimensionId: body.dimensionId,
+        evidenceChannel: body.evidenceChannel,
+      },
+    });
+    return reply.code(201).send({ dimension: row });
+  });
+
+  /**
+   * GL-A6-3 — the LearnerRubricState producer. One state per
+   * (artifact, channel) with the reassembled dimension vector; internally
+   * inconsistent rows are excluded AND reported.
+   */
+  app.get<{ Params: { learnerId: string } }>(
+    "/api/family/rubric-state/:learnerId",
+    async (request, reply) => {
+      const claims = await authenticateRequest(request, reply);
+      if (!claims) return;
+      const { learnerId } = request.params;
+      const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
+      if (!learnerIds.includes(learnerId)) {
+        return reply.code(403).send({ error: "no access to this learner" });
+      }
+      const rows = await db
+        .select()
+        .from(rubricAssessmentDimensions)
+        .where(eq(rubricAssessmentDimensions.learnerId, learnerId))
+        .orderBy(rubricAssessmentDimensions.scoredAt);
+      const { states, excluded } = computeRubricStates(
+        rows as unknown as RubricDimensionRow[],
         new Date().toISOString(),
       );
       return { states, excluded };

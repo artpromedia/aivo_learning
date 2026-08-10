@@ -283,6 +283,36 @@ export const learnerGoalProgressStateSchema = z
   })
   .strict();
 
+export const rubricDimensionStateSchema = z
+  .object({
+    dimensionId: id,
+    level: z.number().int().min(0),
+    levelMax: z.number().int().min(0),
+    scaleLabels: z.array(z.string().min(1)),
+  })
+  .strict()
+  .refine((d) => d.level <= d.levelMax, {
+    message: "level must be <= levelMax",
+    path: ["level"],
+  })
+  .refine((d) => d.scaleLabels.length === d.levelMax + 1, {
+    message: "scaleLabels length must be levelMax + 1",
+    path: ["scaleLabels"],
+  });
+
+export const learnerRubricStateSchema = z
+  .object({
+    tenantId: id,
+    learnerId: id,
+    rubricId: id,
+    artifactId: id,
+    dimensions: z.array(rubricDimensionStateSchema).min(1),
+    evidenceChannel: evidenceChannelSchema,
+    scoredBy: id.optional(),
+    computedAt: rfc3339,
+  })
+  .strict();
+
 /* ------------------------------- Policy -------------------------------- */
 
 export const hardConstraintResultSchema = z
@@ -539,6 +569,7 @@ export const CONTRACT_SCHEMAS = {
   AccessBarrierEvent: accessBarrierEventSchema,
   LearnerSkillState: learnerSkillStateSchema,
   LearnerGoalProgressState: learnerGoalProgressStateSchema,
+  LearnerRubricState: learnerRubricStateSchema,
   ActionCandidate: actionCandidateSchema,
   NextBestLearningActionDecision: nextBestLearningActionDecisionSchema,
   AdaptivePolicyOutcome: adaptivePolicyOutcomeSchema,

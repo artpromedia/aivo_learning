@@ -148,3 +148,43 @@ export interface LearnerGoalProgressState {
   /** RFC3339 timestamp of this state computation. */
   computedAt: string;
 }
+
+/* --------------------------- Rubric state ----------------------------- */
+
+/**
+ * Multidimensional rubric state (GL-A6-3). A rubric scores work across
+ * several INDEPENDENT dimensions (e.g. a writing rubric: ideas, organization,
+ * conventions, voice) — collapsing them to one number destroys the signal a
+ * teacher acts on. Each dimension carries its own ordinal level against a
+ * named scale; the state is the vector, never a mean.
+ */
+export const RUBRIC_EVIDENCE_CHANNELS = ["independent", "supported"] as const;
+export type RubricEvidenceChannel = (typeof RUBRIC_EVIDENCE_CHANNELS)[number];
+
+export interface RubricDimensionState {
+  /** Stable dimension key within the rubric, e.g. "organization". */
+  dimensionId: string;
+  /** Achieved ordinal level (0-based index into the scale). */
+  level: number;
+  /** Highest level the scale defines — `level` is always ≤ this. */
+  levelMax: number;
+  /** Ordered level labels for this dimension's scale (length levelMax+1). */
+  scaleLabels: string[];
+}
+
+export interface LearnerRubricState {
+  tenantId: string;
+  learnerId: string;
+  /** Rubric identifier (authored rubric in the curriculum/assessment plane). */
+  rubricId: string;
+  /** The work this assessment scored (submission/artifact id). */
+  artifactId: string;
+  /** Per-dimension levels — the vector IS the state; no scalar collapse. */
+  dimensions: RubricDimensionState[];
+  /** Supported vs independent, kept separate like all other evidence. */
+  evidenceChannel: RubricEvidenceChannel;
+  /** Who scored it (teacher/therapist user id), when known. */
+  scoredBy?: string;
+  /** RFC3339 timestamp of this state computation. */
+  computedAt: string;
+}

@@ -1,0 +1,84 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.1.0/LearnerRubricState.schema.json",
+  "contractVersion": "1.1.0",
+  "$ref": "#/definitions/LearnerRubricState",
+  "definitions": {
+    "LearnerRubricState": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "learnerId": {
+          "$ref": "#/definitions/LearnerRubricState/properties/tenantId"
+        },
+        "rubricId": {
+          "$ref": "#/definitions/LearnerRubricState/properties/tenantId"
+        },
+        "artifactId": {
+          "$ref": "#/definitions/LearnerRubricState/properties/tenantId"
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "dimensionId": {
+                "$ref": "#/definitions/LearnerRubricState/properties/tenantId"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "levelMax": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scaleLabels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "dimensionId",
+              "level",
+              "levelMax",
+              "scaleLabels"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "evidenceChannel": {
+          "type": "string",
+          "enum": [
+            "independent",
+            "supported"
+          ]
+        },
+        "scoredBy": {
+          "$ref": "#/definitions/LearnerRubricState/properties/tenantId"
+        },
+        "computedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "tenantId",
+        "learnerId",
+        "rubricId",
+        "artifactId",
+        "dimensions",
+        "evidenceChannel",
+        "computedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

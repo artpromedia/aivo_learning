@@ -7,6 +7,7 @@ import {
   jsonb,
   boolean,
   doublePrecision,
+  integer,
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
@@ -367,3 +368,36 @@ export const collaborationInvites = pgTable("collaboration_invites", {
 
 export type LearnerParent = typeof learnerParents.$inferSelect;
 export type LearnerParentInsert = typeof learnerParents.$inferInsert;
+
+/**
+ * Multidimensional rubric assessment (GL-A6-3). One row per
+ * (artifact, dimension, channel); the LearnerRubricState producer
+ * (@aivo/aivo-intelligence-contracts) reassembles the vector — the level
+ * per dimension is the state, never its average.
+ */
+export const rubricAssessmentDimensions = pgTable(
+  "rubric_assessment_dimensions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    rubricId: varchar("rubric_id", { length: 128 }).notNull(),
+    artifactId: varchar("artifact_id", { length: 128 }).notNull(),
+    dimensionId: varchar("dimension_id", { length: 64 }).notNull(),
+    level: integer("level").notNull(),
+    levelMax: integer("level_max").notNull(),
+    scaleLabels: jsonb("scale_labels").notNull(),
+    evidenceChannel: varchar("evidence_channel", { length: 12 }).notNull(),
+    scoredBy: uuid("scored_by"),
+    scoredAt: timestamp("scored_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("rubric_assessment_dim_unique").on(
+      table.artifactId,
+      table.dimensionId,
+      table.evidenceChannel,
+    ),
+    index("rubric_assessment_learner_idx").on(table.learnerId, table.rubricId),
+  ],
+);

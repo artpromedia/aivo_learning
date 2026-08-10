@@ -111,6 +111,8 @@ export type FamilyAuditEventType =
   | "BRAIN_APPROVAL_SYNC_RETIRED"
   // Structured goal-progress measurement recorded (GL-A6-2).
   | "GOAL_MEASUREMENT_RECORDED"
+  // Multidimensional rubric dimension scored (GL-A6-3).
+  | "RUBRIC_DIMENSION_SCORED"
   // GEN-ED Curriculum Alignment (ADR 0013) — parent↔teacher curriculum
   // request lifecycle + the teacher curriculum pipeline (documents →
   // review → publish → assign). Every transition is audited.
