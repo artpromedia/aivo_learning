@@ -890,6 +890,10 @@ importers:
         version: 5.9.3
 
   packages/skill-graphs:
+    dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../aivo-intelligence-contracts
     devDependencies:
       '@types/node':
         specifier: ^22.0.0

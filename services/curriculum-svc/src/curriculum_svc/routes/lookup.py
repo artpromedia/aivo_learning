@@ -70,6 +70,9 @@ class LookupResponse(BaseModel):
     district: DistrictOut | None = None
     skills: list[SkillOut]
     contentPacks: list[ContentPackOut]
+    # GL-A4-1: the graph-content version this response resolved against —
+    # the value consumers pin as VersionPins.curriculumVersion.
+    curriculumVersion: str = ""
 
 
 class DistrictResolveResponse(BaseModel):
@@ -185,7 +188,12 @@ def lookup(
             pre = cat.get_skill(pre_id)
             if pre and cat.skill_is_available_to_district(pre_id, district.id):
                 skills.append(SkillOut.from_skill(pre))
-        return LookupResponse(district=DistrictOut.from_district(district), skills=skills, contentPacks=[])
+        return LookupResponse(
+            district=DistrictOut.from_district(district),
+            skills=skills,
+            contentPacks=[],
+            curriculumVersion=cat.curriculum_version,
+        )
 
     skills = [
         SkillOut.from_skill(s)
@@ -202,7 +210,12 @@ def lookup(
         )
         for p in cat.list_packs(subject=subject, grade_band=gradeBand, district_id=district.id)
     ]
-    return LookupResponse(district=DistrictOut.from_district(district), skills=skills, contentPacks=packs)
+    return LookupResponse(
+        district=DistrictOut.from_district(district),
+        skills=skills,
+        contentPacks=packs,
+        curriculumVersion=cat.curriculum_version,
+    )
 
 
 class PrereqPathResponse(BaseModel):
@@ -232,3 +245,32 @@ def prereq_path(
         )
     path = [SkillOut.from_skill(s) for s in cat.prerequisite_path(skill_id, district_id=district.id)]
     return PrereqPathResponse(skillId=skill_id, district=DistrictOut.from_district(district), path=path)
+
+
+class VersionResponse(BaseModel):
+    """GL-A4-1: the served graph's identity — what a decision pin resolves to."""
+
+    curriculumVersion: str
+    schemaVersion: int | None = None
+    generatedAt: str | None = None
+    skills: int
+    contentPacks: int
+    districts: int
+    subjects: list[str]
+
+
+@router.get("/version", response_model=VersionResponse)
+def curriculum_version(_auth: Principal = Depends(require_service_or_user)) -> VersionResponse:
+    """The exact graph-content version the service is serving, plus honest
+    coverage counts. `VersionPins.curriculumVersion` values pin against this."""
+    cat = get_catalogue()
+    skills = cat.list_skills()
+    return VersionResponse(
+        curriculumVersion=cat.curriculum_version,
+        schemaVersion=None,
+        generatedAt=None,
+        skills=len(skills),
+        contentPacks=len(cat.list_packs()),
+        districts=len(cat.list_districts()) if hasattr(cat, "list_districts") else 0,
+        subjects=sorted({s.subject for s in skills}),
+    )

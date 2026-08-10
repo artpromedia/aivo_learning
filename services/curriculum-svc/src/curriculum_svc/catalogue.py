@@ -65,6 +65,11 @@ class ContentPack:
     district_ids: tuple[str, ...]
     # schemaVersion 2: the framework this pack's standards belong to.
     framework_code: str = ""
+    # GL-A4-2: "district" packs are visible only to their listed districts;
+    # "aivo_global" packs are platform-approved baseline coverage visible to
+    # EVERY district until the district curates its own packs. District
+    # curation always coexists with (never blocked by) the global baseline.
+    scope: str = "district"
 
 
 class Catalogue:
@@ -75,7 +80,12 @@ class Catalogue:
         skills: Iterable[Skill],
         content_packs: Iterable[ContentPack],
         districts: Iterable[District] = (),
+        curriculum_version: str = "",
     ):
+        # GL-A4-1: the graph-content version every consumer pins
+        # (VersionPins.curriculumVersion). Computed at snapshot compile time
+        # as a content hash; empty only for hand-built test catalogues.
+        self.curriculum_version = curriculum_version
         self._by_id: dict[str, Skill] = {s.id: s for s in skills}
         self._packs: dict[str, ContentPack] = {p.id: p for p in content_packs}
         self._districts: dict[str, District] = {d.id: d for d in districts}
@@ -230,9 +240,13 @@ class Catalogue:
     ) -> list[Skill]:
         allowed_skill_ids: set[str] | None = None
         if district_id is not None:
+            # Availability derives from packs WITHOUT the grade filter: a
+            # pack's gradeBand is a coarse label (the aivo_global seed packs
+            # span "K-12"), while each skill row carries its real gradeBand —
+            # the per-skill filter below is the truth.
             allowed_skill_ids = {
                 skill_id
-                for pack in self.list_packs(subject=subject, grade_band=grade_band, district_id=district_id)
+                for pack in self.list_packs(subject=subject, district_id=district_id)
                 for skill_id in pack.skill_ids
             }
         out: list[Skill] = []
@@ -255,7 +269,11 @@ class Catalogue:
     ) -> list[ContentPack]:
         out: list[ContentPack] = []
         for p in self._packs.values():
-            if district_id is not None and district_id not in p.district_ids:
+            if (
+                district_id is not None
+                and p.scope != "aivo_global"
+                and district_id not in p.district_ids
+            ):
                 continue
             if subject is not None and p.subject != subject:
                 continue
@@ -338,10 +356,13 @@ def _parse_snapshot(raw: dict) -> Catalogue:
             skill_ids=tuple(p.get("skillIds", [])),
             district_ids=tuple(p.get("districtIds", [])),
             framework_code=p.get("frameworkCode", ""),
+            scope=p.get("scope", "district"),
         )
         for p in raw.get("contentPacks", [])
     ]
-    return Catalogue(skills, packs, districts)
+    return Catalogue(
+        skills, packs, districts, curriculum_version=raw.get("curriculumVersion", "")
+    )
 
 
 @lru_cache(maxsize=1)

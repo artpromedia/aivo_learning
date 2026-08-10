@@ -25,6 +25,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -36,6 +37,14 @@ SCHEMA_VERSION = 2
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SOURCE_DIR = _REPO_ROOT / "packages" / "content-pack" / "data"
+# GL-A4-2: the generated seed catalogue (all 16 canonical subjects) exported
+# from @aivo/skill-graphs by scripts/export-catalogue.mjs. Loaded LAST at
+# lower precedence: a normalized seed id that already exists in an official
+# per-jurisdiction source (e.g. the CCSS import) is skipped, never an error —
+# the official import outranks the seed.
+_SEED_CATALOGUE = (
+    _REPO_ROOT / "packages" / "skill-graphs" / "data" / "catalogue.generated.json"
+)
 _SNAPSHOT_PATH = (
     _REPO_ROOT
     / "services"
@@ -100,6 +109,7 @@ def _pack_record(framework_code: str, p: dict) -> dict:
         "title": p.get("title", p["id"]),
         "subject": p["subject"],
         "gradeBand": p["gradeBand"],
+        "scope": p.get("scope", "district"),
         "districtIds": list(p.get("districtIds", [])),
         "skillIds": list(p.get("skillIds", [])),
         "frameworkCode": p.get("frameworkCode", framework_code),
@@ -131,6 +141,22 @@ def compile_snapshot(source_dir: Path = _SOURCE_DIR) -> dict:
                 raise BuildError(f"duplicate content pack id '{rec['id']}' (in {name})")
             packs[rec["id"]] = rec
 
+    # Seed catalogue (GL-A4-2), lower precedence: official per-jurisdiction
+    # sources win on id collision; seed-only skills fill the remaining
+    # subjects so all 16 canonical subjects are served.
+    if _SEED_CATALOGUE.exists():
+        seed = json.loads(_SEED_CATALOGUE.read_text(encoding="utf-8"))
+        seed_framework = seed.get("framework", "AIVO")
+        for s in seed.get("skills", []):
+            rec = _skill_record(s)
+            if rec["id"] not in skills:
+                skills[rec["id"]] = rec
+        for p in seed.get("contentPacks", []):
+            rec = _pack_record(seed_framework, p)
+            if rec["id"] in packs:
+                raise BuildError(f"duplicate content pack id '{rec['id']}' (seed catalogue)")
+            packs[rec["id"]] = rec
+
     # Referential integrity: every pack skill id must exist.
     known_skills = set(skills)
     for pack in packs.values():
@@ -138,13 +164,22 @@ def compile_snapshot(source_dir: Path = _SOURCE_DIR) -> dict:
         if missing:
             raise BuildError(f"content pack '{pack['id']}' references unknown skills: {missing}")
 
-    return {
+    body = {
         "schemaVersion": SCHEMA_VERSION,
         "generatedAt": SNAPSHOT_GENERATED_AT,
         "districts": [districts[k] for k in sorted(districts)],
         "skills": [skills[k] for k in sorted(skills)],
         "contentPacks": [packs[k] for k in sorted(packs)],
     }
+    # GL-A4-1: the curriculumVersion pin — a deterministic content hash of
+    # the compiled graph. Same sources → same version; ANY content change →
+    # a new version, so a pinned decision can always name the exact graph it
+    # resolved against.
+    digest = hashlib.sha256(
+        json.dumps(body, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    body["curriculumVersion"] = f"cv-{digest[:16]}"
+    return body
 
 
 def render(snapshot: dict) -> str:

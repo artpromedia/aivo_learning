@@ -37,11 +37,11 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A2-2 | Assignment freshness rewrite: no CAS, no revision history | closed@pending-a2 — version-CAS'd rewrite in one transaction with bounded reconcile-retry; the replaced revision is preserved as an append-only explainer_assignment_replaced history event |
-| GL-A2-3 | Quota accounting was a global read-then-act count(*) race | closed@pending-a2 — lesson_explainer_daily_quota (migration 0199): atomic per-(day, tenant) upsert-increment reservation whose RETURNING value decides the grant; overshoot releases the never-consumed slot; tenants have independent pools; concurrency-proven in tests |
-| GL-A2-4 | SHA-256 binding escape hatch (`unhashed:` sentinel) | closed@pending-a2 — a lesson served without a real content hash gets NO explainer (logged); exact binding is now unconditional |
-| GL-A2-5 | Erasure surface missed explainer AND adaptive-plane learner rows | closed@pending-a2 — erase() now removes adaptive_lesson_plans, adaptive_mastery_evidence, adaptive_explainability_events, adaptive_next_action_decisions, access_barrier_events, lesson_explainer_events, serve receipts, and session assignments (session-id collected pre-delete); PII-free shared assets stay by design; DB test proves counts + absence |
-| GL-A2-6 | No serve-decision receipts | closed@pending-a2 — lesson_explainer_serve_receipts (migration 0199): one durable receipt per serve decision for feature-enabled tenants (strategy, cacheHit, quotaDegraded, outcome incl. retired_cell/replaced_stale); kill-switch outcomes stay metric-only by design (no per-prepare rows for disabled tenants) |
+| GL-A2-2 | Assignment freshness rewrite: no CAS, no revision history | closed@965dffd8 — version-CAS'd rewrite in one transaction with bounded reconcile-retry; the replaced revision is preserved as an append-only explainer_assignment_replaced history event |
+| GL-A2-3 | Quota accounting was a global read-then-act count(*) race | closed@965dffd8 — lesson_explainer_daily_quota (migration 0199): atomic per-(day, tenant) upsert-increment reservation whose RETURNING value decides the grant; overshoot releases the never-consumed slot; tenants have independent pools; concurrency-proven in tests |
+| GL-A2-4 | SHA-256 binding escape hatch (`unhashed:` sentinel) | closed@965dffd8 — a lesson served without a real content hash gets NO explainer (logged); exact binding is now unconditional |
+| GL-A2-5 | Erasure surface missed explainer AND adaptive-plane learner rows | closed@965dffd8 — erase() now removes adaptive_lesson_plans, adaptive_mastery_evidence, adaptive_explainability_events, adaptive_next_action_decisions, access_barrier_events, lesson_explainer_events, serve receipts, and session assignments (session-id collected pre-delete); PII-free shared assets stay by design; DB test proves counts + absence |
+| GL-A2-6 | No serve-decision receipts | closed@965dffd8 — lesson_explainer_serve_receipts (migration 0199): one durable receipt per serve decision for feature-enabled tenants (strategy, cacheHit, quotaDegraded, outcome incl. retired_cell/replaced_stale); kill-switch outcomes stay metric-only by design (no per-prepare rows for disabled tenants) |
 
 ## Workstream A3 — Privacy, purpose, lineage
 
@@ -59,13 +59,13 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A4-1 | NO curriculumVersion pin exists anywhere — the pin in VersionPins has no producer yet | open |
-| GL-A4-2 | Served catalogue covers 2 of 16 subjects (ela+math only); the 16-subject skill-graphs package is NOT wired into curriculum-svc despite README claims | open |
+| GL-A4-1 | curriculumVersion had no producer | closed@pending-a4 — build_snapshot computes a deterministic content hash (cv-<16hex>) baked into the snapshot; served on /lookup responses and the new GET /api/curriculum/version (with honest coverage counts); consumers can now pin VersionPins.curriculumVersion |
+| GL-A4-2 | Served catalogue covered 2 of 16 subjects | closed@pending-a4 — @aivo/skill-graphs exports data/catalogue.generated.json (434 skills, drift-gated by export:check); build_snapshot merges it at lower precedence (official imports win the 47 id collisions); one aivo_global pack per subject makes the platform baseline visible to every district until it curates; snapshot now serves 1538 skills across all 16 canonical subjects |
 | GL-A4-3 | Grade coverage stops at 8 (no 9-12 anywhere); international seeds are stubs (18 skills total) | open |
 | GL-A4-4 | Node kinds limited to district/skill/pack; course/unit/standard/objective live only in unserved curriculum-alignment tables; no misconception model | open |
 | GL-A4-5 | No approval/review/retirement lifecycle; hard deletes with no tombstones; no license metadata on entities | open |
 | GL-A4-6 | Overlays district-only (school/class/learner overlay tables exist but unserved); `/path` still US-zipCode-only | open |
-| GL-A4-7 | Skill-id formats diverge between content-pack (dotted lowercase) and skill-graphs (hyphenated original casing) — same CCSS standard has two ids | open |
+| GL-A4-7 | Skill-id formats diverged between the two graph sources | closed@pending-a4 (authority side) — normalizeCurriculumSkillId in @aivo/skill-graphs is the single conversion; the exporter emits normalized ids (originals preserved in source provenance) so the same standard has ONE id in the authority; runtime mastery rows keep seed ids until A6 registry work maps them |
 
 ## Workstream A5 — Assessment (remaining)
 
