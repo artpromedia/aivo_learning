@@ -19,6 +19,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { signJWT, initKeys } from "@aivo/security";
+import { correctAnswerFor, type Step } from "@aivo/lesson-shell";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -138,14 +139,18 @@ async function playThrough(fam: Family, sessionId: string, lesson: any, fromInde
   assert.fail("lesson never completed");
 }
 
+/**
+ * A correct answer, from the shell's OWN inverse of its scoring rules.
+ *
+ * This used to be a local approximation that knew nothing about
+ * scene-backed steps or `move`: a scene step fell through to
+ * `{ acknowledged: true }`, which the answer route rejects, surfacing as an
+ * unexplained 409 step_out_of_order several steps later. Deriving it from
+ * `@aivo/lesson-shell` means a new step kind cannot silently degrade this
+ * suite into submitting empty responses.
+ */
 function responseFor(step: any): Record<string, unknown> {
-  if (step.kind === "order") return { order: step.answer };
-  if (step.kind === "speak") return { transcript: step.micSeed ?? "great thinking here" };
-  if (step.choices?.length) {
-    const correct = step.choices.findIndex((c: any) => c.correct);
-    return { choiceIndex: correct >= 0 ? correct : 0 };
-  }
-  return { acknowledged: true };
+  return correctAnswerFor(step as Step) as Record<string, unknown>;
 }
 
 before(async () => {

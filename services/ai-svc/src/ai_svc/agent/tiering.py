@@ -34,7 +34,8 @@ MODEL_TIERS: dict[str, list[str]] = {
         "gemini/gemini-3.0-pro",
     ],
     "plan": [
-        "anthropic/claude-opus-4-7",
+        "anthropic/claude-opus-5",
+        "anthropic/claude-opus-4-8",
         "anthropic/claude-sonnet-4-6",
     ],
 }

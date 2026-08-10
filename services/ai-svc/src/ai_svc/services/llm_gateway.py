@@ -53,31 +53,76 @@ def _upstream_timeout_seconds() -> float:
     return 45.0
 
 MODEL_PRIORITY = [
-    "anthropic/claude-opus-4-7",
+    "anthropic/claude-opus-5",
+    "anthropic/claude-opus-4-8",
     "anthropic/claude-sonnet-4-6",
     "anthropic/claude-haiku-4-5",
     "gemini/gemini-3.0-pro",
     "openai/gpt-5.5",
 ]
 
-# Models that reject the `temperature` request parameter (Anthropic
-# deprecated tunable temperature on some Claude 4.5+ "extended
-# thinking" SKUs). For these we omit the field so the provider uses
-# its default; otherwise the call 400s and we cascade to a fallback
-# model that is both more expensive AND lower quality for our use.
+# Models that REJECT `temperature` (also `top_p`/`top_k`) with a 400.
+# Anthropic removed tunable sampling on Opus 4.7 and every Opus after it —
+# this is a hard rejection, not a deprecation, so a model missing from this
+# set fails every call and silently cascades to a cheaper, weaker fallback.
+# Any Opus added to a chain must be added here in the same commit; the
+# accompanying test enforces that rather than trusting review to catch it.
 MODELS_WITHOUT_TEMPERATURE = {
+    "anthropic/claude-opus-5",
+    "anthropic/claude-opus-4-8",
     "anthropic/claude-opus-4-7",
 }
 
+# Models where adaptive thinking is ON when `thinking` is unset. Opus 5
+# flipped this default; Opus 4.8 and 4.7 still run without thinking when the
+# parameter is omitted. See `_thinking_config` for why we don't inherit it.
+MODELS_THINKING_ON_BY_DEFAULT = {
+    "anthropic/claude-opus-5",
+}
+
+# USD per 1K tokens. These feed the per-tenant daily budget ledger, so an
+# entry that is too low lets a tenant overspend before the cap trips — the
+# failure mode that matters. Published rates are per MILLION tokens: divide
+# by 1000 (Opus $5/$25 per MTok → 0.005/0.025 per 1K).
 COST_PER_1K_TOKENS = {
-    "anthropic/claude-opus-4-7": {"prompt": 0.015, "completion": 0.075},
+    "anthropic/claude-opus-5": {"prompt": 0.005, "completion": 0.025},
+    "anthropic/claude-opus-4-8": {"prompt": 0.005, "completion": 0.025},
+    "anthropic/claude-opus-4-7": {"prompt": 0.005, "completion": 0.025},
     "anthropic/claude-sonnet-4-6": {"prompt": 0.003, "completion": 0.015},
-    "anthropic/claude-haiku-4-5": {"prompt": 0.0008, "completion": 0.004},
+    "anthropic/claude-haiku-4-5": {"prompt": 0.001, "completion": 0.005},
     "gemini/gemini-3.0-pro": {"prompt": 0.00125, "completion": 0.005},
     "gemini/gemini-3.0-flash": {"prompt": 0.000075, "completion": 0.0003},
+    "gemini/gemini-3.1-flash-lite": {"prompt": 0.000075, "completion": 0.0003},
     "openai/gpt-5.5": {"prompt": 0.0025, "completion": 0.01},
     "openai/gpt-5.5-mini": {"prompt": 0.00015, "completion": 0.0006},
 }
+
+
+def _thinking_config(model: str) -> dict | None:
+    """Thinking policy for one model, or None when the param must be omitted.
+
+    Opus 5 runs adaptive thinking when `thinking` is unset — a silent flip
+    from Opus 4.7/4.8, where unset meant no thinking at all. That matters
+    here because `max_tokens` bounds thinking AND the answer *together*:
+    a 500-token decision turn, or a `json_object` response sized around its
+    payload, can be eaten by reasoning and come back truncated — which for
+    the JSON callers is a parse failure, not a shorter answer.
+
+    So moving to Opus 5 keeps the pre-migration contract explicitly instead
+    of inheriting the new default. Set AIVO_LLM_THINKING=adaptive to opt in,
+    and raise the caller's max_tokens when doing so — thinking spends from it.
+
+    Only models that accept the parameter get it: `thinking` is not a defined
+    request field for the Gemini and OpenAI entries in the fallback chain.
+    """
+    if model not in MODELS_THINKING_ON_BY_DEFAULT:
+        return None
+    if os.getenv("AIVO_LLM_THINKING", "").strip().lower() == "adaptive":
+        return {"type": "adaptive"}
+    # `disabled` is accepted only at effort `high` or below. This gateway
+    # never sets output_config.effort, so the default (`high`) applies. If an
+    # effort of `xhigh`/`max` is ever introduced, this must become adaptive.
+    return {"type": "disabled"}
 
 
 VISION_MODEL_PRIORITY = [
@@ -286,6 +331,9 @@ async def generate_completion(
             }
             if model not in MODELS_WITHOUT_TEMPERATURE:
                 kwargs["temperature"] = temperature
+            thinking = _thinking_config(model)
+            if thinking is not None:
+                kwargs["thinking"] = thinking
             if response_format is not None:
                 kwargs["response_format"] = response_format
             response = await litellm.acompletion(**kwargs)
@@ -440,6 +488,9 @@ async def generate_chat_completion(
             }
             if model not in MODELS_WITHOUT_TEMPERATURE:
                 chat_kwargs["temperature"] = temperature
+            chat_thinking = _thinking_config(model)
+            if chat_thinking is not None:
+                chat_kwargs["thinking"] = chat_thinking
             if stream:
                 return litellm.acompletion(**chat_kwargs, stream=True), model
             else:
@@ -501,6 +552,17 @@ async def generate_chat_completion(
 
 
 def _calculate_cost(model: str, prompt_tokens: int, completion_tokens: int) -> int:
-    costs = COST_PER_1K_TOKENS.get(model, {"prompt": 0.001, "completion": 0.002})
+    costs = COST_PER_1K_TOKENS.get(model)
+    if costs is None:
+        # The placeholder rate is far below every frontier model, so an
+        # unpriced model bills at a fraction of reality and the tenant's
+        # daily cap never trips. Cheap to add an entry, expensive to miss
+        # one — say so out loud rather than under-billing in silence.
+        logger.warning(
+            "No COST_PER_1K_TOKENS entry for %s; billing at the placeholder rate. "
+            "Per-tenant budget caps will under-count until an entry is added.",
+            model,
+        )
+        costs = {"prompt": 0.001, "completion": 0.002}
     cost_dollars = (prompt_tokens / 1000 * costs["prompt"]) + (completion_tokens / 1000 * costs["completion"])
     return int(cost_dollars * 100)

@@ -19,6 +19,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { signJWT } from "@aivo/security";
+import { correctAnswerFor, type Step } from "@aivo/lesson-shell";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -174,12 +175,9 @@ async function inject(fam: Family, method: string, url: string, payload?: unknow
   return { status: res.statusCode, body: res.json() };
 }
 
+/** A correct answer, from the shell's own inverse of its scoring rules. */
 function responseFor(step: any): Record<string, unknown> {
-  if (step.choices?.length) {
-    const correct = step.choices.findIndex((c: any) => c.correct);
-    return { choiceIndex: correct >= 0 ? correct : 0 };
-  }
-  return { acknowledged: true };
+  return correctAnswerFor(step as Step) as Record<string, unknown>;
 }
 
 /** One full strong session: prepare → all-correct answers → complete. */
@@ -287,13 +285,51 @@ test("the promise, end to end: leveled generation → skill walk → upward evid
   const { deliverLearningOutboxRow } = await import(
     "../src/services/mastery-signal-emitter.js"
   );
-  const drainStats = await dbmod.drainAdaptiveOutboxOnce(db, {
-    sourceService: "learning-svc",
-    deliver: deliverLearningOutboxRow,
-  });
-  assert.ok(drainStats.delivered >= 3, `drain must deliver the rows; got ${JSON.stringify(drainStats)}`);
-  assert.ok(candidatePayloads.length >= 3, "every completion emits candidate signals");
-  const last = candidatePayloads[candidatePayloads.length - 1];
+  // The drain is a REAL fleet worker: one pass claims a bounded batch (25)
+  // of the oldest due rows for the whole service — not this learner's. Test
+  // files run in parallel against this database and rows survive a run, so a
+  // single pass can be consumed entirely by other learners and never reach
+  // ours. Asserting on a global `delivered >= 3` hid that: the count was
+  // satisfied by strangers' rows while this learner's stayed pending, and
+  // `candidatePayloads[last]` then read a DIFFERENT learner's profile.
+  // Drain until THIS learner's rows are delivered, and assert on them.
+  const { inArray } = await import("drizzle-orm");
+  const signalIds = signalRows.map((r: { id: string }) => r.id);
+  const statusOfSignalRows = async (): Promise<string[]> =>
+    (
+      await db
+        .select({ status: dbmod.adaptiveEventOutbox.status })
+        .from(dbmod.adaptiveEventOutbox)
+        .where(inArray(dbmod.adaptiveEventOutbox.id, signalIds))
+    ).map((r: { status: string }) => r.status);
+
+  const MAX_PASSES = 20; // 20 × 25-row batches ≫ any plausible backlog
+  let passes = 0;
+  let statuses = await statusOfSignalRows();
+  while (!statuses.every((s) => s === "delivered")) {
+    assert.ok(
+      passes < MAX_PASSES,
+      `this learner's signal rows never drained after ${passes} passes: ${statuses.join(",")}`,
+    );
+    const stats = await dbmod.drainAdaptiveOutboxOnce(db, {
+      sourceService: "learning-svc",
+      deliver: deliverLearningOutboxRow,
+    });
+    assert.ok(
+      stats.claimed > 0,
+      `drain stalled with this learner's rows undelivered: ${statuses.join(",")}`,
+    );
+    passes += 1;
+    statuses = await statusOfSignalRows();
+  }
+
+  // Only THIS learner's payloads are evidence about this learner.
+  const mine = candidatePayloads.filter((p) => p.learnerId === fam.learnerId);
+  assert.ok(
+    mine.length >= 3,
+    `every completion emits candidate signals; got ${mine.length} for this learner`,
+  );
+  const last = mine[mine.length - 1];
 
   // Placement profile: the generator's upward rule needs the real bands.
   assert.equal(last.currentProfile.gradeBand, "4");

@@ -92,7 +92,33 @@ test("appendAudit links rows: row N+1 prevHash equals row N hash", { skip: SKIP 
       ipAddress: null,
       userAgent: null,
     });
-    assert.equal(r2.prevHash, r1.hash, "row 2 must link to row 1");
+
+    // The invariant is "every row links to its immediate predecessor by
+    // seq" — NOT "these two appends are adjacent". audit_events is one
+    // chain for the whole database and `appendAudit` serializes on a
+    // table-wide advisory lock, so a concurrent appender (test files run in
+    // parallel processes against one database) can legitimately land
+    // between r1 and r2. Asserting `r2.prevHash === r1.hash` therefore
+    // failed at random while the code under test was behaving correctly.
+    // Verify the chain across whatever rows actually landed in the window,
+    // which also proves any interloper linked correctly.
+    const { and, asc, gte, lte } = await import("drizzle-orm");
+    const window = await db
+      .select({ seq: auditEvents.seq, hash: auditEvents.hash, prevHash: auditEvents.prevHash })
+      .from(auditEvents)
+      .where(and(gte(auditEvents.seq, r1.seq), lte(auditEvents.seq, r2.seq)))
+      .orderBy(asc(auditEvents.seq));
+
+    assert.ok(window.length >= 2, `expected at least r1 and r2 in the window, got ${window.length}`);
+    assert.equal(window[0].hash, r1.hash, "window must start at r1");
+    assert.equal(window[window.length - 1].hash, r2.hash, "window must end at r2");
+    for (let i = 1; i < window.length; i++) {
+      assert.equal(
+        window[i].prevHash,
+        window[i - 1].hash,
+        `row seq=${window[i].seq} must link to seq=${window[i - 1].seq}`,
+      );
+    }
   } finally {
     await closeDb(db);
   }
