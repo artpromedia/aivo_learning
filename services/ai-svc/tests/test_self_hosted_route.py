@@ -1,0 +1,146 @@
+"""GL-A8-2 — self-hosted-first routing switch.
+
+Conservative by construction: only an explicitly-allowlisted model is tried
+on the self-hosted plane, and ANY problem there (unavailable envelope,
+error, timeout, junk) falls back to the hosted cascade rather than failing
+a learner's request. Every fallback is counted and logged with its reason,
+so residual vendor egress is a measured number, not an assumption.
+"""
+import json
+import logging
+
+import httpx
+import pytest
+
+from ai_svc.services import self_hosted_route as route
+
+
+@pytest.fixture(autouse=True)
+def _clean_env(monkeypatch):
+    for var in (
+        "AIVO_SELF_HOSTED_FIRST",
+        "AIVO_SELF_HOSTED_MODELS",
+        "AIVO_MODEL_GATEWAY_URL",
+        "INTERNAL_SERVICE_TOKEN",
+    ):
+        monkeypatch.delenv(var, raising=False)
+    route._reset_counters_for_tests()
+    yield
+    route._reset_counters_for_tests()
+
+
+def _configure(monkeypatch, models="aivo-educore"):
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_MODELS", models)
+
+
+def test_default_is_no_behavior_change(monkeypatch):
+    # Empty allowlist (the default) => the hosted cascade handles everything.
+    assert route.should_try_self_hosted("aivo-educore") is False
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    assert route.should_try_self_hosted("aivo-educore") is False
+
+
+def test_only_allowlisted_models_are_tried(monkeypatch):
+    _configure(monkeypatch, models="aivo-educore")
+    assert route.should_try_self_hosted("aivo-educore") is True
+    # Never guessed from a name — a model not on the list is not tried.
+    assert route.should_try_self_hosted("aivo-embed") is False
+    assert route.should_try_self_hosted("anthropic/claude-opus-4-7") is False
+
+
+def test_kill_switch_disables_self_hosted_routing(monkeypatch):
+    _configure(monkeypatch)
+    monkeypatch.setenv("AIVO_SELF_HOSTED_FIRST", "off")
+    assert route.should_try_self_hosted("aivo-educore") is False
+
+
+class _Resp:
+    def __init__(self, status_code: int, payload=None, raises=False):
+        self.status_code = status_code
+        self._payload = payload
+        self._raises = raises
+
+    def json(self):
+        if self._raises:
+            raise ValueError("not json")
+        return self._payload
+
+
+def _stub_post(monkeypatch, result):
+    class _Client:
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def post(self, *a, **k):
+            if isinstance(result, Exception):
+                raise result
+            return result
+
+    monkeypatch.setattr(route.httpx, "AsyncClient", _Client)
+
+
+@pytest.mark.asyncio
+async def test_serves_from_the_self_hosted_plane(monkeypatch):
+    _configure(monkeypatch)
+    _stub_post(
+        monkeypatch,
+        _Resp(200, {"output": {"text": "ok"}, "deploymentId": "dep_1", "stage": "production"}),
+    )
+    result = await route.try_self_hosted("aivo-educore", {"input": "x"})
+    assert result is not None
+    assert result["deploymentId"] == "dep_1"
+    assert route.routing_counters() == {"attempted": 1, "served": 1, "fell_back": 0}
+
+
+@pytest.mark.asyncio
+async def test_unavailable_envelope_falls_back_and_records_the_reason(monkeypatch, caplog):
+    _configure(monkeypatch)
+    _stub_post(
+        monkeypatch,
+        _Resp(503, {"unavailable": {"reasonCodes": ["no-active-traffic-deployment"]}}),
+    )
+    with caplog.at_level(logging.WARNING, logger="ai-svc.self_hosted_route"):
+        result = await route.try_self_hosted("aivo-educore", {})
+    assert result is None  # caller uses the hosted cascade
+    assert route.routing_counters()["fell_back"] == 1
+    line = next(
+        json.loads(r.message)
+        for r in caplog.records
+        if r.message.startswith("{") and json.loads(r.message).get("event") == "self_hosted_fallback"
+    )
+    # The gateway's own reason is preserved, not flattened to "failed".
+    assert "no-active-traffic-deployment" in line["reason"]
+
+
+@pytest.mark.asyncio
+async def test_transport_failure_falls_back_never_raises(monkeypatch):
+    _configure(monkeypatch)
+    _stub_post(monkeypatch, httpx.ConnectError("refused"))
+    assert await route.try_self_hosted("aivo-educore", {}) is None
+    assert route.routing_counters()["fell_back"] == 1
+
+
+@pytest.mark.asyncio
+async def test_error_status_and_junk_body_both_fall_back(monkeypatch):
+    _configure(monkeypatch)
+    _stub_post(monkeypatch, _Resp(500, None))
+    assert await route.try_self_hosted("aivo-educore", {}) is None
+    _stub_post(monkeypatch, _Resp(200, None, raises=True))
+    assert await route.try_self_hosted("aivo-educore", {}) is None
+    assert route.routing_counters()["fell_back"] == 2
+    assert route.routing_counters()["served"] == 0
+
+
+@pytest.mark.asyncio
+async def test_unconfigured_model_is_not_even_attempted(monkeypatch):
+    _configure(monkeypatch, models="aivo-embed")
+    assert await route.try_self_hosted("aivo-educore", {}) is None
+    # Not a fallback — it was never a self-hosted candidate.
+    assert route.routing_counters() == {"attempted": 0, "served": 0, "fell_back": 0}

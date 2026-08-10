@@ -6,6 +6,7 @@ import litellm
 
 from .budget_caps import get_ledger
 from .routing_receipts import emit_routing_receipt
+from .self_hosted_route import should_try_self_hosted, try_self_hosted
 
 logger = logging.getLogger("ai-svc.llm_gateway")
 
@@ -205,6 +206,41 @@ async def generate_completion(
             logger.warning("Skipping model %s (disabled by safety circuit breaker)", model)
             route.append({"model": model, "outcome": "skipped_breaker"})
             continue
+        # GL-A8-2 / invariant 13: a model AIVO genuinely serves itself is
+        # served from the self-hosted plane. Any problem there falls back to
+        # the hosted cascade below — a degraded self-hosted plane is a
+        # routing fallback, never a learner-visible outage.
+        if should_try_self_hosted(model):
+            self_hosted = await try_self_hosted(model, {"prompt": user_prompt})
+            if self_hosted is not None:
+                route.append({"model": model, "outcome": "served_self_hosted"})
+                content = str(self_hosted.get("output", ""))
+                return {
+                    "content": content,
+                    "model": model,
+                    "prompt_tokens": 0,
+                    "completion_tokens": 0,
+                    "total_tokens": 0,
+                    "cost_cents": 0,
+                    "cache_hit": False,
+                    "cache_read_tokens": 0,
+                    "self_hosted": True,
+                    "deployment_id": self_hosted.get("deploymentId"),
+                    "receipt_id": emit_routing_receipt(
+                        tenant_id=tenant_id,
+                        requested_model=preferred_model,
+                        served_model=model,
+                        route=route,
+                        system_prompt=system_prompt,
+                        response_content=content,
+                        prompt_tokens=0,
+                        completion_tokens=0,
+                        cost_cents=0,
+                        cache_hit=False,
+                        prompt_version=prompt_version,
+                    ),
+                }
+            route.append({"model": model, "outcome": "self_hosted_fell_back"})
         try:
             # Sprint 2 — forward response_format when the caller asks for
             # structured output (typically {"type": "json_object"} for
