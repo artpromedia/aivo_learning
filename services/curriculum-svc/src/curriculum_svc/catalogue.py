@@ -41,6 +41,8 @@ class Skill:
     # (e.g. "NERDC Primary Mathematics, P3 Number"). Empty for older US
     # snapshot rows. Surfaced so consumers can audit where a code came from.
     source: str = ""
+    # GL-A4-5: SPDX-style license id; None = unspecified (never fabricated).
+    license: str | None = None
 
 
 @dataclass(frozen=True)
@@ -70,6 +72,13 @@ class ContentPack:
     # EVERY district until the district curates its own packs. District
     # curation always coexists with (never blocked by) the global baseline.
     scope: str = "district"
+    # GL-A4-5: authoring lifecycle. Only `approved` packs are served; legacy
+    # snapshot packs default to approved so existing serving is unchanged.
+    lifecycle_status: str = "approved"
+    # SPDX-style license id; None = unspecified.
+    license: str | None = None
+    # Tombstone timestamp when retired (ISO string); None while live.
+    retired_at: str | None = None
 
 
 class Catalogue:
@@ -266,9 +275,17 @@ class Catalogue:
         subject: str | None = None,
         grade_band: str | None = None,
         district_id: str | None = None,
+        include_unserved: bool = False,
     ) -> list[ContentPack]:
+        """Served packs by default (GL-A4-5): only `approved` lifecycle state
+        reaches learners. `include_unserved=True` returns every pack
+        regardless of lifecycle — for authoring/admin views only."""
         out: list[ContentPack] = []
         for p in self._packs.values():
+            # GL-A4-5: draft / in_review / retired packs are authored but not
+            # served. A retired pack is a tombstone, not a live pack.
+            if not include_unserved and p.lifecycle_status != "approved":
+                continue
             if (
                 district_id is not None
                 and p.scope != "aivo_global"
@@ -331,6 +348,7 @@ def _parse_snapshot(raw: dict) -> Catalogue:
             summary=s.get("summary", ""),
             prerequisites=tuple(s.get("prerequisites", [])),
             source=s.get("source", ""),
+            license=s.get("license"),
         )
         for s in raw.get("skills", [])
     ]
@@ -357,6 +375,10 @@ def _parse_snapshot(raw: dict) -> Catalogue:
             district_ids=tuple(p.get("districtIds", [])),
             framework_code=p.get("frameworkCode", ""),
             scope=p.get("scope", "district"),
+            # GL-A4-5: default approved so legacy snapshot packs still serve.
+            lifecycle_status=p.get("lifecycleStatus", "approved"),
+            license=p.get("license"),
+            retired_at=p.get("retiredAt"),
         )
         for p in raw.get("contentPacks", [])
     ]

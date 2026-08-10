@@ -183,7 +183,8 @@ class PostgresCatalogueStore(_BaseStore):
             ]
 
             cur.execute(
-                "SELECT id, subject, grade_band, label, summary, source FROM curriculum_skills"
+                "SELECT id, subject, grade_band, label, summary, source, license "
+                "FROM curriculum_skills"
             )
             skill_rows = cur.fetchall()
             cur.execute("SELECT skill_id, prereq_skill_id FROM curriculum_skill_prereqs")
@@ -198,13 +199,15 @@ class PostgresCatalogueStore(_BaseStore):
                     "label": r[3] or "",
                     "summary": r[4] or "",
                     "source": r[5] or "",
+                    "license": r[6],
                     "prerequisites": sorted(prereqs.get(r[0], [])),
                 }
                 for r in skill_rows
             ]
 
             cur.execute(
-                "SELECT id, title, subject, grade_band, framework_code, district_ids, skill_ids "
+                "SELECT id, title, subject, grade_band, framework_code, district_ids, "
+                "skill_ids, lifecycle_status, license, retired_at "
                 "FROM curriculum_content_packs"
             )
             packs = [
@@ -216,6 +219,9 @@ class PostgresCatalogueStore(_BaseStore):
                     "frameworkCode": r[4] or "",
                     "districtIds": list(r[5] or []),
                     "skillIds": list(r[6] or []),
+                    "lifecycleStatus": r[7] or "approved",
+                    "license": r[8],
+                    "retiredAt": r[9].isoformat() if r[9] else None,
                 }
                 for r in cur.fetchall()
             ]
@@ -280,11 +286,13 @@ class PostgresCatalogueStore(_BaseStore):
     @staticmethod
     def _upsert_skill(cur, s: dict) -> None:
         cur.execute(
-            "INSERT INTO curriculum_skills (id, subject, grade_band, label, summary, source) "
-            "VALUES (%s, %s, %s, %s, %s, %s) "
+            "INSERT INTO curriculum_skills "
+            "(id, subject, grade_band, label, summary, source, license) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (id) DO UPDATE SET subject = EXCLUDED.subject, "
             "grade_band = EXCLUDED.grade_band, label = EXCLUDED.label, "
-            "summary = EXCLUDED.summary, source = EXCLUDED.source",
+            "summary = EXCLUDED.summary, source = EXCLUDED.source, "
+            "license = EXCLUDED.license",
             (
                 s["id"],
                 s["subject"],
@@ -292,6 +300,7 @@ class PostgresCatalogueStore(_BaseStore):
                 s.get("label", ""),
                 s.get("summary", ""),
                 s.get("source", ""),
+                s.get("license"),
             ),
         )
         cur.execute("DELETE FROM curriculum_skill_prereqs WHERE skill_id = %s", (s["id"],))
@@ -308,11 +317,14 @@ class PostgresCatalogueStore(_BaseStore):
 
         cur.execute(
             "INSERT INTO curriculum_content_packs "
-            "(id, title, subject, grade_band, framework_code, district_ids, skill_ids) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s) "
+            "(id, title, subject, grade_band, framework_code, district_ids, skill_ids, "
+            "lifecycle_status, license, retired_at, retired_by) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, subject = EXCLUDED.subject, "
             "grade_band = EXCLUDED.grade_band, framework_code = EXCLUDED.framework_code, "
-            "district_ids = EXCLUDED.district_ids, skill_ids = EXCLUDED.skill_ids",
+            "district_ids = EXCLUDED.district_ids, skill_ids = EXCLUDED.skill_ids, "
+            "lifecycle_status = EXCLUDED.lifecycle_status, license = EXCLUDED.license, "
+            "retired_at = EXCLUDED.retired_at, retired_by = EXCLUDED.retired_by",
             (
                 p["id"],
                 p.get("title", p["id"]),
@@ -321,6 +333,10 @@ class PostgresCatalogueStore(_BaseStore):
                 p.get("frameworkCode", ""),
                 Json(list(p.get("districtIds", []))),
                 Json(list(p.get("skillIds", []))),
+                p.get("lifecycleStatus", "approved"),
+                p.get("license"),
+                p.get("retiredAt"),
+                p.get("retiredBy"),
             ),
         )
 

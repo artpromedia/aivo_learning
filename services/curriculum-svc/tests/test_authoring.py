@@ -72,6 +72,25 @@ def test_admin_can_create_jurisdiction_and_serve_after_reload():
     )
     assert p.status_code == 201
 
+    # GL-A4-5: a newly authored pack starts as a DRAFT and does not serve
+    # until it walks the review lifecycle — authoring never publishes
+    # straight to learners.
+    draft_lookup = client.get(
+        "/api/curriculum/lookup",
+        headers=SERVICE,
+        params={"country": "KE", "region": "Nairobi", "subject": "math", "gradeBand": "Grade-3"},
+    )
+    assert draft_lookup.status_code == 200
+    assert draft_lookup.json()["skills"] == []
+
+    for target in ("in_review", "approved"):
+        t = client.post(
+            "/api/curriculum/admin/packs/ke-nairobi-g3-math/lifecycle",
+            headers=SERVICE,
+            json={"targetStatus": target},
+        )
+        assert t.status_code == 200, t.text
+
     rel = client.post("/api/curriculum/admin/reload", headers=SERVICE)
     assert rel.status_code == 200
 

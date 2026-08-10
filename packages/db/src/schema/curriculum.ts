@@ -96,6 +96,8 @@ export const curriculumSkills = pgTable(
     label: text("label").notNull().default(""),
     summary: text("summary").notNull().default(""),
     source: text("source").notNull().default(""),
+    // GL-A4-5: SPDX-style license id; NULL = unspecified.
+    license: varchar("license", { length: 64 }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -123,6 +125,14 @@ export const curriculumContentPacks = pgTable(
     frameworkCode: varchar("framework_code", { length: 64 }).notNull().default(""),
     districtIds: jsonb("district_ids").notNull().default([]),
     skillIds: jsonb("skill_ids").notNull().default([]),
+    // GL-A4-5: authoring lifecycle (draft|in_review|approved|retired). Only
+    // `approved` packs are served; legacy rows default to approved.
+    lifecycleStatus: varchar("lifecycle_status", { length: 16 }).notNull().default("approved"),
+    // SPDX-style license id; NULL = unspecified (never a fabricated license).
+    license: varchar("license", { length: 64 }),
+    // Tombstone — retire replaces hard delete: row preserved, not served.
+    retiredAt: timestamp("retired_at", { withTimezone: true }),
+    retiredBy: varchar("retired_by", { length: 128 }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

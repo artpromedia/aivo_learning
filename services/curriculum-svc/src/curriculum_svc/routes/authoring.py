@@ -13,13 +13,16 @@ read-only and these routes return 503.
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from curriculum_svc.auth import Principal, require_service_or_user
 from curriculum_svc.catalogue import get_catalogue
+from curriculum_svc.error_envelopes import api_error
 from curriculum_svc.frameworks import get_framework
+from curriculum_svc.lifecycle import LifecycleError, assert_transition, is_valid_state
 from curriculum_svc.store import get_store, store_enabled
 
 logger = logging.getLogger("curriculum-svc.authoring")
@@ -97,6 +100,16 @@ class PackIn(BaseModel):
     frameworkCode: str = ""
     districtIds: list[str] = Field(default_factory=list)
     skillIds: list[str] = Field(default_factory=list)
+    # GL-A4-5: a NEW pack starts as a draft — authoring never publishes
+    # straight to serving. An existing pack's state is changed only through
+    # the explicit transition endpoint, never by an ordinary upsert.
+    lifecycleStatus: str = "draft"
+    # SPDX-style license id; None = unspecified (never fabricated).
+    license: str | None = Field(default=None, max_length=64)
+
+
+class TransitionIn(BaseModel):
+    targetStatus: str = Field(min_length=1, max_length=16)
 
 
 class WriteResult(BaseModel):
@@ -223,6 +236,50 @@ def delete_skill(skill_id: str, principal: Principal = Depends(require_admin)) -
 # ── Content packs ─────────────────────────────────────────────────────
 
 
+class PackListItem(BaseModel):
+    id: str
+    title: str
+    subject: str
+    gradeBand: str
+    frameworkCode: str
+    districtIds: list[str]
+    skillIds: list[str]
+    scope: str
+    lifecycleStatus: str
+    license: str | None = None
+    retiredAt: str | None = None
+
+
+class PackListResult(BaseModel):
+    packs: list[PackListItem]
+
+
+@router.get("/admin/packs", response_model=PackListResult)
+def list_packs_admin(_principal: Principal = Depends(require_admin)) -> PackListResult:
+    """Authoring view of every pack (GL-A4-5): includes draft, in_review and
+    RETIRED packs. Serving reads (`/lookup`, `/path`) see approved packs
+    only — a retired pack remains here as an auditable tombstone."""
+    cat = get_catalogue()
+    return PackListResult(
+        packs=[
+            PackListItem(
+                id=p.id,
+                title=p.title,
+                subject=p.subject,
+                gradeBand=p.grade_band,
+                frameworkCode=p.framework_code,
+                districtIds=list(p.district_ids),
+                skillIds=list(p.skill_ids),
+                scope=p.scope,
+                lifecycleStatus=p.lifecycle_status,
+                license=p.license,
+                retiredAt=p.retired_at,
+            )
+            for p in cat.list_packs(include_unserved=True)
+        ]
+    )
+
+
 @router.put("/admin/packs/{pack_id}", response_model=WriteResult)
 @router.post("/admin/packs", response_model=WriteResult, status_code=201)
 def upsert_pack(
@@ -233,19 +290,112 @@ def upsert_pack(
     store = _require_store()
     if pack_id is not None and pack_id != body.id:
         raise HTTPException(status_code=422, detail="path id and body id must match")
+    if not is_valid_state(body.lifecycleStatus):
+        raise HTTPException(
+            status_code=422,
+            detail=api_error(
+                "validation-failed",
+                f"unknown lifecycleStatus: {body.lifecycleStatus}",
+                details={"field": "lifecycleStatus"},
+            ),
+        )
     _validate_pack_references(store, body)
-    store.upsert("contentPacks", body.model_dump())
+    record = body.model_dump()
+    # GL-A4-5: an ordinary upsert never changes an EXISTING pack's lifecycle
+    # state — that only moves through the transition endpoint, so content
+    # edits can never silently publish or unpublish a pack.
+    existing = _find_pack(store, body.id)
+    if existing is not None:
+        record["lifecycleStatus"] = existing.lifecycle_status
+        record["retiredAt"] = existing.retired_at
+    store.upsert("contentPacks", record)
     _audit(principal, "upsert", "pack", body.id)
     return WriteResult(status="ok", kind="pack", id=body.id)
 
 
+def _find_pack(store, pack_id: str):
+    """Pack by id across EVERY lifecycle state (authoring view)."""
+    for pack in store.to_catalogue().list_packs(include_unserved=True):
+        if pack.id == pack_id:
+            return pack
+    return None
+
+
+@router.post("/admin/packs/{pack_id}/lifecycle", response_model=WriteResult)
+def transition_pack(
+    pack_id: str,
+    body: TransitionIn,
+    principal: Principal = Depends(require_admin),
+) -> WriteResult:
+    """GL-A4-5: move a pack through the authoring lifecycle
+    (draft → in_review → approved, retire from anywhere, restore to draft).
+    Illegal jumps are refused, so `approved` always means a review happened."""
+    store = _require_store()
+    existing = _find_pack(store, pack_id)
+    if existing is None:
+        raise HTTPException(status_code=404, detail=f"pack {pack_id} not found")
+    try:
+        assert_transition(existing.lifecycle_status, body.targetStatus)
+    except LifecycleError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=api_error(
+                "conflict",
+                str(exc),
+                details={"from": existing.lifecycle_status, "to": body.targetStatus},
+            ),
+        ) from exc
+
+    record = {
+        "id": existing.id,
+        "title": existing.title,
+        "subject": existing.subject,
+        "gradeBand": existing.grade_band,
+        "frameworkCode": existing.framework_code,
+        "districtIds": list(existing.district_ids),
+        "skillIds": list(existing.skill_ids),
+        "lifecycleStatus": body.targetStatus,
+        "license": existing.license,
+        # The tombstone: set on retire, cleared on restore.
+        "retiredAt": (
+            datetime.now(UTC).isoformat() if body.targetStatus == "retired" else None
+        ),
+        "retiredBy": principal.sub if body.targetStatus == "retired" else None,
+    }
+    store.upsert("contentPacks", record)
+    _audit(principal, f"lifecycle:{body.targetStatus}", "pack", pack_id)
+    return WriteResult(status=body.targetStatus, kind="pack", id=pack_id)
+
+
 @router.delete("/admin/packs/{pack_id}", response_model=WriteResult)
 def delete_pack(pack_id: str, principal: Principal = Depends(require_admin)) -> WriteResult:
+    """GL-A4-5: DELETE is a RETIRE, not a hard delete. The row is preserved
+    as a tombstone (retiredAt/retiredBy) and excluded from serving, so a
+    withdrawn pack stays auditable and restorable."""
     store = _require_store()
-    if not store.delete("contentPacks", pack_id):
+    existing = _find_pack(store, pack_id)
+    if existing is None:
         raise HTTPException(status_code=404, detail=f"pack {pack_id} not found")
-    _audit(principal, "delete", "pack", pack_id)
-    return WriteResult(status="deleted", kind="pack", id=pack_id)
+    if existing.lifecycle_status == "retired":
+        return WriteResult(status="retired", kind="pack", id=pack_id)
+    store.upsert(
+        "contentPacks",
+        {
+            "id": existing.id,
+            "title": existing.title,
+            "subject": existing.subject,
+            "gradeBand": existing.grade_band,
+            "frameworkCode": existing.framework_code,
+            "districtIds": list(existing.district_ids),
+            "skillIds": list(existing.skill_ids),
+            "lifecycleStatus": "retired",
+            "license": existing.license,
+            "retiredAt": datetime.now(UTC).isoformat(),
+            "retiredBy": principal.sub,
+        },
+    )
+    _audit(principal, "retire", "pack", pack_id)
+    return WriteResult(status="retired", kind="pack", id=pack_id)
 
 
 # ── Reload ────────────────────────────────────────────────────────────
