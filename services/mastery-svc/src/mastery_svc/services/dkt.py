@@ -19,11 +19,15 @@ offline scripts/train_dkt.py is a thin CLI and the acceptance tests can call the
 """
 from __future__ import annotations
 
+import hashlib
+import logging
 import math
 import os
 import random
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
+
+logger = logging.getLogger("mastery-svc.dkt")
 
 if TYPE_CHECKING:
     # Static analysis always binds the real torch types (Any when torch isn't
@@ -86,6 +90,8 @@ class DktPrediction:
     p: float
     theta: float
     model_version: str
+    # GL-A6-6: the exact artifact that produced this prediction.
+    artifact_digest: str | None = None
 
 
 class DktService:
@@ -99,6 +105,10 @@ class DktService:
         self._num_skills = 0
         self._version = "dkt-v1"
         self._loaded = False
+        # GL-A6-6: artifact identity + runtime scorecard verification state.
+        self._artifact_digest: str | None = None
+        self._scorecard_verified: bool | None = None
+        self._gate_logged = False
 
     def is_loaded(self) -> bool:
         return self._loaded
@@ -107,12 +117,68 @@ class DktService:
     def version(self) -> str:
         return self._version
 
+    @property
+    def artifact_digest(self) -> str | None:
+        return self._artifact_digest
+
+    def scorecard_gate_enabled(self) -> bool:
+        return os.environ.get("AIVO_DKT_SCORECARD_GATE", "on").lower() not in {
+            "off",
+            "false",
+            "0",
+        }
+
+    def verify_scorecard(self, db: Any) -> bool:
+        """Runtime gate (GL-A6-6): DKT may only shape a learner's state when a
+        PASSED model_scorecards row matches the loaded (version, digest)
+        exactly. Cached per loaded checkpoint; any failure refuses loudly
+        (BKT keeps serving — the native honest fallback)."""
+        if self._scorecard_verified is not None:
+            return self._scorecard_verified
+        from sqlalchemy import text as sql_text
+
+        try:
+            row = db.execute(
+                sql_text(
+                    "SELECT passed FROM model_scorecards "
+                    "WHERE model_id = 'mastery-dkt' AND model_version = :version "
+                    "AND artifact_digest = :digest "
+                    "ORDER BY created_at DESC LIMIT 1"
+                ),
+                {"version": self._version, "digest": self._artifact_digest},
+            ).fetchone()
+            verified = bool(row is not None and row[0])
+        except Exception as exc:
+            if not self._gate_logged:
+                logger.error(
+                    "dkt scorecard gate: verification unavailable (%s) — refusing to serve DKT",
+                    exc,
+                )
+                self._gate_logged = True
+            self._scorecard_verified = False
+            return False
+        if not verified and not self._gate_logged:
+            logger.error(
+                "dkt scorecard gate: no PASSED scorecard for %s @ %s — refusing to serve DKT",
+                self._version,
+                self._artifact_digest,
+            )
+            self._gate_logged = True
+        self._scorecard_verified = verified
+        return verified
+
     def load(self, weights_path: str | None = None) -> bool:
         path = weights_path or os.environ.get("DKT_WEIGHTS_PATH", "")
         if not _TORCH_OK or not path or not os.path.exists(path):
             self._loaded = False
             return False
         try:
+            # GL-A6-6: the exact bytes being served, in the canonical marked
+            # digest form — the runtime carrier the scorecard gate checks.
+            with open(path, "rb") as fh:
+                self._artifact_digest = "sha256:" + hashlib.sha256(fh.read()).hexdigest()
+            self._scorecard_verified = None
+            self._gate_logged = False
             ckpt = torch.load(path, map_location="cpu", weights_only=False)
             self._num_skills = int(ckpt["num_skills"])
             self._skill_to_idx = dict(ckpt["skill_to_idx"])
@@ -139,7 +205,12 @@ class DktService:
             out = self._model(encode(known, self._num_skills))  # (1, seq, num_skills)
         p = float(out[0, -1, self._skill_to_idx[skill_id]])
         p = min(1 - 1e-4, max(1e-4, p))
-        return DktPrediction(p=round(p, 4), theta=round(_logit(p), 4), model_version=self._version)
+        return DktPrediction(
+            p=round(p, 4),
+            theta=round(_logit(p), 4),
+            model_version=self._version,
+            artifact_digest=self._artifact_digest,
+        )
 
 
 # Module-level singleton used by the serving path.

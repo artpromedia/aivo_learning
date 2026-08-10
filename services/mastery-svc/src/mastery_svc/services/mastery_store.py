@@ -176,6 +176,10 @@ def _maybe_apply_dkt(db: Session, row: LearnerSkillMastery, req: ObserveRequest)
         return
     if not dkt.service.is_loaded() or (row.n_obs or 0) < config.DKT_MIN_OBS:
         return  # cold-start / not loaded → keep BKT
+    # GL-A6-6: runtime scorecard gate — a checkpoint may only shape learner
+    # state when a PASSED model_scorecards row matches its (version, digest).
+    if dkt.service.scorecard_gate_enabled() and not dkt.service.verify_scorecard(db):
+        return  # refused loudly inside; BKT keeps serving
     history = [
         (o.skill_id, bool(o.correct))
         for o in db.query(MasteryObservation)
@@ -195,6 +199,10 @@ def _maybe_apply_dkt(db: Session, row: LearnerSkillMastery, req: ObserveRequest)
     row.p_mastery = pred.p
     row.theta = pred.theta
     row.model_version = pred.model_version
+    # DKT-served state carries its artifact identity (GL-A6-6): for a neural
+    # checkpoint the artifact digest IS the calibration identity.
+    if pred.artifact_digest:
+        row.calibration_version = pred.artifact_digest
     row.recent_p = recent
     row.last_trend = _trend(recent)
     db.commit()

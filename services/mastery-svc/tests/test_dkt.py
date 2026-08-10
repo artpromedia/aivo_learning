@@ -65,6 +65,9 @@ def dkt_db(tmp_path):
     prev_backend = os.environ.get("AIVO_MODEL_BACKEND")
     prev_min = config.DKT_MIN_OBS
     os.environ["AIVO_MODEL_BACKEND"] = "dkt"
+    # These tests exercise the model path; the runtime scorecard gate has its
+    # own tests (test_dkt_scorecard_gate.py).
+    os.environ["AIVO_DKT_SCORECARD_GATE"] = "off"
     config.DKT_MIN_OBS = 3
 
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False})
@@ -76,6 +79,7 @@ def dkt_db(tmp_path):
         session.close()
         dkt.service._loaded = False
         config.DKT_MIN_OBS = prev_min
+        os.environ.pop("AIVO_DKT_SCORECARD_GATE", None)
         if prev_backend is None:
             os.environ.pop("AIVO_MODEL_BACKEND", None)
         else:
