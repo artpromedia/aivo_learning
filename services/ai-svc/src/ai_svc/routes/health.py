@@ -28,6 +28,7 @@ def _llm_readiness() -> dict:
     that spends tokens per scrape is a cost bug — but a keyless pod now
     reports degraded instead of a static ok while every generation 503s.
     """
+    from ..services import aaie
     from ..services.llm_gateway import MODEL_PRIORITY
     from ..services.moderation_client import is_model_disabled
 
@@ -39,12 +40,24 @@ def _llm_readiness() -> dict:
     disabled = [m for m in MODEL_PRIORITY if is_model_disabled(m)]
     any_key = any(providers.values())
     all_disabled = len(disabled) == len(MODEL_PRIORITY)
+    # AAIE deliberately does NOT satisfy this check. It is the preferred
+    # engine, not the safety net: a pod serving AAIE with no provider key has
+    # nothing to fall back to when the engine fails, which is exactly the
+    # state "degraded" is for. AAIE health is reported separately below.
     status = "ok" if any_key and not all_disabled else "degraded"
     return {
         "status": status,
         "service": "ai-svc",
         "providersConfigured": providers,
-        "modelPriority": MODEL_PRIORITY,
+        "aaie": {
+            "configured": aaie.is_configured(),
+            "model": aaie.model_id() if aaie.is_configured() else None,
+            "inCooldown": aaie.in_cooldown(),
+        },
+        # The chain as it would actually be tried right now — AAIE first when
+        # it is configured and out of cooldown, so an operator can see which
+        # engine is serving without reading the gateway source.
+        "modelPriority": aaie.prepend(list(MODEL_PRIORITY)),
         "circuitBreakerDisabled": disabled,
         "promptVersions": PROMPT_VERSIONS,
         "mockMode": os.environ.get("AI_MOCK") == "1",

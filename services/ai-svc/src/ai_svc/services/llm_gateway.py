@@ -4,6 +4,7 @@ import os
 
 import litellm
 
+from . import aaie
 from .budget_caps import get_ledger
 
 logger = logging.getLogger("ai-svc.llm_gateway")
@@ -45,6 +46,10 @@ def _upstream_timeout_seconds() -> float:
             )
     return 45.0
 
+# The Anthropic-first cascade. AAIE, when configured, is prepended to this
+# (and to every caller-supplied chain) at request time by `aaie.prepend` —
+# it is deliberately NOT a literal here, because an in-house entry that is
+# not reachable must cost nothing rather than a failed call per request.
 MODEL_PRIORITY = [
     "anthropic/claude-opus-5",
     "anthropic/claude-opus-4-8",
@@ -232,6 +237,11 @@ async def generate_completion(
         models_to_try = [preferred_model] + [m for m in MODEL_PRIORITY if m != preferred_model]
     else:
         models_to_try = MODEL_PRIORITY
+    # AAIE is the default engine when it is configured and out of cooldown.
+    # Prepending here rather than baking it into each chain means every
+    # caller — agent tiers, preferred_model, explicit model_chain — gets the
+    # same policy, and an unconfigured AAIE leaves the chain untouched.
+    models_to_try = aaie.prepend(models_to_try)
 
     try:
         from .moderation_client import is_model_disabled
@@ -271,7 +281,13 @@ async def generate_completion(
                 kwargs["thinking"] = thinking
             if response_format is not None:
                 kwargs["response_format"] = response_format
+            # Rewrite the `aivo/` chain id into a routed OpenAI-compatible
+            # call against our own endpoint, with AAIE's tighter timeout.
+            if aaie.is_aaie(model):
+                kwargs.update(aaie.call_overrides(model))
             response = await litellm.acompletion(**kwargs)
+            if aaie.is_aaie(model):
+                aaie.note_success()
 
             content = response.choices[0].message.content
             usage = response.usage
@@ -305,6 +321,8 @@ async def generate_completion(
             }
         except Exception as e:
             logger.warning(f"Model {model} failed: {e}")
+            if aaie.is_aaie(model):
+                aaie.note_failure()
             last_error = e
             continue
 
@@ -330,6 +348,14 @@ async def generate_chat_completion(
         if preferred_model
         else list(MODEL_PRIORITY)
     )
+    # Streaming hands the provider coroutine back to the caller UN-awaited, so
+    # a connection failure surfaces there rather than in the loop below — the
+    # `except` never runs and no fallback happens. Putting AAIE first on that
+    # path would turn an engine outage into a hard error for streaming callers
+    # with Anthropic sitting unused behind it. Until the stream is validated
+    # before being handed back, streaming stays on the Anthropic chain.
+    if not stream:
+        models_to_try = aaie.prepend(models_to_try)
 
     try:
         from .moderation_client import is_model_disabled
@@ -359,10 +385,14 @@ async def generate_chat_completion(
             chat_thinking = _thinking_config(model)
             if chat_thinking is not None:
                 chat_kwargs["thinking"] = chat_thinking
+            if aaie.is_aaie(model):
+                chat_kwargs.update(aaie.call_overrides(model))
             if stream:
                 return litellm.acompletion(**chat_kwargs, stream=True), model
             else:
                 response = await litellm.acompletion(**chat_kwargs)
+                if aaie.is_aaie(model):
+                    aaie.note_success()
                 content = response.choices[0].message.content
                 usage = response.usage
                 prompt_tokens = usage.prompt_tokens if usage else 0
@@ -393,6 +423,8 @@ async def generate_chat_completion(
                 }, model
         except Exception as e:
             logger.warning(f"Model {model} failed: {e}")
+            if aaie.is_aaie(model):
+                aaie.note_failure()
             last_error = e
             continue
 
@@ -400,6 +432,11 @@ async def generate_chat_completion(
 
 
 def _calculate_cost(model: str, prompt_tokens: int, completion_tokens: int) -> int:
+    # AAIE runs on our own infrastructure — there is no per-token bill, so it
+    # must not consume a tenant's daily cap. Returned before the unpriced-model
+    # warning below, which exists for metered providers we forgot to price.
+    if aaie.is_aaie(model):
+        return 0
     costs = COST_PER_1K_TOKENS.get(model)
     if costs is None:
         # The placeholder rate is far below every frontier model, so an

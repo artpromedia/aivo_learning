@@ -226,6 +226,15 @@ if (process.env.LORA_SERVING_URL && !process.env.LORA_TRAINER_URL) {
   push("P1", ".env", 1, "LORA_SERVING_URL is set without LORA_TRAINER_URL — adapter serving is advertised without a trainer lifecycle");
 }
 
+// 7. AAIE-without-a-fallback misconfiguration (env-combination preflight):
+//    AAIE is the preferred engine, not the safety net. Promoting it to first
+//    choice with no provider key behind it means an engine outage has nothing
+//    to fall through to but the deterministic floor — every learner drops to
+//    canned text at once, and nothing in the request path says why.
+if (process.env.AIVO_AAIE_BASE_URL && !process.env.ANTHROPIC_API_KEY) {
+  push("P1", ".env", 1, "AIVO_AAIE_BASE_URL is set without ANTHROPIC_API_KEY — AAIE is serving as the default engine with no model fallback beneath it");
+}
+
 const summary = { total: findings.length, p0: 0, p1: 0, p2: 0, p3: 0 };
 for (const f of findings) summary[f.severity.toLowerCase()]++;
 const report = { script: SCRIPT_NAME, ran_at: null, findings, summary };

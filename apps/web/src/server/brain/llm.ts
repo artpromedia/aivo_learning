@@ -1,10 +1,14 @@
 /**
- * LLM gateway — a three-tier ladder, highest-personalization first:
+ * LLM gateway — a four-tier ladder, highest-personalization first:
  *   1. Per-student LoRA adapter (open model) — only when the learner has a `ready` adapter served and
  *      LORA_SERVING_URL is set. Called via an OpenAI-compatible endpoint (plain fetch; no new dep).
- *   2. Claude + per-student context (the default) — Anthropic SDK when ANTHROPIC_API_KEY is set, with
- *      the stable learner profile sent as a cached prompt prefix. Model configurable via ANTHROPIC_MODEL.
- *   3. Deterministic, grounded fallback — so the brain runs and tests with no key/endpoint.
+ *   2. AAIE, the AIVO Adaptive Intelligence Engine — our own general model, and the default engine
+ *      for every learner without a personal adapter, whenever AIVO_AAIE_BASE_URL is set. Same
+ *      OpenAI-compatible contract as tier 1.
+ *   3. Claude + per-student context — Anthropic SDK when ANTHROPIC_API_KEY is set, with the stable
+ *      learner profile sent as a cached prompt prefix. Model configurable via ANTHROPIC_MODEL. This
+ *      is the fallback while AAIE is still being trained, and the default until it is configured.
+ *   4. Deterministic, grounded fallback — so the brain runs and tests with no key/endpoint.
  * Any tier's failure transparently falls through to the next.
  *
  * Every learner-bound generation is screened by guardrails.ts upstream — this layer only produces
@@ -14,6 +18,41 @@ import { recordLlmTrace, estimateCostUsd } from "./llmTrace";
 import { checkBudget, addSpend, BudgetExceeded } from "./llmBudget";
 
 const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-4-8";
+
+/**
+ * AAIE runs on our own infrastructure, so an outage is a connection that hangs until it times out —
+ * per request, on the way to Claude. The breaker turns that into one slow request instead of all of
+ * them: after a failure the engine is skipped until the cooldown expires. Process-local on purpose;
+ * consulting shared state would cost the round trip this exists to avoid. Reset by the first success.
+ */
+let aaieCooldownUntil = 0;
+
+const AAIE_DEFAULT_TIMEOUT_MS = 20_000;
+const AAIE_DEFAULT_COOLDOWN_MS = 60_000;
+
+function positiveInt(raw: string | undefined, fallback: number): number {
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+/** Serving endpoint for AAIE, or "" when the engine is not configured. */
+export function aaieBaseUrl(): string {
+  return (process.env.AIVO_AAIE_BASE_URL ?? "").trim().replace(/\/$/, "");
+}
+
+export function aaieModel(): string {
+  return (process.env.AIVO_AAIE_MODEL ?? "").trim() || "aaie-v0";
+}
+
+/** Configured, and not inside a post-failure cooldown. */
+export function aaieAvailable(): boolean {
+  return Boolean(aaieBaseUrl()) && Date.now() >= aaieCooldownUntil;
+}
+
+/** Test hook — clear breaker state between cases. */
+export function resetAaieBreaker(): void {
+  aaieCooldownUntil = 0;
+}
 
 export interface GenerateInput {
   system: string;
@@ -97,6 +136,40 @@ export function buildAdapterRequest(input: GenerateInput): AdapterRequest {
   };
 }
 
+/**
+ * Build the OpenAI-compatible request for AAIE. Pure + exported for testing.
+ *
+ * Unlike the per-student adapter — where the learner is encoded in the weights — AAIE is one shared
+ * model, so the stable learner profile still has to be sent. It leads the system message so the
+ * prefix stays byte-stable per learner and remains cacheable by a serving layer that supports it.
+ */
+export function buildAaieRequest(input: GenerateInput): AdapterRequest {
+  const system = [input.cachedContext?.trim(), input.system].filter(Boolean).join("\n\n");
+  return {
+    model: aaieModel(),
+    max_tokens: input.maxTokens ?? 600,
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: input.prompt },
+    ],
+  };
+}
+
+/** Tier 2: AAIE via an OpenAI-compatible endpoint. Returns null to fall through. */
+async function generateViaAaie(input: GenerateInput): Promise<GenerateResult | null> {
+  const key = (process.env.AIVO_AAIE_API_KEY ?? "").trim();
+  const res = await fetch(`${aaieBaseUrl()}/v1/chat/completions`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
+    body: JSON.stringify(buildAaieRequest(input)),
+    signal: AbortSignal.timeout(positiveInt(process.env.AIVO_AAIE_TIMEOUT_MS, AAIE_DEFAULT_TIMEOUT_MS)),
+  });
+  if (!res.ok) throw new Error(`aaie serving ${res.status}`);
+  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const text = data.choices?.[0]?.message?.content?.trim();
+  return text ? { text, model: `aivo/${aaieModel()}`, grounded: false } : null;
+}
+
 /** Tier 1: per-student adapter via an OpenAI-compatible endpoint. Returns null to fall through. */
 async function generateViaAdapter(input: GenerateInput): Promise<GenerateResult | null> {
   const a = input.adapter!;
@@ -156,6 +229,8 @@ export async function generate(input: GenerateInput): Promise<GenerateResult> {
   // BEFORE spending more money on a paid call. Only paid tiers (adapter/Claude) are gated — the
   // deterministic fallback below costs nothing and must still run with no key. A non-BudgetExceeded
   // error in the check is swallowed (best-effort) so a ledger bug can't break generation.
+  // AAIE is self-hosted and bills nothing, so it is not a "paid path" — but the cap is still
+  // checked when a paid tier sits below it, because a failed AAIE call falls through to Claude.
   const paidPathPossible = Boolean(input.adapter) || hasModelAccess();
   if (input.tenantId && paidPathPossible) {
     try {
@@ -192,7 +267,32 @@ export async function generate(input: GenerateInput): Promise<GenerateResult> {
       console.error("[brain/llm] adapter generation failed, falling back:", err);
     }
   }
-  // Tier 2 — Claude + per-student context (default).
+  // Tier 2 — AAIE, our own engine. Default for learners without a personal adapter.
+  if (aaieAvailable()) {
+    const t0 = Date.now();
+    try {
+      const r = await generateViaAaie(input);
+      aaieCooldownUntil = 0;
+      if (r) {
+        observe(input, {
+          model: r.model,
+          promptTokens: approxTokens(input.system) + approxTokens(input.prompt) + approxTokens(input.cachedContext),
+          completionTokens: approxTokens(r.text),
+          latencyMs: Date.now() - t0,
+          grounded: false,
+          cacheHit: false,
+          // Our own infrastructure — no per-token bill. Forced to 0 so the AAIE model id doesn't
+          // fall to DEFAULT_PRICE (Opus) in the trace table and over-charge the tenant budget.
+          costUsd: 0,
+        });
+        return r;
+      }
+    } catch (err) {
+      aaieCooldownUntil = Date.now() + positiveInt(process.env.AIVO_AAIE_COOLDOWN_MS, AAIE_DEFAULT_COOLDOWN_MS);
+      console.error("[brain/llm] AAIE generation failed, falling back to Claude:", err);
+    }
+  }
+  // Tier 3 — Claude + per-student context. The fallback while AAIE trains.
   if (hasModelAccess()) {
     const t0 = Date.now();
     try {
@@ -225,7 +325,7 @@ export async function generate(input: GenerateInput): Promise<GenerateResult> {
       console.error("[brain/llm] generation failed, using fallback:", err);
     }
   }
-  // Tier 3 — deterministic, grounded fallback. Always available (no key). Cost is 0; we still trace.
+  // Tier 4 — deterministic, grounded fallback. Always available (no key). Cost is 0; we still trace.
   observe(input, {
     model: "deterministic",
     promptTokens: 0,
@@ -245,4 +345,9 @@ function approxTokens(text?: string): number {
 
 export { BudgetExceeded, estimateCostUsd };
 
-export const brainModelName = () => (hasModelAccess() ? MODEL : "deterministic");
+/**
+ * The engine a generation would use right now, for display and traces. Reports AAIE when it is
+ * configured and healthy, since that is the tier a request without a personal adapter reaches first.
+ */
+export const brainModelName = () =>
+  aaieAvailable() ? `aivo/${aaieModel()}` : hasModelAccess() ? MODEL : "deterministic";

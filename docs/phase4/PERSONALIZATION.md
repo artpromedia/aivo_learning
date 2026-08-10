@@ -68,11 +68,13 @@ directly consumable by standard LoRA trainers (PEFT/axolotl).
 - `resolveAdapter` returns a served adapter only when `LORA_SERVING_URL` is set **and** the learner has
   a `ready` row. The orchestrator calls it each turn: a learner with a ready adapter is served by it;
   everyone else stays on Claude+context.
-- `brain/llm.ts` is now a three-tier ladder — **(1)** per-student adapter via an OpenAI-compatible
+- `brain/llm.ts` is now a four-tier ladder — **(1)** per-student adapter via an OpenAI-compatible
   endpoint (`buildAdapterRequest` → `POST {serving}/v1/chat/completions`, plain `fetch`, no new dep),
-  **(2)** Claude + cached context, **(3)** deterministic. Any tier's failure falls through to the next,
+  **(2)** AAIE, our own general engine, over the same contract when `AIVO_AAIE_BASE_URL` is set,
+  **(3)** Claude + cached context, **(4)** deterministic. Any tier's failure falls through to the next,
   so a serving outage never breaks a turn. The adapter encodes the student in its weights, so the big
-  cached profile prefix is *not* sent on the adapter path.
+  cached profile prefix is *not* sent on the adapter path — AAIE is one shared model, so it still gets
+  the profile. A learner's own adapter outranks AAIE: personal weights beat a shared engine.
 
 **The GPU side is scaffolded in `infra/lora/`** — a FastAPI trainer (PEFT LoRA SFT) whose HTTP
 contract matches `triggerLoraTraining`, a LoRAX/vLLM dynamic multi-LoRA serving config, a
