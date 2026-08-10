@@ -14,19 +14,17 @@ import type { UnsavedGuard } from "./useUnsavedGuard";
  */
 export function UnsavedGuardDialog({ guard, body }: { guard: UnsavedGuard; body?: string }) {
   const t = useTranslations("common");
+  // Default focus lands here via the Modal's own single on-open focus pass —
+  // never via a timer racing the Modal's rAF (that race is exactly how the
+  // panel used to end up focused instead on a slow frame).
   const keepRef = React.useRef<HTMLButtonElement>(null);
-  React.useEffect(() => {
-    if (!guard.confirming) return;
-    // After the modal's own panel focus settles, land on Keep editing.
-    const timer = setTimeout(() => keepRef.current?.focus(), 30);
-    return () => clearTimeout(timer);
-  }, [guard.confirming]);
   return (
     <Modal
       open={guard.confirming}
       onClose={guard.keepEditing}
       hideClose
       size="sm"
+      initialFocus={keepRef}
       icon={
         <div className="grid size-[52px] place-items-center rounded-[14px] bg-amber-50">
           <AlertTriangle className="size-[26px] text-amber-600" aria-hidden />
@@ -37,7 +35,7 @@ export function UnsavedGuardDialog({ guard, body }: { guard: UnsavedGuard; body?
       footer={
         <>
           {/* Plain button: the Button primitive does not forward refs, and the
-              default focus must land HERE (after the modal's own panel focus). */}
+              Modal's initialFocus needs a real element ref to land on. */}
           <button
             ref={keepRef}
             type="button"

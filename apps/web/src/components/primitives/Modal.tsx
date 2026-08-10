@@ -23,10 +23,29 @@ export interface ModalProps {
   /** hide the top-right close button */
   hideClose?: boolean;
   className?: string;
+  /**
+   * Element that receives focus when the modal opens (the panel otherwise).
+   * The focus pass is a single rAF callback — callers must never race it
+   * with their own timers.
+   */
+  initialFocus?: React.RefObject<HTMLElement | null>;
 }
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea,input,select,[tabindex]:not([tabindex="-1"])';
+
+// Body scroll lock is reference-counted: with stacked modals (an edit modal
+// and its unsaved-changes guard) the inner modal's close must not unlock the
+// page while the outer one is still open.
+let scrollLocks = 0;
+function lockBodyScroll() {
+  scrollLocks += 1;
+  document.body.style.overflow = "hidden";
+}
+function unlockBodyScroll() {
+  scrollLocks = Math.max(0, scrollLocks - 1);
+  if (scrollLocks === 0) document.body.style.overflow = "";
+}
 
 export function Modal({
   open,
@@ -39,6 +58,7 @@ export function Modal({
   size = "md",
   hideClose,
   className,
+  initialFocus,
 }: ModalProps) {
   const panelRef = React.useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = React.useState(false);
@@ -47,16 +67,31 @@ export function Modal({
 
   React.useEffect(() => setMounted(true), []);
 
+  // The open effect reads `onClose` through a ref: an inline closure is a new
+  // identity every parent render, and with it in the dep array each re-render
+  // re-ran the effect — restoring focus to `previouslyFocused` and scheduling
+  // another panel focus, stealing focus from whatever the open modal had
+  // deliberately focused.
+  const onCloseRef = React.useRef(onClose);
+  React.useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   React.useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    document.body.style.overflow = "hidden";
-    // focus the panel on open
-    requestAnimationFrame(() => panelRef.current?.focus());
+    lockBodyScroll();
+    // One deterministic focus pass: the caller's initial target when given
+    // (a dialog's safe default action), the panel otherwise. Anything
+    // timer-based here races this rAF and loses on a slow frame.
+    requestAnimationFrame(() => {
+      const target = initialFocus?.current ?? panelRef.current;
+      target?.focus();
+    });
 
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === "Tab" && panelRef.current) {
@@ -79,10 +114,10 @@ export function Modal({
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      unlockBodyScroll();
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open, initialFocus]);
 
   if (!mounted || !open) return null;
 
