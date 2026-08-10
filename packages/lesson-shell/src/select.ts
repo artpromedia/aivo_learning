@@ -57,11 +57,19 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   // Prefer: exact band match not recently done → nearest band not recently
   // done → exact band even if recent → first template (stable order).
   const bandIndex = BAND_ORDER.indexOf(band);
+  // Ties break on REGISTRATION order, not template id. `getTemplatesForTutor`
+  // lists each tutor's curated deep script first and supplementary packs
+  // after, so that array already encodes curation priority. Sorting by id
+  // discarded it alphabetically: adding `nova.all-tutors.v1` silently
+  // promoted a K-level lesson ahead of `nova.comparing-fractions.v1` and
+  // changed what every on-grade Nova learner was served — a content decision
+  // nobody made, taken by string comparison.
+  const registrationOrder = new Map(templates.map((t, i) => [t.id, i]));
   const byDistance = [...templates].sort((a, b) => {
     const da = Math.abs(BAND_ORDER.indexOf(a.difficultyBand) - bandIndex);
     const dbb = Math.abs(BAND_ORDER.indexOf(b.difficultyBand) - bandIndex);
     if (da !== dbb) return da - dbb;
-    return a.id.localeCompare(b.id);
+    return (registrationOrder.get(a.id) ?? 0) - (registrationOrder.get(b.id) ?? 0);
   });
   const fresh = byDistance.find((t) => !recent.has(t.id));
   const template = fresh ?? byDistance[0];
