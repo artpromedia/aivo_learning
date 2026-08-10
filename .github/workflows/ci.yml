@@ -283,7 +283,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [ai-svc, brain-svc, curriculum-svc, mastery-svc]
+        service: [ai-svc, brain-svc, curriculum-svc, mastery-svc, model-serving-svc]
         include:
           # mastery-svc also installs the DKT extra (CPU torch) so the DKT
           # acceptance tests run for real instead of import-skipping.
