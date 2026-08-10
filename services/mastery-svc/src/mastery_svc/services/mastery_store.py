@@ -14,6 +14,7 @@ from mastery_svc.models.schemas import ObserveRequest
 from mastery_svc.models.tables import LearnerSkillMastery, MasteryObservation
 from mastery_svc.services import bkt, dkt
 from mastery_svc.services.aggregate import sync_brain_state_aggregate
+from mastery_svc.services.skill_registry import check_new_skill
 
 
 def _utcnow() -> datetime:
@@ -65,6 +66,10 @@ def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | Non
     row = get_skill(db, req.learner_id, req.skill_id)
 
     if row is None:
+        # GL-A6-5: a NEW mastery row must name a catalogue skill. Unknown ids
+        # log (warn mode) or raise UnknownSkillId (enforce); existing rows are
+        # grandfathered so a catalogue retirement never orphans live state.
+        check_new_skill(req.skill_id)
         delta = config.DIFFICULTY_PRIOR_DELTA.get((req.difficulty or "").lower(), 0.0)
         p0 = bkt.cold_start_prior(params, delta)
         row = LearnerSkillMastery(
@@ -85,6 +90,9 @@ def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | Non
     # Legacy senders mark supported answers via the source tag only.
     supported = bool(req.supported) or req.source == "lesson_step_supported"
     now = _utcnow()
+    # GL-A6-4: evidence age is first-class — every observation (including a
+    # barrier, which is evidence of CONTACT if not of ability) stamps it.
+    row.last_evidence_at = now
 
     # Phase 4 (ADR 0011): an access-barrier observation is EVIDENCE OF A
     # BARRIER, not of ability — the posterior does not move, the barrier is

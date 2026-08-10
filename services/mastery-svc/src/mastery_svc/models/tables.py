@@ -49,6 +49,9 @@ class LearnerSkillMastery(Base):
     access_barrier_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_independent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_supported_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # GL-A6-4: when ANY evidence (graded answer or access barrier) last
+    # arrived — the staleness anchor; updated_at moves on non-evidence writes.
+    last_evidence_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     uncertainty: Mapped[float | None] = mapped_column(Float, nullable=True)
     mastered_independently: Mapped[bool] = mapped_column(nullable=False, default=False)
     mastered_with_support: Mapped[bool] = mapped_column(nullable=False, default=False)

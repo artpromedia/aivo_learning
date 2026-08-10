@@ -33,6 +33,9 @@ export const learnerSkillMastery = pgTable(
     accessBarrierCount: integer("access_barrier_count").notNull().default(0),
     lastIndependentAt: timestamp("last_independent_at"),
     lastSupportedAt: timestamp("last_supported_at"),
+    // GL-A6-4: when ANY evidence (graded answer or barrier) last arrived —
+    // the staleness anchor; updatedAt also moves on non-evidence writes.
+    lastEvidenceAt: timestamp("last_evidence_at"),
     /** Posterior credible-interval width (0..1); null = model doesn't report it. */
     uncertainty: doublePrecision("uncertainty"),
     /** Derived: sustained independent success at mastery threshold. */

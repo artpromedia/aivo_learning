@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from mastery_svc.auth import AuthClaims, require_auth
+from mastery_svc.error_envelopes import api_error
 from mastery_svc.models.database import get_db
 from mastery_svc.models.schemas import (
     DifficultyTarget,
@@ -24,6 +25,7 @@ from mastery_svc.models.schemas import (
 )
 from mastery_svc.services import mastery_store
 from mastery_svc.services.banding import delivery_level_from_theta, target_difficulty_for_p
+from mastery_svc.services.skill_registry import UnknownSkillId
 
 router = APIRouter()
 
@@ -37,6 +39,7 @@ def _to_out(row) -> SkillMastery:
         trend=row.last_trend,
         n_obs=row.n_obs,
         model_version=row.model_version,
+        last_evidence_at=row.last_evidence_at,
     )
 
 
@@ -46,7 +49,19 @@ def observe(
     db: Session = Depends(get_db),
     _: AuthClaims = Depends(require_auth),
 ) -> ObserveResponse:
-    row, duplicate = mastery_store.observe(db, req)
+    try:
+        row, duplicate = mastery_store.observe(db, req)
+    except UnknownSkillId as exc:
+        # Enforce mode (GL-A6-5): a new row may not be minted for a skill the
+        # catalogue does not know. Contract envelope, not free text.
+        raise HTTPException(
+            status_code=422,
+            detail=api_error(
+                "validation-failed",
+                f"unknown skill id: {exc.skill_id}",
+                details={"skillId": exc.skill_id, "reason": "not-in-skill-catalogue"},
+            ),
+        ) from exc
     return ObserveResponse(
         applied=not duplicate,
         duplicate=duplicate,

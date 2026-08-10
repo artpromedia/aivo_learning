@@ -1,6 +1,8 @@
 """Request/response contracts for mastery-svc. Stable across BKT → DKT."""
 from __future__ import annotations
 
+from datetime import datetime
+
 from pydantic import BaseModel, Field
 
 
@@ -35,6 +37,8 @@ class SkillMastery(BaseModel):
     trend: str = Field(description="rising | stable | declining")
     n_obs: int
     model_version: str
+    # GL-A6-4: staleness anchor — when evidence last arrived (None: never).
+    last_evidence_at: datetime | None = None
 
 
 class ObserveResponse(BaseModel):
