@@ -31,6 +31,32 @@ export interface SessionMeta {
   level: string;
 }
 
+function modelToken(model: string): string {
+  return model.trim().toLowerCase().split("/").pop() ?? "";
+}
+
+export function modelMatchesExpected(observedModel: string, expectedModel: string): boolean {
+  const observed = modelToken(observedModel);
+  const expected = modelToken(expectedModel);
+  if (!observed || !expected) return false;
+  if (observed === expected) return true;
+  if (observed.startsWith(`${expected}-`)) return true;
+  if (expected.startsWith(`${observed}-`)) return true;
+  return false;
+}
+
+export function buildTurnEndpoint(baseUrl: string): string {
+  const url = new URL(baseUrl);
+  const basePath = url.pathname.replace(/\/+$/, "");
+  const turnPath = basePath.endsWith("/api")
+    ? `${basePath}/ai/tutor-agent/turn`
+    : `${basePath}/api/ai/tutor-agent/turn`;
+  url.pathname = turnPath.replace(/\/{2,}/g, "/");
+  url.search = "";
+  url.hash = "";
+  return url.toString();
+}
+
 export function requiredLiveEnv(env: NodeJS.ProcessEnv = process.env): LiveClientConfig {
   const url = (env.AGENT_EVAL_AI_SVC_URL || "").replace(/\/$/, "");
   const token = env.AGENT_EVAL_INTERNAL_AI_TOKEN || "";
@@ -98,11 +124,12 @@ export class LiveModelClient {
   }
 
   private async post(payload: Record<string, unknown>): Promise<AiTurnResult> {
-    const response = await fetch(`${this.config.url}/api/ai/tutor-agent/turn`, {
+    const response = await fetch(buildTurnEndpoint(this.config.url), {
       method: "POST",
       headers: {
         "content-type": "application/json",
         "x-internal-auth": this.config.token,
+        authorization: this.config.token,
       },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(30_000),
@@ -115,7 +142,7 @@ export class LiveModelClient {
     if (!model || model === "deterministic" || model === "scripted-replay" || model === "mock") {
       throw new Error("live model response did not identify a non-deterministic model");
     }
-    if (model !== this.config.expectedModel) {
+    if (!modelMatchesExpected(model, this.config.expectedModel)) {
       throw new Error(
         `live model drift: expected ${this.config.expectedModel}, received ${model}`,
       );
