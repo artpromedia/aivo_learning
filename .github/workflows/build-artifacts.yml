@@ -210,9 +210,11 @@ jobs:
         if: always() && steps.live_eval.outcome == 'failure'
         run: |
           echo "::warning title=Pre-image agent evaluation failed::Behavioral signal failed; diagnostics were uploaded. Release certification still runs post-image against the exact pushed digests."
-          echo "### Pre-image agent evaluation" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Live behavioral signal: **failed** (non-blocking). See the agent-eval-diagnostics artifact." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### Pre-image agent evaluation"
+            echo ""
+            echo "Live behavioral signal: **failed** (non-blocking). See the agent-eval-diagnostics artifact."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
   # matrix-build: build + scan + push EACH component, emit a per-component digest
