@@ -1,6 +1,6 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "pending-a3 (parent b333b0af; pinned by the follow-up docs commit)",
+  "candidateSha": "34c686bf",
   "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
