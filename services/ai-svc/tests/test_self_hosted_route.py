@@ -20,6 +20,8 @@ def _clean_env(monkeypatch):
     for var in (
         "AIVO_SELF_HOSTED_FIRST",
         "AIVO_SELF_HOSTED_MODELS",
+        "AIVO_SELF_HOSTED_DEFAULT_MODEL",
+        "AIVO_SELF_HOSTED_RETRY_SECONDS",
         "AIVO_MODEL_GATEWAY_URL",
         "INTERNAL_SERVICE_TOKEN",
     ):
@@ -96,7 +98,9 @@ async def test_serves_from_the_self_hosted_plane(monkeypatch):
     result = await route.try_self_hosted("aivo-educore", {"input": "x"})
     assert result is not None
     assert result["deploymentId"] == "dep_1"
-    assert route.routing_counters() == {"attempted": 1, "served": 1, "fell_back": 0}
+    assert route.routing_counters() == {
+        "attempted": 1, "served": 1, "fell_back": 0, "suppressed": 0,
+    }
 
 
 @pytest.mark.asyncio
@@ -130,6 +134,9 @@ async def test_transport_failure_falls_back_never_raises(monkeypatch):
 @pytest.mark.asyncio
 async def test_error_status_and_junk_body_both_fall_back(monkeypatch):
     _configure(monkeypatch)
+    # Breaker off for this test: both failure shapes must actually reach the
+    # gateway; the breaker's own behavior is tested separately below.
+    monkeypatch.setenv("AIVO_SELF_HOSTED_RETRY_SECONDS", "0")
     _stub_post(monkeypatch, _Resp(500, None))
     assert await route.try_self_hosted("aivo-educore", {}) is None
     _stub_post(monkeypatch, _Resp(200, None, raises=True))
@@ -143,4 +150,106 @@ async def test_unconfigured_model_is_not_even_attempted(monkeypatch):
     _configure(monkeypatch, models="aivo-embed")
     assert await route.try_self_hosted("aivo-educore", {}) is None
     # Not a fallback — it was never a self-hosted candidate.
-    assert route.routing_counters() == {"attempted": 0, "served": 0, "fell_back": 0}
+    assert route.routing_counters() == {
+        "attempted": 0, "served": 0, "fell_back": 0, "suppressed": 0,
+    }
+
+
+# ── Default-first routing (AIVO engine as the default) ───────────────
+
+
+def test_default_model_qualifies_without_the_allowlist(monkeypatch):
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_DEFAULT_MODEL", "aivo-educore")
+    assert route.default_self_hosted_model() == "aivo-educore"
+    assert route.should_try_self_hosted("aivo-educore") is True
+    # The default names ONE model; nothing else is guessed from it.
+    assert route.should_try_self_hosted("aivo-embed") is False
+
+
+def test_default_model_needs_a_gateway_and_respects_the_kill_switch(monkeypatch):
+    monkeypatch.setenv("AIVO_SELF_HOSTED_DEFAULT_MODEL", "aivo-educore")
+    # No gateway URL: no default — there is nowhere to route to.
+    assert route.default_self_hosted_model() is None
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    assert route.default_self_hosted_model() == "aivo-educore"
+    monkeypatch.setenv("AIVO_SELF_HOSTED_FIRST", "off")
+    assert route.default_self_hosted_model() is None
+
+
+def test_a_hosted_id_as_default_is_ignored_not_honored(monkeypatch):
+    # Honoring it would send vendor traffic through the AIVO gateway.
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_DEFAULT_MODEL", "anthropic/claude-opus-4-7")
+    assert route.default_self_hosted_model() is None
+
+
+def test_is_aivo_model_recognizes_the_family():
+    assert route.is_aivo_model("aivo-educore") is True
+    assert route.is_aivo_model("anthropic/claude-opus-4-7") is False
+
+
+# ── The circuit breaker ──────────────────────────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_a_fallback_opens_the_breaker_and_suppression_is_counted(monkeypatch):
+    _configure(monkeypatch)
+    _stub_post(
+        monkeypatch,
+        _Resp(503, {"unavailable": {"reasonCodes": ["no-active-traffic-deployment"]}}),
+    )
+    assert await route.try_self_hosted("aivo-educore", {}) is None  # real attempt
+    assert await route.try_self_hosted("aivo-educore", {}) is None  # suppressed
+    assert await route.try_self_hosted("aivo-educore", {}) is None  # suppressed
+    # One HTTP round-trip, not three — and the skips are measured, not silent.
+    assert route.routing_counters() == {
+        "attempted": 1, "served": 0, "fell_back": 1, "suppressed": 2,
+    }
+
+
+@pytest.mark.asyncio
+async def test_the_breaker_is_per_model(monkeypatch):
+    _configure(monkeypatch, models="aivo-educore,aivo-embed")
+    _stub_post(monkeypatch, httpx.ConnectError("refused"))
+    assert await route.try_self_hosted("aivo-educore", {}) is None
+    # educore's breaker is open; embed has its own and is still attempted.
+    _stub_post(
+        monkeypatch,
+        _Resp(200, {"output": {"text": "ok"}, "deploymentId": "dep_9", "stage": "production"}),
+    )
+    result = await route.try_self_hosted("aivo-embed", {})
+    assert result is not None and result["deploymentId"] == "dep_9"
+    assert route.routing_counters()["suppressed"] == 0
+
+
+@pytest.mark.asyncio
+async def test_the_breaker_reopens_after_its_window(monkeypatch):
+    _configure(monkeypatch)
+    _stub_post(monkeypatch, _Resp(500, None))
+    assert await route.try_self_hosted("aivo-educore", {}) is None
+    assert await route.try_self_hosted("aivo-educore", {}) is None  # suppressed
+
+    # The window elapses: the next call is a REAL attempt again, and a live
+    # deployment is served the moment it exists — no restart, no flag flip.
+    now = route.time.monotonic()
+    monkeypatch.setattr(route.time, "monotonic", lambda: now + 31.0)
+    _stub_post(
+        monkeypatch,
+        _Resp(200, {"output": {"text": "ok"}, "deploymentId": "dep_2", "stage": "production"}),
+    )
+    result = await route.try_self_hosted("aivo-educore", {})
+    assert result is not None
+    counters = route.routing_counters()
+    assert counters["attempted"] == 2 and counters["served"] == 1
+
+
+@pytest.mark.asyncio
+async def test_retry_seconds_zero_disables_the_back_off(monkeypatch):
+    _configure(monkeypatch)
+    monkeypatch.setenv("AIVO_SELF_HOSTED_RETRY_SECONDS", "0")
+    _stub_post(monkeypatch, _Resp(500, None))
+    assert await route.try_self_hosted("aivo-educore", {}) is None
+    assert await route.try_self_hosted("aivo-educore", {}) is None
+    assert route.routing_counters()["attempted"] == 2
+    assert route.routing_counters()["suppressed"] == 0

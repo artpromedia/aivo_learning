@@ -6,7 +6,12 @@ import litellm
 
 from .budget_caps import get_ledger
 from .routing_receipts import emit_routing_receipt
-from .self_hosted_route import should_try_self_hosted, try_self_hosted
+from .self_hosted_route import (
+    default_self_hosted_model,
+    is_aivo_model,
+    should_try_self_hosted,
+    try_self_hosted,
+)
 
 logger = logging.getLogger("ai-svc.llm_gateway")
 
@@ -185,11 +190,22 @@ async def generate_completion(
         await get_ledger().check(tenant_id)
 
     if model_chain:
-        models_to_try = model_chain
+        models_to_try = list(model_chain)
     elif preferred_model:
         models_to_try = [preferred_model] + [m for m in MODEL_PRIORITY if m != preferred_model]
     else:
-        models_to_try = MODEL_PRIORITY
+        models_to_try = list(MODEL_PRIORITY)
+
+    # AIVO-engine-first (operator opt-in, AIVO_SELF_HOSTED_DEFAULT_MODEL):
+    # every completion tries the self-hosted plane before ANY hosted
+    # provider, and falls back to the Anthropic-first cascade when the plane
+    # cannot serve. Until a trained deployment exists the plane answers with
+    # its honest unavailable envelope and the per-model circuit breaker keeps
+    # the fallback cheap; the moment one goes live, this same chain serves it
+    # with no code change.
+    default_self_hosted = default_self_hosted_model()
+    if default_self_hosted and default_self_hosted not in models_to_try:
+        models_to_try = [default_self_hosted, *models_to_try]
 
     try:
         from .moderation_client import is_model_disabled
@@ -241,6 +257,15 @@ async def generate_completion(
                     ),
                 }
             route.append({"model": model, "outcome": "self_hosted_fell_back"})
+            if is_aivo_model(model):
+                # LiteLLM has never heard of an AIVO family id — handing it
+                # one would burn an error on a call that cannot succeed.
+                continue
+        elif is_aivo_model(model):
+            # An AIVO id with self-hosted routing off/unconfigured: skip it
+            # rather than sending it to a vendor SDK.
+            route.append({"model": model, "outcome": "skipped_self_hosted_unconfigured"})
+            continue
         try:
             # Sprint 2 — forward response_format when the caller asks for
             # structured output (typically {"type": "json_object"} for
@@ -340,6 +365,14 @@ async def generate_chat_completion(
         else list(MODEL_PRIORITY)
     )
 
+    # AIVO-engine-first (see generate_completion). Not applied to streaming
+    # requests: the self-hosted invoke surface is request/response, and
+    # serving a stream caller a non-stream body would break its contract —
+    # honest skip, not a shimmed stream.
+    default_self_hosted = None if stream else default_self_hosted_model()
+    if default_self_hosted and default_self_hosted not in models_to_try:
+        models_to_try = [default_self_hosted, *models_to_try]
+
     try:
         from .moderation_client import is_model_disabled
     except Exception:
@@ -354,6 +387,46 @@ async def generate_chat_completion(
         if is_model_disabled(model):
             logger.warning("Skipping model %s (disabled by safety circuit breaker)", model)
             route.append({"model": model, "outcome": "skipped_breaker"})
+            continue
+        if not stream and should_try_self_hosted(model):
+            self_hosted = await try_self_hosted(model, {"messages": messages})
+            if self_hosted is not None:
+                route.append({"model": model, "outcome": "served_self_hosted"})
+                content = str(self_hosted.get("output", ""))
+                system_text = next(
+                    (str(m.get("content", "")) for m in messages if m.get("role") == "system"),
+                    "",
+                )
+                return {
+                    "content": content,
+                    "model": model,
+                    "prompt_tokens": 0,
+                    "completion_tokens": 0,
+                    "total_tokens": 0,
+                    "cost_cents": 0,
+                    "cache_hit": False,
+                    "cache_read_tokens": 0,
+                    "self_hosted": True,
+                    "deployment_id": self_hosted.get("deploymentId"),
+                    "receipt_id": emit_routing_receipt(
+                        tenant_id=tenant_id,
+                        requested_model=preferred_model,
+                        served_model=model,
+                        route=route,
+                        system_prompt=system_text,
+                        response_content=content,
+                        prompt_tokens=0,
+                        completion_tokens=0,
+                        cost_cents=0,
+                        cache_hit=False,
+                        prompt_version=prompt_version,
+                    ),
+                }, model
+            route.append({"model": model, "outcome": "self_hosted_fell_back"})
+            if is_aivo_model(model):
+                continue
+        elif is_aivo_model(model):
+            route.append({"model": model, "outcome": "skipped_self_hosted_unconfigured"})
             continue
         try:
             shaped_messages = _mark_first_system_message_cached(messages, model)

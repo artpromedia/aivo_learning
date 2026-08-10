@@ -210,3 +210,27 @@ commits together. Changes:
   self-hosted allowlist is empty. Any roadmap item that assumed
   "self-hosted models land soon" should read `ml/README.md` first — its
   status table is the honest picture.
+
+## Wave: AIVO-engine-first routing with Anthropic fallback (GL-A8-2 extension)
+
+- **Default routing posture is now configurable to AIVO-first.** With
+  `AIVO_SELF_HOSTED_DEFAULT_MODEL=aivo-educore` (plus the gateway URL),
+  every ai-svc completion — text and chat — tries the AIVO Adaptive
+  Intelligence Engine's serving plane first and falls back to the hosted
+  cascade, whose head is Anthropic, on any problem. Until an AIVO model is
+  trained (GL-A8-7 remainder), **100% of calls will fall back**; that is
+  the design, not a defect — the plane answers with its honest unavailable
+  envelope, the fallback is measured in `routing_counters()`, and the
+  moment a trained deployment goes live the same config serves it with no
+  code change.
+- **Latency note for product surfaces**: a per-model circuit breaker
+  (default 30 s) means an empty plane costs one probe per window, not one
+  per request — learner-facing latency is unchanged in steady state.
+  Responses served self-hosted will carry `self_hosted: true` and a
+  `deployment_id`; hosted responses are shaped exactly as before.
+- **Streaming is unaffected**: stream requests go straight to the hosted
+  cascade (the self-hosted invoke surface is request/response, and a
+  shimmed stream would break the caller's contract).
+- Everything is opt-in env config; unset = prior behavior, and
+  `AIVO_SELF_HOSTED_FIRST=off` is the instant kill switch. See
+  `services/ai-svc/.env.example`.
