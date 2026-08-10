@@ -29,7 +29,8 @@ export type LessonRunAuditEventType =
   | "SCRATCH_PAD_EXPORTED"
   | "WORK_SURFACE_SUBMITTED"
   | "USAGE_SESSION_AUTHORIZED"
-  | "USAGE_SESSION_COMPLETED";
+  | "USAGE_SESSION_COMPLETED"
+  | "SETTLEMENT_COMMAND_RECORDED";
 
 export interface EmitLessonAuditInput {
   db: any;

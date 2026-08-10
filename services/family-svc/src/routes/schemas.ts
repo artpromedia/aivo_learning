@@ -1896,3 +1896,107 @@ export const postLearnersByLearnerIdBrainCorrectionsSchema = {
     404: errorResponse,
   },
 } as const;
+
+/* ── GL-A6-2/3 goal-progress + rubric routes (OpenAPI coverage) ────── */
+
+const goalLearnerIdParams = {
+  type: "object",
+  required: ["learnerId"],
+  additionalProperties: false,
+  properties: { learnerId: { type: "string", minLength: 1 } },
+} as const;
+
+export const postGoalMeasurementSchema = {
+  params: {
+    type: "object",
+    required: ["goalId"],
+    additionalProperties: false,
+    properties: { goalId: { type: "string", minLength: 1 } },
+  },
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      domain: { type: "string" },
+      measureKind: { type: "string" },
+      value: { type: "number" },
+      unit: { type: "string" },
+      direction: { type: "string" },
+      evidenceChannel: { type: "string" },
+      isBaseline: { type: "boolean" },
+      isTarget: { type: "boolean" },
+      occurredAt: { type: "string" },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["measurement"],
+      additionalProperties: true,
+      properties: { measurement: passthroughObject },
+    },
+    400: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+export const getGoalProgressSchema = {
+  params: goalLearnerIdParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["states", "excluded"],
+      additionalProperties: true,
+      properties: {
+        states: passthroughArray,
+        // Rows outside the closed vocabularies are excluded AND reported.
+        excluded: passthroughArray,
+      },
+    },
+    403: errorResponse,
+  },
+} as const;
+
+export const postRubricAssessmentSchema = {
+  params: goalLearnerIdParams,
+  body: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      rubricId: { type: "string" },
+      artifactId: { type: "string" },
+      dimensionId: { type: "string" },
+      level: { type: "number" },
+      levelMax: { type: "number" },
+      evidenceChannel: { type: "string" },
+    },
+  },
+  response: {
+    201: {
+      type: "object",
+      required: ["assessment"],
+      additionalProperties: true,
+      properties: { assessment: passthroughObject },
+    },
+    400: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+export const getRubricStateSchema = {
+  params: goalLearnerIdParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["states", "excluded"],
+      additionalProperties: true,
+      properties: {
+        states: passthroughArray,
+        excluded: passthroughArray,
+      },
+    },
+    403: errorResponse,
+  },
+} as const;

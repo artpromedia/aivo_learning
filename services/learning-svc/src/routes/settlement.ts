@@ -31,6 +31,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, asc, eq, gt } from "drizzle-orm";
 import { decisionSettlementReceipts } from "@aivo/db";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
 
 export const ACTOR_KINDS = ["learner", "co-view", "assisted"] as const;
 export type ActorKind = (typeof ACTOR_KINDS)[number];
@@ -206,6 +207,27 @@ export function registerSettlementRoutes(app: FastifyInstance, db: any) {
       }
       throw err; // a real write failure is a 500, never a fabricated success
     }
+
+    // The durable write is the auditable act: who settled which command
+    // kind for which learner, under which actor attribution. Payload
+    // content stays out of the audit row — the receipt is the record of
+    // WHAT; the audit row is the record of THAT it happened.
+    await emitLessonAudit({
+      db,
+      request,
+      eventType: "SETTLEMENT_COMMAND_RECORDED",
+      tenantId: access.tenantId,
+      learnerId,
+      sessionId: null,
+      details: {
+        commandId,
+        commandKind,
+        deviceId,
+        actorKind,
+        actorId: actor.actorId ? String(actor.actorId) : null,
+        authoritativeRevision,
+      },
+    });
 
     const persisted = await findExisting();
     if (!persisted) {

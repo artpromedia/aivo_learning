@@ -185,7 +185,7 @@ def test_gateway_failure_is_a_typed_fallback(monkeypatch):
     _inject_fake_gateway(monkeypatch, fake_generate)
     result = _run(run_turn(_req()))
     assert result.kind == "fallback"
-    assert result.fallback_reason == "gateway_error:RuntimeError"
+    assert result.fallback_reason == "gateway_error:RuntimeError:budget cap exceeded"
 
 
 def test_tier_routing_passes_the_right_model_chain(monkeypatch):

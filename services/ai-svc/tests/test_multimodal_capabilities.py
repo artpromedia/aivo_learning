@@ -122,3 +122,22 @@ def test_the_real_environment_detection_does_not_crash():
             "AVAILABLE_LOCAL",
             "UNAVAILABLE",
         }
+
+
+def test_gateway_error_reason_names_the_cause_and_redacts_keys():
+    # The certify run reduced "credentials rejected" to gateway_error:Exception.
+    from ai_svc.services.gateway_error import gateway_error_reason
+
+    exc = Exception("All models failed. Last error: AuthenticationError x")
+    assert (
+        gateway_error_reason(exc)
+        == "gateway_error:Exception:All models failed. Last error: AuthenticationError x"
+    )
+    # Empty message keeps the bare-class contract.
+    assert gateway_error_reason(TimeoutError()) == "gateway_error:TimeoutError"
+    # Anything key-shaped never reaches a log or an eval evidence file.
+    leaked = Exception("401 for key sk-ant-abcdefgh1234567890")
+    assert "sk-ant" not in gateway_error_reason(leaked)
+    assert "sk-***" in gateway_error_reason(leaked)
+    # Long provider dumps are truncated, not forwarded wholesale.
+    assert len(gateway_error_reason(Exception("x " * 500))) < 260

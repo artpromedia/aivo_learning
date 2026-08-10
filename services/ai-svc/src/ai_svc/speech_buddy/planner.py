@@ -26,6 +26,8 @@ import os
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from ai_svc.services.gateway_error import gateway_error_reason
+
 from .types import SKILL_TAGS, AgeBand, SkillTag, SpeechBuddyState
 
 logger = logging.getLogger("ai-svc.speech_buddy.planner")
@@ -264,9 +266,7 @@ class LLMBuddyPlanner:
                     ctx.session_id,
                     type(exc).__name__,
                 )
-                raise PlannerUnavailableError(
-                    f"gateway_error:{type(exc).__name__}"
-                ) from exc
+                raise PlannerUnavailableError(gateway_error_reason(exc)) from exc
             try:
                 planned = _parse_planned_turn(
                     str(completion.get("content") or "")

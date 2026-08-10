@@ -31,6 +31,10 @@ import {
   createTherapyGoalSchema,
   createTherapySessionSchema,
   createTeacherInsightSchema,
+  postGoalMeasurementSchema,
+  getGoalProgressSchema,
+  postRubricAssessmentSchema,
+  getRubricStateSchema,
 } from "./schemas.js";
 
 /**
@@ -392,7 +396,7 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
       isTarget?: boolean;
       occurredAt?: string;
     };
-  }>("/api/family/goals/:goalId/measurements", async (request, reply) => {
+  }>("/api/family/goals/:goalId/measurements", { schema: postGoalMeasurementSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
@@ -477,6 +481,7 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
    */
   app.get<{ Params: { learnerId: string } }>(
     "/api/family/goal-progress/:learnerId",
+    { schema: getGoalProgressSchema },
     async (request, reply) => {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
@@ -517,7 +522,7 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
       scaleLabels?: unknown;
       evidenceChannel?: string;
     };
-  }>("/api/family/rubric-assessments/:learnerId", async (request, reply) => {
+  }>("/api/family/rubric-assessments/:learnerId", { schema: postRubricAssessmentSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
 
@@ -601,6 +606,7 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
    */
   app.get<{ Params: { learnerId: string } }>(
     "/api/family/rubric-state/:learnerId",
+    { schema: getRubricStateSchema },
     async (request, reply) => {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;

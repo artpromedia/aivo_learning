@@ -90,7 +90,12 @@ def test_receipt_row_binds_output_to_routing_decision():
     )
     from sqlalchemy import create_engine, text
 
-    engine = create_engine(DB_URL.replace("postgresql://", "postgresql+psycopg2://", 1))
+    # Accept the legacy postgres:// scheme too (the CI job exports it);
+    # SQLAlchemy 2.x only loads the postgresql dialect names.
+    sa_url = DB_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
+    if sa_url.startswith("postgres://"):
+        sa_url = sa_url.replace("postgres://", "postgresql+psycopg2://", 1)
+    engine = create_engine(sa_url)
     with engine.begin() as conn:
         row = conn.execute(
             text(

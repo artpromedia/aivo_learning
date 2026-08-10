@@ -141,7 +141,10 @@ def test_gateway_error_falls_back(monkeypatch):
 
     result = _run(compose_parent_summary(_req()))
     assert result.summary is None
-    assert result.fallback_reason == "gateway_error:TimeoutError"
+    # The reason now carries the real message so an operator reads the
+    # cause, not just the class (the certify run lost its diagnosis to a
+    # bare "gateway_error:Exception").
+    assert result.fallback_reason == "gateway_error:TimeoutError:upstream slow"
 
 
 def test_length_bounds_are_enforced(monkeypatch):

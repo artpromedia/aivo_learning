@@ -15,6 +15,7 @@ import logging
 from pydantic import BaseModel, Field
 
 from ai_svc.agent.tiering import TokenEnvelope, call_max_tokens, tier_chain
+from ai_svc.services.gateway_error import gateway_error_reason
 
 logger = logging.getLogger("ai-svc.tutor-agent")
 
@@ -122,7 +123,7 @@ async def compose_parent_summary(req: ParentSummaryRequest) -> ParentSummaryResu
             )
         except Exception as exc:
             return ParentSummaryResult(
-                fallback_reason=f"gateway_error:{type(exc).__name__}", model=model_used
+                fallback_reason=gateway_error_reason(exc), model=model_used
             )
         model_used = str(completion.get("model") or "")
         summary = _extract_summary(str(completion.get("content") or ""))

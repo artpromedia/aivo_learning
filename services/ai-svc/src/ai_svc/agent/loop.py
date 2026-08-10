@@ -39,6 +39,7 @@ from ai_svc.agent.tiering import (
     tier_chain,
 )
 from ai_svc.prompts.versions import prompt_version
+from ai_svc.services.gateway_error import gateway_error_reason
 
 logger = logging.getLogger("ai-svc.tutor-agent")
 
@@ -191,7 +192,7 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                 req.session_id,
                 type(exc).__name__,
             )
-            return _fallback(req, f"gateway_error:{type(exc).__name__}", usage)
+            return _fallback(req, gateway_error_reason(exc), usage)
 
         usage = TurnUsage(
             prompt_tokens=usage.prompt_tokens + int(completion.get("prompt_tokens") or 0),
