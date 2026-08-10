@@ -26,6 +26,7 @@ from sqlalchemy import text
 
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import get_session
+from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
 
 router = APIRouter()
 
@@ -117,6 +118,13 @@ async def invoke(
             [f"runtime-unconfigured:{model_id}", f"deployment:{binding['deployment_id']}"],
         )
 
+    # GL-A8-4 / invariant 13: refuse a runtime URL that egresses to a hosted
+    # provider or off the allowlist — no inference call is even attempted.
+    try:
+        check_egress(runtime)
+    except EgressDenied as exc:
+        return _unavailable(model_id, [f"egress-policy-denied:{exc.reason}"])
+
     started = time.monotonic()
     try:
         async with httpx.AsyncClient(timeout=_runtime_timeout_seconds()) as client:
@@ -174,6 +182,10 @@ async def _call_runtime(model_id: str, body: dict) -> dict | None:
     if runtime is None:
         return None
     try:
+        check_egress(runtime)
+    except EgressDenied:
+        return None
+    try:
         async with httpx.AsyncClient(timeout=_runtime_timeout_seconds()) as client:
             resp = await client.post(f"{runtime.rstrip('/')}/invoke", json=body)
         if resp.status_code != 200:
@@ -214,7 +226,7 @@ async def shadow_invoke(
         shadow_runtime_key = "AIVO_MODEL_SHADOW_RUNTIME_" + model_id.upper().replace("-", "_") + "_URL"
         shadow_url = os.environ.get(shadow_runtime_key)
         shadow_output = None
-        if shadow_url:
+        if shadow_url and is_egress_allowed(shadow_url):
             try:
                 async with httpx.AsyncClient(timeout=_runtime_timeout_seconds()) as client:
                     sresp = await client.post(f"{shadow_url.rstrip('/')}/invoke", json=body)
