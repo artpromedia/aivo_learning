@@ -21,3 +21,4 @@ export * from "./envelopes.js";
 export * from "./codecs.js";
 export * from "./policy-registry.js";
 export * from "./privacy.js";
+export * from "./pins.js";

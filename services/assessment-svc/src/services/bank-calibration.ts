@@ -12,6 +12,7 @@
  * updated difficulties back into the authored bank is a deliberate,
  * reviewed second step (item-bank import flow), never automatic.
  */
+import { snapshotFingerprintsEqual } from "@aivo/aivo-intelligence-contracts";
 import { replayThetaTrajectory, type ItemResponse } from "@aivo/adaptive-baseline";
 import {
   calibrateDifficulties,
@@ -60,7 +61,7 @@ export function calibrationReportForSnapshot(
     if (!Array.isArray(administered) || administered.length === 0) continue;
     if (
       state.bankRef?.itemPoolSnapshotHash &&
-      state.bankRef.itemPoolSnapshotHash !== snapshot.itemPoolSnapshotHash
+      !snapshotFingerprintsEqual(state.bankRef.itemPoolSnapshotHash, snapshot.itemPoolSnapshotHash)
     ) {
       drifted += 1;
       continue;

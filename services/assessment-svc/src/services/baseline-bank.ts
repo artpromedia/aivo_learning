@@ -21,6 +21,7 @@
  *
  * Pure: depends only on the `@aivo/adaptive-baseline` *types*. No DB, no IO.
  */
+import { snapshotFingerprintsEqual } from "@aivo/aivo-intelligence-contracts";
 import type { BaselineItem, Modality, SupportPromptType } from "@aivo/adaptive-baseline";
 
 export interface RenderChoice {
@@ -135,7 +136,9 @@ export function computeSnapshotHash(items: ScoredBankItem[]): string {
     h ^= BigInt(ch.codePointAt(0) ?? 0);
     h = (h * prime) & mask;
   }
-  return h.toString(16).padStart(16, "0");
+  // Algorithm-marked form (GL-A5-5): a bare hex16 is indistinguishable from
+  // a truncated digest; the marker makes the FNV fingerprint self-describing.
+  return `fnv1a64-${h.toString(16).padStart(16, "0")}`;
 }
 
 export interface MakeSnapshotInput {
@@ -175,7 +178,9 @@ export function verifySnapshot(snapshot: BankSnapshot, ref: BankSnapshotRef): vo
     );
   }
   const fresh = computeSnapshotHash(snapshot.items);
-  if (fresh !== ref.itemPoolSnapshotHash) {
+  // Normalized comparison: sessions pinned before the marked form (bare
+  // hex16) still match their unchanged bank.
+  if (!snapshotFingerprintsEqual(fresh, ref.itemPoolSnapshotHash)) {
     throw new Error(
       `bank_snapshot_drift: ${ref.bankId}@${ref.bankVersion} hash ${ref.itemPoolSnapshotHash} != ${fresh}`,
     );
