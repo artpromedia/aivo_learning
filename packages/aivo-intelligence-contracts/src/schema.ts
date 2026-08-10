@@ -50,6 +50,7 @@ import {
 } from "./model-plane.js";
 import { TUTOR_CAPABILITY_KINDS } from "./tutor-capability-pack.js";
 import { API_ERROR_CODES, FALLBACK_KINDS } from "./envelopes.js";
+import { DATA_PURPOSES } from "./privacy.js";
 
 /* ----------------------------- Primitives ----------------------------- */
 
@@ -502,6 +503,23 @@ export const unavailableStateEnvelopeSchema = z
   })
   .strict();
 
+/* ------------------------------- Privacy ------------------------------- */
+
+export const dataPurposeSchema = z.enum(DATA_PURPOSES);
+
+export const purposeGrantSchema = z
+  .object({
+    purpose: dataPurposeSchema,
+    effectiveFrom: rfc3339,
+    effectiveUntil: rfc3339.optional(),
+    lawfulBasis: z.string().min(1).optional(),
+    jurisdiction: z.string().min(2).optional(),
+  })
+  .strict()
+  .refine((g) => g.effectiveUntil === undefined || g.effectiveUntil > g.effectiveFrom, {
+    message: "effectiveUntil must be after effectiveFrom",
+  });
+
 /* ------------------------------ Registry ------------------------------- */
 
 /**
@@ -528,6 +546,7 @@ export const CONTRACT_SCHEMAS = {
   ModelScorecardRef: modelScorecardRefSchema,
   ModelDeploymentBinding: modelDeploymentBindingSchema,
   TutorCapabilityPack: tutorCapabilityPackSchema,
+  PurposeGrant: purposeGrantSchema,
   ApiErrorEnvelope: apiErrorEnvelopeSchema,
   UnavailableStateEnvelope: unavailableStateEnvelopeSchema,
 } as const;

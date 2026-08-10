@@ -1,54 +1,76 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "451141cc",
+  "candidateSha": "pending-a3 (parent b333b0af; pinned by the follow-up docs commit)",
   "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
-    "contract-bootstrap:aivo-intelligence-contracts@1.0.0 (19 contracts, JSON Schemas, fixtures, 76 tests)",
-    "contract-bootstrap:grounding-amendment (pins/trends/statuses/subject-aliases match persisted reality)",
-    "brain-svc:next-action-teach-gate (adaptation only from approved|amended revisions)",
-    "learning-svc:a7-decision-persistence (adaptive_next_action_decisions + receipts + first contracts consumer)",
-    "learning-svc:a2-explainer-event-atomicity (single transaction, checked CAS, honest duplicates)",
-    "brain-svc:llm-gateway-hardening (upstream timeout + MODEL_PRIORITY parity gate with ai-svc)"
+    "contract-bootstrap:aivo-intelligence-contracts@1.0.0 → 1.1.0 (21 contracts incl. PurposeGrant, JSON Schemas, fixtures, 88 tests)",
+    "brain-svc:next-action-teach-gate + consolidation (drift sweep, dry-run-default backfill, canonical-writes flag with honest 410 retirement of the family-svc sync)",
+    "brain-svc:clone-pipeline stage events + evidence-driven rebuild (GL-A1-7/8)",
+    "learning-svc:a7-decision-persistence + decision→outcome closed loop (adaptive_policy_outcomes, mastery-gain reward from real evidence movement)",
+    "learning-svc:a2-explainer hardening (atomic CAS ledger, quota reservation ledger, freshness rewrite, serve receipts, erase coverage)",
+    "assessment-svc:a5-access-barriers (measurement-neutral, streak-transparent, separately tallied; migration 0198)",
+    "curriculum-svc:a4-authority (all 16 subjects from seed merge, aivo_global pack scope, curriculumVersion cv-<hash> producer + /version endpoint)",
+    "contracts:skill-state codecs (mastery wire + checkpoint round-trips) + POLICY_VERSION_REGISTRY with recommendation-svc parity",
+    "model-serving-svc:authenticated gateway + deployment-binding registry (invoke serves only active canary/production bindings; kill switch; honest unavailable envelopes)",
+    "events:versioned envelope v1 (correlation/causation ids, subjectFor, decision-plane event names)",
+    "privacy:a3 purposes + effective periods (six-purpose closed vocabulary, fail-closed consent-type map, consents.purpose/effective_from/effective_until, expiry enforced alongside revocation)",
+    "privacy:a3 keyed pseudonymization (@aivo/security HMAC keyring, research export emits stable tenant-scoped p<v>_<hex16> ids, fail-closed 503 without a keyring)"
   ],
   "changedPaths": [
     "packages/aivo-intelligence-contracts/**",
-    "packages/db/src/schema/adaptive.ts",
-    "packages/db/drizzle/0197_adaptive_next_action_decisions.sql",
-    "packages/db/drizzle/down/0197_adaptive_next_action_decisions.down.sql",
-    "packages/db/drizzle/meta/_journal.json",
-    "services/brain-svc/src/brain_svc/routes/brain.py",
-    "services/brain-svc/tests/test_next_action_approved_gate.py",
-    "services/learning-svc/src/services/skill-sequencer.ts",
-    "services/learning-svc/src/services/adaptive-lesson-planner.ts",
-    "services/learning-svc/src/services/lesson-explainer.ts",
-    "services/learning-svc/src/routes/lesson-shell.ts",
-    "services/learning-svc/tests/next-action-decision.test.ts",
-    "services/learning-svc/tests/explainer-event-atomicity.test.ts",
-    "services/learning-svc/package.json",
-    "docs/aivo-intelligence-engine/**",
-    "pnpm-lock.yaml"
+    "packages/events/**",
+    "packages/security/**",
+    "packages/adaptive-baseline/**",
+    "packages/skill-graphs/**",
+    "packages/db/src/schema/{adaptive,data-governance}.ts",
+    "packages/db/drizzle/0197..0202 (+ reviewed downs + _journal.json)",
+    "services/brain-svc/**",
+    "services/learning-svc/**",
+    "services/assessment-svc/**",
+    "services/curriculum-svc/**",
+    "services/family-svc/** (brain-approval retirement path)",
+    "services/recommendation-svc/** (policy-registry parity)",
+    "services/data-governance-svc/**",
+    "services/research-svc/** (pseudonymized export)",
+    "services/model-serving-svc/** (new service)",
+    ".github/workflows/ci.yml (python matrix + model-serving-svc)",
+    "docs/aivo-intelligence-engine/**"
   ],
   "migrations": [
-    "0197_adaptive_next_action_decisions (up + reviewed down; db:check:down green; additive CREATE TABLE + 2 indexes, no data movement)"
+    "0197_adaptive_next_action_decisions (additive; reviewed down)",
+    "0198_access_barrier_events (additive; reviewed down)",
+    "0199_lesson_explainer_quota_and_receipts (additive; reviewed down)",
+    "0200_adaptive_policy_outcomes (additive; reviewed down)",
+    "0201_model_deployment_bindings (additive; reviewed down)",
+    "0202_consent_purposes (additive ALTER on consents; reviewed down; mirrored as data-governance-svc chain 0003)"
   ],
   "apiOrContractChanges": [
-    "NEW @aivo/aivo-intelligence-contracts@1.0.0 \u2014 see CONTRACT_FREEZE_V1.md",
-    "brain-svc GET /{learner}/next-action now selects only approval_status IN (approved, amended); learners without an approved revision receive the cold-start suggestion (previously: mastery-derived output from unapproved revisions)",
-    "learning-svc POST /lesson-shell/:id/explainer-event response gains additive ledgerAdvanced boolean; playback is now always durable state (previously could be an uncommitted optimistic value)",
-    "learning-svc persistAdaptiveLessonPlan returns {planPersisted, decisionId} receipt (was void)"
+    "@aivo/aivo-intelligence-contracts 1.1.0 — additive: ./codecs, POLICY_VERSION_REGISTRY, ./privacy (DATA_PURPOSES, CONSENT_TYPE_PURPOSES, PurposeGrant + schema/fixture/JSON-Schema)",
+    "brain-svc GET /{learner}/next-action selects only approved|amended revisions (cold-start otherwise)",
+    "family-svc brain-approval sync answers 410 naming the canonical writer when AIVO_BRAIN_CANONICAL_WRITES is on",
+    "data-governance-svc consent API accepts optional purpose/effectiveFrom/effectiveUntil (400 on unknown purpose); current() enforces expiry in addition to revocation",
+    "research-svc GET /api/research/export/anonymized: participantId is now a keyed tenant-scoped pseudonym p<v>_<hex16> (was positional P####); district-admin exports are tenant-scoped; 503 unavailable envelope when the pseudonym keyring is unconfigured",
+    "model-serving-svc (new): GET/POST /internal/deployments, POST /v1/{model_id}/invoke (serves only from the active binding; kill switch)",
+    "learning-svc lesson completion emits adaptive_policy_outcomes rows linked to the applied decision"
   ],
   "tests": [
-    "packages/aivo-intelligence-contracts: 76 vitest tests + tsc + schemas:check green",
-    "services/brain-svc: 325 pytest green (incl. 3 new next-action regression tests)",
-    "services/learning-svc: sequencer 6/6, decision 6/6, explainer-atomicity 4/4, grade-target 9/9 green locally; DB-gated suites (lesson-shell, adaptive-routes, lesson-explainer) require Postgres and run in CI",
-    "packages/db: db:check:down green (214/214 down files)"
+    "packages/aivo-intelligence-contracts: 88 vitest + schemas:check green",
+    "packages/events: 25 envelope tests green",
+    "packages/security: 128 node-test green (13 new pseudonym)",
+    "services/assessment-svc: 381/381 green, zero skips (real Postgres, banks v1+v2)",
+    "services/learning-svc: 200/200 green incl. golden path decision→outcome, zero skips",
+    "services/brain-svc: 342 pytest green; curriculum-svc 119; recommendation-svc 112/112; family-svc 174 (3 clamd tests are environment-blocked: proxy 403s database.clamav.net)",
+    "services/data-governance-svc: 82 vitest + 14 node green, zero skips",
+    "services/research-svc: 10/10 green incl. 4 DB-backed pseudonym-export tests",
+    "services/model-serving-svc: 18 pytest + ruff + mypy green",
+    "packages/db: db:check:down green"
   ],
   "knownIntegrationNeeds": [
-    "Codex lane must cherry-pick the contract bootstrap commits (ec0efa46 + 19ba2732) before contract-dependent work",
-    "apps/web: retire web-local Brain writes + approvalSync (GL-A1-5) and decide the per-student LoRA conflict with invariant 14 (GL-A8-3) \u2014 recorded in claude-to-codex-impact.md",
-    "curriculumVersion pin has no producer until Workstream A4 lands (GL-A4-1): decision rows carry NULL there truthfully",
-    "DB-gated learning-svc suites must run in CI against migration 0197 before merge to the integration branch"
+    "Codex lane must cherry-pick the contract bootstrap + 1.1.0 commits before contract-dependent work",
+    "apps/web: retire web-local Brain writes + approvalSync (GL-A1-5); per-student LoRA vs invariant 14 (GL-A8-3); web EVENTS registry copy should re-export @aivo/events (GL-X-1 web side) — all recorded in claude-to-codex-impact.md",
+    "platform-admin/researcher surfaces consuming the anonymized export must expect p<v>_<hex16> participant ids and handle the 503 unavailable envelope",
+    "production must configure AIVO_PSEUDONYM_KEY_V1 (secret) before the research export is served"
   ],
-  "releaseRecommendation": "HOLD \u2014 bootstrap + audit + first invariant closures complete and green; Workstreams A1 (dual-write), A3, A4, A5 remainder, A6 remainder, A7 remainder, A8, A9 remain open per docs/aivo-intelligence-engine/core/GAP_LEDGER.md"
+  "releaseRecommendation": "HOLD — A0/A1(core)/A2/A4(core)/A5-1/A6-1(TS)/A7-1/3/4/A8-1/GL-X envelope/A3-1/2/5 closed and green; remaining open rows per docs/aivo-intelligence-engine/core/GAP_LEDGER.md (A3-3/4/6/7, A4-3..6, A5-2..6, A6-2..7, A7-2/5/6, A8-2/4/6/7, A9-1..3, handoffs A1-5/A8-3)"
 }

@@ -127,6 +127,25 @@ export const exportAnonymizedSchema = {
     },
     401: errorResponse,
     403: errorResponse,
+    // Honest unavailable envelope when the pseudonym keyring is not
+    // configured — the export fails closed rather than emitting unkeyed ids.
+    503: {
+      type: "object",
+      required: ["unavailable"],
+      additionalProperties: true,
+      properties: {
+        unavailable: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            state: { type: "string" },
+            capabilityId: { type: "string" },
+            reasonCodes: { type: "array", items: { type: "string" } },
+            fallback: { type: "string" },
+          },
+        },
+      },
+    },
   },
 } as const;
 

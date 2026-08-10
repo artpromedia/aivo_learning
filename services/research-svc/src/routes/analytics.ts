@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { learners, tutorSessions, brainStates, xpEvents } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, keyringFromEnv, pseudonymFor } from "@aivo/security";
 import { count, sql, eq } from "drizzle-orm";
 import {
   listCohortsSchema,
@@ -80,20 +80,49 @@ export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
     "/api/research/export/anonymized",
     { schema: exportAnonymizedSchema, preHandler: requireResearchAccess },
     async (request, reply) => {
-      const { format = "json" } = request.query as any;
-      const allLearners = await db
+      // Pseudonymization is keyed (GL-A3-5). No keyring ⇒ no export — never
+      // fall back to positional or unkeyed identifiers.
+      const keyring = keyringFromEnv();
+      if (!keyring) {
+        return reply.status(503).send({
+          unavailable: {
+            state: "unavailable",
+            capabilityId: "research-svc.export-anonymized",
+            reasonCodes: ["pseudonym-keyring-not-configured"],
+            fallback: "none",
+          },
+        });
+      }
+
+      // Tenant scoping: only PLATFORM_ADMIN exports across tenants; a
+      // district admin's export is limited to their own tenant.
+      const user = (request as any).user as { role?: string; tenantId?: string };
+      const scopedToTenant = user.role !== "PLATFORM_ADMIN" ? user.tenantId : undefined;
+      if (user.role !== "PLATFORM_ADMIN" && !scopedToTenant) {
+        return reply.status(403).send({ error: "Research export requires a tenant scope" });
+      }
+
+      const baseQuery = db
         .select({
           id: learners.id,
+          tenantId: learners.tenantId,
           functioningLevel: learners.functioningLevel,
           createdAt: learners.createdAt,
         })
         .from(learners);
+      const rows = scopedToTenant
+        ? await baseQuery.where(eq(learners.tenantId, scopedToTenant))
+        : await baseQuery;
 
-      const anonymized = allLearners.map((l: any, i: number) => ({
-        participantId: "P" + String(i + 1).padStart(4, "0"),
-        functioningLevel: l.functioningLevel || "STANDARD",
-        enrolledAt: l.createdAt,
-      }));
+      // Stable keyed pseudonyms, tenant-scoped so two tenants' exports can
+      // never be joined; sorted so row order stops mirroring insertion order.
+      const anonymized = rows
+        .map((l: any) => ({
+          participantId: pseudonymFor(l.id, `research-export:${l.tenantId}`, keyring),
+          functioningLevel: l.functioningLevel || "STANDARD",
+          enrolledAt: l.createdAt,
+        }))
+        .sort((a: any, b: any) => a.participantId.localeCompare(b.participantId));
 
       reply.header("Content-Type", "application/json");
       reply.header("Content-Disposition", "attachment; filename=aivo-research-export.json");

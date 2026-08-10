@@ -86,3 +86,32 @@ commits together. Changes:
 - Branch note: the core lane develops on `claude/prompt-implementation-q7mqt1`
   (this session's designated branch), which serves as the charter's
   `claude/aivo-core-intelligence-plane`.
+
+## 2026-08-10 — A3 privacy batch + shared event envelope
+
+- **Anonymized research export changed shape** (research-svc
+  `GET /api/research/export/anonymized`): `participantId` is now a keyed,
+  tenant-scoped, stable pseudonym `p<keyVersion>_<hex16>` (was positional
+  `P0001`…). Any researcher/platform-admin surface rendering the export
+  should treat the id as opaque and stable across exports under the same key
+  version. District-admin exports are now scoped to the admin's tenant. When
+  the pseudonym keyring (`AIVO_PSEUDONYM_KEY_V<N>` secrets) is not
+  configured the route answers a **503 `UnavailableStateEnvelope`**
+  (`reasonCodes: ["pseudonym-keyring-not-configured"]`) instead of emitting
+  unkeyed ids — surfaces should render the truthful unavailable state.
+- **Consent API is purpose-aware** (data-governance-svc): consent writes
+  accept optional `purpose` (closed six-value vocabulary from
+  `@aivo/aivo-intelligence-contracts/privacy`), `effectiveFrom`,
+  `effectiveUntil`. Unknown purposes are rejected with 400. `current()`
+  consent reads now enforce the effective period **in addition to**
+  revocation. The web BFF's forwarded consent types map to purposes via
+  `CONSENT_TYPE_PURPOSES` (unknown types authorize nothing — fail closed);
+  if the product plane adds consent types, extend the contracts map first.
+- **Shared event envelope exists** (`@aivo/events` `./envelope`):
+  `ENVELOPE_VERSION=1`, correlation/causation ids, `subjectFor(type)` as the
+  one JetStream subject rule, plus decision-plane event names
+  (`learning.next_action.decided`, `learning.policy_outcome.recorded`, …).
+  **Action for Codex:** `apps/web`'s local EVENTS registry copy has unequal
+  membership with `packages/events`; when convenient, re-export from
+  `@aivo/events` instead of maintaining the divergent copy (GL-X-1 web
+  side). New web-side producers should emit the versioned envelope.

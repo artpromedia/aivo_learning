@@ -49,17 +49,30 @@ export function registerConsentRoutes(app: FastifyInstance): void {
     if (!isUuid(body.subjectId)) {
       return reply.code(400).send({ error: "subjectId must be a UUID" });
     }
-    const rec = await recordConsent({
-      tenantId: body.tenantId ?? actor.tenantId,
-      subjectId: body.subjectId,
-      subjectType: body.subjectType,
-      consentType: body.consentType,
-      granted: body.granted,
-      actorId: body.actorId ?? actor.actorId,
-      actorRole: body.actorRole ?? actor.actorRole,
-      method: body.method,
-      policyVersion: body.policyVersion,
-    });
+    let rec;
+    try {
+      rec = await recordConsent({
+        tenantId: body.tenantId ?? actor.tenantId,
+        subjectId: body.subjectId,
+        subjectType: body.subjectType,
+        consentType: body.consentType,
+        granted: body.granted,
+        actorId: body.actorId ?? actor.actorId,
+        actorRole: body.actorRole ?? actor.actorRole,
+        method: body.method,
+        policyVersion: body.policyVersion,
+        // GL-A3-1/2: machine-enforced purpose + effective period.
+        purpose: body.purpose,
+        effectiveFrom: body.effectiveFrom,
+        effectiveUntil: body.effectiveUntil,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (message.startsWith("unknown consent purpose") || message.startsWith("effectiveUntil")) {
+        return reply.code(400).send({ error: message });
+      }
+      throw err;
+    }
     void emitAuditEvent({
       actorId: rec.actorId ?? undefined,
       actorRole: rec.actorRole ?? "system",

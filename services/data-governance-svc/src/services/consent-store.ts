@@ -29,6 +29,45 @@ import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { consents } from "@aivo/db";
 
+/**
+ * GL-A3-1 — the charter's six machine-enforced purposes. Twin literal of
+ * DATA_PURPOSES in @aivo/aivo-intelligence-contracts (parity-tested against
+ * the frozen PurposeGrant JSON Schema artifact).
+ */
+export const DATA_PURPOSES = [
+  "runtime-personalization",
+  "tenant-service-improvement",
+  "cross-tenant-model-training",
+  "research",
+  "safety-incident-review",
+  "legal-hold",
+] as const;
+export type DataPurpose = (typeof DATA_PURPOSES)[number];
+
+/** Known consent types → the purposes they authorize (fail closed). */
+export const CONSENT_TYPE_PURPOSES: Readonly<Record<string, readonly DataPurpose[]>> = {
+  child_data_collection: ["runtime-personalization"],
+  ai_personalization: ["runtime-personalization"],
+  service_improvement: ["tenant-service-improvement"],
+  model_training: ["cross-tenant-model-training"],
+  research_participation: ["research"],
+} as const;
+
+export function isDataPurpose(value: string): value is DataPurpose {
+  return (DATA_PURPOSES as readonly string[]).includes(value);
+}
+
+/** A grant is temporally active at `at`: not-yet-effective or expired
+ *  grants authorize NOTHING (expiry is not revocation — both gates apply). */
+export function isEffectiveAt(
+  rec: Pick<ConsentRecord, "effectiveFrom" | "effectiveUntil">,
+  at: Date = new Date(),
+): boolean {
+  if (rec.effectiveFrom && at < new Date(rec.effectiveFrom)) return false;
+  if (rec.effectiveUntil && at >= new Date(rec.effectiveUntil)) return false;
+  return true;
+}
+
 export interface ConsentRecord {
   id: string;
   tenantId: string | null;
@@ -40,6 +79,11 @@ export interface ConsentRecord {
   actorRole: string | null;
   method: string | null;
   policyVersion: string | null;
+  /** GL-A3-1: one of DATA_PURPOSES; null on legacy rows (derived at read). */
+  purpose: string | null;
+  /** GL-A3-2: effective period (RFC3339); null = open-ended. */
+  effectiveFrom: string | null;
+  effectiveUntil: string | null;
   revokedAt: string | null;
   createdAt: string;
 }
@@ -54,6 +98,9 @@ export interface RecordConsentInput {
   actorRole?: string | null;
   method?: string | null;
   policyVersion?: string | null;
+  purpose?: string | null;
+  effectiveFrom?: string | null;
+  effectiveUntil?: string | null;
 }
 
 export interface RevokeConsentInput {
@@ -84,6 +131,19 @@ const uuidOrNull = (v: string | null | undefined): string | null => (isUuid(v) ?
 
 // ── in-memory implementation (tests / dbless local dev only) ────────────────
 
+function assertValidPurpose(input: RecordConsentInput): void {
+  if (input.purpose != null && !isDataPurpose(input.purpose)) {
+    throw new Error(`unknown consent purpose: ${input.purpose}`);
+  }
+  if (
+    input.effectiveFrom &&
+    input.effectiveUntil &&
+    input.effectiveUntil <= input.effectiveFrom
+  ) {
+    throw new Error("effectiveUntil must be after effectiveFrom");
+  }
+}
+
 export class InMemoryConsentStore implements ConsentStore {
   private ledger: ConsentRecord[] = [];
 
@@ -92,6 +152,7 @@ export class InMemoryConsentStore implements ConsentStore {
   }
 
   async record(input: RecordConsentInput): Promise<ConsentRecord> {
+    assertValidPurpose(input);
     if (!input.granted) {
       const revoked = await this.revoke({
         subjectId: input.subjectId,
@@ -111,6 +172,9 @@ export class InMemoryConsentStore implements ConsentStore {
       existing.actorRole = input.actorRole ?? existing.actorRole;
       existing.method = input.method ?? existing.method;
       existing.policyVersion = input.policyVersion ?? existing.policyVersion;
+      existing.purpose = input.purpose ?? existing.purpose;
+      existing.effectiveFrom = input.effectiveFrom ?? existing.effectiveFrom;
+      existing.effectiveUntil = input.effectiveUntil ?? existing.effectiveUntil;
       return { ...existing };
     }
     const rec: ConsentRecord = {
@@ -124,6 +188,9 @@ export class InMemoryConsentStore implements ConsentStore {
       actorRole: input.actorRole ?? null,
       method: input.method ?? null,
       policyVersion: input.policyVersion ?? null,
+      purpose: input.purpose ?? null,
+      effectiveFrom: input.effectiveFrom ?? null,
+      effectiveUntil: input.effectiveUntil ?? null,
       revokedAt: input.granted ? null : now,
       createdAt: now,
     };
@@ -154,6 +221,9 @@ export class InMemoryConsentStore implements ConsentStore {
       actorRole: input.actorRole ?? null,
       method: "revocation",
       policyVersion: null,
+      purpose: null,
+      effectiveFrom: null,
+      effectiveUntil: null,
       revokedAt: now,
       createdAt: now,
     };
@@ -181,7 +251,8 @@ export class InMemoryConsentStore implements ConsentStore {
       if (!prev || c.createdAt >= prev.createdAt) latest.set(c.consentType, c);
     }
     const out: Record<string, boolean> = {};
-    for (const [type, rec] of latest) out[type] = rec.granted;
+    // GL-A3-2: an expired or not-yet-effective grant authorizes nothing.
+    for (const [type, rec] of latest) out[type] = rec.granted && isEffectiveAt(rec);
     return out;
   }
 
@@ -211,6 +282,9 @@ function rowToRecord(row: ConsentRow): ConsentRecord {
     actorRole: row.actorRole ?? null,
     method: row.method ?? null,
     policyVersion: row.policyVersion ?? null,
+    purpose: row.purpose ?? null,
+    effectiveFrom: row.effectiveFrom ? row.effectiveFrom.toISOString() : null,
+    effectiveUntil: row.effectiveUntil ? row.effectiveUntil.toISOString() : null,
     revokedAt: row.revokedAt ? row.revokedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
   };
@@ -222,6 +296,7 @@ export class PostgresConsentStore implements ConsentStore {
   constructor(private readonly db: any) {}
 
   async record(input: RecordConsentInput): Promise<ConsentRecord> {
+    assertValidPurpose(input);
     if (!isUuid(input.subjectId)) {
       throw new Error("consent subjectId must be a UUID");
     }
@@ -259,6 +334,9 @@ export class PostgresConsentStore implements ConsentStore {
           actorRole: input.actorRole ?? latest.actorRole,
           method: input.method ?? latest.method,
           policyVersion: input.policyVersion ?? latest.policyVersion,
+          purpose: input.purpose ?? latest.purpose,
+          effectiveFrom: input.effectiveFrom ? new Date(input.effectiveFrom) : latest.effectiveFrom,
+          effectiveUntil: input.effectiveUntil ? new Date(input.effectiveUntil) : latest.effectiveUntil,
         })
         .where(eq(consents.id, latest.id))
         .returning();
@@ -276,6 +354,9 @@ export class PostgresConsentStore implements ConsentStore {
         actorRole: input.actorRole ?? null,
         method: input.method ?? null,
         policyVersion: input.policyVersion ?? null,
+        purpose: input.purpose ?? null,
+        effectiveFrom: input.effectiveFrom ? new Date(input.effectiveFrom) : null,
+        effectiveUntil: input.effectiveUntil ? new Date(input.effectiveUntil) : null,
         revokedAt: null,
       })
       .returning();
@@ -347,7 +428,10 @@ export class PostgresConsentStore implements ConsentStore {
       .orderBy(desc(consents.createdAt));
     const out: Record<string, boolean> = {};
     for (const row of rows) {
-      if (!(row.consentType in out)) out[row.consentType] = row.granted;
+      if (!(row.consentType in out)) {
+        // GL-A3-2: expiry gates activity exactly like the in-memory store.
+        out[row.consentType] = row.granted && isEffectiveAt(rowToRecord(row));
+      }
     }
     return out;
   }

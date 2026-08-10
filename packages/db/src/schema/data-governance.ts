@@ -171,6 +171,13 @@ export const consents = pgTable(
     actorRole: varchar("actor_role", { length: 40 }),
     method: varchar("method", { length: 40 }),
     policyVersion: varchar("policy_version", { length: 40 }),
+    /** GL-A3-1: one of the six DATA_PURPOSES (contracts package). NULL on
+     * legacy rows = derived from consentType at read time (fail closed for
+     * unknown types). */
+    purpose: varchar("purpose", { length: 40 }),
+    /** GL-A3-2: effective period. Expiry is not revocation — both gates apply. */
+    effectiveFrom: timestamp("effective_from"),
+    effectiveUntil: timestamp("effective_until"),
     revokedAt: timestamp("revoked_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

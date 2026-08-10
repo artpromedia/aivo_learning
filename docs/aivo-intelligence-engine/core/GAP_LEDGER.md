@@ -47,11 +47,11 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A3-1 | No purpose-based governance: consentType is unconstrained varchar(80); only enumerated vocabulary is 2 forwarded types in the web BFF | open |
-| GL-A3-2 | No effective periods / lawful basis / jurisdiction on any consent shape | open |
+| GL-A3-1 | No purpose-based governance: consentType is unconstrained varchar(80); only enumerated vocabulary is 2 forwarded types in the web BFF | closed@pending-a3 — contracts `./privacy`: the charter's six DATA_PURPOSES (closed vocabulary) + CONSENT_TYPE_PURPOSES map (unknown types authorize NOTHING — fail closed) + `PurposeGrant` schema/fixture/JSON-Schema artifact; data-governance-svc twin literals with artifact-parity test; consents.purpose column (migration 0202 + service chain 0003, reviewed downs); route 400s unknown purposes |
+| GL-A3-2 | No effective periods / lawful basis / jurisdiction on any consent shape | closed@pending-a3 — consents.effective_from/effective_until (migration 0202); `PurposeGrant.effectiveFrom/effectiveUntil/lawfulBasis/jurisdiction` with `isPurposeActive` gate; both consent stores enforce expiry in `current()` alongside revocation (expiry is NOT revocation — both gates apply); Postgres expiry test |
 | GL-A3-3 | Three divergent consent stores (governance consents, users consent_records, speech_buddy_consents) unreconciled | open |
 | GL-A3-4 | Audit receipts unsigned (sha256 chain only, no signer identity); DSAR erasure receipt is an unsigned jsonb blob | open |
-| GL-A3-5 | No pseudonymization primitive (research export uses positional P-numbers, unstable and tenant-unscoped) | open |
+| GL-A3-5 | No pseudonymization primitive (research export uses positional P-numbers, unstable and tenant-unscoped) | closed@pending-a3 — `@aivo/security` keyed pseudonyms: HMAC-SHA256 over NUL-separated (scope, subject), versioned rotatable keyring (AIVO_PSEUDONYM_KEY_V<N>), `p<v>_<hex16>` form, fail-closed (no key ⇒ error, never unkeyed ids); research-svc export adopts it — stable tenant-scoped participant ids, rows sorted (row order no longer mirrors insertion), district-admin exports tenant-scoped, 503 unavailable envelope when the keyring is absent; 13 unit + 4 DB-backed integration tests |
 | GL-A3-6 | Legal hold modeled twice, incompletely; no legal-hold entity | open |
 | GL-A3-7 | No membership-inference / inversion / memorization / poisoning test harness | open |
 
@@ -82,7 +82,7 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A6-1 | Skill-state shape defined 4× with no cross-check | closed@pending-a67 (TS side) — contracts ./codecs: mastery-svc wire JSON and checkpoint-compact codecs to/from the canonical shape (subject canonicalization, honest-absence for fields a form does not carry, never-invented trends), schema-validated round-trip tests; Python-side parity remains follow-up |
+| GL-A6-1 | Skill-state shape defined 4× with no cross-check | closed@fc4ca21c (TS side) — contracts ./codecs: mastery-svc wire JSON and checkpoint-compact codecs to/from the canonical shape (subject canonicalization, honest-absence for fields a form does not carry, never-invented trends), schema-validated round-trip tests; Python-side parity remains follow-up |
 | GL-A6-2 | No goal-progress state for speech/SEL/EF/life/PE beyond generic BKT p (contract exists; no producer) | open |
 | GL-A6-3 | No multidimensional rubric state anywhere | open |
 | GL-A6-4 | learner_skill_mastery has no evidence-age column; staleness approximated per-run; SubjectRollup fields mostly never populated | open |
@@ -95,8 +95,8 @@ missing by older documents).
 | id | Verified gap | Status |
 |---|---|---|
 | GL-A7-2 | recommendation-svc candidates are boolean rule matches with count-proxy confidence; no calibrated scores, no ranking | open |
-| GL-A7-3 | No closed loop from applied decision to measured outcome | closed@pending-a67 — adaptive_policy_outcomes (migration 0200 + reviewed down): every session completion joins its applied decision to an evidence-derived outcome (mastery-gain reward from real movement, closed vocabulary — banned proxies unrepresentable); golden-path proves decision→outcome linkage end-to-end |
-| GL-A7-4 | policyVersion ungoverned | closed@pending-a67 — POLICY_VERSION_REGISTRY in the contracts package (owner + decision kind per id, additive-only with retirement flags); recommendation-svc parity test pins its three literals; unregistered ids are a contract violation |
+| GL-A7-3 | No closed loop from applied decision to measured outcome | closed@fc4ca21c — adaptive_policy_outcomes (migration 0200 + reviewed down): every session completion joins its applied decision to an evidence-derived outcome (mastery-gain reward from real movement, closed vocabulary — banned proxies unrepresentable); golden-path proves decision→outcome linkage end-to-end |
+| GL-A7-4 | policyVersion ungoverned | closed@fc4ca21c — POLICY_VERSION_REGISTRY in the contracts package (owner + decision kind per id, additive-only with retirement flags); recommendation-svc parity test pins its three literals; unregistered ids are a contract violation |
 | GL-A7-5 | No learned ranker (shadow-first) — deterministic floor only, which is the charter's production floor; shadow ranker not started | open |
 | GL-A7-6 | recommendation-svc has zero runtime validation and no shared-contract consumption | open |
 
@@ -124,7 +124,7 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-X-1 | No event-envelope schema version anywhere; three divergent envelopes with live field drift; EVENTS registry duplicated (packages/events vs web) with unequal membership | open |
-| GL-X-2 | Services mirror event payloads by hand instead of depending on @aivo/events at runtime; JetStream subject helper not exported | open |
-| GL-X-3 | No decision-plane event names (next-best-action, policy outcome, capability pack, deployment binding) | open |
-| GL-X-4 | correlationId/causationId not carried by the shared envelope | open |
+| GL-X-1 | No event-envelope schema version anywhere; three divergent envelopes with live field drift; EVENTS registry duplicated (packages/events vs web) with unequal membership | closed@pending-a3 (core side) — `@aivo/events` `./envelope`: `ENVELOPE_VERSION=1`, `AivoEventEnvelope`, structural guard + issue-list validator, `makeEnvelope` (throws on invalid); existing envelopes stay valid producers during migration; the web-side registry copy is Codex-owned — reconciliation recorded in claude-to-codex-impact.md |
+| GL-X-2 | Services mirror event payloads by hand instead of depending on @aivo/events at runtime; JetStream subject helper not exported | open (partial) — `subjectFor(type)` now exported as the ONE subject rule; runtime adoption across services remains |
+| GL-X-3 | No decision-plane event names (next-best-action, policy outcome, capability pack, deployment binding) | closed@pending-a3 — EVENTS gains NEXT_ACTION_DECIDED, POLICY_OUTCOME_RECORDED, ACCESS_BARRIER_RECORDED, BRAIN_REBUILT_NEW_EVIDENCE, MODEL_DEPLOYMENT_ACTIVATED, TUTOR_CAPABILITY_PACK_PUBLISHED, CURRICULUM_VERSION_PUBLISHED (25 envelope tests) |
+| GL-X-4 | correlationId/causationId not carried by the shared envelope | closed@pending-a3 — envelope carries correlationId + causationId (outbox rows already stored causation; the TS envelope now does too) |

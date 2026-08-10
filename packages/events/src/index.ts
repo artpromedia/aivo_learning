@@ -1,3 +1,4 @@
+export * from "./envelope.js";
 export * from "./learning-events.js";
 export * from "./problem-session-events.js";
 export * from "./scratch-pad-events.js";
@@ -100,6 +101,15 @@ export const EVENTS = {
   LEARNER_INSTRUCTIONAL_QUEUE_REBUILT: "learner.instructional_queue.rebuilt",
   INTEGRATION_REAUTH_REQUIRED: "integration.reauth_required",
   INTEGRATION_SYNC_DEGRADED: "integration.sync_degraded",
+  // Decision-plane events (GL-X-3 — the adaptive intelligence engine's own
+  // vocabulary; producers land as the corresponding workstreams wire them).
+  NEXT_ACTION_DECIDED: "learning.next_action.decided",
+  POLICY_OUTCOME_RECORDED: "learning.policy_outcome.recorded",
+  ACCESS_BARRIER_RECORDED: "assessment.access_barrier.recorded",
+  BRAIN_REBUILT_NEW_EVIDENCE: "brain.rebuilt.new_evidence",
+  MODEL_DEPLOYMENT_ACTIVATED: "model.deployment.activated",
+  TUTOR_CAPABILITY_PACK_PUBLISHED: "tutor.capability_pack.published",
+  CURRICULUM_VERSION_PUBLISHED: "curriculum.version.published",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];

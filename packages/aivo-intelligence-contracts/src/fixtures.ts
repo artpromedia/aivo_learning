@@ -40,6 +40,7 @@ import type {
   ObservedStateCheckpointRef,
   VersionPins,
 } from "./refs.js";
+import type { PurposeGrant } from "./privacy.js";
 import { CONTRACT_VERSION } from "./version.js";
 
 export const versionPinsFixture: VersionPins = {
@@ -333,6 +334,14 @@ export const tutorCapabilityPackFixture: TutorCapabilityPack = {
   publishedAt: "2026-07-14T09:05:00Z",
 };
 
+export const purposeGrantFixture: PurposeGrant = {
+  purpose: "runtime-personalization",
+  effectiveFrom: "2026-07-01T00:00:00Z",
+  effectiveUntil: "2027-07-01T00:00:00Z",
+  lawfulBasis: "consent",
+  jurisdiction: "US",
+};
+
 export const apiErrorEnvelopeFixture: ApiErrorEnvelope = {
   error: {
     code: "version-conflict",
@@ -373,6 +382,7 @@ export const CONTRACT_FIXTURES = {
   ModelScorecardRef: modelScorecardRefFixture,
   ModelDeploymentBinding: modelDeploymentBindingFixture,
   TutorCapabilityPack: tutorCapabilityPackFixture,
+  PurposeGrant: purposeGrantFixture,
   ApiErrorEnvelope: apiErrorEnvelopeFixture,
   UnavailableStateEnvelope: unavailableStateEnvelopeFixture,
 } as const;
