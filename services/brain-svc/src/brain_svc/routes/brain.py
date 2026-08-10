@@ -498,7 +498,8 @@ async def consolidation_backfill(
     from brain_svc.services.consolidation import execute_backfill, plan_backfill
 
     dry_run = body.get("dryRun", True) is not False
-    limit = body.get("limit") if isinstance(body.get("limit"), int) else 200
+    raw_limit = body.get("limit")
+    limit = raw_limit if isinstance(raw_limit, int) else 200
     actions = plan_backfill(db, limit=limit)
     return execute_backfill(db, actions, dry_run=dry_run)
 

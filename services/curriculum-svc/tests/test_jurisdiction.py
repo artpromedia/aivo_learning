@@ -196,7 +196,7 @@ def test_route_resolve_ng_lagos_200():
 def test_route_resolve_known_but_unseeded_country_404():
     r = client.get(_RESOLVE, params={"country": "AU"}, headers=DEV)
     assert r.status_code == 404
-    assert "AU" in r.json()["detail"]
+    assert "AU" in r.json()["error"]["message"]
 
 
 def test_route_resolve_unknown_country_404():

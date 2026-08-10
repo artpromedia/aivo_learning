@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from ._observability import add_observability
 from .certification.verify import verify_agentic_boot
+from .error_envelopes import install_error_envelope_handlers
 from .routes.baseline_images import router as baseline_images_router
 from .routes.baseline_presentation import router as baseline_presentation_router
 from .routes.budget_admin import router as budget_admin_router
@@ -26,6 +27,9 @@ app = FastAPI(
 
 # Structured request logging + /metrics for Prometheus scrape (Supp A).
 add_observability(app, "ai-svc")
+
+# Ad-hoc error paths answer the frozen ApiErrorEnvelope contract (GL-A9-3).
+install_error_envelope_handlers(app)
 
 
 def _parse_cors_origins() -> list[str]:

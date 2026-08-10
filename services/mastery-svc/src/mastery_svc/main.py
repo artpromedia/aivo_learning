@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from mastery_svc._observability import add_observability
+from mastery_svc.error_envelopes import install_error_envelope_handlers
 from mastery_svc.models import tables  # noqa: F401 — registers ORM models on Base.metadata
 from mastery_svc.models.database import Base, engine
 from mastery_svc.routes import health, mastery
@@ -38,6 +39,9 @@ app = FastAPI(
 )
 
 add_observability(app, "mastery-svc")
+
+# Ad-hoc error paths answer the frozen ApiErrorEnvelope contract (GL-A9-3).
+install_error_envelope_handlers(app)
 
 
 _PRODUCTION_LIKE_ENVS = {"production", "staging"}

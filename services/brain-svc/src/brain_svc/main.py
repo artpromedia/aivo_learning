@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from brain_svc._observability import add_observability
+from brain_svc.error_envelopes import install_error_envelope_handlers
 from brain_svc.models.database import Base, engine
 from brain_svc.routes import (
     adaptation,
@@ -79,6 +80,9 @@ app = FastAPI(
 
 # Structured request logging + /metrics for Prometheus scrape (Supp A).
 add_observability(app, "brain-svc")
+
+# Ad-hoc error paths answer the frozen ApiErrorEnvelope contract (GL-A9-3).
+install_error_envelope_handlers(app)
 
 _PRODUCTION_LIKE_ENVS = {"production", "staging"}
 

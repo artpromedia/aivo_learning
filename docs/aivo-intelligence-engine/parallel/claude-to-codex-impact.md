@@ -115,3 +115,17 @@ commits together. Changes:
   membership with `packages/events`; when convenient, re-export from
   `@aivo/events` instead of maintaining the divergent copy (GL-X-1 web
   side). New web-side producers should emit the versioned envelope.
+
+## 2026-08-10 — ApiErrorEnvelope adoption in the four core Python services
+
+- ai-svc, brain-svc, mastery-svc and curriculum-svc now answer their ad-hoc
+  error paths (plain-string `HTTPException`s, request-validation failures)
+  with the frozen `ApiErrorEnvelope` shape:
+  `{"error": {"code", "message", "retryable", "correlationId?", "details?"}}`
+  — FastAPI's default `{"detail": ...}` body is gone from those paths.
+  Status codes are unchanged, and structured bodies that were already
+  contract shapes (503 unavailable envelopes, the 410 retirement notice,
+  gate diagnostics) are untouched. We verified no TS consumer parsed the
+  old `detail` strings; if any product-plane code does, read
+  `error.message` (human text) / `error.code` (closed machine vocabulary)
+  instead. Send `x-correlation-id` to get it echoed back in the envelope.

@@ -94,7 +94,7 @@ def test_transcribe_rejects_expired_token(rsa_keys, stub_public_key):
         json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
     )
     assert res.status_code == 401
-    assert "expired" in res.json()["detail"].lower()
+    assert "expired" in res.json()["error"]["message"].lower()
 
 
 def test_transcribe_rejects_wrong_issuer(rsa_keys, stub_public_key):

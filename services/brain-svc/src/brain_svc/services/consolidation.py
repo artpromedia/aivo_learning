@@ -213,8 +213,8 @@ def execute_backfill(
     now_iso = now.isoformat()
 
     for action in actions:
-        kind = action.get("action")
-        learner_id = action.get("learnerId")
+        kind = str(action.get("action") or "unknown")
+        learner_id = str(action.get("learnerId") or "")
         receipt: dict[str, Any] = {**action, "applied": False}
 
         if kind == "flip_approval" and not dry_run:

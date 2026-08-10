@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from curriculum_svc.auth import verify_auth_config_or_raise
+from curriculum_svc.error_envelopes import install_error_envelope_handlers
 from curriculum_svc.routes import authoring, health, jurisdictions, lookup, validate
 
 # Fail closed at boot: in production the service refuses to start unless a
@@ -24,6 +25,9 @@ app = FastAPI(
     version="0.1.0",
     description="Read-only curriculum lookup over the AIVO skill-graphs and content-pack catalogue.",
 )
+
+# Ad-hoc error paths answer the frozen ApiErrorEnvelope contract (GL-A9-3).
+install_error_envelope_handlers(app)
 
 
 _PRODUCTION_LIKE_ENVS = {"production", "staging"}

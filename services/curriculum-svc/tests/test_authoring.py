@@ -182,8 +182,8 @@ def test_pack_with_unknown_references_422():
         },
     )
     assert r.status_code == 422
-    detail = r.json()["detail"]
-    fields = {e["field"] for e in detail}
+    errors = r.json()["error"]["details"]["errors"]
+    fields = {e["field"] for e in errors}
     assert "skillIds" in fields and "districtIds" in fields
 
 
