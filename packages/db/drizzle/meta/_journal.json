@@ -1443,6 +1443,13 @@
    "when": 1786156448003,
    "tag": "0205_mastery_evidence_age",
    "breakpoints": true
+  },
+  {
+   "idx": 204,
+   "version": "7",
+   "when": 1786156448004,
+   "tag": "0206_goal_progress_measurements",
+   "breakpoints": true
   }
  ]
 }

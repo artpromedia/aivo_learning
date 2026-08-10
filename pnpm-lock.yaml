@@ -1539,6 +1539,9 @@ importers:
       '@aivo/aac-bridge':
         specifier: workspace:*
         version: link:../../packages/aac-bridge
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/aivo-intelligence-contracts
       '@aivo/billing-entitlements':
         specifier: workspace:*
         version: link:../../packages/billing-entitlements

@@ -6,6 +6,7 @@ import {
   text,
   jsonb,
   boolean,
+  doublePrecision,
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
@@ -240,6 +241,33 @@ export const therapyGoals = pgTable("therapy_goals", {
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+/**
+ * Structured goal-progress measurements (GL-A6-2). Append-only; the closed
+ * measure vocabulary lives in @aivo/aivo-intelligence-contracts
+ * (GOAL_MEASURE_KINDS — compliance proxies unrepresentable). Supported and
+ * independent evidence stay separate channels, and each row carries its
+ * improvement direction so "lower latency is better" is explicit data.
+ */
+export const goalProgressMeasurements = pgTable("goal_progress_measurements", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id").notNull(),
+  learnerId: uuid("learner_id").notNull(),
+  goalId: uuid("goal_id")
+    .references(() => therapyGoals.id, { onDelete: "cascade" })
+    .notNull(),
+  domain: varchar("domain", { length: 40 }).notNull(),
+  measureKind: varchar("measure_kind", { length: 40 }).notNull(),
+  value: doublePrecision("value").notNull(),
+  unit: varchar("unit", { length: 40 }).notNull(),
+  direction: varchar("direction", { length: 10 }).notNull(),
+  evidenceChannel: varchar("evidence_channel", { length: 12 }).notNull(),
+  isBaseline: boolean("is_baseline").default(false).notNull(),
+  isTarget: boolean("is_target").default(false).notNull(),
+  recordedBy: uuid("recorded_by"),
+  occurredAt: timestamp("occurred_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const therapySessions = pgTable("therapy_sessions", {

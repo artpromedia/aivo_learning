@@ -109,6 +109,8 @@ export type FamilyAuditEventType =
   // (the parent's teach-gate decision mirrored into the services store).
   | "BRAIN_APPROVAL_SYNCED"
   | "BRAIN_APPROVAL_SYNC_RETIRED"
+  // Structured goal-progress measurement recorded (GL-A6-2).
+  | "GOAL_MEASUREMENT_RECORDED"
   // GEN-ED Curriculum Alignment (ADR 0013) — parent↔teacher curriculum
   // request lifecycle + the teacher curriculum pipeline (documents →
   // review → publish → assign). Every transition is audited.

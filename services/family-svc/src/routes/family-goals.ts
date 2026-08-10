@@ -4,6 +4,7 @@ import {
   iepGoals,
   therapyGoals,
   therapySessions,
+  goalProgressMeasurements,
   brainInsights,
   teacherInsights,
   learners,
@@ -12,6 +13,11 @@ import {
   learnerTherapists,
 } from "@aivo/db";
 import { authenticateRequest, runScoped } from "../auth.js";
+import {
+  computeGoalProgressStates,
+  validateMeasurementInput,
+  type MeasurementRow,
+} from "../services/goal-progress.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getIepGoalsSchema,
@@ -359,6 +365,133 @@ export async function registerFamilyGoalsRoutes(app: FastifyInstance) {
       });
 
       return reply.code(201).send({ insight: row });
+    },
+  );
+
+  /**
+   * GL-A6-2 — structured goal-progress capture. One measurement per POST, in
+   * the contracts CLOSED measure vocabulary (compliance proxies are
+   * unrepresentable); supported vs independent evidence recorded per row.
+   */
+  app.post<{
+    Params: { goalId: string };
+    Body: {
+      domain?: string;
+      measureKind?: string;
+      value?: number;
+      unit?: string;
+      direction?: string;
+      evidenceChannel?: string;
+      isBaseline?: boolean;
+      isTarget?: boolean;
+      occurredAt?: string;
+    };
+  }>("/api/family/goals/:goalId/measurements", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+
+    const [goal] = await db
+      .select()
+      .from(therapyGoals)
+      .where(eq(therapyGoals.id, request.params.goalId))
+      .limit(1);
+    if (!goal) return reply.code(404).send({ error: "goal not found" });
+
+    const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
+    if (!learnerIds.includes(goal.learnerId)) {
+      return reply.code(403).send({ error: "no access to this learner" });
+    }
+
+    const body = request.body ?? {};
+    const issues = validateMeasurementInput(body);
+    if (issues.length > 0) {
+      return reply.code(400).send({
+        error: {
+          code: "validation-failed",
+          message: "request validation failed",
+          retryable: false,
+          details: { issues },
+        },
+      });
+    }
+
+    const occurredAt = body.occurredAt ? new Date(body.occurredAt) : new Date();
+    if (Number.isNaN(occurredAt.getTime())) {
+      return reply.code(400).send({
+        error: {
+          code: "validation-failed",
+          message: "occurredAt must be a valid timestamp",
+          retryable: false,
+        },
+      });
+    }
+
+    const [row] = await db
+      .insert(goalProgressMeasurements)
+      .values({
+        tenantId: goal.tenantId,
+        learnerId: goal.learnerId,
+        goalId: goal.id,
+        domain: body.domain!,
+        measureKind: body.measureKind!,
+        value: body.value!,
+        unit: body.unit!,
+        direction: body.direction!,
+        evidenceChannel: body.evidenceChannel!,
+        isBaseline: body.isBaseline === true,
+        isTarget: body.isTarget === true,
+        recordedBy: claims.sub,
+        occurredAt,
+      })
+      .returning();
+
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "GOAL_MEASUREMENT_RECORDED",
+      tenantId: goal.tenantId,
+      learnerId: goal.learnerId,
+      resourceId: row!.id,
+      details: {
+        goalId: goal.id,
+        domain: body.domain,
+        measureKind: body.measureKind,
+        evidenceChannel: body.evidenceChannel,
+      },
+    });
+
+    return reply.code(201).send({ measurement: row });
+  });
+
+  /**
+   * GL-A6-2 — the LearnerGoalProgressState producer. One contract state per
+   * (goal, evidence channel) with observations; rows outside the closed
+   * vocabularies are excluded AND reported. Free-text legacy progress is
+   * never parsed — prose stays honestly absent from machine state.
+   */
+  app.get<{ Params: { learnerId: string } }>(
+    "/api/family/goal-progress/:learnerId",
+    async (request, reply) => {
+      const claims = await authenticateRequest(request, reply);
+      if (!claims) return;
+
+      const { learnerId } = request.params;
+      const learnerIds = await getAccessibleLearnerIds(claims.sub, claims.role, claims.tenantId);
+      if (!learnerIds.includes(learnerId)) {
+        return reply.code(403).send({ error: "no access to this learner" });
+      }
+
+      const rows = await db
+        .select()
+        .from(goalProgressMeasurements)
+        .where(eq(goalProgressMeasurements.learnerId, learnerId))
+        .orderBy(goalProgressMeasurements.occurredAt);
+
+      const { states, excluded } = computeGoalProgressStates(
+        rows as unknown as MeasurementRow[],
+        new Date().toISOString(),
+      );
+      return { states, excluded };
     },
   );
 }
