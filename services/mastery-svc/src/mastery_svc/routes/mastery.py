@@ -26,6 +26,7 @@ from mastery_svc.models.schemas import (
 from mastery_svc.services import mastery_store
 from mastery_svc.services.banding import delivery_level_from_theta, target_difficulty_for_p
 from mastery_svc.services.skill_registry import UnknownSkillId
+from mastery_svc.services.theta_reconciliation import reconcile_learner_thetas
 
 router = APIRouter()
 
@@ -102,6 +103,19 @@ def difficulty_target(
         theta=round(row.theta, 4),
         target_difficulty=target_difficulty_for_p(row.p_mastery),
     )
+
+
+@router.get("/theta-reconciliation/{learner_id}")
+def theta_reconciliation(
+    learner_id: str,
+    db: Session = Depends(get_db),
+    _: AuthClaims = Depends(require_auth),
+) -> dict:
+    """Baseline-θ ↔ BKT-θ reconciliation report (GL-A6-7): per-subject anchor
+    vs observation-weighted live θ, drift classified in logit units, both
+    sides' versions carried together. Registered BEFORE the
+    /{learner_id}/{skill_id} catch-all so the path is not swallowed."""
+    return reconcile_learner_thetas(db, learner_id)
 
 
 @router.get("/{learner_id}/{skill_id}", response_model=SkillMastery)
