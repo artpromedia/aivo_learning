@@ -1678,8 +1678,15 @@ async def update_engagement_profile(learner_id: str, request: dict | None = None
 async def get_next_action(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, learner_id, allow_self_learner=True)
 
+    # Adaptation may only read a teach-gate-passing revision ('approved' |
+    # 'amended', mirroring canTeach). A learner whose only revisions are
+    # pending or declined gets the same cold-start suggestion as a learner
+    # with no Brain at all — never a recommendation derived from state no
+    # human has approved.
     brain = db.execute(
-        text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
+        text("""SELECT * FROM brain_states WHERE learner_id = :lid
+                AND approval_status IN ('approved', 'amended')
+                ORDER BY version DESC LIMIT 1"""),
         {"lid": learner_id}
     ).mappings().first()
 
