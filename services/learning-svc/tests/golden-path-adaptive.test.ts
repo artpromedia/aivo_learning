@@ -257,6 +257,33 @@ test("the promise, end to end: leveled generation → skill walk → upward evid
     signalRows.length >= 3,
     `every completion enqueues a durable signal row; got ${signalRows.length}`,
   );
+  // A7 closed loop (GL-A7-3): every completion joins its applied decision to
+  // a measured outcome with evidence-derived reward signals.
+  const outcomes = await db
+    .select()
+    .from(dbmod.adaptivePolicyOutcomes)
+    .where(
+      (await import("drizzle-orm")).eq(dbmod.adaptivePolicyOutcomes.learnerId, fam.learnerId),
+    );
+  assert.ok(outcomes.length >= 3, `every completion writes a policy outcome; got ${outcomes.length}`);
+  for (const outcome of outcomes as any[]) {
+    assert.equal(outcome.outcomeKind, "completed");
+    assert.ok(outcome.decisionId, "the outcome links its applied decision");
+    for (const signal of outcome.rewardSignals as Array<{ kind: string; value: number }>) {
+      assert.equal(signal.kind, "mastery-gain", "reward signals are evidence-derived only");
+      assert.ok(signal.value >= -1 && signal.value <= 1);
+    }
+  }
+  const decisions = await db
+    .select()
+    .from(dbmod.adaptiveNextActionDecisions)
+    .where(
+      (await import("drizzle-orm")).eq(dbmod.adaptiveNextActionDecisions.learnerId, fam.learnerId),
+    );
+  const decisionIds = new Set(decisions.map((d: any) => d.id));
+  for (const outcome of outcomes as any[]) {
+    assert.ok(decisionIds.has(outcome.decisionId), "outcome decisionId resolves to a persisted decision");
+  }
   const { deliverLearningOutboxRow } = await import(
     "../src/services/mastery-signal-emitter.js"
   );

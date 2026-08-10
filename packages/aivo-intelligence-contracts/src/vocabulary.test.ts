@@ -129,3 +129,22 @@ describe("brain revision identity", () => {
     expect(() => composeBrainRevisionId("id", 1.5)).toThrow();
   });
 });
+
+describe("policy-version registry (GL-A7-4)", () => {
+  it("registers every policy literal that ships in persisted records", async () => {
+    const { POLICY_VERSION_IDS, isRegisteredPolicyVersion } = await import("./policy-registry.js");
+    for (const known of [
+      "skill-sequencer/2",
+      "adaptive-planner/1",
+      "candidate-policy-v2",
+      "monitor-policy-v1",
+      "tutor-propose-v1",
+      "profile-synthesizer/1.0.0",
+      "main-brain-monitor-v1",
+    ]) {
+      expect(POLICY_VERSION_IDS).toContain(known);
+      expect(isRegisteredPolicyVersion(known)).toBe(true);
+    }
+    expect(isRegisteredPolicyVersion("made-up-policy")).toBe(false);
+  });
+});

@@ -1,7 +1,7 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
   "candidateSha": "451141cc",
-  "contractVersion": "1.0.0",
+  "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
     "contract-bootstrap:aivo-intelligence-contracts@1.0.0 (19 contracts, JSON Schemas, fixtures, 76 tests)",
@@ -33,7 +33,7 @@
     "0197_adaptive_next_action_decisions (up + reviewed down; db:check:down green; additive CREATE TABLE + 2 indexes, no data movement)"
   ],
   "apiOrContractChanges": [
-    "NEW @aivo/aivo-intelligence-contracts@1.0.0 — see CONTRACT_FREEZE_V1.md",
+    "NEW @aivo/aivo-intelligence-contracts@1.0.0 \u2014 see CONTRACT_FREEZE_V1.md",
     "brain-svc GET /{learner}/next-action now selects only approval_status IN (approved, amended); learners without an approved revision receive the cold-start suggestion (previously: mastery-derived output from unapproved revisions)",
     "learning-svc POST /lesson-shell/:id/explainer-event response gains additive ledgerAdvanced boolean; playback is now always durable state (previously could be an uncommitted optimistic value)",
     "learning-svc persistAdaptiveLessonPlan returns {planPersisted, decisionId} receipt (was void)"
@@ -46,9 +46,9 @@
   ],
   "knownIntegrationNeeds": [
     "Codex lane must cherry-pick the contract bootstrap commits (ec0efa46 + 19ba2732) before contract-dependent work",
-    "apps/web: retire web-local Brain writes + approvalSync (GL-A1-5) and decide the per-student LoRA conflict with invariant 14 (GL-A8-3) — recorded in claude-to-codex-impact.md",
+    "apps/web: retire web-local Brain writes + approvalSync (GL-A1-5) and decide the per-student LoRA conflict with invariant 14 (GL-A8-3) \u2014 recorded in claude-to-codex-impact.md",
     "curriculumVersion pin has no producer until Workstream A4 lands (GL-A4-1): decision rows carry NULL there truthfully",
     "DB-gated learning-svc suites must run in CI against migration 0197 before merge to the integration branch"
   ],
-  "releaseRecommendation": "HOLD — bootstrap + audit + first invariant closures complete and green; Workstreams A1 (dual-write), A3, A4, A5 remainder, A6 remainder, A7 remainder, A8, A9 remain open per docs/aivo-intelligence-engine/core/GAP_LEDGER.md"
+  "releaseRecommendation": "HOLD \u2014 bootstrap + audit + first invariant closures complete and green; Workstreams A1 (dual-write), A3, A4, A5 remainder, A6 remainder, A7 remainder, A8, A9 remain open per docs/aivo-intelligence-engine/core/GAP_LEDGER.md"
 }

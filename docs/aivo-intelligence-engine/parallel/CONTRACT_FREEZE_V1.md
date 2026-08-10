@@ -1,7 +1,7 @@
 # Contract Freeze V1 — AIVO Adaptive Intelligence Engine
 
 - **Contract package:** `packages/aivo-intelligence-contracts` (`@aivo/aivo-intelligence-contracts`)
-- **Contract version:** `1.0.0`
+- **Contract version:** `1.1.0` (additive V1.1: `./codecs` skill-state converters, `POLICY_VERSION_REGISTRY`, pack `contractVersion` accepts any `1.x`)
 - **Frozen at base:** `AUDITED_BASE_SHA=11b3d51327b69b6fe4c3c1f0c952a90ff97e8278`
 - **Audit timestamp:** `2026-08-10T00:37:39Z`
 - **Owning lane:** Claude core-intelligence lane (session branch

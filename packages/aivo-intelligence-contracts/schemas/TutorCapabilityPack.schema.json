@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.0.0/TutorCapabilityPack.schema.json",
-  "contractVersion": "1.0.0",
+  "$id": "https://contracts.aivolearning.com/1.1.0/TutorCapabilityPack.schema.json",
+  "contractVersion": "1.1.0",
   "$ref": "#/definitions/TutorCapabilityPack",
   "definitions": {
     "TutorCapabilityPack": {
@@ -56,7 +56,7 @@
         },
         "contractVersion": {
           "type": "string",
-          "const": "1.0.0"
+          "pattern": "^1\\.\\d+\\.\\d+$"
         },
         "capabilities": {
           "type": "array",

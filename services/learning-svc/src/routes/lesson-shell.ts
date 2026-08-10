@@ -1509,6 +1509,49 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         [familyKey]: subjectAfter ?? foldSubjectMastery(state.masteryStart / 100, graded.length ? correct / graded.length : 0.5),
       };
 
+      // Workstream A7 closed loop (GL-A7-3): join THIS session's applied
+      // decision to its measured consequence. Reward signals derive from
+      // evidence only (mastery movement); the closed vocabulary in the
+      // contracts package makes banned proxies (engagement-for-its-own-sake,
+      // compliance, seat time) unrepresentable. Best effort — the learner
+      // is never blocked by ledger writes.
+      try {
+        const { adaptiveNextActionDecisions, adaptivePolicyOutcomes } = await import("@aivo/db");
+        const [decision] = await db
+          .select({
+            id: adaptiveNextActionDecisions.id,
+            sequencerVersion: adaptiveNextActionDecisions.sequencerVersion,
+          })
+          .from(adaptiveNextActionDecisions)
+          .where(eq(adaptiveNextActionDecisions.lessonSessionId, sessionId))
+          .orderBy(desc(adaptiveNextActionDecisions.decidedAt))
+          .limit(1);
+        const before = state.masteryStart / 100;
+        const after = masteryUpdates[familyKey] ?? before;
+        const masteryGain = Math.max(-1, Math.min(1, after - before));
+        await db.insert(adaptivePolicyOutcomes).values({
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          lessonSessionId: sessionId,
+          decisionId: decision?.id ?? null,
+          outcomeKind: "completed",
+          rewardSignals: graded.length > 0 ? [{ kind: "mastery-gain", value: masteryGain }] : [],
+          evidence: {
+            graded: graded.length,
+            correct,
+            skillCode: shellData.lesson.skillCode,
+            masteryBefore: before,
+            masteryAfter: after,
+          },
+          policyVersion: decision?.sequencerVersion ?? "deterministic-scorer/unpinned",
+        });
+      } catch (err) {
+        request.log.warn(
+          { event: "lesson_shell.policy_outcome_failed", err: String(err) },
+          "policy outcome write failed (non-fatal)",
+        );
+      }
+
       // 4. gradebook + web mastery store + recommendation/BKT signals.
       const movements: MasteryMovement[] = Object.entries(masteryUpdates).map(([skill, after]) => ({
         skillId: skill,

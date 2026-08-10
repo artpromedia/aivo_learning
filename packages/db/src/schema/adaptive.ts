@@ -271,3 +271,36 @@ export const adaptiveNextActionDecisions = pgTable(
     sessionIdx: index("adaptive_next_action_decisions_session_idx").on(t.lessonSessionId),
   }),
 );
+
+/**
+ * Workstream A7 — the closed loop. One row per measured consequence of a
+ * next-best-action decision: outcome kind, evidence-derived reward signals
+ * (closed REWARD_SIGNAL_KINDS vocabulary from the contracts package — the
+ * banned proxies are unrepresentable there), and the policy identity that
+ * made the selection. decision_id is nullable for sessions predating
+ * decision rows — truthfully unknown, never fabricated.
+ */
+export const adaptivePolicyOutcomes = pgTable(
+  "adaptive_policy_outcomes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    lessonSessionId: uuid("lesson_session_id").notNull(),
+    decisionId: uuid("decision_id"),
+    observedAt: timestamp("observed_at").notNull().defaultNow(),
+    /** OUTCOME_KINDS literal (contracts package). */
+    outcomeKind: text("outcome_kind").notNull(),
+    /** RewardSignal[] — kind from REWARD_SIGNAL_KINDS, value in [-1, 1]. */
+    rewardSignals: jsonb("reward_signals").notNull().default([]),
+    /** Evidence summary substantiating the signals (graded counts, skills). */
+    evidence: jsonb("evidence").notNull().default({}),
+    policyVersion: text("policy_version").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    learnerIdx: index("adaptive_policy_outcomes_learner_idx").on(t.learnerId, t.observedAt),
+    decisionIdx: index("adaptive_policy_outcomes_decision_idx").on(t.decisionId),
+    sessionIdx: index("adaptive_policy_outcomes_session_idx").on(t.lessonSessionId),
+  }),
+);

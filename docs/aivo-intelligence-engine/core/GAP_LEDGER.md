@@ -59,13 +59,13 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A4-1 | curriculumVersion had no producer | closed@pending-a4 — build_snapshot computes a deterministic content hash (cv-<16hex>) baked into the snapshot; served on /lookup responses and the new GET /api/curriculum/version (with honest coverage counts); consumers can now pin VersionPins.curriculumVersion |
-| GL-A4-2 | Served catalogue covered 2 of 16 subjects | closed@pending-a4 — @aivo/skill-graphs exports data/catalogue.generated.json (434 skills, drift-gated by export:check); build_snapshot merges it at lower precedence (official imports win the 47 id collisions); one aivo_global pack per subject makes the platform baseline visible to every district until it curates; snapshot now serves 1538 skills across all 16 canonical subjects |
+| GL-A4-1 | curriculumVersion had no producer | closed@74792615 — build_snapshot computes a deterministic content hash (cv-<16hex>) baked into the snapshot; served on /lookup responses and the new GET /api/curriculum/version (with honest coverage counts); consumers can now pin VersionPins.curriculumVersion |
+| GL-A4-2 | Served catalogue covered 2 of 16 subjects | closed@74792615 — @aivo/skill-graphs exports data/catalogue.generated.json (434 skills, drift-gated by export:check); build_snapshot merges it at lower precedence (official imports win the 47 id collisions); one aivo_global pack per subject makes the platform baseline visible to every district until it curates; snapshot now serves 1538 skills across all 16 canonical subjects |
 | GL-A4-3 | Grade coverage stops at 8 (no 9-12 anywhere); international seeds are stubs (18 skills total) | open |
 | GL-A4-4 | Node kinds limited to district/skill/pack; course/unit/standard/objective live only in unserved curriculum-alignment tables; no misconception model | open |
 | GL-A4-5 | No approval/review/retirement lifecycle; hard deletes with no tombstones; no license metadata on entities | open |
 | GL-A4-6 | Overlays district-only (school/class/learner overlay tables exist but unserved); `/path` still US-zipCode-only | open |
-| GL-A4-7 | Skill-id formats diverged between the two graph sources | closed@pending-a4 (authority side) — normalizeCurriculumSkillId in @aivo/skill-graphs is the single conversion; the exporter emits normalized ids (originals preserved in source provenance) so the same standard has ONE id in the authority; runtime mastery rows keep seed ids until A6 registry work maps them |
+| GL-A4-7 | Skill-id formats diverged between the two graph sources | closed@74792615 (authority side) — normalizeCurriculumSkillId in @aivo/skill-graphs is the single conversion; the exporter emits normalized ids (originals preserved in source provenance) so the same standard has ONE id in the authority; runtime mastery rows keep seed ids until A6 registry work maps them |
 
 ## Workstream A5 — Assessment (remaining)
 
@@ -82,7 +82,7 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A6-1 | Same skill-state shape defined 4× (SQLAlchemy/Drizzle/wire JSON/checkpoint jsonb) with no cross-check — contract now exists; converters/parity tests to the 4 shapes missing | open |
+| GL-A6-1 | Skill-state shape defined 4× with no cross-check | closed@pending-a67 (TS side) — contracts ./codecs: mastery-svc wire JSON and checkpoint-compact codecs to/from the canonical shape (subject canonicalization, honest-absence for fields a form does not carry, never-invented trends), schema-validated round-trip tests; Python-side parity remains follow-up |
 | GL-A6-2 | No goal-progress state for speech/SEL/EF/life/PE beyond generic BKT p (contract exists; no producer) | open |
 | GL-A6-3 | No multidimensional rubric state anywhere | open |
 | GL-A6-4 | learner_skill_mastery has no evidence-age column; staleness approximated per-run; SubjectRollup fields mostly never populated | open |
@@ -95,8 +95,8 @@ missing by older documents).
 | id | Verified gap | Status |
 |---|---|---|
 | GL-A7-2 | recommendation-svc candidates are boolean rule matches with count-proxy confidence; no calibrated scores, no ranking | open |
-| GL-A7-3 | No AdaptivePolicyOutcome closed loop (nothing links applied recommendations/plans to measured outcomes) | open |
-| GL-A7-4 | policyVersion ungoverned (3 unrelated literals in one varchar column, no registry) | open |
+| GL-A7-3 | No closed loop from applied decision to measured outcome | closed@pending-a67 — adaptive_policy_outcomes (migration 0200 + reviewed down): every session completion joins its applied decision to an evidence-derived outcome (mastery-gain reward from real movement, closed vocabulary — banned proxies unrepresentable); golden-path proves decision→outcome linkage end-to-end |
+| GL-A7-4 | policyVersion ungoverned | closed@pending-a67 — POLICY_VERSION_REGISTRY in the contracts package (owner + decision kind per id, additive-only with retirement flags); recommendation-svc parity test pins its three literals; unregistered ids are a contract violation |
 | GL-A7-5 | No learned ranker (shadow-first) — deterministic floor only, which is the charter's production floor; shadow ranker not started | open |
 | GL-A7-6 | recommendation-svc has zero runtime validation and no shared-contract consumption | open |
 

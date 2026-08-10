@@ -2018,6 +2018,9 @@ importers:
 
   services/recommendation-svc:
     dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/aivo-intelligence-contracts
       '@aivo/audit-svc':
         specifier: workspace:*
         version: link:../audit-svc

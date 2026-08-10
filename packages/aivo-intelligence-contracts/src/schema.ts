@@ -10,7 +10,6 @@
 
 import { z } from "zod";
 
-import { CONTRACT_VERSION } from "./version.js";
 import {
   EVIDENCE_CHANNELS,
   GRADE_BANDS,
@@ -445,7 +444,8 @@ export const tutorCapabilityPackSchema = z
     tutorKey: tutorKeySchema,
     subjects: z.array(subjectIdSchema).min(1),
     packVersion: id,
-    contractVersion: z.literal(CONTRACT_VERSION),
+    /* Any V1.x — packs authored before an additive minor bump keep validating. */
+    contractVersion: z.string().regex(/^1\.\d+\.\d+$/),
     capabilities: z.array(tutorCapabilitySchema),
     publishedAt: rfc3339,
   })

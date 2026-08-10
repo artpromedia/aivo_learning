@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.0.0/AssessmentEvidence.schema.json",
-  "contractVersion": "1.0.0",
+  "$id": "https://contracts.aivolearning.com/1.1.0/AssessmentEvidence.schema.json",
+  "contractVersion": "1.1.0",
   "$ref": "#/definitions/AssessmentEvidence",
   "definitions": {
     "AssessmentEvidence": {
