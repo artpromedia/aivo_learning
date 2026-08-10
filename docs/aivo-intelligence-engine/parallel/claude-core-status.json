@@ -1,6 +1,6 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "e5c8c46f",
+  "candidateSha": "e6d8610d",
   "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
@@ -26,7 +26,10 @@
     "security:a3 keyed receipt signing (rotatable keyring, signer/time covered by MAC) + signed DSAR erasure receipts + signAuditAnchor",
     "mastery:a3 privacy attack harness (membership/canary/inversion/poisoning MEASUREMENTS, versioned, instrument-validated) + a6 theta reconciliation + a6 DKT runtime scorecard gate",
     "model-serving:a8 stage-progression ladder + shadow-invoke dark launch (A8-1 gateway confirmed shipped)",
-    "contracts:a8 scorecard reconciliation (ModelScorecardRef canonical; mastery + agent-cert projected honestly, gaps named not faked)"
+    "contracts:a8 scorecard reconciliation (ModelScorecardRef canonical; mastery + agent-cert projected honestly, gaps named not faked)",
+    "family:a6 multidimensional rubric state (per-dimension vector, no scalar collapse, channel-separated; migration 0208)",
+    "adaptive-baseline:a5 Mantel-Haenszel DIF + field-test promotion gate (ETS A/B/C, category-C disqualifying, thin-data->review)",
+    "model-serving:a8 no-egress enforcement (hosted-provider denylist + default-deny allowlist code half + default-deny NetworkPolicy network half)"
   ],
   "changedPaths": [
     "packages/aivo-intelligence-contracts/**",
@@ -59,7 +62,8 @@
     "0204_ai_routing_receipts (additive; reviewed down)",
     "0205_mastery_evidence_age (additive ALTER + honest backfill; reviewed down)",
     "0206_goal_progress_measurements (additive; reviewed down)",
-    "0207_legal_holds (additive; reviewed down)"
+    "0207_legal_holds (additive; reviewed down)",
+    "0208_rubric_assessments (additive; reviewed down)"
   ],
   "apiOrContractChanges": [
     "@aivo/aivo-intelligence-contracts 1.1.0 — additive: ./codecs, POLICY_VERSION_REGISTRY, ./privacy (DATA_PURPOSES, CONSENT_TYPE_PURPOSES, PurposeGrant + schema/fixture/JSON-Schema)",
@@ -89,5 +93,5 @@
     "platform-admin/researcher surfaces consuming the anonymized export must expect p<v>_<hex16> participant ids and handle the 503 unavailable envelope",
     "production must configure AIVO_PSEUDONYM_KEY_V1 (secret) before the research export is served"
   ],
-  "releaseRecommendation": "HOLD — A3 FULLY closed (A3-1..7); additionally closed A5-2/5, A6-2/4/5/6/7, A7-2/6, A8-1/5/6, A9-1/2/3. Remaining open per GAP_LEDGER: A4-3..6, A5-3(documented-adequate)/4/6, A6-3, A7-5, A8-2(partial)/4/7, X-2(partial); handoffs A1-5/A8-3"
+  "releaseRecommendation": "HOLD — A3 & A6 FULLY closed; A5 closed except A5-3 (documented-adequate) and A5-4 (content-dependent); A8-1/4/5/6 closed. Remaining open per GAP_LEDGER: A4-3..6, A5-4, A7-5, A8-2(partial)/7, X-2(partial); handoffs A1-5/A8-3"
 }
