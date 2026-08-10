@@ -203,7 +203,8 @@
               "$ref": "#/definitions/AssessmentEvidence/properties/evidenceId"
             },
             "observedStateVersion": {
-              "$ref": "#/definitions/AssessmentEvidence/properties/evidenceId"
+              "type": "integer",
+              "minimum": 0
             },
             "curriculumVersion": {
               "$ref": "#/definitions/AssessmentEvidence/properties/evidenceId"

@@ -21,6 +21,7 @@ import {
   TUTOR_SUBJECTS,
 } from "./vocabulary.js";
 import {
+  BRAIN_APPROVAL_STATUSES,
   CONTENT_SOURCE_KINDS,
   CURRICULUM_NODE_KINDS,
   GOVERNED_PROFILE_REVISION_STATUSES,
@@ -77,7 +78,7 @@ export const versionPinsSchema = z
   .object({
     brainRevisionId: id,
     governedProfileRevisionId: id,
-    observedStateVersion: id,
+    observedStateVersion: z.number().int().min(0),
     curriculumVersion: id,
     accessPlanVersion: id,
     policyVersion: id,
@@ -92,8 +93,19 @@ export const governedProfileRevisionRefSchema = z
   .object({
     learnerId: id,
     governedProfileRevisionId: id,
+    profileVersion: z.number().int().min(0),
     status: z.enum(GOVERNED_PROFILE_REVISION_STATUSES),
-    activatedAt: rfc3339.optional(),
+    bundleSnapshotId: id.optional(),
+    reviewedAt: rfc3339.optional(),
+  })
+  .strict();
+
+export const brainIdentitySchema = z
+  .object({
+    brainStateId: id.nullable(),
+    brainVersion: z.number().int().min(0).nullable(),
+    brainApprovalStatus: z.enum(BRAIN_APPROVAL_STATUSES).nullable(),
+    profileRevisionId: id.nullable(),
   })
   .strict();
 
@@ -101,7 +113,7 @@ export const observedStateCheckpointRefSchema = z
   .object({
     learnerId: id,
     checkpointId: id,
-    observedStateVersion: id,
+    observedStateVersion: z.number().int().min(0),
     capturedAt: rfc3339,
   })
   .strict();
@@ -220,29 +232,29 @@ export const accessBarrierEventSchema = z
 
 /* ---------------------------- Learner state ---------------------------- */
 
-const channelEvidenceSummarySchema = z
-  .object({
-    evidenceCount: z.number().int().min(0),
-    lastEvidenceAt: rfc3339.optional(),
-  })
-  .strict();
-
 export const learnerSkillStateSchema = z
   .object({
-    tenantId: id,
+    tenantId: id.optional(),
     learnerId: id,
     subjectId: subjectIdSchema,
     skillId: id,
-    curriculumVersion: id,
-    mastery: unitInterval,
-    uncertainty: unitInterval,
+    pMastery: unitInterval,
+    theta: z.number(),
+    pInit: unitInterval.optional(),
+    nObs: z.number().int().min(0),
+    independentObs: z.number().int().min(0),
+    supportedObs: z.number().int().min(0),
+    accessBarrierCount: z.number().int().min(0),
+    lastIndependentAt: rfc3339.optional(),
+    lastSupportedAt: rfc3339.optional(),
+    uncertainty: z.number().min(0).optional(),
+    masteredIndependently: z.boolean(),
+    masteredWithSupport: z.boolean(),
     trend: z.enum(MASTERY_TRENDS),
-    decayApplied: z.boolean(),
-    independent: channelEvidenceSummarySchema,
-    supported: channelEvidenceSummarySchema,
-    estimatorModelId: id,
-    estimatorModelVersion: id,
-    observedStateVersion: id,
+    recentP: z.array(unitInterval).optional(),
+    modelVersion: id,
+    calibrationVersion: id.optional(),
+    observedStateVersion: z.number().int().min(0).optional(),
     computedAt: rfc3339,
   })
   .strict();
@@ -266,7 +278,7 @@ export const learnerGoalProgressStateSchema = z
     target: goalMeasurementSchema.optional(),
     status: z.enum(GOAL_PROGRESS_STATUSES),
     evidenceChannel: evidenceChannelSchema,
-    observedStateVersion: id,
+    observedStateVersion: z.number().int().min(0).optional(),
     computedAt: rfc3339,
   })
   .strict();
@@ -499,6 +511,7 @@ export const unavailableStateEnvelopeSchema = z
  */
 export const CONTRACT_SCHEMAS = {
   VersionPins: versionPinsSchema,
+  BrainIdentity: brainIdentitySchema,
   GovernedProfileRevisionRef: governedProfileRevisionRefSchema,
   ObservedStateCheckpointRef: observedStateCheckpointRefSchema,
   CurriculumNodeRef: curriculumNodeRefSchema,

@@ -32,6 +32,7 @@ import type {
   UnavailableStateEnvelope,
 } from "./envelopes.js";
 import type {
+  BrainIdentity,
   CapabilityReadiness,
   ContentArtifactRef,
   CurriculumNodeRef,
@@ -42,25 +43,36 @@ import type {
 import { CONTRACT_VERSION } from "./version.js";
 
 export const versionPinsFixture: VersionPins = {
-  brainRevisionId: "brev_01hzy3e8k2",
-  governedProfileRevisionId: "gprev_01hzy3f1m9",
-  observedStateVersion: "osv_000042",
+  /* composeBrainRevisionId("5f0c9e2a-...-brainstate", 7) */
+  brainRevisionId: "5f0c9e2a-7c31-4f9e-9d1e-2b8a11c04e55@v7",
+  /* uuid of the approved learner_adaptive_profiles revision */
+  governedProfileRevisionId: "9a4d2f6e-1b0c-4e8a-b7d3-5c9f20ab41ee",
+  observedStateVersion: 42,
   curriculumVersion: "curr_2026.07",
   accessPlanVersion: "aplan_000007",
   policyVersion: "policy_1.3.0",
 };
 
+export const brainIdentityFixture: BrainIdentity = {
+  brainStateId: "5f0c9e2a-7c31-4f9e-9d1e-2b8a11c04e55",
+  brainVersion: 7,
+  brainApprovalStatus: "approved",
+  profileRevisionId: "9a4d2f6e-1b0c-4e8a-b7d3-5c9f20ab41ee",
+};
+
 export const governedProfileRevisionRefFixture: GovernedProfileRevisionRef = {
   learnerId: "lrn_01hzy2xq77",
-  governedProfileRevisionId: "gprev_01hzy3f1m9",
-  status: "active",
-  activatedAt: "2026-07-14T09:30:00Z",
+  governedProfileRevisionId: "9a4d2f6e-1b0c-4e8a-b7d3-5c9f20ab41ee",
+  profileVersion: 3,
+  status: "approved",
+  bundleSnapshotId: "1c7b8d90-44e2-4f6a-8a3b-d5e6f7081234",
+  reviewedAt: "2026-07-14T09:30:00Z",
 };
 
 export const observedStateCheckpointRefFixture: ObservedStateCheckpointRef = {
   learnerId: "lrn_01hzy2xq77",
   checkpointId: "oscp_01hzy4a0d3",
-  observedStateVersion: "osv_000042",
+  observedStateVersion: 42,
   capturedAt: "2026-07-14T09:31:12Z",
 };
 
@@ -142,17 +154,24 @@ export const learnerSkillStateFixture: LearnerSkillState = {
   tenantId: "ten_district_0114",
   learnerId: "lrn_01hzy2xq77",
   subjectId: "math",
-  skillId: "skill_math_frac_equiv_01",
-  curriculumVersion: "curr_2026.07",
-  mastery: 0.71,
-  uncertainty: 0.18,
-  trend: "improving",
-  decayApplied: false,
-  independent: { evidenceCount: 14, lastEvidenceAt: "2026-07-14T09:32:41Z" },
-  supported: { evidenceCount: 3, lastEvidenceAt: "2026-07-10T15:04:22Z" },
-  estimatorModelId: "aivo-kt",
-  estimatorModelVersion: "bkt-1.2.0",
-  observedStateVersion: "osv_000042",
+  skillId: "ccss.math.4.nf.a.1",
+  pMastery: 0.71,
+  theta: 0.8954,
+  pInit: 0.35,
+  nObs: 17,
+  independentObs: 14,
+  supportedObs: 3,
+  accessBarrierCount: 1,
+  lastIndependentAt: "2026-07-14T09:32:41Z",
+  lastSupportedAt: "2026-07-10T15:04:22Z",
+  uncertainty: 0.2138,
+  masteredIndependently: false,
+  masteredWithSupport: true,
+  trend: "rising",
+  recentP: [0.58, 0.62, 0.66, 0.69, 0.71],
+  modelVersion: "bkt-v1",
+  calibrationVersion: "bkt-v1-cal-2026-07",
+  observedStateVersion: 42,
   computedAt: "2026-07-14T09:32:45Z",
 };
 
@@ -166,7 +185,7 @@ export const learnerGoalProgressStateFixture: LearnerGoalProgressState = {
   target: { kind: "frequency", value: 8, unit: "per-session" },
   status: "progressing",
   evidenceChannel: "independent",
-  observedStateVersion: "osv_000042",
+  observedStateVersion: 42,
   computedAt: "2026-07-14T09:40:00Z",
 };
 
@@ -337,6 +356,7 @@ export const unavailableStateEnvelopeFixture: UnavailableStateEnvelope = {
 /** Every fixture keyed by contract name, for table-driven compatibility tests. */
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
+  BrainIdentity: brainIdentityFixture,
   GovernedProfileRevisionRef: governedProfileRevisionRefFixture,
   ObservedStateCheckpointRef: observedStateCheckpointRefFixture,
   CurriculumNodeRef: curriculumNodeRefFixture,

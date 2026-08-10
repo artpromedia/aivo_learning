@@ -14,7 +14,8 @@
           "$ref": "#/definitions/VersionPins/properties/brainRevisionId"
         },
         "observedStateVersion": {
-          "$ref": "#/definitions/VersionPins/properties/brainRevisionId"
+          "type": "integer",
+          "minimum": 0
         },
         "curriculumVersion": {
           "$ref": "#/definitions/VersionPins/properties/brainRevisionId"

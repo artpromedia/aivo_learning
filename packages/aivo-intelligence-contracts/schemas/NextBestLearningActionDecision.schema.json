@@ -254,7 +254,8 @@
               "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
             },
             "observedStateVersion": {
-              "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+              "type": "integer",
+              "minimum": 0
             },
             "curriculumVersion": {
               "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"

@@ -37,77 +37,94 @@
         "skillId": {
           "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
         },
-        "curriculumVersion": {
-          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
-        },
-        "mastery": {
+        "pMastery": {
           "type": "number",
           "minimum": 0,
           "maximum": 1
         },
+        "theta": {
+          "type": "number"
+        },
+        "pInit": {
+          "$ref": "#/definitions/LearnerSkillState/properties/pMastery"
+        },
+        "nObs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "independentObs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supportedObs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accessBarrierCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastIndependentAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "lastSupportedAt": {
+          "$ref": "#/definitions/LearnerSkillState/properties/lastIndependentAt"
+        },
         "uncertainty": {
-          "$ref": "#/definitions/LearnerSkillState/properties/mastery"
+          "type": "number",
+          "minimum": 0
+        },
+        "masteredIndependently": {
+          "type": "boolean"
+        },
+        "masteredWithSupport": {
+          "type": "boolean"
         },
         "trend": {
           "type": "string",
           "enum": [
-            "improving",
+            "rising",
             "stable",
             "declining",
+            "volatile",
             "unknown"
           ]
         },
-        "decayApplied": {
-          "type": "boolean"
+        "recentP": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LearnerSkillState/properties/pMastery"
+          }
         },
-        "independent": {
-          "type": "object",
-          "properties": {
-            "evidenceCount": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "lastEvidenceAt": {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
-            }
-          },
-          "required": [
-            "evidenceCount"
-          ],
-          "additionalProperties": false
-        },
-        "supported": {
-          "$ref": "#/definitions/LearnerSkillState/properties/independent"
-        },
-        "estimatorModelId": {
+        "modelVersion": {
           "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
         },
-        "estimatorModelVersion": {
+        "calibrationVersion": {
           "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
         },
         "observedStateVersion": {
-          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+          "type": "integer",
+          "minimum": 0
         },
         "computedAt": {
-          "$ref": "#/definitions/LearnerSkillState/properties/independent/properties/lastEvidenceAt"
+          "$ref": "#/definitions/LearnerSkillState/properties/lastIndependentAt"
         }
       },
       "required": [
-        "tenantId",
         "learnerId",
         "subjectId",
         "skillId",
-        "curriculumVersion",
-        "mastery",
-        "uncertainty",
+        "pMastery",
+        "theta",
+        "nObs",
+        "independentObs",
+        "supportedObs",
+        "accessBarrierCount",
+        "masteredIndependently",
+        "masteredWithSupport",
         "trend",
-        "decayApplied",
-        "independent",
-        "supported",
-        "estimatorModelId",
-        "estimatorModelVersion",
-        "observedStateVersion",
+        "modelVersion",
         "computedAt"
       ],
       "additionalProperties": false

@@ -1,0 +1,68 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/BrainIdentity.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/BrainIdentity",
+  "definitions": {
+    "BrainIdentity": {
+      "type": "object",
+      "properties": {
+        "brainStateId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "brainVersion": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "brainApprovalStatus": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "pending_parent_review",
+                "approved",
+                "amended",
+                "declined"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profileRevisionId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/BrainIdentity/properties/brainStateId/anyOf/0"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "brainStateId",
+        "brainVersion",
+        "brainApprovalStatus",
+        "profileRevisionId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

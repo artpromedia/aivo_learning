@@ -6,6 +6,43 @@ Machine-readable requests from Codex to Claude live in
 
 ---
 
+## 2026-08-10 — Bootstrap grounding amendment (still contract 1.0.0)
+
+Repo-audit findings landed after the initial bootstrap commit; the contracts
+were grounded in persisted reality BEFORE any consumer exists, so this is a
+bootstrap stabilization, not a post-freeze break. Cherry-pick both bootstrap
+commits together. Changes:
+
+- `VersionPins.observedStateVersion` is now an **integer** (matches
+  `learner_observed_state_checkpoints.version` and every other persisted
+  column; it was never a string anywhere in main).
+- `brainRevisionId` is documented as the composite `<brainStateId>@v<brainVersion>`
+  (a Brain revision in main is the pair, not a single id) — helpers
+  `composeBrainRevisionId` / `parseBrainRevisionId` ship in the package.
+- New `BrainIdentity` contract = the exact pin quad tutor-svc already emits
+  (`brainStateId`, `brainVersion`, `brainApprovalStatus`, `profileRevisionId`,
+  all nullable); approval statuses mirror ADR 0042.
+- `GovernedProfileRevisionRef` now carries `profileVersion` +
+  `bundleSnapshotId` and uses the persisted `review_status` vocabulary
+  (`pending_review`, `approved`, `superseded`).
+- `LearnerSkillState` re-grounded on the real `learner_skill_mastery` row:
+  `pMastery`, `theta`, `pInit`, `nObs`, `independentObs`, `supportedObs`,
+  `accessBarrierCount`, dual mastery flags, `recentP`, `modelVersion`,
+  `calibrationVersion`. Trend vocabulary is now
+  `rising|stable|declining|volatile|unknown` (what mastery-svc actually
+  emits, not `improving`).
+- New `LEGACY_SUBJECT_ALIASES` + `canonicalizeSubject()` — use these at every
+  boundary that touches skill-graphs subjects (`ela`, `sel`, `life_skills`,
+  `pe_health`, `stem_engineering`, `creative_arts`, `world_languages`) or
+  @aivo/scoring keys (`life-skills` → canonical `life`). Unknown subjects
+  resolve to `null`, never to an invented slug.
+- Product-plane heads-up (no core-lane fix possible — Codex-owned files):
+  `apps/web/src/server/brain/llm.ts` routes tier-1 through per-student LoRA
+  adapters. Charter invariant 14 says learner personalization lives in
+  governed data and minimized runtime context, **not per-student model
+  weights**. Flagging for product-lane decision; the core lane's model
+  gateway will not serve per-student adapters.
+
 ## 2026-08-10 — V1 contract bootstrap published
 
 - `@aivo/aivo-intelligence-contracts@1.0.0` exists as of this commit. See

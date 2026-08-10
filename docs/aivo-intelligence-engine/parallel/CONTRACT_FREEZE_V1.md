@@ -21,15 +21,16 @@ zero-dependency `index` entry):
 
 | Contract | Module | Notes |
 |---|---|---|
-| `VersionPins` / `PartialVersionPins` | `refs` | The six A1 pins: `brainRevisionId`, `governedProfileRevisionId`, `observedStateVersion`, `curriculumVersion`, `accessPlanVersion`, `policyVersion` |
-| `GovernedProfileRevisionRef` | `refs` | Status vocabulary: `draft`, `pending-review`, `approved`, `active`, `superseded`, `rejected` |
-| `ObservedStateCheckpointRef` | `refs` | Immutable, append-only checkpoints |
+| `VersionPins` / `PartialVersionPins` | `refs` | The six A1 pins: `brainRevisionId` (composite `<brainStateId>@v<brainVersion>` via `composeBrainRevisionId`), `governedProfileRevisionId` (uuid of `learner_adaptive_profiles`), `observedStateVersion` (monotonic integer), `curriculumVersion`, `accessPlanVersion`, `policyVersion` |
+| `BrainIdentity` | `refs` | The pin quad tutor-svc already emits (migrations 0178/0184); approval statuses mirror ADR 0042 (`pending_parent_review`, `approved`, `amended`, `declined`; teach gate = `approved`/`amended`) |
+| `GovernedProfileRevisionRef` | `refs` | Status vocabulary = persisted `learner_adaptive_profiles.review_status`: `pending_review`, `approved`, `superseded` |
+| `ObservedStateCheckpointRef` | `refs` | Immutable, append-only checkpoints; integer version per `learner_observed_state_checkpoints` |
 | `CurriculumNodeRef` | `refs` | 14 node kinds; prerequisite/compatibility relations are edges, not nodes |
 | `ContentArtifactRef` | `refs` | Exact SHA-256 content binding; source kinds; optional license ref |
 | `CapabilityReadiness` | `refs` | Uses the shared readiness-state vocabulary |
 | `AssessmentEvidence` | `assessment` | Immutable channel; barrier ⇒ `scoringEligible=false`; scored ⇒ reviewed-bank item pin; channel ⇔ attribution agreement |
 | `AccessBarrierEvent` | `assessment` | No score/outcome fields by construction |
-| `LearnerSkillState` | `learner-state` | Mastery from independent evidence only; per-channel tallies stay separate |
+| `LearnerSkillState` | `learner-state` | Grounded in the persisted `learner_skill_mastery` row (BKT/DKT store): `pMastery`/`theta`/`nObs`/channel tallies/`accessBarrierCount`/dual mastery flags; barriers never move the posterior. Trend vocabulary: `rising`, `stable`, `declining`, `volatile`, `unknown` |
 | `LearnerGoalProgressState` | `learner-state` | Closed measure vocabulary with no compliance proxies |
 | `ActionCandidate` | `policy` | `eligible` ⇔ all hard constraints passed; tutor must own subject |
 | `NextBestLearningActionDecision` | `policy` | Full candidate set persisted; selected candidate must be eligible; active learned ranker ⇒ propensity |
@@ -45,7 +46,13 @@ Shared vocabularies (also frozen): 14 tutor keys, 16 subject ids, the
 canonical tutor→subject mapping, grade bands/levels, tenancy kinds, surfaces,
 response modes, evidence channels (`independent`/`supported`), readiness
 states (`ready`, `degraded`, `insufficient-bank`, `unsupported-locale`,
-`unvalidated-modality`, `pending-review`, `unavailable`).
+`unvalidated-modality`, `pending-review`, `unavailable`), and the legacy
+subject alias map (`LEGACY_SUBJECT_ALIASES` + `canonicalizeSubject`) that
+reconciles the four subject vocabularies coexisting in main (contracts
+kebab-case canon; skill-graphs snake_case seeds; @aivo/scoring
+`canonicalSubjectKey`, which emits `life-skills` where the canon is `life`;
+curriculum-svc free-text). New code writes canonical ids; converters go
+through the map at every boundary.
 
 ## Consumption
 

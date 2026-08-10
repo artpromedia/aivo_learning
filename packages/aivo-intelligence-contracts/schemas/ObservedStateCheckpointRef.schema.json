@@ -14,7 +14,8 @@
           "$ref": "#/definitions/ObservedStateCheckpointRef/properties/learnerId"
         },
         "observedStateVersion": {
-          "$ref": "#/definitions/ObservedStateCheckpointRef/properties/learnerId"
+          "type": "integer",
+          "minimum": 0
         },
         "capturedAt": {
           "type": "string",

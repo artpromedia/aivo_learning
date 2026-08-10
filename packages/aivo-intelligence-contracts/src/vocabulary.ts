@@ -71,6 +71,51 @@ export const TUTOR_SUBJECTS: Readonly<Record<TutorKey, readonly SubjectId[]>> = 
   muse: ["art"],
 } as const;
 
+/**
+ * Legacy subject vocabularies that coexist in main and their canonical ids.
+ * Sources: packages/skill-graphs seeds (snake_case: `ela`, `sel`,
+ * `life_skills`, `pe_health`, `world_languages`, `stem_engineering`,
+ * `creative_arts`), @aivo/scoring `canonicalSubjectKey` (kebab-case but emits
+ * `life-skills`, and folds ela→reading), and curriculum-svc snapshot subjects
+ * (free text, currently `ela`/`math`). Converters at every boundary go
+ * through this map; new code writes canonical ids only.
+ *
+ * `ela` spans two canonical subjects; this 1:1 map resolves it to `reading`
+ * (matching @aivo/scoring's shipped behavior) and `SUBJECTS_SPANNED_BY_ELA`
+ * records the full span for consumers that need both.
+ */
+export const LEGACY_SUBJECT_ALIASES: Readonly<Record<string, SubjectId>> = {
+  ela: "reading",
+  english: "reading",
+  sel: "social",
+  social_studies: "social-studies",
+  "life-skills": "life",
+  life_skills: "life",
+  executive_function: "executive-function",
+  pe_health: "physical-education",
+  pe: "physical-education",
+  world_languages: "world-languages",
+  stem_engineering: "engineering",
+  creative_arts: "art",
+  mathematics: "math",
+} as const;
+
+export const SUBJECTS_SPANNED_BY_ELA = ["reading", "writing"] as const satisfies readonly SubjectId[];
+
+/**
+ * Resolve any known subject spelling (canonical, snake_case legacy, or a
+ * known alias) to its canonical SubjectId; null when unrecognized. Unknown
+ * ids are a caller decision, never silently invented.
+ */
+export function canonicalizeSubject(raw: string | null | undefined): SubjectId | null {
+  if (raw == null) return null;
+  const trimmed = raw.trim().toLowerCase();
+  if (trimmed.length === 0) return null;
+  if ((SUBJECT_IDS as readonly string[]).includes(trimmed)) return trimmed as SubjectId;
+  const aliased = LEGACY_SUBJECT_ALIASES[trimmed] ?? LEGACY_SUBJECT_ALIASES[trimmed.replace(/-+/g, "_")];
+  return aliased ?? null;
+}
+
 /** Reverse lookup: which tutor owns a subject. */
 export function tutorForSubject(subject: SubjectId): TutorKey {
   for (const tutor of TUTOR_KEYS) {

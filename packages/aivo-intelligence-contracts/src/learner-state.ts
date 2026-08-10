@@ -18,44 +18,67 @@ import type { SubjectId } from "./vocabulary.js";
 
 /* ----------------------------- Skill state ---------------------------- */
 
+/**
+ * Trend vocabulary grounded in what ships: mastery-svc emits
+ * `rising | stable | declining` over its rolling posterior window
+ * (TREND_WINDOW=5) and packages/db's MasteryTrend adds `volatile`;
+ * `unknown` covers cold start where no window exists yet.
+ */
 export const MASTERY_TRENDS = [
-  "improving",
+  "rising",
   "stable",
   "declining",
+  "volatile",
   "unknown",
 ] as const;
 export type MasteryTrend = (typeof MASTERY_TRENDS)[number];
 
-/** Per-channel evidence tallies, kept separate end to end. */
-export interface ChannelEvidenceSummary {
-  evidenceCount: number;
-  /** RFC3339 timestamp of the newest contributing evidence, if any. */
-  lastEvidenceAt?: string;
-}
-
+/**
+ * Canonical wire shape of per-(learner, skill) observed state, modeled on the
+ * persisted `learner_skill_mastery` row (mastery-svc BKT/DKT store) rather
+ * than invented: pMastery/theta are the same estimates the tracer serves,
+ * theta on the logit scale shared with the adaptive-baseline engine.
+ *
+ * Charter invariants carried by the shape:
+ * - `pMastery` moves only on scored observations; access barriers increment
+ *   `accessBarrierCount` and never move the posterior, theta, or `nObs`.
+ * - Independent and supported observation tallies stay separate, as do the
+ *   dual mastery flags — supported success never masquerades as independent
+ *   mastery.
+ */
 export interface LearnerSkillState {
-  tenantId: string;
+  /** Nullable in main (`learner_skill_mastery.tenant_id`). */
+  tenantId?: string;
   learnerId: string;
   subjectId: SubjectId;
-  /** Curriculum skill node id. */
+  /** Curriculum skill node id (free-form slug today; see CurriculumNodeRef). */
   skillId: string;
-  curriculumVersion: string;
-  /**
-   * Mastery estimate in [0, 1], derived from independent evidence only.
-   * Supported evidence informs instruction, never this number.
-   */
-  mastery: number;
-  /** Estimate uncertainty in [0, 1]; 1 = no information. */
-  uncertainty: number;
+  /** Posterior mastery estimate in [0, 1]. */
+  pMastery: number;
+  /** logit(pMastery) — the shared ability scale with adaptive-baseline. */
+  theta: number;
+  /** Cold-start prior the tracer started from. */
+  pInit?: number;
+  /** Scored observations applied to the posterior (excludes barriers). */
+  nObs: number;
+  independentObs: number;
+  supportedObs: number;
+  /** Barrier observations recorded WITHOUT moving the posterior. */
+  accessBarrierCount: number;
+  lastIndependentAt?: string;
+  lastSupportedAt?: string;
+  /** Binomial credible width: 2·sqrt(p(1−p)/(nObs+1)), 4 dp; absent = n/a. */
+  uncertainty?: number;
+  masteredIndependently: boolean;
+  masteredWithSupport: boolean;
   trend: MasteryTrend;
-  /** True when forgetting/decay has been applied since the last evidence. */
-  decayApplied: boolean;
-  independent: ChannelEvidenceSummary;
-  supported: ChannelEvidenceSummary;
-  /** Model that produced the estimate (e.g. "aivo-kt-bkt", version pinned). */
-  estimatorModelId: string;
-  estimatorModelVersion: string;
-  observedStateVersion: string;
+  /** Rolling posterior window (newest last) backing the trend. */
+  recentP?: number[];
+  /** Estimator version, e.g. "bkt-v1" or "dkt-v1". */
+  modelVersion: string;
+  calibrationVersion?: string;
+  /** Monotonic checkpoint version when snapshotted; absent on live reads. */
+  observedStateVersion?: number;
   /** RFC3339 timestamp of this state computation. */
   computedAt: string;
 }
@@ -120,7 +143,8 @@ export interface LearnerGoalProgressState {
    * goal evidence stay separate exactly like academic evidence.
    */
   evidenceChannel: "independent" | "supported";
-  observedStateVersion: string;
+  /** Monotonic checkpoint version when snapshotted; absent on live reads. */
+  observedStateVersion?: number;
   /** RFC3339 timestamp of this state computation. */
   computedAt: string;
 }
