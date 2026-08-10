@@ -138,6 +138,14 @@ jobs:
   agent-eval:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Signal-only by this workflow's own contract (see the banner above):
+    # nothing in the release path consumes this job's output — the
+    # authoritative certificate is the `certify` job. continue-on-error
+    # encodes that honestly: the job still reports its own failure
+    # annotation, but an outage of the LIVE eval environment (a deployed
+    # ai-svc named by AGENT_EVAL_AI_SVC_URL, outside this repo) no longer
+    # paints a green release path red.
+    continue-on-error: true
     steps:
       - name: Resolve commit to evaluate
         id: sha
