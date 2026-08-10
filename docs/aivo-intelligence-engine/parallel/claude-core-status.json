@@ -1,6 +1,6 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "e6d8610d",
+  "candidateSha": "a80cf2e4",
   "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
@@ -29,7 +29,10 @@
     "contracts:a8 scorecard reconciliation (ModelScorecardRef canonical; mastery + agent-cert projected honestly, gaps named not faked)",
     "family:a6 multidimensional rubric state (per-dimension vector, no scalar collapse, channel-separated; migration 0208)",
     "adaptive-baseline:a5 Mantel-Haenszel DIF + field-test promotion gate (ETS A/B/C, category-C disqualifying, thin-data->review)",
-    "model-serving:a8 no-egress enforcement (hosted-provider denylist + default-deny allowlist code half + default-deny NetworkPolicy network half)"
+    "model-serving:a8 no-egress enforcement (hosted-provider denylist + default-deny allowlist code half + default-deny NetworkPolicy network half)",
+    "curriculum:a4 authoring lifecycle (closed transition graph, approved-only serving, tombstone retire replacing hard delete, license metadata) + school/class/learner overlays (narrowest-wins, no stacking) + internationalized /path + the misconception node kind with observable indicators",
+    "scoring:a5 lossless PRE_K/ADULT grade-band vocabulary (explicit delivery projection instead of a silent floor)",
+    "events:x2 runtime adoption — homework-svc payload TYPE + subject from @aivo/events (was a hand-mirrored copy with no dependency); recommendation-svc drain uses subjectFor"
   ],
   "changedPaths": [
     "packages/aivo-intelligence-contracts/**",
@@ -63,7 +66,10 @@
     "0205_mastery_evidence_age (additive ALTER + honest backfill; reviewed down)",
     "0206_goal_progress_measurements (additive; reviewed down)",
     "0207_legal_holds (additive; reviewed down)",
-    "0208_rubric_assessments (additive; reviewed down)"
+    "0208_rubric_assessments (additive; reviewed down)",
+    "0209_curriculum_lifecycle (additive ALTER; reviewed down)",
+    "0210_curriculum_pack_overlays (additive; reviewed down)",
+    "0211_curriculum_misconceptions (additive; reviewed down)"
   ],
   "apiOrContractChanges": [
     "@aivo/aivo-intelligence-contracts 1.1.0 — additive: ./codecs, POLICY_VERSION_REGISTRY, ./privacy (DATA_PURPOSES, CONSENT_TYPE_PURPOSES, PurposeGrant + schema/fixture/JSON-Schema)",
@@ -93,5 +99,5 @@
     "platform-admin/researcher surfaces consuming the anonymized export must expect p<v>_<hex16> participant ids and handle the 503 unavailable envelope",
     "production must configure AIVO_PSEUDONYM_KEY_V1 (secret) before the research export is served"
   ],
-  "releaseRecommendation": "HOLD — A3 & A6 FULLY closed; A5 closed except A5-3 (documented-adequate) and A5-4 (content-dependent); A8-1/4/5/6 closed. Remaining open per GAP_LEDGER: A4-3..6, A5-4, A7-5, A8-2(partial)/7, X-2(partial); handoffs A1-5/A8-3"
+  "releaseRecommendation": "HOLD — A3, A6, A9 and the cross-cutting X rows FULLY closed; A4 closed except A4-3 (9-12 skill CONTENT authoring); A5 closed except A5-3 (documented-adequate) and the A5-4 instrument-authoring remainder; A8 closed except A8-2 (hosted-provider exit) and A8-7 (training pipelines); A7 closed except A7-5 (learned shadow ranker). Remaining open: A4-3, A5-3, A7-5, A8-2, A8-7 — all content-authoring or ML-infrastructure programs, not contract/service code. Handoffs A1-5/A8-3 stay Codex-lane."
 }
