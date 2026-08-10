@@ -1,6 +1,6 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "34c686bf",
+  "candidateSha": "e05bffb0",
   "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
@@ -15,7 +15,12 @@
     "model-serving-svc:authenticated gateway + deployment-binding registry (invoke serves only active canary/production bindings; kill switch; honest unavailable envelopes)",
     "events:versioned envelope v1 (correlation/causation ids, subjectFor, decision-plane event names)",
     "privacy:a3 purposes + effective periods (six-purpose closed vocabulary, fail-closed consent-type map, consents.purpose/effective_from/effective_until, expiry enforced alongside revocation)",
-    "privacy:a3 keyed pseudonymization (@aivo/security HMAC keyring, research export emits stable tenant-scoped p<v>_<hex16> ids, fail-closed 503 without a keyring)"
+    "privacy:a3 keyed pseudonymization (@aivo/security HMAC keyring, research export emits stable tenant-scoped p<v>_<hex16> ids, fail-closed 503 without a keyring)",
+    "errors:a9 ApiErrorEnvelope adoption (ai/brain/mastery/curriculum ad-hoc paths answer the frozen contract; structured bodies untouched; issue lists normalized)",
+    "ai-svc:a9 fleet budget ledger (one cap fleet-wide via atomic upsert-increment, loud per-replica degradation, quota-exhausted envelopes) + routing receipts (route trace, prompt-version + output-hash binding, gate verdicts appended)",
+    "mastery:a6 skill-id registry validation (catalogue-checked new rows, warn/enforce/off, loud degradation) + last_evidence_at staleness anchor (stamped on every observation incl. barriers)",
+    "recommendation:a7 calibrated evidence scoring (shrunk per-item strengths, SCORING_VERSION pinned, ranked) + runtime validation with boot-time policy-registry assertion",
+    "assessment:a5 randomesque exposure control (per-session seed, persisted, replay-identical) + one algorithm-marked version-pin grammar (contracts ./pins)"
   ],
   "changedPaths": [
     "packages/aivo-intelligence-contracts/**",
@@ -43,7 +48,10 @@
     "0199_lesson_explainer_quota_and_receipts (additive; reviewed down)",
     "0200_adaptive_policy_outcomes (additive; reviewed down)",
     "0201_model_deployment_bindings (additive; reviewed down)",
-    "0202_consent_purposes (additive ALTER on consents; reviewed down; mirrored as data-governance-svc chain 0003)"
+    "0202_consent_purposes (additive ALTER on consents; reviewed down; mirrored as data-governance-svc chain 0003)",
+    "0203_ai_tenant_budget_ledger (additive; reviewed down)",
+    "0204_ai_routing_receipts (additive; reviewed down)",
+    "0205_mastery_evidence_age (additive ALTER + honest backfill; reviewed down)"
   ],
   "apiOrContractChanges": [
     "@aivo/aivo-intelligence-contracts 1.1.0 — additive: ./codecs, POLICY_VERSION_REGISTRY, ./privacy (DATA_PURPOSES, CONSENT_TYPE_PURPOSES, PurposeGrant + schema/fixture/JSON-Schema)",
@@ -57,14 +65,15 @@
   "tests": [
     "packages/aivo-intelligence-contracts: 88 vitest + schemas:check green",
     "packages/events: 25 envelope tests green",
-    "packages/security: 128 node-test green (13 new pseudonym)",
-    "services/assessment-svc: 381/381 green, zero skips (real Postgres, banks v1+v2)",
+    "packages/security: 128 node-test green (13 pseudonym); adaptive-baseline 70 (5 exposure); contracts 95 + schemas:check",
+    "services/assessment-svc: 381/381 green, zero skips (incl. exposure-control + marked-pin drift gates)",
     "services/learning-svc: 200/200 green incl. golden path decision→outcome, zero skips",
-    "services/brain-svc: 342 pytest green; curriculum-svc 119; recommendation-svc 112/112; family-svc 174 (3 clamd tests are environment-blocked: proxy 403s database.clamav.net)",
+    "services/brain-svc 351 (10 envelope) + mypy now green; curriculum-svc 128 zero-skip; recommendation-svc 131 (19 new); mastery-svc 73 zero-skip (DKT torch); family-svc 174 (3 clamd env-blocked)",
     "services/data-governance-svc: 82 vitest + 14 node green, zero skips",
     "services/research-svc: 10/10 green incl. 4 DB-backed pseudonym-export tests",
     "services/model-serving-svc: 18 pytest + ruff + mypy green",
-    "packages/db: db:check:down green"
+    "packages/db: db:check:down green",
+    "services/ai-svc: 744 + ruff + mypy (2 skips are fail-closed model-key evals); budget/receipt DB suites run in billing-integration CI"
   ],
   "knownIntegrationNeeds": [
     "Codex lane must cherry-pick the contract bootstrap + 1.1.0 commits before contract-dependent work",
@@ -72,5 +81,5 @@
     "platform-admin/researcher surfaces consuming the anonymized export must expect p<v>_<hex16> participant ids and handle the 503 unavailable envelope",
     "production must configure AIVO_PSEUDONYM_KEY_V1 (secret) before the research export is served"
   ],
-  "releaseRecommendation": "HOLD — A0/A1(core)/A2/A4(core)/A5-1/A6-1(TS)/A7-1/3/4/A8-1/GL-X envelope/A3-1/2/5 closed and green; remaining open rows per docs/aivo-intelligence-engine/core/GAP_LEDGER.md (A3-3/4/6/7, A4-3..6, A5-2..6, A6-2..7, A7-2/5/6, A8-2/4/6/7, A9-1..3, handoffs A1-5/A8-3)"
+  "releaseRecommendation": "HOLD — additionally closed since 34c686bf: A9-1/2/3, A6-4/5, A7-2/6, A5-2, A5-5(grammar); remaining open per GAP_LEDGER: A3-3/4/6/7, A4-3..6, A5-4/6 (A5-3 documented-adequate), A6-2/3/6/7, A7-5, A8-2/4/5-rem/6/7, handoffs A1-5/A8-3"
 }
