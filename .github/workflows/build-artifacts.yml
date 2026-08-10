@@ -46,7 +46,7 @@ on:
         required: false
         type: string
       model:
-        description: "AI model for certification (overrides vars.AGENT_EVAL_MODEL; default: anthropic/claude-sonnet-4-6)"
+        description: "AI model for certification (overrides vars.AGENT_EVAL_MODEL; default: anthropic/claude-opus-5)"
         required: false
         type: string
   workflow_call:
@@ -60,7 +60,7 @@ on:
         required: false
         type: string
       model:
-        description: "AI model for certification (overrides vars.AGENT_EVAL_MODEL; default: anthropic/claude-sonnet-4-6)"
+        description: "AI model for certification (overrides vars.AGENT_EVAL_MODEL; default: anthropic/claude-opus-5)"
         required: false
         type: string
 
@@ -398,10 +398,16 @@ jobs:
           # Resolution order (most specific → documented default):
           #   1. workflow input (dispatch/call override)
           #   2. repo variable AGENT_EVAL_PROVIDER / AGENT_EVAL_MODEL
-          #   3. documented defaults: anthropic / anthropic/claude-sonnet-4-6
+          #   3. documented defaults: anthropic / anthropic/claude-opus-5
           # The script still fails closed if the final value is empty (belt+suspenders).
+          #
+          # The default tracks the head of ai-svc's MODEL_PRIORITY, so a release
+          # certifies the model production actually prefers. NOTE the repo
+          # variables OUTRANK this default — a release running a different model
+          # than the one written here means AGENT_EVAL_PROVIDER/AGENT_EVAL_MODEL
+          # are set in repo settings, which is invisible from the source tree.
           PROVIDER: ${{ inputs.provider || vars.AGENT_EVAL_PROVIDER || 'anthropic' }}
-          MODEL: ${{ inputs.model || vars.AGENT_EVAL_MODEL || 'anthropic/claude-sonnet-4-6' }}
+          MODEL: ${{ inputs.model || vars.AGENT_EVAL_MODEL || 'anthropic/claude-opus-5' }}
         run: |
           set -euo pipefail
           sha="${INPUT_SHA:-${GITHUB_SHA}}"
@@ -430,7 +436,7 @@ jobs:
             exit 1
           fi
           if [ -z "${MODEL}" ]; then
-            echo "::error title=AGENT_EVAL_MODEL unset::set the AGENT_EVAL_MODEL repository variable (e.g. anthropic/claude-sonnet-4-6). The release path never assumes a model silently."
+            echo "::error title=AGENT_EVAL_MODEL unset::set the AGENT_EVAL_MODEL repository variable (e.g. anthropic/claude-opus-5). The release path never assumes a model silently."
             exit 1
           fi
           {

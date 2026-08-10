@@ -10,7 +10,7 @@ How tutor-facing AI calls reach a model: the provider abstraction, configuration
 
 | Runtime | Abstraction | Providers |
 |---|---|---|
-| ai-svc (services topology) | LiteLLM gateway with a model-priority cascade | `anthropic/claude-opus-4-7` → `claude-sonnet-4-6` → `claude-haiku-4-5` → `gemini/gemini-3.0-pro` → `openai/gpt-5.5` (vision has its own chain) |
+| ai-svc (services topology) | LiteLLM gateway with a model-priority cascade | `anthropic/claude-opus-5` → `claude-opus-4-8` → `claude-sonnet-4-6` → `claude-haiku-4-5` → `gemini/gemini-3.0-pro` → `openai/gpt-5.5` (vision has its own chain) |
 | apps/web embedded brain (self-contained topology) | `GenerateInput → GenerateResult` contract (`llm.ts`) | Tier 1 per-student LoRA (`LORA_SERVING_URL`) → Tier 2 Anthropic (`ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL`) → Tier 3 deterministic floor |
 
 The prompt-spec's `TutorModelProvider` interface is decomposed across these seams: `generateLessonStep` ≡ the agent turn + `LESSON_SHELL` generation, `evaluateResponse` ≡ the agent evaluation tools + server scoring, `generateHint` ≡ `insert_scaffold`, `generateSummary` ≡ `compose_parent_summary`.

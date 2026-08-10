@@ -55,7 +55,7 @@ on:
         options: [anthropic, openai, gemini]
         default: anthropic
       model:
-        description: "litellm model id to pin (e.g. anthropic/claude-sonnet-4-6)"
+        description: "litellm model id to pin (e.g. anthropic/claude-opus-5)"
         required: true
         type: string
       allow_missing_ghcr_pat:
