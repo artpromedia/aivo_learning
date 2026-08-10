@@ -506,7 +506,7 @@ async def run_worker_pass(db: Session, batch_limit: int = 10) -> dict[str, int]:
     rows = db.execute(
         text(
             """SELECT id, tenant_id, learner_id, profile_revision, retry_count, status,
-                      updated_at, policy_version
+                      updated_at, policy_version, source_snapshot_hash
                FROM brain_clone_jobs
                WHERE status IN ('queued', 'awaiting_required_inputs')
                ORDER BY created_at LIMIT :n"""
@@ -541,6 +541,13 @@ async def run_worker_pass(db: Session, batch_limit: int = 10) -> dict[str, int]:
             stats["requeued"] += 1
         elif outcome == "failed":
             stats["failed"] += 1
+
+    # ADR 0012 drift alerting (GL-A1-3): bounded-cadence sweep of the legacy
+    # web lifecycle store against the canonical one. Observability only —
+    # exception-safe inside, never affects job processing.
+    from brain_svc.services.consolidation import maybe_run_drift_sweep
+
+    maybe_run_drift_sweep(db)
     return stats
 
 

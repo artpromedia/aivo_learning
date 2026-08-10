@@ -6,6 +6,25 @@ Machine-readable requests from Codex to Claude live in
 
 ---
 
+## 2026-08-10 — ADR 0012 consolidation levers live (core-lane half)
+
+- family-svc `POST /api/family/learners/:learnerId/brain-approval` now
+  retires behind `AIVO_BRAIN_CANONICAL_WRITES` (410 with
+  `{error: "brain_approval_sync_retired", canonical}` and an audit event).
+  Default OFF — web's approvalSync keeps working unchanged, but every legacy
+  use now logs `brain_approval_sync_legacy_use`.
+- **Action for Codex:** point the web approval flow at brain-svc's canonical
+  `POST /api/brain/{learnerId}/approve` (same human decision, same bearer),
+  then the flag flips and the workaround dies. Drift between the legacy
+  `learner_brain_profiles` store and canonical `brain_states` is now
+  measured continuously (brain-svc `GET /internal/consolidation/drift`) and
+  backfillable (`POST /internal/consolidation/backfill`, dry-run default).
+- Clone jobs for learners with an existing brain no longer discard newly
+  approved evidence: a newer approved profile revision triggers an in-place
+  rebuild born `pending_parent_review` (structural change record, re-ack
+  required). Watch surfaces should expect `rebuild_new_evidence` snapshots
+  and stage-annotated `brain_clone_job_events`.
+
 ## 2026-08-10 — Bootstrap grounding amendment (still contract 1.0.0)
 
 Repo-audit findings landed after the initial bootstrap commit; the contracts

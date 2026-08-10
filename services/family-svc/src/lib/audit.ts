@@ -108,6 +108,7 @@ export type FamilyAuditEventType =
   // Web-BFF onboarding approval propagated to the shared brain_states row
   // (the parent's teach-gate decision mirrored into the services store).
   | "BRAIN_APPROVAL_SYNCED"
+  | "BRAIN_APPROVAL_SYNC_RETIRED"
   // GEN-ED Curriculum Alignment (ADR 0013) — parent↔teacher curriculum
   // request lifecycle + the teacher curriculum pipeline (documents →
   // review → publish → assign). Every transition is audited.

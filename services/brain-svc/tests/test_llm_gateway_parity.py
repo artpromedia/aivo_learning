@@ -38,7 +38,7 @@ def _ai_svc_model_priority() -> list[str]:
 
 
 def test_model_priority_matches_ai_svc():
-    assert MODEL_PRIORITY == _ai_svc_model_priority(), (
+    assert _ai_svc_model_priority() == MODEL_PRIORITY, (
         "brain-svc MODEL_PRIORITY drifted from ai-svc — update BOTH twin "
         "literals together (services/ai-svc and services/brain-svc llm_gateway.py)"
     )

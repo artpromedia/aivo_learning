@@ -1288,6 +1288,19 @@ export const postLearnersByLearnerIdBrainApprovalSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    // ADR 0012 retirement (GL-A1-6): with AIVO_BRAIN_CANONICAL_WRITES
+    // enforced this workaround route is gone on purpose — 410 names the
+    // canonical writer so callers migrate instead of retrying.
+    410: {
+      type: "object",
+      required: ["error", "code", "canonical"],
+      additionalProperties: false,
+      properties: {
+        error: { type: "string" },
+        code: { type: "string" },
+        canonical: { type: "string" },
+      },
+    },
   },
 } as const;
 

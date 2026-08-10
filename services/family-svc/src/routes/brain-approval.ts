@@ -34,6 +34,19 @@ import { postLearnersByLearnerIdBrainApprovalSchema } from "./schemas.js";
  *     caller supplies, `xai_explanation` recording the sync provenance, and a
  *     `parent_approved` snapshot — the same trigger brain-svc stamps.
  */
+/**
+ * ADR 0012 consolidation flag (GL-A1-2/GL-A1-6): when canonical Brain writes
+ * are enforced, this workaround route is RETIRED — the web BFF must call
+ * brain-svc's own approve/amend endpoints so the canonical store has exactly
+ * one writer. Default OFF (legacy behavior unchanged) until the product lane
+ * lands the direct call; every legacy use is logged so the dual-write window
+ * is measurable, and flipping the flag needs no deploy on this service.
+ */
+function canonicalBrainWritesEnforced(): boolean {
+  const v = String(process.env.AIVO_BRAIN_CANONICAL_WRITES ?? "").trim().toLowerCase();
+  return v === "1" || v === "true" || v === "on" || v === "yes";
+}
+
 export async function registerBrainApprovalRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
@@ -44,6 +57,35 @@ export async function registerBrainApprovalRoutes(app: FastifyInstance) {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
       const { learnerId } = request.params as { learnerId: string };
+
+      if (canonicalBrainWritesEnforced()) {
+        // Retired, honestly: the same human decision must land through the
+        // canonical writer. 410 (not 404) so the caller knows the route is
+        // gone on purpose, with the canonical target named.
+        request.log.warn(
+          { learnerId, event: "brain_approval_sync_retired" },
+          "brain-approval sync called with canonical writes enforced",
+        );
+        await emitFamilyAudit({
+          db,
+          request,
+          eventType: "BRAIN_APPROVAL_SYNC_RETIRED",
+          tenantId: claims.tenantId,
+          learnerId,
+          resourceId: learnerId,
+          details: { canonical: "brain-svc POST /api/brain/{learnerId}/approve" },
+          actor: { userId: claims.sub, role: claims.role },
+        });
+        return reply.code(410).send({
+          error: "brain_approval_sync_retired",
+          code: "use_canonical_brain_svc",
+          canonical: "brain-svc POST /api/brain/{learnerId}/approve",
+        });
+      }
+      request.log.warn(
+        { learnerId, event: "brain_approval_sync_legacy_use" },
+        "DEPRECATED brain-approval sync used (ADR 0012 consolidation window)",
+      );
 
       // Mutation gate: parent-owner or platform admin ONLY (never the broader
       // care-team read union — approving a child's brain is a guardian act).

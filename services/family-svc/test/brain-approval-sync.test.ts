@@ -176,3 +176,66 @@ test("brain-approval sync: create, flip, no-op, authz", { skip: SKIP }, async ()
     await teardown();
   }
 });
+
+test("ADR 0012 retirement flag: canonical writes enforced → 410 with pointer", { skip: SKIP }, async () => {
+  const { app, db, teardown } = await bootstrap();
+  const { signJWT } = await import("@aivo/security");
+  const { tenants, users, learners, brainStates } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const stamp = Date.now();
+  process.env.AIVO_BRAIN_CANONICAL_WRITES = "1";
+  try {
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `baret-${stamp}`, type: "B2C_FAMILY" } as any)
+      .returning();
+    const [parent] = await db
+      .insert(users)
+      .values({
+        tenantId: tenant.id,
+        name: "baret-parent",
+        role: "PARENT",
+        email: `baret-parent-${stamp}@test.local`,
+      } as any)
+      .returning();
+    const [kid] = await db
+      .insert(users)
+      .values({
+        tenantId: tenant.id,
+        name: "baret-kid",
+        role: "LEARNER",
+        email: `baret-kid-${stamp}@test.local`,
+      } as any)
+      .returning();
+    const [learner] = await db
+      .insert(learners)
+      .values({ tenantId: tenant.id, userId: kid.id, parentId: parent.id, name: "Retired Kid" } as any)
+      .returning();
+    const parentToken = await signJWT({
+      sub: parent.id,
+      role: "PARENT",
+      tenantId: tenant.id,
+      email: parent.email,
+    });
+
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/family/learners/${learner.id}/brain-approval`,
+      headers: { authorization: `Bearer ${parentToken}`, "content-type": "application/json" },
+      payload: { approvalStatus: "approved" },
+    });
+    // Retired on purpose: 410 names the canonical writer; NOTHING was written.
+    assert.equal(res.statusCode, 410, res.body);
+    const body = JSON.parse(res.body);
+    assert.equal(body.error, "brain_approval_sync_retired");
+    assert.match(body.canonical, /brain-svc/);
+    const rows = await db
+      .select()
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learner.id));
+    assert.equal(rows.length, 0, "the retired route must not write brain_states");
+  } finally {
+    delete process.env.AIVO_BRAIN_CANONICAL_WRITES;
+    await teardown();
+  }
+});

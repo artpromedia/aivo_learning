@@ -455,6 +455,54 @@ async def readiness_recheck(
     return {"rechecked": rechecked}
 
 
+def _require_internal_token(x_service_token: str | None) -> None:
+    """Internal-route gate: fail closed (503) when the token is unconfigured,
+    401 on mismatch — identical posture to /internal/readiness-recheck."""
+    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    if not token:
+        raise HTTPException(
+            status_code=503,
+            detail="INTERNAL_SERVICE_TOKEN is not configured; internal consolidation disabled",
+        )
+    if x_service_token != token:
+        raise HTTPException(status_code=401, detail="service token required")
+
+
+@router.get("/internal/consolidation/drift")
+async def consolidation_drift(
+    db: Session = Depends(get_db),
+    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+):
+    """ADR 0012 drift report (GL-A1-3): web-approved learners classified
+    against the canonical store. Ids and statuses only — no profile content.
+    """
+    _require_internal_token(x_service_token)
+    from brain_svc.services.consolidation import detect_drift
+
+    return detect_drift(db)
+
+
+@router.post("/internal/consolidation/backfill")
+async def consolidation_backfill(
+    body: dict = Body(default_factory=dict),
+    db: Session = Depends(get_db),
+    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+):
+    """ADR 0012 provenance-preserving backfill (GL-A1-4). Dry-run by DEFAULT:
+    the caller must send {"dryRun": false} to apply. Flips migrate a recorded
+    parent approval only (never profile content); missing canonical rows get
+    a clone job enqueued so the build flows through the real gates; a rebuilt
+    profile still parks at review_required — the parent's fresh review is the
+    one act software never fabricates."""
+    _require_internal_token(x_service_token)
+    from brain_svc.services.consolidation import execute_backfill, plan_backfill
+
+    dry_run = body.get("dryRun", True) is not False
+    limit = body.get("limit") if isinstance(body.get("limit"), int) else 200
+    actions = plan_backfill(db, limit=limit)
+    return execute_backfill(db, actions, dry_run=dry_run)
+
+
 @router.get("/{learner_id}/clone-jobs")
 async def get_clone_jobs(learner_id: str, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     """Durable clone-job status: the latest job plus its append-only event
