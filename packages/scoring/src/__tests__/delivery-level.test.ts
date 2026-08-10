@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  EXTENDED_GRADE_BANDS,
   GRADE_BANDS,
   canonicalSubjectKey,
+  deliveryBandForExtended,
   deliveryLevelFromTheta,
   deliveryLevelsFromThetas,
   gradeBandIndex,
+  normalizeExtendedGradeBand,
   normalizeGradeBand,
 } from "../delivery-level.js";
 
@@ -130,5 +133,56 @@ describe("deliveryLevelsFromThetas (Wave C, G1)", () => {
   it("clamps every subject to [K, enrolled]", () => {
     const out = deliveryLevelsFromThetas({ math: -9, reading: 9 }, "1");
     expect(out).toEqual({ math: "K", reading: "1" });
+  });
+});
+
+describe("extended grade bands (GL-A5-4)", () => {
+  it("preserves PRE_K instead of flooring or dropping it", () => {
+    // The K-12 normalizer is INCONSISTENT about pre-K: the hyphen form
+    // floors to K while the underscore form skill-graphs actually authors
+    // ("PRE_K") parses to null. Either way the distinction is lost.
+    expect(normalizeGradeBand("pre-k")).toBe("K");
+    expect(normalizeGradeBand("PRE_K")).toBeNull();
+    // The lossless vocabulary keeps the distinction the skill graph authors.
+    expect(normalizeExtendedGradeBand("PRE_K")).toBe("PRE_K");
+    expect(normalizeExtendedGradeBand("pre-k")).toBe("PRE_K");
+    expect(normalizeExtendedGradeBand("PreK")).toBe("PRE_K");
+    expect(normalizeExtendedGradeBand("preschool")).toBe("PRE_K");
+  });
+
+  it("parses ADULT, which the K-12 normalizer cannot express at all", () => {
+    expect(normalizeGradeBand("ADULT")).toBeNull();
+    expect(normalizeExtendedGradeBand("ADULT")).toBe("ADULT");
+    expect(normalizeExtendedGradeBand("post-secondary")).toBe("ADULT");
+  });
+
+  it("agrees with the K-12 normalizer everywhere else", () => {
+    for (const input of ["K", "0", "3", "Grade 7", "12th", "twelfth", "Year 4"]) {
+      expect(normalizeExtendedGradeBand(input)).toBe(normalizeGradeBand(input));
+    }
+  });
+
+  it("returns null for unparseable input — never a substituted constant", () => {
+    expect(normalizeExtendedGradeBand("")).toBeNull();
+    expect(normalizeExtendedGradeBand(null)).toBeNull();
+    expect(normalizeExtendedGradeBand("banana")).toBeNull();
+    expect(normalizeExtendedGradeBand("13")).toBeNull();
+  });
+
+  it("projects to a delivery band EXPLICITLY, at the point of use", () => {
+    expect(deliveryBandForExtended("PRE_K")).toBe("K");
+    expect(deliveryBandForExtended("ADULT")).toBe("12");
+    expect(deliveryBandForExtended("5")).toBe("5");
+  });
+
+  it("covers the skill-graphs vocabulary end to end", () => {
+    // EXTENDED_GRADE_BANDS must be exactly PRE_K + K-12 + ADULT, the set
+    // @aivo/skill-graphs targets content against.
+    expect(EXTENDED_GRADE_BANDS[0]).toBe("PRE_K");
+    expect(EXTENDED_GRADE_BANDS[EXTENDED_GRADE_BANDS.length - 1]).toBe("ADULT");
+    expect(EXTENDED_GRADE_BANDS).toHaveLength(GRADE_BANDS.length + 2);
+    for (const band of EXTENDED_GRADE_BANDS) {
+      expect(normalizeExtendedGradeBand(band)).toBe(band);
+    }
   });
 });

@@ -54,10 +54,67 @@ const ORDINAL_WORDS: Record<string, GradeBand> = {
 };
 
 /**
+ * Extended grade bands (GL-A5-4). `@aivo/skill-graphs` targets content at
+ * PRE_K and ADULT in addition to K-12; `normalizeGradeBand` collapses both
+ * into the K-12 domain (PRE_K floors to K, ADULT is unparseable), which
+ * silently makes PRE_K-targeted and adult content unreachable through
+ * normalized routing. `ExtendedGradeBand` is the LOSSLESS vocabulary — the
+ * same set skill-graphs authors against.
+ */
+export const EXTENDED_GRADE_BANDS = ["PRE_K", ...GRADE_BANDS, "ADULT"] as const;
+export type ExtendedGradeBand = (typeof EXTENDED_GRADE_BANDS)[number];
+
+/**
+ * Lossless normalization to the skill-graphs band vocabulary: PRE_K and
+ * ADULT survive as themselves instead of being floored or dropped. Use this
+ * wherever content targeting is at stake (pack/skill selection); use
+ * `normalizeGradeBand` only where a K-12 delivery level is genuinely
+ * required. Returns null for unparseable input — never a substituted
+ * constant.
+ */
+export function normalizeExtendedGradeBand(
+  input: string | null | undefined,
+): ExtendedGradeBand | null {
+  if (input == null) return null;
+  const raw = String(input).trim().toLowerCase();
+  if (raw.length === 0) return null;
+  if (
+    raw === "pre-k" ||
+    raw === "prek" ||
+    raw === "pre_k" ||
+    raw === "pre k" ||
+    raw === "preschool" ||
+    raw === "pk"
+  ) {
+    return "PRE_K";
+  }
+  if (raw === "adult" || raw === "adult-ed" || raw === "adult education" || raw === "post-secondary") {
+    return "ADULT";
+  }
+  return normalizeGradeBand(input);
+}
+
+/**
+ * The K-12 delivery band an extended band maps onto, for the paths that
+ * genuinely need one. PRE_K delivers at K and ADULT at 12 — but this is an
+ * EXPLICIT, named projection at the point of use, not a silent loss inside
+ * parsing.
+ */
+export function deliveryBandForExtended(band: ExtendedGradeBand): GradeBand {
+  if (band === "PRE_K") return "K";
+  if (band === "ADULT") return "12";
+  return band;
+}
+
+/**
  * Normalize a free-form grade string ("K", "k", "0", "3", "Grade 3",
- * "3rd", "THIRD", "Year 4") to a canonical band, or null when it cannot be
- * parsed. Callers must treat null as "grade unknown" and surface it — never
- * substitute a constant.
+ * "3rd", "THIRD", "Year 4") to a canonical K-12 band, or null when it
+ * cannot be parsed. Callers must treat null as "grade unknown" and surface
+ * it — never substitute a constant.
+ *
+ * NOTE (GL-A5-4): this deliberately floors PRE_K to K, because its result
+ * feeds K-12 delivery-level selection. For CONTENT TARGETING use
+ * `normalizeExtendedGradeBand`, which preserves PRE_K and ADULT.
  */
 export function normalizeGradeBand(input: string | null | undefined): GradeBand | null {
   if (input == null) return null;
