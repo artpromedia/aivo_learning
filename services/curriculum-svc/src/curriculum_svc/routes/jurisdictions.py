@@ -16,6 +16,10 @@ from pydantic import BaseModel
 
 from curriculum_svc.auth import Principal, require_service_or_user
 from curriculum_svc.catalogue import get_catalogue
+from curriculum_svc.grade_schemes import (
+    SchemeNotMappedError,
+    get_scheme,
+)
 from curriculum_svc.jurisdiction import (
     JurisdictionNotSeededError,
     MalformedJurisdictionError,
@@ -26,6 +30,22 @@ from curriculum_svc.jurisdiction import (
 router = APIRouter()
 
 
+class GradeBandOut(BaseModel):
+    """One native band label and what it means on the AIVO ladder.
+
+    `normalizedBands` has more than one entry for a span (UAE "Cycle 1"
+    covers Grades 1-4). The equivalence is AGE-ANCHORED — `entryAge` and
+    `exitAge` are the anchor, published so a consumer can see the basis
+    rather than trusting an opaque mapping. It is not a standard-by-standard
+    content alignment and is not offered as one.
+    """
+
+    label: str
+    normalizedBands: list[str]
+    entryAge: int
+    exitAge: int
+
+
 class ResolvedJurisdictionOut(BaseModel):
     country: str
     region: str | None = None
@@ -34,9 +54,36 @@ class ResolvedJurisdictionOut(BaseModel):
     frameworkCode: str
     frameworkName: str
     gradeBandScheme: str
+    # GL-A4-3: the band labels this jurisdiction actually uses, in ladder
+    # order. Naming a scheme without publishing its vocabulary left callers
+    # guessing — which is how content ended up filed under labels no query
+    # ever asked for. None when the scheme has no authored band table.
+    gradeBands: list[GradeBandOut] | None = None
+    # Set when `gradeBandScheme` is declared but unmapped, so a client can
+    # tell "this jurisdiction has no band table yet" from "no bands exist".
+    gradeBandsUnavailableReason: str | None = None
 
     @classmethod
     def from_resolved(cls, r: ResolvedJurisdiction) -> ResolvedJurisdictionOut:
+        bands: list[GradeBandOut] | None = None
+        reason: str | None = None
+        try:
+            scheme = get_scheme(r.grade_band_scheme)
+        except SchemeNotMappedError:
+            reason = (
+                f"grade band scheme '{r.grade_band_scheme}' has no authored band "
+                "table; curriculum for this jurisdiction cannot be routed by band"
+            )
+        else:
+            bands = [
+                GradeBandOut(
+                    label=e.label,
+                    normalizedBands=list(e.bands),
+                    entryAge=e.entry_age,
+                    exitAge=e.exit_age,
+                )
+                for e in scheme.entries
+            ]
         return cls(
             country=r.country,
             region=r.region,
@@ -45,6 +92,8 @@ class ResolvedJurisdictionOut(BaseModel):
             frameworkCode=r.framework_code,
             frameworkName=r.framework_name,
             gradeBandScheme=r.grade_band_scheme,
+            gradeBands=bands,
+            gradeBandsUnavailableReason=reason,
         )
 
 

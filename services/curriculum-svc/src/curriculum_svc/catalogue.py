@@ -17,8 +17,17 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import lru_cache
 from importlib import resources
+from typing import Protocol
 
 from curriculum_svc.frameworks import get_framework, normalize_country
+from curriculum_svc.grade_schemes import (
+    BandLabelNotRecognizedError,
+    SchemeNotMappedError,
+    label_key,
+    normalized_bands,
+    resolve_bands_any_scheme,
+    scheme_for_country,
+)
 from curriculum_svc.jurisdiction import (
     JurisdictionNotSeededError,
     MalformedJurisdictionError,
@@ -29,6 +38,47 @@ from curriculum_svc.jurisdiction import (
 _ZIP5_RE = re.compile(r"^\d{5}$")
 
 
+class _HasGradeBands(Protocol):
+    # Read-only: Skill and ContentPack are frozen dataclasses.
+    @property
+    def grade_band(self) -> str: ...
+
+    @property
+    def normalized_grade_bands(self) -> tuple[str, ...]: ...
+
+
+def matches_grade_band(row: _HasGradeBands, requested: str) -> bool:
+    """Whether a skill/pack belongs to the requested grade band (GL-A4-3).
+
+    Before this, band filtering was an exact string comparison against the
+    jurisdiction-NATIVE label, so a query for "3" could never match Nigeria's
+    "Primary-3" and a query for "K" could never match England's "Year-1".
+    International content compiled into the snapshot and was then dropped by
+    every band-matched query — present, counted as coverage, reachable by
+    nobody.
+
+    A row matches when the request equals its native label (so a caller that
+    already speaks the jurisdiction's vocabulary keeps working), or when the
+    request is one of the AIVO bands the native label covers. Spans match on
+    any band they cover.
+
+    A row whose `normalized_grade_bands` is empty predates this compilation
+    step; it falls back to native-only comparison rather than matching
+    nothing, so an older snapshot degrades to the previous behaviour instead
+    of silently emptying the catalogue.
+    """
+    native = row.grade_band
+    if requested == native:
+        return True
+    normalized = row.normalized_grade_bands
+    if not normalized:
+        return False
+    if requested in normalized:
+        return True
+    # Tolerate spelling variants of the native label ("Year 1" vs "Year-1").
+    return label_key(requested) == label_key(native)
+
+
 @dataclass(frozen=True)
 class Skill:
     id: str
@@ -37,6 +87,13 @@ class Skill:
     label: str
     summary: str
     prerequisites: tuple[str, ...]
+    # GL-A4-3: the AIVO bands this skill's jurisdiction-native `grade_band`
+    # covers (a span like UAE "Cycle 1" covers several). The native label
+    # stays authoritative for display; this is the routable projection.
+    # Defaults to empty: a hand-built catalogue or a pre-GL-A4-3 snapshot
+    # falls back to native-label comparison in `matches_grade_band` rather
+    # than matching nothing.
+    normalized_grade_bands: tuple[str, ...] = ()
     # Provenance: the authoritative standard/document this skill cites
     # (e.g. "NERDC Primary Mathematics, P3 Number"). Empty for older US
     # snapshot rows. Surfaced so consumers can audit where a code came from.
@@ -84,6 +141,8 @@ class ContentPack:
     grade_band: str
     skill_ids: tuple[str, ...]
     district_ids: tuple[str, ...]
+    #: GL-A4-3 — see Skill.normalized_grade_bands.
+    normalized_grade_bands: tuple[str, ...] = ()
     # schemaVersion 2: the framework this pack's standards belong to.
     framework_code: str = ""
     # GL-A4-2: "district" packs are visible only to their listed districts;
@@ -290,7 +349,7 @@ class Catalogue:
                 continue
             if subject is not None and s.subject != subject:
                 continue
-            if grade_band is not None and s.grade_band != grade_band:
+            if grade_band is not None and not matches_grade_band(s, grade_band):
                 continue
             out.append(s)
         # Stable order — sort by id so callers get a deterministic response.
@@ -320,7 +379,7 @@ class Catalogue:
                 continue
             if subject is not None and p.subject != subject:
                 continue
-            if grade_band is not None and p.grade_band != grade_band:
+            if grade_band is not None and not matches_grade_band(p, grade_band):
                 continue
             out.append(p)
         return sorted(out, key=lambda p: p.id)
@@ -432,12 +491,70 @@ class Catalogue:
 
 # ── Loader ────────────────────────────────────────────────────────────
 
+
+def _derive_bands(native: str, country: str | None) -> tuple[str, ...]:
+    """Normalized bands for a row the snapshot compiler did not annotate.
+
+    The compiled snapshot carries `normalizedGradeBands` for every row
+    (build_snapshot.py resolves them fail-closed). This fallback covers the
+    other two stores: rows read from Postgres and rows just written by the
+    authoring API, neither of which goes through the compiler.
+
+    Deriving here rather than persisting a column is deliberate — the bands
+    are a PROJECTION of the native label through the band table, so
+    computing them at load keeps every deployment consistent with the table
+    it actually ships, instead of leaving stale rows behind when the table
+    changes.
+
+    Returns () when the label cannot be resolved. That is honest absence,
+    not an error: `matches_grade_band` falls back to native-label comparison,
+    which is exactly the pre-GL-A4-3 behaviour — a row we cannot project is
+    no worse off than before, and never silently placed on a wrong rung.
+    """
+    if country:
+        try:
+            return normalized_bands(native, scheme_for_country(country).code)
+        except (SchemeNotMappedError, BandLabelNotRecognizedError):
+            return ()
+    return resolve_bands_any_scheme(native) or ()
+
+
 def _parse_snapshot(raw: dict) -> Catalogue:
+    # District → country, so a pack (and through it, a skill) can be
+    # resolved under the scheme that actually governs it.
+    country_by_district = {
+        d["id"]: normalize_country(d.get("country", "US")) or "US"
+        for d in raw.get("districts", [])
+    }
+
+    def _pack_country(p: dict) -> str | None:
+        countries = {
+            country_by_district[did]
+            for did in p.get("districtIds", [])
+            if did in country_by_district
+        }
+        # One unambiguous jurisdiction, or none — a pack spanning two
+        # countries has no single scheme and falls to consensus resolution.
+        return countries.pop() if len(countries) == 1 else None
+
+    skill_country: dict[str, str] = {}
+    for p in raw.get("contentPacks", []):
+        country = _pack_country(p)
+        if country is None:
+            continue
+        for sid in p.get("skillIds", []):
+            # A skill carried by packs from two countries is left unattributed
+            # rather than resolved under an arbitrary one.
+            if skill_country.setdefault(sid, country) != country:
+                skill_country[sid] = ""
+
     skills = [
         Skill(
             id=s["id"],
             subject=s["subject"],
             grade_band=s["gradeBand"],
+            normalized_grade_bands=tuple(s.get("normalizedGradeBands") or ())
+            or _derive_bands(s["gradeBand"], skill_country.get(s["id"]) or None),
             label=s.get("label", ""),
             summary=s.get("summary", ""),
             prerequisites=tuple(s.get("prerequisites", [])),
@@ -477,6 +594,8 @@ def _parse_snapshot(raw: dict) -> Catalogue:
             title=p.get("title", p["id"]),
             subject=p["subject"],
             grade_band=p["gradeBand"],
+            normalized_grade_bands=tuple(p.get("normalizedGradeBands") or ())
+            or _derive_bands(p["gradeBand"], _pack_country(p)),
             skill_ids=tuple(p.get("skillIds", [])),
             district_ids=tuple(p.get("districtIds", [])),
             framework_code=p.get("frameworkCode", ""),

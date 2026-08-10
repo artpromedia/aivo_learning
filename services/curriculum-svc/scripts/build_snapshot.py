@@ -30,6 +30,9 @@ import json
 import sys
 from pathlib import Path
 
+# Import the service package's band resolver without installing the service.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 # Bumped only when the snapshot *format* changes — NOT a wall-clock time,
 # so `--check` stays stable across rebuilds.
 SNAPSHOT_GENERATED_AT = "2026-06-06T00:00:00Z"
@@ -45,19 +48,39 @@ _SOURCE_DIR = _REPO_ROOT / "packages" / "content-pack" / "data"
 _SEED_CATALOGUE = (
     _REPO_ROOT / "packages" / "skill-graphs" / "data" / "catalogue.generated.json"
 )
-_SNAPSHOT_PATH = (
-    _REPO_ROOT
-    / "services"
-    / "curriculum-svc"
-    / "src"
-    / "curriculum_svc"
-    / "data"
-    / "skill_graphs.json"
+_PACKAGE_DATA_DIR = (
+    _REPO_ROOT / "services" / "curriculum-svc" / "src" / "curriculum_svc" / "data"
 )
+_SNAPSHOT_PATH = _PACKAGE_DATA_DIR / "skill_graphs.json"
+
+# GL-A4-3: the jurisdiction band table, owned by @aivo/scoring and emitted
+# by its `schemes:generate` script. Copied into the service package so the
+# service resolves bands at runtime against the SAME table the snapshot was
+# compiled with; `--check` gates both the copy and the snapshot.
+_SCHEMES_SOURCE = _REPO_ROOT / "packages" / "scoring" / "data" / "grade-band-schemes.json"
+_SCHEMES_BUNDLED = _PACKAGE_DATA_DIR / "grade_band_schemes.json"
 
 
 class BuildError(RuntimeError):
     """Raised on a structural problem in the source data (duplicate id, …)."""
+
+
+def _sync_scheme_artifact() -> str:
+    """Return the band-table artifact text, and make it importable.
+
+    The resolver reads the bundled copy, so it must be in place before
+    ``curriculum_svc.grade_schemes`` is imported below.
+    """
+    if not _SCHEMES_SOURCE.exists():
+        raise BuildError(
+            f"{_SCHEMES_SOURCE.relative_to(_REPO_ROOT)} is missing — run "
+            "`pnpm --filter @aivo/scoring run build && "
+            "pnpm --filter @aivo/scoring run schemes:generate`"
+        )
+    text = _SCHEMES_SOURCE.read_text(encoding="utf-8")
+    if not _SCHEMES_BUNDLED.exists() or _SCHEMES_BUNDLED.read_text(encoding="utf-8") != text:
+        _SCHEMES_BUNDLED.write_text(text, encoding="utf-8")
+    return text
 
 
 def _load_sources(source_dir: Path) -> list[tuple[str, dict]]:
@@ -91,11 +114,50 @@ def _district_record(country: str, d: dict) -> dict:
     }
 
 
-def _skill_record(s: dict) -> dict:
+def _normalized_bands(native: str, country: str, where: str) -> list[str]:
+    """AIVO bands a jurisdiction-native band label covers.
+
+    FAIL-CLOSED (GL-A4-3). Before this gate existed, a band label the
+    platform could not parse compiled into the snapshot anyway and was then
+    dropped by every band-matched query — 18 international skills served to
+    nobody, with the catalogue still reporting them as coverage. A band that
+    cannot be resolved is now a BUILD FAILURE, so unroutable content can
+    never ship silently again.
+    """
+    from curriculum_svc.grade_schemes import (
+        BandLabelNotRecognizedError,
+        SchemeNotMappedError,
+        scheme_for_country,
+    )
+
+    try:
+        scheme = scheme_for_country(country)
+    except SchemeNotMappedError as exc:
+        raise BuildError(
+            f"{where}: country '{country}' has no authored grade-band table "
+            f"({exc}). Author it in packages/scoring/src/grade-scheme.ts and "
+            "re-run `schemes:generate` — do not ship content that cannot be "
+            "routed."
+        ) from exc
+    try:
+        return list(scheme.resolve(native).bands)
+    except BandLabelNotRecognizedError as exc:
+        raise BuildError(
+            f"{where}: grade band '{native}' is not valid under scheme "
+            f"{scheme.code} ({exc})."
+        ) from exc
+
+
+def _skill_record(s: dict, country: str, source_name: str) -> dict:
     return {
         "id": s["id"],
         "subject": s["subject"],
         "gradeBand": s["gradeBand"],
+        # The native label stays authoritative for display and provenance;
+        # this is the routable projection onto the AIVO ladder.
+        "normalizedGradeBands": _normalized_bands(
+            s["gradeBand"], country, f"skill '{s['id']}' ({source_name})"
+        ),
         "label": s.get("label", ""),
         "summary": s.get("summary", ""),
         "prerequisites": list(s.get("prerequisites", [])),
@@ -103,12 +165,15 @@ def _skill_record(s: dict) -> dict:
     }
 
 
-def _pack_record(framework_code: str, p: dict) -> dict:
+def _pack_record(framework_code: str, p: dict, country: str, source_name: str) -> dict:
     return {
         "id": p["id"],
         "title": p.get("title", p["id"]),
         "subject": p["subject"],
         "gradeBand": p["gradeBand"],
+        "normalizedGradeBands": _normalized_bands(
+            p["gradeBand"], country, f"content pack '{p['id']}' ({source_name})"
+        ),
         "scope": p.get("scope", "district"),
         "districtIds": list(p.get("districtIds", [])),
         "skillIds": list(p.get("skillIds", [])),
@@ -118,6 +183,8 @@ def _pack_record(framework_code: str, p: dict) -> dict:
 
 def compile_snapshot(source_dir: Path = _SOURCE_DIR) -> dict:
     """Merge all source catalogues into one snapshot dict."""
+    # Must precede the first band resolution: the resolver reads the copy.
+    _sync_scheme_artifact()
     districts: dict[str, dict] = {}
     skills: dict[str, dict] = {}
     packs: dict[str, dict] = {}
@@ -131,12 +198,12 @@ def compile_snapshot(source_dir: Path = _SOURCE_DIR) -> dict:
                 raise BuildError(f"duplicate district id '{rec['id']}' (in {name})")
             districts[rec["id"]] = rec
         for s in data.get("skills", []):
-            rec = _skill_record(s)
+            rec = _skill_record(s, country, name)
             if rec["id"] in skills:
                 raise BuildError(f"duplicate skill id '{rec['id']}' (in {name})")
             skills[rec["id"]] = rec
         for p in data.get("contentPacks", []):
-            rec = _pack_record(framework_code, p)
+            rec = _pack_record(framework_code, p, country, name)
             if rec["id"] in packs:
                 raise BuildError(f"duplicate content pack id '{rec['id']}' (in {name})")
             packs[rec["id"]] = rec
@@ -147,12 +214,15 @@ def compile_snapshot(source_dir: Path = _SOURCE_DIR) -> dict:
     if _SEED_CATALOGUE.exists():
         seed = json.loads(_SEED_CATALOGUE.read_text(encoding="utf-8"))
         seed_framework = seed.get("framework", "AIVO")
+        # The seed catalogue is authored directly against the AIVO ladder,
+        # so it resolves under the US scheme.
+        seed_country = (seed.get("country") or "US").upper()
         for s in seed.get("skills", []):
-            rec = _skill_record(s)
+            rec = _skill_record(s, seed_country, "seed catalogue")
             if rec["id"] not in skills:
                 skills[rec["id"]] = rec
         for p in seed.get("contentPacks", []):
-            rec = _pack_record(seed_framework, p)
+            rec = _pack_record(seed_framework, p, seed_country, "seed catalogue")
             if rec["id"] in packs:
                 raise BuildError(f"duplicate content pack id '{rec['id']}' (seed catalogue)")
             packs[rec["id"]] = rec
@@ -198,6 +268,7 @@ def main(argv: list[str] | None = None) -> int:
     rendered = render(compile_snapshot())
 
     if args.check:
+        stale = False
         current = _SNAPSHOT_PATH.read_text(encoding="utf-8") if _SNAPSHOT_PATH.exists() else ""
         if current != rendered:
             print(
@@ -205,8 +276,22 @@ def main(argv: list[str] | None = None) -> int:
                 "`python services/curriculum-svc/scripts/build_snapshot.py` and commit.",
                 file=sys.stderr,
             )
+            stale = True
+        # The bundled band table must match the @aivo/scoring artifact, or the
+        # service would resolve bands against a different table than the one
+        # the snapshot was compiled with.
+        if _SCHEMES_BUNDLED.read_text(encoding="utf-8") != _SCHEMES_SOURCE.read_text(
+            encoding="utf-8"
+        ):
+            print(
+                "✗ bundled grade_band_schemes.json has drifted from "
+                "packages/scoring/data/grade-band-schemes.json — re-run the build.",
+                file=sys.stderr,
+            )
+            stale = True
+        if stale:
             return 1
-        print("✓ skill_graphs.json is up to date with the source catalogues.")
+        print("✓ skill_graphs.json and the bundled band table are up to date.")
         return 0
 
     _SNAPSHOT_PATH.write_text(rendered, encoding="utf-8")

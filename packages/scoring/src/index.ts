@@ -457,4 +457,5 @@ export function analyzeRecommendationSignals(
   return { sampleCount: window.length, candidates };
 }
 export * from "./delivery-level.js";
+export * from "./grade-scheme.js";
 export * from "./mastery.js";

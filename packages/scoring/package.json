@@ -8,7 +8,9 @@
   "scripts": {
     "build": "tsc",
     "prepare": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "schemes:generate": "node scripts/emit-grade-schemes.mjs",
+    "schemes:check": "node scripts/emit-grade-schemes.mjs --check"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
