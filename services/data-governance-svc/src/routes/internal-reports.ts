@@ -13,6 +13,7 @@
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { dsarRequests } from "@aivo/db";
+import { reconcileConsentStores } from "../services/consent-reconciliation.js";
 
 const CLOSED_STATUSES = new Set(["fulfilled", "rejected"]);
 
@@ -50,6 +51,28 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
         else dsarOpen++;
       }
       return reply.send({ tenantId, dsarOpen, dsarClosed });
+    },
+  );
+
+  /**
+   * GL-A3-3 — three-store consent reconciliation. Classifies every
+   * divergence between the canonical governance ledger and the two legacy
+   * stores (missing_canonical / state_conflict / orphaned); agreement is
+   * counted. Read-only: migration decisions stay with humans.
+   */
+  app.get<{ Querystring: { tenantId?: string } }>(
+    "/api/internal/reports/consent-reconciliation",
+    { preHandler: requireServiceToken },
+    async (req, reply) => {
+      if (!db) {
+        return reply.status(503).send({
+          error:
+            "data-governance-svc: database is not provisioned — reporting reads are unavailable",
+        });
+      }
+      const tenantId = req.query.tenantId;
+      if (!tenantId) return reply.status(400).send({ error: "tenantId is required" });
+      return reconcileConsentStores(db, tenantId);
     },
   );
 }
