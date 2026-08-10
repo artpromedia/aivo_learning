@@ -1,4 +1,5 @@
 import logging
+import os
 import time
 
 import litellm
@@ -7,6 +8,11 @@ logger = logging.getLogger("brain-svc.llm_gateway")
 
 litellm.set_verbose = False
 
+# Parity pair with services/ai-svc/src/ai_svc/services/llm_gateway.py
+# MODEL_PRIORITY. There is no cross-service Python import in this repo, so
+# the two gateways pin the same literal chain and
+# tests/test_llm_gateway_parity.py fails CI when either side drifts (the
+# established twin-literal pattern, cf. the ADR 0042 approval contract).
 MODEL_PRIORITY = [
     "anthropic/claude-opus-4-7",
     "anthropic/claude-sonnet-4-6",
@@ -14,6 +20,31 @@ MODEL_PRIORITY = [
     "gemini/gemini-3.0-pro",
     "openai/gpt-5.5",
 ]
+
+
+def _upstream_timeout_seconds() -> float:
+    """Per-request ceiling on a single provider call — mirrors ai-svc.
+
+    A provider that accepts a request and never answers is the one failure
+    the fallback loop cannot see (it only advances on `except Exception`).
+    Bounding the call converts a silent hang into an ordinary error the
+    fallback chain already handles. brain-svc historically lacked this bound,
+    so a hung upstream stalled clone-pipeline narration forever.
+    """
+    raw = os.getenv("AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS", "").strip()
+    if raw:
+        try:
+            parsed = float(raw)
+            if parsed > 0:
+                return parsed
+            logger.warning(
+                "AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS=%s is not positive; using default", raw
+            )
+        except ValueError:
+            logger.warning(
+                "AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS=%s is not a number; using default", raw
+            )
+    return 45.0
 
 
 def build_model_chain(preferred_model: str | None) -> list[str]:
@@ -49,6 +80,7 @@ async def generate_completion(
                 ],
                 temperature=temperature,
                 max_tokens=max_tokens,
+                timeout=_upstream_timeout_seconds(),
             )
 
             content = response.choices[0].message.content
