@@ -80,7 +80,7 @@ def register_deployment(
     body: dict = Body(default_factory=dict),
     x_service_token: str | None = Header(default=None, alias="x-service-token"),
 ) -> dict[str, Any]:
-    from model_serving_svc.contracts import validate_binding
+    from model_serving_svc.contracts import required_predecessor_stage, validate_binding
 
     _require_internal_token(x_service_token)
     issues = validate_binding(body)
@@ -94,6 +94,30 @@ def register_deployment(
     if session is None:
         raise _registry_unavailable()
     try:
+        # GL-A8-5: enforce the promotion ladder. This (modelId, modelVersion)
+        # must already have been registered at the predecessor stage — a model
+        # can never jump straight to a traffic stage.
+        predecessor = required_predecessor_stage(body["stage"])
+        if predecessor is not None:
+            prior = session.execute(
+                text(
+                    """SELECT 1 FROM model_deployment_bindings
+                       WHERE model_id = :mid AND model_version = :mv AND stage = :stage
+                       LIMIT 1"""
+                ),
+                {"mid": body["modelId"], "mv": body["modelVersion"], "stage": predecessor},
+            ).first()
+            if prior is None:
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "error": "binding_rejected",
+                        "issues": [
+                            f"stage-progression-violation:{body['stage']}"
+                            f"-requires-prior-{predecessor}"
+                        ],
+                    },
+                )
         previous = session.execute(
             text(
                 """SELECT deployment_id FROM model_deployment_bindings

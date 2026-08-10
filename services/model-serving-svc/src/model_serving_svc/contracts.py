@@ -37,6 +37,20 @@ DEPLOYMENT_STAGES = ("offline", "shadow", "staging", "canary", "production")
 
 EVALUATION_DATA_ORIGINS = ("real", "synthetic", "mixed")
 
+# GL-A8-5: stages are a LADDER, not just a label. A (modelId, modelVersion)
+# may only be registered at stage N once it has been registered at the
+# immediately preceding stage — a model can never jump straight to
+# production. `offline` is the entry point (no predecessor).
+_STAGE_PREDECESSOR = {
+    DEPLOYMENT_STAGES[i]: DEPLOYMENT_STAGES[i - 1] for i in range(1, len(DEPLOYMENT_STAGES))
+}
+
+
+def required_predecessor_stage(stage: str) -> str | None:
+    """The stage that must already exist for `stage` to be registrable.
+    None for the entry stage (offline) or an unknown stage."""
+    return _STAGE_PREDECESSOR.get(stage)
+
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _RFC3339_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"

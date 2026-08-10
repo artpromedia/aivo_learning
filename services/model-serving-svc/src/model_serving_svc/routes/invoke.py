@@ -141,3 +141,103 @@ async def invoke(
         "latencyMs": latency_ms,
         "output": resp.json(),
     }
+
+
+def _active_binding(model_id: str, stages: tuple[str, ...]) -> dict | None:
+    session = get_session()
+    if session is None:
+        return None
+    try:
+        placeholders = ", ".join(f"'{s}'" for s in stages)
+        row = (
+            session.execute(
+                text(
+                    "SELECT deployment_id, model_version, artifact_digest, stage "  # noqa: S608 — stages are literals from a fixed tuple
+                    "FROM model_deployment_bindings "
+                    f"WHERE model_id = :mid AND active = true AND stage IN ({placeholders}) "
+                    "ORDER BY activated_at DESC LIMIT 1"
+                ),
+                {"mid": model_id},
+            )
+            .mappings()
+            .first()
+        )
+        return dict(row) if row is not None else None
+    finally:
+        session.close()
+
+
+async def _call_runtime(model_id: str, body: dict) -> dict | None:
+    """Best-effort runtime call for the shadow path; None on any failure —
+    a shadow evaluation must never affect the caller."""
+    runtime = _runtime_url(model_id)
+    if runtime is None:
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=_runtime_timeout_seconds()) as client:
+            resp = await client.post(f"{runtime.rstrip('/')}/invoke", json=body)
+        if resp.status_code != 200:
+            return None
+        return resp.json()
+    except httpx.HTTPError:
+        return None
+
+
+@router.post("/v1/{model_id}/shadow-invoke")
+async def shadow_invoke(
+    model_id: str,
+    body: dict = Body(default_factory=dict),
+    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+) -> Any:
+    """Dark-launch evaluation (GL-A8-5): serve the PRODUCTION binding to the
+    caller exactly as /invoke would, and — when an active shadow binding
+    exists and its runtime answers — also compute the shadow's output and
+    return a non-authoritative comparison alongside. The shadow result is
+    NEVER served to the learner and a shadow failure never affects the
+    response; this is how a candidate earns promotion out of `shadow`."""
+    _require_internal_token(x_service_token)
+    if model_id not in AIVO_MODEL_FAMILY:
+        raise HTTPException(status_code=404, detail=f"unknown model id: {model_id}")
+    if _kill_switched(model_id):
+        return _unavailable(model_id, ["kill-switch"])
+
+    production = _active_binding(model_id, _TRAFFIC_STAGES)
+    if production is None:
+        return _unavailable(model_id, [f"no-active-traffic-deployment:{model_id}"])
+    served = await _call_runtime(model_id, body)
+    if served is None:
+        return _unavailable(model_id, [f"runtime-unavailable:{model_id}"])
+
+    shadow_binding = _active_binding(model_id, ("shadow",))
+    shadow_block: dict[str, Any] | None = None
+    if shadow_binding is not None:
+        shadow_runtime_key = "AIVO_MODEL_SHADOW_RUNTIME_" + model_id.upper().replace("-", "_") + "_URL"
+        shadow_url = os.environ.get(shadow_runtime_key)
+        shadow_output = None
+        if shadow_url:
+            try:
+                async with httpx.AsyncClient(timeout=_runtime_timeout_seconds()) as client:
+                    sresp = await client.post(f"{shadow_url.rstrip('/')}/invoke", json=body)
+                if sresp.status_code == 200:
+                    shadow_output = sresp.json()
+            except httpx.HTTPError:
+                shadow_output = None
+        shadow_block = {
+            "deploymentId": shadow_binding["deployment_id"],
+            "modelVersion": shadow_binding["model_version"],
+            "available": shadow_output is not None,
+            "agrees": shadow_output == served if shadow_output is not None else None,
+            # The shadow output is diagnostic only — carried for the caller's
+            # comparison logging, never substituted for the served result.
+            "output": shadow_output,
+        }
+
+    return {
+        "modelId": model_id,
+        "deploymentId": production["deployment_id"],
+        "modelVersion": production["model_version"],
+        "artifactDigest": production["artifact_digest"],
+        "stage": production["stage"],
+        "output": served,
+        "shadow": shadow_block,
+    }

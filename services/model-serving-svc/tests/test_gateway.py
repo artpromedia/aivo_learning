@@ -48,7 +48,40 @@ def _binding(model_id="aivo-embed", stage="production", **overrides):
         },
     }
     base.update(overrides)
+    # Keep the scorecard describing the bound model (id + version) so a
+    # version override does not trip the scorecard-mismatch rule.
+    base["scorecard"]["modelId"] = base["modelId"]
+    base["scorecard"]["modelVersion"] = base["modelVersion"]
     return base
+
+
+# GL-A8-5: a traffic stage is only registrable after the whole ladder below
+# it. This seeds offline→shadow→staging→canary so `target` is registrable,
+# and returns the canary deployment id (the natural rollback pointer).
+_LADDER = ("offline", "shadow", "staging", "canary")
+
+
+def _seed_ladder(client, model_id="aivo-embed", version="1.0.0", up_to="canary"):
+    last_id = None
+    for stage in _LADDER:
+        b = _binding(model_id=model_id, stage=stage, modelVersion=version)
+        if last_id:
+            b["rollbackDeploymentId"] = last_id
+        r = client.post("/api/model-serving/internal/deployments", json=b, headers=TOKEN)
+        assert r.status_code == 200, r.text
+        last_id = b["deploymentId"]
+        if stage == up_to:
+            break
+    return last_id
+
+
+def _seed_production(client, model_id="aivo-embed", version="1.0.0"):
+    rollback = _seed_ladder(client, model_id, version)
+    prod = _binding(model_id=model_id, stage="production", modelVersion=version)
+    prod["rollbackDeploymentId"] = rollback
+    r = client.post("/api/model-serving/internal/deployments", json=prod, headers=TOKEN)
+    assert r.status_code == 200, r.text
+    return prod
 
 
 def test_registration_requires_token(client):
@@ -68,26 +101,39 @@ def test_violating_binding_refused_with_full_issue_list(client):
 
 
 def test_registration_deactivates_previous_and_lists(client):
-    first = _binding()
-    second = _binding()
-    r1 = client.post("/api/model-serving/internal/deployments", json=first, headers=TOKEN)
-    assert r1.status_code == 200, r1.text
-    r2 = client.post("/api/model-serving/internal/deployments", json=second, headers=TOKEN)
-    assert r2.status_code == 200, r2.text
-    assert r2.json()["deactivatedPrevious"] == first["deploymentId"]
+    model = "aivo-rerank"
+    first = _seed_production(client, model_id=model, version="1.0.0")
+    second = _seed_production(client, model_id=model, version="2.0.0")
+    # Both were registered at production; the second deactivates the first.
     listed = client.get(
         "/api/model-serving/deployments",
-        params={"modelId": "aivo-embed", "active": True},
+        params={"modelId": model, "active": True},
     ).json()["deployments"]
-    active_ids = {d["deployment_id"] for d in listed}
-    assert second["deploymentId"] in active_ids
-    assert first["deploymentId"] not in active_ids
+    prod_active = {d["deployment_id"] for d in listed if d["stage"] == "production"}
+    assert second["deploymentId"] in prod_active
+    assert first["deploymentId"] not in prod_active
+
+
+def test_stage_progression_ladder_is_enforced(client):
+    model = "aivo-policy"
+    # Unique version so a prior run's ladder never pre-satisfies the check.
+    version = f"1.0.0-{uuid.uuid4().hex[:8]}"
+    # Jumping straight to production is refused.
+    prod = _binding(model_id=model, stage="production", modelVersion=version)
+    res = client.post("/api/model-serving/internal/deployments", json=prod, headers=TOKEN)
+    assert res.status_code == 422
+    assert any(
+        i.startswith("stage-progression-violation") for i in res.json()["detail"]["issues"]
+    )
+    # After seeding the ladder, the same production binding is accepted.
+    prod["rollbackDeploymentId"] = _seed_ladder(client, model_id=model, version=version)
+    ok = client.post("/api/model-serving/internal/deployments", json=prod, headers=TOKEN)
+    assert ok.status_code == 200, ok.text
 
 
 def test_invoke_without_runtime_is_honestly_unavailable(client, monkeypatch):
     monkeypatch.delenv("AIVO_MODEL_RUNTIME_AIVO_EMBED_URL", raising=False)
-    binding = _binding()
-    client.post("/api/model-serving/internal/deployments", json=binding, headers=TOKEN)
+    _seed_production(client)
     res = client.post("/api/model-serving/v1/aivo-embed/invoke", json={"input": "x"}, headers=TOKEN)
     assert res.status_code == 503
     envelope = res.json()["unavailable"]
@@ -113,3 +159,27 @@ def test_kill_switch_wins(client, monkeypatch):
 def test_unknown_model_is_404_not_a_fallback(client):
     res = client.post("/api/model-serving/v1/gpt-9/invoke", json={}, headers=TOKEN)
     assert res.status_code == 404
+
+
+def test_shadow_invoke_without_production_is_unavailable(client):
+    res = client.post("/api/model-serving/v1/aivo-tts/shadow-invoke", json={}, headers=TOKEN)
+    assert res.status_code == 503
+    codes = res.json()["unavailable"]["reasonCodes"]
+    assert any(code.startswith("no-active-traffic-deployment") for code in codes)
+
+
+def test_shadow_invoke_without_runtime_is_unavailable(client, monkeypatch):
+    monkeypatch.delenv("AIVO_MODEL_RUNTIME_AIVO_RERANK_URL", raising=False)
+    _seed_production(client, model_id="aivo-rerank", version="9.0.0")
+    res = client.post("/api/model-serving/v1/aivo-rerank/shadow-invoke", json={}, headers=TOKEN)
+    # The served (production) runtime is unavailable → honest envelope, and
+    # the shadow evaluation never manufactures a result to fill the gap.
+    assert res.status_code == 503
+    assert any(
+        code.startswith("runtime-unavailable") for code in res.json()["unavailable"]["reasonCodes"]
+    )
+
+
+def test_shadow_invoke_requires_token(client):
+    res = client.post("/api/model-serving/v1/aivo-embed/shadow-invoke", json={})
+    assert res.status_code == 401
