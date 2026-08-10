@@ -164,3 +164,39 @@ export const curriculumPackOverlays = pgTable(
     index("curriculum_pack_overlays_scope_idx").on(t.scopeType, t.scopeId),
   ],
 );
+
+/**
+ * Misconception model (GL-A4-4). The specific WRONG understandings that
+ * block a skill ("multiplying always makes bigger"), with observable
+ * indicators so a scorer can RECOGNIZE one rather than guess. Nothing here
+ * asserts a learner holds a misconception — only what one looks like.
+ */
+export const curriculumMisconceptions = pgTable(
+  "curriculum_misconceptions",
+  {
+    id: varchar("id", { length: 128 }).primaryKey(),
+    subject: varchar("subject", { length: 64 }).notNull(),
+    label: text("label").notNull(),
+    description: text("description").notNull().default(""),
+    /** Observable signals: typical incorrect answers / error patterns. */
+    indicators: jsonb("indicators").notNull().default([]),
+    source: text("source").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("curriculum_misconceptions_subject_idx").on(t.subject)],
+);
+
+/** Which skills a misconception obstructs. */
+export const curriculumSkillMisconceptions = pgTable(
+  "curriculum_skill_misconceptions",
+  {
+    skillId: varchar("skill_id", { length: 128 })
+      .notNull()
+      .references(() => curriculumSkills.id, { onDelete: "cascade" }),
+    misconceptionId: varchar("misconception_id", { length: 128 })
+      .notNull()
+      .references(() => curriculumMisconceptions.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.skillId, t.misconceptionId] })],
+);

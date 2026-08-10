@@ -43,6 +43,25 @@ class Skill:
     source: str = ""
     # GL-A4-5: SPDX-style license id; None = unspecified (never fabricated).
     license: str | None = None
+    # GL-A4-4: ids of the misconceptions that obstruct this skill.
+    misconception_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Misconception:
+    """GL-A4-4: a specific WRONG understanding that blocks a skill.
+
+    `indicators` are observable signals (typical incorrect answers / error
+    patterns) so a scorer can RECOGNIZE the misconception. Nothing here
+    asserts a learner holds one — this is the vocabulary, not a diagnosis.
+    """
+
+    id: str
+    subject: str
+    label: str
+    description: str = ""
+    indicators: tuple[str, ...] = ()
+    source: str = ""
 
 
 @dataclass(frozen=True)
@@ -94,6 +113,7 @@ class Catalogue:
         content_packs: Iterable[ContentPack],
         districts: Iterable[District] = (),
         curriculum_version: str = "",
+        misconceptions: Iterable[Misconception] = (),
     ):
         # GL-A4-1: the graph-content version every consumer pins
         # (VersionPins.curriculumVersion). Computed at snapshot compile time
@@ -102,6 +122,8 @@ class Catalogue:
         self._by_id: dict[str, Skill] = {s.id: s for s in skills}
         self._packs: dict[str, ContentPack] = {p.id: p for p in content_packs}
         self._districts: dict[str, District] = {d.id: d for d in districts}
+        # GL-A4-4: the misconception vocabulary, by id.
+        self._misconceptions: dict[str, Misconception] = {m.id: m for m in misconceptions}
         self._district_by_zip: dict[str, District] = {}
         for district in districts:
             for zip_code in district.zip_codes:
@@ -349,6 +371,28 @@ class Catalogue:
             if not p.overlays
         ]
 
+    # ── Misconceptions (GL-A4-4) ─────────────────────────────────────
+
+    def get_misconception(self, misconception_id: str) -> Misconception | None:
+        return self._misconceptions.get(misconception_id)
+
+    def list_misconceptions(self, subject: str | None = None) -> list[Misconception]:
+        out = [
+            m
+            for m in self._misconceptions.values()
+            if subject is None or m.subject == subject
+        ]
+        return sorted(out, key=lambda m: m.id)
+
+    def misconceptions_for_skill(self, skill_id: str) -> list[Misconception]:
+        """Misconceptions that obstruct a skill. An id with no authored
+        misconception row is skipped — a dangling binding never invents one."""
+        skill = self._by_id.get(skill_id)
+        if skill is None:
+            return []
+        found = [self._misconceptions.get(mid) for mid in skill.misconception_ids]
+        return sorted((m for m in found if m is not None), key=lambda m: m.id)
+
     def skill_is_available_to_district(self, skill_id: str, district_id: str) -> bool:
         return any(skill_id in pack.skill_ids for pack in self.list_packs(district_id=district_id))
 
@@ -399,8 +443,20 @@ def _parse_snapshot(raw: dict) -> Catalogue:
             prerequisites=tuple(s.get("prerequisites", [])),
             source=s.get("source", ""),
             license=s.get("license"),
+            misconception_ids=tuple(s.get("misconceptionIds") or []),
         )
         for s in raw.get("skills", [])
+    ]
+    misconceptions = [
+        Misconception(
+            id=m["id"],
+            subject=m.get("subject", ""),
+            label=m.get("label", ""),
+            description=m.get("description", ""),
+            indicators=tuple(m.get("indicators") or []),
+            source=m.get("source", ""),
+        )
+        for m in raw.get("misconceptions", [])
     ]
     districts = [
         District(
@@ -439,7 +495,11 @@ def _parse_snapshot(raw: dict) -> Catalogue:
         for p in raw.get("contentPacks", [])
     ]
     return Catalogue(
-        skills, packs, districts, curriculum_version=raw.get("curriculumVersion", "")
+        skills,
+        packs,
+        districts,
+        curriculum_version=raw.get("curriculumVersion", ""),
+        misconceptions=misconceptions,
     )
 
 

@@ -32,6 +32,10 @@ class SkillOut(BaseModel):
     summary: str
     prerequisites: list[str]
     source: str = ""
+    # GL-A4-5: SPDX-style license id; null = unspecified.
+    license: str | None = None
+    # GL-A4-4: ids of the misconceptions that obstruct this skill.
+    misconceptionIds: list[str] = []
 
     @classmethod
     def from_skill(cls, s: Skill) -> SkillOut:
@@ -43,6 +47,8 @@ class SkillOut(BaseModel):
             summary=s.summary,
             prerequisites=list(s.prerequisites),
             source=s.source,
+            license=s.license,
+            misconceptionIds=list(s.misconception_ids),
         )
 
 
@@ -299,4 +305,58 @@ def curriculum_version(_auth: Principal = Depends(require_service_or_user)) -> V
         contentPacks=len(cat.list_packs()),
         districts=len(cat.list_districts()) if hasattr(cat, "list_districts") else 0,
         subjects=sorted({s.subject for s in skills}),
+    )
+
+
+class MisconceptionOut(BaseModel):
+    """GL-A4-4: a modeled wrong understanding that blocks a skill."""
+
+    id: str
+    subject: str
+    label: str
+    description: str
+    indicators: list[str]
+    source: str
+
+
+class MisconceptionListResponse(BaseModel):
+    misconceptions: list[MisconceptionOut]
+    curriculumVersion: str
+
+
+def _misconception_out(m) -> MisconceptionOut:
+    return MisconceptionOut(
+        id=m.id,
+        subject=m.subject,
+        label=m.label,
+        description=m.description,
+        indicators=list(m.indicators),
+        source=m.source,
+    )
+
+
+@router.get("/misconceptions", response_model=MisconceptionListResponse)
+def list_misconceptions(
+    subject: str | None = Query(default=None, max_length=64),
+    skillId: str | None = Query(default=None, max_length=128),
+    _auth: Principal = Depends(require_service_or_user),
+) -> MisconceptionListResponse:
+    """The misconception vocabulary (GL-A4-4), optionally narrowed to a
+    subject or to the misconceptions that obstruct one skill.
+
+    This is the vocabulary, never a diagnosis: a row says what a
+    misconception LOOKS like (its observable indicators), not that any
+    learner holds it. An unknown skillId is a 404 rather than an empty
+    list, so a typo never reads as "this skill has no misconceptions".
+    """
+    cat = get_catalogue()
+    if skillId is not None:
+        if cat.get_skill(skillId) is None:
+            raise HTTPException(status_code=404, detail=f"Unknown skillId: {skillId}")
+        found = cat.misconceptions_for_skill(skillId)
+    else:
+        found = cat.list_misconceptions(subject=subject)
+    return MisconceptionListResponse(
+        misconceptions=[_misconception_out(m) for m in found],
+        curriculumVersion=cat.curriculum_version,
     )

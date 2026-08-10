@@ -49,7 +49,7 @@ def _bundled_raw() -> dict:
 
 
 # Entity kinds the authoring path can mutate.
-ENTITY_KINDS = ("districts", "skills", "contentPacks")
+ENTITY_KINDS = ("districts", "skills", "contentPacks", "misconceptions")
 
 
 class CatalogueStore(Protocol):
@@ -70,7 +70,12 @@ class _BaseStore:
 
     def __init__(self) -> None:
         self._lock = threading.RLock()
-        self._raw: dict = {"districts": [], "skills": [], "contentPacks": []}
+        self._raw: dict = {
+            "districts": [],
+            "skills": [],
+            "contentPacks": [],
+            "misconceptions": [],
+        }
         self._cache: Catalogue | None = None
 
     # -- read model --
@@ -239,7 +244,39 @@ class PostgresCatalogueStore(_BaseStore):
             for pack in packs:
                 pack["overlays"] = overlays_by_pack.get(pack["id"], [])
 
-            self._raw = {"districts": districts, "skills": skills, "contentPacks": packs}
+            # GL-A4-4: the misconception vocabulary + its skill bindings.
+            cur.execute(
+                "SELECT id, subject, label, description, indicators, source "
+                "FROM curriculum_misconceptions"
+            )
+            misconceptions = [
+                {
+                    "id": r[0],
+                    "subject": r[1],
+                    "label": r[2],
+                    "description": r[3] or "",
+                    "indicators": list(r[4] or []),
+                    "source": r[5] or "",
+                }
+                for r in cur.fetchall()
+            ]
+            cur.execute(
+                "SELECT skill_id, misconception_id FROM curriculum_skill_misconceptions"
+            )
+            misconceptions_by_skill: dict[str, list[str]] = {}
+            for skill_id, misconception_id in cur.fetchall():
+                misconceptions_by_skill.setdefault(skill_id, []).append(misconception_id)
+            for skill in skills:
+                skill["misconceptionIds"] = sorted(
+                    misconceptions_by_skill.get(skill["id"], [])
+                )
+
+            self._raw = {
+                "districts": districts,
+                "skills": skills,
+                "contentPacks": packs,
+                "misconceptions": misconceptions,
+            }
             self._invalidate()
 
     def upsert(self, kind: str, record: dict) -> None:
@@ -250,6 +287,8 @@ class PostgresCatalogueStore(_BaseStore):
                 self._upsert_district(cur, record)
             elif kind == "skills":
                 self._upsert_skill(cur, record)
+            elif kind == "misconceptions":
+                self._upsert_misconception(cur, record)
             else:
                 self._upsert_pack(cur, record)
             conn.commit()
@@ -262,6 +301,7 @@ class PostgresCatalogueStore(_BaseStore):
             "districts": "curriculum_jurisdictions",
             "skills": "curriculum_skills",
             "contentPacks": "curriculum_content_packs",
+            "misconceptions": "curriculum_misconceptions",
         }[kind]
         with self._lock, self._connect() as conn, conn.cursor() as cur:
             if kind == "skills":
@@ -316,6 +356,19 @@ class PostgresCatalogueStore(_BaseStore):
                 s.get("license"),
             ),
         )
+        # GL-A4-4: omitting `misconceptionIds` preserves existing bindings —
+        # a content edit never silently unbinds a misconception.
+        misconception_ids = s.get("misconceptionIds")
+        if misconception_ids is not None:
+            cur.execute(
+                "DELETE FROM curriculum_skill_misconceptions WHERE skill_id = %s", (s["id"],)
+            )
+            for misconception_id in misconception_ids:
+                cur.execute(
+                    "INSERT INTO curriculum_skill_misconceptions (skill_id, misconception_id) "
+                    "VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                    (s["id"], misconception_id),
+                )
         cur.execute("DELETE FROM curriculum_skill_prereqs WHERE skill_id = %s", (s["id"],))
         for prereq in s.get("prerequisites", []):
             cur.execute(
@@ -323,6 +376,27 @@ class PostgresCatalogueStore(_BaseStore):
                 "ON CONFLICT DO NOTHING",
                 (s["id"], prereq),
             )
+
+    @staticmethod
+    def _upsert_misconception(cur, m: dict) -> None:
+        from psycopg.types.json import Json
+
+        cur.execute(
+            "INSERT INTO curriculum_misconceptions "
+            "(id, subject, label, description, indicators, source) "
+            "VALUES (%s, %s, %s, %s, %s, %s) "
+            "ON CONFLICT (id) DO UPDATE SET subject = EXCLUDED.subject, "
+            "label = EXCLUDED.label, description = EXCLUDED.description, "
+            "indicators = EXCLUDED.indicators, source = EXCLUDED.source",
+            (
+                m["id"],
+                m.get("subject", ""),
+                m.get("label", ""),
+                m.get("description", ""),
+                Json(list(m.get("indicators", []))),
+                m.get("source", ""),
+            ),
+        )
 
     @staticmethod
     def _upsert_pack(cur, p: dict) -> None:
