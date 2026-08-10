@@ -2,7 +2,7 @@ import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
-  TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, type LucideIcon,
+  TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, Layers, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -88,6 +88,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     items: [
       { navKey: "security", label: "Security ops", href: "/platform/security", icon: ShieldAlert },
       { navKey: "ai-governance", label: "AI governance", href: "/platform/ai-governance", icon: BrainCircuit },
+      { navKey: "model-readiness", label: "Model readiness", href: "/platform/model-readiness", icon: Layers },
       { navKey: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck },
       { navKey: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText },
       { navKey: "impersonation", label: "Impersonation", href: "/platform/impersonation", icon: UserCog },

@@ -373,6 +373,14 @@ jobs:
       - name: Migrate schema
         run: pnpm --filter @aivo/db run db:migrate
 
+      # data-governance-svc's vitest suites import route modules that import
+      # @aivo/audit-svc, whose exports point at dist/ — and pnpm install does
+      # not build service dists (no prepare script). Historically the suites
+      # resolved only by hoisting accident; build the dependency closure
+      # explicitly so resolution is by construction, not luck.
+      - name: Build workspace packages the vitest suites resolve at runtime
+        run: pnpm turbo run build --filter=@aivo/audit-svc
+
       - name: Billing + entitlement + comms + LTI integration tests (DB-backed)
         run: |
           pnpm --filter @aivo/billing-svc test

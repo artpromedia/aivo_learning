@@ -264,3 +264,41 @@ commits together. Changes:
 - **C2C-004 (governed local multimodal)** — OCR exists inside the
   assessment flow; capability-discovery APIs for ASR/TTS/vision do not
   exist yet. Remains open.
+
+## Wave: PART B remaining surfaces delivered (C2C-002 / C2C-003 / C2C-004)
+
+- **C2C-002 — durable settlement (learning-svc)**:
+  `POST /api/learning/settlement/commands` (idempotent; identical replay
+  returns the ORIGINAL frozen `AppliedDecisionReceipt` with
+  `replayed: true`; divergent payload under the same commandId → 409
+  conflict envelope carrying the settled truth), `GET
+  .../commands/:commandId` (404 = not settled; the client honestly stays
+  `sync_pending`), `GET .../receipts?learnerId&since` (ordered
+  reconciliation feed with `nextSince` cursor for reconnect/resume/device
+  change). Actor attribution (`learner` / `co-view` / `assisted`, with
+  actorId mandatory for the assisted kinds) is immutable — rows are
+  insert-only. **Client adoption is the remaining product step**: the
+  existing web/mobile outbox states stay as they are; `settled_confirmed`
+  should be driven by this receipt, and a fresh device reconciles from the
+  feed instead of trusting local state.
+- **C2C-003 — model readiness**: `GET /api/model-serving/readiness`
+  composes the per-family-model matrix from the SAME deployment bindings
+  the inference gateway enforces (never-deployed is `observed: null` with
+  a reason — unknown stays distinct from zero; `servable` is the
+  gateway's own active-traffic condition; scorecard dataOrigin and
+  rollback target ride along). The platform-admin console
+  `/platform/model-readiness` renders it with no fixtures and an honest
+  unavailable state; RBAC mirrors ai-governance (read-only console,
+  matrix row recorded in the role-matrix test).
+- **C2C-004 — multimodal discovery**: `GET /api/ai/multimodal/capabilities`
+  reports ONLY detected engines and enforced configuration: tesseract
+  with its real version and installed language packs (explicitly labeled
+  an availability fact, not an instructional certification — that gate
+  stays with `gateInstructionalLocale`); local ASR/TTS/vision honestly
+  UNAVAILABLE today; hosted whisper/vision fallbacks disclosed with
+  `egress: "hosted-vendor"` per modality; consent purposes
+  (`voice-capture`, `camera-document-capture`) carried so clients gate
+  BEFORE capture.
+- Still open, honestly: device-lab execution (iOS/Android/Pad,
+  screen-reader, visual, load) and instructional content certification —
+  neither is closable by code in this environment.

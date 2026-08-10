@@ -14,7 +14,8 @@ litellm.set_verbose = False
 # tests/test_llm_gateway_parity.py fails CI when either side drifts (the
 # established twin-literal pattern, cf. the ADR 0042 approval contract).
 MODEL_PRIORITY = [
-    "anthropic/claude-opus-4-7",
+    "anthropic/claude-opus-5",
+    "anthropic/claude-opus-4-8",
     "anthropic/claude-sonnet-4-6",
     "anthropic/claude-haiku-4-5",
     "gemini/gemini-3.0-pro",

@@ -75,7 +75,7 @@ def test_inversion_probe_reports_bounded_auc(world):
     without_skill = [
         [(rng.choice(others), rng.random() < 0.5) for _ in range(8)] for _ in range(30)
     ]
-    with_skill = [seq + [(probe_skill, True)] for seq in without_skill]
+    with_skill = [[*seq, (probe_skill, True)] for seq in without_skill]
     auc = inversion_probe_auc(model, with_skill, without_skill, probe_skill, world["vocab"])
     assert 0.0 <= auc <= 1.0
 

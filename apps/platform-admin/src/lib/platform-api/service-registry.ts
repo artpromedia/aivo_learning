@@ -19,6 +19,10 @@ const SERVICE_ENV: Record<string, string> = {
   // renders counts and enum states only.
   assessment: "ASSESSMENT_SVC_URL",
   learning: "LEARNING_SVC_URL",
+  // Model-plane readiness read model (C2C-003): read-only matrix composed
+  // from the same deployment bindings the inference gateway enforces. No
+  // learner data crosses this boundary — model ids, stages, digests only.
+  "model-serving": "MODEL_SERVING_SVC_URL",
 };
 
 export function isAllowedService(svc: string): boolean {

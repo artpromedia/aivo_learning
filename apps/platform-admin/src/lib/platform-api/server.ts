@@ -74,7 +74,7 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   };
 }
 
-type SvcName = "admin" | "audit" | "billing" | "identity";
+type SvcName = "admin" | "audit" | "billing" | "identity" | "model-serving";
 
 /**
  * Outcome-preserving fetch: the overview needs to tell a refused read (403),
@@ -1365,4 +1365,25 @@ export const readEvidenceSource = (): Promise<OverviewSourceResult<EvidenceBundl
     source: "admin-svc · evidence bundles",
     adapt: adaptEvidenceRows,
     fixture: getEvidenceBundles,
+  });
+
+// --- Model-plane readiness (C2C-003) ---------------------------------------
+
+import { adaptModelReadiness, type ModelReadinessRow } from "./model-readiness";
+
+export type { ModelReadinessRow } from "./model-readiness";
+
+/**
+ * The per-model readiness matrix, composed by model-serving-svc from the
+ * same deployment bindings its gateway enforces. Deliberately NO fixture:
+ * fabricated model metrics are exactly what the charter forbids, so an
+ * unreachable registry renders as unavailable — never as demo rows.
+ */
+export const readModelReadinessSource = (): Promise<OverviewSourceResult<ModelReadinessRow[]>> =>
+  readSource({
+    svc: "model-serving",
+    path: "/api/model-serving/readiness",
+    source: "model-serving-svc \u00b7 readiness",
+    adapt: adaptModelReadiness,
+    sourceAsOf: (w) => (w as { observedAt?: string } | null)?.observedAt,
   });

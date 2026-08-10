@@ -80,4 +80,14 @@ describe("versioned event envelope", () => {
       expect(name).toMatch(/^[a-z_]+(\.[a-z_]+)+$/);
     }
   });
+  it("rejects non-object input outright — a string or null is not an envelope", () => {
+    // The early-return guards: a transport can hand parsers junk (null,
+    // primitives) and both validators must answer without throwing.
+    for (const junk of [null, undefined, "a string", 42, true]) {
+      expect(isAivoEventEnvelope(junk)).toBe(false);
+    }
+    expect(validateEnvelope(null)).toEqual(["not-an-object"]);
+    expect(validateEnvelope("junk")).toEqual(["not-an-object"]);
+  });
+
 });

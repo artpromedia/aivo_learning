@@ -13,6 +13,7 @@ from .routes.curriculum import router as curriculum_router
 from .routes.generate import router as generate_router
 from .routes.health import root_router as health_root_router, router as health_router
 from .routes.homework import router as homework_router
+from .routes.multimodal import router as multimodal_router
 from .routes.speech_buddy import router as speech_buddy_router
 from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
 from .routes.term_syllabus import router as term_syllabus_router
@@ -132,3 +133,4 @@ app.include_router(speech_buddy_dsar_router)
 app.include_router(budget_admin_router)
 app.include_router(baseline_images_router)
 app.include_router(baseline_presentation_router)
+app.include_router(multimodal_router)

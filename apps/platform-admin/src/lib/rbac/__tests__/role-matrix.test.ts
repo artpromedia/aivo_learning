@@ -30,6 +30,13 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   "collaboration-limits": { super: "M", finance: "M", sales: "R" },
   security: { super: "M", security: "M" },
   "ai-governance": { super: "M", devops: "R", marketing: "R", security: "M", engineering: "R" },
+  // C2C-003: the AIVO model-family readiness matrix (deployment stages,
+  // serve posture, rollback targets). Read-only by contract — the registry
+  // is mutated through model-serving's own gated APIs, so MANAGE exists
+  // only for super. Visibility mirrors ai-governance: operators who debug
+  // (devops/engineering), govern (security) and communicate model posture
+  // (marketing) read it.
+  "model-readiness": { super: "M", devops: "R", marketing: "R", security: "R", engineering: "R" },
   // ADR 0014 (board 1i): read-only operational health over generation/
   // readiness/sync. Manage exists only for super (there is nothing to manage
   // yet beyond seeing it early); operators who debug (devops/engineering) and

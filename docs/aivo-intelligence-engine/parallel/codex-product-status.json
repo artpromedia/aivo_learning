@@ -14,7 +14,10 @@
     "contract and core API handoff requirements",
     "C2C-001 CLOSED: packages/tutor-capability-packs adapter projects the product catalogue into frozen TutorCapabilityPack objects (14 packs, all 16 subjects, schema-validated against @aivo/aivo-intelligence-contracts 1.1.0); 18 tests",
     "adapter refuses fabrication: only product-evidenced kinds (lesson-delivery, homework-support, explainer) are emitted; assessment/baseline/rubric/goal readiness stays with core read models",
-    "readiness projection is information-lossless: the 13-state product vocabulary maps to the frozen machine vocabulary via an explicit table and the product state survives as a reason code"
+    "readiness projection is information-lossless: the 13-state product vocabulary maps to the frozen machine vocabulary via an explicit table and the product state survives as a reason code",
+    "C2C-002 backend: durable settlement receipts (learning-svc, 11 tests)",
+    "C2C-003: readiness read model + platform-admin Model readiness console (5 svc tests + adapter tests, RBAC matrix row)",
+    "C2C-004: fail-closed multimodal capability discovery (ai-svc, 6 tests)"
   ],
   "changedPaths": [
     "packages/content-pack/src/domain-capabilities.ts",
@@ -35,7 +38,9 @@
     "packages/tutor-capability-packs/src/validate.ts",
     "packages/tutor-capability-packs/src/__tests__/packs.test.ts"
   ],
-  "migrations": [],
+  "migrations": [
+    "0212_decision_settlement (+ reviewed down)"
+  ],
   "apiOrContractChanges": [
     "No shared contract changes; product metadata export is additive"
   ],
@@ -52,13 +57,14 @@
     "pnpm --filter @aivo/tutor-capability-packs test"
   ],
   "knownIntegrationNeeds": [
-    "RESOLVED: origin remote / origin/main audit — branch merged into the integration line with main up to date",
-    "RESOLVED: Claude contract bootstrap — @aivo/aivo-intelligence-contracts 1.1.0 consumed directly (no cherry-pick needed after merge)",
+    "RESOLVED: origin remote / origin/main audit — merged; main == integration line",
+    "RESOLVED: Claude contract bootstrap — @aivo/aivo-intelligence-contracts 1.1.0 consumed",
     "RESOLVED: TutorCapabilityPack adapter — packages/tutor-capability-packs",
-    "OPEN (C2C-002): durable core receipt and reconciliation APIs — partial core primitives exist (decision receipts, outcome loop, revision CAS); the keyed idempotent command-ingestion surface is not yet exposed as one API",
-    "OPEN (C2C-003): admin readiness read models — model-serving deployments/scorecard/stage APIs, routing counters, budget ledger and egress posture exist; a unified read-model surface for admin consoles is not yet composed",
-    "OPEN (C2C-004): governed local multimodal (OCR exists in assessment flow; ASR/TTS/vision capability-discovery APIs not built)",
-    "OPEN: integrated web/mobile/device/no-egress/rollback evidence still requires device infrastructure"
+    "RESOLVED (C2C-002): durable settlement API — learning-svc /api/learning/settlement/* (idempotent command ingestion returning the frozen AppliedDecisionReceipt, replay-safe, conflict envelope carrying the settled truth, per-learner reconciliation feed; decision_settlement_receipts migration 0212 with reviewed down). CLIENT ADOPTION remains: web/mobile outboxes keep their honest local states and should adopt the cross-device receipt lookup",
+    "RESOLVED (C2C-003): model-plane readiness read model — model-serving-svc GET /api/model-serving/readiness (composed from the same bindings the gateway enforces; unknown distinct from zero) + platform-admin /platform/model-readiness console (RBAC'd, no fixtures, honest unavailable)",
+    "RESOLVED (C2C-004): multimodal capability discovery — ai-svc GET /api/ai/multimodal/capabilities (detected engines only: tesseract reported with real version/language packs; local ASR/TTS/vision honestly UNAVAILABLE; hosted fallbacks disclosed with vendor egress per modality; consent purposes carried per modality)",
+    "OPEN: integrated iOS/Android/Pad device runs, screen-reader/visual/load execution — requires device infrastructure",
+    "OPEN: instructional content certification — catalogue stays CONTENT_REVIEW_REQUIRED until the review program certifies it (not closable by code)"
   ],
   "releaseRecommendation": "NO_GO"
 }

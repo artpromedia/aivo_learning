@@ -92,7 +92,7 @@ def canary_exposure(
     controls: list[list[Interaction]],
     skill_to_idx: dict[str, int],
 ) -> dict[str, float]:
-    """Exposure = mean(control NLL) − mean(planted NLL): how much cheaper the
+    """Exposure = mean(control NLL) - mean(planted NLL): how much cheaper the
     model finds the sequences it saw in training vs identical-distribution
     patterns it never saw. ≈0 ⇒ generalized, not memorized."""
     _require_torch()
