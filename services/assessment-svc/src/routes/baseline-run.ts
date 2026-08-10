@@ -570,6 +570,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         snapshot,
         priorTheta,
         readingDifficulty,
+        // GL-A5-2: one exposure seed per run, persisted with the session so
+        // resume replays identically while runs spread item exposure.
+        exposureSeed: randomUUID(),
       });
 
       // ─────────────────────────────────────────────────────────────────

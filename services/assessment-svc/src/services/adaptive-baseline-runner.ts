@@ -81,6 +81,12 @@ export interface RunSession {
   phase: RunPhase;
   /** Item ids still pending in the supported-retest pass (head = current). */
   retestQueue: string[];
+  /**
+   * Per-session exposure seed (GL-A5-2): minted at session start, persisted
+   * so a resumed run replays the same randomesque picks. Absent on legacy
+   * sessions — they keep pure argmin selection.
+   */
+  exposureSeed?: string;
   /** Supported answers — a SEPARATE ledger; θ never sees these. */
   supportedRetest: SupportedRetestRecord[];
   /**
@@ -110,6 +116,8 @@ export interface SerializedRunSession {
   supportedRetest?: SupportedRetestRecord[];
   /** Optional so legacy rows (pre-early-done) hydrate cleanly. */
   earlyDone?: boolean;
+  /** Optional so legacy rows (pre-exposure-control) hydrate cleanly. */
+  exposureSeed?: string;
 }
 
 export function serializeSession(s: RunSession): SerializedRunSession {
@@ -124,6 +132,7 @@ export function serializeSession(s: RunSession): SerializedRunSession {
     retestQueue: s.retestQueue,
     supportedRetest: s.supportedRetest,
     earlyDone: s.earlyDone === true,
+    ...(s.exposureSeed ? { exposureSeed: s.exposureSeed } : {}),
   };
 }
 
@@ -141,12 +150,15 @@ export function hydrateSession(s: SerializedRunSession): RunSession {
     retestQueue: s.retestQueue ?? [],
     supportedRetest: s.supportedRetest ?? [],
     earlyDone: s.earlyDone === true,
+    ...(s.exposureSeed ? { exposureSeed: s.exposureSeed } : {}),
   };
 }
 
 export interface StartInput {
   bank: BaselineItem[];
   priorTheta?: number;
+  /** Per-session exposure seed (GL-A5-2); omit for pure argmin selection. */
+  exposureSeed?: string;
   readingDifficulty?: boolean;
 }
 
@@ -167,9 +179,19 @@ export interface StartResult {
  * exhausted, or two skips in a row"). `pickNextItem` is pure, so resolving it
  * first costs nothing but the arithmetic.
  */
-function runOptions(state: BaselineState, bank: readonly BaselineItem[]) {
+function runOptions(
+  state: BaselineState,
+  bank: readonly BaselineItem[],
+  exposureSeed?: string,
+) {
   const subjectBalance = subjectBalanceForBank(bank);
-  const pick = { applyFrustrationCeiling: true, subjectBalance } as const;
+  const pick = {
+    applyFrustrationCeiling: true,
+    subjectBalance,
+    // GL-A5-2: randomesque exposure control, seeded per session so a resumed
+    // run replays identically while different sessions spread exposure.
+    ...(exposureSeed ? { exposureControl: { seed: exposureSeed } } : {}),
+  } as const;
   const candidate = pickNextItem(state, bank, pick);
   return {
     pick,
@@ -188,7 +210,7 @@ export function startRun(input: StartInput): StartResult {
     priorTheta: input.priorTheta,
     readingDifficulty: input.readingDifficulty,
   });
-  const opts = runOptions(state, input.bank);
+  const opts = runOptions(state, input.bank, input.exposureSeed);
   const stop = shouldStop(state, opts.stop);
   const nextItem = !stop.stop ? opts.candidate : null;
   return {
@@ -198,6 +220,7 @@ export function startRun(input: StartInput): StartResult {
       phase: nextItem ? "independent" : "done",
       retestQueue: [],
       supportedRetest: [],
+      ...(input.exposureSeed ? { exposureSeed: input.exposureSeed } : {}),
       earlyDone: false,
     },
     nextItem,
@@ -308,7 +331,7 @@ export function respondToItem(input: RespondInput): RespondResult {
     };
     state = recordResponse({ state: session.state, item, response });
   }
-  const opts = runOptions(state, bank);
+  const opts = runOptions(state, bank, session.exposureSeed);
   const stop = shouldStop(state, opts.stop);
   // "That's plenty — thank you!" — the run ended on the learner's own two
   // consecutive skips, not on a measurement or fatigue bound. Pinned on the
@@ -323,6 +346,7 @@ export function respondToItem(input: RespondInput): RespondResult {
       ok: true,
       session: {
         state,
+        ...(session.exposureSeed ? { exposureSeed: session.exposureSeed } : {}),
         lastServedItemId: nextItem?.id ?? null,
         phase: "independent",
         retestQueue: [],
@@ -353,6 +377,7 @@ export function respondToItem(input: RespondInput): RespondResult {
       ok: true,
       session: {
         state,
+        ...(session.exposureSeed ? { exposureSeed: session.exposureSeed } : {}),
         lastServedItemId: null,
         phase: "done",
         retestQueue: [],
@@ -368,6 +393,7 @@ export function respondToItem(input: RespondInput): RespondResult {
     ok: true,
     session: {
       state,
+      ...(session.exposureSeed ? { exposureSeed: session.exposureSeed } : {}),
       lastServedItemId: retest[0]!.id,
       phase: "supported_retest",
       retestQueue: retest.map((it) => it.id),
@@ -438,6 +464,7 @@ export function respondToRetest(input: RetestRespondInput): RetestRespondResult 
       // The independent run's ending is a property of THAT run — the retest
       // tail neither creates nor clears it, it just carries it forward.
       earlyDone: session.earlyDone === true,
+      ...(session.exposureSeed ? { exposureSeed: session.exposureSeed } : {}),
     },
     nextItemId,
     done: nextItemId === null,

@@ -247,10 +247,46 @@ const DISCRIMINATION_PREF = 0.3;
 /** Score bonus steering selection toward under-covered core subjects. */
 const SUBJECT_NEED_PREF = 0.4;
 
+/**
+ * Item-exposure control (GL-A5-2): randomesque top-K selection. Pure
+ * max-information selection serves the SAME items to every same-θ learner —
+ * a handful of items absorb most exposure, which leaks content and skews
+ * future calibration. With a seed, selection picks deterministically among
+ * the near-best candidates instead of always the single best.
+ *
+ * The seed is the caller's (per session, persisted with it) — the engine
+ * stays pure and a run replays identically. Sympson-Hetter-style exposure
+ * probabilities are deliberately NOT implemented: they require simulation
+ * against a real examinee population, and inventing those parameters would
+ * be fabricated calibration.
+ */
+export interface ExposureControlOptions {
+  /** Deterministic per-session seed; vary per learner/run, persist with the run. */
+  seed: string;
+  /** Randomesque pool size among near-best candidates. Default 3. */
+  topK?: number;
+  /** Max score distance from the best candidate to stay eligible. Default 0.35. */
+  scoreWindow?: number;
+}
+
+const EXPOSURE_TOP_K = 3;
+const EXPOSURE_SCORE_WINDOW = 0.35;
+
+/** FNV-1a 32-bit — tiny deterministic hash for the randomesque pick. */
+function fnv1a(text: string): number {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
 function bestByScore(
   state: BaselineState,
   candidates: BaselineItem[],
   preferSubjects: ReadonlySet<string> | null = null,
+  exposure?: ExposureControlOptions,
 ): BaselineItem {
   const score = (it: BaselineItem) => {
     const gap = Math.abs(it.difficulty - state.theta);
@@ -261,16 +297,30 @@ function bestByScore(
     if (preferSubjects && it.subjectId && preferSubjects.has(it.subjectId)) s -= SUBJECT_NEED_PREF;
     return s;
   };
-  let best = candidates[0]!;
-  let bestScore = score(best);
-  for (let i = 1; i < candidates.length; i++) {
-    const s = score(candidates[i]!);
-    if (s < bestScore) {
-      best = candidates[i]!;
-      bestScore = s;
+  if (!exposure) {
+    let best = candidates[0]!;
+    let bestScore = score(best);
+    for (let i = 1; i < candidates.length; i++) {
+      const s = score(candidates[i]!);
+      if (s < bestScore) {
+        best = candidates[i]!;
+        bestScore = s;
+      }
     }
+    return best;
   }
-  return best;
+  // Randomesque: rank, keep the near-best pool, pick deterministically by
+  // (seed, position) so the same session replays the same sequence while
+  // different sessions spread exposure across the pool.
+  const ranked = candidates
+    .map((it) => ({ it, s: score(it) }))
+    .sort((a, b) => a.s - b.s || a.it.id.localeCompare(b.it.id));
+  const window = exposure.scoreWindow ?? EXPOSURE_SCORE_WINDOW;
+  const topK = Math.max(1, exposure.topK ?? EXPOSURE_TOP_K);
+  const cutoff = ranked[0]!.s + window;
+  const pool = ranked.filter((r) => r.s <= cutoff).slice(0, topK);
+  const pick = fnv1a(`${exposure.seed}#${state.administered.length}`) % pool.length;
+  return pool[pick]!.it;
 }
 
 export interface SubjectBalanceOptions {
@@ -305,6 +355,11 @@ export interface PickOptions {
    * science — and the "reading = grade 2" signal never materialises.
    */
   subjectBalance?: SubjectBalanceOptions;
+  /**
+   * Randomesque item-exposure control (GL-A5-2). Opt-in: without it,
+   * selection stays the pure deterministic argmin.
+   */
+  exposureControl?: ExposureControlOptions;
 }
 
 /**
@@ -380,10 +435,10 @@ export function pickNextItem(
         it.difficulty < easiest.difficulty ? it : easiest,
       );
     }
-    return bestByScore(state, within, preferSubjects);
+    return bestByScore(state, within, preferSubjects, opts.exposureControl);
   }
 
-  return bestByScore(state, candidates, preferSubjects);
+  return bestByScore(state, candidates, preferSubjects, opts.exposureControl);
 }
 
 export interface RecordResponseInput {

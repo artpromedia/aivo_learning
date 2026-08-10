@@ -93,6 +93,8 @@ export interface StartServerInput {
   snapshot: BankSnapshot;
   priorTheta?: number;
   readingDifficulty?: boolean;
+  /** Per-session exposure seed (GL-A5-2); the route mints one per run. */
+  exposureSeed?: string;
 }
 
 export interface StartServerResult {
@@ -107,6 +109,7 @@ export function startServerSession(input: StartServerInput): StartServerResult {
     bank,
     priorTheta: input.priorTheta,
     readingDifficulty: input.readingDifficulty,
+    exposureSeed: input.exposureSeed,
   });
   return {
     session: { run: session, bankRef: snapshotRef(input.snapshot), itemsAnswered: 0 },
