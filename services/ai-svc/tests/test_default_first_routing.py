@@ -32,6 +32,11 @@ except BaseException:
 
 from ai_svc.services import llm_gateway, self_hosted_route
 
+# The claim under test is "the hosted cascade's own head serves the
+# fallback", not a particular model generation — pin to the cascade itself
+# so a tier move in MODEL_PRIORITY cannot silently invalidate these tests.
+CASCADE_HEAD = llm_gateway.MODEL_PRIORITY[0]
+
 
 @pytest.fixture(autouse=True)
 def _clean(monkeypatch):
@@ -110,8 +115,8 @@ async def test_unavailable_plane_falls_back_to_the_first_anthropic_model(monkeyp
     # The learner request succeeded, served by the hosted cascade — whose
     # head is Anthropic. The AIVO id never reached the vendor SDK.
     assert result["content"] == "hosted answer"
-    assert result["model"] == "anthropic/claude-opus-4-7"
-    assert hosted_calls == ["anthropic/claude-opus-4-7"]
+    assert result["model"] == CASCADE_HEAD
+    assert hosted_calls == [CASCADE_HEAD]
     assert self_hosted_route.routing_counters()["fell_back"] == 1
 
 
@@ -147,7 +152,7 @@ async def test_unset_default_is_byte_identical_prior_behavior(monkeypatch):
         system_prompt="s", user_prompt="u", tenant_id=None
     )
 
-    assert result["model"] == "anthropic/claude-opus-4-7"
+    assert result["model"] == CASCADE_HEAD
     # No AIVO attempt was ever made — the tally is untouched.
     assert self_hosted_route.routing_counters() == {
         "attempted": 0, "served": 0, "fell_back": 0, "suppressed": 0,
@@ -164,7 +169,7 @@ async def test_the_kill_switch_restores_hosted_only_routing(monkeypatch):
     result = await llm_gateway.generate_completion(
         system_prompt="s", user_prompt="u", tenant_id=None
     )
-    assert result["model"] == "anthropic/claude-opus-4-7"
+    assert result["model"] == CASCADE_HEAD
     assert self_hosted_route.routing_counters()["attempted"] == 0
 
 
@@ -180,8 +185,8 @@ async def test_chat_path_gets_the_same_default_first_fallback(monkeypatch):
         tenant_id=None,
     )
     assert result["content"] == "hosted answer"
-    assert served_model == "anthropic/claude-opus-4-7"
-    assert hosted_calls == ["anthropic/claude-opus-4-7"]
+    assert served_model == CASCADE_HEAD
+    assert hosted_calls == [CASCADE_HEAD]
 
 
 @pytest.mark.asyncio
@@ -206,7 +211,7 @@ async def test_streaming_requests_skip_the_plane_honestly(monkeypatch):
     # The gateway hands back the provider coroutine as the stream handle by
     # design; dispose of it so the test does not leak an unawaited coroutine.
     stream_handle.close()
-    assert served_model == "anthropic/claude-opus-4-7"
+    assert served_model == CASCADE_HEAD
     assert self_hosted_route.routing_counters()["attempted"] == 0
 
 

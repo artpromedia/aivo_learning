@@ -1,7 +1,7 @@
 {
   "baseSha": "a57f7c1993b484b1b782f99d7dc5eeff54a7a57a",
   "candidateSha": "HEAD",
-  "contractVersion": "UNAVAILABLE_PENDING_CLAUDE_BOOTSTRAP",
+  "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audited existing product plane without reimplementation",
     "canonical product domain catalogue for 14 tutors and 16 subjects",
@@ -11,7 +11,10 @@
     "fail-closed instructional locale, RTL, TTS, and ASR certification gate",
     "removed fabricated control-plane reference identifiers",
     "Sage Reading/Writing and Compass Executive Function/Life separation",
-    "contract and core API handoff requirements"
+    "contract and core API handoff requirements",
+    "C2C-001 CLOSED: packages/tutor-capability-packs adapter projects the product catalogue into frozen TutorCapabilityPack objects (14 packs, all 16 subjects, schema-validated against @aivo/aivo-intelligence-contracts 1.1.0); 18 tests",
+    "adapter refuses fabrication: only product-evidenced kinds (lesson-delivery, homework-support, explainer) are emitted; assessment/baseline/rubric/goal readiness stays with core read models",
+    "readiness projection is information-lossless: the 13-state product vocabulary maps to the frozen machine vocabulary via an explicit table and the product state survives as a reason code"
   ],
   "changedPaths": [
     "packages/content-pack/src/domain-capabilities.ts",
@@ -24,7 +27,13 @@
     "docs/aivo-intelligence-engine/product/CODEX_PRODUCT_AUDIT_2026-08-10.md",
     "docs/aivo-intelligence-engine/parallel/codex-product-status.json",
     "docs/aivo-intelligence-engine/parallel/codex-to-claude-api-needs.md",
-    "docs/aivo-intelligence-engine/product/REDTEAM_PROMPT_COVERAGE_2026-08-10.md"
+    "docs/aivo-intelligence-engine/product/REDTEAM_PROMPT_COVERAGE_2026-08-10.md",
+    "packages/tutor-capability-packs/package.json",
+    "packages/tutor-capability-packs/tsconfig.json",
+    "packages/tutor-capability-packs/src/index.ts",
+    "packages/tutor-capability-packs/src/build-packs.ts",
+    "packages/tutor-capability-packs/src/validate.ts",
+    "packages/tutor-capability-packs/src/__tests__/packs.test.ts"
   ],
   "migrations": [],
   "apiOrContractChanges": [
@@ -38,15 +47,18 @@
     "cd apps/mobile && npm run test:components -- --runInBand",
     "cd apps/mobile && npm run audit:copy",
     "cd apps/mobile && npm run audit:design",
-    "cd apps/mobile && npm run audit:e2e"
+    "cd apps/mobile && npm run audit:e2e",
+    "pnpm --filter @aivo/tutor-capability-packs build",
+    "pnpm --filter @aivo/tutor-capability-packs test"
   ],
   "knownIntegrationNeeds": [
-    "origin remote and exact origin/main audit",
-    "Claude contract bootstrap commit and frozen digest",
-    "TutorCapabilityPack adapter/package after bootstrap",
-    "durable core receipt and reconciliation APIs",
-    "governed multimodal APIs and admin readiness read models",
-    "integrated web/mobile/device/no-egress/rollback evidence"
+    "RESOLVED: origin remote / origin/main audit — branch merged into the integration line with main up to date",
+    "RESOLVED: Claude contract bootstrap — @aivo/aivo-intelligence-contracts 1.1.0 consumed directly (no cherry-pick needed after merge)",
+    "RESOLVED: TutorCapabilityPack adapter — packages/tutor-capability-packs",
+    "OPEN (C2C-002): durable core receipt and reconciliation APIs — partial core primitives exist (decision receipts, outcome loop, revision CAS); the keyed idempotent command-ingestion surface is not yet exposed as one API",
+    "OPEN (C2C-003): admin readiness read models — model-serving deployments/scorecard/stage APIs, routing counters, budget ledger and egress posture exist; a unified read-model surface for admin consoles is not yet composed",
+    "OPEN (C2C-004): governed local multimodal (OCR exists in assessment flow; ASR/TTS/vision capability-discovery APIs not built)",
+    "OPEN: integrated web/mobile/device/no-egress/rollback evidence still requires device infrastructure"
   ],
   "releaseRecommendation": "NO_GO"
 }

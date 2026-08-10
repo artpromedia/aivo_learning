@@ -234,3 +234,33 @@ commits together. Changes:
 - Everything is opt-in env config; unset = prior behavior, and
   `AIVO_SELF_HOSTED_FIRST=off` is the instant kill switch. See
   `services/ai-svc/.env.example`.
+
+## Wave: codex product-plane integration (PART B audit closure)
+
+- **The codex product branch is merged** and its NO_GO blocker is
+  addressed. The branch was authored in a clone with no remotes, so it
+  could not see the contract bootstrap and correctly HELD the adapter
+  work. Post-merge, `packages/tutor-capability-packs` now implements the
+  frozen `TutorCapabilityPack` (contracts 1.1.0) as a pure projection of
+  the product catalogue in `@aivo/content-pack` — closing **C2C-001 / B1**.
+- **What the adapter refuses to do is load-bearing**: it emits only the
+  capability kinds the product catalogue can evidence (lesson-delivery,
+  homework-support, explainer). Assessment-probe, baseline-assessment,
+  rubric-feedback and goal-tracking readiness must come from core read
+  models — a product-metadata projection asserting them would be
+  fabricated evidence. The 13-state product readiness vocabulary maps to
+  the frozen 7-state machine vocabulary through an explicit table, and the
+  product state always survives as `product:<STATE>` in reasonCodes.
+- **C2C-002 (durable outbox receipts)** — partial today: decision
+  receipts, the adaptive outcome loop and revision CAS exist as core
+  primitives, but the single idempotent command-ingestion +
+  receipt-lookup API the request describes is not yet composed. Remains
+  open, honestly.
+- **C2C-003 (admin readiness read models)** — partial today:
+  model-serving exposes deployments/stages/scorecards, ai-svc exposes
+  routing counters and budget ledger state, egress posture is enforced
+  and inspectable. The unified admin read-model surface is not yet
+  composed. Remains open.
+- **C2C-004 (governed local multimodal)** — OCR exists inside the
+  assessment flow; capability-discovery APIs for ASR/TTS/vision do not
+  exist yet. Remains open.
