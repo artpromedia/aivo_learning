@@ -8,6 +8,7 @@
  * erasure fan-out; access/portability runs the export fan-out and attaches
  * the bundle as evidence.
  */
+import { signReceipt, signingKeyringFromEnv } from "@aivo/security";
 import type { FastifyInstance } from "fastify";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import {
@@ -286,18 +287,31 @@ export function registerDsarRoutes(app: FastifyInstance): void {
           checksum: outcome.checksum,
         });
       }
-      const updated = await fulfillDsar(
-        record.id,
-        {
-          kind: "erasure_receipt",
-          checksum: outcome.checksum,
-          totalErased: outcome.totalErased,
-          totalAnonymized: outcome.totalAnonymized,
-          services: outcome.results.map((r) => r.service),
-          exportArtifactsErased,
-        },
-        actor,
-      );
+      // GL-A3-4: the erasure receipt is SIGNED when the signing keyring is
+      // configured — algorithm, key version, signer and signing time are all
+      // covered by the MAC, so the receipt cannot be fabricated or
+      // re-attributed with table access alone. Absent keyring: the receipt
+      // is still issued (DSAR fulfilment is legally time-bound) but says so
+      // honestly and logs loudly.
+      const receiptPayload = {
+        kind: "erasure_receipt",
+        checksum: outcome.checksum,
+        totalErased: outcome.totalErased,
+        totalAnonymized: outcome.totalAnonymized,
+        services: outcome.results.map((r) => r.service),
+        exportArtifactsErased,
+      };
+      const signingKeyring = signingKeyringFromEnv();
+      const signature = signingKeyring
+        ? signReceipt(receiptPayload, signingKeyring, "data-governance-svc")
+        : null;
+      if (!signature) {
+        request.log?.warn?.(
+          { dsarId: record.id },
+          "erasure receipt issued UNSIGNED — AIVO_RECEIPT_SIGNING_KEY_V1 not configured",
+        );
+      }
+      const updated = await fulfillDsar(record.id, { ...receiptPayload, signature }, actor);
       void emitAuditEvent({
         actorId: actor.actorId ?? undefined,
         actorRole: actor.actorRole ?? "system",

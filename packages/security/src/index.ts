@@ -103,6 +103,7 @@ export * from "./platform.js";
 export * from "./internal-service-token.js";
 export * from "./service-client.js";
 export * from "./pseudonym.js";
+export * from "./receipt-signing.js";
 
 export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "tenant:delete",
