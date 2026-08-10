@@ -1615,6 +1615,9 @@ importers:
       '@aivo/enterprise-core':
         specifier: workspace:*
         version: link:../../packages/enterprise-core
+      '@aivo/events':
+        specifier: workspace:*
+        version: link:../../packages/events
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

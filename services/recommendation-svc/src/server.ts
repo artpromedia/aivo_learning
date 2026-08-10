@@ -1,3 +1,4 @@
+import { subjectFor, type EventName } from "@aivo/events";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { corsPluginOptions, resolveServiceIdentity } from "@aivo/security";
@@ -162,7 +163,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             // the outbox row is the durable record and the bus is the
             // notification channel, so a bus hiccup retries from the row.
             try {
-              await bus.publish(`aivo.events.${row.eventType}`, row.payload);
+              // GL-X-2: the subject rule lives in @aivo/events, not in a
+              // template literal here — services cannot drift from it.
+              await bus.publish(subjectFor(row.eventType as EventName), row.payload);
               return { ok: true as const };
             } catch (err) {
               return {

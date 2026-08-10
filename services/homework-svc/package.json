@@ -21,6 +21,7 @@
   "dependencies": {
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
+    "@aivo/events": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/security": "workspace:*",
     "@fastify/cors": "^11.0.0",

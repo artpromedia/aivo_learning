@@ -5,10 +5,11 @@
  *   - packages/events/src/index.ts        → `HomeworkSessionCompletedPayload`
  *   - apps/web/src/server/events/types.ts → the runtime mirror the web spine consumes
  *
- * This service does NOT depend on `@aivo/events` at runtime, so we MIRROR the
- * payload shape locally (the established repo pattern — the web spine mirrors
- * the same contract too). Any field change to the canonical interface in
- * `@aivo/events` MUST be reflected here in lockstep, or producer/consumer drift.
+ * GL-X-2: this service now depends on `@aivo/events` at RUNTIME — the event
+ * name, the NATS subject rule (`subjectFor`) and the payload TYPE all come
+ * from the package. Nothing about the contract is restated locally, so a
+ * change to the canonical interface is a COMPILE ERROR here rather than a
+ * silent producer/consumer divergence.
  *
  * TRANSPORT / WIRING (prod):
  *   NATS subject : `aivo.events.homework.session.completed`
@@ -22,31 +23,27 @@
  *   published events so tests/dev can assert on them without a network.
  */
 
-/** Canonical NATS subject for the homework completion event. */
-export const HOMEWORK_SESSION_COMPLETED_SUBJECT =
-  "aivo.events.homework.session.completed";
-
-/** Event `type` string carried inside the spine envelope (EVENTS.HOMEWORK_SESSION_COMPLETED). */
-export const HOMEWORK_SESSION_COMPLETED_TYPE = "homework.session.completed";
+import { EVENTS, subjectFor, type HomeworkSessionCompletedPayload } from "@aivo/events";
 
 /**
- * Mirror of `HomeworkSessionCompletedPayload` from `@aivo/events`.
- * homework.session.completed — Socratic homework session closed; drives mastery
- * write-back + XP downstream. Keep field-for-field identical to the source.
+ * Event `type` and NATS subject, taken from `@aivo/events` at RUNTIME
+ * (GL-X-2) rather than restated as string literals here. The registry owns
+ * the name and `subjectFor` owns the subject rule, so this service can no
+ * longer drift from the spine by editing a local constant.
  */
-export interface HomeworkSessionCompletedPayload {
-  sessionId: string;
-  learnerId: string;
-  subject: string;
-  problemsAttempted: number;
-  problemsCorrect: number;
-  /** Per-skill mastery deltas/scores, keyed by skill id. */
-  masteryUpdates: Record<string, number>;
-  /** Quality in [0,1]: share of attempted problems answered correctly. */
-  completionQuality: number;
-  xpEarned: number;
-  durationSeconds: number;
-}
+export const HOMEWORK_SESSION_COMPLETED_TYPE = EVENTS.HOMEWORK_SESSION_COMPLETED;
+
+/** Canonical NATS subject for the homework completion event. */
+export const HOMEWORK_SESSION_COMPLETED_SUBJECT = subjectFor(
+  HOMEWORK_SESSION_COMPLETED_TYPE,
+);
+
+/**
+ * GL-X-2: the payload type is the CANONICAL one, re-exported from
+ * `@aivo/events` — not a hand-kept mirror. A field change in the contract
+ * is now a compile error here instead of a silent divergence.
+ */
+export type { HomeworkSessionCompletedPayload };
 
 /**
  * Pluggable publisher seam. Prod injects a NATS-backed implementation that
