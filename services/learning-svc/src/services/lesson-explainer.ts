@@ -23,11 +23,13 @@
  * descriptor is simply absent) and the lesson serves exactly as before.
  */
 import { createHash } from "node:crypto";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   districtSettings,
   lessonExplainerAssets,
+  lessonExplainerDailyQuota,
   lessonExplainerEvents,
+  lessonExplainerServeReceipts,
   lessonSessionExplainers,
 } from "@aivo/db";
 import {
@@ -149,35 +151,55 @@ const SESSION_UNIQUE_DAILY_CAP_DEFAULT = 1000;
 
 /**
  * Pick the generation strategy for this serve. session_unique requires its
- * own flag AND headroom under the daily cap — budget exhaustion degrades to
- * the shared profile_cell strategy, never to a blocked lesson.
+ * own flag AND headroom under the per-(day, tenant) quota ledger — budget
+ * exhaustion degrades to the shared profile_cell strategy, never to a
+ * blocked lesson.
+ *
+ * A2 quota semantics (GL-A2-3): the slot is RESERVED atomically — an
+ * upsert-increment whose RETURNING value decides the grant, so two
+ * concurrent serves can never both squeeze under the cap the way the old
+ * global read-then-act count(*) could. A request whose reservation
+ * overshoots releases its slot (the decrement can only return capacity that
+ * was never consumed, so the cap is never exceeded).
  */
 async function resolveGenerationStrategy(
   db: any,
+  tenantId: string,
   env: EnvSource = process.env,
-): Promise<"profile_cell" | "session_unique"> {
+): Promise<{ strategy: "profile_cell" | "session_unique"; quotaDegraded: boolean }> {
   const flags = resolveEnterpriseFlags(env as Record<string, string | undefined>);
-  if (!flags.sessionUniqueExplainers) return "profile_cell";
+  if (!flags.sessionUniqueExplainers) return { strategy: "profile_cell", quotaDegraded: false };
   const capRaw = Number(env[SESSION_UNIQUE_DAILY_CAP_ENV]);
   const cap = Number.isFinite(capRaw) && capRaw >= 0 ? capRaw : SESSION_UNIQUE_DAILY_CAP_DEFAULT;
+  if (cap === 0) return { strategy: "profile_cell", quotaDegraded: true };
   try {
-    const dayStart = new Date();
-    dayStart.setUTCHours(0, 0, 0, 0);
-    const [row] = await db
-      .select({ n: sql<number>`count(*)` })
-      .from(lessonExplainerAssets)
-      .where(
-        and(
-          eq(lessonExplainerAssets.generationStrategy, "session_unique"),
-          gte(lessonExplainerAssets.createdAt, dayStart),
-        ),
-      );
-    if (Number(row?.n ?? 0) >= cap) return "profile_cell";
+    const day = new Date().toISOString().slice(0, 10);
+    const [reserved] = await db
+      .insert(lessonExplainerDailyQuota)
+      .values({ day, tenantId, used: 1 })
+      .onConflictDoUpdate({
+        target: [lessonExplainerDailyQuota.day, lessonExplainerDailyQuota.tenantId],
+        set: { used: sql`${lessonExplainerDailyQuota.used} + 1` },
+      })
+      .returning({ used: lessonExplainerDailyQuota.used });
+    if (Number(reserved?.used ?? Number.POSITIVE_INFINITY) > cap) {
+      // Overshoot: release the never-consumed slot and degrade.
+      await db
+        .update(lessonExplainerDailyQuota)
+        .set({ used: sql`${lessonExplainerDailyQuota.used} - 1` })
+        .where(
+          and(
+            eq(lessonExplainerDailyQuota.day, day),
+            eq(lessonExplainerDailyQuota.tenantId, tenantId),
+          ),
+        );
+      return { strategy: "profile_cell", quotaDegraded: true };
+    }
   } catch {
-    // Cap unreadable → the conservative choice is the shared cell.
-    return "profile_cell";
+    // Ledger unreadable → the conservative choice is the shared cell.
+    return { strategy: "profile_cell", quotaDegraded: true };
   }
-  return "session_unique";
+  return { strategy: "session_unique", quotaDegraded: false };
 }
 
 interface MinimalLog {
@@ -187,6 +209,8 @@ interface MinimalLog {
 
 export interface EnsureExplainerArgs {
   tenantId: string;
+  /** Owning learner — required for history events and serve receipts. */
+  learnerId: string;
   lessonSessionId: string;
   lesson: Lesson;
   lessonTemplateId: string;
@@ -342,7 +366,7 @@ export async function ensureExplainerForSession(
   // the deletion/retention unit becomes the session, so learner-record
   // deletion can remove it without touching anyone else's asset. The salt is
   // the opaque session id hash — still zero learner identity in the key.
-  const strategy = await resolveGenerationStrategy(db);
+  const { strategy, quotaDegraded } = await resolveGenerationStrategy(db, args.tenantId);
   const cacheKey = sha256Hex(
     canonicalCacheKeyInput({
       lessonContentHash: args.lessonContentHash,
@@ -413,10 +437,30 @@ export async function ensureExplainerForSession(
     if (!asset) return null;
     cacheHit = false;
   }
+  const serveReceipt = async (outcome: string, assetId: string | null) => {
+    // Durable serve-decision receipt (GL-A2-6) for feature-enabled tenants.
+    // Best-effort: a receipt failure must never block the lesson.
+    try {
+      await db.insert(lessonExplainerServeReceipts).values({
+        tenantId: args.tenantId,
+        learnerId: args.learnerId,
+        lessonSessionId: args.lessonSessionId,
+        assetId,
+        strategy,
+        outcome,
+        cacheHit,
+        quotaDegraded,
+      });
+    } catch (err) {
+      args.log.warn({ err: String(err) }, "explainer serve receipt failed (non-fatal)");
+    }
+  };
+
   if (asset.status !== "active") {
     // A retired cell stays retired: the same inputs would recompose the
     // same reviewed-away storyboard, so the session simply gets no preview.
     recordExplainerServe({ outcome: "retired_cell", tutorSlug: args.tutor.slug, cacheHit });
+    await serveReceipt("retired_cell", asset.id);
     return null;
   }
 
@@ -426,24 +470,83 @@ export async function ensureExplainerForSession(
     .from(lessonSessionExplainers)
     .where(eq(lessonSessionExplainers.lessonSessionId, args.lessonSessionId));
   let ledger: ExplainerLedger;
+  let outcome = "ready";
   if (existing && existing.lessonContentHash === args.lessonContentHash && existing.assetId === asset.id) {
     ledger = ledgerOf(existing);
   } else if (existing) {
-    await db
-      .update(lessonSessionExplainers)
-      .set({
-        assetId: asset.id,
-        lessonContentHash: args.lessonContentHash,
-        playbackState: "not_started",
-        progressMs: null,
-        completedAt: null,
-        skippedAt: null,
-        fallbackUsed: null,
-        version: sql`${lessonSessionExplainers.version} + 1`,
-        updatedAt: new Date(),
-      })
-      .where(eq(lessonSessionExplainers.id, existing.id));
-    ledger = { state: "not_started", progressMs: null, completedAt: null, skippedAt: null };
+    // Freshness rewrite (GL-A2-2): the lesson content changed under the
+    // session, so the assignment re-points and playback resets. The rewrite
+    // is version-CAS'd (a concurrent event writer moving the ledger loses no
+    // update silently) and the REPLACED revision is preserved as an
+    // append-only history event in the same transaction — assignment
+    // revisions leave a durable trail instead of being destroyed in place.
+    outcome = "replaced_stale";
+    let row = existing;
+    let replaced = false;
+    for (let attempt = 0; attempt < 3 && !replaced; attempt++) {
+      replaced = await db.transaction(async (tx: any) => {
+        const updated = await tx
+          .update(lessonSessionExplainers)
+          .set({
+            assetId: asset.id,
+            lessonContentHash: args.lessonContentHash,
+            playbackState: "not_started",
+            progressMs: null,
+            completedAt: null,
+            skippedAt: null,
+            fallbackUsed: null,
+            version: sql`${lessonSessionExplainers.version} + 1`,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(lessonSessionExplainers.id, row.id),
+              eq(lessonSessionExplainers.version, row.version),
+            ),
+          )
+          .returning({ version: lessonSessionExplainers.version });
+        if (updated.length === 0) return false;
+        await tx.insert(lessonExplainerEvents).values({
+          lessonSessionId: args.lessonSessionId,
+          tenantId: args.tenantId,
+          learnerId: args.learnerId,
+          assetId: row.assetId,
+          eventType: "explainer_assignment_replaced",
+          playbackPositionMs: row.progressMs,
+          payload: {
+            previousAssetId: row.assetId,
+            previousContentHash: row.lessonContentHash,
+            previousState: row.playbackState,
+            previousVersion: row.version,
+            newAssetId: asset.id,
+            newContentHash: args.lessonContentHash,
+            reason: "lesson_content_changed",
+          },
+          clientEventId: null,
+          surface: "server",
+        });
+        return true;
+      });
+      if (!replaced) {
+        const [fresh] = await db
+          .select()
+          .from(lessonSessionExplainers)
+          .where(eq(lessonSessionExplainers.id, row.id));
+        if (!fresh) break;
+        row = fresh;
+        if (fresh.lessonContentHash === args.lessonContentHash && fresh.assetId === asset.id) {
+          // A concurrent prepare already carried the rewrite.
+          replaced = true;
+        }
+      }
+    }
+    const [after] = await db
+      .select()
+      .from(lessonSessionExplainers)
+      .where(eq(lessonSessionExplainers.lessonSessionId, args.lessonSessionId));
+    ledger = after
+      ? ledgerOf(after)
+      : { state: "not_started", progressMs: null, completedAt: null, skippedAt: null };
   } else {
     await db
       .insert(lessonSessionExplainers)
@@ -463,6 +566,7 @@ export async function ensureExplainerForSession(
   }
 
   recordExplainerServe({ outcome: "ready", tutorSlug: args.tutor.slug, cacheHit });
+  await serveReceipt(outcome, asset.id);
   return descriptorFrom({ asset, ledger, visualsFirst: profile.visualsFirst });
 }
 

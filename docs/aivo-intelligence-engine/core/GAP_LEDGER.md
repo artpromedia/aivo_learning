@@ -25,11 +25,11 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A1-2 | No consolidation flag anywhere; ADR 0012 step 3 unimplemented | closed@pending-a1b — AIVO_BRAIN_CANONICAL_WRITES flag: family-svc workaround retires with an honest 410 naming the canonical writer; legacy uses logged + audited so the window is measurable |
-| GL-A1-3 | No drift-reconciliation job or alert for the dual-write window | closed@pending-a1b — consolidation.detect_drift classifies web-approved learners vs canonical store (missing_canonical/approval_mismatch/status_conflict); bounded-cadence sweep in the clone worker loop emits metrics + PII-free log; GET /internal/consolidation/drift (service-token, fail-closed) |
-| GL-A1-4 | No backfill for legacy web lifecycle decisions | closed@pending-a1b — POST /internal/consolidation/backfill (dry-run by default): recorded parent approvals flip the canonical status with web-row provenance in a consolidation_backfill snapshot (never profile content); missing canonical rows enqueue a real clone job through the real gates; declines against teachable rows are surfaced for humans, never automated |
+| GL-A1-2 | No consolidation flag anywhere; ADR 0012 step 3 unimplemented | closed@91d61307 — AIVO_BRAIN_CANONICAL_WRITES flag: family-svc workaround retires with an honest 410 naming the canonical writer; legacy uses logged + audited so the window is measurable |
+| GL-A1-3 | No drift-reconciliation job or alert for the dual-write window | closed@91d61307 — consolidation.detect_drift classifies web-approved learners vs canonical store (missing_canonical/approval_mismatch/status_conflict); bounded-cadence sweep in the clone worker loop emits metrics + PII-free log; GET /internal/consolidation/drift (service-token, fail-closed) |
+| GL-A1-4 | No backfill for legacy web lifecycle decisions | closed@91d61307 — POST /internal/consolidation/backfill (dry-run by default): recorded parent approvals flip the canonical status with web-row provenance in a consolidation_backfill snapshot (never profile content); missing canonical rows enqueue a real clone job through the real gates; declines against teachable rows are surfaced for humans, never automated |
 | GL-A1-5 | Web-local Brain write path still live (`apps/web/src/server/services/brain/*` writes + approves a web-BFF-local row) | handoff (apps/web is product-lane) + open (canonical write API, core lane) |
-| GL-A1-6 | family-svc brain-approval workaround still live | closed@pending-a1b (core-lane half) — retirement lever shipped (410 behind AIVO_BRAIN_CANONICAL_WRITES + deprecation logging); flipping the flag awaits the product-lane direct brain-svc call (handoff noted in claude-to-codex-impact.md) |
+| GL-A1-6 | family-svc brain-approval workaround still live | closed@91d61307 (core-lane half) — retirement lever shipped (410 behind AIVO_BRAIN_CANONICAL_WRITES + deprecation logging); flipping the flag awaits the product-lane direct brain-svc call (handoff noted in claude-to-codex-impact.md) |
 | GL-A1-7 | `brain_clone_job_events.stage` never populated; no stage-annotated ledger | closed@731efee8 — worker emits StageId-annotated events for every milestone it genuinely performs (gathering_input, checking_evidence, creating_brain, review_approval); the 9 web-declared in-flight statuses stay unemitted by design (no progress theater — the ledger narrates real milestones) |
 | GL-A1-8 | `generatorVersion`/`assessmentVersions` never written; no supersede-on-newer-evidence transition | closed@731efee8 — completion transitions stamp generator_version + the full evidence-pin set (incl. queued sourceSnapshotHash); the missing state-machine edge is implemented: existing brain + newer approved profile revision → rebuild_brain_from_new_evidence (profile-derived fields refreshed from new evidence, OBSERVED state preserved, born pending_parent_review, snapshot trigger rebuild_new_evidence, structural change record) instead of silently discarding new evidence |
 
@@ -37,11 +37,11 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A2-2 | Assignment freshness rewrite updates by id only (no CAS), resets playback in place, keeps no revision history | open |
-| GL-A2-3 | Quota accounting is a global (not tenant/learner-scoped) read-then-act count(*) race, not a ledger | open |
-| GL-A2-4 | SHA-256 binding escape hatch: `contentHash ?? \`unhashed:${templateId}\`` can bind an asset to a non-hash sentinel | open |
-| GL-A2-5 | Explainer rows absent from governance erase() fan-out (retention/deletion gap) | open |
-| GL-A2-6 | No serve-decision receipts (strategy chosen, cache hit, kill-switch state not persisted) | open |
+| GL-A2-2 | Assignment freshness rewrite: no CAS, no revision history | closed@pending-a2 — version-CAS'd rewrite in one transaction with bounded reconcile-retry; the replaced revision is preserved as an append-only explainer_assignment_replaced history event |
+| GL-A2-3 | Quota accounting was a global read-then-act count(*) race | closed@pending-a2 — lesson_explainer_daily_quota (migration 0199): atomic per-(day, tenant) upsert-increment reservation whose RETURNING value decides the grant; overshoot releases the never-consumed slot; tenants have independent pools; concurrency-proven in tests |
+| GL-A2-4 | SHA-256 binding escape hatch (`unhashed:` sentinel) | closed@pending-a2 — a lesson served without a real content hash gets NO explainer (logged); exact binding is now unconditional |
+| GL-A2-5 | Erasure surface missed explainer AND adaptive-plane learner rows | closed@pending-a2 — erase() now removes adaptive_lesson_plans, adaptive_mastery_evidence, adaptive_explainability_events, adaptive_next_action_decisions, access_barrier_events, lesson_explainer_events, serve receipts, and session assignments (session-id collected pre-delete); PII-free shared assets stay by design; DB test proves counts + absence |
+| GL-A2-6 | No serve-decision receipts | closed@pending-a2 — lesson_explainer_serve_receipts (migration 0199): one durable receipt per serve decision for feature-enabled tenants (strategy, cacheHit, quotaDegraded, outcome incl. retired_cell/replaced_stale); kill-switch outcomes stay metric-only by design (no per-prepare rows for disabled tenants) |
 
 ## Workstream A3 — Privacy, purpose, lineage
 

@@ -28,6 +28,9 @@ import {
   varchar,
   index,
   uniqueIndex,
+  boolean,
+  date,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 
 export const lessonExplainerAssets = pgTable(
@@ -123,5 +126,50 @@ export const lessonExplainerEvents = pgTable(
     // The (lesson_session_id, client_event_id) PARTIAL unique index lives in
     // SQL migration 0196 (client_event_id IS NOT NULL) — mirrors
     // lesson_shell_events' offline-replay idempotency.
+  }),
+);
+
+/**
+ * Atomic per-(day, tenant) reservation ledger for session_unique explainer
+ * composition (A2 — replaces the global read-then-act count(*) race). A slot
+ * is reserved by upsert-increment; the RETURNING value decides the grant and
+ * a degraded request releases its slot. Composite PK, no id column.
+ */
+export const lessonExplainerDailyQuota = pgTable(
+  "lesson_explainer_daily_quota",
+  {
+    day: date("day").notNull(),
+    tenantId: varchar("tenant_id", { length: 128 }).notNull(),
+    used: integer("used").notNull().default(0),
+  },
+  (t) => ({
+    pk: primaryKey({ name: "lesson_explainer_daily_quota_pk", columns: [t.day, t.tenantId] }),
+  }),
+);
+
+/**
+ * One durable receipt per explainer serve decision for feature-enabled
+ * tenants: strategy chosen, cache hit/miss, quota degradation, and the
+ * outcome the learner actually got. Kill-switch/feature-off outcomes stay
+ * metric-only by design (no per-prepare rows for disabled tenants).
+ */
+export const lessonExplainerServeReceipts = pgTable(
+  "lesson_explainer_serve_receipts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: varchar("tenant_id", { length: 128 }).notNull(),
+    learnerId: varchar("learner_id", { length: 128 }),
+    lessonSessionId: varchar("lesson_session_id", { length: 128 }).notNull(),
+    assetId: uuid("asset_id"),
+    strategy: varchar("strategy", { length: 32 }),
+    /** ready | retired_cell | no_asset | quota_degraded_ready | replaced_stale */
+    outcome: varchar("outcome", { length: 40 }).notNull(),
+    cacheHit: boolean("cache_hit"),
+    quotaDegraded: boolean("quota_degraded").notNull().default(false),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    sessionIdx: index("lesson_explainer_serve_receipts_session_idx").on(t.lessonSessionId),
+    learnerIdx: index("lesson_explainer_serve_receipts_learner_idx").on(t.learnerId, t.createdAt),
   }),
 );

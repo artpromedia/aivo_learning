@@ -17,8 +17,16 @@ import {
   tutorDecisionTraces,
   tutorSessionEvidence,
   tutorMemories,
+  adaptiveLessonPlans,
+  adaptiveMasteryEvidence,
+  adaptiveExplainabilityEvents,
+  adaptiveNextActionDecisions,
+  accessBarrierEvents,
+  lessonExplainerEvents,
+  lessonExplainerServeReceipts,
+  lessonSessionExplainers,
 } from "@aivo/db";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 // Note: lessonRuns / lessonInteractions / lessonParentSummaries use text
 // primary keys and text learnerId (not UUID FK). The subjectId passed in
@@ -54,6 +62,64 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           .delete(tutorMemories)
           .where(eq(tutorMemories.learnerId, uid))
           .returning({ id: tutorMemories.id }),
+      ]);
+
+      // GL-A2-5: explainer assignments key on the SESSION id, so collect the
+      // learner's session ids BEFORE lesson_sessions rows are deleted.
+      const sessionRows = await db
+        .select({ id: lessonSessions.id })
+        .from(lessonSessions)
+        .where(eq(lessonSessions.learnerId, uid));
+      const sessionIds = sessionRows.map((r: { id: string }) => r.id);
+
+      // Adaptive plane + explainer rows (GL-A2-5): every learner-keyed table
+      // the adaptive engine writes is part of the erasure surface — plans,
+      // mastery evidence, explanations, next-action decisions, access-barrier
+      // events, explainer engagement events, serve receipts, assignments.
+      const [
+        adaptivePlans,
+        masteryEvidence,
+        explainability,
+        nextActionDecisions,
+        barrierEvents,
+        explainerEvents,
+        explainerReceipts,
+        explainerAssignments,
+      ] = await Promise.all([
+        db
+          .delete(adaptiveLessonPlans)
+          .where(eq(adaptiveLessonPlans.learnerId, uid))
+          .returning({ id: adaptiveLessonPlans.id }),
+        db
+          .delete(adaptiveMasteryEvidence)
+          .where(eq(adaptiveMasteryEvidence.learnerId, uid))
+          .returning({ id: adaptiveMasteryEvidence.id }),
+        db
+          .delete(adaptiveExplainabilityEvents)
+          .where(eq(adaptiveExplainabilityEvents.learnerId, uid))
+          .returning({ id: adaptiveExplainabilityEvents.id }),
+        db
+          .delete(adaptiveNextActionDecisions)
+          .where(eq(adaptiveNextActionDecisions.learnerId, uid))
+          .returning({ id: adaptiveNextActionDecisions.id }),
+        db
+          .delete(accessBarrierEvents)
+          .where(eq(accessBarrierEvents.learnerId, uid))
+          .returning({ id: accessBarrierEvents.id }),
+        db
+          .delete(lessonExplainerEvents)
+          .where(eq(lessonExplainerEvents.learnerId, uid))
+          .returning({ id: lessonExplainerEvents.id }),
+        db
+          .delete(lessonExplainerServeReceipts)
+          .where(eq(lessonExplainerServeReceipts.learnerId, uid))
+          .returning({ id: lessonExplainerServeReceipts.id }),
+        sessionIds.length > 0
+          ? db
+              .delete(lessonSessionExplainers)
+              .where(inArray(lessonSessionExplainers.lessonSessionId, sessionIds))
+              .returning({ id: lessonSessionExplainers.id })
+          : Promise.resolve([]),
       ]);
 
       const [interactions, summaries, plans, runs, sessions, paths, gradebook, tutorSess] =
@@ -115,6 +181,14 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any): void {
           tutor_decision_traces: traces.length,
           tutor_session_evidence: evidence.length,
           tutor_memories: memories.length,
+          adaptive_lesson_plans: adaptivePlans.length,
+          adaptive_mastery_evidence: masteryEvidence.length,
+          adaptive_explainability_events: explainability.length,
+          adaptive_next_action_decisions: nextActionDecisions.length,
+          access_barrier_events: barrierEvents.length,
+          lesson_explainer_events: explainerEvents.length,
+          lesson_explainer_serve_receipts: explainerReceipts.length,
+          lesson_session_explainers: explainerAssignments.length,
         },
       };
     },

@@ -1013,20 +1013,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         } catch {
           /* prefs unreadable → standard variant */
         }
-        explainer = await ensureExplainerForSession(db, {
-          tenantId,
-          lessonSessionId: session.id,
-          lesson: composed.lesson,
-          lessonTemplateId: composed.templateId,
-          lessonVersion: composed.lessonVersion,
-          lessonContentHash: contentHash ?? `unhashed:${composed.templateId}`,
-          renderProfile: adaptation.renderProfile,
-          pacing: adaptation.pacing,
-          locale: "en",
-          tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
-          accessibility: { audioDescriptionPreferred },
-          log: request.log,
-        });
+        // GL-A2-4: the explainer's freshness contract is an EXACT SHA-256
+        // binding. Without a real content hash there is nothing truthful to
+        // bind an asset to, so the session gets no preview — the former
+        // `unhashed:<templateId>` sentinel could bind one composed variant's
+        // storyboard to every future variant of the template.
+        if (!contentHash) {
+          request.log.warn(
+            { event: "lesson_explainer.no_content_hash", templateId: composed.templateId },
+            "lesson served without a content hash; explainer skipped (exact binding required)",
+          );
+        } else {
+          explainer = await ensureExplainerForSession(db, {
+            tenantId,
+            learnerId,
+            lessonSessionId: session.id,
+            lesson: composed.lesson,
+            lessonTemplateId: composed.templateId,
+            lessonVersion: composed.lessonVersion,
+            lessonContentHash: contentHash,
+            renderProfile: adaptation.renderProfile,
+            pacing: adaptation.pacing,
+            locale: "en",
+            tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
+            accessibility: { audioDescriptionPreferred },
+            log: request.log,
+          });
+        }
       } catch (err) {
         request.log.warn({ event: "lesson_explainer.ensure_failed", err: String(err) }, "explainer ensure failed (non-fatal; lesson serves without a preview)");
       }
