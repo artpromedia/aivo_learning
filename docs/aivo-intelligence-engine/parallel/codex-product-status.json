@@ -1,0 +1,52 @@
+{
+  "baseSha": "a57f7c1993b484b1b782f99d7dc5eeff54a7a57a",
+  "candidateSha": "HEAD",
+  "contractVersion": "UNAVAILABLE_PENDING_CLAUDE_BOOTSTRAP",
+  "completedCapabilities": [
+    "audited existing product plane without reimplementation",
+    "canonical product domain catalogue for 14 tutors and 16 subjects",
+    "domain activity, response-mode, evidence, prohibited-objective, and safety metadata",
+    "K-12 operational metadata and fail-closed catalogue validation",
+    "homework governed-classification routing for all 16 subjects without answer dumping",
+    "fail-closed instructional locale, RTL, TTS, and ASR certification gate",
+    "removed fabricated control-plane reference identifiers",
+    "Sage Reading/Writing and Compass Executive Function/Life separation",
+    "contract and core API handoff requirements"
+  ],
+  "changedPaths": [
+    "packages/content-pack/src/domain-capabilities.ts",
+    "packages/content-pack/src/index.ts",
+    "packages/content-pack/src/__tests__/domain-capabilities.test.ts",
+    "packages/content-pack/src/homework-routing.ts",
+    "packages/content-pack/src/__tests__/homework-routing.test.ts",
+    "packages/content-pack/src/locale-certification.ts",
+    "packages/content-pack/src/__tests__/locale-certification.test.ts",
+    "docs/aivo-intelligence-engine/product/CODEX_PRODUCT_AUDIT_2026-08-10.md",
+    "docs/aivo-intelligence-engine/parallel/codex-product-status.json",
+    "docs/aivo-intelligence-engine/parallel/codex-to-claude-api-needs.md",
+    "docs/aivo-intelligence-engine/product/REDTEAM_PROMPT_COVERAGE_2026-08-10.md"
+  ],
+  "migrations": [],
+  "apiOrContractChanges": [
+    "No shared contract changes; product metadata export is additive"
+  ],
+  "tests": [
+    "pnpm --filter @aivo/content-pack test",
+    "pnpm --filter @aivo/content-pack build",
+    "cd apps/mobile && npm run typecheck",
+    "cd apps/mobile && npm test",
+    "cd apps/mobile && npm run test:components -- --runInBand",
+    "cd apps/mobile && npm run audit:copy",
+    "cd apps/mobile && npm run audit:design",
+    "cd apps/mobile && npm run audit:e2e"
+  ],
+  "knownIntegrationNeeds": [
+    "origin remote and exact origin/main audit",
+    "Claude contract bootstrap commit and frozen digest",
+    "TutorCapabilityPack adapter/package after bootstrap",
+    "durable core receipt and reconciliation APIs",
+    "governed multimodal APIs and admin readiness read models",
+    "integrated web/mobile/device/no-egress/rollback evidence"
+  ],
+  "releaseRecommendation": "NO_GO"
+}
