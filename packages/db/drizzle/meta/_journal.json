@@ -1,1392 +1,1392 @@
 {
-  "version": "7",
-  "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1775943585853,
-      "tag": "0000_perpetual_maximus",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1775954697284,
-      "tag": "0001_talented_blade",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1776349147162,
-      "tag": "0002_goofy_malice",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1776705339943,
-      "tag": "0003_content_moderation",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1776708939943,
-      "tag": "0004_mfa_phishing_resistant",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1776712539943,
-      "tag": "0005_audit_immutability",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1776716139943,
-      "tag": "0006_admin_sessions",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1776719739943,
-      "tag": "0007_sso_scim",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1776723339943,
-      "tag": "0008_password_hygiene",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1776726939943,
-      "tag": "0009_iep_evaluations",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1776730539943,
-      "tag": "0010_iep_authoring",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "7",
-      "when": 1776734139943,
-      "tag": "0011_iep_phase_cd",
-      "breakpoints": true
-    },
-    {
-      "idx": 12,
-      "version": "7",
-      "when": 1776737739943,
-      "tag": "0012_background_jobs",
-      "breakpoints": true
-    },
-    {
-      "idx": 13,
-      "version": "7",
-      "when": 1776741339943,
-      "tag": "0012_ops_alerts_outbox",
-      "breakpoints": true
-    },
-    {
-      "idx": 14,
-      "version": "7",
-      "when": 1776744939943,
-      "tag": "0012_widen_iep_evaluations_status",
-      "breakpoints": true
-    },
-    {
-      "idx": 15,
-      "version": "7",
-      "when": 1776748539943,
-      "tag": "0013_iep_authoring_cascade_fks",
-      "breakpoints": true
-    },
-    {
-      "idx": 16,
-      "version": "7",
-      "when": 1776752139943,
-      "tag": "0014_iep_evaluation_notifications",
-      "breakpoints": true
-    },
-    {
-      "idx": 17,
-      "version": "7",
-      "when": 1776755739943,
-      "tag": "0015_iep_parent_share_links",
-      "breakpoints": true
-    },
-    {
-      "idx": 18,
-      "version": "7",
-      "when": 1776759339943,
-      "tag": "0016_sped_lead_and_licensing",
-      "breakpoints": true
-    },
-    {
-      "idx": 19,
-      "version": "7",
-      "when": 1776762939943,
-      "tag": "0017_freshness_watchdog_discoveries",
-      "breakpoints": true
-    },
-    {
-      "idx": 20,
-      "version": "7",
-      "when": 1776900000000,
-      "tag": "0024_aac_sync",
-      "breakpoints": true
-    },
-    {
-      "idx": 21,
-      "version": "7",
-      "when": 1776910000000,
-      "tag": "0025_learner_profiles",
-      "breakpoints": true
-    },
-    {
-      "idx": 22,
-      "version": "7",
-      "when": 1776920000000,
-      "tag": "0026_learner_interest_signals",
-      "breakpoints": true
-    },
-    {
-      "idx": 23,
-      "version": "7",
-      "when": 1776930000000,
-      "tag": "0027_ef_partner",
-      "breakpoints": true
-    },
-    {
-      "idx": 24,
-      "version": "7",
-      "when": 1777000000000,
-      "tag": "0028_backfill_missing_tables",
-      "breakpoints": true
-    },
-    {
-      "idx": 25,
-      "version": "7",
-      "when": 1777100000000,
-      "tag": "0028_teacher_assessments_and_caregiver_attrib",
-      "breakpoints": true
-    },
-    {
-      "idx": 26,
-      "version": "7",
-      "when": 1777200000000,
-      "tag": "0029_recommendation_audit",
-      "breakpoints": true
-    },
-    {
-      "idx": 27,
-      "version": "7",
-      "when": 1777800000000,
-      "tag": "0030_billing_stripe_columns",
-      "breakpoints": true
-    },
-    {
-      "idx": 28,
-      "version": "7",
-      "when": 1777803600000,
-      "tag": "0031_billing_payment_method_columns",
-      "breakpoints": true
-    },
-    {
-      "idx": 29,
-      "version": "7",
-      "when": 1777807200000,
-      "tag": "0032_billing_event_ordering",
-      "breakpoints": true
-    },
-    {
-      "idx": 30,
-      "version": "7",
-      "when": 1778000000000,
-      "tag": "0033_billing_plan_metadata_columns",
-      "breakpoints": true
-    },
-    {
-      "idx": 31,
-      "version": "7",
-      "when": 1778100000000,
-      "tag": "0034_tutor_sessions_schema_drift",
-      "breakpoints": true
-    },
-    {
-      "idx": 32,
-      "version": "7",
-      "when": 1778200000000,
-      "tag": "0035_tutor_sessions_id_default",
-      "breakpoints": true
-    },
-    {
-      "idx": 33,
-      "version": "7",
-      "when": 1778300000000,
-      "tag": "0036_sensory_profiles_mode",
-      "breakpoints": true
-    },
-    {
-      "idx": 34,
-      "version": "7",
-      "when": 1779148800000,
-      "tag": "0038_nces_districts_lookup",
-      "breakpoints": true
-    },
-    {
-      "idx": 35,
-      "version": "7",
-      "when": 1779200000000,
-      "tag": "0039_baseline_item_audits",
-      "breakpoints": true
-    },
-    {
-      "idx": 36,
-      "version": "7",
-      "when": 1779300000000,
-      "tag": "0040_iep_drafts",
-      "breakpoints": true
-    },
-    {
-      "idx": 37,
-      "version": "7",
-      "when": 1779580800000,
-      "tag": "0041_school_admin_role",
-      "breakpoints": true
-    },
-    {
-      "idx": 38,
-      "version": "7",
-      "when": 1779584400000,
-      "tag": "0042_teacher_parent_invites",
-      "breakpoints": true
-    },
-    {
-      "idx": 39,
-      "version": "7",
-      "when": 1779588000000,
-      "tag": "0043_learner_teachers_classroom",
-      "breakpoints": true
-    },
-    {
-      "idx": 40,
-      "version": "7",
-      "when": 1779591600000,
-      "tag": "0044_email_outbox",
-      "breakpoints": true
-    },
-    {
-      "idx": 41,
-      "version": "7",
-      "when": 1779595200000,
-      "tag": "0045_baseline_item_response_logs",
-      "breakpoints": true
-    },
-    {
-      "idx": 42,
-      "version": "7",
-      "when": 1779681600000,
-      "tag": "0046_weekly_pacing",
-      "breakpoints": true
-    },
-    {
-      "idx": 43,
-      "version": "7",
-      "when": 1779768000000,
-      "tag": "0047_lesson_runs",
-      "breakpoints": true
-    },
-    {
-      "idx": 44,
-      "version": "7",
-      "when": 1779854400000,
-      "tag": "0048_learner_brain_profiles",
-      "breakpoints": true
-    },
-    {
-      "idx": 45,
-      "version": "7",
-      "when": 1779940800000,
-      "tag": "0049_web_domain",
-      "breakpoints": true
-    },
-    {
-      "idx": 46,
-      "version": "7",
-      "when": 1780027200000,
-      "tag": "0050_web_domain_rls",
-      "breakpoints": true
-    },
-    {
-      "idx": 47,
-      "version": "7",
-      "when": 1780113600000,
-      "tag": "0051_oidc_grants",
-      "breakpoints": true
-    },
-    {
-      "idx": 48,
-      "version": "7",
-      "when": 1780200000000,
-      "tag": "0052_profile_recommendations_v2",
-      "breakpoints": true
-    },
-    {
-      "idx": 49,
-      "version": "7",
-      "when": 1780286400000,
-      "tag": "0053_device_tokens",
-      "breakpoints": true
-    },
-    {
-      "idx": 50,
-      "version": "7",
-      "when": 1780372800000,
-      "tag": "0054_speech_buddy_consents",
-      "breakpoints": true
-    },
-    {
-      "idx": 51,
-      "version": "7",
-      "when": 1780459200000,
-      "tag": "0055_messaging",
-      "breakpoints": true
-    },
-    {
-      "idx": 52,
-      "version": "7",
-      "when": 1780545600000,
-      "tag": "0056_user_roles",
-      "breakpoints": true
-    },
-    {
-      "idx": 53,
-      "version": "7",
-      "when": 1780632000000,
-      "tag": "0057_content_packs",
-      "breakpoints": true
-    },
-    {
-      "idx": 54,
-      "version": "7",
-      "when": 1780718400000,
-      "tag": "0058_seat_pooling",
-      "breakpoints": true
-    },
-    {
-      "idx": 55,
-      "version": "7",
-      "when": 1780804800000,
-      "tag": "0059_data_governance_dsar",
-      "breakpoints": true
-    },
-    {
-      "idx": 56,
-      "version": "7",
-      "when": 1780891200000,
-      "tag": "0060_school_admin_persistence",
-      "breakpoints": true
-    },
-    {
-      "idx": 57,
-      "version": "7",
-      "when": 1780977600000,
-      "tag": "0061_teacher_insights",
-      "breakpoints": true
-    },
-    {
-      "idx": 58,
-      "version": "7",
-      "when": 1780617600000,
-      "tag": "0062_backfill_pgtable_drift",
-      "breakpoints": true
-    },
-    {
-      "idx": 59,
-      "version": "7",
-      "when": 1780700000000,
-      "tag": "0063_engineering_role",
-      "breakpoints": true
-    },
-    {
-      "idx": 60,
-      "version": "7",
-      "when": 1781040000000,
-      "tag": "0064_learner_accessibility_prefs",
-      "breakpoints": true
-    },
-    {
-      "idx": 61,
-      "version": "7",
-      "when": 1781126400000,
-      "tag": "0065_lead_attribution",
-      "breakpoints": true
-    },
-    {
-      "idx": 62,
-      "version": "7",
-      "when": 1781212800000,
-      "tag": "0066_trial_ending_reminder_latch",
-      "breakpoints": true
-    },
-    {
-      "idx": 63,
-      "version": "7",
-      "when": 1781250000000,
-      "tag": "0067_curriculum_catalogue",
-      "breakpoints": true
-    },
-    {
-      "idx": 64,
-      "version": "7",
-      "when": 1781300000000,
-      "tag": "0068_term_syllabus",
-      "breakpoints": true
-    },
-    {
-      "idx": 65,
-      "version": "7",
-      "when": 1781350000000,
-      "tag": "0069_syllabus_validation",
-      "breakpoints": true
-    },
-    {
-      "idx": 66,
-      "version": "7",
-      "when": 1781472000000,
-      "tag": "0070_tenant_runtime_and_idempotency",
-      "breakpoints": true
-    },
-    {
-      "idx": 67,
-      "version": "7",
-      "when": 1781558400000,
-      "tag": "0071_brain_insights_tenant_scope",
-      "breakpoints": true
-    },
-    {
-      "idx": 68,
-      "version": "7",
-      "when": 1781644800000,
-      "tag": "0072_web_collaboration",
-      "breakpoints": true
-    },
-    {
-      "idx": 69,
-      "version": "7",
-      "when": 1781731200000,
-      "tag": "0073_teacher_assignments",
-      "breakpoints": true
-    },
-    {
-      "idx": 70,
-      "version": "7",
-      "when": 1781817600000,
-      "tag": "0074_teacher_lesson_assignments_rls",
-      "breakpoints": true
-    },
-    {
-      "idx": 71,
-      "version": "7",
-      "when": 1781904000000,
-      "tag": "0075_security_controls",
-      "breakpoints": true
-    },
-    {
-      "idx": 72,
-      "version": "7",
-      "when": 1781990400000,
-      "tag": "0076_security_incidents",
-      "breakpoints": true
-    },
-    {
-      "idx": 73,
-      "version": "7",
-      "when": 1782076800000,
-      "tag": "0077_security_risk_vendor_vuln",
-      "breakpoints": true
-    },
-    {
-      "idx": 74,
-      "version": "7",
-      "when": 1782163200000,
-      "tag": "0078_responsible_ai_registry",
-      "breakpoints": true
-    },
-    {
-      "idx": 75,
-      "version": "7",
-      "when": 1782249600000,
-      "tag": "0079_pronunciation_overrides",
-      "breakpoints": true
-    },
-    {
-      "idx": 76,
-      "version": "7",
-      "when": 1782336000000,
-      "tag": "0080_support_tickets",
-      "breakpoints": true
-    },
-    {
-      "idx": 77,
-      "version": "7",
-      "when": 1782422400000,
-      "tag": "0081_web_billing",
-      "breakpoints": true
-    },
-    {
-      "idx": 78,
-      "version": "7",
-      "when": 1782508800000,
-      "tag": "0082_web_clinical",
-      "breakpoints": true
-    },
-    {
-      "idx": 79,
-      "version": "7",
-      "when": 1782595200000,
-      "tag": "0083_web_security",
-      "breakpoints": true
-    },
-    {
-      "idx": 80,
-      "version": "7",
-      "when": 1782681600000,
-      "tag": "0084_web_privacy",
-      "breakpoints": true
-    },
-    {
-      "idx": 81,
-      "version": "7",
-      "when": 1782768000000,
-      "tag": "0085_web_rostering",
-      "breakpoints": true
-    },
-    {
-      "idx": 82,
-      "version": "7",
-      "when": 1782854400000,
-      "tag": "0086_web_audio_safety",
-      "breakpoints": true
-    },
-    {
-      "idx": 83,
-      "version": "7",
-      "when": 1782940800000,
-      "tag": "0087_web_support_settings",
-      "breakpoints": true
-    },
-    {
-      "idx": 84,
-      "version": "7",
-      "when": 1783027200000,
-      "tag": "0088_web_engagement",
-      "breakpoints": true
-    },
-    {
-      "idx": 85,
-      "version": "7",
-      "when": 1783113600000,
-      "tag": "0089_web_standards",
-      "breakpoints": true
-    },
-    {
-      "idx": 86,
-      "version": "7",
-      "when": 1783200000000,
-      "tag": "0090_billing_coupons",
-      "breakpoints": true
-    },
-    {
-      "idx": 87,
-      "version": "7",
-      "when": 1783286400000,
-      "tag": "0091_billing_coupon_discount_default",
-      "breakpoints": true
-    },
-    {
-      "idx": 88,
-      "version": "7",
-      "when": 1783372800000,
-      "tag": "0092_web_review_schedules",
-      "breakpoints": true
-    },
-    {
-      "idx": 89,
-      "version": "7",
-      "when": 1783372801000,
-      "tag": "0093_web_review_schedules_rls",
-      "breakpoints": true
-    },
-    {
-      "idx": 90,
-      "version": "7",
-      "when": 1783372802000,
-      "tag": "0094_web_mastery_snapshots",
-      "breakpoints": true
-    },
-    {
-      "idx": 91,
-      "version": "7",
-      "when": 1783372803000,
-      "tag": "0095_web_mastery_snapshots_rls",
-      "breakpoints": true
-    },
-    {
-      "idx": 92,
-      "version": "7",
-      "when": 1783372804000,
-      "tag": "0096_learner_profiles_rebaseline",
-      "breakpoints": true
-    },
-    {
-      "idx": 93,
-      "version": "7",
-      "when": 1783372805000,
-      "tag": "0097_therapist_assessments",
-      "breakpoints": true
-    },
-    {
-      "idx": 94,
-      "version": "7",
-      "when": 1783372806000,
-      "tag": "0098_web_baseline_bank",
-      "breakpoints": true
-    },
-    {
-      "idx": 95,
-      "version": "7",
-      "when": 1783372807000,
-      "tag": "0099_district_settings_iep_signers",
-      "breakpoints": true
-    },
-    {
-      "idx": 73,
-      "version": "7",
-      "when": 1786060800000,
-      "tag": "0093_scim_unmapped_groups",
-      "breakpoints": true
-    },
-    {
-      "idx": 74,
-      "version": "7",
-      "when": 1786060900000,
-      "tag": "0094_admin_audit_actor_fk",
-      "breakpoints": true
-    },
-    {
-      "idx": 96,
-      "version": "7",
-      "when": 1786061000000,
-      "tag": "0100_learner_profiles_subject_thetas",
-      "breakpoints": true
-    },
-    {
-      "idx": 97,
-      "version": "7",
-      "when": 1786061100000,
-      "tag": "0101_district_settings_approval_policy",
-      "breakpoints": true
-    },
-    {
-      "idx": 98,
-      "version": "7",
-      "when": 1786061200000,
-      "tag": "0102_pacing_summer_bridge_opt_in",
-      "breakpoints": true
-    },
-    {
-      "idx": 99,
-      "version": "7",
-      "when": 1786061300000,
-      "tag": "0103_tutor_agent_sessions",
-      "breakpoints": true
-    },
-    {
-      "idx": 100,
-      "version": "7",
-      "when": 1786061400000,
-      "tag": "0104_tutor_session_evidence",
-      "breakpoints": true
-    },
-    {
-      "idx": 101,
-      "version": "7",
-      "when": 1786061500000,
-      "tag": "0105_tutor_memories",
-      "breakpoints": true
-    },
-    {
-      "idx": 102,
-      "version": "7",
-      "when": 1786061600000,
-      "tag": "0106_rls_backstop",
-      "breakpoints": true
-    },
-    {
-      "idx": 103,
-      "version": "7",
-      "when": 1786061700000,
-      "tag": "0107_users_timezone",
-      "breakpoints": true
-    },
-    {
-      "idx": 104,
-      "version": "7",
-      "when": 1786061800000,
-      "tag": "0108_brain_profile_approvals",
-      "breakpoints": true
-    },
-    {
-      "idx": 105,
-      "version": "7",
-      "when": 1786061900000,
-      "tag": "0109_web_teacher_assessments",
-      "breakpoints": true
-    },
-    {
-      "idx": 106,
-      "version": "7",
-      "when": 1786062000000,
-      "tag": "0110_web_teacher_assessments_rls",
-      "breakpoints": true
-    },
-    {
-      "idx": 107,
-      "version": "7",
-      "when": 1786062100000,
-      "tag": "0111_invite_reminder_latches",
-      "breakpoints": true
-    },
-    {
-      "idx": 108,
-      "version": "7",
-      "when": 1786062200000,
-      "tag": "0112_web_therapist_assessments",
-      "breakpoints": true
-    },
-    {
-      "idx": 109,
-      "version": "7",
-      "when": 1786062300000,
-      "tag": "0113_web_therapist_assessments_rls",
-      "breakpoints": true
-    },
-    {
-      "idx": 110,
-      "version": "7",
-      "when": 1786062400000,
-      "tag": "0114_web_child_profile_disclosures",
-      "breakpoints": true
-    },
-    {
-      "idx": 111,
-      "version": "7",
-      "when": 1786062500000,
-      "tag": "0115_brain_profile_changes",
-      "breakpoints": true
-    },
-    {
-      "idx": 112,
-      "version": "7",
-      "when": 1786148900000,
-      "tag": "0116_contribution_acknowledgements",
-      "breakpoints": true
-    },
-    {
-      "idx": 113,
-      "version": "7",
-      "when": 1786149000000,
-      "tag": "0117_learner_pin_credentials",
-      "breakpoints": true
-    },
-    {
-      "idx": 114,
-      "version": "7",
-      "when": 1786149100000,
-      "tag": "0118_drop_users_plaintext_pin",
-      "breakpoints": true
-    },
-    {
-      "idx": 115,
-      "version": "7",
-      "when": 1786149200000,
-      "tag": "0119_email_verification_tokens",
-      "breakpoints": true
-    },
-    {
-      "idx": 116,
-      "version": "7",
-      "when": 1786149300000,
-      "tag": "0120_pilot_programs_and_district_mastery",
-      "breakpoints": true
-    },
-    {
-      "idx": 117,
-      "version": "7",
-      "when": 1786149400000,
-      "tag": "0121_web_calendar_events",
-      "breakpoints": true
-    },
-    {
-      "idx": 118,
-      "version": "7",
-      "when": 1786149500000,
-      "tag": "0122_web_learner_identity_link",
-      "breakpoints": true
-    },
-    {
-      "idx": 119,
-      "version": "7",
-      "when": 1786149600000,
-      "tag": "0123_learner_skill_mastery",
-      "breakpoints": true
-    },
-    {
-      "idx": 120,
-      "version": "7",
-      "when": 1786149700000,
-      "tag": "0124_master_brain_versioning",
-      "breakpoints": true
-    },
-    {
-      "idx": 121,
-      "version": "7",
-      "when": 1786149800000,
-      "tag": "0125_teacher_gradebook",
-      "breakpoints": true
-    },
-    {
-      "idx": 122,
-      "version": "7",
-      "when": 1786149900000,
-      "tag": "0126_teacher_quizzes",
-      "breakpoints": true
-    },
-    {
-      "idx": 123,
-      "version": "7",
-      "when": 1786150000000,
-      "tag": "0127_invite_token_expiry",
-      "breakpoints": true
-    },
-    {
-      "idx": 124,
-      "version": "7",
-      "when": 1786150100000,
-      "tag": "0128_learner_teacher_source",
-      "breakpoints": true
-    },
-    {
-      "idx": 125,
-      "version": "7",
-      "when": 1786150200000,
-      "tag": "0129_canonical_schools_fk",
-      "breakpoints": true
-    },
-    {
-      "idx": 126,
-      "version": "7",
-      "when": 1786150300000,
-      "tag": "0130_learner_access_grants",
-      "breakpoints": true
-    },
-    {
-      "idx": 127,
-      "version": "7",
-      "when": 1786150400000,
-      "tag": "0131_school_admin_assignments",
-      "breakpoints": true
-    },
-    {
-      "idx": 128,
-      "version": "7",
-      "when": 1786150500000,
-      "tag": "0132_curriculum_mode_canonical",
-      "breakpoints": true
-    },
-    {
-      "idx": 129,
-      "version": "7",
-      "when": 1786150600000,
-      "tag": "0133_learner_subscriptions_usage",
-      "breakpoints": true
-    },
-    {
-      "idx": 130,
-      "version": "7",
-      "when": 1786150700000,
-      "tag": "0134_brain_clone_jobs",
-      "breakpoints": true
-    },
-    {
-      "idx": 131,
-      "version": "7",
-      "when": 1786150800000,
-      "tag": "0135_learner_relationship_limits",
-      "breakpoints": true
-    },
-    {
-      "idx": 132,
-      "version": "7",
-      "when": 1786150900000,
-      "tag": "0136_platform_operator_notification_prefs",
-      "breakpoints": true
-    },
-    {
-      "idx": 133,
-      "version": "7",
-      "when": 1786151000000,
-      "tag": "0137_surface_submissions",
-      "breakpoints": true
-    },
-    {
-      "idx": 134,
-      "version": "7",
-      "when": 1786151100000,
-      "tag": "0138_org_kinds_and_roles",
-      "breakpoints": true
-    },
-    {
-      "idx": 135,
-      "version": "7",
-      "when": 1786151200000,
-      "tag": "0139_invite_learner_link",
-      "breakpoints": true
-    },
-    {
-      "idx": 136,
-      "version": "7",
-      "when": 1786151300000,
-      "tag": "0140_tenant_memberships",
-      "breakpoints": true
-    },
-    {
-      "idx": 137,
-      "version": "7",
-      "when": 1786151400000,
-      "tag": "0141_provisioning_batches",
-      "breakpoints": true
-    },
-    {
-      "idx": 138,
-      "version": "7",
-      "when": 1786151500000,
-      "tag": "0142_school_learners_promotion",
-      "breakpoints": true
-    },
-    {
-      "idx": 139,
-      "version": "7",
-      "when": 1786151600000,
-      "tag": "0143_drop_stale_iep_fkey_duplicates",
-      "breakpoints": true
-    },
-    {
-      "idx": 140,
-      "version": "7",
-      "when": 1786151700000,
-      "tag": "0144_syllabus_uploads",
-      "breakpoints": true
-    },
-    {
-      "idx": 141,
-      "version": "7",
-      "when": 1786151701000,
-      "tag": "0145_help_center",
-      "breakpoints": true
-    },
-    {
-      "idx": 142,
-      "version": "7",
-      "when": 1786151702000,
-      "tag": "0146_coupon_hardening",
-      "breakpoints": true
-    },
-    {
-      "idx": 143,
-      "version": "7",
-      "when": 1786151703000,
-      "tag": "0147_trial_consent_and_start",
-      "breakpoints": true
-    },
-    {
-      "idx": 144,
-      "version": "7",
-      "when": 1786151704000,
-      "tag": "0148_lesson_shell",
-      "breakpoints": true
-    },
-    {
-      "idx": 145,
-      "version": "7",
-      "when": 1786151705000,
-      "tag": "0149_generated_lesson_scripts",
-      "breakpoints": true
-    },
-    {
-      "idx": 146,
-      "version": "7",
-      "when": 1786151706000,
-      "tag": "0150_brain_scaffold_levels",
-      "breakpoints": true
-    },
-    {
-      "idx": 147,
-      "version": "7",
-      "when": 1786151707000,
-      "tag": "0151_adaptive_learning_core",
-      "breakpoints": true
-    },
-    {
-      "idx": 148,
-      "version": "7",
-      "when": 1786151708000,
-      "tag": "0152_scratch_pad",
-      "breakpoints": true
-    },
-    {
-      "idx": 149,
-      "version": "7",
-      "when": 1786151768000,
-      "tag": "0153_identity_links",
-      "breakpoints": true
-    },
-    {
-      "idx": 150,
-      "version": "7",
-      "when": 1786151828000,
-      "tag": "0154_dsar_export_artifacts",
-      "breakpoints": true
-    },
-    {
-      "idx": 151,
-      "version": "7",
-      "when": 1786151888000,
-      "tag": "0155_apple_iap",
-      "breakpoints": true
-    },
-    {
-      "idx": 152,
-      "version": "7",
-      "when": 1786151948000,
-      "tag": "0156_integration_oauth_transactions",
-      "breakpoints": true
-    },
-    {
-      "idx": 153,
-      "version": "7",
-      "when": 1786152008000,
-      "tag": "0157_invite_rate_limits",
-      "breakpoints": true
-    },
-    {
-      "idx": 154,
-      "version": "7",
-      "when": 1786152068000,
-      "tag": "0158_reports_persistence",
-      "breakpoints": true
-    },
-    {
-      "idx": 155,
-      "version": "7",
-      "when": 1786152128000,
-      "tag": "0159_status_page_persistence",
-      "breakpoints": true
-    },
-    {
-      "idx": 156,
-      "version": "7",
-      "when": 1786152188000,
-      "tag": "0153_delegated_admin_grants",
-      "breakpoints": true
-    },
-    {
-      "idx": 157,
-      "version": "7",
-      "when": 1786152248000,
-      "tag": "0154_lti_login_nrps",
-      "breakpoints": true
-    },
-    {
-      "idx": 158,
-      "version": "7",
-      "when": 1786152308000,
-      "tag": "0160_slo_normalized",
-      "breakpoints": true
-    },
-    {
-      "idx": 159,
-      "version": "7",
-      "when": 1786152368000,
-      "tag": "0161_step_up_jti_replay",
-      "breakpoints": true
-    },
-    {
-      "idx": 160,
-      "version": "7",
-      "when": 1786152428000,
-      "tag": "0162_rate_limits",
-      "breakpoints": true
-    },
-    {
-      "idx": 161,
-      "version": "7",
-      "when": 1786152488000,
-      "tag": "0163_sis_idempotency",
-      "breakpoints": true
-    },
-    {
-      "idx": 162,
-      "version": "7",
-      "when": 1786152548000,
-      "tag": "0164_tenant_district_ownership",
-      "breakpoints": true
-    },
-    {
-      "idx": 163,
-      "version": "7",
-      "when": 1786152608000,
-      "tag": "0165_sis_payload",
-      "breakpoints": true
-    },
-    {
-      "idx": 164,
-      "version": "7",
-      "when": 1786152668000,
-      "tag": "0166_baseline_finalized_at",
-      "breakpoints": true
-    },
-    {
-      "idx": 165,
-      "version": "7",
-      "when": 1786152728000,
-      "tag": "0167_assessment_bank",
-      "breakpoints": true
-    },
-    {
-      "idx": 166,
-      "version": "7",
-      "when": 1786152788000,
-      "tag": "0168_support_ticket_lifecycle",
-      "breakpoints": true
-    },
-    {
-      "idx": 167,
-      "version": "7",
-      "when": 1786152848000,
-      "tag": "0169_assessment_evidence_ledger",
-      "breakpoints": true
-    },
-    {
-      "idx": 168,
-      "version": "7",
-      "when": 1786152908000,
-      "tag": "0170_parent_assessment_attribution_backfill",
-      "breakpoints": true
-    },
-    {
-      "idx": 169,
-      "version": "7",
-      "when": 1786152968000,
-      "tag": "0171_per_learner_subscription_item_unique",
-      "breakpoints": true
-    },
-    {
-      "idx": 170,
-      "version": "7",
-      "when": 1786153028000,
-      "tag": "0172_admin_export_jobs",
-      "breakpoints": true
-    },
-    {
-      "idx": 171,
-      "version": "7",
-      "when": 1786153088000,
-      "tag": "0173_scim_token_lifecycle",
-      "breakpoints": true
-    },
-    {
-      "idx": 172,
-      "version": "7",
-      "when": 1786153148000,
-      "tag": "0174_platform_config_versions",
-      "breakpoints": true
-    },
-    {
-      "idx": 173,
-      "version": "7",
-      "when": 1786153208000,
-      "tag": "0175_operation_receipts",
-      "breakpoints": true
-    },
-    {
-      "idx": 174,
-      "version": "7",
-      "when": 1786153268000,
-      "tag": "0176_main_brain_closed_loop",
-      "breakpoints": true
-    },
-    {
-      "idx": 175,
-      "version": "7",
-      "when": 1786153328000,
-      "tag": "0177_reconcile_legacy_recommendations",
-      "breakpoints": true
-    },
-    {
-      "idx": 176,
-      "version": "7",
-      "when": 1786153388000,
-      "tag": "0178_instruction_revision_provenance",
-      "breakpoints": true
-    },
-    {
-      "idx": 177,
-      "version": "7",
-      "when": 1786153448000,
-      "tag": "0179_bank_review_state",
-      "breakpoints": true
-    },
-    {
-      "idx": 178,
-      "version": "7",
-      "when": 1786154048000,
-      "tag": "0180_curriculum_alignment_domain",
-      "breakpoints": true
-    },
-    {
-      "idx": 179,
-      "version": "7",
-      "when": 1786154648000,
-      "tag": "0181_curriculum_legacy_backfill",
-      "breakpoints": true
-    },
-    {
-      "idx": 180,
-      "version": "7",
-      "when": 1786155248000,
-      "tag": "0182_curriculum_run_provenance",
-      "breakpoints": true
-    },
-    {
-      "idx": 181,
-      "version": "7",
-      "when": 1786155308000,
-      "tag": "0183_normalize_user_emails",
-      "breakpoints": true
-    },
-    {
-      "idx": 182,
-      "version": "7",
-      "when": 1786155368000,
-      "tag": "0184_gradebook_revision_provenance",
-      "breakpoints": true
-    },
-    {
-      "idx": 183,
-      "version": "7",
-      "when": 1786155428000,
-      "tag": "0185_evidence_bundle_storage_columns",
-      "breakpoints": true
-    },
-    {
-      "idx": 184,
-      "version": "7",
-      "when": 1786155488000,
-      "tag": "0186_baseline_readiness_domain",
-      "breakpoints": true
-    },
-    {
-      "idx": 185,
-      "version": "7",
-      "when": 1786155548000,
-      "tag": "0187_baseline_generated_items",
-      "breakpoints": true
-    },
-    {
-      "idx": 186,
-      "version": "7",
-      "when": 1786155608000,
-      "tag": "0188_lesson_source_provenance",
-      "breakpoints": true
-    },
-    {
-      "idx": 187,
-      "version": "7",
-      "when": 1786155668000,
-      "tag": "0189_baseline_policy_templates",
-      "breakpoints": true
-    },
-    {
-      "idx": 188,
-      "version": "7",
-      "when": 1786155728000,
-      "tag": "0190_gradebook_concurrency",
-      "breakpoints": true
-    },
-    {
-      "idx": 189,
-      "version": "7",
-      "when": 1786155788000,
-      "tag": "0191_google_play_billing",
-      "breakpoints": true
-    },
-    {
-      "idx": 190,
-      "version": "7",
-      "when": 1786155848000,
-      "tag": "0192_account_deletion_requests",
-      "breakpoints": true
-    },
-    {
-      "idx": 191,
-      "version": "7",
-      "when": 1786155908000,
-      "tag": "0193_focus_addon_subscriptions",
-      "breakpoints": true
-    },
-    {
-      "idx": 192,
-      "version": "7",
-      "when": 1786155968000,
-      "tag": "0194_classroom_sync_domain",
-      "breakpoints": true
-    },
-    {
-      "idx": 193,
-      "version": "7",
-      "when": 1786156028000,
-      "tag": "0195_baseline_policy_exceptions",
-      "breakpoints": true
-    },
-    {
-      "idx": 194,
-      "version": "7",
-      "when": 1786156088000,
-      "tag": "0196_lesson_explainers",
-      "breakpoints": true
-    },
-    {
-      "idx": 195,
-      "version": "7",
-      "when": 1786156148000,
-      "tag": "0197_adaptive_next_action_decisions",
-      "breakpoints": true
-    }
-  ]
+ "version": "7",
+ "dialect": "postgresql",
+ "entries": [
+  {
+   "idx": 0,
+   "version": "7",
+   "when": 1775943585853,
+   "tag": "0000_perpetual_maximus",
+   "breakpoints": true
+  },
+  {
+   "idx": 1,
+   "version": "7",
+   "when": 1775954697284,
+   "tag": "0001_talented_blade",
+   "breakpoints": true
+  },
+  {
+   "idx": 2,
+   "version": "7",
+   "when": 1776349147162,
+   "tag": "0002_goofy_malice",
+   "breakpoints": true
+  },
+  {
+   "idx": 3,
+   "version": "7",
+   "when": 1776705339943,
+   "tag": "0003_content_moderation",
+   "breakpoints": true
+  },
+  {
+   "idx": 4,
+   "version": "7",
+   "when": 1776708939943,
+   "tag": "0004_mfa_phishing_resistant",
+   "breakpoints": true
+  },
+  {
+   "idx": 5,
+   "version": "7",
+   "when": 1776712539943,
+   "tag": "0005_audit_immutability",
+   "breakpoints": true
+  },
+  {
+   "idx": 6,
+   "version": "7",
+   "when": 1776716139943,
+   "tag": "0006_admin_sessions",
+   "breakpoints": true
+  },
+  {
+   "idx": 7,
+   "version": "7",
+   "when": 1776719739943,
+   "tag": "0007_sso_scim",
+   "breakpoints": true
+  },
+  {
+   "idx": 8,
+   "version": "7",
+   "when": 1776723339943,
+   "tag": "0008_password_hygiene",
+   "breakpoints": true
+  },
+  {
+   "idx": 9,
+   "version": "7",
+   "when": 1776726939943,
+   "tag": "0009_iep_evaluations",
+   "breakpoints": true
+  },
+  {
+   "idx": 10,
+   "version": "7",
+   "when": 1776730539943,
+   "tag": "0010_iep_authoring",
+   "breakpoints": true
+  },
+  {
+   "idx": 11,
+   "version": "7",
+   "when": 1776734139943,
+   "tag": "0011_iep_phase_cd",
+   "breakpoints": true
+  },
+  {
+   "idx": 12,
+   "version": "7",
+   "when": 1776737739943,
+   "tag": "0012_background_jobs",
+   "breakpoints": true
+  },
+  {
+   "idx": 13,
+   "version": "7",
+   "when": 1776741339943,
+   "tag": "0012_ops_alerts_outbox",
+   "breakpoints": true
+  },
+  {
+   "idx": 14,
+   "version": "7",
+   "when": 1776744939943,
+   "tag": "0012_widen_iep_evaluations_status",
+   "breakpoints": true
+  },
+  {
+   "idx": 15,
+   "version": "7",
+   "when": 1776748539943,
+   "tag": "0013_iep_authoring_cascade_fks",
+   "breakpoints": true
+  },
+  {
+   "idx": 16,
+   "version": "7",
+   "when": 1776752139943,
+   "tag": "0014_iep_evaluation_notifications",
+   "breakpoints": true
+  },
+  {
+   "idx": 17,
+   "version": "7",
+   "when": 1776755739943,
+   "tag": "0015_iep_parent_share_links",
+   "breakpoints": true
+  },
+  {
+   "idx": 18,
+   "version": "7",
+   "when": 1776759339943,
+   "tag": "0016_sped_lead_and_licensing",
+   "breakpoints": true
+  },
+  {
+   "idx": 19,
+   "version": "7",
+   "when": 1776762939943,
+   "tag": "0017_freshness_watchdog_discoveries",
+   "breakpoints": true
+  },
+  {
+   "idx": 20,
+   "version": "7",
+   "when": 1776900000000,
+   "tag": "0024_aac_sync",
+   "breakpoints": true
+  },
+  {
+   "idx": 21,
+   "version": "7",
+   "when": 1776910000000,
+   "tag": "0025_learner_profiles",
+   "breakpoints": true
+  },
+  {
+   "idx": 22,
+   "version": "7",
+   "when": 1776920000000,
+   "tag": "0026_learner_interest_signals",
+   "breakpoints": true
+  },
+  {
+   "idx": 23,
+   "version": "7",
+   "when": 1776930000000,
+   "tag": "0027_ef_partner",
+   "breakpoints": true
+  },
+  {
+   "idx": 24,
+   "version": "7",
+   "when": 1777000000000,
+   "tag": "0028_backfill_missing_tables",
+   "breakpoints": true
+  },
+  {
+   "idx": 25,
+   "version": "7",
+   "when": 1777100000000,
+   "tag": "0028_teacher_assessments_and_caregiver_attrib",
+   "breakpoints": true
+  },
+  {
+   "idx": 26,
+   "version": "7",
+   "when": 1777200000000,
+   "tag": "0029_recommendation_audit",
+   "breakpoints": true
+  },
+  {
+   "idx": 27,
+   "version": "7",
+   "when": 1777800000000,
+   "tag": "0030_billing_stripe_columns",
+   "breakpoints": true
+  },
+  {
+   "idx": 28,
+   "version": "7",
+   "when": 1777803600000,
+   "tag": "0031_billing_payment_method_columns",
+   "breakpoints": true
+  },
+  {
+   "idx": 29,
+   "version": "7",
+   "when": 1777807200000,
+   "tag": "0032_billing_event_ordering",
+   "breakpoints": true
+  },
+  {
+   "idx": 30,
+   "version": "7",
+   "when": 1778000000000,
+   "tag": "0033_billing_plan_metadata_columns",
+   "breakpoints": true
+  },
+  {
+   "idx": 31,
+   "version": "7",
+   "when": 1778100000000,
+   "tag": "0034_tutor_sessions_schema_drift",
+   "breakpoints": true
+  },
+  {
+   "idx": 32,
+   "version": "7",
+   "when": 1778200000000,
+   "tag": "0035_tutor_sessions_id_default",
+   "breakpoints": true
+  },
+  {
+   "idx": 33,
+   "version": "7",
+   "when": 1778300000000,
+   "tag": "0036_sensory_profiles_mode",
+   "breakpoints": true
+  },
+  {
+   "idx": 34,
+   "version": "7",
+   "when": 1779148800000,
+   "tag": "0038_nces_districts_lookup",
+   "breakpoints": true
+  },
+  {
+   "idx": 35,
+   "version": "7",
+   "when": 1779200000000,
+   "tag": "0039_baseline_item_audits",
+   "breakpoints": true
+  },
+  {
+   "idx": 36,
+   "version": "7",
+   "when": 1779300000000,
+   "tag": "0040_iep_drafts",
+   "breakpoints": true
+  },
+  {
+   "idx": 37,
+   "version": "7",
+   "when": 1779580800000,
+   "tag": "0041_school_admin_role",
+   "breakpoints": true
+  },
+  {
+   "idx": 38,
+   "version": "7",
+   "when": 1779584400000,
+   "tag": "0042_teacher_parent_invites",
+   "breakpoints": true
+  },
+  {
+   "idx": 39,
+   "version": "7",
+   "when": 1779588000000,
+   "tag": "0043_learner_teachers_classroom",
+   "breakpoints": true
+  },
+  {
+   "idx": 40,
+   "version": "7",
+   "when": 1779591600000,
+   "tag": "0044_email_outbox",
+   "breakpoints": true
+  },
+  {
+   "idx": 41,
+   "version": "7",
+   "when": 1779595200000,
+   "tag": "0045_baseline_item_response_logs",
+   "breakpoints": true
+  },
+  {
+   "idx": 42,
+   "version": "7",
+   "when": 1779681600000,
+   "tag": "0046_weekly_pacing",
+   "breakpoints": true
+  },
+  {
+   "idx": 43,
+   "version": "7",
+   "when": 1779768000000,
+   "tag": "0047_lesson_runs",
+   "breakpoints": true
+  },
+  {
+   "idx": 44,
+   "version": "7",
+   "when": 1779854400000,
+   "tag": "0048_learner_brain_profiles",
+   "breakpoints": true
+  },
+  {
+   "idx": 45,
+   "version": "7",
+   "when": 1779940800000,
+   "tag": "0049_web_domain",
+   "breakpoints": true
+  },
+  {
+   "idx": 46,
+   "version": "7",
+   "when": 1780027200000,
+   "tag": "0050_web_domain_rls",
+   "breakpoints": true
+  },
+  {
+   "idx": 47,
+   "version": "7",
+   "when": 1780113600000,
+   "tag": "0051_oidc_grants",
+   "breakpoints": true
+  },
+  {
+   "idx": 48,
+   "version": "7",
+   "when": 1780200000000,
+   "tag": "0052_profile_recommendations_v2",
+   "breakpoints": true
+  },
+  {
+   "idx": 49,
+   "version": "7",
+   "when": 1780286400000,
+   "tag": "0053_device_tokens",
+   "breakpoints": true
+  },
+  {
+   "idx": 50,
+   "version": "7",
+   "when": 1780372800000,
+   "tag": "0054_speech_buddy_consents",
+   "breakpoints": true
+  },
+  {
+   "idx": 51,
+   "version": "7",
+   "when": 1780459200000,
+   "tag": "0055_messaging",
+   "breakpoints": true
+  },
+  {
+   "idx": 52,
+   "version": "7",
+   "when": 1780545600000,
+   "tag": "0056_user_roles",
+   "breakpoints": true
+  },
+  {
+   "idx": 53,
+   "version": "7",
+   "when": 1780632000000,
+   "tag": "0057_content_packs",
+   "breakpoints": true
+  },
+  {
+   "idx": 54,
+   "version": "7",
+   "when": 1780718400000,
+   "tag": "0058_seat_pooling",
+   "breakpoints": true
+  },
+  {
+   "idx": 55,
+   "version": "7",
+   "when": 1780804800000,
+   "tag": "0059_data_governance_dsar",
+   "breakpoints": true
+  },
+  {
+   "idx": 56,
+   "version": "7",
+   "when": 1780891200000,
+   "tag": "0060_school_admin_persistence",
+   "breakpoints": true
+  },
+  {
+   "idx": 57,
+   "version": "7",
+   "when": 1780977600000,
+   "tag": "0061_teacher_insights",
+   "breakpoints": true
+  },
+  {
+   "idx": 58,
+   "version": "7",
+   "when": 1780617600000,
+   "tag": "0062_backfill_pgtable_drift",
+   "breakpoints": true
+  },
+  {
+   "idx": 59,
+   "version": "7",
+   "when": 1780700000000,
+   "tag": "0063_engineering_role",
+   "breakpoints": true
+  },
+  {
+   "idx": 60,
+   "version": "7",
+   "when": 1781040000000,
+   "tag": "0064_learner_accessibility_prefs",
+   "breakpoints": true
+  },
+  {
+   "idx": 61,
+   "version": "7",
+   "when": 1781126400000,
+   "tag": "0065_lead_attribution",
+   "breakpoints": true
+  },
+  {
+   "idx": 62,
+   "version": "7",
+   "when": 1781212800000,
+   "tag": "0066_trial_ending_reminder_latch",
+   "breakpoints": true
+  },
+  {
+   "idx": 63,
+   "version": "7",
+   "when": 1781250000000,
+   "tag": "0067_curriculum_catalogue",
+   "breakpoints": true
+  },
+  {
+   "idx": 64,
+   "version": "7",
+   "when": 1781300000000,
+   "tag": "0068_term_syllabus",
+   "breakpoints": true
+  },
+  {
+   "idx": 65,
+   "version": "7",
+   "when": 1781350000000,
+   "tag": "0069_syllabus_validation",
+   "breakpoints": true
+  },
+  {
+   "idx": 66,
+   "version": "7",
+   "when": 1781472000000,
+   "tag": "0070_tenant_runtime_and_idempotency",
+   "breakpoints": true
+  },
+  {
+   "idx": 67,
+   "version": "7",
+   "when": 1781558400000,
+   "tag": "0071_brain_insights_tenant_scope",
+   "breakpoints": true
+  },
+  {
+   "idx": 68,
+   "version": "7",
+   "when": 1781644800000,
+   "tag": "0072_web_collaboration",
+   "breakpoints": true
+  },
+  {
+   "idx": 69,
+   "version": "7",
+   "when": 1781731200000,
+   "tag": "0073_teacher_assignments",
+   "breakpoints": true
+  },
+  {
+   "idx": 70,
+   "version": "7",
+   "when": 1781817600000,
+   "tag": "0074_teacher_lesson_assignments_rls",
+   "breakpoints": true
+  },
+  {
+   "idx": 71,
+   "version": "7",
+   "when": 1781904000000,
+   "tag": "0075_security_controls",
+   "breakpoints": true
+  },
+  {
+   "idx": 72,
+   "version": "7",
+   "when": 1781990400000,
+   "tag": "0076_security_incidents",
+   "breakpoints": true
+  },
+  {
+   "idx": 73,
+   "version": "7",
+   "when": 1782076800000,
+   "tag": "0077_security_risk_vendor_vuln",
+   "breakpoints": true
+  },
+  {
+   "idx": 74,
+   "version": "7",
+   "when": 1782163200000,
+   "tag": "0078_responsible_ai_registry",
+   "breakpoints": true
+  },
+  {
+   "idx": 75,
+   "version": "7",
+   "when": 1782249600000,
+   "tag": "0079_pronunciation_overrides",
+   "breakpoints": true
+  },
+  {
+   "idx": 76,
+   "version": "7",
+   "when": 1782336000000,
+   "tag": "0080_support_tickets",
+   "breakpoints": true
+  },
+  {
+   "idx": 77,
+   "version": "7",
+   "when": 1782422400000,
+   "tag": "0081_web_billing",
+   "breakpoints": true
+  },
+  {
+   "idx": 78,
+   "version": "7",
+   "when": 1782508800000,
+   "tag": "0082_web_clinical",
+   "breakpoints": true
+  },
+  {
+   "idx": 79,
+   "version": "7",
+   "when": 1782595200000,
+   "tag": "0083_web_security",
+   "breakpoints": true
+  },
+  {
+   "idx": 80,
+   "version": "7",
+   "when": 1782681600000,
+   "tag": "0084_web_privacy",
+   "breakpoints": true
+  },
+  {
+   "idx": 81,
+   "version": "7",
+   "when": 1782768000000,
+   "tag": "0085_web_rostering",
+   "breakpoints": true
+  },
+  {
+   "idx": 82,
+   "version": "7",
+   "when": 1782854400000,
+   "tag": "0086_web_audio_safety",
+   "breakpoints": true
+  },
+  {
+   "idx": 83,
+   "version": "7",
+   "when": 1782940800000,
+   "tag": "0087_web_support_settings",
+   "breakpoints": true
+  },
+  {
+   "idx": 84,
+   "version": "7",
+   "when": 1783027200000,
+   "tag": "0088_web_engagement",
+   "breakpoints": true
+  },
+  {
+   "idx": 85,
+   "version": "7",
+   "when": 1783113600000,
+   "tag": "0089_web_standards",
+   "breakpoints": true
+  },
+  {
+   "idx": 86,
+   "version": "7",
+   "when": 1783200000000,
+   "tag": "0090_billing_coupons",
+   "breakpoints": true
+  },
+  {
+   "idx": 87,
+   "version": "7",
+   "when": 1783286400000,
+   "tag": "0091_billing_coupon_discount_default",
+   "breakpoints": true
+  },
+  {
+   "idx": 88,
+   "version": "7",
+   "when": 1783372800000,
+   "tag": "0092_web_review_schedules",
+   "breakpoints": true
+  },
+  {
+   "idx": 89,
+   "version": "7",
+   "when": 1783372801000,
+   "tag": "0093_web_review_schedules_rls",
+   "breakpoints": true
+  },
+  {
+   "idx": 90,
+   "version": "7",
+   "when": 1783372802000,
+   "tag": "0094_web_mastery_snapshots",
+   "breakpoints": true
+  },
+  {
+   "idx": 91,
+   "version": "7",
+   "when": 1783372803000,
+   "tag": "0095_web_mastery_snapshots_rls",
+   "breakpoints": true
+  },
+  {
+   "idx": 92,
+   "version": "7",
+   "when": 1783372804000,
+   "tag": "0096_learner_profiles_rebaseline",
+   "breakpoints": true
+  },
+  {
+   "idx": 93,
+   "version": "7",
+   "when": 1783372805000,
+   "tag": "0097_therapist_assessments",
+   "breakpoints": true
+  },
+  {
+   "idx": 94,
+   "version": "7",
+   "when": 1783372806000,
+   "tag": "0098_web_baseline_bank",
+   "breakpoints": true
+  },
+  {
+   "idx": 95,
+   "version": "7",
+   "when": 1783372807000,
+   "tag": "0099_district_settings_iep_signers",
+   "breakpoints": true
+  },
+  {
+   "idx": 73,
+   "version": "7",
+   "when": 1786060800000,
+   "tag": "0093_scim_unmapped_groups",
+   "breakpoints": true
+  },
+  {
+   "idx": 74,
+   "version": "7",
+   "when": 1786060900000,
+   "tag": "0094_admin_audit_actor_fk",
+   "breakpoints": true
+  },
+  {
+   "idx": 96,
+   "version": "7",
+   "when": 1786061000000,
+   "tag": "0100_learner_profiles_subject_thetas",
+   "breakpoints": true
+  },
+  {
+   "idx": 97,
+   "version": "7",
+   "when": 1786061100000,
+   "tag": "0101_district_settings_approval_policy",
+   "breakpoints": true
+  },
+  {
+   "idx": 98,
+   "version": "7",
+   "when": 1786061200000,
+   "tag": "0102_pacing_summer_bridge_opt_in",
+   "breakpoints": true
+  },
+  {
+   "idx": 99,
+   "version": "7",
+   "when": 1786061300000,
+   "tag": "0103_tutor_agent_sessions",
+   "breakpoints": true
+  },
+  {
+   "idx": 100,
+   "version": "7",
+   "when": 1786061400000,
+   "tag": "0104_tutor_session_evidence",
+   "breakpoints": true
+  },
+  {
+   "idx": 101,
+   "version": "7",
+   "when": 1786061500000,
+   "tag": "0105_tutor_memories",
+   "breakpoints": true
+  },
+  {
+   "idx": 102,
+   "version": "7",
+   "when": 1786061600000,
+   "tag": "0106_rls_backstop",
+   "breakpoints": true
+  },
+  {
+   "idx": 103,
+   "version": "7",
+   "when": 1786061700000,
+   "tag": "0107_users_timezone",
+   "breakpoints": true
+  },
+  {
+   "idx": 104,
+   "version": "7",
+   "when": 1786061800000,
+   "tag": "0108_brain_profile_approvals",
+   "breakpoints": true
+  },
+  {
+   "idx": 105,
+   "version": "7",
+   "when": 1786061900000,
+   "tag": "0109_web_teacher_assessments",
+   "breakpoints": true
+  },
+  {
+   "idx": 106,
+   "version": "7",
+   "when": 1786062000000,
+   "tag": "0110_web_teacher_assessments_rls",
+   "breakpoints": true
+  },
+  {
+   "idx": 107,
+   "version": "7",
+   "when": 1786062100000,
+   "tag": "0111_invite_reminder_latches",
+   "breakpoints": true
+  },
+  {
+   "idx": 108,
+   "version": "7",
+   "when": 1786062200000,
+   "tag": "0112_web_therapist_assessments",
+   "breakpoints": true
+  },
+  {
+   "idx": 109,
+   "version": "7",
+   "when": 1786062300000,
+   "tag": "0113_web_therapist_assessments_rls",
+   "breakpoints": true
+  },
+  {
+   "idx": 110,
+   "version": "7",
+   "when": 1786062400000,
+   "tag": "0114_web_child_profile_disclosures",
+   "breakpoints": true
+  },
+  {
+   "idx": 111,
+   "version": "7",
+   "when": 1786062500000,
+   "tag": "0115_brain_profile_changes",
+   "breakpoints": true
+  },
+  {
+   "idx": 112,
+   "version": "7",
+   "when": 1786148900000,
+   "tag": "0116_contribution_acknowledgements",
+   "breakpoints": true
+  },
+  {
+   "idx": 113,
+   "version": "7",
+   "when": 1786149000000,
+   "tag": "0117_learner_pin_credentials",
+   "breakpoints": true
+  },
+  {
+   "idx": 114,
+   "version": "7",
+   "when": 1786149100000,
+   "tag": "0118_drop_users_plaintext_pin",
+   "breakpoints": true
+  },
+  {
+   "idx": 115,
+   "version": "7",
+   "when": 1786149200000,
+   "tag": "0119_email_verification_tokens",
+   "breakpoints": true
+  },
+  {
+   "idx": 116,
+   "version": "7",
+   "when": 1786149300000,
+   "tag": "0120_pilot_programs_and_district_mastery",
+   "breakpoints": true
+  },
+  {
+   "idx": 117,
+   "version": "7",
+   "when": 1786149400000,
+   "tag": "0121_web_calendar_events",
+   "breakpoints": true
+  },
+  {
+   "idx": 118,
+   "version": "7",
+   "when": 1786149500000,
+   "tag": "0122_web_learner_identity_link",
+   "breakpoints": true
+  },
+  {
+   "idx": 119,
+   "version": "7",
+   "when": 1786149600000,
+   "tag": "0123_learner_skill_mastery",
+   "breakpoints": true
+  },
+  {
+   "idx": 120,
+   "version": "7",
+   "when": 1786149700000,
+   "tag": "0124_master_brain_versioning",
+   "breakpoints": true
+  },
+  {
+   "idx": 121,
+   "version": "7",
+   "when": 1786149800000,
+   "tag": "0125_teacher_gradebook",
+   "breakpoints": true
+  },
+  {
+   "idx": 122,
+   "version": "7",
+   "when": 1786149900000,
+   "tag": "0126_teacher_quizzes",
+   "breakpoints": true
+  },
+  {
+   "idx": 123,
+   "version": "7",
+   "when": 1786150000000,
+   "tag": "0127_invite_token_expiry",
+   "breakpoints": true
+  },
+  {
+   "idx": 124,
+   "version": "7",
+   "when": 1786150100000,
+   "tag": "0128_learner_teacher_source",
+   "breakpoints": true
+  },
+  {
+   "idx": 125,
+   "version": "7",
+   "when": 1786150200000,
+   "tag": "0129_canonical_schools_fk",
+   "breakpoints": true
+  },
+  {
+   "idx": 126,
+   "version": "7",
+   "when": 1786150300000,
+   "tag": "0130_learner_access_grants",
+   "breakpoints": true
+  },
+  {
+   "idx": 127,
+   "version": "7",
+   "when": 1786150400000,
+   "tag": "0131_school_admin_assignments",
+   "breakpoints": true
+  },
+  {
+   "idx": 128,
+   "version": "7",
+   "when": 1786150500000,
+   "tag": "0132_curriculum_mode_canonical",
+   "breakpoints": true
+  },
+  {
+   "idx": 129,
+   "version": "7",
+   "when": 1786150600000,
+   "tag": "0133_learner_subscriptions_usage",
+   "breakpoints": true
+  },
+  {
+   "idx": 130,
+   "version": "7",
+   "when": 1786150700000,
+   "tag": "0134_brain_clone_jobs",
+   "breakpoints": true
+  },
+  {
+   "idx": 131,
+   "version": "7",
+   "when": 1786150800000,
+   "tag": "0135_learner_relationship_limits",
+   "breakpoints": true
+  },
+  {
+   "idx": 132,
+   "version": "7",
+   "when": 1786150900000,
+   "tag": "0136_platform_operator_notification_prefs",
+   "breakpoints": true
+  },
+  {
+   "idx": 133,
+   "version": "7",
+   "when": 1786151000000,
+   "tag": "0137_surface_submissions",
+   "breakpoints": true
+  },
+  {
+   "idx": 134,
+   "version": "7",
+   "when": 1786151100000,
+   "tag": "0138_org_kinds_and_roles",
+   "breakpoints": true
+  },
+  {
+   "idx": 135,
+   "version": "7",
+   "when": 1786151200000,
+   "tag": "0139_invite_learner_link",
+   "breakpoints": true
+  },
+  {
+   "idx": 136,
+   "version": "7",
+   "when": 1786151300000,
+   "tag": "0140_tenant_memberships",
+   "breakpoints": true
+  },
+  {
+   "idx": 137,
+   "version": "7",
+   "when": 1786151400000,
+   "tag": "0141_provisioning_batches",
+   "breakpoints": true
+  },
+  {
+   "idx": 138,
+   "version": "7",
+   "when": 1786151500000,
+   "tag": "0142_school_learners_promotion",
+   "breakpoints": true
+  },
+  {
+   "idx": 139,
+   "version": "7",
+   "when": 1786151600000,
+   "tag": "0143_drop_stale_iep_fkey_duplicates",
+   "breakpoints": true
+  },
+  {
+   "idx": 140,
+   "version": "7",
+   "when": 1786151700000,
+   "tag": "0144_syllabus_uploads",
+   "breakpoints": true
+  },
+  {
+   "idx": 141,
+   "version": "7",
+   "when": 1786151701000,
+   "tag": "0145_help_center",
+   "breakpoints": true
+  },
+  {
+   "idx": 142,
+   "version": "7",
+   "when": 1786151702000,
+   "tag": "0146_coupon_hardening",
+   "breakpoints": true
+  },
+  {
+   "idx": 143,
+   "version": "7",
+   "when": 1786151703000,
+   "tag": "0147_trial_consent_and_start",
+   "breakpoints": true
+  },
+  {
+   "idx": 144,
+   "version": "7",
+   "when": 1786151704000,
+   "tag": "0148_lesson_shell",
+   "breakpoints": true
+  },
+  {
+   "idx": 145,
+   "version": "7",
+   "when": 1786151705000,
+   "tag": "0149_generated_lesson_scripts",
+   "breakpoints": true
+  },
+  {
+   "idx": 146,
+   "version": "7",
+   "when": 1786151706000,
+   "tag": "0150_brain_scaffold_levels",
+   "breakpoints": true
+  },
+  {
+   "idx": 147,
+   "version": "7",
+   "when": 1786151707000,
+   "tag": "0151_adaptive_learning_core",
+   "breakpoints": true
+  },
+  {
+   "idx": 148,
+   "version": "7",
+   "when": 1786151708000,
+   "tag": "0152_scratch_pad",
+   "breakpoints": true
+  },
+  {
+   "idx": 149,
+   "version": "7",
+   "when": 1786151768000,
+   "tag": "0153_identity_links",
+   "breakpoints": true
+  },
+  {
+   "idx": 150,
+   "version": "7",
+   "when": 1786151828000,
+   "tag": "0154_dsar_export_artifacts",
+   "breakpoints": true
+  },
+  {
+   "idx": 151,
+   "version": "7",
+   "when": 1786151888000,
+   "tag": "0155_apple_iap",
+   "breakpoints": true
+  },
+  {
+   "idx": 152,
+   "version": "7",
+   "when": 1786151948000,
+   "tag": "0156_integration_oauth_transactions",
+   "breakpoints": true
+  },
+  {
+   "idx": 153,
+   "version": "7",
+   "when": 1786152008000,
+   "tag": "0157_invite_rate_limits",
+   "breakpoints": true
+  },
+  {
+   "idx": 154,
+   "version": "7",
+   "when": 1786152068000,
+   "tag": "0158_reports_persistence",
+   "breakpoints": true
+  },
+  {
+   "idx": 155,
+   "version": "7",
+   "when": 1786152128000,
+   "tag": "0159_status_page_persistence",
+   "breakpoints": true
+  },
+  {
+   "idx": 156,
+   "version": "7",
+   "when": 1786152188000,
+   "tag": "0153_delegated_admin_grants",
+   "breakpoints": true
+  },
+  {
+   "idx": 157,
+   "version": "7",
+   "when": 1786152248000,
+   "tag": "0154_lti_login_nrps",
+   "breakpoints": true
+  },
+  {
+   "idx": 158,
+   "version": "7",
+   "when": 1786152308000,
+   "tag": "0160_slo_normalized",
+   "breakpoints": true
+  },
+  {
+   "idx": 159,
+   "version": "7",
+   "when": 1786152368000,
+   "tag": "0161_step_up_jti_replay",
+   "breakpoints": true
+  },
+  {
+   "idx": 160,
+   "version": "7",
+   "when": 1786152428000,
+   "tag": "0162_rate_limits",
+   "breakpoints": true
+  },
+  {
+   "idx": 161,
+   "version": "7",
+   "when": 1786152488000,
+   "tag": "0163_sis_idempotency",
+   "breakpoints": true
+  },
+  {
+   "idx": 162,
+   "version": "7",
+   "when": 1786152548000,
+   "tag": "0164_tenant_district_ownership",
+   "breakpoints": true
+  },
+  {
+   "idx": 163,
+   "version": "7",
+   "when": 1786152608000,
+   "tag": "0165_sis_payload",
+   "breakpoints": true
+  },
+  {
+   "idx": 164,
+   "version": "7",
+   "when": 1786152668000,
+   "tag": "0166_baseline_finalized_at",
+   "breakpoints": true
+  },
+  {
+   "idx": 165,
+   "version": "7",
+   "when": 1786152728000,
+   "tag": "0167_assessment_bank",
+   "breakpoints": true
+  },
+  {
+   "idx": 166,
+   "version": "7",
+   "when": 1786152788000,
+   "tag": "0168_support_ticket_lifecycle",
+   "breakpoints": true
+  },
+  {
+   "idx": 167,
+   "version": "7",
+   "when": 1786152848000,
+   "tag": "0169_assessment_evidence_ledger",
+   "breakpoints": true
+  },
+  {
+   "idx": 168,
+   "version": "7",
+   "when": 1786152908000,
+   "tag": "0170_parent_assessment_attribution_backfill",
+   "breakpoints": true
+  },
+  {
+   "idx": 169,
+   "version": "7",
+   "when": 1786152968000,
+   "tag": "0171_per_learner_subscription_item_unique",
+   "breakpoints": true
+  },
+  {
+   "idx": 170,
+   "version": "7",
+   "when": 1786153028000,
+   "tag": "0172_admin_export_jobs",
+   "breakpoints": true
+  },
+  {
+   "idx": 171,
+   "version": "7",
+   "when": 1786153088000,
+   "tag": "0173_scim_token_lifecycle",
+   "breakpoints": true
+  },
+  {
+   "idx": 172,
+   "version": "7",
+   "when": 1786153148000,
+   "tag": "0174_platform_config_versions",
+   "breakpoints": true
+  },
+  {
+   "idx": 173,
+   "version": "7",
+   "when": 1786153208000,
+   "tag": "0175_operation_receipts",
+   "breakpoints": true
+  },
+  {
+   "idx": 174,
+   "version": "7",
+   "when": 1786153268000,
+   "tag": "0176_main_brain_closed_loop",
+   "breakpoints": true
+  },
+  {
+   "idx": 175,
+   "version": "7",
+   "when": 1786153328000,
+   "tag": "0177_reconcile_legacy_recommendations",
+   "breakpoints": true
+  },
+  {
+   "idx": 176,
+   "version": "7",
+   "when": 1786153388000,
+   "tag": "0178_instruction_revision_provenance",
+   "breakpoints": true
+  },
+  {
+   "idx": 177,
+   "version": "7",
+   "when": 1786153448000,
+   "tag": "0179_bank_review_state",
+   "breakpoints": true
+  },
+  {
+   "idx": 178,
+   "version": "7",
+   "when": 1786154048000,
+   "tag": "0180_curriculum_alignment_domain",
+   "breakpoints": true
+  },
+  {
+   "idx": 179,
+   "version": "7",
+   "when": 1786154648000,
+   "tag": "0181_curriculum_legacy_backfill",
+   "breakpoints": true
+  },
+  {
+   "idx": 180,
+   "version": "7",
+   "when": 1786155248000,
+   "tag": "0182_curriculum_run_provenance",
+   "breakpoints": true
+  },
+  {
+   "idx": 181,
+   "version": "7",
+   "when": 1786155308000,
+   "tag": "0183_normalize_user_emails",
+   "breakpoints": true
+  },
+  {
+   "idx": 182,
+   "version": "7",
+   "when": 1786155368000,
+   "tag": "0184_gradebook_revision_provenance",
+   "breakpoints": true
+  },
+  {
+   "idx": 183,
+   "version": "7",
+   "when": 1786155428000,
+   "tag": "0185_evidence_bundle_storage_columns",
+   "breakpoints": true
+  },
+  {
+   "idx": 184,
+   "version": "7",
+   "when": 1786155488000,
+   "tag": "0186_baseline_readiness_domain",
+   "breakpoints": true
+  },
+  {
+   "idx": 185,
+   "version": "7",
+   "when": 1786155548000,
+   "tag": "0187_baseline_generated_items",
+   "breakpoints": true
+  },
+  {
+   "idx": 186,
+   "version": "7",
+   "when": 1786155608000,
+   "tag": "0188_lesson_source_provenance",
+   "breakpoints": true
+  },
+  {
+   "idx": 187,
+   "version": "7",
+   "when": 1786155668000,
+   "tag": "0189_baseline_policy_templates",
+   "breakpoints": true
+  },
+  {
+   "idx": 188,
+   "version": "7",
+   "when": 1786155728000,
+   "tag": "0190_gradebook_concurrency",
+   "breakpoints": true
+  },
+  {
+   "idx": 189,
+   "version": "7",
+   "when": 1786155788000,
+   "tag": "0191_google_play_billing",
+   "breakpoints": true
+  },
+  {
+   "idx": 190,
+   "version": "7",
+   "when": 1786155848000,
+   "tag": "0192_account_deletion_requests",
+   "breakpoints": true
+  },
+  {
+   "idx": 191,
+   "version": "7",
+   "when": 1786155908000,
+   "tag": "0193_focus_addon_subscriptions",
+   "breakpoints": true
+  },
+  {
+   "idx": 192,
+   "version": "7",
+   "when": 1786155968000,
+   "tag": "0194_classroom_sync_domain",
+   "breakpoints": true
+  },
+  {
+   "idx": 193,
+   "version": "7",
+   "when": 1786156028000,
+   "tag": "0195_baseline_policy_exceptions",
+   "breakpoints": true
+  },
+  {
+   "idx": 194,
+   "version": "7",
+   "when": 1786156088000,
+   "tag": "0196_lesson_explainers",
+   "breakpoints": true
+  },
+  {
+   "idx": 195,
+   "version": "7",
+   "when": 1786156148000,
+   "tag": "0197_adaptive_next_action_decisions",
+   "breakpoints": true
+  }
+ ]
 }
