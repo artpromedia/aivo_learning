@@ -381,6 +381,8 @@ jobs:
           pnpm --filter @aivo/comms-svc test
           pnpm --filter @aivo/integration-svc test
           pnpm --filter @aivo/identity-svc test
+          pnpm --filter @aivo/data-governance-svc test
+          pnpm --filter @aivo/research-svc test
 
       # curriculum-svc's PostgresCatalogueStore reads the curriculum_* tables
       # this job just migrated (Drizzle 0047/0067). Running its roundtrip here
@@ -400,6 +402,18 @@ jobs:
         run: |
           python -m pip install -r services/curriculum-svc/requirements.txt -r services/curriculum-svc/requirements-dev.txt
           ( cd services/curriculum-svc && python -m pytest -q tests/test_authoring.py::test_postgres_store_roundtrip )
+
+      # ai-svc's fleet-wide budget ledger (GL-A9-2) and routing receipts
+      # (GL-A9-1) write the ai_tenant_budget_ledger / ai_routing_receipts
+      # tables this job just migrated (0203/0204) — the cross-replica
+      # cap/warn/atomicity suite and the receipt-row binding suite need the
+      # real row semantics (ON CONFLICT upsert, row locks, jsonb), so they
+      # run here instead of import-skipping in the infra-free
+      # python-validate matrix.
+      - name: ai-svc fleet budget ledger + routing receipts (real migrated schema)
+        run: |
+          python -m pip install -r services/ai-svc/requirements.txt -r services/ai-svc/requirements-dev.txt
+          ( cd services/ai-svc && python -m pytest -q tests/test_budget_fleet.py tests/test_routing_receipts.py )
 
   agent-eval:
     # The source-branch push is the pre-merge live gate. Skip the duplicate PR

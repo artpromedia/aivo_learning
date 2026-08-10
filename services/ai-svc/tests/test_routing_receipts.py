@@ -1,0 +1,171 @@
+"""Provider/routing decision receipts (GL-A9-1).
+
+Every served completion emits a receipt binding the output to the routing
+decision: attempted chain with per-model outcomes, system-prompt hash,
+output hash, prompt version, deployment id. Durable row when DATABASE_URL
+is configured; honest ``durable: false`` log line otherwise. The route
+layer appends the quality-gate verdict.
+"""
+import asyncio
+import json
+import logging
+import os
+import uuid
+from types import SimpleNamespace
+
+import pytest
+
+from ai_svc.services import llm_gateway, routing_receipts
+from ai_svc.services.routing_receipts import (
+    attach_gate_outcome,
+    emit_routing_receipt,
+    sha256_hex,
+)
+
+DB_URL = os.environ.get("DATABASE_URL", "")
+needs_db = pytest.mark.skipif(not DB_URL, reason="DATABASE_URL not set (CI: DB-backed job)")
+
+
+def _run(coro):
+    return asyncio.new_event_loop().run_until_complete(coro)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_engine():
+    routing_receipts._reset_engine_for_tests()
+    yield
+    routing_receipts._reset_engine_for_tests()
+
+
+def _emit(**over):
+    args = {
+        "tenant_id": "tenant-r",
+        "requested_model": None,
+        "served_model": "m-served",
+        "route": [{"model": "m-served", "outcome": "served"}],
+        "system_prompt": "SYSTEM TEMPLATE v1",
+        "response_content": "generated output",
+        "prompt_tokens": 10,
+        "completion_tokens": 20,
+        "cost_cents": 3,
+        "cache_hit": False,
+    }
+    args.update(over)
+    return emit_routing_receipt(**args)
+
+
+def test_receipt_logs_hashes_never_content(monkeypatch, caplog):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    with caplog.at_level(logging.INFO, logger="ai-svc.routing_receipts"):
+        receipt_id = _emit()
+    uuid.UUID(receipt_id)  # well-formed id
+    line = next(
+        json.loads(r.message)
+        for r in caplog.records
+        if r.message.startswith("{") and json.loads(r.message).get("event") == "routing_receipt"
+    )
+    assert line["durable"] is False
+    assert line["prompt_sha256"] == sha256_hex("SYSTEM TEMPLATE v1")
+    assert line["response_sha256"] == sha256_hex("generated output")
+    # Content never appears — hashes only.
+    assert "SYSTEM TEMPLATE v1" not in caplog.text
+    assert "generated output" not in caplog.text
+
+
+def test_attach_without_db_reports_not_persisted(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert attach_gate_outcome("some-id", {"passed": True, "gates": []}) is False
+    assert attach_gate_outcome(None, {"passed": True}) is False
+
+
+@needs_db
+def test_receipt_row_binds_output_to_routing_decision():
+    receipt_id = _emit(
+        route=[
+            {"model": "m-a", "outcome": "skipped_breaker"},
+            {"model": "m-b", "outcome": "error", "error": "TimeoutError"},
+            {"model": "m-served", "outcome": "served"},
+        ],
+        prompt_version="content-generation/2026-07-04.1",
+    )
+    from sqlalchemy import create_engine, text
+
+    engine = create_engine(DB_URL.replace("postgresql://", "postgresql+psycopg2://", 1))
+    with engine.begin() as conn:
+        row = conn.execute(
+            text(
+                "SELECT served_model, route, prompt_sha256, response_sha256, "
+                "prompt_version, gates FROM ai_routing_receipts WHERE receipt_id = :rid"
+            ),
+            {"rid": receipt_id},
+        ).fetchone()
+    assert row is not None
+    assert row[0] == "m-served"
+    assert [r["outcome"] for r in row[1]] == ["skipped_breaker", "error", "served"]
+    assert row[2] == sha256_hex("SYSTEM TEMPLATE v1")
+    assert row[3] == sha256_hex("generated output")
+    assert row[4] == "content-generation/2026-07-04.1"
+    assert row[5] is None  # gates not yet attached
+
+    # The route layer completes the receipt with the gate verdict.
+    assert attach_gate_outcome(
+        receipt_id,
+        {"passed": False, "gates": [{"gate": "readability", "passed": False, "details": {"x": 1}}]},
+    )
+    with engine.begin() as conn:
+        gates = conn.execute(
+            text("SELECT gates FROM ai_routing_receipts WHERE receipt_id = :rid"),
+            {"rid": receipt_id},
+        ).scalar()
+    assert gates == {"passed": False, "gates": [{"gate": "readability", "passed": False}]}
+    with engine.begin() as conn:
+        conn.execute(
+            text("DELETE FROM ai_routing_receipts WHERE receipt_id = :rid"),
+            {"rid": receipt_id},
+        )
+
+
+def test_gateway_emits_receipt_with_full_route(monkeypatch, caplog):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    from ai_svc.services import moderation_client
+
+    calls = {"n": 0}
+
+    async def fake_acompletion(**kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise TimeoutError("provider hung")
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="chat reply"))],
+            usage=SimpleNamespace(prompt_tokens=5, completion_tokens=7),
+        )
+
+    first, second, third = llm_gateway.MODEL_PRIORITY[0], llm_gateway.MODEL_PRIORITY[1], llm_gateway.MODEL_PRIORITY[2]
+    monkeypatch.setattr(llm_gateway.litellm, "acompletion", fake_acompletion)
+    monkeypatch.setattr(moderation_client, "is_model_disabled", lambda m: m == first)
+
+    with caplog.at_level(logging.INFO, logger="ai-svc.routing_receipts"):
+        result = _run(
+            llm_gateway.generate_completion(
+                system_prompt="SYS",
+                user_prompt="hello",
+                prompt_version="content-generation/2026-07-04.1",
+            )
+        )
+
+    assert result["model"] == third
+    assert result["receipt_id"]
+    line = next(
+        json.loads(r.message)
+        for r in caplog.records
+        if r.message.startswith("{") and json.loads(r.message).get("event") == "routing_receipt"
+    )
+    assert line["receipt_id"] == result["receipt_id"]
+    assert line["route"] == [
+        {"model": first, "outcome": "skipped_breaker"},
+        {"model": second, "outcome": "error", "error": "TimeoutError"},
+        {"model": third, "outcome": "served"},
+    ]
+    assert line["prompt_version"] == "content-generation/2026-07-04.1"
+    assert line["response_sha256"] == sha256_hex("chat reply")

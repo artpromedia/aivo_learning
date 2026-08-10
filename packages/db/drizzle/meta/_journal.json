@@ -1422,6 +1422,20 @@
    "when": 1786156448000,
    "tag": "0202_consent_purposes",
    "breakpoints": true
+  },
+  {
+   "idx": 201,
+   "version": "7",
+   "when": 1786156448001,
+   "tag": "0203_ai_tenant_budget_ledger",
+   "breakpoints": true
+  },
+  {
+   "idx": 202,
+   "version": "7",
+   "when": 1786156448002,
+   "tag": "0204_ai_routing_receipts",
+   "breakpoints": true
   }
  ]
 }

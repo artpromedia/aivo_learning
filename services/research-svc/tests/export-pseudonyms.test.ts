@@ -15,8 +15,9 @@ import { signJWT, pseudonymFor, type PseudonymKeyring } from "@aivo/security";
 import { eq } from "drizzle-orm";
 import { buildApp } from "../src/index.js";
 
-const DB_URL = process.env.DATABASE_URL ?? "postgresql://aivo:aivo@127.0.0.1:5432/aivo";
-process.env.DATABASE_URL = DB_URL;
+// Skipped without DATABASE_URL (CI runs these in the DB-backed job).
+const SKIP = !process.env.DATABASE_URL;
+const DB_URL = process.env.DATABASE_URL ?? "";
 
 const TEST_KEY = "research-export-test-key";
 const KEYRING: PseudonymKeyring = { keys: { 1: TEST_KEY }, activeVersion: 1 };
@@ -50,6 +51,7 @@ async function seedLearner(tenantId: string, learnerId: string, label: string) {
 }
 
 beforeAll(async () => {
+  if (SKIP) return;
   db = createDb(DB_URL);
   await db.insert(tenants).values([
     { id: tenantA, name: "Pseudonym Test Tenant A", type: "B2B_DISTRICT" },
@@ -69,6 +71,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  if (SKIP) return;
   await app?.close();
   for (const id of seededLearnerIds) await db.delete(learners).where(eq(learners.id, id));
   for (const t of [tenantA, tenantB]) {
@@ -85,7 +88,7 @@ async function fetchExport(token: string) {
   });
 }
 
-describe("anonymized export pseudonymization", () => {
+describe.skipIf(SKIP)("anonymized export pseudonymization", () => {
   it("fails closed with a 503 unavailable envelope when no keyring is configured", async () => {
     const saved = process.env.AIVO_PSEUDONYM_KEY_V1;
     delete process.env.AIVO_PSEUDONYM_KEY_V1;

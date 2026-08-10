@@ -16,7 +16,7 @@ from ..services.baseline_schemas import (
     validate_baseline_payload,
     validate_questions_subset,
 )
-from ..services.budget_caps import BudgetExceeded
+from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
 from ..services.chat_safety import safe_chat_fallback
 from ..services.curriculum_client import load_curriculum_grounding
 from ..services.iep_drafter import (
@@ -32,6 +32,7 @@ from ..services.llm_gateway import generate_chat_completion, generate_completion
 from ..services.prompt_builder import build_content_generation_prompt, build_tutor_system_prompt
 from ..services.quality_gate import run_quality_gate
 from ..services.responsible_ai_client import evaluate as evaluate_responsible_ai
+from ..services.routing_receipts import attach_gate_outcome
 from ..services.scaffold_enforcer import (
     build_pre_symbolic_observation_payload,
     enforce_batch as enforce_scaffold_batch,
@@ -165,9 +166,10 @@ async def generate_content(req: ContentRequest):
                 user_prompt=user_prompt,
                 max_tokens=req.max_tokens,
                 tenant_id=req.brain_context.get("tenant_id"),
+                prompt_version=prompt_version("content_generation"),
             )
         except BudgetExceeded as e:
-            raise HTTPException(status_code=429, detail=str(e)) from e
+            raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
         except Exception as e:
             raise HTTPException(status_code=503, detail=f"LLM generation failed: {e!s}") from e
 
@@ -210,6 +212,9 @@ async def generate_content(req: ContentRequest):
 
     # The retry loop always assigns both or raises — narrow for the type system.
     assert result is not None and quality is not None
+
+    # Complete the routing receipt with the gate verdict (GL-A9-1).
+    attach_gate_outcome(result.get("receipt_id"), quality)
 
     # Sprint 10: responsible-AI evaluation in warn mode. Flag-gated; a
     # violation logs and is surfaced in the response but does not fail
@@ -300,9 +305,10 @@ async def tutor_chat(req: TutorChatRequest):
                 messages=messages,
                 max_tokens=req.max_tokens,
                 tenant_id=req.brain_context.get("tenant_id"),
+                prompt_version=prompt_version("tutor_chat"),
             )
         except BudgetExceeded as e:
-            raise HTTPException(status_code=429, detail=str(e)) from e
+            raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
         except Exception as e:
             raise HTTPException(status_code=503, detail=f"LLM chat failed: {e!s}") from e
 
@@ -346,6 +352,9 @@ async def tutor_chat(req: TutorChatRequest):
 
     # The retry loop always assigns both or raises — narrow for the type system.
     assert result is not None and quality is not None
+
+    # Complete the routing receipt with the gate verdict (GL-A9-1).
+    attach_gate_outcome(result.get("receipt_id"), quality)
 
     # Sprint 10: responsible-AI evaluation in warn mode for tutor chat.
     rai_result = await evaluate_responsible_ai(
@@ -1223,7 +1232,7 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             timeout=timeout_s,
         )
     except BudgetExceeded as e:
-        raise HTTPException(status_code=429, detail=str(e)) from e
+        raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
     except TimeoutError as e:
         raise HTTPException(status_code=504, detail=f"IEP draft timed out after {timeout_s:.0f}s") from e
     except Exception as e:

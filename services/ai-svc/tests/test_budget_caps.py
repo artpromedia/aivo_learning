@@ -23,13 +23,20 @@ def _run(coro):
 @pytest.fixture(autouse=True)
 def _reset_singleton():
     _reset_ledger_for_tests()
+    # DATABASE_URL included: this file tests the IN-PROCESS ledger; with it
+    # set, get_ledger() would return the fleet backend (see test_budget_fleet).
+    saved: dict[str, str] = {}
     for var in (
         "AI_SVC_TENANT_DAILY_CAP_USD",
         "AI_SVC_TENANT_DAILY_WARN_USD",
         "AI_SVC_TENANT_CAP_OVERRIDES",
+        "DATABASE_URL",
     ):
-        os.environ.pop(var, None)
+        value = os.environ.pop(var, None)
+        if value is not None:
+            saved[var] = value
     yield
+    os.environ.update(saved)
     _reset_ledger_for_tests()
 
 

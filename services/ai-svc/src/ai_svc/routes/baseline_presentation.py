@@ -54,7 +54,7 @@ from ..services.baseline_presentation_gates import (
     delivery_level_from_grade_band,
     sanitize_topics,
 )
-from ..services.budget_caps import BudgetExceeded
+from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
 from ..services.llm_gateway import generate_completion
 from ..services.prompt_builder import (
     BASELINE_PRESENTATION_PROMPT_VERSION,
@@ -349,7 +349,7 @@ async def present_baseline_item(req: PresentItemRequest):
                 response_format={"type": "json_object"},
             )
         except BudgetExceeded as e:
-            raise HTTPException(status_code=429, detail=str(e)) from e
+            raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
         except Exception as e:
             # Gateway exhaustion (all models in the cascade failed).
             logger.warning("baseline_presentation: gateway unreachable: %s", e)

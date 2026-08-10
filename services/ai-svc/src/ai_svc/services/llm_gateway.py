@@ -5,6 +5,7 @@ import os
 import litellm
 
 from .budget_caps import get_ledger
+from .routing_receipts import emit_routing_receipt
 
 logger = logging.getLogger("ai-svc.llm_gateway")
 
@@ -173,6 +174,7 @@ async def generate_completion(
     model_chain: list | None = None,
     tenant_id: str | None = None,
     response_format: dict | None = None,
+    prompt_version: str | None = None,
 ) -> dict:
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability). Pre-flight
     # check: if the tenant has already burned through their daily cap, fail
@@ -195,11 +197,13 @@ async def generate_completion(
             return False
 
     last_error = None
+    route: list[dict] = []  # attempted chain with outcomes (GL-A9-1 receipt)
     for model in models_to_try:
         if model is None:
             continue
         if is_model_disabled(model):
             logger.warning("Skipping model %s (disabled by safety circuit breaker)", model)
+            route.append({"model": model, "outcome": "skipped_breaker"})
             continue
         try:
             # Sprint 2 — forward response_format when the caller asks for
@@ -245,6 +249,20 @@ async def generate_completion(
             if tenant_id and cost_cents > 0:
                 await get_ledger().record(tenant_id, cost_cents)
 
+            route.append({"model": model, "outcome": "served"})
+            receipt_id = emit_routing_receipt(
+                tenant_id=tenant_id,
+                requested_model=preferred_model,
+                served_model=model,
+                route=route,
+                system_prompt=system_prompt,
+                response_content=content or "",
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                cost_cents=cost_cents,
+                cache_hit=cache_hit,
+                prompt_version=prompt_version,
+            )
             return {
                 "content": content,
                 "model": model,
@@ -254,9 +272,11 @@ async def generate_completion(
                 "cost_cents": cost_cents,
                 "cache_hit": cache_hit,
                 "cache_read_tokens": cache_read_tokens,
+                "receipt_id": receipt_id,
             }
         except Exception as e:
             logger.warning(f"Model {model} failed: {e}")
+            route.append({"model": model, "outcome": "error", "error": type(e).__name__})
             last_error = e
             continue
 
@@ -270,6 +290,7 @@ async def generate_chat_completion(
     preferred_model: str | None = None,
     stream: bool = False,
     tenant_id: str | None = None,
+    prompt_version: str | None = None,
 ):
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability).
     if tenant_id:
@@ -290,11 +311,13 @@ async def generate_chat_completion(
             return False
 
     last_error = None
+    route: list[dict] = []  # attempted chain with outcomes (GL-A9-1 receipt)
     for model in models_to_try:
         if model is None:
             continue
         if is_model_disabled(model):
             logger.warning("Skipping model %s (disabled by safety circuit breaker)", model)
+            route.append({"model": model, "outcome": "skipped_breaker"})
             continue
         try:
             shaped_messages = _mark_first_system_message_cached(messages, model)
@@ -330,6 +353,24 @@ async def generate_chat_completion(
                 )
                 if tenant_id and cost_cents > 0:
                     await get_ledger().record(tenant_id, cost_cents)
+                route.append({"model": model, "outcome": "served"})
+                system_text = next(
+                    (str(m.get("content", "")) for m in messages if m.get("role") == "system"),
+                    "",
+                )
+                receipt_id = emit_routing_receipt(
+                    tenant_id=tenant_id,
+                    requested_model=preferred_model,
+                    served_model=model,
+                    route=route,
+                    system_prompt=system_text,
+                    response_content=content or "",
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                    cost_cents=cost_cents,
+                    cache_hit=cache_hit,
+                    prompt_version=prompt_version,
+                )
                 return {
                     "content": content,
                     "model": model,
@@ -339,9 +380,11 @@ async def generate_chat_completion(
                     "cost_cents": cost_cents,
                     "cache_hit": cache_hit,
                     "cache_read_tokens": cache_read_tokens,
+                    "receipt_id": receipt_id,
                 }, model
         except Exception as e:
             logger.warning(f"Model {model} failed: {e}")
+            route.append({"model": model, "outcome": "error", "error": type(e).__name__})
             last_error = e
             continue
 

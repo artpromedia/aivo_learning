@@ -11,17 +11,20 @@ Configuration (env):
     AI_SVC_TENANT_CAP_OVERRIDES   JSON map of tenant_id -> {"warn_usd","cap_usd"}
                                   e.g. '{"acme":{"cap_usd":200},"trial":{"cap_usd":5}}'
 
-This is an in-process counter — it is per-replica, not a fleet-wide
-distributed budget. The watchdog in admin-svc/`watchdog.ts::checkLlmCostAlerts`
-remains the source of truth for cross-replica enforcement (it reads aggregated
-log ingestion). This module exists so a single replica can fail fast on a
-runaway tenant without waiting for the next watchdog tick to roll out a brain-
-svc auto-cap. When the watchdog auto-cap fires, that's a stronger fleet-wide
-shutoff; this is the local fast-fail.
+Fleet-wide enforcement (GL-A9-2): when ``DATABASE_URL`` is configured,
+`get_ledger()` returns a `FleetBudgetLedger` backed by the shared
+``ai_tenant_budget_ledger`` table (migration 0203) — spend is recorded by
+atomic upsert-increment whose RETURNING value decides warn/cap crossings,
+so N replicas share ONE cap instead of quietly multiplying it by N. The
+in-process counter stays underneath as the local fast-fail floor: if the
+database is unreachable, enforcement degrades LOUDLY to per-replica (an
+error log per degraded call), never silently widens, and never takes
+tutoring down on a database blip. The watchdog in
+admin-svc/`watchdog.ts::checkLlmCostAlerts` remains the independent
+log-aggregation alert layer.
 
-Thread-safety: a single `asyncio.Lock` guards the ledger. ai-svc is single-
-process (uvicorn worker), so this is sufficient. If the deployment ever moves
-to multiple workers, this should be backed by Redis instead.
+Thread-safety: a single `asyncio.Lock` guards the in-process ledger; the
+fleet ledger's writes are atomic at the database row.
 """
 from __future__ import annotations
 
@@ -203,6 +206,203 @@ class BudgetLedger:
         return {"reset": True, "previous": previous}
 
 
+class FleetBudgetLedger(BudgetLedger):
+    """DB-backed ledger sharing one cap across replicas (GL-A9-2).
+
+    Every operation targets the ``ai_tenant_budget_ledger`` row for
+    (UTC day, tenant); `record` is an atomic upsert-increment whose
+    RETURNING value decides warn/cap crossings, so two replicas can never
+    both believe they were under the cap. On ANY database failure the
+    operation falls back to the in-process superclass — a per-call error
+    log makes the degradation visible; enforcement never silently widens
+    beyond "per replica", and completions keep flowing.
+    """
+
+    def __init__(self, database_url: str, **kwargs) -> None:
+        super().__init__(**kwargs)
+        from sqlalchemy import create_engine
+
+        url = database_url
+        if url.startswith("postgresql://"):
+            url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
+        if url.startswith("postgres://"):
+            url = url.replace("postgres://", "postgresql+psycopg2://", 1)
+        self._engine = create_engine(url, pool_pre_ping=True)
+
+    def _degraded(self, op: str, exc: Exception) -> None:
+        logger.error(
+            json.dumps(
+                {
+                    "event": "fleet_budget_ledger_degraded",
+                    "op": op,
+                    "error": str(exc),
+                    "enforcement": "per-replica in-process fallback",
+                }
+            )
+        )
+
+    async def check(self, tenant_id: str) -> None:
+        if not tenant_id:
+            return
+        from sqlalchemy import text as sql_text
+
+        blocked: BudgetExceeded | None = None
+        try:
+            with self._engine.begin() as conn:
+                row = conn.execute(
+                    sql_text(
+                        "SELECT spend_cents FROM ai_tenant_budget_ledger "
+                        "WHERE day = :day AND tenant_id = :tenant"
+                    ),
+                    {"day": _today_utc(), "tenant": tenant_id},
+                ).fetchone()
+                spend = int(row[0]) if row else 0
+                _, cap_cents = self._limits_for(tenant_id)
+                if spend >= cap_cents:
+                    conn.execute(
+                        sql_text(
+                            "UPDATE ai_tenant_budget_ledger "
+                            "SET blocked_count = blocked_count + 1, updated_at = now() "
+                            "WHERE day = :day AND tenant_id = :tenant"
+                        ),
+                        {"day": _today_utc(), "tenant": tenant_id},
+                    )
+                    # Raise AFTER the block commits — raising inside the
+                    # transaction context would roll the tally back.
+                    blocked = BudgetExceeded(tenant_id, spend, cap_cents)
+        except Exception as exc:  # degrade loudly, never widen silently
+            self._degraded("check", exc)
+            await super().check(tenant_id)
+            return
+        if blocked is not None:
+            raise blocked
+
+    async def record(self, tenant_id: str, cost_cents: int) -> dict:
+        if not tenant_id or cost_cents < 0:
+            return {"recorded": False}
+        from sqlalchemy import text as sql_text
+
+        warn_cents, cap_cents = self._limits_for(tenant_id)
+        try:
+            with self._engine.begin() as conn:
+                row = conn.execute(
+                    sql_text(
+                        "INSERT INTO ai_tenant_budget_ledger "
+                        "  (day, tenant_id, spend_cents, completion_count) "
+                        "VALUES (:day, :tenant, :cost, 1) "
+                        "ON CONFLICT (day, tenant_id) DO UPDATE SET "
+                        "  spend_cents = ai_tenant_budget_ledger.spend_cents + :cost, "
+                        "  completion_count = ai_tenant_budget_ledger.completion_count + 1, "
+                        "  updated_at = now() "
+                        "RETURNING spend_cents, completion_count"
+                    ),
+                    {"day": _today_utc(), "tenant": tenant_id, "cost": cost_cents},
+                ).fetchone()
+                if row is None:  # upsert always returns a row
+                    raise RuntimeError("budget upsert returned no row")
+                spend = int(row[0])
+                completions = int(row[1])
+                crossed_warn = False
+                if spend >= warn_cents:
+                    # Row-atomic first-crossing claim: only ONE replica sees
+                    # warned flip false -> true.
+                    flipped = conn.execute(
+                        sql_text(
+                            "UPDATE ai_tenant_budget_ledger SET warned = true "
+                            "WHERE day = :day AND tenant_id = :tenant AND warned = false "
+                            "RETURNING 1"
+                        ),
+                        {"day": _today_utc(), "tenant": tenant_id},
+                    ).fetchone()
+                    crossed_warn = flipped is not None
+        except Exception as exc:  # degrade loudly, never widen silently
+            self._degraded("record", exc)
+            return await super().record(tenant_id, cost_cents)
+
+        crossed_cap = spend >= cap_cents
+        state = {
+            "recorded": True,
+            "fleet": True,
+            "tenant_id": tenant_id,
+            "day": _today_utc(),
+            "spend_cents": spend,
+            "cap_cents": cap_cents,
+            "warn_cents": warn_cents,
+            "completion_count": completions,
+            "crossed_warn": crossed_warn,
+            "crossed_cap": crossed_cap,
+        }
+        if crossed_cap:
+            logger.error(json.dumps({"event": "tenant_budget_cap_exceeded", **state}))
+        elif crossed_warn:
+            logger.warning(json.dumps({"event": "tenant_budget_warn", **state}))
+        return state
+
+    async def status(self, tenant_id: str) -> dict:
+        from sqlalchemy import text as sql_text
+
+        warn_cents, cap_cents = self._limits_for(tenant_id)
+        try:
+            with self._engine.begin() as conn:
+                row = conn.execute(
+                    sql_text(
+                        "SELECT spend_cents, completion_count, blocked_count, warned "
+                        "FROM ai_tenant_budget_ledger "
+                        "WHERE day = :day AND tenant_id = :tenant"
+                    ),
+                    {"day": _today_utc(), "tenant": tenant_id},
+                ).fetchone()
+        except Exception as exc:
+            self._degraded("status", exc)
+            return await super().status(tenant_id)
+        spend = int(row[0]) if row else 0
+        return {
+            "tenant_id": tenant_id,
+            "day": _today_utc(),
+            "fleet": True,
+            "spend_cents": spend,
+            "spend_usd": round(spend / 100, 2),
+            "warn_cents": warn_cents,
+            "warn_usd": round(warn_cents / 100, 2),
+            "cap_cents": cap_cents,
+            "cap_usd": round(cap_cents / 100, 2),
+            "completion_count": int(row[1]) if row else 0,
+            "blocked_count": int(row[2]) if row else 0,
+            "warned": bool(row[3]) if row else False,
+            "exceeded": spend >= cap_cents,
+        }
+
+    async def reset(self, tenant_id: str) -> dict:
+        from sqlalchemy import text as sql_text
+
+        try:
+            with self._engine.begin() as conn:
+                row = conn.execute(
+                    sql_text(
+                        "DELETE FROM ai_tenant_budget_ledger "
+                        "WHERE day = :day AND tenant_id = :tenant "
+                        "RETURNING spend_cents, completion_count, blocked_count"
+                    ),
+                    {"day": _today_utc(), "tenant": tenant_id},
+                ).fetchone()
+        except Exception as exc:
+            self._degraded("reset", exc)
+            return await super().reset(tenant_id)
+        # Also clear any in-process residue so the fallback floor agrees.
+        await super().reset(tenant_id)
+        if row is None:
+            return {"reset": False, "reason": "no_record"}
+        previous = {
+            "tenant_id": tenant_id,
+            "day": _today_utc(),
+            "spend_cents": int(row[0]),
+            "completion_count": int(row[1]),
+            "blocked_count": int(row[2]),
+        }
+        logger.warning(json.dumps({"event": "tenant_budget_reset", "fleet": True, **previous}))
+        return {"reset": True, "previous": previous}
+
+
 _ledger_singleton: BudgetLedger | None = None
 
 
@@ -234,18 +434,60 @@ def _parse_overrides(raw: str) -> dict[str, dict[str, float]]:
 
 
 def get_ledger() -> BudgetLedger:
-    """Process-wide BudgetLedger accessor."""
+    """Process-wide BudgetLedger accessor. DATABASE_URL configured ⇒ the
+    fleet-wide DB-backed ledger (AI_SVC_FLEET_BUDGET=off opts out)."""
     global _ledger_singleton  # noqa: PLW0603 - deliberate process-wide singleton (module cache)
     if _ledger_singleton is None:
         cap_usd = float(os.environ.get("AI_SVC_TENANT_DAILY_CAP_USD", DEFAULT_DAILY_CAP_USD))
         warn_usd = float(os.environ.get("AI_SVC_TENANT_DAILY_WARN_USD", DEFAULT_DAILY_WARN_USD))
         overrides = _parse_overrides(os.environ.get("AI_SVC_TENANT_CAP_OVERRIDES", ""))
-        _ledger_singleton = BudgetLedger(
-            default_cap_usd=cap_usd,
-            default_warn_usd=warn_usd,
-            overrides=overrides,
-        )
+        database_url = os.environ.get("DATABASE_URL", "")
+        fleet_enabled = os.environ.get("AI_SVC_FLEET_BUDGET", "on").lower() not in {
+            "off",
+            "false",
+            "0",
+        }
+        if database_url and fleet_enabled:
+            _ledger_singleton = FleetBudgetLedger(
+                database_url,
+                default_cap_usd=cap_usd,
+                default_warn_usd=warn_usd,
+                overrides=overrides,
+            )
+        else:
+            if fleet_enabled:
+                logger.warning(
+                    json.dumps(
+                        {
+                            "event": "budget_ledger_per_replica_only",
+                            "reason": "DATABASE_URL not configured",
+                        }
+                    )
+                )
+            _ledger_singleton = BudgetLedger(
+                default_cap_usd=cap_usd,
+                default_warn_usd=warn_usd,
+                overrides=overrides,
+            )
     return _ledger_singleton
+
+
+def quota_exhausted_envelope(exc: BudgetExceeded) -> dict:
+    """ApiErrorEnvelope body for a budget-cap 429 (GL-A9-2): the contract's
+    `quota-exhausted` code instead of free text. Pass as HTTPException
+    detail — structured dicts travel through the envelope handler as-is."""
+    from ai_svc.error_envelopes import api_error
+
+    return api_error(
+        "quota-exhausted",
+        str(exc),
+        retryable=False,
+        details={
+            "tenantId": exc.tenant_id,
+            "spendCents": exc.spend_cents,
+            "capCents": exc.cap_cents,
+        },
+    )
 
 
 def _reset_ledger_for_tests() -> None:
