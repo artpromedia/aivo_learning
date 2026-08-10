@@ -4,6 +4,7 @@ import { deriveAdaptationProfile, standardRenderProfile } from "../src/adaptatio
 import { composeLesson } from "../src/compose.js";
 import { detectHomeworkTutor, getTutorShell, HOMEWORK_SHELL, listTutorShells, TUTOR_SHELLS } from "../src/registry.js";
 import { selectLesson } from "../src/select.js";
+import { getTemplatesForTutor } from "../src/templates/index.js";
 import { buildSessionSummary } from "../src/summary.js";
 import { NOVA_TEMPLATES } from "../src/templates/nova.js";
 import { applyAnswer, initShellState } from "../src/machine.js";
@@ -113,6 +114,38 @@ describe("selection + composition", () => {
     const selected = selectLesson({ tutorSlug: "nova", adaptation, mode: "homework" })!;
     expect(selected.context.templateId).toMatch(/homework/);
     expect(selected.template.lesson.steps[0].kind).toBe("intake");
+  });
+
+  it("a supplementary pack never displaces a tutor's curated lesson", () => {
+    // Regression: ties used to break on `a.id.localeCompare(b.id)`. Every
+    // template a tutor owns sits at the same difficulty band, so band distance
+    // ties for all of them and the tie-break alone decides what a learner is
+    // served. Under alphabetical ordering, merely ADDING `nova.all-tutors.v1`
+    // silently promoted it over `nova.comparing-fractions.v1` — a content
+    // decision taken by string comparison rather than by anyone. Ties must
+    // break on registration order, which encodes curation: `getTemplatesForTutor`
+    // lists the curated deep script first and supplementary packs after.
+    for (const key of ALL_TUTOR_KEYS) {
+      const curated = getTemplatesForTutor(key)[0];
+      const profile = deriveAdaptationProfile({
+        learnerTenantId: "t1", tutorSlug: key,
+        brain: { mastery_levels: { [curated.subject]: 0.7 } },
+      });
+      const selected = selectLesson({ tutorSlug: key, adaptation: profile, mode: "lesson" })!;
+      expect(selected.context.templateId, `${key} default lesson changed`).toBe(curated.id);
+    }
+  });
+
+  it("is stable under template id renames — order comes from the registry, not the alphabet", () => {
+    // A curated template whose id sorts LAST alphabetically must still win.
+    const nova = getTemplatesForTutor("nova");
+    expect(nova.length).toBeGreaterThan(1);
+    expect([...nova].sort((a, b) => a.id.localeCompare(b.id))[0].id).not.toBe(nova[0].id);
+    const onGrade = deriveAdaptationProfile({
+      learnerTenantId: "t1", tutorSlug: "nova", brain: { mastery_levels: { math: 0.7 } },
+    });
+    expect(selectLesson({ tutorSlug: "nova", adaptation: onGrade, mode: "lesson" })!.context.templateId)
+      .toBe("nova.comparing-fractions.v1");
   });
 
   it("composition emits a schema-valid lesson and softens challenge items below grade", () => {
