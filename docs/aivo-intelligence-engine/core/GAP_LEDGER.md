@@ -30,8 +30,8 @@ missing by older documents).
 | GL-A1-4 | No backfill migration web-local `brain_states` → shared (version history + approval provenance would be lost today) | open |
 | GL-A1-5 | Web-local Brain write path still live (`apps/web/src/server/services/brain/*` writes + approves a web-BFF-local row) | handoff (apps/web is product-lane) + open (canonical write API, core lane) |
 | GL-A1-6 | family-svc brain-approval workaround still live and still called via approvalSync with swallowed failures | open (family-svc is core-lane) |
-| GL-A1-7 | 9 declared in-flight CLONE_STATUSES never emitted; `brain_clone_job_events.stage` never populated | open |
-| GL-A1-8 | `generatorVersion`/`assessmentVersions`/`sourceSnapshotHash` declared but never read; no supersede-on-newer-evidence transition from approved/amended | open |
+| GL-A1-7 | `brain_clone_job_events.stage` never populated; no stage-annotated ledger | closed@pending-a1 — worker emits StageId-annotated events for every milestone it genuinely performs (gathering_input, checking_evidence, creating_brain, review_approval); the 9 web-declared in-flight statuses stay unemitted by design (no progress theater — the ledger narrates real milestones) |
+| GL-A1-8 | `generatorVersion`/`assessmentVersions` never written; no supersede-on-newer-evidence transition | closed@pending-a1 — completion transitions stamp generator_version + the full evidence-pin set (incl. queued sourceSnapshotHash); the missing state-machine edge is implemented: existing brain + newer approved profile revision → rebuild_brain_from_new_evidence (profile-derived fields refreshed from new evidence, OBSERVED state preserved, born pending_parent_review, snapshot trigger rebuild_new_evidence, structural change record) instead of silently discarding new evidence |
 
 ## Workstream A2 — Explainer server/data hardening (remaining)
 
@@ -71,7 +71,7 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A5-1 | No AccessBarrierEvent in the assessment path: a barrier-confounded run scores into θ like any response | closed@pending — recordAccessBarrier in @aivo/adaptive-baseline (skip-machinery exclusion, streak-transparent, separate tally), threaded through submitServerResponse/respondToItem, access_barrier_events table (migration 0198), /respond accepts accessBarrier{kind} validated against ACCESS_BARRIER_KINDS with the event row committed in the session transaction |
+| GL-A5-1 | No AccessBarrierEvent in the assessment path: a barrier-confounded run scores into θ like any response | closed@3cfef82e — recordAccessBarrier in @aivo/adaptive-baseline (skip-machinery exclusion, streak-transparent, separate tally), threaded through submitServerResponse/respondToItem, access_barrier_events table (migration 0198), /respond accepts accessBarrier{kind} validated against ACCESS_BARRIER_KINDS with the event row committed in the session transaction |
 | GL-A5-2 | No item-exposure control (pure max-information selection; no Sympson-Hetter/caps) | open |
 | GL-A5-3 | θ is Elo-SGD not MLE/EAP; stored 3-PL c-parameter never used | open (documented-adequate for current bands; revisit at A5 completion) |
 | GL-A5-4 | No adult/post-secondary instruments; PRE_K floors to K inconsistently between vocabularies | open |

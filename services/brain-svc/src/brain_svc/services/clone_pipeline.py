@@ -808,3 +808,230 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
         "learning_profile_version": request.learning_profile_version,
         "bundle_snapshot_id": request.bundle_snapshot_id,
     }
+
+
+# ---------------------------------------------------------------------------
+# Rebuild on newer authorized evidence (GL-A1-8 — the state machine's missing
+# `approved | amended --(new authorized evidence)--> superseded` edge).
+# ---------------------------------------------------------------------------
+
+# Stamped onto brain_clone_jobs.generator_version on every completed build so
+# a job row always says WHICH generator produced its output.
+GENERATOR_VERSION = "brain-clone-pipeline/1.0.0"
+
+
+def rebuild_brain_from_new_evidence(db: Session, request: BrainCloneRequest) -> dict:
+    """Refresh an EXISTING brain from a newer approved profile revision.
+
+    The previously approved revision is superseded in place: the row's version
+    bumps, profile-derived fields (functioning level, disability signals,
+    IEP/sensory profiles, accommodations, tutors, XAI) are recomputed from the
+    new evidence, and approval_status returns to 'pending_parent_review' — the
+    human gate decides again, exactly like the web regenerate flow. History is
+    preserved: the prior revision remains readable in brain_state_snapshots.
+
+    OBSERVED learner state is deliberately NOT reset: mastery_levels (evolved
+    from lesson evidence via mastery-svc), episodic_memory, and
+    curriculum_alignment survive the rebuild — new evidence refreshes the
+    governed profile, never erases what the learner demonstrably did.
+    """
+    existing = db.execute(
+        text(
+            """SELECT * FROM brain_states WHERE learner_id = :lid
+               ORDER BY version DESC LIMIT 1"""
+        ),
+        {"lid": request.learner_id},
+    ).mappings().first()
+    if not existing:
+        return {"error": "No brain state to rebuild", "learner_id": request.learner_id}
+
+    now = _utcnow()
+
+    functioning_level, functioning_level_source = derive_functioning_level(
+        request.parent_assessment_data, request.functioning_level
+    )
+    request.functioning_level = functioning_level
+
+    from brain_svc.services.master_brain import load_master_template
+
+    store_template, master_version = load_master_template(db, functioning_level)
+    template: dict[str, Any] = store_template or SEED_TEMPLATES.get(
+        functioning_level, SEED_TEMPLATES["STANDARD"]
+    )
+
+    collaborator_insights = _load_collaborator_insights(db, request.learner_id)
+
+    disability_signals = {}
+    if request.parent_assessment_data:
+        disability_signals = _build_disability_signals(request.parent_assessment_data)
+
+    # Preserved observed state: parse the LIVE mastery levels for the XAI
+    # narrative instead of re-seeding from the template.
+    live_mastery = existing.get("mastery_levels") or {}
+    if isinstance(live_mastery, str):
+        with contextlib.suppress(json.JSONDecodeError, TypeError):
+            live_mastery = json.loads(live_mastery)
+    if not isinstance(live_mastery, dict) or not live_mastery:
+        live_mastery = dict(template["mastery_levels"])
+
+    xai_explanation = _build_xai_explanation(
+        live_mastery, disability_signals, template,
+        request.discovery_results, request.parent_assessment_data,
+        request.functioning_level,
+    )
+    xai_explanation["summary"] = (
+        "Rebuilt from newly approved evidence "
+        f"(profile revision v{request.learning_profile_version}). " + xai_explanation["summary"]
+    )
+
+    active_accommodations, active_tutors = _fold_collaborator_insights(
+        collaborator_insights,
+        template["active_accommodations"],
+        template["active_tutors"],
+        xai_explanation,
+    )
+    if request.informant_assessments:
+        active_accommodations = _fold_informant_assessments(
+            request.informant_assessments, active_accommodations, xai_explanation
+        )
+
+    new_version = int(existing["version"] or 0) + 1
+    functioning_level_profile = {
+        "level": functioning_level,
+        "determined_at": now.isoformat(),
+        "source": functioning_level_source,
+        "master_brain_version": master_version,
+    }
+    iep_profile = _build_iep_profile(
+        request.parent_assessment_data, functioning_level, active_accommodations
+    )
+    sensory_profile = _build_sensory_profile(request.parent_assessment_data)
+
+    db.execute(
+        text(
+            """UPDATE brain_states SET
+                disability_signals = :ds, functioning_level_profile = :flp,
+                iep_profile = :ip, sensory_profile = :sp,
+                active_accommodations = :aa, active_tutors = :at,
+                approval_status = 'pending_parent_review',
+                xai_explanation = :xai, version = :v,
+                learning_profile_revision_id = :lpr,
+                learning_profile_version = :lpv,
+                bundle_snapshot_id = :bsid,
+                updated_at = :now
+               WHERE id = :bid AND version = :expected_version"""
+        ),
+        {
+            "ds": json.dumps(disability_signals),
+            "flp": json.dumps(functioning_level_profile),
+            "ip": json.dumps(iep_profile),
+            "sp": json.dumps(sensory_profile),
+            "aa": json.dumps(active_accommodations),
+            "at": json.dumps(active_tutors),
+            "xai": json.dumps(xai_explanation),
+            "v": new_version,
+            "lpr": request.learning_profile_revision_id,
+            "lpv": request.learning_profile_version,
+            "bsid": request.bundle_snapshot_id,
+            "now": now,
+            "bid": existing["id"],
+            "expected_version": existing["version"],
+        },
+    )
+
+    snapshot_payload = {
+        "mastery_levels": live_mastery,
+        "disability_signals": disability_signals,
+        "functioning_level_profile": functioning_level_profile,
+        "iep_profile": iep_profile,
+        "sensory_profile": sensory_profile,
+        "active_accommodations": active_accommodations,
+        "active_tutors": active_tutors,
+        "learning_profile_revision_id": request.learning_profile_revision_id,
+        "learning_profile_version": request.learning_profile_version,
+        "bundle_snapshot_id": request.bundle_snapshot_id,
+    }
+    snapshot_id = str(uuid.uuid4())
+    db.execute(
+        text(
+            """INSERT INTO brain_state_snapshots
+                (id, brain_state_id, learner_id, version, trigger, snapshot, created_at)
+               VALUES (:id, :bsid, :lid, :v, 'rebuild_new_evidence', :snap, :now)"""
+        ),
+        {
+            "id": snapshot_id,
+            "bsid": existing["id"],
+            "lid": request.learner_id,
+            "v": new_version,
+            "snap": json.dumps(snapshot_payload),
+            "now": now,
+        },
+    )
+
+    # Structural change record (Sprint C-13 shared shape): supports, tutors
+    # and functioning level can all shift, so the parent must re-acknowledge.
+    # Best-effort by the same contract as _emit_brain_change — a
+    # change-capture failure must never break the rebuild itself.
+    from brain_svc.contracts.change_contract import (
+        BrainProfileChangeRecord,
+        change_requires_ack,
+    )
+
+    record = BrainProfileChangeRecord(
+        id=str(uuid.uuid4()),
+        tenantId=str(request.tenant_id or ""),
+        learnerId=str(request.learner_id),
+        brainProfileId=str(existing["id"]),
+        revision=new_version,
+        kind="structural",
+        fields=["activeAccommodations", "activeTutors", "functioningLevel"],
+        summary=(
+            "Brain rebuilt from newly approved evidence "
+            f"(profile revision v{request.learning_profile_version}); "
+            "previous revision superseded and guardian review required again."
+        ),
+        source="brain-svc:clone-job-worker",
+        requiresAck=change_requires_ack("structural"),
+        ackedAt=None,
+        reminderSentAt=None,
+        createdAt=now.isoformat(),
+    )
+    try:
+        db.execute(
+            text(
+                """INSERT INTO brain_profile_changes
+                    (id, tenant_id, learner_id, brain_profile_id, revision, kind,
+                     fields, summary, source, requires_ack, acked_at,
+                     reminder_sent_at, created_at)
+                   VALUES (:id, :tid, :lid, :bpid, :rev, :kind, :fields, :summary,
+                           :source, :ack, NULL, NULL, :now)"""
+            ),
+            {
+                "id": record.id,
+                "tid": record.tenantId,
+                "lid": record.learnerId,
+                "bpid": record.brainProfileId,
+                "rev": record.revision,
+                "kind": record.kind,
+                "fields": json.dumps(record.fields),
+                "summary": record.summary,
+                "source": record.source,
+                "ack": record.requiresAck,
+                "now": now,
+            },
+        )
+    except Exception:
+        logger.warning("brain_profile_changes insert failed during rebuild (non-fatal)")
+
+    db.commit()
+
+    return {
+        "brain_state_id": existing["id"],
+        "snapshot_id": snapshot_id,
+        "version": new_version,
+        "rebuilt": True,
+        "functioning_level": request.functioning_level,
+        "learning_profile_revision_id": request.learning_profile_revision_id,
+        "learning_profile_version": request.learning_profile_version,
+        "bundle_snapshot_id": request.bundle_snapshot_id,
+    }

@@ -111,10 +111,25 @@ async function boot() {
   // assertion. The test owns a clean cache for ITS cells only (gradeTarget
   // 4): test files run in parallel processes against the same database, and
   // lesson-source-provenance.test.ts owns the gradeTarget-3 cells.
-  const { eq } = await import("drizzle-orm");
+  const { eq, inArray, and } = await import("drizzle-orm");
   await db
     .delete(dbmod.generatedLessonScripts)
     .where(eq(dbmod.generatedLessonScripts.gradeTarget, "4"));
+  // Outbox hygiene: drainAdaptiveOutboxOnce claims the OLDEST due rows
+  // table-wide (batchSize 25, ordered by next_attempt_at). Undelivered rows
+  // accumulated by previous local runs would fill the batch and starve THIS
+  // run's signal rows, failing the delivery assertions for environmental
+  // reasons. The drain semantics are correct in production (a resident
+  // worker loops until the backlog clears); the test drains exactly once,
+  // so it owns a clean backlog the same way it owns clean script cells.
+  await db
+    .delete(dbmod.adaptiveEventOutbox)
+    .where(
+      and(
+        eq(dbmod.adaptiveEventOutbox.sourceService, "learning-svc"),
+        inArray(dbmod.adaptiveEventOutbox.status, ["pending", "failed", "delivering"]),
+      ),
+    );
   const { buildApp } = await import("../src/index.js");
   app = await buildApp();
   stubFetch();

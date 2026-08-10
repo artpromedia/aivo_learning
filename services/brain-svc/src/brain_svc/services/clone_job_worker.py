@@ -40,6 +40,7 @@ Design constraints, stated so they cannot rot silently:
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
@@ -216,13 +217,18 @@ def _append_event(
     status: str,
     explanation: str,
     failure_reason: str | None = None,
+    stage: str | None = None,
 ) -> None:
+    """Append one ledger row. `stage` is the explanatory StageId
+    (packages/db STAGE_IDS) for the pipeline milestone this event narrates —
+    populated ONLY for milestones the worker genuinely performs, never as
+    progress theater (GL-A1-7)."""
     db.execute(
         text(
             """INSERT INTO brain_clone_job_events
-               (id, job_id, tenant_id, learner_id, status, source, explanation,
+               (id, job_id, tenant_id, learner_id, status, stage, source, explanation,
                 failure_reason, profile_revision, created_at)
-               VALUES (:id, :jid, :tid, :lid, :status, :source, :explanation,
+               VALUES (:id, :jid, :tid, :lid, :status, :stage, :source, :explanation,
                        :failure, :rev, :now)"""
         ),
         {
@@ -231,6 +237,7 @@ def _append_event(
             "tid": job["tenant_id"],
             "lid": job["learner_id"],
             "status": status,
+            "stage": stage,
             "source": "brain-svc:clone-job-worker",
             "explanation": explanation,
             "failure": failure_reason,
@@ -262,7 +269,11 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
     errors, which the caller converts into a retry/failed transition.
     """
     from brain_svc.models.schemas import BrainCloneRequest
-    from brain_svc.services.clone_pipeline import clone_brain
+    from brain_svc.services.clone_pipeline import (
+        GENERATOR_VERSION,
+        clone_brain,
+        rebuild_brain_from_new_evidence,
+    )
 
     now_iso = _iso(_now())
     learner_id = job["learner_id"]
@@ -277,6 +288,7 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
             db, job, "awaiting_required_inputs",
             "Waiting for a guardian consent record before building — no granted, "
             "unrevoked consent found in the consent store.",
+            stage="gathering_input",
         )
         db.commit()
         _count_park("consent_missing")
@@ -297,6 +309,7 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
             "unreachable or returned an error). Building without the canonical "
             "readiness answer is not allowed; this job will be rechecked.",
             failure_reason="readiness_unavailable",
+            stage="gathering_input",
         )
         db.commit()
         _count_park("readiness_unavailable")
@@ -314,6 +327,7 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
             "Waiting for required care-team inputs before building: "
             + ", ".join(codes),
             failure_reason=";".join(codes)[:500],
+            stage="gathering_input",
         )
         db.commit()
         for family in park_reason_families(readiness):
@@ -332,6 +346,7 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
             "Readiness policy drift: this job was queued under pinned policy "
             f"{pinned_policy} but the live requirement policy is {live_policy}. "
             "canFinalize=true under the live policy, so the build proceeds.",
+            stage="gathering_input",
         )
 
     # Resolve the approved revision pin (same rule as the clone route: only a
@@ -351,20 +366,90 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
         request.learning_profile_version = approved["profile_version"]
         if approved["bundle_snapshot_id"]:
             request.bundle_snapshot_id = str(approved["bundle_snapshot_id"])
+        _append_event(
+            db, job, "generating_profile",
+            f"Pinned approved profile revision v{approved['profile_version']} "
+            f"({approved['id']}) as this build's evidence source.",
+            stage="checking_evidence",
+        )
 
+    # The exact pins this build consumes, stamped on the job so a completed
+    # row always answers WHICH generator ran over WHICH evidence (GL-A1-8:
+    # generator_version / assessment_versions were declared but never
+    # written by the worker).
+    build_pins = json.dumps(
+        {
+            "learningProfileRevisionId": request.learning_profile_revision_id,
+            "learningProfileVersion": request.learning_profile_version,
+            "bundleSnapshotId": request.bundle_snapshot_id,
+            "queuedProfileRevision": job.get("profile_revision"),
+            "queuedSourceSnapshotHash": job.get("source_snapshot_hash"),
+        }
+    )
+
+    _append_event(
+        db, job, "generating_profile",
+        "Building the Brain profile from the pinned evidence.",
+        stage="creating_brain",
+    )
     result = clone_brain(db, request)
 
     if isinstance(result, dict) and result.get("error"):
-        # "Brain state already exists" — built by another path (e.g. the web
-        # onboarding flow). The job's work is moot, not failed.
+        # A brain already exists (built by another path, or by a previous
+        # baseline). The missing state-machine edge (GL-A1-8): when this job
+        # pins a NEWER approved revision than the one the existing brain was
+        # built from, the existing revision is superseded by new authorized
+        # evidence — rebuild it (born pending_parent_review) instead of
+        # silently discarding the new evidence.
+        existing = db.execute(
+            text(
+                """SELECT id, version, learning_profile_version FROM brain_states
+                   WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"""
+            ),
+            {"lid": learner_id},
+        ).mappings().first()
+        existing_lpv = existing.get("learning_profile_version") if existing else None
+        job_lpv = request.learning_profile_version
+        has_newer_evidence = (
+            existing is not None
+            and job_lpv is not None
+            and (existing_lpv is None or int(job_lpv) > int(existing_lpv))
+        )
+
+        if has_newer_evidence:
+            rebuild = rebuild_brain_from_new_evidence(db, request)
+            if not (isinstance(rebuild, dict) and rebuild.get("error")):
+                _set_status(
+                    db, job["id"], "generating_profile",
+                    status="review_required", completed_at=now_iso, updated_at=now_iso,
+                    generator_version=GENERATOR_VERSION, assessment_versions=build_pins,
+                )
+                _append_event(
+                    db, job, "review_required",
+                    "Existing brain was built from profile revision "
+                    f"v{existing_lpv if existing_lpv is not None else 'unknown'}; this job "
+                    f"carries newly approved revision v{job_lpv}. The prior revision is "
+                    f"superseded: rebuilt as version {rebuild.get('version')} and waiting "
+                    "for guardian review and approval.",
+                    stage="review_approval",
+                )
+                db.commit()
+                return "review_required"
+            # Fall through to moot-supersede when the rebuild found nothing to
+            # rebuild (raced with a concurrent deletion).
+
         _set_status(
             db, job["id"], "generating_profile",
             status="superseded", completed_at=now_iso, updated_at=now_iso,
+            generator_version=GENERATOR_VERSION, assessment_versions=build_pins,
         )
         _append_event(
             db, job, "superseded",
-            f"A brain already exists for this learner ({result.get('brain_state_id', 'unknown')}); "
+            f"A brain already exists for this learner ({result.get('brain_state_id', 'unknown')}) "
+            f"built from profile revision v{existing_lpv if existing_lpv is not None else 'unknown'}, "
+            f"which is not older than this job's evidence (v{job_lpv if job_lpv is not None else 'unknown'}); "
             "this build is superseded, not failed.",
+            stage="checking_evidence",
         )
         db.commit()
         return "superseded"
@@ -374,10 +459,12 @@ async def process_one_job(db: Session, job: dict[str, Any]) -> str:
     _set_status(
         db, job["id"], "generating_profile",
         status="review_required", completed_at=now_iso, updated_at=now_iso,
+        generator_version=GENERATOR_VERSION, assessment_versions=build_pins,
     )
     _append_event(
         db, job, "review_required",
         "Brain Clone generated and validated; waiting for guardian review and approval.",
+        stage="review_approval",
     )
     db.commit()
     return "review_required"
