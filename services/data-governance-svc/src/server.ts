@@ -9,6 +9,7 @@ import { registerExportRoutes } from "./routes/exports.js";
 import { registerExportJobRoutes } from "./routes/export-jobs.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
 import { initDeletionStoreFromDb, registerDeletionRoutes } from "./routes/deletion-requests.js";
+import { initLegalHoldStoreFromDb, registerLegalHoldRoutes } from "./routes/legal-holds.js";
 import { initDpaStoreFromDb, registerDpaRoutes } from "./routes/dpa.js";
 import { initDsarStoreFromDb } from "./services/dsar-store.js";
 import { initExportArtifactStoreFromDb } from "./services/export-artifact-store.js";
@@ -83,11 +84,13 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   initCatalogStoreFromDb(db);
   initConsentStoreFromDb(db);
   initDeletionStoreFromDb(db);
+  initLegalHoldStoreFromDb(db);
 
   registerExportRoutes(app, db);
   registerExportJobRoutes(app, db);
   registerInternalReportsRoutes(app, db);
   registerDeletionRoutes(app, db);
+  registerLegalHoldRoutes(app);
   registerDpaRoutes(app);
   registerRetentionRoutes(app);
   // Sprint 5 — Compliance Console.

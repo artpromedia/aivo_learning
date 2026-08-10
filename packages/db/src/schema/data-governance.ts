@@ -251,3 +251,30 @@ export const dsarExportArtifacts = pgTable(
     index("idx_dsar_export_artifacts_status").on(table.status),
   ],
 );
+
+/**
+ * First-class legal-hold entity (GL-A3-6). The ONE authoritative record —
+ * deletion workflows consult this server-side and ignore caller-asserted
+ * holds. Active = released_at IS NULL AND (expires_at IS NULL OR future).
+ * Retention under an active hold is authorized by the `legal-hold` purpose
+ * (contracts DATA_PURPOSES).
+ */
+export const legalHolds = pgTable(
+  "legal_holds",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    /** tenant | district | learner. */
+    scopeType: varchar("scope_type", { length: 20 }).notNull(),
+    scopeId: varchar("scope_id", { length: 128 }).notNull(),
+    reason: text("reason").notNull(),
+    matterRef: varchar("matter_ref", { length: 255 }),
+    custodian: varchar("custodian", { length: 255 }).notNull(),
+    placedAt: timestamp("placed_at").defaultNow().notNull(),
+    expiresAt: timestamp("expires_at"),
+    releasedAt: timestamp("released_at"),
+    releasedBy: varchar("released_by", { length: 255 }),
+    releaseReason: text("release_reason"),
+  },
+  (table) => [index("legal_holds_scope_idx").on(table.tenantId, table.scopeType, table.scopeId)],
+);

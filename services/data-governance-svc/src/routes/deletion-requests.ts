@@ -9,7 +9,18 @@ import {
   type DeletionStore,
 } from "../services/deletion-store.js";
 import { actorOf, isPlatformAdmin, isDistrictAdmin } from "./context.js";
-import type { DeletionWorkflowInput } from "../services/deletion-workflow.js";
+import type { DeletionWorkflowInput, RetentionHold } from "../services/deletion-workflow.js";
+import { activeLegalHoldsFor } from "./legal-holds.js";
+import type { LegalHoldRecord } from "../services/legal-hold-store.js";
+
+/** LegalHoldRecord → the workflow's RetentionHold shape. */
+function toRetentionHold(hold: LegalHoldRecord): RetentionHold {
+  return {
+    districtId: hold.scopeId,
+    reason: hold.reason,
+    ...(hold.expiresAt ? { expiresAt: hold.expiresAt } : {}),
+  };
+}
 
 function isUuid(s: string | undefined | null): s is string {
   if (!s) return false;
@@ -71,6 +82,8 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
       if (!actor.actorId || !actor.actorRole) {
         return reply.code(401).send({ error: "authentication required" });
       }
+      let learnerRow: { id: string; tenantId: string | null; districtId: string | null } | null =
+        null;
       // Body-supplied learnerId must belong to the caller's authority before
       // a deletion is filed. Platform admins may file against any learner;
       // tenant admins file within their tenant; parents must own the row.
@@ -86,35 +99,53 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
             return reply.code(403).send({ error: "out of scope" });
           }
           const rows = await db
-            .select({ id: learners.id })
+            .select({
+              id: learners.id,
+              tenantId: learners.tenantId,
+              districtId: learners.districtId,
+            })
             .from(learners)
             .where(
               and(eq(learners.id, request.body.learnerId), eq(learners.tenantId, actor.tenantId)),
             )
             .limit(1);
           if (rows.length === 0) return reply.code(403).send({ error: "out of scope" });
+          learnerRow = rows[0];
         } else {
           // Parent (or other actor) must own the learner row directly.
           if (!isUuid(actor.actorId)) {
             return reply.code(403).send({ error: "out of scope" });
           }
           const rows = await db
-            .select({ id: learners.id })
+            .select({
+              id: learners.id,
+              tenantId: learners.tenantId,
+              districtId: learners.districtId,
+            })
             .from(learners)
             .where(
               and(eq(learners.id, request.body.learnerId), eq(learners.parentId, actor.actorId)),
             )
             .limit(1);
           if (rows.length === 0) return reply.code(403).send({ error: "out of scope" });
+          learnerRow = rows[0];
         }
       }
+      // GL-A3-6: holds come from the SERVER-SIDE legal_holds entity — a
+      // caller-supplied retentionHolds field is ignored (a requester could
+      // otherwise un-hold a learner by omission).
+      const serverHolds = await activeLegalHoldsFor({
+        tenantId: learnerRow?.tenantId ?? actor.tenantId,
+        learnerId: request.body.learnerId,
+        districtId: learnerRow?.districtId ?? null,
+      });
       const record = await Promise.resolve(
         STORE.create({
           learnerId: request.body.learnerId,
           requesterId: actor.actorId,
           requesterRole: actor.actorRole,
           exportBeforeDelete: request.body.exportBeforeDelete,
-          retentionHolds: request.body.retentionHolds ?? [],
+          retentionHolds: serverHolds.map(toRetentionHold),
         }),
       );
       void emitAuditEvent({
@@ -200,6 +231,19 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
       }
       const existing = await Promise.resolve(STORE.get(request.params.id));
       if (!existing) return reply.code(404).send({ error: "Not found" });
+      // GL-A3-6: a hold placed AFTER the request was filed must still block
+      // the irreversible step — re-check at hard-delete time.
+      const lateHolds = await activeLegalHoldsFor({
+        tenantId: actor.tenantId,
+        learnerId: existing.learnerId,
+        districtId: null,
+      });
+      if (lateHolds.length > 0) {
+        return reply.code(409).send({
+          error: "blocked_by_legal_hold",
+          holds: lateHolds.map((h) => ({ id: h.id, scopeType: h.scopeType, reason: h.reason })),
+        });
+      }
       try {
         const updated = await Promise.resolve(STORE.finalize(existing.id));
         if (!updated) return reply.code(404).send({ error: "Not found" });
