@@ -17,4 +17,5 @@ export * from "./machine.js";
 export * from "./reteach.js";
 export * from "./summary.js";
 export * from "./scene-steps.js";
+export * from "./answer-key.js";
 export { getTemplatesForTutor, getAllTemplates, getTemplateById, HOMEWORK_TEMPLATE } from "./templates/index.js";

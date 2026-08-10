@@ -3,8 +3,14 @@
  * specs. Mirrors the server's scoring rules (`@aivo/lesson-shell` score.ts):
  * scene-backed steps are answered through the scene's own deterministic
  * answer rule (the server gives `sceneResponse` priority for ANY step kind),
- * everything else through the per-kind logic. Keep in sync with
- * `correctAnswerFor` in packages/lesson-shell/tests/golden-lesson-eval.test.ts.
+ * everything else through the per-kind logic.
+ *
+ * SOURCE OF TRUTH: `correctAnswerFor` in
+ * packages/lesson-shell/src/answer-key.ts. Every other consumer imports it;
+ * this file is the one deliberate copy, because `e2e/` sits outside the pnpm
+ * workspace and cannot import workspace packages. When a step kind or scene
+ * answer kind is added, the canonical version fails to COMPILE — this copy
+ * will not, so update it here too.
  */
 
 type SceneAnswer =
