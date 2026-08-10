@@ -73,7 +73,44 @@ export {
   withInlineAssetChecksums,
 } from "./digest.js";
 
-export { SEMVER_RE, compareSemver, isSemverGreater, isValidSemver } from "./semver.js";
+export {
+  SEMVER_RE,
+  compareSemver,
+  isSemverGreater,
+  isValidSemver,
+} from "./semver.js";
+
+export {
+  CANONICAL_SUBJECTS,
+  DOMAIN_EXPERIENCE_CAPABILITIES,
+  PRODUCT_GRADE_BANDS,
+  PRODUCT_READINESS_STATES,
+  PRODUCT_RESPONSE_MODES,
+  getDomainExperienceCapability,
+  validateDomainExperienceCapabilities,
+  type CanonicalSubject,
+  type CanonicalTutor,
+  type DomainExperienceCapability,
+  type DomainOperationalMetadata,
+  type ProductGradeBand,
+  type ProductReadinessState,
+  type ProductResponseMode,
+} from "./domain-capabilities.js";
+
+export {
+  routeHomework,
+  type HomeworkRouteUnavailableReason,
+  type HomeworkRoutingDecision,
+  type HomeworkRoutingInput,
+} from "./homework-routing.js";
+
+export {
+  LANGUAGE_SERVICE_STATES,
+  gateInstructionalLocale,
+  type LanguageServiceState,
+  type LocaleCertification,
+  type LocaleGateDecision,
+} from "./locale-certification.js";
 
 export {
   SCENE_BANDS,
@@ -102,7 +139,13 @@ export {
   type SceneZone,
 } from "./scene-spec.js";
 
-export { ALL_TUTORS_SCENES, BAND_SCENES, SEED_SCENES, findFallbackScene, getSeedScene } from "./scenes/index.js";
+export {
+  ALL_TUTORS_SCENES,
+  BAND_SCENES,
+  SEED_SCENES,
+  findFallbackScene,
+  getSeedScene,
+} from "./scenes/index.js";
 
 export {
   ALL_TUTORS_CHECKIN,
