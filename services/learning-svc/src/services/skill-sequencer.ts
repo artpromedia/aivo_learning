@@ -70,13 +70,68 @@ export interface PickNextSkillInput {
   recentSkillIds?: ReadonlySet<string>;
 }
 
+/** Version stamp persisted with every decision record. */
+export const SEQUENCER_VERSION = "skill-sequencer/2" as const;
+
+/** How many evaluated candidates keep full detail in a decision record;
+ *  beyond the cap only the counts survive (flagged as truncated). */
+const CANDIDATE_DETAIL_CAP = 40;
+
+/** One skill's evaluation inside a sequencing decision. */
+export interface SkillCandidateEvaluation {
+  skillId: string;
+  title: string;
+  gradeBand: string;
+  graphFramework: string;
+  eligible: boolean;
+  /** True when eligibility came from the nearest-band fallback pass. */
+  viaFallback: boolean;
+  /** Stable machine reason codes (exclusion reasons or eligibility notes). */
+  reasonCodes: string[];
+}
+
+/**
+ * The complete, persistable record of one next-skill decision: every
+ * candidate considered, why the excluded ones were excluded, which
+ * constraints drove selection, and the selected skill (Workstream A7 —
+ * decisions are data, not just their consequences).
+ */
+export interface SkillSequencerDecision {
+  sequencerVersion: typeof SEQUENCER_VERSION;
+  /** Every skill in the subject's ordered walk. */
+  totalConsidered: number;
+  /** Exclusions tallied by reason code — always complete, never truncated. */
+  excludedCounts: Record<string, number>;
+  /** Eligible candidates in selection order (detail capped, see flag). */
+  candidates: SkillCandidateEvaluation[];
+  candidateDetailTruncated: boolean;
+  usedNearestBandFallback: boolean;
+  selected: NextSkillChoice | null;
+  selectionReasonCodes: string[];
+}
+
 export function pickNextSkill(input: PickNextSkillInput): NextSkillChoice | null {
+  return decideNextSkill(input).selected;
+}
+
+export function decideNextSkill(input: PickNextSkillInput): SkillSequencerDecision {
+  const emptyDecision = (reason: string): SkillSequencerDecision => ({
+    sequencerVersion: SEQUENCER_VERSION,
+    totalConsidered: 0,
+    excludedCounts: {},
+    candidates: [],
+    candidateDetailTruncated: false,
+    usedNearestBandFallback: false,
+    selected: null,
+    selectionReasonCodes: [reason],
+  });
+
   const graphs = graphsForSubject(input.subject);
-  if (graphs.length === 0) return null;
+  if (graphs.length === 0) return emptyDecision("no-graphs-for-subject");
 
   const floorBand = normalizeGradeBand(input.deliveryLevel);
   const ceilBand = normalizeGradeBand(input.gradeTarget);
-  if (!floorBand || !ceilBand) return null;
+  if (!floorBand || !ceilBand) return emptyDecision("window-unresolvable");
   const floor = gradeBandIndex(floorBand as GradeBand);
   const ceil = Math.max(floor, gradeBandIndex(ceilBand as GradeBand));
 
@@ -111,19 +166,40 @@ export function pickNextSkill(input: PickNextSkillInput): NextSkillChoice | null
       return idx !== null && idx < floor;
     });
 
-  let candidates = ordered.filter(
-    (s) => inWindow(s) && !input.masteredSkillIds.has(s.id) && prereqsSatisfied(s),
-  );
+  // One evaluation pass over the ordered walk: every exclusion gets a
+  // reason code, so "why wasn't X chosen" is answerable from the record.
+  const excludedCounts: Record<string, number> = {};
+  const exclude = (reason: string) => {
+    excludedCounts[reason] = (excludedCounts[reason] ?? 0) + 1;
+  };
+  const exclusionReason = (s: Skill): string | null => {
+    const idx = bandIndexOf(s.gradeBand);
+    if (idx === null) return "unresolvable-grade-band";
+    if (input.masteredSkillIds.has(s.id)) return "already-mastered";
+    if (!prereqsSatisfied(s)) return "prerequisite-not-met";
+    if (!inWindow(s)) return "out-of-window";
+    return null;
+  };
+
+  let candidates = ordered.filter((s) => {
+    const reason = exclusionReason(s);
+    if (reason !== null && reason !== "out-of-window") exclude(reason);
+    return reason === null;
+  });
 
   // Nearest-band fallback: seed graphs are sparse (several subjects tag all
   // skills at a graph's lowest band), so a window can be empty. A learner
   // must still get the CLOSEST available material — foundations below the
   // window are always acceptable; above it, at most one band of overshoot.
+  let usedNearestBandFallback = false;
   if (candidates.length === 0) {
+    usedNearestBandFallback = true;
     const eligible = ordered.filter((s) => {
       const idx = bandIndexOf(s.gradeBand);
       if (idx === null || input.masteredSkillIds.has(s.id) || !prereqsSatisfied(s)) return false;
-      return idx < floor || idx === ceil + 1;
+      if (idx < floor || idx === ceil + 1) return true;
+      exclude("outside-fallback-window");
+      return false;
     });
     const distance = (s: Skill) => {
       const idx = bandIndexOf(s.gradeBand)!;
@@ -131,13 +207,51 @@ export function pickNextSkill(input: PickNextSkillInput): NextSkillChoice | null
       return idx < floor ? floor - idx : 100;
     };
     candidates = eligible.sort((a, b) => distance(a) - distance(b));
+  } else {
+    // Window candidates exist; out-of-window skills tally as excluded.
+    for (const s of ordered) {
+      if (exclusionReason(s) === "out-of-window") exclude("out-of-window");
+    }
   }
-  if (candidates.length === 0) return null;
+
+  const evaluations: SkillCandidateEvaluation[] = candidates
+    .slice(0, CANDIDATE_DETAIL_CAP)
+    .map((s) => ({
+      skillId: s.id,
+      title: s.title,
+      gradeBand: s.gradeBand,
+      graphFramework: graphOf.get(s.id)?.framework ?? "AIVO",
+      eligible: true,
+      viaFallback: usedNearestBandFallback,
+      reasonCodes: usedNearestBandFallback
+        ? [bandIndexOf(s.gradeBand)! < floor ? "nearest-band-below-window" : "nearest-band-overshoot"]
+        : ["in-window"],
+    }));
+
+  const base: Omit<SkillSequencerDecision, "selected" | "selectionReasonCodes"> = {
+    sequencerVersion: SEQUENCER_VERSION,
+    totalConsidered: ordered.length,
+    excludedCounts,
+    candidates: evaluations,
+    candidateDetailTruncated: candidates.length > CANDIDATE_DETAIL_CAP,
+    usedNearestBandFallback,
+  };
+
+  if (candidates.length === 0) {
+    return { ...base, selected: null, selectionReasonCodes: ["no-eligible-skill"] };
+  }
 
   const recent = input.recentSkillIds ?? new Set<string>();
-  const pick = candidates.find((s) => !recent.has(s.id)) ?? candidates[0]!;
+  const firstNonRecent = candidates.find((s) => !recent.has(s.id));
+  const pick = firstNonRecent ?? candidates[0]!;
+  const selectionReasonCodes = [
+    usedNearestBandFallback ? "nearest-band-fallback" : "topological-order-first-eligible",
+    ...(firstNonRecent && firstNonRecent !== candidates[0] ? ["recency-rotated"] : []),
+    ...(firstNonRecent === undefined ? ["recency-unavoidable"] : []),
+  ];
+
   const graph = graphOf.get(pick.id);
-  return {
+  const selected: NextSkillChoice = {
     skillId: pick.id,
     title: pick.title,
     description: pick.description,
@@ -147,4 +261,5 @@ export function pickNextSkill(input: PickNextSkillInput): NextSkillChoice | null
     graphTitle: graph?.title ?? input.subject,
     graphFramework: graph?.framework ?? "AIVO",
   };
+  return { ...base, selected, selectionReasonCodes };
 }

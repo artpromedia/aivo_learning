@@ -20,6 +20,7 @@ import {
   adaptiveExplainabilityEvents,
   adaptiveLessonPlans,
   adaptiveMasteryEvidence,
+  adaptiveNextActionDecisions,
 } from "@aivo/db";
 import {
   resolveAccessLevel,
@@ -30,7 +31,12 @@ import {
   type MasteryEvidenceOutcome,
 } from "@aivo/pedagogy";
 import { canonicalSubjectKey } from "@aivo/scoring";
-import { pickNextSkill, graphsForSubject, type NextSkillChoice } from "./skill-sequencer.js";
+import {
+  decideNextSkill,
+  graphsForSubject,
+  type NextSkillChoice,
+  type SkillSequencerDecision,
+} from "./skill-sequencer.js";
 import { resolveGradeTargets, type GradeTargetResolution } from "./grade-target.js";
 import { scaffoldLevelFor, type ScaffoldLevels } from "./scaffold-fading.js";
 
@@ -68,6 +74,8 @@ export interface PlanAdaptiveLessonInput {
 export interface PlannedAdaptiveLesson {
   targets: Extract<GradeTargetResolution, { ok: true }>;
   skill: NextSkillChoice | null;
+  /** Workstream A7: the complete decision record behind `skill`. */
+  skillDecision: SkillSequencerDecision;
   curriculumTarget: CurriculumTarget | null;
   accessPlan: AccessPlan;
   prerequisiteBridge: PrerequisiteBridgeEntry[];
@@ -90,13 +98,14 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   });
   if (!targets.ok) return null;
 
-  const skill = pickNextSkill({
+  const skillDecision = decideNextSkill({
     subject: input.subject,
     deliveryLevel: targets.deliveryLevel,
     gradeTarget: targets.gradeTarget,
     masteredSkillIds: input.masteredSkillIds,
     recentSkillIds: input.recentSkillIds,
   });
+  const skill = skillDecision.selected;
 
   const curriculumTarget = skill
     ? resolveCurriculumTarget({
@@ -188,6 +197,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   return {
     targets,
     skill,
+    skillDecision,
     curriculumTarget,
     accessPlan,
     prerequisiteBridge,
@@ -208,6 +218,14 @@ function difficultyBandOf(targets: Extract<GradeTargetResolution, { ok: true }>)
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
 
+/** Confirmed durable-state proof for a persisted plan + decision (A7):
+ *  ids exist iff the corresponding row committed. */
+export interface PersistedPlanReceipt {
+  planPersisted: true;
+  /** NULL only when the plan had no decision to record (no adaptive walk). */
+  decisionId: string | null;
+}
+
 export async function persistAdaptiveLessonPlan(
   db: DbLike,
   args: {
@@ -222,8 +240,14 @@ export async function persistAdaptiveLessonPlan(
      * approved revision existed", visibly, unlike the integer's default. */
     profileRevisionId?: string | null;
     adaptationsApplied: string[];
+    /** Brain revision pins (teach-gated identity) — NULL = truthfully unknown. */
+    brainStateId?: string | null;
+    brainVersion?: number | null;
+    brainApprovalStatus?: string | null;
+    accessPlanVersion?: string | null;
+    observedStateVersion?: number | null;
   },
-): Promise<void> {
+): Promise<PersistedPlanReceipt> {
   await db.insert(adaptiveLessonPlans).values({
     tenantId: args.tenantId,
     learnerId: args.learnerId,
@@ -269,6 +293,44 @@ export async function persistAdaptiveLessonPlan(
       })),
     );
   }
+
+  // Workstream A7: the decision row — the complete candidate set, exclusion
+  // tallies, reason codes, and pins behind this lesson's skill selection.
+  // Persisted even when no skill was eligible: "nothing was eligible" is a
+  // decision too, and its reasons must be answerable later.
+  const decision = args.plan.skillDecision;
+  const [decisionRow] = await db
+    .insert(adaptiveNextActionDecisions)
+    .values({
+      tenantId: args.tenantId,
+      learnerId: args.learnerId,
+      lessonSessionId: args.lessonSessionId,
+      subjectId: args.subject,
+      tutorKey: args.tutorSlug,
+      actionKind: "lesson",
+      selectionMethod: "deterministic-scorer",
+      sequencerVersion: decision.sequencerVersion,
+      plannerVersion: args.plan.plannerVersion,
+      selectedSkillId: decision.selected?.skillId ?? null,
+      selectionReasonCodes: decision.selectionReasonCodes,
+      candidates: decision.candidates,
+      excludedCounts: decision.excludedCounts,
+      totalConsidered: decision.totalConsidered,
+      candidateDetailTruncated: decision.candidateDetailTruncated,
+      usedNearestBandFallback: decision.usedNearestBandFallback,
+      deliveryLevel: args.plan.targets.deliveryLevel,
+      gradeTarget: args.plan.targets.gradeTarget,
+      profileVersion: args.profileVersion ?? null,
+      profileRevisionId: args.profileRevisionId ?? null,
+      brainStateId: args.brainStateId ?? null,
+      brainVersion: args.brainVersion ?? null,
+      brainApprovalStatus: args.brainApprovalStatus ?? null,
+      observedStateVersion: args.observedStateVersion ?? null,
+      accessPlanVersion: args.accessPlanVersion ?? null,
+    })
+    .returning({ id: adaptiveNextActionDecisions.id });
+
+  return { planPersisted: true, decisionId: decisionRow?.id ?? null };
 }
 
 /**

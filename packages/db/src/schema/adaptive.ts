@@ -11,7 +11,18 @@
  * @aivo/pedagogy (LearnerAdaptiveProfile) — a table per sub-object would
  * add joins without adding integrity.
  */
-import { index, integer, jsonb, pgTable, real, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  real,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
 
 /**
  * One versioned snapshot of a learner's multidimensional adaptive profile.
@@ -200,5 +211,63 @@ export const adaptiveExplainabilityEvents = pgTable(
   (t) => ({
     learnerIdx: index("adaptive_explainability_learner_idx").on(t.learnerId, t.createdAt),
     sessionIdx: index("adaptive_explainability_session_idx").on(t.lessonSessionId),
+  }),
+);
+
+/**
+ * Workstream A7 — decisions are data. One row per next-best-action decision:
+ * the COMPLETE evaluated candidate set (detail-capped with an explicit
+ * truncation flag; exclusion tallies are never truncated), the selection
+ * method and reason codes, and the exact version pins the decision rested
+ * on. Pins are never fabricated: NULL means "truthfully unknown", exactly
+ * like the plan table's profileRevisionId.
+ *
+ * The row is the durable state an AppliedDecisionReceipt points at — a
+ * decision without this row never happened, and this row without a
+ * consequence is auditable as such.
+ */
+export const adaptiveNextActionDecisions = pgTable(
+  "adaptive_next_action_decisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    lessonSessionId: uuid("lesson_session_id").notNull(),
+    subjectId: text("subject_id").notNull(),
+    tutorKey: text("tutor_key").notNull(),
+    /** @aivo/aivo-intelligence-contracts ACTION_KINDS literal. */
+    actionKind: text("action_kind").notNull().default("lesson"),
+    /** @aivo/aivo-intelligence-contracts SELECTION_METHODS literal. */
+    selectionMethod: text("selection_method").notNull().default("deterministic-scorer"),
+    sequencerVersion: text("sequencer_version").notNull(),
+    plannerVersion: text("planner_version").notNull(),
+    /** NULL = no eligible skill (authored-reinforcement path), visibly. */
+    selectedSkillId: text("selected_skill_id"),
+    /** string[] machine reason codes. */
+    selectionReasonCodes: jsonb("selection_reason_codes").notNull().default([]),
+    /** SkillCandidateEvaluation[] (learning-svc skill-sequencer). */
+    candidates: jsonb("candidates").notNull().default([]),
+    /** Record<reasonCode, count> over every excluded skill — complete. */
+    excludedCounts: jsonb("excluded_counts").notNull().default({}),
+    totalConsidered: integer("total_considered").notNull().default(0),
+    candidateDetailTruncated: boolean("candidate_detail_truncated").notNull().default(false),
+    usedNearestBandFallback: boolean("used_nearest_band_fallback").notNull().default(false),
+    /** Window the walk ran over. */
+    deliveryLevel: text("delivery_level").notNull(),
+    gradeTarget: text("grade_target").notNull(),
+    /** Version pins (AIVO-P1-11 house convention: nullable, never invented). */
+    profileVersion: integer("profile_version"),
+    profileRevisionId: uuid("profile_revision_id"),
+    brainStateId: text("brain_state_id"),
+    brainVersion: integer("brain_version"),
+    brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
+    observedStateVersion: integer("observed_state_version"),
+    accessPlanVersion: text("access_plan_version"),
+    decidedAt: timestamp("decided_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    learnerIdx: index("adaptive_next_action_decisions_learner_idx").on(t.learnerId, t.decidedAt),
+    sessionIdx: index("adaptive_next_action_decisions_session_idx").on(t.lessonSessionId),
   }),
 );

@@ -942,6 +942,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // for old readers but is no longer the source of truth.
           profileRevisionId: approvedProfile?.id ?? null,
           profileVersion: approvedProfile?.profileVersion ?? 1,
+          // A7 decision pins: the same teach-gated revision identity the
+          // session row records, plus the access-plan version in force.
+          brainStateId: (brainRow as any)?.id ?? null,
+          brainVersion: (brainRow as any)?.version ?? null,
+          brainApprovalStatus: (brainRow as any)?.approvalStatus ?? null,
+          accessPlanVersion: accessPlanVersionOf(adaptivePlan.accessPlan),
           adaptationsApplied: [
             composed.templateId.startsWith("gen-") ? "generated_leveled_script" : "authored_template",
             `scaffold_rung_${adaptivePlan.scaffoldRung}`,
