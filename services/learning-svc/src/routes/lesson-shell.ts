@@ -1378,7 +1378,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // this session — reject rather than silently re-point.
       return reply.code(409).send({ error: "explainer_not_assigned" });
     }
-    return { accepted: result.accepted, duplicate: result.duplicate, playback: result.playback };
+    return {
+      accepted: result.accepted,
+      duplicate: result.duplicate,
+      ledgerAdvanced: result.ledgerAdvanced,
+      playback: result.playback,
+    };
   });
 
   // ---- Complete ---------------------------------------------------------------

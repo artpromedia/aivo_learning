@@ -565,13 +565,24 @@ export interface RecordExplainerEventArgs {
 export interface RecordExplainerEventResult {
   accepted: boolean;
   duplicate: boolean;
+  /** True iff THIS call's committed transaction advanced the ledger. */
+  ledgerAdvanced: boolean;
   playback: ExplainerLedger;
 }
 
+/** Bounded CAS retries: applyExplainerLedgerEvent is monotone (settled
+ *  states absorb), so re-applying onto the current row converges fast. */
+const LEDGER_CAS_MAX_ATTEMPTS = 3;
+
 /**
  * Persist one engagement event (idempotent on client_event_id) and advance
- * the cross-device ledger. The insert commits BEFORE the response claims
- * acceptance — no fabricated success.
+ * the cross-device ledger. Event insert and ledger transition share ONE
+ * transaction — an evented-but-unledgered (or vice versa) partial write is
+ * structurally impossible. The compare-and-swap result is checked: a lost
+ * race reconciles against the current durable row and retries; the returned
+ * playback is always durable state, never an optimistic local value. A
+ * duplicate (replayed) event returns the CURRENT ledger, not the pre-insert
+ * snapshot. The response is assembled after commit — no fabricated success.
  */
 export async function recordExplainerEvent(
   db: any,
@@ -586,75 +597,110 @@ export async function recordExplainerEvent(
   // cross-asset event writes are rejected, not silently re-pointed.
   if (assignment.assetId !== args.explainerId) return null;
 
-  const inserted = await db
-    .insert(lessonExplainerEvents)
-    .values({
-      lessonSessionId: args.lessonSessionId,
-      tenantId: args.tenantId,
-      learnerId: args.learnerId,
-      assetId: assignment.assetId,
-      eventType: args.eventType,
-      playbackPositionMs: args.positionMs,
-      payload: args.payload,
-      clientEventId: args.clientEventId,
-      surface: args.surface,
-    })
-    .onConflictDoNothing()
-    .returning({ id: lessonExplainerEvents.id });
-  const duplicate = inserted.length === 0;
-
-  let ledger = ledgerOf(assignment);
-  const ledgerType = LEDGER_EVENT_TYPES[args.eventType];
-  if (!duplicate && ledgerType) {
-    const next = applyExplainerLedgerEvent(ledger, {
-      type: ledgerType,
-      positionMs: args.positionMs ?? 0,
-      at: new Date().toISOString(),
-    } as never);
-    if (
-      next.state !== ledger.state ||
-      next.progressMs !== ledger.progressMs ||
-      next.completedAt !== ledger.completedAt ||
-      next.skippedAt !== ledger.skippedAt
-    ) {
-      await db
-        .update(lessonSessionExplainers)
-        .set({
-          playbackState: next.state,
-          progressMs: next.progressMs,
-          completedAt: next.completedAt ? new Date(next.completedAt) : null,
-          skippedAt: next.skippedAt ? new Date(next.skippedAt) : null,
-          version: sql`${lessonSessionExplainers.version} + 1`,
-          updatedAt: new Date(),
+  const outcome: { duplicate: boolean; ledgerAdvanced: boolean; ledger: ExplainerLedger } =
+    await db.transaction(async (tx: any) => {
+      const inserted = await tx
+        .insert(lessonExplainerEvents)
+        .values({
+          lessonSessionId: args.lessonSessionId,
+          tenantId: args.tenantId,
+          learnerId: args.learnerId,
+          assetId: assignment.assetId,
+          eventType: args.eventType,
+          playbackPositionMs: args.positionMs,
+          payload: args.payload,
+          clientEventId: args.clientEventId,
+          surface: args.surface,
         })
-        .where(
-          and(
-            eq(lessonSessionExplainers.id, assignment.id),
-            eq(lessonSessionExplainers.version, assignment.version),
-          ),
-        );
-      ledger = next;
-    }
-  } else if (!duplicate && args.eventType === "explainer_shown" && !assignment.shownAt) {
-    await db
-      .update(lessonSessionExplainers)
-      .set({ shownAt: new Date(), updatedAt: new Date() })
-      .where(eq(lessonSessionExplainers.id, assignment.id));
-  } else if (!duplicate && args.eventType === "explainer_fallback_used") {
-    const fallbackUsed = typeof args.payload.fallbackKind === "string" ? (args.payload.fallbackKind as string) : null;
-    if (fallbackUsed) {
-      await db
-        .update(lessonSessionExplainers)
-        .set({ fallbackUsed, updatedAt: new Date() })
-        .where(eq(lessonSessionExplainers.id, assignment.id));
-    }
-  }
+        .onConflictDoNothing()
+        .returning({ id: lessonExplainerEvents.id });
+      const duplicate = inserted.length === 0;
 
-  if (!duplicate) {
+      if (duplicate) {
+        // Offline replay / retry: answer with the CURRENT durable ledger —
+        // the assignment read before the insert may be stale by now.
+        const [fresh] = await tx
+          .select()
+          .from(lessonSessionExplainers)
+          .where(eq(lessonSessionExplainers.id, assignment.id));
+        return { duplicate: true, ledgerAdvanced: false, ledger: ledgerOf(fresh ?? assignment) };
+      }
+
+      let row = assignment;
+      let ledger = ledgerOf(row);
+      let ledgerAdvanced = false;
+      const ledgerType = LEDGER_EVENT_TYPES[args.eventType];
+      if (ledgerType) {
+        for (let attempt = 0; attempt < LEDGER_CAS_MAX_ATTEMPTS; attempt++) {
+          const next = applyExplainerLedgerEvent(ledger, {
+            type: ledgerType,
+            positionMs: args.positionMs ?? 0,
+            at: new Date().toISOString(),
+          } as never);
+          const unchanged =
+            next.state === ledger.state &&
+            next.progressMs === ledger.progressMs &&
+            next.completedAt === ledger.completedAt &&
+            next.skippedAt === ledger.skippedAt;
+          if (unchanged) break; // concurrent writer already carried the transition
+          const updated = await tx
+            .update(lessonSessionExplainers)
+            .set({
+              playbackState: next.state,
+              progressMs: next.progressMs,
+              completedAt: next.completedAt ? new Date(next.completedAt) : null,
+              skippedAt: next.skippedAt ? new Date(next.skippedAt) : null,
+              version: sql`${lessonSessionExplainers.version} + 1`,
+              updatedAt: new Date(),
+            })
+            .where(
+              and(
+                eq(lessonSessionExplainers.id, row.id),
+                eq(lessonSessionExplainers.version, row.version),
+              ),
+            )
+            .returning({ version: lessonSessionExplainers.version });
+          if (updated.length > 0) {
+            ledger = next;
+            ledgerAdvanced = true;
+            break;
+          }
+          // CAS lost: reconcile on the row the concurrent writer committed.
+          const [fresh] = await tx
+            .select()
+            .from(lessonSessionExplainers)
+            .where(eq(lessonSessionExplainers.id, row.id));
+          if (!fresh) break;
+          row = fresh;
+          ledger = ledgerOf(fresh);
+        }
+      } else if (args.eventType === "explainer_shown" && !assignment.shownAt) {
+        await tx
+          .update(lessonSessionExplainers)
+          .set({ shownAt: new Date(), updatedAt: new Date() })
+          .where(eq(lessonSessionExplainers.id, assignment.id));
+      } else if (args.eventType === "explainer_fallback_used") {
+        const fallbackUsed = typeof args.payload.fallbackKind === "string" ? (args.payload.fallbackKind as string) : null;
+        if (fallbackUsed) {
+          await tx
+            .update(lessonSessionExplainers)
+            .set({ fallbackUsed, updatedAt: new Date() })
+            .where(eq(lessonSessionExplainers.id, assignment.id));
+        }
+      }
+      return { duplicate: false, ledgerAdvanced, ledger };
+    });
+
+  if (!outcome.duplicate) {
     recordExplainerPlayback({
       eventType: args.eventType,
       surface: args.surface ?? "web",
     });
   }
-  return { accepted: true, duplicate, playback: ledger };
+  return {
+    accepted: true,
+    duplicate: outcome.duplicate,
+    ledgerAdvanced: outcome.ledgerAdvanced,
+    playback: outcome.ledger,
+  };
 }
