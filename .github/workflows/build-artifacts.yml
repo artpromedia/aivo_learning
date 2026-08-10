@@ -140,12 +140,8 @@ jobs:
     timeout-minutes: 45
     # Signal-only by this workflow's own contract (see the banner above):
     # nothing in the release path consumes this job's output — the
-    # authoritative certificate is the `certify` job. continue-on-error
-    # encodes that honestly: the job still reports its own failure
-    # annotation, but an outage of the LIVE eval environment (a deployed
-    # ai-svc named by AGENT_EVAL_AI_SVC_URL, outside this repo) no longer
-    # paints a green release path red.
-    continue-on-error: true
+    # authoritative certificate is the `certify` job. Only the live-eval
+    # step is non-blocking; checkout/install defects remain hard failures.
     steps:
       - name: Resolve commit to evaluate
         id: sha
@@ -178,6 +174,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Live agent evaluation (real model, exact SHA)
+        id: live_eval
+        continue-on-error: true
         env:
           GIT_SHA: ${{ steps.sha.outputs.sha }}
           AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
@@ -186,6 +184,7 @@ jobs:
         run: pnpm agent:eval
 
       - name: Upload pre-image behavioral scorecard (signal only, never certifies)
+        if: steps.live_eval.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           # PRE-IMAGE artifact: a behavioral signal for reviewers. The release
@@ -197,7 +196,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload failed evaluation diagnostics
-        if: failure()
+        if: always() && steps.live_eval.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: agent-eval-diagnostics
@@ -206,6 +205,14 @@ jobs:
             services/tutor-svc/eval/scorecards/agent-guard-scorecard.json
           retention-days: 30
           if-no-files-found: warn
+
+      - name: Report pre-image evaluation signal
+        if: always() && steps.live_eval.outcome == 'failure'
+        run: |
+          echo "::warning title=Pre-image agent evaluation failed::Behavioral signal failed; diagnostics were uploaded. Release certification still runs post-image against the exact pushed digests."
+          echo "### Pre-image agent evaluation" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Live behavioral signal: **failed** (non-blocking). See the agent-eval-diagnostics artifact." >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
   # matrix-build: build + scan + push EACH component, emit a per-component digest

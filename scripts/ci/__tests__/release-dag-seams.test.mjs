@@ -174,6 +174,30 @@ test("build-artifacts: matrix-build is NOT gated on the pre-image eval", () => {
   assert.ok(!needs.includes("agent-eval"), `matrix-build needs [${needs}] must not include agent-eval`);
 });
 
+test("build-artifacts: pre-image live eval is a non-blocking signal with explicit artifact routing", () => {
+  const agentEvalBlock = buildArtifacts
+    .split(/\n {2}agent-eval:\n/)[1]
+    .split(/\n {2}[a-z][a-z-]*:\n/)[0];
+  const jobHeader = agentEvalBlock.split(/\n {4}steps:\n/)[0];
+  assert.ok(
+    !/^ {4}continue-on-error:/m.test(jobHeader),
+    "job-level continue-on-error hides checkout/install defects and still renders the job red",
+  );
+
+  const liveEval = stepBlock(buildArtifacts, "Live agent evaluation (real model, exact SHA)");
+  assert.match(liveEval, /id: live_eval/);
+  assert.match(liveEval, /continue-on-error: true/);
+
+  const scorecard = stepBlock(
+    buildArtifacts,
+    "Upload pre-image behavioral scorecard (signal only, never certifies)",
+  );
+  assert.match(scorecard, /if: steps\.live_eval\.outcome == 'success'/);
+
+  const diagnostics = stepBlock(buildArtifacts, "Upload failed evaluation diagnostics");
+  assert.match(diagnostics, /if: always\(\) && steps\.live_eval\.outcome == 'failure'/);
+});
+
 test("build-artifacts: certification is invoked automatically with the exact digests", () => {
   assert.match(buildArtifacts, /uses: \.\/\.github\/workflows\/agent-certification\.yml/);
   assert.match(buildArtifacts, /ai_svc_digest: \$\{\{ needs\.certification-inputs\.outputs\.ai_svc_digest \}\}/);
