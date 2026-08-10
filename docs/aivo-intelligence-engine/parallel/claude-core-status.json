@@ -1,6 +1,6 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "e05bffb0",
+  "candidateSha": "e5c8c46f",
   "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
@@ -20,7 +20,13 @@
     "ai-svc:a9 fleet budget ledger (one cap fleet-wide via atomic upsert-increment, loud per-replica degradation, quota-exhausted envelopes) + routing receipts (route trace, prompt-version + output-hash binding, gate verdicts appended)",
     "mastery:a6 skill-id registry validation (catalogue-checked new rows, warn/enforce/off, loud degradation) + last_evidence_at staleness anchor (stamped on every observation incl. barriers)",
     "recommendation:a7 calibrated evidence scoring (shrunk per-item strengths, SCORING_VERSION pinned, ranked) + runtime validation with boot-time policy-registry assertion",
-    "assessment:a5 randomesque exposure control (per-session seed, persisted, replay-identical) + one algorithm-marked version-pin grammar (contracts ./pins)"
+    "assessment:a5 randomesque exposure control (per-session seed, persisted, replay-identical) + one algorithm-marked version-pin grammar (contracts ./pins)",
+    "governance:a3 legal-hold entity (scoped, custodian/matter provenance, release lifecycle, server-side enforcement replacing caller-asserted holds + hard-delete re-check)",
+    "governance:a3 three-store consent reconciliation (canonical ledger, missing_canonical/state_conflict/orphaned classification, user->learner resolution)",
+    "security:a3 keyed receipt signing (rotatable keyring, signer/time covered by MAC) + signed DSAR erasure receipts + signAuditAnchor",
+    "mastery:a3 privacy attack harness (membership/canary/inversion/poisoning MEASUREMENTS, versioned, instrument-validated) + a6 theta reconciliation + a6 DKT runtime scorecard gate",
+    "model-serving:a8 stage-progression ladder + shadow-invoke dark launch (A8-1 gateway confirmed shipped)",
+    "contracts:a8 scorecard reconciliation (ModelScorecardRef canonical; mastery + agent-cert projected honestly, gaps named not faked)"
   ],
   "changedPaths": [
     "packages/aivo-intelligence-contracts/**",
@@ -51,7 +57,9 @@
     "0202_consent_purposes (additive ALTER on consents; reviewed down; mirrored as data-governance-svc chain 0003)",
     "0203_ai_tenant_budget_ledger (additive; reviewed down)",
     "0204_ai_routing_receipts (additive; reviewed down)",
-    "0205_mastery_evidence_age (additive ALTER + honest backfill; reviewed down)"
+    "0205_mastery_evidence_age (additive ALTER + honest backfill; reviewed down)",
+    "0206_goal_progress_measurements (additive; reviewed down)",
+    "0207_legal_holds (additive; reviewed down)"
   ],
   "apiOrContractChanges": [
     "@aivo/aivo-intelligence-contracts 1.1.0 — additive: ./codecs, POLICY_VERSION_REGISTRY, ./privacy (DATA_PURPOSES, CONSENT_TYPE_PURPOSES, PurposeGrant + schema/fixture/JSON-Schema)",
@@ -81,5 +89,5 @@
     "platform-admin/researcher surfaces consuming the anonymized export must expect p<v>_<hex16> participant ids and handle the 503 unavailable envelope",
     "production must configure AIVO_PSEUDONYM_KEY_V1 (secret) before the research export is served"
   ],
-  "releaseRecommendation": "HOLD — additionally closed since 34c686bf: A9-1/2/3, A6-4/5, A7-2/6, A5-2, A5-5(grammar); remaining open per GAP_LEDGER: A3-3/4/6/7, A4-3..6, A5-4/6 (A5-3 documented-adequate), A6-2/3/6/7, A7-5, A8-2/4/5-rem/6/7, handoffs A1-5/A8-3"
+  "releaseRecommendation": "HOLD — A3 FULLY closed (A3-1..7); additionally closed A5-2/5, A6-2/4/5/6/7, A7-2/6, A8-1/5/6, A9-1/2/3. Remaining open per GAP_LEDGER: A4-3..6, A5-3(documented-adequate)/4/6, A6-3, A7-5, A8-2(partial)/4/7, X-2(partial); handoffs A1-5/A8-3"
 }
