@@ -15,6 +15,10 @@
   },
   "dependencies": {
     "@aivo/i18n-contract": "workspace:*",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource-variable/quicksand": "^5.3.0",
+    "@fontsource-variable/rubik": "^5.3.0",
     "ioredis": "5.10.1",
     "jose": "^6.2.3",
     "lucide-react": "^0.469.0",

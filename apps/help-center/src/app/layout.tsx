@@ -1,15 +1,13 @@
+import "@fontsource-variable/rubik/wght.css";
+import "@fontsource-variable/nunito/wght.css";
+import "@fontsource-variable/quicksand/wght.css";
+import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./globals.css";
 import type { Metadata } from "next";
-import { Rubik, Nunito, Quicksand, JetBrains_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { dirForLocale } from "@/i18n/config";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
-
-const rubik = Rubik({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-rubik", display: "swap" });
-const nunito = Nunito({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-nunito", display: "swap" });
-const quicksand = Quicksand({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-quicksand", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("help.meta");
@@ -33,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dir = dirForLocale(locale);
 
   return (
-    <html lang={locale} dir={dir} className={`${rubik.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable}`}>
+    <html lang={locale} dir={dir}>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages}>{children}</NextIntlClientProvider>
       </body>
