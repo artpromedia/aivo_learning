@@ -129,3 +129,38 @@ commits together. Changes:
   old `detail` strings; if any product-plane code does, read
   `error.message` (human text) / `error.code` (closed machine vocabulary)
   instead. Send `x-correlation-id` to get it echoed back in the envelope.
+
+## 2026-08-10 — curriculum authority, measurement and routing changes
+
+- **Curriculum packs now have a LIFECYCLE** (GL-A4-5). A newly authored
+  pack starts as `draft` and does NOT serve until it walks
+  draft → in_review → approved; only `approved` packs reach learners.
+  `DELETE /admin/packs/{id}` is now a tombstone-RETIRE (the row survives,
+  auditable and restorable), and an ordinary content upsert can never
+  change lifecycle — publishing happens only through
+  `POST /admin/packs/{id}/lifecycle`. Any product surface that created a
+  pack and expected it to serve immediately must now approve it.
+  `GET /admin/packs` is the authoring view that includes drafts and
+  tombstones.
+- **Curriculum overlays** (GL-A4-6): `/lookup` accepts `schoolId`,
+  `classId`, `learnerId`. Resolution is narrowest-wins and does NOT stack
+  — a class overlay replaces the district sequence rather than adding to
+  it. An overlay-bound pack no longer appears in the plain district view.
+- **`/skills/{id}/path` is internationalized** (GL-A4-6): it now takes the
+  same jurisdiction arguments as `/lookup` (country + region/postalCode,
+  or districtId). A bare `zipCode` still works, so existing callers are
+  unaffected — but non-US learners are no longer locked out.
+- **New `misconception` node kind** (GL-A4-4): `GET /misconceptions`
+  (subject- or skill-scoped) plus `misconceptionIds` on served skills.
+  Treat these as vocabulary for remediation/distractor design, never as a
+  claim about a learner.
+- **Grade bands**: `@aivo/scoring` now exports `EXTENDED_GRADE_BANDS` /
+  `normalizeExtendedGradeBand`, which preserve PRE_K and ADULT. Use these
+  for CONTENT TARGETING; `normalizeGradeBand` remains the K-12
+  delivery-level path (it floors PRE_K and cannot express ADULT).
+- **θ estimation changed** (GL-A5-3): the baseline engine now applies the
+  authored 3-PL guessing parameter. For a calibrated multiple-choice bank,
+  a correct answer on a guessable item moves θ less than before. Any
+  surface displaying θ or a placement derived from a calibrated bank
+  should expect slightly lower values for low-ability learners — that is
+  the correction, not a regression. Uncalibrated banks are unchanged.

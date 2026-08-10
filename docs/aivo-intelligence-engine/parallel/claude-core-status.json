@@ -1,6 +1,6 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "a80cf2e4",
+  "candidateSha": "6898a739",
   "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
@@ -32,7 +32,10 @@
     "model-serving:a8 no-egress enforcement (hosted-provider denylist + default-deny allowlist code half + default-deny NetworkPolicy network half)",
     "curriculum:a4 authoring lifecycle (closed transition graph, approved-only serving, tombstone retire replacing hard delete, license metadata) + school/class/learner overlays (narrowest-wins, no stacking) + internationalized /path + the misconception node kind with observable indicators",
     "scoring:a5 lossless PRE_K/ADULT grade-band vocabulary (explicit delivery projection instead of a silent floor)",
-    "events:x2 runtime adoption — homework-svc payload TYPE + subject from @aivo/events (was a hand-mirrored copy with no dependency); recommendation-svc drain uses subjectFor"
+    "events:x2 runtime adoption — homework-svc payload TYPE + subject from @aivo/events (was a hand-mirrored copy with no dependency); recommendation-svc drain uses subjectFor",
+    "learning:a7 shadow-first ranker harness (ranks the same candidates, serves NOTHING, abstains without signal, heuristic prior explicitly not a trained model)",
+    "ai-svc:a8 self-hosted-first routing switch (allowlisted models served from model-serving-svc, every fallback counted with the gateway's own reason)",
+    "assessment:a5 3-PL guessing parameter finally used end to end (irt_c was stored and dropped; theta no longer credits a lucky guess as ability)"
   ],
   "changedPaths": [
     "packages/aivo-intelligence-contracts/**",
@@ -99,5 +102,5 @@
     "platform-admin/researcher surfaces consuming the anonymized export must expect p<v>_<hex16> participant ids and handle the 503 unavailable envelope",
     "production must configure AIVO_PSEUDONYM_KEY_V1 (secret) before the research export is served"
   ],
-  "releaseRecommendation": "HOLD — A3, A6, A9 and the cross-cutting X rows FULLY closed; A4 closed except A4-3 (9-12 skill CONTENT authoring); A5 closed except A5-3 (documented-adequate) and the A5-4 instrument-authoring remainder; A8 closed except A8-2 (hosted-provider exit) and A8-7 (training pipelines); A7 closed except A7-5 (learned shadow ranker). Remaining open: A4-3, A5-3, A7-5, A8-2, A8-7 — all content-authoring or ML-infrastructure programs, not contract/service code. Handoffs A1-5/A8-3 stay Codex-lane."
+  "releaseRecommendation": "HOLD — every gap-ledger row that code can close is closed (57 of 59). Remaining: GL-A4-3 (grades 9-12 skill CONTENT authoring) and GL-A8-7 (Track A/B training pipelines) — a content program and an ML-infrastructure program, neither closable by contract/service code. Partial remainders recorded in their rows: A5-3 full MLE/EAP estimation, A5-4 adult instrument authoring, A7-5 training the shadow ranker on accumulated outcomes, A8-2 the exit itself (blocked on A8-7), A4-4 serving course/unit/standard/objective from the alignment tables. Handoffs A1-5/A8-3 stay Codex-lane."
 }
