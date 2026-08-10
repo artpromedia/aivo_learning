@@ -1,0 +1,4 @@
+# Training-only dependencies. The corpus, tokenizer and receipt stages —
+# the gates that decide what may be trained at all — have NO third-party
+# dependencies and run without this file installed.
+torch>=2.2
