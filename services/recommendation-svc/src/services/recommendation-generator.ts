@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { calibratedConfidence, rankRecommendations } from "./candidate-scoring.js";
 import { hasSufficientEvidence } from "./recommendation-policy.js";
 import type { LearnerSignal } from "./recommendation-evidence-builder.js";
 import { buildEvidenceFromSignals } from "./recommendation-evidence-builder.js";
@@ -287,7 +288,7 @@ export function generateRecommendations(input: GenerateCandidatesInput): Profile
       districtCategory: candidate.type,
       currentValue: candidate.currentValue,
       proposedValue,
-      confidence: Math.min(0.95, 0.5 + 0.1 * matched.length),
+      confidence: calibratedConfidence(evidence),
       evidenceSufficiency: classifyEvidenceSufficiency(evidence),
       severity: "notice",
       evidence,
@@ -308,5 +309,6 @@ export function generateRecommendations(input: GenerateCandidatesInput): Profile
       updatedAt: now,
     });
   }
-  return recommendations;
+  // GL-A7-2: deterministic presentation order — strongest evidence first.
+  return rankRecommendations(recommendations);
 }

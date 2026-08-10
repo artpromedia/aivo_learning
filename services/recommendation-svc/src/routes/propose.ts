@@ -27,6 +27,10 @@ import type { RecommendationStore } from "../services/recommendation-store.js";
 import { notifyCareTeamOfPending } from "../services/recommendation-notifier.js";
 import { defaultStore } from "./recommendations.js";
 import { requireServiceToken } from "./require-service-token.js";
+import {
+  validateProposeBody,
+  validationFailedEnvelope,
+} from "../services/runtime-validation.js";
 import { emitAuditEvent } from "@aivo/audit-svc";
 
 /** Types a tutor agent may propose. Widening this list is a policy change
@@ -73,8 +77,10 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
       request.enterpriseContext?.tenant?.tenantId ??
       (request as { auth?: { tenantId?: string } }).auth?.tenantId ??
       body.tenantId;
-    if (!body.learnerId || !body.tutorKey) {
-      return reply.code(400).send({ error: "learnerId and tutorKey are required" });
+    // GL-A7-6: field-level runtime validation with the contract envelope.
+    const issues = validateProposeBody(body);
+    if (issues.length > 0) {
+      return reply.code(400).send(validationFailedEnvelope(issues));
     }
     if (!tenantId) {
       return reply.code(400).send({ error: "tenantId is required (auth context or body)" });

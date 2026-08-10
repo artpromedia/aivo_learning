@@ -94,11 +94,11 @@ missing by older documents).
 
 | id | Verified gap | Status |
 |---|---|---|
-| GL-A7-2 | recommendation-svc candidates are boolean rule matches with count-proxy confidence; no calibrated scores, no ranking | open |
+| GL-A7-2 | recommendation-svc candidates are boolean rule matches with count-proxy confidence; no calibrated scores, no ranking | closed@pending-a7 — candidate-scoring.ts: confidence is now the shrunk mean of PER-ITEM evidence strengths (explicit weight > signal confidence > documented default; Beta prior 0.5/2 pulls small sets toward uncertain; cap 0.95 — a rule engine never claims certainty; empty evidence = the prior, never invented confidence); candidates ranked deterministically strongest-first; SCORING_VERSION pinned — true OUTCOME calibration is the standing follow-up fed by adaptive_policy_outcomes (GL-A7-3), and recalibration must bump the version |
 | GL-A7-3 | No closed loop from applied decision to measured outcome | closed@fc4ca21c — adaptive_policy_outcomes (migration 0200 + reviewed down): every session completion joins its applied decision to an evidence-derived outcome (mastery-gain reward from real movement, closed vocabulary — banned proxies unrepresentable); golden-path proves decision→outcome linkage end-to-end |
 | GL-A7-4 | policyVersion ungoverned | closed@fc4ca21c — POLICY_VERSION_REGISTRY in the contracts package (owner + decision kind per id, additive-only with retirement flags); recommendation-svc parity test pins its three literals; unregistered ids are a contract violation |
 | GL-A7-5 | No learned ranker (shadow-first) — deterministic floor only, which is the charter's production floor; shadow ranker not started | open |
-| GL-A7-6 | recommendation-svc has zero runtime validation and no shared-contract consumption | open |
+| GL-A7-6 | recommendation-svc has zero runtime validation and no shared-contract consumption | closed@pending-a7 — runtime-validation.ts (house issue-list pattern): field-level validation of both write bodies (per-signal source/metric/summary/value/weight/occurredAt/metadata, batch bounds; propose type checked against a compile-time-verified twin of the recommendation-type union), failures leave as the ApiErrorEnvelope shape; POLICY_VERSION_REGISTRY consumed AT RUNTIME — boot-time assert fails the service when a stamped policy id is unregistered; 19 tests |
 
 ## Workstream A8 — Self-hosted model plane
 

@@ -22,6 +22,7 @@
  * per-lesson signal stream can't spam parents with duplicates.
  */
 import { randomUUID } from "node:crypto";
+import { calibratedConfidence } from "./candidate-scoring.js";
 import {
   GRADE_BANDS,
   gradeBandIndex,
@@ -123,7 +124,7 @@ function newRecommendation(
     districtCategory: fields.type,
     currentValue: fields.currentValue,
     proposedValue: fields.proposedValue,
-    confidence: Math.min(0.95, 0.5 + 0.1 * fields.evidence.length),
+    confidence: calibratedConfidence(fields.evidence),
     evidenceSufficiency: classifyEvidenceSufficiency(fields.evidence),
     severity: "notice",
     evidence: fields.evidence,

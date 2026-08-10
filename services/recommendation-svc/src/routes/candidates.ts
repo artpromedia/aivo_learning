@@ -25,6 +25,16 @@ import {
 import type { RecommendationStore } from "../services/recommendation-store.js";
 import { notifyCareTeamOfPending } from "../services/recommendation-notifier.js";
 import { requireServiceFrom } from "./require-service-token.js";
+import {
+  validateCandidatesBody,
+  validationFailedEnvelope,
+  assertRegisteredPolicyVersion,
+} from "../services/runtime-validation.js";
+import { CANDIDATE_POLICY_VERSION } from "../services/progression-candidates.js";
+
+// Boot-time contract gate (GL-A7-4 consumed at runtime): the policy id this
+// service stamps on candidate rows must be registered in the frozen contract.
+assertRegisteredPolicyVersion(CANDIDATE_POLICY_VERSION);
 import { defaultStore } from "./recommendations.js";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import type { EvidenceSource } from "../services/types.js";
@@ -98,8 +108,11 @@ export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRou
     { preHandler: requireServiceFrom(Object.keys(AUTHORIZED_SIGNAL_SOURCES)) },
     async (request, reply) => {
       const body = request.body;
-      if (!body?.learnerId || !Array.isArray(body?.signals)) {
-        return reply.code(400).send({ error: "learnerId and signals[] are required" });
+      // GL-A7-6: full runtime validation — every signal field checked, not
+      // just the container shape; failures leave as the contract envelope.
+      const issues = validateCandidatesBody(body);
+      if (issues.length > 0) {
+        return reply.code(400).send(validationFailedEnvelope(issues));
       }
       const ctx = request.enterpriseContext;
       const serviceName = ctx?.serviceName ?? "";
