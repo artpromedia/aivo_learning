@@ -1,0 +1,190 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/TutorCapabilityPack.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/TutorCapabilityPack",
+  "definitions": {
+    "TutorCapabilityPack": {
+      "type": "object",
+      "properties": {
+        "tutorKey": {
+          "type": "string",
+          "enum": [
+            "nova",
+            "sage",
+            "spark",
+            "chrono",
+            "pixel",
+            "echo",
+            "harmony",
+            "atlas",
+            "cadence",
+            "vigor",
+            "lingua",
+            "forge",
+            "compass",
+            "muse"
+          ]
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "math",
+              "reading",
+              "writing",
+              "science",
+              "social-studies",
+              "coding",
+              "speech",
+              "social",
+              "geography",
+              "music",
+              "physical-education",
+              "world-languages",
+              "engineering",
+              "executive-function",
+              "life",
+              "art"
+            ]
+          },
+          "minItems": 1
+        },
+        "packVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contractVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "capabilityId": {
+                "$ref": "#/definitions/TutorCapabilityPack/properties/packVersion"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "lesson-delivery",
+                  "practice",
+                  "assessment-probe",
+                  "baseline-assessment",
+                  "rubric-feedback",
+                  "goal-tracking",
+                  "explainer",
+                  "homework-support"
+                ]
+              },
+              "subjectId": {
+                "$ref": "#/definitions/TutorCapabilityPack/properties/subjects/items"
+              },
+              "gradeBands": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "k-2",
+                    "3-5",
+                    "6-8",
+                    "9-12"
+                  ]
+                },
+                "minItems": 1
+              },
+              "supportedResponseModes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "voice",
+                    "keyboard",
+                    "touch",
+                    "switch",
+                    "aac",
+                    "handwriting",
+                    "camera",
+                    "gesture",
+                    "eye-gaze"
+                  ]
+                },
+                "minItems": 1
+              },
+              "locales": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 2
+                }
+              },
+              "readiness": {
+                "type": "object",
+                "properties": {
+                  "capabilityId": {
+                    "$ref": "#/definitions/TutorCapabilityPack/properties/packVersion"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "ready",
+                      "degraded",
+                      "insufficient-bank",
+                      "unsupported-locale",
+                      "unvalidated-modality",
+                      "pending-review",
+                      "unavailable"
+                    ]
+                  },
+                  "reasonCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "computedAt": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+                  }
+                },
+                "required": [
+                  "capabilityId",
+                  "state",
+                  "reasonCodes",
+                  "computedAt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "capabilityId",
+              "kind",
+              "subjectId",
+              "gradeBands",
+              "supportedResponseModes",
+              "locales",
+              "readiness"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "publishedAt": {
+          "$ref": "#/definitions/TutorCapabilityPack/properties/capabilities/items/properties/readiness/properties/computedAt"
+        }
+      },
+      "required": [
+        "tutorKey",
+        "subjects",
+        "packVersion",
+        "contractVersion",
+        "capabilities",
+        "publishedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

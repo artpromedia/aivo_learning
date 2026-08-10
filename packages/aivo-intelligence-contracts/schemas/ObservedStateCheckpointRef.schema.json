@@ -1,0 +1,34 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/ObservedStateCheckpointRef.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/ObservedStateCheckpointRef",
+  "definitions": {
+    "ObservedStateCheckpointRef": {
+      "type": "object",
+      "properties": {
+        "learnerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkpointId": {
+          "$ref": "#/definitions/ObservedStateCheckpointRef/properties/learnerId"
+        },
+        "observedStateVersion": {
+          "$ref": "#/definitions/ObservedStateCheckpointRef/properties/learnerId"
+        },
+        "capturedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "learnerId",
+        "checkpointId",
+        "observedStateVersion",
+        "capturedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,44 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/ContentArtifactRef.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/ContentArtifactRef",
+  "definitions": {
+    "ContentArtifactRef": {
+      "type": "object",
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifactVersion": {
+          "$ref": "#/definitions/ContentArtifactRef/properties/artifactId"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sourceKind": {
+          "type": "string",
+          "enum": [
+            "authored",
+            "generated",
+            "district-ingested",
+            "publisher-licensed",
+            "teacher-submitted"
+          ]
+        },
+        "licenseRef": {
+          "$ref": "#/definitions/ContentArtifactRef/properties/artifactId"
+        }
+      },
+      "required": [
+        "artifactId",
+        "artifactVersion",
+        "sha256",
+        "sourceKind"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

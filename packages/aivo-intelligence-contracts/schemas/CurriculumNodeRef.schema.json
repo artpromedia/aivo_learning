@@ -1,0 +1,67 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/CurriculumNodeRef.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/CurriculumNodeRef",
+  "definitions": {
+    "CurriculumNodeRef": {
+      "type": "object",
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nodeKind": {
+          "type": "string",
+          "enum": [
+            "jurisdiction",
+            "framework",
+            "course",
+            "unit",
+            "standard",
+            "objective",
+            "skill",
+            "subskill",
+            "misconception",
+            "assessment-item",
+            "lesson",
+            "activity",
+            "rubric",
+            "goal"
+          ]
+        },
+        "subjectId": {
+          "type": "string",
+          "enum": [
+            "math",
+            "reading",
+            "writing",
+            "science",
+            "social-studies",
+            "coding",
+            "speech",
+            "social",
+            "geography",
+            "music",
+            "physical-education",
+            "world-languages",
+            "engineering",
+            "executive-function",
+            "life",
+            "art"
+          ]
+        },
+        "curriculumVersion": {
+          "$ref": "#/definitions/CurriculumNodeRef/properties/nodeId"
+        }
+      },
+      "required": [
+        "nodeId",
+        "nodeKind",
+        "subjectId",
+        "curriculumVersion"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

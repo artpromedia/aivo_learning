@@ -1,0 +1,295 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/NextBestLearningActionDecision.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/NextBestLearningActionDecision",
+  "definitions": {
+    "NextBestLearningActionDecision": {
+      "type": "object",
+      "properties": {
+        "decisionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tenantId": {
+          "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+        },
+        "learnerId": {
+          "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+        },
+        "sessionId": {
+          "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+        },
+        "decidedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "candidateId": {
+                "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+              },
+              "actionKind": {
+                "type": "string",
+                "enum": [
+                  "lesson",
+                  "activity",
+                  "assessment-probe",
+                  "review",
+                  "break",
+                  "regulation-support",
+                  "choice-menu",
+                  "homework-step"
+                ]
+              },
+              "tutorKey": {
+                "type": "string",
+                "enum": [
+                  "nova",
+                  "sage",
+                  "spark",
+                  "chrono",
+                  "pixel",
+                  "echo",
+                  "harmony",
+                  "atlas",
+                  "cadence",
+                  "vigor",
+                  "lingua",
+                  "forge",
+                  "compass",
+                  "muse"
+                ]
+              },
+              "subjectId": {
+                "type": "string",
+                "enum": [
+                  "math",
+                  "reading",
+                  "writing",
+                  "science",
+                  "social-studies",
+                  "coding",
+                  "speech",
+                  "social",
+                  "geography",
+                  "music",
+                  "physical-education",
+                  "world-languages",
+                  "engineering",
+                  "executive-function",
+                  "life",
+                  "art"
+                ]
+              },
+              "curriculumNodeRef": {
+                "type": "object",
+                "properties": {
+                  "nodeId": {
+                    "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+                  },
+                  "nodeKind": {
+                    "type": "string",
+                    "enum": [
+                      "jurisdiction",
+                      "framework",
+                      "course",
+                      "unit",
+                      "standard",
+                      "objective",
+                      "skill",
+                      "subskill",
+                      "misconception",
+                      "assessment-item",
+                      "lesson",
+                      "activity",
+                      "rubric",
+                      "goal"
+                    ]
+                  },
+                  "subjectId": {
+                    "$ref": "#/definitions/NextBestLearningActionDecision/properties/candidates/items/properties/subjectId"
+                  },
+                  "curriculumVersion": {
+                    "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+                  }
+                },
+                "required": [
+                  "nodeId",
+                  "nodeKind",
+                  "subjectId",
+                  "curriculumVersion"
+                ],
+                "additionalProperties": false
+              },
+              "contentArtifactRef": {
+                "type": "object",
+                "properties": {
+                  "artifactId": {
+                    "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+                  },
+                  "artifactVersion": {
+                    "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "sourceKind": {
+                    "type": "string",
+                    "enum": [
+                      "authored",
+                      "generated",
+                      "district-ingested",
+                      "publisher-licensed",
+                      "teacher-submitted"
+                    ]
+                  },
+                  "licenseRef": {
+                    "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+                  }
+                },
+                "required": [
+                  "artifactId",
+                  "artifactVersion",
+                  "sha256",
+                  "sourceKind"
+                ],
+                "additionalProperties": false
+              },
+              "hardConstraintResults": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "constraintId": {
+                      "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "prerequisite",
+                        "access-plan",
+                        "entitlement",
+                        "content-approval",
+                        "session-limit",
+                        "learner-regulation",
+                        "tenant-policy"
+                      ]
+                    },
+                    "passed": {
+                      "type": "boolean"
+                    },
+                    "reasonCode": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "constraintId",
+                    "kind",
+                    "passed"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "eligible": {
+                "type": "boolean"
+              },
+              "score": {
+                "type": "number"
+              },
+              "scoreComponents": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "candidateId",
+              "actionKind",
+              "tutorKey",
+              "subjectId",
+              "hardConstraintResults",
+              "eligible"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "selectedCandidateId": {
+          "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+        },
+        "selectionMethod": {
+          "type": "string",
+          "enum": [
+            "deterministic-scorer",
+            "learned-ranker-shadow",
+            "learned-ranker-active",
+            "learner-choice",
+            "adult-override"
+          ]
+        },
+        "propensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NextBestLearningActionDecision/properties/candidates/items/properties/hardConstraintResults/items/properties/reasonCode"
+          }
+        },
+        "pins": {
+          "type": "object",
+          "properties": {
+            "brainRevisionId": {
+              "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+            },
+            "governedProfileRevisionId": {
+              "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+            },
+            "observedStateVersion": {
+              "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+            },
+            "curriculumVersion": {
+              "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+            },
+            "accessPlanVersion": {
+              "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+            },
+            "policyVersion": {
+              "$ref": "#/definitions/NextBestLearningActionDecision/properties/decisionId"
+            }
+          },
+          "required": [
+            "brainRevisionId",
+            "governedProfileRevisionId",
+            "observedStateVersion",
+            "curriculumVersion",
+            "accessPlanVersion",
+            "policyVersion"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "decisionId",
+        "tenantId",
+        "learnerId",
+        "decidedAt",
+        "candidates",
+        "selectedCandidateId",
+        "selectionMethod",
+        "reasonCodes",
+        "pins"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

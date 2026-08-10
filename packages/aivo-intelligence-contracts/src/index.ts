@@ -1,0 +1,20 @@
+/**
+ * @aivo/aivo-intelligence-contracts — frozen V1 machine contracts for the
+ * AIVO Adaptive Intelligence Engine.
+ *
+ * This entry is zero-dependency (plain TypeScript types and `as const`
+ * vocabularies) so React Native and other platform-neutral consumers can
+ * import it freely. Runtime validation lives in the `./schema` entry, and
+ * generated JSON Schema artifacts for non-TypeScript consumers live in the
+ * package's `schemas/` directory.
+ */
+
+export * from "./version.js";
+export * from "./vocabulary.js";
+export * from "./refs.js";
+export * from "./assessment.js";
+export * from "./learner-state.js";
+export * from "./policy.js";
+export * from "./model-plane.js";
+export * from "./tutor-capability-pack.js";
+export * from "./envelopes.js";

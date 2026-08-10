@@ -1,0 +1,106 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/LearnerGoalProgressState.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/LearnerGoalProgressState",
+  "definitions": {
+    "LearnerGoalProgressState": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "learnerId": {
+          "$ref": "#/definitions/LearnerGoalProgressState/properties/tenantId"
+        },
+        "goalId": {
+          "$ref": "#/definitions/LearnerGoalProgressState/properties/tenantId"
+        },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "speech",
+            "social",
+            "executive-function",
+            "life",
+            "physical-education"
+          ]
+        },
+        "current": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "frequency",
+                "duration",
+                "accuracy",
+                "independence-level",
+                "rubric-level",
+                "latency",
+                "generalization-contexts"
+              ]
+            },
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "kind",
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        "baseline": {
+          "$ref": "#/definitions/LearnerGoalProgressState/properties/current"
+        },
+        "target": {
+          "$ref": "#/definitions/LearnerGoalProgressState/properties/current"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not-started",
+            "emerging",
+            "progressing",
+            "met",
+            "maintained",
+            "regressing"
+          ]
+        },
+        "evidenceChannel": {
+          "type": "string",
+          "enum": [
+            "independent",
+            "supported"
+          ]
+        },
+        "observedStateVersion": {
+          "$ref": "#/definitions/LearnerGoalProgressState/properties/tenantId"
+        },
+        "computedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "tenantId",
+        "learnerId",
+        "goalId",
+        "domain",
+        "current",
+        "status",
+        "evidenceChannel",
+        "observedStateVersion",
+        "computedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

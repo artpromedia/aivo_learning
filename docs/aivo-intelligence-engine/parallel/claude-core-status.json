@@ -1,0 +1,31 @@
+{
+  "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
+  "candidateSha": "",
+  "contractVersion": "1.0.0",
+  "completedCapabilities": [
+    "contract-bootstrap:aivo-intelligence-contracts@1.0.0",
+    "contract-bootstrap:json-schema-artifacts",
+    "contract-bootstrap:golden-fixtures",
+    "contract-bootstrap:compatibility-tests"
+  ],
+  "changedPaths": [
+    "packages/aivo-intelligence-contracts/**",
+    "docs/aivo-intelligence-engine/parallel/CONTRACT_FREEZE_V1.md",
+    "docs/aivo-intelligence-engine/parallel/claude-core-status.json",
+    "docs/aivo-intelligence-engine/parallel/claude-to-codex-impact.md"
+  ],
+  "migrations": [],
+  "apiOrContractChanges": [
+    "NEW @aivo/aivo-intelligence-contracts@1.0.0 — 19 frozen V1 contracts, shared vocabularies, readiness states, error/unavailable envelopes; see CONTRACT_FREEZE_V1.md"
+  ],
+  "tests": [
+    "packages/aivo-intelligence-contracts: vitest 68 tests (vocabulary invariants, schema acceptance/rejection, invariant proofs, JSON-schema artifact sync) — all passing",
+    "packages/aivo-intelligence-contracts: tsc --noEmit clean",
+    "packages/aivo-intelligence-contracts: schemas:check clean"
+  ],
+  "knownIntegrationNeeds": [
+    "Codex lane must cherry-pick the contract bootstrap commit before contract-dependent capability-pack work",
+    "candidateSha updates at each pushed milestone; empty until first push completes"
+  ],
+  "releaseRecommendation": "HOLD — bootstrap only; core-lane workstreams A1-A9 in progress; audit matrix and gap ledger pending audit completion"
+}

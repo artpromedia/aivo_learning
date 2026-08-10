@@ -1,0 +1,41 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/VersionPins.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/VersionPins",
+  "definitions": {
+    "VersionPins": {
+      "type": "object",
+      "properties": {
+        "brainRevisionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "governedProfileRevisionId": {
+          "$ref": "#/definitions/VersionPins/properties/brainRevisionId"
+        },
+        "observedStateVersion": {
+          "$ref": "#/definitions/VersionPins/properties/brainRevisionId"
+        },
+        "curriculumVersion": {
+          "$ref": "#/definitions/VersionPins/properties/brainRevisionId"
+        },
+        "accessPlanVersion": {
+          "$ref": "#/definitions/VersionPins/properties/brainRevisionId"
+        },
+        "policyVersion": {
+          "$ref": "#/definitions/VersionPins/properties/brainRevisionId"
+        }
+      },
+      "required": [
+        "brainRevisionId",
+        "governedProfileRevisionId",
+        "observedStateVersion",
+        "curriculumVersion",
+        "accessPlanVersion",
+        "policyVersion"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

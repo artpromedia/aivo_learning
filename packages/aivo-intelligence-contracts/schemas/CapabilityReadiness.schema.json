@@ -1,0 +1,47 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/CapabilityReadiness.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/CapabilityReadiness",
+  "definitions": {
+    "CapabilityReadiness": {
+      "type": "object",
+      "properties": {
+        "capabilityId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "degraded",
+            "insufficient-bank",
+            "unsupported-locale",
+            "unvalidated-modality",
+            "pending-review",
+            "unavailable"
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "computedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "capabilityId",
+        "state",
+        "reasonCodes",
+        "computedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

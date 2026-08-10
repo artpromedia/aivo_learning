@@ -1,0 +1,358 @@
+/**
+ * Golden fixtures — one valid instance per contract, exported for product-lane
+ * integration tests. These represent the real contract shape, including
+ * honest non-success states (see `unavailableStateEnvelopeFixture` and the
+ * degraded capability inside the tutor pack), not idealized fake success.
+ *
+ * Fixture timestamps are fixed historical values on purpose: fixtures must be
+ * byte-stable so contract compatibility tests are deterministic.
+ */
+
+import type {
+  AccessBarrierEvent,
+  AssessmentEvidence,
+} from "./assessment.js";
+import type {
+  LearnerGoalProgressState,
+  LearnerSkillState,
+} from "./learner-state.js";
+import type {
+  ActionCandidate,
+  AdaptivePolicyOutcome,
+  AppliedDecisionReceipt,
+  NextBestLearningActionDecision,
+} from "./policy.js";
+import type {
+  ModelDeploymentBinding,
+  ModelScorecardRef,
+} from "./model-plane.js";
+import type { TutorCapabilityPack } from "./tutor-capability-pack.js";
+import type {
+  ApiErrorEnvelope,
+  UnavailableStateEnvelope,
+} from "./envelopes.js";
+import type {
+  CapabilityReadiness,
+  ContentArtifactRef,
+  CurriculumNodeRef,
+  GovernedProfileRevisionRef,
+  ObservedStateCheckpointRef,
+  VersionPins,
+} from "./refs.js";
+import { CONTRACT_VERSION } from "./version.js";
+
+export const versionPinsFixture: VersionPins = {
+  brainRevisionId: "brev_01hzy3e8k2",
+  governedProfileRevisionId: "gprev_01hzy3f1m9",
+  observedStateVersion: "osv_000042",
+  curriculumVersion: "curr_2026.07",
+  accessPlanVersion: "aplan_000007",
+  policyVersion: "policy_1.3.0",
+};
+
+export const governedProfileRevisionRefFixture: GovernedProfileRevisionRef = {
+  learnerId: "lrn_01hzy2xq77",
+  governedProfileRevisionId: "gprev_01hzy3f1m9",
+  status: "active",
+  activatedAt: "2026-07-14T09:30:00Z",
+};
+
+export const observedStateCheckpointRefFixture: ObservedStateCheckpointRef = {
+  learnerId: "lrn_01hzy2xq77",
+  checkpointId: "oscp_01hzy4a0d3",
+  observedStateVersion: "osv_000042",
+  capturedAt: "2026-07-14T09:31:12Z",
+};
+
+export const curriculumNodeRefFixture: CurriculumNodeRef = {
+  nodeId: "skill_math_frac_equiv_01",
+  nodeKind: "skill",
+  subjectId: "math",
+  curriculumVersion: "curr_2026.07",
+};
+
+export const contentArtifactRefFixture: ContentArtifactRef = {
+  artifactId: "art_lesson_frac_equiv_v3",
+  artifactVersion: "3",
+  sha256:
+    "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  sourceKind: "authored",
+  licenseRef: "lic_aivo_internal_2026",
+};
+
+export const capabilityReadinessFixture: CapabilityReadiness = {
+  capabilityId: "nova.lesson-delivery.math",
+  state: "ready",
+  reasonCodes: [],
+  computedAt: "2026-07-14T09:00:00Z",
+};
+
+export const assessmentEvidenceFixture: AssessmentEvidence = {
+  evidenceId: "evd_01hzy4qb1x",
+  tenantId: "ten_district_0114",
+  learnerId: "lrn_01hzy2xq77",
+  subjectId: "math",
+  skillIds: ["skill_math_frac_equiv_01"],
+  channel: "independent",
+  responseMode: "touch",
+  capturedAt: "2026-07-14T09:32:41Z",
+  sessionId: "ses_01hzy4p0k8",
+  itemRef: {
+    bankId: "bank_math_g4_2026r2",
+    itemId: "item_frac_equiv_0132",
+    itemVersion: "2",
+  },
+  outcome: "correct",
+  rawScore: 1,
+  scoringEligible: true,
+  accessBarrierEventIds: [],
+  attribution: { assisted: false },
+  pins: {
+    brainRevisionId: "brev_01hzy3e8k2",
+    curriculumVersion: "curr_2026.07",
+    accessPlanVersion: "aplan_000007",
+  },
+};
+
+/** Supported-channel evidence: assisted, excluded from ability estimation. */
+export const supportedEvidenceFixture: AssessmentEvidence = {
+  ...assessmentEvidenceFixture,
+  evidenceId: "evd_01hzy4qc9z",
+  channel: "supported",
+  outcome: "not-scored",
+  rawScore: undefined,
+  itemRef: undefined,
+  scoringEligible: false,
+  attribution: { assisted: true, actorRole: "aide", coView: false },
+};
+
+export const accessBarrierEventFixture: AccessBarrierEvent = {
+  eventId: "abe_01hzy4r2m4",
+  tenantId: "ten_district_0114",
+  learnerId: "lrn_01hzy2xq77",
+  sessionId: "ses_01hzy4p0k8",
+  occurredAt: "2026-07-14T09:35:02Z",
+  barrierKind: "device-failure",
+  responseMode: "aac",
+  excludedEvidenceIds: ["evd_01hzy4qd44"],
+  note: "AAC device battery died mid-item; item excluded and re-queued.",
+};
+
+export const learnerSkillStateFixture: LearnerSkillState = {
+  tenantId: "ten_district_0114",
+  learnerId: "lrn_01hzy2xq77",
+  subjectId: "math",
+  skillId: "skill_math_frac_equiv_01",
+  curriculumVersion: "curr_2026.07",
+  mastery: 0.71,
+  uncertainty: 0.18,
+  trend: "improving",
+  decayApplied: false,
+  independent: { evidenceCount: 14, lastEvidenceAt: "2026-07-14T09:32:41Z" },
+  supported: { evidenceCount: 3, lastEvidenceAt: "2026-07-10T15:04:22Z" },
+  estimatorModelId: "aivo-kt",
+  estimatorModelVersion: "bkt-1.2.0",
+  observedStateVersion: "osv_000042",
+  computedAt: "2026-07-14T09:32:45Z",
+};
+
+export const learnerGoalProgressStateFixture: LearnerGoalProgressState = {
+  tenantId: "ten_district_0114",
+  learnerId: "lrn_01hzy2xq77",
+  goalId: "goal_speech_multiword_req_02",
+  domain: "speech",
+  current: { kind: "frequency", value: 6, unit: "per-session" },
+  baseline: { kind: "frequency", value: 2, unit: "per-session" },
+  target: { kind: "frequency", value: 8, unit: "per-session" },
+  status: "progressing",
+  evidenceChannel: "independent",
+  observedStateVersion: "osv_000042",
+  computedAt: "2026-07-14T09:40:00Z",
+};
+
+export const actionCandidateFixture: ActionCandidate = {
+  candidateId: "cand_lesson_frac_equiv_v3",
+  actionKind: "lesson",
+  tutorKey: "nova",
+  subjectId: "math",
+  curriculumNodeRef: curriculumNodeRefFixture,
+  contentArtifactRef: contentArtifactRefFixture,
+  hardConstraintResults: [
+    { constraintId: "hc_prereq_frac_intro", kind: "prerequisite", passed: true },
+    { constraintId: "hc_access_plan_aplan_000007", kind: "access-plan", passed: true },
+    { constraintId: "hc_entitlement_math", kind: "entitlement", passed: true },
+    { constraintId: "hc_content_approval", kind: "content-approval", passed: true },
+    { constraintId: "hc_session_limit", kind: "session-limit", passed: true },
+  ],
+  eligible: true,
+  score: 0.82,
+  scoreComponents: {
+    masteryFit: 0.9,
+    recencyBalance: 0.7,
+    learnerPreference: 0.85,
+  },
+};
+
+/** A candidate honestly excluded by a failed hard constraint. */
+export const ineligibleCandidateFixture: ActionCandidate = {
+  candidateId: "cand_probe_frac_g5",
+  actionKind: "assessment-probe",
+  tutorKey: "nova",
+  subjectId: "math",
+  hardConstraintResults: [
+    {
+      constraintId: "hc_prereq_frac_equiv",
+      kind: "prerequisite",
+      passed: false,
+      reasonCode: "prerequisite-not-met",
+    },
+  ],
+  eligible: false,
+};
+
+export const nextBestLearningActionDecisionFixture: NextBestLearningActionDecision =
+  {
+    decisionId: "nba_01hzy4s7t6",
+    tenantId: "ten_district_0114",
+    learnerId: "lrn_01hzy2xq77",
+    sessionId: "ses_01hzy4p0k8",
+    decidedAt: "2026-07-14T09:33:00Z",
+    candidates: [actionCandidateFixture, ineligibleCandidateFixture],
+    selectedCandidateId: "cand_lesson_frac_equiv_v3",
+    selectionMethod: "deterministic-scorer",
+    reasonCodes: ["mastery-fit", "prereqs-satisfied"],
+    pins: versionPinsFixture,
+  };
+
+export const adaptivePolicyOutcomeFixture: AdaptivePolicyOutcome = {
+  outcomeId: "apo_01hzy5b2c8",
+  decisionId: "nba_01hzy4s7t6",
+  tenantId: "ten_district_0114",
+  learnerId: "lrn_01hzy2xq77",
+  observedAt: "2026-07-14T09:52:10Z",
+  outcomeKind: "completed",
+  rewardSignals: [
+    { kind: "mastery-gain", value: 0.12 },
+    { kind: "productive-engagement", value: 0.4 },
+  ],
+  evidenceIds: ["evd_01hzy4qb1x"],
+  policyVersion: "policy_1.3.0",
+};
+
+export const appliedDecisionReceiptFixture: AppliedDecisionReceipt = {
+  receiptId: "rcpt_01hzy4s9e1",
+  decisionId: "nba_01hzy4s7t6",
+  tenantId: "ten_district_0114",
+  appliedBy: "learning-svc",
+  appliedAt: "2026-07-14T09:33:01Z",
+  durableState: {
+    store: "learning-svc.postgres",
+    key: "session_plan:ses_01hzy4p0k8:step:4",
+    version: "txn_88214412",
+  },
+  confirmed: true,
+};
+
+export const modelScorecardRefFixture: ModelScorecardRef = {
+  scorecardId: "scorecard_kt_bkt_1_2_0_realeval_07",
+  modelId: "aivo-kt",
+  modelVersion: "bkt-1.2.0",
+  evaluatedAt: "2026-07-01T04:12:00Z",
+  dataOrigin: "real",
+  datasetManifestIds: ["dsm_kt_train_2026q2", "dsm_kt_holdout_2026q2"],
+};
+
+export const modelDeploymentBindingFixture: ModelDeploymentBinding = {
+  deploymentId: "dep_kt_bkt_1_2_0_prod_03",
+  modelId: "aivo-kt",
+  modelVersion: "bkt-1.2.0",
+  artifactDigest:
+    "sha256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+  stage: "production",
+  scorecard: modelScorecardRefFixture,
+  gatewayRoute: "model-serving-svc:/v1/kt/estimate",
+  activatedAt: "2026-07-02T00:00:00Z",
+  rollbackDeploymentId: "dep_kt_bkt_1_1_4_prod_02",
+};
+
+export const tutorCapabilityPackFixture: TutorCapabilityPack = {
+  tutorKey: "compass",
+  subjects: ["executive-function", "life"],
+  packVersion: "2026.07.1",
+  contractVersion: CONTRACT_VERSION,
+  capabilities: [
+    {
+      capabilityId: "compass.goal-tracking.executive-function",
+      kind: "goal-tracking",
+      subjectId: "executive-function",
+      gradeBands: ["3-5", "6-8", "9-12"],
+      supportedResponseModes: ["touch", "keyboard", "aac", "voice"],
+      locales: ["en-US", "es-US"],
+      readiness: {
+        capabilityId: "compass.goal-tracking.executive-function",
+        state: "ready",
+        reasonCodes: [],
+        computedAt: "2026-07-14T09:00:00Z",
+      },
+    },
+    {
+      /* Honest non-ready capability: no validated modality yet. */
+      capabilityId: "compass.assessment-probe.life",
+      kind: "assessment-probe",
+      subjectId: "life",
+      gradeBands: ["9-12"],
+      supportedResponseModes: ["touch"],
+      locales: ["en-US"],
+      readiness: {
+        capabilityId: "compass.assessment-probe.life",
+        state: "unvalidated-modality",
+        reasonCodes: ["life-skills-probe-modality-study-pending"],
+        computedAt: "2026-07-14T09:00:00Z",
+      },
+    },
+  ],
+  publishedAt: "2026-07-14T09:05:00Z",
+};
+
+export const apiErrorEnvelopeFixture: ApiErrorEnvelope = {
+  error: {
+    code: "version-conflict",
+    message: "observedStateVersion osv_000041 is stale; current is osv_000042",
+    correlationId: "corr_01hzy5xq10",
+    retryable: true,
+    details: { expected: "osv_000042", got: "osv_000041" },
+  },
+};
+
+export const unavailableStateEnvelopeFixture: UnavailableStateEnvelope = {
+  unavailable: {
+    state: "insufficient-bank",
+    capabilityId: "cadence.baseline-assessment.music",
+    reasonCodes: ["bank-coverage-below-floor:music:9-12:en-US"],
+    since: "2026-07-01T00:00:00Z",
+    fallback: "none",
+  },
+};
+
+/** Every fixture keyed by contract name, for table-driven compatibility tests. */
+export const CONTRACT_FIXTURES = {
+  VersionPins: versionPinsFixture,
+  GovernedProfileRevisionRef: governedProfileRevisionRefFixture,
+  ObservedStateCheckpointRef: observedStateCheckpointRefFixture,
+  CurriculumNodeRef: curriculumNodeRefFixture,
+  ContentArtifactRef: contentArtifactRefFixture,
+  CapabilityReadiness: capabilityReadinessFixture,
+  AssessmentEvidence: assessmentEvidenceFixture,
+  AccessBarrierEvent: accessBarrierEventFixture,
+  LearnerSkillState: learnerSkillStateFixture,
+  LearnerGoalProgressState: learnerGoalProgressStateFixture,
+  ActionCandidate: actionCandidateFixture,
+  NextBestLearningActionDecision: nextBestLearningActionDecisionFixture,
+  AdaptivePolicyOutcome: adaptivePolicyOutcomeFixture,
+  AppliedDecisionReceipt: appliedDecisionReceiptFixture,
+  ModelScorecardRef: modelScorecardRefFixture,
+  ModelDeploymentBinding: modelDeploymentBindingFixture,
+  TutorCapabilityPack: tutorCapabilityPackFixture,
+  ApiErrorEnvelope: apiErrorEnvelopeFixture,
+  UnavailableStateEnvelope: unavailableStateEnvelopeFixture,
+} as const;

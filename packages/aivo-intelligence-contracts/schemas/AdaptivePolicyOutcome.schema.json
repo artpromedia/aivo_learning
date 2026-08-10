@@ -1,0 +1,91 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/AdaptivePolicyOutcome.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/AdaptivePolicyOutcome",
+  "definitions": {
+    "AdaptivePolicyOutcome": {
+      "type": "object",
+      "properties": {
+        "outcomeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decisionId": {
+          "$ref": "#/definitions/AdaptivePolicyOutcome/properties/outcomeId"
+        },
+        "tenantId": {
+          "$ref": "#/definitions/AdaptivePolicyOutcome/properties/outcomeId"
+        },
+        "learnerId": {
+          "$ref": "#/definitions/AdaptivePolicyOutcome/properties/outcomeId"
+        },
+        "observedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "outcomeKind": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "partially-completed",
+            "abandoned",
+            "barrier-interrupted",
+            "declined-by-learner",
+            "superseded"
+          ]
+        },
+        "rewardSignals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "mastery-gain",
+                  "goal-progress",
+                  "retention",
+                  "productive-engagement",
+                  "learner-agency",
+                  "regulation-recovery"
+                ]
+              },
+              "value": {
+                "type": "number",
+                "minimum": -1,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AdaptivePolicyOutcome/properties/outcomeId"
+          }
+        },
+        "policyVersion": {
+          "$ref": "#/definitions/AdaptivePolicyOutcome/properties/outcomeId"
+        }
+      },
+      "required": [
+        "outcomeId",
+        "decisionId",
+        "tenantId",
+        "learnerId",
+        "observedAt",
+        "outcomeKind",
+        "rewardSignals",
+        "evidenceIds",
+        "policyVersion"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

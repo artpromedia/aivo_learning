@@ -1,0 +1,41 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/GovernedProfileRevisionRef.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/GovernedProfileRevisionRef",
+  "definitions": {
+    "GovernedProfileRevisionRef": {
+      "type": "object",
+      "properties": {
+        "learnerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "governedProfileRevisionId": {
+          "$ref": "#/definitions/GovernedProfileRevisionRef/properties/learnerId"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "pending-review",
+            "approved",
+            "active",
+            "superseded",
+            "rejected"
+          ]
+        },
+        "activatedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "learnerId",
+        "governedProfileRevisionId",
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,522 @@
+/**
+ * Zod runtime validation for every V1 contract, built from the constants in
+ * the zero-dependency modules so the two entries cannot drift.
+ *
+ * All object schemas are `.strict()`: unknown keys are rejected, which is how
+ * the contract keeps prohibited features (diagnoses, IEP status, protected
+ * traits, compliance proxies) from being smuggled into records that must
+ * never carry them.
+ */
+
+import { z } from "zod";
+
+import { CONTRACT_VERSION } from "./version.js";
+import {
+  EVIDENCE_CHANNELS,
+  GRADE_BANDS,
+  READINESS_STATES,
+  RESPONSE_MODES,
+  SUBJECT_IDS,
+  TUTOR_KEYS,
+  TUTOR_SUBJECTS,
+} from "./vocabulary.js";
+import {
+  CONTENT_SOURCE_KINDS,
+  CURRICULUM_NODE_KINDS,
+  GOVERNED_PROFILE_REVISION_STATUSES,
+} from "./refs.js";
+import {
+  ACCESS_BARRIER_KINDS,
+  ASSISTING_ACTOR_ROLES,
+  EVIDENCE_OUTCOMES,
+} from "./assessment.js";
+import {
+  GOAL_DOMAINS,
+  GOAL_MEASURE_KINDS,
+  GOAL_PROGRESS_STATUSES,
+  MASTERY_TRENDS,
+} from "./learner-state.js";
+import {
+  ACTION_KINDS,
+  HARD_CONSTRAINT_KINDS,
+  OUTCOME_KINDS,
+  REWARD_SIGNAL_KINDS,
+  SELECTION_METHODS,
+} from "./policy.js";
+import {
+  AIVO_MODEL_FAMILY,
+  DEPLOYMENT_STAGES,
+  EVALUATION_DATA_ORIGINS,
+} from "./model-plane.js";
+import { TUTOR_CAPABILITY_KINDS } from "./tutor-capability-pack.js";
+import { API_ERROR_CODES, FALLBACK_KINDS } from "./envelopes.js";
+
+/* ----------------------------- Primitives ----------------------------- */
+
+const id = z.string().min(1);
+const rfc3339 = z
+  .string()
+  .regex(
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/,
+    "must be an RFC3339 timestamp",
+  );
+const sha256Hex = z.string().regex(/^[0-9a-f]{64}$/, "must be lowercase hex SHA-256");
+const unitInterval = z.number().min(0).max(1);
+const reasonCode = z.string().min(1);
+
+export const tutorKeySchema = z.enum(TUTOR_KEYS);
+export const subjectIdSchema = z.enum(SUBJECT_IDS);
+export const gradeBandSchema = z.enum(GRADE_BANDS);
+export const responseModeSchema = z.enum(RESPONSE_MODES);
+export const evidenceChannelSchema = z.enum(EVIDENCE_CHANNELS);
+export const readinessStateSchema = z.enum(READINESS_STATES);
+
+/* ---------------------------- Version pins ---------------------------- */
+
+export const versionPinsSchema = z
+  .object({
+    brainRevisionId: id,
+    governedProfileRevisionId: id,
+    observedStateVersion: id,
+    curriculumVersion: id,
+    accessPlanVersion: id,
+    policyVersion: id,
+  })
+  .strict();
+
+export const partialVersionPinsSchema = versionPinsSchema.partial();
+
+/* -------------------------------- Refs -------------------------------- */
+
+export const governedProfileRevisionRefSchema = z
+  .object({
+    learnerId: id,
+    governedProfileRevisionId: id,
+    status: z.enum(GOVERNED_PROFILE_REVISION_STATUSES),
+    activatedAt: rfc3339.optional(),
+  })
+  .strict();
+
+export const observedStateCheckpointRefSchema = z
+  .object({
+    learnerId: id,
+    checkpointId: id,
+    observedStateVersion: id,
+    capturedAt: rfc3339,
+  })
+  .strict();
+
+export const curriculumNodeRefSchema = z
+  .object({
+    nodeId: id,
+    nodeKind: z.enum(CURRICULUM_NODE_KINDS),
+    subjectId: subjectIdSchema,
+    curriculumVersion: id,
+  })
+  .strict();
+
+export const contentArtifactRefSchema = z
+  .object({
+    artifactId: id,
+    artifactVersion: id,
+    sha256: sha256Hex,
+    sourceKind: z.enum(CONTENT_SOURCE_KINDS),
+    licenseRef: id.optional(),
+  })
+  .strict();
+
+export const capabilityReadinessSchema = z
+  .object({
+    capabilityId: id,
+    state: readinessStateSchema,
+    reasonCodes: z.array(reasonCode),
+    computedAt: rfc3339,
+  })
+  .strict();
+
+/* ----------------------------- Assessment ----------------------------- */
+
+export const assessmentItemRefSchema = z
+  .object({ bankId: id, itemId: id, itemVersion: id })
+  .strict();
+
+export const rubricDimensionScoreSchema = z
+  .object({
+    dimensionId: id,
+    level: z.number().int(),
+    scaleMin: z.number().int(),
+    scaleMax: z.number().int(),
+  })
+  .strict()
+  .refine((r) => r.scaleMin <= r.level && r.level <= r.scaleMax, {
+    message: "level must lie within [scaleMin, scaleMax]",
+  });
+
+export const irtObservationSchema = z
+  .object({
+    theta: z.number(),
+    standardError: z.number().min(0),
+    irtModel: z.string().min(1),
+  })
+  .strict();
+
+export const assistanceAttributionSchema = z
+  .object({
+    assisted: z.boolean(),
+    actorRole: z.enum(ASSISTING_ACTOR_ROLES).optional(),
+    coView: z.boolean().optional(),
+    deviceId: id.optional(),
+  })
+  .strict();
+
+export const assessmentEvidenceSchema = z
+  .object({
+    evidenceId: id,
+    tenantId: id,
+    learnerId: id,
+    subjectId: subjectIdSchema,
+    skillIds: z.array(id),
+    channel: evidenceChannelSchema,
+    responseMode: responseModeSchema,
+    capturedAt: rfc3339,
+    sessionId: id.optional(),
+    itemRef: assessmentItemRefSchema.optional(),
+    outcome: z.enum(EVIDENCE_OUTCOMES),
+    rawScore: unitInterval.optional(),
+    rubricScores: z.array(rubricDimensionScoreSchema).optional(),
+    irt: irtObservationSchema.optional(),
+    scoringEligible: z.boolean(),
+    accessBarrierEventIds: z.array(id),
+    attribution: assistanceAttributionSchema,
+    pins: partialVersionPinsSchema,
+  })
+  .strict()
+  /* A barrier can never be an incorrect answer: barrier ⇒ excluded. */
+  .refine((e) => e.accessBarrierEventIds.length === 0 || !e.scoringEligible, {
+    message: "evidence with access barriers must have scoringEligible=false",
+  })
+  /* Scored items come only from immutable reviewed banks. */
+  .refine((e) => e.outcome === "not-scored" || !e.scoringEligible || e.itemRef !== undefined, {
+    message: "scoring-eligible scored evidence must pin a reviewed bank item",
+  })
+  /* Channel and attribution must agree end to end. */
+  .refine((e) => (e.channel === "supported") === e.attribution.assisted, {
+    message: "attribution.assisted must be true iff channel is supported",
+  });
+
+export const accessBarrierEventSchema = z
+  .object({
+    eventId: id,
+    tenantId: id,
+    learnerId: id,
+    sessionId: id.optional(),
+    occurredAt: rfc3339,
+    barrierKind: z.enum(ACCESS_BARRIER_KINDS),
+    responseMode: responseModeSchema.optional(),
+    excludedEvidenceIds: z.array(id),
+    note: z.string().optional(),
+  })
+  .strict();
+
+/* ---------------------------- Learner state ---------------------------- */
+
+const channelEvidenceSummarySchema = z
+  .object({
+    evidenceCount: z.number().int().min(0),
+    lastEvidenceAt: rfc3339.optional(),
+  })
+  .strict();
+
+export const learnerSkillStateSchema = z
+  .object({
+    tenantId: id,
+    learnerId: id,
+    subjectId: subjectIdSchema,
+    skillId: id,
+    curriculumVersion: id,
+    mastery: unitInterval,
+    uncertainty: unitInterval,
+    trend: z.enum(MASTERY_TRENDS),
+    decayApplied: z.boolean(),
+    independent: channelEvidenceSummarySchema,
+    supported: channelEvidenceSummarySchema,
+    estimatorModelId: id,
+    estimatorModelVersion: id,
+    observedStateVersion: id,
+    computedAt: rfc3339,
+  })
+  .strict();
+
+const goalMeasurementSchema = z
+  .object({
+    kind: z.enum(GOAL_MEASURE_KINDS),
+    value: z.number(),
+    unit: z.string().min(1),
+  })
+  .strict();
+
+export const learnerGoalProgressStateSchema = z
+  .object({
+    tenantId: id,
+    learnerId: id,
+    goalId: id,
+    domain: z.enum(GOAL_DOMAINS),
+    current: goalMeasurementSchema,
+    baseline: goalMeasurementSchema.optional(),
+    target: goalMeasurementSchema.optional(),
+    status: z.enum(GOAL_PROGRESS_STATUSES),
+    evidenceChannel: evidenceChannelSchema,
+    observedStateVersion: id,
+    computedAt: rfc3339,
+  })
+  .strict();
+
+/* ------------------------------- Policy -------------------------------- */
+
+export const hardConstraintResultSchema = z
+  .object({
+    constraintId: id,
+    kind: z.enum(HARD_CONSTRAINT_KINDS),
+    passed: z.boolean(),
+    reasonCode: reasonCode.optional(),
+  })
+  .strict();
+
+export const actionCandidateSchema = z
+  .object({
+    candidateId: id,
+    actionKind: z.enum(ACTION_KINDS),
+    tutorKey: tutorKeySchema,
+    subjectId: subjectIdSchema,
+    curriculumNodeRef: curriculumNodeRefSchema.optional(),
+    contentArtifactRef: contentArtifactRefSchema.optional(),
+    hardConstraintResults: z.array(hardConstraintResultSchema),
+    eligible: z.boolean(),
+    score: z.number().optional(),
+    scoreComponents: z.record(z.string(), z.number()).optional(),
+  })
+  .strict()
+  /* Required accommodations are hard constraints: failing any ⇒ ineligible. */
+  .refine(
+    (c) => c.eligible === c.hardConstraintResults.every((r) => r.passed),
+    { message: "eligible must be true iff every hard constraint passed" },
+  )
+  /* The tutor must actually own the subject. */
+  .refine((c) => (TUTOR_SUBJECTS[c.tutorKey] as readonly string[]).includes(c.subjectId), {
+    message: "subjectId must belong to tutorKey per the canonical mapping",
+  });
+
+export const nextBestLearningActionDecisionSchema = z
+  .object({
+    decisionId: id,
+    tenantId: id,
+    learnerId: id,
+    sessionId: id.optional(),
+    decidedAt: rfc3339,
+    candidates: z.array(actionCandidateSchema).min(1),
+    selectedCandidateId: id,
+    selectionMethod: z.enum(SELECTION_METHODS),
+    propensity: unitInterval.optional(),
+    reasonCodes: z.array(reasonCode),
+    pins: versionPinsSchema,
+  })
+  .strict()
+  .refine(
+    (d) => {
+      const selected = d.candidates.find((c) => c.candidateId === d.selectedCandidateId);
+      return selected !== undefined && selected.eligible;
+    },
+    { message: "selectedCandidateId must identify an eligible member of candidates" },
+  )
+  /* Off-policy soundness: an active learned ranker must record propensity. */
+  .refine(
+    (d) => d.selectionMethod !== "learned-ranker-active" || d.propensity !== undefined,
+    { message: "learned-ranker-active decisions must record propensity" },
+  );
+
+export const rewardSignalSchema = z
+  .object({
+    kind: z.enum(REWARD_SIGNAL_KINDS),
+    value: z.number().min(-1).max(1),
+  })
+  .strict();
+
+export const adaptivePolicyOutcomeSchema = z
+  .object({
+    outcomeId: id,
+    decisionId: id,
+    tenantId: id,
+    learnerId: id,
+    observedAt: rfc3339,
+    outcomeKind: z.enum(OUTCOME_KINDS),
+    rewardSignals: z.array(rewardSignalSchema),
+    evidenceIds: z.array(id),
+    policyVersion: id,
+  })
+  .strict();
+
+export const durableStateRefSchema = z
+  .object({ store: id, key: id, version: id })
+  .strict();
+
+export const appliedDecisionReceiptSchema = z
+  .object({
+    receiptId: id,
+    decisionId: id,
+    tenantId: id,
+    appliedBy: id,
+    appliedAt: rfc3339,
+    durableState: durableStateRefSchema,
+    confirmed: z.literal(true),
+  })
+  .strict();
+
+/* ----------------------------- Model plane ----------------------------- */
+
+export const modelScorecardRefSchema = z
+  .object({
+    scorecardId: id,
+    modelId: z.enum(AIVO_MODEL_FAMILY),
+    modelVersion: id,
+    evaluatedAt: rfc3339,
+    dataOrigin: z.enum(EVALUATION_DATA_ORIGINS),
+    datasetManifestIds: z.array(id).min(1),
+  })
+  .strict();
+
+export const modelDeploymentBindingSchema = z
+  .object({
+    deploymentId: id,
+    modelId: z.enum(AIVO_MODEL_FAMILY),
+    modelVersion: id,
+    artifactDigest: z.string().regex(/^sha256:[0-9a-f]{64}$/, "must be a sha256:… digest"),
+    stage: z.enum(DEPLOYMENT_STAGES),
+    scorecard: modelScorecardRefSchema,
+    gatewayRoute: z.string().min(1),
+    activatedAt: rfc3339,
+    rollbackDeploymentId: id.optional(),
+  })
+  .strict()
+  /* The scorecard must describe the model it justifies. */
+  .refine((b) => b.scorecard.modelId === b.modelId && b.scorecard.modelVersion === b.modelVersion, {
+    message: "scorecard must reference the same modelId and modelVersion",
+  })
+  /* Synthetic data proves engineering behavior only (invariant 19). */
+  .refine(
+    (b) =>
+      !["canary", "production"].includes(b.stage) || b.scorecard.dataOrigin === "real",
+    { message: "canary/production bindings require a real-data scorecard" },
+  )
+  /* A deployment that cannot be rolled back may not carry traffic. */
+  .refine(
+    (b) =>
+      !["canary", "production"].includes(b.stage) || b.rollbackDeploymentId !== undefined,
+    { message: "canary/production bindings must name a rollback deployment" },
+  );
+
+/* ------------------------- Tutor capability pack ----------------------- */
+
+export const tutorCapabilitySchema = z
+  .object({
+    capabilityId: id,
+    kind: z.enum(TUTOR_CAPABILITY_KINDS),
+    subjectId: subjectIdSchema,
+    gradeBands: z.array(gradeBandSchema).min(1),
+    supportedResponseModes: z.array(responseModeSchema).min(1),
+    locales: z.array(z.string().min(2)),
+    readiness: capabilityReadinessSchema,
+  })
+  .strict();
+
+export const tutorCapabilityPackSchema = z
+  .object({
+    tutorKey: tutorKeySchema,
+    subjects: z.array(subjectIdSchema).min(1),
+    packVersion: id,
+    contractVersion: z.literal(CONTRACT_VERSION),
+    capabilities: z.array(tutorCapabilitySchema),
+    publishedAt: rfc3339,
+  })
+  .strict()
+  /* The pack's subjects must be exactly the canonical mapping. */
+  .refine(
+    (p) => {
+      const canonical = TUTOR_SUBJECTS[p.tutorKey];
+      return (
+        p.subjects.length === canonical.length &&
+        canonical.every((s) => p.subjects.includes(s))
+      );
+    },
+    { message: "subjects must equal the canonical TUTOR_SUBJECTS mapping" },
+  )
+  /* Every capability's subject must belong to this tutor. */
+  .refine((p) => p.capabilities.every((c) => p.subjects.includes(c.subjectId)), {
+    message: "every capability subject must belong to the pack's tutor",
+  });
+
+/* ------------------------------ Envelopes ------------------------------ */
+
+export const apiErrorEnvelopeSchema = z
+  .object({
+    error: z
+      .object({
+        code: z.enum(API_ERROR_CODES),
+        message: z.string().min(1),
+        correlationId: id.optional(),
+        retryable: z.boolean(),
+        details: z.record(z.string(), z.unknown()).optional(),
+      })
+      .strict(),
+  })
+  .strict();
+
+const nonReadyStates = READINESS_STATES.filter((s) => s !== "ready") as [
+  Exclude<(typeof READINESS_STATES)[number], "ready">,
+  ...Exclude<(typeof READINESS_STATES)[number], "ready">[],
+];
+
+export const unavailableStateEnvelopeSchema = z
+  .object({
+    unavailable: z
+      .object({
+        state: z.enum(nonReadyStates),
+        capabilityId: id,
+        reasonCodes: z.array(reasonCode).min(1),
+        since: rfc3339.optional(),
+        retryAfterSeconds: z.number().int().min(0).optional(),
+        fallback: z.enum(FALLBACK_KINDS),
+      })
+      .strict(),
+  })
+  .strict();
+
+/* ------------------------------ Registry ------------------------------- */
+
+/**
+ * Every exported contract schema keyed by its JSON-Schema artifact name.
+ * The generator script and the compatibility tests both iterate this map, so
+ * adding a contract here is what publishes it.
+ */
+export const CONTRACT_SCHEMAS = {
+  VersionPins: versionPinsSchema,
+  GovernedProfileRevisionRef: governedProfileRevisionRefSchema,
+  ObservedStateCheckpointRef: observedStateCheckpointRefSchema,
+  CurriculumNodeRef: curriculumNodeRefSchema,
+  ContentArtifactRef: contentArtifactRefSchema,
+  CapabilityReadiness: capabilityReadinessSchema,
+  AssessmentEvidence: assessmentEvidenceSchema,
+  AccessBarrierEvent: accessBarrierEventSchema,
+  LearnerSkillState: learnerSkillStateSchema,
+  LearnerGoalProgressState: learnerGoalProgressStateSchema,
+  ActionCandidate: actionCandidateSchema,
+  NextBestLearningActionDecision: nextBestLearningActionDecisionSchema,
+  AdaptivePolicyOutcome: adaptivePolicyOutcomeSchema,
+  AppliedDecisionReceipt: appliedDecisionReceiptSchema,
+  ModelScorecardRef: modelScorecardRefSchema,
+  ModelDeploymentBinding: modelDeploymentBindingSchema,
+  TutorCapabilityPack: tutorCapabilityPackSchema,
+  ApiErrorEnvelope: apiErrorEnvelopeSchema,
+  UnavailableStateEnvelope: unavailableStateEnvelopeSchema,
+} as const;
+
+export type ContractName = keyof typeof CONTRACT_SCHEMAS;

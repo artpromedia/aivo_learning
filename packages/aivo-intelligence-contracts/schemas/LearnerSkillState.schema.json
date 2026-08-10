@@ -1,0 +1,117 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/LearnerSkillState.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/LearnerSkillState",
+  "definitions": {
+    "LearnerSkillState": {
+      "type": "object",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "learnerId": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "subjectId": {
+          "type": "string",
+          "enum": [
+            "math",
+            "reading",
+            "writing",
+            "science",
+            "social-studies",
+            "coding",
+            "speech",
+            "social",
+            "geography",
+            "music",
+            "physical-education",
+            "world-languages",
+            "engineering",
+            "executive-function",
+            "life",
+            "art"
+          ]
+        },
+        "skillId": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "curriculumVersion": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "mastery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "uncertainty": {
+          "$ref": "#/definitions/LearnerSkillState/properties/mastery"
+        },
+        "trend": {
+          "type": "string",
+          "enum": [
+            "improving",
+            "stable",
+            "declining",
+            "unknown"
+          ]
+        },
+        "decayApplied": {
+          "type": "boolean"
+        },
+        "independent": {
+          "type": "object",
+          "properties": {
+            "evidenceCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "lastEvidenceAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+            }
+          },
+          "required": [
+            "evidenceCount"
+          ],
+          "additionalProperties": false
+        },
+        "supported": {
+          "$ref": "#/definitions/LearnerSkillState/properties/independent"
+        },
+        "estimatorModelId": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "estimatorModelVersion": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "observedStateVersion": {
+          "$ref": "#/definitions/LearnerSkillState/properties/tenantId"
+        },
+        "computedAt": {
+          "$ref": "#/definitions/LearnerSkillState/properties/independent/properties/lastEvidenceAt"
+        }
+      },
+      "required": [
+        "tenantId",
+        "learnerId",
+        "subjectId",
+        "skillId",
+        "curriculumVersion",
+        "mastery",
+        "uncertainty",
+        "trend",
+        "decayApplied",
+        "independent",
+        "supported",
+        "estimatorModelId",
+        "estimatorModelVersion",
+        "observedStateVersion",
+        "computedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

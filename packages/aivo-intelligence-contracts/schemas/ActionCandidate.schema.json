@@ -1,0 +1,202 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.0.0/ActionCandidate.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/ActionCandidate",
+  "definitions": {
+    "ActionCandidate": {
+      "type": "object",
+      "properties": {
+        "candidateId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actionKind": {
+          "type": "string",
+          "enum": [
+            "lesson",
+            "activity",
+            "assessment-probe",
+            "review",
+            "break",
+            "regulation-support",
+            "choice-menu",
+            "homework-step"
+          ]
+        },
+        "tutorKey": {
+          "type": "string",
+          "enum": [
+            "nova",
+            "sage",
+            "spark",
+            "chrono",
+            "pixel",
+            "echo",
+            "harmony",
+            "atlas",
+            "cadence",
+            "vigor",
+            "lingua",
+            "forge",
+            "compass",
+            "muse"
+          ]
+        },
+        "subjectId": {
+          "type": "string",
+          "enum": [
+            "math",
+            "reading",
+            "writing",
+            "science",
+            "social-studies",
+            "coding",
+            "speech",
+            "social",
+            "geography",
+            "music",
+            "physical-education",
+            "world-languages",
+            "engineering",
+            "executive-function",
+            "life",
+            "art"
+          ]
+        },
+        "curriculumNodeRef": {
+          "type": "object",
+          "properties": {
+            "nodeId": {
+              "$ref": "#/definitions/ActionCandidate/properties/candidateId"
+            },
+            "nodeKind": {
+              "type": "string",
+              "enum": [
+                "jurisdiction",
+                "framework",
+                "course",
+                "unit",
+                "standard",
+                "objective",
+                "skill",
+                "subskill",
+                "misconception",
+                "assessment-item",
+                "lesson",
+                "activity",
+                "rubric",
+                "goal"
+              ]
+            },
+            "subjectId": {
+              "$ref": "#/definitions/ActionCandidate/properties/subjectId"
+            },
+            "curriculumVersion": {
+              "$ref": "#/definitions/ActionCandidate/properties/candidateId"
+            }
+          },
+          "required": [
+            "nodeId",
+            "nodeKind",
+            "subjectId",
+            "curriculumVersion"
+          ],
+          "additionalProperties": false
+        },
+        "contentArtifactRef": {
+          "type": "object",
+          "properties": {
+            "artifactId": {
+              "$ref": "#/definitions/ActionCandidate/properties/candidateId"
+            },
+            "artifactVersion": {
+              "$ref": "#/definitions/ActionCandidate/properties/candidateId"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "sourceKind": {
+              "type": "string",
+              "enum": [
+                "authored",
+                "generated",
+                "district-ingested",
+                "publisher-licensed",
+                "teacher-submitted"
+              ]
+            },
+            "licenseRef": {
+              "$ref": "#/definitions/ActionCandidate/properties/candidateId"
+            }
+          },
+          "required": [
+            "artifactId",
+            "artifactVersion",
+            "sha256",
+            "sourceKind"
+          ],
+          "additionalProperties": false
+        },
+        "hardConstraintResults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "constraintId": {
+                "$ref": "#/definitions/ActionCandidate/properties/candidateId"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "prerequisite",
+                  "access-plan",
+                  "entitlement",
+                  "content-approval",
+                  "session-limit",
+                  "learner-regulation",
+                  "tenant-policy"
+                ]
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "reasonCode": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "constraintId",
+              "kind",
+              "passed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": "number"
+        },
+        "scoreComponents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "candidateId",
+        "actionKind",
+        "tutorKey",
+        "subjectId",
+        "hardConstraintResults",
+        "eligible"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

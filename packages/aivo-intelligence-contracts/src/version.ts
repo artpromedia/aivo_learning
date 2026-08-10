@@ -1,0 +1,23 @@
+/**
+ * Contract-freeze identity for the AIVO Adaptive Intelligence Engine V1
+ * machine contracts.
+ *
+ * Freeze rules (docs/aivo-intelligence-engine/parallel/CONTRACT_FREEZE_V1.md):
+ * - After V1 is frozen, the core lane may make additive V1.x changes only.
+ * - Breaking changes require V2 contracts plus compatibility adapters.
+ * - The product lane must not edit this package directly; contract needs are
+ *   recorded in docs/aivo-intelligence-engine/parallel/codex-to-claude-api-needs.md.
+ *
+ * Semantics are frozen, not implementation details: field names, enum
+ * vocabularies, id formats, and validation bounds are the contract; internal
+ * service storage may differ as long as the wire shape validates.
+ */
+
+/** Semantic version of the frozen contract set. Additive changes bump minor. */
+export const CONTRACT_VERSION = "1.0.0" as const;
+
+/** Stable identifier used in manifests, receipts, and event envelopes. */
+export const CONTRACT_ID = "aivo-intelligence-contracts" as const;
+
+/** Major version — consumers pin on this for compatibility routing. */
+export const CONTRACT_MAJOR = 1 as const;
