@@ -164,3 +164,49 @@ commits together. Changes:
   surface displaying θ or a placement derived from a calibrated bank
   should expect slightly lower values for low-ability learners — that is
   the correction, not a regression. Uncalibrated banks are unchanged.
+
+## Wave: international routability + training pipelines (GL-A4-3, GL-A8-7)
+
+- **International curriculum now actually resolves** (GL-A4-3). The
+  frameworks registry declared a `grade_band_scheme` for 19 countries but
+  the platform could parse only the US one, and band filtering was an
+  exact match on the jurisdiction-native label. The 18 seeded GB/AE/NG
+  skills — spelled `Year-1`, `Grade-1`, `Primary-3` — were compiled into
+  the served snapshot and dropped by every band-scoped query. They now
+  resolve. **If a product surface previously showed international
+  districts as empty at a given grade, it will now return content**; that
+  is the fix, not a regression.
+- **`@aivo/scoring` exports a grade-scheme registry**: `GRADE_SCHEMES`,
+  `resolveSchemeGradeBand`, `bandsForSchemeLabel`, `describeSchemeMapping`.
+  Use it wherever a jurisdiction-native band label has to be interpreted.
+  Two things to know before you do:
+  - the equivalences are **age-anchored**, not a content alignment.
+    England's `Year 1` and Australia's `Year 1` resolve one rung apart,
+    which is why this is a per-scheme table and not a smarter regex. Do
+    not present a mapping as an official standards alignment.
+  - resolution reports three outcomes, not two: `resolved`,
+    `scheme-not-mapped` (the country has a framework, nobody authored its
+    band table — 7 of them, listed in `UNMAPPED_SCHEME_CODES`) and
+    `label-not-recognized` (a data error). Surface the middle one as
+    "not supported yet" rather than "no such grade".
+- **`GET /api/curriculum/jurisdictions/resolve` gained `gradeBands[]`** —
+  each entry is `{label, normalizedBands, entryAge, exitAge}` in ladder
+  order, so a picker can be built from the API instead of a hardcoded
+  list. `gradeBandsUnavailableReason` is set instead when the jurisdiction's
+  scheme has no authored table. Purely additive.
+- **Authoring international curriculum is a product-lane task.** The
+  source catalogues live in `packages/content-pack/data/<jurisdiction>/`,
+  which is Codex-owned, so the core lane did not add seeds. Volume is
+  still 18 skills across 3 countries. Two things to know when authoring:
+  the snapshot compiler is now **fail-closed** — a band label the scheme
+  table does not recognize is a BUILD ERROR, not a silently-unroutable
+  row — and adding a new country needs its scheme authored in
+  `packages/scoring/src/grade-scheme.ts` first.
+- **No model has been trained** (GL-A8-7). The Track A/B training
+  pipelines now exist as real, tested code under `ml/`, but there is no
+  licensed corpus, no trained tokenizer and no artifact. Nothing in the
+  product lane changes: `model-serving-svc` still serves nothing from the
+  AIVO family, and ai-svc still routes to the hosted cascade because the
+  self-hosted allowlist is empty. Any roadmap item that assumed
+  "self-hosted models land soon" should read `ml/README.md` first — its
+  status table is the honest picture.

@@ -1,6 +1,6 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "6898a739",
+  "candidateSha": "39a29061",
   "contractVersion": "1.1.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
@@ -35,7 +35,9 @@
     "events:x2 runtime adoption — homework-svc payload TYPE + subject from @aivo/events (was a hand-mirrored copy with no dependency); recommendation-svc drain uses subjectFor",
     "learning:a7 shadow-first ranker harness (ranks the same candidates, serves NOTHING, abstains without signal, heuristic prior explicitly not a trained model)",
     "ai-svc:a8 self-hosted-first routing switch (allowlisted models served from model-serving-svc, every fallback counted with the gateway's own reason)",
-    "assessment:a5 3-PL guessing parameter finally used end to end (irt_c was stored and dropped; theta no longer credits a lucky guess as ability)"
+    "assessment:a5 3-PL guessing parameter finally used end to end (irt_c was stored and dropped; theta no longer credits a lucky guess as ability)",
+    "GL-A4-3 international routability: @aivo/scoring grade-scheme registry (12 jurisdiction band schemes, age-anchored, 7 declared-but-unmapped named explicitly); build_snapshot compiles a fail-closed normalizedGradeBands projection per skill/pack; curriculum-svc matches native label OR AIVO band OR spelling variant, spans match every band they cover; jurisdictions API publishes each scheme's band vocabulary with its age anchors",
+    "GL-A8-7 training pipelines: new ml/ package (aivo-ml) — licensed corpus manifest, MinHash/LSH dedup, n-gram contamination controls, byte-level BPE tokenizer, architecture configs, torchrun/DDP pretraining with checkpoint recovery, KL distillation, and HMAC-signed training receipts with a fail-closed promotion gate. NO MODEL TRAINED — pipeline only"
   ],
   "changedPaths": [
     "packages/aivo-intelligence-contracts/**",
@@ -55,7 +57,9 @@
     "services/research-svc/** (pseudonymized export)",
     "services/model-serving-svc/** (new service)",
     ".github/workflows/ci.yml (python matrix + model-serving-svc)",
-    "docs/aivo-intelligence-engine/**"
+    "docs/aivo-intelligence-engine/**",
+    "packages/scoring/**",
+    "ml/**"
   ],
   "migrations": [
     "0197_adaptive_next_action_decisions (additive; reviewed down)",
@@ -81,7 +85,8 @@
     "data-governance-svc consent API accepts optional purpose/effectiveFrom/effectiveUntil (400 on unknown purpose); current() enforces expiry in addition to revocation",
     "research-svc GET /api/research/export/anonymized: participantId is now a keyed tenant-scoped pseudonym p<v>_<hex16> (was positional P####); district-admin exports are tenant-scoped; 503 unavailable envelope when the pseudonym keyring is unconfigured",
     "model-serving-svc (new): GET/POST /internal/deployments, POST /v1/{model_id}/invoke (serves only from the active binding; kill switch)",
-    "learning-svc lesson completion emits adaptive_policy_outcomes rows linked to the applied decision"
+    "learning-svc lesson completion emits adaptive_policy_outcomes rows linked to the applied decision",
+    "GET /api/curriculum/jurisdictions/resolve now returns gradeBands[] (native label, normalizedBands, entryAge, exitAge) or gradeBandsUnavailableReason when a declared scheme has no authored table — additive"
   ],
   "tests": [
     "packages/aivo-intelligence-contracts: 88 vitest + schemas:check green",
@@ -94,13 +99,18 @@
     "services/research-svc: 10/10 green incl. 4 DB-backed pseudonym-export tests",
     "services/model-serving-svc: 18 pytest + ruff + mypy green",
     "packages/db: db:check:down green",
-    "services/ai-svc: 744 + ruff + mypy (2 skips are fail-closed model-key evals); budget/receipt DB suites run in billing-integration CI"
+    "services/ai-svc: 744 + ruff + mypy (2 skips are fail-closed model-key evals); budget/receipt DB suites run in billing-integration CI",
+    "packages/scoring: 49 vitest (20 new grade-scheme) + schemes:check drift gate",
+    "services/curriculum-svc: 178 pytest (24 new grade-scheme, incl. fail-closed compiler gate)",
+    "ml: 119 pytest (corpus/tokenizer/receipts run without torch; training on tiny CPU models), ruff + mypy clean"
   ],
   "knownIntegrationNeeds": [
     "Codex lane must cherry-pick the contract bootstrap + 1.1.0 commits before contract-dependent work",
     "apps/web: retire web-local Brain writes + approvalSync (GL-A1-5); per-student LoRA vs invariant 14 (GL-A8-3); web EVENTS registry copy should re-export @aivo/events (GL-X-1 web side) — all recorded in claude-to-codex-impact.md",
     "platform-admin/researcher surfaces consuming the anonymized export must expect p<v>_<hex16> participant ids and handle the 503 unavailable envelope",
-    "production must configure AIVO_PSEUDONYM_KEY_V1 (secret) before the research export is served"
+    "production must configure AIVO_PSEUDONYM_KEY_V1 (secret) before the research export is served",
+    "International curriculum VOLUME is still 18 skills across GB/AE/NG; source catalogues live in packages/content-pack/data/** (Codex-owned), so seed authoring is a product-lane task — the platform now routes whatever is authored",
+    "ml/ promotion gate (evaluate_promotion) is not wired into model-serving-svc registration; existing bindings carry no training receipts, so that rollout needs a decision on how to treat them"
   ],
-  "releaseRecommendation": "HOLD — every gap-ledger row that code can close is closed (57 of 59). Remaining: GL-A4-3 (grades 9-12 skill CONTENT authoring) and GL-A8-7 (Track A/B training pipelines) — a content program and an ML-infrastructure program, neither closable by contract/service code. Partial remainders recorded in their rows: A5-3 full MLE/EAP estimation, A5-4 adult instrument authoring, A7-5 training the shadow ranker on accumulated outcomes, A8-2 the exit itself (blocked on A8-7), A4-4 serving course/unit/standard/objective from the alignment tables. Handoffs A1-5/A8-3 stay Codex-lane."
+  "releaseRecommendation": "HOLD — every gap-ledger row is now closed (60 closed, 2 Codex-lane handoffs: GL-A1-5, GL-A8-3). HOLD is NOT a code-completeness statement; it reflects remainders explicitly recorded in closed rows, and one of them is large. GL-A8-7 closed the training PIPELINES (corpus/dedup/contamination/tokenizer/configs/distributed pretraining/distillation, 119 tests) but NO MODEL HAS BEEN TRAINED — no licensed corpus, no trained tokenizer, nothing servable — so the hosted-provider exit (GL-A8-2) stays blocked and charter invariant 13 is unmet in production. GL-A4-3 closed international ROUTABILITY (the 18 seeded international skills were served-and-unreachable; they now resolve) but not international VOLUME, whose source catalogues are Codex-owned. Other recorded remainders: A5-3 full MLE/EAP estimation, A5-4 adult instrument authoring, A7-5 training the shadow ranker on the outcomes now accumulating, A4-4 serving course/unit/standard/objective from the alignment tables, ml/ promotion gate not yet wired into model-serving registration, no quantization, no preference post-training."
 }
