@@ -1,6 +1,6 @@
 {
   "baseSha": "11b3d51327b69b6fe4c3c1f0c952a90ff97e8278",
-  "candidateSha": "87da257c",
+  "candidateSha": "451141cc",
   "contractVersion": "1.0.0",
   "completedCapabilities": [
     "audit:current-state-matrix-and-gap-ledger (10 subsystem audits at base)",
@@ -8,7 +8,8 @@
     "contract-bootstrap:grounding-amendment (pins/trends/statuses/subject-aliases match persisted reality)",
     "brain-svc:next-action-teach-gate (adaptation only from approved|amended revisions)",
     "learning-svc:a7-decision-persistence (adaptive_next_action_decisions + receipts + first contracts consumer)",
-    "learning-svc:a2-explainer-event-atomicity (single transaction, checked CAS, honest duplicates)"
+    "learning-svc:a2-explainer-event-atomicity (single transaction, checked CAS, honest duplicates)",
+    "brain-svc:llm-gateway-hardening (upstream timeout + MODEL_PRIORITY parity gate with ai-svc)"
   ],
   "changedPaths": [
     "packages/aivo-intelligence-contracts/**",

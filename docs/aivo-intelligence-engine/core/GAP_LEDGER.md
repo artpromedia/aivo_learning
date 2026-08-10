@@ -105,7 +105,7 @@ missing by older documents).
 | id | Verified gap | Status |
 |---|---|---|
 | GL-A8-1 | No model gateway service (model-serving-svc absent); nothing serves any AIVO_MODEL_FAMILY id | open |
-| GL-A8-2 | Hosted-provider-only routing (LiteLLM) — charter invariant 13 unmet; MODEL_PRIORITY duplicated verbatim in ai-svc and brain-svc; brain-svc copy lacks timeout/breaker/budget | open |
+| GL-A8-2 | Hosted-provider-only routing (LiteLLM) — charter invariant 13 unmet. Gateway divergence partially closed@451141cc (brain-svc upstream timeout + AST parity gate on MODEL_PRIORITY); circuit-breaker/budget alignment and the hosted-provider exit itself remain | open (partial) |
 | GL-A8-3 | Per-student LoRA serving in apps/web conflicts with invariant 14 (personalization ≠ per-student weights) | handoff (product-lane decision; core gateway will not serve per-student adapters) |
 | GL-A8-4 | Egress network policy does not model LLM-provider hosts at all (no allowlist, no egress proxy, no per-tenant policy); no-egress enforcement unbuilt | open |
 | GL-A8-5 | No deployment stages (offline→shadow→staging→canary→production), no rollback bindings, no dataset-manifest concept, no dataOrigin on any eval (invariant 19 has no runtime carrier) | open |
