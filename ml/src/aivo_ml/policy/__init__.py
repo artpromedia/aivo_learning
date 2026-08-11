@@ -8,6 +8,12 @@ from aivo_ml.policy.dataset import (
     temporal_split,
     validate_event,
 )
+from aivo_ml.policy.promotion import (
+    PromotionThresholds,
+    RankerPromotionScorecard,
+    dataset_digest,
+    evaluate_promotion,
+)
 from aivo_ml.policy.ranker import (
     RankerTrainingConfig,
     TrainedPolicyRanker,
@@ -18,8 +24,12 @@ __all__ = [
     "ALLOWED_FEATURES",
     "PolicyCandidate",
     "PolicyEvent",
+    "PromotionThresholds",
+    "RankerPromotionScorecard",
     "RankerTrainingConfig",
     "TrainedPolicyRanker",
+    "dataset_digest",
+    "evaluate_promotion",
     "load_policy_events",
     "temporal_split",
     "train_policy_ranker",

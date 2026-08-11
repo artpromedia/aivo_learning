@@ -81,6 +81,7 @@ import {
   type BaselineAccessContext,
 } from "../services/baseline-access-context.js";
 import { parseGrade } from "../services/baseline-bank-readiness.js";
+import { adultCapabilityReport, isAdultGradeBand } from "../services/adult-capability.js";
 
 /** Versioned identifier for the baseline placement rule, recorded in provenance. */
 const BASELINE_RULE_VERSION = "adaptive-baseline-1.0.0";
@@ -474,6 +475,37 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         gradeBand: learner.gradeLevel ?? body.gradeBand ?? null,
         countPerSubject: 6,
       };
+      // ADULT / POST-SECONDARY CAPABILITY GATE (GL-A5-4 remainder). An adult
+      // grade band used to fall through parseGrade() as "unknown grade" and
+      // take the WHOLE child K-12 bank — a child instrument silently served
+      // as an adult measurement. Adult support is now an explicit capability
+      // state derived from the live bank (adult-authored items in
+      // frozen+approved versions, same floors as K-12); until qualified
+      // adult instrument content exists the honest answer is a typed refusal
+      // carrying the capability report, never a mis-labelled run.
+      if (isAdultGradeBand(bankParams.gradeBand)) {
+        const capability = await adultCapabilityReport(db);
+        if (!capability.supported) {
+          req.log?.warn?.(
+            { reason: capability.reason, grade_band: bankParams.gradeBand },
+            "baseline_adult_unsupported",
+          );
+          await emitAssessmentAudit({
+            db,
+            request: req,
+            eventType: "BASELINE_START_BLOCKED",
+            tenantId: learner.tenantId ?? null,
+            learnerId: learner.id,
+            resourceType: "adult_capability",
+            details: { reason: capability.reason, stage: capability.stage },
+          });
+          return reply.status(409).send({
+            error: "adult_baseline_unsupported",
+            code: "adult_baseline_unsupported",
+            capability,
+          });
+        }
+      }
       // A bank that cannot measure this learner's grade band is an explicit,
       // operator-actionable UNAVAILABLE state — never a silently mis-levelled
       // run. 503 (not 500): the deployment is misconfigured, not broken, and
@@ -1704,6 +1736,27 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       });
       if (!row) return reply.status(404).send({ error: "No adaptive profile yet" });
       return reply.send({ profile: row });
+    },
+  );
+
+  // Adult / post-secondary capability state (GL-A5-4 remainder). The honest,
+  // queryable answer to "can AIVO baseline an adult learner?" — derived from
+  // the live bank (adult-authored items in frozen+approved versions, same
+  // floors as K-12), never a hardcoded claim. Product surfaces render THIS
+  // instead of implying support, and the report names exactly what a
+  // qualified adult instrument must satisfy.
+  app.get(
+    "/api/baseline/capability/adult",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+      },
+      preHandler: authenticate,
+    },
+    async (_req, reply) => {
+      const db = (app as any).db;
+      return reply.send(await adultCapabilityReport(db));
     },
   );
 }
