@@ -295,6 +295,91 @@ jobs:
       source-path: services/${{ matrix.service }}
       extra-requirements: ${{ matrix.extra-requirements || '' }}
 
+  # The aivo-ml package (ml/) — the model program's training pipeline,
+  # corpus/receipt/eval gates, campaign runner, export bundles and runtime.
+  # Lives outside services/*, so it gets its own reusable-workflow call
+  # (the completeness guard below scans services/* only). requirements.txt
+  # pins the torch CPU wheel index (house DKT precedent), so this installs
+  # CPU torch and the FULL suite runs — including the training-loop tests.
+  ml-validate:
+    uses: ./.github/workflows/reusable-python-validate.yml
+    with:
+      service: ml
+      source-path: ml
+
+  # Model Training Operationalization — the DB-backed governance suites and
+  # the reproducible end-to-end pipeline proof: approved manifest → runner
+  # training over HTTP → signed receipt verified by the service →
+  # receipt-gated ladder registration → real eval suite → gateway invoke →
+  # ai-svc self-hosted routing → version-attributed response. These suites
+  # import-skip in the infra-free python-validate matrix; this job provides
+  # the real migrated Postgres they need. BLOCKING.
+  model-program-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/aivo_ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate schema (0214/0215 ride the chain)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            services/model-serving-svc/requirements.txt
+            ml/requirements.txt
+
+      - name: Install model-serving + aivo-ml (CPU torch for the E2E)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/model-serving-svc/requirements.txt \
+                      -r services/model-serving-svc/requirements-dev.txt
+          # Separate invocation on purpose: ml/requirements.txt pins the
+          # torch CPU wheel index, which is file-global per invocation.
+          pip install -r ml/requirements.txt
+
+      - name: Model-program governance + receipt gate + E2E (real migrated schema)
+        run: |
+          ( cd services/model-serving-svc && python -m pytest -q \
+              tests/test_model_program_api.py \
+              tests/test_receipt_gate.py \
+              tests/test_gateway.py \
+              tests/test_readiness.py \
+              tests/test_e2e_model_program.py )
+
   # Fail-closed completeness guard for the matrix above: EVERY services/* that
   # ships a pyproject.toml must be in the python-validate matrix (and the
   # matrix must not name ghosts). Without this, adding a new Python service

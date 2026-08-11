@@ -1,4 +1,12 @@
-# Training-only dependencies. The corpus, tokenizer and receipt stages —
-# the gates that decide what may be trained at all — have NO third-party
-# dependencies and run without this file installed.
+# Training-only dependencies. The corpus, tokenizer, receipt, policy and
+# eval stages — the gates that decide what may be trained at all — have NO
+# third-party dependencies and run without this file installed.
+#
+# The CPU wheel index is pinned inline (house precedent:
+# services/mastery-svc/requirements-dkt.txt) so a bare install gets the CPU
+# build everywhere CI runs; GPU training hosts/images override with their
+# own torch install. NOTE: this file is installed in its OWN pip invocation
+# (the --index-url option is file-global) — do not `-r` it from another
+# requirements file.
+--index-url https://download.pytorch.org/whl/cpu
 torch>=2.2

@@ -132,7 +132,10 @@ def build_server(runtime: ModelRuntime, host: str = "127.0.0.1", port: int = 0):
                 self._reply(404, {"error": "not_found"})
 
         def do_POST(self) -> None:
-            if self.path != "/generate":
+            # /generate is the runtime's native route; /invoke is the same
+            # handler under the name the model-serving gateway posts to
+            # (AIVO_MODEL_RUNTIME_<ID>_URL + "/invoke").
+            if self.path not in ("/generate", "/invoke"):
                 self._reply(404, {"error": "not_found"})
                 return
             try:

@@ -1,4 +1,6 @@
--r requirements.txt
+# Dev/test toolchain. Installed SEPARATELY from requirements.txt (which
+# pins the torch CPU index; a -r include would apply that index to these
+# packages too and fail resolution).
 pytest>=8.0
 mypy>=1.8
 ruff>=0.15
