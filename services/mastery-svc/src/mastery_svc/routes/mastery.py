@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from mastery_svc.auth import AuthClaims, require_auth
+from mastery_svc.codecs import mastery_wire_from_row
 from mastery_svc.error_envelopes import api_error
 from mastery_svc.models.database import get_db
 from mastery_svc.models.schemas import (
@@ -139,15 +140,7 @@ def get_all(
     _: AuthClaims = Depends(require_auth),
 ) -> dict:
     rows = mastery_store.list_skills(db, learner_id, subject)
-    return {
-        r.skill_id: {
-            "p": round(r.p_mastery, 4),
-            "theta": round(r.theta, 4),
-            "trend": r.last_trend,
-            "n_obs": r.n_obs,
-            "subject": r.subject,
-            # recent posterior window — lets consumers (e.g. brain-svc regression) assess the series.
-            "recent_p": list(r.recent_p or []),
-        }
-        for r in rows
-    }
+    # The wire entry shape is owned by the codec module (GL-A6-1): one
+    # encoder, parity-tested against the TS decoder, so the live read and
+    # the canonical LearnerSkillState can never drift apart silently.
+    return {r.skill_id: mastery_wire_from_row(r) for r in rows}

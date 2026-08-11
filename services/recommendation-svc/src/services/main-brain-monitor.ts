@@ -55,6 +55,7 @@ import {
 } from "./progression-candidates.js";
 import { notifyCareTeamOfPending } from "./recommendation-notifier.js";
 import { monitorAgentMode, runMonitorAgent } from "./monitor-agent.js";
+import { buildSubjectRollups, loadCurriculumStandardTargets } from "./subject-rollups.js";
 import type { LearnerSignal } from "./recommendation-evidence-builder.js";
 import type { RecommendationStore } from "./recommendation-store.js";
 
@@ -335,22 +336,31 @@ export async function evaluateLearner(
     }
   }
 
-  // Observed-state checkpoint (only when something was observed).
-  const subjectRollups: Record<string, unknown> = {};
-  for (const w of windows) {
-    const s = (subjectRollups[w.subjectKey] as Record<string, number>) ?? {
-      independentMastered: 0,
-      supportedMastered: 0,
-      prerequisiteGaps: 0,
-      observations: 0,
-    };
-    const cls = classifications.get(w.skillId);
-    if (cls === "mastered_independent") s.independentMastered += 1;
-    if (cls === "mastered_with_support") s.supportedMastered += 1;
-    if (cls === "prerequisite_gap") s.prerequisiteGaps += 1;
-    s.observations += w.nObs;
-    subjectRollups[w.subjectKey] = s;
+  // Observed-state checkpoint (only when something was observed). The
+  // rollup carries the FULL documented SubjectRollup shape (GL-A6-4):
+  // counters from classifications, mean uncertainty + evidence age from
+  // the windows, and standards-weighted fields against the learner's
+  // assigned PUBLISHED curriculum version — null (with a null version
+  // pin) when no such frame exists, never fabricated.
+  let targetsBySubject: Awaited<ReturnType<typeof loadCurriculumStandardTargets>>;
+  try {
+    targetsBySubject = await loadCurriculumStandardTargets(
+      db,
+      { id: learnerId, schoolId: learner.schoolId, districtId: learner.districtId },
+      now,
+    );
+  } catch (err) {
+    // No frame ⇒ honest nulls. Logged so a broken curriculum read is
+    // visible instead of quietly degrading every checkpoint.
+    log.warn({ learnerId, err: String(err) }, "curriculum_targets_load_failed");
+    targetsBySubject = new Map();
   }
+  const subjectRollups = buildSubjectRollups({
+    windows,
+    classifications,
+    targetsBySubject,
+    now,
+  });
   const [latestCp] = await db
     .select({ version: learnerObservedStateCheckpoints.version })
     .from(learnerObservedStateCheckpoints)

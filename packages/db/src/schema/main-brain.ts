@@ -408,6 +408,13 @@ export interface SubjectRollup {
   evidenceAgeDays: number | null;
   /** Total observations in the window. */
   observations: number;
+  /**
+   * PUBLISHED curriculum version the standards-weighted fields were
+   * computed against (provenance pin). Null when no assigned published
+   * version could anchor a standards frame — in which case
+   * `weightedMastery`/`standardCoverage` are null too, never invented.
+   */
+  curriculumVersionId?: string | null;
 }
 
 export type MasteryTrend = "rising" | "stable" | "declining" | "volatile";
