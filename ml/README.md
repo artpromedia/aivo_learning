@@ -16,7 +16,7 @@ synthetic fixtures. Specifically:
 
 | Claim | Status |
 | --- | --- |
-| Pipeline code exists and runs | **Yes** — 119 tests |
+| Pipeline code exists and runs | **Yes** — 140 tests |
 | Training loop learns on a real objective | **Yes** — on toy data, on CPU |
 | Recovery resumes rather than restarts | **Yes** — tested |
 | Distributed harness wired for `torchrun` | **Yes** — untested above world_size 1 |
@@ -73,11 +73,15 @@ src/aivo_ml/
   corpus/manifest.py        licensed, content-addressed corpus manifest
   corpus/dedup.py           exact + MinHash/LSH near-duplicate detection
   corpus/contamination.py   n-gram containment against a held-out eval set
+  corpus/shards.py          content-addressed token shards + mmap dataset
+  corpus/provenance.py      synthetic item provenance gate (MTO-15)
   tokenizer/bpe.py          byte-level BPE trainer + encoder
   training/config.py        architecture / optimizer / run configs
   training/model.py         decoder-only transformer LM (torch)
   training/pretrain.py      DDP loop, checkpointing, recovery, receipts
   training/distill.py       KL distillation (Track A compression)
+  campaign.py               training-campaign runner (claims from
+                            model-serving-svc; K8s Job / operator host)
   receipts.py               signed training receipts + the promotion gate
 ```
 
@@ -106,16 +110,17 @@ discovered later:
    `torchrun` wiring is present and the single-process path runs the same
    code, but multi-node behaviour, gradient sync at scale and failure
    recovery mid-run have not been observed.
-4. **`TokenDataset` holds the whole token stream in memory.** Correct for
-   the fixtures here, wrong for a real corpus; a memory-mapped shard reader
-   is the next step. Sequence boundaries are computed identically either
-   way, so swapping the backing store does not change what the model sees.
+4. ~~`TokenDataset` holds the whole token stream in memory.~~ **Closed**:
+   `corpus/shards.py` provides content-addressed immutable token shards
+   and `MemmapTokenDataset`, equivalence-pinned against `TokenDataset` by
+   test; the campaign runner trains through it.
 5. **The promotion gate is not yet wired into model-serving-svc.**
    `evaluate_promotion` is the intended check at deployment registration,
    which would let the existing stage ladder rest on verifiable evidence
-   that a model was trained at all. Adding it is a separate change:
-   existing bindings carry no receipts, so the rollout needs a decision
-   about how to treat them.
+   that a model was trained at all. (The campaign COMPLETION gate — the
+   service verifying the signed receipt against the campaign's pins —
+   exists; registration is the remaining consumer. See
+   docs/aivo-model-program/GAP_LEDGER.md MTO-7.)
 6. **No quantization.** Track A's "distillation and quantization" is half
    done — distillation is implemented, quantization is not.
 7. **No preference post-training.** Track A's "supervised and preference

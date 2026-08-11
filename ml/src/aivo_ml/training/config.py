@@ -201,6 +201,28 @@ class TrainingConfig:
         canonical = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"))
         return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
+    @classmethod
+    def from_dict(cls, raw: dict) -> TrainingConfig:
+        """Rebuild a config from its `to_dict` document (the shape a
+        training campaign pins). `track` is ignored on input — it is
+        DERIVED from base_model, never asserted."""
+        model_raw = raw.get("model") or {}
+        optimizer_raw = raw.get("optimizer") or {}
+        return cls(
+            run_name=raw.get("runName", ""),
+            model=ModelConfig(**model_raw),
+            optimizer=OptimizerConfig(**optimizer_raw),
+            batch_size=int(raw.get("batchSize", 8)),
+            seq_len=int(raw.get("seqLen", 128)),
+            max_steps=int(raw.get("maxSteps", 100)),
+            checkpoint_every=int(raw.get("checkpointEvery", 50)),
+            log_every=int(raw.get("logEvery", 10)),
+            seed=int(raw.get("seed", 1)),
+            base_model=raw.get("baseModel"),
+            base_model_license=raw.get("baseModelLicense"),
+            grad_accum_steps=int(raw.get("gradAccumSteps", 1)),
+        )
+
 
 class ConfigRejected(RuntimeError):
     def __init__(self, issues: list[str]):

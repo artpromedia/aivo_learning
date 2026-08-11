@@ -51,6 +51,13 @@ import {
 import { TUTOR_CAPABILITY_KINDS } from "./tutor-capability-pack.js";
 import { API_ERROR_CODES, FALLBACK_KINDS } from "./envelopes.js";
 import { DATA_PURPOSES } from "./privacy.js";
+import {
+  PLANNED_MODEL_FAMILY_MEMBERS,
+  TRAINING_CAMPAIGN_STATES,
+  TRAINING_CAMPAIGN_TRACKS,
+  TRAINING_MANIFEST_STATUSES,
+  TRAINING_SOURCE_CLASSES,
+} from "./model-program.js";
 
 /* ----------------------------- Primitives ----------------------------- */
 
@@ -456,6 +463,55 @@ export const modelDeploymentBindingSchema = z
     { message: "canary/production bindings must name a rollback deployment" },
   );
 
+/* --------------------------- Model program ----------------------------- */
+
+const sha256Digest = z.string().regex(/^sha256:[0-9a-f]{64}$/, "must be a sha256:… digest");
+
+export const trainingSourceRecordSchema = z
+  .object({
+    sourceKey: z.string().regex(/^[a-z0-9][a-z0-9._:-]{2,63}$/, "must be a stable machine key"),
+    sourceClass: z.enum(TRAINING_SOURCE_CLASSES),
+    title: z.string().min(1),
+    rightsHolder: z.string().min(1),
+    licenseIdentifier: z.string().min(1),
+    licenseSnapshot: z.record(z.string(), z.unknown()),
+    agreementReference: z.string().min(1).optional(),
+    tombstoned: z.boolean(),
+  })
+  .strict();
+
+export const trainingDatasetManifestRecordSchema = z
+  .object({
+    manifestId: id,
+    datasetName: z.string().regex(/^[a-z0-9][a-z0-9._-]{2,63}$/, "must be a stable dataset name"),
+    version: z.number().int().min(1),
+    manifestDigest: sha256Digest,
+    dataOrigin: z.enum(EVALUATION_DATA_ORIGINS),
+    status: z.enum(TRAINING_MANIFEST_STATUSES),
+    containsRevokedSource: z.boolean(),
+  })
+  .strict();
+
+export const trainingCampaignRecordSchema = z
+  .object({
+    campaignId: id,
+    campaignName: z.string().regex(/^[a-z0-9][a-z0-9._-]{2,63}$/, "must be a stable campaign name"),
+    /* A RESERVED family id is not buildable — the enum is the gate. */
+    familyMember: z.enum(PLANNED_MODEL_FAMILY_MEMBERS),
+    modelVersion: id,
+    track: z.enum(TRAINING_CAMPAIGN_TRACKS),
+    status: z.enum(TRAINING_CAMPAIGN_STATES),
+    configDigest: sha256Digest,
+    evalSuiteVersion: z.string().min(1),
+    codeSha: z.string().regex(/^[0-9a-f]{40}$/, "must be a full git commit SHA"),
+    baseModelRef: z.string().min(1).optional(),
+  })
+  .strict()
+  /* Track A is DEFINED by an approved base; Track B by the absence of one. */
+  .refine((c) => (c.track === "track-a") === (c.baseModelRef !== undefined), {
+    message: "track-a requires baseModelRef; track-b forbids it",
+  });
+
 /* ------------------------- Tutor capability pack ----------------------- */
 
 export const tutorCapabilitySchema = z
@@ -576,6 +632,9 @@ export const CONTRACT_SCHEMAS = {
   AppliedDecisionReceipt: appliedDecisionReceiptSchema,
   ModelScorecardRef: modelScorecardRefSchema,
   ModelDeploymentBinding: modelDeploymentBindingSchema,
+  TrainingSourceRecord: trainingSourceRecordSchema,
+  TrainingDatasetManifestRecord: trainingDatasetManifestRecordSchema,
+  TrainingCampaignRecord: trainingCampaignRecordSchema,
   TutorCapabilityPack: tutorCapabilityPackSchema,
   PurposeGrant: purposeGrantSchema,
   ApiErrorEnvelope: apiErrorEnvelopeSchema,

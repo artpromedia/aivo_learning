@@ -1,0 +1,366 @@
+"""Training-campaign runner (Phase 4 — the execution half of the state
+machine).
+
+The campaign SERVICE (model-serving-svc /internal/model-program) owns
+state and evidence; this runner owns execution. It claims a QUEUED
+campaign over the API with the narrow runner token, RE-VALIDATES every pin
+fail-closed (config digest, corpus manifest digest, shard hashes, license
+gate), executes the canonical Track-B pipeline — dedup → contamination →
+tokenizer → content-addressed token shards → memory-mapped dataset →
+pretrain — signs the training receipt, and submits it for the service to
+verify. Training NEVER runs inside an API service process; this module is
+what runs inside the Kubernetes Job (infra/k8s/training-campaign-job.yaml)
+or on an operator's training host.
+
+A runner cannot invent completion: without the receipt signing key it
+cannot sign, and without exactly the pinned corpus/config it signs a
+receipt the service refuses. Every failure is reported (`fail`) with its
+reason — a crashed runner leaves a lease that expires into reclaimability.
+
+Stdlib HTTP (urllib) on purpose: the runner's dependency surface is the
+training stack it already needs, nothing more.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from aivo_ml.corpus.contamination import quarantine, scan_contamination
+from aivo_ml.corpus.dedup import apply_dedup, deduplicate
+from aivo_ml.corpus.manifest import (
+    CorpusManifest,
+    CorpusRejected,
+    iter_documents,
+    require_valid,
+    verify_shards,
+)
+from aivo_ml.corpus.shards import MemmapTokenDataset, build_token_shards
+from aivo_ml.receipts import SigningUnavailable, TrainingInputs, sign_receipt
+from aivo_ml.tokenizer.bpe import train_bpe
+from aivo_ml.training.config import (
+    ConfigRejected,
+    TrainingConfig,
+    require_valid as require_valid_config,
+)
+
+logger = logging.getLogger("aivo-ml.campaign")
+
+
+class CampaignProtocolError(RuntimeError):
+    """The service refused a runner call. Carries the HTTP status + body."""
+
+    def __init__(self, status: int, body: str):
+        super().__init__(f"campaign service refused ({status}): {body}")
+        self.status = status
+        self.body = body
+
+
+@dataclass
+class CampaignClient:
+    """Narrow runner-token client for the campaign service."""
+
+    base_url: str
+    runner_token: str
+    runner_id: str
+    timeout_seconds: float = 30.0
+
+    def _post(self, path: str, payload: dict[str, Any]) -> dict[str, Any]:
+        url = self.base_url.rstrip("/") + path
+        body = json.dumps({"runnerId": self.runner_id, **payload}).encode("utf-8")
+        request = urllib.request.Request(  # noqa: S310 — operator-configured internal URL
+            url,
+            data=body,
+            method="POST",
+            headers={
+                "content-type": "application/json",
+                "x-runner-token": self.runner_token,
+            },
+        )
+        try:
+            with urllib.request.urlopen(  # noqa: S310
+                request, timeout=self.timeout_seconds
+            ) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise CampaignProtocolError(
+                exc.code, exc.read().decode("utf-8", "replace")
+            ) from None
+
+    def claim(self) -> dict[str, Any] | None:
+        out = self._post("/internal/model-program/campaigns/claim", {})
+        return out.get("campaign") if out.get("claimed") else None
+
+    def heartbeat(self, campaign_id: str) -> None:
+        self._post(f"/internal/model-program/campaigns/{campaign_id}/heartbeat", {})
+
+    def complete(self, campaign_id: str, artifact_digest: str, receipt: dict[str, Any]) -> None:
+        self._post(
+            f"/internal/model-program/campaigns/{campaign_id}/complete",
+            {"artifactDigest": artifact_digest, "receipt": receipt},
+        )
+
+    def fail(self, campaign_id: str, reason: str) -> None:
+        self._post(
+            f"/internal/model-program/campaigns/{campaign_id}/fail",
+            {"reason": reason[:2000]},
+        )
+
+
+class _Heartbeat:
+    """Background lease keeper while the training loop holds the GIL-free
+    torch stages. Daemon thread; stops with the run."""
+
+    def __init__(self, client: CampaignClient, campaign_id: str, interval_seconds: float):
+        self._client = client
+        self._campaign_id = campaign_id
+        self._interval = interval_seconds
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def _run(self) -> None:
+        while not self._stop.wait(self._interval):
+            try:
+                self._client.heartbeat(self._campaign_id)
+            except (CampaignProtocolError, urllib.error.URLError, OSError) as exc:
+                # A missed heartbeat is survivable (the lease is longer than
+                # the interval); log and keep trying.
+                logger.warning("heartbeat failed: %s", exc)
+
+    def __enter__(self) -> _Heartbeat:
+        self._thread.start()
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self._stop.set()
+        self._thread.join(timeout=5)
+
+
+def _resolve_corpus_dir(storage_uri: str, corpus_root: str | Path) -> Path:
+    """Resolve a manifest's file:// storage URI, CONTAINED under the
+    operator-declared corpus root — a campaign row must not be able to
+    point the runner at an arbitrary filesystem path."""
+    parsed = urllib.parse.urlparse(storage_uri or "")
+    if parsed.scheme != "file":
+        raise ValueError(f"unsupported storage uri scheme: {parsed.scheme!r} (file:// only)")
+    root = Path(corpus_root).resolve()
+    candidate = Path(parsed.path).resolve()
+    if not candidate.is_relative_to(root):
+        raise ValueError(f"storage uri {candidate} escapes corpus root {root}")
+    return candidate
+
+
+def _load_pinned_corpus(corpus_dir: Path, pinned_digest: str) -> CorpusManifest:
+    manifest = CorpusManifest.load(corpus_dir / "corpus.json")
+    require_valid(manifest)
+    if manifest.digest() != pinned_digest:
+        raise ValueError(
+            f"corpus manifest digest {manifest.digest()} does not match the "
+            f"campaign's pinned {pinned_digest}"
+        )
+    shard_issues = verify_shards(manifest, corpus_dir)
+    if shard_issues:
+        raise ValueError("corpus shards failed verification: " + "; ".join(shard_issues))
+    return manifest
+
+
+def run_campaign(
+    campaign: dict[str, Any],
+    client: CampaignClient,
+    corpus_root: str | Path,
+    work_dir: str | Path,
+    heartbeat_seconds: float = 60.0,
+) -> str:
+    """Execute one claimed campaign. Returns the terminal outcome
+    ("completed" / "failed"). Every pin is re-validated before a single
+    training step; every failure reports its reason to the service."""
+    campaign_id = str(campaign["id"])
+
+    def _fail(reason: str) -> str:
+        logger.error("campaign %s failed: %s", campaign_id, reason)
+        client.fail(campaign_id, reason)
+        return "failed"
+
+    try:
+        config = TrainingConfig.from_dict(campaign["config"])
+        require_valid_config(config)
+    except (ConfigRejected, TypeError, KeyError) as exc:
+        return _fail(f"config rejected: {exc}")
+    if config.digest() != campaign["config_digest"]:
+        return _fail(
+            f"config digest mismatch: computed {config.digest()}, "
+            f"campaign pinned {campaign['config_digest']}"
+        )
+    if config.track != campaign["track"]:
+        return _fail(f"track mismatch: config says {config.track}, campaign {campaign['track']}")
+
+    manifests = campaign.get("manifests") or []
+    pretrain_manifests = [m for m in manifests if m.get("role") == "pretrain"]
+    if len(pretrain_manifests) != 1:
+        return _fail(f"expected exactly one pretrain manifest, got {len(pretrain_manifests)}")
+    pinned = pretrain_manifests[0]
+    eval_manifests = [m for m in manifests if m.get("role") == "evaluation"]
+
+    try:
+        corpus_dir = _resolve_corpus_dir(pinned.get("storage_uri") or "", corpus_root)
+        corpus = _load_pinned_corpus(corpus_dir, pinned["manifest_digest"])
+    except (CorpusRejected, ValueError, OSError, KeyError) as exc:
+        return _fail(f"corpus rejected: {exc}")
+
+    eval_documents: list[tuple[str, str]] = []
+    for entry in eval_manifests:
+        try:
+            eval_dir = _resolve_corpus_dir(entry.get("storage_uri") or "", corpus_root)
+            eval_corpus = _load_pinned_corpus(eval_dir, entry["manifest_digest"])
+        except (CorpusRejected, ValueError, OSError, KeyError) as exc:
+            return _fail(f"evaluation corpus rejected: {exc}")
+        eval_documents.extend(
+            (f"eval-{i}", text)
+            for i, (_sid, text) in enumerate(iter_documents(eval_corpus, eval_dir))
+        )
+
+    with _Heartbeat(client, campaign_id, heartbeat_seconds):
+        # ── The canonical pipeline (same stages the E2E test pins) ────
+        documents = [
+            (f"doc-{i}", text)
+            for i, (_sid, text) in enumerate(iter_documents(corpus, corpus_dir))
+        ]
+        if not documents:
+            return _fail("corpus produced no documents")
+
+        dedup_report = deduplicate(documents)
+        documents = list(apply_dedup(documents, dedup_report))
+
+        contamination_digest: str | None = None
+        if eval_documents:
+            contamination = scan_contamination(documents, eval_documents)
+            documents = list(quarantine(documents, contamination))
+            contamination_digest = contamination.digest()
+            if not documents:
+                return _fail("every document was quarantined by the contamination scan")
+
+        tokenizer = train_bpe(
+            [text for _id, text in documents], vocab_size=config.model.vocab_size
+        )
+        tokens: list[int] = []
+        for _id, text in documents:
+            tokens.extend(tokenizer.encode(text, add_bos=True, add_eos=True))
+
+        run_dir = Path(work_dir) / campaign_id
+        run_dir.mkdir(parents=True, exist_ok=True)
+        shard_refs = build_token_shards(tokens, run_dir / "token-shards")
+
+        inputs = TrainingInputs(
+            corpus_manifest_digest=corpus.digest(),
+            tokenizer_digest=tokenizer.digest(),
+            config_digest=config.digest(),
+            dedup_report_digest=dedup_report.digest(),
+            contamination_report_digest=contamination_digest,
+            data_origin=corpus.data_origin(),
+            base_model=config.base_model,
+            base_model_license=config.base_model_license,
+        )
+
+        from aivo_ml.training.pretrain import pretrain
+
+        with MemmapTokenDataset(
+            run_dir / "token-shards", shard_refs, config.seq_len
+        ) as dataset:
+            result = pretrain(
+                config,
+                dataset,
+                inputs,
+                run_dir,
+                model_id=campaign["family_member"],
+                model_version=campaign["model_version"],
+                resume_from=run_dir / "checkpoint.pt",
+            )
+
+        if result.receipt.run.status != "completed":
+            return _fail(
+                f"training run ended {result.receipt.run.status}: "
+                f"{result.receipt.run.failure_reason or 'no reason recorded'}"
+            )
+        tokenizer.save(run_dir / "tokenizer.json")
+
+        try:
+            sign_receipt(result.receipt, signer=client.runner_id)
+        except SigningUnavailable as exc:
+            return _fail(f"receipt signing unavailable: {exc}")
+
+        try:
+            client.complete(
+                campaign_id, result.receipt.artifact_digest, result.receipt.to_dict()
+            )
+        except CampaignProtocolError as exc:
+            return _fail(f"service refused completion: {exc.body}")
+
+    logger.info(
+        "campaign %s completed: artifact %s", campaign_id, result.receipt.artifact_digest
+    )
+    return "completed"
+
+
+def run_once(client: CampaignClient, corpus_root: str | Path, work_dir: str | Path) -> str:
+    """Claim and run at most one campaign. Returns "idle" when the queue
+    is empty."""
+    campaign = client.claim()
+    if campaign is None:
+        return "idle"
+    return run_campaign(campaign, client, corpus_root, work_dir)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="aivo-ml-campaign",
+        description="AIVO training-campaign runner (claims QUEUED campaigns "
+        "from model-serving-svc and executes them outside any API process).",
+    )
+    parser.add_argument(
+        "--service-url",
+        default=os.environ.get("AIVO_MODEL_PROGRAM_URL", ""),
+        help="model-serving-svc base URL incl. /api/model-serving "
+        "(env AIVO_MODEL_PROGRAM_URL)",
+    )
+    parser.add_argument(
+        "--runner-id",
+        default=os.environ.get("AIVO_TRAINING_RUNNER_ID", ""),
+        help="stable runner identity recorded on claims (env AIVO_TRAINING_RUNNER_ID)",
+    )
+    parser.add_argument("--corpus-root", required=True, help="containment root for corpus dirs")
+    parser.add_argument("--work-dir", required=True, help="checkpoints, shards, artifacts")
+    parser.add_argument("--once", action="store_true", help="run at most one campaign and exit")
+    parser.add_argument("--poll-seconds", type=float, default=30.0)
+    args = parser.parse_args(argv)
+
+    token = os.environ.get("AIVO_TRAINING_RUNNER_TOKEN", "")
+    if not args.service_url or not token or not args.runner_id:
+        parser.error(
+            "AIVO_MODEL_PROGRAM_URL/--service-url, AIVO_TRAINING_RUNNER_TOKEN and "
+            "AIVO_TRAINING_RUNNER_ID/--runner-id are required"
+        )
+
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    client = CampaignClient(
+        base_url=args.service_url, runner_token=token, runner_id=args.runner_id
+    )
+    while True:
+        outcome = run_once(client, args.corpus_root, args.work_dir)
+        logger.info(json.dumps({"event": "runner-cycle", "outcome": outcome}))
+        if args.once:
+            return 0 if outcome in ("completed", "idle") else 1
+        if outcome == "idle":
+            time.sleep(args.poll_seconds)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

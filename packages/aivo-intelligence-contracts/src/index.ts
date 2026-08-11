@@ -16,6 +16,7 @@ export * from "./assessment.js";
 export * from "./learner-state.js";
 export * from "./policy.js";
 export * from "./model-plane.js";
+export * from "./model-program.js";
 export * from "./tutor-capability-pack.js";
 export * from "./envelopes.js";
 export * from "./codecs.js";

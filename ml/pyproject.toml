@@ -4,6 +4,9 @@ version = "0.1.0"
 description = "AIVO model-plane training pipelines (Workstream A8, Track A/B)"
 requires-python = ">=3.11"
 
+[project.scripts]
+aivo-ml-campaign = "aivo_ml.campaign:main"
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
