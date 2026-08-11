@@ -26,5 +26,8 @@ pythonpath = ["src"]
 
 [tool.mypy]
 python_version = "3.11"
+# The CI gate runs `python -m mypy` from this directory with no path
+# argument (reusable-python-validate.yml), so the files list lives here.
+files = ["src"]
 mypy_path = "src"
 ignore_missing_imports = true
