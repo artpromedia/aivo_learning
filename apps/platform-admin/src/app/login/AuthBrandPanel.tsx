@@ -32,15 +32,17 @@ export function AuthBrandPanel() {
         </div>
 
         <div className="my-auto">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur">
-            <span className="h-[7px] w-[7px] rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.25)]" />
-            <span className="text-[12px] font-bold text-white/85">All platform services operational</span>
-          </div>
+          {/* No status pill here: a green "all services operational" claim on
+              an unauthenticated login page had no health read behind it —
+              live service health belongs to the authenticated system-health
+              console, which actually measures it. Same rule as the region
+              label below: never state operational facts this page does not
+              know. (WS7 claim-parity audit.) */}
           <h1 className="max-w-[13ch] font-heading text-[40px] font-semibold leading-[1.1] tracking-tight text-white">
             The operations layer behind every learner.
           </h1>
           <p className="mt-[18px] max-w-[42ch] text-[15.5px] leading-relaxed text-slate-200/70">
-            Provision tenants, govern AI spend, and safeguard 186,000+ learners across the AIVO platform — from one audited control plane.
+            Provision tenants, govern AI spend, and safeguard every learner on the AIVO platform — from one audited control plane.
           </p>
 
           <div className="mt-[34px] flex max-w-[40ch] flex-col gap-3.5">
