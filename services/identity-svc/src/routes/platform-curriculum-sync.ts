@@ -221,47 +221,72 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
       if (src.tenantId !== null) {
         return reply.status(422).send({ error: "alignment_source_not_platform_level" });
       }
-    } else {
-      const [created] = await db
-        .insert(curriculumSources)
-        .values({
-          tenantId: null,
-          authorityType: alignmentAuthorityTypeFor(descriptor.authorityType),
-          authorityName: descriptor.authorityName,
-          authorityRef: descriptor.sourceId,
-          sourceType: "official_publication",
-          sourceUrl: descriptor.sourceUrl.slice(0, 500),
-          licensing: {
-            rightsHolder: descriptor.license.rightsHolder,
-            license: descriptor.license.licenseIdentifier,
-            attribution: descriptor.license.attribution,
-          },
-          verificationStatus: "unverified",
-          createdBy: payload.sub,
-        })
-        .returning({ id: curriculumSources.id });
-      alignmentSourceId = created.id;
     }
 
-    const [connector] = await db
-      .insert(curriculumSourceConnectors)
-      .values({
-        sourceId: descriptor.sourceId,
-        alignmentSourceId,
-        descriptor,
-        contractVersion: descriptor.contractVersion,
-        connectorKind: descriptor.connectorKind,
-        jurisdiction: descriptor.jurisdiction,
-        region: descriptor.region ?? null,
-        frameworkCode: descriptor.frameworkCode,
-        refreshCadence: descriptor.refreshCadence,
-        scheduleEnabled: false,
-        nextCheckAt: null,
-        parserVersion: descriptor.parserVersion,
-        normalizerVersion: descriptor.normalizerVersion,
-        createdBy: payload.sub,
-      })
-      .returning();
+    // Source row + connector land in ONE transaction so a concurrent
+    // duplicate create can never strand an orphaned curriculum_sources
+    // row; the unique(source_id) violation from the race resolves to the
+    // same honest 409 as the pre-check.
+    let connector: any;
+    try {
+      connector = await db.transaction(async (tx: any) => {
+        let sourceRowId = alignmentSourceId;
+        if (sourceRowId === undefined) {
+          const [created] = await tx
+            .insert(curriculumSources)
+            .values({
+              tenantId: null,
+              authorityType: alignmentAuthorityTypeFor(descriptor.authorityType),
+              authorityName: descriptor.authorityName,
+              authorityRef: descriptor.sourceId,
+              sourceType: "official_publication",
+              sourceUrl: descriptor.sourceUrl.slice(0, 500),
+              licensing: {
+                rightsHolder: descriptor.license.rightsHolder,
+                license: descriptor.license.licenseIdentifier,
+                attribution: descriptor.license.attribution,
+              },
+              verificationStatus: "unverified",
+              createdBy: payload.sub,
+            })
+            .returning({ id: curriculumSources.id });
+          sourceRowId = created.id;
+        }
+        const [row] = await tx
+          .insert(curriculumSourceConnectors)
+          .values({
+            sourceId: descriptor.sourceId,
+            alignmentSourceId: sourceRowId,
+            descriptor,
+            contractVersion: descriptor.contractVersion,
+            connectorKind: descriptor.connectorKind,
+            jurisdiction: descriptor.jurisdiction,
+            region: descriptor.region ?? null,
+            frameworkCode: descriptor.frameworkCode,
+            refreshCadence: descriptor.refreshCadence,
+            scheduleEnabled: false,
+            nextCheckAt: null,
+            parserVersion: descriptor.parserVersion,
+            normalizerVersion: descriptor.normalizerVersion,
+            createdBy: payload.sub,
+          })
+          .returning();
+        return row;
+      });
+    } catch (err: any) {
+      if (String(err?.cause?.code ?? err?.code) === "23505") {
+        const [existingRow] = await db
+          .select({ id: curriculumSourceConnectors.id })
+          .from(curriculumSourceConnectors)
+          .where(eq(curriculumSourceConnectors.sourceId, descriptor.sourceId))
+          .limit(1);
+        return reply
+          .status(409)
+          .send({ error: "connector_exists", connectorId: existingRow?.id ?? null });
+      }
+      throw err;
+    }
+    alignmentSourceId = connector.alignmentSourceId;
     await appendSyncEvent(db, {
       connectorId: connector.id,
       eventType: "connector_created",
@@ -318,6 +343,12 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
           refreshCadence: descriptor.refreshCadence,
           parserVersion: descriptor.parserVersion,
           normalizerVersion: descriptor.normalizerVersion,
+          // A switch to manual cadence disables self-scheduling in the
+          // same write — the schedule route refuses manual+enabled, and an
+          // edit must not sneak past that invariant.
+          ...(descriptor.refreshCadence === "manual"
+            ? { scheduleEnabled: false, nextCheckAt: null }
+            : {}),
           updatedAt: new Date(),
         })
         .where(eq(curriculumSourceConnectors.id, connectorId))
@@ -678,6 +709,8 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
     if (diff.reviewState !== "pending") {
       return reply.status(409).send({ error: "already_reviewed", reviewState: diff.reviewState });
     }
+    // Guarded write: the WHERE re-checks pending so two concurrent
+    // reviewers cannot both win — the loser gets the honest 409.
     const [updated] = await db
       .update(curriculumSourceDiffs)
       .set({
@@ -686,8 +719,20 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
         reviewedAt: new Date(),
         reviewNote: note || null,
       })
-      .where(eq(curriculumSourceDiffs.id, diffId))
+      .where(
+        and(eq(curriculumSourceDiffs.id, diffId), eq(curriculumSourceDiffs.reviewState, "pending")),
+      )
       .returning();
+    if (!updated) {
+      const [current] = await db
+        .select({ reviewState: curriculumSourceDiffs.reviewState })
+        .from(curriculumSourceDiffs)
+        .where(eq(curriculumSourceDiffs.id, diffId))
+        .limit(1);
+      return reply
+        .status(409)
+        .send({ error: "already_reviewed", reviewState: current?.reviewState ?? "unknown" });
+    }
     // A rejected diff sends its candidate draft to REJECTED so the review
     // queue reflects reality (the draft cannot be approved).
     if (body.decision === "rejected") {
@@ -716,7 +761,11 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
     return { diff: updated };
   });
 
-  /** Load a platform-level (tenant NULL) synced version. */
+  /**
+   * Load a platform-level (tenant NULL) SYNCED version. Versions from any
+   * other pipeline are invisible to these routes — the district/teacher
+   * surfaces own their own lifecycles.
+   */
   async function loadSyncedVersion(versionId: string): Promise<any | null> {
     const [version] = await db
       .select()
@@ -724,6 +773,8 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
       .where(eq(curriculumVersions.id, versionId))
       .limit(1);
     if (!version || version.tenantId !== null) return null;
+    const provenance = (version.provenance ?? {}) as Record<string, unknown>;
+    if (provenance.pipeline !== "curriculum-source-sync") return null;
     return version;
   }
 
@@ -743,13 +794,23 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
       if (version.status !== "NEEDS_REVIEW") {
         return reply.status(409).send({ error: `A ${version.status} version cannot be approved.` });
       }
-      // A synced draft's semantic diff must be ACCEPTED by a human first.
+      // A synced draft's semantic diff must be ACCEPTED by a human first —
+      // and the gate FAILS CLOSED: a synced draft with no diff row at all
+      // (which the engine never produces, but a partial migration or manual
+      // row could) is unapprovable rather than silently gate-free.
       const [diff] = await db
         .select()
         .from(curriculumSourceDiffs)
         .where(eq(curriculumSourceDiffs.candidateVersionId, versionId))
         .limit(1);
-      if (diff && diff.reviewState !== "accepted") {
+      if (!diff) {
+        return reply.status(409).send({
+          error: "diff_missing",
+          message:
+            "No semantic diff exists for this synced draft — it cannot be approved. Re-run the sync to produce one.",
+        });
+      }
+      if (diff.reviewState !== "accepted") {
         return reply.status(409).send({
           error: "diff_not_accepted",
           message: "The semantic diff for this draft must be reviewed and accepted before approval.",
@@ -804,18 +865,24 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
         });
       }
       const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+      // A RE-publish (already-PUBLISHED version) keeps its existing window
+      // unless the caller explicitly passes new dates — a bare re-publish
+      // must never silently clear effectiveTo or move effectiveFrom.
       const effectiveFrom =
         typeof body.effectiveFrom === "string" && DATE_RE.test(body.effectiveFrom)
           ? body.effectiveFrom
-          : new Date().toISOString().slice(0, 10);
+          : (version.effectiveFrom ?? new Date().toISOString().slice(0, 10));
       const effectiveTo =
-        typeof body.effectiveTo === "string" && DATE_RE.test(body.effectiveTo) ? body.effectiveTo : null;
+        typeof body.effectiveTo === "string" && DATE_RE.test(body.effectiveTo)
+          ? body.effectiveTo
+          : (version.effectiveTo ?? null);
 
       const now = new Date();
       const provenance = (version.provenance ?? {}) as Record<string, unknown>;
       // Supersede the previously published synced version for this
-      // (source, subject) — the prior row stays immutable, only its status
-      // moves; historical lesson provenance keeps pointing at it forever.
+      // (source, subject) — platform-level rows only (tenant NULL); the
+      // prior row stays immutable, only its status moves; historical lesson
+      // provenance keeps pointing at it forever.
       const prior = await db
         .select({ id: curriculumVersions.id })
         .from(curriculumVersions)
@@ -824,6 +891,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
             eq(curriculumVersions.sourceId, version.sourceId),
             eq(curriculumVersions.subject, version.subject),
             eq(curriculumVersions.status, "PUBLISHED"),
+            sql`${curriculumVersions.tenantId} IS NULL`,
           ),
         );
       const supersededIds = prior.map((p: any) => p.id).filter((id: string) => id !== versionId);
@@ -921,9 +989,13 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
           message: "Rollback target must be a prior version of the same source and subject.",
         });
       }
-      if (!["SUPERSEDED", "APPROVED"].includes(target.status)) {
+      // Only a PREVIOUSLY PUBLISHED version is a rollback target. An
+      // APPROVED-but-never-published version would make "rollback" a first
+      // publication that skips the two-person rule — that path must go
+      // through the publish route instead.
+      if (target.status !== "SUPERSEDED" || target.publishedAt === null) {
         return reply.status(409).send({
-          error: `Rollback target must be a SUPERSEDED or APPROVED prior version; it is ${target.status}.`,
+          error: `Rollback target must be a SUPERSEDED, previously published version; it is ${target.status}${target.publishedAt === null ? " (never published)" : ""}. A never-published version must go through the publish route with its own approvals.`,
         });
       }
       const now = new Date();

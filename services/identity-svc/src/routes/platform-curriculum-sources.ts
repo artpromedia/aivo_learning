@@ -333,6 +333,17 @@ export async function registerPlatformCurriculumSourceRoutes(app: FastifyInstanc
           .where(eq(curriculumSourceConnectors.alignmentSourceId, sourceId))
           .returning({ id: curriculumSourceConnectors.id });
         pausedConnectors = pausedRows.length;
+        // The sync-event ledger narrates every pause, this one included —
+        // the connector timeline must not have an invisible operator action.
+        const { curriculumSourceSyncEvents } = await import("@aivo/db");
+        for (const row of pausedRows) {
+          await db.insert(curriculumSourceSyncEvents).values({
+            connectorId: row.id,
+            eventType: "connector_paused",
+            actorId: payload.sub,
+            details: { reason: `source_${status}`, note },
+          });
+        }
       }
 
       await auditPlatformMutation(
