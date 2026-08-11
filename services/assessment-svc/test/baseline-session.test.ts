@@ -339,3 +339,64 @@ test("toRenderSafeItem is a pure projection of the resolved item", () => {
   assert.deepEqual(safe.choices, item.choices);
   assert.equal(safe.lightReading, item.baseline.lightReading);
 });
+
+// --- serving-estimator selection (GL-A5-3 remainder) -------------------------
+//
+// The shadow record is ALWAYS computed; which estimator's θ lands in
+// result.finalTheta is an explicit host decision (AIVO_BASELINE_ESTIMATOR),
+// defaulting to the live SGD walk — placement thresholds never move silently.
+
+test("finalize always carries the estimator shadow, serving SGD by default", () => {
+  const bank = spreadBank(["math"], 40);
+  const r = simulate(bank, { _: 1.2 }, { seed: 21 });
+  const fin = finalizeServerSession({ session: r.session, snapshot: bank });
+  assert.equal(fin.servingEstimator, "sgd");
+  assert.equal(fin.servingEstimatorVersion, fin.estimatorShadow.sgd.version);
+  // Default serving is byte-identical to the historical finalize: SGD θ.
+  assert.equal(fin.result.finalTheta, fin.estimatorShadow.sgd.theta);
+  // The shadow computed the posterior over the same evidence, with version.
+  assert.equal(fin.estimatorShadow.posterior.basis, "estimated");
+  assert.ok(fin.estimatorShadow.posterior.se > 0);
+  assert.ok(Number.isFinite(fin.estimatorShadow.absDifference));
+});
+
+test("estimator: 'posterior' serves the EAP θ (and its rounded placement twin)", () => {
+  const bank = spreadBank(["math"], 40);
+  const r = simulate(bank, { _: 0.8 }, { seed: 22 });
+  const sgd = finalizeServerSession({ session: r.session, snapshot: bank });
+  const post = finalizeServerSession({ session: r.session, snapshot: bank, estimator: "posterior" });
+  assert.equal(post.servingEstimator, "posterior");
+  assert.equal(post.servingEstimatorVersion, post.estimatorShadow.posterior.version);
+  assert.equal(post.result.finalTheta, post.estimatorShadow.posterior.theta);
+  assert.equal(
+    post.result.profile.thetaPlacement,
+    Math.round(post.estimatorShadow.posterior.theta * 10) / 10,
+  );
+  // The shadow record itself is estimator-invariant: same evidence, same math.
+  assert.equal(post.estimatorShadow.sgd.theta, sgd.estimatorShadow.sgd.theta);
+  assert.equal(post.estimatorShadow.posterior.theta, sgd.estimatorShadow.posterior.theta);
+});
+
+test("posterior serving FAILS CLOSED to SGD when the posterior is unusable", () => {
+  // A session whose only responses are skips carries zero ability evidence:
+  // the posterior is prior-only and must never serve.
+  const bank = bankFor(["math"]);
+  let st = startServerSession({ snapshot: bank });
+  let guard = 0;
+  while (st.item && !st.done && guard++ < 30) {
+    const out = submitServerResponse({
+      session: st.session,
+      snapshot: bank,
+      servedActivityId: st.item.servedActivityId,
+      response: null,
+      skipped: true,
+    });
+    assert.ok(out.ok);
+    if (out.ok) st = { session: out.session, item: out.item, done: out.done } as typeof st;
+  }
+  const fin = finalizeServerSession({ session: st.session, snapshot: bank, estimator: "posterior" });
+  assert.equal(fin.servingEstimator, "sgd");
+  assert.equal(fin.servingFallbackReason, "posterior_prior_only");
+  assert.equal(fin.result.finalTheta, fin.estimatorShadow.sgd.theta);
+  assert.equal(fin.estimatorShadow.posterior.basis, "prior-only");
+});

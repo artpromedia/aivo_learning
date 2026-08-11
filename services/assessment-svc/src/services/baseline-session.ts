@@ -36,8 +36,10 @@ import {
 } from "./adaptive-baseline-runner.js";
 import {
   estimateSubjectThetas,
+  shadowCompare,
   type ItemResponse,
   type BaselineResult,
+  type ShadowComparison,
   type SupportedRetestRecord,
   type SupportedRetestSummary,
 } from "@aivo/adaptive-baseline";
@@ -310,6 +312,14 @@ export function resumeServerSession(input: {
   };
 }
 
+/**
+ * Which estimator's θ lands in `result.finalTheta` (GL-A5-3 remainder).
+ * "sgd" is the live Elo-walk value — the default, unchanged serving path.
+ * "posterior" swaps in the EAP posterior mean, an explicit host cutover
+ * (assessment-svc reads `AIVO_BASELINE_ESTIMATOR`), never a package default.
+ */
+export type ServingEstimator = "sgd" | "posterior";
+
 export interface FinalizeServerResult {
   result: BaselineResult;
   subjectThetas: Record<string, number>;
@@ -319,19 +329,68 @@ export interface FinalizeServerResult {
   retestSummaries: Record<string, SupportedRetestSummary>;
   /** Independently-administered item counts per canonical subject. */
   subjectItemCounts: Record<string, number>;
+  /**
+   * ALWAYS computed: the live SGD θ and the posterior (EAP) estimate over
+   * the same evidence, with versions, SEs, and the agreement verdict. The
+   * host persists this so the replace-the-estimator decision is made on
+   * measured agreement across real sessions, not assumption.
+   */
+  estimatorShadow: ShadowComparison;
+  /** The estimator whose θ is actually in `result.finalTheta`. */
+  servingEstimator: ServingEstimator;
+  servingEstimatorVersion: string;
+  /**
+   * Set when "posterior" was requested but the posterior was unusable
+   * (prior-only or non-converged) — the finalize FELL BACK to SGD rather
+   * than serving a fabricated or bound-pinned ability. Fail-closed.
+   */
+  servingFallbackReason?: "posterior_prior_only" | "posterior_not_converged";
 }
 
 export function finalizeServerSession(input: {
   session: ServerSession;
   snapshot: BankSnapshot;
+  /** Host serving decision (AIVO_BASELINE_ESTIMATOR). Defaults to "sgd". */
+  estimator?: ServingEstimator;
 }): FinalizeServerResult {
   verifySnapshot(input.snapshot, input.session.bankRef);
   const bank = bankBaselineItems(input.snapshot);
+  const run = input.session.run;
+  const result = finalizeRun(run, bank);
+  // Shadow record over the SAME independent evidence the SGD θ saw. The
+  // supported-retest ledger structurally cannot leak in: shadowCompare
+  // reads only `state.administered`.
+  const estimatorShadow = shadowCompare(run.state, bank);
+
+  let servingEstimator: ServingEstimator = "sgd";
+  let servingEstimatorVersion = estimatorShadow.sgd.version;
+  let servingFallbackReason: FinalizeServerResult["servingFallbackReason"];
+  if (input.estimator === "posterior") {
+    const posterior = estimatorShadow.posterior;
+    if (posterior.basis !== "estimated") {
+      servingFallbackReason = "posterior_prior_only";
+    } else if (!posterior.converged) {
+      servingFallbackReason = "posterior_not_converged";
+    } else {
+      // Same representations `finalize` uses — finalTheta is the raw
+      // logit, profile.thetaPlacement its 0.1-rounded display twin — so
+      // every downstream consumer sees a like-for-like value.
+      result.finalTheta = posterior.theta;
+      result.profile.thetaPlacement = Math.round(posterior.theta * 10) / 10;
+      servingEstimator = "posterior";
+      servingEstimatorVersion = posterior.version;
+    }
+  }
+
   return {
-    result: finalizeRun(input.session.run, bank),
-    subjectThetas: estimateSubjectThetas(input.session.run.state, bank),
-    supportedRetest: input.session.run.supportedRetest,
-    retestSummaries: summarizeRetestBySubject(input.session.run, bank),
-    subjectItemCounts: administeredCountsBySubject(input.session.run, bank),
+    result,
+    subjectThetas: estimateSubjectThetas(run.state, bank),
+    supportedRetest: run.supportedRetest,
+    retestSummaries: summarizeRetestBySubject(run, bank),
+    subjectItemCounts: administeredCountsBySubject(run, bank),
+    estimatorShadow,
+    servingEstimator,
+    servingEstimatorVersion,
+    ...(servingFallbackReason ? { servingFallbackReason } : {}),
   };
 }

@@ -92,6 +92,7 @@ import {
   serializeServerSession,
   hydrateServerSession,
   type SerializedServerSession,
+  type ServingEstimator,
 } from "../services/baseline-session.js";
 import {
   composeAdaptiveProfileRow,
@@ -185,6 +186,14 @@ interface PersistedState extends SerializedServerSession {
   /** Learner exit ticket (self-report) + break telemetry, set at finalize. */
   exitTicket?: { feeling?: string; workedBest?: string[]; breaksTaken?: number };
   /**
+   * Estimator shadow record, set at finalize (GL-A5-3 remainder): the live
+   * SGD θ and the posterior (EAP) estimate over the same evidence, with
+   * versions/SEs/agreement, plus which estimator actually served. Persisted
+   * per-session so the estimator-cutover decision is made on measured
+   * agreement across real sessions.
+   */
+  estimatorShadow?: unknown;
+  /**
    * LLM-personalized item pool (baselineLlmPersonalization). Generated pools
    * cannot be deterministically rebuilt from bankParams, so the session
    * carries its own pool; `resolveSessionSnapshot` rehydrates it and the
@@ -248,6 +257,18 @@ const ITEM_UNAVAILABLE_503 = {
   retryable: true,
   state: "preparing",
 } as const;
+
+/**
+ * Host-side serving-estimator decision (GL-A5-3 remainder). The live SGD
+ * walk stays the serving estimator until an operator EXPLICITLY sets
+ * AIVO_BASELINE_ESTIMATOR=posterior after reviewing the per-session shadow
+ * records; anything else (unset, "sgd", a typo) serves SGD — placement
+ * thresholds never change silently. Read at call time so a rollback takes
+ * effect without redeploying.
+ */
+export function configuredServingEstimator(): ServingEstimator {
+  return process.env.AIVO_BASELINE_ESTIMATOR === "posterior" ? "posterior" : "sgd";
+}
 
 /**
  * The snapshot a persisted session must be verified against: its own
@@ -1204,12 +1225,34 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       let final;
       try {
-        final = finalizeServerSession({ session, snapshot });
+        final = finalizeServerSession({
+          session,
+          snapshot,
+          estimator: configuredServingEstimator(),
+        });
       } catch (err: any) {
         req.log?.error?.({ err_message: err?.message }, "baseline_finalize_failed");
         return reply.status(409).send({ error: "bank_integrity_error" });
       }
-      const { result, subjectThetas, retestSummaries, subjectItemCounts, supportedRetest } = final;
+      const {
+        result,
+        subjectThetas,
+        retestSummaries,
+        subjectItemCounts,
+        supportedRetest,
+        estimatorShadow,
+        servingEstimator,
+        servingEstimatorVersion,
+        servingFallbackReason,
+      } = final;
+      if (servingFallbackReason) {
+        // Posterior serving was requested but unusable (prior-only or
+        // bound-pinned) — the finalize FELL BACK to SGD. Fail-closed, loud.
+        req.log?.warn?.(
+          { reason: servingFallbackReason, session_id: row.id },
+          "baseline_estimator_posterior_fallback",
+        );
+      }
       const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
 
       // ATOMIC FINALIZATION. Every required downstream write — learner profile,
@@ -1490,9 +1533,19 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               completedAt: new Date(),
               finalizedAt: new Date(),
               updatedAt: new Date(),
-              ...(body.exitTicket
-                ? { state: { ...(row.state as PersistedState), exitTicket: body.exitTicket } }
-                : {}),
+              state: {
+                ...(row.state as PersistedState),
+                ...(body.exitTicket ? { exitTicket: body.exitTicket } : {}),
+                // Estimator shadow record (GL-A5-3 remainder): both
+                // estimators over the same evidence + which one served.
+                // The cutover decision reads these across real sessions.
+                estimatorShadow: {
+                  ...estimatorShadow,
+                  servingEstimator,
+                  servingEstimatorVersion,
+                  ...(servingFallbackReason ? { servingFallbackReason } : {}),
+                },
+              },
             })
             .where(eq(adaptiveBaselineSessions.id, row.id));
 
@@ -1530,6 +1583,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               thetaPlacement: result.finalTheta,
               itemsAdministered: result.itemsAdministered,
               subjects: Object.keys(subjectThetas),
+              // Which estimator produced the placement, and how far the
+              // shadow estimator sat from it — the audit trail for the
+              // estimator-cutover decision (GL-A5-3 remainder).
+              estimator: servingEstimator,
+              estimatorVersion: servingEstimatorVersion,
+              estimatorShadowAbsDifference: estimatorShadow.absDifference,
+              ...(servingFallbackReason ? { estimatorFallbackReason: servingFallbackReason } : {}),
             },
           });
 

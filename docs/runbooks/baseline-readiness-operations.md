@@ -230,6 +230,29 @@ in provenance columns and source events regardless of mode.
 - **Exemptions (never generated in any mode):** PRE_SYMBOLIC observational
   pathways and adult structured instruments.
 
+### `AIVO_BASELINE_ESTIMATOR` (assessment-svc) — `sgd | posterior`
+
+- **What it selects:** which ability estimator's θ lands in the finalized
+  placement (`result.finalTheta` + its 0.1-rounded `thetaPlacement` twin).
+  `sgd` (the default — and the value used for ANY unset/unknown setting) is
+  the live Elo-walk estimator (`elo-sgd-3pl/1.0.0`); `posterior` serves the
+  EAP posterior mean (`aivo-posterior/1.0.0`,
+  `packages/adaptive-baseline/src/estimation.ts`).
+- **Shadow-first cutover:** EVERY finalize computes BOTH estimators over the
+  same independent evidence and persists the comparison (θs, SEs, versions,
+  |Δ|, ±2·SE agreement) in the session state (`estimatorShadow`) and in the
+  `BASELINE_ASSESSMENT_COMPLETED` audit details. Flip to `posterior` only
+  after reviewing measured agreement across real sessions — never on
+  assumption. Per-subject θs remain SGD-based in either mode.
+- **Fail-closed:** in `posterior` mode a prior-only (zero usable evidence)
+  or non-converged (bound-pinned) posterior NEVER serves — finalize falls
+  back to SGD and logs `baseline_estimator_posterior_fallback` with the
+  typed reason; the audit row carries `estimatorFallbackReason`.
+- **Rollback:** unset the variable (or set `sgd`) and restart
+  assessment-svc. Already-finalized placements are untouched — the serving
+  estimator + version are stamped per session, so a mixed history stays
+  attributable.
+
 ## 6. PII rules for traces, logs and metrics
 
 - **Metrics labels are machine codes only** — blocker-code families, typed
