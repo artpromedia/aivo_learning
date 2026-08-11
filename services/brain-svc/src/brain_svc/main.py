@@ -16,6 +16,7 @@ from brain_svc.routes import (
     brain,
     curriculum,
     curriculum_context,
+    curriculum_entities,
     health,
     pacing,
     playground,
@@ -168,5 +169,10 @@ app.include_router(analysis.router, prefix="/api/brain/analysis", tags=["AI Anal
 app.include_router(curriculum.router, prefix="/api/brain/curriculum", tags=["Curriculum"])
 app.include_router(pacing.router, prefix="/api/brain/pacing", tags=["Pacing"])
 app.include_router(curriculum_context.router, prefix="/api/brain", tags=["Curriculum Context"])
+app.include_router(
+    curriculum_entities.router,
+    prefix="/api/brain/curriculum-entities",
+    tags=["Curriculum Entities"],
+)
 app.include_router(adaptation.router, prefix="/api/brain", tags=["Tutor Adaptation"])
 app.include_router(playground.router, prefix="/api/brain/playground", tags=["Playground"])
