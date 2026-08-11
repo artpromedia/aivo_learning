@@ -1141,14 +1141,16 @@ def transition_campaign(
     try:
         campaign = session.execute(
             text(
-                """SELECT status, created_by, family_member, model_version, scorecard
+                """SELECT status, created_by, family_member, model_version,
+                          artifact_digest, receipt_digest, receipt,
+                          eval_suite_version, code_sha
                    FROM training_campaigns WHERE id = :cid FOR UPDATE"""
             ),
             {"cid": campaign_id},
-        ).first()
+        ).mappings().first()
         if campaign is None:
             raise HTTPException(status_code=404, detail="unknown campaign")
-        from_status, created_by = campaign[0], str(campaign[1])
+        from_status, created_by = campaign["status"], str(campaign["created_by"])
         issues: list[str] = []
         if not is_transition_allowed(from_status, to_status):
             issues.append(f"transition-not-allowed:{from_status}->{to_status}")
@@ -1158,12 +1160,35 @@ def transition_campaign(
             issues.append("reason:required-for-demotion")
         if from_status == "draft" and to_status == "approved" and actor == created_by:
             issues.append("two-person-rule:approver-must-differ-from-author")
-        if (
-            from_status == "evaluating"
-            and to_status == "qualified"
-            and (not isinstance(body.get("scorecard"), dict) or not body.get("scorecard"))
-        ):
-            issues.append("scorecard:required-for-qualification")
+        if from_status == "evaluating" and to_status == "qualified":
+            scorecard_raw = body.get("scorecard")
+            if not isinstance(scorecard_raw, dict) or not scorecard_raw:
+                issues.append("scorecard:required-for-qualification")
+            else:
+                from model_serving_svc.model_program import (
+                    scorecard_qualification_blockers,
+                )
+
+                manifest_digests = {
+                    r[0]
+                    for r in session.execute(
+                        text(
+                            """SELECT m.manifest_digest
+                               FROM training_campaign_manifests cm
+                               JOIN training_dataset_manifests m
+                                 ON m.id = cm.manifest_id
+                               WHERE cm.campaign_id = :cid
+                                 AND m.manifest_digest IS NOT NULL"""
+                        ),
+                        {"cid": campaign_id},
+                    ).all()
+                }
+                issues.extend(
+                    f"scorecard:{blocker}"
+                    for blocker in scorecard_qualification_blockers(
+                        scorecard_raw, dict(campaign), manifest_digests
+                    )
+                )
         if (
             from_status == "evaluating"
             and to_status == "rejected"
@@ -1178,11 +1203,16 @@ def transition_campaign(
                        WHERE model_id = :mid AND model_version = :mv AND stage = :stage
                        LIMIT 1"""
                 ),
-                {"mid": campaign[2], "mv": campaign[3], "stage": binding_stage},
+                {
+                    "mid": campaign["family_member"],
+                    "mv": campaign["model_version"],
+                    "stage": binding_stage,
+                },
             ).first()
             if binding is None:
                 issues.append(
-                    f"no-deployment-binding:{campaign[2]}@{campaign[3]}:{binding_stage}"
+                    f"no-deployment-binding:{campaign['family_member']}"
+                    f"@{campaign['model_version']}:{binding_stage}"
                 )
         if issues:
             session.rollback()

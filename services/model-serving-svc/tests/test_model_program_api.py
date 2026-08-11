@@ -218,6 +218,32 @@ def _transition(client, campaign_id, to_status, actor=STEWARD, **extra):
     )
 
 
+def _passing_scorecard(artifact_digest, receipt_digest, manifest_digest, **overrides):
+    from aivo_ml.evals import ModelScorecard, get_suite
+    from aivo_ml.evals.suite import CategoryResult
+
+    suite = get_suite("edu-eval/1.0.0")
+    scorecard = ModelScorecard(
+        scorecard_id=f"sc_{uuid.uuid4().hex[:8]}",
+        model_id=overrides.get("model_id", "aivo-educore"),
+        model_version=overrides.get("model_version", "0.1.0-mptest"),
+        artifact_digest=overrides.get("override_artifact_digest", artifact_digest),
+        receipt_digest=receipt_digest,
+        dataset_manifest_digests=[manifest_digest],
+        eval_suite_version=suite.version,
+        eval_suite_digest=suite.digest(),
+        code_sha="b" * 40,
+        runtime_image_digest="sha256:" + "e" * 64,
+        data_origin=overrides.get("data_origin", "synthetic"),
+        evaluated_at="2026-08-11T01:00:00Z",
+        results=[
+            CategoryResult(category=c, status=overrides.get("status_for_all", "passed"))
+            for c in suite.categories
+        ],
+    )
+    return scorecard.to_dict()
+
+
 def _signed_receipt(corpus_digest, config_digest, artifact_digest, **overrides):
     from aivo_ml.receipts import (
         TrainingInputs,
@@ -599,18 +625,43 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
         headers=RUNNER,
     )
     assert res.status_code == 200, res.text
+    receipt_digest = res.json()["receiptDigest"]
 
     assert _transition(client, campaign_id, "evaluating", actor=APPROVER).status_code == 200
     res = _transition(client, campaign_id, "qualified", actor=APPROVER)
     assert res.status_code == 409  # scorecard required
+
+    # A structurally-empty scorecard cannot qualify anything.
     res = _transition(
-        client,
-        campaign_id,
-        "qualified",
-        actor=APPROVER,
+        client, campaign_id, "qualified", actor=APPROVER,
         scorecard={"scorecardId": "sc-1", "dataOrigin": "synthetic"},
     )
-    assert res.status_code == 200
+    assert res.status_code == 409
+
+    # A perfect scorecard for a DIFFERENT artifact qualifies nothing here.
+    wrong = _passing_scorecard(
+        artifact, receipt_digest, manifest_digest,
+        override_artifact_digest="sha256:" + "f" * 64,
+    )
+    res = _transition(client, campaign_id, "qualified", actor=APPROVER, scorecard=wrong)
+    assert res.status_code == 409
+    assert any(
+        "binding-mismatch:artifactDigest" in i for i in res.json()["detail"]["issues"]
+    )
+
+    # A scorecard with an unpassed category is refused.
+    unpassed = _passing_scorecard(
+        artifact, receipt_digest, manifest_digest, status_for_all="not_run"
+    )
+    res = _transition(client, campaign_id, "qualified", actor=APPROVER, scorecard=unpassed)
+    assert res.status_code == 409
+    assert any("category-not-run" in i for i in res.json()["detail"]["issues"])
+
+    res = _transition(
+        client, campaign_id, "qualified", actor=APPROVER,
+        scorecard=_passing_scorecard(artifact, receipt_digest, manifest_digest),
+    )
+    assert res.status_code == 200, res.text
 
     # REGISTERED requires an actual deployment binding at offline.
     res = _transition(client, campaign_id, "registered", actor=APPROVER)

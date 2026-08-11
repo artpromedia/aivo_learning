@@ -16,7 +16,7 @@ synthetic fixtures. Specifically:
 
 | Claim | Status |
 | --- | --- |
-| Pipeline code exists and runs | **Yes** — 140 tests |
+| Pipeline code exists and runs | **Yes** — 170 tests |
 | Training loop learns on a real objective | **Yes** — on toy data, on CPU |
 | Recovery resumes rather than restarts | **Yes** — tested |
 | Distributed harness wired for `torchrun` | **Yes** — untested above world_size 1 |
@@ -80,6 +80,13 @@ src/aivo_ml/
   training/model.py         decoder-only transformer LM (torch)
   training/pretrain.py      DDP loop, checkpointing, recovery, receipts
   training/distill.py       KL distillation (Track A compression)
+  training/sft.py           supervised fine-tuning (prompt-masked loss)
+  training/dpo.py           preference post-training (frozen-ref DPO)
+  training/quantize.py      dynamic int8 + measured cost report
+  tokenizer/manifest_tokenizer.py  tokenizer↔manifest digest binding
+  evals/                    versioned edu eval suites + scorecards
+  export.py                 content-addressed, tamper-refusing bundles
+  runtime.py                minimal HTTP runtime (version-attributed)
   campaign.py               training-campaign runner (claims from
                             model-serving-svc; K8s Job / operator host)
   receipts.py               signed training receipts + the promotion gate
@@ -121,8 +128,8 @@ discovered later:
    service verifying the signed receipt against the campaign's pins —
    exists; registration is the remaining consumer. See
    docs/aivo-model-program/GAP_LEDGER.md MTO-7.)
-6. **No quantization.** Track A's "distillation and quantization" is half
-   done — distillation is implemented, quantization is not.
-7. **No preference post-training.** Track A's "supervised and preference
-   post-training" is not implemented; only continued pretraining and
-   distillation are.
+6. ~~No quantization.~~ **Closed**: `training/quantize.py` (dynamic int8
+   with a measured size/loss report and a safe state-dict loader).
+7. ~~No preference post-training.~~ **Closed**: `training/sft.py`
+   (prompt-masked supervision) and `training/dpo.py` (frozen-reference
+   DPO), both writing honest receipts on every exit.

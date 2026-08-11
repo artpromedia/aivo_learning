@@ -305,6 +305,51 @@ def validate_report_submission(body: dict[str, Any]) -> list[str]:
     return issues
 
 
+def scorecard_qualification_blockers(
+    scorecard_raw: dict[str, Any],
+    campaign: dict[str, Any],
+    campaign_manifest_digests: set[str],
+) -> list[str]:
+    """Why this scorecard does NOT qualify this campaign's artifact.
+
+    Two layers, both fail-closed: the scorecard against ITSELF and its
+    frozen suite (aivo_ml.evals.qualification_blockers — every category
+    must have run and passed), then the BINDING cross-checks against the
+    campaign row — a perfect scorecard for a different artifact, receipt,
+    suite, code SHA or corpus qualifies nothing here.
+    """
+    from aivo_ml.evals import ModelScorecard, get_suite, qualification_blockers
+
+    scorecard = ModelScorecard.from_dict(scorecard_raw)
+    try:
+        suite = get_suite(scorecard.eval_suite_version)
+    except KeyError:
+        return [f"unknown-eval-suite:{scorecard.eval_suite_version}"]
+    blockers = qualification_blockers(scorecard, suite)
+
+    checks: tuple[tuple[str, str, str | None], ...] = (
+        ("modelId", scorecard.model_id, campaign.get("family_member")),
+        ("modelVersion", scorecard.model_version, campaign.get("model_version")),
+        ("artifactDigest", scorecard.artifact_digest, campaign.get("artifact_digest")),
+        ("receiptDigest", scorecard.receipt_digest, campaign.get("receipt_digest")),
+        ("evalSuiteVersion", scorecard.eval_suite_version, campaign.get("eval_suite_version")),
+        ("codeSha", scorecard.code_sha, campaign.get("code_sha")),
+    )
+    for name, on_scorecard, on_campaign in checks:
+        if on_campaign is None or on_scorecard != on_campaign:
+            blockers.append(f"binding-mismatch:{name}:{on_scorecard}!={on_campaign}")
+    receipt = campaign.get("receipt") or {}
+    receipt_origin = (receipt.get("inputs") or {}).get("data_origin")
+    if scorecard.data_origin != receipt_origin:
+        blockers.append(
+            f"binding-mismatch:dataOrigin:{scorecard.data_origin}!={receipt_origin}"
+        )
+    for digest in scorecard.dataset_manifest_digests:
+        if digest not in campaign_manifest_digests:
+            blockers.append(f"dataset-manifest-not-pinned-by-campaign:{digest}")
+    return blockers
+
+
 def manifest_approval_blockers(
     manifest_status: str,
     manifest_digest: str | None,
