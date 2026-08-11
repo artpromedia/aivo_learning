@@ -1506,6 +1506,13 @@
    "when": 1786156450010,
    "tag": "0214_model_training_governance",
    "breakpoints": true
+  },
+  {
+   "idx": 213,
+   "version": "7",
+   "when": 1786156450011,
+   "tag": "0215_binding_receipt_gate",
+   "breakpoints": true
   }
  ]
 }

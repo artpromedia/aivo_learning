@@ -36,6 +36,8 @@ FAMILY = (
 @pytest.fixture(autouse=True)
 def _token_env(monkeypatch):
     monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", "test-token")
+    # ADR 0018: registration verifies signed receipts — the suite holds the key.
+    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "gateway-test-key")
 
 
 @pytest.fixture()
@@ -47,7 +49,9 @@ def client():
 
 
 def _binding(model_id, stage, version, rollback=None, activated_at="2026-08-01T00:00:00Z"):
-    return {
+    from tests.test_gateway import signed_receipt_for
+
+    body = {
         "deploymentId": f"dep_{uuid.uuid4().hex[:12]}",
         "modelId": model_id,
         "modelVersion": version,
@@ -65,6 +69,9 @@ def _binding(model_id, stage, version, rollback=None, activated_at="2026-08-01T0
             "datasetManifestIds": ["dsm_1"],
         },
     }
+    # ADR 0018: registration requires the signed receipt for the artifact.
+    body["receipt"] = signed_receipt_for(body)
+    return body
 
 
 def _climb_to_production(client, model_id, version):

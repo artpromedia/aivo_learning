@@ -88,7 +88,7 @@ def _stub_hosted(monkeypatch, calls):
 def _stub_plane(monkeypatch, result):
     """Stand in for the AIVO serving plane (model-serving-svc)."""
 
-    async def fake_try(model_id, payload):
+    async def fake_try(model_id, payload, tenant_id=None):
         if isinstance(result, dict):
             self_hosted_route._counters["attempted"] += 1
             self_hosted_route._counters["served"] += 1
@@ -156,6 +156,7 @@ async def test_unset_default_is_byte_identical_prior_behavior(monkeypatch):
     # No AIVO attempt was ever made — the tally is untouched.
     assert self_hosted_route.routing_counters() == {
         "attempted": 0, "served": 0, "fell_back": 0, "suppressed": 0,
+        "halted_skips": 0, "not_in_rollout": 0,
     }
 
 

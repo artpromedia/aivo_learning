@@ -100,6 +100,7 @@ async def test_serves_from_the_self_hosted_plane(monkeypatch):
     assert result["deploymentId"] == "dep_1"
     assert route.routing_counters() == {
         "attempted": 1, "served": 1, "fell_back": 0, "suppressed": 0,
+        "halted_skips": 0, "not_in_rollout": 0,
     }
 
 
@@ -152,6 +153,7 @@ async def test_unconfigured_model_is_not_even_attempted(monkeypatch):
     # Not a fallback — it was never a self-hosted candidate.
     assert route.routing_counters() == {
         "attempted": 0, "served": 0, "fell_back": 0, "suppressed": 0,
+        "halted_skips": 0, "not_in_rollout": 0,
     }
 
 
@@ -205,6 +207,7 @@ async def test_a_fallback_opens_the_breaker_and_suppression_is_counted(monkeypat
     # One HTTP round-trip, not three — and the skips are measured, not silent.
     assert route.routing_counters() == {
         "attempted": 1, "served": 0, "fell_back": 1, "suppressed": 2,
+        "halted_skips": 0, "not_in_rollout": 0,
     }
 
 

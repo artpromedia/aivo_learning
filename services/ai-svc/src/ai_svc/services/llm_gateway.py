@@ -271,8 +271,10 @@ async def generate_completion(
         # served from the self-hosted plane. Any problem there falls back to
         # the hosted cascade below — a degraded self-hosted plane is a
         # routing fallback, never a learner-visible outage.
-        if should_try_self_hosted(model):
-            self_hosted = await try_self_hosted(model, {"prompt": user_prompt})
+        if should_try_self_hosted(model, tenant_id):
+            self_hosted = await try_self_hosted(
+                model, {"prompt": user_prompt}, tenant_id=tenant_id
+            )
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
                 content = str(self_hosted.get("output", ""))
@@ -436,8 +438,10 @@ async def generate_chat_completion(
             logger.warning("Skipping model %s (disabled by safety circuit breaker)", model)
             route.append({"model": model, "outcome": "skipped_breaker"})
             continue
-        if not stream and should_try_self_hosted(model):
-            self_hosted = await try_self_hosted(model, {"messages": messages})
+        if not stream and should_try_self_hosted(model, tenant_id):
+            self_hosted = await try_self_hosted(
+                model, {"messages": messages}, tenant_id=tenant_id
+            )
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
                 content = str(self_hosted.get("output", ""))

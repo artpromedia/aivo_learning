@@ -121,13 +121,11 @@ discovered later:
    `corpus/shards.py` provides content-addressed immutable token shards
    and `MemmapTokenDataset`, equivalence-pinned against `TokenDataset` by
    test; the campaign runner trains through it.
-5. **The promotion gate is not yet wired into model-serving-svc.**
-   `evaluate_promotion` is the intended check at deployment registration,
-   which would let the existing stage ladder rest on verifiable evidence
-   that a model was trained at all. (The campaign COMPLETION gate — the
-   service verifying the signed receipt against the campaign's pins —
-   exists; registration is the remaining consumer. See
-   docs/aivo-model-program/GAP_LEDGER.md MTO-7.)
+5. ~~The promotion gate is not yet wired into model-serving-svc.~~
+   **Closed**: `POST /internal/deployments` now requires the signed
+   receipt and consults `evaluate_promotion` fail-closed; pre-gate rows
+   are explicit `unverified_legacy` and cannot justify promotions
+   (ADR 0018, migration 0215).
 6. ~~No quantization.~~ **Closed**: `training/quantize.py` (dynamic int8
    with a measured size/loss report and a safe state-dict loader).
 7. ~~No preference post-training.~~ **Closed**: `training/sft.py`

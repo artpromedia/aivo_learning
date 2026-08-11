@@ -673,10 +673,11 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
             text(
                 """INSERT INTO model_deployment_bindings
                     (deployment_id, model_id, model_version, artifact_digest, stage,
-                     scorecard, gateway_route, activated_at, active)
+                     scorecard, gateway_route, activated_at, active, receipt_status)
                    VALUES ('dep_mptest_1', 'aivo-educore', '0.1.0-mptest', :digest,
                            'offline', CAST(:scorecard AS jsonb),
-                           'model-serving-svc:/v1/aivo-educore/invoke', now(), false)"""
+                           'model-serving-svc:/v1/aivo-educore/invoke', now(), false,
+                           'unverified_legacy')"""
             ),
             {"digest": artifact, "scorecard": json.dumps({"scorecardId": "sc-1"})},
         )
