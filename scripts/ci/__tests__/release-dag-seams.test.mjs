@@ -209,6 +209,25 @@ test("build-artifacts: certification is invoked automatically with the exact dig
   assert.match(buildArtifacts, /AGENT_EVAL_MODEL unset/);
 });
 
+test("build-artifacts: the provider probe is fail-closed with a disclosed default-only fallback", () => {
+  const step = stepBlock(buildArtifacts, "Probe provider serviceability (fail closed, disclosed fallback)");
+  // HTTP 200 is the only pass — a skipped or errored probe can never read as serving.
+  assert.match(step, /"\$\{code\}" = "200"/);
+  // The ONLY fallback target is the documented platform default…
+  assert.match(step, /DEFAULT_PROVIDER: anthropic/);
+  assert.match(step, /DEFAULT_MODEL: anthropic\/claude-opus-5/);
+  // …the fallback is disclosed, never silent…
+  assert.match(step, /::warning title=Certification provider fallback::/);
+  assert.match(step, /GITHUB_STEP_SUMMARY/);
+  // …and a world where nothing can serve still fails the release, with receipts.
+  assert.match(step, /No certification provider can serve/);
+  assert.match(step, /exit 1/);
+  // The job's provider/model outputs (which certify consumes via needs)
+  // come from the PROBED pin, not the raw resolution.
+  assert.match(buildArtifacts, /provider: \$\{\{ steps\.probe\.outputs\.provider \}\}/);
+  assert.match(buildArtifacts, /model: \$\{\{ steps\.probe\.outputs\.model \}\}/);
+});
+
 test("build-artifacts: manifest hard-depends on certify and embeds the sealed scorecard", () => {
   const manifestNeeds = buildArtifacts.match(/\n {2}manifest:\n(?:.*\n)*?\s+needs:\s*\[([^\]]*)\]/)?.[1] ?? "";
   assert.ok(manifestNeeds.includes("certify"), `manifest needs [${manifestNeeds}] must include certify`);
