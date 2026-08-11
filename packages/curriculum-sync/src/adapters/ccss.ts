@@ -95,9 +95,9 @@ export class CcssConnector implements CurriculumSourceConnector {
   async fetch(artifact: DiscoveredArtifact, context: ConnectorContext): Promise<RawArtifactPart> {
     const res = await context.safeFetch({ url: artifact.url });
     if (res.kind === "not_modified") {
-      // The API sends no validators, so a 304 here would be a protocol
-      // surprise — treat it as an error rather than inventing content.
-      throw new ConnectorBlockedError("descriptor_incomplete", "unexpected 304 from a source without validators");
+      // No conditional headers were sent — a 304 would be a protocol
+      // surprise; refuse rather than inventing content.
+      throw new Error("unexpected 304: no conditional headers were sent");
     }
     return {
       partKey: artifact.partKey,

@@ -245,15 +245,14 @@ class PdfPublicationConnector implements CurriculumSourceConnector {
   }
 
   async fetch(artifact: DiscoveredArtifact, context: ConnectorContext): Promise<RawArtifactPart> {
-    const res = await context.safeFetch({
-      url: artifact.url,
-      lastModified: context.previous.lastModified,
-    });
+    // No conditional headers here: the ENGINE owns 304 semantics (it sends
+    // them only when a fast-path unchanged receipt would be correct — e.g.
+    // never when the parser version changed and the content must be
+    // reprocessed). An adapter-level conditional would wrongly 304 those
+    // reprocess runs.
+    const res = await context.safeFetch({ url: artifact.url });
     if (res.kind === "not_modified") {
-      throw new ConnectorBlockedError(
-        "descriptor_incomplete",
-        "per-part 304 outside the engine's unchanged path",
-      );
+      throw new Error("unexpected 304: no conditional headers were sent");
     }
     return {
       partKey: artifact.partKey,

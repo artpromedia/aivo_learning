@@ -271,15 +271,11 @@ export class GbNationalCurriculumConnector implements CurriculumSourceConnector 
   }
 
   async fetch(artifact: DiscoveredArtifact, context: ConnectorContext): Promise<RawArtifactPart> {
-    const res = await context.safeFetch({
-      url: artifact.url,
-      etag: context.previous.etag,
-    });
+    // No conditional headers: the engine owns 304 semantics (its fast path
+    // sends them only when an unchanged receipt would be correct).
+    const res = await context.safeFetch({ url: artifact.url });
     if (res.kind === "not_modified") {
-      throw new ConnectorBlockedError(
-        "descriptor_incomplete",
-        "per-part 304 outside the engine's unchanged path",
-      );
+      throw new Error("unexpected 304: no conditional headers were sent");
     }
     const body = res.body.toString("utf8");
     let upstreamVersion: string | undefined;

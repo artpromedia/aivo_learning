@@ -272,6 +272,27 @@ export async function executeRun(deps: EngineDeps, claimedRun: RunRow): Promise<
     return { runId, status: "failed", errorCode: "connector_missing" };
   }
 
+  // A run that keeps hard-crashing its worker never reaches the normal
+  // failure path — its lease expires, it is reclaimed with attempts+1, and
+  // without this bound it would loop forever. Over-budget claims go
+  // straight to dead_letter.
+  if (attempts > maxAttempts) {
+    const at = now();
+    await finishRun(db, runId, { status: "dead_letter", errorCode: "stale_claim_exhausted" }, at);
+    await appendSyncEvent(db, {
+      connectorId,
+      runId,
+      eventType: "run_dead_letter",
+      details: { errorCode: "stale_claim_exhausted", attempts, maxAttempts },
+      correlationId,
+    });
+    metrics.increment("curriculum_sync_dead_letter_total", {
+      sourceId: connector.sourceId,
+      errorCode: "stale_claim_exhausted",
+    });
+    return { runId, status: "dead_letter", errorCode: "stale_claim_exhausted" };
+  }
+
   const fail = async (errorCode: string, errorMeta: Record<string, unknown>): Promise<RunOutcome> => {
     const dead = attempts >= maxAttempts;
     const status = dead ? "dead_letter" : "failed";
@@ -536,6 +557,7 @@ async function unchangedOutcome(
   runId: string,
   correlationId: string,
   detail: Record<string, unknown>,
+  connectorPatch: Record<string, unknown> = {},
 ): Promise<RunOutcome> {
   const at = nowOf(deps);
   await finishRun(deps.db, runId, { status: "unchanged", responseMeta: detail }, at);
@@ -546,6 +568,7 @@ async function unchangedOutcome(
       lastRunId: runId,
       consecutiveFailures: 0,
       updatedAt: at,
+      ...connectorPatch,
     })
     .where(eq(curriculumSourceConnectors.id, connector.id));
   await appendSyncEvent(deps.db, {
@@ -595,17 +618,38 @@ async function continueWithParts(
   }
 
   // ---- idempotency: same content + same code = the earlier run's result ---
-  const idempotencyKey = `${connector.sourceId}|${contentSha}|${descriptor.parserVersion}|${descriptor.normalizerVersion}`.slice(0, 200);
+  // The code identity is hashed so the key NEVER truncates (sourceId ≤64 +
+  // sha 64 + hex16 + separators fits varchar(200) with room to spare —
+  // naive concatenation could silently cut the normalizer version off).
+  const codeIdentity = sha256OfBuffer(
+    Buffer.from(`${descriptor.parserVersion}|${descriptor.normalizerVersion}`, "utf8"),
+  ).slice(0, 16);
+  const idempotencyKey = `${connector.sourceId}|${contentSha}|${codeIdentity}`;
   const [priorRun] = await db
     .select({ id: curriculumSourceSyncRuns.id, status: curriculumSourceSyncRuns.status })
     .from(curriculumSourceSyncRuns)
     .where(eq(curriculumSourceSyncRuns.idempotencyKey, idempotencyKey))
     .limit(1);
   if (priorRun && priorRun.status === "succeeded") {
-    return unchangedOutcome(deps, connector, runId, correlationId, {
-      via: "idempotent_replay",
-      replayedRunId: priorRun.id,
-    });
+    // The replay is an unchanged receipt, but the connector's content
+    // identity must still move: an upstream REVERT to previously-synced
+    // content would otherwise leave last_artifact_sha256 pointing at the
+    // reverted-away content forever, misleading operators.
+    return unchangedOutcome(
+      deps,
+      connector,
+      runId,
+      correlationId,
+      { via: "idempotent_replay", replayedRunId: priorRun.id },
+      {
+        lastArtifactSha256: contentSha,
+        lastUpstreamVersion:
+          parts.map((p) => p.upstreamVersion).filter(Boolean).sort().join("|").slice(0, 128) ||
+          null,
+        lastEtag: parts.length === 1 ? (parts[0]!.etag ?? null) : null,
+        lastLastModified: parts.length === 1 ? (parts[0]!.lastModified ?? null) : null,
+      },
+    );
   }
 
   const retrievedAt = now().toISOString();
@@ -727,9 +771,17 @@ async function continueWithParts(
       : ("content" as const);
 
   const impact = await computeImpactCounts(db, connector.alignmentSourceId);
-  const createdVersionIds: string[] = [];
-  const createdDiffIds: string[] = [];
+  const previousArtifactId = await artifactIdForSha(deps, connector.id, connector.lastArtifactSha256);
 
+  // Diff computation + immutable document storage happen BEFORE the
+  // transaction (pure computation and content-addressed idempotent puts);
+  // every DB row lands atomically inside it.
+  const changedSubjects: Array<{
+    subjectDraft: CanonicalSubjectDraft;
+    counts: ReturnType<typeof computeSemanticDiff>["counts"];
+    diffKey: string;
+    diffSha: string;
+  }> = [];
   for (const subjectDraft of draft.subjects) {
     const prevSubject = previousDraft?.subjects.find((s) => s.subject === subjectDraft.subject) ?? null;
     const { document, counts } = computeSemanticDiff(
@@ -738,91 +790,107 @@ async function continueWithParts(
       { changeOrigin },
     );
     if (previousDraft !== null && !hasSemanticChanges(counts)) continue;
-
-    const versionId = await createDraftVersion(deps, connector, subjectDraft, draft, {
-      runId,
-      artifactId,
-      contentSha,
-      normalizedKey,
-      correlationId,
-      requestedBy: null,
-    });
-    createdVersionIds.push(versionId);
-
-    const previousVersionId = await latestSyncedVersionId(deps, connector.id, subjectDraft.subject);
     const diffJson = Buffer.from(JSON.stringify(document));
     const diffSha = sha256OfBuffer(diffJson);
     const diffKey = artifactStorageKey(connector.sourceId, "diff", diffSha);
     await deps.storage.put(diffKey, diffJson, "application/json");
-    const [diffRow] = await db
-      .insert(curriculumSourceDiffs)
-      .values({
-        connectorId: connector.id,
-        runId,
-        previousArtifactId: await artifactIdForSha(deps, connector.id, connector.lastArtifactSha256),
-        candidateArtifactId: artifactId,
-        previousVersionId,
-        candidateVersionId: versionId,
-        changeCounts: counts,
-        impactCounts: impact,
-        changeOrigin,
-        diffStorageKey: diffKey,
-        diffSha256: diffSha,
-      })
-      .returning({ id: curriculumSourceDiffs.id });
-    createdDiffIds.push(diffRow.id);
-    metrics.observe(
-      "curriculum_sync_diff_size",
-      counts.objectivesAdded + counts.objectivesRemoved + counts.objectivesChanged,
-      { sourceId: connector.sourceId, subject: subjectDraft.subject },
-    );
+    changedSubjects.push({ subjectDraft, counts, diffKey, diffSha });
   }
 
-  // ---- finish --------------------------------------------------------------
+  // ---- ONE TRANSACTION: drafts + diffs + run finish + connector advance ----
+  // A mid-run crash previously left committed drafts behind a run that was
+  // still retryable (the idempotency key is only written here) — the retry
+  // would then create DUPLICATE drafts. Atomicity makes the retry safe:
+  // either everything landed (key present ⇒ replay receipt) or nothing did.
   const at = now();
-  await db
-    .update(curriculumSourceSyncRuns)
-    .set({
-      status: "succeeded",
-      stage: "done",
-      resultArtifactId: artifactId,
-      draftVersionId: createdVersionIds[0] ?? null,
-      diffId: createdDiffIds[0] ?? null,
-      idempotencyKey,
-      upstreamVersion: upstreamVersion ?? null,
-      etag: parts.length === 1 ? (parts[0]!.etag ?? null) : null,
-      lastModified: parts.length === 1 ? (parts[0]!.lastModified ?? null) : null,
-      responseMeta: {
-        parts: parts.length,
-        totalBytes,
-        normalizedStorageKey: normalizedKey,
-        draftVersionIds: createdVersionIds,
-        diffIds: createdDiffIds,
-        changeOrigin,
-      },
-      errorCode: null,
-      errorMeta: {},
-      finishedAt: at,
-      leaseExpiresAt: null,
-      updatedAt: at,
-    })
-    .where(eq(curriculumSourceSyncRuns.id, runId));
-  await db
-    .update(curriculumSourceConnectors)
-    .set({
-      lastRunId: runId,
-      lastCheckedAt: at,
-      lastChangedAt: at,
-      lastArtifactSha256: contentSha,
-      lastEtag: parts.length === 1 ? (parts[0]!.etag ?? null) : null,
-      lastLastModified: parts.length === 1 ? (parts[0]!.lastModified ?? null) : null,
-      lastUpstreamVersion: upstreamVersion ?? null,
-      parserVersion: descriptor.parserVersion,
-      normalizerVersion: descriptor.normalizerVersion,
-      consecutiveFailures: 0,
-      updatedAt: at,
-    })
-    .where(eq(curriculumSourceConnectors.id, connector.id));
+  const createdVersionIds: string[] = [];
+  const createdDiffIds: string[] = [];
+  await db.transaction(async (tx: any) => {
+    for (const { subjectDraft, counts, diffKey, diffSha } of changedSubjects) {
+      const versionId = await createDraftVersion(tx, connector, subjectDraft, draft, {
+        runId,
+        artifactId,
+        contentSha,
+        normalizedKey,
+        correlationId,
+        requestedBy: null,
+      });
+      createdVersionIds.push(versionId);
+
+      const previousVersionId = await latestSyncedVersionId(
+        tx,
+        connector.id,
+        subjectDraft.subject,
+        versionId,
+      );
+      const [diffRow] = await tx
+        .insert(curriculumSourceDiffs)
+        .values({
+          connectorId: connector.id,
+          runId,
+          previousArtifactId,
+          candidateArtifactId: artifactId,
+          previousVersionId,
+          candidateVersionId: versionId,
+          changeCounts: counts,
+          impactCounts: impact,
+          changeOrigin,
+          diffStorageKey: diffKey,
+          diffSha256: diffSha,
+        })
+        .returning({ id: curriculumSourceDiffs.id });
+      createdDiffIds.push(diffRow.id);
+      metrics.observe(
+        "curriculum_sync_diff_size",
+        counts.objectivesAdded + counts.objectivesRemoved + counts.objectivesChanged,
+        { sourceId: connector.sourceId, subject: subjectDraft.subject },
+      );
+    }
+
+    await tx
+      .update(curriculumSourceSyncRuns)
+      .set({
+        status: "succeeded",
+        stage: "done",
+        resultArtifactId: artifactId,
+        draftVersionId: createdVersionIds[0] ?? null,
+        diffId: createdDiffIds[0] ?? null,
+        idempotencyKey,
+        upstreamVersion: upstreamVersion ?? null,
+        etag: parts.length === 1 ? (parts[0]!.etag ?? null) : null,
+        lastModified: parts.length === 1 ? (parts[0]!.lastModified ?? null) : null,
+        responseMeta: {
+          parts: parts.length,
+          totalBytes,
+          normalizedStorageKey: normalizedKey,
+          draftVersionIds: createdVersionIds,
+          diffIds: createdDiffIds,
+          changeOrigin,
+        },
+        errorCode: null,
+        errorMeta: {},
+        finishedAt: at,
+        leaseExpiresAt: null,
+        updatedAt: at,
+      })
+      .where(eq(curriculumSourceSyncRuns.id, runId));
+    await tx
+      .update(curriculumSourceConnectors)
+      .set({
+        lastRunId: runId,
+        lastCheckedAt: at,
+        lastChangedAt: at,
+        lastArtifactSha256: contentSha,
+        lastEtag: parts.length === 1 ? (parts[0]!.etag ?? null) : null,
+        lastLastModified: parts.length === 1 ? (parts[0]!.lastModified ?? null) : null,
+        lastUpstreamVersion: upstreamVersion ?? null,
+        parserVersion: descriptor.parserVersion,
+        normalizerVersion: descriptor.normalizerVersion,
+        consecutiveFailures: 0,
+        updatedAt: at,
+      })
+      .where(eq(curriculumSourceConnectors.id, connector.id));
+  });
   await appendSyncEvent(db, {
     connectorId: connector.id,
     runId,
@@ -897,25 +965,31 @@ async function artifactIdForSha(
   return row?.id ?? null;
 }
 
-/** Most recent synced version for (connector, subject) — the diff baseline row. */
+/**
+ * Most recent synced version for (connector, subject) EXCLUDING the draft
+ * just created — the diff baseline row. Ordered by the per-(connector,
+ * subject) monotonic versionNumber, so equal createdAt timestamps can
+ * never mis-pick the baseline.
+ */
 async function latestSyncedVersionId(
-  deps: EngineDeps,
+  db: any,
   connectorId: string,
   subject: string,
+  excludeVersionId: string,
 ): Promise<string | null> {
-  const rows = await deps.db
+  const rows = await db
     .select({ id: curriculumVersions.id })
     .from(curriculumVersions)
     .where(
       and(
         eq(curriculumVersions.subject, subject),
         sql`${curriculumVersions.provenance} ->> 'connectorId' = ${connectorId}`,
+        sql`${curriculumVersions.id} <> ${excludeVersionId}`,
       ),
     )
-    .orderBy(sql`${curriculumVersions.createdAt} DESC`)
-    .limit(2);
-  // rows[0] is the draft we just created; the baseline is the one before it.
-  return rows[1]?.id ?? null;
+    .orderBy(sql`${curriculumVersions.versionNumber} DESC, ${curriculumVersions.createdAt} DESC`)
+    .limit(1);
+  return rows[0]?.id ?? null;
 }
 
 /**
@@ -925,7 +999,7 @@ async function latestSyncedVersionId(
  * requesting operator.
  */
 async function createDraftVersion(
-  deps: EngineDeps,
+  db: any,
   connector: any,
   subjectDraft: CanonicalSubjectDraft,
   draft: CanonicalCurriculumDraft,
@@ -938,7 +1012,6 @@ async function createDraftVersion(
     requestedBy: string | null;
   },
 ): Promise<string> {
-  const db = deps.db;
   const [countRow] = await db
     .select({ n: sql<number>`COUNT(*)` })
     .from(curriculumVersions)

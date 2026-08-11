@@ -64,6 +64,14 @@ describe("address policy — default deny over non-public space", () => {
     expect(blocked("::ffff:93.184.216.34")).toBe(false);
   });
 
+  it("blocks the deprecated IPv4-compatible ::/96 form outright", () => {
+    expect(range("::10.0.0.1")).toBe("v4-compatible-deprecated");
+    expect(range("::169.254.169.254")).toBe("v4-compatible-deprecated");
+    // Even a public embedded address is blocked — the form is deprecated.
+    expect(range("::93.184.216.34")).toBe("v4-compatible-deprecated");
+    expect(range("::2")).toBe("v4-compatible-deprecated");
+  });
+
   it("blocks anything unparseable — never guesses", () => {
     expect(range("not-an-ip")).toBe("unparseable-address");
     expect(range("300.1.1.1")).toBe("unparseable-address");

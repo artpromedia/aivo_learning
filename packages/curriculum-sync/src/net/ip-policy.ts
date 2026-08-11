@@ -124,6 +124,13 @@ function checkV6(ip: string): AddressVerdict {
     const inner = checkV4(v4ip);
     return inner.blocked ? { blocked: true, range: `v4-mapped:${inner.range}` } : inner;
   }
+  // ::a.b.c.d — the DEPRECATED IPv4-compatible form (::/96 with no ffff
+  // marker). Some stacks still route it to the embedded v4 address, so it
+  // is a policy-bypass vector; the form is deprecated (RFC 4291 §2.5.5.1),
+  // so the whole range is blocked outright rather than screened.
+  if (isZero(0, 5)) {
+    return { blocked: true, range: "v4-compatible-deprecated" };
+  }
   // 64:ff9b::/96 — NAT64: same embedded-v4 treatment.
   if (h0 === 0x64 && h1 === 0xff9b && isZero(2, 5)) {
     const v4ip = `${h6 >> 8}.${h6 & 0xff}.${h7 >> 8}.${h7 & 0xff}`;

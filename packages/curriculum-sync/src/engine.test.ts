@@ -415,6 +415,34 @@ suite("sync engine (real Postgres + fixture authority server)", () => {
     }
   });
 
+  it("a crash-looping claim exhausts its attempts into dead_letter, never forever", async () => {
+    const { connectorId, deps } = await setup();
+    try {
+      await db
+        .update(curriculumSourceConnectors)
+        .set({ scheduleEnabled: false })
+        .where(eq(curriculumSourceConnectors.id, connectorId));
+      // Simulates a run whose worker hard-crashed repeatedly: attempts
+      // already over budget, lease expired again.
+      await db.insert(curriculumSourceSyncRuns).values({
+        connectorId,
+        trigger: "manual",
+        status: "running",
+        attempts: 3, // claim will make it 4 > maxAttempts(3)
+        claimedBy: "dead-worker",
+        leaseExpiresAt: new Date(Date.now() - RUN_LEASE_MS),
+        correlationId: randomUUID(),
+      });
+      const claimed = await claimDueRun(deps);
+      expect(claimed).not.toBeNull();
+      const outcome = await executeRun(deps, claimed as never);
+      expect(outcome.status).toBe("dead_letter");
+      expect(outcome.errorCode).toBe("stale_claim_exhausted");
+    } finally {
+      await teardownConnector(connectorId);
+    }
+  });
+
   it("a stale running claim (expired lease) is reclaimable", async () => {
     const { connectorId, deps } = await setup();
     try {
