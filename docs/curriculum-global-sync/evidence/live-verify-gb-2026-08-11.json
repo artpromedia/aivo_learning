@@ -1,0 +1,71 @@
+{
+  "sourceId": "gb-national-curriculum",
+  "descriptorVerificationState": "unverified",
+  "descriptorPaused": false,
+  "startedAt": "2026-08-11T06:40:02.818Z",
+  "parts": [
+    {
+      "partKey": "mathematics-programmes-of-study",
+      "url": "https://www.gov.uk/api/content/government/publications/national-curriculum-in-england-mathematics-programmes-of-study/national-curriculum-in-england-mathematics-programmes-of-study",
+      "sha256": "35e2f722d6692e77ad15532689dd1ee686788382cdeaa62242adb5ad8767fbad",
+      "byteSize": 126708,
+      "mediaType": "application/json",
+      "etag": "W/\"35e2f722d6692e77ad15532689dd1ee6\"",
+      "lastModified": null,
+      "upstreamVersion": "2021-09-28T14:00:04+01:00",
+      "fetchMs": 880
+    },
+    {
+      "partKey": "english-programmes-of-study",
+      "url": "https://www.gov.uk/api/content/government/publications/national-curriculum-in-england-english-programmes-of-study/national-curriculum-in-england-english-programmes-of-study",
+      "sha256": "5c2978df961e84b4b9d692cb459ea91a58739130df4996d9422e5c651c1de3e0",
+      "byteSize": 111872,
+      "mediaType": "application/json",
+      "etag": "W/\"5c2978df961e84b4b9d692cb459ea91a\"",
+      "lastModified": null,
+      "upstreamVersion": "2014-07-16T10:51:11+01:00",
+      "fetchMs": 810
+    },
+    {
+      "partKey": "science-programmes-of-study",
+      "url": "https://www.gov.uk/api/content/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study",
+      "sha256": "920853231075bc7289c11eda054a0a7eafa91d2af98aa859a766eb796b1b9c42",
+      "byteSize": 131784,
+      "mediaType": "application/json",
+      "etag": "W/\"920853231075bc7289c11eda054a0a7e\"",
+      "lastModified": null,
+      "upstreamVersion": "2015-05-06T15:52:05+01:00",
+      "fetchMs": 839
+    }
+  ],
+  "outcome": "verified",
+  "bundleContentSha256": "86e2434124dfa074c34e2b6020b238c0c5d3854638dbc5dd99582211f06c7a9e",
+  "statements": 591,
+  "parserVersion": "govuk-nc-parser/1",
+  "upstreamVersion": null,
+  "subjects": [
+    {
+      "subject": "ela",
+      "gradeLevel": "Year 1",
+      "gradeLevelHigh": "KS4",
+      "units": 23,
+      "objectives": 169
+    },
+    {
+      "subject": "math",
+      "gradeLevel": "Year 1",
+      "gradeLevelHigh": "KS4",
+      "units": 56,
+      "objectives": 332
+    },
+    {
+      "subject": "science",
+      "gradeLevel": "Year 1",
+      "gradeLevelHigh": "KS3",
+      "units": 28,
+      "objectives": 90
+    }
+  ],
+  "gateIssues": [],
+  "finishedAt": "2026-08-11T06:40:06.262Z"
+}

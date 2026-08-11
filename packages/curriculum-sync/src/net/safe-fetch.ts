@@ -348,7 +348,15 @@ function requestOnce(
     totalTimer.unref?.();
 
     request.on("socket", (socket) => {
-      socket.once("connect", () => clearTimeout(connectTimer));
+      // A reused keep-alive socket is already connected — clear immediately
+      // instead of stacking 'connect' listeners that never fire.
+      if (socket.connecting) {
+        const onConnect = () => clearTimeout(connectTimer);
+        socket.once("connect", onConnect);
+        request.once("close", () => socket.removeListener("connect", onConnect));
+      } else {
+        clearTimeout(connectTimer);
+      }
     });
     request.on("error", (err) => {
       clearTimeout(connectTimer);

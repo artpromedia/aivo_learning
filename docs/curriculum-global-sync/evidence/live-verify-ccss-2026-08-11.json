@@ -1,0 +1,229 @@
+{
+  "sourceId": "us-ccss-csp",
+  "descriptorVerificationState": "unverified",
+  "descriptorPaused": false,
+  "startedAt": "2026-08-11T06:39:37.149Z",
+  "parts": [
+    {
+      "partKey": "math-grade-k",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-k",
+      "sha256": "7ebd11aa78f9fba1a4a1b909b3ce8ff06dbaec6537b969086767d1248e9bf6c3",
+      "byteSize": 35813,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 1598
+    },
+    {
+      "partKey": "math-grade-01",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-01",
+      "sha256": "2d928809f3313c20ce09f147aa3335fb667aaa0d3ee01095cecfd30adea0b514",
+      "byteSize": 37665,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 198
+    },
+    {
+      "partKey": "math-grade-02",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-02",
+      "sha256": "0e6e1219c7ca796f704e11dbd6c70f10697e0cd593f5d90d29e63071fc48eeb4",
+      "byteSize": 38422,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 179
+    },
+    {
+      "partKey": "math-grade-03",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-03",
+      "sha256": "75ee3af440f44f3a73c8e88386a91ad5d6378a1a7c83a78c5e940af1f52bb976",
+      "byteSize": 48327,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 215
+    },
+    {
+      "partKey": "math-grade-04",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-04",
+      "sha256": "74f8c6543c3408ccb2864949ac459f8e009083ba2c3712503e2d84e5a5a5c5b4",
+      "byteSize": 49397,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 93
+    },
+    {
+      "partKey": "math-grade-05",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-05",
+      "sha256": "db46b1bd1662576847e2961665c42b3daf5ba36bf64929296ca4c49fe2dc845d",
+      "byteSize": 51235,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 153
+    },
+    {
+      "partKey": "math-grade-06",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-06",
+      "sha256": "29b109f2613742e4f1ce20936b792a1602160ca394391e2e442a09c81fa3a466",
+      "byteSize": 55515,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 90
+    },
+    {
+      "partKey": "math-grade-07",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-07",
+      "sha256": "774c8ce96b69a22ba5dabfef36b655226cfd22318c868a7f6d1f42b528bdbfa1",
+      "byteSize": 52747,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 98
+    },
+    {
+      "partKey": "math-grade-08",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FB_grade-08",
+      "sha256": "ede04f280ecc464b0514454b55e99fb239020bb59f526f3993f145854a9a3dc6",
+      "byteSize": 46690,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 78
+    },
+    {
+      "partKey": "ela-grade-k",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-k",
+      "sha256": "a6dca5c6c2ab0104d4cee39c7f083520a91ba467b940457fe90c545a987f90c3",
+      "byteSize": 79165,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 79
+    },
+    {
+      "partKey": "ela-grade-01",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-01",
+      "sha256": "25bf844f37b1186da84c870b1e52df8c91f2f5b547cfdd2b9c369869c91fb593",
+      "byteSize": 84535,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 86
+    },
+    {
+      "partKey": "ela-grade-02",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-02",
+      "sha256": "f22277071c4c575b04865b2072237fdbae6bf4a7f963c96c1092777b1fb06708",
+      "byteSize": 78602,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 103
+    },
+    {
+      "partKey": "ela-grade-03",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-03",
+      "sha256": "ab863dce7ea81afd9cf71b798ab92af1133a872c5d4403a324e1aac05e824ed8",
+      "byteSize": 90006,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 91
+    },
+    {
+      "partKey": "ela-grade-04",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-04",
+      "sha256": "73a54ba6fe331dcdf152edbb70fb810c9ba16cbd718bf087c8ba22423d5d55c5",
+      "byteSize": 89311,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 171
+    },
+    {
+      "partKey": "ela-grade-05",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-05",
+      "sha256": "19db749e58b9c29d57d44dcf1c0c9347b22999a545531ae3e33d22064ad70ba5",
+      "byteSize": 88000,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 162
+    },
+    {
+      "partKey": "ela-grade-06",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-06",
+      "sha256": "d76a071be211730cdb127d446b3e03ad6a628253cc17a27e7ea54c7484ed8b32",
+      "byteSize": 114098,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 81
+    },
+    {
+      "partKey": "ela-grade-07",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-07",
+      "sha256": "4f53f73bc3b62bc8fd36d9f75686ed9700cfdfebbaa3d24fa29c9ea7d684f9ab",
+      "byteSize": 112983,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 112
+    },
+    {
+      "partKey": "ela-grade-08",
+      "url": "https://api.commonstandardsproject.com/api/v1/standard_sets/67810E9EF6944F9383DCC602A3484C23_D10003FC_grade-08",
+      "sha256": "0f71a7fd6290f9437081a12e10773f0becf47ce8e897c8f9f514571479175dce",
+      "byteSize": 114579,
+      "mediaType": "application/json",
+      "etag": null,
+      "lastModified": null,
+      "upstreamVersion": null,
+      "fetchMs": 81
+    }
+  ],
+  "outcome": "verified",
+  "bundleContentSha256": "2917effe253c657bd1610bc6970db14f3493adba2d329bf95b70e405f356388a",
+  "statements": 1129,
+  "parserVersion": "ccss-csp-parser/1",
+  "upstreamVersion": null,
+  "subjects": [
+    {
+      "subject": "ela",
+      "gradeLevel": "Kindergarten",
+      "gradeLevelHigh": "Grade 8",
+      "units": 51,
+      "objectives": 719
+    },
+    {
+      "subject": "math",
+      "gradeLevel": "Kindergarten",
+      "gradeLevelHigh": "Grade 8",
+      "units": 43,
+      "objectives": 410
+    }
+  ],
+  "gateIssues": [],
+  "finishedAt": "2026-08-11T06:39:40.842Z"
+}

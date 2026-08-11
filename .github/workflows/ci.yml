@@ -378,8 +378,10 @@ jobs:
       # not build service dists (no prepare script). Historically the suites
       # resolved only by hoisting accident; build the dependency closure
       # explicitly so resolution is by construction, not luck.
+      # @aivo/curriculum-sync's DB-backed engine suite (below) resolves
+      # @aivo/db, @aivo/scoring and @aivo/curriculum-source-contract dists.
       - name: Build workspace packages the vitest suites resolve at runtime
-        run: pnpm turbo run build --filter=@aivo/audit-svc
+        run: pnpm turbo run build --filter=@aivo/audit-svc --filter=@aivo/curriculum-sync
 
       - name: Billing + entitlement + comms + LTI integration tests (DB-backed)
         run: |
@@ -391,6 +393,16 @@ jobs:
           pnpm --filter @aivo/identity-svc test
           pnpm --filter @aivo/data-governance-svc test
           pnpm --filter @aivo/research-svc test
+
+      # Global Curriculum Authority Synchronization: the sync engine's
+      # DB-backed pipeline suite (claim/lease, gates, unchanged receipts,
+      # idempotent replay, dead-letter, NEEDS_REVIEW ceiling) runs against
+      # the real migrated schema this job provides — it import-skips in the
+      # infra-free verify job. Fixture authority servers only; ordinary CI
+      # never touches a live authority site (see
+      # curriculum-live-connectors.yml for the dispatch-only live path).
+      - name: Curriculum source-sync engine suite (DB-backed)
+        run: pnpm --filter @aivo/curriculum-sync test
 
       # curriculum-svc's PostgresCatalogueStore reads the curriculum_* tables
       # this job just migrated (Drizzle 0047/0067). Running its roundtrip here
