@@ -113,6 +113,16 @@ describe("normalization gates — every gate fails closed", () => {
     expect(codes(validateCanonicalDraft(d, ctx()))).toContain("invalid_effective_window");
   });
 
+  it("a subject that disappears from the source fails closed (no silent removal)", () => {
+    const previous = draftWith([objective("A.1")]);
+    const candidate = draftWith([objective("A.1")]);
+    candidate.subjects[0]!.subject = "science";
+    candidate.subjects[0]!.title = "Test science";
+    const c = ctx(previous);
+    c.descriptor.subjectScope = ["math", "science"];
+    expect(codes(validateCanonicalDraft(candidate, c))).toContain("subject_disappeared");
+  });
+
   it("unexpected content shrink and growth tripwires", () => {
     const previous = draftWith(
       Array.from({ length: 10 }, (_, i) => objective(`A.${i + 1}`)),

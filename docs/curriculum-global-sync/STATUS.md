@@ -13,7 +13,7 @@ verification is a dated human decision that no repository change can make.
 | Source | Jurisdiction | Kind | Adapter | Fixtures | Live-verified (env) | Staging-verified | Schedulable today |
 |---|---|---|---|---|---|---|---|
 | `us-ccss-csp` — Common Core via Common Standards Project API | US | json_api | ✅ `CcssConnector` | ✅ vendored official sets (18) | ✅ 2026-08-11 — 18 parts, 1129 statements, 0 gate issues | ❌ not yet (ops step) | after human verification |
-| `gb-national-curriculum` — England national curriculum via GOV.UK Content API | GB (England) | html_publication | ✅ `GbNationalCurriculumConnector` | ✅ recorded live content items (3 programmes) | ✅ 2026-08-11 — 591 statutory statements, 0 gate issues | ❌ not yet (ops step) | after human verification |
+| `gb-national-curriculum` — England national curriculum via GOV.UK Content API | GB (England) | html_publication | ✅ `GbNationalCurriculumConnector` | ✅ recorded live content items (3 programmes) | ✅ 2026-08-11 — 944 statutory statements, 0 gate issues | ❌ not yet (ops step) | after human verification |
 | `ng-nerdc` — NERDC Basic Education curriculum | NG | pdf_publication | ✅ adapter + pinned extraction rules | ✅ labeled SYNTHETIC fixtures + real-PDF text path | ⛔ BLOCKED by design (`rights-not-established`) | ⛔ | ⛔ blocked-external |
 | `ae-moe` — UAE Ministry of Education curriculum | AE | pdf_publication | ✅ adapter + pinned extraction rules | ✅ labeled SYNTHETIC fixtures | ⛔ BLOCKED by design (`rights-not-established`) | ⛔ | ⛔ blocked-external |
 | Every other jurisdiction in `frameworks.py` (CA_INT, AU, NZ, IE, SG, IN, ZA, PH, KE, JP, KR, DE, FR, BR, MX) | — | — | ❌ unsupported (no adapter) | — | — | — | ⛔ create-API refuses (no registered adapter) |

@@ -170,18 +170,85 @@ interface ExtractedStatement {
 }
 
 /**
+ * Depth-aware extraction of one <ul>…</ul> starting at `openIndex`.
+ * Returns the TOP-LEVEL <li> texts (a nested sub-list stays inside its
+ * parent bullet's text — GOV.UK sub-bullets elaborate the parent
+ * statement) and the index just past the matching close tag.
+ */
+function extractTopLevelListItems(
+  body: string,
+  openIndex: number,
+): { items: string[]; end: number } {
+  const tag = /<\/?(ul|li)\b[^>]*>/g;
+  tag.lastIndex = openIndex;
+  let ulDepth = 0;
+  let liStart = -1;
+  let liDepth = 0;
+  const items: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = tag.exec(body)) !== null) {
+    const closing = m[0].startsWith("</");
+    const name = m[1]!.toLowerCase();
+    if (name === "ul") {
+      ulDepth += closing ? -1 : 1;
+      if (ulDepth === 0) {
+        // End of the outer list; flush a dangling top-level li.
+        if (liStart !== -1) {
+          const text = stripTags(body.slice(liStart, m.index));
+          if (text) items.push(text);
+        }
+        return { items, end: m.index + m[0].length };
+      }
+      continue;
+    }
+    // li tags — only track TOP-LEVEL items (ulDepth === 1).
+    if (ulDepth !== 1) continue;
+    if (!closing) {
+      if (liDepth === 0) {
+        if (liStart !== -1) {
+          const text = stripTags(body.slice(liStart, m.index));
+          if (text) items.push(text);
+        }
+        liStart = m.index + m[0].length;
+      }
+      liDepth += 1;
+    } else {
+      liDepth = Math.max(0, liDepth - 1);
+      if (liDepth === 0 && liStart !== -1) {
+        const text = stripTags(body.slice(liStart, m.index));
+        if (text) items.push(text);
+        liStart = -1;
+      }
+    }
+  }
+  return { items, end: body.length };
+}
+
+/**
  * Extract statutory statements from one publication body. Deterministic
  * token walk over headings, paragraphs and lists in document order.
+ *
+ * Arming rule (pinned anchor, verified against the recorded fixtures): a
+ * paragraph ENDING WITH ":" arms list collection — the statutory lead-ins
+ * take many forms ("Pupils should be taught to:", "Pupils/Students should
+ * be taught about:", "…including through:", "…programme of study
+ * content:"), and the earlier taught-to:-only rule silently dropped most
+ * KS3 and all KS4 science plus the KS3/KS4 English "through:" sections.
+ * Collection is still double-gated on a band section + a unit heading, so
+ * aims/purpose/appendix prose (outside band sections) never collects, and
+ * non-statutory notes are removed before the walk. An h4 sub-heading does
+ * NOT disarm (statutory sections subdivide with h4 between lists); a
+ * non-lead-in paragraph does.
  */
 export function extractStatements(htmlBody: string): ExtractedStatement[] {
   const body = removeNonStatutoryBlocks(htmlBody);
   const out: ExtractedStatement[] = [];
 
-  const token = /<h2[^>]*>([\s\S]*?)<\/h2>|<h3([^>]*)>([\s\S]*?)<\/h3>|<p[^>]*>([\s\S]*?)<\/p>|<ul[^>]*>([\s\S]*?)<\/ul>/g;
+  const token = /<h2[^>]*>([\s\S]*?)<\/h2>|<h3([^>]*)>([\s\S]*?)<\/h3>|<h4[^>]*>[\s\S]*?<\/h4>|<p[^>]*>([\s\S]*?)<\/p>|<ul[^>]*>/g;
   let bands: string[] | null = null;
   let unitId = "";
   let unitTitle = "";
-  let taughtToArmed = false;
+  let armed = false;
   let m: RegExpExecArray | null;
   const ordinals = new Map<string, number>();
 
@@ -191,7 +258,7 @@ export function extractStatements(htmlBody: string): ExtractedStatement[] {
       bands = bandsForHeading(stripTags(m[1]));
       unitId = "";
       unitTitle = "";
-      taughtToArmed = false;
+      armed = false;
       continue;
     }
     if (m[3] !== undefined) {
@@ -200,27 +267,26 @@ export function extractStatements(htmlBody: string): ExtractedStatement[] {
       const idMatch = /id="([^"]+)"/.exec(attrs);
       unitTitle = stripTags(m[3]);
       unitId = idMatch?.[1] ?? unitTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      taughtToArmed = false;
+      armed = false;
       continue;
     }
     if (m[4] !== undefined) {
-      // p — arms statement collection when it is a "taught to:" lead-in.
-      taughtToArmed = /taught to:?\s*$/i.test(stripTags(m[4]));
+      // p — a colon-terminated paragraph arms; anything else disarms.
+      armed = /:\s*$/.test(stripTags(m[4]));
       continue;
     }
-    if (m[5] !== undefined) {
-      // ul — statements when armed inside a band+unit context.
-      if (!taughtToArmed || bands === null || unitId === "") continue;
-      taughtToArmed = false;
-      const items = m[5].match(/<li[^>]*>[\s\S]*?<\/li>/g) ?? [];
-      for (const li of items) {
-        const text = stripTags(li);
-        if (!text) continue;
-        const scope = `${bands.join("+")}#${unitId}`;
-        const next = (ordinals.get(scope) ?? 0) + 1;
-        ordinals.set(scope, next);
-        out.push({ bands: [...bands], unitId, unitTitle, ordinal: next, text });
-      }
+    if (m[0].startsWith("<h4")) {
+      continue; // h4 subdivides a statutory section — arming persists
+    }
+    // ul-open — extract depth-aware, then continue the walk past it.
+    const { items, end } = extractTopLevelListItems(body, m.index);
+    token.lastIndex = end;
+    if (!armed || bands === null || unitId === "") continue;
+    for (const text of items) {
+      const scope = `${bands.join("+")}#${unitId}`;
+      const next = (ordinals.get(scope) ?? 0) + 1;
+      ordinals.set(scope, next);
+      out.push({ bands: [...bands], unitId, unitTitle, ordinal: next, text });
     }
   }
   return out;

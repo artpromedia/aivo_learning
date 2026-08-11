@@ -137,6 +137,17 @@ describe("validateSourceDescriptor", () => {
     expect(validateSourceDescriptor(d)).toContain("verification.state:unknown:auto_verified");
   });
 
+  it("rejects non-string values that RegExp.test would coerce (['x'] never passes as 'x')", () => {
+    const d = base();
+    (d as Record<string, unknown>).sourceId = ["us-ccss-csp"];
+    (d as Record<string, unknown>).jurisdiction = ["US"];
+    (d as Record<string, unknown>).parserVersion = ["ccss-csp-parser/1"];
+    const issues = validateSourceDescriptor(d);
+    expect(issues).toContain("sourceId:invalid-format");
+    expect(issues).toContain("jurisdiction:invalid-format");
+    expect(issues).toContain("parserVersion:invalid-format");
+  });
+
   it("rejects malformed parser/normalizer versions", () => {
     const d = base();
     d.parserVersion = "parser v1";

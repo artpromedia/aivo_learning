@@ -104,9 +104,16 @@ export function syncBlockers(
 
   blockers.push(...licenseBlockers(descriptor.license, ctx.nowIso));
 
+  // Parsed-time comparison, NOT lexicographic: RFC3339 permits non-Z
+  // offsets ("2026-08-11T23:00:00+12:00" is 11:00Z), and a string compare
+  // against a Z-normalized now would mis-order them.
   const nextReview = descriptor.verification.nextHumanReviewAt;
-  if (nextReview !== undefined && ctx.nowIso > nextReview) {
-    blockers.push({ code: "human_review_overdue", detail: nextReview });
+  if (nextReview !== undefined) {
+    const reviewMs = Date.parse(nextReview);
+    const nowMs = Date.parse(ctx.nowIso);
+    if (Number.isNaN(reviewMs) || Number.isNaN(nowMs) || nowMs > reviewMs) {
+      blockers.push({ code: "human_review_overdue", detail: nextReview });
+    }
   }
 
   return blockers;

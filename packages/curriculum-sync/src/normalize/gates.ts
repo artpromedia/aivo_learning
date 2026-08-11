@@ -221,6 +221,21 @@ export function validateCanonicalDraft(
     issues.push({ code: "prerequisite_cycle", detail: cycle.join(" -> ") });
   }
 
+  // --- Disappeared subjects -------------------------------------------------
+  // A subject present in the previous sync but absent from the candidate
+  // has no candidate draft to hang a removal diff on — the engine's
+  // per-subject diff loop could not represent it, so it would vanish
+  // SILENTLY. An authority dropping an entire subject is exactly the
+  // "unexpected source change" a human must look at: fail closed.
+  if (ctx.previousDraft !== null) {
+    const candidateSubjects = new Set(draft.subjects.map((s) => s.subject));
+    for (const prevSubject of ctx.previousDraft.subjects) {
+      if (!candidateSubjects.has(prevSubject.subject)) {
+        issues.push({ code: "subject_disappeared", detail: prevSubject.subject });
+      }
+    }
+  }
+
   // --- Content shrink/growth tripwire vs the previous draft ----------------
   if (ctx.previousDraft !== null) {
     const prev = countObjectives(ctx.previousDraft);

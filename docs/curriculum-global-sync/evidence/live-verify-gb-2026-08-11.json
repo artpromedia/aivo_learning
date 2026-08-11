@@ -2,7 +2,7 @@
   "sourceId": "gb-national-curriculum",
   "descriptorVerificationState": "unverified",
   "descriptorPaused": false,
-  "startedAt": "2026-08-11T06:40:02.818Z",
+  "startedAt": "2026-08-11T07:14:29.360Z",
   "parts": [
     {
       "partKey": "mathematics-programmes-of-study",
@@ -13,7 +13,7 @@
       "etag": "W/\"35e2f722d6692e77ad15532689dd1ee6\"",
       "lastModified": null,
       "upstreamVersion": "2021-09-28T14:00:04+01:00",
-      "fetchMs": 880
+      "fetchMs": 229
     },
     {
       "partKey": "english-programmes-of-study",
@@ -24,7 +24,7 @@
       "etag": "W/\"5c2978df961e84b4b9d692cb459ea91a\"",
       "lastModified": null,
       "upstreamVersion": "2014-07-16T10:51:11+01:00",
-      "fetchMs": 810
+      "fetchMs": 462
     },
     {
       "partKey": "science-programmes-of-study",
@@ -35,12 +35,12 @@
       "etag": "W/\"920853231075bc7289c11eda054a0a7e\"",
       "lastModified": null,
       "upstreamVersion": "2015-05-06T15:52:05+01:00",
-      "fetchMs": 839
+      "fetchMs": 206
     }
   ],
   "outcome": "verified",
   "bundleContentSha256": "86e2434124dfa074c34e2b6020b238c0c5d3854638dbc5dd99582211f06c7a9e",
-  "statements": 591,
+  "statements": 944,
   "parserVersion": "govuk-nc-parser/1",
   "upstreamVersion": null,
   "subjects": [
@@ -49,23 +49,23 @@
       "gradeLevel": "Year 1",
       "gradeLevelHigh": "KS4",
       "units": 23,
-      "objectives": 169
+      "objectives": 135
     },
     {
       "subject": "math",
       "gradeLevel": "Year 1",
       "gradeLevelHigh": "KS4",
       "units": 56,
-      "objectives": 332
+      "objectives": 380
     },
     {
       "subject": "science",
       "gradeLevel": "Year 1",
-      "gradeLevelHigh": "KS3",
-      "units": 28,
-      "objectives": 90
+      "gradeLevelHigh": "KS4",
+      "units": 38,
+      "objectives": 429
     }
   ],
   "gateIssues": [],
-  "finishedAt": "2026-08-11T06:40:06.262Z"
+  "finishedAt": "2026-08-11T07:14:30.891Z"
 }

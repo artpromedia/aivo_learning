@@ -107,6 +107,38 @@ describe("statutory statement extraction (recorded fixtures)", () => {
     expect(bandSets.has("KS4")).toBe(true);
     expect(a.length).toBeGreaterThan(300);
   });
+
+  it("captures KS3/KS4 science ('taught about:'/'Students should be taught') — the lead-in forms beyond 'taught to:'", () => {
+    const scienceBody = (
+      JSON.parse(readFileSync(path.join(FIXTURES, "science-programmes-of-study.json"), "utf8")) as {
+        details: { body: string };
+      }
+    ).details.body;
+    const statements = extractStatements(scienceBody);
+    const ks3 = statements.filter((s) => s.bands.join() === "KS3");
+    const ks4 = statements.filter((s) => s.bands.join() === "KS4");
+    expect(ks3.length).toBeGreaterThan(100);
+    expect(ks4.length).toBeGreaterThan(100);
+  });
+
+  it("keeps nested sub-bullets inside their parent statement instead of truncating the outer list", () => {
+    const englishBody = (
+      JSON.parse(readFileSync(path.join(FIXTURES, "english-programmes-of-study.json"), "utf8")) as {
+        details: { body: string };
+      }
+    ).details.body;
+    const statements = extractStatements(englishBody);
+    // Year 1 reading comprehension: the 'develop pleasure in reading…'
+    // bullet carries a nested elaboration list — it must arrive as ONE
+    // statement containing its sub-bullets, not as truncated fragments.
+    const comp = statements.filter(
+      (s) => s.bands.join() === "Year 1" && s.unitId.includes("comprehension"),
+    );
+    expect(comp.length).toBeGreaterThan(0);
+    const nested = comp.find((s) => s.text.includes("develop pleasure in reading"));
+    expect(nested).toBeDefined();
+    expect(nested!.text).toContain("listening to and discussing");
+  });
 });
 
 describe("GB connector parse + normalize (recorded fixtures)", () => {

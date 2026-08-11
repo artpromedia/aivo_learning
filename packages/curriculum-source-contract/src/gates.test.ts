@@ -89,6 +89,21 @@ describe("syncBlockers (fail closed)", () => {
     d.verification.nextHumanReviewAt = "2026-01-01T00:00:00Z";
     expect(syncBlockers(d, { nowIso: NOW }).map((b) => b.code)).toContain("human_review_overdue");
   });
+
+  it("review-overdue compares parsed instants, not strings (non-Z offsets)", () => {
+    const d = verified(US_CCSS_CSP_DESCRIPTOR);
+    // 2026-08-11T23:00:00+12:00 is 11:00Z — EARLIER than 12:00Z now, so
+    // overdue, even though the string sorts after "2026-08-11T12:00:00Z".
+    d.verification.nextHumanReviewAt = "2026-08-11T23:00:00+12:00";
+    expect(
+      syncBlockers(d, { nowIso: "2026-08-11T12:00:00Z" }).map((b) => b.code),
+    ).toContain("human_review_overdue");
+    // And the same wall-clock string with a Z-future meaning does NOT block.
+    d.verification.nextHumanReviewAt = "2026-08-11T23:00:00-02:00"; // 01:00Z next day
+    expect(
+      syncBlockers(d, { nowIso: "2026-08-11T12:00:00Z" }).map((b) => b.code),
+    ).not.toContain("human_review_overdue");
+  });
 });
 
 describe("trainingUseBlockers — a separate right, never implied by sync", () => {

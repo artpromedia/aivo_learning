@@ -158,6 +158,16 @@ function isNonEmptyString(v: unknown): v is string {
 }
 
 /**
+ * Strict regex test: non-strings FAIL. `RegExp.test` coerces its argument
+ * (an array ['x'] stringifies to 'x' and would pass), which let non-string
+ * junk through into stored descriptors — every regex-validated field goes
+ * through this instead.
+ */
+function matches(re: RegExp, v: unknown): boolean {
+  return typeof v === "string" && re.test(v);
+}
+
+/**
  * Validate a descriptor. Returns every problem as `field:reason` codes; an
  * empty array means the descriptor is structurally valid. Structural validity
  * is NOT permission to sync — see gates.ts for the fail-closed sync gates
@@ -171,8 +181,8 @@ export function validateSourceDescriptor(d: CurriculumSourceDescriptor): string[
     d.contractVersion !== CURRICULUM_SOURCE_CONTRACT_VERSION,
     `contractVersion:unsupported:${String(d.contractVersion)}`,
   );
-  pushIf(issues, !SOURCE_ID_RE.test(d.sourceId ?? ""), "sourceId:invalid-format");
-  pushIf(issues, !JURISDICTION_RE.test(d.jurisdiction ?? ""), "jurisdiction:invalid-format");
+  pushIf(issues, !matches(SOURCE_ID_RE, d.sourceId), "sourceId:invalid-format");
+  pushIf(issues, !matches(JURISDICTION_RE, d.jurisdiction), "jurisdiction:invalid-format");
   if (d.region !== undefined) {
     pushIf(issues, !isNonEmptyString(d.region) || d.region.length > 64, "region:invalid");
   }
@@ -186,13 +196,13 @@ export function validateSourceDescriptor(d: CurriculumSourceDescriptor): string[
     !isNonEmptyString(d.authorityName) || d.authorityName.length > 255,
     "authorityName:invalid",
   );
-  pushIf(issues, !FRAMEWORK_CODE_RE.test(d.frameworkCode ?? ""), "frameworkCode:invalid-format");
+  pushIf(issues, !matches(FRAMEWORK_CODE_RE, d.frameworkCode), "frameworkCode:invalid-format");
 
   // --- URL + host allowlist -------------------------------------------------
   const hosts = Array.isArray(d.sourceHostAllowlist) ? d.sourceHostAllowlist : [];
   pushIf(issues, hosts.length === 0, "sourceHostAllowlist:empty");
   for (const h of hosts) {
-    pushIf(issues, typeof h !== "string" || !HOST_RE.test(h), `sourceHostAllowlist:invalid-host:${String(h)}`);
+    pushIf(issues, !matches(HOST_RE, h), `sourceHostAllowlist:invalid-host:${String(h)}`);
     pushIf(issues, typeof h === "string" && h !== h.toLowerCase(), `sourceHostAllowlist:not-lowercase:${String(h)}`);
   }
   let parsedUrl: URL | null = null;
@@ -219,15 +229,15 @@ export function validateSourceDescriptor(d: CurriculumSourceDescriptor): string[
   );
 
   // --- Locales --------------------------------------------------------------
-  pushIf(issues, !LOCALE_RE.test(d.locale ?? ""), "locale:invalid-format");
+  pushIf(issues, !matches(LOCALE_RE, d.locale), "locale:invalid-format");
   const locales = Array.isArray(d.supportedLocales) ? d.supportedLocales : [];
   pushIf(issues, locales.length === 0, "supportedLocales:empty");
   for (const l of locales) {
-    pushIf(issues, typeof l !== "string" || !LOCALE_RE.test(l), `supportedLocales:invalid:${String(l)}`);
+    pushIf(issues, !matches(LOCALE_RE, l), `supportedLocales:invalid:${String(l)}`);
   }
   pushIf(
     issues,
-    LOCALE_RE.test(d.locale ?? "") && locales.length > 0 && !locales.includes(d.locale),
+    matches(LOCALE_RE, d.locale) && locales.length > 0 && !locales.includes(d.locale),
     "supportedLocales:missing-primary-locale",
   );
 
@@ -235,20 +245,20 @@ export function validateSourceDescriptor(d: CurriculumSourceDescriptor): string[
   const subjects = Array.isArray(d.subjectScope) ? d.subjectScope : [];
   pushIf(issues, subjects.length === 0, "subjectScope:empty");
   for (const s of subjects) {
-    pushIf(issues, typeof s !== "string" || !SUBJECT_RE.test(s), `subjectScope:invalid:${String(s)}`);
+    pushIf(issues, !matches(SUBJECT_RE, s), `subjectScope:invalid:${String(s)}`);
   }
   pushIf(issues, new Set(subjects).size !== subjects.length, "subjectScope:duplicates");
-  pushIf(issues, !SCHEME_CODE_RE.test(d.nativeGradeScheme ?? ""), "nativeGradeScheme:invalid-format");
+  pushIf(issues, !matches(SCHEME_CODE_RE, d.nativeGradeScheme), "nativeGradeScheme:invalid-format");
 
   pushIf(
     issues,
     !(REFRESH_CADENCES as readonly string[]).includes(d.refreshCadence),
     `refreshCadence:unknown:${String(d.refreshCadence)}`,
   );
-  pushIf(issues, !VERSIONED_COMPONENT_RE.test(d.parserVersion ?? ""), "parserVersion:invalid-format");
+  pushIf(issues, !matches(VERSIONED_COMPONENT_RE, d.parserVersion), "parserVersion:invalid-format");
   pushIf(
     issues,
-    !VERSIONED_COMPONENT_RE.test(d.normalizerVersion ?? ""),
+    !matches(VERSIONED_COMPONENT_RE, d.normalizerVersion),
     "normalizerVersion:invalid-format",
   );
 
@@ -291,7 +301,7 @@ export function validateSourceDescriptor(d: CurriculumSourceDescriptor): string[
           issues.push("pinnedPublications:invalid-entry");
           continue;
         }
-        if (!SOURCE_ID_RE.test(p.partKey ?? "")) {
+        if (!matches(SOURCE_ID_RE, p.partKey)) {
           issues.push(`pinnedPublications.partKey:invalid:${String(p.partKey)}`);
         }
         if (partKeys.has(p.partKey)) {
@@ -352,13 +362,13 @@ export function validateSourceDescriptor(d: CurriculumSourceDescriptor): string[
       lic.licenseIdentifier === "proprietary-agreement" && !isNonEmptyString(lic.agreementReference),
       "license.agreementReference:required-for-proprietary-agreement",
     );
-    pushIf(issues, !DATE_RE.test(lic.licenseEffectiveFrom ?? ""), "license.licenseEffectiveFrom:invalid-date");
+    pushIf(issues, !matches(DATE_RE, lic.licenseEffectiveFrom), "license.licenseEffectiveFrom:invalid-date");
     if (lic.licenseEffectiveUntil !== undefined) {
-      pushIf(issues, !DATE_RE.test(lic.licenseEffectiveUntil), "license.licenseEffectiveUntil:invalid-date");
+      pushIf(issues, !matches(DATE_RE, lic.licenseEffectiveUntil), "license.licenseEffectiveUntil:invalid-date");
       pushIf(
         issues,
-        DATE_RE.test(lic.licenseEffectiveFrom ?? "") &&
-          DATE_RE.test(lic.licenseEffectiveUntil) &&
+        matches(DATE_RE, lic.licenseEffectiveFrom) &&
+          matches(DATE_RE, lic.licenseEffectiveUntil) &&
           lic.licenseEffectiveUntil <= lic.licenseEffectiveFrom,
         "license.licenseEffectiveUntil:not-after-effectiveFrom",
       );
@@ -376,10 +386,10 @@ export function validateSourceDescriptor(d: CurriculumSourceDescriptor): string[
       `verification.state:unknown:${String(ver.state)}`,
     );
     if (ver.lastHumanReviewAt !== undefined) {
-      pushIf(issues, !RFC3339_RE.test(ver.lastHumanReviewAt), "verification.lastHumanReviewAt:invalid-rfc3339");
+      pushIf(issues, !matches(RFC3339_RE, ver.lastHumanReviewAt), "verification.lastHumanReviewAt:invalid-rfc3339");
     }
     if (ver.nextHumanReviewAt !== undefined) {
-      pushIf(issues, !RFC3339_RE.test(ver.nextHumanReviewAt), "verification.nextHumanReviewAt:invalid-rfc3339");
+      pushIf(issues, !matches(RFC3339_RE, ver.nextHumanReviewAt), "verification.nextHumanReviewAt:invalid-rfc3339");
     }
   }
   const pause = d.pause;
