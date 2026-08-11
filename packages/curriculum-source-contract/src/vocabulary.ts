@@ -2,10 +2,13 @@
  * Closed vocabularies for curriculum source descriptors.
  *
  * Every vocabulary here is CLOSED: an out-of-vocabulary value fails
- * validation rather than degrading to a default. Connector kinds list only
- * kinds the platform actually implements — declaring a kind here without an
- * executable adapter behind it is a contract violation, enforced by the
- * connector-registry parity test in @aivo/curriculum-sync.
+ * validation rather than degrading to a default. Connector kinds name the
+ * retrieval/parsing shapes the platform is prepared to represent; whether
+ * a SOURCE can actually execute is decided by the adapter registry in
+ * @aivo/curriculum-sync (one adapter per sourceId) — the connector-create
+ * API refuses a descriptor whose sourceId has no registered adapter, so a
+ * kind with no adapter behind it can never run. Adapter kinds must be
+ * members of this vocabulary (registry test in @aivo/curriculum-sync).
  */
 
 /* ----------------------------- Connector kinds ------------------------- */
