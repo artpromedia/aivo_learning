@@ -11,6 +11,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   RANKER_VERSION,
+  loadTrainedRanker,
   rankInShadow,
   shadowEvaluationSummary,
   type RankableCandidate,
@@ -139,5 +140,89 @@ describe("shadowEvaluationSummary", () => {
   it("declares the version as a HEURISTIC, not a trained model", () => {
     // Nothing here is trained yet; the version string must not claim to be.
     assert.ok((RANKER_VERSION).includes("heuristic"));
+  });
+});
+
+describe("trained aivo-policy artifact consumption (MTO Phase 9 — still shadow-only)", () => {
+  const artifact = JSON.stringify({
+    kind: "aivo-policy-linear-ranker",
+    version: "aivo-policy-ranker/1.0.0+abc123def456",
+    weights: { informativeness: 2.0, recency: -1.0, fallback: -0.5, barriers: -0.25, mastery: 0 },
+    featureNames: ["barriers", "fallback", "informativeness", "mastery", "recency"],
+  });
+  const cleanup = () => {
+    delete process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON;
+    delete process.env.AIVO_POLICY_RANKER;
+  };
+
+  it("uses the trained weights and reports the artifact version", () => {
+    process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = artifact;
+    try {
+      const result = rankInShadow(
+        [cand("skill-a"), cand("skill-b")],
+        "skill-b",
+        { masteryBySkill: new Map([["skill-a", 0.5], ["skill-b", 0.95]]) },
+      );
+      assert.equal(result.rankerVersion, "aivo-policy-ranker/1.0.0+abc123def456");
+      // informativeness(0.5)=1 × w=2 ⇒ skill-a outranks skill-b.
+      assert.equal(result.shadowSelected, "skill-a");
+      assert.equal(result.agreesWithProduction, false);
+      const top = result.scores[0]!;
+      assert.equal(top.components.informativeness, 2);
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("kill switch AIVO_POLICY_RANKER=off falls back to the heuristic", () => {
+    process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = artifact;
+    process.env.AIVO_POLICY_RANKER = "off";
+    try {
+      const result = rankInShadow([cand("skill-a")], "skill-a", {
+        masteryBySkill: new Map([["skill-a", 0.5]]),
+      });
+      assert.equal(result.rankerVersion, RANKER_VERSION);
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("refuses unknown feature names in the artifact (fail-safe to heuristic)", () => {
+    process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = JSON.stringify({
+      kind: "aivo-policy-linear-ranker",
+      version: "v",
+      weights: { informativeness: 1, iep_status: 5 },
+      featureNames: [],
+    });
+    try {
+      const result = rankInShadow([cand("skill-a")], "skill-a", {
+        masteryBySkill: new Map([["skill-a", 0.5]]),
+      });
+      assert.equal(result.rankerVersion, RANKER_VERSION);
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("refuses malformed or wrong-kind JSON (fail-safe to heuristic)", () => {
+    for (const bad of ["not json", JSON.stringify({ kind: "other", version: "v", weights: {} })]) {
+      process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = bad;
+      try {
+        assert.equal(loadTrainedRanker(), null);
+      } finally {
+        cleanup();
+      }
+    }
+  });
+
+  it("abstains on no usable signal exactly like the heuristic (no invented ranking)", () => {
+    process.env.AIVO_POLICY_RANKER_WEIGHTS_JSON = artifact;
+    try {
+      const result = rankInShadow([cand("skill-a"), cand("skill-b")], "skill-a", {});
+      assert.equal(result.shadowSelected, null);
+      assert.equal(result.abstainReason, "no-usable-features");
+    } finally {
+      cleanup();
+    }
   });
 });

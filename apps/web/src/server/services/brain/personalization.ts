@@ -261,10 +261,25 @@ export async function exportLoraDataset(db: Db, tenantId: string, learnerId: str
 }
 
 export type LoraTrainResult =
+  | { status: "disabled"; reason: string; readiness: LoraReadiness }
   | { status: "not_ready"; readiness: LoraReadiness }
   | { status: "deferred"; reason: string; datasetSize: number; readiness: LoraReadiness }
   | { status: "submitted"; jobRef: string; datasetSize: number; readiness: LoraReadiness }
   | { status: "error"; reason: string; readiness: LoraReadiness };
+
+/**
+ * MTO Phase 10: per-student model WEIGHTS are retired from the canonical
+ * path. Learner personalization is governed learner state + minimized
+ * runtime context; a per-learner artifact is not the mechanism. The
+ * trainer/serving scaffold (infra/lora) remains for tenants already
+ * operating it, behind this EXPLICIT legacy opt-in — default off, and
+ * "on" is not a valid value (the flag names what it re-enables).
+ * Migration + privacy impact: docs/aivo-model-program/
+ * PER_STUDENT_LORA_MIGRATION.md.
+ */
+export function perStudentLoraEnabled(): boolean {
+  return (process.env.AIVO_PER_STUDENT_LORA ?? "").trim().toLowerCase() === "legacy-opt-in";
+}
 
 /**
  * The "switch to per-student LoRA" seam. Gated on readiness; submits the dataset to a trainer when
@@ -278,6 +293,18 @@ export async function triggerLoraTraining(db: Db, actor: Actor, learnerId: strin
   const audit = (action: string, outcome: string) =>
     appendAudit(db, { tenantId: tid, actorId: actor.id, actorRole: actor.role, action, resource: `personalization/lora/${learnerId}`, subjectId: learnerId, details: { outcome, accepted: readiness.accepted, threshold: readiness.threshold } });
 
+  if (!perStudentLoraEnabled()) {
+    // Phase 10: no new per-student adapter may be trained on the canonical
+    // path. The refusal is audited and names the migration doc.
+    await audit("lora_train_request", "disabled_by_policy");
+    return {
+      status: "disabled",
+      reason:
+        "per-student LoRA is retired from the canonical path (AIVO_PER_STUDENT_LORA); " +
+        "see docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md",
+      readiness,
+    };
+  }
   const baseModel = process.env.LORA_BASE_MODEL ?? "";
   if (!readiness.ready) {
     await audit("lora_train_request", "not_ready");
@@ -342,6 +369,10 @@ export interface ResolvedAdapter {
  * unless a serving endpoint is configured AND this learner has a `ready` adapter.
  */
 export async function resolveAdapter(db: Db, tenantId: string, learnerId: string): Promise<ResolvedAdapter | null> {
+  // Phase 10: the canonical generation path acquires a per-student adapter
+  // ONLY under the explicit legacy opt-in. Default: no per-learner weights
+  // anywhere in the serving chain — Claude + governed context serves.
+  if (!perStudentLoraEnabled()) return null;
   const servingUrl = process.env.LORA_SERVING_URL;
   if (!servingUrl) return null;
   const [row] = await db.select().from(s.learnerAdapters).where(and(eq(s.learnerAdapters.tenantId, tenantId), eq(s.learnerAdapters.learnerId, learnerId), eq(s.learnerAdapters.status, "ready")));
