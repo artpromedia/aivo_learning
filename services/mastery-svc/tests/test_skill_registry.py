@@ -8,6 +8,7 @@ existing rows are grandfathered. Every observation stamps
 last_evidence_at — including access barriers.
 """
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -94,6 +95,27 @@ def test_custom_catalogue_path(monkeypatch, tmp_path):
     assert check_new_skill("custom.skill.1") == "known"
     with pytest.raises(UnknownSkillId):
         check_new_skill(KNOWN_ID)  # not in the custom catalogue
+
+
+def test_default_catalogue_resolution_never_raises(tmp_path):
+    # The docker image mounts the module at /app/src/mastery_svc/services/ —
+    # only five ancestors, where the old fixed parents[5] index raised
+    # IndexError AT IMPORT and crash-looped the container (staging deploy
+    # #439). Resolution must be total in ANY layout depth.
+    shallow = skill_registry._default_catalogue("/app/src/mastery_svc/services/skill_registry.py")
+    assert shallow == Path("/") / skill_registry._CATALOGUE_REL  # degrade path, no raise
+
+    # An ancestor that carries the artifact (repo root / image /app) wins.
+    site = tmp_path / "packages" / "skill-graphs" / "data"
+    site.mkdir(parents=True)
+    (site / "catalogue.generated.json").write_text(json.dumps({"skills": []}))
+    module = tmp_path / "src" / "mastery_svc" / "services" / "skill_registry.py"
+    module.parent.mkdir(parents=True)
+    module.write_text("")
+    assert skill_registry._default_catalogue(str(module)) == site / "catalogue.generated.json"
+
+    # The real checkout resolves to the committed Workstream A4 artifact.
+    assert skill_registry._DEFAULT_CATALOGUE.is_file()
 
 
 def _observe(db, skill_id: str, *, correct=True, access_barrier=False, event_id=None):

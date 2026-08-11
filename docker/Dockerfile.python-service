@@ -46,6 +46,12 @@ ENV GIT_COMMIT=${GIT_COMMIT}
 # Copy service source
 COPY services/${SERVICE_NAME}/src/ ./src/
 
+# Workstream A4 authority artifact, consumed at runtime by mastery-svc's
+# skill-id registry (skill_registry.py walks its ancestors for this exact
+# relative path, landing on /app here). Tiny (~200 KB) and shared by every
+# python-service image so the generic Dockerfile stays service-agnostic.
+COPY packages/skill-graphs/data/catalogue.generated.json ./packages/skill-graphs/data/catalogue.generated.json
+
 # Generate startup script (convert brain-svc -> brain_svc for Python module)
 # Honors $PORT env (defaults to 3000) so deployments can override the listen port.
 RUN MODULE_NAME=$(echo "${SERVICE_NAME}" | sed 's/-/_/g') && \

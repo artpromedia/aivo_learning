@@ -32,14 +32,28 @@ logger = logging.getLogger("mastery-svc.skill_registry")
 
 _state: dict[str, Any] = {"ids": None, "path": None}
 
-# Repo layout default: services/mastery-svc/src/mastery_svc/services/ → repo root.
-_DEFAULT_CATALOGUE = (
-    Path(__file__).resolve().parents[5]
-    / "packages"
-    / "skill-graphs"
-    / "data"
-    / "catalogue.generated.json"
-)
+_CATALOGUE_REL = Path("packages") / "skill-graphs" / "data" / "catalogue.generated.json"
+
+
+def _default_catalogue(module_file: str | None = None) -> Path:
+    """First ancestor carrying the catalogue artifact — the repo root in a
+    checkout, /app in the docker image (Dockerfile.python-service ships the
+    artifact there). Searched by walking, never by a fixed parents[N] index:
+    the image mounts this file at /app/src/mastery_svc/services/ with only
+    five ancestors, where parents[5] raises IndexError AT IMPORT — exactly
+    the total outage this module promises never to cause. No ancestor has
+    the artifact → a root-anchored path that cannot exist, so _known_ids
+    degrades to the documented skill_registry_unavailable behavior at read
+    time instead."""
+    here = Path(module_file or __file__).resolve()
+    for ancestor in here.parents:
+        candidate = ancestor / _CATALOGUE_REL
+        if candidate.is_file():
+            return candidate
+    return here.parents[-1] / _CATALOGUE_REL
+
+
+_DEFAULT_CATALOGUE = _default_catalogue()
 
 
 def normalize_skill_id(skill_id: str) -> str:
