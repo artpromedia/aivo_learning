@@ -32,6 +32,7 @@ import {
   curriculumDocuments,
   curriculumVersions,
   curriculumAssignments,
+  curriculumSourceConnectors,
   users,
   appendAudit,
   adminAuditLog,
@@ -311,6 +312,29 @@ export async function registerPlatformCurriculumSourceRoutes(app: FastifyInstanc
         .where(eq(curriculumSources.id, sourceId))
         .returning();
 
+      // Global Curriculum Authority Synchronization: revoking (or
+      // disputing) a source also PAUSES any sync connector feeding from it,
+      // so no scheduled run can fetch for a revoked authority. The engine
+      // independently fails closed on the verification state — this pause
+      // makes the operator decision visible on the connector itself.
+      let pausedConnectors = 0;
+      if (status === "revoked" || status === "disputed") {
+        const pausedRows = await db
+          .update(curriculumSourceConnectors)
+          .set({
+            paused: true,
+            pausedReason: `source_${status}: ${note}`.slice(0, 2000),
+            pausedBy: payload.sub,
+            pausedAt: new Date(),
+            scheduleEnabled: false,
+            nextCheckAt: null,
+            updatedAt: new Date(),
+          } as any)
+          .where(eq(curriculumSourceConnectors.alignmentSourceId, sourceId))
+          .returning({ id: curriculumSourceConnectors.id });
+        pausedConnectors = pausedRows.length;
+      }
+
       await auditPlatformMutation(
         db,
         req,
@@ -325,12 +349,14 @@ export async function registerPlatformCurriculumSourceRoutes(app: FastifyInstanc
           authorityType: source.authorityType,
           sourceTenantId: source.tenantId,
           endedAssignments: endedAssignmentIds.length,
+          pausedConnectors,
         },
       );
 
       return {
         source: updated,
         endedAssignments: endedAssignmentIds.length,
+        pausedConnectors,
       };
     },
   );

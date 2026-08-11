@@ -12,6 +12,8 @@
   "dependencies": {
     "@aivo/audit-client": "workspace:*",
     "@aivo/brand": "workspace:*",
+    "@aivo/curriculum-source-contract": "workspace:*",
+    "@aivo/curriculum-sync": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/events": "workspace:*",
