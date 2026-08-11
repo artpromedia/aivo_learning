@@ -48,6 +48,7 @@ export {
   isValidSourceDescriptor,
   validateSourceDescriptor,
   type CurriculumSourceDescriptor,
+  type PinnedPublication,
   type SourceLicense,
   type SourcePause,
   type SourceVerification,

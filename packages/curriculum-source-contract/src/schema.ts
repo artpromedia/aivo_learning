@@ -79,6 +79,19 @@ export const CurriculumSourceDescriptorSchema = z
     supportsEtag: z.boolean(),
     supportsLastModified: z.boolean(),
     checksumPolicy: z.enum(CHECKSUM_POLICIES),
+    pinnedPublications: z
+      .array(
+        z
+          .object({
+            partKey: z.string().regex(/^[a-z][a-z0-9-]{2,63}$/),
+            url: z.string().url().max(1000),
+            mediaType: z.enum(KNOWN_MEDIA_TYPES),
+            upstreamVersion: z.string().min(1).max(128).optional(),
+          })
+          .strict(),
+      )
+      .max(64)
+      .optional(),
     license: SourceLicenseSchema,
     verification: SourceVerificationSchema,
     pause: SourcePauseSchema,

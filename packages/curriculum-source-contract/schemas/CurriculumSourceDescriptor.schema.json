@@ -149,6 +149,46 @@
             "sha256"
           ]
         },
+        "pinnedPublications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "partKey": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{2,63}$"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 1000
+              },
+              "mediaType": {
+                "type": "string",
+                "enum": [
+                  "application/json",
+                  "text/csv",
+                  "application/xml",
+                  "text/xml",
+                  "text/html",
+                  "application/pdf"
+                ]
+              },
+              "upstreamVersion": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "partKey",
+              "url",
+              "mediaType"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 64
+        },
         "license": {
           "type": "object",
           "properties": {

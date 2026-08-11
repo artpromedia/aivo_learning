@@ -106,9 +106,30 @@ export interface CurriculumSourceDescriptor {
   supportsEtag: boolean;
   supportsLastModified: boolean;
   checksumPolicy: ChecksumPolicy;
+  /**
+   * Human-pinned publications for publication-kind connectors
+   * (`pdf_publication` / `html_publication` / `downloadable_json` / `csv` /
+   * `xml`). Each entry is an EXACT document a human verified and pinned —
+   * publication connectors retrieve only these, never a discovered link.
+   * Absent/empty for a publication kind means the connector is blocked with
+   * `no_pinned_publications` (a visible receipt, not a silent no-op).
+   */
+  pinnedPublications?: PinnedPublication[];
   license: SourceLicense;
   verification: SourceVerification;
   pause: SourcePause;
+}
+
+/** One human-verified pinned publication (see pinnedPublications). */
+export interface PinnedPublication {
+  /** Stable part key, e.g. "primary-mathematics-1-3". */
+  partKey: string;
+  /** Exact HTTPS URL of the official document; host must be allowlisted. */
+  url: string;
+  /** Expected media type of this document. */
+  mediaType: string;
+  /** Upstream's own version/edition label when the publication carries one. */
+  upstreamVersion?: string;
 }
 
 /* ----------------------------- Validation ------------------------------ */
@@ -258,6 +279,53 @@ export function validateSourceDescriptor(d: CurriculumSourceDescriptor): string[
     !(CHECKSUM_POLICIES as readonly string[]).includes(d.checksumPolicy),
     `checksumPolicy:unknown:${String(d.checksumPolicy)}`,
   );
+
+  // --- Pinned publications --------------------------------------------------
+  if (d.pinnedPublications !== undefined) {
+    if (!Array.isArray(d.pinnedPublications)) {
+      issues.push("pinnedPublications:not-array");
+    } else {
+      const partKeys = new Set<string>();
+      for (const p of d.pinnedPublications) {
+        if (!p || typeof p !== "object") {
+          issues.push("pinnedPublications:invalid-entry");
+          continue;
+        }
+        if (!SOURCE_ID_RE.test(p.partKey ?? "")) {
+          issues.push(`pinnedPublications.partKey:invalid:${String(p.partKey)}`);
+        }
+        if (partKeys.has(p.partKey)) {
+          issues.push(`pinnedPublications.partKey:duplicate:${p.partKey}`);
+        }
+        partKeys.add(p.partKey);
+        let pu: URL | null = null;
+        try {
+          pu = new URL(p.url);
+        } catch {
+          issues.push(`pinnedPublications.url:unparseable:${p.partKey}`);
+        }
+        if (pu) {
+          pushIf(issues, pu.protocol !== "https:", `pinnedPublications.url:not-https:${p.partKey}`);
+          pushIf(
+            issues,
+            pu.username !== "" || pu.password !== "",
+            `pinnedPublications.url:credentials-forbidden:${p.partKey}`,
+          );
+          const pHost = pu.port ? `${pu.hostname}:${pu.port}` : pu.hostname;
+          pushIf(
+            issues,
+            !hosts.includes(pHost) && !hosts.includes(pu.hostname),
+            `pinnedPublications.url:host-not-allowlisted:${p.partKey}`,
+          );
+        }
+        pushIf(
+          issues,
+          !(KNOWN_MEDIA_TYPES as readonly string[]).includes(p.mediaType as string),
+          `pinnedPublications.mediaType:unknown:${p.partKey}`,
+        );
+      }
+    }
+  }
 
   // --- License --------------------------------------------------------------
   const lic = d.license;
