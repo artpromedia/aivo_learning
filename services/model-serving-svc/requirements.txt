@@ -8,6 +8,8 @@ starlette>=0.49.1
 # The training-receipt verification used by the campaign-completion and
 # deployment-registration gates comes from the SAME module that signs the
 # receipts (ml/aivo_ml/receipts.py — stdlib-only, no torch), so the two
-# sides can never drift. Path dependency: CI and local installs run from a
-# full repo checkout; a container build must include ml/ in its context.
-../../ml
+# sides can never drift. Path dependency note: pip resolves requirement
+# paths against the INVOKING working directory, not this file — every CI
+# and documented dev invocation runs from the repository root, so the path
+# is root-relative. A container build must include ml/ in its context.
+./ml

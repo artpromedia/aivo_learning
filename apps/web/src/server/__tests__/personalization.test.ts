@@ -281,8 +281,8 @@ describe("per-student LoRA is retired from the canonical path (MTO Phase 10)", (
     vi.stubEnv("LORA_MIN_SAMPLES", "1");
     await recordInteraction(db, { tenantId: T, learnerId: "liam", action: "say", model: "deterministic", source: "deterministic", completionText: "say: hi", blocked: false, masteryBefore: 0.5, masteryAfter: 0.6 });
     const result = await triggerLoraTraining(db, admin, "liam");
-    expect(result!.status).toBe("disabled");
-    if (result!.status === "disabled") {
+    expect(result?.status).toBe("disabled");
+    if (result?.status === "disabled") {
       expect(result.reason).toContain("PER_STUDENT_LORA_MIGRATION");
     }
     // No adapter row was created — the refusal happens before any lifecycle write.
