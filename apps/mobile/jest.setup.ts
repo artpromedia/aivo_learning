@@ -23,6 +23,32 @@ jest.mock("expo-secure-store", () => ({
 
 jest.mock("expo-linear-gradient", () => ({ LinearGradient: "LinearGradient" }));
 
+// expo-file-system/legacy backs the crash reporter's persisted queue (guarded
+// require in src/crashReport.ts). An in-memory fake keeps the persistence
+// path testable without native bindings.
+jest.mock(
+  "expo-file-system/legacy",
+  () => {
+    const store = new Map<string, string>();
+    return {
+      documentDirectory: "file:///docs/",
+      writeAsStringAsync: jest.fn(async (p: string, c: string) => {
+        store.set(p, c);
+      }),
+      readAsStringAsync: jest.fn(async (p: string) => {
+        const v = store.get(p);
+        if (v === undefined) throw new Error("ENOENT");
+        return v;
+      }),
+      deleteAsync: jest.fn(async (p: string) => {
+        store.delete(p);
+      }),
+      __store: store,
+    };
+  },
+  { virtual: true },
+);
+
 // expo-notifications is optional (guarded require in src/push.ts); stub it so
 // component trees that reach push code don't fail to resolve under test.
 jest.mock(

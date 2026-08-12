@@ -2,27 +2,33 @@ import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
+import { reportBoundaryError } from "@mobile/crashReport";
 
 /**
- * Top-level native error boundary.
+ * Native error boundary — mounted app-level (last resort) AND per screen
+ * (App.tsx ScreenBody, which passes the screen id as `scope`).
  *
- * A render/runtime error anywhere in the shell lands here instead of a white
- * screen (or, worse, a partially-rendered surface silently missing data).
- * It also backs the fail-closed identity model: `useSessionUserId()` THROWS
- * if a screen ever renders without an authenticated session, and this
- * boundary is what turns that invariant violation into a visible, calm,
- * recoverable state.
+ * A render/runtime error lands here instead of a white screen (or, worse, a
+ * partially-rendered surface silently missing data). It also backs the
+ * fail-closed identity model: `useSessionUserId()` THROWS if a screen ever
+ * renders without an authenticated session, and this boundary is what turns
+ * that invariant violation into a visible, calm, recoverable state.
  *
- * Logging is PII-safe by construction: only the error name/message and a
- * truncated component stack are logged — never props, state, or user data.
- * (A crash-reporting SDK can hook the same spot later; wiring one requires a
- * DSN/native config, which is an ops decision, not a code default.)
+ * Every catch is reported through the first-party crash pipeline
+ * (`@mobile/crashReport` → POST /api/client-errors): anonymous, PII-scrubbed,
+ * best-effort — a field crash reaches ops as a stack trace in the server log
+ * instead of an App Review screenshot. Console logging stays PII-safe too:
+ * only the error name/message and a truncated component stack — never props,
+ * state, or user data.
  */
 interface ErrorBoundaryState {
   error: Error | null;
 }
 
-export class ErrorBoundary extends React.Component<{ children: React.ReactNode }, ErrorBoundaryState> {
+export class ErrorBoundary extends React.Component<
+  { children: React.ReactNode; scope?: string },
+  ErrorBoundaryState
+> {
   state: ErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
@@ -30,6 +36,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    reportBoundaryError(error, info, this.props.scope ?? "root");
     // eslint-disable-next-line no-console
     console.error(
       "[ErrorBoundary]",
