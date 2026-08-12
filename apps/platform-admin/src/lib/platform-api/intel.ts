@@ -334,6 +334,65 @@ export const getIntelReviewQueue = (): Promise<OverviewSourceResult<IntelReviewC
     adapt: adaptReviewQueue,
   });
 
+/** One diff row (review decision state + counts + impact aggregates). */
+export interface IntelDiffRow {
+  id: string;
+  connectorId: string;
+  runId: string | null;
+  candidateVersionId: string;
+  previousVersionId: string | null;
+  changeCounts: Record<string, number>;
+  impactCounts: Record<string, number>;
+  changeOrigin: string;
+  reviewState: string;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  reviewNote: string | null;
+  diffSha256: string | null;
+  createdAt: string | null;
+}
+
+const adaptDiffRow = (d: any): IntelDiffRow => ({
+  id: str(d.id),
+  connectorId: str(d.connectorId),
+  runId: d.runId ? str(d.runId) : null,
+  candidateVersionId: str(d.candidateVersionId),
+  previousVersionId: d.previousVersionId ? str(d.previousVersionId) : null,
+  changeCounts: (d.changeCounts ?? {}) as Record<string, number>,
+  impactCounts: (d.impactCounts ?? {}) as Record<string, number>,
+  changeOrigin: str(d.changeOrigin, "content"),
+  reviewState: str(d.reviewState, "pending"),
+  reviewedBy: d.reviewedBy ? str(d.reviewedBy) : null,
+  reviewedAt: iso(d.reviewedAt),
+  reviewNote: d.reviewNote ? str(d.reviewNote) : null,
+  diffSha256: d.diffSha256 ? str(d.diffSha256) : null,
+  createdAt: iso(d.createdAt),
+});
+
+export const getIntelDiff = (diffId: string): Promise<OverviewSourceResult<IntelDiffRow>> =>
+  readIntel({
+    svc: "identity",
+    path: `/api/platform/curriculum-sync/diffs/${encodeURIComponent(diffId)}`,
+    source: "identity-svc · curriculum-sync diff",
+    adapt: (w) => adaptDiffRow(w?.diff ?? w),
+    isEmpty: () => false,
+  });
+
+/**
+ * The full semantic diff document (content-addressed, from object storage).
+ * Kept as the diff engine's own shape — the review screen renders sections
+ * defensively so a document version bump degrades to "unrenderable section",
+ * never to invented content.
+ */
+export const getIntelDiffDocument = (diffId: string): Promise<OverviewSourceResult<any>> =>
+  readIntel({
+    svc: "identity",
+    path: `/api/platform/curriculum-sync/diffs/${encodeURIComponent(diffId)}/document`,
+    source: "identity-svc · semantic diff document",
+    adapt: (w) => w,
+    isEmpty: () => false,
+  });
+
 // ---------------------------------------------------------------------------
 // Coverage (identity-svc · per-connector version coverage)
 // ---------------------------------------------------------------------------
