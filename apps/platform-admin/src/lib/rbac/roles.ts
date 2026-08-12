@@ -88,12 +88,25 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // Classroom Sync fleet health — read-only aggregates by contract (ADR
     // 0044); read even for super because there is nothing to manage.
     integrations: "read",
+    // Intelligence Operations (design handoff): super is the design's
+    // Platform Admin seat — manage everywhere. Finer per-area capabilities
+    // (who may publish vs approve datasets vs throw the kill switch) live in
+    // lib/rbac/intel.ts, not in this coarse console map.
+    "intel-overview": "manage", "intel-sources": "manage", "intel-sync": "manage",
+    "intel-review": "manage", "intel-coverage": "manage", "intel-licenses": "manage",
+    "intel-datasets": "manage", "intel-campaigns": "manage", "intel-evals": "manage",
+    "intel-deployments": "manage", "intel-policy": "manage", "intel-alerts": "manage",
   },
   devops: {
     overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
     "model-readiness": "read",
     "focus-ops": "read", integrations: "read",
+    // Intel consoles: Auditor seat — sees everything, mutates nothing.
+    "intel-overview": "read", "intel-sources": "read", "intel-sync": "read",
+    "intel-review": "read", "intel-coverage": "read", "intel-licenses": "read",
+    "intel-datasets": "read", "intel-campaigns": "read", "intel-evals": "read",
+    "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "read",
   },
   finance: {
     overview: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage",
@@ -114,6 +127,14 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     impersonation: "manage", "ai-governance": "manage", "generation-health": "read", learners: "read",
     "model-readiness": "read",
     "platform-config": "read", exports: "manage", "focus-ops": "read", integrations: "read",
+    // Intel consoles: the design's Legal/Compliance seat (licence decisions,
+    // dispute resolution, audit-export approval) rides the family that
+    // already manages compliance + audit. Manage is scoped to the licence and
+    // alerts/audit consoles; everything else is read.
+    "intel-overview": "read", "intel-sources": "read", "intel-sync": "read",
+    "intel-review": "read", "intel-coverage": "read", "intel-licenses": "manage",
+    "intel-datasets": "read", "intel-campaigns": "read", "intel-evals": "read",
+    "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "manage",
   },
   support: {
     overview: "read", support: "manage", impersonation: "manage", tenants: "read",
@@ -127,6 +148,11 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
     "model-readiness": "read",
     "focus-ops": "read", integrations: "read",
+    // Intel consoles: Auditor seat — read everything, mutate nothing.
+    "intel-overview": "read", "intel-sources": "read", "intel-sync": "read",
+    "intel-review": "read", "intel-coverage": "read", "intel-licenses": "read",
+    "intel-datasets": "read", "intel-campaigns": "read", "intel-evals": "read",
+    "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "read",
   },
   // Support minus impersonation. `impersonation` is absent on purpose and the
   // rbac test asserts it stays absent — this is the whole point of splitting
@@ -219,6 +245,14 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
     ],
   },
   { label: "Governance", keys: ["access", "exports"] },
+  {
+    label: "Intelligence Operations",
+    keys: [
+      "intel-overview", "intel-sources", "intel-sync", "intel-review", "intel-coverage",
+      "intel-licenses", "intel-datasets", "intel-campaigns", "intel-evals",
+      "intel-deployments", "intel-policy", "intel-alerts",
+    ],
+  },
 ];
 
 /**
@@ -276,4 +310,20 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   // per dataset by the export policy matrix, not by this permission.
   exports: Permission.PlatformRead,
   settings: Permission.PlatformRead,
+  // Intelligence Operations consoles: SEEING any of them is platform-read;
+  // every mutation is separately authorized server-side (identity-svc /
+  // model-serving-svc routes are PLATFORM_ADMIN-gated, destructive ones
+  // step-up-gated) and finer intel capabilities live in lib/rbac/intel.ts.
+  "intel-overview": Permission.PlatformRead,
+  "intel-sources": Permission.PlatformRead,
+  "intel-sync": Permission.PlatformRead,
+  "intel-review": Permission.PlatformRead,
+  "intel-coverage": Permission.PlatformRead,
+  "intel-licenses": Permission.PlatformRead,
+  "intel-datasets": Permission.PlatformRead,
+  "intel-campaigns": Permission.PlatformRead,
+  "intel-evals": Permission.PlatformRead,
+  "intel-deployments": Permission.PlatformRead,
+  "intel-policy": Permission.PlatformRead,
+  "intel-alerts": Permission.PlatformRead,
 };

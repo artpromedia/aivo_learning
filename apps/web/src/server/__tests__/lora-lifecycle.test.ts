@@ -23,6 +23,10 @@ const LEARNER = "learner-lora-1";
 let db: Db;
 beforeAll(async () => {
   db = await createTestDb();
+  // This suite exercises the LEGACY per-student LoRA lifecycle, which is
+  // retired from the canonical path (MTO Phase 10) and only reachable
+  // under the explicit opt-in.
+  process.env.AIVO_PER_STUDENT_LORA = "legacy-opt-in";
 });
 afterEach(async () => {
   await db.delete(s.learnerAdapters).where(eq(s.learnerAdapters.learnerId, LEARNER));

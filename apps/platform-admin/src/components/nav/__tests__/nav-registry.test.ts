@@ -18,9 +18,12 @@ const ALL_ITEMS = PLATFORM_NAV.flatMap((g) => g.items);
 const ROLES_ALL = Object.keys(ROLES) as PlatformRole[];
 
 describe("nav registry shape", () => {
-  it("uses the six workflow groups, in triage order", () => {
+  it("uses the seven workflow groups, in triage order", () => {
     expect(PLATFORM_NAV.map((g) => g.label)).toEqual([
       "Command Center",
+      // Intelligence Operations (design handoff): the content-and-model
+      // pipeline consoles, between triage and revenue.
+      "Intelligence Operations",
       "Customers & Revenue",
       "Learning & Content",
       "Platform Operations",

@@ -23,6 +23,11 @@ import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { syncBrainApprovalToFamilySvc } from "./approvalSync";
+import {
+  brainCanonicalWritesEnabled,
+  canonicalApproveBrain,
+  canonicalRequestRebuild,
+} from "./canonicalWrites";
 import { cloneFieldsFromRevision, fetchApprovedProfileRevision } from "./profileRevision";
 
 /** Only an approved/amended clone may teach — mirrors the orchestrator teach gate. */
@@ -69,6 +74,16 @@ export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: stri
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const row = await loadClone(db, actor, learnerId);
   if (!row) throw new Error("brain_clone_not_found");
+
+  // Canonical-writes cutover (GL-A1-5, ADR 0012 step 3): the rebuild request
+  // goes to brain-svc FIRST and is authoritative — it walks the real
+  // consent/readiness gates and the rebuilt brain is born
+  // pending_parent_review. A canonical failure fails the action (fail-closed:
+  // the local row is never advanced ahead of the canonical store). The local
+  // update below then only MIRRORS review state for the UI.
+  if (brainCanonicalWritesEnabled()) {
+    await canonicalRequestRebuild(learnerId);
+  }
 
   const parentNote = (note ?? "").trim().slice(0, 2000) || undefined;
   const version = row.version + 1;
@@ -164,6 +179,19 @@ export async function approveBrainClone(db: Db, actor: Actor, learnerId: string)
     throw new Error("brain_clone_not_built");
   }
 
+  // Canonical-writes cutover (GL-A1-5, ADR 0012 step 3): the approval is
+  // recorded in brain-svc FIRST and is authoritative — consent + RAI are
+  // asserted on the canonical contract, brain-svc re-verifies parent access,
+  // snapshots, and emits the hash-chained BRAIN_APPROVED audit event. A
+  // canonical failure fails the web approval (fail-closed: the local row
+  // never flips ahead of the canonical store, so the two cannot diverge).
+  // The retired family-svc approval-sync is NOT called on this path — that
+  // route answers 410 under the same flag (GL-A1-6's retirement lever).
+  const canonical = brainCanonicalWritesEnabled();
+  if (canonical) {
+    await canonicalApproveBrain(learnerId);
+  }
+
   await db
     .update(s.brainStates)
     .set({ approvalStatus: "approved", updatedAt: new Date() })
@@ -172,9 +200,15 @@ export async function approveBrainClone(db: Db, actor: Actor, learnerId: string)
     tenantId: actor.tenantId, learnerId, trigger: "parent_approved",
     snapshot: { ...row, approvalStatus: "approved" },
   });
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "approve_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
+  await appendAudit(db, {
+    tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "approve_brain_clone",
+    resource: `brain/${learnerId}`, subjectId: learnerId,
+    ...(canonical ? { details: { canonicalWriter: "brain-svc" } } : {}),
+  });
   await publish(db, { type: EVENTS.CLONE_APPROVED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain", payload: { learnerId, approvalStatus: "approved", version: row.version } });
-  await propagateApprovalToServices(learnerId, row);
+  if (!canonical) {
+    await propagateApprovalToServices(learnerId, row);
+  }
 
   return { learnerId, approvalStatus: "approved", version: row.version, inReview: false };
 }

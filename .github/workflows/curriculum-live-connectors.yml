@@ -1,0 +1,67 @@
+# Live curriculum-connector verification — SEPARATELY TRIGGERED, never part
+# of ordinary PR CI. Exercises a registered connector against its REAL
+# authority endpoints (discover → hardened fetch → parse → normalize →
+# gates) as a dry run with no database and no persistence, and uploads the
+# evidence report. Rights-blocked sources (ng-nerdc, ae-moe) exit "blocked"
+# by design — that is a PASS for this workflow's purpose (the block is the
+# correct behavior).
+name: Curriculum live connectors
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "sourceId to verify"
+        required: true
+        default: "us-ccss-csp"
+        type: choice
+        options:
+          - us-ccss-csp
+          - gb-national-curriculum
+          - ng-nerdc
+          - ae-moe
+
+permissions:
+  contents: read
+
+jobs:
+  live-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the connector packages
+        run: pnpm --filter @aivo/curriculum-source-contract --filter @aivo/scoring --filter @aivo/db --filter @aivo/curriculum-sync run build
+
+      - name: Live verification (dry run, no persistence)
+        run: |
+          set +e
+          node packages/curriculum-sync/scripts/live-verify.mjs "${{ inputs.source }}" | tee live-verify-evidence.json
+          code=${PIPESTATUS[0]}
+          # 0 = verified, 2 = blocked (correct for rights-blocked sources).
+          if [ "$code" = "0" ] || [ "$code" = "2" ]; then exit 0; fi
+          exit "$code"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: curriculum-live-verify-${{ inputs.source }}
+          path: live-verify-evidence.json
+          retention-days: 90
+          if-no-files-found: error

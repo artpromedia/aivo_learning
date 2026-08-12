@@ -1,0 +1,61 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.1.0/TrainingSourceRecord.schema.json",
+  "contractVersion": "1.1.0",
+  "$ref": "#/definitions/TrainingSourceRecord",
+  "definitions": {
+    "TrainingSourceRecord": {
+      "type": "object",
+      "properties": {
+        "sourceKey": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._:-]{2,63}$"
+        },
+        "sourceClass": {
+          "type": "string",
+          "enum": [
+            "synchronized_curriculum",
+            "repository_owned",
+            "open_license",
+            "commercial_grant",
+            "learner_interaction",
+            "synthetic"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rightsHolder": {
+          "type": "string",
+          "minLength": 1
+        },
+        "licenseIdentifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "licenseSnapshot": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "agreementReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tombstoned": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sourceKey",
+        "sourceClass",
+        "title",
+        "rightsHolder",
+        "licenseIdentifier",
+        "licenseSnapshot",
+        "tombstoned"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

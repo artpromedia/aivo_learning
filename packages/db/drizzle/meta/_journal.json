@@ -1492,6 +1492,27 @@
    "when": 1786156449009,
    "tag": "0212_decision_settlement",
    "breakpoints": true
+  },
+  {
+   "idx": 211,
+   "version": "7",
+   "when": 1786156450009,
+   "tag": "0213_curriculum_source_sync",
+   "breakpoints": true
+  },
+  {
+   "idx": 212,
+   "version": "7",
+   "when": 1786156450010,
+   "tag": "0214_model_training_governance",
+   "breakpoints": true
+  },
+  {
+   "idx": 213,
+   "version": "7",
+   "when": 1786156450011,
+   "tag": "0215_binding_receipt_gate",
+   "breakpoints": true
   }
  ]
 }

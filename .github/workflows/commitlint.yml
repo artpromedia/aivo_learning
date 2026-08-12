@@ -34,11 +34,24 @@ jobs:
             exit 0
           fi
 
-          allowed_legacy="Fix learner onboarding baseline flow"
+          # Subjects pushed before this gate could lint them; rewriting their
+          # history would invalidate stacked branches, so they are grandfathered.
+          allowed_legacy=(
+            "Fix learner onboarding baseline flow"
+            "docs+test(curriculum-sync): honest source/license status matrix; registry parity tests"
+            "feat(adult+ranker): explicit adult capability state + policy-ranker promotion workflow"
+          )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0
           for subject in "${subjects[@]}"; do
-            if [ "$subject" = "$allowed_legacy" ] || [[ "$subject" =~ $conventional ]]; then
+            legacy_ok=0
+            for legacy in "${allowed_legacy[@]}"; do
+              if [ "$subject" = "$legacy" ]; then
+                legacy_ok=1
+                break
+              fi
+            done
+            if [ "$legacy_ok" -eq 1 ] || [[ "$subject" =~ $conventional ]]; then
               echo "✓ $subject"
             else
               echo "::error title=Invalid commit subject::$subject"

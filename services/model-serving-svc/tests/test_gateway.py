@@ -18,6 +18,8 @@ TOKEN = {"x-service-token": "test-token"}
 @pytest.fixture(autouse=True)
 def _token_env(monkeypatch):
     monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", "test-token")
+    # ADR 0018: registration verifies signed receipts — the suite holds the key.
+    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "gateway-test-key")
 
 
 @pytest.fixture()
@@ -26,6 +28,44 @@ def client():
 
     with TestClient(app) as c:
         yield c
+
+
+def signed_receipt_for(binding, data_origin="real"):
+    """A SIGNED receipt matching this binding's identity and artifact —
+    what the campaign pipeline hands to registration (ADR 0018)."""
+    from aivo_ml.receipts import (
+        TrainingInputs,
+        TrainingReceipt,
+        TrainingRun,
+        keyring_from_env,
+        sign_receipt,
+    )
+
+    receipt = TrainingReceipt(
+        model_id=binding["modelId"],
+        model_version=binding["modelVersion"],
+        track="track-b",
+        artifact_digest=binding["artifactDigest"],
+        inputs=TrainingInputs(
+            corpus_manifest_digest="sha256:" + "1" * 64,
+            tokenizer_digest="sha256:" + "2" * 64,
+            config_digest="sha256:" + "3" * 64,
+            dedup_report_digest="sha256:" + "4" * 64,
+            contamination_report_digest="sha256:" + "5" * 64,
+            data_origin=data_origin,
+        ),
+        run=TrainingRun(
+            status="completed",
+            started_at="2026-07-01T00:00:00Z",
+            finished_at="2026-07-01T01:00:00Z",
+            steps_completed=100,
+            steps_planned=100,
+            tokens_seen=1_000_000,
+            final_loss=2.0,
+        ),
+    )
+    sign_receipt(receipt, signer="gateway-test", keyring=keyring_from_env())
+    return receipt.to_dict()
 
 
 def _binding(model_id="aivo-embed", stage="production", **overrides):
@@ -52,6 +92,8 @@ def _binding(model_id="aivo-embed", stage="production", **overrides):
     # version override does not trip the scorecard-mismatch rule.
     base["scorecard"]["modelId"] = base["modelId"]
     base["scorecard"]["modelVersion"] = base["modelVersion"]
+    # ADR 0018: registration requires the signed receipt for the artifact.
+    base.setdefault("receipt", signed_receipt_for(base))
     return base
 
 

@@ -1,0 +1,18 @@
+SYNTHETIC TEST FIXTURE — NOT OFFICIAL UAE MOE CURRICULUM TEXT.
+This file exercises the pinned uae-moe-pdf-parser/1 extraction rules
+(coded learning outcomes under a Learning Outcomes heading). No official
+MoE content is reproduced here; real publications require a rights
+agreement and human pinning before any sync can run.
+
+Introduction
+Synthetic introduction text the parser must ignore.
+
+Learning Outcomes
+MATH.3.1.1 count synthetic fixture objects in groups of tens and ones
+MATH.3.1.2 represent synthetic fixture numbers on a place value chart
+MATH.3.2.1 add synthetic fixture numbers within one hundred
+MATH.3.2.2 subtract synthetic fixture numbers within one hundred
+MATH.3.3.1 identify synthetic fixture shapes by their properties
+
+Assessment
+Synthetic assessment guidance the parser must ignore.

@@ -397,6 +397,13 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     periodMs: DEFAULT_PERIOD_MS,
   },
   {
+    jobName: "identity.curriculum-source-sync",
+    service: "identity-svc",
+    description:
+      "Schedule due curriculum authority connectors and execute sync runs (automation stops at NEEDS_REVIEW).",
+    periodMs: 5 * 60_000,
+  },
+  {
     jobName: "admin.audit-retention",
     service: "admin-svc",
     description: "Apply the retention window to the admin audit log.",

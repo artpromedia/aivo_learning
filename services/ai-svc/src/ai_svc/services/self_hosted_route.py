@@ -19,11 +19,32 @@ This module is the routing switch. It is deliberately conservative:
     which is what makes the eventual full exit a decision backed by data;
   * AIVO_SELF_HOSTED_FIRST=off is the rollback lever.
 
+Rollout controls (Model Training Operationalization, Phase 8):
+
+  * **Rollout percentage** — `AIVO_SELF_HOSTED_ROLLOUT_PERCENT` (global)
+    and `AIVO_SELF_HOSTED_ROLLOUT_PERCENT_<MODEL>` (per model; id
+    uppercased, dashes → underscores). A tenant's cohort bucket is a
+    DETERMINISTIC hash of (model, tenant), so a tenant is stably inside
+    or outside a canary — no per-request flapping. Below-100 percent with
+    no tenant context routes hosted (fail-safe).
+  * **Tenant eligibility** — `AIVO_SELF_HOSTED_TENANTS[_<MODEL>]`: `*`
+    (default, all tenants) or an explicit comma allowlist. Pinned canary
+    cohorts are the allowlist form.
+  * **SLO-based canary halt** — the per-model fallback RATE over a sliding
+    window is compared against `AIVO_CANARY_MAX_FALLBACK_RATE` once
+    `AIVO_CANARY_MIN_SAMPLES` attempts accumulated; a breach HALTS the
+    model's self-hosted routing for `AIVO_CANARY_HALT_SECONDS` (every
+    request routes to the hosted fallback — the serving-side rollback is
+    model-serving-svc's binding rollback). Halts are logged and counted,
+    never silent.
+
 It does NOT claim the exit is complete: with an empty allowlist (the
 default) behavior is exactly the hosted cascade as before.
 """
 from __future__ import annotations
 
+import collections
+import hashlib
 import json
 import logging
 import os
@@ -38,12 +59,28 @@ logger = logging.getLogger("ai-svc.self_hosted_route")
 # for real telemetry — a cheap, honest in-process tally. `suppressed` counts
 # attempts the circuit breaker skipped, so backed-off traffic is a measured
 # number too — never a silent hole in the tally.
-_counters: dict[str, int] = {"attempted": 0, "served": 0, "fell_back": 0, "suppressed": 0}
+_counters: dict[str, int] = {
+    "attempted": 0,
+    "served": 0,
+    "fell_back": 0,
+    "suppressed": 0,
+    "halted_skips": 0,
+    "not_in_rollout": 0,
+}
 
 # Per-model circuit breaker: monotonic deadline before which the self-hosted
 # plane is not re-attempted for that model. Per model, not global, so a
 # missing aivo-educore deployment never suppresses a live aivo-embed one.
 _suppressed_until: dict[str, float] = {}
+
+# Per-model sliding outcome window for the SLO halt: deque of (monotonic
+# time, served: bool). Only real attempts enter the window — suppressed and
+# out-of-rollout skips measure nothing about the plane's health.
+_outcomes: dict[str, collections.deque[tuple[float, bool]]] = {}
+
+# Per-model canary halt: monotonic deadline + the recorded reason.
+_halted_until: dict[str, float] = {}
+_halt_reasons: dict[str, str] = {}
 
 
 def self_hosted_enabled() -> bool:
@@ -108,12 +145,72 @@ def default_self_hosted_model() -> str | None:
     return raw
 
 
-def should_try_self_hosted(model_id: str) -> bool:
-    return (
+def _model_env(name: str, model_id: str) -> str | None:
+    """Per-model env override (`<NAME>_<MODEL>`, uppercased, dashes →
+    underscores) falling back to the global `<NAME>`."""
+    suffix = model_id.upper().replace("-", "_")
+    per_model = os.environ.get(f"{name}_{suffix}")
+    if per_model is not None and per_model.strip():
+        return per_model.strip()
+    generic = os.environ.get(name)
+    return generic.strip() if generic is not None and generic.strip() else None
+
+
+def rollout_percent(model_id: str) -> int:
+    """Self-hosted rollout percentage for this model, clamped to [0, 100].
+    Default 100 — the pre-rollout-control behavior."""
+    raw = _model_env("AIVO_SELF_HOSTED_ROLLOUT_PERCENT", model_id)
+    if raw is None:
+        return 100
+    try:
+        return max(0, min(100, int(raw)))
+    except ValueError:
+        # A malformed percentage fails SAFE: hosted fallback, not full send.
+        logger.warning(
+            json.dumps({"event": "rollout_percent_invalid", "model": model_id, "value": raw})
+        )
+        return 0
+
+
+def cohort_bucket(model_id: str, tenant_id: str) -> int:
+    """Deterministic [0, 100) bucket — a tenant is stably in or out of a
+    canary for a given model."""
+    digest = hashlib.sha256(f"aivo-rollout/{model_id}/{tenant_id}".encode()).digest()
+    return int.from_bytes(digest[:8], "big") % 100
+
+
+def tenant_eligible(model_id: str, tenant_id: str | None) -> bool:
+    """Tenant eligibility + rollout cohort, both deterministic.
+
+    `AIVO_SELF_HOSTED_TENANTS[_<MODEL>]` = `*` (all) or a comma allowlist;
+    allowlisted tenants are pinned INTO the canary regardless of the
+    percentage. Otherwise the tenant's stable bucket must fall inside the
+    rollout percentage. No tenant context + percent < 100 → not eligible
+    (fail-safe: hosted).
+    """
+    allowlist_raw = _model_env("AIVO_SELF_HOSTED_TENANTS", model_id) or "*"
+    percent = rollout_percent(model_id)
+    if allowlist_raw != "*":
+        allowed = {t.strip() for t in allowlist_raw.split(",") if t.strip()}
+        return tenant_id is not None and tenant_id in allowed
+    if percent >= 100:
+        return True
+    if tenant_id is None:
+        return False
+    return cohort_bucket(model_id, tenant_id) < percent
+
+
+def should_try_self_hosted(model_id: str, tenant_id: str | None = None) -> bool:
+    if not (
         self_hosted_enabled()
         and gateway_url() is not None
         and (model_id in self_hosted_models() or model_id == default_self_hosted_model())
-    )
+    ):
+        return False
+    if not tenant_eligible(model_id, tenant_id):
+        _counters["not_in_rollout"] += 1
+        return False
+    return True
 
 
 def routing_counters() -> dict[str, int]:
@@ -121,10 +218,111 @@ def routing_counters() -> dict[str, int]:
     return dict(_counters)
 
 
+def halt_status() -> dict[str, dict[str, float | str]]:
+    """Currently-halted models with their deadlines and reasons — the
+    readiness surface's honest answer to "is a canary halted right now"."""
+    now = time.monotonic()
+    return {
+        model: {
+            "remainingSeconds": round(deadline - now, 1),
+            "reason": _halt_reasons.get(model, ""),
+        }
+        for model, deadline in _halted_until.items()
+        if deadline > now
+    }
+
+
 def _reset_counters_for_tests() -> None:
     for key in _counters:
         _counters[key] = 0
     _suppressed_until.clear()
+    _outcomes.clear()
+    _halted_until.clear()
+    _halt_reasons.clear()
+
+
+# ── SLO-based canary halt ────────────────────────────────────────────
+
+
+def _canary_max_fallback_rate() -> float:
+    raw = os.environ.get("AIVO_CANARY_MAX_FALLBACK_RATE", "").strip()
+    try:
+        parsed = float(raw)
+        if 0 < parsed <= 1:
+            return parsed
+    except ValueError:
+        pass
+    return 0.5
+
+
+def _canary_min_samples() -> int:
+    raw = os.environ.get("AIVO_CANARY_MIN_SAMPLES", "").strip()
+    try:
+        parsed = int(raw)
+        if parsed > 0:
+            return parsed
+    except ValueError:
+        pass
+    return 20
+
+
+def _canary_halt_seconds() -> float:
+    """0 disables the automatic halt."""
+    raw = os.environ.get("AIVO_CANARY_HALT_SECONDS", "").strip()
+    try:
+        parsed = float(raw)
+        if parsed >= 0:
+            return parsed
+    except ValueError:
+        pass
+    return 600.0
+
+
+def _canary_window_seconds() -> float:
+    raw = os.environ.get("AIVO_CANARY_WINDOW_SECONDS", "").strip()
+    try:
+        parsed = float(raw)
+        if parsed > 0:
+            return parsed
+    except ValueError:
+        pass
+    return 300.0
+
+
+def _record_outcome(model_id: str, served: bool) -> None:
+    """Feed the sliding window and trip the halt on an SLO breach."""
+    halt_seconds = _canary_halt_seconds()
+    if halt_seconds <= 0:
+        return
+    now = time.monotonic()
+    window = _outcomes.setdefault(model_id, collections.deque())
+    window.append((now, served))
+    horizon = now - _canary_window_seconds()
+    while window and window[0][0] < horizon:
+        window.popleft()
+    if len(window) < _canary_min_samples():
+        return
+    fallback_rate = sum(1 for _, ok in window if not ok) / len(window)
+    limit = _canary_max_fallback_rate()
+    if fallback_rate > limit:
+        reason = (
+            f"fallback-rate {fallback_rate:.2f} > {limit:.2f} "
+            f"over {len(window)} attempts"
+        )
+        _halted_until[model_id] = now + halt_seconds
+        _halt_reasons[model_id] = reason
+        window.clear()
+        logger.error(
+            json.dumps(
+                {
+                    "event": "self_hosted_canary_halted",
+                    "model": model_id,
+                    "reason": reason,
+                    "haltSeconds": halt_seconds,
+                    "counters": routing_counters(),
+                }
+            )
+        )
 
 
 def _retry_seconds() -> float:
@@ -158,14 +356,22 @@ def _timeout_seconds() -> float:
     return 30.0
 
 
-async def try_self_hosted(model_id: str, payload: dict[str, Any]) -> dict[str, Any] | None:
+async def try_self_hosted(
+    model_id: str, payload: dict[str, Any], tenant_id: str | None = None
+) -> dict[str, Any] | None:
     """Ask the self-hosted gateway to serve this call.
 
     Returns the gateway's result on success, or None when the caller should
     fall back to the hosted cascade. Never raises: a self-hosted problem is
     a routing fallback, not a learner-visible failure.
     """
-    if not should_try_self_hosted(model_id):
+    if not should_try_self_hosted(model_id, tenant_id):
+        return None
+    # SLO halt: a canary whose fallback rate breached its SLO routes
+    # EVERYTHING hosted until the halt expires. Counted, logged, never
+    # silent — and independent of the availability breaker below.
+    if time.monotonic() < _halted_until.get(model_id, 0.0):
+        _counters["halted_skips"] += 1
         return None
     # Circuit breaker: a model that just fell back is not re-attempted until
     # its window expires. The skip is counted (`suppressed`), so "how much
@@ -180,6 +386,7 @@ async def try_self_hosted(model_id: str, payload: dict[str, Any]) -> dict[str, A
 
     def _fall_back(reason: str) -> None:
         _counters["fell_back"] += 1
+        _record_outcome(model_id, served=False)
         # Any fallback cause (no deployment, transport failure, bad token,
         # junk body) will almost certainly recur within the window, so every
         # fallback opens this model's breaker. 30 s (default) of suppressed
@@ -232,6 +439,7 @@ async def try_self_hosted(model_id: str, payload: dict[str, Any]) -> dict[str, A
         return None
 
     _counters["served"] += 1
+    _record_outcome(model_id, served=True)
     logger.info(
         json.dumps(
             {

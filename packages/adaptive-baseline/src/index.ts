@@ -1076,3 +1076,8 @@ export function estimateSubjectThetas(
 
 // Differential Item Functioning + field-test promotion (GL-A5-6).
 export * from "./dif.js";
+
+// Posterior ability estimation — EAP/MAP/bounded-ML with shadow comparison
+// against the live SGD θ (GL-A5-3 remainder). Serving cutover is a host-side
+// decision; nothing here changes the live engine's behavior.
+export * from "./estimation.js";

@@ -10,7 +10,11 @@ name: Security & Supply-Chain
 #   - trivy-config     IaC scan (infra/ + docker/) — blocks on CRITICAL; HIGH reported
 #   - kube-policy      k8s schema (kubeconform) + kube-linter best-practice policy —
 #                      BOTH blocking (the repo passes kube-linter cleanly)
-#   - dependency-review PR-only: blocks new high-severity deps / denied licenses
+#   - dependency-review PR-only: blocks new high-severity deps / denied licenses.
+#                      When GitHub itself refuses the feature (Dependency graph +
+#                      Advanced Security unavailable — e.g. user-owned private
+#                      repos), the job records an explicit NOT RUN verdict rather
+#                      than failing on a check the platform will not serve.
 #   - actions-security actionlint (workflow correctness) + zizmor (workflow
 #                      security audit) — BOTH blocking; see the job for the
 #                      tag-pinning convention encoded in zizmor.yml
@@ -102,8 +106,43 @@ jobs:
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Dependency Review (blocking)
+      - name: Probe dependency-review availability
+        # GitHub serves dependency review only for public repos and GHAS-licensed
+        # org repos. When the platform refuses the feature (403/404 from the
+        # dependency-graph API), record an explicit NOT RUN verdict instead of
+        # failing the gate on a check GitHub will not run for this repository.
+        # Any other unexpected API response fails closed.
+        id: dependency_review_availability
         if: steps.dependency_changes.outputs.should_run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          code="$(curl -sS -o /tmp/dep-graph-probe.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/dependency-graph/compare/${BASE_SHA}...${HEAD_SHA}?per_page=1")"
+          case "${code}" in
+            200)
+              echo "available=true" >> "$GITHUB_OUTPUT"
+              ;;
+            403|404)
+              echo "available=false" >> "$GITHUB_OUTPUT"
+              echo "::notice title=Dependency review NOT RUN::GitHub does not serve dependency review for this repository (API ${code}; requires Dependency graph + Advanced Security). Recorded as explicitly not run — not as a pass."
+              ;;
+            *)
+              echo "::error title=Dependency graph probe failed::Unexpected API response ${code}; failing closed."
+              cat /tmp/dep-graph-probe.json || true
+              exit 1
+              ;;
+          esac
+
+      - name: Dependency Review (blocking)
+        if: >-
+          steps.dependency_changes.outputs.should_run == 'true' &&
+          steps.dependency_review_availability.outputs.available == 'true'
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high

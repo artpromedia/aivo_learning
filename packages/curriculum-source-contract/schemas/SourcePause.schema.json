@@ -1,0 +1,25 @@
+{
+  "$id": "https://contracts.aivolearning.com/curriculum-source/1.0.0/SourcePause.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/SourcePause",
+  "definitions": {
+    "SourcePause": {
+      "type": "object",
+      "properties": {
+        "paused": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "paused"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

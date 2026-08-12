@@ -20,6 +20,63 @@
 /** Bump on ANY change to the feature set or weights. */
 export const RANKER_VERSION = "shadow-ranker-heuristic/1.0.0";
 
+/**
+ * A trained aivo-policy ranker artifact (ml/aivo_ml/policy — MTO Phase 9),
+ * injected via AIVO_POLICY_RANKER_WEIGHTS_JSON. SHADOW-ONLY like the
+ * heuristic it replaces: nothing here can touch a served decision, and
+ * the deterministic planner remains the only decision-maker.
+ */
+export interface TrainedRankerArtifact {
+  kind: "aivo-policy-linear-ranker";
+  version: string;
+  weights: Record<string, number>;
+  featureNames: string[];
+}
+
+/** The trained artifact's feature vocabulary — must match the Python
+ *  ALLOWED_FEATURES allowlist (aivo_ml/policy/dataset.py). */
+const TRAINED_FEATURE_NAMES = new Set([
+  "mastery",
+  "informativeness",
+  "recency",
+  "fallback",
+  "barriers",
+]);
+
+/**
+ * Load the trained ranker from the environment, or null to stay on the
+ * heuristic prior. Fail-SAFE on every ambiguity: kill switch off, unset,
+ * unparseable, wrong kind, or any feature outside the allowlist all mean
+ * "heuristic", never a partial trust of unknown weights.
+ * Kill switch: AIVO_POLICY_RANKER=off.
+ */
+export function loadTrainedRanker(
+  env: Record<string, string | undefined> = process.env,
+): TrainedRankerArtifact | null {
+  if ((env.AIVO_POLICY_RANKER ?? "").trim().toLowerCase() === "off") return null;
+  const raw = env.AIVO_POLICY_RANKER_WEIGHTS_JSON;
+  if (!raw || !raw.trim()) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<TrainedRankerArtifact>;
+    if (parsed.kind !== "aivo-policy-linear-ranker") return null;
+    if (typeof parsed.version !== "string" || !parsed.version) return null;
+    if (typeof parsed.weights !== "object" || parsed.weights === null) return null;
+    for (const [name, value] of Object.entries(parsed.weights)) {
+      if (!TRAINED_FEATURE_NAMES.has(name) || typeof value !== "number" || !Number.isFinite(value)) {
+        return null;
+      }
+    }
+    return {
+      kind: parsed.kind,
+      version: parsed.version,
+      weights: { ...parsed.weights },
+      featureNames: Array.isArray(parsed.featureNames) ? [...parsed.featureNames] : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
 /** The candidate fields the ranker scores. Deliberately a narrow view of
  *  SkillCandidateEvaluation so the ranker cannot reach into decision state. */
 export interface RankableCandidate {
@@ -49,7 +106,8 @@ export interface ShadowScore {
 }
 
 export interface ShadowRankingResult {
-  rankerVersion: RankerVersion;
+  /** The heuristic literal, or a trained artifact's version string. */
+  rankerVersion: string;
   /** Highest-scoring candidate; null when the ranker abstained. */
   shadowSelected: string | null;
   /** True when the shadow would have picked what production picked. */
@@ -58,8 +116,6 @@ export interface ShadowRankingResult {
   abstainReason: string | null;
   scores: ShadowScore[];
 }
-
-type RankerVersion = typeof RANKER_VERSION;
 
 /**
  * Heuristic weights. Documented as a PRIOR, not a fit: no outcome data has
@@ -81,6 +137,38 @@ const WEIGHTS = {
 function informativeness(pMastery: number): number {
   const p = Math.min(1, Math.max(0, pMastery));
   return 4 * p * (1 - p);
+}
+
+/** The raw feature vector a TRAINED ranker scores — the exact vocabulary
+ *  the trainer saw (aivo_ml/policy/dataset.py ALLOWED_FEATURES). */
+function trainedFeatureVector(
+  candidate: RankableCandidate,
+  features: ShadowRankingFeatures,
+): Record<string, number> {
+  const mastery = features.masteryBySkill?.get(candidate.skillId);
+  return {
+    mastery: mastery ?? 0,
+    // Unmeasured mastery contributes NOTHING (same honesty rule as the
+    // heuristic): both mastery-derived features stay 0.
+    informativeness: mastery === undefined ? 0 : informativeness(mastery),
+    recency: features.recentSkillIds?.has(candidate.skillId) ? 1 : 0,
+    fallback: candidate.viaFallback ? 1 : 0,
+    barriers: features.barrierCountBySkill?.get(candidate.skillId) ?? 0,
+  };
+}
+
+function scoreCandidateTrained(
+  candidate: RankableCandidate,
+  features: ShadowRankingFeatures,
+  artifact: TrainedRankerArtifact,
+): ShadowScore {
+  const vector = trainedFeatureVector(candidate, features);
+  const components: Record<string, number> = {};
+  for (const [name, value] of Object.entries(vector)) {
+    components[name] = (artifact.weights[name] ?? 0) * value;
+  }
+  const score = Object.values(components).reduce((sum, v) => sum + v, 0);
+  return { skillId: candidate.skillId, score: Math.round(score * 10000) / 10000, components };
 }
 
 function scoreCandidate(
@@ -122,10 +210,15 @@ export function rankInShadow(
   productionSelected: string | null,
   features: ShadowRankingFeatures = {},
 ): ShadowRankingResult {
+  // A trained aivo-policy artifact scores when injected (still SHADOW:
+  // nothing below serves); the documented heuristic prior otherwise.
+  const trained = loadTrainedRanker();
+  const rankerVersion = trained?.version ?? RANKER_VERSION;
+
   const eligible = candidates.filter((c) => c.eligible);
   if (eligible.length === 0) {
     return {
-      rankerVersion: RANKER_VERSION,
+      rankerVersion,
       shadowSelected: null,
       agreesWithProduction: null,
       abstainReason: "no-eligible-candidates",
@@ -133,11 +226,13 @@ export function rankInShadow(
     };
   }
 
-  const scores = eligible.map((c) => scoreCandidate(c, features));
+  const scores = eligible.map((c) =>
+    trained ? scoreCandidateTrained(c, features, trained) : scoreCandidate(c, features),
+  );
   const anySignal = scores.some((s) => Object.values(s.components).some((v) => v !== 0));
   if (!anySignal) {
     return {
-      rankerVersion: RANKER_VERSION,
+      rankerVersion,
       shadowSelected: null,
       agreesWithProduction: null,
       abstainReason: "no-usable-features",
@@ -151,7 +246,7 @@ export function rankInShadow(
   );
   const shadowSelected = ranked[0]!.skillId;
   return {
-    rankerVersion: RANKER_VERSION,
+    rankerVersion,
     shadowSelected,
     agreesWithProduction:
       productionSelected === null ? null : shadowSelected === productionSelected,
@@ -166,7 +261,7 @@ export function rankInShadow(
  * only skill ids, the ranker version and the agreement fact.
  */
 export function shadowEvaluationSummary(result: ShadowRankingResult): {
-  rankerVersion: RankerVersion;
+  rankerVersion: string;
   shadowSelected: string | null;
   agreesWithProduction: boolean | null;
   abstainReason: string | null;

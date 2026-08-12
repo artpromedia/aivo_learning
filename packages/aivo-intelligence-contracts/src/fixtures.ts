@@ -29,6 +29,11 @@ import type {
 } from "./model-plane.js";
 import type { TutorCapabilityPack } from "./tutor-capability-pack.js";
 import type {
+  TrainingCampaignRecord,
+  TrainingDatasetManifestRecord,
+  TrainingSourceRecord,
+} from "./model-program.js";
+import type {
   ApiErrorEnvelope,
   UnavailableStateEnvelope,
 } from "./envelopes.js";
@@ -311,6 +316,45 @@ export const modelDeploymentBindingFixture: ModelDeploymentBinding = {
   rollbackDeploymentId: "dep_kt_bkt_1_1_4_prod_02",
 };
 
+export const trainingSourceRecordFixture: TrainingSourceRecord = {
+  sourceKey: "repo:instructional-seeds",
+  sourceClass: "repository_owned",
+  title: "Repository-owned instructional seed corpus",
+  rightsHolder: "AIVO Learning",
+  licenseIdentifier: "commercial-grant",
+  licenseSnapshot: {
+    licenseIdentifier: "commercial-grant",
+    attestationReference: "AIVO-OWNER-ATTEST-2026-001",
+    retrievedAt: "2026-08-01T00:00:00Z",
+  },
+  agreementReference: "AIVO-OWNER-ATTEST-2026-001",
+  tombstoned: false,
+};
+
+export const trainingDatasetManifestRecordFixture: TrainingDatasetManifestRecord = {
+  manifestId: "dsm_educore_bootstrap_v1",
+  datasetName: "educore-bootstrap",
+  version: 1,
+  manifestDigest:
+    "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  dataOrigin: "synthetic",
+  status: "approved",
+  containsRevokedSource: false,
+};
+
+export const trainingCampaignRecordFixture: TrainingCampaignRecord = {
+  campaignId: "tc_educore_pipeline_proof_01",
+  campaignName: "educore-pipeline-proof",
+  familyMember: "aivo-educore",
+  modelVersion: "0.1.0-proof",
+  track: "track-b",
+  status: "draft",
+  configDigest:
+    "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+  evalSuiteVersion: "edu-eval/1.0.0",
+  codeSha: "2d6779f1a07f58be52f8748c617fc2eede5392ad",
+};
+
 export const tutorCapabilityPackFixture: TutorCapabilityPack = {
   tutorKey: "compass",
   subjects: ["executive-function", "life"],
@@ -398,6 +442,9 @@ export const CONTRACT_FIXTURES = {
   AppliedDecisionReceipt: appliedDecisionReceiptFixture,
   ModelScorecardRef: modelScorecardRefFixture,
   ModelDeploymentBinding: modelDeploymentBindingFixture,
+  TrainingSourceRecord: trainingSourceRecordFixture,
+  TrainingDatasetManifestRecord: trainingDatasetManifestRecordFixture,
+  TrainingCampaignRecord: trainingCampaignRecordFixture,
   TutorCapabilityPack: tutorCapabilityPackFixture,
   PurposeGrant: purposeGrantFixture,
   ApiErrorEnvelope: apiErrorEnvelopeFixture,

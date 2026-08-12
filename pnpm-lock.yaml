@@ -488,6 +488,56 @@ importers:
         specifier: ^4.1.8
         version: 4.1.9(@types/node@22.19.21)(@vitest/coverage-v8@4.1.9)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.5(@types/node@22.19.21)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
 
+  packages/curriculum-source-contract:
+    dependencies:
+      zod:
+        specifier: ^3.23.8
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.19.21
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.8
+        version: 4.1.9(@types/node@22.19.21)(@vitest/coverage-v8@4.1.9)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.5(@types/node@22.19.21)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
+      zod-to-json-schema:
+        specifier: ^3.24.1
+        version: 3.25.2(zod@3.25.76)
+
+  packages/curriculum-sync:
+    dependencies:
+      '@aivo/curriculum-source-contract':
+        specifier: workspace:*
+        version: link:../curriculum-source-contract
+      '@aivo/db':
+        specifier: workspace:*
+        version: link:../db
+      '@aivo/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      drizzle-orm:
+        specifier: ^0.45.2
+        version: 0.45.2(@electric-sql/pglite@0.2.17)(gel@2.2.0)(postgres@3.4.9)
+      pdf-parse:
+        specifier: 1.1.1
+        version: 1.1.1
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.19.21
+      postgres:
+        specifier: ^3.4.5
+        version: 3.4.9
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.8
+        version: 4.1.9(@types/node@22.19.21)(@vitest/coverage-v8@4.1.9)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.5(@types/node@22.19.21)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
+
   packages/db:
     dependencies:
       '@aivo/security':
@@ -1735,6 +1785,12 @@ importers:
       '@aivo/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@aivo/curriculum-source-contract':
+        specifier: workspace:*
+        version: link:../../packages/curriculum-source-contract
+      '@aivo/curriculum-sync':
+        specifier: workspace:*
+        version: link:../../packages/curriculum-sync
       '@aivo/db':
         specifier: workspace:*
         version: link:../../packages/db

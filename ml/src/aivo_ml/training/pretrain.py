@@ -39,7 +39,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from aivo_ml.receipts import TrainingInputs, TrainingReceipt, TrainingRun
 from aivo_ml.training.config import TrainingConfig, learning_rate_at, require_valid
@@ -117,6 +117,22 @@ def distributed_context(info: DistributedInfo) -> Iterator[DistributedInfo]:
 # ── Data ─────────────────────────────────────────────────────────────
 
 
+class SequenceDataset(Protocol):
+    """What the loop actually needs from a dataset: fixed-length training
+    sequences and a rank shard. TokenDataset satisfies it in memory;
+    aivo_ml.corpus.shards.MemmapTokenDataset satisfies it over
+    memory-mapped content-addressed shard files (equivalence pinned by
+    test) — the loop cannot tell them apart, by design."""
+
+    seq_len: int
+
+    def __len__(self) -> int: ...
+
+    def __getitem__(self, index: int) -> list[int]: ...
+
+    def shard(self, rank: int, world_size: int) -> SequenceDataset: ...
+
+
 @dataclass
 class TokenDataset:
     """A flat token stream chunked into fixed-length training sequences.
@@ -159,7 +175,7 @@ class TokenDataset:
 
 
 def batches(
-    dataset: TokenDataset, batch_size: int, seed: int, start_index: int = 0
+    dataset: SequenceDataset, batch_size: int, seed: int, start_index: int = 0
 ) -> Iterator[tuple[int, list[list[int]]]]:
     """Yield ``(next_index, batch)`` in a deterministic shuffled order.
 
@@ -279,7 +295,7 @@ class PretrainResult:
 
 def pretrain(
     config: TrainingConfig,
-    dataset: TokenDataset,
+    dataset: SequenceDataset,
     inputs: TrainingInputs,
     output_dir: str | Path,
     model_id: str = "aivo-educore",

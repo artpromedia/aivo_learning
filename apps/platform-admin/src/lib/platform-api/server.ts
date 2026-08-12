@@ -74,14 +74,16 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   };
 }
 
-type SvcName = "admin" | "audit" | "billing" | "identity" | "model-serving";
+export type SvcName = "admin" | "audit" | "billing" | "identity" | "model-serving";
 
 /**
  * Outcome-preserving fetch: the overview needs to tell a refused read (403),
  * an unconfigured service, and a transient failure apart — collapsing them all
  * to `null` is how a dead source once rendered as a healthy zero.
+ * Exported for sibling feed modules (intel.ts) so every console shares ONE
+ * fetch discipline instead of growing its own.
  */
-type SvcMeta =
+export type SvcMeta =
   | { ok: true; body: unknown }
   | {
       ok: false;
@@ -89,7 +91,7 @@ type SvcMeta =
       status?: number;
     };
 
-async function svcJsonMeta(svc: SvcName, path: string): Promise<SvcMeta> {
+export async function svcJsonMeta(svc: SvcName, path: string): Promise<SvcMeta> {
   const base = serviceBaseUrl(svc);
   if (!base) return { ok: false, reason: "unconfigured" };
   const headers = await authHeaders();

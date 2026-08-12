@@ -1,0 +1,33 @@
+{
+  "$id": "https://contracts.aivolearning.com/curriculum-source/1.0.0/SourceVerification.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/SourceVerification",
+  "definitions": {
+    "SourceVerification": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "verified",
+            "disputed",
+            "revoked"
+          ]
+        },
+        "lastHumanReviewAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "nextHumanReviewAt": {
+          "$ref": "#/definitions/SourceVerification/properties/lastHumanReviewAt"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

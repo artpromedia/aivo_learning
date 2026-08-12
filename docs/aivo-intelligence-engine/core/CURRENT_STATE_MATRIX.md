@@ -42,6 +42,18 @@ missing. Do not reimplement anything in the left column.
   writing `learner_adaptive_profiles` revisions `pending_review`; approval is
   a human act. Rule A: adult reports never touch θ/placement; required
   accommodations only from `official_iep_504`.
+- (This branch) Measurement-grade posterior estimation beside the live SGD
+  walk: `estimation.ts` EAP/MAP/bounded-ML (versioned `aivo-posterior/1.0.0`,
+  deterministic quadrature, honest SE + convergence diagnostics, prior-only
+  fallback); every finalize persists a two-estimator shadow comparison;
+  serving selection is the explicit host env `AIVO_BASELINE_ESTIMATOR`
+  (default sgd, boot-logged, posterior mode fails closed to SGD).
+- (This branch) Adult/post-secondary support is an explicit, bank-derived
+  capability state: adult bands are recognized (never parseGrade-nulled onto
+  the child bank), unsupported adult runs refuse with a typed 409 carrying
+  the capability report, and `GET /api/baseline/capability/adult` serves the
+  live coverage/requirements report. The 3-PL engine is full 3-PL (not 2-PL)
+  since the GL-A5-3 c-parameter closure.
 
 ## Brain & governed profile (brain-svc, subject-brain-svc)
 
@@ -69,6 +81,14 @@ missing. Do not reimplement anything in the left column.
   tutor_sessions, lesson_sessions, learning_paths, homework_sessions,
   gradebook_entries; tutor-svc `BrainIdentity` returns all-null rather than
   fabricating provenance.
+- (This branch) ONE canonical Brain writer end to end: apps/web
+  approve/regenerate call brain-svc's canonical lifecycle APIs behind
+  AIVO_BRAIN_CANONICAL_WRITES (fail-closed — a canonical refusal fails the
+  web action with the local mirror untouched; retired family-svc sync not
+  called under the flag). Real-DB lifecycle E2E
+  (test_brain_lifecycle_realdb.py) proves create→review→approve→teach,
+  durable approval evidence, unapproved-latest-cannot-teach, and
+  older-approved-stays-pinned against the actual Postgres schema.
 
 ## Learner state & knowledge tracing (mastery-svc, @aivo/skill-graphs)
 
@@ -93,6 +113,14 @@ missing. Do not reimplement anything in the left column.
   model_version + artifact_digest + config_hash + stage.
 - 56+ standards-anchored seed skill graphs across all 16 subjects (ASHA,
   CASEL, CEC, SHAPE anchors) with DAG validation and topological sort.
+- (This branch) TS↔Python skill-state codec parity: `mastery_svc/codecs.py`
+  twins the contracts codecs, the live wire read is encoded BY the codec,
+  and `test_codecs_parity.py` pins both sides against the frozen schema
+  artifact + the exact TS fixture literals. SubjectRollup checkpoints carry
+  ALL documented fields (meanUncertainty, evidenceAgeDays,
+  weightedMastery/standardCoverage against the learner's assigned PUBLISHED
+  curriculum version with a `curriculumVersionId` pin; honest nulls, never
+  fabricated for unobserved subjects).
 
 ## Curriculum authority (curriculum-svc, @aivo/pedagogy, @aivo/content-pack)
 
@@ -107,6 +135,12 @@ missing. Do not reimplement anything in the left column.
 - `@aivo/pedagogy` three-concept separation: CurriculumTarget (never lowered
   by access), AccessPlan, MasteryEvidenceOutcome; only an
   authorizedModifiedTarget (iep|teacher|parent) may lower a target grade.
+- (This branch) The GEN-ED alignment hierarchy (sources → versions → units →
+  objectives → validated standards, ADR 0043) is SERVED, not just modeled:
+  brain-svc `/api/brain/curriculum-entities` lookup APIs with exact version
+  pins, lifecycle as stored (`servable` explicit), verified source-authority
+  jurisdiction provenance + licensing, source anchors, and skill REFS only
+  (no duplicate model).
 
 ## Learning sessions & next-best-action (learning-svc, recommendation-svc)
 
@@ -127,6 +161,14 @@ missing. Do not reimplement anything in the left column.
   recommendation-svc and mastery-svc.
 - recommendation-svc: findings/proposals/apply saga with AppliedReceipt,
   before/after state snapshots, model-scorecard DB gate.
+- (This branch) Policy-ranker lifecycle is complete up to (and capped at)
+  canary eligibility: shadow harness (serves nothing) → dataset extraction
+  rules (allowlist features, tenant surrogates) → deterministic SNIPS
+  trainer → `promotion.py` scorecard workflow (dataset digest pin, holdout
+  reproduction, tenant safety, reward guardrails, fairness floor, uplift,
+  ECE, agreement analysis) whose verdict tops out at `promote_to_canary`;
+  the deterministic floor keeps serving and no runtime canary loader exists
+  until a real passing scorecard does.
 
 ## AI service & model plane (ai-svc; infra/lora)
 

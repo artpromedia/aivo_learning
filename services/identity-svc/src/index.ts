@@ -46,6 +46,7 @@ import { registerDistrictInvitationRoutes } from "./routes/district-invitations.
 import { registerDistrictCurriculumRoutes } from "./routes/district-curriculum.js";
 import { registerDistrictCurriculumLibraryRoutes } from "./routes/district-curriculum-library.js";
 import { registerPlatformCurriculumSourceRoutes } from "./routes/platform-curriculum-sources.js";
+import { registerPlatformCurriculumSyncRoutes } from "./routes/platform-curriculum-sync.js";
 import { registerDistrictProvisioningRoutes } from "./routes/district-provisioning.js";
 import { registerDistrictSchoolAssignmentRoutes } from "./routes/district-school-assignments.js";
 import { registerSchoolRoutes } from "./routes/school.js";
@@ -403,6 +404,7 @@ export async function buildApp() {
   await registerDistrictCurriculumRoutes(app);
   await registerDistrictCurriculumLibraryRoutes(app);
   await registerPlatformCurriculumSourceRoutes(app);
+  await registerPlatformCurriculumSyncRoutes(app);
   await registerDistrictProvisioningRoutes(app);
   await registerDistrictSchoolAssignmentRoutes(app);
   await registerSchoolRoutes(app);
@@ -464,6 +466,35 @@ async function start() {
       log: logger,
       run: () => runSessionHousekeepingOnce(db),
     });
+    // Global Curriculum Authority Synchronization worker: schedules due
+    // connectors and executes claimable sync runs, fleet-safe under the
+    // same advisory-lock scheduler. AIVO_CURRICULUM_SYNC_WORKER=off is the
+    // rollback lever; automation terminates at NEEDS_REVIEW by engine
+    // design either way.
+    const { workerEnabled, runCurriculumSyncTick } = await import(
+      "./services/curriculum-sync-worker.js"
+    );
+    if (workerEnabled()) {
+      startSafeCron({
+        jobName: "identity.curriculum-source-sync",
+        lock: createDrizzleAdvisoryLock(db as any),
+        ledger: createDrizzleLedger(db as any),
+        log: logger,
+        periodMs: 5 * 60_000,
+        tickIntervalMs: 60_000,
+        run: async () => {
+          const r = await runCurriculumSyncTick(db, logger);
+          return {
+            status: r.status,
+            sent: r.succeeded + r.unchanged,
+            failed: r.failed + r.deadLettered,
+            errors: r.errors.length,
+          };
+        },
+      });
+    } else {
+      logger.info("curriculum-source-sync worker disabled (AIVO_CURRICULUM_SYNC_WORKER=off)");
+    }
   } catch (e) {
     logger.error(e, "failed to start session-housekeeping cron");
   }

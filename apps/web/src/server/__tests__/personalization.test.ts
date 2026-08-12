@@ -36,6 +36,10 @@ const obs = { isCorrect: true, attemptsOnBeat: 1, recentMissStreak: 0, hintsUsed
 beforeEach(async () => {
   db = await createTestDb();
   await seed(db);
+  // Most of this suite exercises the LEGACY per-student LoRA lifecycle
+  // (retired from the canonical path, MTO Phase 10); the default-off
+  // behavior has its own describe block below.
+  vi.stubEnv("AIVO_PER_STUDENT_LORA", "legacy-opt-in");
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -242,5 +246,46 @@ describe("orchestrator integration", () => {
     expect(last.action).toBe(d.action);
     expect(last.completionText.startsWith(d.action)).toBe(true);
     expect(last.traceId).toBe(d.traceId);
+  });
+});
+
+describe("per-student LoRA is retired from the canonical path (MTO Phase 10)", () => {
+  it("resolveAdapter refuses without the explicit legacy opt-in, even with a served-ready adapter", async () => {
+    vi.stubEnv("AIVO_PER_STUDENT_LORA", "");
+    vi.stubEnv("LORA_SERVING_URL", "http://serve");
+    await db.insert(s.learnerAdapters).values({
+      tenantId: T,
+      learnerId: "liam",
+      status: "ready",
+      adapterId: "lora-tenant-demo-liam",
+      evalPassedAt: new Date(),
+    });
+    expect(await resolveAdapter(db, T, "liam")).toBeNull();
+  });
+
+  it('"on" is not a valid opt-in — only the explicit legacy value re-enables', async () => {
+    vi.stubEnv("AIVO_PER_STUDENT_LORA", "on");
+    vi.stubEnv("LORA_SERVING_URL", "http://serve");
+    await db.insert(s.learnerAdapters).values({
+      tenantId: T,
+      learnerId: "liam",
+      status: "ready",
+      adapterId: "lora-tenant-demo-liam",
+      evalPassedAt: new Date(),
+    });
+    expect(await resolveAdapter(db, T, "liam")).toBeNull();
+  });
+
+  it("triggerLoraTraining refuses with an audited, documented reason", async () => {
+    vi.stubEnv("AIVO_PER_STUDENT_LORA", "");
+    vi.stubEnv("LORA_MIN_SAMPLES", "1");
+    await recordInteraction(db, { tenantId: T, learnerId: "liam", action: "say", model: "deterministic", source: "deterministic", completionText: "say: hi", blocked: false, masteryBefore: 0.5, masteryAfter: 0.6 });
+    const result = await triggerLoraTraining(db, admin, "liam");
+    expect(result?.status).toBe("disabled");
+    if (result?.status === "disabled") {
+      expect(result.reason).toContain("PER_STUDENT_LORA_MIGRATION");
+    }
+    // No adapter row was created — the refusal happens before any lifecycle write.
+    expect(await getAdapterStatus(db, T, "liam")).toBeNull();
   });
 });

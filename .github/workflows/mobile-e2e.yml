@@ -336,6 +336,12 @@ jobs:
           disable-animations: true
           emulator-options: -no-snapshot -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
           script: |
+            # A SystemUI ANR on the shared runner throws a modal "System UI
+            # isn't responding" dialog over EVERY flow's first assertion (all
+            # 13 deeplink flows failed that way in run 31554872818). Suppress
+            # error dialogs so a wedged SystemUI can't blanket the app under
+            # test; the app's own health is still asserted by the flows.
+            adb shell settings put global hide_error_dialogs 1
             for attempt in 1 2 3; do adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk && break; if [ "$attempt" = 3 ]; then echo "::error::APK install failed after 3 attempts"; exit 1; fi; echo "::warning::APK install attempt $attempt failed — waiting 10 s before retry"; sleep 10; done
             # Android 12+ hands https VIEW intents straight to the default
             # browser unless the domain is VERIFIED (production assetlinks —

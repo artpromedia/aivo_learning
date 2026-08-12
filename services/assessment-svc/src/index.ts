@@ -29,7 +29,7 @@ import { registerIepParentShareRoutes } from "./routes/iep-parent-share.js";
 import { registerLearnerBaselineRoutes } from "./routes/learner-baseline.js";
 import { registerLearnerProfileRoutes } from "./routes/learner-profile.js";
 import { registerLearnerAdaptiveProfileRoutes } from "./routes/learner-adaptive-profile.js";
-import { registerBaselineRunRoutes } from "./routes/baseline-run.js";
+import { registerBaselineRunRoutes, configuredServingEstimator } from "./routes/baseline-run.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
 import { registerBaselinePolicyTemplateRoutes } from "./routes/baseline-policy-templates.js";
 import { registerBaselinePolicyExceptionRoutes } from "./routes/baseline-policy-exceptions.js";
@@ -150,6 +150,11 @@ async function start() {
   // unknown mode or an uncertified llm mode refuses to boot in
   // production/staging; dev logs and forces reviewed_bank in-process.
   verifyAssessmentScorecardBoot(process.env, undefined, (msg) => logger.warn(msg));
+
+  // Serving-estimator decision (GL-A5-3): recorded at boot so operators can
+  // confirm the effective estimator; anything but an explicit "posterior"
+  // serves the default SGD walk (see AIVO_BASELINE_ESTIMATOR runbook entry).
+  logger.info(`baseline serving estimator: ${configuredServingEstimator()}`);
 
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);

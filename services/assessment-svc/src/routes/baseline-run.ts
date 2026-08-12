@@ -81,6 +81,7 @@ import {
   type BaselineAccessContext,
 } from "../services/baseline-access-context.js";
 import { parseGrade } from "../services/baseline-bank-readiness.js";
+import { adultCapabilityReport, isAdultGradeBand } from "../services/adult-capability.js";
 
 /** Versioned identifier for the baseline placement rule, recorded in provenance. */
 const BASELINE_RULE_VERSION = "adaptive-baseline-1.0.0";
@@ -92,6 +93,7 @@ import {
   serializeServerSession,
   hydrateServerSession,
   type SerializedServerSession,
+  type ServingEstimator,
 } from "../services/baseline-session.js";
 import {
   composeAdaptiveProfileRow,
@@ -185,6 +187,14 @@ interface PersistedState extends SerializedServerSession {
   /** Learner exit ticket (self-report) + break telemetry, set at finalize. */
   exitTicket?: { feeling?: string; workedBest?: string[]; breaksTaken?: number };
   /**
+   * Estimator shadow record, set at finalize (GL-A5-3 remainder): the live
+   * SGD θ and the posterior (EAP) estimate over the same evidence, with
+   * versions/SEs/agreement, plus which estimator actually served. Persisted
+   * per-session so the estimator-cutover decision is made on measured
+   * agreement across real sessions.
+   */
+  estimatorShadow?: unknown;
+  /**
    * LLM-personalized item pool (baselineLlmPersonalization). Generated pools
    * cannot be deterministically rebuilt from bankParams, so the session
    * carries its own pool; `resolveSessionSnapshot` rehydrates it and the
@@ -248,6 +258,18 @@ const ITEM_UNAVAILABLE_503 = {
   retryable: true,
   state: "preparing",
 } as const;
+
+/**
+ * Host-side serving-estimator decision (GL-A5-3 remainder). The live SGD
+ * walk stays the serving estimator until an operator EXPLICITLY sets
+ * AIVO_BASELINE_ESTIMATOR=posterior after reviewing the per-session shadow
+ * records; anything else (unset, "sgd", a typo) serves SGD — placement
+ * thresholds never change silently. Read at call time so a rollback takes
+ * effect without redeploying.
+ */
+export function configuredServingEstimator(): ServingEstimator {
+  return process.env.AIVO_BASELINE_ESTIMATOR === "posterior" ? "posterior" : "sgd";
+}
 
 /**
  * The snapshot a persisted session must be verified against: its own
@@ -453,6 +475,37 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         gradeBand: learner.gradeLevel ?? body.gradeBand ?? null,
         countPerSubject: 6,
       };
+      // ADULT / POST-SECONDARY CAPABILITY GATE (GL-A5-4 remainder). An adult
+      // grade band used to fall through parseGrade() as "unknown grade" and
+      // take the WHOLE child K-12 bank — a child instrument silently served
+      // as an adult measurement. Adult support is now an explicit capability
+      // state derived from the live bank (adult-authored items in
+      // frozen+approved versions, same floors as K-12); until qualified
+      // adult instrument content exists the honest answer is a typed refusal
+      // carrying the capability report, never a mis-labelled run.
+      if (isAdultGradeBand(bankParams.gradeBand)) {
+        const capability = await adultCapabilityReport(db);
+        if (!capability.supported) {
+          req.log?.warn?.(
+            { reason: capability.reason, grade_band: bankParams.gradeBand },
+            "baseline_adult_unsupported",
+          );
+          await emitAssessmentAudit({
+            db,
+            request: req,
+            eventType: "BASELINE_START_BLOCKED",
+            tenantId: learner.tenantId ?? null,
+            learnerId: learner.id,
+            resourceType: "adult_capability",
+            details: { reason: capability.reason, stage: capability.stage },
+          });
+          return reply.status(409).send({
+            error: "adult_baseline_unsupported",
+            code: "adult_baseline_unsupported",
+            capability,
+          });
+        }
+      }
       // A bank that cannot measure this learner's grade band is an explicit,
       // operator-actionable UNAVAILABLE state — never a silently mis-levelled
       // run. 503 (not 500): the deployment is misconfigured, not broken, and
@@ -1204,12 +1257,34 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       let final;
       try {
-        final = finalizeServerSession({ session, snapshot });
+        final = finalizeServerSession({
+          session,
+          snapshot,
+          estimator: configuredServingEstimator(),
+        });
       } catch (err: any) {
         req.log?.error?.({ err_message: err?.message }, "baseline_finalize_failed");
         return reply.status(409).send({ error: "bank_integrity_error" });
       }
-      const { result, subjectThetas, retestSummaries, subjectItemCounts, supportedRetest } = final;
+      const {
+        result,
+        subjectThetas,
+        retestSummaries,
+        subjectItemCounts,
+        supportedRetest,
+        estimatorShadow,
+        servingEstimator,
+        servingEstimatorVersion,
+        servingFallbackReason,
+      } = final;
+      if (servingFallbackReason) {
+        // Posterior serving was requested but unusable (prior-only or
+        // bound-pinned) — the finalize FELL BACK to SGD. Fail-closed, loud.
+        req.log?.warn?.(
+          { reason: servingFallbackReason, session_id: row.id },
+          "baseline_estimator_posterior_fallback",
+        );
+      }
       const hasSubjectThetas = Object.keys(subjectThetas).length > 0;
 
       // ATOMIC FINALIZATION. Every required downstream write — learner profile,
@@ -1490,9 +1565,19 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               completedAt: new Date(),
               finalizedAt: new Date(),
               updatedAt: new Date(),
-              ...(body.exitTicket
-                ? { state: { ...(row.state as PersistedState), exitTicket: body.exitTicket } }
-                : {}),
+              state: {
+                ...(row.state as PersistedState),
+                ...(body.exitTicket ? { exitTicket: body.exitTicket } : {}),
+                // Estimator shadow record (GL-A5-3 remainder): both
+                // estimators over the same evidence + which one served.
+                // The cutover decision reads these across real sessions.
+                estimatorShadow: {
+                  ...estimatorShadow,
+                  servingEstimator,
+                  servingEstimatorVersion,
+                  ...(servingFallbackReason ? { servingFallbackReason } : {}),
+                },
+              },
             })
             .where(eq(adaptiveBaselineSessions.id, row.id));
 
@@ -1530,6 +1615,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               thetaPlacement: result.finalTheta,
               itemsAdministered: result.itemsAdministered,
               subjects: Object.keys(subjectThetas),
+              // Which estimator produced the placement, and how far the
+              // shadow estimator sat from it — the audit trail for the
+              // estimator-cutover decision (GL-A5-3 remainder).
+              estimator: servingEstimator,
+              estimatorVersion: servingEstimatorVersion,
+              estimatorShadowAbsDifference: estimatorShadow.absDifference,
+              ...(servingFallbackReason ? { estimatorFallbackReason: servingFallbackReason } : {}),
             },
           });
 
@@ -1644,6 +1736,27 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       });
       if (!row) return reply.status(404).send({ error: "No adaptive profile yet" });
       return reply.send({ profile: row });
+    },
+  );
+
+  // Adult / post-secondary capability state (GL-A5-4 remainder). The honest,
+  // queryable answer to "can AIVO baseline an adult learner?" — derived from
+  // the live bank (adult-authored items in frozen+approved versions, same
+  // floors as K-12), never a hardcoded claim. Product surfaces render THIS
+  // instead of implying support, and the report names exactly what a
+  // qualified adult instrument must satisfy.
+  app.get(
+    "/api/baseline/capability/adult",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+      },
+      preHandler: authenticate,
+    },
+    async (_req, reply) => {
+      const db = (app as any).db;
+      return reply.send(await adultCapabilityReport(db));
     },
   );
 }

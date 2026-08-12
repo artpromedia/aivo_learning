@@ -1,0 +1,89 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.1.0/TrainingCampaignRecord.schema.json",
+  "contractVersion": "1.1.0",
+  "$ref": "#/definitions/TrainingCampaignRecord",
+  "definitions": {
+    "TrainingCampaignRecord": {
+      "type": "object",
+      "properties": {
+        "campaignId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campaignName": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+        },
+        "familyMember": {
+          "type": "string",
+          "enum": [
+            "aivo-educore",
+            "aivo-embed",
+            "aivo-kt",
+            "aivo-policy"
+          ]
+        },
+        "modelVersion": {
+          "$ref": "#/definitions/TrainingCampaignRecord/properties/campaignId"
+        },
+        "track": {
+          "type": "string",
+          "enum": [
+            "track-a",
+            "track-b"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "approved",
+            "queued",
+            "running",
+            "checkpointed",
+            "completed",
+            "failed",
+            "evaluating",
+            "qualified",
+            "rejected",
+            "registered",
+            "shadow",
+            "staging",
+            "canary",
+            "production",
+            "cancelled"
+          ]
+        },
+        "configDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "evalSuiteVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "codeSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "baseModelRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "campaignId",
+        "campaignName",
+        "familyMember",
+        "modelVersion",
+        "track",
+        "status",
+        "configDigest",
+        "evalSuiteVersion",
+        "codeSha"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

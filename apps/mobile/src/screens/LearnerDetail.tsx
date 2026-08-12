@@ -463,8 +463,12 @@ function Brain({
     status != null &&
     ["queued", "collecting_evidence", "validating_evidence", "resolving_conflicts", "identifying_strengths",
       "estimating_starting_points", "selecting_supports", "configuring_tutors", "generating_profile"].includes(status);
-  const approved = status === "approved" || status === "amended" || (!status && clone && !clone.inReview);
-  const waiting = status === "review_required" || (!status && Boolean(clone?.inReview));
+  // Web parity (BrainProfileStateLine/BrainProfileSummary): a state CLAIM
+  // requires the explicit durable readiness status. A missing/failed
+  // readiness read renders NO claim — it must never be upgraded into
+  // "approved" via the weaker clone-state fallback (WS7 claim-parity audit).
+  const approved = status === "approved" || status === "amended";
+  const waiting = status === "review_required";
   const statusLine = approved
     ? tb("brainApproved", { name })
     : waiting
