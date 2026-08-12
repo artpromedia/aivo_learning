@@ -410,7 +410,9 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // brain task already IS the insight, promoted to L1/L2.
       const latestInsight =
         openTasks.length === 0 ? (insight.data ?? []).find((e) => e.parentFacingSummary) : undefined;
-      const activeDays: number = engagement ? engagement.week.filter((d: any) => d.active).length : 0;
+      // Wire data arrives unvalidated — a dashboard success without `week`
+      // must degrade to zero, never throw mid-render.
+      const activeDays: number = engagement?.week?.filter?.((d: any) => d.active).length ?? 0;
       const hasActivity = activeDays > 0 || runs.some((run) => run.status === "completed");
 
       const openInboxTask = (task: HomeTask) => {
