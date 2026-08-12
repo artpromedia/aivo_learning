@@ -14,6 +14,16 @@ config.resolver.nodeModulesPaths = [
   path.resolve(workspaceRoot, "node_modules"),
 ];
 
+// SINGLETON GUARD: libraries that hold per-instance global state must resolve
+// to exactly ONE copy — this app's own. Hierarchical lookup otherwise resolves
+// "react" for the shared apps/web/src data layer from apps/web/node_modules
+// (pnpm → react 19.2.7), landing a SECOND React in the bundle whose hooks
+// dispatcher is never wired to the native renderer. Every post-login screen
+// then throws "Cannot read property 'useState' of null" inside useResult —
+// the App Review "error after login" and the repo-wide Mobile E2E red.
+const SINGLETONS = new Set(["react", "react-native", "react-dom", "scheduler"]);
+const singletonPath = (name) => path.resolve(projectRoot, "node_modules", name);
+
 // The shared packages (billing-entitlements, lesson-shell, …) are NodeNext TS:
 // their sources import siblings as "./x.js". Metro resolves specifiers verbatim,
 // so retry relative .js specifiers extensionless (→ .ts) when the literal path
@@ -21,6 +31,13 @@ config.resolver.nodeModulesPaths = [
 const defaultResolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   const resolve = defaultResolveRequest ?? context.resolveRequest;
+  const bare = moduleName.startsWith("@")
+    ? moduleName.split("/").slice(0, 2).join("/")
+    : moduleName.split("/")[0];
+  if (SINGLETONS.has(bare)) {
+    const subpath = moduleName.slice(bare.length); // "" or "/jsx-runtime" etc.
+    return resolve({ ...context, originModulePath: path.join(projectRoot, "index.js") }, singletonPath(bare) + subpath, platform);
+  }
   try {
     return resolve(context, moduleName, platform);
   } catch (e) {

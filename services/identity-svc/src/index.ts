@@ -220,6 +220,22 @@ export async function buildApp() {
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "identity-svc");
 
+  // Fail closed on unhandled route errors: Fastify's default handler echoes
+  // err.message, which leaked raw Drizzle "Failed query: select …" SQL (full
+  // column list) to unauthenticated callers when a query threw. 5xx bodies
+  // are generic; intentional 4xx (validation, rate limit, auth) keep their
+  // meaning. The real error goes to the structured log only.
+  app.setErrorHandler((err, req, reply) => {
+    const e = err as { statusCode?: unknown; message?: unknown };
+    const statusCode = typeof e.statusCode === "number" ? e.statusCode : NaN;
+    const status = statusCode >= 400 && statusCode <= 599 ? statusCode : 500;
+    if (status >= 500) {
+      logger.error({ err, method: req.method, url: req.url }, "unhandled route error");
+      return reply.status(500).send({ error: "Internal Server Error" });
+    }
+    return reply.status(status).send({ error: typeof e.message === "string" ? e.message : "Request failed" });
+  });
+
   // Sprint 3 — wire the audit-client onResponse hook. NoopTransport is
   // used unless AUDIT_SVC_URL + INTERNAL_SERVICE_TOKEN are both set, so
   // dev/tests stay quiet while prod ships events to audit-svc.

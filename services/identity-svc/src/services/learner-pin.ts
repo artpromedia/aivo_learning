@@ -56,8 +56,14 @@ function secondsUntil(date: Date): number {
   return Math.max(1, Math.ceil((date.getTime() - Date.now()) / 1000));
 }
 
+// Non-UUID ids must short-circuit BEFORE the query: Postgres throws on the
+// uuid cast, and that thrown "Failed query: select …" used to reach
+// unauthenticated pin-login callers verbatim (schema disclosure).
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 async function resolveParent(db: any, parentId: string) {
   const isEmail = parentId.includes("@");
+  if (!isEmail && !UUID_RE.test(parentId)) return null;
   const [parent] = await db
     .select()
     .from(users)
@@ -67,6 +73,7 @@ async function resolveParent(db: any, parentId: string) {
 }
 
 async function findSelectedLearner(db: any, parentUserId: string, learnerId: string) {
+  if (!UUID_RE.test(learnerId)) return null;
   const [learner] = await db
     .select()
     .from(learners)
