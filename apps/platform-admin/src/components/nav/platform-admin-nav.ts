@@ -2,7 +2,9 @@ import {
   LayoutDashboard, Building2, GraduationCap, UserCog, CreditCard, Flag, ShieldAlert,
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
-  TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, Layers, type LucideIcon,
+  TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, Layers,
+  Radar, Library, RefreshCcw, GitCompare, Globe2, Scale, Database, FlaskConical,
+  ShieldCheck, Ship, Route, BellRing, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -33,6 +35,26 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "overview", label: "Overview", href: "/platform", icon: LayoutDashboard },
       { navKey: "system-health", label: "System health", href: "/platform/system-health", icon: Activity },
       { navKey: "jobs", label: "Background jobs", href: "/platform/jobs", icon: ListChecks },
+    ],
+  },
+  {
+    // Intelligence Operations (design handoff): operational control over the
+    // content-and-model pipeline — source sync → review → publication →
+    // rights → datasets → campaigns → evals → deployments → policy → alerts.
+    label: "Intelligence Operations",
+    items: [
+      { navKey: "intel-overview", label: "Overview", href: "/platform/intel", icon: Radar },
+      { navKey: "intel-sources", label: "Curriculum Sources", href: "/platform/intel/sources", icon: Library },
+      { navKey: "intel-sync", label: "Sync Runs", href: "/platform/intel/sync", icon: RefreshCcw },
+      { navKey: "intel-review", label: "Curriculum Review", href: "/platform/intel/review", icon: GitCompare },
+      { navKey: "intel-coverage", label: "Coverage", href: "/platform/intel/coverage", icon: Globe2 },
+      { navKey: "intel-licenses", label: "Licenses", href: "/platform/intel/licenses", icon: Scale },
+      { navKey: "intel-datasets", label: "Training Data", href: "/platform/intel/datasets", icon: Database },
+      { navKey: "intel-campaigns", label: "Training Campaigns", href: "/platform/intel/campaigns", icon: FlaskConical },
+      { navKey: "intel-evals", label: "Evaluations", href: "/platform/intel/evals", icon: ShieldCheck },
+      { navKey: "intel-deployments", label: "Deployments", href: "/platform/intel/deployments", icon: Ship },
+      { navKey: "intel-policy", label: "Adaptive Policy", href: "/platform/intel/policy", icon: Route },
+      { navKey: "intel-alerts", label: "Alerts & Audit", href: "/platform/intel/alerts", icon: BellRing },
     ],
   },
   {
