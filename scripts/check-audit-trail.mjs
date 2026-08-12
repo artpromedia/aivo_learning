@@ -131,6 +131,11 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/auth/logout",          // logout invalidates session; no audit needed at this layer
   "/api/auth/forgot-password", // pre-auth flow
   "/api/auth/send-verification-email",
+  // Anonymous crash-report intake ("Diagnostics NOT linked to identity"):
+  // there is deliberately no actor to attribute, the structured log line IS
+  // the durable record, and an unauthenticated surface must never be able to
+  // append to the tamper-evident audit ledger (flood vector at 60 req/min/IP).
+  "/api/client-errors",
   "/.well-known/",
   // --- audit-trail coverage sweep (2026-06-30) ---
   // apps/web BFF transport to identity-svc (which owns the auth audit — same
