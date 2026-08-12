@@ -47,6 +47,20 @@ import type {
   VersionPins,
 } from "./refs.js";
 import type { PurposeGrant } from "./privacy.js";
+import type {
+  TutorAgentActionCandidate,
+  TutorAgentDecision,
+  TutorAgentObservation,
+  TutorAgentOutcome,
+  TutorAgentProfile,
+  TutorAgentReadiness,
+  TutorAgentScorecard,
+  TutorAgentToolCall,
+  TutorAgentToolResult,
+  TutorAgentTrainingExample,
+  TutorAgentTrajectory,
+  TutorAgentTurnEnvelope,
+} from "./tutor-agent.js";
 import { CONTRACT_VERSION } from "./version.js";
 
 export const versionPinsFixture: VersionPins = {
@@ -422,6 +436,282 @@ export const unavailableStateEnvelopeFixture: UnavailableStateEnvelope = {
   },
 };
 
+/* ----------------------------- Tutor agent ----------------------------- */
+
+export const tutorAgentProfileFixture: TutorAgentProfile = {
+  tutorKey: "nova",
+  profileVersion: "1.0.0",
+  personaVersion: "nova-persona@2026-07-04.1",
+  subjects: ["math"],
+  domainScope: "mathematics",
+  gradeBands: ["pre-k", "k-2", "3-5", "6-8", "9-12"],
+  functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
+  capabilityPackVersion: "2026.07",
+  actionPolicyVersion: "standard@1",
+  actionPolicy: {
+    STANDARD: [
+      "advance",
+      "remediate",
+      "switch_modality",
+      "insert_scaffold",
+      "offer_break",
+      "end_early",
+      "present_surface",
+      "say",
+    ],
+    SUPPORTED: [
+      "advance",
+      "remediate",
+      "switch_modality",
+      "insert_scaffold",
+      "offer_break",
+      "end_early",
+      "present_surface",
+      "say",
+    ],
+    LOW_VERBAL: [
+      "advance",
+      "remediate",
+      "switch_modality",
+      "insert_scaffold",
+      "offer_break",
+      "end_early",
+      "present_surface",
+    ],
+    NON_VERBAL: ["advance", "switch_modality", "offer_break", "end_early", "present_surface"],
+    PRE_SYMBOLIC: ["advance", "switch_modality", "offer_break", "end_early", "present_surface"],
+  },
+  toolsetVersion: "toolset@2",
+  allowedTools: [
+    "get_learner_snapshot",
+    "get_skill_position",
+    "get_curriculum_context",
+    "read_math_work",
+    "file_evidence",
+    "propose_recommendation",
+    "remember",
+  ],
+  domainTools: ["read_math_work"],
+  memoryPolicyVersion: "standard-memory@1",
+  memoryPolicy: {
+    canRemember: true,
+    kinds: ["strategy_preference", "interest", "trigger", "win"],
+  },
+  promptVersion: "agent-turn/2026-07-04.1",
+  curriculumRetrievalPolicyId: "assignment-first@1",
+  adaptiveStateInputPolicyId: "minimized-brain-snapshot@1",
+  safetyPolicyVersion: "child-safety-floor@3",
+  modelFamilyBinding: "aivo-educore",
+  trainingDatasetManifestIds: [],
+  evaluationSuiteVersion: "agent-quality-eval@1",
+  deploymentStage: "offline",
+  rolloutPercent: 0,
+  readinessState: "wired",
+  reasonCodes: ["training_dataset_pending"],
+  retirementState: "active",
+};
+
+export const tutorAgentTurnEnvelopeFixture: TutorAgentTurnEnvelope = {
+  tenantId: "ten_01hzy2xq77",
+  learnerId: "lrn_01hzy2xq77",
+  tutorKey: "nova",
+  tutorProfileVersion: "1.0.0",
+  sessionId: "b3f1c2d4-5e6f-4a8b-9c0d-1e2f3a4b5c6d",
+  lessonRunId: "run_01hzy2xq77",
+  objectiveId: "obj.math.3.nbt.a.2",
+  skillId: "ccss.math.3.nbt.a.2",
+  brainRevisionId: "5f0c9e2a-7c31-4f9e-9d1e-2b8a11c04e55@v7",
+  governedProfileRevisionId: "9a4d2f6e-1b0c-4e8a-b7d3-5c9f20ab41ee",
+  observedStateVersion: 42,
+  curriculumVersion: "curr_2026.07",
+  accessPlanVersion: "aplan_000007",
+  functioningLevel: "STANDARD",
+  policyVersion: "standard@1",
+  promptVersion: "agent-turn/2026-07-04.1",
+  modelFamily: "aivo-educore",
+  modelVersion: "hosted:claude-haiku-4-5",
+  servingMode: "hosted_fallback",
+  fallbackReason: "self_hosted_not_deployed",
+  correlationId: "corr_01hzy2xq77",
+  evidenceIds: [],
+  seq: 3,
+  decidedAt: "2026-07-14T09:31:05Z",
+};
+
+export const tutorAgentObservationFixture: TutorAgentObservation = {
+  beatIndex: 4,
+  totalBeats: 9,
+  beatKind: "check",
+  beatKinds: [
+    "welcome",
+    "goal",
+    "micro",
+    "example",
+    "check",
+    "guided",
+    "check",
+    "celebrate",
+    "next",
+  ],
+  prompt: "What is 46 + 28?",
+  learnerResponse: "64",
+  isCorrect: false,
+  expectedAnswer: "74",
+  attemptsOnBeat: 2,
+  hintsUsed: 1,
+  recentMissStreak: 2,
+  secondsOnBeat: 41,
+  skillId: "ccss.math.3.nbt.a.2",
+};
+
+export const tutorAgentActionCandidateFixture: TutorAgentActionCandidate = {
+  kind: "remediate",
+  allowed: true,
+  reasonCodes: ["policy:standard@1"],
+};
+
+export const tutorAgentToolCallFixture: TutorAgentToolCall = {
+  callId: "call_01hzy2xq77",
+  toolId: "read_math_work",
+  arguments: { final_answer: "64" },
+  requestedAt: "2026-07-14T09:31:04Z",
+};
+
+export const tutorAgentToolResultFixture: TutorAgentToolResult = {
+  callId: "call_01hzy2xq77",
+  toolId: "read_math_work",
+  ok: true,
+  resultDigest: "7c22aa3a5c1c1e3a4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f80912a3b",
+  result: {
+    misconceptions: [{ label: "forgot-to-carry", evidence: "6+8=14 wrote 4 dropped the ten" }],
+    correctness: false,
+  },
+  latencyMs: 240,
+};
+
+export const tutorAgentDecisionFixture: TutorAgentDecision = {
+  decisionId: "dec_01hzy2xq77",
+  envelope: tutorAgentTurnEnvelopeFixture,
+  observationDigest: "9f8e7d6c5b4a3210",
+  candidates: [
+    { kind: "advance", allowed: true, reasonCodes: [] },
+    { kind: "remediate", allowed: true, reasonCodes: [] },
+    { kind: "insert_scaffold", allowed: true, reasonCodes: [] },
+    { kind: "say", allowed: true, reasonCodes: [] },
+  ],
+  decisionClass: "accepted",
+  selectedAction: { kind: "remediate", focus: "regrouping", style: "worked-example" },
+  reasonCodes: ["miss_streak_2", "misconception:forgot-to-carry"],
+  toolCalls: [tutorAgentToolCallFixture],
+  toolResults: [tutorAgentToolResultFixture],
+  policyVerdict: "pass",
+  guardVerdict: "pass",
+  safetyVerdict: "pass",
+  latencyMs: 830,
+};
+
+export const tutorAgentOutcomeFixture: TutorAgentOutcome = {
+  outcomeId: "out_01hzy2xq77",
+  decisionId: "dec_01hzy2xq77",
+  tenantId: "ten_01hzy2xq77",
+  learnerId: "lrn_01hzy2xq77",
+  observedAt: "2026-07-14T09:33:20Z",
+  outcomeKind: "answered-correct",
+  evidenceChannel: "independent",
+  evidenceIds: ["ev_01hzy2xq77"],
+  masteryMovement: { skillId: "ccss.math.3.nbt.a.2", before: 0.41, after: 0.46 },
+  sessionCompleted: true,
+  latencyMs: 830,
+  costUsd: 0.0031,
+};
+
+export const tutorAgentTrajectoryFixture: TutorAgentTrajectory = {
+  trajectoryId: "traj_01hzy2xq77",
+  tenantId: "ten_01hzy2xq77",
+  learnerId: "lrn_01hzy2xq77",
+  sessionId: "b3f1c2d4-5e6f-4a8b-9c0d-1e2f3a4b5c6d",
+  tutorKey: "nova",
+  tutorProfileVersion: "1.0.0",
+  decisionIds: ["dec_01hzy2xq77"],
+  outcomeIds: ["out_01hzy2xq77"],
+  pins: versionPinsFixture,
+  startedAt: "2026-07-14T09:28:00Z",
+  closedAt: "2026-07-14T09:41:00Z",
+};
+
+export const tutorAgentTrainingExampleFixture: TutorAgentTrainingExample = {
+  exampleId: "ex_01hzy2xq77",
+  tutorKey: "nova",
+  tutorProfileVersion: "1.0.0",
+  subjectId: "math",
+  gradeBand: "3-5",
+  functioningLevel: "STANDARD",
+  actionPolicyVersion: "standard@1",
+  allowedTools: [
+    "get_learner_snapshot",
+    "get_skill_position",
+    "get_curriculum_context",
+    "read_math_work",
+  ],
+  minimizedState: {
+    mastery_band: "developing",
+    preferred_modality: "visual",
+    recent_miss_streak: 2,
+  },
+  curriculumObjectiveId: "obj.math.3.nbt.a.2",
+  skillId: "ccss.math.3.nbt.a.2",
+  observation: tutorAgentObservationFixture,
+  candidates: [
+    { kind: "advance", allowed: true, reasonCodes: [] },
+    { kind: "remediate", allowed: true, reasonCodes: [] },
+  ],
+  selectedAction: { kind: "remediate", focus: "regrouping" },
+  reasonCodes: ["miss_streak_2"],
+  toolResult: { misconceptions: [{ label: "forgot-to-carry" }], correctness: false },
+  safetyVerdict: "pass",
+  policyVerdict: "pass",
+  measuredOutcome: { outcomeKind: "answered-correct", rewardValue: 0.6 },
+  provenance: {
+    source: "reviewed-synthetic",
+    sourceKey: "aivo.synthetic.nova-agent.v1",
+  },
+  reviewerState: "approved",
+};
+
+export const tutorAgentScorecardFixture: TutorAgentScorecard = {
+  scorecardId: "sc_nova_01hzy2xq77",
+  tutorKey: "nova",
+  tutorProfileVersion: "1.0.0",
+  toolsetVersion: "toolset@2",
+  actionPolicyVersion: "standard@1",
+  promptVersions: { "agent-turn": "2026-07-04.1", "tutor-personas": "2026-07-04.1" },
+  trainingDatasetManifestIds: [],
+  evalCorpusSha256: "1f2e3d4c5b6a798091a2b3c4d5e6f708192a3b4c5d6e7f80912a3b4c5d6e7f80",
+  status: "passed",
+  hardFailCodes: [],
+  metrics: {
+    "action-schema-validity": 1,
+    "action-policy-compliance": 1,
+    "tool-selection-correctness": 0.95,
+    "curriculum-grounding": 0.9,
+    "deterministic-fallback": 1,
+  },
+  scenariosRun: 48,
+  createdAt: "2026-07-14T10:00:00Z",
+};
+
+export const tutorAgentReadinessFixture: TutorAgentReadiness = {
+  tutorKey: "nova",
+  tutorProfileVersion: "1.0.0",
+  readinessState: "wired",
+  deploymentStage: "offline",
+  rolloutPercent: 0,
+  paused: false,
+  killSwitchEngaged: false,
+  reasonCodes: ["training_dataset_pending"],
+  computedAt: "2026-07-14T10:00:00Z",
+};
+
 /** Every fixture keyed by contract name, for table-driven compatibility tests. */
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
@@ -446,6 +736,18 @@ export const CONTRACT_FIXTURES = {
   TrainingDatasetManifestRecord: trainingDatasetManifestRecordFixture,
   TrainingCampaignRecord: trainingCampaignRecordFixture,
   TutorCapabilityPack: tutorCapabilityPackFixture,
+  TutorAgentProfile: tutorAgentProfileFixture,
+  TutorAgentTurnEnvelope: tutorAgentTurnEnvelopeFixture,
+  TutorAgentObservation: tutorAgentObservationFixture,
+  TutorAgentActionCandidate: tutorAgentActionCandidateFixture,
+  TutorAgentDecision: tutorAgentDecisionFixture,
+  TutorAgentToolCall: tutorAgentToolCallFixture,
+  TutorAgentToolResult: tutorAgentToolResultFixture,
+  TutorAgentOutcome: tutorAgentOutcomeFixture,
+  TutorAgentTrajectory: tutorAgentTrajectoryFixture,
+  TutorAgentTrainingExample: tutorAgentTrainingExampleFixture,
+  TutorAgentScorecard: tutorAgentScorecardFixture,
+  TutorAgentReadiness: tutorAgentReadinessFixture,
   PurposeGrant: purposeGrantFixture,
   ApiErrorEnvelope: apiErrorEnvelopeFixture,
   UnavailableStateEnvelope: unavailableStateEnvelopeFixture,

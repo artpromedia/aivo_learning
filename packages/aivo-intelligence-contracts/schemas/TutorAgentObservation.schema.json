@@ -1,0 +1,84 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.2.0/TutorAgentObservation.schema.json",
+  "contractVersion": "1.2.0",
+  "$ref": "#/definitions/TutorAgentObservation",
+  "definitions": {
+    "TutorAgentObservation": {
+      "type": "object",
+      "properties": {
+        "beatIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalBeats": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "beatKind": {
+          "type": "string",
+          "enum": [
+            "guided",
+            "check"
+          ]
+        },
+        "beatKinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "learnerResponse": {
+          "type": "string"
+        },
+        "isCorrect": {
+          "type": "boolean"
+        },
+        "expectedAnswer": {
+          "type": "string"
+        },
+        "attemptsOnBeat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hintsUsed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scaffoldsUsed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recentMissStreak": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "secondsOnBeat": {
+          "type": "number",
+          "minimum": 0
+        },
+        "skillId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frustrationEvent": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "beatIndex",
+        "totalBeats",
+        "beatKind",
+        "beatKinds",
+        "prompt",
+        "learnerResponse",
+        "isCorrect"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

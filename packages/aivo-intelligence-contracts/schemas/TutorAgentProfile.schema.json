@@ -1,0 +1,353 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.2.0/TutorAgentProfile.schema.json",
+  "contractVersion": "1.2.0",
+  "$ref": "#/definitions/TutorAgentProfile",
+  "definitions": {
+    "TutorAgentProfile": {
+      "type": "object",
+      "properties": {
+        "tutorKey": {
+          "type": "string",
+          "enum": [
+            "nova",
+            "sage",
+            "spark",
+            "chrono",
+            "pixel",
+            "echo",
+            "harmony",
+            "atlas",
+            "cadence",
+            "vigor",
+            "lingua",
+            "forge",
+            "compass",
+            "muse"
+          ]
+        },
+        "profileVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "personaVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subjects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "math",
+              "reading",
+              "writing",
+              "science",
+              "social-studies",
+              "coding",
+              "speech",
+              "social",
+              "geography",
+              "music",
+              "physical-education",
+              "world-languages",
+              "engineering",
+              "executive-function",
+              "life",
+              "art"
+            ]
+          },
+          "minItems": 1
+        },
+        "domainScope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gradeBands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "pre-k",
+              "k-2",
+              "3-5",
+              "6-8",
+              "9-12",
+              "adult"
+            ]
+          },
+          "minItems": 1
+        },
+        "functioningLevels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "SUPPORTED",
+              "LOW_VERBAL",
+              "NON_VERBAL",
+              "PRE_SYMBOLIC"
+            ]
+          },
+          "minItems": 1
+        },
+        "capabilityPackVersion": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "actionPolicyVersion": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "actionPolicy": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "advance",
+                "remediate",
+                "switch_modality",
+                "insert_scaffold",
+                "offer_break",
+                "end_early",
+                "present_surface",
+                "say"
+              ]
+            },
+            "minItems": 1
+          },
+          "propertyNames": {
+            "enum": [
+              "STANDARD",
+              "SUPPORTED",
+              "LOW_VERBAL",
+              "NON_VERBAL",
+              "PRE_SYMBOLIC"
+            ]
+          }
+        },
+        "toolsetVersion": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "allowedTools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "get_learner_snapshot",
+              "get_skill_position",
+              "get_curriculum_context",
+              "read_math_work",
+              "analyze_writing",
+              "evaluate_science_answer",
+              "inspect_historical_source",
+              "run_code",
+              "score_pronunciation",
+              "select_regulation_activity",
+              "lookup_geography_fact",
+              "analyze_rhythm_pattern",
+              "adapt_movement_activity",
+              "get_language_activity",
+              "run_engineering_calc",
+              "break_down_task",
+              "critique_artwork_composition",
+              "file_evidence",
+              "propose_recommendation",
+              "remember"
+            ]
+          },
+          "minItems": 1
+        },
+        "domainTools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TutorAgentProfile/properties/allowedTools/items"
+          },
+          "minItems": 1
+        },
+        "memoryPolicyVersion": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "memoryPolicy": {
+          "type": "object",
+          "properties": {
+            "canRemember": {
+              "type": "boolean"
+            },
+            "kinds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "canRemember",
+            "kinds"
+          ],
+          "additionalProperties": false
+        },
+        "promptVersion": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "curriculumRetrievalPolicyId": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "adaptiveStateInputPolicyId": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "safetyPolicyVersion": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "modelFamilyBinding": {
+          "type": "string",
+          "enum": [
+            "aivo-educore",
+            "aivo-embed",
+            "aivo-rerank",
+            "aivo-safety",
+            "aivo-kt",
+            "aivo-policy",
+            "aivo-formative",
+            "aivo-vision",
+            "aivo-asr",
+            "aivo-tts"
+          ]
+        },
+        "domainAdapterBinding": {
+          "type": "object",
+          "properties": {
+            "adapterId": {
+              "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+            },
+            "scope": {
+              "type": "string",
+              "const": "tutor-domain"
+            },
+            "artifactDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "trainingReceiptId": {
+              "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+            },
+            "scorecardId": {
+              "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+            },
+            "deploymentStage": {
+              "type": "string",
+              "enum": [
+                "offline",
+                "shadow",
+                "staging",
+                "canary",
+                "production"
+              ]
+            }
+          },
+          "required": [
+            "adapterId",
+            "scope",
+            "artifactDigest",
+            "trainingReceiptId",
+            "scorecardId",
+            "deploymentStage"
+          ],
+          "additionalProperties": false
+        },
+        "trainingDatasetManifestIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+          }
+        },
+        "evaluationSuiteVersion": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "scorecardRef": {
+          "$ref": "#/definitions/TutorAgentProfile/properties/personaVersion"
+        },
+        "deploymentStage": {
+          "type": "string",
+          "enum": [
+            "offline",
+            "shadow",
+            "staging",
+            "canary",
+            "production"
+          ]
+        },
+        "rolloutPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "readinessState": {
+          "type": "string",
+          "enum": [
+            "absent",
+            "declared_only",
+            "implemented",
+            "wired",
+            "training_data_insufficient",
+            "trained",
+            "evaluated",
+            "shadow",
+            "canary",
+            "production",
+            "degraded",
+            "disabled",
+            "unsupported"
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "retirementState": {
+          "type": "string",
+          "enum": [
+            "active",
+            "deprecated",
+            "retired"
+          ]
+        }
+      },
+      "required": [
+        "tutorKey",
+        "profileVersion",
+        "personaVersion",
+        "subjects",
+        "domainScope",
+        "gradeBands",
+        "functioningLevels",
+        "capabilityPackVersion",
+        "actionPolicyVersion",
+        "actionPolicy",
+        "toolsetVersion",
+        "allowedTools",
+        "domainTools",
+        "memoryPolicyVersion",
+        "memoryPolicy",
+        "promptVersion",
+        "curriculumRetrievalPolicyId",
+        "adaptiveStateInputPolicyId",
+        "safetyPolicyVersion",
+        "modelFamilyBinding",
+        "trainingDatasetManifestIds",
+        "evaluationSuiteVersion",
+        "deploymentStage",
+        "rolloutPercent",
+        "readinessState",
+        "reasonCodes",
+        "retirementState"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

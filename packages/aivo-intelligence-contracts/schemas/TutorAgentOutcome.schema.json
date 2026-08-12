@@ -1,0 +1,148 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.2.0/TutorAgentOutcome.schema.json",
+  "contractVersion": "1.2.0",
+  "$ref": "#/definitions/TutorAgentOutcome",
+  "definitions": {
+    "TutorAgentOutcome": {
+      "type": "object",
+      "properties": {
+        "outcomeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decisionId": {
+          "$ref": "#/definitions/TutorAgentOutcome/properties/outcomeId"
+        },
+        "tenantId": {
+          "$ref": "#/definitions/TutorAgentOutcome/properties/outcomeId"
+        },
+        "learnerId": {
+          "$ref": "#/definitions/TutorAgentOutcome/properties/outcomeId"
+        },
+        "observedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "outcomeKind": {
+          "type": "string",
+          "enum": [
+            "answered-correct",
+            "answered-incorrect",
+            "completed-session",
+            "took-break",
+            "ended-early",
+            "abandoned",
+            "barrier-interrupted",
+            "no-signal"
+          ]
+        },
+        "evidenceChannel": {
+          "type": "string",
+          "enum": [
+            "independent",
+            "supported"
+          ]
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TutorAgentOutcome/properties/outcomeId"
+          }
+        },
+        "masteryMovement": {
+          "type": "object",
+          "properties": {
+            "skillId": {
+              "$ref": "#/definitions/TutorAgentOutcome/properties/outcomeId"
+            },
+            "before": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "after": {
+              "$ref": "#/definitions/TutorAgentOutcome/properties/masteryMovement/properties/before"
+            }
+          },
+          "required": [
+            "skillId",
+            "before",
+            "after"
+          ],
+          "additionalProperties": false
+        },
+        "goalProgressMovement": {
+          "type": "object",
+          "properties": {
+            "goalId": {
+              "$ref": "#/definitions/TutorAgentOutcome/properties/outcomeId"
+            },
+            "delta": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "goalId",
+            "delta"
+          ],
+          "additionalProperties": false
+        },
+        "sessionCompleted": {
+          "type": "boolean"
+        },
+        "fallbackReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "latencyMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "costUsd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "humanFlag": {
+          "type": "object",
+          "properties": {
+            "flaggedBy": {
+              "$ref": "#/definitions/TutorAgentOutcome/properties/outcomeId"
+            },
+            "reasonCode": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "flaggedBy",
+            "reasonCode"
+          ],
+          "additionalProperties": false
+        },
+        "recommendationResolution": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "denied",
+            "pending",
+            "expired"
+          ]
+        }
+      },
+      "required": [
+        "outcomeId",
+        "decisionId",
+        "tenantId",
+        "learnerId",
+        "observedAt",
+        "outcomeKind",
+        "evidenceChannel",
+        "evidenceIds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

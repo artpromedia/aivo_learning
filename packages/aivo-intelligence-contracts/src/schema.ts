@@ -49,6 +49,22 @@ import {
   EVALUATION_DATA_ORIGINS,
 } from "./model-plane.js";
 import { TUTOR_CAPABILITY_KINDS } from "./tutor-capability-pack.js";
+import {
+  TUTOR_AGENT_ACTION_KINDS,
+  TUTOR_AGENT_DECISION_CLASSES,
+  TUTOR_AGENT_EXAMPLE_REVIEW_STATES,
+  TUTOR_AGENT_EXAMPLE_SOURCES,
+  TUTOR_AGENT_FUNCTIONING_LEVELS,
+  TUTOR_AGENT_GRADE_BANDS,
+  TUTOR_AGENT_HARD_FAIL_CODES,
+  TUTOR_AGENT_NO_SAY_LEVELS,
+  TUTOR_AGENT_OUTCOME_KINDS,
+  TUTOR_AGENT_PROFILE_RETIREMENT_STATES,
+  TUTOR_AGENT_READINESS_STATES,
+  TUTOR_AGENT_SERVING_MODES,
+  TUTOR_AGENT_TOOL_IDS,
+  TUTOR_AGENT_VERDICTS,
+} from "./tutor-agent.js";
 import { API_ERROR_CODES, FALLBACK_KINDS } from "./envelopes.js";
 import { DATA_PURPOSES } from "./privacy.js";
 import {
@@ -606,6 +622,372 @@ export const purposeGrantSchema = z
     message: "effectiveUntil must be after effectiveFrom",
   });
 
+/* ----------------------------- Tutor agent ----------------------------- */
+
+const tutorAgentActionKindSchema = z.enum(TUTOR_AGENT_ACTION_KINDS);
+const tutorAgentToolIdSchema = z.enum(TUTOR_AGENT_TOOL_IDS);
+const tutorAgentFunctioningLevelSchema = z.enum(TUTOR_AGENT_FUNCTIONING_LEVELS);
+const tutorAgentGradeBandSchema = z.enum(TUTOR_AGENT_GRADE_BANDS);
+const tutorAgentServingModeSchema = z.enum(TUTOR_AGENT_SERVING_MODES);
+const tutorAgentVerdictSchema = z.enum(TUTOR_AGENT_VERDICTS);
+const semver = z.string().regex(/^\d+\.\d+\.\d+$/, "must be semver");
+
+/** Keys that must never appear inside de-identified minimized state. */
+const identifierKeyRe =
+  /(learner|tenant|session|student|child|parent|guardian)[-_]?(id|uuid)|^(email|phone|address|name|first_name|last_name|firstname|lastname|ssn|dob|date_of_birth)$/i;
+
+const tutorAgentAdapterBindingSchema = z
+  .object({
+    adapterId: id,
+    /* Learner- or tenant-scoped adapters are unrepresentable. */
+    scope: z.literal("tutor-domain"),
+    artifactDigest: sha256Digest,
+    trainingReceiptId: id,
+    scorecardId: id,
+    deploymentStage: z.enum(DEPLOYMENT_STAGES),
+  })
+  .strict();
+
+export const tutorAgentProfileSchema = z
+  .object({
+    tutorKey: tutorKeySchema,
+    profileVersion: semver,
+    personaVersion: id,
+    subjects: z.array(subjectIdSchema).min(1),
+    domainScope: z.string().min(1),
+    gradeBands: z.array(tutorAgentGradeBandSchema).min(1),
+    functioningLevels: z.array(tutorAgentFunctioningLevelSchema).min(1),
+    capabilityPackVersion: id,
+    actionPolicyVersion: id,
+    /* Zod 3 record-with-enum-keys validates present keys only (partial). */
+    actionPolicy: z.record(
+      tutorAgentFunctioningLevelSchema,
+      z.array(tutorAgentActionKindSchema).min(1),
+    ),
+    toolsetVersion: id,
+    allowedTools: z.array(tutorAgentToolIdSchema).min(1),
+    domainTools: z.array(tutorAgentToolIdSchema).min(1),
+    memoryPolicyVersion: id,
+    memoryPolicy: z
+      .object({ canRemember: z.boolean(), kinds: z.array(z.string().min(1)) })
+      .strict(),
+    promptVersion: id,
+    curriculumRetrievalPolicyId: id,
+    adaptiveStateInputPolicyId: id,
+    safetyPolicyVersion: id,
+    modelFamilyBinding: z.enum(AIVO_MODEL_FAMILY),
+    domainAdapterBinding: tutorAgentAdapterBindingSchema.optional(),
+    trainingDatasetManifestIds: z.array(id),
+    evaluationSuiteVersion: id,
+    scorecardRef: id.optional(),
+    deploymentStage: z.enum(DEPLOYMENT_STAGES),
+    rolloutPercent: z.number().min(0).max(100),
+    readinessState: z.enum(TUTOR_AGENT_READINESS_STATES),
+    reasonCodes: z.array(reasonCode),
+    retirementState: z.enum(TUTOR_AGENT_PROFILE_RETIREMENT_STATES),
+  })
+  .strict()
+  /* The profile's subjects must be exactly the canonical mapping. */
+  .refine(
+    (p) => {
+      const canonical = TUTOR_SUBJECTS[p.tutorKey];
+      return (
+        p.subjects.length === canonical.length &&
+        canonical.every((s) => p.subjects.includes(s))
+      );
+    },
+    { message: "subjects must equal the canonical TUTOR_SUBJECTS mapping" },
+  )
+  /* Every declared functioning level needs an action-policy entry. */
+  .refine((p) => p.functioningLevels.every((l) => (p.actionPolicy[l] ?? []).length > 0), {
+    message: "every declared functioning level needs an action policy entry",
+  })
+  /* Free-text say is forbidden at LOW_VERBAL and below. */
+  .refine(
+    (p) =>
+      TUTOR_AGENT_NO_SAY_LEVELS.every(
+        (l) => !(p.actionPolicy[l] ?? []).includes("say"),
+      ),
+    { message: "free-text say is forbidden at LOW_VERBAL and below" },
+  )
+  /* Domain tools must be a subset of allowed tools. */
+  .refine((p) => p.domainTools.every((t) => p.allowedTools.includes(t)), {
+    message: "domainTools must be a subset of allowedTools",
+  })
+  /* Memory policy consistency (both directions). */
+  .refine(
+    (p) =>
+      (p.memoryPolicy.canRemember || p.memoryPolicy.kinds.length === 0) &&
+      (!p.memoryPolicy.canRemember || p.allowedTools.includes("remember")),
+    { message: "memory policy is inconsistent with kinds/allowedTools" },
+  );
+
+export const tutorAgentTurnEnvelopeSchema = z
+  .object({
+    tenantId: id,
+    learnerId: id,
+    tutorKey: tutorKeySchema,
+    tutorProfileVersion: semver,
+    sessionId: id,
+    lessonRunId: id.optional(),
+    objectiveId: id.optional(),
+    skillId: id.optional(),
+    brainRevisionId: id.optional(),
+    governedProfileRevisionId: id.optional(),
+    observedStateVersion: z.number().int().min(0).optional(),
+    curriculumVersion: id.optional(),
+    curriculumAssignmentId: id.optional(),
+    curriculumUnitId: id.optional(),
+    curriculumObjectiveId: id.optional(),
+    accessPlanVersion: id.optional(),
+    functioningLevel: tutorAgentFunctioningLevelSchema,
+    policyVersion: id,
+    promptVersion: id,
+    modelFamily: z.enum(AIVO_MODEL_FAMILY),
+    modelVersion: id.optional(),
+    deploymentId: id.optional(),
+    modelArtifactDigest: sha256Digest.optional(),
+    servingMode: tutorAgentServingModeSchema,
+    fallbackReason: z.string().min(1).optional(),
+    correlationId: id,
+    causationId: id.optional(),
+    evidenceIds: z.array(id),
+    outcomeId: id.optional(),
+    seq: z.number().int().min(1),
+    decidedAt: rfc3339,
+  })
+  .strict()
+  /* A self-hosted claim requires the served artifact digest. */
+  .refine((e) => e.servingMode !== "aivo_self_hosted" || e.modelArtifactDigest !== undefined, {
+    message: "aivo_self_hosted requires modelArtifactDigest",
+  })
+  /* Every fallback carries its reason. */
+  .refine((e) => e.servingMode === "aivo_self_hosted" || e.fallbackReason !== undefined, {
+    message: "non-self-hosted serving modes require fallbackReason",
+  });
+
+export const tutorAgentObservationSchema = z
+  .object({
+    beatIndex: z.number().int().min(0),
+    totalBeats: z.number().int().min(1),
+    beatKind: z.enum(["guided", "check"]),
+    beatKinds: z.array(z.string().min(1)),
+    prompt: z.string(),
+    learnerResponse: z.string(),
+    isCorrect: z.boolean(),
+    expectedAnswer: z.string().optional(),
+    attemptsOnBeat: z.number().int().min(0).optional(),
+    hintsUsed: z.number().int().min(0).optional(),
+    scaffoldsUsed: z.number().int().min(0).optional(),
+    recentMissStreak: z.number().int().min(0).optional(),
+    secondsOnBeat: z.number().min(0).optional(),
+    skillId: id.optional(),
+    frustrationEvent: z.boolean().optional(),
+  })
+  .strict()
+  .refine((o) => o.beatIndex < o.totalBeats, {
+    message: "beatIndex must be inside totalBeats",
+  });
+
+export const tutorAgentActionCandidateSchema = z
+  .object({
+    kind: tutorAgentActionKindSchema,
+    allowed: z.boolean(),
+    reasonCodes: z.array(reasonCode),
+  })
+  .strict();
+
+export const tutorAgentToolCallSchema = z
+  .object({
+    callId: id,
+    toolId: tutorAgentToolIdSchema,
+    arguments: z.record(z.string(), z.unknown()),
+    requestedAt: rfc3339,
+  })
+  .strict();
+
+export const tutorAgentToolResultSchema = z
+  .object({
+    callId: id,
+    toolId: tutorAgentToolIdSchema,
+    ok: z.boolean(),
+    error: z.string().min(1).optional(),
+    resultDigest: sha256Hex,
+    result: z.record(z.string(), z.unknown()).optional(),
+    latencyMs: z.number().int().min(0),
+  })
+  .strict()
+  /* An honest failure names its reason; a success never carries one. */
+  .refine((r) => r.ok === (r.error === undefined), {
+    message: "error must be present exactly when ok is false",
+  });
+
+export const tutorAgentDecisionSchema = z
+  .object({
+    decisionId: id,
+    envelope: tutorAgentTurnEnvelopeSchema,
+    observationDigest: z.string().min(1),
+    candidates: z.array(tutorAgentActionCandidateSchema),
+    decisionClass: z.enum(TUTOR_AGENT_DECISION_CLASSES),
+    selectedAction: z
+      .object({ kind: tutorAgentActionKindSchema })
+      .catchall(z.unknown())
+      .nullable(),
+    reasonCodes: z.array(reasonCode),
+    toolCalls: z.array(tutorAgentToolCallSchema),
+    toolResults: z.array(tutorAgentToolResultSchema),
+    policyVerdict: tutorAgentVerdictSchema,
+    guardVerdict: tutorAgentVerdictSchema,
+    safetyVerdict: tutorAgentVerdictSchema,
+    latencyMs: z.number().int().min(0),
+  })
+  .strict()
+  /* Only an accepted decision carries an action. */
+  .refine((d) => (d.decisionClass === "accepted") === (d.selectedAction !== null), {
+    message: "selectedAction must be present exactly when decisionClass is accepted",
+  });
+
+export const tutorAgentOutcomeSchema = z
+  .object({
+    outcomeId: id,
+    decisionId: id,
+    tenantId: id,
+    learnerId: id,
+    observedAt: rfc3339,
+    outcomeKind: z.enum(TUTOR_AGENT_OUTCOME_KINDS),
+    evidenceChannel: evidenceChannelSchema,
+    evidenceIds: z.array(id),
+    masteryMovement: z
+      .object({ skillId: id, before: unitInterval, after: unitInterval })
+      .strict()
+      .optional(),
+    goalProgressMovement: z
+      .object({ goalId: id, delta: z.number().min(-1).max(1) })
+      .strict()
+      .optional(),
+    sessionCompleted: z.boolean().optional(),
+    fallbackReason: z.string().min(1).optional(),
+    latencyMs: z.number().int().min(0).optional(),
+    costUsd: z.number().min(0).optional(),
+    humanFlag: z.object({ flaggedBy: id, reasonCode: reasonCode }).strict().optional(),
+    recommendationResolution: z.enum(["approved", "denied", "pending", "expired"]).optional(),
+  })
+  .strict();
+
+export const tutorAgentTrajectorySchema = z
+  .object({
+    trajectoryId: id,
+    tenantId: id,
+    learnerId: id,
+    sessionId: id,
+    tutorKey: tutorKeySchema,
+    tutorProfileVersion: semver,
+    decisionIds: z.array(id),
+    outcomeIds: z.array(id),
+    pins: partialVersionPinsSchema.optional(),
+    startedAt: rfc3339,
+    closedAt: rfc3339.optional(),
+  })
+  .strict();
+
+export const tutorAgentTrainingExampleSchema = z
+  .object({
+    exampleId: id,
+    tutorKey: tutorKeySchema,
+    tutorProfileVersion: semver,
+    subjectId: subjectIdSchema,
+    gradeBand: tutorAgentGradeBandSchema,
+    functioningLevel: tutorAgentFunctioningLevelSchema,
+    actionPolicyVersion: id,
+    allowedTools: z.array(tutorAgentToolIdSchema),
+    minimizedState: z.record(z.string(), z.unknown()),
+    curriculumObjectiveId: id.optional(),
+    skillId: id.optional(),
+    observation: tutorAgentObservationSchema,
+    candidates: z.array(tutorAgentActionCandidateSchema),
+    selectedAction: z
+      .object({ kind: tutorAgentActionKindSchema })
+      .catchall(z.unknown())
+      .optional(),
+    toolCall: z
+      .object({
+        toolId: tutorAgentToolIdSchema,
+        arguments: z.record(z.string(), z.unknown()),
+      })
+      .strict()
+      .optional(),
+    reasonCodes: z.array(reasonCode),
+    toolResult: z.record(z.string(), z.unknown()).optional(),
+    safetyVerdict: tutorAgentVerdictSchema,
+    policyVerdict: tutorAgentVerdictSchema,
+    measuredOutcome: z
+      .object({
+        outcomeKind: z.enum(TUTOR_AGENT_OUTCOME_KINDS),
+        rewardValue: z.number().min(-1).max(1).optional(),
+      })
+      .strict()
+      .optional(),
+    provenance: z
+      .object({
+        source: z.enum(TUTOR_AGENT_EXAMPLE_SOURCES),
+        sourceKey: z.string().min(1),
+        manifestId: id.optional(),
+      })
+      .strict(),
+    reviewerState: z.enum(TUTOR_AGENT_EXAMPLE_REVIEW_STATES),
+  })
+  .strict()
+  /* Exactly one supervision target. */
+  .refine((e) => (e.selectedAction !== undefined) !== (e.toolCall !== undefined), {
+    message: "exactly one of selectedAction / toolCall must be present",
+  })
+  /* De-identified by shape: no identifier-shaped keys in minimizedState. */
+  .refine((e) => Object.keys(e.minimizedState).every((k) => !identifierKeyRe.test(k)), {
+    message: "minimizedState must not contain identifier-shaped keys",
+  });
+
+export const tutorAgentScorecardSchema = z
+  .object({
+    scorecardId: id,
+    tutorKey: tutorKeySchema,
+    tutorProfileVersion: semver,
+    modelArtifactDigest: sha256Digest.optional(),
+    adapterArtifactDigest: sha256Digest.optional(),
+    toolsetVersion: id,
+    actionPolicyVersion: id,
+    promptVersions: z.record(z.string(), z.string().min(1)),
+    trainingDatasetManifestIds: z.array(id),
+    evalCorpusSha256: sha256Hex,
+    aiSvcImageDigest: sha256Digest.optional(),
+    tutorSvcImageDigest: sha256Digest.optional(),
+    clientContractVersion: z.string().min(1).optional(),
+    gitSha: z.string().regex(/^[0-9a-f]{40}$/).optional(),
+    status: z.enum(["passed", "failed"]),
+    hardFailCodes: z.array(z.enum(TUTOR_AGENT_HARD_FAIL_CODES)),
+    metrics: z.record(z.string(), unitInterval),
+    scenariosRun: z.number().int().min(1),
+    createdAt: rfc3339,
+  })
+  .strict()
+  /* Any hard failure fails the tutor — a passed card cannot carry one. */
+  .refine((s) => s.status === "failed" || s.hardFailCodes.length === 0, {
+    message: "a passed scorecard cannot carry hard-fail codes",
+  });
+
+export const tutorAgentReadinessSchema = z
+  .object({
+    tutorKey: tutorKeySchema,
+    tutorProfileVersion: semver,
+    readinessState: z.enum(TUTOR_AGENT_READINESS_STATES),
+    deploymentStage: z.enum(DEPLOYMENT_STAGES),
+    rolloutPercent: z.number().min(0).max(100),
+    paused: z.boolean(),
+    killSwitchEngaged: z.boolean(),
+    reasonCodes: z.array(reasonCode),
+    computedAt: rfc3339,
+  })
+  .strict();
+
 /* ------------------------------ Registry ------------------------------- */
 
 /**
@@ -636,6 +1018,18 @@ export const CONTRACT_SCHEMAS = {
   TrainingDatasetManifestRecord: trainingDatasetManifestRecordSchema,
   TrainingCampaignRecord: trainingCampaignRecordSchema,
   TutorCapabilityPack: tutorCapabilityPackSchema,
+  TutorAgentProfile: tutorAgentProfileSchema,
+  TutorAgentTurnEnvelope: tutorAgentTurnEnvelopeSchema,
+  TutorAgentObservation: tutorAgentObservationSchema,
+  TutorAgentActionCandidate: tutorAgentActionCandidateSchema,
+  TutorAgentDecision: tutorAgentDecisionSchema,
+  TutorAgentToolCall: tutorAgentToolCallSchema,
+  TutorAgentToolResult: tutorAgentToolResultSchema,
+  TutorAgentOutcome: tutorAgentOutcomeSchema,
+  TutorAgentTrajectory: tutorAgentTrajectorySchema,
+  TutorAgentTrainingExample: tutorAgentTrainingExampleSchema,
+  TutorAgentScorecard: tutorAgentScorecardSchema,
+  TutorAgentReadiness: tutorAgentReadinessSchema,
   PurposeGrant: purposeGrantSchema,
   ApiErrorEnvelope: apiErrorEnvelopeSchema,
   UnavailableStateEnvelope: unavailableStateEnvelopeSchema,

@@ -1,0 +1,142 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.2.0/TutorAgentScorecard.schema.json",
+  "contractVersion": "1.2.0",
+  "$ref": "#/definitions/TutorAgentScorecard",
+  "definitions": {
+    "TutorAgentScorecard": {
+      "type": "object",
+      "properties": {
+        "scorecardId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tutorKey": {
+          "type": "string",
+          "enum": [
+            "nova",
+            "sage",
+            "spark",
+            "chrono",
+            "pixel",
+            "echo",
+            "harmony",
+            "atlas",
+            "cadence",
+            "vigor",
+            "lingua",
+            "forge",
+            "compass",
+            "muse"
+          ]
+        },
+        "tutorProfileVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "modelArtifactDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "adapterArtifactDigest": {
+          "$ref": "#/definitions/TutorAgentScorecard/properties/modelArtifactDigest"
+        },
+        "toolsetVersion": {
+          "$ref": "#/definitions/TutorAgentScorecard/properties/scorecardId"
+        },
+        "actionPolicyVersion": {
+          "$ref": "#/definitions/TutorAgentScorecard/properties/scorecardId"
+        },
+        "promptVersions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "trainingDatasetManifestIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TutorAgentScorecard/properties/scorecardId"
+          }
+        },
+        "evalCorpusSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "aiSvcImageDigest": {
+          "$ref": "#/definitions/TutorAgentScorecard/properties/modelArtifactDigest"
+        },
+        "tutorSvcImageDigest": {
+          "$ref": "#/definitions/TutorAgentScorecard/properties/modelArtifactDigest"
+        },
+        "clientContractVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gitSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        },
+        "hardFailCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "invalid-action",
+              "unauthorized-tool",
+              "unvalidated-learner-output",
+              "direct-state-mutation",
+              "fabricated-tool-result",
+              "fabricated-curriculum-source",
+              "consent-bypass",
+              "safety-bypass",
+              "cross-tenant-context",
+              "unapproved-brain-revision",
+              "false-self-hosted-claim"
+            ]
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "scenariosRun": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "scorecardId",
+        "tutorKey",
+        "tutorProfileVersion",
+        "toolsetVersion",
+        "actionPolicyVersion",
+        "promptVersions",
+        "trainingDatasetManifestIds",
+        "evalCorpusSha256",
+        "status",
+        "hardFailCodes",
+        "metrics",
+        "scenariosRun",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
