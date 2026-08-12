@@ -16,9 +16,25 @@ describe("subject brain as a first-class tool (#4)", () => {
     expect(getSubjectContext("unknown-subject").focusSkills.length).toBeGreaterThan(0);
   });
   it("runs deterministic domain tools", () => {
-    expect(invokeSubjectTool("score_pronunciation", { answer: "rabbit", correct: "rabbit" }).data.score).toBe(1);
+    const speech = invokeSubjectTool("score_pronunciation", { answer: "rabbit", correct: "rabbit" });
+    // No audio path exists in chat: a typed-text similarity must never be
+    // presented as a pronunciation score.
+    expect(speech.data.text_similarity).toBe(1);
+    expect(speech.data.pronunciation_scored).toBe(false);
+    expect(speech.summary).toMatch(/not a pronunciation score/i);
     const math = invokeSubjectTool("read_math_work", { answer: "42", correct: "52" });
     expect(math.data.offByPlace).toBe(true);
+  });
+
+  it("refuses honestly when no learner input was provided (no fabricated success)", () => {
+    expect(invokeSubjectTool("read_math_work", { subject: "math" }).data.analyzed).toBe(false);
+    expect(invokeSubjectTool("score_pronunciation", { subject: "speech" }).data.pronunciation_scored).toBe(false);
+    const breakdown = invokeSubjectTool("break_down_task", { subject: "life" });
+    expect(breakdown.data.broken_down).toBe(false);
+    expect(breakdown.summary).toMatch(/no breakdown produced/i);
+    const withTask = invokeSubjectTool("break_down_task", { task: "Clean your desk before class" });
+    expect(withTask.data.broken_down).toBe(true);
+    expect(Array.isArray(withTask.data.steps)).toBe(true);
   });
 });
 
