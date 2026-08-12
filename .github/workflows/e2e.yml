@@ -67,7 +67,19 @@ jobs:
       # separate named step so it can't be silently dropped.
       - name: Install Chromium (UI journeys only)
         working-directory: e2e
-        run: npx playwright install --with-deps chromium
+        # --with-deps runs apt-get, which intermittently dies on the runner's
+        # packages.microsoft.com mirror (403; e.g. run 31557738369 — after all
+        # API tests had passed). Retry, then fall back to a browser-only
+        # install: the hosted ubuntu image already ships Chromium's shared
+        # libraries, only the apt refresh is flaky.
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            echo "::warning::playwright install --with-deps attempt ${attempt} failed (apt mirror flake) — retrying in 15 s"
+            sleep 15
+          done
+          echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
+          npx playwright install chromium
 
       - name: Real-browser UI-login journeys (blocking)
         working-directory: e2e
