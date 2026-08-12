@@ -10,14 +10,16 @@
  * drift is a CI failure, not a runtime surprise.
  *
  * HONESTY RULES ENCODED HERE:
- * - `readinessState` starts at "wired": the runtime path exists behind
- *   gates, but no per-tutor training dataset has been approved and no AIVO
- *   artifact serves these profiles. It must NOT be bumped past
- *   "training_data_insufficient"/"trained"/… without the corresponding
- *   receipts (dataset manifest approval, signed training receipt, passing
- *   per-tutor scorecard, deployment binding).
- * - `trainingDatasetManifestIds` is EMPTY until data governance approves a
- *   manifest for the tutor. An empty list is the truthful state.
+ * - `readinessState` is "trained": campaign camp-aivo-educore-0.1.0-cpu-
+ *   real-data (ml/artifacts/aivo-educore-v0.1.0/campaign.json) trained a
+ *   real artifact on the licensed corpus + the approved 14-tutor mixture,
+ *   with signed receipts. It must NOT be bumped to "evaluated"/"shadow"/…
+ *   without a passing per-tutor scorecard against that exact artifact and
+ *   a model-serving-svc deployment binding — neither exists.
+ * - The reason codes carry the load-bearing caveats: the artifact is a
+ *   CPU-scale demonstration, the dataset approvals were DELEGATED (session-
+ *   directed, operator ratification pending — see ml/datasets/tutor-agent/
+ *   RIGHTS_AND_REVIEW.md), and nothing serves this artifact.
  * - `deploymentStage` is "offline" and `rolloutPercent` 0 until the model
  *   plane carries a real binding for aivo-educore.
  */
@@ -112,12 +114,17 @@ function buildProfile(tutorKey: TutorKey, def: TutorDefinition): TutorAgentProfi
     adaptiveStateInputPolicyId: ADAPTIVE_STATE_INPUT_POLICY_ID,
     safetyPolicyVersion: SAFETY_POLICY_VERSION,
     modelFamilyBinding: "aivo-educore",
-    trainingDatasetManifestIds: [],
+    trainingDatasetManifestIds: [`${tutorKey}-agent@v1`, "shared-fourteen-tutor-mixture@v1"],
     evaluationSuiteVersion: EVALUATION_SUITE_VERSION,
     deploymentStage: "offline",
     rolloutPercent: 0,
-    readinessState: "wired",
-    reasonCodes: ["training_dataset_pending", "aivo_artifact_not_deployed"],
+    readinessState: "trained",
+    reasonCodes: [
+      "cpu_scale_demonstration_artifact",
+      "not_evaluated_against_artifact",
+      "dataset_approval_delegated_pending_ratification",
+      "aivo_artifact_not_deployed",
+    ],
     retirementState: "active",
   };
 }

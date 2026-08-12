@@ -62,7 +62,7 @@ SEED = 20260812
 PRETRAIN_CONFIG = TrainingConfig(
     run_name="educore-v0.1.0-pretrain",
     model=ModelConfig(vocab_size=VOCAB_SIZE, hidden_size=160, num_layers=4,
-                      num_heads=4, ffn_size=640, max_seq_len=256),
+                      num_heads=4, ffn_size=640, max_seq_len=512),
     optimizer=OptimizerConfig(learning_rate=6e-4, warmup_steps=100),
     batch_size=8,
     seq_len=128,
@@ -76,8 +76,10 @@ SFT_CONFIG = TrainingConfig(
     run_name="educore-v0.1.0-sft-fourteen-tutor-mixture",
     model=PRETRAIN_CONFIG.model,
     optimizer=OptimizerConfig(learning_rate=2e-4, warmup_steps=50),
+    # seq_len is capped by the model's max_seq_len (config gate enforces);
+    # pairs whose response would be fully truncated are skipped by the loop.
     batch_size=4,
-    seq_len=384,
+    seq_len=512,
     max_steps=800,
     checkpoint_every=400,
     log_every=50,
@@ -182,10 +184,16 @@ def example_to_pair(example: dict) -> SftExample:
         "band": example["gradeBand"],
         "tools": example.get("allowedTools", []),
         "state": example.get("minimizedState", {}),
-        "obs": {k: obs.get(k) for k in
-                ("beatKind", "prompt", "learnerResponse", "isCorrect", "recentMissStreak")},
+        "obs": {
+            "beatKind": obs.get("beatKind"),
+            "prompt": str(obs.get("prompt") or "")[:140],
+            "learnerResponse": str(obs.get("learnerResponse") or "")[:140],
+            "isCorrect": obs.get("isCorrect"),
+            "recentMissStreak": obs.get("recentMissStreak"),
+        },
         "candidates": [c["kind"] for c in example.get("candidates", []) if c.get("allowed", True)],
-        "tool_result": example.get("toolResult"),
+        "tool_result": (json.dumps(example.get("toolResult"), ensure_ascii=False, sort_keys=True)[:240]
+                         if example.get("toolResult") is not None else None),
     }, ensure_ascii=False, sort_keys=True)
     if example.get("toolCall") is not None:
         target = {"tool_call": example["toolCall"]}

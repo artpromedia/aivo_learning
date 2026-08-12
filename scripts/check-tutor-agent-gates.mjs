@@ -455,6 +455,15 @@ function checkToolParity(root, push) {
 
 const MANIFESTS_DIR_REL = "ml/datasets/tutor-agent";
 
+// Non-manifest entries the dataset directory legitimately carries since the
+// blocker-closure session: the example data itself, the append-only review
+// ledger, and the rights/review record. Everything else stays refused.
+const MANIFEST_DIR_COMPANIONS = new Set([
+  "data",
+  "REVIEW_LEDGER.jsonl",
+  "RIGHTS_AND_REVIEW.md",
+]);
+
 function checkDatasetManifests(root, push) {
   const CHECK = "dataset-manifests";
   const dir = path.join(root, MANIFESTS_DIR_REL);
@@ -473,6 +482,9 @@ function checkDatasetManifests(root, push) {
   }
   for (const entry of entries) {
     const rel = `${MANIFESTS_DIR_REL}/${entry}`;
+    if (MANIFEST_DIR_COMPANIONS.has(entry)) {
+      continue; // known companion (data/, ledger, rights doc) — not a manifest
+    }
     if (!EXPECTED_MANIFESTS.includes(entry)) {
       push("P1", CHECK, rel, "unexpected file in the manifest directory — the 15-manifest canon admits nothing else");
       continue;

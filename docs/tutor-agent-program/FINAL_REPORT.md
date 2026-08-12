@@ -21,9 +21,16 @@ failure (`false-self-hosted-claim` is additionally a certification hard-fail):
 | hosted fallback | routing receipt naming the hosted provider (per turn) |
 | deterministic fallback | decision trace with `serving_mode = deterministic_fallback` + reason |
 
-**Current state of all 14 tutors: structurally agent-capable; hosted fallback
-and deterministic fallback operational and attributable. None is
-training-data ready, trained, evaluated, shadow, canary, or production.**
+**Current state of all 14 tutors (updated 2026-08-12, blocker-closure
+session): structurally agent-capable AND trained — campaign
+`camp-aivo-educore-0.1.0-cpu-real-data` produced a real, receipt-signed
+artifact over the licensed corpus + the approved 14-tutor mixture
+(`ml/artifacts/aivo-educore-v0.1.0/`). Hosted and deterministic fallback
+remain the serving paths. NO tutor is evaluated (against the artifact),
+shadow, canary, or production; the artifact carries a hard SHADOW stage
+ceiling, is CPU-demonstration scale, and its dataset approvals are
+delegated pending operator ratification (see the reason codes on every
+profile and ml/datasets/tutor-agent/RIGHTS_AND_REVIEW.md).**
 
 ## What was delivered
 
@@ -148,9 +155,16 @@ this branch (it is); (c) per-tutor enablement only via AGENT_ENABLED_TUTORS
 with passing scorecards.
 
 **Self-hosted AIVO tutor engine ("trained with the AIVO engine" claims):
-HOLD.** No real production AIVO model was trained. Every fixture and
-software test passing does not change this: there is no approved dataset,
-no campaign, no artifact, no signed receipt, no real-data scorecard, and no
-deployment binding. The charter's own rule applies — the recommendation for
-the self-hosted engine must remain HOLD until data rights, a real training
-campaign, and per-tutor evaluations against the produced artifact exist.
+HOLD — narrowed but standing (updated 2026-08-12).** The first real
+campaign now exists: licensed data, signed receipts, a real-data scorecard,
+and a campaign record binding every digest. What still bars a production
+self-hosted claim, in order: (1) CPU-demonstration scale — the artifact is
+~1.4M parameters with a hard SHADOW ceiling and honest eval failures at
+this scale; (2) dataset approvals are delegated, pending the operator's
+own ratification and independent SME review; (3) the CC-BY-SA share-alike
+question as applied to model weights needs legal review before any
+distribution decision; (4) no model-serving-svc deployment binding serves
+the artifact; (5) per-tutor behavioural certification against the artifact
+has not run. HOLD lifts only when a production-scale campaign on ratified
+data passes per-tutor evaluations and earns a deployment binding through
+the unchanged ladder.

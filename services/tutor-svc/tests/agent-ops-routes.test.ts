@@ -215,10 +215,15 @@ describe("GET /api/tutor/agent/ops/readiness", () => {
     for (const row of body.tutors) {
       // Program-state honesty: registry truth, never upgraded.
       assert.equal(row.profileVersion, "1.0.0");
-      assert.equal(row.readinessState, "wired");
+      // "trained" since campaign camp-aivo-educore-0.1.0-cpu-real-data;
+      // the caveat codes carry the honesty (see agent/profiles.ts).
+      assert.equal(row.readinessState, "trained");
       assert.equal(row.deploymentStage, "offline");
       assert.equal(row.rolloutPercent, 0);
-      assert.deepEqual(row.trainingDatasetManifestIds, []);
+      assert.deepEqual(row.trainingDatasetManifestIds, [
+        `${row.tutorKey}-agent@v1`,
+        "shared-fourteen-tutor-mixture@v1",
+      ]);
       assert.ok(Array.isArray(row.reasonCodes) && row.reasonCodes.length > 0);
       assert.equal(typeof row.personaVersion, "string");
       assert.equal(typeof row.toolsetVersion, "string");

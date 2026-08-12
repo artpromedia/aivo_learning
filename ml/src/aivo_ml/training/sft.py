@@ -141,16 +141,21 @@ def sft(
                 index = int.from_bytes(hashlib.sha256(index_seed).digest()[:8], "big")
                 batch_rows.append(encoded[index % len(encoded)])
 
-            input_ids = torch.tensor(_pad([r[0] for r in batch_rows], pad_id), dtype=torch.long)
-            labels = torch.tensor(
-                _pad([r[1] for r in batch_rows], IGNORE_INDEX), dtype=torch.long
-            )
+            padded = _pad([r[0] for r in batch_rows], pad_id)
+            padded_labels = _pad([r[1] for r in batch_rows], IGNORE_INDEX)
+            # Rows carry up to seq_len+1 tokens (inputs AND the final target);
+            # the model consumes only the first seq_len as inputs. Feeding the
+            # full row overflowed max_seq_len exactly when an example filled
+            # the window — position t of the truncated input still predicts
+            # row token t+1, so the loss is unchanged for every shorter row.
+            input_ids = torch.tensor([row[:-1] for row in padded], dtype=torch.long)
+            labels = torch.tensor([row[1:] for row in padded_labels], dtype=torch.long)
             optimizer.zero_grad(set_to_none=True)
             logits = model(input_ids)["logits"]
             # Position t predicts token t+1; prompt/pad positions are masked.
             loss = torch.nn.functional.cross_entropy(
-                logits[:, :-1].reshape(-1, logits.size(-1)),
-                labels[:, 1:].reshape(-1),
+                logits.reshape(-1, logits.size(-1)),
+                labels.reshape(-1),
                 ignore_index=IGNORE_INDEX,
             )
             loss.backward()

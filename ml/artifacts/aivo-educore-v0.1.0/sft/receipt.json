@@ -1,0 +1,36 @@
+{
+  "modelId": "aivo-educore",
+  "modelVersion": "0.1.0-cpu-real-data",
+  "track": "track-b",
+  "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+  "inputs": {
+    "corpus_manifest_digest": "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac",
+    "tokenizer_digest": "sha256:b1e568cb3225addf9670c7c0e585716accf5407ef81c71ab6bb075aaf2ec1ba8",
+    "config_digest": "sha256:a109d2bba87f6b64ca38227ce42b87b7287de06876260ce1937e25a34490b73b",
+    "dedup_report_digest": "sha256:b2a6f046595dd2e92dfaba1bbb7b23418d12a08f67eb189fb6d47a04786ef5c1",
+    "contamination_report_digest": "sha256:c3dee5116764162e065bac0e462072461f08e6fdd33943878c368a6ac67943fa",
+    "data_origin": "real",
+    "base_model": null,
+    "base_model_license": null
+  },
+  "run": {
+    "status": "completed",
+    "started_at": "2026-08-12T22:32:07Z",
+    "finished_at": "2026-08-12T22:33:53Z",
+    "steps_completed": 800,
+    "steps_planned": 800,
+    "tokens_seen": 1638400,
+    "final_loss": 0.7629972696304321,
+    "failure_reason": null,
+    "world_size": 1
+  },
+  "notes": "post-training:sft",
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_version": 1,
+    "signer": "ml/scripts/run_tutor_engine_campaign.py",
+    "signed_at": "2026-08-12T22:33:53Z",
+    "payload_sha256": "7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "signature": "4d0e11cd36661b3e76d3827f70b849b2c889897387d4b27d6dd210757865a198"
+  }
+}

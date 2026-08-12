@@ -1,0 +1,8 @@
+{
+  "tokenizerDigest": "sha256:b1e568cb3225addf9670c7c0e585716accf5407ef81c71ab6bb075aaf2ec1ba8",
+  "corpusManifestDigest": "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac",
+  "vocabSize": 640,
+  "documentsSeen": 3072,
+  "trainedAt": "2026-08-12T22:20:11Z",
+  "trainSeconds": 162.4
+}

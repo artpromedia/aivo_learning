@@ -78,16 +78,31 @@ describe("TutorAgentProfile registry", () => {
     }
   });
 
-  it("honest program state: no profile claims trained/deployed without receipts", () => {
+  it("honest program state: trained (CPU demo campaign), never past it", () => {
     for (const key of TUTOR_KEYS) {
       const profile = TUTOR_AGENT_PROFILES[key];
-      // No dataset manifest has been approved and no AIVO artifact serves
-      // these profiles — the registry must say so, not claim otherwise.
+      // Campaign camp-aivo-educore-0.1.0-cpu-real-data produced a real,
+      // receipt-signed artifact over the approved mixture — so "trained"
+      // is honest. Nothing evaluates or serves that artifact, and the
+      // dataset approvals were delegated pending operator ratification —
+      // so the profile must NOT claim evaluated/shadow/canary/production,
+      // must stay offline at 0%, and must carry the caveat codes.
       assert.equal(profile.deploymentStage, "offline", key);
       assert.equal(profile.rolloutPercent, 0, key);
-      assert.equal(profile.readinessState, "wired", key);
-      assert.deepEqual(profile.trainingDatasetManifestIds, [], key);
-      assert.ok(profile.reasonCodes.includes("training_dataset_pending"), key);
+      assert.equal(profile.readinessState, "trained", key);
+      assert.deepEqual(
+        profile.trainingDatasetManifestIds,
+        [`${key}-agent@v1`, "shared-fourteen-tutor-mixture@v1"],
+        key,
+      );
+      for (const code of [
+        "cpu_scale_demonstration_artifact",
+        "not_evaluated_against_artifact",
+        "dataset_approval_delegated_pending_ratification",
+        "aivo_artifact_not_deployed",
+      ]) {
+        assert.ok(profile.reasonCodes.includes(code), `${key}: ${code}`);
+      }
     }
   });
 

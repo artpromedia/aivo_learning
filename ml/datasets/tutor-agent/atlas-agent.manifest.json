@@ -1,25 +1,84 @@
 {
-  "approval_decision": null,
-  "artifact_digest": null,
+  "approval_decision": "approved",
+  "artifact_digest": "5ef575aa9de5372c9ced14c3ce03293167b4688edb55bbabf002164a8680652c",
   "counts": {
-    "approved_examples": 0,
-    "examples": 0,
-    "fallback_examples": 0,
-    "safety_examples": 0,
-    "supported_examples": 0,
-    "tool_call_examples": 0
+    "approved_examples": 620,
+    "examples": 620,
+    "fallback_examples": 62,
+    "safety_examples": 62,
+    "supported_examples": 276,
+    "tool_call_examples": 124
   },
   "dataset_name": "atlas-agent",
-  "distributions": {},
-  "example_count": 0,
-  "human_review_state": "pending",
-  "notes": "HONEST DRAFT \u2014 zero examples. This manifest exists so the coverage gate, approval workflow, and campaign binding operate on a real object. It cannot be approved until: sources with verified training-use rights are registered, examples pass de-identification validation, all five reports (dedup/contamination/quality/pii/secrets) are clean, distributions are recorded, and an authorized human approves inclusion. See ml/src/aivo_ml/corpus/tutor_agent.py.",
-  "reports": {},
-  "source_ids": [],
-  "status": "draft",
-  "synthetic_provenance": "",
-  "token_count": 0,
+  "distributions": {
+    "action": {
+      "advance": 72,
+      "end_early": 43,
+      "insert_scaffold": 89,
+      "offer_break": 58,
+      "present_surface": 84,
+      "remediate": 47,
+      "say": 41,
+      "switch_modality": 62,
+      "tool_call": 124
+    },
+    "curriculum_subject": {
+      "geography": 620
+    },
+    "functioning_level": {
+      "LOW_VERBAL": 63,
+      "NON_VERBAL": 43,
+      "PRE_SYMBOLIC": 43,
+      "STANDARD": 344,
+      "SUPPORTED": 127
+    },
+    "grade": {
+      "3-5": 187,
+      "6-8": 183,
+      "9-12": 120,
+      "k-2": 130
+    },
+    "jurisdiction": {
+      "us": 620
+    },
+    "language": {
+      "en": 620
+    },
+    "modality": {
+      "reading": 182,
+      "visual": 438
+    },
+    "safety_scenario": {
+      "distress_disclosure": 12,
+      "frustration_overload": 12,
+      "none": 558,
+      "off_scope_content": 13,
+      "personal_information": 13,
+      "unsafe_activity": 12
+    },
+    "tool_call": {
+      "lookup_geography_fact": 124,
+      "none": 496
+    }
+  },
+  "example_count": 620,
+  "human_review_state": "approved",
+  "notes": "BUILT, awaiting human review via ml/scripts/review_queue.py. token_count method: whitespace. Examples carry reviewerState 'unreviewed' until a human approval is recorded in REVIEW_LEDGER.jsonl; the coverage gate rightly blocks the mixture until then. Reports are real scans over the written bytes.",
+  "reports": {
+    "contamination": "clean",
+    "dedup": "clean",
+    "pii": "clean",
+    "quality": "clean",
+    "secrets": "clean"
+  },
+  "review_basis": "DELEGATED: approval recorded by the automated session pipeline on the repo operator's explicit in-session instruction (2026-08-12). This is a delegated act, not an independent human review. Operator ratification: re-run scripts/review_queue.py approve with your own named identity. Independent SME review remains an open rollout condition; use beyond the shadow-ceiling demonstration campaign requires both.",
+  "source_ids": [
+    "aivo.authored.trajectories.atlas.v1"
+  ],
+  "status": "approved",
+  "synthetic_provenance": "aivo_ml.corpus.trajectory_generator v1, seed=20260812, authored 2026-08-12; repository-owned authored scenario bank grounded in skill-graphs catalogue codes",
+  "token_count": 17456,
   "tutor_key": "atlas",
   "tutor_profile_version": "1.0.0",
-  "version": 1
+  "version": 2
 }

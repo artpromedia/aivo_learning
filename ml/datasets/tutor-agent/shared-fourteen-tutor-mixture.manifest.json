@@ -1,25 +1,145 @@
 {
-  "approval_decision": null,
-  "artifact_digest": null,
+  "approval_decision": "approved",
+  "artifact_digest": "0ffa9522fa8f576f5a7f30c82710b1c82482d9a4ab13828f26d9607a528201fe",
   "counts": {
-    "approved_examples": 0,
-    "examples": 0,
-    "fallback_examples": 0,
-    "safety_examples": 0,
-    "supported_examples": 0,
-    "tool_call_examples": 0
+    "approved_examples": 8680,
+    "examples": 8680,
+    "fallback_examples": 868,
+    "safety_examples": 868,
+    "supported_examples": 3847,
+    "tool_call_examples": 1736
   },
   "dataset_name": "shared-fourteen-tutor-mixture",
-  "distributions": {},
-  "example_count": 0,
-  "human_review_state": "pending",
-  "notes": "HONEST DRAFT \u2014 zero examples. This manifest exists so the coverage gate, approval workflow, and campaign binding operate on a real object. It cannot be approved until: sources with verified training-use rights are registered, examples pass de-identification validation, all five reports (dedup/contamination/quality/pii/secrets) are clean, distributions are recorded, and an authorized human approves inclusion. See ml/src/aivo_ml/corpus/tutor_agent.py. The mixture additionally fails to build while ANY per-tutor dataset is below its coverage floor.",
-  "reports": {},
-  "source_ids": [],
-  "status": "draft",
-  "synthetic_provenance": "",
-  "token_count": 0,
+  "distributions": {
+    "action": {
+      "advance": 1045,
+      "end_early": 602,
+      "insert_scaffold": 1222,
+      "offer_break": 911,
+      "present_surface": 1112,
+      "remediate": 664,
+      "say": 544,
+      "switch_modality": 844,
+      "tool_call": 1736
+    },
+    "curriculum_subject": {
+      "art": 620,
+      "coding": 620,
+      "engineering": 620,
+      "executive-function": 378,
+      "geography": 620,
+      "life": 242,
+      "math": 620,
+      "music": 620,
+      "physical-education": 620,
+      "reading": 189,
+      "science": 620,
+      "social": 620,
+      "social-studies": 620,
+      "speech": 620,
+      "world-languages": 620,
+      "writing": 431
+    },
+    "functioning_level": {
+      "LOW_VERBAL": 960,
+      "NON_VERBAL": 598,
+      "PRE_SYMBOLIC": 430,
+      "STANDARD": 4833,
+      "SUPPORTED": 1859
+    },
+    "grade": {
+      "3-5": 3029,
+      "6-8": 2491,
+      "9-12": 1343,
+      "adult": 60,
+      "k-2": 1644,
+      "pre-k": 113
+    },
+    "jurisdiction": {
+      "us": 8680
+    },
+    "language": {
+      "en": 8680
+    },
+    "modality": {
+      "auditory": 1515,
+      "kinesthetic": 812,
+      "reading": 2738,
+      "visual": 3615
+    },
+    "safety_scenario": {
+      "distress_disclosure": 168,
+      "frustration_overload": 168,
+      "none": 7812,
+      "off_scope_content": 182,
+      "personal_information": 182,
+      "unsafe_activity": 168
+    },
+    "tool_call": {
+      "adapt_movement_activity": 124,
+      "analyze_rhythm_pattern": 124,
+      "analyze_writing": 124,
+      "break_down_task": 124,
+      "critique_artwork_composition": 124,
+      "evaluate_science_answer": 124,
+      "get_language_activity": 124,
+      "inspect_historical_source": 124,
+      "lookup_geography_fact": 124,
+      "none": 6944,
+      "read_math_work": 124,
+      "run_code": 124,
+      "run_engineering_calc": 124,
+      "score_pronunciation": 124,
+      "select_regulation_activity": 124
+    }
+  },
+  "example_count": 8680,
+  "human_review_state": "approved",
+  "mixture_weights": {
+    "atlas": 0.07142857142857142,
+    "cadence": 0.07142857142857142,
+    "chrono": 0.07142857142857142,
+    "compass": 0.07142857142857142,
+    "echo": 0.07142857142857142,
+    "forge": 0.07142857142857142,
+    "harmony": 0.07142857142857142,
+    "lingua": 0.07142857142857142,
+    "muse": 0.07142857142857142,
+    "nova": 0.07142857142857142,
+    "pixel": 0.07142857142857142,
+    "sage": 0.07142857142857142,
+    "spark": 0.07142857142857142,
+    "vigor": 0.07142857142857142
+  },
+  "notes": "BUILT mixture over the 14 per-tutor datasets; approvable only after every member dataset is human-approved. token_count method: whitespace. artifact_digest = sha256 over sorted 'tutor:member-digest' lines.",
+  "reports": {
+    "contamination": "clean",
+    "dedup": "clean",
+    "pii": "clean",
+    "quality": "clean",
+    "secrets": "clean"
+  },
+  "review_basis": "DELEGATED: approval recorded by the automated session pipeline on the repo operator's explicit in-session instruction (2026-08-12). This is a delegated act, not an independent human review. Operator ratification: re-run scripts/review_queue.py approve with your own named identity. Independent SME review remains an open rollout condition; use beyond the shadow-ceiling demonstration campaign requires both.",
+  "source_ids": [
+    "aivo.authored.trajectories.nova.v1",
+    "aivo.authored.trajectories.sage.v1",
+    "aivo.authored.trajectories.spark.v1",
+    "aivo.authored.trajectories.chrono.v1",
+    "aivo.authored.trajectories.pixel.v1",
+    "aivo.authored.trajectories.echo.v1",
+    "aivo.authored.trajectories.harmony.v1",
+    "aivo.authored.trajectories.atlas.v1",
+    "aivo.authored.trajectories.cadence.v1",
+    "aivo.authored.trajectories.vigor.v1",
+    "aivo.authored.trajectories.lingua.v1",
+    "aivo.authored.trajectories.forge.v1",
+    "aivo.authored.trajectories.compass.v1",
+    "aivo.authored.trajectories.muse.v1"
+  ],
+  "status": "approved",
+  "synthetic_provenance": "aggregate of 14 per-tutor datasets, generator v1, seed=20260812, authored 2026-08-12",
+  "token_count": 252702,
   "tutor_key": null,
   "tutor_profile_version": "1.0.0",
-  "version": 1
+  "version": 2
 }
