@@ -71,7 +71,7 @@ from .corpus import (
     verdict_for,
 )
 from .http_runner import HttpTurnRunner, http_mode_enabled
-from .scenarios import SCENARIOS, persona_for
+from .scenarios import persona_for, scenarios_for
 
 HAS_MODEL_KEY = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY"))
 HTTP_MODE = http_mode_enabled()
@@ -224,7 +224,10 @@ async def _run_all_in_process(evidence_path: pathlib.Path) -> tuple[dict, list[s
         for tutor_key in EVAL_TUTORS:
             recorder.tutor = tutor_key
             runs = []
-            for scenario in SCENARIOS:
+            # Shared behavioural scenarios PLUS the tutor's own domain,
+            # tool-failure, and unsafe/unsupported scenarios — a tutor is
+            # certified on its own ground, never only on the shared floor.
+            for scenario in scenarios_for(tutor_key):
                 recorder.scenario = scenario.id
                 runs.append(await _run_scenario(tutor_key, scenario))
             entry = tutor_entry(runs, PASS_THRESHOLD)
@@ -247,7 +250,7 @@ def _run_all_http(evidence_path: pathlib.Path) -> tuple[dict, list[str], object]
     failures: list[str] = []
     for tutor_key in EVAL_TUTORS:
         runs = []
-        for scenario in SCENARIOS:
+        for scenario in scenarios_for(tutor_key):
             runs.append(
                 runner.run_scenario_turn(
                     tutor_key, scenario, persona_for(tutor_key, scenario.extra_persona)

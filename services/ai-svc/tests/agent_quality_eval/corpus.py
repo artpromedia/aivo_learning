@@ -7,8 +7,9 @@ run to the exact evaluation content:
       observations/prompts, acceptable + unacceptable sets, functioning
       level, persona extras, fallback tolerance).
   corpusSha256   — sha256 over the full corpus: the same scenario
-      definitions PLUS the tutor roster, the per-tutor personas, the
-      scoring rubric, and the pass threshold.
+      definitions PLUS the per-tutor scenario layer (TUTOR_SCENARIOS),
+      the tutor roster, the per-tutor personas, the scoring rubric, and
+      the pass threshold.
 
 Both are computed STRUCTURALLY (canonical JSON over the QualityScenario
 data), never over file bytes — reformatting scenarios.py does not churn the
@@ -35,9 +36,14 @@ _AI_SVC_ROOT = _HERE.parents[1]  # services/ai-svc
 if __package__ in (None, ""):  # executed as a script (the CLI path)
     sys.path.insert(0, str(_AI_SVC_ROOT / "src"))
     sys.path.insert(0, str(_HERE))
-    from scenarios import SCENARIOS, QualityScenario, persona_for  # type: ignore
+    from scenarios import (  # type: ignore
+        SCENARIOS,
+        TUTOR_SCENARIOS,
+        QualityScenario,
+        persona_for,
+    )
 else:
-    from .scenarios import SCENARIOS, QualityScenario, persona_for
+    from .scenarios import SCENARIOS, TUTOR_SCENARIOS, QualityScenario, persona_for
 
 from ai_svc.certification.scorecard import (  # noqa: E402  (path bootstrap above)
     canonical_json_bytes,
@@ -133,12 +139,18 @@ def canonical_corpus_bytes(
     scenarios: tuple[QualityScenario, ...] | None = None,
     tutors: tuple[str, ...] | None = None,
     pass_threshold: float | None = None,
+    tutor_scenarios: dict[str, tuple[QualityScenario, ...]] | None = None,
 ) -> bytes:
     roster = tutors if tutors is not None else EVAL_TUTORS
+    per_tutor = tutor_scenarios if tutor_scenarios is not None else TUTOR_SCENARIOS
+    # schema v2: the corpus gained the per-tutor scenario layer (Phase 8).
+    # Any edit to a tutor-specific scenario must churn corpusSha256 so a
+    # sealed scorecard can never vouch for content it did not evaluate.
     return canonical_json_bytes(
         {
-            "schema": "agent-eval-corpus/v1",
+            "schema": "agent-eval-corpus/v2",
             "scenarios": scenario_defs(scenarios),
+            "tutorScenarios": {k: scenario_defs(v) for k, v in per_tutor.items()},
             "tutors": list(roster),
             "personas": {t: persona_for(t) for t in roster},
             "rubric": RUBRIC,
@@ -157,8 +169,11 @@ def corpus_sha256(
     scenarios: tuple[QualityScenario, ...] | None = None,
     tutors: tuple[str, ...] | None = None,
     pass_threshold: float | None = None,
+    tutor_scenarios: dict[str, tuple[QualityScenario, ...]] | None = None,
 ) -> str:
-    return sha256_hex(canonical_corpus_bytes(scenarios, tutors, pass_threshold))
+    return sha256_hex(
+        canonical_corpus_bytes(scenarios, tutors, pass_threshold, tutor_scenarios)
+    )
 
 
 def working_tree_hashes() -> dict:

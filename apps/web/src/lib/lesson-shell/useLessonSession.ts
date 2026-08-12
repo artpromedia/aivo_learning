@@ -24,15 +24,20 @@ import type {
 } from "@aivo/lesson-shell";
 import {
   answerLessonShellStep,
+  closeAgentSession,
   completeLessonShellSession,
   flushLessonShellEventOutbox,
   listLessonShellTutors,
+  openAgentSession,
   pauseLessonShellSession,
   prepareLessonShell,
   queueLessonShellExplainerEvent,
+  sendAgentObservation,
   sendLessonShellEvent,
   sendLessonShellEventDurable,
   sendLessonShellExplainerEvent,
+  type AgentObservationInput,
+  type AgentTurnDecision,
   type ExplainerEventBody,
 } from "@/lib/api/lesson-shell";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
@@ -115,6 +120,14 @@ export interface LessonSessionView {
   explainer: LessonExplainerDescriptor | null;
   /** Presentation state for the ready-stage explainer surfaces. */
   explainerView: ExplainerViewState;
+  /**
+   * Agentic coach utterance (Phase 9): the latest accepted `say` action from
+   * the server-advertised agent session, or null. Null whenever the server
+   * did not advertise agentic availability — components render it through
+   * the coach bubble alongside the deterministic lines; it never replaces a
+   * verdict, hint, or feedback string. Cleared on advance.
+   */
+  agentSay: string | null;
 }
 
 export interface LessonSessionActions {
@@ -176,6 +189,65 @@ function eid(): string {
   } catch {
     return `evt-${Date.now()}-${Math.floor(performance.now() * 1000) % 100000}`;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Agentic tutor session (Phase 9) — pure helpers, unit-tested beside the hook
+// ---------------------------------------------------------------------------
+
+/**
+ * The agent contract observes only guided/check beats (tutor-svc
+ * parseObservation). A shell step maps as: `isCheck` → "check",
+ * kind "guided" → "guided"; every other step kind is NOT observed — those
+ * beats stay purely deterministic by construction.
+ */
+export function agentBeatKindFor(step: Step): "guided" | "check" | null {
+  if (step.isCheck) return "check";
+  if (step.kind === "guided") return "guided";
+  return null;
+}
+
+/**
+ * Build one typed agent observation from REAL shell state — every field is
+ * something the lesson already tracked; nothing is invented for the model.
+ * Returns null for non-observable beats or an out-of-range cursor (the
+ * server would reject those; better to skip honestly than to clamp).
+ */
+export function buildAgentObservation(args: {
+  step: Step;
+  stepIndex: number;
+  totalSteps: number;
+  response: Record<string, unknown>;
+  isCorrect: boolean;
+  attemptsOnBeat: number;
+  hintsUsed: number;
+  recentMissStreak: number;
+  secondsOnBeat: number;
+}): AgentObservationInput | null {
+  const beatKind = agentBeatKindFor(args.step);
+  if (!beatKind) return null;
+  if (!Number.isInteger(args.stepIndex) || args.stepIndex < 0) return null;
+  if (!Number.isInteger(args.totalSteps) || args.stepIndex >= args.totalSteps) return null;
+  const r = args.response;
+  const learnerResponse =
+    typeof r.text === "string"
+      ? r.text
+      : typeof r.transcript === "string"
+        ? r.transcript
+        : JSON.stringify(r);
+  const nonNeg = (n: number) => (Number.isFinite(n) && n >= 0 ? n : 0);
+  return {
+    beatIndex: args.stepIndex,
+    totalBeats: args.totalSteps,
+    beatKind,
+    prompt: args.step.prompt,
+    learnerResponse,
+    isCorrect: args.isCorrect,
+    attemptsOnBeat: nonNeg(args.attemptsOnBeat),
+    hintsUsed: nonNeg(args.hintsUsed),
+    recentMissStreak: nonNeg(args.recentMissStreak),
+    secondsOnBeat: nonNeg(args.secondsOnBeat),
+  };
 }
 
 export function useLessonSession(options: {
@@ -242,6 +314,121 @@ export function useLessonSession(options: {
   const stepsSinceBreakRef = React.useRef(0);
   const busyRef = React.useRef(false);
 
+  // ---- Agentic tutor session (Phase 9) ------------------------------------
+  // Server-authoritative discovery: prepare's `agentic` block is the ONLY
+  // enable signal. When it is absent or `available: false`, agentRef stays
+  // null and this entire slice is inert — the deterministic engine is the
+  // whole lesson, exactly as before. Every agent call is best-effort:
+  // failures are swallowed (the agent may enrich a lesson, never break one).
+  // Platform-neutral by construction: no browser-only APIs — the same hook
+  // serves web and the React Native super-app.
+  const [agentSay, setAgentSay] = React.useState<string | null>(null);
+  const agentRef = React.useRef<{ sessionRoute: string; agentSessionId: string } | null>(null);
+  /** Answer submissions on the current step (client view of attemptsOnBeat). */
+  const attemptsOnStepRef = React.useRef(0);
+  /** Consecutive incorrect verdicts; reset on a correct one. */
+  const missStreakRef = React.useRef(0);
+  /** Wall-clock when the current step came on stage (secondsOnBeat). */
+  const stepStartedAtRef = React.useRef(Date.now());
+  /** Latest shell actions for the agent applier — assigned after they are
+   *  declared below (same render-assignment pattern as statusRef). */
+  const agentShellActionsRef = React.useRef<{
+    startBreak: () => Promise<void>;
+    exitAndSave: () => Promise<void>;
+  } | null>(null);
+
+  /** Best-effort close; idempotent (the ref is nulled before the wire call). */
+  const closeAgentIfOpen = React.useCallback((reason: string) => {
+    const agent = agentRef.current;
+    if (!agent) return;
+    agentRef.current = null;
+    void closeAgentSession(agent.sessionRoute, agent.agentSessionId, { reason }).catch(() => {});
+  }, []);
+
+  /**
+   * Apply ONE accepted agent action through EXISTING shell mechanics only:
+   *   say            → agentSay (the coach-bubble channel; additive, never
+   *                    replaces verdict/hint copy),
+   *   insert_scaffold → the revealed-hints surface (HintPanel) — the accepted
+   *                    scaffold text itself, exactly what the decision trace
+   *                    recorded,
+   *   offer_break    → the existing startBreak() flow,
+   *   end_early      → the existing exitAndSave() flow.
+   * advance / remediate / switch_modality / present_surface are acknowledged
+   * as NOT applied (applied:false): those effects are server-plan-driven
+   * today — the deterministic engine owns step advancement, replacement and
+   * modality, and remains the fallback and the authority. Faking them
+   * client-side would desync the durable session cursor.
+   */
+  const applyAgentAction = React.useCallback(
+    (decision: AgentTurnDecision): { applied: boolean } => {
+      if (decision.kind !== "action" || !decision.action) return { applied: false };
+      const action = decision.action;
+      switch (action.kind) {
+        case "say": {
+          const text = typeof action.text === "string" ? action.text.trim() : "";
+          if (!text) return { applied: false };
+          setAgentSay(text);
+          return { applied: true };
+        }
+        case "insert_scaffold": {
+          const scaffold = typeof action.scaffold === "string" ? action.scaffold.trim() : "";
+          if (!scaffold) return { applied: false };
+          setRevealedHints((prev) => (prev.includes(scaffold) ? prev : [...prev, scaffold]));
+          return { applied: true };
+        }
+        case "offer_break": {
+          const actions = agentShellActionsRef.current;
+          if (!actions) return { applied: false };
+          void actions.startBreak().catch(() => {});
+          return { applied: true };
+        }
+        case "end_early": {
+          const actions = agentShellActionsRef.current;
+          if (!actions) return { applied: false };
+          void actions.exitAndSave().catch(() => {});
+          return { applied: true };
+        }
+        default:
+          return { applied: false };
+      }
+    },
+    [],
+  );
+
+  /** Fire-and-forget: one observation per answer verdict on guided/check
+   *  beats. The verdict UI NEVER waits on the agent — an accepted action
+   *  lands whenever the turn resolves, and any failure is silent. */
+  const observeForAgent = React.useCallback(
+    (args: {
+      step: Step;
+      stepIndex: number;
+      totalSteps: number;
+      response: Record<string, unknown>;
+      isCorrect: boolean;
+      hintsUsed: number;
+    }) => {
+      const agent = agentRef.current;
+      if (!agent) return;
+      const observation = buildAgentObservation({
+        ...args,
+        attemptsOnBeat: attemptsOnStepRef.current,
+        recentMissStreak: missStreakRef.current,
+        secondsOnBeat: Math.max(0, Math.round((Date.now() - stepStartedAtRef.current) / 1000)),
+      });
+      if (!observation) return;
+      void sendAgentObservation(agent.sessionRoute, agent.agentSessionId, {
+        learnerId,
+        observation,
+      })
+        .then((result) => {
+          if (result.status === "success" && result.data) applyAgentAction(result.data);
+        })
+        .catch(() => {});
+    },
+    [applyAgentAction, learnerId],
+  );
+
   const step = lesson?.steps[stepIndex] ?? null;
   const stageIndex = step ? Math.max(0, LESSON_STAGE_ORDER.indexOf(step.stage)) : 0;
 
@@ -279,6 +466,10 @@ export function useLessonSession(options: {
     setEncouragement(null);
     setShowMeText(null);
     setAwaitingNext(false);
+    // Phase 9: a re-prepare supersedes any live agent session from the
+    // previous run — close it best-effort (never blocks the new prepare).
+    closeAgentIfOpen("superseded");
+    setAgentSay(null);
 
     void prepareLessonShell({
       learnerId,
@@ -351,11 +542,35 @@ export function useLessonSession(options: {
         setExplainerView("hidden");
       }
       setStatus("inStep");
+
+      // ---- Agentic session open (Phase 9) --------------------------------
+      // The server-returned `agentic` block is the ONLY enable signal — no
+      // client-side flag, heuristic or hardcoded route exists. Best-effort:
+      // a failed/refused open leaves agentRef null and the lesson fully
+      // deterministic, with nothing else changed.
+      attemptsOnStepRef.current = 0;
+      missStreakRef.current = 0;
+      stepStartedAtRef.current = Date.now();
+      const agentic = data.agentic;
+      if (agentic?.available && agentic.sessionRoute && data.sessionId) {
+        const sessionRoute = agentic.sessionRoute;
+        const lessonRunId = data.sessionId;
+        void openAgentSession(sessionRoute, {
+          learnerId,
+          tutorKey: tutorSlug,
+          lessonRunId,
+        })
+          .then((opened) => {
+            if (cancelled || opened.status !== "success" || !opened.data?.sessionId) return;
+            agentRef.current = { sessionRoute, agentSessionId: opened.data.sessionId };
+          })
+          .catch(() => {});
+      }
     });
     return () => {
       cancelled = true;
     };
-  }, [enabled, learnerId, mode, reloadKey, tutorSlug]);
+  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug]);
 
   // Auto read-aloud accommodation: speak each new step's prompt.
   React.useEffect(() => {
@@ -366,6 +581,9 @@ export function useLessonSession(options: {
   }, [step?.id, status]);
 
   const finishLesson = React.useCallback(async (sid: string) => {
+    // Phase 9: the lesson complete path closes the agent session too
+    // (best-effort + idempotent, so a completeError retry cannot double-close).
+    closeAgentIfOpen("player_done");
     setStatus("saving");
     const done = await completeLessonShellSession(sid);
     if (done.status === "success" && done.data) {
@@ -375,7 +593,7 @@ export function useLessonSession(options: {
       setStatus("completeError");
       setError(done.error?.message ?? "Could not save the lesson.");
     }
-  }, []);
+  }, [closeAgentIfOpen]);
 
   // ---- Offline continuity (design §3: offline is NOT a gate) --------------
   // Mirror navigator.onLine for the banner, flush the durable event outbox on
@@ -422,6 +640,10 @@ export function useLessonSession(options: {
     setEncouragement(null);
     setShowMeText(null);
     setAwaitingNext(false);
+    // Phase 9: per-step agent bookkeeping resets with the step.
+    setAgentSay(null);
+    attemptsOnStepRef.current = 0;
+    stepStartedAtRef.current = Date.now();
     if (completed || nextIndex == null) {
       if (sessionId) void finishLesson(sessionId);
       return;
@@ -476,6 +698,23 @@ export function useLessonSession(options: {
         setFeedback(verdict.feedback);
         if (verdict.revealHint) setRevealedHints((prev) => (prev.includes(verdict.revealHint!) ? prev : [...prev, verdict.revealHint!]));
         if (verdict.revealAnotherWay) setAnotherWayText(verdict.revealAnotherWay);
+        // ---- Agentic observation (Phase 9): one typed observation per
+        // answer verdict on guided/check beats, built ONLY from state the
+        // shell already tracks. Fire-and-forget — the verdict UI above is
+        // already settled and never waits on the agent.
+        attemptsOnStepRef.current += 1;
+        if (verdict.result === "correct") missStreakRef.current = 0;
+        else if (verdict.result === "incorrect") missStreakRef.current += 1;
+        if (lesson) {
+          observeForAgent({
+            step,
+            stepIndex,
+            totalSteps: lesson.steps.length,
+            response,
+            isCorrect: verdict.result === "correct",
+            hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
+          });
+        }
         if (verdict.result === "incorrect") {
           setPhase("wrong");
           setHintsUsedTotal((h) => h + (verdict.revealHint ? 1 : 0));
@@ -488,7 +727,7 @@ export function useLessonSession(options: {
         busyRef.current = false;
       }
     },
-    [awaitingNext, lesson, revealedHints.length, sessionId, step, stepIndex],
+    [awaitingNext, lesson, observeForAgent, revealedHints.length, sessionId, step, stepIndex],
   );
 
   const next = React.useCallback(() => {
@@ -564,8 +803,17 @@ export function useLessonSession(options: {
   }, [sessionId, step?.id]);
 
   const exitAndSave = React.useCallback(async () => {
+    // Phase 9: leaving mid-lesson is the cleanup path — the agent session
+    // closes as "abandoned" (the lesson itself stays resumable as before).
+    closeAgentIfOpen("abandoned");
     if (sessionId) await pauseLessonShellSession(sessionId);
-  }, [sessionId]);
+  }, [closeAgentIfOpen, sessionId]);
+
+  // Keep the agent applier pointed at the CURRENT shell actions (render
+  // assignment — the same pattern as statusRef below). This exists because
+  // applyAgentAction is declared before startBreak/exitAndSave; the agent
+  // must reuse those exact flows, never parallel implementations.
+  agentShellActionsRef.current = { startBreak, exitAndSave };
 
   const logChat = React.useCallback(
     (message: string) => {
@@ -729,6 +977,7 @@ export function useLessonSession(options: {
     error,
     explainer,
     explainerView,
+    agentSay,
     start,
     answer,
     next,

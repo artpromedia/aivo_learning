@@ -19,6 +19,7 @@ import {
   tutorDecisionTraces,
   tutorSessionEvidence,
   tutorMemories,
+  tutorAgentOutcomes,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { internalServiceHeaders } from "@aivo/security";
@@ -756,6 +757,62 @@ export function registerAgentSessionRoutes(
         request.log?.warn?.(
           { err: err instanceof Error ? err.message : String(err), sessionId },
           "agent parent-note composition failed (non-fatal)",
+        );
+      }
+    }
+
+    // Phase 5 — the tutor-agent outcome loop: one measured session outcome
+    // linked to the decision traces, per the TutorAgentOutcome contract.
+    // Outcomes NEVER trigger a weight update; they feed the offline dataset
+    // pipeline only after de-identification and governance approval.
+    if (agentState && agentState.seq > 0) {
+      try {
+        const closeReason = typeof body.reason === "string" ? body.reason : "player_done";
+        const traces = (await db
+          .select()
+          .from(tutorDecisionTraces)
+          .where(eq(tutorDecisionTraces.sessionId, sessionId))) as Array<{
+          decision: string;
+          latencyMs: number;
+          fallbackReason: string | null;
+          profileVersion: string | null;
+        }>;
+        const evidence = (await db
+          .select()
+          .from(tutorSessionEvidence)
+          .where(eq(tutorSessionEvidence.sessionId, sessionId))) as Array<{ id: string }>;
+        const endedEarly = traces.some((t) => t.decision === "accepted:end_early");
+        const outcomeKind = endedEarly
+          ? "ended-early"
+          : closeReason === "abandoned"
+            ? "abandoned"
+            : "completed-session";
+        const fallbacks = traces.filter((t) => t.decision.startsWith("fallback:"));
+        const avgLatency =
+          traces.length > 0
+            ? Math.round(traces.reduce((a, t) => a + (t.latencyMs || 0), 0) / traces.length)
+            : null;
+        await db.insert(tutorAgentOutcomes).values({
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          tutorKey: agentState.tutorKey,
+          profileVersion: traces.find((t) => t.profileVersion)?.profileVersion ?? null,
+          outcomeKind,
+          evidenceChannel: "independent",
+          evidenceIds: evidence.map((e) => e.id),
+          sessionCompleted: outcomeKind === "completed-session",
+          fallbackReason:
+            fallbacks.length > 0
+              ? (fallbacks[fallbacks.length - 1].fallbackReason ??
+                fallbacks[fallbacks.length - 1].decision.slice(0, 160))
+              : null,
+          latencyMs: avgLatency,
+        });
+      } catch (err) {
+        request.log?.warn?.(
+          { err: err instanceof Error ? err.message : String(err), sessionId },
+          "agent outcome persistence failed (non-fatal)",
         );
       }
     }

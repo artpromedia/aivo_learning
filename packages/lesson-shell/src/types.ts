@@ -406,6 +406,25 @@ export interface PrepareLessonResponse {
    * mastery, stars and confidence are structurally unreachable from it.
    */
   explainer?: LessonExplainerDescriptor;
+  /**
+   * Server-authoritative agentic capability discovery (Phase 9; ADR 0003
+   * §Coach). Populated by the prepare backend from tutor-svc's availability
+   * gates (rollout flag AND evidence gate AND per-tutor gate) — no client
+   * ever hardcodes or decides the agentic path. ABSENT = unavailable:
+   * clients MUST treat a missing block exactly like `{ available: false }`,
+   * so older servers and feature-off topologies keep today's deterministic
+   * lesson byte-identical. `sessionRoute` is present only with
+   * `available: true` and is the tutor-svc agent session base path
+   * (POST {route}/open, {route}/:id/turn, {route}/:id/close).
+   */
+  agentic?: {
+    available: boolean;
+    /** Honest operator-readable reason when unavailable (never invented client-side). */
+    reason?: string;
+    sessionRoute?: string;
+    /** TutorAgentProfile version serving this tutor (traceability). */
+    profileVersion?: string;
+  };
 }
 
 export const ANSWER_RESULTS = ["correct", "incorrect", "support", "accepted"] as const;
