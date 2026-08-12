@@ -5,8 +5,7 @@ import { getDb } from "@/server/db/client";
 import { learners, iepProfiles } from "@/server/db/schema";
 import type { Learner } from "@/lib/contracts/types";
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth/session";
-import { mintServiceToken } from "@/lib/services/auth";
+import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
@@ -38,7 +37,11 @@ async function fetchLearnersFromFamilySvc(actor: {
 }): Promise<Learner[] | null> {
   const base = serviceBaseUrl("family");
   if (!base) return null;
-  const session = await getSession();
+  // Cookie OR verified-Bearer session: the mobile app authenticates this
+  // route with a Bearer token, and reading only the cookie here silently
+  // returned an empty roster for every native parent whose learners live in
+  // family-svc (the production topology).
+  const session = await getServiceSession();
   if (!session) return null;
   const token = session.accessToken ?? (await mintServiceToken(session));
   if (!token) return null;
@@ -104,7 +107,7 @@ async function provisionLearnerInIdentitySvc(
 ): Promise<Learner | "limit" | "unconfigured" | "failed"> {
   const base = serviceBaseUrl("identity");
   if (!base) return "unconfigured";
-  const session = await getSession();
+  const session = await getServiceSession();
   if (!session) return "failed";
   const token = session.accessToken ?? (await mintServiceToken(session));
   if (!token) return "failed";

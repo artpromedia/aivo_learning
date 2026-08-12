@@ -37,6 +37,13 @@ async function json(res: Response): Promise<{ status: string; data?: unknown; er
 beforeAll(async () => {
   // isolated, ephemeral PGlite store for the route singleton (seeds once)
   process.env.PGLITE_DATA_DIR = path.join(os.tmpdir(), `aivo-route-test-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  // Shared RS256 keypair for the REAL-token Bearer tests. Must be set before
+  // the FIRST verifyServiceToken call anywhere in this file — the key loader
+  // caches "no key configured" permanently.
+  const jose = await import("jose");
+  const pair = await jose.generateKeyPair("RS256", { extractable: true });
+  process.env.JWT_PUBLIC_KEY = await jose.exportSPKI(pair.publicKey);
+  process.env.JWT_PRIVATE_KEY = await jose.exportPKCS8(pair.privateKey);
   // Warm the route DB singleton (migrate + seed) here, NOT inside the first
   // timed `it`. Cold start runs every journaled migration (incl. 0027–0029) +
   // the demo seed on first getDb(); folding that one-time cost into beforeAll
@@ -74,6 +81,50 @@ describe("deny-by-default authZ on the HTTP boundary", () => {
     const res = await GET(req(), params({ learnerId: "liam" }));
     expect(res.status).toBe(401);
     expect((await json(res)).error?.code).toBe("UNAUTHENTICATED");
+    currentBearer = undefined;
+  });
+
+  /** Mint a token shaped EXACTLY like identity-svc's: UPPERCASE role enum,
+   *  identity-vocabulary permission bag, issuer aivo:identity-svc. */
+  async function mintIdentityToken(sub: string, role: string, permissions: string[]): Promise<string> {
+    const jose = await import("jose");
+    const key = await jose.importPKCS8(process.env.JWT_PRIVATE_KEY!, "RS256");
+    return new jose.SignJWT({ sub, tenantId: "tenant-demo", role, availableRoles: [role], permissions })
+      .setProtectedHeader({ alg: "RS256" })
+      .setIssuedAt()
+      .setExpirationTime("5m")
+      .setIssuer("aivo:identity-svc")
+      .sign(key);
+  }
+
+  it("cookieless client with a REAL identity token (UPPERCASE role) is authorized like the cookie user — the App Review 'error after login'", async () => {
+    // identity-svc mints role: "PARENT" and permissions in ITS vocabulary
+    // (learner:read …), not the BFF gate vocabulary (progress:read …). Before
+    // the getActor role mapping, this exact token 403'd every authorized
+    // route for the mobile app — sign-in worked, then the home screen's first
+    // read failed, which is what App Review reported (Guideline 2.1(a)).
+    const { GET } = await import("../../app/api/parent/learners/route");
+    signOut();
+    currentBearer = await mintIdentityToken("ppl-sarah", "PARENT", [
+      "learner:read", "learner:create", "reports:read", "billing:read",
+    ]);
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const body = await json(res);
+    expect(body.status).toBe("success");
+    expect((body.data as Array<{ firstName: string }>).map((l) => l.firstName)).toContain("Liam");
+    currentBearer = undefined;
+  });
+
+  it("cookieless client with an INTERNAL platform role token stays denied — no parent-baseline fallback", async () => {
+    const { GET } = await import("../../app/api/parent/learners/route");
+    signOut();
+    currentBearer = await mintIdentityToken("ppl-support", "SUPPORT", [
+      "platform:read", "support:read", "user:read",
+    ]);
+    const res = await GET();
+    expect(res.status).toBe(403);
+    expect((await json(res)).error?.code).toBe("FORBIDDEN");
     currentBearer = undefined;
   });
 

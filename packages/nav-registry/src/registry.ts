@@ -180,6 +180,19 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     deepLink: "/parent/team",
   },
   {
+    // AIVO Focus Center — the parent's in-app device/focus controls (pairing
+    // consent, remote session release, per-device capability). The screen and
+    // its web route shipped, but no shell ever listed it, so the app's
+    // parental controls were deep-link-only — a violation of this registry's
+    // rule that App Review reproduced (Guideline 2.3.6: "unable to find
+    // Parental Controls").
+    role: "parent", id: "focus", route: "/parent/focus", mobileScreen: "parent-focus",
+    labelKey: "parent.nav.focus", nativeLabelKey: "mobile.nav.focus",
+    icon: "Target", nativeIcon: "shield",
+    learnerScoped: true, priority: 1, desktopSection: "family", tablet: "drawer", phoneTab: null,
+    deepLink: "/parent/focus",
+  },
+  {
     role: "parent", id: "privacy", route: "/parent/privacy", mobileScreen: "privacy",
     labelKey: "parent.nav.privacy", nativeLabelKey: "mobile.nav.privacy",
     icon: "Lock", nativeIcon: "lock",

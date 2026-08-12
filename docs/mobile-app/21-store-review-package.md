@@ -128,6 +128,36 @@ real (see §4) so "users can request deletion" is answered YES.
 
 - Age-rating questionnaire: educational content, no objectionable material,
   no unrestricted web access, no gambling → expected **4+**.
+
+#### 3.1a "In-App Controls" questionnaire items (rejection 2026-08-12, 2.3.6)
+
+The 2025 questionnaire adds two feature declarations. Version 1.0 (49) was
+rejected because they were declared and the reviewer could not find either
+mechanism. The truthful answers for this app:
+
+- **Age Assurance → "None".** The app contains no age gate, no birth-date
+  field, no age estimation or verification anywhere (verified by source
+  sweep). The onboarding grade band ("K–2 (5–7)" …) is a parent-declared
+  learning level used for theming/content targeting — it is not asked of the
+  child, never verified, and gates nothing. Do not declare it.
+- **Parental Controls → declare ONLY with the Focus Center reachable.** The
+  substance exists and is parent-gated: the **Focus Center**
+  (`apps/mobile/src/screens/ParentFocus.tsx` — parent-consented device
+  pairing, remote release of a locked session, per-device restriction
+  levels), the **parent-set learner PIN** (onboarding PinStep →
+  `setLearnerPin`), the **Privacy center** (COPPA consent grant/revoke, data
+  export), and **care-team access management**. As of the nav-registry
+  `parent/focus` row it is listed in the parent's More menu ("Focus &
+  devices") and Settings → "Parental controls & focus" — it was previously
+  deep-link-only, which is exactly what the reviewer reproduced. Declaring
+  "Parental Controls" is defensible only while that entry ships in the
+  reviewed binary/OTA; when in doubt, "None" for both is the low-risk
+  posture (the declarations are feature disclosures, not rating inputs).
+- Note the distinction §5a already draws: marketing/listing copy must still
+  never call AIVO "a parental-control app" (it does not manage other apps'
+  screen time). That rule is about the app's category claim, not about the
+  questionnaire's factual "does the app include parental controls over its
+  own experience" item.
 - **Kids Category decision (PENDING-OPERATOR, product + legal):** the app is
   *used by* under-13 learners (PIN profiles under a parent account, COPPA
   consent recorded) but is account-based, parent-managed, and also serves
@@ -231,12 +261,27 @@ mobile app mirrors them via `packages/nav-registry`):
    watch (mobile screens `ParentBrain`, `BrainCloneWatch`; parent web
    progress `/parent/progress`). The brain visual explains the learner
    personalization; approval actions are parent-gated.
+1a. **Parental controls (In-App Controls / age-rating evidence)**: as the
+   parent, open **More → Focus & devices** (web `/parent/focus`; mobile
+   screen `ParentFocus`, also Settings → "Parental controls & focus"):
+   parent-consented device pairing, remote release of an active locked
+   session, and per-device restriction levels. Further parent controls:
+   **More → Privacy** (COPPA consent grant/revoke + data export), **More →
+   Care team** (invite/revoke access to the child), and the **parent-set
+   learner PIN** (created in onboarding; the child cannot enter their space
+   without it).
 2. **Learner + assessments**: sign out → learner sign-in (`/signin/learner`
    on web; "I'm a learner" on mobile) → pick "Alex Review" → PIN. Home
    `/learner`, tutors `/learner/stages`, quizzes `/learner/quizzes`,
    homework `/learner/homework` (camera/photo permission prompt appears here
    — homework photo upload). Baseline assessment runs from first-run learner
    onboarding (screens `Baseline`, `BaselineReadiness`, `Assessment`).
+   **Device-memory prerequisite (state it in the notes!)**: on mobile the
+   learner profile tiles come from device-local family memory written at
+   parent sign-in (`familyDevice.ts`), so on a fresh install the reviewer
+   MUST sign in as the parent once on that device first — otherwise the
+   learner picker is honestly empty ("No learner profiles on this device
+   yet").
 3. **IEP (special education)**: as the parent, `/parent/learners/<id>/iep`
    (mobile `ParentIepReview`, `IepLiving`); as `testteacher@` `/teacher/iep`;
    as `testtherapist@` therapy goals + session notes (therapist home). The

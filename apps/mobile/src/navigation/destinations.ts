@@ -38,7 +38,9 @@ const FLOW_SCREENS: Partial<Record<Role, readonly string[]>> = {
   // that resolve wrong-role/unsupported (ADR 0021) — a real, poppable screen,
   // so no link is ever silently dropped.
   learner: ["stage", "tutor", "complete", "tasks", "play", "badges", "gradebook", "link-recovery"],
-  parent: ["onboarding", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "parent-focus", "link-recovery"],
+  // "parent-focus" moved OUT of this list: the Focus Center is a declared nav
+  // destination now (registry row parent/focus), not a deep-link-only flow.
+  parent: ["onboarding", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "link-recovery"],
   caregiver: ["assessment", "learner-detail", "brain", "change-password", "link-recovery"],
   teacher: [
     "assessment", "learner-detail", "learner-work", "adaptive", "provision",

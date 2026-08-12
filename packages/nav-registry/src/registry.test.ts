@@ -86,6 +86,11 @@ describe("the drift this registry closes", () => {
     expect(ids("parent")).toEqual(expect.arrayContaining(["notifications", "team", "privacy"]));
   });
 
+  it("lists the parent Focus Center on both platforms (App Review 2.3.6: parental controls must be findable, not deep-link-only)", () => {
+    expect(ids("parent")).toContain("focus");
+    expect(webDestinations("parent").map((d) => d.route)).toContain("/parent/focus");
+  });
+
   it("gives the therapist Reports on mobile", () => {
     expect(ids("therapist")).toContain("reports");
   });

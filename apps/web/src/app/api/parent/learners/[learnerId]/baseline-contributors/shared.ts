@@ -10,8 +10,7 @@ import { NextResponse } from "next/server";
 import { authorize, fail } from "@/server/core/http";
 import type { Actor } from "@/server/core/rbac";
 import { resolveParentLearnerAccess } from "@/server/services/family/access";
-import { getSession } from "@/lib/auth/session";
-import { mintServiceToken } from "@/lib/services/auth";
+import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl } from "@/lib/services/registry";
 import type { CompositeResult, SagaContext } from "@/server/services/assessment/baselineContributors";
 
@@ -35,7 +34,7 @@ export async function requireParentSagaContext(
       503,
     );
   }
-  const session = await getSession();
+  const session = await getServiceSession();
   const token = session ? (session.accessToken ?? (await mintServiceToken(session))) : null;
   if (!token) {
     return fail("TOKEN_UNAVAILABLE", "Could not establish your identity with the platform services.", 503);

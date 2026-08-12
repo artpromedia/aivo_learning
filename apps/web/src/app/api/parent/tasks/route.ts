@@ -6,8 +6,7 @@ import * as s from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { computeApprovalState } from "@/server/services/iep/approvals";
 import { verifyFamilyGuardianship } from "@/server/services/family/family-guardianship";
-import { getSession } from "@/lib/auth/session";
-import { mintServiceToken } from "@/lib/services/auth";
+import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { orderHomeTasks, type HomeTaskCategory } from "@/components/home/contract";
 
@@ -96,7 +95,7 @@ export async function GET(req: Request) {
       }
     }
 
-    const session = await getSession();
+    const session = await getServiceSession();
     const token = session ? (session.accessToken ?? (await mintServiceToken(session))) : null;
     const actor = { id: auth.actor.id, role: auth.actor.role };
 
