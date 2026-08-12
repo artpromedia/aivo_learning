@@ -13040,6 +13040,7 @@
         "sessionDates": "생성 {created} - 만료 {expires}",
         "signOut": "로그아웃",
         "signOutOthers": "다른 세션 로그아웃",
+        "showMoreSessions": "기기 {count}대 더 보기",
         "signOutThisDevice": "이 기기에서 로그아웃",
         "connectedAccounts": "연결된 계정",
         "connectedAccountsSub": "이 계정에 연결된 로그인 제공업체입니다. 웹 보안 설정에서 연결하거나 연결을 해제하세요.",

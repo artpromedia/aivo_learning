@@ -48,6 +48,10 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   const [banner, setBanner] = React.useState<string | null>(null);
   const prefs = useData<Prefs>(() => api.getNotificationPreferences(userId), [userId], {});
   const sessions = useData<AccountSession[]>(() => api.listAccountSessions(), [], []);
+  // Long-lived accounts accumulate hundreds of session rows (one per sign-in),
+  // which buried the sign-out controls below an unbounded list. Show the
+  // newest few; the rest sit behind an explicit expander.
+  const [showAllSessions, setShowAllSessions] = React.useState(false);
   // Web parity (parent SettingsView SecurityTab): real linked-provider state
   // from identity-svc /api/auth/links. Read-only here — the link/unlink flow
   // needs the provider's OAuth SDK and lives on the web security surface.
@@ -184,24 +188,36 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               <Icon name="chevron" size={15} color={C.slateMutedLight} />
             </Pressable>
             <DataState<AccountSession[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
-              {(list) => (
-                <View style={{ marginTop: 10 }}>
-                  {list.map((session, index) => (
-                    <View key={session.id} style={[s.sessionRow, index < list.length - 1 && s.divider]}>
-                      <Icon name={session.current ? "home" : "sessions"} size={17} color={session.current ? C.teal : C.slateMuted} />
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={s.rowTitle}>{session.current ? t("thisDevice") : t("signedInDevice")}</Text>
-                        <Text style={s.rowSub}>{t("sessionDates", { created: fmtDate(session.createdAt), expires: fmtDate(session.expiresAt) })}</Text>
+              {(list) => {
+                const ordered = [...list].sort(
+                  (a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
+                );
+                const visible = showAllSessions ? ordered : ordered.slice(0, 5);
+                const hidden = ordered.length - visible.length;
+                return (
+                  <View style={{ marginTop: 10 }}>
+                    {visible.map((session, index) => (
+                      <View key={session.id} style={[s.sessionRow, index < visible.length - 1 && s.divider]}>
+                        <Icon name={session.current ? "home" : "sessions"} size={17} color={session.current ? C.teal : C.slateMuted} />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={s.rowTitle}>{session.current ? t("thisDevice") : t("signedInDevice")}</Text>
+                          <Text style={s.rowSub}>{t("sessionDates", { created: fmtDate(session.createdAt), expires: fmtDate(session.expiresAt) })}</Text>
+                        </View>
+                        {!session.current ? (
+                          <Pressable onPress={() => void signOutDevice(session.id)} accessibilityRole="button">
+                            <Text style={s.dangerText}>{t("signOut")}</Text>
+                          </Pressable>
+                        ) : null}
                       </View>
-                      {!session.current ? (
-                        <Pressable onPress={() => void signOutDevice(session.id)} accessibilityRole="button">
-                          <Text style={s.dangerText}>{t("signOut")}</Text>
-                        </Pressable>
-                      ) : null}
-                    </View>
-                  ))}
-                </View>
-              )}
+                    ))}
+                    {hidden > 0 ? (
+                      <Pressable onPress={() => setShowAllSessions(true)} accessibilityRole="button" style={s.linkRow}>
+                        <Text style={[s.rowTitle, { color: C.primary }]}>{t("showMoreSessions", { count: hidden })}</Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                );
+              }}
             </DataState>
             <Pressable onPress={() => void signOutOtherDevices()} accessibilityRole="button" style={s.outline}>
               <Text style={s.outlineText}>{t("signOutOthers")}</Text>
