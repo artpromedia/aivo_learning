@@ -11,8 +11,7 @@
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
-import { getSession } from "@/lib/auth/session";
-import { mintServiceToken } from "@/lib/services/auth";
+import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl } from "@/lib/services/registry";
 import { scopeLocalLearner } from "@/server/services/billing/learnerPlanReads";
 
@@ -29,7 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (base) {
       // billing-svc is configured — proxy the canonical usage read with the
       // caller's identity (session token, or a minted stand-in for dev).
-      const session = await getSession();
+      const session = await getServiceSession();
       const token =
         session?.accessToken ??
         (await mintServiceToken(

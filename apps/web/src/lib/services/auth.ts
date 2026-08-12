@@ -16,7 +16,9 @@
  * authoritatively scoped downstream, so failing closed is safer than guessing.
  */
 import * as jose from "jose";
-import type { SessionData } from "@/lib/auth/session";
+import { headers } from "next/headers";
+import { getSession, type SessionData } from "@/lib/auth/session";
+import { mapIdentityRoleStrict } from "@/lib/auth/identity";
 import type { Role } from "@/lib/contracts/types";
 
 let cachedKey: jose.CryptoKey | Uint8Array | null | undefined;
@@ -116,5 +118,42 @@ export async function verifyServiceToken(token: string): Promise<VerifiedToken |
     };
   } catch {
     return null;
+  }
+}
+
+/**
+ * The session a route should FORWARD to a service, resolved from either
+ * transport: the httpOnly cookie (web, same-origin) or a verified
+ * `Authorization: Bearer` header (cookieless native clients, which can never
+ * present the cookie). The Bearer variant mirrors what the BFF passthrough
+ * builds — the verified identity token rides along as `accessToken` so the
+ * downstream call presents the caller's REAL token, and the role is mapped to
+ * the web vocabulary so a Bearer session is indistinguishable from the same
+ * user's cookie session.
+ *
+ * Use this — not `getSession()` — in any route handler that mints or forwards
+ * a service token after `authorize()`: reading only the cookie silently turned
+ * every such fallback into a no-op for the mobile app (empty rosters, dead PIN
+ * setup) even though the request itself was fully authenticated.
+ */
+export async function getServiceSession(): Promise<SessionData | null> {
+  const session = await getSession();
+  if (session) return session;
+  try {
+    const presented = (await headers()).get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (!presented) return null;
+    const claims = await verifyServiceToken(presented);
+    if (!claims) return null;
+    const role = mapIdentityRoleStrict(claims.role) ?? claims.role;
+    return {
+      userId: claims.userId,
+      role,
+      tenantId: claims.tenantId,
+      email: claims.email,
+      accessToken: presented,
+      ...(claims.permissions != null ? { permissions: claims.permissions } : {}),
+    };
+  } catch {
+    return null; // no header context → unauthenticated
   }
 }

@@ -5,8 +5,7 @@ import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { hashPin, normalizePin } from "@/server/core/learner-pin";
-import { getSession } from "@/lib/auth/session";
-import { mintServiceToken } from "@/lib/services/auth";
+import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl } from "@/lib/services/registry";
 import { setLearnerPinRemote } from "@/lib/auth/learner-pin-remote";
 
@@ -48,7 +47,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     // (local/PGlite dev) or briefly unreachable.
     let storedRemotely = false;
     if (serviceBaseUrl("identity")) {
-      const session = await getSession();
+      const session = await getServiceSession();
       const token = session?.accessToken ?? (session ? await mintServiceToken(session) : null);
       if (token) {
         const res = await setLearnerPinRemote(learnerId, pin, token, {

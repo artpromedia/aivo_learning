@@ -33,6 +33,18 @@ export function mapIdentityRole(role: string): Role {
   return ROLE_MAP[role] ?? "parent";
 }
 
+/**
+ * Strict variant for TOKEN-derived actors (the cookieless Bearer path): maps
+ * only the canonical identity-svc role enum and returns null for anything
+ * else. The login flow's parent default is right for interactive sign-in but
+ * wrong for authorization — an internal platform role (SALES, SUPPORT, …)
+ * presenting its token to this BFF must NOT inherit the parent permission
+ * baseline; it stays un-mapped and fails `can()` closed instead.
+ */
+export function mapIdentityRoleStrict(role: string): Role | null {
+  return ROLE_MAP[role] ?? null;
+}
+
 export interface IdentityLoginOk {
   ok: true;
   userId: string;

@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import type { Role } from "@/lib/contracts/types";
 import { type Actor, type Permission, can, isAdmin, DEFAULT_TENANT_ID } from "./rbac";
 import { verifyServiceToken } from "@/lib/services/auth";
+import { mapIdentityRoleStrict } from "@/lib/auth/identity";
 import { openSession } from "@/lib/auth/cookie-crypto";
 import {
   checkRateLimitPolicy,
@@ -71,9 +72,19 @@ export async function getActor(): Promise<Actor | null> {
       if (claims) {
         const tenantId = resolveTenant(claims.tenantId);
         if (tenantId) {
+          // identity-svc mints its role claim as the UPPERCASE user_role enum
+          // ("PARENT"), while ROLE_PERMS — and every cookie-session actor — use
+          // the web's lowercase Role union ("parent"). Left raw, the role-default
+          // fallback in can() resolves to an empty set and EVERY authorized route
+          // 403s for cookieless native clients (the App Review "error after
+          // login"). Map the canonical enum here so a Bearer actor is
+          // indistinguishable from the same user's cookie actor; unknown roles
+          // (internal platform staff) stay un-mapped and keep failing closed
+          // rather than inheriting a product role's baseline.
+          const role = mapIdentityRoleStrict(claims.role) ?? claims.role;
           return {
             id: claims.userId,
-            role: claims.role,
+            role,
             tenantId,
             ...(claims.permissions != null ? { permissions: claims.permissions } : {}),
           };
