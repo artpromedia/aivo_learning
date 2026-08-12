@@ -50,9 +50,17 @@ Complete runtime dependency list, `apps/mobile/package.json` (SDK 54 / RN
 
 Verified consequences:
 
-- **No advertising, analytics, attribution or crash-reporting SDK.** No
-  AdMob/Meta/Firebase-Analytics/Sentry/AppsFlyer/etc. anywhere in the list;
-  no `AppTrackingTransparency` usage in `apps/mobile/src` (grep clean).
+- **No advertising, analytics, attribution or THIRD-PARTY crash-reporting
+  SDK.** No AdMob/Meta/Firebase-Analytics/Sentry/AppsFlyer/etc. anywhere in
+  the list; no `AppTrackingTransparency` usage in `apps/mobile/src` (grep
+  clean). Crash visibility is FIRST-PARTY and anonymous:
+  `apps/mobile/src/crashReport.ts` posts PII-scrubbed error reports (error
+  name/message/stack, screen id, coarse role label, platform/OS, OTA bundle
+  id — no user id, no tenant id, **no Authorization header**, test-enforced)
+  to the BFF's `POST /api/client-errors`, which re-sanitizes and logs them
+  server-side (`apps/web/src/lib/client-errors.ts` is the shared contract).
+  This IS crash-data collection and must be declared (rows below); it is NOT
+  linked to identity by construction.
 - **Camera / photo library**: `expo-image-picker` only, with the two purpose
   strings already in `apps/mobile/app.json` (homework photo upload).
 - **Push**: `expo-notifications`; the native APNs/FCM device token is
@@ -69,8 +77,10 @@ Verified consequences:
 
 ### 2.2 Apple App Privacy (ASC → App Privacy) — derived matrix
 
-All collected data is **linked to the user** (account-based service);
-**nothing is used for tracking** (declare "Data not used for tracking").
+All collected data is **linked to the user** (account-based service) EXCEPT
+crash data, which is anonymous by construction and declared **not linked to
+identity**; **nothing is used for tracking** (declare "Data not used for
+tracking").
 
 | Apple data type | Collected? | What / where it comes from |
 |---|---|---|
@@ -81,7 +91,8 @@ All collected data is **linked to the user** (account-based service);
 | Purchases → Purchase History | Yes | Subscription state (server-verified StoreKit/Play receipts; no card data in the app) |
 | Identifiers → Device ID | Yes | APNs/FCM push token (app-scoped, deleted on sign-out) |
 | Usage Data → Product Interaction | Yes | Lesson/mastery/progress records powering the adaptive engine and parent reports. **Focus delta:** Focus session records (session type, protection tier, start/end timestamps, outcome) — AIVO sessions only, never third-party app usage (`docs/focus/privacy.md` §4) |
-| Location, Contacts, Browsing History, Financial Info, Search History, Diagnostics | No | No source of these exists in the dependency list or permissions |
+| Diagnostics → Crash Data | Yes — **NOT linked to identity** | First-party crash reports (`crashReport.ts` → `/api/client-errors`): error name/message/stack, screen id, role label, platform/OS, OTA bundle id. Anonymous by construction (no user/tenant id, no auth header — test-enforced); declare under "Data not linked to you", never under tracking |
+| Location, Contacts, Browsing History, Financial Info, Search History, Other Diagnostics (performance/energy) | No | No source of these exists in the dependency list or permissions |
 | Screen Time / Family Controls data (AIVO Focus) | **No** | Parent-picked shielded apps/categories/websites persist ONLY in on-device App Group storage; the server receives `{apps, categories, domains}` **counts** (`FocusCapabilityReport.iosSelection`, test-enforced — `docs/mobile-app/22-ios-family-controls.md`). Do not declare Screen Time collection; state the counts-only design in review notes |
 
 ### 2.3 Google Play Data Safety (Play Console → App content) — derived matrix
@@ -100,7 +111,7 @@ real (see §4) so "users can request deletion" is answered YES.
 | Messages → Other in-app messages | Yes | Care-team messaging, tutor conversations |
 | App activity → App interactions | Yes | Learning progress/mastery. **Focus delta:** Focus session records (type, tier, timestamps, outcome) — AIVO sessions only |
 | App activity → Installed apps | No | **Focus does not change this**: pinning/lock-task manage the AIVO app itself; the device's app list is never read or transmitted (`docs/focus/privacy.md` §5) |
-| App info and performance | No | No crash/diagnostics SDK |
+| App info and performance → Crash logs | Yes | First-party, anonymous crash reports (`/api/client-errors`; no third-party SDK). Purpose "App functionality"; collected, NOT shared, not linked to identity; ephemeral processing = No (server logs retain them) |
 | Device or other IDs | Yes | Push token (app-scoped); **Focus delta:** opaque learner-device link id for Focus device management |
 | Financial info → Purchase history | Yes | Subscription state incl. the Focus add-on (`aivo.focus.monthly`); payments handled by Play/App Store/Stripe, never card data in-app |
 | Audio → Voice or sound recordings | No | Nothing records audio; the unused `RECORD_AUDIO` permission was removed from `app.json` (resolved BLOCKER) |

@@ -95,10 +95,17 @@ import { NavBadgeProvider } from "@mobile/navigation/navBadges";
 import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
 import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
 import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
+import { installGlobalErrorReporter } from "@mobile/crashReport";
 import { Assessment } from "@mobile/screens/Assessment";
 import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 import { BrainInsights } from "@mobile/screens/BrainInsights";
 import { ParentBrain } from "@mobile/screens/ParentBrain";
+
+// First-party crash pipeline: wrap RN's global JS error handler at module
+// load, BEFORE any component renders — errors outside render (event handlers,
+// async continuations) never reach a boundary and would otherwise vanish in
+// release builds. Boundary catches report themselves (ErrorBoundary).
+installGlobalErrorReporter();
 
 /** Tablet content caps per the spec: grids/dashboards stay wide (1040), reading/detail/list
  *  screens cap at 760 so content doesn't stretch across empty gutters. */
@@ -119,7 +126,7 @@ const contentWidth = (screen: string) => (WIDE_SCREENS.has(screen) ? 1040 : 760)
  * state can never follow the user to the next screen.
  */
 function ScreenBody({ screen, children }: { screen: string; children: React.ReactNode }) {
-  return <ErrorBoundary key={screen}>{children}</ErrorBoundary>;
+  return <ErrorBoundary key={screen} scope={screen}>{children}</ErrorBoundary>;
 }
 
 /** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet.

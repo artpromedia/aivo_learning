@@ -6,6 +6,7 @@ import type { Role } from "@mobile/shared";
 import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
+import { noteScreenContext } from "@mobile/crashReport";
 import {
   activeDestination,
   canGoBack as canGoBackOf,
@@ -202,6 +203,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const navRole: Role = authRole ?? "learner";
   const topLevel = React.useMemo(() => topLevelScreens(navRole), [navRole]);
+
+  // Keep the crash reporter's ambient context current so a global (non-render)
+  // error still says WHICH surface it fired on. Code-owned identifiers only —
+  // the screen id and the coarse role label, never a user id.
+  React.useEffect(() => {
+    noteScreenContext(screen, authRole);
+  }, [screen, authRole]);
 
   // ── AIVO Focus route interceptor (single slot; see AppState docs) ────────
   const routeInterceptor = React.useRef<((attempt: FocusNavAttempt) => boolean) | null>(null);

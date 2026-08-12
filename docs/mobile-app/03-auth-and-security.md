@@ -4,7 +4,13 @@
 
 `expo-secure-store` only — iOS Keychain / Android Keystore. There is **no**
 `AsyncStorage` in the app (verified by grep). Tokens never reach logs,
-analytics, URLs or crash breadcrumbs.
+analytics, URLs or crash breadcrumbs — including the first-party crash
+reports (`src/crashReport.ts`): those are sent WITHOUT auth headers, and the
+shared sanitizer redacts token-shaped blobs, emails and digit runs from
+error messages/stacks before anything leaves the device
+(client no-auth-header + on-device scrub: `crash-report.test.tsx`; the
+server-side re-scrub of hostile reports:
+`apps/web/src/server/__tests__/client-errors.test.ts`).
 
 ## Session lifecycle
 
