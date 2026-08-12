@@ -377,6 +377,10 @@ function RoleAccess({ role, setScreen }: { role: string; setScreen: (screen: str
       : role === "parent"
       ? [
           { title: t("billingPlanTitle"), sub: t("billingPlanSub"), screen: "billing", icon: "reports" },
+          // Parental controls (App Review 2.3.6): the Focus Center — device
+          // pairing consent, session release, per-device restriction levels —
+          // must be reachable from Settings as well as the More menu.
+          { title: t("focusCenterTitle"), sub: t("focusCenterSub"), screen: "parent-focus", icon: "lock" },
           { title: t("privacyCenterTitle"), sub: t("privacyCenterSub"), screen: "privacy", icon: "shield" },
           { title: t("recommendationsTitle"), sub: t("recommendationsSub"), screen: "notifications", icon: "messages" },
         ]
