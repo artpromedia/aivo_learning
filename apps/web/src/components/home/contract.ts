@@ -384,9 +384,13 @@ export function learnerHomeDensity(
  * An assignment "waiting" for the learner is one still workable. COMPLETED /
  * FAILED assignments must never count toward "n tasks waiting" banners or
  * drive a support rung (same set the Homework Helper treats as workable).
+ *
+ * Defensive on purpose: the rows come off the wire unvalidated (`(w) => w`
+ * adapters), and this runs inside home-screen RENDER — a row with a missing
+ * status must count as "not open", never throw and take the screen down.
  */
-export function isOpenHomework(status: string): boolean {
-  const s = status.toUpperCase();
+export function isOpenHomework(status: string | null | undefined): boolean {
+  const s = typeof status === "string" ? status.toUpperCase() : "";
   return s === "READY" || s === "IN_PROGRESS";
 }
 

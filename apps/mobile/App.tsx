@@ -108,6 +108,20 @@ const WIDE_SCREENS = new Set([
 ]);
 const contentWidth = (screen: string) => (WIDE_SCREENS.has(screen) ? 1040 : 760);
 
+/**
+ * Screen-scoped error containment. A render throw inside ONE screen used to
+ * propagate to the app-level boundary, replacing the ENTIRE shell — header,
+ * tabs and rail included — with the full-screen error card; with no chrome
+ * left, the only way out was blind retry (exactly the "error after login" App
+ * Review photographed on iPad). Scoping the boundary to the screen body keeps
+ * navigation alive, so one bad read/shape breaks one screen, not the app.
+ * Keyed by screen id: navigating away remounts the boundary, so the error
+ * state can never follow the user to the next screen.
+ */
+function ScreenBody({ screen, children }: { screen: string; children: React.ReactNode }) {
+  return <ErrorBoundary key={screen}>{children}</ErrorBoundary>;
+}
+
 /** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
  *  Background and chrome re-theme by age tier (Soft Meadow / Study Treehouse / Focus Studio). */
 function LearnerApp({ tablet }: { tablet: boolean }) {
@@ -145,7 +159,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
           <LearnerBackRow tint={theme.text} />
           <LearnerHeader tablet />
           <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
-            {body}
+            <ScreenBody screen={screen}>{body}</ScreenBody>
           </ScrollView>
         </View>
       </View>
@@ -159,7 +173,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
       <LearnerBackRow tint={theme.text} />
       <LearnerHeader />
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
-        {body}
+        <ScreenBody screen={screen}>{body}</ScreenBody>
       </ScrollView>
     </View>
   );
@@ -228,6 +242,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
   // re-validated server-side.
   if (pendingInviteToken) {
     return (
+      <ScreenBody screen="accept-invite">
       <AcceptInvite
         token={pendingInviteToken}
         onAccept={(inviteRole, learner) => {
@@ -241,19 +256,30 @@ function AdultApp({ tablet }: { tablet: boolean }) {
         }}
         onCancel={() => setPendingInviteToken(null)}
       />
+      </ScreenBody>
     );
   }
 
-  // Focused full-screen flows (own chrome, no dashboard header/tabs/scroll wrapper).
-  if (screen === "assessment") return <Assessment />;
+  // Focused full-screen flows (own chrome, no dashboard header/tabs/scroll
+  // wrapper). Each is wrapped in the screen-scoped boundary so a throw inside
+  // the flow recovers by remounting the flow, not by replacing the whole app.
+  if (screen === "assessment") {
+    return (
+      <ScreenBody screen={screen}>
+        <Assessment />
+      </ScreenBody>
+    );
+  }
   if (role === "parent" && screen === "onboarding") {
     return (
-      <Onboarding
-        onDone={() => setScreen("home")}
-        onCancel={() => setScreen("home")}
-        initialLearnerId={detail?.kind === "learner" ? detail.id : undefined}
-        initialName={detail?.kind === "learner" ? detail.title : undefined}
-      />
+      <ScreenBody screen={screen}>
+        <Onboarding
+          onDone={() => setScreen("home")}
+          onCancel={() => setScreen("home")}
+          initialLearnerId={detail?.kind === "learner" ? detail.id : undefined}
+          initialName={detail?.kind === "learner" ? detail.title : undefined}
+        />
+      </ScreenBody>
     );
   }
   const body =
@@ -356,7 +382,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
           <NavGuardDialog />
           {header}
           <ScrollView contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} showsVerticalScrollIndicator={false}>
-            {body}
+            <ScreenBody screen={screen}>{body}</ScreenBody>
           </ScrollView>
         </View>
       </View>
@@ -367,7 +393,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
       <NavGuardDialog />
       {header}
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} showsVerticalScrollIndicator={false}>
-        {body}
+        <ScreenBody screen={screen}>{body}</ScreenBody>
       </ScrollView>
       <BottomTabs role={role} onMore={() => setMenu(true)} />
       <NavSheet role={role} open={menu} onClose={() => setMenu(false)} />
