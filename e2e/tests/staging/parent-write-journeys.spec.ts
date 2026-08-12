@@ -154,6 +154,13 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
     }
     expect(s1.item, "the run must serve an item to answer").toBeTruthy();
     const before = s1.itemsAnswered ?? 0;
+    // In the supported-retest phase the answer is recorded in the SEPARATE
+    // retest ledger and itemsAnswered (independent θ-evidence volume) is
+    // frozen by design — the durable fixture run crosses into this phase
+    // once its independent ladder ends (deploy run 31580008423 failed here
+    // the first day that happened). The counter assertion below must match
+    // the phase the request itself already branches on.
+    const inRetest = s1.phase === "supported_retest";
 
     // The WRITE: answer the served item (any choice — scoring is server-side).
     const respond: APIResponse = await page.request.post(BFF(LEARNER_ID!, "respond"), {
@@ -170,7 +177,13 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
     });
     expect(respond.status(), await respond.text()).toBe(200);
     const r = (await respond.json()) as { itemsAnswered: number; done?: boolean };
-    expect(r.itemsAnswered).toBeGreaterThan(before);
+    if (inRetest) {
+      // Frozen by design (see above) — the durable-write proof for a retest
+      // answer is the resume branch below, not the independent counter.
+      expect(r.itemsAnswered).toBe(before);
+    } else {
+      expect(r.itemsAnswered).toBeGreaterThan(before);
+    }
     assertNoLeakage(r, "respond payload");
 
     // THE PERSISTENCE PROOF, branched on what the server said the write did:
