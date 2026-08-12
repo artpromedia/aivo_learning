@@ -1,0 +1,10 @@
+/** Pipeline stages in execution order — the run drawer's timeline. */
+export const SYNC_STAGES = ["check", "fetch", "parse", "normalize", "diff"] as const;
+export type SyncStage = (typeof SYNC_STAGES
+----
+/**
+ * Per-stage verdicts for the stage pill-bar. `did_not_run` is the honest
+ * state for everything past the failure — later stages are never implied
+ * successful (design principle 6).
+ */
+export f

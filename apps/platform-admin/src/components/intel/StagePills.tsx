@@ -1,6 +1,6 @@
 // Stage honesty (design principle 6): a sync run shows exactly which stage
 // failed; later stages render "did not run" — never implied success.
-import { SYNC_STAGES, stageVerdicts, type IntelSyncRun } from "@/lib/platform-api/intel";
+import { SYNC_STAGES, stageVerdicts, type IntelSyncRun } from "@/lib/platform-api/intel-shared";
 import { cn } from "@/lib/cn";
 
 const VERDICT_CLS = {

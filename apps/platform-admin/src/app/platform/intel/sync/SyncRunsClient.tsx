@@ -7,7 +7,7 @@ import { StagePills } from "@/components/intel/StagePills";
 import { GatedButton, IntelReceiptHost, useIntelReceipts } from "@/components/intel/IntelActions";
 import { bffMutate } from "@/lib/platform-api/client";
 import { requiresCaption, type IntelRole } from "@/lib/rbac/intel";
-import { stageVerdicts, type IntelSyncRun } from "@/lib/platform-api/intel";
+import { stageVerdicts, type IntelSyncRun } from "@/lib/platform-api/intel-shared";
 import { cn } from "@/lib/cn";
 
 const CHIPS = [
@@ -125,7 +125,7 @@ function SyncRunsInner({ initial, connectorNames, readState, reasonCode, intelRo
           <div className="px-5 py-10 text-center">
             {readState === "empty" ? (
               <p className="text-[13.5px] font-semibold text-slate-400">
-                No sync runs recorded yet — runs appear when a connector's schedule fires or an
+                No sync runs recorded yet — runs appear when a connector&apos;s schedule fires or an
                 operator queues one from Curriculum Sources.
               </p>
             ) : (

@@ -65,6 +65,24 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   // aggregates by contract), exactly the visibility it had while riding the
   // `settings` key — no role gained or lost access in the split.
   integrations: { super: "R", devops: "R", finance: "R", sales: "R", marketing: "R", security: "R", support: "R", engineering: "R", care: "R" },
+  // Intelligence Operations (design handoff). Coarse console access: super
+  // is the design's Platform Admin (manage everywhere); security carries the
+  // Legal/Compliance seat (manage on licences + alerts/audit, read
+  // elsewhere); devops/engineering are the read-only Auditor seat. The
+  // finer per-capability table (who may publish vs approve datasets vs throw
+  // the kill switch) lives in lib/rbac/intel.ts with its own test.
+  "intel-overview": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-sources": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-sync": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-review": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-coverage": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-licenses": { super: "M", devops: "R", security: "M", engineering: "R" },
+  "intel-datasets": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-campaigns": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-evals": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-deployments": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-policy": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "intel-alerts": { super: "M", devops: "R", security: "M", engineering: "R" },
 };
 
 describe("nine platform role families (doc 03)", () => {
