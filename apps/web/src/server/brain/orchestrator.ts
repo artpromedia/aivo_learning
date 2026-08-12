@@ -28,6 +28,7 @@ import { getSubjectContext, invokeSubjectTool } from "./subjectBrain";
 import { actionEfficacy, adjustedConfidence } from "./learningLoop";
 import { hasActiveConsent } from "../services/compliance/consent";
 import { getLearnerLanguageProfile } from "../services/family/language";
+import { resolveTutorGovernance } from "./agentGovernance";
 
 export interface TurnDecision {
   action: string;
@@ -128,41 +129,72 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   let utterance = canned;
   let genModel = "deterministic";
   let genSource: "model" | "deterministic" = "deterministic";
+  // Honest serving receipt (TAP-15): WHY this turn was served without a model.
+  // Overwritten below whenever the reason gets more specific, and unused when
+  // a model actually serves the utterance (→ "hosted_fallback" on the trace).
+  let servingReason =
+    input.degraded ? "degraded"
+    : step.action === "say" || learnerMessage ? "no_model_access"
+    : "planner_action";
+  let governanceNote: { mode: string; reason?: string; profileVersion?: string } | null = null;
   // A real learner question always warrants a model attempt (guardrails +
   // canned fallback still apply); otherwise only free-text `say` steps do.
   if (!input.degraded && (step.action === "say" || learnerMessage)) {
-    // Phase B routing: if this learner has a ready per-student adapter (and serving is configured),
-    // it serves the turn; otherwise Phase A — Claude with the cached per-learner profile prefix.
-    const adapter = await resolveAdapter(db, input.tenantId, input.learnerId).catch(() => null);
-    if (adapter || hasModelAccess()) {
-      const cachedContext = adapter ? undefined : (await getLearnerContext(db, input.tenantId, input.learnerId).catch(() => ({ cachedPrefix: "" }))).cachedPrefix;
-      const g = await generate({ system: personaSystem, prompt: situationPrompt, maxTokens: learnerMessage ? 160 : 80, fallback: canned, cachedContext, adapter: adapter ?? undefined, tenantId: input.tenantId, learnerId: input.learnerId });
-      utterance = g.text;
-      rung = g.grounded ? "deterministic" : "full";
-      genModel = g.model;
-      genSource = g.grounded ? "deterministic" : "model";
-      // Language safety net: if the model drifted out of the learner's language,
-      // deliver the in-language canned line instead of leaking English.
-      if (!g.grounded && isLanguageMismatch(utterance, locale)) {
-        utterance = canned;
-        rung = "deterministic";
-        genSource = "deterministic";
-      }
-      // Content-quality gate (gap C): model output must clear the deterministic bar (no PII,
-      // template/placeholder leak, empty/truncation) before it reaches a learner. On failure the
-      // gate publishes content.quality.failed and we serve the grounded canned line — never the bad text.
-      if (genSource === "model") {
-        const gate = await applyContentQualityGate(db, {
-          text: utterance,
-          ctx: { functioningLevel: level },
-          tenantId: input.tenantId,
-          learnerId: input.learnerId,
-          source: "tutor_turn",
-        });
-        if (!gate.passed) {
+    // ── TAP-15 compatibility posture ────────────────────────────────────────
+    // The embedded loop remains the DEFAULT chat engine, but before any model
+    // call it now honors the platform's per-tutor operator control: tutor-svc's
+    // availability verdict (pause/kill switch) reaches this legacy path too.
+    // On "tutor-killed"/"tutor-paused" no model is called — the localized
+    // canned floor (the same degradation-ladder floor used on gate failures)
+    // answers, with the honest reason stamped on the decision trace. On
+    // "embedded" (including probe outages — fail-open) behavior is unchanged.
+    // Full consolidation onto tutor-svc agent sessions stays tracked in
+    // docs/tutor-agent-program/GAP_LEDGER.md (TAP-15).
+    const governance = await resolveTutorGovernance(tutor.key);
+    if (governance.mode !== "embedded") {
+      servingReason = governance.mode === "tutor-killed" ? "tutor_kill_switch" : "tutor_paused";
+      governanceNote = {
+        mode: governance.mode,
+        ...(governance.reason ? { reason: governance.reason } : {}),
+        ...(governance.profileVersion ? { profileVersion: governance.profileVersion } : {}),
+      };
+    } else {
+      // Phase B routing: if this learner has a ready per-student adapter (and serving is configured),
+      // it serves the turn; otherwise Phase A — Claude with the cached per-learner profile prefix.
+      const adapter = await resolveAdapter(db, input.tenantId, input.learnerId).catch(() => null);
+      if (adapter || hasModelAccess()) {
+        const cachedContext = adapter ? undefined : (await getLearnerContext(db, input.tenantId, input.learnerId).catch(() => ({ cachedPrefix: "" }))).cachedPrefix;
+        const g = await generate({ system: personaSystem, prompt: situationPrompt, maxTokens: learnerMessage ? 160 : 80, fallback: canned, cachedContext, adapter: adapter ?? undefined, tenantId: input.tenantId, learnerId: input.learnerId });
+        utterance = g.text;
+        rung = g.grounded ? "deterministic" : "full";
+        genModel = g.model;
+        genSource = g.grounded ? "deterministic" : "model";
+        if (g.grounded) servingReason = "model_fallback"; // generate() fell through to its grounded tier
+        // Language safety net: if the model drifted out of the learner's language,
+        // deliver the in-language canned line instead of leaking English.
+        if (!g.grounded && isLanguageMismatch(utterance, locale)) {
           utterance = canned;
           rung = "deterministic";
           genSource = "deterministic";
+          servingReason = "language_mismatch";
+        }
+        // Content-quality gate (gap C): model output must clear the deterministic bar (no PII,
+        // template/placeholder leak, empty/truncation) before it reaches a learner. On failure the
+        // gate publishes content.quality.failed and we serve the grounded canned line — never the bad text.
+        if (genSource === "model") {
+          const gate = await applyContentQualityGate(db, {
+            text: utterance,
+            ctx: { functioningLevel: level },
+            tenantId: input.tenantId,
+            learnerId: input.learnerId,
+            source: "tutor_turn",
+          });
+          if (!gate.passed) {
+            utterance = canned;
+            rung = "deterministic";
+            genSource = "deterministic";
+            servingReason = "content_quality_gate";
+          }
         }
       }
     }
@@ -212,6 +244,19 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
   const confidence = adjustedConfidence(baseConfidence, eff);
   const effNote = eff.samples > 0 ? ` Loop: ${step.action} succeeded ${(eff.successRate * 100) | 0}% over ${eff.samples} prior uses${eff.recommendDemote ? " (under-performing → consider an alternative next time)" : ""}.` : "";
 
+  // Serving receipt (TAP-15 parity with tutor-svc's TurnServing): honest,
+  // ADDITIVE trace attribution of what actually served the DELIVERED
+  // utterance. "hosted_fallback" = a model served it (the id says which);
+  // "deterministic_fallback" = the canned/planner floor served it, with the
+  // machine reason (tutor_kill_switch, tutor_paused, degraded, planner_action,
+  // no_model_access, model_fallback, language_mismatch, content_quality_gate,
+  // guardrail_blocked). Existing consumers read only masteryBefore/After +
+  // blocked/toolsUsed from `outcome`, so these extra fields break nothing.
+  const serving =
+    genSource === "model" && !blocked
+      ? { servingMode: "hosted_fallback" as const, servingModel: genModel }
+      : { servingMode: "deterministic_fallback" as const, servingReason: blocked ? "guardrail_blocked" : servingReason };
+
   // Unified decision trace — the real engine output behind the decision-trace tab.
   const trace = await writeTrace(db, {
     tenantId: input.tenantId, learnerId: input.learnerId, subject: input.goal.subject,
@@ -220,7 +265,7 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
     profile: { stage: "Profile", kind: "profile", title: `Brain Clone: level ${level}, ${masteryLevel(before)} in ${input.goal.subject}`, detail: `Functioning level ${level}; current ${input.goal.subject} mastery ${(before * 100) | 0}%. Responding in ${LANGUAGE_NAMES[locale] ?? locale}. Subject brain: ${toolNote}` },
     rule: { stage: "Rule", kind: "rule", name: step.action, threshold: `scaffold=${step.scaffoldLevel}`, confidence, title: `${step.action} (confidence ${confidence})`, detail: `${step.rationale}${effNote}` },
     action: { stage: "Action", kind: "action", title: `${tutor.name} → ${step.action}`, detail: blocked ? "Utterance blocked by guardrails; safe remediation delivered." : utterance },
-    outcome: { status: "applied", masteryBefore: before, masteryAfter: after, blocked, toolsUsed },
+    outcome: { status: "applied", masteryBefore: before, masteryAfter: after, blocked, toolsUsed, ...serving, ...(governanceNote ? { governance: governanceNote } : {}) },
     confidence,
   });
 

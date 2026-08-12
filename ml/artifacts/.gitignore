@@ -1,0 +1,5 @@
+# Intermediate training checkpoints are recoverable from the run and large;
+# only FINAL artifacts (model.pt, tokenizer, receipts, scorecards, campaign
+# records) are committed — they are what the receipts content-address.
+*/pretrain/checkpoint-*.pt
+*/sft/checkpoint-*.pt

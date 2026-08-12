@@ -1,0 +1,7 @@
+{
+  "kind": "contamination",
+  "threshold": 0.5,
+  "eval_items": 0,
+  "hits": 0,
+  "status": "clean"
+}

@@ -307,7 +307,9 @@ async function deterministicDecision(
     profile: { stage: "Profile", kind: "profile", title: "Profile not consulted", detail: "Fixed-copy reply; the learner's message never reached a model." },
     rule: { stage: "Rule", kind: "rule", name: route.action, threshold: "deterministic pattern match", confidence: 1, title: `${route.action} (deterministic)`, detail: route.rationale },
     action: { stage: "Action", kind: "action", title: `${tutor.name} → ${route.action}`, detail: route.utterance },
-    outcome: { status: "applied", masteryBefore: mastery, masteryAfter: mastery, blocked: route.blocked, toolsUsed: [] },
+    // Serving receipt (TAP-15 parity): fixed-copy routes are deterministic
+    // turns — stamp the honest attribution the same way the orchestrator does.
+    outcome: { status: "applied", masteryBefore: mastery, masteryAfter: mastery, blocked: route.blocked, toolsUsed: [], servingMode: "deterministic_fallback", servingReason: route.action },
     confidence: 1,
   });
   return {

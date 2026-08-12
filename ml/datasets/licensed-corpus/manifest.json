@@ -1,0 +1,637 @@
+{
+  "description": "Licensed Track-B text corpus: US-public-domain works (Project Gutenberg, boilerplate stripped) and Simple English Wikipedia extracts (CC-BY-SA-4.0, legalcode sha256=28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5). Acquired 2026-08-12T22:12:45Z by ml/scripts/acquire_licensed_corpus.py.",
+  "name": "aivo-licensed-corpus",
+  "sources": [
+    {
+      "data_origin": "real",
+      "id": "gutenberg-11",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:49Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/11/pg11.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 158672,
+          "documents": 56,
+          "path": "shards/gutenberg-11.jsonl",
+          "sha256": "f52a957bf0c1a5a6f64d571440420f0b8d8005a98a37a578246866e6ecb6b254"
+        }
+      ],
+      "title": "Alice's Adventures in Wonderland (Project Gutenberg #11, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-12",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:50Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/12/pg12.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 180281,
+          "documents": 64,
+          "path": "shards/gutenberg-12.jsonl",
+          "sha256": "b0a785210fcd4162e0457fe128b43a082d46c60f57e2e646fac34dabad27791a"
+        }
+      ],
+      "title": "Through the Looking-Glass (Project Gutenberg #12, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-16",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:50Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/16/pg16.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 275141,
+          "documents": 97,
+          "path": "shards/gutenberg-16.jsonl",
+          "sha256": "27a1595a60da87371d876f3579854e27c32dc48e93be1c01492b3e60566a058b"
+        }
+      ],
+      "title": "Peter Pan (Project Gutenberg #16, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-21",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:51Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/21/pg21.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 253865,
+          "documents": 85,
+          "path": "shards/gutenberg-21.jsonl",
+          "sha256": "03521ba9ac5b5c732059df29b02f2df98992ada907f2136c94b6a5d78f39885d"
+        }
+      ],
+      "title": "Aesop's Fables (Project Gutenberg #21, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-55",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:52Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/55/pg55.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 223784,
+          "documents": 80,
+          "path": "shards/gutenberg-55.jsonl",
+          "sha256": "7161ba92fd0f222f3a49832907ec3d387d0beb7fda50b842118e8a08dc7d1c52"
+        }
+      ],
+      "title": "The Wonderful Wizard of Oz (Project Gutenberg #55, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-74",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:52Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/74/pg74.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 424429,
+          "documents": 145,
+          "path": "shards/gutenberg-74.jsonl",
+          "sha256": "55ed0311525e00d02b09f29a116d68f4238615b58183e0c92a79d82e7977b2b6"
+        }
+      ],
+      "title": "The Adventures of Tom Sawyer (Project Gutenberg #74, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-76",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:53Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/76/pg76.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 616797,
+          "documents": 209,
+          "path": "shards/gutenberg-76.jsonl",
+          "sha256": "b6f47b04049a47a474c18774120afd3897a56fca6656719f95b61648d5ee4507"
+        }
+      ],
+      "title": "Adventures of Huckleberry Finn (Project Gutenberg #76, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-98",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:54Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 807241,
+          "documents": 281,
+          "path": "shards/gutenberg-98.jsonl",
+          "sha256": "4fc2b082f1ff49a3372a22fa113cacab607f747e713f12880d260a14f329ac7d"
+        }
+      ],
+      "title": "A Tale of Two Cities (Project Gutenberg #98, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-120",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:54Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/120/pg120.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 386412,
+          "documents": 137,
+          "path": "shards/gutenberg-120.jsonl",
+          "sha256": "6cb547e25a2e512e82e1e02b72853780efe1ea1d0869076895ce07ced5e87eea"
+        }
+      ],
+      "title": "Treasure Island (Project Gutenberg #120, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-236",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:55Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/236/pg236.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 289082,
+          "documents": 101,
+          "path": "shards/gutenberg-236.jsonl",
+          "sha256": "163edc86e634cadac1c09bc0587a00d97664d975734703dc848636a7a9ad09eb"
+        }
+      ],
+      "title": "The Jungle Book (Project Gutenberg #236, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-289",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:56Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/289/pg289.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 345715,
+          "documents": 117,
+          "path": "shards/gutenberg-289.jsonl",
+          "sha256": "2d177da96b6e6940e5b098141c5b9990738af4f399cb2b020126f62b452ca3be"
+        }
+      ],
+      "title": "The Wind in the Willows (Project Gutenberg #289, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-1342",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:57Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 759818,
+          "documents": 255,
+          "path": "shards/gutenberg-1342.jsonl",
+          "sha256": "962e7687f225f4a79506115d343394f2c5dc84bee2d06872c060275520225da8"
+        }
+      ],
+      "title": "Pride and Prejudice (Project Gutenberg #1342, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-1661",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:57Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/1661/pg1661.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 603310,
+          "documents": 207,
+          "path": "shards/gutenberg-1661.jsonl",
+          "sha256": "40cc95370957e81a47e95185395f42d9ff07c5958c837a44c0ac5dbf5d35c8b4"
+        }
+      ],
+      "title": "The Adventures of Sherlock Holmes (Project Gutenberg #1661, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-2591",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:58Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/2591/pg2591.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 550563,
+          "documents": 174,
+          "path": "shards/gutenberg-2591.jsonl",
+          "sha256": "83fd524d7d3fb5f1d027169f432fdbd2d5ff59d5b1517a8a12612f4f66a07a34"
+        }
+      ],
+      "title": "Grimms' Fairy Tales (Project Gutenberg #2591, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-2781",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:59Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/2781/pg2781.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 168866,
+          "documents": 60,
+          "path": "shards/gutenberg-2781.jsonl",
+          "sha256": "0bbf2774098cc9d4e0bbf3184ca101ea3be9e7bf2302f8c9d75f27f8a687aa61"
+        }
+      ],
+      "title": "Just So Stories (Project Gutenberg #2781, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-113",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:48:59Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/113/pg113.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 465530,
+          "documents": 164,
+          "path": "shards/gutenberg-113.jsonl",
+          "sha256": "303c917b2e92e60b1f8c85c857be71d27dfcc7ba5f366e8b5409fe7d659abb45"
+        }
+      ],
+      "title": "The Secret Garden (Project Gutenberg #113, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-14474",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:49:00Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/14474/pg14474.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 230629,
+          "documents": 66,
+          "path": "shards/gutenberg-14474.jsonl",
+          "sha256": "ec36761a90bd03b6c5c4c5b9ef1ed1f9124be8befce7e16c35fbc898b504a7d8"
+        }
+      ],
+      "title": "The Chemical History of a Candle (Project Gutenberg #14474, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-205",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:49:01Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/205/pg205.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 654722,
+          "documents": 191,
+          "path": "shards/gutenberg-205.jsonl",
+          "sha256": "6481e846cf56419254ddabdc30ed4de36278c3e5a7bc95743dfe7d877e269756"
+        }
+      ],
+      "title": "Walden (Project Gutenberg #205, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-1228",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:49:02Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/1228/pg1228.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 967133,
+          "documents": 289,
+          "path": "shards/gutenberg-1228.jsonl",
+          "sha256": "1f5eb4d3ad00cbbef4d690989dbbcab79b653d32f7e70df28b760d0bd4adff96"
+        }
+      ],
+      "title": "On the Origin of Species (Project Gutenberg #1228, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-1",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:49:02Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/1/pg1.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 11106,
+          "documents": 4,
+          "path": "shards/gutenberg-1.jsonl",
+          "sha256": "918430cfad98c7b7fe9d96177f0123a815c1fba8c90138c08ee9f7f188214875"
+        }
+      ],
+      "title": "The Declaration of Independence (Project Gutenberg #1, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "gutenberg-5",
+      "license": "public-domain",
+      "license_ref": null,
+      "notes": "US public domain (copyright expired). Fetched by a prior run of this tool (shard mtime 2026-08-12T21:49:03Z); PG boilerplate removed at fetch time.",
+      "provenance": "https://www.gutenberg.org/cache/epub/5/pg5.txt",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 29288,
+          "documents": 11,
+          "path": "shards/gutenberg-5.jsonl",
+          "sha256": "4487c463528489aac2e6d82721492523e8de3119ba50aa713ae98529c471eb1d"
+        }
+      ],
+      "title": "The United States Constitution (Project Gutenberg #5, PG boilerplate stripped)"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-math",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; prior run, shard mtime 2026-08-12T21:49:11Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 83960,
+          "documents": 34,
+          "path": "shards/simple-wikipedia-math.jsonl",
+          "sha256": "8a31f02813b07788441230b725c2a7e97cae0cabc55c6296644debbabef59be9"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 math topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-science",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; prior run, shard mtime 2026-08-12T21:49:18Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 277820,
+          "documents": 67,
+          "path": "shards/simple-wikipedia-science.jsonl",
+          "sha256": "fe184d3a2c851a1c9d34e7c51dfd82c3b24a3dad334b7e1a0ec8fb399ed3394c"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 science topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-history",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; prior run, shard mtime 2026-08-12T21:49:23Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 73115,
+          "documents": 25,
+          "path": "shards/simple-wikipedia-history.jsonl",
+          "sha256": "7e9dd98493d05964040348ecff27b0d95e9670ea3c68a3c4cedac2ca9b799451"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 history topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-geography",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; prior run, shard mtime 2026-08-12T21:49:27Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 29859,
+          "documents": 9,
+          "path": "shards/simple-wikipedia-geography.jsonl",
+          "sha256": "4e17cc281134b54cc3bf5b4d5e749975534feec29869538b7ac3843a436116be"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 geography topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-coding",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T21:55:18Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 69625,
+          "documents": 28,
+          "path": "shards/simple-wikipedia-coding.jsonl",
+          "sha256": "2f8a70cc2d3c69a87c0e824d25e943386871c1211198360fc5836b918e3a4858"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 coding topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-speech",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T21:55:26Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 20108,
+          "documents": 9,
+          "path": "shards/simple-wikipedia-speech.jsonl",
+          "sha256": "839aed6a7e8bc80140523b46f26a2cb605f71c77ba07a798e25d1336573e45a9"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 speech topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-sel",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T21:57:55Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 12155,
+          "documents": 7,
+          "path": "shards/simple-wikipedia-sel.jsonl",
+          "sha256": "d888b3cb1d74170cd5739b0960b40a48c955b08abefe4d076e1cc1d25fad23f9"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 sel topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-music",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T22:01:30Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 59309,
+          "documents": 23,
+          "path": "shards/simple-wikipedia-music.jsonl",
+          "sha256": "a40fbda79a3ad3272263e285f741a2de32b36e121facd6e69688e54d7bc49f68"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 music topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-pe-health",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T22:05:04Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 36231,
+          "documents": 15,
+          "path": "shards/simple-wikipedia-pe-health.jsonl",
+          "sha256": "c8176fb454ded6ee6d17cee6d4f601a32edbac5991fb075c6b762d3b116e6951"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 pe_health topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-world-languages",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T22:05:12Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 22233,
+          "documents": 9,
+          "path": "shards/simple-wikipedia-world-languages.jsonl",
+          "sha256": "74ab47a4e12a09c86fc63e6c39c84f92f91c9267af00d307d1c2d9e8c4d75f12"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 world_languages topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-engineering",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T22:05:24Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 23067,
+          "documents": 12,
+          "path": "shards/simple-wikipedia-engineering.jsonl",
+          "sha256": "3143bf4a05c242e96534bc3063b015e39742a2efd61611148fcb37a8a385c4d0"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 engineering topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-life-skills",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T22:08:21Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 23329,
+          "documents": 11,
+          "path": "shards/simple-wikipedia-life-skills.jsonl",
+          "sha256": "cc907b21c1fc99a563dd1205053a429649f77a4648ee08306d6932b073f12044"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 life_skills topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-creative-arts",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T22:11:14Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 30087,
+          "documents": 14,
+          "path": "shards/simple-wikipedia-creative-arts.jsonl",
+          "sha256": "fd28c07e31c021f8928123c147d99359f1b1083c4b38d044d34e095a124341a7"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 creative_arts topic extracts"
+    },
+    {
+      "data_origin": "real",
+      "id": "simple-wikipedia-reading",
+      "license": "CC-BY-SA-4.0",
+      "license_ref": null,
+      "notes": "CC-BY-SA-4.0 (Wikipedia's license since June 2023). Attribution retained per document and in ATTRIBUTION.md. SHARE-ALIKE OBLIGATION: derivative *text distributions* must remain BY-SA; recorded here so release decisions see it.",
+      "provenance": "https://simple.wikipedia.org/ (per-article URLs on each document; fetched 2026-08-12T22:12:45Z)",
+      "revoked_at": null,
+      "shards": [
+        {
+          "bytes": 35002,
+          "documents": 16,
+          "path": "shards/simple-wikipedia-reading.jsonl",
+          "sha256": "6d6ff173d24d6d4d12a825c41596ba09bfcf8da1788596f332ee7376139b9454"
+        }
+      ],
+      "title": "Simple English Wikipedia \u2014 reading topic extracts"
+    }
+  ],
+  "version": "1.0.0"
+}
