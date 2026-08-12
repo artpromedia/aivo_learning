@@ -83,6 +83,25 @@ class TurnUsage(BaseModel):
     model: str = ""
 
 
+class TurnServing(BaseModel):
+    """Honest serving receipt for the model call behind a turn.
+
+    ``mode`` follows the frozen contract vocabulary
+    (@aivo/aivo-intelligence-contracts TUTOR_AGENT_SERVING_MODES):
+    ``aivo_self_hosted`` requires the artifact identity the gateway
+    attributed; a hosted-cascade answer is ``hosted_fallback``; a turn that
+    never reached a model is ``deterministic_fallback``. This service never
+    claims self-hosted without the gateway's own attribution.
+    """
+
+    mode: str = "deterministic_fallback"
+    model: str = ""
+    deployment_id: str | None = None
+    artifact_digest: str | None = None
+    serving_stage: str | None = None
+    prompt_version: str = ""
+
+
 class TurnResult(BaseModel):
     kind: str  # "action" | "tool_request" | "fallback"
     action: AgentAction | None = None
@@ -90,6 +109,7 @@ class TurnResult(BaseModel):
     rationale: str = ""
     fallback_reason: str | None = None
     usage: TurnUsage = Field(default_factory=TurnUsage)
+    serving: TurnServing = Field(default_factory=TurnServing)
 
 
 def _observation_digest(observation: dict) -> str:
@@ -200,6 +220,17 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
             + int(completion.get("completion_tokens") or 0),
             model=str(completion.get("model") or ""),
         )
+        # Honest serving receipt: self-hosted only on the gateway's own
+        # attribution (with artifact identity); everything else that reached
+        # a model is the hosted cascade.
+        serving = TurnServing(
+            mode="aivo_self_hosted" if completion.get("self_hosted") else "hosted_fallback",
+            model=str(completion.get("model") or ""),
+            deployment_id=(str(completion["deployment_id"]) if completion.get("deployment_id") else None),
+            artifact_digest=(str(completion["artifact_digest"]) if completion.get("artifact_digest") else None),
+            serving_stage=(str(completion["serving_stage"]) if completion.get("serving_stage") else None),
+            prompt_version=prompt_version("agent_turn"),
+        )
 
         try:
             parsed = parse_agent_reply(
@@ -226,6 +257,7 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                 tool_calls=parsed.tool_calls,
                 rationale=parsed.rationale,
                 usage=usage,
+                serving=serving,
             )
 
         assert parsed.action is not None
@@ -246,6 +278,7 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
             action=parsed.action,
             rationale=parsed.rationale,
             usage=usage,
+            serving=serving,
         )
 
     return _fallback(req, "validation_retries_exhausted", usage)

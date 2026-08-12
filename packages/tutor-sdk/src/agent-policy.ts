@@ -43,6 +43,21 @@ export const AGENT_TOOL_IDS = [
   "score_pronunciation", // speech-eval-svc
   "evaluate_science_answer", // science-solver-svc
   "break_down_task", // tutor-svc EF breakdown
+  // Domain tools (All-Tutors Agentic Program) — each executes against a
+  // deterministic in-process backend or a governed service, and each
+  // refuses honestly when its backend is unavailable. The contract twin
+  // is TUTOR_AGENT_TOOL_IDS in @aivo/aivo-intelligence-contracts; the
+  // lockstep test lives beside the tutor registry.
+  "analyze_writing", // sage → deterministic writing/structure analyzer
+  "inspect_historical_source", // chrono → curated source registry
+  "run_code", // pixel → isolated sandbox code runner
+  "select_regulation_activity", // harmony → reviewed SEL activity bank
+  "lookup_geography_fact", // atlas → verified geography fact registry
+  "analyze_rhythm_pattern", // cadence → deterministic rhythm analysis
+  "adapt_movement_activity", // vigor → DAPE/access-profile adaptation
+  "get_language_activity", // lingua → approved target-language activities
+  "run_engineering_calc", // forge → bounded units-aware calculator
+  "critique_artwork_composition", // muse → typed rubric-based critique
   // Write tools (Wave E S11) — bounded effects, never direct state edits:
   // file_evidence appends to the evidence ledger (mastery nudge clamped
   // to ±0.05); propose_recommendation creates a PENDING recommendation

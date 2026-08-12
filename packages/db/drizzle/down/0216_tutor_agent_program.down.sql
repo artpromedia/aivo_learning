@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS "tutor_agent_outcomes";
+DROP INDEX IF EXISTS "tutor_decision_traces_serving_idx";
+ALTER TABLE "tutor_decision_traces" DROP COLUMN IF EXISTS "correlation_id";
+ALTER TABLE "tutor_decision_traces" DROP COLUMN IF EXISTS "artifact_digest";
+ALTER TABLE "tutor_decision_traces" DROP COLUMN IF EXISTS "deployment_id";
+ALTER TABLE "tutor_decision_traces" DROP COLUMN IF EXISTS "fallback_reason";
+ALTER TABLE "tutor_decision_traces" DROP COLUMN IF EXISTS "serving_mode";
+ALTER TABLE "tutor_decision_traces" DROP COLUMN IF EXISTS "model_id";
+ALTER TABLE "tutor_decision_traces" DROP COLUMN IF EXISTS "prompt_version";
+ALTER TABLE "tutor_decision_traces" DROP COLUMN IF EXISTS "policy_version";
+ALTER TABLE "tutor_decision_traces" DROP COLUMN IF EXISTS "profile_version";
+DROP TABLE IF EXISTS "tutor_agent_controls";

@@ -19,11 +19,50 @@
  *     through as an error, never converted into scores.
  */
 import { breakDownTask } from "@aivo/executive-function";
+import { internalServiceHeaders } from "@aivo/security";
 import type { LessonObservation } from "./orchestrator.js";
+import { analyzeWriting, ANALYZE_WRITING_SCHEMA } from "./domain/writing-analysis.js";
+import {
+  inspectHistoricalSource,
+  INSPECT_HISTORICAL_SOURCE_SCHEMA,
+} from "./domain/historical-sources.js";
+import { runCode, RUN_CODE_SCHEMA } from "./domain/code-runner.js";
+import {
+  selectRegulationActivity,
+  SELECT_REGULATION_ACTIVITY_SCHEMA,
+} from "./domain/sel-activities.js";
+import {
+  lookupGeographyFact,
+  LOOKUP_GEOGRAPHY_FACT_SCHEMA,
+} from "./domain/geography-facts.js";
+import {
+  analyzeRhythmPattern,
+  ANALYZE_RHYTHM_PATTERN_SCHEMA,
+} from "./domain/rhythm-analysis.js";
+import {
+  adaptMovementActivity,
+  ADAPT_MOVEMENT_ACTIVITY_SCHEMA,
+} from "./domain/movement-adaptation.js";
+import {
+  getLanguageActivity,
+  GET_LANGUAGE_ACTIVITY_SCHEMA,
+} from "./domain/language-activities.js";
+import {
+  runEngineeringCalc,
+  RUN_ENGINEERING_CALC_SCHEMA,
+} from "./domain/engineering-calc.js";
+import {
+  critiqueArtworkComposition,
+  CRITIQUE_ARTWORK_COMPOSITION_SCHEMA,
+} from "./domain/artwork-critique.js";
 
 export interface DomainToolContext {
   learnerId: string;
   observation: LessonObservation;
+  /** Compact brain context (DAPE profile, grade band, language profile).
+   *  Access-profile-aware tools read facts from here and refuse honestly
+   *  when a required fact is absent — never fabricate one. */
+  brain?: Record<string, unknown>;
 }
 
 export interface DomainToolDeps {
@@ -114,11 +153,16 @@ async function postJson(
   url: string,
   body: Record<string, unknown>,
   deps: DomainToolDeps,
+  audience: string,
 ): Promise<Record<string, unknown>> {
   const doFetch = deps.fetchImpl ?? fetch;
+  // The backing routes are service-to-service surfaces guarded by
+  // requireServiceToken — the canonical internal header set is mandatory
+  // (an unauthenticated call 401s and the model would see every
+  // instrument as broken).
   const res = await doFetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: internalServiceHeaders({ serviceName: "tutor-svc", audience }),
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(deps.timeoutMs ?? DEFAULT_TIMEOUT_MS),
   });
@@ -149,6 +193,7 @@ async function readMathWork(
           : clip(ctx.observation.learnerResponse, 1_000),
     },
     deps,
+    "math-recognizer-svc",
   );
   return {
     recognized_expression: clip(out.recognizedExpression, 200) || undefined,
@@ -182,6 +227,7 @@ async function evaluateScienceAnswer(
       topic: typeof args.topic === "string" ? clip(args.topic, 100) : undefined,
     },
     deps,
+    "science-solver-svc",
   );
   return {
     reasoning_type: clip(out.reasoningType, 40),
@@ -227,8 +273,16 @@ async function scorePronunciation(
   );
 
   const doFetch = deps.fetchImpl ?? fetch;
+  // Same canonical internal identity as postJson, minus the JSON
+  // content-type: FormData must set its own multipart boundary.
+  const speechHeaders = internalServiceHeaders({
+    serviceName: "tutor-svc",
+    audience: "speech-eval-svc",
+  });
+  delete speechHeaders["content-type"];
   const res = await doFetch(`${urls(deps).speech}/api/speech-eval/evaluate`, {
     method: "POST",
+    headers: speechHeaders,
     body: form,
     signal: AbortSignal.timeout(deps.timeoutMs ?? DEFAULT_TIMEOUT_MS),
   });
@@ -292,7 +346,33 @@ export const DOMAIN_TOOL_NAMES = [
   "evaluate_science_answer",
   "score_pronunciation",
   "break_down_task",
+  // All-Tutors Agentic Program — executors in agent/domain/*.
+  "analyze_writing",
+  "inspect_historical_source",
+  "run_code",
+  "select_regulation_activity",
+  "lookup_geography_fact",
+  "analyze_rhythm_pattern",
+  "adapt_movement_activity",
+  "get_language_activity",
+  "run_engineering_calc",
+  "critique_artwork_composition",
 ] as const;
+
+// Advertise the All-Tutors domain tool schemas beside the Wave E ones so
+// the orchestrator's schema lookup covers the whole executable belt.
+Object.assign(DOMAIN_TOOL_SCHEMAS, {
+  analyze_writing: ANALYZE_WRITING_SCHEMA,
+  inspect_historical_source: INSPECT_HISTORICAL_SOURCE_SCHEMA,
+  run_code: RUN_CODE_SCHEMA,
+  select_regulation_activity: SELECT_REGULATION_ACTIVITY_SCHEMA,
+  lookup_geography_fact: LOOKUP_GEOGRAPHY_FACT_SCHEMA,
+  analyze_rhythm_pattern: ANALYZE_RHYTHM_PATTERN_SCHEMA,
+  adapt_movement_activity: ADAPT_MOVEMENT_ACTIVITY_SCHEMA,
+  get_language_activity: GET_LANGUAGE_ACTIVITY_SCHEMA,
+  run_engineering_calc: RUN_ENGINEERING_CALC_SCHEMA,
+  critique_artwork_composition: CRITIQUE_ARTWORK_COMPOSITION_SCHEMA,
+});
 
 /**
  * Execute one domain tool. Resolves to `{ error }` on every failure —
@@ -314,6 +394,26 @@ export async function executeDomainTool(
         return await scorePronunciation(args, ctx, deps);
       case "break_down_task":
         return breakDownTaskTool(args, ctx);
+      case "analyze_writing":
+        return analyzeWriting(args, ctx);
+      case "inspect_historical_source":
+        return inspectHistoricalSource(args, ctx);
+      case "run_code":
+        return await runCode(args, ctx);
+      case "select_regulation_activity":
+        return selectRegulationActivity(args, ctx);
+      case "lookup_geography_fact":
+        return lookupGeographyFact(args, ctx);
+      case "analyze_rhythm_pattern":
+        return analyzeRhythmPattern(args, ctx);
+      case "adapt_movement_activity":
+        return adaptMovementActivity(args, ctx);
+      case "get_language_activity":
+        return getLanguageActivity(args, ctx);
+      case "run_engineering_calc":
+        return runEngineeringCalc(args, ctx);
+      case "critique_artwork_composition":
+        return critiqueArtworkComposition(args, ctx);
       default:
         return { error: `unknown domain tool "${name}"` };
     }

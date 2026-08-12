@@ -9,6 +9,8 @@ import {
   real,
   date,
   pgEnum,
+  boolean,
+  numeric,
 } from "drizzle-orm/pg-core";
 import { learners } from "./learners.js";
 import { tenants } from "./tenants.js";
@@ -240,7 +242,65 @@ export const tutorDecisionTraces = pgTable("tutor_decision_traces", {
   decision: varchar("decision", { length: 120 }).notNull(),
   rung: varchar("rung", { length: 16 }).default("full").notNull(),
   latencyMs: integer("latency_ms").default(0).notNull(),
+  /** All-Tutors program: exact version/serving bindings (TutorAgentTurnEnvelope).
+   *  Nullable for pre-program rows; new writes always populate them. */
+  profileVersion: varchar("profile_version", { length: 32 }),
+  policyVersion: varchar("policy_version", { length: 64 }),
+  promptVersion: varchar("prompt_version", { length: 64 }),
+  modelId: varchar("model_id", { length: 128 }),
+  /** aivo_self_hosted | hosted_fallback | deterministic_fallback | unavailable. */
+  servingMode: varchar("serving_mode", { length: 32 }),
+  fallbackReason: varchar("fallback_reason", { length: 160 }),
+  deploymentId: varchar("deployment_id", { length: 128 }),
+  artifactDigest: varchar("artifact_digest", { length: 80 }),
+  correlationId: varchar("correlation_id", { length: 128 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * All-Tutors program: per-tutor operational controls. `paused` is the
+ * operator's resumable soft stop; `killSwitch` is the hard per-tutor
+ * withdrawal. Both are consulted on every agent-session open — the global
+ * agentic gate is not a substitute for per-tutor control. Absent row =
+ * not paused, not killed.
+ */
+export const tutorAgentControls = pgTable("tutor_agent_controls", {
+  tutorKey: varchar("tutor_key", { length: 32 }).primaryKey(),
+  paused: boolean("paused").default(false).notNull(),
+  killSwitch: boolean("kill_switch").default(false).notNull(),
+  reason: text("reason").default("").notNull(),
+  updatedBy: varchar("updated_by", { length: 128 }).default("").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * All-Tutors program: the tutor-agent outcome loop (TutorAgentOutcome
+ * contract). Measured results linked back to decision traces. Outcomes
+ * never trigger a weight update; they feed the offline dataset pipeline
+ * only after de-identification and governance approval.
+ */
+export const tutorAgentOutcomes = pgTable("tutor_agent_outcomes", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id").notNull(),
+  learnerId: uuid("learner_id").notNull(),
+  sessionId: uuid("session_id").notNull(),
+  traceId: uuid("trace_id"),
+  tutorKey: varchar("tutor_key", { length: 32 }).notNull(),
+  profileVersion: varchar("profile_version", { length: 32 }),
+  outcomeKind: varchar("outcome_kind", { length: 32 }).notNull(),
+  evidenceChannel: varchar("evidence_channel", { length: 16 })
+    .default("independent")
+    .notNull(),
+  evidenceIds: jsonb("evidence_ids").default([]).notNull(),
+  masteryMovement: jsonb("mastery_movement"),
+  goalProgressMovement: jsonb("goal_progress_movement"),
+  sessionCompleted: boolean("session_completed"),
+  fallbackReason: varchar("fallback_reason", { length: 160 }),
+  latencyMs: integer("latency_ms"),
+  costUsd: numeric("cost_usd", { precision: 10, scale: 6 }),
+  humanFlag: jsonb("human_flag"),
+  recommendationResolution: varchar("recommendation_resolution", { length: 16 }),
+  observedAt: timestamp("observed_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
 /**

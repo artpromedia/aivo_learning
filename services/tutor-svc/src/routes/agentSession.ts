@@ -37,6 +37,8 @@ import { executeDomainTool } from "../agent/tools.js";
 import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
 import { getTutorDefinition } from "../modes/registry.js";
+import { getTutorAgentProfile } from "../agent/profiles.js";
+import { resolveTutorAgentGate } from "../agent/tutor-controls.js";
 import { agenticGate } from "../agent/eval-gate.js";
 import {
   tutorAgenticModeFlagOn,
@@ -350,6 +352,16 @@ export function registerAgentSessionRoutes(
         decision: trace.decision,
         rung: trace.rung,
         latencyMs: trace.latencyMs,
+        // All-Tutors program: exact version/serving bindings (envelope).
+        profileVersion: trace.profileVersion ?? null,
+        policyVersion: trace.policyVersion ?? null,
+        promptVersion: trace.promptVersion ?? null,
+        modelId: trace.modelId ?? null,
+        servingMode: trace.servingMode ?? null,
+        fallbackReason: trace.fallbackReason ?? null,
+        deploymentId: trace.deploymentId ?? null,
+        artifactDigest: trace.artifactDigest ?? null,
+        correlationId: trace.correlationId ?? null,
       });
     },
   };
@@ -425,6 +437,19 @@ export function registerAgentSessionRoutes(
     if (!def) return reply.code(404).send({ error: `unknown tutor "${tutorKey}"` });
     if (!def.toolset || !def.actionPolicy) {
       return reply.code(409).send({ error: `tutor "${tutorKey}" has no agent policy` });
+    }
+
+    // All-Tutors program: PER-TUTOR gate layered after the global gates —
+    // active contract-valid profile + AGENT_ENABLED_TUTORS certification
+    // boundary + operator pause/kill switch. One tutor's withdrawal never
+    // touches the other thirteen.
+    const tutorGate = await resolveTutorAgentGate(tutorKey, db);
+    if (!tutorGate.available) {
+      return reply.code(403).send({
+        error: `agentic mode is not enabled for ${tutorKey}: ${tutorGate.reason}`,
+        code: "AGENTIC_DISABLED_FOR_TUTOR",
+        reasonCode: tutorGate.reasonCode,
+      });
     }
 
     // Ownership gate: the BFF previously enforced this upstream, but the
@@ -566,6 +591,7 @@ export function registerAgentSessionRoutes(
       tutorName: def.persona.name,
       negotiatedLevel: negotiated,
       rung: "full",
+      profileVersion: getTutorAgentProfile(tutorKey)?.profileVersion ?? null,
       ...(usage ? { usage } : {}),
     };
   });
@@ -588,6 +614,19 @@ export function registerAgentSessionRoutes(
       learnerId,
       observation,
       getDefinition: getTutorDefinition,
+      // Envelope bindings: which profile/policy/prompt versions decided
+      // this turn, persisted on every decision trace.
+      getProfileBindings: (tutorKey: string) => {
+        const profile = getTutorAgentProfile(tutorKey);
+        return profile
+          ? {
+              profileVersion: profile.profileVersion,
+              actionPolicyVersion: profile.actionPolicyVersion,
+              promptVersion: profile.promptVersion,
+            }
+          : undefined;
+      },
+      correlationId: String(request.id ?? ""),
     });
     if ("error" in result) {
       return reply.code(result.status).send({ error: result.error });

@@ -1,0 +1,25 @@
+{
+  "approval_decision": null,
+  "artifact_digest": null,
+  "counts": {
+    "approved_examples": 0,
+    "examples": 0,
+    "fallback_examples": 0,
+    "safety_examples": 0,
+    "supported_examples": 0,
+    "tool_call_examples": 0
+  },
+  "dataset_name": "harmony-agent",
+  "distributions": {},
+  "example_count": 0,
+  "human_review_state": "pending",
+  "notes": "HONEST DRAFT \u2014 zero examples. This manifest exists so the coverage gate, approval workflow, and campaign binding operate on a real object. It cannot be approved until: sources with verified training-use rights are registered, examples pass de-identification validation, all five reports (dedup/contamination/quality/pii/secrets) are clean, distributions are recorded, and an authorized human approves inclusion. See ml/src/aivo_ml/corpus/tutor_agent.py.",
+  "reports": {},
+  "source_ids": [],
+  "status": "draft",
+  "synthetic_provenance": "",
+  "token_count": 0,
+  "tutor_key": "harmony",
+  "tutor_profile_version": "1.0.0",
+  "version": 1
+}

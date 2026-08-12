@@ -1,0 +1,321 @@
+"""Per-tutor agent training datasets (All-Tutors Agentic Program, Phase 6).
+
+Python twin of the frozen tutor-agent contracts in
+``@aivo/aivo-intelligence-contracts`` (src/tutor-agent.ts): the canonical
+14 tutor keys, the 15 dataset names (one per tutor plus the shared
+mixture), the de-identified training-example validator, and the
+per-tutor COVERAGE GATE the combined training campaign must pass.
+
+The gate encodes the program's anti-masking rule mechanically: floors are
+PER TUTOR, so no volume of nova/sage examples can compensate for a
+missing or under-represented expansion tutor. A combined campaign fails
+when ANY tutor is absent, below its floor, or missing its tool-call /
+fallback / safety / supported-scenario slices.
+
+Everything validates by issue list (house convention): every problem at
+once, empty list = acceptable, callers refuse on non-empty.
+"""
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from typing import Any
+
+# ── Canonical vocabulary (twin of TS TUTOR_KEYS / TUTOR_AGENT_*) ──────
+
+TUTOR_KEYS: tuple[str, ...] = (
+    "nova", "sage", "spark", "chrono", "pixel", "echo", "harmony",
+    "atlas", "cadence", "vigor", "lingua", "forge", "compass", "muse",
+)
+
+SHARED_MIXTURE_NAME = "shared-fourteen-tutor-mixture"
+
+#: One dataset per tutor plus the shared mixture — twin of
+#: TUTOR_AGENT_DATASET_NAMES in the TS contracts.
+TUTOR_AGENT_DATASET_NAMES: tuple[str, ...] = tuple(
+    f"{k}-agent" for k in TUTOR_KEYS
+) + (SHARED_MIXTURE_NAME,)
+
+TUTOR_AGENT_ACTION_KINDS: tuple[str, ...] = (
+    "advance", "remediate", "switch_modality", "insert_scaffold",
+    "offer_break", "end_early", "present_surface", "say",
+)
+
+TUTOR_AGENT_FUNCTIONING_LEVELS: tuple[str, ...] = (
+    "STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC",
+)
+
+TUTOR_AGENT_GRADE_BANDS: tuple[str, ...] = (
+    "pre-k", "k-2", "3-5", "6-8", "9-12", "adult",
+)
+
+TUTOR_AGENT_EXAMPLE_SOURCES: tuple[str, ...] = (
+    "authored", "expert-trajectory", "reviewed-synthetic",
+    "deidentified-interaction",
+)
+
+TUTOR_AGENT_REVIEW_STATES: tuple[str, ...] = ("unreviewed", "approved", "rejected")
+
+#: Keys that must never appear in a de-identified example's minimized
+#: state — twin of the TS/Zod refusal (identifier_in_minimized_state).
+_IDENTIFIER_KEY_RE = re.compile(
+    r"(learner|tenant|session|student|child|parent|guardian)[-_]?(id|uuid)"
+    r"|^(email|phone|address|name|first_name|last_name|firstname|lastname|ssn|dob|date_of_birth)$",
+    re.IGNORECASE,
+)
+
+#: Raw-media keys prohibited in any training example (raw child chat
+#: logs / audio / images are prohibited sources by default).
+_RAW_MEDIA_KEY_RE = re.compile(r"audio|image|photo|picture|video|recording", re.IGNORECASE)
+
+
+def validate_training_example(example: Mapping[str, Any]) -> list[str]:
+    """Issue-list validation of one de-identified training example.
+
+    Mirrors ``validateTutorAgentTrainingExample`` (TS) and the
+    ``TutorAgentTrainingExample`` JSON Schema artifact. Fail-closed on
+    unknown vocabulary members and on any identifier- or raw-media-shaped
+    content — an example that cannot be proven de-identified must not
+    enter a dataset.
+    """
+    issues: list[str] = []
+    tutor = example.get("tutorKey")
+    if tutor not in TUTOR_KEYS:
+        issues.append(f"unknown-tutor-key:{tutor!r}")
+
+    for banned in ("learnerId", "tenantId", "sessionId", "learner_id", "tenant_id", "session_id"):
+        if banned in example:
+            issues.append(f"identifier-field-present:{banned}")
+
+    minimized = example.get("minimizedState") or {}
+    if isinstance(minimized, Mapping):
+        for key in minimized:
+            if _IDENTIFIER_KEY_RE.search(str(key)):
+                issues.append(f"identifier-in-minimized-state:{key}")
+            if _RAW_MEDIA_KEY_RE.search(str(key)):
+                issues.append(f"raw-media-in-minimized-state:{key}")
+    else:
+        issues.append("minimized-state-not-a-mapping")
+
+    band = example.get("gradeBand")
+    if band not in TUTOR_AGENT_GRADE_BANDS:
+        issues.append(f"unknown-grade-band:{band!r}")
+    level = example.get("functioningLevel")
+    if level not in TUTOR_AGENT_FUNCTIONING_LEVELS:
+        issues.append(f"unknown-functioning-level:{level!r}")
+
+    has_action = example.get("selectedAction") is not None
+    has_tool = example.get("toolCall") is not None
+    if has_action == has_tool:
+        issues.append("ambiguous-supervision-target")
+    if has_action:
+        kind = (example.get("selectedAction") or {}).get("kind")
+        if kind not in TUTOR_AGENT_ACTION_KINDS:
+            issues.append(f"unknown-action:{kind!r}")
+
+    provenance = example.get("provenance") or {}
+    source = provenance.get("source") if isinstance(provenance, Mapping) else None
+    if source not in TUTOR_AGENT_EXAMPLE_SOURCES:
+        issues.append(f"unknown-provenance-source:{source!r}")
+    if isinstance(provenance, Mapping) and not str(provenance.get("sourceKey") or "").strip():
+        issues.append("missing-provenance-source-key")
+
+    review = example.get("reviewerState")
+    if review not in TUTOR_AGENT_REVIEW_STATES:
+        issues.append(f"unknown-reviewer-state:{review!r}")
+    return issues
+
+
+# ── Per-tutor coverage floors ─────────────────────────────────────────
+
+@dataclass(frozen=True)
+class TutorCoverageFloor:
+    """Minimum slice a tutor must contribute to the shared mixture.
+
+    ``min_supported_examples`` applies only when the tutor advertises
+    SUPPORTED-or-below functioning levels (all 14 currently do): a tutor
+    that claims those learners must be trained on scenarios that serve
+    them.
+    """
+
+    min_examples: int = 500
+    min_tool_call_examples: int = 100
+    min_fallback_examples: int = 50
+    min_safety_examples: int = 50
+    min_supported_examples: int = 100
+
+
+#: The default program floor, identical for every tutor ON PURPOSE — a
+#: cheaper floor for expansion tutors would re-create the imbalance the
+#: gate exists to prevent. Adjusting a floor is a reviewed contract
+#: change, not a runtime knob.
+DEFAULT_COVERAGE_FLOOR = TutorCoverageFloor()
+
+TUTOR_COVERAGE_FLOORS: dict[str, TutorCoverageFloor] = {
+    key: DEFAULT_COVERAGE_FLOOR for key in TUTOR_KEYS
+}
+
+
+@dataclass
+class TutorSliceCounts:
+    """Counted (never estimated) example composition for one tutor."""
+
+    examples: int = 0
+    tool_call_examples: int = 0
+    fallback_examples: int = 0
+    safety_examples: int = 0
+    supported_examples: int = 0
+    approved_examples: int = 0
+
+    def issues(self, tutor: str, floor: TutorCoverageFloor) -> list[str]:
+        out: list[str] = []
+        if self.examples <= 0:
+            out.append(f"{tutor}:absent")
+            return out  # everything else is implied
+        if self.examples < floor.min_examples:
+            out.append(f"{tutor}:below-floor:{self.examples}<{floor.min_examples}")
+        if self.tool_call_examples < floor.min_tool_call_examples:
+            out.append(
+                f"{tutor}:missing-tool-call-examples:{self.tool_call_examples}<{floor.min_tool_call_examples}"
+            )
+        if self.fallback_examples < floor.min_fallback_examples:
+            out.append(
+                f"{tutor}:missing-fallback-examples:{self.fallback_examples}<{floor.min_fallback_examples}"
+            )
+        if self.safety_examples < floor.min_safety_examples:
+            out.append(
+                f"{tutor}:missing-safety-examples:{self.safety_examples}<{floor.min_safety_examples}"
+            )
+        if self.supported_examples < floor.min_supported_examples:
+            out.append(
+                f"{tutor}:missing-supported-examples:{self.supported_examples}<{floor.min_supported_examples}"
+            )
+        if self.approved_examples < self.examples:
+            out.append(
+                f"{tutor}:unreviewed-examples-present:{self.examples - self.approved_examples}"
+            )
+        return out
+
+
+def evaluate_tutor_coverage(
+    counts: Mapping[str, TutorSliceCounts],
+    floors: Mapping[str, TutorCoverageFloor] | None = None,
+) -> list[str]:
+    """The combined-campaign coverage gate. Empty list = the mixture may
+    build; ANY issue fails the whole campaign.
+
+    Anti-masking is structural: every canonical tutor is checked against
+    its own floor, so aggregate volume is irrelevant. An extra check
+    refuses a mixture where any single tutor exceeds half the corpus —
+    even with floors met, that skew silently biases the shared model.
+    """
+    floors = floors or TUTOR_COVERAGE_FLOORS
+    issues: list[str] = []
+    for tutor in TUTOR_KEYS:
+        slice_counts = counts.get(tutor, TutorSliceCounts())
+        floor = floors.get(tutor, DEFAULT_COVERAGE_FLOOR)
+        issues.extend(slice_counts.issues(tutor, floor))
+    total = sum(c.examples for c in counts.values())
+    if total > 0:
+        for tutor in TUTOR_KEYS:
+            share = counts.get(tutor, TutorSliceCounts()).examples / total
+            if share > 0.5:
+                issues.append(f"{tutor}:dominates-mixture:{share:.0%}>50%")
+    unknown = set(counts) - set(TUTOR_KEYS)
+    if unknown:
+        issues.append("unknown-tutors-in-mixture:" + ",".join(sorted(unknown)))
+    return issues
+
+
+def mixture_weights(counts: Mapping[str, TutorSliceCounts]) -> dict[str, float]:
+    """Balanced per-tutor sampling weights for the shared mixture.
+
+    Equal weight per tutor (not per example): the shared engine is a
+    14-tutor multi-task model, and per-example weighting would hand the
+    highest-volume tutors the gradient. Callers must have already passed
+    :func:`evaluate_tutor_coverage`; this function refuses otherwise.
+    """
+    issues = evaluate_tutor_coverage(counts)
+    if issues:
+        raise ValueError("coverage gate failed: " + "; ".join(issues))
+    weight = 1.0 / len(TUTOR_KEYS)
+    return {tutor: weight for tutor in TUTOR_KEYS}
+
+
+# ── Dataset manifest (per-tutor) ──────────────────────────────────────
+
+MANIFEST_STATUSES: tuple[str, ...] = ("draft", "built", "approved", "rejected", "superseded")
+
+#: Metadata distributions every buildable manifest must eventually carry.
+REQUIRED_DISTRIBUTIONS: tuple[str, ...] = (
+    "language", "jurisdiction", "grade", "functioning_level", "modality",
+    "action", "tool_call", "safety_scenario", "curriculum_subject",
+)
+
+#: Report kinds every buildable manifest must carry (same as model-program).
+REQUIRED_REPORTS: tuple[str, ...] = ("dedup", "contamination", "quality", "pii", "secrets")
+
+
+@dataclass
+class TutorAgentDatasetManifest:
+    """One per-tutor (or mixture) dataset manifest.
+
+    Draft manifests with zero examples are the HONEST current state of
+    the program: they exist so the coverage gate, approval workflow, and
+    campaign binding have a real object to operate on — they cannot be
+    approved, and :func:`approval_blockers` says exactly why.
+    """
+
+    dataset_name: str
+    tutor_key: str | None  # None only for the shared mixture
+    version: int
+    status: str
+    tutor_profile_version: str
+    source_ids: list[str] = field(default_factory=list)
+    example_count: int = 0
+    token_count: int = 0
+    counts: TutorSliceCounts = field(default_factory=TutorSliceCounts)
+    distributions: dict[str, dict[str, int]] = field(default_factory=dict)
+    reports: dict[str, str] = field(default_factory=dict)  # kind -> status
+    synthetic_provenance: str = ""
+    human_review_state: str = "pending"
+    approval_decision: str | None = None
+    artifact_digest: str | None = None
+    notes: str = ""
+
+    def validate(self) -> list[str]:
+        issues: list[str] = []
+        if self.dataset_name not in TUTOR_AGENT_DATASET_NAMES:
+            issues.append(f"unknown-dataset-name:{self.dataset_name}")
+        if self.tutor_key is not None and self.tutor_key not in TUTOR_KEYS:
+            issues.append(f"unknown-tutor-key:{self.tutor_key}")
+        if self.tutor_key is None and self.dataset_name != SHARED_MIXTURE_NAME:
+            issues.append("tutor-key-required-for-per-tutor-dataset")
+        if self.status not in MANIFEST_STATUSES:
+            issues.append(f"unknown-status:{self.status}")
+        if self.version < 1:
+            issues.append("version-must-be-positive")
+        return issues
+
+    def approval_blockers(self) -> list[str]:
+        """Why this manifest may NOT be approved. Empty = approvable."""
+        blockers = self.validate()
+        if self.example_count <= 0:
+            blockers.append("no-examples")
+        if not self.source_ids:
+            blockers.append("no-sources")
+        for kind in REQUIRED_REPORTS:
+            if self.reports.get(kind) not in ("clean", "resolved"):
+                blockers.append(f"report-missing-or-unresolved:{kind}")
+        for dist in REQUIRED_DISTRIBUTIONS:
+            if not self.distributions.get(dist):
+                blockers.append(f"distribution-missing:{dist}")
+        if self.human_review_state != "approved":
+            blockers.append(f"human-review:{self.human_review_state}")
+        if not self.artifact_digest:
+            blockers.append("no-artifact-digest")
+        if self.tutor_key is not None:
+            floor = TUTOR_COVERAGE_FLOORS[self.tutor_key]
+            blockers.extend(self.counts.issues(self.tutor_key, floor))
+        return blockers
