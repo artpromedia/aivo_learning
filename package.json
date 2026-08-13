@@ -13,6 +13,7 @@
     "typecheck": "turbo typecheck",
     "test": "turbo test",
     "db:verify:reversibility": "bash scripts/migrations/test-migration-reversibility.sh",
+    "e2e:iep-canonical": "bash e2e/iep-canonical/scripts/run.sh",
     "db:check:down": "node packages/db/scripts/generate-down-migrations.mjs --check",
     "coverage:gate": "bash scripts/ci/coverage-gate.sh",
     "ci:validate": "bash scripts/ci/validate-workflows.sh",
