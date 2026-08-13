@@ -21,7 +21,11 @@ import { requireStaffOnLearner } from "../lib/authz.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { validateTransition } from "../domain/lifecycle.js";
-import { ensureFederalBaselinePackSeeded } from "../lib/compliance-pack-seed.js";
+import {
+  ensureExampleStateOverlaySeeded,
+  ensureFederalBaselinePackSeeded,
+  exampleStateOverlaySeedAllowed,
+} from "../lib/compliance-pack-seed.js";
 import {
   createIepPlanSchema,
   getIepPlanSchema,
@@ -119,6 +123,18 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
       await ensureFederalBaselinePackSeeded(db, learner.tenantId, claims.sub).catch((err) => {
         req.log.error({ err: String(err), tenantId: learner.tenantId }, "[iep-svc] federal-baseline pack seed failed");
       });
+
+      // The FICTIONAL US-ZZ overlay pack (conformance-testing proof of the
+      // overlay resolver, domain/compliance/packs/example-state-overlay.ts)
+      // is seeded ALONGSIDE the federal baseline in non-production only —
+      // `exampleStateOverlaySeedAllowed()` guards it exactly like other
+      // dev-only seed paths (reports-svc `seedDataAllowed()`), so a
+      // production deploy never even attempts the insert.
+      if (exampleStateOverlaySeedAllowed()) {
+        await ensureExampleStateOverlaySeeded(db, learner.tenantId, claims.sub).catch((err) => {
+          req.log.error({ err: String(err), tenantId: learner.tenantId }, "[iep-svc] example US-ZZ overlay pack seed failed");
+        });
+      }
       return reply.status(201).send(plan);
     },
   );

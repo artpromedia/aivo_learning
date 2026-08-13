@@ -76,6 +76,27 @@ export const iepHealthSchema = {
   response: { 200: healthResponse },
 } as const;
 
+// Two path aliases for the SAME liveness handler. Every OpenAPI operationId
+// must be unique across the whole document (a repeated id is otherwise a
+// valid Fastify route registration but breaks any generated client that
+// keys operations by id — openapi-typescript emits one `operations` map
+// keyed on operationId, so three routes sharing "iepHealth" collided as a
+// duplicate TS identifier the moment packages/api-client started compiling
+// the generated output). Same response shape, distinct id per path.
+export const iepHealthRootSchema = {
+  tags: ["Health"],
+  operationId: "iepHealthRoot",
+  summary: "Liveness probe (bare /health alias)",
+  response: { 200: healthResponse },
+} as const;
+
+export const iepHealthZSchema = {
+  tags: ["Health"],
+  operationId: "iepHealthZ",
+  summary: "Liveness probe (/healthz alias)",
+  response: { 200: healthResponse },
+} as const;
+
 export const iepReadinessSchema = {
   tags: ["Health"],
   operationId: "iepReadiness",
@@ -1970,4 +1991,121 @@ export const listIepLearnerServiceDeliveriesSchema = {
     properties: { servicePrescriptionId: uuidString },
   },
   response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+/* ------------------------------ IDEA events ----------------------------- */
+
+const ideaEventTypeEnum = {
+  type: "string",
+  enum: [
+    "referral",
+    "initial_evaluation_request",
+    "pwn_issued",
+    "consent_requested",
+    "consent_received",
+    "consent_declined",
+    "consent_revoked",
+    "evaluation_completed",
+    "eligibility_meeting",
+    "eligibility_decision_recorded",
+    "initial_iep_meeting",
+    "initial_services_consent",
+    "iep_activated",
+    "annual_review",
+    "reevaluation",
+    "amendment",
+    "transfer_in",
+    "transfer_out",
+    "parent_request",
+    "dispute",
+    "discipline_event",
+    "manifestation_determination",
+    "age_of_majority_notice",
+    "esy_decision",
+    "exit",
+  ],
+} as const;
+
+export const createIepIdeaEventSchema = {
+  tags: ["IdeaEvents"],
+  operationId: "createIepIdeaEvent",
+  summary: "Staff-authorized human entry of one discrete IDEA process event (IdeaEvent contract)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  body: {
+    type: "object",
+    required: ["eventType", "occurredAt"],
+    additionalProperties: false,
+    properties: {
+      eventType: ideaEventTypeEnum,
+      occurredAt: isoDateTime,
+      note: { type: "string" },
+      planId: uuidString,
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse },
+} as const;
+
+export const listIepLearnerIdeaEventsSchema = {
+  tags: ["IdeaEvents"],
+  operationId: "listIepLearnerIdeaEvents",
+  summary: "List a learner's discrete IDEA process events, newest first",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getIepLearnerTimelineSchema = {
+  tags: ["IdeaEvents"],
+  operationId: "getIepLearnerTimeline",
+  summary: "Evaluate the active compliance pack's timeline rules over a learner's IDEA event log — open + satisfied deadlines with day counts",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  querystring: { type: "object", additionalProperties: true, properties: { asOf: isoDateTime } },
+  response: {
+    200: {
+      type: "object",
+      required: ["learnerId", "asOf", "open", "satisfied"],
+      additionalProperties: true,
+      properties: { learnerId: uuidString, asOf: isoDateTime, open: passthroughArray, satisfied: passthroughArray },
+    },
+    403: errorResponse,
+  },
+} as const;
+
+/* ------------------------ Read models — wave 2 additions ----------------- */
+
+export const getIepEvidenceReadinessSchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepEvidenceReadiness",
+  summary: "Per-goal + per-requirement evidence status for a learner's active version — observation counts, freshness, exclusions, unlinked-evidence backlog, evidence-snapshot metadata. Counts are nullable with a stated reason; never invented.",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getIepSchoolQueuesSchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepSchoolSpedQueues",
+  summary: "SPED_LEAD/SCHOOL_ADMIN school workspace queues — one row per queue key, count nullable with unavailableReason when not computable from this service's schema",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["schoolId"], additionalProperties: true, properties: { schoolId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getIepCaseloadActionsSchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepStaffCaseloadActions",
+  summary: "Case-manager next-action list: open timeline deadlines, pending consents, missing signatures, and open recommendation decisions across the caller's caseload",
+  security: [{ bearerAuth: [] }],
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getIepRecommendationPipelineSchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepDistrictRecommendationPipeline",
+  summary: "District recommendation-pipeline aggregate: counts by state/materiality with decision-latency percentiles; small cohorts suppressed like the district summary",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["districtId"], additionalProperties: true, properties: { districtId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse },
 } as const;

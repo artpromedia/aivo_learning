@@ -128,7 +128,17 @@ export type IepAuditEventType =
   // Wave 1 completion — first service prescription on a draft version
   | "IEP_SERVICE_PRESCRIPTION_CREATED"
   // Wave 1 completion — service delivery / session logging
-  | "IEP_SERVICE_DELIVERY_LOGGED";
+  | "IEP_SERVICE_DELIVERY_LOGGED"
+  // IDEA-event routes + timeline read model
+  | "IEP_IDEA_EVENT_RECORDED"
+  | "IEP_IDEA_EVENTS_READ"
+  | "IEP_TIMELINE_READ"
+  // Screen read models (evidence-readiness, school queues, caseload actions,
+  // district recommendation pipeline)
+  | "IEP_EVIDENCE_READINESS_READ"
+  | "IEP_SCHOOL_QUEUES_READ"
+  | "IEP_CASELOAD_ACTIONS_READ"
+  | "IEP_RECOMMENDATION_PIPELINE_READ";
 
 export interface EmitIepAuditInput {
   db: unknown;

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { Database } from "@aivo/db";
 import { spedOutboxBacklog } from "../lib/outbox.js";
-import { iepHealthSchema, iepReadinessSchema } from "./schemas.js";
+import { iepHealthRootSchema, iepHealthSchema, iepHealthZSchema, iepReadinessSchema } from "./schemas.js";
 
 /** Backlog age past which readiness starts warning (still 200, degraded). */
 const BACKLOG_WARN_SECONDS = 15 * 60;
@@ -15,9 +15,9 @@ export function registerHealthRoutes(app: FastifyInstance, db: Database): void {
     timestamp: new Date().toISOString(),
   });
 
-  app.get("/health", { schema: iepHealthSchema }, liveness);
+  app.get("/health", { schema: iepHealthRootSchema }, liveness);
   app.get("/api/iep/health", { schema: iepHealthSchema }, liveness);
-  app.get("/healthz", { schema: iepHealthSchema }, liveness);
+  app.get("/healthz", { schema: iepHealthZSchema }, liveness);
 
   app.get("/readyz", { schema: iepReadinessSchema }, async (_req, reply) => {
     try {

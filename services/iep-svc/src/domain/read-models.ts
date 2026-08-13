@@ -38,3 +38,24 @@ export function suppressSmallCohort(n: number): CohortCount {
   if (n > 0 && n < 10) return { count: null, unavailableReason: "suppressed_small_cohort" };
   return { count: n };
 }
+
+/**
+ * Nominal calendar-day length of a measurement plan's cadence period — used
+ * ONLY to judge observation freshness for the evidence-readiness read model
+ * (a rough "is data going stale" signal, never a substitute for the
+ * measurement plan's own decision rule).
+ */
+export function cadencePeriodDays(period: "daily" | "weekly" | "biweekly" | "monthly" | "quarterly"): number {
+  switch (period) {
+    case "daily":
+      return 1;
+    case "weekly":
+      return 7;
+    case "biweekly":
+      return 14;
+    case "monthly":
+      return 30;
+    case "quarterly":
+      return 90;
+  }
+}

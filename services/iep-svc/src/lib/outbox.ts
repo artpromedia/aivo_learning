@@ -33,7 +33,10 @@ const SOURCE = "iep-svc";
  * a cross-package release. Follows the same `iep.<noun>.<verb>` shape the
  * catalog already uses.
  */
-export type IepLocalEventName = "iep.team_membership.created" | "iep.team_membership.revoked";
+export type IepLocalEventName =
+  | "iep.team_membership.created"
+  | "iep.team_membership.revoked"
+  | "iep.idea_event.recorded";
 
 export interface EnqueueOutboxInput {
   eventType: EventName | IepLocalEventName;
