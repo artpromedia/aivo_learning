@@ -1292,7 +1292,7 @@
         "loadingTitle": "{tutor} prépare ta leçon…",
         "loadingSub": "Préparation d’étapes juste pour toi",
         "missingBrainTitle": "J’apprends encore à te connaître !",
-        "missingBrainSub": "Demande à un adulte de finir ta configuration pour que je choisisse des leçons juste pour toi.",
+        "missingBrainSub": "Un adulte termine ta configuration d'apprentissage. Demande-lui de regarder son appli AIVO.",
         "missingBrainCta": "Prévenir mon adulte",
         "missingBrainCta2": "Retour à mes tuteurs",
         "baselineTitle": "D’abord, une aventure d’échauffement !",
@@ -3950,7 +3950,7 @@
       "privacy": {
         "title": "Sécurité et confidentialité",
         "iosCounts": "Sur iPhone et iPad, les apps que vous choisissez de protéger restent privées sur l'appareil — AIVO ne voit que des nombres comme « 6 apps, 2 catégories protégées », jamais des noms.",
-        "neverBlocked": "L'aide d'urgence, les pauses, la lecture à voix haute, la CAA et le balayage par contacteur ne sont jamais bloqués par Focus — et les activer ne nécessite jamais un adulte.",
+        "neverBlocked": "L'aide d'urgence, les pauses, la lecture à voix haute, la CAA (AAC) et le balayage par contacteur ne sont jamais bloqués par Focus — et les activer ne nécessite jamais un adulte.",
         "identityRelease": "Les sessions sont déverrouillées avec la connexion de l'adulte lui-même ou un code de récupération à usage unique — il n'existe pas de code maître partagé.",
         "honestTiers": "Chaque étiquette de protection reflète une capacité réelle et testée de l'appareil. « Appareil verrouillé » n'apparaît que lorsque l'appareil lui-même a vérifié le verrouillage.",
         "noContentChange": "Focus ne change jamais les tuteurs, les matières, les minutes d'apprentissage ni quoi que ce soit d'autre du plan d'apprentissage."
@@ -6274,7 +6274,7 @@
     },
     "focus": {
       "meta": {
-        "title": "AIVO Focus — L’apprentissage AIVO sans distractions",
+        "title": "AIVO Focus — AIVO Learning sans distractions",
         "description": "AIVO Focus est une option par apprenant qui garde les leçons, devoirs et quiz AIVO au premier plan sur les appareils de votre enfant. Une protection honnête selon l’appareil — fonctionne avec Free, Pro et Premium, et l’AIVO Pad l’inclut.",
         "keywords": "AIVO Focus, mode concentration, apprentissage sans distractions, option concentration, épinglage d’écran, Temps d’écran, AIVO Pad"
       },
@@ -9400,7 +9400,7 @@
           "iosShieldsRequired": "Exiger les boucliers Temps d'écran iOS",
           "minAppVersion": "Version minimale de l'app",
           "minAivoosVersion": "Version minimale d'AivoOS",
-          "a11yNote": "Les autorisations d'accessibilité sont uniquement additives : aucune modification de règle ne peut retirer les supports d'urgence, de pause, de CAA ou de balayage par contacteur."
+          "a11yNote": "Les autorisations d'accessibilité sont uniquement additives : aucune modification de règle ne peut retirer les supports d'urgence, de pause, de CAA (AAC) ou de balayage par contacteur."
         },
         "sessionType": {
           "tutor_lesson": "Leçon avec tuteur",

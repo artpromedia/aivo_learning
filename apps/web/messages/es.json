@@ -1292,7 +1292,7 @@
         "loadingTitle": "{tutor} está preparando tu lección…",
         "loadingSub": "Preparando pasos a tu medida",
         "missingBrainTitle": "¡Todavía estoy aprendiendo sobre ti!",
-        "missingBrainSub": "Pide a un adulto que termine tu configuración para que pueda elegir lecciones a tu medida.",
+        "missingBrainSub": "Un adulto está terminando tu configuración de aprendizaje. Pídele que revise su app de AIVO.",
         "missingBrainCta": "Avisar a mi adulto",
         "missingBrainCta2": "Volver a mis tutores",
         "baselineTitle": "¡Primero, una aventura de calentamiento!",
@@ -3950,7 +3950,7 @@
       "privacy": {
         "title": "Seguridad y privacidad",
         "iosCounts": "En iPhone y iPad, las apps que eliges proteger permanecen privadas en el dispositivo — AIVO solo ve números como «6 apps, 2 categorías protegidas», nunca nombres.",
-        "neverBlocked": "La ayuda de emergencia, los descansos, la lectura en voz alta, la CAA y el barrido con interruptores nunca son bloqueados por Focus — y activarlos nunca necesita a un adulto.",
+        "neverBlocked": "La ayuda de emergencia, los descansos, la lectura en voz alta, la CAA (AAC) y el barrido con interruptores nunca son bloqueados por Focus — y activarlos nunca necesita a un adulto.",
         "identityRelease": "Las sesiones se liberan con el inicio de sesión del propio adulto o con un código de recuperación de un solo uso — no hay un código maestro compartido.",
         "honestTiers": "Cada etiqueta de protección refleja una capacidad real y probada del dispositivo. «Dispositivo bloqueado» solo aparece cuando el propio dispositivo verificó el bloqueo.",
         "noContentChange": "Focus nunca cambia tutores, materias, minutos de aprendizaje ni nada más del plan de aprendizaje."
@@ -6274,7 +6274,7 @@
     },
     "focus": {
       "meta": {
-        "title": "AIVO Focus — Aprendizaje AIVO sin distracciones",
+        "title": "AIVO Focus — AIVO Learning sin distracciones",
         "description": "AIVO Focus es un complemento opcional por estudiante que mantiene las lecciones, tareas y cuestionarios de AIVO en primer plano en los dispositivos de tu hijo. Protección honesta según el dispositivo — funciona con Free, Pro y Premium, y el AIVO Pad lo incluye.",
         "keywords": "AIVO Focus, modo enfoque, aprendizaje sin distracciones, complemento de concentración, anclaje de pantalla, Tiempo en pantalla, AIVO Pad"
       },
@@ -9400,7 +9400,7 @@
           "iosShieldsRequired": "Exigir escudos de Tiempo de uso en iOS",
           "minAppVersion": "Versión mínima de la app",
           "minAivoosVersion": "Versión mínima de AivoOS",
-          "a11yNote": "Las asignaciones de accesibilidad son solo aditivas: ninguna edición de la política puede quitar los apoyos de emergencia, descanso, CAA o barrido con interruptores."
+          "a11yNote": "Las asignaciones de accesibilidad son solo aditivas: ninguna edición de la política puede quitar los apoyos de emergencia, descanso, CAA (AAC) o barrido con interruptores."
         },
         "sessionType": {
           "tutor_lesson": "Lección con tutor",

@@ -1292,7 +1292,7 @@
         "loadingTitle": "{tutor}이(가) 레슨을 준비하고 있어요…",
         "loadingSub": "너에게 딱 맞는 걸음을 만들고 있어요",
         "missingBrainTitle": "아직 너를 알아가는 중이에요!",
-        "missingBrainSub": "딱 맞는 레슨을 고를 수 있게 어른에게 설정을 끝내 달라고 해 보세요.",
+        "missingBrainSub": "어른이 학습 설정을 마무리하고 있어요. AIVO 앱을 확인해 달라고 부탁해 보세요.",
         "missingBrainCta": "어른에게 알리기",
         "missingBrainCta2": "내 튜터에게 돌아가기",
         "baselineTitle": "먼저 준비 운동 모험을 떠나요!",
@@ -6274,7 +6274,7 @@
     },
     "focus": {
       "meta": {
-        "title": "AIVO Focus — 방해 없는 AIVO 학습",
+        "title": "AIVO Focus — 방해 없는 AIVO Learning",
         "description": "AIVO Focus는 학습자별 선택형 부가 서비스로, 자녀의 기기에서 AIVO 수업·숙제·퀴즈를 항상 화면 앞에 유지합니다. 기기별로 정직한 보호 — Free, Pro, Premium과 함께 쓰이며 AIVO Pad에는 기본 포함됩니다.",
         "keywords": "AIVO Focus, 포커스 모드, 방해 없는 학습, 집중 부가 서비스, 화면 고정, 스크린 타임, AIVO Pad"
       },

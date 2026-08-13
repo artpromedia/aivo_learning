@@ -1292,7 +1292,7 @@
         "loadingTitle": "{tutor}がレッスンを準備しているよ…",
         "loadingSub": "きみにぴったりのステップをつくっているよ",
         "missingBrainTitle": "まだきみのことをおぼえているところだよ！",
-        "missingBrainSub": "ぴったりのレッスンをえらべるように、おとなのひとにセットアップを終わらせてもらってね。",
+        "missingBrainSub": "おとなのひとがきみの学習セットアップを仕上げています。AIVO アプリを見てもらってね。",
         "missingBrainCta": "おとなのひとに知らせる",
         "missingBrainCta2": "チューターにもどる",
         "baselineTitle": "まずはウォームアップのぼうけん！",
@@ -6274,7 +6274,7 @@
     },
     "focus": {
       "meta": {
-        "title": "AIVO Focus——気が散らない AIVO 学習",
+        "title": "AIVO Focus——気が散らない AIVO Learning",
         "description": "AIVO Focus は学習者ごとのオプションのアドオンです。お子さまのデバイスで AIVO のレッスン・宿題・クイズを常に前面に保ちます。デバイスごとに正直な保護——Free・Pro・Premium で利用でき、AIVO Pad には標準搭載。",
         "keywords": "AIVO Focus, フォーカスモード, 集中学習, アドオン, 画面の固定, スクリーンタイム, AIVO Pad"
       },

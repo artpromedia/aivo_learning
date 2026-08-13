@@ -1292,7 +1292,7 @@
         "loadingTitle": "{tutor}正在为你准备课程……",
         "loadingSub": "正在为你安排刚刚好的步骤",
         "missingBrainTitle": "我还在认识你哦！",
-        "missingBrainSub": "请大人帮你完成设置，我就能挑出最适合你的课程。",
+        "missingBrainSub": "大人正在完成你的学习设置。请他们查看 AIVO 应用。",
         "missingBrainCta": "告诉我的大人",
         "missingBrainCta2": "回到我的辅导老师",
         "baselineTitle": "先来一场热身冒险！",
@@ -6274,7 +6274,7 @@
     },
     "focus": {
       "meta": {
-        "title": "AIVO Focus——专注无干扰的 AIVO 学习",
+        "title": "AIVO Focus——专注无干扰的 AIVO Learning",
         "description": "AIVO Focus 是按学习者订阅的可选加购，让 AIVO 的课程、作业和测验始终保持在孩子设备的最前面。按设备如实说明的保护——适用于 Free、Pro 和 Premium，AIVO Pad 已内置。",
         "keywords": "AIVO Focus, 专注模式, 无干扰学习, 专注加购, 屏幕固定, 屏幕使用时间, AIVO Pad"
       },

@@ -1292,7 +1292,7 @@
         "loadingTitle": "{tutor} bereitet deine Lektion vor…",
         "loadingSub": "Wir stellen genau richtige Schritte für dich zusammen",
         "missingBrainTitle": "Ich lerne dich noch kennen!",
-        "missingBrainSub": "Bitte einen Erwachsenen, deine Einrichtung fertig zu machen, damit ich genau richtige Lektionen auswählen kann.",
+        "missingBrainSub": "Ein Erwachsener schließt gerade deine Lern-Einrichtung ab. Bitte ihn, in seiner AIVO-App nachzusehen.",
         "missingBrainCta": "Meinem Erwachsenen Bescheid geben",
         "missingBrainCta2": "Zurück zu meinen Tutoren",
         "baselineTitle": "Zuerst ein Aufwärm-Abenteuer!",
@@ -3950,7 +3950,7 @@
       "privacy": {
         "title": "Sicherheit & Datenschutz",
         "iosCounts": "Auf iPhone und iPad bleiben die von Ihnen abgeschirmten Apps privat auf dem Gerät — AIVO sieht nur Zahlen wie „6 Apps, 2 Kategorien abgeschirmt“, nie Namen.",
-        "neverBlocked": "Notfallhilfe, Pausen, Vorlesen, UK und Schaltersteuerung werden von Focus nie blockiert — und ihre Nutzung braucht nie einen Erwachsenen.",
+        "neverBlocked": "Notfallhilfe, Pausen, Vorlesen, UK (AAC) und Schaltersteuerung werden von Focus nie blockiert — und ihre Nutzung braucht nie einen Erwachsenen.",
         "identityRelease": "Sitzungen werden mit der eigenen Anmeldung eines Erwachsenen oder einem Einmal-Wiederherstellungscode freigegeben — es gibt keinen geteilten Master-Code.",
         "honestTiers": "Jedes Schutz-Label spiegelt eine echte, getestete Gerätefähigkeit wider. „Gerät gesperrt“ erscheint nur, wenn das Gerät selbst die Sperre verifiziert hat.",
         "noContentChange": "Focus ändert nie Tutoren, Fächer, Lernminuten oder irgendetwas anderes am Lernplan."
@@ -6274,7 +6274,7 @@
     },
     "focus": {
       "meta": {
-        "title": "AIVO Focus — AIVO-Lernen ohne Ablenkung",
+        "title": "AIVO Focus — AIVO Learning ohne Ablenkung",
         "description": "AIVO Focus ist ein optionales Add-on pro Lernende:r, das AIVO-Lektionen, Hausaufgaben und Quizze auf den Geräten Ihres Kindes im Vordergrund hält. Ehrlicher, gerätebewusster Schutz — funktioniert mit Free, Pro und Premium; das AIVO Pad enthält es.",
         "keywords": "AIVO Focus, Fokusmodus, Lernen ohne Ablenkung, Fokus-Add-on, Bildschirm anheften, Bildschirmzeit, AIVO Pad"
       },
@@ -9400,7 +9400,7 @@
           "iosShieldsRequired": "iOS-Bildschirmzeit-Schutz verlangen",
           "minAppVersion": "Mindest-App-Version",
           "minAivoosVersion": "Mindest-AivoOS-Version",
-          "a11yNote": "Barrierefreiheits-Freigaben sind nur additiv: Keine Richtlinienänderung kann Notfall-, Pausen-, UK- oder Schaltersteuerungs-Unterstützung entfernen."
+          "a11yNote": "Barrierefreiheits-Freigaben sind nur additiv: Keine Richtlinienänderung kann Notfall-, Pausen-, UK- (AAC) oder Schaltersteuerungs-Unterstützung entfernen."
         },
         "sessionType": {
           "tutor_lesson": "Tutor-Lektion",
