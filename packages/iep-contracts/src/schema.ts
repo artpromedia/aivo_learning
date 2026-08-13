@@ -1659,7 +1659,17 @@ const blank = (value: string | undefined): boolean =>
   value === undefined || value.trim().length === 0;
 
 /** Provenance labels whose material segments must cite evidence. */
-const CITE_REQUIRED_LABELS = new Set<string>(["verified", "team", "family", "learner"]);
+// Every material assertion must identify its evidence — including AI
+// interpretation. ai_summary/ai_proposal material segments cite the records
+// they interpret; only non-material framing text may go uncited.
+const CITE_REQUIRED_LABELS = new Set<string>([
+  "verified",
+  "team",
+  "family",
+  "learner",
+  "ai_summary",
+  "ai_proposal",
+]);
 
 const CREATED_ARTIFACT_KINDS = new Set<string>(["draft", "task", "recommendation"]);
 

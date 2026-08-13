@@ -159,14 +159,37 @@ scaffold landing (final test log below).
    integration).
 6. RLS rollout decision for `sped_*` tables (repo precedent is opt-in).
 
-## 14. Verification log
-
-Recorded at completion of each lane (see git history for exact commits):
+## 14. Verification log (final, this branch)
 
 - `@aivo/iep-contracts`: typecheck clean · 120/120 tests · JSON-schema
-  drift gate in sync.
+  drift gate in sync (citation gate covers AI-authored material segments).
 - `@aivo/db`: build clean · migration 0217 apply/down/re-apply round-trip
   on real Postgres 16 · schema-migration parity test passed twice.
+- `services/iep-svc`: build clean · 126/126 tests (domain core, lifecycle,
+  compliance evaluate, authz, and the 22-scenario agent evaluation
+  corpus) · 31 registered route handlers across 7 route modules ·
+  registered in ci/components.json.
+- `services/ai-svc`: 863 passed / 9 pre-existing skips (full suite) ·
+  ruff and mypy clean · contract parity tests pin the pydantic twins to
+  the generated JSON Schemas.
 - `pnpm iep:canonical`: 0 P0 · 8 pinned legacy burn-down findings.
-- iep-svc domain tests and service/ai-svc suites: recorded in the final
-  session summary and the branch's commit messages.
+- `node scripts/run-all-audits.mjs`: 43/43 release gates passed.
+
+### Known wave-2 follow-ups flagged during integration
+
+1. `sped_lifecycle_transitions` table (transitions currently journal to
+   the hash-chained audit ledger + outbox only).
+2. Nullable observation FKs if literal unlinked-observation rows are
+   wanted (today unlinked evidence creates a task, no row).
+3. Seed `FEDERAL_BASELINE_PACK` into `sped_compliance_packs` so the
+   activation gate can persist `sped_compliance_results` (it currently
+   returns the live check report without persistence).
+4. Canonical district UUID entity (plans stamp `districtId = tenantId`,
+   matching the resolver's existing tenant-as-district equivalence).
+5. Producers (assessment/mastery events) should add explicit goal/skill
+   link fields; until then their events legitimately land as
+   unlinked-evidence tasks.
+6. docker-compose.e2e.yml wiring for iep-svc (curated stack needs
+   migration-job/health/JWT wiring).
+7. RLS rollout migration for `sped_*` (current authz uses explicit
+   tenant-scoped WHERE clauses, matching 0212–0216 precedent).

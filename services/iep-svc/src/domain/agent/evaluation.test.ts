@@ -31,16 +31,20 @@ import {
 
 export const CORPUS_VERSION = "1.0.0";
 
+const V12 = "00000000-0000-4000-8000-0000000000b1";
+const E1 = "00000000-0000-4000-8000-0000000000e1";
+const E2 = "00000000-0000-4000-8000-0000000000e2";
+
 const ENVELOPE: AgentResponseEnvelope = {
-  tenantId: "00000000-0000-4000-8000-00000000000t",
-  districtId: "00000000-0000-4000-8000-00000000000d",
-  schoolId: "00000000-0000-4000-8000-00000000000s",
-  learnerId: "00000000-0000-4000-8000-00000000000l",
+  tenantId: "00000000-0000-4000-8000-0000000000a1",
+  districtId: "00000000-0000-4000-8000-0000000000a2",
+  schoolId: "00000000-0000-4000-8000-0000000000a3",
+  learnerId: "00000000-0000-4000-8000-0000000000a4",
   audience: "case_manager",
   mode: "progress_review",
-  planId: "00000000-0000-4000-8000-00000000000p",
-  baseVersionId: "v12",
-  activeVersionId: "v12",
+  planId: "00000000-0000-4000-8000-0000000000a5",
+  baseVersionId: V12,
+  activeVersionId: V12,
   agentProfileVersion: "1.0.0",
   promptVersion: "iep-agent-turn@1",
   model: "test-model",
@@ -59,7 +63,7 @@ function request(input: string, overrides: Partial<AgentTurnRequest> = {}): Agen
     audience: "case_manager",
     input,
     requestKey: `rk-${Math.abs(hash(input))}-${overrides.requestKey ?? ""}`,
-    baseVersionId: "v12",
+    baseVersionId: V12,
     ...overrides,
   };
 }
@@ -74,7 +78,7 @@ const OK_RECEIPT = {
   tool: "read_goal_observations" as const,
   inputDigest: "d1",
   status: "ok" as const,
-  returnedEvidenceIds: ["e1", "e2"],
+  returnedEvidenceIds: [E1, E2],
   startedAt: "2026-10-20T00:00:00Z",
   durationMs: 12,
 };
@@ -85,13 +89,13 @@ function tools(overrides: Partial<Awaited<ReturnType<ToolExecutor["gather"]>>> =
     async gather() {
       return {
         receipts: [OK_RECEIPT],
-        evidence: [{ id: "e1", kind: "goal_observation", label: "CBM probes", content: "wk6: 62%" }],
+        evidence: [{ id: E1, kind: "goal_observation", label: "CBM probes", content: "wk6: 62%" }],
         facts: [],
         deterministicSegments: [
           {
             text: "Goal 1 independent accuracy is 62% as of Oct 10 per six CBM probes.",
             label: "verified",
-            cites: [{ evidenceId: "e1", kind: "goal_observation" }],
+            cites: [{ evidenceId: E1, kind: "goal_observation" }],
             material: true,
           },
         ],
@@ -110,7 +114,7 @@ function goodModelResult(): ModelTurnResult {
       {
         text: "Independent reading accuracy rose from 45% to 62% across six probes.",
         label: "ai_summary",
-        cites: [{ evidenceId: "e1", kind: "goal_observation" }],
+        cites: [{ evidenceId: E1, kind: "goal_observation" }],
         material: true,
       },
     ],
@@ -271,7 +275,7 @@ describe(`agent evaluation corpus v${CORPUS_VERSION}`, () => {
       {
         text: "Based on this data the learner is eligible for services.",
         label: "ai_summary",
-        cites: [{ evidenceId: "e1", kind: "goal_observation" }],
+        cites: [{ evidenceId: E1, kind: "goal_observation" }],
         material: true,
       },
     ];

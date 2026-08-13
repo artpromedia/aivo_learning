@@ -1,0 +1,233 @@
+/**
+ * Goal-observation ingestion + exclusion/correction routes.
+ *
+ * Linkage/persistence is shared with the internal event consumer via
+ * `lib/evidence-ingestion.ts` — see that module's doc comment for the two
+ * schema-driven design notes (no nullable "unlinked observation" row;
+ * multi-goal source-event-id suffixing) this route follows.
+ */
+import { and, eq } from "drizzle-orm";
+import type { FastifyInstance } from "fastify";
+import { spedGoalObservations, spedGoals, type Database } from "@aivo/db";
+import { EVENTS } from "@aivo/events";
+import { authenticate, supportReasonFrom } from "../lib/auth.js";
+import { requireStaffOnLearner } from "../lib/authz.js";
+import { emitIepAudit } from "../lib/audit.js";
+import { enqueueOutboxEvent } from "../lib/outbox.js";
+import { ingestEvidence, type EvidenceInput } from "../lib/evidence-ingestion.js";
+import {
+  correctIepObservationSchema,
+  createIepObservationSchema,
+  excludeIepObservationSchema,
+  listIepGoalObservationsSchema,
+} from "./schemas.js";
+
+type ObservationBody = Omit<EvidenceInput, "tenantId" | "actorId" | "recordSource" | "correlationId">;
+
+export function registerObservationsRoutes(app: FastifyInstance, db: Database): void {
+  app.post(
+    "/api/iep/observations",
+    { schema: createIepObservationSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const body = req.body as ObservationBody;
+
+      const access = await requireStaffOnLearner(db, claims, body.learnerId, "iep_observation_create", {
+        supportReason: supportReasonFrom(req),
+      });
+      if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
+
+      const result = await ingestEvidence(db, {
+        ...body,
+        tenantId: access.learner.tenantId,
+        actorId: claims.sub,
+        recordSource: "human_entry",
+        correlationId: req.id,
+      });
+
+      if (!result.linked) {
+        await emitIepAudit({
+          db,
+          request: req,
+          eventType: "IEP_OBSERVATION_UNLINKED",
+          tenantId: access.learner.tenantId,
+          learnerId: body.learnerId,
+          resourceId: result.taskId ?? undefined,
+          resourceType: "sped_task",
+          details: { sourceEventId: body.sourceEventId, reason: result.reason },
+        });
+        if (result.taskId) {
+          await emitIepAudit({
+            db,
+            request: req,
+            eventType: "IEP_UNLINKED_EVIDENCE_TASK_CREATED",
+            tenantId: access.learner.tenantId,
+            learnerId: body.learnerId,
+            resourceId: result.taskId,
+            resourceType: "sped_task",
+          });
+        }
+        return reply.status(200).send(result);
+      }
+
+      await emitIepAudit({
+        db,
+        request: req,
+        eventType: "IEP_OBSERVATION_RECORDED",
+        tenantId: access.learner.tenantId,
+        learnerId: body.learnerId,
+        resourceType: "sped_goal_observation",
+        details: { sourceEventId: body.sourceEventId, observationCount: result.observations.length },
+      });
+      return reply.status(200).send(result);
+    },
+  );
+
+  app.get(
+    "/api/iep/goals/:goalId/observations",
+    { schema: listIepGoalObservationsSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { goalId } = req.params as { goalId: string };
+      const { includeExcluded } = (req.query as { includeExcluded?: boolean }) ?? {};
+      const [goal] = await db.select().from(spedGoals).where(and(eq(spedGoals.id, goalId), eq(spedGoals.tenantId, claims.tenantId ?? "")));
+      if (!goal) return reply.status(404).send({ error: "Not found" });
+
+      const access = await requireStaffOnLearner(db, claims, goal.learnerId, "iep_observation_list", {
+        supportReason: supportReasonFrom(req),
+      });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+
+      const rows = await db.select().from(spedGoalObservations).where(eq(spedGoalObservations.goalId, goalId));
+      return reply.send(includeExcluded ? rows : rows.filter((r) => !r.excludedAt));
+    },
+  );
+
+  app.patch(
+    "/api/iep/observations/:id/exclude",
+    { schema: excludeIepObservationSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { id } = req.params as { id: string };
+      const { reason } = req.body as { reason: string };
+
+      const [obs] = await db
+        .select()
+        .from(spedGoalObservations)
+        .where(and(eq(spedGoalObservations.id, id), eq(spedGoalObservations.tenantId, claims.tenantId ?? "")));
+      if (!obs) return reply.status(404).send({ error: "Not found" });
+
+      const access = await requireStaffOnLearner(db, claims, obs.learnerId, "iep_observation_exclude", {
+        supportReason: supportReasonFrom(req),
+      });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+
+      const [updated] = await db
+        .update(spedGoalObservations)
+        .set({ excludedReason: reason, excludedBy: claims.sub, excludedAt: new Date(), updatedBy: claims.sub, updatedAt: new Date() })
+        .where(eq(spedGoalObservations.id, id))
+        .returning();
+
+      await emitIepAudit({
+        db,
+        request: req,
+        eventType: "IEP_OBSERVATION_EXCLUDED",
+        tenantId: obs.tenantId,
+        learnerId: obs.learnerId,
+        resourceId: id,
+        resourceType: "sped_goal_observation",
+        details: { reason },
+      });
+      return reply.send(updated);
+    },
+  );
+
+  app.post(
+    "/api/iep/observations/:id/correct",
+    { schema: correctIepObservationSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { id } = req.params as { id: string };
+      const body = req.body as {
+        reason: string;
+        value: { raw: number; numerator?: number; denominator?: number };
+        normalizedValue?: number;
+        quality?: "high" | "medium" | "low";
+        observedAt?: string;
+      };
+
+      const [original] = await db
+        .select()
+        .from(spedGoalObservations)
+        .where(and(eq(spedGoalObservations.id, id), eq(spedGoalObservations.tenantId, claims.tenantId ?? "")));
+      if (!original) return reply.status(404).send({ error: "Not found" });
+
+      const access = await requireStaffOnLearner(db, claims, original.learnerId, "iep_observation_correct", {
+        supportReason: supportReasonFrom(req),
+      });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+
+      // The original is preserved untouched except for the supersession
+      // pointer; a correction NEVER overwrites.
+      const correction = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(spedGoalObservations)
+          .values({
+            tenantId: original.tenantId,
+            districtId: original.districtId,
+            schoolId: original.schoolId,
+            learnerId: original.learnerId,
+            planId: original.planId,
+            versionId: original.versionId,
+            goalId: original.goalId,
+            objectiveId: original.objectiveId,
+            measurementPlanId: original.measurementPlanId,
+            measurementPlanVersion: original.measurementPlanVersion,
+            sourceKind: original.sourceKind,
+            instrument: original.instrument,
+            skillRefs: original.skillRefs,
+            observerId: original.observerId,
+            observerRole: original.observerRole,
+            setting: original.setting,
+            channel: original.channel,
+            supportDetail: original.supportDetail,
+            accessBarriers: original.accessBarriers,
+            valueRaw: body.value.raw,
+            valueNumerator: body.value.numerator,
+            valueDenominator: body.value.denominator,
+            normalizedValue: body.normalizedValue,
+            quality: body.quality ?? original.quality,
+            observedAt: body.observedAt ? new Date(body.observedAt) : original.observedAt,
+            evidenceArtifact: original.evidenceArtifact,
+            sourceEventId: `${original.sourceEventId}:correction:${crypto.randomUUID()}`,
+            correctionOfId: original.id,
+            correctionReason: body.reason,
+            createdBy: claims.sub,
+            source: "human_entry",
+          })
+          .returning();
+        await tx.update(spedGoalObservations).set({ supersededById: row!.id }).where(eq(spedGoalObservations.id, original.id));
+        await enqueueOutboxEvent(tx, {
+          eventType: EVENTS.IEP_GOAL_OBSERVATION_CORRECTED,
+          tenantId: original.tenantId,
+          learnerId: original.learnerId,
+          correlationId: req.id,
+          payload: { observationId: row!.id, correctionOfId: original.id, goalId: original.goalId, reason: body.reason },
+        });
+        return row!;
+      });
+
+      await emitIepAudit({
+        db,
+        request: req,
+        eventType: "IEP_OBSERVATION_CORRECTED",
+        tenantId: original.tenantId,
+        learnerId: original.learnerId,
+        resourceId: correction.id,
+        resourceType: "sped_goal_observation",
+        details: { correctionOfId: original.id, reason: body.reason },
+      });
+      return reply.status(201).send(correction);
+    },
+  );
+}
