@@ -11,6 +11,7 @@
     "test:eval": "tsx --test tests/agent-eval/*.test.ts"
   },
   "dependencies": {
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/brand": "workspace:*",
     "@aivo/content-pack": "workspace:*",

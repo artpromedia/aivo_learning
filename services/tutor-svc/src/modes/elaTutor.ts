@@ -67,6 +67,7 @@ export const elaTutor: TutorDefinition = defineTutor({
     "get_learner_snapshot",
     "get_skill_position",
     "get_curriculum_context",
+    "analyze_writing",
     "file_evidence",
     "propose_recommendation",
     "remember",

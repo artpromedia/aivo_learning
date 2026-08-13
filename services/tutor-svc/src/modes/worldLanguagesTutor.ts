@@ -60,7 +60,7 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
     "12": "scaffold",
   },
   // Wave E (S8): agent loop instruments + per-level action policy.
-  toolset: ["get_learner_snapshot", "get_skill_position", "get_curriculum_context", "score_pronunciation", "file_evidence", "propose_recommendation"],
+  toolset: ["get_learner_snapshot", "get_skill_position", "get_curriculum_context", "score_pronunciation", "get_language_activity", "file_evidence", "propose_recommendation"],
   actionPolicy: standardActionPolicy(),
   memoryPolicy: NO_MEMORY,
   policy: {

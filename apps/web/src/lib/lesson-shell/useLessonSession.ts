@@ -24,15 +24,20 @@ import type {
 } from "@aivo/lesson-shell";
 import {
   answerLessonShellStep,
+  closeAgentSession,
   completeLessonShellSession,
   flushLessonShellEventOutbox,
   listLessonShellTutors,
+  openAgentSession,
   pauseLessonShellSession,
   prepareLessonShell,
   queueLessonShellExplainerEvent,
+  sendAgentObservation,
   sendLessonShellEvent,
   sendLessonShellEventDurable,
   sendLessonShellExplainerEvent,
+  type AgentObservationInput,
+  type AgentTurnDecision,
   type ExplainerEventBody,
 } from "@/lib/api/lesson-shell";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
@@ -115,6 +120,14 @@ export interface LessonSessionView {
   explainer: LessonExplainerDescriptor | null;
   /** Presentation state for the ready-stage explainer surfaces. */
   explainerView: ExplainerViewState;
+  /**
+   * Agentic coach utterance (Phase 9): the latest accepted `say` action from
+   * the server-advertised agent session, or null. Null whenever the server
+   * did not advertise agentic availability — components render it through
+   * the coach bubble alongside the deterministic lines; it never replaces a
+   * verdict, hint, or feedback string. Cleared on advance.
+   */
+  agentSay: string | null;
 }
 
 export interface LessonSessionActions {
@@ -175,6 +188,256 @@ function eid(): string {
     return crypto.randomUUID();
   } catch {
     return `evt-${Date.now()}-${Math.floor(performance.now() * 1000) % 100000}`;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Agentic tutor session (Phase 9) — pure helpers, unit-tested beside the hook
+// ---------------------------------------------------------------------------
+
+/**
+ * The agent contract observes only guided/check beats (tutor-svc
+ * parseObservation). A shell step maps as: `isCheck` → "check",
+ * kind "guided" → "guided"; every other step kind is NOT observed — those
+ * beats stay purely deterministic by construction.
+ */
+export function agentBeatKindFor(step: Step): "guided" | "check" | null {
+  if (step.isCheck) return "check";
+  if (step.kind === "guided") return "guided";
+  return null;
+}
+
+/**
+ * Build one typed agent observation from REAL shell state — every field is
+ * something the lesson already tracked; nothing is invented for the model.
+ * Returns null for non-observable beats or an out-of-range cursor (the
+ * server would reject those; better to skip honestly than to clamp).
+ */
+export function buildAgentObservation(args: {
+  step: Step;
+  stepIndex: number;
+  totalSteps: number;
+  response: Record<string, unknown>;
+  isCorrect: boolean;
+  attemptsOnBeat: number;
+  hintsUsed: number;
+  recentMissStreak: number;
+  secondsOnBeat: number;
+}): AgentObservationInput | null {
+  const beatKind = agentBeatKindFor(args.step);
+  if (!beatKind) return null;
+  if (!Number.isInteger(args.stepIndex) || args.stepIndex < 0) return null;
+  if (!Number.isInteger(args.totalSteps) || args.stepIndex >= args.totalSteps) return null;
+  const r = args.response;
+  const learnerResponse =
+    typeof r.text === "string"
+      ? r.text
+      : typeof r.transcript === "string"
+        ? r.transcript
+        : JSON.stringify(r);
+  const nonNeg = (n: number) => (Number.isFinite(n) && n >= 0 ? n : 0);
+  return {
+    beatIndex: args.stepIndex,
+    totalBeats: args.totalSteps,
+    beatKind,
+    prompt: args.step.prompt,
+    learnerResponse,
+    isCorrect: args.isCorrect,
+    attemptsOnBeat: nonNeg(args.attemptsOnBeat),
+    hintsUsed: nonNeg(args.hintsUsed),
+    recentMissStreak: nonNeg(args.recentMissStreak),
+    secondsOnBeat: nonNeg(args.secondsOnBeat),
+  };
+}
+
+/**
+ * The honest per-action application record — the acknowledgment channel the
+ * agent integration reports through today (GAP TAP-12). `applied: true`
+ * means a REAL shell mechanic ran; `"partial"` means the intent was surfaced
+ * through a lesser existing mechanic (the note says which); `false` +
+ * `reason` means the deterministic machine kept authority or there was
+ * nothing to apply. The observation wire contract (tutor-svc
+ * parseObservation) carries no acknowledgment field today, so this record
+ * stays client-side: it is returned to the observation caller and kept on
+ * the hook's last-application ref. If the contract ever grows an ack field,
+ * attach THIS record to the next observation — never an invented one.
+ */
+export interface AgentActionApplication {
+  applied: boolean | "partial";
+  /** Why the action was not (fully) applied. "guard_verdict" = the
+   *  deterministic verdict did not authorize the effect (machine authority). */
+  reason?:
+    | "guard_verdict"
+    | "server_plan_only"
+    | "deterministic_turn"
+    | "empty_text"
+    | "no_reteach_text"
+    | "shell_unavailable";
+  /** Honest qualifier: what actually happened (esp. for "partial"). */
+  note?: string;
+}
+
+/** Shell state snapshot the agent applier judges against (all REAL state). */
+export interface AgentShellSnapshot {
+  /** The step currently on stage (null before prepare / after completion). */
+  step: Step | null;
+  /**
+   * The deterministic verdict for the step currently on stage, or null when
+   * no answer has landed on it yet. Nulled the moment the learner advances,
+   * so a late agent decision can never act on a step it was not about.
+   * `engineAppliedReplacementSteps` records whether THAT verdict carried the
+   * engine's own ADAPT/RETEACH continuation and the client applied it.
+   */
+  lastVerdict: {
+    result: AnswerResponse["result"];
+    engineAppliedReplacementSteps: boolean;
+  } | null;
+  /** True while the machine's advance authorization awaits the Next tap. */
+  hasPendingAdvance: boolean;
+}
+
+/** Existing shell mechanics the applier may trigger — never new pedagogy.
+ *  Nullable entries are null when the shell flow is not wired (the applier
+ *  then refuses honestly instead of pretending the effect ran). */
+export interface AgentShellEffects {
+  say: (text: string) => void;
+  revealScaffold: (text: string) => void;
+  startBreak: (() => void) | null;
+  exitAndSave: (() => void) | null;
+  /** The learner's existing Next transition (consumes the pending advance). */
+  tapNext: (() => void) | null;
+}
+
+/**
+ * Apply ONE accepted agent action through EXISTING shell mechanics only
+ * (pure — unit-tested beside the hook; the hook wires real state/effects):
+ *
+ *   say             → agentSay (the coach-bubble channel; additive, never
+ *                     replaces verdict/hint copy),
+ *   insert_scaffold → the revealed-hints surface (HintPanel),
+ *   offer_break     → the existing startBreak() flow,
+ *   end_early       → the existing exitAndSave() flow,
+ *   advance         → applied ONLY when the deterministic verdict already
+ *                     authorized this exact transition (pendingAdvance is set
+ *                     solely by an advancing verdict — the server cursor has
+ *                     already moved; the Next tap is presentation, not
+ *                     pedagogy). The agent then auto-taps the SAME next()
+ *                     flow the learner would. Any other state refuses with
+ *                     "guard_verdict": the machine stays the authority.
+ *   remediate       → honest mapping chosen from what the code actually
+ *                     supports (GAP TAP-12):
+ *                     (a) The deterministic engine's reteach/adaptation is
+ *                         computed server-side inside the answer route
+ *                         (planContinuation) and reaches the client ONLY as
+ *                         `verdict.replacementSteps` — there is no separate
+ *                         client-callable continuation endpoint. The engine
+ *                         emits that continuation exactly on an advancing
+ *                         miss (`result === "support"` on a failed check);
+ *                         a plain "incorrect" (wrong #1 retry) never carries
+ *                         it. So "last verdict was a miss" here means
+ *                         incorrect OR support — "accepted" (gentle scoring)
+ *                         deliberately never remediates, because gentle mode
+ *                         does not judge wrongness.
+ *                     (b) When that verdict DID carry replacementSteps, the
+ *                         hook already spliced them into the lesson — the
+ *                         exact structural reteach the agent is asking for
+ *                         is live on this client through the engine's own
+ *                         mechanic. That is a REAL application: applied:true
+ *                         (the note records the engine delivered it).
+ *                     (c) When it did not, no structural mechanic is
+ *                         client-reachable, so the remediation degrades
+ *                         honestly to the existing scaffold surface (the
+ *                         action's `focus` text through the hint-reveal
+ *                         path) and reports applied:"partial" with a note —
+ *                         never a faked structural change, which would
+ *                         desync the durable session cursor.
+ *   switch_modality / present_surface → applied:false (unchanged): those
+ *                     effects are server-plan-driven today — the
+ *                     deterministic engine owns modality and surfaces, and
+ *                     remains the fallback and the authority.
+ */
+export function applyAgentActionThroughShell(
+  decision: AgentTurnDecision,
+  ctx: AgentShellSnapshot,
+  fx: AgentShellEffects,
+): AgentActionApplication {
+  if (decision.kind !== "action" || !decision.action) {
+    return { applied: false, reason: "deterministic_turn" };
+  }
+  const action = decision.action;
+  switch (action.kind) {
+    case "say": {
+      const text = typeof action.text === "string" ? action.text.trim() : "";
+      if (!text) return { applied: false, reason: "empty_text" };
+      fx.say(text);
+      return { applied: true };
+    }
+    case "insert_scaffold": {
+      const scaffold = typeof action.scaffold === "string" ? action.scaffold.trim() : "";
+      if (!scaffold) return { applied: false, reason: "empty_text" };
+      fx.revealScaffold(scaffold);
+      return { applied: true };
+    }
+    case "offer_break": {
+      if (!fx.startBreak) return { applied: false, reason: "shell_unavailable" };
+      fx.startBreak();
+      return { applied: true };
+    }
+    case "end_early": {
+      if (!fx.exitAndSave) return { applied: false, reason: "shell_unavailable" };
+      fx.exitAndSave();
+      return { applied: true };
+    }
+    case "advance": {
+      // Advance-eligible means the deterministic verdict already authorized
+      // it: pendingAdvance is set ONLY by an advancing verdict, and next()
+      // simply consumes it. A wrong answer (or an already-consumed advance)
+      // leaves nothing pending, so the agent is refused — the machine
+      // remains the authority over step transitions.
+      if (!ctx.hasPendingAdvance || !fx.tapNext) {
+        return { applied: false, reason: "guard_verdict" };
+      }
+      fx.tapNext();
+      // The action's optional encouragement rides the coach bubble AFTER the
+      // advance (advanceTo clears agentSay; saying second lets it land on
+      // the new step, matching what the encouragement is for).
+      const encouragement =
+        typeof action.encouragement === "string" ? action.encouragement.trim() : "";
+      if (encouragement) fx.say(encouragement);
+      return { applied: true };
+    }
+    case "remediate": {
+      // Only guided/check beats are agent territory (same boundary as the
+      // observation mapping), and only a verdict that recorded a miss —
+      // incorrect (retry) or support (solve-together rescue) — can justify
+      // remediation. Anything else: the machine's verdict wins.
+      const beatKind = ctx.step ? agentBeatKindFor(ctx.step) : null;
+      const verdict = ctx.lastVerdict;
+      const missed = verdict?.result === "incorrect" || verdict?.result === "support";
+      if (!beatKind || !verdict || !missed) {
+        return { applied: false, reason: "guard_verdict" };
+      }
+      if (verdict.engineAppliedReplacementSteps) {
+        // The engine's own ADAPT/RETEACH continuation came with this verdict
+        // and the hook already applied it (applyReplacementSteps) — the
+        // structural reteach the agent wants is genuinely in effect, through
+        // the engine's mechanic, so this is a real application.
+        return { applied: true, note: "engine reteach continuation already applied from the verdict's replacementSteps" };
+      }
+      // No structural path is client-reachable for this verdict (an
+      // incorrect retry never carries replacementSteps, and no continuation
+      // endpoint exists client-side): degrade to the existing scaffold
+      // surface with the action's own focus text, and say so.
+      const focus = typeof action.focus === "string" ? action.focus.trim() : "";
+      if (!focus) return { applied: false, reason: "no_reteach_text" };
+      fx.revealScaffold(focus);
+      return {
+        applied: "partial",
+        note: "no client-reachable structural reteach for this verdict; remediation focus surfaced through the existing scaffold (hint-reveal) path",
+      };
+    }
+    default:
+      return { applied: false, reason: "server_plan_only" };
   }
 }
 
@@ -242,7 +505,123 @@ export function useLessonSession(options: {
   const stepsSinceBreakRef = React.useRef(0);
   const busyRef = React.useRef(false);
 
+  // ---- Agentic tutor session (Phase 9) ------------------------------------
+  // Server-authoritative discovery: prepare's `agentic` block is the ONLY
+  // enable signal. When it is absent or `available: false`, agentRef stays
+  // null and this entire slice is inert — the deterministic engine is the
+  // whole lesson, exactly as before. Every agent call is best-effort:
+  // failures are swallowed (the agent may enrich a lesson, never break one).
+  // Platform-neutral by construction: no browser-only APIs — the same hook
+  // serves web and the React Native super-app.
+  const [agentSay, setAgentSay] = React.useState<string | null>(null);
+  const agentRef = React.useRef<{ sessionRoute: string; agentSessionId: string } | null>(null);
+  /** Answer submissions on the current step (client view of attemptsOnBeat). */
+  const attemptsOnStepRef = React.useRef(0);
+  /** Consecutive incorrect verdicts; reset on a correct one. */
+  const missStreakRef = React.useRef(0);
+  /** Wall-clock when the current step came on stage (secondsOnBeat). */
+  const stepStartedAtRef = React.useRef(Date.now());
+  /** The machine's advance authorization from the last verdict, consumed by
+   *  the learner's Next tap — or by the agent's accepted `advance`, which
+   *  auto-taps the SAME flow (declared here, before the applier, so the
+   *  agent guard reads it directly). */
+  const pendingAdvanceRef = React.useRef<{ nextIndex: number | null; completed: boolean } | null>(null);
+  /** Deterministic verdict for the step currently on stage — the agent
+   *  applier's guard input (nulled on advance / re-prepare). */
+  const lastVerdictRef = React.useRef<AgentShellSnapshot["lastVerdict"]>(null);
+  /** Mirror of the derived `step` (render-assigned) for the async applier. */
+  const stepRef = React.useRef<Step | null>(null);
+  /** The latest per-action application record — the TAP-12 acknowledgment
+   *  as reported today (returned to the observation caller and kept here;
+   *  the observation wire contract has no ack field to send it on yet). */
+  const lastAgentApplicationRef = React.useRef<(AgentActionApplication & { seq: number }) | null>(null);
+  /** Latest shell actions for the agent applier — assigned after they are
+   *  declared below (same render-assignment pattern as statusRef). */
+  const agentShellActionsRef = React.useRef<{
+    startBreak: () => Promise<void>;
+    exitAndSave: () => Promise<void>;
+    next: () => void;
+  } | null>(null);
+
+  /** Best-effort close; idempotent (the ref is nulled before the wire call). */
+  const closeAgentIfOpen = React.useCallback((reason: string) => {
+    const agent = agentRef.current;
+    if (!agent) return;
+    agentRef.current = null;
+    void closeAgentSession(agent.sessionRoute, agent.agentSessionId, { reason }).catch(() => {});
+  }, []);
+
+  /**
+   * Apply ONE accepted agent action — the hook-side wiring around the pure
+   * applier (applyAgentActionThroughShell, where the full action→mechanic
+   * mapping and the TAP-12 honesty rules are documented and unit-tested).
+   * Every effect goes through an EXISTING shell flow; the returned record is
+   * the real application acknowledgment (true / false+reason / partial+note)
+   * and is kept on lastAgentApplicationRef — the reporting channel that
+   * exists today, since the observation wire contract has no ack field.
+   */
+  const applyAgentAction = React.useCallback(
+    (decision: AgentTurnDecision): AgentActionApplication => {
+      const actions = agentShellActionsRef.current;
+      const application = applyAgentActionThroughShell(
+        decision,
+        {
+          step: stepRef.current,
+          lastVerdict: lastVerdictRef.current,
+          hasPendingAdvance: pendingAdvanceRef.current != null,
+        },
+        {
+          say: setAgentSay,
+          revealScaffold: (text) =>
+            setRevealedHints((prev) => (prev.includes(text) ? prev : [...prev, text])),
+          startBreak: actions ? () => void actions.startBreak().catch(() => {}) : null,
+          exitAndSave: actions ? () => void actions.exitAndSave().catch(() => {}) : null,
+          tapNext: actions ? actions.next : null,
+        },
+      );
+      lastAgentApplicationRef.current = { seq: decision.seq, ...application };
+      return application;
+    },
+    [],
+  );
+
+  /** Fire-and-forget: one observation per answer verdict on guided/check
+   *  beats. The verdict UI NEVER waits on the agent — an accepted action
+   *  lands whenever the turn resolves, and any failure is silent. */
+  const observeForAgent = React.useCallback(
+    (args: {
+      step: Step;
+      stepIndex: number;
+      totalSteps: number;
+      response: Record<string, unknown>;
+      isCorrect: boolean;
+      hintsUsed: number;
+    }) => {
+      const agent = agentRef.current;
+      if (!agent) return;
+      const observation = buildAgentObservation({
+        ...args,
+        attemptsOnBeat: attemptsOnStepRef.current,
+        recentMissStreak: missStreakRef.current,
+        secondsOnBeat: Math.max(0, Math.round((Date.now() - stepStartedAtRef.current) / 1000)),
+      });
+      if (!observation) return;
+      void sendAgentObservation(agent.sessionRoute, agent.agentSessionId, {
+        learnerId,
+        observation,
+      })
+        .then((result) => {
+          if (result.status === "success" && result.data) applyAgentAction(result.data);
+        })
+        .catch(() => {});
+    },
+    [applyAgentAction, learnerId],
+  );
+
   const step = lesson?.steps[stepIndex] ?? null;
+  // Render assignment (same pattern as statusRef): the async agent applier
+  // must judge against the step actually on stage when the decision lands.
+  stepRef.current = step;
   const stageIndex = step ? Math.max(0, LESSON_STAGE_ORDER.indexOf(step.stage)) : 0;
 
   // Seed the tutor identity from the backend shell registry
@@ -279,6 +658,10 @@ export function useLessonSession(options: {
     setEncouragement(null);
     setShowMeText(null);
     setAwaitingNext(false);
+    // Phase 9: a re-prepare supersedes any live agent session from the
+    // previous run — close it best-effort (never blocks the new prepare).
+    closeAgentIfOpen("superseded");
+    setAgentSay(null);
 
     void prepareLessonShell({
       learnerId,
@@ -351,11 +734,38 @@ export function useLessonSession(options: {
         setExplainerView("hidden");
       }
       setStatus("inStep");
+
+      // ---- Agentic session open (Phase 9) --------------------------------
+      // The server-returned `agentic` block is the ONLY enable signal — no
+      // client-side flag, heuristic or hardcoded route exists. Best-effort:
+      // a failed/refused open leaves agentRef null and the lesson fully
+      // deterministic, with nothing else changed.
+      attemptsOnStepRef.current = 0;
+      missStreakRef.current = 0;
+      stepStartedAtRef.current = Date.now();
+      pendingAdvanceRef.current = null;
+      lastVerdictRef.current = null;
+      lastAgentApplicationRef.current = null;
+      const agentic = data.agentic;
+      if (agentic?.available && agentic.sessionRoute && data.sessionId) {
+        const sessionRoute = agentic.sessionRoute;
+        const lessonRunId = data.sessionId;
+        void openAgentSession(sessionRoute, {
+          learnerId,
+          tutorKey: tutorSlug,
+          lessonRunId,
+        })
+          .then((opened) => {
+            if (cancelled || opened.status !== "success" || !opened.data?.sessionId) return;
+            agentRef.current = { sessionRoute, agentSessionId: opened.data.sessionId };
+          })
+          .catch(() => {});
+      }
     });
     return () => {
       cancelled = true;
     };
-  }, [enabled, learnerId, mode, reloadKey, tutorSlug]);
+  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug]);
 
   // Auto read-aloud accommodation: speak each new step's prompt.
   React.useEffect(() => {
@@ -366,6 +776,9 @@ export function useLessonSession(options: {
   }, [step?.id, status]);
 
   const finishLesson = React.useCallback(async (sid: string) => {
+    // Phase 9: the lesson complete path closes the agent session too
+    // (best-effort + idempotent, so a completeError retry cannot double-close).
+    closeAgentIfOpen("player_done");
     setStatus("saving");
     const done = await completeLessonShellSession(sid);
     if (done.status === "success" && done.data) {
@@ -375,7 +788,7 @@ export function useLessonSession(options: {
       setStatus("completeError");
       setError(done.error?.message ?? "Could not save the lesson.");
     }
-  }, []);
+  }, [closeAgentIfOpen]);
 
   // ---- Offline continuity (design §3: offline is NOT a gate) --------------
   // Mirror navigator.onLine for the banner, flush the durable event outbox on
@@ -422,6 +835,13 @@ export function useLessonSession(options: {
     setEncouragement(null);
     setShowMeText(null);
     setAwaitingNext(false);
+    // Phase 9: per-step agent bookkeeping resets with the step. The verdict
+    // guard clears too — a late agent decision must never act on the step
+    // the learner just left.
+    setAgentSay(null);
+    attemptsOnStepRef.current = 0;
+    stepStartedAtRef.current = Date.now();
+    lastVerdictRef.current = null;
     if (completed || nextIndex == null) {
       if (sessionId) void finishLesson(sessionId);
       return;
@@ -432,8 +852,6 @@ export function useLessonSession(options: {
     }
     setStepIndex(nextIndex);
   }, [finishLesson, renderProfile?.breakReminders, sessionId]);
-
-  const pendingAdvanceRef = React.useRef<{ nextIndex: number | null; completed: boolean } | null>(null);
 
   const answer = React.useCallback(
     async (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice", opts?: { hintsUsed?: number }) => {
@@ -470,12 +888,36 @@ export function useLessonSession(options: {
             exhausted: verdict.usage!.exhausted,
           }));
         }
+        const engineAppliedReplacementSteps = Boolean(verdict.replacementSteps && lesson);
         if (verdict.replacementSteps && lesson) {
           setLesson(applyReplacementSteps(lesson, stepIndex, verdict.replacementSteps));
         }
         setFeedback(verdict.feedback);
         if (verdict.revealHint) setRevealedHints((prev) => (prev.includes(verdict.revealHint!) ? prev : [...prev, verdict.revealHint!]));
         if (verdict.revealAnotherWay) setAnotherWayText(verdict.revealAnotherWay);
+        // ---- Agentic observation (Phase 9): one typed observation per
+        // answer verdict on guided/check beats, built ONLY from state the
+        // shell already tracks. Fire-and-forget — the verdict UI above is
+        // already settled and never waits on the agent.
+        attemptsOnStepRef.current += 1;
+        if (verdict.result === "correct") missStreakRef.current = 0;
+        else if (verdict.result === "incorrect") missStreakRef.current += 1;
+        // TAP-12: the agent applier's guard input — the deterministic
+        // verdict for the step still on stage, including whether the
+        // engine's own ADAPT/RETEACH continuation was applied above.
+        // Recorded BEFORE the observation fires so the decision that comes
+        // back is judged against the verdict that prompted it.
+        lastVerdictRef.current = { result: verdict.result, engineAppliedReplacementSteps };
+        if (lesson) {
+          observeForAgent({
+            step,
+            stepIndex,
+            totalSteps: lesson.steps.length,
+            response,
+            isCorrect: verdict.result === "correct",
+            hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
+          });
+        }
         if (verdict.result === "incorrect") {
           setPhase("wrong");
           setHintsUsedTotal((h) => h + (verdict.revealHint ? 1 : 0));
@@ -488,7 +930,7 @@ export function useLessonSession(options: {
         busyRef.current = false;
       }
     },
-    [awaitingNext, lesson, revealedHints.length, sessionId, step, stepIndex],
+    [awaitingNext, lesson, observeForAgent, revealedHints.length, sessionId, step, stepIndex],
   );
 
   const next = React.useCallback(() => {
@@ -564,8 +1006,17 @@ export function useLessonSession(options: {
   }, [sessionId, step?.id]);
 
   const exitAndSave = React.useCallback(async () => {
+    // Phase 9: leaving mid-lesson is the cleanup path — the agent session
+    // closes as "abandoned" (the lesson itself stays resumable as before).
+    closeAgentIfOpen("abandoned");
     if (sessionId) await pauseLessonShellSession(sessionId);
-  }, [sessionId]);
+  }, [closeAgentIfOpen, sessionId]);
+
+  // Keep the agent applier pointed at the CURRENT shell actions (render
+  // assignment — the same pattern as statusRef below). This exists because
+  // applyAgentAction is declared before startBreak/exitAndSave/next; the
+  // agent must reuse those exact flows, never parallel implementations.
+  agentShellActionsRef.current = { startBreak, exitAndSave, next };
 
   const logChat = React.useCallback(
     (message: string) => {
@@ -729,6 +1180,7 @@ export function useLessonSession(options: {
     error,
     explainer,
     explainerView,
+    agentSay,
     start,
     answer,
     next,

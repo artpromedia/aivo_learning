@@ -289,6 +289,10 @@ async def generate_completion(
                     "cache_read_tokens": 0,
                     "self_hosted": True,
                     "deployment_id": self_hosted.get("deploymentId"),
+                    # Serving receipt fields — a self-hosted claim downstream
+                    # is only as good as the artifact identity behind it.
+                    "artifact_digest": self_hosted.get("artifactDigest"),
+                    "serving_stage": self_hosted.get("stage"),
                     "receipt_id": emit_routing_receipt(
                         tenant_id=tenant_id,
                         requested_model=preferred_model,
@@ -460,6 +464,10 @@ async def generate_chat_completion(
                     "cache_read_tokens": 0,
                     "self_hosted": True,
                     "deployment_id": self_hosted.get("deploymentId"),
+                    # Serving receipt fields — a self-hosted claim downstream
+                    # is only as good as the artifact identity behind it.
+                    "artifact_digest": self_hosted.get("artifactDigest"),
+                    "serving_stage": self_hosted.get("stage"),
                     "receipt_id": emit_routing_receipt(
                         tenant_id=tenant_id,
                         requested_model=preferred_model,

@@ -1,0 +1,42 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.2.0/TutorAgentActionCandidate.schema.json",
+  "contractVersion": "1.2.0",
+  "$ref": "#/definitions/TutorAgentActionCandidate",
+  "definitions": {
+    "TutorAgentActionCandidate": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "advance",
+            "remediate",
+            "switch_modality",
+            "insert_scaffold",
+            "offer_break",
+            "end_early",
+            "present_surface",
+            "say"
+          ]
+        },
+        "allowed": {
+          "type": "boolean"
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "allowed",
+        "reasonCodes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

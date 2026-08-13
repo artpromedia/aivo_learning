@@ -42,26 +42,60 @@ export interface ToolResult {
 /**
  * Invoke a domain tool (deterministic). The orchestrator calls these instead of fetching a
  * subject service out-of-band; results feed the utterance + are recorded in the trace.
+ *
+ * HONESTY RULE: a tool that was not given real learner input says so — it never
+ * claims analysis happened. The chat path has no audio and no plumbed learner
+ * work today, so these summaries surface that truthfully instead of feeding
+ * the prompt (and the decision trace) fabricated results.
  */
-export function invokeSubjectTool(tool: AgentTool, input: { answer?: string; correct?: string; subject?: string }): ToolResult {
+export function invokeSubjectTool(tool: AgentTool, input: { answer?: string; correct?: string; subject?: string; task?: string }): ToolResult {
   switch (tool) {
     case "read_math_work": {
-      // math-recognizer: detect a place-value / regrouping slip deterministically
       const a = (input.answer ?? "").trim();
       const c = (input.correct ?? "").trim();
+      if (!a || !c) {
+        return { tool, summary: "No written math work was provided — nothing analyzed.", data: { analyzed: false } };
+      }
+      // Deterministic same-length-different-digits heuristic only; this is
+      // NOT the math-recognizer service and must not claim to be.
       const offByPlace = a.length === c.length && a !== c;
-      return { tool, summary: offByPlace ? "Likely regrouping/place-value slip — re-align columns." : "Work parses; check the final step.", data: { answer: a, correct: c, offByPlace } };
+      return {
+        tool,
+        summary: offByPlace
+          ? "Heuristic: answer differs from the target digit-wise — possible regrouping/place-value slip."
+          : "Heuristic found no digit-alignment mismatch (full work analysis is not available in chat).",
+        data: { answer: a, correct: c, offByPlace, analyzed: true, heuristic: true },
+      };
     }
     case "score_pronunciation": {
-      // speech-eval: a deterministic phoneme-overlap score
+      // There is NO audio path in chat. A typed-text similarity is not a
+      // pronunciation score, and pretending otherwise fabricates assessment.
       const a = (input.answer ?? "").toLowerCase();
       const c = (input.correct ?? "").toLowerCase();
+      if (!a || !c) {
+        return { tool, summary: "Pronunciation scoring is unavailable in chat (no audio) — not scored.", data: { pronunciation_scored: false } };
+      }
       const overlap = c.length ? [...new Set(a)].filter((ch) => c.includes(ch)).length / new Set(c).size : 0;
-      const score = Math.round(overlap * 100) / 100;
-      return { tool, summary: `Pronunciation score ${score} — ${score >= 0.8 ? "on target" : "cue the target blend"}.`, data: { score } };
+      const textSimilarity = Math.round(overlap * 100) / 100;
+      return {
+        tool,
+        summary: `Typed-text similarity ${textSimilarity} (NOT a pronunciation score — no audio path in chat; use the lesson voice surface).`,
+        data: { text_similarity: textSimilarity, pronunciation_scored: false },
+      };
     }
-    case "break_down_task":
-      return { tool, summary: "Task broken into 3 smaller steps with a visual for each.", data: { steps: 3 } };
+    case "break_down_task": {
+      const task = (input.task ?? "").trim();
+      if (!task) {
+        return { tool, summary: "No task text was provided — no breakdown produced.", data: { broken_down: false } };
+      }
+      // A real, if simple, breakdown of the provided task text.
+      const steps = [
+        `Read the task once: "${task.slice(0, 80)}"`,
+        "Say or write what the task is asking for in your own words.",
+        "Do the first small piece, then check it before moving on.",
+      ];
+      return { tool, summary: `Task broken into ${steps.length} steps.`, data: { broken_down: true, steps } };
+    }
     case "get_subject_context": {
       const ctx = getSubjectContext(input.subject ?? "");
       return { tool, summary: `Subject brain: ${ctx.strategy}.`, data: ctx as unknown as Record<string, unknown> };

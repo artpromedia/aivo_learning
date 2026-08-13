@@ -1,0 +1,9 @@
+{
+  "kind": "dedup",
+  "threshold": 0.8,
+  "documents": 3072,
+  "exact_duplicates": 4,
+  "near_duplicates": 0,
+  "duplicate_ids": 4,
+  "status": "findings"
+}

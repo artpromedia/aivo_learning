@@ -18,6 +18,7 @@ export * from "./policy.js";
 export * from "./model-plane.js";
 export * from "./model-program.js";
 export * from "./tutor-capability-pack.js";
+export * from "./tutor-agent.js";
 export * from "./envelopes.js";
 export * from "./codecs.js";
 export * from "./policy-registry.js";

@@ -56,6 +56,7 @@ import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { loadLocalAssignment, toLearnerPlanInfo } from "../billing/learnerPlanReads";
 import { composeLocalExplainer, localExplainerDescriptor, localExplainersEnabled } from "./explainer";
+import { resolveAgenticForPrepare } from "./agentic";
 
 // ---------------------------------------------------------------------------
 // Shell session payload (web_lesson_shell_sessions.session_data)
@@ -531,6 +532,9 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         renderProfile: resumed.renderProfile,
         shellState: pickShellState(resumed.state),
         ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
+        // Phase 9: server-authoritative agentic discovery (never throws;
+        // an unreachable tutor-svc reads { available: false } honestly).
+        agentic: await resolveAgenticForPrepare(tutorSlug),
       });
     }
     // Resume target evaporated — fall through to a fresh prepare.
@@ -692,6 +696,10 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         }
       : null,
     ...(freshExplainer ? { explainer: freshExplainer } : {}),
+    // Phase 9: server-authoritative agentic discovery (never throws; an
+    // unreachable/unconfigured tutor-svc reads { available: false } honestly
+    // and the deterministic lesson above is the entire session).
+    agentic: await resolveAgenticForPrepare(tutorSlug),
   });
 }
 

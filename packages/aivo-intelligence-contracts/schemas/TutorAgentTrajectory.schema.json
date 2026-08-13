@@ -1,0 +1,105 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.2.0/TutorAgentTrajectory.schema.json",
+  "contractVersion": "1.2.0",
+  "$ref": "#/definitions/TutorAgentTrajectory",
+  "definitions": {
+    "TutorAgentTrajectory": {
+      "type": "object",
+      "properties": {
+        "trajectoryId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tenantId": {
+          "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+        },
+        "learnerId": {
+          "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+        },
+        "sessionId": {
+          "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+        },
+        "tutorKey": {
+          "type": "string",
+          "enum": [
+            "nova",
+            "sage",
+            "spark",
+            "chrono",
+            "pixel",
+            "echo",
+            "harmony",
+            "atlas",
+            "cadence",
+            "vigor",
+            "lingua",
+            "forge",
+            "compass",
+            "muse"
+          ]
+        },
+        "tutorProfileVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "decisionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+          }
+        },
+        "outcomeIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+          }
+        },
+        "pins": {
+          "type": "object",
+          "properties": {
+            "brainRevisionId": {
+              "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+            },
+            "governedProfileRevisionId": {
+              "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+            },
+            "observedStateVersion": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "curriculumVersion": {
+              "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+            },
+            "accessPlanVersion": {
+              "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+            },
+            "policyVersion": {
+              "$ref": "#/definitions/TutorAgentTrajectory/properties/trajectoryId"
+            }
+          },
+          "additionalProperties": false
+        },
+        "startedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "closedAt": {
+          "$ref": "#/definitions/TutorAgentTrajectory/properties/startedAt"
+        }
+      },
+      "required": [
+        "trajectoryId",
+        "tenantId",
+        "learnerId",
+        "sessionId",
+        "tutorKey",
+        "tutorProfileVersion",
+        "decisionIds",
+        "outcomeIds",
+        "startedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

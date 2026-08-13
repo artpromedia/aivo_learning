@@ -179,6 +179,95 @@ export function getLessonShellExplainer(
   return dual(`/api/learning/lesson-shell/${id}/explainer`, `/api/lesson-shell/${id}/explainer`);
 }
 
+// ---- Agentic tutor session (Phase 9) ---------------------------------------
+// The canonical agent path (tutor-svc routes/agentSession.ts), reached
+// through the BFF proxy exactly like every other tutor-svc call. The
+// `sessionRoute` argument is ALWAYS the server-advertised value from
+// `PrepareLessonResponse.agentic` — no client hardcodes the path, and an
+// absent/unavailable advertisement means none of these are ever called.
+// There is no in-process fallback to dual() against: the agent surface
+// exists only in tutor-svc, so an unconfigured service is an honest error
+// the caller treats as "agent unavailable", never a fabricated session.
+
+/** Guard: only a server-advertised same-origin route shape is callable. */
+function agentPath(sessionRoute: string, suffix: string): string | null {
+  if (!/^\/[A-Za-z0-9/_-]+$/.test(sessionRoute)) return null;
+  return `/api/bff/tutor${sessionRoute}${suffix}`;
+}
+
+const badRoute = <T>() =>
+  err<T>("AGENT_ROUTE_INVALID", "Agent session route from the server was not usable");
+
+export interface AgentOpenResult {
+  sessionId: string;
+  tutorKey: string;
+  tutorName?: string;
+  negotiatedLevel?: string;
+  rung?: string;
+  profileVersion?: string | null;
+}
+
+/** One lesson-beat observation for the agent (tutor-svc parseObservation). */
+export interface AgentObservationInput {
+  beatIndex: number;
+  totalBeats: number;
+  beatKind: "guided" | "check";
+  prompt: string;
+  learnerResponse: string;
+  isCorrect: boolean;
+  attemptsOnBeat?: number;
+  hintsUsed?: number;
+  recentMissStreak?: number;
+  secondsOnBeat?: number;
+}
+
+/** tutor-svc TurnDecision — the wire result of one observation. */
+export interface AgentTurnDecision {
+  kind: "action" | "deterministic";
+  action: ({ kind: string } & Record<string, unknown>) | null;
+  effect: "advance" | "insert_beat" | "non_structural" | "end" | null;
+  reason: string | null;
+  rung: string;
+  seq: number;
+  latencyMs: number;
+}
+
+export function openAgentSession(
+  sessionRoute: string,
+  input: { learnerId: string; tutorKey: string; lessonRunId?: string },
+): Promise<Result<AgentOpenResult>> {
+  const path = agentPath(sessionRoute, "/open");
+  if (!path) return Promise.resolve(badRoute<AgentOpenResult>());
+  return jsonCall<AgentOpenResult>(path, input);
+}
+
+export function sendAgentObservation(
+  sessionRoute: string,
+  agentSessionId: string,
+  input: { learnerId: string; observation: AgentObservationInput },
+): Promise<Result<AgentTurnDecision>> {
+  const path = agentPath(sessionRoute, `/${encodeURIComponent(agentSessionId)}/turn`);
+  if (!path) return Promise.resolve(badRoute<AgentTurnDecision>());
+  return jsonCall<AgentTurnDecision>(path, input);
+}
+
+export function closeAgentSession(
+  sessionRoute: string,
+  agentSessionId: string,
+  input: {
+    reason?: string;
+    beatsCompleted?: number;
+    checksCorrect?: number;
+    checksTotal?: number;
+    learnerFirstName?: string;
+    locale?: string;
+  } = {},
+): Promise<Result<{ status: string; sessionId: string; parentNote?: string | null }>> {
+  const path = agentPath(sessionRoute, `/${encodeURIComponent(agentSessionId)}/close`);
+  if (!path) return Promise.resolve(badRoute<{ status: string; sessionId: string; parentNote?: string | null }>());
+  return jsonCall(path, input);
+}
+
 // ---- Offline shell-event outbox (design handoff README §3) -----------------
 // "offline is NOT a gate": the saved lesson keeps playing, and fire-and-forget
 // telemetry (shell events + explainer engagement) queues durably in

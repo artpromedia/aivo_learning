@@ -1,0 +1,98 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.2.0/TutorAgentReadiness.schema.json",
+  "contractVersion": "1.2.0",
+  "$ref": "#/definitions/TutorAgentReadiness",
+  "definitions": {
+    "TutorAgentReadiness": {
+      "type": "object",
+      "properties": {
+        "tutorKey": {
+          "type": "string",
+          "enum": [
+            "nova",
+            "sage",
+            "spark",
+            "chrono",
+            "pixel",
+            "echo",
+            "harmony",
+            "atlas",
+            "cadence",
+            "vigor",
+            "lingua",
+            "forge",
+            "compass",
+            "muse"
+          ]
+        },
+        "tutorProfileVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "readinessState": {
+          "type": "string",
+          "enum": [
+            "absent",
+            "declared_only",
+            "implemented",
+            "wired",
+            "training_data_insufficient",
+            "trained",
+            "evaluated",
+            "shadow",
+            "canary",
+            "production",
+            "degraded",
+            "disabled",
+            "unsupported"
+          ]
+        },
+        "deploymentStage": {
+          "type": "string",
+          "enum": [
+            "offline",
+            "shadow",
+            "staging",
+            "canary",
+            "production"
+          ]
+        },
+        "rolloutPercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "killSwitchEngaged": {
+          "type": "boolean"
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "computedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "tutorKey",
+        "tutorProfileVersion",
+        "readinessState",
+        "deploymentStage",
+        "rolloutPercent",
+        "paused",
+        "killSwitchEngaged",
+        "reasonCodes",
+        "computedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

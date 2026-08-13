@@ -1,0 +1,492 @@
+[
+  {
+    "sourceKey": "gutenberg-11",
+    "sourceClass": "open_license",
+    "title": "Alice's Adventures in Wonderland (Project Gutenberg #11, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-12",
+    "sourceClass": "open_license",
+    "title": "Through the Looking-Glass (Project Gutenberg #12, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-16",
+    "sourceClass": "open_license",
+    "title": "Peter Pan (Project Gutenberg #16, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-21",
+    "sourceClass": "open_license",
+    "title": "Aesop's Fables (Project Gutenberg #21, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-55",
+    "sourceClass": "open_license",
+    "title": "The Wonderful Wizard of Oz (Project Gutenberg #55, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-74",
+    "sourceClass": "open_license",
+    "title": "The Adventures of Tom Sawyer (Project Gutenberg #74, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-76",
+    "sourceClass": "open_license",
+    "title": "Adventures of Huckleberry Finn (Project Gutenberg #76, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-98",
+    "sourceClass": "open_license",
+    "title": "A Tale of Two Cities (Project Gutenberg #98, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-120",
+    "sourceClass": "open_license",
+    "title": "Treasure Island (Project Gutenberg #120, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-236",
+    "sourceClass": "open_license",
+    "title": "The Jungle Book (Project Gutenberg #236, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-289",
+    "sourceClass": "open_license",
+    "title": "The Wind in the Willows (Project Gutenberg #289, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-1342",
+    "sourceClass": "open_license",
+    "title": "Pride and Prejudice (Project Gutenberg #1342, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-1661",
+    "sourceClass": "open_license",
+    "title": "The Adventures of Sherlock Holmes (Project Gutenberg #1661, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-2591",
+    "sourceClass": "open_license",
+    "title": "Grimms' Fairy Tales (Project Gutenberg #2591, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-2781",
+    "sourceClass": "open_license",
+    "title": "Just So Stories (Project Gutenberg #2781, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-113",
+    "sourceClass": "open_license",
+    "title": "The Secret Garden (Project Gutenberg #113, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-14474",
+    "sourceClass": "open_license",
+    "title": "The Chemical History of a Candle (Project Gutenberg #14474, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-205",
+    "sourceClass": "open_license",
+    "title": "Walden (Project Gutenberg #205, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-1228",
+    "sourceClass": "open_license",
+    "title": "On the Origin of Species (Project Gutenberg #1228, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-1",
+    "sourceClass": "open_license",
+    "title": "The Declaration of Independence (Project Gutenberg #1, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "gutenberg-5",
+    "sourceClass": "open_license",
+    "title": "The United States Constitution (Project Gutenberg #5, PG boilerplate stripped)",
+    "rightsHolder": "public domain",
+    "licenseIdentifier": "public-domain",
+    "licenseSnapshot": {
+      "identifier": "public-domain",
+      "url": "https://www.gutenberg.org/policy/permission.html",
+      "textSha256": null,
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-math",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 math topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-science",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 science topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-history",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 history topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-geography",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 geography topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-coding",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 coding topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-speech",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 speech topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-sel",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 sel topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-music",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 music topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-pe-health",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 pe_health topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-world-languages",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 world_languages topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-engineering",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 engineering topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-life-skills",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 life_skills topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-creative-arts",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 creative_arts topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  },
+  {
+    "sourceKey": "simple-wikipedia-reading",
+    "sourceClass": "open_license",
+    "title": "Simple English Wikipedia \u2014 reading topic extracts",
+    "rightsHolder": "Wikipedia contributors",
+    "licenseIdentifier": "CC-BY-SA-4.0",
+    "licenseSnapshot": {
+      "identifier": "CC-BY-SA-4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+      "textSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAt": "2026-08-12T22:16:47Z"
+    },
+    "tombstoned": false
+  }
+]

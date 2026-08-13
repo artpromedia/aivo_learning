@@ -20,6 +20,8 @@ import { subscribeRelationshipRevocations } from "./realtime/relationship-consum
 import { registerEfRoutes } from "./routes/ef.js";
 import { registerTutorSessionRoutes } from "./routes/tutorSession.js";
 import { registerAgentSessionRoutes } from "./routes/agentSession.js";
+import { registerAgentOpsRoutes } from "./routes/agentOps.js";
+import { registerAgentAvailabilityRoute } from "./routes/agentAvailability.js";
 import { registerTutorSurfaceRoutes } from "./routes/tutorSurface.js";
 import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
@@ -94,6 +96,10 @@ export async function buildApp() {
   registerEfRoutes(app, db);
   registerTutorSessionRoutes(app, db);
   registerAgentSessionRoutes(app, db);
+  // All-Tutors program: per-tutor ops (readiness matrix, pause/kill,
+  // trace review) + the availability probe lesson-shell prepare consults.
+  registerAgentOpsRoutes(app, db);
+  registerAgentAvailabilityRoute(app, db);
   registerTutorSurfaceRoutes(app, db);
   registerTutorSurfaceSubmitRoute(app, db);
   registerTutorRecommendationCandidatesRoute(app, db);

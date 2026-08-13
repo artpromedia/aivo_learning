@@ -110,6 +110,16 @@ export interface AiTurnResult {
   rationale?: string;
   fallback_reason?: string | null;
   usage?: { prompt_tokens?: number; completion_tokens?: number; model?: string };
+  /** Honest serving receipt (ai-svc TurnServing). `aivo_self_hosted` only
+   *  ever arrives with the gateway's own artifact attribution. */
+  serving?: {
+    mode?: string;
+    model?: string;
+    deployment_id?: string | null;
+    artifact_digest?: string | null;
+    serving_stage?: string | null;
+    prompt_version?: string;
+  };
 }
 
 /** What the orchestrator returns to the BFF for one turn. */
@@ -152,6 +162,17 @@ export interface DecisionTraceInput {
   decision: string;
   rung: AgentRung;
   latencyMs: number;
+  /** All-Tutors program: exact version/serving bindings for the turn
+   *  (TutorAgentTurnEnvelope). Populated on every new trace. */
+  profileVersion?: string;
+  policyVersion?: string;
+  promptVersion?: string;
+  modelId?: string;
+  servingMode?: string;
+  fallbackReason?: string;
+  deploymentId?: string;
+  artifactDigest?: string;
+  correlationId?: string;
 }
 
 export interface AgentStore {
@@ -176,7 +197,13 @@ export interface OrchestratorDeps {
   runDomainTool?(
     name: string,
     args: Record<string, unknown>,
-    ctx: { learnerId: string; observation: LessonObservation },
+    ctx: {
+      learnerId: string;
+      observation: LessonObservation;
+      /** Compact brain context (DAPE profile, grade band, language profile)
+       *  so access-profile-aware tools never fabricate an access fact. */
+      brain?: Record<string, unknown>;
+    },
   ): Promise<Record<string, unknown>>;
   /**
    * Wave E (S11): write-tool executor (file_evidence,
@@ -245,6 +272,19 @@ export const DOMAIN_TOOLS: ReadonlySet<AgentToolId> = new Set([
   "evaluate_science_answer",
   "score_pronunciation",
   "break_down_task",
+  // All-Tutors Agentic Program — every canonical tutor carries at least
+  // one domain tool with a real executor (agent/domain/*). Tools whose
+  // backend is unavailable refuse honestly; none fabricate success.
+  "analyze_writing",
+  "inspect_historical_source",
+  "run_code",
+  "select_regulation_activity",
+  "lookup_geography_fact",
+  "analyze_rhythm_pattern",
+  "adapt_movement_activity",
+  "get_language_activity",
+  "run_engineering_calc",
+  "critique_artwork_composition",
 ] as AgentToolId[]);
 
 /** Write tools (Wave E S11) — executable only with a runWriteTool dep. */
@@ -501,6 +541,13 @@ export class AgentOrchestrator {
     observation: LessonObservation;
     /** TutorDefinition resolver — injected so tests can use fixtures. */
     getDefinition(tutorKey: string): TutorDefinition | undefined;
+    /** TutorAgentProfile version bindings for the trace envelope. Optional
+     *  so legacy tests run unchanged; the route always wires it. */
+    getProfileBindings?(tutorKey: string):
+      | { profileVersion: string; actionPolicyVersion: string; promptVersion: string }
+      | undefined;
+    /** Correlation id for the turn (the route passes its request id). */
+    correlationId?: string;
   }): Promise<TurnDecision | { error: string; status: 403 | 404 | 409 }> {
     const now = this.deps.now ?? Date.now;
     const started = now();
@@ -532,10 +579,16 @@ export class AgentOrchestrator {
 
     const digest = observationDigest(input.observation);
     const seq = state.seq + 1;
+    const bindings = input.getProfileBindings?.(state.tutorKey);
     const finish = async (
       decision: string,
       result: Omit<TurnDecision, "rung" | "seq" | "latencyMs">,
-      extras: { action?: AgentWireAction | null; rationale?: string } = {},
+      extras: {
+        action?: AgentWireAction | null;
+        rationale?: string;
+        /** Serving receipt from ai-svc when a model call actually served. */
+        serving?: AiTurnResult["serving"];
+      } = {},
     ): Promise<TurnDecision> => {
       const latencyMs = Math.max(0, Math.round(now() - started));
       // S13: A/B telemetry — one counter increment per turn (tutor × rung
@@ -543,6 +596,15 @@ export class AgentOrchestrator {
       recordAgentTurn(state.tutorKey, ladder.current(), decision);
       const nextState: AgentSessionState = { ...state, seq, ladder: ladder.snapshot() };
       await this.deps.store.saveAgentState(input.sessionId, nextState);
+      // Envelope binding: a turn that never reached a model — or whose
+      // model answer was discarded — is deterministic_fallback with the
+      // decision string's reason. A model-served turn carries the ai-svc
+      // serving receipt verbatim; this service never upgrades a mode.
+      const serving = extras.serving;
+      const servingMode =
+        result.kind === "action" && serving?.mode
+          ? serving.mode
+          : "deterministic_fallback";
       await this.deps.store.insertTrace({
         tenantId: session.tenantId,
         sessionId: input.sessionId,
@@ -555,6 +617,18 @@ export class AgentOrchestrator {
         decision,
         rung: ladder.current(),
         latencyMs,
+        profileVersion: bindings?.profileVersion,
+        policyVersion: bindings?.actionPolicyVersion,
+        promptVersion: serving?.prompt_version || bindings?.promptVersion,
+        modelId: serving?.model || undefined,
+        servingMode,
+        fallbackReason:
+          servingMode === "deterministic_fallback"
+            ? (result.reason ?? decision).slice(0, 160)
+            : undefined,
+        deploymentId: serving?.deployment_id ?? undefined,
+        artifactDigest: serving?.artifact_digest ?? undefined,
+        correlationId: input.correlationId,
       });
       return { ...result, rung: ladder.current(), seq, latencyMs };
     };
@@ -762,12 +836,16 @@ export class AgentOrchestrator {
     if (!aiResult || aiResult.kind !== "action" || !aiResult.action) {
       const reason = aiResult?.fallback_reason ?? "no_action";
       ladder.recordFailure(reason);
-      return finish(`fallback:${reason}`.slice(0, 120), {
-        kind: "deterministic",
-        action: null,
-        effect: null,
-        reason: "agent_fallback",
-      });
+      return finish(
+        `fallback:${reason}`.slice(0, 120),
+        {
+          kind: "deterministic",
+          action: null,
+          effect: null,
+          reason: "agent_fallback",
+        },
+        { serving: aiResult?.serving },
+      );
     }
 
     // 5. Structural guard — the SessionMachine mirror has the last word.
@@ -775,12 +853,16 @@ export class AgentOrchestrator {
     const verdict = machine.proposeTransition(aiResult.action);
     if (!verdict.accepted) {
       ladder.recordTurn(latency);
-      return finish(`rejected:${verdict.reason}`.slice(0, 120), {
-        kind: "deterministic",
-        action: null,
-        effect: null,
-        reason: `guard_${verdict.reason}`,
-      });
+      return finish(
+        `rejected:${verdict.reason}`.slice(0, 120),
+        {
+          kind: "deterministic",
+          action: null,
+          effect: null,
+          reason: `guard_${verdict.reason}`,
+        },
+        { serving: aiResult.serving },
+      );
     }
 
     ladder.recordTurn(latency);
@@ -789,7 +871,7 @@ export class AgentOrchestrator {
       action: aiResult.action,
       effect: verdict.effect,
       reason: null,
-    }, { action: aiResult.action, rationale: aiResult.rationale ?? "" });
+    }, { action: aiResult.action, rationale: aiResult.rationale ?? "", serving: aiResult.serving });
   }
 
   /** Execute one tool. Errors become payloads — a flaky instrument never
@@ -842,6 +924,7 @@ export class AgentOrchestrator {
             return await this.deps.runDomainTool(name, args, {
               learnerId: ctx.learnerId,
               observation: ctx.observation,
+              brain: ctx.brain,
             });
           }
           // Wave E (S12): the memory tool — consent + policy + cap gated.

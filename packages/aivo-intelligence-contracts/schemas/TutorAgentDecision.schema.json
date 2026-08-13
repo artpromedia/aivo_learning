@@ -1,0 +1,382 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.2.0/TutorAgentDecision.schema.json",
+  "contractVersion": "1.2.0",
+  "$ref": "#/definitions/TutorAgentDecision",
+  "definitions": {
+    "TutorAgentDecision": {
+      "type": "object",
+      "properties": {
+        "decisionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "envelope": {
+          "type": "object",
+          "properties": {
+            "tenantId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "learnerId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "tutorKey": {
+              "type": "string",
+              "enum": [
+                "nova",
+                "sage",
+                "spark",
+                "chrono",
+                "pixel",
+                "echo",
+                "harmony",
+                "atlas",
+                "cadence",
+                "vigor",
+                "lingua",
+                "forge",
+                "compass",
+                "muse"
+              ]
+            },
+            "tutorProfileVersion": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            },
+            "sessionId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "lessonRunId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "objectiveId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "skillId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "brainRevisionId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "governedProfileRevisionId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "observedStateVersion": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "curriculumVersion": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "curriculumAssignmentId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "curriculumUnitId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "curriculumObjectiveId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "accessPlanVersion": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "functioningLevel": {
+              "type": "string",
+              "enum": [
+                "STANDARD",
+                "SUPPORTED",
+                "LOW_VERBAL",
+                "NON_VERBAL",
+                "PRE_SYMBOLIC"
+              ]
+            },
+            "policyVersion": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "promptVersion": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "modelFamily": {
+              "type": "string",
+              "enum": [
+                "aivo-educore",
+                "aivo-embed",
+                "aivo-rerank",
+                "aivo-safety",
+                "aivo-kt",
+                "aivo-policy",
+                "aivo-formative",
+                "aivo-vision",
+                "aivo-asr",
+                "aivo-tts"
+              ]
+            },
+            "modelVersion": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "deploymentId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "modelArtifactDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "servingMode": {
+              "type": "string",
+              "enum": [
+                "aivo_self_hosted",
+                "hosted_fallback",
+                "deterministic_fallback",
+                "unavailable"
+              ]
+            },
+            "fallbackReason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "correlationId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "causationId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "evidenceIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+              }
+            },
+            "outcomeId": {
+              "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "decidedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+            }
+          },
+          "required": [
+            "tenantId",
+            "learnerId",
+            "tutorKey",
+            "tutorProfileVersion",
+            "sessionId",
+            "functioningLevel",
+            "policyVersion",
+            "promptVersion",
+            "modelFamily",
+            "servingMode",
+            "correlationId",
+            "evidenceIds",
+            "seq",
+            "decidedAt"
+          ],
+          "additionalProperties": false
+        },
+        "observationDigest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "advance",
+                  "remediate",
+                  "switch_modality",
+                  "insert_scaffold",
+                  "offer_break",
+                  "end_early",
+                  "present_surface",
+                  "say"
+                ]
+              },
+              "allowed": {
+                "type": "boolean"
+              },
+              "reasonCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "allowed",
+              "reasonCodes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "decisionClass": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "rejected",
+            "fallback",
+            "skipped"
+          ]
+        },
+        "selectedAction": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "$ref": "#/definitions/TutorAgentDecision/properties/candidates/items/properties/kind"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TutorAgentDecision/properties/candidates/items/properties/reasonCodes/items"
+          }
+        },
+        "toolCalls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "callId": {
+                "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+              },
+              "toolId": {
+                "type": "string",
+                "enum": [
+                  "get_learner_snapshot",
+                  "get_skill_position",
+                  "get_curriculum_context",
+                  "read_math_work",
+                  "analyze_writing",
+                  "evaluate_science_answer",
+                  "inspect_historical_source",
+                  "run_code",
+                  "score_pronunciation",
+                  "select_regulation_activity",
+                  "lookup_geography_fact",
+                  "analyze_rhythm_pattern",
+                  "adapt_movement_activity",
+                  "get_language_activity",
+                  "run_engineering_calc",
+                  "break_down_task",
+                  "critique_artwork_composition",
+                  "file_evidence",
+                  "propose_recommendation",
+                  "remember"
+                ]
+              },
+              "arguments": {
+                "type": "object",
+                "additionalProperties": {}
+              },
+              "requestedAt": {
+                "$ref": "#/definitions/TutorAgentDecision/properties/envelope/properties/decidedAt"
+              }
+            },
+            "required": [
+              "callId",
+              "toolId",
+              "arguments",
+              "requestedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "toolResults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "callId": {
+                "$ref": "#/definitions/TutorAgentDecision/properties/decisionId"
+              },
+              "toolId": {
+                "$ref": "#/definitions/TutorAgentDecision/properties/toolCalls/items/properties/toolId"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resultDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "result": {
+                "type": "object",
+                "additionalProperties": {}
+              },
+              "latencyMs": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "callId",
+              "toolId",
+              "ok",
+              "resultDigest",
+              "latencyMs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "policyVerdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "not-evaluated"
+          ]
+        },
+        "guardVerdict": {
+          "$ref": "#/definitions/TutorAgentDecision/properties/policyVerdict"
+        },
+        "safetyVerdict": {
+          "$ref": "#/definitions/TutorAgentDecision/properties/policyVerdict"
+        },
+        "latencyMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "decisionId",
+        "envelope",
+        "observationDigest",
+        "candidates",
+        "decisionClass",
+        "selectedAction",
+        "reasonCodes",
+        "toolCalls",
+        "toolResults",
+        "policyVerdict",
+        "guardVerdict",
+        "safetyVerdict",
+        "latencyMs"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -264,6 +264,17 @@ jobs:
       - name: Release gate (zero-tolerance — meta-tests, then every auditor blocks on P0–P3)
         run: pnpm release:gate
 
+      # Tutor-agent program gates: profile-count/drift across the three tutor
+      # registries, domain-tool parity, dataset-manifest integrity, client
+      # model-provider bypass (pinned legacy baseline), and no-online-training.
+      # Node builtins only, so it needs no install. --self-test first proves
+      # each check can fail (sabotaged synthetic fixtures) before the real
+      # tree is judged — a gate that cannot fail certifies nothing.
+      - name: Tutor agent gates (self-test, then blocking checks)
+        run: |
+          node scripts/check-tutor-agent-gates.mjs --self-test
+          node scripts/check-tutor-agent-gates.mjs
+
       - name: Upload release-gate evidence (always, incl. failures)
         if: always()
         uses: actions/upload-artifact@v4

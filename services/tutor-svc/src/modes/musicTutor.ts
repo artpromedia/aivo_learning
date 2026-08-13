@@ -54,7 +54,7 @@ export const musicTutor: TutorDefinition = defineTutor({
     "12": "scaffold",
   },
   // Wave E (S8): agent loop instruments + per-level action policy.
-  toolset: ["get_learner_snapshot", "get_skill_position", "get_curriculum_context", "file_evidence", "propose_recommendation"],
+  toolset: ["get_learner_snapshot", "get_skill_position", "get_curriculum_context", "analyze_rhythm_pattern", "file_evidence", "propose_recommendation"],
   actionPolicy: standardActionPolicy(),
   memoryPolicy: NO_MEMORY,
   policy: {

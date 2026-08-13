@@ -19,6 +19,7 @@ import {
   tutorDecisionTraces,
   tutorSessionEvidence,
   tutorMemories,
+  tutorAgentOutcomes,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { internalServiceHeaders } from "@aivo/security";
@@ -37,6 +38,8 @@ import { executeDomainTool } from "../agent/tools.js";
 import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
 import { getTutorDefinition } from "../modes/registry.js";
+import { getTutorAgentProfile } from "../agent/profiles.js";
+import { resolveTutorAgentGate } from "../agent/tutor-controls.js";
 import { agenticGate } from "../agent/eval-gate.js";
 import {
   tutorAgenticModeFlagOn,
@@ -350,6 +353,16 @@ export function registerAgentSessionRoutes(
         decision: trace.decision,
         rung: trace.rung,
         latencyMs: trace.latencyMs,
+        // All-Tutors program: exact version/serving bindings (envelope).
+        profileVersion: trace.profileVersion ?? null,
+        policyVersion: trace.policyVersion ?? null,
+        promptVersion: trace.promptVersion ?? null,
+        modelId: trace.modelId ?? null,
+        servingMode: trace.servingMode ?? null,
+        fallbackReason: trace.fallbackReason ?? null,
+        deploymentId: trace.deploymentId ?? null,
+        artifactDigest: trace.artifactDigest ?? null,
+        correlationId: trace.correlationId ?? null,
       });
     },
   };
@@ -425,6 +438,19 @@ export function registerAgentSessionRoutes(
     if (!def) return reply.code(404).send({ error: `unknown tutor "${tutorKey}"` });
     if (!def.toolset || !def.actionPolicy) {
       return reply.code(409).send({ error: `tutor "${tutorKey}" has no agent policy` });
+    }
+
+    // All-Tutors program: PER-TUTOR gate layered after the global gates —
+    // active contract-valid profile + AGENT_ENABLED_TUTORS certification
+    // boundary + operator pause/kill switch. One tutor's withdrawal never
+    // touches the other thirteen.
+    const tutorGate = await resolveTutorAgentGate(tutorKey, db);
+    if (!tutorGate.available) {
+      return reply.code(403).send({
+        error: `agentic mode is not enabled for ${tutorKey}: ${tutorGate.reason}`,
+        code: "AGENTIC_DISABLED_FOR_TUTOR",
+        reasonCode: tutorGate.reasonCode,
+      });
     }
 
     // Ownership gate: the BFF previously enforced this upstream, but the
@@ -566,6 +592,7 @@ export function registerAgentSessionRoutes(
       tutorName: def.persona.name,
       negotiatedLevel: negotiated,
       rung: "full",
+      profileVersion: getTutorAgentProfile(tutorKey)?.profileVersion ?? null,
       ...(usage ? { usage } : {}),
     };
   });
@@ -588,6 +615,19 @@ export function registerAgentSessionRoutes(
       learnerId,
       observation,
       getDefinition: getTutorDefinition,
+      // Envelope bindings: which profile/policy/prompt versions decided
+      // this turn, persisted on every decision trace.
+      getProfileBindings: (tutorKey: string) => {
+        const profile = getTutorAgentProfile(tutorKey);
+        return profile
+          ? {
+              profileVersion: profile.profileVersion,
+              actionPolicyVersion: profile.actionPolicyVersion,
+              promptVersion: profile.promptVersion,
+            }
+          : undefined;
+      },
+      correlationId: String(request.id ?? ""),
     });
     if ("error" in result) {
       return reply.code(result.status).send({ error: result.error });
@@ -717,6 +757,62 @@ export function registerAgentSessionRoutes(
         request.log?.warn?.(
           { err: err instanceof Error ? err.message : String(err), sessionId },
           "agent parent-note composition failed (non-fatal)",
+        );
+      }
+    }
+
+    // Phase 5 — the tutor-agent outcome loop: one measured session outcome
+    // linked to the decision traces, per the TutorAgentOutcome contract.
+    // Outcomes NEVER trigger a weight update; they feed the offline dataset
+    // pipeline only after de-identification and governance approval.
+    if (agentState && agentState.seq > 0) {
+      try {
+        const closeReason = typeof body.reason === "string" ? body.reason : "player_done";
+        const traces = (await db
+          .select()
+          .from(tutorDecisionTraces)
+          .where(eq(tutorDecisionTraces.sessionId, sessionId))) as Array<{
+          decision: string;
+          latencyMs: number;
+          fallbackReason: string | null;
+          profileVersion: string | null;
+        }>;
+        const evidence = (await db
+          .select()
+          .from(tutorSessionEvidence)
+          .where(eq(tutorSessionEvidence.sessionId, sessionId))) as Array<{ id: string }>;
+        const endedEarly = traces.some((t) => t.decision === "accepted:end_early");
+        const outcomeKind = endedEarly
+          ? "ended-early"
+          : closeReason === "abandoned"
+            ? "abandoned"
+            : "completed-session";
+        const fallbacks = traces.filter((t) => t.decision.startsWith("fallback:"));
+        const avgLatency =
+          traces.length > 0
+            ? Math.round(traces.reduce((a, t) => a + (t.latencyMs || 0), 0) / traces.length)
+            : null;
+        await db.insert(tutorAgentOutcomes).values({
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          sessionId,
+          tutorKey: agentState.tutorKey,
+          profileVersion: traces.find((t) => t.profileVersion)?.profileVersion ?? null,
+          outcomeKind,
+          evidenceChannel: "independent",
+          evidenceIds: evidence.map((e) => e.id),
+          sessionCompleted: outcomeKind === "completed-session",
+          fallbackReason:
+            fallbacks.length > 0
+              ? (fallbacks[fallbacks.length - 1].fallbackReason ??
+                fallbacks[fallbacks.length - 1].decision.slice(0, 160))
+              : null,
+          latencyMs: avgLatency,
+        });
+      } catch (err) {
+        request.log?.warn?.(
+          { err: err instanceof Error ? err.message : String(err), sessionId },
+          "agent outcome persistence failed (non-fatal)",
         );
       }
     }

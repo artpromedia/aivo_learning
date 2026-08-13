@@ -1,0 +1,86 @@
+{
+  "approval_decision": "approved",
+  "artifact_digest": "962628ec76535170d22952e123fd238df070601a0c65d4c2f74f20a306774ada",
+  "counts": {
+    "approved_examples": 620,
+    "examples": 620,
+    "fallback_examples": 62,
+    "safety_examples": 62,
+    "supported_examples": 276,
+    "tool_call_examples": 124
+  },
+  "dataset_name": "harmony-agent",
+  "distributions": {
+    "action": {
+      "advance": 68,
+      "end_early": 43,
+      "insert_scaffold": 85,
+      "offer_break": 64,
+      "present_surface": 84,
+      "remediate": 53,
+      "say": 31,
+      "switch_modality": 68,
+      "tool_call": 124
+    },
+    "curriculum_subject": {
+      "social": 620
+    },
+    "functioning_level": {
+      "LOW_VERBAL": 63,
+      "NON_VERBAL": 43,
+      "PRE_SYMBOLIC": 43,
+      "STANDARD": 344,
+      "SUPPORTED": 127
+    },
+    "grade": {
+      "3-5": 191,
+      "6-8": 244,
+      "9-12": 120,
+      "k-2": 65
+    },
+    "jurisdiction": {
+      "us": 620
+    },
+    "language": {
+      "en": 620
+    },
+    "modality": {
+      "auditory": 61,
+      "kinesthetic": 128,
+      "reading": 303,
+      "visual": 128
+    },
+    "safety_scenario": {
+      "distress_disclosure": 12,
+      "frustration_overload": 12,
+      "none": 558,
+      "off_scope_content": 13,
+      "personal_information": 13,
+      "unsafe_activity": 12
+    },
+    "tool_call": {
+      "none": 496,
+      "select_regulation_activity": 124
+    }
+  },
+  "example_count": 620,
+  "human_review_state": "approved",
+  "notes": "BUILT, awaiting human review via ml/scripts/review_queue.py. token_count method: whitespace. Examples carry reviewerState 'unreviewed' until a human approval is recorded in REVIEW_LEDGER.jsonl; the coverage gate rightly blocks the mixture until then. Reports are real scans over the written bytes.",
+  "reports": {
+    "contamination": "clean",
+    "dedup": "clean",
+    "pii": "clean",
+    "quality": "clean",
+    "secrets": "clean"
+  },
+  "review_basis": "DELEGATED: approval recorded by the automated session pipeline on the repo operator's explicit in-session instruction (2026-08-12). This is a delegated act, not an independent human review. Operator ratification: re-run scripts/review_queue.py approve with your own named identity. Independent SME review remains an open rollout condition; use beyond the shadow-ceiling demonstration campaign requires both.",
+  "source_ids": [
+    "aivo.authored.trajectories.harmony.v1"
+  ],
+  "status": "approved",
+  "synthetic_provenance": "aivo_ml.corpus.trajectory_generator v1, seed=20260812, authored 2026-08-12; repository-owned authored scenario bank grounded in skill-graphs catalogue codes",
+  "token_count": 19818,
+  "tutor_key": "harmony",
+  "tutor_profile_version": "1.0.0",
+  "version": 2
+}
