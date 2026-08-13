@@ -93,7 +93,8 @@ def now_utc() -> str:
 
 def git_sha() -> str:
     return subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+        ["git", "rev-parse", "HEAD"],  # noqa: S607 — git from PATH; repo tooling, no untrusted input
+        cwd=REPO_ROOT, capture_output=True, text=True, check=True,
     ).stdout.strip()
 
 
@@ -297,10 +298,10 @@ def stage_eval() -> None:
     )
     results = run_suite(generate, EDU_EVAL_SUITE_V1, assets)
     sft_receipt = json.loads((OUT_ROOT / "sft" / "receipt.json").read_text(encoding="utf-8"))
-    dataset_digests = [manifest.digest()] + sorted(
+    dataset_digests = [manifest.digest(), *sorted(
         json.loads((TUTOR_DATA_ROOT / f"{t}-agent.manifest.json").read_text())["artifact_digest"]
         for t in TUTOR_KEYS
-    )
+    )]
     scorecard = ModelScorecard(
         scorecard_id=f"sc-{MODEL_ID}-{MODEL_VERSION}",
         model_id=MODEL_ID,
@@ -358,9 +359,9 @@ def stage_record() -> None:
             t: json.loads((TUTOR_DATA_ROOT / f"{t}-agent.manifest.json").read_text())["artifact_digest"]
             for t in TUTOR_KEYS
         },
-        "mixtureWeights": {t: 1 / 14 for t in TUTOR_KEYS},
+        "mixtureWeights": dict.fromkeys(TUTOR_KEYS, 1 / 14),
         "mixtureExamplesUsed": used,
-        "tutorProfileVersions": {t: "1.0.0" for t in TUTOR_KEYS},
+        "tutorProfileVersions": dict.fromkeys(TUTOR_KEYS, "1.0.0"),
         "actionVocabularyVersion": "tutor-agent-contracts@1.0.0 (8 actions)",
         "toolsetVersion": "all-tutors@1",
         "safetyPolicyVersion": "child-safety-floor@3",

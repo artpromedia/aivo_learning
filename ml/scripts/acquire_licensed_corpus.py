@@ -139,11 +139,13 @@ def now_utc() -> str:
 def fetch(url: str, timeout: int = 30, retries: int = 3) -> bytes:
     """Polite fetch with 429/503 backoff — a rate limit is a request to slow
     down, not a reason to lose the acquisition."""
+    if not url.startswith("https://"):
+        raise ValueError(f"refusing non-https fetch: {url}")
     delay = 20.0
     for attempt in range(retries + 1):
-        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310 — https-only, registry-driven URLs
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 — scheme asserted above
                 return resp.read()
         except urllib.error.HTTPError as err:
             if err.code in (429, 503) and attempt < retries:
@@ -177,8 +179,8 @@ def paragraphs(text: str, min_chars: int = 200, max_chars: int = 2_400) -> list[
     docs: list[str] = []
     buf: list[str] = []
     size = 0
-    for para in re.split(r"\n\s*\n", text):
-        para = re.sub(r"\s+", " ", para).strip()
+    for raw_para in re.split(r"\n\s*\n", text):
+        para = re.sub(r"\s+", " ", raw_para).strip()
         if not para:
             continue
         buf.append(para)
@@ -215,7 +217,7 @@ def acquire_gutenberg(shard_dir: Path, skipped: list[str]) -> list[CorpusSource]
             continue
         try:
             raw = fetch(url)
-        except Exception as exc:  # noqa: BLE001 — every failure is a skip, never a fake
+        except Exception as exc:
             skipped.append(f"gutenberg-{book['id']}: fetch failed ({exc})")
             continue
         text = raw.decode("utf-8-sig", errors="replace")
@@ -312,7 +314,7 @@ def acquire_wikipedia(shard_dir: Path, skipped: list[str]) -> list[CorpusSource]
             for topic in topics:
                 try:
                     got = fetch_wikipedia_extract(topic)
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     skipped.append(f"{source_id}:{topic}: fetch failed ({exc})")
                     continue
                 if got is None:

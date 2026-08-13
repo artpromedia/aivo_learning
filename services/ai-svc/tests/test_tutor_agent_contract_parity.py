@@ -146,16 +146,16 @@ def test_action_kind_enums_match_the_python_action_set():
 def test_ml_corpus_tutor_keys_match_frozen_contract():
     corpus = _load_ml_corpus()
     profile = _definition("TutorAgentProfile.schema.json")
-    assert corpus.TUTOR_KEYS == tuple(profile["properties"]["tutorKey"]["enum"])
+    assert tuple(profile["properties"]["tutorKey"]["enum"]) == corpus.TUTOR_KEYS
     # The turn envelope routes by the same keys; both artifacts must agree.
     envelope = _definition("TutorAgentTurnEnvelope.schema.json")
-    assert corpus.TUTOR_KEYS == tuple(envelope["properties"]["tutorKey"]["enum"])
+    assert tuple(envelope["properties"]["tutorKey"]["enum"]) == corpus.TUTOR_KEYS
 
 
 def test_ml_corpus_action_kinds_match_frozen_contract():
     corpus = _load_ml_corpus()
     candidate = _definition("TutorAgentActionCandidate.schema.json")
-    assert corpus.TUTOR_AGENT_ACTION_KINDS == tuple(candidate["properties"]["kind"]["enum"])
+    assert tuple(candidate["properties"]["kind"]["enum"]) == corpus.TUTOR_AGENT_ACTION_KINDS
     # ...and therefore the loop's closed action set (pinned to the same
     # artifact above) — training vocabulary and runtime vocabulary must
     # be one list, or the trained policy proposes illegal moves.
@@ -183,17 +183,17 @@ def test_ml_corpus_dataset_names_match_frozen_contract():
     # shared mixture — closing the list.
     assert dist_names[:-1] == tuple(f"{key}-agent" for key in tutor_keys)
     assert len(dist_names) == len(tutor_keys) + 1
-    assert corpus.TUTOR_AGENT_DATASET_NAMES == dist_names
-    assert corpus.SHARED_MIXTURE_NAME == dist_names[-1]
+    assert dist_names == corpus.TUTOR_AGENT_DATASET_NAMES
+    assert dist_names[-1] == corpus.SHARED_MIXTURE_NAME
 
 
 def test_ml_corpus_example_vocabularies_match_frozen_contract():
     corpus = _load_ml_corpus()
     example = _definition("TutorAgentTrainingExample.schema.json")
     props = example["properties"]
-    assert corpus.TUTOR_AGENT_FUNCTIONING_LEVELS == tuple(props["functioningLevel"]["enum"])
-    assert corpus.TUTOR_AGENT_GRADE_BANDS == tuple(props["gradeBand"]["enum"])
-    assert corpus.TUTOR_AGENT_EXAMPLE_SOURCES == tuple(
+    assert tuple(props["functioningLevel"]["enum"]) == corpus.TUTOR_AGENT_FUNCTIONING_LEVELS
+    assert tuple(props["gradeBand"]["enum"]) == corpus.TUTOR_AGENT_GRADE_BANDS
+    assert tuple(
         props["provenance"]["properties"]["source"]["enum"]
-    )
-    assert corpus.TUTOR_AGENT_REVIEW_STATES == tuple(props["reviewerState"]["enum"])
+    ) == corpus.TUTOR_AGENT_EXAMPLE_SOURCES
+    assert tuple(props["reviewerState"]["enum"]) == corpus.TUTOR_AGENT_REVIEW_STATES

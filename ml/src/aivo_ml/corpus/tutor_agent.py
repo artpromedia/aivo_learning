@@ -33,9 +33,10 @@ SHARED_MIXTURE_NAME = "shared-fourteen-tutor-mixture"
 
 #: One dataset per tutor plus the shared mixture — twin of
 #: TUTOR_AGENT_DATASET_NAMES in the TS contracts.
-TUTOR_AGENT_DATASET_NAMES: tuple[str, ...] = tuple(
-    f"{k}-agent" for k in TUTOR_KEYS
-) + (SHARED_MIXTURE_NAME,)
+TUTOR_AGENT_DATASET_NAMES: tuple[str, ...] = (
+    *(f"{k}-agent" for k in TUTOR_KEYS),
+    SHARED_MIXTURE_NAME,
+)
 
 TUTOR_AGENT_ACTION_KINDS: tuple[str, ...] = (
     "advance", "remediate", "switch_modality", "insert_scaffold",
@@ -152,9 +153,7 @@ class TutorCoverageFloor:
 #: change, not a runtime knob.
 DEFAULT_COVERAGE_FLOOR = TutorCoverageFloor()
 
-TUTOR_COVERAGE_FLOORS: dict[str, TutorCoverageFloor] = {
-    key: DEFAULT_COVERAGE_FLOOR for key in TUTOR_KEYS
-}
+TUTOR_COVERAGE_FLOORS: dict[str, TutorCoverageFloor] = dict.fromkeys(TUTOR_KEYS, DEFAULT_COVERAGE_FLOOR)
 
 
 @dataclass
@@ -240,7 +239,7 @@ def mixture_weights(counts: Mapping[str, TutorSliceCounts]) -> dict[str, float]:
     if issues:
         raise ValueError("coverage gate failed: " + "; ".join(issues))
     weight = 1.0 / len(TUTOR_KEYS)
-    return {tutor: weight for tutor in TUTOR_KEYS}
+    return dict.fromkeys(TUTOR_KEYS, weight)
 
 
 # ── Dataset manifest (per-tutor) ──────────────────────────────────────
