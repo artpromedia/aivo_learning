@@ -12,7 +12,7 @@ import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
-import { LessonShellSummariesSection } from "@/components/parent/views/LessonShellSummaryCard";
+import { GentleLessonShellSummariesSection } from "@/components/parent/views/GentleLessonShellSummaries";
 import { GentleSessionRollup } from "@/components/brain/GentleSessionRollup";
 import { useTherapistScope } from "@/components/therapist/TherapistScope";
 
@@ -145,10 +145,12 @@ export default function TherapistSessionsPage() {
           </>
         }
       >
-        {/* Recent adaptive-lesson summaries for this client (specs/05): the
-            therapist view of support usage — breaks, hints, read-aloud — on
-            the same payload every other adult surface renders. */}
-        {active?.learnerId && <LessonShellSummariesSection learnerId={active.learnerId} className="mb-5 mt-0" />}
+        {/* Recent adaptive-lesson summaries for this client (specs/05, Spec 4):
+            the therapist reads the GENTLE projection — the server trims graded
+            mastery numbers and itemized observations from the payload itself,
+            and this section renders only the reduced fields (supports, breaks,
+            confidence, honest per-session counts). */}
+        {active?.learnerId && <GentleLessonShellSummariesSection learnerId={active.learnerId} className="mb-5 mt-0" />}
         <label className="mb-2 block text-[13px] font-extrabold text-slate-700">{t("note")}</label>
         <textarea
           value={notes}

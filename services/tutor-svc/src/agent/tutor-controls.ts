@@ -22,6 +22,7 @@
 import { eq } from "drizzle-orm";
 import { tutorAgentControls } from "@aivo/db";
 import { getTutorAgentProfile, validateAllTutorAgentProfiles } from "./profiles.js";
+import { getTutorLifecycle, LEARNER_FACING_STAGES } from "./tutor-lifecycle.js";
 
 export const ENABLED_TUTORS_ENV = "AGENT_ENABLED_TUTORS";
 const CONTROLS_CACHE_MS = 15_000;
@@ -36,7 +37,8 @@ export interface TutorAgentGateDecision {
     | "profile_retired"
     | "tutor_not_enabled"
     | "tutor_kill_switch"
-    | "tutor_paused";
+    | "tutor_paused"
+    | "tutor_stage_withheld";
   /** Operator-readable reason. */
   reason: string;
 }
@@ -150,6 +152,23 @@ export async function resolveTutorAgentGate(
       available: false,
       reasonCode: "tutor_paused",
       reason: control.reason || `tutor "${tutorKey}" is paused by an operator`,
+    };
+  }
+  // Spec 5: a persisted lifecycle row is layer 4 — a stage outside the
+  // learner-facing ladder (canary/production/degraded) withholds the agentic
+  // surface (shadow serves no learner-facing traffic; disabled/eval-failed/
+  // rolled-back stages refuse outright). Absent row = the profile registry's
+  // compile-time state governs, exactly the pre-store behavior. The rollout
+  // PERCENT is enforced separately at session open (it needs the learnerId).
+  const lifecycle = await getTutorLifecycle(db, tutorKey);
+  if (lifecycle && !LEARNER_FACING_STAGES.has(lifecycle.stage)) {
+    return {
+      available: false,
+      reasonCode: "tutor_stage_withheld",
+      reason:
+        lifecycle.stage === "shadow"
+          ? `persisted stage "shadow" serves no learner-facing traffic`
+          : `persisted stage "${lifecycle.stage}" withholds agentic serving${lifecycle.reason ? ` (${lifecycle.reason})` : ""}`,
     };
   }
   return { available: true, reasonCode: "available", reason: "tutor agent available" };

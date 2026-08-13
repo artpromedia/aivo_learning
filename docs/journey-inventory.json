@@ -17,8 +17,8 @@
       "teacher": 16,
       "therapist": 11
     },
-    "controls": 606,
-    "serviceWired": 418,
+    "controls": 609,
+    "serviceWired": 421,
     "nextLocal": 188,
     "unwired": 0,
     "auditedNextLocalHandlers": 27
@@ -2430,6 +2430,20 @@
       "persona": "learner",
       "controls": [
         {
+          "name": "autosaveScratchPad",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/autosave",
+          "auditWired": null
+        },
+        {
+          "name": "createScratchPadSession",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/sessions",
+          "auditWired": null
+        },
+        {
           "name": "getLearnerActiveFocusSession",
           "wire": "next-local",
           "store": "web-bff",
@@ -2441,6 +2455,13 @@
           "wire": "service",
           "store": "services/learning-svc",
           "path": "/api/learning/sessions/${encodeURIComponent(sessionId)}",
+          "auditWired": null
+        },
+        {
+          "name": "submitScratchPad",
+          "wire": "service",
+          "store": "services/learning-svc",
+          "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/submit",
           "auditWired": null
         },
         {

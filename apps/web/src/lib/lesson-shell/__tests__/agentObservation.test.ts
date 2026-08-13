@@ -15,12 +15,14 @@ import {
   agentBeatKindFor,
   applyAgentActionThroughShell,
   buildAgentObservation,
+  isAgentSurfaceRenderable,
+  surfaceRequiresCaptureConsent,
   type AgentShellEffects,
   type AgentShellSnapshot,
 } from "../useLessonSession";
 import type { AgentTurnDecision } from "../../api/lesson-shell";
 import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/templates/nova.js";
-import type { Step } from "@aivo/lesson-shell";
+import type { RenderProfile, Step } from "@aivo/lesson-shell";
 
 const lesson = NOVA_TEMPLATES[0].lesson;
 const base = {
@@ -115,20 +117,36 @@ function decisionFor(action: Record<string, unknown> | null): AgentTurnDecision 
 /** Effect recorder: every triggered shell mechanic lands in `calls`, in order. */
 function recorder(overrides: Partial<AgentShellEffects> = {}) {
   const calls: string[] = [];
+  const presentedSteps: Step[] = [];
+  const presentedSurfaces: Array<{ surfaceType: string; spec: Record<string, unknown> }> = [];
   const fx: AgentShellEffects = {
     say: (t) => calls.push(`say:${t}`),
     revealScaffold: (t) => calls.push(`scaffold:${t}`),
     offerBreak: () => calls.push("offerBreak"),
     offerEndEarly: () => calls.push("offerEndEarly"),
     tapNext: () => calls.push("tapNext"),
+    applyStepPresentation: (s) => {
+      presentedSteps.push(s);
+      calls.push(`presentStep:${s.id}`);
+    },
+    presentSurface: (s) => {
+      presentedSurfaces.push(s);
+      calls.push(`presentSurface:${s.surfaceType}`);
+    },
     ...overrides,
   };
-  return { calls, fx };
+  return { calls, fx, presentedSteps, presentedSurfaces };
 }
+
+const guidedIndex = lesson.steps.indexOf(guidedStep);
 
 function ctx(partial: Partial<AgentShellSnapshot>): AgentShellSnapshot {
   return {
     step: guidedStep,
+    lesson,
+    stepIndex: guidedIndex,
+    renderProfile: null,
+    captureConsent: false,
     lastVerdict: null,
     hasPendingAdvance: false,
     breakOfferDeclinedForStep: false,
@@ -257,20 +275,237 @@ describe("applyAgentActionThroughShell — advance", () => {
   });
 });
 
-describe("applyAgentActionThroughShell — unchanged action mappings", () => {
-  it("keeps switch_modality and present_surface acknowledged applied:false (server-plan-driven)", () => {
-    for (const kind of ["switch_modality", "present_surface"]) {
+// ---------------------------------------------------------------------------
+// TAP-12 — switch_modality through the structural engine (spec §2)
+// ---------------------------------------------------------------------------
+
+const rpAllOff: RenderProfile = {
+  readAloudAuto: false,
+  chunking: false,
+  reducedChoices: false,
+  largeText: false,
+  visualsFirst: false,
+  simplifiedCopy: false,
+  breakReminders: false,
+  confidenceGoal: false,
+  voiceSupport: false,
+  extraWaitTime: false,
+  reducedMotion: false,
+  highContrast: false,
+  switchScan: false,
+  supports: [],
+  brainLine: "",
+};
+
+describe("applyAgentActionThroughShell — switch_modality (structural engine)", () => {
+  it("applies a REAL authored variant: the re-presented step swaps in, differing only in presentation", () => {
+    const { calls, fx, presentedSteps } = recorder();
+    const result = applyAgentActionThroughShell(
+      decisionFor({ kind: "switch_modality", modality: "reading" }),
+      ctx({}),
+      fx,
+    );
+    expect(result.applied).toBe(true);
+    expect(result.note).toMatch(/simplified_text/);
+    expect(calls).toEqual([`presentStep:${guidedStep.id}`]);
+    // The swapped step is the SAME step re-presented: identity, choices,
+    // answer, scoring and hints untouched — only `presentation` differs.
+    const presented = presentedSteps[0];
+    const { presentation, ...rest } = presented;
+    const { presentation: _orig, ...origRest } = guidedStep;
+    expect(presentation).toEqual({ modality: "reading", simplifiedText: true });
+    expect(rest).toEqual(origRest);
+  });
+
+  it("applies the visual variant only where a visual is authored (visuals_first means)", () => {
+    const { fx, presentedSteps } = recorder();
+    const result = applyAgentActionThroughShell(
+      decisionFor({ kind: "switch_modality", modality: "visual" }),
+      ctx({}),
+      fx,
+    );
+    expect(result.applied).toBe(true);
+    expect(result.note).toMatch(/visuals_first/);
+    expect(presentedSteps[0].presentation).toEqual({ modality: "visual", visualsFirst: true });
+  });
+
+  it("refuses kinesthetic honestly — no template authors a manipulative variant (no_variant)", () => {
+    const { calls, fx } = recorder();
+    expect(
+      applyAgentActionThroughShell(decisionFor({ kind: "switch_modality", modality: "kinesthetic" }), ctx({}), fx),
+    ).toEqual({ applied: false, reason: "no_variant" });
+    expect(calls).toEqual([]);
+  });
+
+  it("refuses no_variant when a render flag already serves the modality (readAloudAuto → auditory)", () => {
+    const { calls, fx } = recorder();
+    expect(
+      applyAgentActionThroughShell(
+        decisionFor({ kind: "switch_modality", modality: "auditory" }),
+        ctx({ renderProfile: { ...rpAllOff, readAloudAuto: true } }),
+        fx,
+      ),
+    ).toEqual({ applied: false, reason: "no_variant" });
+    expect(calls).toEqual([]);
+  });
+
+  it("passes the engine's other refusals through: already_presented / unknown_modality / no_step", () => {
+    const presentedLesson = {
+      ...lesson,
+      steps: lesson.steps.map((s, i) =>
+        i === guidedIndex ? { ...s, presentation: { modality: "reading" as const, simplifiedText: true } } : s,
+      ),
+    };
+    const { calls, fx } = recorder();
+    expect(
+      applyAgentActionThroughShell(
+        decisionFor({ kind: "switch_modality", modality: "reading" }),
+        ctx({ lesson: presentedLesson }),
+        fx,
+      ),
+    ).toEqual({ applied: false, reason: "already_presented" });
+    expect(
+      applyAgentActionThroughShell(decisionFor({ kind: "switch_modality", modality: "smell" }), ctx({}), fx),
+    ).toEqual({ applied: false, reason: "unknown_modality" });
+    expect(
+      applyAgentActionThroughShell(
+        decisionFor({ kind: "switch_modality", modality: "visual" }),
+        ctx({ stepIndex: lesson.steps.length }),
+        fx,
+      ),
+    ).toEqual({ applied: false, reason: "no_step" });
+    expect(calls).toEqual([]);
+  });
+
+  it("refuses honestly when the presentation mechanic is not wired (shell_unavailable)", () => {
+    const { calls, fx } = recorder({ applyStepPresentation: null });
+    expect(
+      applyAgentActionThroughShell(decisionFor({ kind: "switch_modality", modality: "reading" }), ctx({}), fx),
+    ).toEqual({ applied: false, reason: "shell_unavailable" });
+    expect(
+      applyAgentActionThroughShell(
+        decisionFor({ kind: "switch_modality", modality: "reading" }),
+        ctx({ lesson: null }),
+        recorder().fx,
+      ),
+    ).toEqual({ applied: false, reason: "shell_unavailable" });
+    expect(calls).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// TAP-12 — present_surface through the existing surface renderer path
+// ---------------------------------------------------------------------------
+
+describe("applyAgentActionThroughShell — present_surface", () => {
+  const choiceSpec = {
+    prompt: "Pick the bigger fraction",
+    choices: [
+      { id: "a", label: "2/4" },
+      { id: "b", label: "3/4", correct: true },
+    ],
+  };
+
+  it("applies a renderable surface: the slot mount carries {surfaceType, spec}", () => {
+    const { calls, fx, presentedSurfaces } = recorder();
+    const result = applyAgentActionThroughShell(
+      decisionFor({ kind: "present_surface", surface_type: "choice_grid", spec: choiceSpec }),
+      ctx({}),
+      fx,
+    );
+    expect(result).toEqual({ applied: true });
+    expect(calls).toEqual(["presentSurface:choice_grid"]);
+    expect(presentedSurfaces[0]).toEqual({ surfaceType: "choice_grid", spec: choiceSpec });
+  });
+
+  it("refuses a capture-type surface without recorded consent BEFORE mounting (consent_required)", () => {
+    const { calls, fx } = recorder();
+    const result = applyAgentActionThroughShell(
+      decisionFor({ kind: "present_surface", surface_type: "voice_response", spec: { prompt: "Say it" } }),
+      ctx({ captureConsent: false }),
+      fx,
+    );
+    expect(result).toEqual({ applied: false, reason: "consent_required" });
+    // Never mount-then-block: NOTHING fired.
+    expect(calls).toEqual([]);
+  });
+
+  it("mounts the capture-type surface when a real consent is recorded", () => {
+    const { calls, fx } = recorder();
+    const result = applyAgentActionThroughShell(
+      decisionFor({ kind: "present_surface", surface_type: "voice_response", spec: { prompt: "Say it" } }),
+      ctx({ captureConsent: true }),
+      fx,
+    );
+    expect(result).toEqual({ applied: true });
+    expect(calls).toEqual(["presentSurface:voice_response"]);
+  });
+
+  it("acknowledges an unrenderable type as partial with NO mount (the current step is the alternate)", () => {
+    for (const surfaceType of ["graph", "hologram_projector"]) {
       const { calls, fx } = recorder();
       const result = applyAgentActionThroughShell(
-        decisionFor({ kind, modality: "visual", surface: "whiteboard" }),
-        ctx({ hasPendingAdvance: true, lastVerdict: { result: "incorrect", engineAppliedReplacementSteps: false } }),
+        decisionFor({ kind: "present_surface", surface_type: surfaceType, spec: { prompt: "Look" } }),
+        ctx({}),
         fx,
       );
-      expect(result).toEqual({ applied: false, reason: "server_plan_only" });
-      expect(calls).toEqual([]);
+      expect(result.applied).toBe("partial");
+      expect(result.reason).toBe("surface_unrenderable");
+      expect(result.note).toMatch(/nothing mounted/);
+      expect(calls, surfaceType).toEqual([]);
     }
   });
 
+  it("a spec the adapter's validation rejects never mounts either (unsafe markup → partial, no mount)", () => {
+    const { calls, fx } = recorder();
+    const result = applyAgentActionThroughShell(
+      decisionFor({
+        kind: "present_surface",
+        surface_type: "choice_grid",
+        spec: { ...choiceSpec, prompt: "<script>alert(1)</script>" },
+      }),
+      ctx({}),
+      fx,
+    );
+    expect(result.applied).toBe("partial");
+    expect(result.reason).toBe("surface_unrenderable");
+    expect(calls).toEqual([]);
+  });
+
+  it("refuses honestly when the slot is not wired (shell_unavailable)", () => {
+    const { calls, fx } = recorder({ presentSurface: null });
+    expect(
+      applyAgentActionThroughShell(
+        decisionFor({ kind: "present_surface", surface_type: "choice_grid", spec: choiceSpec }),
+        ctx({}),
+        fx,
+      ),
+    ).toEqual({ applied: false, reason: "shell_unavailable" });
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("present_surface guards (pure)", () => {
+  it("derives capture consent need from the type name (mic/camera/upload tokens)", () => {
+    expect(surfaceRequiresCaptureConsent("voice_response")).toBe(true);
+    expect(surfaceRequiresCaptureConsent("photo_upload")).toBe(true);
+    expect(surfaceRequiresCaptureConsent("camera_check")).toBe(true);
+    expect(surfaceRequiresCaptureConsent("audio_recording")).toBe(true);
+    expect(surfaceRequiresCaptureConsent("choice_grid")).toBe(false);
+    expect(surfaceRequiresCaptureConsent("number_line")).toBe(false);
+    expect(surfaceRequiresCaptureConsent("scratchpad")).toBe(false);
+  });
+
+  it("renderability agrees with the beat adapter's direct-render set", () => {
+    expect(isAgentSurfaceRenderable("choice_grid", { prompt: "Pick" })).toBe(true);
+    expect(isAgentSurfaceRenderable("number_line", { prompt: "Place it" })).toBe(true);
+    // Supported by the adapter but NOT direct-render → honest no.
+    expect(isAgentSurfaceRenderable("graph", { prompt: "Read the graph" })).toBe(false);
+    expect(isAgentSurfaceRenderable("hologram_projector", {})).toBe(false);
+  });
+});
+
+describe("applyAgentActionThroughShell — unchanged action mappings", () => {
   it("still applies say / insert_scaffold directly, and PRESENTS offer_break / end_early confirm-first", () => {
     const { calls, fx } = recorder();
     expect(applyAgentActionThroughShell(decisionFor({ kind: "say", text: "You spotted the pattern." }), ctx({}), fx)).toEqual({ applied: true });

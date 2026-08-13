@@ -10,8 +10,10 @@
  * languages), so web and mobile speak with one voice.
  */
 import * as React from "react";
-import { View, Text, Pressable, TextInput, Modal, StyleSheet } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { ALL_TUTORS_STAGE_PLAN } from "@aivo/content-pack/lessons";
+import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell";
 import type { Lesson, PrepareLessonResponse, RenderProfile, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
@@ -1041,6 +1043,209 @@ export function PhoneSupportBar({ tutor, disabled, stageIndex, onStuck, onReadAl
 }
 
 // ---------------------------------------------------------------------------
+// Agent experience (Design: AIVO Learner Shell spec §2 — typed action states,
+// confirm-first offers). Mobile renderers over the SAME hook fields the web
+// shell consumes: view.agentStatus / view.agentSay / view.agentBreakOffer /
+// view.agentEndEarlyOffer. Honesty rules are inherited from the hook — the
+// status record is set ONLY for actions that really applied, so nothing here
+// can announce an action that did not happen.
+// ---------------------------------------------------------------------------
+
+/** OS reduce-motion signal — wins even when the render profile is unset
+ *  (same pattern as explainerShell's player). */
+function useOsReducedMotion(): boolean {
+  const [reduced, setReduced] = React.useState(false);
+  React.useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled?.()
+      .then((v) => { if (mounted) setReduced(Boolean(v)); })
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener?.("reduceMotionChanged", (v) => setReduced(Boolean(v)));
+    return () => { mounted = false; sub?.remove?.(); };
+  }, []);
+  return reduced;
+}
+
+/** How long the approved status sentence stays on stage (web parity). */
+export const AGENT_STATUS_VISIBLE_MS = 4000;
+
+/**
+ * AgentStatusLine — the shell's visible acknowledgment of an accepted agent
+ * action, near the stage counter. One approved sentence per action kind
+ * (registry: AGENT_ACTION_STATUS_KEYS in @aivo/lesson-shell), shown ~4s and
+ * then cleared — never a spinner, never provider/model text. One polite
+ * announcement channel per platform: the mounted accessibilityLiveRegion
+ * serves Android; iOS (no live regions) goes through the app's existing
+ * announce util (AccessibilityInfo.announceForAccessibility — the
+ * RecoveryCard/StateKit pattern). Nothing here steals focus.
+ */
+export function AgentStatusLine({ status }: {
+  /** The hook's honest last-applied-action record (null = nothing to say). */
+  status: { kind: AgentStatusActionKind; appliedAt: number } | null;
+}) {
+  const t = useTranslations("learner.lesson.agent");
+  const [expired, setExpired] = React.useState(false);
+
+  // Unknown kinds render nothing (the map is the closed vocabulary), and
+  // `say` maps to null by design — its full text renders in AgentSayBubble.
+  const keyName = status ? (AGENT_ACTION_STATUS_KEYS[status.kind] ?? null) : null;
+  const text = status && !expired && keyName ? t(keyName) : null;
+
+  React.useEffect(() => {
+    if (!status) return;
+    setExpired(false);
+    const key = AGENT_ACTION_STATUS_KEYS[status.kind] ?? null;
+    // iOS: live regions are Android-only, so announce through the existing
+    // util — once per applied action, keyed on appliedAt.
+    if (key && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility?.(t(key));
+    const timer = setTimeout(() => setExpired(true), AGENT_STATUS_VISIBLE_MS);
+    return () => clearTimeout(timer);
+    // t is a stable shim; re-running on status identity only (web parity).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status?.appliedAt, status?.kind]);
+
+  // The polite live region stays mounted so an injected sentence announces
+  // exactly once; visually it occupies no space while empty.
+  return (
+    <View accessibilityLiveRegion="polite" accessibilityRole="text" testID="agent-status-line">
+      {text ? <Text style={s.agentStatusText}>{text}</Text> : null}
+    </View>
+  );
+}
+
+/**
+ * AgentSayBubble — the coach `say` surface: the tutor's accepted utterance
+ * rendered COMPLETE (never streamed, never truncated) under the tutor emoji +
+ * "{tutor} says:" prefix, above the support bar. Long text scrolls inside the
+ * bubble (~3 lines visible). It never steals focus — the polite live region
+ * announces — and it is reachable by the scan bar: activating it reads the
+ * line aloud (the same accommodation-aware path the read-aloud support uses).
+ */
+export function AgentSayBubble({ text, tutor, onSpeak }: {
+  /** The COMPLETE accepted `say` utterance (view.agentSay), or null. */
+  text: string | null;
+  tutor: TutorShellIdentity;
+  /** Read the utterance aloud (session.readAloud). Falls back to plain TTS. */
+  onSpeak?: (text: string) => void;
+}) {
+  const t = useTranslations("learner.lesson.agent");
+  const sayAloud = () => {
+    if (!text) return;
+    if (onSpeak) {
+      onSpeak(text);
+    } else {
+      speak(text);
+    }
+  };
+  return (
+    <View accessibilityLiveRegion="polite" testID="agent-say-bubble">
+      {text ? (
+        <ScanTarget onActivate={sayAloud} label={t("sayPrefix", { tutor: tutor.name })} radius={RADIUS.lg}>
+          <Pressable
+            onPress={sayAloud}
+            accessibilityRole="button"
+            accessibilityLabel={`${t("sayPrefix", { tutor: tutor.name })} ${text}`}
+            style={[s.sayBubble, { borderColor: tutor.border }]}
+          >
+            <Text style={[s.sayPrefix, { color: tutor.color }]}>
+              {tutor.emoji ? `${tutor.emoji} ` : ""}{t("sayPrefix", { tutor: tutor.name })}
+            </Text>
+            <ScrollView style={s.sayScroll} nestedScrollEnabled>
+              <Text style={s.sayText}>{text}</Text>
+            </ScrollView>
+          </Pressable>
+        </ScanTarget>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * AgentOfferSheet — ONE bottom-sheet dialog for both confirm-first agent
+ * offers (break / early wrap-up), driven by props. The agent only ASKS; the
+ * learner's explicit answer runs the existing flows (accept → startBreak via
+ * acceptAgentBreak; finish → confirmAgentEndEarly + the caller's exit path).
+ *
+ * Interaction contract (spec §2, phone shape of web's BreakOfferDialog /
+ * EndEarlyDialog):
+ *  - same Modal/sheet pattern as the "⋯" supports sheet, safe-area padded;
+ *  - both buttons ≥ 56px tall;
+ *  - "Keep going" is the non-interrupting default: hardware back
+ *    (onRequestClose) and the scrim both decline, and platform a11y focus
+ *    lands on "Keep going" on open (never opt-in by accident);
+ *  - decline is honored without re-offer this step (the hook tracks it);
+ *  - reduced motion (render profile OR the OS signal): slide-up becomes fade;
+ *  - the Modal window occludes the app-root scan bar, so the sheet hosts its
+ *    own inline ScanControlBar (the SwitchScan hoist pattern, spec §10).
+ */
+export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }: {
+  offer: "break" | "endEarly";
+  /** renderProfile.reducedMotion — the OS setting still wins on its own. */
+  reducedMotion?: boolean;
+  onAccept: () => void;
+  onKeepGoing: () => void;
+}) {
+  const t = useTranslations("learner.lesson.agent");
+  const insets = React.useContext(SafeAreaInsetsContext);
+  const osReduced = useOsReducedMotion();
+  const fade = Boolean(reducedMotion) || osReduced;
+  const keepRef = React.useRef<View | null>(null);
+
+  const isBreak = offer === "break";
+  const title = t(isBreak ? "breakOfferTitle" : "endEarlyTitle");
+  const acceptLabel = t(isBreak ? "breakOfferYes" : "endEarlyFinish");
+  const keepLabel = t(isBreak ? "breakOfferKeep" : "endEarlyKeep");
+
+  // Default on "Keep going": platform a11y focus moves there on open
+  // (RecoveryCard pattern), so the non-interrupting choice is one tap away.
+  React.useEffect(() => {
+    const node = findNodeHandle(keepRef.current);
+    if (node) AccessibilityInfo.setAccessibilityFocus?.(node);
+  }, []);
+
+  return (
+    <Modal visible transparent animationType={fade ? "fade" : "slide"} onRequestClose={onKeepGoing}>
+      <View style={s.sheetWrap}>
+        {/* The scrim is the "leave without choosing" path = keep going, so it
+            stays in the scan cycle too (same rule as the "⋯" sheet). */}
+        <ScanTarget onActivate={onKeepGoing} label={keepLabel} radius={0} style={{ flex: 1 }}>
+          <Pressable style={{ flex: 1 }} onPress={onKeepGoing} accessibilityRole="button" accessibilityLabel={keepLabel} testID="agent-offer-scrim" />
+        </ScanTarget>
+        <View
+          style={[s.sheet, { paddingBottom: Math.max(insets?.bottom ?? 0, 26) }]}
+          accessibilityViewIsModal
+          accessibilityLabel={title}
+          testID="agent-offer-sheet"
+        >
+          <View style={s.sheetHandle} />
+          <Text style={s.offerEmoji} accessibilityElementsHidden>{isBreak ? "☁️" : "🌟"}</Text>
+          <Text style={s.offerTitle}>{title}</Text>
+          {!isBreak ? <Text style={s.offerBody}>{t("endEarlyBody")}</Text> : null}
+          <ScanTarget onActivate={onAccept} label={acceptLabel} radius={RADIUS.md}>
+            <Pressable onPress={onAccept} accessibilityRole="button" testID="agent-offer-accept" style={s.offerAcceptBtn}>
+              <Text style={s.offerAcceptText}>{acceptLabel}</Text>
+            </Pressable>
+          </ScanTarget>
+          <ScanTarget onActivate={onKeepGoing} label={keepLabel} radius={RADIUS.md}>
+            <Pressable
+              ref={keepRef}
+              onPress={onKeepGoing}
+              accessibilityRole="button"
+              testID="agent-offer-keep"
+              style={s.offerKeepBtn}
+            >
+              <Text style={s.offerKeepText}>{keepLabel}</Text>
+            </Pressable>
+          </ScanTarget>
+          {/* In-modal Move/Select controls (spec §10) — nothing while off. */}
+          <ScanControlBar inline />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // System states, resume, break, completion
 // ---------------------------------------------------------------------------
 
@@ -1308,4 +1513,25 @@ const s = StyleSheet.create({
   sheetPlanRow: { borderRadius: 9, paddingHorizontal: 8, paddingVertical: 5, marginBottom: 3 },
   sheetPlanLabel: { fontSize: 12, fontWeight: "800", color: C.ink },
   sheetPlanCopy: { fontSize: 11, fontWeight: "600", color: C.muted, lineHeight: 15, marginTop: 1 },
+
+  // Agent status line (spec §2 typed action states): small, calm, near the
+  // stage counter. Text only — never a spinner.
+  agentStatusText: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8, textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10, ...shadow(2) },
+
+  // Agent say bubble: tutor-prefixed COMPLETE utterance; long text scrolls
+  // inside (~3 lines of 19px line-height visible).
+  sayBubble: { borderWidth: 1.5, backgroundColor: "#fff", borderRadius: RADIUS.lg, borderTopLeftRadius: 4, padding: 12, marginBottom: 12, ...shadow(2) },
+  sayPrefix: { fontSize: 13, fontWeight: "800", marginBottom: 4 },
+  sayScroll: { maxHeight: 62 },
+  sayText: { fontSize: 13.5, fontWeight: "700", color: C.ink, fontFamily: FONT.body, lineHeight: 19 },
+
+  // Agent offer sheet (confirm-first, spec §2): bottom-sheet dialog, both
+  // targets on the 56px floor.
+  offerEmoji: { fontSize: 30, textAlign: "center", marginBottom: 6 },
+  offerTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, textAlign: "center", marginBottom: 6, lineHeight: 26 },
+  offerBody: { fontSize: 14, color: C.ink2, fontFamily: FONT.body, fontWeight: "600", lineHeight: 20, textAlign: "center", marginBottom: 8 },
+  offerAcceptBtn: { minHeight: 56, borderRadius: RADIUS.md, backgroundColor: C.primary, alignItems: "center", justifyContent: "center", marginTop: 8 },
+  offerAcceptText: { color: "#fff", fontWeight: "800", fontSize: 15.5 },
+  offerKeepBtn: { minHeight: 56, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginTop: 8 },
+  offerKeepText: { color: C.ink2, fontWeight: "800", fontSize: 15.5 },
 });

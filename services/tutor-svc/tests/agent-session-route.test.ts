@@ -13,10 +13,15 @@ import {
   tutorSessions,
   tutorDecisionTraces,
   tutorSessionEvidence,
+  tutorAgentLifecycle,
   auditEvents,
 } from "@aivo/db";
 import { registerAgentSessionRoutes } from "../src/routes/agentSession.js";
 import { _resetAgenticGateForTest } from "../src/agent/eval-gate.js";
+import {
+  rolloutAdmits,
+  _resetTutorLifecycleCacheForTest,
+} from "../src/agent/tutor-lifecycle.js";
 import type { AiTurnResult } from "../src/agent/orchestrator.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -94,11 +99,21 @@ function makeFakeDb(opts: {
   captured: Captured;
   traceRows?: Record<string, unknown>[];
   evidenceRows?: Record<string, unknown>[];
+  /** Spec 5: persisted lifecycle rows consumed at open (stage + rollout). */
+  lifecycleRows?: Record<string, unknown>[];
 }) {
   return {
     select(_projection?: unknown) {
       return {
         from(table: unknown) {
+          // The lifecycle loader selects the whole table (no .where()).
+          if (table === tutorAgentLifecycle) {
+            return {
+              then<R>(res: (v: unknown[]) => R, rej?: (e: unknown) => R) {
+                return Promise.resolve(opts.lifecycleRows ?? []).then(res, rej);
+              },
+            };
+          }
           return {
             where() {
               if (table === learners) return Promise.resolve([{ tenantId: TENANT }]);
@@ -154,6 +169,7 @@ function makeApp(opts: {
   aiScript: Array<AiTurnResult | Error>;
   traceRows?: Record<string, unknown>[];
   evidenceRows?: Record<string, unknown>[];
+  lifecycleRows?: Record<string, unknown>[];
   composeParentNote?: (payload: Record<string, unknown>) => Promise<string | null>;
 }): FastifyInstance {
   const app = Fastify({ logger: false });
@@ -273,6 +289,95 @@ describe("POST /api/tutor/agent/session/open", () => {
       payload: { tutorKey: "nova" },
     });
     assert.equal(missing.statusCode, 400);
+  });
+});
+
+describe("Spec 5: persisted lifecycle store CONSUMED at open (stage + rollout)", () => {
+  let captured: Captured;
+  beforeEach(() => {
+    captured = { sessionInserts: [], sessionUpdates: [], traceInserts: [] };
+    enableAgenticForTest();
+    _resetTutorLifecycleCacheForTest();
+  });
+
+  const open = (app: FastifyInstance) =>
+    app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: { learnerId: LEARNER, tutorKey: "nova", lessonRunId: "run-1", gradeBand: "3" },
+    });
+
+  const lifecycleRow = (stage: string, rolloutPercent: number) => ({
+    tutorKey: "nova",
+    stage,
+    rolloutPercent,
+    recertRequired: false,
+    reason: "",
+    updatedBy: "op",
+    updatedAt: new Date(),
+  });
+
+  it("a persisted non-serving stage refuses agentic at open (tutor_stage_withheld)", async () => {
+    for (const stage of ["disabled", "trained", "shadow"]) {
+      _resetTutorLifecycleCacheForTest();
+      const app = makeApp({
+        sessionRow: null,
+        captured,
+        aiScript: [],
+        lifecycleRows: [lifecycleRow(stage, 100)],
+      });
+      const res = await open(app);
+      assert.equal(res.statusCode, 403, `stage ${stage} must refuse`);
+      assert.equal(res.json().code, "AGENTIC_DISABLED_FOR_TUTOR");
+      assert.equal(res.json().reasonCode, "tutor_stage_withheld");
+    }
+    assert.equal(captured.sessionInserts.length, 0, "no session minted while withheld");
+  });
+
+  it("rolloutPercent gates admission deterministically at the learner-hash boundary", async () => {
+    // Derive this learner's real admission bucket from the shipped hash:
+    // the smallest percent that admits it. Below → refused; at → admitted.
+    const boundary = Array.from({ length: 101 }, (_, p) => p).find((p) =>
+      rolloutAdmits(LEARNER, p),
+    )!;
+    assert.ok(boundary >= 1 && boundary <= 100);
+
+    const refused = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      lifecycleRows: [lifecycleRow("canary", boundary - 1)],
+    });
+    const below = await open(refused);
+    assert.equal(below.statusCode, 403);
+    assert.equal(below.json().reasonCode, "rollout_not_admitted");
+    assert.equal(captured.sessionInserts.length, 0);
+
+    _resetTutorLifecycleCacheForTest();
+    const admitted = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      lifecycleRows: [lifecycleRow("canary", boundary)],
+    });
+    const at = await open(admitted);
+    assert.equal(at.statusCode, 200);
+    assert.equal(at.json().tutorKey, "nova");
+    assert.equal(captured.sessionInserts.length, 1);
+  });
+
+  it("production at 100% admits; absent row keeps the pre-store behavior", async () => {
+    const production = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      lifecycleRows: [lifecycleRow("production", 100)],
+    });
+    assert.equal((await open(production)).statusCode, 200);
+
+    _resetTutorLifecycleCacheForTest();
+    const noRow = makeApp({ sessionRow: null, captured, aiScript: [], lifecycleRows: [] });
+    assert.equal((await open(noRow)).statusCode, 200);
   });
 });
 

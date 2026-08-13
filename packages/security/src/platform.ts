@@ -99,6 +99,15 @@ export const HIGH_RISK_OPERATIONS: Record<string, HighRiskOperation> = {
   // step-up grant in the dedicated `focus:release` scope.
   "focus.release.crossTenant": { permission: Permission.DeviceManage, scope: "focus:release" },
   "focus.quarantine": { permission: Permission.DeviceManage, scope: "focus:release" },
+  // Tutor Agent Operations (Spec 5). Kill-class and stage/rollout mutations
+  // on a tutor agent act platform-wide on every tenant's learners at once,
+  // so each requires a fresh step-up grant on top of the platform role.
+  // tutor-svc verifies `x-step-up-token` per the platform convention
+  // (signature/purpose/scope/subject + single-use jti); requests without a
+  // valid token get a typed 403 STEP_UP_REQUIRED.
+  "tutor_agent.kill": { permission: Permission.SecurityWrite, scope: "config:update" },
+  "tutor_agent.stage.write": { permission: Permission.SecurityWrite, scope: "config:update" },
+  "tutor_agent.tool.kill": { permission: Permission.SecurityWrite, scope: "config:update" },
 } as const;
 
 export type HighRiskOperationKey = keyof typeof HIGH_RISK_OPERATIONS;

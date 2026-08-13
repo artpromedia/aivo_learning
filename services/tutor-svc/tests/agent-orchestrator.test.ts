@@ -436,6 +436,76 @@ describe("domain tools (S10)", () => {
     assert.equal(fedBack[0].name, "read_math_work");
   });
 
+  it("Spec 5: a tool disabled by a platform operator is skipped exactly as if it errored — the adapter never runs and the model takes the alternate path", async () => {
+    const domainCalls: Array<{ name: string }> = [];
+    const h = makeHarness();
+    const orchestrator = new AgentOrchestrator({
+      store: {
+        async loadSession(id) {
+          const row = h.sessions.get(id);
+          return row ? { ...row, agentState: structuredClone(row.agentState) } : null;
+        },
+        async saveAgentState(id, state) {
+          const row = h.sessions.get(id);
+          if (row) row.agentState = structuredClone(state);
+        },
+        async insertTrace(trace) {
+          h.traces.push(trace);
+        },
+      },
+      callAiTurn: async (payload) => {
+        h.aiCalls.push(payload);
+        if (h.aiCalls.length === 1) {
+          return {
+            kind: "tool_request",
+            tool_calls: [{ name: "read_math_work", arguments: { typed_work: "3+4=7" } }],
+            usage: { prompt_tokens: 100, completion_tokens: 10 },
+          };
+        }
+        // The model saw the tool refuse and decided WITHOUT it — the same
+        // honest alternate path a flaky instrument produces.
+        return {
+          kind: "action",
+          action: { kind: "remediate", focus: "walk through the work together" },
+          usage: { prompt_tokens: 100, completion_tokens: 10 },
+        };
+      },
+      fetchBrainContext: async () => ({}),
+      getCurriculumFocus: async () => null,
+      async runDomainTool(name) {
+        domainCalls.push({ name });
+        return { correctness: true };
+      },
+      // Operator kill switch engaged for nova's read_math_work.
+      async isToolWithheld(tutorKey, toolId) {
+        return tutorKey === "nova" && toolId === "read_math_work"
+          ? { error: 'tool "read_math_work" is disabled by a platform operator — proceed without it' }
+          : null;
+      },
+    });
+
+    const result = await orchestrator.runTurn({
+      sessionId: SESSION,
+      learnerId: LEARNER,
+      observation: makeObservation({ recentMissStreak: 0 }),
+      getDefinition: getTutorDefinition,
+    });
+    assert.ok(!("error" in result));
+    assert.equal(result.kind, "action");
+
+    // The adapter behind the switch NEVER executed…
+    assert.deepEqual(domainCalls, []);
+    // …and the model was fed the disabled-error payload as the tool result.
+    const fedBack = h.aiCalls[1].tool_results as Array<{
+      name: string;
+      result: { error?: string };
+    }>;
+    assert.equal(fedBack[0].name, "read_math_work");
+    assert.match(String(fedBack[0].result.error), /disabled by a platform operator/);
+    // The turn still landed a real accepted action — the alternate served.
+    assert.equal(h.traces.at(-1)?.decision, "accepted:remediate");
+  });
+
   it("never offers domain tools without an adapter (S9 harness has none)", async () => {
     const h2 = makeHarness();
     h2.setAiScript([{ kind: "action", action: { kind: "advance" }, usage: {} }]);
