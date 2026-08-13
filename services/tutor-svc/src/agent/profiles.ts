@@ -48,7 +48,7 @@ export const EVALUATION_SUITE_VERSION = "agent-quality-eval@1";
 export const CURRICULUM_RETRIEVAL_POLICY_ID = "assignment-first@1";
 export const ADAPTIVE_STATE_INPUT_POLICY_ID = "minimized-brain-snapshot@1";
 /** Must match ai-svc PROMPT_VERSIONS["agent_turn"] (parity-tested). */
-export const AGENT_PROMPT_VERSION = "agent-turn/2026-08-13.1";
+export const AGENT_PROMPT_VERSION = "agent-turn/2026-08-13.2";
 
 /** Human-stable domain labels (mission charter names). */
 const DOMAIN_SCOPES: Record<TutorKey, string> = {

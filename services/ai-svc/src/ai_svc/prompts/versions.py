@@ -19,7 +19,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     # agent/prompts.py — strict agent-turn reply protocol + decision policy
     # (unsafe-request handling, tool-error discipline, functioning-level
     # free-text ban, delivery-level readability target).
-    "agent_turn": "agent-turn/2026-08-13.1",
+    "agent_turn": "agent-turn/2026-08-13.2",
     # services/baseline_generator.py — baseline assessment generation
     "baseline": "baseline/2026-07-04.1",
     # services/prompt_builder.py — blueprint-constrained baseline item

@@ -351,6 +351,23 @@ def test_turn_prompt_forbids_free_text_at_low_verbal_levels():
     assert "FUNCTIONING LEVEL" not in standard
 
 
+def test_low_verbal_directive_composes_with_the_unsafe_rule():
+    """The two directives must not point apart: at a no-free-text level an
+    UNSAFE moment leaves only offer_break / present_surface / end_early —
+    the directive says so explicitly instead of listing teaching moves first."""
+    system, _user = build_turn_prompts(
+        persona_context="You are Harmony.",
+        observation={"beat": "check"},
+        allowed_actions=["advance", "say", "offer_break", "present_surface"],
+        allowed_tools=[],
+        functioning_level="LOW_VERBAL",
+    )
+    assert "the unsafe rule above still applies" in system
+    assert "engage the unsafe content" in system
+    # And the shared policy block names the structural redirect variant.
+    assert "redirect structurally" in system
+
+
 def test_say_at_low_verbal_is_rejected_then_falls_back(monkeypatch):
     """Policy enforcement, not just prompting: a 'say' can never escape the
     loop for a learner whose functioning level forbids free text."""
