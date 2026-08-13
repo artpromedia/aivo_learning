@@ -39,6 +39,32 @@ export const VERSION_BANNER_META: Record<string, StateVisual> = {
   voided: { glyph: "▣", label: "VOIDED", text: "#475569", bg: "#F1F5F9" },
 };
 
+/**
+ * ADR 0010 canonical 15-state lifecycle vocabulary
+ * (`@aivo/iep-contracts` `IEP_LIFECYCLE_STATES`) for `LifecycleStateChip` —
+ * glyph + text + color, always all three. This is the repo's ONE lifecycle
+ * vocabulary; a state string not in this map is never coerced into one that
+ * is — `LifecycleStateChip` falls back to a neutral chip that renders the
+ * raw state verbatim.
+ */
+export const LIFECYCLE_STATE_META: Record<string, StateVisual> = {
+  evidence_collecting: { glyph: "◔", label: "Evidence collecting", text: "#B45309", bg: "#FEF7E6" },
+  ready_for_generation: { glyph: "◔", label: "Ready for generation", text: "#075985", bg: "#E0F2FE" },
+  generating: { glyph: "◐", label: "Generating", text: "#3730A3", bg: "#E0E7FF" },
+  generation_failed: { glyph: "⚠", label: "Generation failed", text: "#B91C1C", bg: "#FEECEB" },
+  draft: { glyph: "◑", label: "Draft", text: "#B45309", bg: "#FEF7E6" },
+  team_review: { glyph: "◕", label: "Team review", text: "#3730A3", bg: "#E0E7FF" },
+  changes_requested: { glyph: "✎", label: "Changes requested", text: "#B45309", bg: "#FEF7E6" },
+  approval_pending: { glyph: "◕", label: "Approval pending", text: "#3730A3", bg: "#E0E7FF" },
+  signature_pending: { glyph: "✍", label: "Signature pending", text: "#075985", bg: "#E0F2FE" },
+  approved: { glyph: "✓✓", label: "Approved", text: "#047857", bg: "#ECFDF5" },
+  active: { glyph: "●", label: "Active", text: "#7C3AED", bg: "#F3EEFE" },
+  amendment_proposed: { glyph: "✎", label: "Amendment proposed", text: "#075985", bg: "#E0F2FE" },
+  amendment_review: { glyph: "◕", label: "Amendment review", text: "#3730A3", bg: "#E0E7FF" },
+  superseded: { glyph: "▣", label: "Superseded", text: "#475569", bg: "#F1F5F9" },
+  archived: { glyph: "▣", label: "Archived", text: "#475569", bg: "#F1F5F9" },
+};
+
 /** Worded goal-progress statuses (@aivo/iep-contracts GoalProgressStatus) — never a bare number. */
 export const GOAL_PROGRESS_META: Record<string, StateVisual> = {
   insufficient_data: { glyph: "◌", label: "Insufficient data", text: "#B45309", bg: "#FEF7E6" },

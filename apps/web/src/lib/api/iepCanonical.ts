@@ -1093,3 +1093,197 @@ export interface CanonicalFamilyOverview {
 export function getCanonicalFamilyOverview(learnerId: string): Promise<Result<CanonicalFamilyOverview>> {
   return callCanonical(`/family/${encodeURIComponent(learnerId)}/overview`);
 }
+
+/* ---------------------- Oversight read models (district/school/staff) ------ */
+
+/**
+ * District-aggregate small-cohort suppression rule
+ * (`services/iep-svc/src/domain/read-models.ts` `suppressSmallCohort`): any
+ * count in the open interval (0, 10) comes back as `count: null` with this
+ * reason — never a real 1-9 figure that could re-identify a single learner.
+ * A GENUINE zero (no suppression triggered) passes through as `count: 0`;
+ * only the suppressed case gets `unavailableReason`. Callers must render the
+ * reason word, never coerce a null count to 0 (05-states.md truthfulness
+ * rule #1).
+ */
+export interface CohortCount {
+  count: number | null;
+  unavailableReason?: "suppressed_small_cohort";
+}
+
+/**
+ * `GET /api/iep/district/:districtId/summary` — cohort-suppressed counts by
+ * ADR 0010 lifecycle state plus three compliance aggregates. Contains NO
+ * learner identifiers anywhere (server-side projection, not client
+ * filtering) — see `read-models.ts` `getIepDistrictSummary`.
+ */
+export interface DistrictSpedSummaryWire {
+  districtId: string;
+  byLifecycle: Record<string, CohortCount>;
+  overdueAnnualReviews: CohortCount;
+  unsignedActiveVersions: CohortCount;
+  consentsPending: CohortCount;
+}
+
+/**
+ * District-scoped read; 403 when the caller's role fails
+ * `requireDistrictScope` (district_admin / platform_admin only) — the caller
+ * renders that as a named permission-denied state, never a blank or
+ * zeroed-out dashboard.
+ */
+export function getDistrictSpedSummary(districtId: string): Promise<Result<DistrictSpedSummaryWire>> {
+  return callCanonical(`/district/${encodeURIComponent(districtId)}/summary`);
+}
+
+export interface RecommendationPipelineStateRow {
+  state: string;
+  materiality: string;
+  count: number | null;
+  unavailableReason?: "suppressed_small_cohort";
+}
+
+export interface RecommendationDecisionLatencyRow {
+  materiality: string;
+  decidedCount: CohortCount;
+  /** null whenever `decidedCount` is suppressed OR no decided cohort exists yet for this materiality — never a fabricated duration. */
+  p50Hours: number | null;
+  p90Hours: number | null;
+  unavailableReason?: "suppressed_small_cohort";
+}
+
+/**
+ * `GET /api/iep/district/:districtId/sped/recommendation-pipeline` — the
+ * district command center's drilldown from coarse KPI tiles into
+ * recommendation volume + decision-latency detail. Same cohort suppression
+ * as the summary, applied independently to both the state/materiality
+ * counts and the decided-cohort latency percentiles.
+ */
+export interface DistrictRecommendationPipelineWire {
+  districtId: string;
+  byStateMateriality: RecommendationPipelineStateRow[];
+  decisionLatency: RecommendationDecisionLatencyRow[];
+}
+
+export function getDistrictRecommendationPipeline(districtId: string): Promise<Result<DistrictRecommendationPipelineWire>> {
+  return callCanonical(`/district/${encodeURIComponent(districtId)}/sped/recommendation-pipeline`);
+}
+
+/**
+ * `GET /api/iep/schools/:schoolId/sped/queues` — one row per school-workspace
+ * queue. `count === null` means this service's schema genuinely cannot
+ * answer the question scoped to one school (e.g. `transfers-pending` — see
+ * `read-models.ts` `getIepSchoolSpedQueues`) — the reason is always present
+ * alongside a null count and must be rendered verbatim, never as 0.
+ */
+export interface SchoolSpedQueueRow {
+  key: string;
+  count: number | null;
+  unavailableReason?: string;
+}
+
+export function getSchoolSpedQueues(schoolId: string): Promise<Result<SchoolSpedQueueRow[]>> {
+  return callCanonical(`/schools/${encodeURIComponent(schoolId)}/sped/queues`);
+}
+
+/** One open IDEA-timeline deadline (`domain/compliance/timeline.ts` `OpenDeadline`). */
+export interface OpenDeadlineWire {
+  ruleId: string;
+  layer: "federal_baseline" | "state_required" | "district_policy" | "recommended_practice";
+  description: string;
+  startedByEventId: string;
+  startedAt: string;
+  dueDate: string;
+  severity: "blocking" | "required" | "advisory";
+  daysRemaining: number;
+  overdue: boolean;
+}
+
+export interface SatisfiedDeadlineWire {
+  ruleId: string;
+  startedByEventId: string;
+  satisfiedByEventId: string;
+  dueDate: string;
+  satisfiedAt: string;
+  onTime: boolean;
+}
+
+/** `GET /api/iep/learners/:learnerId/timeline` — the pure timeline engine evaluated over one learner's IDEA event log. */
+export interface LearnerTimelineWire {
+  learnerId: string;
+  asOf: string;
+  open: OpenDeadlineWire[];
+  satisfied: SatisfiedDeadlineWire[];
+}
+
+export function getLearnerTimeline(learnerId: string, opts?: { asOf?: string }): Promise<Result<LearnerTimelineWire>> {
+  const qs = opts?.asOf ? `?asOf=${encodeURIComponent(opts.asOf)}` : "";
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/timeline${qs}`);
+}
+
+/**
+ * `GET /api/iep/staff/me/caseload` — the SIGNED-IN case manager's own active
+ * `sped_team_memberships` (role `case_manager`). There is no school- or
+ * district-scoped equivalent in this service yet (no admin enumeration of
+ * every case manager's roster) — callers must not present this as anything
+ * broader than "your own caseload".
+ */
+export interface StaffCaseloadRowWire {
+  learnerId: string;
+  planId: string;
+  lifecycleState: string;
+  nextDeadline: OpenDeadlineWire | null;
+  openTaskCount: number;
+  latestReportStatus: "none" | "drafted" | "released" | string;
+}
+
+export function getStaffCaseload(): Promise<Result<StaffCaseloadRowWire[]>> {
+  return callCanonical(`/staff/me/caseload`);
+}
+
+/**
+ * `GET /api/iep/staff/me/caseload-actions` — the case-manager command
+ * center's next-required-action list, flattened from the same caseload:
+ * open timeline deadlines, pending consents, missing required signatures on
+ * the active version, and open recommendation decisions. Pre-sorted by
+ * `dueAt` (nulls last) server-side. Deliberately carries no aggregate
+ * risk/priority score — each condition is its own row with its own
+ * `kind`/`severity`, never blended into one number (handoff acceptance
+ * rule).
+ */
+export interface StaffCaseloadActionWire {
+  learnerId: string;
+  planId: string;
+  kind: "deadline" | "consent" | "signature" | "decision";
+  description: string;
+  dueAt: string | null;
+  severity: "blocking" | "required" | "advisory";
+}
+
+export function getStaffCaseloadActions(): Promise<Result<StaffCaseloadActionWire[]>> {
+  return callCanonical(`/staff/me/caseload-actions`);
+}
+
+/** One goal's evidence status (`read-models.ts` `getIepEvidenceReadiness`). */
+export interface EvidenceReadinessGoalWire {
+  goalId: string;
+  statement: string;
+  measurementPlan: { id: string; minimumObservations: number; cadence: { period: string; perPeriod: number } } | null;
+  observations: { state: "ok" | "missing"; count: number | null; minimumRequired: number | null; reason?: string };
+  freshness: { state: "ok" | "missing" | "stale"; latestObservedAt: string | null; reason?: string };
+  excluded: { count: number };
+}
+
+/** `GET /api/iep/learners/:learnerId/evidence-readiness` — per-goal + per-requirement evidence status for a learner's active version. */
+export interface EvidenceReadinessWire {
+  learnerId: string;
+  planId: string;
+  versionId: string | null;
+  goals: EvidenceReadinessGoalWire[];
+  unlinkedEvidence: { count: number | null; unavailableReason?: string };
+  evidenceSnapshot: { id: string; hash: string } | null;
+  sourceDocuments: { state: string; count: number | null; unavailableReason?: string };
+}
+
+export function getEvidenceReadiness(learnerId: string): Promise<Result<EvidenceReadinessWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/evidence-readiness`);
+}
