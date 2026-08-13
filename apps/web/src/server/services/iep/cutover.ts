@@ -118,3 +118,27 @@ export async function assertLegacyIepWritesAllowed(
     throw new IepCanonicalCutoverError(canonical);
   }
 }
+
+/**
+ * Read-side companion to {@link assertLegacyIepWritesAllowed}: are the NEW
+ * canonical-plane screens (IEP Agent workspace, canonical learner/family IEP
+ * overview — app/api/iep-canonical/*) allowed to render real data for this
+ * tenant? This app has no separate "preview" flag of its own — inventing one
+ * would mean a second per-tenant boolean drifting from the ONE cutover
+ * decision identity-svc's `district_settings.feature_overrides` already
+ * owns, so the canonical UI simply turns on in lockstep with the SAME
+ * `iep_canonical_cutover` flag that retires the legacy write paths above.
+ * Same resolver, same cache, same fail-open-to-OFF-on-loader-failure
+ * contract — a transient identity-svc outage degrades a canonical screen to
+ * the honest "not enabled" state, never to a crash or to legacy-store data
+ * masquerading as canonical.
+ *
+ * `tenantId` absent (unauthenticated/no-tenant actor) resolves to OFF —
+ * fail closed, matching {@link assertLegacyIepWritesAllowed}'s treatment of
+ * an unresolved tenant.
+ */
+export async function isIepCanonicalEnabledForTenant(tenantId: string | null | undefined): Promise<boolean> {
+  if (!tenantId) return false;
+  const flags = await getResolver().resolveForTenant(tenantId);
+  return flags.iepCanonicalCutover;
+}

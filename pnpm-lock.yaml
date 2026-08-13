@@ -213,6 +213,9 @@ importers:
       '@aivo/identity-display':
         specifier: workspace:*
         version: link:../../packages/identity-display
+      '@aivo/iep-contracts':
+        specifier: workspace:*
+        version: link:../../packages/iep-contracts
       '@aivo/learner-ui':
         specifier: workspace:*
         version: link:../../packages/learner-ui

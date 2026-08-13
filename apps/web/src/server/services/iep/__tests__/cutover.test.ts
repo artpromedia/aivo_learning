@@ -27,6 +27,7 @@ import { activateIep } from "../activation";
 import { decideRecommendation } from "../recommendations";
 import {
   assertLegacyIepWritesAllowed,
+  isIepCanonicalEnabledForTenant,
   IepCanonicalCutoverError,
   __setIepCutoverLoaderForTests,
 } from "../cutover";
@@ -186,5 +187,36 @@ describe("flag ON: reads keep working", () => {
     const iep = await getLivingIep(db, teacher, "liam");
     expect(iep).not.toBeNull();
     expect(iep!.learnerId).toBe("liam");
+  });
+});
+
+describe("isIepCanonicalEnabledForTenant — the canonical screens' read-side gate", () => {
+  it("is false while the tenant has not cut over (default, no override) — the ONLY behavior for a flag-off tenant", async () => {
+    __setIepCutoverLoaderForTests(async () => null);
+    await expect(isIepCanonicalEnabledForTenant(T)).resolves.toBe(false);
+  });
+
+  it("flips true for the SAME flag that retires legacy writes — one decision, not a second drifting flag", async () => {
+    cutOverTenant(T);
+    await expect(isIepCanonicalEnabledForTenant(T)).resolves.toBe(true);
+    // And legacy writes for that same tenant are retired at the exact same time.
+    await expect(assertLegacyIepWritesAllowed(T, "POST /api/iep/plans")).rejects.toBeInstanceOf(IepCanonicalCutoverError);
+  });
+
+  it("a different tenant's cutover does not enable the canonical plane for this tenant", async () => {
+    cutOverTenant("some-other-tenant");
+    await expect(isIepCanonicalEnabledForTenant(T)).resolves.toBe(false);
+  });
+
+  it("fails closed (false) for a missing/unresolved tenant — never crashes, never defaults on", async () => {
+    await expect(isIepCanonicalEnabledForTenant(null)).resolves.toBe(false);
+    await expect(isIepCanonicalEnabledForTenant(undefined)).resolves.toBe(false);
+  });
+
+  it("a loader failure degrades to OFF, matching the write-side resolver's own fail-open-to-env-default contract", async () => {
+    __setIepCutoverLoaderForTests(async () => {
+      throw new Error("identity-svc unreachable");
+    });
+    await expect(isIepCanonicalEnabledForTenant(T)).resolves.toBe(false);
   });
 });
