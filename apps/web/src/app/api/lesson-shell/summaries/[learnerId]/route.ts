@@ -3,7 +3,12 @@
  * learner (parent / teacher / caregiver / therapist dashboards). Same
  * progress:read + learner-access scoping as the single-summary read; mirrors
  * learning-svc's list shape.
+ *
+ * Spec 4: rows are trimmed SERVER-SIDE per audience with the same shared
+ * projection as the single-summary read (parent/caregiver full; teacher
+ * allowlist; therapist gentle; district aggregate-safe — no learner name).
  */
+import { projectSummaryForAudience, summaryAudienceForRole } from "@aivo/lesson-shell";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
@@ -29,12 +34,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
       .where(and(eq(s.webLessonShellSummaries.tenantId, auth.actor.tenantId), eq(s.webLessonShellSummaries.learnerId, learnerId)))
       .orderBy(desc(s.webLessonShellSummaries.createdAt))
       .limit(20);
+    const audience = summaryAudienceForRole(auth.actor.role);
     return ok(
       rows.map((r) => ({
         sessionId: r.sessionId,
         tutorSlug: r.tutorSlug,
         subject: r.subject,
-        summary: r.summary,
+        summary: projectSummaryForAudience(r.summary, audience),
         createdAt: r.createdAt,
       })),
     );

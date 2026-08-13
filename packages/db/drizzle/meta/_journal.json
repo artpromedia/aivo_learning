@@ -1520,6 +1520,13 @@
    "when": 1786156450012,
    "tag": "0216_tutor_agent_program",
    "breakpoints": true
+  },
+  {
+   "idx": 215,
+   "version": "7",
+   "when": 1786156450013,
+   "tag": "0217_tutor_agent_lifecycle",
+   "breakpoints": true
   }
  ]
 }

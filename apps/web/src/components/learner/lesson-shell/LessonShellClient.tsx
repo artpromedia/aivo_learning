@@ -12,7 +12,9 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
+import { AnnounceOnce } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
+import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
 import { useSpeech } from "@/lib/useSpeech";
 import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile } from "@/hooks/useLearnerReadingPrefs";
@@ -30,6 +32,7 @@ import { ChatDrawer } from "./ChatDrawer";
 import { CoachDock } from "./CoachDock";
 import { EndEarlyDialog } from "./EndEarlyDialog";
 import { CompleteOverlay } from "./CompleteOverlay";
+import { DomainSurfaceSlot } from "./DomainSurfaceSlot";
 import { FeedbackBanner } from "./FeedbackBanner";
 import { HintPanel } from "./HintPanel";
 import { LessonHeader } from "./LessonHeader";
@@ -44,8 +47,22 @@ import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonChip } from "./WhyLessonChip";
 import { WhyThisChip } from "./WhyThisChip";
-import { FOCUS_RING, highContrastIdentity, ringStyle, stepPromptText, stepReadAloudText, tutorOrFallback } from "./identity";
+import { FOCUS_RING, highContrastIdentity, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
+
+/**
+ * Closed modality vocabulary → learner display-name key under
+ * `learner.lesson.agent.*` (for the applied switch_modality SR line).
+ * Kinesthetic is in the closed vocabulary but the structural engine never
+ * offers it (no authored template carries a manipulative variant), so its
+ * name can only ever render if that engine rule changes.
+ */
+const MODALITY_NAME_KEYS = {
+  visual: "modalityVisual",
+  auditory: "modalityAuditory",
+  kinesthetic: "modalityKinesthetic",
+  reading: "modalityReading",
+} as const;
 
 export interface LessonShellClientProps {
   learnerId: string;
@@ -64,7 +81,9 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const t = useTranslations("learner.lesson");
   const router = useRouter();
   const speech = useSpeech();
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak });
+  // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
+  // consent) — the agent applier refuses capture-type surfaces without it.
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture });
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
@@ -321,6 +340,10 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const largeText = !!rp?.largeText;
   const promptText = stepPromptText(step, rp);
   const readText = stepReadAloudText(step, rp);
+  // Pictures lead from the accommodation flag OR an applied visual
+  // re-presentation (agent switch_modality — spec §2). The swap is instant
+  // by design: no crossfade needed, reduced-motion-safe by construction.
+  const visualsLead = stepVisualsFirst(step, rp);
   const minutesLeft =
     view.usage?.remainingSeconds != null && view.usage.remainingSeconds <= 900
       ? Math.max(1, Math.ceil(view.usage.remainingSeconds / 60))
@@ -396,21 +419,34 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         </span>
       </div>
 
-      {/* visualsFirst accommodation: pictures lead, never gated behind text. */}
-      {rp?.visualsFirst && visualBlock}
+      {/* Applied switch_modality (spec §2): one polite SR line per applied
+          re-presentation of this step — same idea, new way, named plainly.
+          Keyed on step + modality so re-renders never re-announce. */}
+      {step.presentation && (
+        <AnnounceOnce
+          message={t("agent.switchAnnounce", {
+            modality: t(`agent.${MODALITY_NAME_KEYS[step.presentation.modality]}`),
+          })}
+          announceKey={`switch-${step.id}-${step.presentation.modality}`}
+        />
+      )}
+
+      {/* visualsFirst accommodation OR applied visual re-presentation:
+          pictures lead, never gated behind text. */}
+      {visualsLead && visualBlock}
       {promptText && !isStageStep && (
         <div className="mt-4">
           <TutorPromptBubble
             tutor={tutor}
             text={promptText}
             largeText={largeText}
-            autoRead={!!rp?.readAloudAuto}
+            autoRead={!!rp?.readAloudAuto || !!step.presentation?.autoReadAloud}
             onReadAloud={() => readAloudWithSweep(readText)}
             readingWord={readingWord}
           />
         </div>
       )}
-      {!rp?.visualsFirst && visualBlock}
+      {!visualsLead && visualBlock}
 
       <div className="mt-5">
         <StepActivity
@@ -558,7 +594,32 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
                 <span aria-hidden>🎒</span> {t("homeworkBanner")}
               </div>
             )}
-            {canvas}
+            {/* Agent-presented surface (accepted present_surface, spec §2):
+                replaces the STEP AREA only — roadmap, support toolbar and
+                talk bar stay exactly where they are. "Back to my step"
+                returns to the same untouched step. */}
+            {view.agentSurface ? (
+              <DomainSurfaceSlot
+                surface={view.agentSurface}
+                tutor={tutor}
+                reducedMotion={reducedMotion}
+                onDismiss={view.dismissAgentSurface}
+                onCapture={(response) =>
+                  view.stageEvent("stage_answer_submit", {
+                    agentSurface: true,
+                    surface: view.agentSurface?.surfaceType ?? "",
+                    response: describeResponse(response),
+                  })
+                }
+                context={{
+                  learnerId,
+                  lessonSessionId: view.sessionId ?? undefined,
+                  tutorKey: tutorSlug,
+                }}
+              />
+            ) : (
+              canvas
+            )}
 
             {/* < 1024px: support tools as an icon row above the talk bar. */}
             <div className="mt-4 lg:hidden">

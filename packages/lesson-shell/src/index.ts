@@ -10,6 +10,7 @@ export type {
 export { EXPLAINER_EVENT_TYPES, EXPLAINER_SCHEMA_VERSION } from "@aivo/lesson-media";
 export * from "./registry.js";
 export * from "./agent-status.js";
+export * from "./agent-structural.js";
 export * from "./adaptation.js";
 export * from "./select.js";
 export * from "./compose.js";

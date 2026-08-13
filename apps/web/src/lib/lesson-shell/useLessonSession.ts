@@ -14,6 +14,7 @@
 import * as React from "react";
 import {
   AGENT_ACTION_STATUS_KEYS,
+  applySwitchModality,
   type AgentStatusActionKind,
   type AnswerResponse,
   type Lesson,
@@ -22,8 +23,11 @@ import {
   type RenderProfile,
   type SessionSummary,
   type Step,
+  type StepModality,
+  type SwitchModalityRefusal,
   type TutorShellIdentity,
 } from "@aivo/lesson-shell";
+import { normalizeStageBeats } from "@/lib/tutor-stage/beatAdapter";
 import {
   answerLessonShellStep,
   closeAgentSession,
@@ -144,6 +148,16 @@ export interface LessonSessionView {
   /** Agent-driven early wrap-up awaiting the learner's confirmation
    *  (EndEarlyDialog). The exit flow runs only on confirm. */
   agentEndEarlyOffer: boolean;
+  /**
+   * Agent-presented work surface (accepted `present_surface`) currently on
+   * stage, or null. Set ONLY after the applier's consent + renderability
+   * guards passed — the shell renders it through DomainSurfaceSlot (the
+   * SAME TutorSurfaceRenderer path the stage uses) in place of the step
+   * area only; the support bar stays. Cleared on dismiss ("back to my
+   * step"), on advance and on re-prepare — a stale surface never chases
+   * the learner forward.
+   */
+  agentSurface: { surfaceType: string; spec: Record<string, unknown> } | null;
 }
 
 export interface LessonSessionActions {
@@ -172,6 +186,9 @@ export interface LessonSessionActions {
   confirmAgentEndEarly: () => void;
   /** Keep going — dismisses the wrap-up offer. */
   declineAgentEndEarly: () => void;
+  /** "Back to my step": clears the agent-presented surface — the lesson
+   *  step (still the same step, untouched) is back on stage. */
+  dismissAgentSurface: () => void;
   openChat: (open: boolean) => void;
   logChat: (message: string) => void;
   voiceFallback: () => void;
@@ -295,7 +312,14 @@ export interface AgentActionApplication {
   /** Why the action was not (fully) applied. "guard_verdict" = the
    *  deterministic verdict did not authorize the effect (machine authority);
    *  "learner_declined" = the learner already said no to this offer on the
-   *  current step, and their choice is honored without re-offering. */
+   *  current step, and their choice is honored without re-offering;
+   *  switch_modality carries the structural engine's own typed refusal
+   *  (no_step / unknown_modality / already_presented / no_variant) through
+   *  unchanged; "consent_required" = the surface would capture (mic/camera/
+   *  upload) and no capture consent is recorded — refused BEFORE mounting,
+   *  never mount-then-block; "surface_unrenderable" = the shell's surface
+   *  renderer has no direct renderer for that type (partial: the current
+   *  step keeps running — that IS the alternate). */
   reason?:
     | "guard_verdict"
     | "server_plan_only"
@@ -303,7 +327,10 @@ export interface AgentActionApplication {
     | "empty_text"
     | "no_reteach_text"
     | "learner_declined"
-    | "shell_unavailable";
+    | "shell_unavailable"
+    | "consent_required"
+    | "surface_unrenderable"
+    | SwitchModalityRefusal;
   /** Honest qualifier: what actually happened (esp. for "partial"). */
   note?: string;
 }
@@ -312,6 +339,19 @@ export interface AgentActionApplication {
 export interface AgentShellSnapshot {
   /** The step currently on stage (null before prepare / after completion). */
   step: Step | null;
+  /** The in-memory lesson copy (the same one replacementSteps splice into)
+   *  and the cursor of the step on stage — the structural engine's inputs
+   *  for switch_modality (applySwitchModality reads lesson.steps[stepIndex]). */
+  lesson: Lesson | null;
+  stepIndex: number;
+  /** Render flags in force — a modality a flag already serves is refused
+   *  as no_variant by the engine, never re-presented as "new". */
+  renderProfile: RenderProfile | null;
+  /** True only when a REAL capture consent is recorded for this learner
+   *  (the same org-flag ∧ consent signal SpeakPanel's mic switch uses).
+   *  Capture-type surfaces (mic/camera/upload) are refused without it —
+   *  checked BEFORE mounting, never mount-then-block. */
+  captureConsent: boolean;
   /**
    * The deterministic verdict for the step currently on stage, or null when
    * no answer has landed on it yet. Nulled the moment the learner advances,
@@ -345,6 +385,49 @@ export interface AgentShellEffects {
   offerEndEarly: (() => void) | null;
   /** The learner's existing Next transition (consumes the pending advance). */
   tapNext: (() => void) | null;
+  /** Swap the CURRENT step's view for the engine's re-presented copy (same
+   *  id/kind/choices/answer/scoring/hints, only `presentation` differs) —
+   *  the hook mirrors the replacementSteps mechanic on the in-memory lesson;
+   *  nothing is persisted server-side. */
+  applyStepPresentation: ((step: Step) => void) | null;
+  /** Mount an agent-presented work surface (DomainSurfaceSlot) through the
+   *  shell's EXISTING surface renderer path — only ever called AFTER the
+   *  consent and renderability guards passed. */
+  presentSurface: ((surface: { surfaceType: string; spec: Record<string, unknown> }) => void) | null;
+}
+
+// ---------------------------------------------------------------------------
+// present_surface guards (pure, exported for tests)
+// ---------------------------------------------------------------------------
+
+/**
+ * Does this surface type capture from the learner's device (mic / camera /
+ * upload)? Derived from the type NAME because that is the only registry the
+ * action carries — conservative on purpose: any capture-suggesting token
+ * demands a recorded consent before the surface may mount (never
+ * mount-then-block). "voice_response" is the one direct-render type this
+ * matches today; unknown capture-ish types are refused for consent BEFORE
+ * they would be refused as unrenderable, so a consent gap is never
+ * misreported as a rendering gap.
+ */
+export function surfaceRequiresCaptureConsent(surfaceType: string): boolean {
+  return /voice|mic|audio|speech|record|camera|photo|video|upload/i.test(surfaceType);
+}
+
+/**
+ * Can the shell's EXISTING surface renderer genuinely render this surface?
+ * Answered by the same beat adapter TutorSurfaceRenderer consumes
+ * (normalizeStageBeats): a type outside its direct-render set — or a spec
+ * its validation rejects — normalizes to the typed fallback (isFallback),
+ * which for an agent-initiated surface means "do not mount": the current
+ * step keeps running as the honest alternate. No parallel registry exists
+ * here by construction — one adapter decides for both paths.
+ */
+export function isAgentSurfaceRenderable(surfaceType: string, spec: Record<string, unknown>): boolean {
+  const [beat] = normalizeStageBeats([
+    { id: "agent-surface-probe", surface: { ...spec, type: surfaceType } },
+  ]);
+  return Boolean(beat) && !beat.isFallback;
 }
 
 /**
@@ -402,10 +485,33 @@ export interface AgentShellEffects {
  *                         path) and reports applied:"partial" with a note —
  *                         never a faked structural change, which would
  *                         desync the durable session cursor.
- *   switch_modality / present_surface → applied:false (unchanged): those
- *                     effects are server-plan-driven today — the
- *                     deterministic engine owns modality and surfaces, and
- *                     remains the fallback and the authority.
+ *   switch_modality → the structural engine (@aivo/lesson-shell
+ *                     applySwitchModality, design: AIVO Learner Shell spec
+ *                     §2): candidates derive ONLY from what the authored
+ *                     template already carries, and the accepted result is a
+ *                     re-presented copy of the SAME step (only
+ *                     `presentation` differs) swapped in through
+ *                     fx.applyStepPresentation — the same in-memory-lesson
+ *                     mechanic replacementSteps uses, never persisted. Any
+ *                     engine refusal (no_step / unknown_modality /
+ *                     already_presented / no_variant) is passed through as
+ *                     applied:false with that exact reason — the status line
+ *                     stays silent for refusals by construction. Auditory
+ *                     re-presentation proceeds without a device-sound probe:
+ *                     reliable muted detection does not exist in the shell,
+ *                     and the read-aloud path stays learner-triggerable
+ *                     either way — no fabricated headphone prompt.
+ *   present_surface → guarded mount through the shell's EXISTING surface
+ *                     renderer path: a capture-type surface (mic/camera/
+ *                     upload, from the type name) with no recorded capture
+ *                     consent refuses consent_required BEFORE anything
+ *                     mounts; a type the renderer cannot directly render
+ *                     acknowledges applied:"partial" with
+ *                     surface_unrenderable and mounts NOTHING (the current
+ *                     step keeps running — that is the honest alternate);
+ *                     only a renderable, consent-clean surface applies, via
+ *                     fx.presentSurface (DomainSurfaceSlot → the same
+ *                     TutorSurfaceRenderer the stage uses).
  */
 export function applyAgentActionThroughShell(
   decision: AgentTurnDecision,
@@ -495,6 +601,49 @@ export function applyAgentActionThroughShell(
         note: "no client-reachable structural reteach for this verdict; remediation focus surfaced through the existing scaffold (hint-reveal) path",
       };
     }
+    case "switch_modality": {
+      if (!ctx.lesson || !fx.applyStepPresentation) {
+        return { applied: false, reason: "shell_unavailable" };
+      }
+      const modality = typeof action.modality === "string" ? action.modality : "";
+      // The pure structural engine decides: an authored variant genuinely
+      // exists (re-presented copy of the SAME step) or a typed refusal.
+      const result = applySwitchModality(
+        ctx.lesson,
+        ctx.stepIndex,
+        modality as StepModality,
+        ctx.renderProfile,
+      );
+      if (!result.ok) return { applied: false, reason: result.reason };
+      fx.applyStepPresentation(result.step);
+      return { applied: true, note: `re-presented via ${result.means}` };
+    }
+    case "present_surface": {
+      if (!fx.presentSurface) return { applied: false, reason: "shell_unavailable" };
+      const surfaceType =
+        typeof action.surface_type === "string" ? action.surface_type.trim() : "";
+      const spec =
+        action.spec && typeof action.spec === "object" && !Array.isArray(action.spec)
+          ? (action.spec as Record<string, unknown>)
+          : {};
+      // Consent FIRST (never mount-then-block): capture-type surfaces need a
+      // real recorded consent before anything renders.
+      if (surfaceRequiresCaptureConsent(surfaceType) && !ctx.captureConsent) {
+        return { applied: false, reason: "consent_required" };
+      }
+      if (!isAgentSurfaceRenderable(surfaceType, spec)) {
+        // Partial, with NO mount: the step already on stage keeps running —
+        // that IS the alternate. (The hook deliberately does not announce
+        // this partial: nothing learner-visible happened.)
+        return {
+          applied: "partial",
+          reason: "surface_unrenderable",
+          note: "no direct renderer for this surface type; the current step continues as the alternate — nothing mounted",
+        };
+      }
+      fx.presentSurface({ surfaceType, spec });
+      return { applied: true };
+    }
     default:
       return { applied: false, reason: "server_plan_only" };
   }
@@ -507,6 +656,14 @@ export function useLessonSession(options: {
   enabled?: boolean;
   /** `opts.lang` forces a voice locale (target-language words keep their own voice). */
   speak?: (text: string, opts?: { lang?: string }) => void;
+  /**
+   * True only when a REAL capture consent is recorded for this learner —
+   * the same org-flag ∧ consent signal the shell's mic switch
+   * (realSpeechCapture) already carries. Gates agent-presented
+   * capture-type surfaces (mic/camera/upload): absent consent refuses
+   * BEFORE mounting. Default false — never assumed.
+   */
+  captureConsent?: boolean;
   /** Playback surface for explainer engagement events (default "web"). */
   explainerSurface?: "web" | "phone" | "tablet" | "pad";
   /**
@@ -522,6 +679,7 @@ export function useLessonSession(options: {
     mode = "lesson",
     enabled = true,
     speak,
+    captureConsent = false,
     explainerSurface = "web",
     queueExplainerEvent,
   } = options;
@@ -578,6 +736,8 @@ export function useLessonSession(options: {
   /** Confirm-first agent offers: presented, never auto-executed (spec §2). */
   const [agentBreakOffer, setAgentBreakOffer] = React.useState(false);
   const [agentEndEarlyOffer, setAgentEndEarlyOffer] = React.useState(false);
+  /** Agent-presented work surface (accepted present_surface) on stage. */
+  const [agentSurface, setAgentSurface] = React.useState<LessonSessionView["agentSurface"]>(null);
   /** Step index where the learner declined a break offer — honored: the
    *  applier refuses repeat offers on the same step. */
   const declinedBreakStepRef = React.useRef<number | null>(null);
@@ -600,6 +760,11 @@ export function useLessonSession(options: {
   const lastVerdictRef = React.useRef<AgentShellSnapshot["lastVerdict"]>(null);
   /** Mirror of the derived `step` (render-assigned) for the async applier. */
   const stepRef = React.useRef<Step | null>(null);
+  /** Render-assigned mirrors of lesson/renderProfile — the structural
+   *  engine's inputs must be the state actually on stage when a (possibly
+   *  late) switch_modality decision lands. */
+  const lessonRef = React.useRef<Lesson | null>(null);
+  const renderProfileRef = React.useRef<RenderProfile | null>(null);
   /** The latest per-action application record — the TAP-12 acknowledgment
    *  as reported today (returned to the observation caller and kept here;
    *  the observation wire contract has no ack field to send it on yet). */
@@ -634,6 +799,10 @@ export function useLessonSession(options: {
         decision,
         {
           step: stepRef.current,
+          lesson: lessonRef.current,
+          stepIndex: stepIndexRef.current,
+          renderProfile: renderProfileRef.current,
+          captureConsent,
           lastVerdict: lastVerdictRef.current,
           hasPendingAdvance: pendingAdvanceRef.current != null,
           breakOfferDeclinedForStep: declinedBreakStepRef.current === stepIndexRef.current,
@@ -647,22 +816,43 @@ export function useLessonSession(options: {
           offerBreak: () => setAgentBreakOffer(true),
           offerEndEarly: () => setAgentEndEarlyOffer(true),
           tapNext: actions ? actions.next : null,
+          // switch_modality: swap the CURRENT step's view for the engine's
+          // re-presented copy — the same in-memory-lesson mechanic the
+          // replacementSteps splice uses (never persisted server-side). The
+          // id guard drops a decision that raced the learner's own advance:
+          // a late re-presentation must never touch a step it wasn't about.
+          applyStepPresentation: (nextStep) =>
+            setLesson((prev) => {
+              if (!prev) return prev;
+              const idx = stepIndexRef.current;
+              if (prev.steps[idx]?.id !== nextStep.id) return prev;
+              return { ...prev, steps: prev.steps.map((s, i) => (i === idx ? nextStep : s)) };
+            }),
+          // present_surface: the slot mounts through the shell's EXISTING
+          // surface renderer path (DomainSurfaceSlot → TutorSurfaceRenderer);
+          // guards already passed inside the pure applier.
+          presentSurface: setAgentSurface,
         },
       );
       lastAgentApplicationRef.current = { seq: decision.seq, ...application };
       // Status line (spec §2): ONLY a real application announces — an action
       // that was refused (or a deterministic turn) must never be shown as
       // having happened. Set AFTER the effects ran so an advance's status
-      // survives advanceTo's per-step resets.
+      // survives advanceTo's per-step resets. A "partial" present_surface is
+      // the one partial that mounts NOTHING (the current step continues), so
+      // announcing "Setting up your workspace" for it would announce an
+      // action that did not happen — it stays silent.
       if ((application.applied === true || application.applied === "partial") && decision.action) {
         const kind = decision.action.kind;
-        if (kind in AGENT_ACTION_STATUS_KEYS) {
+        const visiblyHappened =
+          application.applied === true || kind !== "present_surface";
+        if (visiblyHappened && kind in AGENT_ACTION_STATUS_KEYS) {
           setAgentStatus({ kind: kind as AgentStatusActionKind, appliedAt: Date.now() });
         }
       }
       return application;
     },
-    [],
+    [captureConsent],
   );
 
   /** Fire-and-forget: one observation per answer verdict on guided/check
@@ -703,6 +893,8 @@ export function useLessonSession(options: {
   // must judge against the step actually on stage when the decision lands.
   stepRef.current = step;
   stepIndexRef.current = stepIndex;
+  lessonRef.current = lesson;
+  renderProfileRef.current = renderProfile;
   const stageIndex = step ? Math.max(0, LESSON_STAGE_ORDER.indexOf(step.stage)) : 0;
 
   // Seed the tutor identity from the backend shell registry
@@ -746,6 +938,7 @@ export function useLessonSession(options: {
     setAgentStatus(null);
     setAgentBreakOffer(false);
     setAgentEndEarlyOffer(false);
+    setAgentSurface(null);
     declinedBreakStepRef.current = null;
 
     void prepareLessonShell({
@@ -852,13 +1045,20 @@ export function useLessonSession(options: {
     };
   }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug]);
 
-  // Auto read-aloud accommodation: speak each new step's prompt.
+  // Auto read-aloud accommodation: speak each new step's prompt. This ONE
+  // effect is also the auditory switch_modality mechanic (spec §2): an
+  // applied re-presentation sets step.presentation.autoReadAloud, which
+  // re-fires this same path once (the dependency below) — never a second
+  // TTS path. The simplified wording follows the same rule as the visible
+  // prompt: a reading re-presentation speaks the simplePrompt it shows.
   React.useEffect(() => {
-    if (!step || !renderProfile?.readAloudAuto || !speak || status !== "inStep") return;
-    const text = step.readAloud ?? (renderProfile.simplifiedCopy ? step.simplePrompt ?? step.prompt : step.prompt);
+    if (!step || !speak || status !== "inStep") return;
+    if (!renderProfile?.readAloudAuto && !step.presentation?.autoReadAloud) return;
+    const simplified = renderProfile?.simplifiedCopy || step.presentation?.simplifiedText;
+    const text = step.readAloud ?? (simplified ? step.simplePrompt ?? step.prompt : step.prompt);
     if (text) speak(text);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step?.id, status]);
+  }, [step?.id, step?.presentation?.autoReadAloud, status]);
 
   const finishLesson = React.useCallback(async (sid: string) => {
     // Phase 9: the lesson complete path closes the agent session too
@@ -923,12 +1123,15 @@ export function useLessonSession(options: {
     // Phase 9: per-step agent bookkeeping resets with the step. The verdict
     // guard clears too — a late agent decision must never act on the step
     // the learner just left. Pending agent offers clear for the same reason
-    // (a stale break/wrap-up offer must not chase the learner forward);
-    // agentStatus deliberately survives — the advance status line belongs
-    // to the step transition itself and expires on its own timer.
+    // (a stale break/wrap-up offer must not chase the learner forward), and
+    // so does an agent-presented surface — it belonged to the step it was
+    // offered on; agentStatus deliberately survives — the advance status
+    // line belongs to the step transition itself and expires on its own
+    // timer.
     setAgentSay(null);
     setAgentBreakOffer(false);
     setAgentEndEarlyOffer(false);
+    setAgentSurface(null);
     attemptsOnStepRef.current = 0;
     stepStartedAtRef.current = Date.now();
     lastVerdictRef.current = null;
@@ -1136,6 +1339,12 @@ export function useLessonSession(options: {
     setAgentEndEarlyOffer(false);
   }, []);
 
+  /** "Back to my step": clearing the surface puts the SAME lesson step back
+   *  on stage — nothing about the step, cursor or scoring ever moved. */
+  const dismissAgentSurface = React.useCallback(() => {
+    setAgentSurface(null);
+  }, []);
+
   const logChat = React.useCallback(
     (message: string) => {
       if (!sessionId) return;
@@ -1302,6 +1511,7 @@ export function useLessonSession(options: {
     agentStatus,
     agentBreakOffer,
     agentEndEarlyOffer,
+    agentSurface,
     start,
     answer,
     next,
@@ -1315,6 +1525,7 @@ export function useLessonSession(options: {
     declineAgentBreak,
     confirmAgentEndEarly,
     declineAgentEndEarly,
+    dismissAgentSurface,
     openChat: setChatOpen,
     logChat,
     voiceFallback,

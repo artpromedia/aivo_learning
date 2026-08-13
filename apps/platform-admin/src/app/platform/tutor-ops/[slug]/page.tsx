@@ -2,7 +2,11 @@ import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
 import { MonoCode } from "@/components/intel/IntelChrome";
-import { getTutorOpsReadiness, getTutorOpsTraces } from "@/lib/platform-api/tutor-ops";
+import {
+  getTutorOpsIncidents,
+  getTutorOpsReadiness,
+  getTutorOpsTraces,
+} from "@/lib/platform-api/tutor-ops";
 import { TUTOR_OPS_KEYS, tutorOpsMeta } from "@/lib/platform-api/tutor-ops-shared";
 import { TutorDetailClient } from "./TutorDetailClient";
 
@@ -29,7 +33,11 @@ export default async function TutorOpsDetailPage({ params }: { params: Promise<{
     );
   }
 
-  const [readiness, traces] = await Promise.all([getTutorOpsReadiness(), getTutorOpsTraces(slug, 50)]);
+  const [readiness, traces, incidents] = await Promise.all([
+    getTutorOpsReadiness(),
+    getTutorOpsTraces(slug, 50),
+    getTutorOpsIncidents(slug),
+  ]);
   const row = readiness.data?.tutors.find((t) => t.tutorKey === slug) ?? null;
   const meta = tutorOpsMeta(slug);
 
@@ -60,6 +68,8 @@ export default async function TutorOpsDetailPage({ params }: { params: Promise<{
         traces={traces.data}
         tracesState={traces.state}
         tracesReasonCode={traces.reasonCode ?? null}
+        incidents={incidents.state === "empty" ? [] : incidents.data}
+        incidentsState={incidents.state}
         readinessProvenance={{ source: readiness.source, readAt: readiness.readAt }}
         canManage={canManage}
         operatorName={view.name}

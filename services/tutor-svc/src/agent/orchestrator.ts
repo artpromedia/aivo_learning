@@ -241,6 +241,14 @@ export interface OrchestratorDeps {
     tutorKey: string;
     k: number;
   }): Promise<Array<{ kind: string; content: string }>>;
+  /**
+   * Spec 5: per-tool operator kill switch consult. When present, a tool the
+   * operator disabled short-circuits to the returned `{ error }` payload —
+   * EXACTLY the payload a failing tool produces — so the model takes the
+   * existing honest alternate path. Null = tool not withheld. When absent,
+   * no per-tool controls apply (tests, legacy wiring).
+   */
+  isToolWithheld?(tutorKey: string, toolId: string): Promise<{ error: string } | null>;
   onRungDrop?(sessionId: string, drop: RungDrop): void;
   now?(): number;
 }
@@ -892,6 +900,14 @@ export class AgentOrchestrator {
     },
   ): Promise<Record<string, unknown>> {
     try {
+      // Spec 5: operator per-tool kill switch — consulted BEFORE dispatch so
+      // a disabled tool is skipped exactly as if it had errored. The model
+      // sees the same `{ error }` payload a flaky instrument produces and
+      // takes the alternate activity; nothing fabricates a tool result.
+      if (this.deps.isToolWithheld) {
+        const withheld = await this.deps.isToolWithheld(ctx.tutorKey, name);
+        if (withheld) return withheld;
+      }
       switch (name) {
         case "get_learner_snapshot": {
           const brain = await this.deps.fetchBrainContext(ctx.learnerId);

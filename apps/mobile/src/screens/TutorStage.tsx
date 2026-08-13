@@ -20,6 +20,9 @@ import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import {
   AacQuickWords,
+  AgentOfferSheet,
+  AgentSayBubble,
+  AgentStatusLine,
   BreakOverlayCard,
   CompleteCard,
   FeedbackBanner,
@@ -440,10 +443,42 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onLog={session.logChat}
       />
     ) : null;
+    // Agent `say` surface (spec §2): the accepted utterance in FULL under the
+    // tutor emoji + "{tutor} says:" prefix, above the support bar — additive,
+    // polite, never focus-stealing. Mounted for every non-welcome step kind
+    // so an applied say can never be silently dropped; activating it reads
+    // the line aloud through the accommodation-aware path (session.readAloud).
+    const sayBubble = session.step.kind !== "welcome" ? (
+      <AgentSayBubble text={session.agentSay} tutor={shellTutor} onSpeak={(line) => session.readAloud(line)} />
+    ) : null;
+    // Agent offers are confirm-first (spec §2): the agent only ASKS, through
+    // ONE bottom sheet for both offer kinds. Accept runs the hook's EXISTING
+    // break flow (acceptAgentBreak → startBreak → the BreakOverlayCard break
+    // screen); "Finish up" routes confirmAgentEndEarly through the SAME
+    // save-and-exit path the header uses (exitAndSave → home), so the learner
+    // is never left on a stale stage. Keep going / hardware back declines —
+    // honored without re-offer this step (the hook tracks it).
+    const agentOffer: "break" | "endEarly" | null = session.agentBreakOffer
+      ? "break"
+      : session.agentEndEarlyOffer
+        ? "endEarly"
+        : null;
+    const offerSheet = agentOffer ? (
+      <AgentOfferSheet
+        offer={agentOffer}
+        reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
+        onAccept={
+          agentOffer === "break"
+            ? session.acceptAgentBreak
+            : () => { session.confirmAgentEndEarly(); exitAndSave(); }
+        }
+        onKeepGoing={agentOffer === "break" ? session.declineAgentBreak : session.declineAgentEndEarly}
+      />
+    ) : null;
     if (tablet) {
       body = (
         <View style={s.twoCol}>
-          <View style={{ flex: 1.2 }}>{activity}{feedback}</View>
+          <View style={{ flex: 1.2 }}>{activity}{feedback}{sayBubble}</View>
           {/* Pad live rail (design): today's plan · key words · AAC · brain line. */}
           <View style={{ flex: 1 }}>
             {supports}
@@ -457,17 +492,21 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
             />
           </View>
           {chat}
+          {offerSheet}
         </View>
       );
     } else {
       // Phone: the support bar pins below the scroll (footer slot); the AAC
-      // strip keeps the design's rail order (after the activity + feedback).
+      // strip keeps the design's rail order (after the activity + feedback);
+      // the say bubble sits above the support bar, at the column's end.
       body = (
         <>
           {activity}
           {feedback}
           {aacStrip}
+          {sayBubble}
           {chat}
+          {offerSheet}
         </>
       );
       phoneFooter = supports;
@@ -516,6 +555,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           the phone gets the one-line "Stage X of Y · label" counter — the
           full described list lives in the "⋯" supports sheet. */}
       {inLesson ? (tablet ? <LessonRoadmap stageIndex={session.stageIndex} /> : <StageCounter stageIndex={session.stageIndex} />) : null}
+      {/* One polite status line for the MOST RECENT applied agent action
+          (spec §2), near the stage counter — shown ~4s, never a spinner,
+          never set for refused actions (the hook guarantees that). */}
+      {inLesson ? <AgentStatusLine status={session.agentStatus} /> : null}
       {inLesson ? <MasteryBar masteryStart={session.masteryStart} masteryEst={session.masteryEst} stars={session.stars} /> : null}
       {session.usage?.exhausted ? (
         <View style={s.usageBanner}>

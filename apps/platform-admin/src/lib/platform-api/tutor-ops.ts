@@ -2,9 +2,11 @@ import "server-only";
 import { svcJsonMeta, type SvcMeta } from "./server";
 import type { OverviewSourceResult } from "./types";
 import {
+  adaptTutorOpsIncidents,
   adaptTutorOpsReadiness,
   adaptTutorTraceDetail,
   adaptTutorTraces,
+  type TutorOpsIncident,
   type TutorOpsMatrix,
   type TutorTraceDetail,
   type TutorTraceRow,
@@ -73,6 +75,16 @@ export const getTutorOpsTraces = (
     path: `/api/tutor/agent/ops/${encodeURIComponent(tutorKey)}/traces?limit=${Math.trunc(limit)}`,
     source: "tutor-svc · decision traces",
     adapt: adaptTutorTraces,
+  });
+
+/** Spec 5: operator incidents for one tutor (open + resolved, newest first). */
+export const getTutorOpsIncidents = (
+  tutorKey: string,
+): Promise<OverviewSourceResult<TutorOpsIncident[]>> =>
+  readTutorOps({
+    path: `/api/tutor/agent/ops/${encodeURIComponent(tutorKey)}/incidents`,
+    source: "tutor-svc · agent incidents",
+    adapt: adaptTutorOpsIncidents,
   });
 
 /** One sanitised trace incl. envelope bindings (Phase 5 backend addition). */

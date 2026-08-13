@@ -50,6 +50,26 @@ vi.mock("@/lib/api/lesson-shell", async () => {
   };
 });
 
+// Spec 4 panels: default the tutor-svc reads to the QUIET unconfigured state
+// (the honest absence in the service-less test topology). Panel behavior has
+// its own suite (SessionReviewPanels.test.tsx).
+vi.mock("@/lib/api/tutor-session-review", async () => {
+  const real = await vi.importActual<typeof import("@/lib/api/tutor-session-review")>(
+    "@/lib/api/tutor-session-review",
+  );
+  return {
+    ...real,
+    listTutorSessionActions: vi.fn(async () => ({
+      status: "error" as const,
+      error: { code: "SERVICE_UNCONFIGURED", message: "not wired" },
+    })),
+    listTutorSessionEvidence: vi.fn(async () => ({
+      status: "error" as const,
+      error: { code: "SERVICE_UNCONFIGURED", message: "not wired" },
+    })),
+  };
+});
+
 import { SessionReviewClient } from "./SessionReviewClient";
 
 function summary(overrides: Partial<SessionSummary> = {}): SessionSummary {
@@ -154,6 +174,39 @@ describe("SessionReviewClient", () => {
     expect(text()).not.toContain("Reviewed assessment-bank item");
     expect(text()).not.toContain("AI generated");
     expect(text()).not.toContain("Authored lesson");
+  });
+
+  it("renders the Spec 4 summary-driven panels ONLY when the payload carries their fields", async () => {
+    // Absent fields → no panels at all (honest absence, no placeholders).
+    getLessonShellSummary.mockResolvedValue(ok(summary()));
+    await render(<SessionReviewClient learnerId="l1" sessionId="sess-1" />);
+    expect(text()).not.toContain("Supports used");
+    expect(text()).not.toContain("On their own vs. with support");
+    expect(text()).not.toContain("Where this lesson came from");
+
+    // Present fields → the panels render from the real payload.
+    getLessonShellSummary.mockResolvedValue(
+      ok(
+        summary({
+          scaffoldsUsed: [{ name: "hint", count: 2 }, { name: "solve_together", count: 1 }],
+          independent: { solo: 3, supported: 1 },
+          templateId: "nova.comparing-fractions.v1",
+          profileVersion: "1.2.0",
+          servedTier: "checkpoint",
+        } as Partial<SessionSummary>),
+      ),
+    );
+    await render(<SessionReviewClient learnerId="l1" sessionId="sess-1" />);
+    expect(text()).toContain("Supports used");
+    expect(text()).toContain("Hints × 2");
+    expect(text()).toContain("Counts are from this session only.");
+    expect(text()).toContain("On their own vs. with support");
+    expect(text()).toContain("Work done with support is still growing toward independence — it isn't counted as mastered.");
+    expect(text()).toContain("Where this lesson came from");
+    expect(text()).toContain("nova.comparing-fractions.v1");
+    expect(text()).toContain("Smart tutoring at key moments");
+    // Never a provider/model name on a parent surface.
+    expect(text()).not.toMatch(/openai|anthropic|claude|gpt|gemini/i);
   });
 
   it("renders the honest not-found state on NOT_FOUND / SVC_404", async () => {
