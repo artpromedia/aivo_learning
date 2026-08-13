@@ -140,10 +140,21 @@ stale-base banners, tool receipts), the canonical learner IEP overview
 (mandatory version-banner chrome, worded progress, insufficient-data
 panel), and the parent experience (plain-language projection, equal-weight
 consent center, inline parent-mode agent) — 46 screen tests, full web
-suite green. **The remaining 15 handoff screens (evidence map, goal
-builder, PWN builder UI, meeting center, provider workspace, student
-transition, compliance-pack admin, integration center, district/school
-dashboards) are not yet built.**
+suite green. **Also built (flag-gated)**: goal builder + measurement-plan authoring
+(client-mirrored validation, AI-suggested vs team-accepted), goal
+progress (table-first, discrete SVG points, no interpolation, excluded
+hatched with reasons, insufficient-data refuses trend), recommendation
+review (typed-patch diffs with exact from-values, full outstanding
+chain, stale-base rebase guidance), meeting center (role readiness,
+excusal state machine, human-only decisions), PWN builder (per-field
+blocking issues, deterministic narrative, countersign + issuance gate),
+district SPED command center (identifier-free aggregates, null-renders-
+reason, fail-closed drilldown), school SPED workspace (queue grid +
+all-clear), case-manager center (next actions, no composite score), and
+mobile canonical parity (living view, parent review + consent, parent
+agent, honest offline). **Remaining screens: evidence map (read model
+exists; screen not built), provider workspace, student transition,
+compliance-pack admin UI, integration/migration center UI.**
 
 ## 12. Recommendation & rationale
 
@@ -224,6 +235,19 @@ scaffold landing (final test log below).
   correct and was never weakened).
 - IEP Agent scorecard: 22/22 scenarios, 0 hard failures, bound to git
   SHA + corpus hash + contracts/prompt/pack versions.
+- Continuation round: IDEA-event routes + timeline read model; evidence-
+  readiness/school-queue/caseload-action/recommendation-pipeline read
+  models (honest nulls with reasons); overlay resolver with tighten-only
+  enforcement + the unmistakably fictional US-ZZ example pack proving the
+  conformance machinery; RLS enabled on 47 sped_* tables (house
+  precedent: enforced under app_runtime, owner connections bypass — 
+  verified against real Postgres); OpenAPI snapshot + generated client
+  with a bidirectional drift gate (which caught a real duplicate-
+  operationId bug); Ed-Fi adapter now sources all five SEDM surfaces from
+  real canonical routes; the E2E suite performs zero SQL-seeded domain
+  writes (23/23, ~17s); iep-svc 204 unit + 16 DB-gated tests (220/220
+  with real Postgres); web suite 2,096 tests across 255 files; mobile
+  561 pure + 96 component tests with all mobile parity gates green.
 
 ### Known follow-ups flagged during integration
 
