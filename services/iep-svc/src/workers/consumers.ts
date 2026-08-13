@@ -60,12 +60,22 @@ function pickString(payload: Record<string, unknown>, ...keys: string[]): string
 }
 
 function pickSkillRefs(payload: Record<string, unknown>): { skillGraphId: string; skillId: string }[] {
-  const raw = payload.skillRefs;
+  // Producers publish the additive `goalLinks: { goalId?, skillRefs? }`
+  // envelope (@aivo/events GoalSkillLinks); older/flat payloads carry a
+  // top-level `skillRefs`. Both are accepted; names/domains never are.
+  const nested = (payload.goalLinks as Record<string, unknown> | undefined)?.skillRefs;
+  const raw = Array.isArray(nested) ? nested : payload.skillRefs;
   if (!Array.isArray(raw)) return [];
   return (raw as Record<string, unknown>[]).filter(
     (r): r is { skillGraphId: string; skillId: string } =>
       !!r && typeof r === "object" && typeof r.skillGraphId === "string" && typeof r.skillId === "string",
   );
+}
+
+function pickGoalId(payload: Record<string, unknown>): string | undefined {
+  const nested = (payload.goalLinks as Record<string, unknown> | undefined)?.goalId;
+  if (typeof nested === "string" && nested.length > 0) return nested;
+  return pickString(payload, "goalId", "explicitGoalId");
 }
 
 export interface ProcessResult {
@@ -96,7 +106,7 @@ export async function processIncomingEvidenceEvent(
   const ingestion = await ingestEvidence(db, {
     tenantId: event.tenantId,
     learnerId: event.learnerId,
-    goalId: pickString(payload, "goalId", "explicitGoalId"),
+    goalId: pickGoalId(payload),
     objectiveId: pickString(payload, "objectiveId", "explicitObjectiveId"),
     skillRefs: pickSkillRefs(payload),
     sourceKind: event.eventType === EVENTS.MASTERY_UPDATED ? "mastery_evidence" : "external_assessment",
