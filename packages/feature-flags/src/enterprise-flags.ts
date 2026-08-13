@@ -66,6 +66,12 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // isolation). Requires personalizedLessonExplainers; budget-capped via
   // AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP.
   sessionUniqueExplainers: "AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS",
+  // Ed-Fi SEDM 6.1 early-access export adapter (docs/iep-platform/
+  // INTEROPERABILITY_PLAN.md). integration-svc EXPORT-only adapter reading
+  // iep-svc's canonical HTTP read APIs (never sped_* tables directly).
+  // Dark-launch default OFF per tenant — the upstream Ed-Fi data-standard
+  // domain is itself early access and unpinned upstream.
+  edfiSedm61: "AIVO_FEATURE_EDFI_SEDM_61",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -235,6 +241,7 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.sessionUniqueExplainers,
       false,
     ),
+    edfiSedm61: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.edfiSedm61, false),
   };
 }
 
@@ -637,6 +644,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Pilot-only: mints one explainer asset row PER LESSON SESSION instead of the shared profile cell, making the session the deletion/retention unit (learner-record deletion removes it without touching anyone else's asset). Content stays deterministic and PII-free; capped by AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP (cap exhaustion degrades to the shared cell, never blocks a lesson). Requires personalizedLessonExplainers.",
     surface: "ux",
     riskBand: "low",
+    defaultValue: false,
+  },
+  edfiSedm61: {
+    key: "edfiSedm61",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.edfiSedm61,
+    label: "Ed-Fi SEDM 6.1 export adapter (early access)",
+    description:
+      "Versioned, pinned EXPORT-only adapter (edfi-sedm/6.1/adapter@1.0.0) mapping the canonical IEP legal record — read from iep-svc's HTTP APIs only, never sped_* tables directly — onto Ed-Fi Data Standard 6.1 Special Education Data Model documents (IDEA events, student IEP + goals, service prescriptions/delivery) where the district's Ed-Fi environment implements them. The SEDM domain itself is early access upstream and not fully verifiable offline; the adapter marks unverified resource shapes explicitly rather than guessing. OFF → no export surface is registered. A read-back divergence from canonical data is always recorded as a finding, never auto-fixed.",
+    surface: "integrations",
+    riskBand: "high",
     defaultValue: false,
   },
 };

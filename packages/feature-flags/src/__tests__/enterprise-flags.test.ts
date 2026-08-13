@@ -85,6 +85,8 @@ describe("resolveEnterpriseFlags", () => {
       // evaluation + operational readiness complete.
       personalizedLessonExplainers: false,
       sessionUniqueExplainers: false,
+      // Ed-Fi SEDM 6.1 early-access export adapter: dark launch, per-tenant opt-in.
+      edfiSedm61: false,
     });
   });
 
@@ -188,6 +190,28 @@ describe("AIVO Focus flag family", () => {
     expect(isFocusGloballyKilled({})).toBe(false);
     expect(isFocusGloballyKilled({ AIVO_KILL_FOCUS: "1" })).toBe(true);
     expect(isFocusGloballyKilled({ AIVO_KILL_FOCUS: "false" })).toBe(false);
+  });
+});
+
+describe("edfiSedm61 (Ed-Fi SEDM 6.1 early-access export adapter)", () => {
+  it("registers AIVO_FEATURE_EDFI_SEDM_61 and defaults OFF", () => {
+    expect(ENTERPRISE_FLAG_ENV_VARS.edfiSedm61).toBe("AIVO_FEATURE_EDFI_SEDM_61");
+    expect(resolveEnterpriseFlags({}).edfiSedm61).toBe(false);
+  });
+
+  it("an explicit env value enables it independently of every other flag", () => {
+    const flags = resolveEnterpriseFlags({ [ENTERPRISE_FLAG_ENV_VARS.edfiSedm61]: "true" });
+    expect(flags.edfiSedm61).toBe(true);
+    expect(flags.sisSync).toBe(false);
+    expect(flags.lti13).toBe(false);
+  });
+
+  it("META matches the resolver default and documents export-only + never-auto-fix semantics", () => {
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.defaultValue).toBe(resolveEnterpriseFlags({}).edfiSedm61);
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.envVar).toBe(ENTERPRISE_FLAG_ENV_VARS.edfiSedm61);
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.surface).toBe("integrations");
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.description).toMatch(/never sped_\* tables directly/);
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.description).toMatch(/never auto-fixed/);
   });
 });
 
