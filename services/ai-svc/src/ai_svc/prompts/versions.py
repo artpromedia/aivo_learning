@@ -31,6 +31,10 @@ PROMPT_VERSIONS: dict[str, str] = {
     "baseline_presentation": "baseline-present/1.0.0",
     # services/iep_drafter.py — decision-support IEP draft
     "iep_draft": "iep-draft/2026-07-04.1",
+    # prompts/iep_agent_turn.py — stateless IEP Agent model turn
+    # (POST /api/ai/iep-agent/turn). Citation discipline, refusal
+    # vocabulary, and audience rules for @aivo/iep-contracts ModelTurnResult.
+    "iep_agent_turn": "iep-agent-turn/2026-08-13.1",
 }
 
 
