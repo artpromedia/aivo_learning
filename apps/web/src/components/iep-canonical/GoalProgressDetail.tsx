@@ -1,0 +1,683 @@
+"use client";
+
+/**
+ * Goal Progress — design_handoff_iep_agent `01-information-architecture.md`
+ * `/learners/:learnerId/iep/goals/:goalId`. Table view is the default
+ * (04-components.md `GoalProgressTable`); Chart view is a discrete SVG
+ * scatter — no smoothing, no interpolation across gaps, independent
+ * (filled) vs supported (outlined) are separate series, excluded points
+ * render hatched with their reason, missing periods render as labeled
+ * gaps. Below the plan's data-sufficiency threshold the chart is replaced
+ * by the insufficient-data panel entirely (05-states.md rule #1/#2/#3);
+ * the table NEVER hides raw observations for insufficiency — only the
+ * chart/trend claim is refused.
+ */
+import * as React from "react";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import {
+  correctObservation,
+  createObservation,
+  excludeObservation,
+  getGoal,
+  getGoalProgress,
+  getVersion,
+  isCanonicalNotEnabled,
+  listGoalObservations,
+  listMeasurementPlans,
+  type GoalDetailWire,
+  type GoalProgressSnapshotWire,
+  type MeasurementPlanWire,
+  type ObservationWire,
+} from "@/lib/api/iepCanonical";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+import { FormErrorBanner } from "@/components/states/FieldError";
+import { NotEnabledState } from "./NotEnabledState";
+import { VersionBanner } from "./VersionBanner";
+import { Pill } from "./Pill";
+import { GOAL_PROGRESS_META } from "./tokens";
+
+const inputCls = "min-h-[44px] w-full rounded-md border border-default bg-card p-2 text-[13px]";
+const SOURCE_KINDS: ObservationWire["sourceKind"][] = [
+  "probe",
+  "teacher_entry",
+  "provider_entry",
+  "tutor_session",
+  "mastery_evidence",
+  "cbm",
+  "work_sample",
+  "external_assessment",
+];
+
+interface MissingPeriod {
+  periodStart: string;
+  periodEnd: string;
+}
+
+const CADENCE_DAYS: Record<string, number> = { daily: 1, weekly: 7, biweekly: 14, monthly: 30, quarterly: 91 };
+
+function computeMissingPeriods(plan: MeasurementPlanWire | null, observations: ObservationWire[]): MissingPeriod[] {
+  if (!plan) return [];
+  const stepDays = CADENCE_DAYS[plan.cadencePeriod] ?? 7;
+  const start = new Date(plan.effectiveStart);
+  const end = plan.effectiveEnd ? new Date(plan.effectiveEnd) : new Date();
+  const today = new Date();
+  const boundary = end < today ? end : today;
+  if (Number.isNaN(start.getTime()) || Number.isNaN(boundary.getTime()) || start >= boundary) return [];
+
+  const observedTimes = observations.filter((o) => !o.excludedAt).map((o) => new Date(o.observedAt).getTime());
+  const missing: MissingPeriod[] = [];
+  let cursor = new Date(start);
+  let guard = 0;
+  while (cursor < boundary && guard < 200) {
+    guard += 1;
+    const periodEnd = new Date(cursor.getTime() + stepDays * 86400000);
+    const hasObservation = observedTimes.some((t) => t >= cursor.getTime() && t < periodEnd.getTime());
+    if (!hasObservation) {
+      missing.push({ periodStart: cursor.toISOString().slice(0, 10), periodEnd: periodEnd.toISOString().slice(0, 10) });
+    }
+    cursor = periodEnd;
+  }
+  return missing;
+}
+
+function ObservationChart({
+  plan,
+  observations,
+  missing,
+}: {
+  plan: MeasurementPlanWire;
+  observations: ObservationWire[];
+  missing: MissingPeriod[];
+}) {
+  const width = 720;
+  const height = 260;
+  const padding = { top: 16, right: 16, bottom: 34, left: 46 };
+  const plotW = width - padding.left - padding.right;
+  const plotH = height - padding.top - padding.bottom;
+
+  const times = observations.map((o) => new Date(o.observedAt).getTime());
+  const values = observations.map((o) => o.valueRaw).concat([plan.baselineValue, plan.targetValue]);
+  const minTime = Math.min(new Date(plan.effectiveStart).getTime(), ...(times.length ? times : [Date.now()]));
+  const maxTime = Math.max(new Date(plan.targetBy).getTime(), ...(times.length ? times : [Date.now()]), Date.now());
+  const minVal = Math.min(...values, 0);
+  const maxVal = Math.max(...values) * 1.1 || 1;
+
+  const x = (t: number) => padding.left + ((t - minTime) / Math.max(1, maxTime - minTime)) * plotW;
+  const y = (v: number) => padding.top + plotH - ((v - minVal) / Math.max(1e-6, maxVal - minVal)) * plotH;
+
+  const targetY = y(plan.targetValue);
+  const included = observations.filter((o) => !o.excludedAt);
+  const excluded = observations.filter((o) => !!o.excludedAt);
+
+  const sentence =
+    `Discrete observations for this goal, unit ${plan.unit}, direction ${plan.direction}, target ${plan.targetValue} ${plan.unit} by ${plan.targetBy}. ` +
+    `${included.length} included observation${included.length === 1 ? "" : "s"}, ${excluded.length} excluded, ${missing.length} missing period${missing.length === 1 ? "" : "s"}. ` +
+    `No line is drawn across missing periods or excluded points.`;
+
+  return (
+    <figure>
+      <svg role="img" aria-label={sentence} viewBox={`0 0 ${width} ${height}`} className="w-full">
+        <line
+          x1={padding.left}
+          y1={padding.top}
+          x2={padding.left}
+          y2={padding.top + plotH}
+          stroke="#94A3B8"
+          strokeWidth={1}
+        />
+        <line
+          x1={padding.left}
+          y1={padding.top + plotH}
+          x2={padding.left + plotW}
+          y2={padding.top + plotH}
+          stroke="#94A3B8"
+          strokeWidth={1}
+        />
+        {/* Target reference line — dashed, never implied as an interpolated trend. */}
+        <line x1={padding.left} y1={targetY} x2={padding.left + plotW} y2={targetY} stroke="#7C3AED" strokeDasharray="4 4" strokeWidth={1.5} />
+        <text x={padding.left + plotW} y={targetY - 4} textAnchor="end" fontSize={10} fill="#334155">
+          target {plan.targetValue}{plan.unit}
+        </text>
+
+        {/* Missing-period ticks on the x-axis — gaps, never zero values. */}
+        {missing.map((m, i) => {
+          const px = x(new Date(m.periodStart).getTime());
+          return (
+            <g key={`m-${i}`}>
+              <line x1={px} y1={padding.top + plotH} x2={px} y2={padding.top + plotH + 6} stroke="#B45309" strokeWidth={2} />
+            </g>
+          );
+        })}
+
+        {/* Included points. */}
+        {included.map((o) => {
+          const cx = x(new Date(o.observedAt).getTime());
+          const cy = y(o.valueRaw);
+          const independent = o.channel === "independent";
+          return (
+            <circle
+              key={o.id}
+              cx={cx}
+              cy={cy}
+              r={4.5}
+              fill={independent ? "#047857" : "none"}
+              stroke="#047857"
+              strokeWidth={independent ? 0 : 2}
+            >
+              <title>
+                {o.channel} — {o.valueRaw}
+                {plan.unit} on {o.observedAt.slice(0, 10)}
+              </title>
+            </circle>
+          );
+        })}
+
+        {/* Excluded points — hatched, always with a visible reason. */}
+        {excluded.map((o) => {
+          const cx = x(new Date(o.observedAt).getTime());
+          const cy = y(o.valueRaw);
+          return (
+            <g key={o.id} opacity={0.6}>
+              <circle cx={cx} cy={cy} r={4.5} fill="url(#hatch)" stroke="#B91C1C" strokeWidth={1.5} strokeDasharray="2 2">
+                <title>
+                  excluded — {o.excludedReason} ({o.valueRaw}
+                  {plan.unit} on {o.observedAt.slice(0, 10)})
+                </title>
+              </circle>
+            </g>
+          );
+        })}
+
+        <defs>
+          <pattern id="hatch" patternUnits="userSpaceOnUse" width={4} height={4} patternTransform="rotate(45)">
+            <line x1={0} y1={0} x2={0} y2={4} stroke="#B91C1C" strokeWidth={1.5} />
+          </pattern>
+        </defs>
+      </svg>
+      <figcaption className="mt-1.5 flex flex-wrap items-center gap-3 text-[11.5px] text-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block size-2.5 rounded-full bg-[#047857]" aria-hidden /> independent (filled)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block size-2.5 rounded-full border-2 border-[#047857]" aria-hidden /> supported (outlined)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block size-2.5 rounded-full border border-dashed border-[#B91C1C]" aria-hidden /> excluded (hatched)
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-0.5 w-3 bg-[#B45309]" aria-hidden /> missing period
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; goalId: string }) {
+  const [boot, setBoot] = React.useState<"loading" | "ready" | "not_enabled" | "error">("loading");
+  const [bootError, setBootError] = React.useState<string | null>(null);
+  const [goal, setGoal] = React.useState<GoalDetailWire | null>(null);
+  const [versionState, setVersionState] = React.useState<string>("historical");
+  const [versionNumber, setVersionNumber] = React.useState<number>(0);
+  const [plan, setPlan] = React.useState<MeasurementPlanWire | null>(null);
+  const [observations, setObservations] = React.useState<ObservationWire[]>([]);
+  const [progress, setProgress] = React.useState<GoalProgressSnapshotWire | null>(null);
+  const [view, setView] = React.useState<"table" | "chart">("table");
+  const [busyId, setBusyId] = React.useState<string | null>(null);
+  const [excludingId, setExcludingId] = React.useState<string | null>(null);
+  const [excludeReason, setExcludeReason] = React.useState("");
+  const [correctingId, setCorrectingId] = React.useState<string | null>(null);
+  const [correctValue, setCorrectValue] = React.useState("");
+  const [correctReason, setCorrectReason] = React.useState("");
+  const [showAddForm, setShowAddForm] = React.useState(false);
+  const [addForm, setAddForm] = React.useState({
+    sourceKind: "teacher_entry" as ObservationWire["sourceKind"],
+    instrument: "",
+    observerRole: "",
+    setting: "",
+    channel: "independent" as "independent" | "supported",
+    valueRaw: "",
+    quality: "medium" as "high" | "medium" | "low",
+    observedAt: "",
+  });
+  const [mutationError, setMutationError] = React.useState<string | null>(null);
+
+  const load = React.useCallback(() => {
+    let alive = true;
+    setBoot("loading");
+    void (async () => {
+      const goalResult = await getGoal(goalId);
+      if (!alive) return;
+      if (goalResult.status !== "success" || !goalResult.data) {
+        if (isCanonicalNotEnabled(goalResult.error)) return setBoot("not_enabled");
+        setBootError(goalResult.error?.message ?? "Could not load this goal.");
+        return setBoot("error");
+      }
+      setGoal(goalResult.data);
+
+      const [versionResult, plansResult, obsResult, progressResult] = await Promise.all([
+        getVersion(goalResult.data.versionId),
+        listMeasurementPlans(goalId),
+        listGoalObservations(goalId, { includeExcluded: true }),
+        getGoalProgress(goalId),
+      ]);
+      if (!alive) return;
+      if (versionResult.status === "success" && versionResult.data) {
+        setVersionState(versionResult.data.state);
+        setVersionNumber(versionResult.data.versionNumber);
+      }
+      const planList = plansResult.status === "success" ? (plansResult.data ?? []) : [];
+      setPlan(planList[0] ?? null);
+      setObservations(obsResult.status === "success" ? (obsResult.data ?? []) : []);
+      setProgress(progressResult.status === "success" ? (progressResult.data ?? null) : null);
+      setBoot("ready");
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [goalId]);
+
+  React.useEffect(() => load(), [load]);
+
+  async function refreshObservationsAndProgress() {
+    const [obsResult, progressResult] = await Promise.all([
+      listGoalObservations(goalId, { includeExcluded: true }),
+      getGoalProgress(goalId),
+    ]);
+    if (obsResult.status === "success") setObservations(obsResult.data ?? []);
+    if (progressResult.status === "success") setProgress(progressResult.data ?? null);
+  }
+
+  async function onAddObservation(e: React.FormEvent) {
+    e.preventDefault();
+    if (!goal) return;
+    setMutationError(null);
+    setBusyId("add");
+    try {
+      const result = await createObservation({
+        learnerId,
+        planId: goal.planId,
+        versionId: goal.versionId,
+        goalId,
+        sourceKind: addForm.sourceKind,
+        instrument: addForm.instrument,
+        observerRole: addForm.observerRole,
+        setting: addForm.setting,
+        channel: addForm.channel,
+        value: { raw: Number(addForm.valueRaw) },
+        quality: addForm.quality,
+        observedAt: addForm.observedAt ? new Date(addForm.observedAt).toISOString() : new Date().toISOString(),
+        sourceEventId: `web-${goalId}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      });
+      if (result.status !== "success" || !result.data) {
+        setMutationError(result.error?.message ?? "Could not record the observation.");
+        return;
+      }
+      if (!result.data.linked) {
+        setMutationError(
+          `Recorded, but not linked to this goal (${result.data.reason ?? "no matching active measurement plan"}). Use assign-goal once a plan exists.`,
+        );
+      }
+      setShowAddForm(false);
+      setAddForm((f) => ({ ...f, instrument: "", valueRaw: "", observedAt: "" }));
+      await refreshObservationsAndProgress();
+    } catch {
+      setMutationError("Could not record the observation — the request failed unexpectedly.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function onExclude(id: string) {
+    if (!excludeReason.trim()) return;
+    setBusyId(id);
+    const result = await excludeObservation(id, excludeReason.trim());
+    setBusyId(null);
+    if (result.status !== "success") {
+      setMutationError(result.error?.message ?? "Could not exclude the observation.");
+      return;
+    }
+    setExcludingId(null);
+    setExcludeReason("");
+    await refreshObservationsAndProgress();
+  }
+
+  async function onCorrect(id: string) {
+    if (!correctReason.trim() || !correctValue.trim()) return;
+    setBusyId(id);
+    const result = await correctObservation(id, { reason: correctReason.trim(), value: { raw: Number(correctValue) } });
+    setBusyId(null);
+    if (result.status !== "success") {
+      setMutationError(result.error?.message ?? "Could not record the correction.");
+      return;
+    }
+    setCorrectingId(null);
+    setCorrectValue("");
+    setCorrectReason("");
+    await refreshObservationsAndProgress();
+  }
+
+  if (boot === "loading") return <div className="p-7"><Loading label="Loading goal progress…" /></div>;
+  if (boot === "not_enabled") return <NotEnabledState backHref={`/learners/${learnerId}/iep`} backLabel="Back to IEP overview" />;
+  if (boot === "error") {
+    return (
+      <div className="p-7">
+        <ErrorState title="Could not load goal progress" body={bootError ?? undefined} onRetry={load} />
+      </div>
+    );
+  }
+  if (!goal) return null;
+
+  const missing = computeMissingPeriods(plan, observations);
+  const insufficient = !progress || progress.status === "insufficient_data";
+  const sortedObs = [...observations].sort((a, b) => new Date(b.observedAt).getTime() - new Date(a.observedAt).getTime());
+
+  return (
+    <div className="mx-auto flex max-w-[980px] flex-col gap-5 p-5">
+      <div className="flex items-center gap-2">
+        <Link
+          href={`/learners/${encodeURIComponent(learnerId)}/iep`}
+          className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink"
+        >
+          <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
+        </Link>
+      </div>
+
+      <h1 className="font-heading text-xl font-bold text-ink">Goal progress</h1>
+      <VersionBanner state={versionState} versionNumber={versionNumber} />
+
+      <section className="rounded-input border border-default bg-card p-4">
+        <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{goal.domain}</h2>
+        <p className="mt-1 text-[15px] font-bold text-ink">{goal.statement}</p>
+        {progress && <p className="mt-1.5 text-[12.5px] font-semibold text-muted">{progress.sufficiency}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Pill visual={GOAL_PROGRESS_META[progress?.status ?? "insufficient_data"] ?? GOAL_PROGRESS_META.insufficient_data} />
+          {!plan && (
+            <Link
+              href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
+              className="text-[12.5px] font-extrabold text-primary underline underline-offset-2"
+            >
+              No measurement plan yet — author one
+            </Link>
+          )}
+          {plan && (
+            <Link
+              href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
+              className="text-[12.5px] font-extrabold text-primary underline underline-offset-2"
+            >
+              View / revise measurement plan (v{plan.planVersion})
+            </Link>
+          )}
+        </div>
+      </section>
+
+      {mutationError && <FormErrorBanner title="Could not save">{mutationError}</FormErrorBanner>}
+
+      <div role="tablist" aria-label="Goal progress view" className="flex gap-1 rounded-input border border-default p-1 self-start">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "table"}
+          className={`min-h-[36px] rounded-input px-3.5 text-[12.5px] font-extrabold ${view === "table" ? "bg-primary/10 text-primary" : "text-muted"}`}
+          onClick={() => setView("table")}
+        >
+          Table (default)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "chart"}
+          className={`min-h-[36px] rounded-input px-3.5 text-[12.5px] font-extrabold ${view === "chart" ? "bg-primary/10 text-primary" : "text-muted"}`}
+          onClick={() => setView("chart")}
+        >
+          Chart
+        </button>
+      </div>
+
+      {view === "chart" &&
+        (insufficient ? (
+          <div
+            role="note"
+            className="rounded-md border border-dashed px-3.5 py-3 text-[12.5px] font-semibold"
+            style={{ color: GOAL_PROGRESS_META.insufficient_data.text, backgroundColor: GOAL_PROGRESS_META.insufficient_data.bg }}
+          >
+            Not enough observations yet to draw a trend — the chart refuses to imply one. Raw observations are
+            still visible in the table view.
+            {progress?.sufficiency ? ` ${progress.sufficiency}` : ""}
+          </div>
+        ) : plan ? (
+          <ObservationChart plan={plan} observations={observations} missing={missing} />
+        ) : (
+          <EmptyState title="No measurement plan" body="A measurement plan is required before the chart can plot a real unit and target." variant="compact" />
+        ))}
+
+      {view === "table" && (
+        <div className="overflow-x-auto rounded-input border border-default">
+          <table className="w-full min-w-[760px] text-left text-[12.5px]">
+            <thead className="bg-surface text-[11px] font-extrabold uppercase tracking-wide text-muted">
+              <tr>
+                <th className="px-3 py-2">Date</th>
+                <th className="px-3 py-2">Channel</th>
+                <th className="px-3 py-2">Value</th>
+                <th className="px-3 py-2">Quality</th>
+                <th className="px-3 py-2">Source</th>
+                <th className="px-3 py-2">Status</th>
+                <th className="px-3 py-2">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedObs.length === 0 && missing.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-3 py-6 text-center text-muted">
+                    No observations recorded yet.
+                  </td>
+                </tr>
+              )}
+              {sortedObs.map((o) => (
+                <tr key={o.id} className={`border-t border-default ${o.excludedAt ? "bg-red-50/40" : ""}`}>
+                  <td className="px-3 py-2 text-ink-2">{o.observedAt.slice(0, 10)}</td>
+                  <td className="px-3 py-2 text-ink-2">{o.channel}</td>
+                  <td className="px-3 py-2 font-bold text-ink">
+                    {o.valueRaw}
+                    {plan ? ` ${plan.unit}` : ""}
+                  </td>
+                  <td className="px-3 py-2 text-muted">{o.quality}</td>
+                  <td className="px-3 py-2 text-muted">{o.sourceKind.replace(/_/g, " ")}</td>
+                  <td className="px-3 py-2">
+                    {o.excludedAt ? (
+                      <span className="font-semibold text-error">excluded — {o.excludedReason}</span>
+                    ) : o.correctionOfId ? (
+                      <span className="font-semibold text-info">correction — {o.correctionReason}</span>
+                    ) : o.supersededById ? (
+                      <span className="font-semibold text-muted">superseded by correction</span>
+                    ) : (
+                      <span className="text-muted">included</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2">
+                    {!o.excludedAt && !o.supersededById && (
+                      <div className="flex flex-col gap-1">
+                        {excludingId === o.id ? (
+                          <div className="flex flex-col gap-1">
+                            <textarea
+                              className={inputCls}
+                              rows={2}
+                              placeholder="Reason for exclusion (required)"
+                              value={excludeReason}
+                              onChange={(e) => setExcludeReason(e.target.value)}
+                            />
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                className="rounded-input border border-error px-2 py-1 text-[11.5px] font-extrabold text-error disabled:opacity-60"
+                                disabled={!excludeReason.trim() || busyId === o.id}
+                                onClick={() => void onExclude(o.id)}
+                              >
+                                Confirm exclude
+                              </button>
+                              <button
+                                type="button"
+                                className="rounded-input border border-default px-2 py-1 text-[11.5px] font-extrabold text-muted"
+                                onClick={() => setExcludingId(null)}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : correctingId === o.id ? (
+                          <div className="flex flex-col gap-1">
+                            <input
+                              type="number"
+                              step="any"
+                              className={inputCls}
+                              placeholder={`Corrected value (${o.valueRaw})`}
+                              value={correctValue}
+                              onChange={(e) => setCorrectValue(e.target.value)}
+                            />
+                            <textarea
+                              className={inputCls}
+                              rows={2}
+                              placeholder="Reason for correction (required)"
+                              value={correctReason}
+                              onChange={(e) => setCorrectReason(e.target.value)}
+                            />
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                className="rounded-input border border-info px-2 py-1 text-[11.5px] font-extrabold text-info disabled:opacity-60"
+                                disabled={!correctReason.trim() || !correctValue.trim() || busyId === o.id}
+                                onClick={() => void onCorrect(o.id)}
+                              >
+                                Confirm correction
+                              </button>
+                              <button
+                                type="button"
+                                className="rounded-input border border-default px-2 py-1 text-[11.5px] font-extrabold text-muted"
+                                onClick={() => setCorrectingId(null)}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              className="min-h-[32px] rounded-input border border-default px-2 text-[11.5px] font-extrabold text-muted hover:bg-surface"
+                              onClick={() => {
+                                setExcludingId(o.id);
+                                setCorrectingId(null);
+                                setExcludeReason("");
+                              }}
+                            >
+                              Exclude
+                            </button>
+                            <button
+                              type="button"
+                              className="min-h-[32px] rounded-input border border-default px-2 text-[11.5px] font-extrabold text-muted hover:bg-surface"
+                              onClick={() => {
+                                setCorrectingId(o.id);
+                                setExcludingId(null);
+                                setCorrectValue(String(o.valueRaw));
+                              }}
+                            >
+                              Correct
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {missing.map((m, i) => (
+                <tr key={`missing-${i}`} className="border-t border-default bg-amber-50/40">
+                  <td className="px-3 py-2 font-semibold text-amber-800">{m.periodStart}</td>
+                  <td colSpan={6} className="px-3 py-2 font-semibold text-amber-800">
+                    Missing period ({m.periodStart} – {m.periodEnd}) — no observation was recorded, computed from the plan&apos;s {plan?.cadencePeriod} cadence. This is a gap, not a zero.
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <section className="rounded-input border border-default bg-card p-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[14px] font-extrabold text-ink">Log an observation</h2>
+          <button
+            type="button"
+            className="min-h-[36px] rounded-input border border-default px-3 text-[12.5px] font-extrabold text-muted hover:bg-surface"
+            onClick={() => setShowAddForm((v) => !v)}
+          >
+            {showAddForm ? "Cancel" : "+ Add observation"}
+          </button>
+        </div>
+        {showAddForm && (
+          <form onSubmit={onAddObservation} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="text-[12px] font-extrabold text-ink-2">
+              Source kind
+              <select
+                className={inputCls}
+                value={addForm.sourceKind}
+                onChange={(e) => setAddForm((f) => ({ ...f, sourceKind: e.target.value as ObservationWire["sourceKind"] }))}
+              >
+                {SOURCE_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {k.replace(/_/g, " ")}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-[12px] font-extrabold text-ink-2">
+              Instrument
+              <input className={inputCls} required value={addForm.instrument} onChange={(e) => setAddForm((f) => ({ ...f, instrument: e.target.value }))} />
+            </label>
+            <label className="text-[12px] font-extrabold text-ink-2">
+              Observer role
+              <input className={inputCls} required value={addForm.observerRole} onChange={(e) => setAddForm((f) => ({ ...f, observerRole: e.target.value }))} />
+            </label>
+            <label className="text-[12px] font-extrabold text-ink-2">
+              Setting
+              <input className={inputCls} required value={addForm.setting} onChange={(e) => setAddForm((f) => ({ ...f, setting: e.target.value }))} />
+            </label>
+            <label className="text-[12px] font-extrabold text-ink-2">
+              Channel
+              <select className={inputCls} value={addForm.channel} onChange={(e) => setAddForm((f) => ({ ...f, channel: e.target.value as "independent" | "supported" }))}>
+                <option value="independent">Independent</option>
+                <option value="supported">Supported</option>
+              </select>
+            </label>
+            <label className="text-[12px] font-extrabold text-ink-2">
+              Value {plan ? `(${plan.unit})` : "(raw)"}
+              <input type="number" step="any" className={inputCls} required value={addForm.valueRaw} onChange={(e) => setAddForm((f) => ({ ...f, valueRaw: e.target.value }))} />
+            </label>
+            <label className="text-[12px] font-extrabold text-ink-2">
+              Quality
+              <select className={inputCls} value={addForm.quality} onChange={(e) => setAddForm((f) => ({ ...f, quality: e.target.value as "high" | "medium" | "low" }))}>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+            <label className="text-[12px] font-extrabold text-ink-2">
+              Observed at
+              <input type="datetime-local" className={inputCls} value={addForm.observedAt} onChange={(e) => setAddForm((f) => ({ ...f, observedAt: e.target.value }))} />
+            </label>
+            <button
+              type="submit"
+              className="mt-1 min-h-[44px] self-start rounded-input px-4 py-2.5 text-[13px] font-extrabold text-white disabled:opacity-60 sm:col-span-2"
+              style={{ backgroundColor: "#7C3AED" }}
+              disabled={busyId === "add"}
+            >
+              {busyId === "add" ? "Saving…" : "Record observation"}
+            </button>
+          </form>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,450 @@
+"use client";
+
+/**
+ * Recommendation Review — design_handoff_iep_agent
+ * `01-information-architecture.md` `/learners/:learnerId/iep/recommendations/:id`.
+ *
+ * Current-vs-proposed diff renders EXACT `from` values carried on each typed
+ * patch (`@aivo/iep-contracts` `IepPatch` — never a re-derived guess), with
+ * strikethrough + "current"/"proposed" labels per field
+ * (04-components.md `CurrentVsProposedDiff`). The full outstanding
+ * `requiredChain` (server-computed — `withChain`, recommendations.ts) is
+ * always visible before a decision is offered, per 05-states.md rule #6.
+ * A stale-base 409 (`code: "stale_base"`) is surfaced with rebase guidance,
+ * never retried silently.
+ */
+import * as React from "react";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import type { IepPatch } from "@aivo/iep-contracts";
+import {
+  decideRecommendation,
+  getRecommendation,
+  isCanonicalNotEnabled,
+  type RecommendationDetailWire,
+  type RequiredChainEntryWire,
+} from "@/lib/api/iepCanonical";
+import { Loading } from "@/components/states/Loading";
+import { ErrorState } from "@/components/states/ErrorState";
+import { FormErrorBanner } from "@/components/states/FieldError";
+import { NotEnabledState } from "./NotEnabledState";
+import { Pill } from "./Pill";
+import { CHAIN_STEP_LABELS, PATCH_KIND_LABELS } from "./tokens";
+
+function fmt(v: unknown): string {
+  if (v === undefined || v === null) return "(none)";
+  if (typeof v === "string") return v;
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (typeof v === "number") return String(v);
+  return JSON.stringify(v);
+}
+
+interface DiffRow {
+  field: string;
+  current: string;
+  proposed: string;
+}
+
+/**
+ * Every row's "current" value comes ONLY from the patch's own `from` field
+ * (the exact base-version binding) or is explicitly labeled "(none — new
+ * record)" for additive kinds. Never re-derived, never guessed.
+ */
+function patchToDiff(patch: IepPatch): { label: string; rows: DiffRow[]; reason?: string } {
+  const label = PATCH_KIND_LABELS[patch.kind] ?? patch.kind;
+  switch (patch.kind) {
+    case "update_goal_target":
+      return { label, rows: [{ field: "Target statement", current: fmt(patch.from.targetStatement), proposed: fmt(patch.to.targetStatement) }] };
+    case "update_goal_statement":
+      return { label, rows: [{ field: "Statement", current: fmt(patch.from.statement), proposed: fmt(patch.to.statement) }] };
+    case "add_goal":
+      return { label, rows: [{ field: "Statement", current: "(none — new goal)", proposed: fmt(patch.goal.statement) }] };
+    case "retire_goal":
+      return { label, rows: [{ field: "Statement", current: fmt(patch.from.statement), proposed: "(retired)" }], reason: patch.reason };
+    case "update_measurement_plan":
+      return {
+        label,
+        rows: [
+          { field: "Plan version", current: `v${patch.from.planVersion}`, proposed: `v${patch.from.planVersion + 1} (new)` },
+          { field: "Metric / unit", current: "(unchanged fields carry over from the current plan)", proposed: `${patch.to.metricType} / ${patch.to.unit}` },
+          { field: "Decision rule", current: "(unchanged fields carry over from the current plan)", proposed: patch.to.decisionRule.kind },
+        ],
+      };
+    case "update_present_level":
+      return { label, rows: [{ field: "Narrative", current: fmt(patch.from.narrative), proposed: fmt(patch.to.narrative) }] };
+    case "add_accommodation":
+      return { label, rows: [{ field: "Name", current: "(none — new accommodation)", proposed: fmt(patch.accommodation.name) }] };
+    case "remove_accommodation":
+      return { label, rows: [{ field: "Name", current: fmt(patch.from.name), proposed: "(removed)" }], reason: patch.reason };
+    case "update_accommodation":
+      return {
+        label,
+        rows: [
+          { field: "Name", current: fmt(patch.from.name), proposed: fmt(patch.to.name) },
+          { field: "Description", current: fmt(patch.from.description), proposed: fmt(patch.to.description) },
+        ],
+      };
+    case "add_modification":
+      return { label, rows: [{ field: "Name", current: "(none — new modification)", proposed: fmt(patch.modification.name) }] };
+    case "remove_modification":
+      return { label, rows: [{ field: "Name", current: fmt(patch.from.name), proposed: "(removed)" }], reason: patch.reason };
+    case "add_supplementary_aid":
+      return { label, rows: [{ field: "Name", current: "(none — new supplementary aid)", proposed: fmt(patch.supplementaryAid.name) }] };
+    case "remove_supplementary_aid":
+      return { label, rows: [{ field: "Name", current: fmt(patch.from.name), proposed: "(removed)" }], reason: patch.reason };
+    case "add_assistive_technology":
+      return { label, rows: [{ field: "Device", current: "(none — new device)", proposed: fmt(patch.assistiveTechnology.device) }] };
+    case "remove_assistive_technology":
+      return { label, rows: [{ field: "Device", current: fmt(patch.from.device), proposed: "(removed)" }], reason: patch.reason };
+    case "update_service_prescription":
+      return {
+        label,
+        rows: [
+          { field: "Frequency", current: fmt(patch.from.frequency), proposed: fmt(patch.to.frequency) },
+          { field: "Session minutes", current: fmt(patch.from.sessionMinutes), proposed: fmt(patch.to.sessionMinutes) },
+        ],
+      };
+    case "add_service_prescription":
+      return { label, rows: [{ field: "Service type", current: "(none — new prescription)", proposed: fmt(patch.prescription.serviceType) }] };
+    case "end_service_prescription":
+      return { label, rows: [{ field: "End date", current: fmt(patch.from.endDate), proposed: fmt(patch.to.endDate) }], reason: patch.reason };
+    case "update_assessment_participation":
+      return { label, rows: [{ field: "Participation", current: fmt(patch.from.participation), proposed: fmt(patch.to.participation) }] };
+    case "update_transition_plan":
+      return { label, rows: [{ field: "Postsecondary goals", current: fmt(patch.from.postsecondaryGoals), proposed: fmt(patch.to.postsecondaryGoals) }] };
+    case "update_behavior_support":
+      return { label, rows: [{ field: "Description", current: fmt(patch.from.description), proposed: fmt(patch.to.description) }] };
+    case "update_esy_decision":
+      return { label, rows: [{ field: "Eligible", current: fmt(patch.from.eligible), proposed: fmt(patch.to.eligible) }] };
+    case "update_transportation":
+      return { label, rows: [{ field: "Required", current: fmt(patch.from.required), proposed: fmt(patch.to.required) }] };
+    default:
+      return { label, rows: [{ field: "Patch", current: "(unrecognized patch kind)", proposed: JSON.stringify(patch) }] };
+  }
+}
+
+function PatchDiffCard({ patch, index }: { patch: IepPatch; index: number }) {
+  const { label, rows, reason } = patchToDiff(patch);
+  return (
+    <div className="rounded-input border border-default bg-card p-3.5">
+      <h3 className="text-[13px] font-extrabold text-ink">
+        {index + 1}. {label}
+      </h3>
+      <table className="mt-2 w-full text-left text-[12.5px]">
+        <caption className="sr-only">Current versus proposed values for {label}</caption>
+        <thead className="text-[11px] font-extrabold uppercase tracking-wide text-muted">
+          <tr>
+            <th className="py-1 pr-3">Field</th>
+            <th className="py-1 pr-3">Current</th>
+            <th className="py-1">Proposed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i} className="border-t border-default align-top">
+              <th scope="row" className="py-1.5 pr-3 font-bold text-ink-2">
+                {r.field}
+              </th>
+              <td className="py-1.5 pr-3">
+                <span className="text-muted line-through decoration-2">{r.current}</span>
+                <span className="ml-1.5 text-[10.5px] font-bold uppercase text-muted">current</span>
+              </td>
+              <td className="py-1.5">
+                <span className="font-bold text-ink">{r.proposed}</span>
+                <span className="ml-1.5 text-[10.5px] font-bold uppercase text-primary">proposed</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {reason && <p className="mt-2 text-[12px] font-semibold text-muted">Reason: {reason}</p>}
+    </div>
+  );
+}
+
+function ChainStrip({ chain }: { chain: RequiredChainEntryWire[] }) {
+  if (chain.length === 0) {
+    return <p className="text-[12.5px] font-semibold text-muted">No required chain steps (minor, already satisfied).</p>;
+  }
+  const firstPending = chain.findIndex((c) => !c.satisfied);
+  return (
+    <ol className="flex flex-col gap-1.5">
+      {chain.map((step, i) => {
+        const state = step.satisfied ? "done" : i === firstPending ? "current" : "pending";
+        const meta =
+          state === "done"
+            ? { glyph: "✓", color: "#047857", bg: "#ECFDF5" }
+            : state === "current"
+              ? { glyph: "◑", color: "#B45309", bg: "#FEF7E6" }
+              : { glyph: "◌", color: "#64748B", bg: "#F1F5F9" };
+        return (
+          <li
+            key={step.step}
+            className="flex items-center gap-2.5 rounded-input border px-3 py-2"
+            style={{ borderColor: `${meta.color}40`, backgroundColor: meta.bg }}
+          >
+            <span aria-hidden style={{ color: meta.color }}>
+              {meta.glyph}
+            </span>
+            <span className="text-[12.5px] font-extrabold" style={{ color: meta.color }}>
+              {CHAIN_STEP_LABELS[step.step] ?? step.step}
+            </span>
+            <span className="ml-auto text-[11.5px] font-bold text-muted">
+              {step.satisfied ? `satisfied${step.at ? ` — ${step.at.slice(0, 10)}` : ""}` : "outstanding"}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function RecommendationReview({ learnerId, recommendationId }: { learnerId: string; recommendationId: string }) {
+  const [boot, setBoot] = React.useState<"loading" | "ready" | "not_enabled" | "error">("loading");
+  const [bootError, setBootError] = React.useState<string | null>(null);
+  const [rec, setRec] = React.useState<RecommendationDetailWire | null>(null);
+  const [decidingOutcome, setDecidingOutcome] = React.useState<"approved" | "modified" | "deferred" | "rejected" | null>(null);
+  const [reason, setReason] = React.useState("");
+  const [modifiedPatchesJson, setModifiedPatchesJson] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [decisionError, setDecisionError] = React.useState<string | null>(null);
+  const [staleBase, setStaleBase] = React.useState(false);
+  const [confirmation, setConfirmation] = React.useState<string | null>(null);
+
+  const load = React.useCallback(() => {
+    let alive = true;
+    setBoot("loading");
+    void (async () => {
+      const result = await getRecommendation(recommendationId);
+      if (!alive) return;
+      if (result.status !== "success" || !result.data) {
+        if (isCanonicalNotEnabled(result.error)) return setBoot("not_enabled");
+        setBootError(result.error?.message ?? "Could not load this recommendation.");
+        return setBoot("error");
+      }
+      setRec(result.data);
+      setModifiedPatchesJson(JSON.stringify(result.data.patches, null, 2));
+      setStaleBase(false);
+      setBoot("ready");
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [recommendationId]);
+
+  React.useEffect(() => load(), [load]);
+
+  async function submitDecision() {
+    if (!decidingOutcome || !reason.trim()) return;
+    setDecisionError(null);
+    let modifiedPatches: IepPatch[] | undefined;
+    if (decidingOutcome === "modified") {
+      try {
+        modifiedPatches = JSON.parse(modifiedPatchesJson);
+      } catch {
+        setDecisionError("Modified patches must be valid JSON — an array of typed patches.");
+        return;
+      }
+    }
+    setBusy(true);
+    const result = await decideRecommendation(recommendationId, { outcome: decidingOutcome, reason: reason.trim(), modifiedPatches });
+    setBusy(false);
+    if (result.status !== "success" || !result.data) {
+      if (result.error?.code === "stale_base") {
+        setStaleBase(true);
+        setDecisionError(
+          "The plan's active version moved since this recommendation was drafted. Reload this recommendation and, if the proposal is still valid, resubmit it against the current version before deciding.",
+        );
+        return;
+      }
+      setDecisionError(result.error?.message ?? "Could not record this decision.");
+      return;
+    }
+    setDecidingOutcome(null);
+    setReason("");
+    setConfirmation(
+      `Decision recorded: ${result.data.decision.outcome}.` +
+        (result.data.saga ? ` Apply saga ${result.data.saga.state}.` : " The required chain below still shows what remains outstanding."),
+    );
+    // Server-computed chain re-rendered after decision, per 05-states.md rule #6.
+    await load();
+  }
+
+  if (boot === "loading") return <div className="p-7"><Loading label="Loading recommendation…" /></div>;
+  if (boot === "not_enabled") return <NotEnabledState backHref={`/learners/${learnerId}/iep`} backLabel="Back to IEP overview" />;
+  if (boot === "error") {
+    return (
+      <div className="p-7">
+        <ErrorState title="Could not load the recommendation" body={bootError ?? undefined} onRetry={load} />
+      </div>
+    );
+  }
+  if (!rec) return null;
+
+  const chainComplete = rec.requiredChain.length > 0 && rec.requiredChain.every((c) => c.satisfied);
+  const decidable = rec.state === "open" || rec.state === "in_review";
+
+  return (
+    <div className="mx-auto flex max-w-[900px] flex-col gap-5 p-5">
+      <div className="flex items-center gap-2">
+        <Link
+          href={`/learners/${encodeURIComponent(learnerId)}/iep`}
+          className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink"
+        >
+          <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
+        </Link>
+      </div>
+
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-xl font-bold text-ink">{rec.title}</h1>
+          <p className="mt-1 text-[13px] text-muted">{rec.rationale}</p>
+        </div>
+        <Pill
+          visual={{
+            glyph: rec.materiality === "material" ? "⚡" : "◑",
+            label: rec.materiality === "material" ? "Material" : "Minor",
+            text: rec.materiality === "material" ? "#B91C1C" : "#075985",
+            bg: rec.materiality === "material" ? "#FEECEB" : "#E0F2FE",
+          }}
+        />
+      </div>
+
+      {staleBase && (
+        <div role="alert" className="rounded-input border border-[#B45309]/40 bg-[#FEF7E6] px-3.5 py-3 text-[13px] font-bold text-[#B45309]">
+          Stale base version — the active version changed since this recommendation was drafted. Rebase before
+          deciding: reload the page to confirm whether the proposal still applies, and resubmit if it does.
+        </div>
+      )}
+
+      <section aria-labelledby="sufficiency-heading">
+        <h2 id="sufficiency-heading" className="text-[14px] font-extrabold text-ink">
+          Sufficiency
+        </h2>
+        <p className="mt-1 text-[13px] text-ink-2">{rec.sufficiency}</p>
+        <p className="mt-1 text-[12.5px] text-muted">Impact: {rec.impact}</p>
+      </section>
+
+      <section aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading" className="text-[14px] font-extrabold text-ink">
+          Evidence citations ({rec.evidence.length})
+        </h2>
+        {rec.evidence.length === 0 ? (
+          <p className="mt-1 text-[12.5px] font-semibold text-error">No evidence citations recorded.</p>
+        ) : (
+          <ul className="mt-1.5 space-y-1">
+            {rec.evidence.map((e, i) => (
+              <li key={i} className="text-[12px] font-mono text-muted">
+                {e.kind.replace(/_/g, " ")} — {e.evidenceId}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="diff-heading" className="flex flex-col gap-3">
+        <h2 id="diff-heading" className="text-[14px] font-extrabold text-ink">
+          Current vs. proposed — base version {rec.baseVersionId.slice(0, 8)}
+        </h2>
+        {rec.patches.map((p, i) => (
+          <PatchDiffCard key={i} patch={p} index={i} />
+        ))}
+      </section>
+
+      <section aria-labelledby="chain-heading" className="flex flex-col gap-2">
+        <h2 id="chain-heading" className="text-[14px] font-extrabold text-ink">
+          Required decision chain
+        </h2>
+        <p className="text-[12px] text-muted">
+          Every outstanding step below must be satisfied before this change takes legal effect — approving here
+          never applies the patches on its own.
+        </p>
+        <ChainStrip chain={rec.requiredChain} />
+      </section>
+
+      {confirmation && (
+        <div role="status" className="rounded-input border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] font-bold text-emerald-800">
+          {confirmation}
+        </div>
+      )}
+      {decisionError && <FormErrorBanner title="Could not record decision">{decisionError}</FormErrorBanner>}
+
+      {decidable ? (
+        <section aria-labelledby="decide-heading" className="rounded-input border border-default bg-card p-4">
+          <h2 id="decide-heading" className="text-[14px] font-extrabold text-ink">
+            Record the team&apos;s decision
+          </h2>
+          <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Decision outcome">
+            {(["approved", "modified", "deferred", "rejected"] as const).map((o) => (
+              <button
+                key={o}
+                type="button"
+                aria-pressed={decidingOutcome === o}
+                className={`min-h-[44px] rounded-input border-2 px-4 text-[13px] font-extrabold ${decidingOutcome === o ? "border-primary text-primary bg-primary/5" : "border-default text-ink-2"}`}
+                onClick={() => setDecidingOutcome(o)}
+              >
+                {o[0]!.toUpperCase() + o.slice(1)}
+              </button>
+            ))}
+          </div>
+          {decidingOutcome && (
+            <div className="mt-3 flex flex-col gap-2.5">
+              <label htmlFor="decision-reason" className="text-[12px] font-extrabold text-ink-2">
+                Reason (required — becomes part of the record)
+              </label>
+              <textarea
+                id="decision-reason"
+                className="min-h-[80px] w-full rounded-md border border-default bg-surface p-2.5 text-[13px]"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+              {decidingOutcome === "modified" && (
+                <>
+                  <label htmlFor="modified-patches" className="text-[12px] font-extrabold text-ink-2">
+                    Modified patches (JSON array of typed patches) — edit exact field values here
+                  </label>
+                  <textarea
+                    id="modified-patches"
+                    className="min-h-[140px] w-full rounded-md border border-default bg-surface p-2.5 font-mono text-[11.5px]"
+                    value={modifiedPatchesJson}
+                    onChange={(e) => setModifiedPatchesJson(e.target.value)}
+                  />
+                </>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white disabled:opacity-60"
+                  style={{ backgroundColor: "#7C3AED" }}
+                  disabled={!reason.trim() || busy}
+                  onClick={() => void submitDecision()}
+                >
+                  {busy ? "Recording…" : `Confirm ${decidingOutcome}`}
+                </button>
+                <button
+                  type="button"
+                  className="min-h-[44px] rounded-input border border-default px-4 text-[13px] font-extrabold text-muted"
+                  onClick={() => {
+                    setDecidingOutcome(null);
+                    setReason("");
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+          {chainComplete && (
+            <p className="mt-2 text-[12px] font-semibold text-emerald-700">
+              The required chain is already fully satisfied — approving now will attempt to apply this change.
+            </p>
+          )}
+        </section>
+      ) : (
+        <p className="text-[13px] font-semibold text-muted">
+          This recommendation is {rec.state} — no further decision is offered.
+        </p>
+      )}
+    </div>
+  );
+}
