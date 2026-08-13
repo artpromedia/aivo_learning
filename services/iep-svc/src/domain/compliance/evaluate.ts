@@ -256,3 +256,30 @@ export function evaluateFederalBaseline(input: EvaluateVersionInput): Compliance
     ...evaluateConsentRules(input),
   ];
 }
+
+/**
+ * Meeting-role readiness (wave 2): the same `FEDERAL_BASELINE_PACK.requiredRoles`
+ * rules as `evaluateRequiredRoles`, evaluated directly against ONE meeting's
+ * participants + excusals rather than the full version-activation input
+ * shape — the route surface (`GET /api/iep/meetings/:id/readiness`) has no
+ * version to assemble, only the meeting record itself.
+ */
+export function evaluateMeetingReadiness(
+  meetingType: string,
+  satisfaction: Record<string, boolean>,
+): ComplianceFinding[] {
+  return FEDERAL_BASELINE_PACK.requiredRoles
+    .filter((rule) => rule.meetingType === "*" || rule.meetingType === meetingType)
+    .map((rule) => {
+      const satisfied = satisfaction[rule.role] ?? false;
+      return {
+        ruleId: rule.ruleId,
+        ruleLayer: rule.layer,
+        severity: rule.severity,
+        passed: satisfied,
+        finding: satisfied
+          ? undefined
+          : `Required role "${rule.role}" was not attended and has no valid (parent-agreed) excusal for this meeting.`,
+      };
+    });
+}

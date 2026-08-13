@@ -601,6 +601,879 @@ export const releaseIepProgressReportSchema = {
 
 /* ----------------------------- Internal ingestion ------------------------------ */
 
+/* ================================ Wave 2 ================================= */
+
+/* -------------------------------- Meetings -------------------------------- */
+
+const meetingLocation = {
+  type: "object",
+  required: ["kind", "detail"],
+  additionalProperties: false,
+  properties: { kind: { type: "string", enum: ["physical", "virtual", "hybrid"] }, detail: { type: "string" } },
+} as const;
+
+const meetingInterpreter = {
+  type: "object",
+  required: ["language", "status"],
+  additionalProperties: false,
+  properties: {
+    language: { type: "string" },
+    status: { type: "string", enum: ["not_required", "requested", "booked", "confirmed"] },
+  },
+} as const;
+
+const meetingAgendaItem = {
+  type: "object",
+  required: ["item", "decisionNeeded"],
+  additionalProperties: false,
+  properties: { item: { type: "string", minLength: 1 }, decisionNeeded: { type: "boolean" } },
+} as const;
+
+export const createIepMeetingSchema = {
+  tags: ["Meetings"],
+  operationId: "createIepMeeting",
+  summary: "Schedule a new IEP team meeting on a plan",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuidString } },
+  body: {
+    type: "object",
+    required: ["meetingType", "purpose", "timezone"],
+    additionalProperties: false,
+    properties: {
+      meetingType: { type: "string" },
+      purpose: { type: "string", minLength: 1 },
+      proposedTimes: { type: "array", items: isoDateTime },
+      timezone: { type: "string", minLength: 1 },
+      location: meetingLocation,
+      requiredRoles: { type: "array", items: { type: "string" } },
+      interpreter: meetingInterpreter,
+      parentLanguage: { type: "string" },
+      communicationMode: { type: "string" },
+      agenda: { type: "array", items: meetingAgendaItem },
+      documentIds: { type: "array", items: uuidString },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const listIepPlanMeetingsSchema = {
+  tags: ["Meetings"],
+  operationId: "listIepPlanMeetings",
+  summary: "List meetings on a plan, newest first",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getIepMeetingSchema = {
+  tags: ["Meetings"],
+  operationId: "getIepMeeting",
+  summary: "Get one meeting by id",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const updateIepMeetingSchema = {
+  tags: ["Meetings"],
+  operationId: "updateIepMeeting",
+  summary: "Update scheduling/status/notes on a meeting (agree a time, cancel, reschedule, hold)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      agreedTime: isoDateTime,
+      location: meetingLocation,
+      interpreter: meetingInterpreter,
+      parentLanguage: { type: "string" },
+      communicationMode: { type: "string" },
+      agenda: { type: "array", items: meetingAgendaItem },
+      documentIds: { type: "array", items: uuidString },
+      notes: { type: "string" },
+      unresolvedIssues: { type: "array", items: { type: "string" } },
+      recordingPolicy: { type: "string" },
+      status: { type: "string", enum: ["proposed", "scheduled", "held", "cancelled", "rescheduled"] },
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const addIepMeetingParticipantSchema = {
+  tags: ["Meetings"],
+  operationId: "addIepMeetingParticipant",
+  summary: "Invite/add one participant to a meeting",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["displayRole"],
+    additionalProperties: false,
+    properties: {
+      personId: uuidString,
+      displayRole: { type: "string", minLength: 1 },
+      required: { type: "boolean" },
+      attendance: { type: "string", enum: ["invited", "confirmed", "declined", "attended", "absent", "excused"] },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const updateIepMeetingParticipantSchema = {
+  tags: ["Meetings"],
+  operationId: "updateIepMeetingParticipantAttendance",
+  summary: "Update a participant's attendance / written-input receipt",
+  security: [{ bearerAuth: [] }],
+  params: {
+    type: "object",
+    required: ["meetingId", "participantId"],
+    additionalProperties: true,
+    properties: { meetingId: uuidString, participantId: uuidString },
+  },
+  body: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      attendance: { type: "string", enum: ["invited", "confirmed", "declined", "attended", "absent", "excused"] },
+      writtenInputDocumentId: uuidString,
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const requestIepExcusalSchema = {
+  tags: ["Meetings"],
+  operationId: "requestIepExcusal",
+  summary: "Request excusal of a required team member (never the parent seat)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["meetingId"], additionalProperties: true, properties: { meetingId: uuidString } },
+  body: {
+    type: "object",
+    required: ["participantId", "role", "areaDiscussed"],
+    additionalProperties: false,
+    properties: {
+      participantId: uuidString,
+      role: { type: "string", minLength: 1 },
+      areaDiscussed: { type: "boolean" },
+      writtenInputDocumentId: uuidString,
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const decideIepExcusalSchema = {
+  tags: ["Meetings"],
+  operationId: "decideIepExcusal",
+  summary: "Decide an excusal request (parent_agreed requires written agreement; never for the parent seat)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["state"],
+    additionalProperties: false,
+    properties: {
+      state: { type: "string", enum: ["parent_agreed", "denied", "withdrawn"] },
+      parentAgreementDocumentId: uuidString,
+      parentConsentId: uuidString,
+      writtenInputDocumentId: uuidString,
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const recordParentParticipationAttemptSchema = {
+  tags: ["Meetings"],
+  operationId: "recordParentParticipationAttempt",
+  summary: "Document an attempt to secure parent participation",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  body: {
+    type: "object",
+    required: ["method", "attemptedAt", "outcome"],
+    additionalProperties: false,
+    properties: {
+      meetingId: uuidString,
+      method: { type: "string", enum: ["phone", "email", "mail", "in_app", "home_visit", "other"] },
+      attemptedAt: isoDateTime,
+      outcome: { type: "string", enum: ["reached", "no_answer", "declined", "rescheduled", "message_left"] },
+      detail: { type: "string" },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse },
+} as const;
+
+export const recordIepMeetingDecisionSchema = {
+  tags: ["Meetings"],
+  operationId: "recordIepMeetingDecision",
+  summary: "Record a human team decision made at a meeting (never a service/agent actor)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["subject", "decision"],
+    additionalProperties: false,
+    properties: { subject: { type: "string", minLength: 1 }, decision: { type: "string", minLength: 1 } },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getIepMeetingReadinessSchema = {
+  tags: ["Meetings"],
+  operationId: "getIepMeetingReadiness",
+  summary: "Evaluate required-role readiness for a meeting against the active compliance pack",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: {
+    200: {
+      type: "object",
+      required: ["meetingId", "meetingType", "ready", "checks"],
+      additionalProperties: true,
+      properties: { meetingId: uuidString, meetingType: { type: "string" }, ready: { type: "boolean" }, checks: passthroughArray },
+    },
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+/* -------------------------------- Notices ---------------------------------- */
+
+export const createIepNoticeSchema = {
+  tags: ["Notices"],
+  operationId: "createIepNotice",
+  summary: "Create a typed notice head (meeting notice, PWN carrier, procedural safeguards, …)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  body: {
+    type: "object",
+    required: ["noticeType"],
+    additionalProperties: false,
+    properties: {
+      noticeType: {
+        type: "string",
+        enum: ["meeting_notice", "prior_written_notice", "procedural_safeguards", "age_of_majority", "progress_report_delivery", "records_delivery"],
+      },
+      planId: uuidString,
+      meetingId: uuidString,
+      language: { type: "string" },
+      translation: { type: "string", enum: ["not_required", "pending", "machine_translated", "human_reviewed"] },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const listIepLearnerNoticesSchema = {
+  tags: ["Notices"],
+  operationId: "listIepLearnerNotices",
+  summary: "List notices for a learner, newest first",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getIepNoticeSchema = {
+  tags: ["Notices"],
+  operationId: "getIepNotice",
+  summary: "Get one notice by id",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+const pwnOptionConsidered = {
+  type: "object",
+  required: ["option", "rejectedReason"],
+  additionalProperties: false,
+  properties: { option: { type: "string", minLength: 1 }, rejectedReason: { type: "string", minLength: 1 } },
+} as const;
+
+const pwnFields = {
+  planId: uuidString,
+  linkedVersionId: uuidString,
+  linkedRecommendationId: uuidString,
+  actionKind: { type: "string", enum: ["proposed", "refused"] },
+  actionDescription: { type: "string" },
+  explanation: { type: "string" },
+  evidenceReliedUpon: { type: "array", items: evidenceRef },
+  proceduralSafeguardsStatement: { type: "string" },
+  assistanceResources: { type: "array", items: { type: "string" } },
+  optionsConsidered: { type: "array", items: pwnOptionConsidered },
+  otherRelevantFactors: { type: "string" },
+  effectiveDate: isoDate,
+  issuingAgency: { type: "string" },
+  language: { type: "string" },
+} as const;
+
+export const createIepPwnSchema = {
+  tags: ["Notices"],
+  operationId: "createIepPwn",
+  summary: "Create the typed PWN detail row under a prior_written_notice notice",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["noticeId"], additionalProperties: true, properties: { noticeId: uuidString } },
+  body: {
+    type: "object",
+    required: ["actionKind", "actionDescription", "explanation", "issuingAgency"],
+    additionalProperties: false,
+    properties: pwnFields,
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const getIepPwnSchema = {
+  tags: ["Notices"],
+  operationId: "getIepPwn",
+  summary: "Get one PWN by id",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const updateIepPwnSchema = {
+  tags: ["Notices"],
+  operationId: "updateIepPwn",
+  summary: "Update PWN typed fields — only before the carrying notice is issued",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: { type: "object", additionalProperties: false, properties: pwnFields },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const draftIepPwnNarrativeSchema = {
+  tags: ["Notices"],
+  operationId: "draftIepPwnNarrative",
+  summary: "Assemble the deterministic narrative from typed PWN fields (never AI-drafted here)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: {
+    200: passthroughObject,
+    403: errorResponse,
+    404: errorResponse,
+    409: {
+      type: "object",
+      required: ["error", "issues"],
+      additionalProperties: true,
+      properties: { error: { type: "string" }, issues: { type: "array", items: { type: "string" } } },
+    },
+  },
+} as const;
+
+export const countersignIepPwnSchema = {
+  tags: ["Notices"],
+  operationId: "countersignIepPwn",
+  summary: "Reviewer countersign — the reviewer must differ from the author",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const issueIepNoticeSchema = {
+  tags: ["Notices"],
+  operationId: "issueIepNotice",
+  summary: "Issue a notice — 409 unless PWN issuance issues are empty for PWN notices",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: {
+    200: passthroughObject,
+    403: errorResponse,
+    404: errorResponse,
+    409: {
+      type: "object",
+      required: ["error"],
+      additionalProperties: true,
+      properties: { error: { type: "string" }, issues: { type: "array", items: { type: "string" } } },
+    },
+  },
+} as const;
+
+export const deliverIepNoticeSchema = {
+  tags: ["Notices"],
+  operationId: "recordIepNoticeDelivery",
+  summary: "Record a delivery-state transition (delivered/viewed/acknowledged/delivery_failed)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["state"],
+    additionalProperties: false,
+    properties: {
+      state: { type: "string", enum: ["delivered", "viewed", "acknowledged", "delivery_failed"] },
+      method: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+/* -------------------------------- Consents --------------------------------- */
+
+export const requestIepConsentSchema = {
+  tags: ["Consents"],
+  operationId: "requestIepConsent",
+  summary: "Request consent from the guardian (or eligible student post rights-transfer)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  body: {
+    type: "object",
+    required: ["kind", "consentText"],
+    additionalProperties: false,
+    properties: {
+      kind: {
+        type: "string",
+        enum: ["initial_evaluation", "reevaluation", "initial_services", "amendment", "records_release", "excusal", "medicaid_billing"],
+      },
+      consentText: { type: "string", minLength: 1 },
+      planId: uuidString,
+      versionId: uuidString,
+      language: { type: "string" },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse },
+} as const;
+
+export const listIepLearnerConsentsSchema = {
+  tags: ["Consents"],
+  operationId: "listIepLearnerConsents",
+  summary: "List consent records for a learner, newest first",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getIepConsentSchema = {
+  tags: ["Consents"],
+  operationId: "getIepConsent",
+  summary: "Get one consent record by id",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const decideIepConsentSchema = {
+  tags: ["Consents"],
+  operationId: "decideIepConsent",
+  summary: "Grant or decline consent — GUARDIAN-ONLY; grant and decline are equal, frictionless paths",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["decision"],
+    additionalProperties: false,
+    properties: {
+      decision: { type: "string", enum: ["granted", "declined"] },
+      decisionMethod: { type: "string" },
+      linkedSignatureId: uuidString,
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const revokeIepConsentSchema = {
+  tags: ["Consents"],
+  operationId: "revokeIepConsent",
+  summary: "Revoke a previously granted consent — GUARDIAN-ONLY",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["reason"],
+    additionalProperties: false,
+    properties: { reason: { type: "string", minLength: 1 } },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+/* ------------------------------- Signatures --------------------------------- */
+
+export const createIepSignatureSchema = {
+  tags: ["Signatures"],
+  operationId: "createIepSignature",
+  summary: "Capture a signature bound to the version's EXACT current content hash",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  body: {
+    type: "object",
+    required: ["signerRole", "intent", "signedText", "signatureKind", "versionHash"],
+    additionalProperties: false,
+    properties: {
+      signerRole: { type: "string", minLength: 1 },
+      intent: { type: "string", enum: ["agreement", "attendance", "receipt", "consent"] },
+      consentEstablishing: { type: "boolean" },
+      signedText: { type: "string", minLength: 1 },
+      signatureKind: { type: "string", enum: ["typed", "drawn", "external_esign"] },
+      typedName: { type: "string" },
+      drawnSignatureDocumentId: uuidString,
+      externalEnvelopeId: { type: "string" },
+      versionHash: { type: "string", minLength: 1 },
+      stepUpVerified: { type: "boolean" },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const listIepVersionSignaturesSchema = {
+  tags: ["Signatures"],
+  operationId: "listIepVersionSignatures",
+  summary: "List signatures bound to a version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getIepVersionSignatureStatusSchema = {
+  tags: ["Signatures"],
+  operationId: "getIepVersionSignatureStatus",
+  summary: "Required signers (team memberships with signatureRequired) vs collected valid signatures",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+/* ---------------------------- Recommendations ------------------------------- */
+
+export const createIepRecommendationSchema = {
+  tags: ["Recommendations"],
+  operationId: "createIepRecommendation",
+  summary: "Submit a typed-patch recommendation (team_member via JWT, brain_engine via service token, iep_agent via the agent path only)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuidString } },
+  body: {
+    type: "object",
+    required: ["baseVersionId", "title", "rationale", "sufficiency", "materiality", "patches", "impact", "idempotencyKey"],
+    additionalProperties: false,
+    properties: {
+      baseVersionId: uuidString,
+      origin: { type: "string", enum: ["team_member", "brain_engine"] },
+      title: { type: "string", minLength: 1 },
+      rationale: { type: "string", minLength: 1 },
+      reasonCodes: { type: "array", items: { type: "string" } },
+      evidence: { type: "array", items: evidenceRef },
+      sufficiency: { type: "string", minLength: 1 },
+      materiality: { type: "string", enum: ["material", "minor"] },
+      patches: { type: "array", minItems: 1, items: passthroughObject },
+      impact: { type: "string", minLength: 1 },
+      expiresAt: isoDateTime,
+      idempotencyKey: { type: "string", minLength: 1 },
+    },
+  },
+  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const listIepPlanRecommendationsSchema = {
+  tags: ["Recommendations"],
+  operationId: "listIepPlanRecommendations",
+  summary: "List recommendations for a plan with server-computed requiredChain, newest first",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getIepRecommendationSchema = {
+  tags: ["Recommendations"],
+  operationId: "getIepRecommendation",
+  summary: "Get one recommendation with server-computed requiredChain",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const decideIepRecommendationSchema = {
+  tags: ["Recommendations"],
+  operationId: "decideIepRecommendation",
+  summary: "Team-authority decision (approve/modify/reject/defer). Approved + chain-complete runs the apply saga.",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["outcome", "reason"],
+    additionalProperties: false,
+    properties: {
+      outcome: { type: "string", enum: ["approved", "modified", "deferred", "rejected"] },
+      reason: { type: "string", minLength: 1 },
+      modifiedPatches: { type: "array", items: passthroughObject },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const resumeIepApplySagaSchema = {
+  tags: ["Recommendations"],
+  operationId: "resumeIepApplySaga",
+  summary: "Resume a saga waiting on re-signatures; completes it once signatures are satisfied",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+/* ------------------------------ Agent sessions ------------------------------ */
+
+const agentModeEnum = {
+  type: "string",
+  enum: [
+    "learner_summary",
+    "progress_review",
+    "missing_evidence_review",
+    "iep_section_drafting",
+    "goal_drafting",
+    "progress_report_drafting",
+    "meeting_preparation",
+    "parent_explanation",
+    "provider_implementation_summary",
+    "recommendation_review",
+    "amendment_drafting",
+    "pwn_drafting",
+    "transition_planning",
+    "compliance_check",
+    "migration_review",
+  ],
+} as const;
+
+export const createIepAgentSessionSchema = {
+  tags: ["Agent"],
+  operationId: "createIepAgentSession",
+  summary: "Open a governed agent session — audience is derived server-side from the caller's relationship, never client-chosen",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  body: {
+    type: "object",
+    required: ["mode"],
+    additionalProperties: false,
+    properties: { mode: agentModeEnum, planId: uuidString, language: { type: "string" } },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const listIepAgentSessionsSchema = {
+  tags: ["Agent"],
+  operationId: "listIepAgentSessions",
+  summary: "List the caller's agent sessions for a learner (audience-projected)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getIepAgentSessionSchema = {
+  tags: ["Agent"],
+  operationId: "getIepAgentSession",
+  summary: "Get one agent session plus its turn history (audience-projected)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const createIepAgentTurnSchema = {
+  tags: ["Agent"],
+  operationId: "createIepAgentTurn",
+  summary: "Run one governed turn (idempotent on requestKey within the session)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["input", "requestKey", "baseVersionId", "mode"],
+    additionalProperties: false,
+    properties: {
+      input: { type: "string", minLength: 1 },
+      requestKey: { type: "string", minLength: 1 },
+      baseVersionId: uuidString,
+      mode: agentModeEnum,
+      language: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+/* -------------------------------- Read models -------------------------------- */
+
+export const getIepStaffCaseloadSchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepStaffCaseload",
+  summary: "Case-manager caseload: learner, lifecycle, next deadline, open tasks, report status",
+  security: [{ bearerAuth: [] }],
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getIepLearnerImplementationSchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepLearnerImplementation",
+  summary: "Implementation projection for a staff member: their responsibilities, goals, accommodations only",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  querystring: { type: "object", additionalProperties: true, properties: { role: { type: "string" } } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getIepProviderServicesSchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepProviderServices",
+  summary: "A provider's own prescriptions, sessions for the week, and make-up ledger",
+  security: [{ bearerAuth: [] }],
+  querystring: { type: "object", additionalProperties: true, properties: { week: isoDate } },
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+export const getIepFamilyOverviewSchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepFamilyOverview",
+  summary: "Plain-language family projection — active version summary, worded goal progress, consents, notices, meetings; no internal notes",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getIepDistrictSummarySchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepDistrictSummary",
+  summary: "District operational aggregates only — counts by lifecycle, overdue deadlines, unsigned, consent-pending; small cohorts suppressed",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["districtId"], additionalProperties: true, properties: { districtId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+/* ------------------------------ Migration runs ------------------------------- */
+
+export const createIepMigrationRunSchema = {
+  tags: ["Migration"],
+  operationId: "createIepMigrationRun",
+  summary: "Create a migration run (dry_run defaults true). Source-adapter transforms are out of scope — this is the run/conflict/receipt lifecycle only.",
+  security: [{ bearerAuth: [] }],
+  body: {
+    type: "object",
+    required: ["sourceSystem"],
+    additionalProperties: false,
+    properties: {
+      sourceSystem: { type: "string", minLength: 1 },
+      districtId: uuidString,
+      dryRun: { type: "boolean" },
+      sourceFiles: { type: "array", items: { type: "object", additionalProperties: true } },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse },
+} as const;
+
+export const getIepMigrationRunSchema = {
+  tags: ["Migration"],
+  operationId: "getIepMigrationRun",
+  summary: "Get one migration run with its tallies and conflicts",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const listIepMigrationRunsSchema = {
+  tags: ["Migration"],
+  operationId: "listIepMigrationRuns",
+  summary: "List migration runs for the caller's district scope",
+  security: [{ bearerAuth: [] }],
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const dryRunIepMigrationRunSchema = {
+  tags: ["Migration"],
+  operationId: "dryRunIepMigrationRun",
+  summary: "Record a dry-run inventory pass (tallies/conflicts supplied by the out-of-scope source adapter)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      tallies: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          inventoried: { type: "integer", minimum: 0 },
+          mapped: { type: "integer", minimum: 0 },
+          imported: { type: "integer", minimum: 0 },
+          rejected: { type: "integer", minimum: 0 },
+          conflicts: { type: "integer", minimum: 0 },
+          reconciled: { type: "integer", minimum: 0 },
+        },
+      },
+      conflicts: {
+        type: "array",
+        items: {
+          type: "object",
+          required: ["kind", "description"],
+          additionalProperties: false,
+          properties: {
+            kind: { type: "string" },
+            sourceTable: { type: "string" },
+            sourceId: { type: "string" },
+            description: { type: "string", minLength: 1 },
+            detail: { type: "object", additionalProperties: true },
+          },
+        },
+      },
+    },
+  },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const resolveIepMigrationConflictSchema = {
+  tags: ["Migration"],
+  operationId: "resolveIepMigrationConflict",
+  summary: "Resolve one conflict — a chooser and a reason are always recorded, never a silent auto-pick",
+  security: [{ bearerAuth: [] }],
+  params: {
+    type: "object",
+    required: ["id", "cid"],
+    additionalProperties: true,
+    properties: { id: uuidString, cid: uuidString },
+  },
+  body: {
+    type: "object",
+    required: ["resolution", "reason"],
+    additionalProperties: false,
+    properties: { resolution: { type: "string", minLength: 1 }, reason: { type: "string", minLength: 1 } },
+  },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const applyIepMigrationRunSchema = {
+  tags: ["Migration"],
+  operationId: "applyIepMigrationRun",
+  summary: "Apply — 409 unless zero open conflicts, a dry run has passed, and a typed name from an authenticated district admin is presented",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["signedByName"],
+    additionalProperties: false,
+    properties: {
+      signedByName: { type: "string", minLength: 1 },
+      idMappings: {
+        type: "array",
+        items: {
+          type: "object",
+          required: ["sourceTable", "sourceId", "canonicalTable", "canonicalId"],
+          additionalProperties: false,
+          properties: {
+            sourceTable: { type: "string", minLength: 1 },
+            sourceId: { type: "string", minLength: 1 },
+            canonicalTable: { type: "string", minLength: 1 },
+            canonicalId: uuidString,
+            sourceDigest: { type: "string" },
+          },
+        },
+      },
+    },
+  },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const rollbackIepMigrationRunSchema = {
+  tags: ["Migration"],
+  operationId: "rollbackIepMigrationRun",
+  summary: "Roll back an applied run — clears its id-mapping trail and records a rollback receipt",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["reason"],
+    additionalProperties: false,
+    properties: { reason: { type: "string", minLength: 1 } },
+  },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
 export const ingestIepInternalEventSchema = {
   tags: ["Internal"],
   operationId: "ingestIepInternalEvent",

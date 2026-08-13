@@ -14,6 +14,14 @@ import { registerVersionsRoutes } from "./routes/versions.js";
 import { registerGoalsRoutes } from "./routes/goals.js";
 import { registerObservationsRoutes } from "./routes/observations.js";
 import { registerProgressRoutes } from "./routes/progress.js";
+import { registerMeetingsRoutes } from "./routes/meetings.js";
+import { registerNoticesRoutes } from "./routes/notices.js";
+import { registerConsentsRoutes } from "./routes/consents.js";
+import { registerSignaturesRoutes } from "./routes/signatures.js";
+import { registerRecommendationsRoutes } from "./routes/recommendations.js";
+import { registerAgentRoutes } from "./routes/agent.js";
+import { registerReadModelRoutes } from "./routes/read-models.js";
+import { registerMigrationRoutes } from "./routes/migration.js";
 import { registerInternalEventRoutes, subscribeExternalEvidenceEvents } from "./workers/consumers.js";
 import { drainSpedOutboxOnce } from "./lib/outbox.js";
 import { getRealtimeBus } from "./realtime/bus.js";
@@ -82,6 +90,14 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerGoalsRoutes(app, db);
   registerObservationsRoutes(app, db);
   registerProgressRoutes(app, db);
+  registerMeetingsRoutes(app, db);
+  registerNoticesRoutes(app, db);
+  registerConsentsRoutes(app, db);
+  registerSignaturesRoutes(app, db);
+  registerRecommendationsRoutes(app, db);
+  registerAgentRoutes(app, db);
+  registerReadModelRoutes(app, db);
+  registerMigrationRoutes(app, db);
   registerInternalEventRoutes(app, db);
 
   // Outbox publisher: fleet-safe via the shared advisory-lock cron (any

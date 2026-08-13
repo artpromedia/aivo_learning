@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateFederalBaseline, type EvaluateVersionInput } from "./evaluate.js";
+import { evaluateFederalBaseline, evaluateMeetingReadiness, type EvaluateVersionInput } from "./evaluate.js";
 
 const REQUIRED_ROLES_ALL_SATISFIED: Record<string, boolean> = {
   parent_guardian: true,
@@ -129,5 +129,42 @@ describe("evaluateFederalBaseline — incomplete version", () => {
     const findings = evaluateFederalBaseline(input);
     const byId = new Map(findings.map((f) => [f.ruleId, f]));
     expect(byId.get("FB-SEC-OBJECTIVES")).toMatchObject({ passed: false });
+  });
+});
+
+describe("evaluateMeetingReadiness", () => {
+  it("passes every meetingType='*' role rule when all roles are satisfied", () => {
+    const findings = evaluateMeetingReadiness("annual_review", {
+      parent_guardian: true,
+      general_education_teacher: true,
+      special_education_teacher: true,
+      lea_representative: true,
+    });
+    expect(findings.every((f) => f.passed)).toBe(true);
+    expect(findings.map((f) => f.ruleId).sort()).toEqual(
+      ["FB-ROLE-GENED", "FB-ROLE-LEA", "FB-ROLE-PARENT", "FB-ROLE-SPED"].sort(),
+    );
+  });
+
+  it("fails the parent role when unsatisfied, with a finding naming the role", () => {
+    const findings = evaluateMeetingReadiness("annual_review", { parent_guardian: false });
+    const parent = findings.find((f) => f.ruleId === "FB-ROLE-PARENT");
+    expect(parent?.passed).toBe(false);
+    expect(parent?.finding).toMatch(/parent_guardian/);
+  });
+
+  it("only applies the eligibility-only interpreter role rule to eligibility meetings", () => {
+    const annual = evaluateMeetingReadiness("annual_review", {});
+    expect(annual.some((f) => f.ruleId === "FB-ROLE-INTERPRETER")).toBe(false);
+    const eligibility = evaluateMeetingReadiness("eligibility", {});
+    expect(eligibility.some((f) => f.ruleId === "FB-ROLE-INTERPRETER")).toBe(true);
+  });
+
+  it("only applies the transition-only student role rule to transition meetings", () => {
+    const annual = evaluateMeetingReadiness("annual_review", {});
+    expect(annual.some((f) => f.ruleId === "FB-ROLE-STUDENT-TRANSITION")).toBe(false);
+    const transition = evaluateMeetingReadiness("transition", { eligible_student: true });
+    const studentRule = transition.find((f) => f.ruleId === "FB-ROLE-STUDENT-TRANSITION");
+    expect(studentRule?.passed).toBe(true);
   });
 });

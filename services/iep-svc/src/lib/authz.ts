@@ -271,6 +271,28 @@ export async function requireGuardianOnLearner(
 }
 
 /**
+ * GUARDIAN-ONLY decision authority — consent grant/decline/revocation.
+ * Narrower than `requireGuardianOnLearner`: a bare `self` (eligible-student)
+ * relationship does NOT qualify. IDEA transfers consent authority to the
+ * eligible student only after rights transfer at the age of majority (34
+ * C.F.R. §300.520); no table this service can see carries a rights-transfer
+ * flag (`sped_iep_plans` has none — see `domain/consent.ts` doc comment), so
+ * this stays guardian-only until that field exists. Flagged again in the
+ * wave-2 report.
+ */
+export async function requireGuardianDecisionAuthority(
+  db: Database,
+  claims: AuthClaims,
+  learnerId: string,
+  opts: ResolveIepAccessOptions = {},
+): Promise<AuthzDecision> {
+  const decision = await resolveIepLearnerAccess(db, claims, learnerId, opts);
+  if (!decision.allow) return decision;
+  if (!decision.relationships.includes("guardian")) return deny("no_active_relationship");
+  return { ...decision, relationships: ["guardian"], relationship: "guardian" };
+}
+
+/**
  * Named IEP-team authority on a specific plan (case manager, an active
  * `sped_team_memberships` row for the plan, or a service-provider
  * assignment) — used to gate team-authority actions (approve/consent-
