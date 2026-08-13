@@ -388,7 +388,11 @@ function parseRoleTables(text) {
       // roleBlock.body starts at roleBlock.start in block.body.
       const line = lineOf(text, block.start + roleBlock.start + m.index);
       const fields = parseRowBody(m[3] ?? "");
-      if (!fields.mobileScreen || !fields.component || !/\}\s*,?\s*$/.test(rawLine)) {
+      // A trailing `// …` comment is part of a well-formed one-line row: the
+      // collapse suppression below is DOCUMENTED as an inline
+      // `// parity-collapse-ok: <reason>` on the row line, so rejecting a row
+      // that carries one would make the documented escape hatch unusable.
+      if (!fields.mobileScreen || !fields.component || !/\}\s*,?\s*(?:\/\/.*)?$/.test(rawLine)) {
         push("P2", PARITY_PATH, line,
           `unparseable parity row for ${role}/"${pattern}" — rows must stay one-line { mobileScreen, component, … } objects the static audit can read`,
           rawLine.slice(0, 160));

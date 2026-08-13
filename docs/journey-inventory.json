@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 204,
+    "routes": 206,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 15,
@@ -10,7 +10,7 @@
       "internal": 1,
       "learner": 15,
       "org_admin": 5,
-      "parent": 45,
+      "parent": 47,
       "public": 44,
       "school_admin": 12,
       "staff": 8,
@@ -3906,6 +3906,12 @@
       ]
     },
     {
+      "route": "/parent/learners/[learnerId]/memories",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/memories/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/parent/learners/[learnerId]/progress",
       "file": "apps/web/src/app/parent/learners/[learnerId]/progress/page.tsx",
       "persona": "parent",
@@ -3974,6 +3980,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/sessions/[sessionId]",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/sessions/[sessionId]/page.tsx",
+      "persona": "parent",
+      "controls": []
     },
     {
       "route": "/parent/learners/[learnerId]/team",

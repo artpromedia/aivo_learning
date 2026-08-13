@@ -14049,6 +14049,33 @@
         "activated": "{learner}的 AIVO Focus 已开启 🎉",
         "restored": "已恢复——{learner}的 AIVO Focus 已开启。",
         "storeUnavailable": "此设备不支持购买。您可以改在网页版专注中心订阅。"
+      },
+      "sessionReview": {
+        "title": "课程回顾",
+        "back": "返回课程列表",
+        "finished": "{learner}和{tutor}一起完成了《{lesson}》",
+        "completedPill": "课程已完成",
+        "notCompletedPill": "课程未完成",
+        "statMinutes": "分钟",
+        "statHints": "提示",
+        "statBreaks": "休息",
+        "statStars": "星星",
+        "mastery": "技能掌握度",
+        "noticed": "我们的观察",
+        "confidence": "信心记录：开始时为“{start}”，结束时为“{end}”",
+        "supportsActive": "已启用的支持",
+        "nextStep": "建议的下一步",
+        "homeworkTie": "与作业的关联",
+        "explainerOffered": "已提供预览",
+        "explainerWatched": "已观看预览",
+        "explainerPartial": "预览观看了一部分",
+        "explainerSkipped": "已跳过预览",
+        "explainerFallback": "改为阅读或收听了预览",
+        "explainerUnavailable": "预览当时不可用",
+        "explainerNote": "预览是可选的，绝不计分",
+        "explainerSkipNote": "跳过也很好 — 有些学习者更喜欢直接开始",
+        "notFoundTitle": "找不到这节课",
+        "notFoundBody": "它可能已被移除，或链接已过期。"
       }
     },
     "roleName": {

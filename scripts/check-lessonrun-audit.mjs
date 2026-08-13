@@ -36,6 +36,9 @@
  *          /api/learning/sessions / /api/learning-svc/sessions / startSession
  *          AND no call to a useBeatRunner-style hook that wraps it. (A
  *          player surface that never opens a session is "fake start".)
+ *          Intake surfaces (HANDOFF_LEAF_FILES) legitimately open nothing —
+ *          the player they navigate to owns the session — so they pass only
+ *          by proving the typed handoff instead; losing it fails the gate.
  *
  *  R4  P1  Lesson player file declares no call to a telemetry / progress
  *          POST endpoint:
@@ -631,6 +634,22 @@ const START_PATTERNS = [
   /\/api\/learning\/path-init\b/,
 ];
 
+// Intake/handoff surfaces: they legitimately open NOTHING themselves — they
+// hand the learner to a player screen that owns the session (ADR 0004: the
+// canonical shell prepares its own durable session from the route intent).
+// These are still audited: the handoff itself must be provable, so deleting it
+// fails the gate exactly as a missing session-start would.
+const HANDOFF_LEAF_FILES = new Set([
+  "apps/mobile/src/screens/Homework.tsx",
+  "apps/mobile/src/screens/HomeworkSession.tsx",
+]);
+
+// Patterns that PROVE a surface hands off to a real player screen.
+const HANDOFF_PATTERNS = [
+  /\bnavIntent\s*\(/,
+  /\bnavigate\(\s*["']stage["']/,
+];
+
 function isPlayerLeafFile(rel) {
   // Player surfaces we actually want to require a start path on.
   // Limit to non-delegate web/mobile player components and player pages.
@@ -649,6 +668,9 @@ function auditR3NoStart(file, rel, text) {
   for (const re of START_PATTERNS) {
     if (re.test(text)) return;
   }
+  // An intake surface passes only by PROVING the handoff to the player that
+  // owns the session — every handoff pattern must be present.
+  if (HANDOFF_LEAF_FILES.has(rel) && HANDOFF_PATTERNS.every((re) => re.test(text))) return;
   // Also let server-component wrappers off the hook — they don't issue calls,
   // they just gate and render a client component.
   if (/\bgetCurrentUser\s*\(/.test(text) && /<[A-Z][A-Za-z0-9]+Client\b/.test(text)) return;
@@ -656,7 +678,7 @@ function auditR3NoStart(file, rel, text) {
     "P1",
     file,
     1,
-    "lesson-player surface declares NO startLessonSession / useBeatRunner / POST /api/learning(-svc)/sessions — never opens a real session",
+    "lesson-player surface declares NO startLessonSession / useBeatRunner / POST /api/learning(-svc)/sessions — and no proven handoff to a player that opens one — never opens a real session",
     "(file has no session-start call site)",
   );
 }

@@ -76,6 +76,7 @@ import { Settings } from "@mobile/screens/Settings";
 import { SpecialNeeds } from "@mobile/screens/SpecialNeeds";
 import { LearnerSurfaces } from "@mobile/screens/LearnerSurfaces";
 import { ParentSessions } from "@mobile/screens/ParentSessions";
+import { SessionReview } from "@mobile/screens/SessionReview";
 import { ParentNotifications } from "@mobile/screens/ParentNotifications";
 import { Resources } from "@mobile/screens/Resources";
 import { ResourceDetail } from "@mobile/screens/ResourceDetail";
@@ -335,6 +336,11 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // user's id), and routeParity declares caregiver/sessions → ParentSessions,
     // so both guardian roles share the gate.
     (role === "parent" || role === "caregiver") && screen === "sessions" ? <ParentSessions /> :
+    // Per-session lesson review (Design: AIVO Parent Educator Review spec §1).
+    // PARENT-ONLY: the route exists only in the parent parity table, and the
+    // screen re-checks the summary's learnerId against the link's before it
+    // renders — a caregiver link to it resolves wrong-role, not this screen.
+    role === "parent" && screen === "session-review" ? <SessionReview tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "notifications" ? <ParentNotifications /> :
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :

@@ -14758,6 +14758,33 @@
         "activated": "AIVO Focus is on for {learner} 🎉",
         "restored": "Restored — AIVO Focus is on for {learner}.",
         "storeUnavailable": "Purchases aren't available on this device. You can subscribe from the web Focus Center instead."
+      },
+      "sessionReview": {
+        "title": "Session review",
+        "back": "Back to sessions",
+        "finished": "{learner} finished “{lesson}” with {tutor}",
+        "completedPill": "Lesson completed",
+        "notCompletedPill": "Lesson not finished",
+        "statMinutes": "Minutes",
+        "statHints": "Hints",
+        "statBreaks": "Breaks",
+        "statStars": "Stars",
+        "mastery": "Skill mastery",
+        "noticed": "What we noticed",
+        "confidence": "Confidence check-in: started “{start}”, ended “{end}”",
+        "supportsActive": "Supports active",
+        "nextStep": "Recommended next step",
+        "homeworkTie": "Homework connection",
+        "explainerOffered": "Preview offered",
+        "explainerWatched": "Preview watched",
+        "explainerPartial": "Preview partly watched",
+        "explainerSkipped": "Preview skipped",
+        "explainerFallback": "Preview read or listened to instead",
+        "explainerUnavailable": "Preview wasn't available",
+        "explainerNote": "Previews are optional and never graded",
+        "explainerSkipNote": "Skipping is a fine choice — some learners prefer to jump in",
+        "notFoundTitle": "We couldn't find this session",
+        "notFoundBody": "It may have been removed, or the link is out of date."
       }
     },
     "caregiverExtras": {

@@ -14049,6 +14049,33 @@
         "activated": "{learner} के लिए AIVO Focus चालू है 🎉",
         "restored": "पुनर्स्थापित — {learner} के लिए AIVO Focus चालू है।",
         "storeUnavailable": "इस डिवाइस पर खरीद उपलब्ध नहीं है। आप वेब फ़ोकस केंद्र से सदस्यता ले सकते हैं।"
+      },
+      "sessionReview": {
+        "title": "सत्र समीक्षा",
+        "back": "सत्रों पर वापस जाएँ",
+        "finished": "{learner} ने {tutor} के साथ “{lesson}” पूरा किया",
+        "completedPill": "पाठ पूरा हुआ",
+        "notCompletedPill": "पाठ पूरा नहीं हुआ",
+        "statMinutes": "मिनट",
+        "statHints": "संकेत",
+        "statBreaks": "विराम",
+        "statStars": "सितारे",
+        "mastery": "कौशल दक्षता",
+        "noticed": "हमने क्या देखा",
+        "confidence": "आत्मविश्वास जाँच: शुरुआत “{start}” से हुई, समापन “{end}” पर हुआ",
+        "supportsActive": "सक्रिय सहायता",
+        "nextStep": "सुझाया गया अगला कदम",
+        "homeworkTie": "होमवर्क से जुड़ाव",
+        "explainerOffered": "झलक दी गई",
+        "explainerWatched": "झलक देखी गई",
+        "explainerPartial": "झलक आंशिक रूप से देखी गई",
+        "explainerSkipped": "झलक छोड़ी गई",
+        "explainerFallback": "झलक को पढ़ा या सुना गया",
+        "explainerUnavailable": "झलक उपलब्ध नहीं थी",
+        "explainerNote": "झलकें वैकल्पिक हैं और इन पर कभी अंक नहीं मिलते",
+        "explainerSkipNote": "छोड़ना भी ठीक है — कुछ शिक्षार्थी सीधे शुरू करना पसंद करते हैं",
+        "notFoundTitle": "हमें यह सत्र नहीं मिला",
+        "notFoundBody": "हो सकता है इसे हटा दिया गया हो, या लिंक पुराना हो।"
       }
     },
     "roleName": {

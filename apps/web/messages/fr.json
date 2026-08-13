@@ -14049,6 +14049,33 @@
         "activated": "AIVO Focus est activé pour {learner} 🎉",
         "restored": "Restauré — AIVO Focus est activé pour {learner}.",
         "storeUnavailable": "Les achats ne sont pas disponibles sur cet appareil. Vous pouvez vous abonner depuis le Centre Focus sur le web."
+      },
+      "sessionReview": {
+        "title": "Bilan de la session",
+        "back": "Retour aux sessions",
+        "finished": "{learner} a terminé « {lesson} » avec {tutor}",
+        "completedPill": "Leçon terminée",
+        "notCompletedPill": "Leçon non terminée",
+        "statMinutes": "Minutes",
+        "statHints": "Indices",
+        "statBreaks": "Pauses",
+        "statStars": "Étoiles",
+        "mastery": "Maîtrise de la compétence",
+        "noticed": "Ce que nous avons remarqué",
+        "confidence": "Bilan de confiance : a commencé à « {start} », a terminé à « {end} »",
+        "supportsActive": "Soutiens actifs",
+        "nextStep": "Prochaine étape recommandée",
+        "homeworkTie": "Lien avec les devoirs",
+        "explainerOffered": "Aperçu proposé",
+        "explainerWatched": "Aperçu regardé",
+        "explainerPartial": "Aperçu regardé en partie",
+        "explainerSkipped": "Aperçu passé",
+        "explainerFallback": "Aperçu lu ou écouté à la place",
+        "explainerUnavailable": "L'aperçu n'était pas disponible",
+        "explainerNote": "Les aperçus sont facultatifs et jamais notés",
+        "explainerSkipNote": "Passer l'aperçu est un choix valable — certains élèves préfèrent se lancer directement",
+        "notFoundTitle": "Session introuvable",
+        "notFoundBody": "Elle a peut-être été supprimée, ou le lien n’est plus à jour."
       }
     },
     "roleName": {

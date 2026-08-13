@@ -14049,6 +14049,33 @@
         "activated": "AIVO Focus está activado para {learner} 🎉",
         "restored": "Restaurado — AIVO Focus está activado para {learner}.",
         "storeUnavailable": "Las compras no están disponibles en este dispositivo. Puedes suscribirte desde el Centro de Focus en la web."
+      },
+      "sessionReview": {
+        "title": "Revisión de la sesión",
+        "back": "Volver a sesiones",
+        "finished": "{learner} terminó «{lesson}» con {tutor}",
+        "completedPill": "Lección completada",
+        "notCompletedPill": "Lección sin terminar",
+        "statMinutes": "Minutos",
+        "statHints": "Pistas",
+        "statBreaks": "Descansos",
+        "statStars": "Estrellas",
+        "mastery": "Dominio de la habilidad",
+        "noticed": "Lo que observamos",
+        "confidence": "Registro de confianza: comenzó en «{start}» y terminó en «{end}»",
+        "supportsActive": "Apoyos activos",
+        "nextStep": "Próximo paso recomendado",
+        "homeworkTie": "Conexión con la tarea",
+        "explainerOffered": "Avance ofrecido",
+        "explainerWatched": "Avance visto",
+        "explainerPartial": "Avance visto en parte",
+        "explainerSkipped": "Avance omitido",
+        "explainerFallback": "Avance leído o escuchado en su lugar",
+        "explainerUnavailable": "El avance no estaba disponible",
+        "explainerNote": "Los avances son opcionales y nunca se califican",
+        "explainerSkipNote": "Omitirlo está bien — algunos estudiantes prefieren empezar directamente",
+        "notFoundTitle": "No encontramos esta sesión",
+        "notFoundBody": "Puede que se haya eliminado o que el enlace esté desactualizado."
       }
     },
     "roleName": {

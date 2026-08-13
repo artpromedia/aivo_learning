@@ -14049,6 +14049,33 @@
         "activated": "تم تفعيل AIVO Focus لـ{learner} 🎉",
         "restored": "تمت الاستعادة — AIVO Focus مفعّل لـ{learner}.",
         "storeUnavailable": "الشراء غير متاح على هذا الجهاز. يمكنك الاشتراك من مركز التركيز على الويب."
+      },
+      "sessionReview": {
+        "title": "مراجعة الجلسة",
+        "back": "العودة إلى الجلسات",
+        "finished": "أنهى {learner} درس «{lesson}» مع {tutor}",
+        "completedPill": "اكتمل الدرس",
+        "notCompletedPill": "الدرس غير مكتمل",
+        "statMinutes": "الدقائق",
+        "statHints": "التلميحات",
+        "statBreaks": "الاستراحات",
+        "statStars": "النجوم",
+        "mastery": "إتقان المهارة",
+        "noticed": "ما لاحظناه",
+        "confidence": "متابعة الثقة: بدأ عند «{start}» وانتهى عند «{end}»",
+        "supportsActive": "أشكال الدعم المفعّلة",
+        "nextStep": "الخطوة التالية الموصى بها",
+        "homeworkTie": "الصلة بالواجب",
+        "explainerOffered": "تم عرض المعاينة",
+        "explainerWatched": "تمت مشاهدة المعاينة",
+        "explainerPartial": "تمت مشاهدة جزء من المعاينة",
+        "explainerSkipped": "تم تخطي المعاينة",
+        "explainerFallback": "تمت قراءة المعاينة أو الاستماع إليها بدلًا من ذلك",
+        "explainerUnavailable": "لم تكن المعاينة متاحة",
+        "explainerNote": "المعاينات اختيارية ولا تُقيَّم أبدًا",
+        "explainerSkipNote": "التخطي خيار جيد — بعض المتعلمين يفضلون البدء مباشرة",
+        "notFoundTitle": "تعذر العثور على هذه الجلسة",
+        "notFoundBody": "ربما أُزيلت، أو أن الرابط قديم."
       }
     },
     "roleName": {

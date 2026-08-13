@@ -14049,6 +14049,33 @@
         "activated": "AIVO Focus ist für {learner} aktiv 🎉",
         "restored": "Wiederhergestellt — AIVO Focus ist für {learner} aktiv.",
         "storeUnavailable": "Käufe sind auf diesem Gerät nicht verfügbar. Sie können stattdessen über die Focus-Zentrale im Web abonnieren."
+      },
+      "sessionReview": {
+        "title": "Sitzungsrückblick",
+        "back": "Zurück zu den Sitzungen",
+        "finished": "{learner} hat „{lesson}“ mit {tutor} abgeschlossen",
+        "completedPill": "Lektion abgeschlossen",
+        "notCompletedPill": "Lektion nicht abgeschlossen",
+        "statMinutes": "Minuten",
+        "statHints": "Hinweise",
+        "statBreaks": "Pausen",
+        "statStars": "Sterne",
+        "mastery": "Kompetenzbeherrschung",
+        "noticed": "Was uns aufgefallen ist",
+        "confidence": "Selbstvertrauens-Check: begann bei „{start}“, endete bei „{end}“",
+        "supportsActive": "Aktive Unterstützungen",
+        "nextStep": "Empfohlener nächster Schritt",
+        "homeworkTie": "Verbindung zu den Hausaufgaben",
+        "explainerOffered": "Vorschau angeboten",
+        "explainerWatched": "Vorschau angesehen",
+        "explainerPartial": "Vorschau teilweise angesehen",
+        "explainerSkipped": "Vorschau übersprungen",
+        "explainerFallback": "Vorschau stattdessen gelesen oder angehört",
+        "explainerUnavailable": "Die Vorschau war nicht verfügbar",
+        "explainerNote": "Vorschauen sind freiwillig und werden nie bewertet",
+        "explainerSkipNote": "Überspringen ist völlig in Ordnung — manche Lernende starten lieber direkt",
+        "notFoundTitle": "Diese Sitzung wurde nicht gefunden",
+        "notFoundBody": "Sie wurde möglicherweise entfernt, oder der Link ist veraltet."
       }
     },
     "roleName": {

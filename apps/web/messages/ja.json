@@ -14049,6 +14049,33 @@
         "activated": "{learner}の AIVO Focus がオンになりました 🎉",
         "restored": "復元しました——{learner}の AIVO Focus はオンです。",
         "storeUnavailable": "このデバイスでは購入できません。ウェブのフォーカスセンターから登録できます。"
+      },
+      "sessionReview": {
+        "title": "セッションの振り返り",
+        "back": "セッション一覧に戻る",
+        "finished": "{learner}さんが{tutor}と「{lesson}」を修了しました",
+        "completedPill": "レッスン修了",
+        "notCompletedPill": "レッスン未修了",
+        "statMinutes": "分",
+        "statHints": "ヒント",
+        "statBreaks": "休憩",
+        "statStars": "スター",
+        "mastery": "スキル習熟度",
+        "noticed": "気づいたこと",
+        "confidence": "自信チェック:開始時は「{start}」、終了時は「{end}」",
+        "supportsActive": "有効なサポート",
+        "nextStep": "おすすめの次のステップ",
+        "homeworkTie": "宿題とのつながり",
+        "explainerOffered": "プレビューを提示",
+        "explainerWatched": "プレビューを視聴",
+        "explainerPartial": "プレビューを途中まで視聴",
+        "explainerSkipped": "プレビューをスキップ",
+        "explainerFallback": "プレビューを読む・聞くで代用",
+        "explainerUnavailable": "プレビューは利用できませんでした",
+        "explainerNote": "プレビューは任意で、採点されることはありません",
+        "explainerSkipNote": "スキップしても大丈夫 — すぐ始めたい学習者もいます",
+        "notFoundTitle": "このセッションが見つかりませんでした",
+        "notFoundBody": "削除されたか、リンクが古い可能性があります。"
       }
     },
     "roleName": {

@@ -14049,6 +14049,33 @@
         "activated": "O AIVO Focus está ligado para {learner} 🎉",
         "restored": "Restaurado — o AIVO Focus está ligado para {learner}.",
         "storeUnavailable": "Compras não estão disponíveis neste dispositivo. Você pode assinar pela Central do Focus na web."
+      },
+      "sessionReview": {
+        "title": "Revisão da sessão",
+        "back": "Voltar para sessões",
+        "finished": "{learner} concluiu “{lesson}” com {tutor}",
+        "completedPill": "Lição concluída",
+        "notCompletedPill": "Lição não concluída",
+        "statMinutes": "Minutos",
+        "statHints": "Dicas",
+        "statBreaks": "Pausas",
+        "statStars": "Estrelas",
+        "mastery": "Domínio da habilidade",
+        "noticed": "O que observamos",
+        "confidence": "Check-in de confiança: começou em “{start}” e terminou em “{end}”",
+        "supportsActive": "Apoios ativos",
+        "nextStep": "Próximo passo recomendado",
+        "homeworkTie": "Conexão com o dever de casa",
+        "explainerOffered": "Prévia oferecida",
+        "explainerWatched": "Prévia assistida",
+        "explainerPartial": "Prévia assistida em parte",
+        "explainerSkipped": "Prévia pulada",
+        "explainerFallback": "Prévia lida ou ouvida em vez disso",
+        "explainerUnavailable": "A prévia não estava disponível",
+        "explainerNote": "As prévias são opcionais e nunca recebem nota",
+        "explainerSkipNote": "Pular é uma escolha válida — alguns alunos preferem começar direto",
+        "notFoundTitle": "Não encontramos esta sessão",
+        "notFoundBody": "Ela pode ter sido removida, ou o link está desatualizado."
       }
     },
     "roleName": {
