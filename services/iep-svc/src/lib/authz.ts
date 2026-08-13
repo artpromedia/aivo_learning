@@ -31,12 +31,21 @@ import {
   type LearnerAccessDecision,
   type LearnerAccessInput,
 } from "@aivo/db";
+import { Permission, hasEffectivePermission } from "@aivo/security";
+import { canDecideConsent } from "../domain/consent.js";
 
 /** Verified claims — the ONLY source of actor identity/tenant/role. */
 export interface AuthClaims {
   sub: string;
   tenantId?: string;
   role?: string;
+  /**
+   * Explicit permission bag, when the token carries one (delegated-admin
+   * grants, wave 3's compliance-pack legal-review gate). `undefined` falls
+   * back to the role's static baseline per `@aivo/security`
+   * `effectivePermissions` — see `requireComplianceAuthority`.
+   */
+  permissions?: string[];
 }
 
 export type IepRelationship =
@@ -271,25 +280,59 @@ export async function requireGuardianOnLearner(
 }
 
 /**
- * GUARDIAN-ONLY decision authority — consent grant/decline/revocation.
- * Narrower than `requireGuardianOnLearner`: a bare `self` (eligible-student)
- * relationship does NOT qualify. IDEA transfers consent authority to the
- * eligible student only after rights transfer at the age of majority (34
- * C.F.R. §300.520); no table this service can see carries a rights-transfer
- * flag (`sped_iep_plans` has none — see `domain/consent.ts` doc comment), so
- * this stays guardian-only until that field exists. Flagged again in the
- * wave-2 report.
+ * Consent DECISION authority — grant/decline/revocation. Narrower than
+ * `requireGuardianOnLearner` (which also grants a bare `self` a VIEW path):
+ * before rights transfer only `guardian` qualifies to decide; after rights
+ * transfer (`sped_iep_plans.rightsTransferredAt` set — 34 C.F.R. §300.520)
+ * only the eligible student's `self` relationship qualifies, and a bare
+ * guardian relationship no longer does. Callers resolve `rightsTransferred`
+ * from the consent's plan (`routes/consents.ts`) and pass it through;
+ * `domain/consent.ts` `canDecideConsent` is the single source of the
+ * eligibility rule this wraps with the DB-backed relationship resolution.
  */
-export async function requireGuardianDecisionAuthority(
+export async function requireConsentDecisionAuthority(
   db: Database,
   claims: AuthClaims,
   learnerId: string,
+  rightsTransferred: boolean,
   opts: ResolveIepAccessOptions = {},
 ): Promise<AuthzDecision> {
   const decision = await resolveIepLearnerAccess(db, claims, learnerId, opts);
   if (!decision.allow) return decision;
-  if (!decision.relationships.includes("guardian")) return deny("no_active_relationship");
-  return { ...decision, relationships: ["guardian"], relationship: "guardian" };
+  if (!canDecideConsent(decision.relationships, rightsTransferred)) {
+    return deny("no_active_relationship");
+  }
+  const relationship = rightsTransferred ? "self" : "guardian";
+  return { ...decision, relationships: [relationship], relationship };
+}
+
+/**
+ * Legal-review compliance authority (wave 3 pack-approval gate). A pure
+ * claims check — no learner/plan is involved, matching
+ * `requireDistrictScope`/`requireSchoolScope` above. REQUIRES BOTH the
+ * DISTRICT_ADMIN role AND the `compliance:manage` permission in the
+ * caller's EFFECTIVE permission set (`@aivo/security`
+ * `hasEffectivePermission` — role baseline unless the token carries an
+ * explicit bag, e.g. a delegated-admin grant); a bare DISTRICT_ADMIN role
+ * claim is NOT sufficient on its own. PLATFORM_ADMIN's wildcard permission
+ * also qualifies. Service tokens and agent actors NEVER qualify — this
+ * checks a verified JWT's `sub`/`role`/`permissions` only, and the route
+ * layer must not call it for an `x-service-token` caller.
+ */
+export function requireComplianceAuthority(claims: AuthClaims): AuthzDecision {
+  if (!claims.sub || claims.sub === "service") return deny("unauthenticated");
+  const role = (claims.role ?? "").toUpperCase();
+  if (role !== "DISTRICT_ADMIN" && role !== "PLATFORM_ADMIN") return deny("no_active_relationship");
+  if (!hasEffectivePermission(claims.role, claims.permissions, Permission.ComplianceManage)) {
+    return deny("no_active_relationship");
+  }
+  return {
+    allow: true,
+    relationship: role === "PLATFORM_ADMIN" ? "platform_support" : "district_admin",
+    relationships: [role === "PLATFORM_ADMIN" ? "platform_support" : "district_admin"],
+    reason: "granted",
+    tenantId: claims.tenantId,
+  };
 }
 
 /**

@@ -148,6 +148,21 @@ export const transitionIepPlanSchema = {
   response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
+export const recordIepRightsTransferSchema = {
+  tags: ["Plans"],
+  operationId: "recordIepRightsTransfer",
+  summary: "Record IDEA rights transfer at the age of majority (34 C.F.R. §300.520) — moves consent-decision authority to the eligible student",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuidString } },
+  body: {
+    type: "object",
+    required: ["noticeId"],
+    additionalProperties: false,
+    properties: { noticeId: uuidString },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
 /* ------------------------------- Versions ---------------------------------- */
 
 const versionReasonEnum = {
@@ -515,6 +530,21 @@ export const correctIepObservationSchema = {
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
 
+export const assignIepObservationGoalSchema = {
+  tags: ["Observations"],
+  operationId: "assignIepObservationGoal",
+  summary: "Human link-assignment: bind an unlinked observation to a goal (goal must have an active measurement plan)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["goalId"],
+    additionalProperties: false,
+    properties: { goalId: uuidString, objectiveId: uuidString },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
 /* ------------------------------- Progress ------------------------------------- */
 
 export const getIepGoalProgressSchema = {
@@ -857,6 +887,7 @@ export const createIepNoticeSchema = {
       meetingId: uuidString,
       language: { type: "string" },
       translation: { type: "string", enum: ["not_required", "pending", "machine_translated", "human_reviewed"] },
+      linkedRecommendationId: uuidString,
     },
   },
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
@@ -1491,4 +1522,102 @@ export const ingestIepInternalEventSchema = {
     },
   },
   response: { 200: passthroughObject, 401: errorResponse, 400: errorResponse },
+} as const;
+
+/* --------------------------- Compliance packs -------------------------------- */
+
+export const listIepCompliancePacksSchema = {
+  tags: ["Compliance"],
+  operationId: "listIepCompliancePacks",
+  summary: "List compliance packs for the caller's tenant",
+  security: [{ bearerAuth: [] }],
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { jurisdiction: { type: "string" }, layer: { type: "string" }, state: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+export const getIepCompliancePackSchema = {
+  tags: ["Compliance"],
+  operationId: "getIepCompliancePack",
+  summary: "Read one compliance pack",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const approveIepCompliancePackSchema = {
+  tags: ["Compliance"],
+  operationId: "approveIepCompliancePack",
+  summary:
+    "Legal-review gate: draft -> legal_review -> approved. Requires an authenticated human with DISTRICT_ADMIN role AND the compliance:manage permission — service tokens and agent actors are rejected.",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["approverName", "approverRole", "sourceDocuments", "effectivePeriod", "limitations"],
+    additionalProperties: false,
+    properties: {
+      approverName: { type: "string", minLength: 1 },
+      approverRole: { type: "string", minLength: 1 },
+      sourceDocuments: { type: "array", items: { type: "string", minLength: 1 } },
+      effectivePeriod: {
+        type: "object",
+        required: ["start"],
+        additionalProperties: false,
+        properties: { start: isoDate, end: isoDate },
+      },
+      limitations: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+/* ------------------------------- Exports -------------------------------------- */
+
+export const exportIepPlanJsonSchema = {
+  tags: ["Exports"],
+  operationId: "exportIepPlanJson",
+  summary: "Complete canonical export of one plan — contract-shaped, contractsVersion-stamped",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const exportIepTransferPacketSchema = {
+  tags: ["Exports"],
+  operationId: "exportIepTransferPacket",
+  summary: "IEP history bundle for a receiving district (every plan/version for the learner)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const exportIepParentPackageSchema = {
+  tags: ["Exports"],
+  operationId: "exportIepParentPackage",
+  summary: "Family projection export — excludes internal-only fields, plain-language progress statuses",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const exportIepServiceDeliveryCsvSchema = {
+  tags: ["Exports"],
+  operationId: "exportIepServiceDeliveryCsv",
+  summary: "District-aggregate service-delivery CSV (permission-gated, no clinical notes)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["districtId"], additionalProperties: true, properties: { districtId: uuidString } },
+  response: { 200: { type: "string" }, 403: errorResponse },
+} as const;
+
+export const exportIepGoalProgressCsvSchema = {
+  tags: ["Exports"],
+  operationId: "exportIepGoalProgressCsv",
+  summary: "District-aggregate goal-progress CSV (permission-gated, no clinical notes)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["districtId"], additionalProperties: true, properties: { districtId: uuidString } },
+  response: { 200: { type: "string" }, 403: errorResponse },
 } as const;

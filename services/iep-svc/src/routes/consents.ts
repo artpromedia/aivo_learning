@@ -1,20 +1,24 @@
 /**
- * Consent routes. Decisions (grant/decline/revoke) are GUARDIAN-ONLY
- * (`requireGuardianDecisionAuthority` — see `domain/consent.ts` for why this
- * service does not yet honor an eligible-student rights-transfer path).
- * Grant and decline are the SAME code path with no added friction for
- * decline. Consent is never inferred from a signature unless the exact
- * signature cited establishes consent (`linkedSignatureIssues`).
+ * Consent routes. Decisions (grant/decline/revoke) require consent-decision
+ * authority (`requireConsentDecisionAuthority`): guardian-only until the
+ * plan's `rightsTransferredAt` is set, then eligible-student-only (34
+ * C.F.R. §300.520) — the guardian keeps a VIEW path
+ * (`requireGuardianOnLearner`, used by the list/read routes below) but loses
+ * decision authority. Grant and decline are the SAME code path with no
+ * added friction for decline. Consent is never inferred from a signature
+ * unless the exact signature cited establishes consent
+ * (`linkedSignatureIssues`).
  */
 import { and, desc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedConsents, spedSignatures, type Database } from "@aivo/db";
+import { spedConsents, spedIepPlans, spedSignatures, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
-import { requireGuardianDecisionAuthority, requireStaffOnLearner } from "../lib/authz.js";
+import { requireConsentDecisionAuthority, requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { linkedSignatureIssues } from "../domain/consent.js";
+import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
 import {
   decideIepConsentSchema,
   getIepConsentSchema,
@@ -22,6 +26,13 @@ import {
   requestIepConsentSchema,
   revokeIepConsentSchema,
 } from "./schemas.js";
+
+/** Whether the consent's plan (when known) has recorded a rights transfer. */
+async function planRightsTransferred(db: Database, planId: string | null): Promise<boolean> {
+  if (!planId) return false;
+  const [plan] = await db.select({ rightsTransferredAt: spedIepPlans.rightsTransferredAt }).from(spedIepPlans).where(eq(spedIepPlans.id, planId));
+  return !!plan?.rightsTransferredAt;
+}
 
 export function registerConsentsRoutes(app: FastifyInstance, db: Database): void {
   app.post(
@@ -67,7 +78,7 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       const claims = req.auth!;
       const { learnerId } = req.params as { learnerId: string };
       const staffAccess = await requireStaffOnLearner(db, claims, learnerId, "iep_consent_list", { supportReason: supportReasonFrom(req) });
-      const guardianAccess = staffAccess.allow ? staffAccess : await requireGuardianDecisionAuthority(db, claims, learnerId);
+      const guardianAccess = staffAccess.allow ? staffAccess : await requireGuardianOnLearner(db, claims, learnerId);
       if (!staffAccess.allow && !guardianAccess.allow) return reply.status(403).send({ error: "Forbidden" });
 
       const rows = await db.select().from(spedConsents).where(eq(spedConsents.learnerId, learnerId)).orderBy(desc(spedConsents.createdAt));
@@ -84,7 +95,7 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       const [consent] = await db.select().from(spedConsents).where(and(eq(spedConsents.id, id), eq(spedConsents.tenantId, claims.tenantId ?? "")));
       if (!consent) return reply.status(404).send({ error: "Not found" });
       const staffAccess = await requireStaffOnLearner(db, claims, consent.learnerId, "iep_consent_read", { supportReason: supportReasonFrom(req) });
-      const guardianAccess = staffAccess.allow ? staffAccess : await requireGuardianDecisionAuthority(db, claims, consent.learnerId);
+      const guardianAccess = staffAccess.allow ? staffAccess : await requireGuardianOnLearner(db, claims, consent.learnerId);
       if (!staffAccess.allow && !guardianAccess.allow) return reply.status(403).send({ error: "Forbidden" });
       return reply.send(consent);
     },
@@ -100,9 +111,12 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       const [consent] = await db.select().from(spedConsents).where(and(eq(spedConsents.id, id), eq(spedConsents.tenantId, claims.tenantId ?? "")));
       if (!consent) return reply.status(404).send({ error: "Not found" });
 
-      // GUARDIAN-ONLY — grant and decline follow the exact same authorized
-      // path; declining is never gated behind extra confirmation.
-      const access = await requireGuardianDecisionAuthority(db, claims, consent.learnerId, { supportReason: supportReasonFrom(req) });
+      // Grant and decline follow the exact same authorized path; declining
+      // is never gated behind extra confirmation. Decision authority is
+      // guardian-only, or eligible-student-only once the plan's rights have
+      // transferred.
+      const rightsTransferred = await planRightsTransferred(db, consent.planId);
+      const access = await requireConsentDecisionAuthority(db, claims, consent.learnerId, rightsTransferred, { supportReason: supportReasonFrom(req) });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
 
       if (consent.state !== "pending") {
@@ -148,6 +162,15 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       if (!decided) return reply.status(409).send({ error: "Consent already decided.", code: "already_decided" });
 
       await emitIepAudit({ db, request: req, eventType: "IEP_CONSENT_DECIDED", tenantId: consent.tenantId, learnerId: consent.learnerId, resourceId: id, resourceType: "sped_consent", details: { decision: body.decision, kind: consent.kind } });
+
+      // A granted consent may be exactly the chain-blocking step an open
+      // recommendation on this plan was waiting on — re-evaluate now rather
+      // than only at the next manual saga-resume call.
+      if (body.decision === "granted" && consent.planId) {
+        await retriggerPlanSagas(db, consent.planId, req.id).catch((err) => {
+          req.log.error({ err: String(err), planId: consent.planId }, "[iep-svc] saga re-trigger after consent decision failed");
+        });
+      }
       return reply.send(decided);
     },
   );
@@ -161,7 +184,8 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       const body = req.body as { reason: string };
       const [consent] = await db.select().from(spedConsents).where(and(eq(spedConsents.id, id), eq(spedConsents.tenantId, claims.tenantId ?? "")));
       if (!consent) return reply.status(404).send({ error: "Not found" });
-      const access = await requireGuardianDecisionAuthority(db, claims, consent.learnerId, { supportReason: supportReasonFrom(req) });
+      const rightsTransferred = await planRightsTransferred(db, consent.planId);
+      const access = await requireConsentDecisionAuthority(db, claims, consent.learnerId, rightsTransferred, { supportReason: supportReasonFrom(req) });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
       if (consent.state !== "granted") {
         return reply.status(409).send({ error: "Only a granted consent can be revoked.", code: "not_granted" });

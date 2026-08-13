@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { spedServicePrescriptions, spedTeamMemberships } from "@aivo/db";
 import {
+  requireComplianceAuthority,
+  requireConsentDecisionAuthority,
   requireDistrictScope,
   requireGuardianOnLearner,
   requireSchoolScope,
@@ -245,6 +247,65 @@ describe("requireTeamMembership", () => {
     );
     expect(allowed.allow).toBe(true);
     expect(allowed.relationship).toBe("team_member");
+  });
+});
+
+describe("requireConsentDecisionAuthority", () => {
+  it("before rights transfer, allows a guardian and denies a bare self relationship", async () => {
+    const claims: AuthClaims = { sub: ACTOR_ID, tenantId: TENANT_ID, role: "PARENT" };
+    const guardian = await requireConsentDecisionAuthority(fakeDb(), claims, LEARNER_ID, false, {
+      resolveLearnerAccess: baseResolverReturning({ allow: true, relationship: "guardian", relationships: ["guardian"], reason: "granted" }),
+    });
+    expect(guardian.allow).toBe(true);
+    expect(guardian.relationship).toBe("guardian");
+
+    const self = await requireConsentDecisionAuthority(fakeDb(), claims, LEARNER_ID, false, {
+      resolveLearnerAccess: baseResolverReturning({ allow: true, relationship: "self", relationships: ["self"], reason: "granted" }),
+    });
+    expect(self.allow).toBe(false);
+  });
+
+  it("after rights transfer, allows the eligible student and denies a bare guardian", async () => {
+    const claims: AuthClaims = { sub: ACTOR_ID, tenantId: TENANT_ID, role: "LEARNER" };
+    const self = await requireConsentDecisionAuthority(fakeDb(), claims, LEARNER_ID, true, {
+      resolveLearnerAccess: baseResolverReturning({ allow: true, relationship: "self", relationships: ["self"], reason: "granted" }),
+    });
+    expect(self.allow).toBe(true);
+    expect(self.relationship).toBe("self");
+
+    const guardian = await requireConsentDecisionAuthority(fakeDb(), claims, LEARNER_ID, true, {
+      resolveLearnerAccess: baseResolverReturning({ allow: true, relationship: "guardian", relationships: ["guardian"], reason: "granted" }),
+    });
+    expect(guardian.allow).toBe(false);
+  });
+});
+
+describe("requireComplianceAuthority", () => {
+  it("denies a bare DISTRICT_ADMIN role with no explicit compliance:manage permission", () => {
+    const decision = requireComplianceAuthority({ sub: ACTOR_ID, role: "DISTRICT_ADMIN" });
+    expect(decision.allow).toBe(false);
+  });
+
+  it("allows DISTRICT_ADMIN when the token carries an explicit compliance:manage grant", () => {
+    const decision = requireComplianceAuthority({ sub: ACTOR_ID, role: "DISTRICT_ADMIN", permissions: ["compliance:manage"] });
+    expect(decision.allow).toBe(true);
+    expect(decision.relationship).toBe("district_admin");
+  });
+
+  it("allows PLATFORM_ADMIN via its wildcard permission with no explicit grant needed", () => {
+    const decision = requireComplianceAuthority({ sub: ACTOR_ID, role: "PLATFORM_ADMIN" });
+    expect(decision.allow).toBe(true);
+  });
+
+  it("rejects a service-token actor (sub === 'service')", () => {
+    const decision = requireComplianceAuthority({ sub: "service", role: "DISTRICT_ADMIN", permissions: ["compliance:manage"] });
+    expect(decision.allow).toBe(false);
+    expect(decision.reason).toBe("unauthenticated");
+  });
+
+  it("rejects every other role even with the permission granted", () => {
+    expect(requireComplianceAuthority({ sub: ACTOR_ID, role: "TEACHER", permissions: ["compliance:manage"] }).allow).toBe(false);
+    expect(requireComplianceAuthority({ sub: ACTOR_ID, role: "SPED_LEAD", permissions: ["compliance:manage"] }).allow).toBe(false);
   });
 });
 

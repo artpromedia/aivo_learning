@@ -10,6 +10,7 @@
 import { and, desc, eq, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
+  spedComplianceResults,
   spedConsents,
   spedExcusals,
   spedGoals,
@@ -28,6 +29,7 @@ import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { assembleVersionContent, computeVersionContentHash } from "../lib/version-content.js";
 import { validateTransition } from "../domain/lifecycle.js";
+import { ensureFederalBaselinePackSeeded } from "../lib/compliance-pack-seed.js";
 import {
   evaluateFederalBaseline,
   type ComplianceFinding,
@@ -364,7 +366,59 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         meetingType,
         consentStateByKind,
       };
-      checks.push(...evaluateFederalBaseline(evalInput));
+      const federalBaselineChecks = evaluateFederalBaseline(evalInput);
+      checks.push(...federalBaselineChecks);
+
+      // Persist the pack-bound findings (wave-3 item 1e): the activation
+      // gate previously returned this live report with no durable trace.
+      // Every activation-gate evaluation (dry-run or real, blocking or not)
+      // writes one row per federal-baseline rule, bound to the tenant's
+      // seeded pack version — the WAVE1-* structural checks above/below
+      // (plan-approved, content-hash integrity, signatures-valid) are
+      // activation-gate mechanics, not pack rules, and are not persisted
+      // here.
+      const compliancePack = await ensureFederalBaselinePackSeeded(db, plan.tenantId, claims.sub).catch((err) => {
+        req.log.error({ err: String(err), tenantId: plan.tenantId }, "[iep-svc] federal-baseline pack seed failed");
+        return null;
+      });
+      if (compliancePack && federalBaselineChecks.length > 0) {
+        const evaluatedAt = new Date();
+        await db
+          .insert(spedComplianceResults)
+          .values(
+            federalBaselineChecks.map((c) => ({
+              tenantId: plan.tenantId,
+              districtId: plan.districtId,
+              schoolId: plan.schoolId,
+              learnerId: plan.learnerId,
+              planId: plan.id,
+              versionId: latestVersion.id,
+              compliancePackId: compliancePack.id,
+              compliancePackVersion: compliancePack.version,
+              ruleId: c.ruleId,
+              ruleLayer: c.ruleLayer,
+              severity: c.severity,
+              passed: c.passed,
+              finding: c.finding,
+              evaluatedAt,
+              createdBy: claims.sub,
+              source: "system" as const,
+            })),
+          )
+          .catch((err) => {
+            req.log.error({ err: String(err), planId, versionId: latestVersion.id }, "[iep-svc] compliance-results persistence failed");
+          });
+        await emitIepAudit({
+          db,
+          request: req,
+          eventType: "IEP_COMPLIANCE_RESULTS_PERSISTED",
+          tenantId: plan.tenantId,
+          learnerId: plan.learnerId,
+          resourceId: latestVersion.id,
+          resourceType: "sped_compliance_result",
+          details: { compliancePackId: compliancePack.id, compliancePackVersion: compliancePack.version, count: federalBaselineChecks.length },
+        });
+      }
 
       // Signatures: at least one VALID signature bound to this exact version
       // hash (a signature for stale content never satisfies activation).

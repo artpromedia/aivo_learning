@@ -1,21 +1,28 @@
 /**
- * Goal-observation ingestion + exclusion/correction routes.
+ * Goal-observation ingestion + exclusion/correction/link-assignment routes.
  *
  * Linkage/persistence is shared with the internal event consumer via
- * `lib/evidence-ingestion.ts` — see that module's doc comment for the two
- * schema-driven design notes (no nullable "unlinked observation" row;
- * multi-goal source-event-id suffixing) this route follows.
+ * `lib/evidence-ingestion.ts` — see that module's doc comment for the
+ * schema-driven design notes (nullable unlinked-observation links,
+ * multi-goal source-event-id suffixing) this route follows. The assign-goal
+ * route below is the human resolution path for a row `ingestEvidence` left
+ * unlinked: it runs the SAME `resolveGoalLinks` validation an automatic
+ * explicit-goal-id match would (goal must exist and have an active
+ * measurement plan) rather than writing an unvalidated link.
  */
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedGoalObservations, spedGoals, type Database } from "@aivo/db";
+import { spedGoalObservations, spedGoals, spedMeasurementPlans, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
+import type { IepGoal, IepGoalMeasurementPlan } from "@aivo/iep-contracts";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { ingestEvidence, type EvidenceInput } from "../lib/evidence-ingestion.js";
+import { resolveGoalLinks } from "../domain/progress/linkage.js";
 import {
+  assignIepObservationGoalSchema,
   correctIepObservationSchema,
   createIepObservationSchema,
   excludeIepObservationSchema,
@@ -228,6 +235,93 @@ export function registerObservationsRoutes(app: FastifyInstance, db: Database): 
         details: { correctionOfId: original.id, reason: body.reason },
       });
       return reply.status(201).send(correction);
+    },
+  );
+
+  app.patch(
+    "/api/iep/observations/:id/assign-goal",
+    { schema: assignIepObservationGoalSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { id } = req.params as { id: string };
+      const body = req.body as { goalId: string; objectiveId?: string };
+
+      const [obs] = await db
+        .select()
+        .from(spedGoalObservations)
+        .where(and(eq(spedGoalObservations.id, id), eq(spedGoalObservations.tenantId, claims.tenantId ?? "")));
+      if (!obs) return reply.status(404).send({ error: "Not found" });
+
+      const access = await requireStaffOnLearner(db, claims, obs.learnerId, "iep_observation_assign_goal", {
+        supportReason: supportReasonFrom(req),
+      });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+
+      if (obs.goalId) {
+        return reply.status(409).send({ error: "Observation is already linked to a goal.", code: "already_linked" });
+      }
+
+      const [goal] = await db
+        .select()
+        .from(spedGoals)
+        .where(and(eq(spedGoals.id, body.goalId), eq(spedGoals.tenantId, claims.tenantId ?? "")));
+      if (!goal || goal.learnerId !== obs.learnerId) {
+        return reply.status(400).send({ error: "goalId does not reference a goal for this learner.", code: "goal_not_found" });
+      }
+
+      const activePlansByGoal = new Map<string, IepGoalMeasurementPlan>();
+      if (goal.measurementPlanId) {
+        const [mp] = await db.select().from(spedMeasurementPlans).where(eq(spedMeasurementPlans.id, goal.measurementPlanId));
+        if (mp) activePlansByGoal.set(goal.id, mp as unknown as IepGoalMeasurementPlan);
+      }
+
+      // Same explicit-goal-id validation path `resolveGoalLinks` runs for a
+      // producer-supplied goalId — a goal with no active measurement plan
+      // is refused here exactly as it would be at ingestion time.
+      const resolution = resolveGoalLinks(
+        { sourceEventId: obs.sourceEventId, skillRefs: [], explicitGoalId: body.goalId, explicitObjectiveId: body.objectiveId },
+        [goal as unknown as IepGoal],
+        activePlansByGoal,
+      );
+      if (resolution.outcome !== "linked") {
+        return reply.status(409).send({ error: "Goal has no active team-approved measurement plan.", code: resolution.reason });
+      }
+      const link = resolution.links[0]!;
+      const measurementPlan = activePlansByGoal.get(link.goalId)!;
+
+      const [updated] = await db
+        .update(spedGoalObservations)
+        .set({
+          goalId: link.goalId,
+          objectiveId: link.objectiveId,
+          measurementPlanId: link.measurementPlanId,
+          measurementPlanVersion: measurementPlan.planVersion,
+          planId: goal.planId,
+          versionId: goal.versionId,
+          updatedBy: claims.sub,
+          updatedAt: new Date(),
+        })
+        .where(eq(spedGoalObservations.id, id))
+        .returning();
+
+      await enqueueOutboxEvent(db, {
+        eventType: EVENTS.IEP_GOAL_OBSERVATION_RECORDED,
+        tenantId: obs.tenantId,
+        learnerId: obs.learnerId,
+        correlationId: req.id,
+        payload: { observationId: id, goalId: link.goalId, planId: goal.planId, sourceEventId: obs.sourceEventId, assigned: true },
+      });
+      await emitIepAudit({
+        db,
+        request: req,
+        eventType: "IEP_OBSERVATION_GOAL_ASSIGNED",
+        tenantId: obs.tenantId,
+        learnerId: obs.learnerId,
+        resourceId: id,
+        resourceType: "sped_goal_observation",
+        details: { goalId: link.goalId, measurementPlanId: link.measurementPlanId },
+      });
+      return reply.send(updated);
     },
   );
 }

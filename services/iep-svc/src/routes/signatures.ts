@@ -16,6 +16,7 @@ import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
+import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
 import { hashOrNull } from "../lib/signatures.js";
 import { guardianAuthorityBasis, resolveTeamAuthorityBasis, versionHashMismatch } from "../domain/signatures.js";
 import { createIepSignatureSchema, getIepVersionSignatureStatusSchema, listIepVersionSignaturesSchema } from "./schemas.js";
@@ -104,6 +105,12 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       });
 
       await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_CREATED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: signature.id, resourceType: "sped_signature", details: { versionId, signerRole: body.signerRole } });
+
+      // A captured signature may be exactly what a `waiting_signatures`
+      // apply saga on this plan needed to complete its required set.
+      await retriggerPlanSagas(db, version.planId, req.id).catch((err) => {
+        req.log.error({ err: String(err), planId: version.planId }, "[iep-svc] saga re-trigger after signature capture failed");
+      });
       return reply.status(201).send(signature);
     },
   );

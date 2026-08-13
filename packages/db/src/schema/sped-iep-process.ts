@@ -39,6 +39,44 @@ import {
   spedMigrationProvenance,
 } from "./sped-iep-core.js";
 
+/* ----------------------------- Lifecycle ledger ---------------------------- */
+
+/**
+ * Append-only ledger of every `sped_iep_plans.lifecycle_state` transition —
+ * one row per move, written in the SAME transaction as the state change
+ * (`routes/plans.ts` transition route) alongside the existing hash-chained
+ * audit-log entry and outbox event. Transitions were previously journaled
+ * ONLY to the audit ledger + outbox; this table lets transition history be
+ * queried directly (per plan, per actor-kind) without replaying either.
+ * `actor_kind` is `human` for a JWT-authenticated team member or
+ * `system` for a service-originated move; `evidence_snapshot_id` is the
+ * evidence snapshot bound at transition time when the move followed one
+ * (nullable — most transitions have none).
+ */
+export const spedLifecycleTransitions = pgTable(
+  "sped_lifecycle_transitions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ...spedLearnerScope(),
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => spedIepPlans.id),
+    fromState: varchar("from_state", { length: 30 }).notNull(),
+    toState: varchar("to_state", { length: 30 }).notNull(),
+    actorPersonId: uuid("actor_person_id"),
+    /** 'human' | 'system'. */
+    actorKind: varchar("actor_kind", { length: 10 }).notNull().default("human"),
+    reason: text("reason").notNull(),
+    evidenceSnapshotId: uuid("evidence_snapshot_id"),
+    correlationId: varchar("correlation_id", { length: 160 }),
+    causationId: varchar("causation_id", { length: 160 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("sped_lifecycle_transitions_tenant_plan_idx").on(t.tenantId, t.planId)],
+);
+
+export type SpedLifecycleTransitionRow = typeof spedLifecycleTransitions.$inferSelect;
+
 /* -------------------------------- Meetings -------------------------------- */
 
 /**
@@ -189,7 +227,11 @@ export const spedParentParticipationAttempts = pgTable(
  * Notice head (meeting notice, procedural safeguards, PWN carrier, …).
  * `notice_type` is a NOTICE_TYPES member; `delivery_state` a DELIVERY_STATES
  * member; `translation` a TRANSLATION_STATES member. Delivery/view times are
- * the parent-communication evidence trail.
+ * the parent-communication evidence trail. `linked_recommendation_id` binds
+ * this notice to the ONE recommendation it serves as parent notification
+ * for — the minor-chain `parent_notification` required-chain step
+ * (`domain/recommendations.ts`) is satisfied ONLY by an ISSUED notice row
+ * carrying this link, never by staff approval alone.
  */
 export const spedNotices = pgTable(
   "sped_notices",
@@ -199,6 +241,7 @@ export const spedNotices = pgTable(
     planId: uuid("plan_id"),
     noticeType: varchar("notice_type", { length: 40 }).notNull(),
     meetingId: uuid("meeting_id"),
+    linkedRecommendationId: uuid("linked_recommendation_id"),
     language: varchar("language", { length: 30 }).notNull().default("en"),
     translation: varchar("translation", { length: 30 }).notNull().default("not_required"),
     deliveryState: varchar("delivery_state", { length: 20 }).notNull().default("draft"),

@@ -178,6 +178,16 @@ export const spedIepPlans = pgTable(
     eligibilityDecidedByMeetingId: uuid("eligibility_decided_by_meeting_id"),
     eligibilityEnteredBy: uuid("eligibility_entered_by"),
     compliancePackVersionId: uuid("compliance_pack_version_id"),
+    /**
+     * IDEA rights transfer at the age of majority (34 C.F.R. §300.520). Once
+     * set, consent-decision authority moves from the guardian to the
+     * eligible student themself (`lib/authz.ts` `requireConsentDecisionAuthority`
+     * / `domain/consent.ts` `canDecideConsent`); the guardian retains VIEW
+     * access. `rightsTransferNoticeId` points at the `sped_notices` row
+     * (notice_type `age_of_majority`) documenting the required prior notice.
+     */
+    rightsTransferredAt: timestamp("rights_transferred_at", { withTimezone: true }),
+    rightsTransferNoticeId: uuid("rights_transfer_notice_id"),
     ...spedAudit(),
     ...spedLineage(),
     ...spedGovernance("iep_legal_record", "legal_record_retention"),
@@ -418,26 +428,31 @@ export const spedMeasurementPlans = pgTable(
  * `support_detail` carries the prompt level when supported. `value_raw` is in
  * the plan's native unit; `normalized_value` is set ONLY where mathematically
  * valid for the metric type.
+ *
+ * `plan_id`/`version_id`/`goal_id`/`measurement_plan_id`/
+ * `measurement_plan_version` are NULLABLE: unlinked evidence (no matching
+ * goal, or a goal with no active measurement plan —
+ * `domain/progress/linkage.ts` `resolveGoalLinks`) persists as a literal row
+ * with null links rather than only a `sped_tasks` assignment row, so it
+ * stays queryable and human-assignable
+ * (`PATCH /api/iep/observations/:id/assign-goal`). `learner_id` (and the
+ * rest of `spedLearnerScope`) stays NOT NULL — an observation always has
+ * SOME tenant/learner even before it has a plan/goal. `domain/progress/
+ * compute.ts` filters inclusion on `measurementPlanId === plan.id`, so a
+ * null-link row can never enter a progress computation (`null` never equals
+ * a uuid).
  */
 export const spedGoalObservations = pgTable(
   "sped_goal_observations",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     ...spedLearnerScope(),
-    planId: uuid("plan_id")
-      .notNull()
-      .references(() => spedIepPlans.id),
-    versionId: uuid("version_id")
-      .notNull()
-      .references(() => spedIepVersions.id),
-    goalId: uuid("goal_id")
-      .notNull()
-      .references(() => spedGoals.id),
+    planId: uuid("plan_id").references(() => spedIepPlans.id),
+    versionId: uuid("version_id").references(() => spedIepVersions.id),
+    goalId: uuid("goal_id").references(() => spedGoals.id),
     objectiveId: uuid("objective_id"),
-    measurementPlanId: uuid("measurement_plan_id")
-      .notNull()
-      .references(() => spedMeasurementPlans.id),
-    measurementPlanVersion: integer("measurement_plan_version").notNull(),
+    measurementPlanId: uuid("measurement_plan_id").references(() => spedMeasurementPlans.id),
+    measurementPlanVersion: integer("measurement_plan_version"),
     /** probe | teacher_entry | provider_entry | tutor_session | mastery_evidence | cbm | work_sample | external_assessment. */
     sourceKind: varchar("source_kind", { length: 40 }).notNull(),
     instrument: varchar("instrument", { length: 160 }).notNull(),

@@ -18,6 +18,7 @@ import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
+import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
 import { deterministicPwnNarrative, pwnBlockingIssues, pwnIssuanceIssues } from "../domain/compliance/pwn.js";
 import {
   countersignIepPwnSchema,
@@ -83,7 +84,14 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
     async (req, reply) => {
       const claims = req.auth!;
       const { learnerId } = req.params as { learnerId: string };
-      const body = req.body as { noticeType: string; planId?: string; meetingId?: string; language?: string; translation?: string };
+      const body = req.body as {
+        noticeType: string;
+        planId?: string;
+        meetingId?: string;
+        language?: string;
+        translation?: string;
+        linkedRecommendationId?: string;
+      };
       const access = await requireStaffOnLearner(db, claims, learnerId, "iep_notice_create", { supportReason: supportReasonFrom(req) });
       if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
       const { learner } = access;
@@ -99,6 +107,10 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
           planId: body.planId,
           noticeType: body.noticeType,
           meetingId: body.meetingId,
+          // Binds this notice as the minor-chain `parent_notification` step
+          // for the named recommendation (`domain/recommendations.ts`) —
+          // never satisfied by staff approval alone.
+          linkedRecommendationId: body.linkedRecommendationId,
           language: body.language ?? "en",
           translation: body.translation ?? "not_required",
           deliveryState: "draft",
@@ -351,6 +363,15 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       });
 
       await emitIepAudit({ db, request: req, eventType: "IEP_NOTICE_ISSUED", tenantId: notice.tenantId, learnerId: notice.learnerId, resourceId: id, resourceType: "sped_notice" });
+
+      // An issued notice may be the parent-notification step (minor chain)
+      // or, via its PWN, the prior-written-notice step (material chain) an
+      // open recommendation on this plan was waiting on.
+      if (notice.planId) {
+        await retriggerPlanSagas(db, notice.planId, req.id).catch((err) => {
+          req.log.error({ err: String(err), planId: notice.planId }, "[iep-svc] saga re-trigger after notice issuance failed");
+        });
+      }
       return reply.send(issued);
     },
   );

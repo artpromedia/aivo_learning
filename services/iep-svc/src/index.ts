@@ -22,6 +22,8 @@ import { registerRecommendationsRoutes } from "./routes/recommendations.js";
 import { registerAgentRoutes } from "./routes/agent.js";
 import { registerReadModelRoutes } from "./routes/read-models.js";
 import { registerMigrationRoutes } from "./routes/migration.js";
+import { registerCompliancePacksRoutes } from "./routes/compliance-packs.js";
+import { registerExportsRoutes } from "./routes/exports.js";
 import { registerInternalEventRoutes, subscribeExternalEvidenceEvents } from "./workers/consumers.js";
 import { drainSpedOutboxOnce } from "./lib/outbox.js";
 import { getRealtimeBus } from "./realtime/bus.js";
@@ -98,6 +100,8 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerAgentRoutes(app, db);
   registerReadModelRoutes(app, db);
   registerMigrationRoutes(app, db);
+  registerCompliancePacksRoutes(app, db);
+  registerExportsRoutes(app, db);
   registerInternalEventRoutes(app, db);
 
   // Outbox publisher: fleet-safe via the shared advisory-lock cron (any

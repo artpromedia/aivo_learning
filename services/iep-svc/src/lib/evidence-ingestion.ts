@@ -51,7 +51,7 @@ export interface EvidenceInput {
 
 export type EvidenceIngestionResult =
   | { linked: true; observations: unknown[] }
-  | { linked: false; reason: string; taskId: string | null };
+  | { linked: false; reason: string; taskId: string | null; observationId: string | null };
 
 async function loadActivePlanGoals(db: Database, tenantId: string, learnerId: string, planId?: string) {
   const [plan] = planId
@@ -81,13 +81,19 @@ async function loadActivePlanGoals(db: Database, tenantId: string, learnerId: st
 
 /**
  * Resolve linkage and persist: either one `sped_goal_observations` row per
- * matched goal, or (no match) a `sped_tasks` unlinked-evidence-assignment
- * row. Never guesses — see linkage.ts.
+ * matched goal, or (no match) a LITERAL `sped_goal_observations` row with
+ * null goal/measurement-plan/version links (the observed evidence itself is
+ * still real and worth keeping — only the goal binding is missing) plus a
+ * `sped_tasks` unlinked-evidence-assignment row so a human can resolve it
+ * (`PATCH /api/iep/observations/:id/assign-goal`). Never guesses which goal
+ * — see linkage.ts. The null-link row can never enter progress computation
+ * (`domain/progress/compute.ts` filters on an exact `measurementPlanId`
+ * match, and `null` never equals a uuid).
  */
 export async function ingestEvidence(db: Database, input: EvidenceInput): Promise<EvidenceIngestionResult> {
   const { plan, goals, activePlansByGoal } = await loadActivePlanGoals(db, input.tenantId, input.learnerId, input.planId);
   if (!plan) {
-    return { linked: false, reason: "no_active_plan", taskId: null };
+    return { linked: false, reason: "no_active_plan", taskId: null, observationId: null };
   }
 
   const evidence: IncomingEvidence = {
@@ -99,6 +105,40 @@ export async function ingestEvidence(db: Database, input: EvidenceInput): Promis
   const resolution = resolveGoalLinks(evidence, goals, activePlansByGoal);
 
   if (resolution.outcome === "unlinked") {
+    const [observationRow] = await db
+      .insert(spedGoalObservations)
+      .values({
+        tenantId: input.tenantId,
+        districtId: plan.districtId,
+        schoolId: plan.schoolId,
+        learnerId: input.learnerId,
+        planId: plan.id,
+        versionId: plan.activeVersionId ?? undefined,
+        // goalId / measurementPlanId / measurementPlanVersion stay null —
+        // this is the literal unlinked-evidence row.
+        sourceKind: input.sourceKind,
+        instrument: input.instrument,
+        skillRefs: input.skillRefs ?? [],
+        observerId: input.observerId,
+        observerRole: input.observerRole,
+        setting: input.setting,
+        channel: input.channel,
+        supportDetail: input.supportDetail,
+        accessBarriers: input.accessBarriers ?? [],
+        valueRaw: input.value.raw,
+        valueNumerator: input.value.numerator,
+        valueDenominator: input.value.denominator,
+        normalizedValue: input.normalizedValue,
+        quality: input.quality,
+        observedAt: new Date(input.observedAt),
+        evidenceArtifact: input.evidenceArtifact,
+        sourceEventId: input.sourceEventId,
+        createdBy: input.actorId,
+        source: input.recordSource,
+      })
+      .onConflictDoNothing({ target: [spedGoalObservations.tenantId, spedGoalObservations.sourceEventId] })
+      .returning({ id: spedGoalObservations.id });
+
     const dedupeKey = `unlinked-evidence:${input.tenantId}:${input.sourceEventId}`;
     const [task] = await db
       .insert(spedTasks)
@@ -114,11 +154,11 @@ export async function ingestEvidence(db: Database, input: EvidenceInput): Promis
         deepLink: `/iep/plans/${plan.id}/observations/unlinked/${encodeURIComponent(input.sourceEventId)}`,
         assigneeRole: "case_manager",
         dedupeKey,
-        payload: { ...input, resolutionReason: resolution.reason },
+        payload: { ...input, resolutionReason: resolution.reason, observationId: observationRow?.id ?? null },
       })
       .onConflictDoNothing({ target: [spedTasks.tenantId, spedTasks.dedupeKey] })
       .returning({ id: spedTasks.id });
-    return { linked: false, reason: resolution.reason, taskId: task?.id ?? null };
+    return { linked: false, reason: resolution.reason, taskId: task?.id ?? null, observationId: observationRow?.id ?? null };
   }
 
   const multiLink = resolution.links.length > 1;

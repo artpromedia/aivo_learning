@@ -213,6 +213,50 @@ services:
       retries: 30
       start_period: 10s
 
+  # Canonical IEP legal record (ADR 0019) — the sole writer of the sped_*
+  # table family (same `aivo_e2e` database/migration set as every other
+  # service here; there is no per-service migration job in this harness —
+  # `pnpm --filter @aivo/db run db:migrate` runs once, host-side, against
+  # this compose's postgres before/alongside `up`, same as every other
+  # service's tables). PORT (not IEP_SVC_PORT) is what index.ts's port
+  # contract requires services to bind — see src/index.ts's port-contract
+  # comment.
+  iep-svc:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+      args:
+        SERVICE_NAME: iep-svc
+    environment:
+      NODE_ENV: test
+      PORT: "3030"
+      DATABASE_URL: postgresql://aivo:aivo@postgres:5432/aivo_e2e
+      JWT_KEY_DIR: /keys
+      INTERNAL_SERVICE_TOKEN: e2e-internal-service-token
+      # Shared secret with ai-svc's stateless IEP-agent turn route
+      # (lib/ai-client.ts `X-Internal-Auth`) — ai-svc itself is not part of
+      # this curated harness yet, so this is passthrough-only until it
+      # joins; the value matches identity-svc's INTERNAL_AI_TOKEN above so
+      # the two line up the day it does.
+      INTERNAL_AI_TOKEN: e2e-internal-ai-token
+    depends_on:
+      postgres: { condition: service_healthy }
+      jwt-keygen: { condition: service_completed_successfully }
+    volumes:
+      - jwt-keys:/keys:ro
+    ports:
+      - "3030:3030"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('http').get('http://localhost:3030/health',(r)=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
   comms-svc:
     build:
       context: .

@@ -1534,6 +1534,13 @@
    "when": 1786156450014,
    "tag": "0218_sped_migration_runs",
    "breakpoints": true
+  },
+  {
+   "idx": 217,
+   "version": "7",
+   "when": 1786156450015,
+   "tag": "0219_sped_integration_followups",
+   "breakpoints": true
   }
  ]
 }

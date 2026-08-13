@@ -3,22 +3,26 @@
  *
  * IDEA reserves consent decisions to the parent/guardian, or — after rights
  * transfer at the age of majority — the eligible student themself (34
- * C.F.R. §300.520). `sped_iep_plans` (and every table this wave can see)
- * carries NO rights-transfer flag: `spedIepPlans` has no
- * `rightsTransferredAt`/similar column, and neither does
- * `sped_transition_plans` beyond `ageOfMajorityProvidedAt` (the NOTICE date,
- * not a transfer-of-rights flag). Per the wave-2 spec ("if no such field
- * exists, guardian-only and note it"): consent decisions are GUARDIAN-ONLY
- * until a rights-transfer field is added to the schema. This is flagged
- * again in the wave-2 report as a follow-up (a true field, not a route-layer
- * workaround, is the correct fix once legal sign-off on the transfer model
- * lands).
+ * C.F.R. §300.520). `sped_iep_plans.rightsTransferredAt` (wave 3) is the
+ * true field: while it is unset, decision authority is GUARDIAN-ONLY; once
+ * set, decision authority moves to the eligible student (`self`
+ * relationship) and the guardian keeps only VIEW access (a separate authz
+ * path — `lib/authz.ts` `requireGuardianOnLearner` — never this decision
+ * gate).
  */
 import type { IepRelationship } from "../lib/authz.js";
 
-/** Guardian-only decision authority (see module doc for the rights-transfer gap). */
-export function canDecideConsent(relationships: readonly IepRelationship[]): boolean {
-  return relationships.includes("guardian");
+/**
+ * `rightsTransferred` reflects `sped_iep_plans.rightsTransferredAt !== null`
+ * for the plan the consent belongs to. Authority is EXCLUSIVE, never
+ * additive: post-transfer, a bare guardian relationship no longer qualifies
+ * to DECIDE (it still qualifies to VIEW, via a different authz path).
+ */
+export function canDecideConsent(
+  relationships: readonly IepRelationship[],
+  rightsTransferred = false,
+): boolean {
+  return rightsTransferred ? relationships.includes("self") : relationships.includes("guardian");
 }
 
 export interface ConsentDecisionLinkedSignature {

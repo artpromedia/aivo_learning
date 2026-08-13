@@ -6,21 +6,36 @@
  * being silently skipped; a DB failure produces `unavailable` — receipts
  * are written for every attempted tool, never only the successful ones.
  *
- * Not every tool in the closed vocabulary has a DB-backed implementation in
- * this wave (`read_brain_profile`, `read_assessments`,
- * `read_curriculum_objectives`, `read_classroom_evidence`,
- * `read_performance_channels`, `read_access_barrier_events`,
- * `read_implementation_acks`, `read_service_delivery`,
- * `read_team_observations`, `read_parent_input`, `read_learner_preferences`,
- * `read_source_document_extracts` — every one of these needs either a
- * cross-service read wave 1 does not yet wire, or a source this service has
- * no route for yet): those return an honest `empty` receipt (zero rows,
- * never fabricated) rather than blocking the turn. Flagged in the wave-2
- * report.
+ * Wave 3 wires the cross-service evidence reads flagged in the wave-2
+ * report: `read_assessments` (assessment_evidence), `read_brain_profile`
+ * (brain_states — id/revision/updated_at ONLY, never the profile jsonb),
+ * `read_parent_input` (caregiver_observations), `read_team_observations`
+ * (therapy_sessions), `read_classroom_evidence` (surface_submissions), and
+ * `read_curriculum_objectives` (curriculum_assignments -> curriculum_
+ * version_units -> curriculum_unit_objectives, metadata only). Every one of
+ * these READS another domain's tables — iep-svc may read cross-domain, it
+ * only ever WRITES `sped_*` (`scripts/check-iep-canonical-plane.mjs`
+ * rule A) — stays minimum-necessary (ids, labels, dates, excerpts truncated
+ * to 300 chars via `truncateExcerpt`), and is tenant+learner scoped exactly
+ * like every other tool here.
+ *
+ * Still without a DB-backed implementation this wave (`read_performance_
+ * channels`, `read_access_barrier_events`, `read_implementation_acks`,
+ * `read_service_delivery`, `read_learner_preferences`, `read_source_
+ * document_extracts` — each needs either a cross-service read this service
+ * still does not wire, or a source with no clear table yet): those return
+ * an honest `empty` receipt (zero rows, never fabricated) rather than
+ * blocking the turn.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import {
+  assessmentEvidence,
+  brainStates,
+  caregiverObservations,
+  curriculumAssignments,
+  curriculumUnitObjectives,
+  curriculumVersionUnits,
   spedAccommodations,
   spedComplianceResults,
   spedGoalObservations,
@@ -37,6 +52,8 @@ import {
   spedServicePrescriptions,
   spedSignatures,
   spedTasks,
+  surfaceSubmissions,
+  therapySessions,
   type Database,
 } from "@aivo/db";
 import type {
@@ -72,6 +89,107 @@ const MODE_TOOLS: Partial<Record<AgentMode, AgentToolName[]>> = {
 
 function digestFor(tool: string, request: AgentTurnRequest): string {
   return createHash("sha256").update(`${tool}:${request.sessionId}:${request.baseVersionId}:${request.mode}`).digest("hex").slice(0, 32);
+}
+
+/** Minimum-necessary excerpt cap (wave-3 cross-domain reads) — never a raw jsonb dump. */
+export const EXCERPT_MAX_LENGTH = 300;
+
+/** Truncate to `EXCERPT_MAX_LENGTH`, ellipsis-marked, never mid-surrogate-pair unsafe for plain ASCII/latin text. */
+export function truncateExcerpt(text: string, max = EXCERPT_MAX_LENGTH): string {
+  const trimmed = text.trim();
+  return trimmed.length > max ? `${trimmed.slice(0, max - 1)}…` : trimmed;
+}
+
+/** One minimum-necessary evidence item — the common shape every wave-3 cross-domain mapper below produces. */
+export interface CrossDomainEvidenceItem {
+  id: string;
+  kind: string;
+  label: string;
+  content: string;
+}
+
+/** `read_assessments` row -> minimum-necessary evidence (id, construct/domain label, short excerpt). */
+export function mapAssessmentEvidenceRow(row: {
+  id: string;
+  constructId: string;
+  domain: string;
+  evidenceKind: string | null;
+  contributorRole: string;
+  scale: string | null;
+  unit: string | null;
+  createdAt: Date;
+}): CrossDomainEvidenceItem {
+  const unitPart = row.scale ?? row.unit;
+  return {
+    id: row.id,
+    kind: "assessment_evidence",
+    label: `${row.constructId} (${row.domain})`,
+    content: truncateExcerpt(`${row.evidenceKind ?? "evidence"} by ${row.contributorRole}${unitPart ? `, scale=${unitPart}` : ""} on ${row.createdAt.toISOString().slice(0, 10)}`),
+  };
+}
+
+/**
+ * `read_brain_profile` row -> APPROVED profile revision metadata only.
+ * Returns null for any non-approved row (`approvalStatus !== "approved"`)
+ * — an unapproved brain state is never surfaced as the learner's profile.
+ * NEVER includes the profile jsonb columns (mastery/iep/sensory/etc).
+ */
+export function mapBrainStateRow(row: {
+  id: string;
+  approvalStatus: string | null;
+  version: number | null;
+  learningProfileRevisionId: string | null;
+  learningProfileVersion: number | null;
+  updatedAt: Date;
+}): CrossDomainEvidenceItem | null {
+  if (row.approvalStatus !== "approved") return null;
+  return {
+    id: row.id,
+    kind: "brain_profile_revision",
+    label: `Approved Brain profile revision v${row.version ?? 1}`,
+    content: truncateExcerpt(`profileRevisionId=${row.learningProfileRevisionId ?? "n/a"} profileVersion=${row.learningProfileVersion ?? "n/a"} updatedAt=${row.updatedAt.toISOString()}`),
+  };
+}
+
+/** `read_parent_input` row (caregiver_observations) -> minimum-necessary evidence. */
+export function mapCaregiverObservationRow(row: { id: string; category: string; mood: string | null; notes: string; date: Date }): CrossDomainEvidenceItem {
+  return {
+    id: row.id,
+    kind: "parent_input",
+    label: `${row.category}${row.mood ? ` (${row.mood})` : ""}`,
+    content: truncateExcerpt(`${row.date.toISOString().slice(0, 10)}: ${row.notes}`),
+  };
+}
+
+/** `read_team_observations` row (therapy_sessions) -> minimum-necessary evidence. */
+export function mapTherapySessionRow(row: { id: string; sessionDate: Date; duration: string | null; notes: string | null; goalsAddressed: unknown }): CrossDomainEvidenceItem {
+  const goalCount = Array.isArray(row.goalsAddressed) ? row.goalsAddressed.length : 0;
+  return {
+    id: row.id,
+    kind: "team_observation",
+    label: `Therapy session ${row.sessionDate.toISOString().slice(0, 10)}${row.duration ? ` (${row.duration})` : ""}`,
+    content: truncateExcerpt(`goalsAddressed=${goalCount}${row.notes ? `; ${row.notes}` : ""}`),
+  };
+}
+
+/** `read_classroom_evidence` row (surface_submissions) -> minimum-necessary evidence. */
+export function mapSurfaceSubmissionRow(row: { id: string; surface: string; description: string; correct: number; createdAt: Date }): CrossDomainEvidenceItem {
+  return {
+    id: row.id,
+    kind: "classroom_evidence",
+    label: `${row.surface} work sample (${row.createdAt.toISOString().slice(0, 10)})`,
+    content: truncateExcerpt(row.description || `correct=${row.correct === -1 ? "n/a" : row.correct === 1 ? "yes" : "no"}`),
+  };
+}
+
+/** `read_curriculum_objectives` row (curriculum_unit_objectives) -> minimum-necessary evidence (metadata only). */
+export function mapCurriculumObjectiveRow(row: { id: string; objectiveText: string; requirement: string; cognitiveLevel: string | null }): CrossDomainEvidenceItem {
+  return {
+    id: row.id,
+    kind: "curriculum_objective",
+    label: truncateExcerpt(row.objectiveText, 80),
+    content: truncateExcerpt(`requirement=${row.requirement}${row.cognitiveLevel ? ` cognitiveLevel=${row.cognitiveLevel}` : ""}`),
+  };
 }
 
 export interface AgentToolScope {
@@ -257,6 +375,108 @@ async function runTool(db: Database, tool: AgentToolName, scope: AgentToolScope,
       // purpose is a yes/no + issue list, computed by the caller from a
       // proposal already in hand, so it never touches the DB itself.
       return empty;
+    }
+    case "read_assessments": {
+      const rows = await db
+        .select()
+        .from(assessmentEvidence)
+        .where(and(eq(assessmentEvidence.tenantId, scope.tenantId), eq(assessmentEvidence.learnerId, scope.learnerId)))
+        .orderBy(desc(assessmentEvidence.createdAt))
+        .limit(20);
+      const items = rows.map(mapAssessmentEvidenceRow);
+      return {
+        ids: items.map((i) => i.id),
+        evidence: items,
+        facts: [{ id: "assessments:count", label: "Assessment evidence rows on file", value: String(items.length) }],
+      };
+    }
+    case "read_brain_profile": {
+      const rows = await db
+        .select()
+        .from(brainStates)
+        .where(and(eq(brainStates.tenantId, scope.tenantId), eq(brainStates.learnerId, scope.learnerId)))
+        .orderBy(desc(brainStates.updatedAt))
+        .limit(1);
+      const item = rows[0] ? mapBrainStateRow(rows[0]) : null;
+      if (!item) return empty;
+      return {
+        ids: [item.id],
+        evidence: [item],
+        facts: [{ id: "brain_profile:status", label: "Brain profile approval status", value: "approved" }],
+      };
+    }
+    case "read_parent_input": {
+      const rows = await db
+        .select()
+        .from(caregiverObservations)
+        .where(and(eq(caregiverObservations.tenantId, scope.tenantId), eq(caregiverObservations.learnerId, scope.learnerId)))
+        .orderBy(desc(caregiverObservations.date))
+        .limit(20);
+      const items = rows.map(mapCaregiverObservationRow);
+      return {
+        ids: items.map((i) => i.id),
+        evidence: items,
+        facts: [{ id: "parent_input:count", label: "Family-entered observations on file", value: String(items.length) }],
+      };
+    }
+    case "read_team_observations": {
+      const rows = await db
+        .select()
+        .from(therapySessions)
+        .where(and(eq(therapySessions.tenantId, scope.tenantId), eq(therapySessions.learnerId, scope.learnerId)))
+        .orderBy(desc(therapySessions.sessionDate))
+        .limit(20);
+      const items = rows.map(mapTherapySessionRow);
+      return {
+        ids: items.map((i) => i.id),
+        evidence: items,
+        facts: [{ id: "team_observations:count", label: "Team-entered session observations on file", value: String(items.length) }],
+      };
+    }
+    case "read_classroom_evidence": {
+      const rows = await db
+        .select()
+        .from(surfaceSubmissions)
+        .where(and(eq(surfaceSubmissions.tenantId, scope.tenantId), eq(surfaceSubmissions.learnerId, scope.learnerId)))
+        .orderBy(desc(surfaceSubmissions.createdAt))
+        .limit(20);
+      const items = rows.map(mapSurfaceSubmissionRow);
+      return {
+        ids: items.map((i) => i.id),
+        evidence: items,
+        facts: [{ id: "classroom_evidence:count", label: "Classroom work samples on file", value: String(items.length) }],
+      };
+    }
+    case "read_curriculum_objectives": {
+      const assignments = await db
+        .select({ curriculumVersionId: curriculumAssignments.curriculumVersionId })
+        .from(curriculumAssignments)
+        .where(
+          and(
+            eq(curriculumAssignments.tenantId, scope.tenantId),
+            eq(curriculumAssignments.scopeType, "LEARNER"),
+            eq(curriculumAssignments.scopeId, scope.learnerId),
+            eq(curriculumAssignments.status, "active"),
+          ),
+        )
+        .limit(5);
+      if (assignments.length === 0) return empty;
+      const versionIds = [...new Set(assignments.map((a) => a.curriculumVersionId))];
+      const units = await db.select({ id: curriculumVersionUnits.id }).from(curriculumVersionUnits).where(inArray(curriculumVersionUnits.versionId, versionIds)).limit(25);
+      if (units.length === 0) return empty;
+      const unitIds = units.map((u) => u.id);
+      const objectiveRows = await db
+        .select({ id: curriculumUnitObjectives.id, objectiveText: curriculumUnitObjectives.objectiveText, requirement: curriculumUnitObjectives.requirement, cognitiveLevel: curriculumUnitObjectives.cognitiveLevel })
+        .from(curriculumUnitObjectives)
+        .where(inArray(curriculumUnitObjectives.unitId, unitIds))
+        .orderBy(curriculumUnitObjectives.orderIndex)
+        .limit(25);
+      const items = objectiveRows.map(mapCurriculumObjectiveRow);
+      return {
+        ids: items.map((i) => i.id),
+        evidence: items,
+        facts: [{ id: "curriculum_objectives:count", label: "Assigned curriculum objectives", value: String(items.length) }],
+      };
     }
     default:
       return empty;

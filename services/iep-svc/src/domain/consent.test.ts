@@ -2,16 +2,29 @@ import { describe, expect, it } from "vitest";
 import { canDecideConsent, linkedSignatureIssues } from "./consent.js";
 
 describe("canDecideConsent", () => {
-  it("allows a guardian", () => {
+  it("allows a guardian before rights transfer", () => {
     expect(canDecideConsent(["guardian"])).toBe(true);
+    expect(canDecideConsent(["guardian"], false)).toBe(true);
   });
 
-  it("refuses a bare self/eligible-student relationship (no rights-transfer field exists yet)", () => {
+  it("refuses a bare self/eligible-student relationship before rights transfer", () => {
     expect(canDecideConsent(["self"])).toBe(false);
+    expect(canDecideConsent(["self"], false)).toBe(false);
   });
 
-  it("refuses every staff relationship", () => {
+  it("after rights transfer, allows the eligible student and refuses a bare guardian", () => {
+    expect(canDecideConsent(["self"], true)).toBe(true);
+    expect(canDecideConsent(["guardian"], true)).toBe(false);
+  });
+
+  it("a person holding both relationships still only decides through the currently-authoritative one", () => {
+    expect(canDecideConsent(["guardian", "self"], false)).toBe(true);
+    expect(canDecideConsent(["guardian", "self"], true)).toBe(true);
+  });
+
+  it("refuses every staff relationship regardless of transfer state", () => {
     expect(canDecideConsent(["case_manager", "team_member", "school_admin"])).toBe(false);
+    expect(canDecideConsent(["case_manager", "team_member", "school_admin"], true)).toBe(false);
   });
 });
 

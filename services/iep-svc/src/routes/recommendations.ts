@@ -22,34 +22,24 @@ import { and, desc, eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import {
   spedApplySagas,
-  spedConsents,
   spedIepPlans,
   spedIepVersions,
-  spedMeetings,
-  spedNotices,
-  spedPriorWrittenNotices,
   spedRecommendationDecisions,
   spedRecommendations,
-  spedSignatures,
   spedTeamMemberships,
   type Database,
   type SpedApplySagaRow,
-  type SpedIepPlanRow,
-  type SpedRecommendationDecisionRow,
   type SpedRecommendationRow,
 } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { matchesInternalServiceToken, verifyJWT } from "@aivo/security";
 import { validateRecommendation } from "@aivo/iep-contracts/schema";
-import type { IepPatch, IepRecommendation, RecommendationMateriality } from "@aivo/iep-contracts";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner, requireTeamMembership, type AuthClaims } from "../lib/authz.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
-import { runApplySaga, type SagaRecord } from "../domain/apply-saga.js";
-import { buildApplySagaExecutors } from "../lib/apply-saga-executors.js";
-import type { AmendmentDbLike } from "../lib/amendment.js";
-import { computeRequiredChain, isChainComplete, type ChainSatisfactionContext } from "../domain/recommendations.js";
+import { resumeApplySaga, toContractRecommendation, tryRunApplySaga, withChain } from "../lib/apply-saga-runner.js";
+import { computeRequiredChain } from "../domain/recommendations.js";
 import {
   createIepRecommendationSchema,
   decideIepRecommendationSchema,
@@ -57,92 +47,6 @@ import {
   listIepPlanRecommendationsSchema,
   resumeIepApplySagaSchema,
 } from "./schemas.js";
-
-/** Shape a `sped_recommendations` row into the contracts type the pure validator checks. */
-function toContractRecommendation(row: SpedRecommendationRow): IepRecommendation {
-  return {
-    ...row,
-    origin: row.origin as IepRecommendation["origin"],
-    materiality: row.materiality as RecommendationMateriality,
-    reasonCodes: row.reasonCodes as IepRecommendation["reasonCodes"],
-    evidence: row.evidence as IepRecommendation["evidence"],
-    requiredChain: row.requiredChain as IepRecommendation["requiredChain"],
-    patches: row.patches as unknown[],
-    state: row.state as IepRecommendation["state"],
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  } as unknown as IepRecommendation;
-}
-
-async function resolveChainContext(
-  db: Database,
-  recommendation: SpedRecommendationRow,
-  staffApproved: boolean,
-  resultingVersionId?: string | null,
-): Promise<ChainSatisfactionContext> {
-  const [heldMeeting] = await db
-    .select({ id: spedMeetings.id })
-    .from(spedMeetings)
-    .where(and(eq(spedMeetings.planId, recommendation.planId), eq(spedMeetings.meetingType, "amendment"), eq(spedMeetings.status, "held")))
-    .limit(1);
-
-  const pwnRows = await db.select().from(spedPriorWrittenNotices).where(eq(spedPriorWrittenNotices.linkedRecommendationId, recommendation.id));
-  let pwnIssued = false;
-  for (const pwn of pwnRows) {
-    const [notice] = await db.select({ deliveryState: spedNotices.deliveryState }).from(spedNotices).where(eq(spedNotices.id, pwn.noticeId));
-    if (notice && notice.deliveryState !== "draft") {
-      pwnIssued = true;
-      break;
-    }
-  }
-
-  const [consent] = await db
-    .select({ state: spedConsents.state })
-    .from(spedConsents)
-    .where(and(eq(spedConsents.planId, recommendation.planId), eq(spedConsents.kind, "amendment")))
-    .orderBy(desc(spedConsents.requestedAt))
-    .limit(1);
-
-  let signaturesComplete = false;
-  if (resultingVersionId) {
-    const [required, signatures] = await Promise.all([
-      db
-        .select({ personId: spedTeamMemberships.personId })
-        .from(spedTeamMemberships)
-        .where(and(eq(spedTeamMemberships.planId, recommendation.planId), eq(spedTeamMemberships.state, "active"), eq(spedTeamMemberships.signatureRequired, true))),
-      db.select({ signerPersonId: spedSignatures.signerPersonId }).from(spedSignatures).where(and(eq(spedSignatures.versionId, resultingVersionId), eq(spedSignatures.validity, "valid"))),
-    ]);
-    const signed = new Set(signatures.map((s) => s.signerPersonId));
-    signaturesComplete = required.every((r) => signed.has(r.personId));
-  }
-
-  return {
-    staffApproved,
-    meetingHeldOrWrittenAgreement: !!heldMeeting,
-    priorWrittenNoticeIssued: pwnIssued,
-    parentConsentGranted: consent?.state === "granted",
-    signaturesComplete,
-    // sped_notices carries no linkedRecommendationId (only the PWN detail
-    // row does) — a generic (non-PWN) parent notification cannot yet be
-    // bound to one specific recommendation. Approximated as satisfied once
-    // staff approves; flagged in the wave-2 report as a follow-up schema
-    // addition (a `linked_recommendation_id` column on `sped_notices`).
-    parentNotified: staffApproved,
-  };
-}
-
-async function withChain(db: Database, row: SpedRecommendationRow) {
-  const [latestDecision] = await db
-    .select()
-    .from(spedRecommendationDecisions)
-    .where(eq(spedRecommendationDecisions.recommendationId, row.id))
-    .orderBy(desc(spedRecommendationDecisions.decidedAt))
-    .limit(1);
-  const staffApproved = latestDecision ? latestDecision.outcome === "approved" || latestDecision.outcome === "modified" : false;
-  const ctx = await resolveChainContext(db, row, staffApproved, latestDecision?.resultingVersionId);
-  const requiredChain = computeRequiredChain(row.materiality as RecommendationMateriality, ctx);
-  return { ...row, requiredChain };
-}
 
 export interface CreateRecommendationInput {
   planId: string;
@@ -227,116 +131,6 @@ export async function createRecommendationRecord(
     return { row: row!, created: false };
   }
   return { row: inserted[0]!, created: true };
-}
-
-async function loadSagaRecord(row: SpedApplySagaRow): Promise<SagaRecord> {
-  return {
-    id: row.id,
-    recommendationId: row.recommendationId,
-    decisionId: row.decisionId,
-    state: row.state as SagaRecord["state"],
-    journal: row.steps as SagaRecord["journal"],
-    resultingVersionId: row.resultingVersionId ?? undefined,
-  };
-}
-
-async function saveSaga(db: Database | AmendmentDbLike, saga: SagaRecord): Promise<void> {
-  const now = new Date();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await (db as any)
-    .update(spedApplySagas)
-    .set({
-      state: saga.state,
-      steps: saga.journal,
-      currentStep: saga.journal.at(-1)?.step,
-      resultingVersionId: saga.resultingVersionId,
-      ...(saga.state === "completed" ? { completedAt: now } : {}),
-      ...(saga.state === "failed" ? { failedAt: now } : {}),
-      ...(saga.state === "voided" ? { compensatedAt: now } : {}),
-      updatedAt: now,
-    })
-    .where(eq(spedApplySagas.id, saga.id));
-}
-
-/**
- * Run (or resume) the apply saga for a decided recommendation. Returns null
- * when the required chain is not yet complete — the saga simply does not
- * start; nothing re-triggers it automatically once outstanding steps (e.g.
- * a later-granted parent consent) complete. A future wave should add an
- * event-driven or polling re-check; flagged in the wave-2 report.
- */
-async function tryRunApplySaga(
-  db: Database,
-  recommendation: SpedRecommendationRow,
-  decision: SpedRecommendationDecisionRow,
-  plan: SpedIepPlanRow,
-  correlationId: string | undefined,
-): Promise<SpedApplySagaRow | null> {
-  const ctx = await resolveChainContext(db, recommendation, true, null);
-  // The saga's OWN `signature_wait` step is what collects re-signatures for
-  // material changes — no amendment version (and so no content to sign)
-  // exists until `create_amendment` runs, so gating the saga's START on
-  // `signaturesComplete` would be circular and the saga could never begin.
-  // Treat that one step as satisfied for the START gate; the saga enforces
-  // it for real before it ever activates the new version. The DISPLAYED
-  // chain (`withChain`, used by the GET routes) still reports the true
-  // value once a resultingVersionId exists.
-  const chain = computeRequiredChain(recommendation.materiality as RecommendationMateriality, { ...ctx, signaturesComplete: true });
-  if (!isChainComplete(chain)) return null;
-
-  const patchValidation = validateRecommendation(toContractRecommendation({ ...recommendation, patches: (decision.modifiedPatches ?? recommendation.patches) as unknown as SpedRecommendationRow["patches"] }));
-  if (patchValidation.length > 0) {
-    throw new Error(`cannot apply recommendation: ${patchValidation.join("; ")}`);
-  }
-  const effectivePatches = (decision.modifiedPatches ?? recommendation.patches) as unknown as IepPatch[];
-
-  const [sagaRow] = await db
-    .insert(spedApplySagas)
-    .values({
-      tenantId: recommendation.tenantId,
-      districtId: recommendation.districtId,
-      schoolId: recommendation.schoolId,
-      learnerId: recommendation.learnerId,
-      planId: plan.id,
-      recommendationId: recommendation.id,
-      decisionId: decision.id,
-      state: "running",
-      steps: [],
-      startedAt: new Date(),
-    })
-    .returning();
-
-  return db.transaction(async (tx) => {
-    const executors = buildApplySagaExecutors({
-      tx,
-      recommendation,
-      decision,
-      plan,
-      effectivePatches,
-      correlationId,
-      now: () => new Date(),
-    });
-    const saga = await loadSagaRecord(sagaRow!);
-    const result = await runApplySaga({ executors, saveJournal: (s) => saveSaga(tx, s), now: () => new Date().toISOString() }, saga);
-
-    if (result.state === "completed") {
-      await tx
-        .update(spedRecommendations)
-        .set({ state: "applied", updatedAt: new Date() })
-        .where(eq(spedRecommendations.id, recommendation.id));
-      await tx
-        .update(spedRecommendationDecisions)
-        .set({ applySagaId: result.id, resultingVersionId: result.resultingVersionId })
-        .where(eq(spedRecommendationDecisions.id, decision.id));
-    } else if (result.state === "waiting_signatures") {
-      await tx
-        .update(spedRecommendationDecisions)
-        .set({ applySagaId: result.id, resultingVersionId: result.resultingVersionId })
-        .where(eq(spedRecommendationDecisions.id, decision.id));
-    }
-    const [finalRow] = await tx.select().from(spedApplySagas).where(eq(spedApplySagas.id, result.id));
-    return finalRow!;
-  });
 }
 
 async function resolveCaller(req: FastifyRequest): Promise<{ claims: AuthClaims | null; isService: boolean }> {
@@ -570,23 +364,8 @@ export function registerRecommendationsRoutes(app: FastifyInstance, db: Database
       const access = await requireStaffOnLearner(db, claims, sagaRow.learnerId, "iep_apply_saga_resume", { supportReason: supportReasonFrom(req) });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
 
-      const [recommendation] = await db.select().from(spedRecommendations).where(eq(spedRecommendations.id, sagaRow.recommendationId));
-      const [decision] = await db.select().from(spedRecommendationDecisions).where(eq(spedRecommendationDecisions.id, sagaRow.decisionId));
-      const [plan] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.id, sagaRow.planId));
-      if (!recommendation || !decision || !plan) return reply.status(404).send({ error: "Not found" });
-
-      const effectivePatches = (decision.modifiedPatches ?? recommendation.patches) as unknown as IepPatch[];
-      const result = await db.transaction(async (tx) => {
-        const executors = buildApplySagaExecutors({ tx, recommendation, decision, plan, effectivePatches, correlationId: req.id, now: () => new Date() });
-        const saga = await loadSagaRecord(sagaRow);
-        const next = await runApplySaga({ executors, saveJournal: (s) => saveSaga(tx, s), now: () => new Date().toISOString() }, saga);
-        if (next.state === "completed") {
-          await tx.update(spedRecommendations).set({ state: "applied", updatedAt: new Date() }).where(eq(spedRecommendations.id, recommendation.id));
-          await tx.update(spedRecommendationDecisions).set({ resultingVersionId: next.resultingVersionId }).where(eq(spedRecommendationDecisions.id, decision.id));
-        }
-        const [row] = await tx.select().from(spedApplySagas).where(eq(spedApplySagas.id, next.id));
-        return row!;
-      });
+      const result = await resumeApplySaga(db, sagaRow, req.id);
+      if (!result) return reply.status(404).send({ error: "Not found" });
 
       await emitIepAudit({ db, request: req, eventType: "IEP_APPLY_SAGA_RESUMED", tenantId: sagaRow.tenantId, learnerId: sagaRow.learnerId, resourceId: sagaRow.id, resourceType: "sped_apply_saga", details: { state: result.state } });
       return reply.send(result);

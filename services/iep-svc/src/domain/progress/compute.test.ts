@@ -80,6 +80,36 @@ function obs(
   };
 }
 
+describe("computeGoalProgress — unlinked (null-link) observation rows", () => {
+  it("a null-measurementPlanId/goalId/planId/versionId row is never included in computation (wave-3 nullable-observation-links)", () => {
+    // `sped_goal_observations.goal_id`/`measurement_plan_id`/`plan_id`/
+    // `version_id` are nullable so unlinked evidence can persist as a
+    // literal row (lib/evidence-ingestion.ts) instead of only a task. This
+    // proves the progress engine's exact-plan-id filter structurally
+    // excludes such a row from ever entering a computation — a bare
+    // `null` can never equal a uuid.
+    const linked = [1, 2, 3, 4].map((d) => obs(`2026-09-0${d}T10:00:00Z`, 70));
+    const unlinked = obs("2026-09-10T10:00:00Z", 999, {
+      goalId: null as unknown as string,
+      measurementPlanId: null as unknown as string,
+      measurementPlanVersion: null as unknown as number,
+      planId: null as unknown as string,
+      versionId: null as unknown as string,
+    });
+
+    const withoutUnlinked = computeGoalProgress({ plan: plan(), observations: linked, asOf: "2026-10-01T00:00:00Z" });
+    const withUnlinked = computeGoalProgress({ plan: plan(), observations: [...linked, unlinked], asOf: "2026-10-01T00:00:00Z" });
+
+    expect(withUnlinked.observationCount).toBe(withoutUnlinked.observationCount);
+    expect(withUnlinked.status).toBe(withoutUnlinked.status);
+    expect(withUnlinked.includedObservationIds).not.toContain(unlinked.id);
+    expect(withUnlinked.excludedObservationIds).not.toContain(unlinked.id);
+    // The extreme value (999) on the unlinked row would have visibly moved
+    // the current level/trend had it leaked in — it did not.
+    expect(withUnlinked.currentLevel).toEqual(withoutUnlinked.currentLevel);
+  });
+});
+
 describe("computeGoalProgress", () => {
   it("returns insufficient_data below the plan's minimum observation count", () => {
     const r = computeGoalProgress({
