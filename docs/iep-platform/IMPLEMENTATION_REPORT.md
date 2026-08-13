@@ -129,15 +129,21 @@ fields.
 
 ## 11. Web/mobile
 
-Existing Living IEP UI is preserved untouched (it remains the working
-product pre-cutover, minus the fabricated Medicaid dollar KPI, now honest
+Existing Living IEP UI is preserved (it remains the working product
+pre-cutover, minus the fabricated Medicaid dollar KPI, now honest
 minutes). Mobile consumes the web data layer verbatim via the `@/` alias
-choke point, so client cutover to iep-svc is a single-layer repoint behind
-the tenant flag — structural parity rather than duplicated work. **The 18
-handoff screens for the canonical plane (agent workspace, evidence map,
-goal builder, PWN builder, meeting center, provider workspace, parent/
-student experiences, compliance packs, integration center) are not built on
-this branch.**
+choke point, so client cutover is a single-layer repoint behind the tenant
+flag. **Built on this branch (flag-gated)**: the IEP Agent workspace
+(three-panel per the handoff spec: provenance pills, citation drawer,
+refusal rendering with deciding body, deterministic-fallback and
+stale-base banners, tool receipts), the canonical learner IEP overview
+(mandatory version-banner chrome, worded progress, insufficient-data
+panel), and the parent experience (plain-language projection, equal-weight
+consent center, inline parent-mode agent) — 46 screen tests, full web
+suite green. **The remaining 15 handoff screens (evidence map, goal
+builder, PWN builder UI, meeting center, provider workspace, student
+transition, compliance-pack admin, integration center, district/school
+dashboards) are not yet built.**
 
 ## 12. Recommendation & rationale
 
@@ -195,6 +201,29 @@ scaffold landing (final test log below).
   the generated JSON Schemas.
 - `pnpm iep:canonical`: 0 P0 · 8 pinned legacy burn-down findings.
 - `node scripts/run-all-audits.mjs`: 43/43 release gates passed.
+- **Real-infrastructure E2E** (`pnpm e2e:iep-canonical`): **23/23
+  scenarios pass** against a scratch PostgreSQL 16 cluster and iep-svc as
+  a spawned OS process (~17s): full lifecycle (plan → sections → goals →
+  measurement plans → team → meeting readiness → guardian consent →
+  guardian + staff signatures bound to the content hash → activation gate
+  fail-then-pass → services + provider-cancelled make-up → idempotent
+  observations → decision-rule progress → progress report release →
+  typed-patch recommendation → apply saga → immutable amendment → PWN
+  blocked-then-countersigned-then-issued → exports match canonical rows),
+  plus cross-tenant denial, unassigned-provider denial, agent
+  deterministic fallback with ai-svc down, dead-letter replay, and the
+  migration down/up round-trip.
+- **Defects found by the E2E suite and fixed on this branch**: D1 — the
+  outbox correlation-id uuid typing rolled back every event-publishing
+  transaction on real Postgres (migration 0220); guardian signature authz
+  ordering (guardians were structurally unable to sign); missing wave-1
+  write routes for team memberships, present levels, placements,
+  assessment participation, special factors, draft service prescriptions,
+  and service deliveries — all added with draft-only 409 discipline and
+  content-hash re-stamping (the hash-integrity activation check was
+  correct and was never weakened).
+- IEP Agent scorecard: 22/22 scenarios, 0 hard failures, bound to git
+  SHA + corpus hash + contracts/prompt/pack versions.
 
 ### Known follow-ups flagged during integration
 
