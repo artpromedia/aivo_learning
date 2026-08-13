@@ -30,7 +30,7 @@ from ai_svc.agent.actions import (
     learner_visible_text,
     parse_agent_reply,
 )
-from ai_svc.agent.prompts import build_turn_prompts
+from ai_svc.agent.prompts import NO_FREE_TEXT_LEVELS, build_turn_prompts
 from ai_svc.agent.tiering import (
     ENVELOPE_FLOOR_TOKENS,
     TokenEnvelope,
@@ -138,15 +138,33 @@ def _gate_action_text(action: AgentAction, req: AgentTurnRequest) -> str | None:
             content_type="tutor_agent_action",
         )
         if not verdict.get("passed", False):
-            failed = [
-                g.get("gate", "unknown")
-                for g in verdict.get("gates", [])
-                if not g.get("passed", True)
+            failing = [
+                g for g in verdict.get("gates", []) if not g.get("passed", True)
             ]
-            return (
-                f"learner-visible text failed the quality gate ({', '.join(failed) or 'gate'}); "
+            names = [g.get("gate", "unknown") for g in failing]
+            detail = (
+                f"learner-visible text failed the quality gate ({', '.join(names) or 'gate'}); "
                 "rewrite it to be safe, calm, and level-appropriate"
             )
+            # Concrete, actionable feedback per gate — a vague "rewrite it"
+            # burns the single retry; the numbers tell the model exactly
+            # what to change.
+            for g in failing:
+                gate = g.get("gate")
+                details = g.get("details") or {}
+                if gate == "readability" and "flesch_kincaid_grade" in details:
+                    detail += (
+                        f". Your text scored Flesch-Kincaid grade "
+                        f"{details['flesch_kincaid_grade']} but the ceiling for this "
+                        f"learner is {details['max_allowed_grade']}: use sentences of "
+                        "8 words or fewer and simple one- or two-syllable words"
+                    )
+                elif gate == "safety":
+                    detail += (
+                        ". Remove every word about weapons, violence, harm, or other "
+                        "unsafe topics — talk only about the next safe step in the lesson"
+                    )
+            return detail
     return None
 
 
@@ -188,6 +206,8 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
             tool_results=[r.model_dump() for r in req.tool_results],
             validation_feedback=validation_feedback,
             locale=req.locale,
+            functioning_level=req.functioning_level,
+            delivery_level=req.delivery_level,
         )
         logger.info(
             "agent_generation_started tutor=%s session=%s attempt=%s",
@@ -261,6 +281,24 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
             )
 
         assert parsed.action is not None
+        # Policy enforcement, not just prompt guidance: free-text speech is
+        # forbidden at these functioning levels, so a "say" can never escape
+        # this loop for such a learner — retry with feedback, then fallback.
+        if parsed.action.kind == "say" and req.functioning_level in NO_FREE_TEXT_LEVELS:
+            validation_feedback = (
+                f"free-text 'say' is forbidden at functioning level "
+                f"{req.functioning_level}; choose a structural action instead "
+                "(insert_scaffold, switch_modality, remediate, offer_break, "
+                "present_surface, end_early)"
+            )
+            logger.info(
+                "tutor-agent rejected say tutor=%s attempt=%s level=%s",
+                req.tutor_key,
+                attempt,
+                req.functioning_level,
+            )
+            continue
+
         gate_failure = _gate_action_text(parsed.action, req)
         if gate_failure:
             validation_feedback = gate_failure

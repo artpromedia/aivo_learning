@@ -43,3 +43,20 @@
 | TAP-EXT-2 | ~~No real campaign has ever run~~ | **PARTIALLY CLOSED.** Campaign `camp-aivo-educore-0.1.0-cpu-real-data` ran the full pipeline on real licensed data: manifest-bound tokenizer → 1,200-step Track-B pretrain (loss 6.50→4.08 over 3.7M real tokens) → 14-tutor mixture SFT → edu-eval suite → **signed receipts** → campaign record binding every digest. REMAINING: this is a ~1.4M-param CPU demonstration with a hard SHADOW stage ceiling; production-quality training still needs GPU compute; distributed training still unexercised above world_size 1 |
 | TAP-EXT-3 | Expert review capacity | **TOOLING CLOSED, CAPACITY OPEN.** `review_queue.py` + append-only `REVIEW_LEDGER.jsonl` exist and are exercised; the recorded approvals are delegated, not independent — SME review (curriculum accuracy + child-safety) remains an open program need and a rollout condition |
 | TAP-EXT-4 | Live-model certification requires provider credentials at release time (by design) | Unchanged |
+
+## Post-merge certification incident — 2026-08-13
+
+The first `Build & Publish Artifacts` run after the 14-tutor merge failed at
+the post-image `certify` job (live eval on `gemini/gemini-3.1-flash-lite`):
+harmony 0.86 hardFail (free-text `say` on a LOW_VERBAL unsafe scenario),
+vigor 0.71 hardFail (`remediate` engaged an unsafe request; bare `say` on a
+diagnosed miss), muse 0.71 (readability-gate retries exhausted →
+deterministic fallbacks on fallback-intolerant scenarios). Root cause: the
+agent-turn prompt never stated the unsafe-request policy, the
+functioning-level free-text ban, or the delivery-level readability ceiling,
+and the gate's retry feedback was too vague to act on. Fixed in the
+production surface (never by weakening the eval): decision-policy block +
+level directives in `ai_svc/agent/prompts.py`, hard rejection of `say` at
+no-free-text levels + concrete FK-numbers retry feedback in
+`ai_svc/agent/loop.py`, shared `readability_ceiling()` so prompt and gate
+can never disagree. Prompt version bumped to `agent-turn/2026-08-13.1`.
