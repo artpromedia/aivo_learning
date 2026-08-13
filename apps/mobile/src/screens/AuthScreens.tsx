@@ -2,12 +2,23 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { PASSWORD_MIN_LENGTH, precheckPassword } from "@aivo/security/password-policy-shared";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 import { apiUrl } from "@/lib/api/wire/base";
+import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 
-/** POST a JSON auth request and adapt to { ok, message } — no fake success. */
-async function postAuth(path: string, body: unknown): Promise<{ ok: boolean; message: string | null }> {
+/** POST a JSON auth request and adapt to { ok, message } — no fake success.
+ *  Speaks both BFF response shapes: the enveloped
+ *  `{ status, error: { message, details, minLength } }` (register) and the
+ *  identity-svc pass-through `{ ok, error, reasons, minLength }`
+ *  (reset-password — whose success body is `{ ok: true }`, not a status
+ *  envelope). Password-policy rejections carry `reasons`/`minLength` so
+ *  screens can explain the rejection instead of a generic failure line. */
+async function postAuth(
+  path: string,
+  body: unknown,
+): Promise<{ ok: boolean; message: string | null; reasons?: string[]; minLength?: number }> {
   try {
     const res = await fetch(apiUrl(path), {
       method: "POST",
@@ -15,10 +26,27 @@ async function postAuth(path: string, body: unknown): Promise<{ ok: boolean; mes
       body: JSON.stringify(body),
     });
     const json = (await res.json().catch(() => null)) as
-      | { status?: string; error?: { message?: string } }
+      | {
+          status?: string;
+          ok?: boolean;
+          error?: { message?: string; details?: string[]; minLength?: number } | string;
+          reasons?: string[];
+          minLength?: number;
+        }
       | null;
-    if (res.ok && json?.status === "success") return { ok: true, message: null };
-    return { ok: false, message: json?.error?.message ?? null };
+    if (res.ok && json && !json.error && (json.status === "success" || json.status === undefined)) {
+      return { ok: true, message: null };
+    }
+    const err = json?.error;
+    const message = (typeof err === "string" ? err : err?.message) ?? null;
+    const reasons = (typeof err === "object" && err !== null ? err.details : undefined) ?? json?.reasons;
+    const minLength = (typeof err === "object" && err !== null ? err.minLength : undefined) ?? json?.minLength;
+    return {
+      ok: false,
+      message,
+      ...(Array.isArray(reasons) ? { reasons } : {}),
+      ...(typeof minLength === "number" ? { minLength } : {}),
+    };
   } catch {
     return { ok: false, message: null };
   }
@@ -212,22 +240,31 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
  *  SignupForm → /verify-email), so success here shows the check-your-email state. */
 export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => void }) {
   const t = useTranslations("mobile.pages.authScreens");
+  const tPolicy = useTranslations("auth.passwordPolicy");
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [pw, setPw] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [sent, setSent] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const ready = name.trim().length > 1 && /.+@.+\..+/.test(email) && pw.length >= 8;
+  const ready = name.trim().length > 1 && /.+@.+\..+/.test(email) && pw.length >= PASSWORD_MIN_LENGTH;
 
   const submit = async () => {
     if (!ready || busy) return;
+    // Same policy identity-svc enforces (minus its server-only breach/history
+    // checks), so weak choices fail here with a specific message, not a
+    // round-trip to a generic "does not meet our policy".
+    const pre = precheckPassword(pw, { role: "PARENT", email: email.trim(), name: name.trim() });
+    if (!pre.ok) {
+      setError(passwordPolicyMessage(tPolicy, pre.reasons, PASSWORD_MIN_LENGTH) ?? t("signupError"));
+      return;
+    }
     setBusy(true);
     setError(null);
     const r = await postAuth("/api/auth/register", { name: name.trim(), email: email.trim(), password: pw, role: "PARENT" });
     setBusy(false);
     if (r.ok) setSent(true);
-    else setError(r.message ?? t("signupError"));
+    else setError(passwordPolicyMessage(tPolicy, r.reasons, r.minLength ?? PASSWORD_MIN_LENGTH) ?? r.message ?? t("signupError"));
   };
 
   if (sent) {
@@ -244,7 +281,7 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
       <Text style={[s.label, { marginTop: 12 }]}>{t("emailLabel")}</Text>
       <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" style={s.input} />
       <Text style={[s.label, { marginTop: 12 }]}>{t("passwordLabel")}</Text>
-      <TextInput value={pw} onChangeText={setPw} placeholder={t("atLeast8Chars")} placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
+      <TextInput value={pw} onChangeText={setPw} placeholder={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
       {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
       <Cta label={busy ? t("creatingAccount") : t("createAccount")} onPress={() => void submit()} disabled={!ready || busy} />
     </AuthCard>
@@ -294,28 +331,34 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
  *  token, applies password policy, and revokes live sessions. */
 export function ResetPassword({ token, onDone, onBack }: { token: string; onDone: () => void; onBack: () => void }) {
   const t = useTranslations("mobile.pages.authScreens");
+  const tPolicy = useTranslations("auth.passwordPolicy");
   const [pw, setPw] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const strong = pw.length >= 8;
+  const strong = pw.length >= PASSWORD_MIN_LENGTH;
   const match = pw.length > 0 && pw === confirm;
 
   const submit = async () => {
     if (busy || !(strong && match)) return;
+    const pre = precheckPassword(pw, {});
+    if (!pre.ok) {
+      setError(passwordPolicyMessage(tPolicy, pre.reasons, PASSWORD_MIN_LENGTH) ?? t("resetError"));
+      return;
+    }
     setBusy(true);
     setError(null);
     const r = await postAuth("/api/auth/reset-password", { token, newPassword: pw });
     setBusy(false);
     if (r.ok) onDone();
-    else setError(r.message ?? t("resetError"));
+    else setError(passwordPolicyMessage(tPolicy, r.reasons, r.minLength ?? PASSWORD_MIN_LENGTH) ?? r.message ?? t("resetError"));
   };
 
   return (
-    <AuthCard title={t("resetTitle")} sub={t("resetSub")} onBack={onBack} backLabel={t("cancel")}>
+    <AuthCard title={t("resetTitle")} sub={t("resetSub", { min: PASSWORD_MIN_LENGTH })} onBack={onBack} backLabel={t("cancel")}>
       <Text style={s.label}>{t("newPasswordLabel")}</Text>
       <TextInput value={pw} onChangeText={setPw} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-      <Text style={[s.hint, { color: strong ? C.teal : C.slateMutedLight }]}>{strong ? `✓ ${t("strongEnough")}` : t("atLeast8Chars")}</Text>
+      <Text style={[s.hint, { color: strong ? C.teal : C.slateMutedLight }]}>{strong ? `✓ ${t("strongEnough")}` : t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })}</Text>
       <Text style={s.label}>{t("confirmPasswordLabel")}</Text>
       <TextInput value={confirm} onChangeText={setConfirm} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
       {confirm.length > 0 && !match ? <Text style={[s.hint, { color: C.pink }]}>{t("passwordsDontMatch")}</Text> : null}

@@ -11,22 +11,36 @@
  *
  * Returns a structured result rather than throwing so callers can render
  * granular errors to the user.
+ *
+ * The client-checkable half of the policy (lengths, strength estimator,
+ * reason codes) lives in `password-policy-shared.ts` — a dependency-free
+ * module the web/mobile bundles import directly so their hints and pre-submit
+ * validation can never drift from what `evaluatePassword` enforces here.
  */
 
 import * as crypto from "node:crypto";
+import {
+  minLengthFor,
+  isInternalRoleForPolicy,
+  precheckPassword,
+  type PasswordPolicyReason,
+  type PasswordPrecheckOptions,
+} from "./password-policy-shared.js";
 
-const INTERNAL_ROLES = new Set([
-  "PLATFORM_ADMIN",
-  "DISTRICT_ADMIN",
-  "SALES",
-  "MARKETING",
-  "CUSTOMER_CARE",
-  "SUPPORT",
-  "FINANCE",
-  "DEVOPS",
-  "ENGINEERING",
-  "SECURITY",
-]);
+export {
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MIN_LENGTH_INTERNAL,
+  PASSWORD_MIN_STRENGTH_SCORE,
+  INTERNAL_PASSWORD_POLICY_ROLES,
+  countCharacterClasses,
+  estimateStrength,
+  precheckPassword,
+  minLengthFor,
+  isInternalRoleForPolicy,
+  type PasswordPolicyReason,
+  type PasswordPrecheckOptions,
+  type PasswordPrecheckResult,
+} from "./password-policy-shared.js";
 
 export interface PasswordPolicyResult {
   ok: boolean;
@@ -35,17 +49,7 @@ export interface PasswordPolicyResult {
   strengthScore: 0 | 1 | 2 | 3 | 4;
 }
 
-export type PasswordPolicyReason =
-  | "too_short"
-  | "too_weak"
-  | "breached"
-  | "reused"
-  | "missing_diversity";
-
-export interface PasswordPolicyOptions {
-  role?: string;
-  email?: string | null;
-  name?: string | null;
+export interface PasswordPolicyOptions extends PasswordPrecheckOptions {
   /** Skip the HIBP network call (used in tests). */
   skipBreachCheck?: boolean;
   /** Optional verifier returning true when `candidate` argon2-matches any
@@ -53,73 +57,6 @@ export interface PasswordPolicyOptions {
    *  depending on argon2. */
   historyVerifier?: (candidate: string) => Promise<boolean>;
 }
-
-const DEFAULT_INTERNAL_MIN = 14;
-const DEFAULT_PUBLIC_MIN = 12;
-
-/**
- * Lightweight zxcvbn-equivalent: we score on length, character-class diversity,
- * dictionary-ish patterns, and personal-info inclusion. Returns a 0–4 bucket.
- */
-function estimateStrength(password: string, opts: PasswordPolicyOptions): 0 | 1 | 2 | 3 | 4 {
-  if (!password) return 0;
-  const len = password.length;
-  let entropy = 0;
-  // Length bonus
-  entropy += Math.min(len, 32) * 2;
-  // Character classes
-  const classes = [
-    /[a-z]/.test(password),
-    /[A-Z]/.test(password),
-    /[0-9]/.test(password),
-    /[^a-zA-Z0-9]/.test(password),
-  ].filter(Boolean).length;
-  entropy += classes * 6;
-  // Penalty: contains email local-part or name fragments
-  const tokens: string[] = [];
-  if (opts.email) tokens.push(opts.email.split("@")[0].toLowerCase());
-  if (opts.name) tokens.push(...opts.name.toLowerCase().split(/\s+/));
-  for (const t of tokens) {
-    if (t && t.length >= 3 && password.toLowerCase().includes(t)) entropy -= 12;
-  }
-  // Penalty: long runs of repeats / sequences
-  if (/(.)\1{2,}/.test(password)) entropy -= 8;
-  if (/(?:0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/i.test(password)) entropy -= 12;
-  // Common-passwords cheap blocklist
-  const lowered = password.toLowerCase();
-  for (const blocked of COMMON_BLOCKLIST) {
-    if (lowered === blocked || lowered.startsWith(blocked + "1") || lowered === blocked + "!") {
-      entropy -= 30;
-      break;
-    }
-  }
-  // Bucket
-  if (entropy < 18) return 0;
-  if (entropy < 30) return 1;
-  if (entropy < 42) return 2;
-  if (entropy < 56) return 3;
-  return 4;
-}
-
-const COMMON_BLOCKLIST = [
-  "password",
-  "passw0rd",
-  "letmein",
-  "welcome",
-  "qwerty",
-  "111111",
-  "iloveyou",
-  "admin",
-  "monkey",
-  "dragon",
-  "abc123",
-  "trustno1",
-  "sunshine",
-  "princess",
-  "starwars",
-  "football",
-  "baseball",
-];
 
 /**
  * Returns true if `password` appears in HaveIBeenPwned. Uses k-anonymity:
@@ -154,11 +91,6 @@ export async function checkPasswordBreach(
   }
 }
 
-export function minLengthFor(role?: string): number {
-  if (role && INTERNAL_ROLES.has(role)) return DEFAULT_INTERNAL_MIN;
-  return DEFAULT_PUBLIC_MIN;
-}
-
 /**
  * Validate a candidate password against the active policy. Returns a
  * structured result; callers map `reasons[]` to user-facing messages.
@@ -167,19 +99,8 @@ export async function evaluatePassword(
   password: string,
   opts: PasswordPolicyOptions = {},
 ): Promise<PasswordPolicyResult> {
-  const reasons: PasswordPolicyReason[] = [];
-  const minLen = minLengthFor(opts.role);
-  if (!password || password.length < minLen) reasons.push("too_short");
-  const score = estimateStrength(password, opts);
-  if (score < 3) reasons.push("too_weak");
-  // require at least 3 character classes for internal roles
-  const classes = [
-    /[a-z]/.test(password),
-    /[A-Z]/.test(password),
-    /[0-9]/.test(password),
-    /[^a-zA-Z0-9]/.test(password),
-  ].filter(Boolean).length;
-  if (opts.role && INTERNAL_ROLES.has(opts.role) && classes < 3) reasons.push("missing_diversity");
+  const pre = precheckPassword(password, opts);
+  const reasons: PasswordPolicyReason[] = [...pre.reasons];
 
   if (!opts.skipBreachCheck) {
     const breached = await checkPasswordBreach(password);
@@ -195,7 +116,7 @@ export async function evaluatePassword(
     }
   }
 
-  return { ok: reasons.length === 0, reasons, strengthScore: score };
+  return { ok: reasons.length === 0, reasons, strengthScore: pre.strengthScore };
 }
 
 /** Days until rotation is required for an internal-role password. */
@@ -210,7 +131,7 @@ export function isPasswordRotationDue(
   passwordChangedAt: Date | null | undefined,
   role: string,
 ): boolean {
-  if (!INTERNAL_ROLES.has(role)) return false;
+  if (!isInternalRoleForPolicy(role)) return false;
   if (!passwordChangedAt) return true;
   const ageDays = (Date.now() - passwordChangedAt.getTime()) / 86_400_000;
   return ageDays >= PASSWORD_ROTATION_DAYS;
@@ -221,12 +142,8 @@ export function daysUntilRotation(
   passwordChangedAt: Date | null | undefined,
   role: string,
 ): number | null {
-  if (!INTERNAL_ROLES.has(role)) return null;
+  if (!isInternalRoleForPolicy(role)) return null;
   if (!passwordChangedAt) return 0;
   const ageDays = (Date.now() - passwordChangedAt.getTime()) / 86_400_000;
   return Math.ceil(PASSWORD_ROTATION_DAYS - ageDays);
-}
-
-export function isInternalRoleForPolicy(role: string): boolean {
-  return INTERNAL_ROLES.has(role);
 }
