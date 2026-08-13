@@ -46,6 +46,7 @@ import {
   EVENTS,
   type AssessmentEvidencePayload,
   type BaselineReadinessChangedPayload,
+  type GoalSkillLinks,
 } from "@aivo/events";
 import {
   baselineReadinessEvaluationsTotal,
@@ -1560,6 +1561,19 @@ export interface CanonicalCompletionInput {
   instrumentVersion: string | null;
   requirementGrade: boolean;
   relationshipId?: string | null;
+  /**
+   * Explicit goal/skill-graph linkage (IMPLEMENTATION_REPORT.md follow-up
+   * #5) — passed through UNCHANGED to `assessment.canonical_completed`'s
+   * payload when the caller has one. The parent/teacher/therapist care-team
+   * instruments (the only current callers) are free-text rubrics with no
+   * skill-graph-bound items today, so none pass this — the field stays
+   * absent and the event lands as unlinked evidence, which is the correct,
+   * honest outcome (never derive a link from `subjectArea` /
+   * `recommendedFocusAreas` free text — rule B,
+   * `scripts/check-iep-canonical-plane.mjs`). A future skill-bound
+   * assessment surface can populate it without any change here.
+   */
+  goalLinks?: GoalSkillLinks;
 }
 
 /**
@@ -1607,6 +1621,9 @@ export async function announceCanonicalCompletion(
     relationshipId,
     instrumentVersion: input.instrumentVersion,
     requirementGrade: input.requirementGrade,
+    // Additive + optional: only present when the caller supplied explicit
+    // skill-graph identity. Never synthesized here from free-text fields.
+    ...(input.goalLinks ? { goalLinks: input.goalLinks } : {}),
   };
   await enqueueAdaptiveEvent(db, {
     tenantId: input.learner.tenantId,

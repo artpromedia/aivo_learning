@@ -57,6 +57,33 @@ test("buildMasterySignals carries the metadata the progression rules read", () =
   });
 });
 
+test("buildMasterySignals carries explicit goalLinks.skillRefs when the caller supplies them", () => {
+  const [signal] = buildMasterySignals([
+    {
+      skillId: "skl-1",
+      subjectId: "math",
+      before: 0.5,
+      after: 0.7,
+      skillRefs: [{ skillGraphId: "math-graph-2026", skillId: "math.fractions.equivalence" }],
+    },
+  ]);
+  assert.deepEqual((signal!.metadata as { goalLinks?: unknown }).goalLinks, {
+    skillRefs: [{ skillGraphId: "math-graph-2026", skillId: "math.fractions.equivalence" }],
+  });
+});
+
+test("buildMasterySignals omits goalLinks entirely when no skillRefs are supplied (never derived)", () => {
+  const [withoutField] = buildMasterySignals([
+    { skillId: "skl-1", subjectId: "math", before: 0.5, after: 0.7 },
+  ]);
+  assert.equal(Object.prototype.hasOwnProperty.call(withoutField!.metadata, "goalLinks"), false);
+
+  const [withEmptyArray] = buildMasterySignals([
+    { skillId: "skl-1", subjectId: "math", before: 0.5, after: 0.7, skillRefs: [] },
+  ]);
+  assert.equal(Object.prototype.hasOwnProperty.call(withEmptyArray!.metadata, "goalLinks"), false);
+});
+
 test("masteryLevelFromScore buckets match the canonical web thresholds", () => {
   assert.equal(masteryLevelFromScore(0.9), "stretching");
   assert.equal(masteryLevelFromScore(0.65), "on_grade_level");
@@ -101,6 +128,33 @@ test("emitMasterySignals enqueues ONE durable outbox row (no direct fetch)", asy
   assert.equal(payload.learnerId, "lrn-1");
   assert.equal(payload.tenantId, "t-1");
   assert.equal(payload.signals.length, 1);
+});
+
+test("emitMasterySignals threads explicit skillRefs through to the enqueued signal's goalLinks", async () => {
+  process.env.AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2 = "1";
+  const { db, rows } = fakeOutboxDb();
+
+  await emitMasterySignals({
+    db: db as never,
+    tenantId: "t-1",
+    learnerId: "lrn-1",
+    sessionId: "sess-2",
+    movements: [
+      {
+        skillId: "skl-1",
+        subjectId: "math",
+        before: 0.5,
+        after: 0.7,
+        skillRefs: [{ skillGraphId: "math-graph-2026", skillId: "math.fractions.equivalence" }],
+      },
+    ],
+  });
+
+  assert.equal(rows.length, 1);
+  const payload = rows[0]!.payload as { signals: Array<{ metadata: { goalLinks?: unknown } }> };
+  assert.deepEqual(payload.signals[0]!.metadata.goalLinks, {
+    skillRefs: [{ skillGraphId: "math-graph-2026", skillId: "math.fractions.equivalence" }],
+  });
 });
 
 test("emitMasterySignals is a no-op when the flag is explicitly off or nothing moved", async () => {

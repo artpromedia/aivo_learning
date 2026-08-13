@@ -221,6 +221,27 @@ export interface ContentGeneratedPayload {
   qualityScore: number;
 }
 
+/**
+ * Explicit goal/skill-graph linkage an evidence producer may attach to a
+ * canonical evidence event (IMPLEMENTATION_REPORT.md follow-up #5). Additive
+ * and OPTIONAL on every payload it appears on: a producer with no explicit
+ * skill identity omits the field entirely (never guesses one), and iep-svc's
+ * evidence consumer treats an absent `goalLinks` exactly as it does today —
+ * the event lands as unlinked evidence with a human-assignable task, never a
+ * silently-dropped signal. `skillRefs` mirrors `@aivo/iep-contracts`'
+ * `IepGoal.skillRefs` shape (`{ skillGraphId, skillId }`) so a populated
+ * value resolves against the SAME skill graph identity the canonical IEP
+ * goal itself carries — substring/name matching on subject or domain text is
+ * NEVER an acceptable source for this field (rule B,
+ * `scripts/check-iep-canonical-plane.mjs`).
+ */
+export interface GoalSkillLinks {
+  /** Canonical `sped_goals.id` when the producing context is bound to one exact goal. */
+  goalId?: string;
+  /** Explicit skill-graph identities the evidence was produced against. */
+  skillRefs?: { skillGraphId: string; skillId: string }[];
+}
+
 export interface MasteryUpdatedPayload {
   learnerId: string;
   subject: string;
@@ -228,6 +249,8 @@ export interface MasteryUpdatedPayload {
   previousScore: number;
   newScore: number;
   source: string;
+  /** Explicit goal/skill-graph linkage — see {@link GoalSkillLinks}. Absent when unknown. */
+  goalLinks?: GoalSkillLinks;
 }
 
 /**
@@ -565,6 +588,8 @@ export interface AssessmentEvidencePayload {
   instrumentVersion?: string | null;
   /** Whether the submission met the requirement-grade completeness contract. */
   requirementGrade: boolean;
+  /** Explicit goal/skill-graph linkage — see {@link GoalSkillLinks}. Absent when unknown. */
+  goalLinks?: GoalSkillLinks;
 }
 
 /** baseline.requirements_changed / baseline.readiness_changed payload. */
