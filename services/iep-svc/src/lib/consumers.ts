@@ -1,0 +1,36 @@
+/**
+ * Durable-consumer dedupe helper — `sped_event_consumers`.
+ *
+ * A consumer claims `(consumer, event_id)` BEFORE acting on an event, so a
+ * redelivered bus message or a retried internal-ingestion POST becomes a
+ * duplicate-key no-op rather than a repeated side effect (a second
+ * observation row, a second unlinked-evidence task, …). Used by
+ * `src/workers/consumers.ts` for inbound evidence events; available to any
+ * future durable consumer this service adds.
+ */
+import { spedEventConsumers, type Database } from "@aivo/db";
+
+/** Structural slice so both `Database` and a transaction handle qualify. */
+export interface ConsumerDbLike {
+  insert: (...args: never[]) => unknown;
+}
+
+/**
+ * Attempt to claim `eventId` for `consumer`. Returns `true` the first time
+ * (the caller should process the event); `false` on a duplicate (the caller
+ * must skip processing — the claim row already exists).
+ */
+export async function claimEvent(
+  db: ConsumerDbLike | Database,
+  consumer: string,
+  eventId: string,
+): Promise<boolean> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const dbAny = db as any;
+  const rows = await dbAny
+    .insert(spedEventConsumers)
+    .values({ consumer, eventId })
+    .onConflictDoNothing({ target: [spedEventConsumers.consumer, spedEventConsumers.eventId] })
+    .returning({ eventId: spedEventConsumers.eventId });
+  return rows.length > 0;
+}

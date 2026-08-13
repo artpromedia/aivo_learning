@@ -58,6 +58,7 @@ import { registerFeatureFlagRoutes } from "./routes/feature-flags.js";
 import { registerScimRoutes } from "./routes/scim.js";
 import { registerInternalRosterRoutes } from "./routes/internal-roster.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
+import { registerInternalIepCutoverRoutes } from "./routes/internal-iep-cutover.js";
 import { registerAccountLinkRoutes } from "./routes/account-links.js";
 import { registerOidcProviderRoutes } from "./routes/oidc-provider.js";
 import { registerAvatarRoutes } from "./routes/avatars.js";
@@ -441,6 +442,7 @@ export async function buildApp() {
   await registerScimRoutes(app);
   registerInternalRosterRoutes(app, db);
   registerInternalReportsRoutes(app, db);
+  registerInternalIepCutoverRoutes(app, db);
   await registerOidcProviderRoutes(app);
   await registerAvatarRoutes(app);
   registerGovernanceRoutes(app, db);

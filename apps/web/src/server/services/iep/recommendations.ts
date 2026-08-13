@@ -28,6 +28,7 @@ import { fourPointRule } from "../../brain/pedagogy";
 import { loadApprovalPolicy } from "./approvals";
 import { patchSchema, patchMateriality, patchAffects, validatePatchAgainstContent, type Patch } from "./patches";
 import type { IepVersionContent } from "./versions";
+import { assertLegacyIepWritesAllowed } from "./cutover";
 import { createTask, queueNotifications } from "./notify";
 import { startApplySaga } from "./saga";
 
@@ -364,6 +365,7 @@ export interface DecideRecommendationInput {
  * Approval never mutates the IEP inline — it starts the atomic apply saga.
  */
 export async function decideRecommendation(db: Db, actor: Actor, learnerId: string, input: DecideRecommendationInput) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/recommendations/:id/decision");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const [reco] = await db
     .select()

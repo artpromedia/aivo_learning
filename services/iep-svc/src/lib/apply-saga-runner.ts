@@ -1,0 +1,339 @@
+/**
+ * Shared apply-saga runner core — extracted from `routes/recommendations.ts`
+ * so the SAME chain-resolution/start/resume logic backs three call sites:
+ * the recommendation-decision route, the manual `/sagas/:id/resume` route,
+ * and the wave-3 saga RE-TRIGGER (`retriggerPlanSagas`) wired into the
+ * consent/signature/notice mutation paths.
+ *
+ * Re-trigger design (wave-3, item 2): rather than an event-consumer
+ * pipeline, re-evaluation runs INLINE, in the same request, right after the
+ * chain-blocking write commits (consent decided, signature captured, notice
+ * issued) — the simpler, consistent-with-wave-2 approach the task calls
+ * for. It is best-effort: callers swallow its errors (a stuck saga is
+ * still reachable via the existing manual resume route) so a re-trigger
+ * failure never fails the mutation that triggered it.
+ */
+import { and, desc, eq } from "drizzle-orm";
+import {
+  spedApplySagas,
+  spedConsents,
+  spedIepPlans,
+  spedIepVersions,
+  spedMeetings,
+  spedNotices,
+  spedPriorWrittenNotices,
+  spedRecommendationDecisions,
+  spedRecommendations,
+  spedSignatures,
+  spedTeamMemberships,
+  type Database,
+  type SpedApplySagaRow,
+  type SpedIepPlanRow,
+  type SpedRecommendationDecisionRow,
+  type SpedRecommendationRow,
+} from "@aivo/db";
+import { validateRecommendation } from "@aivo/iep-contracts/schema";
+import type { IepPatch, IepRecommendation, RecommendationMateriality } from "@aivo/iep-contracts";
+import { runApplySaga, type SagaRecord } from "../domain/apply-saga.js";
+import { buildApplySagaExecutors } from "./apply-saga-executors.js";
+import type { AmendmentDbLike } from "./amendment.js";
+import { computeRequiredChain, isChainComplete, type ChainSatisfactionContext } from "../domain/recommendations.js";
+
+/** Shape a `sped_recommendations` row into the contracts type the pure validator checks. */
+export function toContractRecommendation(row: SpedRecommendationRow): IepRecommendation {
+  return {
+    ...row,
+    origin: row.origin as IepRecommendation["origin"],
+    materiality: row.materiality as RecommendationMateriality,
+    reasonCodes: row.reasonCodes as IepRecommendation["reasonCodes"],
+    evidence: row.evidence as IepRecommendation["evidence"],
+    requiredChain: row.requiredChain as IepRecommendation["requiredChain"],
+    patches: row.patches as unknown[],
+    state: row.state as IepRecommendation["state"],
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  } as unknown as IepRecommendation;
+}
+
+/**
+ * Resolve the required-chain satisfaction context for one recommendation.
+ * `parentNotified` (minor-chain step) is satisfied ONLY by an ISSUED
+ * `sped_notices` row whose `linkedRecommendationId` equals this
+ * recommendation's id (wave-3 item 1c) — staff approval alone no longer
+ * satisfies it.
+ */
+export async function resolveChainContext(
+  db: Database,
+  recommendation: SpedRecommendationRow,
+  staffApproved: boolean,
+  resultingVersionId?: string | null,
+): Promise<ChainSatisfactionContext> {
+  const [heldMeeting] = await db
+    .select({ id: spedMeetings.id })
+    .from(spedMeetings)
+    .where(and(eq(spedMeetings.planId, recommendation.planId), eq(spedMeetings.meetingType, "amendment"), eq(spedMeetings.status, "held")))
+    .limit(1);
+
+  const pwnRows = await db.select().from(spedPriorWrittenNotices).where(eq(spedPriorWrittenNotices.linkedRecommendationId, recommendation.id));
+  let pwnIssued = false;
+  for (const pwn of pwnRows) {
+    const [notice] = await db.select({ deliveryState: spedNotices.deliveryState }).from(spedNotices).where(eq(spedNotices.id, pwn.noticeId));
+    if (notice && notice.deliveryState !== "draft") {
+      pwnIssued = true;
+      break;
+    }
+  }
+
+  const [consent] = await db
+    .select({ state: spedConsents.state })
+    .from(spedConsents)
+    .where(and(eq(spedConsents.planId, recommendation.planId), eq(spedConsents.kind, "amendment")))
+    .orderBy(desc(spedConsents.requestedAt))
+    .limit(1);
+
+  let signaturesComplete = false;
+  if (resultingVersionId) {
+    const [required, signatures] = await Promise.all([
+      db
+        .select({ personId: spedTeamMemberships.personId })
+        .from(spedTeamMemberships)
+        .where(and(eq(spedTeamMemberships.planId, recommendation.planId), eq(spedTeamMemberships.state, "active"), eq(spedTeamMemberships.signatureRequired, true))),
+      db.select({ signerPersonId: spedSignatures.signerPersonId }).from(spedSignatures).where(and(eq(spedSignatures.versionId, resultingVersionId), eq(spedSignatures.validity, "valid"))),
+    ]);
+    const signed = new Set(signatures.map((s) => s.signerPersonId));
+    signaturesComplete = required.every((r) => signed.has(r.personId));
+  }
+
+  // ANY issued notice bound to this recommendation satisfies parent
+  // notification — the minor chain does not require a typed PWN, just a
+  // notice the family actually received.
+  const linkedNotices = await db
+    .select({ deliveryState: spedNotices.deliveryState })
+    .from(spedNotices)
+    .where(eq(spedNotices.linkedRecommendationId, recommendation.id));
+  const parentNotified = linkedNotices.some((n) => n.deliveryState !== "draft");
+
+  return {
+    staffApproved,
+    meetingHeldOrWrittenAgreement: !!heldMeeting,
+    priorWrittenNoticeIssued: pwnIssued,
+    parentConsentGranted: consent?.state === "granted",
+    signaturesComplete,
+    parentNotified,
+  };
+}
+
+export async function withChain(db: Database, row: SpedRecommendationRow) {
+  const [latestDecision] = await db
+    .select()
+    .from(spedRecommendationDecisions)
+    .where(eq(spedRecommendationDecisions.recommendationId, row.id))
+    .orderBy(desc(spedRecommendationDecisions.decidedAt))
+    .limit(1);
+  const staffApproved = latestDecision ? latestDecision.outcome === "approved" || latestDecision.outcome === "modified" : false;
+  const ctx = await resolveChainContext(db, row, staffApproved, latestDecision?.resultingVersionId);
+  const requiredChain = computeRequiredChain(row.materiality as RecommendationMateriality, ctx);
+  return { ...row, requiredChain };
+}
+
+export async function loadSagaRecord(row: SpedApplySagaRow): Promise<SagaRecord> {
+  return {
+    id: row.id,
+    recommendationId: row.recommendationId,
+    decisionId: row.decisionId,
+    state: row.state as SagaRecord["state"],
+    journal: row.steps as SagaRecord["journal"],
+    resultingVersionId: row.resultingVersionId ?? undefined,
+  };
+}
+
+export async function saveSaga(db: Database | AmendmentDbLike, saga: SagaRecord): Promise<void> {
+  const now = new Date();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  await (db as any)
+    .update(spedApplySagas)
+    .set({
+      state: saga.state,
+      steps: saga.journal,
+      currentStep: saga.journal.at(-1)?.step,
+      resultingVersionId: saga.resultingVersionId,
+      ...(saga.state === "completed" ? { completedAt: now } : {}),
+      ...(saga.state === "failed" ? { failedAt: now } : {}),
+      ...(saga.state === "voided" ? { compensatedAt: now } : {}),
+      updatedAt: now,
+    })
+    .where(eq(spedApplySagas.id, saga.id));
+}
+
+/**
+ * Run (or resume) the apply saga for a decided recommendation. Returns null
+ * when the required chain is not yet complete — the saga simply does not
+ * start. `retriggerPlanSagas` below is what re-attempts this once an
+ * outstanding step (e.g. a later-granted parent consent) completes.
+ */
+export async function tryRunApplySaga(
+  db: Database,
+  recommendation: SpedRecommendationRow,
+  decision: SpedRecommendationDecisionRow,
+  plan: SpedIepPlanRow,
+  correlationId: string | undefined,
+): Promise<SpedApplySagaRow | null> {
+  const ctx = await resolveChainContext(db, recommendation, true, null);
+  // The saga's OWN `signature_wait` step is what collects re-signatures for
+  // material changes — no amendment version (and so no content to sign)
+  // exists until `create_amendment` runs, so gating the saga's START on
+  // `signaturesComplete` would be circular and the saga could never begin.
+  // Treat that one step as satisfied for the START gate; the saga enforces
+  // it for real before it ever activates the new version. The DISPLAYED
+  // chain (`withChain`, used by the GET routes) still reports the true
+  // value once a resultingVersionId exists.
+  const chain = computeRequiredChain(recommendation.materiality as RecommendationMateriality, { ...ctx, signaturesComplete: true });
+  if (!isChainComplete(chain)) return null;
+
+  const patchValidation = validateRecommendation(toContractRecommendation({ ...recommendation, patches: (decision.modifiedPatches ?? recommendation.patches) as unknown as SpedRecommendationRow["patches"] }));
+  if (patchValidation.length > 0) {
+    throw new Error(`cannot apply recommendation: ${patchValidation.join("; ")}`);
+  }
+  const effectivePatches = (decision.modifiedPatches ?? recommendation.patches) as unknown as IepPatch[];
+
+  const [sagaRow] = await db
+    .insert(spedApplySagas)
+    .values({
+      tenantId: recommendation.tenantId,
+      districtId: recommendation.districtId,
+      schoolId: recommendation.schoolId,
+      learnerId: recommendation.learnerId,
+      planId: plan.id,
+      recommendationId: recommendation.id,
+      decisionId: decision.id,
+      state: "running",
+      steps: [],
+      startedAt: new Date(),
+    })
+    .returning();
+
+  return db.transaction(async (tx) => {
+    const executors = buildApplySagaExecutors({
+      tx,
+      recommendation,
+      decision,
+      plan,
+      effectivePatches,
+      correlationId,
+      now: () => new Date(),
+    });
+    const saga = await loadSagaRecord(sagaRow!);
+    const result = await runApplySaga({ executors, saveJournal: (s) => saveSaga(tx, s), now: () => new Date().toISOString() }, saga);
+
+    if (result.state === "completed") {
+      await tx
+        .update(spedRecommendations)
+        .set({ state: "applied", updatedAt: new Date() })
+        .where(eq(spedRecommendations.id, recommendation.id));
+      await tx
+        .update(spedRecommendationDecisions)
+        .set({ applySagaId: result.id, resultingVersionId: result.resultingVersionId })
+        .where(eq(spedRecommendationDecisions.id, decision.id));
+    } else if (result.state === "waiting_signatures") {
+      await tx
+        .update(spedRecommendationDecisions)
+        .set({ applySagaId: result.id, resultingVersionId: result.resultingVersionId })
+        .where(eq(spedRecommendationDecisions.id, decision.id));
+    }
+    const [finalRow] = await tx.select().from(spedApplySagas).where(eq(spedApplySagas.id, result.id));
+    return finalRow!;
+  });
+}
+
+/**
+ * Resume a `waiting_signatures` saga from its journaled step. Returns null
+ * when the saga's recommendation/decision/plan rows cannot be found (the
+ * caller decides how to surface that — 404 for the direct HTTP route,
+ * silently skipped for the best-effort re-trigger).
+ */
+export async function resumeApplySaga(
+  db: Database,
+  sagaRow: SpedApplySagaRow,
+  correlationId: string | undefined,
+): Promise<SpedApplySagaRow | null> {
+  const [recommendation] = await db.select().from(spedRecommendations).where(eq(spedRecommendations.id, sagaRow.recommendationId));
+  const [decision] = await db.select().from(spedRecommendationDecisions).where(eq(spedRecommendationDecisions.id, sagaRow.decisionId));
+  const [plan] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.id, sagaRow.planId));
+  if (!recommendation || !decision || !plan) return null;
+
+  const effectivePatches = (decision.modifiedPatches ?? recommendation.patches) as unknown as IepPatch[];
+  return db.transaction(async (tx) => {
+    const executors = buildApplySagaExecutors({ tx, recommendation, decision, plan, effectivePatches, correlationId, now: () => new Date() });
+    const saga = await loadSagaRecord(sagaRow);
+    const next = await runApplySaga({ executors, saveJournal: (s) => saveSaga(tx, s), now: () => new Date().toISOString() }, saga);
+    if (next.state === "completed") {
+      await tx.update(spedRecommendations).set({ state: "applied", updatedAt: new Date() }).where(eq(spedRecommendations.id, recommendation.id));
+      await tx.update(spedRecommendationDecisions).set({ resultingVersionId: next.resultingVersionId }).where(eq(spedRecommendationDecisions.id, decision.id));
+    }
+    const [row] = await tx.select().from(spedApplySagas).where(eq(spedApplySagas.id, next.id));
+    return row!;
+  });
+}
+
+export interface RetriggerResult {
+  /** Saga ids that reached `completed` after being resumed from `waiting_signatures`. */
+  resumed: string[];
+  /** Saga ids newly started for a `decided`-but-not-yet-applied recommendation. */
+  started: string[];
+}
+
+/**
+ * Re-evaluate every open recommendation on `planId` and resume/start
+ * whatever the newly-completed chain step now unblocks:
+ *   1. sagas parked in `waiting_signatures` for this plan resume from their
+ *      journaled step (a captured signature may have just completed the
+ *      required set);
+ *   2. `decided` (approved/modified, not yet applied) recommendations with
+ *      no saga started yet re-run `tryRunApplySaga` (a granted consent or an
+ *      issued notice may have just completed their required chain).
+ * Best-effort: a failure on one recommendation/saga never blocks the
+ * others, and callers treat the whole call as best-effort (see module doc).
+ */
+export async function retriggerPlanSagas(db: Database, planId: string, correlationId?: string): Promise<RetriggerResult> {
+  const result: RetriggerResult = { resumed: [], started: [] };
+  const [plan] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.id, planId));
+  if (!plan) return result;
+
+  const waitingSagas = await db
+    .select()
+    .from(spedApplySagas)
+    .where(and(eq(spedApplySagas.planId, planId), eq(spedApplySagas.state, "waiting_signatures")));
+  for (const sagaRow of waitingSagas) {
+    try {
+      const resumed = await resumeApplySaga(db, sagaRow, correlationId);
+      if (resumed?.state === "completed") result.resumed.push(resumed.id);
+    } catch {
+      // Leave it for the manual /sagas/:id/resume route — never throw out of
+      // a best-effort re-trigger.
+    }
+  }
+
+  const decidedRecs = await db
+    .select()
+    .from(spedRecommendations)
+    .where(and(eq(spedRecommendations.planId, planId), eq(spedRecommendations.state, "decided")));
+  for (const rec of decidedRecs) {
+    const [latestDecision] = await db
+      .select()
+      .from(spedRecommendationDecisions)
+      .where(eq(spedRecommendationDecisions.recommendationId, rec.id))
+      .orderBy(desc(spedRecommendationDecisions.decidedAt))
+      .limit(1);
+    if (!latestDecision) continue;
+    if (latestDecision.outcome !== "approved" && latestDecision.outcome !== "modified") continue;
+    if (latestDecision.applySagaId) continue; // already has (or had) a saga run
+    try {
+      const saga = await tryRunApplySaga(db, rec, latestDecision, plan, correlationId);
+      if (saga) result.started.push(saga.id);
+    } catch {
+      // Same best-effort contract as above.
+    }
+  }
+
+  return result;
+}

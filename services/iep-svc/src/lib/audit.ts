@@ -1,0 +1,187 @@
+/**
+ * iep-svc audit helper.
+ *
+ * Wraps `appendAudit` (@aivo/db) so every canonical-record write and every
+ * child-level (learner-scoped) read lands in the hash-chained `audit_events`
+ * table with a consistent shape — the IEP legal record is FERPA/IDEA
+ * protected and every touch must be traceable to a row here. Mirrors
+ * assessment-svc's `lib/audit.ts` enumerated event-type union pattern.
+ *
+ * Audit-write failures must NEVER break the request: they log a warn-level
+ * breadcrumb and return.
+ */
+import type { FastifyRequest } from "fastify";
+import { auditEvents, appendAudit } from "@aivo/db";
+
+export type IepAuditEventType =
+  // Plan lifecycle
+  | "IEP_PLAN_CREATED"
+  | "IEP_PLAN_READ"
+  | "IEP_LIFECYCLE_TRANSITIONED"
+  // Versions
+  | "IEP_VERSION_CREATED"
+  | "IEP_VERSION_READ"
+  | "IEP_VERSION_ACTIVATED"
+  | "IEP_VERSION_ACTIVATION_BLOCKED"
+  | "IEP_VERSION_SUPERSEDED"
+  // Goals / objectives / measurement plans
+  | "IEP_GOAL_CREATED"
+  | "IEP_GOAL_UPDATED"
+  | "IEP_OBJECTIVE_CREATED"
+  | "IEP_OBJECTIVE_UPDATED"
+  | "IEP_MEASUREMENT_PLAN_CREATED"
+  | "IEP_MEASUREMENT_PLAN_SUPERSEDED"
+  // Observations
+  | "IEP_OBSERVATION_RECORDED"
+  | "IEP_OBSERVATION_UNLINKED"
+  | "IEP_OBSERVATION_EXCLUDED"
+  | "IEP_OBSERVATION_CORRECTED"
+  // Progress
+  | "IEP_GOAL_PROGRESS_COMPUTED"
+  | "IEP_PROGRESS_REPORT_CREATED"
+  | "IEP_PROGRESS_REPORT_RELEASED"
+  // Access / drilldown
+  | "IEP_DRILLDOWN_READ"
+  | "IEP_ACCESS_DENIED"
+  // Internal event ingestion
+  | "IEP_INTERNAL_EVENT_INGESTED"
+  | "IEP_UNLINKED_EVIDENCE_TASK_CREATED"
+  // Wave 2 — Meetings
+  | "IEP_MEETING_CREATED"
+  | "IEP_MEETING_UPDATED"
+  | "IEP_MEETING_PARTICIPANT_ADDED"
+  | "IEP_MEETING_PARTICIPANT_UPDATED"
+  | "IEP_EXCUSAL_REQUESTED"
+  | "IEP_EXCUSAL_DECIDED"
+  | "IEP_PARENT_PARTICIPATION_ATTEMPT_RECORDED"
+  | "IEP_MEETING_DECISION_RECORDED"
+  | "IEP_MEETING_READINESS_READ"
+  // Wave 2 — Notices / PWN
+  | "IEP_NOTICE_CREATED"
+  | "IEP_NOTICE_ISSUED"
+  | "IEP_NOTICE_ISSUANCE_BLOCKED"
+  | "IEP_NOTICE_DELIVERED"
+  | "IEP_PWN_CREATED"
+  | "IEP_PWN_UPDATED"
+  | "IEP_PWN_NARRATIVE_DRAFTED"
+  | "IEP_PWN_NARRATIVE_BLOCKED"
+  | "IEP_PWN_COUNTERSIGNED"
+  // Wave 2 — Consent
+  | "IEP_CONSENT_REQUESTED"
+  | "IEP_CONSENT_DECIDED"
+  | "IEP_CONSENT_REVOKED"
+  // Wave 2 — Signatures
+  | "IEP_SIGNATURE_CREATED"
+  | "IEP_SIGNATURE_REJECTED"
+  | "IEP_SIGNATURES_VOIDED"
+  // Wave 2 — Recommendations / decisions / apply saga
+  | "IEP_RECOMMENDATION_CREATED"
+  | "IEP_RECOMMENDATION_DECIDED"
+  | "IEP_APPLY_SAGA_STARTED"
+  | "IEP_APPLY_SAGA_STEP_COMPLETED"
+  | "IEP_APPLY_SAGA_COMPLETED"
+  | "IEP_APPLY_SAGA_COMPENSATED"
+  | "IEP_APPLY_SAGA_RESUMED"
+  // Wave 2 — Agent sessions
+  | "IEP_AGENT_SESSION_CREATED"
+  | "IEP_AGENT_TURN_COMPLETED"
+  | "IEP_AGENT_REFUSAL_RECORDED"
+  // Wave 2 — Read models
+  | "IEP_READ_MODEL_ACCESSED"
+  // Wave 2 — Migration runs
+  | "IEP_MIGRATION_RUN_CREATED"
+  | "IEP_MIGRATION_RUN_READ"
+  | "IEP_MIGRATION_RUN_DRY_RUN_RECORDED"
+  | "IEP_MIGRATION_CONFLICT_RESOLVED"
+  | "IEP_MIGRATION_RUN_APPLIED"
+  | "IEP_MIGRATION_RUN_ROLLED_BACK"
+  // Wave 3 — Rights transfer
+  | "IEP_RIGHTS_TRANSFER_RECORDED"
+  // Wave 3 — Unlinked-evidence link assignment
+  | "IEP_OBSERVATION_GOAL_ASSIGNED"
+  // Wave 3 — Compliance packs (legal-review gate)
+  | "IEP_COMPLIANCE_PACK_SEEDED"
+  | "IEP_COMPLIANCE_PACK_READ"
+  | "IEP_COMPLIANCE_PACK_APPROVED"
+  | "IEP_COMPLIANCE_PACK_APPROVAL_DENIED"
+  | "IEP_COMPLIANCE_RESULTS_PERSISTED"
+  // Wave 3 — Saga re-trigger
+  | "IEP_APPLY_SAGA_RETRIGGERED"
+  // Wave 3 — Exports
+  | "IEP_EXPORT_PLAN_JSON"
+  | "IEP_EXPORT_TRANSFER_PACKET"
+  | "IEP_EXPORT_PARENT_PACKAGE"
+  | "IEP_EXPORT_SERVICE_DELIVERY_CSV"
+  | "IEP_EXPORT_GOAL_PROGRESS_CSV"
+  // Wave 1 completion — team membership (sped_team_memberships)
+  | "IEP_TEAM_MEMBERSHIP_CREATED"
+  | "IEP_TEAM_MEMBERSHIP_REVOKED"
+  // Wave 1 completion — draft-version content sections (mirrors goals.ts)
+  | "IEP_PRESENT_LEVEL_CREATED"
+  | "IEP_PRESENT_LEVEL_UPDATED"
+  | "IEP_PLACEMENT_CREATED"
+  | "IEP_PLACEMENT_UPDATED"
+  | "IEP_ASSESSMENT_PARTICIPATION_CREATED"
+  | "IEP_ASSESSMENT_PARTICIPATION_UPDATED"
+  | "IEP_SPECIAL_FACTORS_CREATED"
+  | "IEP_SPECIAL_FACTORS_UPDATED"
+  // Wave 1 completion — first service prescription on a draft version
+  | "IEP_SERVICE_PRESCRIPTION_CREATED"
+  // Wave 1 completion — service delivery / session logging
+  | "IEP_SERVICE_DELIVERY_LOGGED"
+  // IDEA-event routes + timeline read model
+  | "IEP_IDEA_EVENT_RECORDED"
+  | "IEP_IDEA_EVENTS_READ"
+  | "IEP_TIMELINE_READ"
+  // Screen read models (evidence-readiness, school queues, caseload actions,
+  // district recommendation pipeline)
+  | "IEP_EVIDENCE_READINESS_READ"
+  | "IEP_SCHOOL_QUEUES_READ"
+  | "IEP_CASELOAD_ACTIONS_READ"
+  | "IEP_RECOMMENDATION_PIPELINE_READ";
+
+export interface EmitIepAuditInput {
+  db: unknown;
+  request: FastifyRequest;
+  eventType: IepAuditEventType;
+  tenantId: string | null;
+  learnerId?: string | null;
+  resourceId?: string | null;
+  resourceType?: string;
+  details?: Record<string, unknown>;
+}
+
+export async function emitIepAudit(input: EmitIepAuditInput): Promise<void> {
+  // Routes set `request.auth` from the verified JWT (see routes/schemas.ts
+  // `authenticate` preHandler).
+  const auth = (input.request as unknown as { auth?: { sub?: string; role?: string } }).auth ?? {};
+  try {
+    await appendAudit(input.db, "audit_events", auditEvents, {
+      tenantId: input.tenantId || null,
+      userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
+      onBehalfOfId: null,
+      eventType: input.eventType,
+      resourceType: input.resourceType ?? "iep",
+      resourceId: input.resourceId ?? null,
+      details: {
+        learnerId: input.learnerId ?? null,
+        callerRole: auth.role ?? null,
+        ...input.details,
+      },
+      ipAddress:
+        (input.request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
+        input.request.ip ||
+        null,
+      userAgent: input.request.headers["user-agent"] ?? null,
+    });
+  } catch (err) {
+    input.request.log.warn(
+      {
+        eventType: input.eventType,
+        learnerId: input.learnerId,
+        err: (err as Error).message,
+      },
+      "iep-svc audit append failed",
+    );
+  }
+}

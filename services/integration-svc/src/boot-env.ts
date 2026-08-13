@@ -27,6 +27,14 @@ export const INTEGRATION_ENV_RULES: EnvRule[] = [
   { name: "IDENTITY_SVC_URL", kind: "url", requiredIn: "production" },
   { name: "TENANT_SVC_URL", kind: "url", requiredIn: "production" },
 
+  // Ed-Fi SEDM 6.1 export adapter's canonical source (docs/iep-platform/
+  // INTEROPERABILITY_PLAN.md). Shape-validated when present; NOT universally
+  // required because the adapter is feature-gated OFF by default per tenant
+  // (edfiSedm61) — the export route itself fails closed with a clear 409
+  // when the flag is on but this is unset, rather than requiring it for
+  // every deployment regardless of whether the feature is used.
+  { name: "IEP_SVC_URL", kind: "url", requiredIn: "optional" },
+
   // Public application URL (OAuth callbacks + LTI launch targets derive from
   // it) — must be a real https:// origin in production.
   { name: "APP_URL", kind: "https_url", requiredIn: "production" },

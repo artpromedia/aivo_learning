@@ -1,0 +1,276 @@
+/**
+ * Visual vocabulary for the canonical IEP screens — design_handoff_iep_agent
+ * `03-agent-spec.md` "Provenance labels" + `04-components.md` "Token
+ * mapping". Every entry is glyph + text + color; color never carries a
+ * state alone (06-accessibility-localization.md "No color-only states").
+ * Hexes are copied verbatim from the handoff's audited-at-AA token table —
+ * this is the EXISTING AIVO palette, nothing new.
+ */
+import type { ProvenanceLabel } from "@aivo/iep-contracts";
+
+export interface StateVisual {
+  glyph: string;
+  label: string;
+  text: string;
+  bg: string;
+  dashed?: boolean;
+}
+
+export const PROVENANCE_META: Record<ProvenanceLabel, StateVisual> = {
+  verified: { glyph: "✓", label: "Verified record", text: "#047857", bg: "#ECFDF5" },
+  team: { glyph: "◆", label: "Team-entered", text: "#075985", bg: "#E0F2FE" },
+  family: { glyph: "◆", label: "Family-entered", text: "#BE185D", bg: "#FDF2F8" },
+  learner: { glyph: "◆", label: "Learner-entered", text: "#C2410C", bg: "#FFF7ED" },
+  ai_summary: { glyph: "✦", label: "AI summary", text: "#7C3AED", bg: "#F3EEFE", dashed: true },
+  ai_proposal: { glyph: "✦", label: "AI proposal", text: "#7C3AED", bg: "#F3EEFE" },
+};
+
+export const UNCITED_WARNING: StateVisual = { glyph: "◌", label: "uncited — verify", text: "#B45309", bg: "#FEF7E6" };
+export const MISSING_META: StateVisual = { glyph: "◌", label: "Missing", text: "#B45309", bg: "#FEF7E6" };
+export const CONFLICTING_META: StateVisual = { glyph: "⚡", label: "Conflicting", text: "#B91C1C", bg: "#FEECEB" };
+export const STALE_META: StateVisual = { glyph: "◷", label: "Stale", text: "#64748B", bg: "#F1F5F9" };
+
+/** Version-banner chrome — CURRENT ACTIVE never renders on a draft, a historical version always names its successor. */
+export const VERSION_BANNER_META: Record<string, StateVisual> = {
+  active: { glyph: "●", label: "CURRENT ACTIVE", text: "#7C3AED", bg: "#F3EEFE" },
+  draft: { glyph: "◑", label: "DRAFT AMENDMENT", text: "#B45309", bg: "#FEF7E6" },
+  historical: { glyph: "▣", label: "HISTORICAL", text: "#475569", bg: "#F1F5F9" },
+  superseded: { glyph: "▣", label: "SUPERSEDED", text: "#475569", bg: "#F1F5F9" },
+  voided: { glyph: "▣", label: "VOIDED", text: "#475569", bg: "#F1F5F9" },
+};
+
+/**
+ * ADR 0010 canonical 15-state lifecycle vocabulary
+ * (`@aivo/iep-contracts` `IEP_LIFECYCLE_STATES`) for `LifecycleStateChip` —
+ * glyph + text + color, always all three. This is the repo's ONE lifecycle
+ * vocabulary; a state string not in this map is never coerced into one that
+ * is — `LifecycleStateChip` falls back to a neutral chip that renders the
+ * raw state verbatim.
+ */
+export const LIFECYCLE_STATE_META: Record<string, StateVisual> = {
+  evidence_collecting: { glyph: "◔", label: "Evidence collecting", text: "#B45309", bg: "#FEF7E6" },
+  ready_for_generation: { glyph: "◔", label: "Ready for generation", text: "#075985", bg: "#E0F2FE" },
+  generating: { glyph: "◐", label: "Generating", text: "#3730A3", bg: "#E0E7FF" },
+  generation_failed: { glyph: "⚠", label: "Generation failed", text: "#B91C1C", bg: "#FEECEB" },
+  draft: { glyph: "◑", label: "Draft", text: "#B45309", bg: "#FEF7E6" },
+  team_review: { glyph: "◕", label: "Team review", text: "#3730A3", bg: "#E0E7FF" },
+  changes_requested: { glyph: "✎", label: "Changes requested", text: "#B45309", bg: "#FEF7E6" },
+  approval_pending: { glyph: "◕", label: "Approval pending", text: "#3730A3", bg: "#E0E7FF" },
+  signature_pending: { glyph: "✍", label: "Signature pending", text: "#075985", bg: "#E0F2FE" },
+  approved: { glyph: "✓✓", label: "Approved", text: "#047857", bg: "#ECFDF5" },
+  active: { glyph: "●", label: "Active", text: "#7C3AED", bg: "#F3EEFE" },
+  amendment_proposed: { glyph: "✎", label: "Amendment proposed", text: "#075985", bg: "#E0F2FE" },
+  amendment_review: { glyph: "◕", label: "Amendment review", text: "#3730A3", bg: "#E0E7FF" },
+  superseded: { glyph: "▣", label: "Superseded", text: "#475569", bg: "#F1F5F9" },
+  archived: { glyph: "▣", label: "Archived", text: "#475569", bg: "#F1F5F9" },
+};
+
+/** Worded goal-progress statuses (@aivo/iep-contracts GoalProgressStatus) — never a bare number. */
+export const GOAL_PROGRESS_META: Record<string, StateVisual> = {
+  insufficient_data: { glyph: "◌", label: "Insufficient data", text: "#B45309", bg: "#FEF7E6" },
+  on_track: { glyph: "✓", label: "On track", text: "#047857", bg: "#ECFDF5" },
+  accelerating: { glyph: "✓", label: "Accelerating", text: "#047857", bg: "#ECFDF5" },
+  monitor: { glyph: "◑", label: "Monitor", text: "#B45309", bg: "#FEF7E6" },
+  below_expected: { glyph: "⚠", label: "Below expected", text: "#B91C1C", bg: "#FEECEB" },
+  regressing: { glyph: "⚠", label: "Regressing", text: "#B91C1C", bg: "#FEECEB" },
+  mastered: { glyph: "✓", label: "Mastered", text: "#047857", bg: "#ECFDF5" },
+  maintaining: { glyph: "✓", label: "Maintaining", text: "#047857", bg: "#ECFDF5" },
+  access_barrier: { glyph: "⚠", label: "Access barrier", text: "#B91C1C", bg: "#FEECEB" },
+  measurement_plan_invalid: { glyph: "◌", label: "Measurement plan invalid", text: "#B45309", bg: "#FEF7E6" },
+};
+
+/** Agent turn states (03-agent-spec.md "Action & state matrix"). */
+export const AGENT_STATE_META: Record<string, StateVisual> = {
+  preparing: { glyph: "◔", label: "Preparing", text: "#475569", bg: "#F1F5F9" },
+  retrieving_evidence: { glyph: "◔", label: "Retrieving evidence", text: "#475569", bg: "#F1F5F9" },
+  done: { glyph: "✓", label: "Done", text: "#047857", bg: "#ECFDF5" },
+  insufficient_evidence: { glyph: "◌", label: "Insufficient evidence", text: "#B45309", bg: "#FEF7E6" },
+  conflicting_evidence: { glyph: "⚡", label: "Conflicting evidence", text: "#B91C1C", bg: "#FEECEB" },
+  tool_unavailable: { glyph: "◷", label: "Tool unavailable", text: "#B45309", bg: "#FEF7E6" },
+  model_unavailable: { glyph: "▤", label: "Model unavailable — deterministic mode", text: "#475569", bg: "#F1F5F9" },
+  deterministic_fallback: { glyph: "▤", label: "Deterministic fallback", text: "#475569", bg: "#F1F5F9" },
+  policy_refusal: { glyph: "⛔", label: "Policy refusal", text: "#B91C1C", bg: "#FEECEB" },
+  access_denied: { glyph: "🔒", label: "Access denied", text: "#B91C1C", bg: "#FEECEB" },
+  stale_base_version: { glyph: "◷", label: "Stale base version", text: "#B45309", bg: "#FEF7E6" },
+  recommendation_submitted: { glyph: "✓", label: "Recommendation submitted", text: "#047857", bg: "#ECFDF5" },
+  human_review_required: { glyph: "◑", label: "Human review required", text: "#075985", bg: "#E0F2FE" },
+};
+
+/** Consent states (@aivo/iep-contracts ConsentState). */
+export const CONSENT_STATE_META: Record<string, StateVisual> = {
+  pending: { glyph: "◑", label: "Pending", text: "#B45309", bg: "#FEF7E6" },
+  granted: { glyph: "✓", label: "Granted", text: "#047857", bg: "#ECFDF5" },
+  declined: { glyph: "✕", label: "Declined", text: "#475569", bg: "#F1F5F9" },
+  revoked: { glyph: "↺", label: "Revoked", text: "#B91C1C", bg: "#FEECEB" },
+  expired: { glyph: "◷", label: "Expired", text: "#64748B", bg: "#F1F5F9" },
+};
+
+/** Notice delivery states (@aivo/iep-contracts DeliveryState). */
+export const DELIVERY_STATE_META: Record<string, StateVisual> = {
+  draft: { glyph: "◑", label: "Draft", text: "#475569", bg: "#F1F5F9" },
+  issued: { glyph: "◑", label: "Issued", text: "#075985", bg: "#E0F2FE" },
+  delivered: { glyph: "✓", label: "Delivered", text: "#047857", bg: "#ECFDF5" },
+  viewed: { glyph: "✓", label: "Viewed", text: "#047857", bg: "#ECFDF5" },
+  acknowledged: { glyph: "✓", label: "Acknowledged", text: "#047857", bg: "#ECFDF5" },
+  delivery_failed: { glyph: "⚠", label: "Delivery failed", text: "#B91C1C", bg: "#FEECEB" },
+};
+
+/** Human-readable mode labels for the agent mode selector (staff modes only). */
+export const AGENT_MODE_LABELS: Record<string, string> = {
+  learner_summary: "Summarize learner",
+  progress_review: "Review progress",
+  missing_evidence_review: "Find missing evidence",
+  iep_section_drafting: "Build IEP",
+  goal_drafting: "Draft a goal",
+  meeting_preparation: "Prepare meeting",
+  parent_explanation: "Explain to family",
+  progress_report_drafting: "Draft progress report",
+  recommendation_review: "Review recommendation",
+  amendment_drafting: "Draft amendment",
+  pwn_drafting: "Draft PWN",
+  compliance_check: "Review compliance",
+  provider_implementation_summary: "Provider implementation summary",
+  transition_planning: "Transition planning",
+  migration_review: "Migration review",
+};
+
+export const REFUSAL_DECIDING_BODY_FALLBACK = "the IEP team at a properly convened meeting";
+
+/** TEAM_ROLES (@aivo/iep-contracts) — human labels for required-role readiness and participant/excusal UI. */
+export const TEAM_ROLE_LABELS: Record<string, string> = {
+  parent_guardian: "Parent / guardian",
+  eligible_student: "Eligible student",
+  general_education_teacher: "General education teacher",
+  special_education_teacher: "Special education teacher",
+  lea_representative: "LEA representative",
+  evaluation_interpreter: "Evaluation results interpreter",
+  related_service_provider: "Related service provider",
+  case_manager: "Case manager",
+  school_psychologist: "School psychologist",
+  invited_specialist: "Invited specialist",
+  transition_agency_representative: "Transition agency representative",
+  part_c_representative: "Part C representative",
+};
+
+/** MEETING_TYPES (@aivo/iep-contracts). */
+export const MEETING_TYPE_LABELS: Record<string, string> = {
+  initial_iep: "Initial IEP",
+  annual_review: "Annual review",
+  reevaluation: "Reevaluation",
+  amendment: "Amendment",
+  eligibility: "Eligibility",
+  transition: "Transition",
+  manifestation_determination: "Manifestation determination",
+  parent_requested: "Parent-requested",
+  team_requested: "Team-requested",
+};
+
+/** ATTENDANCE_STATUSES (@aivo/iep-contracts). */
+export const ATTENDANCE_META: Record<string, StateVisual> = {
+  invited: { glyph: "◌", label: "Invited", text: "#64748B", bg: "#F1F5F9" },
+  confirmed: { glyph: "◑", label: "Confirmed", text: "#075985", bg: "#E0F2FE" },
+  declined: { glyph: "✕", label: "Declined", text: "#B91C1C", bg: "#FEECEB" },
+  attended: { glyph: "✓", label: "Attended", text: "#047857", bg: "#ECFDF5" },
+  absent: { glyph: "⚠", label: "Absent", text: "#B91C1C", bg: "#FEECEB" },
+  excused: { glyph: "✓", label: "Excused", text: "#047857", bg: "#ECFDF5" },
+};
+
+/** Excusal state machine (`requested -> parent_agreed | denied | withdrawn`). */
+export const EXCUSAL_STATE_META: Record<string, StateVisual> = {
+  requested: { glyph: "◑", label: "Excusal requested", text: "#B45309", bg: "#FEF7E6" },
+  parent_agreed: { glyph: "✓", label: "Parent agreed (written)", text: "#047857", bg: "#ECFDF5" },
+  denied: { glyph: "✕", label: "Excusal denied", text: "#B91C1C", bg: "#FEECEB" },
+  withdrawn: { glyph: "↺", label: "Excusal withdrawn", text: "#64748B", bg: "#F1F5F9" },
+};
+
+/** NOTICE_TYPES (@aivo/iep-contracts). */
+export const NOTICE_TYPE_LABELS: Record<string, string> = {
+  meeting_notice: "Meeting notice",
+  prior_written_notice: "Prior Written Notice (PWN)",
+  procedural_safeguards: "Procedural safeguards",
+  age_of_majority: "Age-of-majority notice",
+  progress_report_delivery: "Progress report delivery",
+  records_delivery: "Records delivery",
+};
+
+/** Recommendation required-chain step labels (`services/iep-svc/src/domain/recommendations.ts`). */
+export const CHAIN_STEP_LABELS: Record<string, string> = {
+  staff_approval: "Staff approval",
+  amendment_meeting_or_written_agreement: "Amendment meeting or written team agreement",
+  prior_written_notice: "Prior Written Notice issued",
+  parent_consent: "Parent consent",
+  authorized_signature: "Authorized signature on the resulting version",
+  parent_notification: "Parent notification",
+};
+
+/** IEP_PATCH_KINDS (@aivo/iep-contracts) — human labels for the Recommendation Review diff. */
+export const PATCH_KIND_LABELS: Record<string, string> = {
+  update_goal_target: "Update goal target",
+  update_goal_statement: "Update goal statement",
+  add_goal: "Add goal",
+  retire_goal: "Retire goal",
+  update_measurement_plan: "Update measurement plan",
+  update_present_level: "Update present level",
+  add_accommodation: "Add accommodation",
+  remove_accommodation: "Remove accommodation",
+  update_accommodation: "Update accommodation",
+  add_modification: "Add modification",
+  remove_modification: "Remove modification",
+  add_supplementary_aid: "Add supplementary aid",
+  remove_supplementary_aid: "Remove supplementary aid",
+  add_assistive_technology: "Add assistive technology",
+  remove_assistive_technology: "Remove assistive technology",
+  update_service_prescription: "Update service prescription",
+  add_service_prescription: "Add service prescription",
+  end_service_prescription: "End service prescription",
+  update_assessment_participation: "Update assessment participation",
+  update_transition_plan: "Update transition plan",
+  update_behavior_support: "Update behavior support",
+  update_esy_decision: "Update extended school year decision",
+  update_transportation: "Update transportation",
+};
+
+/** METRIC_TYPES (@aivo/iep-contracts) — human labels for the measurement-plan builder. */
+export const METRIC_TYPE_LABELS: Record<string, string> = {
+  percent_correct: "Percent correct",
+  trials_correct: "Trials correct",
+  frequency: "Frequency (count)",
+  duration: "Duration",
+  latency: "Latency",
+  rate: "Rate",
+  rubric_level: "Rubric level",
+  cbm_score: "CBM score",
+  words_correct_per_minute: "Words correct per minute",
+  prompt_level: "Prompt level",
+  independence_level: "Independence level",
+  task_analysis_steps: "Task-analysis steps",
+  interval_recording: "Interval recording",
+  goal_attainment_scaling: "Goal attainment scaling",
+  ordinal_rubric: "Ordinal rubric",
+};
+
+/** Measurement-plan validation issue codes (`validateMeasurementPlan`, @aivo/iep-contracts/schema) — human text + the field id each links to in the error summary. */
+export const MEASUREMENT_PLAN_ISSUE_TEXT: Record<string, { message: string; fieldId: string }> = {
+  "plan:unit-empty": { message: "Native unit is required.", fieldId: "mp-unit" },
+  "plan:unit-not-percent": { message: "Percent-correct metrics must use \"%\" as the unit.", fieldId: "mp-unit" },
+  "plan:minimum-observations": { message: "Minimum observations must be at least 1.", fieldId: "mp-min-observations" },
+  "plan:baseline-after-target": { message: "Baseline date is after the target date.", fieldId: "mp-baseline-asof" },
+  "plan:channels-empty": { message: "At least one channel (independent or supported) is required.", fieldId: "mp-channels" },
+  "plan:decision-rule-kind-empty": { message: "A decision-rule kind is required — this goal is not measurable without one.", fieldId: "mp-decision-rule-kind" },
+};
+
+/** `pwn-missing:*` codes (`services/iep-svc/src/domain/compliance/pwn.ts`) — human text + the field id each links to. */
+export const PWN_ISSUE_TEXT: Record<string, { message: string; fieldId: string }> = {
+  "pwn-missing:action.description": { message: "Action description is required.", fieldId: "pwn-action-description" },
+  "pwn-missing:explanation": { message: "Explanation is required.", fieldId: "pwn-explanation" },
+  "pwn-missing:evidenceReliedUpon": { message: "At least one piece of evidence relied upon is required.", fieldId: "pwn-evidence" },
+  "pwn-missing:proceduralSafeguardsStatement": { message: "Procedural safeguards statement is required.", fieldId: "pwn-safeguards" },
+  "pwn-missing:assistanceResources": { message: "At least one assistance resource is required.", fieldId: "pwn-resources" },
+  "pwn-missing:optionsConsidered": { message: "Every option considered needs both the option and its rejection reason.", fieldId: "pwn-options" },
+  "pwn-missing:issuingAgency": { message: "Issuing agency is required.", fieldId: "pwn-agency" },
+  "pwn-missing:language": { message: "Language is required.", fieldId: "pwn-language" },
+  "pwn-missing:authorId": { message: "PWN has no recorded author.", fieldId: "pwn-narrative" },
+  "pwn-missing:reviewerId": { message: "Reviewer countersign is required before issuance.", fieldId: "pwn-countersign" },
+  "pwn-missing:reviewerCountersignedAt": { message: "Reviewer countersign is required before issuance.", fieldId: "pwn-countersign" },
+  "pwn-missing:pwn_record": { message: "No PWN record exists for this notice yet.", fieldId: "pwn-action-description" },
+};

@@ -19,6 +19,7 @@ import { advanceWorkflow } from "./approvals";
 import { patchSchema, validatePatchAgainstContent, applyPatchToContent, type Patch } from "./patches";
 import { createVersion, getVersion, projectVersionToLiveTables, type IepVersionContent } from "./versions";
 import { createTask, completeTasks } from "./notify";
+import { assertLegacyIepWritesAllowed } from "./cutover";
 
 export const IEP_SECTION_KEYS = [
   "overview", "readiness", "evidence", "plaafp", "goals", "accommodations",
@@ -60,6 +61,7 @@ export interface AddCommentInput {
  * BLOCKING until resolved.
  */
 export async function addComment(db: Db, actor: Actor, learnerId: string, input: AddCommentInput) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const body = input.body?.trim();
   if (!body) throw new Error("comment_body_required");
@@ -151,6 +153,7 @@ export async function addComment(db: Db, actor: Actor, learnerId: string, input:
  * authority; the suggester cannot accept their own edit.
  */
 export async function acceptSuggestedEdit(db: Db, actor: Actor, learnerId: string, commentId: string) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const [comment] = await db
     .select()
@@ -207,6 +210,7 @@ export async function acceptSuggestedEdit(db: Db, actor: Actor, learnerId: strin
 
 /** Reject a suggested edit (review authority; audited; comment preserved). */
 export async function rejectSuggestedEdit(db: Db, actor: Actor, learnerId: string, commentId: string, reason?: string) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const [comment] = await db
     .select()
@@ -238,6 +242,7 @@ export async function rejectSuggestedEdit(db: Db, actor: Actor, learnerId: strin
  * withdraw their own.
  */
 export async function resolveComment(db: Db, actor: Actor, learnerId: string, commentId: string, note?: string) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const [comment] = await db
     .select()
@@ -282,6 +287,7 @@ export async function resolveComment(db: Db, actor: Actor, learnerId: string, co
 
 /** Mark a section reviewed for a version (idempotent per reviewer+section). */
 export async function markSectionReviewed(db: Db, actor: Actor, learnerId: string, versionId: string, sectionKey: string) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/meetings/:id/decisions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const version = await getVersion(db, actor.tenantId, versionId);
   if (!version || version.learnerId !== learnerId) throw new Error("version_not_found");

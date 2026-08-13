@@ -1,0 +1,93 @@
+import * as React from "react";
+import Link from "next/link";
+import { Pill } from "./Pill";
+import { GOAL_PROGRESS_META } from "./tokens";
+import type { GoalProgressSnapshotWire } from "@/lib/api/iepCanonical";
+
+/**
+ * Worded goal progress. `insufficient_data` renders the amber insufficient
+ * panel and NEVER a trend or a numeric 0 (05-states.md truthfulness rule
+ * #1/#2, 04-components.md GoalProgressChart rule: "below the
+ * data-sufficiency threshold the chart refuses to draw a trend"). This
+ * component renders no chart (out of scope — Goal Progress is a separate,
+ * unbuilt screen); it is the worded-status card the Learner overview and
+ * Agent workspace both need. Independent/supported levels are ALWAYS
+ * rendered as separate lines, never merged into one figure.
+ */
+export function GoalProgressStatusCard({
+  statement,
+  domain,
+  progress,
+  learnerId,
+  goalId,
+}: {
+  statement: string;
+  domain: string;
+  progress: GoalProgressSnapshotWire | null;
+  /** When present with `goalId`, renders links to the full Goal Progress and Goal Builder screens. */
+  learnerId?: string;
+  goalId?: string;
+}) {
+  const meta = progress ? (GOAL_PROGRESS_META[progress.status] ?? GOAL_PROGRESS_META.insufficient_data) : GOAL_PROGRESS_META.insufficient_data;
+  const insufficient = !progress || progress.status === "insufficient_data";
+
+  return (
+    <div className="rounded-input border border-default bg-card p-3.5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{domain}</div>
+          <div className="text-[14px] font-bold text-ink">{statement}</div>
+        </div>
+        <Pill visual={meta} />
+      </div>
+
+      {insufficient ? (
+        <div
+          role="note"
+          className="mt-2.5 rounded-md border border-dashed px-3 py-2.5 text-[12.5px] font-semibold"
+          style={{ color: GOAL_PROGRESS_META.insufficient_data.text, backgroundColor: GOAL_PROGRESS_META.insufficient_data.bg, borderColor: `${GOAL_PROGRESS_META.insufficient_data.text}40` }}
+        >
+          Not enough observations yet to compute a trend for this goal. No status is inferred from a
+          partial record — this is a data gap, not a score of zero.
+          {progress?.sufficiency ? ` ${progress.sufficiency}` : ""}
+        </div>
+      ) : (
+        <dl className="mt-2.5 grid grid-cols-2 gap-2 text-[12.5px]">
+          <div>
+            <dt className="font-bold text-muted">Independent</dt>
+            <dd className="font-extrabold text-ink">
+              {progress?.currentLevel.independent
+                ? `${progress.currentLevel.independent.value} as of ${progress.currentLevel.independent.asOf}`
+                : "no independent observations yet"}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-bold text-muted">Supported</dt>
+            <dd className="font-extrabold text-ink">
+              {progress?.currentLevel.supported
+                ? `${progress.currentLevel.supported.value} as of ${progress.currentLevel.supported.asOf}`
+                : "no supported observations yet"}
+            </dd>
+          </div>
+          <div className="col-span-2 text-muted">{progress?.sufficiency}</div>
+        </dl>
+      )}
+      {learnerId && goalId && (
+        <div className="mt-2.5 flex flex-wrap gap-3 border-t border-default pt-2">
+          <Link
+            href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}`}
+            className="text-[12px] font-extrabold text-primary underline underline-offset-2"
+          >
+            View progress
+          </Link>
+          <Link
+            href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
+            className="text-[12px] font-extrabold text-primary underline underline-offset-2"
+          >
+            Measurement plan
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

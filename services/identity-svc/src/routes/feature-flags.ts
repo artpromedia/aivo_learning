@@ -30,6 +30,7 @@ import {
 } from "@aivo/feature-flags";
 import { requirePlatformAdmin } from "./admin.js";
 import { verifyJWT } from "@aivo/security";
+import { invalidateIepCutoverCache } from "../lib/iep-cutover.js";
 
 /** Bearer-token guard (same shape as routes/users.ts). */
 async function authenticate(req: any, reply: any) {
@@ -171,6 +172,11 @@ export async function registerFeatureFlagRoutes(app: FastifyInstance) {
       });
 
       resolver.invalidate(tenantId);
+      // lib/iep-cutover.ts keeps its OWN resolver instance (apps/web,
+      // family-svc, and this service's own district-IEP writer all read
+      // through it) — drop its cache too so an admin toggling
+      // iepCanonicalCutover doesn't wait out the other resolver's TTL.
+      invalidateIepCutoverCache(tenantId);
       return { tenantId, flagKey, override: enabled };
     },
   );

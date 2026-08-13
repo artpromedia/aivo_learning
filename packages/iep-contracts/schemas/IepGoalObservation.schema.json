@@ -1,0 +1,312 @@
+{
+  "$id": "https://contracts.aivolearning.com/iep/1.0.0/IepGoalObservation.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/IepGoalObservation",
+  "definitions": {
+    "IepGoalObservation": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "human_entry",
+            "migration",
+            "applied_recommendation",
+            "integration_sync",
+            "system"
+          ]
+        },
+        "updatedAt": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdAt"
+        },
+        "updatedBy": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "supersedesId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "supersededById": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "correctionOfId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "correctionReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "dataClassification": {
+          "type": "string",
+          "enum": [
+            "iep_legal_record",
+            "evaluation_material",
+            "family_communication",
+            "clinical_note",
+            "operational_aggregate"
+          ]
+        },
+        "retentionClass": {
+          "type": "string",
+          "enum": [
+            "legal_record_retention",
+            "evidence_retention",
+            "communication_retention",
+            "operational_retention"
+          ]
+        },
+        "tenantId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "districtId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "schoolId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "learnerId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "planId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "versionId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "goalId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "objectiveId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "measurementPlanId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "measurementPlanVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sourceKind": {
+          "type": "string",
+          "enum": [
+            "probe",
+            "teacher_entry",
+            "provider_entry",
+            "tutor_session",
+            "mastery_evidence",
+            "cbm",
+            "work_sample",
+            "external_assessment"
+          ]
+        },
+        "instrument": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "skillGraphId": {
+                "$ref": "#/definitions/IepGoalObservation/properties/instrument"
+              },
+              "skillId": {
+                "$ref": "#/definitions/IepGoalObservation/properties/instrument"
+              }
+            },
+            "required": [
+              "skillGraphId",
+              "skillId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "observerId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+        },
+        "observerRole": {
+          "$ref": "#/definitions/IepGoalObservation/properties/instrument"
+        },
+        "setting": {
+          "$ref": "#/definitions/IepGoalObservation/properties/instrument"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "independent",
+            "supported"
+          ]
+        },
+        "supportDetail": {
+          "type": "string"
+        },
+        "accessBarriers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "raw": {
+              "type": "number"
+            },
+            "numerator": {
+              "type": "number"
+            },
+            "denominator": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "raw"
+          ],
+          "additionalProperties": false
+        },
+        "normalizedValue": {
+          "type": "number"
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "observedAt": {
+          "$ref": "#/definitions/IepGoalObservation/properties/createdAt"
+        },
+        "evidenceArtifact": {
+          "type": "object",
+          "properties": {
+            "evidenceId": {
+              "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "evidence_snapshot_item",
+                "goal_observation",
+                "assessment",
+                "progress_report",
+                "service_delivery",
+                "meeting_record",
+                "parent_input",
+                "learner_input",
+                "team_observation",
+                "source_document_extract",
+                "brain_profile_revision",
+                "curriculum_objective"
+              ]
+            },
+            "anchor": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "evidenceId",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "sourceEventId": {
+          "$ref": "#/definitions/IepGoalObservation/properties/instrument"
+        },
+        "excluded": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "by": {
+              "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+            },
+            "at": {
+              "$ref": "#/definitions/IepGoalObservation/properties/createdAt"
+            }
+          },
+          "required": [
+            "reason",
+            "by",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        "migration": {
+          "type": "object",
+          "properties": {
+            "sourceSystem": {
+              "$ref": "#/definitions/IepGoalObservation/properties/instrument"
+            },
+            "sourceTable": {
+              "$ref": "#/definitions/IepGoalObservation/properties/instrument"
+            },
+            "sourceId": {
+              "$ref": "#/definitions/IepGoalObservation/properties/instrument"
+            },
+            "migrationRunId": {
+              "$ref": "#/definitions/IepGoalObservation/properties/createdBy"
+            },
+            "sourceDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "sourceSystem",
+            "sourceTable",
+            "sourceId",
+            "migrationRunId",
+            "sourceDigest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "createdAt",
+        "createdBy",
+        "source",
+        "id",
+        "dataClassification",
+        "retentionClass",
+        "tenantId",
+        "districtId",
+        "schoolId",
+        "learnerId",
+        "planId",
+        "versionId",
+        "goalId",
+        "measurementPlanId",
+        "measurementPlanVersion",
+        "sourceKind",
+        "instrument",
+        "skillRefs",
+        "observerRole",
+        "setting",
+        "channel",
+        "accessBarriers",
+        "value",
+        "quality",
+        "observedAt",
+        "sourceEventId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

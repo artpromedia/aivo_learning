@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 206,
+    "routes": 216,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 15,
-      "district_admin": 31,
+      "district_admin": 32,
       "internal": 1,
       "learner": 15,
       "org_admin": 5,
-      "parent": 47,
+      "parent": 48,
       "public": 44,
-      "school_admin": 12,
-      "staff": 8,
+      "school_admin": 13,
+      "staff": 15,
       "teacher": 16,
       "therapist": 11
     },
@@ -710,6 +710,12 @@
       ]
     },
     {
+      "route": "/admin/district/sped",
+      "file": "apps/web/src/app/admin/district/sped/page.tsx",
+      "persona": "district_admin",
+      "controls": []
+    },
+    {
       "route": "/admin/district/sso",
       "file": "apps/web/src/app/admin/district/sso/page.tsx",
       "persona": "district_admin",
@@ -811,6 +817,12 @@
           "auditWired": false
         }
       ]
+    },
+    {
+      "route": "/admin/school/[schoolId]/sped",
+      "file": "apps/web/src/app/admin/school/[schoolId]/sped/page.tsx",
+      "persona": "school_admin",
+      "controls": []
     },
     {
       "route": "/admin/school/classes",
@@ -2084,6 +2096,12 @@
       "controls": []
     },
     {
+      "route": "/family/[learnerId]/iep",
+      "file": "apps/web/src/app/family/[learnerId]/iep/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/features",
       "file": "apps/web/src/app/(marketing)/features/page.tsx",
       "persona": "public",
@@ -2733,6 +2751,12 @@
       ]
     },
     {
+      "route": "/learners/[learnerId]/iep/agent",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/agent/page.tsx",
+      "persona": "staff",
+      "controls": []
+    },
+    {
       "route": "/learners/[learnerId]/iep/create",
       "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/create/page.tsx",
       "persona": "staff",
@@ -2761,6 +2785,18 @@
       ]
     },
     {
+      "route": "/learners/[learnerId]/iep/goals/[goalId]",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/goals/[goalId]/page.tsx",
+      "persona": "staff",
+      "controls": []
+    },
+    {
+      "route": "/learners/[learnerId]/iep/goals/[goalId]/plan",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/goals/[goalId]/plan/page.tsx",
+      "persona": "staff",
+      "controls": []
+    },
+    {
       "route": "/learners/[learnerId]/iep/ingestion",
       "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/ingestion/page.tsx",
       "persona": "staff",
@@ -2787,6 +2823,18 @@
           "auditWired": false
         }
       ]
+    },
+    {
+      "route": "/learners/[learnerId]/iep/meetings/[id]",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/meetings/[id]/page.tsx",
+      "persona": "staff",
+      "controls": []
+    },
+    {
+      "route": "/learners/[learnerId]/iep/notices/[id]",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/notices/[id]/page.tsx",
+      "persona": "staff",
+      "controls": []
     },
     {
       "route": "/learners/[learnerId]/iep/readiness",
@@ -2829,6 +2877,12 @@
           "auditWired": false
         }
       ]
+    },
+    {
+      "route": "/learners/[learnerId]/iep/recommendations/[id]",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/recommendations/[id]/page.tsx",
+      "persona": "staff",
+      "controls": []
     },
     {
       "route": "/learners/[learnerId]/progress",
@@ -4793,6 +4847,12 @@
       "route": "/signup",
       "file": "apps/web/src/app/(auth)/signup/page.tsx",
       "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/staff/me/caseload",
+      "file": "apps/web/src/app/(staff)/staff/me/caseload/page.tsx",
+      "persona": "staff",
       "controls": []
     },
     {

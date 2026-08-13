@@ -1,0 +1,177 @@
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+import swagger from "@fastify/swagger";
+import swaggerUI from "@fastify/swagger-ui";
+import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
+import { installAuditing } from "@aivo/audit-client";
+import { createDb } from "@aivo/db";
+import { assertBootEnv, corsPluginOptions, registerActiveRoleHook } from "@aivo/security";
+import { createDrizzleAdvisoryLock, createDrizzleLedger, startSafeCron, type SafeCronHandle } from "@aivo/scheduling";
+import { bootEnvContract } from "./boot-env.js";
+import { registerHealthRoutes } from "./routes/health.js";
+import { registerPlansRoutes } from "./routes/plans.js";
+import { registerVersionsRoutes } from "./routes/versions.js";
+import { registerGoalsRoutes } from "./routes/goals.js";
+import { registerVersionSectionRoutes } from "./routes/version-sections.js";
+import { registerServicePrescriptionRoutes } from "./routes/service-prescriptions.js";
+import { registerServiceDeliveryRoutes } from "./routes/service-deliveries.js";
+import { registerTeamRoutes } from "./routes/team.js";
+import { registerObservationsRoutes } from "./routes/observations.js";
+import { registerProgressRoutes } from "./routes/progress.js";
+import { registerMeetingsRoutes } from "./routes/meetings.js";
+import { registerNoticesRoutes } from "./routes/notices.js";
+import { registerConsentsRoutes } from "./routes/consents.js";
+import { registerSignaturesRoutes } from "./routes/signatures.js";
+import { registerRecommendationsRoutes } from "./routes/recommendations.js";
+import { registerAgentRoutes } from "./routes/agent.js";
+import { registerReadModelRoutes } from "./routes/read-models.js";
+import { registerIdeaEventRoutes } from "./routes/idea-events.js";
+import { registerMigrationRoutes } from "./routes/migration.js";
+import { registerCompliancePacksRoutes } from "./routes/compliance-packs.js";
+import { registerExportsRoutes } from "./routes/exports.js";
+import { registerInternalEventRoutes, subscribeExternalEvidenceEvents } from "./workers/consumers.js";
+import { drainSpedOutboxOnce } from "./lib/outbox.js";
+import { getRealtimeBus } from "./realtime/bus.js";
+
+const logger = createLogger("iep-svc");
+// Port contract: PORT (helm-injected, probed at :3000) MUST win over the
+// per-service var — a service that binds only IEP_SVC_PORT crash-loops
+// behind the aivo-service chart (scripts/check-service-port-contract.mjs).
+const PORT = parseInt(process.env.PORT || process.env.IEP_SVC_PORT || "3030", 10);
+
+/**
+ * Build the configured Fastify app without binding to a port or starting
+ * background workers' timers beyond registration — exposed so the OpenAPI
+ * dump tooling and in-process e2e can mount the same route surface.
+ */
+export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
+  const app = Fastify({ logger: false });
+
+  // Structured request logging + /metrics for Prometheus scrape (Supp A).
+  registerObservabilityPlugin(app, "iep-svc");
+
+  app.setErrorHandler((err: any, req: any, reply: any) => {
+    logger.error("request_error", {
+      method: req.method,
+      path: req.routeOptions?.url ?? req.url,
+      request_id: req.requestId,
+      err_message: err?.message,
+      err_name: err?.name,
+    });
+    const status = err?.statusCode && err.statusCode >= 400 ? err.statusCode : 500;
+    reply.status(status).send({ error: err?.message ?? "Internal Server Error" });
+  });
+
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging, reflect only in dev.
+  await app.register(cors, corsPluginOptions());
+
+  installAuditing(app, { defaultAllowlist: ["eventType", "resourceType", "tenantId"] });
+
+  await app.register(swagger, {
+    openapi: {
+      info: {
+        title: "AIVO IEP Service",
+        version: "1.0.0",
+        description: "Canonical IEP legal record — the SOLE writer of sped_* tables.",
+      },
+      servers: process.env.SWAGGER_SERVER_URL
+        ? [{ url: process.env.SWAGGER_SERVER_URL }]
+        : process.env.NODE_ENV === "production"
+          ? []
+          : [{ url: `http://localhost:${PORT}` }],
+      components: {
+        securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } },
+      },
+    },
+  });
+  await app.register(swaggerUI, { routePrefix: "/docs" });
+
+  // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
+  // against the caller's token. No-op when the header is absent.
+  registerActiveRoleHook(app);
+
+  registerHealthRoutes(app, db);
+  registerPlansRoutes(app, db);
+  registerVersionsRoutes(app, db);
+  registerGoalsRoutes(app, db);
+  registerVersionSectionRoutes(app, db);
+  registerServicePrescriptionRoutes(app, db);
+  registerServiceDeliveryRoutes(app, db);
+  registerTeamRoutes(app, db);
+  registerObservationsRoutes(app, db);
+  registerProgressRoutes(app, db);
+  registerMeetingsRoutes(app, db);
+  registerNoticesRoutes(app, db);
+  registerConsentsRoutes(app, db);
+  registerSignaturesRoutes(app, db);
+  registerRecommendationsRoutes(app, db);
+  registerAgentRoutes(app, db);
+  registerReadModelRoutes(app, db);
+  registerIdeaEventRoutes(app, db);
+  registerMigrationRoutes(app, db);
+  registerCompliancePacksRoutes(app, db);
+  registerExportsRoutes(app, db);
+  registerInternalEventRoutes(app, db);
+
+  // Outbox publisher: fleet-safe via the shared advisory-lock cron (any
+  // replica may win the tick; the lock serializes actual drains).
+  if (process.env.NODE_ENV !== "test") {
+    const dbAny = db as any;
+    const outboxHandle: SafeCronHandle = startSafeCron({
+      jobName: "iep-svc.sped-outbox-drain",
+      periodMs: 30 * 1000,
+      tickIntervalMs: 15 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const stats = await drainSpedOutboxOnce(db, { log: app.log as never });
+        return {
+          status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.delivered,
+          failed: stats.retried + stats.deadLettered,
+        };
+      },
+    });
+    app.addHook("onClose", async () => outboxHandle.stop());
+
+    // Consumer side: subscribe to the two wave-1 evidence event types on the
+    // realtime bus, best-effort. The HTTP internal-events route above is the
+    // always-available path; this is a bonus for producers on the same bus.
+    try {
+      const bus = await getRealtimeBus();
+      const unsubscribe = await subscribeExternalEvidenceEvents(bus, db, app.log as never);
+      app.addHook("onClose", unsubscribe);
+    } catch (err) {
+      app.log.warn({ err: String(err) }, "[iep-svc] realtime bus unavailable — internal HTTP ingestion remains the primary path");
+    }
+  }
+
+  return app;
+}
+
+async function start() {
+  // Typed env contract — throws BootEnvError (fatal) in production/staging.
+  assertBootEnv(bootEnvContract);
+
+  const db = createDb(process.env.DATABASE_URL ?? "");
+  const app = await buildApp(db);
+
+  await app.listen({ port: PORT, host: "0.0.0.0" });
+  logger.info(`AIVO IEP Service listening on port ${PORT}`);
+}
+
+const isMain = (() => {
+  try {
+    return process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+  } catch {
+    return false;
+  }
+})();
+if (isMain) {
+  start().catch((err) => {
+    logger.error(err, "Failed to start iep-svc");
+    process.exit(1);
+  });
+}

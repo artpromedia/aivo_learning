@@ -24,6 +24,7 @@ import { transitionLifecycle, isLifecycleState } from "./lifecycle";
 import { computeApprovalState, type ApprovalState } from "./approvals";
 import { rebuildAccessPlan } from "./accessPlan";
 import { completeTasks, queueNotifications } from "./notify";
+import { assertLegacyIepWritesAllowed } from "./cutover";
 import type { IepVersionContent } from "./versions";
 
 export interface GateCheck {
@@ -297,6 +298,7 @@ export interface ActivationResult {
 }
 
 export async function activateIep(db: Db, actor: Actor, learnerId: string, profileId?: string): Promise<ActivationResult> {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/activate");
   const report = await evaluateActivationGate(db, actor, learnerId, profileId);
   if (!report.canActivate || !report.versionId) return { activated: false, report };
 

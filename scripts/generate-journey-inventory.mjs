@@ -62,6 +62,9 @@ const SEGMENT_PERSONAS = {
   learner: "learner",
   quiz: "learner",
   parent: "parent",
+  // Canonical IEP family surface (/family/[learnerId]/iep) — parent/guardian
+  // projection of the canonical plane, flag-gated by iep_canonical_cutover.
+  family: "parent",
   onboarding: "parent",
   caregiver: "caregiver",
   teacher: "teacher",

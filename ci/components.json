@@ -251,6 +251,24 @@
       "ingressHost": null
     },
     {
+      "name": "iep-svc",
+      "kind": "node-service",
+      "required": true,
+      "image": "aivo-iep-svc",
+      "source": "services/iep-svc",
+      "workspace": "@aivo/iep-svc",
+      "dockerfile": "docker/Dockerfile.service",
+      "buildArgs": {
+        "SERVICE_NAME": "iep-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "iep-svc",
+      "ingressHost": null
+    },
+    {
       "name": "integration-svc",
       "kind": "node-service",
       "required": true,

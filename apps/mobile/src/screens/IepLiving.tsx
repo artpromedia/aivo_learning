@@ -11,6 +11,9 @@ import { Loading, ErrorState, EmptyState, PermissionDenied, FieldError } from "@
 import { Avatar, Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { getCanonicalLearnerOverview, type CanonicalLearnerOverview } from "@mobile/lib/api/iepCanonical";
+import { iepCanonicalCache } from "@mobile/lib/offline";
+import { IepLivingCanonical } from "@mobile/screens/IepLivingCanonical";
 
 type TabId = "plaafp" | "goals" | "accom" | "services" | "meetings" | "sign";
 const TAB_IDS: TabId[] = ["plaafp", "goals", "accom", "services", "meetings", "sign"];
@@ -42,6 +45,42 @@ export function IepLiving() {
     [learnerId],
     null,
   );
+  // Canonical-plane gate (flag-gated server-side by the /api/iep-canonical/*
+  // proxy — see lib/api/iepCanonical.ts). Fired unconditionally alongside the
+  // legacy reads above so a flag-OFF tenant's render timing/output is
+  // untouched (byte-identical): this fetch resolves to an honest
+  // IEP_CANONICAL_NOT_ENABLED / IEP_CANONICAL_NO_PLAN error for every tenant
+  // that hasn't cut over, and the branch below only ever swaps to the
+  // canonical view on a CONFIRMED success with a rendered version.
+  const canon = useData<CanonicalLearnerOverview | null>(
+    () => (learnerId ? getCanonicalLearnerOverview(learnerId) : present<CanonicalLearnerOverview | null>(null)),
+    [learnerId],
+    null,
+  );
+  // A network-shaped failure (unreachable proxy — the offline signal this
+  // app has, since there is no NetInfo dependency) is distinct from a
+  // definitive "not enabled for this tenant" answer: only the former falls
+  // back to the last cached canonical snapshot; the latter falls straight
+  // through to the legacy view below, same as any other non-cutover tenant.
+  const canonOffline = canon.status === "error" && canon.error?.code === "SERVICE_UNREACHABLE";
+  const [cachedCanon, setCachedCanon] = React.useState<{ payload: CanonicalLearnerOverview; cachedAt: number } | null>(null);
+  React.useEffect(() => {
+    let cancelled = false;
+    if (canonOffline && learnerId) {
+      void iepCanonicalCache.get<CanonicalLearnerOverview>(learnerId, "learner_overview").then((entry) => {
+        if (!cancelled) setCachedCanon(entry);
+      });
+    } else {
+      setCachedCanon(null);
+    }
+    return () => { cancelled = true; };
+  }, [canonOffline, learnerId]);
+  React.useEffect(() => {
+    if (canon.status === "success" && canon.data?.renderedVersion && learnerId) {
+      void iepCanonicalCache.put({ learnerId, kind: "learner_overview", payload: canon.data });
+    }
+  }, [canon.status, canon.data, learnerId]);
+
   const [gate, setGate] = React.useState<{ canActivate: boolean; checks: Array<{ key: string; label: string; passed: boolean; detail: string }> } | null>(null);
   const [gateOpen, setGateOpen] = React.useState(false);
   const [tab, setTab] = React.useState<TabId>("plaafp");
@@ -136,6 +175,19 @@ export function IepLiving() {
   if (r.status === "error") return <ErrorState onRetry={r.reload} />;
   const iep = r.data;
   if (!iep) return <PermissionDenied title={t("states.denyTitle")} body={t("states.denyBody")} />;
+
+  // Canonical plane takes over ONLY on a confirmed success with a rendered
+  // version. Every other canon outcome — still loading, IEP_CANONICAL_NOT_
+  // ENABLED, IEP_CANONICAL_NO_PLAN, or offline with nothing cached yet —
+  // falls straight through to the legacy view below, UNCHANGED: a flag-off
+  // tenant never sees this branch evaluate true, so its render is
+  // byte-identical to the pre-canonical behavior.
+  if (canon.status === "success" && canon.data?.renderedVersion) {
+    return <IepLivingCanonical overview={canon.data} reload={canon.reload} />;
+  }
+  if (canonOffline && cachedCanon) {
+    return <IepLivingCanonical overview={cachedCanon.payload} offline dataAsOfMs={cachedCanon.cachedAt} reload={canon.reload} />;
+  }
 
   const statusKey = iep.status === "active" || iep.status === "draft" || iep.status === "archived" ? iep.status : "active";
   // Canonical ADR-0010 lifecycle from the team read; falls back to the coarse
