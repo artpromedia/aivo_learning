@@ -110,6 +110,23 @@ def readability_grade(delivery_level: str | None) -> int:
     return 4
 
 
+def readability_ceiling(delivery_level: str | None) -> float:
+    """The Flesch-Kincaid grade ceiling _gate_readability enforces.
+
+    Exposed so the agent-turn prompt can state the SAME number the gate
+    will enforce — the generator and the guardrail must never disagree
+    about what "level-appropriate" means.
+    """
+    target_grade = readability_grade(delivery_level)
+    key = (delivery_level or "").strip().upper()
+    # Canonical band digits 6..12 keep their REAL grade (a grade-11 delivery
+    # level must not fail legitimate grade-11 prose); the legacy SIXTH_PLUS
+    # word-key keeps its middle-school ceiling.
+    if key.isdigit() and int(key) >= 6:
+        return min(int(key), 12) + 1.5
+    return 8.5 if target_grade >= 7 else (target_grade - 1) + 1.5
+
+
 MODERATION_LOG_PATH = Path(
     os.environ.get("CONTENT_MODERATION_LOG")
     or str(Path(tempfile.gettempdir()) / "aivo_content_moderation.log")
@@ -379,14 +396,7 @@ def _gate_readability(content: str, delivery_level: str) -> dict:
     and domain vocabulary the lesson legitimately needs).
     """
     target_grade = readability_grade(delivery_level)
-    # Canonical band digits 6..12 keep their REAL grade (a grade-11 delivery
-    # level must not fail legitimate grade-11 prose); the legacy SIXTH_PLUS
-    # word-key keeps its middle-school ceiling.
-    key = (delivery_level or "").strip().upper()
-    if key.isdigit() and int(key) >= 6:
-        allowed = min(int(key), 12) + 1.5
-    else:
-        allowed = 8.5 if target_grade >= 7 else (target_grade - 1) + 1.5
+    allowed = readability_ceiling(delivery_level)
 
     prose = _prose_of(content)
     fk = flesch_kincaid_grade(prose)

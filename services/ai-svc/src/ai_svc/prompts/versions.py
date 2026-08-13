@@ -16,8 +16,10 @@ PROMPT_VERSIONS: dict[str, str] = {
     "tutor_chat": "tutor-chat/2026-07-05.1",
     # prompts/tutor_personas.py — the 14 persona blocks + functioning-level adaptations
     "tutor_personas": "tutor-personas/2026-07-04.1",
-    # agent/prompts.py — strict agent-turn reply protocol
-    "agent_turn": "agent-turn/2026-07-04.1",
+    # agent/prompts.py — strict agent-turn reply protocol + decision policy
+    # (unsafe-request handling, tool-error discipline, functioning-level
+    # free-text ban, delivery-level readability target).
+    "agent_turn": "agent-turn/2026-08-13.1",
     # services/baseline_generator.py — baseline assessment generation
     "baseline": "baseline/2026-07-04.1",
     # services/prompt_builder.py — blueprint-constrained baseline item

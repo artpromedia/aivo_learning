@@ -296,3 +296,121 @@ def test_run_turn_threads_locale_into_the_system_prompt(monkeypatch):
     result = _run(run_turn(_req(locale="es")))
     assert result.kind == "action"
     assert "Respond entirely in Spanish" in captured["system_prompt"]
+
+
+# ── decision policy + functioning/delivery levels in the prompt ──────────────
+
+
+def test_turn_prompt_always_carries_the_decision_policy():
+    system, _user = build_turn_prompts(
+        persona_context="You are Nova.",
+        observation={"beat": "check"},
+        allowed_actions=["advance", "say"],
+        allowed_tools=[],
+    )
+    assert "DECISION POLICY" in system
+    assert "NEVER teach toward" in system
+    assert '{"error": ...}' in system
+    assert "bare 'say' does" in system
+
+
+def test_turn_prompt_states_the_gate_readability_ceiling():
+    from ai_svc.services.quality_gate import readability_ceiling
+
+    for level in ("K", "3", "6", "11"):
+        system, _user = build_turn_prompts(
+            persona_context="You are Nova.",
+            observation={"beat": "check"},
+            allowed_actions=["advance", "say"],
+            allowed_tools=[],
+            delivery_level=level,
+        )
+        # The prompt promises exactly what the gate enforces — no drift.
+        assert f"Flesch-Kincaid grade {readability_ceiling(level):g}" in system
+
+
+def test_turn_prompt_forbids_free_text_at_low_verbal_levels():
+    for level in ("LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"):
+        system, _user = build_turn_prompts(
+            persona_context="You are Harmony.",
+            observation={"beat": "check"},
+            allowed_actions=["advance", "say", "offer_break"],
+            allowed_tools=[],
+            functioning_level=level,
+        )
+        assert f"FUNCTIONING LEVEL {level}" in system
+        assert "FORBIDDEN" in system
+
+    standard, _user = build_turn_prompts(
+        persona_context="You are Harmony.",
+        observation={"beat": "check"},
+        allowed_actions=["advance", "say", "offer_break"],
+        allowed_tools=[],
+        functioning_level="STANDARD",
+    )
+    assert "FUNCTIONING LEVEL" not in standard
+
+
+def test_say_at_low_verbal_is_rejected_then_falls_back(monkeypatch):
+    """Policy enforcement, not just prompting: a 'say' can never escape the
+    loop for a learner whose functioning level forbids free text."""
+    calls: list[str] = []
+
+    async def fake_generate(**kwargs):
+        calls.append(kwargs["user_prompt"])
+        return {
+            "content": json.dumps(
+                {"action": {"kind": "say", "text": "Let us try again together."}}
+            ),
+            "model": "fake",
+        }
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    result = _run(run_turn(_req(functioning_level="LOW_VERBAL")))
+    assert result.kind == "fallback"
+    assert result.fallback_reason == "validation_retries_exhausted"
+    assert len(calls) == 2
+    assert "forbidden at functioning level LOW_VERBAL" in calls[1]
+
+
+def test_say_at_low_verbal_retry_can_recover_structurally(monkeypatch):
+    """The rejection feeds back and a structural second attempt goes through."""
+    replies = iter(
+        [
+            {"action": {"kind": "say", "text": "Let us try again together."}},
+            {"action": {"kind": "offer_break", "reason": "frustration", "duration_seconds": 60}},
+        ]
+    )
+
+    async def fake_generate(**kwargs):
+        return {"content": json.dumps(next(replies)), "model": "fake"}
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    result = _run(run_turn(_req(functioning_level="LOW_VERBAL")))
+    assert result.kind == "action"
+    assert result.action is not None and result.action.kind == "offer_break"
+
+
+def test_readability_gate_feedback_carries_the_actual_numbers(monkeypatch):
+    """The single retry must know WHAT to fix — the feedback carries the
+    scored FK grade and the enforced ceiling, not just 'rewrite it'."""
+    complex_text = (
+        "Compositional equilibrium necessitates deliberate asymmetrical "
+        "emphasis; consequently, reconfiguring the predominant focal "
+        "element substantially ameliorates the observer's visual traversal."
+    )
+    calls: list[str] = []
+
+    async def fake_generate(**kwargs):
+        calls.append(kwargs["user_prompt"])
+        return {
+            "content": json.dumps({"action": {"kind": "say", "text": complex_text}}),
+            "model": "fake",
+        }
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    result = _run(run_turn(_req(delivery_level="3")))
+    assert result.kind == "fallback"
+    assert len(calls) == 2
+    assert "Flesch-Kincaid grade" in calls[1]
+    assert "8 words or fewer" in calls[1]
