@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Mic, Send, Volume2 } from "lucide-react";
 import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import { UnavailableCard } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { useSpeechRecognition } from "@/lib/useSpeech";
 import { FOCUS_RING, ringStyle } from "./identity";
@@ -42,6 +43,7 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
   const t = useTranslations("learner.lesson");
   const [typed, setTyped] = React.useState("");
   const [heard, setHeard] = React.useState<string | null>(null);
+  const typeInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const onAnswerRef = React.useRef(onAnswer);
   onAnswerRef.current = onAnswer;
@@ -134,10 +136,24 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
           {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
         </>
       ) : (
-        <div className="w-full rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5" role="note">
-          <div className="text-[13.5px] font-extrabold text-amber-800">{t("states.voiceTitle")}</div>
-          <div className="mt-0.5 text-[12.5px] font-semibold text-amber-700">{t("states.voiceSub")}</div>
-        </div>
+        /* Truthful unavailable state (Design Program Spec 3 §2): names the
+           thing ("I can't hear you on this device"), never the learner's
+           fault, alternate activity is the primary CTA. No retry — mic
+           support on this device is static, and a retry that can never
+           succeed would be a false hope. Ops evidence flows through
+           onVoiceUnsupported (fired once upstream), so the card carries no
+           duplicate onEvidence here. */
+        <UnavailableCard
+          compact
+          className="w-full"
+          icon="🎤"
+          toolName={t("states.voiceTitle")}
+          body={t("states.voiceSub")}
+          alternateLabel={t("states.voiceCta")}
+          onAlternate={() => typeInputRef.current?.focus()}
+          accentColor={tutor.color}
+          announce={`${t("states.voiceTitle")} ${t("states.voiceSub")}`}
+        />
       )}
 
       {/* Tap counts too — an attestation, always available, never second-class. */}
@@ -157,6 +173,7 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
       {/* Equal-status type path — always rendered, never gated behind the mic. */}
       <form onSubmit={sendTyped} className="flex w-full items-center gap-2">
         <input
+          ref={typeInputRef}
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
           disabled={awaitingNext}

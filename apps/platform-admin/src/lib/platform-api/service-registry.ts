@@ -23,6 +23,11 @@ const SERVICE_ENV: Record<string, string> = {
   // from the same deployment bindings the inference gateway enforces. No
   // learner data crosses this boundary — model ids, stages, digests only.
   "model-serving": "MODEL_SERVING_SVC_URL",
+  // Tutor Agent Operations (design program Phase 5): tutor-svc's platform-
+  // operator ops surface — the 14-tutor readiness matrix, pause/resume/kill/
+  // restore controls, and SANITISED decision-trace reads. tutor-svc strips
+  // rationale/action payloads server-side; no learner content crosses here.
+  tutor: "TUTOR_SVC_URL",
 };
 
 export function isAllowedService(svc: string): boolean {

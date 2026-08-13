@@ -80,8 +80,16 @@ export function SessionsView() {
       )}
 
       {/* Completed adaptive-lesson summaries (specs/05): the same payload the
-          teacher / caregiver / therapist surfaces render. */}
-      {activeLearner && <LessonShellSummariesSection learnerId={activeLearner.id} />}
+          teacher / caregiver / therapist surfaces render. Each card links to
+          the parent per-session review page (Parent Educator Review spec §1). */}
+      {activeLearner && (
+        <LessonShellSummariesSection
+          learnerId={activeLearner.id}
+          sessionHref={(sessionId) =>
+            `/parent/learners/${activeLearner.id}/sessions/${encodeURIComponent(sessionId)}`
+          }
+        />
+      )}
 
       <div className="mt-6 font-heading text-base font-bold text-ink">{t("upcomingTitle")}</div>
 

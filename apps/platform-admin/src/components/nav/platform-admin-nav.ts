@@ -4,7 +4,7 @@ import {
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
   TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, Layers,
   Radar, Library, RefreshCcw, GitCompare, Globe2, Scale, Database, FlaskConical,
-  ShieldCheck, Ship, Route, BellRing, type LucideIcon,
+  ShieldCheck, Ship, Route, BellRing, Bot, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -110,6 +110,11 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     items: [
       { navKey: "security", label: "Security ops", href: "/platform/security", icon: ShieldAlert },
       { navKey: "ai-governance", label: "AI governance", href: "/platform/ai-governance", icon: BrainCircuit },
+      // Tutor Agent Operations (design program Phase 5): the 14-tutor
+      // readiness matrix over tutor-svc's REAL agent-ops API — per-tutor
+      // pause/resume/kill/restore, sanitised decision traces. Renders only
+      // instrumented signals; missing ones say "not yet instrumented".
+      { navKey: "tutor-ops", label: "Tutor operations", href: "/platform/tutor-ops", icon: Bot },
       { navKey: "model-readiness", label: "Model readiness", href: "/platform/model-readiness", icon: Layers },
       { navKey: "compliance", label: "Compliance", href: "/platform/compliance", icon: ClipboardCheck },
       { navKey: "audit", label: "Global audit", href: "/platform/audit", icon: ScrollText },

@@ -38,14 +38,15 @@ function tutorForSubject(subject?: string): string {
 
 /**
  * Homework Helper — REAL: a photo (camera/library, base64) or typed text is sent to
- * api.uploadHomework (tutor-svc OCR→adapt), which creates an assignment. We then open a
- * real learning-svc session via api.startLessonSession (mirrors the web flow's
- * tutor-stage handoff: web routes to /learner/stage/[tutorId] where useBeatRunner starts
- * the session; mobile shares the same shell so we open the session here before navigating
- * to the TutorStage screen). Recent assignments come from api.listHomework.
+ * api.uploadHomework (tutor-svc OCR→adapt), which creates an assignment, then hands off
+ * to the tutor stage in HOMEWORK mode. TutorStage runs the canonical Adaptive Lesson
+ * Shell (ADR 0004): it prepares its own durable `lesson_sessions` session from the
+ * route intent's mode — no session is (or may be) opened here; the retired beat
+ * runner's api.startLessonSession pre-open would just leak an unconsumed session.
+ * Recent assignments come from api.listHomework.
  */
 export function Homework({ tablet }: { tablet?: boolean }) {
-  const { setScreen, setStageTutor, navigate } = useApp();
+  const { navigate } = useApp();
   const t = useTranslations("mobile.pages.homework");
   const { theme, a11y } = useLearnerProfile();
   const learnerId = useSessionUserId();
@@ -62,24 +63,26 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const [error, setError] = React.useState<string | null>(null);
   const secStyle = [s.secondary, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: a11y.hitTarget }];
 
-  // Open a real learning-svc session bound to the assignment's subject, then hand off
-  // to the tutor stage. The session-id is persisted server-side; the stage's
-  // useBeatRunner picks up the next beat from there.
-  const handoff = async (assignment: HomeworkAssignment | undefined) => {
+  // Hand off to the tutor stage in homework mode with the SAME RouteIntent a
+  // /learner/stage/<tutorId>?mode=homework deep link produces (ADR 0021) —
+  // TutorStage consumes intent.mode as its useLessonSession mode switch and
+  // prepares its own durable shell session (ADR 0004), so nothing is opened here.
+  const handoff = (assignment: HomeworkAssignment | undefined) => {
     const tutorId = tutorForSubject(assignment?.detectedSubject ?? assignment?.subject);
-    setStageTutor(tutorId);
-    const session = await api.startLessonSession(learnerId, tutorId, {
-      topic: assignment?.detectedSubject ?? assignment?.subject,
-      contentType: "homework",
-    });
-    if (session.status !== "success") {
-      setError(t("genericError"));
-      setBusy(false);
-      return;
-    }
     setBusy(false);
     setError(null);
-    setScreen("stage");
+    navigate("stage", {
+      intent: navIntent({
+        canonicalPath: `/learner/stage/${tutorId}?mode=homework`,
+        role: "learner",
+        screen: "stage",
+        params: { tutorId },
+        query: { mode: "homework" },
+        mode: "homework",
+        parentDestination: "homework",
+      }),
+      stageTutor: tutorId,
+    });
   };
   const sendImage = async (base64?: string, mimeType?: string) => {
     if (!base64) return;

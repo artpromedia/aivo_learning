@@ -12,15 +12,17 @@
  * per-step feedback presentation state. Components render it purely.
  */
 import * as React from "react";
-import type {
-  AnswerResponse,
-  Lesson,
-  LessonExplainerDescriptor,
-  PrepareLessonResponse,
-  RenderProfile,
-  SessionSummary,
-  Step,
-  TutorShellIdentity,
+import {
+  AGENT_ACTION_STATUS_KEYS,
+  type AgentStatusActionKind,
+  type AnswerResponse,
+  type Lesson,
+  type LessonExplainerDescriptor,
+  type PrepareLessonResponse,
+  type RenderProfile,
+  type SessionSummary,
+  type Step,
+  type TutorShellIdentity,
 } from "@aivo/lesson-shell";
 import {
   answerLessonShellStep,
@@ -128,6 +130,20 @@ export interface LessonSessionView {
    * verdict, hint, or feedback string. Cleared on advance.
    */
   agentSay: string | null;
+  /**
+   * The most recent agent action that REALLY applied (applied:true or
+   * "partial") — the single honest source for the shell's AgentStatusLine
+   * (design: AIVO Learner Shell spec §2 — typed action states). Never set
+   * for refused/deterministic turns, so the shell can never announce an
+   * action that did not happen.
+   */
+  agentStatus: { kind: AgentStatusActionKind; appliedAt: number } | null;
+  /** Agent-driven break offer awaiting the learner's confirmation
+   *  (BreakOfferDialog). The break itself starts only on accept. */
+  agentBreakOffer: boolean;
+  /** Agent-driven early wrap-up awaiting the learner's confirmation
+   *  (EndEarlyDialog). The exit flow runs only on confirm. */
+  agentEndEarlyOffer: boolean;
 }
 
 export interface LessonSessionActions {
@@ -144,6 +160,18 @@ export interface LessonSessionActions {
   startBreak: () => Promise<void>;
   endBreak: () => Promise<void>;
   exitAndSave: () => Promise<void>;
+  // ---- Agent offer confirmations (design: AIVO Learner Shell spec §2).
+  // The agent only OFFERS; these are the learner's explicit answers.
+  /** Accept the agent's break offer — starts the EXISTING break flow. */
+  acceptAgentBreak: () => void;
+  /** Decline the break offer — honored: no re-offer on this step. */
+  declineAgentBreak: () => void;
+  /** Confirm the wrap-up. Clears the offer only; the CALLER must run the
+   *  existing exit flow including navigation (LessonShellClient.handleExit)
+   *  so the learner is never left on a stale stage. */
+  confirmAgentEndEarly: () => void;
+  /** Keep going — dismisses the wrap-up offer. */
+  declineAgentEndEarly: () => void;
   openChat: (open: boolean) => void;
   logChat: (message: string) => void;
   voiceFallback: () => void;
@@ -265,13 +293,16 @@ export function buildAgentObservation(args: {
 export interface AgentActionApplication {
   applied: boolean | "partial";
   /** Why the action was not (fully) applied. "guard_verdict" = the
-   *  deterministic verdict did not authorize the effect (machine authority). */
+   *  deterministic verdict did not authorize the effect (machine authority);
+   *  "learner_declined" = the learner already said no to this offer on the
+   *  current step, and their choice is honored without re-offering. */
   reason?:
     | "guard_verdict"
     | "server_plan_only"
     | "deterministic_turn"
     | "empty_text"
     | "no_reteach_text"
+    | "learner_declined"
     | "shell_unavailable";
   /** Honest qualifier: what actually happened (esp. for "partial"). */
   note?: string;
@@ -294,6 +325,10 @@ export interface AgentShellSnapshot {
   } | null;
   /** True while the machine's advance authorization awaits the Next tap. */
   hasPendingAdvance: boolean;
+  /** True when the learner already declined a break offer on the CURRENT
+   *  step — a repeat agent offer is refused, never re-shown (design: AIVO
+   *  Learner Shell spec §2 — confirmed agent actions). */
+  breakOfferDeclinedForStep: boolean;
 }
 
 /** Existing shell mechanics the applier may trigger — never new pedagogy.
@@ -302,8 +337,12 @@ export interface AgentShellSnapshot {
 export interface AgentShellEffects {
   say: (text: string) => void;
   revealScaffold: (text: string) => void;
-  startBreak: (() => void) | null;
-  exitAndSave: (() => void) | null;
+  /** PRESENT the break offer (BreakOfferDialog) — never starts the break
+   *  directly; the break begins only on the learner's explicit accept. */
+  offerBreak: (() => void) | null;
+  /** PRESENT the wrap-up confirmation (EndEarlyDialog) — never exits
+   *  directly; the session ends only on the learner's explicit confirm. */
+  offerEndEarly: (() => void) | null;
   /** The learner's existing Next transition (consumes the pending advance). */
   tapNext: (() => void) | null;
 }
@@ -315,8 +354,20 @@ export interface AgentShellEffects {
  *   say             → agentSay (the coach-bubble channel; additive, never
  *                     replaces verdict/hint copy),
  *   insert_scaffold → the revealed-hints surface (HintPanel),
- *   offer_break     → the existing startBreak() flow,
- *   end_early       → the existing exitAndSave() flow,
+ *   offer_break     → confirm-first (design: AIVO Learner Shell spec §2):
+ *                     the applier PRESENTS the offer (BreakOfferDialog via
+ *                     fx.offerBreak) and reports applied:true for the offer
+ *                     itself — honest, because offering IS the action; the
+ *                     break starts only through the existing startBreak()
+ *                     flow when the learner accepts. A decline is honored
+ *                     for the rest of the step: repeat offers on the same
+ *                     step refuse with "learner_declined".
+ *   end_early       → confirm-first, same shape: the applier PRESENTS the
+ *                     wrap-up confirmation (EndEarlyDialog via
+ *                     fx.offerEndEarly) and reports applied:true for the
+ *                     offer; the existing exit flow (exitAndSave + the
+ *                     shell's navigation) runs only on the learner's
+ *                     explicit confirm.
  *   advance         → applied ONLY when the deterministic verdict already
  *                     authorized this exact transition (pendingAdvance is set
  *                     solely by an advancing verdict — the server cursor has
@@ -379,14 +430,22 @@ export function applyAgentActionThroughShell(
       return { applied: true };
     }
     case "offer_break": {
-      if (!fx.startBreak) return { applied: false, reason: "shell_unavailable" };
-      fx.startBreak();
-      return { applied: true };
+      if (!fx.offerBreak) return { applied: false, reason: "shell_unavailable" };
+      // The learner already said no on this step — honor it, never re-offer.
+      if (ctx.breakOfferDeclinedForStep) return { applied: false, reason: "learner_declined" };
+      fx.offerBreak();
+      return {
+        applied: true,
+        note: "break offered for learner confirmation — the break starts only on their accept",
+      };
     }
     case "end_early": {
-      if (!fx.exitAndSave) return { applied: false, reason: "shell_unavailable" };
-      fx.exitAndSave();
-      return { applied: true };
+      if (!fx.offerEndEarly) return { applied: false, reason: "shell_unavailable" };
+      fx.offerEndEarly();
+      return {
+        applied: true,
+        note: "wrap-up offered for learner confirmation — the session ends only on their confirm",
+      };
     }
     case "advance": {
       // Advance-eligible means the deterministic verdict already authorized
@@ -514,6 +573,16 @@ export function useLessonSession(options: {
   // Platform-neutral by construction: no browser-only APIs — the same hook
   // serves web and the React Native super-app.
   const [agentSay, setAgentSay] = React.useState<string | null>(null);
+  /** Status-line record for the last REALLY applied action (spec §2). */
+  const [agentStatus, setAgentStatus] = React.useState<LessonSessionView["agentStatus"]>(null);
+  /** Confirm-first agent offers: presented, never auto-executed (spec §2). */
+  const [agentBreakOffer, setAgentBreakOffer] = React.useState(false);
+  const [agentEndEarlyOffer, setAgentEndEarlyOffer] = React.useState(false);
+  /** Step index where the learner declined a break offer — honored: the
+   *  applier refuses repeat offers on the same step. */
+  const declinedBreakStepRef = React.useRef<number | null>(null);
+  /** Render-assigned mirror of stepIndex for the async applier. */
+  const stepIndexRef = React.useRef(0);
   const agentRef = React.useRef<{ sessionRoute: string; agentSessionId: string } | null>(null);
   /** Answer submissions on the current step (client view of attemptsOnBeat). */
   const attemptsOnStepRef = React.useRef(0);
@@ -538,8 +607,6 @@ export function useLessonSession(options: {
   /** Latest shell actions for the agent applier — assigned after they are
    *  declared below (same render-assignment pattern as statusRef). */
   const agentShellActionsRef = React.useRef<{
-    startBreak: () => Promise<void>;
-    exitAndSave: () => Promise<void>;
     next: () => void;
   } | null>(null);
 
@@ -569,17 +636,30 @@ export function useLessonSession(options: {
           step: stepRef.current,
           lastVerdict: lastVerdictRef.current,
           hasPendingAdvance: pendingAdvanceRef.current != null,
+          breakOfferDeclinedForStep: declinedBreakStepRef.current === stepIndexRef.current,
         },
         {
           say: setAgentSay,
           revealScaffold: (text) =>
             setRevealedHints((prev) => (prev.includes(text) ? prev : [...prev, text])),
-          startBreak: actions ? () => void actions.startBreak().catch(() => {}) : null,
-          exitAndSave: actions ? () => void actions.exitAndSave().catch(() => {}) : null,
+          // Confirm-first (spec §2): offers are PRESENTED; the real break /
+          // exit flows run only from the learner's dialog answer.
+          offerBreak: () => setAgentBreakOffer(true),
+          offerEndEarly: () => setAgentEndEarlyOffer(true),
           tapNext: actions ? actions.next : null,
         },
       );
       lastAgentApplicationRef.current = { seq: decision.seq, ...application };
+      // Status line (spec §2): ONLY a real application announces — an action
+      // that was refused (or a deterministic turn) must never be shown as
+      // having happened. Set AFTER the effects ran so an advance's status
+      // survives advanceTo's per-step resets.
+      if ((application.applied === true || application.applied === "partial") && decision.action) {
+        const kind = decision.action.kind;
+        if (kind in AGENT_ACTION_STATUS_KEYS) {
+          setAgentStatus({ kind: kind as AgentStatusActionKind, appliedAt: Date.now() });
+        }
+      }
       return application;
     },
     [],
@@ -622,6 +702,7 @@ export function useLessonSession(options: {
   // Render assignment (same pattern as statusRef): the async agent applier
   // must judge against the step actually on stage when the decision lands.
   stepRef.current = step;
+  stepIndexRef.current = stepIndex;
   const stageIndex = step ? Math.max(0, LESSON_STAGE_ORDER.indexOf(step.stage)) : 0;
 
   // Seed the tutor identity from the backend shell registry
@@ -662,6 +743,10 @@ export function useLessonSession(options: {
     // previous run — close it best-effort (never blocks the new prepare).
     closeAgentIfOpen("superseded");
     setAgentSay(null);
+    setAgentStatus(null);
+    setAgentBreakOffer(false);
+    setAgentEndEarlyOffer(false);
+    declinedBreakStepRef.current = null;
 
     void prepareLessonShell({
       learnerId,
@@ -837,8 +922,13 @@ export function useLessonSession(options: {
     setAwaitingNext(false);
     // Phase 9: per-step agent bookkeeping resets with the step. The verdict
     // guard clears too — a late agent decision must never act on the step
-    // the learner just left.
+    // the learner just left. Pending agent offers clear for the same reason
+    // (a stale break/wrap-up offer must not chase the learner forward);
+    // agentStatus deliberately survives — the advance status line belongs
+    // to the step transition itself and expires on its own timer.
     setAgentSay(null);
+    setAgentBreakOffer(false);
+    setAgentEndEarlyOffer(false);
     attemptsOnStepRef.current = 0;
     stepStartedAtRef.current = Date.now();
     lastVerdictRef.current = null;
@@ -1014,9 +1104,37 @@ export function useLessonSession(options: {
 
   // Keep the agent applier pointed at the CURRENT shell actions (render
   // assignment — the same pattern as statusRef below). This exists because
-  // applyAgentAction is declared before startBreak/exitAndSave/next; the
-  // agent must reuse those exact flows, never parallel implementations.
-  agentShellActionsRef.current = { startBreak, exitAndSave, next };
+  // applyAgentAction is declared before next; the agent must reuse that
+  // exact flow, never a parallel implementation. (startBreak/exitAndSave
+  // left this ref with the confirm-first offers: the agent no longer
+  // triggers them — only the learner's dialog answer does.)
+  agentShellActionsRef.current = { next };
+
+  // ---- Agent offer confirmations (design: AIVO Learner Shell spec §2) ----
+  // The agent may only OFFER a break or an early wrap-up; these callbacks
+  // are the learner's explicit answers, and they reuse the EXISTING flows.
+  const acceptAgentBreak = React.useCallback(() => {
+    setAgentBreakOffer(false);
+    void startBreak().catch(() => {});
+  }, [startBreak]);
+
+  const declineAgentBreak = React.useCallback(() => {
+    setAgentBreakOffer(false);
+    // Honor the decline for the rest of this step — the applier refuses
+    // repeat offer_break actions with "learner_declined".
+    declinedBreakStepRef.current = stepIndexRef.current;
+  }, []);
+
+  const confirmAgentEndEarly = React.useCallback(() => {
+    // Clears the offer only; the CALLER runs the existing exit flow
+    // including navigation (LessonShellClient.handleExit) so the learner
+    // is never left on a stale stage.
+    setAgentEndEarlyOffer(false);
+  }, []);
+
+  const declineAgentEndEarly = React.useCallback(() => {
+    setAgentEndEarlyOffer(false);
+  }, []);
 
   const logChat = React.useCallback(
     (message: string) => {
@@ -1181,6 +1299,9 @@ export function useLessonSession(options: {
     explainer,
     explainerView,
     agentSay,
+    agentStatus,
+    agentBreakOffer,
+    agentEndEarlyOffer,
     start,
     answer,
     next,
@@ -1190,6 +1311,10 @@ export function useLessonSession(options: {
     startBreak,
     endBreak,
     exitAndSave,
+    acceptAgentBreak,
+    declineAgentBreak,
+    confirmAgentEndEarly,
+    declineAgentEndEarly,
     openChat: setChatOpen,
     logChat,
     voiceFallback,

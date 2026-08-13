@@ -413,6 +413,11 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
       border: identity.border,
       promise: identity.promise,
       shell: identity.shell,
+      // Registry-driven identity (design: AIVO Learner Shell spec §2):
+      // meter label + learner-facing shell name travel with the payload so
+      // the client never hardcodes per-tutor special cases.
+      meterLabel: identity.meterLabel,
+      shellName: identity.shellName,
     },
     ...extra,
   });

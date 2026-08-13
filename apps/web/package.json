@@ -30,6 +30,7 @@
     "@aivo/focus-contract": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
     "@aivo/identity-display": "workspace:*",
+    "@aivo/learner-ui": "workspace:*",
     "@aivo/lesson-media": "workspace:*",
     "@aivo/lesson-shell": "workspace:*",
     "@aivo/mobile-store-contract": "workspace:*",

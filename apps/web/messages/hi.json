@@ -1266,6 +1266,22 @@
       "resumeBody": "तुम {lesson} के कदम {step} पर थे। तुम्हारे सितारे सुरक्षित हैं।",
       "resumeKeepGoing": "आगे बढ़ो",
       "resumeStartFresh": "नए सिरे से शुरू करो",
+      "agent": {
+        "statusAdvance": "अगला कदम तैयार हो रहा है",
+        "statusRemediate": "समझाने का दूसरा तरीका ढूँढ रहे हैं",
+        "statusSwitchModality": "एक ज़्यादा मददगार गतिविधि पर जा रहे हैं",
+        "statusInsertScaffold": "एक मददगार तैयार हो रहा है",
+        "statusEndEarly": "चलो यहीं ख़त्म करें — आज बढ़िया काम किया",
+        "statusPresentSurface": "तुम्हारी वर्कस्पेस तैयार हो रही है",
+        "sayPrefix": "{tutor} कहते हैं:",
+        "breakOfferTitle": "एक छोटा ब्रेक चाहिए?",
+        "breakOfferYes": "हाँ, ब्रेक",
+        "breakOfferKeep": "जारी रखो",
+        "endEarlyTitle": "आज के लिए ख़त्म करें?",
+        "endEarlyBody": "तुमने खूब मेहनत की। हम तुम्हारी जगह सेव करके यहीं रुक सकते हैं — आज का सारा काम सुरक्षित है।",
+        "endEarlyFinish": "ख़त्म करो",
+        "endEarlyKeep": "जारी रखो"
+      },
       "states": {
         "loadingTitle": "{tutor} तुम्हारा पाठ तैयार कर रहा है…",
         "loadingSub": "तुम्हारे लिए एकदम सही कदम सजाए जा रहे हैं",
@@ -1302,6 +1318,12 @@
         "weeklyLimitTitle": "तुमने इस हफ़्ते का सारा सीखना पूरा कर लिया!",
         "weeklyLimitSub": "आराम करते समय भी तुम्हारा दिमाग़ बढ़ता है।",
         "emptyCurriculumTitle": "तुम्हारे पाठ तैयार किए जा रहे हैं"
+      },
+      "unavailable": {
+        "padTitle": "सहेजना अभी तैयार नहीं है",
+        "padBody": "जब तक यह ठीक होता है, तुम्हारा काम इसी डिवाइस पर सुरक्षित रहेगा।",
+        "padAlternate": "यहीं चित्र बनाते रहो",
+        "typedFallbackLine": "यह वाला आज लिखकर होगा।"
       },
       "homework": {
         "title": "होमवर्क में मदद",
@@ -2151,7 +2173,8 @@
         "motivatedBy": "{name} को क्या प्रेरित करता है",
         "brainNotReadyTitle": "ब्रेन प्रोफ़ाइल तैयार हो रही है",
         "brainNotReadyBody": "{name} की वैयक्तिकृत लर्निंग प्रोफ़ाइल अभी तैयार नहीं है। यह मूल्यांकन और शुरुआती सत्रों से बनती है — जल्द ही फिर देखें।",
-        "wellEmpty": "हम अभी भी सीख रहे हैं कि {name} के लिए क्या सबसे अच्छा काम करता है। कुछ सत्रों के बाद हाइलाइट यहाँ दिखाई देंगे।"
+        "wellEmpty": "हम अभी भी सीख रहे हैं कि {name} के लिए क्या सबसे अच्छा काम करता है। कुछ सत्रों के बाद हाइलाइट यहाँ दिखाई देंगे।",
+        "tutorMemoriesLink": "देखें कि ट्यूटर क्या याद रखते हैं"
       },
       "progress": {
         "empty": "अभी तक कोई प्रगति डेटा नहीं",
@@ -2366,7 +2389,60 @@
       "approve": "मंज़ूर करें",
       "decline": "अभी नहीं",
       "approvedConfirmation": "मंज़ूर — यह बदलाव लागू किया जा रहा है।",
-      "declinedConfirmation": "अस्वीकार — कुछ नहीं बदलेगा।"
+      "declinedConfirmation": "अस्वीकार — कुछ नहीं बदलेगा।",
+      "typeTutorStrategyChange": "ट्यूटर का तरीका",
+      "typePreferredSurfaceChange": "पसंदीदा अभ्यास प्रारूप",
+      "typeSelfRegulationSupportAdd": "स्व-नियमन सहायता",
+      "amend": "संशोधित करें…",
+      "amendLabel": "क्या बदलना चाहिए?",
+      "amendHint": "जो बदलाव आप चाहते हैं उसे लिखें — यह आपकी मंज़ूरी के साथ सहेजा जाएगा।",
+      "amendSave": "संशोधित मंज़ूरी सहेजें",
+      "amendedConfirmation": "बदलाव के साथ मंज़ूर — आपका संस्करण लागू किया जा रहा है।",
+      "receipt": "रसीद: {event} · {actor} · {time}",
+      "receiptYou": "आप",
+      "receiptJustNow": "अभी-अभी"
+    },
+    "tutorMemories": {
+      "title": "ट्यूटर क्या याद रखते हैं",
+      "note": "छोटी-छोटी टिप्पणियाँ जो ट्यूटर रखते हैं ताकि पाठ बेहतर ढंग से फिट हों — क्या कारगर है, किसे नरमी से लेना है, और कौन सी जीत मनाने लायक है। आप इन्हें कभी भी देख या हटा सकते हैं।",
+      "kindStrategyPreference": "कारगर रणनीति",
+      "kindInterest": "रुचि",
+      "kindTrigger": "नरमी से लें",
+      "kindWin": "मनाने लायक जीत",
+      "keptBy": "{tutor} ने रखी",
+      "inspect": "जाँचें",
+      "hideDetails": "विवरण छिपाएँ",
+      "fieldTutor": "ट्यूटर",
+      "fieldKind": "प्रकार",
+      "fieldSaved": "सहेजी गई",
+      "fieldForgets": "भूलने की तारीख़",
+      "delete": "हटाएँ",
+      "deleteTitle": "यह स्मृति हर जगह से हटाएँ?",
+      "deleteBody": "इसे पूर्ववत नहीं किया जा सकता।",
+      "deleteConfirm": "हाँ, हटाएँ",
+      "deleteKeep": "रहने दें",
+      "receiptLine": "हटाई गई — {event} · {time}",
+      "announceDeleted": "स्मृति हटा दी गई।",
+      "announceKept": "रखी गई — कुछ नहीं हटाया गया।",
+      "emptyTitle": "अभी कोई स्मृति नहीं",
+      "emptyBody": "जब कोई ट्यूटर इस बारे में उपयोगी टिप्पणी रखेगा कि क्या कारगर है, तो वह आपकी समीक्षा के लिए यहाँ दिखेगी।",
+      "unavailableTitle": "ट्यूटर स्मृति यहाँ सक्रिय नहीं है",
+      "unavailableBody": "अभी कुछ भी याद नहीं रखा जा रहा है। यदि बाद में ट्यूटर स्मृति चालू होती है, तो हर टिप्पणी आपकी समीक्षा के लिए यहाँ दिखेगी।",
+      "errorTitle": "हम ट्यूटर स्मृतियाँ लोड नहीं कर सके"
+    },
+    "sessionReview": {
+      "title": "सत्र समीक्षा",
+      "back": "सत्रों पर वापस जाएँ",
+      "aboutTitle": "इस सत्र के बारे में",
+      "fieldTutor": "ट्यूटर",
+      "fieldLesson": "पाठ",
+      "fieldDate": "तारीख़",
+      "fieldSupports": "सक्रिय सहायताएँ",
+      "fieldNoticed": "ट्यूटर ने क्या देखा",
+      "fieldExplainer": "पूर्वावलोकन",
+      "notFoundTitle": "हमें यह सत्र नहीं मिला",
+      "notFoundBody": "हो सकता है इसे हटा दिया गया हो, या लिंक पुराना हो।",
+      "errorTitle": "हम यह सत्र लोड नहीं कर सके"
     },
     "adaptationExplainability": {
       "title": "पाठ कैसे अनुकूलित होते हैं",
@@ -3284,7 +3360,8 @@
       "explainerFallback": "झलक को पढ़ा या सुना गया",
       "explainerUnavailable": "झलक उपलब्ध नहीं थी",
       "explainerNote": "झलकें वैकल्पिक हैं और इन पर कभी अंक नहीं मिलते",
-      "explainerSkipNote": "छोड़ना भी ठीक है — कुछ शिक्षार्थी सीधे शुरू करना पसंद करते हैं"
+      "explainerSkipNote": "छोड़ना भी ठीक है — कुछ शिक्षार्थी सीधे शुरू करना पसंद करते हैं",
+      "viewSession": "इस सत्र की समीक्षा करें"
     },
     "progress": {
       "title": "प्रगति",
@@ -13972,6 +14049,33 @@
         "activated": "{learner} के लिए AIVO Focus चालू है 🎉",
         "restored": "पुनर्स्थापित — {learner} के लिए AIVO Focus चालू है।",
         "storeUnavailable": "इस डिवाइस पर खरीद उपलब्ध नहीं है। आप वेब फ़ोकस केंद्र से सदस्यता ले सकते हैं।"
+      },
+      "sessionReview": {
+        "title": "सत्र समीक्षा",
+        "back": "सत्रों पर वापस जाएँ",
+        "finished": "{learner} ने {tutor} के साथ “{lesson}” पूरा किया",
+        "completedPill": "पाठ पूरा हुआ",
+        "notCompletedPill": "पाठ पूरा नहीं हुआ",
+        "statMinutes": "मिनट",
+        "statHints": "संकेत",
+        "statBreaks": "विराम",
+        "statStars": "सितारे",
+        "mastery": "कौशल दक्षता",
+        "noticed": "हमने क्या देखा",
+        "confidence": "आत्मविश्वास जाँच: शुरुआत “{start}” से हुई, समापन “{end}” पर हुआ",
+        "supportsActive": "सक्रिय सहायता",
+        "nextStep": "सुझाया गया अगला कदम",
+        "homeworkTie": "होमवर्क से जुड़ाव",
+        "explainerOffered": "झलक दी गई",
+        "explainerWatched": "झलक देखी गई",
+        "explainerPartial": "झलक आंशिक रूप से देखी गई",
+        "explainerSkipped": "झलक छोड़ी गई",
+        "explainerFallback": "झलक को पढ़ा या सुना गया",
+        "explainerUnavailable": "झलक उपलब्ध नहीं थी",
+        "explainerNote": "झलकें वैकल्पिक हैं और इन पर कभी अंक नहीं मिलते",
+        "explainerSkipNote": "छोड़ना भी ठीक है — कुछ शिक्षार्थी सीधे शुरू करना पसंद करते हैं",
+        "notFoundTitle": "हमें यह सत्र नहीं मिला",
+        "notFoundBody": "हो सकता है इसे हटा दिया गया हो, या लिंक पुराना हो।"
       }
     },
     "roleName": {

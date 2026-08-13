@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, Pressable, ActivityIndicator, ScrollView, StyleSheet } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Tutor } from "@mobile/shared";
@@ -26,6 +27,7 @@ import {
   MasteryBar,
   PhoneSupportBar,
   ResumeCard,
+  StageCounter,
   StepActivity,
   SupportToolbar,
   SystemStateCard,
@@ -49,6 +51,15 @@ import {
  *    a failed save shows an honest retry state, never a fake celebration;
  *  - system states (subscription, baseline, weekly limit, …) surface their
  *    real gate reason with a real way forward — no generic retry loops.
+ *
+ * Phone lesson chrome (Design: AIVO Learner Shell spec §2 — condensed lesson
+ * chrome, Phase 4 polish): App.tsx's lesson-mode branch suppresses the
+ * greeting header and hands this screen the full flex column, so the phone
+ * layout here owns its own ScrollView, shows ONE compact stage header (tutor ·
+ * "Step X of Y" · exit) above the activity, replaces the six-dot roadmap with
+ * the one-line "Stage X of Y · label" counter (the described roadmap lives in
+ * the "⋯" sheet), and pins PhoneSupportBar in a non-scrolling footer slot
+ * with safe-area bottom padding. Tablets keep the in-flow layout and rail.
  */
 export function TutorStage({ tablet }: { tablet?: boolean }) {
   const { setScreen, currentUser, stageTutor } = useApp();
@@ -191,7 +202,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
 
   // Fail closed: no authenticated learner → no lesson, no demo identity.
   if (!learnerId) {
-    return (
+    const gate = (
       <View>
         <BackToHome />
         <View style={s.gate}>
@@ -204,6 +215,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           </ScanTarget>
         </View>
       </View>
+    );
+    // Phone lesson mode owns its scroll (App.tsx hands over the full column).
+    return tablet ? gate : (
+      <ScrollView contentContainerStyle={s.phoneScroll} showsVerticalScrollIndicator={false}>{gate}</ScrollView>
     );
   }
 
@@ -234,6 +249,9 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   );
 
   let body: React.ReactNode;
+  // Phone-only: PhoneSupportBar leaves the scrolling column for the pinned
+  // footer slot below the ScrollView (spec §2 — supports always reachable).
+  let phoneFooter: React.ReactNode = null;
   if (session.status === "loading") {
     body = (
       <View style={s.gate}>
@@ -355,7 +373,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         />
         {session.awaitingNext ? (
           <ScanTarget onActivate={session.next} label={t("next")}>
-            <Pressable onPress={session.next} accessibilityRole="button" style={s.nextBtn}>
+            <Pressable onPress={session.next} accessibilityRole="button" testID="lesson-next" style={s.nextBtn}>
               <Text style={s.nextBtnText}>{t("next")}</Text>
             </Pressable>
           </ScanTarget>
@@ -383,6 +401,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         <PhoneSupportBar
           tutor={shellTutor}
           disabled={session.awaitingNext}
+          // The "⋯" sheet's described Today's-plan roadmap (spec §2).
+          stageIndex={session.stageIndex}
           onStuck={() => void session.stuck()}
           onReadAloud={readCurrentAloud}
           onBreak={() => void session.startBreak()}
@@ -393,7 +413,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         />
       )
     ) : null;
-    const aacStrip = tablet && session.step.kind !== "welcome" ? (
+    // AAC quick words on EVERY surface (spec §5): the Pad keeps the strip in
+    // its live rail; phones render the same card in the lesson column — the
+    // old tablet-only gate is gone.
+    const aacStrip = session.step.kind !== "welcome" ? (
       <AacQuickWords tutorName={shellTutor.name} disabled={session.awaitingNext} onTap={handleAac} />
     ) : null;
     // In-lesson chat (web ChatDrawer parity): the SAME api.tutorTurn call with
@@ -417,39 +440,69 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onLog={session.logChat}
       />
     ) : null;
-    body = tablet ? (
-      <View style={s.twoCol}>
-        <View style={{ flex: 1.2 }}>{activity}{feedback}</View>
-        {/* Pad live rail (design): today's plan · key words · AAC · brain line. */}
-        <View style={{ flex: 1 }}>
-          {supports}
-          <LessonLiveRail
-            step={session.step}
-            lesson={session.lesson}
-            tutor={shellTutor}
-            renderProfile={session.renderProfile}
-            stageIndex={session.stageIndex}
-            aacSlot={aacStrip}
-          />
+    if (tablet) {
+      body = (
+        <View style={s.twoCol}>
+          <View style={{ flex: 1.2 }}>{activity}{feedback}</View>
+          {/* Pad live rail (design): today's plan · key words · AAC · brain line. */}
+          <View style={{ flex: 1 }}>
+            {supports}
+            <LessonLiveRail
+              step={session.step}
+              lesson={session.lesson}
+              tutor={shellTutor}
+              renderProfile={session.renderProfile}
+              stageIndex={session.stageIndex}
+              aacSlot={aacStrip}
+            />
+          </View>
+          {chat}
         </View>
-        {chat}
-      </View>
-    ) : (
-      <>
-        {activity}
-        {feedback}
-        {supports}
-        {chat}
-      </>
-    );
+      );
+    } else {
+      // Phone: the support bar pins below the scroll (footer slot); the AAC
+      // strip keeps the design's rail order (after the activity + feedback).
+      body = (
+        <>
+          {activity}
+          {feedback}
+          {aacStrip}
+          {chat}
+        </>
+      );
+      phoneFooter = supports;
+    }
   } else {
     body = null;
   }
 
   const inLesson = session.status === "inStep";
-  return (
-    <View>
-      <BackToHome />
+  const breakNudge = session.breakNudge && !session.onBreak ? (
+    <View style={s.nudgeBar} accessibilityLiveRegion="polite">
+      <Text style={s.nudgeText}>{t("breakNudge")}</Text>
+      <ScanTarget onActivate={() => void session.startBreak()} label={t("takeBreak")} radius={999}>
+        <Pressable
+          onPress={() => void session.startBreak()}
+          accessibilityRole="button"
+          style={s.nudgeTakeBtn}
+        >
+          <Text style={s.nudgeTakeText}>{t("takeBreak")}</Text>
+        </Pressable>
+      </ScanTarget>
+      <ScanTarget onActivate={session.dismissBreakNudge} label={t("breakNudgeDismiss")} radius={999}>
+        <Pressable
+          onPress={session.dismissBreakNudge}
+          accessibilityRole="button"
+          accessibilityLabel={t("breakNudgeDismiss")}
+          style={s.nudgeDismissBtn}
+        >
+          <Text style={s.nudgeDismissText}>{t("breakNudgeDismiss")}</Text>
+        </Pressable>
+      </ScanTarget>
+    </View>
+  ) : null;
+  const column = (
+    <>
       {/* Offline is NOT a gate (design §3): the saved lesson keeps playing,
           writes queue durably, and this persistent top banner says exactly
           that — same copy/key as the web shell's banner. */}
@@ -459,7 +512,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
       {header}
-      {inLesson ? <LessonRoadmap stageIndex={session.stageIndex} /> : null}
+      {/* Roadmap per surface (spec §2): the tablet keeps the six-dot row;
+          the phone gets the one-line "Stage X of Y · label" counter — the
+          full described list lives in the "⋯" supports sheet. */}
+      {inLesson ? (tablet ? <LessonRoadmap stageIndex={session.stageIndex} /> : <StageCounter stageIndex={session.stageIndex} />) : null}
       {inLesson ? <MasteryBar masteryStart={session.masteryStart} masteryEst={session.masteryEst} stars={session.stars} /> : null}
       {session.usage?.exhausted ? (
         <View style={s.usageBanner}>
@@ -467,35 +523,51 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
       {body}
-      {session.breakNudge && !session.onBreak ? (
-        <View style={s.nudgeBar} accessibilityLiveRegion="polite">
-          <Text style={s.nudgeText}>{t("breakNudge")}</Text>
-          <ScanTarget onActivate={() => void session.startBreak()} label={t("takeBreak")} radius={999}>
-            <Pressable
-              onPress={() => void session.startBreak()}
-              accessibilityRole="button"
-              style={s.nudgeTakeBtn}
-            >
-              <Text style={s.nudgeTakeText}>{t("takeBreak")}</Text>
-            </Pressable>
-          </ScanTarget>
-          <ScanTarget onActivate={session.dismissBreakNudge} label={t("breakNudgeDismiss")} radius={999}>
-            <Pressable
-              onPress={session.dismissBreakNudge}
-              accessibilityRole="button"
-              accessibilityLabel={t("breakNudgeDismiss")}
-              style={s.nudgeDismissBtn}
-            >
-              <Text style={s.nudgeDismissText}>{t("breakNudgeDismiss")}</Text>
-            </Pressable>
-          </ScanTarget>
-        </View>
-      ) : null}
+      {breakNudge}
+    </>
+  );
+  if (tablet) {
+    // Tablet: in-flow inside the app chrome's ScrollView, as before.
+    return (
+      <View>
+        <BackToHome />
+        {column}
+      </View>
+    );
+  }
+  // Phone lesson mode (spec §2): the stage owns the full column — its own
+  // ScrollView plus the pinned, non-scrolling footer slot for the support
+  // bar (safe-area aware; the Shell's SafeAreaView covers the top only).
+  // Back navigation folds into the stage header's save-and-exit control, so
+  // exactly one compact header sits above the activity.
+  return (
+    <View style={s.phoneRoot}>
+      <ScrollView contentContainerStyle={s.phoneScroll} showsVerticalScrollIndicator={false}>
+        {column}
+      </ScrollView>
+      {phoneFooter ? <PhoneFooterSlot>{phoneFooter}</PhoneFooterSlot> : null}
+    </View>
+  );
+}
+
+/** Non-scrolling footer slot for the pinned phone support bar — safe-area
+ *  bottom padding via the insets context (null-safe: renders with the 10px
+ *  floor when no SafeAreaProvider is mounted, e.g. under test). */
+function PhoneFooterSlot({ children }: { children: React.ReactNode }) {
+  const insets = React.useContext(SafeAreaInsetsContext);
+  return (
+    <View style={[s.phoneFooter, { paddingBottom: Math.max(insets?.bottom ?? 0, 10) }]} testID="lesson-footer-slot">
+      {children}
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  // Phone lesson-mode column (spec §2): the stage owns scrolling; the footer
+  // slot below the ScrollView never scrolls away.
+  phoneRoot: { flex: 1 },
+  phoneScroll: { padding: 18, paddingBottom: 28 },
+  phoneFooter: { paddingHorizontal: 18, paddingTop: 6 },
   header: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14, marginBottom: 12, ...shadow(3) },
   headerTutor: { fontWeight: "800", fontSize: 15, color: C.ink },
   headerStep: { fontSize: 12, color: C.muted, fontFamily: FONT.body, marginTop: 2 },

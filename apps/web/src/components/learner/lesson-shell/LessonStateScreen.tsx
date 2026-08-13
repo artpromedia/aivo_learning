@@ -8,13 +8,39 @@ import { tutorOrFallback } from "./identity";
 
 type SystemState = Exclude<PrepareLessonResponse["status"], "ready" | "resume">;
 
+/**
+ * All nine designed gate cards (design: AIVO Learner Shell spec §2 — the
+ * gate-card set): the seven specs/04 prepare system states plus the resume
+ * offer and the prepare-failed-while-offline card.
+ */
+export type LessonStateScreenState = SystemState | "resume" | "offline";
+
+/** Per-state icon, rendered PRIMARY in the card badge (the tutor emoji
+ *  rides along as the small secondary chip). */
+export const STATE_ICONS: Record<LessonStateScreenState, string> = {
+  learner_inactive: "⏸️",
+  missing_brain: "🧠",
+  baseline_required: "🌱",
+  empty_curriculum: "🗺️",
+  subscription_needed: "🔑",
+  weekly_limit_reached: "⏳",
+  tutor_unavailable: "🔧",
+  resume: "📖",
+  offline: "📡",
+};
+
 export interface LessonStateScreenProps {
-  state: SystemState;
+  state: LessonStateScreenState;
   tutor: TutorShellIdentity | null;
   tutorSlug: string;
   learnerId: string;
   context: Record<string, string | number | null> | null;
   onRetry: () => void;
+  /** Resume card only: the saved-session facts the body interpolates. */
+  resume?: { stepIndex: number; lessonTitle: string } | null;
+  /** Resume card CTAs — the SAME start flows the shell already owns. */
+  onResumeKeepGoing?: () => void;
+  onResumeStartFresh?: () => void;
 }
 
 interface Cta {
@@ -28,8 +54,20 @@ interface Cta {
  * The specs/04 system states — never blame the learner, always a way
  * forward, celebrate limits, keep errors calm. Every CTA is real: the
  * baseline CTA routes to the actual baseline runner, retry re-runs prepare.
+ * Extended (design: AIVO Learner Shell spec §2) to the full nine-card set:
+ * per-state icon primary, tutor emoji secondary, one primary CTA per card.
  */
-export function LessonStateScreen({ state, tutor: tutorIn, tutorSlug, learnerId, context, onRetry }: LessonStateScreenProps) {
+export function LessonStateScreen({
+  state,
+  tutor: tutorIn,
+  tutorSlug,
+  learnerId,
+  context,
+  onRetry,
+  resume,
+  onResumeKeepGoing,
+  onResumeStartFresh,
+}: LessonStateScreenProps) {
   const t = useTranslations("learner.lesson");
   const format = useFormatter();
   const tutor = tutorOrFallback(tutorIn, tutorSlug);
@@ -107,17 +145,41 @@ export function LessonStateScreen({ state, tutor: tutorIn, tutorSlug, learnerId,
       sub = t("states.inactiveSub");
       ctas = [backCta(t("states.inactiveCta"))];
       break;
+    case "resume":
+      // The saved-session offer, now a designed gate card: same strings and
+      // the same start flows the inline block used (Keep going / Start fresh).
+      title = t("resumeTitle");
+      sub = t("resumeBody", { step: (resume?.stepIndex ?? 0) + 1, lesson: resume?.lessonTitle ?? "" });
+      ctas = [
+        { label: t("resumeKeepGoing"), onClick: onResumeKeepGoing, variant: "primary" },
+        { label: t("resumeStartFresh"), onClick: onResumeStartFresh, variant: "ghost" },
+      ];
+      break;
+    case "offline":
+      // ONLY when prepare itself failed with no connection: there is no saved
+      // lesson on stage to keep playing, so this card is the honest state.
+      // (Mid-lesson offline keeps the banner + working lesson — never this.)
+      title = t("states.offlineTitle");
+      sub = t("states.offlineSub");
+      ctas = [{ label: t("states.offlineCta"), onClick: onRetry, variant: "primary" }];
+      break;
   }
 
   return (
     <div className="mx-auto max-w-md px-4 py-14">
       <div className="rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card">
         <div
-          className="mx-auto mb-4 grid size-16 place-items-center rounded-full text-[30px]"
+          className="relative mx-auto mb-4 grid size-16 place-items-center rounded-full text-[30px]"
           style={{ background: tutor.tint, border: `1px solid ${tutor.border}` }}
           aria-hidden
         >
-          {tutor.emoji}
+          {STATE_ICONS[state]}
+          <span
+            className="absolute -bottom-1 -right-1.5 grid size-7 place-items-center rounded-full border bg-card text-[14px] shadow-card"
+            style={{ borderColor: tutor.border }}
+          >
+            {tutor.emoji}
+          </span>
         </div>
         <h2 className="font-heading text-xl font-bold text-ink">{title}</h2>
         <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{sub}</p>

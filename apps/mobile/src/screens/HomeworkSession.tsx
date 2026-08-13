@@ -6,6 +6,7 @@ import { api } from "@mobile/shared";
 import type { HomeworkAssignment } from "@mobile/shared";
 import type { HomeworkSessionStart } from "@/lib/contracts/types";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
+import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations, useLocale } from "@mobile/i18n";
@@ -32,7 +33,7 @@ import { useProtectedSession } from "@mobile/focus/useProtectedSession";
  * listHomework read the web homework surfaces use.
  */
 export function HomeworkSession({ tablet }: { tablet?: boolean }) {
-  const { goBack, canGoBack, navigate, setStageTutor } = useApp();
+  const { goBack, canGoBack, navigate } = useApp();
   const intent = useRouteIntent("homework-session");
   const t = useTranslations("mobile.pages.homeworkSession");
   const { theme, a11y } = useLearnerProfile();
@@ -107,13 +108,23 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
             hitTarget={a11y.hitTarget}
             onExit={backToHomework}
             onTutorHandoff={async (tutorId) => {
-              // Same handoff as the generic intake: open a REAL learning-svc
-              // session in homework mode, then enter the shared tutor shell.
-              const subject = assignment.detectedSubject ?? assignment.subject;
-              const session = await api.startLessonSession(learnerId, tutorId, { topic: subject, contentType: "homework" });
-              if (session.status !== "success") return false;
-              setStageTutor(tutorId);
-              navigate("stage", { stageTutor: tutorId });
+              // Same handoff as the generic intake (Homework.tsx): enter the
+              // tutor stage with a homework-mode RouteIntent — TutorStage runs
+              // the canonical Adaptive Lesson Shell (ADR 0004) and prepares
+              // its OWN durable session from intent.mode, so pre-opening a
+              // legacy learning-svc session here would only leak one.
+              navigate("stage", {
+                intent: navIntent({
+                  canonicalPath: `/learner/stage/${tutorId}?mode=homework`,
+                  role: "learner",
+                  screen: "stage",
+                  params: { tutorId },
+                  query: { mode: "homework" },
+                  mode: "homework",
+                  parentDestination: "homework",
+                }),
+                stageTutor: tutorId,
+              });
               return true;
             }}
           />

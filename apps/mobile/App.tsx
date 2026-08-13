@@ -76,6 +76,7 @@ import { Settings } from "@mobile/screens/Settings";
 import { SpecialNeeds } from "@mobile/screens/SpecialNeeds";
 import { LearnerSurfaces } from "@mobile/screens/LearnerSurfaces";
 import { ParentSessions } from "@mobile/screens/ParentSessions";
+import { SessionReview } from "@mobile/screens/SessionReview";
 import { ParentNotifications } from "@mobile/screens/ParentNotifications";
 import { Resources } from "@mobile/screens/Resources";
 import { ResourceDetail } from "@mobile/screens/ResourceDetail";
@@ -172,16 +173,31 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
       </View>
     );
   }
+  // Lesson mode (Design: AIVO Learner Shell spec §2 — condensed lesson
+  // chrome): while the tutor stage is up on a phone, the greeting header is
+  // suppressed (the stage's own compact header is the ONE header above the
+  // activity; LearnerBackRow keeps the back affordance) and the stage gets
+  // the full flex column so it can own scrolling and pin PhoneSupportBar in
+  // a real non-scrolling footer slot (see TutorStage).
+  const lessonMode = screen === "stage" || screen === "tutor";
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <NavGuardDialog />
       {/* The ONE supportive intercept card for every guard-blocked target. */}
       <FocusBlockedCard />
       <LearnerBackRow tint={theme.text} />
-      <LearnerHeader />
-      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
-        <ScreenBody screen={screen}>{body}</ScreenBody>
-      </ScrollView>
+      {lessonMode ? (
+        <View style={{ flex: 1 }}>
+          <ScreenBody screen={screen}>{body}</ScreenBody>
+        </View>
+      ) : (
+        <>
+          <LearnerHeader />
+          <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
+            <ScreenBody screen={screen}>{body}</ScreenBody>
+          </ScrollView>
+        </>
+      )}
     </View>
   );
 }
@@ -320,6 +336,11 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // user's id), and routeParity declares caregiver/sessions → ParentSessions,
     // so both guardian roles share the gate.
     (role === "parent" || role === "caregiver") && screen === "sessions" ? <ParentSessions /> :
+    // Per-session lesson review (Design: AIVO Parent Educator Review spec §1).
+    // PARENT-ONLY: the route exists only in the parent parity table, and the
+    // screen re-checks the summary's learnerId against the link's before it
+    // renders — a caregiver link to it resolves wrong-role, not this screen.
+    role === "parent" && screen === "session-review" ? <SessionReview tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "notifications" ? <ParentNotifications /> :
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :

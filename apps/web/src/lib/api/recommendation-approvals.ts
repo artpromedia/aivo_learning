@@ -52,6 +52,19 @@ export interface ProfileRecommendation {
   status: ProfileRecommendationStatus;
   createdAt: string;
   updatedAt: string;
+  /**
+   * Decision audit fields the service stamps server-side from the VERIFIED
+   * actor (routes/recommendations.ts applyDecision / decline handler) —
+   * present on decided rows, absent on pending ones. Receipts render from
+   * these when the response carries them; never written by this client.
+   */
+  decidedBy?: string | null;
+  decidedRole?: string | null;
+  decidedAt?: string | null;
+  /** Parent-supplied replacement value on an AMENDED decision. */
+  amendedValue?: unknown;
+  declineReason?: string | null;
+  appliedAt?: string | null;
 }
 
 const SVC = "recommendations";
@@ -132,6 +145,28 @@ export function decideProfileRecommendation(
     SVC,
     `/api/recommendations/${encodeURIComponent(recommendationId)}/${decision}`,
     { method: "POST", body: reason ? { reason } : {} },
+    (w) => w?.recommendation ?? null,
+    () => ok<ProfileRecommendation | null>(null),
+  );
+}
+
+/**
+ * Approve WITH a change (Design: AIVO Parent Educator Review spec §1).
+ * POST /api/recommendations/:id/amend — the server's DecisionBody requires
+ * `amendedValue` (400 without it) and derives the actor from the verified
+ * session exactly like accept/decline; the amended value is persisted on the
+ * row and applied in place of the proposed one. For the tutor-agent proposal
+ * types the amended value is the parent's change note — free text describing
+ * the version of the proposal they actually approve.
+ */
+export function amendProfileRecommendation(
+  recommendationId: string,
+  amendedValue: unknown,
+): Promise<Result<ProfileRecommendation | null>> {
+  return viaServiceWrite<{ recommendation?: ProfileRecommendation }, ProfileRecommendation | null>(
+    SVC,
+    `/api/recommendations/${encodeURIComponent(recommendationId)}/amend`,
+    { method: "POST", body: { amendedValue } },
     (w) => w?.recommendation ?? null,
     () => ok<ProfileRecommendation | null>(null),
   );

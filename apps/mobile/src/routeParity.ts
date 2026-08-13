@@ -110,7 +110,15 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // parent classwork endpoint, and the surface carries no controls.
     "learners/[learnerId]/classwork": { mobileScreen: "parent-classwork", component: "ParentClasswork" },
     "learners/[learnerId]/iep": { mobileScreen: "iep-review", component: "ParentIepReview" },
+    // Tutor-memories review (Design: AIVO Parent Educator Review spec §1) is a
+    // web detail surface for now; the deep link lands on the learner profile,
+    // which carries the entry into the same family-governed data.
+    "learners/[learnerId]/memories": { mobileScreen: "learner-detail", component: "LearnerDetail" }, // parity-collapse-ok: no native memories detail yet — both rows land on the learner profile, which is the same family-governed record; a dedicated screen replaces this row when it ships.
     "learners/[learnerId]/progress": { mobileScreen: "progress", component: "GuardianProgress" },
+    // Per-session review detail (same spec) — a REAL native screen: it reads
+    // THAT session's summary (getLessonShellSummary) and verifies the summary
+    // belongs to [learnerId] before rendering, so neither param is decorative.
+    "learners/[learnerId]/sessions/[sessionId]": { mobileScreen: "session-review", component: "SessionReview" },
     // Baseline Readiness Center (ADR 0014, board 1d) — parent-only surface;
     // contextual (reached from CareTeam / ParentHome), so it has no nav-registry
     // destination and destinations.ts derives it from this row.

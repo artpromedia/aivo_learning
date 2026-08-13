@@ -19,16 +19,16 @@ export function CompleteOverlay({ summary, tutor }: { summary: SessionSummary; t
   const to = Math.max(0, Math.min(100, Math.round(summary.masteryTo)));
   const [barPct, setBarPct] = React.useState(from);
 
-  // Homework sessions keep the subject tutor's slug but wear the homework
-  // desk frame (prepare merges HOMEWORK_SHELL presentation over the tutor),
-  // so the frame — not the slug — decides the homework meter label; the
-  // registry's meterLabel covers Harmony's "Feeling stronger".
+  // Registry-driven meter label (design: AIVO Learner Shell spec §2): the
+  // identity payload carries meterLabel (homework frame → "homework",
+  // Harmony → "feeling"). Old payloads without it keep the legacy fallbacks:
+  // the homework-desk frame string match, then the client-side registry
+  // lookup — so nothing changes for sessions prepared before the field.
+  const meterKind =
+    tutor.meterLabel ??
+    (tutor.shell === HOMEWORK_SHELL.shell ? "homework" : getTutorShell(tutor.slug)?.meterLabel);
   const meterLabel =
-    tutor.shell === HOMEWORK_SHELL.shell
-      ? t("masteryHomework")
-      : getTutorShell(tutor.slug)?.meterLabel === "feeling"
-        ? t("masteryFeeling")
-        : t("completeMastery");
+    meterKind === "homework" ? t("masteryHomework") : meterKind === "feeling" ? t("masteryFeeling") : t("completeMastery");
 
   React.useEffect(() => {
     const raf = requestAnimationFrame(() => setBarPct(to));

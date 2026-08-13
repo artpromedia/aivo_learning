@@ -1,0 +1,173 @@
+/**
+ * Per-session lesson review (web /parent/learners/[learnerId]/sessions/
+ * [sessionId] parity; Design: AIVO Parent Educator Review spec §1).
+ *
+ * The point of this screen is that the sessionId is REAL context, not a
+ * decorative parity row, so the acceptance here pins:
+ *   • the read is issued for the sessionId carried by the RouteIntent — a
+ *     different link fetches a different session;
+ *   • the payload renders honestly (tutor + lesson, date, minutes, hints,
+ *     breaks, stars, mastery movement, observations, supports, next step) and
+ *     absent optional fields render NOTHING;
+ *   • a 404 and a summary belonging to another learner both end on the honest
+ *     not-found recovery — never a stand-in session;
+ *   • nothing on a parent-facing surface names a provider or a model.
+ */
+import * as React from "react";
+import { render, screen, waitFor } from "@testing-library/react-native";
+
+const mockGetSummary = jest.fn();
+jest.mock("@/lib/api/lesson-shell", () => ({
+  getLessonShellSummary: (...args: unknown[]) => mockGetSummary(...args),
+}));
+
+const mockNavigate = jest.fn();
+const mockGoBack = jest.fn(() => true);
+const mockRoute: {
+  intent: { screen: string; params: Record<string, string>; learnerContext: string | null } | null;
+} = { intent: null };
+
+jest.mock("@mobile/AppContext", () => ({
+  useApp: () => ({
+    scenario: "populated",
+    role: "parent",
+    screen: "session-review",
+    navigate: mockNavigate,
+    goBack: mockGoBack,
+    canGoBack: true,
+  }),
+  useRouteIntent: (screenId: string) =>
+    mockRoute.intent && mockRoute.intent.screen === screenId ? mockRoute.intent : null,
+}));
+
+import { SessionReview } from "@mobile/screens/SessionReview";
+
+const LEARNER_ID = "l-ada";
+
+function summaryFixture(over: Record<string, unknown> = {}) {
+  return {
+    learnerId: LEARNER_ID,
+    learner: "Ada",
+    tutorSlug: "nova",
+    tutorName: "Nova",
+    subject: "Math",
+    lesson: "Comparing fractions",
+    skillCode: "4.NF.2",
+    completed: true,
+    date: "2026-08-01T15:00:00.000Z",
+    mins: 18,
+    hintsUsed: 3,
+    breaks: 1,
+    stars: 4,
+    masteryFrom: 41.4,
+    masteryTo: 62.6,
+    confidence: { start: "unsure", end: "steady" },
+    flagsUsed: ["Used fraction bars", "Asked for another way once"],
+    supportsActive: ["Read aloud", "Extra time"],
+    nextUp: "Equivalent fractions with unlike denominators",
+    homeworkTie: null,
+    ...over,
+  };
+}
+
+const ok = (data: unknown) => Promise.resolve({ status: "success" as const, data });
+const fail = (code: string) =>
+  Promise.resolve({ status: "error" as const, error: { code, message: code } });
+
+function intentFor(sessionId: string, learnerId: string = LEARNER_ID) {
+  return {
+    screen: "session-review",
+    params: { learnerId, sessionId },
+    learnerContext: learnerId,
+  };
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockRoute.intent = intentFor("s-42");
+});
+
+describe("SessionReview", () => {
+  it("reads the session named by the route intent — a different link reads a different session", async () => {
+    mockGetSummary.mockImplementation(() => ok({ sessionId: "s-42", summary: summaryFixture(), createdAt: "2026-08-01T15:30:00.000Z" }));
+    const first = render(<SessionReview />);
+    await waitFor(() => expect(mockGetSummary).toHaveBeenCalledWith("s-42"));
+    first.unmount();
+
+    mockRoute.intent = intentFor("s-99");
+    render(<SessionReview />);
+    await waitFor(() => expect(mockGetSummary).toHaveBeenCalledWith("s-99"));
+  });
+
+  it("renders the payload honestly — tutor, lesson, stats, mastery movement, observations, supports, next step", async () => {
+    mockGetSummary.mockImplementation(() => ok({ sessionId: "s-42", summary: summaryFixture(), createdAt: "2026-08-01T15:30:00.000Z" }));
+    render(<SessionReview />);
+
+    await waitFor(() => expect(screen.getByText("Ada finished “Comparing fractions” with Nova")).toBeTruthy());
+    expect(screen.getByText("Lesson completed")).toBeTruthy();
+    // Stat values come from the payload, never a placeholder.
+    expect(screen.getByText("18")).toBeTruthy();
+    expect(screen.getByText("3")).toBeTruthy();
+    expect(screen.getByText("1")).toBeTruthy();
+    expect(screen.getByText("4")).toBeTruthy();
+    // Mastery movement is the rounded from → to of the real numbers.
+    expect(screen.getByText("41% → 63%")).toBeTruthy();
+    expect(screen.getByText("•  Used fraction bars")).toBeTruthy();
+    expect(screen.getByText("•  Asked for another way once")).toBeTruthy();
+    expect(screen.getByText("Supports active: Read aloud · Extra time")).toBeTruthy();
+    expect(screen.getByText("Equivalent fractions with unlike denominators")).toBeTruthy();
+    // homeworkTie is null and the explainer was never offered — neither
+    // section is invented.
+    expect(screen.queryByText("Homework connection")).toBeNull();
+    expect(screen.queryByText("Preview offered")).toBeNull();
+  });
+
+  it("an unfinished session says so instead of claiming completion", async () => {
+    mockGetSummary.mockImplementation(() =>
+      ok({ sessionId: "s-42", summary: summaryFixture({ completed: false }), createdAt: "2026-08-01T15:30:00.000Z" }),
+    );
+    render(<SessionReview />);
+    await waitFor(() => expect(screen.getByText("Lesson not finished")).toBeTruthy());
+    expect(screen.queryByText("Lesson completed")).toBeNull();
+  });
+
+  it("a 404 from the server ends on the not-found recovery, never a stand-in session", async () => {
+    mockGetSummary.mockImplementation(() => fail("SVC_404"));
+    render(<SessionReview />);
+    await waitFor(() => expect(screen.getByText("We couldn't find this session")).toBeTruthy());
+    expect(screen.getByTestId("recovery-not-found")).toBeTruthy();
+  });
+
+  it("a summary belonging to ANOTHER learner is refused, not rendered", async () => {
+    mockGetSummary.mockImplementation(() =>
+      ok({ sessionId: "s-42", summary: summaryFixture({ learnerId: "l-someone-else", learner: "Bo" }), createdAt: "2026-08-01T15:30:00.000Z" }),
+    );
+    render(<SessionReview />);
+    await waitFor(() => expect(screen.getByTestId("recovery-not-found")).toBeTruthy());
+    expect(screen.queryByText("Ada finished “Comparing fractions” with Nova")).toBeNull();
+    expect(screen.queryByText(/Bo/)).toBeNull();
+  });
+
+  it("a link with no sessionId never fetches and lands on the not-found recovery", async () => {
+    mockRoute.intent = { screen: "session-review", params: { learnerId: LEARNER_ID }, learnerContext: LEARNER_ID };
+    render(<SessionReview />);
+    await waitFor(() => expect(screen.getByTestId("recovery-not-found")).toBeTruthy());
+    expect(mockGetSummary).not.toHaveBeenCalled();
+  });
+
+  it("names no provider or model anywhere on this parent-facing surface", async () => {
+    mockGetSummary.mockImplementation(() =>
+      ok({
+        sessionId: "s-42",
+        summary: summaryFixture({ explainerOffered: true, explainerOutcome: "skipped", homeworkTie: "Tonight's fractions worksheet" }),
+        createdAt: "2026-08-01T15:30:00.000Z",
+      }),
+    );
+    const view = render(<SessionReview />);
+    await waitFor(() => expect(screen.getByText("Preview skipped")).toBeTruthy());
+    const rendered = JSON.stringify(view.toJSON());
+    for (const forbidden of ["OpenAI", "GPT", "Anthropic", "Claude", "Gemini", "Llama", "Mistral", "Bedrock", "Azure", "model:"]) {
+      expect(rendered.toLowerCase()).not.toContain(forbidden.toLowerCase());
+    }
+  });
+});

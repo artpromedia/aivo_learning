@@ -402,6 +402,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           slug: identity.slug, name: identity.name, emoji: identity.emoji, subject: identity.subject,
           color: identity.color, tint: identity.tint, border: identity.border,
           promise: identity.promise, shell: identity.shell,
+          // Registry-driven identity (design: AIVO Learner Shell spec §2):
+          // meterLabel + shellName travel with the payload so clients never
+          // hardcode per-tutor special cases.
+          meterLabel: identity.meterLabel, shellName: identity.shellName,
         },
         ...extra,
       };

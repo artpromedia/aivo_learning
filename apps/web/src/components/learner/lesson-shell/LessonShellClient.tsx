@@ -23,10 +23,12 @@ import { useLearnerFocusSession } from "@/lib/focus/useLearnerFocusSession";
 import { GuardInterceptCard } from "@/components/learner/focus/GuardInterceptCard";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
-import { Button } from "@/components/primitives/Button";
+import { AgentSayBubble, AgentStatusLine } from "./AgentStatusLine";
+import { BreakOfferDialog } from "./BreakOfferDialog";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
 import { CoachDock } from "./CoachDock";
+import { EndEarlyDialog } from "./EndEarlyDialog";
 import { CompleteOverlay } from "./CompleteOverlay";
 import { FeedbackBanner } from "./FeedbackBanner";
 import { HintPanel } from "./HintPanel";
@@ -207,6 +209,21 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   }
 
   if (view.status === "error") {
+    // Prepare failed with no connection → the designed offline gate card
+    // (spec §2). This is NOT the mid-lesson state: once a lesson is on
+    // stage, offline keeps the banner + the working lesson, never a gate.
+    if (!view.online) {
+      return (
+        <LessonStateScreen
+          state="offline"
+          tutor={view.tutor}
+          tutorSlug={tutorSlug}
+          learnerId={learnerId}
+          context={view.stateContext}
+          onRetry={() => view.start()}
+        />
+      );
+    }
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <ErrorState onRetry={() => view.start()} />
@@ -235,24 +252,20 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         </div>
       );
     }
+    // The designed resume gate card (spec §2) — same strings, same start
+    // flows (Keep going resumes the saved session, Start fresh replaces it).
     return (
-      <div className="mx-auto max-w-md px-4 py-14">
-        <div className="rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card">
-          <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-16 w-auto motion-safe:animate-floaty" />
-          <h2 className="mt-4 font-heading text-xl font-bold text-ink">{t("resumeTitle")}</h2>
-          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
-            {t("resumeBody", { step: view.resume.stepIndex + 1, lesson: view.resume.lessonTitle })}
-          </p>
-          <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
-            <Button variant="primary" size="sm" onClick={() => view.start({ resumeSessionId: view.resume!.sessionId })}>
-              {t("resumeKeepGoing")}
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => view.start({ startFresh: true })}>
-              {t("resumeStartFresh")}
-            </Button>
-          </div>
-        </div>
-      </div>
+      <LessonStateScreen
+        state="resume"
+        tutor={view.tutor}
+        tutorSlug={tutorSlug}
+        learnerId={learnerId}
+        context={view.stateContext}
+        onRetry={() => view.start()}
+        resume={{ stepIndex: view.resume.stepIndex, lessonTitle: view.resume.lessonTitle }}
+        onResumeKeepGoing={() => view.start({ resumeSessionId: view.resume!.sessionId })}
+        onResumeStartFresh={() => view.start({ startFresh: true })}
+      />
     );
   }
 
@@ -312,8 +325,16 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     view.usage?.remainingSeconds != null && view.usage.remainingSeconds <= 900
       ? Math.max(1, Math.ceil(view.usage.remainingSeconds / 60))
       : null;
+  // Registry-driven meter label (spec §2): the identity payload carries
+  // meterLabel; old payloads without it keep the legacy fallbacks (homework
+  // mode → homework power, Harmony → feeling stronger).
+  const meterKind = tutor.meterLabel ?? (tutor.slug === "harmony" ? "feeling" : "mastery");
   const masteryLabel =
-    mode === "homework" ? t("masteryHomework") : tutor.slug === "harmony" ? t("masteryFeeling") : t("mastery");
+    mode === "homework" || meterKind === "homework"
+      ? t("masteryHomework")
+      : meterKind === "feeling"
+        ? t("masteryFeeling")
+        : t("mastery");
   const revealClues = view.revealedHints.length > 0 || view.phase === "right" || view.phase === "support";
   const isSpeakStep = step.kind === "speak";
   // Stage steps carry their own prompt card, coach and feedback treatment.
@@ -433,6 +454,12 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         </div>
       )}
 
+      {/* Agent `say` surface (spec §2): the accepted utterance in FULL under
+          the "{tutor} says:" prefix — additive, polite, never focus-stealing.
+          Mounted for every step kind (stage steps included) so an applied
+          say can never be silently dropped; welcome steps have no agent. */}
+      {step.kind !== "welcome" && <AgentSayBubble text={view.agentSay} tutor={tutor} />}
+
       {step.kind !== "welcome" && !isStageStep && (
         <CoachDock
           tutor={tutor}
@@ -519,6 +546,10 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           </aside>
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
+            {/* One polite status line for the MOST RECENT applied agent
+                action (spec §2) — shown ~4s, never a spinner, never set for
+                refused actions (the hook guarantees that). */}
+            <AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />
             {mode === "homework" && (
               <div
                 className="mb-3 flex items-center gap-2.5 rounded-[16px] border px-4 py-2.5 text-[13px] font-extrabold"
@@ -589,6 +620,26 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
 
       {view.onBreak && (
         <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} />
+      )}
+
+      {/* Agent offers are confirm-first (spec §2): the agent only ASKS.
+          Accept runs the existing startBreak flow; decline is honored for
+          the rest of the step. Learner-initiated breaks stay unchanged. */}
+      {view.agentBreakOffer && !view.onBreak && (
+        <BreakOfferDialog onAccept={view.acceptAgentBreak} onDecline={view.declineAgentBreak} />
+      )}
+
+      {/* End-early confirm wires into the SAME exit flow the header uses
+          (handleExit → exitAndSave + navigation) — the learner is never
+          left on a stale stage after confirming. */}
+      {view.agentEndEarlyOffer && !view.onBreak && (
+        <EndEarlyDialog
+          onFinish={() => {
+            view.confirmAgentEndEarly();
+            void handleExit();
+          }}
+          onKeepGoing={view.declineAgentEndEarly}
+        />
       )}
 
       {/* Supportive blocked-navigation card — every in-shell exit path funnels
