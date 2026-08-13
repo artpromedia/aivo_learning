@@ -23,8 +23,20 @@ import { getRealtimeBus } from "../realtime/bus.js";
 
 const SOURCE = "iep-svc";
 
+/**
+ * Event names this service enqueues that are not yet part of the shared
+ * `@aivo/events` catalog. Promoting a name there is a separate package's
+ * release, outside this service's ownership boundary — these local names
+ * still flow through the exact same transactional outbox / drain /
+ * dead-letter machinery as a catalog `EventName`; only the exported
+ * TypeScript union is wider here so a wave-1 write path is never blocked on
+ * a cross-package release. Follows the same `iep.<noun>.<verb>` shape the
+ * catalog already uses.
+ */
+export type IepLocalEventName = "iep.team_membership.created" | "iep.team_membership.revoked";
+
 export interface EnqueueOutboxInput {
-  eventType: EventName;
+  eventType: EventName | IepLocalEventName;
   tenantId: string;
   learnerId?: string;
   payload: Record<string, unknown>;
@@ -58,7 +70,11 @@ export async function enqueueOutboxEvent(
   const id = input.id ?? crypto.randomUUID();
   const envelope = makeEnvelope({
     id,
-    type: input.eventType,
+    // `makeEnvelope` is `@aivo/events`' own (narrower) catalog type; the
+    // cast bridges in an `IepLocalEventName` when the caller passed one —
+    // see that type's doc comment above. The wire envelope's `type` field
+    // is a plain string at runtime regardless.
+    type: input.eventType as EventName,
     source: SOURCE,
     occurredAt: input.occurredAt ?? new Date().toISOString(),
     payload: input.payload,

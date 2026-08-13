@@ -9,21 +9,34 @@
  * this sandbox). No mocked persistence, no stubbed routes: everything the
  * suite asserts is produced by iep-svc's own production code paths.
  *
- * CURRENT RESULT (documented partial — see RULES's own allowance for this):
- * S2 reproduces a CRITICAL, suite-wide, confirmed-real defect (D1, full
- * explanation just below the imports) in services/iep-svc that this suite
- * does not own and must not fix: EVERY domain-event-publishing write in the
- * service — plan creation included — fails against a real (unmocked)
- * Postgres. Once D1 is confirmed, every scenario that structurally depends
- * on a real plan/version (S3-S18, S21 — 17 tests) is cleanly SKIPPED with a
- * scenario-numbered reason pointing at D1, rather than either papering over
- * it with SQL-seeded plan/version rows (which would misrepresent how much
- * of the real HTTP surface actually works) or left to fail with confusing
- * cascading "undefined" errors that bury the one true root cause. S1, S19,
- * S20, S22, S23 do not depend on D1 and run for real. The suite therefore
- * exits 0 (green) today; the moment D1 is fixed upstream, S2 will detect
- * that automatically (see its own body) and every downstream scenario
- * resumes running for real with zero changes needed here.
+ * CURRENT RESULT: all 23 scenarios run for real and pass. Two defects this
+ * suite originally proved are now fixed upstream in services/iep-svc:
+ *   - D1 (outbox uuid correlation): `sped_outbox.correlation_id` was a
+ *     strictly-typed Postgres `uuid` column, but every domain-event-
+ *     publishing write passed Fastify's own `req.id` ("req-N") into it —
+ *     100% reproducible 22P02 failure, rolling back the whole transaction.
+ *     Fixed by migration 0220 (`correlation_id`/`causation_id` → text). S2
+ *     now asserts plan creation SUCCEEDS and keeps a direct regression
+ *     assertion that a non-uuid correlationId round-trips into
+ *     `sped_outbox.correlation_id`.
+ *   - Guardian-signing defect: `routes/signatures.ts` gated EVERY signer —
+ *     including its own explicitly-coded `parent_guardian` branch — behind
+ *     `requireStaffOnLearner`, which a bare guardian never satisfies. Fixed
+ *     by checking `requireGuardianOnLearner` for a `parent_guardian` signer
+ *     specifically (staff signers unchanged). S10 now asserts the guardian
+ *     CAN sign.
+ * Every previously-SQL-seeded write this suite needed only because iep-svc
+ * had no route — `sped_team_memberships`, `sped_present_levels`,
+ * `sped_placements`, `sped_assessment_participation`, the first
+ * `sped_service_prescriptions` row on a draft version, and
+ * `sped_service_deliveries` — now goes through the real HTTP routes added
+ * to close those gaps (S5, S10, S13 below). The ONE remaining SQL seed is
+ * `sped_idea_events` (S1): iep-svc's wave-1 route surface still has no
+ * write path for it (only `routes/read-models.ts` reads it for timeline
+ * evaluation) — out of this suite's ownership to add, called out inline.
+ * S22 also SQL-seeds one outbox row deliberately, as a controllable,
+ * isolated target for its forced-publish-failure mechanism test — not a
+ * route gap; see that scenario's own doc comment.
  *
  * Scope: iep-svc + real Postgres only — no apps/web, no brain-svc, no live
  * model (AI_SVC_URL is deliberately pointed at a dead port for the whole
@@ -32,34 +45,23 @@
  * web/mobile client parity) are out of scope here by the task's own
  * instruction and are not claimed.
  *
- * SQL-seeded gaps (each documented again at its call site in
- * iep-canonical/client.ts, and in the final report): iep-svc's wave-1 route
- * surface has NO write path — no HTTP route AND no patch kind — for
- * `sped_idea_events`, `sped_team_memberships`, `sped_present_levels`,
- * `sped_placements`, `sped_assessment_participation`, the FIRST
- * `sped_service_prescriptions` row on a draft (non-amendment) version, or
- * ANY `sped_service_deliveries` row. Every one of those is seeded via SQL
- * (never via a fabricated route) and called out with `// SQL-SEEDED GAP:`
- * inline. Everything else in this spec goes through real HTTP. These are
- * SEPARATE findings from D1 — real, but each narrow and non-blocking on
- * their own; D1 is what actually gates this run.
- *
- * Scenario numbering (S1..S23, referenced in every assertion/skip message):
+ * Scenario numbering (S1..S23, referenced in every assertion message):
  *   S1  identity + referral IDEA event seeded
- *   S2  plan creation (evidence_collecting) over HTTP
+ *   S2  plan creation (evidence_collecting) over HTTP + D1 regression proof
  *   S3  lifecycle transitions to draft
  *   S4  draft version + goal + team-approved measurement plan over HTTP
- *   S5  activation-content gap seed (present levels/placement/assessment
- *       participation/service prescription — see SQL-SEEDED GAP above)
+ *   S5  present levels / placement / assessment participation / service
+ *       prescription over HTTP (draft-version content-section routes)
  *   S6  lifecycle transitions to approved
  *   S7  meeting scheduling + participants + role readiness
  *   S8  activation gate FAILS first (named checks)
  *   S9  consent request + guardian decision
- *   S10 signature bound to version hash (+ guardian-signature defect proof)
+ *   S10 signature bound to version hash — guardian signs for real, team
+ *       roster created over HTTP, case-manager signs
  *   S11 activation gate satisfied + activates
  *   S12 teacher/staff implementation read model
  *   S13 service prescription + delivery logging incl. provider-cancelled +
- *       make-up flag (read-model side over real HTTP; write side SQL-seeded)
+ *       make-up flag, all over real HTTP
  *   S14 observations idempotent replay + progress insufficient_data → a rule status
  *   S15 progress report create + release
  *   S16 recommendation (typed patch) → decision approve → apply saga →
@@ -87,12 +89,6 @@ import {
   seedLearner,
   seedIdeaEvent,
   seedTeacherGrant,
-  seedTeamMembership,
-  seedPresentLevel,
-  seedPlacement,
-  seedAssessmentParticipation,
-  seedServicePrescription,
-  seedServiceDelivery,
   mintToken,
   type IepCanonicalStack,
 } from "../iep-canonical/client";
@@ -176,41 +172,6 @@ let amendmentVersionId: string;
 let pwnNoticeId: string;
 let pwnId: string;
 
-/**
- * D1 (see S2): every domain-event-publishing write in iep-svc passes
- * Fastify's OWN built-in `req.id` (format "req-<n>", e.g. "req-2") as
- * `correlationId` into `sped_outbox.correlation_id` — a strictly-typed
- * Postgres `uuid` column (packages/db/src/schema/sped-iep-ops.ts). This is
- * NOT the UUID `req.requestId` iep-svc's own observability plugin computes
- * (packages/observability/src/fastify-plugin.ts) — a different field
- * entirely. Every such insert therefore fails with Postgres 22P02
- * ("invalid input syntax for type uuid"), and because
- * `enqueueOutboxEvent` runs inside the SAME transaction as the domain
- * write it announces, the WHOLE transaction rolls back: plan creation,
- * lifecycle transitions, version creation/activation, observation
- * ingestion, progress computation, meeting scheduling, signatures, consent
- * decisions, notice issuance, recommendations/apply-saga, and compliance-
- * pack approval are ALL affected (confirmed by grep: every one of these
- * routes passes `correlationId: req.id`). This is 100% reproducible
- * against a real, unmodified build of iep-svc and would occur identically
- * in staging/production — never observed against a mocked/in-memory
- * persistence layer, which is exactly the class of bug real-infrastructure
- * E2E testing exists to catch.
- *
- * Per this task's explicit rules, e2e/ does not own services/iep-svc and
- * must not fix it. Every scenario below that structurally depends on a
- * real plan/version existing (S3-S18, S21) is therefore cleanly SKIPPED
- * with a loud, scenario-numbered reason once D1 is confirmed at S2 —
- * rather than either (a) papering over D1 with SQL-seeded plan/version
- * rows, which would misrepresent how much of the real HTTP surface
- * actually works, or (b) leaving 17 tests to fail with confusing cascading
- * "undefined" errors that obscure the single true root cause.
- */
-let blockedByDefect: string | null = null;
-function skipIfBlockedByD1() {
-  test.skip(!!blockedByDefect, `blocked by ${blockedByDefect} — see S2`);
-}
-
 test.describe.configure({ mode: "serial" });
 
 test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
@@ -263,49 +224,45 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(rows.length, "[S1] learner must exist in real Postgres").toBe(1);
   });
 
-  test("S2: referral → plan creation over HTTP — DEFECT D1 confirmed (see doc comment above)", async () => {
+  test("S2: referral → plan creation over HTTP — writes commit for real (D1 fixed) + correlation-id regression proof", async () => {
     const res = await http("POST", `${A()}/api/iep/plans`, {
       token: caseManager.token,
       body: { learnerId, effectivePeriod: { start: new Date().toISOString().slice(0, 10) } },
     });
+    expect(res.status, `[S2] createIepPlan should succeed: ${JSON.stringify(res.json)}`).toBe(201);
+    expect(res.json.lifecycleState, "[S2] a freshly created plan starts evidence_collecting").toBe("evidence_collecting");
+    planId = res.json.id;
+    expect(res.json.districtId, "[S2] plan.districtId stamps to the tenant (no separate district entity)").toBe(tenantId);
 
-    if (res.status === 201) {
-      // D1 has been fixed upstream since this suite was written — proceed normally.
-      expect(res.json.lifecycleState, "[S2] a freshly created plan starts evidence_collecting").toBe("evidence_collecting");
-      planId = res.json.id;
-      expect(res.json.districtId, "[S2] plan.districtId stamps to the tenant (no separate district entity)").toBe(tenantId);
-      return;
-    }
+    const rows = await stack.sql<{ n: string }>("SELECT count(*)::text AS n FROM sped_iep_plans WHERE id = $1", [planId]);
+    expect(rows[0].n, "[S2] the plan row must actually be persisted, in the SAME transaction as its outbox event").toBe("1");
 
-    // D1 reproduced: confirm the EXACT root cause against the SAME real
-    // Postgres, independent of how Fastify/Drizzle happened to format the
-    // HTTP error body, so this proof never depends on error-message text.
-    expect(res.status, "[S2] createIepPlan is failing — capturing the exact root cause below").toBe(500);
-    const rows = await stack.sql<{ n: string }>("SELECT count(*)::text AS n FROM sped_iep_plans WHERE learner_id = $1", [learnerId]);
-    expect(rows[0].n, "[S2] DEFECT D1: the transaction rolled back — no plan row was persisted despite the write attempt").toBe("0");
-
-    let rootCause: { message: string; code: string } | null = null;
-    try {
-      await stack.sql(
-        `INSERT INTO sped_outbox (tenant_id, event_type, envelope, correlation_id) VALUES ($1, 'iep.plan.created', '{}'::jsonb, $2)`,
-        [tenantId, "req-2"],
-      );
-    } catch (err: any) {
-      rootCause = { message: String(err.message ?? err), code: String(err.cause?.code ?? "") };
-    }
-    expect(rootCause?.message, "[S2] DEFECT D1 root cause: Fastify's req.id (\"req-N\") is not a valid uuid for sped_outbox.correlation_id").toContain(
-      "invalid input syntax for type uuid",
+    // D1 was: Fastify's own `req.id` (format "req-<n>") passed as
+    // `correlationId` into `sped_outbox.correlation_id`, a strictly-typed
+    // Postgres `uuid` column — 100% reproducible 22P02 on every domain-
+    // event-publishing write. Migration 0220 retyped the column to text.
+    // Two independent proofs that the real write path is healthy now:
+    const outboxRows = await stack.sql<{ correlation_id: string | null }>(
+      "SELECT correlation_id FROM sped_outbox WHERE event_type = 'iep.plan.created' AND envelope->'payload'->>'planId' = $1",
+      [planId],
     );
+    expect(outboxRows.length, "[S2] plan creation must enqueue its outbox event in the SAME transaction as the plan row").toBe(1);
+    expect(
+      outboxRows[0].correlation_id,
+      "[S2] the REAL correlationId this write used is Fastify's own req.id (\"req-N\") — it must have round-tripped, not been silently coerced/dropped",
+    ).toMatch(/^req-/);
 
-    blockedByDefect = "D1 (createIepPlan/correlationId=req.id → sped_outbox.correlation_id uuid type mismatch)";
-    console.log(
-      `[S2] DEFECT D1 CONFIRMED — every subsequent scenario requiring a real plan/version is being SKIPPED, not failed. ` +
-        `Root cause: ${rootCause?.message}. Fix belongs in services/iep-svc (frozen for this suite) — see the final report.`,
+    // Direct regression proof with the EXACT repro string D1's original
+    // report used, independent of whatever req.id Fastify happened to
+    // assign this particular request.
+    const regression = await stack.sql<{ id: string }>(
+      `INSERT INTO sped_outbox (tenant_id, event_type, envelope, correlation_id) VALUES ($1, 'iep.plan.created', '{}'::jsonb, $2) RETURNING id`,
+      [tenantId, "req-2"],
     );
+    expect(regression.length, "[S2] DEFECT D1 REGRESSION: a non-uuid correlationId (\"req-2\") must round-trip into sped_outbox.correlation_id now that the column is text (migration 0220)").toBe(1);
   });
 
   test("S3: lifecycle transitions evidence_collecting → draft over HTTP", async () => {
-    skipIfBlockedByD1();
     const path_ = ["ready_for_generation", "generating", "draft"];
     let from = "evidence_collecting";
     for (const to of path_) {
@@ -327,7 +284,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S4: draft immutable version + goal + team-approved measurement plan over HTTP", async () => {
-    skipIfBlockedByD1();
     const versionRes = await http("POST", `${A()}/api/iep/plans/${planId}/versions`, {
       token: caseManager.token,
       body: { reason: "initial", effectivePeriod: { start: new Date().toISOString().slice(0, 10) } },
@@ -379,37 +335,57 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(goalAfter.json.measurementPlanId, "[S4] the goal must now point at its team-approved measurement plan").toBe(measurementPlanId);
   });
 
-  test("S5: activation-content gap seeded (present levels / placement / assessment participation / service prescription)", async () => {
-    skipIfBlockedByD1();
-    const scope = { tenantId, districtId, schoolId, learnerId, planId, versionId };
-    // SQL-SEEDED GAP x4 — see doc comments on each helper in iep-canonical/client.ts.
-    const plId = await seedPresentLevel(stack, scope, {
-      area: "reading",
-      narrative: "The learner reads grade-level nonfiction with support; independent comprehension of main idea is inconsistent.",
+  test("S5: present levels / placement / assessment participation / service prescription over HTTP", async () => {
+    const hashBeforeRes = await http("GET", `${A()}/api/iep/versions/${versionId}`, { token: caseManager.token });
+    const hashBefore = hashBeforeRes.json.contentHash;
+
+    const plRes = await http("POST", `${A()}/api/iep/versions/${versionId}/present-levels`, {
+      token: caseManager.token,
+      body: {
+        area: "reading",
+        narrative: "The learner reads grade-level nonfiction with support; independent comprehension of main idea is inconsistent.",
+      },
     });
-    const placementId = await seedPlacement(stack, scope, {
-      placementDescription: "General education classroom with pull-out specialized reading instruction.",
-      lreStatement: "The learner participates in general education for at least 80% of the school day.",
-      nonparticipationExplanation: "Pull-out specialized reading instruction (45 min, 5x/week) occurs outside the general education classroom.",
+    expect(plRes.status, `[S5] createIepPresentLevel should succeed: ${JSON.stringify(plRes.json)}`).toBe(201);
+
+    const placementRes = await http("POST", `${A()}/api/iep/versions/${versionId}/placements`, {
+      token: caseManager.token,
+      body: {
+        placementDescription: "General education classroom with pull-out specialized reading instruction.",
+        lreStatement: "The learner participates in general education for at least 80% of the school day.",
+        nonparticipationExplanation: "Pull-out specialized reading instruction (45 min, 5x/week) occurs outside the general education classroom.",
+      },
     });
-    const apId = await seedAssessmentParticipation(stack, scope, {
-      assessmentProgram: "state-ela-assessment",
-      participation: "with_accommodations",
+    expect(placementRes.status, `[S5] createIepPlacement should succeed: ${JSON.stringify(placementRes.json)}`).toBe(201);
+
+    const apRes = await http("POST", `${A()}/api/iep/versions/${versionId}/assessment-participation`, {
+      token: caseManager.token,
+      body: { assessmentProgram: "state-ela-assessment", participation: "with_accommodations" },
     });
-    servicePrescriptionId = await seedServicePrescription(stack, scope, {
-      serviceType: "specialized_reading_instruction",
-      category: "special_education",
-      providerRole: "special_education_teacher",
-      providerId: provider.id,
-      frequencyCount: 5,
-      frequencyPeriod: "weekly",
-      sessionMinutes: 45,
-      location: "resource_room",
-      groupSize: "small_group",
-      startDate: new Date().toISOString().slice(0, 10),
-      endDate: new Date(Date.now() + 300 * 24 * 3600 * 1000).toISOString().slice(0, 10),
+    expect(apRes.status, `[S5] createIepAssessmentParticipation should succeed: ${JSON.stringify(apRes.json)}`).toBe(201);
+
+    const spRes = await http("POST", `${A()}/api/iep/versions/${versionId}/service-prescriptions`, {
+      token: caseManager.token,
+      body: {
+        serviceType: "specialized_reading_instruction",
+        category: "special_education",
+        providerRole: "special_education_teacher",
+        providerId: provider.id,
+        frequencyCount: 5,
+        frequencyPeriod: "weekly",
+        sessionMinutes: 45,
+        location: "resource_room",
+        groupSize: "small_group",
+        startDate: new Date().toISOString().slice(0, 10),
+        endDate: new Date(Date.now() + 300 * 24 * 3600 * 1000).toISOString().slice(0, 10),
+      },
     });
-    expect([plId, placementId, apId, servicePrescriptionId].every(Boolean), "[S5] all four gap-seeded rows must exist").toBe(true);
+    expect(spRes.status, `[S5] createIepServicePrescription should succeed: ${JSON.stringify(spRes.json)}`).toBe(201);
+    servicePrescriptionId = spRes.json.id;
+
+    // Every draft-section write must re-stamp the version's content hash.
+    const hashAfterRes = await http("GET", `${A()}/api/iep/versions/${versionId}`, { token: caseManager.token });
+    expect(hashAfterRes.json.contentHash, "[S5] adding draft content must change the version's content hash").not.toBe(hashBefore);
 
     // The provider relationship this row grants is exercised over real HTTP later (S12).
     const check = await http("GET", `${A()}/api/iep/providers/me/services`, { token: provider.token });
@@ -418,7 +394,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S6: lifecycle transitions draft → approved over HTTP", async () => {
-    skipIfBlockedByD1();
     const path_ = ["team_review", "approval_pending", "signature_pending", "approved"];
     let from = "draft";
     for (const to of path_) {
@@ -434,7 +409,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S7: meeting scheduling + participants + role readiness", async () => {
-    skipIfBlockedByD1();
     const created = await http("POST", `${A()}/api/iep/plans/${planId}/meetings`, {
       token: caseManager.token,
       body: { meetingType: "initial_iep", purpose: "Initial IEP eligibility + development meeting", timezone: "America/New_York" },
@@ -469,7 +443,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S8: activation gate FAILS first, with named blocking checks", async () => {
-    skipIfBlockedByD1();
     const res = await http("POST", `${A()}/api/iep/plans/${planId}/activate`, { token: caseManager.token, body: {} });
     expect(res.status, "[S8] the activation route itself always returns 200 with a report").toBe(200);
     expect(res.json.canActivate, `[S8] activation must FAIL before consent + signature exist: ${JSON.stringify(res.json.checks)}`).toBe(false);
@@ -482,7 +455,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S9: consent request + guardian decision", async () => {
-    skipIfBlockedByD1();
     const requested = await http("POST", `${A()}/api/iep/learners/${learnerId}/consents`, {
       token: caseManager.token,
       body: { kind: "initial_services", consentText: "I consent to the initial provision of special education and related services as described in this IEP.", planId },
@@ -500,22 +472,21 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(decided.json.state, "[S9] consent must now be granted").toBe("granted");
   });
 
-  test("S10: signature bound to version's exact content hash (+ guardian-signature defect proof)", async () => {
-    skipIfBlockedByD1();
+  test("S10: signature bound to version's exact content hash — guardian signs for real (defect fixed), team roster over HTTP, case manager signs", async () => {
     const versionBefore = await http("GET", `${A()}/api/iep/versions/${versionId}`, { token: caseManager.token });
     expect(versionBefore.status, "[S10] reading the version should succeed").toBe(200);
     versionHash = versionBefore.json.contentHash;
     expect(versionHash, "[S10] the version must carry a computed content hash").toBeTruthy();
 
-    // DEFECT PROOF (documented in the final report): routes/signatures.ts
-    // gates EVERY signer — including an explicitly-coded parent_guardian
-    // branch — behind requireStaffOnLearner(), which strips non-staff
-    // relationships (guardian/self) BEFORE the parent_guardian branch is
-    // ever reached. A bare guardian can therefore never capture their own
-    // signature through this route, contradicting the route's own doc
-    // comment ("...OR the verified guardian relationship for a
-    // parent_guardian signer").
-    const guardianAttempt = await http("POST", `${A()}/api/iep/versions/${versionId}/signatures`, {
+    // DEFECT FIXED: routes/signatures.ts used to gate EVERY signer —
+    // including its own explicitly-coded parent_guardian branch — behind
+    // requireStaffOnLearner(), which strips the guardian relationship
+    // before that branch is ever reached. It now checks
+    // requireGuardianOnLearner() for a parent_guardian signer specifically,
+    // matching the route's own doc comment ("...OR the verified guardian
+    // relationship for a parent_guardian signer") — a bare guardian signs
+    // successfully here.
+    const guardianSigned = await http("POST", `${A()}/api/iep/versions/${versionId}/signatures`, {
       token: guardian.token,
       body: {
         signerRole: "parent_guardian",
@@ -527,26 +498,35 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
         versionHash,
       },
     });
-    expect(
-      guardianAttempt.status,
-      "[S10] DEFECT: a bare guardian is rejected (not_staff) from the signature route despite its own parent_guardian branch — see final report",
-    ).toBe(403);
+    expect(guardianSigned.status, `[S10] guardian signature should succeed now that the defect is fixed: ${JSON.stringify(guardianSigned.json)}`).toBe(201);
+    expect(guardianSigned.json.authorityBasis, "[S10] a parent_guardian signature's authority basis is the verified guardian relationship, never team membership").toBe(
+      "verified guardian relationship",
+    );
+    expect(guardianSigned.json.versionHash, "[S10] the guardian's signature must bind to the exact content hash").toBe(versionHash);
 
-    // Working path: case manager holds an ACTIVE sped_team_memberships row
-    // (SQL-SEEDED GAP — see iep-canonical/client.ts#seedTeamMembership) so
-    // resolveTeamAuthorityBasis("case_manager", …) finds a match.
-    await seedTeamMembership(stack, {
-      tenantId,
-      districtId,
-      schoolId,
-      learnerId,
-      planId,
-      personId: caseManager.id,
-      role: "case_manager",
-      relationshipBasis: "e2e-seeded case manager assignment",
-      canApprove: true,
-      signatureRequired: true,
+    // A guardian attempting to sign under a STAFF role is still denied —
+    // the fix narrows to the parent_guardian branch only.
+    const guardianAsStaff = await http("POST", `${A()}/api/iep/versions/${versionId}/signatures`, {
+      token: guardian.token,
+      body: { signerRole: "case_manager", intent: "agreement", signedText: "x", signatureKind: "typed", typedName: "x", versionHash },
     });
+    expect(guardianAsStaff.status, "[S10] a guardian signing under a STAFF role is still denied — the fix is scoped to parent_guardian only").toBe(403);
+
+    // Working path: roster the case manager onto the team over REAL HTTP
+    // (routes/team.ts) so resolveTeamAuthorityBasis("case_manager", …)
+    // finds a match — no SQL seed anywhere in this scenario.
+    const teamRes = await http("POST", `${A()}/api/iep/plans/${planId}/team`, {
+      token: caseManager.token,
+      body: {
+        personId: caseManager.id,
+        role: "case_manager",
+        relationshipBasis: "e2e case manager assignment",
+        canApprove: true,
+        signatureRequired: true,
+      },
+    });
+    expect(teamRes.status, `[S10] createIepTeamMembership should succeed: ${JSON.stringify(teamRes.json)}`).toBe(201);
+    expect(teamRes.json.state, "[S10] a freshly rostered team membership starts active").toBe("active");
 
     const stale = await http("POST", `${A()}/api/iep/versions/${versionId}/signatures`, {
       token: caseManager.token,
@@ -562,10 +542,14 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     signatureId = captured.json.id;
     expect(captured.json.versionHash, "[S10] the captured signature must bind to the exact content hash").toBe(versionHash);
     expect(captured.json.validity, "[S10] a freshly captured signature is valid").toBe("valid");
+
+    const allSignatures = await http("GET", `${A()}/api/iep/versions/${versionId}/signatures`, { token: caseManager.token });
+    expect(allSignatures.status).toBe(200);
+    const signerRoles = allSignatures.json.map((s: any) => s.signerRole);
+    expect(signerRoles, "[S10] both the guardian's and the case manager's signatures must be on record").toEqual(expect.arrayContaining(["parent_guardian", "case_manager"]));
   });
 
   test("S11: activation gate satisfied → plan + version activate", async () => {
-    skipIfBlockedByD1();
     const res = await http("POST", `${A()}/api/iep/plans/${planId}/activate`, { token: caseManager.token, body: {} });
     expect(res.status, "[S11] the activation route should return 200").toBe(200);
     expect(res.json.canActivate, `[S11] activation must now succeed: ${JSON.stringify(res.json.checks)}`).toBe(true);
@@ -575,7 +559,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S12: teacher/staff implementation read model over real HTTP", async () => {
-    skipIfBlockedByD1();
     const res = await http("GET", `${A()}/api/iep/learners/${learnerId}/implementation`, { token: caseManager.token });
     expect(res.status, "[S12] implementation read model should succeed for staff on this learner").toBe(200);
     expect(
@@ -587,38 +570,63 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(Array.isArray(res.json.responsibilities), "[S12] responsibilities must be an array (honestly empty here)").toBe(true);
   });
 
-  test("S13: service delivery logging incl. provider-cancelled + make-up flag (SQL-seeded write, real-HTTP read)", async () => {
-    skipIfBlockedByD1();
-    const scope = { tenantId, districtId, schoolId, learnerId, planId, versionId };
+  test("S13: service delivery logging incl. provider-cancelled + make-up flag, all over real HTTP", async () => {
     const tomorrow = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
     const dayAfter = new Date(Date.now() + 48 * 3600 * 1000).toISOString();
 
-    // SQL-SEEDED GAP: sped_service_deliveries has NO write route in wave 1
-    // (routes/progress.ts's own doc comment says so) — see
-    // iep-canonical/client.ts#seedServiceDelivery.
-    const cancelledId = await seedServiceDelivery(stack, scope, {
-      servicePrescriptionId,
-      providerId: provider.id,
-      scheduledFor: tomorrow,
-      outcome: "missed_provider_cancelled",
-      deliveredMinutes: 0,
-      learnerAttended: false,
-      providerAttended: false,
-      cancellationReason: "Provider was out sick.",
-      makeupRequired: true,
-      sourceEventId: `e2e-delivery-${Date.now()}-cancelled`,
+    // Provider-cancelled ⇒ makeupRequired must be forced true SERVER-SIDE —
+    // deliberately sent `false` here to prove the contract rule is enforced
+    // by iep-svc, never trusted from the caller.
+    const cancelledRes = await http("POST", `${A()}/api/iep/service-deliveries`, {
+      token: provider.token,
+      body: {
+        servicePrescriptionId,
+        scheduledFor: tomorrow,
+        outcome: "missed_provider_cancelled",
+        deliveredMinutes: 0,
+        learnerAttended: false,
+        providerAttended: false,
+        cancellationReason: "Provider was out sick.",
+        makeupRequired: false,
+        sourceEventId: `e2e-delivery-${Date.now()}-cancelled`,
+      },
     });
-    const makeupId = await seedServiceDelivery(stack, scope, {
-      servicePrescriptionId,
-      providerId: provider.id,
-      scheduledFor: dayAfter,
-      outcome: "delivered",
-      deliveredMinutes: 45,
-      learnerAttended: true,
-      providerAttended: true,
-      makeupOfDeliveryId: cancelledId,
-      sourceEventId: `e2e-delivery-${Date.now()}-makeup`,
+    expect(cancelledRes.status, `[S13] logging the provider-cancelled session should succeed: ${JSON.stringify(cancelledRes.json)}`).toBe(201);
+    expect(cancelledRes.json.makeupRequired, "[S13] provider-cancelled must force makeupRequired=true server-side regardless of client input").toBe(true);
+    const cancelledId = cancelledRes.json.id;
+
+    const makeupRes = await http("POST", `${A()}/api/iep/service-deliveries`, {
+      token: provider.token,
+      body: {
+        servicePrescriptionId,
+        scheduledFor: dayAfter,
+        outcome: "delivered",
+        deliveredMinutes: 45,
+        learnerAttended: true,
+        providerAttended: true,
+        makeupOfDeliveryId: cancelledId,
+        sourceEventId: `e2e-delivery-${Date.now()}-makeup`,
+      },
     });
+    expect(makeupRes.status, `[S13] logging the make-up session should succeed: ${JSON.stringify(makeupRes.json)}`).toBe(201);
+    const makeupId = makeupRes.json.id;
+
+    // Idempotent replay: the SAME sourceEventId returns the SAME row, not a duplicate.
+    const replay = await http("POST", `${A()}/api/iep/service-deliveries`, {
+      token: provider.token,
+      body: {
+        servicePrescriptionId,
+        scheduledFor: tomorrow,
+        outcome: "missed_provider_cancelled",
+        deliveredMinutes: 0,
+        learnerAttended: false,
+        providerAttended: false,
+        cancellationReason: "Provider was out sick.",
+        sourceEventId: cancelledRes.json.sourceEventId,
+      },
+    });
+    expect(replay.status, "[S13] a replayed sourceEventId must not error").toBe(200);
+    expect(replay.json.id, "[S13] the replay must return the SAME delivery id, not a duplicate").toBe(cancelledId);
 
     const res = await http("GET", `${A()}/api/iep/providers/me/services`, { token: provider.token });
     expect(res.status, "[S13] provider service read model should succeed").toBe(200);
@@ -628,15 +636,16 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     const ledgerIds = res.json.makeupLedger.map((s: any) => s.id);
     expect(ledgerIds, "[S13] the cancelled session must be flagged on the make-up ledger").toContain(cancelledId);
 
-    const followUpRows = await stack.sql<{ makeup_of_delivery_id: string | null }>(
-      "SELECT makeup_of_delivery_id FROM sped_service_deliveries WHERE id = $1",
-      [makeupId],
-    );
-    expect(followUpRows[0].makeup_of_delivery_id, "[S13] the make-up delivery must point back at the cancelled one").toBe(cancelledId);
+    // Staff-scoped learner ledger (the new GET route) must show both rows too.
+    const learnerLedger = await http("GET", `${A()}/api/iep/learners/${learnerId}/service-deliveries`, { token: caseManager.token });
+    expect(learnerLedger.status, "[S13] the staff-scoped learner service-delivery ledger should succeed").toBe(200);
+    const learnerLedgerIds = learnerLedger.json.map((s: any) => s.id);
+    expect(learnerLedgerIds).toEqual(expect.arrayContaining([cancelledId, makeupId]));
+    const makeupRow = learnerLedger.json.find((s: any) => s.id === makeupId);
+    expect(makeupRow.makeupOfDeliveryId, "[S13] the make-up delivery must point back at the cancelled one").toBe(cancelledId);
   });
 
   test("S14: observations idempotent replay + progress insufficient_data → a rule status", async () => {
-    skipIfBlockedByD1();
     const sourceEventId = `e2e-obs-${Date.now()}-1`;
     const observedAt = new Date(Date.now() - 20 * 24 * 3600 * 1000).toISOString();
     const body = {
@@ -697,7 +706,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S15: progress report create + release", async () => {
-    skipIfBlockedByD1();
     const created = await http("POST", `${A()}/api/iep/plans/${planId}/progress-reports`, {
       token: caseManager.token,
       body: {
@@ -718,7 +726,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S16: recommendation (typed patch) → decision approve → apply saga → new immutable amendment version", async () => {
-    skipIfBlockedByD1();
     const goalBefore = await http("GET", `${A()}/api/iep/goals/${goalId}`, { token: caseManager.token });
     const priorTarget = goalBefore.json.targetStatement;
 
@@ -787,7 +794,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S17: PWN typed build — blocked issuance on missing fields, then complete + countersign + issue", async () => {
-    skipIfBlockedByD1();
     const notice = await http("POST", `${A()}/api/iep/learners/${learnerId}/notices`, {
       token: caseManager.token,
       body: { noticeType: "prior_written_notice", planId, linkedVersionId: amendmentVersionId },
@@ -844,7 +850,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S18: exports (plan JSON + transfer packet) match canonical rows", async () => {
-    skipIfBlockedByD1();
     const planJson = await http("GET", `${A()}/api/iep/plans/${planId}/export/json`, { token: caseManager.token });
     expect(planJson.status, "[S18] plan JSON export should succeed").toBe(200);
     expect(planJson.headers.get("x-export-receipt-id"), "[S18] every export must carry a receipt id").toBeTruthy();
@@ -884,7 +889,6 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S21: agent turn with ai-svc DOWN — deterministic_fallback vs honest model_unavailable", async () => {
-    skipIfBlockedByD1();
     const progressSession = await http("POST", `${A()}/api/iep/learners/${learnerId}/agent/sessions`, {
       token: caseManager.token,
       body: { mode: "progress_review", planId },
@@ -917,16 +921,17 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S22: dead-letter replay recovery (forced publish failure, bounded attempts, replay)", async () => {
-    // NOTE on D1 (see S2): every LEGITIMATE HTTP producer of a sped_outbox
-    // row is itself blocked by D1 (its own enqueue would 500 the same way
-    // plan creation does), so there is no real event to drain when D1 is
-    // active. drainSpedOutboxOnce/replayDeadLetteredOutbox are, however,
-    // independent infrastructure code — untouched by D1 — so this scenario
-    // SQL-seeds one realistically-shaped row (a valid uuid correlationId,
-    // unlike the broken routes) to prove the drain/dead-letter/replay
-    // MECHANISM in isolation, exactly like the other documented SQL-SEEDED
-    // GAPs in this suite (never claimed to be the HTTP proof of notice
-    // issuance itself — S17 is that proof, and is skipped while D1 stands).
+    // This scenario SQL-seeds ONE deliberately isolated, controllable
+    // sped_outbox row (a valid uuid correlationId — real HTTP producers,
+    // e.g. S17's notice issuance, already exercise the genuine enqueue path
+    // elsewhere in this spec) rather than reusing ambient traffic from the
+    // rest of the run: the forced-publish-failure/dead-letter/replay
+    // assertions below need a target they can break and reset on demand
+    // without disturbing any other row already sitting in the outbox
+    // (NODE_ENV=test disables the production drain cron for this whole
+    // suite — see launcher.ts — so every earlier scenario's real outbox
+    // rows are still pending when this one runs). drainSpedOutboxOnce/
+    // replayDeadLetteredOutbox are exercised for real either way.
     const targetNoticeId = crypto.randomUUID();
     const seeded = await stack.sql<{ id: string }>(
       `INSERT INTO sped_outbox (tenant_id, event_type, envelope, correlation_id)

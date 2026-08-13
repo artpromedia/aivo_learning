@@ -13,7 +13,7 @@ import type { FastifyInstance } from "fastify";
 import { spedIepVersions, spedSignatures, spedTeamMemberships, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
-import { requireStaffOnLearner } from "../lib/authz.js";
+import { requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
@@ -43,7 +43,20 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       const [version] = await db.select().from(spedIepVersions).where(and(eq(spedIepVersions.id, versionId), eq(spedIepVersions.tenantId, claims.tenantId ?? "")));
       if (!version) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, version.learnerId, "iep_signature_create", { supportReason: supportReasonFrom(req) });
+      // A `parent_guardian` signer authorizes off the verified GUARDIAN
+      // relationship (requireGuardianOnLearner) — never off staff
+      // membership, which a bare guardian never holds. Every other signer
+      // role is unchanged: staff authority (requireStaffOnLearner), then
+      // matched against an ACTIVE team membership for the exact role below.
+      // Gating every signer behind requireStaffOnLearner FIRST (the prior
+      // bug) stripped the guardian relationship before the parent_guardian
+      // branch below could ever see it — this module's own doc comment
+      // ("...OR the verified guardian relationship for a parent_guardian
+      // signer") describes the behavior restored here.
+      const isGuardianSigner = body.signerRole === "parent_guardian";
+      const access = isGuardianSigner
+        ? await requireGuardianOnLearner(db, claims, version.learnerId, { supportReason: supportReasonFrom(req) })
+        : await requireStaffOnLearner(db, claims, version.learnerId, "iep_signature_create", { supportReason: supportReasonFrom(req) });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
 
       if (versionHashMismatch(body.versionHash, version.contentHash)) {
@@ -52,8 +65,8 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       }
 
       let authorityBasis: string | null = null;
-      if (body.signerRole === "parent_guardian" && access.relationships.includes("guardian")) {
-        authorityBasis = guardianAuthorityBasis();
+      if (isGuardianSigner) {
+        if (access.relationships.includes("guardian")) authorityBasis = guardianAuthorityBasis();
       } else {
         const memberships = await db
           .select({ role: spedTeamMemberships.role, relationshipBasis: spedTeamMemberships.relationshipBasis })

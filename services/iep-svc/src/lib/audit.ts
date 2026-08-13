@@ -112,7 +112,23 @@ export type IepAuditEventType =
   | "IEP_EXPORT_TRANSFER_PACKET"
   | "IEP_EXPORT_PARENT_PACKAGE"
   | "IEP_EXPORT_SERVICE_DELIVERY_CSV"
-  | "IEP_EXPORT_GOAL_PROGRESS_CSV";
+  | "IEP_EXPORT_GOAL_PROGRESS_CSV"
+  // Wave 1 completion — team membership (sped_team_memberships)
+  | "IEP_TEAM_MEMBERSHIP_CREATED"
+  | "IEP_TEAM_MEMBERSHIP_REVOKED"
+  // Wave 1 completion — draft-version content sections (mirrors goals.ts)
+  | "IEP_PRESENT_LEVEL_CREATED"
+  | "IEP_PRESENT_LEVEL_UPDATED"
+  | "IEP_PLACEMENT_CREATED"
+  | "IEP_PLACEMENT_UPDATED"
+  | "IEP_ASSESSMENT_PARTICIPATION_CREATED"
+  | "IEP_ASSESSMENT_PARTICIPATION_UPDATED"
+  | "IEP_SPECIAL_FACTORS_CREATED"
+  | "IEP_SPECIAL_FACTORS_UPDATED"
+  // Wave 1 completion — first service prescription on a draft version
+  | "IEP_SERVICE_PRESCRIPTION_CREATED"
+  // Wave 1 completion — service delivery / session logging
+  | "IEP_SERVICE_DELIVERY_LOGGED";
 
 export interface EmitIepAuditInput {
   db: unknown;

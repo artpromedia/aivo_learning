@@ -1621,3 +1621,353 @@ export const exportIepGoalProgressCsvSchema = {
   params: { type: "object", required: ["districtId"], additionalProperties: true, properties: { districtId: uuidString } },
   response: { 200: { type: "string" }, 403: errorResponse },
 } as const;
+
+/* ------------------------------- Team roster --------------------------------- */
+
+const teamAuthorityFlags = {
+  canReview: { type: "boolean" },
+  canApprove: { type: "boolean" },
+  canConsent: { type: "boolean" },
+  signatureRequired: { type: "boolean" },
+  advisory: { type: "boolean" },
+} as const;
+
+export const createIepTeamMembershipSchema = {
+  tags: ["Team"],
+  operationId: "createIepTeamMembership",
+  summary: "Roster a standing team membership on a plan (case manager, named team member, invited specialist)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuidString } },
+  body: {
+    type: "object",
+    required: ["personId", "role", "relationshipBasis"],
+    additionalProperties: false,
+    properties: {
+      personId: uuidString,
+      role: { type: "string", minLength: 1 },
+      relationshipBasis: { type: "string", minLength: 1 },
+      ...teamAuthorityFlags,
+      expiresAt: isoDateTime,
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const listIepPlanTeamMembershipsSchema = {
+  tags: ["Team"],
+  operationId: "listIepPlanTeamMemberships",
+  summary: "List every team membership on a plan (every state)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const updateIepTeamMembershipStateSchema = {
+  tags: ["Team"],
+  operationId: "updateIepTeamMembershipState",
+  summary: "Change a team membership's state (revoke)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["state"],
+    additionalProperties: false,
+    properties: { state: { type: "string", enum: ["active", "revoked", "expired"] } },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+/* --------------------------- Present levels / placements ---------------------- */
+
+export const createIepPresentLevelSchema = {
+  tags: ["Version sections"],
+  operationId: "createIepPresentLevel",
+  summary: "Create a present-levels (PLAAFP) entry on a DRAFT version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  body: {
+    type: "object",
+    required: ["area", "narrative"],
+    additionalProperties: false,
+    properties: {
+      area: { type: "string", minLength: 1 },
+      narrative: { type: "string", minLength: 1 },
+      generalCurriculumImpact: { type: "string" },
+      strengths: { type: "array", items: { type: "string" } },
+      needs: { type: "array", items: { type: "string" } },
+      parentInput: { type: "string" },
+      learnerInput: { type: "string" },
+      evidence: { type: "array", items: evidenceRef },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const listIepVersionPresentLevelsSchema = {
+  tags: ["Version sections"],
+  operationId: "listIepVersionPresentLevels",
+  summary: "List present-levels entries on a version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const updateIepPresentLevelSchema = {
+  tags: ["Version sections"],
+  operationId: "updateIepPresentLevel",
+  summary: "Update a present-levels entry — only while its version is DRAFT",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      area: { type: "string", minLength: 1 },
+      narrative: { type: "string", minLength: 1 },
+      generalCurriculumImpact: { type: "string" },
+      strengths: { type: "array", items: { type: "string" } },
+      needs: { type: "array", items: { type: "string" } },
+      parentInput: { type: "string" },
+      learnerInput: { type: "string" },
+      evidence: { type: "array", items: evidenceRef },
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+const optionConsidered = {
+  type: "object",
+  required: ["option"],
+  additionalProperties: false,
+  properties: { option: { type: "string", minLength: 1 }, rejectedReason: { type: "string" } },
+} as const;
+
+export const createIepPlacementSchema = {
+  tags: ["Version sections"],
+  operationId: "createIepPlacement",
+  summary: "Create the placement/LRE decision on a DRAFT version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  body: {
+    type: "object",
+    required: ["placementDescription", "lreStatement", "nonparticipationExplanation"],
+    additionalProperties: false,
+    properties: {
+      placementDescription: { type: "string", minLength: 1 },
+      lreStatement: { type: "string", minLength: 1 },
+      generalEducationPercent: { type: "number", minimum: 0, maximum: 100 },
+      nonparticipationExplanation: { type: "string", minLength: 1 },
+      optionsConsidered: { type: "array", items: optionConsidered },
+      decidedByMeetingId: uuidString,
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const listIepVersionPlacementsSchema = {
+  tags: ["Version sections"],
+  operationId: "listIepVersionPlacements",
+  summary: "List placement/LRE decisions on a version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const updateIepPlacementSchema = {
+  tags: ["Version sections"],
+  operationId: "updateIepPlacement",
+  summary: "Update a placement/LRE decision — only while its version is DRAFT",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      placementDescription: { type: "string", minLength: 1 },
+      lreStatement: { type: "string", minLength: 1 },
+      generalEducationPercent: { type: "number", minimum: 0, maximum: 100 },
+      nonparticipationExplanation: { type: "string", minLength: 1 },
+      optionsConsidered: { type: "array", items: optionConsidered },
+      decidedByMeetingId: uuidString,
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+const assessmentParticipationEnum = { type: "string", enum: ["standard", "with_accommodations", "alternate_assessment"] } as const;
+
+export const createIepAssessmentParticipationSchema = {
+  tags: ["Version sections"],
+  operationId: "createIepAssessmentParticipation",
+  summary: "Create an assessment-participation decision on a DRAFT version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  body: {
+    type: "object",
+    required: ["assessmentProgram", "participation"],
+    additionalProperties: false,
+    properties: {
+      assessmentProgram: { type: "string", minLength: 1 },
+      participation: assessmentParticipationEnum,
+      accommodations: { type: "array", items: { type: "string" } },
+      alternateAssessmentRationale: { type: "string" },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const listIepVersionAssessmentParticipationSchema = {
+  tags: ["Version sections"],
+  operationId: "listIepVersionAssessmentParticipation",
+  summary: "List assessment-participation decisions on a version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const updateIepAssessmentParticipationSchema = {
+  tags: ["Version sections"],
+  operationId: "updateIepAssessmentParticipation",
+  summary: "Update an assessment-participation decision — only while its version is DRAFT",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      assessmentProgram: { type: "string", minLength: 1 },
+      participation: assessmentParticipationEnum,
+      accommodations: { type: "array", items: { type: "string" } },
+      alternateAssessmentRationale: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+const specialFactorProperties = {
+  behaviorConsidered: { type: "boolean" },
+  behaviorAddressedBy: { type: "string" },
+  lepConsidered: { type: "boolean" },
+  lepAddressedBy: { type: "string" },
+  brailleConsidered: { type: "boolean" },
+  brailleAddressedBy: { type: "string" },
+  communicationConsidered: { type: "boolean" },
+  communicationAddressedBy: { type: "string" },
+  assistiveTechnologyConsidered: { type: "boolean" },
+  assistiveTechnologyAddressedBy: { type: "string" },
+} as const;
+
+export const createIepSpecialFactorsSchema = {
+  tags: ["Version sections"],
+  operationId: "createIepSpecialFactors",
+  summary: "Record the five IDEA special-factors considerations on a DRAFT version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  body: { type: "object", additionalProperties: false, properties: specialFactorProperties },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const listIepVersionSpecialFactorsSchema = {
+  tags: ["Version sections"],
+  operationId: "listIepVersionSpecialFactors",
+  summary: "List special-factors entries on a version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const updateIepSpecialFactorsSchema = {
+  tags: ["Version sections"],
+  operationId: "updateIepSpecialFactors",
+  summary: "Update a special-factors entry — only while its version is DRAFT",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: { type: "object", additionalProperties: false, properties: specialFactorProperties },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+/* --------------------------- Service prescriptions ----------------------------- */
+
+export const createIepServicePrescriptionSchema = {
+  tags: ["Services"],
+  operationId: "createIepServicePrescription",
+  summary: "Create a prescribed service line on a DRAFT version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  body: {
+    type: "object",
+    required: ["serviceType", "category", "providerRole", "frequencyCount", "frequencyPeriod", "sessionMinutes", "location", "groupSize", "startDate", "endDate"],
+    additionalProperties: false,
+    properties: {
+      serviceType: { type: "string", minLength: 1 },
+      category: { type: "string", enum: ["special_education", "related_service", "supplementary"] },
+      providerRole: { type: "string", minLength: 1 },
+      providerId: uuidString,
+      frequencyCount: { type: "integer", minimum: 1 },
+      frequencyPeriod: { type: "string", enum: ["daily", "weekly", "biweekly", "monthly"] },
+      sessionMinutes: { type: "integer", minimum: 1 },
+      location: { type: "string", minLength: 1 },
+      groupSize: { type: "string", enum: ["individual", "small_group", "class"] },
+      startDate: isoDate,
+      endDate: isoDate,
+      goalIds: { type: "array", items: uuidString },
+      evidence: { type: "array", items: evidenceRef },
+    },
+  },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const listIepVersionServicePrescriptionsSchema = {
+  tags: ["Services"],
+  operationId: "listIepVersionServicePrescriptions",
+  summary: "List prescribed service lines on a version",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+/* ---------------------------- Service deliveries -------------------------------- */
+
+export const createIepServiceDeliverySchema = {
+  tags: ["Services"],
+  operationId: "createIepServiceDelivery",
+  summary: "Log one delivered (or missed) session against a service prescription",
+  security: [{ bearerAuth: [] }],
+  body: {
+    type: "object",
+    required: ["servicePrescriptionId", "scheduledFor", "outcome", "learnerAttended", "providerAttended", "sourceEventId"],
+    additionalProperties: false,
+    properties: {
+      servicePrescriptionId: uuidString,
+      scheduledFor: isoDateTime,
+      outcome: {
+        type: "string",
+        enum: ["delivered", "partial", "missed_learner_absent", "missed_provider_cancelled", "missed_school_closed", "missed_other"],
+      },
+      deliveredMinutes: { type: "integer", minimum: 0 },
+      learnerAttended: { type: "boolean" },
+      providerAttended: { type: "boolean" },
+      cancellationReason: { type: "string" },
+      makeupRequired: { type: "boolean" },
+      makeupOfDeliveryId: uuidString,
+      note: { type: "string" },
+      goalIds: { type: "array", items: uuidString },
+      sourceEventId: { type: "string", minLength: 1 },
+    },
+  },
+  response: { 201: passthroughObject, 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const listIepLearnerServiceDeliveriesSchema = {
+  tags: ["Services"],
+  operationId: "listIepLearnerServiceDeliveries",
+  summary: "List service deliveries for a learner (staff full view; provider sees their own assignments' sessions)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  querystring: {
+    type: "object",
+    additionalProperties: false,
+    properties: { servicePrescriptionId: uuidString },
+  },
+  response: { 200: passthroughArray, 403: errorResponse },
+} as const;
