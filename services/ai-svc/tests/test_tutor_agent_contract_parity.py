@@ -32,7 +32,7 @@ from ai_svc.agent.tiering import TokenEnvelope
 REPO_ROOT = Path(__file__).resolve().parents[3]
 CONTRACTS = REPO_ROOT / "packages" / "aivo-intelligence-contracts"
 SCHEMAS = CONTRACTS / "schemas"
-CONTRACT_DIST_JS = CONTRACTS / "dist" / "tutor-agent.js"
+CONTRACT_SRC_TS = CONTRACTS / "src" / "tutor-agent.ts"
 ML_CORPUS_FILE = REPO_ROOT / "ml" / "src" / "aivo_ml" / "corpus" / "tutor_agent.py"
 
 #: The frozen serving-mode vocabulary (TUTOR_AGENT_SERVING_MODES in the
@@ -164,12 +164,14 @@ def test_ml_corpus_action_kinds_match_frozen_contract():
 
 def _dist_dataset_names() -> tuple[str, ...]:
     """Dataset names have no JSON Schema artifact (they are a registry, not
-    a record shape); the built contract dist is the frozen reference."""
-    source = CONTRACT_DIST_JS.read_text()
+    a record shape); the COMMITTED contract source is the frozen reference.
+    The source, not dist: python-validate CI never builds the TS packages,
+    and a parity gate that needs a build step silently stops gating there."""
+    source = CONTRACT_SRC_TS.read_text()
     match = re.search(r"TUTOR_AGENT_DATASET_NAMES = \[(.*?)\]", source, re.DOTALL)
-    assert match, "TUTOR_AGENT_DATASET_NAMES literal missing from built contract dist"
+    assert match, "TUTOR_AGENT_DATASET_NAMES literal missing from contract source"
     names = tuple(re.findall(r'"([^"]+)"', match.group(1)))
-    assert names, "TUTOR_AGENT_DATASET_NAMES literal is empty in built contract dist"
+    assert names, "TUTOR_AGENT_DATASET_NAMES literal is empty in contract source"
     return names
 
 
