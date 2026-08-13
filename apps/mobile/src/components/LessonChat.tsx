@@ -25,16 +25,14 @@
  * Every control is a switch-scan target (design §10: every actionable control
  * reachable). The scanner's own Move/Select bar is never scanned.
  *
- * ONE honest limit on the phone variant: React Native presents `Modal` in its
- * own native window, which sits above the app-root scan bar — so while the
- * sheet is open the AIVO scanner's Move/Select controls are occluded on
- * native. The registrations here are still real (they drive the sheet on web
- * builds, where Modal shares the DOM), and the PLATFORM switch pathway — iOS
- * Switch Control / Android Switch Access, which every ScanTarget exposes as an
- * accessibility element with an activate action — reaches the sheet natively.
- * The Pad variant is an in-tree panel with no such caveat. This is the same
- * constraint the existing "⋯" more-sheet already lives under; lifting it means
- * hoisting the scan bar into every Modal, which belongs in SwitchScan itself.
+ * The phone variant presents as a native `Modal`, whose window sits above the
+ * app-root scan bar — so the sheet hosts its OWN `ScanControlBar` (the hoist
+ * SwitchScan.tsx now provides, spec §10): the AIVO scanner's Move/Select
+ * controls stay operable while the sheet is open, driving the same shared
+ * scan cycle. The PLATFORM switch pathway — iOS Switch Control / Android
+ * Switch Access, which every ScanTarget exposes as an accessibility element
+ * with an activate action — reaches the sheet as before. The Pad variant is
+ * an in-tree panel the root bar already covers.
  */
 import * as React from "react";
 import {
@@ -50,7 +48,7 @@ import {
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { api } from "@mobile/shared";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
-import { ScanTarget } from "@mobile/components/SwitchScan";
+import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 
 export interface LessonChatProps {
@@ -240,6 +238,10 @@ export function LessonChat({
         <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={t("chatTitle", { tutor: tutor.name })}>
           <View style={s.sheetHandle} />
           {body}
+          {/* The Modal window occludes the app-root scan bar — host the
+              Move/Select controls in here so switch users can operate the
+              sheet (spec §10). Renders nothing while scanning is off. */}
+          <ScanControlBar inline />
         </View>
       </View>
     </Modal>
@@ -302,8 +304,9 @@ const s = StyleSheet.create({
   bubbleText: { fontSize: 13.5, fontWeight: "600", color: C.ink2, lineHeight: 20 },
 
   composer: { borderTopWidth: 1, borderTopColor: C.divider, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 16, gap: 8 },
+  // Composer targets sit on the 48px floor (spec §2 target sizes).
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  chip: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 12, minHeight: 44, justifyContent: "center" },
+  chip: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 12, minHeight: 48, justifyContent: "center" },
   chipText: { fontSize: 12, fontWeight: "800", color: C.primary },
   inputRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   input: {
@@ -313,13 +316,13 @@ const s = StyleSheet.create({
     borderColor: C.border,
     borderRadius: RADIUS.md,
     paddingHorizontal: 12,
-    minHeight: 44,
+    minHeight: 48,
     fontSize: 13.5,
     color: C.ink,
     fontFamily: FONT.body,
     backgroundColor: "#fff",
   },
-  sendBtn: { borderRadius: RADIUS.md, paddingHorizontal: 15, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  sendBtn: { borderRadius: RADIUS.md, paddingHorizontal: 15, minHeight: 48, alignItems: "center", justifyContent: "center" },
   sendBtnText: { color: "#fff", fontWeight: "800", fontSize: 13 },
   disabled: { opacity: 0.5 },
 });

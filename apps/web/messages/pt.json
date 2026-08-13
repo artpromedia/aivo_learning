@@ -1266,6 +1266,22 @@
       "resumeBody": "Você estava no passo {step} de {lesson}. Suas estrelas estão seguras.",
       "resumeKeepGoing": "Continuar",
       "resumeStartFresh": "Começar do zero",
+      "agent": {
+        "statusAdvance": "Preparando o próximo passo",
+        "statusRemediate": "Procurando outro jeito de explicar",
+        "statusSwitchModality": "Trocando para uma atividade que ajude mais",
+        "statusInsertScaffold": "Preparando uma ajudinha",
+        "statusEndEarly": "Vamos parar por aqui — ótimo trabalho hoje",
+        "statusPresentSurface": "Preparando seu espaço de trabalho",
+        "sayPrefix": "{tutor} diz:",
+        "breakOfferTitle": "Quer uma pausa rapidinha?",
+        "breakOfferYes": "Sim, pausa",
+        "breakOfferKeep": "Continuar",
+        "endEarlyTitle": "Terminamos por hoje?",
+        "endEarlyBody": "Você trabalhou muito bem. Podemos guardar seu lugar e terminar aqui — tudo o que você fez hoje está salvo.",
+        "endEarlyFinish": "Terminar",
+        "endEarlyKeep": "Continuar"
+      },
       "states": {
         "loadingTitle": "{tutor} está preparando sua lição…",
         "loadingSub": "Montando passos do seu tamanho",
@@ -1302,6 +1318,12 @@
         "weeklyLimitTitle": "Você aprendeu TUDO esta semana!",
         "weeklyLimitSub": "Seu cérebro também cresce enquanto você descansa.",
         "emptyCurriculumTitle": "Suas lições estão sendo planejadas"
+      },
+      "unavailable": {
+        "padTitle": "Salvar não está pronto agora",
+        "padBody": "Seu trabalho fica seguro neste aparelho enquanto isso é resolvido.",
+        "padAlternate": "Continue desenhando aqui",
+        "typedFallbackLine": "Esta atividade hoje é digitando."
       },
       "homework": {
         "title": "Ajuda com o dever",
@@ -2151,7 +2173,8 @@
         "motivatedBy": "O que motiva {name}",
         "brainNotReadyTitle": "Perfil do cérebro em andamento",
         "brainNotReadyBody": "O perfil de aprendizagem personalizado de {name} ainda não está pronto. Ele é criado a partir da avaliação e das primeiras sessões — volte em breve.",
-        "wellEmpty": "Ainda estamos aprendendo o que funciona melhor para {name}. Os destaques aparecerão aqui após algumas sessões."
+        "wellEmpty": "Ainda estamos aprendendo o que funciona melhor para {name}. Os destaques aparecerão aqui após algumas sessões.",
+        "tutorMemoriesLink": "Ver o que os tutores lembram"
       },
       "progress": {
         "empty": "Ainda não há dados de progresso",
@@ -2366,7 +2389,60 @@
       "approve": "Aprovar",
       "decline": "Agora não",
       "approvedConfirmation": "Aprovado — esta mudança está sendo aplicada.",
-      "declinedConfirmation": "Recusado — nada será alterado."
+      "declinedConfirmation": "Recusado — nada será alterado.",
+      "typeTutorStrategyChange": "Abordagem do tutor",
+      "typePreferredSurfaceChange": "Formato de prática preferido",
+      "typeSelfRegulationSupportAdd": "Apoio à autorregulação",
+      "amend": "Ajustar…",
+      "amendLabel": "O que deve mudar?",
+      "amendHint": "Descreva a mudança que você quer — ela é salva junto com a sua aprovação.",
+      "amendSave": "Salvar aprovação com ajuste",
+      "amendedConfirmation": "Aprovado com ajuste — a sua versão está sendo aplicada.",
+      "receipt": "Recibo: {event} · {actor} · {time}",
+      "receiptYou": "você",
+      "receiptJustNow": "agora mesmo"
+    },
+    "tutorMemories": {
+      "title": "O que os tutores lembram",
+      "note": "Pequenas notas que um tutor guarda para que as lições se encaixem melhor — o que funciona, o que abordar com cuidado e conquistas para celebrar. Você pode inspecioná-las ou excluí-las a qualquer momento.",
+      "kindStrategyPreference": "Estratégia que funciona",
+      "kindInterest": "Interesse",
+      "kindTrigger": "Abordar com cuidado",
+      "kindWin": "Conquista para celebrar",
+      "keptBy": "Guardada por {tutor}",
+      "inspect": "Inspecionar",
+      "hideDetails": "Ocultar detalhes",
+      "fieldTutor": "Tutor",
+      "fieldKind": "Tipo",
+      "fieldSaved": "Salva em",
+      "fieldForgets": "Esquecida em",
+      "delete": "Excluir",
+      "deleteTitle": "Excluir esta memória de todos os lugares?",
+      "deleteBody": "Isso não pode ser desfeito.",
+      "deleteConfirm": "Sim, excluir",
+      "deleteKeep": "Manter",
+      "receiptLine": "Excluída — {event} · {time}",
+      "announceDeleted": "Memória excluída.",
+      "announceKept": "Mantida — nada foi excluído.",
+      "emptyTitle": "Ainda não há memórias",
+      "emptyBody": "Quando um tutor guardar uma nota útil sobre o que funciona, ela aparecerá aqui para a sua revisão.",
+      "unavailableTitle": "A memória do tutor não está ativa aqui",
+      "unavailableBody": "Nada está sendo lembrado. Se a memória do tutor for ativada depois, cada nota aparecerá aqui para a sua revisão.",
+      "errorTitle": "Não foi possível carregar as memórias do tutor"
+    },
+    "sessionReview": {
+      "title": "Revisão da sessão",
+      "back": "Voltar para sessões",
+      "aboutTitle": "Sobre esta sessão",
+      "fieldTutor": "Tutor",
+      "fieldLesson": "Lição",
+      "fieldDate": "Data",
+      "fieldSupports": "Apoios ativos",
+      "fieldNoticed": "O que o tutor notou",
+      "fieldExplainer": "Prévia",
+      "notFoundTitle": "Não encontramos esta sessão",
+      "notFoundBody": "Ela pode ter sido removida, ou o link está desatualizado.",
+      "errorTitle": "Não foi possível carregar esta sessão"
     },
     "adaptationExplainability": {
       "title": "Como as lições são adaptadas",
@@ -3284,7 +3360,8 @@
       "explainerFallback": "Prévia lida ou ouvida em vez disso",
       "explainerUnavailable": "A prévia não estava disponível",
       "explainerNote": "As prévias são opcionais e nunca recebem nota",
-      "explainerSkipNote": "Pular é uma escolha válida — alguns alunos preferem começar direto"
+      "explainerSkipNote": "Pular é uma escolha válida — alguns alunos preferem começar direto",
+      "viewSession": "Revisar esta sessão"
     },
     "progress": {
       "title": "Progresso",

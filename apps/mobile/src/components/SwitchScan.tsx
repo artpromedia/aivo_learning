@@ -13,6 +13,24 @@ interface ScanCtx {
 }
 const Ctx = React.createContext<ScanCtx | null>(null);
 
+/**
+ * Control-bar state (Design: AIVO Learner Shell spec §10 — every actionable
+ * control reachable). Split from ScanCtx so `ScanControlBar` can be mounted
+ * MORE THAN ONCE: native `Modal`s present in their own window ABOVE the app
+ * root, so the root bar is occluded while a sheet (chat, "⋯" supports) is
+ * open. Hosting a second bar INSIDE each Modal keeps the Move/Select controls
+ * operable there — all instances drive the one shared scan cycle.
+ */
+interface ScanBarCtx {
+  scanning: boolean;
+  /** 1-based highlighted position; 0 when nothing is registered. */
+  index: number;
+  total: number;
+  select: () => void;
+  next: () => void;
+}
+const BarCtx = React.createContext<ScanBarCtx | null>(null);
+
 /** Session-scoped enable line into the provider (see useRenderProfileSwitchScan). */
 const SessionScanCtx = React.createContext<((on: boolean) => void) | null>(null);
 
@@ -40,7 +58,6 @@ export function useRenderProfileSwitchScan(on: boolean): void {
  *  CANONICAL accessibility contract (learner-tunable, clamped, synced across
  *  devices via learnerProfile) — not a hardcoded constant. */
 export function SwitchScanProvider({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("mobile.components.switchScan");
   const { scanning: profileScanning, audioFirst, scanDelayMs } = useLearnerProfile();
   // Render-profile flag from the ACTIVE lesson session (design §5): either the
   // learner's synced preference or the session's Brain-driven flag enables.
@@ -101,20 +118,54 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
     return () => window.removeEventListener("keydown", h);
   }, [scanning, select, next]);
 
+  const barValue = React.useMemo<ScanBarCtx>(
+    () => ({
+      scanning,
+      index: order.length ? (idx % order.length) + 1 : 0,
+      total: order.length,
+      select,
+      next,
+    }),
+    [scanning, order.length, idx, select, next],
+  );
+
   return (
     <Ctx.Provider value={{ enabled: scanning, register, activeId }}>
-      <SessionScanCtx.Provider value={setSessionScan}>{children}</SessionScanCtx.Provider>
-      {scanning && order.length ? (
-        <View style={s.bar} accessibilityRole="toolbar">
-          <View style={{ flex: 1 }}>
-            <Text style={s.barTitle}>{t("scanning", { index: (idx % order.length) + 1, total: order.length })}</Text>
-            <Text style={s.barHint}>{t("hint")}</Text>
-          </View>
-          <Pressable onPress={next} accessibilityRole="button" accessibilityLabel={t("scanNextA11y")} style={s.nextBtn}><Text style={s.nextText}>{t("next")}</Text></Pressable>
-          <Pressable onPress={select} accessibilityRole="button" accessibilityLabel={t("selectA11y")} style={s.selectBtn}><Text style={s.selectText}>{`● ${t("select")}`}</Text></Pressable>
-        </View>
-      ) : null}
+      <BarCtx.Provider value={barValue}>
+        <SessionScanCtx.Provider value={setSessionScan}>{children}</SessionScanCtx.Provider>
+        {/* The root bar — unchanged behavior outside modals (absolute, above
+            the app content). Renders nothing while scanning is off. */}
+        <ScanControlBar />
+      </BarCtx.Provider>
     </Ctx.Provider>
+  );
+}
+
+/**
+ * The scanner's Move/Select control bar, driven by the shared scan cycle.
+ * Mounted once at the app root by `SwitchScanProvider`, and AGAIN inside any
+ * native `Modal` that hosts scan targets (in-lesson chat sheet, the "⋯"
+ * supports sheet) — the Modal's window occludes the root bar, so without an
+ * in-modal instance a switch user could highlight sheet controls but never
+ * activate them. Renders nothing while scanning is off or no target exists.
+ *
+ *   • default  — the root placement: absolute, floating above the content;
+ *   • `inline` — in-flow (for sheet interiors, where an absolute bar would
+ *     sit over the sheet's own bottom rows).
+ */
+export function ScanControlBar({ inline }: { inline?: boolean }) {
+  const t = useTranslations("mobile.components.switchScan");
+  const bar = React.useContext(BarCtx);
+  if (!bar || !bar.scanning || bar.total === 0) return null;
+  return (
+    <View style={[s.bar, inline ? s.barInline : s.barFloat]} accessibilityRole="toolbar">
+      <View style={{ flex: 1 }}>
+        <Text style={s.barTitle}>{t("scanning", { index: bar.index, total: bar.total })}</Text>
+        <Text style={s.barHint}>{t("hint")}</Text>
+      </View>
+      <Pressable onPress={bar.next} accessibilityRole="button" accessibilityLabel={t("scanNextA11y")} style={s.nextBtn}><Text style={s.nextText}>{t("next")}</Text></Pressable>
+      <Pressable onPress={bar.select} accessibilityRole="button" accessibilityLabel={t("selectA11y")} style={s.selectBtn}><Text style={s.selectText}>{`● ${t("select")}`}</Text></Pressable>
+    </View>
   );
 }
 
@@ -178,7 +229,11 @@ const ACTIVATE_ACTION = [{ name: "activate" as const }];
 
 const s = StyleSheet.create({
   activeRing: { borderWidth: 3, borderColor: C.scanHighlight, padding: 2, backgroundColor: "rgba(255,183,0,0.10)" },
-  bar: { position: "absolute", left: 14, right: 14, bottom: 18, flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.ink, borderRadius: RADIUS.lg, paddingVertical: 12, paddingHorizontal: 14, ...shadow(14) },
+  bar: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.ink, borderRadius: RADIUS.lg, paddingVertical: 12, paddingHorizontal: 14, ...shadow(14) },
+  // Root placement: floating above the app content (unchanged behavior).
+  barFloat: { position: "absolute", left: 14, right: 14, bottom: 18 },
+  // In-flow variant for sheet interiors (see ScanControlBar).
+  barInline: { marginTop: 10 },
   barTitle: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.headingMd },
   barHint: { color: C.primaryOnDark, fontSize: 11.5, marginTop: 1 },
   nextBtn: { borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 10 },

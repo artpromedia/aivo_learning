@@ -16,6 +16,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ExplainerScript } from "@aivo/lesson-media";
 import { cueAt, globalCues, remainingSeconds, sceneAt, wrapCaption } from "@aivo/lesson-media";
+import { useReducedMotion } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { useSpeech } from "@/lib/useSpeech";
 import { FOCUS_RING, ringStyle } from "../identity";
@@ -64,7 +65,8 @@ export function ExplainerPlayer({
   const sectionRef = React.useRef<HTMLElement | null>(null);
   const fullscreenBtnRef = React.useRef<HTMLButtonElement | null>(null);
 
-  const reducedMotion = useReducedMotion() || reducedMotionPreferred;
+  // Canonical hook (Design Program Spec 3): OS signal ∪ render-profile flag.
+  const reducedMotion = useReducedMotion(reducedMotionPreferred);
   const cues = React.useMemo(() => globalCues(script), [script]);
   const total = script.totalDurationMs;
   const scene = sceneAt(script, playheadMs);
@@ -424,15 +426,5 @@ function speakableText(text: string): string {
     .replace(/⅔/g, " two thirds");
 }
 
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = React.useState(false);
-  React.useEffect(() => {
-    if (typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener?.("change", onChange);
-    return () => mq.removeEventListener?.("change", onChange);
-  }, []);
-  return reduced;
-}
+// Reduced-motion detection moved to the canonical @aivo/learner-ui
+// useReducedMotion hook (Design Program Spec 3 — one source of truth).

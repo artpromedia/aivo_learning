@@ -1,0 +1,37 @@
+{
+  "name": "@aivo/learner-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared learner-facing UI patterns for web surfaces: the truthful UnavailableCard (Design Program Spec 3 §2), the single-announcement polite live region, and the canonical reduced-motion hook. Styled with inline CSS-variable tokens (fallback values included) so consumers do not need the app's Tailwind pipeline.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "package.json"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "jsdom": "^29.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.9"
+  }
+}

@@ -245,7 +245,10 @@ function fallbackSurface(beat: TutorStageBeat, source: TutorStageSurfaceSpec, is
       audioPrompt: source.accessibility?.audioPrompt,
       reduceMotionSafe: true,
       keyboardAlternative: true,
-      screenReaderSummary: `Fallback surface. ${issues.join(", ")}`,
+      // The REASON (issue codes) stays out of every learner-visible or
+      // AT-visible field (Design Program Spec 3 §2) — ops receives it via
+      // `validationIssues` in useBeatRunner's capture payload.
+      screenReaderSummary: undefined,
     },
     choices: [],
   };

@@ -1266,6 +1266,22 @@
       "resumeBody": "{lesson}의 {step}번째 걸음까지 했어요. 별은 안전하게 있어요.",
       "resumeKeepGoing": "계속하기",
       "resumeStartFresh": "처음부터 하기",
+      "agent": {
+        "statusAdvance": "다음 단계를 준비하고 있어요",
+        "statusRemediate": "다르게 설명할 방법을 찾고 있어요",
+        "statusSwitchModality": "더 도움이 되는 활동으로 바꾸고 있어요",
+        "statusInsertScaffold": "도우미를 준비하고 있어요",
+        "statusEndEarly": "오늘은 여기까지 해요 — 정말 잘했어요",
+        "statusPresentSurface": "작업 공간을 준비하고 있어요",
+        "sayPrefix": "{tutor}의 한마디:",
+        "breakOfferTitle": "잠깐 쉬어 갈까요?",
+        "breakOfferYes": "네, 쉴게요",
+        "breakOfferKeep": "계속하기",
+        "endEarlyTitle": "오늘은 여기서 마칠까요?",
+        "endEarlyBody": "오늘 정말 열심히 했어요. 자리를 저장하고 여기서 마칠 수 있어요 — 오늘 한 것은 모두 안전하게 남아요.",
+        "endEarlyFinish": "마무리하기",
+        "endEarlyKeep": "계속하기"
+      },
       "states": {
         "loadingTitle": "{tutor}이(가) 레슨을 준비하고 있어요…",
         "loadingSub": "너에게 딱 맞는 걸음을 만들고 있어요",
@@ -1302,6 +1318,12 @@
         "weeklyLimitTitle": "이번 주 배움을 전부 다 했어요!",
         "weeklyLimitSub": "쉬는 동안에도 네 머리는 자라고 있어요.",
         "emptyCurriculumTitle": "레슨을 준비하고 있어요"
+      },
+      "unavailable": {
+        "padTitle": "저장이 아직 준비되지 않았어요",
+        "padBody": "해결될 때까지 네 작품은 이 기기에 안전하게 남아 있어요.",
+        "padAlternate": "여기서 계속 그리기",
+        "typedFallbackLine": "이건 오늘은 입력으로 해요."
       },
       "homework": {
         "title": "숙제 도움",
@@ -2151,7 +2173,8 @@
         "motivatedBy": "{name}에게 동기를 주는 것",
         "brainNotReadyTitle": "브레인 프로필 준비 중",
         "brainNotReadyBody": "{name}의 맞춤형 학습 프로필이 아직 준비되지 않았습니다. 평가와 초기 세션을 바탕으로 만들어집니다. 곧 다시 확인해 주세요.",
-        "wellEmpty": "{name}에게 가장 잘 맞는 방법을 아직 배우는 중입니다. 몇 번의 세션 후 하이라이트가 여기에 표시됩니다."
+        "wellEmpty": "{name}에게 가장 잘 맞는 방법을 아직 배우는 중입니다. 몇 번의 세션 후 하이라이트가 여기에 표시됩니다.",
+        "tutorMemoriesLink": "튜터가 기억하는 것 보기"
       },
       "progress": {
         "empty": "아직 진행 데이터가 없습니다",
@@ -3245,7 +3268,8 @@
       "explainerFallback": "미리보기를 읽거나 들음",
       "explainerUnavailable": "미리보기를 이용할 수 없었어요",
       "explainerNote": "미리보기는 선택 사항이며 절대 채점되지 않아요",
-      "explainerSkipNote": "건너뛰어도 괜찮아요 — 바로 시작하는 걸 좋아하는 학습자도 있어요"
+      "explainerSkipNote": "건너뛰어도 괜찮아요 — 바로 시작하는 걸 좋아하는 학습자도 있어요",
+      "viewSession": "이 세션 살펴보기"
     },
     "recommendationApprovals": {
       "title": "보호자 승인 대기 중",
@@ -3258,7 +3282,60 @@
       "approve": "승인하기",
       "decline": "지금은 안 할래요",
       "approvedConfirmation": "승인했습니다. 변경 사항을 적용하고 있어요.",
-      "declinedConfirmation": "거절했습니다. 아무것도 변경되지 않습니다."
+      "declinedConfirmation": "거절했습니다. 아무것도 변경되지 않습니다.",
+      "typeTutorStrategyChange": "지도 방식",
+      "typePreferredSurfaceChange": "선호하는 연습 형식",
+      "typeSelfRegulationSupportAdd": "자기 조절 지원",
+      "amend": "수정해서 승인…",
+      "amendLabel": "무엇을 바꿀까요?",
+      "amendHint": "원하는 변경 내용을 적어 주세요. 승인과 함께 저장됩니다.",
+      "amendSave": "수정 승인 저장",
+      "amendedConfirmation": "변경과 함께 승인했습니다. 보호자의 버전을 적용하고 있어요.",
+      "receipt": "영수증: {event} · {actor} · {time}",
+      "receiptYou": "보호자",
+      "receiptJustNow": "방금 전"
+    },
+    "tutorMemories": {
+      "title": "튜터가 기억하는 것",
+      "note": "수업이 더 잘 맞도록 튜터가 남기는 작은 메모입니다. 효과가 있었던 방법, 조심스럽게 다가갈 부분, 축하할 성취 등이에요. 언제든지 살펴보거나 삭제할 수 있습니다.",
+      "kindStrategyPreference": "효과 있는 전략",
+      "kindInterest": "관심사",
+      "kindTrigger": "조심스럽게 접근",
+      "kindWin": "축하할 성취",
+      "keptBy": "{tutor}이(가) 기록",
+      "inspect": "자세히 보기",
+      "hideDetails": "세부 정보 숨기기",
+      "fieldTutor": "튜터",
+      "fieldKind": "종류",
+      "fieldSaved": "저장일",
+      "fieldForgets": "잊는 날짜",
+      "delete": "삭제",
+      "deleteTitle": "이 기억을 모든 곳에서 삭제할까요?",
+      "deleteBody": "이 작업은 되돌릴 수 없습니다.",
+      "deleteConfirm": "네, 삭제할게요",
+      "deleteKeep": "그대로 둘게요",
+      "receiptLine": "삭제됨 — {event} · {time}",
+      "announceDeleted": "기억을 삭제했습니다.",
+      "announceKept": "그대로 두었습니다. 아무것도 삭제되지 않았어요.",
+      "emptyTitle": "아직 기억이 없어요",
+      "emptyBody": "튜터가 효과 있는 방법에 대한 메모를 남기면 여기에서 확인할 수 있습니다.",
+      "unavailableTitle": "여기서는 튜터 기억 기능이 켜져 있지 않아요",
+      "unavailableBody": "지금은 아무것도 기억하지 않습니다. 나중에 튜터 기억 기능이 켜지면 모든 메모가 여기에 표시됩니다.",
+      "errorTitle": "튜터의 기억을 불러오지 못했습니다"
+    },
+    "sessionReview": {
+      "title": "세션 리뷰",
+      "back": "세션 목록으로 돌아가기",
+      "aboutTitle": "이 세션에 대해",
+      "fieldTutor": "튜터",
+      "fieldLesson": "수업",
+      "fieldDate": "날짜",
+      "fieldSupports": "활성화된 지원",
+      "fieldNoticed": "튜터가 알아차린 것",
+      "fieldExplainer": "미리보기",
+      "notFoundTitle": "이 세션을 찾을 수 없습니다",
+      "notFoundBody": "삭제되었거나 링크가 오래되었을 수 있습니다.",
+      "errorTitle": "이 세션을 불러오지 못했습니다"
     },
     "adaptationExplainability": {
       "title": "수업이 조정되는 방식",

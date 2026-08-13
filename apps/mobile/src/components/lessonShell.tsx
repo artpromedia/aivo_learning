@@ -11,11 +11,12 @@
  */
 import * as React from "react";
 import { View, Text, Pressable, TextInput, Modal, StyleSheet } from "react-native";
+import { ALL_TUTORS_STAGE_PLAN } from "@aivo/content-pack/lessons";
 import type { Lesson, PrepareLessonResponse, RenderProfile, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { speak } from "@mobile/speak";
-import { ScanTarget } from "@mobile/components/SwitchScan";
+import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
@@ -49,6 +50,25 @@ export function LessonRoadmap({ stageIndex }: { stageIndex: number }) {
           </View>
         );
       })}
+    </View>
+  );
+}
+
+/**
+ * Phone stage counter (Design: AIVO Learner Shell spec §2 — condensed lesson
+ * chrome): one line — "Stage X of Y · <label>" — replacing the six-dot
+ * roadmap on phones, where the dot row spent a full band of vertical space
+ * saying the same thing. The FULL described roadmap moves into the "⋯"
+ * supports sheet (PhoneSupportBar); tablets keep the inline LessonRoadmap.
+ */
+export function StageCounter({ stageIndex }: { stageIndex: number }) {
+  const t = useTranslations("learner.lesson");
+  const clamped = Math.min(Math.max(stageIndex, 0), STAGE_KEYS.length - 1);
+  return (
+    <View style={s.stageCounter} accessibilityLabel={t("a11y.roadmap")}>
+      <Text style={s.stageCounterText}>
+        {t("stageOf", { current: clamped + 1, total: STAGE_KEYS.length })} · {t(`stages.${STAGE_KEYS[clamped]}`)}
+      </Text>
     </View>
   );
 }
@@ -215,6 +235,7 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
           onPress={start}
           disabled={awaitingNext}
           accessibilityRole="button"
+          testID="lesson-start"
           style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
         >
           <Text style={s.primaryBtnText}>{t("startLesson")}</Text>
@@ -264,6 +285,7 @@ function TeachCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivity
           onPress={advance}
           disabled={awaitingNext}
           accessibilityRole="button"
+          testID="lesson-advance"
           style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
         >
           <Text style={s.primaryBtnText}>{isLast ? t("gotItNext") : t("next")}</Text>
@@ -309,6 +331,11 @@ function ChoiceList({ step, renderProfile, phase, awaitingNext, onAnswer, unscor
                 disabled={awaitingNext}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
+                // E2E hook: the correct flag already ships in the lesson
+                // payload (it drives the verdict styling above), so exposing
+                // it as a testID reveals nothing new — it lets the Maestro
+                // journey answer scored steps without brittle copy matching.
+                testID={!unscored && choice.correct ? "lesson-choice-correct" : `lesson-choice-${i}`}
                 accessibilityLabel={`${choice.t}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
                 style={[
                   s.choice,
@@ -357,6 +384,7 @@ function MoveCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivityP
           onPress={tap}
           disabled={awaitingNext}
           accessibilityRole="button"
+          testID="lesson-move"
           accessibilityLabel={`${t("moveButton")}. ${t("a11y.moveProgress", { done: count, total: target })}`}
           style={[s.moveBtn, awaitingNext && s.btnDisabled]}
         >
@@ -629,6 +657,7 @@ function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsuppo
           onPress={attest}
           disabled={awaitingNext}
           accessibilityRole="button"
+          testID="lesson-speak-attest"
           style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
         >
           <Text style={s.primaryBtnText}>{t("speakFallback")}</Text>
@@ -818,13 +847,15 @@ export function SupportToolbar({ onStuck, onAnotherWay, onReadAloud, onBreak, on
 export type AacKind = "help" | "again" | "did_it" | "break";
 
 /**
- * AAC quick-words strip (Pad design, right-rail card): a 2×2 grid of the four
- * phrases a low/non-verbal learner reaches for most. Tapping speaks the phrase
- * and routes to the matching support (stuck ladder / re-speak prompt / break),
- * with every tap logged as a stage_help_request `{ aac: … }` event — the
- * caller (TutorStage) owns speech + actions so this stays a pure surface.
- * Every cell is a switch-scan target (design §5: all actionable controls
- * reachable).
+ * AAC quick-words strip: a 2×2 grid of the four phrases a low/non-verbal
+ * learner reaches for most. Tapping speaks the phrase and routes to the
+ * matching support (stuck ladder / re-speak prompt / break), with every tap
+ * logged as a stage_help_request `{ aac: … }` event — the caller (TutorStage)
+ * owns speech + actions so this stays a pure surface. On the Pad it sits in
+ * the live rail (right-rail card); phones render the SAME card in the lesson
+ * column (spec §5 — AAC is not a tablet privilege, so the old tablet-only
+ * gate is gone). Every cell is a switch-scan target (design §5: all
+ * actionable controls reachable).
  */
 export function AacQuickWords({ tutorName, disabled, onTap }: {
   tutorName: string;
@@ -872,22 +903,26 @@ export function AacQuickWords({ tutorName, disabled, onTap }: {
  * Phone bottom support bar (phone design): one pill bar — I'm stuck · 🔊 read
  * aloud · 🌤️ break · ⋯ more — where "⋯" opens a bottom sheet with the
  * remaining supports (another way / 💬 ask {tutor} / save & exit, "lesson waits
- * 7 days"). It REPLACES the inline SupportToolbar on phone; the tablet layout
- * keeps the toolbar in its rail.
+ * 7 days") plus the described Today's-plan roadmap (the phone's stage counter
+ * links here for the full picture — spec §2). It REPLACES the inline
+ * SupportToolbar on phone; the tablet layout keeps the toolbar in its rail.
  *
- * IN-FLOW, not pinned — and that is a checked conclusion, not an omission.
- * App.tsx renders the learner surface as
- * `<ScrollView contentContainerStyle={…}>{<TutorStage/>}</ScrollView>`, so
- * TutorStage's root View IS the scrolling content: `position: "absolute"`
- * anywhere inside it anchors to the content box and scrolls away with it,
- * and RN has no viewport-fixed positioning. Pinning would mean App.tsx
- * hoisting a non-scrolling footer slot beside the ScrollView (a chrome-level
- * change, not a lesson-shell one). A transparent Modal is not a substitute:
- * its native window swallows touches meant for the lesson underneath.
+ * PINNED via the chrome-level footer slot this file's earlier revision asked
+ * for: App.tsx's lesson-mode branch hands TutorStage the full flex column, and
+ * TutorStage renders this bar in a non-scrolling footer below its own
+ * ScrollView (with safe-area bottom padding) — so the supports stay reachable
+ * however far the activity scrolls. All 46px pill targets were raised to the
+ * 48px floor at the same time (spec §2 target sizes).
+ *
+ * The "⋯" sheet is a native Modal, whose window occludes the app-root scan
+ * bar — so the sheet hosts its own `ScanControlBar` (see SwitchScan.tsx),
+ * keeping the AIVO scanner's Move/Select operable while the sheet is open.
  */
-export function PhoneSupportBar({ tutor, disabled, onStuck, onReadAloud, onBreak, onAnotherWay, onAskTutor, onExit }: {
+export function PhoneSupportBar({ tutor, disabled, stageIndex, onStuck, onReadAloud, onBreak, onAnotherWay, onAskTutor, onExit }: {
   tutor: TutorShellIdentity;
   disabled?: boolean;
+  /** Current six-stage roadmap position — drives the sheet's Today's-plan list. */
+  stageIndex?: number;
   onStuck: () => void;
   onReadAloud: () => void;
   onBreak: () => void;
@@ -900,7 +935,7 @@ export function PhoneSupportBar({ tutor, disabled, onStuck, onReadAloud, onBreak
   const [moreOpen, setMoreOpen] = React.useState(false);
   const close = () => setMoreOpen(false);
   const iconBtn = (emoji: string, label: string, onPress: () => void, extra?: object) => (
-    <ScanTarget onActivate={onPress} label={label} enabled={!disabled} radius={23}>
+    <ScanTarget onActivate={onPress} label={label} enabled={!disabled} radius={24}>
       <Pressable
         onPress={onPress}
         disabled={disabled}
@@ -974,6 +1009,30 @@ export function PhoneSupportBar({ tutor, disabled, onStuck, onReadAloud, onBreak
                 <Text style={s.sheetRowText}>🚪 {t("saveExitWaits")}</Text>
               </Pressable>
             </ScanTarget>
+            {/* Today's plan — the FULL described roadmap the phone's one-line
+                stage counter summarizes (spec §2). Same canonical stage
+                order + localized label/plan copy as the Pad live rail. */}
+            {typeof stageIndex === "number" ? (
+              <View style={s.sheetPlan}>
+                <Text style={s.sheetPlanEyebrow}>{t("todaysPlan")}</Text>
+                {ALL_TUTORS_STAGE_PLAN.map((entry, i) => {
+                  const here = i === stageIndex;
+                  return (
+                    <View key={entry.key} style={[s.sheetPlanRow, here && { backgroundColor: tutor.tint }]}>
+                      <Text style={[s.sheetPlanLabel, here && { color: tutor.color }]}>{t(`stages.${entry.key}`)}</Text>
+                      <Text style={s.sheetPlanCopy} numberOfLines={2}>
+                        {t(`stagePlan.${entry.key}`)}
+                        {here ? ` ${t("planHere")}` : ""}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
+            {/* The Modal window occludes the app-root scan bar — host the
+                Move/Select controls in here so switch users can operate the
+                sheet (spec §10). Renders nothing while scanning is off. */}
+            <ScanControlBar inline />
           </View>
         </View>
       </Modal>
@@ -1122,7 +1181,7 @@ export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onD
         </>
       ) : null}
       <ScanTarget onActivate={onDone} label={t("completeBack")} radius={RADIUS.md}>
-        <Pressable onPress={onDone} accessibilityRole="button" style={s.primaryBtn}>
+        <Pressable onPress={onDone} accessibilityRole="button" testID="lesson-complete-done" style={s.primaryBtn}>
           <Text style={s.primaryBtnText}>{t("completeBack")}</Text>
         </Pressable>
       </ScanTarget>
@@ -1226,15 +1285,27 @@ const s = StyleSheet.create({
   aacBtnText: { fontSize: 12, fontWeight: "800", color: C.ink },
   aacNote: { marginTop: 8, fontSize: 10.5, color: C.muted, fontWeight: "700" },
 
-  // Phone bottom support bar + "⋯" bottom sheet.
+  // Phone stage counter — the one-line roadmap summary (spec §2).
+  stageCounter: { marginBottom: 12 },
+  stageCounterText: { fontSize: 12.5, fontWeight: "800", color: C.muted },
+
+  // Phone bottom support bar + "⋯" bottom sheet. Pill targets sit on the
+  // 48px floor (spec §2 target sizes).
   supportBar: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, padding: 6, marginBottom: 12, ...shadow(6) },
-  supportBarStuck: { borderRadius: RADIUS.pill, minHeight: 46, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  supportBarStuck: { borderRadius: RADIUS.pill, minHeight: 48, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
   supportBarStuckText: { fontSize: 13, fontWeight: "800" },
-  supportBarIconBtn: { width: 46, minHeight: 46, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  supportBarIconBtn: { width: 48, minHeight: 48, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
   supportBarMoreBtn: { backgroundColor: C.divider },
   sheetWrap: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,.35)" },
   sheet: { backgroundColor: "#fff", borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 26, gap: 6, ...shadow(14) },
   sheetHandle: { width: 40, height: 4, borderRadius: RADIUS.pill, backgroundColor: C.border, alignSelf: "center", marginBottom: 14 },
   sheetRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 14, minHeight: 50 },
   sheetRowText: { fontSize: 14.5, fontWeight: "800", color: C.ink },
+  // Described Today's-plan roadmap inside the "⋯" sheet (LessonLiveRail's
+  // Today's-plan block, phone-sized).
+  sheetPlan: { marginTop: 8, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 12 },
+  sheetPlanEyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 0.9, textTransform: "uppercase", color: C.primary, marginBottom: 9 },
+  sheetPlanRow: { borderRadius: 9, paddingHorizontal: 8, paddingVertical: 5, marginBottom: 3 },
+  sheetPlanLabel: { fontSize: 12, fontWeight: "800", color: C.ink },
+  sheetPlanCopy: { fontSize: 11, fontWeight: "600", color: C.muted, lineHeight: 15, marginTop: 1 },
 });

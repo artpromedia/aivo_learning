@@ -1266,6 +1266,22 @@
       "resumeBody": "Du warst bei Schritt {step} von {lesson}. Deine Sterne sind sicher.",
       "resumeKeepGoing": "Weitermachen",
       "resumeStartFresh": "Neu anfangen",
+      "agent": {
+        "statusAdvance": "Der nächste Schritt wird vorbereitet",
+        "statusRemediate": "Wir suchen einen anderen Weg, es zu erklären",
+        "statusSwitchModality": "Wir wechseln zu einer hilfreicheren Aktivität",
+        "statusInsertScaffold": "Ein Helfer wird vorbereitet",
+        "statusEndEarly": "Lass uns hier aufhören — tolle Arbeit heute",
+        "statusPresentSurface": "Dein Arbeitsbereich wird eingerichtet",
+        "sayPrefix": "{tutor} sagt:",
+        "breakOfferTitle": "Möchtest du eine kurze Pause?",
+        "breakOfferYes": "Ja, Pause",
+        "breakOfferKeep": "Weitermachen",
+        "endEarlyTitle": "Für heute Schluss machen?",
+        "endEarlyBody": "Du hast toll gearbeitet. Wir können deinen Platz speichern und hier aufhören — alles, was du heute geschafft hast, ist sicher.",
+        "endEarlyFinish": "Abschließen",
+        "endEarlyKeep": "Weitermachen"
+      },
       "states": {
         "loadingTitle": "{tutor} bereitet deine Lektion vor…",
         "loadingSub": "Wir stellen genau richtige Schritte für dich zusammen",
@@ -1302,6 +1318,12 @@
         "weeklyLimitTitle": "Du hast diese Woche ALLES gelernt!",
         "weeklyLimitSub": "Dein Gehirn wächst auch, während du dich ausruhst.",
         "emptyCurriculumTitle": "Deine Lektionen werden gerade geplant"
+      },
+      "unavailable": {
+        "padTitle": "Das Speichern ist gerade nicht bereit",
+        "padBody": "Deine Arbeit bleibt sicher auf diesem Gerät, bis das geklärt ist.",
+        "padAlternate": "Hier weiterzeichnen",
+        "typedFallbackLine": "Diese Aufgabe geht heute per Tippen."
       },
       "homework": {
         "title": "Hausaufgabenhilfe",
@@ -2151,7 +2173,8 @@
         "motivatedBy": "Was {name} motiviert",
         "brainNotReadyTitle": "Gehirnprofil in Arbeit",
         "brainNotReadyBody": "Das personalisierte Lernprofil von {name} ist noch nicht fertig. Es entsteht aus der Einschätzung und den ersten Sitzungen – schauen Sie bald wieder vorbei.",
-        "wellEmpty": "Wir lernen noch, was für {name} am besten funktioniert. Highlights erscheinen hier nach einigen Sitzungen."
+        "wellEmpty": "Wir lernen noch, was für {name} am besten funktioniert. Highlights erscheinen hier nach einigen Sitzungen.",
+        "tutorMemoriesLink": "Sehen, woran sich Tutoren erinnern"
       },
       "progress": {
         "empty": "Noch keine Fortschrittsdaten",
@@ -2366,7 +2389,60 @@
       "approve": "Genehmigen",
       "decline": "Jetzt nicht",
       "approvedConfirmation": "Genehmigt – die Änderung wird angewendet.",
-      "declinedConfirmation": "Abgelehnt – es ändert sich nichts."
+      "declinedConfirmation": "Abgelehnt – es ändert sich nichts.",
+      "typeTutorStrategyChange": "Lehransatz",
+      "typePreferredSurfaceChange": "Bevorzugtes Übungsformat",
+      "typeSelfRegulationSupportAdd": "Unterstützung zur Selbstregulation",
+      "amend": "Anpassen …",
+      "amendLabel": "Was soll sich ändern?",
+      "amendHint": "Beschreiben Sie die gewünschte Änderung – sie wird mit Ihrer Genehmigung gespeichert.",
+      "amendSave": "Genehmigung mit Änderung speichern",
+      "amendedConfirmation": "Mit Änderung genehmigt – Ihre Version wird angewendet.",
+      "receipt": "Beleg: {event} · {actor} · {time}",
+      "receiptYou": "Sie",
+      "receiptJustNow": "gerade eben"
+    },
+    "tutorMemories": {
+      "title": "Woran sich Tutoren erinnern",
+      "note": "Kleine Notizen, die ein Tutor behält, damit der Unterricht besser passt – was funktioniert, was behutsam angegangen werden sollte, Erfolge zum Feiern. Sie können jede davon jederzeit einsehen oder löschen.",
+      "kindStrategyPreference": "Funktionierende Strategie",
+      "kindInterest": "Interesse",
+      "kindTrigger": "Behutsam angehen",
+      "kindWin": "Erfolg zum Feiern",
+      "keptBy": "Notiert von {tutor}",
+      "inspect": "Einsehen",
+      "hideDetails": "Details ausblenden",
+      "fieldTutor": "Tutor",
+      "fieldKind": "Art",
+      "fieldSaved": "Gespeichert",
+      "fieldForgets": "Wird vergessen am",
+      "delete": "Löschen",
+      "deleteTitle": "Diese Erinnerung überall löschen?",
+      "deleteBody": "Das lässt sich nicht rückgängig machen.",
+      "deleteConfirm": "Ja, löschen",
+      "deleteKeep": "Behalten",
+      "receiptLine": "Gelöscht – {event} · {time}",
+      "announceDeleted": "Erinnerung gelöscht.",
+      "announceKept": "Behalten – nichts wurde gelöscht.",
+      "emptyTitle": "Noch keine Erinnerungen",
+      "emptyBody": "Wenn ein Tutor eine hilfreiche Notiz darüber behält, was funktioniert, erscheint sie hier zu Ihrer Durchsicht.",
+      "unavailableTitle": "Das Tutor-Gedächtnis ist hier nicht aktiv",
+      "unavailableBody": "Es wird nichts gemerkt. Wird das Tutor-Gedächtnis später aktiviert, erscheint jede Notiz hier zu Ihrer Durchsicht.",
+      "errorTitle": "Tutor-Erinnerungen konnten nicht geladen werden"
+    },
+    "sessionReview": {
+      "title": "Sitzungsrückblick",
+      "back": "Zurück zu den Sitzungen",
+      "aboutTitle": "Über diese Sitzung",
+      "fieldTutor": "Tutor",
+      "fieldLesson": "Lektion",
+      "fieldDate": "Datum",
+      "fieldSupports": "Aktive Unterstützungen",
+      "fieldNoticed": "Was dem Tutor aufgefallen ist",
+      "fieldExplainer": "Vorschau",
+      "notFoundTitle": "Diese Sitzung wurde nicht gefunden",
+      "notFoundBody": "Sie wurde möglicherweise entfernt, oder der Link ist veraltet.",
+      "errorTitle": "Diese Sitzung konnte nicht geladen werden"
     },
     "adaptationExplainability": {
       "title": "So werden die Lektionen angepasst",
@@ -3284,7 +3360,8 @@
       "explainerFallback": "Vorschau stattdessen gelesen oder angehört",
       "explainerUnavailable": "Die Vorschau war nicht verfügbar",
       "explainerNote": "Vorschauen sind freiwillig und werden nie bewertet",
-      "explainerSkipNote": "Überspringen ist völlig in Ordnung — manche Lernende starten lieber direkt"
+      "explainerSkipNote": "Überspringen ist völlig in Ordnung — manche Lernende starten lieber direkt",
+      "viewSession": "Diese Sitzung ansehen"
     },
     "progress": {
       "title": "Fortschritt",

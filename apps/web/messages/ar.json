@@ -1266,6 +1266,22 @@
       "resumeBody": "كنت عند الخطوة {step} من {lesson}. نجومك في أمان.",
       "resumeKeepGoing": "أكمل",
       "resumeStartFresh": "ابدأ من جديد",
+      "agent": {
+        "statusAdvance": "نجهّز الخطوة التالية",
+        "statusRemediate": "نبحث عن طريقة أخرى للشرح",
+        "statusSwitchModality": "ننتقل إلى نشاط أكثر فائدة",
+        "statusInsertScaffold": "نجهّز مساعدًا لك",
+        "statusEndEarly": "لننهِ هنا — عمل رائع اليوم",
+        "statusPresentSurface": "نجهّز مساحة عملك",
+        "sayPrefix": "{tutor} يقول:",
+        "breakOfferTitle": "هل تريد استراحة قصيرة؟",
+        "breakOfferYes": "نعم، استراحة",
+        "breakOfferKeep": "أكمل",
+        "endEarlyTitle": "ننهي اليوم؟",
+        "endEarlyBody": "لقد اجتهدت كثيرًا. يمكننا حفظ مكانك والانتهاء هنا — كل ما أنجزته اليوم محفوظ.",
+        "endEarlyFinish": "أنهِ الآن",
+        "endEarlyKeep": "أكمل"
+      },
       "states": {
         "loadingTitle": "{tutor} يجهّز درسك…",
         "loadingSub": "نجهّز خطوات مناسبة تمامًا لك",
@@ -1302,6 +1318,12 @@
         "weeklyLimitTitle": "أنجزت كل تعلّمك لهذا الأسبوع!",
         "weeklyLimitSub": "دماغك ينمو وأنت ترتاح أيضًا.",
         "emptyCurriculumTitle": "دروسك قيد التخطيط"
+      },
+      "unavailable": {
+        "padTitle": "الحفظ غير جاهز الآن",
+        "padBody": "عملك يبقى في أمان على هذا الجهاز حتى يُحلّ الأمر.",
+        "padAlternate": "واصل الرسم هنا",
+        "typedFallbackLine": "هذا النشاط يتم بالكتابة اليوم."
       },
       "homework": {
         "title": "مساعدة في الواجب",
@@ -2151,7 +2173,8 @@
         "motivatedBy": "ما الذي يحفّز {name}",
         "brainNotReadyTitle": "ملف الدماغ قيد الإعداد",
         "brainNotReadyBody": "ملف التعلم المخصص لـ {name} ليس جاهزًا بعد. يتم إنشاؤه من التقييم والجلسات الأولى — عُد قريبًا.",
-        "wellEmpty": "ما زلنا نتعلم ما يناسب {name} بشكل أفضل. ستظهر أبرز النقاط هنا بعد بضع جلسات."
+        "wellEmpty": "ما زلنا نتعلم ما يناسب {name} بشكل أفضل. ستظهر أبرز النقاط هنا بعد بضع جلسات.",
+        "tutorMemoriesLink": "اطّلع على ما يتذكره المعلمون"
       },
       "progress": {
         "empty": "لا توجد بيانات تقدّم بعد",
@@ -2366,7 +2389,60 @@
       "approve": "موافقة",
       "decline": "ليس الآن",
       "approvedConfirmation": "تمت الموافقة — يجري تطبيق هذا التغيير.",
-      "declinedConfirmation": "تم الرفض — لن يتغير شيء."
+      "declinedConfirmation": "تم الرفض — لن يتغير شيء.",
+      "typeTutorStrategyChange": "أسلوب التدريس",
+      "typePreferredSurfaceChange": "صيغة التمرين المفضلة",
+      "typeSelfRegulationSupportAdd": "دعم التنظيم الذاتي",
+      "amend": "تعديل…",
+      "amendLabel": "ما الذي يجب تغييره؟",
+      "amendHint": "صِف التغيير الذي تريده — سيُحفظ مع موافقتك.",
+      "amendSave": "حفظ الموافقة المعدلة",
+      "amendedConfirmation": "تمت الموافقة مع تعديل — يجري تطبيق نسختك.",
+      "receipt": "الإيصال: {event} · {actor} · {time}",
+      "receiptYou": "أنت",
+      "receiptJustNow": "قبل لحظات"
+    },
+    "tutorMemories": {
+      "title": "ما يتذكره المعلمون",
+      "note": "ملاحظات صغيرة يحتفظ بها المعلم لتناسب الدروس بشكل أفضل — ما ينجح، وما يجب التعامل معه بلطف، ونجاحات تستحق الاحتفال. يمكنك فحص أي منها أو حذفه في أي وقت.",
+      "kindStrategyPreference": "استراتيجية ناجحة",
+      "kindInterest": "اهتمام",
+      "kindTrigger": "تعامل بلطف",
+      "kindWin": "نجاح يستحق الاحتفال",
+      "keptBy": "احتفظ بها {tutor}",
+      "inspect": "فحص",
+      "hideDetails": "إخفاء التفاصيل",
+      "fieldTutor": "المعلم",
+      "fieldKind": "النوع",
+      "fieldSaved": "تاريخ الحفظ",
+      "fieldForgets": "تُنسى في",
+      "delete": "حذف",
+      "deleteTitle": "حذف هذه الذاكرة من كل مكان؟",
+      "deleteBody": "لا يمكن التراجع عن هذا.",
+      "deleteConfirm": "نعم، احذفها",
+      "deleteKeep": "الاحتفاظ بها",
+      "receiptLine": "تم الحذف — {event} · {time}",
+      "announceDeleted": "تم حذف الذاكرة.",
+      "announceKept": "تم الاحتفاظ بها — لم يُحذف شيء.",
+      "emptyTitle": "لا ذكريات بعد",
+      "emptyBody": "عندما يحتفظ معلم بملاحظة مفيدة عمّا ينجح، ستظهر هنا لمراجعتك.",
+      "unavailableTitle": "ذاكرة المعلم غير مفعّلة هنا",
+      "unavailableBody": "لا يُحتفظ بأي شيء الآن. إذا فُعّلت ذاكرة المعلم لاحقًا، ستظهر كل ملاحظة هنا لمراجعتك.",
+      "errorTitle": "تعذر تحميل ذكريات المعلم"
+    },
+    "sessionReview": {
+      "title": "مراجعة الجلسة",
+      "back": "العودة إلى الجلسات",
+      "aboutTitle": "حول هذه الجلسة",
+      "fieldTutor": "المعلم",
+      "fieldLesson": "الدرس",
+      "fieldDate": "التاريخ",
+      "fieldSupports": "الدعم المفعّل",
+      "fieldNoticed": "ما لاحظه المعلم",
+      "fieldExplainer": "المعاينة",
+      "notFoundTitle": "تعذر العثور على هذه الجلسة",
+      "notFoundBody": "ربما أُزيلت، أو أن الرابط قديم.",
+      "errorTitle": "تعذر تحميل هذه الجلسة"
     },
     "adaptationExplainability": {
       "title": "كيف تُكيَّف الدروس",
@@ -3284,7 +3360,8 @@
       "explainerFallback": "تمت قراءة المعاينة أو الاستماع إليها بدلًا من ذلك",
       "explainerUnavailable": "لم تكن المعاينة متاحة",
       "explainerNote": "المعاينات اختيارية ولا تُقيَّم أبدًا",
-      "explainerSkipNote": "التخطي خيار جيد — بعض المتعلمين يفضلون البدء مباشرة"
+      "explainerSkipNote": "التخطي خيار جيد — بعض المتعلمين يفضلون البدء مباشرة",
+      "viewSession": "مراجعة هذه الجلسة"
     },
     "progress": {
       "title": "التقدّم",

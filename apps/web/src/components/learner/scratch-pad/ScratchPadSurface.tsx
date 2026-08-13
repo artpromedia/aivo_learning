@@ -9,9 +9,19 @@
  * Leaving and resuming reloads the same session (draft strokes intact).
  * If the session API is unavailable, the canvas still works locally and the
  * response degrades to a summary capture — the learner never loses the beat.
+ *
+ * Design: AIVO Design Program Spec 3 §2 — the truthful unavailable state.
+ * Local mode is no longer silent: an honest compact inset says saving isn't
+ * ready and the work stays on this device, announced once politely. The pad
+ * itself keeps working, so the alternate ("keep drawing here") IS the current
+ * behavior. No retry is offered: local-mode autosaves advance the canvas
+ * cursor as saved, so a mid-work session swap would silently drop the
+ * already-drawn strokes from the durable session — a "retry worked" that
+ * quietly lost work would be a lie.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { UnavailableCard } from "@aivo/learner-ui";
 import * as api from "@/lib/api";
 import type { RenderableStageBeat, StageSurfaceResponse } from "@/lib/tutor-stage/beatAdapter";
 import type { ScratchPadCanvasSnapshot, ScratchPadTemplate, ScratchPadMode } from "@aivo/scratch-pad";
@@ -51,9 +61,13 @@ function modeFromBeat(beat: RenderableStageBeat): { mode: ScratchPadMode; templa
 
 export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
   const t = useTranslations("learner.scratchPad");
+  const tUnavailable = useTranslations("learner.lesson.unavailable");
   const [session, setSession] = React.useState<OpenSession | null>(null);
   const [status, setStatus] = React.useState<"opening" | "ready" | "local" | "submitted">("opening");
+  const [localNoticeDismissed, setLocalNoticeDismissed] = React.useState(false);
   const openedFor = React.useRef<string | null>(null);
+  /** Real cause of local mode — ops evidence only, never learner-visible. */
+  const localCause = React.useRef<string>("scratch_pad_session_open_failed");
 
   const { mode, template } = modeFromBeat(props.beat);
 
@@ -85,6 +99,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
         setStatus("ready");
       } else {
         // Local-only degradation: canvas still works; capture summarizes.
+        localCause.current = result.error?.code ?? "scratch_pad_session_open_failed";
         setStatus("local");
       }
     })();
@@ -148,6 +163,29 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           </div>
         )}
       </div>
+      {status === "local" && !localNoticeDismissed && (
+        /* Truthful unavailable inset (Spec 3 §2): names the thing (saving),
+           externalizes the wait, and the primary CTA is the alternate the
+           learner already has — keep drawing here. The pad works, so this is
+           an inset above it, not a takeover. */
+        <UnavailableCard
+          compact
+          className="mb-4"
+          icon="💾"
+          toolName={tUnavailable("padTitle")}
+          body={tUnavailable("padBody")}
+          alternateLabel={tUnavailable("padAlternate")}
+          onAlternate={() => setLocalNoticeDismissed(true)}
+          announce={`${tUnavailable("padTitle")} ${tUnavailable("padBody")}`}
+          cause={localCause.current}
+          onEvidence={(evidence) => {
+            // Ops sees the truth; the learner never sees the code.
+            if (evidence.phase === "shown") {
+              console.warn(`[scratch-pad] local-only mode: ${evidence.cause}`);
+            }
+          }}
+        />
+      )}
       {status === "opening" ? (
         <p className="py-8 text-center text-sm font-semibold text-muted" aria-live="polite">
           {t("opening")}

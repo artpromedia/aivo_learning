@@ -1266,6 +1266,22 @@
       "resumeBody": "你上次学到{lesson}的第 {step} 步。你的星星都还在。",
       "resumeKeepGoing": "继续",
       "resumeStartFresh": "重新开始",
+      "agent": {
+        "statusAdvance": "正在准备下一步",
+        "statusRemediate": "正在换一种方式来讲解",
+        "statusSwitchModality": "正在换一个更合适的活动",
+        "statusInsertScaffold": "正在准备一个小帮手",
+        "statusEndEarly": "今天就到这里吧——你做得很棒",
+        "statusPresentSurface": "正在为你布置学习空间",
+        "sayPrefix": "{tutor}说：",
+        "breakOfferTitle": "想休息一下吗？",
+        "breakOfferYes": "好，休息一下",
+        "breakOfferKeep": "继续学",
+        "endEarlyTitle": "今天就学到这里？",
+        "endEarlyBody": "你今天很努力。我们可以保存进度，在这里结束——你做的一切都不会丢。",
+        "endEarlyFinish": "结束今天",
+        "endEarlyKeep": "继续学"
+      },
       "states": {
         "loadingTitle": "{tutor}正在为你准备课程……",
         "loadingSub": "正在为你安排刚刚好的步骤",
@@ -1302,6 +1318,12 @@
         "weeklyLimitTitle": "这一周的学习你全部完成啦！",
         "weeklyLimitSub": "休息的时候，你的大脑也在长大哦。",
         "emptyCurriculumTitle": "你的课程正在安排中"
+      },
+      "unavailable": {
+        "padTitle": "保存功能现在还没准备好",
+        "padBody": "在解决之前，你的作品会安全地留在这台设备上。",
+        "padAlternate": "继续在这里画",
+        "typedFallbackLine": "这道题今天用打字来完成。"
       },
       "homework": {
         "title": "作业帮助",
@@ -2151,7 +2173,8 @@
         "motivatedBy": "激励{name}的因素",
         "brainNotReadyTitle": "大脑档案生成中",
         "brainNotReadyBody": "{name}的个性化学习档案尚未就绪。它由评估和早期课程生成——请稍后再来查看。",
-        "wellEmpty": "我们仍在了解最适合{name}的方式。几节课后，亮点将显示在这里。"
+        "wellEmpty": "我们仍在了解最适合{name}的方式。几节课后，亮点将显示在这里。",
+        "tutorMemoriesLink": "看看导师记住了什么"
       },
       "progress": {
         "empty": "暂无进度数据",
@@ -2366,7 +2389,60 @@
       "approve": "批准",
       "decline": "暂不",
       "approvedConfirmation": "已批准——正在应用此更改。",
-      "declinedConfirmation": "已拒绝——不会做任何更改。"
+      "declinedConfirmation": "已拒绝——不会做任何更改。",
+      "typeTutorStrategyChange": "辅导方式",
+      "typePreferredSurfaceChange": "偏好的练习形式",
+      "typeSelfRegulationSupportAdd": "自我调节支持",
+      "amend": "修改后批准…",
+      "amendLabel": "需要改动什么？",
+      "amendHint": "请描述您希望的改动——它会随您的批准一起保存。",
+      "amendSave": "保存修改后的批准",
+      "amendedConfirmation": "已批准并附改动——正在应用您的版本。",
+      "receipt": "回执：{event} · {actor} · {time}",
+      "receiptYou": "您",
+      "receiptJustNow": "刚刚"
+    },
+    "tutorMemories": {
+      "title": "导师记住了什么",
+      "note": "导师保留的小记录，帮助课程更贴合孩子——哪些方法有效、哪些情况需要温和对待、哪些进步值得庆祝。您可以随时查看或删除任何一条。",
+      "kindStrategyPreference": "有效的方法",
+      "kindInterest": "兴趣",
+      "kindTrigger": "需温和对待",
+      "kindWin": "值得庆祝的进步",
+      "keptBy": "由 {tutor} 记录",
+      "inspect": "查看详情",
+      "hideDetails": "收起详情",
+      "fieldTutor": "导师",
+      "fieldKind": "类型",
+      "fieldSaved": "保存日期",
+      "fieldForgets": "遗忘日期",
+      "delete": "删除",
+      "deleteTitle": "从所有地方删除这条记忆？",
+      "deleteBody": "此操作无法撤销。",
+      "deleteConfirm": "是的，删除",
+      "deleteKeep": "保留",
+      "receiptLine": "已删除——{event} · {time}",
+      "announceDeleted": "记忆已删除。",
+      "announceKept": "已保留——没有删除任何内容。",
+      "emptyTitle": "还没有记忆",
+      "emptyBody": "当导师记录下关于有效方法的有用笔记时，会显示在这里供您查看。",
+      "unavailableTitle": "导师记忆功能在此未启用",
+      "unavailableBody": "目前没有记录任何内容。如果之后启用导师记忆功能，每条笔记都会显示在这里供您查看。",
+      "errorTitle": "无法加载导师记忆"
+    },
+    "sessionReview": {
+      "title": "课程回顾",
+      "back": "返回课程列表",
+      "aboutTitle": "关于本次课程",
+      "fieldTutor": "导师",
+      "fieldLesson": "课程",
+      "fieldDate": "日期",
+      "fieldSupports": "启用的支持",
+      "fieldNoticed": "导师注意到的",
+      "fieldExplainer": "预览",
+      "notFoundTitle": "找不到这节课",
+      "notFoundBody": "它可能已被移除，或链接已过期。",
+      "errorTitle": "无法加载这节课"
     },
     "reports": {
       "active": "进行中",
@@ -3258,7 +3334,8 @@
       "explainerFallback": "改为阅读或收听了预览",
       "explainerUnavailable": "预览当时不可用",
       "explainerNote": "预览是可选的，绝不计分",
-      "explainerSkipNote": "跳过也很好 — 有些学习者更喜欢直接开始"
+      "explainerSkipNote": "跳过也很好 — 有些学习者更喜欢直接开始",
+      "viewSession": "回顾这节课"
     },
     "adaptationExplainability": {
       "title": "课程如何调整",

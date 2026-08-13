@@ -156,4 +156,36 @@ describe("SpeakPanel capture mode (flag AND consent, resolved upstream)", () => 
     expect(container.querySelector('[aria-label="a11y.micButton"]')).toBeNull();
     expect(container.textContent).toContain("states.voiceTitle");
   });
+
+  // Design: AIVO Design Program Spec 3 §2 — the truthful unavailable state.
+  it("unsupported branch is the truthful UnavailableCard: alternate first, icon + words, announced once politely", async () => {
+    speechState.supported = false;
+    render(true);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // Names the thing, never the system; body externalizes.
+    expect(container.textContent).toContain("states.voiceTitle");
+    expect(container.textContent).toContain("states.voiceSub");
+    // Icon + words, never color alone.
+    const icon = Array.from(container.querySelectorAll('[aria-hidden="true"]')).find(
+      (el) => el.textContent === "🎤",
+    );
+    expect(icon).toBeTruthy();
+    // The alternate is the FIRST button in the card and carries the CTA copy.
+    const card = container.querySelector('[role="group"]');
+    expect(card).toBeTruthy();
+    const cardButtons = Array.from(card!.querySelectorAll("button"));
+    expect(cardButtons).toHaveLength(1); // no retry: mic support is static on a device
+    expect(cardButtons[0].textContent).toBe("states.voiceCta");
+    // Announced once via a polite live region — calm, not an alert.
+    const region = container.querySelector('[aria-live="polite"]');
+    expect(region?.textContent).toContain("states.voiceTitle");
+    expect(container.querySelector('[aria-live="assertive"]')).toBeNull();
+    // The alternate CTA moves the learner to the always-present type path.
+    act(() => {
+      cardButtons[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(document.activeElement).toBe(container.querySelector("input"));
+  });
 });

@@ -39,7 +39,8 @@ tags:
 # press is swallowed and the lesson stays on screen.
 - pressKey: home
 - assertVisible: "Lesson Lock on"
-- assertVisible: "(Beat|Step) .*"
+# The shell's compact stage header (ADR 0004 runtime — the beat runner is retired).
+- assertVisible: "Step .*"
 # The teacher-unlock prompt exists but a wrong passcode is refused (server-
 # verified) — the lock survives.
 - tapOn: "Lesson Lock on"
@@ -53,21 +54,48 @@ tags:
     visible: "That passcode didn't work.*"
     timeout: 10000
 - tapOn: "Cancel"
-# Run the lesson to completion (same advance loop as learner-lesson-complete).
+# Run the lesson to completion (same advance loop as learner-lesson-complete:
+# the shell's stable testIDs, welcome start included since the lock engaged on
+# the welcome step).
 - repeat:
-    times: 15
+    times: 40
     commands:
       - runFlow:
           when:
-            notVisible: "Lesson complete"
+            notVisible: "You did it!.*"
           commands:
             - tapOn:
-                text: "Next"
+                id: "lesson-start"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-next"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-advance"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-choice-correct"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-choice-0"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-speak-attest"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-move"
                 optional: true
                 retryTapIfNoChange: false
 - extendedWaitUntil:
-    visible: "Lesson complete"
+    visible: "You did it!.*"
     timeout: 60000
 # Completion released the lock: the pill is gone.
 - assertNotVisible: "Lesson Lock on"
-- tapOn: "Continue"
+- tapOn:
+    id: "lesson-complete-done"

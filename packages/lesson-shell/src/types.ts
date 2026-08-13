@@ -366,6 +366,18 @@ export interface TutorShellIdentity {
   border: string;
   promise: string;
   shell: string;
+  /**
+   * Mastery-meter label override (Harmony: "Feeling stronger", homework:
+   * "Homework power"). Registry-driven (design: AIVO Learner Shell spec §2 —
+   * registry identity); optional so payloads persisted before the field
+   * existed keep rendering with the client fallbacks.
+   */
+  meterLabel?: "mastery" | "feeling" | "homework";
+  /**
+   * Learner-facing shell name ("Math workspace", "Reading room", …) —
+   * design: AIVO Learner Shell spec §2. Optional for old payloads.
+   */
+  shellName?: string;
 }
 
 export interface PrepareLessonResponse {

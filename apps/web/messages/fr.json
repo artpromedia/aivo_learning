@@ -1266,6 +1266,22 @@
       "resumeBody": "Tu étais à l’étape {step} de {lesson}. Tes étoiles sont en sécurité.",
       "resumeKeepGoing": "Continuer",
       "resumeStartFresh": "Recommencer",
+      "agent": {
+        "statusAdvance": "Préparation de la prochaine étape",
+        "statusRemediate": "On cherche une autre façon de l'expliquer",
+        "statusSwitchModality": "On passe à une activité plus utile",
+        "statusInsertScaffold": "Préparation d'un coup de pouce",
+        "statusEndEarly": "On s'arrête ici — super travail aujourd'hui",
+        "statusPresentSurface": "Préparation de ton espace de travail",
+        "sayPrefix": "{tutor} dit :",
+        "breakOfferTitle": "Envie d'une petite pause ?",
+        "breakOfferYes": "Oui, pause",
+        "breakOfferKeep": "Continuer",
+        "endEarlyTitle": "On termine pour aujourd'hui ?",
+        "endEarlyBody": "Tu as bien travaillé. On peut garder ta place et s'arrêter ici — tout ce que tu as fait aujourd'hui est en sécurité.",
+        "endEarlyFinish": "Terminer",
+        "endEarlyKeep": "Continuer"
+      },
       "states": {
         "loadingTitle": "{tutor} prépare ta leçon…",
         "loadingSub": "Préparation d’étapes juste pour toi",
@@ -1302,6 +1318,12 @@
         "weeklyLimitTitle": "Tu as fait TOUT ton apprentissage de la semaine !",
         "weeklyLimitSub": "Ton cerveau grandit aussi pendant que tu te reposes.",
         "emptyCurriculumTitle": "Tes leçons sont en préparation"
+      },
+      "unavailable": {
+        "padTitle": "L’enregistrement n’est pas prêt pour l’instant",
+        "padBody": "Ton travail reste en sécurité sur cet appareil en attendant que ça s’arrange.",
+        "padAlternate": "Continue à dessiner ici",
+        "typedFallbackLine": "Celle-ci se fait en écrivant aujourd’hui."
       },
       "homework": {
         "title": "Aide aux devoirs",
@@ -2151,7 +2173,8 @@
         "motivatedBy": "Ce qui motive {name}",
         "brainNotReadyTitle": "Profil cérébral en cours",
         "brainNotReadyBody": "Le profil d’apprentissage personnalisé de {name} n’est pas encore prêt. Il se construit à partir de l’évaluation et des premières sessions — revenez bientôt.",
-        "wellEmpty": "Nous apprenons encore ce qui fonctionne le mieux pour {name}. Les points forts apparaîtront ici après quelques sessions."
+        "wellEmpty": "Nous apprenons encore ce qui fonctionne le mieux pour {name}. Les points forts apparaîtront ici après quelques sessions.",
+        "tutorMemoriesLink": "Voir ce que les tuteurs retiennent"
       },
       "progress": {
         "empty": "Aucune donnée de progression pour le moment",
@@ -2366,7 +2389,60 @@
       "approve": "Approuver",
       "decline": "Pas maintenant",
       "approvedConfirmation": "Approuvé — ce changement est en cours d’application.",
-      "declinedConfirmation": "Refusé — rien ne changera."
+      "declinedConfirmation": "Refusé — rien ne changera.",
+      "typeTutorStrategyChange": "Approche du tuteur",
+      "typePreferredSurfaceChange": "Format d’exercice préféré",
+      "typeSelfRegulationSupportAdd": "Soutien à l’autorégulation",
+      "amend": "Modifier…",
+      "amendLabel": "Que faut-il changer ?",
+      "amendHint": "Décrivez le changement souhaité — il sera enregistré avec votre approbation.",
+      "amendSave": "Enregistrer l’approbation modifiée",
+      "amendedConfirmation": "Approuvé avec modification — votre version est en cours d’application.",
+      "receipt": "Reçu : {event} · {actor} · {time}",
+      "receiptYou": "vous",
+      "receiptJustNow": "à l’instant"
+    },
+    "tutorMemories": {
+      "title": "Ce que les tuteurs retiennent",
+      "note": "De petites notes qu’un tuteur conserve pour mieux adapter les leçons — ce qui fonctionne, ce qu’il faut aborder en douceur, les réussites à célébrer. Vous pouvez les examiner ou les supprimer à tout moment.",
+      "kindStrategyPreference": "Stratégie qui fonctionne",
+      "kindInterest": "Centre d’intérêt",
+      "kindTrigger": "À aborder en douceur",
+      "kindWin": "Réussite à célébrer",
+      "keptBy": "Conservée par {tutor}",
+      "inspect": "Examiner",
+      "hideDetails": "Masquer les détails",
+      "fieldTutor": "Tuteur",
+      "fieldKind": "Type",
+      "fieldSaved": "Enregistrée",
+      "fieldForgets": "Oubliée le",
+      "delete": "Supprimer",
+      "deleteTitle": "Supprimer ce souvenir partout ?",
+      "deleteBody": "Cette action est irréversible.",
+      "deleteConfirm": "Oui, supprimer",
+      "deleteKeep": "Le conserver",
+      "receiptLine": "Supprimé — {event} · {time}",
+      "announceDeleted": "Souvenir supprimé.",
+      "announceKept": "Conservé — rien n’a été supprimé.",
+      "emptyTitle": "Pas encore de souvenirs",
+      "emptyBody": "Quand un tuteur conserve une note utile sur ce qui fonctionne, elle apparaît ici pour votre relecture.",
+      "unavailableTitle": "La mémoire du tuteur n’est pas active ici",
+      "unavailableBody": "Rien n’est mémorisé. Si la mémoire du tuteur est activée plus tard, chaque note apparaîtra ici pour votre relecture.",
+      "errorTitle": "Impossible de charger les souvenirs du tuteur"
+    },
+    "sessionReview": {
+      "title": "Bilan de la session",
+      "back": "Retour aux sessions",
+      "aboutTitle": "À propos de cette session",
+      "fieldTutor": "Tuteur",
+      "fieldLesson": "Leçon",
+      "fieldDate": "Date",
+      "fieldSupports": "Soutiens actifs",
+      "fieldNoticed": "Ce que le tuteur a remarqué",
+      "fieldExplainer": "Aperçu",
+      "notFoundTitle": "Session introuvable",
+      "notFoundBody": "Elle a peut-être été supprimée, ou le lien n’est plus à jour.",
+      "errorTitle": "Impossible de charger cette session"
     },
     "adaptationExplainability": {
       "title": "Comment les leçons sont adaptées",
@@ -3284,7 +3360,8 @@
       "explainerFallback": "Aperçu lu ou écouté à la place",
       "explainerUnavailable": "L'aperçu n'était pas disponible",
       "explainerNote": "Les aperçus sont facultatifs et jamais notés",
-      "explainerSkipNote": "Passer l'aperçu est un choix valable — certains élèves préfèrent se lancer directement"
+      "explainerSkipNote": "Passer l'aperçu est un choix valable — certains élèves préfèrent se lancer directement",
+      "viewSession": "Revoir cette session"
     },
     "progress": {
       "title": "Progression",

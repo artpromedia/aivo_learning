@@ -186,8 +186,21 @@ function tutorEmoji(slug: string): string {
 /**
  * Recent lesson summaries section for adult session views. Fetches through
  * the shared lesson-shell client (learning-svc → in-process fallback).
+ *
+ * `sessionHref` (optional) links each card to a per-session review page —
+ * the parent surface passes its /parent/learners/:id/sessions/:sessionId
+ * route (Design: AIVO Parent Educator Review spec §1); other audiences omit
+ * it and render exactly as before.
  */
-export function LessonShellSummariesSection({ learnerId, className }: { learnerId: string; className?: string }) {
+export function LessonShellSummariesSection({
+  learnerId,
+  className,
+  sessionHref,
+}: {
+  learnerId: string;
+  className?: string;
+  sessionHref?: (sessionId: string) => string;
+}) {
   const t = useTranslations("parent.lessonSummary");
   const [rows, setRows] = React.useState<Array<{ sessionId: string; summary: SessionSummary }> | null>(null);
   const [failed, setFailed] = React.useState(false);
@@ -216,7 +229,17 @@ export function LessonShellSummariesSection({ learnerId, className }: { learnerI
       <h2 className="font-heading text-[20px] font-bold text-ink">{t("sectionTitle")}</h2>
       <div className="mt-3 grid gap-4 lg:grid-cols-2">
         {rows.slice(0, 4).map((row) => (
-          <LessonShellSummaryCard key={row.sessionId} summary={row.summary} />
+          <div key={row.sessionId}>
+            <LessonShellSummaryCard summary={row.summary} />
+            {sessionHref && (
+              <a
+                href={sessionHref(row.sessionId)}
+                className="mt-2 inline-flex min-h-11 items-center gap-1 px-1 text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {t("viewSession")} →
+              </a>
+            )}
+          </div>
         ))}
       </div>
     </section>

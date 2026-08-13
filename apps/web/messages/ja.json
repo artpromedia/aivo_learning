@@ -1266,6 +1266,22 @@
       "resumeBody": "{lesson}のステップ{step}まで進んでいたよ。スターはちゃんとあるよ。",
       "resumeKeepGoing": "つづける",
       "resumeStartFresh": "はじめからやる",
+      "agent": {
+        "statusAdvance": "つぎのステップをじゅんびしているよ",
+        "statusRemediate": "べつのせつめいのしかたをさがしているよ",
+        "statusSwitchModality": "もっとやりやすいアクティビティにかえるね",
+        "statusInsertScaffold": "おたすけをじゅんびしているよ",
+        "statusEndEarly": "きょうはここまでにしよう — よくがんばったね",
+        "statusPresentSurface": "きみのワークスペースをじゅんびしているよ",
+        "sayPrefix": "{tutor}が言うよ：",
+        "breakOfferTitle": "ちょっときゅうけいする？",
+        "breakOfferYes": "うん、きゅうけい",
+        "breakOfferKeep": "つづける",
+        "endEarlyTitle": "きょうはここまでにする？",
+        "endEarlyBody": "きょうはよくがんばったね。ここでセーブしておわりにできるよ — やったことはぜんぶのこるから、あんしんしてね。",
+        "endEarlyFinish": "おわりにする",
+        "endEarlyKeep": "つづける"
+      },
       "states": {
         "loadingTitle": "{tutor}がレッスンを準備しているよ…",
         "loadingSub": "きみにぴったりのステップをつくっているよ",
@@ -1302,6 +1318,12 @@
         "weeklyLimitTitle": "今週のまなびをぜんぶやりきったね！",
         "weeklyLimitSub": "休んでいるあいだも、きみの脳は育っているよ。",
         "emptyCurriculumTitle": "きみのレッスンをいま計画しているよ"
+      },
+      "unavailable": {
+        "padTitle": "ほぞんは今じゅんびできていないみたい",
+        "padBody": "なおるまで、きみの作品はこの端末に安全にのこっているよ。",
+        "padAlternate": "ここでおえかきをつづける",
+        "typedFallbackLine": "これは今日は入力でこたえるよ。"
       },
       "homework": {
         "title": "宿題サポート",
@@ -2151,7 +2173,8 @@
         "motivatedBy": "{name}のやる気を引き出すもの",
         "brainNotReadyTitle": "ブレインプロファイルを作成中",
         "brainNotReadyBody": "{name}のパーソナライズされた学習プロファイルはまだ準備中です。アセスメントと最初のセッションから作成されます。しばらくしてからご確認ください。",
-        "wellEmpty": "{name}に最適な方法をまだ学んでいます。数回のセッション後にハイライトがここに表示されます。"
+        "wellEmpty": "{name}に最適な方法をまだ学んでいます。数回のセッション後にハイライトがここに表示されます。",
+        "tutorMemoriesLink": "チューターが覚えていることを見る"
       },
       "progress": {
         "empty": "進捗データはまだありません",
@@ -2366,7 +2389,60 @@
       "approve": "承認する",
       "decline": "今はしない",
       "approvedConfirmation": "承認しました。変更を適用しています。",
-      "declinedConfirmation": "見送りました。何も変更されません。"
+      "declinedConfirmation": "見送りました。何も変更されません。",
+      "typeTutorStrategyChange": "指導アプローチ",
+      "typePreferredSurfaceChange": "好みの練習形式",
+      "typeSelfRegulationSupportAdd": "自己調整サポート",
+      "amend": "修正して承認…",
+      "amendLabel": "何を変更しますか？",
+      "amendHint": "希望する変更を書いてください。承認と一緒に保存されます。",
+      "amendSave": "修正付き承認を保存",
+      "amendedConfirmation": "変更付きで承認しました。あなたの版を適用しています。",
+      "receipt": "受領記録: {event} · {actor} · {time}",
+      "receiptYou": "あなた",
+      "receiptJustNow": "たった今"
+    },
+    "tutorMemories": {
+      "title": "チューターが覚えていること",
+      "note": "レッスンをより合ったものにするためにチューターが残す小さなメモです。うまくいった方法、やさしく扱いたい場面、祝いたい成功など。いつでも確認・削除できます。",
+      "kindStrategyPreference": "うまくいった方法",
+      "kindInterest": "興味",
+      "kindTrigger": "やさしく扱う",
+      "kindWin": "祝いたい成功",
+      "keptBy": "{tutor} が記録",
+      "inspect": "詳しく見る",
+      "hideDetails": "詳細を隠す",
+      "fieldTutor": "チューター",
+      "fieldKind": "種類",
+      "fieldSaved": "保存日",
+      "fieldForgets": "忘れる日",
+      "delete": "削除",
+      "deleteTitle": "このメモをすべての場所から削除しますか？",
+      "deleteBody": "この操作は取り消せません。",
+      "deleteConfirm": "はい、削除します",
+      "deleteKeep": "残しておく",
+      "receiptLine": "削除済み — {event} · {time}",
+      "announceDeleted": "メモを削除しました。",
+      "announceKept": "残しました。何も削除されていません。",
+      "emptyTitle": "まだメモはありません",
+      "emptyBody": "チューターがうまくいった方法についてメモを残すと、ここに表示され確認できます。",
+      "unavailableTitle": "ここではチューターのメモ機能は有効ではありません",
+      "unavailableBody": "現在、何も記録されていません。後で有効になった場合は、すべてのメモがここに表示され確認できます。",
+      "errorTitle": "チューターのメモを読み込めませんでした"
+    },
+    "sessionReview": {
+      "title": "セッションの振り返り",
+      "back": "セッション一覧に戻る",
+      "aboutTitle": "このセッションについて",
+      "fieldTutor": "チューター",
+      "fieldLesson": "レッスン",
+      "fieldDate": "日付",
+      "fieldSupports": "有効なサポート",
+      "fieldNoticed": "チューターが気づいたこと",
+      "fieldExplainer": "プレビュー",
+      "notFoundTitle": "このセッションが見つかりませんでした",
+      "notFoundBody": "削除されたか、リンクが古い可能性があります。",
+      "errorTitle": "このセッションを読み込めませんでした"
     },
     "adaptationExplainability": {
       "title": "レッスンの調整について",
@@ -3284,7 +3360,8 @@
       "explainerFallback": "プレビューを読む・聞くで代用",
       "explainerUnavailable": "プレビューは利用できませんでした",
       "explainerNote": "プレビューは任意で、採点されることはありません",
-      "explainerSkipNote": "スキップしても大丈夫 — すぐ始めたい学習者もいます"
+      "explainerSkipNote": "スキップしても大丈夫 — すぐ始めたい学習者もいます",
+      "viewSession": "このセッションを振り返る"
     },
     "progress": {
       "title": "進捗",

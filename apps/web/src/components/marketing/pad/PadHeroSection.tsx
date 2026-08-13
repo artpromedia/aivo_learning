@@ -7,6 +7,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useReducedMotion } from "@aivo/learner-ui";
 import { AIVO_PAD_CONFIG, AIVO_PAD_VARIANTS, padPriceDisplay } from "@/lib/aivo-pad";
 import { trackPadEvent } from "@/lib/pad-analytics";
 import { usePadColor, usePadColorSelect } from "./pad-color-context";
@@ -315,14 +316,5 @@ export function PadHeroSection() {
   );
 }
 
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = React.useState(false);
-  React.useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  return reduced;
-}
+// Reduced-motion detection moved to the canonical @aivo/learner-ui
+// useReducedMotion hook (Design Program Spec 3 — one source of truth).

@@ -433,6 +433,21 @@ export function listLessonShellSummaries(
   return dual(`/api/learning/lesson-shell/summaries/${id}`, `/api/lesson-shell/summaries/${id}`);
 }
 
+/**
+ * One session's summary payload for the per-session review page
+ * (Design: AIVO Parent Educator Review spec §1). Same dual transport as the
+ * list: GET /api/learning/lesson-shell/:sessionId/summary via the BFF, the
+ * in-process mirror /api/lesson-shell/:sessionId/summary on setup-degrade.
+ * Both routes return { sessionId, summary, createdAt } and 404 when no
+ * summary exists — the caller renders an honest not-found, never a stand-in.
+ */
+export function getLessonShellSummary(
+  sessionId: string,
+): Promise<Result<{ sessionId: string; summary: SessionSummary; createdAt: string }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(`/api/learning/lesson-shell/${id}/summary`, `/api/lesson-shell/${id}/summary`);
+}
+
 // ---- Adult-console session ledger (design handoff §7) ----------------------
 // The SessionSummary payload flattens the ADAPT/RETEACH branch into a story
 // chip and carries no gentle-scoring counts at all. The teacher re-teach

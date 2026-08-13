@@ -118,8 +118,8 @@ function recorder(overrides: Partial<AgentShellEffects> = {}) {
   const fx: AgentShellEffects = {
     say: (t) => calls.push(`say:${t}`),
     revealScaffold: (t) => calls.push(`scaffold:${t}`),
-    startBreak: () => calls.push("startBreak"),
-    exitAndSave: () => calls.push("exitAndSave"),
+    offerBreak: () => calls.push("offerBreak"),
+    offerEndEarly: () => calls.push("offerEndEarly"),
     tapNext: () => calls.push("tapNext"),
     ...overrides,
   };
@@ -127,7 +127,13 @@ function recorder(overrides: Partial<AgentShellEffects> = {}) {
 }
 
 function ctx(partial: Partial<AgentShellSnapshot>): AgentShellSnapshot {
-  return { step: guidedStep, lastVerdict: null, hasPendingAdvance: false, ...partial };
+  return {
+    step: guidedStep,
+    lastVerdict: null,
+    hasPendingAdvance: false,
+    breakOfferDeclinedForStep: false,
+    ...partial,
+  };
 }
 
 describe("applyAgentActionThroughShell — remediate", () => {
@@ -265,18 +271,57 @@ describe("applyAgentActionThroughShell — unchanged action mappings", () => {
     }
   });
 
-  it("still applies say / insert_scaffold / offer_break / end_early through their existing mechanics", () => {
+  it("still applies say / insert_scaffold directly, and PRESENTS offer_break / end_early confirm-first", () => {
     const { calls, fx } = recorder();
     expect(applyAgentActionThroughShell(decisionFor({ kind: "say", text: "You spotted the pattern." }), ctx({}), fx)).toEqual({ applied: true });
     expect(applyAgentActionThroughShell(decisionFor({ kind: "insert_scaffold", scaffold: "Try a number line." }), ctx({}), fx)).toEqual({ applied: true });
-    expect(applyAgentActionThroughShell(decisionFor({ kind: "offer_break" }), ctx({}), fx)).toEqual({ applied: true });
-    expect(applyAgentActionThroughShell(decisionFor({ kind: "end_early" }), ctx({}), fx)).toEqual({ applied: true });
+    // Confirm-first (spec §2): the OFFER is the applied action — the honest
+    // note records that the real break/exit runs only on learner confirm.
+    const breakResult = applyAgentActionThroughShell(decisionFor({ kind: "offer_break" }), ctx({}), fx);
+    expect(breakResult.applied).toBe(true);
+    expect(breakResult.note).toMatch(/confirmation/);
+    const endResult = applyAgentActionThroughShell(decisionFor({ kind: "end_early" }), ctx({}), fx);
+    expect(endResult.applied).toBe(true);
+    expect(endResult.note).toMatch(/confirm/);
     expect(calls).toEqual([
       "say:You spotted the pattern.",
       "scaffold:Try a number line.",
-      "startBreak",
-      "exitAndSave",
+      "offerBreak",
+      "offerEndEarly",
     ]);
+  });
+
+  it("never starts a break or exits directly — only the offer surfaces fire", () => {
+    const { calls, fx } = recorder();
+    applyAgentActionThroughShell(decisionFor({ kind: "offer_break" }), ctx({}), fx);
+    applyAgentActionThroughShell(decisionFor({ kind: "end_early" }), ctx({}), fx);
+    expect(calls).not.toContain("startBreak");
+    expect(calls).not.toContain("exitAndSave");
+    expect(calls).toEqual(["offerBreak", "offerEndEarly"]);
+  });
+
+  it("honors a decline: no re-offer of a break on the same step (learner_declined)", () => {
+    const { calls, fx } = recorder();
+    const result = applyAgentActionThroughShell(
+      decisionFor({ kind: "offer_break" }),
+      ctx({ breakOfferDeclinedForStep: true }),
+      fx,
+    );
+    expect(result).toEqual({ applied: false, reason: "learner_declined" });
+    expect(calls).toEqual([]);
+  });
+
+  it("refuses honestly when the offer surfaces are not wired (shell_unavailable)", () => {
+    const { calls, fx } = recorder({ offerBreak: null, offerEndEarly: null });
+    expect(applyAgentActionThroughShell(decisionFor({ kind: "offer_break" }), ctx({}), fx)).toEqual({
+      applied: false,
+      reason: "shell_unavailable",
+    });
+    expect(applyAgentActionThroughShell(decisionFor({ kind: "end_early" }), ctx({}), fx)).toEqual({
+      applied: false,
+      reason: "shell_unavailable",
+    });
+    expect(calls).toEqual([]);
   });
 
   it("acknowledges a deterministic turn as not applied", () => {

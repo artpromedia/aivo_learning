@@ -74,6 +74,9 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     overview: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage",
     billing: "manage", padwaitlist: "manage", subscriptions: "manage", coupons: "manage", seats: "manage",
     "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
+    // Tutor Agent Operations (design program Phase 5): same seats as
+    // ai-governance — governing the tutor agents is the same trust family.
+    "tutor-ops": "manage",
     "model-readiness": "manage",
     "generation-health": "manage",
     compliance: "manage", audit: "manage", "feature-flags": "manage", "platform-config": "manage",
@@ -100,6 +103,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   devops: {
     overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
+    "tutor-ops": "read",
     "model-readiness": "read",
     "focus-ops": "read", integrations: "read",
     // Intel consoles: Auditor seat — sees everything, mutates nothing.
@@ -120,11 +124,13 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   },
   marketing: {
     overview: "read", content: "manage", "curriculum-mappings": "manage", tenants: "read",
-    "ai-governance": "read", "model-readiness": "read", emails: "read", integrations: "read",
+    "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read", emails: "read",
+    integrations: "read",
   },
   security: {
     overview: "read", security: "manage", audit: "manage", compliance: "manage",
     impersonation: "manage", "ai-governance": "manage", "generation-health": "read", learners: "read",
+    "tutor-ops": "manage",
     "model-readiness": "read",
     "platform-config": "read", exports: "manage", "focus-ops": "read", integrations: "read",
     // Intel consoles: the design's Legal/Compliance seat (licence decisions,
@@ -146,6 +152,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   engineering: {
     overview: "read", "system-health": "read", jobs: "read", "feature-flags": "read",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
+    "tutor-ops": "read",
     "model-readiness": "read",
     "focus-ops": "read", integrations: "read",
     // Intel consoles: Auditor seat — read everything, mutate nothing.
@@ -236,7 +243,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   { label: "Overview", keys: ["overview"] },
   { label: "Tenancy", keys: ["tenants", "provision", "pilots", "learners", "collaboration-limits"] },
   { label: "Billing", keys: ["billing", "subscriptions", "coupons", "seats", "padwaitlist"] },
-  { label: "Trust & safety", keys: ["security", "ai-governance", "model-readiness", "generation-health", "compliance", "audit", "focus-ops"] },
+  { label: "Trust & safety", keys: ["security", "ai-governance", "tutor-ops", "model-readiness", "generation-health", "compliance", "audit", "focus-ops"] },
   {
     label: "Platform ops",
     keys: [
@@ -278,6 +285,10 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   "collaboration-limits": Permission.BillingManage,
   security: Permission.SecurityRead,
   "ai-governance": Permission.AiRead,
+  // Tutor Agent Operations: SEEING the matrix is AI-read; the four control
+  // mutations (pause/resume/kill/restore) are separately authorized by
+  // tutor-svc itself (PLATFORM_ADMIN/service role gate on every ops route).
+  "tutor-ops": Permission.AiRead,
   "model-readiness": Permission.AiRead,
   // Baseline & Generation health (ADR 0014, board 1i): read-only operational
   // aggregates (metrics families, outbox backlog, certification scorecards).

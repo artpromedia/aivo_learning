@@ -1447,7 +1447,8 @@
         "motivatedBy": "What motivates {name}",
         "brainNotReadyTitle": "Brain profile in progress",
         "brainNotReadyBody": "{name}’s personalized learning profile isn’t ready yet. It’s built from the assessment and early sessions — check back soon.",
-        "wellEmpty": "We’re still learning what works best for {name}. Highlights appear here after a few sessions."
+        "wellEmpty": "We’re still learning what works best for {name}. Highlights appear here after a few sessions.",
+        "tutorMemoriesLink": "See what tutors remember"
       },
       "iep": {
         "glance": "IEP at a glance",
@@ -2137,7 +2138,60 @@
       "approve": "Approve",
       "decline": "Not now",
       "approvedConfirmation": "Approved — this change is being applied.",
-      "declinedConfirmation": "Declined — nothing will change."
+      "declinedConfirmation": "Declined — nothing will change.",
+      "typeTutorStrategyChange": "Tutoring approach",
+      "typePreferredSurfaceChange": "Practice format",
+      "typeSelfRegulationSupportAdd": "Self-regulation support",
+      "amend": "Amend…",
+      "amendLabel": "What should change?",
+      "amendHint": "Describe the change you want — it's saved with your approval.",
+      "amendSave": "Save amended approval",
+      "amendedConfirmation": "Approved with change — your version is being applied.",
+      "receipt": "Receipt: {event} · {actor} · {time}",
+      "receiptYou": "you",
+      "receiptJustNow": "just now"
+    },
+    "tutorMemories": {
+      "title": "What tutors remember",
+      "note": "Small notes a tutor keeps so lessons fit better — what works, what to approach gently, wins worth celebrating. You can inspect or delete any of them, any time.",
+      "kindStrategyPreference": "Strategy that works",
+      "kindInterest": "Interest",
+      "kindTrigger": "Approach gently",
+      "kindWin": "Win to celebrate",
+      "keptBy": "Kept by {tutor}",
+      "inspect": "Inspect",
+      "hideDetails": "Hide details",
+      "fieldTutor": "Tutor",
+      "fieldKind": "Type",
+      "fieldSaved": "Saved",
+      "fieldForgets": "Forgets on",
+      "delete": "Delete",
+      "deleteTitle": "Delete this memory everywhere?",
+      "deleteBody": "This can't be undone.",
+      "deleteConfirm": "Yes, delete",
+      "deleteKeep": "Keep it",
+      "receiptLine": "Deleted — {event} · {time}",
+      "announceDeleted": "Memory deleted.",
+      "announceKept": "Kept — nothing was deleted.",
+      "emptyTitle": "No memories yet",
+      "emptyBody": "When a tutor keeps a helpful note about what works, it appears here for your review.",
+      "unavailableTitle": "Tutor memory isn't active here",
+      "unavailableBody": "Nothing is being remembered. If tutor memory is turned on later, every note will appear here for your review.",
+      "errorTitle": "We couldn't load tutor memories"
+    },
+    "sessionReview": {
+      "title": "Session review",
+      "back": "Back to sessions",
+      "aboutTitle": "About this session",
+      "fieldTutor": "Tutor",
+      "fieldLesson": "Lesson",
+      "fieldDate": "Date",
+      "fieldSupports": "Supports active",
+      "fieldNoticed": "What the tutor noticed",
+      "fieldExplainer": "Preview",
+      "notFoundTitle": "We couldn't find this session",
+      "notFoundBody": "It may have been removed, or the link is out of date.",
+      "errorTitle": "We couldn't load this session"
     },
     "adaptationExplainability": {
       "title": "How lessons are adapted",
@@ -2728,7 +2782,8 @@
       "explainerFallback": "Preview read or listened to instead",
       "explainerUnavailable": "Preview wasn't available",
       "explainerNote": "Previews are optional and never graded",
-      "explainerSkipNote": "Skipping is a fine choice — some learners prefer to jump in"
+      "explainerSkipNote": "Skipping is a fine choice — some learners prefer to jump in",
+      "viewSession": "Review this session"
     },
     "progress": {
       "title": "Progress",
@@ -3539,6 +3594,22 @@
       "resumeBody": "You were on step {step} of {lesson}. Your stars are safe.",
       "resumeKeepGoing": "Keep going",
       "resumeStartFresh": "Start fresh",
+      "agent": {
+        "statusAdvance": "Preparing the next step",
+        "statusRemediate": "Finding another way to explain it",
+        "statusSwitchModality": "Switching to a more helpful activity",
+        "statusInsertScaffold": "Getting a helper ready",
+        "statusEndEarly": "Let's wrap up here — great work today",
+        "statusPresentSurface": "Setting up your workspace",
+        "sayPrefix": "{tutor} says:",
+        "breakOfferTitle": "Want a quick break?",
+        "breakOfferYes": "Yes, break",
+        "breakOfferKeep": "Keep going",
+        "endEarlyTitle": "Finish for today?",
+        "endEarlyBody": "You've worked hard. We can save your spot and finish here — everything you did today is safe.",
+        "endEarlyFinish": "Finish up",
+        "endEarlyKeep": "Keep going"
+      },
       "states": {
         "loadingTitle": "{tutor} is getting your lesson ready…",
         "loadingSub": "Setting up just-right steps for you",
@@ -3575,6 +3646,12 @@
         "voiceTitle": "I can't hear you on this device",
         "voiceSub": "No problem — you can tap or type everything instead.",
         "voiceCta": "Continue with tap & type"
+      },
+      "unavailable": {
+        "padTitle": "Saving isn't ready right now",
+        "padBody": "Your work is staying safe on this device while it gets sorted out.",
+        "padAlternate": "Keep drawing here",
+        "typedFallbackLine": "This one works by typing today."
       },
       "homework": {
         "title": "Homework help",

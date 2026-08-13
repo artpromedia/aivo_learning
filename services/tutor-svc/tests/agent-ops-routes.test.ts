@@ -53,6 +53,23 @@ function thenable<T>(rows: T[]) {
   };
 }
 
+/**
+ * Collect bound Param values out of a drizzle condition tree (eq/and build
+ * SQL nodes whose queryChunks embed Param{value, encoder}). Lets the fake
+ * honour the single-trace route's `where(and(eq(tutorKey), eq(id)))` filter
+ * without parsing SQL text.
+ */
+function drizzleParamValues(node: unknown, out: unknown[] = []): unknown[] {
+  if (!node || typeof node !== "object") return out;
+  const n = node as { queryChunks?: unknown[]; value?: unknown; encoder?: unknown };
+  if (Array.isArray(n.queryChunks)) {
+    for (const chunk of n.queryChunks) drizzleParamValues(chunk, out);
+  } else if ("value" in n && "encoder" in n) {
+    out.push(n.value);
+  }
+  return out;
+}
+
 /** Minimal drizzle fake routed by TABLE IDENTITY. Controls live in a
  *  mutable Map so upserts written by the routes round-trip through
  *  resolveTutorAgentGate's own reads. */
@@ -73,7 +90,7 @@ function makeFakeDb(state: FakeDbState) {
           }
           if (table === tutorDecisionTraces) {
             return {
-              where() {
+              where(cond: unknown) {
                 return {
                   // readiness metrics: grouped aggregate query
                   groupBy: () => Promise.resolve(state.aggRows),
@@ -84,6 +101,14 @@ function makeFakeDb(state: FakeDbState) {
                       return Promise.resolve(state.traceRows.slice(0, n));
                     },
                   }),
+                  // single-trace endpoint: where(and(eq(tutorKey), eq(id))).limit(1)
+                  // — filter by the bound id param so list-then-get round-trips.
+                  limit: (n: number) => {
+                    const params = drizzleParamValues(cond);
+                    return Promise.resolve(
+                      state.traceRows.filter((r) => params.includes(r.id)).slice(0, n),
+                    );
+                  },
                 };
               },
             };
@@ -459,8 +484,8 @@ describe("kill / restore", () => {
   });
 });
 
-describe("GET /api/tutor/agent/ops/:tutorKey/traces", () => {
-  const RAW_TRACES: Record<string, unknown>[] = [
+// Shared by the traces-list and single-trace suites.
+const RAW_TRACES: Record<string, unknown>[] = [
     {
       id: "trace-1",
       seq: 3,
@@ -471,10 +496,20 @@ describe("GET /api/tutor/agent/ops/:tutorKey/traces", () => {
       profileVersion: "1.0.0",
       latencyMs: 42,
       createdAt: "2026-08-11T10:00:00.000Z",
+      // Envelope bindings (safe metadata — the single-trace read returns them):
+      policyVersion: "standard@1",
+      promptVersion: "agent-turn/2026-08-13.2",
+      modelId: "aivo-educore",
+      deploymentId: "dep_edu_001",
+      artifactDigest: "sha256:feedfacefeedface",
+      correlationId: "corr-abc-123",
       // Learner-content fields that must NEVER reach the ops surface:
       rationale: "learner said SECRET_LEARNER_UTTERANCE about their pet",
       observationDigest: "deadbeefdeadbeef",
       action: { kind: "insert_scaffold", scaffold: "SECRET_SCAFFOLD_FREETEXT" },
+      learnerId: "SECRET_LEARNER_ID",
+      sessionId: "SECRET_SESSION_ID",
+      tenantId: "SECRET_TENANT_ID",
     },
     {
       id: "trace-2",
@@ -504,6 +539,7 @@ describe("GET /api/tutor/agent/ops/:tutorKey/traces", () => {
     },
   ];
 
+describe("GET /api/tutor/agent/ops/:tutorKey/traces", () => {
   it("returns only the sanitised allowlist — never rationale or action payloads", async () => {
     const state = makeState({ traceRows: RAW_TRACES });
     const app = makeApp(makeFakeDb(state), SERVICE_AUTH);
@@ -553,5 +589,96 @@ describe("GET /api/tutor/agent/ops/:tutorKey/traces", () => {
     await app.inject({ method: "GET", url: "/api/tutor/agent/ops/nova/traces?limit=0" });
     await app.inject({ method: "GET", url: "/api/tutor/agent/ops/nova/traces?limit=banana" });
     assert.deepEqual(state.capturedLimits, [2, 200, 1, 50]);
+  });
+});
+
+describe("GET /api/tutor/agent/ops/:tutorKey/traces/:traceId", () => {
+  it("list-then-get-by-id returns ONE sanitised trace with envelope bindings — never learner text", async () => {
+    const state = makeState({ traceRows: RAW_TRACES });
+    const app = makeApp(makeFakeDb(state), SERVICE_AUTH);
+
+    // The console flow: read the list, follow a row to its trace page.
+    const list = await app.inject({ method: "GET", url: "/api/tutor/agent/ops/nova/traces" });
+    assert.equal(list.statusCode, 200);
+    const firstId = (list.json().traces as Array<{ id: string }>)[0].id;
+    assert.equal(firstId, "trace-1");
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/tutor/agent/ops/nova/traces/${firstId}`,
+    });
+    assert.equal(res.statusCode, 200);
+    const body = res.json() as { tutorKey: string; trace: Record<string, unknown> };
+    assert.equal(body.tutorKey, "nova");
+    // Exact projection: the list allowlist PLUS the envelope-binding fields.
+    assert.deepEqual(body.trace, {
+      id: "trace-1",
+      seq: 3,
+      decision: "accepted:insert_scaffold",
+      rung: "full",
+      servingMode: "deterministic_fallback",
+      fallbackReason: null,
+      profileVersion: "1.0.0",
+      latencyMs: 42,
+      createdAt: "2026-08-11T10:00:00.000Z",
+      actionKind: "insert_scaffold",
+      policyVersion: "standard@1",
+      promptVersion: "agent-turn/2026-08-13.2",
+      modelId: "aivo-educore",
+      deploymentId: "dep_edu_001",
+      artifactDigest: "sha256:feedfacefeedface",
+      correlationId: "corr-abc-123",
+    });
+
+    // Nothing anywhere carries learner content or the excluded field keys.
+    const wire = JSON.stringify(body);
+    assert.ok(!wire.includes("SECRET_"), "learner content leaked to the single-trace read");
+    assert.ok(!wire.includes('"rationale"'));
+    assert.ok(!wire.includes('"observationDigest"'));
+    assert.ok(!wire.includes('"action"'));
+    assert.ok(!wire.includes('"learnerId"'));
+    assert.ok(!wire.includes('"sessionId"'));
+    assert.ok(!wire.includes('"tenantId"'));
+  });
+
+  it("nulls absent envelope bindings honestly (pre-program rows)", async () => {
+    const state = makeState({ traceRows: RAW_TRACES });
+    const app = makeApp(makeFakeDb(state), SERVICE_AUTH);
+    const res = await app.inject({ method: "GET", url: "/api/tutor/agent/ops/nova/traces/trace-2" });
+    assert.equal(res.statusCode, 200);
+    const trace = res.json().trace as Record<string, unknown>;
+    assert.equal(trace.policyVersion, null);
+    assert.equal(trace.modelId, null);
+    assert.equal(trace.deploymentId, null);
+    assert.equal(trace.actionKind, null);
+    assert.equal(trace.fallbackReason, "timeout");
+  });
+
+  it("404s with a typed code when the trace does not exist", async () => {
+    const state = makeState({ traceRows: RAW_TRACES });
+    const app = makeApp(makeFakeDb(state), ADMIN_AUTH);
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/tutor/agent/ops/nova/traces/no-such-trace",
+    });
+    assert.equal(res.statusCode, 404);
+    assert.equal(res.json().code, "TRACE_NOT_FOUND");
+  });
+
+  it("404s for a non-canonical tutor and stays a platform-operator surface", async () => {
+    const state = makeState({ traceRows: RAW_TRACES });
+    const app = makeApp(makeFakeDb(state), SERVICE_AUTH);
+    const unknownTutor = await app.inject({
+      method: "GET",
+      url: "/api/tutor/agent/ops/zorp/traces/trace-1",
+    });
+    assert.equal(unknownTutor.statusCode, 404);
+
+    const parent = makeApp(makeFakeDb(state), { sub: ADMIN_SUB, role: "PARENT" });
+    const forbidden = await parent.inject({
+      method: "GET",
+      url: "/api/tutor/agent/ops/nova/traces/trace-1",
+    });
+    assert.equal(forbidden.statusCode, 403);
   });
 });

@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Sparkles, CheckCircle2 } from "lucide-react";
+import { Sparkles, CheckCircle2, NotebookPen, ChevronRight } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Card } from "@/components/primitives/Card";
@@ -59,6 +59,17 @@ export default function OverviewTab() {
       {/* Parent-approval-gated adaptive-learning candidates (recommendation-svc).
           Renders nothing when the service isn't wired in this topology. */}
       <RecommendationApprovalsCard learnerId={learnerId} />
+      {/* Quiet entry to the tutor-memories review surface (Design: AIVO
+          Parent Educator Review spec §1) — the page itself explains and
+          honestly empties when the service isn't wired. */}
+      <Link
+        href={`/parent/learners/${learnerId}/memories`}
+        className="flex min-h-11 items-center gap-3 rounded-2xl border border-default bg-card px-4 py-3 text-[13.5px] font-extrabold text-ink-2 shadow-card hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <NotebookPen className="size-[17px] shrink-0 text-primary" aria-hidden />
+        <span className="flex-1">{t("tutorMemoriesLink")}</span>
+        <ChevronRight className="size-4 shrink-0 text-muted-faint" aria-hidden />
+      </Link>
       {/* Why lessons look the way they do: per-subject progress toward the
           enrolled grade + persisted adaptation decisions (learning-svc).
           Renders nothing when the service isn't wired in this topology. */}

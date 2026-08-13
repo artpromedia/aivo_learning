@@ -1,7 +1,20 @@
 "use client";
 
+/**
+ * TutorSurfaceRenderer — renders a normalized stage beat's work surface.
+ *
+ * Design: AIVO Design Program Spec 3 §2 — the truthful unavailable state.
+ * When the beat adapter falls back (unsupported or invalid surface), the
+ * learner sees an honest line ("this one works by typing today") announced
+ * once politely, with the typing surface — the alternate — already mounted
+ * beneath it. The REASON (validation issue codes) is never learner-visible:
+ * it travels to ops through useBeatRunner's capture payload
+ * (validationIssues + fallback flag).
+ */
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Check, Send, Mic, Hash } from "lucide-react";
+import { AnnounceOnce } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import type {
   RenderableStageBeat,
@@ -51,9 +64,30 @@ export function TutorSurfaceRenderer({ beat, disabled, onCapture, context }: Tut
       }
       return <FreeText beat={beat} disabled={disabled} onCapture={onCapture} />;
     case "free_text":
-    default:
-      return <FreeText beat={beat} disabled={disabled} onCapture={onCapture} />;
+    default: {
+      const surface = <FreeText beat={beat} disabled={disabled} onCapture={onCapture} />;
+      // Adapter fallback: wrap the typing surface with the honest framing —
+      // visible line + single polite announcement; the alternate is the
+      // surface itself, already mounted. Reason codes stay out of the DOM.
+      if (beat.isFallback) {
+        return <FallbackSurfaceNotice beat={beat}>{surface}</FallbackSurfaceNotice>;
+      }
+      return surface;
+    }
   }
+}
+
+function FallbackSurfaceNotice({ beat, children }: { beat: RenderableStageBeat; children: React.ReactNode }) {
+  const t = useTranslations("learner.lesson.unavailable");
+  return (
+    <div>
+      <AnnounceOnce message={t("typedFallbackLine")} announceKey={`surface-fallback-${beat.id}`} />
+      <p className="mb-2.5 flex items-center gap-1.5 text-[13px] font-bold text-muted">
+        <span aria-hidden>✏️</span> {t("typedFallbackLine")}
+      </p>
+      {children}
+    </div>
+  );
 }
 
 function SurfaceFrame({ beat, children }: { beat: RenderableStageBeat; children: React.ReactNode }) {

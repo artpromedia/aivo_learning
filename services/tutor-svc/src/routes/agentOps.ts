@@ -7,6 +7,8 @@
  *   POST /api/tutor/agent/ops/:tutorKey/kill       — hard per-tutor withdrawal
  *   POST /api/tutor/agent/ops/:tutorKey/restore    — lift a kill switch
  *   GET  /api/tutor/agent/ops/:tutorKey/traces     — recent decision traces (sanitised)
+ *   GET  /api/tutor/agent/ops/:tutorKey/traces/:traceId — ONE sanitised trace
+ *        (same allowlist + the envelope-binding version/serving fields)
  *
  * AUTH — this is a PLATFORM ADMIN surface. tutor-svc's global auth hook
  * (lib/tenant.ts registerAuthHook) has already resolved `request.auth` from
@@ -29,7 +31,7 @@
  *   version/serving/decision metadata.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 import {
   appendAudit,
   auditEvents,
@@ -110,6 +112,26 @@ const tracesSchema = {
   operationId: "agentOpsTraces",
   summary: "GET /api/tutor/agent/ops/:tutorKey/traces",
   params: tutorKeyParams,
+  response: {
+    200: passthroughObject,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+const traceByIdParams = {
+  type: "object",
+  required: ["tutorKey", "traceId"],
+  additionalProperties: true,
+  properties: { tutorKey: { type: "string" }, traceId: { type: "string" } },
+} as const;
+
+const traceByIdSchema = {
+  tags: ["TutorAgentOps"],
+  operationId: "agentOpsTraceById",
+  summary: "GET /api/tutor/agent/ops/:tutorKey/traces/:traceId",
+  params: traceByIdParams,
   response: {
     200: passthroughObject,
     401: errorResponse,
@@ -305,6 +327,30 @@ interface ControlAction {
   operationId: string;
 }
 
+/**
+ * Explicit allowlist projection for trace reads — rationale, action payloads,
+ * and observation digests stay server-side. Only `action.kind` (a policy
+ * vocabulary token, never learner text) survives. Shared by the list and the
+ * single-trace routes so the two can never drift apart.
+ */
+function projectTraceSummary(r: Record<string, unknown>) {
+  return {
+    id: r.id,
+    seq: r.seq,
+    decision: r.decision,
+    rung: r.rung,
+    servingMode: r.servingMode ?? null,
+    fallbackReason: r.fallbackReason ?? null,
+    profileVersion: r.profileVersion ?? null,
+    latencyMs: r.latencyMs,
+    createdAt: r.createdAt,
+    actionKind:
+      r.action && typeof (r.action as { kind?: unknown }).kind === "string"
+        ? (r.action as { kind: string }).kind
+        : null,
+  };
+}
+
 const CONTROL_ACTIONS: Record<string, ControlAction> = {
   pause: { set: { paused: true }, event: "TUTOR_AGENT_OPS_PAUSED", operationId: "agentOpsPause" },
   resume: { set: { paused: false }, event: "TUTOR_AGENT_OPS_RESUMED", operationId: "agentOpsResume" },
@@ -492,26 +538,65 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
         .orderBy(desc(tutorDecisionTraces.createdAt))
         .limit(limit)) as Array<Record<string, unknown>>;
 
-      // Explicit allowlist projection — rationale, action payloads, and
-      // observation digests stay server-side. Only `action.kind` (a policy
-      // vocabulary token, never learner text) survives.
-      const traces = rows.map((r) => ({
-        id: r.id,
-        seq: r.seq,
-        decision: r.decision,
-        rung: r.rung,
-        servingMode: r.servingMode ?? null,
-        fallbackReason: r.fallbackReason ?? null,
-        profileVersion: r.profileVersion ?? null,
-        latencyMs: r.latencyMs,
-        createdAt: r.createdAt,
-        actionKind:
-          r.action && typeof (r.action as { kind?: unknown }).kind === "string"
-            ? (r.action as { kind: string }).kind
-            : null,
-      }));
+      const traces = rows.map(projectTraceSummary);
 
       return { tutorKey, count: traces.length, traces };
+    },
+  );
+
+  // ── GET /api/tutor/agent/ops/:tutorKey/traces/:traceId ────────────────
+  // Single-trace read for the Tutor Agent Operations console's trace page.
+  // Same allowlist as the list route PLUS the envelope-binding fields the
+  // trace row already carries safely (exact version/serving/deployment
+  // metadata — TutorAgentTurnEnvelope bindings, never learner content).
+  app.get(
+    "/api/tutor/agent/ops/:tutorKey/traces/:traceId",
+    { schema: traceByIdSchema },
+    async (request, reply) => {
+      const operator = requirePlatformOperator(request, reply);
+      if (!operator) return;
+
+      const { tutorKey: rawKey, traceId } = request.params as {
+        tutorKey: string;
+        traceId: string;
+      };
+      const tutorKey = asCanonicalTutorKey(rawKey);
+      if (!tutorKey) {
+        return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+      }
+
+      // Bound to BOTH the id and the tutor key: a trace id from another
+      // tutor's timeline is a 404 here, not a cross-tutor read.
+      const rows = (await db
+        .select()
+        .from(tutorDecisionTraces)
+        .where(
+          and(eq(tutorDecisionTraces.tutorKey, tutorKey), eq(tutorDecisionTraces.id, traceId)),
+        )
+        .limit(1)) as Array<Record<string, unknown>>;
+      const row = rows[0];
+      if (!row) {
+        // Typed not-found: absent is a real state, never an empty 200.
+        return reply.code(404).send({
+          error: `trace "${traceId}" not found for tutor "${tutorKey}"`,
+          code: "TRACE_NOT_FOUND",
+        });
+      }
+
+      return {
+        tutorKey,
+        trace: {
+          ...projectTraceSummary(row),
+          // Envelope bindings (nullable for pre-program rows) — version and
+          // serving identity only; rationale/action payloads stay excluded.
+          policyVersion: row.policyVersion ?? null,
+          promptVersion: row.promptVersion ?? null,
+          modelId: row.modelId ?? null,
+          deploymentId: row.deploymentId ?? null,
+          artifactDigest: row.artifactDigest ?? null,
+          correlationId: row.correlationId ?? null,
+        },
+      };
     },
   );
 }

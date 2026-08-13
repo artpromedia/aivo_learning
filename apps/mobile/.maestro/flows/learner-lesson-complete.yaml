@@ -1,12 +1,24 @@
 # Learner happy path: sign in → pick a tutor → run the adaptive lesson to
 # completion → land on the session-complete summary.
 #
-# The stage runs the REAL shared lesson-shell engine (useBeatRunner →
-# api.startLessonSession / advanceBeat / completeLessonStageSession), so this
-# flow advances scripted beats with the "Next" control when the beat offers it
-# and stops as soon as the runner reports completion. It assumes the seeded
-# demo learner has at least one unlocked tutor whose lesson advances on Next
-# (the staging seed data does).
+# The stage runs the CANONICAL Adaptive Lesson Shell (ADR 0004: the shared
+# useLessonSession machine → prepare/answer/event/pause/complete, durable
+# lesson_sessions evidence). The advance loop drives the shell's step kinds
+# through stable testIDs instead of copy matching:
+#   • lesson-start          — the welcome card's "Start lesson"
+#   • lesson-next           — the feedback banner's Next once a step is scored
+#   • lesson-advance        — teach-card advance (chunk pages + "Got it")
+#   • lesson-choice-correct — the correct choice on scored steps (the correct
+#                             flag already ships in the lesson payload; the
+#                             testID only re-exposes it for the driver)
+#   • lesson-choice-0       — first chip on unscored check-in/reflect steps
+#   • lesson-speak-attest   — the speak step's say-it-aloud attestation
+#   • lesson-move           — the move step's tap counter
+# Each iteration taps whichever control the current step offers (all optional)
+# and the loop stops as soon as the shell reports the SERVER-confirmed
+# completion ("You did it!" renders only after the durable completion write).
+# Assumes the seeded demo learner has an unlocked tutor whose lesson is built
+# from these step kinds (the staging seed data is).
 appId: com.aivo.mobile
 name: learner-lesson-complete
 tags:
@@ -30,31 +42,57 @@ tags:
 - tapOn:
     text: "Start"
     index: 0
-# The stage boots the real session ("Starting lesson..." → first beat).
+# The stage boots the real shell session: the compact stage header shows the
+# step counter once prepare returns the lesson.
 - extendedWaitUntil:
-    visible: "Beat .*"
+    visible: "Step 1 of.*"
     timeout: 30000
-# Advance scripted beats. Each iteration taps "Next" when the current beat
-# offers it (optional: free-form beats render a composer instead) and stops
-# once the runner reports the lesson finished.
+# Welcome card → begin the lesson.
+- tapOn:
+    id: "lesson-start"
+# Advance the shell steps. Each iteration taps whichever control the current
+# step offers (scored Next first — while it shows, everything else is
+# disabled) and stops once the server-confirmed completion card renders.
 - repeat:
-    times: 15
+    times: 40
     commands:
       - runFlow:
           when:
-            notVisible: "Lesson complete"
+            notVisible: "You did it!.*"
           commands:
             - tapOn:
-                text: "Next"
+                id: "lesson-next"
                 optional: true
                 retryTapIfNoChange: false
-# The runner — not the client — declares completion after the server accepted
-# completeLessonStageSession.
+            - tapOn:
+                id: "lesson-advance"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-choice-correct"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-choice-0"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-speak-attest"
+                optional: true
+                retryTapIfNoChange: false
+            - tapOn:
+                id: "lesson-move"
+                optional: true
+                retryTapIfNoChange: false
+# The SHELL — not the client — declares completion after the server accepted
+# the completion write (status "complete" carries the durable summary).
 - extendedWaitUntil:
-    visible: "Lesson complete"
+    visible: "You did it!.*"
     timeout: 60000
-- assertVisible: "Your work was saved for this session."
-- tapOn: "Continue"
+# The summary is the durable one: mastery movement is rendered on the card.
+- assertVisible: "Skill mastery.*"
+- tapOn:
+    id: "lesson-complete-done"
 # Session-complete summary (growth stat card).
 - extendedWaitUntil:
     visible: "growth"

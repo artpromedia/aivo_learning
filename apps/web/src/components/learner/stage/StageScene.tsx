@@ -47,6 +47,7 @@ import {
   type InkStroke,
   type SceneEngineState,
 } from "@aivo/stage-engine";
+import { useReducedMotion } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import type { StageSoundControls } from "@/lib/lesson-shell/useStageSound";
 import { FOCUS_RING } from "../lesson-shell/identity";
@@ -118,8 +119,9 @@ export function StageScene({ scene, tutor, awaitingNext, sound, onSubmit, speak,
     return () => clearInterval(timer);
   }, [emitEvent]);
 
-  const reducedMotion =
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Canonical hook (Design Program Spec 3): subscribed, so a mid-session OS
+  // change takes effect — the old inline matchMedia read never re-evaluated.
+  const reducedMotion = useReducedMotion();
   const motion = resolveMotionFlags({ prefersReducedMotion: reducedMotion, band: scene.band });
   const pack = getThemePack(state.themeKey);
   const prompt = promptLine(scene, pack);

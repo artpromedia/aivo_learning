@@ -172,16 +172,31 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
       </View>
     );
   }
+  // Lesson mode (Design: AIVO Learner Shell spec §2 — condensed lesson
+  // chrome): while the tutor stage is up on a phone, the greeting header is
+  // suppressed (the stage's own compact header is the ONE header above the
+  // activity; LearnerBackRow keeps the back affordance) and the stage gets
+  // the full flex column so it can own scrolling and pin PhoneSupportBar in
+  // a real non-scrolling footer slot (see TutorStage).
+  const lessonMode = screen === "stage" || screen === "tutor";
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <NavGuardDialog />
       {/* The ONE supportive intercept card for every guard-blocked target. */}
       <FocusBlockedCard />
       <LearnerBackRow tint={theme.text} />
-      <LearnerHeader />
-      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
-        <ScreenBody screen={screen}>{body}</ScreenBody>
-      </ScrollView>
+      {lessonMode ? (
+        <View style={{ flex: 1 }}>
+          <ScreenBody screen={screen}>{body}</ScreenBody>
+        </View>
+      ) : (
+        <>
+          <LearnerHeader />
+          <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
+            <ScreenBody screen={screen}>{body}</ScreenBody>
+          </ScrollView>
+        </>
+      )}
     </View>
   );
 }
