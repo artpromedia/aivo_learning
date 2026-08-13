@@ -25,6 +25,13 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { LessonShellSummaryCard } from "@/components/parent/views/LessonShellSummaryCard";
+import {
+  EvidencePanel,
+  IndependentVsSupportedPanel,
+  ProvenancePanel,
+  ScaffoldsPanel,
+  TutorActionsTimeline,
+} from "@/components/parent/SessionReviewPanels";
 
 const NOT_FOUND_CODES = new Set(["NOT_FOUND", "SVC_404"]);
 
@@ -177,6 +184,15 @@ export function SessionReviewClient({
           </div>
         )}
       </section>
+
+      {/* Spec 4 panels — each renders ONLY from real data: summary fields the
+          persist path could genuinely derive, and the tutor-svc decision /
+          evidence ledgers (quiet when the agent surface isn't wired here). */}
+      <ScaffoldsPanel summary={summary} />
+      <IndependentVsSupportedPanel summary={summary} />
+      <TutorActionsTimeline sessionId={sessionId} tutorName={summary.tutorName} />
+      <EvidencePanel sessionId={sessionId} />
+      <ProvenancePanel summary={summary} />
     </div>
   );
 }

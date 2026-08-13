@@ -20,7 +20,7 @@
  */
 import { createHash } from "node:crypto";
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   brainStates,
   enqueueAdaptiveEvent,
@@ -47,12 +47,14 @@ import {
   nextStuckSupport,
   pauseForExit,
   planContinuation,
+  projectSummaryForAudience,
   recordHint,
   resumeShell,
   scoreAnswer,
   selectLesson,
   shellEventRequestSchema,
   startBreak,
+  summaryAudienceForRole,
   tickClock,
   HOMEWORK_SHELL,
   type Lesson,
@@ -1447,7 +1449,50 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       renderProfile: shellData.renderProfile,
       now,
       completed: true,
+      // Spec 4 provenance: the exact template this session was composed from.
+      templateId: shellData.templateId,
     });
+
+    // Spec 4: agent provenance fold — ONLY when this lesson run really had a
+    // tutor-agent session (tutor-svc writes decision traces to the shared DB
+    // in this topology; the agent session records the lesson run it served).
+    // Best effort and strictly derived: no traces → the fields stay absent
+    // and the adult UI renders nothing. Never a placeholder.
+    try {
+      const { tutorSessions, tutorDecisionTraces } = await import("@aivo/db");
+      const [agentSession] = await db
+        .select({ id: tutorSessions.id })
+        .from(tutorSessions)
+        .where(and(
+          eq(tutorSessions.sessionType, "agent_lesson"),
+          eq(tutorSessions.learnerId, row.learnerId),
+          sql`${tutorSessions.agentState}->>'lessonRunId' = ${sessionId}`,
+        ))
+        .orderBy(desc(tutorSessions.startedAt))
+        .limit(1);
+      if (agentSession) {
+        const traces = (await db
+          .select({
+            rung: tutorDecisionTraces.rung,
+            servingMode: tutorDecisionTraces.servingMode,
+            profileVersion: tutorDecisionTraces.profileVersion,
+          })
+          .from(tutorDecisionTraces)
+          .where(eq(tutorDecisionTraces.sessionId, agentSession.id))) as Array<{
+          rung: string | null;
+          servingMode: string | null;
+          profileVersion: string | null;
+        }>;
+        if (traces.length > 0) {
+          summary.agentActionCount = traces.length;
+          summary.servedTier = mostDegradedAgentTier(traces);
+          const profileVersion = traces.find((t) => t.profileVersion)?.profileVersion;
+          if (profileVersion) summary.profileVersion = profileVersion;
+        }
+      }
+    } catch (err) {
+      request.log.warn({ event: "lesson_shell.agent_provenance_fold_failed", err: String(err) }, "agent provenance fold failed (non-fatal; fields stay absent)");
+    }
 
     // Explainer context for adults (ADR 0017, design §23): attached iff the
     // session ever had an assignment — honest history, never a score, never
@@ -1949,7 +1994,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!row) return reply.code(404).send({ error: "Summary not found" });
     const access = await requireLearnerAccess(request, reply, db, row.learnerId);
     if (!access) return;
-    return { sessionId, summary: row.summary, createdAt: row.createdAt };
+    // Spec 4: SERVER-SIDE audience trimming from the verified identity on the
+    // request (never a query param): parent/caregiver full; teacher allowlist;
+    // therapist gentle roll-up; district aggregate-safe (no learner name).
+    const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
+    return { sessionId, summary: projectSummaryForAudience(row.summary, audience), createdAt: row.createdAt, audience };
   });
 
   app.get("/api/learning/lesson-shell/summaries/:learnerId", {
@@ -1969,8 +2018,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .where(eq(lessonSessionSummaries.learnerId, learnerId))
       .orderBy(desc(lessonSessionSummaries.createdAt))
       .limit(20);
-    return rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: r.summary, createdAt: r.createdAt }));
+    // Spec 4: the list read applies the SAME server-side audience trim as the
+    // single-summary read — one shared pure projection, both routes.
+    const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
+    return rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: projectSummaryForAudience(r.summary, audience), createdAt: r.createdAt }));
   });
+}
+
+/**
+ * Spec 4 — the most degraded agent serving tier a session actually reached,
+ * mapped from decision-trace rung + servingMode into the closed
+ * full|checkpoint|deterministic vocabulary (never a provider/model name).
+ */
+function mostDegradedAgentTier(
+  traces: Array<{ rung: string | null; servingMode: string | null }>,
+): "full" | "checkpoint" | "deterministic" {
+  const order = ["full", "checkpoint", "deterministic"] as const;
+  let worst = 0;
+  for (const t of traces) {
+    const tier =
+      t.servingMode === "deterministic_fallback" || t.servingMode === "unavailable"
+        ? "deterministic"
+        : t.rung === "checkpoint" || t.rung === "deterministic"
+          ? t.rung
+          : "full";
+    worst = Math.max(worst, order.indexOf(tier));
+  }
+  return order[worst];
 }
 
 function pickShellState(state: LessonShellState) {

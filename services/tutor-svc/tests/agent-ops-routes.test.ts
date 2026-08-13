@@ -11,180 +11,30 @@
  */
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import Fastify, { type FastifyInstance } from "fastify";
-import { tutorAgentControls, tutorDecisionTraces } from "@aivo/db";
 import { TUTOR_KEYS } from "@aivo/aivo-intelligence-contracts";
-import {
-  registerAgentOpsRoutes,
-  type TraceAggregateRow,
-} from "../src/routes/agentOps.js";
 import {
   resolveTutorAgentGate,
   _resetTutorControlsCacheForTest,
 } from "../src/agent/tutor-controls.js";
+import { _resetTutorLifecycleCacheForTest } from "../src/agent/tutor-lifecycle.js";
+// Table-aware fake drizzle db + Fastify harness, shared with the Spec-5
+// lifecycle/tool/incident suite (agent-lifecycle-ops.test.ts).
+import { makeApp, makeFakeDb, makeState } from "./agent-ops-fake-db.js";
 
 const ADMIN_SUB = "99999999-9999-4999-8999-999999999999";
 const SERVICE_AUTH = { sub: "service", role: "service", tenantId: "" };
 const ADMIN_AUTH = { sub: ADMIN_SUB, role: "PLATFORM_ADMIN", tenantId: "" };
 
-interface ControlRow {
-  tutorKey: string;
-  paused: boolean;
-  killSwitch: boolean;
-  reason: string;
-  updatedBy: string;
-  updatedAt: Date;
-}
-
-interface FakeDbState {
-  controls: Map<string, ControlRow>;
-  aggRows: TraceAggregateRow[];
-  traceRows: Record<string, unknown>[];
-  capturedLimits: number[];
-  failControlsRead?: boolean;
-}
-
-/** Awaitable non-promise so `await db.select().from(table)` works. */
-function thenable<T>(rows: T[]) {
-  return {
-    then<R>(res: (v: T[]) => R, rej?: (e: unknown) => R) {
-      return Promise.resolve(rows).then(res, rej);
-    },
-  };
-}
-
-/**
- * Collect bound Param values out of a drizzle condition tree (eq/and build
- * SQL nodes whose queryChunks embed Param{value, encoder}). Lets the fake
- * honour the single-trace route's `where(and(eq(tutorKey), eq(id)))` filter
- * without parsing SQL text.
- */
-function drizzleParamValues(node: unknown, out: unknown[] = []): unknown[] {
-  if (!node || typeof node !== "object") return out;
-  const n = node as { queryChunks?: unknown[]; value?: unknown; encoder?: unknown };
-  if (Array.isArray(n.queryChunks)) {
-    for (const chunk of n.queryChunks) drizzleParamValues(chunk, out);
-  } else if ("value" in n && "encoder" in n) {
-    out.push(n.value);
-  }
-  return out;
-}
-
-/** Minimal drizzle fake routed by TABLE IDENTITY. Controls live in a
- *  mutable Map so upserts written by the routes round-trip through
- *  resolveTutorAgentGate's own reads. */
-function makeFakeDb(state: FakeDbState) {
-  return {
-    select(_projection?: unknown) {
-      return {
-        from(table: unknown) {
-          if (table === tutorAgentControls) {
-            if (state.failControlsRead) {
-              return {
-                then<R>(res: (v: unknown) => R, rej?: (e: unknown) => R) {
-                  return Promise.reject(new Error("controls table unavailable")).then(res, rej);
-                },
-              };
-            }
-            return thenable([...state.controls.values()]);
-          }
-          if (table === tutorDecisionTraces) {
-            return {
-              where(cond: unknown) {
-                return {
-                  // readiness metrics: grouped aggregate query
-                  groupBy: () => Promise.resolve(state.aggRows),
-                  // traces endpoint: recent rows, capped
-                  orderBy: () => ({
-                    limit: (n: number) => {
-                      state.capturedLimits.push(n);
-                      return Promise.resolve(state.traceRows.slice(0, n));
-                    },
-                  }),
-                  // single-trace endpoint: where(and(eq(tutorKey), eq(id))).limit(1)
-                  // — filter by the bound id param so list-then-get round-trips.
-                  limit: (n: number) => {
-                    const params = drizzleParamValues(cond);
-                    return Promise.resolve(
-                      state.traceRows.filter((r) => params.includes(r.id)).slice(0, n),
-                    );
-                  },
-                };
-              },
-            };
-          }
-          return { where: () => Promise.resolve([]) };
-        },
-      };
-    },
-    insert(table: unknown) {
-      if (table !== tutorAgentControls) {
-        return { values: () => ({ returning: () => Promise.resolve([]) }) };
-      }
-      return {
-        values(v: Record<string, unknown>) {
-          return {
-            onConflictDoUpdate({ set }: { set: Record<string, unknown> }) {
-              return {
-                returning() {
-                  const key = String(v.tutorKey);
-                  const existing = state.controls.get(key);
-                  // Upsert semantics: existing row takes only `set`; a fresh
-                  // row takes the full insert values over column defaults.
-                  const next = (
-                    existing
-                      ? { ...existing, ...set }
-                      : {
-                          paused: false,
-                          killSwitch: false,
-                          reason: "",
-                          updatedBy: "",
-                          updatedAt: new Date(),
-                          ...v,
-                        }
-                  ) as ControlRow;
-                  state.controls.set(key, next);
-                  return Promise.resolve([next]);
-                },
-              };
-            },
-          };
-        },
-      };
-    },
-    // No `transaction`: the hash-chained audit append (appendAudit) throws
-    // against this fake, which exercises the routes' best-effort audit path.
-  };
-}
-
-function makeState(overrides: Partial<FakeDbState> = {}): FakeDbState {
-  return {
-    controls: new Map(),
-    aggRows: [],
-    traceRows: [],
-    capturedLimits: [],
-    ...overrides,
-  };
-}
-
-function makeApp(db: unknown, auth: Record<string, unknown> | null): FastifyInstance {
-  const app = Fastify({ logger: false });
-  // Stub the global auth hook's output: agentOps gates on req.auth role.
-  app.addHook("onRequest", async (req) => {
-    if (auth) (req as { auth?: unknown }).auth = auth;
-  });
-  registerAgentOpsRoutes(app, db);
-  return app;
-}
-
 beforeEach(() => {
   // Pin the per-tutor gate to its dev semantics (AGENT_ENABLED_TUTORS unset
-  // enables all 14) and drop the module-level controls cache so one test's
+  // enables all 14) and drop the module-level caches so one test's
   // switch flips can never leak into the next.
   delete process.env.AGENT_ENABLED_TUTORS;
   process.env.NODE_ENV = "test";
   delete process.env.ENV;
+  delete process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH;
   _resetTutorControlsCacheForTest();
+  _resetTutorLifecycleCacheForTest();
 });
 
 describe("GET /api/tutor/agent/ops/readiness", () => {
@@ -222,6 +72,11 @@ describe("GET /api/tutor/agent/ops/readiness", () => {
           avgLatencyMs: "50",
         },
       ],
+      // Spec 5: p95 comes from its own percentile query (pg returns numerics
+      // as strings) — only nova has one here; pixel's p95 stays an honest null.
+      p95Rows: [{ tutorKey: "nova", p95LatencyMs: "118.4" }],
+      sessionCountRows: [{ tutorSku: "ADDON_TUTOR_MATH", n: 3 }],
+      incidentCountRows: [{ tutorKey: "nova", n: 2 }],
     });
     const app = makeApp(makeFakeDb(state), SERVICE_AUTH);
     const res = await app.inject({ method: "GET", url: "/api/tutor/agent/ops/readiness" });
@@ -263,6 +118,20 @@ describe("GET /api/tutor/agent/ops/readiness", () => {
       // Dev semantics (no AGENT_ENABLED_TUTORS): gate is available.
       assert.equal(row.gate.available, true);
       assert.equal(row.gate.reasonCode, "available");
+      // Spec 5: no persisted lifecycle row → the registry state governs and
+      // the payload SAYS so (persisted:false), never inventing an operator
+      // decision.
+      assert.deepEqual(row.lifecycle, {
+        persisted: false,
+        stage: "trained",
+        rolloutPercent: 0,
+        recertRequired: false,
+      });
+      // Per-tool kill states cover the profile's real domain toolset.
+      assert.ok(Array.isArray(row.tools) && row.tools.length === row.domainTools.length);
+      for (const tool of row.tools as Array<Record<string, unknown>>) {
+        assert.equal(tool.disabled, false);
+      }
     }
 
     const nova = body.tutors.find((t) => t.tutorKey === "nova")!;
@@ -272,11 +141,21 @@ describe("GET /api/tutor/agent/ops/readiness", () => {
       fallbackRate: 0.2,
       invalidActionRate: 0.1,
       avgLatencyMs: 104,
+      p95LatencyMs: 118,
       servingModes: { deterministic_fallback: 6, aivo_self_hosted: 4 },
     });
+    // Real aggregates from the persisted stores: active agent sessions
+    // (labelled basis) and open incidents.
+    assert.equal(nova.activeSessions.state, "ok");
+    assert.equal(nova.activeSessions.count, 3);
+    assert.match(String(nova.activeSessions.basis), /persisted store, all instances/);
+    assert.deepEqual(nova.openIncidents, { state: "ok", count: 2 });
 
     const pixel = body.tutors.find((t) => t.tutorKey === "pixel")!;
     assert.deepEqual(pixel.metrics.servingModes, { unrecorded: 2 });
+    // No percentile row for pixel → an honest null, never a fabricated p95.
+    assert.equal(pixel.metrics.p95LatencyMs, null);
+    assert.deepEqual(pixel.openIncidents, { state: "ok", count: 0 });
 
     // Tutors with no traffic report zeros with the explicit note.
     const sage = body.tutors.find((t) => t.tutorKey === "sage")!;
@@ -286,6 +165,7 @@ describe("GET /api/tutor/agent/ops/readiness", () => {
       fallbackRate: 0,
       invalidActionRate: 0,
       avgLatencyMs: 0,
+      p95LatencyMs: 0,
       servingModes: {},
       note: "no_traffic",
     });

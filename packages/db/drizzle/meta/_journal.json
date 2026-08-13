@@ -1524,33 +1524,40 @@
     {
       "idx": 215,
       "version": "7",
+      "when": 1786156450013,
+      "tag": "0217_tutor_agent_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 216,
+      "version": "7",
       "when": 1786156450014,
       "tag": "0218_canonical_sped_iep",
       "breakpoints": true
     },
     {
-      "idx": 216,
+      "idx": 217,
       "version": "7",
       "when": 1786156450015,
       "tag": "0219_sped_migration_runs",
       "breakpoints": true
     },
     {
-      "idx": 217,
+      "idx": 218,
       "version": "7",
       "when": 1786156450016,
       "tag": "0220_sped_integration_followups",
       "breakpoints": true
     },
     {
-      "idx": 218,
+      "idx": 219,
       "version": "7",
       "when": 1786156450017,
       "tag": "0221_sped_outbox_correlation_text",
       "breakpoints": true
     },
     {
-      "idx": 219,
+      "idx": 220,
       "version": "7",
       "when": 1786156450018,
       "tag": "0222_sped_rls",

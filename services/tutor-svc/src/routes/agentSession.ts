@@ -12,7 +12,7 @@
  * model turn is invoked over the shared X-Internal-Auth contract.
  */
 import type { FastifyInstance } from "fastify";
-import { and, desc, eq, gt } from "drizzle-orm";
+import { and, asc, desc, eq, gt, or, sql } from "drizzle-orm";
 import {
   gradebookEntries,
   tutorSessions,
@@ -40,6 +40,11 @@ import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
 import { getTutorDefinition } from "../modes/registry.js";
 import { getTutorAgentProfile } from "../agent/profiles.js";
 import { resolveTutorAgentGate } from "../agent/tutor-controls.js";
+import {
+  admitByLifecycle,
+  getTutorLifecycle,
+  toolDisabledError,
+} from "../agent/tutor-lifecycle.js";
 import { agenticGate } from "../agent/eval-gate.js";
 import {
   tutorAgenticModeFlagOn,
@@ -76,6 +81,137 @@ import {
 } from "./schemas.js";
 
 const logger = createLogger("tutor-svc.agent-routes");
+
+// ── Spec 4: adult session-review projections ────────────────────────────────
+// Decision traces → adult-facing timeline rows. The projection is a pure,
+// exported function so the leak contract is unit-testable: NO learner free
+// text (observation digests, prompts, responses) and NO provider/model
+// identifiers (modelId, deploymentId, artifactDigest) ever leave this shape.
+
+/** Closed adult tier vocabulary — the ladder rung + serving mode mapped. */
+export type AdultServedTier = "full" | "checkpoint" | "deterministic";
+
+export interface AdultActionRow {
+  seq: number;
+  /** Validated action kind, or the decision class when no action ran. */
+  kind: string;
+  /** Short line from action fields (scaffold text, break minutes, modality).
+   *  Empty when the action carries no adult-renderable field — never invented. */
+  what: string;
+  /** The stored rationale digest VERBATIM. Absent when none was stored. */
+  why?: string;
+  at: string | null;
+  tier: AdultServedTier;
+  /** True where servingMode / fallbackReason / the decision marks a fallback. */
+  fallback: boolean;
+}
+
+const TIER_ORDER: readonly AdultServedTier[] = ["full", "checkpoint", "deterministic"];
+
+function adultTierOf(rung: unknown, servingMode: unknown): AdultServedTier {
+  if (servingMode === "deterministic_fallback" || servingMode === "unavailable") return "deterministic";
+  if (rung === "checkpoint" || rung === "deterministic") return rung;
+  return "full";
+}
+
+const clip = (v: unknown, max = 160): string => (typeof v === "string" ? v.slice(0, max) : "");
+
+/** One decision-trace row → one adult timeline row (leak-safe projection). */
+export function projectAdultActionRow(trace: {
+  seq: number;
+  action: unknown;
+  rationale: string | null;
+  decision: string;
+  rung: string | null;
+  servingMode: string | null;
+  fallbackReason: string | null;
+  createdAt: Date | string | null;
+}): AdultActionRow {
+  const action = (trace.action ?? null) as ({ kind?: unknown } & Record<string, unknown>) | null;
+  const actionKind = typeof action?.kind === "string" ? action.kind : null;
+  const decisionClass = String(trace.decision ?? "").split(":")[0] || "skipped";
+  let what = "";
+  switch (actionKind) {
+    case "insert_scaffold":
+      what = clip(action?.scaffold);
+      break;
+    case "remediate":
+      what = clip(action?.focus);
+      break;
+    case "switch_modality":
+      what = clip(action?.modality, 32);
+      break;
+    case "offer_break": {
+      const seconds = Number(action?.duration_seconds);
+      what = Number.isFinite(seconds) && seconds > 0 ? `${Math.max(1, Math.round(seconds / 60))} min` : "";
+      break;
+    }
+    case "end_early":
+      what = clip(action?.reason);
+      break;
+    case "present_surface":
+      what = clip(action?.surface_type, 64);
+      break;
+    case "say":
+      what = clip(action?.text, 140);
+      break;
+    default:
+      what = "";
+  }
+  const why = clip(trace.rationale, 500).trim();
+  const at =
+    trace.createdAt instanceof Date
+      ? trace.createdAt.toISOString()
+      : typeof trace.createdAt === "string"
+        ? trace.createdAt
+        : null;
+  const fallback =
+    decisionClass === "fallback" ||
+    Boolean(trace.fallbackReason) ||
+    trace.servingMode === "hosted_fallback" ||
+    trace.servingMode === "deterministic_fallback" ||
+    trace.servingMode === "unavailable";
+  return {
+    seq: trace.seq,
+    kind: actionKind ?? decisionClass,
+    what,
+    ...(why ? { why } : {}),
+    at,
+    tier: adultTierOf(trace.rung, trace.servingMode),
+    fallback,
+  };
+}
+
+/** Most degraded tier the session actually served at — never overclaims. */
+export function mostDegradedTier(rows: readonly AdultActionRow[]): AdultServedTier | null {
+  if (rows.length === 0) return null;
+  let worst = 0;
+  for (const row of rows) worst = Math.max(worst, TIER_ORDER.indexOf(row.tier));
+  return TIER_ORDER[worst];
+}
+
+const adultSessionReadParams = {
+  type: "object",
+  required: ["sessionId"],
+  additionalProperties: true,
+  properties: { sessionId: { type: "string" } },
+} as const;
+
+const agentSessionActionsSchema = {
+  tags: ["Tutor Agent"],
+  operationId: "tutorAgentSessionActionsList",
+  summary: "GET /api/tutor/agent/sessions/:sessionId/actions",
+  params: adultSessionReadParams,
+  response: { 200: { type: "object", additionalProperties: true }, 404: { type: "object", additionalProperties: true } },
+} as const;
+
+const agentSessionEvidenceSchema = {
+  tags: ["Tutor Agent"],
+  operationId: "tutorAgentSessionEvidenceList",
+  summary: "GET /api/tutor/agent/sessions/:sessionId/evidence",
+  params: adultSessionReadParams,
+  response: { 200: { type: "object", additionalProperties: true }, 404: { type: "object", additionalProperties: true } },
+} as const;
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const AI_SVC_URL = process.env.AI_SVC_URL ?? "http://localhost:3004";
@@ -401,6 +537,11 @@ export function registerAgentSessionRoutes(
       ((args, ctx) => executeRememberTool(args, ctx, makeMemoryDeps(db))),
     retrieveMemories:
       depOverrides.retrieveMemories ?? ((input) => makeMemoryDeps(db).listMemories(input)),
+    // Spec 5: per-tool operator kill switch — a disabled tool is skipped by
+    // the dispatch exactly as if it errored (honest alternate path serves).
+    isToolWithheld:
+      depOverrides.isToolWithheld ??
+      ((tutorKey: string, toolId: string) => toolDisabledError(db, tutorKey, toolId)),
     onRungDrop: depOverrides.onRungDrop,
     now: depOverrides.now,
   };
@@ -450,6 +591,22 @@ export function registerAgentSessionRoutes(
         error: `agentic mode is not enabled for ${tutorKey}: ${tutorGate.reason}`,
         code: "AGENTIC_DISABLED_FOR_TUTOR",
         reasonCode: tutorGate.reasonCode,
+      });
+    }
+
+    // Spec 5: the persisted lifecycle store is CONSUMED here — a persisted
+    // stage outside the learner-facing ladder refuses agentic (the gate
+    // above already caught it; this also enforces the ROLLOUT percent,
+    // which needs the learnerId: stable learner-hash mod 100 < percent, so
+    // the same learner never flaps across turns. Canary cohort exclusions
+    // are future policy — nothing enforces them yet and nothing claims to.
+    // Absent row = registry state governs (exactly the pre-store behavior).
+    const lifecycleAdmission = admitByLifecycle(await getTutorLifecycle(db, tutorKey), learnerId);
+    if (!lifecycleAdmission.admitted) {
+      return reply.code(403).send({
+        error: `agentic mode is not enabled for ${tutorKey}: ${lifecycleAdmission.reason}`,
+        code: "AGENTIC_DISABLED_FOR_TUTOR",
+        reasonCode: lifecycleAdmission.reasonCode,
       });
     }
 
@@ -900,6 +1057,114 @@ export function registerAgentSessionRoutes(
         details: { memoryId },
       });
       return { deleted: true, id: memoryId };
+    },
+  );
+
+  // ── Spec 4: adult session-review reads (BFF-guarded, like memories) ─────
+  // GET /api/tutor/agent/sessions/:sessionId/actions   — decision-trace timeline
+  // GET /api/tutor/agent/sessions/:sessionId/evidence  — evidence ledger (≤5)
+  //
+  // `:sessionId` accepts EITHER the agent session id or the lesson-run id the
+  // agent session was opened with (agentState.lessonRunId) — the adult review
+  // page holds the lesson-shell session id, never the agent internals.
+
+  /** Resolve the agent session by id or lessonRunId; null when none exists. */
+  async function loadAdultAgentSession(sessionId: string): Promise<Record<string, unknown> | null> {
+    const rows = await db
+      .select()
+      .from(tutorSessions)
+      .where(
+        and(
+          eq(tutorSessions.sessionType, "agent_lesson"),
+          or(
+            eq(tutorSessions.id, sessionId),
+            sql`${tutorSessions.agentState}->>'lessonRunId' = ${sessionId}`,
+          ),
+        ),
+      )
+      .orderBy(desc(tutorSessions.startedAt))
+      .limit(1);
+    return (rows as Array<Record<string, unknown>>)[0] ?? null;
+  }
+
+  app.get(
+    "/api/tutor/agent/sessions/:sessionId/actions",
+    { schema: agentSessionActionsSchema },
+    async (request, reply) => {
+      const { sessionId } = request.params as { sessionId: string };
+      const session = await loadAdultAgentSession(sessionId);
+      if (!session) {
+        return reply.code(404).send({ error: "Agent session not found", code: "AGENT_SESSION_NOT_FOUND" });
+      }
+      const authedLearner = await loadAuthorizedLearner(db, request, reply, String(session.learnerId));
+      if (!authedLearner) return;
+      const agentSessionId = String(session.id);
+      const traces = (await db
+        .select()
+        .from(tutorDecisionTraces)
+        .where(eq(tutorDecisionTraces.sessionId, agentSessionId))
+        .orderBy(asc(tutorDecisionTraces.seq))) as Array<{
+        seq: number;
+        action: unknown;
+        rationale: string | null;
+        decision: string;
+        rung: string | null;
+        servingMode: string | null;
+        fallbackReason: string | null;
+        createdAt: Date | string | null;
+        profileVersion: string | null;
+      }>;
+      const actions = traces.map(projectAdultActionRow);
+      return {
+        sessionId: agentSessionId,
+        tutorKey: (session.agentState as { tutorKey?: string } | null)?.tutorKey ?? null,
+        profileVersion: traces.find((t) => t.profileVersion)?.profileVersion ?? null,
+        servedTier: mostDegradedTier(actions),
+        count: actions.length,
+        actions,
+      };
+    },
+  );
+
+  app.get(
+    "/api/tutor/agent/sessions/:sessionId/evidence",
+    { schema: agentSessionEvidenceSchema },
+    async (request, reply) => {
+      const { sessionId } = request.params as { sessionId: string };
+      const session = await loadAdultAgentSession(sessionId);
+      if (!session) {
+        return reply.code(404).send({ error: "Agent session not found", code: "AGENT_SESSION_NOT_FOUND" });
+      }
+      const authedLearner = await loadAuthorizedLearner(db, request, reply, String(session.learnerId));
+      if (!authedLearner) return;
+      const agentSessionId = String(session.id);
+      // The orchestrator caps evidence writes at 5/session; the read re-caps
+      // for defense in depth so the adult panel can never overflow.
+      const rows = (await db
+        .select()
+        .from(tutorSessionEvidence)
+        .where(eq(tutorSessionEvidence.sessionId, agentSessionId))
+        .orderBy(asc(tutorSessionEvidence.createdAt))
+        .limit(5)) as Array<{
+        id: string;
+        skillId: string | null;
+        kind: string;
+        note: string;
+        createdAt: Date | string | null;
+      }>;
+      const evidence = rows.map((r) => ({
+        id: r.id,
+        skill: r.skillId ?? null,
+        kind: r.kind,
+        text: r.note,
+        at:
+          r.createdAt instanceof Date
+            ? r.createdAt.toISOString()
+            : typeof r.createdAt === "string"
+              ? r.createdAt
+              : null,
+      }));
+      return { sessionId: agentSessionId, count: evidence.length, evidence };
     },
   );
 }

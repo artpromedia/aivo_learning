@@ -126,8 +126,55 @@ export interface TutorOpsMetrics {
   fallbackRate: number;
   invalidActionRate: number;
   avgLatencyMs: number;
+  /** 7-day p95 agent-turn latency. Null = the backend could not compute it
+   *  (or an older backend never sent it) — renders as an honest em-dash. */
+  p95LatencyMs: number | null;
   servingModes: Record<string, number>;
   noTraffic: boolean;
+}
+
+/**
+ * Spec 5: the persisted per-tutor lifecycle row the runtime consumes.
+ * `persisted:false` = no operator row exists — the profile registry's
+ * compile-time state (echoed in stage/rolloutPercent) governs; the console
+ * says "registry default" and never invents an operator decision.
+ */
+export interface TutorOpsLifecycle {
+  persisted: boolean;
+  stage: string;
+  rolloutPercent: number;
+  recertRequired: boolean;
+  reason: string;
+  updatedBy: string | null;
+  updatedAt: string | null;
+}
+
+/** Spec 5: one per-tool kill-switch row over the profile's domain toolset. */
+export interface TutorOpsToolState {
+  toolId: string;
+  disabled: boolean;
+  reason: string;
+  updatedBy: string | null;
+  updatedAt: string | null;
+}
+
+/** A count signal that is either genuinely read or honestly unavailable —
+ *  never a zero standing in for "could not read". */
+export type TutorOpsCount =
+  | { state: "ok"; count: number; basis?: string }
+  | { state: "unavailable" };
+
+/** Spec 5: operator incident record (tutor_agent_incidents row). */
+export interface TutorOpsIncident {
+  id: string;
+  title: string;
+  status: string;
+  openedBy: string;
+  openedAt: string;
+  resolvedBy: string | null;
+  resolvedAt: string | null;
+  reason: string;
+  traceIds: string[];
 }
 
 /** One row of the 14-tutor matrix — ONLY fields the readiness handler emits. */
@@ -147,6 +194,14 @@ export interface TutorOpsRow {
   rolloutPercent: number;
   readinessState: string;
   reasonCodes: string[];
+  /** Spec 5: the persisted lifecycle store (stage + rollout + recert hold). */
+  lifecycle: TutorOpsLifecycle;
+  /** Spec 5: per-tool kill states over the profile's domain toolset. */
+  tools: TutorOpsToolState[];
+  /** Spec 5: live open agent-session count (persisted store, labelled basis). */
+  activeSessions: TutorOpsCount;
+  /** Spec 5: open incident count. */
+  openIncidents: TutorOpsCount;
   control: TutorOpsControl;
   gate: TutorOpsGate;
   metrics: TutorOpsMetrics;
@@ -223,8 +278,62 @@ function adaptMetrics(raw: unknown): TutorOpsMetrics {
     fallbackRate: num(m.fallbackRate),
     invalidActionRate: num(m.invalidActionRate),
     avgLatencyMs: num(m.avgLatencyMs),
+    // Absent (older backend) or null both mean "not computed" — never 0.
+    p95LatencyMs: m.p95LatencyMs == null ? null : num(m.p95LatencyMs),
     servingModes: modes,
     noTraffic: m.note === "no_traffic",
+  };
+}
+
+/** Spec 5: lifecycle block. An absent block (older backend) is exactly the
+ *  "no persisted row" state — registry values shown, persisted:false. */
+function adaptLifecycle(raw: unknown, fallback: { stage: string; rolloutPercent: number }): TutorOpsLifecycle {
+  const l = (raw ?? {}) as Record<string, unknown>;
+  if (raw == null || l.persisted !== true) {
+    return {
+      persisted: false,
+      stage: typeof l.stage === "string" ? l.stage : fallback.stage,
+      rolloutPercent: l.rolloutPercent == null ? fallback.rolloutPercent : num(l.rolloutPercent),
+      recertRequired: l.recertRequired === true,
+      reason: "",
+      updatedBy: null,
+      updatedAt: null,
+    };
+  }
+  return {
+    persisted: true,
+    stage: str(l.stage),
+    rolloutPercent: num(l.rolloutPercent),
+    recertRequired: l.recertRequired === true,
+    reason: str(l.reason),
+    updatedBy: strOrNull(l.updatedBy),
+    updatedAt: strOrNull(l.updatedAt),
+  };
+}
+
+function adaptTools(raw: unknown): TutorOpsToolState[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((t) => {
+    const r = (t ?? {}) as Record<string, unknown>;
+    return {
+      toolId: str(r.toolId),
+      disabled: r.disabled === true,
+      reason: str(r.reason),
+      updatedBy: strOrNull(r.updatedBy),
+      updatedAt: strOrNull(r.updatedAt),
+    };
+  });
+}
+
+/** A count that is real or honestly unavailable. Absent (older backend) =
+ *  unavailable — an em-dash, never a zero. */
+function adaptCount(raw: unknown): TutorOpsCount {
+  const c = (raw ?? {}) as Record<string, unknown>;
+  if (raw == null || c.state !== "ok") return { state: "unavailable" };
+  return {
+    state: "ok",
+    count: num(c.count),
+    ...(typeof c.basis === "string" && c.basis ? { basis: c.basis } : {}),
   };
 }
 
@@ -260,6 +369,13 @@ export function adaptTutorOpsReadiness(w: unknown): TutorOpsMatrix {
       rolloutPercent: num(r.rolloutPercent),
       readinessState: r.readinessState,
       reasonCodes: strArr(r.reasonCodes),
+      lifecycle: adaptLifecycle(r.lifecycle, {
+        stage: r.readinessState,
+        rolloutPercent: num(r.rolloutPercent),
+      }),
+      tools: adaptTools(r.tools),
+      activeSessions: adaptCount(r.activeSessions),
+      openIncidents: adaptCount(r.openIncidents),
       control: adaptControl(r.control),
       gate: adaptGate(r.gate),
       metrics: adaptMetrics(r.metrics),
@@ -298,6 +414,31 @@ export function adaptTutorTraces(w: unknown): TutorTraceRow[] {
     throw new Error("tutor-ops traces wire shape unrecognized");
   }
   return wire.traces.map(adaptTraceRow);
+}
+
+/** Incidents list mapper ({ tutorKey, count, incidents }). Throws on drift. */
+export function adaptTutorOpsIncidents(w: unknown): TutorOpsIncident[] {
+  const wire = w as { incidents?: unknown } | null;
+  if (!wire || !Array.isArray(wire.incidents)) {
+    throw new Error("tutor-ops incidents wire shape unrecognized");
+  }
+  return wire.incidents.map((raw): TutorOpsIncident => {
+    const r = raw as Record<string, unknown>;
+    if (typeof r.id === "undefined" || typeof r.status === "undefined") {
+      throw new Error("tutor-ops incident row shape unrecognized");
+    }
+    return {
+      id: str(r.id),
+      title: str(r.title),
+      status: str(r.status),
+      openedBy: str(r.openedBy),
+      openedAt: str(r.openedAt),
+      resolvedBy: strOrNull(r.resolvedBy),
+      resolvedAt: strOrNull(r.resolvedAt),
+      reason: str(r.reason),
+      traceIds: strArr(r.traceIds),
+    };
+  });
 }
 
 /** Single-trace mapper ({ tutorKey, trace }). Throws on shape drift. */
@@ -358,16 +499,125 @@ export function controlStateOf(control: TutorOpsControl): {
   return { key: "active", word: "No switch engaged", tone: "ok" };
 }
 
-/** The four real guarded actions — nothing else exists server-side. */
+/** The switch-flip guarded actions (tutor_agent_controls flips). */
 export const TUTOR_CONTROL_ACTIONS = ["pause", "resume", "kill", "restore"] as const;
 export type TutorControlAction = (typeof TUTOR_CONTROL_ACTIONS)[number];
 
-/** Client-side reason floor for control flips (server caps at 500 chars). */
+/** Spec 5: the stage/rollout guarded actions (tutor_agent_lifecycle). */
+export const TUTOR_STAGE_ACTIONS = [
+  "enable_shadow",
+  "start_canary",
+  "raise_traffic",
+  "lower_traffic",
+  "rollback_profile",
+] as const;
+export type TutorStageAction = (typeof TUTOR_STAGE_ACTIONS)[number];
+
+export type TutorGuardedAction =
+  | TutorControlAction
+  | TutorStageAction
+  | "disable_tool"
+  | "enable_tool"
+  | "mark_incident"
+  | "resolve_incident"
+  | "require_recert"
+  | "clear_recert";
+
+/**
+ * Spec 5 enablement map — a DISPLAY mirror of the server's enforcing copy
+ * (tutor-svc agentOps.ts STAGE_ACTIONS), in the CONTRACT stage vocabulary.
+ * The server re-checks every call; this map only dims buttons and names the
+ * blocking rule.
+ */
+export const STAGE_ACTION_ENABLEMENT: Record<
+  TutorStageAction,
+  { from: readonly string[]; advance: boolean; label: string }
+> = {
+  enable_shadow: { from: ["trained", "evaluated"], advance: true, label: "Enable shadow" },
+  start_canary: { from: ["shadow"], advance: true, label: "Start canary" },
+  raise_traffic: { from: ["canary", "production"], advance: true, label: "Raise traffic" },
+  lower_traffic: {
+    from: ["canary", "production", "degraded"],
+    advance: false,
+    label: "Lower traffic",
+  },
+  rollback_profile: {
+    from: ["shadow", "canary", "production", "degraded"],
+    advance: false,
+    label: "Roll back profile",
+  },
+};
+
+/**
+ * Why a stage action is currently blocked (button dims with this rule
+ * named), or null when the server map would allow it. Mirrors the server's
+ * order: stage rule first, then the recert hold on advances.
+ */
+export function stageActionBlockReason(
+  action: TutorStageAction,
+  lifecycle: TutorOpsLifecycle,
+): string | null {
+  const spec = STAGE_ACTION_ENABLEMENT[action];
+  if (!spec.from.includes(lifecycle.stage)) {
+    return `allowed from ${spec.from.join(" / ")} — current stage is ${lifecycle.stage}`;
+  }
+  if (spec.advance && lifecycle.recertRequired) {
+    return "recertification hold set — advances are blocked until a second approver clears it";
+  }
+  return null;
+}
+
+/**
+ * The HIGH_RISK_OPERATIONS key (packages/security platform.ts) the step-up
+ * exchange needs for a guarded action, or null for actions the backend does
+ * NOT step-up guard (pause/resume soft stops, incidents, recert — those are
+ * role-gated; recert clearance is second-approver-gated instead).
+ */
+export function stepUpOperationKeyFor(action: TutorGuardedAction): string | null {
+  if (action === "kill" || action === "restore") return "tutor_agent.kill";
+  if ((TUTOR_STAGE_ACTIONS as readonly string[]).includes(action)) return "tutor_agent.stage.write";
+  if (action === "disable_tool" || action === "enable_tool") return "tutor_agent.tool.kill";
+  return null;
+}
+
+/** Actions the backend guards with a step-up token (HIGH_RISK_OPERATIONS
+ *  tutor_agent.*): kill-class switch flips, stage/rollout mutations, and
+ *  per-tool kills. Pause/resume/incidents/recert are role-gated only. */
+export function actionRequiresStepUp(action: TutorGuardedAction): boolean {
+  return stepUpOperationKeyFor(action) !== null;
+}
+
+/**
+ * Spec-5 display names ↔ persisted CONTRACT vocabulary. The contract
+ * (TUTOR_AGENT_READINESS_STATES) is frozen — the store persists ITS words;
+ * this legend maps the design's 11 names onto them for operators reading
+ * the spec next to the console.
+ */
+export const SPEC5_STAGE_LEGEND: ReadonlyArray<{ spec: string; contract: string; note?: string }> = [
+  { spec: "configured", contract: "wired" },
+  { spec: "tool_incomplete", contract: "declared_only / implemented" },
+  { spec: "data_insufficient", contract: "training_data_insufficient" },
+  { spec: "trained", contract: "trained / evaluated" },
+  { spec: "eval_failed", contract: "disabled", note: "reason names the failed evaluation" },
+  { spec: "shadow", contract: "shadow" },
+  { spec: "canary", contract: "canary" },
+  { spec: "production", contract: "production" },
+  { spec: "degraded", contract: "degraded" },
+  { spec: "disabled", contract: "disabled" },
+  {
+    spec: "fallback_only",
+    contract: "disabled",
+    note: "deterministic fallback serves; agentic withheld",
+  },
+];
+
+/** Client-side reason floor for control flips (server enforces the same 8). */
 export const CONTROL_REASON_MIN_CHARS = 8;
 
-/** Typed-phrase arming for the two worst actions (design's 8-item confirm). */
-export function typedPhraseFor(action: TutorControlAction, tutorName: string): string | null {
+/** Typed-phrase arming for the worst actions (design's 8-item confirm). */
+export function typedPhraseFor(action: TutorGuardedAction, tutorName: string): string | null {
   if (action === "kill") return `DISABLE ${tutorName.toUpperCase()}`;
   if (action === "restore") return `RESTORE ${tutorName.toUpperCase()}`;
+  if (action === "rollback_profile") return `ROLLBACK ${tutorName.toUpperCase()}`;
   return null;
 }

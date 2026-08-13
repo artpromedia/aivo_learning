@@ -1,0 +1,538 @@
+"use client";
+
+/**
+ * CanvasInk — the freeform work area domain surface.
+ *
+ * Design: AIVO Design Program Spec 3 §1, pattern 1 (canvas + ink):
+ * - Tools: pen in 2 colors, eraser, answer-box tool, undo, optional save.
+ * - NEVER drag-only: a tap places a dot; the keyboard moves a visible cursor
+ *   (arrow keys) and Enter/Space places / erases / boxes at the cursor — full
+ *   parity with dragging a stroke.
+ * - Undo is always reachable (always rendered; disabled only when the canvas
+ *   is truly empty, because a control that affects nothing must not exist).
+ * - Canvas contents survive external re-renders: the strokes model is fully
+ *   CONTROLLED (`value` in, `onChange` out) — the component owns no ink.
+ * - "Saved" is parent-confirmed only: the chip renders when the caller says
+ *   the work actually persisted, never because the button was pressed.
+ * - States: empty → drawing → answer-boxed → saved (data-state on the root).
+ * - Every control registers with the switch-scan seam (`registerScanTarget`),
+ *   including the canvas itself (scan-activate places at the cursor).
+ * - Reduced motion (OS ∪ profile flag) turns off tool transitions and the
+ *   cursor pulse.
+ * - `unavailable` composes the truthful UnavailableCard instead of a canvas
+ *   that would not work.
+ */
+import * as React from "react";
+import { AnnounceOnce } from "./AnnounceOnce.js";
+import { UnavailableCard, type UnavailableCardProps } from "./UnavailableCard.js";
+import { useReducedMotion } from "./useReducedMotion.js";
+import { useScanTarget, type RegisterScanTarget } from "./scanTarget.js";
+import { useAnnouncer } from "./internal/useAnnouncer.js";
+import {
+  ACCENT,
+  BG_SOFT,
+  BORDER,
+  FG2,
+  FG3,
+  HIT_TARGET,
+  hintText,
+  quietButton,
+  surfaceCard,
+  useLearnerUiBaseStyle,
+} from "./internal/styles.js";
+
+export type InkColor = "primary" | "secondary";
+
+export interface InkPoint {
+  x: number;
+  y: number;
+}
+
+export interface InkStroke {
+  id: string;
+  color: InkColor;
+  points: InkPoint[];
+}
+
+export interface CanvasInkValue {
+  strokes: InkStroke[];
+  /** Center of the placed answer box, or null when none is placed. */
+  answerBox: InkPoint | null;
+}
+
+export type CanvasInkState = "empty" | "drawing" | "answer-boxed" | "saved";
+
+export type CanvasInkTool = "pen-primary" | "pen-secondary" | "eraser" | "answer-box";
+
+export interface CanvasInkLabels {
+  surface: string;
+  penPrimary: string;
+  penSecondary: string;
+  eraser: string;
+  answerBoxTool: string;
+  undo: string;
+  save: string;
+  savedChip: string;
+  emptyHint: string;
+  keyboardHint: string;
+  answerBoxCaption: string;
+  announceMarkPlaced: string;
+  announceErased: string;
+  announceNothingToErase: string;
+  announceAnswerBoxPlaced: string;
+  announceUndo: string;
+  announceSaved: string;
+}
+
+const DEFAULT_LABELS: CanvasInkLabels = {
+  surface: "Drawing space",
+  penPrimary: "Purple pen",
+  penSecondary: "Teal pen",
+  eraser: "Eraser",
+  answerBoxTool: "Answer box",
+  undo: "Undo",
+  save: "Save my work",
+  savedChip: "Saved",
+  emptyHint: "Tap the space or press Enter to make your first mark.",
+  keyboardHint: "Arrow keys move the cursor. Enter makes a mark with the tool you picked.",
+  answerBoxCaption: "My answer",
+  announceMarkPlaced: "Mark placed.",
+  announceErased: "Mark erased.",
+  announceNothingToErase: "Nothing to erase there.",
+  announceAnswerBoxPlaced: "Answer box placed.",
+  announceUndo: "Undid the last change.",
+  announceSaved: "Your work is saved.",
+};
+
+export interface CanvasInkProps {
+  /** Controlled ink model — contents survive any external re-render. */
+  value: CanvasInkValue;
+  onChange: (next: CanvasInkValue) => void;
+  /** True only when the caller actually persisted the work. */
+  saved?: boolean;
+  /** Renders a save button that asks the caller to persist. Omit for none. */
+  onSaveRequest?: () => void;
+  /** Drawing-space logical size (viewBox units = CSS px). */
+  width?: number;
+  height?: number;
+  /** Real colors for the two pens. */
+  penColors?: { primary?: string; secondary?: string };
+  labels?: Partial<CanvasInkLabels>;
+  /** Switch-scan seam — the app's AAC provider hooks every control here. */
+  registerScanTarget?: RegisterScanTarget;
+  /** Learner render-profile reduced-motion flag (unioned with the OS). */
+  reducedMotion?: boolean;
+  /** Truthful unavailable state — composes UnavailableCard, no fake canvas. */
+  unavailable?: UnavailableCardProps;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+const ERASE_RADIUS = 24;
+const CURSOR_STEP = 10;
+const ANSWER_BOX_W = 96;
+const ANSWER_BOX_H = 64;
+
+let inkIdCounter = 0;
+function nextStrokeId(): string {
+  inkIdCounter += 1;
+  return `ink-${inkIdCounter}`;
+}
+
+function nearestStrokeId(strokes: InkStroke[], p: InkPoint): string | null {
+  let best: { id: string; d: number } | null = null;
+  for (const s of strokes) {
+    for (const q of s.points) {
+      const d = Math.hypot(q.x - p.x, q.y - p.y);
+      if (d <= ERASE_RADIUS && (!best || d < best.d)) best = { id: s.id, d };
+    }
+  }
+  return best?.id ?? null;
+}
+
+export function CanvasInk({
+  value,
+  onChange,
+  saved,
+  onSaveRequest,
+  width = 320,
+  height = 220,
+  penColors,
+  labels: labelOverrides,
+  registerScanTarget,
+  reducedMotion: reducedMotionFlag,
+  unavailable,
+  className,
+  style,
+}: CanvasInkProps) {
+  const labels = { ...DEFAULT_LABELS, ...labelOverrides };
+  const reducedMotion = useReducedMotion(reducedMotionFlag);
+  const focusRing = useLearnerUiBaseStyle();
+  const { announcement, announce } = useAnnouncer();
+
+  const [tool, setTool] = React.useState<CanvasInkTool>("pen-primary");
+  const [cursor, setCursor] = React.useState<InkPoint>({
+    x: Math.round(width / 2),
+    y: Math.round(height / 2),
+  });
+  const [draft, setDraft] = React.useState<InkStroke | null>(null);
+  const draftRef = React.useRef<InkStroke | null>(null);
+  const drawingRef = React.useRef(false);
+
+  // Undo history: snapshots of the value BEFORE each change this surface
+  // emitted. Controlled parents that echo the value back keep this coherent.
+  const historyRef = React.useRef<CanvasInkValue[]>([]);
+  const valueRef = React.useRef(value);
+  valueRef.current = value;
+
+  const commit = React.useCallback(
+    (next: CanvasInkValue) => {
+      historyRef.current.push(valueRef.current);
+      if (historyRef.current.length > 50) historyRef.current.shift();
+      onChange(next);
+    },
+    [onChange],
+  );
+
+  const colorOf = (c: InkColor): string =>
+    c === "primary"
+      ? (penColors?.primary ?? "var(--aivo-primary, #7C3AED)")
+      : (penColors?.secondary ?? "var(--aivo-secondary, #0D9488)");
+
+  const applyToolAt = React.useCallback(
+    (p: InkPoint) => {
+      const v = valueRef.current;
+      if (tool === "pen-primary" || tool === "pen-secondary") {
+        const color: InkColor = tool === "pen-primary" ? "primary" : "secondary";
+        commit({ ...v, strokes: [...v.strokes, { id: nextStrokeId(), color, points: [p] }] });
+        announce(labels.announceMarkPlaced);
+      } else if (tool === "eraser") {
+        const hit = nearestStrokeId(v.strokes, p);
+        if (hit) {
+          commit({ ...v, strokes: v.strokes.filter((s) => s.id !== hit) });
+          announce(labels.announceErased);
+        } else {
+          announce(labels.announceNothingToErase);
+        }
+      } else {
+        commit({ ...v, answerBox: p });
+        announce(labels.announceAnswerBoxPlaced);
+      }
+    },
+    [tool, commit, announce, labels.announceMarkPlaced, labels.announceErased, labels.announceNothingToErase, labels.announceAnswerBoxPlaced],
+  );
+
+  const canUndo = historyRef.current.length > 0 || value.strokes.length > 0 || value.answerBox != null;
+
+  const undo = React.useCallback(() => {
+    const prev = historyRef.current.pop();
+    if (prev) {
+      onChange(prev);
+      announce(labels.announceUndo);
+      return;
+    }
+    // Seeded content with no local history: peel honestly, newest first.
+    const v = valueRef.current;
+    if (v.answerBox != null) {
+      onChange({ ...v, answerBox: null });
+      announce(labels.announceUndo);
+    } else if (v.strokes.length > 0) {
+      onChange({ ...v, strokes: v.strokes.slice(0, -1) });
+      announce(labels.announceUndo);
+    }
+  }, [onChange, announce, labels.announceUndo]);
+
+  // Pointer drawing (pen tools): drag accumulates points; a plain tap is a
+  // one-point stroke rendered as a dot — tap-to-place parity by construction.
+  const svgRef = React.useRef<SVGSVGElement | null>(null);
+  const pointFromEvent = (e: React.PointerEvent): InkPoint => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    const x = rect ? ((e.clientX - rect.left) / (rect.width || width)) * width : e.clientX;
+    const y = rect ? ((e.clientY - rect.top) / (rect.height || height)) * height : e.clientY;
+    return { x: Math.max(0, Math.min(width, Math.round(x))), y: Math.max(0, Math.min(height, Math.round(y))) };
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    const p = pointFromEvent(e);
+    setCursor(p);
+    if (tool === "eraser" || tool === "answer-box") {
+      applyToolAt(p);
+      return;
+    }
+    drawingRef.current = true;
+    const color: InkColor = tool === "pen-primary" ? "primary" : "secondary";
+    const stroke: InkStroke = { id: nextStrokeId(), color, points: [p] };
+    draftRef.current = stroke;
+    setDraft(stroke);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!drawingRef.current || !draftRef.current) return;
+    const p = pointFromEvent(e);
+    const next: InkStroke = { ...draftRef.current, points: [...draftRef.current.points, p] };
+    draftRef.current = next;
+    setDraft(next);
+  };
+  const finishStroke = () => {
+    if (!drawingRef.current) return;
+    drawingRef.current = false;
+    const d = draftRef.current;
+    draftRef.current = null;
+    setDraft(null);
+    if (d) {
+      commit({ ...valueRef.current, strokes: [...valueRef.current.strokes, d] });
+      announce(labels.announceMarkPlaced);
+    }
+  };
+
+  const onCanvasKeyDown = (e: React.KeyboardEvent) => {
+    let handled = true;
+    if (e.key === "ArrowLeft") setCursor((c) => ({ ...c, x: Math.max(0, c.x - CURSOR_STEP) }));
+    else if (e.key === "ArrowRight") setCursor((c) => ({ ...c, x: Math.min(width, c.x + CURSOR_STEP) }));
+    else if (e.key === "ArrowUp") setCursor((c) => ({ ...c, y: Math.max(0, c.y - CURSOR_STEP) }));
+    else if (e.key === "ArrowDown") setCursor((c) => ({ ...c, y: Math.min(height, c.y + CURSOR_STEP) }));
+    else if (e.key === "Enter" || e.key === " ") applyToolAt(cursor);
+    else handled = false;
+    if (handled) e.preventDefault();
+  };
+
+  // Scan seam — every interactive control, plus the canvas itself.
+  const cursorRef = React.useRef(cursor);
+  cursorRef.current = cursor;
+  const scanCanvas = useScanTarget(registerScanTarget, {
+    id: "canvas-ink:surface",
+    label: labels.surface,
+    activate: () => applyToolAt(cursorRef.current),
+  });
+  const scanPen1 = useScanTarget(registerScanTarget, {
+    id: "canvas-ink:pen-primary",
+    label: labels.penPrimary,
+    activate: () => setTool("pen-primary"),
+  });
+  const scanPen2 = useScanTarget(registerScanTarget, {
+    id: "canvas-ink:pen-secondary",
+    label: labels.penSecondary,
+    activate: () => setTool("pen-secondary"),
+  });
+  const scanEraser = useScanTarget(registerScanTarget, {
+    id: "canvas-ink:eraser",
+    label: labels.eraser,
+    activate: () => setTool("eraser"),
+  });
+  const scanAnswerBox = useScanTarget(registerScanTarget, {
+    id: "canvas-ink:answer-box",
+    label: labels.answerBoxTool,
+    activate: () => setTool("answer-box"),
+  });
+  const scanUndo = useScanTarget(registerScanTarget, { id: "canvas-ink:undo", label: labels.undo, activate: undo }, canUndo);
+  const scanSave = useScanTarget(
+    registerScanTarget,
+    { id: "canvas-ink:save", label: labels.save, activate: () => onSaveRequest?.() },
+    Boolean(onSaveRequest),
+  );
+
+  const savedAnnouncedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (saved && !savedAnnouncedRef.current) {
+      savedAnnouncedRef.current = true;
+      announce(labels.announceSaved);
+    }
+    if (!saved) savedAnnouncedRef.current = false;
+  }, [saved, announce, labels.announceSaved]);
+
+  if (unavailable) {
+    return <UnavailableCard {...unavailable} />;
+  }
+
+  const state: CanvasInkState = saved
+    ? "saved"
+    : value.answerBox != null
+      ? "answer-boxed"
+      : value.strokes.length > 0
+        ? "drawing"
+        : "empty";
+
+  const toolButton = (
+    ref: (n: HTMLElement | null) => void,
+    id: CanvasInkTool,
+    label: string,
+    swatch?: string,
+  ) => {
+    const active = tool === id;
+    return (
+      <button
+        ref={ref as (n: HTMLButtonElement | null) => void}
+        type="button"
+        className={focusRing}
+        aria-pressed={active}
+        onClick={() => setTool(id)}
+        style={{
+          ...quietButton(),
+          borderColor: active ? ACCENT : undefined,
+          borderWidth: 2,
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 8,
+          transition: reducedMotion ? "none" : "transform 120ms ease",
+          transform: active && !reducedMotion ? "scale(1.04)" : "none",
+        }}
+      >
+        {swatch && (
+          <span
+            aria-hidden
+            style={{ width: 14, height: 14, borderRadius: 999, background: swatch, display: "inline-block" }}
+          />
+        )}
+        {label}
+        {active && (
+          <span aria-hidden style={{ fontSize: 12 }}>
+            ✓
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  return (
+    <div
+      role="group"
+      aria-label={labels.surface}
+      data-state={state}
+      data-reduced-motion={reducedMotion || undefined}
+      className={className}
+      style={{ ...surfaceCard, ...style }}
+    >
+      {announcement && <AnnounceOnce message={announcement.text} announceKey={announcement.key} />}
+
+      <div role="toolbar" aria-label={labels.surface} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {toolButton(scanPen1, "pen-primary", labels.penPrimary, colorOf("primary"))}
+        {toolButton(scanPen2, "pen-secondary", labels.penSecondary, colorOf("secondary"))}
+        {toolButton(scanEraser, "eraser", labels.eraser)}
+        {toolButton(scanAnswerBox, "answer-box", labels.answerBoxTool)}
+        {/* Undo — ALWAYS rendered; disabled only when there is truly nothing. */}
+        <button
+          ref={scanUndo as (n: HTMLButtonElement | null) => void}
+          type="button"
+          className={focusRing}
+          onClick={undo}
+          disabled={!canUndo}
+          style={{ ...quietButton(), opacity: canUndo ? 1 : 0.5 }}
+        >
+          ↩ {labels.undo}
+        </button>
+      </div>
+
+      <div
+        ref={scanCanvas}
+        role="application"
+        aria-label={`${labels.surface}. ${labels.keyboardHint}`}
+        tabIndex={0}
+        className={focusRing}
+        onKeyDown={onCanvasKeyDown}
+        style={{
+          borderRadius: 16,
+          border: `2px dashed ${BORDER}`,
+          background: BG_SOFT,
+          touchAction: "none",
+          overflow: "hidden",
+        }}
+      >
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${width} ${height}`}
+          width="100%"
+          height={height}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={finishStroke}
+          onPointerLeave={finishStroke}
+          aria-hidden
+        >
+          {[...value.strokes, ...(draft ? [draft] : [])].map((s) =>
+            s.points.length === 1 ? (
+              <circle key={s.id} cx={s.points[0].x} cy={s.points[0].y} r={4} fill={colorOf(s.color)} data-ink-stroke={s.id} />
+            ) : (
+              <polyline
+                key={s.id}
+                points={s.points.map((p) => `${p.x},${p.y}`).join(" ")}
+                fill="none"
+                stroke={colorOf(s.color)}
+                strokeWidth={4}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                data-ink-stroke={s.id}
+              />
+            ),
+          )}
+          {value.answerBox && (
+            <g data-answer-box>
+              <rect
+                x={value.answerBox.x - ANSWER_BOX_W / 2}
+                y={value.answerBox.y - ANSWER_BOX_H / 2}
+                width={ANSWER_BOX_W}
+                height={ANSWER_BOX_H}
+                rx={10}
+                fill="none"
+                stroke={ACCENT}
+                strokeWidth={3}
+                strokeDasharray="6 4"
+              />
+              <text
+                x={value.answerBox.x}
+                y={value.answerBox.y - ANSWER_BOX_H / 2 - 6}
+                textAnchor="middle"
+                fontSize={12}
+                fontWeight={700}
+                fill={FG2}
+              >
+                {labels.answerBoxCaption}
+              </text>
+            </g>
+          )}
+          {/* Keyboard cursor — visible crosshair; pulses only with motion on. */}
+          <g
+            data-ink-cursor
+            style={reducedMotion ? undefined : { animation: "aivo-lui-pulse 1.6s ease-in-out infinite" }}
+          >
+            <line x1={cursor.x - 7} y1={cursor.y} x2={cursor.x + 7} y2={cursor.y} stroke={FG3} strokeWidth={2} />
+            <line x1={cursor.x} y1={cursor.y - 7} x2={cursor.x} y2={cursor.y + 7} stroke={FG3} strokeWidth={2} />
+          </g>
+        </svg>
+      </div>
+
+      {state === "empty" && <p style={hintText}>{labels.emptyHint}</p>}
+
+      <div style={{ display: "flex", alignItems: "center", gap: 10, minHeight: onSaveRequest || saved ? HIT_TARGET : undefined }}>
+        {onSaveRequest && !saved && (
+          <button
+            ref={scanSave as (n: HTMLButtonElement | null) => void}
+            type="button"
+            className={focusRing}
+            onClick={onSaveRequest}
+            style={{ ...quietButton(), borderColor: ACCENT, color: FG2 }}
+          >
+            {labels.save}
+          </button>
+        )}
+        {saved && (
+          <span
+            data-saved-chip
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              fontWeight: 700,
+              fontSize: 14,
+              color: FG2,
+              border: `2px solid ${BORDER}`,
+              borderRadius: 999,
+              padding: "8px 14px",
+            }}
+          >
+            <span aria-hidden>✓</span>
+            {labels.savedChip}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

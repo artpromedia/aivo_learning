@@ -213,7 +213,7 @@
       "title": "Mot de passe oublié ?"
     },
     "signup": {
-      "incomplete": "Veuillez renseigner votre nom, votre e-mail et un mot de passe (au moins 8 caractères).",
+      "incomplete": "Veuillez renseigner votre nom, votre e-mail et un mot de passe.",
       "error": "Impossible de créer votre compte. Veuillez réessayer.",
       "teacherRole": "Enseignant",
       "teacherRoleSub": "Pour les enseignants et les formateurs en classe.",
@@ -232,7 +232,6 @@
       "parentRole": "Parent ou aidant",
       "parentRoleSub": "J’accompagne un apprenant",
       "password": "Mot de passe",
-      "passwordHelp": "Au moins 8 caractères avec un mélange de lettres, de chiffres et de symboles.",
       "signin": "Se connecter",
       "subtitle": "Rejoignez AIVO Learning et lancez dès aujourd’hui le parcours d’apprentissage de votre famille.",
       "title": "Créez votre compte",
@@ -263,7 +262,6 @@
       "password": "Nouveau mot de passe",
       "confirm": "Confirmer le nouveau mot de passe",
       "mismatch": "Ces mots de passe ne correspondent pas.",
-      "weak": "Choisissez au moins 8 caractères.",
       "submit": "Mettre à jour le mot de passe",
       "successTitle": "Mot de passe mis à jour",
       "successBody": "Votre mot de passe a été modifié. Connectez-vous avec votre nouveau mot de passe.",
@@ -272,6 +270,14 @@
       "noToken": "Cette page nécessite un lien de réinitialisation reçu par e-mail.",
       "error": "Impossible de mettre à jour votre mot de passe. Veuillez réessayer.",
       "back": "Retour à la connexion"
+    },
+    "passwordPolicy": {
+      "hint": "Au moins {min} caractères avec un mélange de lettres, de chiffres et de symboles.",
+      "tooShort": "Utilisez au moins {min} caractères.",
+      "tooWeak": "Ce mot de passe est trop facile à deviner. Allongez-le et évitez votre nom, votre e-mail ou les suites courantes.",
+      "breached": "Ce mot de passe est apparu dans une fuite de données connue. Veuillez en choisir un autre.",
+      "reused": "Vous avez utilisé ce mot de passe récemment. Choisissez-en un que vous n'avez pas déjà utilisé.",
+      "missingDiversity": "Incluez au moins trois des éléments suivants : minuscules, majuscules, chiffres et symboles."
     },
     "admin": {
       "badge": "Administrateur",
@@ -1280,13 +1286,21 @@
         "endEarlyTitle": "On termine pour aujourd'hui ?",
         "endEarlyBody": "Tu as bien travaillé. On peut garder ta place et s'arrêter ici — tout ce que tu as fait aujourd'hui est en sécurité.",
         "endEarlyFinish": "Terminer",
-        "endEarlyKeep": "Continuer"
+        "endEarlyKeep": "Continuer",
+        "switchAnnounce": "Même idée, une nouvelle façon d'essayer : {modality}",
+        "modalityVisual": "les images",
+        "modalityAuditory": "l'écoute",
+        "modalityKinesthetic": "la manipulation",
+        "modalityReading": "des mots plus simples",
+        "surfaceReady": "Ton {name} est prêt",
+        "surfaceBack": "Retour à mon étape",
+        "surfaceUnavailable": "Cet espace de travail n'est pas prêt pour le moment"
       },
       "states": {
         "loadingTitle": "{tutor} prépare ta leçon…",
         "loadingSub": "Préparation d’étapes juste pour toi",
         "missingBrainTitle": "J’apprends encore à te connaître !",
-        "missingBrainSub": "Demande à un adulte de finir ta configuration pour que je choisisse des leçons juste pour toi.",
+        "missingBrainSub": "Un adulte termine ta configuration d'apprentissage. Demande-lui de regarder son appli AIVO.",
         "missingBrainCta": "Prévenir mon adulte",
         "missingBrainCta2": "Retour à mes tuteurs",
         "baselineTitle": "D’abord, une aventure d’échauffement !",
@@ -2442,7 +2456,43 @@
       "fieldExplainer": "Aperçu",
       "notFoundTitle": "Session introuvable",
       "notFoundBody": "Elle a peut-être été supprimée, ou le lien n’est plus à jour.",
-      "errorTitle": "Impossible de charger cette session"
+      "errorTitle": "Impossible de charger cette session",
+      "timelineTitle": "Ce que {tutor} a fait, et pourquoi",
+      "timelineCount": "Décisions pendant cette session : {count}",
+      "timelineBecause": "Parce que : {why}",
+      "timelineError": "Impossible de charger les décisions du tuteur pour cette session.",
+      "timelineRetry": "Réessayer",
+      "actionAdvance": "A fait avancer la leçon",
+      "actionRemediate": "A réexpliqué la notion",
+      "actionSwitchModality": "A changé la façon de présenter la notion",
+      "actionInsertScaffold": "A ajouté une étape de soutien",
+      "actionOfferBreak": "A proposé une pause",
+      "actionEndEarly": "A terminé la session plus tôt",
+      "actionPresentSurface": "A affiché un outil d'entraînement",
+      "actionSay": "A dit quelque chose d'encourageant",
+      "actionFallback": "A utilisé une étape d'enseignement standard",
+      "actionRejected": "A vérifié une suggestion et utilisé l'étape standard à la place",
+      "actionSkipped": "A suivi l'étape standard de la leçon",
+      "unavailableTitle": "Une partie de l'aide intelligente n'était pas disponible",
+      "unavailableBody": "La leçon a continué avec les étapes d'enseignement standard de {tutor}, l'apprentissage n'a donc pas été interrompu. Certaines suggestions intelligentes n'étaient pas disponibles pendant une partie de cette session, car le service de suggestions était brièvement indisponible.",
+      "evidenceTitle": "Travaux enregistrés comme preuves par le tuteur",
+      "evidenceMax": "Jusqu'à 5 exemples sont enregistrés par session.",
+      "scaffoldsTitle": "Soutiens utilisés",
+      "scaffoldsNote": "Les comptes ne concernent que cette session.",
+      "scaffoldHint": "Indices",
+      "scaffoldSolveTogether": "Résolu ensemble",
+      "scaffoldReteach": "Réexpliqué autrement",
+      "independentTitle": "Seul·e ou avec soutien",
+      "independentSolo": "Seul·e",
+      "independentSupported": "Avec soutien",
+      "independentNote": "Le travail réalisé avec soutien progresse encore vers l'autonomie — il n'est pas compté comme maîtrisé.",
+      "provenanceTitle": "D'où vient cette leçon",
+      "provTemplate": "Modèle de leçon",
+      "provProfile": "Version du profil du tuteur",
+      "provTier": "Niveau de tutorat",
+      "tierFull": "Tutorat intelligent complet",
+      "tierCheckpoint": "Tutorat intelligent aux moments clés",
+      "tierDeterministic": "Étapes standard de la leçon"
     },
     "adaptationExplainability": {
       "title": "Comment les leçons sont adaptées",
@@ -3361,7 +3411,8 @@
       "explainerUnavailable": "L'aperçu n'était pas disponible",
       "explainerNote": "Les aperçus sont facultatifs et jamais notés",
       "explainerSkipNote": "Passer l'aperçu est un choix valable — certains élèves préfèrent se lancer directement",
-      "viewSession": "Revoir cette session"
+      "viewSession": "Revoir cette session",
+      "gentleNote": "Les résultats scolaires sont résumés dans cette vue — la régulation, la confiance et les soutiens sont affichés en entier."
     },
     "progress": {
       "title": "Progression",
@@ -3944,7 +3995,7 @@
       "privacy": {
         "title": "Sécurité et confidentialité",
         "iosCounts": "Sur iPhone et iPad, les apps que vous choisissez de protéger restent privées sur l'appareil — AIVO ne voit que des nombres comme « 6 apps, 2 catégories protégées », jamais des noms.",
-        "neverBlocked": "L'aide d'urgence, les pauses, la lecture à voix haute, la CAA et le balayage par contacteur ne sont jamais bloqués par Focus — et les activer ne nécessite jamais un adulte.",
+        "neverBlocked": "L'aide d'urgence, les pauses, la lecture à voix haute, la CAA (AAC) et le balayage par contacteur ne sont jamais bloqués par Focus — et les activer ne nécessite jamais un adulte.",
         "identityRelease": "Les sessions sont déverrouillées avec la connexion de l'adulte lui-même ou un code de récupération à usage unique — il n'existe pas de code maître partagé.",
         "honestTiers": "Chaque étiquette de protection reflète une capacité réelle et testée de l'appareil. « Appareil verrouillé » n'apparaît que lorsque l'appareil lui-même a vérifié le verrouillage.",
         "noContentChange": "Focus ne change jamais les tuteurs, les matières, les minutes d'apprentissage ni quoi que ce soit d'autre du plan d'apprentissage."
@@ -6268,7 +6319,7 @@
     },
     "focus": {
       "meta": {
-        "title": "AIVO Focus — L’apprentissage AIVO sans distractions",
+        "title": "AIVO Focus — AIVO Learning sans distractions",
         "description": "AIVO Focus est une option par apprenant qui garde les leçons, devoirs et quiz AIVO au premier plan sur les appareils de votre enfant. Une protection honnête selon l’appareil — fonctionne avec Free, Pro et Premium, et l’AIVO Pad l’inclut.",
         "keywords": "AIVO Focus, mode concentration, apprentissage sans distractions, option concentration, épinglage d’écran, Temps d’écran, AIVO Pad"
       },
@@ -9394,7 +9445,7 @@
           "iosShieldsRequired": "Exiger les boucliers Temps d'écran iOS",
           "minAppVersion": "Version minimale de l'app",
           "minAivoosVersion": "Version minimale d'AivoOS",
-          "a11yNote": "Les autorisations d'accessibilité sont uniquement additives : aucune modification de règle ne peut retirer les supports d'urgence, de pause, de CAA ou de balayage par contacteur."
+          "a11yNote": "Les autorisations d'accessibilité sont uniquement additives : aucune modification de règle ne peut retirer les supports d'urgence, de pause, de CAA (AAC) ou de balayage par contacteur."
         },
         "sessionType": {
           "tutor_lesson": "Leçon avec tuteur",
@@ -12585,12 +12636,12 @@
       "changePassword": {
         "settings": "Paramètres",
         "title": "Changer le mot de passe",
-        "sub": "Utilisez au moins 8 caractères. Vous resterez connecté sur cet appareil.",
+        "sub": "Utilisez au moins {min} caractères. Vous resterez connecté sur cet appareil.",
         "current": "Mot de passe actuel",
         "new": "Nouveau mot de passe",
         "confirm": "Confirmer le nouveau mot de passe",
         "strong": "✓ Assez robuste",
-        "minChars": "Au moins 8 caractères",
+        "minChars": "Au moins {min} caractères",
         "noMatch": "Les mots de passe ne correspondent pas",
         "updating": "Mise à jour…",
         "update": "Mettre à jour le mot de passe",
@@ -13004,11 +13055,11 @@
         "sendResetLink": "Envoyer le lien de réinitialisation",
         "resetError": "Ce lien de réinitialisation est invalide ou expiré. Demandez-en un nouveau et réessayez.",
         "resetTitle": "Choisissez un nouveau mot de passe",
-        "resetSub": "Au moins 8 caractères. Vous l'utiliserez pour vous connecter.",
+        "resetSub": "Au moins {min} caractères. Vous l'utiliserez pour vous connecter.",
         "cancel": "Annuler",
         "newPasswordLabel": "Nouveau mot de passe",
         "strongEnough": "Assez robuste",
-        "atLeast8Chars": "Au moins 8 caractères",
+        "atLeastMinChars": "Au moins {min} caractères",
         "confirmPasswordLabel": "Confirmer le mot de passe",
         "passwordsDontMatch": "Les mots de passe ne correspondent pas",
         "resetting": "Réinitialisation…",
@@ -13652,7 +13703,7 @@
         "noBadges": "Pas encore de badges — continue à apprendre pour gagner le premier !"
       },
       "welcomeAccept": {
-        "pwTooShort": "Choisissez un mot de passe d'au moins 8 caractères.",
+        "pwTooShort": "Choisissez un mot de passe d'au moins {min} caractères.",
         "pwMismatch": "Les deux mots de passe ne correspondent pas.",
         "roleParent": "parent / tuteur",
         "roleDistrictAdmin": "administrateur du district",
@@ -13672,7 +13723,7 @@
         "staffSub": "Vous rejoignez en tant que {role}. Choisissez un mot de passe pour finaliser la configuration de votre compte.",
         "signingInAs": "Connexion en tant que",
         "createPassword": "Créez un mot de passe",
-        "min8": "Au moins 8 caractères",
+        "minChars": "Au moins {min} caractères",
         "confirmPassword": "Confirmez le mot de passe",
         "reenter": "Ressaisissez le mot de passe",
         "settingUp": "Configuration…",

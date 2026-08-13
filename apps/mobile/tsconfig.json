@@ -21,6 +21,9 @@
       "@aivo/i18n-contract": [
         "../../packages/i18n-contract/src/index"
       ],
+      "@aivo/security/password-policy-shared": [
+        "../../packages/security/src/password-policy-shared"
+      ],
       "@aivo/scratch-pad": [
         "../../packages/scratch-pad/src/index"
       ],
@@ -64,7 +67,8 @@
     "App.tsx",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "../../packages/i18n-contract/src/index.ts"
+    "../../packages/i18n-contract/src/index.ts",
+    "../../packages/security/src/password-policy-shared.ts"
   ],
   "exclude": [
     "src/**/__tests__/**"

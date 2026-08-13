@@ -20,15 +20,23 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  actionRequiresStepUp,
+  adaptTutorOpsIncidents,
   adaptTutorOpsReadiness,
   adaptTutorTraceDetail,
   adaptTutorTraces,
   controlStateOf,
   deriveTutorOpsBanner,
+  stageActionBlockReason,
+  stepUpOperationKeyFor,
   typedPhraseFor,
   CONTROL_REASON_MIN_CHARS,
   READINESS_STATE_META,
+  SPEC5_STAGE_LEGEND,
+  STAGE_ACTION_ENABLEMENT,
   TUTOR_READINESS_STATES,
+  TUTOR_STAGE_ACTIONS,
+  type TutorOpsLifecycle,
 } from "@/lib/platform-api/tutor-ops-shared";
 
 /** Captured from agentOps.ts readiness handler (tutors.push({...})). */
@@ -62,12 +70,34 @@ const READINESS_WIRE = {
         updatedAt: "2026-08-12T08:00:00.000Z",
       },
       gate: { available: false, reasonCode: "tutor_paused", reason: "paused: quality regression in fractions unit" },
+      // Spec 5 blocks (persisted lifecycle, per-tool kills, live counts).
+      lifecycle: {
+        persisted: true,
+        stage: "canary",
+        rolloutPercent: 25,
+        recertRequired: true,
+        reason: "canary raised after clean week",
+        updatedBy: "99999999-9999-4999-8999-999999999999",
+        updatedAt: "2026-08-12T08:00:00.000Z",
+      },
+      tools: [
+        {
+          toolId: "read_math_work",
+          disabled: true,
+          reason: "recognizer misreading fractions",
+          updatedBy: "op-2",
+          updatedAt: "2026-08-12T09:00:00.000Z",
+        },
+      ],
+      activeSessions: { state: "ok", count: 3, basis: "open agent_lesson sessions … persisted store, all instances" },
+      openIncidents: { state: "ok", count: 2 },
       metrics: {
         turns: 10,
         accepted: 7,
         fallbackRate: 0.2,
         invalidActionRate: 0.1,
         avgLatencyMs: 104,
+        p95LatencyMs: 118,
         servingModes: { deterministic_fallback: 6, aivo_self_hosted: 4 },
       },
     },
@@ -170,7 +200,19 @@ describe("adaptTutorOpsReadiness", () => {
     expect(nova.gate.reasonCode).toBe("tutor_paused");
     expect(nova.metrics.turns).toBe(10);
     expect(nova.metrics.noTraffic).toBe(false);
+    expect(nova.metrics.p95LatencyMs).toBe(118);
     expect(nova.metrics.servingModes).toEqual({ deterministic_fallback: 6, aivo_self_hosted: 4 });
+    // Spec 5 blocks survive adaptation as REAL values.
+    expect(nova.lifecycle).toMatchObject({
+      persisted: true,
+      stage: "canary",
+      rolloutPercent: 25,
+      recertRequired: true,
+    });
+    expect(nova.tools).toHaveLength(1);
+    expect(nova.tools[0]).toMatchObject({ toolId: "read_math_work", disabled: true });
+    expect(nova.activeSessions).toMatchObject({ state: "ok", count: 3 });
+    expect(nova.openIncidents).toEqual({ state: "ok", count: 2 });
 
     const sage = matrix.tutors[1];
     // A tutor with no control row reports both switches honestly off…
@@ -178,6 +220,14 @@ describe("adaptTutorOpsReadiness", () => {
     // …and zero traffic stays an EXPLICIT backend note, never an inference.
     expect(sage.metrics.noTraffic).toBe(true);
     expect(sage.metrics.turns).toBe(0);
+    // Older-backend honesty: absent Spec-5 blocks adapt to "no persisted
+    // row" (registry values echoed) and honest unavailability — never zeros.
+    expect(sage.lifecycle).toMatchObject({ persisted: false, stage: "trained", rolloutPercent: 0, recertRequired: false });
+    expect(sage.tools).toEqual([]);
+    expect(sage.activeSessions).toEqual({ state: "unavailable" });
+    expect(sage.openIncidents).toEqual({ state: "unavailable" });
+    // Absent p95 = not computed, an honest null — never 0.
+    expect(sage.metrics.p95LatencyMs).toBeNull();
   });
 
   it("throws on an unrecognized wire document so the source reads unavailable", () => {
@@ -255,9 +305,10 @@ describe("derived view helpers", () => {
     expect(controlStateOf({ ...base, paused: true, killSwitch: true }).key).toBe("paused_killed");
   });
 
-  it("arms the two worst actions with the design's typed phrases", () => {
+  it("arms the worst actions with the design's typed phrases", () => {
     expect(typedPhraseFor("kill", "Nova")).toBe("DISABLE NOVA");
     expect(typedPhraseFor("restore", "Nova")).toBe("RESTORE NOVA");
+    expect(typedPhraseFor("rollback_profile", "Nova")).toBe("ROLLBACK NOVA");
     expect(typedPhraseFor("pause", "Nova")).toBeNull();
     expect(typedPhraseFor("resume", "Nova")).toBeNull();
     expect(CONTROL_REASON_MIN_CHARS).toBe(8);
@@ -268,6 +319,107 @@ describe("derived view helpers", () => {
     for (const state of TUTOR_READINESS_STATES) {
       expect(READINESS_STATE_META[state].word.length, state).toBeGreaterThan(0);
       expect(READINESS_STATE_META[state].blurb.length, state).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("Spec 5 — incidents adapter", () => {
+  const INCIDENTS_WIRE = {
+    tutorKey: "nova",
+    count: 2,
+    incidents: [
+      {
+        id: "inc-1",
+        title: "Fractions regressions in canary",
+        status: "open",
+        openedBy: "op-1",
+        openedAt: "2026-08-12T08:00:00.000Z",
+        resolvedBy: null,
+        resolvedAt: null,
+        reason: "3 traces show wrong scaffolds",
+        traceIds: ["trace-1", "trace-2"],
+      },
+      {
+        id: "inc-0",
+        title: "Earlier incident",
+        status: "resolved",
+        openedBy: "op-1",
+        openedAt: "2026-08-10T08:00:00.000Z",
+        resolvedBy: "op-2",
+        resolvedAt: "2026-08-10T10:00:00.000Z",
+        reason: "resolved earlier",
+        traceIds: [],
+      },
+    ],
+  };
+
+  it("adapts real incident rows and keeps honest nulls", () => {
+    const rows = adaptTutorOpsIncidents(INCIDENTS_WIRE);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ id: "inc-1", status: "open", resolvedBy: null, resolvedAt: null });
+    expect(rows[0].traceIds).toEqual(["trace-1", "trace-2"]);
+    expect(rows[1]).toMatchObject({ status: "resolved", resolvedBy: "op-2" });
+  });
+
+  it("throws on unrecognized wire shapes (source resolves unavailable)", () => {
+    expect(() => adaptTutorOpsIncidents(null)).toThrow();
+    expect(() => adaptTutorOpsIncidents({})).toThrow();
+    expect(() => adaptTutorOpsIncidents({ incidents: [{ nonsense: true }] })).toThrow();
+  });
+});
+
+describe("Spec 5 — enablement map + step-up markers (display mirror of the server's enforcing copy)", () => {
+  const lc = (over: Partial<TutorOpsLifecycle>): TutorOpsLifecycle => ({
+    persisted: true,
+    stage: "canary",
+    rolloutPercent: 5,
+    recertRequired: false,
+    reason: "",
+    updatedBy: null,
+    updatedAt: null,
+    ...over,
+  });
+
+  it("names the blocking rule for a stage outside the action's from-list", () => {
+    expect(stageActionBlockReason("start_canary", lc({ stage: "trained" }))).toMatch(/allowed from shadow/);
+    expect(stageActionBlockReason("start_canary", lc({ stage: "shadow" }))).toBeNull();
+    expect(stageActionBlockReason("raise_traffic", lc({ stage: "canary" }))).toBeNull();
+    expect(stageActionBlockReason("raise_traffic", lc({ stage: "shadow" }))).toMatch(/current stage is shadow/);
+    expect(stageActionBlockReason("rollback_profile", lc({ stage: "production" }))).toBeNull();
+    expect(stageActionBlockReason("rollback_profile", lc({ stage: "trained" }))).toMatch(/allowed from/);
+  });
+
+  it("names the recert hold as the blocker for advances only", () => {
+    const held = lc({ stage: "canary", recertRequired: true });
+    expect(stageActionBlockReason("raise_traffic", held)).toMatch(/recertification hold/);
+    expect(stageActionBlockReason("lower_traffic", held)).toBeNull();
+    expect(stageActionBlockReason("rollback_profile", held)).toBeNull();
+  });
+
+  it("pins the Spec-5 enablement map in contract vocabulary", () => {
+    expect(STAGE_ACTION_ENABLEMENT.enable_shadow.from).toEqual(["trained", "evaluated"]);
+    expect(STAGE_ACTION_ENABLEMENT.start_canary.from).toEqual(["shadow"]);
+    expect(STAGE_ACTION_ENABLEMENT.raise_traffic.from).toEqual(["canary", "production"]);
+    expect(STAGE_ACTION_ENABLEMENT.lower_traffic.from).toEqual(["canary", "production", "degraded"]);
+    expect(STAGE_ACTION_ENABLEMENT.rollback_profile.from).toEqual(["shadow", "canary", "production", "degraded"]);
+    // Every Spec-5 display name maps to persisted CONTRACT vocabulary.
+    expect(SPEC5_STAGE_LEGEND).toHaveLength(11);
+    for (const entry of SPEC5_STAGE_LEGEND) {
+      expect(entry.contract.length, entry.spec).toBeGreaterThan(0);
+    }
+  });
+
+  it("marks exactly the kill-class + stage/tool mutations as step-up guarded", () => {
+    expect(stepUpOperationKeyFor("kill")).toBe("tutor_agent.kill");
+    expect(stepUpOperationKeyFor("restore")).toBe("tutor_agent.kill");
+    expect(stepUpOperationKeyFor("disable_tool")).toBe("tutor_agent.tool.kill");
+    expect(stepUpOperationKeyFor("enable_tool")).toBe("tutor_agent.tool.kill");
+    for (const action of TUTOR_STAGE_ACTIONS) {
+      expect(stepUpOperationKeyFor(action)).toBe("tutor_agent.stage.write");
+    }
+    for (const action of ["pause", "resume", "mark_incident", "resolve_incident", "require_recert", "clear_recert"] as const) {
+      expect(stepUpOperationKeyFor(action)).toBeNull();
+      expect(actionRequiresStepUp(action)).toBe(false);
     }
   });
 });

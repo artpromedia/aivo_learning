@@ -48,12 +48,29 @@ export function ringStyle(color: string): React.CSSProperties {
   return { "--tw-ring-color": color } as React.CSSProperties;
 }
 
-/** simplifiedCopy accommodation: `simplePrompt` replaces `prompt` when present. */
+/**
+ * simplifiedCopy accommodation: `simplePrompt` replaces `prompt` when present.
+ * An applied reading re-presentation (agent switch_modality — design: AIVO
+ * Learner Shell spec §2) sets `step.presentation.simplifiedText` and renders
+ * the SAME authored simplePrompt through this same rule; the original prompt
+ * stays reachable through the untouched "another way" / read-aloud
+ * affordances.
+ */
 export function stepPromptText(step: Step, renderProfile: RenderProfile | null): string {
-  return renderProfile?.simplifiedCopy && step.simplePrompt ? step.simplePrompt : step.prompt;
+  const simplified = renderProfile?.simplifiedCopy || step.presentation?.simplifiedText;
+  return simplified && step.simplePrompt ? step.simplePrompt : step.prompt;
 }
 
 /** TTS script for a step (may differ from the visible prompt). */
 export function stepReadAloudText(step: Step, renderProfile: RenderProfile | null): string {
   return step.readAloud ?? stepPromptText(step, renderProfile);
+}
+
+/**
+ * visualsFirst ordering: pictures lead before the prompt — from the
+ * accommodation flag OR an applied visual re-presentation
+ * (`step.presentation.visualsFirst`, agent switch_modality, spec §2).
+ */
+export function stepVisualsFirst(step: Step, renderProfile: RenderProfile | null): boolean {
+  return !!renderProfile?.visualsFirst || !!step.presentation?.visualsFirst;
 }

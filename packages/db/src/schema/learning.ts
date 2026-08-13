@@ -11,6 +11,8 @@ import {
   pgEnum,
   boolean,
   numeric,
+  primaryKey,
+  index,
 } from "drizzle-orm/pg-core";
 import { learners } from "./learners.js";
 import { tenants } from "./tenants.js";
@@ -272,6 +274,68 @@ export const tutorAgentControls = pgTable("tutor_agent_controls", {
   updatedBy: varchar("updated_by", { length: 128 }).default("").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/**
+ * Spec 5 (Tutor Agent Operations console): the persisted per-tutor
+ * lifecycle store the runtime actually consumes (migration 0217). `stage`
+ * uses the CONTRACT vocabulary (TUTOR_AGENT_READINESS_STATES) — never a
+ * renamed copy; the console legend maps Spec-5 display names onto it.
+ * `rolloutPercent` gates agent-session admission deterministically
+ * (stable learner hash mod 100 < percent). `recertRequired` blocks
+ * stage-advance actions server-side until cleared with a second approver.
+ * Absent row = the profile registry's compile-time state governs.
+ */
+export const tutorAgentLifecycle = pgTable("tutor_agent_lifecycle", {
+  tutorKey: varchar("tutor_key", { length: 32 }).primaryKey(),
+  stage: varchar("stage", { length: 32 }).default("trained").notNull(),
+  rolloutPercent: integer("rollout_percent").default(0).notNull(),
+  recertRequired: boolean("recert_required").default(false).notNull(),
+  reason: text("reason").default("").notNull(),
+  updatedBy: varchar("updated_by", { length: 128 }).default("").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * Spec 5: per-(tutor, domain tool) operator kill switch (migration 0217).
+ * A disabled tool is skipped by the orchestrator's tool dispatch exactly
+ * as if it had errored — the honest alternate path serves; no fabricated
+ * tool result ever exists.
+ */
+export const tutorAgentToolControls = pgTable(
+  "tutor_agent_tool_controls",
+  {
+    tutorKey: varchar("tutor_key", { length: 32 }).notNull(),
+    toolId: varchar("tool_id", { length: 64 }).notNull(),
+    disabled: boolean("disabled").default(false).notNull(),
+    reason: text("reason").default("").notNull(),
+    updatedBy: varchar("updated_by", { length: 128 }).default("").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ name: "tutor_agent_tool_controls_pk", columns: [t.tutorKey, t.toolId] })],
+);
+
+/**
+ * Spec 5: operator incident records per tutor (migration 0217). Open or
+ * resolved, with reasons and optionally pinned decision-trace ids.
+ * Incidents never gate serving by themselves — they are the record read
+ * next to the switches that do.
+ */
+export const tutorAgentIncidents = pgTable(
+  "tutor_agent_incidents",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tutorKey: varchar("tutor_key", { length: 32 }).notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    status: varchar("status", { length: 16 }).default("open").notNull(),
+    openedBy: varchar("opened_by", { length: 128 }).default("").notNull(),
+    openedAt: timestamp("opened_at", { withTimezone: true }).defaultNow().notNull(),
+    resolvedBy: varchar("resolved_by", { length: 128 }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    reason: text("reason").default("").notNull(),
+    traceIds: jsonb("trace_ids").default([]).notNull(),
+  },
+  (t) => [index("tutor_agent_incidents_tutor_status_idx").on(t.tutorKey, t.status)],
+);
 
 /**
  * All-Tutors program: the tutor-agent outcome loop (TutorAgentOutcome

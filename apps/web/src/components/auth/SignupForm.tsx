@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { User, Mail, Users, GraduationCap, School, Building2, BadgeCheck, type LucideIcon } from "lucide-react";
 import { PLAN_CATALOG } from "@aivo/billing-entitlements";
+import { minLengthFor, precheckPassword } from "@aivo/security/password-policy-shared";
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
 import { rememberSignupPlan, type SignupPlanId } from "@/lib/api/signupPlan";
+import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { PasswordInput } from "./PasswordInput";
 import { RoleSelect } from "./RoleSelect";
 
@@ -28,6 +30,7 @@ function planMonthlyPrice(plan: SignupPlanId): string {
 
 export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: SignupPlanId }) {
   const t = useTranslations("auth.signup");
+  const tPolicy = useTranslations("auth.passwordPolicy");
   const router = useRouter();
   const [role, setRole] = React.useState<SignupRole>("PARENT");
   const [name, setName] = React.useState("");
@@ -45,10 +48,21 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
     if (plan) rememberSignupPlan(plan);
   }, [plan]);
 
+  // The signup hint and pre-submit check run the SAME policy the server
+  // enforces (identity-svc evaluatePassword), so a password that passes here
+  // is only ever rejected server-side for the checks a client can't run
+  // (breach / reuse) — never for length or strength the hint understated.
+  const minLen = minLengthFor(role);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || password.length < 8) {
+    if (!name.trim() || !email.trim() || !password) {
       setErr(t("incomplete"));
+      return;
+    }
+    const pre = precheckPassword(password, { role, email: email.trim(), name: name.trim() });
+    if (!pre.ok) {
+      setErr(passwordPolicyMessage(tPolicy, pre.reasons, minLen) ?? t("error"));
       return;
     }
     setBusy(true);
@@ -61,11 +75,12 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
       });
       const body = (await res.json().catch(() => null)) as
         | { status: "success"; data?: { userId?: string } }
-        | { status: "error"; error?: { message?: string } }
+        | { status: "error"; error?: { message?: string; details?: string[]; minLength?: number } }
         | null;
       if (!res.ok || !body || body.status !== "success") {
-        const msg = body && body.status === "error" ? body.error?.message : null;
-        setErr(msg ?? t("error"));
+        const errBody = body && body.status === "error" ? body.error : null;
+        const reasonText = passwordPolicyMessage(tPolicy, errBody?.details, errBody?.minLength ?? minLen);
+        setErr(reasonText ?? errBody?.message ?? t("error"));
         return;
       }
       // Carry the plan through the post-signup redirect chain: verify-email →
@@ -132,7 +147,7 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
 
         <Label htmlFor="su-password">{t("password")}</Label>
         <PasswordInput id="su-password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-        <p className="mb-4 mt-1.5 text-[13px] text-muted-faint">{t("passwordHelp")}</p>
+        <p className="mb-4 mt-1.5 text-[13px] text-muted-faint">{tPolicy("hint", { min: minLen })}</p>
 
         <RoleSelect
           label={t("iam")}

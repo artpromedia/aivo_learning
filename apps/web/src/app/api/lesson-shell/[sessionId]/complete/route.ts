@@ -65,6 +65,11 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
       renderProfile: shellData.renderProfile,
       now,
       completed: true,
+      // Spec 4 provenance: the exact template this session was composed from.
+      // Agent-only fields (agentActionCount / servedTier / profileVersion) are
+      // NOT derivable in the web-local topology (the agent surface lives in
+      // tutor-svc) — they stay absent and the adult UI renders nothing.
+      templateId: shellData.templateId,
     });
     // Honest lesson-source provenance for adult surfaces (ADR 0014 Decision
     // 6): the web-local engine composes ONLY human-authored templates from

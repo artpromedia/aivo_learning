@@ -138,6 +138,24 @@ export const stepSchema = z.object({
   difficultyTier: z.enum(["support", "core", "challenge"]).optional(),
   /** TTS script when it should differ from the prompt. */
   readAloud: z.string().optional(),
+  /**
+   * Presentation morph applied by the agent's accepted `switch_modality`
+   * action (GAP TAP-12; the pure writer is `applySwitchModality` in
+   * agent-structural.ts). NEVER authored in templates and never persisted
+   * server-side — a client-side re-presentation of the SAME step: choices,
+   * answers, scoring, hints and identity are untouched by construction.
+   */
+  presentation: z
+    .object({
+      modality: z.enum(["visual", "auditory", "kinesthetic", "reading"]),
+      /** Visual emphasis: the step's authored visual leads before the prompt. */
+      visualsFirst: z.boolean().optional(),
+      /** Auditory emphasis: the prompt/readAloud script is spoken on presentation. */
+      autoReadAloud: z.boolean().optional(),
+      /** Reading emphasis: the authored simplePrompt wording renders. */
+      simplifiedText: z.boolean().optional(),
+    })
+    .optional(),
   feedbackRight: z.string().optional(),
   /** Mastery points granted on success (full credit; ladder scales it down). */
   masteryDelta: z.number().min(0).max(25).optional(),
@@ -549,8 +567,34 @@ export const sessionSummarySchema = z.object({
   explainerOffered: z.boolean().optional(),
   explainerOutcome: z.enum(["watched", "partial", "skipped", "fallback", "unavailable"]).optional(),
   explainerSupports: z.array(z.string()).optional(),
+  // ---- Adult session-review extensions (specs/05 §1, Spec 4 panels b/c/f).
+  // ALL optional and additive: each field is persisted only where the serving
+  // topology can genuinely derive it — an absent field renders nothing, never
+  // a fabricated zero or placeholder.
+  /** Count of tutor-agent decision traces for this session (panel a). */
+  agentActionCount: z.number().int().min(0).optional(),
+  /** Per-session scaffold usage counts from real session state — stable keys
+   *  (e.g. "hint", "solve_together", "retaught_another_way"), never prose. */
+  scaffoldsUsed: z.array(z.object({ name: z.string(), count: z.number().int().min(0) })).optional(),
+  /** Independent-vs-supported split over graded work. Supported work never
+   *  credits mastery — it is "growing" vocabulary on adult surfaces. */
+  independent: z.object({ solo: z.number().int().min(0), supported: z.number().int().min(0) }).optional(),
+  /** Most-degraded agent serving tier this session actually ran at
+   *  (full | checkpoint | deterministic) — never a provider/model name. */
+  servedTier: z.enum(["full", "checkpoint", "deterministic"]).optional(),
+  /** Lesson source template id (provenance panel). */
+  templateId: z.string().optional(),
+  /** TutorAgentProfile version that served the session (provenance panel). */
+  profileVersion: z.string().optional(),
 });
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
+
+/**
+ * RBAC audiences for the ONE SessionSummary payload (Spec 4): trimming is
+ * SERVER-SIDE in both summary read routes — never hidden client-side.
+ */
+export const SUMMARY_AUDIENCES = ["family", "teacher", "therapist", "district"] as const;
+export type SummaryAudience = (typeof SUMMARY_AUDIENCES)[number];
 
 // ---------------------------------------------------------------------------
 // Selection

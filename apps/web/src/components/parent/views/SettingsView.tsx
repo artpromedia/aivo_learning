@@ -20,8 +20,10 @@ import {
   Check,
   type LucideIcon,
 } from "lucide-react";
+import { PASSWORD_MIN_LENGTH, precheckPassword } from "@aivo/security/password-policy-shared";
 import type { User, BillingState, BillingPlan } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
+import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/time";
@@ -1203,6 +1205,7 @@ function TeamTab({ learnerId, name }: { learnerId: string; name: string }) {
 function SecurityTab() {
   const t = useTranslations("parent.settings.security");
   const tc = useTranslations("common");
+  const tPolicy = useTranslations("auth.passwordPolicy");
   const { toast } = useToast();
 
   const sessionsResult = useResult(() => api.listAccountSessions(), []);
@@ -1238,7 +1241,10 @@ function SecurityTab() {
   const openPw = () => { setPw({ current: "", next: "", confirm: "" }); setPwError(""); setPwOpen(true); };
   const submitPw = async () => {
     if (!pw.current || !pw.next) { setPwError(tc("validation.required")); return; }
-    if (pw.next.length < 8) { setPwError("Password must be at least 8 characters."); return; }
+    // Mirrors the server's password policy (identity-svc evaluatePassword) so
+    // rejections are explained up front instead of failing with a vague toast.
+    const pre = precheckPassword(pw.next, {});
+    if (!pre.ok) { setPwError(passwordPolicyMessage(tPolicy, pre.reasons, PASSWORD_MIN_LENGTH) ?? tc("states.errorToast")); return; }
     if (pw.next !== pw.confirm) { setPwError("Passwords don’t match."); return; }
     setPwError("");
     setPwSaving(true);
@@ -1248,7 +1254,12 @@ function SecurityTab() {
       setPwOpen(false);
       toast(tc("states.savedToast"), { tone: "success" });
     } else {
-      toast(tc("states.errorToast"), { tone: "error" });
+      // identity-svc explains policy rejections (breach/reuse/strength) via
+      // reasons[]; surface those in the modal rather than a generic toast.
+      const details = r.error?.details as { reasons?: string[]; minLength?: number } | undefined;
+      const reasonText = passwordPolicyMessage(tPolicy, details?.reasons, details?.minLength ?? PASSWORD_MIN_LENGTH);
+      if (reasonText) setPwError(reasonText);
+      else toast(tc("states.errorToast"), { tone: "error" });
     }
   };
 
@@ -1383,6 +1394,7 @@ function SecurityTab() {
           <div>
             <Label htmlFor="pw-next">New password</Label>
             <Input id="pw-next" type="password" value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} />
+            <p className="mt-1.5 text-[12.5px] text-muted-faint">{tPolicy("hint", { min: PASSWORD_MIN_LENGTH })}</p>
           </div>
           <div>
             <Label htmlFor="pw-confirm">Confirm new password</Label>

@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AlertCircle, Check, ArrowLeft } from "lucide-react";
+import { PASSWORD_MIN_LENGTH, precheckPassword } from "@aivo/security/password-policy-shared";
 import { Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
+import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { PasswordInput } from "./PasswordInput";
 
 export function ResetPasswordView({ token }: { token: string | null }) {
   const t = useTranslations("auth.reset");
+  const tPolicy = useTranslations("auth.passwordPolicy");
   const router = useRouter();
   const [pw, setPw] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
@@ -38,7 +41,12 @@ export function ResetPasswordView({ token }: { token: string | null }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pw.length < 8) { setErr(t("weak")); return; }
+    // Same policy the server enforces (minus the server-only breach/history
+    // checks), so rejections here are specific and immediate. The token flow
+    // doesn't know the user's role client-side; internal roles' longer
+    // minimum comes back in the response's `minLength` and is rendered below.
+    const pre = precheckPassword(pw, {});
+    if (!pre.ok) { setErr(passwordPolicyMessage(tPolicy, pre.reasons, PASSWORD_MIN_LENGTH) ?? t("invalid")); return; }
     if (pw !== confirm) { setErr(t("mismatch")); return; }
     setBusy(true);
     setErr(null);
@@ -48,9 +56,12 @@ export function ResetPasswordView({ token }: { token: string | null }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ token, newPassword: pw }),
       });
-      const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      const body = (await res.json().catch(() => null)) as
+        | { ok?: boolean; error?: string; reasons?: string[]; minLength?: number }
+        | null;
       if (!res.ok || !body || body.error) {
-        setErr(body?.error ?? t("invalid"));
+        const reasonText = passwordPolicyMessage(tPolicy, body?.reasons, body?.minLength ?? PASSWORD_MIN_LENGTH);
+        setErr(reasonText ?? body?.error ?? t("invalid"));
         return;
       }
       setDone(true);
@@ -93,6 +104,7 @@ export function ResetPasswordView({ token }: { token: string | null }) {
       <form onSubmit={submit}>
         <Label htmlFor="rp-pw">{t("password")}</Label>
         <PasswordInput id="rp-pw" name="newPassword" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
+        <p className="mt-1.5 text-[13px] text-muted-faint">{tPolicy("hint", { min: PASSWORD_MIN_LENGTH })}</p>
         <div className="h-3" />
         <Label htmlFor="rp-confirm">{t("confirm")}</Label>
         <PasswordInput id="rp-confirm" name="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />

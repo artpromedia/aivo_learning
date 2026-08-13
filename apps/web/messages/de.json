@@ -213,7 +213,7 @@
       "title": "Passwort vergessen?"
     },
     "signup": {
-      "incomplete": "Bitte geben Sie Ihren Namen, Ihre E-Mail und ein Passwort (mindestens 8 Zeichen) ein.",
+      "incomplete": "Bitte geben Sie Ihren Namen, Ihre E-Mail und ein Passwort ein.",
       "error": "Wir konnten Ihr Konto nicht erstellen. Bitte erneut versuchen.",
       "teacherRole": "Lehrkraft",
       "teacherRoleSub": "Für Lehrkräfte und Dozierende im Klassenzimmer.",
@@ -232,7 +232,6 @@
       "parentRole": "Elternteil oder Betreuungsperson",
       "parentRoleSub": "Ich werde eine/n Lernende/n unterstützen",
       "password": "Passwort",
-      "passwordHelp": "Mindestens 8 Zeichen mit einer Mischung aus Buchstaben, Zahlen und Symbolen.",
       "signin": "Anmelden",
       "subtitle": "Werden Sie Teil von AIVO Learning und starten Sie noch heute die Lernreise Ihrer Familie.",
       "title": "Erstellen Sie Ihr Konto",
@@ -263,7 +262,6 @@
       "password": "Neues Passwort",
       "confirm": "Neues Passwort bestätigen",
       "mismatch": "Diese Passwörter stimmen nicht überein.",
-      "weak": "Wählen Sie mindestens 8 Zeichen.",
       "submit": "Passwort aktualisieren",
       "successTitle": "Passwort aktualisiert",
       "successBody": "Ihr Passwort wurde geändert. Melden Sie sich mit Ihrem neuen Passwort an.",
@@ -272,6 +270,14 @@
       "noToken": "Diese Seite benötigt einen Link zum Zurücksetzen aus Ihrer E-Mail.",
       "error": "Wir konnten Ihr Passwort nicht aktualisieren. Bitte erneut versuchen.",
       "back": "Zurück zur Anmeldung"
+    },
+    "passwordPolicy": {
+      "hint": "Mindestens {min} Zeichen mit einer Mischung aus Buchstaben, Zahlen und Symbolen.",
+      "tooShort": "Verwenden Sie mindestens {min} Zeichen.",
+      "tooWeak": "Dieses Passwort ist zu leicht zu erraten. Machen Sie es länger und vermeiden Sie Ihren Namen, Ihre E-Mail oder gängige Muster.",
+      "breached": "Dieses Passwort ist in einem bekannten Datenleck aufgetaucht. Bitte wählen Sie ein anderes.",
+      "reused": "Sie haben dieses Passwort kürzlich verwendet. Wählen Sie eines, das Sie noch nicht verwendet haben.",
+      "missingDiversity": "Verwenden Sie mindestens drei von: Kleinbuchstaben, Großbuchstaben, Zahlen und Symbolen."
     },
     "admin": {
       "badge": "Administrator",
@@ -1280,13 +1286,21 @@
         "endEarlyTitle": "Für heute Schluss machen?",
         "endEarlyBody": "Du hast toll gearbeitet. Wir können deinen Platz speichern und hier aufhören — alles, was du heute geschafft hast, ist sicher.",
         "endEarlyFinish": "Abschließen",
-        "endEarlyKeep": "Weitermachen"
+        "endEarlyKeep": "Weitermachen",
+        "switchAnnounce": "Gleiche Idee, neuer Weg zum Ausprobieren: {modality}",
+        "modalityVisual": "Bilder",
+        "modalityAuditory": "Zuhören",
+        "modalityKinesthetic": "Anfassen und Ausprobieren",
+        "modalityReading": "einfachere Wörter",
+        "surfaceReady": "{name} ist bereit",
+        "surfaceBack": "Zurück zu meinem Schritt",
+        "surfaceUnavailable": "Dieser Arbeitsbereich ist gerade nicht bereit"
       },
       "states": {
         "loadingTitle": "{tutor} bereitet deine Lektion vor…",
         "loadingSub": "Wir stellen genau richtige Schritte für dich zusammen",
         "missingBrainTitle": "Ich lerne dich noch kennen!",
-        "missingBrainSub": "Bitte einen Erwachsenen, deine Einrichtung fertig zu machen, damit ich genau richtige Lektionen auswählen kann.",
+        "missingBrainSub": "Ein Erwachsener schließt gerade deine Lern-Einrichtung ab. Bitte ihn, in seiner AIVO-App nachzusehen.",
         "missingBrainCta": "Meinem Erwachsenen Bescheid geben",
         "missingBrainCta2": "Zurück zu meinen Tutoren",
         "baselineTitle": "Zuerst ein Aufwärm-Abenteuer!",
@@ -2442,7 +2456,43 @@
       "fieldExplainer": "Vorschau",
       "notFoundTitle": "Diese Sitzung wurde nicht gefunden",
       "notFoundBody": "Sie wurde möglicherweise entfernt, oder der Link ist veraltet.",
-      "errorTitle": "Diese Sitzung konnte nicht geladen werden"
+      "errorTitle": "Diese Sitzung konnte nicht geladen werden",
+      "timelineTitle": "Was {tutor} getan hat – und warum",
+      "timelineCount": "Entscheidungen in dieser Sitzung: {count}",
+      "timelineBecause": "Grund: {why}",
+      "timelineError": "Die Entscheidungen des Tutors für diese Sitzung konnten nicht geladen werden.",
+      "timelineRetry": "Erneut versuchen",
+      "actionAdvance": "Hat die Lektion fortgeführt",
+      "actionRemediate": "Hat die Idee noch einmal erklärt",
+      "actionSwitchModality": "Hat die Darstellung der Idee geändert",
+      "actionInsertScaffold": "Hat einen Unterstützungsschritt eingefügt",
+      "actionOfferBreak": "Hat eine Pause angeboten",
+      "actionEndEarly": "Hat die Sitzung vorzeitig beendet",
+      "actionPresentSurface": "Hat ein Übungswerkzeug geöffnet",
+      "actionSay": "Hat etwas Ermutigendes gesagt",
+      "actionFallback": "Hat einen Standard-Lehrschritt verwendet",
+      "actionRejected": "Hat einen Vorschlag geprüft und stattdessen den Standardschritt verwendet",
+      "actionSkipped": "Ist dem Standard-Lektionsschritt gefolgt",
+      "unavailableTitle": "Ein Teil der smarten Hilfe war nicht verfügbar",
+      "unavailableBody": "Die Lektion lief mit den Standard-Lehrschritten von {tutor} weiter, das Lernen wurde also nicht unterbrochen. Einige smarte Vorschläge waren während eines Teils dieser Sitzung nicht verfügbar, weil der Vorschlagsdienst kurzzeitig nicht erreichbar war.",
+      "evidenceTitle": "Vom Tutor als Beleg gespeicherte Arbeit",
+      "evidenceMax": "Pro Sitzung werden bis zu 5 Beispiele gespeichert.",
+      "scaffoldsTitle": "Genutzte Unterstützungen",
+      "scaffoldsNote": "Die Zählungen beziehen sich nur auf diese Sitzung.",
+      "scaffoldHint": "Hinweise",
+      "scaffoldSolveTogether": "Gemeinsam gelöst",
+      "scaffoldReteach": "Anders noch einmal erklärt",
+      "independentTitle": "Allein vs. mit Unterstützung",
+      "independentSolo": "Allein",
+      "independentSupported": "Mit Unterstützung",
+      "independentNote": "Arbeit mit Unterstützung wächst noch in Richtung Selbstständigkeit – sie zählt nicht als gemeistert.",
+      "provenanceTitle": "Woher diese Lektion stammt",
+      "provTemplate": "Lektionsvorlage",
+      "provProfile": "Tutor-Profilversion",
+      "provTier": "Tutoring-Stufe",
+      "tierFull": "Volles smartes Tutoring",
+      "tierCheckpoint": "Smartes Tutoring an Schlüsselmomenten",
+      "tierDeterministic": "Standard-Lektionsschritte"
     },
     "adaptationExplainability": {
       "title": "So werden die Lektionen angepasst",
@@ -3361,7 +3411,8 @@
       "explainerUnavailable": "Die Vorschau war nicht verfügbar",
       "explainerNote": "Vorschauen sind freiwillig und werden nie bewertet",
       "explainerSkipNote": "Überspringen ist völlig in Ordnung — manche Lernende starten lieber direkt",
-      "viewSession": "Diese Sitzung ansehen"
+      "viewSession": "Diese Sitzung ansehen",
+      "gentleNote": "Schulische Werte werden in dieser Ansicht zusammengefasst – Regulation, Zuversicht und Unterstützungen werden vollständig angezeigt."
     },
     "progress": {
       "title": "Fortschritt",
@@ -3944,7 +3995,7 @@
       "privacy": {
         "title": "Sicherheit & Datenschutz",
         "iosCounts": "Auf iPhone und iPad bleiben die von Ihnen abgeschirmten Apps privat auf dem Gerät — AIVO sieht nur Zahlen wie „6 Apps, 2 Kategorien abgeschirmt“, nie Namen.",
-        "neverBlocked": "Notfallhilfe, Pausen, Vorlesen, UK und Schaltersteuerung werden von Focus nie blockiert — und ihre Nutzung braucht nie einen Erwachsenen.",
+        "neverBlocked": "Notfallhilfe, Pausen, Vorlesen, UK (AAC) und Schaltersteuerung werden von Focus nie blockiert — und ihre Nutzung braucht nie einen Erwachsenen.",
         "identityRelease": "Sitzungen werden mit der eigenen Anmeldung eines Erwachsenen oder einem Einmal-Wiederherstellungscode freigegeben — es gibt keinen geteilten Master-Code.",
         "honestTiers": "Jedes Schutz-Label spiegelt eine echte, getestete Gerätefähigkeit wider. „Gerät gesperrt“ erscheint nur, wenn das Gerät selbst die Sperre verifiziert hat.",
         "noContentChange": "Focus ändert nie Tutoren, Fächer, Lernminuten oder irgendetwas anderes am Lernplan."
@@ -6268,7 +6319,7 @@
     },
     "focus": {
       "meta": {
-        "title": "AIVO Focus — AIVO-Lernen ohne Ablenkung",
+        "title": "AIVO Focus — AIVO Learning ohne Ablenkung",
         "description": "AIVO Focus ist ein optionales Add-on pro Lernende:r, das AIVO-Lektionen, Hausaufgaben und Quizze auf den Geräten Ihres Kindes im Vordergrund hält. Ehrlicher, gerätebewusster Schutz — funktioniert mit Free, Pro und Premium; das AIVO Pad enthält es.",
         "keywords": "AIVO Focus, Fokusmodus, Lernen ohne Ablenkung, Fokus-Add-on, Bildschirm anheften, Bildschirmzeit, AIVO Pad"
       },
@@ -9394,7 +9445,7 @@
           "iosShieldsRequired": "iOS-Bildschirmzeit-Schutz verlangen",
           "minAppVersion": "Mindest-App-Version",
           "minAivoosVersion": "Mindest-AivoOS-Version",
-          "a11yNote": "Barrierefreiheits-Freigaben sind nur additiv: Keine Richtlinienänderung kann Notfall-, Pausen-, UK- oder Schaltersteuerungs-Unterstützung entfernen."
+          "a11yNote": "Barrierefreiheits-Freigaben sind nur additiv: Keine Richtlinienänderung kann Notfall-, Pausen-, UK- (AAC) oder Schaltersteuerungs-Unterstützung entfernen."
         },
         "sessionType": {
           "tutor_lesson": "Tutor-Lektion",
@@ -12585,12 +12636,12 @@
       "changePassword": {
         "settings": "Einstellungen",
         "title": "Passwort ändern",
-        "sub": "Verwende mindestens 8 Zeichen. Du bleibst auf diesem Gerät angemeldet.",
+        "sub": "Verwende mindestens {min} Zeichen. Du bleibst auf diesem Gerät angemeldet.",
         "current": "Aktuelles Passwort",
         "new": "Neues Passwort",
         "confirm": "Neues Passwort bestätigen",
         "strong": "✓ Stark genug",
-        "minChars": "Mindestens 8 Zeichen",
+        "minChars": "Mindestens {min} Zeichen",
         "noMatch": "Passwörter stimmen nicht überein",
         "updating": "Wird aktualisiert…",
         "update": "Passwort aktualisieren",
@@ -13004,11 +13055,11 @@
         "sendResetLink": "Link zum Zurücksetzen senden",
         "resetError": "Dieser Link zum Zurücksetzen ist ungültig oder abgelaufen. Fordere einen neuen an und versuche es erneut.",
         "resetTitle": "Wähle ein neues Passwort",
-        "resetSub": "Mindestens 8 Zeichen. Damit meldest du dich an.",
+        "resetSub": "Mindestens {min} Zeichen. Damit meldest du dich an.",
         "cancel": "Abbrechen",
         "newPasswordLabel": "Neues Passwort",
         "strongEnough": "Stark genug",
-        "atLeast8Chars": "Mindestens 8 Zeichen",
+        "atLeastMinChars": "Mindestens {min} Zeichen",
         "confirmPasswordLabel": "Passwort bestätigen",
         "passwordsDontMatch": "Die Passwörter stimmen nicht überein",
         "resetting": "Wird zurückgesetzt…",
@@ -13652,7 +13703,7 @@
         "noBadges": "Noch keine Abzeichen – lerne weiter, um dein erstes zu verdienen!"
       },
       "welcomeAccept": {
-        "pwTooShort": "Wählen Sie ein Passwort mit mindestens 8 Zeichen.",
+        "pwTooShort": "Wählen Sie ein Passwort mit mindestens {min} Zeichen.",
         "pwMismatch": "Die beiden Passwörter stimmen nicht überein.",
         "roleParent": "Elternteil / Erziehungsberechtigter",
         "roleDistrictAdmin": "Bezirksadministrator",
@@ -13672,7 +13723,7 @@
         "staffSub": "Sie treten als {role} bei. Wählen Sie ein Passwort, um die Einrichtung Ihres Kontos abzuschließen.",
         "signingInAs": "Anmeldung als",
         "createPassword": "Passwort erstellen",
-        "min8": "Mindestens 8 Zeichen",
+        "minChars": "Mindestens {min} Zeichen",
         "confirmPassword": "Passwort bestätigen",
         "reenter": "Passwort erneut eingeben",
         "settingUp": "Wird eingerichtet…",

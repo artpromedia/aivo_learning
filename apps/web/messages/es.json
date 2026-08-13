@@ -213,7 +213,7 @@
       "title": "¿Olvidaste tu contraseña?"
     },
     "signup": {
-      "incomplete": "Completa tu nombre, correo electrónico y una contraseña (al menos 8 caracteres).",
+      "incomplete": "Completa tu nombre, correo electrónico y una contraseña.",
       "error": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
       "teacherRole": "Docente",
       "teacherRoleSub": "Para docentes e instructores de aula.",
@@ -232,7 +232,6 @@
       "parentRole": "Padre/madre o cuidador",
       "parentRoleSub": "Apoyaré a un estudiante",
       "password": "Contraseña",
-      "passwordHelp": "Al menos 8 caracteres con una combinación de letras, números y símbolos.",
       "signin": "Iniciar sesión",
       "subtitle": "Únete a AIVO Learning y comienza hoy el proceso de aprendizaje de tu familia.",
       "title": "Crea tu cuenta",
@@ -263,7 +262,6 @@
       "password": "Nueva contraseña",
       "confirm": "Confirma la nueva contraseña",
       "mismatch": "Esas contraseñas no coinciden.",
-      "weak": "Elige al menos 8 caracteres.",
       "submit": "Actualizar contraseña",
       "successTitle": "Contraseña actualizada",
       "successBody": "Tu contraseña se ha cambiado. Inicia sesión con tu nueva contraseña.",
@@ -272,6 +270,14 @@
       "noToken": "Esta página necesita un enlace de restablecimiento de tu correo.",
       "error": "No pudimos actualizar tu contraseña. Inténtalo de nuevo.",
       "back": "Volver al inicio de sesión"
+    },
+    "passwordPolicy": {
+      "hint": "Al menos {min} caracteres con una combinación de letras, números y símbolos.",
+      "tooShort": "Usa al menos {min} caracteres.",
+      "tooWeak": "Esta contraseña es demasiado fácil de adivinar. Hazla más larga y evita tu nombre, tu correo o patrones comunes.",
+      "breached": "Esta contraseña apareció en una filtración de datos conocida. Elige una diferente.",
+      "reused": "Has usado esta contraseña recientemente. Elige una que no hayas usado antes.",
+      "missingDiversity": "Incluye al menos tres de: minúsculas, mayúsculas, números y símbolos."
     },
     "admin": {
       "badge": "Administrador",
@@ -1280,13 +1286,21 @@
         "endEarlyTitle": "¿Terminamos por hoy?",
         "endEarlyBody": "Trabajaste muy bien. Podemos guardar tu lugar y terminar aquí — todo lo que hiciste hoy está a salvo.",
         "endEarlyFinish": "Terminar",
-        "endEarlyKeep": "Seguir"
+        "endEarlyKeep": "Seguir",
+        "switchAnnounce": "La misma idea, una nueva forma de probarla: {modality}",
+        "modalityVisual": "imágenes",
+        "modalityAuditory": "escuchar",
+        "modalityKinesthetic": "manos a la obra",
+        "modalityReading": "palabras más sencillas",
+        "surfaceReady": "Tu {name} ya está listo",
+        "surfaceBack": "Volver a mi paso",
+        "surfaceUnavailable": "Ese espacio de trabajo no está listo ahora"
       },
       "states": {
         "loadingTitle": "{tutor} está preparando tu lección…",
         "loadingSub": "Preparando pasos a tu medida",
         "missingBrainTitle": "¡Todavía estoy aprendiendo sobre ti!",
-        "missingBrainSub": "Pide a un adulto que termine tu configuración para que pueda elegir lecciones a tu medida.",
+        "missingBrainSub": "Un adulto está terminando tu configuración de aprendizaje. Pídele que revise su app de AIVO.",
         "missingBrainCta": "Avisar a mi adulto",
         "missingBrainCta2": "Volver a mis tutores",
         "baselineTitle": "¡Primero, una aventura de calentamiento!",
@@ -2442,7 +2456,43 @@
       "fieldExplainer": "Vista previa",
       "notFoundTitle": "No encontramos esta sesión",
       "notFoundBody": "Puede que se haya eliminado o que el enlace esté desactualizado.",
-      "errorTitle": "No pudimos cargar esta sesión"
+      "errorTitle": "No pudimos cargar esta sesión",
+      "timelineTitle": "Qué hizo {tutor} y por qué",
+      "timelineCount": "Decisiones en esta sesión: {count}",
+      "timelineBecause": "Porque: {why}",
+      "timelineError": "No pudimos cargar las decisiones del tutor para esta sesión.",
+      "timelineRetry": "Reintentar",
+      "actionAdvance": "Hizo avanzar la lección",
+      "actionRemediate": "Volvió a enseñar la idea",
+      "actionSwitchModality": "Cambió la forma de mostrar la idea",
+      "actionInsertScaffold": "Añadió un paso de apoyo",
+      "actionOfferBreak": "Ofreció un descanso",
+      "actionEndEarly": "Terminó la sesión antes de tiempo",
+      "actionPresentSurface": "Mostró una herramienta de práctica",
+      "actionSay": "Dijo algo alentador",
+      "actionFallback": "Usó un paso de enseñanza estándar",
+      "actionRejected": "Revisó una sugerencia y usó el paso estándar en su lugar",
+      "actionSkipped": "Siguió el paso estándar de la lección",
+      "unavailableTitle": "Parte de la ayuda inteligente no estuvo disponible",
+      "unavailableBody": "La lección continuó con los pasos de enseñanza estándar de {tutor}, así que el aprendizaje no se interrumpió. Algunas sugerencias inteligentes no estuvieron disponibles durante parte de esta sesión porque el servicio de sugerencias estuvo brevemente fuera de servicio.",
+      "evidenceTitle": "Trabajo que el tutor guardó como evidencia",
+      "evidenceMax": "Se guardan hasta 5 ejemplos por sesión.",
+      "scaffoldsTitle": "Apoyos utilizados",
+      "scaffoldsNote": "Los recuentos corresponden solo a esta sesión.",
+      "scaffoldHint": "Pistas",
+      "scaffoldSolveTogether": "Resuelto en conjunto",
+      "scaffoldReteach": "Reenseñado de otra manera",
+      "independentTitle": "Por su cuenta vs. con apoyo",
+      "independentSolo": "Por su cuenta",
+      "independentSupported": "Con apoyo",
+      "independentNote": "El trabajo hecho con apoyo aún está creciendo hacia la independencia; no se cuenta como dominado.",
+      "provenanceTitle": "De dónde viene esta lección",
+      "provTemplate": "Plantilla de la lección",
+      "provProfile": "Versión del perfil del tutor",
+      "provTier": "Nivel de tutoría",
+      "tierFull": "Tutoría inteligente completa",
+      "tierCheckpoint": "Tutoría inteligente en momentos clave",
+      "tierDeterministic": "Pasos estándar de la lección"
     },
     "adaptationExplainability": {
       "title": "Cómo se adaptan las lecciones",
@@ -3361,7 +3411,8 @@
       "explainerUnavailable": "El avance no estaba disponible",
       "explainerNote": "Los avances son opcionales y nunca se califican",
       "explainerSkipNote": "Omitirlo está bien — algunos estudiantes prefieren empezar directamente",
-      "viewSession": "Revisar esta sesión"
+      "viewSession": "Revisar esta sesión",
+      "gentleNote": "Las calificaciones académicas se resumen en esta vista; la regulación, la confianza y los apoyos se muestran completos."
     },
     "progress": {
       "title": "Progreso",
@@ -3944,7 +3995,7 @@
       "privacy": {
         "title": "Seguridad y privacidad",
         "iosCounts": "En iPhone y iPad, las apps que eliges proteger permanecen privadas en el dispositivo — AIVO solo ve números como «6 apps, 2 categorías protegidas», nunca nombres.",
-        "neverBlocked": "La ayuda de emergencia, los descansos, la lectura en voz alta, la CAA y el barrido con interruptores nunca son bloqueados por Focus — y activarlos nunca necesita a un adulto.",
+        "neverBlocked": "La ayuda de emergencia, los descansos, la lectura en voz alta, la CAA (AAC) y el barrido con interruptores nunca son bloqueados por Focus — y activarlos nunca necesita a un adulto.",
         "identityRelease": "Las sesiones se liberan con el inicio de sesión del propio adulto o con un código de recuperación de un solo uso — no hay un código maestro compartido.",
         "honestTiers": "Cada etiqueta de protección refleja una capacidad real y probada del dispositivo. «Dispositivo bloqueado» solo aparece cuando el propio dispositivo verificó el bloqueo.",
         "noContentChange": "Focus nunca cambia tutores, materias, minutos de aprendizaje ni nada más del plan de aprendizaje."
@@ -6268,7 +6319,7 @@
     },
     "focus": {
       "meta": {
-        "title": "AIVO Focus — Aprendizaje AIVO sin distracciones",
+        "title": "AIVO Focus — AIVO Learning sin distracciones",
         "description": "AIVO Focus es un complemento opcional por estudiante que mantiene las lecciones, tareas y cuestionarios de AIVO en primer plano en los dispositivos de tu hijo. Protección honesta según el dispositivo — funciona con Free, Pro y Premium, y el AIVO Pad lo incluye.",
         "keywords": "AIVO Focus, modo enfoque, aprendizaje sin distracciones, complemento de concentración, anclaje de pantalla, Tiempo en pantalla, AIVO Pad"
       },
@@ -9394,7 +9445,7 @@
           "iosShieldsRequired": "Exigir escudos de Tiempo de uso en iOS",
           "minAppVersion": "Versión mínima de la app",
           "minAivoosVersion": "Versión mínima de AivoOS",
-          "a11yNote": "Las asignaciones de accesibilidad son solo aditivas: ninguna edición de la política puede quitar los apoyos de emergencia, descanso, CAA o barrido con interruptores."
+          "a11yNote": "Las asignaciones de accesibilidad son solo aditivas: ninguna edición de la política puede quitar los apoyos de emergencia, descanso, CAA (AAC) o barrido con interruptores."
         },
         "sessionType": {
           "tutor_lesson": "Lección con tutor",
@@ -12585,12 +12636,12 @@
       "changePassword": {
         "settings": "Ajustes",
         "title": "Cambiar contraseña",
-        "sub": "Usa al menos 8 caracteres. Seguirás con la sesión iniciada en este dispositivo.",
+        "sub": "Usa al menos {min} caracteres. Seguirás con la sesión iniciada en este dispositivo.",
         "current": "Contraseña actual",
         "new": "Nueva contraseña",
         "confirm": "Confirmar nueva contraseña",
         "strong": "✓ Suficientemente segura",
-        "minChars": "Al menos 8 caracteres",
+        "minChars": "Al menos {min} caracteres",
         "noMatch": "Las contraseñas no coinciden",
         "updating": "Actualizando…",
         "update": "Actualizar contraseña",
@@ -13004,11 +13055,11 @@
         "sendResetLink": "Enviar enlace de restablecimiento",
         "resetError": "Ese enlace de restablecimiento no es válido o ha caducado. Solicita uno nuevo e inténtalo de nuevo.",
         "resetTitle": "Elige una nueva contraseña",
-        "resetSub": "Que tenga al menos 8 caracteres. La usarás para iniciar sesión.",
+        "resetSub": "Que tenga al menos {min} caracteres. La usarás para iniciar sesión.",
         "cancel": "Cancelar",
         "newPasswordLabel": "Nueva contraseña",
         "strongEnough": "Suficientemente segura",
-        "atLeast8Chars": "Al menos 8 caracteres",
+        "atLeastMinChars": "Al menos {min} caracteres",
         "confirmPasswordLabel": "Confirmar contraseña",
         "passwordsDontMatch": "Las contraseñas no coinciden",
         "resetting": "Restableciendo…",
@@ -13652,7 +13703,7 @@
         "noBadges": "Aún no tienes insignias: ¡sigue aprendiendo para ganar la primera!"
       },
       "welcomeAccept": {
-        "pwTooShort": "Elige una contraseña con al menos 8 caracteres.",
+        "pwTooShort": "Elige una contraseña con al menos {min} caracteres.",
         "pwMismatch": "Las dos contraseñas no coinciden.",
         "roleParent": "padre / tutor",
         "roleDistrictAdmin": "administrador del distrito",
@@ -13672,7 +13723,7 @@
         "staffSub": "Te unes como {role}. Elige una contraseña para terminar de configurar tu cuenta.",
         "signingInAs": "Iniciando sesión como",
         "createPassword": "Crea una contraseña",
-        "min8": "Al menos 8 caracteres",
+        "minChars": "Al menos {min} caracteres",
         "confirmPassword": "Confirma la contraseña",
         "reenter": "Vuelve a introducir la contraseña",
         "settingUp": "Configurando…",

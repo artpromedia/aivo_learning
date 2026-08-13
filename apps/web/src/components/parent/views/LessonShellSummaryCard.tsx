@@ -21,8 +21,14 @@ import { cn } from "@/lib/cn";
 
 export function LessonShellSummaryCard({ summary }: { summary: SessionSummary }) {
   const t = useTranslations("parent.lessonSummary");
-  const masteryFrom = Math.round(summary.masteryFrom);
-  const masteryTo = Math.round(summary.masteryTo);
+  // Spec 4: audience-trimmed payloads (server-side RBAC) may lack graded
+  // numbers and itemized observation strings — absent fields render nothing,
+  // never NaN or a crash. Full payloads render exactly as before.
+  const hasMastery = typeof summary.masteryFrom === "number" && typeof summary.masteryTo === "number";
+  const masteryFrom = hasMastery ? Math.round(summary.masteryFrom) : 0;
+  const masteryTo = hasMastery ? Math.round(summary.masteryTo) : 0;
+  const flagsUsed = summary.flagsUsed ?? [];
+  const supportsActive = summary.supportsActive ?? [];
   // Honest lesson source (ADR 0014, phase 9): the persisted serve provenance
   // when the summary payload carries it. Older summaries (or deployments that
   // haven't propagated provenance into summaries yet) have none — the label
@@ -40,7 +46,7 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
             {t("finished", { learner: summary.learner, lesson: summary.lesson, tutor: summary.tutorName })}
           </h3>
           <p className="text-[12.5px] text-slate-500">
-            {summary.subject} · {summary.skillCode} · {new Date(summary.date).toLocaleDateString()}
+            {[summary.subject, summary.skillCode, new Date(summary.date).toLocaleDateString()].filter(Boolean).join(" · ")}
           </p>
         </div>
         {summary.completed && (
@@ -54,39 +60,41 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
         <Stat icon={Timer} label={t("statMinutes")} value={String(summary.mins)} />
         <Stat icon={Lightbulb} label={t("statHints")} value={String(summary.hintsUsed)} />
         <Stat icon={CloudSun} label={t("statBreaks")} value={String(summary.breaks)} />
-        <Stat icon={Star} label={t("statStars")} value={String(summary.stars)} />
+        {typeof summary.stars === "number" && <Stat icon={Star} label={t("statStars")} value={String(summary.stars)} />}
       </dl>
 
-      <div className="mt-4">
-        <div className="flex items-center justify-between text-[12.5px] font-semibold text-slate-600">
-          <span>{t("mastery")}</span>
-          <span>
-            {masteryFrom}% → <span className="text-emerald-700">{masteryTo}%</span>
-          </span>
-        </div>
-        <div
-          className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={masteryTo}
-          aria-label={t("mastery")}
-        >
-          <div className="relative h-full rounded-full bg-emerald-500 motion-safe:transition-all motion-safe:duration-700" style={{ width: `${Math.min(100, masteryTo)}%` }}>
-            <span
-              aria-hidden
-              className="absolute top-[-2px] h-3.5 w-0.5 bg-slate-400"
-              style={{ left: `${masteryTo > 0 ? Math.min(99, (masteryFrom / Math.max(masteryTo, 1)) * 100) : 0}%` }}
-            />
+      {hasMastery && (
+        <div className="mt-4">
+          <div className="flex items-center justify-between text-[12.5px] font-semibold text-slate-600">
+            <span>{t("mastery")}</span>
+            <span>
+              {masteryFrom}% → <span className="text-emerald-700">{masteryTo}%</span>
+            </span>
+          </div>
+          <div
+            className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={masteryTo}
+            aria-label={t("mastery")}
+          >
+            <div className="relative h-full rounded-full bg-emerald-500 motion-safe:transition-all motion-safe:duration-700" style={{ width: `${Math.min(100, masteryTo)}%` }}>
+              <span
+                aria-hidden
+                className="absolute top-[-2px] h-3.5 w-0.5 bg-slate-400"
+                style={{ left: `${masteryTo > 0 ? Math.min(99, (masteryFrom / Math.max(masteryTo, 1)) * 100) : 0}%` }}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {summary.flagsUsed.length > 0 && (
+      {flagsUsed.length > 0 && (
         <div className="mt-4">
           <h4 className="text-[12.5px] font-bold uppercase tracking-wide text-slate-500">{t("noticed")}</h4>
           <ul className="mt-1.5 space-y-1">
-            {summary.flagsUsed.map((flag) => (
+            {flagsUsed.map((flag) => (
               <li key={flag} className="flex items-start gap-2 text-[13.5px] text-slate-700">
                 <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-slate-400" aria-hidden />
                 {flag}
@@ -112,19 +120,21 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
         </div>
       )}
 
-      <div className="mt-4 rounded-[12px] border border-violet-100 bg-violet-50 px-4 py-3">
-        <div className="text-[12px] font-bold uppercase tracking-wide text-violet-700">{t("nextStep")}</div>
-        <p className="mt-0.5 text-[13.5px] font-semibold text-violet-900">{summary.nextUp}</p>
-      </div>
+      {summary.nextUp && (
+        <div className="mt-4 rounded-[12px] border border-violet-100 bg-violet-50 px-4 py-3">
+          <div className="text-[12px] font-bold uppercase tracking-wide text-violet-700">{t("nextStep")}</div>
+          <p className="mt-0.5 text-[13.5px] font-semibold text-violet-900">{summary.nextUp}</p>
+        </div>
+      )}
       {summary.homeworkTie && (
         <div className="mt-2 rounded-[12px] border border-teal-100 bg-teal-50 px-4 py-3">
           <div className="text-[12px] font-bold uppercase tracking-wide text-teal-700">{t("homeworkTie")}</div>
           <p className="mt-0.5 text-[13.5px] font-semibold text-teal-900">{summary.homeworkTie}</p>
         </div>
       )}
-      {summary.supportsActive.length > 0 && (
+      {supportsActive.length > 0 && (
         <p className="mt-3 text-[12.5px] text-slate-500">
-          {t("supportsActive")}: {summary.supportsActive.join(" · ")}
+          {t("supportsActive")}: {supportsActive.join(" · ")}
         </p>
       )}
 

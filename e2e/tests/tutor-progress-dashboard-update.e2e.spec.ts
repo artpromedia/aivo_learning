@@ -3,11 +3,15 @@ import { authHeaders, expectOk, LEARNER_ID } from "../utils/session";
 import { correctResponseFor, type LessonStep as Step } from "../utils/steps";
 
 /**
- * Progress persistence + adult-dashboard freshness (specs/05 §2).
+ * Progress persistence + adult-dashboard freshness (specs/05 §2, audience
+ * trim per Spec 4).
  *
  * Completing a lesson must move durable state (summary row + mastery fold)
- * and every permitted adult audience must be able to read the SAME summary
- * payload immediately — parents, teachers, caregivers, therapists.
+ * and every permitted adult audience must read a FRESH summary immediately.
+ * Family and class-staff audiences (parent / caregiver / teacher) see the
+ * graded payload; therapists get the gentle server-side projection — the
+ * row is never hidden from them, but graded mastery numbers are absent
+ * from the payload itself (trimmed at the read layer, not client-side).
  */
 
 const responseFor = correctResponseFor;
@@ -41,8 +45,8 @@ test("completion updates mastery + summary, visible to all permitted adult roles
   expect(done.summary.mins).toBeGreaterThan(0);
   expect(done.summary.flagsUsed.length).toBeGreaterThan(0);
 
-  // Same payload, every permitted audience — none of them stale.
-  for (const role of ["parent", "teacher", "caregiver", "therapist"] as const) {
+  // Fresh for every graded audience — none of them stale.
+  for (const role of ["parent", "teacher", "caregiver"] as const) {
     const rows = await expectOk<Array<{ sessionId: string; summary: { masteryTo: number } }>>(
       await request.get(`/api/lesson-shell/summaries/${LEARNER_ID}`, { headers: authHeaders(role) }),
     );
@@ -50,6 +54,17 @@ test("completion updates mastery + summary, visible to all permitted adult roles
     expect(mine, `${role} dashboard must see the summary`).toBeTruthy();
     expect(mine!.summary.masteryTo).toBe(done.summary.masteryTo);
   }
+
+  // Therapist: same freshness, gentle projection — the session row is there
+  // with its honest counts, but graded mastery numbers are absent from the
+  // payload (server-side trim, not a client-side hide).
+  const therapistRows = await expectOk<Array<{ sessionId: string; summary: { masteryTo?: number; mins: number } }>>(
+    await request.get(`/api/lesson-shell/summaries/${LEARNER_ID}`, { headers: authHeaders("therapist") }),
+  );
+  const therapistMine = therapistRows.find((r) => r.sessionId === sessionId);
+  expect(therapistMine, "therapist dashboard must see the summary").toBeTruthy();
+  expect(therapistMine!.summary.masteryTo, "graded mastery must be trimmed for therapists").toBeUndefined();
+  expect(therapistMine!.summary.mins).toBeGreaterThan(0);
 });
 
 test("duplicate completion does not double-count; summary row stays unique", async ({ request }) => {
