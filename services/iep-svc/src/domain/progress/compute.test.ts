@@ -1,0 +1,249 @@
+import { describe, expect, it } from "vitest";
+import type { IepGoalMeasurementPlan, IepGoalObservation } from "@aivo/iep-contracts";
+import { computeGoalProgress, expectedValueAt, slopePerWeek } from "./compute.js";
+
+const PLAN_ID = "00000000-0000-4000-8000-0000000000a1";
+
+function plan(overrides: Partial<IepGoalMeasurementPlan> = {}): IepGoalMeasurementPlan {
+  return {
+    id: PLAN_ID,
+    tenantId: "t1",
+    districtId: "d1",
+    schoolId: "s1",
+    learnerId: "l1",
+    planId: "p1",
+    versionId: "v1",
+    goalId: "g1",
+    planVersion: 1,
+    skillRefs: [{ skillGraphId: "ela", skillId: "inferential-comprehension" }],
+    standardRefs: [],
+    instrument: "CBM reading probe",
+    metricType: "percent_correct",
+    unit: "%",
+    direction: "increase",
+    baseline: { value: 45, asOf: "2026-09-01" },
+    target: { value: 80, by: "2026-12-01" },
+    expectedTrajectory: [],
+    decisionRule: { kind: "consecutive_vs_aimline", params: { consecutive: 3, tolerance: 2 } },
+    cadence: { period: "weekly", perPeriod: 1 },
+    settings: ["resource room"],
+    responsibleCollector: { role: "special_education_teacher" },
+    minimumObservations: 4,
+    channels: ["independent", "supported"],
+    generalizationSettings: [],
+    dataQualityRules: [],
+    effectivePeriod: { start: "2026-09-01" },
+    dataClassification: "iep_legal_record",
+    retentionClass: "legal_record_retention",
+    createdAt: "2026-09-01T00:00:00Z",
+    createdBy: "u1",
+    source: "human_entry",
+    ...overrides,
+  };
+}
+
+let seq = 0;
+function obs(
+  observedAt: string,
+  raw: number,
+  overrides: Partial<IepGoalObservation> = {},
+): IepGoalObservation {
+  seq += 1;
+  return {
+    id: `obs-${seq}`,
+    tenantId: "t1",
+    districtId: "d1",
+    schoolId: "s1",
+    learnerId: "l1",
+    planId: "p1",
+    versionId: "v1",
+    goalId: "g1",
+    measurementPlanId: PLAN_ID,
+    measurementPlanVersion: 1,
+    sourceKind: "probe",
+    instrument: "CBM reading probe",
+    skillRefs: [],
+    observerRole: "special_education_teacher",
+    setting: "resource room",
+    channel: "independent",
+    accessBarriers: [],
+    value: { raw },
+    quality: "high",
+    observedAt,
+    sourceEventId: `evt-${seq}`,
+    dataClassification: "iep_legal_record",
+    retentionClass: "evidence_retention",
+    createdAt: observedAt,
+    createdBy: "u1",
+    source: "human_entry",
+    ...overrides,
+  };
+}
+
+describe("computeGoalProgress", () => {
+  it("returns insufficient_data below the plan's minimum observation count", () => {
+    const r = computeGoalProgress({
+      plan: plan(),
+      observations: [obs("2026-09-08T10:00:00Z", 50)],
+      asOf: "2026-10-01T00:00:00Z",
+    });
+    expect(r.status).toBe("insufficient_data");
+    expect(r.sufficiency).toContain("at least 4");
+  });
+
+  it("supported-channel observations never satisfy the independent minimum", () => {
+    const supported = [1, 2, 3, 4, 5].map((w) =>
+      obs(`2026-09-0${w}T10:00:00Z`, 70, { channel: "supported" }),
+    );
+    const r = computeGoalProgress({
+      plan: plan(),
+      observations: supported,
+      asOf: "2026-10-01T00:00:00Z",
+    });
+    expect(r.status).toBe("insufficient_data");
+    expect(r.currentLevel.supported).toBeDefined();
+    expect(r.currentLevel.independent).toBeUndefined();
+  });
+
+  it("flags below_expected when consecutive observations fall under the aim line", () => {
+    // Aim line runs 45 → 80 over Sep–Dec; late-Oct expectation ≈ 64.
+    const rows = [
+      obs("2026-09-08T10:00:00Z", 48),
+      obs("2026-09-22T10:00:00Z", 50),
+      obs("2026-10-13T10:00:00Z", 52),
+      obs("2026-10-20T10:00:00Z", 53),
+      obs("2026-10-27T10:00:00Z", 54),
+    ];
+    const r = computeGoalProgress({ plan: plan(), observations: rows, asOf: "2026-10-28T00:00:00Z" });
+    expect(r.status).toBe("below_expected");
+    expect(r.decisionTrace.fired).toContain("all-3-below-aimline");
+  });
+
+  it("stays on_track when observations ride the aim line", () => {
+    const rows = [
+      obs("2026-09-08T10:00:00Z", 48),
+      obs("2026-09-22T10:00:00Z", 54),
+      obs("2026-10-06T10:00:00Z", 59),
+      obs("2026-10-20T10:00:00Z", 65),
+    ];
+    const r = computeGoalProgress({ plan: plan(), observations: rows, asOf: "2026-10-21T00:00:00Z" });
+    expect(["on_track", "accelerating"]).toContain(r.status);
+  });
+
+  it("handles decrease-direction metrics without inversion bugs", () => {
+    const p = plan({
+      metricType: "frequency",
+      unit: "incidents/week",
+      direction: "decrease",
+      baseline: { value: 10, asOf: "2026-09-01" },
+      target: { value: 2, by: "2026-12-01" },
+      minimumObservations: 3,
+    });
+    const rows = [
+      obs("2026-09-08T10:00:00Z", 9),
+      obs("2026-09-22T10:00:00Z", 7),
+      obs("2026-10-06T10:00:00Z", 5),
+      obs("2026-10-20T10:00:00Z", 4),
+    ];
+    const r = computeGoalProgress({ plan: p, observations: rows, asOf: "2026-10-21T00:00:00Z" });
+    expect(["on_track", "accelerating"]).toContain(r.status);
+  });
+
+  it("reports mastered on consecutive at-criterion observations", () => {
+    const p = plan({
+      decisionRule: { kind: "mastery_criterion", params: { criterionValue: 80, consecutiveAtCriterion: 3 } },
+    });
+    const rows = [
+      obs("2026-10-06T10:00:00Z", 78),
+      obs("2026-10-13T10:00:00Z", 82),
+      obs("2026-10-20T10:00:00Z", 85),
+      obs("2026-10-27T10:00:00Z", 83),
+    ];
+    const r = computeGoalProgress({ plan: p, observations: rows, asOf: "2026-10-28T00:00:00Z" });
+    expect(r.status).toBe("mastered");
+  });
+
+  it("excluded observations stay visible but never count", () => {
+    const rows = [
+      obs("2026-09-08T10:00:00Z", 48),
+      obs("2026-09-15T10:00:00Z", 95, {
+        excluded: { reason: "administered with full prompting", by: "u2", at: "2026-09-16T00:00:00Z" },
+      }),
+      obs("2026-09-22T10:00:00Z", 50),
+      obs("2026-10-06T10:00:00Z", 52),
+    ];
+    const r = computeGoalProgress({ plan: plan(), observations: rows, asOf: "2026-10-07T00:00:00Z" });
+    expect(r.excludedObservationIds).toHaveLength(1);
+    expect(r.includedObservationIds).toHaveLength(3);
+    expect(r.status).toBe("insufficient_data"); // 3 included < minimum 4
+  });
+
+  it("surfaces access_barrier when barriers dominate the recent window", () => {
+    const rows = [
+      obs("2026-09-08T10:00:00Z", 48),
+      obs("2026-10-06T10:00:00Z", 30, { accessBarriers: ["noise"] }),
+      obs("2026-10-13T10:00:00Z", 28, { accessBarriers: ["noise"] }),
+      obs("2026-10-20T10:00:00Z", 31, { accessBarriers: ["seating"] }),
+    ];
+    const r = computeGoalProgress({ plan: plan(), observations: rows, asOf: "2026-10-21T00:00:00Z" });
+    expect(r.status).toBe("access_barrier");
+    expect(r.sufficiency).toContain("access");
+  });
+
+  it("rejects unknown decision rules as measurement_plan_invalid", () => {
+    const p = plan({ decisionRule: { kind: "fifty_eighty_percent", params: {} } });
+    const r = computeGoalProgress({ plan: p, observations: [], asOf: "2026-10-01T00:00:00Z" });
+    expect(r.status).toBe("measurement_plan_invalid");
+  });
+
+  it("ignores observations bound to another plan version", () => {
+    const rows = [
+      obs("2026-09-08T10:00:00Z", 48),
+      obs("2026-09-15T10:00:00Z", 50, { measurementPlanVersion: 2 }),
+      obs("2026-09-22T10:00:00Z", 52),
+      obs("2026-09-29T10:00:00Z", 53),
+    ];
+    const r = computeGoalProgress({ plan: plan(), observations: rows, asOf: "2026-10-01T00:00:00Z" });
+    expect(r.includedObservationIds).toHaveLength(3);
+  });
+
+  it("normalizes trials to percent only for proportion metrics", () => {
+    const rows = [
+      obs("2026-09-08T10:00:00Z", 0, { value: { raw: 0, numerator: 9, denominator: 20 } }),
+    ];
+    const r = computeGoalProgress({ plan: plan({ minimumObservations: 1 }), observations: rows, asOf: "2026-09-09T00:00:00Z" });
+    expect(r.currentLevel.independent?.value).toBe(45);
+  });
+});
+
+describe("expectedValueAt", () => {
+  it("interpolates the aim line between baseline and target", () => {
+    const p = plan();
+    const mid = Date.parse("2026-10-16"); // ~midpoint of Sep 1 → Dec 1
+    const v = expectedValueAt(p, mid)!;
+    expect(v).toBeGreaterThan(60);
+    expect(v).toBeLessThan(65);
+  });
+
+  it("clamps outside the plan window", () => {
+    const p = plan();
+    expect(expectedValueAt(p, Date.parse("2026-01-01"))).toBe(45);
+    expect(expectedValueAt(p, Date.parse("2027-06-01"))).toBe(80);
+  });
+});
+
+describe("slopePerWeek", () => {
+  it("computes least-squares slope in units per week", () => {
+    const points = [0, 1, 2, 3].map((w) => ({
+      t: Date.parse("2026-09-01") + w * 7 * 24 * 3600 * 1000,
+      v: 40 + 5 * w,
+      id: String(w),
+    }));
+    expect(slopePerWeek(points)).toBeCloseTo(5, 5);
+  });
+
+  it("returns null for degenerate inputs", () => {
+    expect(slopePerWeek([])).toBeNull();
+    expect(slopePerWeek([{ t: 1, v: 1, id: "a" }])).toBeNull();
+  });
+});
