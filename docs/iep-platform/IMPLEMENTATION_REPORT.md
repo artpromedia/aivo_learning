@@ -1,0 +1,172 @@
+# Implementation report — AIVO IEP Agent & district IEP replacement platform
+
+- **Audited starting SHA:** `8d468f61836ed76ebf967c225015595e24aca939` (origin/main)
+- **Branch:** `claude/aivo-iep-agent-district-replacement-umt8wz`
+- **Final recommendation:** **HOLD** for district-replacement use;
+  **CONDITIONAL GO** for internal integration (Stage 1 of RELEASE_PLAN.md).
+  Rationale in §12.
+
+## 1. Current-state matrix
+
+`CURRENT_STATE_AUDIT.md` — verified store-by-store: three parallel IEP
+systems (web Living IEP, headless assessment-svc/`@aivo/db` stack, brain-svc
+jsonb mirror) plus the identity-svc compliance mirror and family-svc
+composite reads. ADR claims checked against code; two documented claims are
+false in code (brain-svc CronJob; "no new writers" on `iep_records`).
+
+## 2. Canonical ownership map
+
+`CANONICAL_OWNERSHIP.md` — one data plane (`@aivo/db` `sped_*`), one writer
+(`services/iep-svc`), narrow roles for every other service, the agent split
+(iep-svc sessions/tools/validation; ai-svc stateless turns), write-path law
+wired to CI.
+
+## 3. Migrations (schema)
+
+`packages/db/drizzle/0217_canonical_sped_iep.sql` — 44 `sped_*` tables, 104
+indexes/uniques, journaled with reviewed down migration. Verified on real
+Postgres 16: migrate → schema-parity test → down (clean drop) → re-migrate →
+parity again. Every row carries the tenant→district→school→learner scope
+chain, audit fields, lineage, classification, retention, and migration
+provenance. RLS follows the repo's opt-in rollout precedent (flagged
+follow-up).
+
+## 4. Legacy-store disposition
+
+`DATA_MIGRATION_PLAN.md` — 10 legacy stores inventoried with dispositions;
+no-data-loss invariants (signed artifacts as opaque blobs, legacy blended
+percentages quarantined as low-quality legacy observations, unsigned imports
+land historical); dry-run/conflict-queue/receipt/rollback pipeline;
+dual-read comparator; per-tenant `iep_canonical_cutover` flag flips clients
+and turns legacy write routes into typed `410`s atomically. **Migration
+executor service endpoints are wave-2 work** (tables and receipts exist;
+inventory/transform adapters not yet implemented).
+
+## 5. New services & packages
+
+| Artifact | State |
+| --- | --- |
+| `@aivo/iep-contracts` | Complete. Frozen V1: 38 domain entities, 10 agent contracts, closed vocabularies, 23-kind typed patch union (placement/eligibility structurally absent), 5 issue-list validators, 42 golden fixtures, 14 JSON Schemas + drift gate. 120 tests green. |
+| `@aivo/db` `sped_*` | Complete (§3). |
+| `services/iep-svc` | Domain core complete + tested (progress engine, exact linkage, policy gates, deterministic fallback, turn orchestrator, timeline engine, PWN builder, apply saga, tool registry, federal-baseline pack, lifecycle port, compliance evaluate). Service scaffold (boot/authz/audit/outbox/routes wave 1) — see final test log below. Wave 2 (meetings/notices/consents/signatures/recommendations/agent/read-model/migration/export routes) is scoped but **not complete on this branch**. |
+| `ai-svc` iep-agent turn | `POST /api/ai/iep-agent/turn` with pydantic contract twins + parity tests against the generated JSON Schemas, injection-fenced evidence, repair-retry, no content persistence — see final test log. |
+| `packages/events` | 30 `iep.*` outbox event names + envelope conventions. |
+
+## 6. API & event changes
+
+- New: iep-svc route families (wave 1: plans/lifecycle/versions/activation
+  gate, goals/measurement plans, idempotent observations with correction
+  lineage, progress snapshots/reports) — OpenAPI via the repo's
+  schema-constant convention.
+- New: `POST /api/ai/iep-agent/turn` (internal, token-authenticated).
+- New events: `iep.*` family (plan/lifecycle/version/evidence/observation/
+  progress/report/recommendation/amendment/meeting/notice/pwn/consent/
+  signature/service/implementation/task/timeline/pack/migration/agent).
+- Retirements at cutover (per plan, not yet flipped): legacy IEP write
+  routes across apps/web BFF, family-svc contribute, identity-svc
+  `POST /api/district/iep`, brain-svc sync writes.
+
+## 7. IEP Agent architecture
+
+`iep-svc` owns sessions, permissions, the closed 30-tool registry (typed,
+receipted, executed under the requesting user's authority), citation
+validation, action validation, storage (reason codes + receipts + policy
+verdicts; **no scratchpad column exists**). `ai-svc` executes one stateless
+model turn over purpose-scoped extracts fenced as untrusted data. Fifteen
+modes, sixteen closed actions, ten refusal codes; every response binds
+tenant/district/school/learner/audience/plan/base+active version/evidence
+snapshot/Brain revision/curriculum/pack/prompt/model/deployment/hosting/
+contracts/correlation. Deterministic fallback keeps read modes working
+model-free and refuses drafting honestly. Evaluation corpus v1 (22
+scenarios) drives the real orchestrator in CI.
+
+## 8. Progress-engine design
+
+Measurement plans are team-approved, versioned, metric-typed (15 metric
+types, native units); observations link by exact plan id + version with
+channel separation, support detail, access barriers, numerator/denominator,
+idempotent source-event keys, and correction lineage; computation runs the
+plan's decision rule (closed registry: consecutive_vs_aimline,
+trend_vs_aimline, mastery_criterion, gas_scale) with precedence
+plan-invalid → access-barrier → insufficient-data → maintenance → rule.
+Universal 50/80 bands, substring matching, and mastery blending are pinned
+as a CI-enforced legacy burn-down list that must never grow.
+
+## 9. Compliance packs
+
+Architecture in `COMPLIANCE_PACK_ARCHITECTURE.md`; shipped
+`US/federal_baseline@1.0.0` as versioned data covering the Phase 5 federal
+baseline areas + timeline rules + PWN requirements — **state `draft`**, and
+the legal-review gate requires a typed human name (AI/service actors
+rejected). **No state pack is implemented or approved yet** (external
+dependency). Typed PWN builder blocks on empty required facts and requires
+reviewer countersign; deterministic narrative derives only from typed
+fields.
+
+## 10. Roles, permissions, interoperability
+
+- Role/permission mapping reuses `packages/security` (`SPED_LEAD`,
+  `IepRead/IepWrite`, learner-permission catalogue) and the canonical
+  `resolveLearnerAccess` resolver with audited support reasons; the handoff
+  role matrix (`design_handoff_iep_agent/02`) maps onto existing roles —
+  no new role vocabulary was invented.
+- Interoperability plan (`INTEROPERABILITY_PLAN.md`): roster ≠ IEP sync;
+  Ed-Fi SEDM 6.1 as a pinned, feature-gated, early-access adapter —
+  **not yet implemented**; import/migration framework tables + receipts in
+  schema, executor endpoints wave 2; exports specified (canonical JSON,
+  state form, tagged PDF, CSV, transfer packet, parent package) —
+  **not yet implemented**.
+
+## 11. Web/mobile
+
+Existing Living IEP UI is preserved untouched (it remains the working
+product pre-cutover, minus the fabricated Medicaid dollar KPI, now honest
+minutes). Mobile consumes the web data layer verbatim via the `@/` alias
+choke point, so client cutover to iep-svc is a single-layer repoint behind
+the tenant flag — structural parity rather than duplicated work. **The 18
+handoff screens for the canonical plane (agent workspace, evidence map,
+goal builder, PWN builder, meeting center, provider workspace, parent/
+student experiences, compliance packs, integration center) are not built on
+this branch.**
+
+## 12. Recommendation & rationale
+
+**HOLD for district replacement.** The program's own definition of done
+requires: at least one district-approved compliance pack, a
+production-shaped migration with signed receipts, UAT, and a complete
+legal-record lifecycle in a controlled pilot — none of which can be
+satisfied inside a repository. Additionally, wave-2 service routes, Ed-Fi
+adapter, exports, client screens, and real-infrastructure E2E for the 30
+scenarios remain open engineering work.
+
+**CONDITIONAL GO for Stage 1 (internal integration)** on this branch's
+foundations: the canonical schema, frozen contracts, governed agent
+pipeline, measurement-grade progress engine, compliance/timeline/PWN
+engines, migration/rollback machinery design, CI gates, and evaluation
+corpus are implemented and tested at the domain level, with the service
+scaffold landing (final test log below).
+
+## 13. Unresolved external dependencies
+
+1. State/district-authorized legal review for every compliance pack
+   (federal baseline ships `draft`).
+2. Vendor migration specs or customer export fixtures per source system.
+3. District Ed-Fi environment access for SEDM contract tests.
+4. Medicaid payer/fee-schedule configuration per jurisdiction (billing
+   subsystem stays disabled without it; the platform runs fully without
+   billing).
+5. District e-sign policy decisions (step-up auth level, external e-sign
+   integration).
+6. RLS rollout decision for `sped_*` tables (repo precedent is opt-in).
+
+## 14. Verification log
+
+Recorded at completion of each lane (see git history for exact commits):
+
+- `@aivo/iep-contracts`: typecheck clean · 120/120 tests · JSON-schema
+  drift gate in sync.
+- `@aivo/db`: build clean · migration 0217 apply/down/re-apply round-trip
+  on real Postgres 16 · schema-migration parity test passed twice.
+- `pnpm iep:canonical`: 0 P0 · 8 pinned legacy burn-down findings.
+- iep-svc domain tests and service/ai-svc suites: recorded in the final
+  session summary and the branch's commit messages.
