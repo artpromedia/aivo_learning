@@ -38,9 +38,14 @@ no-data-loss invariants (signed artifacts as opaque blobs, legacy blended
 percentages quarantined as low-quality legacy observations, unsigned imports
 land historical); dry-run/conflict-queue/receipt/rollback pipeline;
 dual-read comparator; per-tenant `iep_canonical_cutover` flag flips clients
-and turns legacy write routes into typed `410`s atomically. **Migration
-executor service endpoints are wave-2 work** (tables and receipts exist;
-inventory/transform adapters not yet implemented).
+and turns legacy write routes into typed `410`s atomically — **wired on
+this branch**: 23 web-BFF write entry points, family-svc contribute, and
+identity-svc's district IEP write are all guarded (flag default OFF,
+resolved through the tenant flag machinery with an identity-svc internal
+read; flag-on proven side-effect-free by tests). The migration-run
+framework (runs, conflict queue, apply gate with district-admin signature,
+receipts, rollback) is live in iep-svc; per-vendor source transforms
+remain blocked on verified vendor specs/fixtures.
 
 ## 5. New services & packages
 
@@ -48,8 +53,11 @@ inventory/transform adapters not yet implemented).
 | --- | --- |
 | `@aivo/iep-contracts` | Complete. Frozen V1: 38 domain entities, 10 agent contracts, closed vocabularies, 23-kind typed patch union (placement/eligibility structurally absent), 5 issue-list validators, 42 golden fixtures, 14 JSON Schemas + drift gate. 120 tests green. |
 | `@aivo/db` `sped_*` | Complete (§3). |
-| `services/iep-svc` | Domain core complete + tested (progress engine, exact linkage, policy gates, deterministic fallback, turn orchestrator, timeline engine, PWN builder, apply saga, tool registry, federal-baseline pack, lifecycle port, compliance evaluate). Service scaffold (boot/authz/audit/outbox/routes wave 1) — see final test log below. Wave 2 (meetings/notices/consents/signatures/recommendations/agent/read-model/migration/export routes) is scoped but **not complete on this branch**. |
-| `ai-svc` iep-agent turn | `POST /api/ai/iep-agent/turn` with pydantic contract twins + parity tests against the generated JSON Schemas, injection-fenced evidence, repair-retry, no content persistence — see final test log. |
+| `services/iep-svc` | Complete through wave 3: domain core, wave-1 core routes, wave-2 process/agent/read-model/migration routes, wave-3 integration follow-ups (lifecycle-transitions table, rights transfer, notice-bound minor chains, literal unlinked observations + human assignment, federal-pack seeding + runtime legal-approval gate, saga re-trigger on late chain completion, cross-service evidence reads for the agent tools, JSON/CSV/transfer/parent exports). 199/199 tests. |
+| `ai-svc` iep-agent turn | `POST /api/ai/iep-agent/turn` with pydantic contract twins + parity tests against the generated JSON Schemas, injection-fenced evidence, repair-retry, no content persistence. Full suite 863 passed. |
+| `integration-svc` Ed-Fi | Export-only Ed-Fi SEDM 6.1 early-access adapter: feature-gated (`edfiSedm61`, default off), pinned `edfi-sedm/6.1/adapter@1.0.0`, canonical-API reads only (CI-verified), passthrough envelope + mapping report for unmapped fields, read-back divergences as findings; IDEA-event and service-delivery export sources honestly report NOT_AVAILABLE_SOURCE until iep-svc exposes those read routes. |
+| Evidence producers | `ASSESSMENT_CANONICAL_COMPLETED` / `MASTERY_UPDATED` payloads carry additive optional `goalLinks` (explicit goal id / skill refs) populated by assessment-svc and learning-svc when skill identity exists — never derived from names. |
+| Cutover wiring | `iep_canonical_cutover` flag (packages/feature-flags) + typed 410s on every legacy IEP write surface. |
 | `packages/events` | 30 `iep.*` outbox event names + envelope conventions. |
 
 ## 6. API & event changes
@@ -62,9 +70,11 @@ inventory/transform adapters not yet implemented).
 - New events: `iep.*` family (plan/lifecycle/version/evidence/observation/
   progress/report/recommendation/amendment/meeting/notice/pwn/consent/
   signature/service/implementation/task/timeline/pack/migration/agent).
-- Retirements at cutover (per plan, not yet flipped): legacy IEP write
-  routes across apps/web BFF, family-svc contribute, identity-svc
-  `POST /api/district/iep`, brain-svc sync writes.
+- Retirements at cutover (wired, flag default OFF): legacy IEP write
+  routes across the apps/web BFF (23 entry points), family-svc contribute,
+  and identity-svc `POST /api/district/iep` return typed `410`s naming
+  their canonical replacements when `iep_canonical_cutover` is ON;
+  brain-svc sync-write retirement follows at cutover.
 
 ## 7. IEP Agent architecture
 

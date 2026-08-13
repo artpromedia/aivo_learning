@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | G-01 | Three parallel IEP systems + two mirrors; no single canonical plane | CURRENT_STATE_AUDIT §headline | CANONICAL(new): `sped_*` plane + iep-svc sole writer; migration plan |
 | G-02 | Core `@aivo/db` IEP tables have NO `tenant_id` (only `iep_evaluations`); admin rollup forced cross-tenant | packages/db/src/schema/learners.ts | CANONICAL(new): full scope chain on every `sped_*` row; legacy frozen at cutover |
-| G-03 | identity-svc `POST /api/district/iep` writes the compliance mirror, bypassing the authoring lifecycle (contradicts ADR 0010 "no new writers") | identity-svc district routes | CANONICAL(new) + retirement; write route 410s at cutover |
+| G-03 | identity-svc `POST /api/district/iep` writes the compliance mirror, bypassing the authoring lifecycle (contradicts ADR 0010 "no new writers") | identity-svc district routes | **WIRED**: 410 under `iep_canonical_cutover` naming the migration framework; retires at cutover |
 | G-04 | brain-svc sync job scans ALL tenants in one transaction, no advisory lock, no real CronJob (docstring claims one) | services/brain-svc/src/brain_svc/jobs/iep_progress_sync.py | CANONICAL(new): job retired for durable observation ingestion |
 | G-05 | Non-durable MASTERY_UPDATED subscriber writes goal progress in-process; downtime silently loses events | apps/web progressSync registration in bootstrap | CANONICAL(new): transactional outbox + durable consumers with dedupe/replay/dead-letter |
 
@@ -23,7 +23,7 @@
 | G-06 | Bidirectional substring goal matching (`findGoalForSubject`); 'art' can hit 'Language Arts'; first match wins | apps/web progressSync.ts:75 | BURNDOWN; replaced by exact skill/goal-id linkage (`linkage.ts`, tested) |
 | G-07 | Universal 50/80% status bands regardless of the goal's own criterion | progressSync.ts:35, service.ts statusForPct, drafter fallback cuts | BURNDOWN; replaced by per-plan decision rules (`compute.ts`, tested) |
 | G-08 | Tutor mastery (`after*100`) written directly as legal goal progress, blended across sources with no human confirmation | progressSync onMasteryUpdated | BURNDOWN; canonical observations carry channel/support/instrument and only enter via team-approved measurement plans |
-| G-09 | family-svc renders 0% on domain mismatch (`masteryMap[domain] || 0`) — zero substituted for missing | family-svc iep.ts | CANONICAL(new): projections render `insufficient_data`/reason words, never 0 |
+| G-09 | family-svc renders 0% on domain mismatch (`masteryMap[domain] || 0`) — zero substituted for missing | family-svc iep.ts | CANONICAL(new): family read model renders worded statuses, never 0; contribute write 410s under the cutover flag; legacy reads repoint at cutover |
 | G-10 | Mastery-scale inconsistency (0..1 vs %) under-reports some family/therapist endpoints to ~0–1% | family-svc extractBrainMastery | CANONICAL(new); legacy read adapters normalize during window |
 | G-11 | DAPE track membership from goal-text keyword regex ('ball', 'stand', 'rock'); default 'locomotor' | packages/scoring/src/dape.ts | BURNDOWN; explicit links at migration |
 | G-12 | Progress-note delivery silently never fires for family-created goals (env author id + profile id absent) | brain-svc sync job | CANONICAL(new): release is an explicit human action with delivery receipts |
@@ -38,7 +38,7 @@
 
 | # | Gap | Evidence | Status |
 | --- | --- | --- | --- |
-| G-14 | `requestSignature` is a demo no-op (audits + events, no delivery/e-sign flow) | apps/web service.ts | CANONICAL(new): signature requests with delivery evidence, step-up auth, invalidation |
+| G-14 | `requestSignature` is a demo no-op (audits + events, no delivery/e-sign flow) | apps/web service.ts | **BUILT** canonically (version-hash-bound signatures + invalidation); legacy path 410s under the cutover flag |
 | G-15 | Own-signature identification by name string in UI | LivingIEP.tsx | CANONICAL(new): authenticated signer identity (person id + authority basis) |
 | G-16 | Therapist caseload scope ignores profile status — a service line on an archived profile grants indefinite read | apps/web scope.ts | CANONICAL(new): service assignment scoped to ACTIVE prescriptions with effective dates |
 | G-17 | Demo seed writes a complete fixture IEP on first connect outside prod/staging; single-tenant `tenant-demo` default | apps/web db/seed.ts | OPEN (legacy stack, dev-only by construction); canonical plane has no fixture seed; flagged for cutover deletion |
@@ -46,7 +46,7 @@
 | G-19 | No PWN typed-fact model; PWN was a URL on meetings | apps/web iep_meetings.pwnUrl | CANONICAL(new): typed PWN + blocking validators + countersign (built, tested) |
 | G-20 | No meetings model beyond title/time/tag; no excusals, participation attempts, interpreter tracking | apps/web iep_meetings | CANONICAL(new): full meeting/participant/excusal/attempt model in `sped_*` |
 | G-21 | No compliance packs; legal shape lived in code and prompts | repo-wide | CANONICAL(new): versioned packs, federal baseline shipped `draft`, legal gate |
-| G-22 | No Ed-Fi adapter; no IEP import/export framework | integration-svc | OPEN → INTEROPERABILITY_PLAN (adapter feature-gated; migration framework tables built; service endpoints wave 2) |
+| G-22 | No Ed-Fi adapter; no IEP import/export framework | integration-svc | **BUILT**: export-only Ed-Fi SEDM 6.1 adapter (feature-gated `edfiSedm61`, pinned edfi-sedm/6.1/adapter@1.0.0, passthrough + mapping report, canonical-API reads only); canonical JSON/CSV/transfer/parent exports + migration-run framework live in iep-svc; per-vendor import transforms remain blocked on vendor fixtures |
 | G-23 | No agent surface (session/tools/citations/audiences) | ai-svc | Built on this branch: iep-svc orchestrator + ai-svc `/api/ai/iep-agent/turn` |
 | G-24 | assessment-svc IEP stack headless; two "authoritative" stacks contradict | api-client unimported | CANONICAL(new): one writer; evaluation workflow becomes referenced evidence |
 | G-25 | `resolveLearnerAccess` not uniformly adopted (shadow authorizers; console bypass) | ADR 0007, identity-svc | CANONICAL(new): iep-svc authz uses the canonical resolver + relationship bases exclusively |
