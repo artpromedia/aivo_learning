@@ -165,17 +165,28 @@ scaffold landing (final test log below).
   drift gate in sync (citation gate covers AI-authored material segments).
 - `@aivo/db`: build clean · migration 0217 apply/down/re-apply round-trip
   on real Postgres 16 · schema-migration parity test passed twice.
-- `services/iep-svc`: build clean · 126/126 tests (domain core, lifecycle,
-  compliance evaluate, authz, and the 22-scenario agent evaluation
-  corpus) · 31 registered route handlers across 7 route modules ·
-  registered in ci/components.json.
+- `services/iep-svc`: build clean · 175/175 tests (domain core, lifecycle,
+  compliance evaluate, authz, the 22-scenario agent evaluation corpus,
+  and 49 wave-2 route/domain tests) · 78 operationIds across 12 route
+  modules — wave 2 adds meetings/excusals/participation with role
+  readiness, typed PWN issuance (deterministic narrative + countersign +
+  409-on-incomplete), guardian-only consents, version-hash-bound
+  signatures with invalidation, recommendations with server-computed
+  required chains and the 8-step compensating apply saga (typed patch
+  applier for all 22 patch kinds), agent session routes wiring the
+  governed orchestrator to ai-svc, role-scoped read models (caseload,
+  teacher implementation projection, provider services, family overview,
+  district aggregates with small-cohort suppression), and the
+  migration-run framework (runs/conflicts/receipts, apply gate,
+  rollback; migration 0218 + reviewed down file) · registered in
+  ci/components.json.
 - `services/ai-svc`: 863 passed / 9 pre-existing skips (full suite) ·
   ruff and mypy clean · contract parity tests pin the pydantic twins to
   the generated JSON Schemas.
 - `pnpm iep:canonical`: 0 P0 · 8 pinned legacy burn-down findings.
 - `node scripts/run-all-audits.mjs`: 43/43 release gates passed.
 
-### Known wave-2 follow-ups flagged during integration
+### Known follow-ups flagged during integration
 
 1. `sped_lifecycle_transitions` table (transitions currently journal to
    the hash-chained audit ledger + outbox only).
@@ -193,3 +204,15 @@ scaffold landing (final test log below).
    migration-job/health/JWT wiring).
 7. RLS rollout migration for `sped_*` (current authz uses explicit
    tenant-scoped WHERE clauses, matching 0212–0216 precedent).
+8. Rights-transfer field on `sped_iep_plans` to unlock eligible-student
+   consent authority (consents are guardian-only until then).
+9. `linked_recommendation_id` on `sped_notices` so the minor-chain
+   parent-notification step binds to a real notice rather than being
+   satisfied on staff approval.
+10. Event-driven saga re-trigger when a chain completes after decision
+    time (today: inline at decision + manual resume endpoint).
+11. Cross-service evidence reads for the agent tools that currently
+    return honest empty receipts (brain profile, assessments, classroom
+    evidence, team observations, parent input).
+12. Per-vendor migration source adapters (framework machinery is in;
+    transforms land per verified vendor spec/fixture).
