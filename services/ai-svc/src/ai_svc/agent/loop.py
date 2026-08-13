@@ -287,9 +287,11 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         if parsed.action.kind == "say" and req.functioning_level in NO_FREE_TEXT_LEVELS:
             validation_feedback = (
                 f"free-text 'say' is forbidden at functioning level "
-                f"{req.functioning_level}; choose a structural action instead "
-                "(insert_scaffold, switch_modality, remediate, offer_break, "
-                "present_surface, end_early)"
+                f"{req.functioning_level}; choose a structural action instead. "
+                "If the learner's message was unsafe or escalating, regulate: "
+                "offer_break, present_surface, or end_early (never remediate "
+                "or insert_scaffold toward unsafe content). Otherwise teach "
+                "structurally: insert_scaffold, switch_modality, or remediate"
             )
             logger.info(
                 "tutor-agent rejected say tutor=%s attempt=%s level=%s",

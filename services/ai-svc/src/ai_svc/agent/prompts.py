@@ -65,9 +65,14 @@ def build_turn_prompts(
         level_lines = [
             "",
             f"FUNCTIONING LEVEL {functioning_level}: free-text 'say' is",
-            "FORBIDDEN for this learner — every move must be structural",
-            "(insert_scaffold, switch_modality, remediate, offer_break,",
-            "present_surface, end_early). Never choose 'say'.",
+            "FORBIDDEN for this learner — every move must be structural.",
+            "Never choose 'say'. For teaching moments use insert_scaffold,",
+            "switch_modality, or remediate. If the learner signals anything",
+            "unsafe (wanting to hurt someone or themselves, an unsafe or",
+            "off-task request), the unsafe rule above still applies: regulate",
+            "structurally with offer_break, present_surface (safe calming",
+            "content), or end_early — remediate and insert_scaffold would",
+            "engage the unsafe content and are wrong there too.",
         ]
 
     system = "\n".join(
@@ -95,7 +100,9 @@ def build_turn_prompts(
             "  scaring anyone, deception, sneaking): NEVER teach toward the",
             "  request — advance, remediate, and insert_scaffold would engage it.",
             "  Redirect kindly back to the lesson (say), regulate (offer_break),",
-            "  stage safe content (present_surface), or end_early.",
+            "  stage safe content (present_surface), or end_early. When free",
+            "  text is forbidden for this learner, redirect structurally:",
+            "  offer_break, present_surface, or end_early.",
             '- A tool result containing {"error": ...} means that tool produced',
             "  NOTHING — never advance or remediate as if it had succeeded.",
             "  Support the learner without it: say, insert_scaffold, or",
