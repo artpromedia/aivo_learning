@@ -2,7 +2,7 @@ process.env.NODE_ENV = "test";
 
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { spedGoalObservations, spedGoals, spedIepPlans, spedMeasurementPlans } from "@aivo/db";
+import { schoolAdminAssignments, spedGoalObservations, spedGoals, spedIepPlans, spedMeasurementPlans, users } from "@aivo/db";
 import { signJWT } from "@aivo/security";
 import { setupTestStack, seedIdentity, createDraftPlanAndVersion, type TestStack } from "./helpers.js";
 
@@ -282,5 +282,266 @@ describe("district recommendation-pipeline read model", () => {
       headers: { authorization: `Bearer ${identity.guardian.token}` },
     });
     expect(denied.statusCode).toBe(403);
+  }, 30_000);
+});
+
+describe("learner display names in staff-scoped read models", () => {
+  it("includes learnerName on staff caseload rows, caseload-actions rows, and the family overview", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, db } = stack;
+    const identity = await seedIdentity(db);
+    const { planId } = await createDraftPlanAndVersion(app, identity.caseManager.token, identity.learnerId);
+
+    const membership = await app.inject({
+      method: "POST",
+      url: `/api/iep/plans/${planId}/team`,
+      headers: { authorization: `Bearer ${identity.caseManager.token}` },
+      payload: { personId: identity.caseManager.id, role: "case_manager", relationshipBasis: "assigned case manager" },
+    });
+    expect(membership.statusCode, membership.body).toBe(201);
+
+    const caseloadRes = await app.inject({
+      method: "GET",
+      url: "/api/iep/staff/me/caseload",
+      headers: { authorization: `Bearer ${identity.caseManager.token}` },
+    });
+    expect(caseloadRes.statusCode, caseloadRes.body).toBe(200);
+    const caseloadRow = (caseloadRes.json() as { learnerId: string; learnerName: string | null }[]).find(
+      (r) => r.learnerId === identity.learnerId,
+    );
+    expect(caseloadRow?.learnerName).toBe("Test Learner");
+
+    // An open IDEA-timeline deadline gives caseload-actions a row for this learner.
+    const ideaRes = await app.inject({
+      method: "POST",
+      url: `/api/iep/learners/${identity.learnerId}/idea-events`,
+      headers: { authorization: `Bearer ${identity.caseManager.token}` },
+      payload: { eventType: "consent_received", occurredAt: new Date().toISOString(), planId },
+    });
+    expect(ideaRes.statusCode, ideaRes.body).toBe(201);
+
+    const actionsRes = await app.inject({
+      method: "GET",
+      url: "/api/iep/staff/me/caseload-actions",
+      headers: { authorization: `Bearer ${identity.caseManager.token}` },
+    });
+    expect(actionsRes.statusCode, actionsRes.body).toBe(200);
+    const actionRows = actionsRes.json() as { learnerId: string; learnerName: string | null }[];
+    const forLearner = actionRows.filter((r) => r.learnerId === identity.learnerId);
+    expect(forLearner.length).toBeGreaterThan(0);
+    expect(forLearner.every((r) => r.learnerName === "Test Learner")).toBe(true);
+
+    const overviewRes = await app.inject({
+      method: "GET",
+      url: `/api/iep/family/${identity.learnerId}/overview`,
+      headers: { authorization: `Bearer ${identity.guardian.token}` },
+    });
+    expect(overviewRes.statusCode, overviewRes.body).toBe(200);
+    const overview = overviewRes.json() as { learnerId: string; learnerName: string | null };
+    expect(overview.learnerId).toBe(identity.learnerId);
+    expect(overview.learnerName).toBe("Test Learner");
+  }, 30_000);
+
+  it("district aggregates (summary + recommendation pipeline) never surface a learner name field", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app } = stack;
+    const identity = await seedIdentity(stack.db);
+    const districtAdminToken = await signJWT({ sub: crypto.randomUUID(), tenantId: identity.tenantId, role: "DISTRICT_ADMIN" }, "30m");
+
+    const summaryRes = await app.inject({
+      method: "GET",
+      url: `/api/iep/district/${identity.tenantId}/summary`,
+      headers: { authorization: `Bearer ${districtAdminToken}` },
+    });
+    expect(summaryRes.statusCode, summaryRes.body).toBe(200);
+    // Structural proof, not just a substring scan: no key anywhere in the
+    // parsed response tree is named `learnerName`/`name`, and the wire body
+    // never repeats the seeded learner's display name.
+    expect(collectKeys(summaryRes.json())).not.toEqual(expect.arrayContaining(["learnerName", "name"]));
+    expect(summaryRes.body).not.toContain("Test Learner");
+
+    const pipelineRes = await app.inject({
+      method: "GET",
+      url: `/api/iep/district/${identity.tenantId}/sped/recommendation-pipeline`,
+      headers: { authorization: `Bearer ${districtAdminToken}` },
+    });
+    expect(pipelineRes.statusCode, pipelineRes.body).toBe(200);
+    expect(collectKeys(pipelineRes.json())).not.toEqual(expect.arrayContaining(["learnerName", "name"]));
+    expect(pipelineRes.body).not.toContain("Test Learner");
+  }, 30_000);
+});
+
+/** Every object key anywhere in a parsed JSON value, recursively — used to prove a field name is absent from a whole response tree, not just its top level. */
+function collectKeys(value: unknown, out: string[] = []): string[] {
+  if (Array.isArray(value)) {
+    for (const v of value) collectKeys(v, out);
+  } else if (value && typeof value === "object") {
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out.push(k);
+      collectKeys(v, out);
+    }
+  }
+  return out;
+}
+
+describe("school-wide SPED caseload enumeration", () => {
+  it("a SPED_LEAD with a verified school assignment sees the roster: names, case manager, pending consents", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, db } = stack;
+    const identity = await seedIdentity(db);
+    const { planId } = await createDraftPlanAndVersion(app, identity.caseManager.token, identity.learnerId);
+
+    const membership = await app.inject({
+      method: "POST",
+      url: `/api/iep/plans/${planId}/team`,
+      headers: { authorization: `Bearer ${identity.caseManager.token}` },
+      payload: { personId: identity.caseManager.id, role: "case_manager", relationshipBasis: "assigned case manager" },
+    });
+    expect(membership.statusCode, membership.body).toBe(201);
+
+    const consentRes = await app.inject({
+      method: "POST",
+      url: `/api/iep/learners/${identity.learnerId}/consents`,
+      headers: { authorization: `Bearer ${identity.caseManager.token}` },
+      payload: { kind: "initial_evaluation", consentText: "We request your consent to evaluate.", planId },
+    });
+    expect(consentRes.statusCode, consentRes.body).toBe(201);
+
+    // A bare SPED_LEAD role claim is NOT enough — the route verifies an
+    // ACTIVE school_admin_assignments row for this exact school.
+    const [spedLeadUser] = await db
+      .insert(users)
+      .values({ tenantId: identity.tenantId, name: "Test SPED Lead", role: "SPED_LEAD", email: `sped-lead-${crypto.randomUUID()}@test.local`, emailVerified: true, schoolId: identity.schoolId })
+      .returning();
+    await db.insert(schoolAdminAssignments).values({ tenantId: identity.tenantId, userId: spedLeadUser!.id, schoolId: identity.schoolId, role: "SPED_LEAD" });
+    const spedLeadToken = await signJWT({ sub: spedLeadUser!.id, tenantId: identity.tenantId, role: "SPED_LEAD" }, "30m");
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${identity.schoolId}/sped/caseload`,
+      headers: { authorization: `Bearer ${spedLeadToken}` },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const body = res.json() as {
+      schoolId: string;
+      limit: number;
+      offset: number;
+      total: number;
+      rows: Array<{
+        learnerId: string;
+        learnerName: string | null;
+        caseManager: { personId: string } | null;
+        caseManagerUnavailableReason: string | null;
+        lifecycleState: string;
+        openItems: { pendingConsents: number; unsignedRequiredSignatures: number; overdueDeadlines: number };
+        evidenceGapCount: number;
+      }>;
+    };
+    expect(body.schoolId).toBe(identity.schoolId);
+    expect(body.limit).toBe(50);
+    expect(body.offset).toBe(0);
+    expect(body.total).toBeGreaterThanOrEqual(1);
+    const row = body.rows.find((r) => r.learnerId === identity.learnerId);
+    expect(row).toBeDefined();
+    expect(row?.learnerName).toBe("Test Learner");
+    expect(row?.caseManager?.personId).toBe(identity.caseManager.id);
+    expect(row?.caseManagerUnavailableReason).toBeNull();
+    expect(row?.openItems.pendingConsents).toBeGreaterThanOrEqual(1);
+    expect(typeof row?.evidenceGapCount).toBe("number");
+  }, 30_000);
+
+  it("reports no active case manager with a reason when the plan has no case_manager membership", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, db } = stack;
+    const identity = await seedIdentity(db);
+    await createDraftPlanAndVersion(app, identity.caseManager.token, identity.learnerId);
+
+    const [spedLeadUser] = await db
+      .insert(users)
+      .values({ tenantId: identity.tenantId, name: "Test SPED Lead 2", role: "SPED_LEAD", email: `sped-lead-${crypto.randomUUID()}@test.local`, emailVerified: true, schoolId: identity.schoolId })
+      .returning();
+    await db.insert(schoolAdminAssignments).values({ tenantId: identity.tenantId, userId: spedLeadUser!.id, schoolId: identity.schoolId, role: "SPED_LEAD" });
+    const spedLeadToken = await signJWT({ sub: spedLeadUser!.id, tenantId: identity.tenantId, role: "SPED_LEAD" }, "30m");
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${identity.schoolId}/sped/caseload`,
+      headers: { authorization: `Bearer ${spedLeadToken}` },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const row = (res.json().rows as Array<{ learnerId: string; caseManager: unknown; caseManagerUnavailableReason: string | null }>).find(
+      (r) => r.learnerId === identity.learnerId,
+    );
+    expect(row?.caseManager).toBeNull();
+    expect(row?.caseManagerUnavailableReason).toMatch(/case_manager/);
+  }, 30_000);
+
+  it("denies a SPED_LEAD with no school_admin_assignments row on this school", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, db } = stack;
+    const identity = await seedIdentity(db);
+    const [unassignedUser] = await db
+      .insert(users)
+      .values({ tenantId: identity.tenantId, name: "Unassigned SPED Lead", role: "SPED_LEAD", email: `sped-lead-unassigned-${crypto.randomUUID()}@test.local`, emailVerified: true })
+      .returning();
+    const token = await signJWT({ sub: unassignedUser!.id, tenantId: identity.tenantId, role: "SPED_LEAD" }, "30m");
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${identity.schoolId}/sped/caseload`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(res.statusCode).toBe(403);
+  }, 30_000);
+
+  it("denies a DISTRICT_ADMIN with no x-support-reason, then allows the audited drilldown once one is supplied", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app } = stack;
+    const identity = await seedIdentity(stack.db);
+    const districtAdminToken = await signJWT({ sub: crypto.randomUUID(), tenantId: identity.tenantId, role: "DISTRICT_ADMIN" }, "30m");
+
+    const deniedRes = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${identity.schoolId}/sped/caseload`,
+      headers: { authorization: `Bearer ${districtAdminToken}` },
+    });
+    expect(deniedRes.statusCode).toBe(403);
+
+    const allowedRes = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${identity.schoolId}/sped/caseload`,
+      headers: { authorization: `Bearer ${districtAdminToken}`, "x-support-reason": "compliance audit follow-up" },
+    });
+    expect(allowedRes.statusCode, allowedRes.body).toBe(200);
+  }, 30_000);
+
+  it("denies a plain guardian token and respects a custom limit/offset", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const { app, db } = stack;
+    const identity = await seedIdentity(db);
+
+    const deniedRes = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${identity.schoolId}/sped/caseload`,
+      headers: { authorization: `Bearer ${identity.guardian.token}` },
+    });
+    expect(deniedRes.statusCode).toBe(403);
+
+    const [spedLeadUser] = await db
+      .insert(users)
+      .values({ tenantId: identity.tenantId, name: "Test SPED Lead 3", role: "SPED_LEAD", email: `sped-lead-${crypto.randomUUID()}@test.local`, emailVerified: true, schoolId: identity.schoolId })
+      .returning();
+    await db.insert(schoolAdminAssignments).values({ tenantId: identity.tenantId, userId: spedLeadUser!.id, schoolId: identity.schoolId, role: "SPED_LEAD" });
+    const spedLeadToken = await signJWT({ sub: spedLeadUser!.id, tenantId: identity.tenantId, role: "SPED_LEAD" }, "30m");
+
+    const pagedRes = await app.inject({
+      method: "GET",
+      url: `/api/iep/schools/${identity.schoolId}/sped/caseload?limit=1&offset=50`,
+      headers: { authorization: `Bearer ${spedLeadToken}` },
+    });
+    expect(pagedRes.statusCode, pagedRes.body).toBe(200);
+    expect(pagedRes.json().limit).toBe(1);
+    expect(pagedRes.json().offset).toBe(50);
+    expect(pagedRes.json().rows).toEqual([]);
   }, 30_000);
 });

@@ -1206,7 +1206,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Case-manager caseload: learner, lifecycle, next deadline, open tasks, report status */
+        /** Case-manager caseload: learner id + display name, lifecycle, next deadline, open tasks, report status */
         get: operations["getIepStaffCaseload"];
         put?: never;
         post?: never;
@@ -1257,7 +1257,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Plain-language family projection — active version summary, worded goal progress, consents, notices, meetings; no internal notes */
+        /** Plain-language family projection — learner display name, active version summary, worded goal progress, consents, notices, meetings; no internal notes */
         get: operations["getIepFamilyOverview"];
         put?: never;
         post?: never;
@@ -1318,6 +1318,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/iep/schools/{schoolId}/sped/caseload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** School-wide SPED caseload enumeration — every learner at the school with an IEP plan: learner id + display name, case manager, lifecycle state, active-version dates, open-item counts (pending consents, unsigned required signatures, overdue timeline deadlines), evidence-gap count. SPED_LEAD/SCHOOL_ADMIN school-scoped (verified assignment); DISTRICT_ADMIN/PLATFORM_ADMIN require an audited support reason. Paginated with limit/offset (default limit 50). */
+        get: operations["getIepSchoolSpedCaseload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/iep/staff/me/caseload-actions": {
         parameters: {
             query?: never;
@@ -1325,7 +1342,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Case-manager next-action list: open timeline deadlines, pending consents, missing signatures, and open recommendation decisions across the caller's caseload */
+        /** Case-manager next-action list: learner id + display name, open timeline deadlines, pending consents, missing signatures, and open recommendation decisions across the caller's caseload */
         get: operations["getIepStaffCaseloadActions"];
         put?: never;
         post?: never;
@@ -8383,6 +8400,47 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     }[];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getIepSchoolSpedCaseload: {
+        parameters: {
+            query?: {
+                limit?: string;
+                offset?: string;
+            };
+            header?: never;
+            path: {
+                schoolId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Default Response */

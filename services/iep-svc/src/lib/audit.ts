@@ -138,7 +138,10 @@ export type IepAuditEventType =
   | "IEP_EVIDENCE_READINESS_READ"
   | "IEP_SCHOOL_QUEUES_READ"
   | "IEP_CASELOAD_ACTIONS_READ"
-  | "IEP_RECOMMENDATION_PIPELINE_READ";
+  | "IEP_RECOMMENDATION_PIPELINE_READ"
+  // School-wide caseload enumeration (school-scoped staff read; DISTRICT_ADMIN/
+  // PLATFORM_ADMIN reads of the same route are audited as IEP_DRILLDOWN_READ)
+  | "IEP_SCHOOL_CASELOAD_READ";
 
 export interface EmitIepAuditInput {
   db: unknown;

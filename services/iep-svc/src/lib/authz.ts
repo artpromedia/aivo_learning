@@ -22,9 +22,10 @@
  * `supportReason` drilldown grant (the same convention `resolveLearnerAccess`
  * enforces platform-wide).
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import {
   resolveLearnerAccess,
+  schoolAdminAssignments,
   spedServicePrescriptions,
   spedTeamMemberships,
   type Database,
@@ -407,5 +408,64 @@ export function requireSchoolScope(claims: AuthClaims, schoolId: string): AuthzD
       tenantId: claims.tenantId,
     };
   }
+  return deny("no_active_relationship");
+}
+
+/**
+ * School-scoped authority for a route that enumerates IDENTIFIED rows across
+ * a WHOLE school (a case-manager caseload roster with names) rather than one
+ * learner or an aggregate count. Unlike `requireSchoolScope` above — a bare
+ * ROLE gate, by design (see its own doc comment: a route listing a whole
+ * school's plans must authorize itself, not trust the role alone) — this
+ * verifies the actor's OWN active `school_admin_assignments` row for
+ * `schoolId` (the SAME table `resolveLearnerAccess` checks per-learner), so
+ * a SPED_LEAD/SCHOOL_ADMIN token cannot enumerate a school they hold no
+ * assignment on.
+ *
+ * DISTRICT_ADMIN/PLATFORM_ADMIN instead require an explicit `supportReason`
+ * — the same "admin_requires_reason" convention `resolveLearnerAccess`
+ * enforces for a single-learner drilldown — because a whole-school roster of
+ * names is materially more sensitive than the queue counts
+ * `requireSchoolScope` gates unconditionally. Callers audit this as a
+ * drilldown whenever `reason === "granted_support_access"`, matching every
+ * other admin-drilldown read in this service.
+ */
+export async function requireSchoolCaseloadScope(
+  db: Database,
+  claims: AuthClaims,
+  schoolId: string,
+  opts: { supportReason?: string } = {},
+): Promise<AuthzDecision> {
+  if (!claims.sub) return deny("unauthenticated");
+  if (!schoolId) return deny("invalid_input");
+  const role = (claims.role ?? "").toUpperCase();
+
+  if (role === "SPED_LEAD" || role === "SCHOOL_ADMIN") {
+    if (!claims.tenantId) return deny("unauthenticated");
+    const [assignment] = await db
+      .select({ id: schoolAdminAssignments.id })
+      .from(schoolAdminAssignments)
+      .where(
+        and(
+          eq(schoolAdminAssignments.userId, claims.sub),
+          eq(schoolAdminAssignments.schoolId, schoolId),
+          eq(schoolAdminAssignments.tenantId, claims.tenantId),
+          isNull(schoolAdminAssignments.removedAt),
+        ),
+      )
+      .limit(1);
+    if (!assignment) return deny("no_active_relationship");
+    const relationship: IepRelationship = role === "SPED_LEAD" ? "sped_lead" : "school_admin";
+    return { allow: true, relationship, relationships: [relationship], reason: "granted", tenantId: claims.tenantId };
+  }
+
+  if (role === "DISTRICT_ADMIN" || role === "PLATFORM_ADMIN") {
+    if (!opts.supportReason || opts.supportReason.trim().length === 0) {
+      return deny("admin_requires_reason");
+    }
+    const relationship: IepRelationship = role === "PLATFORM_ADMIN" ? "platform_support" : "district_admin";
+    return { allow: true, relationship, relationships: [relationship], reason: "granted_support_access", tenantId: claims.tenantId };
+  }
+
   return deny("no_active_relationship");
 }
