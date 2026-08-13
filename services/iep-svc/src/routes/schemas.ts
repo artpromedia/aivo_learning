@@ -968,7 +968,35 @@ export const createIepPwnSchema = {
     additionalProperties: false,
     properties: pwnFields,
   },
-  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+  /** 200 = a PWN already exists for this notice (returned, never duplicated). */
+  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const listIepMeetingParticipantsSchema = {
+  tags: ["Meetings"],
+  operationId: "listIepMeetingParticipants",
+  summary: "List a meeting's participants",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const listIepMeetingExcusalsSchema = {
+  tags: ["Meetings"],
+  operationId: "listIepMeetingExcusals",
+  summary: "List a meeting's excusal requests",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const getIepPwnByNoticeSchema = {
+  tags: ["Notices"],
+  operationId: "getIepPwnByNotice",
+  summary: "Get the PWN attached to a notice, if one exists",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["noticeId"], additionalProperties: true, properties: { noticeId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
 } as const;
 
 export const getIepPwnSchema = {

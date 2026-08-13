@@ -24,6 +24,7 @@ import {
   countersignIepPwnSchema,
   createIepNoticeSchema,
   createIepPwnSchema,
+  getIepPwnByNoticeSchema,
   deliverIepNoticeSchema,
   draftIepPwnNarrativeSchema,
   getIepNoticeSchema,
@@ -165,6 +166,14 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       const access = await requireStaffOnLearner(db, claims, notice.learnerId, "iep_pwn_create", { supportReason: supportReasonFrom(req) });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
 
+      // One PWN per notice: a repeat create returns the existing row (200)
+      // instead of minting a duplicate legal document.
+      const [existing] = await db
+        .select()
+        .from(spedPriorWrittenNotices)
+        .where(and(eq(spedPriorWrittenNotices.noticeId, noticeId), eq(spedPriorWrittenNotices.tenantId, notice.tenantId)));
+      if (existing) return reply.status(200).send(existing);
+
       const [row] = await db
         .insert(spedPriorWrittenNotices)
         .values({
@@ -194,6 +203,25 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
 
       await emitIepAudit({ db, request: req, eventType: "IEP_PWN_CREATED", tenantId: notice.tenantId, learnerId: notice.learnerId, resourceId: row!.id, resourceType: "sped_prior_written_notice", details: { noticeId } });
       return reply.status(201).send(row);
+    },
+  );
+
+  app.get(
+    "/api/iep/notices/:noticeId/pwn",
+    { schema: getIepPwnByNoticeSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { noticeId } = req.params as { noticeId: string };
+      const [notice] = await db.select().from(spedNotices).where(and(eq(spedNotices.id, noticeId), eq(spedNotices.tenantId, claims.tenantId ?? "")));
+      if (!notice) return reply.status(404).send({ error: "Not found" });
+      const access = await requireStaffOnLearner(db, claims, notice.learnerId, "iep_pwn_read", { supportReason: supportReasonFrom(req) });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const [pwn] = await db
+        .select()
+        .from(spedPriorWrittenNotices)
+        .where(and(eq(spedPriorWrittenNotices.noticeId, noticeId), eq(spedPriorWrittenNotices.tenantId, notice.tenantId)));
+      if (!pwn) return reply.status(404).send({ error: "No PWN exists for this notice." });
+      return reply.send(pwn);
     },
   );
 

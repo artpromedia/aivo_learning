@@ -27,6 +27,8 @@ import { evaluateMeetingReadiness } from "../domain/compliance/evaluate.js";
 import { computeMeetingRoleSatisfaction, excusalGrantIssues, excusalRequestIssues } from "../domain/meetings.js";
 import {
   addIepMeetingParticipantSchema,
+  listIepMeetingExcusalsSchema,
+  listIepMeetingParticipantsSchema,
   createIepMeetingSchema,
   decideIepExcusalSchema,
   getIepMeetingReadinessSchema,
@@ -188,6 +190,42 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
 
       await emitIepAudit({ db, request: req, eventType: "IEP_MEETING_UPDATED", tenantId: meeting.tenantId, learnerId: meeting.learnerId, resourceId: id, resourceType: "sped_meeting", details: { fields: Object.keys(body) } });
       return reply.send(updated);
+    },
+  );
+
+  app.get(
+    "/api/iep/meetings/:id/participants",
+    { schema: listIepMeetingParticipantsSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { id } = req.params as { id: string };
+      const meeting = await loadMeetingWithPlan(db, id, claims.tenantId ?? "");
+      if (!meeting) return reply.status(404).send({ error: "Not found" });
+      const access = await requireStaffOnLearner(db, claims, meeting.learnerId, "iep_meeting_read", { supportReason: supportReasonFrom(req) });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const rows = await db
+        .select()
+        .from(spedMeetingParticipants)
+        .where(and(eq(spedMeetingParticipants.meetingId, id), eq(spedMeetingParticipants.tenantId, meeting.tenantId)));
+      return reply.send(rows);
+    },
+  );
+
+  app.get(
+    "/api/iep/meetings/:id/excusals",
+    { schema: listIepMeetingExcusalsSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { id } = req.params as { id: string };
+      const meeting = await loadMeetingWithPlan(db, id, claims.tenantId ?? "");
+      if (!meeting) return reply.status(404).send({ error: "Not found" });
+      const access = await requireStaffOnLearner(db, claims, meeting.learnerId, "iep_meeting_read", { supportReason: supportReasonFrom(req) });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const rows = await db
+        .select()
+        .from(spedExcusals)
+        .where(and(eq(spedExcusals.meetingId, id), eq(spedExcusals.tenantId, meeting.tenantId)));
+      return reply.send(rows);
     },
   );
 
