@@ -39,8 +39,14 @@ export const spedOutbox = pgTable(
     eventType: varchar("event_type", { length: 120 }).notNull(),
     /** Full published event payload — schema owned by the emitting domain. */
     envelope: jsonb("envelope").notNull(),
-    correlationId: uuid("correlation_id"),
-    causationId: uuid("causation_id"),
+    /**
+     * Opaque trace ids (@aivo/events envelope contract): request-chain
+     * correlation ids are arbitrary strings (e.g. Fastify req ids), NOT
+     * uuids — a uuid type here rolled back every event-publishing
+     * transaction on real Postgres (E2E defect D1).
+     */
+    correlationId: text("correlation_id"),
+    causationId: text("causation_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     attempts: integer("attempts").notNull().default(0),
