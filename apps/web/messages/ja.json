@@ -13040,6 +13040,7 @@
         "sessionDates": "作成 {created} - 有効期限 {expires}",
         "signOut": "サインアウト",
         "signOutOthers": "他のセッションからサインアウト",
+        "showMoreSessions": "さらに{count}台のデバイスを表示",
         "signOutThisDevice": "このデバイスからサインアウト",
         "connectedAccounts": "連携済みアカウント",
         "connectedAccountsSub": "このアカウントに連携されているサインインプロバイダー。連携や解除はウェブのセキュリティ設定から行えます。",

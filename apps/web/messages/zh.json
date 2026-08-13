@@ -13040,6 +13040,7 @@
         "sessionDates": "创建于 {created} - 到期 {expires}",
         "signOut": "退出登录",
         "signOutOthers": "退出其他会话",
+        "showMoreSessions": "显示另外 {count} 台设备",
         "signOutThisDevice": "在此设备上退出登录",
         "connectedAccounts": "已连接的账户",
         "connectedAccountsSub": "已关联到此账户的登录提供方。可在网页安全设置中关联或取消关联。",

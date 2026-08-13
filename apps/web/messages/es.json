@@ -13040,6 +13040,7 @@
         "sessionDates": "Creada {created} - expira {expires}",
         "signOut": "Cerrar sesión",
         "signOutOthers": "Cerrar otras sesiones",
+        "showMoreSessions": "Mostrar {count} dispositivos más",
         "signOutThisDevice": "Cerrar sesión en este dispositivo",
         "connectedAccounts": "Cuentas conectadas",
         "connectedAccountsSub": "Proveedores de inicio de sesión vinculados a esta cuenta. Vincula o desvincula desde la configuración de seguridad web.",
