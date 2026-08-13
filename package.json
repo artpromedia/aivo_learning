@@ -56,6 +56,7 @@
     "admin:separation": "node scripts/check-admin-separation.mjs",
     "admin:platform-scope": "node scripts/check-admin-platform-scope.mjs",
     "rbac:audit": "node scripts/check-rbac-audit.mjs",
+    "iep:canonical": "node scripts/check-iep-canonical-plane.mjs",
     "audit-trail:audit": "node scripts/check-audit-trail.mjs",
     "forms:audit": "node scripts/check-forms-audit.mjs",
     "clicks:audit": "node scripts/check-clicks-audit.mjs",

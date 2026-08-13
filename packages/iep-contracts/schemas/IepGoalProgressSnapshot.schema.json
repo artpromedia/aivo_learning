@@ -1,0 +1,294 @@
+{
+  "$id": "https://contracts.aivolearning.com/iep/1.0.0/IepGoalProgressSnapshot.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/IepGoalProgressSnapshot",
+  "definitions": {
+    "IepGoalProgressSnapshot": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "human_entry",
+            "migration",
+            "applied_recommendation",
+            "integration_sync",
+            "system"
+          ]
+        },
+        "updatedAt": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdAt"
+        },
+        "updatedBy": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "supersedesId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "supersededById": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "correctionOfId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "correctionReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "dataClassification": {
+          "type": "string",
+          "enum": [
+            "iep_legal_record",
+            "evaluation_material",
+            "family_communication",
+            "clinical_note",
+            "operational_aggregate"
+          ]
+        },
+        "retentionClass": {
+          "type": "string",
+          "enum": [
+            "legal_record_retention",
+            "evidence_retention",
+            "communication_retention",
+            "operational_retention"
+          ]
+        },
+        "tenantId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "districtId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "schoolId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "learnerId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "planId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "versionId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "goalId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "objectiveId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "measurementPlanId": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+        },
+        "measurementPlanVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "computedAt": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdAt"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "insufficient_data",
+            "on_track",
+            "accelerating",
+            "monitor",
+            "below_expected",
+            "regressing",
+            "mastered",
+            "maintaining",
+            "access_barrier",
+            "measurement_plan_invalid"
+          ]
+        },
+        "currentLevel": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "asOf": {
+                "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdAt"
+              }
+            },
+            "required": [
+              "value",
+              "asOf"
+            ],
+            "additionalProperties": false
+          },
+          "propertyNames": {
+            "enum": [
+              "independent",
+              "supported"
+            ]
+          }
+        },
+        "trend": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "slopePerWeek": {
+                    "type": "number"
+                  },
+                  "observationCount": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "slopePerWeek",
+                  "observationCount"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "independent",
+              "supported"
+            ]
+          }
+        },
+        "expectedValueNow": {
+          "type": "number"
+        },
+        "sufficiency": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observationCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "includedObservationIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+          }
+        },
+        "excludedObservationIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdBy"
+          }
+        },
+        "maintenance": {
+          "type": "object",
+          "properties": {
+            "lastCheckAt": {
+              "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdAt"
+            },
+            "maintained": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "lastCheckAt",
+            "maintained"
+          ],
+          "additionalProperties": false
+        },
+        "generalization": {
+          "type": "object",
+          "properties": {
+            "settings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "demonstratedIn": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "settings",
+            "demonstratedIn"
+          ],
+          "additionalProperties": false
+        },
+        "dataFreshAsOf": {
+          "$ref": "#/definitions/IepGoalProgressSnapshot/properties/createdAt"
+        },
+        "interventionPhase": {
+          "type": "string"
+        },
+        "decisionTrace": {
+          "type": "object",
+          "properties": {
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fired": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "rule",
+            "fired"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "createdAt",
+        "createdBy",
+        "source",
+        "id",
+        "dataClassification",
+        "retentionClass",
+        "tenantId",
+        "districtId",
+        "schoolId",
+        "learnerId",
+        "planId",
+        "versionId",
+        "goalId",
+        "measurementPlanId",
+        "measurementPlanVersion",
+        "computedAt",
+        "status",
+        "currentLevel",
+        "trend",
+        "sufficiency",
+        "observationCount",
+        "includedObservationIds",
+        "excludedObservationIds",
+        "dataFreshAsOf",
+        "decisionTrace"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -12,4 +12,5 @@ export * from "./scoping.js";
 export * from "./domain-core.js";
 export * from "./domain-supports.js";
 export * from "./domain-process.js";
+export * from "./patches.js";
 export * from "./agent.js";

@@ -67,7 +67,11 @@ export async function getLivingIep(db: Db, actor: Actor, learnerId: string): Pro
   const deliveredPct = totalPlanned > 0 ? Math.round((totalDelivered / totalPlanned) * 100) : 0;
   const providers = new Set(serviceLines.map((x) => x.provider).filter(Boolean)).size;
   const medicaidMinutes = serviceLines.filter((x) => x._medicaid).reduce((a, x) => a + x._deliveredMin, 0);
-  const medicaid = `$${(medicaidMinutes * 4.13).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+  // Billable MINUTES, not dollars: a reimbursement amount requires a payer,
+  // jurisdiction, fee schedule, service code, and credential — none of which
+  // exist here. Claim values live exclusively in the billing subsystem once a
+  // valid fee schedule is configured; a flat per-minute rate is a fabrication.
+  const medicaid = `${medicaidMinutes.toLocaleString("en-US")} min`;
 
   // --- computed: approval progress on the live recommendation (server-computed, never client counts) ---
   let proposalOut: LivingIEP["proposal"];

@@ -1,0 +1,79 @@
+{
+  "$id": "https://contracts.aivolearning.com/iep/1.0.0/AgentTurnRequest.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/AgentTurnRequest",
+  "definitions": {
+    "AgentTurnRequest": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "learner_summary",
+            "progress_review",
+            "missing_evidence_review",
+            "iep_section_drafting",
+            "goal_drafting",
+            "progress_report_drafting",
+            "meeting_preparation",
+            "parent_explanation",
+            "provider_implementation_summary",
+            "recommendation_review",
+            "amendment_drafting",
+            "pwn_drafting",
+            "transition_planning",
+            "compliance_check",
+            "migration_review"
+          ]
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "district_sped_admin",
+            "school_sped_lead",
+            "case_manager",
+            "special_education_teacher",
+            "general_education_teacher",
+            "school_psychologist",
+            "speech_language_pathologist",
+            "occupational_therapist",
+            "physical_therapist",
+            "adapted_pe_provider",
+            "behavioral_specialist",
+            "lea_representative",
+            "parent_guardian",
+            "eligible_student",
+            "invited_specialist"
+          ]
+        },
+        "input": {
+          "type": "string"
+        },
+        "requestKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseVersionId": {
+          "$ref": "#/definitions/AgentTurnRequest/properties/sessionId"
+        },
+        "language": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sessionId",
+        "mode",
+        "audience",
+        "input",
+        "requestKey",
+        "baseVersionId"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
