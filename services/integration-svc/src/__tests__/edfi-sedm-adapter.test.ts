@@ -1,13 +1,15 @@
 /**
- * Ed-Fi SEDM 6.1 export adapter orchestration: feature gating, the honest
- * NOT_AVAILABLE_SOURCE findings for IDEA_EVENTS/SERVICE_DELIVERY on every
- * run, per-learner checkpointing (resume without re-exporting), and receipt
- * persistence (mapping version + adapter identity recorded on every row).
+ * Ed-Fi SEDM 6.1 export adapter orchestration: feature gating, IDEA_EVENTS/
+ * SERVICE_DELIVERY export (learner-scoped, independent of plan active-
+ * version state, with a source_read_error finding — never a thrown
+ * exception — on a failed read), per-learner checkpointing (resume without
+ * re-exporting), and receipt persistence (mapping version + adapter
+ * identity recorded on every row).
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { runEdFiSedmExport } from "../connectors/edfi_sedm/adapter.js";
 import { InMemoryEdFiSedmCheckpointStore } from "../connectors/edfi_sedm/receipt.js";
-import type { EdFiSedmSourceClient, SourceFetchResult } from "../connectors/edfi_sedm/source-client.js";
+import type { EdFiSedmSourceClient } from "../connectors/edfi_sedm/source-client.js";
 
 const FLAG = "AIVO_FEATURE_EDFI_SEDM_61";
 let savedFlag: string | undefined;
@@ -33,8 +35,6 @@ function planFor(learnerId: string, opts: { withActiveVersion?: boolean } = {}) 
 }
 
 function stubSourceClient(overrides: Partial<EdFiSedmSourceClient> = {}): EdFiSedmSourceClient {
-  const notAvailable = async () =>
-    ({ ok: false, status: 0, error: "no_source_route", reason: "stub" }) as SourceFetchResult<never>;
   return {
     getPlan: async (_t, planId) => {
       const learnerId = planId.replace("plan-", "");
@@ -80,8 +80,35 @@ function stubSourceClient(overrides: Partial<EdFiSedmSourceClient> = {}): EdFiSe
       };
     },
     getVersionGoals: async () => ({ ok: true, data: [] as never }),
-    getIdeaEvents: notAvailable,
-    getServiceDeliveries: notAvailable,
+    getIdeaEvents: async (_t, learnerId) => ({
+      ok: true,
+      data: [
+        {
+          id: `evt-${learnerId}`,
+          learnerId,
+          planId: `plan-${learnerId}`,
+          eventType: "referral",
+          occurredAt: "2025-09-02T13:00:00Z",
+          note: "Referral recorded.",
+        },
+      ] as never,
+    }),
+    getServiceDeliveries: async (_t, learnerId) => ({
+      ok: true,
+      data: [
+        {
+          id: `svcdel-${learnerId}`,
+          learnerId,
+          servicePrescriptionId: `rx-${learnerId}`,
+          scheduledFor: "2026-04-21T14:00:00Z",
+          outcome: "delivered",
+          deliveredMinutes: 45,
+          learnerAttended: true,
+          providerAttended: true,
+          makeupRequired: false,
+        },
+      ] as never,
+    }),
     ...overrides,
   };
 }
@@ -113,7 +140,7 @@ describe("runEdFiSedmExport — happy path", () => {
     process.env[FLAG] = "true";
   });
 
-  it("exports association + plan + goal + service-prescription documents for a learner with an active version", async () => {
+  it("exports association + plan + goal + service-prescription + IDEA-event + service-delivery documents for a learner with an active version", async () => {
     const result = await runEdFiSedmExport({
       tenantId: "tnt-1",
       targets: [{ learnerId: "lrn-1", planId: "plan-lrn-1" }],
@@ -125,20 +152,28 @@ describe("runEdFiSedmExport — happy path", () => {
     const [learnerResult] = result.results;
     expect(learnerResult!.status).toBe("exported");
     const surfaces = learnerResult!.documents.map((d) => d.meta.surface).sort();
-    expect(surfaces).toEqual(["SERVICE_PRESCRIPTIONS", "STUDENT_IEP", "STUDENT_IEP", "STUDENT_IEP_GOALS"]);
+    expect(surfaces).toEqual([
+      "IDEA_EVENTS",
+      "SERVICE_DELIVERY",
+      "SERVICE_PRESCRIPTIONS",
+      "STUDENT_IEP",
+      "STUDENT_IEP",
+      "STUDENT_IEP_GOALS",
+    ]);
   });
 
-  it("every run surfaces the honest NOT_AVAILABLE_SOURCE findings for IDEA_EVENTS and SERVICE_DELIVERY", async () => {
+  it("every run's capabilities report every surface ACTIVE now that IDEA_EVENTS/SERVICE_DELIVERY are sourced — no surface_unavailable_source findings", async () => {
     const result = await runEdFiSedmExport({
       tenantId: "tnt-1",
       targets: [{ learnerId: "lrn-1", planId: "plan-lrn-1" }],
       sourceClient: stubSourceClient(),
     });
+    expect(result.capabilities.every((c) => c.status === "ACTIVE")).toBe(true);
     const unavailable = result.findings.filter((f) => f.kind === "surface_unavailable_source");
-    expect(unavailable.map((f) => f.surface).sort()).toEqual(["IDEA_EVENTS", "SERVICE_DELIVERY"]);
+    expect(unavailable).toEqual([]);
   });
 
-  it("a plan with no active version skips goals/services and records a no_active_version finding, but still exports the association + plan documents", async () => {
+  it("a plan with no active version skips goals/services but still exports IDEA events and service deliveries (learner-scoped, not version-bound)", async () => {
     const sourceClient = stubSourceClient({
       getPlan: async () => ({ ok: true, data: planFor("lrn-2", { withActiveVersion: false }) as never }),
     });
@@ -148,8 +183,49 @@ describe("runEdFiSedmExport — happy path", () => {
       sourceClient,
     });
     const [learnerResult] = result.results;
-    expect(learnerResult!.documents.map((d) => d.meta.surface).sort()).toEqual(["STUDENT_IEP", "STUDENT_IEP"]);
+    expect(learnerResult!.documents.map((d) => d.meta.surface).sort()).toEqual([
+      "IDEA_EVENTS",
+      "SERVICE_DELIVERY",
+      "STUDENT_IEP",
+      "STUDENT_IEP",
+    ]);
     expect(learnerResult!.findings.some((f) => f.kind === "no_active_version")).toBe(true);
+  });
+
+  it("a failed IDEA-events read is a source_read_error finding, never a thrown exception, and does not block other surfaces", async () => {
+    const sourceClient = stubSourceClient({
+      getIdeaEvents: async () => ({ ok: false, status: 500, error: "iep-svc unavailable" }),
+    });
+    const result = await runEdFiSedmExport({
+      tenantId: "tnt-1",
+      targets: [{ learnerId: "lrn-1", planId: "plan-lrn-1" }],
+      sourceClient,
+    });
+    const [learnerResult] = result.results;
+    expect(learnerResult!.status).toBe("exported");
+    expect(learnerResult!.documents.some((d) => d.meta.surface === "IDEA_EVENTS")).toBe(false);
+    expect(learnerResult!.documents.some((d) => d.meta.surface === "SERVICE_DELIVERY")).toBe(true);
+    expect(learnerResult!.findings).toContainEqual(
+      expect.objectContaining({ kind: "source_read_error", surface: "IDEA_EVENTS" }),
+    );
+  });
+
+  it("a failed service-deliveries read is a source_read_error finding, never a thrown exception, and does not block other surfaces", async () => {
+    const sourceClient = stubSourceClient({
+      getServiceDeliveries: async () => ({ ok: false, status: 500, error: "iep-svc unavailable" }),
+    });
+    const result = await runEdFiSedmExport({
+      tenantId: "tnt-1",
+      targets: [{ learnerId: "lrn-1", planId: "plan-lrn-1" }],
+      sourceClient,
+    });
+    const [learnerResult] = result.results;
+    expect(learnerResult!.status).toBe("exported");
+    expect(learnerResult!.documents.some((d) => d.meta.surface === "SERVICE_DELIVERY")).toBe(false);
+    expect(learnerResult!.documents.some((d) => d.meta.surface === "IDEA_EVENTS")).toBe(true);
+    expect(learnerResult!.findings).toContainEqual(
+      expect.objectContaining({ kind: "source_read_error", surface: "SERVICE_DELIVERY" }),
+    );
   });
 
   it("a source read failure is a source_read_error finding, never a thrown exception", async () => {

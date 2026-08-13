@@ -300,23 +300,11 @@ export async function seedTeacherGrant(
   return rows[0].id;
 }
 
-/**
- * Record a referral IDEA event (`sped_idea_events`). iep-svc has NO HTTP
- * route that writes this table anywhere in its wave-1 route surface — only
- * `routes/read-models.ts` reads it (timeline evaluation for staff caseload).
- * SQL is the only way to seed it; documented explicitly at every call site
- * per the suite's rules on real defects.
- */
-export async function seedIdeaEvent(
-  stack: IepCanonicalStack,
-  scope: { tenantId: string; districtId: string; schoolId: string; learnerId: string },
-  input: { eventType: string; occurredAt: string; note?: string },
-): Promise<string> {
-  const rows = await stack.sql<{ id: string }>(
-    `INSERT INTO sped_idea_events (tenant_id, district_id, school_id, learner_id, event_type, occurred_at, note, created_by, source)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,NULL,'system') RETURNING id`,
-    [scope.tenantId, scope.districtId, scope.schoolId, scope.learnerId, input.eventType, input.occurredAt, input.note ?? null],
-  );
-  return rows[0].id;
-}
+// `sped_idea_events` used to have no HTTP write route anywhere in iep-svc's
+// route surface, so this file carried a SQL `seedIdeaEvent` helper for it —
+// the suite's last SQL-seeded domain write. `POST
+// /api/iep/learners/:learnerId/idea-events` (`createIepIdeaEvent`,
+// routes/idea-events.ts) closed that gap; the spec now records IDEA events
+// over real HTTP (case-manager token) like every other domain write, and
+// this helper is gone.
 

@@ -3,28 +3,59 @@
  * `@aivo/iep-contracts`'s frozen fixtures (the SAME fixtures iep-svc's own
  * domain tests pin against) → expected Ed-Fi documents. Covers:
  *   - golden mapping (plan/version → association + plan documents; goal →
- *     goal document; service prescription → service-prescription document);
+ *     goal document; service prescription → service-prescription document;
+ *     IDEA event → IDEA-event document; service delivery → service-delivery
+ *     document);
  *   - unknown-field preservation (every canonical field this mapping
  *     version doesn't understand survives verbatim in the passthrough
  *     envelope, and a matching finding is raised — never a silent drop);
  *   - version pin (every document's meta carries the pinned adapter
  *     identity / data-standard version / mapping version, and the early-
  *     access `unverified_upstream_shape` marker).
+ *
+ * `@aivo/iep-contracts/fixtures` has no packaged `IdeaEvent` fixture (that
+ * package is read-only from this service) — `ideaEventFixture` below is a
+ * local, deterministic golden input built to the same `IdeaEvent` contract
+ * shape, reusing `planFixture`'s scope chain for coherence.
  */
 import { describe, expect, it } from "vitest";
+import type { IdeaEvent } from "@aivo/iep-contracts";
 import {
   activeVersionFixture,
+  cancelledSessionFixture,
+  deliveredSessionFixture,
   planFixture,
   readingGoalFixture,
   readingServicePrescriptionFixture,
 } from "@aivo/iep-contracts/fixtures";
 import {
+  mapStudentIdeaEvent,
   mapStudentIndividualEducationPlan,
   mapStudentIndividualEducationPlanGoal,
   mapStudentSpecialEducationProgramAssociation,
+  mapStudentSpecialEducationServiceDelivery,
   mapStudentSpecialEducationServicePrescription,
 } from "../connectors/edfi_sedm/mapper.js";
 import { ADAPTER_IDENTITY, EDFI_DATA_STANDARD_VERSION, MAPPING_VERSION } from "../connectors/edfi_sedm/types.js";
+
+const ideaEventFixture: IdeaEvent = {
+  id: "00000000-0000-4000-8000-00000000005a",
+  tenantId: planFixture.tenantId,
+  districtId: planFixture.districtId,
+  schoolId: planFixture.schoolId,
+  learnerId: planFixture.learnerId,
+  planId: planFixture.id,
+  eventType: "referral",
+  occurredAt: "2025-09-02T13:00:00Z",
+  startsDeadline: { timelineRuleId: "idea.initial_evaluation.60_school_days", dueDate: "2025-11-28" },
+  note: "Parent-initiated referral meeting with the case manager.",
+  compliancePackVersionId: planFixture.compliancePackVersionId,
+  createdAt: "2025-09-02T13:05:00Z",
+  createdBy: "00000000-0000-4000-8000-000000000030",
+  source: "human_entry",
+  dataClassification: "iep_legal_record",
+  retentionClass: "legal_record_retention",
+};
 
 // Fixtures are typed TS objects; a real HTTP round-trip through iep-svc is a
 // plain JSON object with the same shape — round-tripping through
@@ -33,6 +64,9 @@ import { ADAPTER_IDENTITY, EDFI_DATA_STANDARD_VERSION, MAPPING_VERSION } from ".
 const rawPlan = JSON.parse(JSON.stringify(planFixture)) as Record<string, unknown>;
 const rawGoal = JSON.parse(JSON.stringify(readingGoalFixture)) as Record<string, unknown>;
 const rawRx = JSON.parse(JSON.stringify(readingServicePrescriptionFixture)) as Record<string, unknown>;
+const rawIdeaEvent = JSON.parse(JSON.stringify(ideaEventFixture)) as Record<string, unknown>;
+const rawDelivery = JSON.parse(JSON.stringify(deliveredSessionFixture)) as Record<string, unknown>;
+const rawCancelledDelivery = JSON.parse(JSON.stringify(cancelledSessionFixture)) as Record<string, unknown>;
 
 describe("mapStudentSpecialEducationProgramAssociation (golden fixture)", () => {
   const { document, findings } = mapStudentSpecialEducationProgramAssociation(rawPlan);
@@ -187,6 +221,124 @@ describe("mapStudentSpecialEducationServicePrescription (golden fixture)", () =>
   });
 });
 
+describe("mapStudentSpecialEducationServiceDelivery (golden fixture)", () => {
+  const { document, findings } = mapStudentSpecialEducationServiceDelivery(rawDelivery);
+
+  it("maps a delivered session's fields", () => {
+    expect(document.body).toEqual({
+      studentReference: { studentUniqueId: deliveredSessionFixture.learnerId },
+      servicePrescriptionIdentifier: deliveredSessionFixture.servicePrescriptionId,
+      scheduledDate: deliveredSessionFixture.scheduledFor,
+      outcomeDescriptor: "delivered",
+      deliveredMinutes: 45,
+      learnerAttendedIndicator: true,
+      providerAttendedIndicator: true,
+      makeupRequiredIndicator: false,
+    });
+  });
+
+  it("maps a provider-cancelled session, including the server-enforced make-up obligation", () => {
+    const cancelled = mapStudentSpecialEducationServiceDelivery(rawCancelledDelivery);
+    expect(cancelled.document.body).toEqual({
+      studentReference: { studentUniqueId: cancelledSessionFixture.learnerId },
+      servicePrescriptionIdentifier: cancelledSessionFixture.servicePrescriptionId,
+      scheduledDate: cancelledSessionFixture.scheduledFor,
+      outcomeDescriptor: "missed_provider_cancelled",
+      deliveredMinutes: 0,
+      learnerAttendedIndicator: false,
+      providerAttendedIndicator: false,
+      makeupRequiredIndicator: true,
+    });
+  });
+
+  it("preserves planId/versionId/providerId/goalIds/sourceEventId (no Ed-Fi target defined yet) in the passthrough envelope", () => {
+    const fields = document.passthrough?.fields ?? {};
+    expect(fields.planId).toBe(deliveredSessionFixture.planId);
+    expect(fields.versionId).toBe(deliveredSessionFixture.versionId);
+    expect(fields.providerId).toBe(deliveredSessionFixture.providerId);
+    expect(fields.goalIds).toEqual(deliveredSessionFixture.goalIds);
+    expect(fields.sourceEventId).toBe(deliveredSessionFixture.sourceEventId);
+    expect(fields.note).toBe(deliveredSessionFixture.note);
+    // Nothing consumed by the mapped body leaks into passthrough.
+    expect(fields.id).toBeUndefined();
+    expect(fields.learnerId).toBeUndefined();
+    expect(fields.servicePrescriptionId).toBeUndefined();
+    expect(fields.scheduledFor).toBeUndefined();
+    expect(fields.outcome).toBeUndefined();
+    expect(fields.deliveredMinutes).toBeUndefined();
+    expect(fields.learnerAttended).toBeUndefined();
+    expect(fields.providerAttended).toBeUndefined();
+    expect(fields.makeupRequired).toBeUndefined();
+    expect(findings.some((f) => f.field === "sourceEventId")).toBe(true);
+  });
+
+  it("raises one unmapped_field_preserved finding per preserved field, all scoped to SERVICE_DELIVERY", () => {
+    expect(findings.length).toBe(Object.keys(document.passthrough?.fields ?? {}).length);
+    expect(findings.length).toBeGreaterThan(0);
+    for (const f of findings) {
+      expect(f.kind).toBe("unmapped_field_preserved");
+      expect(f.surface).toBe("SERVICE_DELIVERY");
+      expect(f.sourceEntity).toBe("iep_service_delivery");
+      expect(f.sourceId).toBe(deliveredSessionFixture.id);
+    }
+  });
+
+  it("is scoped to the SERVICE_DELIVERY surface as an unverified early-access candidate", () => {
+    expect(document.meta.surface).toBe("SERVICE_DELIVERY");
+    expect(document.meta.resourceName).toBe("studentSpecialEducationServiceDeliveries");
+    expect(document.meta.unverified_upstream_shape).toBe(true);
+    expect(document.meta.verification.resourceExistenceConfirmed).toBe(false);
+  });
+});
+
+describe("mapStudentIdeaEvent (golden fixture)", () => {
+  const { document, findings } = mapStudentIdeaEvent(rawIdeaEvent);
+
+  it("maps the IDEA-event fields", () => {
+    expect(document.body).toEqual({
+      studentReference: { studentUniqueId: ideaEventFixture.learnerId },
+      ideaEventTypeDescriptor: "referral",
+      eventDate: ideaEventFixture.occurredAt,
+      note: ideaEventFixture.note,
+    });
+  });
+
+  it("preserves planId/startsDeadline/compliancePackVersionId (no Ed-Fi target defined yet) in the passthrough envelope", () => {
+    const fields = document.passthrough?.fields ?? {};
+    expect(fields.planId).toBe(ideaEventFixture.planId);
+    expect(fields.startsDeadline).toEqual(ideaEventFixture.startsDeadline);
+    expect(fields.compliancePackVersionId).toBe(ideaEventFixture.compliancePackVersionId);
+    expect(fields.tenantId).toBe(ideaEventFixture.tenantId);
+    expect(fields.createdAt).toBe(ideaEventFixture.createdAt);
+    expect(fields.createdBy).toBe(ideaEventFixture.createdBy);
+    // Nothing consumed by the mapped body leaks into passthrough.
+    expect(fields.id).toBeUndefined();
+    expect(fields.learnerId).toBeUndefined();
+    expect(fields.eventType).toBeUndefined();
+    expect(fields.occurredAt).toBeUndefined();
+    expect(fields.note).toBeUndefined();
+    expect(findings.some((f) => f.field === "startsDeadline")).toBe(true);
+  });
+
+  it("raises one unmapped_field_preserved finding per preserved field, all scoped to IDEA_EVENTS", () => {
+    expect(findings.length).toBe(Object.keys(document.passthrough?.fields ?? {}).length);
+    expect(findings.length).toBeGreaterThan(0);
+    for (const f of findings) {
+      expect(f.kind).toBe("unmapped_field_preserved");
+      expect(f.surface).toBe("IDEA_EVENTS");
+      expect(f.sourceEntity).toBe("iep_idea_event");
+      expect(f.sourceId).toBe(ideaEventFixture.id);
+    }
+  });
+
+  it("is scoped to the IDEA_EVENTS surface as an unverified early-access candidate", () => {
+    expect(document.meta.surface).toBe("IDEA_EVENTS");
+    expect(document.meta.resourceName).toBe("studentIDEAEvents");
+    expect(document.meta.unverified_upstream_shape).toBe(true);
+    expect(document.meta.verification.resourceExistenceConfirmed).toBe(false);
+  });
+});
+
 describe("version pin — every mapper stamps the SAME pinned identity", () => {
   it("adapter identity / data-standard version / mapping version never drift across surfaces", () => {
     const docs = [
@@ -194,6 +346,8 @@ describe("version pin — every mapper stamps the SAME pinned identity", () => {
       mapStudentIndividualEducationPlan(rawPlan).document,
       mapStudentIndividualEducationPlanGoal(rawGoal).document,
       mapStudentSpecialEducationServicePrescription(rawRx).document,
+      mapStudentSpecialEducationServiceDelivery(rawDelivery).document,
+      mapStudentIdeaEvent(rawIdeaEvent).document,
     ];
     for (const doc of docs) {
       expect(doc.meta.adapterIdentity).toBe("edfi-sedm/6.1/adapter@1.0.0");

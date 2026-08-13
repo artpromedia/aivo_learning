@@ -1,8 +1,13 @@
 /**
  * Ed-Fi SEDM 6.1 capability ladder — mirrors `instructional/capabilities.ts`:
  * a capability is only ever ACTIVE when the flag is on AND iep-svc actually
- * exposes a canonical read route for that surface. IDEA_EVENTS and
- * SERVICE_DELIVERY must NEVER report ACTIVE — no source route exists.
+ * exposes a canonical read route for that surface. iep-svc now exposes a
+ * learner-scoped read route for all five surfaces (IDEA_EVENTS and
+ * SERVICE_DELIVERY joined STUDENT_IEP / STUDENT_IEP_GOALS /
+ * SERVICE_PRESCRIPTIONS once `listIepLearnerIdeaEvents` /
+ * `listIepLearnerServiceDeliveries` shipped), so every surface is ACTIVE
+ * when the flag is on — `NOT_AVAILABLE_SOURCE` stays reachable in the type
+ * for a future surface that genuinely has no route yet.
  */
 import { describe, expect, it } from "vitest";
 import { resolveEdFiSedmCapabilities, isEdFiSedmSurfaceActive } from "../connectors/edfi_sedm/capabilities.js";
@@ -18,22 +23,29 @@ describe("resolveEdFiSedmCapabilities", () => {
     }
   });
 
-  it("flag on → sourced surfaces are ACTIVE; IDEA_EVENTS and SERVICE_DELIVERY are honestly NOT_AVAILABLE_SOURCE", () => {
+  it("flag on → every surface is ACTIVE, including IDEA_EVENTS and SERVICE_DELIVERY now that iep-svc sources them", () => {
     const states = resolveEdFiSedmCapabilities(true);
     const byName = Object.fromEntries(states.map((s) => [s.surface, s]));
     expect(byName.STUDENT_IEP.status).toBe("ACTIVE");
     expect(byName.STUDENT_IEP_GOALS.status).toBe("ACTIVE");
     expect(byName.SERVICE_PRESCRIPTIONS.status).toBe("ACTIVE");
-    expect(byName.IDEA_EVENTS.status).toBe("NOT_AVAILABLE_SOURCE");
-    expect(byName.IDEA_EVENTS.reason).toBe("no_iep_svc_canonical_read_route");
-    expect(byName.SERVICE_DELIVERY.status).toBe("NOT_AVAILABLE_SOURCE");
-    expect(byName.SERVICE_DELIVERY.reason).toBe("no_iep_svc_canonical_read_route");
+    expect(byName.IDEA_EVENTS.status).toBe("ACTIVE");
+    expect(byName.SERVICE_DELIVERY.status).toBe("ACTIVE");
+    for (const s of states) {
+      expect(s.reason).toBeUndefined();
+    }
   });
 
-  it("never claims an unsourced surface is usable, even when asked", () => {
+  it("reports every surface usable once sourced and flag-enabled", () => {
     const states = resolveEdFiSedmCapabilities(true);
+    expect(isEdFiSedmSurfaceActive(states, "IDEA_EVENTS")).toBe(true);
+    expect(isEdFiSedmSurfaceActive(states, "SERVICE_DELIVERY")).toBe(true);
+    expect(isEdFiSedmSurfaceActive(states, "STUDENT_IEP")).toBe(true);
+  });
+
+  it("never reports a surface ACTIVE while the flag is off, even a sourced one", () => {
+    const states = resolveEdFiSedmCapabilities(false);
     expect(isEdFiSedmSurfaceActive(states, "IDEA_EVENTS")).toBe(false);
     expect(isEdFiSedmSurfaceActive(states, "SERVICE_DELIVERY")).toBe(false);
-    expect(isEdFiSedmSurfaceActive(states, "STUDENT_IEP")).toBe(true);
   });
 });

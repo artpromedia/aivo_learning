@@ -59,7 +59,7 @@ describe("edfiSedm61 gating", () => {
     expect(body.dataStandardVersion).toBe("6.1");
     expect(Array.isArray(body.capabilities)).toBe(true);
     const idea = body.capabilities.find((c: { surface: string }) => c.surface === "IDEA_EVENTS");
-    expect(idea.status).toBe("NOT_AVAILABLE_SOURCE");
+    expect(idea.status).toBe("ACTIVE");
   });
 
   it("flag on → POST export without auth answers 401 (past the gate, into the route's own auth)", async () => {

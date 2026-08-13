@@ -28,15 +28,19 @@
  * Every previously-SQL-seeded write this suite needed only because iep-svc
  * had no route — `sped_team_memberships`, `sped_present_levels`,
  * `sped_placements`, `sped_assessment_participation`, the first
- * `sped_service_prescriptions` row on a draft version, and
- * `sped_service_deliveries` — now goes through the real HTTP routes added
- * to close those gaps (S5, S10, S13 below). The ONE remaining SQL seed is
- * `sped_idea_events` (S1): iep-svc's wave-1 route surface still has no
- * write path for it (only `routes/read-models.ts` reads it for timeline
- * evaluation) — out of this suite's ownership to add, called out inline.
- * S22 also SQL-seeds one outbox row deliberately, as a controllable,
- * isolated target for its forced-publish-failure mechanism test — not a
- * route gap; see that scenario's own doc comment.
+ * `sped_service_prescriptions` row on a draft version, `sped_service_deliveries`,
+ * and (as of this run) `sped_idea_events` — now goes through the real HTTP
+ * routes added to close those gaps (S1, S5, S10, S13 below). `POST
+ * /api/iep/learners/:learnerId/idea-events` (`createIepIdeaEvent`,
+ * `services/iep-svc/src/routes/idea-events.ts`) closed the last one: S1
+ * records its IDEA events over real HTTP (case-manager token) and reads
+ * them straight back via `GET .../idea-events` and `GET .../timeline`. The
+ * suite has ZERO SQL-seeded domain-record writes left — the only SQL this
+ * spec still issues is identity fixture setup (tenants/schools/users/
+ * learners/access-grants have no public creation API, by design) and S22's
+ * deliberate single outbox-row seed (a controllable, isolated target for its
+ * forced-publish-failure mechanism test — not a route gap; see that
+ * scenario's own doc comment).
  *
  * Scope: iep-svc + real Postgres only — no apps/web, no brain-svc, no live
  * model (AI_SVC_URL is deliberately pointed at a dead port for the whole
@@ -46,7 +50,7 @@
  * instruction and are not claimed.
  *
  * Scenario numbering (S1..S23, referenced in every assertion message):
- *   S1  identity + referral IDEA event seeded
+ *   S1  identity + referral/consent-to-evaluate IDEA events over HTTP, timeline open-deadline check
  *   S2  plan creation (evidence_collecting) over HTTP + D1 regression proof
  *   S3  lifecycle transitions to draft
  *   S4  draft version + goal + team-approved measurement plan over HTTP
@@ -87,7 +91,6 @@ import {
   seedSchool,
   seedUser,
   seedLearner,
-  seedIdeaEvent,
   seedTeacherGrant,
   mintToken,
   type IepCanonicalStack,
@@ -183,7 +186,7 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     await stack?.stop();
   });
 
-  test("S1: identity seeded (tenant/school/learner/guardian/case-manager/provider) + referral IDEA event", async () => {
+  test("S1: identity seeded (tenant/school/learner/guardian/case-manager/provider) + IDEA events over real HTTP + timeline open-deadline check", async () => {
     tenantId = await seedTenant(stack, "iep-canonical-district");
     districtId = tenantId;
     schoolId = await seedSchool(stack, tenantId, "iep-canonical-school");
@@ -211,14 +214,55 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     await seedTeacherGrant(stack, { tenantId, learnerId, grantedBy: guardianUser.id, userId: caseManagerUser.id, relationship: "district_teacher", schoolId });
     await seedTeacherGrant(stack, { tenantId, learnerId, grantedBy: guardianUser.id, userId: providerUser.id, relationship: "district_therapist", schoolId });
 
-    // SQL-SEEDED GAP: no HTTP route anywhere writes sped_idea_events — see
-    // iep-canonical/client.ts#seedIdeaEvent doc comment.
-    const ideaEventId = await seedIdeaEvent(
-      stack,
-      { tenantId, districtId, schoolId, learnerId },
-      { eventType: "referral", occurredAt: new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString(), note: "e2e referral" },
-    );
+    // The suite's last SQL-seeded domain write is gone: `POST
+    // /api/iep/learners/:learnerId/idea-events` (`createIepIdeaEvent`,
+    // services/iep-svc/src/routes/idea-events.ts) is the ONLY write path
+    // onto `sped_idea_events`, and this records the case's opening referral
+    // through it, over real HTTP, case-manager token — exactly like every
+    // other domain write in this suite.
+    const referralRes = await http("POST", `${A()}/api/iep/learners/${learnerId}/idea-events`, {
+      token: caseManager.token,
+      body: {
+        eventType: "referral",
+        occurredAt: new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString(),
+        note: "e2e referral",
+      },
+    });
+    expect(referralRes.status, `[S1] createIepIdeaEvent (referral) should succeed: ${JSON.stringify(referralRes.json)}`).toBe(201);
+    const ideaEventId = referralRes.json.id;
     expect(ideaEventId, "[S1] referral IDEA event must be recorded").toBeTruthy();
+
+    // The federal baseline's 60-day initial-evaluation clock (FB-TL-EVAL-60,
+    // services/iep-svc/src/domain/compliance/packs/federal-baseline.ts)
+    // starts on informed parental CONSENT to evaluate, not the referral
+    // itself — record that consent too, so the open-deadline check below
+    // proves something the real timeline engine actually computed, not a
+    // deadline this suite merely asserts exists.
+    const consentRes = await http("POST", `${A()}/api/iep/learners/${learnerId}/idea-events`, {
+      token: caseManager.token,
+      body: {
+        eventType: "consent_received",
+        occurredAt: new Date(Date.now() - 10 * 24 * 3600 * 1000).toISOString(),
+        note: "e2e consent to evaluate",
+      },
+    });
+    expect(consentRes.status, `[S1] createIepIdeaEvent (consent_received) should succeed: ${JSON.stringify(consentRes.json)}`).toBe(201);
+    const consentEventId = consentRes.json.id;
+    expect(consentEventId, "[S1] consent-to-evaluate IDEA event must be recorded").toBeTruthy();
+
+    const listRes = await http("GET", `${A()}/api/iep/learners/${learnerId}/idea-events`, { token: caseManager.token });
+    expect(listRes.status, "[S1] listIepLearnerIdeaEvents should succeed").toBe(200);
+    expect(
+      listRes.json.map((e: any) => e.id),
+      "[S1] both recorded events must read back over the real GET route",
+    ).toEqual(expect.arrayContaining([ideaEventId, consentEventId]));
+
+    const timelineRes = await http("GET", `${A()}/api/iep/learners/${learnerId}/timeline`, { token: caseManager.token });
+    expect(timelineRes.status, `[S1] getIepLearnerTimeline should succeed: ${JSON.stringify(timelineRes.json)}`).toBe(200);
+    const evalDeadline = timelineRes.json.open.find((d: any) => d.ruleId === "FB-TL-EVAL-60");
+    expect(evalDeadline, `[S1] consent-to-evaluate must open the federal 60-day initial-evaluation deadline: ${JSON.stringify(timelineRes.json.open)}`).toBeTruthy();
+    expect(evalDeadline.startedByEventId, "[S1] the open deadline must be tied to the consent event just recorded").toBe(consentEventId);
+    expect(evalDeadline.overdue, "[S1] the 60-day clock has not lapsed yet in this fixture").toBe(false);
 
     const rows = await stack.sql<{ id: string }>("SELECT id FROM learners WHERE id = $1", [learnerId]);
     expect(rows.length, "[S1] learner must exist in real Postgres").toBe(1);

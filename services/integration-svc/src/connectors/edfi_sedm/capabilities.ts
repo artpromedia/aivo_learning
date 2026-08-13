@@ -8,17 +8,26 @@
  *   2. iep-svc actually exposes a canonical READ route this adapter can call
  *      for the surface — see `source-client.ts`.
  *
- * `STUDENT_IEP`, `STUDENT_IEP_GOALS`, and `SERVICE_PRESCRIPTIONS` map onto
- * real iep-svc routes (`GET /api/iep/plans/:planId`,
- * `GET /api/iep/versions/:versionId` [content.goals /
- * content.servicePrescriptions], `GET /api/iep/versions/:versionId/goals`).
- * `IDEA_EVENTS` and `SERVICE_DELIVERY` have NO canonical read route on
- * iep-svc today (verified by reading services/iep-svc/src/routes/*.ts on
- * this branch — sped_idea_events and sped_service_deliveries rows are used
- * internally but never exposed as a learner-scoped GET) — this adapter does
- * NOT invent one; it reports NOT_AVAILABLE_SOURCE and returns zero documents
- * for those two surfaces, exactly like `InstructionalCapability`'s
- * NOT_SUPPORTED never getting a "fix it" CTA it can't back up.
+ * All five surfaces now map onto real iep-svc routes:
+ *   - `STUDENT_IEP`             → `GET /api/iep/plans/:planId`
+ *   - `STUDENT_IEP_GOALS`       → `GET /api/iep/versions/:versionId/goals`
+ *     (also carried on `GET /api/iep/versions/:versionId` content.goals)
+ *   - `SERVICE_PRESCRIPTIONS`   → `GET /api/iep/versions/:versionId` content.servicePrescriptions
+ *   - `IDEA_EVENTS`             → `GET /api/iep/learners/:learnerId/idea-events`
+ *     (`listIepLearnerIdeaEvents`)
+ *   - `SERVICE_DELIVERY`        → `GET /api/iep/learners/:learnerId/service-deliveries`
+ *     (`listIepLearnerServiceDeliveries`)
+ * `IDEA_EVENTS` and `SERVICE_DELIVERY` used to have no canonical read route
+ * on iep-svc (verified by reading services/iep-svc/src/routes/*.ts on the
+ * branch this adapter first shipped on — the underlying rows were used
+ * internally but never exposed as a learner-scoped GET) and reported
+ * NOT_AVAILABLE_SOURCE. Both routes exist now (`services/iep-svc/src/routes/
+ * idea-events.ts`, `service-deliveries.ts`), verified the same way, so both
+ * surfaces join the same ACTIVE/DISABLED_BY_POLICY ladder every other
+ * surface here uses — `NOT_AVAILABLE_SOURCE` stays in the status union for
+ * a future surface that genuinely has no route yet, exactly like
+ * `InstructionalCapability`'s NOT_SUPPORTED never getting a "fix it" CTA it
+ * can't back up.
  */
 import { EDFI_SEDM_SURFACES, type EdFiSedmSurface } from "./types.js";
 import { isFeatureEnabled } from "../../lib/feature-gate.js";
@@ -31,11 +40,13 @@ export interface EdFiSedmCapabilityState {
   reason?: string;
 }
 
-/** Surfaces with a real iep-svc canonical read route this adapter calls. */
+/** Surfaces with a real iep-svc canonical read route this adapter calls — all five, today. */
 const SOURCED_SURFACES: ReadonlySet<EdFiSedmSurface> = new Set([
   "STUDENT_IEP",
   "STUDENT_IEP_GOALS",
   "SERVICE_PRESCRIPTIONS",
+  "IDEA_EVENTS",
+  "SERVICE_DELIVERY",
 ]);
 
 export function resolveEdFiSedmCapabilities(

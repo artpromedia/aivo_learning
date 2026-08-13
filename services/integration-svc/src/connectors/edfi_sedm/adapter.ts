@@ -9,15 +9,22 @@
  *   - unmapped fields preserved, never dropped (`mapper.ts` passthrough);
  *   - mapping version + adapter identity stamped on every receipt
  *     (`receipt.ts`);
- *   - IDEA events / service delivery are honestly NOT_AVAILABLE_SOURCE
- *     today (no iep-svc route exists) — reported, never guessed at.
+ *   - IDEA events / service deliveries are read the same way every other
+ *     surface is — `sourceClient.getIdeaEvents` /
+ *     `sourceClient.getServiceDeliveries` against iep-svc's real
+ *     `listIepLearnerIdeaEvents` / `listIepLearnerServiceDeliveries` routes
+ *     (both learner-scoped, independent of whether the plan has an active
+ *     version) — a read failure on either is a `source_read_error` finding,
+ *     never a thrown exception, exactly like the plan/version reads below.
  */
 import { isFeatureEnabled } from "../../lib/feature-gate.js";
 import { resolveEdFiSedmCapabilities, type EdFiSedmCapabilityState } from "./capabilities.js";
 import {
+  mapStudentIdeaEvent,
   mapStudentIndividualEducationPlan,
   mapStudentIndividualEducationPlanGoal,
   mapStudentSpecialEducationProgramAssociation,
+  mapStudentSpecialEducationServiceDelivery,
   mapStudentSpecialEducationServicePrescription,
 } from "./mapper.js";
 import {
@@ -72,7 +79,12 @@ export interface RunEdFiSedmExportResult {
   findings: EdFiMappingFinding[];
 }
 
-/** Findings for the two surfaces with no iep-svc source route — reported once per run. */
+/**
+ * Findings for any surface with no iep-svc source route — reported once per
+ * run. Empty today: all five surfaces are sourced (see `capabilities.ts`).
+ * Kept so a future surface that genuinely has no route yet is reported the
+ * same honest way, never silently skipped.
+ */
 function unavailableSourceFindings(capabilities: EdFiSedmCapabilityState[]): EdFiMappingFinding[] {
   return capabilities
     .filter((c) => c.status === "NOT_AVAILABLE_SOURCE")
@@ -150,6 +162,40 @@ async function exportOneLearner(
   const planDocument = mapStudentIndividualEducationPlan(rawPlan, activeVersionNumber);
   documents.push(planDocument.document);
   findings.push(...planDocument.findings);
+
+  // IDEA events and service deliveries are learner-scoped, not plan/version-
+  // bound — read them regardless of whether the plan has an active version.
+  const ideaEventsResult = await input.sourceClient.getIdeaEvents(input.tenantId, target.learnerId);
+  if (ideaEventsResult.ok) {
+    for (const rawEvent of ideaEventsResult.data as unknown as Record<string, unknown>[]) {
+      const mapped = mapStudentIdeaEvent(rawEvent);
+      documents.push(mapped.document);
+      findings.push(...mapped.findings);
+    }
+  } else {
+    findings.push({
+      kind: "source_read_error",
+      surface: "IDEA_EVENTS",
+      sourceId: target.learnerId,
+      detail: `iep-svc IDEA-events read failed: ${ideaEventsResult.error}`,
+    });
+  }
+
+  const serviceDeliveriesResult = await input.sourceClient.getServiceDeliveries(input.tenantId, target.learnerId);
+  if (serviceDeliveriesResult.ok) {
+    for (const rawDelivery of serviceDeliveriesResult.data as unknown as Record<string, unknown>[]) {
+      const mapped = mapStudentSpecialEducationServiceDelivery(rawDelivery);
+      documents.push(mapped.document);
+      findings.push(...mapped.findings);
+    }
+  } else {
+    findings.push({
+      kind: "source_read_error",
+      surface: "SERVICE_DELIVERY",
+      sourceId: target.learnerId,
+      detail: `iep-svc service-deliveries read failed: ${serviceDeliveriesResult.error}`,
+    });
+  }
 
   return { documents, findings };
 }

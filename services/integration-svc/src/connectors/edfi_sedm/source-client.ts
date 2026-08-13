@@ -8,21 +8,26 @@
  * Routes actually called (read from services/iep-svc/src/routes/*.ts +
  * schemas.ts on this branch — no canonical JSON export route exists yet,
  * so this uses the per-entity GET routes):
- *   - `GET /api/iep/plans/:planId`                    → IepPlan
- *   - `GET /api/iep/versions/:versionId`               → IepVersion + assembled
- *     content (present levels, goals, service prescriptions, placements, …)
- *   - `GET /api/iep/versions/:versionId/goals`         → IepGoal[]
+ *   - `GET /api/iep/plans/:planId`                          → IepPlan
+ *   - `GET /api/iep/versions/:versionId`                     → IepVersion +
+ *     assembled content (present levels, goals, service prescriptions,
+ *     placements, …)
+ *   - `GET /api/iep/versions/:versionId/goals`               → IepGoal[]
+ *   - `GET /api/iep/learners/:learnerId/idea-events`         → IdeaEvent[]
+ *     (`listIepLearnerIdeaEvents`, added alongside the timeline read model —
+ *     see `services/iep-svc/src/routes/idea-events.ts`)
+ *   - `GET /api/iep/learners/:learnerId/service-deliveries`  →
+ *     IepServiceDelivery[] (`listIepLearnerServiceDeliveries` — see
+ *     `services/iep-svc/src/routes/service-deliveries.ts`)
  *
- * NOT called (do not exist on iep-svc today, verified the same way):
- *   - a learner-scoped IDEA-events read (`sped_idea_events` is used inside
- *     `staff/me/caseload` and `internal/events` but never exposed by id/
- *     learner);
- *   - a learner-scoped service-delivery read (`sped_service_deliveries`
- *     only appears behind `providers/me/services`, scoped to the CALLING
- *     provider's own current week — not a general by-learner read).
- * `getIdeaEvents` / `getServiceDeliveries` below reflect that honestly: they
- * return `{ ok: false, reason: "no_source_route" }` WITHOUT making a
- * request, rather than guessing at an endpoint that isn't there.
+ * `getIdeaEvents` / `getServiceDeliveries` used to return
+ * `{ ok: false, reason: "no_source_route" }` WITHOUT making a request,
+ * because neither learner-scoped read route existed on iep-svc yet. Both now
+ * do (verified by reading the routes above on this branch), so both methods
+ * make a real GET exactly like `getPlan`/`getVersion`/`getVersionGoals`. The
+ * `no_source_route` branch of `SourceFetchResult` stays in the type as a
+ * defensive shape for a future surface that genuinely has no route yet —
+ * this adapter still never guesses at an endpoint that isn't there.
  *
  * Auth: iep-svc's read routes authenticate with `authenticate` (a verified
  * `@aivo/security` JWT — see `services/iep-svc/src/lib/auth.ts`), not the
@@ -103,17 +108,14 @@ export interface EdFiSedmSourceClient {
   getPlan(tenantId: string, planId: string): Promise<SourceFetchResult<IepPlan>>;
   getVersion(tenantId: string, versionId: string): Promise<SourceFetchResult<IepVersionWithContent>>;
   getVersionGoals(tenantId: string, versionId: string): Promise<SourceFetchResult<IepGoal[]>>;
-  /** Always `{ ok: false, status: 0, error: "no_source_route" }` — see module doc. */
+  /** `GET /api/iep/learners/:learnerId/idea-events` — a real HTTP read, same as every other method here. */
   getIdeaEvents(tenantId: string, learnerId: string): Promise<SourceFetchResult<IdeaEvent[]>>;
-  /** Always `{ ok: false, status: 0, error: "no_source_route" }` — see module doc. */
+  /** `GET /api/iep/learners/:learnerId/service-deliveries` — a real HTTP read, same as every other method here. */
   getServiceDeliveries(
     tenantId: string,
     learnerId: string,
   ): Promise<SourceFetchResult<IepServiceDelivery[]>>;
 }
-
-const NO_SOURCE_ROUTE = (reason: string) =>
-  Promise.resolve({ ok: false as const, status: 0 as const, error: "no_source_route" as const, reason });
 
 export function createHttpEdFiSedmSourceClient(
   config: EdFiSedmSourceClientConfig,
@@ -124,13 +126,9 @@ export function createHttpEdFiSedmSourceClient(
       getJson<IepVersionWithContent>(config, tenantId, `/api/iep/versions/${versionId}`),
     getVersionGoals: (tenantId, versionId) =>
       getJson<IepGoal[]>(config, tenantId, `/api/iep/versions/${versionId}/goals`),
-    getIdeaEvents: () =>
-      NO_SOURCE_ROUTE(
-        "iep-svc has no learner-scoped IDEA-events read route (the underlying IDEA-timeline rows are internal-only today)",
-      ),
-    getServiceDeliveries: () =>
-      NO_SOURCE_ROUTE(
-        "iep-svc has no learner-scoped service-delivery read route (providers/me/services is provider-scoped, not learner-scoped)",
-      ),
+    getIdeaEvents: (tenantId, learnerId) =>
+      getJson<IdeaEvent[]>(config, tenantId, `/api/iep/learners/${learnerId}/idea-events`),
+    getServiceDeliveries: (tenantId, learnerId) =>
+      getJson<IepServiceDelivery[]>(config, tenantId, `/api/iep/learners/${learnerId}/service-deliveries`),
   };
 }

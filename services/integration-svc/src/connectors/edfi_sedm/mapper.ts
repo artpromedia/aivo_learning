@@ -26,9 +26,11 @@ import {
   type EdFiSedmDocument,
   type EdFiSedmDocumentMeta,
   type EdFiSedmSurface,
+  type StudentIdeaEventBody,
   type StudentIndividualEducationPlanBody,
   type StudentIndividualEducationPlanGoalBody,
   type StudentSpecialEducationProgramAssociationBody,
+  type StudentSpecialEducationServiceDeliveryBody,
   type StudentSpecialEducationServicePrescriptionBody,
 } from "./types.js";
 
@@ -107,6 +109,8 @@ function buildPassthrough(
 function sourceEntityToSurface(sourceEntity: string): EdFiSedmSurface {
   if (sourceEntity === "iep_goal") return "STUDENT_IEP_GOALS";
   if (sourceEntity === "iep_service_prescription") return "SERVICE_PRESCRIPTIONS";
+  if (sourceEntity === "iep_idea_event") return "IDEA_EVENTS";
+  if (sourceEntity === "iep_service_delivery") return "SERVICE_DELIVERY";
   return "STUDENT_IEP";
 }
 
@@ -330,6 +334,109 @@ export function mapStudentSpecialEducationServicePrescription(rawRx: RawRecord):
         EDFI_SEDM_RESOURCE_NAMES.SERVICE_PRESCRIPTIONS,
         /* established */ false,
       ),
+      body,
+      passthrough,
+    },
+    findings,
+  };
+}
+
+/* ---------------------------------------------------------------------- */
+/* studentSpecialEducationServiceDeliveries (SEDM 6.1 early access)        */
+/* ---------------------------------------------------------------------- */
+
+const SERVICE_DELIVERY_CONSUMED = new Set([
+  "id",
+  "learnerId",
+  "servicePrescriptionId",
+  "scheduledFor",
+  "outcome",
+  "deliveredMinutes",
+  "learnerAttended",
+  "providerAttended",
+  "makeupRequired",
+]);
+
+/**
+ * `iep-svc`'s `GET /api/iep/learners/:learnerId/service-deliveries`
+ * (`listIepLearnerServiceDeliveries`) — see `source-client.ts` module doc.
+ * `outcomeDescriptor` carries the canonical `ServiceSessionOutcome` value
+ * verbatim (e.g. `delivered`, `missed_provider_cancelled`) — Ed-Fi's exact
+ * descriptor vocabulary for this SEDM 6.1 candidate resource was not
+ * resolvable offline (see module doc), so the source value is passed
+ * through rather than guessed at a mapping table that might not exist.
+ */
+export function mapStudentSpecialEducationServiceDelivery(rawDelivery: RawRecord): {
+  document: EdFiSedmDocument<StudentSpecialEducationServiceDeliveryBody>;
+  findings: EdFiMappingFinding[];
+} {
+  const id = str(rawDelivery.id) ?? "";
+  const learnerId = str(rawDelivery.learnerId) ?? "";
+
+  const body: StudentSpecialEducationServiceDeliveryBody = {
+    studentReference: { studentUniqueId: learnerId },
+    servicePrescriptionIdentifier: str(rawDelivery.servicePrescriptionId) ?? "",
+    scheduledDate: str(rawDelivery.scheduledFor) ?? "",
+    outcomeDescriptor: str(rawDelivery.outcome) ?? "",
+    deliveredMinutes: num(rawDelivery.deliveredMinutes) ?? 0,
+    learnerAttendedIndicator: bool(rawDelivery.learnerAttended),
+    providerAttendedIndicator: bool(rawDelivery.providerAttended),
+    makeupRequiredIndicator: bool(rawDelivery.makeupRequired),
+  };
+
+  const { passthrough, findings } = buildPassthrough(
+    "iep_service_delivery",
+    id,
+    rawDelivery,
+    SERVICE_DELIVERY_CONSUMED,
+  );
+
+  return {
+    document: {
+      meta: buildMeta(
+        "SERVICE_DELIVERY",
+        EDFI_SEDM_RESOURCE_NAMES.SERVICE_DELIVERY,
+        /* established */ false,
+      ),
+      body,
+      passthrough,
+    },
+    findings,
+  };
+}
+
+/* ---------------------------------------------------------------------- */
+/* studentIDEAEvents (SEDM 6.1 early access candidate)                     */
+/* ---------------------------------------------------------------------- */
+
+const IDEA_EVENT_CONSUMED = new Set(["id", "learnerId", "eventType", "occurredAt", "note"]);
+
+/**
+ * `iep-svc`'s `GET /api/iep/learners/:learnerId/idea-events`
+ * (`listIepLearnerIdeaEvents`) — see `source-client.ts` module doc. Fields
+ * this mapping version has no Ed-Fi target for yet (`planId`, the
+ * `starts`/`satisfies` timeline-rule linkage, `compliancePackVersionId`, …)
+ * survive verbatim in the passthrough envelope, same as every other surface.
+ */
+export function mapStudentIdeaEvent(rawEvent: RawRecord): {
+  document: EdFiSedmDocument<StudentIdeaEventBody>;
+  findings: EdFiMappingFinding[];
+} {
+  const id = str(rawEvent.id) ?? "";
+  const learnerId = str(rawEvent.learnerId) ?? "";
+
+  const body: StudentIdeaEventBody = {
+    studentReference: { studentUniqueId: learnerId },
+    ideaEventTypeDescriptor: str(rawEvent.eventType) ?? "",
+    eventDate: str(rawEvent.occurredAt) ?? "",
+    note: str(rawEvent.note),
+  };
+
+  const { passthrough, findings } = buildPassthrough("iep_idea_event", id, rawEvent, IDEA_EVENT_CONSUMED);
+
+  return {
+    document: {
+      meta: buildMeta("IDEA_EVENTS", EDFI_SEDM_RESOURCE_NAMES.IDEA_EVENTS, /* established */ false),
       body,
       passthrough,
     },
