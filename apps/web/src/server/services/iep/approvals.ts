@@ -26,6 +26,7 @@ import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { transitionLifecycle, SYSTEM_PRINCIPALS, isLifecycleState, type IepLifecycleState } from "./lifecycle";
 import { resolveAssignments } from "./readiness";
+import { assertLegacyIepWritesAllowed } from "./cutover";
 
 /* ── policy ────────────────────────────────────────────────────────────────── */
 
@@ -487,7 +488,19 @@ export interface RecordDecisionInput {
  *  • decisions bind to the exact version id.
  * After recording, the workflow advances if the computed state warrants it.
  */
+// Per-authority canonical replacement: iep-svc splits review/approval
+// (meeting decisions), consent, and acknowledgement (notice delivery
+// receipt) into separate typed routes — see routes/meetings.ts,
+// routes/consents.ts, routes/notices.ts.
+const DECISION_CANONICAL_ROUTE: Record<DecisionAuthority, string> = {
+  review: "POST /api/iep/meetings/:id/decisions",
+  approval: "POST /api/iep/meetings/:id/decisions",
+  consent: "POST /api/iep/consents/:id/decision",
+  acknowledgement: "POST /api/iep/notices/:id/deliver",
+};
+
 export async function recordDecision(db: Db, actor: Actor, learnerId: string, input: RecordDecisionInput) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, DECISION_CANONICAL_ROUTE[input.authority]);
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const [version] = await db
     .select()

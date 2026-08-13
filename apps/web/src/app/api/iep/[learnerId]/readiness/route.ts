@@ -3,6 +3,7 @@ import { getDb } from "@/server/db/client";
 import { getReadinessReport, evaluateReadiness } from "@/server/services/iep/readiness";
 import { iepDomainResponse } from "@/server/services/iep/httpErrors";
 import { assertCanReadLearner } from "@/server/core/scope";
+import { assertLegacyIepWritesAllowed } from "@/server/services/iep/cutover";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -25,6 +26,11 @@ export async function POST(_req: Request, { params }: { params: Promise<{ learne
   return guard(async () => {
     const auth = await authorize("iep:write");
     if (auth instanceof NextResponse) return auth;
+    // FIRST LINE of this write path: evaluateReadiness is ALSO the read
+    // route's engine (GET above, createProfile:false) so the guard cannot
+    // live inside that shared function — only THIS force-re-evaluate /
+    // create-workflow-head write is retired on cutover.
+    await assertLegacyIepWritesAllowed(auth.actor.tenantId, "POST /api/iep/plans/:planId/activate");
     const db = await getDb();
     const { learnerId } = await params;
     if (!(await assertCanReadLearner(db, auth.actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);

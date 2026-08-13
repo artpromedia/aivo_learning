@@ -101,6 +101,20 @@ export function ok<T>(data: T) {
   return NextResponse.json({ status: "success", data });
 }
 
+/**
+ * Base for domain errors that know their own HTTP response. `guard()` below
+ * honors one of these before falling back to the generic 500 mapper, so a
+ * cross-cutting error thrown from any call depth (a shared service-layer
+ * helper, not just the route body) reaches the client with its exact typed
+ * status/body — the route file itself needs no try/catch for it. The IEP
+ * canonical-cutover retirement (src/server/services/iep/cutover.ts) is the
+ * first user: it can throw from deep inside any legacy IEP write function,
+ * and every one of those ~25 routes still answers the typed 410.
+ */
+export abstract class HttpDomainError extends Error {
+  abstract toResponse(): NextResponse;
+}
+
 export function fail(code: string, message: string, status = 400) {
   return NextResponse.json(
     { status: "error", error: { code, message, ref: `AIVO-${status}-${code}` } },
@@ -163,6 +177,12 @@ export async function guard(fn: () => Promise<NextResponse>): Promise<NextRespon
     res.headers.set("x-correlation-id", correlationId);
     return res;
   } catch (err) {
+    if (err instanceof HttpDomainError) {
+      const res = err.toResponse();
+      recordRequest(res.status, performance.now() - start);
+      res.headers.set("x-correlation-id", correlationId);
+      return res;
+    }
     const message = err instanceof Error ? err.message : "Internal error";
     const res = fail("INTERNAL", message, 500);
     recordRequest(500, performance.now() - start);

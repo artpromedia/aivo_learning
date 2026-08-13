@@ -5,6 +5,7 @@ import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 import { getTherapistNotesDueCountSchema, getTherapistTodaySchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
+import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
 
 function level(pct: number): "new" | "building" | "on_grade" | "advanced" {
   if (pct >= 85) return "advanced";
@@ -226,6 +227,23 @@ export async function registerTherapistRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
+
+    // FIRST LINE (docs/iep-platform/DATA_MIGRATION_PLAN.md §Pipeline step 7):
+    // once this tenant has cut over, the legacy iep_goals writer below is
+    // retired in favor of authoring through the canonical iep-svc — before
+    // any authorization check or insert runs.
+    try {
+      await assertLegacyIepWritesAllowed(claims.tenantId, "POST /api/iep/observations");
+    } catch (err) {
+      if (err instanceof IepCanonicalCutoverError) {
+        return reply.status(410).send({
+          error: "iep-legacy-write-retired",
+          canonical: err.canonical,
+          detail: "This tenant has cut over to the canonical IEP service.",
+        });
+      }
+      throw err;
+    }
 
     // Caller must be the learner's parent, an ACCEPTED teacher, or an ACCEPTED
     // therapist on the care team. PLATFORM_ADMIN bypasses for support flows.

@@ -13,6 +13,7 @@ import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { generate } from "../../brain/llm";
 import { recomputeProgress as blendProgress } from "./progressSync";
+import { assertLegacyIepWritesAllowed } from "./cutover";
 import type { LivingIEP, GoalBankItem } from "@/lib/contracts/types";
 
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -141,6 +142,7 @@ export async function listGoalBank(db: Db, actor: Actor, query?: string): Promis
  * IEP inline.
  */
 export async function agreeProposal(db: Db, actor: Actor, learnerId: string, proposalId: string): Promise<{ agreed: number; needed: number; status: string; applied: boolean }> {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/recommendations/:id/decision");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const { decideRecommendation } = await import("./recommendations");
   const result = await decideRecommendation(db, actor, learnerId, { recommendationId: proposalId, decision: "approve" });
@@ -155,6 +157,7 @@ export async function agreeProposal(db: Db, actor: Actor, learnerId: string, pro
 }
 
 export async function requestSignature(db: Db, actor: Actor, learnerId: string, signerId: string): Promise<{ requested: true }> {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/versions/:versionId/signatures");
   // For the demo we record the request; an out-of-band e-sign flow flips `signed`.
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "request_signature", resource: `iep/signer/${signerId}`, subjectId: learnerId });
   await publish(db, { type: EVENTS.IEP_SIGNATURE_REQUESTED, tenantId: actor.tenantId, subjectId: learnerId, source: "iep", payload: { signerId } });
@@ -201,6 +204,7 @@ export interface AddGoalInput {
 
 /** Add a real annual goal to the learner's IEP (used by "Add suggested goal" and "Add from bank"). */
 export async function addGoal(db: Db, actor: Actor, learnerId: string, input: AddGoalInput) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/versions/:versionId/goals");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const text = input.text?.trim();
   if (!text) throw new Error("goal_text_required");
@@ -228,6 +232,7 @@ export interface AddAccommodationInput { name: string; detail?: string; kind?: "
 
 /** Add a real accommodation (or modification) to the IEP. */
 export async function addAccommodation(db: Db, actor: Actor, learnerId: string, input: AddAccommodationInput) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const name = input.name?.trim();
   if (!name) throw new Error("accommodation_name_required");
@@ -244,6 +249,7 @@ export async function addAccommodation(db: Db, actor: Actor, learnerId: string, 
 
 /** Toggle an accommodation on/off — persisted, so the state survives reload. */
 export async function toggleAccommodation(db: Db, actor: Actor, learnerId: string, accommodationId: string, enabled: boolean) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const profile = await requireProfile(db, actor, learnerId);
   const [existing] = await db.select().from(s.iepAccommodations).where(and(eq(s.iepAccommodations.tenantId, actor.tenantId), eq(s.iepAccommodations.id, accommodationId), eq(s.iepAccommodations.profileId, profile.id)));
@@ -257,6 +263,7 @@ export async function toggleAccommodation(db: Db, actor: Actor, learnerId: strin
 
 /** Log a real progress observation on a goal (manual teacher entry). Recomputes blended pct + status. */
 export async function logGoalProgress(db: Db, actor: Actor, learnerId: string, goalId: string, value: number, note?: string) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/observations");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const [goal] = await db.select().from(s.iepGoals).where(and(eq(s.iepGoals.tenantId, actor.tenantId), eq(s.iepGoals.id, goalId), eq(s.iepGoals.learnerId, learnerId)));
   if (!goal) throw new Error("goal_not_found");
@@ -273,6 +280,7 @@ export async function logGoalProgress(db: Db, actor: Actor, learnerId: string, g
 
 /** Edit a PLAAFP (present-levels) area's narrative — persisted + revisioned. */
 export async function editPlaafp(db: Db, actor: Actor, learnerId: string, plaafpId: string, text: string) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const body = text?.trim();
   if (!body) throw new Error("plaafp_text_required");
@@ -288,6 +296,7 @@ export async function editPlaafp(db: Db, actor: Actor, learnerId: string, plaafp
 
 /** Record an amendment: append a revision + generate a real PWN artifact and attach it to a meeting. */
 export async function amendIep(db: Db, actor: Actor, learnerId: string, summary: string) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const body = summary?.trim();
   if (!body) throw new Error("amendment_summary_required");
@@ -305,6 +314,7 @@ export interface ScheduleMeetingInput { title: string; scheduledFor: string; det
  *  `profileId` targets a specific workflow profile (e.g. a replacement draft while an
  *  older IEP is still active); default is the living-profile precedence. */
 export async function scheduleMeeting(db: Db, actor: Actor, learnerId: string, input: ScheduleMeetingInput) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/meetings");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const title = input.title?.trim();
   if (!title) throw new Error("meeting_title_required");
@@ -344,6 +354,7 @@ export async function captureSignature(
   db: Db, actor: Actor, learnerId: string,
   input: { signerId: string; typedName: string; consentStatement?: string; ipHash?: string },
 ) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/versions/:versionId/signatures");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const typedName = input.typedName?.trim();
   if (!typedName) throw new Error("typed_name_required");
@@ -434,6 +445,7 @@ const ICONS = new Set(["reading", "math", "speech", "social"]);
  * child section in one pass. Used by the multi-step creation wizard (draft save/resume calls this too).
  */
 export async function createIep(db: Db, actor: Actor, input: CreateIepInput) {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans");
   if (!(await assertCanReadLearner(db, actor, input.learnerId))) throw new Error("forbidden");
   const [learner] = await db.select().from(s.learners).where(and(eq(s.learners.tenantId, actor.tenantId), eq(s.learners.id, input.learnerId)));
   if (!learner) throw new Error("learner_not_found");
@@ -584,6 +596,7 @@ export async function renderIepExport(db: Db, actor: Actor, learnerId: string): 
 }
 
 export async function generatePwn(db: Db, actor: Actor, learnerId: string): Promise<{ url: string; meetingId: string }> {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/notices/:noticeId/pwn");
   if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
   const [profile] = await db.select().from(s.iepProfiles).where(and(eq(s.iepProfiles.tenantId, actor.tenantId), eq(s.iepProfiles.learnerId, learnerId)));
   if (!profile) throw new Error("iep_not_found");

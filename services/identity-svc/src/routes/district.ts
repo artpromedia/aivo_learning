@@ -39,6 +39,7 @@ import {
   requestPermissionForScope,
 } from "../lib/permissions.js";
 import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
+import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/iep-cutover.js";
 import { aggregateMastery, MASTERY_WINDOW_DAYS } from "../lib/mastery.js";
 import { parseLogoDataUrl } from "../lib/branding-validation.js";
 import { buildDistrictSettings, isPerLearnerDrilldownEnabled } from "../lib/district-settings.js";
@@ -2421,6 +2422,22 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
     "/api/district/iep",
     { schema: districtIepSchema, preHandler: requireDistrictAdmin },
     async (req: any, reply: any) => {
+      // FIRST LINE (docs/iep-platform/DATA_MIGRATION_PLAN.md §Pipeline step
+      // 7): once this tenant has cut over, identity-svc's legacy iep_records
+      // writer is retired in favor of the canonical migration/import
+      // framework — before any read, validation, or insert below runs.
+      try {
+        await assertLegacyIepWritesAllowed(db, req.tenantId, "POST /api/iep/migration/runs");
+      } catch (err) {
+        if (err instanceof IepCanonicalCutoverError) {
+          return reply.status(410).send({
+            error: "iep-legacy-write-retired",
+            canonical: err.canonical,
+            detail: "This tenant has cut over to the canonical IEP service.",
+          });
+        }
+        throw err;
+      }
       const body = req.body as any;
       if (!body.learnerId || !body.startDate || !body.reviewDate) {
         return reply

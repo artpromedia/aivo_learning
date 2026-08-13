@@ -1,0 +1,246 @@
+/**
+ * iep_canonical_cutover — per-tenant legacy-IEP-write retirement
+ * (docs/iep-platform/DATA_MIGRATION_PLAN.md §Pipeline step 7).
+ *
+ * DB-backed: proves the district IEP writer (POST /api/district/iep) and
+ * the internal cross-service read (GET /api/internal/iep/cutover) against a
+ * real Postgres. Skipped when DATABASE_URL is unset, same convention as
+ * tests/district-new-consoles.test.ts.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const SKIP_DB = !process.env.DATABASE_URL;
+const HASH =
+  "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+
+async function bootstrap() {
+  const Fastify = (await import("fastify")).default;
+  const { createDb, tenants, users, learners, iepRecords, districtSettings } = await import(
+    "@aivo/db"
+  );
+  const { signJWT } = await import("@aivo/security");
+  const { registerDistrictTenantScope } = await import("../src/hooks/require-district-admin.js");
+  const { registerDistrictRoutes } = await import("../src/routes/district.js");
+  const { registerInternalIepCutoverRoutes } = await import(
+    "../src/routes/internal-iep-cutover.js"
+  );
+  const { __resetIepCutoverResolverForTests } = await import("../src/lib/iep-cutover.js");
+  // Fresh resolver cache per test — the module-level singleton otherwise
+  // carries a stale 30s-TTL entry from an earlier test's tenant.
+  __resetIepCutoverResolverForTests();
+
+  const db = createDb(process.env.DATABASE_URL!);
+  const app = Fastify();
+  (app as any).db = db;
+  registerDistrictTenantScope(app);
+  await registerDistrictRoutes(app);
+  registerInternalIepCutoverRoutes(app, db);
+  await app.ready();
+
+  const stamp = `${Date.now()}-${Math.floor(performance.now())}`;
+  const [tenant] = await db
+    .insert(tenants)
+    .values({ name: `Cutover Tenant ${stamp}`, type: "B2B_DISTRICT" } as any)
+    .returning();
+  const [admin] = await db
+    .insert(users)
+    .values({
+      email: `cutover-da-${stamp}@aivo.test`,
+      name: "Cutover District Admin",
+      role: "DISTRICT_ADMIN",
+      tenantId: tenant.id,
+      passwordHash: HASH,
+    } as any)
+    .returning();
+  const [learnerUser] = await db
+    .insert(users)
+    .values({
+      email: `cutover-learner-${stamp}@aivo.test`,
+      name: "Cutover Learner",
+      role: "LEARNER",
+      tenantId: tenant.id,
+      passwordHash: HASH,
+    } as any)
+    .returning();
+  const [learner] = await db
+    .insert(learners)
+    .values({
+      tenantId: tenant.id,
+      userId: learnerUser.id,
+      parentId: admin.id,
+      name: "Cutover Learner",
+      gradeLevel: "5",
+    } as any)
+    .returning();
+  const token = await signJWT({
+    sub: admin.id,
+    role: "DISTRICT_ADMIN",
+    email: admin.email,
+    tenantId: tenant.id,
+  } as any);
+  const auth = { authorization: `Bearer ${token}`, "content-type": "application/json" };
+
+  return {
+    app,
+    db,
+    tenant,
+    learner,
+    auth,
+    tables: { tenants, users, learners, iepRecords, districtSettings },
+  };
+}
+
+async function teardown(app: any, db: any) {
+  const { closeDb } = await import("@aivo/db");
+  await app.close();
+  await closeDb(db);
+}
+
+async function countIepRecords(db: any, tables: any, learnerId: string): Promise<number> {
+  const { eq } = await import("drizzle-orm");
+  const rows = await db
+    .select()
+    .from(tables.iepRecords)
+    .where(eq(tables.iepRecords.learnerId, learnerId));
+  return rows.length;
+}
+
+async function cutOver(db: any, tables: any, tenantId: string): Promise<void> {
+  await db
+    .insert(tables.districtSettings)
+    .values({ tenantId, featureOverrides: { iepCanonicalCutover: true } } as any);
+}
+
+test(
+  "flag OFF: POST /api/district/iep writes exactly as before",
+  { skip: SKIP_DB },
+  async () => {
+    const { app, db, learner, auth, tables } = await bootstrap();
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/district/iep",
+        headers: auth,
+        payload: JSON.stringify({
+          learnerId: learner.id,
+          startDate: "2026-01-01",
+          reviewDate: "2027-01-01",
+        }),
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      const body = JSON.parse(res.body);
+      assert.ok(body.iep?.id);
+      assert.equal(await countIepRecords(db, tables, learner.id), 1);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "flag ON: POST /api/district/iep answers the typed 410 and writes NOTHING",
+  { skip: SKIP_DB },
+  async () => {
+    const { app, db, tenant, learner, auth, tables } = await bootstrap();
+    try {
+      await cutOver(db, tables, tenant.id);
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/district/iep",
+        headers: auth,
+        payload: JSON.stringify({
+          learnerId: learner.id,
+          startDate: "2026-01-01",
+          reviewDate: "2027-01-01",
+        }),
+      });
+      assert.equal(res.statusCode, 410, res.body);
+      const body = JSON.parse(res.body);
+      assert.deepEqual(body, {
+        error: "iep-legacy-write-retired",
+        canonical: "POST /api/iep/migration/runs",
+        detail: "This tenant has cut over to the canonical IEP service.",
+      });
+      assert.equal(await countIepRecords(db, tables, learner.id), 0);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "flag ON: reads (GET /api/district/iep/learners) keep working",
+  { skip: SKIP_DB },
+  async () => {
+    const { app, db, tenant, auth, tables } = await bootstrap();
+    try {
+      await cutOver(db, tables, tenant.id);
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/district/iep/learners",
+        headers: auth,
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      assert.ok(Array.isArray(JSON.parse(res.body).iepLearners));
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "GET /api/internal/iep/cutover: auth contract + reflects the tenant override",
+  { skip: SKIP_DB },
+  async () => {
+    const prevToken = process.env.INTERNAL_SERVICE_TOKEN;
+    process.env.INTERNAL_SERVICE_TOKEN = "unit-test-internal-key";
+    try {
+      const { app, db, tenant, tables } = await bootstrap();
+      try {
+        const url = `/api/internal/iep/cutover?tenantId=${tenant.id}`;
+
+        // No key → 401.
+        assert.equal((await app.inject({ method: "GET", url })).statusCode, 401);
+
+        // Flag off (no override row yet) → enabled: false.
+        const off = await app.inject({
+          method: "GET",
+          url,
+          headers: { "x-internal-key": "unit-test-internal-key" },
+        });
+        assert.equal(off.statusCode, 200, off.body);
+        assert.deepEqual(JSON.parse(off.body), { tenantId: tenant.id, enabled: false });
+
+        // tenantId required.
+        assert.equal(
+          (
+            await app.inject({
+              method: "GET",
+              url: "/api/internal/iep/cutover",
+              headers: { "x-internal-key": "unit-test-internal-key" },
+            })
+          ).statusCode,
+          400,
+        );
+
+        // Flip the override on, cache is fresh per-test (bootstrap resets it).
+        await cutOver(db, tables, tenant.id);
+        const { __resetIepCutoverResolverForTests } = await import("../src/lib/iep-cutover.js");
+        __resetIepCutoverResolverForTests();
+        const on = await app.inject({
+          method: "GET",
+          url,
+          headers: { "x-internal-key": "unit-test-internal-key" },
+        });
+        assert.equal(on.statusCode, 200, on.body);
+        assert.deepEqual(JSON.parse(on.body), { tenantId: tenant.id, enabled: true });
+      } finally {
+        await teardown(app, db);
+      }
+    } finally {
+      if (prevToken === undefined) delete process.env.INTERNAL_SERVICE_TOKEN;
+      else process.env.INTERNAL_SERVICE_TOKEN = prevToken;
+    }
+  },
+);

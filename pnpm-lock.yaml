@@ -1675,6 +1675,9 @@ importers:
       '@aivo/events':
         specifier: workspace:*
         version: link:../../packages/events
+      '@aivo/feature-flags':
+        specifier: workspace:*
+        version: link:../../packages/feature-flags
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability
@@ -1846,9 +1849,6 @@ importers:
       '@aivo/feature-flags':
         specifier: workspace:*
         version: link:../../packages/feature-flags
-      '@aivo/iep-contracts':
-        specifier: workspace:*
-        version: link:../../packages/iep-contracts
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

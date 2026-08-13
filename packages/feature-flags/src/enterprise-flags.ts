@@ -72,6 +72,16 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // Dark-launch default OFF per tenant — the upstream Ed-Fi data-standard
   // domain is itself early access and unpinned upstream.
   edfiSedm61: "AIVO_FEATURE_EDFI_SEDM_61",
+  // District IEP replacement platform cutover (docs/iep-platform/
+  // DATA_MIGRATION_PLAN.md §Pipeline step 7). Per-tenant: OFF (default)
+  // leaves a tenant on the legacy apps/web Living IEP write paths unchanged;
+  // ON retires every legacy IEP WRITE route (apps/web, family-svc, and
+  // identity-svc's district IEP writer) as a typed 410 naming the canonical
+  // services/iep-svc replacement route, while reads keep serving during the
+  // compatibility window. Always resolved per tenant via the
+  // district_settings override this package's tenant-flag resolver already
+  // serves (Sprint B2) — never a global rollout switch.
+  iepCanonicalCutover: "AIVO_FEATURE_IEP_CANONICAL_CUTOVER",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -242,6 +252,11 @@ export function resolveEnterpriseFlags(
       false,
     ),
     edfiSedm61: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.edfiSedm61, false),
+    iepCanonicalCutover: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
+      false,
+    ),
   };
 }
 
@@ -653,6 +668,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     description:
       "Versioned, pinned EXPORT-only adapter (edfi-sedm/6.1/adapter@1.0.0) mapping the canonical IEP legal record — read from iep-svc's HTTP APIs only, never sped_* tables directly — onto Ed-Fi Data Standard 6.1 Special Education Data Model documents (IDEA events, student IEP + goals, service prescriptions/delivery) where the district's Ed-Fi environment implements them. The SEDM domain itself is early access upstream and not fully verifiable offline; the adapter marks unverified resource shapes explicitly rather than guessing. OFF → no export surface is registered. A read-back divergence from canonical data is always recorded as a finding, never auto-fixed.",
     surface: "integrations",
+    riskBand: "high",
+    defaultValue: false,
+  },
+  iepCanonicalCutover: {
+    key: "iepCanonicalCutover",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
+    label: "IEP canonical cutover (per-tenant retirement)",
+    description:
+      "Pipeline step 7 of docs/iep-platform/DATA_MIGRATION_PLAN.md. Per-tenant only (set via the district_settings override, not this env default). OFF (default): the tenant's legacy IEP writes (apps/web Living IEP, family-svc's parent-observation contribute route, identity-svc's district IEP writer) behave exactly as before. ON: every one of those legacy write paths answers a typed 410 { error: \"iep-legacy-write-retired\", canonical } naming its services/iep-svc replacement route instead of writing — reads keep serving from the legacy store during the compatibility window. Flipping OFF reverses cutover immediately (docs/iep-platform/runbooks/rollback.md); it is dual-write prevention, not a rollout gate, so a tenant is either fully legacy or fully retired-write, never both.",
+    surface: "enterprise",
     riskBand: "high",
     defaultValue: false,
   },

@@ -87,6 +87,9 @@ describe("resolveEnterpriseFlags", () => {
       sessionUniqueExplainers: false,
       // Ed-Fi SEDM 6.1 early-access export adapter: dark launch, per-tenant opt-in.
       edfiSedm61: false,
+      // District IEP replacement platform cutover (DATA_MIGRATION_PLAN.md
+      // §Pipeline step 7): OFF everywhere until a tenant override flips it.
+      iepCanonicalCutover: false,
     });
   });
 
@@ -138,6 +141,26 @@ describe("resolveEnterpriseFlags", () => {
         }).delegatedAdminRbacV2,
       ).toBe(true);
     });
+  });
+});
+
+describe("iepCanonicalCutover (DATA_MIGRATION_PLAN.md §Pipeline step 7)", () => {
+  it("defaults OFF", () => {
+    expect(resolveEnterpriseFlags({}).iepCanonicalCutover).toBe(false);
+  });
+
+  it("the env var flips it independently of every other flag", () => {
+    const flags = resolveEnterpriseFlags({
+      [ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover]: "true",
+    });
+    expect(flags.iepCanonicalCutover).toBe(true);
+    expect(flags.districtEnterpriseMode).toBe(false);
+    expect(flags.legacyClientBaseline).toBe(false);
+  });
+
+  it("is registered with metadata (admin flag console) and a kill switch derives from it", () => {
+    expect(ENTERPRISE_FLAG_META.iepCanonicalCutover.envVar).toBe("AIVO_FEATURE_IEP_CANONICAL_CUTOVER");
+    expect(ENTERPRISE_FLAG_META.iepCanonicalCutover.defaultValue).toBe(false);
   });
 });
 

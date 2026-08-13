@@ -101,3 +101,13 @@ data:
   # infra/k8s/base/enterprise/feature-flags-configmap.yaml ("false" =
   # engaged platform-wide); keep the two in lockstep.
   AIVO_FEATURE_GENERATED_LESSONS: "false"
+  # ── District IEP replacement platform cutover (docs/iep-platform/
+  # DATA_MIGRATION_PLAN.md §Pipeline step 7) ────────────────────────────────
+  # This is the env-default LAYER ONLY (kill > per-tenant district_settings
+  # override > this default — src/server/services/iep/cutover.ts). Cutover is
+  # ALWAYS operated per tenant via the identity-svc admin flag console, never
+  # by editing this value; it stays "false" so a deployment that somehow
+  # never applies a tenant override defaults every tenant to the legacy
+  # (unretired) write paths, matching the flag's documented default-OFF
+  # semantics (packages/feature-flags/src/enterprise-flags.ts).
+  AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "false"
