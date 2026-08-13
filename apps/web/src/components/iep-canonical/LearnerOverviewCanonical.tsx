@@ -16,7 +16,7 @@ import { NotEnabledState } from "./NotEnabledState";
 import { VersionBanner } from "./VersionBanner";
 import { GoalProgressStatusCard } from "./GoalProgress";
 import { Pill } from "./Pill";
-import { CONSENT_STATE_META } from "./tokens";
+import { CONSENT_STATE_META, DELIVERY_STATE_META } from "./tokens";
 
 /** The version that amends/supersedes the rendered one, if the wire data names one. */
 function successorNumber(overview: CanonicalLearnerOverview): number | null {
@@ -90,7 +90,14 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
         <h2 id="goals-heading" className="text-[14px] font-extrabold text-ink">Goals</h2>
         {overview.renderedVersion && overview.renderedVersion.goals.length > 0 ? (
           overview.renderedVersion.goals.map((g) => (
-            <GoalProgressStatusCard key={g.id} statement={g.statement} domain={g.domain} progress={g.progress} />
+            <GoalProgressStatusCard
+              key={g.id}
+              statement={g.statement}
+              domain={g.domain}
+              progress={g.progress}
+              learnerId={learnerId}
+              goalId={g.id}
+            />
           ))
         ) : (
           <EmptyState title="No goals recorded" body="Goals for this version will appear here once they're authored." />
@@ -162,12 +169,60 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
             <ul className="mt-1.5 space-y-1">
               {overview.meetings.slice(0, 4).map((m) => (
                 <li key={m.id} className="text-[12px] font-semibold text-ink-2">
-                  {m.meetingType.replace(/_/g, " ")} — {m.status}
+                  <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/meetings/${encodeURIComponent(m.id)}`} className="underline underline-offset-2 hover:text-ink">
+                    {m.meetingType.replace(/_/g, " ")} — {m.status}
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="recommendations-heading" className="flex flex-col gap-2.5">
+        <h2 id="recommendations-heading" className="text-[14px] font-extrabold text-ink">Recommendations awaiting decision</h2>
+        {overview.openRecommendations.length > 0 ? (
+          <ul className="flex flex-col gap-1.5">
+            {overview.openRecommendations.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-2 rounded-input border border-default bg-card p-3">
+                <span className="text-[12.5px] font-bold text-ink-2">{r.title}</span>
+                <div className="flex items-center gap-2">
+                  <Pill visual={{ glyph: r.materiality === "material" ? "⚡" : "◑", label: r.materiality, text: r.materiality === "material" ? "#B91C1C" : "#075985", bg: r.materiality === "material" ? "#FEECEB" : "#E0F2FE" }} />
+                  <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/recommendations/${encodeURIComponent(r.id)}`} className="text-[11.5px] font-extrabold text-primary underline underline-offset-2">
+                    Review
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title="No recommendations awaiting decision" body="Open or in-review recommendations for this plan will appear here." variant="compact" />
+        )}
+      </section>
+
+      <section aria-labelledby="notices-heading" className="flex flex-col gap-2.5">
+        <h2 id="notices-heading" className="text-[14px] font-extrabold text-ink">Notices</h2>
+        {overview.recentNotices.length > 0 ? (
+          <ul className="flex flex-col gap-1.5">
+            {overview.recentNotices.map((n) => (
+              <li key={n.id} className="flex items-center justify-between gap-2 rounded-input border border-default bg-card p-3">
+                <span className="text-[12.5px] font-bold text-ink-2">{n.noticeType.replace(/_/g, " ")}</span>
+                <div className="flex items-center gap-2">
+                  <Pill visual={DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft} />
+                  {n.noticeType === "prior_written_notice" ? (
+                    <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/notices/${encodeURIComponent(n.id)}`} className="text-[11.5px] font-extrabold text-primary underline underline-offset-2">
+                      Open PWN builder
+                    </Link>
+                  ) : (
+                    <span className="text-[11px] text-muted">not a PWN</span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title="No notices yet" body="Notices issued for this learner will appear here." variant="compact" />
+        )}
       </section>
     </div>
   );

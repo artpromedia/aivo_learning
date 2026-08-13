@@ -1,4 +1,5 @@
 import * as React from "react";
+import Link from "next/link";
 import { Pill } from "./Pill";
 import { GOAL_PROGRESS_META } from "./tokens";
 import type { GoalProgressSnapshotWire } from "@/lib/api/iepCanonical";
@@ -17,10 +18,15 @@ export function GoalProgressStatusCard({
   statement,
   domain,
   progress,
+  learnerId,
+  goalId,
 }: {
   statement: string;
   domain: string;
   progress: GoalProgressSnapshotWire | null;
+  /** When present with `goalId`, renders links to the full Goal Progress and Goal Builder screens. */
+  learnerId?: string;
+  goalId?: string;
 }) {
   const meta = progress ? (GOAL_PROGRESS_META[progress.status] ?? GOAL_PROGRESS_META.insufficient_data) : GOAL_PROGRESS_META.insufficient_data;
   const insufficient = !progress || progress.status === "insufficient_data";
@@ -65,6 +71,22 @@ export function GoalProgressStatusCard({
           </div>
           <div className="col-span-2 text-muted">{progress?.sufficiency}</div>
         </dl>
+      )}
+      {learnerId && goalId && (
+        <div className="mt-2.5 flex flex-wrap gap-3 border-t border-default pt-2">
+          <Link
+            href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}`}
+            className="text-[12px] font-extrabold text-primary underline underline-offset-2"
+          >
+            View progress
+          </Link>
+          <Link
+            href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
+            className="text-[12px] font-extrabold text-primary underline underline-offset-2"
+          >
+            Measurement plan
+          </Link>
+        </div>
       )}
     </div>
   );

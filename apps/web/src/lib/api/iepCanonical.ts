@@ -33,10 +33,16 @@ import type {
   ConsentKind,
   ConsentState,
   DeliveryState,
+  EvidenceRef,
   GoalProgressStatus,
   IepLifecycleState,
+  IepPatch,
   IepVersionState,
+  MeasurementDirection,
+  MetricType,
   ObservationChannel,
+  RecommendationDecisionOutcome,
+  RecommendationMateriality,
 } from "@aivo/iep-contracts";
 
 const PROXY = "/api/iep-canonical";
@@ -263,16 +269,262 @@ export function getSignatureStatus(versionId: string): Promise<Result<SignatureS
   return callCanonical(`/versions/${encodeURIComponent(versionId)}/signature-status`);
 }
 
+/* ------------------------------ Goal detail -------------------------------- */
+
+/** `GET /api/iep/goals/:goalId` — raw `sped_goals` row (see goals.ts loadGoalWithVersion). */
+export interface GoalDetailWire {
+  id: string;
+  versionId: string;
+  planId: string;
+  learnerId: string;
+  statement: string;
+  domain: string;
+  standardRefs: { framework: string; code: string; description?: string }[];
+  skillRefs: { skillGraphId: string; skillId: string }[];
+  baselineStatement: string;
+  targetStatement: string;
+  measurementPlanId: string | null;
+  objectivesRequired: boolean;
+  evidence: EvidenceRef[];
+}
+
+export function getGoal(goalId: string): Promise<Result<GoalDetailWire>> {
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}`);
+}
+
+export interface GoalObjectiveWire {
+  id: string;
+  goalId: string;
+  statement: string;
+  sequence: number;
+  criterion: string;
+  targetDate?: string | null;
+}
+
+export function listGoalObjectives(goalId: string): Promise<Result<GoalObjectiveWire[]>> {
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}/objectives`);
+}
+
+/* --------------------------- Measurement plans ------------------------------ */
+
+/** `GET/POST .../measurement-plans` — raw `sped_measurement_plans` row shape (goals.ts). */
+export interface MeasurementPlanWire {
+  id: string;
+  goalId: string;
+  objectiveId?: string | null;
+  planVersion: number;
+  skillRefs: { skillGraphId: string; skillId: string }[];
+  standardRefs: { framework: string; code: string }[];
+  instrument: string;
+  metricType: MetricType;
+  unit: string;
+  direction: MeasurementDirection;
+  baselineValue: number;
+  baselineAsOf: string;
+  baselineNote?: string | null;
+  targetValue: number;
+  targetBy: string;
+  targetNote?: string | null;
+  expectedTrajectory: { at: string; value: number }[];
+  decisionRuleKind: string;
+  decisionRuleParams: Record<string, number | string | boolean>;
+  cadencePeriod: "daily" | "weekly" | "biweekly" | "monthly" | "quarterly";
+  cadencePerPeriod: number;
+  settings: string[];
+  responsibleCollectorId?: string | null;
+  responsibleCollectorRole: string;
+  minimumObservations: number;
+  channels: ObservationChannel[];
+  generalizationSettings: string[];
+  maintenanceIntervalDays?: number | null;
+  dataQualityRules: string[];
+  approvedByTeamAt?: string | null;
+  effectiveStart: string;
+  effectiveEnd?: string | null;
+  createdAt: string;
+  createdBy?: string | null;
+  source: string;
+}
+
+export interface CreateMeasurementPlanInput {
+  objectiveId?: string;
+  skillRefs?: { skillGraphId: string; skillId: string }[];
+  standardRefs?: { framework: string; code: string }[];
+  instrument: string;
+  metricType: MetricType;
+  unit: string;
+  direction: MeasurementDirection;
+  baseline: { value: number; asOf: string; note?: string };
+  target: { value: number; by: string; note?: string };
+  expectedTrajectory?: { at: string; value: number }[];
+  decisionRule: { kind: string; params: Record<string, number | string | boolean> };
+  cadence: { period: "daily" | "weekly" | "biweekly" | "monthly" | "quarterly"; perPeriod: number };
+  settings?: string[];
+  responsibleCollector: { personId?: string; role: string };
+  minimumObservations: number;
+  channels: ObservationChannel[];
+  generalizationSettings?: string[];
+  maintenanceIntervalDays?: number;
+  dataQualityRules?: string[];
+  approvedByTeamAt?: string;
+  effectivePeriod: { start: string; end?: string };
+}
+
+/**
+ * Always records `source: "human_entry"` server-side (goals.ts) — there is
+ * no client-settable provenance field. That is precisely the mechanism the
+ * "AI-suggested vs team-accepted" rule relies on: whatever pre-filled this
+ * form (a blank form or an accepted agent proposal), calling this endpoint
+ * is what makes the plan team-entered. A 409 with `code: "version_not_draft"`
+ * means the owning version left draft state — surfaced verbatim, never
+ * retried silently.
+ */
+export function createMeasurementPlan(
+  goalId: string,
+  input: CreateMeasurementPlanInput,
+): Promise<Result<MeasurementPlanWire>> {
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}/measurement-plans`, { method: "POST", body: input });
+}
+
+export function listMeasurementPlans(goalId: string): Promise<Result<MeasurementPlanWire[]>> {
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}/measurement-plans`);
+}
+
+/* ----------------------------- Observations --------------------------------- */
+
+/** `GET /api/iep/goals/:goalId/observations` — raw `sped_goal_observations` row (observations.ts). */
+export interface ObservationWire {
+  id: string;
+  learnerId: string;
+  planId: string | null;
+  versionId: string | null;
+  goalId: string | null;
+  objectiveId?: string | null;
+  measurementPlanId: string | null;
+  measurementPlanVersion: number | null;
+  sourceKind:
+    | "probe"
+    | "teacher_entry"
+    | "provider_entry"
+    | "tutor_session"
+    | "mastery_evidence"
+    | "cbm"
+    | "work_sample"
+    | "external_assessment";
+  instrument: string;
+  observerId?: string | null;
+  observerRole: string;
+  setting: string;
+  channel: ObservationChannel;
+  supportDetail?: string | null;
+  accessBarriers: string[];
+  valueRaw: number;
+  valueNumerator?: number | null;
+  valueDenominator?: number | null;
+  normalizedValue?: number | null;
+  quality: "high" | "medium" | "low";
+  observedAt: string;
+  evidenceArtifact?: EvidenceRef | null;
+  sourceEventId: string;
+  excludedReason?: string | null;
+  excludedBy?: string | null;
+  excludedAt?: string | null;
+  correctionOfId?: string | null;
+  correctionReason?: string | null;
+  supersededById?: string | null;
+  createdAt: string;
+}
+
+export function listGoalObservations(
+  goalId: string,
+  opts?: { includeExcluded?: boolean },
+): Promise<Result<ObservationWire[]>> {
+  const qs = opts?.includeExcluded ? "?includeExcluded=true" : "";
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}/observations${qs}`);
+}
+
+export interface CreateObservationInput {
+  learnerId: string;
+  planId?: string;
+  versionId?: string;
+  goalId?: string;
+  objectiveId?: string;
+  sourceKind: ObservationWire["sourceKind"];
+  instrument: string;
+  observerRole: string;
+  setting: string;
+  channel: ObservationChannel;
+  supportDetail?: string;
+  accessBarriers?: string[];
+  value: { raw: number; numerator?: number; denominator?: number };
+  normalizedValue?: number;
+  quality: "high" | "medium" | "low";
+  observedAt: string;
+  evidenceArtifact?: EvidenceRef;
+  sourceEventId: string;
+}
+
+/** Ingestion result — `{ linked: true, observations }` or `{ linked: false, reason, taskId? }` (evidence-ingestion.ts). */
+export interface IngestObservationResultWire {
+  linked: boolean;
+  observations?: ObservationWire[];
+  reason?: string;
+  taskId?: string;
+}
+
+export function createObservation(input: CreateObservationInput): Promise<Result<IngestObservationResultWire>> {
+  return callCanonical(`/observations`, { method: "POST", body: input });
+}
+
+export function excludeObservation(observationId: string, reason: string): Promise<Result<ObservationWire>> {
+  return callCanonical(`/observations/${encodeURIComponent(observationId)}/exclude`, {
+    method: "PATCH",
+    body: { reason },
+  });
+}
+
+export interface CorrectObservationInput {
+  reason: string;
+  value: { raw: number; numerator?: number; denominator?: number };
+  normalizedValue?: number;
+  quality?: "high" | "medium" | "low";
+  observedAt?: string;
+}
+
+export function correctObservation(
+  observationId: string,
+  input: CorrectObservationInput,
+): Promise<Result<ObservationWire>> {
+  return callCanonical(`/observations/${encodeURIComponent(observationId)}/correct`, { method: "POST", body: input });
+}
+
+export function assignObservationGoal(
+  observationId: string,
+  goalId: string,
+  objectiveId?: string,
+): Promise<Result<ObservationWire>> {
+  return callCanonical(`/observations/${encodeURIComponent(observationId)}/assign-goal`, {
+    method: "PATCH",
+    body: { goalId, ...(objectiveId ? { objectiveId } : {}) },
+  });
+}
+
 /* -------------------------------- Progress -------------------------------- */
 
 export interface GoalProgressSnapshotWire {
   goalId: string;
+  measurementPlanId?: string;
+  measurementPlanVersion?: number;
   status: GoalProgressStatus;
   currentLevel: Partial<Record<ObservationChannel, { value: number; asOf: string }>>;
   trend: Partial<Record<ObservationChannel, { slopePerWeek: number; observationCount: number } | null>>;
+  expectedValueNow?: number;
   sufficiency: string;
   observationCount: number;
+  includedObservationIds?: string[];
+  excludedObservationIds?: string[];
   dataFreshAsOf: string;
+  decisionTrace?: { rule: string; fired: string[] };
 }
 
 export function getGoalProgress(goalId: string): Promise<Result<GoalProgressSnapshotWire>> {
@@ -332,6 +584,356 @@ export function listPlanMeetings(planId: string): Promise<Result<MeetingSummaryW
   return callCanonical(`/plans/${encodeURIComponent(planId)}/meetings`);
 }
 
+/** `GET /api/iep/meetings/:id` — raw `sped_meetings` row (meetings.ts). */
+export interface MeetingDetailWire {
+  id: string;
+  planId: string;
+  learnerId: string;
+  meetingType: string;
+  purpose: string;
+  proposedTimes: string[];
+  agreedTime: string | null;
+  timezone: string;
+  location: { kind: "physical" | "virtual" | "hybrid"; detail: string } | null;
+  requiredRoles: string[];
+  interpreter: { language: string; status: "not_required" | "requested" | "booked" | "confirmed" } | null;
+  parentLanguage: string | null;
+  communicationMode: string | null;
+  agenda: { item: string; decisionNeeded: boolean }[];
+  documentIds: string[];
+  notes: string | null;
+  decisions: { subject: string; decision: string; decidedAt: string; recordedBy: string }[];
+  unresolvedIssues: string[];
+  noticeIds: string[];
+  recordingPolicy: string | null;
+  status: "proposed" | "scheduled" | "held" | "cancelled" | "rescheduled";
+}
+
+export function getMeeting(meetingId: string): Promise<Result<MeetingDetailWire>> {
+  return callCanonical(`/meetings/${encodeURIComponent(meetingId)}`);
+}
+
+export interface UpdateMeetingInput {
+  agreedTime?: string;
+  location?: { kind: "physical" | "virtual" | "hybrid"; detail: string };
+  interpreter?: { language: string; status: "not_required" | "requested" | "booked" | "confirmed" };
+  parentLanguage?: string;
+  communicationMode?: string;
+  agenda?: { item: string; decisionNeeded: boolean }[];
+  documentIds?: string[];
+  notes?: string;
+  unresolvedIssues?: string[];
+  recordingPolicy?: string;
+  status?: "proposed" | "scheduled" | "held" | "cancelled" | "rescheduled";
+}
+
+export function updateMeeting(meetingId: string, input: UpdateMeetingInput): Promise<Result<MeetingDetailWire>> {
+  return callCanonical(`/meetings/${encodeURIComponent(meetingId)}`, { method: "PATCH", body: input });
+}
+
+/** `POST /api/iep/meetings/:id/participants` result — raw `sped_meeting_participants` row. */
+export interface MeetingParticipantWire {
+  id: string;
+  meetingId: string;
+  personId: string | null;
+  displayRole: string;
+  required: boolean;
+  attendance: "invited" | "confirmed" | "declined" | "attended" | "absent" | "excused";
+  writtenInputDocumentId: string | null;
+}
+
+export interface AddMeetingParticipantInput {
+  personId?: string;
+  displayRole: string;
+  required?: boolean;
+  attendance?: MeetingParticipantWire["attendance"];
+}
+
+/**
+ * iep-svc has no `GET .../participants` list route yet (only add + update-
+ * attendance) — see `services/iep-svc/src/routes/meetings.ts`. Callers that
+ * need the roster keep the participants THEY added in local component state
+ * across this add call; there is no way to read back a roster added in a
+ * previous session. `MeetingCenter` states this limitation explicitly rather
+ * than rendering an empty roster as if none had ever been invited.
+ */
+export function addMeetingParticipant(
+  meetingId: string,
+  input: AddMeetingParticipantInput,
+): Promise<Result<MeetingParticipantWire>> {
+  return callCanonical(`/meetings/${encodeURIComponent(meetingId)}/participants`, { method: "POST", body: input });
+}
+
+export function updateMeetingParticipantAttendance(
+  meetingId: string,
+  participantId: string,
+  input: { attendance?: MeetingParticipantWire["attendance"]; writtenInputDocumentId?: string },
+): Promise<Result<MeetingParticipantWire>> {
+  return callCanonical(`/meetings/${encodeURIComponent(meetingId)}/participants/${encodeURIComponent(participantId)}`, {
+    method: "PATCH",
+    body: input,
+  });
+}
+
+/** `POST /api/iep/meetings/:meetingId/excusals` result — raw `sped_excusals` row. */
+export interface ExcusalWire {
+  id: string;
+  meetingId: string;
+  participantId: string;
+  role: string;
+  areaDiscussed: boolean;
+  parentAgreementDocumentId: string | null;
+  parentConsentId: string | null;
+  writtenInputDocumentId: string | null;
+  state: "requested" | "parent_agreed" | "denied" | "withdrawn";
+}
+
+/** Same no-list-route limitation as participants — see `addMeetingParticipant`. */
+export function requestExcusal(
+  meetingId: string,
+  input: { participantId: string; role: string; areaDiscussed: boolean; writtenInputDocumentId?: string },
+): Promise<Result<ExcusalWire>> {
+  return callCanonical(`/meetings/${encodeURIComponent(meetingId)}/excusals`, { method: "POST", body: input });
+}
+
+export function decideExcusal(
+  excusalId: string,
+  input: {
+    state: "parent_agreed" | "denied" | "withdrawn";
+    parentAgreementDocumentId?: string;
+    parentConsentId?: string;
+    writtenInputDocumentId?: string;
+  },
+): Promise<Result<ExcusalWire>> {
+  return callCanonical(`/excusals/${encodeURIComponent(excusalId)}`, { method: "PATCH", body: input });
+}
+
+export function recordMeetingDecision(
+  meetingId: string,
+  input: { subject: string; decision: string },
+): Promise<Result<MeetingDetailWire>> {
+  return callCanonical(`/meetings/${encodeURIComponent(meetingId)}/decisions`, { method: "POST", body: input });
+}
+
+export interface MeetingReadinessCheckWire {
+  ruleId: string;
+  ruleLayer: string;
+  severity: string;
+  passed: boolean;
+  finding?: string;
+}
+
+export interface MeetingReadinessWire {
+  meetingId: string;
+  meetingType: string;
+  ready: boolean;
+  checks: MeetingReadinessCheckWire[];
+}
+
+export function getMeetingReadiness(meetingId: string): Promise<Result<MeetingReadinessWire>> {
+  return callCanonical(`/meetings/${encodeURIComponent(meetingId)}/readiness`);
+}
+
+/* --------------------------- Recommendations -------------------------------- */
+
+export interface RequiredChainEntryWire {
+  step: string;
+  satisfied: boolean;
+  satisfiedBy?: string;
+  at?: string;
+}
+
+/** `GET /api/iep/recommendations/:id` — raw `sped_recommendations` row + server-computed `requiredChain` (recommendations.ts `withChain`). */
+export interface RecommendationDetailWire {
+  id: string;
+  planId: string;
+  learnerId: string;
+  baseVersionId: string;
+  baseVersionHash: string;
+  origin: "iep_agent" | "brain_engine" | "team_member" | "parent_request";
+  originAgentTurnId?: string | null;
+  title: string;
+  rationale: string;
+  reasonCodes: string[];
+  evidence: EvidenceRef[];
+  sufficiency: string;
+  materiality: RecommendationMateriality;
+  patches: IepPatch[];
+  requiredChain: RequiredChainEntryWire[];
+  impact: string;
+  expiresAt?: string | null;
+  state: "open" | "in_review" | "decided" | "applied" | "expired" | "withdrawn";
+  createdAt: string;
+}
+
+export function listPlanRecommendations(planId: string): Promise<Result<RecommendationDetailWire[]>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/recommendations`);
+}
+
+export function getRecommendation(id: string): Promise<Result<RecommendationDetailWire>> {
+  return callCanonical(`/recommendations/${encodeURIComponent(id)}`);
+}
+
+export interface RecommendationDecisionResultWire {
+  decision: {
+    id: string;
+    recommendationId: string;
+    outcome: RecommendationDecisionOutcome;
+    reason: string;
+    decidedBy: string;
+    decidedByRole: string;
+    decidedAt: string;
+  };
+  saga: { id: string; state: string } | null;
+}
+
+/**
+ * `code: "stale_base"` (409) means the plan's active version moved since
+ * this recommendation was drafted — the caller must reload and re-review
+ * against the new base rather than retry the same decision blindly.
+ */
+export function decideRecommendation(
+  id: string,
+  input: { outcome: RecommendationDecisionOutcome; reason: string; modifiedPatches?: IepPatch[] },
+): Promise<Result<RecommendationDecisionResultWire>> {
+  return callCanonical(`/recommendations/${encodeURIComponent(id)}/decision`, { method: "POST", body: input });
+}
+
+/* ---------------------------------- Notices ---------------------------------- */
+
+export interface NoticeWire {
+  id: string;
+  learnerId: string;
+  planId: string | null;
+  noticeType:
+    | "meeting_notice"
+    | "prior_written_notice"
+    | "procedural_safeguards"
+    | "age_of_majority"
+    | "progress_report_delivery"
+    | "records_delivery";
+  meetingId: string | null;
+  linkedRecommendationId: string | null;
+  language: string;
+  translation: "not_required" | "pending" | "machine_translated" | "human_reviewed";
+  deliveryState: DeliveryState;
+  issuedBy: string | null;
+  issuedAt: string | null;
+  deliveredAt: string | null;
+  viewedAt: string | null;
+  deliveryMethod: string | null;
+  createdAt: string;
+}
+
+export function listLearnerNotices(learnerId: string): Promise<Result<NoticeWire[]>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/notices`);
+}
+
+export function getNotice(noticeId: string): Promise<Result<NoticeWire>> {
+  return callCanonical(`/notices/${encodeURIComponent(noticeId)}`);
+}
+
+export function recordNoticeDelivery(
+  noticeId: string,
+  input: { state: "delivered" | "viewed" | "acknowledged" | "delivery_failed"; method?: string },
+): Promise<Result<NoticeWire>> {
+  return callCanonical(`/notices/${encodeURIComponent(noticeId)}/deliver`, { method: "POST", body: input });
+}
+
+/**
+ * `code: "already_issued"` (409) on an already-issued notice; for a PWN
+ * carrier a 409 also carries `details.issues: string[]` — the exact
+ * `pwn-missing:*` codes blocking issuance, surfaced verbatim.
+ */
+export function issueNotice(noticeId: string): Promise<Result<NoticeWire>> {
+  return callCanonical(`/notices/${encodeURIComponent(noticeId)}/issue`, { method: "POST" });
+}
+
+/* ------------------------------------ PWN ------------------------------------ */
+
+export interface PwnOptionConsidered {
+  option: string;
+  rejectedReason: string;
+}
+
+/** `GET/POST/PATCH .../pwn` — raw `sped_prior_written_notices` row (notices.ts `toContractPwn`). */
+export interface PwnWire {
+  id: string;
+  noticeId: string;
+  learnerId: string;
+  planId?: string | null;
+  linkedVersionId?: string | null;
+  linkedRecommendationId?: string | null;
+  actionKind: "proposed" | "refused";
+  actionDescription: string;
+  explanation: string;
+  evidenceReliedUpon: EvidenceRef[];
+  proceduralSafeguardsStatement: string;
+  assistanceResources: string[];
+  optionsConsidered: PwnOptionConsidered[];
+  otherRelevantFactors?: string | null;
+  effectiveDate?: string | null;
+  issuingAgency: string;
+  language: string;
+  narrativeText?: string | null;
+  narrativeProvenance?: "ai_summary" | "team" | null;
+  narrativeDraftedAt?: string | null;
+  authorId: string;
+  reviewerId?: string | null;
+  reviewerCountersignedAt?: string | null;
+}
+
+export interface PwnFieldsInput {
+  planId?: string;
+  linkedVersionId?: string;
+  linkedRecommendationId?: string;
+  actionKind: "proposed" | "refused";
+  actionDescription: string;
+  explanation: string;
+  evidenceReliedUpon?: EvidenceRef[];
+  proceduralSafeguardsStatement?: string;
+  assistanceResources?: string[];
+  optionsConsidered?: PwnOptionConsidered[];
+  otherRelevantFactors?: string;
+  effectiveDate?: string;
+  issuingAgency: string;
+  language?: string;
+}
+
+/**
+ * iep-svc has no `GET /api/iep/notices/:noticeId/pwn` lookup-by-carrier
+ * route (only `GET /api/iep/pwn/:id` by the PWN's OWN id) and this create
+ * call has no duplicate guard — calling it twice for the same notice
+ * creates two ambiguous PWN rows. `PwnBuilder` therefore calls this AT MOST
+ * ONCE per notice per browser (caching the returned id — see the component)
+ * and never as a "does one already exist" probe.
+ */
+export function createPwn(noticeId: string, input: PwnFieldsInput): Promise<Result<PwnWire>> {
+  return callCanonical(`/notices/${encodeURIComponent(noticeId)}/pwn`, { method: "POST", body: input });
+}
+
+export function getPwn(pwnId: string): Promise<Result<PwnWire>> {
+  return callCanonical(`/pwn/${encodeURIComponent(pwnId)}`);
+}
+
+/** 409 with `code: "notice_already_issued"` once the carrying notice has issued — fields are frozen. */
+export function updatePwn(pwnId: string, input: Partial<PwnFieldsInput>): Promise<Result<PwnWire>> {
+  return callCanonical(`/pwn/${encodeURIComponent(pwnId)}`, { method: "PATCH", body: input });
+}
+
+/**
+ * 409 with `issues: string[]` (`pwn-missing:*` codes) while any required
+ * field is empty — the deterministic narrative is never partially drafted.
+ */
+export function draftPwnNarrative(pwnId: string): Promise<Result<PwnWire>> {
+  return callCanonical(`/pwn/${encodeURIComponent(pwnId)}/narrative`, { method: "POST" });
+}
+
+/** 409 `code: "reviewer_equals_author"` if the caller wrote the PWN themselves. */
+export function countersignPwn(pwnId: string): Promise<Result<PwnWire>> {
+  return callCanonical(`/pwn/${encodeURIComponent(pwnId)}/countersign`, { method: "POST" });
+}
+
 /* ------------------------- Composed: learner overview --------------------- */
 
 export interface CanonicalGoalOverview {
@@ -357,6 +959,10 @@ export interface CanonicalLearnerOverview {
   signatureStatus: SignatureStatusWire | null;
   consents: ConsentWire[];
   meetings: MeetingSummaryWire[];
+  /** Open recommendations awaiting a team decision — links to the Recommendation Review screen. */
+  openRecommendations: RecommendationDetailWire[];
+  /** Most recent notices (any type) — links to the PWN Builder for prior_written_notice carriers. */
+  recentNotices: NoticeWire[];
   /** When this client-composed aggregate was assembled — NOT a server-authoritative timestamp. */
   assembledAt: string;
 }
@@ -385,14 +991,21 @@ export async function getCanonicalLearnerOverview(learnerId: string): Promise<Re
     };
   }
 
-  const [versionsResult, consentsResult, meetingsResult] = await Promise.all([
+  const [versionsResult, consentsResult, meetingsResult, recommendationsResult, noticesResult] = await Promise.all([
     listPlanVersions(plan.id),
     listConsents(learnerId),
     listPlanMeetings(plan.id),
+    listPlanRecommendations(plan.id),
+    listLearnerNotices(learnerId),
   ]);
   const versions = versionsResult.status === "success" ? (versionsResult.data ?? []) : [];
   const consents = consentsResult.status === "success" ? (consentsResult.data ?? []) : [];
   const meetings = meetingsResult.status === "success" ? (meetingsResult.data ?? []) : [];
+  const openRecommendations =
+    recommendationsResult.status === "success"
+      ? (recommendationsResult.data ?? []).filter((r) => r.state === "open" || r.state === "in_review")
+      : [];
+  const recentNotices = noticesResult.status === "success" ? (noticesResult.data ?? []).slice(0, 6) : [];
 
   const targetVersionId = plan.activeVersionId ?? versions[0]?.id ?? null;
   let renderedVersion: CanonicalLearnerOverview["renderedVersion"] = null;
@@ -432,6 +1045,8 @@ export async function getCanonicalLearnerOverview(learnerId: string): Promise<Re
       signatureStatus,
       consents,
       meetings,
+      openRecommendations,
+      recentNotices,
       assembledAt: new Date().toISOString(),
     },
   };

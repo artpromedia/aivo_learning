@@ -109,3 +109,142 @@ export const AGENT_MODE_LABELS: Record<string, string> = {
 };
 
 export const REFUSAL_DECIDING_BODY_FALLBACK = "the IEP team at a properly convened meeting";
+
+/** TEAM_ROLES (@aivo/iep-contracts) — human labels for required-role readiness and participant/excusal UI. */
+export const TEAM_ROLE_LABELS: Record<string, string> = {
+  parent_guardian: "Parent / guardian",
+  eligible_student: "Eligible student",
+  general_education_teacher: "General education teacher",
+  special_education_teacher: "Special education teacher",
+  lea_representative: "LEA representative",
+  evaluation_interpreter: "Evaluation results interpreter",
+  related_service_provider: "Related service provider",
+  case_manager: "Case manager",
+  school_psychologist: "School psychologist",
+  invited_specialist: "Invited specialist",
+  transition_agency_representative: "Transition agency representative",
+  part_c_representative: "Part C representative",
+};
+
+/** MEETING_TYPES (@aivo/iep-contracts). */
+export const MEETING_TYPE_LABELS: Record<string, string> = {
+  initial_iep: "Initial IEP",
+  annual_review: "Annual review",
+  reevaluation: "Reevaluation",
+  amendment: "Amendment",
+  eligibility: "Eligibility",
+  transition: "Transition",
+  manifestation_determination: "Manifestation determination",
+  parent_requested: "Parent-requested",
+  team_requested: "Team-requested",
+};
+
+/** ATTENDANCE_STATUSES (@aivo/iep-contracts). */
+export const ATTENDANCE_META: Record<string, StateVisual> = {
+  invited: { glyph: "◌", label: "Invited", text: "#64748B", bg: "#F1F5F9" },
+  confirmed: { glyph: "◑", label: "Confirmed", text: "#075985", bg: "#E0F2FE" },
+  declined: { glyph: "✕", label: "Declined", text: "#B91C1C", bg: "#FEECEB" },
+  attended: { glyph: "✓", label: "Attended", text: "#047857", bg: "#ECFDF5" },
+  absent: { glyph: "⚠", label: "Absent", text: "#B91C1C", bg: "#FEECEB" },
+  excused: { glyph: "✓", label: "Excused", text: "#047857", bg: "#ECFDF5" },
+};
+
+/** Excusal state machine (`requested -> parent_agreed | denied | withdrawn`). */
+export const EXCUSAL_STATE_META: Record<string, StateVisual> = {
+  requested: { glyph: "◑", label: "Excusal requested", text: "#B45309", bg: "#FEF7E6" },
+  parent_agreed: { glyph: "✓", label: "Parent agreed (written)", text: "#047857", bg: "#ECFDF5" },
+  denied: { glyph: "✕", label: "Excusal denied", text: "#B91C1C", bg: "#FEECEB" },
+  withdrawn: { glyph: "↺", label: "Excusal withdrawn", text: "#64748B", bg: "#F1F5F9" },
+};
+
+/** NOTICE_TYPES (@aivo/iep-contracts). */
+export const NOTICE_TYPE_LABELS: Record<string, string> = {
+  meeting_notice: "Meeting notice",
+  prior_written_notice: "Prior Written Notice (PWN)",
+  procedural_safeguards: "Procedural safeguards",
+  age_of_majority: "Age-of-majority notice",
+  progress_report_delivery: "Progress report delivery",
+  records_delivery: "Records delivery",
+};
+
+/** Recommendation required-chain step labels (`services/iep-svc/src/domain/recommendations.ts`). */
+export const CHAIN_STEP_LABELS: Record<string, string> = {
+  staff_approval: "Staff approval",
+  amendment_meeting_or_written_agreement: "Amendment meeting or written team agreement",
+  prior_written_notice: "Prior Written Notice issued",
+  parent_consent: "Parent consent",
+  authorized_signature: "Authorized signature on the resulting version",
+  parent_notification: "Parent notification",
+};
+
+/** IEP_PATCH_KINDS (@aivo/iep-contracts) — human labels for the Recommendation Review diff. */
+export const PATCH_KIND_LABELS: Record<string, string> = {
+  update_goal_target: "Update goal target",
+  update_goal_statement: "Update goal statement",
+  add_goal: "Add goal",
+  retire_goal: "Retire goal",
+  update_measurement_plan: "Update measurement plan",
+  update_present_level: "Update present level",
+  add_accommodation: "Add accommodation",
+  remove_accommodation: "Remove accommodation",
+  update_accommodation: "Update accommodation",
+  add_modification: "Add modification",
+  remove_modification: "Remove modification",
+  add_supplementary_aid: "Add supplementary aid",
+  remove_supplementary_aid: "Remove supplementary aid",
+  add_assistive_technology: "Add assistive technology",
+  remove_assistive_technology: "Remove assistive technology",
+  update_service_prescription: "Update service prescription",
+  add_service_prescription: "Add service prescription",
+  end_service_prescription: "End service prescription",
+  update_assessment_participation: "Update assessment participation",
+  update_transition_plan: "Update transition plan",
+  update_behavior_support: "Update behavior support",
+  update_esy_decision: "Update extended school year decision",
+  update_transportation: "Update transportation",
+};
+
+/** METRIC_TYPES (@aivo/iep-contracts) — human labels for the measurement-plan builder. */
+export const METRIC_TYPE_LABELS: Record<string, string> = {
+  percent_correct: "Percent correct",
+  trials_correct: "Trials correct",
+  frequency: "Frequency (count)",
+  duration: "Duration",
+  latency: "Latency",
+  rate: "Rate",
+  rubric_level: "Rubric level",
+  cbm_score: "CBM score",
+  words_correct_per_minute: "Words correct per minute",
+  prompt_level: "Prompt level",
+  independence_level: "Independence level",
+  task_analysis_steps: "Task-analysis steps",
+  interval_recording: "Interval recording",
+  goal_attainment_scaling: "Goal attainment scaling",
+  ordinal_rubric: "Ordinal rubric",
+};
+
+/** Measurement-plan validation issue codes (`validateMeasurementPlan`, @aivo/iep-contracts/schema) — human text + the field id each links to in the error summary. */
+export const MEASUREMENT_PLAN_ISSUE_TEXT: Record<string, { message: string; fieldId: string }> = {
+  "plan:unit-empty": { message: "Native unit is required.", fieldId: "mp-unit" },
+  "plan:unit-not-percent": { message: "Percent-correct metrics must use \"%\" as the unit.", fieldId: "mp-unit" },
+  "plan:minimum-observations": { message: "Minimum observations must be at least 1.", fieldId: "mp-min-observations" },
+  "plan:baseline-after-target": { message: "Baseline date is after the target date.", fieldId: "mp-baseline-asof" },
+  "plan:channels-empty": { message: "At least one channel (independent or supported) is required.", fieldId: "mp-channels" },
+  "plan:decision-rule-kind-empty": { message: "A decision-rule kind is required — this goal is not measurable without one.", fieldId: "mp-decision-rule-kind" },
+};
+
+/** `pwn-missing:*` codes (`services/iep-svc/src/domain/compliance/pwn.ts`) — human text + the field id each links to. */
+export const PWN_ISSUE_TEXT: Record<string, { message: string; fieldId: string }> = {
+  "pwn-missing:action.description": { message: "Action description is required.", fieldId: "pwn-action-description" },
+  "pwn-missing:explanation": { message: "Explanation is required.", fieldId: "pwn-explanation" },
+  "pwn-missing:evidenceReliedUpon": { message: "At least one piece of evidence relied upon is required.", fieldId: "pwn-evidence" },
+  "pwn-missing:proceduralSafeguardsStatement": { message: "Procedural safeguards statement is required.", fieldId: "pwn-safeguards" },
+  "pwn-missing:assistanceResources": { message: "At least one assistance resource is required.", fieldId: "pwn-resources" },
+  "pwn-missing:optionsConsidered": { message: "Every option considered needs both the option and its rejection reason.", fieldId: "pwn-options" },
+  "pwn-missing:issuingAgency": { message: "Issuing agency is required.", fieldId: "pwn-agency" },
+  "pwn-missing:language": { message: "Language is required.", fieldId: "pwn-language" },
+  "pwn-missing:authorId": { message: "PWN has no recorded author.", fieldId: "pwn-narrative" },
+  "pwn-missing:reviewerId": { message: "Reviewer countersign is required before issuance.", fieldId: "pwn-countersign" },
+  "pwn-missing:reviewerCountersignedAt": { message: "Reviewer countersign is required before issuance.", fieldId: "pwn-countersign" },
+  "pwn-missing:pwn_record": { message: "No PWN record exists for this notice yet.", fieldId: "pwn-action-description" },
+};
