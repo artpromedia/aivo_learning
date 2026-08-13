@@ -1,4 +1,4 @@
--- Reverse of 0220_sped_outbox_correlation_text.sql. The USING cast fails
+-- Reverse of 0221_sped_outbox_correlation_text.sql. The USING cast fails
 -- loudly if non-uuid correlation ids exist (they will, once real traffic
 -- has flowed) — that is the correct behavior for a reviewed down: this
 -- migration is only cleanly reversible before such rows are written.

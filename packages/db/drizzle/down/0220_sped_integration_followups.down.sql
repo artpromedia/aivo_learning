@@ -1,4 +1,4 @@
--- Reverse of 0219_sped_integration_followups.sql — restores the
+-- Reverse of 0220_sped_integration_followups.sql — restores the
 -- pre-wave-3 shape: drop the lifecycle-transition ledger, drop the
 -- rights-transfer/linked-recommendation columns, and restore the
 -- goal-observation link columns to NOT NULL.

@@ -1,4 +1,4 @@
--- Reverse of 0217_canonical_sped_iep.sql — drops the full sped_* table
+-- Reverse of 0218_canonical_sped_iep.sql — drops the full sped_* table
 -- family in reverse dependency order (children before parents/refs).
 DROP TABLE IF EXISTS "sped_id_mappings";
 DROP TABLE IF EXISTS "sped_event_consumers";
