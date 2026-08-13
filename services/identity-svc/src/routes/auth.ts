@@ -22,6 +22,7 @@ import {
 } from "@aivo/db";
 import {
   evaluatePassword,
+  minLengthFor,
   isPasswordRotationDue,
   isInternalRoleForPolicy,
   PASSWORD_HISTORY_DEPTH,
@@ -712,6 +713,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           error: "Password does not meet our policy",
           reasons: policy.reasons,
           strengthScore: policy.strengthScore,
+          minLength: minLengthFor(role),
         });
       }
       const newHash = await hashPassword(password);
@@ -2015,6 +2017,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           error: "Password does not meet our policy",
           reasons: policy.reasons,
           strengthScore: policy.strengthScore,
+          minLength: minLengthFor(user.role),
         });
       }
 
@@ -2351,6 +2354,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           error: "Password does not meet our policy",
           reasons: policy.reasons,
           strengthScore: policy.strengthScore,
+          minLength: minLengthFor(role),
         });
       }
 
@@ -2705,6 +2709,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           error: "Password does not meet our policy",
           reasons: policy.reasons,
           strengthScore: policy.strengthScore,
+          minLength: minLengthFor(user.role),
         });
       }
       const newHash = await hashPassword(newPassword);

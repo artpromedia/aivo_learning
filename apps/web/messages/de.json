@@ -213,7 +213,7 @@
       "title": "Passwort vergessen?"
     },
     "signup": {
-      "incomplete": "Bitte geben Sie Ihren Namen, Ihre E-Mail und ein Passwort (mindestens 8 Zeichen) ein.",
+      "incomplete": "Bitte geben Sie Ihren Namen, Ihre E-Mail und ein Passwort ein.",
       "error": "Wir konnten Ihr Konto nicht erstellen. Bitte erneut versuchen.",
       "teacherRole": "Lehrkraft",
       "teacherRoleSub": "Für Lehrkräfte und Dozierende im Klassenzimmer.",
@@ -232,7 +232,6 @@
       "parentRole": "Elternteil oder Betreuungsperson",
       "parentRoleSub": "Ich werde eine/n Lernende/n unterstützen",
       "password": "Passwort",
-      "passwordHelp": "Mindestens 8 Zeichen mit einer Mischung aus Buchstaben, Zahlen und Symbolen.",
       "signin": "Anmelden",
       "subtitle": "Werden Sie Teil von AIVO Learning und starten Sie noch heute die Lernreise Ihrer Familie.",
       "title": "Erstellen Sie Ihr Konto",
@@ -263,7 +262,6 @@
       "password": "Neues Passwort",
       "confirm": "Neues Passwort bestätigen",
       "mismatch": "Diese Passwörter stimmen nicht überein.",
-      "weak": "Wählen Sie mindestens 8 Zeichen.",
       "submit": "Passwort aktualisieren",
       "successTitle": "Passwort aktualisiert",
       "successBody": "Ihr Passwort wurde geändert. Melden Sie sich mit Ihrem neuen Passwort an.",
@@ -272,6 +270,14 @@
       "noToken": "Diese Seite benötigt einen Link zum Zurücksetzen aus Ihrer E-Mail.",
       "error": "Wir konnten Ihr Passwort nicht aktualisieren. Bitte erneut versuchen.",
       "back": "Zurück zur Anmeldung"
+    },
+    "passwordPolicy": {
+      "hint": "Mindestens {min} Zeichen mit einer Mischung aus Buchstaben, Zahlen und Symbolen.",
+      "tooShort": "Verwenden Sie mindestens {min} Zeichen.",
+      "tooWeak": "Dieses Passwort ist zu leicht zu erraten. Machen Sie es länger und vermeiden Sie Ihren Namen, Ihre E-Mail oder gängige Muster.",
+      "breached": "Dieses Passwort ist in einem bekannten Datenleck aufgetaucht. Bitte wählen Sie ein anderes.",
+      "reused": "Sie haben dieses Passwort kürzlich verwendet. Wählen Sie eines, das Sie noch nicht verwendet haben.",
+      "missingDiversity": "Verwenden Sie mindestens drei von: Kleinbuchstaben, Großbuchstaben, Zahlen und Symbolen."
     },
     "admin": {
       "badge": "Administrator",
@@ -12585,12 +12591,12 @@
       "changePassword": {
         "settings": "Einstellungen",
         "title": "Passwort ändern",
-        "sub": "Verwende mindestens 8 Zeichen. Du bleibst auf diesem Gerät angemeldet.",
+        "sub": "Verwende mindestens {min} Zeichen. Du bleibst auf diesem Gerät angemeldet.",
         "current": "Aktuelles Passwort",
         "new": "Neues Passwort",
         "confirm": "Neues Passwort bestätigen",
         "strong": "✓ Stark genug",
-        "minChars": "Mindestens 8 Zeichen",
+        "minChars": "Mindestens {min} Zeichen",
         "noMatch": "Passwörter stimmen nicht überein",
         "updating": "Wird aktualisiert…",
         "update": "Passwort aktualisieren",
@@ -13004,11 +13010,11 @@
         "sendResetLink": "Link zum Zurücksetzen senden",
         "resetError": "Dieser Link zum Zurücksetzen ist ungültig oder abgelaufen. Fordere einen neuen an und versuche es erneut.",
         "resetTitle": "Wähle ein neues Passwort",
-        "resetSub": "Mindestens 8 Zeichen. Damit meldest du dich an.",
+        "resetSub": "Mindestens {min} Zeichen. Damit meldest du dich an.",
         "cancel": "Abbrechen",
         "newPasswordLabel": "Neues Passwort",
         "strongEnough": "Stark genug",
-        "atLeast8Chars": "Mindestens 8 Zeichen",
+        "atLeastMinChars": "Mindestens {min} Zeichen",
         "confirmPasswordLabel": "Passwort bestätigen",
         "passwordsDontMatch": "Die Passwörter stimmen nicht überein",
         "resetting": "Wird zurückgesetzt…",
@@ -13652,7 +13658,7 @@
         "noBadges": "Noch keine Abzeichen – lerne weiter, um dein erstes zu verdienen!"
       },
       "welcomeAccept": {
-        "pwTooShort": "Wählen Sie ein Passwort mit mindestens 8 Zeichen.",
+        "pwTooShort": "Wählen Sie ein Passwort mit mindestens {min} Zeichen.",
         "pwMismatch": "Die beiden Passwörter stimmen nicht überein.",
         "roleParent": "Elternteil / Erziehungsberechtigter",
         "roleDistrictAdmin": "Bezirksadministrator",
@@ -13672,7 +13678,7 @@
         "staffSub": "Sie treten als {role} bei. Wählen Sie ein Passwort, um die Einrichtung Ihres Kontos abzuschließen.",
         "signingInAs": "Anmeldung als",
         "createPassword": "Passwort erstellen",
-        "min8": "Mindestens 8 Zeichen",
+        "minChars": "Mindestens {min} Zeichen",
         "confirmPassword": "Passwort bestätigen",
         "reenter": "Passwort erneut eingeben",
         "settingUp": "Wird eingerichtet…",

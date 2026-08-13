@@ -2,10 +2,12 @@ import * as React from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { minLengthFor, precheckPassword } from "@aivo/security/password-policy-shared";
 import { useApp } from "@mobile/AppContext";
 import type { InvitePreview } from "@mobile/auth";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 
 /**
  * Password-based invite acceptance for NEW accounts (district/school/sponsor staff
@@ -16,6 +18,7 @@ import { useTranslations } from "@mobile/i18n";
  */
 export function WelcomeAccept({ token, invite, onBack }: { token: string; invite: InvitePreview | null; onBack: () => void }) {
   const t = useTranslations("mobile.pages.welcomeAccept");
+  const tPolicy = useTranslations("auth.passwordPolicy");
   const { acceptPasswordInvite } = useApp();
   const [password, setPassword] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
@@ -33,9 +36,21 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
   const where = invite?.schoolName || invite?.districtName;
   const roleLabel = ROLE_LABEL[(invite?.role ?? "").toUpperCase()] ?? (invite?.role ?? "").toLowerCase();
 
+  // Staff invites can carry internal roles with the longer 14-char minimum;
+  // minLengthFor resolves the right threshold from the invite's role.
+  const minLen = minLengthFor((invite?.role ?? "").toUpperCase());
+
   const submit = async () => {
     if (busy) return;
-    if (password.length < 8) { setError(t("pwTooShort")); return; }
+    const pre = precheckPassword(password, {
+      role: (invite?.role ?? "").toUpperCase(),
+      email: invite?.email,
+      name: invite?.name,
+    });
+    if (!pre.ok) {
+      setError(passwordPolicyMessage(tPolicy, pre.reasons, minLen) ?? t("pwTooShort", { min: minLen }));
+      return;
+    }
     if (password !== confirm) { setError(t("pwMismatch")); return; }
     setBusy(true);
     setError(null);
@@ -60,7 +75,7 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
         ) : null}
 
         <Text style={s.label}>{t("createPassword")}</Text>
-        <TextInput value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("min8")} placeholderTextColor={C.slateMuted} accessibilityLabel={t("createPassword")} style={s.input} />
+        <TextInput value={password} onChangeText={setPassword} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("minChars", { min: minLen })} placeholderTextColor={C.slateMuted} accessibilityLabel={t("createPassword")} style={s.input} />
         <Text style={[s.label, { marginTop: 12 }]}>{t("confirmPassword")}</Text>
         <TextInput value={confirm} onChangeText={setConfirm} editable={!busy} secureTextEntry autoCapitalize="none" placeholder={t("reenter")} placeholderTextColor={C.slateMuted} accessibilityLabel={t("confirmPassword")} style={s.input} />
 

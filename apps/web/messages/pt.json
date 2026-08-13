@@ -213,7 +213,7 @@
       "title": "Esqueceu sua senha?"
     },
     "signup": {
-      "incomplete": "Preencha seu nome, e-mail e uma senha (com pelo menos 8 caracteres).",
+      "incomplete": "Preencha seu nome, e-mail e uma senha.",
       "error": "Não foi possível criar sua conta. Tente novamente.",
       "teacherRole": "Professor",
       "teacherRoleSub": "Para professores e instrutores de sala de aula.",
@@ -232,7 +232,6 @@
       "parentRole": "Pai/mãe ou cuidador",
       "parentRoleSub": "Vou apoiar um estudante",
       "password": "Senha",
-      "passwordHelp": "Pelo menos 8 caracteres, com uma combinação de letras, números e símbolos.",
       "signin": "Entrar",
       "subtitle": "Junte-se ao AIVO Learning e comece hoje a jornada de aprendizagem da sua família.",
       "title": "Crie sua conta",
@@ -263,7 +262,6 @@
       "password": "Nova senha",
       "confirm": "Confirmar nova senha",
       "mismatch": "As senhas não coincidem.",
-      "weak": "Escolha pelo menos 8 caracteres.",
       "submit": "Atualizar senha",
       "successTitle": "Senha atualizada",
       "successBody": "Sua senha foi alterada. Entre com a nova senha.",
@@ -272,6 +270,14 @@
       "noToken": "Esta página precisa de um link de redefinição enviado ao seu e-mail.",
       "error": "Não foi possível atualizar sua senha. Tente novamente.",
       "back": "Voltar para o login"
+    },
+    "passwordPolicy": {
+      "hint": "Pelo menos {min} caracteres, com uma combinação de letras, números e símbolos.",
+      "tooShort": "Use pelo menos {min} caracteres.",
+      "tooWeak": "Essa senha é fácil demais de adivinhar. Deixe-a mais longa e evite seu nome, seu e-mail ou padrões comuns.",
+      "breached": "Essa senha apareceu em um vazamento de dados conhecido. Escolha uma diferente.",
+      "reused": "Você usou essa senha recentemente. Escolha uma que não tenha usado antes.",
+      "missingDiversity": "Inclua pelo menos três de: letras minúsculas, letras maiúsculas, números e símbolos."
     },
     "admin": {
       "badge": "Administrador",
@@ -12585,12 +12591,12 @@
       "changePassword": {
         "settings": "Configurações",
         "title": "Alterar senha",
-        "sub": "Use pelo menos 8 caracteres. Você continuará conectado neste dispositivo.",
+        "sub": "Use pelo menos {min} caracteres. Você continuará conectado neste dispositivo.",
         "current": "Senha atual",
         "new": "Nova senha",
         "confirm": "Confirmar nova senha",
         "strong": "✓ Forte o suficiente",
-        "minChars": "Pelo menos 8 caracteres",
+        "minChars": "Pelo menos {min} caracteres",
         "noMatch": "As senhas não coincidem",
         "updating": "Atualizando…",
         "update": "Atualizar senha",
@@ -13004,11 +13010,11 @@
         "sendResetLink": "Enviar link de redefinição",
         "resetError": "Esse link de redefinição é inválido ou expirou. Solicite um novo e tente de novo.",
         "resetTitle": "Escolha uma nova senha",
-        "resetSub": "Use pelo menos 8 caracteres. Você usará essa senha para entrar.",
+        "resetSub": "Use pelo menos {min} caracteres. Você usará essa senha para entrar.",
         "cancel": "Cancelar",
         "newPasswordLabel": "Nova senha",
         "strongEnough": "Forte o suficiente",
-        "atLeast8Chars": "Pelo menos 8 caracteres",
+        "atLeastMinChars": "Pelo menos {min} caracteres",
         "confirmPasswordLabel": "Confirmar senha",
         "passwordsDontMatch": "As senhas não coincidem",
         "resetting": "Redefinindo…",
@@ -13652,7 +13658,7 @@
         "noBadges": "Ainda sem medalhas — continue aprendendo para ganhar a primeira!"
       },
       "welcomeAccept": {
-        "pwTooShort": "Escolha uma senha com pelo menos 8 caracteres.",
+        "pwTooShort": "Escolha uma senha com pelo menos {min} caracteres.",
         "pwMismatch": "As duas senhas não coincidem.",
         "roleParent": "pai / responsável",
         "roleDistrictAdmin": "administrador do distrito",
@@ -13672,7 +13678,7 @@
         "staffSub": "Você está se juntando como {role}. Escolha uma senha para concluir a configuração da sua conta.",
         "signingInAs": "Entrando como",
         "createPassword": "Crie uma senha",
-        "min8": "Pelo menos 8 caracteres",
+        "minChars": "Pelo menos {min} caracteres",
         "confirmPassword": "Confirme a senha",
         "reenter": "Digite a senha novamente",
         "settingUp": "Configurando…",

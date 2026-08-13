@@ -21,6 +21,10 @@
     "./learner-pin-policy": {
       "types": "./dist/learner-pin-policy.d.ts",
       "import": "./dist/learner-pin-policy.js"
+    },
+    "./password-policy-shared": {
+      "types": "./dist/password-policy-shared.d.ts",
+      "import": "./dist/password-policy-shared.js"
     }
   },
   "scripts": {

@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     );
   }
   const json = (await upstream.json().catch(() => null)) as
-    | { user?: { id: string; email: string; name: string; role: string; tenantId: string }; accessToken?: string; error?: string; reasons?: string[] }
+    | { user?: { id: string; email: string; name: string; role: string; tenantId: string }; accessToken?: string; error?: string; reasons?: string[]; minLength?: number }
     | null;
   if (!upstream.ok || !json || !json.user) {
     return NextResponse.json(
@@ -61,6 +61,7 @@ export async function POST(req: Request) {
           message: json?.error ?? "Registration failed",
           ref: `AIVO-AUTH-${upstream.status}`,
           ...(json?.reasons ? { details: json.reasons } : {}),
+          ...(typeof json?.minLength === "number" ? { minLength: json.minLength } : {}),
         },
       },
       { status: upstream.status || 500 },

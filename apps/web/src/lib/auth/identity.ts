@@ -552,7 +552,9 @@ export interface IdentityAcceptOk {
   /** Guardian onboarding handoff — present when the invite was bound to a learner. */
   onboarding?: { learnerId: string; next: string; learnerName?: string };
 }
-export type IdentityAcceptResult = IdentityAcceptOk | { ok: false; status: number; error: string };
+export type IdentityAcceptResult =
+  | IdentityAcceptOk
+  | { ok: false; status: number; error: string; reasons?: string[]; minLength?: number };
 
 export async function acceptIdentityInvite(
   baseUrl: string,
@@ -577,10 +579,20 @@ export async function acceptIdentityInvite(
         user?: { id: string; email: string; name?: string; role: string; tenantId: string };
         onboarding?: { learnerId: string; next: string; learnerName?: string };
         error?: string;
+        reasons?: string[];
+        minLength?: number;
       }
     | null;
   if (!res.ok || !body?.user || !body.accessToken) {
-    return { ok: false, status: res.status, error: body?.error ?? "Could not accept this invitation." };
+    return {
+      ok: false,
+      status: res.status,
+      error: body?.error ?? "Could not accept this invitation.",
+      // Password-policy rejections carry structured reasons + the role's
+      // minimum length so the form can explain the rejection specifically.
+      ...(Array.isArray(body?.reasons) ? { reasons: body.reasons } : {}),
+      ...(typeof body?.minLength === "number" ? { minLength: body.minLength } : {}),
+    };
   }
   const permissions = extractTokenPermissions(body.accessToken);
   const schoolScope = extractSchoolScopeClaims(body.accessToken);

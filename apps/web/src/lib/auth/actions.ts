@@ -24,6 +24,7 @@ import {
   LEARNER_PIN_LOCK_THRESHOLD,
   LEARNER_PIN_LOCK_WINDOW_MS,
 } from "@aivo/security/learner-pin-policy";
+import { PASSWORD_MIN_LENGTH, precheckPassword } from "@aivo/security/password-policy-shared";
 import { verifyLearnerPinRemote } from "./learner-pin-remote";
 import { logEvent } from "@/server/core/observability";
 import { appendAudit } from "@/server/core/audit";
@@ -408,6 +409,25 @@ export async function resendMfaAction(mfaToken: string): Promise<ResendMfaAction
   return { ok: false, code: "unavailable" };
 }
 
+/** English messages for password-policy reason codes (this module's form
+ *  errors are hardcoded English; keep these consistent with
+ *  `auth.passwordPolicy.*` in the message catalogs). */
+const PASSWORD_POLICY_ERROR_EN: Record<string, (min: number) => string> = {
+  too_short: (min) => `Choose a password with at least ${min} characters.`,
+  too_weak: () =>
+    "That password is too easy to guess. Make it longer and avoid names, emails, or common patterns.",
+  breached: () => "That password has appeared in a known data breach. Please choose a different one.",
+  reused: () => "You've used that password recently. Choose one you haven't used before.",
+  missing_diversity: () =>
+    "Include at least three of: lowercase letters, uppercase letters, numbers, and symbols.",
+};
+
+function passwordPolicyErrorText(reasons: string[] | undefined, min: number): string | null {
+  if (!Array.isArray(reasons)) return null;
+  const parts = reasons.filter((r) => r in PASSWORD_POLICY_ERROR_EN).map((r) => PASSWORD_POLICY_ERROR_EN[r](min));
+  return parts.length > 0 ? parts.join(" ") : null;
+}
+
 /**
  * Accept a password-based invite (district/school/sponsor staff OR a school/NGO-
  * provisioned guardian) issued by identity-svc. Creates OR activates the account
@@ -427,7 +447,14 @@ export async function acceptInviteWithPassword(
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
   if (!token) return { error: "This invitation link is missing its token." };
-  if (password.length < 8) return { error: "Choose a password with at least 8 characters." };
+  // Mirror identity-svc's password policy (length + strength) so most
+  // rejections are explained before the round-trip; the invite's role can
+  // raise the minimum to the internal 14 — identity reports that back via
+  // reasons/minLength below.
+  const pre = precheckPassword(password, {});
+  if (!pre.ok) {
+    return { error: passwordPolicyErrorText(pre.reasons, PASSWORD_MIN_LENGTH) ?? "Choose a stronger password." };
+  }
   if (password !== confirm) return { error: "The two passwords don't match." };
 
   const baseUrl = process.env.IDENTITY_SVC_URL;
@@ -441,7 +468,8 @@ export async function acceptInviteWithPassword(
     if (result.status === 410) {
       return { error: "This invitation has expired. Ask your administrator to resend it." };
     }
-    return { error: result.error };
+    const policyText = passwordPolicyErrorText(result.reasons, result.minLength ?? PASSWORD_MIN_LENGTH);
+    return { error: policyText ?? result.error };
   }
 
   await writeSession({

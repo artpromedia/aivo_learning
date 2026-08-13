@@ -213,7 +213,7 @@
       "title": "¿Olvidaste tu contraseña?"
     },
     "signup": {
-      "incomplete": "Completa tu nombre, correo electrónico y una contraseña (al menos 8 caracteres).",
+      "incomplete": "Completa tu nombre, correo electrónico y una contraseña.",
       "error": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
       "teacherRole": "Docente",
       "teacherRoleSub": "Para docentes e instructores de aula.",
@@ -232,7 +232,6 @@
       "parentRole": "Padre/madre o cuidador",
       "parentRoleSub": "Apoyaré a un estudiante",
       "password": "Contraseña",
-      "passwordHelp": "Al menos 8 caracteres con una combinación de letras, números y símbolos.",
       "signin": "Iniciar sesión",
       "subtitle": "Únete a AIVO Learning y comienza hoy el proceso de aprendizaje de tu familia.",
       "title": "Crea tu cuenta",
@@ -263,7 +262,6 @@
       "password": "Nueva contraseña",
       "confirm": "Confirma la nueva contraseña",
       "mismatch": "Esas contraseñas no coinciden.",
-      "weak": "Elige al menos 8 caracteres.",
       "submit": "Actualizar contraseña",
       "successTitle": "Contraseña actualizada",
       "successBody": "Tu contraseña se ha cambiado. Inicia sesión con tu nueva contraseña.",
@@ -272,6 +270,14 @@
       "noToken": "Esta página necesita un enlace de restablecimiento de tu correo.",
       "error": "No pudimos actualizar tu contraseña. Inténtalo de nuevo.",
       "back": "Volver al inicio de sesión"
+    },
+    "passwordPolicy": {
+      "hint": "Al menos {min} caracteres con una combinación de letras, números y símbolos.",
+      "tooShort": "Usa al menos {min} caracteres.",
+      "tooWeak": "Esta contraseña es demasiado fácil de adivinar. Hazla más larga y evita tu nombre, tu correo o patrones comunes.",
+      "breached": "Esta contraseña apareció en una filtración de datos conocida. Elige una diferente.",
+      "reused": "Has usado esta contraseña recientemente. Elige una que no hayas usado antes.",
+      "missingDiversity": "Incluye al menos tres de: minúsculas, mayúsculas, números y símbolos."
     },
     "admin": {
       "badge": "Administrador",
@@ -12585,12 +12591,12 @@
       "changePassword": {
         "settings": "Ajustes",
         "title": "Cambiar contraseña",
-        "sub": "Usa al menos 8 caracteres. Seguirás con la sesión iniciada en este dispositivo.",
+        "sub": "Usa al menos {min} caracteres. Seguirás con la sesión iniciada en este dispositivo.",
         "current": "Contraseña actual",
         "new": "Nueva contraseña",
         "confirm": "Confirmar nueva contraseña",
         "strong": "✓ Suficientemente segura",
-        "minChars": "Al menos 8 caracteres",
+        "minChars": "Al menos {min} caracteres",
         "noMatch": "Las contraseñas no coinciden",
         "updating": "Actualizando…",
         "update": "Actualizar contraseña",
@@ -13004,11 +13010,11 @@
         "sendResetLink": "Enviar enlace de restablecimiento",
         "resetError": "Ese enlace de restablecimiento no es válido o ha caducado. Solicita uno nuevo e inténtalo de nuevo.",
         "resetTitle": "Elige una nueva contraseña",
-        "resetSub": "Que tenga al menos 8 caracteres. La usarás para iniciar sesión.",
+        "resetSub": "Que tenga al menos {min} caracteres. La usarás para iniciar sesión.",
         "cancel": "Cancelar",
         "newPasswordLabel": "Nueva contraseña",
         "strongEnough": "Suficientemente segura",
-        "atLeast8Chars": "Al menos 8 caracteres",
+        "atLeastMinChars": "Al menos {min} caracteres",
         "confirmPasswordLabel": "Confirmar contraseña",
         "passwordsDontMatch": "Las contraseñas no coinciden",
         "resetting": "Restableciendo…",
@@ -13652,7 +13658,7 @@
         "noBadges": "Aún no tienes insignias: ¡sigue aprendiendo para ganar la primera!"
       },
       "welcomeAccept": {
-        "pwTooShort": "Elige una contraseña con al menos 8 caracteres.",
+        "pwTooShort": "Elige una contraseña con al menos {min} caracteres.",
         "pwMismatch": "Las dos contraseñas no coinciden.",
         "roleParent": "padre / tutor",
         "roleDistrictAdmin": "administrador del distrito",
@@ -13672,7 +13678,7 @@
         "staffSub": "Te unes como {role}. Elige una contraseña para terminar de configurar tu cuenta.",
         "signingInAs": "Iniciando sesión como",
         "createPassword": "Crea una contraseña",
-        "min8": "Al menos 8 caracteres",
+        "minChars": "Al menos {min} caracteres",
         "confirmPassword": "Confirma la contraseña",
         "reenter": "Vuelve a introducir la contraseña",
         "settingUp": "Configurando…",

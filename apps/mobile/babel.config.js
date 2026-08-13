@@ -21,8 +21,12 @@ module.exports = function babelConfig(api) {
             // Client-side workspace packages the shared apps/web/src code imports.
             // apps/mobile sits outside the pnpm workspace, so these can't resolve from
             // node_modules — alias each to its source, same pattern as i18n-contract.
-            // (@aivo/security stays un-aliased: it's server-only; auth.ts mirrors the
-            // one constant it needs precisely to avoid pulling it into the RN bundle.)
+            // (@aivo/security itself stays un-aliased: it's server-only; auth.ts mirrors
+            // the one constant it needs precisely to avoid pulling it into the RN bundle.
+            // Its password-policy-shared SUBPATH is the deliberate exception — a
+            // dependency-free contract module (same idea as learner-pin-policy) that
+            // password screens import so their hints/gates can't drift from identity-svc.)
+            "@aivo/security/password-policy-shared": "../../packages/security/src/password-policy-shared",
             "@aivo/billing-entitlements": "../../packages/billing-entitlements/src/index",
             // Learner Stage: the pure scene engine + the SceneSpec contract,
             // mapped to their source DIRECTORIES so subpath imports

@@ -213,7 +213,7 @@
       "title": "Mot de passe oublié ?"
     },
     "signup": {
-      "incomplete": "Veuillez renseigner votre nom, votre e-mail et un mot de passe (au moins 8 caractères).",
+      "incomplete": "Veuillez renseigner votre nom, votre e-mail et un mot de passe.",
       "error": "Impossible de créer votre compte. Veuillez réessayer.",
       "teacherRole": "Enseignant",
       "teacherRoleSub": "Pour les enseignants et les formateurs en classe.",
@@ -232,7 +232,6 @@
       "parentRole": "Parent ou aidant",
       "parentRoleSub": "J’accompagne un apprenant",
       "password": "Mot de passe",
-      "passwordHelp": "Au moins 8 caractères avec un mélange de lettres, de chiffres et de symboles.",
       "signin": "Se connecter",
       "subtitle": "Rejoignez AIVO Learning et lancez dès aujourd’hui le parcours d’apprentissage de votre famille.",
       "title": "Créez votre compte",
@@ -263,7 +262,6 @@
       "password": "Nouveau mot de passe",
       "confirm": "Confirmer le nouveau mot de passe",
       "mismatch": "Ces mots de passe ne correspondent pas.",
-      "weak": "Choisissez au moins 8 caractères.",
       "submit": "Mettre à jour le mot de passe",
       "successTitle": "Mot de passe mis à jour",
       "successBody": "Votre mot de passe a été modifié. Connectez-vous avec votre nouveau mot de passe.",
@@ -272,6 +270,14 @@
       "noToken": "Cette page nécessite un lien de réinitialisation reçu par e-mail.",
       "error": "Impossible de mettre à jour votre mot de passe. Veuillez réessayer.",
       "back": "Retour à la connexion"
+    },
+    "passwordPolicy": {
+      "hint": "Au moins {min} caractères avec un mélange de lettres, de chiffres et de symboles.",
+      "tooShort": "Utilisez au moins {min} caractères.",
+      "tooWeak": "Ce mot de passe est trop facile à deviner. Allongez-le et évitez votre nom, votre e-mail ou les suites courantes.",
+      "breached": "Ce mot de passe est apparu dans une fuite de données connue. Veuillez en choisir un autre.",
+      "reused": "Vous avez utilisé ce mot de passe récemment. Choisissez-en un que vous n'avez pas déjà utilisé.",
+      "missingDiversity": "Incluez au moins trois des éléments suivants : minuscules, majuscules, chiffres et symboles."
     },
     "admin": {
       "badge": "Administrateur",
@@ -12585,12 +12591,12 @@
       "changePassword": {
         "settings": "Paramètres",
         "title": "Changer le mot de passe",
-        "sub": "Utilisez au moins 8 caractères. Vous resterez connecté sur cet appareil.",
+        "sub": "Utilisez au moins {min} caractères. Vous resterez connecté sur cet appareil.",
         "current": "Mot de passe actuel",
         "new": "Nouveau mot de passe",
         "confirm": "Confirmer le nouveau mot de passe",
         "strong": "✓ Assez robuste",
-        "minChars": "Au moins 8 caractères",
+        "minChars": "Au moins {min} caractères",
         "noMatch": "Les mots de passe ne correspondent pas",
         "updating": "Mise à jour…",
         "update": "Mettre à jour le mot de passe",
@@ -13004,11 +13010,11 @@
         "sendResetLink": "Envoyer le lien de réinitialisation",
         "resetError": "Ce lien de réinitialisation est invalide ou expiré. Demandez-en un nouveau et réessayez.",
         "resetTitle": "Choisissez un nouveau mot de passe",
-        "resetSub": "Au moins 8 caractères. Vous l'utiliserez pour vous connecter.",
+        "resetSub": "Au moins {min} caractères. Vous l'utiliserez pour vous connecter.",
         "cancel": "Annuler",
         "newPasswordLabel": "Nouveau mot de passe",
         "strongEnough": "Assez robuste",
-        "atLeast8Chars": "Au moins 8 caractères",
+        "atLeastMinChars": "Au moins {min} caractères",
         "confirmPasswordLabel": "Confirmer le mot de passe",
         "passwordsDontMatch": "Les mots de passe ne correspondent pas",
         "resetting": "Réinitialisation…",
@@ -13652,7 +13658,7 @@
         "noBadges": "Pas encore de badges — continue à apprendre pour gagner le premier !"
       },
       "welcomeAccept": {
-        "pwTooShort": "Choisissez un mot de passe d'au moins 8 caractères.",
+        "pwTooShort": "Choisissez un mot de passe d'au moins {min} caractères.",
         "pwMismatch": "Les deux mots de passe ne correspondent pas.",
         "roleParent": "parent / tuteur",
         "roleDistrictAdmin": "administrateur du district",
@@ -13672,7 +13678,7 @@
         "staffSub": "Vous rejoignez en tant que {role}. Choisissez un mot de passe pour finaliser la configuration de votre compte.",
         "signingInAs": "Connexion en tant que",
         "createPassword": "Créez un mot de passe",
-        "min8": "Au moins 8 caractères",
+        "minChars": "Au moins {min} caractères",
         "confirmPassword": "Confirmez le mot de passe",
         "reenter": "Ressaisissez le mot de passe",
         "settingUp": "Configuration…",

@@ -213,7 +213,7 @@
       "title": "忘记密码？"
     },
     "signup": {
-      "incomplete": "请填写您的姓名、邮箱和密码（至少 8 个字符）。",
+      "incomplete": "请填写您的姓名、邮箱和密码。",
       "error": "我们无法创建您的账户，请重试。",
       "teacherRole": "教师",
       "teacherRoleSub": "面向班级教师和讲师。",
@@ -232,7 +232,6 @@
       "parentRole": "家长或照护者",
       "parentRoleSub": "我将陪伴一名学员",
       "password": "密码",
-      "passwordHelp": "至少 8 个字符，并混合字母、数字和符号。",
       "signin": "登录",
       "subtitle": "加入 AIVO Learning，今天就开启您家庭的学习旅程。",
       "title": "创建您的账户",
@@ -263,7 +262,6 @@
       "password": "新密码",
       "confirm": "确认新密码",
       "mismatch": "两次输入的密码不一致。",
-      "weak": "密码至少需 8 个字符。",
       "submit": "更新密码",
       "successTitle": "密码已更新",
       "successBody": "您的密码已更改。请使用新密码登录。",
@@ -272,6 +270,14 @@
       "noToken": "此页面需要来自您邮件的重置链接。",
       "error": "我们无法更新您的密码，请重试。",
       "back": "返回登录"
+    },
+    "passwordPolicy": {
+      "hint": "至少 {min} 个字符，并混合字母、数字和符号。",
+      "tooShort": "请至少使用 {min} 个字符。",
+      "tooWeak": "此密码太容易被猜到。请加长密码，并避免使用您的姓名、邮箱或常见组合。",
+      "breached": "此密码曾出现在已知的数据泄露中。请选择其他密码。",
+      "reused": "您最近使用过此密码。请选择一个未使用过的密码。",
+      "missingDiversity": "请至少包含以下三类：小写字母、大写字母、数字和符号。"
     },
     "admin": {
       "badge": "管理员",
@@ -12585,12 +12591,12 @@
       "changePassword": {
         "settings": "设置",
         "title": "修改密码",
-        "sub": "请至少使用 8 个字符。你将在此设备上保持登录。",
+        "sub": "请至少使用 {min} 个字符。你将在此设备上保持登录。",
         "current": "当前密码",
         "new": "新密码",
         "confirm": "确认新密码",
         "strong": "✓ 强度足够",
-        "minChars": "至少 8 个字符",
+        "minChars": "至少 {min} 个字符",
         "noMatch": "两次密码不一致",
         "updating": "正在更新…",
         "update": "更新密码",
@@ -13004,11 +13010,11 @@
         "sendResetLink": "发送重置链接",
         "resetError": "该重置链接无效或已过期。请重新申请一个并重试。",
         "resetTitle": "选择一个新密码",
-        "resetSub": "至少 8 个字符。您将用它来登录。",
+        "resetSub": "至少 {min} 个字符。您将用它来登录。",
         "cancel": "取消",
         "newPasswordLabel": "新密码",
         "strongEnough": "强度足够",
-        "atLeast8Chars": "至少 8 个字符",
+        "atLeastMinChars": "至少 {min} 个字符",
         "confirmPasswordLabel": "确认密码",
         "passwordsDontMatch": "两次输入的密码不一致",
         "resetting": "正在重置…",
@@ -13652,7 +13658,7 @@
         "noBadges": "还没有徽章——继续学习赢得你的第一个吧！"
       },
       "welcomeAccept": {
-        "pwTooShort": "请选择至少 8 个字符的密码。",
+        "pwTooShort": "请选择至少 {min} 个字符的密码。",
         "pwMismatch": "两次输入的密码不一致。",
         "roleParent": "家长 / 监护人",
         "roleDistrictAdmin": "学区管理员",
@@ -13672,7 +13678,7 @@
         "staffSub": "你将以{role}的身份加入。请选择一个密码以完成账户设置。",
         "signingInAs": "登录为",
         "createPassword": "创建密码",
-        "min8": "至少 8 个字符",
+        "minChars": "至少 {min} 个字符",
         "confirmPassword": "确认密码",
         "reenter": "重新输入密码",
         "settingUp": "正在设置…",
