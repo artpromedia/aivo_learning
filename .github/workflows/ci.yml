@@ -228,8 +228,17 @@ jobs:
       - name: i18n ICU + glossary parity
         run: pnpm --filter @aivo/web i18n:check
 
+      # --concurrency=2: the graph holds three Next.js builds (web,
+      # platform-admin, help-center) that each peak at several GB; when a
+      # shared package (e.g. design-tokens) invalidates the whole cache they
+      # all miss at once, and at turbo's default concurrency they build
+      # simultaneously and exhaust the 16 GB runner (observed: platform-admin
+      # exits 1 in CI while the identical tree builds clean locally). Two
+      # slots keeps at most two heavy builds in flight; cache hits are
+      # near-instant regardless, so warm runs are unaffected and the cold
+      # build stays well inside the job's 55-minute cap.
       - name: Build (compiles all /api route handlers)
-        run: pnpm turbo build
+        run: pnpm turbo build --concurrency=2
 
       # OpenAPI coverage ratchet (mirrors the DB schema-drift guard): boots family-svc in-process,
       # reads the generated spec, and fails if any parent-flow route regresses below the committed
