@@ -157,6 +157,24 @@ export interface AccessPreferences {
 export const BASELINE_PREREQUISITES_INCOMPLETE = "baseline_prerequisites_incomplete";
 
 /**
+ * The 503 refusal assessment-svc returns when the frozen bank cannot measure
+ * this learner's grade band (AIVO-P0-06 adequacy gate: fewer than the floor
+ * of items within ±3 grades). NOT retryable and NOT an outage: it clears
+ * only when an adequate bank version is imported and review-approved, so the
+ * client owes it an honest "not available for this grade yet" state — never
+ * the "try again in a moment" card (retrying can never succeed) and never
+ * the legacy quiz (which cannot measure ability at all).
+ */
+export const BASELINE_BANK_INSUFFICIENT = "bank_insufficient";
+
+/**
+ * The 409 refusal for adult/post-secondary learners while no qualified adult
+ * instrument exists in the bank (GL-A5-4): same "content not available yet"
+ * family as bank_insufficient — a capability gap, not an error or an outage.
+ */
+export const ADULT_BASELINE_UNSUPPORTED = "adult_baseline_unsupported";
+
+/**
  * ADR 0014 Decision 5, `llm_required`: the question maker could not produce a
  * presentation, so the server answered a TYPED, RESUMABLE 503 and committed
  * NOTHING — no session row on start, no state change on respond. There is no
@@ -234,6 +252,20 @@ export const startAdaptiveBaseline = async (
       status: "error",
       error: { ...res.error, code: BASELINE_PREREQUISITES_INCOMPLETE },
     };
+  }
+  // Same treatment for the two content-capability refusals — the bank cannot
+  // measure this grade band (503 bank_insufficient) or no qualified adult
+  // instrument exists (409 adult_baseline_unsupported). Both are typed,
+  // NON-RETRYABLE "not available for this grade yet" states the runner must
+  // distinguish from a transient failure. `details.error` is checked beside
+  // `details.code` so the relabel also works against an already-deployed
+  // assessment-svc that predates the body's `code` field.
+  if (res.status === "error" && res.error) {
+    const d = res.error.details;
+    const served = d?.code ?? d?.error;
+    if (served === BASELINE_BANK_INSUFFICIENT || served === ADULT_BASELINE_UNSUPPORTED) {
+      return { status: "error", error: { ...res.error, code: served } };
+    }
   }
   // Same treatment for the llm_required pause: a typed, resumable state that
   // must NOT be mistaken for the service being down (which would hand the

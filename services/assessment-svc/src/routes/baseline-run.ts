@@ -519,8 +519,15 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             { learner_grade_band: bankParams.gradeBand, coverage: err.report },
             "baseline_bank_insufficient",
           );
+          // Typed like the other refusals (`code` beside `error`, and an
+          // explicit retryable:false): this clears when an adequate bank is
+          // imported/approved, never by the caller retrying — so clients can
+          // render an honest "not available for this grade yet" state
+          // instead of a retry card that can never succeed.
           return reply.status(503).send({
             error: "bank_insufficient",
+            code: "bank_insufficient",
+            retryable: false,
             gradeBand: bankParams.gradeBand,
             blockers: err.report?.blockers ?? [],
           });

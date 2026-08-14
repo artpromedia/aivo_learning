@@ -6,7 +6,11 @@
  * runner — the topology probe used to live inline in the assessment page and
  * would otherwise be copy-pasted into the contributor step.
  */
-import { BASELINE_PREREQUISITES_INCOMPLETE } from "@/lib/api/baseline-new";
+import {
+  ADULT_BASELINE_UNSUPPORTED,
+  BASELINE_BANK_INSUFFICIENT,
+  BASELINE_PREREQUISITES_INCOMPLETE,
+} from "@/lib/api/baseline-new";
 
 export interface BaselineConfigProbe {
   adaptive?: boolean;
@@ -56,6 +60,14 @@ export type BaselineStartFailure =
   | "waiting_for_grown_ups"
   /** assessment-svc unconfigured/unreachable — candidate for the legacy hand-off. */
   | "service_unavailable"
+  /** The bank cannot measure this learner's grade band (503 bank_insufficient,
+   * AIVO-P0-06 adequacy gate) or no qualified adult instrument exists (409
+   * adult_baseline_unsupported). NON-RETRYABLE content-capability refusal:
+   * it clears only when an adequate bank version is imported and approved,
+   * so the runner owes it an honest "not available for this grade yet" card
+   * — never the retry card ("try again in a moment" can never come true) and
+   * never the legacy quiz (which cannot measure ability at all). */
+  | "grade_unsupported"
   /** anything else — the honest retry card. */
   | "error";
 
@@ -70,6 +82,9 @@ const SERVICE_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "A
  */
 export function classifyBaselineStartError(code: string | undefined): BaselineStartFailure {
   if (code === BASELINE_PREREQUISITES_INCOMPLETE) return "waiting_for_grown_ups";
+  if (code === BASELINE_BANK_INSUFFICIENT || code === ADULT_BASELINE_UNSUPPORTED) {
+    return "grade_unsupported";
+  }
   if (code && SERVICE_CODES.has(code)) return "service_unavailable";
   return "error";
 }
