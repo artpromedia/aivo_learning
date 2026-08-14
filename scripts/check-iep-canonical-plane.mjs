@@ -167,7 +167,9 @@ for (const rootDir of SCAN_ROOTS) {
     const goalMatchy = /(goal|iep)/i.test(rel) || /findGoalForSubject|goalForSubject|matchGoal/i.test(text);
     if (goalMatchy && !isTest(rel)) {
       lines.forEach((lineText, i) => {
-        if (/(domain|subject|subj|name|title)\w*\s*(\.toLowerCase\(\))?\s*\.(includes|indexOf|startsWith)\(/.test(lineText) || /\.(includes)\(\s*(subj|domain)/.test(lineText)) {
+        // Goal-identity strings only: `name`/`title` alone over-match UI
+        // affordances (e.g. a fictional-pack banner testing pack.name).
+        if (/(domain|subject|subj)\w*\s*(\.toLowerCase\(\))?\s*\.(includes|indexOf|startsWith)\(/.test(lineText) || /\.(includes)\(\s*(subj|domain)/.test(lineText)) {
           report(legacy ? "P2" : "P0", rel, i + 1, `substring goal matching${legacy ? " (legacy burn-down: retires at cutover)" : " — use exact goal-skill links (rule B)"}`);
         }
       });
