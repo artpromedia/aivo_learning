@@ -11,7 +11,10 @@ import { getPlatformNotifications } from "@/lib/platform-api/server";
  */
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
   const session = await requirePlatformView();
-  const notifications = await getPlatformNotifications().catch(() => []);
+  // getPlatformNotifications never throws: unavailability comes back as
+  // { status: "unavailable" } so the bell renders the distinct unavailable
+  // state instead of masquerading as an empty inbox (F5).
+  const notifications = await getPlatformNotifications();
 
   return (
     <PlatformShell session={session} title="Overview" notifications={notifications}>

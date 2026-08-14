@@ -390,6 +390,55 @@ export const createWebhook = (input: { url: string; events: string }) =>
 export const updateNotificationPrefs = (prefs: { key: string; email: boolean; inApp: boolean }[]) =>
   bffMutate("PUT", "admin/api/admin-svc/me/notification-prefs", { prefs });
 
+// --- Shell notifications (per-operator durable read state) -------------------
+/** One page of the operator's notification feed (bell + /platform/notifications). */
+export interface PlatformNotificationPage {
+  items: {
+    id: string;
+    tone: "danger" | "warn" | "info" | "ok";
+    title: string;
+    meta: string;
+    ts: string;
+    href: string;
+    resourceType: string;
+    resourceId: string;
+    read: boolean;
+  }[];
+  nextCursor: string | null;
+  unreadCount: number;
+  degraded: string[];
+}
+export const getNotificationsPage = (opts?: { cursor?: string; filter?: "unread"; tone?: string; limit?: number }) => {
+  const q = new URLSearchParams();
+  if (opts?.cursor) q.set("cursor", opts.cursor);
+  if (opts?.filter) q.set("filter", opts.filter);
+  if (opts?.tone) q.set("tone", opts.tone);
+  if (opts?.limit) q.set("limit", String(opts.limit));
+  const qs = q.toString();
+  return bffGet<PlatformNotificationPage>(
+    `admin/api/admin-svc/notifications${qs ? `?${qs}` : ""}`,
+    // Dev-only fixture (never rendered in production builds).
+    () => ({
+      items: [
+        { id: "inc_fixture-1", tone: "danger", title: "roster-sync job failed (Riverside USD)", meta: "sev2 · security", ts: new Date().toISOString(), href: "/platform/security", resourceType: "security_incident", resourceId: "fixture-1", read: false },
+        { id: "aud_fixture-2", tone: "info", title: "config.update · platform", meta: "ops@aivo · audit", ts: new Date().toISOString(), href: "/platform/audit", resourceType: "audit_event", resourceId: "fixture-2", read: true },
+      ],
+      nextCursor: null,
+      unreadCount: 1,
+      degraded: [],
+    }),
+  );
+};
+export const markPlatformNotificationRead = (id: string) =>
+  bffMutate<{ id: string; read: boolean }>("POST", `admin/api/admin-svc/notifications/${encodeURIComponent(id)}/read`, {});
+export const markPlatformNotificationUnread = (id: string) =>
+  bffMutate<{ id: string; read: boolean }>("POST", `admin/api/admin-svc/notifications/${encodeURIComponent(id)}/unread`, {});
+/** Timestamp-bounded bulk read: items arriving after `beforeTs` stay unread. */
+export const markAllPlatformNotificationsRead = (beforeTs?: string) =>
+  bffMutate<{ updated: number }>("POST", "admin/api/admin-svc/notifications/read-all", beforeTs ? { beforeTs } : {});
+export const dismissPlatformNotification = (id: string) =>
+  bffMutate<{ id: string; dismissed: boolean }>("DELETE", `admin/api/admin-svc/notifications/${encodeURIComponent(id)}`);
+
 // --- Collaboration limits ---------------------------------------------------
 export const getContractCollaborationLimits = (contractId: string): Promise<Result<ContractCollaborationLimits>> =>
   // client read kept here because the contract id is entered in the form island.
