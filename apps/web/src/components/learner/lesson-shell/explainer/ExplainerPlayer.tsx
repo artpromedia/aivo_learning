@@ -231,8 +231,17 @@ export function ExplainerPlayer({
       <div
         className="relative w-full overflow-hidden rounded-[14px]"
         style={{ aspectRatio: "16 / 9", background: "linear-gradient(160deg, var(--explainer-field-from), var(--explainer-field-to))" }}
-        onClick={togglePlay}
       >
+        {/* Tap-to-toggle surface: a real button, but a REDUNDANT one (the
+            controls bar's play/pause + the Space/K shortcuts are the primary
+            paths), so it stays out of the tab order. */}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label={playing ? t("pause") : t("play")}
+          onClick={togglePlay}
+          className="absolute inset-0 z-[1] cursor-default appearance-none border-0 bg-transparent p-0"
+        />
         <ExplainerSceneView
           scene={script.scenes[scene.index]}
           localMs={playheadMs - scene.startMs}

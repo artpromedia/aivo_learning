@@ -13516,23 +13516,6 @@
         "reportDataError": "بيانات تقرير هذا المتعلّم غير متاحة مؤقتًا.",
         "downloadDenied": "لم يعُد تنزيل التقارير مُشارَكًا معك."
       },
-      "accessHub": {
-        "title": "وصولك",
-        "sub": "الدعوات والعلاقات النشطة التي تمت مشاركتها معك.",
-        "pendingSection": "الدعوات المعلّقة",
-        "loading": "جارٍ التحميل…",
-        "none": "لا شيء.",
-        "invMeta": "{learner} · تنتهي في {date}",
-        "tokenPlaceholder": "الصق رمز الدعوة من البريد الإلكتروني",
-        "couldNotAccept": "تعذّر القبول",
-        "accept": "قبول",
-        "decline": "رفض",
-        "activeSection": "العلاقات النشطة",
-        "noGrants": "ليس لديك أي أذونات نشطة بعد.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} أخرى",
-        "nameUnavailable": "الاسم غير متاح"
-      },
       "messages": {
         "title": "الرسائل",
         "sub": "محادثاتك مع فريق الرعاية.",

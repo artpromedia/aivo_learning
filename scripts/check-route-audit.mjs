@@ -109,8 +109,26 @@ const NON_NAV_HREF_PREFIXES = [
 // Scope / exclusions.
 // ---------------------------------------------------------------------------
 
+// Every production Next.js app is audited against ITS OWN route inventory;
+// mobile is audited against the screen registry. (Finding D: platform-admin
+// and help-center were previously invisible to this audit.)
+const NEXT_APPS = [
+  {
+    name: "web",
+    srcDir: "apps/web/src",
+    appDir: "apps/web/src/app",
+    // Role navigation is registry-driven from the shared package (web +
+    // mobile parity source of truth) — its routes are real entry points.
+    extraRefDirs: ["packages/nav-registry/src"],
+  },
+  { name: "platform-admin", srcDir: "apps/platform-admin/src", appDir: "apps/platform-admin/src/app", extraRefDirs: [] },
+  { name: "help-center", srcDir: "apps/help-center/src", appDir: "apps/help-center/src/app", extraRefDirs: [] },
+];
+
 const SCAN_ROOTS = [
   "apps/web/src",
+  "apps/platform-admin/src",
+  "apps/help-center/src",
   "apps/mobile",
 ];
 
@@ -225,10 +243,10 @@ function relativize(file) {
 // Web route inventory.
 // ---------------------------------------------------------------------------
 
-// Convert an apps/web/src/app/<segments>/page.tsx path into a route string.
+// Convert an <appDir>/<segments>/page.tsx path into a route string.
 // (group) segments are stripped; [param] is preserved.
-function appPathToRoute(file) {
-  const rel = path.relative(path.join(ROOT, "apps/web/src/app"), file)
+function appPathToRoute(file, appDirAbs) {
+  const rel = path.relative(appDirAbs, file)
     .split(path.sep)
     .join("/");
   // strip the trailing /page.tsx
@@ -239,10 +257,10 @@ function appPathToRoute(file) {
   return "/" + parts.join("/");
 }
 
-function gatherWebRoutes() {
+function gatherNextRoutes(appDirRel) {
   const pageFiles = [];
   const apiFiles = [];
-  const appDir = path.join(ROOT, "apps/web/src/app");
+  const appDir = path.join(ROOT, appDirRel);
   if (fs.existsSync(appDir)) {
     walk(
       appDir,
@@ -260,7 +278,7 @@ function gatherWebRoutes() {
   const dynamicApis = [];
   for (const f of pageFiles) {
     const base = path.basename(f);
-    const route = appPathToRoute(f);
+    const route = appPathToRoute(f, appDir);
     if (base.startsWith("page")) {
       pages.add(route);
       if (/\[/.test(route)) {
@@ -275,6 +293,132 @@ function gatherWebRoutes() {
     }
   }
   return { pages, dynamicPages, apis, dynamicApis };
+}
+
+// ---------------------------------------------------------------------------
+// Orphan-route detection (Finding D): every page must be reachable through
+// SOME in-app reference — a Link/router.push/redirect literal, a nav or
+// palette registry entry, or (for dynamic routes) a reference to the static
+// prefix that row-level navigation completes at runtime. Routes nothing
+// points to are dead weight or, worse, unreviewed surface area.
+// ---------------------------------------------------------------------------
+
+// Entry points that are navigated to by middleware/auth flows or external
+// deep links rather than in-app anchors.
+const ENTRY_ROUTE_RES = [
+  /^\/$/,
+  /^\/login(?:\/|$)/, // auth redirect targets
+  /^\/signin(?:\/|$)/,
+  /^\/signup(?:\/|$)/,
+  /^\/denied$/, // authz failure page (server redirect)
+  /^\/api\//, // API handlers are audited separately
+];
+
+function collectPathRefs(files) {
+  const refs = new Set();
+  for (const f of files) {
+    const text = readFile(f);
+    if (!text) continue;
+    // String literals that LOOK like app paths.
+    const litRe = /["'](\/[A-Za-z0-9_\-/[\]().]*)["']/g;
+    let m;
+    while ((m = litRe.exec(text)) !== null) refs.add(m[1]);
+    // Template literals: `${expr}` segments become * wildcards. Templates
+    // prefixed by an expression (`${appBaseUrl(req)}/parent/billing/success`)
+    // contribute the path from their first single "/" — external return URLs
+    // (Stripe success_url, deep links) are real entry points.
+    const tplRe = /`([^`]*)`/g;
+    while ((m = tplRe.exec(text)) !== null) {
+      const wild = m[1].replace(/\$\{[^}]*\}/g, "*");
+      if (wild.startsWith("/")) {
+        refs.add(wild);
+      } else if (wild.includes("/")) {
+        const at = wild.indexOf("/");
+        // Skip protocol-relative and absolute-URL bodies ("//", "https://").
+        if (wild[at + 1] !== "/" && !/https?:$/.test(wild.slice(0, at))) {
+          const tail = wild.slice(at);
+          if (/^\/[A-Za-z0-9_\-/[\]().*?=&{}$]*$/.test(tail)) refs.add(tail);
+        }
+      }
+    }
+  }
+  return refs;
+}
+
+function refMatchesRoute(ref, route) {
+  // Strip query/hash from the reference.
+  const clean = ref.split(/[?#]/)[0];
+  if (!clean) return false;
+  const refSegs = clean.split("/").filter(Boolean);
+  const routeSegs = route.split("/").filter(Boolean);
+  if (refSegs.length !== routeSegs.length) return false;
+  for (let i = 0; i < routeSegs.length; i++) {
+    const rs = routeSegs[i];
+    const fs_ = refSegs[i];
+    if (rs.startsWith("[")) continue; // dynamic segment accepts anything
+    if (fs_ === "*") continue; // wildcard from a template expression
+    if (rs !== fs_) return false;
+  }
+  return true;
+}
+
+function staticPrefixOf(route) {
+  const segs = route.split("/").filter(Boolean);
+  const out = [];
+  for (const s of segs) {
+    if (s.startsWith("[")) break;
+    out.push(s);
+  }
+  return "/" + out.join("/");
+}
+
+function detectOrphanRoutes(app, routes, files, findings) {
+  const refFiles = [...files];
+  for (const extra of app.extraRefDirs ?? []) {
+    walk(path.join(ROOT, extra), (f) => SCAN_EXTS.has(path.extname(f)) && !isExcluded(f), refFiles);
+  }
+  const refs = collectPathRefs(refFiles);
+  // Map route → its page file so alias-redirect pages can be recognized.
+  const pageFileOf = (route) => {
+    const target = route === "/" ? "" : route;
+    for (const f of files) {
+      const rel = relativize(f);
+      if (!rel.startsWith(app.appDir + "/") || !/\/page\.(tsx?|jsx?)$/.test(rel)) continue;
+      if (appPathToRoute(path.join(ROOT, rel), path.join(ROOT, app.appDir)) === (target || "/")) return f;
+    }
+    return null;
+  };
+  for (const route of routes.pages) {
+    if (ENTRY_ROUTE_RES.some((re) => re.test(route))) continue;
+    // Alias pages (a bare redirect("...") body) exist FOR external deep
+    // links; being unlinked internally is their design.
+    const pf = pageFileOf(route);
+    if (pf && /\bredirect\(\s*["'`]\//.test(readFile(pf))) continue;
+    let reachable = false;
+    for (const ref of refs) {
+      if (refMatchesRoute(ref, route)) {
+        reachable = true;
+        break;
+      }
+    }
+    if (!reachable && /\[/.test(route)) {
+      // Dynamic route: reachable when its static prefix is referenced (list
+      // pages navigate to detail rows with runtime ids).
+      const prefix = staticPrefixOf(route);
+      if (prefix !== "/" && [...refs].some((r) => r.split(/[?#]/)[0] === prefix || r.startsWith(prefix + "/"))) {
+        reachable = true;
+      }
+    }
+    if (!reachable) {
+      findings.push({
+        severity: "P2",
+        file: `${app.appDir}${route === "/" ? "" : route.replace(/\[[^\]]+\]/g, (s) => s)}/page.tsx`,
+        line: 0,
+        message: `orphan route: no in-app link, router.push, redirect, or nav/palette entry reaches ${route} (app: ${app.name})`,
+        evidence: route,
+      });
+    }
+  }
 }
 
 function routeToRegex(route) {
@@ -329,7 +473,7 @@ const ROUTER_PUSH_RE = /\brouter\.(?:push|replace)\s*\(\s*(?:"([^"]*)"|'([^']*)'
 const EMPTY_HANDLER_RE =
   /\bon(?:Click|Change|Submit|Press|KeyDown|KeyUp|KeyPress|Toggle|Select|Open|Close|Confirm|Cancel|Save|Delete|Edit|Add|Remove|Download|Upload|Search|Filter|Apply|Reset|Retry|GetHelp|Help|Mute|Archive|More|Menu|Send|Schedule|Refresh|Sort|Pick)\s*=\s*\{\s*\(\s*[^)]*\s*\)\s*=>\s*(?:\{\s*(?:\/\*[\s\S]*?\*\/|\/\/[^\n]*)?\s*\}|undefined|null|void\s+0)\s*\}/g;
 
-function scanWebSurface(file, text, routes, findings) {
+function scanWebSurface(file, text, routes, findings, app = NEXT_APPS[0]) {
   const rel = relativize(file);
   const role = ownerRole(rel);
   const lines = text.split("\n");
@@ -337,8 +481,8 @@ function scanWebSurface(file, text, routes, findings) {
 
   // If this file IS a page.tsx, compute its route — used for self-link detection.
   let ownRoute = null;
-  if (rel.startsWith("apps/web/src/app/") && /\/page\.(tsx?|jsx?)$/.test(rel)) {
-    ownRoute = appPathToRoute(path.join(ROOT, rel));
+  if (rel.startsWith(app.appDir + "/") && /\/page\.(tsx?|jsx?)$/.test(rel)) {
+    ownRoute = appPathToRoute(path.join(ROOT, rel), path.join(ROOT, app.appDir));
   } else {
     // Heuristic for view components: components/<role>/views/<Name>View.tsx
     // is conventionally rendered by /(role)/<name>/page.tsx. We use this only
@@ -381,10 +525,14 @@ function scanWebSurface(file, text, routes, findings) {
     }
     // Self-link detection: <Link href="X"> on the page rendered at X — the
     // click navigates to itself, which is a "missing destination" defect.
+    // EXCEPT the reset pattern: a page that reads searchParams links to its
+    // own bare path to clear the filters ("Reset" on a GET-filter form) —
+    // that navigation deterministically changes state.
     if (ownRoute && value && value.startsWith("/")) {
       const cleaned = value.split("?")[0].split("#")[0];
       const targ = cleaned !== "/" ? cleaned.replace(/\/$/, "") : "/";
-      if (targ === ownRoute) {
+      const readsSearchParams = /\bsearchParams\b/.test(text);
+      if (targ === ownRoute && !(readsSearchParams && !value.includes("?"))) {
         pushFinding(findings, "P1", rel, lineNo, `<Link> href="${value}" links to itself (page rendered at ${ownRoute}) — missing destination`, evidence);
         continue;
       }
@@ -650,25 +798,36 @@ function pushFinding(findings, severity, file, line, message, evidence) {
 function run() {
   const findings = [];
 
-  // 1) Build web route inventory.
-  const webRoutes = gatherWebRoutes();
-
-  // 2) Scan web surfaces.
-  const webFiles = [];
-  walk(
-    path.join(ROOT, "apps/web/src"),
-    (f) => SCAN_EXTS.has(path.extname(f)) && !isExcluded(f),
-    webFiles,
-  );
-  for (const f of webFiles) {
-    const text = readFile(f);
-    if (!text) continue;
-    // Fast-path: skip files with no Link / router.push / a-href / on*={() => ...}
-    // patterns. The handler check is loose (matches any "on*={" arrow form)
-    // so we don't accidentally exclude files whose only dead-click is a
-    // noop prop callback.
-    if (!/<Link\b|<a\b|router\.(push|replace)\s*\(|\bon[A-Z][A-Za-z]*\s*=\s*\{\s*\(/.test(text)) continue;
-    scanWebSurface(f, text, webRoutes, findings);
+  // 1..2) Build each Next app's route inventory and scan its surfaces
+  // against ITS OWN inventory (a platform-admin href must resolve inside
+  // platform-admin, not against apps/web).
+  const perApp = new Map();
+  let webRoutes = null;
+  for (const app of NEXT_APPS) {
+    const routes = gatherNextRoutes(app.appDir);
+    perApp.set(app.name, routes);
+    if (app.name === "web") webRoutes = routes;
+    const files = [];
+    walk(
+      path.join(ROOT, app.srcDir),
+      (f) => SCAN_EXTS.has(path.extname(f)) && !isExcluded(f),
+      files,
+    );
+    for (const f of files) {
+      const text = readFile(f);
+      if (!text) continue;
+      // Fast-path: skip files with no Link / router.push / a-href / on*={() => ...}
+      // patterns. The handler check is loose (matches any "on*={" arrow form)
+      // so we don't accidentally exclude files whose only dead-click is a
+      // noop prop callback.
+      if (!/<Link\b|<a\b|router\.(push|replace)\s*\(|\bon[A-Z][A-Za-z]*\s*=\s*\{\s*\(/.test(text)) continue;
+      scanWebSurface(f, text, routes, findings, app);
+    }
+    // Orphan pages: a page no literal/template href, router.push, palette or
+    // nav registry entry, redirect(), or sibling page references. Dynamic
+    // routes are reachable when their static prefix is referenced (row
+    // clicks build the tail at runtime).
+    detectOrphanRoutes(app, routes, files, findings);
   }
 
   // 3) Build mobile route inventory.
@@ -718,6 +877,12 @@ function run() {
     ran_at: null,
     findings: deduped,
     summary,
+    // Per-application inventory totals (Finding D): every production app's
+    // page + API surface is counted, not just apps/web.
+    apps: Object.fromEntries(
+      [...perApp.entries()].map(([name, r]) => [name, { pages: r.pages.size, apis: r.apis.size }]),
+    ),
+    mobileScreens: mobileScreens.size,
   };
 
   // Always write findings file.
@@ -728,7 +893,8 @@ function run() {
     process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   } else {
     if (!QUIET) {
-      console.log(`check-route-audit — web pages=${webRoutes.pages.size}, web apis=${webRoutes.apis.size}, mobile screens=${mobileScreens.size}`);
+      const parts = [...perApp.entries()].map(([n, r]) => `${n} pages=${r.pages.size} apis=${r.apis.size}`);
+      console.log(`check-route-audit — ${parts.join(" · ")} · mobile screens=${mobileScreens.size}`);
     }
     for (const f of report.findings) {
       console.log(`[${f.severity}] ${f.file}:${f.line}  ${f.message}`);

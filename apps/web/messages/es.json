@@ -13516,23 +13516,6 @@
         "reportDataError": "Los datos del informe de este estudiante no están disponibles temporalmente.",
         "downloadDenied": "La descarga de informes ya no está compartida contigo."
       },
-      "accessHub": {
-        "title": "Tu acceso",
-        "sub": "Invitaciones y relaciones activas compartidas contigo.",
-        "pendingSection": "INVITACIONES PENDIENTES",
-        "loading": "Cargando…",
-        "none": "Ninguna.",
-        "invMeta": "{learner} · caduca {date}",
-        "tokenPlaceholder": "Pega el token de invitación del correo",
-        "couldNotAccept": "No se pudo aceptar",
-        "accept": "Aceptar",
-        "decline": "Rechazar",
-        "activeSection": "RELACIONES ACTIVAS",
-        "noGrants": "Aún no tienes concesiones activas.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} más",
-        "nameUnavailable": "Nombre no disponible"
-      },
       "messages": {
         "title": "Mensajes",
         "sub": "Tus conversaciones con el equipo de apoyo.",

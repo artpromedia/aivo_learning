@@ -383,8 +383,38 @@ export function AdminDataGrid<Row extends { id: string }>({
                 {rows.map((row) => {
                   const actions = (rowActions?.(row) ?? []).filter((a) => !a.manage || canManage);
                   const name = rowName(row);
+                  // Row activation lives on the <tr> with real button
+                  // semantics (role/tabIndex/Enter/Space) so keyboard and
+                  // screen-reader operators can open rows, not just pointer
+                  // users. Clicks/keys originating in interactive children
+                  // (checkbox, row-actions menu, links) never activate it.
+                  const fromInteractive = (target: EventTarget | null) =>
+                    (target as HTMLElement | null)?.closest?.("button, a, input, select, [role='menu']") != null;
                   return (
-                    <tr key={row.id} className="border-t border-plane-100 transition hover:bg-aivo-primary/[0.03]">
+                    <tr
+                      key={row.id}
+                      className={cn(
+                        "border-t border-plane-100 transition hover:bg-aivo-primary/[0.03]",
+                        onRowClick ? "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-aivo-primary" : "",
+                      )}
+                      {...(onRowClick
+                        ? {
+                            role: "button" as const,
+                            tabIndex: 0,
+                            "aria-label": COPY.grid.openRow(name),
+                            onClick: (e: React.MouseEvent) => {
+                              if (fromInteractive(e.target)) return;
+                              onRowClick(row);
+                            },
+                            onKeyDown: (e: React.KeyboardEvent) => {
+                              if (e.key !== "Enter" && e.key !== " ") return;
+                              if (fromInteractive(e.target)) return;
+                              e.preventDefault();
+                              onRowClick(row);
+                            },
+                          }
+                        : {})}
+                    >
                       {selectable ? (
                         <td className="pl-5">
                           <input
@@ -406,11 +436,9 @@ export function AdminDataGrid<Row extends { id: string }>({
                       {columns.map((c) => (
                         <td
                           key={c.key}
-                          onClick={() => onRowClick?.(row)}
                           className={cn(
                             "px-4 align-middle text-slate-700", rowPad,
                             c.align === "right" ? "text-right" : "text-left",
-                            onRowClick ? "cursor-pointer" : "",
                           )}
                         >
                           {c.cell(row)}

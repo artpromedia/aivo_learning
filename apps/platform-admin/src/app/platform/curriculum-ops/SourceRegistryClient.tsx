@@ -209,8 +209,17 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
               {sources.map((s) => (
                 <Fragment key={s.id}>
                   <tr
-                    className="cursor-pointer border-b border-plane-100 align-top hover:bg-plane-50"
+                    className="cursor-pointer border-b border-plane-100 align-top hover:bg-plane-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-aivo-primary"
                     onClick={() => openRow(s)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open source details — ${s.authorityName}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openRow(s);
+                      }
+                    }}
                   >
                     <td className="py-2 pr-3 font-semibold text-ink">{s.authorityName}</td>
                     <td className="py-2 pr-3 text-slate-500">

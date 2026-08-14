@@ -13516,23 +13516,6 @@
         "reportDataError": "Les données du rapport de cet apprenant sont temporairement indisponibles.",
         "downloadDenied": "Le téléchargement des rapports n'est plus partagé avec vous."
       },
-      "accessHub": {
-        "title": "Votre accès",
-        "sub": "Invitations et relations actives partagées avec vous.",
-        "pendingSection": "INVITATIONS EN ATTENTE",
-        "loading": "Chargement…",
-        "none": "Aucune.",
-        "invMeta": "{learner} · expire {date}",
-        "tokenPlaceholder": "Collez le jeton d'invitation reçu par e-mail",
-        "couldNotAccept": "Impossible d'accepter",
-        "accept": "Accepter",
-        "decline": "Refuser",
-        "activeSection": "RELATIONS ACTIVES",
-        "noGrants": "Vous n'avez pas encore d'autorisations actives.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} de plus",
-        "nameUnavailable": "Nom indisponible"
-      },
       "messages": {
         "title": "Messagerie",
         "sub": "Vos conversations avec l'équipe de soins.",

@@ -14266,23 +14266,6 @@
         "reportDataError": "This learner's report data is temporarily unavailable.",
         "downloadDenied": "Downloading reports is no longer shared with you."
       },
-      "accessHub": {
-        "title": "Your access",
-        "sub": "Invitations and active relationships shared with you.",
-        "pendingSection": "PENDING INVITATIONS",
-        "loading": "Loading…",
-        "none": "None.",
-        "invMeta": "{learner} · expires {date}",
-        "tokenPlaceholder": "Paste invitation token from email",
-        "couldNotAccept": "Could not accept",
-        "accept": "Accept",
-        "decline": "Decline",
-        "activeSection": "ACTIVE RELATIONSHIPS",
-        "noGrants": "You don't have any active grants yet.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} more",
-        "nameUnavailable": "Name unavailable"
-      },
       "messages": {
         "title": "Messages",
         "sub": "Your conversations with the care team.",

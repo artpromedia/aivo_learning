@@ -13516,23 +13516,6 @@
         "reportDataError": "この学習者のレポートデータは一時的に利用できません。",
         "downloadDenied": "レポートのダウンロードは共有されなくなりました。"
       },
-      "accessHub": {
-        "title": "あなたのアクセス",
-        "sub": "あなたと共有されている招待とアクティブな関係。",
-        "pendingSection": "保留中の招待",
-        "loading": "読み込み中…",
-        "none": "なし。",
-        "invMeta": "{learner} · 有効期限 {date}",
-        "tokenPlaceholder": "メールの招待トークンを貼り付け",
-        "couldNotAccept": "受け入れられませんでした",
-        "accept": "承認",
-        "decline": "辞退",
-        "activeSection": "アクティブな関係",
-        "noGrants": "有効なアクセス権はまだありません。",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ 他 {count} 件",
-        "nameUnavailable": "名前を取得できません"
-      },
       "messages": {
         "title": "メッセージ",
         "sub": "ケアチームとの会話。",

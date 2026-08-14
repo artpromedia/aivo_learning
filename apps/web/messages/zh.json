@@ -13516,23 +13516,6 @@
         "reportDataError": "该学习者的报告数据暂时不可用。",
         "downloadDenied": "报告下载权限已不再与您共享。"
       },
-      "accessHub": {
-        "title": "您的访问权限",
-        "sub": "与您共享的邀请和活跃关系。",
-        "pendingSection": "待处理的邀请",
-        "loading": "加载中…",
-        "none": "无。",
-        "invMeta": "{learner} · 到期 {date}",
-        "tokenPlaceholder": "粘贴电子邮件中的邀请令牌",
-        "couldNotAccept": "无法接受",
-        "accept": "接受",
-        "decline": "拒绝",
-        "activeSection": "活跃关系",
-        "noGrants": "您还没有任何有效的授权。",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ 还有 {count} 项",
-        "nameUnavailable": "姓名不可用"
-      },
       "messages": {
         "title": "消息",
         "sub": "您与关怀团队的对话。",

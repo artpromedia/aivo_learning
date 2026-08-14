@@ -103,6 +103,14 @@ const SCAN_ROOTS = [
   // compile-time action union; this audit is the textual backstop (a cast or
   // spread can defeat the type system, but not both layers).
   "apps/platform-admin/src",
+  // Public help center (browse/search/contact/editorial).
+  "apps/help-center/src",
+  // Shared UI packages that production apps compose (learner surfaces, the
+  // Stage, AAC bridge) — a dead control in a package is a dead control in
+  // every app that mounts it.
+  "packages/learner-ui/src",
+  "packages/stage-ui/src",
+  "packages/aac-bridge/src",
 ];
 
 const SCAN_GLOBS = new Set([".tsx", ".jsx"]);
@@ -265,8 +273,10 @@ function countNonNoopCalls(body) {
     .replace(/"[^"\\]*(?:\\.[^"\\]*)*"/g, '""')
     .replace(/`[^`\\]*(?:\\.[^`\\]*)*`/g, "``");
   // Match any `identifier(...)` or `obj.method(...)` shape, including
-  // `obj?.method(...)`. This is a heuristic count of call sites.
-  const callRe = /\b([A-Za-z_$][\w$]*)\s*\(/g;
+  // `obj?.method(...)` AND optional-call `fn?.(...)` (delegating components
+  // invoke callback props exactly that way — `onConsent?.(false)` is a real
+  // effect happening in the parent). This is a heuristic count of call sites.
+  const callRe = /\b([A-Za-z_$][\w$]*)\s*(?:\?\.)?\s*\(/g;
   let m;
   let count = 0;
   while ((m = callRe.exec(stripped)) !== null) {
@@ -291,7 +301,17 @@ function bodyHasRealEffect(body) {
 // parsing is out of scope), but it handles common shapes well.
 // ---------------------------------------------------------------------------
 
-function extractJsxOpeningTags(text) {
+/** Blank out block comments and full-line // comments, PRESERVING newlines so
+ * line numbers stay accurate — JSX examples inside JSDoc must never be
+ * scanned as real controls. Inline // is left alone (URLs in attrs). */
+function stripCommentsPreservingLines(text) {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, " "))
+    .replace(/^[ \t]*\/\/[^\n]*/gm, (m) => " ".repeat(m.length));
+}
+
+function extractJsxOpeningTags(rawText) {
+  const text = stripCommentsPreservingLines(rawText);
   // Walk the source linearly. When we see `<TagName`, walk forward, tracking
   // brace / paren / bracket / string depth so the `>` of an arrow function
   // (=>) inside an attribute value does NOT terminate the tag.
@@ -664,6 +684,11 @@ function fileHasEnablePath(text) {
 function isInertButton(tag, ancestry) {
   if (tag.tagName !== "button") return false;
   const attrs = tag.attrs;
+  // Attribute spread ({...props} / {...rest} / {...(rest as …)}): a
+  // design-system wrapper whose CALLERS supply the handler (and whose call
+  // sites this audit scans). The compile-time ButtonHTMLAttributes layer
+  // covers the wrapper itself.
+  if (/\{\s*\.\.\.\(?\s*\w+/.test(attrs)) return false;
   // Has onClick?
   if (/\bonClick\s*=/.test(attrs)) return false;
   // Has any onMouseDown / onPointerDown / onKeyDown ?
@@ -893,6 +918,32 @@ function scanFile(file, text) {
         "button has no onClick, no type=\"submit\" inside a form, no href, and is not wrapped by Link — inert affordance",
         `<button ${attrs.trim().slice(0, 140)}>`,
       );
+    }
+
+    // ------- Clickable non-semantic element (the F2 class) -------
+    // A lowercase div/span/li/tr/td with onClick is invisible to keyboard and
+    // screen-reader users unless it carries real semantics. Exempt, by
+    // pattern, the legitimate pointer-redundancy cases:
+    //   · modal/drawer backdrop scrims (inset-0 overlays; Esc + a real close
+    //     button are the accessible paths — focusable scrims are an
+    //     anti-pattern, not a fix)
+    //   · aria-hidden decorations
+    //   · stopPropagation-only shields
+    //   · elements that DO carry semantics (role= plus tabIndex/onKeyDown)
+    if (/^(?:div|span|li|tr|td)$/.test(tag.tagName) && /\bonClick\s*=/.test(attrs)) {
+      const isScrim = /\binset-0\b/.test(attrs);
+      const isHidden = /\baria-hidden\b/.test(attrs);
+      const shieldOnly = /stopPropagation/.test(attrs);
+      const hasSemantics = /\brole\s*=/.test(attrs) && (/\btabIndex\s*=/.test(attrs) || /\bonKeyDown\s*=/.test(attrs));
+      if (!isScrim && !isHidden && !shieldOnly && !hasSemantics) {
+        pushFinding(
+          "P1",
+          file,
+          tag.lineNo,
+          `clickable <${tag.tagName}> without button/link semantics — keyboard and screen-reader users can't reach it (use a <button>/<a>, or add role + tabIndex + onKeyDown)`,
+          `<${tag.tagName} ${attrs.trim().slice(0, 140)}>`,
+        );
+      }
     }
 
     // ------- Platform-admin Button primitive: must carry a real outcome -------

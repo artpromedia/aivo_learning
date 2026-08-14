@@ -13516,23 +13516,6 @@
         "reportDataError": "Os dados do relatório deste aluno estão temporariamente indisponíveis.",
         "downloadDenied": "O download de relatórios não está mais compartilhado com você."
       },
-      "accessHub": {
-        "title": "Seu acesso",
-        "sub": "Convites e relacionamentos ativos compartilhados com você.",
-        "pendingSection": "CONVITES PENDENTES",
-        "loading": "Carregando…",
-        "none": "Nenhuma.",
-        "invMeta": "{learner} · expira em {date}",
-        "tokenPlaceholder": "Cole o token de convite do e-mail",
-        "couldNotAccept": "Não foi possível aceitar",
-        "accept": "Aceitar",
-        "decline": "Recusar",
-        "activeSection": "RELACIONAMENTOS ATIVOS",
-        "noGrants": "Você ainda não tem concessões ativas.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} mais",
-        "nameUnavailable": "Nome indisponível"
-      },
       "messages": {
         "title": "Mensagens",
         "sub": "Suas conversas com a equipe de apoio.",

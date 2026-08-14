@@ -1,5 +1,10 @@
-import { LegalPage } from "@/components/marketing/LegalPage";
+import { redirect } from "next/navigation";
 
-export default function LegalTermsPage() {
-  return <LegalPage pageKey="terms" />;
+/**
+ * Legacy alias URL kept for external links in shipped documents; the
+ * canonical policy page lives at /terms (marketing group). A permanent
+ * redirect declares the aliasing instead of serving duplicate content.
+ */
+export default function LegalTermsAliasPage() {
+  redirect("/terms");
 }

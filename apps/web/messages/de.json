@@ -13516,23 +13516,6 @@
         "reportDataError": "Die Berichtsdaten dieses Lernenden sind vorübergehend nicht verfügbar.",
         "downloadDenied": "Das Herunterladen von Berichten ist nicht mehr für dich freigegeben."
       },
-      "accessHub": {
-        "title": "Dein Zugriff",
-        "sub": "Einladungen und aktive Beziehungen, die mit dir geteilt werden.",
-        "pendingSection": "AUSSTEHENDE EINLADUNGEN",
-        "loading": "Wird geladen…",
-        "none": "Keine.",
-        "invMeta": "{learner} · läuft ab {date}",
-        "tokenPlaceholder": "Einladungstoken aus der E-Mail einfügen",
-        "couldNotAccept": "Konnte nicht angenommen werden",
-        "accept": "Annehmen",
-        "decline": "Ablehnen",
-        "activeSection": "AKTIVE BEZIEHUNGEN",
-        "noGrants": "Du hast noch keine aktiven Berechtigungen.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} weitere",
-        "nameUnavailable": "Name nicht verfügbar"
-      },
       "messages": {
         "title": "Nachrichten",
         "sub": "Deine Unterhaltungen mit dem Betreuungsteam.",

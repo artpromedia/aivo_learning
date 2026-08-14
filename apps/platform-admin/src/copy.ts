@@ -119,6 +119,7 @@ export const COPY = {
     comfortable: "Comfortable",
     selected: (n: number) => `${n} selected`,
     selectRow: (name: string) => `Select ${name}`,
+    openRow: (name: string) => `Open ${name}`,
     rowActions: (name: string) => `Actions for ${name}`,
     exportToWizard: "Export…",
     hiddenColumns: (columns: string[]) =>

@@ -93,6 +93,8 @@ const BANNED_KEY_NAME_PARTS = [
 // ---------------------------------------------------------------------------
 const SCAN_ROOTS = [
   "apps/web/src",
+  "apps/platform-admin/src",
+  "apps/help-center/src",
   "apps/mobile/src",
   "services",
   "packages",
@@ -149,6 +151,8 @@ const EXCLUDE_FILE_SUFFIXES = [
 const PROD_ROUTE_PREFIXES = [
   "apps/web/src/app/",
   "apps/web/src/components/",
+  "apps/help-center/src/app/",
+  "apps/help-center/src/components/",
   "apps/mobile/src/screens/",
   "apps/mobile/src/components/",
 ];
@@ -156,7 +160,9 @@ const PROD_ROUTE_PREFIXES = [
 const ADMIN_INTERNAL_PREFIXES = [
   "apps/web/src/app/admin/",
   "apps/web/src/components/admin/",
-  "apps/web/src/app/platform/",
+  // The control plane lives in its own app (the old apps/web/src/app/platform
+  // path no longer exists).
+  "apps/platform-admin/src/",
 ];
 
 // ---------------------------------------------------------------------------
