@@ -121,6 +121,37 @@ test("resolve always requires confirmation and returns an honest fallback", { sk
   assert.ok(["standards_aligned", "unresolved"].includes(body.frameworkFallback.status));
 });
 
+test("a real zip yields district candidates even when the NCES tables are unseeded", { skip: SKIP }, async () => {
+  // The onboarding bug this pins: US / 55449 / Blaine / Minnesota returned
+  // "We couldn't confirm a district" because no environment had run the NCES
+  // seed. The DB here is migrated but (normally) unseeded — the resolver's
+  // bundled-dataset fallback must still produce the real candidates; if the
+  // tables ARE seeded, the DB serves the same NCES rows.
+  const { app } = await setup();
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/curriculum/affiliations/resolve",
+    payload: { country: "US", postalCode: "55449", city: "Blaine", region: "Minnesota" },
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  const body = res.json();
+  assert.equal(body.queryKind, "zip");
+  assert.equal(body.requiresConfirmation, true);
+  assert.ok(body.candidates.length >= 2, `expected candidates, got ${res.body}`);
+  const first = body.candidates[0];
+  // 55449 spans four districts; Spring Lake Park has the largest overlap.
+  assert.equal(first.districtId, "2733330");
+  assert.equal(first.region, "MN");
+  assert.ok(first.evidence.includes("postal_code_overlap"));
+  assert.equal(first.source, "nces_database");
+  assert.ok(first.confidence > 0 && first.confidence <= 0.99);
+  const ids = body.candidates.map((c: { districtId: string }) => c.districtId);
+  assert.ok(ids.includes("2703180"), "Anoka-Hennepin should be offered");
+  // Framework fallback stays honest and resolvable for a known state.
+  assert.equal(body.frameworkFallback.status, "standards_aligned");
+  assert.ok(body.frameworkFallback.framework);
+});
+
 test("parent confirms in_school affiliation with evidence; history + audit recorded", { skip: SKIP }, async () => {
   const { app, db } = await setup();
   const { learner, parentToken } = await seed(db);

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Regenerate packages/content-pack/data/sources/nces/nces-directory.json.gz
+"""Regenerate packages/db/data/nces/nces-directory.json.gz
 from the federal sources (GEN-ED Curriculum Alignment; consumed by
-scripts/seed-nces-districts.mjs).
+scripts/seed-nces-districts.mjs and, as the in-process runtime fallback,
+by services/identity-svc/src/services/nces-bundled-dataset.ts).
 
 Sources (free, no credentials):
   * NCES CCD LEA directory (name/city/state/type per LEAID):
@@ -40,7 +41,7 @@ GRF_URL = "https://nces.ed.gov/programs/edge/data/GRF24.zip"
 GRF_XLSX = "GRF24/grf24_lea_zcta5ce20.xlsx"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-OUT_PATH = REPO_ROOT / "packages/content-pack/data/sources/nces/nces-directory.json.gz"
+OUT_PATH = REPO_ROOT / "packages/db/data/nces/nces-directory.json.gz"
 
 # State FIPS → USPS for GRF-only boundary entities absent from the CCD file.
 FIPS_STATE = {
