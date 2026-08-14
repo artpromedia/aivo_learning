@@ -43,3 +43,34 @@ Stage 3 of the release plan requires one full rollback drill against
 production-shaped data: prior release restored, records verified
 uncorrupted, receipts intact, comparator green. File the drill evidence with
 the release manifest.
+
+## One-time repair: legacy `iep-svc` Deployment blocks the first helm deploy
+
+Symptom (first canonical deploy to a long-lived cluster):
+
+```
+Error: UPGRADE FAILED: cannot patch "iep-svc" with kind Deployment:
+Deployment.apps "iep-svc" is invalid: spec.selector: Invalid value ...
+```
+
+Cause: the pre-canonical enterprise stack (kustomize overlay
+`infra/k8s/overlays/hetzner`, entry dated 2026-08-10) left a legacy
+`iep-svc` Deployment whose label selector differs from the helm chart's
+(`app.kubernetes.io/name` + `instance`). Kubernetes selectors are
+immutable, so helm can neither patch nor roll it back. The legacy
+deployment belongs to the headless pre-canonical IEP stack
+(CURRENT_STATE_AUDIT §assessment-svc) and serves no frontend traffic.
+
+Repair (operator with cluster credentials; per environment, once):
+
+```
+helm -n aivo-staging history iep-svc          # inspect what exists
+helm -n aivo-staging uninstall iep-svc || true
+kubectl -n aivo-staging delete deployment iep-svc --ignore-not-found
+# then re-run the Deploy workflow (or push to main)
+```
+
+The next deploy installs the canonical iep-svc cleanly under the chart's
+selectors. Do NOT rename the canonical release to dodge the collision —
+the canonical service owns the `iep-svc` name; the legacy object is what
+retires.
