@@ -31,7 +31,7 @@
       "platform-admin": {
         "routes": 52,
         "apis": 12,
-        "controls": 438
+        "controls": 439
       },
       "help-center": {
         "routes": 13,
@@ -48,7 +48,7 @@
       "routes": 286,
       "apis": 237,
       "screens": 76,
-      "controls": 1402
+      "controls": 1403
     }
   },
   "routes": [
@@ -7183,6 +7183,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "endImpersonationSession",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "identity/api/impersonation/sessions/*/end",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
