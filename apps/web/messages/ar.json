@@ -829,6 +829,8 @@
       "noCardNote": "دون بطاقة — أبدًا",
       "learnerLimitOne": "ملف متعلّم واحد",
       "learnerLimitUpTo": "حتى {count} متعلّمين",
+      "learnerUncappedFree": "أضف أي عدد تشاء من المتعلمين — لكل منهم ملفه الخاص",
+      "learnerPerLearnerPaid": "كل طفل تضيفه يحصل على اشتراك خاص به بهذا السعر",
       "weeklyMinutes": "{minutes} دقيقة تعلُّم أسبوعيًا (مشتركة)",
       "unlimitedTime": "وقت تعلُّم غير محدود",
       "freeTutors": "معلّمان: Sage (فنون اللغة الإنجليزية) وNova (الرياضيات)",

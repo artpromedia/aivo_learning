@@ -389,7 +389,9 @@ export function PlanStep({
         <Text style={s.sub}>{tp("freeDoneBody")}</Text>
         <View style={{ marginTop: 12, gap: 8 }}>
           {[
-            tp("learnerLimitOne"),
+            // Free has no learner cap — each learner you add starts on Free
+            // with their own profile (per-learner billing model; web parity).
+            tp("learnerUncappedFree"),
             tp("freeTutors"),
             tp("weeklyMinutes", { minutes: freePlan?.weeklyInstructionMinutes ?? 60 }),
             tp("noCardNote"),

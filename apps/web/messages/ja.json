@@ -829,6 +829,8 @@
       "noCardNote": "カードは一切不要",
       "learnerLimitOne": "学習者プロフィール 1人分",
       "learnerLimitUpTo": "学習者は最大 {count} 人",
+      "learnerUncappedFree": "学習者は何人でも追加でき、それぞれにプロフィールが作成されます",
+      "learnerPerLearnerPaid": "追加したお子さま一人ひとりに、この料金で個別のサブスクリプションが適用されます",
       "weeklyMinutes": "週 {minutes} 分の学習時間(共有)",
       "unlimitedTime": "学習時間は無制限",
       "freeTutors": "2人のチューター:Sage(英語)と Nova(算数・数学)",

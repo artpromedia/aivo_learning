@@ -829,6 +829,8 @@
       "noCardNote": "Sem cartão — nunca",
       "learnerLimitOne": "1 perfil de aluno",
       "learnerLimitUpTo": "Até {count} alunos",
+      "learnerUncappedFree": "Adicione quantos alunos quiser — cada um tem o seu próprio perfil",
+      "learnerPerLearnerPaid": "Cada criança adicionada tem a sua própria assinatura por este preço",
       "weeklyMinutes": "{minutes} minutos de aprendizagem por semana (compartilhados)",
       "unlimitedTime": "Tempo de aprendizagem ilimitado",
       "freeTutors": "2 tutores: Sage (língua inglesa) e Nova (matemática)",

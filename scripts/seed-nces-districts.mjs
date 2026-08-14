@@ -8,8 +8,8 @@
 // it now exists.
 //
 // Sources (in order):
-//   1. NATIONWIDE dataset (default, no flags): packages/content-pack/data/
-//      sources/nces/nces-directory.json.gz — the full NCES CCD 2023-24 LEA
+//   1. NATIONWIDE dataset (default, no flags): packages/db/data/nces/
+//      nces-directory.json.gz — the full NCES CCD 2023-24 LEA
 //      directory (19.7k districts: name/city/state/type) joined with the
 //      NCES EDGE GRF24 LEA↔ZCTA5 relationship table (82k zip overlaps;
 //      weight = land-area share of the ZCTA covered by the LEA). Real
@@ -148,10 +148,10 @@ if (leaFile && zipFile) {
     zips++;
   }
 } else {
-  const gzPath = join(
-    ROOT,
-    "packages/content-pack/data/sources/nces/nces-directory.json.gz",
-  );
+  // Lives inside @aivo/db so the same artifact ships into every service
+  // runtime image (identity-svc's zip-district-resolver reads it as the
+  // in-process fallback when the DB tables are unseeded).
+  const gzPath = join(ROOT, "packages/db/data/nces/nces-directory.json.gz");
   let full = null;
   try {
     const { gunzipSync } = await import("node:zlib");

@@ -829,6 +829,8 @@
       "noCardNote": "कार्ड की कभी ज़रूरत नहीं",
       "learnerLimitOne": "1 शिक्षार्थी प्रोफ़ाइल",
       "learnerLimitUpTo": "अधिकतम {count} शिक्षार्थी",
+      "learnerUncappedFree": "जितने चाहें उतने शिक्षार्थी जोड़ें — हर किसी की अपनी प्रोफ़ाइल होती है",
+      "learnerPerLearnerPaid": "आपके जोड़े हर बच्चे के लिए इसी क़ीमत पर अलग सदस्यता होती है",
       "weeklyMinutes": "हर सप्ताह {minutes} मिनट की पढ़ाई (साझा)",
       "unlimitedTime": "असीमित पढ़ाई का समय",
       "freeTutors": "2 ट्यूटर: Sage (अंग्रेज़ी भाषा कला) और Nova (गणित)",
