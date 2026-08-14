@@ -390,8 +390,8 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
             <Text style={s.responseHeaderText}>{t("dataAsOfLabel")} <Text style={s.responseHeaderVal}>{response?.envelope.dataFreshAsOf ?? t("dataAsOfUnavailable")}</Text></Text>
             <Pill
               label={response && !response.deterministicFallback ? t("agentAvailable") : t("agentUnavailable")}
-              color={response && !response.deterministicFallback ? "#047857" : "#475569"}
-              bg={response && !response.deterministicFallback ? "#ECFDF5" : "#F1F5F9"}
+              color={response && !response.deterministicFallback ? C.successInkDeep : C.slateInkMid}
+              bg={response && !response.deterministicFallback ? C.successWash : C.slateBorderSoft}
             />
           </View>
 
@@ -510,18 +510,18 @@ const s = StyleSheet.create({
   pendingCard: { marginTop: 10, alignItems: "center", gap: 6 },
   deterministicBanner: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10 },
   deterministicBannerText: { fontSize: 12.5, fontWeight: "800", color: C.slateInk2 },
-  refusalCard: { borderWidth: 1, borderColor: "#B91C1C", backgroundColor: "#FEECEB", borderRadius: RADIUS.md, padding: 12 },
-  refusalTitle: { fontSize: 13, fontWeight: "800", color: "#B91C1C" },
-  refusalBody: { fontSize: 13, fontWeight: "600", color: "#B91C1C", marginTop: 6 },
-  refusalMeta: { fontSize: 12.5, fontWeight: "700", color: "#B91C1C", marginTop: 4 },
+  refusalCard: { borderWidth: 1, borderColor: C.dangerInkDeep, backgroundColor: C.dangerWashWarm, borderRadius: RADIUS.md, padding: 12 },
+  refusalTitle: { fontSize: 13, fontWeight: "800", color: C.dangerInkDeep },
+  refusalBody: { fontSize: 13, fontWeight: "600", color: C.dangerInkDeep, marginTop: 6 },
+  refusalMeta: { fontSize: 12.5, fontWeight: "700", color: C.dangerInkDeep, marginTop: 4 },
   answerText: { fontSize: 13.5, lineHeight: 20, color: C.slateInk },
   notePanel: { borderWidth: 1, borderRadius: RADIUS.md, padding: 10 },
   notePanelHead: { fontSize: 12.5, fontWeight: "800", marginBottom: 4 },
   notePanelItem: { fontSize: 12.5, fontWeight: "600", lineHeight: 18 },
-  proposalCard: { borderWidth: 1.5, borderStyle: "dashed", borderColor: "#DDD6FE", backgroundColor: "#F3EEFE", borderRadius: RADIUS.md, padding: 12, gap: 4 },
-  proposalTitle: { fontSize: 13.5, fontWeight: "800", color: "#7C3AED" },
+  proposalCard: { borderWidth: 1.5, borderStyle: "dashed", borderColor: C.primaryBorderLight, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 12, gap: 4 },
+  proposalTitle: { fontSize: 13.5, fontWeight: "800", color: C.primary },
   proposalKv: { fontSize: 12.5, color: C.slateInk2, fontWeight: "600" },
   proposalStrike: { textDecorationLine: "line-through", fontWeight: "700", color: C.slateInk },
   proposalStrong: { fontWeight: "800", color: C.slateInk },
-  proposalFooter: { fontSize: 11.5, fontWeight: "800", color: "#7C3AED", marginTop: 4 },
+  proposalFooter: { fontSize: 11.5, fontWeight: "800", color: C.primary, marginTop: 4 },
 });
