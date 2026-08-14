@@ -168,7 +168,37 @@
       "beforeText": "许多问题在我们的指南中都有解答 — 快速搜索一下也许能更快帮你找到答案。",
       "searchHelp": "搜索帮助中心",
       "privacyTitle": "你的隐私",
-      "privacyText": "我们仅收集帮助你所需的信息。我们绝不会索要密码、卡号或敏感的残障相关信息。"
+      "privacyText": "我们仅收集帮助你所需的信息。我们绝不会索要密码、卡号或敏感的残障相关信息。",
+      "attachments": {
+        "label": "附件",
+        "optional": "（可选）",
+        "addFiles": "添加文件 — 拖放或浏览",
+        "hint": "最多 3 个文件，每个 10 MB。支持 PNG、JPG、GIF、WEBP、PDF 或 TXT。请遮盖任何个人信息。",
+        "listLabel": "已选文件",
+        "uploadingPct": "上传中… {pct}%",
+        "attached": "已附加",
+        "unscanned": "未扫描",
+        "unscannedTitle": "恶意软件扫描不可用；支持团队会谨慎处理此文件。",
+        "retry": "重试",
+        "cancelAria": "取消上传 — {name}",
+        "removeAria": "移除 {name}",
+        "retryAria": "重试上传 — {name}",
+        "progressAria": "上传进度 — {name}",
+        "attachedAnnounce": "已附加 {name}",
+        "failedAnnounce": "{name} 上传失败",
+        "canceledAnnounce": "已取消上传 {name}",
+        "removedAnnounce": "已移除 {name}",
+        "tooMany": "最多可附加 3 个文件。",
+        "tooLarge": "附件过大（最大 10 MB）。",
+        "wrongType": "不支持的文件类型。请使用 PNG、JPG、GIF、WEBP、PDF 或 TXT。",
+        "notAllowed": "不允许该文件类型。",
+        "emptyFile": "该文件为空。",
+        "failedGeneric": "上传失败。请检查网络连接后重试。",
+        "rateLimited": "上传次数过多 — 请等待几分钟后重试。",
+        "unavailable": "附件功能暂时不可用 — 可先不带文件提交，或稍后再试。",
+        "waitingForUploads": "正在等待附件…",
+        "stillAttached": "您的文件仍已附加 — 准备好后重新提交即可。"
+      }
     },
     "contactSuccess": {
       "title": "我们已收到你的请求",
@@ -176,7 +206,10 @@
       "requestId": "请求 ID",
       "emailNote": "我们已向你的邮箱发送了一封确认邮件。请妥善保存你的请求 ID 以备查询。",
       "backHome": "返回帮助首页",
-      "viewStatus": "查看请求状态"
+      "viewStatus": "查看请求状态",
+      "attachedTitle": "此请求的附件",
+      "scanClean": "安全",
+      "scanUnscanned": "未扫描"
     },
     "requestStatus": {
       "title": "请求状态",
@@ -189,7 +222,10 @@
       "subject": "标题",
       "submitted": "已提交",
       "message": "消息",
-      "note": "我们将通过邮件回复。你可以回复该邮件以补充更多细节。"
+      "note": "我们将通过邮件回复。你可以回复该邮件以补充更多细节。",
+      "attachmentsTitle": "附件",
+      "scanClean": "安全",
+      "scanUnscanned": "未扫描"
     },
     "status": {
       "title": "系统状态",

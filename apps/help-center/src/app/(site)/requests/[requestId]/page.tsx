@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Lock, CheckCircle2, Clock } from "lucide-react";
+import { Lock, CheckCircle2, Clock, Paperclip, ShieldCheck, ShieldAlert } from "lucide-react";
 import { Container } from "@/components/ui";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getSession } from "@/lib/auth";
@@ -70,6 +70,37 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
             <div><dt className="font-bold text-[#6B6485]">{t("submitted")}</dt><dd className="text-[#1C1733]">{formatDate(result.createdAt)}</dd></div>
             <div className="sm:col-span-2"><dt className="font-bold text-[#6B6485]">{t("message")}</dt><dd className="whitespace-pre-wrap text-[#3A3553]">{result.description}</dd></div>
           </dl>
+          {result.attachments && result.attachments.length > 0 ? (
+            <div className="mt-5 border-t border-[#EFEAF8] pt-4">
+              <h2 className="flex items-center gap-2 text-[14px] font-bold text-[#6B6485]">
+                <Paperclip className="size-4" aria-hidden /> {t("attachmentsTitle")}
+              </h2>
+              <ul className="mt-2 flex flex-col gap-2">
+                {result.attachments.map((a) => (
+                  <li key={a.id} className="flex items-center gap-2 text-[13.5px]">
+                    {/* Download rides the authenticated streaming endpoint —
+                        this page already proved session ownership. */}
+                    <a
+                      href={`/api/support/attachments/${encodeURIComponent(a.id)}/download`}
+                      className="min-w-0 flex-1 truncate font-semibold text-primary hover:underline"
+                    >
+                      {a.name}
+                    </a>
+                    <span className="text-[#6B6485]">{a.size >= 1024 * 1024 ? `${(a.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(a.size / 1024))} KB`}</span>
+                    {a.scanStatus === "clean" ? (
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-[#E9FBF1] px-2 py-0.5 text-[11.5px] font-bold text-[#15803D]">
+                        <ShieldCheck className="size-3" aria-hidden /> {t("scanClean")}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-[#FFF8EE] px-2 py-0.5 text-[11.5px] font-bold text-[#B45309]">
+                        <ShieldAlert className="size-3" aria-hidden /> {t("scanUnscanned")}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
         <p className="mt-4 text-[14px] text-[#5B5470]">{t("note")}</p>
       </div>

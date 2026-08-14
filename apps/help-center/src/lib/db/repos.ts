@@ -65,6 +65,136 @@ export async function dbInsertSupportRequest(rec: SupportRequestRecord): Promise
     on conflict (request_id) do nothing`;
 }
 
+/* ------------------------------ Attachments -------------------------------- */
+
+export interface AttachmentRow {
+  id: string;
+  name: string;
+  sizeBytes: number;
+  contentType: string;
+  sha256: string;
+  storageKey: string;
+  scanStatus: string;
+  requestId?: string;
+  createdAt: string;
+  expiresAt?: string;
+}
+
+function rowToAttachment(r: Record<string, unknown>): AttachmentRow {
+  return {
+    id: String(r.id),
+    name: String(r.name),
+    sizeBytes: Number(r.size_bytes),
+    contentType: String(r.content_type),
+    sha256: String(r.sha256),
+    storageKey: String(r.storage_key),
+    scanStatus: String(r.scan_status),
+    requestId: (r.request_id as string) ?? undefined,
+    createdAt: toIso(r.created_at),
+    expiresAt: r.expires_at ? toIso(r.expires_at) : undefined,
+  };
+}
+
+export async function dbInsertAttachment(rec: AttachmentRow): Promise<void> {
+  const sql = getDb();
+  if (!sql) return;
+  await ensureSchema();
+  await sql`
+    insert into help_support_attachments
+      (id, name, size_bytes, content_type, sha256, storage_key, scan_status, request_id, created_at, expires_at)
+    values
+      (${rec.id}, ${rec.name}, ${rec.sizeBytes}, ${rec.contentType}, ${rec.sha256}, ${rec.storageKey},
+       ${rec.scanStatus}, ${rec.requestId ?? null}, ${rec.createdAt}, ${rec.expiresAt ?? null})
+    on conflict (id) do nothing`;
+}
+
+export async function dbFindAttachmentById(id: string): Promise<AttachmentRow | undefined> {
+  const sql = getDb();
+  if (!sql) return undefined;
+  await ensureSchema();
+  const rows = await sql`select * from help_support_attachments where id = ${id} limit 1`;
+  return rows[0] ? rowToAttachment(rows[0] as unknown as Record<string, unknown>) : undefined;
+}
+
+export async function dbListAttachmentsForRequest(requestId: string): Promise<AttachmentRow[]> {
+  const sql = getDb();
+  if (!sql) return [];
+  await ensureSchema();
+  const rows = await sql`select * from help_support_attachments where request_id = ${requestId} order by created_at`;
+  return (rows as unknown as Record<string, unknown>[]).map(rowToAttachment);
+}
+
+/** Delete the row of an UNASSOCIATED attachment. Returns the row when deleted. */
+export async function dbDeleteUnassociatedAttachment(id: string): Promise<AttachmentRow | undefined> {
+  const sql = getDb();
+  if (!sql) return undefined;
+  await ensureSchema();
+  const rows = await sql`
+    delete from help_support_attachments where id = ${id} and request_id is null returning *`;
+  return rows[0] ? rowToAttachment(rows[0] as unknown as Record<string, unknown>) : undefined;
+}
+
+/** Expired, unassociated rows (orphan sweep candidates). */
+export async function dbListExpiredUnassociatedAttachments(nowIso: string, limit = 50): Promise<AttachmentRow[]> {
+  const sql = getDb();
+  if (!sql) return [];
+  await ensureSchema();
+  const rows = await sql`
+    select * from help_support_attachments
+    where request_id is null and expires_at is not null and expires_at < ${nowIso}
+    limit ${limit}`;
+  return (rows as unknown as Record<string, unknown>[]).map(rowToAttachment);
+}
+
+export async function dbDeleteAttachmentRow(id: string): Promise<void> {
+  const sql = getDb();
+  if (!sql) return;
+  await ensureSchema();
+  await sql`delete from help_support_attachments where id = ${id}`;
+}
+
+/**
+ * Transactionally insert the support request AND claim its attachments.
+ * Every id must exist, be unassociated, be unexpired, and carry an
+ * acceptable scan status — otherwise the whole transaction rolls back and
+ * the caller reports the failure instead of pretending the attachments went
+ * through. Returns the claimed rows.
+ */
+export async function dbInsertSupportRequestWithAttachments(
+  rec: SupportRequestRecord,
+  attachmentIds: string[],
+  nowIso: string,
+): Promise<AttachmentRow[]> {
+  const sql = getDb();
+  if (!sql) return [];
+  await ensureSchema();
+  return sql.begin(async (tx) => {
+    await tx`
+      insert into help_support_requests
+        (request_id, dedupe_key, status, ticket_id, name, email, role, topic, subject, description, org_id, attachment, created_at)
+      values
+        (${rec.requestId}, ${rec.dedupeKey}, ${rec.status}, ${rec.ticketId ?? null}, ${rec.name}, ${rec.email},
+         ${rec.role}, ${rec.topic}, ${rec.subject}, ${rec.description}, ${rec.orgId ?? null},
+         ${rec.attachment ? tx.json(JSON.parse(JSON.stringify(rec.attachment))) : null}, ${rec.createdAt})
+      on conflict (request_id) do nothing`;
+    if (attachmentIds.length === 0) return [];
+    const rows = await tx`
+      update help_support_attachments
+      set request_id = ${rec.requestId}, expires_at = null
+      where id = any(${attachmentIds}::uuid[])
+        and request_id is null
+        and (expires_at is null or expires_at >= ${nowIso})
+        and scan_status <> 'infected'
+      returning *`;
+    if (rows.length !== attachmentIds.length) {
+      throw new Error(
+        `attachment association failed: claimed ${rows.length}/${attachmentIds.length} — transaction rolled back`,
+      );
+    }
+    return (rows as unknown as Record<string, unknown>[]).map(rowToAttachment);
+  }) as Promise<AttachmentRow[]>;
+}
+
 /* --------------------------------- Feedback -------------------------------- */
 
 export async function dbInsertFeedback(rec: FeedbackRecord): Promise<void> {

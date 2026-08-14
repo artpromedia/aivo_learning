@@ -168,7 +168,37 @@
       "beforeText": "Viele Fragen werden in unseren Anleitungen beantwortet — eine schnelle Suche bringt Sie womöglich schneller ans Ziel.",
       "searchHelp": "Im Hilfecenter suchen",
       "privacyTitle": "Ihr Datenschutz",
-      "privacyText": "Wir erfassen nur, was zur Hilfe für Sie nötig ist. Wir fragen niemals nach Passwörtern, Kartennummern oder sensiblen Angaben zu Behinderungen."
+      "privacyText": "Wir erfassen nur, was zur Hilfe für Sie nötig ist. Wir fragen niemals nach Passwörtern, Kartennummern oder sensiblen Angaben zu Behinderungen.",
+      "attachments": {
+        "label": "Anhänge",
+        "optional": "(optional)",
+        "addFiles": "Dateien hinzufügen — ziehen und ablegen oder durchsuchen",
+        "hint": "Bis zu 3 Dateien, je 10 MB. PNG, JPG, GIF, WEBP, PDF oder TXT. Bitte persönliche Daten schwärzen.",
+        "listLabel": "Ausgewählte Dateien",
+        "uploadingPct": "Wird hochgeladen… {pct}%",
+        "attached": "Angehängt",
+        "unscanned": "Nicht gescannt",
+        "unscannedTitle": "Der Malware-Scan war nicht verfügbar; der Support behandelt diese Datei mit Vorsicht.",
+        "retry": "Erneut versuchen",
+        "cancelAria": "Upload abbrechen — {name}",
+        "removeAria": "{name} entfernen",
+        "retryAria": "Upload wiederholen — {name}",
+        "progressAria": "Upload-Fortschritt — {name}",
+        "attachedAnnounce": "{name} angehängt",
+        "failedAnnounce": "{name} konnte nicht hochgeladen werden",
+        "canceledAnnounce": "Upload von {name} abgebrochen",
+        "removedAnnounce": "{name} entfernt",
+        "tooMany": "Sie können bis zu 3 Dateien anhängen.",
+        "tooLarge": "Der Anhang ist zu groß (max. 10 MB).",
+        "wrongType": "Nicht unterstützter Dateityp. Verwenden Sie PNG, JPG, GIF, WEBP, PDF oder TXT.",
+        "notAllowed": "Dieser Dateityp ist nicht erlaubt.",
+        "emptyFile": "Diese Datei ist leer.",
+        "failedGeneric": "Upload fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "rateLimited": "Zu viele Uploads — warten Sie einige Minuten und versuchen Sie es erneut.",
+        "unavailable": "Anhänge sind vorübergehend nicht verfügbar — senden Sie ohne Dateien oder versuchen Sie es später erneut.",
+        "waitingForUploads": "Warten auf Anhänge…",
+        "stillAttached": "Ihre Dateien sind weiterhin angehängt — senden Sie erneut, wenn Sie bereit sind."
+      }
     },
     "contactSuccess": {
       "title": "Ihre Anfrage wurde empfangen",
@@ -176,7 +206,10 @@
       "requestId": "Anfrage-ID",
       "emailNote": "Wir haben eine Bestätigung an Ihre E-Mail-Adresse gesendet. Halten Sie Ihre Anfrage-ID für die Referenz bereit.",
       "backHome": "Zurück zur Hilfe-Startseite",
-      "viewStatus": "Anfragestatus anzeigen"
+      "viewStatus": "Anfragestatus anzeigen",
+      "attachedTitle": "An diese Anfrage angehängt",
+      "scanClean": "Sauber",
+      "scanUnscanned": "Nicht gescannt"
     },
     "requestStatus": {
       "title": "Anfragestatus",
@@ -189,7 +222,10 @@
       "subject": "Betreff",
       "submitted": "Eingereicht",
       "message": "Nachricht",
-      "note": "Wir antworten per E-Mail. Sie können auf diese E-Mail antworten, um weitere Details hinzuzufügen."
+      "note": "Wir antworten per E-Mail. Sie können auf diese E-Mail antworten, um weitere Details hinzuzufügen.",
+      "attachmentsTitle": "Anhänge",
+      "scanClean": "Sauber",
+      "scanUnscanned": "Nicht gescannt"
     },
     "status": {
       "title": "Systemstatus",

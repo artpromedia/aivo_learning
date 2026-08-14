@@ -168,7 +168,37 @@
       "beforeText": "Many questions are answered in our guides — a quick search might get you there faster.",
       "searchHelp": "Search the help center",
       "privacyTitle": "Your privacy",
-      "privacyText": "We collect only what's needed to help you. We never ask for passwords, card numbers, or sensitive disability details."
+      "privacyText": "We collect only what's needed to help you. We never ask for passwords, card numbers, or sensitive disability details.",
+      "attachments": {
+        "label": "Attachments",
+        "optional": "(optional)",
+        "addFiles": "Add files — drag and drop, or browse",
+        "hint": "Up to 3 files, 10 MB each. PNG, JPG, GIF, WEBP, PDF, or TXT. Please redact any personal information.",
+        "listLabel": "Selected files",
+        "uploadingPct": "Uploading… {pct}%",
+        "attached": "Attached",
+        "unscanned": "Not scanned",
+        "unscannedTitle": "Malware scanning wasn't available; support will handle this file with care.",
+        "retry": "Retry",
+        "cancelAria": "Cancel upload — {name}",
+        "removeAria": "Remove {name}",
+        "retryAria": "Retry upload — {name}",
+        "progressAria": "Upload progress — {name}",
+        "attachedAnnounce": "{name} attached",
+        "failedAnnounce": "{name} failed to upload",
+        "canceledAnnounce": "{name} upload canceled",
+        "removedAnnounce": "{name} removed",
+        "tooMany": "You can attach up to 3 files.",
+        "tooLarge": "Attachment is too large (max 10 MB).",
+        "wrongType": "Unsupported file type. Use PNG, JPG, GIF, WEBP, PDF, or TXT.",
+        "notAllowed": "That file type isn't allowed.",
+        "emptyFile": "That file is empty.",
+        "failedGeneric": "Upload failed. Check your connection and retry.",
+        "rateLimited": "Too many uploads — wait a few minutes and retry.",
+        "unavailable": "Attachments are temporarily unavailable — submit without files or try again later.",
+        "waitingForUploads": "Waiting for attachments…",
+        "stillAttached": "Your files are still attached — resubmit when ready."
+      }
     },
     "contactSuccess": {
       "title": "Your request was received",
@@ -176,7 +206,10 @@
       "requestId": "Request ID",
       "emailNote": "We've sent a confirmation to your email. Keep your request ID handy for reference.",
       "backHome": "Back to Help Home",
-      "viewStatus": "View request status"
+      "viewStatus": "View request status",
+      "attachedTitle": "Attached to this request",
+      "scanClean": "Clean",
+      "scanUnscanned": "Not scanned"
     },
     "requestStatus": {
       "title": "Request status",
@@ -189,7 +222,10 @@
       "subject": "Subject",
       "submitted": "Submitted",
       "message": "Message",
-      "note": "We'll reply by email. You can reply to that email to add more details."
+      "note": "We'll reply by email. You can reply to that email to add more details.",
+      "attachmentsTitle": "Attachments",
+      "scanClean": "Clean",
+      "scanUnscanned": "Not scanned"
     },
     "status": {
       "title": "System Status",

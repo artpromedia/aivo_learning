@@ -168,7 +168,37 @@
       "beforeText": "Muitas perguntas são respondidas em nossos guias — uma pesquisa rápida pode te levar lá mais depressa.",
       "searchHelp": "Pesquisar na central de ajuda",
       "privacyTitle": "Sua privacidade",
-      "privacyText": "Coletamos apenas o necessário para ajudar você. Nunca pedimos senhas, números de cartão ou detalhes sensíveis sobre deficiência."
+      "privacyText": "Coletamos apenas o necessário para ajudar você. Nunca pedimos senhas, números de cartão ou detalhes sensíveis sobre deficiência.",
+      "attachments": {
+        "label": "Anexos",
+        "optional": "(opcional)",
+        "addFiles": "Adicionar arquivos — arraste e solte, ou procure",
+        "hint": "Até 3 arquivos de 10 MB cada. PNG, JPG, GIF, WEBP, PDF ou TXT. Oculte qualquer informação pessoal.",
+        "listLabel": "Arquivos selecionados",
+        "uploadingPct": "Enviando… {pct}%",
+        "attached": "Anexado",
+        "unscanned": "Não verificado",
+        "unscannedTitle": "A verificação de malware não estava disponível; o suporte tratará este arquivo com cuidado.",
+        "retry": "Tentar novamente",
+        "cancelAria": "Cancelar envio — {name}",
+        "removeAria": "Remover {name}",
+        "retryAria": "Tentar envio novamente — {name}",
+        "progressAria": "Progresso do envio — {name}",
+        "attachedAnnounce": "{name} anexado",
+        "failedAnnounce": "Falha ao enviar {name}",
+        "canceledAnnounce": "Envio de {name} cancelado",
+        "removedAnnounce": "{name} removido",
+        "tooMany": "Você pode anexar até 3 arquivos.",
+        "tooLarge": "O anexo é grande demais (máx. 10 MB).",
+        "wrongType": "Tipo de arquivo não suportado. Use PNG, JPG, GIF, WEBP, PDF ou TXT.",
+        "notAllowed": "Esse tipo de arquivo não é permitido.",
+        "emptyFile": "Esse arquivo está vazio.",
+        "failedGeneric": "Falha no envio. Verifique sua conexão e tente novamente.",
+        "rateLimited": "Envios demais — aguarde alguns minutos e tente novamente.",
+        "unavailable": "Os anexos estão temporariamente indisponíveis — envie sem arquivos ou tente mais tarde.",
+        "waitingForUploads": "Aguardando os anexos…",
+        "stillAttached": "Seus arquivos continuam anexados — reenvie quando estiver pronto."
+      }
     },
     "contactSuccess": {
       "title": "Sua solicitação foi recebida",
@@ -176,7 +206,10 @@
       "requestId": "ID da solicitação",
       "emailNote": "Enviamos uma confirmação para o seu e-mail. Mantenha o ID da sua solicitação à mão para referência.",
       "backHome": "Voltar ao Início da Ajuda",
-      "viewStatus": "Ver status da solicitação"
+      "viewStatus": "Ver status da solicitação",
+      "attachedTitle": "Anexado a esta solicitação",
+      "scanClean": "Limpo",
+      "scanUnscanned": "Não verificado"
     },
     "requestStatus": {
       "title": "Status da solicitação",
@@ -189,7 +222,10 @@
       "subject": "Assunto",
       "submitted": "Enviada",
       "message": "Mensagem",
-      "note": "Responderemos por e-mail. Você pode responder a esse e-mail para adicionar mais detalhes."
+      "note": "Responderemos por e-mail. Você pode responder a esse e-mail para adicionar mais detalhes.",
+      "attachmentsTitle": "Anexos",
+      "scanClean": "Limpo",
+      "scanUnscanned": "Não verificado"
     },
     "status": {
       "title": "Status do Sistema",
