@@ -393,3 +393,115 @@ describe("active + stop + history", () => {
     await app.close();
   });
 });
+
+// ── D-09 (F21): remote kill switch for stuck-active sessions ─────────────────
+
+describe("POST /impersonation/sessions/:id/end (remote kill switch)", () => {
+  async function startSession(app: any, deps: ImpersonationDeps) {
+    const token = await actorToken("PLATFORM_ADMIN", "admin-1");
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/impersonation/start",
+      headers: { authorization: `Bearer ${token}`, "x-step-up-token": "ok" },
+      payload: { subject_user_id: "learner-1", reason: "help with login", ttl_seconds: 600, guardian_consent: true },
+    });
+    assert.equal(res.statusCode, 201);
+    return res.json().session_id ?? res.json().sessionId ?? (deps.store as any).all()[0].id;
+  }
+
+  it("platform admin ends another operator's stuck session — audited with the original actor", async () => {
+    const app = Fastify();
+    const deps = makeDeps();
+    registerImpersonationRoutes(app, deps);
+    const sessionId = await startSession(app, deps);
+
+    const other = await actorToken("PLATFORM_ADMIN", "admin-2");
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/impersonation/sessions/${sessionId}/end`,
+      headers: { authorization: `Bearer ${other}`, "x-step-up-token": "ok", "content-type": "application/json" },
+      payload: { reason: "SUP-1234 — operator session stuck active" },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(res.json().ended, true);
+    // The session is durably ended in the store.
+    const stored = (deps.store as any).get(sessionId);
+    assert.ok(stored.endedAt, "endedAt set");
+    // Audited with the ORIGINAL actor recorded.
+    const evt = (deps as any)._audited.find((e: any) => e.action === "auth.impersonation.remote_end");
+    assert.ok(evt, "remote_end audited");
+    assert.equal(evt.actorId, "admin-2");
+    assert.equal(evt.details.originalActorId, "admin-1");
+
+    // Idempotent: ending again reports alreadyEnded, not an error.
+    const again = await app.inject({
+      method: "POST",
+      url: `/api/impersonation/sessions/${sessionId}/end`,
+      headers: { authorization: `Bearer ${other}`, "x-step-up-token": "ok", "content-type": "application/json" },
+      payload: { reason: "SUP-1234 follow-up" },
+    });
+    assert.equal(again.statusCode, 200);
+    assert.equal(again.json().alreadyEnded, true);
+    await app.close();
+  });
+
+  it("refuses non-platform roles, missing step-up, missing reason, and impersonation tokens", async () => {
+    const app = Fastify();
+    const deps = makeDeps();
+    registerImpersonationRoutes(app, deps);
+    const sessionId = await startSession(app, deps);
+    const admin = await actorToken("PLATFORM_ADMIN", "admin-2");
+
+    // Non-platform role → 403.
+    const district = await actorToken("DISTRICT_ADMIN", "d-1");
+    const r1 = await app.inject({
+      method: "POST",
+      url: `/api/impersonation/sessions/${sessionId}/end`,
+      headers: { authorization: `Bearer ${district}`, "x-step-up-token": "ok", "content-type": "application/json" },
+      payload: { reason: "not allowed anyway" },
+    });
+    assert.equal(r1.statusCode, 403);
+
+    // Missing step-up → 401 step_up_required.
+    const r2 = await app.inject({
+      method: "POST",
+      url: `/api/impersonation/sessions/${sessionId}/end`,
+      headers: { authorization: `Bearer ${admin}`, "content-type": "application/json" },
+      payload: { reason: "no step-up" },
+    });
+    assert.equal(r2.statusCode, 401);
+    assert.equal(r2.json().error, "step_up_required");
+
+    // Missing reason → 400.
+    const r3 = await app.inject({
+      method: "POST",
+      url: `/api/impersonation/sessions/${sessionId}/end`,
+      headers: { authorization: `Bearer ${admin}`, "x-step-up-token": "ok", "content-type": "application/json" },
+      payload: {},
+    });
+    assert.equal(r3.statusCode, 400);
+
+    // An impersonation token itself can never end sessions.
+    const impToken = await actorToken("PLATFORM_ADMIN", "learner-1", { imp: true, act: "admin-1", imp_sid: sessionId });
+    const r4 = await app.inject({
+      method: "POST",
+      url: `/api/impersonation/sessions/${sessionId}/end`,
+      headers: { authorization: `Bearer ${impToken}`, "x-step-up-token": "ok", "content-type": "application/json" },
+      payload: { reason: "sneaky" },
+    });
+    assert.equal(r4.statusCode, 403);
+
+    // Unknown session → 404.
+    const r5 = await app.inject({
+      method: "POST",
+      url: "/api/impersonation/sessions/imp_does-not-exist/end",
+      headers: { authorization: `Bearer ${admin}`, "x-step-up-token": "ok", "content-type": "application/json" },
+      payload: { reason: "ghost" },
+    });
+    assert.equal(r5.statusCode, 404);
+
+    // The real session is untouched by all the refusals.
+    assert.equal((deps.store as any).get(sessionId).endedAt, null);
+    await app.close();
+  });
+});
