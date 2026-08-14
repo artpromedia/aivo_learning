@@ -193,6 +193,31 @@ helm_preflight() { # release k8sDeployment
       fi
     done
   fi
+
+  # (4) "spec.selector ... field is immutable" — a legacy Deployment's selector
+  # can never be patched to the chart's canonical selectorLabels (the old
+  # kustomize flow set only app.kubernetes.io/name; the chart adds
+  # app.kubernetes.io/instance, and Kubernetes forbids selector changes even
+  # as additions). Upgrading over such an adopted object fails, and the
+  # post-failure rollback re-fails identically, wedging the release. The ONLY
+  # way Kubernetes allows a selector change is delete + recreate, so do that
+  # deliberately here: the legacy objects this targets are scaled to zero
+  # (nothing to interrupt), and even for a live one a logged recreate beats a
+  # permanently undeployable service — the very next upgrade recreates the
+  # Deployment and the fail-closed rollout gate still decides the outcome.
+  if kubectl -n "${NAMESPACE}" get deployment "${k8s}" >/dev/null 2>&1; then
+    local live_sel want_sel
+    live_sel="$(kubectl -n "${NAMESPACE}" get deployment "${k8s}" -o json 2>/dev/null \
+                | jq -cS '.spec.selector.matchLabels // {}' 2>/dev/null || echo '{}')"
+    want_sel="$(jq -cnS --arg n "${release}" \
+                '{"app.kubernetes.io/instance":$n,"app.kubernetes.io/name":$n}')"
+    if [ "${live_sel}" != "${want_sel}" ]; then
+      echo "    preflight: deployment/${k8s} live selector ${live_sel} != chart selector ${want_sel} (immutable field) — deleting so the upgrade recreates it"
+      if ! kubectl -n "${NAMESPACE}" delete deployment "${k8s}" --wait=true --timeout=60s; then
+        echo "    preflight: WARN could not delete deployment/${k8s}; the upgrade will fail on the immutable selector"
+      fi
+    fi
+  fi
 }
 
 deploy_helm() { # name digest
