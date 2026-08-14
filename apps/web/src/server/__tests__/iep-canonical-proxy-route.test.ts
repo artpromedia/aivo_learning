@@ -116,3 +116,46 @@ describe("GET /api/iep-canonical/* — 410-aware passthrough once cut over", () 
     expect(capturedAuth).toBe("Bearer test-access-token");
   });
 });
+
+describe("GET /api/iep-canonical/* — bare `learner` role, route-scoped exception", () => {
+  it("a learner (no role-default iep:read) is admitted for GET — their own self-service read", async () => {
+    currentCookie = await (await import("../../lib/auth/cookie-crypto")).sealSession({
+      userId: "kid-1", role: "learner", tenantId: T, accessToken: "test-access-token",
+    });
+    const { __setIepCutoverLoaderForTests } = await import("../services/iep/cutover");
+    __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: true }));
+    process.env.IEP_SVC_URL = "http://iep-svc.internal";
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } })));
+
+    const { GET } = await import("../../app/api/iep-canonical/[...path]/route");
+    const res = await GET(req("/family/kid-1/overview"), { params: Promise.resolve({ path: ["family", "kid-1", "overview"] }) });
+    expect(res.status).toBe(200);
+
+    // Restore for subsequent tests.
+    currentCookie = await (await import("../../lib/auth/cookie-crypto")).sealSession({
+      userId: "u-teacher", role: "teacher", tenantId: T, accessToken: "test-access-token",
+    });
+  });
+
+  it("the SAME bare learner is STILL denied a write — the exception is GET-only", async () => {
+    currentCookie = await (await import("../../lib/auth/cookie-crypto")).sealSession({
+      userId: "kid-1", role: "learner", tenantId: T, accessToken: "test-access-token",
+    });
+    const { __setIepCutoverLoaderForTests } = await import("../services/iep/cutover");
+    __setIepCutoverLoaderForTests(async () => ({ iepCanonicalCutover: true }));
+    process.env.IEP_SVC_URL = "http://iep-svc.internal";
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const { POST } = await import("../../app/api/iep-canonical/[...path]/route");
+    const res = await POST(req("/observations/o1/assign-goal", { method: "POST", body: "{}" }), {
+      params: Promise.resolve({ path: ["observations", "o1", "assign-goal"] }),
+    });
+    expect(res.status).toBe(403);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    currentCookie = await (await import("../../lib/auth/cookie-crypto")).sealSession({
+      userId: "u-teacher", role: "teacher", tenantId: T, accessToken: "test-access-token",
+    });
+  });
+});

@@ -83,6 +83,15 @@ const ROLE_PERMS: Record<Role, Permission[]> = {
   // (learners and care-team roles stay denied — billing-svc enforces the
   // same split server-side via ensureBillingAccess).
   parent: [P.IepRead, P.ProgressRead, P.BrainRead, P.BrainWrite, P.LearnParticipate, P.AuditWrite, P.BillingManage],
+  // Deliberately NOT `iep:read` — the eligible-student self-service read
+  // (`/family/:learnerId/transition`, StudentTransition.tsx) is admitted by
+  // a narrow, route-scoped override in the canonical proxy itself
+  // (`authorizeIepCanonicalRead`, `server/core/http.ts`), never by widening
+  // this role default. `iep:read` is checked by SEVERAL legacy `/api/iep/*`
+  // routes that do no further self-scoping of their own (e.g.
+  // `app/api/iep/[learnerId]/route.ts`) — granting it here would let a
+  // learner read an ARBITRARY learnerId's legacy record, not just their own
+  // (see `server/__tests__/route.test.ts`'s "learner has no iep:read" case).
   learner: [P.LearnParticipate],
   platform_admin: ALL,
   district_admin: ALL,

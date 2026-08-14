@@ -164,6 +164,46 @@ export async function authorizeDistrictOversight(
 }
 
 /**
+ * Like `authorize`, but for GET requests ALSO admits a bare `learner` role
+ * that holds none of `iep:read`'s role default — used ONLY by the canonical
+ * IEP proxy (`app/api/iep-canonical/[...path]/route.ts`) so an eligible
+ * student can reach `/api/iep-canonical/*` for their OWN self-service reads
+ * (`/family/:learnerId/transition`, `StudentTransition.tsx`).
+ *
+ * This is deliberately a ROUTE-SCOPED override, not a `ROLE_PERMS.learner`
+ * grant: `iep:read` also gates several legacy `/api/iep/*` routes that do NO
+ * further self-scoping of their own (e.g. `app/api/iep/[learnerId]/route.ts`
+ * reads whatever `:learnerId` the URL carries) — granting the permission
+ * globally would let a learner read an ARBITRARY learner's legacy record,
+ * not just their own. Scoping the override to this one proxy, GET-only,
+ * keeps that legacy contract intact while iep-svc re-enforces the REAL,
+ * fine-grained authority on every canonical read (`requireGuardianOnLearner`'s
+ * "self" branch grants a view path; `requireStaffOnLearner`-gated routes
+ * still deny a bare self/guardian relationship no matter what this admits) —
+ * this never widens what iep-svc allows, only what may attempt to reach it.
+ * A learner is NEVER admitted for a write (POST/PUT/PATCH/DELETE).
+ */
+export async function authorizeIepCanonicalRead(
+  perm: Permission,
+  method: string,
+): Promise<{ actor: Actor } | NextResponse> {
+  const actor = await getActor();
+  if (!actor) return fail("UNAUTHENTICATED", "Sign in required", 401);
+  const admitted = can(actor, perm) || (actor.role === "learner" && method === "GET");
+  if (!admitted) return fail("FORBIDDEN", `Missing permission: ${perm}`, 403);
+  const rl = await checkRateLimitPolicy([
+    { scope: "user", id: actor.id, bucket: perm, limit: DEFAULT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+    { scope: "tenant", id: actor.tenantId, bucket: perm, limit: DEFAULT_TENANT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+  ]);
+  if (!rl.ok) {
+    const res = fail("RATE_LIMITED", "Too many requests — slow down", 429);
+    res.headers.set("retry-after", String(rl.retryAfterSeconds));
+    return res;
+  }
+  return { actor };
+}
+
+/**
  * Wrap a handler with observability + error capture: generates a correlation id, times the call,
  * records request metrics, tags the response with `x-correlation-id`, and turns a thrown error into
  * a 500 Result (never an unhandled rejection).

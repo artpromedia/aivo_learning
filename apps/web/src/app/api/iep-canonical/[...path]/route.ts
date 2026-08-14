@@ -10,14 +10,19 @@
  * on every route here, never a silent 200 with iep-svc data an unmigrated
  * tenant has no business seeing.
  *
- * Auth: `authorize()` gates on this app's coarse `iep:read`/`iep:write`
- * permission (same convention as every `app/api/iep/*` legacy route —
- * `iep:write` for mutating verbs, matching e.g. signature/route.ts and
- * proposal/[proposalId]/agree/route.ts, both of which parents reach today
- * via session-supplied grant-aware permissions, not the static role
- * default). iep-svc then RE-enforces fine-grained relationship authority
- * itself (`requireStaffOnLearner` / `requireGuardianOnLearner`) — this BFF
- * never widens what a caller may do, it only forwards who they are.
+ * Auth: `authorizeIepCanonicalRead()` gates on this app's coarse
+ * `iep:read`/`iep:write` permission (same convention as every
+ * `app/api/iep/*` legacy route — `iep:write` for mutating verbs, matching
+ * e.g. signature/route.ts and proposal/[proposalId]/agree/route.ts, both of
+ * which parents reach today via session-supplied grant-aware permissions,
+ * not the static role default), PLUS one route-scoped exception: a bare
+ * `learner` role is admitted for GET only, so an eligible student can reach
+ * their own self-service reads (`StudentTransition.tsx`) — see that
+ * function's doc comment (`server/core/http.ts`) for why this is scoped to
+ * this proxy alone rather than a global `ROLE_PERMS.learner` grant. iep-svc
+ * then RE-enforces fine-grained relationship authority itself
+ * (`requireStaffOnLearner` / `requireGuardianOnLearner`) — this BFF never
+ * widens what a caller may do, it only forwards who they are.
  *
  * Identity forwarding mirrors the generic BFF proxy exactly: the session's
  * real identity-svc access token when present, else a freshly minted
@@ -33,7 +38,7 @@
  * that status and renders the honest retirement message.
  */
 import { NextResponse } from "next/server";
-import { authorize, guard } from "@/server/core/http";
+import { authorizeIepCanonicalRead, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { appendAudit } from "@/server/core/audit";
 import { getSession } from "@/lib/auth/session";
@@ -64,7 +69,9 @@ async function handle(req: Request, path: string[]): Promise<NextResponse> {
   return guard(async () => {
     const method = req.method.toUpperCase();
     const perm = WRITE_METHODS.has(method) ? "iep:write" : "iep:read";
-    const auth = await authorize(perm);
+    // GET-only override admits a bare `learner` role for their own
+    // self-service reads — see `authorizeIepCanonicalRead`'s doc comment.
+    const auth = await authorizeIepCanonicalRead(perm, method);
     if (auth instanceof NextResponse) return auth;
 
     const enabled = await isIepCanonicalEnabledForTenant(auth.actor.tenantId);

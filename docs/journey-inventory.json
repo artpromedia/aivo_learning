@@ -2,18 +2,18 @@
   "schemaVersion": 1,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 216,
+    "routes": 221,
     "personas": {
       "any_authenticated": 1,
       "caregiver": 15,
-      "district_admin": 32,
+      "district_admin": 34,
       "internal": 1,
       "learner": 15,
       "org_admin": 5,
-      "parent": 48,
+      "parent": 49,
       "public": 44,
       "school_admin": 13,
-      "staff": 15,
+      "staff": 17,
       "teacher": 16,
       "therapist": 11
     },
@@ -271,6 +271,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/district/compliance-packs",
+      "file": "apps/web/src/app/admin/district/compliance-packs/page.tsx",
+      "persona": "district_admin",
+      "controls": []
     },
     {
       "route": "/admin/district/curriculum",
@@ -599,6 +605,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/district/migration",
+      "file": "apps/web/src/app/admin/district/migration/page.tsx",
+      "persona": "district_admin",
+      "controls": []
     },
     {
       "route": "/admin/district/overview",
@@ -2102,6 +2114,12 @@
       "controls": []
     },
     {
+      "route": "/family/[learnerId]/transition",
+      "file": "apps/web/src/app/family/[learnerId]/transition/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/features",
       "file": "apps/web/src/app/(marketing)/features/page.tsx",
       "persona": "public",
@@ -2783,6 +2801,12 @@
           "auditWired": false
         }
       ]
+    },
+    {
+      "route": "/learners/[learnerId]/iep/evidence",
+      "file": "apps/web/src/app/(staff)/learners/[learnerId]/iep/evidence/page.tsx",
+      "persona": "staff",
+      "controls": []
     },
     {
       "route": "/learners/[learnerId]/iep/goals/[goalId]",
@@ -4789,6 +4813,12 @@
     {
       "route": "/profile-review/[learnerId]",
       "file": "apps/web/src/app/profile-review/[learnerId]/page.tsx",
+      "persona": "staff",
+      "controls": []
+    },
+    {
+      "route": "/providers/me/services",
+      "file": "apps/web/src/app/(staff)/providers/me/services/page.tsx",
       "persona": "staff",
       "controls": []
     },

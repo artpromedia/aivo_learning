@@ -30,6 +30,7 @@ import type {
   AgentAudience,
   AgentMode,
   AgentTurnResponse,
+  CompliancePackState,
   ConsentKind,
   ConsentState,
   DeliveryState,
@@ -40,9 +41,12 @@ import type {
   IepVersionState,
   MeasurementDirection,
   MetricType,
+  MigrationConflictKind,
+  MigrationRunState,
   ObservationChannel,
   RecommendationDecisionOutcome,
   RecommendationMateriality,
+  ServiceSessionOutcome,
 } from "@aivo/iep-contracts";
 
 const PROXY = "/api/iep-canonical";
@@ -245,10 +249,35 @@ export interface CanonicalServicePrescriptionWire {
   goalIds?: string[];
 }
 
+/**
+ * `sped_transition_plans` row (see `services/iep-svc/src/lib/version-content.ts`
+ * `assembleVersionContent` — one of the typed child tables bound to a
+ * version). Wave 1 ships no dedicated write route for this table (only
+ * `getIepVersion`'s assembled `content.transitionPlans[0]` reads it), so
+ * this client is READ-ONLY: `learnerVoiceText` is quoted verbatim wherever
+ * it is rendered, never paraphrased or edited from any screen in this app.
+ */
+export interface TransitionPlanWire {
+  id: string;
+  versionId: string;
+  learnerId: string;
+  transitionAssessments: EvidenceRef[];
+  postsecondaryGoals: { area: string; goal: string }[];
+  transitionServices: { service: string; provider?: string; timeline?: string }[];
+  coursesOfStudy: unknown[];
+  learnerVoiceText: string | null;
+  learnerVoiceRecordedAt: string | null;
+  agencyInvitations: { agency: string; consentObtained: boolean; invitedAt?: string }[];
+  ageOfMajorityRequiredBy: string | null;
+  ageOfMajorityProvidedAt: string | null;
+  ageOfMajorityNoticeId: string | null;
+}
+
 export interface CanonicalVersionDetailWire extends CanonicalVersionSummaryWire {
   content: {
     goals: CanonicalGoalWire[];
     servicePrescriptions: CanonicalServicePrescriptionWire[];
+    transitionPlans: TransitionPlanWire[];
     [key: string]: unknown;
   };
 }
@@ -1083,6 +1112,9 @@ export interface FamilyOverviewNoticeWire {
 }
 
 export interface CanonicalFamilyOverview {
+  learnerId: string;
+  /** Resolved from `learners.name`, tenant-scoped to the same authz boundary as the row — `null` renders honestly, never a placeholder name. */
+  learnerName: string | null;
   version: FamilyOverviewVersionWire | null;
   goals: FamilyOverviewGoalWire[];
   consentsPending: FamilyOverviewConsentWire[];
@@ -1286,4 +1318,285 @@ export interface EvidenceReadinessWire {
 
 export function getEvidenceReadiness(learnerId: string): Promise<Result<EvidenceReadinessWire>> {
   return callCanonical(`/learners/${encodeURIComponent(learnerId)}/evidence-readiness`);
+}
+
+/* ----------------------------- Provider workspace --------------------------- */
+
+/** `sped_service_prescriptions` row — one prescribed service line a provider is assigned to. */
+export interface ServicePrescriptionWire {
+  id: string;
+  tenantId: string;
+  learnerId: string;
+  planId: string;
+  versionId: string;
+  serviceType: string;
+  category: "special_education" | "related_service" | "supplementary" | string;
+  providerRole: string;
+  providerId: string | null;
+  frequencyCount: number;
+  frequencyPeriod: "daily" | "weekly" | "biweekly" | "monthly" | string;
+  sessionMinutes: number;
+  location: string;
+  groupSize: "individual" | "small_group" | "class" | string;
+  startDate: string;
+  endDate: string;
+  goalIds: string[];
+}
+
+/** `sped_service_deliveries` row — one logged (or missed) session. */
+export interface ServiceDeliveryWire {
+  id: string;
+  tenantId: string;
+  learnerId: string;
+  planId: string;
+  versionId: string;
+  servicePrescriptionId: string;
+  providerId: string;
+  supervisorId: string | null;
+  scheduledFor: string;
+  outcome: ServiceSessionOutcome;
+  deliveredMinutes: number;
+  learnerAttended: boolean;
+  providerAttended: boolean;
+  cancellationReason: string | null;
+  makeupRequired: boolean;
+  makeupOfDeliveryId: string | null;
+  note: string | null;
+  goalIds: string[];
+  sourceEventId: string;
+  createdAt: string;
+}
+
+/**
+ * `GET /api/iep/providers/me/services` (`read-models.ts`) — the provider's
+ * OWN prescriptions (every learner they're assigned to, tenant-wide, not
+ * just one week), this week's sessions (`week` defaults to now), and the
+ * make-up ledger (every delivery still owed a make-up session). No fee
+ * schedule field exists anywhere on this wire shape — Provider Workspace
+ * never renders a billing amount because none is ever sent.
+ */
+export interface ProviderServicesWire {
+  prescriptions: ServicePrescriptionWire[];
+  sessions: ServiceDeliveryWire[];
+  makeupLedger: ServiceDeliveryWire[];
+}
+
+export function getProviderServices(opts?: { week?: string }): Promise<Result<ProviderServicesWire>> {
+  const qs = opts?.week ? `?week=${encodeURIComponent(opts.week)}` : "";
+  return callCanonical(`/providers/me/services${qs}`);
+}
+
+/**
+ * `GET /api/iep/learners/:learnerId/service-deliveries` — staff full ledger;
+ * a provider viewing a learner they're assigned to sees their own sessions
+ * (`service-deliveries.ts`'s `requireStaffOnLearner`, which the provider's
+ * `service_provider` relationship on their own prescription satisfies).
+ */
+export function listLearnerServiceDeliveries(
+  learnerId: string,
+  opts?: { servicePrescriptionId?: string },
+): Promise<Result<ServiceDeliveryWire[]>> {
+  const qs = opts?.servicePrescriptionId ? `?servicePrescriptionId=${encodeURIComponent(opts.servicePrescriptionId)}` : "";
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/service-deliveries${qs}`);
+}
+
+export interface LogServiceDeliveryInput {
+  servicePrescriptionId: string;
+  scheduledFor: string;
+  outcome: ServiceSessionOutcome;
+  deliveredMinutes?: number;
+  learnerAttended: boolean;
+  providerAttended: boolean;
+  cancellationReason?: string;
+  /**
+   * Advisory only — a `missed_provider_cancelled` outcome ALWAYS forces a
+   * make-up obligation server-side (`service-deliveries.ts`) regardless of
+   * what this carries; never read this field back as the source of truth.
+   */
+  makeupRequired?: boolean;
+  makeupOfDeliveryId?: string;
+  note?: string;
+  goalIds?: string[];
+  /** Client-generated idempotency key — required by the wire contract. */
+  sourceEventId: string;
+}
+
+/** `POST /api/iep/service-deliveries` — logs one session; idempotent on `sourceEventId`. */
+export function logServiceDelivery(input: LogServiceDeliveryInput): Promise<Result<ServiceDeliveryWire>> {
+  return callCanonical(`/service-deliveries`, { method: "POST", body: input });
+}
+
+/* ------------------------------- Migration ----------------------------------- */
+
+export interface MigrationConflictWire {
+  id: string;
+  runId: string;
+  kind: MigrationConflictKind | string;
+  sourceTable: string | null;
+  sourceId: string | null;
+  description: string;
+  detail: Record<string, unknown>;
+  state: "open" | "resolved";
+  resolution: string | null;
+  resolvedReason: string | null;
+  resolvedBy: string | null;
+  resolvedAt: string | null;
+  createdAt: string;
+}
+
+export interface MigrationTalliesWire {
+  inventoried: number;
+  mapped: number;
+  imported: number;
+  rejected: number;
+  conflicts: number;
+  reconciled: number;
+}
+
+export interface MigrationRunWire {
+  id: string;
+  tenantId: string;
+  districtId: string | null;
+  sourceSystem: string;
+  state: MigrationRunState | string;
+  dryRun: boolean;
+  sourceFiles: { name?: string; digest?: string; [key: string]: unknown }[];
+  tallies: MigrationTalliesWire;
+  appliedAt: string | null;
+  signedBy: string | null;
+  signedAt: string | null;
+  rollbackRef: string | null;
+  rolledBackAt: string | null;
+  rolledBackReason: string | null;
+  createdAt: string;
+}
+
+export interface MigrationRunDetailWire extends MigrationRunWire {
+  conflicts: MigrationConflictWire[];
+}
+
+export function listMigrationRuns(): Promise<Result<MigrationRunWire[]>> {
+  return callCanonical(`/migration/runs`);
+}
+
+export function getMigrationRun(runId: string): Promise<Result<MigrationRunDetailWire>> {
+  return callCanonical(`/migration/runs/${encodeURIComponent(runId)}`);
+}
+
+/**
+ * Records a chosen resolution + the reason a human gave — never a silent
+ * auto-pick (`migration.ts` `resolveIepMigrationConflict`).
+ */
+export function resolveMigrationConflict(
+  runId: string,
+  conflictId: string,
+  resolution: string,
+  reason: string,
+): Promise<Result<MigrationConflictWire>> {
+  return callCanonical(`/migration/runs/${encodeURIComponent(runId)}/conflicts/${encodeURIComponent(conflictId)}/resolve`, {
+    method: "POST",
+    body: { resolution, reason },
+  });
+}
+
+export interface MigrationIdMapping {
+  sourceTable: string;
+  sourceId: string;
+  canonicalTable: string;
+  canonicalId: string;
+  sourceDigest?: string;
+}
+
+/**
+ * Apply gate: iep-svc 409s unless zero open conflicts, a dry run has
+ * passed, AND the caller is an authenticated human district admin — a
+ * service account or AI actor is rejected outright
+ * (`domain/migration.ts` `isDistrictAdminActor`). `signedByName` is the
+ * typed human signature this action records on the receipt.
+ */
+export function applyMigrationRun(
+  runId: string,
+  signedByName: string,
+  idMappings?: MigrationIdMapping[],
+): Promise<Result<{ run: MigrationRunWire; receipt: Record<string, unknown> }>> {
+  return callCanonical(`/migration/runs/${encodeURIComponent(runId)}/apply`, {
+    method: "POST",
+    body: { signedByName, ...(idMappings ? { idMappings } : {}) },
+  });
+}
+
+export function rollbackMigrationRun(
+  runId: string,
+  reason: string,
+): Promise<Result<{ run: MigrationRunWire; receipt: Record<string, unknown> }>> {
+  return callCanonical(`/migration/runs/${encodeURIComponent(runId)}/rollback`, { method: "POST", body: { reason } });
+}
+
+/* --------------------------- Compliance packs -------------------------------- */
+
+export interface CompliancePackWire {
+  id: string;
+  tenantId: string;
+  jurisdiction: string;
+  layer: "federal_baseline" | "state_required" | "district_policy" | "recommended_practice" | string;
+  name: string;
+  version: string;
+  state: CompliancePackState | string;
+  sourceAuthority: string;
+  effectiveStart: string | null;
+  effectiveEnd: string | null;
+  timelineRules: unknown[];
+  requiredSections: unknown[];
+  transitionAgeDefault: number | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  legalReview: {
+    approverName: string;
+    approverRole: string;
+    approvedAt: string;
+    sourceDocuments: string[];
+    effectiveStart: string;
+    effectiveEnd?: string;
+    limitations: string;
+  } | null;
+  createdAt: string;
+}
+
+export function listCompliancePacks(opts?: {
+  jurisdiction?: string;
+  layer?: string;
+  state?: string;
+}): Promise<Result<CompliancePackWire[]>> {
+  const params = new URLSearchParams();
+  if (opts?.jurisdiction) params.set("jurisdiction", opts.jurisdiction);
+  if (opts?.layer) params.set("layer", opts.layer);
+  if (opts?.state) params.set("state", opts.state);
+  const qs = params.toString();
+  return callCanonical(`/compliance-packs${qs ? `?${qs}` : ""}`);
+}
+
+export function getCompliancePack(id: string): Promise<Result<CompliancePackWire>> {
+  return callCanonical(`/compliance-packs/${encodeURIComponent(id)}`);
+}
+
+export interface ApproveCompliancePackInput {
+  approverName: string;
+  approverRole: string;
+  sourceDocuments: string[];
+  effectivePeriod: { start: string; end?: string };
+  limitations: string;
+}
+
+/**
+ * Legal-review gate: draft -> legal_review -> approved. iep-svc requires an
+ * authenticated human holding DISTRICT_ADMIN + `compliance:manage` — a
+ * service token or AI actor is rejected server-side
+ * (`compliance-packs.ts` `requireComplianceAuthority`). `approverName` is
+ * TYPED by the human in this form, never pre-filled from the session.
+ */
+export function approveCompliancePack(
+  id: string,
+  input: ApproveCompliancePackInput,
+): Promise<Result<CompliancePackWire>> {
+  return callCanonical(`/compliance-packs/${encodeURIComponent(id)}/approve`, { method: "POST", body: input });
 }
