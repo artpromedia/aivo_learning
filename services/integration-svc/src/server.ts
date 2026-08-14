@@ -14,6 +14,7 @@ import { registerClassroomSyncRoutes } from "./routes/classroom-sync.js";
 import { registerInternalInstructionalFocusRoutes } from "./routes/internal-instructional-focus.js";
 import { registerHealthRoutes as registerConnectorHealthRoutes } from "./routes/connectors-health.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
+import { registerEdFiSedmRoutes } from "./routes/edfi-sedm.js";
 import { installAuditing } from "@aivo/audit-client";
 
 export interface BuildAppOptions {
@@ -125,6 +126,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerInternalInstructionalFocusRoutes(app, db ?? null);
   registerInternalReportsRoutes(app, db ?? null);
   registerConnectorHealthRoutes(app);
+  // Ed-Fi SEDM 6.1 early-access EXPORT adapter (docs/iep-platform/
+  // INTEROPERABILITY_PLAN.md). Self-authenticating per route; flag-gated on
+  // edfiSedm61 (default OFF) via requireFeature, same envelope as every
+  // other gated surface in this service.
+  registerEdFiSedmRoutes(app, db ?? null);
 
   // Sprint 5 governance subscribers (DSAR erase/export at /__governance/*).
   registerGovernanceRoutes(app, db ?? undefined);

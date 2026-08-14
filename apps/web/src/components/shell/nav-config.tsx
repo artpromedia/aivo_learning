@@ -129,6 +129,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.activity", href: "/admin/district/activity", icon: ClipboardList, roles: ["district_admin"] },
     { key: "admin.nav.analytics", href: "/admin/district/analytics", icon: TrendingUp, roles: ["district_admin"] },
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
+    { key: "admin.nav.compliancePacks", href: "/admin/district/compliance-packs", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.transitionCompliance", href: "/admin/compliance/transition", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.trust", href: "/admin/safety", icon: ShieldCheck, roles: ["district_admin"] },
     // TENANT-scoped device fleet console (AIVO Pad policy, Lesson Lock,
@@ -156,6 +157,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     // mapping, sync policy + health. Lives in the phone "More" sheet — the
     // four district phone tabs are named by doc 11 and stay unchanged.
     { key: "admin.nav.integrations", href: "/admin/district/integrations", icon: RefreshCcw, roles: ["district_admin"] },
+    { key: "admin.nav.migrationCenter", href: "/admin/district/migration", icon: Upload, roles: ["district_admin"] },
     { key: "admin.nav.districtSettings", href: "/admin/district/settings", icon: Settings, roles: ["district_admin"] },
     // School-admin console (scoped to the caller's school by the backend).
     // Items shared by school_admin + sped_lead surface the SPED workspace too;
@@ -242,6 +244,7 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/district/curriculum",
         "/admin/district/baseline-policies",
         "/admin/district/iep",
+        "/admin/district/compliance-packs",
         "/admin/district/interventions",
         "/admin/district/analytics",
       ],
@@ -254,6 +257,7 @@ const ADMIN_GROUP_DEFS: Readonly<
         "/admin/district/usage",
         "/admin/district/devices",
         "/admin/district/integrations",
+        "/admin/district/migration",
         "/admin/district/exports",
       ],
     },

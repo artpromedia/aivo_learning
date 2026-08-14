@@ -27,6 +27,7 @@ import { createVersion, projectVersionToLiveTables, type IepVersionContent } fro
 import { configureTeamForProfile } from "./approvals";
 import { createTask, queueNotifications } from "./notify";
 import { recordGenerationOutcome, bumpIepMetric } from "./metrics";
+import { assertLegacyIepWritesAllowed } from "./cutover";
 
 const CONSUMER_ID = "iep-generation-orchestrator";
 export const GENERATION_MAX_ATTEMPTS = 3;
@@ -462,6 +463,11 @@ export async function retryFailedGenerations(db: Db, limit = 10): Promise<number
 
 /** Manual retry (staff action from the failure card). Resets the attempt budget when exhausted. */
 export async function retryGeneration(db: Db, tenantId: string, generationId: string, actorId: string): Promise<RunGenerationResult> {
+  // Guarded here, NOT inside runGeneration/retryFailedGenerations: those also
+  // run from the background retry sweep, which has no HTTP response to 410 —
+  // this is the one manual, request-triggered entry point (the generation
+  // POST route).
+  await assertLegacyIepWritesAllowed(tenantId, "POST /api/iep/plans/:planId/versions");
   const [generation] = await db
     .select()
     .from(s.iepGenerations)

@@ -64,7 +64,19 @@ export default defineConfig({
   },
   projects: [
     // Non-browser project: specs use the APIRequestContext only.
-    { name: "api", testIgnore: [/tests[\\/]ui[\\/]/, /tests[\\/]staging[\\/]/, /tests[\\/]plane[\\/]/] },
+    {
+      name: "api",
+      // iep-canonical has its OWN harness (playwright.iep-canonical.config.ts
+      // boots a scratch Postgres + iep-svc process via e2e/iep-canonical/);
+      // under this config those fixtures never run, so the spec must not be
+      // collected here — it runs via `pnpm e2e:iep-canonical`.
+      testIgnore: [
+        /tests[\\/]ui[\\/]/,
+        /tests[\\/]staging[\\/]/,
+        /tests[\\/]plane[\\/]/,
+        /iep-canonical\.e2e\.spec\.ts/,
+      ],
+    },
     // Real-browser UI-login journeys (WS6). Kept in their own directory so the
     // api project never needs browser binaries.
     {

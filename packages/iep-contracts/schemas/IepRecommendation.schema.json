@@ -1,0 +1,296 @@
+{
+  "$id": "https://contracts.aivolearning.com/iep/1.0.0/IepRecommendation.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/IepRecommendation",
+  "definitions": {
+    "IepRecommendation": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "human_entry",
+            "migration",
+            "applied_recommendation",
+            "integration_sync",
+            "system"
+          ]
+        },
+        "updatedAt": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdAt"
+        },
+        "updatedBy": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "supersedesId": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "supersededById": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "correctionOfId": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "correctionReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "dataClassification": {
+          "type": "string",
+          "enum": [
+            "iep_legal_record",
+            "evaluation_material",
+            "family_communication",
+            "clinical_note",
+            "operational_aggregate"
+          ]
+        },
+        "retentionClass": {
+          "type": "string",
+          "enum": [
+            "legal_record_retention",
+            "evidence_retention",
+            "communication_retention",
+            "operational_retention"
+          ]
+        },
+        "tenantId": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "districtId": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "schoolId": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "learnerId": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "planId": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "baseVersionId": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "baseVersionHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "iep_agent",
+            "brain_engine",
+            "team_member",
+            "parent_request"
+          ]
+        },
+        "originAgentTurnId": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "RC-EVIDENCE-TREND",
+              "RC-EVIDENCE-GAP",
+              "RC-EVIDENCE-CONFLICT",
+              "RC-EVIDENCE-STALE",
+              "RC-TRAJECTORY-BELOW",
+              "RC-TRAJECTORY-ABOVE",
+              "RC-SERVICE-FIDELITY-GAP",
+              "RC-MEASUREMENT-INVALID",
+              "RC-TIMELINE-DUE",
+              "RC-TIMELINE-OVERDUE",
+              "RC-POLICY-REQUIRED-SECTION",
+              "RC-POLICY-REQUIRED-ROLE",
+              "RC-PARENT-INPUT",
+              "RC-LEARNER-VOICE",
+              "RC-ACCESS-BARRIER",
+              "RC-GENERALIZATION-GAP",
+              "RC-MAINTENANCE-CHECK",
+              "RC-BASE-VERSION-STALE",
+              "RC-INSUFFICIENT-OBSERVATIONS",
+              "RC-HUMAN-DECISION-REQUIRED"
+            ]
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "evidenceId": {
+                "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "evidence_snapshot_item",
+                  "goal_observation",
+                  "assessment",
+                  "progress_report",
+                  "service_delivery",
+                  "meeting_record",
+                  "parent_input",
+                  "learner_input",
+                  "team_observation",
+                  "source_document_extract",
+                  "brain_profile_revision",
+                  "curriculum_objective"
+                ]
+              },
+              "anchor": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "evidenceId",
+              "kind"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sufficiency": {
+          "type": "string"
+        },
+        "materiality": {
+          "type": "string",
+          "enum": [
+            "material",
+            "minor"
+          ]
+        },
+        "patches": {
+          "type": "array",
+          "items": {}
+        },
+        "requiredChain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string",
+                "minLength": 1
+              },
+              "satisfied": {
+                "type": "boolean"
+              },
+              "satisfiedBy": {
+                "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+              },
+              "at": {
+                "$ref": "#/definitions/IepRecommendation/properties/createdAt"
+              }
+            },
+            "required": [
+              "step",
+              "satisfied"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expiresAt": {
+          "$ref": "#/definitions/IepRecommendation/properties/createdAt"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "open",
+            "in_review",
+            "decided",
+            "applied",
+            "expired",
+            "withdrawn"
+          ]
+        },
+        "idempotencyKey": {
+          "$ref": "#/definitions/IepRecommendation/properties/requiredChain/items/properties/step"
+        },
+        "migration": {
+          "type": "object",
+          "properties": {
+            "sourceSystem": {
+              "$ref": "#/definitions/IepRecommendation/properties/requiredChain/items/properties/step"
+            },
+            "sourceTable": {
+              "$ref": "#/definitions/IepRecommendation/properties/requiredChain/items/properties/step"
+            },
+            "sourceId": {
+              "$ref": "#/definitions/IepRecommendation/properties/requiredChain/items/properties/step"
+            },
+            "migrationRunId": {
+              "$ref": "#/definitions/IepRecommendation/properties/createdBy"
+            },
+            "sourceDigest": {
+              "$ref": "#/definitions/IepRecommendation/properties/baseVersionHash"
+            }
+          },
+          "required": [
+            "sourceSystem",
+            "sourceTable",
+            "sourceId",
+            "migrationRunId",
+            "sourceDigest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "createdAt",
+        "createdBy",
+        "source",
+        "id",
+        "dataClassification",
+        "retentionClass",
+        "tenantId",
+        "districtId",
+        "schoolId",
+        "learnerId",
+        "planId",
+        "baseVersionId",
+        "baseVersionHash",
+        "origin",
+        "title",
+        "rationale",
+        "reasonCodes",
+        "evidence",
+        "sufficiency",
+        "materiality",
+        "patches",
+        "requiredChain",
+        "impact",
+        "state",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

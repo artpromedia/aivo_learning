@@ -1,0 +1,214 @@
+{
+  "$id": "https://contracts.aivolearning.com/iep/1.0.0/IepMigrationReceipt.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/IepMigrationReceipt",
+  "definitions": {
+    "IepMigrationReceipt": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "human_entry",
+            "migration",
+            "applied_recommendation",
+            "integration_sync",
+            "system"
+          ]
+        },
+        "updatedAt": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdAt"
+        },
+        "updatedBy": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdBy"
+        },
+        "supersedesId": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdBy"
+        },
+        "supersededById": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdBy"
+        },
+        "correctionOfId": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdBy"
+        },
+        "correctionReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdBy"
+        },
+        "dataClassification": {
+          "type": "string",
+          "enum": [
+            "iep_legal_record",
+            "evaluation_material",
+            "family_communication",
+            "clinical_note",
+            "operational_aggregate"
+          ]
+        },
+        "retentionClass": {
+          "type": "string",
+          "enum": [
+            "legal_record_retention",
+            "evidence_retention",
+            "communication_retention",
+            "operational_retention"
+          ]
+        },
+        "tenantId": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdBy"
+        },
+        "districtId": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdBy"
+        },
+        "runId": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdBy"
+        },
+        "runState": {
+          "type": "string",
+          "enum": [
+            "created",
+            "inventory",
+            "dry_run",
+            "conflicts_pending",
+            "ready_to_apply",
+            "applying",
+            "applied",
+            "rolled_back",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "sourceSystem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "#/definitions/IepMigrationReceipt/properties/sourceSystem"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "rows": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "name",
+              "sha256",
+              "rows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tallies": {
+          "type": "object",
+          "properties": {
+            "inventoried": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mapped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "imported": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rejected": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "conflicts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reconciled": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "inventoried",
+            "mapped",
+            "imported",
+            "rejected",
+            "conflicts",
+            "reconciled"
+          ],
+          "additionalProperties": false
+        },
+        "conflictSummary": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "propertyNames": {
+            "enum": [
+              "conflicting_active_plans",
+              "duplicate_goal",
+              "version_mismatch",
+              "orphaned_progress",
+              "inconsistent_lifecycle",
+              "duplicate_learner_mapping",
+              "missing_reference",
+              "unmapped_field"
+            ]
+          }
+        },
+        "dryRun": {
+          "type": "boolean"
+        },
+        "reconciliationReportRef": {
+          "type": "string"
+        },
+        "signedBy": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdBy"
+        },
+        "signedAt": {
+          "$ref": "#/definitions/IepMigrationReceipt/properties/createdAt"
+        },
+        "rollbackRef": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "createdAt",
+        "createdBy",
+        "source",
+        "id",
+        "dataClassification",
+        "retentionClass",
+        "tenantId",
+        "runId",
+        "runState",
+        "sourceSystem",
+        "sourceFiles",
+        "tallies",
+        "conflictSummary",
+        "dryRun"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

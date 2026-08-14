@@ -4,6 +4,7 @@ import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { computeApprovalState, configureTeamForProfile } from "@/server/services/iep/approvals";
 import { assertCanReadLearner } from "@/server/core/scope";
+import { assertLegacyIepWritesAllowed } from "@/server/services/iep/cutover";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -47,6 +48,10 @@ export async function POST(_req: Request, { params }: { params: Promise<{ learne
   return guard(async () => {
     const auth = await authorize("iep:write");
     if (auth instanceof NextResponse) return auth;
+    // FIRST LINE of this write path: configureTeamForProfile is ALSO called
+    // from the AI-generation pipeline and dev seeding, so the guard cannot
+    // live inside that shared function — only THIS manual re-derive route.
+    await assertLegacyIepWritesAllowed(auth.actor.tenantId, "POST /api/iep/meetings/:id/participants");
     const db = await getDb();
     const { learnerId } = await params;
     if (!(await assertCanReadLearner(db, auth.actor, learnerId))) return fail("FORBIDDEN", "No authorized relationship to this learner", 403);

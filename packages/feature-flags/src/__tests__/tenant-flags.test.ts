@@ -76,7 +76,30 @@ describe("createTenantFlagResolver (Sprint B2)", () => {
   it("validates flag keys for override writers", () => {
     expect(isValidFlagKey("selfRegulationHub")).toBe(true);
     expect(isValidFlagKey("focusSessions")).toBe(true);
+    expect(isValidFlagKey("iepCanonicalCutover")).toBe(true);
     expect(isValidFlagKey("notARealFlag")).toBe(false);
+  });
+
+  describe("iepCanonicalCutover (per-tenant IEP write retirement)", () => {
+    it("is OFF for a tenant with no override, ON only for the overridden tenant", async () => {
+      const resolver = createTenantFlagResolver({
+        env: {},
+        loadOverrides: async (tenantId) =>
+          tenantId === "cutover-tenant" ? { iepCanonicalCutover: true } : null,
+      });
+      expect((await resolver.resolveForTenant("cutover-tenant")).iepCanonicalCutover).toBe(true);
+      expect((await resolver.resolveForTenant("legacy-tenant")).iepCanonicalCutover).toBe(false);
+      expect((await resolver.resolveForTenant(null)).iepCanonicalCutover).toBe(false);
+    });
+
+    it("kill switch forces it off even when the tenant override is ON", async () => {
+      const resolver = createTenantFlagResolver({
+        env: { [killSwitchEnvVar("iepCanonicalCutover")]: "1" },
+        loadOverrides: async () => ({ iepCanonicalCutover: true }),
+      });
+      expect(killSwitchEnvVar("iepCanonicalCutover")).toBe("AIVO_KILL_IEP_CANONICAL_CUTOVER");
+      expect((await resolver.resolveForTenant("t1")).iepCanonicalCutover).toBe(false);
+    });
   });
 
   describe("AIVO_KILL_FOCUS (global Focus family kill)", () => {

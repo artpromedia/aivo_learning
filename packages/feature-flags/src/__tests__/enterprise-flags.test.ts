@@ -85,6 +85,11 @@ describe("resolveEnterpriseFlags", () => {
       // evaluation + operational readiness complete.
       personalizedLessonExplainers: false,
       sessionUniqueExplainers: false,
+      // Ed-Fi SEDM 6.1 early-access export adapter: dark launch, per-tenant opt-in.
+      edfiSedm61: false,
+      // District IEP replacement platform cutover (DATA_MIGRATION_PLAN.md
+      // §Pipeline step 7): OFF everywhere until a tenant override flips it.
+      iepCanonicalCutover: false,
     });
   });
 
@@ -139,6 +144,26 @@ describe("resolveEnterpriseFlags", () => {
   });
 });
 
+describe("iepCanonicalCutover (DATA_MIGRATION_PLAN.md §Pipeline step 7)", () => {
+  it("defaults OFF", () => {
+    expect(resolveEnterpriseFlags({}).iepCanonicalCutover).toBe(false);
+  });
+
+  it("the env var flips it independently of every other flag", () => {
+    const flags = resolveEnterpriseFlags({
+      [ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover]: "true",
+    });
+    expect(flags.iepCanonicalCutover).toBe(true);
+    expect(flags.districtEnterpriseMode).toBe(false);
+    expect(flags.legacyClientBaseline).toBe(false);
+  });
+
+  it("is registered with metadata (admin flag console) and a kill switch derives from it", () => {
+    expect(ENTERPRISE_FLAG_META.iepCanonicalCutover.envVar).toBe("AIVO_FEATURE_IEP_CANONICAL_CUTOVER");
+    expect(ENTERPRISE_FLAG_META.iepCanonicalCutover.defaultValue).toBe(false);
+  });
+});
+
 describe("AIVO Focus flag family", () => {
   it("registers every Focus flag with its AIVO_FEATURE_FOCUS_* env var", () => {
     expect(ENTERPRISE_FLAG_ENV_VARS.focusSessions).toBe("AIVO_FEATURE_FOCUS_SESSIONS");
@@ -188,6 +213,28 @@ describe("AIVO Focus flag family", () => {
     expect(isFocusGloballyKilled({})).toBe(false);
     expect(isFocusGloballyKilled({ AIVO_KILL_FOCUS: "1" })).toBe(true);
     expect(isFocusGloballyKilled({ AIVO_KILL_FOCUS: "false" })).toBe(false);
+  });
+});
+
+describe("edfiSedm61 (Ed-Fi SEDM 6.1 early-access export adapter)", () => {
+  it("registers AIVO_FEATURE_EDFI_SEDM_61 and defaults OFF", () => {
+    expect(ENTERPRISE_FLAG_ENV_VARS.edfiSedm61).toBe("AIVO_FEATURE_EDFI_SEDM_61");
+    expect(resolveEnterpriseFlags({}).edfiSedm61).toBe(false);
+  });
+
+  it("an explicit env value enables it independently of every other flag", () => {
+    const flags = resolveEnterpriseFlags({ [ENTERPRISE_FLAG_ENV_VARS.edfiSedm61]: "true" });
+    expect(flags.edfiSedm61).toBe(true);
+    expect(flags.sisSync).toBe(false);
+    expect(flags.lti13).toBe(false);
+  });
+
+  it("META matches the resolver default and documents export-only + never-auto-fix semantics", () => {
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.defaultValue).toBe(resolveEnterpriseFlags({}).edfiSedm61);
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.envVar).toBe(ENTERPRISE_FLAG_ENV_VARS.edfiSedm61);
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.surface).toBe("integrations");
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.description).toMatch(/never sped_\* tables directly/);
+    expect(ENTERPRISE_FLAG_META.edfiSedm61.description).toMatch(/never auto-fixed/);
   });
 });
 

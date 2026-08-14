@@ -101,6 +101,20 @@ export function ok<T>(data: T) {
   return NextResponse.json({ status: "success", data });
 }
 
+/**
+ * Base for domain errors that know their own HTTP response. `guard()` below
+ * honors one of these before falling back to the generic 500 mapper, so a
+ * cross-cutting error thrown from any call depth (a shared service-layer
+ * helper, not just the route body) reaches the client with its exact typed
+ * status/body — the route file itself needs no try/catch for it. The IEP
+ * canonical-cutover retirement (src/server/services/iep/cutover.ts) is the
+ * first user: it can throw from deep inside any legacy IEP write function,
+ * and every one of those ~25 routes still answers the typed 410.
+ */
+export abstract class HttpDomainError extends Error {
+  abstract toResponse(): NextResponse;
+}
+
 export function fail(code: string, message: string, status = 400) {
   return NextResponse.json(
     { status: "error", error: { code, message, ref: `AIVO-${status}-${code}` } },
@@ -150,6 +164,46 @@ export async function authorizeDistrictOversight(
 }
 
 /**
+ * Like `authorize`, but for GET requests ALSO admits a bare `learner` role
+ * that holds none of `iep:read`'s role default — used ONLY by the canonical
+ * IEP proxy (`app/api/iep-canonical/[...path]/route.ts`) so an eligible
+ * student can reach `/api/iep-canonical/*` for their OWN self-service reads
+ * (`/family/:learnerId/transition`, `StudentTransition.tsx`).
+ *
+ * This is deliberately a ROUTE-SCOPED override, not a `ROLE_PERMS.learner`
+ * grant: `iep:read` also gates several legacy `/api/iep/*` routes that do NO
+ * further self-scoping of their own (e.g. `app/api/iep/[learnerId]/route.ts`
+ * reads whatever `:learnerId` the URL carries) — granting the permission
+ * globally would let a learner read an ARBITRARY learner's legacy record,
+ * not just their own. Scoping the override to this one proxy, GET-only,
+ * keeps that legacy contract intact while iep-svc re-enforces the REAL,
+ * fine-grained authority on every canonical read (`requireGuardianOnLearner`'s
+ * "self" branch grants a view path; `requireStaffOnLearner`-gated routes
+ * still deny a bare self/guardian relationship no matter what this admits) —
+ * this never widens what iep-svc allows, only what may attempt to reach it.
+ * A learner is NEVER admitted for a write (POST/PUT/PATCH/DELETE).
+ */
+export async function authorizeIepCanonicalRead(
+  perm: Permission,
+  method: string,
+): Promise<{ actor: Actor } | NextResponse> {
+  const actor = await getActor();
+  if (!actor) return fail("UNAUTHENTICATED", "Sign in required", 401);
+  const admitted = can(actor, perm) || (actor.role === "learner" && method === "GET");
+  if (!admitted) return fail("FORBIDDEN", `Missing permission: ${perm}`, 403);
+  const rl = await checkRateLimitPolicy([
+    { scope: "user", id: actor.id, bucket: perm, limit: DEFAULT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+    { scope: "tenant", id: actor.tenantId, bucket: perm, limit: DEFAULT_TENANT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+  ]);
+  if (!rl.ok) {
+    const res = fail("RATE_LIMITED", "Too many requests — slow down", 429);
+    res.headers.set("retry-after", String(rl.retryAfterSeconds));
+    return res;
+  }
+  return { actor };
+}
+
+/**
  * Wrap a handler with observability + error capture: generates a correlation id, times the call,
  * records request metrics, tags the response with `x-correlation-id`, and turns a thrown error into
  * a 500 Result (never an unhandled rejection).
@@ -163,6 +217,12 @@ export async function guard(fn: () => Promise<NextResponse>): Promise<NextRespon
     res.headers.set("x-correlation-id", correlationId);
     return res;
   } catch (err) {
+    if (err instanceof HttpDomainError) {
+      const res = err.toResponse();
+      recordRequest(res.status, performance.now() - start);
+      res.headers.set("x-correlation-id", correlationId);
+      return res;
+    }
     const message = err instanceof Error ? err.message : "Internal error";
     const res = fail("INTERNAL", message, 500);
     recordRequest(500, performance.now() - start);

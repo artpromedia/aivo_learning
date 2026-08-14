@@ -1,0 +1,194 @@
+{
+  "$id": "https://contracts.aivolearning.com/iep/1.0.0/IepVersion.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/IepVersion",
+  "definitions": {
+    "IepVersion": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "human_entry",
+            "migration",
+            "applied_recommendation",
+            "integration_sync",
+            "system"
+          ]
+        },
+        "updatedAt": {
+          "$ref": "#/definitions/IepVersion/properties/createdAt"
+        },
+        "updatedBy": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "supersedesId": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "supersededById": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "correctionOfId": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "correctionReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "dataClassification": {
+          "type": "string",
+          "enum": [
+            "iep_legal_record",
+            "evaluation_material",
+            "family_communication",
+            "clinical_note",
+            "operational_aggregate"
+          ]
+        },
+        "retentionClass": {
+          "type": "string",
+          "enum": [
+            "legal_record_retention",
+            "evidence_retention",
+            "communication_retention",
+            "operational_retention"
+          ]
+        },
+        "tenantId": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "districtId": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "schoolId": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "learnerId": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "planId": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "versionNumber": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "active",
+            "superseded",
+            "historical",
+            "voided"
+          ]
+        },
+        "contentHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidenceSnapshotId": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "evidenceSnapshotHash": {
+          "$ref": "#/definitions/IepVersion/properties/contentHash"
+        },
+        "effectivePeriod": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "end": {
+              "$ref": "#/definitions/IepVersion/properties/effectivePeriod/properties/start"
+            }
+          },
+          "required": [
+            "start"
+          ],
+          "additionalProperties": false
+        },
+        "amendmentOfVersionId": {
+          "$ref": "#/definitions/IepVersion/properties/createdBy"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "initial",
+            "annual_review",
+            "reevaluation",
+            "amendment",
+            "correction",
+            "migration"
+          ]
+        },
+        "activatedAt": {
+          "$ref": "#/definitions/IepVersion/properties/createdAt"
+        },
+        "supersededAt": {
+          "$ref": "#/definitions/IepVersion/properties/createdAt"
+        },
+        "migration": {
+          "type": "object",
+          "properties": {
+            "sourceSystem": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceTable": {
+              "$ref": "#/definitions/IepVersion/properties/migration/properties/sourceSystem"
+            },
+            "sourceId": {
+              "$ref": "#/definitions/IepVersion/properties/migration/properties/sourceSystem"
+            },
+            "migrationRunId": {
+              "$ref": "#/definitions/IepVersion/properties/createdBy"
+            },
+            "sourceDigest": {
+              "$ref": "#/definitions/IepVersion/properties/contentHash"
+            }
+          },
+          "required": [
+            "sourceSystem",
+            "sourceTable",
+            "sourceId",
+            "migrationRunId",
+            "sourceDigest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "createdAt",
+        "createdBy",
+        "source",
+        "id",
+        "dataClassification",
+        "retentionClass",
+        "tenantId",
+        "districtId",
+        "schoolId",
+        "learnerId",
+        "planId",
+        "versionNumber",
+        "state",
+        "contentHash",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -32,6 +32,7 @@ import {
   type IepLifecycleState,
   isLifecycleState,
 } from "./lifecycle";
+import { assertLegacyIepWritesAllowed } from "./cutover";
 import { persistEvidenceSnapshot, type SnapshotMissing } from "./snapshot";
 
 /* ── evidence taxonomy + policy ────────────────────────────────────────────── */
@@ -545,6 +546,7 @@ export async function waiveRequirement(
   evidenceType: EvidenceType,
   reason: string,
 ): Promise<ReadinessReport | null> {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/activate");
   const trimmed = reason?.trim();
   if (!trimmed) throw new Error("waiver_reason_required");
   const profile = await findWorkflowProfile(db, actor.tenantId, learnerId);
@@ -593,6 +595,7 @@ export async function revokeWaiver(
   learnerId: string,
   evidenceType: EvidenceType,
 ): Promise<ReadinessReport | null> {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/activate");
   const [existing] = await db
     .select()
     .from(s.iepEvidenceRequirements)

@@ -110,6 +110,42 @@ export const EVENTS = {
   MODEL_DEPLOYMENT_ACTIVATED: "model.deployment.activated",
   TUTOR_CAPABILITY_PACK_PUBLISHED: "tutor.capability_pack.published",
   CURRICULUM_VERSION_PUBLISHED: "curriculum.version.published",
+  // Canonical IEP platform (iep-svc — the SOLE writer of the IEP legal
+  // record; docs/iep-platform/CANONICAL_OWNERSHIP.md). iep-svc publishes
+  // these AFTER committed writes via its transactional outbox
+  // (sped_outbox); consumers must be replay-safe (dedupe on event id via
+  // sped_event_consumers). The legacy iep.uploaded/iep.parsed names above
+  // remain for the web Living IEP ingestion flow during migration.
+  IEP_PLAN_CREATED: "iep.plan.created",
+  IEP_LIFECYCLE_TRANSITIONED: "iep.lifecycle.transitioned",
+  IEP_VERSION_CREATED: "iep.version.created",
+  IEP_VERSION_ACTIVATED: "iep.version.activated",
+  IEP_VERSION_SUPERSEDED: "iep.version.superseded",
+  IEP_EVIDENCE_SNAPSHOT_CREATED: "iep.evidence_snapshot.created",
+  IEP_GOAL_OBSERVATION_RECORDED: "iep.goal_observation.recorded",
+  IEP_GOAL_OBSERVATION_CORRECTED: "iep.goal_observation.corrected",
+  IEP_GOAL_PROGRESS_COMPUTED: "iep.goal_progress.computed",
+  IEP_PROGRESS_REPORT_RELEASED: "iep.progress_report.released",
+  IEP_RECOMMENDATION_CREATED: "iep.recommendation.created",
+  IEP_RECOMMENDATION_DECIDED: "iep.recommendation.decided",
+  IEP_RECOMMENDATION_EXPIRED: "iep.recommendation.expired",
+  IEP_AMENDMENT_APPLIED: "iep.amendment.applied",
+  IEP_MEETING_SCHEDULED: "iep.meeting.scheduled",
+  IEP_MEETING_HELD: "iep.meeting.held",
+  IEP_NOTICE_ISSUED: "iep.notice.issued",
+  IEP_PWN_ISSUED: "iep.pwn.issued",
+  IEP_CONSENT_DECIDED: "iep.consent.decided",
+  IEP_SIGNATURE_CAPTURED: "iep.signature.captured",
+  IEP_SIGNATURE_INVALIDATED: "iep.signature.invalidated",
+  IEP_SERVICE_SESSION_LOGGED: "iep.service_session.logged",
+  IEP_SERVICE_SESSION_MISSED: "iep.service_session.missed",
+  IEP_IMPLEMENTATION_ACKNOWLEDGED: "iep.implementation.acknowledged",
+  IEP_TASK_CREATED: "iep.task.created",
+  IEP_TIMELINE_DEADLINE_AT_RISK: "iep.timeline.deadline_at_risk",
+  IEP_COMPLIANCE_PACK_ACTIVATED: "iep.compliance_pack.activated",
+  IEP_MIGRATION_RUN_COMPLETED: "iep.migration_run.completed",
+  IEP_AGENT_TURN_COMPLETED: "iep.agent_turn.completed",
+  IEP_AGENT_REFUSAL_RECORDED: "iep.agent_refusal.recorded",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -185,6 +221,27 @@ export interface ContentGeneratedPayload {
   qualityScore: number;
 }
 
+/**
+ * Explicit goal/skill-graph linkage an evidence producer may attach to a
+ * canonical evidence event (IMPLEMENTATION_REPORT.md follow-up #5). Additive
+ * and OPTIONAL on every payload it appears on: a producer with no explicit
+ * skill identity omits the field entirely (never guesses one), and iep-svc's
+ * evidence consumer treats an absent `goalLinks` exactly as it does today —
+ * the event lands as unlinked evidence with a human-assignable task, never a
+ * silently-dropped signal. `skillRefs` mirrors `@aivo/iep-contracts`'
+ * `IepGoal.skillRefs` shape (`{ skillGraphId, skillId }`) so a populated
+ * value resolves against the SAME skill graph identity the canonical IEP
+ * goal itself carries — substring/name matching on subject or domain text is
+ * NEVER an acceptable source for this field (rule B,
+ * `scripts/check-iep-canonical-plane.mjs`).
+ */
+export interface GoalSkillLinks {
+  /** Canonical `sped_goals.id` when the producing context is bound to one exact goal. */
+  goalId?: string;
+  /** Explicit skill-graph identities the evidence was produced against. */
+  skillRefs?: { skillGraphId: string; skillId: string }[];
+}
+
 export interface MasteryUpdatedPayload {
   learnerId: string;
   subject: string;
@@ -192,6 +249,8 @@ export interface MasteryUpdatedPayload {
   previousScore: number;
   newScore: number;
   source: string;
+  /** Explicit goal/skill-graph linkage — see {@link GoalSkillLinks}. Absent when unknown. */
+  goalLinks?: GoalSkillLinks;
 }
 
 /**
@@ -529,6 +588,8 @@ export interface AssessmentEvidencePayload {
   instrumentVersion?: string | null;
   /** Whether the submission met the requirement-grade completeness contract. */
   requirementGrade: boolean;
+  /** Explicit goal/skill-graph linkage — see {@link GoalSkillLinks}. Absent when unknown. */
+  goalLinks?: GoalSkillLinks;
 }
 
 /** baseline.requirements_changed / baseline.readiness_changed payload. */

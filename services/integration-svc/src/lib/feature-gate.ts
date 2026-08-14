@@ -12,6 +12,9 @@ import { resolveEnterpriseFlags, ENTERPRISE_FLAG_ENV_VARS } from "@aivo/feature-
  *   - sisSync (AIVO_FEATURE_SIS_SYNC) — the SIS/connector sync-triggering
  *     routes (imports, OAuth connect flows, manual sync). Read-only
  *     status/log/catalogue routes stay readable while OFF.
+ *   - edfiSedm61 (AIVO_FEATURE_EDFI_SEDM_61) — the Ed-Fi Data Standard 6.1
+ *     Special Education Data Model early-access EXPORT adapter
+ *     (connectors/edfi_sedm). Default OFF per tenant.
  *
  * A gated route registers `preHandler: requireFeature("lti13")` and returns
  * a uniform `409 { error: "feature_disabled", feature }` envelope when the
@@ -27,7 +30,9 @@ export type GatedFeature =
   | "classroomSync"
   | "classroomSyncSubmissions"
   | "classroomSyncFocus"
-  | "classroomSyncNotifications";
+  | "classroomSyncNotifications"
+  // Ed-Fi SEDM 6.1 early-access export adapter (connectors/edfi_sedm).
+  | "edfiSedm61";
 
 export function isFeatureEnabled(feature: GatedFeature): boolean {
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
@@ -46,6 +51,8 @@ export function isFeatureEnabled(feature: GatedFeature): boolean {
       return flags.classroomSyncFocus;
     case "classroomSyncNotifications":
       return flags.classroomSyncNotifications;
+    case "edfiSedm61":
+      return flags.edfiSedm61;
   }
 }
 

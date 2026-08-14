@@ -68,6 +68,18 @@ export interface MasteryMovement {
    */
   curriculumVersionId?: string | null;
   curriculumObjectiveIds?: string[];
+  /**
+   * Explicit IEP goal/skill-graph linkage (IMPLEMENTATION_REPORT.md
+   * follow-up #5 — mirrors `@aivo/events` `GoalSkillLinks`). This mastery
+   * movement is ALREADY keyed by `skillId`/`subjectId`, but neither is a
+   * skill-graph identity by itself — this service has no `skillGraphId`
+   * concept today, so the emitter NEVER derives one from `skillId`/
+   * `subjectId`/`subjectKey` text. A caller that independently knows the
+   * skill-graph pairing (e.g. a skill originating from a skill-graph-backed
+   * curriculum objective) may attach it explicitly; every other caller
+   * leaves this absent, which is the correct, honest default.
+   */
+  skillRefs?: { skillGraphId: string; skillId: string }[];
 }
 
 export function buildMasterySignals(movements: MasteryMovement[]): Array<{
@@ -94,6 +106,9 @@ export function buildMasterySignals(movements: MasteryMovement[]): Array<{
       ...(m.curriculumObjectiveIds?.length
         ? { curriculumObjectiveIds: m.curriculumObjectiveIds }
         : {}),
+      // Additive + optional (follow-up #5): present only when the caller
+      // supplied explicit skill-graph refs for this movement.
+      ...(m.skillRefs?.length ? { goalLinks: { skillRefs: m.skillRefs } } : {}),
     },
   }));
 }

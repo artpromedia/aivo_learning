@@ -18,6 +18,7 @@ export * as engagementSvc from "./engagement-svc.js";
 export * as familySvc from "./family-svc.js";
 export * as i18nSvc from "./i18n-svc.js";
 export * as identitySvc from "./identity-svc.js";
+export * as iepSvc from "./iep-svc.js";
 export * as integrationsSvc from "./integrations-svc.js";
 export * as learningSvc from "./learning-svc.js";
 export * as researchSvc from "./research-svc.js";

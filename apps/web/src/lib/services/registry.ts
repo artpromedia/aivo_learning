@@ -42,6 +42,14 @@ export const SERVICE_ENV: Record<string, string> = {
   // district Reports & exports console rides this; data-governance-svc owns
   // generation, policy enforcement and signed downloads.
   governance: "DATA_GOVERNANCE_SVC_URL",
+  // Canonical IEP legal record + governed IEP Agent (district SPED
+  // platform). NOT the same store as apps/web's own legacy Living IEP
+  // tables (server/services/iep/*) — iep-svc is the sole writer of the
+  // canonical `sped_iep_*` schema. Reached ONLY through the dedicated,
+  // flag-gated proxy at app/api/iep-canonical/[...path]/route.ts (never the
+  // generic `/api/bff/iepCanonical/*`), so every call is gated by
+  // `iep_canonical_cutover` before this URL is ever touched.
+  iepCanonical: "IEP_SVC_URL",
 };
 
 export type ServiceKey = keyof typeof SERVICE_ENV;

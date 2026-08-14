@@ -18,6 +18,7 @@ import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
+import { assertLegacyIepWritesAllowed } from "./cutover";
 import type { IepIngestion, IepIngestionItem } from "@/lib/contracts/types";
 
 type Kind = "goal" | "service" | "accommodation" | "present_level";
@@ -285,6 +286,7 @@ export async function decideItem(
 export async function finalizeDraft(
   db: Db, actor: Actor, ingestionId: string,
 ): Promise<{ profileId: string; learnerId: string; importedCount: number } | null> {
+  await assertLegacyIepWritesAllowed(actor.tenantId, "POST /api/iep/plans/:planId/versions");
   const ing = await loadIngestion(db, actor, ingestionId);
   if (!ing) return null;
   if (!(await assertCanReadLearner(db, actor, ing.learnerId))) return null;

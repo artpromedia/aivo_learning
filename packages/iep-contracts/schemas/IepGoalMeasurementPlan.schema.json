@@ -1,0 +1,409 @@
+{
+  "$id": "https://contracts.aivolearning.com/iep/1.0.0/IepGoalMeasurementPlan.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/IepGoalMeasurementPlan",
+  "definitions": {
+    "IepGoalMeasurementPlan": {
+      "type": "object",
+      "properties": {
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "human_entry",
+            "migration",
+            "applied_recommendation",
+            "integration_sync",
+            "system"
+          ]
+        },
+        "updatedAt": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdAt"
+        },
+        "updatedBy": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "supersedesId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "supersededById": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "correctionOfId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "correctionReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "dataClassification": {
+          "type": "string",
+          "enum": [
+            "iep_legal_record",
+            "evaluation_material",
+            "family_communication",
+            "clinical_note",
+            "operational_aggregate"
+          ]
+        },
+        "retentionClass": {
+          "type": "string",
+          "enum": [
+            "legal_record_retention",
+            "evidence_retention",
+            "communication_retention",
+            "operational_retention"
+          ]
+        },
+        "tenantId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "districtId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "schoolId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "learnerId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "planId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "versionId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "goalId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "planVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "objectiveId": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+        },
+        "skillRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "skillGraphId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "skillId": {
+                "$ref": "#/definitions/IepGoalMeasurementPlan/properties/skillRefs/items/properties/skillGraphId"
+              }
+            },
+            "required": [
+              "skillGraphId",
+              "skillId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "standardRefs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "framework": {
+                "$ref": "#/definitions/IepGoalMeasurementPlan/properties/skillRefs/items/properties/skillGraphId"
+              },
+              "code": {
+                "$ref": "#/definitions/IepGoalMeasurementPlan/properties/skillRefs/items/properties/skillGraphId"
+              }
+            },
+            "required": [
+              "framework",
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "instrument": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/skillRefs/items/properties/skillGraphId"
+        },
+        "metricType": {
+          "type": "string",
+          "enum": [
+            "percent_correct",
+            "trials_correct",
+            "frequency",
+            "duration",
+            "latency",
+            "rate",
+            "rubric_level",
+            "cbm_score",
+            "words_correct_per_minute",
+            "prompt_level",
+            "independence_level",
+            "task_analysis_steps",
+            "interval_recording",
+            "goal_attainment_scaling",
+            "ordinal_rubric"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "increase",
+            "decrease",
+            "maintain"
+          ]
+        },
+        "baseline": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "asOf": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "asOf"
+          ],
+          "additionalProperties": false
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "by": {
+              "$ref": "#/definitions/IepGoalMeasurementPlan/properties/baseline/properties/asOf"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "by"
+          ],
+          "additionalProperties": false
+        },
+        "expectedTrajectory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "$ref": "#/definitions/IepGoalMeasurementPlan/properties/baseline/properties/asOf"
+              },
+              "value": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "at",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "decisionRule": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "params": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "string",
+                  "boolean"
+                ]
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false
+        },
+        "cadence": {
+          "type": "object",
+          "properties": {
+            "period": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "weekly",
+                "biweekly",
+                "monthly",
+                "quarterly"
+              ]
+            },
+            "perPeriod": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "period",
+            "perPeriod"
+          ],
+          "additionalProperties": false
+        },
+        "settings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "responsibleCollector": {
+          "type": "object",
+          "properties": {
+            "personId": {
+              "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+            },
+            "role": {
+              "$ref": "#/definitions/IepGoalMeasurementPlan/properties/skillRefs/items/properties/skillGraphId"
+            }
+          },
+          "required": [
+            "role"
+          ],
+          "additionalProperties": false
+        },
+        "minimumObservations": {
+          "type": "integer"
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "independent",
+              "supported"
+            ]
+          }
+        },
+        "generalizationSettings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "maintenanceIntervalDays": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "dataQualityRules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "effectivePeriod": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "$ref": "#/definitions/IepGoalMeasurementPlan/properties/baseline/properties/asOf"
+            },
+            "end": {
+              "$ref": "#/definitions/IepGoalMeasurementPlan/properties/baseline/properties/asOf"
+            }
+          },
+          "required": [
+            "start"
+          ],
+          "additionalProperties": false
+        },
+        "approvedByTeamAt": {
+          "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdAt"
+        },
+        "migration": {
+          "type": "object",
+          "properties": {
+            "sourceSystem": {
+              "$ref": "#/definitions/IepGoalMeasurementPlan/properties/skillRefs/items/properties/skillGraphId"
+            },
+            "sourceTable": {
+              "$ref": "#/definitions/IepGoalMeasurementPlan/properties/skillRefs/items/properties/skillGraphId"
+            },
+            "sourceId": {
+              "$ref": "#/definitions/IepGoalMeasurementPlan/properties/skillRefs/items/properties/skillGraphId"
+            },
+            "migrationRunId": {
+              "$ref": "#/definitions/IepGoalMeasurementPlan/properties/createdBy"
+            },
+            "sourceDigest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "sourceSystem",
+            "sourceTable",
+            "sourceId",
+            "migrationRunId",
+            "sourceDigest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "createdAt",
+        "createdBy",
+        "source",
+        "id",
+        "dataClassification",
+        "retentionClass",
+        "tenantId",
+        "districtId",
+        "schoolId",
+        "learnerId",
+        "planId",
+        "goalId",
+        "planVersion",
+        "skillRefs",
+        "standardRefs",
+        "instrument",
+        "metricType",
+        "unit",
+        "direction",
+        "baseline",
+        "target",
+        "expectedTrajectory",
+        "decisionRule",
+        "cadence",
+        "settings",
+        "responsibleCollector",
+        "minimumObservations",
+        "channels",
+        "generalizationSettings",
+        "dataQualityRules",
+        "effectivePeriod"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

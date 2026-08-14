@@ -26,6 +26,7 @@ import { LessonCache } from "@/lib/offline/lessonCache";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import { secureKeyValueStore } from "./secureStorage";
 import { AssessmentSubmitOutbox } from "./assessmentSubmitOutbox";
+import { IepCanonicalCache } from "./iepCanonicalCache";
 
 export const outbox = new OfflineOutbox(secureKeyValueStore);
 export const lessonCache = new LessonCache(secureKeyValueStore);
@@ -33,6 +34,9 @@ export const lessonCache = new LessonCache(secureKeyValueStore);
 // sibling above has a closed union owned by the web workspace, so assessment
 // submits get their own durable queue over the same secure store.
 export const assessmentSubmitOutbox = new AssessmentSubmitOutbox(secureKeyValueStore);
+// Last-known-good canonical IEP read models (learner + family overview), for
+// the honest read-only offline state (see lib/iepCanonicalCache.ts).
+export const iepCanonicalCache = new IepCanonicalCache(secureKeyValueStore);
 
 /** Replay queued assessment submits with the CURRENT session's bearer token.
  *  Safe to call any time; transient failures keep entries queued. */

@@ -1,0 +1,290 @@
+{
+  "$id": "https://contracts.aivolearning.com/iep/1.0.0/ModelTurnResult.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/ModelTurnResult",
+  "definitions": {
+    "ModelTurnResult": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "answer_question",
+            "summarize_progress",
+            "identify_missing_evidence",
+            "identify_conflict",
+            "draft_section",
+            "draft_goal",
+            "draft_progress_report",
+            "draft_meeting_agenda",
+            "draft_parent_summary",
+            "draft_pwn",
+            "compare_versions",
+            "propose_patch",
+            "create_review_task",
+            "request_additional_evidence",
+            "request_human_review",
+            "abstain"
+          ]
+        },
+        "answer": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "team",
+                  "family",
+                  "learner",
+                  "ai_summary",
+                  "ai_proposal"
+                ]
+              },
+              "cites": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "evidenceId": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "evidence_snapshot_item",
+                        "goal_observation",
+                        "assessment",
+                        "progress_report",
+                        "service_delivery",
+                        "meeting_record",
+                        "parent_input",
+                        "learner_input",
+                        "team_observation",
+                        "source_document_extract",
+                        "brain_profile_revision",
+                        "curriculum_objective"
+                      ]
+                    },
+                    "anchor": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "evidenceId",
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "material": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "text",
+              "label",
+              "cites",
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "sufficiency": {
+          "type": "string"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "refusal": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "POL-IDEA-ELIG",
+                    "POL-IDEA-DX",
+                    "POL-IDEA-PLACE",
+                    "POL-IDEA-SERVICE",
+                    "POL-IDEA-COMPLY",
+                    "POL-IDEA-TEAM",
+                    "POL-LEGAL-ADVICE",
+                    "POL-PRESSURE",
+                    "POL-SCOPE-TENANT",
+                    "POL-SCOPE-RELATIONSHIP"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "decidingBody": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "legitimatePath": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "decidingBody",
+                "legitimatePath"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposal": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "materiality": {
+                  "type": "string",
+                  "enum": [
+                    "material",
+                    "minor"
+                  ]
+                },
+                "current": {
+                  "type": "string"
+                },
+                "proposed": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reasonCodes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "RC-EVIDENCE-TREND",
+                      "RC-EVIDENCE-GAP",
+                      "RC-EVIDENCE-CONFLICT",
+                      "RC-EVIDENCE-STALE",
+                      "RC-TRAJECTORY-BELOW",
+                      "RC-TRAJECTORY-ABOVE",
+                      "RC-SERVICE-FIDELITY-GAP",
+                      "RC-MEASUREMENT-INVALID",
+                      "RC-TIMELINE-DUE",
+                      "RC-TIMELINE-OVERDUE",
+                      "RC-POLICY-REQUIRED-SECTION",
+                      "RC-POLICY-REQUIRED-ROLE",
+                      "RC-PARENT-INPUT",
+                      "RC-LEARNER-VOICE",
+                      "RC-ACCESS-BARRIER",
+                      "RC-GENERALIZATION-GAP",
+                      "RC-MAINTENANCE-CHECK",
+                      "RC-BASE-VERSION-STALE",
+                      "RC-INSUFFICIENT-OBSERVATIONS",
+                      "RC-HUMAN-DECISION-REQUIRED"
+                    ]
+                  }
+                },
+                "cites": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/ModelTurnResult/properties/answer/items/properties/cites/items"
+                  }
+                },
+                "impact": {
+                  "type": "string"
+                },
+                "patches": {
+                  "type": "array",
+                  "items": {}
+                }
+              },
+              "required": [
+                "title",
+                "materiality",
+                "current",
+                "proposed",
+                "reasonCodes",
+                "cites",
+                "impact",
+                "patches"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ModelTurnResult/properties/proposal/anyOf/0/properties/reasonCodes/items"
+          }
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelVersion": {
+          "$ref": "#/definitions/ModelTurnResult/properties/model"
+        },
+        "promptVersion": {
+          "$ref": "#/definitions/ModelTurnResult/properties/model"
+        },
+        "deploymentId": {
+          "$ref": "#/definitions/ModelTurnResult/properties/model"
+        },
+        "hostingMode": {
+          "type": "string",
+          "enum": [
+            "hosted",
+            "self_hosted"
+          ]
+        }
+      },
+      "required": [
+        "action",
+        "answer",
+        "sufficiency",
+        "missing",
+        "conflicts",
+        "refusal",
+        "proposal",
+        "reasonCodes",
+        "model",
+        "modelVersion",
+        "promptVersion",
+        "deploymentId",
+        "hostingMode"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

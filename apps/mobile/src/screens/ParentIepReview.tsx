@@ -9,6 +9,9 @@ import { useData, present } from "@mobile/useData";
 import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
 import { Avatar, Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
+import { getCanonicalFamilyOverview, type CanonicalFamilyOverview } from "@mobile/lib/api/iepCanonical";
+import { iepCanonicalCache } from "@mobile/lib/offline";
+import { ParentIepReviewCanonical } from "@mobile/screens/ParentIepReviewCanonical";
 
 /**
  * Parent IEP review (ADR 0010 / AivoIEPMobile parent phone) — plain-language
@@ -61,6 +64,35 @@ export function ParentIepReview() {
     [learnerId],
     [],
   );
+  // Canonical-plane gate (flag-gated server-side — see lib/api/iepCanonical.ts).
+  // Fired unconditionally alongside the legacy reads above so a flag-OFF
+  // tenant's render is byte-identical: this call resolves to an honest
+  // IEP_CANONICAL_NOT_ENABLED error for every tenant that hasn't cut over,
+  // and the branch below only swaps to the canonical view on a confirmed
+  // success with a version.
+  const canon = useData<CanonicalFamilyOverview | null>(
+    () => (learnerId ? getCanonicalFamilyOverview(learnerId) : present<CanonicalFamilyOverview | null>(null)),
+    [learnerId],
+    null,
+  );
+  const canonOffline = canon.status === "error" && canon.error?.code === "SERVICE_UNREACHABLE";
+  const [cachedCanon, setCachedCanon] = React.useState<{ payload: CanonicalFamilyOverview; cachedAt: number } | null>(null);
+  React.useEffect(() => {
+    let cancelled = false;
+    if (canonOffline && learnerId) {
+      void iepCanonicalCache.get<CanonicalFamilyOverview>(learnerId, "family_overview").then((entry) => {
+        if (!cancelled) setCachedCanon(entry);
+      });
+    } else {
+      setCachedCanon(null);
+    }
+    return () => { cancelled = true; };
+  }, [canonOffline, learnerId]);
+  React.useEffect(() => {
+    if (canon.status === "success" && canon.data?.version && learnerId) {
+      void iepCanonicalCache.put({ learnerId, kind: "family_overview", payload: canon.data });
+    }
+  }, [canon.status, canon.data, learnerId]);
 
   const [banner, setBanner] = React.useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -111,6 +143,18 @@ export function ParentIepReview() {
   const iep = iepR.data;
   const team = teamR.status === "success" ? teamR.data : null;
   if (!iep) return <EmptyState title={t("pickLearner")} body={t("noIep")} />;
+
+  // Canonical plane takes over ONLY on a confirmed success with a plan
+  // version. Every other canon outcome — still loading, IEP_CANONICAL_NOT_
+  // ENABLED, no version yet, or offline with nothing cached — falls
+  // straight through to the legacy view below, UNCHANGED: a flag-off
+  // family never sees this branch evaluate true.
+  if (canon.status === "success" && canon.data?.version) {
+    return <ParentIepReviewCanonical learnerId={learnerId} overview={canon.data} reload={canon.reload} />;
+  }
+  if (canonOffline && cachedCanon) {
+    return <ParentIepReviewCanonical learnerId={learnerId} overview={cachedCanon.payload} offline dataAsOfMs={cachedCanon.cachedAt} reload={canon.reload} />;
+  }
 
   const lifecycle = team?.lifecycleState ?? iep.status;
   const stage = STAGE_OF[lifecycle] ?? 3;
