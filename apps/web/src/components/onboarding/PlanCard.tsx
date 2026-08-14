@@ -34,8 +34,17 @@ export function PlanCard({
   const paidTrial = plan.trialDays > 0;
 
   const bullets: string[] = [];
+  // learnerLimit is null for every consumer plan: pricing is strictly per
+  // learner (one subscription ↔ one learner) and a parent may add any number
+  // of learners — never render null as a "0 learners" cap.
   bullets.push(
-    plan.learnerLimit === 1 ? t("learnerLimitOne") : t("learnerLimitUpTo", { count: plan.learnerLimit ?? 0 }),
+    plan.learnerLimit == null
+      ? isFree
+        ? t("learnerUncappedFree")
+        : t("learnerPerLearnerPaid")
+      : plan.learnerLimit === 1
+        ? t("learnerLimitOne")
+        : t("learnerLimitUpTo", { count: plan.learnerLimit }),
   );
   if (plan.id === "free") bullets.push(t("freeTutors"));
   else if (plan.id === "pro") bullets.push(t("proSubjects"));
