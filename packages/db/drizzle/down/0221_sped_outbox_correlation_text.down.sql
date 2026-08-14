@@ -5,8 +5,8 @@
 -- Apply via: pnpm --filter @aivo/db run db:migrate:down  (never psql by hand in prod)
 -- ============================================================================
 
--- NOTE: reverse type change text -> uuid; values that no longer fit are truncated/cast by the USING clause.
-ALTER TABLE "sped_outbox" ALTER COLUMN "causation_id" SET DATA TYPE uuid USING "causation_id"::uuid;
+-- NOTE: reverse type change text -> uuid; values that do not parse as uuid become NULL (the forward migration exists because such values are legitimate).
+ALTER TABLE "sped_outbox" ALTER COLUMN "causation_id" SET DATA TYPE uuid USING (CASE WHEN "causation_id" ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' THEN "causation_id"::uuid ELSE NULL END);
 
--- NOTE: reverse type change text -> uuid; values that no longer fit are truncated/cast by the USING clause.
-ALTER TABLE "sped_outbox" ALTER COLUMN "correlation_id" SET DATA TYPE uuid USING "correlation_id"::uuid;
+-- NOTE: reverse type change text -> uuid; values that do not parse as uuid become NULL (the forward migration exists because such values are legitimate).
+ALTER TABLE "sped_outbox" ALTER COLUMN "correlation_id" SET DATA TYPE uuid USING (CASE WHEN "correlation_id" ~ '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$' THEN "correlation_id"::uuid ELSE NULL END);
