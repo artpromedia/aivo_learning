@@ -235,6 +235,15 @@ scaffold landing (final test log below).
   correct and was never weakened).
 - IEP Agent scorecard: 22/22 scenarios, 0 hard failures, bound to git
   SHA + corpus hash + contracts/prompt/pack versions.
+- Post-merge CI hardening: the canonical E2E suite runs only under its
+  real-infrastructure harness (named blocking step in e2e.yml; excluded
+  from the generic api project); oversight screens render resolved
+  learner names (district aggregates proven name-free); all canonical
+  web+mobile copy localized (~205 keys, 10 locales, zero i18n backlog);
+  mobile canonical colors expressed as design tokens. Two CI failures
+  were diagnosed as runner flakes with evidence (a mid-run runner
+  shutdown; a fonts.gstatic.com fetch failure inside next/font), not
+  code defects.
 - Continuation round: IDEA-event routes + timeline read model; evidence-
   readiness/school-queue/caseload-action/recommendation-pipeline read
   models (honest nulls with reasons); overlay resolver with tighten-only
