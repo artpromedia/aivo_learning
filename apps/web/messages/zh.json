@@ -4643,7 +4643,23 @@
       "saveMapping": "保存映射",
       "cancel": "取消",
       "openAtSource": "在源处打开",
-      "reviewOnWeb": "请在网页应用中审核并批准对齐。"
+      "reviewOnWeb": "请在网页应用中审核并批准对齐。",
+      "bulkWorking": "处理中…",
+      "bulkPartialBanner": "已批准 {done} 项 · {failed} 项失败 — 失败的条目已在列表中标记。",
+      "bulkRetryFailed": "重试 {count} 项失败",
+      "dismiss": "关闭",
+      "bulkItemFailed": "批准失败",
+      "itemActionFailed": "{action} 未保存 — 此条目未发生任何更改。",
+      "retry": "重试",
+      "actionName": {
+        "approve": "批准",
+        "edit": "编辑映射",
+        "reject": "拒绝",
+        "supplemental": "标记为补充",
+        "ignore": "忽略",
+        "pin": "置顶",
+        "unpin": "取消置顶"
+      }
     }
   },
   "marketing": {
@@ -13292,7 +13308,18 @@
         "sendContext": "发送背景信息",
         "confirmDecline": "确认拒绝",
         "cancel": "取消",
-        "savedStatus": "已保存：{status}"
+        "savedStatus": "已保存：{status}",
+        "announceMarkedRead": "通知已标记为已读",
+        "announceMarkFailed": "无法标记为已读",
+        "announceAllMarkedRead": "所有通知已标记为已读",
+        "markAllFailed": "无法全部标记为已读 — 没有任何更改。请重试。",
+        "markFailed": "无法标记为已读",
+        "retryMark": "重试将 {text} 标记为已读",
+        "retry": "重试",
+        "rowHint": "打开相关屏幕",
+        "saving": "保存中…",
+        "tryAgain": "重试",
+        "announceRespSaved": "回复已保存"
       },
       "assessment": {
         "yourLearner": "您的学习者",

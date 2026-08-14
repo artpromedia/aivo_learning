@@ -139,6 +139,12 @@ function ReviewInbox({ course }: { course: TeacherSyncCourse }) {
 
   const rows = items.data ?? [];
   const selected = rows.find((i) => i.id === selectedId) ?? null;
+  // Bulk partial-failure state PERSISTS (F22): failed alignment ids drive a
+  // banner + per-row markers + a retry that re-runs ONLY the failures. The
+  // toast is secondary — it may fade, this record doesn't.
+  const [bulkFailed, setBulkFailed] = React.useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = React.useState(false);
+  const [bulkSummary, setBulkSummary] = React.useState<{ done: number; failed: number } | null>(null);
 
   const toggleCheck = (item: ClassworkItem) => {
     const alignmentId = item.alignment?.id;
@@ -151,12 +157,15 @@ function ReviewInbox({ course }: { course: TeacherSyncCourse }) {
     });
   };
 
-  const bulkApprove = async () => {
-    const ids = [...checked];
-    if (ids.length === 0) return;
+  const runBulk = async (ids: string[]) => {
+    if (ids.length === 0 || bulkBusy) return;
+    setBulkBusy(true);
     const res = await bulkReviewAlignments(ids, "approve");
+    setBulkBusy(false);
     if (res.status === "success" && res.data) {
       const { succeeded, failed } = res.data;
+      setBulkFailed(new Set(failed.map((f) => (typeof f === "string" ? f : f.id))));
+      setBulkSummary(failed.length > 0 ? { done: succeeded.length, failed: failed.length } : null);
       toast(
         failed.length > 0
           ? t("bulkPartial", { done: succeeded.length, failed: failed.length })
@@ -166,9 +175,16 @@ function ReviewInbox({ course }: { course: TeacherSyncCourse }) {
       setChecked(new Set());
       items.reload();
     } else {
+      // Whole call failed: every requested item is still pending — mark them
+      // all failed so the retry affordance covers the batch.
+      setBulkFailed(new Set(ids));
+      setBulkSummary({ done: 0, failed: ids.length });
       toast(t("actionFailed"), { tone: "error" });
     }
   };
+
+  const bulkApprove = () => runBulk([...checked]);
+  const retryFailed = () => runBulk([...bulkFailed]);
 
   const onListKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -193,11 +209,29 @@ function ReviewInbox({ course }: { course: TeacherSyncCourse }) {
             </button>
           ))}
         </div>
-        <button type="button" disabled={checked.size === 0} onClick={() => void bulkApprove()}
+        <button type="button" disabled={checked.size === 0 || bulkBusy} onClick={() => void bulkApprove()}
           className="ms-auto inline-flex items-center gap-1.5 rounded-pill bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-40">
-          <CheckCheck className="size-4" aria-hidden /> {t("bulkApproveCta", { count: checked.size })}
+          <CheckCheck className="size-4" aria-hidden /> {bulkBusy ? t("bulkWorking") : t("bulkApproveCta", { count: checked.size })}
         </button>
       </div>
+
+      {/* Persistent partial-failure record (F22): survives the toast, names
+          both counts, and retries ONLY the failed items. */}
+      {bulkSummary ? (
+        <div role="alert" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-card border border-warning/40 bg-warning/10 px-4 py-2.5 text-[13px] font-bold text-ink">
+          {t("bulkPartialBanner", { done: bulkSummary.done, failed: bulkSummary.failed })}
+          <span className="flex gap-2">
+            <button type="button" disabled={bulkBusy} onClick={() => void retryFailed()}
+              className="rounded-pill border border-warning/60 px-3 py-1 text-[12px] font-extrabold disabled:opacity-50">
+              {bulkBusy ? t("bulkWorking") : t("bulkRetryFailed", { count: bulkSummary.failed })}
+            </button>
+            <button type="button" onClick={() => { setBulkSummary(null); setBulkFailed(new Set()); }}
+              className="rounded-pill px-2 py-1 text-[12px] font-extrabold" aria-label={t("dismiss")}>
+              ✕
+            </button>
+          </span>
+        </div>
+      ) : null}
 
       <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(280px,2fr)_3fr]">
         {/* Left: item list */}
@@ -239,6 +273,13 @@ function ReviewInbox({ course }: { course: TeacherSyncCourse }) {
                             ⊘ {t("removedAtSource")}
                           </span>
                         ) : null}
+                        {/* Per-item failure marker (F22): a failed bulk item
+                            stays visibly failed after the toast fades. */}
+                        {alignmentId && bulkFailed.has(alignmentId) ? (
+                          <span className="rounded-pill border border-error/40 bg-error/10 px-1.5 py-0.5 text-[10.5px] font-extrabold text-error">
+                            {t("bulkItemFailed")}
+                          </span>
+                        ) : null}
                         {item.alignment ? <ConfidenceBar confidence={item.alignment.confidence} /> : null}
                       </span>
                     </button>
@@ -272,6 +313,13 @@ function ItemDetail({ itemId, onChanged }: { itemId: string; onChanged: () => vo
   const detail = useResult(() => getTeacherSyncItem(itemId), [itemId]);
   const learners = useResult(() => getTeacherItemLearners(itemId), [itemId]);
   const [editing, setEditing] = React.useState(false);
+  // Inline single-action failure (F23): the ITEM shows what failed and offers
+  // retry; the toast is a secondary echo, not the record.
+  const [failedAction, setFailedAction] = React.useState<{
+    action: AlignmentReviewAction;
+    edit?: { unitId?: string; objectiveIds?: string[]; subject?: string };
+  } | null>(null);
+  const [reviewBusy, setReviewBusy] = React.useState(false);
 
   if (detail.status === "loading") return <Loading label={t("title")} />;
   if (detail.status === "error" || !detail.data) return <ErrorState onRetry={detail.reload} />;
@@ -279,20 +327,37 @@ function ItemDetail({ itemId, onChanged }: { itemId: string; onChanged: () => vo
   const alignment = item.alignment;
 
   const review = async (action: AlignmentReviewAction, edit?: { unitId?: string; objectiveIds?: string[]; subject?: string }) => {
-    if (!alignment) return;
+    if (!alignment || reviewBusy) return;
+    setReviewBusy(true);
+    setFailedAction(null);
     const res = await reviewItemAlignment(alignment.id, { action, edit });
+    setReviewBusy(false);
     if (res.status === "success" && res.data) {
       toast(t(`reviewed.${action}`), { tone: "success" });
       setEditing(false);
       detail.reload();
       onChanged();
     } else {
+      setFailedAction({ action, edit });
       toast(t("actionFailed"), { tone: "error" });
     }
   };
 
   return (
     <article className="rounded-card border border-default bg-card p-4 shadow-card">
+      {failedAction ? (
+        <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-card border border-error/40 bg-error/10 px-3.5 py-2 text-[13px] font-bold text-error">
+          {t("itemActionFailed", { action: t(`actionName.${failedAction.action}`) })}
+          <button
+            type="button"
+            disabled={reviewBusy}
+            onClick={() => void review(failedAction.action, failedAction.edit)}
+            className="rounded-pill border border-error/50 px-3 py-1 text-[12px] font-extrabold disabled:opacity-50"
+          >
+            {t("retry")}
+          </button>
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-start gap-2">
         <ProviderChip provider={item.provider} />
         <div className="min-w-0 flex-1">

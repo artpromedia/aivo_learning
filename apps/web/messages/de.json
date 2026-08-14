@@ -4643,7 +4643,23 @@
       "saveMapping": "Zuordnung speichern",
       "cancel": "Abbrechen",
       "openAtSource": "Im Original öffnen",
-      "reviewOnWeb": "Zuordnungen prüfen und freigeben Sie in der Web-App."
+      "reviewOnWeb": "Zuordnungen prüfen und freigeben Sie in der Web-App.",
+      "bulkWorking": "Wird ausgeführt…",
+      "bulkPartialBanner": "{done} genehmigt · {failed} fehlgeschlagen — fehlgeschlagene Einträge sind in der Liste markiert.",
+      "bulkRetryFailed": "{count} fehlgeschlagene wiederholen",
+      "dismiss": "Schließen",
+      "bulkItemFailed": "Genehmigung fehlgeschlagen",
+      "itemActionFailed": "{action} wurde nicht gespeichert — an diesem Eintrag wurde nichts geändert.",
+      "retry": "Erneut versuchen",
+      "actionName": {
+        "approve": "Genehmigen",
+        "edit": "Zuordnung bearbeiten",
+        "reject": "Ablehnen",
+        "supplemental": "Als ergänzend markieren",
+        "ignore": "Ignorieren",
+        "pin": "Anheften",
+        "unpin": "Lösen"
+      }
     }
   },
   "marketing": {
@@ -13292,7 +13308,18 @@
         "sendContext": "Kontext senden",
         "confirmDecline": "Ablehnung bestätigen",
         "cancel": "Abbrechen",
-        "savedStatus": "Gespeichert: {status}"
+        "savedStatus": "Gespeichert: {status}",
+        "announceMarkedRead": "Benachrichtigung als gelesen markiert",
+        "announceMarkFailed": "Konnte nicht als gelesen markiert werden",
+        "announceAllMarkedRead": "Alle Benachrichtigungen als gelesen markiert",
+        "markAllFailed": "Konnte nicht alle als gelesen markieren — nichts geändert. Erneut versuchen.",
+        "markFailed": "Konnte nicht als gelesen markiert werden",
+        "retryMark": "{text} erneut als gelesen markieren",
+        "retry": "Erneut versuchen",
+        "rowHint": "Öffnet den zugehörigen Bildschirm",
+        "saving": "Wird gespeichert…",
+        "tryAgain": "Erneut versuchen",
+        "announceRespSaved": "Antwort gespeichert"
       },
       "assessment": {
         "yourLearner": "Ihr Lernender",

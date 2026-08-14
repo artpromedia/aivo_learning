@@ -4643,7 +4643,23 @@
       "saveMapping": "매핑 저장",
       "cancel": "취소",
       "openAtSource": "원본에서 열기",
-      "reviewOnWeb": "정렬 검토와 승인은 웹 앱에서 하세요."
+      "reviewOnWeb": "정렬 검토와 승인은 웹 앱에서 하세요.",
+      "bulkWorking": "처리 중…",
+      "bulkPartialBanner": "{done}건 승인 · {failed}건 실패 — 실패한 항목은 목록에 표시됩니다.",
+      "bulkRetryFailed": "실패한 {count}건 다시 시도",
+      "dismiss": "닫기",
+      "bulkItemFailed": "승인 실패",
+      "itemActionFailed": "{action}이(가) 저장되지 않았습니다 — 이 항목은 변경되지 않았습니다.",
+      "retry": "다시 시도",
+      "actionName": {
+        "approve": "승인",
+        "edit": "매핑 편집",
+        "reject": "거부",
+        "supplemental": "보충으로 표시",
+        "ignore": "무시",
+        "pin": "고정",
+        "unpin": "고정 해제"
+      }
     }
   },
   "marketing": {
@@ -13292,7 +13308,18 @@
         "sendContext": "맥락 보내기",
         "confirmDecline": "거절 확인",
         "cancel": "취소",
-        "savedStatus": "저장됨: {status}"
+        "savedStatus": "저장됨: {status}",
+        "announceMarkedRead": "알림을 읽음으로 표시했습니다",
+        "announceMarkFailed": "읽음으로 표시하지 못했습니다",
+        "announceAllMarkedRead": "모든 알림을 읽음으로 표시했습니다",
+        "markAllFailed": "모두 읽음으로 표시하지 못했습니다 — 변경된 것이 없습니다. 다시 시도하세요.",
+        "markFailed": "읽음으로 표시하지 못했습니다",
+        "retryMark": "{text} 읽음 표시 다시 시도",
+        "retry": "다시 시도",
+        "rowHint": "관련 화면을 엽니다",
+        "saving": "저장 중…",
+        "tryAgain": "다시 시도",
+        "announceRespSaved": "응답이 저장되었습니다"
       },
       "assessment": {
         "yourLearner": "학습자",

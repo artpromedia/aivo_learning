@@ -4643,7 +4643,23 @@
       "saveMapping": "Guardar asignación",
       "cancel": "Cancelar",
       "openAtSource": "Abrir en el origen",
-      "reviewOnWeb": "Revise y apruebe las alineaciones en la aplicación web."
+      "reviewOnWeb": "Revise y apruebe las alineaciones en la aplicación web.",
+      "bulkWorking": "Procesando…",
+      "bulkPartialBanner": "{done} aprobados · {failed} fallidos — los elementos fallidos están marcados en la lista.",
+      "bulkRetryFailed": "Reintentar {count} fallidos",
+      "dismiss": "Descartar",
+      "bulkItemFailed": "aprobación fallida",
+      "itemActionFailed": "{action} no se guardó — nada cambió en este elemento.",
+      "retry": "Reintentar",
+      "actionName": {
+        "approve": "Aprobar",
+        "edit": "Editar asignación",
+        "reject": "Rechazar",
+        "supplemental": "Marcar como complementario",
+        "ignore": "Ignorar",
+        "pin": "Fijar",
+        "unpin": "Desfijar"
+      }
     }
   },
   "marketing": {
@@ -13292,7 +13308,18 @@
         "sendContext": "Enviar contexto",
         "confirmDecline": "Confirmar rechazo",
         "cancel": "Cancelar",
-        "savedStatus": "Guardado: {status}"
+        "savedStatus": "Guardado: {status}",
+        "announceMarkedRead": "Notificación marcada como leída",
+        "announceMarkFailed": "No se pudo marcar como leída",
+        "announceAllMarkedRead": "Todas las notificaciones marcadas como leídas",
+        "markAllFailed": "No se pudieron marcar todas como leídas — nada cambió. Inténtalo de nuevo.",
+        "markFailed": "No se pudo marcar como leída",
+        "retryMark": "Reintentar marcar {text} como leída",
+        "retry": "Reintentar",
+        "rowHint": "Abre la pantalla relacionada",
+        "saving": "Guardando…",
+        "tryAgain": "Inténtalo de nuevo",
+        "announceRespSaved": "Respuesta guardada"
       },
       "assessment": {
         "yourLearner": "tu estudiante",

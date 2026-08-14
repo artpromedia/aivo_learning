@@ -4643,7 +4643,23 @@
       "saveMapping": "対応付けを保存",
       "cancel": "キャンセル",
       "openAtSource": "元の場所で開く",
-      "reviewOnWeb": "アラインメントの確認と承認はウェブアプリで行えます。"
+      "reviewOnWeb": "アラインメントの確認と承認はウェブアプリで行えます。",
+      "bulkWorking": "処理中…",
+      "bulkPartialBanner": "{done} 件承認 · {failed} 件失敗 — 失敗した項目はリストに表示されています。",
+      "bulkRetryFailed": "失敗した {count} 件を再試行",
+      "dismiss": "閉じる",
+      "bulkItemFailed": "承認に失敗",
+      "itemActionFailed": "{action} は保存されませんでした — この項目は変更されていません。",
+      "retry": "再試行",
+      "actionName": {
+        "approve": "承認",
+        "edit": "マッピングを編集",
+        "reject": "却下",
+        "supplemental": "補足としてマーク",
+        "ignore": "無視",
+        "pin": "ピン留め",
+        "unpin": "ピン解除"
+      }
     }
   },
   "marketing": {
@@ -13292,7 +13308,18 @@
         "sendContext": "コンテキストを送信",
         "confirmDecline": "却下を確定",
         "cancel": "キャンセル",
-        "savedStatus": "保存済み: {status}"
+        "savedStatus": "保存済み: {status}",
+        "announceMarkedRead": "通知を既読にしました",
+        "announceMarkFailed": "既読にできませんでした",
+        "announceAllMarkedRead": "すべての通知を既読にしました",
+        "markAllFailed": "すべて既読にできませんでした — 変更はありません。再試行してください。",
+        "markFailed": "既読にできませんでした",
+        "retryMark": "{text} を再度既読にする",
+        "retry": "再試行",
+        "rowHint": "関連画面を開きます",
+        "saving": "保存中…",
+        "tryAgain": "再試行",
+        "announceRespSaved": "回答を保存しました"
       },
       "assessment": {
         "yourLearner": "お子さま",

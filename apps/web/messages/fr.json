@@ -4643,7 +4643,23 @@
       "saveMapping": "Enregistrer l'association",
       "cancel": "Annuler",
       "openAtSource": "Ouvrir à la source",
-      "reviewOnWeb": "Passez en revue et approuvez les alignements dans l'application web."
+      "reviewOnWeb": "Passez en revue et approuvez les alignements dans l'application web.",
+      "bulkWorking": "En cours…",
+      "bulkPartialBanner": "{done} approuvés · {failed} en échec — les éléments en échec sont marqués dans la liste.",
+      "bulkRetryFailed": "Réessayer les {count} échecs",
+      "dismiss": "Fermer",
+      "bulkItemFailed": "échec de l'approbation",
+      "itemActionFailed": "{action} n'a pas été enregistré — rien n'a changé sur cet élément.",
+      "retry": "Réessayer",
+      "actionName": {
+        "approve": "Approuver",
+        "edit": "Modifier le mappage",
+        "reject": "Rejeter",
+        "supplemental": "Marquer comme complémentaire",
+        "ignore": "Ignorer",
+        "pin": "Épingler",
+        "unpin": "Désépingler"
+      }
     }
   },
   "marketing": {
@@ -13292,7 +13308,18 @@
         "sendContext": "Envoyer le contexte",
         "confirmDecline": "Confirmer le refus",
         "cancel": "Annuler",
-        "savedStatus": "Enregistré : {status}"
+        "savedStatus": "Enregistré : {status}",
+        "announceMarkedRead": "Notification marquée comme lue",
+        "announceMarkFailed": "Impossible de marquer comme lue",
+        "announceAllMarkedRead": "Toutes les notifications marquées comme lues",
+        "markAllFailed": "Impossible de tout marquer comme lu — rien n'a changé. Réessayez.",
+        "markFailed": "Impossible de marquer comme lue",
+        "retryMark": "Réessayer de marquer {text} comme lue",
+        "retry": "Réessayer",
+        "rowHint": "Ouvre l'écran associé",
+        "saving": "Enregistrement…",
+        "tryAgain": "Réessayer",
+        "announceRespSaved": "Réponse enregistrée"
       },
       "assessment": {
         "yourLearner": "votre apprenant",

@@ -439,6 +439,17 @@ export const markAllPlatformNotificationsRead = (beforeTs?: string) =>
 export const dismissPlatformNotification = (id: string) =>
   bffMutate<{ id: string; dismissed: boolean }>("DELETE", `admin/api/admin-svc/notifications/${encodeURIComponent(id)}`);
 
+// --- Impersonation (D-09 / F21) ---------------------------------------------
+/** Remote kill switch for a stuck-active impersonation session. HIGH RISK:
+ *  platform_admin only, step-up-gated + reason server-side, audited with the
+ *  original actor recorded. */
+export const endImpersonationSession = (sessionId: string, reason: string) =>
+  bffMutate<{ ended: boolean; sessionId: string; alreadyEnded?: boolean }>(
+    "POST",
+    `identity/api/impersonation/sessions/${encodeURIComponent(sessionId)}/end`,
+    { reason },
+  );
+
 // --- Collaboration limits ---------------------------------------------------
 export const getContractCollaborationLimits = (contractId: string): Promise<Result<ContractCollaborationLimits>> =>
   // client read kept here because the contract id is entered in the form island.
