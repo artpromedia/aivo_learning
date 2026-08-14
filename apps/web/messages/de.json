@@ -246,6 +246,7 @@
       "checkInboxBodyWith": "Wir haben einen Bestätigungslink an {email} gesendet. Klicken Sie darauf, um die Einrichtung Ihres Kontos abzuschließen.",
       "resend": "E-Mail erneut senden",
       "resent": "E-Mail gesendet – prüfen Sie Ihren Posteingang",
+      "resendFailed": "Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es gleich noch einmal.",
       "verifyingTitle": "Wird verifiziert …",
       "verifyingBody": "Einen Moment – wir bestätigen Ihre E-Mail.",
       "successTitle": "Sie sind verifiziert!",

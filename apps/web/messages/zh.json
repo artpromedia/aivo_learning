@@ -246,6 +246,7 @@
       "checkInboxBodyWith": "我们已向 {email} 发送了一个验证链接。点击它以完成账户设置。",
       "resend": "重新发送邮件",
       "resent": "邮件已发送 — 请查收收件箱",
+      "resendFailed": "我们无法发送邮件。请稍后重试。",
       "verifyingTitle": "正在验证…",
       "verifyingBody": "请稍候 — 我们正在确认您的邮箱。",
       "successTitle": "您已验证通过！",

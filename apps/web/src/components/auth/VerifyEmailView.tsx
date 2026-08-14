@@ -14,6 +14,7 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
   const [errMsg, setErrMsg] = React.useState<string | null>(null);
   const [resending, setResending] = React.useState(false);
   const [resent, setResent] = React.useState(false);
+  const [resendFailed, setResendFailed] = React.useState(false);
 
   React.useEffect(() => {
     if (!token) return;
@@ -48,19 +49,35 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
   const resend = async () => {
     if (!email) return;
     setResending(true);
+    setResendFailed(false);
     try {
-      await fetch("/api/bff/identity/api/auth/send-verification-email", {
+      const res = await fetch("/api/bff/identity/api/auth/send-verification-email", {
         // proxied through identity-svc /api/auth/send-verification-email
         // (the BFF forwards the session token)
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email }),
       });
+      // This button used to report "Resent" unconditionally — a 401/503 from
+      // the proxy or an email-provider outage looked like success while no
+      // email existed anywhere. Only claim success when the request landed.
+      if (!res.ok) {
+        setResendFailed(true);
+        return;
+      }
       setResent(true);
+    } catch {
+      setResendFailed(true);
     } finally {
       setResending(false);
     }
   };
+
+  const resendError = resendFailed ? (
+    <p role="alert" className="mx-auto mt-3 max-w-sm rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">
+      {t("resendFailed")}
+    </p>
+  ) : null;
 
   return (
     <>
@@ -82,6 +99,7 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
               <Button type="button" size="lg" shape="rounded" fullWidth className="mt-5" onClick={resend} disabled={resending || resent} loading={resending}>
                 {resent ? t("resent") : t("resend")}
               </Button>
+              {resendError}
             </>
           )}
         </div>
@@ -121,9 +139,12 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
           <h1 className="font-heading text-2xl font-bold text-ink">{t("errorTitle")}</h1>
           <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{errMsg ?? t("invalid")}</p>
           {email && (
-            <Button type="button" size="lg" shape="rounded" fullWidth className="mt-5" onClick={resend} disabled={resending || resent} loading={resending}>
-              {resent ? t("resent") : t("resend")}
-            </Button>
+            <>
+              <Button type="button" size="lg" shape="rounded" fullWidth className="mt-5" onClick={resend} disabled={resending || resent} loading={resending}>
+                {resent ? t("resent") : t("resend")}
+              </Button>
+              {resendError}
+            </>
           )}
         </div>
       )}

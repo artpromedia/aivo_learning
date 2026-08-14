@@ -560,3 +560,94 @@ test("worker drains end-to-end through a Postmark stub", async () => {
   await handle.stop();
   setEmailOutboxDb(null);
 });
+
+// ─── deliverOne routing: local templates never depend on Postmark server
+// templates (the verify_email regression: identity-svc's durable fallback
+// rows dead-lettered with 501 Template Not Found when the Postmark account
+// had no server-side template for the alias) ────────────────────────────────
+import { deliverOne } from "../src/lib/email-worker.js";
+import type { ReservedEmailRow } from "../src/lib/email-outbox.js";
+
+function templateRow(alias: string, model: Record<string, unknown>): ReservedEmailRow {
+  return {
+    id: "row-1",
+    send_kind: "template",
+    to_email: "user@example.com",
+    subject: null,
+    html_body: null,
+    text_body: null,
+    template_alias: alias,
+    template_model: model,
+    tag: alias,
+    reply_to: null,
+    metadata: null,
+    attempt: 0,
+    max_attempts: 6,
+  } as ReservedEmailRow;
+}
+
+test("deliverOne renders known aliases locally instead of calling Postmark's template API", async () => {
+  const calls: Array<[string, Record<string, unknown>]> = [];
+  const out = await deliverOne(
+    templateRow("verify_email", { verifyUrl: "https://aivolearning.com/verify-email?token=abc123", name: "Ofem" }),
+    {
+      sendRaw: async (opts) => {
+        calls.push(["raw", opts as unknown as Record<string, unknown>]);
+        return { messageId: "pm-raw-1", status: "sent" as const };
+      },
+      sendTemplate: async (opts) => {
+        calls.push(["template", opts as unknown as Record<string, unknown>]);
+        return { messageId: "pm-tpl-1", status: "sent" as const };
+      },
+    },
+  );
+  assert.equal(out.messageId, "pm-raw-1");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], "raw");
+  const sent = calls[0][1] as { subject: string; htmlBody: string; textBody: string };
+  // The locally rendered body must carry the verification link intact.
+  assert.ok(sent.htmlBody.includes("https://aivolearning.com/verify-email?token=abc123"));
+  assert.ok(sent.textBody.includes("https://aivolearning.com/verify-email?token=abc123"));
+  assert.ok(sent.subject.length > 0);
+});
+
+test("deliverOne falls through to Postmark's template API only for unknown aliases", async () => {
+  const calls: string[] = [];
+  const out = await deliverOne(templateRow("some_postmark_hosted_alias", { a: 1 }), {
+    sendRaw: async () => {
+      calls.push("raw");
+      return { messageId: "pm-raw-2", status: "sent" as const };
+    },
+    sendTemplate: async (opts) => {
+      calls.push("template");
+      assert.equal(opts.templateAlias, "some_postmark_hosted_alias");
+      return { messageId: "pm-tpl-2", status: "sent" as const };
+    },
+  });
+  assert.equal(out.messageId, "pm-tpl-2");
+  assert.deepEqual(calls, ["template"]);
+});
+
+test("deliverOne sends raw rows through the raw sender unchanged", async () => {
+  const out = await deliverOne(
+    {
+      ...templateRow("ignored", {}),
+      send_kind: "raw",
+      template_alias: null,
+      template_model: null,
+      subject: "Hello",
+      html_body: "<p>Hi</p>",
+      text_body: "Hi",
+    } as ReservedEmailRow,
+    {
+      sendRaw: async (opts) => {
+        assert.equal((opts as { subject: string }).subject, "Hello");
+        return { messageId: "pm-raw-3", status: "sent" as const };
+      },
+      sendTemplate: async () => {
+        throw new Error("template sender must not be called for raw rows");
+      },
+    },
+  );
+  assert.equal(out.messageId, "pm-raw-3");
+});
