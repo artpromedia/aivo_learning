@@ -21,6 +21,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import {
   getEvidenceReadiness,
   getStaffCaseload,
@@ -35,15 +36,16 @@ import { NotEnabledState } from "./NotEnabledState";
 import { LifecycleStateChip } from "./LifecycleStateChip";
 import { Freshness } from "./Freshness";
 
-const SEVERITY_META: Record<string, { label: string; text: string; bg: string }> = {
-  blocking: { label: "Blocking", text: "#B91C1C", bg: "#FEECEB" },
-  required: { label: "Required", text: "#B45309", bg: "#FEF7E6" },
-  advisory: { label: "Advisory", text: "#075985", bg: "#E0F2FE" },
+const SEVERITY_COLOR: Record<string, { text: string; bg: string }> = {
+  blocking: { text: "#B91C1C", bg: "#FEECEB" },
+  required: { text: "#B45309", bg: "#FEF7E6" },
+  advisory: { text: "#075985", bg: "#E0F2FE" },
 };
 const SEVERITY_RANK: Record<string, number> = { blocking: 0, required: 1, advisory: 2 };
 
 interface LearnerRow {
   learnerId: string;
+  learnerName: string | null;
   planId: string;
   lifecycleState: string | null;
   actions: StaffCaseloadActionWire[];
@@ -54,6 +56,7 @@ interface LearnerRow {
 type Boot = "loading" | "ready" | "not_enabled" | "error";
 
 export function CaseManagerCenter() {
+  const t = useTranslations("iep.canonical.caseManager");
   const [boot, setBoot] = React.useState<Boot>("loading");
   const [bootError, setBootError] = React.useState<string | null>(null);
   const [actionsUnavailable, setActionsUnavailable] = React.useState<string | null>(null);
@@ -73,14 +76,14 @@ export function CaseManagerCenter() {
         return;
       }
       setBoot("error");
-      setBootError(caseloadR.error?.message ?? "Could not load your caseload.");
+      setBootError(caseloadR.error?.message ?? t("loadErrorTitle"));
       return;
     }
 
     const caseload = caseloadR.data ?? [];
     const actions = actionsR.status === "success" ? (actionsR.data ?? []) : [];
     if (actionsR.status !== "success" && !isCanonicalNotEnabled(actionsR.error)) {
-      setActionsUnavailable(actionsR.error?.message ?? "The next-action list is temporarily unavailable.");
+      setActionsUnavailable(actionsR.error?.message ?? t("reasonUnavailable"));
     }
 
     const byLearner = new Map<string, StaffCaseloadActionWire[]>();
@@ -92,6 +95,7 @@ export function CaseManagerCenter() {
       const evR = evidenceResults[i];
       return {
         learnerId: c.learnerId,
+        learnerName: c.learnerName,
         planId: c.planId,
         lifecycleState: c.lifecycleState,
         actions: byLearner.get(c.learnerId) ?? [],
@@ -107,6 +111,7 @@ export function CaseManagerCenter() {
       if (!nextRows.some((r) => r.learnerId === a.learnerId)) {
         nextRows.push({
           learnerId: a.learnerId,
+          learnerName: a.learnerName,
           planId: a.planId,
           lifecycleState: null,
           actions: byLearner.get(a.learnerId) ?? [],
@@ -119,6 +124,10 @@ export function CaseManagerCenter() {
     setRows(nextRows);
     setFetchedAt(Date.now());
     setBoot("ready");
+    // `t` intentionally excluded: it is only read for rare fallback error
+    // copy, and depending on it would re-run this load on every render
+    // whose translator function identity isn't referentially stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   React.useEffect(() => {
@@ -136,7 +145,7 @@ export function CaseManagerCenter() {
   if (boot === "error") {
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title="Could not load your caseload" body={bootError ?? undefined} onRetry={load} />
+        <ErrorState title={t("loadErrorTitle")} body={bootError ?? undefined} onRetry={load} />
       </div>
     );
   }
@@ -158,28 +167,22 @@ export function CaseManagerCenter() {
     <div className="mx-auto flex max-w-[980px] flex-col gap-5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-xl font-bold text-ink">Case-manager command center</h1>
-          <p className="text-[13px] text-muted-faint">Your caseload&apos;s next required actions, deadlines, and evidence gaps.</p>
+          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+          <p className="text-[13px] text-muted-faint">{t("subtitle")}</p>
         </div>
         <Freshness fetchedAt={fetchedAt} onRefresh={load} />
       </div>
 
       {actionsUnavailable && (
         <div role="status" className="rounded-input border border-default bg-surface px-4 py-3 text-[12.5px] font-semibold text-muted-strong">
-          The next-action list is temporarily unavailable ({actionsUnavailable}) — lifecycle state below is still current.
+          {t("actionsUnavailable", { reason: actionsUnavailable })}
         </div>
       )}
 
       {rows.length === 0 ? (
-        <EmptyState
-          title="Nothing on your caseload"
-          body="You have no active case-manager assignments yet. Once a team adds you as a case manager on a learner's plan, they'll appear here."
-        />
+        <EmptyState title={t("emptyCaseloadTitle")} body={t("emptyCaseloadBody")} />
       ) : totalActions === 0 ? (
-        <EmptyState
-          title="All clear for today"
-          body={`Every learner on your caseload (${rows.length}) has no open deadline, pending consent, missing signature, or undecided recommendation right now.`}
-        />
+        <EmptyState title={t("allClearTitle")} body={t("allClearBody", { count: rows.length })} />
       ) : null}
 
       {rows.length > 0 && (
@@ -194,36 +197,40 @@ export function CaseManagerCenter() {
 }
 
 function LearnerActionCard({ row }: { row: LearnerRow }) {
+  const t = useTranslations("iep.canonical.caseManager");
+  const tName = useTranslations("iep.canonical");
   return (
     <li className="rounded-[16px] border border-default bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[12px] font-bold text-ink-2">Learner {row.learnerId.slice(0, 8)}…</span>
+          <span className="text-[12px] font-bold text-ink-2">{row.learnerName ?? tName("nameUnavailable")}</span>
           {row.lifecycleState ? (
             <LifecycleStateChip state={row.lifecycleState} />
           ) : (
-            <span className="text-[11px] font-bold text-muted-faint">lifecycle unavailable</span>
+            <span className="text-[11px] font-bold text-muted-faint">{t("lifecycleUnavailable")}</span>
           )}
         </div>
         <Link href={`/learners/${encodeURIComponent(row.learnerId)}/iep`} className="text-[12px] font-extrabold text-primary underline underline-offset-2">
-          Open learner IEP
+          {t("openLearnerIep")}
         </Link>
       </div>
 
       {row.actions.length === 0 ? (
-        <p className="mt-2 text-[12.5px] text-muted">No open actions for this learner right now.</p>
+        <p className="mt-2 text-[12.5px] text-muted">{t("noOpenActions")}</p>
       ) : (
         <ul className="mt-2.5 flex flex-col gap-1.5">
           {row.actions.map((a, i) => {
-            const sev = SEVERITY_META[a.severity] ?? SEVERITY_META.advisory;
+            const sev = SEVERITY_COLOR[a.severity] ?? SEVERITY_COLOR.advisory;
             return (
               <li key={`${a.kind}-${i}`} className="flex flex-wrap items-center gap-2 text-[12.5px]">
                 <span className="inline-flex items-center rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold" style={{ color: sev.text, backgroundColor: sev.bg }}>
-                  {sev.label}
+                  {t(`severity.${a.severity}` as "severity.advisory")}
                 </span>
-                <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-faint">{a.kind}</span>
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-faint">
+                  {t(`kind.${a.kind}` as "kind.deadline")}
+                </span>
                 <span className="text-ink-2">{a.description}</span>
-                {a.dueAt && <span className="text-muted-faint">— due {new Date(a.dueAt).toLocaleDateString()}</span>}
+                {a.dueAt && <span className="text-muted-faint">{t("dueDate", { date: new Date(a.dueAt).toLocaleDateString() })}</span>}
               </li>
             );
           })}
@@ -244,28 +251,29 @@ function EvidenceGaps({
   unavailable: string | null;
   learnerId: string;
 }) {
+  const t = useTranslations("iep.canonical.caseManager");
   if (unavailable) {
-    return <p className="mt-2.5 border-t border-default pt-2 text-[11.5px] text-muted-faint">Evidence readiness unavailable — {unavailable}.</p>;
+    return <p className="mt-2.5 border-t border-default pt-2 text-[11.5px] text-muted-faint">{t("evidenceUnavailable", { reason: unavailable })}</p>;
   }
   if (!evidence) return null;
   const gaps = evidence.goals.filter((g) => g.observations.state === "missing" || g.freshness.state !== "ok");
   if (gaps.length === 0) {
-    return <p className="mt-2.5 border-t border-default pt-2 text-[11.5px] font-semibold text-emerald-700">No evidence gaps on this learner&apos;s active goals.</p>;
+    return <p className="mt-2.5 border-t border-default pt-2 text-[11.5px] font-semibold text-emerald-700">{t("noEvidenceGaps")}</p>;
   }
   return (
     <div className="mt-2.5 border-t border-default pt-2">
-      <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Evidence gaps ({gaps.length})</div>
+      <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("evidenceGapsHeading", { count: gaps.length })}</div>
       <ul className="mt-1 flex flex-col gap-1">
         {gaps.map((g) => (
           <li key={g.goalId} className="text-[11.5px] text-muted-strong">
             <span className="font-bold text-ink-2">{g.statement}</span>
-            {g.observations.state === "missing" && <span> — {g.observations.reason ?? "insufficient observations"}</span>}
+            {g.observations.state === "missing" && <span> — {g.observations.reason ?? t("insufficientObservations")}</span>}
             {g.freshness.state !== "ok" && g.freshness.reason && <span> — {g.freshness.reason}</span>}
           </li>
         ))}
       </ul>
       <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/readiness`} className="mt-1 inline-block text-[11.5px] font-extrabold text-primary underline underline-offset-2">
-        Open evidence readiness
+        {t("openEvidenceReadiness")}
       </Link>
     </div>
   );

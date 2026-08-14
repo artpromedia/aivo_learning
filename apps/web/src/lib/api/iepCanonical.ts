@@ -1254,13 +1254,17 @@ export function getLearnerTimeline(learnerId: string, opts?: { asOf?: string }):
 
 /**
  * `GET /api/iep/staff/me/caseload` — the SIGNED-IN case manager's own active
- * `sped_team_memberships` (role `case_manager`). There is no school- or
- * district-scoped equivalent in this service yet (no admin enumeration of
- * every case manager's roster) — callers must not present this as anything
- * broader than "your own caseload".
+ * `sped_team_memberships` (role `case_manager`). School-/district-wide
+ * enumeration lives at `getSchoolSpedCaseload` below — callers must not
+ * present THIS list as anything broader than "your own caseload".
+ * `learnerName` is resolved server-side (`resolveLearnerNames`,
+ * tenant-scoped to the same authz boundary as the row) and is `null` only
+ * for a genuine data-integrity gap — never a fabricated placeholder; render
+ * the localized "name unavailable" fallback in that case.
  */
 export interface StaffCaseloadRowWire {
   learnerId: string;
+  learnerName: string | null;
   planId: string;
   lifecycleState: string;
   nextDeadline: OpenDeadlineWire | null;
@@ -1280,10 +1284,11 @@ export function getStaffCaseload(): Promise<Result<StaffCaseloadRowWire[]>> {
  * `dueAt` (nulls last) server-side. Deliberately carries no aggregate
  * risk/priority score — each condition is its own row with its own
  * `kind`/`severity`, never blended into one number (handoff acceptance
- * rule).
+ * rule). `learnerName` is resolved the same way as `StaffCaseloadRowWire`'s.
  */
 export interface StaffCaseloadActionWire {
   learnerId: string;
+  learnerName: string | null;
   planId: string;
   kind: "deadline" | "consent" | "signature" | "decision";
   description: string;
@@ -1293,6 +1298,56 @@ export interface StaffCaseloadActionWire {
 
 export function getStaffCaseloadActions(): Promise<Result<StaffCaseloadActionWire[]>> {
   return callCanonical(`/staff/me/caseload-actions`);
+}
+
+/**
+ * `GET /api/iep/schools/:schoolId/sped/caseload` — school-WIDE SPED caseload
+ * enumeration: every learner at the school with an IEP plan, one row each.
+ * Distinct from `getStaffCaseload` above (the signed-in case manager's own
+ * list only) — this is the admin-facing roster `SchoolSpedWorkspaceCanonical`
+ * renders. SPED_LEAD/SCHOOL_ADMIN need a verified school assignment;
+ * DISTRICT_ADMIN/PLATFORM_ADMIN need an audited support reason
+ * (`requireSchoolCaseloadScope`). Paginated (`limit`/`offset`, server caps
+ * `limit` at 200) — `total` may exceed the returned `rows.length`.
+ */
+export interface SchoolCaseloadActiveVersionWire {
+  id: string;
+  effectiveStart: string | null;
+  effectiveEnd: string | null;
+}
+export interface SchoolCaseloadOpenItemsWire {
+  pendingConsents: number;
+  unsignedRequiredSignatures: number;
+  overdueDeadlines: number;
+}
+export interface SchoolCaseloadRowWire {
+  learnerId: string;
+  learnerName: string | null;
+  planId: string;
+  caseManager: { personId: string } | null;
+  caseManagerUnavailableReason: string | null;
+  lifecycleState: string;
+  activeVersion: SchoolCaseloadActiveVersionWire | null;
+  openItems: SchoolCaseloadOpenItemsWire;
+  evidenceGapCount: number;
+}
+export interface SchoolCaseloadWire {
+  schoolId: string;
+  rows: SchoolCaseloadRowWire[];
+  limit: number;
+  offset: number;
+  total: number;
+}
+
+export function getSchoolSpedCaseload(
+  schoolId: string,
+  opts?: { limit?: number; offset?: number },
+): Promise<Result<SchoolCaseloadWire>> {
+  const params = new URLSearchParams();
+  if (opts?.limit != null) params.set("limit", String(opts.limit));
+  if (opts?.offset != null) params.set("offset", String(opts.offset));
+  const qs = params.toString();
+  return callCanonical(`/schools/${encodeURIComponent(schoolId)}/sped/caseload${qs ? `?${qs}` : ""}`);
 }
 
 /** One goal's evidence status (`read-models.ts` `getIepEvidenceReadiness`). */

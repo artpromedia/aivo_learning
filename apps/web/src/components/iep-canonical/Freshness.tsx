@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 /**
  * "Refreshed HH:MM" → "stale — last refreshed HH:MM" past `staleAfterMs`,
@@ -18,6 +19,7 @@ export function Freshness({
   onRefresh: () => void;
   staleAfterMs?: number;
 }) {
+  const t = useTranslations("iep.canonical.freshness");
   const [now, setNow] = React.useState(() => Date.now());
   React.useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 60_000);
@@ -31,17 +33,17 @@ export function Freshness({
     <div className="flex items-center gap-2 text-[11px] font-bold text-muted-faint">
       {stale ? (
         <span className="inline-flex items-center gap-1 text-amber-700">
-          <span aria-hidden="true">◷</span> stale — last refreshed {timestamp}
+          <span aria-hidden="true">◷</span> {t("stale", { time: timestamp })}
         </span>
       ) : (
-        <span>Refreshed {timestamp}</span>
+        <span>{t("refreshed", { time: timestamp })}</span>
       )}
       <button
         type="button"
         onClick={onRefresh}
         className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        Refresh
+        {t("refresh")}
       </button>
     </div>
   );

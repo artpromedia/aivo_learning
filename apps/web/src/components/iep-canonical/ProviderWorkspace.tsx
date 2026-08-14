@@ -25,6 +25,7 @@
  *      the prescription's session length), never blended into one score.
  */
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   getProviderServices,
   logServiceDelivery,
@@ -34,6 +35,7 @@ import {
   type ServicePrescriptionWire,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
+import { useLearnerNames } from "@/lib/api/useLearnerNames";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "./NotEnabledState";
@@ -41,26 +43,42 @@ import { Pill } from "./Pill";
 import { Freshness } from "./Freshness";
 import { SERVICE_SESSION_OUTCOME_META } from "./tokens";
 
-const OUTCOMES: { value: LogServiceDeliveryInput["outcome"]; label: string }[] = [
-  { value: "delivered", label: "Delivered" },
-  { value: "partial", label: "Partially delivered" },
-  { value: "missed_learner_absent", label: "Missed — learner absent" },
-  { value: "missed_provider_cancelled", label: "Missed — I cancelled" },
-  { value: "missed_school_closed", label: "Missed — school closed" },
-  { value: "missed_other", label: "Missed — other reason" },
+const OUTCOME_VALUES: LogServiceDeliveryInput["outcome"][] = [
+  "delivered",
+  "partial",
+  "missed_learner_absent",
+  "missed_provider_cancelled",
+  "missed_school_closed",
+  "missed_other",
 ];
+/** Maps a wire outcome value to its message key under `providerWorkspace.outcomes.*`. */
+const OUTCOME_MESSAGE_KEY: Record<LogServiceDeliveryInput["outcome"], string> = {
+  delivered: "delivered",
+  partial: "partial",
+  missed_learner_absent: "missedLearnerAbsent",
+  missed_provider_cancelled: "missedProviderCancelled",
+  missed_school_closed: "missedSchoolClosed",
+  missed_other: "missedOther",
+};
 
 function newSourceEventId() {
   return `web-provider-log-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function ProviderWorkspace() {
+  const t = useTranslations("iep.canonical.providerWorkspace");
   const [week, setWeek] = React.useState<string | undefined>(undefined);
   const r = useResult(() => getProviderServices(week ? { week } : undefined), [week]);
   const [fetchedAt, setFetchedAt] = React.useState<number | null>(null);
   React.useEffect(() => {
     if (r.status === "success") setFetchedAt(Date.now());
   }, [r.status, r.data]);
+
+  const learnerIds = React.useMemo(
+    () => [...new Set((r.data?.prescriptions ?? []).map((p) => p.learnerId))],
+    [r.data],
+  );
+  const nameFor = useLearnerNames(learnerIds);
 
   if (r.status === "loading") {
     return (
@@ -77,7 +95,7 @@ export function ProviderWorkspace() {
     if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title="Could not load your service workspace" body={r.error?.message} onRetry={r.reload} />
+        <ErrorState title={t("errorBootTitle")} body={r.error?.message} onRetry={r.reload} />
       </div>
     );
   }
@@ -95,37 +113,35 @@ export function ProviderWorkspace() {
     <div className="mx-auto flex max-w-[960px] flex-col gap-5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-xl font-bold text-ink">Provider workspace</h1>
-          <p className="text-[13px] text-muted-faint">
-            Your assigned learners, this week&apos;s sessions, and the make-up ledger.
-          </p>
+          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+          <p className="text-[13px] text-muted-faint">{t("subtitle")}</p>
         </div>
         <Freshness fetchedAt={fetchedAt} onRefresh={r.reload} />
       </div>
 
       <div role="note" className="rounded-input border border-default bg-surface px-4 py-2.5 text-[12px] font-semibold text-muted-strong">
-        No fee schedule exists in this account — session cost, billing amounts, and reimbursement figures are never
-        shown on this screen because none is ever sent to it.
+        {t("noFeeNote")}
       </div>
 
       <WeekPicker week={week} onChange={setWeek} />
 
-      <AssignedLearners prescriptionsByLearner={prescriptionsByLearner} />
+      <AssignedLearners prescriptionsByLearner={prescriptionsByLearner} nameFor={nameFor} />
 
-      <LogSessionForm prescriptions={data.prescriptions} onLogged={r.reload} />
+      <LogSessionForm prescriptions={data.prescriptions} onLogged={r.reload} nameFor={nameFor} />
 
       <ThisWeekSessions sessions={data.sessions} prescriptionsById={prescriptionsById} />
 
-      <MakeupLedger ledger={data.makeupLedger} prescriptionsById={prescriptionsById} />
+      <MakeupLedger ledger={data.makeupLedger} prescriptionsById={prescriptionsById} nameFor={nameFor} />
     </div>
   );
 }
 
 function WeekPicker({ week, onChange }: { week: string | undefined; onChange: (w: string | undefined) => void }) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
   return (
     <div className="flex items-center gap-2">
       <label htmlFor="pw-week" className="text-[12px] font-bold text-ink-2">
-        Week starting
+        {t("weekPickerLabel")}
       </label>
       <input
         id="pw-week"
@@ -136,38 +152,42 @@ function WeekPicker({ week, onChange }: { week: string | undefined; onChange: (w
       />
       {week && (
         <button type="button" onClick={() => onChange(undefined)} className="text-[12px] font-extrabold text-primary underline underline-offset-2">
-          Reset to this week
+          {t("weekPickerReset")}
         </button>
       )}
     </div>
   );
 }
 
-function AssignedLearners({ prescriptionsByLearner }: { prescriptionsByLearner: Map<string, ServicePrescriptionWire[]> }) {
+function AssignedLearners({
+  prescriptionsByLearner,
+  nameFor,
+}: {
+  prescriptionsByLearner: Map<string, ServicePrescriptionWire[]>;
+  nameFor: (learnerId: string) => string | null;
+}) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  const tName = useTranslations("iep.canonical");
   const learnerIds = [...prescriptionsByLearner.keys()];
   return (
     <section aria-labelledby="pw-learners-heading" className="flex flex-col gap-2.5">
       <h2 id="pw-learners-heading" className="text-[14px] font-extrabold text-ink">
-        Your assigned learners ({learnerIds.length})
+        {t("assignedLearnersHeading", { count: learnerIds.length })}
       </h2>
       {learnerIds.length === 0 ? (
-        <EmptyState
-          variant="compact"
-          title="No prescriptions assigned to you yet"
-          body="Once your district assigns you as a provider on a service prescription, that learner will appear here."
-        />
+        <EmptyState variant="compact" title={t("assignedLearnersEmptyTitle")} body={t("assignedLearnersEmptyBody")} />
       ) : (
         <ul className="grid gap-2.5 sm:grid-cols-2">
           {learnerIds.map((learnerId) => {
             const rx = prescriptionsByLearner.get(learnerId)!;
             return (
               <li key={learnerId} className="rounded-[16px] border border-default bg-card p-3.5">
-                <div className="font-mono text-[12px] font-bold text-ink-2">Learner {learnerId.slice(0, 8)}…</div>
+                <div className="text-[12px] font-bold text-ink-2">{t("learnerLabel", { name: nameFor(learnerId) ?? tName("nameUnavailable") })}</div>
                 <ul className="mt-1.5 flex flex-col gap-1">
                   {rx.map((p) => (
                     <li key={p.id} className="text-[12.5px] text-muted-strong">
-                      <span className="font-bold text-ink-2">{p.serviceType}</span> — {p.frequencyCount}× {p.frequencyPeriod},{" "}
-                      {p.sessionMinutes} min, {p.groupSize.replace(/_/g, " ")}
+                      <span className="font-bold text-ink-2">{p.serviceType}</span> —{" "}
+                      {t("sessionSummary", { count: p.frequencyCount, period: p.frequencyPeriod, minutes: p.sessionMinutes, groupSize: p.groupSize.replace(/_/g, " ") })}
                     </li>
                   ))}
                 </ul>
@@ -187,13 +207,14 @@ function ThisWeekSessions({
   sessions: ServiceDeliveryWire[];
   prescriptionsById: Map<string, ServicePrescriptionWire>;
 }) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
   return (
     <section aria-labelledby="pw-sessions-heading" className="flex flex-col gap-2.5">
       <h2 id="pw-sessions-heading" className="text-[14px] font-extrabold text-ink">
-        Sessions this week ({sessions.length})
+        {t("sessionsHeading", { count: sessions.length })}
       </h2>
       {sessions.length === 0 ? (
-        <EmptyState variant="compact" title="No sessions logged for this week" body="Log a session below once it happens." />
+        <EmptyState variant="compact" title={t("sessionsEmptyTitle")} body={t("sessionsEmptyBody")} />
       ) : (
         <ul className="flex flex-col gap-2">
           {sessions.map((s) => (
@@ -206,45 +227,57 @@ function ThisWeekSessions({
 }
 
 function SessionRow({ delivery, prescription }: { delivery: ServiceDeliveryWire; prescription: ServicePrescriptionWire | undefined }) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
   const meta = SERVICE_SESSION_OUTCOME_META[delivery.outcome] ?? SERVICE_SESSION_OUTCOME_META.missed_other;
   return (
     <li className="rounded-input border border-default bg-card p-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <Pill visual={meta} />
-        <span className="text-[12.5px] font-bold text-ink-2">{prescription?.serviceType ?? "Unknown service"}</span>
+        <span className="text-[12.5px] font-bold text-ink-2">{prescription?.serviceType ?? t("unknownService")}</span>
         <span className="text-[12px] text-muted-faint">{new Date(delivery.scheduledFor).toLocaleString()}</span>
       </div>
       <div className="mt-1.5 text-[12.5px] text-muted-strong">
-        Delivered {delivery.deliveredMinutes} min
-        {prescription ? ` of ${prescription.sessionMinutes} prescribed` : ""}
+        {t("deliveredMinutes", { minutes: delivery.deliveredMinutes })}
+        {prescription ? t("ofPrescribed", { minutes: prescription.sessionMinutes }) : ""}
       </div>
-      {delivery.cancellationReason && <p className="mt-1 text-[12px] text-muted-faint">Reason: {delivery.cancellationReason}</p>}
+      {delivery.cancellationReason && <p className="mt-1 text-[12px] text-muted-faint">{t("reasonLine", { reason: delivery.cancellationReason })}</p>}
       {delivery.makeupRequired && (
         <p className="mt-1.5 text-[12px] font-extrabold text-amber-700">
-          ⚠ Make-up owed{delivery.makeupOfDeliveryId ? " — scheduled" : ""}
+          {t("makeupOwedBadge")}
+          {delivery.makeupOfDeliveryId ? t("makeupScheduledSuffix") : ""}
         </p>
       )}
-      {delivery.note && <p className="mt-1 text-[12px] text-muted-faint">Note: {delivery.note}</p>}
+      {delivery.note && <p className="mt-1 text-[12px] text-muted-faint">{t("noteLine", { note: delivery.note })}</p>}
     </li>
   );
 }
 
-function MakeupLedger({ ledger, prescriptionsById }: { ledger: ServiceDeliveryWire[]; prescriptionsById: Map<string, ServicePrescriptionWire> }) {
+function MakeupLedger({
+  ledger,
+  prescriptionsById,
+  nameFor,
+}: {
+  ledger: ServiceDeliveryWire[];
+  prescriptionsById: Map<string, ServicePrescriptionWire>;
+  nameFor: (learnerId: string) => string | null;
+}) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  const tName = useTranslations("iep.canonical");
   return (
     <section aria-labelledby="pw-makeup-heading" className="flex flex-col gap-2.5">
       <h2 id="pw-makeup-heading" className="text-[14px] font-extrabold text-ink">
-        Make-up ledger ({ledger.length} owed)
+        {t("makeupHeading", { count: ledger.length })}
       </h2>
       {ledger.length === 0 ? (
-        <p className="text-[12.5px] font-semibold text-emerald-700">No make-up sessions are owed right now.</p>
+        <p className="text-[12.5px] font-semibold text-emerald-700">{t("makeupEmpty")}</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {ledger.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-2 rounded-input border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px]">
-              <span className="font-extrabold text-amber-800">Owed</span>
-              <span className="font-bold text-ink-2">{prescriptionsById.get(d.servicePrescriptionId)?.serviceType ?? "Unknown service"}</span>
-              <span className="text-muted-faint">— originally {new Date(d.scheduledFor).toLocaleDateString()}</span>
-              <span className="text-muted-faint">learner {d.learnerId.slice(0, 8)}…</span>
+              <span className="font-extrabold text-amber-800">{t("makeupOwedLabel")}</span>
+              <span className="font-bold text-ink-2">{prescriptionsById.get(d.servicePrescriptionId)?.serviceType ?? t("unknownService")}</span>
+              <span className="text-muted-faint">{t("makeupOriginally", { date: new Date(d.scheduledFor).toLocaleDateString() })}</span>
+              <span className="text-muted-faint">{t("makeupLearner", { name: nameFor(d.learnerId) ?? tName("nameUnavailable") })}</span>
             </li>
           ))}
         </ul>
@@ -253,7 +286,17 @@ function MakeupLedger({ ledger, prescriptionsById }: { ledger: ServiceDeliveryWi
   );
 }
 
-function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePrescriptionWire[]; onLogged: () => void }) {
+function LogSessionForm({
+  prescriptions,
+  onLogged,
+  nameFor,
+}: {
+  prescriptions: ServicePrescriptionWire[];
+  onLogged: () => void;
+  nameFor: (learnerId: string) => string | null;
+}) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  const tName = useTranslations("iep.canonical");
   const [prescriptionId, setPrescriptionId] = React.useState("");
   const [scheduledFor, setScheduledFor] = React.useState("");
   const [outcome, setOutcome] = React.useState<LogServiceDeliveryInput["outcome"]>("delivered");
@@ -295,10 +338,10 @@ function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePre
         setDeliveredMinutes("");
         onLogged();
       } else {
-        setResult({ kind: "error", message: res.error?.message ?? "Could not log this session." });
+        setResult({ kind: "error", message: res.error?.message ?? t("errorLogGeneric") });
       }
     } catch {
-      setResult({ kind: "error", message: "Could not reach the canonical IEP plane." });
+      setResult({ kind: "error", message: t("errorUnreachable") });
     } finally {
       setBusy(false);
     }
@@ -307,12 +350,12 @@ function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePre
   return (
     <section aria-labelledby="pw-log-heading" className="rounded-[16px] border border-default bg-card p-4">
       <h2 id="pw-log-heading" className="text-[14px] font-extrabold text-ink">
-        Log a session
+        {t("logFormHeading")}
       </h2>
       <form onSubmit={submit} className="mt-3 flex flex-col gap-3">
         <div>
           <label htmlFor="pw-rx" className="block text-[11.5px] font-bold text-ink-2">
-            Service prescription
+            {t("prescriptionLabel")}
           </label>
           <select
             id="pw-rx"
@@ -320,10 +363,10 @@ function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePre
             onChange={(e) => setPrescriptionId(e.target.value)}
             className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
           >
-            <option value="">Select a prescription…</option>
+            <option value="">{t("prescriptionPlaceholder")}</option>
             {prescriptions.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.serviceType} — learner {p.learnerId.slice(0, 8)}…
+                {t("prescriptionOption", { service: p.serviceType, name: nameFor(p.learnerId) ?? tName("nameUnavailable") })}
               </option>
             ))}
           </select>
@@ -332,7 +375,7 @@ function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePre
         <div className="flex flex-wrap gap-3">
           <div>
             <label htmlFor="pw-scheduled" className="block text-[11.5px] font-bold text-ink-2">
-              Scheduled for
+              {t("scheduledLabel")}
             </label>
             <input
               id="pw-scheduled"
@@ -344,7 +387,7 @@ function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePre
           </div>
           <div>
             <label htmlFor="pw-outcome" className="block text-[11.5px] font-bold text-ink-2">
-              Outcome
+              {t("outcomeLabel")}
             </label>
             <select
               id="pw-outcome"
@@ -352,16 +395,16 @@ function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePre
               onChange={(e) => setOutcome(e.target.value as LogServiceDeliveryInput["outcome"])}
               className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
             >
-              {OUTCOMES.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
+              {OUTCOME_VALUES.map((value) => (
+                <option key={value} value={value}>
+                  {t(`outcomes.${OUTCOME_MESSAGE_KEY[value]}` as "outcomes.delivered")}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label htmlFor="pw-minutes" className="block text-[11.5px] font-bold text-ink-2">
-              Delivered minutes
+              {t("minutesLabel")}
             </label>
             <input
               id="pw-minutes"
@@ -377,18 +420,18 @@ function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePre
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink-2">
             <input type="checkbox" checked={learnerAttended} onChange={(e) => setLearnerAttended(e.target.checked)} />
-            Learner attended
+            {t("learnerAttended")}
           </label>
           <label className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink-2">
             <input type="checkbox" checked={providerAttended} onChange={(e) => setProviderAttended(e.target.checked)} />
-            I attended
+            {t("providerAttended")}
           </label>
         </div>
 
         {missed && (
           <div>
             <label htmlFor="pw-cancel-reason" className="block text-[11.5px] font-bold text-ink-2">
-              Reason (recorded on this session)
+              {t("reasonInputLabel")}
             </label>
             <input
               id="pw-cancel-reason"
@@ -397,17 +440,14 @@ function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePre
               className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
             />
             {outcome === "missed_provider_cancelled" && (
-              <p className="mt-1 text-[11.5px] text-amber-700">
-                Cancelling as the provider always creates a make-up obligation — this is enforced by the server, not
-                by this checkbox.
-              </p>
+              <p className="mt-1 text-[11.5px] text-amber-700">{t("cancelNote")}</p>
             )}
           </div>
         )}
 
         <div>
           <label htmlFor="pw-note" className="block text-[11.5px] font-bold text-ink-2">
-            Fidelity note (optional)
+            {t("noteLabel")}
           </label>
           <textarea
             id="pw-note"
@@ -423,16 +463,13 @@ function LogSessionForm({ prescriptions, onLogged }: { prescriptions: ServicePre
           disabled={busy || !prescriptionId || !scheduledFor}
           className="w-fit rounded-input bg-primary px-4 py-2 text-[13px] font-extrabold text-white disabled:opacity-50"
         >
-          {busy ? "Logging…" : "Log session"}
+          {busy ? t("submitBusy") : t("submit")}
         </button>
       </form>
 
       {result?.kind === "success" && (
         <p role="status" className="mt-2.5 text-[12.5px] font-bold text-emerald-700">
-          Session recorded.{" "}
-          {result.makeupRequired
-            ? "A make-up session is now owed for this delivery."
-            : "No make-up obligation was created for this delivery."}
+          {result.makeupRequired ? t("successMakeup") : t("successNoMakeup")}
         </p>
       )}
       {result?.kind === "error" && (

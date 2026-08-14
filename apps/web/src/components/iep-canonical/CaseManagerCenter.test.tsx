@@ -14,6 +14,20 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { EvidenceReadinessWire, StaffCaseloadActionWire, StaffCaseloadRowWire } from "@/lib/api/iepCanonical";
+import enMessages from "../../../messages/en.json";
+
+vi.mock("next-intl", () => {
+  const lookup = (path: string): unknown =>
+    path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), enMessages as Record<string, unknown>);
+  return {
+    useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
+      const full = ns ? `${ns}.${key}` : key;
+      const raw = lookup(full);
+      if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
+      return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+    },
+  };
+});
 
 const getStaffCaseload = vi.fn();
 const getStaffCaseloadActions = vi.fn();
@@ -35,13 +49,13 @@ const L1 = "11111111-1111-1111-1111-111111111111";
 const L2 = "22222222-2222-2222-2222-222222222222";
 
 const CASELOAD: StaffCaseloadRowWire[] = [
-  { learnerId: L1, planId: "p1", lifecycleState: "team_review", nextDeadline: null, openTaskCount: 1, latestReportStatus: "none" },
-  { learnerId: L2, planId: "p2", lifecycleState: "active", nextDeadline: null, openTaskCount: 0, latestReportStatus: "released" },
+  { learnerId: L1, learnerName: "Maya Chen", planId: "p1", lifecycleState: "team_review", nextDeadline: null, openTaskCount: 1, latestReportStatus: "none" },
+  { learnerId: L2, learnerName: null, planId: "p2", lifecycleState: "active", nextDeadline: null, openTaskCount: 0, latestReportStatus: "released" },
 ];
 
 const ACTIONS: StaffCaseloadActionWire[] = [
-  { learnerId: L1, planId: "p1", kind: "deadline", description: "Annual review due", dueAt: "2026-09-01T00:00:00Z", severity: "blocking" },
-  { learnerId: L1, planId: "p1", kind: "decision", description: 'Recommendation "Increase reading goal" is awaiting a team decision', dueAt: null, severity: "advisory" },
+  { learnerId: L1, learnerName: "Maya Chen", planId: "p1", kind: "deadline", description: "Annual review due", dueAt: "2026-09-01T00:00:00Z", severity: "blocking" },
+  { learnerId: L1, learnerName: "Maya Chen", planId: "p1", kind: "decision", description: 'Recommendation "Increase reading goal" is awaiting a team decision', dueAt: null, severity: "advisory" },
 ];
 
 const EVIDENCE_WITH_GAP: EvidenceReadinessWire = {
@@ -123,6 +137,14 @@ describe("CaseManagerCenter — per-learner rows, lifecycle, evidence gaps, deep
     expect(text()).toMatch(/awaiting a team decision/);
     expect(container!.querySelector(`a[href="/learners/${L1}/iep"]`)).toBeTruthy();
     expect(container!.querySelector(`a[href="/learners/${L2}/iep"]`)).toBeTruthy();
+  });
+
+  it("renders the real learner name — never a truncated id — falling back to the localized placeholder when the backend has none", async () => {
+    await render(<CaseManagerCenter />);
+    expect(text()).toContain("Maya Chen");
+    expect(text()).toContain(enMessages.iep.canonical.nameUnavailable);
+    expect(text()).not.toContain(L1.slice(0, 8));
+    expect(text()).not.toContain(L2.slice(0, 8));
   });
 
   it("lists evidence gaps individually by goal, with a deep link to the readiness screen — no blended gap count", async () => {

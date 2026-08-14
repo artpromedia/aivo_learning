@@ -14,6 +14,20 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { CompliancePackWire } from "@/lib/api/iepCanonical";
+import enMessages from "../../../messages/en.json";
+
+vi.mock("next-intl", () => {
+  const lookup = (path: string): unknown =>
+    path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), enMessages as Record<string, unknown>);
+  return {
+    useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
+      const full = ns ? `${ns}.${key}` : key;
+      const raw = lookup(full);
+      if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
+      return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+    },
+  };
+});
 
 const listCompliancePacks = vi.fn();
 const getCompliancePack = vi.fn();

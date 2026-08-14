@@ -36,6 +36,7 @@ export function IepLivingCanonical({
   reload: () => void;
 }) {
   const t = useTranslations("iep");
+  const tc = useTranslations("iep.livingCanonical");
   const { detail, setScreen } = useApp();
   const learnerName = detail?.kind === "learner" ? detail.title : null;
 
@@ -52,8 +53,8 @@ export function IepLivingCanonical({
         <Text style={s.backText}>{t("back")}</Text>
       </Pressable>
 
-      <Text style={s.title} numberOfLines={1}>{learnerName ? `${learnerName} · IEP` : "IEP overview"}</Text>
-      <Text style={s.eyebrow}>Canonical record</Text>
+      <Text style={s.title} numberOfLines={1}>{learnerName ? tc("titleWithName", { name: learnerName }) : tc("titleFallback")}</Text>
+      <Text style={s.eyebrow}>{tc("eyebrow")}</Text>
 
       {offline ? (
         <View style={{ gap: 8, marginBottom: 12 }}>
@@ -70,45 +71,45 @@ export function IepLivingCanonical({
         />
       ) : (
         <View style={s.neutralBanner} accessibilityRole="text">
-          <Text style={s.neutralBannerText}>No version has been created for this plan yet.</Text>
+          <Text style={s.neutralBannerText}>{tc("noVersion")}</Text>
         </View>
       )}
 
-      <Text style={s.sectionHead}>Goals</Text>
+      <Text style={s.sectionHead}>{tc("goalsHeading")}</Text>
       {rendered && rendered.goals.length > 0 ? (
         <View style={{ gap: 10, marginBottom: 16 }}>
           {rendered.goals.map((g) => <GoalRow key={g.id} statement={g.statement} domain={g.domain} progress={g.progress} />)}
         </View>
       ) : (
-        <EmptyState title="No goals recorded" body="Goals for this version will appear here once they're authored." />
+        <EmptyState title={tc("noGoalsTitle")} body={tc("noGoalsBody")} />
       )}
 
-      <Text style={s.sectionHead}>Services</Text>
+      <Text style={s.sectionHead}>{tc("servicesHeading")}</Text>
       {rendered && rendered.servicePrescriptions.length > 0 ? (
         <Card style={{ marginBottom: 16 }}>
           <View style={s.tableHeadRow}>
-            <Text style={[s.tableHeadCell, { flex: 1.4 }]}>Service</Text>
-            <Text style={[s.tableHeadCell, { flex: 1 }]}>Frequency</Text>
-            <Text style={[s.tableHeadCell, { flex: 1.6 }]}>Delivery ledger</Text>
+            <Text style={[s.tableHeadCell, { flex: 1.4 }]}>{tc("columnService")}</Text>
+            <Text style={[s.tableHeadCell, { flex: 1 }]}>{tc("columnFrequency")}</Text>
+            <Text style={[s.tableHeadCell, { flex: 1.6 }]}>{tc("columnDeliveryLedger")}</Text>
           </View>
           {rendered.servicePrescriptions.map((sp) => (
             <View key={sp.id} style={s.tableRow}>
               <View style={{ flex: 1.4, minWidth: 0 }}>
                 <Text style={s.itemTitle} numberOfLines={2}>{sp.serviceType}</Text>
-                <Text style={s.mutedNote}>{sp.sessionMinutes} min/session</Text>
+                <Text style={s.mutedNote}>{tc("minPerSession", { minutes: sp.sessionMinutes })}</Text>
               </View>
-              <Text style={[s.bodyText, { flex: 1 }]}>{sp.frequency.count}× / {sp.frequency.period}</Text>
-              <Text style={[s.mutedNote, { flex: 1.6 }]}>delivery ledger unavailable — not exposed to this overview yet</Text>
+              <Text style={[s.bodyText, { flex: 1 }]}>{tc("frequencyValue", { count: sp.frequency.count, period: sp.frequency.period })}</Text>
+              <Text style={[s.mutedNote, { flex: 1.6 }]}>{tc("deliveryLedgerUnavailable")}</Text>
             </View>
           ))}
         </Card>
       ) : (
-        <EmptyState title="No services prescribed" body="Prescribed services for this version will appear here." />
+        <EmptyState title={tc("noServicesTitle")} body={tc("noServicesBody")} />
       )}
 
       <View style={s.infoCard}>
         <Icon name="notes" size={16} color={C.blue} />
-        <Text style={s.infoText}>Editing this plan — goals, services, present levels — happens on a desktop or laptop at aivolearning.com. This screen is read-only.</Text>
+        <Text style={s.infoText}>{tc("editingNote")}</Text>
       </View>
     </View>
   );
@@ -123,20 +124,19 @@ function VersionBanner({
   versionNumber: number;
   successorVersionNumber: number | null;
 }) {
+  const tc = useTranslations("iep.livingCanonical");
   const meta = VERSION_BANNER_META[state] ?? VERSION_BANNER_META.historical;
   const isDraft = state === "draft";
   const isHistorical = state === "historical" || state === "superseded" || state === "voided";
   return (
     <View style={[s.versionBanner, { backgroundColor: meta.bg, borderColor: meta.text }, isDraft && s.versionBannerDashed]} accessibilityRole="text">
-      <Text style={[s.versionBannerLabel, { color: meta.text }]}>{visualText(meta)} — Version {versionNumber}</Text>
+      <Text style={[s.versionBannerLabel, { color: meta.text }]}>{tc("versionBannerLabel", { status: visualText(meta), number: versionNumber })}</Text>
       {isDraft ? (
-        <Text style={[s.versionBannerNote, { color: meta.text }]}>
-          Draft amendment — the changes shown here are proposed and are not yet part of the legal record.
-        </Text>
+        <Text style={[s.versionBannerNote, { color: meta.text }]}>{tc("draftNote")}</Text>
       ) : null}
       {isHistorical ? (
         <Text style={[s.versionBannerNote, { color: meta.text }]}>
-          {successorVersionNumber != null ? `Superseded by Version ${successorVersionNumber}.` : "Superseded — successor version is unavailable in this view."}
+          {successorVersionNumber != null ? tc("supersededByVersion", { number: successorVersionNumber }) : tc("supersededUnavailable")}
         </Text>
       ) : null}
     </View>
@@ -144,6 +144,7 @@ function VersionBanner({
 }
 
 function GoalRow({ statement, domain, progress }: { statement: string; domain: string; progress: GoalProgressSnapshotWire | null }) {
+  const tc = useTranslations("iep.livingCanonical");
   const meta = progress ? (GOAL_PROGRESS_META[progress.status] ?? GOAL_PROGRESS_META.insufficient_data) : GOAL_PROGRESS_META.insufficient_data;
   const insufficient = !progress || progress.status === "insufficient_data";
   return (
@@ -158,14 +159,14 @@ function GoalRow({ statement, domain, progress }: { statement: string; domain: s
       {insufficient ? (
         <View style={s.insufficientNote}>
           <Text style={[s.insufficientText, { color: GOAL_PROGRESS_META.insufficient_data.text }]}>
-            Not enough observations yet to compute a trend for this goal. No status is inferred from a partial record — this is a data gap, not a score of zero.
+            {tc("insufficientObservations")}
             {progress?.sufficiency ? ` ${progress.sufficiency}` : ""}
           </Text>
         </View>
       ) : (
         <View style={{ marginTop: 10, gap: 4 }}>
-          <KvRow k="Independent" v={progress?.currentLevel.independent ? `${progress.currentLevel.independent.value} as of ${progress.currentLevel.independent.asOf}` : "no independent observations yet"} />
-          <KvRow k="Supported" v={progress?.currentLevel.supported ? `${progress.currentLevel.supported.value} as of ${progress.currentLevel.supported.asOf}` : "no supported observations yet"} />
+          <KvRow k={tc("independentLabel")} v={progress?.currentLevel.independent ? tc("independentValue", { value: progress.currentLevel.independent.value, date: progress.currentLevel.independent.asOf }) : tc("independentNone")} />
+          <KvRow k={tc("supportedLabel")} v={progress?.currentLevel.supported ? tc("supportedValue", { value: progress.currentLevel.supported.value, date: progress.currentLevel.supported.asOf }) : tc("supportedNone")} />
           {progress?.sufficiency ? <Text style={s.mutedNote}>{progress.sufficiency}</Text> : null}
         </View>
       )}

@@ -14,6 +14,20 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { ProviderServicesWire } from "@/lib/api/iepCanonical";
+import enMessages from "../../../messages/en.json";
+
+vi.mock("next-intl", () => {
+  const lookup = (path: string): unknown =>
+    path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), enMessages as Record<string, unknown>);
+  return {
+    useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
+      const full = ns ? `${ns}.${key}` : key;
+      const raw = lookup(full);
+      if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
+      return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+    },
+  };
+});
 
 const getProviderServices = vi.fn();
 const logServiceDelivery = vi.fn();
@@ -27,10 +41,18 @@ vi.mock("@/lib/api/iepCanonical", async () => {
   };
 });
 
-import { ProviderWorkspace } from "./ProviderWorkspace";
-
 const L1 = "11111111-1111-1111-1111-111111111111";
 const L2 = "22222222-2222-2222-2222-222222222222";
+
+// Client-side learner-name resolution (CaregiverScope/TherapistScope pattern) is exercised in its own
+// unit tests; here it is stubbed so ProviderWorkspace's own rendering logic — never the truncated id,
+// always the real name or the localized fallback — is what's under test.
+const NAMES: Record<string, string> = { [L1]: "Priya Nair" };
+vi.mock("@/lib/api/useLearnerNames", () => ({
+  useLearnerNames: () => (learnerId: string) => NAMES[learnerId] ?? null,
+}));
+
+import { ProviderWorkspace } from "./ProviderWorkspace";
 const RX1 = "rx-1";
 const RX2 = "rx-2";
 
@@ -124,6 +146,14 @@ describe("ProviderWorkspace — rendering", () => {
     expect(text()).toContain("Your assigned learners (2)");
     expect(text()).toContain("Speech therapy");
     expect(text()).toContain("Occupational therapy");
+  });
+
+  it("renders the real learner name — never a truncated id — falling back to the localized placeholder when unresolved", async () => {
+    await render(<ProviderWorkspace />);
+    expect(text()).toContain("Priya Nair");
+    expect(text()).toContain(enMessages.iep.canonical.nameUnavailable);
+    expect(text()).not.toContain(L1.slice(0, 8));
+    expect(text()).not.toContain(L2.slice(0, 8));
   });
 
   it("renders missed-learner-absent and missed-provider-cancelled as DISTINCT chips, never merged", async () => {
