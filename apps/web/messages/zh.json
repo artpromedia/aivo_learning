@@ -829,6 +829,8 @@
       "noCardNote": "永远无需银行卡",
       "learnerLimitOne": "1 个学习者档案",
       "learnerLimitUpTo": "最多 {count} 位学习者",
+      "learnerUncappedFree": "可添加任意数量的学习者，每人都有自己的个人资料",
+      "learnerPerLearnerPaid": "您每添加一个孩子，都会按此价格开通单独的订阅",
       "weeklyMinutes": "每周 {minutes} 分钟学习时间(共享)",
       "unlimitedTime": "学习时间不限",
       "freeTutors": "2 位导师:Sage(英语语言艺术)和 Nova(数学)",

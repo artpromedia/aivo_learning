@@ -863,6 +863,8 @@
       "noCardNote": "No card required — ever",
       "learnerLimitOne": "1 learner profile",
       "learnerLimitUpTo": "Up to {count} learners",
+      "learnerUncappedFree": "Add as many learners as you like — each gets their own profile",
+      "learnerPerLearnerPaid": "Each child you add gets their own subscription at this price",
       "weeklyMinutes": "{minutes} minutes of learning per week (pooled)",
       "unlimitedTime": "Unlimited learning time",
       "freeTutors": "2 tutors: Sage (English Language Arts) and Nova (Math)",

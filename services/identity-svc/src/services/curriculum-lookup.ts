@@ -1141,7 +1141,9 @@ export async function lookupCurriculumByZipAsync(
 ): Promise<CurriculumResult | null> {
   const { resolveZipToDistricts } = await import("./zip-district-resolver.js");
   const resolution = await resolveZipToDistricts(zipCode);
-  if (resolution.source === "db" && resolution.dominant) {
+  // "bundled" is the same NCES artifact the DB is seeded from, read in-process
+  // when the tables have no rows — an equally real district identity.
+  if ((resolution.source === "db" || resolution.source === "bundled") && resolution.dominant) {
     const state = resolution.dominant.state;
     const fw = US_STATE_FRAMEWORKS[state];
     if (fw) {

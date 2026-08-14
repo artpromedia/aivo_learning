@@ -188,7 +188,9 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
             <p className="mb-5 mt-1.5 text-[14.5px] leading-relaxed text-muted">{tp("freeDoneBody")}</p>
             <ul className="mb-7 flex flex-col gap-2">
               {[
-                tp("learnerLimitOne"),
+                // Free has no learner cap — each learner you add starts on
+                // Free with their own profile (per-learner billing model).
+                tp("learnerUncappedFree"),
                 tp("freeTutors"),
                 tp("weeklyMinutes", { minutes: freePlan.weeklyInstructionMinutes ?? 60 }),
                 tp("noCardNote"),
