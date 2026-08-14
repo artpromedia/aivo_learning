@@ -48,9 +48,12 @@ test.describe("learner PIN login journey (real browser)", () => {
 
     // The server action verifies the scrypt hash and redirects to /learner.
     await page.waitForURL("**/learner", { timeout: 30_000 });
+    // Same 30s allowance as the navigation: the first authenticated paint sits
+    // behind Next dev-server cold compiles of /learner + its data routes,
+    // which alone can eat the default 15s expect budget.
     await expect(
       page.getByRole("heading", { level: 1 }).filter({ hasText: UI_LEARNER.name }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30_000 });
 
     // The cookie was minted by the APP (no harness forging in this journey).
     expect(await hasSessionCookie(context)).toBe(true);
