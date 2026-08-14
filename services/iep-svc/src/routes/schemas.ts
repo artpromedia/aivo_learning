@@ -1365,7 +1365,7 @@ export const createIepAgentTurnSchema = {
 export const getIepStaffCaseloadSchema = {
   tags: ["ReadModels"],
   operationId: "getIepStaffCaseload",
-  summary: "Case-manager caseload: learner, lifecycle, next deadline, open tasks, report status",
+  summary: "Case-manager caseload: learner id + display name, lifecycle, next deadline, open tasks, report status",
   security: [{ bearerAuth: [] }],
   response: { 200: passthroughArray, 403: errorResponse },
 } as const;
@@ -1392,7 +1392,7 @@ export const getIepProviderServicesSchema = {
 export const getIepFamilyOverviewSchema = {
   tags: ["ReadModels"],
   operationId: "getIepFamilyOverview",
-  summary: "Plain-language family projection — active version summary, worded goal progress, consents, notices, meetings; no internal notes",
+  summary: "Plain-language family projection — learner display name, active version summary, worded goal progress, consents, notices, meetings; no internal notes",
   security: [{ bearerAuth: [] }],
   params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
   response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
@@ -2124,9 +2124,24 @@ export const getIepSchoolQueuesSchema = {
 export const getIepCaseloadActionsSchema = {
   tags: ["ReadModels"],
   operationId: "getIepStaffCaseloadActions",
-  summary: "Case-manager next-action list: open timeline deadlines, pending consents, missing signatures, and open recommendation decisions across the caller's caseload",
+  summary: "Case-manager next-action list: learner id + display name, open timeline deadlines, pending consents, missing signatures, and open recommendation decisions across the caller's caseload",
   security: [{ bearerAuth: [] }],
   response: { 200: passthroughArray, 403: errorResponse },
+} as const;
+
+export const getIepSchoolCaseloadSchema = {
+  tags: ["ReadModels"],
+  operationId: "getIepSchoolSpedCaseload",
+  summary:
+    "School-wide SPED caseload enumeration — every learner at the school with an IEP plan: learner id + display name, case manager, lifecycle state, active-version dates, open-item counts (pending consents, unsigned required signatures, overdue timeline deadlines), evidence-gap count. SPED_LEAD/SCHOOL_ADMIN school-scoped (verified assignment); DISTRICT_ADMIN/PLATFORM_ADMIN require an audited support reason. Paginated with limit/offset (default limit 50).",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["schoolId"], additionalProperties: true, properties: { schoolId: uuidString } },
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { limit: { type: "string" }, offset: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 403: errorResponse },
 } as const;
 
 export const getIepRecommendationPipelineSchema = {

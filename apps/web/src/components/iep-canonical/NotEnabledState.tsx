@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
 
@@ -8,13 +9,15 @@ import { PermissionDenied } from "@/components/states/PermissionDenied";
  * error nor a permission failure, so it never claims either; the "unavailable
  * — never renders 0/blank" law from 05-states.md applies to features too.
  */
-export function NotEnabledState({ backHref, backLabel = "Back" }: { backHref?: string; backLabel?: string }) {
+export function NotEnabledState({ backHref, backLabel }: { backHref?: string; backLabel?: string }) {
+  const t = useTranslations("iep.canonical");
+  const tc = useTranslations("common");
   return (
     <div className="mx-auto max-w-lg py-10">
       <PermissionDenied
-        title="Canonical IEP plane not enabled"
-        body="This district hasn't cut over to the canonical IEP service yet. Once a district administrator enables it, this screen will start reading from the governed IEP record."
-        actionLabel={backHref ? backLabel : undefined}
+        title={t("notEnabled.title")}
+        body={t("notEnabled.body")}
+        actionLabel={backHref ? (backLabel ?? tc("actions.back")) : undefined}
         actionHref={backHref}
         icon={<Lock className="size-7" aria-hidden />}
       />

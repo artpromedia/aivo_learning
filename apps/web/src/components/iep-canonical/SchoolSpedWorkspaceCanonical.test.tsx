@@ -6,7 +6,10 @@
  *      merely unavailable can never count toward "clear".
  *   3. Caseload rows use `LifecycleStateChip` with the repo's 15-state
  *      vocabulary verbatim; an unknown state renders as-is.
- *   4. The school-wide caseload gap is stated honestly, not worked around.
+ *   4. The caseload roster is the school-WIDE `getSchoolSpedCaseload` read
+ *      (every learner at the school), never the signed-in staffer's own
+ *      personal caseload — and every row shows the learner's real name,
+ *      never a truncated id.
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -14,17 +17,31 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { SchoolSpedQueueRow, StaffCaseloadRowWire } from "@/lib/api/iepCanonical";
+import type { SchoolCaseloadWire, SchoolSpedQueueRow } from "@/lib/api/iepCanonical";
+import enMessages from "../../../messages/en.json";
+
+vi.mock("next-intl", () => {
+  const lookup = (path: string): unknown =>
+    path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), enMessages as Record<string, unknown>);
+  return {
+    useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
+      const full = ns ? `${ns}.${key}` : key;
+      const raw = lookup(full);
+      if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
+      return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+    },
+  };
+});
 
 const getSchoolSpedQueues = vi.fn();
-const getStaffCaseload = vi.fn();
+const getSchoolSpedCaseload = vi.fn();
 
 vi.mock("@/lib/api/iepCanonical", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
   return {
     ...actual,
     getSchoolSpedQueues: (...a: unknown[]) => getSchoolSpedQueues(...a),
-    getStaffCaseload: (...a: unknown[]) => getStaffCaseload(...a),
+    getSchoolSpedCaseload: (...a: unknown[]) => getSchoolSpedCaseload(...a),
   };
 });
 
@@ -50,12 +67,16 @@ const MIXED_QUEUES: SchoolSpedQueueRow[] = [
   { key: "transfers-pending", count: null, unavailableReason: "sped_migration_runs is tenant/district-scoped only (no school_id column)" },
 ];
 
+function caseload(rows: SchoolCaseloadWire["rows"], total?: number): SchoolCaseloadWire {
+  return { schoolId: "s1", rows, limit: 200, offset: 0, total: total ?? rows.length };
+}
+
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
 
 beforeEach(() => {
   getSchoolSpedQueues.mockReset();
-  getStaffCaseload.mockReset().mockResolvedValue({ status: "success", data: [] });
+  getSchoolSpedCaseload.mockReset().mockResolvedValue({ status: "success", data: caseload([]) });
 });
 afterEach(() => {
   if (root) act(() => root!.unmount());
@@ -104,33 +125,121 @@ describe("SchoolSpedWorkspaceCanonical — caseload roster", () => {
     getSchoolSpedQueues.mockResolvedValue({ status: "success", data: ALL_ZERO_QUEUES });
   });
 
-  it("states the school-wide caseload gap honestly — never presents the personal caseload as the school's", async () => {
+  it("reads the school-WIDE roster, not the signed-in staffer's own caseload", async () => {
+    getSchoolSpedCaseload.mockResolvedValue({
+      status: "success",
+      data: caseload([
+        {
+          learnerId: "11111111-1111-1111-1111-111111111111",
+          learnerName: "Priya Nair",
+          planId: "p1",
+          caseManager: { personId: "staff-1" },
+          caseManagerUnavailableReason: null,
+          lifecycleState: "team_review",
+          activeVersion: null,
+          openItems: { pendingConsents: 1, unsignedRequiredSignatures: 0, overdueDeadlines: 2 },
+          evidenceGapCount: 0,
+        },
+      ]),
+    });
     await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
-    expect(text()).toMatch(/school-wide caseload roster is unavailable/i);
-    expect(text()).toMatch(/your own/i);
+    expect(getSchoolSpedCaseload).toHaveBeenCalledWith("s1", expect.objectContaining({ limit: 200 }));
+    expect(text()).toContain("Priya Nair");
+    expect(text()).not.toMatch(/school-wide caseload roster is unavailable/i);
+  });
+
+  it("renders the real learner name — never a truncated id — falling back to the localized placeholder when the backend has none", async () => {
+    getSchoolSpedCaseload.mockResolvedValue({
+      status: "success",
+      data: caseload([
+        {
+          learnerId: "22222222-2222-2222-2222-222222222222",
+          learnerName: null,
+          planId: "p2",
+          caseManager: null,
+          caseManagerUnavailableReason: "no active case_manager membership on this plan",
+          lifecycleState: "active",
+          activeVersion: null,
+          openItems: { pendingConsents: 0, unsignedRequiredSignatures: 0, overdueDeadlines: 0 },
+          evidenceGapCount: 0,
+        },
+      ]),
+    });
+    await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
+    expect(text()).toContain(enMessages.iep.canonical.nameUnavailable);
+    expect(text()).not.toContain("22222222");
+    expect(text()).toContain("no active case_manager membership on this plan");
   });
 
   it("renders each caseload row's LifecycleStateChip with the repo's 15-state vocabulary verbatim", async () => {
-    const rows: StaffCaseloadRowWire[] = [
-      { learnerId: "11111111-1111-1111-1111-111111111111", planId: "p1", lifecycleState: "team_review", nextDeadline: null, openTaskCount: 2, latestReportStatus: "none" },
-    ];
-    getStaffCaseload.mockResolvedValue({ status: "success", data: rows });
+    getSchoolSpedCaseload.mockResolvedValue({
+      status: "success",
+      data: caseload([
+        {
+          learnerId: "11111111-1111-1111-1111-111111111111",
+          learnerName: "Jordan Reyes",
+          planId: "p1",
+          caseManager: { personId: "staff-1" },
+          caseManagerUnavailableReason: null,
+          lifecycleState: "team_review",
+          activeVersion: null,
+          openItems: { pendingConsents: 0, unsignedRequiredSignatures: 0, overdueDeadlines: 0 },
+          evidenceGapCount: 0,
+        },
+      ]),
+    });
     await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
     expect(text()).toContain("Team review");
   });
 
   it("an unknown lifecycle state on a caseload row renders VERBATIM, never coerced", async () => {
-    const rows: StaffCaseloadRowWire[] = [
-      { learnerId: "22222222-2222-2222-2222-222222222222", planId: "p2", lifecycleState: "some_unrecognized_state", nextDeadline: null, openTaskCount: 0, latestReportStatus: "none" },
-    ];
-    getStaffCaseload.mockResolvedValue({ status: "success", data: rows });
+    getSchoolSpedCaseload.mockResolvedValue({
+      status: "success",
+      data: caseload([
+        {
+          learnerId: "22222222-2222-2222-2222-222222222222",
+          learnerName: "Sam Okoye",
+          planId: "p2",
+          caseManager: null,
+          caseManagerUnavailableReason: "no active case_manager membership on this plan",
+          lifecycleState: "some_unrecognized_state",
+          activeVersion: null,
+          openItems: { pendingConsents: 0, unsignedRequiredSignatures: 0, overdueDeadlines: 0 },
+          evidenceGapCount: 0,
+        },
+      ]),
+    });
     await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
     expect(text()).toContain("some_unrecognized_state");
   });
 
-  it("an empty personal caseload renders an honest compact empty state, not a bare blank table", async () => {
-    getStaffCaseload.mockResolvedValue({ status: "success", data: [] });
+  it("an empty school roster renders an honest compact empty state, not a bare blank table", async () => {
+    getSchoolSpedCaseload.mockResolvedValue({ status: "success", data: caseload([]) });
     await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
-    expect(text()).toMatch(/no personal caseload assignments/i);
+    expect(text()).toMatch(/no learners on this roster/i);
+  });
+
+  it("a roster page short of the true total shows the honest truncation note, never a silent partial list", async () => {
+    getSchoolSpedCaseload.mockResolvedValue({
+      status: "success",
+      data: caseload(
+        [
+          {
+            learnerId: "11111111-1111-1111-1111-111111111111",
+            learnerName: "Priya Nair",
+            planId: "p1",
+            caseManager: { personId: "staff-1" },
+            caseManagerUnavailableReason: null,
+            lifecycleState: "active",
+            activeVersion: null,
+            openItems: { pendingConsents: 0, unsignedRequiredSignatures: 0, overdueDeadlines: 0 },
+            evidenceGapCount: 0,
+          },
+        ],
+        214,
+      ),
+    });
+    await render(<SchoolSpedWorkspaceCanonical schoolId="s1" />);
+    expect(text()).toMatch(/showing the first 1 of 214 learners/i);
   });
 });

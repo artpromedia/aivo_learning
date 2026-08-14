@@ -5,9 +5,10 @@
  * internal payload, and every goal-progress figure is worded
  * (`domain/read-models.ts#wordedProgressStatus`), never a bare number.
  */
-import { and, desc, eq, gte, inArray, isNull, lte, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, lt, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
+  learners,
   spedAccommodations,
   spedConsents,
   spedGoalObservations,
@@ -34,6 +35,7 @@ import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import {
   requireDistrictScope,
   requireGuardianOnLearner,
+  requireSchoolCaseloadScope,
   requireSchoolScope,
   requireStaffOnLearner,
 } from "../lib/authz.js";
@@ -52,9 +54,70 @@ import {
   getIepLearnerImplementationSchema,
   getIepProviderServicesSchema,
   getIepRecommendationPipelineSchema,
+  getIepSchoolCaseloadSchema,
   getIepSchoolQueuesSchema,
   getIepStaffCaseloadSchema,
 } from "./schemas.js";
+
+/**
+ * Batch-resolve learner display names for a set of learnerIds, ALWAYS
+ * additionally scoped to `tenantId` — the row set itself was already
+ * authorized (staff caseload, school-scoped roster, or a single
+ * guardian-authorized learner) before this runs, so name resolution never
+ * opens a second, unscoped identity lookup. A learnerId with no matching row
+ * (deleted / data-integrity gap) resolves to `null`, never a fabricated
+ * placeholder — callers surface that as `learnerName: null`.
+ */
+async function resolveLearnerNames(db: Database, tenantId: string, learnerIds: string[]): Promise<Map<string, string>> {
+  const ids = [...new Set(learnerIds)];
+  if (ids.length === 0) return new Map();
+  const rows = await db
+    .select({ id: learners.id, name: learners.name })
+    .from(learners)
+    .where(and(inArray(learners.id, ids), eq(learners.tenantId, tenantId)));
+  return new Map(rows.map((r) => [r.id, r.name]));
+}
+
+/**
+ * Per-goal evidence-gap count for one version: a goal counts as a GAP when it
+ * has no active team-approved measurement plan, OR its non-excluded
+ * observation count is below the plan's own `minimumObservations` — the same
+ * per-goal rule `getIepEvidenceReadiness` applies, reduced to a bare count
+ * for the school-caseload roster row.
+ */
+async function evidenceGapCountForVersion(db: Database, versionId: string): Promise<number> {
+  const goals = await db
+    .select({ id: spedGoals.id, measurementPlanId: spedGoals.measurementPlanId })
+    .from(spedGoals)
+    .where(eq(spedGoals.versionId, versionId));
+  if (goals.length === 0) return 0;
+
+  const mpIds = [...new Set(goals.map((g) => g.measurementPlanId).filter((id): id is string => !!id))];
+  const mps = mpIds.length > 0 ? await db.select().from(spedMeasurementPlans).where(inArray(spedMeasurementPlans.id, mpIds)) : [];
+  const mpById = new Map(mps.map((mp) => [mp.id, mp]));
+
+  let gaps = 0;
+  for (const goal of goals) {
+    const mp = goal.measurementPlanId ? mpById.get(goal.measurementPlanId) : undefined;
+    if (!mp) {
+      gaps += 1;
+      continue;
+    }
+    const [row] = await db
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(spedGoalObservations)
+      .where(
+        and(
+          eq(spedGoalObservations.goalId, goal.id),
+          eq(spedGoalObservations.measurementPlanId, mp.id),
+          eq(spedGoalObservations.measurementPlanVersion, mp.planVersion),
+          isNull(spedGoalObservations.excludedAt),
+        ),
+      );
+    if (Number(row?.count ?? 0) < mp.minimumObservations) gaps += 1;
+  }
+  return gaps;
+}
 
 export function registerReadModelRoutes(app: FastifyInstance, db: Database): void {
   app.get(
@@ -101,7 +164,9 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
           };
         }),
       );
-      return reply.send(rows.filter((r): r is NonNullable<typeof r> => r !== null));
+      const liveRows = rows.filter((r): r is NonNullable<typeof r> => r !== null);
+      const namesByLearner = await resolveLearnerNames(db, claims.tenantId, liveRows.map((r) => r.learnerId));
+      return reply.send(liveRows.map((r) => ({ ...r, learnerName: namesByLearner.get(r.learnerId) ?? null })));
     },
   );
 
@@ -167,7 +232,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       const claims = req.auth!;
       const { learnerId } = req.params as { learnerId: string };
       const access = await requireGuardianOnLearner(db, claims, learnerId, { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
 
       const [plan] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.learnerId, learnerId)).orderBy(desc(spedIepPlans.createdAt)).limit(1);
       if (!plan) return reply.status(404).send({ error: "Not found" });
@@ -193,8 +258,18 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
         db.select({ id: spedMeetings.id, meetingType: spedMeetings.meetingType, status: spedMeetings.status, agreedTime: spedMeetings.agreedTime, purpose: spedMeetings.purpose }).from(spedMeetings).where(eq(spedMeetings.planId, plan.id)).orderBy(desc(spedMeetings.createdAt)).limit(10),
       ]);
 
+      const namesByLearner = await resolveLearnerNames(db, access.learner.tenantId, [learnerId]);
+
       await emitIepAudit({ db, request: req, eventType: "IEP_DRILLDOWN_READ", tenantId: claims.tenantId ?? null, learnerId, resourceId: plan.id, details: { route: "getIepFamilyOverview" } });
-      return reply.send({ version: versionSummary, goals: goalsWithProgress, consentsPending, notices, meetings });
+      return reply.send({
+        learnerId,
+        learnerName: namesByLearner.get(learnerId) ?? null,
+        version: versionSummary,
+        goals: goalsWithProgress,
+        consentsPending,
+        notices,
+        meetings,
+      });
     },
   );
 
@@ -475,6 +550,171 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
   );
 
   /**
+   * School-wide SPED caseload enumeration — every learner at the school with
+   * an IEP plan, one row each, closing the gap the school-workspace UI
+   * documents explicitly: `/api/iep/staff/me/caseload` is the SIGNED-IN
+   * case manager's own list only, never a whole-school roster.
+   *
+   * Authz is `requireSchoolCaseloadScope` (`lib/authz.ts`), NOT the bare
+   * role check `requireSchoolScope` uses for the queues route above: a
+   * roster of learner NAMES is materially more sensitive than queue counts,
+   * so SPED_LEAD/SCHOOL_ADMIN must hold a verified `school_admin_assignments`
+   * row for `schoolId`, and DISTRICT_ADMIN/PLATFORM_ADMIN must supply an
+   * explicit `x-support-reason` — audited below as `IEP_DRILLDOWN_READ`
+   * exactly like every other admin drilldown in this service, while an
+   * ordinary school-scoped staff read is audited as `IEP_SCHOOL_CASELOAD_READ`
+   * and needs no support reason.
+   *
+   * Open-item counts and the evidence-gap count reuse the SAME rules the
+   * per-learner read models already apply (`getIepStaffCaseloadActions`'s
+   * missing-signature logic, the timeline engine's `overdue` flag,
+   * `getIepEvidenceReadiness`'s per-goal minimum-observations rule) —
+   * nothing here invents a new definition of "open" or "gap".
+   */
+  app.get(
+    "/api/iep/schools/:schoolId/sped/caseload",
+    { schema: getIepSchoolCaseloadSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { schoolId } = req.params as { schoolId: string };
+      const { limit: limitRaw, offset: offsetRaw } = req.query as { limit?: string; offset?: string };
+      const limit = Math.min(Math.max(Number.parseInt(limitRaw ?? "50", 10) || 50, 1), 200);
+      const offset = Math.max(Number.parseInt(offsetRaw ?? "0", 10) || 0, 0);
+
+      const access = await requireSchoolCaseloadScope(db, claims, schoolId, { supportReason: supportReasonFrom(req) });
+      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const tenantId = claims.tenantId ?? "";
+      const isDrilldown = access.reason === "granted_support_access";
+
+      const whereClause = and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.schoolId, schoolId));
+      const [totalRow] = await db.select({ count: sql<number>`COUNT(*)` }).from(spedIepPlans).where(whereClause);
+      const total = Number(totalRow?.count ?? 0);
+
+      const plans = await db.select().from(spedIepPlans).where(whereClause).orderBy(asc(spedIepPlans.learnerId)).limit(limit).offset(offset);
+
+      if (plans.length === 0) {
+        await emitIepAudit({
+          db,
+          request: req,
+          eventType: isDrilldown ? "IEP_DRILLDOWN_READ" : "IEP_SCHOOL_CASELOAD_READ",
+          tenantId,
+          details: { route: "getIepSchoolSpedCaseload", schoolId, limit, offset, rowCount: 0, total },
+        });
+        return reply.send({ schoolId, rows: [], limit, offset, total });
+      }
+
+      const learnerIds = plans.map((p) => p.learnerId);
+      const planIds = plans.map((p) => p.id);
+      const activeVersionIds = plans.map((p) => p.activeVersionId).filter((id): id is string => !!id);
+      const nowIso = new Date().toISOString();
+
+      const [
+        namesByLearner,
+        caseManagerRows,
+        pendingConsentRows,
+        requiredSignerRows,
+        validSignatureRows,
+        activeVersionRows,
+        rules,
+        ideaEvents,
+        evidenceGapEntries,
+      ] = await Promise.all([
+        resolveLearnerNames(db, tenantId, learnerIds),
+        db
+          .select({ planId: spedTeamMemberships.planId, personId: spedTeamMemberships.personId, createdAt: spedTeamMemberships.createdAt })
+          .from(spedTeamMemberships)
+          .where(and(inArray(spedTeamMemberships.planId, planIds), eq(spedTeamMemberships.role, "case_manager"), eq(spedTeamMemberships.state, "active"))),
+        db
+          .select({ planId: spedConsents.planId, count: sql<number>`COUNT(*)` })
+          .from(spedConsents)
+          .where(and(inArray(spedConsents.planId, planIds), eq(spedConsents.state, "pending")))
+          .groupBy(spedConsents.planId),
+        db
+          .select({ planId: spedTeamMemberships.planId, personId: spedTeamMemberships.personId })
+          .from(spedTeamMemberships)
+          .where(and(inArray(spedTeamMemberships.planId, planIds), eq(spedTeamMemberships.signatureRequired, true), eq(spedTeamMemberships.state, "active"))),
+        activeVersionIds.length > 0
+          ? db
+              .select({ versionId: spedSignatures.versionId, signerPersonId: spedSignatures.signerPersonId })
+              .from(spedSignatures)
+              .where(and(inArray(spedSignatures.versionId, activeVersionIds), eq(spedSignatures.validity, "valid")))
+          : Promise.resolve([]),
+        activeVersionIds.length > 0
+          ? db
+              .select({ id: spedIepVersions.id, effectiveStart: spedIepVersions.effectiveStart, effectiveEnd: spedIepVersions.effectiveEnd })
+              .from(spedIepVersions)
+              .where(inArray(spedIepVersions.id, activeVersionIds))
+          : Promise.resolve([]),
+        resolveActiveTimelineRules(db, tenantId, { log: req.log as never }),
+        db.select().from(spedIdeaEvents).where(and(eq(spedIdeaEvents.tenantId, tenantId), inArray(spedIdeaEvents.learnerId, learnerIds))),
+        Promise.all(plans.map(async (plan) => [plan.id, plan.activeVersionId ? await evidenceGapCountForVersion(db, plan.activeVersionId) : 0] as const)),
+      ]);
+
+      const caseManagerByPlan = new Map<string, string>();
+      for (const row of [...caseManagerRows].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())) {
+        if (!caseManagerByPlan.has(row.planId)) caseManagerByPlan.set(row.planId, row.personId);
+      }
+      const pendingByPlan = new Map(pendingConsentRows.map((r) => [r.planId as string, Number(r.count)]));
+      const requiredByPlan = new Map<string, Set<string>>();
+      for (const row of requiredSignerRows) {
+        const set = requiredByPlan.get(row.planId) ?? new Set<string>();
+        set.add(row.personId);
+        requiredByPlan.set(row.planId, set);
+      }
+      const signedByVersion = new Map<string, Set<string>>();
+      for (const row of validSignatureRows) {
+        const set = signedByVersion.get(row.versionId) ?? new Set<string>();
+        set.add(row.signerPersonId);
+        signedByVersion.set(row.versionId, set);
+      }
+      const versionById = new Map(activeVersionRows.map((v) => [v.id, v]));
+      const eventsByLearner = new Map<string, typeof ideaEvents>();
+      for (const e of ideaEvents) {
+        const arr = eventsByLearner.get(e.learnerId) ?? [];
+        arr.push(e);
+        eventsByLearner.set(e.learnerId, arr);
+      }
+      const evidenceGapByPlan = new Map(evidenceGapEntries);
+
+      const rows = plans.map((plan) => {
+        const caseManagerPersonId = caseManagerByPlan.get(plan.id) ?? null;
+        const requiredIds = requiredByPlan.get(plan.id) ?? new Set<string>();
+        const signedIds = plan.activeVersionId ? signedByVersion.get(plan.activeVersionId) ?? new Set<string>() : new Set<string>();
+        const unsignedRequiredSignatures = [...requiredIds].filter((id) => !signedIds.has(id)).length;
+        const evaluation = evaluateTimeline(rules, (eventsByLearner.get(plan.learnerId) ?? []).map(toIdeaEvent), nowIso);
+        const activeVersion = plan.activeVersionId ? versionById.get(plan.activeVersionId) : undefined;
+
+        return {
+          learnerId: plan.learnerId,
+          learnerName: namesByLearner.get(plan.learnerId) ?? null,
+          planId: plan.id,
+          caseManager: caseManagerPersonId ? { personId: caseManagerPersonId } : null,
+          caseManagerUnavailableReason: caseManagerPersonId ? null : "no active case_manager membership on this plan",
+          lifecycleState: plan.lifecycleState,
+          activeVersion: activeVersion
+            ? { id: activeVersion.id, effectiveStart: activeVersion.effectiveStart, effectiveEnd: activeVersion.effectiveEnd }
+            : null,
+          openItems: {
+            pendingConsents: pendingByPlan.get(plan.id) ?? 0,
+            unsignedRequiredSignatures,
+            overdueDeadlines: evaluation.open.filter((d) => d.overdue).length,
+          },
+          evidenceGapCount: evidenceGapByPlan.get(plan.id) ?? 0,
+        };
+      });
+
+      await emitIepAudit({
+        db,
+        request: req,
+        eventType: isDrilldown ? "IEP_DRILLDOWN_READ" : "IEP_SCHOOL_CASELOAD_READ",
+        tenantId,
+        details: { route: "getIepSchoolSpedCaseload", schoolId, limit, offset, rowCount: rows.length, total },
+      });
+      return reply.send({ schoolId, rows, limit, offset, total });
+    },
+  );
+
+  /**
    * Case-manager next-action list: derived from the SAME caseload
    * (`sped_team_memberships`, role `case_manager`, state `active`) the
    * existing `/api/iep/staff/me/caseload` route uses, but flattened into
@@ -575,8 +815,9 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       }
 
       actions.sort((a, b) => (a.dueAt ?? "9999") .localeCompare(b.dueAt ?? "9999"));
+      const namesByLearner = await resolveLearnerNames(db, claims.tenantId, actions.map((a) => a.learnerId));
       await emitIepAudit({ db, request: req, eventType: "IEP_CASELOAD_ACTIONS_READ", tenantId: claims.tenantId, details: { route: "getIepStaffCaseloadActions", count: actions.length } });
-      return reply.send(actions);
+      return reply.send(actions.map((a) => ({ ...a, learnerName: namesByLearner.get(a.learnerId) ?? null })));
     },
   );
 

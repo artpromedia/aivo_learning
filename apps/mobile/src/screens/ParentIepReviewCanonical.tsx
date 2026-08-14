@@ -60,12 +60,13 @@ export function ParentIepReviewCanonical({
   dataAsOfMs?: number;
   reload: () => void;
 }) {
+  const t = useTranslations("iep.parentReviewCanonical");
   const staleMinutes = offline && dataAsOfMs ? Math.max(0, Math.round((Date.now() - dataAsOfMs) / 60000)) : null;
 
   return (
     <View>
       <View style={s.headRow}>
-        <Text style={s.h1}>Your child&apos;s IEP</Text>
+        <Text style={s.h1}>{t("heading")}</Text>
       </View>
 
       {offline ? (
@@ -78,16 +79,17 @@ export function ParentIepReviewCanonical({
       {overview.version ? (
         <View style={s.versionRow} accessibilityRole="text">
           <Text style={s.versionRowText}>
-            Version {overview.version.versionNumber}
-            {overview.version.effectiveStart ? ` — in effect since ${overview.version.effectiveStart}` : ""}
+            {overview.version.effectiveStart
+              ? t("versionInEffect", { number: overview.version.versionNumber, date: overview.version.effectiveStart })
+              : t("versionOnly", { number: overview.version.versionNumber })}
           </Text>
         </View>
       ) : (
-        <EmptyState title="No active plan yet" body="Your child's IEP will appear here once the team activates a version." />
+        <EmptyState title={t("noActivePlanTitle")} body={t("noActivePlanBody")} />
       )}
 
       <Card style={{ marginBottom: 14 }}>
-        <Text style={s.cardHead}>What this plan works on</Text>
+        <Text style={s.cardHead}>{t("goalsHeading")}</Text>
         {overview.goals.length > 0 ? (
           overview.goals.map((g) => (
             <View key={g.id} style={s.item}>
@@ -97,14 +99,14 @@ export function ParentIepReviewCanonical({
             </View>
           ))
         ) : (
-          <Text style={s.mutedNote}>Goals will appear here in plain language once the team records them.</Text>
+          <Text style={s.mutedNote}>{t("goalsEmpty")}</Text>
         )}
       </Card>
 
       <ConsentCenter learnerId={learnerId} offline={offline} />
 
       <Card style={{ marginBottom: 14 }}>
-        <Text style={s.cardHead}>Notices</Text>
+        <Text style={s.cardHead}>{t("noticesHeading")}</Text>
         {overview.notices.length > 0 ? (
           overview.notices.map((n) => {
             const meta = DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft;
@@ -116,12 +118,12 @@ export function ParentIepReviewCanonical({
             );
           })
         ) : (
-          <Text style={s.mutedNote}>Notices sent to you will be listed here with their delivery status.</Text>
+          <Text style={s.mutedNote}>{t("noticesEmpty")}</Text>
         )}
       </Card>
 
       <Card style={{ marginBottom: 14 }}>
-        <Text style={s.cardHead}>Meetings</Text>
+        <Text style={s.cardHead}>{t("meetingsHeading")}</Text>
         {overview.meetings.length > 0 ? (
           overview.meetings.map((m) => (
             <Text key={m.id} style={s.body}>
@@ -130,7 +132,7 @@ export function ParentIepReviewCanonical({
             </Text>
           ))
         ) : (
-          <Text style={s.mutedNote}>Upcoming and past meetings will be listed here.</Text>
+          <Text style={s.mutedNote}>{t("meetingsEmpty")}</Text>
         )}
       </Card>
 
@@ -142,6 +144,7 @@ export function ParentIepReviewCanonical({
 /* ------------------------------ consent center ----------------------------- */
 
 function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boolean }) {
+  const t = useTranslations("iep.parentReviewCanonical");
   const r = useData<ConsentWire[]>(
     () => (offline ? present<ConsentWire[]>([]) : listConsents(learnerId)),
     [learnerId, offline],
@@ -154,17 +157,15 @@ function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boo
 
   return (
     <Card style={{ marginBottom: 14 }}>
-      <Text style={s.cardHead}>Consent center</Text>
+      <Text style={s.cardHead}>{t("consentHeading")}</Text>
       {offline ? (
-        <Text style={s.mutedNote}>
-          Consent decisions require a connection to the server — this is never decided from a cached page. Reconnect to review and decide.
-        </Text>
+        <Text style={s.mutedNote}>{t("consentOffline")}</Text>
       ) : (
         <>
           {r.status === "loading" ? <Loading /> : null}
           {r.status === "error" ? <ErrorState onRetry={r.reload} /> : null}
           {consents && consents.length === 0 ? (
-            <Text style={s.mutedNote}>Any consent request from the team will appear here for your decision.</Text>
+            <Text style={s.mutedNote}>{t("consentEmpty")}</Text>
           ) : null}
           {(consents ?? []).map((c) => (
             <ConsentRow
@@ -180,6 +181,7 @@ function ConsentCenter({ learnerId, offline }: { learnerId: string; offline: boo
 }
 
 function ConsentRow({ consent, onDecided }: { consent: ConsentWire; onDecided: (next: ConsentWire) => void }) {
+  const t = useTranslations("iep.parentReviewCanonical");
   const [busy, setBusy] = React.useState(false);
   const [revoking, setRevoking] = React.useState(false);
   const [revokeReason, setRevokeReason] = React.useState("");
@@ -223,37 +225,37 @@ function ConsentRow({ consent, onDecided }: { consent: ConsentWire; onDecided: (
             onPress={() => decide("granted")}
             disabled={busy}
             accessibilityRole="button"
-            accessibilityLabel={`Grant consent: ${kindLabel}`}
+            accessibilityLabel={t("grantConsentA11y", { kind: kindLabel })}
             style={[s.decisionBtn, { borderColor: C.teal }, busy && s.decisionBtnDisabled]}
           >
-            <Text style={[s.decisionBtnText, { color: C.teal }]}>Grant consent</Text>
+            <Text style={[s.decisionBtnText, { color: C.teal }]}>{t("grantConsent")}</Text>
           </Pressable>
           <Pressable
             onPress={() => decide("declined")}
             disabled={busy}
             accessibilityRole="button"
-            accessibilityLabel={`Decline: ${kindLabel}`}
+            accessibilityLabel={t("declineA11y", { kind: kindLabel })}
             style={[s.decisionBtn, { borderColor: C.slateMuted }, busy && s.decisionBtnDisabled]}
           >
-            <Text style={[s.decisionBtnText, { color: C.slateInk2 }]}>Decline</Text>
+            <Text style={[s.decisionBtnText, { color: C.slateInk2 }]}>{t("decline")}</Text>
           </Pressable>
         </View>
       ) : null}
 
       {consent.state === "granted" ? (
         !revoking ? (
-          <Pressable onPress={() => setRevoking(true)} accessibilityRole="button" accessibilityLabel={`Revoke consent: ${kindLabel}`} style={{ marginTop: 10 }}>
-            <Text style={s.linkText}>Revoke this consent</Text>
+          <Pressable onPress={() => setRevoking(true)} accessibilityRole="button" accessibilityLabel={t("revokeA11y", { kind: kindLabel })} style={{ marginTop: 10 }}>
+            <Text style={s.linkText}>{t("revokeThisConsent")}</Text>
           </Pressable>
         ) : (
           <View style={{ marginTop: 10 }}>
-            <Text style={s.smallLabel}>Reason for revoking (required)</Text>
+            <Text style={s.smallLabel}>{t("revokeReasonLabel")}</Text>
             <TextInput
               value={revokeReason}
               onChangeText={setRevokeReason}
               multiline
               editable={!busy}
-              accessibilityLabel="Reason for revoking"
+              accessibilityLabel={t("revokeReasonA11y")}
               style={s.input}
             />
             <View style={s.decisionRow}>
@@ -261,13 +263,13 @@ function ConsentRow({ consent, onDecided }: { consent: ConsentWire; onDecided: (
                 onPress={confirmRevoke}
                 disabled={busy || !revokeReason.trim()}
                 accessibilityRole="button"
-                accessibilityLabel="Confirm revoke"
+                accessibilityLabel={t("confirmRevoke")}
                 style={[s.decisionBtn, { borderColor: C.dangerInk }, (busy || !revokeReason.trim()) && s.decisionBtnDisabled]}
               >
-                <Text style={[s.decisionBtnText, { color: C.dangerInk }]}>Confirm revoke</Text>
+                <Text style={[s.decisionBtnText, { color: C.dangerInk }]}>{t("confirmRevoke")}</Text>
               </Pressable>
-              <Pressable onPress={() => { setRevoking(false); setRevokeReason(""); }} accessibilityRole="button" accessibilityLabel="Cancel" style={[s.decisionBtn, { borderColor: C.border }]}>
-                <Text style={[s.decisionBtnText, { color: C.muted }]}>Cancel</Text>
+              <Pressable onPress={() => { setRevoking(false); setRevokeReason(""); }} accessibilityRole="button" accessibilityLabel={t("cancel")} style={[s.decisionBtn, { borderColor: C.border }]}>
+                <Text style={[s.decisionBtnText, { color: C.muted }]}>{t("cancel")}</Text>
               </Pressable>
             </View>
           </View>
@@ -288,6 +290,7 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
   // vocabulary (see lib/iepCanonicalTokens.ts header comment), but a raw
   // network failure should still speak the user's language.
   const tc = useTranslations("mobile");
+  const t = useTranslations("iep.parentReviewCanonical");
   const [open, setOpen] = React.useState(false);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [text, setText] = React.useState("");
@@ -296,9 +299,9 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
   const [error, setError] = React.useState<string | null>(null);
 
   const liveText = pendingPhase
-    ? pendingPhase === "preparing" ? "Preparing your request." : "Retrieving evidence."
+    ? pendingPhase === "preparing" ? t("announcePreparing") : t("announceRetrieving")
     : response
-      ? `Response ready: ${AGENT_STATE_META[response.state]?.label ?? response.state}.`
+      ? t("announceResponseReady", { state: AGENT_STATE_META[response.state]?.label ?? response.state })
       : null;
   useAnnounceOnce(liveText);
 
@@ -317,7 +320,7 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
     const input = text.trim();
     if (!input || pendingPhase) return;
     if (!baseVersionId) {
-      setError("The agent needs an active plan version to answer from, and this plan doesn't have one yet.");
+      setError(t("needsActiveVersion"));
       return;
     }
     setError(null);
@@ -340,35 +343,31 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
   if (offline) {
     return (
       <View style={s.agentOfflineCard}>
-        <Text style={s.cardHead}>Ask about this plan</Text>
-        <Text style={s.mutedNote}>
-          Asking the agent needs a live connection — offline, this screen only shows the plan as it was last read. Reconnect to ask a question.
-        </Text>
+        <Text style={s.cardHead}>{t("askAboutPlan")}</Text>
+        <Text style={s.mutedNote}>{t("askOffline")}</Text>
       </View>
     );
   }
 
   if (!open) {
     return (
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Ask about this plan" style={s.askOpenBtn}>
-        <Text style={s.askOpenBtnText}>Ask about this plan</Text>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t("askAboutPlan")} style={s.askOpenBtn}>
+        <Text style={s.askOpenBtnText}>{t("askAboutPlan")}</Text>
       </Pressable>
     );
   }
 
   return (
     <Card style={{ marginBottom: 14 }}>
-      <Text style={s.cardHead}>Ask about this plan</Text>
-      <Text style={s.mutedNote}>
-        The agent explains what&apos;s in the plan in plain language. It never decides anything on its own — the IEP team decides, and it will never pressure you toward a consent decision.
-      </Text>
+      <Text style={s.cardHead}>{t("askAboutPlan")}</Text>
+      <Text style={s.mutedNote}>{t("askIntro")}</Text>
       <TextInput
         value={text}
         onChangeText={setText}
         multiline
         editable={!pendingPhase}
-        accessibilityLabel="Your question"
-        placeholder="e.g. What does supported mean for the reading goal?"
+        accessibilityLabel={t("yourQuestion")}
+        placeholder={t("questionPlaceholder")}
         placeholderTextColor={C.muted}
         style={[s.input, { marginTop: 8 }]}
       />
@@ -377,20 +376,20 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
         onPress={send}
         disabled={!text.trim() || !!pendingPhase}
         accessibilityRole="button"
-        accessibilityLabel="Send"
+        accessibilityLabel={t("send")}
         style={[s.askSendBtn, (!text.trim() || !!pendingPhase) && s.decisionBtnDisabled]}
       >
-        <Text style={s.askSendBtnText}>{pendingPhase ? "…" : "Send"}</Text>
+        <Text style={s.askSendBtnText}>{pendingPhase ? t("sendBusy") : t("send")}</Text>
       </Pressable>
 
       {pendingPhase || response ? (
         <View style={{ marginTop: 14 }}>
           <View style={s.responseHeader}>
-            <Text style={s.responseHeaderText}>Audience: <Text style={s.responseHeaderVal}>Parent / guardian</Text></Text>
-            <Text style={s.responseHeaderText}>Base version: <Text style={s.responseHeaderVal}>{baseVersionId ? "current active version" : "unavailable"}</Text></Text>
-            <Text style={s.responseHeaderText}>Data as of: <Text style={s.responseHeaderVal}>{response?.envelope.dataFreshAsOf ?? "unavailable"}</Text></Text>
+            <Text style={s.responseHeaderText}>{t("audienceLabel")} <Text style={s.responseHeaderVal}>{t("audienceParentGuardian")}</Text></Text>
+            <Text style={s.responseHeaderText}>{t("baseVersionLabel")} <Text style={s.responseHeaderVal}>{baseVersionId ? t("baseVersionCurrent") : t("baseVersionUnavailable")}</Text></Text>
+            <Text style={s.responseHeaderText}>{t("dataAsOfLabel")} <Text style={s.responseHeaderVal}>{response?.envelope.dataFreshAsOf ?? t("dataAsOfUnavailable")}</Text></Text>
             <Pill
-              label={response && !response.deterministicFallback ? "● Agent available" : "▤ Agent unavailable — deterministic mode"}
+              label={response && !response.deterministicFallback ? t("agentAvailable") : t("agentUnavailable")}
               color={response && !response.deterministicFallback ? "#047857" : "#475569"}
               bg={response && !response.deterministicFallback ? "#ECFDF5" : "#F1F5F9"}
             />
@@ -399,7 +398,7 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
           {pendingPhase ? (
             <View style={s.pendingCard} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Loading />
-              <Text style={s.mutedNote}>{pendingPhase === "preparing" ? "Preparing your request…" : "Retrieving evidence…"}</Text>
+              <Text style={s.mutedNote}>{pendingPhase === "preparing" ? t("preparingRequest") : t("retrievingEvidence")}</Text>
             </View>
           ) : null}
 
@@ -411,6 +410,7 @@ function AskAgentCard({ learnerId, baseVersionId, offline }: { learnerId: string
 }
 
 function ResolvedAgentResponse({ response }: { response: AgentTurnResponse }) {
+  const t = useTranslations("iep.parentReviewCanonical");
   const stateMeta = AGENT_STATE_META[response.state] ?? AGENT_STATE_META.done;
   return (
     <View style={{ gap: 10 }}>
@@ -418,16 +418,16 @@ function ResolvedAgentResponse({ response }: { response: AgentTurnResponse }) {
 
       {response.deterministicFallback ? (
         <View style={s.deterministicBanner}>
-          <Text style={s.deterministicBannerText}>▤ Template from structured data — no AI generation for this response.</Text>
+          <Text style={s.deterministicBannerText}>{t("templateNote")}</Text>
         </View>
       ) : null}
 
       {response.refusal ? (
         <View style={s.refusalCard} accessibilityRole="alert">
-          <Text style={s.refusalTitle}>⛔ Policy refusal — {response.refusal.code}</Text>
+          <Text style={s.refusalTitle}>{t("refusalTitle", { code: response.refusal.code })}</Text>
           <Text style={s.refusalBody}>{response.refusal.message}</Text>
-          <Text style={s.refusalMeta}>Decided by: {response.refusal.decidingBody}</Text>
-          <Text style={s.refusalMeta}>Legitimate path: {response.refusal.legitimatePath}</Text>
+          <Text style={s.refusalMeta}>{t("decidedByLabel")} {response.refusal.decidingBody}</Text>
+          <Text style={s.refusalMeta}>{t("legitimatePathLabel")} {response.refusal.legitimatePath}</Text>
         </View>
       ) : null}
 
@@ -451,14 +451,14 @@ function ResolvedAgentResponse({ response }: { response: AgentTurnResponse }) {
 
       {response.missing.length > 0 ? (
         <View style={[s.notePanel, { borderColor: MISSING_META.text, backgroundColor: MISSING_META.bg }]} accessibilityRole="text">
-          <Text style={[s.notePanelHead, { color: MISSING_META.text }]}>◌ Missing evidence</Text>
+          <Text style={[s.notePanelHead, { color: MISSING_META.text }]}>{t("missingEvidenceHeading")}</Text>
           {response.missing.map((m, i) => <Text key={i} style={[s.notePanelItem, { color: MISSING_META.text }]}>• {m}</Text>)}
         </View>
       ) : null}
 
       {response.conflicts.length > 0 ? (
         <View style={[s.notePanel, { borderColor: CONFLICTING_META.text, backgroundColor: CONFLICTING_META.bg }]} accessibilityRole="text">
-          <Text style={[s.notePanelHead, { color: CONFLICTING_META.text }]}>⚡ Conflicting evidence — the team resolves this, never averaged automatically</Text>
+          <Text style={[s.notePanelHead, { color: CONFLICTING_META.text }]}>{t("conflictingEvidenceHeading")}</Text>
           {response.conflicts.map((c, i) => <Text key={i} style={[s.notePanelItem, { color: CONFLICTING_META.text }]}>• {c}</Text>)}
         </View>
       ) : null}
@@ -466,10 +466,10 @@ function ResolvedAgentResponse({ response }: { response: AgentTurnResponse }) {
       {response.proposal ? (
         <View style={s.proposalCard}>
           <Text style={s.proposalTitle}>{response.proposal.title}</Text>
-          <Text style={s.proposalKv}>Current: <Text style={s.proposalStrike}>{response.proposal.current}</Text></Text>
-          <Text style={s.proposalKv}>Proposed: <Text style={s.proposalStrong}>{response.proposal.proposed}</Text></Text>
+          <Text style={s.proposalKv}>{t("currentLabel")} <Text style={s.proposalStrike}>{response.proposal.current}</Text></Text>
+          <Text style={s.proposalKv}>{t("proposedLabel")} <Text style={s.proposalStrong}>{response.proposal.proposed}</Text></Text>
           <Text style={s.mutedNote}>{response.proposal.impact}</Text>
-          <Text style={s.proposalFooter}>Nothing is applied — this is a proposal for the team to decide.</Text>
+          <Text style={s.proposalFooter}>{t("nothingApplied")}</Text>
         </View>
       ) : null}
     </View>

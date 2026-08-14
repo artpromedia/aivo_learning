@@ -61,6 +61,15 @@ jobs:
         working-directory: e2e
         run: npx playwright test --project=api
 
+      # Canonical IEP legal-record lifecycle — REAL infrastructure (scratch
+      # PostgreSQL 16 cluster + iep-svc spawned as an OS process). The spec
+      # carries its own harness (playwright.iep-canonical.config.ts +
+      # e2e/iep-canonical/) and is testIgnore'd from --project=api, so this
+      # named step is the only place it runs; it fails loudly on "no tests
+      # found" rather than being silently dropped.
+      - name: Canonical IEP real-infra lifecycle suite (blocking)
+        run: pnpm e2e:iep-canonical
+
       # WS6 — REAL-BROWSER UI-login journeys: the session cookie is minted by
       # the app's own sign-in surfaces (learner profile tile + PIN pad; adult
       # form fails closed without identity-svc), never by the harness. A

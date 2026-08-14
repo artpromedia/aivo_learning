@@ -1,0 +1,482 @@
+"use client";
+
+/**
+ * Provider Workspace — design_handoff_iep_agent
+ * `01-information-architecture.md`-adjacent `/providers/me/services`.
+ *
+ * Reads `getIepProviderServices` (`GET /api/iep/providers/me/services`,
+ * `read-models.ts`) — the provider's OWN prescriptions across every learner
+ * they're assigned to (query is `providerId = claims.sub`, never a client-
+ * supplied provider id), this week's sessions, and the make-up ledger. This
+ * IS the provider-scoped list route the design calls for — no fallback to
+ * the learner-scoped service-delivery list was needed.
+ *
+ * IRON RULES enforced here (see the co-located test file):
+ *   1. NO billing amount, fee, or cost figure appears anywhere on this
+ *      screen — the wire shape carries none, and the UI states plainly that
+ *      no fee schedule exists rather than silently omitting the topic.
+ *   2. Missed-learner-absent and missed-provider-cancelled render as
+ *      DISTINCT chips with distinct copy — never merged into one "missed".
+ *   3. A provider-cancelled session's make-up obligation is read back from
+ *      the SERVER'S response (`makeupRequired`), never inferred client-side
+ *      from the outcome the caller picked — the server forces this
+ *      regardless of what the form sent.
+ *   4. Delivered-vs-prescribed is shown per session (minutes delivered vs
+ *      the prescription's session length), never blended into one score.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import {
+  getProviderServices,
+  logServiceDelivery,
+  isCanonicalNotEnabled,
+  type LogServiceDeliveryInput,
+  type ServiceDeliveryWire,
+  type ServicePrescriptionWire,
+} from "@/lib/api/iepCanonical";
+import { useResult } from "@/lib/api/useResult";
+import { useLearnerNames } from "@/lib/api/useLearnerNames";
+import { ErrorState } from "@/components/states/ErrorState";
+import { EmptyState } from "@/components/states/EmptyState";
+import { NotEnabledState } from "./NotEnabledState";
+import { Pill } from "./Pill";
+import { Freshness } from "./Freshness";
+import { SERVICE_SESSION_OUTCOME_META } from "./tokens";
+
+const OUTCOME_VALUES: LogServiceDeliveryInput["outcome"][] = [
+  "delivered",
+  "partial",
+  "missed_learner_absent",
+  "missed_provider_cancelled",
+  "missed_school_closed",
+  "missed_other",
+];
+/** Maps a wire outcome value to its message key under `providerWorkspace.outcomes.*`. */
+const OUTCOME_MESSAGE_KEY: Record<LogServiceDeliveryInput["outcome"], string> = {
+  delivered: "delivered",
+  partial: "partial",
+  missed_learner_absent: "missedLearnerAbsent",
+  missed_provider_cancelled: "missedProviderCancelled",
+  missed_school_closed: "missedSchoolClosed",
+  missed_other: "missedOther",
+};
+
+function newSourceEventId() {
+  return `web-provider-log-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function ProviderWorkspace() {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  const [week, setWeek] = React.useState<string | undefined>(undefined);
+  const r = useResult(() => getProviderServices(week ? { week } : undefined), [week]);
+  const [fetchedAt, setFetchedAt] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    if (r.status === "success") setFetchedAt(Date.now());
+  }, [r.status, r.data]);
+
+  const learnerIds = React.useMemo(
+    () => [...new Set((r.data?.prescriptions ?? []).map((p) => p.learnerId))],
+    [r.data],
+  );
+  const nameFor = useLearnerNames(learnerIds);
+
+  if (r.status === "loading") {
+    return (
+      <div className="mx-auto max-w-[960px] p-5">
+        <div aria-hidden className="flex flex-col gap-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-24 animate-pulse rounded-[16px] bg-slate-100" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (r.status === "error") {
+    if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
+    return (
+      <div className="mx-auto max-w-lg p-5">
+        <ErrorState title={t("errorBootTitle")} body={r.error?.message} onRetry={r.reload} />
+      </div>
+    );
+  }
+
+  const data = r.data;
+  if (!data) return null;
+
+  const prescriptionsByLearner = new Map<string, ServicePrescriptionWire[]>();
+  for (const p of data.prescriptions) {
+    prescriptionsByLearner.set(p.learnerId, [...(prescriptionsByLearner.get(p.learnerId) ?? []), p]);
+  }
+  const prescriptionsById = new Map(data.prescriptions.map((p) => [p.id, p]));
+
+  return (
+    <div className="mx-auto flex max-w-[960px] flex-col gap-5 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+          <p className="text-[13px] text-muted-faint">{t("subtitle")}</p>
+        </div>
+        <Freshness fetchedAt={fetchedAt} onRefresh={r.reload} />
+      </div>
+
+      <div role="note" className="rounded-input border border-default bg-surface px-4 py-2.5 text-[12px] font-semibold text-muted-strong">
+        {t("noFeeNote")}
+      </div>
+
+      <WeekPicker week={week} onChange={setWeek} />
+
+      <AssignedLearners prescriptionsByLearner={prescriptionsByLearner} nameFor={nameFor} />
+
+      <LogSessionForm prescriptions={data.prescriptions} onLogged={r.reload} nameFor={nameFor} />
+
+      <ThisWeekSessions sessions={data.sessions} prescriptionsById={prescriptionsById} />
+
+      <MakeupLedger ledger={data.makeupLedger} prescriptionsById={prescriptionsById} nameFor={nameFor} />
+    </div>
+  );
+}
+
+function WeekPicker({ week, onChange }: { week: string | undefined; onChange: (w: string | undefined) => void }) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  return (
+    <div className="flex items-center gap-2">
+      <label htmlFor="pw-week" className="text-[12px] font-bold text-ink-2">
+        {t("weekPickerLabel")}
+      </label>
+      <input
+        id="pw-week"
+        type="date"
+        value={week ?? ""}
+        onChange={(e) => onChange(e.target.value || undefined)}
+        className="rounded-input border border-default bg-card px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+      />
+      {week && (
+        <button type="button" onClick={() => onChange(undefined)} className="text-[12px] font-extrabold text-primary underline underline-offset-2">
+          {t("weekPickerReset")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function AssignedLearners({
+  prescriptionsByLearner,
+  nameFor,
+}: {
+  prescriptionsByLearner: Map<string, ServicePrescriptionWire[]>;
+  nameFor: (learnerId: string) => string | null;
+}) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  const tName = useTranslations("iep.canonical");
+  const learnerIds = [...prescriptionsByLearner.keys()];
+  return (
+    <section aria-labelledby="pw-learners-heading" className="flex flex-col gap-2.5">
+      <h2 id="pw-learners-heading" className="text-[14px] font-extrabold text-ink">
+        {t("assignedLearnersHeading", { count: learnerIds.length })}
+      </h2>
+      {learnerIds.length === 0 ? (
+        <EmptyState variant="compact" title={t("assignedLearnersEmptyTitle")} body={t("assignedLearnersEmptyBody")} />
+      ) : (
+        <ul className="grid gap-2.5 sm:grid-cols-2">
+          {learnerIds.map((learnerId) => {
+            const rx = prescriptionsByLearner.get(learnerId)!;
+            return (
+              <li key={learnerId} className="rounded-[16px] border border-default bg-card p-3.5">
+                <div className="text-[12px] font-bold text-ink-2">{t("learnerLabel", { name: nameFor(learnerId) ?? tName("nameUnavailable") })}</div>
+                <ul className="mt-1.5 flex flex-col gap-1">
+                  {rx.map((p) => (
+                    <li key={p.id} className="text-[12.5px] text-muted-strong">
+                      <span className="font-bold text-ink-2">{p.serviceType}</span> —{" "}
+                      {t("sessionSummary", { count: p.frequencyCount, period: p.frequencyPeriod, minutes: p.sessionMinutes, groupSize: p.groupSize.replace(/_/g, " ") })}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function ThisWeekSessions({
+  sessions,
+  prescriptionsById,
+}: {
+  sessions: ServiceDeliveryWire[];
+  prescriptionsById: Map<string, ServicePrescriptionWire>;
+}) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  return (
+    <section aria-labelledby="pw-sessions-heading" className="flex flex-col gap-2.5">
+      <h2 id="pw-sessions-heading" className="text-[14px] font-extrabold text-ink">
+        {t("sessionsHeading", { count: sessions.length })}
+      </h2>
+      {sessions.length === 0 ? (
+        <EmptyState variant="compact" title={t("sessionsEmptyTitle")} body={t("sessionsEmptyBody")} />
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {sessions.map((s) => (
+            <SessionRow key={s.id} delivery={s} prescription={prescriptionsById.get(s.servicePrescriptionId)} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function SessionRow({ delivery, prescription }: { delivery: ServiceDeliveryWire; prescription: ServicePrescriptionWire | undefined }) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  const meta = SERVICE_SESSION_OUTCOME_META[delivery.outcome] ?? SERVICE_SESSION_OUTCOME_META.missed_other;
+  return (
+    <li className="rounded-input border border-default bg-card p-3.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <Pill visual={meta} />
+        <span className="text-[12.5px] font-bold text-ink-2">{prescription?.serviceType ?? t("unknownService")}</span>
+        <span className="text-[12px] text-muted-faint">{new Date(delivery.scheduledFor).toLocaleString()}</span>
+      </div>
+      <div className="mt-1.5 text-[12.5px] text-muted-strong">
+        {t("deliveredMinutes", { minutes: delivery.deliveredMinutes })}
+        {prescription ? t("ofPrescribed", { minutes: prescription.sessionMinutes }) : ""}
+      </div>
+      {delivery.cancellationReason && <p className="mt-1 text-[12px] text-muted-faint">{t("reasonLine", { reason: delivery.cancellationReason })}</p>}
+      {delivery.makeupRequired && (
+        <p className="mt-1.5 text-[12px] font-extrabold text-amber-700">
+          {t("makeupOwedBadge")}
+          {delivery.makeupOfDeliveryId ? t("makeupScheduledSuffix") : ""}
+        </p>
+      )}
+      {delivery.note && <p className="mt-1 text-[12px] text-muted-faint">{t("noteLine", { note: delivery.note })}</p>}
+    </li>
+  );
+}
+
+function MakeupLedger({
+  ledger,
+  prescriptionsById,
+  nameFor,
+}: {
+  ledger: ServiceDeliveryWire[];
+  prescriptionsById: Map<string, ServicePrescriptionWire>;
+  nameFor: (learnerId: string) => string | null;
+}) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  const tName = useTranslations("iep.canonical");
+  return (
+    <section aria-labelledby="pw-makeup-heading" className="flex flex-col gap-2.5">
+      <h2 id="pw-makeup-heading" className="text-[14px] font-extrabold text-ink">
+        {t("makeupHeading", { count: ledger.length })}
+      </h2>
+      {ledger.length === 0 ? (
+        <p className="text-[12.5px] font-semibold text-emerald-700">{t("makeupEmpty")}</p>
+      ) : (
+        <ul className="flex flex-col gap-1.5">
+          {ledger.map((d) => (
+            <li key={d.id} className="flex flex-wrap items-center gap-2 rounded-input border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px]">
+              <span className="font-extrabold text-amber-800">{t("makeupOwedLabel")}</span>
+              <span className="font-bold text-ink-2">{prescriptionsById.get(d.servicePrescriptionId)?.serviceType ?? t("unknownService")}</span>
+              <span className="text-muted-faint">{t("makeupOriginally", { date: new Date(d.scheduledFor).toLocaleDateString() })}</span>
+              <span className="text-muted-faint">{t("makeupLearner", { name: nameFor(d.learnerId) ?? tName("nameUnavailable") })}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function LogSessionForm({
+  prescriptions,
+  onLogged,
+  nameFor,
+}: {
+  prescriptions: ServicePrescriptionWire[];
+  onLogged: () => void;
+  nameFor: (learnerId: string) => string | null;
+}) {
+  const t = useTranslations("iep.canonical.providerWorkspace");
+  const tName = useTranslations("iep.canonical");
+  const [prescriptionId, setPrescriptionId] = React.useState("");
+  const [scheduledFor, setScheduledFor] = React.useState("");
+  const [outcome, setOutcome] = React.useState<LogServiceDeliveryInput["outcome"]>("delivered");
+  const [deliveredMinutes, setDeliveredMinutes] = React.useState("");
+  const [learnerAttended, setLearnerAttended] = React.useState(true);
+  const [providerAttended, setProviderAttended] = React.useState(true);
+  const [cancellationReason, setCancellationReason] = React.useState("");
+  const [note, setNote] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [result, setResult] = React.useState<
+    { kind: "success"; makeupRequired: boolean } | { kind: "error"; message: string } | null
+  >(null);
+
+  const missed = outcome.startsWith("missed_");
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!prescriptionId || !scheduledFor) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const res = await logServiceDelivery({
+        servicePrescriptionId: prescriptionId,
+        scheduledFor: new Date(scheduledFor).toISOString(),
+        outcome,
+        deliveredMinutes: deliveredMinutes ? Number(deliveredMinutes) : missed ? 0 : undefined,
+        learnerAttended,
+        providerAttended,
+        cancellationReason: cancellationReason || undefined,
+        note: note || undefined,
+        sourceEventId: newSourceEventId(),
+      });
+      if (res.status === "success" && res.data) {
+        // Truth comes back from the server, never from the outcome the caller picked.
+        setResult({ kind: "success", makeupRequired: res.data.makeupRequired });
+        setScheduledFor("");
+        setCancellationReason("");
+        setNote("");
+        setDeliveredMinutes("");
+        onLogged();
+      } else {
+        setResult({ kind: "error", message: res.error?.message ?? t("errorLogGeneric") });
+      }
+    } catch {
+      setResult({ kind: "error", message: t("errorUnreachable") });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="pw-log-heading" className="rounded-[16px] border border-default bg-card p-4">
+      <h2 id="pw-log-heading" className="text-[14px] font-extrabold text-ink">
+        {t("logFormHeading")}
+      </h2>
+      <form onSubmit={submit} className="mt-3 flex flex-col gap-3">
+        <div>
+          <label htmlFor="pw-rx" className="block text-[11.5px] font-bold text-ink-2">
+            {t("prescriptionLabel")}
+          </label>
+          <select
+            id="pw-rx"
+            value={prescriptionId}
+            onChange={(e) => setPrescriptionId(e.target.value)}
+            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+          >
+            <option value="">{t("prescriptionPlaceholder")}</option>
+            {prescriptions.map((p) => (
+              <option key={p.id} value={p.id}>
+                {t("prescriptionOption", { service: p.serviceType, name: nameFor(p.learnerId) ?? tName("nameUnavailable") })}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <div>
+            <label htmlFor="pw-scheduled" className="block text-[11.5px] font-bold text-ink-2">
+              {t("scheduledLabel")}
+            </label>
+            <input
+              id="pw-scheduled"
+              type="datetime-local"
+              value={scheduledFor}
+              onChange={(e) => setScheduledFor(e.target.value)}
+              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label htmlFor="pw-outcome" className="block text-[11.5px] font-bold text-ink-2">
+              {t("outcomeLabel")}
+            </label>
+            <select
+              id="pw-outcome"
+              value={outcome}
+              onChange={(e) => setOutcome(e.target.value as LogServiceDeliveryInput["outcome"])}
+              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+            >
+              {OUTCOME_VALUES.map((value) => (
+                <option key={value} value={value}>
+                  {t(`outcomes.${OUTCOME_MESSAGE_KEY[value]}` as "outcomes.delivered")}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="pw-minutes" className="block text-[11.5px] font-bold text-ink-2">
+              {t("minutesLabel")}
+            </label>
+            <input
+              id="pw-minutes"
+              type="number"
+              min={0}
+              value={deliveredMinutes}
+              onChange={(e) => setDeliveredMinutes(e.target.value)}
+              className="mt-1 w-24 rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-4">
+          <label className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink-2">
+            <input type="checkbox" checked={learnerAttended} onChange={(e) => setLearnerAttended(e.target.checked)} />
+            {t("learnerAttended")}
+          </label>
+          <label className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink-2">
+            <input type="checkbox" checked={providerAttended} onChange={(e) => setProviderAttended(e.target.checked)} />
+            {t("providerAttended")}
+          </label>
+        </div>
+
+        {missed && (
+          <div>
+            <label htmlFor="pw-cancel-reason" className="block text-[11.5px] font-bold text-ink-2">
+              {t("reasonInputLabel")}
+            </label>
+            <input
+              id="pw-cancel-reason"
+              value={cancellationReason}
+              onChange={(e) => setCancellationReason(e.target.value)}
+              className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+            />
+            {outcome === "missed_provider_cancelled" && (
+              <p className="mt-1 text-[11.5px] text-amber-700">{t("cancelNote")}</p>
+            )}
+          </div>
+        )}
+
+        <div>
+          <label htmlFor="pw-note" className="block text-[11.5px] font-bold text-ink-2">
+            {t("noteLabel")}
+          </label>
+          <textarea
+            id="pw-note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            rows={2}
+            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={busy || !prescriptionId || !scheduledFor}
+          className="w-fit rounded-input bg-primary px-4 py-2 text-[13px] font-extrabold text-white disabled:opacity-50"
+        >
+          {busy ? t("submitBusy") : t("submit")}
+        </button>
+      </form>
+
+      {result?.kind === "success" && (
+        <p role="status" className="mt-2.5 text-[12.5px] font-bold text-emerald-700">
+          {result.makeupRequired ? t("successMakeup") : t("successNoMakeup")}
+        </p>
+      )}
+      {result?.kind === "error" && (
+        <p role="alert" className="mt-2.5 text-[12.5px] font-bold text-error">
+          {result.message}
+        </p>
+      )}
+    </section>
+  );
+}

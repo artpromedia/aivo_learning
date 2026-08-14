@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 export interface WorkQueueTileProps {
@@ -29,8 +30,9 @@ const TONE_COLOR: Record<NonNullable<WorkQueueTileProps["tone"]>, string> = {
  * "tiles are buttons/links with aria-label…".
  */
 export function WorkQueueTile({ label, count, unavailableReason, deepLink, tone = "neutral", className }: WorkQueueTileProps) {
+  const t = useTranslations("iep.canonical.queueTable");
   const isUnavailable = count === null;
-  const reasonWord = unavailableReason ?? "unavailable";
+  const reasonWord = unavailableReason ?? t("unavailable");
   const display = isUnavailable ? reasonWord : count.toLocaleString();
   const ariaLabel = isUnavailable
     ? `${label}: unavailable — ${reasonWord}`
@@ -94,15 +96,16 @@ export interface QueueRow {
  * renders its reason, never 0.
  */
 export function QueueTable({ rows, id, caption }: { rows: QueueRow[]; id?: string; caption?: string }) {
+  const t = useTranslations("iep.canonical.queueTable");
   return (
     <div id={id} className="overflow-x-auto rounded-input border border-default">
       <table className="w-full min-w-[520px] text-left text-[12.5px]">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead className="bg-surface text-[11px] font-extrabold uppercase tracking-wide text-muted">
           <tr>
-            <th className="px-3 py-2">Queue</th>
-            <th className="px-3 py-2">Count</th>
-            <th className="px-3 py-2">Detail</th>
+            <th className="px-3 py-2">{t("queue")}</th>
+            <th className="px-3 py-2">{t("count")}</th>
+            <th className="px-3 py-2">{t("detail")}</th>
           </tr>
         </thead>
         <tbody>
@@ -110,7 +113,7 @@ export function QueueTable({ rows, id, caption }: { rows: QueueRow[]; id?: strin
             <tr key={r.key} className="border-t border-default">
               <td className="px-3 py-2 font-bold text-ink">{r.label}</td>
               <td className="px-3 py-2 text-ink-2">
-                {r.count === null ? (r.unavailableReason ?? "unavailable") : r.count.toLocaleString()}
+                {r.count === null ? (r.unavailableReason ?? t("unavailable")) : r.count.toLocaleString()}
               </td>
               <td className="px-3 py-2 text-muted">{r.detail ?? "—"}</td>
             </tr>

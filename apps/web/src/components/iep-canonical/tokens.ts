@@ -6,7 +6,7 @@
  * Hexes are copied verbatim from the handoff's audited-at-AA token table —
  * this is the EXISTING AIVO palette, nothing new.
  */
-import type { ProvenanceLabel } from "@aivo/iep-contracts";
+import type { CompliancePackState, EvidenceState, MigrationConflictKind, MigrationRunState, ProvenanceLabel, ServiceSessionOutcome } from "@aivo/iep-contracts";
 
 export interface StateVisual {
   glyph: string;
@@ -257,6 +257,71 @@ export const MEASUREMENT_PLAN_ISSUE_TEXT: Record<string, { message: string; fiel
   "plan:baseline-after-target": { message: "Baseline date is after the target date.", fieldId: "mp-baseline-asof" },
   "plan:channels-empty": { message: "At least one channel (independent or supported) is required.", fieldId: "mp-channels" },
   "plan:decision-rule-kind-empty": { message: "A decision-rule kind is required — this goal is not measurable without one.", fieldId: "mp-decision-rule-kind" },
+};
+
+/**
+ * `EvidenceState` (`@aivo/iep-contracts` `EVIDENCE_STATES`) — the closed
+ * seven-state vocabulary for the Evidence Map's citation/goal chips: glyph +
+ * text + color, always all three, per 06-accessibility-localization.md.
+ * `denied` intentionally carries NO detail beyond the glyph/label — the
+ * screen that uses this meta renders id+existence only for a denied source,
+ * never content, matching the state's own definition.
+ */
+export const EVIDENCE_STATE_META: Record<EvidenceState, StateVisual> = {
+  ok: { glyph: "✓", label: "OK", text: "#047857", bg: "#ECFDF5" },
+  missing: { glyph: "◌", label: "Missing", text: "#B45309", bg: "#FEF7E6" },
+  conflicting: { glyph: "⚡", label: "Conflicting", text: "#B91C1C", bg: "#FEECEB" },
+  stale: { glyph: "◷", label: "Stale", text: "#64748B", bg: "#F1F5F9" },
+  waived: { glyph: "◑", label: "Waived", text: "#075985", bg: "#E0F2FE" },
+  excluded: { glyph: "▧", label: "Excluded", text: "#64748B", bg: "#F1F5F9", dashed: true },
+  denied: { glyph: "🔒", label: "Access denied", text: "#B91C1C", bg: "#FEECEB" },
+};
+
+/** `MigrationRunState` (`@aivo/iep-contracts`) — `MigrationStepper` state chips. */
+export const MIGRATION_RUN_STATE_META: Record<MigrationRunState, StateVisual> = {
+  created: { glyph: "◔", label: "Created", text: "#64748B", bg: "#F1F5F9" },
+  inventory: { glyph: "◔", label: "Inventory", text: "#075985", bg: "#E0F2FE" },
+  dry_run: { glyph: "◐", label: "Dry run", text: "#075985", bg: "#E0F2FE" },
+  conflicts_pending: { glyph: "⚡", label: "Conflicts pending", text: "#B91C1C", bg: "#FEECEB" },
+  ready_to_apply: { glyph: "◕", label: "Ready to apply", text: "#B45309", bg: "#FEF7E6" },
+  applying: { glyph: "◐", label: "Applying", text: "#3730A3", bg: "#E0E7FF" },
+  applied: { glyph: "✓", label: "Applied", text: "#047857", bg: "#ECFDF5" },
+  rolled_back: { glyph: "↺", label: "Rolled back", text: "#64748B", bg: "#F1F5F9" },
+  failed: { glyph: "⚠", label: "Failed", text: "#B91C1C", bg: "#FEECEB" },
+  cancelled: { glyph: "✕", label: "Cancelled", text: "#64748B", bg: "#F1F5F9" },
+};
+
+/** `MigrationConflictKind` (`@aivo/iep-contracts`) — human labels for the conflict queue. */
+export const MIGRATION_CONFLICT_KIND_LABELS: Record<MigrationConflictKind, string> = {
+  conflicting_active_plans: "Conflicting active plans",
+  duplicate_goal: "Duplicate goal",
+  version_mismatch: "Version mismatch",
+  orphaned_progress: "Orphaned progress record",
+  inconsistent_lifecycle: "Inconsistent lifecycle state",
+  duplicate_learner_mapping: "Duplicate learner mapping",
+  missing_reference: "Missing reference",
+  unmapped_field: "Unmapped field",
+};
+
+/** `CompliancePackState` (`@aivo/iep-contracts`) — the pack lifecycle chip. */
+export const COMPLIANCE_PACK_STATE_META: Record<CompliancePackState, StateVisual> = {
+  draft: { glyph: "◑", label: "Draft", text: "#475569", bg: "#F1F5F9" },
+  legal_review: { glyph: "◕", label: "Legal review", text: "#7C3AED", bg: "#F3EEFE" },
+  approved: { glyph: "✓✓", label: "Approved", text: "#047857", bg: "#ECFDF5" },
+  scheduled: { glyph: "◔", label: "Scheduled", text: "#075985", bg: "#E0F2FE" },
+  active: { glyph: "●", label: "Active", text: "#7C3AED", bg: "#F3EEFE" },
+  rolled_back: { glyph: "↺", label: "Rolled back", text: "#B45309", bg: "#FEF7E6" },
+  retired: { glyph: "▣", label: "Retired", text: "#64748B", bg: "#F1F5F9" },
+};
+
+/** `ServiceSessionOutcome` (`@aivo/iep-contracts`) — Provider Workspace session-log chips; absence vs cancellation stay visually distinct. */
+export const SERVICE_SESSION_OUTCOME_META: Record<ServiceSessionOutcome, StateVisual> = {
+  delivered: { glyph: "✓", label: "Delivered", text: "#047857", bg: "#ECFDF5" },
+  partial: { glyph: "◐", label: "Partially delivered", text: "#B45309", bg: "#FEF7E6" },
+  missed_learner_absent: { glyph: "⚠", label: "Missed — learner absent", text: "#B45309", bg: "#FEF7E6" },
+  missed_provider_cancelled: { glyph: "⚠", label: "Missed — provider cancelled", text: "#B91C1C", bg: "#FEECEB" },
+  missed_school_closed: { glyph: "⚠", label: "Missed — school closed", text: "#64748B", bg: "#F1F5F9" },
+  missed_other: { glyph: "⚠", label: "Missed — other reason", text: "#64748B", bg: "#F1F5F9" },
 };
 
 /** `pwn-missing:*` codes (`services/iep-svc/src/domain/compliance/pwn.ts`) — human text + the field id each links to. */

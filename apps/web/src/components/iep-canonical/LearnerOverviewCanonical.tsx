@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Microscope } from "lucide-react";
 import {
   getCanonicalLearnerOverview,
   isCanonicalNotEnabled,
@@ -65,13 +65,21 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
     <div className="mx-auto flex max-w-[980px] flex-col gap-5 p-5">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-heading text-xl font-bold text-ink">IEP overview — canonical</h1>
-        <Link
-          href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
-          className="inline-flex items-center gap-1.5 rounded-input px-3.5 py-2 text-[12.5px] font-extrabold text-white"
-          style={{ backgroundColor: "#7C3AED" }}
-        >
-          <Sparkles className="size-4" aria-hidden /> Open IEP Agent workspace
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/learners/${encodeURIComponent(learnerId)}/iep/evidence`}
+            className="inline-flex items-center gap-1.5 rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface"
+          >
+            <Microscope className="size-4" aria-hidden /> Open Evidence Map
+          </Link>
+          <Link
+            href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
+            className="inline-flex items-center gap-1.5 rounded-input px-3.5 py-2 text-[12.5px] font-extrabold text-white"
+            style={{ backgroundColor: "#7C3AED" }}
+          >
+            <Sparkles className="size-4" aria-hidden /> Open IEP Agent workspace
+          </Link>
+        </div>
       </div>
 
       {overview.renderedVersion ? (

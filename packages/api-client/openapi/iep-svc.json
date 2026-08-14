@@ -11818,7 +11818,7 @@
     "/api/iep/staff/me/caseload": {
       "get": {
         "operationId": "getIepStaffCaseload",
-        "summary": "Case-manager caseload: learner, lifecycle, next deadline, open tasks, report status",
+        "summary": "Case-manager caseload: learner id + display name, lifecycle, next deadline, open tasks, report status",
         "tags": [
           "ReadModels"
         ],
@@ -12019,7 +12019,7 @@
     "/api/iep/family/{learnerId}/overview": {
       "get": {
         "operationId": "getIepFamilyOverview",
-        "summary": "Plain-language family projection — active version summary, worded goal progress, consents, notices, meetings; no internal notes",
+        "summary": "Plain-language family projection — learner display name, active version summary, worded goal progress, consents, notices, meetings; no internal notes",
         "tags": [
           "ReadModels"
         ],
@@ -12303,10 +12303,86 @@
         }
       }
     },
+    "/api/iep/schools/{schoolId}/sped/caseload": {
+      "get": {
+        "operationId": "getIepSchoolSpedCaseload",
+        "summary": "School-wide SPED caseload enumeration — every learner at the school with an IEP plan: learner id + display name, case manager, lifecycle state, active-version dates, open-item counts (pending consents, unsigned required signatures, overdue timeline deadlines), evidence-gap count. SPED_LEAD/SCHOOL_ADMIN school-scoped (verified assignment); DISTRICT_ADMIN/PLATFORM_ADMIN require an audited support reason. Paginated with limit/offset (default limit 50).",
+        "tags": [
+          "ReadModels"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "offset",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "schoolId",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/iep/staff/me/caseload-actions": {
       "get": {
         "operationId": "getIepStaffCaseloadActions",
-        "summary": "Case-manager next-action list: open timeline deadlines, pending consents, missing signatures, and open recommendation decisions across the caller's caseload",
+        "summary": "Case-manager next-action list: learner id + display name, open timeline deadlines, pending consents, missing signatures, and open recommendation decisions across the caller's caseload",
         "tags": [
           "ReadModels"
         ],

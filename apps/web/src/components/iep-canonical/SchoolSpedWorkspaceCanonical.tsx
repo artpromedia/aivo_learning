@@ -6,9 +6,8 @@
  * `/admin/school/:schoolId/sped`. Distinct from the pre-existing legacy
  * `/admin/school/sped` workspace (components/admin/SchoolSpedWorkspace.tsx),
  * which reads a different, non-canonical data model — this screen reads
- * ONLY `getIepSchoolSpedQueues` and the caller's own
- * `getIepStaffCaseload` from services/iep-svc, flag-gated by
- * `iep_canonical_cutover`.
+ * `getIepSchoolSpedQueues` and `getIepSchoolSpedCaseload` from
+ * services/iep-svc, flag-gated by `iep_canonical_cutover`.
  *
  * IRON RULES enforced here (see the co-located test file):
  *   1. Every queue key renders as a `WorkQueueTile`; `count === null` shows
@@ -17,20 +16,25 @@
  *      queue that is merely unavailable can never be mistaken for "empty".
  *   3. `LifecycleStateChip` renders the ADR 0010 15-state vocabulary
  *      verbatim; an unrecognized state string is shown as-is, never coerced.
- *   4. HONEST GAP, stated in the UI rather than worked around: iep-svc has
- *      no school-scoped caseload read model — only `staff/me/caseload`
- *      (the SIGNED-IN user's own assignments). This screen never presents
- *      that personal list as "the school's" caseload.
+ *   4. The caseload roster reads the school-WIDE `getIepSchoolSpedCaseload`
+ *      route (every learner at the school with an IEP plan), never the
+ *      signed-in staffer's own personal `staff/me/caseload` — a personal
+ *      list presented as "the school's" roster would understate who else
+ *      has open items. The server caps a page at 200 rows; when the
+ *      school's `total` exceeds what was fetched, the honest truncation
+ *      note says so rather than silently showing a partial roster as
+ *      complete.
  */
 import * as React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Info } from "lucide-react";
 import {
   getSchoolSpedQueues,
-  getStaffCaseload,
+  getSchoolSpedCaseload,
   isCanonicalNotEnabled,
+  type SchoolCaseloadWire,
   type SchoolSpedQueueRow,
-  type StaffCaseloadRowWire,
 } from "@/lib/api/iepCanonical";
 import { useResult } from "@/lib/api/useResult";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -40,14 +44,27 @@ import { WorkQueueTile, QueueTable, type QueueRow } from "./WorkQueueTile";
 import { LifecycleStateChip } from "./LifecycleStateChip";
 import { Freshness } from "./Freshness";
 
-const QUEUE_META: Record<string, { label: string; detail: string }> = {
-  "meetings-this-week": { label: "Meetings this week", detail: "Proposed or scheduled meetings agreed within the next 7 days." },
-  "overdue-deadlines": { label: "Overdue IDEA deadlines", detail: "Open timeline obligations already past their due date, across every learner at this school." },
-  "missing-consents": { label: "Missing consents", detail: "Consents currently in a pending state." },
-  "unsigned-versions": { label: "Unsigned active versions", detail: "Active IEP versions with no valid signature on file." },
-  "progress-reports-due": { label: "Progress reports due", detail: "Progress-report release status against the reporting window." },
-  "unlinked-evidence": { label: "Unlinked evidence", detail: "Observations recorded with no goal link yet." },
-  "transfers-pending": { label: "Transfers pending", detail: "In-flight enrollment transfers awaiting IEP resolution." },
+/** School-wide roster page size — the server caps `limit` at 200 regardless. */
+const CASELOAD_PAGE_SIZE = 200;
+
+const QUEUE_KEYS = [
+  "meetings-this-week",
+  "overdue-deadlines",
+  "missing-consents",
+  "unsigned-versions",
+  "progress-reports-due",
+  "unlinked-evidence",
+  "transfers-pending",
+] as const;
+/** Maps a queue's wire `key` to its message key under `schoolWorkspace.queue.*`. */
+const QUEUE_MESSAGE_KEY: Record<(typeof QUEUE_KEYS)[number], string> = {
+  "meetings-this-week": "meetingsThisWeek",
+  "overdue-deadlines": "overdueDeadlines",
+  "missing-consents": "missingConsents",
+  "unsigned-versions": "unsignedVersions",
+  "progress-reports-due": "progressReportsDue",
+  "unlinked-evidence": "unlinkedEvidence",
+  "transfers-pending": "transfersPending",
 };
 
 function humanizeKey(key: string): string {
@@ -55,20 +72,21 @@ function humanizeKey(key: string): string {
   return words ? words[0].toUpperCase() + words.slice(1) : key;
 }
 
-function toQueueRow(row: SchoolSpedQueueRow): QueueRow {
-  const meta = QUEUE_META[row.key];
+function toQueueRow(row: SchoolSpedQueueRow, t: (key: string) => string): QueueRow {
+  const messageKey = QUEUE_MESSAGE_KEY[row.key as (typeof QUEUE_KEYS)[number]];
   return {
     key: row.key,
-    label: meta?.label ?? humanizeKey(row.key),
+    label: messageKey ? t(`queue.${messageKey}.label`) : humanizeKey(row.key),
     count: row.count,
     unavailableReason: row.unavailableReason,
-    detail: meta?.detail,
+    detail: messageKey ? t(`queue.${messageKey}.detail`) : undefined,
   };
 }
 
 export function SchoolSpedWorkspaceCanonical({ schoolId }: { schoolId: string }) {
+  const t = useTranslations("iep.canonical.schoolWorkspace");
   const queuesR = useResult(() => getSchoolSpedQueues(schoolId), [schoolId]);
-  const caseloadR = useResult(() => getStaffCaseload(), []);
+  const caseloadR = useResult(() => getSchoolSpedCaseload(schoolId, { limit: CASELOAD_PAGE_SIZE }), [schoolId]);
   const [fetchedAt, setFetchedAt] = React.useState<number | null>(null);
 
   React.useEffect(() => {
@@ -87,13 +105,13 @@ export function SchoolSpedWorkspaceCanonical({ schoolId }: { schoolId: string })
     if (isCanonicalNotEnabled(queuesR.error)) return <NotEnabledState />;
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title="Could not load the school SPED queues" body={queuesR.error?.message} onRetry={queuesR.reload} />
+        <ErrorState title={t("loadErrorTitle")} body={queuesR.error?.message} onRetry={queuesR.reload} />
       </div>
     );
   }
 
   const queues = queuesR.data ?? [];
-  const rows = queues.map(toQueueRow);
+  const rows = queues.map((q) => toQueueRow(q, t));
   // All-clear requires every queue to have resolved to a REAL zero. A queue
   // that is merely unavailable (null count) can never count toward "clear" —
   // that would silently upgrade "we don't know" into "there is nothing".
@@ -103,20 +121,16 @@ export function SchoolSpedWorkspaceCanonical({ schoolId }: { schoolId: string })
     <div className="mx-auto flex max-w-[1040px] flex-col gap-6 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-xl font-bold text-ink">School SPED workspace</h1>
-          <p className="text-[13px] text-muted-faint">School {schoolId} — canonical queue grid.</p>
+          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+          <p className="text-[13px] text-muted-faint">{t("subtitle", { schoolId })}</p>
         </div>
         <Freshness fetchedAt={fetchedAt} onRefresh={queuesR.reload} />
       </div>
 
       <section aria-labelledby="queues-heading" className="flex flex-col gap-2.5">
-        <h2 id="queues-heading" className="text-[14px] font-extrabold text-ink">Queues</h2>
+        <h2 id="queues-heading" className="text-[14px] font-extrabold text-ink">{t("queuesHeading")}</h2>
         {allClear ? (
-          <EmptyState
-            variant="compact"
-            title="All clear"
-            body="Every SPED queue at this school is empty right now — no overdue deadlines, no missing consents or signatures, no unlinked evidence, no pending transfers."
-          />
+          <EmptyState variant="compact" title={t("allClearTitle")} body={t("allClearBody")} />
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {rows.map((r) => (
@@ -124,77 +138,81 @@ export function SchoolSpedWorkspaceCanonical({ schoolId }: { schoolId: string })
             ))}
           </div>
         )}
-        <QueueTable id="queue-detail" rows={rows} caption="School SPED queue detail" />
+        <QueueTable id="queue-detail" rows={rows} caption={t("queueDetailCaption")} />
       </section>
 
-      <CaseloadSection caseloadR={caseloadR} schoolId={schoolId} />
+      <CaseloadSection caseloadR={caseloadR} />
     </div>
   );
 }
 
 function CaseloadSection({
   caseloadR,
-  schoolId,
 }: {
-  caseloadR: ReturnType<typeof useResult<StaffCaseloadRowWire[]>>;
-  schoolId: string;
+  caseloadR: ReturnType<typeof useResult<SchoolCaseloadWire>>;
 }) {
+  const t = useTranslations("iep.canonical.schoolWorkspace");
+  const tName = useTranslations("iep.canonical");
+  const tUnavailable = useTranslations("iep.canonical.queueTable");
+  const data = caseloadR.status === "success" ? caseloadR.data : undefined;
+  const rows = data?.rows ?? [];
+  const truncated = data ? data.total > rows.length : false;
+
   return (
     <section aria-labelledby="caseload-heading" className="flex flex-col gap-2.5">
-      <h2 id="caseload-heading" className="text-[14px] font-extrabold text-ink">Caseload roster</h2>
-
-      {/* HONEST GAP — see file header. This is not a bug being masked; it's a
-          real backend limitation named explicitly rather than faked with a
-          zeroed or empty table that looks like a served answer. */}
-      <div className="flex items-start gap-2.5 rounded-[14px] border border-dashed border-default bg-surface px-4 py-3">
-        <Info className="mt-0.5 size-4 shrink-0 text-muted-faint" aria-hidden />
-        <p className="text-[12.5px] text-muted-strong">
-          A school-wide caseload roster is unavailable — the canonical IEP service exposes only the signed-in
-          case manager&apos;s own caseload (no admin-facing enumeration of every case manager at school {schoolId}
-          exists yet). The table below is <strong>your own</strong> caseload, not the school&apos;s.
-        </p>
-      </div>
+      <h2 id="caseload-heading" className="text-[14px] font-extrabold text-ink">{t("caseloadHeading")}</h2>
+      <p className="text-[12.5px] text-muted-strong">{t("caseloadIntro")}</p>
 
       {caseloadR.status === "loading" && <TileSkeleton count={2} />}
       {caseloadR.status === "error" && !isCanonicalNotEnabled(caseloadR.error) && (
-        <ErrorState title="Could not load your caseload" body={caseloadR.error?.message} onRetry={caseloadR.reload} />
+        <ErrorState title={t("caseloadErrorTitle")} body={caseloadR.error?.message} onRetry={caseloadR.reload} />
       )}
       {caseloadR.status === "success" && (
-        (caseloadR.data ?? []).length === 0 ? (
-          <EmptyState variant="compact" title="No personal caseload assignments" body="You are not currently the case manager on any active plan." />
+        rows.length === 0 ? (
+          <EmptyState variant="compact" title={t("caseloadEmptyTitle")} body={t("caseloadEmptyBody")} />
         ) : (
-          <div className="overflow-x-auto rounded-input border border-default">
-            <table className="w-full min-w-[640px] text-left text-[12.5px]">
-              <thead className="bg-surface text-[11px] font-extrabold uppercase tracking-wide text-muted">
-                <tr>
-                  <th className="px-3 py-2">Learner</th>
-                  <th className="px-3 py-2">Lifecycle</th>
-                  <th className="px-3 py-2">Next deadline</th>
-                  <th className="px-3 py-2">Open tasks</th>
-                  <th className="px-3 py-2">Latest report</th>
-                  <th className="px-3 py-2" />
-                </tr>
-              </thead>
-              <tbody>
-                {(caseloadR.data ?? []).map((row) => (
-                  <tr key={row.learnerId} className="border-t border-default">
-                    <td className="px-3 py-2 font-mono text-[11.5px] font-bold text-ink-2">{row.learnerId.slice(0, 8)}…</td>
-                    <td className="px-3 py-2"><LifecycleStateChip state={row.lifecycleState} /></td>
-                    <td className="px-3 py-2 text-ink-2">
-                      {row.nextDeadline ? `${row.nextDeadline.description} — due ${row.nextDeadline.dueDate}${row.nextDeadline.overdue ? " (overdue)" : ""}` : "none open"}
-                    </td>
-                    <td className="px-3 py-2 text-ink-2">{row.openTaskCount}</td>
-                    <td className="px-3 py-2 text-ink-2">{row.latestReportStatus.replace(/_/g, " ")}</td>
-                    <td className="px-3 py-2">
-                      <Link href={`/learners/${encodeURIComponent(row.learnerId)}/iep`} className="text-[11.5px] font-extrabold text-primary underline underline-offset-2">
-                        Open
-                      </Link>
-                    </td>
+          <>
+            {truncated && (
+              <div className="flex items-start gap-2.5 rounded-[14px] border border-dashed border-default bg-surface px-4 py-3">
+                <Info className="mt-0.5 size-4 shrink-0 text-muted-faint" aria-hidden />
+                <p className="text-[12.5px] text-muted-strong">{t("truncatedNote", { shown: rows.length, total: data!.total })}</p>
+              </div>
+            )}
+            <div className="overflow-x-auto rounded-input border border-default">
+              <table className="w-full min-w-[760px] text-left text-[12.5px]">
+                <thead className="bg-surface text-[11px] font-extrabold uppercase tracking-wide text-muted">
+                  <tr>
+                    <th className="px-3 py-2">{t("columns.learner")}</th>
+                    <th className="px-3 py-2">{t("columns.caseManager")}</th>
+                    <th className="px-3 py-2">{t("columns.lifecycle")}</th>
+                    <th className="px-3 py-2">{t("columns.pendingConsents")}</th>
+                    <th className="px-3 py-2">{t("columns.unsignedSignatures")}</th>
+                    <th className="px-3 py-2">{t("columns.overdueDeadlines")}</th>
+                    <th className="px-3 py-2">{t("columns.evidenceGaps")}</th>
+                    <th className="px-3 py-2" />
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.learnerId} className="border-t border-default">
+                      <td className="px-3 py-2 font-bold text-ink-2">{row.learnerName ?? tName("nameUnavailable")}</td>
+                      <td className="px-3 py-2 text-ink-2">{row.caseManager ? t("caseManagerAssigned") : (row.caseManagerUnavailableReason ?? tUnavailable("unavailable"))}</td>
+                      <td className="px-3 py-2"><LifecycleStateChip state={row.lifecycleState} /></td>
+                      <td className="px-3 py-2 text-ink-2">{row.openItems.pendingConsents}</td>
+                      <td className="px-3 py-2 text-ink-2">{row.openItems.unsignedRequiredSignatures}</td>
+                      <td className="px-3 py-2 text-ink-2">{row.openItems.overdueDeadlines}</td>
+                      <td className="px-3 py-2 text-ink-2">{row.evidenceGapCount}</td>
+                      <td className="px-3 py-2">
+                        <Link href={`/learners/${encodeURIComponent(row.learnerId)}/iep`} className="text-[11.5px] font-extrabold text-primary underline underline-offset-2">
+                          {t("openLink")}
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )
       )}
     </section>
