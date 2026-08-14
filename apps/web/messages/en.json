@@ -13537,6 +13537,8 @@
         "gettingReady": "Getting ready…",
         "errorTitle": "We couldn't start the discovery",
         "errorSub": "You can try again, or continue and {name} can do this later.",
+        "unsupportedTitle": "The discovery isn't ready for {name}'s grade yet",
+        "unsupportedSub": "Our activities for this grade are still in final curriculum review, so this step can't run just yet — nothing went wrong and there's no need to retry. Continue on; it will unlock by itself once the activities are approved.",
         "finalizeErrorTitle": "We couldn’t build the learning profile",
         "finalizeErrorSub": "{name}’s answers are saved — the last step just didn’t go through.",
         "tryAgain": "Try again",
@@ -16408,6 +16410,9 @@
       "startErrorTitle": "We couldn't start the baseline",
       "startErrorBody": "Please try again in a moment.",
       "startErrorHome": "Back home",
+      "unsupportedTitle": "The warm-up isn't ready for {name}'s grade yet",
+      "unsupportedBody": "Our discovery activities for this grade are still in final curriculum review, so the placement warm-up can't run just yet. Nothing went wrong on your end, and there's no need to retry — this step will unlock on its own the moment those activities are approved. Everything you've already shared is saved and keeps shaping {name}'s learning profile.",
+      "unsupportedHome": "Back home",
       "doneTitle": "All done!",
       "doneBody": "We adapted {count} activities to find the right starting point for {name}.",
       "doneCta": "See the plan",
@@ -16482,6 +16487,8 @@
         "finalizeErrorHome": "Back to my tutors — we'll try again later",
         "startErrorHome": "Back to my tutors",
         "pauseExit": "Back to my tutors",
+        "unsupportedBody": "This warm-up isn't set up for you just yet — the grown-ups are still getting it ready. That's nothing you did, and there's nothing you need to do. You're all done here for now!",
+        "unsupportedHome": "Back to my tutors",
         "ungradedNote": "finding your level — answers aren't marked right or wrong"
       }
     },

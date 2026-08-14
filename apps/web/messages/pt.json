@@ -12828,6 +12828,8 @@
         "gettingReady": "Preparando…",
         "errorTitle": "Não conseguimos iniciar a descoberta",
         "errorSub": "Você pode tentar novamente ou continuar, e {name} pode fazer isso mais tarde.",
+        "unsupportedTitle": "A descoberta ainda não está pronta para a série de {name}",
+        "unsupportedSub": "Nossas atividades para esta série ainda estão na revisão curricular final, então esta etapa ainda não pode ser executada — nada deu errado e não precisa tentar de novo. Continue; ela será desbloqueada sozinha quando as atividades forem aprovadas.",
         "finalizeErrorTitle": "Não conseguimos criar o perfil de aprendizagem",
         "finalizeErrorSub": "As respostas de {name} estão salvas — só a última etapa não foi concluída.",
         "tryAgain": "Tentar novamente",
@@ -16409,6 +16411,9 @@
       "startErrorTitle": "Não conseguimos iniciar a avaliação inicial",
       "startErrorBody": "Tente novamente em instantes.",
       "startErrorHome": "Voltar ao início",
+      "unsupportedTitle": "O aquecimento ainda não está pronto para a série de {name}",
+      "unsupportedBody": "Nossas atividades de descoberta para esta série ainda estão na revisão curricular final, então o aquecimento de nivelamento ainda não pode ser executado. Você não fez nada de errado e não precisa tentar de novo — esta etapa será desbloqueada sozinha assim que essas atividades forem aprovadas. Tudo o que você já compartilhou está salvo e continua moldando o perfil de aprendizagem de {name}.",
+      "unsupportedHome": "Voltar ao início",
       "doneTitle": "Tudo pronto!",
       "doneBody": "Adaptamos {count} atividades para encontrar o ponto de partida certo para {name}.",
       "doneCta": "Ver o plano",
@@ -16462,6 +16467,8 @@
         "finalizeErrorHome": "Voltar para meus tutores — a gente tenta de novo depois",
         "startErrorHome": "Voltar para meus tutores",
         "pauseExit": "Voltar para meus tutores",
+        "unsupportedBody": "Este aquecimento ainda não está preparado para você — os adultos ainda estão deixando tudo pronto. Não foi nada que você fez, e você não precisa fazer nada. Por enquanto, você terminou por aqui!",
+        "unsupportedHome": "Voltar para meus tutores",
         "ungradedNote": "descobrindo o seu nível — as respostas não são marcadas como certas ou erradas"
       }
     },

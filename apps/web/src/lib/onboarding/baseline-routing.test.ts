@@ -2,7 +2,11 @@
  * 409 → waiting-screen mapping (mission 9d) + topology target resolution.
  */
 import { describe, it, expect } from "vitest";
-import { BASELINE_PREREQUISITES_INCOMPLETE } from "@/lib/api/baseline-new";
+import {
+  ADULT_BASELINE_UNSUPPORTED,
+  BASELINE_BANK_INSUFFICIENT,
+  BASELINE_PREREQUISITES_INCOMPLETE,
+} from "@/lib/api/baseline-new";
 import {
   baselineTargetPath,
   baselineTargetUrl,
@@ -18,6 +22,21 @@ describe("classifyBaselineStartError", () => {
 
   it("never routes the readiness gate to the legacy quiz (that would bypass the server gate)", () => {
     expect(classifyBaselineStartError(BASELINE_PREREQUISITES_INCOMPLETE)).not.toBe("service_unavailable");
+  });
+
+  it("maps the content-capability refusals to the honest grade_unsupported state", () => {
+    // 503 bank_insufficient (AIVO-P0-06 adequacy gate — e.g. the approved v1
+    // bank refusing "Grade 7"/"Grade 10" learners) and the adult-instrument
+    // 409: deterministic refusals that a retry can never clear.
+    expect(classifyBaselineStartError(BASELINE_BANK_INSUFFICIENT)).toBe("grade_unsupported");
+    expect(classifyBaselineStartError(ADULT_BASELINE_UNSUPPORTED)).toBe("grade_unsupported");
+  });
+
+  it("never routes a capability refusal to the retry card or the legacy quiz", () => {
+    for (const code of [BASELINE_BANK_INSUFFICIENT, ADULT_BASELINE_UNSUPPORTED]) {
+      expect(classifyBaselineStartError(code)).not.toBe("error");
+      expect(classifyBaselineStartError(code)).not.toBe("service_unavailable");
+    }
   });
 
   it("keeps the topology-fallback codes as service_unavailable", () => {

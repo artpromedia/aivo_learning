@@ -12828,6 +12828,8 @@
         "gettingReady": "Preparando todo…",
         "errorTitle": "No pudimos comenzar el descubrimiento",
         "errorSub": "Puedes intentarlo de nuevo, o continuar y {name} puede hacerlo más tarde.",
+        "unsupportedTitle": "El descubrimiento aún no está listo para el grado de {name}",
+        "unsupportedSub": "Nuestras actividades para este grado todavía están en la revisión curricular final, así que este paso aún no puede ejecutarse; nada salió mal y no hace falta reintentar. Continúa: se desbloqueará solo cuando las actividades sean aprobadas.",
         "finalizeErrorTitle": "No pudimos crear el perfil de aprendizaje",
         "finalizeErrorSub": "Las respuestas de {name} están guardadas: solo falló el último paso.",
         "tryAgain": "Intentar de nuevo",
@@ -16409,6 +16411,9 @@
       "startErrorTitle": "No pudimos iniciar la línea base",
       "startErrorBody": "Intente de nuevo en un momento.",
       "startErrorHome": "Volver al inicio",
+      "unsupportedTitle": "El calentamiento aún no está listo para el grado de {name}",
+      "unsupportedBody": "Nuestras actividades de descubrimiento para este grado todavía están en la revisión curricular final, así que el calentamiento de ubicación aún no puede ejecutarse. No hiciste nada mal y no hace falta reintentar: este paso se desbloqueará solo en cuanto esas actividades sean aprobadas. Todo lo que ya compartiste está guardado y sigue dando forma al perfil de aprendizaje de {name}.",
+      "unsupportedHome": "Volver al inicio",
       "doneTitle": "¡Todo listo!",
       "doneBody": "Adaptamos {count} actividades para encontrar el punto de partida adecuado para {name}.",
       "doneCta": "Ver el plan",
@@ -16462,6 +16467,8 @@
         "finalizeErrorHome": "Volver a mis tutores — lo intentamos más tarde",
         "startErrorHome": "Volver a mis tutores",
         "pauseExit": "Volver a mis tutores",
+        "unsupportedBody": "Este calentamiento todavía no está preparado para ti: las personas adultas siguen dejándolo listo. No es por nada que hayas hecho, y no tienes que hacer nada. ¡Por ahora has terminado aquí!",
+        "unsupportedHome": "Volver a mis tutores",
         "ungradedNote": "buscando tu nivel — las respuestas no se marcan como correctas ni incorrectas"
       }
     },

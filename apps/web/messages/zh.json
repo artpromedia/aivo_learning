@@ -12828,6 +12828,8 @@
         "gettingReady": "正在准备…",
         "errorTitle": "我们无法开始探索",
         "errorSub": "您可以重试，或者继续，{name}可以稍后再做。",
+        "unsupportedTitle": "探索还没有为{name}的年级准备好",
+        "unsupportedSub": "该年级的活动仍在最终课程审核中，因此此步骤暂时无法开始——没有出错，也无需重试。请继续；活动一经批准，它将自动解锁。",
         "finalizeErrorTitle": "我们无法生成学习档案",
         "finalizeErrorSub": "{name} 的答案已保存，只是最后一步没有完成。",
         "tryAgain": "重试",
@@ -16409,6 +16411,9 @@
       "startErrorTitle": "我们未能开始基线",
       "startErrorBody": "请稍后再试。",
       "startErrorHome": "返回主页",
+      "unsupportedTitle": "热身还没有为{name}的年级准备好",
+      "unsupportedBody": "该年级的探索活动仍在最终课程审核中，因此定位热身暂时无法开始。这不是您的问题，也无需重试——这些活动一经批准，此步骤将自动解锁。您已分享的所有内容都已保存，并将继续用于完善{name}的学习档案。",
+      "unsupportedHome": "返回主页",
       "doneTitle": "全部完成！",
       "doneBody": "我们通过 {count} 个自适应活动为 {name} 找到了合适的起点。",
       "doneCta": "查看计划",
@@ -16462,6 +16467,8 @@
         "finalizeErrorHome": "回到我的辅导老师 — 我们稍后再试",
         "startErrorHome": "回到我的辅导老师",
         "pauseExit": "回到我的辅导老师",
+        "unsupportedBody": "这个热身还没有为你准备好——大人们正在加紧准备。这不是你的原因，你也不需要做任何事情。你现在可以休息啦！",
+        "unsupportedHome": "回到我的辅导老师",
         "ungradedNote": "正在了解你的水平 — 答案不分对错"
       }
     },

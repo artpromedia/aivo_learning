@@ -66,6 +66,8 @@ const LEARNER_COPY_KEYS = new Set([
   "finalizeErrorHome",
   "startErrorHome",
   "pauseExit",
+  "unsupportedBody",
+  "unsupportedHome",
 ]);
 
 /**
@@ -137,6 +139,15 @@ export default function AdaptiveBaselineRunner({
     // substitution, and never the generic error card, because nothing failed
     // for the learner and nothing was lost.
     | "paused"
+    // The bank cannot measure this learner's grade band (503 bank_insufficient
+    // — e.g. the approved production bank refusing "Grade 7"/"Grade 10"
+    // learners until the K-12 v2 bank passes human curriculum review), or no
+    // qualified adult instrument exists. NON-RETRYABLE by nature: showing the
+    // generic "try again in a moment" card here promised something retrying
+    // can never deliver and dead-ended the parent at the final onboarding
+    // step. Honest copy, no retry button, no legacy hand-off (the legacy quiz
+    // cannot measure ability and is barred in production anyway).
+    | "unsupported"
   >("intro");
   const [busy, setBusy] = React.useState(false);
   // The action that hit the pause, replayed verbatim by "Try again" (the
@@ -234,6 +245,14 @@ export default function AdaptiveBaselineRunner({
       // quiz, which would bypass the server-enforced gate.
       if (failure === "waiting_for_grown_ups") {
         setPhase("waiting");
+        return;
+      }
+      // Content-capability refusal (bank_insufficient / adult unsupported):
+      // deterministic, not transient — retrying can never succeed, so the
+      // honest state says so and sends the parent home instead of looping
+      // them through "try again in a moment" forever.
+      if (failure === "grade_unsupported") {
+        setPhase("unsupported");
         return;
       }
       // Truthful topology fallback: assessment-svc being unconfigured or
@@ -622,6 +641,36 @@ export default function AdaptiveBaselineRunner({
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
           >
             {c("startErrorHome")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Content-capability refusal (bank_insufficient / adult unsupported):
+  // the server refused because no reviewed bank can measure this grade band
+  // yet. DETERMINISTIC — a retry can never clear it — so the card tells the
+  // truth: nothing went wrong on the parent's end, nothing needs retrying,
+  // and the step unlocks by itself once reviewed content for the grade
+  // ships. No retry button (retry theater), no legacy quiz hand-off (it
+  // cannot measure ability and is barred in production).
+  if (phase === "unsupported") {
+    return (
+      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[520px] rounded-[28px] bg-white px-9 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
+          <h1 className="font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-[#1C1733]">
+            {t("unsupportedTitle", { name })}
+          </h1>
+          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-[#5B5470]">
+            {c("unsupportedBody", { name })}
+          </p>
+          <button
+            type="button"
+            onClick={() => { /* baseline-intro-safe: pre-session exit (start refused) — no session or answers exist, so there is nothing to persist */ router.push("/parent/home"); }}
+            className="mt-7 min-h-[52px] rounded-full bg-gradient-primary px-8 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {c("unsupportedHome")}
           </button>
         </div>
       </div>

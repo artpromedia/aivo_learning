@@ -143,14 +143,16 @@ jobs:
       - name: Install (lockfile-pinned, db workspace only)
         run: pnpm install --frozen-lockfile --filter @aivo/db...
 
-      - name: Import assessment-bank-v1 (frozen versions are immutable — identical re-import is a no-op)
+      - name: Import assessment banks v1 + v2 (frozen content is immutable — identical re-import only syncs review_state)
         run: |
           set -euo pipefail
           pnpm assessment:bank:import
+          pnpm assessment:bank:import:v2
           {
             echo "## Assessment bank import"
             echo ""
-            echo "v1 bank imported (or already present) in the staging platform DB."
+            echo "v1 + v2 banks imported (or already present) in the staging platform DB."
+            echo "Baselines serve from the latest frozen, review-approved bank (v2: full K-12)."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tunnel diagnostics (relay pod state, connect log, namespace services)

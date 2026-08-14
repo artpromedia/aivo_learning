@@ -12828,6 +12828,8 @@
         "gettingReady": "Wird vorbereitet…",
         "errorTitle": "Wir konnten die Entdeckung nicht starten",
         "errorSub": "Sie können es erneut versuchen oder fortfahren, und {name} kann dies später erledigen.",
+        "unsupportedTitle": "Die Entdeckung ist für die Klassenstufe von {name} noch nicht bereit",
+        "unsupportedSub": "Unsere Aktivitäten für diese Klassenstufe befinden sich noch in der abschließenden Lehrplanprüfung, daher kann dieser Schritt noch nicht starten — nichts ist schiefgelaufen, und ein erneuter Versuch ist nicht nötig. Fahren Sie fort; er wird automatisch freigeschaltet, sobald die Aktivitäten freigegeben sind.",
         "finalizeErrorTitle": "Wir konnten das Lernprofil nicht erstellen",
         "finalizeErrorSub": "Die Antworten von {name} sind gespeichert — nur der letzte Schritt hat nicht geklappt.",
         "tryAgain": "Erneut versuchen",
@@ -16409,6 +16411,9 @@
       "startErrorTitle": "Wir konnten die Baseline nicht starten",
       "startErrorBody": "Bitte versuchen Sie es gleich noch einmal.",
       "startErrorHome": "Zurück zur Startseite",
+      "unsupportedTitle": "Das Aufwärmen ist für die Klassenstufe von {name} noch nicht bereit",
+      "unsupportedBody": "Unsere Entdeckungsaktivitäten für diese Klassenstufe befinden sich noch in der abschließenden Lehrplanprüfung, daher kann das Einstufungs-Aufwärmen noch nicht starten. Sie haben nichts falsch gemacht, und ein erneuter Versuch ist nicht nötig — dieser Schritt wird automatisch freigeschaltet, sobald die Aktivitäten freigegeben sind. Alles, was Sie bereits geteilt haben, ist gespeichert und fließt weiter in das Lernprofil von {name} ein.",
+      "unsupportedHome": "Zurück zur Startseite",
       "doneTitle": "Alles geschafft!",
       "doneBody": "Wir haben {count} Aktivitäten angepasst, um den richtigen Startpunkt für {name} zu finden.",
       "doneCta": "Plan ansehen",
@@ -16462,6 +16467,8 @@
         "finalizeErrorHome": "Zurück zu meinen Tutoren — wir versuchen es später noch mal",
         "startErrorHome": "Zurück zu meinen Tutoren",
         "pauseExit": "Zurück zu meinen Tutoren",
+        "unsupportedBody": "Dieses Aufwärmen ist für dich noch nicht eingerichtet — die Erwachsenen bereiten es gerade vor. Das liegt nicht an dir, und du musst nichts tun. Für jetzt bist du hier fertig!",
+        "unsupportedHome": "Zurück zu meinen Tutoren",
         "ungradedNote": "wir finden dein Level — Antworten werden nicht als richtig oder falsch bewertet"
       }
     },

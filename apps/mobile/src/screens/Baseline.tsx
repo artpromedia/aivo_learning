@@ -7,12 +7,21 @@ import {
   startAdaptiveBaseline,
   respondAdaptiveBaseline,
   finalizeAdaptiveBaseline,
+  ADULT_BASELINE_UNSUPPORTED,
+  BASELINE_BANK_INSUFFICIENT,
   type RenderItem,
 } from "@/lib/api/baseline-new";
 import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 
-type Phase = "intro" | "loading" | "item" | "finalizing" | "done" | "error" | "finalizeError" | "waiting";
+type Phase =
+  | "intro" | "loading" | "item" | "finalizing" | "done" | "error" | "finalizeError" | "waiting"
+  // The bank cannot measure this learner's grade band (503 bank_insufficient)
+  // or no qualified adult instrument exists (409). Deterministic content gap,
+  // NOT transient — no retry button (it can never succeed); the parent
+  // continues onboarding and the discovery unlocks when reviewed content for
+  // the grade ships. Mirrors the web runner's "unsupported" state.
+  | "unsupported";
 
 /**
  * Server-authoritative adaptive baseline ("discovery") — mobile parity with web's
@@ -55,7 +64,7 @@ export function Baseline({
   });
   React.useEffect(() => {
     if (phase === "done") void focus.complete();
-    else if (phase === "error") void focus.exit();
+    else if (phase === "error" || phase === "unsupported") void focus.exit();
   }, [phase, focus]);
 
   /**
@@ -108,6 +117,14 @@ export function Baseline({
       // is a normal waiting state for the child — a neutral, child-safe
       // screen with a refresh, never an error and never anyone's fault.
       setPhase("waiting");
+    } else if (
+      r.status === "error" &&
+      (r.error?.code === BASELINE_BANK_INSUFFICIENT || r.error?.code === ADULT_BASELINE_UNSUPPORTED)
+    ) {
+      // Content-capability refusal: no reviewed bank can measure this grade
+      // band yet. Retrying can never clear it, so the honest card says so
+      // instead of offering "Try again" theater.
+      setPhase("unsupported");
     } else {
       setPhase("error");
     }
@@ -222,6 +239,23 @@ export function Baseline({
           <Pressable onPress={onComplete} accessibilityRole="button" style={s.skip}>
             <Text style={s.skipText}>{t("continueForNow")}</Text>
           </Pressable>
+        </Card>
+      </View>
+    );
+  }
+
+  // Honest content-capability refusal: the reviewed bank cannot measure this
+  // grade band yet, and retrying can never change that — so unlike the error
+  // card there is NO "Try again", only the truth and the way forward.
+  if (phase === "unsupported") {
+    return (
+      <View style={s.center}>
+        <Card style={s.card}>
+          <Text style={s.title}>{t("unsupportedTitle", { name })}</Text>
+          <Text style={s.sub}>{t("unsupportedSub", { name })}</Text>
+          <View style={{ marginTop: 16 }}>
+            <GradientButton label={t("continueForNow")} onPress={onComplete} />
+          </View>
         </Card>
       </View>
     );

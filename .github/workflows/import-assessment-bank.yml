@@ -1,4 +1,4 @@
-# Import the curriculum-reviewed v1 assessment bank into an environment's
+# Import the curriculum-reviewed assessment banks into an environment's
 # platform database, through the same in-cluster relay tunnel the migration
 # workflows use (the DB has no public endpoint in either environment).
 #
@@ -7,6 +7,15 @@
 # POST /api/baseline/:id/start fails closed ("no frozen assessment bank
 # found"). Staging gets its bank from the Provision workflow's import job;
 # production had no import path at all — this workflow is it.
+#
+# Two banks are imported: v1 (12 field-calibrated items, the original
+# production bank) and v2 (321 items, full K-12 coverage — human curriculum
+# review completed and signed off by Ofem E. Ofem (Director), 2026-08-14).
+# The serving layer picks the LATEST frozen review-approved version, so once
+# v2 lands, grades 6-12 baselines start serving; re-importing a version whose
+# content is unchanged but whose review claim changed syncs review_state
+# (recomputed from the per-item review blocks — the claim can never exceed
+# the items).
 #
 # Safe to re-run: frozen versions are immutable and an identical re-import is
 # a no-op; a content mismatch on a frozen version fails the run instead of
@@ -28,7 +37,7 @@ permissions:
 
 jobs:
   import:
-    name: Import frozen v1 bank (idempotent)
+    name: Import frozen v1 + v2 banks (idempotent)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Binds GitHub Environment approval; production requires a reviewer.
@@ -82,17 +91,19 @@ jobs:
           DATABASE_URL: ${{ inputs.environment == 'production' && secrets.PRODUCTION_DATABASE_URL || secrets.STAGING_DATABASE_URL }}
         run: bash scripts/ops/db-cluster-tunnel.sh up
 
-      - name: Import assessment-bank-v1 (frozen versions are immutable — identical re-import is a no-op)
+      - name: Import assessment banks v1 + v2 (frozen content is immutable — identical re-import only syncs review_state)
         env:
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
           pnpm assessment:bank:import
+          pnpm assessment:bank:import:v2
           {
             echo "## Assessment bank import"
             echo ""
-            echo "v1 bank imported (or already present) in the ${ENVIRONMENT} platform DB."
-            echo "Baselines in ${ENVIRONMENT} serve from this frozen, review-approved bank."
+            echo "v1 + v2 banks imported (or already present) in the ${ENVIRONMENT} platform DB."
+            echo "Baselines in ${ENVIRONMENT} serve from the latest frozen, review-approved bank"
+            echo "(v2: full K-12 coverage — grades 6-12 baselines start working)."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tunnel diagnostics (relay pod state, connect log, namespace services)
