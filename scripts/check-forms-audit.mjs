@@ -68,6 +68,8 @@ const ALLOW_FILES = new Set([
 // ---------------------------------------------------------------------------
 const SCAN_ROOTS = [
   "apps/web/src",
+  "apps/platform-admin/src",
+  "apps/help-center/src",
   "apps/mobile/src",
 ];
 
@@ -616,8 +618,15 @@ function scanFile(file, text) {
 
     const hasFields = hasVisibleFields(body);
 
+    // Native navigation forms are COMPLETE without JS: a string action (URL)
+    // — e.g. `<form method="get" action="/admin/articles">` filter forms that
+    // round-trip through searchParams, or `<form method="post"
+    // action="/api/auth/logout">`. These submit through the browser itself,
+    // so a missing onSubmit is the design, not an inert control.
+    const nativeAction = /\baction\s*=\s*["'][^"']+["']/.test(attrs);
+
     // ----- P1 inert_submit: visible fields but no handler binding -----
-    if (!onSubmitExpr && !actionExpr) {
+    if (!onSubmitExpr && !actionExpr && !nativeAction) {
       if (hasFields) {
         pushFinding(
           "P1",
@@ -629,6 +638,7 @@ function scanFile(file, text) {
       }
       continue;
     }
+    if (!onSubmitExpr && !actionExpr && nativeAction) continue;
 
     // ----- onSubmit handler analysis -----
     if (onSubmitExpr) {

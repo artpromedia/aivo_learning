@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireConsole, mayManage } from "@/lib/auth/console";
+import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readImpersonationSource } from "@/lib/platform-api/server";
@@ -54,7 +54,7 @@ export default async function ImpersonationPage() {
           { label: "Today", value: v(todayCount), tone: "info" },
         ]}
       />
-      <ImpersonationClient canManage={canManage} />
+      <ImpersonationClient canManage={canManage} operator={operatorOf(session)} />
     </>
   );
 }

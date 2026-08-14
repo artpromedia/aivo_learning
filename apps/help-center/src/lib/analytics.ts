@@ -14,6 +14,9 @@ export type AnalyticsEvent =
   | { type: "search_no_result" }
   | { type: "feedback"; helpful: boolean }
   | { type: "contact_support_open"; topic?: string }
+  // Fires exactly once per SUCCESSFUL submit (F11 — the old code fired the
+  // "open" event at submit time, so opens were never actually tracked).
+  | { type: "contact_support_submitted"; topic?: string }
   | { type: "article_to_signup" }
   | { type: "article_to_upgrade" }
   | { type: "article_to_contact_sales" };

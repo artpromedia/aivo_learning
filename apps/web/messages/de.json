@@ -4645,7 +4645,23 @@
       "saveMapping": "Zuordnung speichern",
       "cancel": "Abbrechen",
       "openAtSource": "Im Original öffnen",
-      "reviewOnWeb": "Zuordnungen prüfen und freigeben Sie in der Web-App."
+      "reviewOnWeb": "Zuordnungen prüfen und freigeben Sie in der Web-App.",
+      "bulkWorking": "Wird ausgeführt…",
+      "bulkPartialBanner": "{done} genehmigt · {failed} fehlgeschlagen — fehlgeschlagene Einträge sind in der Liste markiert.",
+      "bulkRetryFailed": "{count} fehlgeschlagene wiederholen",
+      "dismiss": "Schließen",
+      "bulkItemFailed": "Genehmigung fehlgeschlagen",
+      "itemActionFailed": "{action} wurde nicht gespeichert — an diesem Eintrag wurde nichts geändert.",
+      "retry": "Erneut versuchen",
+      "actionName": {
+        "approve": "Genehmigen",
+        "edit": "Zuordnung bearbeiten",
+        "reject": "Ablehnen",
+        "supplemental": "Als ergänzend markieren",
+        "ignore": "Ignorieren",
+        "pin": "Anheften",
+        "unpin": "Lösen"
+      }
     }
   },
   "marketing": {
@@ -13294,7 +13310,18 @@
         "sendContext": "Kontext senden",
         "confirmDecline": "Ablehnung bestätigen",
         "cancel": "Abbrechen",
-        "savedStatus": "Gespeichert: {status}"
+        "savedStatus": "Gespeichert: {status}",
+        "announceMarkedRead": "Benachrichtigung als gelesen markiert",
+        "announceMarkFailed": "Konnte nicht als gelesen markiert werden",
+        "announceAllMarkedRead": "Alle Benachrichtigungen als gelesen markiert",
+        "markAllFailed": "Konnte nicht alle als gelesen markieren — nichts geändert. Erneut versuchen.",
+        "markFailed": "Konnte nicht als gelesen markiert werden",
+        "retryMark": "{text} erneut als gelesen markieren",
+        "retry": "Erneut versuchen",
+        "rowHint": "Öffnet den zugehörigen Bildschirm",
+        "saving": "Wird gespeichert…",
+        "tryAgain": "Erneut versuchen",
+        "announceRespSaved": "Antwort gespeichert"
       },
       "assessment": {
         "yourLearner": "Ihr Lernender",
@@ -13517,23 +13544,6 @@
         "shareFailed": "Dieser Bericht konnte nicht geteilt werden. Bitte versuche es erneut.",
         "reportDataError": "Die Berichtsdaten dieses Lernenden sind vorübergehend nicht verfügbar.",
         "downloadDenied": "Das Herunterladen von Berichten ist nicht mehr für dich freigegeben."
-      },
-      "accessHub": {
-        "title": "Dein Zugriff",
-        "sub": "Einladungen und aktive Beziehungen, die mit dir geteilt werden.",
-        "pendingSection": "AUSSTEHENDE EINLADUNGEN",
-        "loading": "Wird geladen…",
-        "none": "Keine.",
-        "invMeta": "{learner} · läuft ab {date}",
-        "tokenPlaceholder": "Einladungstoken aus der E-Mail einfügen",
-        "couldNotAccept": "Konnte nicht angenommen werden",
-        "accept": "Annehmen",
-        "decline": "Ablehnen",
-        "activeSection": "AKTIVE BEZIEHUNGEN",
-        "noGrants": "Du hast noch keine aktiven Berechtigungen.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} weitere",
-        "nameUnavailable": "Name nicht verfügbar"
       },
       "messages": {
         "title": "Nachrichten",

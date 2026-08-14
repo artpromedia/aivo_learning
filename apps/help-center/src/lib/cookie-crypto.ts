@@ -56,3 +56,48 @@ export async function openSession<T>(token: string | undefined): Promise<T | nul
     return null;
   }
 }
+
+/**
+ * Help-center-minted short-lived tokens (HS256, same key family as the shared
+ * session). Used for the post-submit confirmation cookie: the submit route
+ * seals { purpose: "hc-request-owner", rid } for one hour, and the success
+ * page renders attachment details only when the cookie's rid matches the ?id
+ * in the URL — the requestId alone never unlocks the record.
+ */
+export async function sealHcToken(
+  claims: Record<string, unknown>,
+  ttlSeconds: number,
+): Promise<string | null> {
+  let key: Uint8Array;
+  try {
+    key = sessionSecret();
+  } catch {
+    return null; // missing prod secret → mint nothing rather than something forgeable
+  }
+  return new jose.SignJWT(claims)
+    .setProtectedHeader({ alg: ALG })
+    .setIssuedAt()
+    .setExpirationTime(Math.floor(Date.now() / 1000) + ttlSeconds)
+    .sign(key);
+}
+
+/** Verify a help-center-minted token and require an exact purpose match. */
+export async function openHcToken<T extends Record<string, unknown>>(
+  token: string | undefined,
+  purpose: string,
+): Promise<T | null> {
+  if (!token) return null;
+  let key: Uint8Array;
+  try {
+    key = sessionSecret();
+  } catch {
+    return null;
+  }
+  try {
+    const { payload } = await jose.jwtVerify(token, key, { algorithms: [ALG] });
+    if ((payload as { purpose?: unknown }).purpose !== purpose) return null;
+    return payload as unknown as T;
+  } catch {
+    return null;
+  }
+}

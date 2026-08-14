@@ -168,7 +168,37 @@
       "beforeText": "Muchas preguntas se responden en nuestras guías; una búsqueda rápida podría llevarte allí más rápido.",
       "searchHelp": "Buscar en el centro de ayuda",
       "privacyTitle": "Tu privacidad",
-      "privacyText": "Solo recopilamos lo necesario para ayudarte. Nunca pedimos contraseñas, números de tarjeta ni detalles sensibles sobre discapacidad."
+      "privacyText": "Solo recopilamos lo necesario para ayudarte. Nunca pedimos contraseñas, números de tarjeta ni detalles sensibles sobre discapacidad.",
+      "attachments": {
+        "label": "Archivos adjuntos",
+        "optional": "(opcional)",
+        "addFiles": "Añadir archivos — arrastra y suelta, o explora",
+        "hint": "Hasta 3 archivos de 10 MB cada uno. PNG, JPG, GIF, WEBP, PDF o TXT. Elimina cualquier información personal.",
+        "listLabel": "Archivos seleccionados",
+        "uploadingPct": "Subiendo… {pct}%",
+        "attached": "Adjuntado",
+        "unscanned": "Sin analizar",
+        "unscannedTitle": "El análisis de malware no estaba disponible; el equipo de soporte tratará este archivo con cuidado.",
+        "retry": "Reintentar",
+        "cancelAria": "Cancelar subida — {name}",
+        "removeAria": "Quitar {name}",
+        "retryAria": "Reintentar subida — {name}",
+        "progressAria": "Progreso de subida — {name}",
+        "attachedAnnounce": "{name} adjuntado",
+        "failedAnnounce": "No se pudo subir {name}",
+        "canceledAnnounce": "Subida de {name} cancelada",
+        "removedAnnounce": "{name} eliminado",
+        "tooMany": "Puedes adjuntar hasta 3 archivos.",
+        "tooLarge": "El archivo adjunto es demasiado grande (máx. 10 MB).",
+        "wrongType": "Tipo de archivo no compatible. Usa PNG, JPG, GIF, WEBP, PDF o TXT.",
+        "notAllowed": "Ese tipo de archivo no está permitido.",
+        "emptyFile": "Ese archivo está vacío.",
+        "failedGeneric": "Error al subir. Comprueba tu conexión y reintenta.",
+        "rateLimited": "Demasiadas subidas — espera unos minutos y reintenta.",
+        "unavailable": "Los adjuntos no están disponibles temporalmente — envía sin archivos o inténtalo más tarde.",
+        "waitingForUploads": "Esperando los adjuntos…",
+        "stillAttached": "Tus archivos siguen adjuntos — vuelve a enviar cuando quieras."
+      }
     },
     "contactSuccess": {
       "title": "Recibimos tu solicitud",
@@ -176,7 +206,10 @@
       "requestId": "ID de solicitud",
       "emailNote": "Enviamos una confirmación a tu correo electrónico. Ten a mano el ID de tu solicitud para futuras referencias.",
       "backHome": "Volver al inicio de ayuda",
-      "viewStatus": "Ver estado de la solicitud"
+      "viewStatus": "Ver estado de la solicitud",
+      "attachedTitle": "Adjuntado a esta solicitud",
+      "scanClean": "Limpio",
+      "scanUnscanned": "Sin analizar"
     },
     "requestStatus": {
       "title": "Estado de la solicitud",
@@ -189,7 +222,10 @@
       "subject": "Asunto",
       "submitted": "Enviada",
       "message": "Mensaje",
-      "note": "Te responderemos por correo electrónico. Puedes responder a ese correo para agregar más detalles."
+      "note": "Te responderemos por correo electrónico. Puedes responder a ese correo para agregar más detalles.",
+      "attachmentsTitle": "Archivos adjuntos",
+      "scanClean": "Limpio",
+      "scanUnscanned": "Sin analizar"
     },
     "status": {
       "title": "Estado del sistema",

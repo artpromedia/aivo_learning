@@ -157,7 +157,16 @@ function SyncRunsInner({ initial, connectorNames, readState, reasonCode, intelRo
                   <tr
                     key={run.id}
                     onClick={() => setOpenRun(run)}
-                    className="cursor-pointer border-b border-plane-50 transition hover:bg-aivo-primary/[0.03]"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Open sync run ${run.id.slice(0, 8)}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setOpenRun(run);
+                      }
+                    }}
+                    className="cursor-pointer border-b border-plane-50 transition hover:bg-aivo-primary/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-aivo-primary"
                   >
                     <td className="py-3 pl-5 pr-3">
                       <MonoCode>{run.id.slice(0, 8)}</MonoCode>

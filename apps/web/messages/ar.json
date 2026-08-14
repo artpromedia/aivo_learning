@@ -4645,7 +4645,23 @@
       "saveMapping": "حفظ الربط",
       "cancel": "إلغاء",
       "openAtSource": "فتح في المصدر",
-      "reviewOnWeb": "راجع المواءمات واعتمدها في تطبيق الويب."
+      "reviewOnWeb": "راجع المواءمات واعتمدها في تطبيق الويب.",
+      "bulkWorking": "جارٍ التنفيذ…",
+      "bulkPartialBanner": "تمت الموافقة على {done} · فشل {failed} — العناصر الفاشلة معلَّمة في القائمة.",
+      "bulkRetryFailed": "إعادة محاولة {count} فاشلة",
+      "dismiss": "إغلاق",
+      "bulkItemFailed": "فشلت الموافقة",
+      "itemActionFailed": "لم يتم حفظ {action} — لم يتغير شيء في هذا العنصر.",
+      "retry": "إعادة المحاولة",
+      "actionName": {
+        "approve": "موافقة",
+        "edit": "تعديل الربط",
+        "reject": "رفض",
+        "supplemental": "وضع علامة تكميلي",
+        "ignore": "تجاهل",
+        "pin": "تثبيت",
+        "unpin": "إلغاء التثبيت"
+      }
     }
   },
   "marketing": {
@@ -13294,7 +13310,18 @@
         "sendContext": "إرسال السياق",
         "confirmDecline": "تأكيد الرفض",
         "cancel": "إلغاء",
-        "savedStatus": "تم الحفظ: {status}"
+        "savedStatus": "تم الحفظ: {status}",
+        "announceMarkedRead": "تم وضع علامة مقروء على الإشعار",
+        "announceMarkFailed": "تعذر وضع علامة مقروء",
+        "announceAllMarkedRead": "تم وضع علامة مقروء على جميع الإشعارات",
+        "markAllFailed": "تعذر وضع علامة مقروء على الكل — لم يتغير شيء. حاول مجددًا.",
+        "markFailed": "تعذر وضع علامة مقروء",
+        "retryMark": "إعادة محاولة وضع علامة مقروء على {text}",
+        "retry": "إعادة المحاولة",
+        "rowHint": "يفتح الشاشة ذات الصلة",
+        "saving": "جارٍ الحفظ…",
+        "tryAgain": "حاول مجددًا",
+        "announceRespSaved": "تم حفظ الرد"
       },
       "assessment": {
         "yourLearner": "متعلمك",
@@ -13517,23 +13544,6 @@
         "shareFailed": "تعذّرت مشاركة هذا التقرير. يُرجى المحاولة مرة أخرى.",
         "reportDataError": "بيانات تقرير هذا المتعلّم غير متاحة مؤقتًا.",
         "downloadDenied": "لم يعُد تنزيل التقارير مُشارَكًا معك."
-      },
-      "accessHub": {
-        "title": "وصولك",
-        "sub": "الدعوات والعلاقات النشطة التي تمت مشاركتها معك.",
-        "pendingSection": "الدعوات المعلّقة",
-        "loading": "جارٍ التحميل…",
-        "none": "لا شيء.",
-        "invMeta": "{learner} · تنتهي في {date}",
-        "tokenPlaceholder": "الصق رمز الدعوة من البريد الإلكتروني",
-        "couldNotAccept": "تعذّر القبول",
-        "accept": "قبول",
-        "decline": "رفض",
-        "activeSection": "العلاقات النشطة",
-        "noGrants": "ليس لديك أي أذونات نشطة بعد.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} أخرى",
-        "nameUnavailable": "الاسم غير متاح"
       },
       "messages": {
         "title": "الرسائل",

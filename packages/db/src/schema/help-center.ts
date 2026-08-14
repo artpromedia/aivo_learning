@@ -205,3 +205,32 @@ export const helpSupportRequests = pgTable(
     index("help_support_requests_dedupe_idx").on(t.dedupeKey),
   ],
 );
+
+/**
+ * Support-request attachments (Finding B / D-06). Bytes live in object
+ * storage under `storage_key` — never in this row. `request_id` is null until
+ * the owning support request is created (association happens transactionally
+ * with the request insert); unassociated rows expire at `expires_at` and are
+ * swept, deleting their stored object. `scan_status` is the honest malware
+ * verdict: clean | unscanned (no scanner configured / scanner failure) —
+ * infected uploads are rejected before any row exists.
+ */
+export const helpSupportAttachments = pgTable(
+  "help_support_attachments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    name: varchar("name", { length: 256 }).notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    contentType: varchar("content_type", { length: 128 }).notNull(),
+    sha256: varchar("sha256", { length: 64 }).notNull(),
+    storageKey: varchar("storage_key", { length: 512 }).notNull(),
+    scanStatus: varchar("scan_status", { length: 16 }).notNull().default("unscanned"),
+    requestId: varchar("request_id", { length: 32 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("help_support_attachments_request_idx").on(t.requestId),
+    index("help_support_attachments_expires_idx").on(t.expiresAt),
+  ],
+);

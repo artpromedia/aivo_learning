@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
+import { View, Text, Pressable, TextInput, StyleSheet, AccessibilityInfo, ActivityIndicator } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
@@ -23,8 +23,18 @@ const relative = (iso: string) => {
   return `${Math.round(hours / 24)}d ago`;
 };
 
+// F25: typed notification rows navigate to their native destination — the
+// same class of type→screen mapping the task list uses. `system` rows have no
+// resource behind them, so their press is the read toggle alone.
+const NOTIF_SCREEN: Partial<Record<Notification["kind"], string>> = {
+  message: "messages",
+  report: "reports",
+  session: "sessions",
+  recommendation: "notifications",
+};
+
 export function ParentNotifications() {
-  const {  } = useApp();
+  const { navigate } = useApp();
   const t = useTranslations("mobile.pages.parentNotifications");
   const parentId = useSessionUserId();
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
@@ -63,6 +73,33 @@ export function ParentNotifications() {
   const reports = useData<Report[]>(() => (learnerId && canReports ? api.listReports(learnerId) : present<Report[]>([])), [learnerId, canReports], []);
   const prefs = useData<any>(() => (parentId && permitted ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId, permitted], undefined as never);
   const [markBusy, setMarkBusy] = React.useState(false);
+  const [markAllFailed, setMarkAllFailed] = React.useState(false);
+  // Per-row pending / failed mark-read state (F24): a tap shows progress
+  // immediately and a failed write keeps the unread tag with an inline retry.
+  const [rowBusy, setRowBusy] = React.useState<string | null>(null);
+  const [rowFailed, setRowFailed] = React.useState<Set<string>>(new Set());
+
+  const markRowRead = React.useCallback(
+    async (n: Notification) => {
+      if (rowBusy === n.id) return;
+      setRowBusy(n.id);
+      setRowFailed((prev) => {
+        const next = new Set(prev);
+        next.delete(n.id);
+        return next;
+      });
+      const res = await api.markNotificationRead([n.id]);
+      setRowBusy(null);
+      if (res.status === "success") {
+        AccessibilityInfo.announceForAccessibility(t("announceMarkedRead"));
+        notifications.reload();
+      } else {
+        setRowFailed((prev) => new Set(prev).add(n.id));
+        AccessibilityInfo.announceForAccessibility(t("announceMarkFailed"));
+      }
+    },
+    [rowBusy, notifications, t],
+  );
   const contextBits = [
     (mastery.data as any)?.overallPct != null ? t("masteryPct", { pct: (mastery.data as any).overallPct }) : null,
     homework.data?.length ? t("homeworkCount", { count: homework.data.length }) : null,
@@ -98,12 +135,20 @@ export function ParentNotifications() {
           <Pressable
             onPress={async () => {
               // Real server write: readAt is flipped in comms-svc, then the
-              // list re-reads — the dot never clears on a failed write.
+              // list re-reads — the dot never clears on a failed write. The
+              // failure is VISIBLE (banner + announce), never silent (F24).
               if (markBusy) return;
               setMarkBusy(true);
+              setMarkAllFailed(false);
               const res = await api.markNotificationRead({ all: true });
               setMarkBusy(false);
-              if (res.status === "success") notifications.reload();
+              if (res.status === "success") {
+                AccessibilityInfo.announceForAccessibility(t("announceAllMarkedRead"));
+                notifications.reload();
+              } else {
+                setMarkAllFailed(true);
+                AccessibilityInfo.announceForAccessibility(t("announceMarkFailed"));
+              }
             }}
             disabled={markBusy}
             accessibilityRole="button"
@@ -114,33 +159,60 @@ export function ParentNotifications() {
           </Pressable>
         ) : null}
       </View>
+      {markAllFailed ? (
+        <View style={s.failBanner} accessibilityRole="alert">
+          <Text style={s.failBannerText}>{t("markAllFailed")}</Text>
+        </View>
+      ) : null}
       <DataState<Notification[]> r={notifications} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>
-            {list.map((n) => (
-              <Pressable
-                key={n.id}
-                onPress={() => {
-                  if (n.read) return;
-                  // Per-row mark-read: server write first, then reload.
-                  void api.markNotificationRead([n.id]).then((res) => {
-                    if (res.status === "success") notifications.reload();
-                  });
-                }}
-                accessibilityRole={n.read ? "text" : "button"}
-                accessibilityLabel={n.read ? n.text : t("unreadLabel", { text: n.text })}
-              >
-                <Card>
-                  <View style={s.notifRow}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={s.rowTitle}>{n.text}</Text>
-                      <Text style={s.rowSub}>{relative(n.at)}</Text>
+            {list.map((n) => {
+              const destination = NOTIF_SCREEN[n.kind];
+              const busy = rowBusy === n.id;
+              const failed = rowFailed.has(n.id);
+              return (
+                <Pressable
+                  key={n.id}
+                  onPress={() => {
+                    // Row press NAVIGATES to the typed destination (F25); the
+                    // read mark rides along (server write first — the tag
+                    // never clears on a failed write, F24).
+                    if (!n.read) void markRowRead(n);
+                    if (destination && destination !== "notifications") navigate(destination);
+                  }}
+                  disabled={busy}
+                  accessibilityRole="button"
+                  accessibilityState={{ busy }}
+                  accessibilityLabel={n.read ? n.text : t("unreadLabel", { text: n.text })}
+                  accessibilityHint={destination && destination !== "notifications" ? t("rowHint") : undefined}
+                >
+                  <Card>
+                    <View style={s.notifRow}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={s.rowTitle}>{n.text}</Text>
+                        <Text style={s.rowSub}>{relative(n.at)}</Text>
+                      </View>
+                      {busy ? <ActivityIndicator size="small" color={C.primary} /> : null}
+                      {!n.read && !busy ? <Tag label={t("unread")} tone="warn" /> : null}
                     </View>
-                    {!n.read ? <Tag label={t("unread")} tone="warn" /> : null}
-                  </View>
-                </Card>
-              </Pressable>
-            ))}
+                    {failed ? (
+                      <View style={s.rowFailRow}>
+                        <Text style={s.rowFailText}>{t("markFailed")}</Text>
+                        <Pressable
+                          onPress={() => void markRowRead(n)}
+                          accessibilityRole="button"
+                          accessibilityLabel={t("retryMark", { text: n.text })}
+                          style={s.retryBtn}
+                        >
+                          <Text style={s.retryBtnText}>{t("retry")}</Text>
+                        </Pressable>
+                      </View>
+                    ) : null}
+                  </Card>
+                </Pressable>
+              );
+            })}
           </View>
         )}
       </DataState>
@@ -155,14 +227,28 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
   const [value, setValue] = React.useState(rec.proposedChange.to);
   const [context, setContext] = React.useState("");
   const [status, setStatus] = React.useState<string | null>(null);
+  // F26: actions disable while a response is in flight, and a failure keeps
+  // the chosen mode with an explicit Try again + accessibility announcement.
+  const [busy, setBusy] = React.useState(false);
+  const [lastAttempt, setLastAttempt] = React.useState<{
+    decision: "applied" | "amended" | "context_added" | "declined";
+    amended?: string;
+  } | null>(null);
 
   const respond = async (decision: "applied" | "amended" | "context_added" | "declined", amended?: string) => {
+    if (busy) return;
+    setBusy(true);
+    setLastAttempt(null);
     const res = await api.respondToRecommendation(rec.learnerId, rec.id, decision, amended);
+    setBusy(false);
     if (res.status === "success") {
       setStatus(decision.replace("_", " "));
       setMode("done");
+      AccessibilityInfo.announceForAccessibility(t("announceRespSaved"));
     } else {
       setStatus(res.error?.message ?? t("saveRespFailed"));
+      setLastAttempt({ decision, amended });
+      AccessibilityInfo.announceForAccessibility(t("saveRespFailed"));
     }
   };
 
@@ -188,35 +274,47 @@ function RecCard({ rec, canRespond }: { rec: Recommendation; canRespond: boolean
 
       {canRespond && mode === "open" ? (
         <View style={s.actions}>
-          <Pressable onPress={() => void respond("applied")} style={[s.action, s.primary]}><Text style={s.primaryText}>{t("accept")}</Text></Pressable>
-          <Pressable onPress={() => setMode("amend")} style={s.action}><Text style={s.actionText}>{t("amend")}</Text></Pressable>
-          <Pressable onPress={() => setMode("context")} style={s.action}><Text style={s.actionText}>{t("context")}</Text></Pressable>
-          <Pressable onPress={() => setMode("decline")} style={s.action}><Text style={s.actionText}>{t("decline")}</Text></Pressable>
+          <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("applied")} style={[s.action, s.primary, busy && s.busyAction]}><Text style={s.primaryText}>{busy ? t("saving") : t("accept")}</Text></Pressable>
+          <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("amend")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("amend")}</Text></Pressable>
+          <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("context")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("context")}</Text></Pressable>
+          <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("decline")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("decline")}</Text></Pressable>
         </View>
       ) : null}
 
       {canRespond && mode === "amend" ? (
         <View style={{ marginTop: 12 }}>
-          <TextInput value={value} onChangeText={setValue} style={s.input} />
-          <Pressable onPress={() => void respond("amended", value.trim())} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>{t("saveAmendment")}</Text></Pressable>
+          <TextInput value={value} onChangeText={setValue} editable={!busy} style={s.input} />
+          <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("amended", value.trim())} style={[s.action, s.primary, { marginTop: 10 }, busy && s.busyAction]}><Text style={s.primaryText}>{busy ? t("saving") : t("saveAmendment")}</Text></Pressable>
         </View>
       ) : null}
 
       {canRespond && mode === "context" ? (
         <View style={{ marginTop: 12 }}>
-          <TextInput value={context} onChangeText={setContext} style={[s.input, s.multiline]} multiline placeholder={t("addContext")} placeholderTextColor={C.slateMutedLight} />
-          <Pressable onPress={() => void respond("context_added", context.trim() || undefined)} style={[s.action, s.primary, { marginTop: 10 }]}><Text style={s.primaryText}>{t("sendContext")}</Text></Pressable>
+          <TextInput value={context} onChangeText={setContext} editable={!busy} style={[s.input, s.multiline]} multiline placeholder={t("addContext")} placeholderTextColor={C.slateMutedLight} />
+          <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("context_added", context.trim() || undefined)} style={[s.action, s.primary, { marginTop: 10 }, busy && s.busyAction]}><Text style={s.primaryText}>{busy ? t("saving") : t("sendContext")}</Text></Pressable>
         </View>
       ) : null}
 
       {canRespond && mode === "decline" ? (
         <View style={s.actions}>
-          <Pressable onPress={() => void respond("declined")} style={[s.action, s.danger]}><Text style={s.dangerText}>{t("confirmDecline")}</Text></Pressable>
-          <Pressable onPress={() => setMode("open")} style={s.action}><Text style={s.actionText}>{t("cancel")}</Text></Pressable>
+          <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("declined")} style={[s.action, s.danger, busy && s.busyAction]}><Text style={s.dangerText}>{busy ? t("saving") : t("confirmDecline")}</Text></Pressable>
+          <Pressable disabled={busy} accessibilityRole="button" onPress={() => setMode("open")} style={[s.action, busy && s.busyAction]}><Text style={s.actionText}>{t("cancel")}</Text></Pressable>
         </View>
       ) : null}
 
       {status ? <Text style={mode === "done" ? s.saved : s.error}>{mode === "done" ? t("savedStatus", { status }) : status}</Text> : null}
+      {/* Failure keeps the chosen mode; Try again re-sends the SAME decision (F26). */}
+      {canRespond && lastAttempt && mode !== "done" ? (
+        <Pressable
+          disabled={busy}
+          onPress={() => void respond(lastAttempt.decision, lastAttempt.amended)}
+          accessibilityRole="button"
+          accessibilityLabel={t("tryAgain")}
+          style={[s.action, { marginTop: 8, alignSelf: "flex-start" }, busy && s.busyAction]}
+        >
+          <Text style={s.actionText}>{busy ? t("saving") : t("tryAgain")}</Text>
+        </Pressable>
+      ) : null}
     </Card>
   );
 }
@@ -251,6 +349,13 @@ const s = StyleSheet.create({
   saved: { color: C.teal, fontWeight: "800", marginTop: 10 },
   error: { color: C.dangerInk, fontWeight: "800", marginTop: 10 },
   readOnly: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: 12 },
+  busyAction: { opacity: 0.55 },
+  failBanner: { backgroundColor: C.dangerWash, borderColor: C.dangerBorder, borderWidth: 1, borderRadius: RADIUS.md, padding: 10, marginBottom: 10 },
+  failBannerText: { color: C.dangerInk, fontWeight: "800", fontSize: 12.5 },
+  rowFailRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8, gap: 8 },
+  rowFailText: { color: C.dangerInk, fontWeight: "800", fontSize: 12, flex: 1 },
+  retryBtn: { borderWidth: 1, borderColor: C.dangerBorder, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  retryBtnText: { color: C.dangerInk, fontWeight: "800", fontSize: 12 },
 });
 
 /* ------------------------------------------------------------------ */

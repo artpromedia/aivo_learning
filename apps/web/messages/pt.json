@@ -4645,7 +4645,23 @@
       "saveMapping": "Salvar associação",
       "cancel": "Cancelar",
       "openAtSource": "Abrir na origem",
-      "reviewOnWeb": "Revise e aprove os alinhamentos no aplicativo web."
+      "reviewOnWeb": "Revise e aprove os alinhamentos no aplicativo web.",
+      "bulkWorking": "Processando…",
+      "bulkPartialBanner": "{done} aprovados · {failed} com falha — os itens com falha estão marcados na lista.",
+      "bulkRetryFailed": "Repetir {count} com falha",
+      "dismiss": "Dispensar",
+      "bulkItemFailed": "falha na aprovação",
+      "itemActionFailed": "{action} não foi salvo — nada mudou neste item.",
+      "retry": "Tentar novamente",
+      "actionName": {
+        "approve": "Aprovar",
+        "edit": "Editar mapeamento",
+        "reject": "Rejeitar",
+        "supplemental": "Marcar como complementar",
+        "ignore": "Ignorar",
+        "pin": "Fixar",
+        "unpin": "Desafixar"
+      }
     }
   },
   "marketing": {
@@ -13294,7 +13310,18 @@
         "sendContext": "Enviar contexto",
         "confirmDecline": "Confirmar recusa",
         "cancel": "Cancelar",
-        "savedStatus": "Salvo: {status}"
+        "savedStatus": "Salvo: {status}",
+        "announceMarkedRead": "Notificação marcada como lida",
+        "announceMarkFailed": "Não foi possível marcar como lida",
+        "announceAllMarkedRead": "Todas as notificações marcadas como lidas",
+        "markAllFailed": "Não foi possível marcar todas como lidas — nada mudou. Tente novamente.",
+        "markFailed": "Não foi possível marcar como lida",
+        "retryMark": "Tentar marcar {text} como lida novamente",
+        "retry": "Tentar novamente",
+        "rowHint": "Abre a tela relacionada",
+        "saving": "Salvando…",
+        "tryAgain": "Tentar novamente",
+        "announceRespSaved": "Resposta salva"
       },
       "assessment": {
         "yourLearner": "seu aluno",
@@ -13517,23 +13544,6 @@
         "shareFailed": "Não foi possível compartilhar este relatório. Tente novamente.",
         "reportDataError": "Os dados do relatório deste aluno estão temporariamente indisponíveis.",
         "downloadDenied": "O download de relatórios não está mais compartilhado com você."
-      },
-      "accessHub": {
-        "title": "Seu acesso",
-        "sub": "Convites e relacionamentos ativos compartilhados com você.",
-        "pendingSection": "CONVITES PENDENTES",
-        "loading": "Carregando…",
-        "none": "Nenhuma.",
-        "invMeta": "{learner} · expira em {date}",
-        "tokenPlaceholder": "Cole o token de convite do e-mail",
-        "couldNotAccept": "Não foi possível aceitar",
-        "accept": "Aceitar",
-        "decline": "Recusar",
-        "activeSection": "RELACIONAMENTOS ATIVOS",
-        "noGrants": "Você ainda não tem concessões ativas.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} mais",
-        "nameUnavailable": "Nome indisponível"
       },
       "messages": {
         "title": "Mensagens",

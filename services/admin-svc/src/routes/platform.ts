@@ -12,7 +12,7 @@
  * append-only history row; `GET /config/history` returns the trail.
  */
 import { FastifyInstance, FastifyReply } from "fastify";
-import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
+import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, platformOperatorNotificationReads, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
 import { and, asc, count, desc, eq, gt, gte, ilike, lt, or, sql } from "drizzle-orm";
@@ -1072,53 +1072,295 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     },
   );
 
-  // Platform notifications feed for the control-plane bell. Derived from live
-  // signals — open security incidents + recent high-risk audit events — mapped
-  // into the notification envelope the shell renders. Read-only; "mark read" is
-  // client-local until a per-operator read-state store is added.
-  app.get(
+  // ── Platform notifications: computed feed + durable per-operator read state ──
+  //
+  // The feed is derived from live signals — open security incidents + recent
+  // high-risk audit events — so notification ids are synthetic composites
+  // ("inc_<uuid>" / "aud_<uuid>"). Read/dismiss state persists per operator in
+  // platform_operator_notification_reads: readAt set = read, readAt null =
+  // explicitly unread, dismissedAt set = hidden. Absent row → the item's
+  // tone-based default (incidents + risky audit events unread; info read).
+  const NOTIFICATION_ID_RE = /^(?:inc|aud)_[0-9a-fA-F-]{8,64}$/;
+  const NOTIFICATION_PAGE_SIZE = 20;
+  const RISKY_AUDIT_ACTION_RE = /suspend|delete|impersonat|reactivate|feature_flag|reset/i;
+
+  type NotificationFeedItem = {
+    id: string;
+    tone: "danger" | "warn" | "info" | "ok";
+    title: string;
+    meta: string;
+    ts: string;
+    href: string;
+    resourceType: string;
+    resourceId: string;
+    defaultRead: boolean;
+  };
+
+  async function computeNotificationFeed(): Promise<{ feed: NotificationFeedItem[]; degraded: string[] }> {
+    const feed: NotificationFeedItem[] = [];
+    const degraded: string[] = [];
+    try {
+      const incidents = await db
+        .select({ id: securityIncidents.id, title: securityIncidents.title, severity: securityIncidents.severity, status: securityIncidents.status, detectedAt: securityIncidents.detectedAt })
+        .from(securityIncidents)
+        .orderBy(desc(securityIncidents.detectedAt))
+        .limit(30);
+      for (const i of incidents as any[]) {
+        const st = String(i.status).toLowerCase();
+        if (st.includes("resolv") || st.includes("post_mortem")) continue;
+        const sev = String(i.severity).toLowerCase();
+        feed.push({
+          id: `inc_${i.id}`,
+          tone: sev === "sev1" || sev === "sev2" || sev === "critical" || sev === "high" ? "danger" : "warn",
+          title: `Security incident — ${i.title}`,
+          meta: `${i.severity} · security`,
+          ts: i.detectedAt instanceof Date ? i.detectedAt.toISOString() : String(i.detectedAt ?? ""),
+          href: "/platform/security",
+          resourceType: "security_incident",
+          resourceId: String(i.id),
+          defaultRead: false,
+        });
+      }
+    } catch {
+      degraded.push("incidents");
+    }
+    try {
+      // Operator notification-state changes are personal UI state, not platform
+      // events — excluding them here also breaks the mark-read → audit-event →
+      // new-notification feedback loop.
+      const events = await db
+        .select({ id: adminAuditLog.id, action: adminAuditLog.action, actorEmail: adminAuditLog.actorEmail, resourceType: adminAuditLog.resourceType, createdAt: adminAuditLog.createdAt })
+        .from(adminAuditLog)
+        .where(sql`${adminAuditLog.action} not like 'operator.notification.%'`)
+        .orderBy(desc(adminAuditLog.createdAt))
+        .limit(60);
+      for (const e of events as any[]) {
+        const action = String(e.action);
+        const risky = RISKY_AUDIT_ACTION_RE.test(action);
+        feed.push({
+          id: `aud_${e.id}`,
+          tone: risky ? "warn" : "info",
+          title: `${action} · ${e.resourceType ?? "platform"}`,
+          meta: `${e.actorEmail ?? "system"} · audit`,
+          ts: e.createdAt instanceof Date ? e.createdAt.toISOString() : String(e.createdAt ?? ""),
+          href: "/platform/audit",
+          resourceType: "audit_event",
+          resourceId: String(e.id),
+          defaultRead: !risky,
+        });
+      }
+    } catch {
+      degraded.push("audit");
+    }
+    feed.sort((a, b) => (a.ts === b.ts ? (a.id < b.id ? 1 : -1) : a.ts < b.ts ? 1 : -1));
+    return { feed, degraded };
+  }
+
+  /** The operator's persisted rows for the given feed ids (absent table → {}). */
+  async function readNotificationState(operatorId: string, ids: string[]): Promise<Map<string, { readAt: Date | null; dismissedAt: Date | null }>> {
+    const map = new Map<string, { readAt: Date | null; dismissedAt: Date | null }>();
+    if (!operatorId || ids.length === 0) return map;
+    const rows = await db
+      .select({
+        notificationId: platformOperatorNotificationReads.notificationId,
+        readAt: platformOperatorNotificationReads.readAt,
+        dismissedAt: platformOperatorNotificationReads.dismissedAt,
+      })
+      .from(platformOperatorNotificationReads)
+      .where(eq(platformOperatorNotificationReads.operatorId, operatorId));
+    for (const r of rows as any[]) map.set(String(r.notificationId), { readAt: r.readAt ?? null, dismissedAt: r.dismissedAt ?? null });
+    return map;
+  }
+
+  function isRead(item: NotificationFeedItem, state: Map<string, { readAt: Date | null; dismissedAt: Date | null }>): boolean {
+    const row = state.get(item.id);
+    if (!row) return item.defaultRead;
+    return row.readAt != null;
+  }
+
+  const auditNotificationWrite = async (req: any, action: string, resourceId: string, details: Record<string, unknown>) =>
+    appendAudit(db, "admin_audit_log", adminAuditLog, {
+      action,
+      actorId: req.user?.sub ?? "unknown",
+      actorEmail: req.user?.email ?? null,
+      actorRole: String(req.user?.role ?? "UNKNOWN"),
+      onBehalfOfId: null,
+      resourceType: "operator_notification_state",
+      resourceId,
+      tenantId: null,
+      details,
+      ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
+      userAgent: (req.headers["user-agent"] as string) || null,
+    });
+
+  app.get<{ Querystring: { cursor?: string; limit?: string; filter?: string; tone?: string } }>(
     "/api/admin-svc/notifications",
     { preHandler: requireAdmin },
-    async () => {
-      const out: { id: string; tone: "danger" | "warn" | "info" | "ok"; title: string; meta: string; read: boolean }[] = [];
+    async (req: any, reply) => {
+      const operatorId = String(req.user?.sub ?? "");
+      const { feed, degraded } = await computeNotificationFeed();
+      // Both sources down → the feed is unavailable, never "empty" (F5).
+      if (degraded.length >= 2) {
+        return reply.status(503).send({ error: "notifications_unavailable" });
+      }
+
+      let state = new Map<string, { readAt: Date | null; dismissedAt: Date | null }>();
       try {
-        const incidents = await db
-          .select({ id: securityIncidents.id, title: securityIncidents.title, severity: securityIncidents.severity, status: securityIncidents.status, detectedAt: securityIncidents.detectedAt })
-          .from(securityIncidents)
-          .orderBy(desc(securityIncidents.detectedAt))
-          .limit(6);
-        for (const i of incidents as any[]) {
-          const st = String(i.status).toLowerCase();
-          if (st.includes("resolv") || st.includes("post_mortem")) continue;
-          const sev = String(i.severity).toLowerCase();
-          out.push({
-            id: `inc_${i.id}`,
-            tone: sev === "sev1" || sev === "sev2" || sev === "critical" || sev === "high" ? "danger" : "warn",
-            title: `Security incident — ${i.title}`,
-            meta: `${i.severity} · security`,
-            read: false,
-          });
+        state = await readNotificationState(operatorId, feed.map((f) => f.id));
+      } catch {
+        // Read-state table not migrated yet: defaults apply; writes will fail
+        // loudly rather than pretending persistence.
+      }
+
+      const visible = feed.filter((f) => !state.get(f.id)?.dismissedAt);
+      const unreadCount = visible.reduce((n, f) => n + (isRead(f, state) ? 0 : 1), 0);
+
+      let filtered = visible;
+      const filter = String(req.query?.filter ?? "");
+      if (filter === "unread") filtered = filtered.filter((f) => !isRead(f, state));
+      const tone = String(req.query?.tone ?? "");
+      if (tone && ["danger", "warn", "info", "ok"].includes(tone)) filtered = filtered.filter((f) => f.tone === tone);
+
+      const limitRaw = Number.parseInt(String(req.query?.limit ?? ""), 10);
+      const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 50) : NOTIFICATION_PAGE_SIZE;
+      let start = 0;
+      const cursor = String(req.query?.cursor ?? "");
+      if (cursor) {
+        try {
+          const [ts, id] = Buffer.from(cursor, "base64url").toString("utf8").split("|");
+          const at = filtered.findIndex((f) => f.ts === ts && f.id === id);
+          if (at >= 0) start = at + 1;
+          else {
+            // Cursor item churned out of the feed: resume at the first strictly
+            // older position so pagination never repeats or skips wholesale.
+            const older = filtered.findIndex((f) => f.ts < ts!);
+            start = older >= 0 ? older : filtered.length;
+          }
+        } catch {
+          return reply.status(400).send({ error: "invalid_cursor" });
         }
-      } catch { /* table absent → skip */ }
-      try {
-        const events = await db
-          .select({ id: adminAuditLog.id, action: adminAuditLog.action, actorEmail: adminAuditLog.actorEmail, resourceType: adminAuditLog.resourceType, createdAt: adminAuditLog.createdAt })
-          .from(adminAuditLog)
-          .orderBy(desc(adminAuditLog.createdAt))
-          .limit(8);
-        for (const e of events as any[]) {
-          const action = String(e.action);
-          const risky = /suspend|delete|impersonat|reactivate|feature_flag|reset/i.test(action);
-          out.push({
-            id: `aud_${e.id}`,
-            tone: risky ? "warn" : "info",
-            title: `${action} · ${e.resourceType ?? "platform"}`,
-            meta: `${e.actorEmail ?? "system"} · audit`,
-            read: true,
+      }
+      const page = filtered.slice(start, start + limit);
+      const last = page[page.length - 1];
+      const nextCursor =
+        start + limit < filtered.length && last ? Buffer.from(`${last.ts}|${last.id}`).toString("base64url") : null;
+
+      return {
+        items: page.map((f) => {
+          const { defaultRead: _d, ...rest } = f;
+          return { ...rest, read: isRead(f, state) };
+        }),
+        nextCursor,
+        unreadCount,
+        degraded,
+      };
+    },
+  );
+
+  app.post<{ Params: { id: string } }>(
+    "/api/admin-svc/notifications/:id/read",
+    { preHandler: requireAdmin },
+    async (req: any, reply) => {
+      const operatorId = String(req.user?.sub ?? "");
+      if (!operatorId) return reply.status(401).send({ error: "no_operator" });
+      const id = String(req.params.id ?? "");
+      if (!NOTIFICATION_ID_RE.test(id)) return reply.status(400).send({ error: "invalid_notification_id" });
+
+      await db
+        .insert(platformOperatorNotificationReads)
+        .values({ operatorId, notificationId: id, readAt: new Date(), dismissedAt: null })
+        .onConflictDoUpdate({
+          target: [platformOperatorNotificationReads.operatorId, platformOperatorNotificationReads.notificationId],
+          set: { readAt: new Date() },
+        });
+      await auditNotificationWrite(req, "operator.notification.read", id, { notificationId: id });
+      return { id, read: true };
+    },
+  );
+
+  app.post<{ Params: { id: string } }>(
+    "/api/admin-svc/notifications/:id/unread",
+    { preHandler: requireAdmin },
+    async (req: any, reply) => {
+      const operatorId = String(req.user?.sub ?? "");
+      if (!operatorId) return reply.status(401).send({ error: "no_operator" });
+      const id = String(req.params.id ?? "");
+      if (!NOTIFICATION_ID_RE.test(id)) return reply.status(400).send({ error: "invalid_notification_id" });
+
+      // Explicit unread: readAt null. Also clears dismissal (unread implies visible).
+      await db
+        .insert(platformOperatorNotificationReads)
+        .values({ operatorId, notificationId: id, readAt: null, dismissedAt: null })
+        .onConflictDoUpdate({
+          target: [platformOperatorNotificationReads.operatorId, platformOperatorNotificationReads.notificationId],
+          set: { readAt: null, dismissedAt: null },
+        });
+      await auditNotificationWrite(req, "operator.notification.unread", id, { notificationId: id });
+      return { id, read: false };
+    },
+  );
+
+  app.post<{ Body: { beforeTs?: string } }>(
+    "/api/admin-svc/notifications/read-all",
+    { preHandler: requireAdmin },
+    async (req: any, reply) => {
+      const operatorId = String(req.user?.sub ?? "");
+      if (!operatorId) return reply.status(401).send({ error: "no_operator" });
+      const beforeTsRaw = String(req.body?.beforeTs ?? "");
+      const beforeTs = beforeTsRaw && !Number.isNaN(Date.parse(beforeTsRaw)) ? new Date(beforeTsRaw).toISOString() : null;
+      if (beforeTsRaw && !beforeTs) return reply.status(400).send({ error: "invalid_before_ts" });
+
+      const { feed, degraded } = await computeNotificationFeed();
+      if (degraded.length >= 2) return reply.status(503).send({ error: "notifications_unavailable" });
+      const state = await readNotificationState(operatorId, feed.map((f) => f.id));
+
+      // Timestamp-bounded: items arriving after beforeTs stay unread.
+      const targets = feed.filter(
+        (f) => !state.get(f.id)?.dismissedAt && !isRead(f, state) && (!beforeTs || f.ts <= beforeTs),
+      );
+      if (targets.length > 0) {
+        const now = new Date();
+        await db
+          .insert(platformOperatorNotificationReads)
+          .values(targets.map((f) => ({ operatorId, notificationId: f.id, readAt: now, dismissedAt: null })))
+          .onConflictDoUpdate({
+            target: [platformOperatorNotificationReads.operatorId, platformOperatorNotificationReads.notificationId],
+            set: { readAt: now },
           });
-        }
-      } catch { /* table absent → skip */ }
-      return { notifications: out.slice(0, 12) };
+      }
+      await auditNotificationWrite(req, "operator.notification.read_all", operatorId, {
+        updated: targets.length,
+        beforeTs,
+      });
+      return { updated: targets.length };
+    },
+  );
+
+  app.delete<{ Params: { id: string } }>(
+    "/api/admin-svc/notifications/:id",
+    { preHandler: requireAdmin },
+    async (req: any, reply) => {
+      const operatorId = String(req.user?.sub ?? "");
+      if (!operatorId) return reply.status(401).send({ error: "no_operator" });
+      const id = String(req.params.id ?? "");
+      if (!NOTIFICATION_ID_RE.test(id)) return reply.status(400).send({ error: "invalid_notification_id" });
+
+      // Dismiss hides the row from this operator's feed; dismissing implies read.
+      const now = new Date();
+      await db
+        .insert(platformOperatorNotificationReads)
+        .values({ operatorId, notificationId: id, readAt: now, dismissedAt: now })
+        .onConflictDoUpdate({
+          target: [platformOperatorNotificationReads.operatorId, platformOperatorNotificationReads.notificationId],
+          // Dismissing implies read; a raw Date can't bind inside a sql
+          // fragment, so the timestamp rides as an ISO string cast.
+          set: {
+            readAt: sql`coalesce(${platformOperatorNotificationReads.readAt}, ${now.toISOString()}::timestamp)`,
+            dismissedAt: now,
+          },
+        });
+      await auditNotificationWrite(req, "operator.notification.dismiss", id, { notificationId: id });
+      return { id, dismissed: true };
     },
   );
 

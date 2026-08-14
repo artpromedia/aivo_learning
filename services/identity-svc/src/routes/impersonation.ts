@@ -289,6 +289,47 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     return { stopped: true, sessionId: session.id };
   });
 
+  // D-09 (F21): remote kill switch for a stuck-active session. Unlike /stop
+  // (the acting admin ends their OWN session), this ends ANY active session
+  // by id — platform operators only, step-up-gated, reason required, audited
+  // with the original actor recorded. Idempotent: ending an already-ended
+  // session reports alreadyEnded rather than failing.
+  app.post<{ Params: { id: string }; Body: { reason?: string } }>(
+    "/api/impersonation/sessions/:id/end",
+    async (req, reply) => {
+      const claims = await readActor(req);
+      if (!claims) return reply.code(401).send({ error: "Authentication required" });
+      // No transitive control: an impersonation token cannot end sessions.
+      if (claims.imp === true) {
+        return reply.code(403).send({ error: "Impersonation tokens cannot end sessions" });
+      }
+      const role = normalizeRole(claims.role);
+      if (role !== "platform_admin") return reply.code(403).send({ error: "forbidden" });
+      const stepUpError = await verifyStepUp(req);
+      if (stepUpError) return reply.code(401).send({ error: "step_up_required", detail: stepUpError });
+      const reason = String((req.body as { reason?: string } | undefined)?.reason ?? "").trim();
+      if (reason.length < 3) return reply.code(400).send({ error: "reason_required" });
+
+      const session = store.get(req.params.id);
+      if (!session) return reply.code(404).send({ error: "Session not found" });
+      if (session.endedAt) return { ended: true, sessionId: session.id, alreadyEnded: true };
+
+      const ended = store.end(session.id, new Date(now()).toISOString());
+      if (!ended) return reply.code(404).send({ error: "Session not found" });
+
+      await deps.audit({
+        action: "auth.impersonation.remote_end",
+        actorId: claims.sub,
+        subjectId: session.subjectId,
+        reason,
+        ip: clientIp(req),
+        ua: userAgent(req),
+        details: { sessionId: session.id, originalActorId: session.actorId },
+      });
+      return { ended: true, sessionId: session.id };
+    },
+  );
+
   app.get("/api/impersonation/active", async (req: FastifyRequest, reply: FastifyReply) => {
     const claims = await readActor(req);
     if (!claims) return reply.code(401).send({ error: "Authentication required" });

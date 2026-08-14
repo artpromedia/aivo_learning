@@ -4645,7 +4645,23 @@
       "saveMapping": "मैपिंग सहेजें",
       "cancel": "रद्द करें",
       "openAtSource": "मूल स्रोत में खोलें",
-      "reviewOnWeb": "वेब ऐप में संरेखण की समीक्षा और स्वीकृति करें।"
+      "reviewOnWeb": "वेब ऐप में संरेखण की समीक्षा और स्वीकृति करें।",
+      "bulkWorking": "कार्य जारी…",
+      "bulkPartialBanner": "{done} स्वीकृत · {failed} विफल — विफल आइटम सूची में चिह्नित हैं।",
+      "bulkRetryFailed": "{count} विफल पुनः प्रयास करें",
+      "dismiss": "हटाएँ",
+      "bulkItemFailed": "स्वीकृति विफल",
+      "itemActionFailed": "{action} सहेजा नहीं गया — इस आइटम में कुछ नहीं बदला।",
+      "retry": "पुनः प्रयास करें",
+      "actionName": {
+        "approve": "स्वीकृत करें",
+        "edit": "मैपिंग संपादित करें",
+        "reject": "अस्वीकार करें",
+        "supplemental": "पूरक चिह्नित करें",
+        "ignore": "अनदेखा करें",
+        "pin": "पिन करें",
+        "unpin": "अनपिन करें"
+      }
     }
   },
   "marketing": {
@@ -13294,7 +13310,18 @@
         "sendContext": "संदर्भ भेजें",
         "confirmDecline": "अस्वीकृति की पुष्टि करें",
         "cancel": "रद्द करें",
-        "savedStatus": "सहेजा गया: {status}"
+        "savedStatus": "सहेजा गया: {status}",
+        "announceMarkedRead": "सूचना पढ़ी गई के रूप में चिह्नित",
+        "announceMarkFailed": "पढ़ी गई चिह्नित नहीं हो सकी",
+        "announceAllMarkedRead": "सभी सूचनाएँ पढ़ी गईं चिह्नित",
+        "markAllFailed": "सभी को पढ़ी गई चिह्नित नहीं किया जा सका — कुछ नहीं बदला। पुनः प्रयास करें।",
+        "markFailed": "पढ़ी गई चिह्नित नहीं हो सकी",
+        "retryMark": "{text} को पढ़ी गई चिह्नित करने का पुनः प्रयास करें",
+        "retry": "पुनः प्रयास करें",
+        "rowHint": "संबंधित स्क्रीन खोलता है",
+        "saving": "सहेजा जा रहा है…",
+        "tryAgain": "पुनः प्रयास करें",
+        "announceRespSaved": "प्रतिक्रिया सहेजी गई"
       },
       "assessment": {
         "yourLearner": "आपका शिक्षार्थी",
@@ -13517,23 +13544,6 @@
         "shareFailed": "यह रिपोर्ट साझा नहीं की जा सकी। कृपया फिर से प्रयास करें।",
         "reportDataError": "इस शिक्षार्थी की रिपोर्ट का डेटा अस्थायी रूप से उपलब्ध नहीं है।",
         "downloadDenied": "रिपोर्ट डाउनलोड करना अब आपके साथ साझा नहीं है।"
-      },
-      "accessHub": {
-        "title": "आपकी पहुँच",
-        "sub": "आपके साथ साझा किए गए निमंत्रण और सक्रिय संबंध।",
-        "pendingSection": "लंबित निमंत्रण",
-        "loading": "लोड हो रहा है…",
-        "none": "कोई नहीं।",
-        "invMeta": "{learner} · समाप्ति {date}",
-        "tokenPlaceholder": "ईमेल से निमंत्रण टोकन पेस्ट करें",
-        "couldNotAccept": "स्वीकार नहीं किया जा सका",
-        "accept": "स्वीकार करें",
-        "decline": "अस्वीकार करें",
-        "activeSection": "सक्रिय संबंध",
-        "noGrants": "आपके पास अभी तक कोई सक्रिय अनुदान नहीं है।",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} और",
-        "nameUnavailable": "नाम उपलब्ध नहीं"
       },
       "messages": {
         "title": "संदेश",

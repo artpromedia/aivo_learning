@@ -168,7 +168,37 @@
       "beforeText": "多くの質問はガイドで解決できます — すばやく検索すれば、より早く答えが見つかるかもしれません。",
       "searchHelp": "ヘルプセンターを検索",
       "privacyTitle": "あなたのプライバシー",
-      "privacyText": "お手伝いに必要な情報のみを収集します。パスワード、カード番号、機微な障害の詳細をお尋ねすることは決してありません。"
+      "privacyText": "お手伝いに必要な情報のみを収集します。パスワード、カード番号、機微な障害の詳細をお尋ねすることは決してありません。",
+      "attachments": {
+        "label": "添付ファイル",
+        "optional": "（任意）",
+        "addFiles": "ファイルを追加 — ドラッグ＆ドロップまたは参照",
+        "hint": "最大3ファイル、各10 MBまで。PNG、JPG、GIF、WEBP、PDF、TXT。個人情報は伏せてください。",
+        "listLabel": "選択したファイル",
+        "uploadingPct": "アップロード中… {pct}%",
+        "attached": "添付済み",
+        "unscanned": "未スキャン",
+        "unscannedTitle": "マルウェアスキャンが利用できませんでした。サポートはこのファイルを慎重に扱います。",
+        "retry": "再試行",
+        "cancelAria": "アップロードをキャンセル — {name}",
+        "removeAria": "{name} を削除",
+        "retryAria": "アップロードを再試行 — {name}",
+        "progressAria": "アップロードの進行状況 — {name}",
+        "attachedAnnounce": "{name} を添付しました",
+        "failedAnnounce": "{name} のアップロードに失敗しました",
+        "canceledAnnounce": "{name} のアップロードをキャンセルしました",
+        "removedAnnounce": "{name} を削除しました",
+        "tooMany": "添付できるのは最大3ファイルです。",
+        "tooLarge": "添付ファイルが大きすぎます（最大10 MB）。",
+        "wrongType": "サポートされていないファイル形式です。PNG、JPG、GIF、WEBP、PDF、TXTをご利用ください。",
+        "notAllowed": "このファイル形式は許可されていません。",
+        "emptyFile": "このファイルは空です。",
+        "failedGeneric": "アップロードに失敗しました。接続を確認して再試行してください。",
+        "rateLimited": "アップロードが多すぎます — 数分待ってから再試行してください。",
+        "unavailable": "添付ファイルは一時的に利用できません — ファイルなしで送信するか、後でお試しください。",
+        "waitingForUploads": "添付ファイルを待っています…",
+        "stillAttached": "ファイルは添付されたままです — 準備ができたら再送信してください。"
+      }
     },
     "contactSuccess": {
       "title": "リクエストを受け付けました",
@@ -176,7 +206,10 @@
       "requestId": "リクエストID",
       "emailNote": "確認メールをお送りしました。参照用にリクエストIDを控えておいてください。",
       "backHome": "ヘルプホームに戻る",
-      "viewStatus": "リクエストの状況を見る"
+      "viewStatus": "リクエストの状況を見る",
+      "attachedTitle": "このリクエストへの添付",
+      "scanClean": "クリーン",
+      "scanUnscanned": "未スキャン"
     },
     "requestStatus": {
       "title": "リクエストの状況",
@@ -189,7 +222,10 @@
       "subject": "件名",
       "submitted": "送信日",
       "message": "メッセージ",
-      "note": "メールで返信いたします。そのメールに返信して、詳細を追加することもできます。"
+      "note": "メールで返信いたします。そのメールに返信して、詳細を追加することもできます。",
+      "attachmentsTitle": "添付ファイル",
+      "scanClean": "クリーン",
+      "scanUnscanned": "未スキャン"
     },
     "status": {
       "title": "システムステータス",

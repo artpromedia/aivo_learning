@@ -168,7 +168,37 @@
       "beforeText": "De nombreuses questions trouvent leur réponse dans nos guides — une recherche rapide pourrait vous y mener plus vite.",
       "searchHelp": "Rechercher dans le centre d'aide",
       "privacyTitle": "Votre confidentialité",
-      "privacyText": "Nous ne collectons que ce qui est nécessaire pour vous aider. Nous ne demandons jamais de mots de passe, de numéros de carte ni de détails sensibles relatifs au handicap."
+      "privacyText": "Nous ne collectons que ce qui est nécessaire pour vous aider. Nous ne demandons jamais de mots de passe, de numéros de carte ni de détails sensibles relatifs au handicap.",
+      "attachments": {
+        "label": "Pièces jointes",
+        "optional": "(facultatif)",
+        "addFiles": "Ajouter des fichiers — glisser-déposer ou parcourir",
+        "hint": "Jusqu'à 3 fichiers de 10 Mo chacun. PNG, JPG, GIF, WEBP, PDF ou TXT. Veuillez masquer toute information personnelle.",
+        "listLabel": "Fichiers sélectionnés",
+        "uploadingPct": "Envoi… {pct}%",
+        "attached": "Joint",
+        "unscanned": "Non analysé",
+        "unscannedTitle": "L'analyse antivirus n'était pas disponible ; l'assistance traitera ce fichier avec précaution.",
+        "retry": "Réessayer",
+        "cancelAria": "Annuler l'envoi — {name}",
+        "removeAria": "Retirer {name}",
+        "retryAria": "Réessayer l'envoi — {name}",
+        "progressAria": "Progression de l'envoi — {name}",
+        "attachedAnnounce": "{name} joint",
+        "failedAnnounce": "Échec de l'envoi de {name}",
+        "canceledAnnounce": "Envoi de {name} annulé",
+        "removedAnnounce": "{name} retiré",
+        "tooMany": "Vous pouvez joindre jusqu'à 3 fichiers.",
+        "tooLarge": "La pièce jointe est trop volumineuse (max. 10 Mo).",
+        "wrongType": "Type de fichier non pris en charge. Utilisez PNG, JPG, GIF, WEBP, PDF ou TXT.",
+        "notAllowed": "Ce type de fichier n'est pas autorisé.",
+        "emptyFile": "Ce fichier est vide.",
+        "failedGeneric": "Échec de l'envoi. Vérifiez votre connexion et réessayez.",
+        "rateLimited": "Trop d'envois — attendez quelques minutes et réessayez.",
+        "unavailable": "Les pièces jointes sont temporairement indisponibles — envoyez sans fichiers ou réessayez plus tard.",
+        "waitingForUploads": "En attente des pièces jointes…",
+        "stillAttached": "Vos fichiers sont toujours joints — renvoyez quand vous êtes prêt."
+      }
     },
     "contactSuccess": {
       "title": "Votre demande a été reçue",
@@ -176,7 +206,10 @@
       "requestId": "Identifiant de la demande",
       "emailNote": "Nous avons envoyé une confirmation à votre adresse e-mail. Gardez l'identifiant de votre demande à portée de main pour référence.",
       "backHome": "Retour à l'accueil de l'aide",
-      "viewStatus": "Voir l'état de la demande"
+      "viewStatus": "Voir l'état de la demande",
+      "attachedTitle": "Joint à cette demande",
+      "scanClean": "Sain",
+      "scanUnscanned": "Non analysé"
     },
     "requestStatus": {
       "title": "État de la demande",
@@ -189,7 +222,10 @@
       "subject": "Objet",
       "submitted": "Soumise",
       "message": "Message",
-      "note": "Nous répondrons par e-mail. Vous pouvez répondre à cet e-mail pour ajouter d'autres détails."
+      "note": "Nous répondrons par e-mail. Vous pouvez répondre à cet e-mail pour ajouter d'autres détails.",
+      "attachmentsTitle": "Pièces jointes",
+      "scanClean": "Sain",
+      "scanUnscanned": "Non analysé"
     },
     "status": {
       "title": "État du système",

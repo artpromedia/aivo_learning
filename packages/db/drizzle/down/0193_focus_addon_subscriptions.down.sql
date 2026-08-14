@@ -13,7 +13,14 @@ DROP INDEX IF EXISTS "focus_addon_events_learner_idx";
 
 DROP INDEX IF EXISTS "focus_addon_events_tenant_idx";
 
-ALTER TABLE "focus_addon_events" DROP CONSTRAINT IF EXISTS "focus_addon_events_subscription_id_fk";
+-- MANUAL REVIEW: opaque DO $$ block in forward migration could not be mechanically reversed:
+--   DO $$ BEGIN
+--    -- Short explicit name: the drizzle-conventional one exceeds Postgres's
+--    -- 63-char identifier limit and would be silently truncated.
+--    ALTER TABLE "focus_addon_events" ADD CONSTRAINT "focus_addon_events_subscription_id_fk" FOREIGN KEY ("subscription_id") REFERENCES "focus_addon_subscriptions"("id") ON DELETE no action ON UPDATE no action;
+--   EXCEPTION
+--    WHEN duplicate_object THEN null;
+--   END $$
 
 DROP TABLE IF EXISTS "focus_addon_events";
 

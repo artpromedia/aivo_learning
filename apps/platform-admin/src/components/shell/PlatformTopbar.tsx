@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Search, ShieldCheck, Settings2 } from "lucide-react";
 import { CommandPalette } from "./CommandPalette";
-import { NotificationsMenu, type PlatformNotification } from "./NotificationsMenu";
+import { NotificationsMenu, type PlatformNotificationFeed } from "./NotificationsMenu";
 import { OPERATOR_MENU_ITEM, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
 import { isNavItemActive } from "@/lib/nav-active";
 import { ROLES, type PlatformRole } from "@/lib/rbac/roles";
@@ -35,7 +35,7 @@ export function PlatformTopbar({
   /** Deployment region label; hidden when the deployment doesn't set one. */
   region?: string;
   stepUpMinutes?: number;
-  notifications: PlatformNotification[];
+  notifications: PlatformNotificationFeed;
   navGroups: SerializableNavGroup[];
   actions: { label: string; href: string }[];
   operator: { name: string; email: string; initials: string };
@@ -99,7 +99,7 @@ export function PlatformTopbar({
             <span className="rounded-md border border-plane-100 bg-plane-100 px-1.5 text-[11px] font-extrabold text-slate-400">⌘K</span>
           </button>
 
-          <NotificationsMenu notifications={notifications} />
+          <NotificationsMenu feed={notifications} />
 
           <div className="flex h-9 items-center gap-[7px] rounded-xl border border-plane-200 bg-white px-3">
             <span className={`inline-block h-2 w-2 rounded-full ${envDot}`} />

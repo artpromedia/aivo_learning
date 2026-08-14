@@ -41,6 +41,9 @@ const DEFAULT_REPO_ROOT = dirname(dirname(__filename));
 // certification is concerned.
 export const GATES = [
   { key: "check:no-coming-soon",   findings: ".sweep/findings-check-no-coming-soon.json" },
+  // Finding C guard — scratch files, editor backups, conflict remnants, and
+  // truncated source artifacts must never live under production source roots.
+  { key: "source:hygiene",         findings: ".sweep/findings-check-source-hygiene.json" },
   { key: "prod:no-demo",           findings: ".sweep/findings-check-prod-no-demo.json" },
   { key: "prod:gaps",              findings: ".sweep/findings-prod-gaps.json" },
   { key: "prod:surface-contract",  findings: ".sweep/findings-prod-surface-contract.json" },

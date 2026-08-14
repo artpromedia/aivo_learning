@@ -1,18 +1,35 @@
 /**
  * Contact Support workflow. A submission is validated, rate-limited (in the
- * route), attachment-checked, persisted durably, turned into a support ticket,
- * acknowledged by email, and audited. When the backend services are configured
- * it uses them (admin-svc tickets + comms-svc email); otherwise it persists
- * locally and logs — it never just shows a success screen without a durable record.
+ * route), persisted durably TOGETHER with its attachment associations, turned
+ * into a support ticket, acknowledged by email, and audited. When the backend
+ * services are configured it uses them (admin-svc tickets + comms-svc email);
+ * otherwise it persists locally and logs — it never just shows a success
+ * screen without a durable record. Attachment BYTES are stored by the
+ * upload-first flow (lib/attachments) before submit; this module claims the
+ * uploaded ids transactionally with the request insert, so a returned
+ * requestId always reflects the full durable state.
  */
 import { z } from "zod";
 import { appendRecord, findRecord, hasDatabase } from "./store";
 import { hasDb } from "./db/client";
-import { dbFindSupportRequestByDedupe, dbFindSupportRequestById, dbInsertSupportRequest } from "./db/repos";
+import {
+  dbFindSupportRequestByDedupe,
+  dbFindSupportRequestById,
+  dbInsertSupportRequest,
+  dbInsertSupportRequestWithAttachments,
+} from "./db/repos";
+import {
+  fileAssociateAttachments,
+  getAttachment,
+  listAttachmentsForRequest,
+  toSummary,
+  type AttachmentSummary,
+} from "./attachments/service";
 import { emitAudit } from "./audit";
 import { SUPPORT_TOPICS, SUPPORT_ROLES, SUPPORT_TOPIC_IDS, SUPPORT_ROLE_IDS } from "./support-constants";
 
 export { SUPPORT_TOPICS, SUPPORT_ROLES };
+export type { AttachmentSummary };
 
 const topicIds = SUPPORT_TOPIC_IDS as [string, ...string[]];
 const roleIds = SUPPORT_ROLE_IDS as [string, ...string[]];
@@ -37,25 +54,8 @@ export const supportRequestSchema = z.object({
 
 export type SupportRequestInput = z.infer<typeof supportRequestSchema>;
 
+/** Legacy single-attachment metadata kept for pre-D-07 rows. */
 export interface AttachmentMeta { name: string; size: number; type: string }
-
-const ALLOWED_ATTACHMENT_TYPES = new Set([
-  "image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf", "text/plain",
-]);
-const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024; // 10 MB
-
-export function validateAttachment(file: AttachmentMeta | null): { ok: true } | { ok: false; error: string } {
-  if (!file) return { ok: true };
-  if (file.size > MAX_ATTACHMENT_BYTES) return { ok: false, error: "Attachment is too large (max 10 MB)." };
-  if (!ALLOWED_ATTACHMENT_TYPES.has(file.type)) {
-    return { ok: false, error: "Unsupported file type. Use PNG, JPG, GIF, WEBP, PDF, or TXT." };
-  }
-  // Executable-extension guard (defense in depth; uploads are never executed).
-  if (/\.(exe|js|mjs|sh|bat|cmd|com|scr|msi|dll|jar|app|php|py)$/i.test(file.name)) {
-    return { ok: false, error: "That file type isn't allowed." };
-  }
-  return { ok: true };
-}
 
 export interface SupportRequestRecord {
   requestId: string;
@@ -69,7 +69,9 @@ export interface SupportRequestRecord {
   subject: string;
   description: string;
   orgId?: string;
+  /** Legacy pre-D-07 rows only; new rows carry `attachments`. */
   attachment?: AttachmentMeta;
+  attachments?: AttachmentSummary[];
   createdAt: string;
 }
 
@@ -86,28 +88,52 @@ export interface CreateContext {
   now: string;
   requestId?: string;
   ip?: string;
-  attachment?: AttachmentMeta | null;
+  /** Uploaded attachment ids to claim transactionally with the insert. */
+  attachmentIds?: string[];
 }
 
+export type CreateSupportRequestResult =
+  | {
+      ok: true;
+      requestId: string;
+      status: SupportRequestRecord["status"];
+      duplicate: boolean;
+      attachments: AttachmentSummary[];
+    }
+  | { ok: false; reason: "attachments_not_associable" };
+
 /**
- * Create (or idempotently return) a durable support request + ticket.
- * Duplicate submissions (same email+subject+description) within the store return
- * the original request instead of creating a second ticket.
+ * Create (or idempotently return) a durable support request + ticket, claiming
+ * the uploaded attachments in the same transaction. Duplicate submissions
+ * (same email+subject+description) return the original request; attachments
+ * uploaded for the duplicate stay unassociated and expire via the orphan TTL.
  */
 export async function createSupportRequest(
   input: SupportRequestInput,
   ctx: CreateContext,
-): Promise<{ requestId: string; status: SupportRequestRecord["status"]; duplicate: boolean }> {
+): Promise<CreateSupportRequestResult> {
   const key = dedupeKey(input);
   const existing = hasDb()
     ? await dbFindSupportRequestByDedupe(key)
     : await findRecord<SupportRequestRecord>("support_requests", (r) => r.dedupeKey === key);
   if (existing) {
-    return { requestId: existing.requestId, status: existing.status, duplicate: true };
+    const attachments = existing.attachments ?? (await listAttachmentsForRequest(existing.requestId)).map(toSummary);
+    return { ok: true, requestId: existing.requestId, status: existing.status, duplicate: true, attachments };
+  }
+
+  const attachmentIds = [...new Set(ctx.attachmentIds ?? [])];
+  // Pre-flight: every id must exist, be unclaimed, unexpired, and not
+  // infected. The transactional claim below re-checks; this just fails fast
+  // BEFORE a ticket is created.
+  for (const id of attachmentIds) {
+    const rec = await getAttachment(id);
+    if (!rec || rec.requestId || rec.scanStatus === "infected" || (rec.expiresAt && rec.expiresAt < ctx.now)) {
+      return { ok: false, reason: "attachments_not_associable" };
+    }
   }
 
   const requestId = ctx.requestId ?? makeRequestId(ctx.uuid);
-  const ticketId = await createTicket(input, requestId);
+  const ticketId = await createTicket(input, requestId, attachmentIds.length);
 
   const record: SupportRequestRecord = {
     requestId,
@@ -121,11 +147,32 @@ export async function createSupportRequest(
     subject: input.subject,
     description: input.description,
     orgId: input.orgId || undefined,
-    attachment: ctx.attachment ?? undefined,
     createdAt: ctx.now,
   };
-  if (hasDb()) await dbInsertSupportRequest(record);
-  else await appendRecord("support_requests", record as unknown as Record<string, unknown>);
+
+  let attachments: AttachmentSummary[] = [];
+  if (hasDb()) {
+    // Real transaction: request insert + attachment claims commit together or
+    // roll back together.
+    try {
+      const rows = await dbInsertSupportRequestWithAttachments(record, attachmentIds, ctx.now);
+      attachments = rows.map(toSummary);
+    } catch (err) {
+      console.error("[support] transactional insert failed", (err as Error).message);
+      return { ok: false, reason: "attachments_not_associable" };
+    }
+  } else {
+    // File backend: claim first (compensated on failure), then append the
+    // request record carrying the claimed summaries.
+    try {
+      const rows = attachmentIds.length ? await fileAssociateAttachments(attachmentIds, requestId, ctx.now) : [];
+      attachments = rows.map(toSummary);
+    } catch (err) {
+      console.error("[support] attachment association failed", (err as Error).message);
+      return { ok: false, reason: "attachments_not_associable" };
+    }
+    await appendRecord("support_requests", { ...record, attachments } as unknown as Record<string, unknown>);
+  }
 
   await sendConfirmationEmail(record);
   await emitAudit({
@@ -133,19 +180,33 @@ export async function createSupportRequest(
     entityType: "support_request",
     entityId: requestId,
     outcome: "success",
-    details: { topic: input.role, hasAttachment: !!ctx.attachment, ticketCreated: !!ticketId, persistedTo: hasDatabase() ? "database" : "file_store" },
+    details: {
+      topic: input.topic,
+      role: input.role,
+      attachmentCount: attachments.length,
+      ticketCreated: !!ticketId,
+      persistedTo: hasDatabase() ? "database" : "file_store",
+    },
     requestId,
     occurredAt: ctx.now,
   });
 
-  return { requestId, status: record.status, duplicate: false };
+  return { ok: true, requestId, status: record.status, duplicate: false, attachments };
 }
 
 /** Create a ticket via admin-svc when configured. Returns ticketId or undefined. */
-async function createTicket(input: SupportRequestInput, requestId: string): Promise<string | undefined> {
+async function createTicket(
+  input: SupportRequestInput,
+  requestId: string,
+  attachmentCount: number,
+): Promise<string | undefined> {
   const url = process.env.SUPPORT_SVC_URL;
   if (!url) return undefined;
   try {
+    const attachmentNote =
+      attachmentCount > 0
+        ? `\nAttachments: ${attachmentCount} file(s) — retrieve via help-center GET /api/support/attachments/{id}/download (internal service token or requester session).`
+        : "";
     const res = await fetch(`${url.replace(/\/$/, "")}/api/admin-svc/support/tickets`, {
       method: "POST",
       headers: {
@@ -154,11 +215,14 @@ async function createTicket(input: SupportRequestInput, requestId: string): Prom
       },
       body: JSON.stringify({
         subject: `[${input.topic}] ${input.subject}`,
-        body: `From: ${input.name} <${input.email}> (role: ${input.role})\nRequest: ${requestId}\n\n${input.description}`,
+        body: `From: ${input.name} <${input.email}> (role: ${input.role})\nRequest: ${requestId}${attachmentNote}\n\n${input.description}`,
       }),
       signal: AbortSignal.timeout(5000),
     });
-    if (!res.ok) return undefined;
+    if (!res.ok) {
+      console.warn("[support] ticket create returned", res.status, "- request will persist as 'received'");
+      return undefined;
+    }
     const json = (await res.json()) as { id?: string };
     return json.id;
   } catch (err) {
@@ -167,7 +231,8 @@ async function createTicket(input: SupportRequestInput, requestId: string): Prom
   }
 }
 
-/** Queue a confirmation email via comms-svc when configured. */
+/** Queue a confirmation email via comms-svc when configured. Best-effort, but
+ * the HTTP status is CHECKED — a resolved fetch is not success. */
 async function sendConfirmationEmail(record: SupportRequestRecord): Promise<void> {
   const url = process.env.COMMS_SVC_URL;
   const subject = `We received your request (${record.requestId})`;
@@ -177,7 +242,7 @@ async function sendConfirmationEmail(record: SupportRequestRecord): Promise<void
     return;
   }
   try {
-    await fetch(`${url.replace(/\/$/, "")}/api/comms/send`, {
+    const res = await fetch(`${url.replace(/\/$/, "")}/api/comms/send`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -192,17 +257,40 @@ async function sendConfirmationEmail(record: SupportRequestRecord): Promise<void
       }),
       signal: AbortSignal.timeout(5000),
     });
+    if (!res.ok) {
+      console.warn("[support] confirmation email rejected by comms-svc", res.status, await res.text().catch(() => ""));
+    }
   } catch (err) {
     console.warn("[support] confirmation email failed", (err as Error).message);
   }
 }
 
-/** Fetch a request for status display. Authorization: caller must own the email. */
-export async function getOwnSupportRequest(requestId: string, viewerEmail: string | undefined): Promise<SupportRequestRecord | "forbidden" | undefined> {
+/** Fetch a request WITH its attachments for status display. Authorization:
+ * caller must own the email. */
+export async function getOwnSupportRequest(
+  requestId: string,
+  viewerEmail: string | undefined,
+): Promise<SupportRequestRecord | "forbidden" | undefined> {
   const rec = hasDb()
     ? await dbFindSupportRequestById(requestId)
     : await findRecord<SupportRequestRecord>("support_requests", (r) => r.requestId === requestId);
   if (!rec) return undefined;
   if (!viewerEmail || rec.email.toLowerCase() !== viewerEmail.toLowerCase()) return "forbidden";
-  return rec;
+  return withAttachments(rec);
+}
+
+/** Fetch a request for the post-submit confirmation page. Authorization: a
+ * signed owner token minted by the submit route (httpOnly cookie) — the
+ * requestId alone never unlocks the record. */
+export async function getRequestForConfirmation(requestId: string): Promise<SupportRequestRecord | undefined> {
+  const rec = hasDb()
+    ? await dbFindSupportRequestById(requestId)
+    : await findRecord<SupportRequestRecord>("support_requests", (r) => r.requestId === requestId);
+  return rec ? withAttachments(rec) : undefined;
+}
+
+async function withAttachments(rec: SupportRequestRecord): Promise<SupportRequestRecord> {
+  if (rec.attachments && rec.attachments.length > 0) return rec;
+  const list = await listAttachmentsForRequest(rec.requestId);
+  return list.length > 0 ? { ...rec, attachments: list.map(toSummary) } : rec;
 }

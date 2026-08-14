@@ -99,6 +99,32 @@ export const platformOperatorNotificationPrefs = pgTable("platform_operator_noti
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+/**
+ * Per-operator read/dismiss state for the Platform Admin notification feed.
+ * The feed itself is COMPUTED (security incidents + audit events), so rows key
+ * on the synthetic composite notification id ("inc_<uuid>" / "aud_<uuid>"),
+ * not a uuid FK. Absent row → the item's tone-based default applies (incidents
+ * and risky audit events start unread; info audit events start read).
+ * `readAt` set → explicitly read; `readAt` null → explicitly unread (the
+ * operator undid a default-read item). `dismissedAt` set → hidden from the
+ * feed. All writes are idempotent upserts.
+ */
+export const platformOperatorNotificationReads = pgTable(
+  "platform_operator_notification_reads",
+  {
+    operatorId: uuid("operator_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    notificationId: varchar("notification_id", { length: 80 }).notNull(),
+    readAt: timestamp("read_at"),
+    dismissedAt: timestamp("dismissed_at"),
+  },
+  (table) => [
+    uniqueIndex("uq_platform_operator_notification_reads").on(table.operatorId, table.notificationId),
+    index("idx_platform_operator_notification_reads_operator").on(table.operatorId),
+  ],
+);
+
 export const dataRequests = pgTable("data_requests", {
   id: uuid("id").defaultRandom().primaryKey(),
   type: varchar("type", { length: 50 }).notNull(),

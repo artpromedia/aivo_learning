@@ -42,7 +42,7 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
       </div>
 
       {/* Filters (GET form → searchParams; works without JS) */}
-      <form className="flex flex-wrap items-end gap-3 rounded-[14px] border border-[#EFEAF8] bg-white p-4">
+      <form method="get" action="/admin/articles" className="flex flex-wrap items-end gap-3 rounded-[14px] border border-[#EFEAF8] bg-white p-4">
         <label className="text-sm">
           <span className="mb-1 block font-bold text-[#5B5470]">Search</span>
           <input name="q" defaultValue={q} placeholder="Title or slug" className="rounded-[10px] border border-[#E6E0F4] px-3 py-2 text-[14px]" />

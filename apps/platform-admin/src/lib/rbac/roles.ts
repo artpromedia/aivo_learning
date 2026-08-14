@@ -71,7 +71,7 @@ export const ROLES: Record<PlatformRole, RoleMeta> = {
  */
 export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLevel>>> = {
   super: {
-    overview: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage",
+    overview: "read", notifications: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage",
     billing: "manage", padwaitlist: "manage", subscriptions: "manage", coupons: "manage", seats: "manage",
     "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
     // Tutor Agent Operations (design program Phase 5): same seats as
@@ -101,7 +101,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "intel-deployments": "manage", "intel-policy": "manage", "intel-alerts": "manage",
   },
   devops: {
-    overview: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
+    overview: "read", notifications: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
     "tutor-ops": "read",
     "model-readiness": "read",
@@ -113,22 +113,22 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "read",
   },
   finance: {
-    overview: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage",
+    overview: "read", notifications: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage",
     coupons: "manage", seats: "manage", "collaboration-limits": "manage", tenants: "read",
     compliance: "read", exports: "read", integrations: "read",
   },
   sales: {
-    overview: "read", tenants: "manage", billing: "read", padwaitlist: "read", subscriptions: "read",
+    overview: "read", notifications: "read", tenants: "manage", billing: "read", padwaitlist: "read", subscriptions: "read",
     coupons: "read", seats: "read", "collaboration-limits": "read", provision: "manage",
     integrations: "read",
   },
   marketing: {
-    overview: "read", content: "manage", "curriculum-mappings": "manage", tenants: "read",
+    overview: "read", notifications: "read", content: "manage", "curriculum-mappings": "manage", tenants: "read",
     "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read", emails: "read",
     integrations: "read",
   },
   security: {
-    overview: "read", security: "manage", audit: "manage", compliance: "manage",
+    overview: "read", notifications: "read", security: "manage", audit: "manage", compliance: "manage",
     impersonation: "manage", "ai-governance": "manage", "generation-health": "read", learners: "read",
     "tutor-ops": "manage",
     "model-readiness": "read",
@@ -143,14 +143,14 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "manage",
   },
   support: {
-    overview: "read", support: "manage", impersonation: "manage", tenants: "read",
+    overview: "read", notifications: "read", support: "manage", impersonation: "manage", tenants: "read",
     learners: "read", exports: "read", "focus-ops": "read", integrations: "read",
   },
   // Read-only across the operational surfaces an engineer needs to debug with.
   // No manage anywhere: an engineer who needs to change production asks the
   // owning team, and that request leaves a trail.
   engineering: {
-    overview: "read", "system-health": "read", jobs: "read", "feature-flags": "read",
+    overview: "read", notifications: "read", "system-health": "read", jobs: "read", "feature-flags": "read",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
     "tutor-ops": "read",
     "model-readiness": "read",
@@ -165,7 +165,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   // rbac test asserts it stays absent — this is the whole point of splitting
   // Care out of Support.
   care: {
-    overview: "read", support: "manage", tenants: "read", learners: "read",
+    overview: "read", notifications: "read", support: "manage", tenants: "read", learners: "read",
     integrations: "read",
   },
 };
@@ -247,7 +247,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   {
     label: "Platform ops",
     keys: [
-      "system-health", "jobs", "feature-flags", "platform-config", "support", "content",
+      "system-health", "jobs", "notifications", "feature-flags", "platform-config", "support", "content",
       "curriculum-mappings", "curriculum-ops", "impersonation", "emails", "integrations",
     ],
   },
@@ -270,6 +270,8 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
  */
 export const NAV_PERMISSION: Record<string, Permission> = {
   overview: Permission.PlatformRead,
+  // Operator-personal feed: reachable by every platform role (like settings).
+  notifications: Permission.PlatformRead,
   "system-health": Permission.PlatformRead,
   jobs: Permission.JobsManage,
   emails: Permission.PlatformRead,

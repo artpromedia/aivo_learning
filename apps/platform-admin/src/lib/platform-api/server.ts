@@ -13,7 +13,7 @@ import type {
   CouponRow, CouponAnalytics, SupportTicketDetail, SupportTicketComment,
   PadWaitlistView, PadWaitlistRow, OverviewSourceResult, EvidenceBundleRow,
 } from "./types";
-import type { PlatformNotification } from "@/components/shell/NotificationsMenu";
+import type { PlatformNotification, PlatformNotificationFeed } from "@/components/shell/NotificationsMenu";
 
 /**
  * Server-side platform reads. The design renders consoles as Server Components,
@@ -1024,20 +1024,58 @@ export const getNotificationPrefs = (): Promise<NotificationPref[]> =>
 
 // --- Notifications (shell bell) ---------------------------------------------
 
-export const getPlatformNotifications = (): Promise<PlatformNotification[]> =>
-  read("admin", "/api/admin-svc/notifications",
-    (w) => A(w, "notifications", "items").map((r: any) => ({
-      id: str(r.id),
-      tone: ((t) => (["danger", "warn", "info", "ok"].includes(t) ? t : "info"))(str(r.tone ?? r.severity).toLowerCase()) as PlatformNotification["tone"],
-      title: str(r.title ?? r.message, "Notification"),
-      meta: str(r.meta ?? iso(r.createdAt), ""),
-      read: Boolean(r.read),
-    })),
-    () => [
-      { id: "n_1", tone: "danger", title: "roster-sync job failed (Riverside USD)", meta: "12m ago · jobs", read: false },
-      { id: "n_2", tone: "warn", title: "AI budget warning — Lakeside Charter", meta: "1h ago · ai-governance", read: false },
-      { id: "n_3", tone: "info", title: "New tenant trial started — Northgate", meta: "3h ago · tenants", read: true },
-    ]);
+const adaptNotificationItem = (r: any): PlatformNotification => ({
+  id: str(r.id),
+  tone: ((t) => (["danger", "warn", "info", "ok"].includes(t) ? t : "info"))(str(r.tone ?? r.severity).toLowerCase()) as PlatformNotification["tone"],
+  title: str(r.title ?? r.message, "Notification"),
+  meta: str(r.meta ?? iso(r.createdAt), ""),
+  read: Boolean(r.read),
+  ts: iso(r.ts ?? r.createdAt),
+  href: str(r.href, "/platform/notifications"),
+  resourceType: str(r.resourceType, ""),
+  resourceId: str(r.resourceId, ""),
+});
+
+/**
+ * Server snapshot of the operator's notification feed. Unavailability is
+ * PRESERVED (status: "unavailable"), never collapsed into an empty inbox —
+ * the shell renders the two states distinctly (F5).
+ */
+export const getPlatformNotifications = async (opts?: {
+  cursor?: string;
+  filter?: "unread";
+  tone?: string;
+  limit?: number;
+}): Promise<PlatformNotificationFeed> => {
+  const q = new URLSearchParams();
+  if (opts?.cursor) q.set("cursor", opts.cursor);
+  if (opts?.filter) q.set("filter", opts.filter);
+  if (opts?.tone) q.set("tone", opts.tone);
+  if (opts?.limit) q.set("limit", String(opts.limit));
+  const qs = q.toString();
+  const meta = await svcJsonMeta("admin", `/api/admin-svc/notifications${qs ? `?${qs}` : ""}`);
+  if (!meta.ok) {
+    if (FIXTURES) {
+      const items: PlatformNotification[] = [
+        { id: "inc_fixture-1", tone: "danger", title: "roster-sync job failed (Riverside USD)", meta: "12m ago · jobs", read: false, ts: new Date().toISOString(), href: "/platform/security", resourceType: "security_incident", resourceId: "fixture-1" },
+        { id: "aud_fixture-2", tone: "warn", title: "AI budget warning — Lakeside Charter", meta: "1h ago · ai-governance", read: false, ts: new Date().toISOString(), href: "/platform/audit", resourceType: "audit_event", resourceId: "fixture-2" },
+      ];
+      return { status: "ready", items, unreadCount: 2, nextCursor: null };
+    }
+    return { status: "unavailable", items: [], unreadCount: 0, nextCursor: null };
+  }
+  try {
+    const w = meta.body as any;
+    return {
+      status: "ready",
+      items: A(w, "items", "notifications").map(adaptNotificationItem),
+      unreadCount: num(w?.unreadCount),
+      nextCursor: typeof w?.nextCursor === "string" && w.nextCursor ? w.nextCursor : null,
+    };
+  } catch {
+    return { status: "unavailable", items: [], unreadCount: 0, nextCursor: null };
+  }
+};
 
 // --- AIVO Focus Ops (Phase 19) ----------------------------------------------
 

@@ -7,7 +7,7 @@ import { navForRole } from "@/lib/rbac/nav";
 import { canManage } from "@/lib/rbac/roles";
 import { PALETTE_ACTIONS, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
 import type { PlatformSessionView } from "@/lib/auth/console";
-import type { PlatformNotification } from "./NotificationsMenu";
+import type { PlatformNotificationFeed } from "./NotificationsMenu";
 import { COPY } from "@/copy";
 
 /**
@@ -25,7 +25,7 @@ export function PlatformShell({
 }: {
   session: PlatformSessionView;
   title: string;
-  notifications: PlatformNotification[];
+  notifications: PlatformNotificationFeed;
   children: ReactNode;
 }) {
   const groups: SerializableNavGroup[] = navForRole(session.role).map((g) => ({

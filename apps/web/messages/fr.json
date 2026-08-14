@@ -4645,7 +4645,23 @@
       "saveMapping": "Enregistrer l'association",
       "cancel": "Annuler",
       "openAtSource": "Ouvrir à la source",
-      "reviewOnWeb": "Passez en revue et approuvez les alignements dans l'application web."
+      "reviewOnWeb": "Passez en revue et approuvez les alignements dans l'application web.",
+      "bulkWorking": "En cours…",
+      "bulkPartialBanner": "{done} approuvés · {failed} en échec — les éléments en échec sont marqués dans la liste.",
+      "bulkRetryFailed": "Réessayer les {count} échecs",
+      "dismiss": "Fermer",
+      "bulkItemFailed": "échec de l'approbation",
+      "itemActionFailed": "{action} n'a pas été enregistré — rien n'a changé sur cet élément.",
+      "retry": "Réessayer",
+      "actionName": {
+        "approve": "Approuver",
+        "edit": "Modifier le mappage",
+        "reject": "Rejeter",
+        "supplemental": "Marquer comme complémentaire",
+        "ignore": "Ignorer",
+        "pin": "Épingler",
+        "unpin": "Désépingler"
+      }
     }
   },
   "marketing": {
@@ -13294,7 +13310,18 @@
         "sendContext": "Envoyer le contexte",
         "confirmDecline": "Confirmer le refus",
         "cancel": "Annuler",
-        "savedStatus": "Enregistré : {status}"
+        "savedStatus": "Enregistré : {status}",
+        "announceMarkedRead": "Notification marquée comme lue",
+        "announceMarkFailed": "Impossible de marquer comme lue",
+        "announceAllMarkedRead": "Toutes les notifications marquées comme lues",
+        "markAllFailed": "Impossible de tout marquer comme lu — rien n'a changé. Réessayez.",
+        "markFailed": "Impossible de marquer comme lue",
+        "retryMark": "Réessayer de marquer {text} comme lue",
+        "retry": "Réessayer",
+        "rowHint": "Ouvre l'écran associé",
+        "saving": "Enregistrement…",
+        "tryAgain": "Réessayer",
+        "announceRespSaved": "Réponse enregistrée"
       },
       "assessment": {
         "yourLearner": "votre apprenant",
@@ -13517,23 +13544,6 @@
         "shareFailed": "Impossible de partager ce rapport. Veuillez réessayer.",
         "reportDataError": "Les données du rapport de cet apprenant sont temporairement indisponibles.",
         "downloadDenied": "Le téléchargement des rapports n'est plus partagé avec vous."
-      },
-      "accessHub": {
-        "title": "Votre accès",
-        "sub": "Invitations et relations actives partagées avec vous.",
-        "pendingSection": "INVITATIONS EN ATTENTE",
-        "loading": "Chargement…",
-        "none": "Aucune.",
-        "invMeta": "{learner} · expire {date}",
-        "tokenPlaceholder": "Collez le jeton d'invitation reçu par e-mail",
-        "couldNotAccept": "Impossible d'accepter",
-        "accept": "Accepter",
-        "decline": "Refuser",
-        "activeSection": "RELATIONS ACTIVES",
-        "noGrants": "Vous n'avez pas encore d'autorisations actives.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} de plus",
-        "nameUnavailable": "Nom indisponible"
       },
       "messages": {
         "title": "Messagerie",

@@ -4850,7 +4850,23 @@
       "saveMapping": "Save mapping",
       "cancel": "Cancel",
       "openAtSource": "Open at source",
-      "reviewOnWeb": "Review and approve alignments on the web app."
+      "reviewOnWeb": "Review and approve alignments on the web app.",
+      "bulkWorking": "Working…",
+      "bulkPartialBanner": "{done} approved · {failed} failed — failed items are marked in the list.",
+      "bulkRetryFailed": "Retry {count} failed",
+      "dismiss": "Dismiss",
+      "bulkItemFailed": "approve failed",
+      "itemActionFailed": "{action} didn't save — nothing changed on this item.",
+      "retry": "Retry",
+      "actionName": {
+        "approve": "Approve",
+        "edit": "Edit mapping",
+        "reject": "Reject",
+        "supplemental": "Mark supplemental",
+        "ignore": "Ignore",
+        "pin": "Pin",
+        "unpin": "Unpin"
+      }
     }
   },
   "therapist": {
@@ -14044,7 +14060,18 @@
         "sendContext": "Send context",
         "confirmDecline": "Confirm decline",
         "cancel": "Cancel",
-        "savedStatus": "Saved: {status}"
+        "savedStatus": "Saved: {status}",
+        "announceMarkedRead": "Notification marked read",
+        "announceMarkFailed": "Couldn't mark as read",
+        "announceAllMarkedRead": "All notifications marked read",
+        "markAllFailed": "Couldn't mark all read — nothing changed. Try again.",
+        "markFailed": "Couldn't mark as read",
+        "retryMark": "Retry marking {text} as read",
+        "retry": "Retry",
+        "rowHint": "Opens the related screen",
+        "saving": "Saving…",
+        "tryAgain": "Try again",
+        "announceRespSaved": "Response saved"
       },
       "assessment": {
         "yourLearner": "your learner",
@@ -14267,23 +14294,6 @@
         "shareFailed": "Couldn't share this report. Please try again.",
         "reportDataError": "This learner's report data is temporarily unavailable.",
         "downloadDenied": "Downloading reports is no longer shared with you."
-      },
-      "accessHub": {
-        "title": "Your access",
-        "sub": "Invitations and active relationships shared with you.",
-        "pendingSection": "PENDING INVITATIONS",
-        "loading": "Loading…",
-        "none": "None.",
-        "invMeta": "{learner} · expires {date}",
-        "tokenPlaceholder": "Paste invitation token from email",
-        "couldNotAccept": "Could not accept",
-        "accept": "Accept",
-        "decline": "Decline",
-        "activeSection": "ACTIVE RELATIONSHIPS",
-        "noGrants": "You don't have any active grants yet.",
-        "grantMeta": "{learner} · {status}",
-        "morePerms": "+ {count} more",
-        "nameUnavailable": "Name unavailable"
       },
       "messages": {
         "title": "Messages",

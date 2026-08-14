@@ -16,6 +16,12 @@ const NAV_KEYS = PLATFORM_NAV.flatMap((group) => group.items.map((item) => item.
  */
 const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   overview: { super: "R", devops: "R", finance: "R", sales: "R", marketing: "R", security: "R", support: "R", engineering: "R", care: "R" },
+  // Notification feed (D-04): READ for every family. The console renders each
+  // operator's OWN feed; mark-read/dismiss writes are operator-personal state
+  // (admin-svc keys them to the caller's sub), not console-manage mutations,
+  // so R is the correct level and the engineering manages-nothing invariant
+  // holds.
+  notifications: { super: "R", devops: "R", finance: "R", sales: "R", marketing: "R", security: "R", support: "R", engineering: "R", care: "R" },
   "system-health": { super: "M", devops: "M", engineering: "R" },
   jobs: { super: "M", devops: "M", engineering: "R" },
   tenants: { super: "M", finance: "R", sales: "M", marketing: "R", support: "R", care: "R" },

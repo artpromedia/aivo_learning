@@ -289,6 +289,8 @@ function BulkGenerateDialog({ onCancel, onCreated }: { onCancel: () => void; onC
   const [err, setErr] = useState<string | null>(null);
   const [generated, setGenerated] = useState<string[] | null>(null);
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [confirmDismiss, setConfirmDismiss] = useState(false);
   const set = (patch: Partial<GrantFormState>) => setF((prev) => ({ ...prev, ...patch }));
 
   // Result view: the ONE time the generated codes are shown.
@@ -303,6 +305,16 @@ function BulkGenerateDialog({ onCancel, onCreated }: { onCancel: () => void; onC
           <pre className="mt-4 max-h-64 overflow-y-auto rounded-xl border border-plane-200 bg-plane-50 p-3 font-mono text-[12px] leading-relaxed text-ink">
             {generated.join("\n")}
           </pre>
+          {/* Dismissing without saving loses the only combined view — warn first. */}
+          {confirmDismiss ? (
+            <div role="alert" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-bold text-amber-800">
+              You haven&apos;t downloaded or copied this batch. Once closed, the codes are only visible one at a time on the list.
+              <span className="mt-2 flex justify-end gap-2">
+                <Button variant="ghost" onClick={() => setConfirmDismiss(false)}>Go back</Button>
+                <Button onClick={onCreated}>Close anyway</Button>
+              </span>
+            </div>
+          ) : null}
           <div className="mt-5 flex justify-end gap-2.5">
             <Button
               variant="ghost"
@@ -313,6 +325,7 @@ function BulkGenerateDialog({ onCancel, onCreated }: { onCancel: () => void; onC
                 a.download = `aivo-coupons-${prefix.toLowerCase()}.csv`;
                 a.click();
                 URL.revokeObjectURL(a.href);
+                setSaved(true);
               }}
             >
               Download CSV
@@ -322,11 +335,12 @@ function BulkGenerateDialog({ onCancel, onCreated }: { onCancel: () => void; onC
               onClick={async () => {
                 await navigator.clipboard.writeText(generated.join("\n"));
                 setCopied(true);
+                setSaved(true);
               }}
             >
               {copied ? "Copied ✓" : "Copy all"}
             </Button>
-            <Button onClick={onCreated}>Done</Button>
+            <Button onClick={() => (saved ? onCreated() : setConfirmDismiss(true))}>Done</Button>
           </div>
         </div>
       </div>

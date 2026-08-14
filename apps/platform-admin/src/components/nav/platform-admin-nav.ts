@@ -88,6 +88,9 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
   {
     label: "Platform Operations",
     items: [
+      // Full notification feed (D-04): every operator's own read/dismiss state
+      // over the platform signal feed; the topbar bell's "View all" target.
+      { navKey: "notifications", label: "Notifications", href: "/platform/notifications", icon: BellRing },
       { navKey: "feature-flags", label: "Feature flags", href: "/platform/feature-flags", icon: Flag },
       // Versioned configuration changes (draft → validate → diff → justify →
       // step-up → apply/schedule → receipt), split out of Settings so that

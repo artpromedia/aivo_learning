@@ -1054,9 +1054,23 @@ export function reverseOps(ops, catalog, tag, notes) {
         if (col) col.type = op.type;
         if (prevType) {
           const prevBase = prevType.split(/\s+(?=DEFAULT|PRIMARY|UNIQUE|REFERENCES|CHECK|GENERATED)/i)[0].trim();
-          push(
-            `-- NOTE: reverse type change ${op.type} -> ${prevBase}; values that no longer fit are truncated/cast by the USING clause.\nALTER TABLE ${q(op.table)} ALTER COLUMN ${q(op.column)} SET DATA TYPE ${prevBase} USING ${q(op.column)}::${prevBase};`
-          );
+          const nullable = !/\bNOT\s+NULL\b/i.test(col?.type ?? "");
+          if (/^uuid$/i.test(prevBase) && nullable) {
+            // A widening migration (uuid -> text) exists precisely so non-uuid
+            // values can be stored; a bare ::uuid reverse cast THROWS on the
+            // first such value (22P02) and bricks the rollback. On a nullable
+            // column the honest reverse is: parseable values survive, the
+            // rest become NULL — disclosed here, verified by the
+            // reversibility harness's seeded probes.
+            const uuidRe = "'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'";
+            push(
+              `-- NOTE: reverse type change ${op.type} -> ${prevBase}; values that do not parse as ${prevBase} become NULL (the forward migration exists because such values are legitimate).\nALTER TABLE ${q(op.table)} ALTER COLUMN ${q(op.column)} SET DATA TYPE ${prevBase} USING (CASE WHEN ${q(op.column)} ~ ${uuidRe} THEN ${q(op.column)}::${prevBase} ELSE NULL END);`
+            );
+          } else {
+            push(
+              `-- NOTE: reverse type change ${op.type} -> ${prevBase}; values that no longer fit are truncated/cast by the USING clause.\nALTER TABLE ${q(op.table)} ALTER COLUMN ${q(op.column)} SET DATA TYPE ${prevBase} USING ${q(op.column)}::${prevBase};`
+            );
+          }
         } else {
           notes.push(`${tag}: ALTER COLUMN TYPE on unknown column ${op.table}.${op.column}`);
           push(`-- MANUAL REVIEW: previous type of ${q(op.table)}.${q(op.column)} unknown to the catalog`);

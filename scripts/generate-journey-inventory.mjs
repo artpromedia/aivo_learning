@@ -2,34 +2,42 @@
 /**
  * WS1 — machine-readable journey inventory generator + CI gate.
  *
- * Produces docs/journey-inventory.json: one row per learner-facing route in
- * apps/web (App Router page.tsx), each carrying the six audit dimensions the
- * E2E brief requires:
+ * FOUR-APP coverage (Finding D): apps/web, apps/platform-admin,
+ * apps/help-center (Next.js App Router pages + API handlers) and apps/mobile
+ * (screen registry). Each app's interactive surface is traced SEMANTICALLY to
+ * its transport and store:
  *
- *   persona   — who reaches the route (from the route-group/prefix contract)
- *   route     — the URL path (route groups stripped, dynamic segments kept)
- *   controls  — the api.* methods reachable from the page's import graph
- *               (depth-limited BFS over relative/@ imports — the buttons and
- *               forms on a page act through exactly these methods)
- *   API       — where each method dispatches (service via viaService/
- *               viaServiceWrite, Next-local /api/** via call()/fetch, or none)
- *   store     — the owning backend (services/<svc>-svc, or the web BFF's
- *               Next route handlers for next-local paths)
- *   audit     — whether the resolved next-local handler calls appendAudit
- *               (service-owned handlers audit downstream; reported as null)
+ *   web            — api.* methods reachable from each page's import graph
+ *                    (depth-limited BFS), classified by viaService/call/fetch
+ *                    into service / next-local / none, with appendAudit
+ *                    detection on resolved next-local handlers.
+ *   platform-admin — named platform-api wrappers reachable from each page
+ *                    (server getters → admin-svc et al. reads; client
+ *                    bffGet/bffMutate wrappers → BFF → namespaced service).
+ *   help-center    — fetch("/api/**") calls + persistence-lib functions
+ *                    (support/feedback/content-service) reachable from each
+ *                    page, resolved against the app's own route handlers.
+ *   mobile         — screens from the App.tsx registry; api.* calls resolve
+ *                    against the SAME apps/web api index (the @/ alias), so
+ *                    web/mobile wire parity is measured, not assumed.
+ *
+ * Outputs (all deterministic — sorted, no timestamps — so gates can diff):
+ *   docs/journey-inventory.json              — the full inventory
+ *   docs/completion/route-control-contract.json — Phase-1 route/control
+ *       contract: every route, API handler, screen and traced control with
+ *       per-app + repo totals
+ *   docs/completion/route-control-contract.md   — the human-readable matrix
  *
  * Modes:
- *   default   — GATE: regenerate in-memory, compare with the committed doc,
+ *   default   — GATE: regenerate in-memory, compare with the committed docs,
  *               write .sweep findings evidence, exit 1 on any P0/P1:
- *                 P1 drift        — committed inventory is stale
+ *                 P1 drift        — a committed doc is stale (a route or
+ *                                   control exists that the inventory lacks)
  *                 P1 unclassified — a new top-level segment has no persona
  *                 P1 dangling     — a page references api.<m> that has no
  *                                   export in apps/web/src/lib/api/index.ts
- *   --write   — regenerate AND update docs/journey-inventory.json.
+ *   --write   — regenerate AND update the committed docs.
  *   --json / --quiet — same semantics as the sibling check-* auditors.
- *
- * The output is deterministic (sorted, no timestamps) so the gate can diff it.
- * Conventions follow scripts/check-prod-surface-contract.mjs.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -46,7 +54,17 @@ const QUIET = args.has("--quiet");
 const APP_DIR = path.join(root, "apps", "web", "src", "app");
 const SRC_DIR = path.join(root, "apps", "web", "src");
 const API_INDEX = path.join(root, "apps", "web", "src", "lib", "api", "index.ts");
+const PA_SRC = path.join(root, "apps", "platform-admin", "src");
+const PA_APP = path.join(PA_SRC, "app");
+const PA_API_INDEX = path.join(PA_SRC, "lib", "platform-api", "index.ts");
+const PA_API_SERVER = path.join(PA_SRC, "lib", "platform-api", "server.ts");
+const HC_SRC = path.join(root, "apps", "help-center", "src");
+const HC_APP = path.join(HC_SRC, "app");
+const MOBILE_SRC = path.join(root, "apps", "mobile", "src");
+const MOBILE_APP_TSX = path.join(root, "apps", "mobile", "App.tsx");
 const DOC_OUT = path.join(root, "docs", "journey-inventory.json");
+const CONTRACT_JSON_OUT = path.join(root, "docs", "completion", "route-control-contract.json");
+const CONTRACT_MD_OUT = path.join(root, "docs", "completion", "route-control-contract.md");
 const FINDINGS_OUT = path.join(root, ".sweep", "findings-journey-inventory.json");
 
 const readText = (f) => fs.readFileSync(f, "utf8");
@@ -239,6 +257,346 @@ function handlerAudits(routeFile) {
   return auditCache.get(routeFile);
 }
 
+// ── generic helpers shared by the non-web app tracers ────────────────────────
+
+/** Walk an App Router tree for page + API-handler files. */
+function findNextFiles(appDir) {
+  const pages = [];
+  const apis = [];
+  const walkDir = (dir, segs) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walkDir(full, [...segs, entry.name]);
+      } else if (entry.name === "page.tsx" || entry.name === "page.ts") {
+        const routeSegs = segs.filter((s) => !(s.startsWith("(") && s.endsWith(")")));
+        pages.push({ file: full, route: "/" + routeSegs.join("/"), routeSegs });
+      } else if (entry.name === "route.ts" || entry.name === "route.tsx") {
+        const routeSegs = segs.filter((s) => !(s.startsWith("(") && s.endsWith(")")));
+        const text = readText(full);
+        const methods = [...text.matchAll(/export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g)].map((m) => m[1]);
+        apis.push({ file: full, route: "/" + routeSegs.join("/"), methods: methods.sort() });
+      }
+    }
+  };
+  walkDir(appDir, []);
+  pages.sort((a, b) => (a.route < b.route ? -1 : 1));
+  apis.sort((a, b) => (a.route < b.route ? -1 : 1));
+  return { pages, apis };
+}
+
+/** BFS a page's import graph inside srcDir, returning visited file texts. */
+function bfsTexts(entryFile, srcDir, maxDepth = 4) {
+  const texts = [];
+  const visited = new Set();
+  let frontier = [entryFile];
+  for (let depth = 0; depth <= maxDepth && frontier.length; depth++) {
+    const next = [];
+    for (const file of frontier) {
+      if (visited.has(file)) continue;
+      visited.add(file);
+      let text;
+      try {
+        text = readText(file);
+      } catch {
+        continue;
+      }
+      texts.push({ file, text });
+      let im;
+      const re = new RegExp(IMPORT_RE.source, "g");
+      while ((im = re.exec(text)) !== null) {
+        const spec = im[1];
+        let base = null;
+        if (spec.startsWith("@/")) base = path.join(srcDir, spec.slice(2));
+        else if (spec.startsWith(".")) base = path.resolve(path.dirname(file), spec);
+        else continue;
+        for (const cand of [base, `${base}.tsx`, `${base}.ts`, path.join(base, "index.tsx"), path.join(base, "index.ts")]) {
+          if (fs.existsSync(cand) && fs.statSync(cand).isFile()) {
+            if (!visited.has(cand) && cand.startsWith(srcDir)) next.push(cand);
+            break;
+          }
+        }
+      }
+    }
+    frontier = next;
+  }
+  return texts;
+}
+
+// ── platform-admin: wrapper catalogs (client BFF + server reads) ─────────────
+
+/** Parse lib/platform-api/index.ts: name → {kind, method, path, service}. */
+function parsePlatformClientDefs() {
+  if (!fs.existsSync(PA_API_INDEX)) return new Map();
+  const text = readText(PA_API_INDEX);
+  const defs = new Map();
+  const defRe = /^export\s+const\s+([A-Za-z_][A-Za-z0-9_]*)\s*=/gm;
+  const starts = [];
+  let m;
+  while ((m = defRe.exec(text)) !== null) starts.push({ name: m[1], idx: m.index });
+  starts.forEach((s, i) => {
+    const body = text.slice(s.idx, i + 1 < starts.length ? starts[i + 1].idx : text.length);
+    const mut = body.match(/\bbffMutate(?:<[^>]*>)?\s*\(\s*"(POST|PUT|PATCH|DELETE)"\s*,\s*(?:`([^`]+)`|"([^"]+)")/);
+    const get = body.match(/\bbffGet(?:<[^>]*>)?\s*\(\s*(?:`([^`]+)`|"([^"]+)")/);
+    if (mut) {
+      const p = (mut[2] ?? mut[3] ?? "").replace(/\$\{[^}]*\}/g, "*");
+      defs.set(s.name, { kind: "mutation", method: mut[1], path: p, service: p.split("/")[0] || null });
+    } else if (get) {
+      const p = (get[1] ?? get[2] ?? "").replace(/\$\{[^}]*\}/g, "*");
+      defs.set(s.name, { kind: "read", method: "GET", path: p, service: p.split("/")[0] || null });
+    }
+  });
+  return defs;
+}
+
+/** Parse lib/platform-api/server.ts: getter name → {service, path}. */
+function parsePlatformServerDefs() {
+  if (!fs.existsSync(PA_API_SERVER)) return new Map();
+  const text = readText(PA_API_SERVER);
+  const defs = new Map();
+  const defRe = /^export\s+(?:const|async\s+function|function)\s+([A-Za-z_][A-Za-z0-9_]*)/gm;
+  const starts = [];
+  let m;
+  while ((m = defRe.exec(text)) !== null) starts.push({ name: m[1], idx: m.index });
+  starts.forEach((s, i) => {
+    const body = text.slice(s.idx, i + 1 < starts.length ? starts[i + 1].idx : text.length);
+    const call =
+      body.match(/\bread(?:Source)?\s*(?:<[^>]*>)?\s*\(\s*\{?\s*(?:svc:\s*)?["'`]([a-z-]+)["'`]\s*,?\s*(?:path:\s*)?[`"']([^`"']+)[`"']/) ??
+      body.match(/\bsvcJson(?:Meta)?\s*\(\s*["'`]([a-z-]+)["'`]\s*,\s*[`"']([^`"']+)[`"']/);
+    if (call) {
+      defs.set(s.name, { kind: "read", method: "GET", service: call[1], path: call[2].replace(/\$\{[^}]*\}/g, "*") });
+    }
+  });
+  return defs;
+}
+
+/** Service-registry key → owning backend service directory. */
+const PA_SERVICE_STORE = {
+  admin: "services/admin-svc",
+  audit: "services/audit-svc",
+  billing: "services/billing-svc",
+  identity: "services/identity-svc",
+  "model-serving": "services/model-serving-svc",
+  tutor: "services/tutor-svc",
+};
+
+const PA_PERSONAS = (route) =>
+  route === "/" || route.startsWith("/login") ? "public" : route === "/platform/denied" ? "operator" : "operator";
+
+function tracePlatformAdmin() {
+  const { pages, apis } = findNextFiles(PA_APP);
+  const clientDefs = parsePlatformClientDefs();
+  const serverDefs = parsePlatformServerDefs();
+  const routes = pages.map(({ file, route }) => {
+    const texts = bfsTexts(file, PA_SRC);
+    const controls = new Map();
+    for (const { text } of texts) {
+      // Named identifiers invoked anywhere in the tree that match a wrapper.
+      for (const [name, def] of clientDefs) {
+        if (controls.has(name)) continue;
+        if (new RegExp(`\\b${name}\\s*\\(`).test(text)) {
+          controls.set(name, {
+            name,
+            kind: def.kind,
+            wire: "bff-service",
+            method: def.method,
+            path: def.path,
+            store: PA_SERVICE_STORE[def.service] ?? def.service,
+          });
+        }
+      }
+      for (const [name, def] of serverDefs) {
+        if (controls.has(name)) continue;
+        if (new RegExp(`\\b${name}\\s*\\(`).test(text)) {
+          controls.set(name, {
+            name,
+            kind: "read",
+            wire: "server-read",
+            method: "GET",
+            path: def.path,
+            store: PA_SERVICE_STORE[def.service] ?? def.service,
+          });
+        }
+      }
+    }
+    return {
+      route,
+      file: fromRoot(file),
+      persona: PA_PERSONAS(route),
+      controls: [...controls.values()].sort((a, b) => (a.name < b.name ? -1 : 1)),
+    };
+  });
+  return {
+    routes,
+    apis: apis.map((a) => ({ route: a.route, file: fromRoot(a.file), methods: a.methods })),
+    middleware: fs.existsSync(path.join(PA_SRC, "middleware.ts")),
+  };
+}
+
+// ── help-center tracer ───────────────────────────────────────────────────────
+
+// Persistence-lib functions that are DURABLE mutations/reads (store column).
+const HC_LIB_FNS = new Map([
+  ["createSupportRequest", { kind: "mutation", store: "help-center-db" }],
+  ["createAttachment", { kind: "mutation", store: "object-storage" }],
+  ["deleteUnassociatedAttachment", { kind: "mutation", store: "object-storage" }],
+  ["getOwnSupportRequest", { kind: "read", store: "help-center-db" }],
+  ["getRequestForConfirmation", { kind: "read", store: "help-center-db" }],
+  ["recordFeedback", { kind: "mutation", store: "help-center-db" }],
+  ["recordSearchFailure", { kind: "mutation", store: "help-center-db" }],
+  ["listDrafts", { kind: "read", store: "help-center-db" }],
+]);
+
+const HC_PERSONA = (route) =>
+  route.startsWith("/admin") ? "hc_editor" : route.startsWith("/requests") ? "authed_owner" : "public";
+
+function traceHelpCenter() {
+  const { pages, apis } = findNextFiles(HC_APP);
+  const routes = pages.map(({ file, route }) => {
+    const texts = bfsTexts(file, HC_SRC);
+    const controls = new Map();
+    for (const { text } of texts) {
+      // Browser calls to the app's own route handlers.
+      let m;
+      const fetchRe = /fetch\s*\(\s*[`"'](\/api\/[^`"'\s?]+)/g;
+      while ((m = fetchRe.exec(text)) !== null) {
+        const p = m[1].replace(/\$\{[^}]*\}/g, "*");
+        if (!controls.has(p)) controls.set(p, { name: p, kind: "call", wire: "next-local", path: p, store: "help-center-app" });
+      }
+      for (const [name, def] of HC_LIB_FNS) {
+        if (controls.has(name)) continue;
+        if (new RegExp(`\\b${name}\\s*\\(`).test(text)) {
+          controls.set(name, { name, kind: def.kind, wire: "server-lib", path: null, store: def.store });
+        }
+      }
+    }
+    return {
+      route,
+      file: fromRoot(file),
+      persona: HC_PERSONA(route),
+      controls: [...controls.values()].sort((a, b) => (a.name < b.name ? -1 : 1)),
+    };
+  });
+  return {
+    routes,
+    apis: apis.map((a) => ({ route: a.route, file: fromRoot(a.file), methods: a.methods })),
+    middleware: fs.existsSync(path.join(HC_SRC, "middleware.ts")),
+  };
+}
+
+// ── mobile tracer ────────────────────────────────────────────────────────────
+
+function traceMobile(apiDefs) {
+  const screens = [];
+  const screensDir = path.join(MOBILE_SRC, "screens");
+  const registered = new Set();
+  const deepLinks = [];
+  if (fs.existsSync(MOBILE_APP_TSX)) {
+    const text = readText(MOBILE_APP_TSX);
+    let m;
+    const caseRe = /case\s+"([^"]+)"\s*:/g;
+    while ((m = caseRe.exec(text)) !== null) registered.add(m[1]);
+    const eqRe = /screen\s*===\s*"([^"]+)"/g;
+    while ((m = eqRe.exec(text)) !== null) registered.add(m[1]);
+    // Screens are rendered as JSX in the navigator's conditional trees
+    // (`body = <Rewards/>`, `role === "caregiver" ? <CaregiverHome/> : …`) —
+    // any PascalCase component RENDERED by App.tsx is a registered screen.
+    const jsxRe = /<([A-Z][A-Za-z0-9_]*)\b/g;
+    while ((m = jsxRe.exec(text)) !== null) registered.add(m[1]);
+  }
+  // Registry-driven navigation: every mobileScreen id in @aivo/nav-registry is
+  // a registered destination, and deepLink entries are the documented links.
+  const registryFile = path.join(root, "packages", "nav-registry", "src", "registry.ts");
+  if (fs.existsSync(registryFile)) {
+    const text = readText(registryFile);
+    let m;
+    const msRe = /mobileScreen:\s*"([^"]+)"/g;
+    while ((m = msRe.exec(text)) !== null) registered.add(m[1]);
+    const dlRe = /deepLink:\s*"([^"]+)"/g;
+    while ((m = dlRe.exec(text)) !== null) deepLinks.push(m[1]);
+  }
+  deepLinks.sort();
+
+  // Sub-screens (PinGate inside Login, canonical variants inside their parent
+  // screens) register through REACHABILITY: the mobile import graph rooted at
+  // App.tsx. A screen file no path reaches is dead code and stays
+  // unregistered — that is a finding, not noise.
+  const reachable = new Set();
+  {
+    const visited = new Set();
+    let frontier = [MOBILE_APP_TSX];
+    while (frontier.length) {
+      const next = [];
+      for (const file of frontier) {
+        if (visited.has(file)) continue;
+        visited.add(file);
+        let text;
+        try {
+          text = readText(file);
+        } catch {
+          continue;
+        }
+        let im;
+        const re = /import\s+[^"']*from\s+["']([^"']+)["']/g;
+        while ((im = re.exec(text)) !== null) {
+          const spec = im[1];
+          let base = null;
+          if (spec.startsWith("@mobile/")) base = path.join(MOBILE_SRC, spec.slice(8));
+          else if (spec.startsWith(".")) base = path.resolve(path.dirname(file), spec);
+          else continue;
+          for (const cand of [base, `${base}.tsx`, `${base}.ts`, path.join(base, "index.tsx"), path.join(base, "index.ts")]) {
+            if (fs.existsSync(cand) && fs.statSync(cand).isFile()) {
+              if (!visited.has(cand)) next.push(cand);
+              break;
+            }
+          }
+        }
+      }
+      frontier = next;
+    }
+    for (const f of visited) reachable.add(f);
+  }
+  if (fs.existsSync(screensDir)) {
+    for (const entry of fs.readdirSync(screensDir).sort()) {
+      const nm = /^([A-Za-z0-9_-]+)\.tsx$/.exec(entry);
+      if (!nm) continue;
+      const file = path.join(screensDir, entry);
+      // Mobile aliases @/ → apps/web/src, so api.* resolves against the SAME
+      // web api catalog — wire parity is measured on the shared definitions.
+      const texts = bfsTexts(file, MOBILE_SRC, 2);
+      const methods = new Set();
+      for (const { text } of texts) {
+        let m2;
+        const callRe = new RegExp(API_CALL_RE.source, "g");
+        while ((m2 = callRe.exec(text)) !== null) methods.add(m2[1]);
+      }
+      const controls = [...methods].sort().map((name) => {
+        const def = apiDefs.get(name);
+        if (!def) return { name, wire: "dangling", store: null, path: null };
+        return {
+          name,
+          wire: def.wire,
+          store: def.wire === "service" ? `services/${def.service}-svc` : def.wire === "next-local" ? "web-bff" : null,
+          path: def.path,
+        };
+      });
+      const isRegistered =
+        registered.has(nm[1]) ||
+        registered.has(nm[1].toLowerCase()) ||
+        registered.has(nm[1].replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase()) ||
+        reachable.has(file);
+      screens.push({ screen: nm[1], file: fromRoot(file), registered: isRegistered, controls });
+    }
+  }
+  return { screens, deepLinks: [...new Set(deepLinks)] };
+}
+
 // ── build ────────────────────────────────────────────────────────────────────
 const findings = [];
 const add = (severity, file, line, message, evidence) =>
@@ -298,18 +656,154 @@ const summary = {
   auditedNextLocalHandlers: routes.reduce((n, r) => n + r.controls.filter((c) => c.auditWired === true).length, 0),
 };
 
-const doc = { schemaVersion: 1, generator: "scripts/generate-journey-inventory.mjs", summary, routes };
+// ── the three non-web app inventories (Finding D) ────────────────────────────
+const platformAdmin = tracePlatformAdmin();
+const helpCenter = traceHelpCenter();
+const mobile = traceMobile(apiDefs);
+
+for (const s of mobile.screens) {
+  if (!s.registered) {
+    add("P1", path.join(root, s.file), 1, `mobile screen ${s.screen} is unreachable — no App.tsx dispatch, nav-registry entry, or import path renders it (dead screen: wire it or delete it)`);
+  }
+  for (const c of s.controls) {
+    if (c.wire === "dangling") {
+      add("P1", path.join(root, s.file), 1, `mobile screen ${s.screen} references api.${c.name}(...) but apps/web/src/lib/api/index.ts exports no such method`);
+    }
+  }
+}
+
+const perAppTotals = {
+  web: { routes: routes.length, apis: findNextFiles(APP_DIR).apis.length, controls: summary.controls },
+  "platform-admin": {
+    routes: platformAdmin.routes.length,
+    apis: platformAdmin.apis.length,
+    controls: platformAdmin.routes.reduce((n, r) => n + r.controls.length, 0),
+  },
+  "help-center": {
+    routes: helpCenter.routes.length,
+    apis: helpCenter.apis.length,
+    controls: helpCenter.routes.reduce((n, r) => n + r.controls.length, 0),
+  },
+  mobile: {
+    screens: mobile.screens.length,
+    registered: mobile.screens.filter((s) => s.registered).length,
+    controls: mobile.screens.reduce((n, s) => n + s.controls.length, 0),
+  },
+};
+const repoTotals = {
+  routes: perAppTotals.web.routes + perAppTotals["platform-admin"].routes + perAppTotals["help-center"].routes,
+  apis: perAppTotals.web.apis + perAppTotals["platform-admin"].apis + perAppTotals["help-center"].apis,
+  screens: perAppTotals.mobile.screens,
+  controls:
+    perAppTotals.web.controls + perAppTotals["platform-admin"].controls + perAppTotals["help-center"].controls + perAppTotals.mobile.controls,
+};
+
+const doc = {
+  schemaVersion: 2,
+  generator: "scripts/generate-journey-inventory.mjs",
+  summary: { ...summary, perApp: perAppTotals, repo: repoTotals },
+  routes,
+  platformAdmin,
+  helpCenter,
+  mobile,
+};
 const rendered = JSON.stringify(doc, null, 2) + "\n";
 
+// ── Phase-1 route/control contract (docs/completion) ─────────────────────────
+const contract = {
+  schemaVersion: 1,
+  generator: "scripts/generate-journey-inventory.mjs",
+  totals: { perApp: perAppTotals, repo: repoTotals },
+  apps: {
+    web: { routes, apis: findNextFiles(APP_DIR).apis.map((a) => ({ route: a.route, methods: a.methods })) },
+    "platform-admin": platformAdmin,
+    "help-center": helpCenter,
+    mobile,
+  },
+};
+const contractRendered = JSON.stringify(contract, null, 2) + "\n";
+
+function renderContractMd() {
+  const lines = [];
+  lines.push("# Route & control contract");
+  lines.push("");
+  lines.push("Generated by `scripts/generate-journey-inventory.mjs` (do not edit by hand;");
+  lines.push("run `pnpm journeys:inventory:write`). The release gate fails when any");
+  lines.push("production route, API handler, screen, or traced control is absent from");
+  lines.push("this contract — drift means an unreviewed surface shipped.");
+  lines.push("");
+  lines.push("## Totals");
+  lines.push("");
+  lines.push("| App | Routes/Screens | API handlers | Traced controls |");
+  lines.push("|---|---|---|---|");
+  lines.push(`| apps/web | ${perAppTotals.web.routes} | ${perAppTotals.web.apis} | ${perAppTotals.web.controls} |`);
+  lines.push(`| apps/platform-admin | ${perAppTotals["platform-admin"].routes} | ${perAppTotals["platform-admin"].apis} | ${perAppTotals["platform-admin"].controls} |`);
+  lines.push(`| apps/help-center | ${perAppTotals["help-center"].routes} | ${perAppTotals["help-center"].apis} | ${perAppTotals["help-center"].controls} |`);
+  lines.push(`| apps/mobile | ${perAppTotals.mobile.screens} (${perAppTotals.mobile.registered} registered) | — | ${perAppTotals.mobile.controls} |`);
+  lines.push(`| **Repo** | **${repoTotals.routes} + ${repoTotals.screens} screens** | **${repoTotals.apis}** | **${repoTotals.controls}** |`);
+  lines.push("");
+  const routeTable = (rows) => {
+    lines.push("| Route | Persona | Controls (wire → store) |");
+    lines.push("|---|---|---|");
+    for (const r of rows) {
+      const ctl = r.controls.length
+        ? r.controls.map((c) => `${c.name} (${c.wire}${c.store ? ` → ${c.store}` : ""})`).join("<br>")
+        : "—";
+      lines.push(`| \`${r.route}\` | ${r.persona} | ${ctl} |`);
+    }
+    lines.push("");
+  };
+  lines.push("## apps/web");
+  lines.push("");
+  routeTable(routes);
+  lines.push("## apps/platform-admin");
+  lines.push("");
+  routeTable(platformAdmin.routes);
+  lines.push("### API handlers");
+  lines.push("");
+  for (const a of platformAdmin.apis) lines.push(`- \`${a.route}\` (${a.methods.join(", ") || "handler"})`);
+  lines.push("");
+  lines.push("## apps/help-center");
+  lines.push("");
+  routeTable(helpCenter.routes);
+  lines.push("### API handlers");
+  lines.push("");
+  for (const a of helpCenter.apis) lines.push(`- \`${a.route}\` (${a.methods.join(", ") || "handler"})`);
+  lines.push("");
+  lines.push("## apps/mobile");
+  lines.push("");
+  lines.push("| Screen | Registered | Controls (wire → store) |");
+  lines.push("|---|---|---|");
+  for (const s of mobile.screens) {
+    const ctl = s.controls.length
+      ? s.controls.map((c) => `${c.name} (${c.wire}${c.store ? ` → ${c.store}` : ""})`).join("<br>")
+      : "—";
+    lines.push(`| ${s.screen} | ${s.registered ? "yes" : "NO"} | ${ctl} |`);
+  }
+  lines.push("");
+  return lines.join("\n") + "\n";
+}
+const contractMdRendered = renderContractMd();
+
+const OUTPUTS = [
+  [DOC_OUT, rendered, "docs/journey-inventory.json"],
+  [CONTRACT_JSON_OUT, contractRendered, "docs/completion/route-control-contract.json"],
+  [CONTRACT_MD_OUT, contractMdRendered, "docs/completion/route-control-contract.md"],
+];
+
 if (WRITE) {
-  fs.mkdirSync(path.dirname(DOC_OUT), { recursive: true });
-  fs.writeFileSync(DOC_OUT, rendered);
+  for (const [out, content] of OUTPUTS) {
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, content);
+  }
 } else {
-  const committed = fs.existsSync(DOC_OUT) ? readText(DOC_OUT) : null;
-  if (committed === null) {
-    add("P1", DOC_OUT, 1, "docs/journey-inventory.json is missing — run `pnpm journeys:inventory:write` and commit it");
-  } else if (committed !== rendered) {
-    add("P1", DOC_OUT, 1, "docs/journey-inventory.json is stale — routes/controls changed; run `pnpm journeys:inventory:write` and commit the diff");
+  for (const [out, content, label] of OUTPUTS) {
+    const committed = fs.existsSync(out) ? readText(out) : null;
+    if (committed === null) {
+      add("P1", out, 1, `${label} is missing — run \`pnpm journeys:inventory:write\` and commit it`);
+    } else if (committed !== content) {
+      add("P1", out, 1, `${label} is stale — routes/controls changed; run \`pnpm journeys:inventory:write\` and commit the diff`);
+    }
   }
 }
 
