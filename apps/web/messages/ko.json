@@ -12810,6 +12810,8 @@
         "gettingReady": "준비 중…",
         "errorTitle": "탐색을 시작할 수 없었어요",
         "errorSub": "다시 시도하거나, 계속 진행하고 {name}이(가) 나중에 할 수 있어요.",
+        "unsupportedTitle": "탐색이 {name}의 학년에는 아직 준비되지 않았어요",
+        "unsupportedSub": "이 학년을 위한 활동은 아직 최종 교육과정 검토 중이라서 이 단계를 지금은 시작할 수 없어요. 문제가 생긴 것이 아니며 다시 시도할 필요도 없어요. 계속 진행하세요. 활동이 승인되면 자동으로 열립니다.",
         "finalizeErrorTitle": "학습 프로필을 만들지 못했습니다",
         "finalizeErrorSub": "{name}님의 답변은 저장되었습니다. 마지막 단계만 완료되지 않았어요.",
         "tryAgain": "다시 시도",
@@ -16397,6 +16399,9 @@
       "startErrorTitle": "기초 평가를 시작하지 못했어요",
       "startErrorBody": "잠시 후 다시 시도해 주세요.",
       "startErrorHome": "홈으로",
+      "unsupportedTitle": "준비 운동이 {name}의 학년에는 아직 준비되지 않았어요",
+      "unsupportedBody": "이 학년을 위한 탐색 활동은 아직 최종 교육과정 검토 중이라서 배치 준비 운동을 지금은 시작할 수 없어요. 잘못하신 것은 없으며 다시 시도할 필요도 없어요 — 활동이 승인되는 즉시 이 단계는 자동으로 열립니다. 이미 공유해 주신 내용은 모두 저장되어 {name}의 학습 프로필을 계속 만들어 갑니다.",
+      "unsupportedHome": "홈으로",
       "doneTitle": "모두 끝났어요!",
       "doneBody": "{name}에게 딱 맞는 출발점을 찾기 위해 {count}개의 활동을 조정했어요.",
       "doneCta": "계획 보기",
@@ -16450,6 +16455,8 @@
         "finalizeErrorHome": "내 튜터에게 돌아가기 — 나중에 다시 해 볼게요",
         "startErrorHome": "내 튜터에게 돌아가기",
         "pauseExit": "내 튜터에게 돌아가기",
+        "unsupportedBody": "이 준비 운동은 아직 너를 위해 준비 중이야 — 어른들이 지금 만들고 있어. 네 잘못이 아니고, 네가 할 일도 없어. 오늘은 여기까지 하면 돼!",
+        "unsupportedHome": "내 튜터에게 돌아가기",
         "ungradedNote": "네 수준을 찾는 중이에요 — 답에 맞고 틀림을 매기지 않아요"
       }
     },

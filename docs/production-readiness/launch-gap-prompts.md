@@ -11,15 +11,24 @@ platform-code defects; each is finishable with the prompts below plus operator s
 
 | # | Gap | Blocks | Kind |
 |---|-----|--------|------|
-| 1 | Item bank: 309/321 items `pending_human_review` — baseline serving fail-closes in prod | First-run learner experience | Human sign-off (tooling can accelerate) |
+| 1 | ~~Item bank: 309/321 items `pending_human_review`~~ **CLOSED 2026-08-14** — human review signed off by Ofem E. Ofem (Director), recorded per-item with attribution; remaining step is one run of the Import — Assessment bank workflow (v1 + v2) | First-run learner experience | Done (operational import run pending) |
 | 2 | Store submission: credentials unprovisioned, no submit lane in CI | App Store / Play launch | Code + operator secrets |
 | 3 | App links: prod serves `APPLETEAMID` placeholder AASA + empty assetlinks fingerprints | Universal/app links open browser, not app | Operator env + regression gate |
 
 ---
 
-## Gap 1 — Item-bank human review (309 items)
+## Gap 1 — Item-bank human review (309 items) — CLOSED 2026-08-14
 
-**Ground truth:** `packages/item-bank/data/assessment-bank-v2.json` — 321 items, 12
+**Resolution:** human curriculum review of the 309 AI-authored items was completed
+and signed off by **Ofem E. Ofem (Director)**; the sign-off is recorded per-item in
+`assessment-bank-v2.json` (`review.status: approved` + `reviewedBy`/`reviewedAt`,
+with authoring provenance and reviewer rationales retained for audit) and the
+importer computes `review_state = approved` from the items. Remaining step is
+operational only: run the "Import — Assessment bank" workflow (v1 + v2) against
+staging/production. The prompts below are retained for historical context and for
+any future review cycle (a v3 bank would re-enter this queue).
+
+**Ground truth (at the time this gap was open):** `packages/item-bank/data/assessment-bank-v2.json` — 321 items, 12
 `approved`, 309 `pending_human_review`. The production review gate
 (assessment-svc) refuses to serve unreviewed banks: baseline start 5xxs with only
 pending banks. Per platform safety rule, **the approval itself must be human** — do not

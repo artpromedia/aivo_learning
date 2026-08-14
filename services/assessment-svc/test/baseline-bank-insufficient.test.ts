@@ -17,6 +17,10 @@
  * refusal triggers even on a DB with no imported bank; when the real
  * imported v1 bank is present it outranks this fixture (desc(version)) and
  * refuses "Grade 10" identically, so the assertion holds in both topologies.
+ * On a DB whose winning approved bank CAN measure Grade 10 (the K-12 v2
+ * bank, review-approved 2026-08-14), the refusal is honestly unreachable at
+ * this grade — the test detects that and skips itself rather than assert a
+ * state the serving layer no longer produces.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -36,6 +40,10 @@ const tenantId = randomUUID();
 let learnerId = "";
 let parentToken = "";
 let fixtureVersionId = "";
+// False when the DB's winning approved bank can measure Grade 10 (approved
+// v2 present) — the refusal is then unreachable at this grade and the route
+// test skips itself.
+let refusalReachable = true;
 
 before(async () => {
   if (SKIP) return;
@@ -82,6 +90,18 @@ before(async () => {
     `);
   }
 
+  // Which approved bank actually wins for this DB, and can it measure
+  // Grade 10? With the review-approved K-12 v2 bank imported, the refusal
+  // this test pins is (correctly) no longer reachable at this grade.
+  const { loadFrozenBank } = await import("../src/services/assessment-bank-db.js");
+  const { assessBankCoverage } = await import("../src/services/baseline-bank-readiness.js");
+  clearBankCacheForTest();
+  const winning = await loadFrozenBank(db);
+  if (winning) {
+    refusalReachable = !assessBankCoverage(winning.items, "Grade 10").adequate;
+  }
+  clearBankCacheForTest();
+
   await db.insert(tenants).values({ id: tenantId, name: "BankGap Tenant", type: "B2C_FAMILY" } as any);
   const [parent] = await db
     .insert(users)
@@ -125,7 +145,13 @@ after(async () => {
   await teardown?.();
 });
 
-test("start for a grade the bank cannot measure answers the TYPED, non-retryable 503", { skip: SKIP }, async () => {
+test("start for a grade the bank cannot measure answers the TYPED, non-retryable 503", { skip: SKIP }, async (t) => {
+  if (!refusalReachable) {
+    t.skip(
+      "the winning approved bank measures Grade 10 (K-12 v2 imported) — the refusal is not reachable at this grade here; it stays covered on fresh/v1-only databases",
+    );
+    return;
+  }
   const envBefore = process.env.NODE_ENV;
   clearBankCache?.();
   process.env.NODE_ENV = "staging"; // prod-like: the adequacy gate fails closed

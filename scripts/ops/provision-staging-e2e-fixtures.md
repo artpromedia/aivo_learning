@@ -79,9 +79,12 @@ Notes:
 - Accounts are usable immediately (login does not gate on the verification
   email). Re-running is safe: an existing email 409s and the script verifies
   the password instead.
-- The learner is created at **Grade 4** deliberately: the approved v1 bank
-  covers grades 1–5 under the ±3-grade adequacy gate, so any other band gets
-  `503 bank_insufficient` at baseline start.
+- The learner is created at **Grade 4** deliberately: it is measurable by
+  BOTH banks, so the fixture works before and after the v2 rollout. (History:
+  under v1-only serving, the ±3-grade adequacy gate limited baselines to
+  grades 1–5 and every other band got `503 bank_insufficient` at start. The
+  K-12 v2 bank — review-approved 2026-08-14 — lifts that once the Provision
+  workflow's import step, now v1 + v2, has run against the environment.)
 - The fixture parent must have **MFA disabled** (fresh parent accounts do);
   an MFA challenge keeps the journey on `/signin` until timeout.
 

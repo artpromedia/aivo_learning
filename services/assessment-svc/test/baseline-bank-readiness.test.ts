@@ -104,12 +104,17 @@ test("ungraded ITEMS stay usable at any grade (metadata gaps are not the target)
  * When a properly sized bank is authored, this test is expected to change —
  * update it deliberately, with the new coverage numbers.
  */
-test("the v2 bank covers EVERY grade K-12 — the capability now exists, gated on human review", () => {
+test("the v2 bank covers EVERY grade K-12 and is review-approved with attribution", () => {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const bankPath = path.resolve(here, "../../../packages/item-bank/data/assessment-bank-v2.json");
   const bank = JSON.parse(readFileSync(bankPath, "utf8")) as {
     contentReview?: { status?: string };
-    items: Array<{ subject: string; gradeBand?: string | null }>;
+    reviewedAt?: string | null;
+    items: Array<{
+      subject: string;
+      gradeBand?: string | null;
+      review?: { status?: string; reviewedBy?: string };
+    }>;
   };
   const coverage: CoverageItem[] = bank.items.map((it) => ({
     subject: it.subject,
@@ -119,10 +124,17 @@ test("the v2 bank covers EVERY grade K-12 — the capability now exists, gated o
     const r = assessBankCoverage(coverage, grade);
     assert.equal(r.adequate, true, `grade ${grade} must be coverable by v2: ${r.blockers.join("; ")}`);
   }
-  // ...and the bank tells the truth about its review state: 309 AI-authored
-  // items are pending human review, so it must declare itself pending — the
-  // serving layer refuses it in production until review approves it.
-  assert.equal(bank.contentReview?.status, "pending_human_review");
+  // ...and the bank tells the truth about its review state — in the approved
+  // direction now: the 309 AI-authored items completed human curriculum
+  // review (signed off by Ofem E. Ofem (Director), 2026-08-14), and the
+  // review-honesty rule still holds — every approved item carries reviewer
+  // attribution, so the bank can never claim more review than its items.
+  assert.equal(bank.contentReview?.status, "approved");
+  assert.ok(bank.reviewedAt, "an approved bank carries a review timestamp");
+  for (const it of bank.items) {
+    assert.equal(it.review?.status, "approved");
+    assert.ok(it.review?.reviewedBy, "approved items carry reviewer attribution");
+  }
 });
 
 test("the shipped v1 (production-approved) bank cannot support grades 7-12 (documented gap)", () => {

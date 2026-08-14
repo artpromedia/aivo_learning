@@ -12810,6 +12810,8 @@
         "gettingReady": "Préparation en cours…",
         "errorTitle": "Nous n'avons pas pu démarrer la découverte",
         "errorSub": "Vous pouvez réessayer, ou continuer et {name} pourra le faire plus tard.",
+        "unsupportedTitle": "La découverte n'est pas encore prête pour le niveau de {name}",
+        "unsupportedSub": "Nos activités pour ce niveau sont encore en révision pédagogique finale, cette étape ne peut donc pas encore démarrer ; rien n'a mal tourné et inutile de réessayer. Continuez : elle se débloquera d'elle-même une fois les activités approuvées.",
         "finalizeErrorTitle": "Nous n’avons pas pu créer le profil d’apprentissage",
         "finalizeErrorSub": "Les réponses de {name} sont enregistrées — seule la dernière étape a échoué.",
         "tryAgain": "Réessayer",
@@ -16397,6 +16399,9 @@
       "startErrorTitle": "Nous n'avons pas pu démarrer le bilan initial",
       "startErrorBody": "Veuillez réessayer dans un instant.",
       "startErrorHome": "Retour à l'accueil",
+      "unsupportedTitle": "L'échauffement n'est pas encore prêt pour le niveau de {name}",
+      "unsupportedBody": "Nos activités de découverte pour ce niveau sont encore en révision pédagogique finale, l'échauffement de positionnement ne peut donc pas encore démarrer. Vous n'avez rien fait de mal et inutile de réessayer : cette étape se débloquera d'elle-même dès que ces activités seront approuvées. Tout ce que vous avez déjà partagé est enregistré et continue de façonner le profil d'apprentissage de {name}.",
+      "unsupportedHome": "Retour à l'accueil",
       "doneTitle": "C'est terminé !",
       "doneBody": "Nous avons adapté {count} activités pour trouver le bon point de départ pour {name}.",
       "doneCta": "Voir le plan",
@@ -16450,6 +16455,8 @@
         "finalizeErrorHome": "Retour à mes tuteurs — on réessaiera plus tard",
         "startErrorHome": "Retour à mes tuteurs",
         "pauseExit": "Retour à mes tuteurs",
+        "unsupportedBody": "Cet échauffement n'est pas encore prêt pour toi — les adultes sont en train de le préparer. Ce n'est pas de ta faute, et tu n'as rien à faire. Pour l'instant, tu as terminé ici !",
+        "unsupportedHome": "Retour à mes tuteurs",
         "ungradedNote": "on cherche ton niveau — les réponses ne sont pas comptées justes ou fausses"
       }
     },

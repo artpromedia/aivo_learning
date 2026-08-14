@@ -99,6 +99,21 @@ async function insertItems(db: Database, bankVersionId: string, bank: Assessment
   }
 }
 
+/**
+ * Review gate (AIVO-P0-06 follow-through): the version's review_state is
+ * COMPUTED from the items — a bank cannot claim more review than its items
+ * carry. An item WITHOUT a per-item review block inherits the bank-level
+ * claim (v1-style banks put reviewedBy/reviewedAt at the top only); an item
+ * WITH one speaks for itself.
+ */
+function computeReviewState(bank: AssessmentBank): "approved" | "pending_review" {
+  const bankLevelApproved =
+    bank.contentReview?.status !== "pending_human_review" && Boolean(bank.reviewedAt);
+  const itemApproved = (i: BankItem) =>
+    i.review ? i.review.status === "approved" : bankLevelApproved;
+  return bank.items.every(itemApproved) ? "approved" : "pending_review";
+}
+
 async function freeze(db: Database, bankVersionId: string, hash: string) {
   await db
     .update(assessmentBankVersions)
@@ -132,6 +147,30 @@ async function main() {
         `${bank.bankId}@${bank.version} is frozen with a different content hash; publish a new version`,
       );
     }
+    // CONTENT is immutable once frozen — review_state is WORKFLOW state, not
+    // content (the hash deliberately excludes review fields). A re-import of
+    // the identical items with a changed review claim recomputes and syncs
+    // the stored state, in either direction: this is exactly how a completed
+    // human review flips an already-frozen pending version to approved
+    // (docs/production-readiness/release-decision.md "To clear"), and how a
+    // revocation honestly takes a version back out of serving. The claim
+    // still can never exceed the items — it is recomputed from them.
+    const reviewState = computeReviewState(bank);
+    if (existing.reviewState !== reviewState) {
+      await db
+        .update(assessmentBankVersions)
+        .set({
+          reviewState,
+          reviewedBy: bank.reviewedBy,
+          reviewedAt: bank.reviewedAt ? new Date(bank.reviewedAt) : new Date(),
+        })
+        .where(eq(assessmentBankVersions.id, existing.id));
+      console.log(
+        `${bank.bankId}@${bank.version} frozen and identical; review_state ` +
+          `${existing.reviewState} -> ${reviewState} (recomputed from per-item review).`,
+      );
+      return;
+    }
     console.log(`${bank.bankId}@${bank.version} already frozen and identical - no-op.`);
     return;
   }
@@ -144,19 +183,11 @@ async function main() {
     return;
   }
 
-  // Review gate (AIVO-P0-06 follow-through): the version's review_state is
-  // COMPUTED from the items — a bank cannot claim more review than its items
-  // carry. An item WITHOUT a per-item review block inherits the bank-level
-  // claim (v1-style banks put reviewedBy/reviewedAt at the top only); an item
-  // WITH one speaks for itself. Freezing still happens (immutability pins the
-  // exact contents for the review queue); production SERVING additionally
-  // requires approved (services/assessment-svc assessment-bank-db.ts).
-  const bankLevelApproved =
-    bank.contentReview?.status !== "pending_human_review" && Boolean(bank.reviewedAt);
-  const itemApproved = (i: BankItem) =>
-    i.review ? i.review.status === "approved" : bankLevelApproved;
-  const allApproved = bank.items.every(itemApproved);
-  const reviewState = allApproved ? "approved" : "pending_review";
+  // Review gate: see computeReviewState. Freezing still happens (immutability
+  // pins the exact contents for the review queue); production SERVING
+  // additionally requires approved (services/assessment-svc
+  // assessment-bank-db.ts).
+  const reviewState = computeReviewState(bank);
   const [version] = await db
     .insert(assessmentBankVersions)
     .values({

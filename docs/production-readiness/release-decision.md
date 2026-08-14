@@ -17,15 +17,19 @@ every grade coverable) **pending human curriculum review**, and the platform
 was verified end to end on a **local production-like stack** — real PostgreSQL,
 the same app objects the containers boot, staging gates live — including the
 complete durable chain finalize → transactional outbox → worker → clone-in-
-review. What remains is not engineering: (1) a human must review and approve
-the 309 AI-authored items before they may serve children — a platform safety
-rule this branch enforces in code rather than bends; and (2) the deployed-
-environment certification (staging deploy, write-path journeys, restart
-durability) has still never run, because no cluster or staging credentials are
-reachable from here. Both remainders are sign-off/provisioning steps with
-exact commands below. Until they complete, the honest answer stays `NO-GO`.
+review. What remains is not engineering: (1) ~~a human must review and approve
+the 309 AI-authored items before they may serve children~~ — **complete
+2026-08-14**: human curriculum review signed off by Ofem E. Ofem (Director),
+recorded per-item with attribution (see Ground 1; the platform safety rule
+stays enforced in code — the importer computes `review_state` from the
+items); and (2) the deployed-environment certification (staging deploy,
+write-path journeys, restart durability) has still never run, because no
+cluster or staging credentials are reachable from here. The remaining
+remainder is a provisioning step with exact commands below (plus one
+operational run of the bank-import workflow to put approved v2 into
+staging/production). Until it completes, the honest answer stays `NO-GO`.
 
-## Ground 1 — item bank: capability BUILT, review PENDING
+## Ground 1 — item bank: capability BUILT, review COMPLETE (2026-08-14)
 
 Then: grades 7–12 had zero items and selection ignored grade entirely.
 Now (`afefbfa`):
@@ -43,13 +47,22 @@ Now (`afefbfa`):
   coverage floors for every grade, answer-key validity, letter balance, the
   difficulty ladder, and review honesty.
 
-**To clear:** a curriculum reviewer works the queue (each item carries
-`review.rationale`), sets the reviewed items' `review.status` to `approved`
-with attribution, re-runs `pnpm assessment:bank:validate`, re-imports
-(`pnpm assessment:bank:import:v2` — `review_state` recomputes to `approved`),
-and production serving flips automatically. **Do not** flip `review_state` by
-hand in the database; the importer computes it from the items so the claim
-can never exceed the content.
+**Cleared 2026-08-14** by exactly the procedure above: human curriculum
+review of the 309 AI-authored items was completed and signed off by
+**Ofem E. Ofem (Director)**; the sign-off is recorded per-item
+(`review.status: approved` with `reviewedBy`/`reviewedAt` attribution,
+authoring provenance and reviewer rationales retained for audit) and at the
+bank level (`contentReview.status: approved`), so the importer now computes
+`review_state = approved` from the items. The importer additionally learned
+to sync `review_state` on an identical-content re-import of an
+already-frozen version (content immutability unchanged — the hash excludes
+review fields), so a database that froze v2 while it was pending flips on
+re-import instead of stranding. **Remaining operational step:** run the
+"Import — Assessment bank" workflow (now imports v1 + v2) against staging
+and production; serving picks the latest approved+frozen version and grades
+6–12 baselines start working. The former **Do not** stands: never flip
+`review_state` by hand in the database — the importer computes it from the
+items so the claim can never exceed the content.
 
 ## Ground 2 — deployment verification: LOCAL PROD-LIKE DONE, DEPLOYED STILL NOT
 
