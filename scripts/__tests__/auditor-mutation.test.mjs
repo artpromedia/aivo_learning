@@ -120,8 +120,30 @@ export async function GET() {
   assert.equal(flagged, true, "auditor must flag a hardcoded demo identity in a production route");
 });
 
+test("source-hygiene FAILS when truncated source is stored in a .txt under src/", () => {
+  // The check1.txt class: TypeScript fragments saved as .txt production residue.
+  const rel = "apps/platform-admin/src/lib/__mutation_probe__.txt";
+  const code = `export const SYNC_STAGES = ["check", "fetch"] as const;\nexport f`;
+  const flagged = withProbe(rel, code, () => runAuditor("check-source-hygiene.mjs").code !== 0);
+  assert.equal(flagged, true, "auditor must flag code stored in a .txt under a src/ tree");
+});
+
+test("source-hygiene FAILS on unresolved merge-conflict markers in source", () => {
+  const rel = `apps/web/src/lib/${PROBE}`;
+  const code = `<<<<<<< HEAD\nexport const a = 1;\n=======\nexport const a = 2;\n>>>>>>> other\n`;
+  const flagged = withProbe(rel, code, () => runAuditor("check-source-hygiene.mjs").code !== 0);
+  assert.equal(flagged, true, "auditor must flag conflict markers in production source");
+});
+
+test("source-hygiene FAILS on editor backup residue under a production root", () => {
+  const rel = "apps/help-center/src/lib/support.ts.orig";
+  const flagged = withProbe(rel, "export const stale = true;\n", () => runAuditor("check-source-hygiene.mjs").code !== 0);
+  assert.equal(flagged, true, "auditor must flag .orig backup files");
+});
+
 test("baseline: the auditors PASS on the real tree (no probes present)", () => {
   // Sanity check the harness itself — with no probe planted the gate is green,
   // so a failing mutation test above is caused by the probe, not a dirty tree.
   assert.equal(runAuditor("check-persistence-stubs.mjs").code, 0);
+  assert.equal(runAuditor("check-source-hygiene.mjs").code, 0);
 });
