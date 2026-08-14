@@ -25,6 +25,7 @@ import {
   type ReservedEmailRow,
 } from "./email-outbox.js";
 import { _sendEmailDirect, _sendTemplateEmailDirect, isConfigured } from "./postmark.js";
+import { renderKnownTemplate } from "./templates.js";
 
 const logger = createLogger("comms-svc:email-worker");
 const JOB_NAME = "comms.email-outbox-drain";
@@ -113,17 +114,51 @@ function isPermanentError(err: unknown): boolean {
   return false;
 }
 
-async function deliverOne(row: ReservedEmailRow): Promise<{ messageId: string }> {
+/** Injectable senders so tests can exercise the delivery routing without a
+ *  loader-level ESM mock (the same reason the worker accepts `drainOnce`). */
+export interface DeliverSenders {
+  sendRaw?: typeof _sendEmailDirect;
+  sendTemplate?: typeof _sendTemplateEmailDirect;
+}
+
+export async function deliverOne(
+  row: ReservedEmailRow,
+  senders: DeliverSenders = {},
+): Promise<{ messageId: string }> {
+  const sendRaw = senders.sendRaw ?? _sendEmailDirect;
+  const sendTemplate = senders.sendTemplate ?? _sendTemplateEmailDirect;
   if (row.send_kind === "template") {
-    const r = await _sendTemplateEmailDirect({
+    // Local-first: the platform's transactional templates live in this repo
+    // (renderKnownTemplate), not as Postmark server templates. Template rows
+    // queued by alias — e.g. identity-svc's durable verify_email fallback —
+    // used to go to Postmark's template API, which dead-letters with
+    // 501 Template Not Found on accounts that never defined the alias, so a
+    // signup whose live dispatch failed silently never got its verification
+    // email. Only aliases this repo can't render fall through to Postmark.
+    const alias = row.template_alias ?? "";
+    const model = (row.template_model ?? {}) as Record<string, unknown>;
+    const rendered = renderKnownTemplate(alias, model);
+    if (rendered) {
+      const r = await sendRaw({
+        to: row.to_email,
+        subject: rendered.subject,
+        htmlBody: rendered.html,
+        textBody: rendered.text,
+        tag: row.tag ?? undefined,
+        replyTo: row.reply_to ?? undefined,
+        metadata: (row.metadata ?? undefined) as Record<string, string> | undefined,
+      });
+      return { messageId: r.messageId };
+    }
+    const r = await sendTemplate({
       to: row.to_email,
-      templateAlias: row.template_alias ?? "",
-      templateModel: (row.template_model ?? {}) as Record<string, unknown>,
+      templateAlias: alias,
+      templateModel: model,
       tag: row.tag ?? undefined,
     });
     return { messageId: r.messageId };
   }
-  const r = await _sendEmailDirect({
+  const r = await sendRaw({
     to: row.to_email,
     subject: row.subject ?? "",
     htmlBody: row.html_body ?? undefined,

@@ -11,10 +11,17 @@ export interface TemplateData {
   [key: string]: unknown;
 }
 
-export function renderTemplate(
+/**
+ * Render a template THIS repo defines, or null for aliases it doesn't know.
+ * The outbox drain worker uses the null signal to decide between local
+ * rendering and Postmark's server-side template API — never assume an alias
+ * queued by another service (e.g. identity-svc's verify_email fallback rows)
+ * exists as a Postmark server template.
+ */
+export function renderKnownTemplate(
   templateId: string,
   data: TemplateData,
-): { subject: string; html: string; text: string } {
+): { subject: string; html: string; text: string } | null {
   switch (templateId) {
     case "welcome":
       return renderWelcome(data);
@@ -123,8 +130,15 @@ export function renderTemplate(
     case "newsletter_confirmation":
       return renderNewsletterConfirmation(data);
     default:
-      return renderGeneric(data);
+      return null;
   }
+}
+
+export function renderTemplate(
+  templateId: string,
+  data: TemplateData,
+): { subject: string; html: string; text: string } {
+  return renderKnownTemplate(templateId, data) ?? renderGeneric(data);
 }
 
 // Archetype 01 (Welcome & verify) — branded hero + onboarding steps. Subject/text unchanged.

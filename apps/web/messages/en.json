@@ -312,6 +312,7 @@
       "checkInboxBodyWith": "We sent a verification link to {email}. Click it to finish setting up your account.",
       "resend": "Resend the email",
       "resent": "Email sent — check your inbox",
+      "resendFailed": "We couldn’t send the email. Please try again in a moment.",
       "verifyingTitle": "Verifying…",
       "verifyingBody": "Hang on — we're confirming your email.",
       "successTitle": "You're verified!",

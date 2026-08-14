@@ -246,6 +246,7 @@
       "checkInboxBodyWith": "{email}(으)로 인증 링크를 보냈습니다. 링크를 클릭하여 계정 설정을 완료하세요.",
       "resend": "이메일 다시 보내기",
       "resent": "이메일을 보냈습니다 — 받은 편지함을 확인하세요",
+      "resendFailed": "이메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
       "verifyingTitle": "인증하는 중…",
       "verifyingBody": "잠시만 기다려 주세요 — 이메일을 확인하고 있습니다.",
       "successTitle": "인증되었습니다!",

@@ -246,6 +246,7 @@
       "checkInboxBodyWith": "Enviamos um link de verificação para {email}. Clique nele para concluir a configuração da sua conta.",
       "resend": "Reenviar o e-mail",
       "resent": "E-mail enviado — verifique sua caixa de entrada",
+      "resendFailed": "Não foi possível enviar o e-mail. Tente novamente em instantes.",
       "verifyingTitle": "Verificando…",
       "verifyingBody": "Aguarde — estamos confirmando seu e-mail.",
       "successTitle": "Você foi verificado!",
