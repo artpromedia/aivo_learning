@@ -1,0 +1,154 @@
+name: Diagnose — Email Rail
+
+# On-demand, read-mostly diagnostics for "signup succeeded but no email
+# arrived". Localizes the failing hop of
+#   identity-svc → comms-svc → email_outbox → drain worker → Postmark → inbox
+# from inside the cluster, and prints the provider's own verdict per row —
+# no kubectl or Postmark-dashboard access needed. Companion runbook:
+# docs/runbooks/verification-email-not-received.md
+#
+# The only mutation it can make is the OPTIONAL live test send (test_email
+# input): that triggers identity's real resend endpoint for an existing,
+# unverified account — exactly what the "Resend the email" button does.
+#
+# Recipient addresses are masked in all output; no secret material is printed.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Cluster to diagnose"
+        type: choice
+        options: [production, staging]
+        default: production
+      test_email:
+        description: "Optional: address of an EXISTING unverified account — triggers a real resend and reports the provider verdict for it"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnose-email-rail-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NAMESPACE: ${{ inputs.environment == 'production' && 'aivo-prod' || 'aivo-staging' }}
+      # test_email is user input — only ever consumed via this env var (never
+      # interpolated into run bodies) and regex-validated before first use.
+      TEST_EMAIL: ${{ inputs.test_email }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Write kubeconfig
+        env:
+          KUBE_CONFIG: ${{ inputs.environment == 'production' && secrets.PRODUCTION_KUBE_CONFIG || secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KUBE_CONFIG:-}" ]; then
+            echo "::error title=No kubeconfig::the ${NAMESPACE} kubeconfig secret is empty — cannot run in-cluster diagnostics."
+            exit 1
+          fi
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+
+      - name: Validate test_email input
+        run: |
+          set -euo pipefail
+          if [ -n "${TEST_EMAIL}" ] && ! printf '%s' "${TEST_EMAIL}" | grep -Eq '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'; then
+            echo "::error title=Bad test_email::'${TEST_EMAIL}' is not a plausible email address."
+            exit 1
+          fi
+
+      - name: 1 — comms deep health (/api/comms/health)
+        run: |
+          set -uo pipefail
+          echo "## Email-rail diagnosis (${NAMESPACE})" >> "$GITHUB_STEP_SUMMARY"
+          OUT="$(kubectl -n "${NAMESPACE}" exec deploy/comms-svc -- node -e '
+            fetch("http://localhost:" + (process.env.PORT || "3000") + "/api/comms/health")
+              .then(async (r) => { console.log("HTTP " + r.status); console.log(await r.text()); })
+              .catch((e) => { console.log("fetch failed: " + e.message); process.exitCode = 1; })
+          ' 2>&1)" || true
+          echo "${OUT}"
+          {
+            echo '### 1. comms deep health'
+            echo '```json'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 2 — outbox state in the COMMS database
+        run: |
+          set -uo pipefail
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/comms-svc -- sh -c 'cd /app && node --input-type=module - "$1"' sh "${TEST_EMAIL}" \
+                 < scripts/ci/diagnose-email-rail/outbox-report.mjs 2>&1)" || true
+          echo "${OUT}"
+          {
+            echo '### 2. outbox — comms database'
+            echo '```'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 3 — outbox state in the IDENTITY database (split-DB detection)
+        run: |
+          set -uo pipefail
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/identity-svc -- sh -c 'cd /app && node --input-type=module - "$1"' sh "${TEST_EMAIL}" \
+                 < scripts/ci/diagnose-email-rail/outbox-report.mjs 2>&1)" || true
+          echo "${OUT}"
+          {
+            echo '### 3. outbox — identity database'
+            echo 'If this differs from the comms view, the two services use different databases and identity-side durable rows are never drained.'
+            echo '```'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 4 — identity→comms dispatch probe (auth + reachability, sends nothing)
+        run: |
+          set -uo pipefail
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/identity-svc -- node --input-type=module - \
+                 < scripts/ci/diagnose-email-rail/dispatch-probe.mjs 2>&1)" || true
+          echo "${OUT}"
+          {
+            echo '### 4. identity → comms dispatch probe'
+            echo '```'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 5 — live end-to-end test send (only when test_email is set)
+        if: ${{ inputs.test_email != '' }}
+        run: |
+          set -uo pipefail
+          echo "Triggering a real resend for the given address via identity-svc…"
+          kubectl -n "${NAMESPACE}" exec -i deploy/identity-svc -- sh -c 'node --input-type=module - "$1"' sh "${TEST_EMAIL}" \
+            < scripts/ci/diagnose-email-rail/live-send.mjs 2>&1 || true
+          echo "Waiting 75s for the drain worker (15s tick + provider round-trip + retry margin)…"
+          sleep 75
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/comms-svc -- sh -c 'cd /app && node --input-type=module - "$1"' sh "${TEST_EMAIL}" \
+                 < scripts/ci/diagnose-email-rail/outbox-report.mjs 2>&1)" || true
+          echo "${OUT}"
+          {
+            echo '### 5. live test send — provider verdict (comms outbox, filtered)'
+            echo 'The newest row for the address IS the verdict: `status=sent` + `provider_message_id=YES` means Postmark accepted it (then check the inbox/junk); `dead_letter`/`failed` quotes the provider rejection in last_error; no new row means the send never reached the outbox (see probe in step 4).'
+            echo '```'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: How to read this
+        run: |
+          {
+            echo '### Interpretation'
+            echo '- **Step 1 unhealthy** → the failing sub-check names itself (db / emailOutbox / postmark, with the provider message inline).'
+            echo '- **Step 4 verdict not HEALTHY** → signups never reach comms: fix the internal key mismatch or COMMS_SVC_URL/NetworkPolicy it names.'
+            echo '- **Step 3 shows pending rows or a missing table while step 2 is clean** → identity and comms use different databases; identity-side durable rows are stranded (tracked as issue #43 follow-up).'
+            echo '- **Step 2/5 rows `sent` with `provider_message_id=YES`** → the platform delivered to Postmark; the remaining gap is inbox placement (junk/quarantine) or a Postmark suppression on the address.'
+            echo '- **Step 2/5 rows `dead_letter`/`failed`** → `last_error` quotes Postmark’s exact rejection (account approval, sender signature, inactive recipient, …).'
+          } >> "$GITHUB_STEP_SUMMARY"
