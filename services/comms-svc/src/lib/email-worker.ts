@@ -1,21 +1,30 @@
 /**
- * Email-outbox drain worker. Runs inside comms-svc on a short interval and
- * races for a Postgres advisory lock so only one replica drains at a time.
+ * Email-outbox drain worker. Runs inside every comms-svc replica on a short
+ * interval.
+ *
+ * Concurrency is coordinated by the outbox reservation itself:
+ * `reservePendingBatch()` selects due rows with `FOR UPDATE SKIP LOCKED` and
+ * flips them to `sending` in the same statement. Multiple replicas can therefore
+ * drain safely and concurrently without a process-wide or session-level leader
+ * lock.
+ *
+ * The previous implementation wrapped the drain in `pg_try_advisory_lock` /
+ * `pg_advisory_unlock` calls issued through a pooled postgres-js client. PostgreSQL
+ * advisory locks are session-scoped, while two pool queries are not guaranteed to
+ * use the same session; the unlock could run on another connection and leave the
+ * original lock stranded. Once stranded, every replica could keep reporting
+ * `notLeader` and transactional mail would remain queued indefinitely.
  *
  * Each tick:
- *   1. Try to acquire the advisory lock. Bail if another replica holds it.
- *   2. Recover any rows stuck in 'sending' (worker crashed mid-send).
- *   3. Reserve a batch of due rows (FOR UPDATE SKIP LOCKED, flips them to
- *      'sending' in the same statement).
- *   4. For each row, call the underlying Postmark API directly. On success
- *      stamp provider_message_id; on failure schedule the next retry with
- *      exponential backoff or move to dead_letter if attempts are exhausted.
+ *   1. Recover rows stuck in `sending` after a crashed worker.
+ *   2. Atomically reserve a batch of due rows with SKIP LOCKED.
+ *   3. Call the underlying Postmark API for each row.
+ *   4. Stamp the provider message id, or schedule retry/dead-letter on failure.
  *
  * Postmark 4xx codes that indicate the message itself is the problem
  * (bad address, blocked recipient, etc.) are treated as permanent — no
  * point retrying a malformed envelope.
  */
-import { sql } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
 import {
   reservePendingBatch,
@@ -28,7 +37,6 @@ import { _sendEmailDirect, _sendTemplateEmailDirect, isConfigured } from "./post
 import { renderKnownTemplate } from "./templates.js";
 
 const logger = createLogger("comms-svc:email-worker");
-const JOB_NAME = "comms.email-outbox-drain";
 
 export interface EmailWorkerOptions {
   batchSize?: number;
@@ -44,48 +52,11 @@ export interface DrainOutcome {
   failed: number;
   deadLettered: number;
   recovered: number;
-  notLeader?: boolean;
   notConfigured?: boolean;
 }
 
 interface DbLike {
-  execute: (q: ReturnType<typeof sql>) => Promise<unknown>;
-}
-
-function unwrapRows<R>(result: unknown): R[] {
-  if (Array.isArray(result)) return result as R[];
-  if (result && typeof result === "object" && "rows" in (result as Record<string, unknown>)) {
-    return ((result as { rows?: R[] }).rows ?? []) as R[];
-  }
-  return [];
-}
-
-/** FNV-1a 64-bit hash of the job name, converted to a signed bigint that
- *  pg_advisory_lock accepts. Matches @aivo/scheduling's internal hash so
- *  the two leadership domains don't collide on identical names. */
-function jobNameToLockKey(jobName: string): bigint {
-  let hash = 0xcbf29ce484222325n;
-  const prime = 0x100000001b3n;
-  for (let i = 0; i < jobName.length; i++) {
-    hash ^= BigInt(jobName.charCodeAt(i));
-    hash = (hash * prime) & 0xffffffffffffffffn;
-  }
-  if (hash >= 0x8000000000000000n) hash -= 0x10000000000000000n;
-  return hash;
-}
-
-async function tryAcquireLock(db: DbLike): Promise<(() => Promise<void>) | null> {
-  const key = jobNameToLockKey(JOB_NAME);
-  const result = await db.execute(sql`SELECT pg_try_advisory_lock(${key}::bigint) AS acquired`);
-  const rows = unwrapRows<{ acquired: boolean }>(result);
-  if (!rows[0]?.acquired) return null;
-  return async () => {
-    try {
-      await db.execute(sql`SELECT pg_advisory_unlock(${key}::bigint)`);
-    } catch (err) {
-      logger.warn({ err: (err as Error).message }, "failed to release email-worker advisory lock");
-    }
-  };
+  execute: (q: any) => Promise<unknown>;
 }
 
 /**
@@ -115,7 +86,7 @@ function isPermanentError(err: unknown): boolean {
 }
 
 /** Injectable senders so tests can exercise the delivery routing without a
- *  loader-level ESM mock (the same reason the worker accepts `drainOnce`). */
+ * loader-level ESM mock (the same reason the worker accepts `drainOnce`). */
 export interface DeliverSenders {
   sendRaw?: typeof _sendEmailDirect;
   sendTemplate?: typeof _sendTemplateEmailDirect;
@@ -187,49 +158,41 @@ export async function runEmailOutboxDrainOnce(
     return out;
   }
 
-  const release = await tryAcquireLock(db);
-  if (!release) {
-    out.notLeader = true;
-    return out;
-  }
+  // No advisory leader lock here. reservePendingBatch() is the concurrency
+  // primitive and guarantees that two replicas never receive the same row.
+  out.recovered = await recoverStuckSending(db, opts.stuckSendingThresholdMs);
+  const batch = await reservePendingBatch(db, opts.batchSize ?? 50);
+  out.reserved = batch.length;
 
-  try {
-    out.recovered = await recoverStuckSending(db, opts.stuckSendingThresholdMs);
-    const batch = await reservePendingBatch(db, opts.batchSize ?? 50);
-    out.reserved = batch.length;
-
-    for (const row of batch) {
-      try {
-        const { messageId } = await deliverOne(row);
-        await markSent(db, row.id, messageId);
-        out.sent++;
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        const permanent = isPermanentError(err);
-        const { terminal } = await markFailure(db, {
-          id: row.id,
-          attempt: row.attempt,
-          maxAttempts: row.max_attempts,
-          error: message,
-          permanent,
-        });
-        if (terminal) {
-          out.deadLettered++;
-          logger.error(
-            { id: row.id, to: row.to_email, error: message, permanent },
-            "email moved to dead_letter",
-          );
-        } else {
-          out.failed++;
-          logger.warn(
-            { id: row.id, to: row.to_email, attempt: row.attempt + 1, error: message },
-            "email send failed, will retry",
-          );
-        }
+  for (const row of batch) {
+    try {
+      const { messageId } = await deliverOne(row);
+      await markSent(db, row.id, messageId);
+      out.sent++;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const permanent = isPermanentError(err);
+      const { terminal } = await markFailure(db, {
+        id: row.id,
+        attempt: row.attempt,
+        maxAttempts: row.max_attempts,
+        error: message,
+        permanent,
+      });
+      if (terminal) {
+        out.deadLettered++;
+        logger.error(
+          { id: row.id, to: row.to_email, error: message, permanent },
+          "email moved to dead_letter",
+        );
+      } else {
+        out.failed++;
+        logger.warn(
+          { id: row.id, to: row.to_email, attempt: row.attempt + 1, error: message },
+          "email send failed, will retry",
+        );
       }
     }
-  } finally {
-    await release();
   }
 
   return out;
