@@ -58,7 +58,7 @@ function WithheldDocument({ pageKey, reason }: { pageKey: LegalKey; reason: stri
               <a href="mailto:privacy@aivolearning.com" className="font-semibold text-primary hover:underline">privacy@aivolearning.com</a>.
             </p>
             {process.env.NODE_ENV !== "production" ? (
-              <p className="mt-3 text-[13px] text-[#8A82A0]" data-legal-withheld-reason={reason}>
+              <p className="mt-3 text-[13px] text-[#6B6383]" data-legal-withheld-reason={reason}>
                 Withheld ({reason}). This diagnostic line renders in development builds only.
               </p>
             ) : null}
@@ -99,7 +99,7 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
         {/* Sticky section nav (desktop) */}
         <aside className="hidden lg:block">
           <div className="sticky top-24">
-            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#A8A2BC]">{tm("common.onThisPage")}</p>
+            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#6B6383]">{tm("common.onThisPage")}</p>
             <nav className="flex max-h-[72vh] flex-col gap-1 overflow-y-auto border-l border-[#ECE7F6] pl-3 text-[13px]">
               {toc.map((s) => (
                 <a key={s.id} href={`#${s.id}`} className="rounded py-1 leading-snug text-[#6B6383] transition hover:text-primary">{s.label}</a>
@@ -122,7 +122,16 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
             </nav>
           </details>
 
-          <article>{body}</article>
+          {/* Machine-readable governed-claim ids (dev/test builds only). */}
+          <article
+            data-claim-ids={
+              process.env.NODE_ENV !== "production" && publication.claimIds.length > 0
+                ? publication.claimIds.join(" ")
+                : undefined
+            }
+          >
+            {body}
+          </article>
 
           <div className="mt-10 flex items-start gap-3 rounded-[16px] border border-[#EAE4F7] bg-[#F4F1FB] p-5 text-[14px] leading-relaxed text-[#5B5470]">
             <FileText className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
@@ -134,7 +143,7 @@ export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
 
           {/* Related documents */}
           <div className="mt-8">
-            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#A8A2BC]">{tm("common.related")}</p>
+            <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#6B6383]">{tm("common.related")}</p>
             <div className="flex flex-wrap gap-2">
               {RELATED.filter((r) => r.key !== pageKey).map((r) => (
                 <Link key={r.key} href={r.href} className="rounded-pill border border-[#EAE4F7] bg-white px-3.5 py-1.5 text-[13px] font-bold text-[#5B5470] transition hover:border-primary/40 hover:text-primary">{r.label}</Link>
