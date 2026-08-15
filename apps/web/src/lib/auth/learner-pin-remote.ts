@@ -76,11 +76,25 @@ export async function verifyLearnerPinRemote(
     const body = (await res.json().catch(() => null)) as { retryAfterSeconds?: number } | null;
     return { status: "locked", retryAfterSeconds: body?.retryAfterSeconds };
   }
-  // Once the URL is configured, any 5xx/auth/misconfiguration response is an
+  if (res.status === 401 || res.status === 403) {
+    // identity-svc intentionally uses HTTP 401 both for a wrong learner PIN
+    // and for a rejected x-internal-key. The response envelope distinguishes
+    // them: service-auth rejection is `{ error: "unauthorized" }`, while a
+    // credential failure is `{ ok: false, error: <pin reason> }`. Treating a
+    // bad service key as `invalid` made every correct learner PIN look wrong
+    // and consumed the learner's brute-force budget. Surface it as dependency
+    // unavailability instead, without exposing learner/account existence.
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    if (body?.error === "unauthorized" || body?.error === "internal key not configured") {
+      return { status: "unreachable" };
+    }
+    return { status: "invalid" };
+  }
+  // Once the URL is configured, any 5xx/misconfiguration response is an
   // unavailable authoritative service — never reinterpret it as permission to
   // consult the local store.
   if (res.status >= 500) return { status: "unreachable" };
-  return { status: "invalid" }; // 401/403 etc. fail closed as invalid
+  return { status: "invalid" };
 }
 
 /** Outcome of importing one legacy PIN hash into identity-svc (WS2 migration). */
