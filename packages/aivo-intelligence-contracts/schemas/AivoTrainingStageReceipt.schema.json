@@ -1,0 +1,159 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/AivoTrainingStageReceipt.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/AivoTrainingStageReceipt",
+  "definitions": {
+    "AivoTrainingStageReceipt": {
+      "type": "object",
+      "properties": {
+        "receiptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "campaignId": {
+          "$ref": "#/definitions/AivoTrainingStageReceipt/properties/receiptId"
+        },
+        "stageIndex": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stageKind": {
+          "type": "string",
+          "enum": [
+            "continued_pretraining",
+            "tutor_sft",
+            "tool_use_sft",
+            "accessibility_sft",
+            "safety_abstention_sft",
+            "preference_dpo",
+            "distillation",
+            "evaluation_export",
+            "quantization",
+            "bundle_export"
+          ]
+        },
+        "inputArtifactDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "outputArtifactDigest": {
+          "$ref": "#/definitions/AivoTrainingStageReceipt/properties/inputArtifactDigest"
+        },
+        "datasetManifestDigests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AivoTrainingStageReceipt/properties/inputArtifactDigest"
+          }
+        },
+        "configDigest": {
+          "$ref": "#/definitions/AivoTrainingStageReceipt/properties/inputArtifactDigest"
+        },
+        "codeSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "gpuProfileId": {
+          "type": "string",
+          "enum": [
+            "cpu-proof",
+            "single-h100-qlora",
+            "single-h200-qlora",
+            "single-gpu-eval",
+            "four-h100-sxm-80gb",
+            "four-h200-141gb",
+            "custom-reviewed"
+          ]
+        },
+        "precision": {
+          "type": "string",
+          "enum": [
+            "bf16",
+            "fp16_grad_scaled",
+            "fp32",
+            "fp8_experimental"
+          ]
+        },
+        "tokenCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stepCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checkpointDigest": {
+          "$ref": "#/definitions/AivoTrainingStageReceipt/properties/inputArtifactDigest"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "failureReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "startedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "finishedAt": {
+          "$ref": "#/definitions/AivoTrainingStageReceipt/properties/startedAt"
+        },
+        "receiptDigest": {
+          "$ref": "#/definitions/AivoTrainingStageReceipt/properties/inputArtifactDigest"
+        },
+        "signature": {
+          "type": "object",
+          "properties": {
+            "algorithm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "keyVersion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            },
+            "signer": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "algorithm",
+            "keyVersion",
+            "value",
+            "signer"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "receiptId",
+        "campaignId",
+        "stageIndex",
+        "stageKind",
+        "datasetManifestDigests",
+        "configDigest",
+        "codeSha",
+        "gpuProfileId",
+        "precision",
+        "tokenCount",
+        "stepCount",
+        "outcome",
+        "startedAt",
+        "finishedAt",
+        "receiptDigest"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

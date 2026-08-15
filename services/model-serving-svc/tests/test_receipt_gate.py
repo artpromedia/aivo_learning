@@ -105,6 +105,40 @@ def test_synthetic_corpus_stops_at_shadow(client):
     )
 
 
+def test_cpu_proof_receipt_stops_at_shadow(client):
+    """EduCore production Phase 18 enforced AT REGISTRATION: a receipt whose
+    SIGNED run block records the cpu-proof profile (or predates the field —
+    same decoded value) registers at offline and shadow, never staging+.
+    GPU release evidence is required for promotion even though PR CI is
+    CPU-only."""
+    version = f"1.0.0-{uuid.uuid4().hex[:8]}"
+    offline = _binding(model_id="aivo-kt", stage="offline", modelVersion=version)
+    offline["receipt"] = signed_receipt_for(offline, gpu_profile="cpu-proof")
+    assert _post(client, offline).status_code == 200
+
+    shadow = _binding(model_id="aivo-kt", stage="shadow", modelVersion=version)
+    shadow["receipt"] = signed_receipt_for(shadow, gpu_profile="cpu-proof")
+    assert _post(client, shadow).status_code == 200
+
+    staging = _binding(model_id="aivo-kt", stage="staging", modelVersion=version)
+    staging["receipt"] = signed_receipt_for(staging, gpu_profile="cpu-proof")
+    res = _post(client, staging)
+    assert res.status_code == 422
+    assert any(
+        "gpu-profile-cannot-justify-traffic" in i for i in res.json()["detail"]["issues"]
+    )
+
+    # The profile lives inside the SIGNED payload: editing it after signing
+    # invalidates the signature, so a doctored cpu-proof receipt cannot
+    # promote by mutation either.
+    doctored = _binding(model_id="aivo-kt", stage="staging", modelVersion=version)
+    doctored["receipt"] = signed_receipt_for(doctored, gpu_profile="cpu-proof")
+    doctored["receipt"]["run"]["gpu_profile"] = "four-h100-sxm-80gb"
+    res = _post(client, doctored)
+    assert res.status_code == 422
+    assert any("signature" in i for i in res.json()["detail"]["issues"])
+
+
 def test_missing_verification_key_fails_closed(client, monkeypatch):
     binding = _binding(stage="offline")  # signed while the key exists
     monkeypatch.delenv("AIVO_TRAINING_RECEIPT_KEY_V1", raising=False)

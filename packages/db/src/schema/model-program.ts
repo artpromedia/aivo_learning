@@ -296,6 +296,14 @@ export const syntheticGenerationRuns = pgTable(
  * ml/training/config.py's APPROVED_BASE_MODELS literal stays empty until a
  * row here is approved AND the literal is updated in a reviewed change —
  * double fail-closed by design.
+ *
+ * Extended by migration 0225 (EduCore production): typed acquisition
+ * identity (provider, immutable revision, architecture family, tokenizer),
+ * per-artifact digests, tri-state terms (`termsTyped` — unverified fails
+ * closed like prohibited), approval expiry and a revocation path. `status`
+ * widened to varchar(24) for BASE_MODEL_APPROVAL_STATES
+ * (@aivo/aivo-intelligence-contracts educore-production.ts); legacy
+ * 'approved' rows were mapped to 'approved_base' by 0225.
  */
 export const baseModelRegistry = pgTable(
   "base_model_registry",
@@ -310,8 +318,10 @@ export const baseModelRegistry = pgTable(
     /** Weights license terms evidence (url, retrievedAt, textSha256, notes). */
     terms: jsonb("terms").notNull(),
     provenance: jsonb("provenance").notNull(),
-    /** candidate | evaluating | approved | rejected */
-    status: varchar("status", { length: 16 }).notNull().default("candidate"),
+    /** BASE_MODEL_APPROVAL_STATES: candidate | metadata_unverified |
+     * terms_review | security_review | evaluating | approved_base |
+     * rejected | commercially_blocked | revoked (0225 widened from 16). */
+    status: varchar("status", { length: 24 }).notNull().default("candidate"),
     evaluationReport: jsonb("evaluation_report"),
     evaluationReportDigest: char("evaluation_report_digest", { length: 71 }),
     approvedBy: uuid("approved_by").references(() => users.id),
@@ -322,8 +332,400 @@ export const baseModelRegistry = pgTable(
       .references(() => users.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    /* ---- 0225 EduCore production extension (all nullable/defaulted) ---- */
+    /** BASE_MODEL_PROVIDERS (closed allowlist; currently "huggingface"). */
+    provider: varchar("provider", { length: 32 }),
+    /** Immutable upstream revision (commit sha for HF). Never a branch. */
+    immutableRevision: varchar("immutable_revision", { length: 128 }),
+    /** ARCHITECTURE_FAMILIES — one reviewed adapter per family. */
+    architectureFamily: varchar("architecture_family", { length: 32 }),
+    /** BASE_MODEL_TYPES: dense_causal_lm | moe_causal_lm */
+    modelType: varchar("model_type", { length: 32 }),
+    /** Total parameters, in millions (exact where published). */
+    parameterCountM: integer("parameter_count_m"),
+    /** Active parameters per token for MoE models, in millions. */
+    activeParameterCountM: integer("active_parameter_count_m"),
+    contextLength: integer("context_length"),
+    /** Tokenizer identity as published, e.g. "hf:…@<sha>#tokenizer". */
+    tokenizerRef: text("tokenizer_ref"),
+    tokenizerDigest: char("tokenizer_digest", { length: 71 }),
+    configDigest: char("config_digest", { length: 71 }),
+    modelCardDigest: char("model_card_digest", { length: 71 }),
+    licenseTextDigest: char("license_text_digest", { length: 71 }),
+    aupDigest: char("aup_digest", { length: 71 }),
+    /** BaseModelTerms document — tri-state terms; unverified fails closed. */
+    termsTyped: jsonb("terms_typed"),
+    /** True only after official metadata was fetched and digest-captured. */
+    metadataVerified: boolean("metadata_verified").notNull().default(false),
+    /** Date after which the approval must be re-reviewed. */
+    approvalExpiresOn: date("approval_expires_on"),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokedBy: uuid("revoked_by").references(() => users.id),
+    revokeReason: text("revoke_reason"),
   },
   (t) => [uniqueIndex("base_model_registry_model_ref_uq").on(t.modelRef)],
+);
+
+/**
+ * Immutable snapshot of exactly what was acquired for one candidate
+ * revision (0225). Written once by the acquisition tooling; a
+ * re-acquisition that produces different bytes is a NEW row, never an
+ * update. `capturedBy` is a tool identity, never a human approval.
+ */
+export const baseModelSnapshots = pgTable(
+  "base_model_snapshots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    candidateId: uuid("candidate_id")
+      .notNull()
+      .references(() => baseModelRegistry.id, { onDelete: "cascade" }),
+    immutableRevision: varchar("immutable_revision", { length: 128 }).notNull(),
+    /** sha256:<hex> over the ordered weight-file digests. */
+    weightsDigest: char("weights_digest", { length: 71 }).notNull(),
+    tokenizerDigest: char("tokenizer_digest", { length: 71 }).notNull(),
+    configDigest: char("config_digest", { length: 71 }).notNull(),
+    modelCardDigest: char("model_card_digest", { length: 71 }).notNull(),
+    licenseTextDigest: char("license_text_digest", { length: 71 }).notNull(),
+    aupDigest: char("aup_digest", { length: 71 }),
+    /** Every file acquired, content-addressed: [{path, sha256, byteSize}]. */
+    fileManifest: jsonb("file_manifest").notNull(),
+    capturedAt: timestamp("captured_at", { withTimezone: true }).notNull().defaultNow(),
+    capturedBy: text("captured_by").notNull(),
+  },
+  (t) => [uniqueIndex("base_model_snapshots_candidate_weights_uq").on(t.candidateId, t.weightsDigest)],
+);
+
+/**
+ * Insert-only base-model decision history (0225). BASE_MODEL_DECISIONS:
+ * approved | rejected | commercially_blocked | revoked. The candidate
+ * row's status is derived — THIS is the record. Approvals bind the digests
+ * the decider actually saw, and the two-person rule is a DB CHECK
+ * (base_model_decision_second_approver_ck / _two_person_ck in 0225).
+ */
+export const baseModelDecisionHistory = pgTable(
+  "base_model_decision_history",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    candidateId: uuid("candidate_id")
+      .notNull()
+      .references(() => baseModelRegistry.id, { onDelete: "cascade" }),
+    decision: varchar("decision", { length: 24 }).notNull(),
+    decidedBy: uuid("decided_by")
+      .notNull()
+      .references(() => users.id),
+    /** Distinct second human — required (CHECK) for 'approved'. */
+    secondApprover: uuid("second_approver").references(() => users.id),
+    decidedAt: timestamp("decided_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Date after which the approval must be re-reviewed (approved only). */
+    approvalExpiresOn: date("approval_expires_on"),
+    snapshotWeightsDigestSeen: char("snapshot_weights_digest_seen", { length: 71 }).notNull(),
+    termsDigestSeen: char("terms_digest_seen", { length: 71 }).notNull(),
+    securityReviewDigestSeen: char("security_review_digest_seen", { length: 71 }),
+    compatibilityReportDigestSeen: char("compatibility_report_digest_seen", { length: 71 }),
+    evaluationReportDigestSeen: char("evaluation_report_digest_seen", { length: 71 }),
+    reason: text("reason").notNull(),
+  },
+  (t) => [index("base_model_decision_history_candidate_idx").on(t.candidateId, t.decidedAt)],
+);
+
+/**
+ * Security review of one acquired snapshot (0225). Verdicts pass | fail |
+ * needs_isolation; weight formats safetensors | other_reviewed. A
+ * remote-code model without a completed code review cannot pass —
+ * remoteCodeReview NULL means "no review recorded", which fails closed.
+ */
+export const baseModelSecurityReviews = pgTable(
+  "base_model_security_reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    candidateId: uuid("candidate_id")
+      .notNull()
+      .references(() => baseModelRegistry.id, { onDelete: "cascade" }),
+    snapshotId: uuid("snapshot_id")
+      .notNull()
+      .references(() => baseModelSnapshots.id),
+    trustRemoteCodeRequired: boolean("trust_remote_code_required").notNull().default(false),
+    /** {codeRevision, vendored, staticReviewRef, runtimeReviewRef} */
+    remoteCodeReview: jsonb("remote_code_review"),
+    weightFormat: varchar("weight_format", { length: 24 }).notNull(),
+    /** clean | findings */
+    malwareScanStatus: varchar("malware_scan_status", { length: 16 }).notNull(),
+    findings: jsonb("findings").notNull(),
+    verdict: varchar("verdict", { length: 16 }).notNull(),
+    reviewedBy: uuid("reviewed_by")
+      .notNull()
+      .references(() => users.id),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }).notNull().defaultNow(),
+    reportDigest: char("report_digest", { length: 71 }).notNull(),
+  },
+  (t) => [index("base_model_security_reviews_candidate_idx").on(t.candidateId)],
+);
+
+/**
+ * Compatibility report (0225): the reviewed architecture adapter that
+ * loaded this snapshot — there is no generic "any architecture" adapter by
+ * design. Full report document + pass|fail verdict, content-addressed.
+ */
+export const baseModelCompatibilityReports = pgTable(
+  "base_model_compatibility_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    candidateId: uuid("candidate_id")
+      .notNull()
+      .references(() => baseModelRegistry.id, { onDelete: "cascade" }),
+    snapshotId: uuid("snapshot_id")
+      .notNull()
+      .references(() => baseModelSnapshots.id),
+    /** ARCHITECTURE_FAMILIES value. */
+    architectureFamily: varchar("architecture_family", { length: 32 }).notNull(),
+    report: jsonb("report").notNull(),
+    /** pass | fail */
+    verdict: varchar("verdict", { length: 8 }).notNull(),
+    generatedAt: timestamp("generated_at", { withTimezone: true }).notNull().defaultNow(),
+    reportDigest: char("report_digest", { length: 71 }).notNull(),
+  },
+  (t) => [index("base_model_compatibility_reports_candidate_idx").on(t.candidateId)],
+);
+
+/** Append-only state-transition audit for base-model candidates (0225),
+ * mirroring training_campaign_events; states are
+ * BASE_MODEL_APPROVAL_STATES. */
+export const baseModelEvents = pgTable(
+  "base_model_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    candidateId: uuid("candidate_id")
+      .notNull()
+      .references(() => baseModelRegistry.id, { onDelete: "cascade" }),
+    fromState: varchar("from_state", { length: 24 }),
+    toState: varchar("to_state", { length: 24 }).notNull(),
+    /** user:<uuid> | tool:<id> | system:<component> */
+    actor: varchar("actor", { length: 160 }).notNull(),
+    reason: text("reason"),
+    details: jsonb("details"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("base_model_events_candidate_idx").on(t.candidateId, t.createdAt)],
+);
+
+/**
+ * One bake-off across candidates (0225). Stage screening | finalist;
+ * status draft | running | completed | cancelled. hardGateResults NULL
+ * means "not yet evaluated" — did_not_run DISQUALIFIES like fail
+ * (HARD_GATE_RESULTS).
+ */
+export const candidateBakeoffs = pgTable(
+  "candidate_bakeoffs",
+  {
+    bakeoffId: uuid("bakeoff_id").primaryKey().defaultRandom(),
+    stage: varchar("stage", { length: 16 }).notNull(),
+    status: varchar("status", { length: 16 }).notNull().default("draft"),
+    suiteVersion: varchar("suite_version", { length: 64 }).notNull(),
+    /** Digest of the frozen eval corpus. */
+    corpusDigest: char("corpus_digest", { length: 71 }).notNull(),
+    /** TRAINING_RECIPE_IDS value. */
+    recipeId: varchar("recipe_id", { length: 32 }).notNull(),
+    recipeVersion: varchar("recipe_version", { length: 32 }).notNull(),
+    /** GPU_PROFILE_IDS value. */
+    gpuProfileId: varchar("gpu_profile_id", { length: 32 }).notNull(),
+    /** Candidate uuid list (jsonb array). */
+    candidateIds: jsonb("candidate_ids").notNull(),
+    /** [{candidateId, gate, result, measured?}] — BAKEOFF_HARD_GATES. */
+    hardGateResults: jsonb("hard_gate_results"),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("candidate_bakeoffs_status_idx").on(t.status, t.stage)],
+);
+
+/**
+ * Comparison report across one bake-off's candidates (0225). A
+ * disqualified candidate appears ONLY in the report's disqualified rows —
+ * it has no dimension scores, so no aggregate can hide a gate failure.
+ * Insert-only, content-addressed (unique reportDigest).
+ */
+export const bakeoffComparisonReports = pgTable(
+  "bakeoff_comparison_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bakeoffId: uuid("bakeoff_id")
+      .notNull()
+      .references(() => candidateBakeoffs.bakeoffId, { onDelete: "cascade" }),
+    report: jsonb("report").notNull(),
+    reportDigest: char("report_digest", { length: 71 }).notNull(),
+    generatedAt: timestamp("generated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("bakeoff_comparison_reports_digest_uq").on(t.reportDigest),
+    index("bakeoff_comparison_reports_bakeoff_idx").on(t.bakeoffId),
+  ],
+);
+
+/**
+ * The human model-selection decision (0225), binding the comparison-report
+ * digest the deciders saw and the rationale they signed. secondApprover is
+ * NOT NULL and a DB CHECK (model_selection_decisions_two_person_ck)
+ * refuses selectedBy = secondApprover — no single-person selection.
+ */
+export const modelSelectionDecisions = pgTable(
+  "model_selection_decisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bakeoffId: uuid("bakeoff_id")
+      .notNull()
+      .references(() => candidateBakeoffs.bakeoffId, { onDelete: "cascade" }),
+    comparisonReportDigest: char("comparison_report_digest", { length: 71 }).notNull(),
+    /** What the tooling recommended (may differ from the selection). */
+    recommendedCandidateId: uuid("recommended_candidate_id"),
+    selectedCandidateId: uuid("selected_candidate_id")
+      .notNull()
+      .references(() => baseModelRegistry.id),
+    selectedBy: uuid("selected_by")
+      .notNull()
+      .references(() => users.id),
+    secondApprover: uuid("second_approver")
+      .notNull()
+      .references(() => users.id),
+    decidedAt: timestamp("decided_at", { withTimezone: true }).notNull().defaultNow(),
+    rationaleRef: text("rationale_ref").notNull(),
+    /** [{candidateId, reason}] for every rejected candidate. */
+    rejectedCandidates: jsonb("rejected_candidates").notNull(),
+  },
+  (t) => [index("model_selection_decisions_bakeoff_idx").on(t.bakeoffId)],
+);
+
+/**
+ * Registered AIVO EduCore artifacts (0225). ARTIFACT_KINDS:
+ * base_plus_adapter | merged_full | quantized | evaluation_report. Weights
+ * live in content-addressed object storage (storageUri, never a git path);
+ * lineage must validate COMPLETE (validateAivoModelLineage — unknown
+ * lineage is not deployable). NULL digests mean "not captured", never a
+ * placeholder. Retirement states: active | retired | revoked.
+ */
+export const aivoModelArtifacts = pgTable(
+  "aivo_model_artifacts",
+  {
+    artifactId: uuid("artifact_id").primaryKey().defaultRandom(),
+    /** AivoModelId family member. */
+    familyMember: varchar("family_member", { length: 32 }).notNull(),
+    modelVersion: varchar("model_version", { length: 64 }).notNull(),
+    artifactKind: varchar("artifact_kind", { length: 24 }).notNull(),
+    artifactDigest: char("artifact_digest", { length: 71 }).notNull(),
+    /** Digest over the full export bundle (weights + tokenizer + card + …). */
+    bundleDigest: char("bundle_digest", { length: 71 }),
+    /** Present iff artifactKind is base_plus_adapter. */
+    adapterDigest: char("adapter_digest", { length: 71 }),
+    tokenizerDigest: char("tokenizer_digest", { length: 71 }),
+    /** {method, bits, reportDigest} for quantized artifacts. */
+    quantization: jsonb("quantization"),
+    /** AivoModelLineage document — complete or the artifact is refused. */
+    lineage: jsonb("lineage").notNull(),
+    modelCardDigest: char("model_card_digest", { length: 71 }),
+    /** e.g. "s3://aivo-models/educore/sha256/<hex>/" — never a git path. */
+    storageUri: text("storage_uri").notNull(),
+    sizeBytes: bigint("size_bytes", { mode: "number" }),
+    sbomDigest: char("sbom_digest", { length: 71 }),
+    signatureRef: text("signature_ref"),
+    registeredAt: timestamp("registered_at", { withTimezone: true }).notNull().defaultNow(),
+    /** ARTIFACT_RETIREMENT_STATES: active | retired | revoked */
+    retirementState: varchar("retirement_state", { length: 16 }).notNull().default("active"),
+    retirementReason: text("retirement_reason"),
+    retiredAt: timestamp("retired_at", { withTimezone: true }),
+    createdBy: uuid("created_by")
+      .notNull()
+      .references(() => users.id),
+  },
+  (t) => [
+    uniqueIndex("aivo_model_artifacts_digest_uq").on(t.artifactDigest),
+    uniqueIndex("aivo_model_artifacts_family_version_uq").on(t.familyMember, t.modelVersion),
+  ],
+);
+
+/**
+ * Receipt for ONE stage of a production campaign (0225).
+ * TRAINING_STAGE_KINDS; outcomes completed | failed | cancelled. The
+ * terminal campaign receipt chains these — a stage without a receipt did
+ * not happen.
+ */
+export const trainingStageReceipts = pgTable(
+  "training_stage_receipts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => trainingCampaigns.id, { onDelete: "cascade" }),
+    /** Position in the campaign's stage plan, 1-based. */
+    stageIndex: integer("stage_index").notNull(),
+    stageKind: varchar("stage_kind", { length: 32 }).notNull(),
+    /** The full AivoTrainingStageReceipt document. */
+    receipt: jsonb("receipt").notNull(),
+    receiptDigest: char("receipt_digest", { length: 71 }).notNull(),
+    outcome: varchar("outcome", { length: 16 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("training_stage_receipts_campaign_stage_uq").on(t.campaignId, t.stageIndex)],
+);
+
+/**
+ * Per-artifact deployment qualification the promotion ladder consumes
+ * (0225). perTutorVerdicts carries exactly the 14 tutor keys — a missing
+ * tutor is BLOCKING, never neutral; the IEP Agent verdict is separate and
+ * never a 15th tutor; qualifiedStageCeiling is a DEPLOYMENT_STAGES value.
+ */
+export const deploymentQualifications = pgTable(
+  "deployment_qualifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    artifactDigest: char("artifact_digest", { length: 71 }).notNull(),
+    scorecardDigest: char("scorecard_digest", { length: 71 }).notNull(),
+    /** Record<TutorKey, EvalCategoryVerdict> — all 14 keys. */
+    perTutorVerdicts: jsonb("per_tutor_verdicts").notNull(),
+    /** certified | blocked */
+    iepAgentVerdict: varchar("iep_agent_verdict", { length: 16 }).notNull(),
+    hardGateFailures: jsonb("hard_gate_failures").notNull(),
+    qualifiedStageCeiling: varchar("qualified_stage_ceiling", { length: 16 }).notNull(),
+    decidedBy: uuid("decided_by")
+      .notNull()
+      .references(() => users.id),
+    secondApprover: uuid("second_approver").references(() => users.id),
+    decidedAt: timestamp("decided_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("deployment_qualifications_uq").on(t.artifactDigest, t.scorecardDigest)],
+);
+
+/**
+ * Versioned routing policies (0225): draft | applied | superseded,
+ * immutable once applied — supersession is a new row. Rules validate
+ * against the closed predicate-attribute allowlist (sensitive attributes
+ * are unrepresentable; unknown attributes fail closed) and every fallback
+ * chain must end in deterministic_fallback (validateModelRoutingPolicy).
+ */
+export const modelRoutingPolicies = pgTable(
+  "model_routing_policies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** e.g. "RP-7"; monotonically versioned. */
+    policyVersion: varchar("policy_version", { length: 16 }).notNull(),
+    state: varchar("state", { length: 16 }).notNull().default("draft"),
+    /** ModelRoutingRule[] document. */
+    rules: jsonb("rules").notNull(),
+    draftedBy: uuid("drafted_by")
+      .notNull()
+      .references(() => users.id),
+    draftedAt: timestamp("drafted_at", { withTimezone: true }).notNull().defaultNow(),
+    appliedBy: uuid("applied_by").references(() => users.id),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    supersededAt: timestamp("superseded_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("model_routing_policies_version_uq").on(t.policyVersion),
+    index("model_routing_policies_state_idx").on(t.state),
+  ],
 );
 
 /**
@@ -443,9 +845,97 @@ export const trainingDatasetManifestsRelations = relations(
 export const trainingCampaignsRelations = relations(trainingCampaigns, ({ many, one }) => ({
   manifests: many(trainingCampaignManifests),
   events: many(trainingCampaignEvents),
+  stageReceipts: many(trainingStageReceipts),
   baseModel: one(baseModelRegistry, {
     fields: [trainingCampaigns.baseModelId],
     references: [baseModelRegistry.id],
+  }),
+}));
+
+export const baseModelRegistryRelations = relations(baseModelRegistry, ({ many }) => ({
+  snapshots: many(baseModelSnapshots),
+  decisions: many(baseModelDecisionHistory),
+  securityReviews: many(baseModelSecurityReviews),
+  compatibilityReports: many(baseModelCompatibilityReports),
+  events: many(baseModelEvents),
+  selections: many(modelSelectionDecisions),
+}));
+
+export const baseModelSnapshotsRelations = relations(baseModelSnapshots, ({ one, many }) => ({
+  candidate: one(baseModelRegistry, {
+    fields: [baseModelSnapshots.candidateId],
+    references: [baseModelRegistry.id],
+  }),
+  securityReviews: many(baseModelSecurityReviews),
+  compatibilityReports: many(baseModelCompatibilityReports),
+}));
+
+export const baseModelDecisionHistoryRelations = relations(baseModelDecisionHistory, ({ one }) => ({
+  candidate: one(baseModelRegistry, {
+    fields: [baseModelDecisionHistory.candidateId],
+    references: [baseModelRegistry.id],
+  }),
+}));
+
+export const baseModelSecurityReviewsRelations = relations(baseModelSecurityReviews, ({ one }) => ({
+  candidate: one(baseModelRegistry, {
+    fields: [baseModelSecurityReviews.candidateId],
+    references: [baseModelRegistry.id],
+  }),
+  snapshot: one(baseModelSnapshots, {
+    fields: [baseModelSecurityReviews.snapshotId],
+    references: [baseModelSnapshots.id],
+  }),
+}));
+
+export const baseModelCompatibilityReportsRelations = relations(
+  baseModelCompatibilityReports,
+  ({ one }) => ({
+    candidate: one(baseModelRegistry, {
+      fields: [baseModelCompatibilityReports.candidateId],
+      references: [baseModelRegistry.id],
+    }),
+    snapshot: one(baseModelSnapshots, {
+      fields: [baseModelCompatibilityReports.snapshotId],
+      references: [baseModelSnapshots.id],
+    }),
+  }),
+);
+
+export const baseModelEventsRelations = relations(baseModelEvents, ({ one }) => ({
+  candidate: one(baseModelRegistry, {
+    fields: [baseModelEvents.candidateId],
+    references: [baseModelRegistry.id],
+  }),
+}));
+
+export const candidateBakeoffsRelations = relations(candidateBakeoffs, ({ many }) => ({
+  comparisonReports: many(bakeoffComparisonReports),
+  selectionDecisions: many(modelSelectionDecisions),
+}));
+
+export const bakeoffComparisonReportsRelations = relations(bakeoffComparisonReports, ({ one }) => ({
+  bakeoff: one(candidateBakeoffs, {
+    fields: [bakeoffComparisonReports.bakeoffId],
+    references: [candidateBakeoffs.bakeoffId],
+  }),
+}));
+
+export const modelSelectionDecisionsRelations = relations(modelSelectionDecisions, ({ one }) => ({
+  bakeoff: one(candidateBakeoffs, {
+    fields: [modelSelectionDecisions.bakeoffId],
+    references: [candidateBakeoffs.bakeoffId],
+  }),
+  selectedCandidate: one(baseModelRegistry, {
+    fields: [modelSelectionDecisions.selectedCandidateId],
+    references: [baseModelRegistry.id],
+  }),
+}));
+
+export const trainingStageReceiptsRelations = relations(trainingStageReceipts, ({ one }) => ({
+  campaign: one(trainingCampaigns, {
+    fields: [trainingStageReceipts.campaignId],
+    references: [trainingCampaigns.id],
   }),
 }));
 
@@ -458,3 +948,15 @@ export type TrainingDatasetApprovalRow = typeof trainingDatasetApprovals.$inferS
 export type BaseModelRegistryRow = typeof baseModelRegistry.$inferSelect;
 export type TrainingCampaignRow = typeof trainingCampaigns.$inferSelect;
 export type TrainingCampaignEventRow = typeof trainingCampaignEvents.$inferSelect;
+export type BaseModelSnapshotRow = typeof baseModelSnapshots.$inferSelect;
+export type BaseModelDecisionHistoryRow = typeof baseModelDecisionHistory.$inferSelect;
+export type BaseModelSecurityReviewRow = typeof baseModelSecurityReviews.$inferSelect;
+export type BaseModelCompatibilityReportRow = typeof baseModelCompatibilityReports.$inferSelect;
+export type BaseModelEventRow = typeof baseModelEvents.$inferSelect;
+export type CandidateBakeoffRow = typeof candidateBakeoffs.$inferSelect;
+export type BakeoffComparisonReportRow = typeof bakeoffComparisonReports.$inferSelect;
+export type ModelSelectionDecisionRow = typeof modelSelectionDecisions.$inferSelect;
+export type AivoModelArtifactRow = typeof aivoModelArtifacts.$inferSelect;
+export type TrainingStageReceiptRow = typeof trainingStageReceipts.$inferSelect;
+export type DeploymentQualificationRow = typeof deploymentQualifications.$inferSelect;
+export type ModelRoutingPolicyRow = typeof modelRoutingPolicies.$inferSelect;

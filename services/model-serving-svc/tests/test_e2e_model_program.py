@@ -348,6 +348,57 @@ def test_the_whole_governed_pipeline_end_to_end(service_url, tmp_path, monkeypat
 
     try:
         # ── 5. Receipt-gated registration up the WHOLE ladder ──
+        # The runner's real receipt records gpu_profile "cpu-proof" (this IS
+        # a CPU pipeline proof). Phase 18: that receipt registers offline and
+        # shadow but must be REFUSED at staging — proven below — so the
+        # staging+ rungs use a re-signed fixture receipt carrying a GPU
+        # profile (gate-mechanics test data, not a claim that a GPU ran).
+        import dataclasses as _dc
+
+        from aivo_ml.receipts import (
+            TrainingReceipt as _Receipt,
+            keyring_from_env as _keyring,
+            sign_receipt as _sign,
+        )
+
+        cpu_receipt_obj = _Receipt.from_dict(receipt)
+        assert cpu_receipt_obj.run.gpu_profile == "cpu-proof"
+        gpu_receipt_obj = _dc.replace(
+            cpu_receipt_obj,
+            run=_dc.replace(cpu_receipt_obj.run, gpu_profile="four-h100-sxm-80gb"),
+            signature=None,
+        )
+        _sign(gpu_receipt_obj, signer="e2e-gate-fixture", keyring=_keyring())
+        gpu_receipt = gpu_receipt_obj.to_dict()
+
+        cpu_refused = client.post(
+            "/internal/deployments",
+            json={
+                "deploymentId": f"dep_e2e_refused_{uuid.uuid4().hex[:6]}",
+                "modelId": "aivo-educore",
+                "modelVersion": "0.1.0-e2e",
+                "artifactDigest": artifact_digest,
+                "stage": "staging",
+                "gatewayRoute": "model-serving-svc:/v1/aivo-educore/invoke",
+                "activatedAt": "2026-08-11T01:59:00Z",
+                "scorecard": {
+                    "scorecardId": "sc_e2e_refused",
+                    "modelId": "aivo-educore",
+                    "modelVersion": "0.1.0-e2e",
+                    "evaluatedAt": "2026-08-11T01:30:00Z",
+                    "dataOrigin": "real",
+                    "datasetManifestIds": [train_manifest_id],
+                },
+                "receipt": receipt,
+            },
+            headers=TOKEN,
+        )
+        assert cpu_refused.status_code == 422, cpu_refused.text
+        assert any(
+            "gpu-profile-cannot-justify-traffic" in issue
+            for issue in cpu_refused.json()["detail"]["issues"]
+        )
+
         prior_id = None
         ladder = ("offline", "shadow", "staging", "canary", "production")
         for step, stage in enumerate(ladder):
@@ -370,7 +421,7 @@ def test_the_whole_governed_pipeline_end_to_end(service_url, tmp_path, monkeypat
                     "dataOrigin": "real",
                     "datasetManifestIds": [train_manifest_id],
                 },
-                "receipt": receipt,
+                "receipt": receipt if stage in ("offline", "shadow") else gpu_receipt,
                 **({"rollbackDeploymentId": prior_id} if prior_id else {}),
             }
             res = client.post("/internal/deployments", json=binding, headers=TOKEN)

@@ -82,6 +82,11 @@ _outcomes: dict[str, collections.deque[tuple[float, bool]]] = {}
 _halted_until: dict[str, float] = {}
 _halt_reasons: dict[str, str] = {}
 
+# Per-model last fallback cause, kept so the routing receipt (EP-28) can name
+# WHY the self-hosted plane did not serve — the same string the fallback log
+# line carried, never re-derived. In-process best effort, like `_counters`.
+_last_fallback_reasons: dict[str, str] = {}
+
 
 def self_hosted_enabled() -> bool:
     return os.environ.get("AIVO_SELF_HOSTED_FIRST", "on").strip().lower() not in {
@@ -172,10 +177,19 @@ def rollout_percent(model_id: str) -> int:
         return 0
 
 
+def rollout_cohort_key(model_id: str, tenant_id: str) -> str:
+    """The deterministic tenant-hash cohort key: the sha256 hex of the exact
+    string already hashed for rollout admission (`cohort_bucket` derives its
+    bucket from this same digest). Carries no learner id and no raw tenant
+    id — safe to forward to the serving gateway as `x-aivo-rollout-key` so
+    its canary split can act on the identical cohort assignment (EP-31)."""
+    return hashlib.sha256(f"aivo-rollout/{model_id}/{tenant_id}".encode()).hexdigest()
+
+
 def cohort_bucket(model_id: str, tenant_id: str) -> int:
     """Deterministic [0, 100) bucket — a tenant is stably in or out of a
     canary for a given model."""
-    digest = hashlib.sha256(f"aivo-rollout/{model_id}/{tenant_id}".encode()).digest()
+    digest = bytes.fromhex(rollout_cohort_key(model_id, tenant_id))
     return int.from_bytes(digest[:8], "big") % 100
 
 
@@ -232,6 +246,13 @@ def halt_status() -> dict[str, dict[str, float | str]]:
     }
 
 
+def last_fallback_reason(model_id: str) -> str | None:
+    """The recorded cause of this model's most recent self-hosted fallback
+    (or halt/suppression), for the routing receipt. None when no fallback
+    has been recorded — absent is absent, never a fabricated reason."""
+    return _last_fallback_reasons.get(model_id)
+
+
 def _reset_counters_for_tests() -> None:
     for key in _counters:
         _counters[key] = 0
@@ -239,6 +260,7 @@ def _reset_counters_for_tests() -> None:
     _outcomes.clear()
     _halted_until.clear()
     _halt_reasons.clear()
+    _last_fallback_reasons.clear()
 
 
 # ── SLO-based canary halt ────────────────────────────────────────────
@@ -372,6 +394,9 @@ async def try_self_hosted(
     # silent — and independent of the availability breaker below.
     if time.monotonic() < _halted_until.get(model_id, 0.0):
         _counters["halted_skips"] += 1
+        _last_fallback_reasons[model_id] = (
+            f"canary_halted:{_halt_reasons.get(model_id, 'slo-breach')}"
+        )
         return None
     # Circuit breaker: a model that just fell back is not re-attempted until
     # its window expires. The skip is counted (`suppressed`), so "how much
@@ -386,6 +411,7 @@ async def try_self_hosted(
 
     def _fall_back(reason: str) -> None:
         _counters["fell_back"] += 1
+        _last_fallback_reasons[model_id] = reason
         _record_outcome(model_id, served=False)
         # Any fallback cause (no deployment, transport failure, bad token,
         # junk body) will almost certainly recur within the window, so every
@@ -408,12 +434,22 @@ async def try_self_hosted(
             )
         )
 
+    headers: dict[str, str] = {}
+    if token:
+        headers["x-service-token"] = token
+    if tenant_id is not None:
+        # EP-31: forward the deterministic tenant-hash cohort key (the same
+        # sha256 already computed for rollout admission) so the gateway's
+        # canary split can act on the identical assignment. Hash only —
+        # never a raw tenant id, never a learner id.
+        headers["x-aivo-rollout-key"] = rollout_cohort_key(model_id, tenant_id)
+
     try:
         async with httpx.AsyncClient(timeout=_timeout_seconds()) as client:
             resp = await client.post(
                 f"{url.rstrip('/')}/api/model-serving/v1/{model_id}/invoke",
                 json=payload,
-                headers={"x-service-token": token} if token else {},
+                headers=headers,
             )
     except httpx.HTTPError as exc:
         _fall_back(f"unreachable:{type(exc).__name__}")
@@ -439,6 +475,7 @@ async def try_self_hosted(
         return None
 
     _counters["served"] += 1
+    _last_fallback_reasons.pop(model_id, None)  # a stale reason must not outlive a serve
     _record_outcome(model_id, served=True)
     logger.info(
         json.dumps(

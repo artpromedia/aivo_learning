@@ -13,7 +13,7 @@ import os
 
 from fastapi import FastAPI
 
-from model_serving_svc.routes import deployments, invoke, model_program, readiness
+from model_serving_svc.routes import deployments, educore, invoke, model_program, readiness
 
 app = FastAPI(
     title="AIVO Model Serving Gateway",
@@ -27,6 +27,7 @@ app.include_router(deployments.router, prefix="/api/model-serving", tags=["deplo
 app.include_router(invoke.router, prefix="/api/model-serving", tags=["inference"])
 app.include_router(readiness.router, prefix="/api/model-serving", tags=["readiness"])
 app.include_router(model_program.router, prefix="/api/model-serving", tags=["model-program"])
+app.include_router(educore.router, prefix="/api/model-serving", tags=["educore-production"])
 
 
 @app.get("/api/model-serving/health")

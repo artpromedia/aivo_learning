@@ -1,0 +1,168 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/ModelRoutingPolicy.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/ModelRoutingPolicy",
+  "definitions": {
+    "ModelRoutingPolicy": {
+      "type": "object",
+      "properties": {
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "applied",
+            "superseded"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "taskClass": {
+                "type": "string",
+                "enum": [
+                  "tutor_turn",
+                  "math_hard",
+                  "code_task",
+                  "quant_subtask",
+                  "iep_evidence_summary",
+                  "iep_recommendation_draft"
+                ]
+              },
+              "tutorScope": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "nova",
+                    "sage",
+                    "spark",
+                    "chrono",
+                    "pixel",
+                    "echo",
+                    "harmony",
+                    "atlas",
+                    "cadence",
+                    "vigor",
+                    "lingua",
+                    "forge",
+                    "compass",
+                    "muse"
+                  ]
+                }
+              },
+              "primaryDeploymentRef": {
+                "type": "string",
+                "minLength": 1
+              },
+              "specialistDeploymentRef": {
+                "$ref": "#/definitions/ModelRoutingPolicy/properties/rules/items/properties/primaryDeploymentRef"
+              },
+              "fallbackSequence": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "aivo_self_hosted",
+                    "hosted_fallback",
+                    "deterministic_fallback"
+                  ]
+                },
+                "minItems": 1
+              },
+              "predicates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "attribute": {
+                      "type": "string",
+                      "enum": [
+                        "tenant_id",
+                        "rollout_cohort",
+                        "runtime_health",
+                        "latency_budget_ms",
+                        "token_budget",
+                        "deployment_readiness"
+                      ]
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "eq",
+                        "lte",
+                        "gte",
+                        "in"
+                      ]
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "attribute",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "latencyBudgetMs": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tokenBudget": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "taskClass",
+              "tutorScope",
+              "fallbackSequence",
+              "predicates",
+              "latencyBudgetMs",
+              "tokenBudget",
+              "enabled"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "draftedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draftedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "appliedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "appliedAt": {
+          "$ref": "#/definitions/ModelRoutingPolicy/properties/draftedAt"
+        }
+      },
+      "required": [
+        "policyVersion",
+        "state",
+        "rules",
+        "draftedBy",
+        "draftedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

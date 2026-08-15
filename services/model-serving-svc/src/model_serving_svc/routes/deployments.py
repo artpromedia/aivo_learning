@@ -132,6 +132,22 @@ def register_deployment(
         gate_issues.append(f"receipt:model-id-mismatch:{receipt.model_id}")
     if receipt.model_version != body["modelVersion"]:
         gate_issues.append(f"receipt:model-version-mismatch:{receipt.model_version}")
+    # EduCore production Phase 18: GPU release evidence is REQUIRED for
+    # promotion even though PR CI is CPU-only. The GPU profile lives INSIDE
+    # the signed run block (TrainingRun.gpu_profile — absent in pre-field
+    # receipts decodes to the honest default "cpu-proof"), so it cannot be
+    # edited after signing. A cpu-proof receipt describes a pipeline
+    # demonstration: it can register offline/shadow rungs but never justify
+    # staging or beyond (docs/aivo-educore-production/GPU_ARCHITECTURE.md).
+    if body["stage"] in ("staging", "canary", "production"):
+        gpu_profile = getattr(receipt.run, "gpu_profile", "cpu-proof")
+        if not isinstance(gpu_profile, str) or not gpu_profile or gpu_profile == "cpu-proof":
+            gate_issues.append(
+                "receipt:gpu-profile-cannot-justify-traffic:"
+                f"{gpu_profile or 'absent'} — staging and beyond require GPU "
+                "release evidence (a real GPU execution profile inside the "
+                "signed receipt run block)"
+            )
     if gate_issues:
         raise HTTPException(
             status_code=422,

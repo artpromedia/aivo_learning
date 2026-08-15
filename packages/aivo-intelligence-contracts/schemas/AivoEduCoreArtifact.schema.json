@@ -1,0 +1,247 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/AivoEduCoreArtifact.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/AivoEduCoreArtifact",
+  "definitions": {
+    "AivoEduCoreArtifact": {
+      "type": "object",
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "familyMember": {
+          "type": "string",
+          "enum": [
+            "aivo-educore",
+            "aivo-embed",
+            "aivo-rerank",
+            "aivo-safety",
+            "aivo-kt",
+            "aivo-policy",
+            "aivo-formative",
+            "aivo-vision",
+            "aivo-asr",
+            "aivo-tts",
+            "aivo-math",
+            "aivo-code"
+          ]
+        },
+        "modelVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifactKind": {
+          "type": "string",
+          "enum": [
+            "base_plus_adapter",
+            "merged_full",
+            "quantized",
+            "evaluation_report"
+          ]
+        },
+        "artifactDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "bundleDigest": {
+          "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+        },
+        "adapterDigest": {
+          "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+        },
+        "tokenizerDigest": {
+          "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+        },
+        "quantization": {
+          "type": "object",
+          "properties": {
+            "method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bits": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "reportDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            }
+          },
+          "required": [
+            "method",
+            "bits",
+            "reportDigest"
+          ],
+          "additionalProperties": false
+        },
+        "lineage": {
+          "type": "object",
+          "properties": {
+            "familyMember": {
+              "type": "string",
+              "enum": [
+                "aivo-educore",
+                "aivo-embed",
+                "aivo-rerank",
+                "aivo-safety",
+                "aivo-kt",
+                "aivo-policy",
+                "aivo-formative",
+                "aivo-vision",
+                "aivo-asr",
+                "aivo-tts",
+                "aivo-math",
+                "aivo-code"
+              ]
+            },
+            "aivoModelVersion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseCandidateId": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactId"
+            },
+            "baseModelRef": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseImmutableRevision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseWeightsDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            },
+            "baseTokenizerDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            },
+            "baseConfigDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            },
+            "baseModelCardDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            },
+            "baseLicenseDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            },
+            "trainingCampaignId": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactId"
+            },
+            "datasetManifestDigests": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+              },
+              "minItems": 1
+            },
+            "trainingRecipeVersion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "trainingCodeSha": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "runtimeImageDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            },
+            "artifactDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            },
+            "receiptDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            },
+            "scorecardDigest": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+            }
+          },
+          "required": [
+            "familyMember",
+            "aivoModelVersion",
+            "baseCandidateId",
+            "baseModelRef",
+            "baseImmutableRevision",
+            "baseWeightsDigest",
+            "baseTokenizerDigest",
+            "baseConfigDigest",
+            "baseModelCardDigest",
+            "baseLicenseDigest",
+            "trainingCampaignId",
+            "datasetManifestDigests",
+            "trainingRecipeVersion",
+            "trainingCodeSha",
+            "runtimeImageDigest",
+            "artifactDigest",
+            "receiptDigest",
+            "scorecardDigest"
+          ],
+          "additionalProperties": false
+        },
+        "modelCardDigest": {
+          "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+        },
+        "storageUri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sbomDigest": {
+          "$ref": "#/definitions/AivoEduCoreArtifact/properties/artifactDigest"
+        },
+        "signatureRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registeredAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "retirement": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "active",
+                "retired",
+                "revoked"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "at": {
+              "$ref": "#/definitions/AivoEduCoreArtifact/properties/registeredAt"
+            }
+          },
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "artifactId",
+        "familyMember",
+        "modelVersion",
+        "artifactKind",
+        "artifactDigest",
+        "bundleDigest",
+        "tokenizerDigest",
+        "lineage",
+        "modelCardDigest",
+        "storageUri",
+        "sizeBytes",
+        "registeredAt",
+        "retirement"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

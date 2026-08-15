@@ -1,0 +1,76 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/BaseModelApproval.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/BaseModelApproval",
+  "definitions": {
+    "BaseModelApproval": {
+      "type": "object",
+      "properties": {
+        "approvalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidateId": {
+          "$ref": "#/definitions/BaseModelApproval/properties/approvalId"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "rejected",
+            "commercially_blocked",
+            "revoked"
+          ]
+        },
+        "decidedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "secondApprover": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decidedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "approvalExpiresOn": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "snapshotWeightsDigestSeen": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "termsDigestSeen": {
+          "$ref": "#/definitions/BaseModelApproval/properties/snapshotWeightsDigestSeen"
+        },
+        "securityReviewDigestSeen": {
+          "$ref": "#/definitions/BaseModelApproval/properties/snapshotWeightsDigestSeen"
+        },
+        "compatibilityReportDigestSeen": {
+          "$ref": "#/definitions/BaseModelApproval/properties/snapshotWeightsDigestSeen"
+        },
+        "evaluationReportDigestSeen": {
+          "$ref": "#/definitions/BaseModelApproval/properties/snapshotWeightsDigestSeen"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "approvalId",
+        "candidateId",
+        "decision",
+        "decidedBy",
+        "decidedAt",
+        "snapshotWeightsDigestSeen",
+        "termsDigestSeen",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

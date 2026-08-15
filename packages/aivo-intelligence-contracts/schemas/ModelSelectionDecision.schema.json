@@ -1,0 +1,78 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/ModelSelectionDecision.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/ModelSelectionDecision",
+  "definitions": {
+    "ModelSelectionDecision": {
+      "type": "object",
+      "properties": {
+        "decisionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bakeoffId": {
+          "$ref": "#/definitions/ModelSelectionDecision/properties/decisionId"
+        },
+        "comparisonReportDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "recommendedCandidateId": {
+          "$ref": "#/definitions/ModelSelectionDecision/properties/decisionId"
+        },
+        "selectedCandidateId": {
+          "$ref": "#/definitions/ModelSelectionDecision/properties/decisionId"
+        },
+        "selectedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "secondApprover": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decidedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "rationaleRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rejectedCandidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "candidateId": {
+                "$ref": "#/definitions/ModelSelectionDecision/properties/decisionId"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "candidateId",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "decisionId",
+        "bakeoffId",
+        "comparisonReportDigest",
+        "selectedCandidateId",
+        "selectedBy",
+        "secondApprover",
+        "decidedAt",
+        "rationaleRef",
+        "rejectedCandidates"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

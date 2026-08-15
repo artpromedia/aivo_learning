@@ -9,6 +9,8 @@ from .routing_receipts import emit_routing_receipt
 from .self_hosted_route import (
     default_self_hosted_model,
     is_aivo_model,
+    last_fallback_reason,
+    rollout_cohort_key,
     should_try_self_hosted,
     try_self_hosted,
 )
@@ -191,6 +193,100 @@ def _extract_cache_metrics(usage) -> tuple[int, bool]:
     return cache_read, cache_read > 0
 
 
+# EP-28: mapping from the per-model route outcomes this gateway records to
+# the SERVING_ROUTE_KINDS vocabulary of the contracts (educore-production.ts).
+# Only outcomes that ATTEMPTED a serving mode appear here — breaker skips and
+# unconfigured-AIVO skips never tried a mode, so they add nothing to the
+# fallback chain.
+_SERVING_KIND_BY_OUTCOME = {
+    "served_self_hosted": "aivo_self_hosted",
+    "self_hosted_fell_back": "aivo_self_hosted",
+    "served": "hosted_fallback",
+    "error": "hosted_fallback",
+}
+
+
+def _build_model_route(
+    route: list[dict],
+    *,
+    tenant_id: str | None,
+    self_hosted_body: dict | None = None,
+    served_model: str | None = None,
+    task_class: str | None = None,
+    tutor_key: str | None = None,
+) -> dict:
+    """The EP-28 model_route receipt block, built ONLY from what actually
+    happened: the attempted route (→ fallbackChain in SERVING_ROUTE_KINDS
+    naming), the serving plane's own attribution fields when it served, the
+    recorded fallback reason when it did not, and the deterministic rollout
+    cohort key when a tenant-scoped self-hosted attempt was in play. A value
+    that is not derivable is OMITTED — never fabricated."""
+    chain: list[str] = []
+    self_hosted_model: str | None = None
+    fell_back_model: str | None = None
+    for entry in route:
+        kind = _SERVING_KIND_BY_OUTCOME.get(entry.get("outcome", ""))
+        if kind is None:
+            continue
+        if kind == "aivo_self_hosted" and self_hosted_model is None:
+            self_hosted_model = entry.get("model")
+        if entry.get("outcome") == "self_hosted_fell_back" and fell_back_model is None:
+            fell_back_model = entry.get("model")
+        if not chain or chain[-1] != kind:
+            chain.append(kind)
+    block: dict = {"fallbackChain": chain}
+    if task_class is not None:
+        block["taskClass"] = task_class
+    if tutor_key is not None:
+        block["tutorKey"] = tutor_key
+    if self_hosted_body is not None:
+        # Served by the AIVO plane: attribution comes from the plane's own
+        # response, field by field — a key the plane did not return is absent.
+        if served_model and is_aivo_model(served_model):
+            block["familyMember"] = served_model
+        for source_key, block_key in (
+            ("modelVersion", "aivoModelVersion"),
+            ("baseModelRef", "baseModelRef"),
+            ("artifactDigest", "artifactDigest"),
+            ("deploymentId", "deploymentId"),
+        ):
+            value = self_hosted_body.get(source_key)
+            if isinstance(value, str) and value.strip():
+                block[block_key] = value
+    elif fell_back_model is not None:
+        reason = last_fallback_reason(fell_back_model)
+        if reason:
+            block["fallbackReason"] = reason
+    if tenant_id and self_hosted_model:
+        block["rolloutCohort"] = rollout_cohort_key(self_hosted_model, tenant_id)
+    return block
+
+
+def _self_hosted_usage(body: dict) -> tuple[int, int, str]:
+    """(prompt_tokens, completion_tokens, usage_basis) from a serving-plane
+    response (EP-31). The plane passes the runtime's usage through verbatim;
+    both counts must be present, non-negative ints to count as "reported" —
+    a partial or malformed report keeps the honest zeros with basis
+    "unreported" rather than fabricating the missing half."""
+    usage = body.get("usage")
+    if isinstance(usage, dict):
+
+        def _count(*keys: str) -> int | None:
+            for key in keys:
+                value = usage.get(key)
+                if isinstance(value, bool):
+                    continue
+                if isinstance(value, int) and value >= 0:
+                    return value
+            return None
+
+        prompt_tokens = _count("promptTokens", "prompt_tokens")
+        completion_tokens = _count("completionTokens", "completion_tokens")
+        if prompt_tokens is not None and completion_tokens is not None:
+            return prompt_tokens, completion_tokens, "reported"
+    return 0, 0, "unreported"
+
+
 def _log_completion(
     *,
     model: str,
@@ -226,7 +322,13 @@ async def generate_completion(
     tenant_id: str | None = None,
     response_format: dict | None = None,
     prompt_version: str | None = None,
+    task_class: str | None = None,
+    tutor_key: str | None = None,
 ) -> dict:
+    # `task_class` / `tutor_key` are SERVER-derived context for the EP-28
+    # receipt block (ROUTING_TASK_CLASSES / TUTOR_KEYS vocab, validated
+    # fail-closed at emit time). Callers that have no such context pass
+    # nothing and the fields are omitted — never guessed here.
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability). Pre-flight
     # check: if the tenant has already burned through their daily cap, fail
     # fast with a structured error rather than spending more money on the
@@ -278,16 +380,38 @@ async def generate_completion(
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
                 content = str(self_hosted.get("output", ""))
+                # EP-31: meter what the plane actually reported; absent stays
+                # zeros with an honest "unreported" basis, never invented.
+                prompt_tokens, completion_tokens, usage_basis = _self_hosted_usage(
+                    self_hosted
+                )
+                cost_cents = (
+                    _calculate_cost(model, prompt_tokens, completion_tokens)
+                    if usage_basis == "reported"
+                    else 0
+                )
+                if usage_basis == "reported":
+                    _log_completion(
+                        model=model,
+                        prompt_tokens=prompt_tokens,
+                        completion_tokens=completion_tokens,
+                        cost_cents=cost_cents,
+                        cache_hit=False,
+                        cache_read_tokens=0,
+                    )
+                if tenant_id and cost_cents > 0:
+                    await get_ledger().record(tenant_id, cost_cents)
                 return {
                     "content": content,
                     "model": model,
-                    "prompt_tokens": 0,
-                    "completion_tokens": 0,
-                    "total_tokens": 0,
-                    "cost_cents": 0,
+                    "prompt_tokens": prompt_tokens,
+                    "completion_tokens": completion_tokens,
+                    "total_tokens": prompt_tokens + completion_tokens,
+                    "cost_cents": cost_cents,
                     "cache_hit": False,
                     "cache_read_tokens": 0,
                     "self_hosted": True,
+                    "usage_basis": usage_basis,
                     "deployment_id": self_hosted.get("deploymentId"),
                     # Serving receipt fields — a self-hosted claim downstream
                     # is only as good as the artifact identity behind it.
@@ -300,11 +424,20 @@ async def generate_completion(
                         route=route,
                         system_prompt=system_prompt,
                         response_content=content,
-                        prompt_tokens=0,
-                        completion_tokens=0,
-                        cost_cents=0,
+                        prompt_tokens=prompt_tokens,
+                        completion_tokens=completion_tokens,
+                        cost_cents=cost_cents,
                         cache_hit=False,
                         prompt_version=prompt_version,
+                        usage_basis=usage_basis,
+                        model_route=_build_model_route(
+                            route,
+                            tenant_id=tenant_id,
+                            self_hosted_body=self_hosted,
+                            served_model=model,
+                            task_class=task_class,
+                            tutor_key=tutor_key,
+                        ),
                     ),
                 }
             route.append({"model": model, "outcome": "self_hosted_fell_back"})
@@ -377,6 +510,12 @@ async def generate_completion(
                 cost_cents=cost_cents,
                 cache_hit=cache_hit,
                 prompt_version=prompt_version,
+                model_route=_build_model_route(
+                    route,
+                    tenant_id=tenant_id,
+                    task_class=task_class,
+                    tutor_key=tutor_key,
+                ),
             )
             return {
                 "content": content,
@@ -406,7 +545,11 @@ async def generate_chat_completion(
     stream: bool = False,
     tenant_id: str | None = None,
     prompt_version: str | None = None,
+    task_class: str | None = None,
+    tutor_key: str | None = None,
 ):
+    # `task_class` / `tutor_key`: see generate_completion — server-derived
+    # EP-28 receipt context only, omitted when a caller has none.
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability).
     if tenant_id:
         await get_ledger().check(tenant_id)
@@ -449,6 +592,27 @@ async def generate_chat_completion(
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
                 content = str(self_hosted.get("output", ""))
+                # EP-31: meter what the plane actually reported; absent stays
+                # zeros with an honest "unreported" basis, never invented.
+                prompt_tokens, completion_tokens, usage_basis = _self_hosted_usage(
+                    self_hosted
+                )
+                cost_cents = (
+                    _calculate_cost(model, prompt_tokens, completion_tokens)
+                    if usage_basis == "reported"
+                    else 0
+                )
+                if usage_basis == "reported":
+                    _log_completion(
+                        model=model,
+                        prompt_tokens=prompt_tokens,
+                        completion_tokens=completion_tokens,
+                        cost_cents=cost_cents,
+                        cache_hit=False,
+                        cache_read_tokens=0,
+                    )
+                if tenant_id and cost_cents > 0:
+                    await get_ledger().record(tenant_id, cost_cents)
                 system_text = next(
                     (str(m.get("content", "")) for m in messages if m.get("role") == "system"),
                     "",
@@ -456,13 +620,14 @@ async def generate_chat_completion(
                 return {
                     "content": content,
                     "model": model,
-                    "prompt_tokens": 0,
-                    "completion_tokens": 0,
-                    "total_tokens": 0,
-                    "cost_cents": 0,
+                    "prompt_tokens": prompt_tokens,
+                    "completion_tokens": completion_tokens,
+                    "total_tokens": prompt_tokens + completion_tokens,
+                    "cost_cents": cost_cents,
                     "cache_hit": False,
                     "cache_read_tokens": 0,
                     "self_hosted": True,
+                    "usage_basis": usage_basis,
                     "deployment_id": self_hosted.get("deploymentId"),
                     # Serving receipt fields — a self-hosted claim downstream
                     # is only as good as the artifact identity behind it.
@@ -475,11 +640,20 @@ async def generate_chat_completion(
                         route=route,
                         system_prompt=system_text,
                         response_content=content,
-                        prompt_tokens=0,
-                        completion_tokens=0,
-                        cost_cents=0,
+                        prompt_tokens=prompt_tokens,
+                        completion_tokens=completion_tokens,
+                        cost_cents=cost_cents,
                         cache_hit=False,
                         prompt_version=prompt_version,
+                        usage_basis=usage_basis,
+                        model_route=_build_model_route(
+                            route,
+                            tenant_id=tenant_id,
+                            self_hosted_body=self_hosted,
+                            served_model=model,
+                            task_class=task_class,
+                            tutor_key=tutor_key,
+                        ),
                     ),
                 }, model
             route.append({"model": model, "outcome": "self_hosted_fell_back"})
@@ -542,6 +716,12 @@ async def generate_chat_completion(
                     cost_cents=cost_cents,
                     cache_hit=cache_hit,
                     prompt_version=prompt_version,
+                    model_route=_build_model_route(
+                        route,
+                        tenant_id=tenant_id,
+                        task_class=task_class,
+                        tutor_key=tutor_key,
+                    ),
                 )
                 return {
                     "content": content,

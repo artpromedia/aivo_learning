@@ -1,0 +1,101 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/BaseModelCompatibilityReport.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/BaseModelCompatibilityReport",
+  "definitions": {
+    "BaseModelCompatibilityReport": {
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidateId": {
+          "$ref": "#/definitions/BaseModelCompatibilityReport/properties/reportId"
+        },
+        "snapshotId": {
+          "$ref": "#/definitions/BaseModelCompatibilityReport/properties/reportId"
+        },
+        "architectureFamily": {
+          "type": "string",
+          "enum": [
+            "qwen3_dense",
+            "qwen2_5_dense",
+            "llama_3_1",
+            "mistral_7b"
+          ]
+        },
+        "tokenizerLoads": {
+          "type": "boolean"
+        },
+        "chatTemplatePresent": {
+          "type": "boolean"
+        },
+        "specialTokensValid": {
+          "type": "boolean"
+        },
+        "toolCallFormatValidated": {
+          "type": "boolean"
+        },
+        "contextLengthVerified": {
+          "type": "boolean"
+        },
+        "verifiedContextLength": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "structuredOutputParses": {
+          "type": "boolean"
+        },
+        "quantizationCompatible": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "generatedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "reportDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "reportId",
+        "candidateId",
+        "snapshotId",
+        "architectureFamily",
+        "tokenizerLoads",
+        "chatTemplatePresent",
+        "specialTokensValid",
+        "toolCallFormatValidated",
+        "contextLengthVerified",
+        "structuredOutputParses",
+        "quantizationCompatible",
+        "issues",
+        "verdict",
+        "generatedAt",
+        "reportDigest"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

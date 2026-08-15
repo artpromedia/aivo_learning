@@ -25,6 +25,12 @@ export const AIVO_MODEL_FAMILY = [
   "aivo-vision",
   "aivo-asr",
   "aivo-tts",
+  // EduCore Production program: optional specialist ids. RESERVED (not in
+  // PLANNED_MODEL_FAMILY_MEMBERS) — campaign creation refuses them until a
+  // qualified specialist route is explicitly selected and the plan doc is
+  // amended. Additive V1.x change (contract 1.3.0).
+  "aivo-math",
+  "aivo-code",
 ] as const;
 export type AivoModelId = (typeof AIVO_MODEL_FAMILY)[number];
 

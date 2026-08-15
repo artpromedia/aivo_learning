@@ -1,0 +1,72 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/GpuExecutionProfile.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/GpuExecutionProfile",
+  "definitions": {
+    "GpuExecutionProfile": {
+      "type": "object",
+      "properties": {
+        "profileId": {
+          "type": "string",
+          "enum": [
+            "cpu-proof",
+            "single-h100-qlora",
+            "single-h200-qlora",
+            "single-gpu-eval",
+            "four-h100-sxm-80gb",
+            "four-h200-141gb",
+            "custom-reviewed"
+          ]
+        },
+        "gpuType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gpuCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "precision": {
+          "type": "string",
+          "enum": [
+            "bf16",
+            "fp16_grad_scaled",
+            "fp32",
+            "fp8_experimental"
+          ]
+        },
+        "sharding": {
+          "type": "string",
+          "enum": [
+            "none",
+            "fsdp2"
+          ]
+        },
+        "activationCheckpointing": {
+          "type": "boolean"
+        },
+        "distributedCheckpointing": {
+          "type": "boolean"
+        },
+        "interconnect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "profileId",
+        "gpuCount",
+        "precision",
+        "sharding",
+        "activationCheckpointing",
+        "distributedCheckpointing"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

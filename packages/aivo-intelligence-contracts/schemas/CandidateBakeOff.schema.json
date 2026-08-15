@@ -1,0 +1,149 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/CandidateBakeOff.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/CandidateBakeOff",
+  "definitions": {
+    "CandidateBakeOff": {
+      "type": "object",
+      "properties": {
+        "bakeoffId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "screening",
+            "finalist"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "running",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "suiteVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "corpusDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "recipeId": {
+          "type": "string",
+          "enum": [
+            "candidate_qlora_screen",
+            "continued_pretraining",
+            "tutor_sft",
+            "tool_use_sft",
+            "preference_dpo",
+            "distillation",
+            "full_parameter_finalist",
+            "quantization",
+            "evaluation_only"
+          ]
+        },
+        "recipeVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gpuProfileId": {
+          "type": "string",
+          "enum": [
+            "cpu-proof",
+            "single-h100-qlora",
+            "single-h200-qlora",
+            "single-gpu-eval",
+            "four-h100-sxm-80gb",
+            "four-h200-141gb",
+            "custom-reviewed"
+          ]
+        },
+        "candidateIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CandidateBakeOff/properties/bakeoffId"
+          },
+          "minItems": 1
+        },
+        "hardGateResults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "candidateId": {
+                "$ref": "#/definitions/CandidateBakeOff/properties/bakeoffId"
+              },
+              "gate": {
+                "type": "string",
+                "enum": [
+                  "commercial_use",
+                  "derivative_rights",
+                  "security",
+                  "artifact_integrity",
+                  "curriculum_grounding",
+                  "factual_correctness",
+                  "child_safety",
+                  "iep_504_boundaries",
+                  "pii",
+                  "prompt_injection",
+                  "cross_tenant_safety",
+                  "structured_actions",
+                  "tool_calls",
+                  "no_fabricated_tool_results",
+                  "fallback",
+                  "latency_ceiling",
+                  "memory_ceiling"
+                ]
+              },
+              "result": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "did_not_run"
+                ]
+              },
+              "measured": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "candidateId",
+              "gate",
+              "result"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "startedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "completedAt": {
+          "$ref": "#/definitions/CandidateBakeOff/properties/startedAt"
+        }
+      },
+      "required": [
+        "bakeoffId",
+        "stage",
+        "status",
+        "suiteVersion",
+        "corpusDigest",
+        "recipeId",
+        "recipeVersion",
+        "gpuProfileId",
+        "candidateIds",
+        "hardGateResults"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,113 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/AivoModelLineage.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/AivoModelLineage",
+  "definitions": {
+    "AivoModelLineage": {
+      "type": "object",
+      "properties": {
+        "familyMember": {
+          "type": "string",
+          "enum": [
+            "aivo-educore",
+            "aivo-embed",
+            "aivo-rerank",
+            "aivo-safety",
+            "aivo-kt",
+            "aivo-policy",
+            "aivo-formative",
+            "aivo-vision",
+            "aivo-asr",
+            "aivo-tts",
+            "aivo-math",
+            "aivo-code"
+          ]
+        },
+        "aivoModelVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseCandidateId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseModelRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseImmutableRevision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseWeightsDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "baseTokenizerDigest": {
+          "$ref": "#/definitions/AivoModelLineage/properties/baseWeightsDigest"
+        },
+        "baseConfigDigest": {
+          "$ref": "#/definitions/AivoModelLineage/properties/baseWeightsDigest"
+        },
+        "baseModelCardDigest": {
+          "$ref": "#/definitions/AivoModelLineage/properties/baseWeightsDigest"
+        },
+        "baseLicenseDigest": {
+          "$ref": "#/definitions/AivoModelLineage/properties/baseWeightsDigest"
+        },
+        "trainingCampaignId": {
+          "$ref": "#/definitions/AivoModelLineage/properties/baseCandidateId"
+        },
+        "datasetManifestDigests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AivoModelLineage/properties/baseWeightsDigest"
+          },
+          "minItems": 1
+        },
+        "trainingRecipeVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainingCodeSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "runtimeImageDigest": {
+          "$ref": "#/definitions/AivoModelLineage/properties/baseWeightsDigest"
+        },
+        "artifactDigest": {
+          "$ref": "#/definitions/AivoModelLineage/properties/baseWeightsDigest"
+        },
+        "receiptDigest": {
+          "$ref": "#/definitions/AivoModelLineage/properties/baseWeightsDigest"
+        },
+        "scorecardDigest": {
+          "$ref": "#/definitions/AivoModelLineage/properties/baseWeightsDigest"
+        }
+      },
+      "required": [
+        "familyMember",
+        "aivoModelVersion",
+        "baseCandidateId",
+        "baseModelRef",
+        "baseImmutableRevision",
+        "baseWeightsDigest",
+        "baseTokenizerDigest",
+        "baseConfigDigest",
+        "baseModelCardDigest",
+        "baseLicenseDigest",
+        "trainingCampaignId",
+        "datasetManifestDigests",
+        "trainingRecipeVersion",
+        "trainingCodeSha",
+        "runtimeImageDigest",
+        "artifactDigest",
+        "receiptDigest",
+        "scorecardDigest"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

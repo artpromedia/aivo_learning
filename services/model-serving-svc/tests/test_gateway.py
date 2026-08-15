@@ -30,9 +30,15 @@ def client():
         yield c
 
 
-def signed_receipt_for(binding, data_origin="real"):
+def signed_receipt_for(binding, data_origin="real", gpu_profile="single-h100-qlora"):
     """A SIGNED receipt matching this binding's identity and artifact —
-    what the campaign pipeline hands to registration (ADR 0018)."""
+    what the campaign pipeline hands to registration (ADR 0018).
+
+    gpu_profile defaults to a GPU profile because most callers register
+    traffic stages, which the Phase 18 gate refuses for "cpu-proof"
+    receipts — this is a test fixture simulating what a GPU run hands
+    registration, never a claim that a GPU ran. The cpu-proof refusal
+    itself is covered in test_receipt_gate.py."""
     from aivo_ml.receipts import (
         TrainingInputs,
         TrainingReceipt,
@@ -62,6 +68,7 @@ def signed_receipt_for(binding, data_origin="real"):
             steps_planned=100,
             tokens_seen=1_000_000,
             final_loss=2.0,
+            gpu_profile=gpu_profile,
         ),
     )
     sign_receipt(receipt, signer="gateway-test", keyring=keyring_from_env())
@@ -225,3 +232,201 @@ def test_shadow_invoke_without_runtime_is_unavailable(client, monkeypatch):
 def test_shadow_invoke_requires_token(client):
     res = client.post("/api/model-serving/v1/aivo-embed/shadow-invoke", json={})
     assert res.status_code == 401
+
+
+# ── EP-25 / EP-26 / EP-31: attribution verification, stage-aware canary
+#    cohorts, usage pass-through. The stub below is NOT a mock model — it is
+#    a loopback wire endpoint whose exact JSON the test dictates, so every
+#    assertion is about what the GATEWAY does with a runtime's bytes.
+
+
+@pytest.fixture()
+def stub_runtime():
+    """Loopback HTTP endpoint answering POST /invoke with a test-set JSON
+    payload (loopback is egress-allowed by default). Tests mutate
+    state['payload'] to stamp — or omit — runtime self-attribution/usage."""
+    import json as jsonlib
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    state = {"payload": {}}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):  # http.server handler API name
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            body = jsonlib.dumps(state["payload"]).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *_args):  # keep pytest output clean
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_address[1]}", state
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=5)
+
+
+def _runtime_env_key(model_id):
+    return "AIVO_MODEL_RUNTIME_" + model_id.upper().replace("-", "_") + "_URL"
+
+
+BOUND_DIGEST = "sha256:" + "b" * 64  # the digest _binding() registers
+
+
+def test_invoke_refuses_runtime_artifact_digest_mismatch(client, monkeypatch, stub_runtime):
+    url, state = stub_runtime
+    model = "aivo-safety"
+    version = f"1.0.0-{uuid.uuid4().hex[:8]}"
+    _seed_production(client, model_id=model, version=version)
+    monkeypatch.setenv(_runtime_env_key(model), url)
+    # The runtime stamps a DIFFERENT artifact than the binding row: the
+    # gateway must refuse rather than attribute the wrong weights.
+    state["payload"] = {"output": "x", "artifactDigest": "sha256:" + "f" * 64}
+    res = client.post(f"/api/model-serving/v1/{model}/invoke", json={"prompt": "p"}, headers=TOKEN)
+    assert res.status_code == 502
+    envelope = res.json()["unavailable"]
+    assert envelope["reasonCodes"] == ["artifact-digest-mismatch"]
+    assert envelope["fallback"] == "none"
+
+
+def test_invoke_marks_missing_runtime_digest_as_unverified(client, monkeypatch, stub_runtime):
+    url, state = stub_runtime
+    model = "aivo-safety"
+    version = f"1.0.0-{uuid.uuid4().hex[:8]}"
+    _seed_production(client, model_id=model, version=version)
+    monkeypatch.setenv(_runtime_env_key(model), url)
+    # No self-stamped digest: served, but truthfully marked — never a
+    # fabricated verification.
+    state["payload"] = {"output": "x"}
+    res = client.post(f"/api/model-serving/v1/{model}/invoke", json={"prompt": "p"}, headers=TOKEN)
+    assert res.status_code == 200
+    body = res.json()
+    assert body["reasonCodes"] == ["runtime-attribution-unverified"]
+    assert body["output"] == {"output": "x"}
+    assert "usage" not in body  # runtime reported none — none invented
+
+
+def test_invoke_passes_runtime_usage_through_verbatim(client, monkeypatch, stub_runtime):
+    url, state = stub_runtime
+    model = "aivo-safety"
+    version = f"1.0.0-{uuid.uuid4().hex[:8]}"
+    _seed_production(client, model_id=model, version=version)
+    monkeypatch.setenv(_runtime_env_key(model), url)
+    usage = {"promptTokens": 12, "completionTokens": 34}
+    state["payload"] = {"output": "x", "artifactDigest": BOUND_DIGEST, "usage": usage}
+    res = client.post(f"/api/model-serving/v1/{model}/invoke", json={"prompt": "p"}, headers=TOKEN)
+    assert res.status_code == 200
+    body = res.json()
+    assert body["usage"] == usage  # verbatim from the runtime
+    # Verified attribution: matching stamp → no unverified marker.
+    assert "reasonCodes" not in body
+
+
+def _seed_canary_and_production(client, model_id, version):
+    """_seed_production climbs offline→…→canary→production; the canary
+    deactivation is per-(model, stage), so BOTH canary and production stay
+    active. Returns (canary_deployment_id, production_deployment_id)."""
+    prod = _seed_production(client, model_id=model_id, version=version)
+    listed = client.get(
+        "/api/model-serving/deployments", params={"modelId": model_id, "active": True}
+    ).json()["deployments"]
+    canary_ids = [d["deployment_id"] for d in listed if d["stage"] == "canary"]
+    assert len(canary_ids) == 1, "expected exactly one active canary binding"
+    return canary_ids[0], prod["deploymentId"]
+
+
+def test_canary_and_production_active_no_header_serves_production(
+    client, monkeypatch, stub_runtime
+):
+    url, state = stub_runtime
+    model = "aivo-kt"
+    _canary_id, prod_id = _seed_canary_and_production(
+        client, model, f"1.0.0-{uuid.uuid4().hex[:8]}"
+    )
+    monkeypatch.setenv(_runtime_env_key(model), url)
+    monkeypatch.setenv("AIVO_MODEL_ROLLOUT_PERCENT_AIVO_KT", "100")
+    state["payload"] = {"output": "x", "artifactDigest": BOUND_DIGEST}
+    # Even at percent 100: no cohort key → production is authoritative.
+    res = client.post(f"/api/model-serving/v1/{model}/invoke", json={"prompt": "p"}, headers=TOKEN)
+    assert res.status_code == 200
+    body = res.json()
+    assert body["stage"] == "production"
+    assert body["deploymentId"] == prod_id
+
+
+def _key_with_bucket(model_id, predicate):
+    """Deterministically search for a cohort key whose bucket satisfies the
+    predicate — the test computes real buckets, never assumes them."""
+    from model_serving_svc.routes.invoke import _rollout_bucket
+
+    for i in range(1000):
+        key = f"cohort-{i}"
+        if predicate(_rollout_bucket(model_id, key)):
+            return key
+    pytest.fail("no cohort key found in 1000 candidates")
+
+
+def test_rollout_key_below_percent_serves_canary_above_serves_production(
+    client, monkeypatch, stub_runtime
+):
+    url, state = stub_runtime
+    model = "aivo-kt"
+    canary_id, prod_id = _seed_canary_and_production(
+        client, model, f"2.0.0-{uuid.uuid4().hex[:8]}"
+    )
+    monkeypatch.setenv(_runtime_env_key(model), url)
+    monkeypatch.setenv("AIVO_MODEL_ROLLOUT_PERCENT_AIVO_KT", "50")
+    state["payload"] = {"output": "x", "artifactDigest": BOUND_DIGEST}
+
+    below = _key_with_bucket(model, lambda b: b < 50)
+    res = client.post(
+        f"/api/model-serving/v1/{model}/invoke",
+        json={"prompt": "p"},
+        headers={**TOKEN, "x-aivo-rollout-key": below},
+    )
+    assert res.status_code == 200
+    assert res.json()["stage"] == "canary"
+    assert res.json()["deploymentId"] == canary_id
+
+    above = _key_with_bucket(model, lambda b: b >= 50)
+    res = client.post(
+        f"/api/model-serving/v1/{model}/invoke",
+        json={"prompt": "p"},
+        headers={**TOKEN, "x-aivo-rollout-key": above},
+    )
+    assert res.status_code == 200
+    assert res.json()["stage"] == "production"
+    assert res.json()["deploymentId"] == prod_id
+
+
+def test_rollout_percent_zero_always_serves_production(client, monkeypatch, stub_runtime):
+    url, state = stub_runtime
+    model = "aivo-kt"
+    _canary_id, prod_id = _seed_canary_and_production(
+        client, model, f"3.0.0-{uuid.uuid4().hex[:8]}"
+    )
+    monkeypatch.setenv(_runtime_env_key(model), url)
+    state["payload"] = {"output": "x", "artifactDigest": BOUND_DIGEST}
+    # A cohort key that WOULD be admitted at percent 50 is still refused
+    # when the percent env is unset (default 0) or explicitly "0".
+    lowest = _key_with_bucket(model, lambda b: b < 50)
+    for percent_env in (None, "0"):
+        if percent_env is None:
+            monkeypatch.delenv("AIVO_MODEL_ROLLOUT_PERCENT_AIVO_KT", raising=False)
+        else:
+            monkeypatch.setenv("AIVO_MODEL_ROLLOUT_PERCENT_AIVO_KT", percent_env)
+        res = client.post(
+            f"/api/model-serving/v1/{model}/invoke",
+            json={"prompt": "p"},
+            headers={**TOKEN, "x-aivo-rollout-key": lowest},
+        )
+        assert res.status_code == 200
+        assert res.json()["stage"] == "production"
+        assert res.json()["deploymentId"] == prod_id

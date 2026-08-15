@@ -1,0 +1,148 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/AivoDeploymentQualification.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/AivoDeploymentQualification",
+  "definitions": {
+    "AivoDeploymentQualification": {
+      "type": "object",
+      "properties": {
+        "qualificationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifactId": {
+          "$ref": "#/definitions/AivoDeploymentQualification/properties/qualificationId"
+        },
+        "artifactDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "scorecardDigest": {
+          "$ref": "#/definitions/AivoDeploymentQualification/properties/artifactDigest"
+        },
+        "perTutorVerdicts": {
+          "type": "object",
+          "properties": {
+            "nova": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "not_run",
+                "insufficient_evidence",
+                "blocked",
+                "warning"
+              ]
+            },
+            "sage": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "spark": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "chrono": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "pixel": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "echo": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "harmony": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "atlas": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "cadence": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "vigor": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "lingua": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "forge": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "compass": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            },
+            "muse": {
+              "$ref": "#/definitions/AivoDeploymentQualification/properties/perTutorVerdicts/properties/nova"
+            }
+          },
+          "required": [
+            "nova",
+            "sage",
+            "spark",
+            "chrono",
+            "pixel",
+            "echo",
+            "harmony",
+            "atlas",
+            "cadence",
+            "vigor",
+            "lingua",
+            "forge",
+            "compass",
+            "muse"
+          ],
+          "additionalProperties": false
+        },
+        "iepAgentVerdict": {
+          "type": "string",
+          "enum": [
+            "certified",
+            "blocked"
+          ]
+        },
+        "hardGateFailures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "qualifiedStageCeiling": {
+          "type": "string",
+          "enum": [
+            "offline",
+            "shadow",
+            "staging",
+            "canary",
+            "production"
+          ]
+        },
+        "decidedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "secondApprover": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decidedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "qualificationId",
+        "artifactId",
+        "artifactDigest",
+        "scorecardDigest",
+        "perTutorVerdicts",
+        "iepAgentVerdict",
+        "hardGateFailures",
+        "qualifiedStageCeiling",
+        "decidedBy",
+        "decidedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

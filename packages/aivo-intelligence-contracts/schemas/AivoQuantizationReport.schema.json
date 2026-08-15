@@ -1,0 +1,86 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/AivoQuantizationReport.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/AivoQuantizationReport",
+  "definitions": {
+    "AivoQuantizationReport": {
+      "type": "object",
+      "properties": {
+        "reportId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceArtifactDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "quantizedArtifactDigest": {
+          "$ref": "#/definitions/AivoQuantizationReport/properties/sourceArtifactDigest"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "awq_int4",
+            "int8_dynamic",
+            "fp8"
+          ]
+        },
+        "bits": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evalDeltas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "category": {
+                "type": "string",
+                "minLength": 1
+              },
+              "beforeScore": {
+                "type": "number"
+              },
+              "afterScore": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "category",
+              "beforeScore",
+              "afterScore"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "generatedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "reportDigest": {
+          "$ref": "#/definitions/AivoQuantizationReport/properties/sourceArtifactDigest"
+        }
+      },
+      "required": [
+        "reportId",
+        "sourceArtifactDigest",
+        "quantizedArtifactDigest",
+        "method",
+        "bits",
+        "evalDeltas",
+        "verdict",
+        "generatedAt",
+        "reportDigest"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

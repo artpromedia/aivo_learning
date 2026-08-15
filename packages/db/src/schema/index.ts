@@ -106,6 +106,7 @@ export * from "./lesson-explainer.js";
 export * from "./access-barriers.js";
 export * from "./decision-settlement.js";
 export * from "./model-program.js";
+export * from "./model-deployments.js";
 export * from "./sped-iep-core.js";
 export * from "./sped-iep-supports.js";
 export * from "./sped-iep-process.js";

@@ -1,0 +1,92 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/BaseModelSnapshot.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/BaseModelSnapshot",
+  "definitions": {
+    "BaseModelSnapshot": {
+      "type": "object",
+      "properties": {
+        "snapshotId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidateId": {
+          "$ref": "#/definitions/BaseModelSnapshot/properties/snapshotId"
+        },
+        "immutableRevision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weightsDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "tokenizerDigest": {
+          "$ref": "#/definitions/BaseModelSnapshot/properties/weightsDigest"
+        },
+        "configDigest": {
+          "$ref": "#/definitions/BaseModelSnapshot/properties/weightsDigest"
+        },
+        "modelCardDigest": {
+          "$ref": "#/definitions/BaseModelSnapshot/properties/weightsDigest"
+        },
+        "licenseTextDigest": {
+          "$ref": "#/definitions/BaseModelSnapshot/properties/weightsDigest"
+        },
+        "acceptableUsePolicyDigest": {
+          "$ref": "#/definitions/BaseModelSnapshot/properties/weightsDigest"
+        },
+        "fileManifest": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "byteSize": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "byteSize"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "capturedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "capturedBy": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "snapshotId",
+        "candidateId",
+        "immutableRevision",
+        "weightsDigest",
+        "tokenizerDigest",
+        "configDigest",
+        "modelCardDigest",
+        "licenseTextDigest",
+        "fileManifest",
+        "capturedAt",
+        "capturedBy"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

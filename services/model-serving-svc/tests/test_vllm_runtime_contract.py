@@ -15,17 +15,17 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("fastapi")
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
 RUNTIME_DIR = Path(__file__).resolve().parents[1] / "runtime-vllm"
 sys.path.insert(0, str(RUNTIME_DIR))
 
+from aivo_vllm_runtime.server import build_app  # noqa: E402
 from aivo_vllm_runtime.verify import (  # noqa: E402
     BundleVerificationError,
     fetch_bundle,
     verify_bundle_dir,
 )
-from aivo_vllm_runtime.server import build_app  # noqa: E402
 
 
 class FakeEngine:

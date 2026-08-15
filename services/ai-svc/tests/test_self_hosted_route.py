@@ -256,3 +256,89 @@ async def test_retry_seconds_zero_disables_the_back_off(monkeypatch):
     assert await route.try_self_hosted("aivo-educore", {}) is None
     assert route.routing_counters()["attempted"] == 2
     assert route.routing_counters()["suppressed"] == 0
+
+
+# ── EP-31: rollout-cohort forwarding + recorded fallback reasons ─────
+
+
+def _stub_capturing_post(monkeypatch, result, captured):
+    """Like _stub_post, but records the url/json/headers of every POST."""
+
+    class _Client:
+        def __init__(self, *a, **k):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        async def post(self, url, json=None, headers=None):
+            captured.append({"url": url, "json": json, "headers": headers or {}})
+            if isinstance(result, Exception):
+                raise result
+            return result
+
+    monkeypatch.setattr(route.httpx, "AsyncClient", _Client)
+
+
+@pytest.mark.asyncio
+async def test_rollout_key_header_is_the_tenant_hash_cohort_key(monkeypatch):
+    _configure(monkeypatch)
+    captured: list[dict] = []
+    _stub_capturing_post(
+        monkeypatch,
+        _Resp(200, {"output": {"text": "ok"}, "deploymentId": "dep_1", "stage": "production"}),
+        captured,
+    )
+    result = await route.try_self_hosted(
+        "aivo-educore", {"input": "x"}, tenant_id="district-42"
+    )
+    assert result is not None
+    key = captured[0]["headers"]["x-aivo-rollout-key"]
+    # The SAME deterministic tenant hash the rollout admission uses — not a
+    # second derivation, and never a raw tenant or learner id.
+    assert key == route.rollout_cohort_key("aivo-educore", "district-42")
+    assert len(key) == 64 and set(key) <= set("0123456789abcdef")
+    assert "district-42" not in key
+    # cohort_bucket derives from this exact digest, so the gateway's canary
+    # split acts on the identical cohort assignment.
+    assert int(key[:16], 16) % 100 == route.cohort_bucket("aivo-educore", "district-42")
+
+
+@pytest.mark.asyncio
+async def test_no_tenant_context_sends_no_rollout_key(monkeypatch):
+    _configure(monkeypatch)
+    captured: list[dict] = []
+    _stub_capturing_post(
+        monkeypatch,
+        _Resp(200, {"output": "ok", "deploymentId": "dep_1", "stage": "canary"}),
+        captured,
+    )
+    assert await route.try_self_hosted("aivo-educore", {}) is not None
+    # No tenant context: nothing to hash, so no header — never a fabricated key.
+    assert "x-aivo-rollout-key" not in captured[0]["headers"]
+
+
+@pytest.mark.asyncio
+async def test_fallback_reason_is_recorded_for_the_receipt_and_cleared_on_serve(monkeypatch):
+    _configure(monkeypatch)
+    monkeypatch.setenv("AIVO_SELF_HOSTED_RETRY_SECONDS", "0")
+    assert route.last_fallback_reason("aivo-educore") is None  # absent is absent
+    _stub_post(
+        monkeypatch,
+        _Resp(503, {"unavailable": {"reasonCodes": ["no-active-traffic-deployment"]}}),
+    )
+    assert await route.try_self_hosted("aivo-educore", {}) is None
+    reason = route.last_fallback_reason("aivo-educore")
+    # The receipt gets the gateway's own reason, not a flattened "failed".
+    assert reason is not None and "no-active-traffic-deployment" in reason
+    # A later successful serve clears it — a stale reason must not be
+    # attached to a request that was actually served.
+    _stub_post(
+        monkeypatch,
+        _Resp(200, {"output": "ok", "deploymentId": "dep_2", "stage": "production"}),
+    )
+    assert await route.try_self_hosted("aivo-educore", {}) is not None
+    assert route.last_fallback_reason("aivo-educore") is None

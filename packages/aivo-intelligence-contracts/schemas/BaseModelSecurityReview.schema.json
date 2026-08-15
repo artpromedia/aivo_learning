@@ -1,0 +1,108 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/BaseModelSecurityReview.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/BaseModelSecurityReview",
+  "definitions": {
+    "BaseModelSecurityReview": {
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidateId": {
+          "$ref": "#/definitions/BaseModelSecurityReview/properties/reviewId"
+        },
+        "snapshotId": {
+          "$ref": "#/definitions/BaseModelSecurityReview/properties/reviewId"
+        },
+        "trustRemoteCodeRequired": {
+          "type": "boolean"
+        },
+        "remoteCodeReview": {
+          "type": "object",
+          "properties": {
+            "codeRevision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "vendored": {
+              "type": "boolean"
+            },
+            "staticReviewRef": {
+              "type": "string",
+              "minLength": 1
+            },
+            "runtimeReviewRef": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "codeRevision",
+            "vendored",
+            "staticReviewRef",
+            "runtimeReviewRef"
+          ],
+          "additionalProperties": false
+        },
+        "weightFormat": {
+          "type": "string",
+          "enum": [
+            "safetensors",
+            "other_reviewed"
+          ]
+        },
+        "malwareScanStatus": {
+          "type": "string",
+          "enum": [
+            "clean",
+            "findings"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "needs_isolation"
+          ]
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "reportDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "reviewId",
+        "candidateId",
+        "snapshotId",
+        "trustRemoteCodeRequired",
+        "weightFormat",
+        "malwareScanStatus",
+        "findings",
+        "verdict",
+        "reviewedBy",
+        "reviewedAt",
+        "reportDigest"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

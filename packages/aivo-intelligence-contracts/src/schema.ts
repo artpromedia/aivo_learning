@@ -68,12 +68,45 @@ import {
 import { API_ERROR_CODES, FALLBACK_KINDS } from "./envelopes.js";
 import { DATA_PURPOSES } from "./privacy.js";
 import {
+  CAMPAIGN_MANIFEST_ROLES,
   PLANNED_MODEL_FAMILY_MEMBERS,
   TRAINING_CAMPAIGN_STATES,
   TRAINING_CAMPAIGN_TRACKS,
   TRAINING_MANIFEST_STATUSES,
   TRAINING_SOURCE_CLASSES,
 } from "./model-program.js";
+import {
+  ALLOWED_ROUTING_PREDICATE_ATTRIBUTES,
+  ARCHITECTURE_FAMILIES,
+  ARTIFACT_KINDS,
+  ARTIFACT_RETIREMENT_STATES,
+  BAKEOFF_HARD_GATES,
+  BAKEOFF_STAGES,
+  BAKEOFF_STATUSES,
+  BASE_MODEL_APPROVAL_STATES,
+  BASE_MODEL_DECISIONS,
+  BASE_MODEL_PROVIDERS,
+  BASE_MODEL_TYPES,
+  CAPACITY_PLANES,
+  CAPACITY_WARNINGS,
+  EVAL_CATEGORY_VERDICTS,
+  GPU_PROFILE_IDS,
+  HARD_GATE_RESULTS,
+  IEP_AGENT_VERDICTS,
+  IEP_TASK_CLASSES,
+  PRECISION_MODES,
+  QUANTIZATION_METHODS,
+  ROUTING_POLICY_STATES,
+  ROUTING_TASK_CLASSES,
+  SECURITY_REVIEW_VERDICTS,
+  SERVING_ROUTE_KINDS,
+  SHARDING_MODES,
+  STAGE_OUTCOMES,
+  TERM_STATES,
+  TRAINING_RECIPE_IDS,
+  TRAINING_STAGE_KINDS,
+  WEIGHT_FORMATS,
+} from "./educore-production.js";
 
 /* ----------------------------- Primitives ----------------------------- */
 
@@ -988,6 +1021,677 @@ export const tutorAgentReadinessSchema = z
   })
   .strict();
 
+/* ----------------------- EduCore production (1.3.0) -------------------- */
+
+const gitSha = z.string().regex(/^[0-9a-f]{40}$/, "must be a full git commit SHA");
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be a calendar date (YYYY-MM-DD)");
+const evalCategoryVerdictSchema = z.enum(EVAL_CATEGORY_VERDICTS);
+const gpuProfileIdSchema = z.enum(GPU_PROFILE_IDS);
+const precisionModeSchema = z.enum(PRECISION_MODES);
+const architectureFamilySchema = z.enum(ARCHITECTURE_FAMILIES);
+const termStateSchema = z.enum(TERM_STATES);
+
+export const baseModelCandidateSchema = z
+  .object({
+    candidateId: id,
+    modelRef: z.string().min(1),
+    provider: z.enum(BASE_MODEL_PROVIDERS),
+    immutableRevision: z.string().min(1),
+    displayName: z.string().min(1),
+    architectureFamily: architectureFamilySchema,
+    modelType: z.enum(BASE_MODEL_TYPES),
+    parameterCountM: z.number().positive(),
+    activeParameterCountM: z.number().positive().optional(),
+    contextLength: z.number().int().min(1),
+    tokenizerRef: z.string().min(1),
+    licenseIdentifier: z.string().min(1),
+    approvalState: z.enum(BASE_MODEL_APPROVAL_STATES),
+    metadataVerified: z.boolean(),
+    registeredAt: rfc3339,
+  })
+  .strict()
+  /* A candidate registered from intent alone cannot claim verified metadata. */
+  .refine((c) => c.approvalState !== "metadata_unverified" || !c.metadataVerified, {
+    message: "metadata_unverified candidates must have metadataVerified=false",
+  });
+
+const baseModelSnapshotFileSchema = z
+  .object({
+    path: z.string().min(1),
+    sha256: sha256Hex,
+    byteSize: z.number().int().min(0),
+  })
+  .strict();
+
+export const baseModelSnapshotSchema = z
+  .object({
+    snapshotId: id,
+    candidateId: id,
+    immutableRevision: z.string().min(1),
+    weightsDigest: sha256Digest,
+    tokenizerDigest: sha256Digest,
+    configDigest: sha256Digest,
+    modelCardDigest: sha256Digest,
+    licenseTextDigest: sha256Digest,
+    acceptableUsePolicyDigest: sha256Digest.optional(),
+    fileManifest: z.array(baseModelSnapshotFileSchema).min(1),
+    capturedAt: rfc3339,
+    capturedBy: z.string().min(1),
+  })
+  .strict();
+
+export const baseModelTermsSchema = z
+  .object({
+    candidateId: id,
+    snapshotId: id,
+    licenseIdentifier: z.string().min(1),
+    licenseTextDigest: sha256Digest,
+    commercialUse: termStateSchema,
+    derivativeModels: termStateSchema,
+    redistribution: termStateSchema,
+    modelOutputTraining: termStateSchema,
+    attributionRequirements: z.array(z.string().min(1)),
+    namingRequirements: z.array(z.string().min(1)),
+    geographicRestrictions: z.array(z.string().min(1)),
+    fieldOfUseRestrictions: z.array(z.string().min(1)),
+    scaleOrRevenueRestrictions: z.array(z.string().min(1)),
+    agreementReference: z.string().min(1).optional(),
+    reviewedBy: z.string().min(1).optional(),
+    reviewedAt: rfc3339.optional(),
+  })
+  .strict();
+
+export const baseModelApprovalSchema = z
+  .object({
+    approvalId: id,
+    candidateId: id,
+    decision: z.enum(BASE_MODEL_DECISIONS),
+    decidedBy: z.string().min(1),
+    secondApprover: z.string().min(1).optional(),
+    decidedAt: rfc3339,
+    approvalExpiresOn: isoDate.optional(),
+    snapshotWeightsDigestSeen: sha256Digest,
+    termsDigestSeen: sha256Digest,
+    securityReviewDigestSeen: sha256Digest.optional(),
+    compatibilityReportDigestSeen: sha256Digest.optional(),
+    evaluationReportDigestSeen: sha256Digest.optional(),
+    reason: z.string().min(1),
+  })
+  .strict()
+  /* Two-person rule: approval requires a DISTINCT second human. */
+  .refine(
+    (a) =>
+      a.decision !== "approved" ||
+      (a.secondApprover !== undefined && a.secondApprover !== a.decidedBy),
+    { message: "approved decisions require a distinct secondApprover" },
+  )
+  /* An approval that never expires cannot be re-reviewed. */
+  .refine((a) => a.decision !== "approved" || a.approvalExpiresOn !== undefined, {
+    message: "approved decisions require approvalExpiresOn",
+  });
+
+const remoteCodeReviewSchema = z
+  .object({
+    codeRevision: z.string().min(1),
+    vendored: z.boolean(),
+    staticReviewRef: z.string().min(1),
+    runtimeReviewRef: z.string().min(1),
+  })
+  .strict();
+
+export const baseModelSecurityReviewSchema = z
+  .object({
+    reviewId: id,
+    candidateId: id,
+    snapshotId: id,
+    trustRemoteCodeRequired: z.boolean(),
+    remoteCodeReview: remoteCodeReviewSchema.optional(),
+    weightFormat: z.enum(WEIGHT_FORMATS),
+    malwareScanStatus: z.enum(["clean", "findings"]),
+    findings: z.array(z.string().min(1)),
+    verdict: z.enum(SECURITY_REVIEW_VERDICTS),
+    reviewedBy: z.string().min(1),
+    reviewedAt: rfc3339,
+    reportDigest: sha256Digest,
+  })
+  .strict()
+  /* A remote-code model without a completed code review cannot pass. */
+  .refine((r) => !r.trustRemoteCodeRequired || r.remoteCodeReview !== undefined, {
+    message: "trustRemoteCodeRequired requires a completed remoteCodeReview",
+  });
+
+export const baseModelCompatibilityReportSchema = z
+  .object({
+    reportId: id,
+    candidateId: id,
+    snapshotId: id,
+    architectureFamily: architectureFamilySchema,
+    tokenizerLoads: z.boolean(),
+    chatTemplatePresent: z.boolean(),
+    specialTokensValid: z.boolean(),
+    toolCallFormatValidated: z.boolean(),
+    contextLengthVerified: z.boolean(),
+    verifiedContextLength: z.number().int().min(1).optional(),
+    structuredOutputParses: z.boolean(),
+    quantizationCompatible: z.array(z.string().min(1)),
+    issues: z.array(z.string().min(1)),
+    verdict: z.enum(["pass", "fail"]),
+    generatedAt: rfc3339,
+    reportDigest: sha256Digest,
+  })
+  .strict()
+  /* A verified context length must be recorded, not merely claimed. */
+  .refine((r) => !r.contextLengthVerified || r.verifiedContextLength !== undefined, {
+    message: "contextLengthVerified requires verifiedContextLength",
+  });
+
+export const modelTrainingRecipeSchema = z
+  .object({
+    recipeId: z.enum(TRAINING_RECIPE_IDS),
+    recipeVersion: z.string().min(1),
+    allowedFamilyMembers: z.array(z.enum(AIVO_MODEL_FAMILY)).min(1),
+    allowedModelTypes: z.array(z.enum(BASE_MODEL_TYPES)).min(1),
+    /* Roles are the closed CAMPAIGN_MANIFEST_ROLES vocabulary — fail closed. */
+    requiredDatasetRoles: z.array(z.enum(CAMPAIGN_MANIFEST_ROLES)),
+    requiredRights: z.array(z.string().min(1)),
+    requiredBaseState: z.enum(BASE_MODEL_APPROVAL_STATES),
+    precision: precisionModeSchema,
+    optimizer: z.string().min(1),
+    sequenceLength: z.number().int().min(1),
+    batchSize: z.number().int().min(1),
+    gradientAccumulation: z.number().int().min(1),
+    checkpointPolicy: z
+      .object({
+        cadenceSteps: z.number().int().min(1).optional(),
+        cadenceMinutes: z.number().int().min(1).optional(),
+        retainLast: z.number().int().min(0),
+        retainDaysPostCampaign: z.number().int().min(0),
+      })
+      .strict()
+      /* Exactly one cadence dimension is set. */
+      .refine((p) => (p.cadenceSteps !== undefined) !== (p.cadenceMinutes !== undefined), {
+        message: "exactly one of cadenceSteps / cadenceMinutes must be set",
+      }),
+    evaluationPolicy: z
+      .object({
+        suiteVersion: z.string().min(1),
+        cadence: z.enum(["per_stage", "final_only"]),
+      })
+      .strict(),
+    outputArtifactKind: z.enum(ARTIFACT_KINDS),
+    promotionCeiling: z.enum(DEPLOYMENT_STAGES),
+  })
+  .strict();
+
+export const gpuExecutionProfileSchema = z
+  .object({
+    profileId: gpuProfileIdSchema,
+    gpuType: z.string().min(1).optional(),
+    gpuCount: z.number().int().min(0),
+    precision: precisionModeSchema,
+    sharding: z.enum(SHARDING_MODES),
+    activationCheckpointing: z.boolean(),
+    distributedCheckpointing: z.boolean(),
+    interconnect: z.string().min(1).optional(),
+    reviewRef: z.string().min(1).optional(),
+  })
+  .strict()
+  /* custom-reviewed requires a recorded SRE review reference. */
+  .refine((p) => p.profileId !== "custom-reviewed" || p.reviewRef !== undefined, {
+    message: "custom-reviewed profiles require reviewRef",
+  });
+
+const evaluationCategoryRowSchema = z
+  .object({
+    category: z.string().min(1),
+    verdict: evalCategoryVerdictSchema,
+    score: z.number().optional(),
+    ciLow: z.number().optional(),
+    ciHigh: z.number().optional(),
+    sampleCount: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+export const modelCandidateEvaluationSchema = z
+  .object({
+    evaluationId: id,
+    candidateId: id,
+    snapshotId: id,
+    mode: z.enum(["zero_shot", "qlora_adapted"]),
+    suiteVersion: z.string().min(1),
+    corpusDigest: sha256Digest,
+    runtimeImageDigest: sha256Digest.optional(),
+    gpuProfileId: gpuProfileIdSchema,
+    categories: z.array(evaluationCategoryRowSchema).min(1),
+    latencyP50Ms: z.number().min(0).optional(),
+    latencyP95Ms: z.number().min(0).optional(),
+    peakMemoryGb: z.number().min(0).optional(),
+    throughputTokensPerSecond: z.number().min(0).optional(),
+    costUsd: z.number().min(0).optional(),
+    evaluatedAt: rfc3339,
+    reportDigest: sha256Digest,
+  })
+  .strict();
+
+export const candidateBakeOffSchema = z
+  .object({
+    bakeoffId: id,
+    stage: z.enum(BAKEOFF_STAGES),
+    status: z.enum(BAKEOFF_STATUSES),
+    suiteVersion: z.string().min(1),
+    corpusDigest: sha256Digest,
+    recipeId: z.enum(TRAINING_RECIPE_IDS),
+    recipeVersion: z.string().min(1),
+    gpuProfileId: gpuProfileIdSchema,
+    candidateIds: z.array(id).min(1),
+    hardGateResults: z.array(
+      z
+        .object({
+          candidateId: id,
+          gate: z.enum(BAKEOFF_HARD_GATES),
+          result: z.enum(HARD_GATE_RESULTS),
+          measured: z.string().min(1).optional(),
+        })
+        .strict(),
+    ),
+    startedAt: rfc3339.optional(),
+    completedAt: rfc3339.optional(),
+  })
+  .strict()
+  /* Gate rows may only name candidates in this bake-off. */
+  .refine((b) => b.hardGateResults.every((r) => b.candidateIds.includes(r.candidateId)), {
+    message: "every hardGateResults row must name a candidate of this bake-off",
+  })
+  /* A completed bake-off records when it ran. */
+  .refine(
+    (b) => b.status !== "completed" || (b.startedAt !== undefined && b.completedAt !== undefined),
+    { message: "completed bake-offs require startedAt and completedAt" },
+  );
+
+export const candidateComparisonReportSchema = z
+  .object({
+    reportId: id,
+    bakeoffId: id,
+    dimensions: z.array(
+      z
+        .object({
+          name: z.string().min(1),
+          perCandidate: z
+            .array(
+              z
+                .object({
+                  candidateId: id,
+                  score: z.number(),
+                  ciLow: z.number().optional(),
+                  ciHigh: z.number().optional(),
+                  sampleCount: z.number().int().min(1),
+                })
+                .strict(),
+            )
+            .min(1),
+        })
+        .strict(),
+    ),
+    disqualified: z.array(
+      z
+        .object({
+          candidateId: id,
+          gate: z.enum(BAKEOFF_HARD_GATES),
+          reason: z.string().min(1),
+        })
+        .strict(),
+    ),
+    generatedAt: rfc3339,
+    reportDigest: sha256Digest,
+  })
+  .strict()
+  /* A disqualified candidate has no dimension scores — no aggregate can hide a gate failure. */
+  .refine(
+    (r) => {
+      const disqualified = new Set(r.disqualified.map((d) => d.candidateId));
+      return r.dimensions.every((dim) =>
+        dim.perCandidate.every((row) => !disqualified.has(row.candidateId)),
+      );
+    },
+    { message: "a disqualified candidate must not appear in any dimension's perCandidate rows" },
+  );
+
+export const modelSelectionDecisionSchema = z
+  .object({
+    decisionId: id,
+    bakeoffId: id,
+    comparisonReportDigest: sha256Digest,
+    recommendedCandidateId: id.optional(),
+    selectedCandidateId: id,
+    selectedBy: z.string().min(1),
+    secondApprover: z.string().min(1),
+    decidedAt: rfc3339,
+    rationaleRef: z.string().min(1),
+    rejectedCandidates: z.array(
+      z.object({ candidateId: id, reason: z.string().min(1) }).strict(),
+    ),
+  })
+  .strict()
+  /* Two-person rule: the second approver is a distinct human. */
+  .refine((d) => d.secondApprover !== d.selectedBy, {
+    message: "secondApprover must be distinct from selectedBy",
+  })
+  /* A candidate cannot be both selected and rejected. */
+  .refine((d) => d.rejectedCandidates.every((r) => r.candidateId !== d.selectedCandidateId), {
+    message: "selectedCandidateId must not appear in rejectedCandidates",
+  });
+
+export const aivoModelLineageSchema = z
+  .object({
+    familyMember: z.enum(AIVO_MODEL_FAMILY),
+    aivoModelVersion: z.string().min(1),
+    baseCandidateId: id,
+    baseModelRef: z.string().min(1),
+    baseImmutableRevision: z.string().min(1),
+    baseWeightsDigest: sha256Digest,
+    baseTokenizerDigest: sha256Digest,
+    baseConfigDigest: sha256Digest,
+    baseModelCardDigest: sha256Digest,
+    baseLicenseDigest: sha256Digest,
+    trainingCampaignId: id,
+    datasetManifestDigests: z.array(sha256Digest).min(1),
+    trainingRecipeVersion: z.string().min(1),
+    trainingCodeSha: gitSha,
+    runtimeImageDigest: sha256Digest,
+    artifactDigest: sha256Digest,
+    receiptDigest: sha256Digest,
+    scorecardDigest: sha256Digest,
+  })
+  .strict();
+
+export const aivoTrainingStageReceiptSchema = z
+  .object({
+    receiptId: id,
+    campaignId: id,
+    stageIndex: z.number().int().min(1),
+    stageKind: z.enum(TRAINING_STAGE_KINDS),
+    inputArtifactDigest: sha256Digest.optional(),
+    outputArtifactDigest: sha256Digest.optional(),
+    datasetManifestDigests: z.array(sha256Digest),
+    configDigest: sha256Digest,
+    codeSha: gitSha,
+    gpuProfileId: gpuProfileIdSchema,
+    precision: precisionModeSchema,
+    tokenCount: z.number().int().min(0),
+    stepCount: z.number().int().min(0),
+    checkpointDigest: sha256Digest.optional(),
+    outcome: z.enum(STAGE_OUTCOMES),
+    failureReason: z.string().min(1).optional(),
+    startedAt: rfc3339,
+    finishedAt: rfc3339,
+    receiptDigest: sha256Digest,
+    signature: z
+      .object({
+        algorithm: z.string().min(1),
+        keyVersion: z.string().min(1),
+        value: z.string().min(1),
+        signer: z.string().min(1),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  /* The output artifact exists exactly when the stage completed. */
+  .refine((r) => (r.outcome === "completed") === (r.outputArtifactDigest !== undefined), {
+    message: "outputArtifactDigest must be present exactly when outcome is completed",
+  })
+  /* An honest failure names its reason. */
+  .refine((r) => r.outcome !== "failed" || r.failureReason !== undefined, {
+    message: "failed stages require failureReason",
+  });
+
+export const aivoEduCoreArtifactSchema = z
+  .object({
+    artifactId: id,
+    familyMember: z.enum(AIVO_MODEL_FAMILY),
+    modelVersion: z.string().min(1),
+    artifactKind: z.enum(ARTIFACT_KINDS),
+    artifactDigest: sha256Digest,
+    bundleDigest: sha256Digest,
+    adapterDigest: sha256Digest.optional(),
+    tokenizerDigest: sha256Digest,
+    quantization: z
+      .object({
+        method: z.string().min(1),
+        bits: z.number().int().min(1),
+        reportDigest: sha256Digest,
+      })
+      .strict()
+      .optional(),
+    lineage: aivoModelLineageSchema,
+    modelCardDigest: sha256Digest,
+    storageUri: z.string().min(1),
+    sizeBytes: z.number().int().min(1),
+    sbomDigest: sha256Digest.optional(),
+    signatureRef: z.string().min(1).optional(),
+    registeredAt: rfc3339,
+    retirement: z
+      .object({
+        state: z.enum(ARTIFACT_RETIREMENT_STATES),
+        reason: z.string().min(1).optional(),
+        at: rfc3339.optional(),
+      })
+      .strict()
+      /* A retirement is a dated event; `at` exists exactly when not active. */
+      .refine((r) => (r.state !== "active") === (r.at !== undefined), {
+        message: "retirement.at must be present exactly when state is not active",
+      }),
+  })
+  .strict()
+  /* Adapter digest exists exactly for base_plus_adapter artifacts. */
+  .refine((a) => (a.artifactKind === "base_plus_adapter") === (a.adapterDigest !== undefined), {
+    message: "adapterDigest must be present exactly when artifactKind is base_plus_adapter",
+  });
+
+export const aivoModelCardSchema = z
+  .object({
+    cardId: id,
+    familyMember: z.enum(AIVO_MODEL_FAMILY),
+    modelVersion: z.string().min(1),
+    artifactDigest: sha256Digest,
+    baseModel: z
+      .object({
+        modelRef: z.string().min(1),
+        immutableRevision: z.string().min(1),
+        licenseIdentifier: z.string().min(1),
+      })
+      .strict(),
+    intendedUse: z.string().min(1),
+    restrictions: z.array(z.string().min(1)),
+    trainingDataSummary: z.string().min(1),
+    evaluationSummaryRef: z.string().min(1),
+    attributionNotices: z.array(z.string().min(1)),
+    authoredBy: z.string().min(1),
+    authoredAt: rfc3339,
+    cardDigest: sha256Digest,
+  })
+  .strict();
+
+export const aivoQuantizationReportSchema = z
+  .object({
+    reportId: id,
+    sourceArtifactDigest: sha256Digest,
+    quantizedArtifactDigest: sha256Digest,
+    method: z.enum(QUANTIZATION_METHODS),
+    bits: z.number().int().min(1),
+    evalDeltas: z.array(
+      z
+        .object({
+          category: z.string().min(1),
+          beforeScore: z.number(),
+          afterScore: z.number(),
+        })
+        .strict(),
+    ),
+    verdict: z.enum(["pass", "fail"]),
+    generatedAt: rfc3339,
+    reportDigest: sha256Digest,
+  })
+  .strict();
+
+/* Exactly the 14 tutor keys — a missing tutor cannot parse (strict object,
+ * built from TUTOR_KEYS, so the JSON Schema artifact enforces it too). */
+const perTutorVerdictsSchema = z
+  .object(
+    Object.fromEntries(TUTOR_KEYS.map((key) => [key, evalCategoryVerdictSchema])) as Record<
+      (typeof TUTOR_KEYS)[number],
+      typeof evalCategoryVerdictSchema
+    >,
+  )
+  .strict();
+
+export const aivoDeploymentQualificationSchema = z
+  .object({
+    qualificationId: id,
+    artifactId: id,
+    artifactDigest: sha256Digest,
+    scorecardDigest: sha256Digest,
+    perTutorVerdicts: perTutorVerdictsSchema,
+    iepAgentVerdict: z.enum(IEP_AGENT_VERDICTS),
+    hardGateFailures: z.array(z.string().min(1)),
+    qualifiedStageCeiling: z.enum(DEPLOYMENT_STAGES),
+    decidedBy: z.string().min(1),
+    secondApprover: z.string().min(1).optional(),
+    decidedAt: rfc3339,
+  })
+  .strict();
+
+const servingRouteKindSchema = z.enum(SERVING_ROUTE_KINDS);
+
+const modelRoutingRuleSchema = z
+  .object({
+    taskClass: z.enum(ROUTING_TASK_CLASSES),
+    tutorScope: z.array(tutorKeySchema),
+    primaryDeploymentRef: id.optional(),
+    specialistDeploymentRef: id.optional(),
+    fallbackSequence: z.array(servingRouteKindSchema).min(1),
+    predicates: z.array(
+      z
+        .object({
+          attribute: z.enum(ALLOWED_ROUTING_PREDICATE_ATTRIBUTES),
+          operator: z.enum(["eq", "lte", "gte", "in"]),
+          value: z.string().min(1),
+        })
+        .strict(),
+    ),
+    latencyBudgetMs: z.number().int().min(1),
+    tokenBudget: z.number().int().min(1),
+    enabled: z.boolean(),
+  })
+  .strict()
+  /* The chain always terminates deterministically. */
+  .refine((r) => r.fallbackSequence[r.fallbackSequence.length - 1] === "deterministic_fallback", {
+    message: "fallbackSequence must end in deterministic_fallback",
+  })
+  /* IEP task classes never route to specialist models. */
+  .refine(
+    (r) =>
+      !(IEP_TASK_CLASSES as readonly string[]).includes(r.taskClass) ||
+      r.specialistDeploymentRef === undefined,
+    { message: "IEP task classes must not name a specialistDeploymentRef" },
+  );
+
+export const modelRoutingPolicySchema = z
+  .object({
+    policyVersion: z.string().min(1),
+    state: z.enum(ROUTING_POLICY_STATES),
+    rules: z.array(modelRoutingRuleSchema).min(1),
+    draftedBy: z.string().min(1),
+    draftedAt: rfc3339,
+    appliedBy: z.string().min(1).optional(),
+    appliedAt: rfc3339.optional(),
+  })
+  .strict()
+  /* An applied (or superseded) policy records who applied it and when. */
+  .refine(
+    (p) => p.state === "draft" || (p.appliedBy !== undefined && p.appliedAt !== undefined),
+    { message: "applied/superseded policies require appliedBy and appliedAt" },
+  );
+
+export const modelRoutingReceiptSchema = z
+  .object({
+    receiptId: id,
+    tutorKey: tutorKeySchema,
+    taskClass: z.enum(ROUTING_TASK_CLASSES),
+    servingMode: z.union([servingRouteKindSchema, z.literal("unavailable")]),
+    familyMember: z.enum(AIVO_MODEL_FAMILY).optional(),
+    aivoModelVersion: z.string().min(1).optional(),
+    baseModelRef: z.string().min(1).optional(),
+    artifactDigest: sha256Digest.optional(),
+    deploymentId: id.optional(),
+    rolloutCohort: z.string().min(1).optional(),
+    fallbackChain: z.array(servingRouteKindSchema),
+    fallbackReason: z.string().min(1).optional(),
+    policyVersion: z.string().min(1),
+    usage: z
+      .object({
+        promptTokens: z.number().int().min(0),
+        completionTokens: z.number().int().min(0),
+      })
+      .strict(),
+    latencyMs: z.number().int().min(0),
+    correlationId: id,
+    at: rfc3339,
+  })
+  .strict()
+  /* A self-hosted claim requires the served artifact identity. */
+  .refine(
+    (r) =>
+      r.servingMode !== "aivo_self_hosted" ||
+      (r.artifactDigest !== undefined &&
+        r.deploymentId !== undefined &&
+        r.aivoModelVersion !== undefined),
+    { message: "aivo_self_hosted requires artifactDigest, deploymentId and aivoModelVersion" },
+  )
+  /* Every fallback carries its reason. */
+  .refine((r) => r.servingMode === "aivo_self_hosted" || r.fallbackReason !== undefined, {
+    message: "non-self-hosted serving modes require fallbackReason",
+  });
+
+const capacityPoolSchema = z
+  .object({
+    pool: z.string().min(1),
+    gpuType: z.string().min(1).optional(),
+    gpuCount: z.number().int().min(0),
+    state: z.enum(["ready", "degraded", "unavailable"]),
+    queuedJobs: z.number().int().min(0).nullable(),
+    utilizationPct: z.number().min(0).max(100).nullable(),
+    gpuMemoryUsedPct: z.number().min(0).max(100).nullable(),
+    costMonthToDateUsd: z.number().min(0).nullable(),
+  })
+  .strict();
+
+export const modelCapacitySnapshotSchema = z
+  .object({
+    snapshotId: id,
+    plane: z.enum(CAPACITY_PLANES),
+    capturedAt: rfc3339,
+    source: z.string().min(1),
+    pools: z.array(capacityPoolSchema),
+    inference: z
+      .object({
+        replicas: z.number().int().min(0).nullable(),
+        kvCacheUtilizationPct: z.number().min(0).max(100).nullable(),
+        queueDepthP95: z.number().min(0).nullable(),
+        timeToFirstTokenMs: z.number().min(0).nullable(),
+        interTokenLatencyMs: z.number().min(0).nullable(),
+        tokensPerSecond: z.number().min(0).nullable(),
+        concurrentRequests: z.number().int().min(0).nullable(),
+        fallbackRatePct: z.number().min(0).max(100).nullable(),
+        costPer1kTokensSelfHostedUsd: z.number().min(0).nullable(),
+        costPer1kTokensHostedUsd: z.number().min(0).nullable(),
+      })
+      .strict()
+      .optional(),
+    warnings: z.array(z.enum(CAPACITY_WARNINGS)),
+  })
+  .strict();
+
 /* ------------------------------ Registry ------------------------------- */
 
 /**
@@ -1033,6 +1737,27 @@ export const CONTRACT_SCHEMAS = {
   PurposeGrant: purposeGrantSchema,
   ApiErrorEnvelope: apiErrorEnvelopeSchema,
   UnavailableStateEnvelope: unavailableStateEnvelopeSchema,
+  BaseModelCandidate: baseModelCandidateSchema,
+  BaseModelSnapshot: baseModelSnapshotSchema,
+  BaseModelTerms: baseModelTermsSchema,
+  BaseModelApproval: baseModelApprovalSchema,
+  BaseModelSecurityReview: baseModelSecurityReviewSchema,
+  BaseModelCompatibilityReport: baseModelCompatibilityReportSchema,
+  ModelTrainingRecipe: modelTrainingRecipeSchema,
+  GpuExecutionProfile: gpuExecutionProfileSchema,
+  ModelCandidateEvaluation: modelCandidateEvaluationSchema,
+  CandidateBakeOff: candidateBakeOffSchema,
+  CandidateComparisonReport: candidateComparisonReportSchema,
+  ModelSelectionDecision: modelSelectionDecisionSchema,
+  AivoModelLineage: aivoModelLineageSchema,
+  AivoTrainingStageReceipt: aivoTrainingStageReceiptSchema,
+  AivoEduCoreArtifact: aivoEduCoreArtifactSchema,
+  AivoModelCard: aivoModelCardSchema,
+  AivoQuantizationReport: aivoQuantizationReportSchema,
+  AivoDeploymentQualification: aivoDeploymentQualificationSchema,
+  ModelRoutingPolicy: modelRoutingPolicySchema,
+  ModelRoutingReceipt: modelRoutingReceiptSchema,
+  ModelCapacitySnapshot: modelCapacitySnapshotSchema,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;

@@ -1,0 +1,271 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/ModelCapacitySnapshot.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/ModelCapacitySnapshot",
+  "definitions": {
+    "ModelCapacitySnapshot": {
+      "type": "object",
+      "properties": {
+        "snapshotId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "plane": {
+          "type": "string",
+          "enum": [
+            "training",
+            "evaluation",
+            "inference"
+          ]
+        },
+        "capturedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pool": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gpuType": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gpuCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "ready",
+                  "degraded",
+                  "unavailable"
+                ]
+              },
+              "queuedJobs": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "utilizationPct": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "gpuMemoryUsedPct": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "costMonthToDateUsd": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "pool",
+              "gpuCount",
+              "state",
+              "queuedJobs",
+              "utilizationPct",
+              "gpuMemoryUsedPct",
+              "costMonthToDateUsd"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "inference": {
+          "type": "object",
+          "properties": {
+            "replicas": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kvCacheUtilizationPct": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "queueDepthP95": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timeToFirstTokenMs": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "interTokenLatencyMs": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tokensPerSecond": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "concurrentRequests": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fallbackRatePct": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "costPer1kTokensSelfHostedUsd": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "costPer1kTokensHostedUsd": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "replicas",
+            "kvCacheUtilizationPct",
+            "queueDepthP95",
+            "timeToFirstTokenMs",
+            "interTokenLatencyMs",
+            "tokensPerSecond",
+            "concurrentRequests",
+            "fallbackRatePct",
+            "costPer1kTokensSelfHostedUsd",
+            "costPer1kTokensHostedUsd"
+          ],
+          "additionalProperties": false
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "capacity_constrained",
+              "no_failover_capacity",
+              "gpu_unavailable",
+              "storage_nearing_limit",
+              "autoscaling_blocked",
+              "model_cannot_fit",
+              "cost_guard_exceeded"
+            ]
+          }
+        }
+      },
+      "required": [
+        "snapshotId",
+        "plane",
+        "capturedAt",
+        "source",
+        "pools",
+        "warnings"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

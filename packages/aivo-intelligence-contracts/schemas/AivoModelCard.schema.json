@@ -1,0 +1,118 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/AivoModelCard.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/AivoModelCard",
+  "definitions": {
+    "AivoModelCard": {
+      "type": "object",
+      "properties": {
+        "cardId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "familyMember": {
+          "type": "string",
+          "enum": [
+            "aivo-educore",
+            "aivo-embed",
+            "aivo-rerank",
+            "aivo-safety",
+            "aivo-kt",
+            "aivo-policy",
+            "aivo-formative",
+            "aivo-vision",
+            "aivo-asr",
+            "aivo-tts",
+            "aivo-math",
+            "aivo-code"
+          ]
+        },
+        "modelVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifactDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "baseModel": {
+          "type": "object",
+          "properties": {
+            "modelRef": {
+              "type": "string",
+              "minLength": 1
+            },
+            "immutableRevision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "licenseIdentifier": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "modelRef",
+            "immutableRevision",
+            "licenseIdentifier"
+          ],
+          "additionalProperties": false
+        },
+        "intendedUse": {
+          "type": "string",
+          "minLength": 1
+        },
+        "restrictions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "trainingDataSummary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluationSummaryRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attributionNotices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "authoredBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authoredAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "cardDigest": {
+          "$ref": "#/definitions/AivoModelCard/properties/artifactDigest"
+        }
+      },
+      "required": [
+        "cardId",
+        "familyMember",
+        "modelVersion",
+        "artifactDigest",
+        "baseModel",
+        "intendedUse",
+        "restrictions",
+        "trainingDataSummary",
+        "evaluationSummaryRef",
+        "attributionNotices",
+        "authoredBy",
+        "authoredAt",
+        "cardDigest"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

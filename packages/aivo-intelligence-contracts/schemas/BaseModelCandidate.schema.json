@@ -1,0 +1,109 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/BaseModelCandidate.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/BaseModelCandidate",
+  "definitions": {
+    "BaseModelCandidate": {
+      "type": "object",
+      "properties": {
+        "candidateId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "huggingface"
+          ]
+        },
+        "immutableRevision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architectureFamily": {
+          "type": "string",
+          "enum": [
+            "qwen3_dense",
+            "qwen2_5_dense",
+            "llama_3_1",
+            "mistral_7b"
+          ]
+        },
+        "modelType": {
+          "type": "string",
+          "enum": [
+            "dense_causal_lm",
+            "moe_causal_lm"
+          ]
+        },
+        "parameterCountM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "activeParameterCountM": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "contextLength": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tokenizerRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "licenseIdentifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approvalState": {
+          "type": "string",
+          "enum": [
+            "candidate",
+            "metadata_unverified",
+            "terms_review",
+            "security_review",
+            "evaluating",
+            "approved_base",
+            "rejected",
+            "commercially_blocked",
+            "revoked"
+          ]
+        },
+        "metadataVerified": {
+          "type": "boolean"
+        },
+        "registeredAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "candidateId",
+        "modelRef",
+        "provider",
+        "immutableRevision",
+        "displayName",
+        "architectureFamily",
+        "modelType",
+        "parameterCountM",
+        "contextLength",
+        "tokenizerRef",
+        "licenseIdentifier",
+        "approvalState",
+        "metadataVerified",
+        "registeredAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

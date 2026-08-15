@@ -31,6 +31,10 @@ AIVO_MODEL_FAMILY = (
     "aivo-vision",
     "aivo-asr",
     "aivo-tts",
+    # EduCore production program: reserved specialist ids (contract 1.3.0).
+    # Campaign creation still refuses them (not in PLANNED members).
+    "aivo-math",
+    "aivo-code",
 )
 
 DEPLOYMENT_STAGES = ("offline", "shadow", "staging", "canary", "production")
