@@ -1,0 +1,72 @@
+# GPU lane 3/3 — production runtime qualification (EduCore production
+# program, Phase 18; docs/aivo-educore-production/SERVING_ARCHITECTURE.md).
+#
+# HONESTY HEADER: targets [self-hosted, gpu, cuda]. NO such runner is
+# registered today (GAP_LEDGER EP-33 / EP-X5). Dispatch-only.
+#
+# What it proves on real GPU hardware:
+#   - the vLLM runtime container loads a VERIFIED bundle (digest check
+#     before readiness; a tampered bundle must refuse to become ready)
+#   - the model-serving-svc gateway serves through it with exact
+#     artifact attribution on every response
+#   - fallback: killing the runtime yields honest 503 envelopes (never
+#     fabricated output), and the ai-svc chain falls back hosted->deterministic
+#   - a load test records TTFT / inter-token latency / throughput evidence
+name: GPU Runtime Qualification (vLLM)
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle_uri:
+        description: "Object-store URI of the verified bundle to qualify (s3://aivo-models/...)"
+        required: true
+        type: string
+      artifact_digest:
+        description: "Expected artifact digest (sha256:<hex>) — the runtime must refuse anything else"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpu-runtime-qualification
+  cancel-in-progress: false
+
+jobs:
+  qualify-runtime:
+    name: vllm-gateway-attribution-fallback-load
+    runs-on: [self-hosted, gpu, cuda]
+    timeout-minutes: 120
+    env:
+      BUNDLE_URI: ${{ inputs.bundle_uri }}
+      EXPECTED_DIGEST: ${{ inputs.artifact_digest }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build runtime image (digest-pinned base)
+        run: |
+          set -euo pipefail
+          docker build -f services/model-serving-svc/runtime-vllm/Dockerfile \
+            -t aivo-vllm-runtime:qualify services/model-serving-svc/runtime-vllm
+
+      - name: Runtime qualification suite
+        run: |
+          set -euo pipefail
+          python3 -m pip install -r services/model-serving-svc/requirements.txt -r services/model-serving-svc/requirements-dev.txt
+          python3 services/model-serving-svc/runtime-vllm/qualify.py \
+            --image aivo-vllm-runtime:qualify \
+            --bundle-uri "${BUNDLE_URI}" \
+            --expected-digest "${EXPECTED_DIGEST}" \
+            --evidence-dir .runtime-qualification-evidence
+
+      - name: Upload runtime qualification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpu-runtime-qualification-${{ github.sha }}
+          path: .runtime-qualification-evidence/
+          if-no-files-found: error
+          retention-days: 400

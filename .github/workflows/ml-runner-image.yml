@@ -1,0 +1,56 @@
+name: ML Runner image (GHCR)
+
+# Builds + pushes the training-campaign runner container —
+# ghcr.io/artpromedia/aivo-ml-runner — consumed by
+# infra/k8s/training/training-campaign-job.yaml (EduCore production program,
+# GAP_LEDGER EP-39: this image was previously referenced by the Job template
+# but built by no workflow).
+#
+# The runner is a Job image, not a deployable service: it is deliberately
+# NOT in ci/components.json (that manifest drives service/webapp deploys).
+# Training Jobs pin it BY DIGEST — the digest is this workflow's output and
+# is recorded in the Job template at submit time; the :latest-style mutable
+# reference in older templates is retired (docs/aivo-educore-production/
+# GPU_ARCHITECTURE.md).
+#
+# CPU image by default (torch CPU wheel index inside ml/requirements.txt).
+# GPU builds pass TORCH_INDEX_URL for the cluster's CUDA wheel index via
+# workflow_dispatch input.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ml/**"
+      - "docker/Dockerfile.ml-runner"
+      - ".github/workflows/ml-runner-image.yml"
+  workflow_dispatch:
+    inputs:
+      torch_index_url:
+        description: "torch wheel index (default CPU; set a CUDA index for GPU hosts)"
+        required: false
+        default: "https://download.pytorch.org/whl/cpu"
+        type: string
+
+concurrency:
+  group: ml-runner-image-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+  id-token: write
+
+jobs:
+  build:
+    name: Build aivo-ml-runner
+    uses: ./.github/workflows/reusable-docker-build.yml
+    with:
+      component: ml-runner
+      kind: python-service
+      dockerfile: docker/Dockerfile.ml-runner
+      image: aivo-ml-runner
+      build-args: |
+        TORCH_INDEX_URL=${{ inputs.torch_index_url || 'https://download.pytorch.org/whl/cpu' }}
+    secrets: inherit

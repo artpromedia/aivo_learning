@@ -1,0 +1,54 @@
+# Egress fence for training runners — the enforcement the old template only
+# claimed ("talks ONLY to the campaign service"; GAP_LEDGER EP-14, infra
+# audit gap 5). Default-deny; the runner may reach DNS, model-serving-svc
+# (campaign protocol), and the in-cluster object store (artifact upload).
+# NO internet egress: base weights arrive on the corpus/model PVC via the
+# governed acquisition path, never by the runner downloading them.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: training-runner-egress
+  namespace: aivo-ml
+  labels:
+    app.kubernetes.io/part-of: aivo-model-program
+spec:
+  podSelector:
+    matchLabels:
+      app.aivo.dev/role: training-runner
+  policyTypes: [Egress]
+  egress:
+    # DNS
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Campaign service (claim/heartbeat/complete/fail protocol)
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: aivo-prod
+          podSelector:
+            matchLabels:
+              app: model-serving-svc
+      ports:
+        - protocol: TCP
+          port: 3000
+    # In-cluster object store (MinIO) for artifact/checkpoint upload.
+    # Label assumption documented: the MinIO deployment carries app=minio
+    # in the minio namespace (infra/terraform minio-server module).
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: minio
+          podSelector:
+            matchLabels:
+              app: minio
+      ports:
+        - protocol: TCP
+          port: 9000

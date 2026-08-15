@@ -1,4 +1,5 @@
-# AIVO training-campaign runner Job template (Phase 4).
+# AIVO training-campaign runner Job template (EduCore production program,
+# Phase 7 — upgraded from the Phase 4 template; GAP_LEDGER EP-14).
 #
 # Training NEVER executes inside an API service process. This Job runs the
 # aivo-ml campaign runner (ml/src/aivo_ml/campaign.py), which claims ONE
@@ -8,18 +9,32 @@
 # campaign (--once); a queue drains by submitting Jobs, not by a
 # long-lived daemon with training privileges.
 #
-# Secrets this needs (never inline):
+# GPU: this base template is the cpu-proof profile (no GPU request). GPU
+# campaigns are submitted via the kustomize overlays in this directory
+# (overlays/single-gpu, overlays/four-gpu) which add nvidia.com/gpu
+# resources, the accelerator node selector, tolerations and topology
+# constraints. The aivo_ml device plan refuses a GPU profile when CUDA is
+# absent, so a mis-scheduled CPU pod fails closed instead of silently
+# training on CPU.
+#
+# Image immutability: the image below carries a placeholder digest that
+# CANNOT pull. The submitter MUST pin the real digest (output of
+# .github/workflows/ml-runner-image.yml) at submit time — same discipline
+# as the app release path, which refuses any non-@sha256 ref
+# (reusable-helm-deploy.yml). A mutable tag here is a submit-time error.
+#
+# Secrets this needs (never inline; see external-secret.yaml):
 #   aivo-training-runner:
 #     AIVO_TRAINING_RUNNER_TOKEN  — the runner protocol credential
 #     AIVO_TRAINING_RECEIPT_KEY_V1 (V<N>…) — the receipt signing keyring
 #
-# Storage:
-#   corpus-store  — read-only PVC with approved corpus dirs (corpus.json +
-#                   shards, laid out per dataset manifest storage_uri)
-#   training-work — scratch PVC for checkpoints/shards/artifacts
+# Storage (pvcs.yaml):
+#   aivo-corpus-store  — read-only PVC with approved corpus dirs
+#   aivo-training-work — scratch PVC for checkpoints/shards/artifacts
 #
-# GPU: adjust nvidia.com/gpu and the image for the cluster's runtime; the
-# template is valid on CPU (the pipeline-proof path) as shipped.
+# Egress: locked by networkpolicy.yaml (DNS + model-serving-svc + the
+# in-cluster object store ONLY). The previous template CLAIMED the runner
+# talks only to the campaign service without enforcing it.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -35,8 +50,13 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: training-campaign-runner
+        app.aivo.dev/role: training-runner
     spec:
       restartPolicy: Never
+      # Checkpoint-aware preemption: the runner traps SIGTERM, writes a
+      # checkpoint + suspends its lease inside this grace window, and the
+      # campaign resumes from the checkpoint on the next claim.
+      terminationGracePeriodSeconds: 300
       # No service account API access: the runner talks ONLY to the
       # campaign service over its narrow token.
       automountServiceAccountToken: false
@@ -47,8 +67,9 @@ spec:
           type: RuntimeDefault
       containers:
         - name: runner
-          # Built from ml/ (aivo-ml + torch); pin by digest at deploy time.
-          image: ghcr.io/artpromedia/aivo-ml-runner:latest
+          # PLACEHOLDER — pin by digest at submit time (see header). The
+          # sha256 below is all-zeros and cannot resolve to a real image.
+          image: ghcr.io/artpromedia/aivo-ml-runner@sha256:0000000000000000000000000000000000000000000000000000000000000000
           imagePullPolicy: IfNotPresent
           command:
             - python
@@ -64,6 +85,10 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.name
+            # The GPU profile this Job was submitted for; the device plan
+            # inside the runner validates hardware against it fail-closed.
+            - name: AIVO_GPU_PROFILE
+              value: cpu-proof
           envFrom:
             - secretRef:
                 name: aivo-training-runner
@@ -74,7 +99,6 @@ spec:
             limits:
               cpu: "8"
               memory: 32Gi
-              # nvidia.com/gpu: "1"   # uncomment on GPU pools
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

@@ -1,0 +1,213 @@
+# AIVO EduCore vLLM runtime (EduCore production program, Phase 12;
+# GAP_LEDGER EP-24). The pods this creates carry the label
+# app.aivo.dev/role: model-runtime — the SAME label the long-standing
+# model-serving egress NetworkPolicy (infra/k8s/base/
+# model-serving-networkpolicy.yaml) has always selected; this Deployment is
+# the first manifest that actually creates such pods.
+#
+# HONESTY HEADER: applying this requires externals that do not exist in
+# any cluster today (GAP_LEDGER EP-X5/EP-X9): a GPU node pool labeled
+# aivo.dev/accelerator=nvidia-gpu, the NVIDIA device plugin/GPU Operator,
+# the aivo-models object-store bucket, and a real runtime image digest
+# from the runtime-vllm build. The placeholder digest below cannot pull.
+#
+# Verified loading: the digest-verifier init container downloads the
+# bundle, recomputes every file digest against bundle.json, and refuses to
+# populate the model cache on any mismatch — the runtime container starts
+# only from a verified cache and re-checks the bundle digest before
+# reporting ready. A tampered bundle never becomes ready.
+#
+# Pilot sizing (SERVING_ARCHITECTURE.md): 2 replicas; capacity is
+# benchmark-driven and these values are a starting point, never final.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-educore
+  namespace: aivo-prod
+  labels:
+    app: vllm-educore
+    app.aivo.dev/role: model-runtime
+    app.kubernetes.io/part-of: aivo-model-program
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: vllm-educore
+  template:
+    metadata:
+      labels:
+        app: vllm-educore
+        app.aivo.dev/role: model-runtime
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120 # graceful drain: finish in-flight generations
+      nodeSelector:
+        aivo.dev/accelerator: nvidia-gpu
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      affinity:
+        podAntiAffinity:
+          # Separate nodes where practical (preferred, not required, so a
+          # single-GPU-node pilot can still schedule both replicas).
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app: vllm-educore
+                topologyKey: kubernetes.io/hostname
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: bundle-digest-verifier
+          # Same image as the runtime; runs the offline verifier only.
+          image: ghcr.io/artpromedia/aivo-vllm-runtime@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          command: ["python", "-m", "aivo_vllm_runtime.verify", "--bundle-uri", "$(AIVO_BUNDLE_URI)", "--expected-digest", "$(AIVO_ARTIFACT_DIGEST)", "--dest", "/models/current"]
+          env:
+            - name: AIVO_BUNDLE_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: vllm-educore-binding
+                  key: bundleUri
+            - name: AIVO_ARTIFACT_DIGEST
+              valueFrom:
+                configMapKeyRef:
+                  name: vllm-educore-binding
+                  key: artifactDigest
+            - name: AWS_ENDPOINT_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: vllm-educore-binding
+                  key: s3Endpoint
+          envFrom:
+            - secretRef:
+                name: aivo-model-store-read
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: vllm
+          image: ghcr.io/artpromedia/aivo-vllm-runtime@sha256:0000000000000000000000000000000000000000000000000000000000000000
+          args:
+            - "--bundle-dir=/models/current"
+            - "--port=8000"
+          env:
+            - name: AIVO_ARTIFACT_DIGEST
+              valueFrom:
+                configMapKeyRef:
+                  name: vllm-educore-binding
+                  key: artifactDigest
+            - name: AIVO_DEPLOYMENT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: vllm-educore-binding
+                  key: deploymentId
+            - name: AIVO_SERVING_PRECISION
+              valueFrom:
+                configMapKeyRef:
+                  name: vllm-educore-binding
+                  key: servingPrecision
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            requests:
+              cpu: "8"
+              memory: 48Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "16"
+              memory: 96Gi
+              nvidia.com/gpu: "1"
+          # Readiness is VERIFIED readiness: /ready returns 200 only after
+          # the bundle digest re-check and model warmup complete.
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 120
+            periodSeconds: 15
+            failureThreshold: 4
+          lifecycle:
+            preStop:
+              # Drain: stop accepting, finish in-flight within the grace period.
+              httpGet:
+                path: /drain
+                port: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        - name: model-cache
+          emptyDir:
+            sizeLimit: 40Gi
+        - name: tmp
+          emptyDir: {}
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 8Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-educore
+  namespace: aivo-prod
+  labels:
+    app: vllm-educore
+    app.aivo.dev/role: model-runtime
+spec:
+  selector:
+    app: vllm-educore
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: vllm-educore
+  namespace: aivo-prod
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: vllm-educore

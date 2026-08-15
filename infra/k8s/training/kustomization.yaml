@@ -1,0 +1,16 @@
+# Training-plane base: namespace + storage + secret + egress fence.
+# The Job template itself is NOT a base resource — Jobs use generateName
+# and are submitted per campaign (kubectl create -k overlays/<profile> or
+# kubectl create -f training-campaign-job.yaml for cpu-proof).
+#
+# External prerequisites this cannot create (GPU_ARCHITECTURE.md,
+# blocked-external): a GPU node pool labeled aivo.dev/accelerator=nvidia-gpu,
+# NVIDIA drivers + device plugin / GPU Operator, the Vault keys referenced
+# by external-secret.yaml, and the MinIO buckets (terraform object-storage).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - pvcs.yaml
+  - external-secret.yaml
+  - networkpolicy.yaml

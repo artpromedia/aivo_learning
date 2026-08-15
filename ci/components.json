@@ -1,6 +1,6 @@
 {
   "$schema": "./components.schema.json",
-  "description": "Single source of truth for every deployable AIVO component. Drives the build matrix (build-artifacts.yml), the release manifest (scripts/ci/build-release-manifest.mjs), digest-pinned deploys, smoke tests, and host-routing verification. Edit this file to add/remove a deployable component — never hard-code service lists in workflows.",
+  "description": "Single source of truth for every deployable AIVO component. Drives the build matrix (build-artifacts.yml), the release manifest (scripts/ci/build-release-manifest.mjs), digest-pinned deploys, smoke tests, and host-routing verification. Edit this file to add/remove a deployable component \u2014 never hard-code service lists in workflows.",
   "registry": "ghcr.io",
   "owner": "artpromedia",
   "imagePrefix": "ghcr.io/artpromedia",
@@ -20,14 +20,14 @@
     "admin.aivolearning.com": "web-platform-admin"
   },
   "hostRoutingExternal": {
-    "_comment": "Hosts served by the EXTERNAL *.aivolearning.com marketing site (a separate origin / Cloudflare wildcard), NOT by this repo's ingress or any component here. A 200 is EXPECTED and is NOT a routing gap. The smoke gate logs these informationally, but still FAILS if one of THIS repo's app markers (/api/health .marker) answers for the host — i.e. if a repo app ever wrongly claims a marketing host.",
+    "_comment": "Hosts served by the EXTERNAL *.aivolearning.com marketing site (a separate origin / Cloudflare wildcard), NOT by this repo's ingress or any component here. A 200 is EXPECTED and is NOT a routing gap. The smoke gate logs these informationally, but still FAILS if one of THIS repo's app markers (/api/health .marker) answers for the host \u2014 i.e. if a repo app ever wrongly claims a marketing host.",
     "aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
     "teacher.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
     "parent.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
     "district.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)"
   },
   "hostRoutingGaps": {
-    "_comment": "Hosts that MUST stay dark: they have NO deployable app in this repo AND are not served by the external marketing site. The host-routing smoke gate FAILS if any answers 200 — that would mean a real app is answering for a route we do not own. Verified 2026-07-09: these return 404/308, the expected safe state.",
+    "_comment": "Hosts that MUST stay dark: they have NO deployable app in this repo AND are not served by the external marketing site. The host-routing smoke gate FAILS if any answers 200 \u2014 that would mean a real app is answering for a route we do not own. Verified 2026-07-09: these return 404/308, the expected safe state.",
     "www.aivolearning.com": "web-marketing (no app in repo; 308 redirect today)",
     "author.aivolearning.com": "web-author (no app in repo)",
     "creator.aivolearning.com": "web-creator (no app in repo)",
@@ -590,6 +590,23 @@
       "deploy": "helm",
       "helmChart": "infra/helm/aivo-service",
       "k8sDeployment": "mastery-svc",
+      "ingressHost": null
+    },
+    {
+      "name": "model-serving-svc",
+      "kind": "python-service",
+      "required": false,
+      "_comment": "EduCore production program (GAP_LEDGER EP-39): the model-plane gateway becomes buildable/deployable. required:false \u2014 the release manifest treats it as optional until the model plane carries traffic; dedicated Dockerfile because of the ml/ path dependency (receipt verification).",
+      "image": "aivo-model-serving-svc",
+      "source": "services/model-serving-svc",
+      "workspace": null,
+      "dockerfile": "docker/Dockerfile.model-serving",
+      "buildArgs": {},
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "model-serving-svc",
       "ingressHost": null
     },
     {

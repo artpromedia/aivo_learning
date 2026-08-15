@@ -42,6 +42,14 @@ locals {
     dsar-exports             = { object_locking = false }
     reports                  = { object_locking = false }
     pg-backups               = { object_locking = false }
+    # EduCore production program (GAP_LEDGER EP-37): content-addressed
+    # model bundles (s3://aivo-<env>-models/educore/sha256/<hex>/...).
+    # Object-Lock WORM: a registered artifact's bytes are immutable —
+    # retirement/revocation is registry state, never object deletion.
+    models = { object_locking = true }
+    # Approved training corpora + checkpoints staging. No object lock:
+    # source revocation must be able to remove content.
+    training-corpora = { object_locking = false }
   }
 
   bucket_name = { for k, v in local.buckets : k => "${var.env_prefix}-${k}" }
@@ -51,6 +59,8 @@ locals {
     dsar-export       = "${var.env_prefix}-dsar-export"
     report            = "${var.env_prefix}-report"
     agent-evidence    = "${var.env_prefix}-agent-evidence"
+    model-artifact    = "${var.env_prefix}-model-artifact"
+    training-corpus   = "${var.env_prefix}-training-corpus"
   }
 
   # bucket key -> default SSE-KMS key (buckets absent here use SSE-S3 default).
@@ -59,6 +69,8 @@ locals {
     dsar-exports             = local.kms_keys.dsar-export
     reports                  = local.kms_keys.report
     compliance-evidence      = local.kms_keys.agent-evidence
+    models                   = local.kms_keys.model-artifact
+    training-corpora         = local.kms_keys.training-corpus
   }
 }
 
@@ -198,22 +210,40 @@ resource "aws_s3_bucket_lifecycle_configuration" "pg_backups" {
 locals {
   consumers = {
     avatar = {
-      buckets = ["avatars"]
-      fields  = ["AVATAR_S3_ACCESS_KEY_ID", "AVATAR_S3_SECRET_ACCESS_KEY"]
+      buckets   = ["avatars"]
+      fields    = ["AVATAR_S3_ACCESS_KEY_ID", "AVATAR_S3_SECRET_ACCESS_KEY"]
+      read_only = false
     }
     dgov = {
-      buckets = ["dsar-exports"]
-      fields  = ["DGOV_EXPORT_S3_ACCESS_KEY_ID", "DGOV_EXPORT_S3_SECRET_ACCESS_KEY"]
+      buckets   = ["dsar-exports"]
+      fields    = ["DGOV_EXPORT_S3_ACCESS_KEY_ID", "DGOV_EXPORT_S3_SECRET_ACCESS_KEY"]
+      read_only = false
     }
     # ai-svc (transcripts) + admin-svc (SOC2 evidence) + reports-svc use the
     # AWS SDK default credential chain, so they share one account.
     app-shared = {
-      buckets = ["speech-buddy-transcripts", "compliance-evidence", "reports"]
-      fields  = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
+      buckets   = ["speech-buddy-transcripts", "compliance-evidence", "reports"]
+      fields    = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
+      read_only = false
     }
     backup = {
-      buckets = ["pg-backups"]
-      fields  = ["ACCESS_KEY_ID", "ACCESS_SECRET_KEY"]
+      buckets   = ["pg-backups"]
+      fields    = ["ACCESS_KEY_ID", "ACCESS_SECRET_KEY"]
+      read_only = false
+    }
+    # EduCore production program (EP-37). ml-runner: the training Job's
+    # credential — read corpora, write artifacts/checkpoints.
+    ml-runner = {
+      buckets   = ["models", "training-corpora"]
+      fields    = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
+      read_only = false
+    }
+    # model-store-read: the inference init container — GET on models only
+    # (read_only strips write actions from the scoped policy below).
+    model-store-read = {
+      buckets   = ["models"]
+      fields    = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
+      read_only = true
     }
   }
 }
@@ -255,7 +285,9 @@ locals {
         {
           Sid    = "ObjectOps"
           Effect = "Allow"
-          Action = [
+          Action = def.read_only ? [
+            "s3:GetObject",
+            ] : [
             "s3:GetObject",
             "s3:PutObject",
             "s3:DeleteObject",

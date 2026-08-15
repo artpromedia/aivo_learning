@@ -1,0 +1,39 @@
+# CODEOWNERS — review routing for the AIVO EduCore open-weight production
+# program (docs/aivo-educore-production/SECURITY_AND_PRIVACY.md).
+#
+# GitHub enforces this file only when branch protection enables
+# "Require review from Code Owners" — that setting lives in repository
+# settings, is NOT verifiable from this tree, and is documented as REQUIRED
+# (never claimed enabled) in docs/aivo-educore-production/SECURITY_AND_PRIVACY.md.
+#
+# Single-maintainer repository today: every protected path routes to the
+# repository owner. When ML-platform / security / legal seats exist as
+# GitHub teams, replace the owner with the team handles noted inline.
+
+# --- Model program: training pipelines, receipts, evals, acquisition ---
+/ml/                                          @artpromedia  # -> @artpromedia/ml-platform
+
+# --- Model serving: gateway, registry, receipt gate, routing policy ---
+/services/model-serving-svc/                  @artpromedia  # -> @artpromedia/ml-platform
+
+# --- Model-program & deployment-binding migrations (0201/0214/0215/0225+) ---
+/packages/db/drizzle/                         @artpromedia  # -> @artpromedia/data-governance
+/packages/db/src/schema/model-program.ts      @artpromedia
+/packages/db/src/schema/model-deployments.ts  @artpromedia
+
+# --- Frozen machine contracts (registry vocabularies live here) ---
+/packages/aivo-intelligence-contracts/        @artpromedia  # -> @artpromedia/contracts
+
+# --- Routing policy + self-hosted routing in ai-svc ---
+/services/ai-svc/src/ai_svc/services/self_hosted_route.py   @artpromedia
+/services/ai-svc/src/ai_svc/services/llm_gateway.py         @artpromedia
+/services/ai-svc/src/ai_svc/services/routing_receipts.py    @artpromedia
+
+# --- Deployment workflows and release gates ---
+/.github/workflows/                           @artpromedia  # -> @artpromedia/release-approvers
+/ci/components.json                           @artpromedia
+
+# --- Training/serving infrastructure ---
+/infra/k8s/training/                          @artpromedia  # -> @artpromedia/sre
+/infra/k8s/inference/                         @artpromedia  # -> @artpromedia/sre
+/infra/terraform/                             @artpromedia  # -> @artpromedia/sre

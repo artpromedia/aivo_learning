@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: training-campaign-
+  namespace: aivo-ml
+spec:
+  template:
+    spec:
+      nodeSelector:
+        aivo.dev/accelerator: nvidia-gpu
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: runner
+          env:
+            - name: AIVO_GPU_PROFILE
+              value: single-h100-qlora
+          resources:
+            requests:
+              cpu: "8"
+              memory: 64Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "16"
+              memory: 128Gi
+              nvidia.com/gpu: "1"

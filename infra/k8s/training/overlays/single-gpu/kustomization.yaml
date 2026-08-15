@@ -1,0 +1,13 @@
+# Single-GPU campaign overlay (profiles single-h100-qlora / single-h200-qlora
+# / single-gpu-eval). Cloud-neutral: the node selector uses the standard
+# nvidia.com/gpu.product label set by the NVIDIA GPU Operator / device
+# plugin; a provider overlay may narrow it further.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: aivo-ml
+resources:
+  - ../../training-campaign-job.yaml
+patches:
+  - path: patch-gpu.yaml
+    target:
+      kind: Job

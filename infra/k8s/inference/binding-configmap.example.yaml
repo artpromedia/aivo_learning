@@ -1,0 +1,20 @@
+# EXAMPLE — the deployment binding a real rollout writes. Committed as
+# .example so kustomize never applies placeholder identity: the REAL
+# ConfigMap is written by the deployment tooling from the registered
+# model_deployment_bindings row (digest, deployment id), never by hand.
+# An all-zeros digest cannot verify, so applying this example verbatim
+# yields a pod that honestly refuses readiness.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vllm-educore-binding
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/part-of: aivo-model-program
+data:
+  bundleUri: "s3://aivo-prod-models/educore/sha256/0000000000000000000000000000000000000000000000000000000000000000/"
+  artifactDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  deploymentId: "REPLACE-WITH-REGISTERED-DEPLOYMENT-ID"
+  servingPrecision: "bf16"
+  # boto3 honors AWS_ENDPOINT_URL — the in-cluster MinIO endpoint.
+  s3Endpoint: "http://minio.minio.svc.cluster.local:9000"

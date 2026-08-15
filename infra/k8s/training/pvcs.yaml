@@ -1,0 +1,32 @@
+# Storage for the training plane — previously referenced by the Job but
+# defined nowhere (GAP_LEDGER EP-14). Storage classes are cluster-specific:
+# these use the cluster default (no storageClassName) so the manifests stay
+# cloud-neutral; a provider overlay may pin one.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aivo-corpus-store
+  namespace: aivo-ml
+  labels:
+    app.kubernetes.io/part-of: aivo-model-program
+spec:
+  # Written once by the corpus-sync process, read by many runners.
+  accessModes: [ReadOnlyMany]
+  resources:
+    requests:
+      storage: 200Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aivo-training-work
+  namespace: aivo-ml
+  labels:
+    app.kubernetes.io/part-of: aivo-model-program
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      # Sized for 7–8B full-parameter campaigns: sharded checkpoints
+      # (model + optimizer, BF16 ≈ 6× parameter bytes) × retention window.
+      storage: 2Ti

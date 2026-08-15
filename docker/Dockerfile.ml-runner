@@ -1,0 +1,52 @@
+# syntax=docker/dockerfile:1
+# aivo-ml-runner — the training-campaign runner image referenced by
+# infra/k8s/training/training-campaign-job.yaml (EduCore production program,
+# GAP_LEDGER EP-39: previously referenced but built by no workflow).
+#
+# CPU build by default: requirements.txt pins the torch CPU wheel index, so
+# this image runs the pipeline-proof path anywhere. GPU training hosts build
+# with TORCH_INDEX_URL overridden to a CUDA wheel index (documented in
+# docs/aivo-educore-production/GPU_ARCHITECTURE.md) — the aivo_ml device
+# plan refuses GPU profiles when CUDA is absent, so a CPU image can never
+# silently satisfy a GPU campaign.
+#
+# Build context: repo root.
+FROM python:3.12-slim AS builder
+
+ARG TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu
+
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY ml/requirements.txt ml/requirements-adaptation.txt* ./
+# requirements.txt pins its own index inline for the CPU default; an
+# explicit CUDA index overrides it for GPU images.
+RUN pip install --no-cache-dir --prefix=/install --index-url "${TORCH_INDEX_URL}" "torch>=2.2"
+RUN if [ -f requirements-adaptation.txt ]; then \
+      pip install --no-cache-dir --prefix=/install -r requirements-adaptation.txt; \
+    fi
+
+# ── Runtime ──────────────────────────────────────────────────────
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app/src
+
+WORKDIR /app
+
+RUN groupadd -r runner --gid 10001 && useradd -r -g runner --uid 10001 runner
+
+COPY --from=builder /install /usr/local
+COPY ml/src/ ./src/
+COPY ml/scripts/ ./scripts/
+
+ARG GIT_COMMIT=unknown
+ENV GIT_COMMIT=${GIT_COMMIT}
+
+USER 10001
+
+ENTRYPOINT ["python", "-m", "aivo_ml.campaign"]
+CMD ["--once"]

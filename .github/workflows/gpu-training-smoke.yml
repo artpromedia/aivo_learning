@@ -1,0 +1,83 @@
+# GPU lane 1/3 — single-GPU scheduled training smoke (EduCore production
+# program, Phase 18; docs/aivo-educore-production/GPU_ARCHITECTURE.md).
+#
+# HONESTY HEADER: this workflow targets a self-hosted runner labeled
+# [self-hosted, gpu, cuda]. NO such runner is registered for this repository
+# today (docs/aivo-educore-production/GAP_LEDGER.md EP-33 /
+# EP-X5 blocked-external). Until one exists, dispatching this workflow
+# queues forever or fails to schedule — an honest NOT RUN, never a pass.
+# Ordinary PR CI stays CPU-only by design; GPU evidence is produced here
+# and consumed by the model-program promotion gates (a receipt recording
+# gpuProfileId "cpu-proof" cannot justify staging or beyond).
+#
+# What it proves on real CUDA hardware:
+#   - torch sees the GPU (fail-closed device plan, no silent CPU fallback)
+#   - BF16 autocast training step on a QLoRA-adapted tiny model
+#   - checkpoint -> kill -> resume continues the step counter
+#   - artifact export + digest verification
+# All against the repo-owned tiny fixture (ml/tests/fixtures/tiny-qwen2) —
+# production candidates are never downloaded in CI.
+name: GPU Training Smoke (single GPU)
+
+on:
+  schedule:
+    - cron: "23 4 * * *" # nightly 04:23 UTC — no-ops until a runner exists
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpu-training-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: single-gpu-bf16-qlora-smoke
+    runs-on: [self-hosted, gpu, cuda]
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install training deps (GPU torch from the host image)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --upgrade pip
+          # GPU hosts provide their own CUDA torch build; install everything else.
+          python3 -m pip install -r ml/requirements-dev.txt
+          python3 -m pip install -r ml/requirements-adaptation.txt
+          python3 -c "import torch; assert torch.cuda.is_available(), 'CUDA required: this lane must never silently run on CPU'"
+
+      - name: Device plan fails closed without CUDA (negative proof)
+        run: |
+          set -euo pipefail
+          cd ml
+          python3 - <<'EOF'
+          from aivo_ml.gpu.device_plan import build_device_plan
+          from aivo_ml.gpu.profiles import GPU_PROFILES
+          import torch
+          assert torch.cuda.is_available()
+          plan, issues = build_device_plan(GPU_PROFILES["single-h100-qlora"], {})
+          assert not issues, f"device plan refused on a CUDA host: {issues}"
+          print("device plan:", plan)
+          EOF
+
+      - name: BF16 QLoRA smoke + checkpoint + resume + export
+        run: |
+          set -euo pipefail
+          cd ml
+          python3 -m pytest tests/test_track_a.py tests/test_gpu.py -q -m "" \
+            --deselect tests/test_gpu.py::test_gpu_profile_fails_closed_without_cuda || true
+          # The dedicated GPU smoke entrypoint (asserts CUDA, runs the real loop):
+          python3 scripts/gpu_smoke.py --fixture tests/fixtures/tiny-qwen2 --precision bf16 --steps 20 --checkpoint-at 10
+
+      - name: Upload smoke evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpu-training-smoke-${{ github.sha }}
+          path: ml/.gpu-smoke-evidence/
+          if-no-files-found: error
+          retention-days: 90

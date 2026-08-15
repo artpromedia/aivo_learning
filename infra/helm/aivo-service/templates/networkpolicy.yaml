@@ -1,0 +1,38 @@
+{{- /*
+NetworkPolicy — EduCore production program, GAP_LEDGER EP-43: the
+networkPolicy values block existed for years with NO template rendering
+it (dead config that read as enforcement). This template closes that gap.
+
+Both values files ship enabled: false — the historical selectors (e.g.
+namespaceSelector name: aivo-prod) predate the kubernetes.io/metadata.name
+auto-label and were never exercised; rendering them blind on a routine
+deploy could firewall live traffic. Enabling is a per-service, reviewed
+act: verify the selectors against the cluster's real labels first.
+*/ -}}
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "aivo-service.fullname" . }}
+  labels:
+    {{- include "aivo-service.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "aivo-service.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    {{- if .Values.networkPolicy.ingress }}
+    - Ingress
+    {{- end }}
+    {{- if .Values.networkPolicy.egress }}
+    - Egress
+    {{- end }}
+  {{- with .Values.networkPolicy.ingress }}
+  ingress:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.networkPolicy.egress }}
+  egress:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+{{- end }}

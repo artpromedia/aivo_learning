@@ -1,0 +1,16 @@
+# Inference plane for AIVO EduCore (Phase 12). Excludes the binding
+# ConfigMap (.example — written by deployment tooling from the registered
+# binding row) so placeholder identity can never be applied by automation.
+#
+# External prerequisites (GAP_LEDGER EP-X5/EP-X9, blocked-external): GPU
+# node pool + NVIDIA operator, prometheus-operator + DCGM exporter, the
+# aivo-models bucket, Vault keys for aivo-model-store-read, and a real
+# runtime image digest from a gpu-runtime-qualification build.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: aivo-prod
+resources:
+  - vllm-educore.yaml
+  - networkpolicy.yaml
+  - external-secret.yaml
+  - alerts.yaml

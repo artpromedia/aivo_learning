@@ -1,0 +1,12 @@
+# The aivo-ml namespace — previously referenced by the training Job but
+# defined nowhere (EduCore production audit, infra-ci report; GAP_LEDGER
+# EP-14). Pod Security Admission pinned to restricted: the training runner
+# is the only workload here and already satisfies it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aivo-ml
+  labels:
+    app.kubernetes.io/part-of: aivo-model-program
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest

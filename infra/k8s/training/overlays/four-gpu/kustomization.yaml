@@ -1,0 +1,13 @@
+# Four-GPU finalist overlay (profile four-h100-sxm-80gb; H200 variant sets
+# AIVO_GPU_PROFILE=four-h200-141gb). Single NVLink-connected node —
+# topology constraint keeps all ranks on one node; multi-node FSDP2 is a
+# separate reviewed overlay once a multi-node pool exists.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: aivo-ml
+resources:
+  - ../../training-campaign-job.yaml
+patches:
+  - path: patch-gpu.yaml
+    target:
+      kind: Job

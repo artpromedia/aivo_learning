@@ -1,0 +1,90 @@
+# GPU lane 2/3 — multi-GPU release qualification (EduCore production
+# program, Phase 18; docs/aivo-educore-production/GPU_ARCHITECTURE.md).
+#
+# HONESTY HEADER: targets [self-hosted, gpu, multi-gpu] (4-GPU node). NO
+# such runner is registered today (GAP_LEDGER EP-33 / EP-X5). Dispatch-only:
+# release qualification is a deliberate human act, never a cron.
+#
+# What it proves on a real 4-GPU node:
+#   - FSDP2 full-parameter sharding across 4 ranks (torchrun)
+#   - BF16 mixed precision under sharding
+#   - distributed checkpoint (PyTorch DCP) save on all ranks
+#   - kill -> rank-safe resume from the sharded checkpoint
+#   - final artifact export + signed receipt carrying the real GPU profile
+#
+# Evidence from this lane is what allows a training receipt to record a
+# gpuProfileId other than "cpu-proof" — the model-program ladder refuses
+# staging+ promotion for cpu-proof receipts, so promotion structurally
+# requires this lane to have run for the artifact being promoted.
+name: GPU Release Qualification (multi-GPU FSDP2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      campaign_id:
+        description: "Training campaign id this qualification run is for (recorded in evidence)"
+        required: true
+        type: string
+      nproc:
+        description: "Ranks (GPUs) to use"
+        required: false
+        default: "4"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpu-release-qualification
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    name: fsdp2-4gpu-qualification
+    runs-on: [self-hosted, gpu, multi-gpu]
+    timeout-minutes: 240
+    env:
+      CAMPAIGN_ID: ${{ inputs.campaign_id }}
+      NPROC: ${{ inputs.nproc }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install deps
+        run: |
+          set -euo pipefail
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r ml/requirements-dev.txt
+          python3 -m pip install -r ml/requirements-adaptation.txt
+          python3 - <<'EOF'
+          import torch
+          assert torch.cuda.is_available(), "CUDA required"
+          count = torch.cuda.device_count()
+          assert count >= 4, f"4 GPUs required for the finalist profile, found {count}"
+          EOF
+
+      - name: FSDP2 sharded train + DCP checkpoint + resume proof
+        run: |
+          set -euo pipefail
+          cd ml
+          torchrun --standalone --nproc_per_node="${NPROC}" scripts/gpu_qualification.py \
+            --campaign-id "${CAMPAIGN_ID}" \
+            --profile four-h100-sxm-80gb \
+            --precision bf16 \
+            --phase train-checkpoint
+          # Simulated preemption: a fresh torchrun resumes from the sharded checkpoint.
+          torchrun --standalone --nproc_per_node="${NPROC}" scripts/gpu_qualification.py \
+            --campaign-id "${CAMPAIGN_ID}" \
+            --profile four-h100-sxm-80gb \
+            --precision bf16 \
+            --phase resume-export
+
+      - name: Upload qualification evidence (receipt + telemetry)
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpu-release-qualification-${{ inputs.campaign_id }}-${{ github.sha }}
+          path: ml/.gpu-qualification-evidence/
+          if-no-files-found: error
+          retention-days: 400

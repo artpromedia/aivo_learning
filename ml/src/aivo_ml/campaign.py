@@ -9,7 +9,7 @@ gate), executes the canonical Track-B pipeline — dedup → contamination →
 tokenizer → content-addressed token shards → memory-mapped dataset →
 pretrain — signs the training receipt, and submits it for the service to
 verify. Training NEVER runs inside an API service process; this module is
-what runs inside the Kubernetes Job (infra/k8s/training-campaign-job.yaml)
+what runs inside the Kubernetes Job (infra/k8s/training/training-campaign-job.yaml)
 or on an operator's training host.
 
 A runner cannot invent completion: without the receipt signing key it

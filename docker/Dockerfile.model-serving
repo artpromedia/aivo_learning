@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1
+# model-serving-svc — the model-plane gateway (EduCore production program,
+# GAP_LEDGER EP-39: the model plane previously had no buildable image).
+#
+# Dedicated Dockerfile because the service carries a path dependency on
+# ml/ (receipt verification comes from the SAME module that signs receipts
+# — services/model-serving-svc/requirements.txt). Build context: repo root.
+FROM python:3.12-slim AS builder
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# The ml/ path dependency must exist in the context before pip resolves it.
+COPY ml/ ./ml/
+COPY services/model-serving-svc/requirements.txt ./services/model-serving-svc/requirements.txt
+# Path requirements resolve against the invoking working directory (see the
+# note inside requirements.txt) — install from the repo-root-shaped tree.
+RUN pip install --no-cache-dir --prefix=/install -r services/model-serving-svc/requirements.txt
+
+# ── Runtime ──────────────────────────────────────────────────────
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app/src
+ENV PORT=3000
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -r appuser && useradd -r -g appuser appuser
+
+COPY --from=builder /install /usr/local
+COPY services/model-serving-svc/src/ ./src/
+
+ARG GIT_COMMIT=unknown
+ENV GIT_COMMIT=${GIT_COMMIT}
+
+USER appuser
+EXPOSE 3000
+
+CMD ["python", "-m", "uvicorn", "model_serving_svc.main:app", "--host", "0.0.0.0", "--port", "3000"]

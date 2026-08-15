@@ -305,7 +305,11 @@ ingress:
 
 # Strict network policy for production
 networkPolicy:
-  enabled: true
+  # Now rendered (see values.yaml note / GAP_LEDGER EP-43). Kept OFF: the
+  # namespaceSelector labels below (name: aivo-prod / name: kong) predate
+  # the kubernetes.io/metadata.name auto-label and were never exercised —
+  # verify against real cluster labels before enabling per service.
+  enabled: false
   ingress:
     - from:
         - namespaceSelector:

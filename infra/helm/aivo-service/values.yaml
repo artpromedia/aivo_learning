@@ -262,7 +262,12 @@ serviceMesh:
 
 # Network policies
 networkPolicy:
-  enabled: true
+  # Rendered by templates/networkpolicy.yaml since the EduCore production
+  # program (previously DEAD CONFIG — no template consumed this block;
+  # GAP_LEDGER EP-43). Default OFF: the selectors below are historical and
+  # unverified against real cluster labels — enabling without verification
+  # could firewall live traffic. Enable per service, deliberately.
+  enabled: false
   ingress:
     - from:
         - namespaceSelector:

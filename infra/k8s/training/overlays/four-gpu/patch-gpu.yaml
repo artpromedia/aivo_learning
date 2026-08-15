@@ -1,0 +1,38 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: training-campaign-
+  namespace: aivo-ml
+spec:
+  template:
+    spec:
+      nodeSelector:
+        aivo.dev/accelerator: nvidia-gpu
+        aivo.dev/gpu-count: "4"
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: runner
+          command:
+            - torchrun
+            - --standalone
+            - --nproc_per_node=4
+            - -m
+            - aivo_ml.campaign
+            - --once
+            - --corpus-root=/corpora
+            - --work-dir=/work
+          env:
+            - name: AIVO_GPU_PROFILE
+              value: four-h100-sxm-80gb
+          resources:
+            requests:
+              cpu: "32"
+              memory: 512Gi
+              nvidia.com/gpu: "4"
+            limits:
+              cpu: "64"
+              memory: 1024Gi
+              nvidia.com/gpu: "4"

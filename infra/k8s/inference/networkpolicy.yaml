@@ -1,0 +1,54 @@
+# Runtime pods accept traffic ONLY from the model-serving gateway and the
+# metrics scraper; egress ONLY to DNS and the object store (bundle fetch by
+# the init container). The runtime can never reach hosted LLM providers —
+# the same guarantee the gateway's egress policy makes, enforced from the
+# runtime side too.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vllm-educore
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/part-of: aivo-model-program
+spec:
+  podSelector:
+    matchLabels:
+      app: vllm-educore
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: model-serving-svc
+      ports:
+        - protocol: TCP
+          port: 8000
+    # Prometheus scrape (monitoring namespace label assumption documented).
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: minio
+          podSelector:
+            matchLabels:
+              app: minio
+      ports:
+        - protocol: TCP
+          port: 9000
