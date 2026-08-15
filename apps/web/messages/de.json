@@ -859,7 +859,10 @@
       "unavailableBody": "Der Bezahlschritt konnte nicht gestartet werden — es wurde keine Karte erfasst und nichts abgebucht. Versuchen Sie es erneut, oder fahren Sie vorerst mit Free fort und upgraden Sie später unter Einstellungen → Abrechnung.",
       "continueFreeInstead": "Vorerst mit Free fortfahren",
       "retry": "Erneut versuchen",
-      "canceledNotice": "Der Bezahlvorgang wurde abgebrochen — Ihre Karte wurde nicht belastet. Wählen Sie einen Tarif, wann immer Sie bereit sind."
+      "canceledNotice": "Der Bezahlvorgang wurde abgebrochen — Ihre Karte wurde nicht belastet. Wählen Sie einen Tarif, wann immer Sie bereit sind.",
+      "trialNoCard": "Jetzt keine Karte erforderlich: Am Ende der Testphase entscheidest du, ob du weitermachst.",
+      "trialBillingNoCard": "Es wird nichts abgerechnet, es sei denn, du fügst nach Ende der Testphase am {date} eine Zahlungsmethode hinzu.",
+      "consentLabelNoCard": "Ich verstehe, dass meine kostenlose Testphase jetzt beginnt und nichts berechnet wird, es sei denn, ich füge eine Zahlungsmethode hinzu, um nach dem {date} fortzufahren."
     },
     "school": {
       "title": "Wo geht {name} zur Schule?",
@@ -2521,7 +2524,17 @@
       "subjectArt": "Kunst",
       "subjectEngineering": "Technik",
       "subjectPhysicalEducation": "Sport",
-      "subjectWorldLanguages": "Fremdsprachen"
+      "subjectWorldLanguages": "Fremdsprachen",
+      "receiptTitle": "Letzter Anpassungsbeleg",
+      "receiptConfidence_high_confidence": "Hohe Zuversicht",
+      "receiptConfidence_early_signal": "Frühes Signal",
+      "receiptConfidence_needs_more_evidence": "Braucht mehr Belege",
+      "receiptFreshness_fresh": "Belege: aktuell",
+      "receiptFreshness_aging": "Belege: veraltet, wird neu geprüft",
+      "receiptFreshness_insufficient": "Belege: noch nicht ausreichend",
+      "receiptPins": "Basierend auf Profilrevision {profile} · Engine {model} · Ziel {target}",
+      "receiptPinUnknown": "nicht erfasst",
+      "receiptDispute": "Stimmt etwas nicht? Profil prüfen und korrigieren"
     },
     "reports": {
       "active": "Aktiv",
@@ -6586,8 +6599,8 @@
         "sub": "Was Familien und Lehrkräfte am häufigsten fragen.",
         "items": [
           {
-            "q": "Ist das Virtuelle Gehirn dasselbe wie ein „Brain-Clone“?",
-            "a": "Ja. In unseren rechtlichen Dokumenten wird es möglicherweise als Brain-Clone bezeichnet — es ist dasselbe Konzept: AIVOs personalisiertes, adaptives Modell pro Lernendem. In unserem Produkt und Marketing nennen wir es das Virtuelle Gehirn."
+            "q": "Ist das Virtual Brain dasselbe wie ein \"Brain Clone\"?",
+            "a": "Ja. Brain Clone war ein früherer Name, der noch in älteren Materialien auftauchen kann. Der Produktname ist Virtual Brain: das verwaltete Lernprofil von AIVO, das eure Familie einsehen, korrigieren, exportieren und löschen kann."
           },
           {
             "q": "Welche Daten nutzt das Virtuelle Gehirn?",

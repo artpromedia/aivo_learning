@@ -1306,7 +1306,16 @@
       "expiresAt": null,
       "nextReviewAt": "2026-11-15",
       "locales": [
-        "en"
+        "en",
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "hi",
+        "ja",
+        "ko",
+        "pt",
+        "zh"
       ],
       "localizedText": {
         "en": [
@@ -1315,6 +1324,42 @@
           "Governed Learner Profile",
           "Brain Clone was an earlier name you may still see in older materials",
           "Is the Virtual Brain the same as a \"Brain Clone\"?"
+        ],
+        "es": [
+          "¿El Virtual Brain es lo mismo que un \"Brain Clone\"?",
+          "Brain Clone fue un nombre anterior que quizá veas en materiales antiguos"
+        ],
+        "fr": [
+          "Le Cerveau Virtuel est-il la même chose qu'un « Brain Clone » ?",
+          "Brain Clone était un ancien nom que vous pouvez encore voir dans d'anciens documents"
+        ],
+        "de": [
+          "Ist das Virtual Brain dasselbe wie ein \"Brain Clone\"?",
+          "Brain Clone war ein früherer Name, der noch in älteren Materialien auftauchen kann"
+        ],
+        "pt": [
+          "O Cérebro Virtual é o mesmo que um \"Brain Clone\"?",
+          "Brain Clone foi um nome anterior que você ainda pode ver em materiais antigos"
+        ],
+        "ja": [
+          "バーチャル・ブレインは「Brain Clone」と同じものですか？",
+          "Brain Clone は以前の名称で、古い資料に残っている場合があります"
+        ],
+        "ko": [
+          "가상 두뇌는 \"Brain Clone\"과 같은 것인가요?",
+          "Brain Clone은 이전 이름으로, 오래된 자료에서 볼 수 있습니다"
+        ],
+        "zh": [
+          "虚拟大脑和\"Brain Clone\"是一回事吗？",
+          "Brain Clone 是旧名称，您可能仍会在较早的资料中看到"
+        ],
+        "ar": [
+          "هل الدماغ الافتراضي هو نفسه \"Brain Clone\"؟",
+          "كان Brain Clone اسمًا سابقًا قد تراه في مواد قديمة"
+        ],
+        "hi": [
+          "क्या वर्चुअल ब्रेन वही है जो \"Brain Clone\" है?",
+          "Brain Clone एक पुराना नाम था जो पुरानी सामग्री में दिख सकता है"
         ]
       },
       "disclosure": null,

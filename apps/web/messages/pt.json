@@ -80,7 +80,7 @@
     },
     "empty": {
       "addLearner": "Adicionar um aluno",
-      "noLearnersBody": "Adicione seu primeiro aluno e a AIVO criará o Virtual Brain personalizado dele.",
+      "noLearnersBody": "Adicione seu primeiro aluno e a AIVO criará o Cérebro Virtual personalizado dele.",
       "noLearnersTitle": "Nenhum aluno ainda",
       "noMessagesBody": "Quando sua equipe de cuidado entrar em contato, você verá aqui.",
       "noMessagesTitle": "Nenhuma mensagem ainda"
@@ -859,7 +859,10 @@
       "unavailableBody": "Não conseguimos iniciar a etapa de pagamento, então nenhum cartão foi coletado e nada foi cobrado. Você pode tentar de novo, ou continuar com o Free por enquanto e fazer upgrade depois em Configurações → Cobrança.",
       "continueFreeInstead": "Continuar com o Free por enquanto",
       "retry": "Tentar novamente",
-      "canceledNotice": "O pagamento foi cancelado — seu cartão não foi cobrado. Escolha um plano quando quiser."
+      "canceledNotice": "O pagamento foi cancelado — seu cartão não foi cobrado. Escolha um plano quando quiser.",
+      "trialNoCard": "Nenhum cartão é necessário agora: você decide se continua ao final do teste.",
+      "trialBillingNoCard": "Nada é cobrado a menos que você adicione uma forma de pagamento após o teste terminar em {date}.",
+      "consentLabelNoCard": "Entendo que meu teste gratuito começa agora e nada será cobrado a menos que eu adicione uma forma de pagamento para continuar após {date}."
     },
     "school": {
       "title": "Onde {name} estuda?",
@@ -1778,7 +1781,7 @@
       "ageGrade": "{age} anos · {grade}ª série",
       "continue": "Continuar",
       "downloadPdf": "Baixar PDF",
-      "emptyBody": "Adicione seu primeiro aluno e a AIVO criará o Virtual Brain personalizado dele.",
+      "emptyBody": "Adicione seu primeiro aluno e a AIVO criará o Cérebro Virtual personalizado dele.",
       "emptyTitle": "Nenhum aluno ainda",
       "errorTitle": "Não conseguimos carregar o painel de {learner}",
       "glance": "Hoje em resumo",
@@ -1975,7 +1978,7 @@
       "back": "Voltar ao painel",
       "brain": {
         "aiGenerated": "Gerado por IA",
-        "approved": "Virtual Brain aprovado",
+        "approved": "Cérebro Virtual aprovado",
         "assessmentOk": "Avaliação ✓",
         "attention": "Atenção",
         "avoid": "Evitar",
@@ -1986,7 +1989,7 @@
         "focusWindow": "Janela de foco",
         "iepOk": "IEP ✓",
         "inReview": "Em revisão",
-        "inReviewNote": "O Virtual Brain de {name} voltou para revisão e não vai ensinar até você aprovar o perfil regenerado.",
+        "inReviewNote": "O Cérebro Virtual de {name} voltou para revisão e não vai ensinar até você aprovar o perfil regenerado.",
         "learningProfile": "Perfil de aprendizado",
         "math": "Matemática",
         "minutes": "{count} min",
@@ -2004,7 +2007,7 @@
         "regenError": "Não conseguimos regenerar o perfil agora. Tente novamente.",
         "regenNow": "Regenerar agora",
         "regenTitle": "Regenerar o perfil de cérebro de {name}?",
-        "regenToast": "O Virtual Brain voltou para revisão — aprove-o para retomar o ensino.",
+        "regenToast": "O Cérebro Virtual voltou para revisão — aprove-o para retomar o ensino.",
         "reviewAdjust": "Revisar e ajustar",
         "rewardsHelp": "Recompensas que ajudam",
         "sensitivities": "Sensibilidades",
@@ -2204,7 +2207,7 @@
         "tracked": "Total acompanhado"
       },
       "tabs": {
-        "brain": "Virtual Brain",
+        "brain": "Cérebro Virtual",
         "gradebook": "Boletim",
         "homework": "Tarefas",
         "iep": "Metas (IEP)",
@@ -2230,7 +2233,7 @@
       "assessmentNeeded": "Avaliação necessária",
       "careTeam": "Equipe de apoio",
       "empty": "Ainda não há alunos",
-      "emptyBody": "Adicione seu primeiro aluno e a AIVO criará o Virtual Brain personalizado dele.",
+      "emptyBody": "Adicione seu primeiro aluno e a AIVO criará o Cérebro Virtual personalizado dele.",
       "errorTitle": "Não foi possível carregar os alunos",
       "finishAssessment": "Conclua a avaliação de {learner} para que a AIVO possa montar as primeiras lições tranquilas e na medida certa.",
       "goalsIep": "Metas (IEP)",
@@ -2521,7 +2524,17 @@
       "subjectArt": "Arte",
       "subjectEngineering": "Engenharia",
       "subjectPhysicalEducation": "Educação física",
-      "subjectWorldLanguages": "Línguas do mundo"
+      "subjectWorldLanguages": "Línguas do mundo",
+      "receiptTitle": "Último recibo de adaptação",
+      "receiptConfidence_high_confidence": "Confiança alta",
+      "receiptConfidence_early_signal": "Sinal inicial",
+      "receiptConfidence_needs_more_evidence": "Precisa de mais evidências",
+      "receiptFreshness_fresh": "Evidências: recentes",
+      "receiptFreshness_aging": "Evidências: antigas, verificando novamente",
+      "receiptFreshness_insufficient": "Evidências: ainda insuficientes",
+      "receiptPins": "Com base na revisão de perfil {profile} · motor {model} · objetivo {target}",
+      "receiptPinUnknown": "não registrado",
+      "receiptDispute": "Algo não parece certo? Revise e corrija o perfil"
     },
     "reports": {
       "active": "Ativo",
@@ -6586,8 +6599,8 @@
         "sub": "O que famílias e educadores mais perguntam.",
         "items": [
           {
-            "q": "O Cérebro Virtual é o mesmo que um \"Brain-Clone\"?",
-            "a": "Sim. Você pode vê-lo referido como Brain-Clone em nossos documentos jurídicos — é o mesmo conceito: o modelo adaptativo personalizado da AIVO, por aluno. Nosso produto e nosso marketing o chamam de Virtual Brain (Cérebro Virtual)."
+            "q": "O Cérebro Virtual é o mesmo que um \"Brain Clone\"?",
+            "a": "Sim. Brain Clone foi um nome anterior que você ainda pode ver em materiais antigos. O nome do produto é Cérebro Virtual (Virtual Brain): o perfil governado por aluno da AIVO, que sua família revisa, corrige, exporta e pode excluir."
           },
           {
             "q": "Quais dados o Cérebro Virtual usa?",
@@ -15935,7 +15948,7 @@
       "exportTrace": "Exportar rastro (auditoria)",
       "flag": "Sinalizar esta decisão",
       "heroBody": "Um rastro transparente da última adaptação — os sinais, a regra e a ação. Feito para educadores céticos e para conformidade com a transparência de IA.",
-      "heroTitle": "Por que o Virtual Brain escolheu isto?",
+      "heroTitle": "Por que o Cérebro Virtual escolheu isto?",
       "humanReviewable": "Revisável por humanos",
       "override": "Substituir e ensinar"
     }
@@ -16163,7 +16176,7 @@
     "disclosureVal": "Para aluno + responsável",
     "dwellLabel": "Velocidade de fixação / varredura",
     "dwellVal": "Ajustável de 0,5 a 4 s",
-    "engineBody": "A AIVO transforma sua interface em cinco níveis de funcionalidade — de acesso total por AAC/switch até a independência. Estes são os controles do mecanismo; os padrões do aluno vêm do Virtual Brain.",
+    "engineBody": "A AIVO transforma sua interface em cinco níveis de funcionalidade — de acesso total por AAC/switch até a independência. Estes são os controles do mecanismo; os padrões do aluno vêm do Cérebro Virtual.",
     "engineTitle": "O mecanismo de nível de funcionalidade",
     "escalationBody": "Linguagem de automutilação, abuso ou crise aciona um repasse imediato a um humano e um alerta ao responsável + conselheiro.",
     "escalationCta": "Ver política de escalonamento",

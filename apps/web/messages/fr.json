@@ -859,7 +859,10 @@
       "unavailableBody": "Nous n’avons pas pu démarrer l’étape de paiement : aucune carte n’a été collectée et rien n’a été débité. Vous pouvez réessayer, ou continuer avec Free pour l’instant et passer à un forfait supérieur plus tard depuis Paramètres → Facturation.",
       "continueFreeInstead": "Continuer avec Free pour l’instant",
       "retry": "Réessayer",
-      "canceledNotice": "Le paiement a été annulé — votre carte n’a pas été débitée. Choisissez un forfait quand vous serez prêt."
+      "canceledNotice": "Le paiement a été annulé — votre carte n’a pas été débitée. Choisissez un forfait quand vous serez prêt.",
+      "trialNoCard": "Aucune carte requise maintenant : vous choisissez de continuer à la fin de votre essai.",
+      "trialBillingNoCard": "Rien n'est facturé sauf si vous ajoutez un moyen de paiement après la fin de votre essai le {date}.",
+      "consentLabelNoCard": "Je comprends que mon essai gratuit commence maintenant et que rien n'est facturé sauf si j'ajoute un moyen de paiement pour continuer après le {date}."
     },
     "school": {
       "title": "À quelle école va {name} ?",
@@ -2521,7 +2524,17 @@
       "subjectArt": "Arts",
       "subjectEngineering": "Ingénierie",
       "subjectPhysicalEducation": "Éducation physique",
-      "subjectWorldLanguages": "Langues du monde"
+      "subjectWorldLanguages": "Langues du monde",
+      "receiptTitle": "Dernier reçu d'adaptation",
+      "receiptConfidence_high_confidence": "Confiance élevée",
+      "receiptConfidence_early_signal": "Signal précoce",
+      "receiptConfidence_needs_more_evidence": "Besoin de plus de preuves",
+      "receiptFreshness_fresh": "Preuves : récentes",
+      "receiptFreshness_aging": "Preuves : anciennes, nouvelle vérification",
+      "receiptFreshness_insufficient": "Preuves : encore insuffisantes",
+      "receiptPins": "Basé sur la révision de profil {profile} · moteur {model} · objectif {target}",
+      "receiptPinUnknown": "non enregistré",
+      "receiptDispute": "Quelque chose ne va pas ? Vérifiez et corrigez le profil"
     },
     "reports": {
       "active": "Actif",
@@ -6586,8 +6599,8 @@
         "sub": "Ce que les familles et les éducateurs demandent le plus.",
         "items": [
           {
-            "q": "Le Cerveau Virtuel est-il la même chose qu’un « Brain‑Clone » ?",
-            "a": "Oui. Vous pouvez le voir désigné comme un Brain‑Clone dans nos documents juridiques — c’est le même concept : le modèle adaptatif personnalisé et propre à chaque apprenant d’AIVO. Notre produit et notre marketing l’appellent le Cerveau Virtuel."
+            "q": "Le Cerveau Virtuel est-il la même chose qu'un « Brain Clone » ?",
+            "a": "Oui. Brain Clone était un ancien nom que vous pouvez encore voir dans d'anciens documents. Le nom du produit est Cerveau Virtuel : le profil gouverné par apprenant d'AIVO, que votre famille consulte, corrige, exporte et peut supprimer."
           },
           {
             "q": "Quelles données le Cerveau Virtuel utilise-t-il ?",

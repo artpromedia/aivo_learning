@@ -859,7 +859,10 @@
       "unavailableBody": "No pudimos iniciar el paso de pago, así que no se recogió ninguna tarjeta ni se cobró nada. Puedes intentarlo de nuevo, o continuar con Free por ahora y mejorar más tarde desde Ajustes → Facturación.",
       "continueFreeInstead": "Continuar con Free por ahora",
       "retry": "Intentar de nuevo",
-      "canceledNotice": "El pago se canceló — no se cobró tu tarjeta. Elige un plan cuando quieras."
+      "canceledNotice": "El pago se canceló — no se cobró tu tarjeta. Elige un plan cuando quieras.",
+      "trialNoCard": "No se requiere tarjeta ahora: tú decides si continuar al final de la prueba.",
+      "trialBillingNoCard": "No se factura nada a menos que agregues un método de pago después de que la prueba termine el {date}.",
+      "consentLabelNoCard": "Entiendo que mi prueba gratuita comienza ahora y no se cobra nada a menos que agregue un método de pago para continuar después del {date}."
     },
     "school": {
       "title": "¿A qué escuela va {name}?",
@@ -2521,7 +2524,17 @@
       "subjectArt": "Arte",
       "subjectEngineering": "Ingeniería",
       "subjectPhysicalEducation": "Educación física",
-      "subjectWorldLanguages": "Idiomas del mundo"
+      "subjectWorldLanguages": "Idiomas del mundo",
+      "receiptTitle": "Último recibo de adaptación",
+      "receiptConfidence_high_confidence": "Confianza alta",
+      "receiptConfidence_early_signal": "Señal temprana",
+      "receiptConfidence_needs_more_evidence": "Necesita más evidencia",
+      "receiptFreshness_fresh": "Evidencia: reciente",
+      "receiptFreshness_aging": "Evidencia: antigua, verificando de nuevo",
+      "receiptFreshness_insufficient": "Evidencia: aún insuficiente",
+      "receiptPins": "Basado en la revisión de perfil {profile} · motor {model} · objetivo {target}",
+      "receiptPinUnknown": "sin registrar",
+      "receiptDispute": "¿Algo no cuadra? Revisa y corrige el perfil"
     },
     "reports": {
       "active": "Activo",
@@ -6586,8 +6599,8 @@
         "sub": "Lo que más preguntan las familias y los educadores.",
         "items": [
           {
-            "q": "¿Es el Virtual Brain lo mismo que un \"Brain‑Clone\"?",
-            "a": "Sí. Es posible que lo veas mencionado como Brain‑Clone en nuestros documentos legales: es el mismo concepto, el modelo adaptativo, personalizado y por alumno de AIVO. En nuestro producto y marketing lo llamamos el Virtual Brain."
+            "q": "¿El Virtual Brain es lo mismo que un \"Brain Clone\"?",
+            "a": "Sí. Brain Clone fue un nombre anterior que quizá veas en materiales antiguos. El nombre del producto es Virtual Brain: el perfil gobernado por aprendiz de AIVO que tu familia revisa, corrige, exporta y puede eliminar."
           },
           {
             "q": "¿Qué datos utiliza el Virtual Brain?",

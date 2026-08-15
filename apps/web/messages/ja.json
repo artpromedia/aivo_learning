@@ -859,7 +859,10 @@
       "unavailableBody": "決済ステップを開始できなかったため、カードは登録されておらず、請求も発生していません。もう一度試すか、ひとまず Free で続けて、後から「設定 → 請求」でアップグレードすることもできます。",
       "continueFreeInstead": "ひとまず Free で続ける",
       "retry": "もう一度試す",
-      "canceledNotice": "決済がキャンセルされました——カードへの請求はありません。準備ができたらプランを選んでください。"
+      "canceledNotice": "決済がキャンセルされました——カードへの請求はありません。準備ができたらプランを選んでください。",
+      "trialNoCard": "今はカード不要です。トライアル終了時に続けるかどうかを選べます。",
+      "trialBillingNoCard": "トライアルが{date}に終了した後、お支払い方法を追加しない限り請求は発生しません。",
+      "consentLabelNoCard": "無料トライアルが今開始されること、{date}以降も続けるためにお支払い方法を追加しない限り請求が発生しないことを理解しました。"
     },
     "school": {
       "title": "{name}さんはどちらの学校に通っていますか？",
@@ -2521,7 +2524,17 @@
       "subjectArt": "美術",
       "subjectEngineering": "エンジニアリング",
       "subjectPhysicalEducation": "体育",
-      "subjectWorldLanguages": "世界の言語"
+      "subjectWorldLanguages": "世界の言語",
+      "receiptTitle": "最新の適応レシート",
+      "receiptConfidence_high_confidence": "高い確信度",
+      "receiptConfidence_early_signal": "初期シグナル",
+      "receiptConfidence_needs_more_evidence": "さらに根拠が必要",
+      "receiptFreshness_fresh": "根拠：最新",
+      "receiptFreshness_aging": "根拠：古いため再確認中",
+      "receiptFreshness_insufficient": "根拠：まだ不十分",
+      "receiptPins": "プロファイル改訂 {profile} · エンジン {model} · 目標 {target} に基づく",
+      "receiptPinUnknown": "未記録",
+      "receiptDispute": "何かおかしい？プロファイルを確認して修正する"
     },
     "reports": {
       "active": "有効",
@@ -6586,8 +6599,8 @@
         "sub": "ご家庭や教育者から最も多く寄せられる質問。",
         "items": [
           {
-            "q": "バーチャル・ブレインは「Brain‑Clone」と同じものですか？",
-            "a": "はい。法的文書では Brain‑Clone と呼ばれることがありますが、同じ概念です——AIVO の個別化された学習者ごとの適応モデルです。製品とマーケティングではバーチャル・ブレインと呼んでいます。"
+            "q": "バーチャル・ブレインは「Brain Clone」と同じものですか？",
+            "a": "はい。Brain Clone は以前の名称で、古い資料に残っている場合があります。現在の製品名はバーチャル・ブレインです。AIVO の学習者ごとのガバナンス付きプロファイルで、ご家族が確認・修正・エクスポート・削除できます。"
           },
           {
             "q": "バーチャル・ブレインはどのようなデータを使いますか？",

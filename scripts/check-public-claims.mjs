@@ -301,10 +301,14 @@ for (const file of files) {
     }
 
     const approved = APPROVED_TEXTS.some((t) => t && norm.includes(normalize(t)));
-    // Only a full-sentence approved rendering (>= 40 chars) exempts a line
-    // from prohibited-term scanning; short vocabulary matches ("Virtual
-    // Brain", "TLS") must never grant a blanket pass.
-    const approvedSentence = APPROVED_TEXTS.some((t) => t && t.length >= 40 && norm.includes(normalize(t)));
+    // Only a full-sentence approved rendering exempts a line from
+    // prohibited-term scanning; short vocabulary matches ("Virtual Brain",
+    // "TLS") must never grant a blanket pass. CJK/Hangul sentences carry far
+    // more information per character, so their sentence threshold is lower.
+    const sentenceLength = (t) => (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(t) ? 15 : 40);
+    const approvedSentence = APPROVED_TEXTS.some(
+      (t) => t && t.length >= sentenceLength(t) && norm.includes(normalize(t)),
+    );
     const denial = DENIAL_RE.test(norm);
 
     // Prohibited wordings from the registry. A line carrying an exact

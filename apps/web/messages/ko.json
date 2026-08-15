@@ -859,7 +859,10 @@
       "unavailableBody": "결제 단계를 시작하지 못해 카드가 수집되지 않았고 청구도 없었습니다. 다시 시도하거나, 일단 Free로 계속하고 나중에 설정 → 결제에서 업그레이드할 수 있습니다.",
       "continueFreeInstead": "일단 Free로 계속하기",
       "retry": "다시 시도",
-      "canceledNotice": "결제가 취소되었습니다 — 카드에 청구되지 않았습니다. 준비되면 플랜을 선택하세요."
+      "canceledNotice": "결제가 취소되었습니다 — 카드에 청구되지 않았습니다. 준비되면 플랜을 선택하세요.",
+      "trialNoCard": "지금은 카드가 필요 없습니다. 체험이 끝날 때 계속할지 직접 선택합니다.",
+      "trialBillingNoCard": "체험이 {date}에 끝난 후 결제 수단을 추가하지 않는 한 청구되지 않습니다.",
+      "consentLabelNoCard": "무료 체험이 지금 시작되며, {date} 이후 계속하기 위해 결제 수단을 추가하지 않는 한 요금이 청구되지 않음을 이해합니다."
     },
     "school": {
       "title": "{name}은(는) 어느 학교에 다니나요?",
@@ -3413,7 +3416,17 @@
       "subjectArt": "미술",
       "subjectEngineering": "공학",
       "subjectPhysicalEducation": "체육",
-      "subjectWorldLanguages": "세계 언어"
+      "subjectWorldLanguages": "세계 언어",
+      "receiptTitle": "최근 적응 영수증",
+      "receiptConfidence_high_confidence": "높은 확신",
+      "receiptConfidence_early_signal": "초기 신호",
+      "receiptConfidence_needs_more_evidence": "더 많은 근거 필요",
+      "receiptFreshness_fresh": "근거: 최신",
+      "receiptFreshness_aging": "근거: 오래되어 재확인 중",
+      "receiptFreshness_insufficient": "근거: 아직 부족",
+      "receiptPins": "프로필 개정 {profile} · 엔진 {model} · 목표 {target} 기준",
+      "receiptPinUnknown": "기록되지 않음",
+      "receiptDispute": "뭔가 이상한가요? 프로필을 검토하고 수정하세요"
     },
     "progress": {
       "title": "진행 상황",
@@ -6586,8 +6599,8 @@
         "sub": "가정과 교육자가 가장 많이 묻는 질문.",
         "items": [
           {
-            "q": "가상 두뇌는 \"브레인 클론(Brain‑Clone)\"과 같은 것인가요?",
-            "a": "네. 당사 법적 문서에서는 이를 브레인 클론(Brain‑Clone)으로 언급할 수 있습니다 — 같은 개념입니다: AIVO의 개인 맞춤형 학습자별 적응형 모델. 당사 제품과 마케팅에서는 이를 가상 두뇌라고 부릅니다."
+            "q": "가상 두뇌는 \"Brain Clone\"과 같은 것인가요?",
+            "a": "네. Brain Clone은 이전 이름으로, 오래된 자료에서 볼 수 있습니다. 현재 제품명은 가상 두뇌(Virtual Brain)입니다. 가족이 검토·수정·내보내기·삭제할 수 있는 AIVO의 학습자별 관리 프로필입니다."
           },
           {
             "q": "가상 두뇌는 어떤 데이터를 사용하나요?",

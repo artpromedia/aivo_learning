@@ -859,7 +859,10 @@
       "unavailableBody": "我们无法启动付款步骤,因此没有收集任何银行卡,也没有产生任何扣款。您可以重试,或先使用 Free 继续,之后在「设置 → 账单」中升级。",
       "continueFreeInstead": "先使用 Free 继续",
       "retry": "重试",
-      "canceledNotice": "结账已取消——您的银行卡没有被扣款。准备好后再选择方案即可。"
+      "canceledNotice": "结账已取消——您的银行卡没有被扣款。准备好后再选择方案即可。",
+      "trialNoCard": "现在无需银行卡：试用结束时由您决定是否继续。",
+      "trialBillingNoCard": "除非您在试用于{date}结束后添加付款方式，否则不会产生任何费用。",
+      "consentLabelNoCard": "我了解免费试用现在开始，除非我在{date}之后添加付款方式以继续使用，否则不会被收费。"
     },
     "school": {
       "title": "{name}在哪里上学？",
@@ -3413,7 +3416,17 @@
       "subjectArt": "美术",
       "subjectEngineering": "工程",
       "subjectPhysicalEducation": "体育",
-      "subjectWorldLanguages": "世界语言"
+      "subjectWorldLanguages": "世界语言",
+      "receiptTitle": "最新适应回执",
+      "receiptConfidence_high_confidence": "高置信度",
+      "receiptConfidence_early_signal": "早期信号",
+      "receiptConfidence_needs_more_evidence": "需要更多依据",
+      "receiptFreshness_fresh": "依据：最新",
+      "receiptFreshness_aging": "依据：较旧，正在重新核实",
+      "receiptFreshness_insufficient": "依据：尚不充分",
+      "receiptPins": "基于档案修订 {profile} · 引擎 {model} · 目标 {target}",
+      "receiptPinUnknown": "未记录",
+      "receiptDispute": "觉得不对？查看并更正档案"
     },
     "progress": {
       "title": "进度",
@@ -6586,8 +6599,8 @@
         "sub": "家庭和教育者最常问的问题。",
         "items": [
           {
-            "q": "虚拟大脑与“Brain‑Clone”是一回事吗？",
-            "a": "是的。在我们的法律文件中，你可能会看到它被称为 Brain‑Clone——这是同一个概念：AIVO 个性化的、针对每位学习者的自适应模型。我们的产品和营销称之为虚拟大脑。"
+            "q": "虚拟大脑和\"Brain Clone\"是一回事吗？",
+            "a": "是的。Brain Clone 是旧名称，您可能仍会在较早的资料中看到。现在的产品名称是虚拟大脑（Virtual Brain）：AIVO 按学习者管理的受治理档案，家庭可以查看、更正、导出和删除。"
           },
           {
             "q": "虚拟大脑使用哪些数据？",

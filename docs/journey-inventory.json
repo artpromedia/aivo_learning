@@ -25,30 +25,30 @@
     "perApp": {
       "web": {
         "routes": 221,
-        "apis": 216,
+        "apis": 213,
         "controls": 609
       },
       "platform-admin": {
-        "routes": 52,
+        "routes": 53,
         "apis": 12,
-        "controls": 439
+        "controls": 455
       },
       "help-center": {
-        "routes": 13,
-        "apis": 9,
-        "controls": 62
+        "routes": 14,
+        "apis": 10,
+        "controls": 70
       },
       "mobile": {
-        "screens": 76,
-        "registered": 76,
-        "controls": 293
+        "screens": 77,
+        "registered": 77,
+        "controls": 299
       }
     },
     "repo": {
-      "routes": 286,
-      "apis": 237,
-      "screens": 76,
-      "controls": 1403
+      "routes": 288,
+      "apis": 235,
+      "screens": 77,
+      "controls": 1433
     }
   },
   "routes": [
@@ -2857,15 +2857,15 @@
           "name": "createIepIngestion",
           "wire": "next-local",
           "store": "web-bff",
-          "path": "/api/iep/ingestion",
+          "path": "/api/iep/documents",
           "auditWired": false
         },
         {
           "name": "decideIngestionItem",
           "wire": "next-local",
           "store": "web-bff",
-          "path": "/api/iep/ingestion/${encodeURIComponent(id)}/item/${encodeURIComponent(itemId)}",
-          "auditWired": false
+          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}/decision",
+          "auditWired": null
         },
         {
           "name": "finalizeIepIngestion",
@@ -9052,6 +9052,141 @@
         ]
       },
       {
+        "route": "/platform/status",
+        "file": "apps/platform-admin/src/app/platform/status/page.tsx",
+        "persona": "operator",
+        "controls": [
+          {
+            "name": "createStatusIncident",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "status/api/statuspage/incidents",
+            "store": "status"
+          },
+          {
+            "name": "dismissPlatformNotification",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "DELETE",
+            "path": "admin/api/admin-svc/notifications/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getGeneratedLessonsFlag",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/feature-flags",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getNotificationsPage",
+            "kind": "read",
+            "wire": "bff-service",
+            "method": "GET",
+            "path": "admin/api/admin-svc/notifications${qs ? ",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCase",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getUsageTrends",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/platform/usage-trends?days=*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markAllPlatformNotificationsRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/read-all",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/read",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationUnread",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/unread",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "postStatusIncidentUpdate",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "status/api/statuspage/incidents/*/updates",
+            "store": "status"
+          },
+          {
+            "name": "readStatusComponentsSource",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/statuspage/components",
+            "store": "status"
+          },
+          {
+            "name": "readStatusIncidentsSource",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/statuspage/incidents",
+            "store": "status"
+          },
+          {
+            "name": "readStatusMaintenancesSource",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/statuspage/maintenances",
+            "store": "status"
+          },
+          {
+            "name": "scheduleStatusMaintenance",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "status/api/statuspage/maintenances",
+            "store": "status"
+          },
+          {
+            "name": "setStatusComponentStatus",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "PATCH",
+            "path": "status/api/statuspage/components/*",
+            "store": "status"
+          },
+          {
+            "name": "setStatusIncidentLifecycle",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "PATCH",
+            "path": "status/api/statuspage/incidents/*",
+            "store": "status"
+          }
+        ]
+      },
+      {
         "route": "/platform/subscriptions",
         "file": "apps/platform-admin/src/app/platform/subscriptions/page.tsx",
         "persona": "operator",
@@ -10069,6 +10204,69 @@
         ]
       },
       {
+        "route": "/admin/requests",
+        "file": "apps/help-center/src/app/admin/requests/page.tsx",
+        "persona": "hc_editor",
+        "controls": [
+          {
+            "name": "createAttachment",
+            "kind": "mutation",
+            "wire": "server-lib",
+            "path": null,
+            "store": "object-storage"
+          },
+          {
+            "name": "createSupportRequest",
+            "kind": "mutation",
+            "wire": "server-lib",
+            "path": null,
+            "store": "help-center-db"
+          },
+          {
+            "name": "deleteUnassociatedAttachment",
+            "kind": "mutation",
+            "wire": "server-lib",
+            "path": null,
+            "store": "object-storage"
+          },
+          {
+            "name": "getOwnSupportRequest",
+            "kind": "read",
+            "wire": "server-lib",
+            "path": null,
+            "store": "help-center-db"
+          },
+          {
+            "name": "getRequestForConfirmation",
+            "kind": "read",
+            "wire": "server-lib",
+            "path": null,
+            "store": "help-center-db"
+          },
+          {
+            "name": "listDrafts",
+            "kind": "read",
+            "wire": "server-lib",
+            "path": null,
+            "store": "help-center-db"
+          },
+          {
+            "name": "recordFeedback",
+            "kind": "mutation",
+            "wire": "server-lib",
+            "path": null,
+            "store": "help-center-db"
+          },
+          {
+            "name": "recordSearchFailure",
+            "kind": "mutation",
+            "wire": "server-lib",
+            "path": null,
+            "store": "help-center-db"
+          }
+        ]
+      },
+      {
         "route": "/articles/[slug]",
         "file": "apps/help-center/src/app/(site)/articles/[slug]/page.tsx",
         "persona": "public",
@@ -10320,6 +10518,13 @@
         "file": "apps/help-center/src/app/api/support/attachments/[id]/status/route.ts",
         "methods": [
           "GET"
+        ]
+      },
+      {
+        "route": "/api/support/attachments/maintenance",
+        "file": "apps/help-center/src/app/api/support/attachments/maintenance/route.ts",
+        "methods": [
+          "POST"
         ]
       },
       {
@@ -10956,13 +11161,13 @@
             "name": "createIepIngestion",
             "wire": "next-local",
             "store": "web-bff",
-            "path": "/api/iep/ingestion"
+            "path": "/api/iep/documents"
           },
           {
             "name": "decideIngestionItem",
             "wire": "next-local",
             "store": "web-bff",
-            "path": "/api/iep/ingestion/${encodeURIComponent(id)}/item/${encodeURIComponent(itemId)}"
+            "path": "/api/iep/ingestions/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}/decision"
           },
           {
             "name": "finalizeIepIngestion",
@@ -11349,6 +11554,49 @@
             "wire": "service",
             "store": "services/comms-svc",
             "path": "/api/comms/tasks/${encodeURIComponent(taskId)}/read"
+          }
+        ]
+      },
+      {
+        "screen": "ParentBrainProfile",
+        "file": "apps/mobile/src/screens/ParentBrainProfile.tsx",
+        "registered": true,
+        "controls": [
+          {
+            "name": "getBrainCloneReadiness",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/brain/${encodeURIComponent(id)}/readiness"
+          },
+          {
+            "name": "getBrainCloneState",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/brain/${encodeURIComponent(id)}/clone"
+          },
+          {
+            "name": "getBrainProfile",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/learners/${encodeURIComponent(id)}/brain"
+          },
+          {
+            "name": "getLearner",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/learners/${encodeURIComponent(id)}/detail"
+          },
+          {
+            "name": "getMasteryMap",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/learners/${encodeURIComponent(id)}/mastery"
+          },
+          {
+            "name": "listBrainProfileChanges",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/brain/${encodeURIComponent(id)}/changes"
           }
         ]
       },
