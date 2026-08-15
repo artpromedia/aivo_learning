@@ -36,6 +36,16 @@ lock and unlock calls can be issued through different pooled connections.
 
 ## Checklist
 
+### 0. One-click: run the "Diagnose — Email Rail" workflow
+
+GitHub → Actions → **Diagnose — Email Rail** → Run workflow. Pick the
+environment; optionally paste the affected (existing, unverified) address as
+`test_email` to trigger a REAL resend and capture the provider's verdict for
+it. The job summary walks the whole rail — deep health, both services'
+outbox views (masked), the identity→comms auth/reachability probe, and the
+per-row Postmark outcome — and every step below is a manual version of what
+it prints.
+
 ### 1. Check the transactional-email readiness endpoint
 
 From inside the cluster:
