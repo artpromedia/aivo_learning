@@ -1,0 +1,59 @@
+/**
+ * Postmark delivery-events report — runs INSIDE the comms-svc pod (which
+ * holds POSTMARK_API_TOKEN) and prints the provider's own post-acceptance
+ * truth: per-message status and the delivery/bounce events, including the
+ * receiving server's SMTP response. This is the layer the outbox cannot see —
+ * a row can be `sent` (Postmark accepted) while the receiver later junks or
+ * rejects the message for SPF/DKIM/DMARC reasons.
+ *
+ * EVENTS_FILTER_EMAIL optionally narrows to one recipient. Addresses are
+ * masked in output; the token is read from env and never printed.
+ */
+const token = (process.env.POSTMARK_API_TOKEN ?? "").trim();
+if (!token) {
+  console.log("POSTMARK_API_TOKEN is not set in this pod - cannot query provider events.");
+  process.exit(0);
+}
+const filter = (process.env.EVENTS_FILTER_EMAIL ?? "").trim();
+const mask = (e) =>
+  typeof e === "string" && e.includes("@") ? `${e.slice(0, 2)}***@${e.split("@").pop()}` : String(e);
+const api = async (path) => {
+  const res = await fetch(`https://api.postmarkapp.com${path}`, {
+    headers: { Accept: "application/json", "X-Postmark-Server-Token": token },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Postmark API ${path.split("?")[0]} returned HTTP ${res.status}`);
+  return res.json();
+};
+
+try {
+  const q = filter ? `&recipient=${encodeURIComponent(filter)}` : "";
+  const list = await api(`/messages/outbound?count=8&offset=0${q}`);
+  const messages = list.Messages ?? [];
+  console.log(`== latest outbound messages${filter ? ` to ${mask(filter)}` : ""} (${list.TotalCount ?? messages.length} total) ==`);
+  if (messages.length === 0) console.log("  (none found)");
+  for (const m of messages.slice(0, 8)) {
+    const to = (m.Recipients ?? []).map(mask).join(",");
+    console.log(`  ${m.ReceivedAt} to=${to} status=${m.Status} subject="${(m.Subject ?? "").slice(0, 60)}"`);
+  }
+  console.log("\n== per-message delivery events (newest 5) ==");
+  for (const m of messages.slice(0, 5)) {
+    const d = await api(`/messages/outbound/${m.MessageID}/details`);
+    const to = (m.Recipients ?? []).map(mask).join(",");
+    console.log(`  ${m.ReceivedAt} to=${to} status=${d.Status}`);
+    for (const ev of d.MessageEvents ?? []) {
+      const det = ev.Details ?? {};
+      const note = det.DeliveryMessage || det.Summary || det.BounceID || "";
+      console.log(`    - ${ev.Type} @ ${ev.ReceivedAt}${det.DestinationServer ? ` via ${det.DestinationServer}` : ""}${note ? `: ${String(note).slice(0, 300)}` : ""}`);
+    }
+    if ((d.MessageEvents ?? []).length === 0) console.log("    - (no events yet - still in transit or provider has not recorded delivery)");
+  }
+  const sup = await api(`/message-streams/outbound/suppressions/dump`);
+  const suppressions = sup.Suppressions ?? [];
+  console.log(`\n== suppressions on the outbound stream: ${suppressions.length} ==`);
+  for (const s of suppressions.slice(0, 10)) {
+    console.log(`  ${mask(s.EmailAddress)} reason=${s.SuppressionReason} origin=${s.Origin} created=${s.CreatedAt}`);
+  }
+} catch (err) {
+  console.log(`provider-events query failed: ${err?.message ?? err}`);
+}
