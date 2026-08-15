@@ -2260,7 +2260,17 @@
       "subjectArt": "Art",
       "subjectEngineering": "Engineering",
       "subjectPhysicalEducation": "PE & Health",
-      "subjectWorldLanguages": "World Languages"
+      "subjectWorldLanguages": "World Languages",
+      "receiptTitle": "Latest adaptation receipt",
+      "receiptConfidence_high_confidence": "High confidence",
+      "receiptConfidence_early_signal": "Early signal",
+      "receiptConfidence_needs_more_evidence": "Needs more evidence",
+      "receiptFreshness_fresh": "Evidence: fresh",
+      "receiptFreshness_aging": "Evidence: aging, re-checking",
+      "receiptFreshness_insufficient": "Evidence: not enough yet",
+      "receiptPins": "Based on profile revision {profile} · engine {model} · target {target}",
+      "receiptPinUnknown": "not recorded",
+      "receiptDispute": "This doesn't look right? Review and correct the profile"
     },
     "calendar": {
       "title": "Calendar",
