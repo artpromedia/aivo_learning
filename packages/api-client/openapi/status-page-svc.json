@@ -242,7 +242,7 @@
     "/api/status/incidents": {
       "get": {
         "operationId": "listIncidents",
-        "summary": "List active and recent incidents",
+        "summary": "List active and recent incidents (public read of the status-page store)",
         "tags": [
           "Status"
         ],
@@ -263,7 +263,56 @@
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "additionalProperties": true
+                        "required": [
+                          "id",
+                          "title",
+                          "lifecycle",
+                          "impact",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "lifecycle": {
+                            "type": "string"
+                          },
+                          "impact": {
+                            "type": "string"
+                          },
+                          "affectedComponentIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "postmortemUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "resolvedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
+                        }
                       }
                     },
                     "total": {
@@ -402,7 +451,7 @@
     "/api/status/uptime": {
       "get": {
         "operationId": "getUptime",
-        "summary": "Aggregate uptime over a fixed period",
+        "summary": "Uptime over a fixed period (null until measurements are collected)",
         "tags": [
           "Status"
         ],
@@ -415,6 +464,8 @@
                   "type": "object",
                   "required": [
                     "period",
+                    "collected",
+                    "reason",
                     "uptime"
                   ],
                   "additionalProperties": true,
@@ -422,12 +473,21 @@
                     "period": {
                       "type": "string"
                     },
+                    "collected": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
                     "uptime": {
                       "type": "object",
                       "additionalProperties": true,
                       "properties": {
                         "overall": {
-                          "type": "number"
+                          "type": [
+                            "number",
+                            "null"
+                          ]
                         },
                         "byService": {
                           "type": "array",
@@ -439,7 +499,13 @@
                                 "type": "string"
                               },
                               "uptime": {
-                                "type": "number"
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": "string"
                               }
                             }
                           }

@@ -1,0 +1,19 @@
+{
+  "name": "@aivo/accessibility-evidence",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Source-of-truth accessibility evidence store (WS13). results.json holds the product-approved assistive-technology test results (design-handoff-2026-08-15): product, environment, AT + version, journey scope, result, issue refs, evaluator, and test date - plus the required manual-coverage roster (VoiceOver, TalkBack, NVDA, JAWS, switch access, AAC, eye-gaze) with statuses derived from real results. A passes/partial claim exists only with evaluator + date; not-yet-tested rows carry no date. The public /accessibility table is verified against this store so drift fails the build. scripts/generate-acr-draft.mjs renders the INTERNAL ACR draft; publishing an ACR is gated on an external-audit approval record in approvals.json (ships empty, so acrPublishAllowed() is false).",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc && node scripts/copy-data.mjs",
+    "prepare": "tsc && node scripts/copy-data.mjs",
+    "typecheck": "tsc --noEmit",
+    "acr:draft": "tsc && node scripts/copy-data.mjs && node scripts/generate-acr-draft.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

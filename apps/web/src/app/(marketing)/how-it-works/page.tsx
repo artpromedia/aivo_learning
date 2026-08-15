@@ -7,6 +7,7 @@ import {
   Lock, KeyRound, Accessibility, Users, Database, Building2, ClipboardCheck,
   Sparkles, ArrowRight, Check, ChevronDown,
 } from "lucide-react";
+import { GovernedClaim } from "@/components/marketing/GovernedClaim";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema,
@@ -245,6 +246,14 @@ export default async function HowItWorksPage() {
               );
             })}
           </ol>
+          {/* Public-safe model disclosure (governed claims model-disclosure +
+              no-emotion-inference): the proprietary adaptive decision engine is
+              clearly distinguished from the contracted generation providers,
+              and AIVO EduCore is never presented as serving production. */}
+          <div className="mx-auto mt-10 max-w-2xl rounded-[16px] border border-white/15 bg-white/[0.05] p-5 text-center">
+            <GovernedClaim claimId="model-disclosure" className="text-[14px] leading-relaxed text-white/80" />
+            <GovernedClaim claimId="no-emotion-inference" className="mt-3 text-[14px] leading-relaxed text-white/80" />
+          </div>
         </div>
       </section>
 
