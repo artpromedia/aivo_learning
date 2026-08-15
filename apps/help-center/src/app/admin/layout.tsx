@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldAlert, FileText, LayoutDashboard, BarChart3, Plus } from "lucide-react";
+import { ShieldAlert, FileText, LayoutDashboard, BarChart3, Plus, Inbox } from "lucide-react";
 import { getSession, canManageHelp } from "@/lib/auth";
 import { helpPermissionsFor } from "@/lib/admin/permissions";
 import { SIGNIN_URL } from "@/lib/site";
@@ -40,6 +40,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
     { href: "/admin/articles", label: "Articles", icon: FileText },
     { href: "/admin/reports", label: "Reports", icon: BarChart3 },
+    // Requester data is triage-only: hidden from content editors without the permission.
+    ...(perms.includes("help.support.read") ? [{ href: "/admin/requests", label: "Requests", icon: Inbox }] : []),
   ];
 
   return (

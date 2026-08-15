@@ -8,7 +8,7 @@ import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
-import { resolveDeepRoute } from "@mobile/routeParity";
+import { navIntent, resolveDeepRoute } from "@mobile/routeParity";
 import { BrainInsights } from "@mobile/screens/BrainInsights";
 
 /**
@@ -92,7 +92,25 @@ function TaskRow({ task, onChanged }: { task: BrainTask; onChanged: () => void }
 export function ParentBrain({ tablet }: { tablet?: boolean }) {
   void tablet;
   const t = useTranslations("mobile.pages.parentBrain");
+  const tb = useTranslations("mobile.pages.brainCloneWatch");
+  const { role, detail, activeLearnerId, navigate } = useApp();
   const center = useData<TaskCenter | null>(() => api.listBrainTasks("active"), [], null);
+
+  // Entry into the Virtual Brain Control Center (parent lens only — the web
+  // brain-profile route exists only under /parent). Same intent shape a deep
+  // link would produce, so tap and URL stay on one code path.
+  const learnerId = detail?.kind === "learner" ? detail.id : (activeLearnerId ?? "");
+  const openBrainProfile = () =>
+    navigate("brain-profile", {
+      detail: detail?.kind === "learner" ? detail : { kind: "learner", id: learnerId, title: "" },
+      intent: navIntent({
+        canonicalPath: `/parent/learners/${learnerId}/brain-profile`,
+        role: "parent",
+        screen: "brain-profile",
+        params: { learnerId },
+        parentDestination: "brain",
+      }),
+    });
 
   return (
     <ScrollView contentContainerStyle={st.scroll}>
@@ -100,6 +118,12 @@ export function ParentBrain({ tablet }: { tablet?: boolean }) {
         <Text style={st.title}>{t("title")}</Text>
         <Text style={st.subtitle}>{t("subtitle")}</Text>
       </View>
+
+      {role === "parent" && learnerId ? (
+        <Pressable onPress={openBrainProfile} accessibilityRole="button" style={st.profileLink}>
+          <Text style={st.profileLinkText}>{tb("reviewCorrect")}</Text>
+        </Pressable>
+      ) : null}
 
       <Card style={st.section}>
         <View style={st.sectionHead}>
@@ -150,4 +174,6 @@ const st = StyleSheet.create({
   taskActions: { flexDirection: "row", gap: 14, marginTop: 2 },
   action: { paddingVertical: 6, borderRadius: RADIUS.pill },
   actionText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primaryDeep },
+  profileLink: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  profileLinkText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.primaryDeep },
 });

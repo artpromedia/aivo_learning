@@ -98,7 +98,8 @@ export function assertPdfSafety(buffer: Buffer, mimetype?: string): PdfSafetyRes
   return { ok: true };
 }
 
-async function authenticate(req: any, reply: any) {
+/** Shared by the sibling iep-documents routes (WS7) — exported, same behavior. */
+export async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) return reply.status(401).send({ error: "Unauthorized" });
   try {
@@ -108,7 +109,7 @@ async function authenticate(req: any, reply: any) {
   }
 }
 
-async function loadLearner(db: any, learnerId: string) {
+export async function loadLearner(db: any, learnerId: string) {
   if (typeof learnerId !== "string") return null;
   let [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
   if (!learner) {
@@ -120,7 +121,8 @@ async function loadLearner(db: any, learnerId: string) {
 // IEP data is FERPA/IDEA-protected. Allow read/write only by the learner's
 // parent of record, accepted teachers/therapists for that learner, district
 // admins / SPED leads in the learner's tenant, or platform admin.
-async function checkIepAccess(db: any, user: any, learner: any): Promise<boolean> {
+// Exported for the sibling iep-documents routes (WS7) — same policy, one copy.
+export async function checkIepAccess(db: any, user: any, learner: any): Promise<boolean> {
   if (!user || !learner) return false;
   if (user.role === "PLATFORM_ADMIN") return true;
   if (user.role === "PARENT") return learner.parentId === user.sub;

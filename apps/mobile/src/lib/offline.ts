@@ -15,6 +15,11 @@
  *     per learner; the server treats a replay as a re-submission of the SAME
  *     submission). The UI shows it as pending — a queued submit never counts
  *     as submitted until the server's success envelope confirms it.
+ *   • ParentBrainProfile — a brain-profile CORRECTION whose write failed
+ *     offline is queued in the mobile-local brainCorrectionOutbox (one entry
+ *     per learner+field; replay POSTs the same review-request wire). The UI
+ *     shows it as device-pending ("will sync") — never as under review, and
+ *     never as the new value.
  *
  * Flushing is honest: it happens when the app foregrounds and after a manual
  * retry — the UI copy only promises background retries because
@@ -26,6 +31,7 @@ import { LessonCache } from "@/lib/offline/lessonCache";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import { secureKeyValueStore } from "./secureStorage";
 import { AssessmentSubmitOutbox } from "./assessmentSubmitOutbox";
+import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
 import { IepCanonicalCache } from "./iepCanonicalCache";
 
 export const outbox = new OfflineOutbox(secureKeyValueStore);
@@ -34,6 +40,10 @@ export const lessonCache = new LessonCache(secureKeyValueStore);
 // sibling above has a closed union owned by the web workspace, so assessment
 // submits get their own durable queue over the same secure store.
 export const assessmentSubmitOutbox = new AssessmentSubmitOutbox(secureKeyValueStore);
+// Mobile-local queue for brain-profile corrections submitted offline (same
+// closed-OutboxKind reasoning as the assessment queue above; replay uses the
+// SAME BFF review-request wire as the online submit).
+export const brainCorrectionOutbox = new BrainCorrectionOutbox(secureKeyValueStore);
 // Last-known-good canonical IEP read models (learner + family overview), for
 // the honest read-only offline state (see lib/iepCanonicalCache.ts).
 export const iepCanonicalCache = new IepCanonicalCache(secureKeyValueStore);
@@ -44,6 +54,21 @@ export async function flushAssessmentSubmits(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
     await assessmentSubmitOutbox.flush({
+      fetchFn: fetch,
+      apiBase: apiUrl(""),
+      authHeader: auth.Authorization,
+    });
+  } catch {
+    /* flush must never throw into UI code — entries stay queued */
+  }
+}
+
+/** Replay queued brain-profile corrections with the CURRENT session's bearer
+ *  token. Safe to call any time; transient failures keep entries queued. */
+export async function flushBrainCorrections(): Promise<void> {
+  try {
+    const auth = authHeaders() as Record<string, string>;
+    await brainCorrectionOutbox.flush({
       fetchFn: fetch,
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
@@ -77,13 +102,15 @@ let autoFlushArmed = false;
 export function startOutboxAutoFlush(): void {
   if (autoFlushArmed) return;
   autoFlushArmed = true;
-  // Drain anything left over from a previous run (both queues).
+  // Drain anything left over from a previous run (all queues).
   void flushOutbox();
   void flushAssessmentSubmits();
+  void flushBrainCorrections();
   AppState.addEventListener("change", (state) => {
     if (state === "active") {
       void flushOutbox();
       void flushAssessmentSubmits();
+      void flushBrainCorrections();
     }
   });
 }

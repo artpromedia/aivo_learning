@@ -155,11 +155,14 @@ test("scanUploadOrReject: scanner error fails CLOSED when IEP_AV_REQUIRED=true",
   assert.equal(res.code, "av_unavailable");
 });
 
-test("avRequired: true in production with a host, false in dev", () => {
+test("avRequired: true in production even without a host (WS7 fail-closed), false in dev", () => {
   setEnv("NODE_ENV", "production");
   setEnv("IEP_AV_REQUIRED", undefined);
   assert.equal(avRequired({ host: "clamd" }), true);
-  assert.equal(avRequired({}), false); // no host configured → not required
+  // WS7: production with NO scanner configured HOLDS uploads instead of
+  // silently skipping the scan — the old fail-open hole is closed.
+  assert.equal(avRequired({}), true);
   setEnv("NODE_ENV", "development");
   assert.equal(avRequired({ host: "clamd" }), false);
+  assert.equal(avRequired({}), false);
 });

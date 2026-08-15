@@ -893,7 +893,10 @@
       "unavailableBody": "We couldn’t start the payment step, so no card was collected and nothing was charged. You can try again, or continue on Free for now and upgrade later from Settings → Billing.",
       "continueFreeInstead": "Continue on Free for now",
       "retry": "Try again",
-      "canceledNotice": "Checkout was cancelled — your card was not charged. Pick a plan whenever you’re ready."
+      "canceledNotice": "Checkout was cancelled — your card was not charged. Pick a plan whenever you’re ready.",
+      "trialNoCard": "No card required now — you choose whether to continue at the end of your trial.",
+      "trialBillingNoCard": "Nothing is billed unless you add a payment method after your trial ends on {date}.",
+      "consentLabelNoCard": "I understand my free trial starts now and nothing is charged unless I add a payment method to continue after {date}."
     },
     "school": {
       "title": "Where does {name} go to school?",
@@ -2030,7 +2033,7 @@
         "colDesc": "Description",
         "colAmount": "Amount",
         "colStatus": "Status",
-        "invoiceDesc": "Family Plan · monthly",
+        "invoiceDesc": "Monthly subscription",
         "paid": "Paid",
         "open": "Open",
         "failed": "Failed",
@@ -2049,7 +2052,7 @@
         "keepPlan": "Keep my plan",
         "confirmCancel": "Confirm cancellation",
         "cancelledTitle": "Your subscription is cancelled",
-        "cancelledBody": "{learner} keeps full access until {date}. After that, the Family Plan won’t renew and billing stops. You can reactivate anytime before then.",
+        "cancelledBody": "{learner} keeps full access until {date}. After that, the plan won't renew and billing stops. You can reactivate anytime before then.",
         "reactivate": "Reactivate plan",
         "cancelledToast": "Subscription cancelled",
         "reactivatedToast": "Welcome back — your plan is active again.",
@@ -8368,7 +8371,7 @@
       "body": "Our AI tutors, like AIVO Coach, don’t just know the curriculum. They learn how your child learns. They never get frustrated, they never rush, and they celebrate every tiny victory.",
       "features": [
         "Explains concepts in multiple ways until it clicks",
-        "Suggests sensory breaks when frustration builds",
+        "Offers sensory breaks the learner can choose at any time",
         "Connects math and reading to special interests (like trains or dinosaurs!)"
       ],
       "cta": "Meet all our AI characters",
@@ -8748,7 +8751,7 @@
           },
           {
             "title": "Accessibility",
-            "body": "A WCAG 2.2 AA target across the platform, with VPAT documentation available on request."
+            "body": "A WCAG 2.2 AA target across the platform, with tested assistive-technology results published and an ACR to follow a planned external audit."
           },
           {
             "title": "Admin controls",
@@ -9238,7 +9241,7 @@
           },
           {
             "q": "Is AIVO accessible?",
-            "a": "AIVO targets WCAG 2.2 AA across the platform and can provide VPAT documentation on request."
+            "a": "AIVO targets WCAG 2.2 AA across the platform and publishes tested assistive-technology combinations with dates and known limitations. A formal ACR will follow a planned external audit."
           },
           {
             "q": "How is AIVO deployed across a district?",
@@ -9405,7 +9408,7 @@
           },
           {
             "q": "Is AIVO accessible?",
-            "a": "AIVO targets WCAG 2.2 AA across the platform and can provide VPAT documentation on request."
+            "a": "AIVO targets WCAG 2.2 AA across the platform and publishes tested assistive-technology combinations with dates and known limitations. A formal ACR will follow a planned external audit."
           }
         ]
       },
@@ -9854,7 +9857,7 @@
           },
           {
             "q": "Is AIVO accessible?",
-            "a": "AIVO targets WCAG 2.2 AA across the platform, with sensory-friendly modes and VPAT documentation available on request."
+            "a": "AIVO targets WCAG 2.2 AA across the platform, with sensory-friendly modes and published assistive-technology test results."
           },
           {
             "q": "How much does it cost?",
@@ -10139,8 +10142,8 @@
         "sub": "What families and educators ask most.",
         "items": [
           {
-            "q": "Is the Virtual Brain the same as a \"Brain‑Clone\"?",
-            "a": "Yes. You may see it referred to as a Brain‑Clone in our legal documents — it's the same concept: AIVO's personalized, per-learner adaptive model. Our product and marketing call it the Virtual Brain."
+            "q": "Is the Virtual Brain the same as a \"Brain Clone\"?",
+            "a": "Yes — Brain Clone was an earlier name you may still see in older materials. The product name is Virtual Brain: AIVO's governed, per-learner profile that your family reviews, corrects, exports, and can delete."
           },
           {
             "q": "What data does the Virtual Brain use?",
@@ -10460,7 +10463,7 @@
           },
           {
             "q": "Do I need a credit card?",
-            "a": "Not for Free — AIVO Free needs no card, ever. Paid-plan trials do require a card up front, but you won’t be charged until the trial ends, and you can cancel anytime before then from Settings → Billing."
+            "a": "Never. AIVO Free needs no card, ever, and paid-plan trials start without a card too. At the end of the 14-day trial you choose whether to add a payment method and continue — nothing is charged unless you do."
           },
           {
             "q": "Can I change or cancel my plan?",
@@ -10476,14 +10479,14 @@
           },
           {
             "q": "Will my price change unexpectedly?",
-            "a": "Your plan price is shown before you subscribe and again before your trial converts to paid. We’ll always tell you in advance of any change, and you can cancel anytime."
+            "a": "Your plan price is shown before you subscribe and again before you choose to continue after your trial. We'll always tell you in advance of any change, and you can cancel anytime."
           }
         ]
       },
       "disclaimer": "14-day free trial on paid plans — no card required. Free plan needs no card either.",
       "finalCta": {
         "title": "Find the plan that fits your learner",
-        "body": "Start on Free in minutes — no card — or try Pro or Premium free for 30 days. Schools and districts: talk to our team.",
+        "body": "Start on Free in minutes — no card — or try Pro or Premium free for 14 days, also with no card. Schools and districts: talk to our team.",
         "primary": "Start free",
         "primaryHref": "/signup?plan=free",
         "secondary": "Talk to our team",
@@ -12491,7 +12494,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "title": "Family Plan",
+                  "title": "AIVO Pro",
                   "sub": "$39.99/learner/mo · active"
                 },
                 {
@@ -15898,7 +15901,7 @@
     "toast": {
       "saved": "Guardrail updated",
       "escalation": "Escalation policy opened",
-      "vpat": "VPAT download started",
+      "vpat": "Accessibility evidence opened",
       "auditExported": "Audit log exported (CSV)",
       "trustCenter": "Trust Center opened",
       "reviewCleared": "Review cleared",

@@ -8,6 +8,7 @@ import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState } from "@mobile/components/StateKit";
 import { Card, GradientButton, OutlineButton } from "@mobile/components/ui";
+import { navIntent } from "@mobile/routeParity";
 import { BrainCloneVisual, CATEGORY_COLOR } from "@mobile/components/BrainCloneVisual";
 import { speak, stopSpeaking } from "@mobile/speak";
 import {
@@ -150,7 +151,7 @@ function SourcePanel({ ready }: { ready: ReadinessReport }) {
 export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   void tablet;
   const t = useTranslations("mobile.pages.brainCloneWatch");
-  const { detail, setScreen } = useApp();
+  const { detail, setScreen, navigate } = useApp();
   const id = detail?.id ?? "";
   const reducedMotion = useReducedMotion();
 
@@ -387,7 +388,23 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
                 }}
               />
             ) : null}
-            <OutlineButton label={t("reviewCorrect")} onPress={() => setScreen("learner-detail")} />
+            {/* Web parity: BrainCloneWatch's review/correct action opens the
+                brain-profile control center (corrections are review requests). */}
+            <OutlineButton
+              label={t("reviewCorrect")}
+              onPress={() =>
+                navigate("brain-profile", {
+                  detail: detail ?? undefined,
+                  intent: navIntent({
+                    canonicalPath: `/parent/learners/${id}/brain-profile`,
+                    role: "parent",
+                    screen: "brain-profile",
+                    params: { learnerId: id },
+                    parentDestination: "learner-detail",
+                  }),
+                })
+              }
+            />
           </View>
         </Card>
       ) : null}

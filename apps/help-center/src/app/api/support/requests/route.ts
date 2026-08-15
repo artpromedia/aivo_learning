@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { randomUUID } from "node:crypto";
 import { supportRequestSchema, createSupportRequest } from "@/lib/support";
-import { createAttachment, sweepExpiredAttachments } from "@/lib/attachments/service";
+import { createAttachment, runAttachmentMaintenance } from "@/lib/attachments/service";
 import { validateAttachmentCount, ATTACHMENT_REJECT_COPY, MAX_ATTACHMENT_COUNT } from "@/lib/attachments/validate";
 import { sealHcToken } from "@/lib/cookie-crypto";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  void sweepExpiredAttachments();
+  void runAttachmentMaintenance();
 
   let form: FormData;
   try {

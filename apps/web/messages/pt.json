@@ -80,13 +80,13 @@
     },
     "empty": {
       "addLearner": "Adicionar um aluno",
-      "noLearnersBody": "Adicione seu primeiro aluno e a AIVO criará o Brain Clone personalizado dele.",
+      "noLearnersBody": "Adicione seu primeiro aluno e a AIVO criará o Virtual Brain personalizado dele.",
       "noLearnersTitle": "Nenhum aluno ainda",
       "noMessagesBody": "Quando sua equipe de cuidado entrar em contato, você verá aqui.",
       "noMessagesTitle": "Nenhuma mensagem ainda"
     },
     "footer": {
-      "compliance": "COPPA · FERPA · SOC 2",
+      "compliance": "Status de privacidade e garantias, em linguagem simples, na Central de Confiança",
       "rights": "© {year} AIVO Learning. Aventuras personalizadas para cada criança."
     },
     "mastery": {
@@ -236,7 +236,7 @@
       "subtitle": "Junte-se ao AIVO Learning e comece hoje a jornada de aprendizagem da sua família.",
       "title": "Crie sua conta",
       "planStarting": "Começando: {plan}",
-      "planPaidSummary": "Teste grátis de 30 dias — cartão obrigatório; você não será cobrado até o fim do teste. Depois, {price}/aluno/mês.",
+      "planPaidSummary": "Teste grátis de 14 dias — sem necessidade de cartão. Depois, {price}/aluno/mês.",
       "planFreeSummary": "Grátis para sempre — sem cartão, nunca. 2 tutores (Sage e Nova) e 60 minutos de aprendizagem por semana.",
       "planChangeNote": "Você confirma ou muda isso durante a configuração."
     },
@@ -385,7 +385,7 @@
       "howWeProtect": "Como protegemos →",
       "cta": "Adicionar aluno e continuar",
       "doneTitle": "{name} foi adicionado! 🎉",
-      "doneBody": "Agora, escolha o plano certo para a sua família — comece com o Free ou inicie um teste grátis de 30 dias. Depois, uma avaliação curta e tranquila monta um plano inicial sob medida.",
+      "doneBody": "Agora, escolha o plano certo para a sua família — comece com o Free ou inicie um teste grátis de 14 dias. Depois, uma avaliação curta e tranquila monta um plano inicial sob medida.",
       "later": "Farei isso mais tarde",
       "createError": "Não foi possível adicionar o aluno — tente novamente.",
       "creating": "Adicionando…",
@@ -818,13 +818,13 @@
     "plan": {
       "eyebrow": "Escolha seu plano",
       "title": "Escolha o plano certo",
-      "subtitle": "Comece com o Free ou inicie um teste grátis de 30 dias de um plano pago. Nada começa até você confirmar sua escolha.",
+      "subtitle": "Comece com o Free ou inicie um teste grátis de 14 dias de um plano pago. Nada começa até você confirmar sua escolha.",
       "fallbackNotice": "Não foi possível carregar os preços ao vivo — mostrando o catálogo de planos integrado.",
       "fromSignup": "Escolhido no cadastro",
       "mostPopular": "Mais popular",
       "perLearnerMonth": "/aluno/mês",
       "freeForever": "Grátis para sempre",
-      "trialBadge": "Teste grátis de 30 dias",
+      "trialBadge": "Teste grátis de 14 dias",
       "cardRequiredNote": "Cartão obrigatório — nada é cobrado hoje",
       "noCardNote": "Sem cartão — nunca",
       "learnerLimitOne": "1 perfil de aluno",
@@ -845,7 +845,7 @@
       "freeDoneTitle": "Tudo pronto no AIVO Free",
       "freeDoneBody": "Veja o que está incluído hoje — você pode fazer upgrade a qualquer momento em Configurações → Cobrança.",
       "freeDoneCta": "Continuar para a avaliação",
-      "trialTitle": "Comece seu teste grátis de 30 dias do {plan}",
+      "trialTitle": "Comece seu teste grátis de 14 dias do {plan}",
       "trialLength": "Seu teste grátis dura {days} dias.",
       "trialIncludes": "Tudo o que está no cartão do {plan} fica incluído desde o primeiro dia.",
       "trialCard": "Cartão obrigatório agora — você NÃO será cobrado hoje.",
@@ -1778,7 +1778,7 @@
       "ageGrade": "{age} anos · {grade}ª série",
       "continue": "Continuar",
       "downloadPdf": "Baixar PDF",
-      "emptyBody": "Adicione seu primeiro aluno e a AIVO construirá o Clone de Cérebro personalizado dele.",
+      "emptyBody": "Adicione seu primeiro aluno e a AIVO criará o Virtual Brain personalizado dele.",
       "emptyTitle": "Nenhum aluno ainda",
       "errorTitle": "Não conseguimos carregar o painel de {learner}",
       "glance": "Hoje em resumo",
@@ -1975,7 +1975,7 @@
       "back": "Voltar ao painel",
       "brain": {
         "aiGenerated": "Gerado por IA",
-        "approved": "Clone de cérebro aprovado",
+        "approved": "Virtual Brain aprovado",
         "assessmentOk": "Avaliação ✓",
         "attention": "Atenção",
         "avoid": "Evitar",
@@ -1986,7 +1986,7 @@
         "focusWindow": "Janela de foco",
         "iepOk": "IEP ✓",
         "inReview": "Em revisão",
-        "inReviewNote": "O Clone de Cérebro de {name} voltou para revisão e não vai ensinar até você aprovar o perfil regenerado.",
+        "inReviewNote": "O Virtual Brain de {name} voltou para revisão e não vai ensinar até você aprovar o perfil regenerado.",
         "learningProfile": "Perfil de aprendizado",
         "math": "Matemática",
         "minutes": "{count} min",
@@ -2004,7 +2004,7 @@
         "regenError": "Não conseguimos regenerar o perfil agora. Tente novamente.",
         "regenNow": "Regenerar agora",
         "regenTitle": "Regenerar o perfil de cérebro de {name}?",
-        "regenToast": "Clone de Cérebro voltou para revisão — aprove-o para retomar o ensino.",
+        "regenToast": "O Virtual Brain voltou para revisão — aprove-o para retomar o ensino.",
         "reviewAdjust": "Revisar e ajustar",
         "rewardsHelp": "Recompensas que ajudam",
         "sensitivities": "Sensibilidades",
@@ -2116,7 +2116,7 @@
             "yours": {
               "name": "Seu",
               "desc": "Selos de origem e a promessa final",
-              "caption": "Um gêmeo digital do jeito que {name} aprende melhor. Seu para ver, seu para corrigir."
+              "caption": "Um perfil governado do jeito que {name} aprende melhor. Seu para ver, seu para corrigir."
             }
           }
         }
@@ -2204,7 +2204,7 @@
         "tracked": "Total acompanhado"
       },
       "tabs": {
-        "brain": "Clone do Cérebro",
+        "brain": "Virtual Brain",
         "gradebook": "Boletim",
         "homework": "Tarefas",
         "iep": "Metas (IEP)",
@@ -2230,7 +2230,7 @@
       "assessmentNeeded": "Avaliação necessária",
       "careTeam": "Equipe de apoio",
       "empty": "Ainda não há alunos",
-      "emptyBody": "Adicione seu primeiro aluno e a AIVO criará o Clone do Cérebro personalizado dele.",
+      "emptyBody": "Adicione seu primeiro aluno e a AIVO criará o Virtual Brain personalizado dele.",
       "errorTitle": "Não foi possível carregar os alunos",
       "finishAssessment": "Conclua a avaliação de {learner} para que a AIVO possa montar as primeiras lições tranquilas e na medida certa.",
       "goalsIep": "Metas (IEP)",
@@ -3178,8 +3178,6 @@
         "pdf": "PDF",
         "perMo": "/mês",
         "planChanged": "Plano atualizado — as alterações já estão ativas.",
-        "planDesc": "Até 4 alunos · todas as matérias · acesso completo à equipe de apoio.",
-        "planName": "Plano Família",
         "reactivate": "Reativar plano",
         "reactivatedToast": "Bem-vindo de volta — seu plano está ativo novamente.",
         "reasons": [
@@ -4685,10 +4683,10 @@
       "ctaSecondary": "Ver demonstração",
       "trust": "Feito para a visibilidade dos adultos, experiências mais tranquilas para o aluno e próximos passos claros.",
       "compliance": [
-        "COM ATENÇÃO À COPPA",
-        "COM ATENÇÃO À FERPA",
-        "ALINHADO À SOC 2",
-        "WCAG 2.2 AA"
+        "Práticas COPPA",
+        "Práticas FERPA",
+        "SOC 2 em andamento",
+        "Meta WCAG 2.2 AA"
       ],
       "complianceNote": "Projetado para a privacidade, a acessibilidade e o uso responsável dos dados dos alunos.",
       "chat": {
@@ -4747,12 +4745,14 @@
         "trust": "Central de Confiança",
         "helpCenter": "Central de Ajuda",
         "aivoPad": "AIVO Pad"
-      }
+      },
+      "assurance": "Status de privacidade e garantias, em linguagem simples:",
+      "assuranceLink": "Central de Confiança"
     },
     "finalCta": {
       "title": "Pronto para um jeito mais gentil de aprender?",
       "body": "Dê ao seu filho a alegria de um ambiente de aprendizagem tranquilo, feito para a mente linda e única dele.",
-      "cta": "Comece seu teste grátis de 30 dias",
+      "cta": "Comece seu teste grátis de 14 dias",
       "subtext": "Comece grátis — sem cartão de crédito"
     },
     "appDownload": {
@@ -4772,7 +4772,7 @@
         {
           "emoji": "🌀",
           "title": "Ritmo adaptável",
-          "body": "A IA percebe a energia e a frustração da criança, desacelerando ou mudando de tática antes que ocorra um colapso."
+          "body": "As lições aceleram, desaceleram ou mudam de abordagem com base em sinais observáveis: os resultados da prática, os padrões de resposta e as pausas que o aluno escolhe. A AIVO nunca adivinha emoções."
         },
         {
           "emoji": "🛡️",
@@ -4818,24 +4818,6 @@
         }
       ]
     },
-    "testimonials": {
-      "title": "Histórias de alegria",
-      "sub": "Ouça as famílias e educadores que encontraram um caminho mais tranquilo.",
-      "items": [
-        {
-          "initial": "S",
-          "name": "Sarah J.",
-          "role": "Mãe de um aluno do 3.º ano",
-          "quote": "Pela primeira vez, meu filho autista pede para fazer matemática. O mascote Nuvem oferece pequenos exercícios de respiração quando ele se frustra. Mudou completamente as nossas noites."
-        },
-        {
-          "initial": "M",
-          "name": "Sr. Davis",
-          "role": "Professor de educação especial",
-          "quote": "A forma como a AIVO divide tarefas de leitura complexas eliminando a poluição visual é notável. É a ferramenta de edtech mais neuroafirmativa que vi em 15 anos de ensino."
-        }
-      ]
-    },
     "newsletter": {
       "badge": "O canto da calma",
       "title": "Ideias gentis para grandes mentes pequenas",
@@ -4861,7 +4843,7 @@
       "meta": {
         "title": "Como a AIVO funciona — Aprendizagem adaptativa com IA para K-12 neurodivergente",
         "description": "Veja como a AIVO transforma uma breve avaliação em um Cérebro Virtual privado, adapta 14 tutores de IA em tempo real e mantém famílias, professores e redes de ensino alinhados com um progresso pronto para o IEP, de forma privada e segura.",
-        "keywords": "plataforma de aprendizagem adaptativa, educação neurodivergente, tutor de IA, Cérebro Virtual, acompanhamento de metas IEP, software de educação especial, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
+        "keywords": "plataforma de aprendizagem adaptativa, educação neurodivergente, tutor de IA, Cérebro Virtual, acompanhamento de metas IEP, software de educação especial, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "Como funciona",
       "hero": {
@@ -4874,10 +4856,10 @@
         "ctaSecondaryHref": "/contact",
         "trust": "Sem cartão de crédito para começar · Cancele quando quiser · Privacidade infantil por design",
         "chips": [
-          "Alinhado à COPPA",
-          "Alinhado à FERPA",
-          "WCAG 2.2 AA",
-          "SOC 2 (em andamento)",
+          "Práticas COPPA",
+          "Práticas FERPA",
+          "Meta WCAG 2.2 AA",
+          "SOC 2 em andamento",
           "Sem treinamento de modelos de terceiros"
         ],
         "flow": [
@@ -5022,7 +5004,7 @@
           },
           {
             "title": "Segurança",
-            "body": "Criptografia em trânsito e em repouso, MFA e acesso baseado em funções, e um programa SOC 2 em andamento."
+            "body": "Criptografia em trânsito, armazenamento criptografado de documentos, MFA e acesso baseado em funções, e um programa SOC 2 em andamento."
           },
           {
             "title": "SSO e gestão de turmas",
@@ -5030,7 +5012,7 @@
           },
           {
             "title": "Acessibilidade",
-            "body": "Uma meta WCAG 2.2 AA em toda a plataforma, com documentação VPAT disponível mediante solicitação."
+            "body": "Uma meta WCAG 2.2 AA em toda a plataforma; os resultados de testes com tecnologias assistivas são publicados, e um ACR será publicado após uma auditoria externa planejada."
           },
           {
             "title": "Controles de administração",
@@ -5101,7 +5083,7 @@
             "a": "Não. A AIVO não usa dados identificáveis dos alunos — incluindo conversas, avaliações ou dados de aprendizagem — para treinar, ajustar ou aprimorar nenhum modelo fundacional de IA de terceiros, e os dados dos alunos nunca são vendidos nem alugados."
           },
           {
-            "q": "A AIVO está em conformidade com a COPPA e a FERPA?",
+            "q": "Como a AIVO aborda a COPPA e a FERPA?",
             "a": "A AIVO foi criada para se alinhar à COPPA e à FERPA. Para instituições, a AIVO atua como funcionária da escola segundo a FERPA e oferece um Acordo de Rede e um Adendo de Tratamento de Dados. Consulte a Política de Privacidade e a Central de Confiança para detalhes."
           },
           {
@@ -5147,7 +5129,7 @@
     "pricing": {
       "meta": {
         "title": "Preços da AIVO — Planos Free, Pro, Premium e Enterprise",
-        "description": "Preços simples da AIVO: comece grátis com 2 tutores e 60 min/semana — sem cartão, nunca. O AIVO Pro custa $39.99/aluno/mês e o Premium $59.99/aluno/mês, ambos com teste grátis de 30 dias (cartão obrigatório; nada é cobrado até o fim do teste). Planos Enterprise sob medida para escolas e redes de ensino.",
+        "description": "Preços simples da AIVO: comece grátis com 2 tutores e 60 min/semana — sem cartão, nunca. O AIVO Pro custa $39.99/aluno/mês e o Premium $59.99/aluno/mês, ambos com teste grátis de 14 dias e sem necessidade de cartão. Planos Enterprise sob medida para escolas e redes de ensino.",
         "keywords": "preços da AIVO, preços de software de educação especial, custo de app de aprendizagem, plano grátis, AIVO Pro, AIVO Premium, preços para escolas e redes de ensino"
       },
       "breadcrumb": "Preços",
@@ -5156,17 +5138,17 @@
       "hero": {
         "eyebrow": "Preços",
         "title": "Planos simples para famílias e escolas",
-        "sub": "Comece com o Free — sem cartão, nunca. Os planos pagos incluem um teste grátis de 30 dias: o cartão é obrigatório, mas você não será cobrado até o fim do teste. Mude ou cancele quando quiser."
+        "sub": "Comece com o Free — sem cartão, nunca. Os planos pagos incluem um teste grátis de 14 dias, sem necessidade de cartão. Mude ou cancele quando quiser."
       },
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Quanto custa a AIVO?",
-        "a": "O AIVO Free é $0 para sempre: 2 tutores — Sage (Língua e Literatura) e Nova (Matemática) — e 60 minutos semanais compartilhados de aprendizagem, sem cartão de crédito nunca. O AIVO Pro custa $39.99 por aprendiz por mês com ELA + Matemática ilimitados mais 2 matérias adicionais à sua escolha. O AIVO Premium custa $59.99 por aprendiz por mês com as 16 matérias e os 14 tutores de IA. Todo plano é por aprendiz: cada aprendiz tem sua própria assinatura, e você pode adicionar quantos aprendizes quiser. Pro e Premium começam com um teste gratuito de 30 dias — o cartão é exigido no início mas só é cobrado quando o teste termina, e o plano vira pago ao fim do teste, a menos que você cancele antes. Escolas e distritos recebem preços Enterprise personalizados.",
+        "a": "O AIVO Free é $0 para sempre: 2 tutores — Sage (Língua e Literatura) e Nova (Matemática) — e 60 minutos semanais compartilhados de aprendizagem, sem cartão de crédito nunca. O AIVO Pro custa $39.99 por aprendiz por mês com ELA + Matemática ilimitados mais 2 matérias adicionais à sua escolha. O AIVO Premium custa $59.99 por aprendiz por mês com as 16 matérias e os 14 tutores de IA. Todo plano é por aprendiz: cada aprendiz tem sua própria assinatura, e você pode adicionar quantos aprendizes quiser. Pro e Premium começam com um teste grátis de 14 dias, sem necessidade de cartão; ao fim do teste, você decide se adiciona uma forma de pagamento para continuar. Escolas e distritos recebem preços Enterprise personalizados.",
         "facts": [
           "Free: 2 tutores (Sage e Nova), 60 min/semana — sem cartão, nunca",
           "Pro: $39.99/aluno/mês — língua inglesa e matemática ilimitadas, mais 2 matérias à sua escolha",
           "Premium: $59.99/aluno/mês — as 16 matérias, os 14 tutores de IA",
-          "Teste grátis de 30 dias nos planos pagos — cartão obrigatório; nada é cobrado até o fim do teste",
+          "Teste grátis de 14 dias nos planos pagos — sem necessidade de cartão",
           "Enterprise: preços sob medida para escolas e redes de ensino"
         ]
       },
@@ -5195,13 +5177,13 @@
           "price": "$39.99",
           "per": "/aluno/mês",
           "features": [
-            "Até 3 alunos",
+            "Alunos ilimitados — cada um é cobrado por aluno",
             "Língua inglesa e matemática ilimitadas",
             "2 matérias adicionais à sua escolha",
-            "Teste grátis de 30 dias — cartão obrigatório; nada é cobrado até o fim do teste",
+            "Teste grátis de 14 dias — sem necessidade de cartão",
             "Cancele quando quiser"
           ],
-          "cta": "Testar grátis por 30 dias",
+          "cta": "Iniciar teste grátis de 14 dias",
           "featured": true
         },
         {
@@ -5211,13 +5193,13 @@
           "price": "$59.99",
           "per": "/aluno/mês",
           "features": [
-            "Até 5 alunos",
+            "Alunos ilimitados — cada um é cobrado por aluno",
             "As 16 matérias — os 14 tutores de IA",
             "Fonoaudiologia e aprendizagem socioemocional incluídas",
-            "Teste grátis de 30 dias — cartão obrigatório; nada é cobrado até o fim do teste",
+            "Teste grátis de 14 dias — sem necessidade de cartão",
             "Cancele quando quiser"
           ],
-          "cta": "Testar grátis por 30 dias",
+          "cta": "Iniciar teste grátis de 14 dias",
           "featured": false
         },
         {
@@ -5275,12 +5257,12 @@
         "sub": "Os detalhes práticos, desde já.",
         "items": [
           {
-            "q": "Como funciona o teste grátis de 30 dias?",
-            "a": "O AIVO Pro e o AIVO Premium incluem um teste grátis de 30 dias. É preciso um cartão para começar o teste, mas ele não é cobrado durante os 30 dias. Quando o teste termina, o plano vira automaticamente uma assinatura paga, a menos que você cancele antes. O plano Free nunca precisa de cartão."
+            "q": "Como funciona o teste grátis de 14 dias?",
+            "a": "O AIVO Pro e o AIVO Premium incluem um teste grátis de 14 dias, sem necessidade de cartão. Ao fim do teste, você decide se adiciona uma forma de pagamento para continuar; nada vira assinatura paga sozinho. O plano Free nunca precisa de cartão."
           },
           {
             "q": "Preciso de cartão de crédito?",
-            "a": "Para o Free, não — o AIVO Free não precisa de cartão, nunca. Os testes dos planos pagos exigem cartão desde o início, mas você não será cobrado até o fim do teste, e pode cancelar antes em Configurações → Cobrança."
+            "a": "Para o Free, não — o AIVO Free não precisa de cartão, nunca. Os planos pagos incluem um teste grátis de 14 dias sem cartão; ao fim do teste, você decide se adiciona uma forma de pagamento para continuar, e pode cancelar quando quiser em Configurações → Cobrança."
           },
           {
             "q": "Posso mudar ou cancelar meu plano?",
@@ -5300,10 +5282,10 @@
           }
         ]
       },
-      "disclaimer": "Teste grátis de 30 dias nos planos pagos — cartão obrigatório; você não será cobrado até o fim do teste. O plano Free não precisa de cartão.",
+      "disclaimer": "Teste grátis de 14 dias nos planos pagos — sem necessidade de cartão. O plano Free também não precisa de cartão.",
       "finalCta": {
         "title": "Encontre o plano certo para o seu aluno",
-        "body": "Comece com o Free em minutos — sem cartão — ou experimente o Pro ou o Premium grátis por 30 dias. Escolas e redes de ensino: fale com nossa equipe.",
+        "body": "Comece com o Free em minutos — sem cartão — ou experimente o Pro ou o Premium grátis por 14 dias. Escolas e redes de ensino: fale com nossa equipe.",
         "primary": "Começar grátis",
         "primaryHref": "/signup?plan=free",
         "secondary": "Falar com nossa equipe",
@@ -5330,7 +5312,7 @@
       "answer": {
         "eyebrow": "Em resumo",
         "q": "O que são os tutores de IA da AIVO?",
-        "a": "Os tutores de IA da AIVO são 14 especialistas por matéria — abrangendo matemática, leitura, ciências, história, programação, fala, aprendizagem socioemocional e mais — além de um Cloud Coach. Cada tutor ensina com base no Cérebro Virtual de um aluno, adaptando ritmo, exemplos, modalidade e apresentação sensorial em tempo real. Os tutores compartilham um único perfil de aluno privado, de modo que o apoio permanece consistente entre as matérias e o progresso é mapeado para metas no estilo IEP.",
+        "a": "Os tutores de IA da AIVO são 14 especialistas que cobrem 16 matérias — matemática, leitura, escrita, ciências, estudos sociais, programação, fala, aprendizagem socioemocional, geografia, música, educação física, línguas do mundo, engenharia, função executiva, habilidades para a vida e arte — além de um Cloud Coach. Cada tutor ensina com base no Cérebro Virtual de um aluno, adaptando ritmo, exemplos, modalidade e apresentação sensorial em tempo real. Os tutores compartilham um único perfil privado do aluno, então o apoio permanece consistente entre as matérias e o progresso se conecta a metas no estilo do IEP.",
         "facts": [
           "14 tutores por matéria, mais um Cloud Coach",
           "Adaptam ritmo, exemplos e carga sensorial ao vivo",
@@ -5371,7 +5353,7 @@
         "items": [
           {
             "q": "Quantos tutores de IA a AIVO tem?",
-            "a": "A AIVO tem 14 tutores por matéria — abrangendo matemática, inglês e leitura, ciências, história, programação, fala, aprendizagem socioemocional, geografia, música, educação física e saúde, línguas estrangeiras, STEM, habilidades para a vida e artes criativas — além de um Cloud Coach que orienta a experiência como um todo."
+            "a": "A AIVO tem 14 tutores por matéria que cobrem 16 matérias — matemática, leitura, escrita, ciências, estudos sociais, programação, fala, aprendizagem socioemocional, geografia, música, educação física, línguas do mundo, engenharia, função executiva, habilidades para a vida e arte — além de um Cloud Coach que orienta a experiência como um todo."
           },
           {
             "q": "O meu filho pode trabalhar com mais de um tutor?",
@@ -5423,7 +5405,7 @@
     "families": {
       "meta": {
         "title": "AIVO para Famílias — Apoio de aprendizagem adaptativa para crianças neurodivergentes",
-        "description": "Veja como a AIVO ajuda o seu filho a aprender com um Cérebro Virtual privado, 14 tutores de IA pacientes, um espaço de calma e um progresso alinhado ao IEP que você pode acompanhar. Comece um teste grátis de 30 dias.",
+        "description": "Veja como a AIVO ajuda o seu filho a aprender com um Cérebro Virtual privado, 14 tutores de IA pacientes, um espaço de calma e um progresso alinhado ao IEP que você pode acompanhar. Comece um teste grátis de 14 dias.",
         "keywords": "app de aprendizagem para crianças neurodivergentes, ajuda com a lição de casa, educação especial em casa, acompanhamento de IEP para pais, aprendizagem autismo TDAH, K-12"
       },
       "breadcrumb": "Para famílias",
@@ -5435,7 +5417,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Veja como funciona",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Comece grátis — sem cartão · Teste de 30 dias nos planos pagos · Feito para a privacidade das crianças",
+        "trust": "Comece grátis — sem cartão · Teste de 14 dias nos planos pagos · Feito para a privacidade das crianças",
         "highlights": [
           {
             "value": "14",
@@ -5549,7 +5531,7 @@
           },
           {
             "q": "Quanto custa?",
-            "a": "As famílias podem começar grátis com 2 tutores e 60 minutos por semana — sem cartão de crédito. O AIVO Pro custa $39.99/aluno/mês e o Premium $59.99/aluno/mês, ambos com teste grátis de 30 dias (cartão obrigatório; nada é cobrado até o fim do teste) — veja a página de preços."
+            "a": "As famílias podem começar grátis com 2 tutores e 60 minutos por semana — sem cartão de crédito. O AIVO Pro custa $39.99/aluno/mês e o Premium $59.99/aluno/mês, ambos com teste grátis de 14 dias e sem necessidade de cartão — veja a página de preços."
           },
           {
             "q": "Como isso é diferente de um app de aprendizagem comum?",
@@ -5559,7 +5541,7 @@
       },
       "cta": {
         "title": "Comece grátis para a sua família",
-        "body": "Um jeito mais gentil de aprender para o seu filho — comece grátis sem cartão, ou experimente um plano pago grátis por 30 dias.",
+        "body": "Um jeito mais gentil de aprender para o seu filho — comece grátis sem cartão, ou experimente um plano pago grátis por 14 dias.",
         "primary": "Teste grátis",
         "primaryHref": "/signup",
         "secondary": "Ver preços",
@@ -5570,7 +5552,7 @@
       "meta": {
         "title": "AIVO para Escolas e Redes de Ensino — Software de educação especial em escala",
         "description": "A AIVO ajuda as redes de ensino a oferecer uma aprendizagem neuroafirmativa e alinhada ao IEP em escala — com SSO e gestão de turmas, administração baseada em funções, alinhamento à COPPA/FERPA e um programa SOC 2 em andamento.",
-        "keywords": "software de educação especial, edtech para redes de ensino, software de IEP, plataforma de aprendizagem em conformidade com a FERPA, SSO gestão de turmas, MTSS, redes de ensino K-12"
+        "keywords": "software de educação especial, edtech para redes de ensino, software de IEP, plataforma de aprendizagem atenta à FERPA, SSO gestão de turmas, MTSS, redes de ensino K-12"
       },
       "breadcrumb": "Para escolas",
       "hero": {
@@ -5651,7 +5633,7 @@
           },
           {
             "title": "Segurança",
-            "body": "Criptografia em trânsito e em repouso, MFA e acesso baseado em funções, e SOC 2 em andamento."
+            "body": "Criptografia em trânsito, armazenamento criptografado de documentos, MFA e acesso baseado em funções, SOC 2 em andamento."
           },
           {
             "title": "SSO e gestão de turmas",
@@ -5659,7 +5641,7 @@
           },
           {
             "title": "Acessibilidade",
-            "body": "Uma meta WCAG 2.2 AA em toda a plataforma, com VPAT disponível mediante solicitação."
+            "body": "Uma meta WCAG 2.2 AA em toda a plataforma, com as combinações de tecnologias assistivas testadas publicadas na página de acessibilidade."
           },
           {
             "title": "Governança de dados",
@@ -5690,7 +5672,7 @@
         "sub": "O que administradores e equipes de TI mais perguntam.",
         "items": [
           {
-            "q": "A AIVO está em conformidade com a FERPA e a COPPA?",
+            "q": "Como a AIVO aborda a FERPA e a COPPA?",
             "a": "A AIVO foi criada para se alinhar à FERPA e à COPPA. Ela atua como 'funcionária da escola' segundo a FERPA e oferece um Acordo de Rede e um Adendo de Tratamento de Dados com os adendos que muitos estados exigem."
           },
           {
@@ -5703,7 +5685,7 @@
           },
           {
             "q": "A AIVO é acessível?",
-            "a": "A AIVO tem como meta o WCAG 2.2 AA em toda a plataforma e pode fornecer documentação VPAT mediante solicitação."
+            "a": "A AIVO tem como meta o WCAG 2.2 AA em toda a plataforma; os resultados de testes com tecnologias assistivas são publicados, e um ACR será publicado após uma auditoria externa planejada."
           },
           {
             "q": "Como a AIVO é implantada em uma rede de ensino?",
@@ -5810,7 +5792,7 @@
           },
           {
             "title": "Segurança",
-            "body": "Criptografia em trânsito e em repouso, MFA e acesso baseado em funções, e SOC 2 em andamento."
+            "body": "Criptografia em trânsito, armazenamento criptografado de documentos, MFA e acesso baseado em funções, SOC 2 em andamento."
           },
           {
             "title": "SSO e gestão de turmas",
@@ -5818,7 +5800,7 @@
           },
           {
             "title": "Acessibilidade",
-            "body": "Uma meta WCAG 2.2 AA em toda a plataforma, com VPAT disponível mediante solicitação."
+            "body": "Uma meta WCAG 2.2 AA em toda a plataforma, com as combinações de tecnologias assistivas testadas publicadas na página de acessibilidade."
           },
           {
             "title": "Governança de dados",
@@ -5870,7 +5852,7 @@
           },
           {
             "q": "A AIVO é acessível?",
-            "a": "A AIVO tem como meta o WCAG 2.2 AA em toda a plataforma e pode fornecer documentação VPAT mediante solicitação."
+            "a": "A AIVO tem como meta o WCAG 2.2 AA em toda a plataforma; os resultados de testes com tecnologias assistivas são publicados, e um ACR será publicado após uma auditoria externa planejada."
           }
         ]
       },
@@ -6021,7 +6003,7 @@
           },
           {
             "q": "Quanto custa?",
-            "a": "As famílias podem começar com um teste grátis de 30 dias. Os preços para escolas e redes de ensino são sob medida conforme o tamanho e as necessidades — consulte os preços ou fale com a nossa equipe."
+            "a": "As famílias podem começar com um teste grátis de 14 dias, sem necessidade de cartão. Os preços para escolas e redes de ensino são sob medida conforme o tamanho e as necessidades — consulte os preços ou fale com a nossa equipe."
           }
         ]
       },
@@ -6303,7 +6285,7 @@
         "items": [
           {
             "q": "Quais matérias a AIVO abrange?",
-            "a": "A AIVO tem 14 tutores por matéria, abrangendo matemática, leitura, ciências, história, programação, fala, aprendizagem socioemocional, geografia, música, educação física e saúde, línguas estrangeiras, STEM, habilidades para a vida e artes criativas."
+            "a": "A AIVO tem 14 tutores por matéria que cobrem 16 matérias: matemática, leitura, escrita, ciências, estudos sociais, programação, fala, aprendizagem socioemocional, geografia, música, educação física, línguas do mundo, engenharia, função executiva, habilidades para a vida e arte."
           },
           {
             "q": "Para quem é a AIVO?",
@@ -6319,11 +6301,11 @@
           },
           {
             "q": "A AIVO é acessível?",
-            "a": "A AIVO tem como meta o WCAG 2.2 AA em toda a plataforma, com modos sensorialmente acolhedores e documentação VPAT disponível mediante solicitação."
+            "a": "A AIVO tem como meta o WCAG 2.2 AA em toda a plataforma, com modos sensorialmente acolhedores; os resultados de testes com tecnologias assistivas são publicados, e um ACR será publicado após uma auditoria externa planejada."
           },
           {
             "q": "Quanto custa?",
-            "a": "As famílias podem começar grátis sem cartão, ou experimentar um plano pago grátis por 30 dias (cartão obrigatório; nada é cobrado até o fim do teste). Os preços para escolas e redes de ensino são sob medida — veja a página de preços."
+            "a": "As famílias podem começar grátis sem cartão, ou experimentar um plano pago grátis por 14 dias, também sem necessidade de cartão. Os preços para escolas e redes de ensino são sob medida — veja a página de preços."
           }
         ]
       },
@@ -6605,7 +6587,7 @@
         "items": [
           {
             "q": "O Cérebro Virtual é o mesmo que um \"Brain-Clone\"?",
-            "a": "Sim. Você pode vê-lo referido como Brain-Clone em nossos documentos jurídicos — é o mesmo conceito: o modelo adaptativo personalizado da AIVO, por aluno. Nosso produto e nosso marketing o chamam de Cérebro Virtual."
+            "a": "Sim. Você pode vê-lo referido como Brain-Clone em nossos documentos jurídicos — é o mesmo conceito: o modelo adaptativo personalizado da AIVO, por aluno. Nosso produto e nosso marketing o chamam de Virtual Brain (Cérebro Virtual)."
           },
           {
             "q": "Quais dados o Cérebro Virtual usa?",
@@ -7154,7 +7136,7 @@
       }
     },
     "legal": {
-      "footer": "A AIVO foi projetada para práticas de dados dos alunos alinhadas à COPPA, à FERPA e ao SOC 2. Dúvidas? privacy@aivolearning.com.",
+      "footer": "A AIVO foi projetada para práticas de dados dos alunos baseadas no consentimento e controladas pela rede de ensino. Um exame SOC 2 Tipo II está em andamento. Dúvidas? privacy@aivolearning.com.",
       "updated": "Última atualização: janeiro de 2026 · Este resumo é fornecido para fins de design e não constitui aconselhamento jurídico.",
       "privacy": {
         "title": "Política de Privacidade",
@@ -7286,7 +7268,7 @@
         "sections": [
           {
             "heading": "Certificações",
-            "body": "A AIVO se alinha aos controles do SOC 2 Type II e cumpre a COPPA e a FERPA. Os relatórios estão disponíveis para as redes de ensino sob NDA por meio da Central de Confiança."
+            "body": "Um exame SOC 2 Tipo II está em andamento (relatório previsto para o quarto trimestre de 2026). Nossas práticas COPPA e FERPA, o registro de subprocessadores e nosso DPA estão publicados na Central de Confiança."
           },
           {
             "heading": "Subprocessadores",
@@ -15134,7 +15116,7 @@
       "modSubtitle": "Alterar o que é ensinado ou avaliado. Requer aprovação da equipe.",
       "stateNote": "Tempo estendido (1,5×), ambiente de pequeno grupo e texto para fala estão aprovados para a avaliação estadual. A leitura em voz alta de trechos de leitura não é permitida pela política estadual.",
       "stateTitle": "Acomodações para a avaliação estadual",
-      "subtitle": "Altere como {name} acessa o conteúdo — não o que aprende. Aplicado em tempo real ao Brain Clone dele.",
+      "subtitle": "Altere como {name} acessa o conteúdo — não o que aprende.",
       "title": "Acomodações",
       "add": "Adicionar adaptação",
       "addDetail": "Adicionado pelo professor",
@@ -15816,7 +15798,7 @@
     "rosteringTitle": "Cadastro e identidade",
     "scheduledSub": "Resumo semanal da coorte → 4 administradores",
     "scheduledTitle": "Relatórios agendados",
-    "specsSub": "Certificado segundo as especificações que os distritos exigem na contratação.",
+    "specsSub": "Desenvolvido segundo as especificações de interoperabilidade que os distritos exigem na contratação.",
     "specsTitle": "Especificações de padrões e interoperabilidade",
     "states": {
       "errorTitle": "Não foi possível carregar as integrações"
@@ -15953,7 +15935,7 @@
       "exportTrace": "Exportar rastro (auditoria)",
       "flag": "Sinalizar esta decisão",
       "heroBody": "Um rastro transparente da última adaptação — os sinais, a regra e a ação. Feito para educadores céticos e para conformidade com a transparência de IA.",
-      "heroTitle": "Por que o Brain Clone escolheu isto?",
+      "heroTitle": "Por que o Virtual Brain escolheu isto?",
       "humanReviewable": "Revisável por humanos",
       "override": "Substituir e ensinar"
     }
@@ -16181,7 +16163,7 @@
     "disclosureVal": "Para aluno + responsável",
     "dwellLabel": "Velocidade de fixação / varredura",
     "dwellVal": "Ajustável de 0,5 a 4 s",
-    "engineBody": "A AIVO transforma sua interface em cinco níveis de funcionalidade — de acesso total por AAC/switch até a independência. Estes são os controles do mecanismo; os padrões do aluno vêm do Brain Clone.",
+    "engineBody": "A AIVO transforma sua interface em cinco níveis de funcionalidade — de acesso total por AAC/switch até a independência. Estes são os controles do mecanismo; os padrões do aluno vêm do Virtual Brain.",
     "engineTitle": "O mecanismo de nível de funcionalidade",
     "escalationBody": "Linguagem de automutilação, abuso ou crise aciona um repasse imediato a um humano e um alerta ao responsável + conselheiro.",
     "escalationCta": "Ver política de escalonamento",
@@ -16240,7 +16222,7 @@
     "trainingData": "Dados de treinamento",
     "trainingDataVal": "Sem dados pessoais de crianças",
     "transparencyTitle": "Transparência do modelo",
-    "trustCenterBody": "Relatório SOC 2 Type II, resumo do teste de penetração, lista de subprocessadores, DPA e garantias de residência de dados — disponíveis a distritos sob NDA.",
+    "trustCenterBody": "Nosso exame SOC 2 Tipo II está em andamento (relatório previsto para o quarto trimestre de 2026). As práticas de segurança atuais, o registro de subprocessadores e nosso DPA estão publicados na Central de Confiança e são fornecidos aos distritos sob NDA quando aplicável.",
     "trustCenterCta": "Abrir Trust Center",
     "trustCenterTitle": "Central de Confiança",
     "verify": {
@@ -16248,9 +16230,9 @@
       "cta": "Verificar cadeia",
       "ok": "Cadeia de auditoria verificada — sem adulteração."
     },
-    "vpatCta": "Baixar VPAT",
-    "wcagBody": "VPAT publicado disponível aos distritos. Auditado a cada versão; movimento, contraste e caminhos por teclado verificados.",
-    "wcagTitle": "Conformidade com WCAG 2.2 AA"
+    "vpatCta": "Ver evidências de acessibilidade",
+    "wcagBody": "As combinações de tecnologias assistivas testadas são publicadas com datas e limitações conhecidas. Um ACR será publicado após uma auditoria externa planejada — e não antes.",
+    "wcagTitle": "Meta WCAG 2.2 AA"
   },
   "tutors": {
     "atlas": "Atlas",

@@ -1,23 +1,29 @@
 import { NextRequest } from "next/server";
-import { timingSafeEqual } from "node:crypto";
 import { getAttachment, readAttachmentBytes } from "@/lib/attachments/service";
+import { hasAttachmentScopedToken } from "@/lib/attachments/token";
 import { getRequestForConfirmation } from "@/lib/support";
 import { getSession } from "@/lib/auth";
+import { hasHelpPermission } from "@/lib/admin/permissions";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { emitAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Authenticated attachment download (Finding B: "support operators can
- * retrieve authorized attachments"). Two authorization paths:
+ * Authenticated attachment download (Finding B, hardened by WS8). Two
+ * authorization paths:
  *
- *   · INTERNAL_SERVICE_TOKEN bearer — support tooling / operators reaching
- *     through admin-svc (the ticket body references this endpoint);
+ *   · HELP_ATTACH_READ_TOKEN bearer — the PURPOSE-LIMITED attachment token for
+ *     support tooling. The broad INTERNAL_SERVICE_TOKEN deliberately no longer
+ *     grants here (and is never a fallback): leaking the widely-shared
+ *     platform token must not expose support uploads. Unset ⇒ grant disabled.
+ *   · a signed-in SUPPORT OPERATOR (help.support.read — platform admin /
+ *     support staff), the session behind the admin triage view's links;
  *   · the signed-in OWNER of the associated request (session email match).
  *
- * Unassociated uploads are never downloadable (they belong to no request yet),
- * infected files are never served, and responses carry nosniff + attachment
+ * Bytes are served ONLY for scanStatus "clean". Absent, unassociated,
+ * quarantined (pending_scan), scan_failed, and infected all return the SAME
+ * non-disclosing 404 — no state oracle. Responses carry nosniff + attachment
  * disposition so nothing executes in the browser. Every grant is audited.
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -32,22 +38,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
   const { id } = await params;
   const rec = await getAttachment(id);
-  // Absent, unassociated, or scan-removed → the same 404 (no existence oracle).
-  if (!rec || !rec.requestId || rec.scanStatus === "infected") {
+  // Absent, unassociated, or ANY non-clean scan state → the same 404
+  // (no existence/state oracle; quarantined bytes are unavailable by design).
+  if (!rec || !rec.requestId || rec.scanStatus !== "clean") {
     return Response.json({ ok: false, error: "not_found" }, { status: 404 });
   }
 
-  let grant: "internal_service" | "owner" | null = null;
-  const auth = req.headers.get("authorization") ?? "";
-  const expected = process.env.INTERNAL_SERVICE_TOKEN;
-  if (expected && auth.startsWith("Bearer ")) {
-    const presented = Buffer.from(auth.slice(7));
-    const wanted = Buffer.from(expected);
-    if (presented.length === wanted.length && timingSafeEqual(presented, wanted)) grant = "internal_service";
-  }
+  let grant: "attachment_read_token" | "support_operator" | "owner" | null = null;
+  if (hasAttachmentScopedToken(req.headers.get("authorization"))) grant = "attachment_read_token";
   if (!grant) {
     const session = await getSession();
-    if (session?.email) {
+    if (session && hasHelpPermission(session.role, "help.support.read")) grant = "support_operator";
+    else if (session?.email) {
       const request = await getRequestForConfirmation(rec.requestId);
       if (request && request.email.toLowerCase() === session.email.toLowerCase()) grant = "owner";
     }

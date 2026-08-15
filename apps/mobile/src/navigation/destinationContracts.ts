@@ -138,6 +138,16 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useApp("],
   },
   {
+    // Virtual Brain Control Center (design AIVO-TR-004): the learner is the
+    // record; ?change highlights the named profile-change row (web parity).
+    component: "ParentBrainProfile",
+    consumes: ["learnerId"],
+    optionalQuery: ["change"],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.learnerId", "query.change"],
+  },
+  {
     component: "BrainCloneWatch",
     consumes: ["learnerId"],
     optionalQuery: [],

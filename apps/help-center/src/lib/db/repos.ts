@@ -75,6 +75,9 @@ export interface AttachmentRow {
   sha256: string;
   storageKey: string;
   scanStatus: string;
+  /** Scan attempts made against a CONFIGURED scanner (upload try included). */
+  scanAttempts: number;
+  lastScanAt?: string;
   requestId?: string;
   createdAt: string;
   expiresAt?: string;
@@ -89,6 +92,8 @@ function rowToAttachment(r: Record<string, unknown>): AttachmentRow {
     sha256: String(r.sha256),
     storageKey: String(r.storage_key),
     scanStatus: String(r.scan_status),
+    scanAttempts: Number(r.scan_attempts ?? 0),
+    lastScanAt: r.last_scan_at ? toIso(r.last_scan_at) : undefined,
     requestId: (r.request_id as string) ?? undefined,
     createdAt: toIso(r.created_at),
     expiresAt: r.expires_at ? toIso(r.expires_at) : undefined,
@@ -101,10 +106,10 @@ export async function dbInsertAttachment(rec: AttachmentRow): Promise<void> {
   await ensureSchema();
   await sql`
     insert into help_support_attachments
-      (id, name, size_bytes, content_type, sha256, storage_key, scan_status, request_id, created_at, expires_at)
+      (id, name, size_bytes, content_type, sha256, storage_key, scan_status, scan_attempts, last_scan_at, request_id, created_at, expires_at)
     values
       (${rec.id}, ${rec.name}, ${rec.sizeBytes}, ${rec.contentType}, ${rec.sha256}, ${rec.storageKey},
-       ${rec.scanStatus}, ${rec.requestId ?? null}, ${rec.createdAt}, ${rec.expiresAt ?? null})
+       ${rec.scanStatus}, ${rec.scanAttempts}, ${rec.lastScanAt ?? null}, ${rec.requestId ?? null}, ${rec.createdAt}, ${rec.expiresAt ?? null})
     on conflict (id) do nothing`;
 }
 
@@ -134,16 +139,43 @@ export async function dbDeleteUnassociatedAttachment(id: string): Promise<Attach
   return rows[0] ? rowToAttachment(rows[0] as unknown as Record<string, unknown>) : undefined;
 }
 
-/** Expired, unassociated rows (orphan sweep candidates). */
-export async function dbListExpiredUnassociatedAttachments(nowIso: string, limit = 50): Promise<AttachmentRow[]> {
+/** Every expired row: unassociated orphans past the 24h TTL AND claimed rows
+ * past their 90-day retention expiry (both sweep candidates, WS8). */
+export async function dbListExpiredAttachments(nowIso: string, limit = 50): Promise<AttachmentRow[]> {
   const sql = getDb();
   if (!sql) return [];
   await ensureSchema();
   const rows = await sql`
     select * from help_support_attachments
-    where request_id is null and expires_at is not null and expires_at < ${nowIso}
+    where expires_at is not null and expires_at < ${nowIso}
     limit ${limit}`;
   return (rows as unknown as Record<string, unknown>[]).map(rowToAttachment);
+}
+
+/** Quarantined rows awaiting a scanner verdict (legacy 'unscanned' included). */
+export async function dbListPendingScanAttachments(limit = 10): Promise<AttachmentRow[]> {
+  const sql = getDb();
+  if (!sql) return [];
+  await ensureSchema();
+  const rows = await sql`
+    select * from help_support_attachments
+    where scan_status in ('pending_scan', 'unscanned')
+    order by last_scan_at asc nulls first
+    limit ${limit}`;
+  return (rows as unknown as Record<string, unknown>[]).map(rowToAttachment);
+}
+
+export async function dbUpdateAttachmentScanState(
+  id: string,
+  next: { scanStatus: string; scanAttempts: number; lastScanAt: string },
+): Promise<void> {
+  const sql = getDb();
+  if (!sql) return;
+  await ensureSchema();
+  await sql`
+    update help_support_attachments
+    set scan_status = ${next.scanStatus}, scan_attempts = ${next.scanAttempts}, last_scan_at = ${next.lastScanAt}
+    where id = ${id}`;
 }
 
 export async function dbDeleteAttachmentRow(id: string): Promise<void> {
@@ -158,12 +190,15 @@ export async function dbDeleteAttachmentRow(id: string): Promise<void> {
  * Every id must exist, be unassociated, be unexpired, and carry an
  * acceptable scan status — otherwise the whole transaction rolls back and
  * the caller reports the failure instead of pretending the attachments went
- * through. Returns the claimed rows.
+ * through. Claimed rows swap the orphan TTL for the retention expiry
+ * (`retentionIso`, 90 days — the published support-data retention window).
+ * Returns the claimed rows.
  */
 export async function dbInsertSupportRequestWithAttachments(
   rec: SupportRequestRecord,
   attachmentIds: string[],
   nowIso: string,
+  retentionIso: string,
 ): Promise<AttachmentRow[]> {
   const sql = getDb();
   if (!sql) return [];
@@ -180,7 +215,7 @@ export async function dbInsertSupportRequestWithAttachments(
     if (attachmentIds.length === 0) return [];
     const rows = await tx`
       update help_support_attachments
-      set request_id = ${rec.requestId}, expires_at = null
+      set request_id = ${rec.requestId}, expires_at = ${retentionIso}
       where id = any(${attachmentIds}::uuid[])
         and request_id is null
         and (expires_at is null or expires_at >= ${nowIso})
@@ -260,6 +295,15 @@ export async function dbReadSearchFailures(): Promise<{ query: string }[]> {
   await ensureSchema();
   const rows = await sql`select query from help_search_failures`;
   return (rows as unknown as Array<Record<string, unknown>>).map((r) => ({ query: String(r.query) }));
+}
+
+/** Recent support requests for the admin view (newest first). */
+export async function dbListSupportRequests(limit = 100): Promise<SupportRequestRecord[]> {
+  const sql = getDb();
+  if (!sql) return [];
+  await ensureSchema();
+  const rows = await sql`select * from help_support_requests order by created_at desc limit ${limit}`;
+  return (rows as unknown as Record<string, unknown>[]).map(rowToSupport);
 }
 
 export async function dbCountSupportRequests(): Promise<number> {

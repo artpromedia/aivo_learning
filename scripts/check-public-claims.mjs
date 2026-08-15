@@ -217,7 +217,8 @@ const SOC2_APPROVED = (() => {
 })();
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const normalize = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/‑/g, "-");
+// Also unescape JSON-encoded quotes so approved renderings match raw locale-file lines.
+const normalize = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/‑/g, "-").replace(/\\"/g, '"');
 
 const PROHIBITED = [];
 for (const r of records) {
@@ -300,10 +301,17 @@ for (const file of files) {
     }
 
     const approved = APPROVED_TEXTS.some((t) => t && norm.includes(normalize(t)));
+    // Only a full-sentence approved rendering (>= 40 chars) exempts a line
+    // from prohibited-term scanning; short vocabulary matches ("Virtual
+    // Brain", "TLS") must never grant a blanket pass.
+    const approvedSentence = APPROVED_TEXTS.some((t) => t && t.length >= 40 && norm.includes(normalize(t)));
     const denial = DENIAL_RE.test(norm);
 
-    // Prohibited wordings from the registry.
-    if (!denial) {
+    // Prohibited wordings from the registry. A line carrying an exact
+    // registry-approved rendering is exempt: approved renderings may
+    // deliberately name a retired term (e.g. the rename notice explaining
+    // that "Brain Clone" became "Virtual Brain").
+    if (!denial && !approvedSentence) {
       for (const { claimId, text, re } of PROHIBITED) {
         if (re.test(norm)) {
           add(fileRel, lineNo, "P0", `prohibited wording for claim ${claimId}: "${text}"`, line.trim());

@@ -101,6 +101,7 @@ import { Assessment } from "@mobile/screens/Assessment";
 import { BrainCloneWatch } from "@mobile/screens/BrainCloneWatch";
 import { BrainInsights } from "@mobile/screens/BrainInsights";
 import { ParentBrain } from "@mobile/screens/ParentBrain";
+import { ParentBrainProfile } from "@mobile/screens/ParentBrainProfile";
 
 // First-party crash pipeline: wrap RN's global JS error handler at module
 // load, BEFORE any component renders — errors outside render (event handlers,
@@ -313,6 +314,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // Main Brain role surfaces (design handoff MB-11): parent gets the task
     // center + insights; teacher/therapist get the professional insights view.
     (role === "parent" || role === "caregiver") && screen === "brain" ? <ParentBrain tablet={tablet} /> :
+    // Virtual Brain Control Center (design AIVO-TR-004): PARENT-ONLY — the web
+    // route exists only under /parent, and corrections are the parent lens'
+    // governed review-request write.
+    role === "parent" && screen === "brain-profile" ? <ParentBrainProfile tablet={tablet} /> :
     (role === "teacher" || role === "therapist") && screen === "adaptive" ? <BrainInsights tablet={tablet} /> :
     screen === "care-team" ? <CareTeam tablet={tablet} /> :
     // Baseline Readiness Center (ADR 0014, board 1d): PARENT-ONLY — the

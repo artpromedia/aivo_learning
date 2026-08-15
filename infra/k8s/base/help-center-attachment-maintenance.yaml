@@ -1,0 +1,65 @@
+# =============================================================================
+# Help Center — attachment maintenance CronJob (WS8)
+# =============================================================================
+# Hourly POST to the help-center's protected maintenance endpoint
+# (apps/help-center/src/app/api/support/attachments/maintenance/route.ts):
+#   * sweeps expired attachment rows + their stored objects (24h orphan TTL
+#     and the 90-day retention on claimed attachments);
+#   * retries quarantined pending_scan rows against clamd (clean → served,
+#     infected → object destroyed + row marked, attempt cap → scan_failed).
+# The same work also runs opportunistically on upload/submit traffic — this
+# CronJob is the liveness floor for quiet periods, not the only trigger.
+#
+# Auth: the purpose-limited HELP_ATTACH_READ_TOKEN (help-center-secrets key
+# attach-read-token — the same secret the Deployment must mount). The broad
+# INTERNAL_SERVICE_TOKEN deliberately does not grant on this surface.
+#
+# Apply: kubectl apply -f infra/k8s/base/help-center-attachment-maintenance.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: help-center-attachment-maintenance
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: help-center-attachment-maintenance
+    app.kubernetes.io/part-of: aivo-web
+spec:
+  schedule: "17 * * * *" # hourly, off the top-of-hour thundering herd
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: maintenance
+              image: curlimages/curl:8.11.1
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  curl --fail-with-body --silent --show-error --max-time 240 \
+                    -X POST \
+                    -H "Authorization: Bearer ${HELP_ATTACH_READ_TOKEN}" \
+                    "http://web-help-center.aivo-prod.svc.cluster.local:3100/api/support/attachments/maintenance"
+                  echo
+              env:
+                - name: HELP_ATTACH_READ_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: help-center-secrets
+                      key: attach-read-token
+              resources:
+                requests: { cpu: "10m", memory: "32Mi" }
+                limits: { cpu: "100m", memory: "64Mi" }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }

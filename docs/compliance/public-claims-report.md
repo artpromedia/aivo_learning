@@ -54,15 +54,5 @@ Register version 2026-08-15.1; 6 vendors (5 active); 30-day change notice; per-v
 
 ## Latest gate run
 
-check-public-claims: 164 findings (P0:122 P1:42 P2:0 P3:0).
-
-- apps/web/messages/pt.json: 41
-- apps/web/messages/ja.json: 38
-- apps/web/messages/zh.json: 18
-- apps/web/messages/hi.json: 17
-- apps/web/messages/ko.json: 17
-- apps/web/messages/ar.json: 9
-- apps/web/messages/es.json: 9
-- apps/web/messages/fr.json: 9
-- apps/web/messages/de.json: 6
+check-public-claims: 0 findings (P0:0 P1:0 P2:0 P3:0).
 

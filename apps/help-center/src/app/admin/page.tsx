@@ -51,7 +51,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           <Stat icon={FileText} label="Published articles" value={catalog.filter((a) => a.status === "published").length} href="/admin/articles" />
           <Stat icon={MessageSquare} label="Feedback entries" value={feedback.length} href="/admin/reports" />
           <Stat icon={SearchX} label="No-result searches" value={noResult.length} href="/admin/reports" />
-          <Stat icon={FileCheck2} label="Support requests" value={supportCount} />
+          <Stat icon={FileCheck2} label="Support requests" value={supportCount} href="/admin/requests" />
         </div>
       </section>
 

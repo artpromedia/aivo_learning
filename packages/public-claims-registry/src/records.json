@@ -31,7 +31,8 @@
       ],
       "owner": "trust-and-compliance",
       "approvers": [
-        "design-handoff-2026-08-15"
+        "design-handoff-2026-08-15",
+        "locale-remediation-2026-08-15"
       ],
       "evidenceRefs": [
         "design-handoff-2026-08-15:trust-center",
@@ -45,7 +46,16 @@
       "expiresAt": "2027-01-15T00:00:00Z",
       "nextReviewAt": "2026-11-15",
       "locales": [
-        "en"
+        "en",
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "hi",
+        "ja",
+        "ko",
+        "pt",
+        "zh"
       ],
       "localizedText": {
         "en": [
@@ -55,6 +65,46 @@
           "SOC 2 Type II examination is in progress",
           "SOC 2 Type II | In progress",
           "A SOC 2 Type II examination is in progress"
+        ],
+        "ar": [
+          "SOC 2 قيد الإنجاز",
+          "فحص SOC 2 Type II قيد الإنجاز"
+        ],
+        "de": [
+          "SOC 2 in Arbeit",
+          "SOC 2 Type II-Prüfung läuft derzeit"
+        ],
+        "es": [
+          "SOC 2 en curso",
+          "examen SOC 2 Tipo II está en curso"
+        ],
+        "fr": [
+          "SOC 2 en cours",
+          "examen SOC 2 Type II est en cours"
+        ],
+        "hi": [
+          "SOC 2 प्रगति पर",
+          "प्रगति पर एक SOC 2 कार्यक्रम",
+          "SOC 2 Type II परीक्षण प्रगति पर है"
+        ],
+        "ja": [
+          "SOC 2（進行中）",
+          "進行中の SOC 2",
+          "SOC 2 Type II の審査が進行中です"
+        ],
+        "ko": [
+          "SOC 2 진행 중",
+          "진행 중인 SOC 2 프로그램",
+          "SOC 2 Type II 심사가 진행 중입니다"
+        ],
+        "pt": [
+          "SOC 2 em andamento",
+          "exame SOC 2 Tipo II está em andamento"
+        ],
+        "zh": [
+          "SOC 2（进行中）",
+          "SOC 2 项目正在进行中",
+          "SOC 2 Type II 审查正在进行中"
         ]
       },
       "disclosure": "Report expected Q4 2026; this claim expires and must be re-reviewed if the report has not been evaluated by then.",
@@ -1262,7 +1312,9 @@
         "en": [
           "Virtual Brain",
           "governed learner profile",
-          "Governed Learner Profile"
+          "Governed Learner Profile",
+          "Brain Clone was an earlier name you may still see in older materials",
+          "Is the Virtual Brain the same as a \"Brain Clone\"?"
         ]
       },
       "disclosure": null,
