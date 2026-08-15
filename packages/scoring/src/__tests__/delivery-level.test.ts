@@ -7,6 +7,7 @@ import {
   deliveryLevelFromTheta,
   deliveryLevelsFromThetas,
   gradeBandIndex,
+  umbrellaSubjectKeys,
   normalizeExtendedGradeBand,
   normalizeGradeBand,
 } from "../delivery-level.js";
@@ -111,11 +112,43 @@ describe("canonicalSubjectKey (Wave C, G1)", () => {
     expect(canonicalSubjectKey("social-studies")).toBe("social-studies");
   });
 
+  it("maps the umbrella tutor domains to their historical placement keys", () => {
+    // Sage was "English Language Arts" (→ reading); Compass was
+    // "Life Skills & Executive Function" (→ life-skills). The renamed
+    // umbrella labels must keep the same keys so persisted delivery_levels
+    // and mastery rows still resolve.
+    expect(canonicalSubjectKey("Reading & Writing")).toBe("reading");
+    expect(canonicalSubjectKey("Executive Function & Life Skills")).toBe("life-skills");
+  });
+
   it("slugifies unknown subjects deterministically and rejects empties", () => {
     expect(canonicalSubjectKey("Marine Biology 101")).toBe("marine-biology-101");
     expect(canonicalSubjectKey("  ")).toBeNull();
     expect(canonicalSubjectKey(null)).toBeNull();
     expect(canonicalSubjectKey(undefined)).toBeNull();
+  });
+});
+
+describe("umbrellaSubjectKeys", () => {
+  it("expands umbrella tutor domains to both constituent curricula", () => {
+    expect(umbrellaSubjectKeys("Reading & Writing")).toEqual(["reading", "writing"]);
+    expect(umbrellaSubjectKeys("Reading and Writing")).toEqual(["reading", "writing"]);
+    expect(umbrellaSubjectKeys("Executive Function & Life Skills")).toEqual([
+      "executive-function",
+      "life-skills",
+    ]);
+    expect(umbrellaSubjectKeys("Life Skills & Executive Function")).toEqual([
+      "life-skills",
+      "executive-function",
+    ]);
+  });
+
+  it("resolves every non-umbrella label to its single canonical key", () => {
+    expect(umbrellaSubjectKeys("Mathematics")).toEqual(["math"]);
+    expect(umbrellaSubjectKeys("English Language Arts")).toEqual(["reading"]);
+    expect(umbrellaSubjectKeys("writing")).toEqual(["writing"]);
+    expect(umbrellaSubjectKeys("  ")).toEqual([]);
+    expect(umbrellaSubjectKeys(null)).toEqual([]);
   });
 });
 

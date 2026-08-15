@@ -251,7 +251,8 @@ test("free_activated names both tutors + weekly cap, idempotent on redelivery", 
     assert.equal(db.emails.length, 1);
     const email = db.emails[0]!;
     assert.equal(email.dedupe_key, `free_activated:t-1:${USER_ID}`);
-    assert.ok(email.html_body!.includes("Sage — English Language Arts"));
+    // The HTML body escapes the ampersand in "Reading & Writing".
+    assert.ok(email.html_body!.includes("Sage — Reading &amp; Writing"));
     assert.ok(email.html_body!.includes("Nova — Mathematics"));
     assert.match(email.html_body!, /60 minutes/);
     assert.match(email.html_body!, /Monday/);

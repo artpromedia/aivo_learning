@@ -17,7 +17,7 @@ import {
 } from "./schemas.js";
 
 const SKU_TO_TUTOR: Record<string, string> = { ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark" };
-const SUBJECT_NORM: Record<string, string> = { Mathematics: "math", "English Language Arts": "ela", Science: "science" };
+const SUBJECT_NORM: Record<string, string> = { Mathematics: "math", "English Language Arts": "ela", "Reading & Writing": "ela", Science: "science" };
 const ACTIVITY_KIND: Record<string, string> = { lesson: "lesson", mastery: "mastery", streak: "streak", iep: "iep", message: "message", tutor: "tutor" };
 
 /**

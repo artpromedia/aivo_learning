@@ -280,6 +280,9 @@ _PACING_SUBJECT_ALIASES = {
     "english language arts": "reading",
     "language arts": "reading",
     "writing": "reading",
+    # Sage's umbrella tutor domain — learning-svc sessions send this label.
+    "reading & writing": "reading",
+    "reading and writing": "reading",
     "science": "science",
     "social studies": "social_studies",
     "social_studies": "social_studies",

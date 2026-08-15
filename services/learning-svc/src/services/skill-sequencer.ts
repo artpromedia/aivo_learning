@@ -28,6 +28,7 @@ import {
   canonicalSubjectKey,
   gradeBandIndex,
   normalizeGradeBand,
+  umbrellaSubjectKeys,
   type GradeBand,
 } from "@aivo/scoring";
 
@@ -45,11 +46,19 @@ export interface NextSkillChoice {
   graphFramework: string;
 }
 
-/** All seed graphs whose subject canonicalises to the given subject's key. */
+/**
+ * All seed graphs whose subject canonicalises to a key the given subject
+ * spans. Umbrella tutor domains (Sage's "Reading & Writing", Compass's
+ * "Executive Function & Life Skills") span both constituent curricula, so
+ * sequencing walks the union of their graphs.
+ */
 export function graphsForSubject(subject: string): SkillGraph[] {
-  const key = canonicalSubjectKey(subject);
-  if (!key) return [];
-  return SEED_GRAPHS.filter((g) => canonicalSubjectKey(g.subject) === key);
+  const keys = umbrellaSubjectKeys(subject);
+  if (keys.length === 0) return [];
+  return SEED_GRAPHS.filter((g) => {
+    const key = canonicalSubjectKey(g.subject);
+    return key !== null && keys.includes(key);
+  });
 }
 
 /** Band index for a skill's gradeBand; PRE_K floors to K (index 0). */

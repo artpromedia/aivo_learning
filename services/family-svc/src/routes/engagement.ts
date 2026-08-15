@@ -16,7 +16,8 @@ const SKU_TO_TUTOR: Record<string, string> = {
   ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark",
 };
 const SUBJECT_NORMALIZE: Record<string, string> = {
-  Mathematics: "math", "English Language Arts": "ela", Science: "science", History: "history",
+  Mathematics: "math", "English Language Arts": "ela", "Reading & Writing": "ela",
+  Science: "science", History: "history",
 };
 function lessonRunStatus(s: string | null): "ready" | "in_progress" | "completed" {
   if (s === "COMPLETED") return "completed";

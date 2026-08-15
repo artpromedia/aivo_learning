@@ -2204,8 +2204,14 @@ function getDefaultTopics(subject: string): string[] {
       "Mindfulness",
     ],
   };
+  // Renamed brand tutor domains — current sessions store the renamed
+  // domain; the authored topic lists above are the same curriculum.
+  const renamedDomainTopics: Record<string, string> = {
+    "Reading & Writing": "English Language Arts",
+    "Social Studies": "History & Social Studies",
+  };
   return (
-    topicMap[subject] || [
+    topicMap[renamedDomainTopics[subject] ?? subject] || [
       "Introduction",
       "Foundations",
       "Core Concepts",
