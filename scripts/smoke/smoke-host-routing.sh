@@ -125,13 +125,21 @@ for host in "${LIVE_HOSTS[@]}"; do
     rm -f "${body_file}" "${hdr_file}"; continue
   fi
 
-  # Marker identity (if the app exposes one) — must be unique per host.
+  # Marker identity (if the app exposes one) — must be unique per host, EXCEPT
+  # when the contract intentionally routes two hosts to the same component
+  # (aivolearning.com and app.aivolearning.com are both web-learner: the apex
+  # carries the public marketing surface of the same app).
   marker="$(jq -r '.marker // empty' "${body_file}" 2>/dev/null || true)"
   if [ -n "${marker}" ]; then
     for h in "${!MARKERS[@]}"; do
       if [ "${MARKERS[$h]}" = "${marker}" ]; then
-        FAILURES+=("${host} and ${h} serve the SAME marker '${marker}' (host routing collision)")
-        echo "FAIL ${host} shares marker with ${h}" >&2
+        other_comp="$(jq -r --arg h "${h}" '.hostRouting[$h]' "${COMPONENTS_JSON}")"
+        if [ "${other_comp}" = "${comp}" ]; then
+          echo "  ${host} intentionally shares component ${comp} with ${h}"
+        else
+          FAILURES+=("${host} and ${h} serve the SAME marker '${marker}' (host routing collision)")
+          echo "FAIL ${host} shares marker with ${h}" >&2
+        fi
       fi
     done
     MARKERS["${host}"]="${marker}"
@@ -151,6 +159,43 @@ for host in "${LIVE_HOSTS[@]}"; do
   PASSED+=("${host}")
   rm -f "${body_file}" "${hdr_file}"
 done
+
+# --- canonical-host redirects: www (and friends) must 301/308 to the target --
+# Path and query must be preserved so indexed deep links consolidate onto the
+# canonical host instead of 404ing.
+if jq -e '.hostRedirects' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
+  mapfile -t REDIRECT_HOSTS < <(jq -r '.hostRedirects | keys[] | select(. != "_comment")' "${COMPONENTS_JSON}")
+  for host in "${REDIRECT_HOSTS[@]}"; do
+    target="$(jq -r --arg h "${host}" '.hostRedirects[$h]' "${COMPONENTS_JSON}")"
+    mapfile -t resolve_args < <(curl_for "${host}")
+    for probe in "/" "/pricing?x=1"; do
+      hdr_file="$(mktemp)"
+      code="$(curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" \
+        -D "${hdr_file}" -o /dev/null -w '%{http_code}' "https://${host}${probe}" || echo 000)"
+      location="$(grep -i '^location:' "${hdr_file}" | tail -1 | sed 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r')"
+      rm -f "${hdr_file}"
+      case "${code}" in
+        301|308)
+          want_prefix="${target}"
+          probe_path="${probe%%\?*}"
+          if [ "${probe_path}" != "/" ] && [[ "${location}" != "${want_prefix}${probe_path}"* ]]; then
+            FAILURES+=("redirect host ${host}${probe}: Location '${location}' does not preserve the path onto ${want_prefix}")
+            echo "FAIL redirect ${host}${probe} -> ${location} (path not preserved)" >&2
+          elif [[ "${location}" != "${want_prefix}"* ]]; then
+            FAILURES+=("redirect host ${host}${probe}: Location '${location}' does not point at ${want_prefix}")
+            echo "FAIL redirect ${host}${probe} -> ${location}" >&2
+          else
+            echo "PASS redirect ${host}${probe} -> ${location} [${code}]"
+          fi
+          ;;
+        *)
+          FAILURES+=("redirect host ${host}${probe}: expected permanent redirect (301/308) to ${target}, got ${code}")
+          echo "FAIL redirect ${host}${probe} [${code}]" >&2
+          ;;
+      esac
+    done
+  done
+fi
 
 # --- routing gaps: these hosts must NOT be live with a backing app -----------
 if jq -e '.hostRoutingGaps' "${COMPONENTS_JSON}" >/dev/null 2>&1; then

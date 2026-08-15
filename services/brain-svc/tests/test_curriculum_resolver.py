@@ -304,6 +304,25 @@ def test_plan_matched_across_subject_naming_difference():
     assert ctx["activeUnit"] == "Fractions"
 
 
+def test_plan_matched_for_umbrella_tutor_domain():
+    # learning-svc sessions for Sage ask for "Reading & Writing" (the
+    # umbrella tutor domain); the pacing plan is stored as "reading". The
+    # resolver must still find it (school_sync), not degrade.
+    db = FakeDB(
+        learner=_learner(school_id="sch-9"),
+        plan={"id": "p2", "plan_start": "2025-08-25", "framework": "CCSS",
+              "grade_level": "4", "calendar_id": "c1", "opt_in_summer_bridge": False,
+              "subject": "reading"},
+        current_week={"id": "w5", "kind": "instruction", "week_index": 5, "term_number": 1,
+                      "unit_title": "Poetry", "topics": [], "standards": ["RF.4.1"],
+                      "objectives": []},
+    )
+    ctx = _run(resolve_curriculum_context(db, "L1", "Reading & Writing", on_date="2025-10-01",
+                                          fetch_units=_no_units, validate_codes=_accept_all))
+    assert ctx["deliveryMode"] == DM_SCHOOL_SYNC
+    assert ctx["activeUnit"] == "Poetry"
+
+
 def test_district_curriculum_applies_when_no_school_override():
     # District tier truth condition: an ACTIVE PUBLISHED district assignment
     # row — district_id presence alone no longer claims district curriculum.

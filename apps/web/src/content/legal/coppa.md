@@ -1,6 +1,6 @@
 # AIVO COPPA Compliance Notice (Children's Privacy)
 
-**Version:** 2.0 · **Last updated:** [Date]
+**Version:** 2.1 · **Last updated:** August 15, 2026
 
 Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**") operates an AI‑powered adaptive learning platform used by children, including children under 13. This Notice explains, in detail, how we comply with the **Children's Online Privacy Protection Act of 1998 and the FTC's COPPA Rule, 16 CFR Part 312, including the amendments adopted in 2025**, and how parents and schools exercise their rights.
 
@@ -49,7 +49,7 @@ We collect only what is reasonably necessary to operate the Services for the chi
 | Parent contact email (family accounts) or school identifier (school accounts) | Provide direct notice / obtain consent; link to the responsible adult/school |
 | Authentication credentials (hashed) | Secure sign‑in |
 | Learning activity — assessments, lessons attempted, answers, hints, AI‑tutor interactions | Deliver and adapt the learning experience |
-| Brain‑Clone session data | Personalize difficulty, pacing, modality, and sensory presentation for the child |
+| Virtual Brain session data | Personalize difficulty, pacing, modality, and sensory presentation for the child |
 | Limited device/log data (app version, device identifier, error logs) | Operate and secure the Services (internal operations) |
 
 We do **not** require a child to disclose more than is reasonably necessary to participate, and we do **not** ask children to provide contact information beyond what is necessary, or to disclose more than is needed to use a feature.
@@ -61,7 +61,7 @@ We do **not** require a child to disclose more than is reasonably necessary to p
 
 We use children's personal information only to:
 
-1. provide and personalize the learning experience (including building/updating the child's Brain‑Clone and operating the AI tutors);
+1. provide and personalize the learning experience (including building and updating the child's Virtual Brain and operating the AI tutors);
 2. make the child's progress available to the authorized parent and, for school accounts, to authorized School Personnel and invited collaborators;
 3. maintain the security and integrity of the Services and detect/prevent abuse; and
 4. comply with our legal obligations.
@@ -162,7 +162,7 @@ We retain children's personal information only as long as **reasonably necessary
 <a id="13"></a>
 ## 13. Security Program for Children's Data
 
-We maintain a **written information‑security program** and protect children's personal information with administrative, technical, and physical safeguards appropriate to its sensitivity, including encryption in transit and at rest for sensitive data, access controls and least‑privilege access, multi‑factor authentication for administrative access, monitoring, vendor due diligence, and incident response. For more detail, see the **[Security page](/security)**.
+We maintain a **written information‑security program** and protect children's personal information with administrative, technical, and physical safeguards appropriate to its sensitivity, including encryption in transit and encrypted storage for uploaded documents, access controls and least‑privilege access, multi‑factor authentication for administrative access, monitoring, vendor due diligence, and incident response. For more detail, see the **[Security page](/security)**.
 
 ---
 
@@ -239,11 +239,11 @@ Records are retained only as long as needed to evidence compliance and are prote
 | Sign‑in | Username/first name; hashed credentials | Persistent advertising identifiers |
 | Adaptive lessons | Responses, hints, progress | Precise geolocation |
 | AI tutor | Prompt/response content for the session | Data used for third‑party model training |
-| Brain‑Clone | Learning‑interaction signals for that learner | Cross‑service behavioral profiles |
+| Virtual Brain | Learning‑interaction signals for that learner | Cross‑service behavioral profiles |
 | Assistive input (eye‑gaze/switch/AAC) | Operational input to run the interface | Biometric identifier/template (unless separately noticed + consented) |
 | App diagnostics | App version, device identifier, error logs (internal operations) | Marketing/behavioral tracking |
 
 <a id="annex-d"></a>
 ## Annex D — FTC Safe‑Harbor and Oversight
 
-COPPA permits FTC‑approved **safe‑harbor programs** that certify operators' children's‑privacy practices. AIVO **[participates / does not currently participate — confirm]** in an approved safe‑harbor program. Regardless of safe‑harbor status, AIVO is directly responsible for COPPA compliance and welcomes questions at **compliance@aivolearning.com**.
+COPPA permits FTC‑approved **safe‑harbor programs** that certify operators' children's‑privacy practices. AIVO does not currently participate in an approved safe‑harbor program, and we will not claim safe‑harbor certification unless and until one completes. Regardless of safe‑harbor status, AIVO is directly responsible for COPPA compliance and welcomes questions at **compliance@aivolearning.com**.

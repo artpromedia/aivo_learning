@@ -310,9 +310,23 @@ function extractCalls(body) {
   while ((m = callBareRe.exec(body)) !== null) {
     calls.push({ method: "GET", urlRaw: m[1], urlNormalized: normalizePath(m[1]) });
   }
+  // assessmentRaw<T>(`/api/...`, { method: "POST" }) — the assessment-svc BFF
+  // dispatcher (real fetch; multipart + native error codes). Attribute its
+  // call-site paths to the assessment service so they are route-checked
+  // against services/assessment-svc exactly like viaService("assessment", …).
+  const assessmentRawRe = /\bassessmentRaw\s*<[^>]*(?:<[^>]*>[^>]*)*>?\s*\(\s*[`"']([^`"']+)[`"']\s*(?:,\s*\{([^}]*)\})?/g;
+  while ((m = assessmentRawRe.exec(body)) !== null) {
+    const opts = m[2] || "";
+    const mm = /method\s*:\s*["'`]([A-Z]+)["'`]/.exec(opts);
+    calls.push({ method: (mm ? mm[1] : "GET").toUpperCase(), svc: "assessment", urlRaw: m[1], urlNormalized: normalizePath(m[1]) });
+  }
+
   // raw fetch(apiUrl(`...`) ...) — capture url + method (default GET if no method:)
   const fetchApiUrlRe = /\bfetch\s*\(\s*apiUrl\s*\(\s*[`"']([^`"']+)[`"']\s*\)\s*(?:,\s*\{([^}]*)\})?/g;
   while ((m = fetchApiUrlRe.exec(body)) !== null) {
+    // Skip a dispatcher's own internal template (`/api/bff/<svc>${path}`):
+    // the concrete per-call paths are captured at its call sites above.
+    if (/^\/api\/bff\/[a-z-]+\$\{/.test(m[1])) continue;
     const opts = m[2] || "";
     const mm = /method\s*:\s*["'`]([A-Z]+)["'`]/.exec(opts);
     calls.push({ method: (mm ? mm[1] : "GET").toUpperCase(), urlRaw: m[1], urlNormalized: normalizePath(m[1]) });

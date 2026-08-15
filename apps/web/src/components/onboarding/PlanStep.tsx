@@ -303,13 +303,18 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         <Check className="mt-0.5 size-4 shrink-0 text-emerald-500" strokeWidth={2.6} aria-hidden />
                         {tp("trialIncludes", { plan: selectedPlan.name })}
                       </li>
+                      {/* Trial payment terms derive from the catalog (v2026-08-15.1:
+                          no card required). The card-required copy renders only if the
+                          catalog flag ever flips back. */}
                       <li className="flex items-start gap-2 font-bold text-ink">
                         <CreditCard className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                        {tp("trialCard")}
+                        {selectedPlan.requiresPaymentMethodForTrial ? tp("trialCard") : tp("trialNoCard")}
                       </li>
                       <li className="flex items-start gap-2">
                         <BadgeDollarSign className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                        {tp("trialBilling", { date: billingStartLabel })}
+                        {selectedPlan.requiresPaymentMethodForTrial
+                          ? tp("trialBilling", { date: billingStartLabel })
+                          : tp("trialBillingNoCard", { date: billingStartLabel })}
                       </li>
                       <li className="flex items-start gap-2">
                         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />
@@ -325,10 +330,12 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         className="mt-0.5 size-4 shrink-0 accent-[#7C3AED]"
                       />
                       <span className="text-[13px] leading-relaxed text-muted-strong">
-                        {tp("consentLabel", {
-                          price: formatMonthlyPrice(selectedPlan.amountCents),
-                          date: billingStartLabel,
-                        })}
+                        {selectedPlan.requiresPaymentMethodForTrial
+                          ? tp("consentLabel", {
+                              price: formatMonthlyPrice(selectedPlan.amountCents),
+                              date: billingStartLabel,
+                            })
+                          : tp("consentLabelNoCard", { date: billingStartLabel })}
                       </span>
                     </label>
 

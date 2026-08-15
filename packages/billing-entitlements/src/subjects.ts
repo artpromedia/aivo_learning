@@ -158,14 +158,14 @@ export const SUBJECT_CATALOG: Record<SubjectId, SubjectMeta> = {
   },
   "physical-education": {
     id: "physical-education",
-    name: "PE & Health",
+    name: "Physical Education",
     domain: "Physical Education and Health",
     tutorKey: "vigor",
     tier: "selectable",
   },
   engineering: {
     id: "engineering",
-    name: "STEM & Engineering",
+    name: "Engineering",
     domain: "STEM and Engineering",
     tutorKey: "forge",
     tier: "selectable",

@@ -80,13 +80,13 @@
     },
     "empty": {
       "addLearner": "Ajouter un apprenant",
-      "noLearnersBody": "Ajoutez votre premier apprenant et AIVO créera son Brain Clone personnalisé.",
+      "noLearnersBody": "Ajoutez votre premier apprenant et AIVO construira son Cerveau Virtuel personnalisé.",
       "noLearnersTitle": "Aucun apprenant pour le moment",
       "noMessagesBody": "Lorsque votre équipe d'accompagnement vous contactera, vous le verrez ici.",
       "noMessagesTitle": "Aucun message pour le moment"
     },
     "footer": {
-      "compliance": "COPPA · FERPA · SOC 2",
+      "compliance": "Statut de confidentialité et d’assurance, en langage clair, dans le Centre de confiance",
       "rights": "© {year} AIVO Learning. Des aventures personnalisées pour chaque enfant."
     },
     "mastery": {
@@ -236,7 +236,7 @@
       "subtitle": "Rejoignez AIVO Learning et lancez dès aujourd’hui le parcours d’apprentissage de votre famille.",
       "title": "Créez votre compte",
       "planStarting": "Démarrage : {plan}",
-      "planPaidSummary": "Essai gratuit de 30 jours — carte requise, vous ne serez pas débité avant la fin de l’essai. Ensuite, {price}/apprenant/mois.",
+      "planPaidSummary": "Essai gratuit de 14 jours — sans carte requise. Ensuite, {price}/apprenant/mois.",
       "planFreeSummary": "Gratuit pour toujours — sans carte, jamais. 2 tuteurs (Sage et Nova) et 60 minutes d’apprentissage par semaine.",
       "planChangeNote": "Vous pourrez confirmer ou modifier ce choix pendant la configuration."
     },
@@ -385,7 +385,7 @@
       "howWeProtect": "Comment nous les protégeons →",
       "cta": "Ajouter l’apprenant et continuer",
       "doneTitle": "{name} a été ajouté·e ! 🎉",
-      "doneBody": "Ensuite, choisissez le forfait qui convient à votre famille : commencez avec Free ou démarrez un essai gratuit de 30 jours. Puis une évaluation courte et sereine construit un plan de départ sur mesure.",
+      "doneBody": "Ensuite, choisissez le forfait qui convient à votre famille : commencez avec Free ou démarrez un essai gratuit de 14 jours. Puis une évaluation courte et sereine construit un plan de départ sur mesure.",
       "later": "Je le ferai plus tard",
       "createError": "Impossible d’ajouter l’apprenant — veuillez réessayer.",
       "creating": "Ajout en cours…",
@@ -818,13 +818,13 @@
     "plan": {
       "eyebrow": "Choisissez votre forfait",
       "title": "Choisissez le forfait qui convient",
-      "subtitle": "Commencez avec Free, ou démarrez un essai gratuit de 30 jours d’un forfait payant. Rien ne démarre tant que vous n’avez pas confirmé votre choix.",
+      "subtitle": "Commencez avec Free, ou démarrez un essai gratuit de 14 jours d’un forfait payant. Rien ne démarre tant que vous n’avez pas confirmé votre choix.",
       "fallbackNotice": "Impossible de charger les tarifs en direct — affichage du catalogue de forfaits intégré.",
       "fromSignup": "Choisi à l’inscription",
       "mostPopular": "Le plus populaire",
       "perLearnerMonth": "/apprenant/mois",
       "freeForever": "Gratuit pour toujours",
-      "trialBadge": "Essai gratuit de 30 jours",
+      "trialBadge": "Essai gratuit de 14 jours",
       "cardRequiredNote": "Carte requise — aucun débit aujourd’hui",
       "noCardNote": "Sans carte — jamais",
       "learnerLimitOne": "1 profil d’apprenant",
@@ -833,8 +833,8 @@
       "learnerPerLearnerPaid": "Chaque enfant ajouté dispose de son propre abonnement à ce tarif",
       "weeklyMinutes": "{minutes} minutes d’apprentissage par semaine (mutualisées)",
       "unlimitedTime": "Temps d’apprentissage illimité",
-      "freeTutors": "2 tuteurs : Sage (langue et littérature anglaises) et Nova (maths)",
-      "proSubjects": "Langue et littérature anglaises et maths en illimité, plus 2 matières de votre choix",
+      "freeTutors": "2 tuteurs : Sage (lecture et écriture) et Nova (maths)",
+      "proSubjects": "Lecture, écriture et maths en illimité, plus 2 matières de votre choix",
       "premiumSubjects": "Les 16 matières avec les 14 tuteurs IA",
       "enterpriseBody": "Pour les écoles et les districts — places sponsorisées facturées par contrat.",
       "enterpriseCta": "Contacter les ventes",
@@ -845,7 +845,7 @@
       "freeDoneTitle": "Vous êtes prêt avec AIVO Free",
       "freeDoneBody": "Voici ce qui est inclus dès aujourd’hui — vous pourrez passer à un forfait supérieur à tout moment depuis Paramètres → Facturation.",
       "freeDoneCta": "Continuer vers l’évaluation",
-      "trialTitle": "Démarrez votre essai gratuit de 30 jours de {plan}",
+      "trialTitle": "Démarrez votre essai gratuit de 14 jours de {plan}",
       "trialLength": "Votre essai gratuit dure {days} jours.",
       "trialIncludes": "Tout ce qui figure sur la carte {plan} est inclus dès le premier jour.",
       "trialCard": "Carte requise maintenant — vous ne serez PAS débité aujourd’hui.",
@@ -859,7 +859,10 @@
       "unavailableBody": "Nous n’avons pas pu démarrer l’étape de paiement : aucune carte n’a été collectée et rien n’a été débité. Vous pouvez réessayer, ou continuer avec Free pour l’instant et passer à un forfait supérieur plus tard depuis Paramètres → Facturation.",
       "continueFreeInstead": "Continuer avec Free pour l’instant",
       "retry": "Réessayer",
-      "canceledNotice": "Le paiement a été annulé — votre carte n’a pas été débitée. Choisissez un forfait quand vous serez prêt."
+      "canceledNotice": "Le paiement a été annulé — votre carte n’a pas été débitée. Choisissez un forfait quand vous serez prêt.",
+      "trialNoCard": "Aucune carte requise maintenant : vous choisissez de continuer à la fin de votre essai.",
+      "trialBillingNoCard": "Rien n'est facturé sauf si vous ajoutez un moyen de paiement après la fin de votre essai le {date}.",
+      "consentLabelNoCard": "Je comprends que mon essai gratuit commence maintenant et que rien n'est facturé sauf si j'ajoute un moyen de paiement pour continuer après le {date}."
     },
     "school": {
       "title": "À quelle école va {name} ?",
@@ -2116,7 +2119,7 @@
             "yours": {
               "name": "À vous",
               "desc": "Étiquettes de provenance et promesse finale",
-              "caption": "Un jumeau numérique de la façon dont {name} apprend le mieux. À vous de le voir, à vous de le corriger."
+              "caption": "Un profil gouverné de la façon dont {name} apprend le mieux. À vous de le voir, à vous de le corriger."
             }
           }
         }
@@ -2511,7 +2514,7 @@
       "subjectWriting": "Écriture",
       "subjectScience": "Sciences",
       "subjectSocial": "Apprentissage socio-émotionnel",
-      "subjectSpeech": "Orthophonie",
+      "subjectSpeech": "Expression orale",
       "subjectExecutiveFunction": "Fonctions exécutives",
       "subjectLifeSkills": "Compétences de vie",
       "subjectSocialStudies": "Sciences sociales",
@@ -2520,8 +2523,18 @@
       "subjectMusic": "Musique",
       "subjectArt": "Arts",
       "subjectEngineering": "Ingénierie",
-      "subjectPhysicalEducation": "EPS et santé",
-      "subjectWorldLanguages": "Langues du monde"
+      "subjectPhysicalEducation": "Éducation physique",
+      "subjectWorldLanguages": "Langues du monde",
+      "receiptTitle": "Dernier reçu d'adaptation",
+      "receiptConfidence_high_confidence": "Confiance élevée",
+      "receiptConfidence_early_signal": "Signal précoce",
+      "receiptConfidence_needs_more_evidence": "Besoin de plus de preuves",
+      "receiptFreshness_fresh": "Preuves : récentes",
+      "receiptFreshness_aging": "Preuves : anciennes, nouvelle vérification",
+      "receiptFreshness_insufficient": "Preuves : encore insuffisantes",
+      "receiptPins": "Basé sur la révision de profil {profile} · moteur {model} · objectif {target}",
+      "receiptPinUnknown": "non enregistré",
+      "receiptDispute": "Quelque chose ne va pas ? Vérifiez et corrigez le profil"
     },
     "reports": {
       "active": "Actif",
@@ -3178,8 +3191,6 @@
         "pdf": "PDF",
         "perMo": "/mois",
         "planChanged": "Forfait mis à jour — les changements sont actifs.",
-        "planDesc": "Jusqu’à 4 apprenants · toutes les matières · accès complet à l’équipe de soutien.",
-        "planName": "Forfait Famille",
         "reactivate": "Réactiver le forfait",
         "reactivatedToast": "Bon retour — votre forfait est à nouveau actif.",
         "reasons": [
@@ -4685,10 +4696,10 @@
       "ctaSecondary": "Voir la démo",
       "trust": "Pensé pour la visibilité des adultes, des expériences plus apaisées pour l’apprenant et des étapes claires.",
       "compliance": [
-        "CONFORME COPPA",
-        "CONFORME FERPA",
-        "ALIGNÉ SOC 2",
-        "WCAG 2.2 AA"
+        "Pratiques COPPA",
+        "Pratiques FERPA",
+        "SOC 2 en cours",
+        "Objectif WCAG 2.2 AA"
       ],
       "complianceNote": "Conçu pour la confidentialité, l’accessibilité et un usage responsable des données des élèves.",
       "chat": {
@@ -4720,6 +4731,8 @@
       "legal": "Mentions légales",
       "rights": "© 2026 AIVO Learning. Tous droits réservés.",
       "builtWith": "Conçu avec soin pour chaque esprit. ❤️",
+      "assurance": "Statut de confidentialité et d’assurance, en langage clair :",
+      "assuranceLink": "Centre de confiance",
       "links": {
         "features": "Fonctionnalités",
         "focus": "AIVO Focus",
@@ -4752,7 +4765,7 @@
     "finalCta": {
       "title": "Prêt·e pour une façon plus douce d’apprendre ?",
       "body": "Offrez à votre enfant la joie d’un environnement d’apprentissage apaisé, conçu pour son esprit unique et précieux.",
-      "cta": "Démarrez votre essai gratuit de 30 jours",
+      "cta": "Démarrez votre essai gratuit de 14 jours",
       "subtext": "Commencez gratuitement — sans carte bancaire"
     },
     "appDownload": {
@@ -4772,7 +4785,7 @@
         {
           "emoji": "🌀",
           "title": "Rythme adaptatif",
-          "body": "L’IA perçoit l’énergie et la frustration de l’enfant, ralentissant ou changeant de tactique avant la crise."
+          "body": "Les leçons accélèrent, ralentissent ou changent d’approche selon des signaux observables : les résultats d’exercices, les schémas de réponse et les pauses que l’apprenant choisit. AIVO ne devine jamais les émotions."
         },
         {
           "emoji": "🛡️",
@@ -4818,24 +4831,6 @@
         }
       ]
     },
-    "testimonials": {
-      "title": "Des histoires de joie",
-      "sub": "Écoutez les familles et les éducateurs qui ont trouvé un chemin plus serein.",
-      "items": [
-        {
-          "initial": "S",
-          "name": "Sarah J.",
-          "role": "Mère d’un élève de CE2",
-          "quote": "Pour la première fois, mon fils autiste demande à faire ses maths. La mascotte Nuage lui propose de petits exercices de respiration quand il est frustré. Nos soirées ont complètement changé."
-        },
-        {
-          "initial": "M",
-          "name": "M. Davis",
-          "role": "Enseignant spécialisé",
-          "quote": "La façon dont AIVO décompose des lectures complexes tout en supprimant le bruit visuel est remarquable. C’est l’outil edtech le plus neuro-affirmatif que j’aie vu en 15 ans d’enseignement."
-        }
-      ]
-    },
     "newsletter": {
       "badge": "Le coin du calme",
       "title": "Des idées douces pour les grands petits esprits",
@@ -4861,7 +4856,7 @@
       "meta": {
         "title": "Comment fonctionne AIVO — Apprentissage par IA adaptatif pour le K-12 neurodivergent",
         "description": "Découvrez comment AIVO transforme une courte évaluation en un Cerveau Virtuel privé, adapte 14 tuteurs IA en temps réel et garde les familles, les enseignants et les districts alignés grâce à un suivi des progrès prêt pour l’IEP — en toute confidentialité et sécurité.",
-        "keywords": "plateforme d’apprentissage adaptatif, éducation neurodivergente, tuteur IA, Cerveau Virtuel, suivi des objectifs IEP, logiciel d’éducation spécialisée, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
+        "keywords": "plateforme d’apprentissage adaptatif, éducation neurodivergente, tuteur IA, Cerveau Virtuel, suivi des objectifs IEP, logiciel d’éducation spécialisée, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "Comment ça marche",
       "hero": {
@@ -4874,10 +4869,10 @@
         "ctaSecondaryHref": "/contact",
         "trust": "Sans carte bancaire pour commencer · Annulation à tout moment · Confidentialité des enfants dès la conception",
         "chips": [
-          "Aligné COPPA",
-          "Aligné FERPA",
-          "WCAG 2.2 AA",
-          "SOC 2 (en cours)",
+          "Pratiques COPPA",
+          "Pratiques FERPA",
+          "Objectif WCAG 2.2 AA",
+          "SOC 2 en cours",
           "Aucun entraînement de modèles tiers"
         ],
         "flow": [
@@ -5022,7 +5017,7 @@
           },
           {
             "title": "Sécurité",
-            "body": "Chiffrement en transit et au repos, MFA et accès basé sur les rôles, ainsi qu’un programme SOC 2 en cours."
+            "body": "Chiffrement en transit, stockage chiffré des documents, MFA et accès basé sur les rôles, ainsi qu’un programme SOC 2 en cours."
           },
           {
             "title": "SSO et gestion des effectifs",
@@ -5030,7 +5025,7 @@
           },
           {
             "title": "Accessibilité",
-            "body": "Un objectif WCAG 2.2 AA sur toute la plateforme, avec une documentation VPAT disponible sur demande."
+            "body": "Un objectif WCAG 2.2 AA sur toute la plateforme ; les combinaisons de technologies d’assistance testées sont publiées, et un ACR ne sera publié qu’après un audit externe planifié."
           },
           {
             "title": "Contrôles d’administration",
@@ -5147,7 +5142,7 @@
     "pricing": {
       "meta": {
         "title": "Tarifs AIVO — Forfaits Free, Pro, Premium et Enterprise",
-        "description": "Des tarifs AIVO simples : commencez gratuitement avec 2 tuteurs et 60 min/semaine — sans carte, jamais. AIVO Pro à 39,99 $/apprenant/mois et Premium à 59,99 $/apprenant/mois, avec un essai gratuit de 30 jours (carte requise, aucun débit avant la fin de l’essai). Forfaits Enterprise sur mesure pour les écoles et les districts.",
+        "description": "Des tarifs AIVO simples : commencez gratuitement avec 2 tuteurs et 60 min/semaine — sans carte, jamais. AIVO Pro à 39,99 $/apprenant/mois et Premium à 59,99 $/apprenant/mois, chacun avec un essai gratuit de 14 jours sans carte requise. Forfaits Enterprise sur mesure pour les écoles et les districts.",
         "keywords": "tarifs AIVO, tarifs logiciel d’éducation spécialisée, coût application d’apprentissage, forfait gratuit, AIVO Pro, AIVO Premium, tarifs écoles et districts"
       },
       "breadcrumb": "Tarifs",
@@ -5156,17 +5151,17 @@
       "hero": {
         "eyebrow": "Tarifs",
         "title": "Des forfaits simples pour les familles et les écoles",
-        "sub": "Commencez avec Free — sans carte, jamais. Les forfaits payants incluent un essai gratuit de 30 jours : une carte est requise, mais vous ne serez pas débité avant la fin de l’essai. Changez ou annulez à tout moment."
+        "sub": "Commencez avec Free — sans carte, jamais. Les forfaits payants incluent un essai gratuit de 14 jours, sans carte requise. Changez ou annulez à tout moment."
       },
       "answer": {
         "eyebrow": "En bref",
         "q": "Combien coûte AIVO ?",
-        "a": "AIVO Free est à 0 $ pour toujours : 2 tuteurs — Sage (Lettres) et Nova (Maths) — et 60 minutes d'apprentissage mutualisées par semaine, sans jamais de carte bancaire. AIVO Pro coûte 39,99 $ par apprenant et par mois avec ELA + Maths en illimité plus 2 matières supplémentaires au choix. AIVO Premium coûte 59,99 $ par apprenant et par mois avec les 16 matières et les 14 tuteurs IA. Chaque formule est par apprenant : chaque apprenant a son propre abonnement, et vous pouvez ajouter autant d'apprenants que vous le souhaitez. Pro et Premium commencent par un essai gratuit de 30 jours — une carte est demandée dès le départ mais n'est débitée qu'à la fin de l'essai, et la formule devient payante à la fin de l'essai sauf annulation préalable. Les écoles et les districts bénéficient d'une tarification Enterprise sur mesure.",
+        "a": "AIVO Free est à 0 $ pour toujours : 2 tuteurs — Sage (lecture et écriture) et Nova (maths) — et 60 minutes d’apprentissage mutualisées par semaine, sans jamais de carte bancaire. AIVO Pro coûte 39,99 $ par apprenant et par mois avec Lecture et Écriture + Maths en illimité plus 2 matières supplémentaires au choix. AIVO Premium coûte 59,99 $ par apprenant et par mois avec les 16 matières et les 14 tuteurs IA. Chaque formule est par apprenant : chaque apprenant a son propre abonnement, et vous pouvez ajouter autant d’apprenants que vous le souhaitez. Pro et Premium commencent par un essai gratuit de 14 jours, sans carte requise ; à la fin de l’essai, vous choisissez d’ajouter ou non un moyen de paiement pour continuer. Les écoles et les districts bénéficient d’une tarification Enterprise sur mesure.",
         "facts": [
           "Free : 2 tuteurs (Sage et Nova), 60 min/semaine — sans carte, jamais",
-          "Pro : 39,99 $/apprenant/mois — anglais et maths en illimité, plus 2 matières au choix",
+          "Pro : 39,99 $/apprenant/mois — lecture, écriture et maths en illimité, plus 2 matières au choix",
           "Premium : 59,99 $/apprenant/mois — les 16 matières, les 14 tuteurs IA",
-          "Essai gratuit de 30 jours sur les forfaits payants — carte requise, aucun débit avant la fin de l’essai",
+          "Essai gratuit de 14 jours sur les forfaits payants — sans carte requise",
           "Enterprise : tarification sur mesure pour les écoles et les districts"
         ]
       },
@@ -5180,7 +5175,7 @@
           "per": "",
           "features": [
             "1 profil d’apprenant",
-            "2 tuteurs : Sage (langue et littérature anglaises) et Nova (maths)",
+            "2 tuteurs : Sage (lecture et écriture) et Nova (maths)",
             "60 minutes d’apprentissage par semaine (mutualisées)",
             "Tableau de bord de progression",
             "Sans carte bancaire — jamais"
@@ -5195,13 +5190,13 @@
           "price": "$39.99",
           "per": "/apprenant/mois",
           "features": [
-            "Jusqu’à 3 apprenants",
-            "Langue et littérature anglaises et maths en illimité",
+            "Apprenants illimités — chacun facturé par apprenant",
+            "Lecture, écriture et maths en illimité",
             "2 matières supplémentaires de votre choix",
-            "Essai gratuit de 30 jours — carte requise, aucun débit avant la fin de l’essai",
+            "Essai gratuit de 14 jours — sans carte requise",
             "Annulation à tout moment"
           ],
-          "cta": "Essayer 30 jours gratuitement",
+          "cta": "Démarrer l’essai gratuit de 14 jours",
           "featured": true
         },
         {
@@ -5211,13 +5206,13 @@
           "price": "$59.99",
           "per": "/apprenant/mois",
           "features": [
-            "Jusqu’à 5 apprenants",
+            "Apprenants illimités — chacun facturé par apprenant",
             "Les 16 matières — les 14 tuteurs IA",
             "Orthophonie et apprentissage socio-émotionnel inclus",
-            "Essai gratuit de 30 jours — carte requise, aucun débit avant la fin de l’essai",
+            "Essai gratuit de 14 jours — sans carte requise",
             "Annulation à tout moment"
           ],
-          "cta": "Essayer 30 jours gratuitement",
+          "cta": "Démarrer l’essai gratuit de 14 jours",
           "featured": false
         },
         {
@@ -5275,12 +5270,12 @@
         "sub": "Les détails pratiques, sans détour.",
         "items": [
           {
-            "q": "Comment fonctionne l’essai gratuit de 30 jours ?",
-            "a": "AIVO Pro et AIVO Premium incluent un essai gratuit de 30 jours. Une carte est requise pour démarrer l’essai, mais elle n’est pas débitée pendant les 30 jours. À la fin de l’essai, le forfait se convertit automatiquement en abonnement payant sauf si vous annulez avant. Le forfait Free ne nécessite jamais de carte."
+            "q": "Comment fonctionne l’essai gratuit de 14 jours ?",
+            "a": "AIVO Pro et AIVO Premium incluent un essai gratuit de 14 jours, sans carte requise. À la fin de l’essai, vous choisissez d’ajouter ou non un moyen de paiement pour continuer ; rien ne se convertit automatiquement en abonnement payant. Le forfait Free ne nécessite jamais de carte."
           },
           {
             "q": "Ai-je besoin d’une carte bancaire ?",
-            "a": "Pas pour Free — AIVO Free ne nécessite aucune carte, jamais. Les essais des forfaits payants requièrent une carte dès le départ, mais vous ne serez pas débité avant la fin de l’essai, et vous pouvez annuler à tout moment avant, depuis Paramètres → Facturation."
+            "a": "Non — jamais pour Free, et les essais des forfaits payants ne nécessitent pas de carte non plus. À la fin de l’essai, vous choisissez d’ajouter ou non un moyen de paiement pour continuer, et vous pouvez annuler à tout moment depuis Paramètres → Facturation."
           },
           {
             "q": "Puis-je changer ou annuler mon forfait ?",
@@ -5300,10 +5295,10 @@
           }
         ]
       },
-      "disclaimer": "Essai gratuit de 30 jours sur les forfaits payants — carte requise, vous ne serez pas débité avant la fin de l’essai. Le forfait Free ne nécessite aucune carte.",
+      "disclaimer": "Essai gratuit de 14 jours sur les forfaits payants — sans carte requise. Le forfait Free ne nécessite aucune carte non plus.",
       "finalCta": {
         "title": "Trouvez le forfait qui convient à votre apprenant",
-        "body": "Commencez avec Free en quelques minutes — sans carte — ou essayez Pro ou Premium gratuitement pendant 30 jours. Écoles et districts : parlez à notre équipe.",
+        "body": "Commencez avec Free en quelques minutes — sans carte — ou essayez Pro ou Premium gratuitement pendant 14 jours. Écoles et districts : parlez à notre équipe.",
         "primary": "Commencer gratuitement",
         "primaryHref": "/signup?plan=free",
         "secondary": "Parler à notre équipe",
@@ -5330,7 +5325,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Que sont les tuteurs IA d’AIVO ?",
-        "a": "Les tuteurs IA d’AIVO sont 14 spécialistes par matière — couvrant les maths, la lecture, les sciences, l’histoire, le codage, l’orthophonie, l’apprentissage socio-émotionnel, et plus encore — plus un Cloud Coach. Chaque tuteur enseigne au Cerveau Virtuel d’un apprenant, en adaptant le rythme, les exemples, la modalité et la présentation sensorielle en temps réel. Les tuteurs partagent un seul profil d’apprenant privé, afin que le soutien reste cohérent d’une matière à l’autre et que les progrès se relient à des objectifs de type IEP.",
+        "a": "Les tuteurs IA d’AIVO sont 14 spécialistes par matière couvrant 16 matières — les mathématiques, la lecture, l’écriture, les sciences, les études sociales, le codage, l’orthophonie, l’apprentissage socio-émotionnel, la géographie, la musique, l’éducation physique, les langues étrangères, l’ingénierie, les fonctions exécutives, les compétences de vie et l’art — plus un Cloud Coach. Chaque tuteur enseigne au Cerveau Virtuel d’un apprenant, en adaptant le rythme, les exemples, la modalité et la présentation sensorielle en temps réel. Les tuteurs partagent un seul profil d’apprenant privé, afin que le soutien reste cohérent d’une matière à l’autre et que les progrès se relient à des objectifs de type IEP.",
         "facts": [
           "14 tuteurs par matière, plus un Cloud Coach",
           "Adaptent le rythme, les exemples et la charge sensorielle en direct",
@@ -5371,7 +5366,7 @@
         "items": [
           {
             "q": "Combien de tuteurs IA AIVO compte-t-il ?",
-            "a": "AIVO compte 14 tuteurs par matière — couvrant les mathématiques, l’anglais et la lecture, les sciences, l’histoire, le codage, l’orthophonie, l’apprentissage socio-émotionnel, la géographie, la musique, l’EPS et la santé, les langues étrangères, les STIM, les compétences de vie et les arts créatifs — plus un Cloud Coach qui guide l’expérience globale."
+            "a": "AIVO compte 14 tuteurs par matière couvrant 16 matières — les mathématiques, la lecture, l’écriture, les sciences, les études sociales, le codage, l’orthophonie, l’apprentissage socio-émotionnel, la géographie, la musique, l’éducation physique, les langues étrangères, l’ingénierie, les fonctions exécutives, les compétences de vie et l’art — plus un Cloud Coach qui guide l’expérience globale."
           },
           {
             "q": "Mon enfant peut-il travailler avec plus d’un tuteur ?",
@@ -5423,7 +5418,7 @@
     "families": {
       "meta": {
         "title": "AIVO pour les familles — Un accompagnement de l’apprentissage adaptatif pour les enfants neurodivergents",
-        "description": "Découvrez comment AIVO aide votre enfant à apprendre grâce à un Cerveau Virtuel privé, 14 tuteurs IA patients, un espace calme et des progrès alignés sur l’IEP que vous pouvez suivre. Démarrez un essai gratuit de 30 jours.",
+        "description": "Découvrez comment AIVO aide votre enfant à apprendre grâce à un Cerveau Virtuel privé, 14 tuteurs IA patients, un espace calme et des progrès alignés sur l’IEP que vous pouvez suivre. Démarrez un essai gratuit de 14 jours.",
         "keywords": "application d’apprentissage pour enfants neurodivergents, aide aux devoirs, éducation spécialisée à la maison, suivi de l’IEP pour les parents, apprentissage autisme TDAH, K-12"
       },
       "breadcrumb": "Pour les familles",
@@ -5435,7 +5430,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Voir comment ça marche",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Commencez gratuitement — sans carte · Essai de 30 jours sur les forfaits payants · Conçu pour la confidentialité des enfants",
+        "trust": "Commencez gratuitement — sans carte · Essai de 14 jours sur les forfaits payants · Conçu pour la confidentialité des enfants",
         "highlights": [
           {
             "value": "14",
@@ -5549,7 +5544,7 @@
           },
           {
             "q": "Combien cela coûte-t-il ?",
-            "a": "Les familles peuvent commencer gratuitement avec 2 tuteurs et 60 minutes par semaine — sans carte bancaire. AIVO Pro est à 39,99 $/apprenant/mois et Premium à 59,99 $/apprenant/mois, chacun avec un essai gratuit de 30 jours (carte requise, aucun débit avant la fin de l’essai) — voir la page des tarifs."
+            "a": "Les familles peuvent commencer gratuitement avec 2 tuteurs et 60 minutes par semaine — sans carte bancaire. AIVO Pro est à 39,99 $/apprenant/mois et Premium à 59,99 $/apprenant/mois, chacun avec un essai gratuit de 14 jours sans carte requise — voir la page des tarifs pour les détails."
           },
           {
             "q": "En quoi est-ce différent d’une application d’apprentissage classique ?",
@@ -5559,7 +5554,7 @@
       },
       "cta": {
         "title": "Commencez gratuitement pour votre famille",
-        "body": "Une façon plus douce d’apprendre pour votre enfant — commencez gratuitement sans carte, ou essayez un forfait payant gratuitement pendant 30 jours.",
+        "body": "Une façon plus douce d’apprendre pour votre enfant — commencez gratuitement sans carte, ou essayez un forfait payant gratuitement pendant 14 jours.",
         "primary": "Essai gratuit",
         "primaryHref": "/signup",
         "secondary": "Voir les tarifs",
@@ -5651,7 +5646,7 @@
           },
           {
             "title": "Sécurité",
-            "body": "Chiffrement en transit et au repos, MFA et accès basé sur les rôles, programme SOC 2 en cours."
+            "body": "Chiffrement en transit, stockage chiffré des documents, MFA et accès basé sur les rôles, SOC 2 en cours."
           },
           {
             "title": "SSO et gestion des effectifs",
@@ -5659,7 +5654,7 @@
           },
           {
             "title": "Accessibilité",
-            "body": "Un objectif WCAG 2.2 AA sur toute la plateforme, avec une documentation VPAT disponible sur demande."
+            "body": "Un objectif WCAG 2.2 AA sur toute la plateforme, avec les combinaisons de technologies d’assistance testées publiées sur la page Accessibilité."
           },
           {
             "title": "Gouvernance des données",
@@ -5703,7 +5698,7 @@
           },
           {
             "q": "AIVO est-il accessible ?",
-            "a": "AIVO vise le WCAG 2.2 AA sur toute la plateforme et peut fournir une documentation VPAT sur demande."
+            "a": "AIVO vise le WCAG 2.2 AA sur toute la plateforme ; les combinaisons de technologies d’assistance testées sont publiées, et un ACR ne sera publié qu’après un audit externe planifié."
           },
           {
             "q": "Comment AIVO est-il déployé à l’échelle d’un district ?",
@@ -5810,7 +5805,7 @@
           },
           {
             "title": "Sécurité",
-            "body": "Chiffrement en transit et au repos, MFA et accès basé sur les rôles, programme SOC 2 en cours."
+            "body": "Chiffrement en transit, stockage chiffré des documents, MFA et accès basé sur les rôles, SOC 2 en cours."
           },
           {
             "title": "SSO et gestion des effectifs",
@@ -5818,7 +5813,7 @@
           },
           {
             "title": "Accessibilité",
-            "body": "Un objectif WCAG 2.2 AA sur toute la plateforme, avec une documentation VPAT disponible sur demande."
+            "body": "Un objectif WCAG 2.2 AA sur toute la plateforme, avec les combinaisons de technologies d’assistance testées publiées sur la page Accessibilité."
           },
           {
             "title": "Gouvernance des données",
@@ -5870,7 +5865,7 @@
           },
           {
             "q": "AIVO est-il accessible ?",
-            "a": "AIVO vise le WCAG 2.2 AA sur toute la plateforme et peut fournir une documentation VPAT sur demande."
+            "a": "AIVO vise le WCAG 2.2 AA sur toute la plateforme ; les combinaisons de technologies d’assistance testées sont publiées, et un ACR ne sera publié qu’après un audit externe planifié."
           }
         ]
       },
@@ -6021,7 +6016,7 @@
           },
           {
             "q": "Combien cela coûte-t-il ?",
-            "a": "Les familles peuvent commencer par un essai gratuit de 30 jours. Les tarifs pour les écoles et les districts sont adaptés à la taille et aux besoins — consultez les tarifs ou parlez-en à notre équipe."
+            "a": "Les familles peuvent commencer par un essai gratuit de 14 jours, sans carte requise. Les tarifs pour les écoles et les districts sont adaptés à la taille et aux besoins — consultez les tarifs ou parlez-en à notre équipe."
           }
         ]
       },
@@ -6303,7 +6298,7 @@
         "items": [
           {
             "q": "Quelles matières AIVO couvre-t-il ?",
-            "a": "AIVO compte 14 tuteurs par matière couvrant les maths, la lecture, les sciences, l’histoire, le codage, l’orthophonie, l’apprentissage socio-émotionnel, la géographie, la musique, l’EPS et la santé, les langues étrangères, les STEM, les compétences de vie et les arts créatifs."
+            "a": "AIVO compte 14 tuteurs par matière couvrant 16 matières : les mathématiques, la lecture, l’écriture, les sciences, les études sociales, le codage, l’orthophonie, l’apprentissage socio-émotionnel, la géographie, la musique, l’éducation physique, les langues étrangères, l’ingénierie, les fonctions exécutives, les compétences de vie et l’art."
           },
           {
             "q": "À qui s’adresse AIVO ?",
@@ -6319,11 +6314,11 @@
           },
           {
             "q": "AIVO est-il accessible ?",
-            "a": "AIVO vise le WCAG 2.2 AA sur toute la plateforme, avec des modes adaptés aux sens et une documentation VPAT disponible sur demande."
+            "a": "AIVO vise le WCAG 2.2 AA sur toute la plateforme, avec des modes adaptés aux sens ; les combinaisons de technologies d’assistance testées sont publiées, et un ACR ne sera publié qu’après un audit externe planifié."
           },
           {
             "q": "Combien cela coûte-t-il ?",
-            "a": "Les familles peuvent commencer gratuitement sans carte, ou essayer un forfait payant gratuitement pendant 30 jours (carte requise, aucun débit avant la fin de l’essai). Les tarifs écoles et districts sont sur mesure — voir la page des tarifs."
+            "a": "Les familles peuvent commencer gratuitement sans carte, ou essayer un forfait payant gratuitement pendant 14 jours, sans carte requise. Les tarifs écoles et districts sont sur mesure — voir la page des tarifs."
           }
         ]
       },
@@ -6604,8 +6599,8 @@
         "sub": "Ce que les familles et les éducateurs demandent le plus.",
         "items": [
           {
-            "q": "Le Cerveau Virtuel est-il la même chose qu’un « Brain‑Clone » ?",
-            "a": "Oui. Vous pouvez le voir désigné comme un Brain‑Clone dans nos documents juridiques — c’est le même concept : le modèle adaptatif personnalisé et propre à chaque apprenant d’AIVO. Notre produit et notre marketing l’appellent le Cerveau Virtuel."
+            "q": "Le Cerveau Virtuel est-il la même chose qu'un « Brain Clone » ?",
+            "a": "Oui. Brain Clone était un ancien nom que vous pouvez encore voir dans d'anciens documents. Le nom du produit est Cerveau Virtuel : le profil gouverné par apprenant d'AIVO, que votre famille consulte, corrige, exporte et peut supprimer."
           },
           {
             "q": "Quelles données le Cerveau Virtuel utilise-t-il ?",
@@ -7154,7 +7149,7 @@
       }
     },
     "legal": {
-      "footer": "AIVO est conçu pour des pratiques relatives aux données des élèves COPPA-AWARE, FERPA-AWARE et alignées SOC 2. Des questions ? privacy@aivolearning.com.",
+      "footer": "AIVO est conçu pour des pratiques relatives aux données des élèves fondées sur le consentement et contrôlées par les districts. Un examen SOC 2 Type II est en cours. Des questions ? privacy@aivolearning.com.",
       "updated": "Dernière mise à jour : janvier 2026 · Ce résumé est fourni à des fins de conception et ne constitue pas un avis juridique.",
       "privacy": {
         "title": "Politique de confidentialité",
@@ -7286,7 +7281,7 @@
         "sections": [
           {
             "heading": "Certifications",
-            "body": "AIVO s’aligne sur les contrôles SOC 2 Type II et se conforme à la COPPA et à la FERPA. Les rapports sont mis à la disposition des districts sous NDA via le Centre de confiance."
+            "body": "Un examen SOC 2 Type II est en cours (rapport attendu au 4e trimestre 2026). Nos pratiques COPPA et FERPA, le registre des sous-traitants et notre DPA sont publiés dans le Centre de confiance."
           },
           {
             "heading": "Sous-traitants",
@@ -7322,9 +7317,9 @@
         }
       },
       "sage": {
-        "subject": "Anglais et lecture",
+        "subject": "Lecture et Écriture",
         "tagline": "Une compréhension qui grandit sans submerger.",
-        "summary": "Sage est le tuteur de lecture et de français d’AIVO. Il allège l’encombrement visuel, lit à voix haute et fait progresser la compréhension et l’écriture à un rythme confortable.",
+        "summary": "Sage est le tuteur de lecture et d’écriture d’AIVO. Il allège l’encombrement visuel, lit à voix haute et fait progresser la compréhension et l’écriture à un rythme confortable.",
         "adapts": [
           "Réduit l’encombrement visuel et propose une lecture à voix haute",
           "Ajuste la complexité du texte au niveau de l’apprenant",
@@ -7362,9 +7357,9 @@
         }
       },
       "chrono": {
-        "subject": "Histoire",
+        "subject": "Sciences Sociales",
         "tagline": "Le passé qui prend vie à travers le récit.",
-        "summary": "Chrono est le tuteur d’histoire d’AIVO. Il fait revivre les événements à travers des récits, des frises chronologiques et des liens de cause à effet qui ancrent les dates dans le sens.",
+        "summary": "Chrono est le tuteur de sciences sociales d’AIVO. Il fait revivre les événements à travers des récits, des frises chronologiques et des liens de cause à effet qui ancrent les dates dans le sens.",
         "adapts": [
           "Présente les événements comme des récits aux causes et effets clairs",
           "Utilise des frises chronologiques pour situer quand les choses se sont passées",
@@ -7482,9 +7477,9 @@
         }
       },
       "vigor": {
-        "subject": "EPS et santé",
+        "subject": "Éducation Physique",
         "tagline": "Le mouvement et les bonnes habitudes, encouragés en douceur.",
-        "summary": "Vigor est le tuteur d’EPS et de santé d’AIVO. Il encourage le mouvement et les routines saines avec des repères doux et accessibles.",
+        "summary": "Vigor est le tuteur d’éducation physique d’AIVO. Il encourage le mouvement et les routines saines avec des repères doux et accessibles.",
         "adapts": [
           "Propose des pauses mouvement à la mesure de l’énergie de l’apprenant",
           "Garde les activités sans pression et inclusives",
@@ -7502,7 +7497,7 @@
         }
       },
       "lingua": {
-        "subject": "Langues étrangères",
+        "subject": "Langues du Monde",
         "tagline": "De nouveaux mots, avec chaleur et répétition.",
         "summary": "Lingua est le tuteur de langues étrangères d’AIVO. Il fait découvrir de nouvelles langues avec chaleur, répétition et appui visuel.",
         "adapts": [
@@ -7522,9 +7517,9 @@
         }
       },
       "forge": {
-        "subject": "STIM",
+        "subject": "Ingénierie",
         "tagline": "Concevoir, construire, bricoler.",
-        "summary": "Forge est le tuteur STIM et d’ingénierie d’AIVO. Il guide les apprenants à travers des défis de conception qui récompensent la créativité et la persévérance.",
+        "summary": "Forge est le tuteur d’ingénierie d’AIVO. Il guide les apprenants à travers des défis de conception qui récompensent la créativité et la persévérance.",
         "adapts": [
           "Présente l’apprentissage comme des défis « construire et tester »",
           "Normalise l’itération — chaque tentative apprend quelque chose",
@@ -7542,9 +7537,9 @@
         }
       },
       "compass": {
-        "subject": "Compétences de vie",
+        "subject": "Fonctions Exécutives et Compétences de Vie",
         "tagline": "L’autonomie et les routines du quotidien.",
-        "summary": "Compass est le tuteur de compétences de vie d’AIVO. Il développe l’autonomie et les routines des fonctions exécutives qui se prolongent au-delà de l’écran.",
+        "summary": "Compass est le tuteur des fonctions exécutives et des compétences de vie d’AIVO. Il développe l’autonomie et les routines des fonctions exécutives qui se prolongent au-delà de l’écran.",
         "adapts": [
           "Décompose les routines en étapes visuelles et cochables",
           "Développe progressivement la planification et la gestion du temps",
@@ -7562,9 +7557,9 @@
         }
       },
       "muse": {
-        "subject": "Arts créatifs",
+        "subject": "Arts",
         "tagline": "L’imagination, libérée.",
-        "summary": "Muse est le tuteur d’arts créatifs d’AIVO. Il éveille l’imagination par l’art et l’expression de soi, sans aucune mauvaise réponse.",
+        "summary": "Muse est le tuteur d’art d’AIVO. Il éveille l’imagination par l’art et l’expression de soi, sans aucune mauvaise réponse.",
         "adapts": [
           "Propose des consignes ouvertes, sans aucune pression d’être « bon »",
           "Encourage le style personnel et le choix",
@@ -7597,7 +7592,7 @@
         "desc": "Élimine le superflu visuel et lit à voix haute pour développer la compréhension.",
         "emoji": "📚",
         "name": "Sage",
-        "subject": "Anglais et lecture"
+        "subject": "Lecture et Écriture"
       },
       {
         "bg": "#FEF7E6",
@@ -7613,7 +7608,7 @@
         "desc": "Fait revivre le passé à travers des récits et des frises chronologiques.",
         "emoji": "🏛️",
         "name": "Chrono",
-        "subject": "Histoire"
+        "subject": "Sciences Sociales"
       },
       {
         "bg": "#E6FAFE",
@@ -7661,7 +7656,7 @@
         "desc": "Encourage le mouvement et les habitudes saines avec des repères en douceur.",
         "emoji": "🏃",
         "name": "Vigor",
-        "subject": "EPS et santé"
+        "subject": "Éducation Physique"
       },
       {
         "bg": "#E6F6FE",
@@ -7669,7 +7664,7 @@
         "desc": "Introduit de nouveaux mots avec chaleur et répétition.",
         "emoji": "🌐",
         "name": "Lingua",
-        "subject": "Langues"
+        "subject": "Langues du Monde"
       },
       {
         "bg": "#FEECEB",
@@ -7677,7 +7672,7 @@
         "desc": "Conçoit, construit et bricole à travers des défis d'ingénierie.",
         "emoji": "⚙️",
         "name": "Forge",
-        "subject": "STEM"
+        "subject": "Ingénierie"
       },
       {
         "bg": "#FEF1E7",
@@ -7685,7 +7680,7 @@
         "desc": "Développe l'autonomie et les routines liées aux fonctions exécutives.",
         "emoji": "🧭",
         "name": "Compass",
-        "subject": "Compétences de vie"
+        "subject": "Fonctions Exécutives et Compétences de Vie"
       },
       {
         "bg": "#F5ECFE",
@@ -7693,7 +7688,7 @@
         "desc": "Éveille l'imagination par l'art et l'expression personnelle.",
         "emoji": "🎨",
         "name": "Muse",
-        "subject": "Arts créatifs"
+        "subject": "Arts"
       }
     ],
     "aivoPad": {
@@ -13631,19 +13626,19 @@
         "asking": "Demande en cours…",
         "askGrownUp": "Demande à un adulte",
         "subjectNova": "Mathématiques",
-        "subjectSage": "Langue et Littérature",
+        "subjectSage": "Lecture et Écriture",
         "subjectSpark": "Sciences",
-        "subjectChrono": "Histoire et Sciences Sociales",
+        "subjectChrono": "Sciences Sociales",
         "subjectPixel": "Programmation et Pensée Informatique",
-        "subjectEcho": "Orthophonie",
+        "subjectEcho": "Expression Orale",
         "subjectHarmony": "Apprentissage Socio-émotionnel",
         "subjectAtlas": "Géographie et Cultures du Monde",
         "subjectCadence": "Musique et Rythme",
-        "subjectVigor": "Éducation Physique et Santé",
+        "subjectVigor": "Éducation Physique",
         "subjectLingua": "Langues du Monde",
-        "subjectForge": "STIM et Ingénierie",
-        "subjectCompass": "Compétences de Vie et Fonctions Exécutives",
-        "subjectMuse": "Arts Créatifs et Expression",
+        "subjectForge": "Ingénierie",
+        "subjectCompass": "Fonctions Exécutives et Compétences de Vie",
+        "subjectMuse": "Arts",
         "surfaceNova": "Ligne numérique",
         "surfaceSage": "Associe les mots",
         "surfaceSpark": "Cycle de vie",
@@ -13673,7 +13668,7 @@
         "subjectMath": "Maths",
         "subjectEla": "Lecture et Écriture",
         "subjectScience": "Sciences",
-        "subjectHistory": "Histoire",
+        "subjectHistory": "Sciences Sociales",
         "subjectCoding": "Programmation",
         "subjectSpeech": "Langage",
         "levelNew": "Émergent",
@@ -15134,7 +15129,7 @@
       "modSubtitle": "Change ce qui est enseigné ou évalué. Nécessite l'accord de l'équipe.",
       "stateNote": "Le temps prolongé (1,5×), le cadre en petit groupe et la synthèse vocale sont approuvés pour l'évaluation de l'État. La lecture à voix haute des textes de lecture n'est pas autorisée selon la politique de l'État.",
       "stateTitle": "Aménagements pour les tests de l'État",
-      "subtitle": "Change la façon dont {name} accède au contenu — pas ce qu'il apprend. Appliqué en direct à son Brain Clone.",
+      "subtitle": "Change la façon dont {name} accède au contenu — pas ce qu'il apprend.",
       "title": "Aménagements",
       "add": "Ajouter un aménagement",
       "addDetail": "Ajouté par l’enseignant",
@@ -15953,7 +15948,7 @@
       "exportTrace": "Exporter la trace (audit)",
       "flag": "Signaler cette décision",
       "heroBody": "Une trace transparente de la dernière adaptation — les signaux, la règle et l'action. Conçue pour les éducateurs sceptiques et la conformité en matière de transparence de l'IA.",
-      "heroTitle": "Pourquoi le Brain Clone a-t-il fait ce choix ?",
+      "heroTitle": "Pourquoi le Cerveau Virtuel a-t-il fait ce choix ?",
       "humanReviewable": "Vérifiable par un humain",
       "override": "Remplacer et enseigner"
     }
@@ -16181,7 +16176,7 @@
     "disclosureVal": "À l'apprenant + au parent",
     "dwellLabel": "Vitesse de survol / balayage",
     "dwellVal": "Réglable de 0,5 à 4 s",
-    "engineBody": "AIVO adapte son interface à cinq niveaux de fonctionnement — de l'accès complet AAC/par contacteur jusqu'à l'autonomie. Voici les commandes du moteur ; les valeurs par défaut de l'apprenant proviennent du Brain Clone.",
+    "engineBody": "AIVO adapte son interface à cinq niveaux de fonctionnement — de l'accès complet AAC/par contacteur jusqu'à l'autonomie. Voici les commandes du moteur ; les valeurs par défaut de l'apprenant proviennent du Cerveau Virtuel.",
     "engineTitle": "Le moteur de niveaux de fonctionnement",
     "escalationBody": "Tout propos lié à l'automutilation, à la maltraitance ou à une crise déclenche un transfert immédiat vers un humain et une alerte au tuteur + au conseiller.",
     "escalationCta": "Voir la politique d'escalade",
@@ -16240,7 +16235,7 @@
     "trainingData": "Données d'entraînement",
     "trainingDataVal": "Aucune donnée personnelle d'enfant",
     "transparencyTitle": "Transparence du modèle",
-    "trustCenterBody": "Rapport SOC 2 Type II, synthèse de test d'intrusion, liste des sous-traitants, DPA et garanties de résidence des données — disponibles pour les circonscriptions sous accord de confidentialité.",
+    "trustCenterBody": "Notre examen SOC 2 Type II est en cours (rapport attendu au 4e trimestre 2026). Les pratiques de sécurité actuelles, le registre des sous-traitants et notre DPA sont mis à la disposition des circonscriptions, sous NDA le cas échéant.",
     "trustCenterCta": "Ouvrir le Centre de confiance",
     "trustCenterTitle": "Centre de confiance",
     "verify": {
@@ -16249,7 +16244,7 @@
       "ok": "Chaîne d'audit vérifiée — aucune altération."
     },
     "vpatCta": "Télécharger le VPAT",
-    "wcagBody": "VPAT publié disponible pour les circonscriptions. Audité à chaque version ; animations, contraste et navigation au clavier vérifiés.",
+    "wcagBody": "Les combinaisons de technologies d'assistance testées sont publiées avec leurs dates et leurs limites connues. Un ACR ne sera publié qu'après un audit externe planifié — pas avant.",
     "wcagTitle": "Conformité WCAG 2.2 AA"
   },
   "tutors": {
@@ -16268,20 +16263,20 @@
     "spark": "Spark",
     "subjects": {
       "coding": "Programmation",
-      "creative": "Arts créatifs",
-      "ela": "ELA",
+      "creative": "Arts",
+      "ela": "Lecture et écriture",
       "geography": "Géographie",
-      "history": "Histoire",
-      "languages": "Langues",
-      "life_skills": "Compétences de vie",
-      "lifeSkills": "Compétences de vie",
+      "history": "Sciences sociales",
+      "languages": "Langues du monde",
+      "life_skills": "Fonctions exécutives et compétences de vie",
+      "lifeSkills": "Fonctions exécutives et compétences de vie",
       "math": "Mathématiques",
       "music": "Musique",
-      "pe": "EPS/Santé",
+      "pe": "Éducation physique",
       "science": "Sciences",
       "sel": "SEL",
       "speech": "Orthophonie",
-      "stem": "STEM"
+      "stem": "Ingénierie"
     },
     "vigor": "Vigor"
   },

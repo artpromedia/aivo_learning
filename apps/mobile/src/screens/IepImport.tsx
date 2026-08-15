@@ -19,13 +19,18 @@ const TYPE_KEY: Record<IepIngestionItem["kind"], string> = {
 const CONF_TONE: Record<IepIngestionItem["confidence"], "ok" | "warn" | undefined> = { high: "ok", medium: "warn", low: "warn" };
 
 /**
- * Native IEP import — the mobile port of the web IepIngestionFlow against the
- * SAME ingestion backend: paste the document text (works everywhere) or attach
- * a photo/scan via expo-image-picker (base64 → server-side extraction; scanned
- * documents need the server OCR provider and surface its honest 422 otherwise).
- * Every extracted item is reviewed by a human (accept / edit / reject); only
- * then does "Create draft IEP" promote the accepted set into a DRAFT profile —
- * nothing auto-finalizes and nothing goes active from this flow.
+ * Native IEP import (WS7) — the mobile port of the web IepIngestionFlow
+ * against the SAME canonical assessment-svc document pipeline: paste the
+ * document text (works everywhere) or attach a photo/scan via
+ * expo-image-picker. The asset uploads as a REAL multipart file part
+ * ({ uri, name, type } — never base64) through the BFF; server-side it is
+ * validated, malware-scanned (fail-closed in production), stored, and
+ * extracted — scanned images go through the hardened OCR provider contract,
+ * whose unavailability surfaces as an honest banner (the document is stored,
+ * nothing is faked). Every extracted item is reviewed by a human (accept /
+ * edit / reject); only then does "Create draft IEP" promote the accepted set
+ * into a DRAFT profile — nothing auto-finalizes and nothing goes active from
+ * this flow.
  */
 export function IepImport() {
   const t = useTranslations("iep.ingestion");
@@ -49,33 +54,37 @@ export function IepImport() {
     );
   }
 
-  const submit = async (fileName: string, body: { text?: string; fileBase64?: string; mimeType?: string }) => {
-    if (!body.text?.trim() && !body.fileBase64) { setBanner(t("errors.empty")); return; }
+  const submit = async (fileName: string, source: api.IepUploadSource) => {
+    if (!source.file && !source.text?.trim()) { setBanner(t("errors.empty")); return; }
     setBanner(null);
     setPhase("extracting");
-    const r = await api.createIepIngestion(
-      learnerId,
-      fileName,
-      body.text ?? "",
-      body.fileBase64 ? { fileBase64: body.fileBase64, mimeType: body.mimeType } : undefined,
-    );
-    if (r.status === "success" && r.data) { setIng(r.data); setPhase("review"); return; }
+    const r = await api.createIepIngestion(learnerId, fileName, source);
+    if (r.status === "success" && r.data) {
+      if (r.data.ingestion) { setIng(r.data.ingestion); setPhase("review"); return; }
+      // Stored + scanned, but not reviewable yet (OCR unavailable / no
+      // readable text) — show the server's honest state verbatim.
+      setBanner(r.data.extractionMessage ?? t("errors.extract"));
+      setPhase("upload");
+      return;
+    }
     if (r.error?.code === "FORBIDDEN" || r.error?.code === "UNAUTHENTICATED") { setDenied(true); setPhase("upload"); return; }
     setBanner(r.error?.message ?? t("errors.extract"));
     setPhase("upload");
   };
 
   // Photo/scan import (existing expo-image-picker dep — same pattern as the
-  // Homework intake). The base64 asset rides the widened createIepIngestion
-  // client into the same extraction pipeline the web upload uses.
+  // Homework intake). WS7: NO base64 — the picked asset's uri rides a real
+  // multipart file part ({ uri, name, type }) through the shared api client
+  // into the canonical assessment-svc pipeline.
   const pickPhoto = async () => {
     try {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) return;
-      const res = await ImagePicker.launchImageLibraryAsync({ base64: true, quality: 0.7 });
+      const res = await ImagePicker.launchImageLibraryAsync({ quality: 0.7 });
       const asset = res.canceled ? undefined : res.assets?.[0];
-      if (!asset?.base64) return;
-      await submit(asset.fileName ?? "IEP-scan.jpg", { fileBase64: asset.base64, mimeType: asset.mimeType ?? "image/jpeg" });
+      if (!asset?.uri) return;
+      const name = asset.fileName ?? "IEP-scan.jpg";
+      await submit(name, { file: { uri: asset.uri, name, type: asset.mimeType ?? "image/jpeg" } });
     } catch {
       setBanner(t("errors.extract"));
     }

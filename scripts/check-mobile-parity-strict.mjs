@@ -155,6 +155,18 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "BrainInsights:api.listFindings",
   "BrainInsights:api.listMasteryEvidence",
   "ParentBrain:api.listBrainTasks",
+  // (A) LearnerDetail backs /parent/learners/[id] (plus its subview routes).
+  // Web splits the Learning-Brain review into its own /brain-profile route
+  // (LearnerTabs' brain tab is a LINK, so the learner-profile page itself
+  // performs none of these reads); mobile keeps a CONDENSED brain tab inline
+  // on the learner profile — the "#brain" / legacy "#recommendations"
+  // fragment deep links land there — whose status line + recorded-changes
+  // rows are backed by these reads. The full control center is the dedicated
+  // ParentBrainProfile screen (brain-profile route), which performs the same
+  // reads in true web parity.
+  "LearnerDetail:api.getBrainCloneReadiness",
+  "LearnerDetail:api.getBrainCloneState",
+  "LearnerDetail:api.listBrainProfileChanges",
   // (B) The web /teacher/quizzes surfaces perform the impact read inside
   // components/teacher/QuizDeleteFlow.tsx (the gated delete dialog, boards
   // 1b) — the "Flow" suffix is outside the followed page-backing suffixes,

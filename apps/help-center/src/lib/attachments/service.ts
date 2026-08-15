@@ -1,5 +1,5 @@
 /**
- * Support-attachment lifecycle (Finding B / D-06, D-07).
+ * Support-attachment lifecycle (Finding B / D-06, D-07; hardened by WS8).
  *
  * Upload-first flow: bytes are validated (extension + MIME + magic + size),
  * malware-scanned, durably stored, and recorded BEFORE the form submits; the
@@ -8,8 +8,16 @@
  *
  *   · infected upload  → rejected, bytes deleted, no row — nothing infected
  *     is ever associated or served.
- *   · unassociated rows expire (ORPHAN_TTL) and are swept opportunistically,
- *     deleting their stored objects (lifecycle/retention).
+ *   · scanner unavailable → QUARANTINE: the row records `pending_scan` and the
+ *     bytes are stored but NOT downloadable until a later rescan says clean.
+ *     Opportunistic maintenance (and the protected maintenance endpoint)
+ *     retries pending rows; an infected rescan deletes the object, and after
+ *     MAX_SCAN_ATTEMPTS failed tries the row parks as `scan_failed` (still
+ *     never downloadable).
+ *   · unassociated rows expire (ORPHAN_TTL) and are swept, deleting their
+ *     stored objects; CLAIMED rows get a 90-day retention expiry at claim time
+ *     (matching the published 90-day retention disclosure) and are swept the
+ *     same way once past it.
  *   · dual persistence mirrors the rest of the help center: Postgres when
  *     DATABASE_URL is set, per-id JSON metadata under HELP_DATA_DIR otherwise
  *     (the standalone container's writable volume).
@@ -24,7 +32,9 @@ import {
   dbFindAttachmentById,
   dbInsertAttachment,
   dbListAttachmentsForRequest,
-  dbListExpiredUnassociatedAttachments,
+  dbListExpiredAttachments,
+  dbListPendingScanAttachments,
+  dbUpdateAttachmentScanState,
   type AttachmentRow,
 } from "@/lib/db/repos";
 import {
@@ -34,9 +44,10 @@ import {
   readAttachmentObject,
 } from "./storage";
 import { validateAttachmentContent, type AttachmentValidation } from "./validate";
-import { scanAttachment, type ScanVerdict } from "./scan";
+import { scanAttachment, scannerConfigured, avRequired, type ScanStatus } from "./scan";
+import { emitAudit } from "@/lib/audit";
 
-export type SupportAttachmentRecord = AttachmentRow & { scanStatus: ScanVerdict | string };
+export type SupportAttachmentRecord = AttachmentRow & { scanStatus: ScanStatus | string };
 
 /** Public shape stored on the request record + rendered by confirmations. */
 export interface AttachmentSummary {
@@ -47,11 +58,28 @@ export interface AttachmentSummary {
   scanStatus: string;
 }
 
+/** Legacy rows recorded "unscanned" before the quarantine model; read it as
+ * the equivalent pending state so every consumer sees one vocabulary. */
+export function normalizeScanStatus(status: string): string {
+  return status === "unscanned" ? "pending_scan" : status;
+}
+
+function normalizeRow<T extends AttachmentRow>(rec: T): T {
+  return { ...rec, scanStatus: normalizeScanStatus(rec.scanStatus) };
+}
+
 export function toSummary(a: AttachmentRow): AttachmentSummary {
-  return { id: a.id, name: a.name, size: a.sizeBytes, type: a.contentType, scanStatus: a.scanStatus };
+  return { id: a.id, name: a.name, size: a.sizeBytes, type: a.contentType, scanStatus: normalizeScanStatus(a.scanStatus) };
 }
 
 const ORPHAN_TTL_MS = 24 * 60 * 60 * 1000; // unassociated uploads live 24h
+/** Claimed attachments follow the published 90-day support-data retention. */
+export const CLAIMED_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
+/** Rescan attempts (counting the upload-time try) before a row parks as scan_failed. */
+export const MAX_SCAN_ATTEMPTS = 5;
+/** Don't hammer clamd: a pending row is retried at most once per interval. */
+const RETRY_MIN_INTERVAL_MS = 60_000;
+const RETRY_BATCH = 10;
 
 // ── file-backend metadata (per-id JSON so association can mutate) ────────────
 function metaDir(): string {
@@ -117,8 +145,33 @@ export async function createAttachment(input: {
   const validation = validateAttachmentContent(input.name, input.contentType, input.body);
   if (!validation.ok) return { ok: false, status: 422, validation };
 
-  const verdict = await scanAttachment(input.body);
-  if (verdict === "infected") return { ok: false, status: 422, infected: true };
+  const outcome = await scanAttachment(input.body);
+  if (outcome === "infected") return { ok: false, status: 422, infected: true };
+
+  let scanStatus: ScanStatus;
+  let scanAttempts: number;
+  let lastScanAt: string | undefined;
+  if (outcome === "clean") {
+    scanStatus = "clean";
+    scanAttempts = 1;
+    lastScanAt = now.toISOString();
+  } else {
+    // No verdict → QUARANTINE. Bytes are stored, the row records pending_scan,
+    // and downloads stay blocked until a rescan returns clean. A configured
+    // scanner counts this as attempt 1; with no scanner there was no attempt.
+    scanStatus = "pending_scan";
+    scanAttempts = scannerConfigured() ? 1 : 0;
+    lastScanAt = scannerConfigured() ? now.toISOString() : undefined;
+    if (!scannerConfigured() && !avRequired()) {
+      console.warn(
+        "[attachments] malware scanning not configured - local development only; staging/production quarantine unscanned uploads (set CLAMAV_HOST to scan)",
+      );
+    } else {
+      console.error(
+        "[attachments] scanner unavailable — upload quarantined as pending_scan (no downloads until a clean verdict)",
+      );
+    }
+  }
 
   const key = newAttachmentKey(now);
   let stored;
@@ -136,7 +189,9 @@ export async function createAttachment(input: {
     contentType: input.contentType || "application/octet-stream",
     sha256: stored.sha256,
     storageKey: stored.storageKey,
-    scanStatus: verdict,
+    scanStatus,
+    scanAttempts,
+    lastScanAt,
     createdAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + ORPHAN_TTL_MS).toISOString(),
   };
@@ -155,10 +210,11 @@ export async function createAttachment(input: {
 
 export async function getAttachment(id: string): Promise<SupportAttachmentRecord | undefined> {
   if (!ID_RE.test(id)) return undefined;
-  return hasDb() ? dbFindAttachmentById(id) : fileReadMeta(id);
+  const rec = hasDb() ? await dbFindAttachmentById(id) : await fileReadMeta(id);
+  return rec ? normalizeRow(rec) : undefined;
 }
 
-/** Bytes for download — callers enforce authorization first. */
+/** Bytes for download — callers enforce authorization AND the clean-only gate first. */
 export async function readAttachmentBytes(rec: SupportAttachmentRecord): Promise<Buffer> {
   return readAttachmentObject(rec.storageKey);
 }
@@ -183,7 +239,8 @@ export async function deleteUnassociatedAttachment(id: string): Promise<boolean>
  * File-backend association (the Postgres path uses
  * dbInsertSupportRequestWithAttachments' real transaction instead). Validates
  * every id first, then claims each; a partial failure un-claims what it took
- * so the caller can report an honest error.
+ * so the caller can report an honest error. Claimed rows carry the 90-day
+ * retention expiry instead of the orphan TTL.
  */
 export async function fileAssociateAttachments(ids: string[], requestId: string, nowIso: string): Promise<AttachmentRow[]> {
   const records: AttachmentRow[] = [];
@@ -194,10 +251,11 @@ export async function fileAssociateAttachments(ids: string[], requestId: string,
     }
     records.push(rec);
   }
+  const retentionIso = new Date(new Date(nowIso).getTime() + CLAIMED_RETENTION_MS).toISOString();
   const claimed: AttachmentRow[] = [];
   try {
     for (const rec of records) {
-      const next = { ...rec, requestId, expiresAt: undefined };
+      const next = { ...rec, requestId, expiresAt: retentionIso };
       await fileWriteMeta(next);
       claimed.push(next);
     }
@@ -211,17 +269,23 @@ export async function fileAssociateAttachments(ids: string[], requestId: string,
 }
 
 export async function listAttachmentsForRequest(requestId: string): Promise<SupportAttachmentRecord[]> {
-  if (hasDb()) return dbListAttachmentsForRequest(requestId);
-  return (await fileListMeta()).filter((r) => r.requestId === requestId);
+  const rows = hasDb()
+    ? await dbListAttachmentsForRequest(requestId)
+    : (await fileListMeta()).filter((r) => r.requestId === requestId);
+  return rows.map(normalizeRow);
 }
 
-/** Opportunistic orphan sweep: expired unassociated rows + their objects. */
+/**
+ * Sweep every expired row — unassociated orphans past the 24h TTL AND claimed
+ * attachments past their 90-day retention expiry. Object first, then row
+ * (row delete, matching the pre-existing sweep semantics — no tombstones).
+ */
 export async function sweepExpiredAttachments(now = new Date()): Promise<number> {
   const nowIso = now.toISOString();
   let swept = 0;
   try {
     if (hasDb()) {
-      const rows = await dbListExpiredUnassociatedAttachments(nowIso);
+      const rows = await dbListExpiredAttachments(nowIso);
       for (const row of rows) {
         await deleteAttachmentObject(row.storageKey).catch(() => {});
         await dbDeleteAttachmentRow(row.id);
@@ -229,7 +293,7 @@ export async function sweepExpiredAttachments(now = new Date()): Promise<number>
       }
     } else {
       for (const rec of await fileListMeta()) {
-        if (!rec.requestId && rec.expiresAt && rec.expiresAt < nowIso) {
+        if (rec.expiresAt && rec.expiresAt < nowIso) {
           await deleteAttachmentObject(rec.storageKey).catch(() => {});
           await fileDeleteMeta(rec.id);
           swept++;
@@ -237,7 +301,96 @@ export async function sweepExpiredAttachments(now = new Date()): Promise<number>
       }
     }
   } catch (err) {
-    console.warn("[attachments] orphan sweep failed", (err as Error).message);
+    console.warn("[attachments] expiry sweep failed", (err as Error).message);
   }
   return swept;
+}
+
+export interface RetryScanReport {
+  retried: number;
+  clean: number;
+  infected: number;
+  failed: number; // rows that just reached MAX_SCAN_ATTEMPTS → scan_failed
+  stillPending: number;
+}
+
+async function persistScanState(rec: AttachmentRow, next: { scanStatus: string; scanAttempts: number; lastScanAt: string }): Promise<void> {
+  if (hasDb()) await dbUpdateAttachmentScanState(rec.id, next);
+  else await fileWriteMeta({ ...rec, ...next });
+}
+
+/**
+ * Retry quarantined rows against clamd. Clean → downloadable; infected →
+ * object deleted + row marked infected (audited); still no verdict after
+ * MAX_SCAN_ATTEMPTS tries → scan_failed. Skips entirely when no scanner is
+ * configured (nothing to retry against — dev keeps honest pending rows).
+ */
+export async function retryPendingScans(now = new Date()): Promise<RetryScanReport> {
+  const report: RetryScanReport = { retried: 0, clean: 0, infected: 0, failed: 0, stillPending: 0 };
+  if (!scannerConfigured()) return report;
+  const nowIso = now.toISOString();
+  const cutoffIso = new Date(now.getTime() - RETRY_MIN_INTERVAL_MS).toISOString();
+  try {
+    let pending: AttachmentRow[];
+    if (hasDb()) {
+      pending = await dbListPendingScanAttachments(RETRY_BATCH);
+    } else {
+      pending = (await fileListMeta()).filter(
+        (r) => r.scanStatus === "pending_scan" || r.scanStatus === "unscanned",
+      ).slice(0, RETRY_BATCH);
+    }
+    for (const rec of pending) {
+      if (rec.lastScanAt && rec.lastScanAt > cutoffIso) continue; // throttled
+      report.retried++;
+      const attempts = (rec.scanAttempts ?? 0) + 1;
+      let bytes: Buffer;
+      try {
+        bytes = await readAttachmentObject(rec.storageKey);
+      } catch {
+        // Object vanished under the row (lifecycle raced) — the row can never
+        // clear scanning; park it as scan_failed so operators see it.
+        await persistScanState(rec, { scanStatus: "scan_failed", scanAttempts: attempts, lastScanAt: nowIso });
+        report.failed++;
+        continue;
+      }
+      const outcome = await scanAttachment(bytes);
+      if (outcome === "clean") {
+        await persistScanState(rec, { scanStatus: "clean", scanAttempts: attempts, lastScanAt: nowIso });
+        report.clean++;
+      } else if (outcome === "infected") {
+        // Quarantine resolution: destroy the bytes, keep the row as the honest
+        // infected record (it stays non-downloadable forever).
+        await deleteAttachmentObject(rec.storageKey).catch(() => {});
+        await persistScanState(rec, { scanStatus: "infected", scanAttempts: attempts, lastScanAt: nowIso });
+        report.infected++;
+        await emitAudit({
+          action: "help_center.attachment.rescan_infected",
+          entityType: "support_attachment",
+          entityId: rec.id,
+          outcome: "failure",
+          details: { requestId: rec.requestId ?? null, scanAttempts: attempts },
+          requestId: rec.requestId,
+          occurredAt: nowIso,
+        });
+      } else if (attempts >= MAX_SCAN_ATTEMPTS) {
+        await persistScanState(rec, { scanStatus: "scan_failed", scanAttempts: attempts, lastScanAt: nowIso });
+        report.failed++;
+      } else {
+        await persistScanState(rec, { scanStatus: rec.scanStatus === "unscanned" ? "pending_scan" : rec.scanStatus, scanAttempts: attempts, lastScanAt: nowIso });
+        report.stillPending++;
+      }
+    }
+  } catch (err) {
+    console.warn("[attachments] pending-scan retry failed", (err as Error).message);
+  }
+  return report;
+}
+
+/** Opportunistic maintenance: expiry sweep + quarantine rescan. The upload and
+ * submit routes fire this without awaiting; the protected maintenance endpoint
+ * awaits it and reports the counts (k8s CronJob). */
+export async function runAttachmentMaintenance(now = new Date()): Promise<{ swept: number } & RetryScanReport> {
+  const swept = await sweepExpiredAttachments(now);
+  const retry = await retryPendingScans(now);
+  return { swept, ...retry };
 }

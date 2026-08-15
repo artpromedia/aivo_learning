@@ -58,6 +58,12 @@ spec:
             #   value: "http://audit-svc.aivo-prod.svc.cluster.local:3069"
             # - name: INTERNAL_SERVICE_TOKEN
             #   valueFrom: { secretKeyRef: { name: help-center-secrets, key: internal-service-token } }
+            # Purpose-limited attachment token (WS8): clean-only downloads for
+            # support tooling + the maintenance CronJob endpoint
+            # (infra/k8s/base/help-center-attachment-maintenance.yaml uses the
+            # same secret key). Never falls back to INTERNAL_SERVICE_TOKEN.
+            # - name: HELP_ATTACH_READ_TOKEN
+            #   valueFrom: { secretKeyRef: { name: help-center-secrets, key: attach-read-token } }
           readinessProbe:
             httpGet: { path: /api/health, port: 3100 }
             initialDelaySeconds: 5

@@ -230,15 +230,38 @@
     "status": {
       "title": "システムステータス",
       "description": "AIVO サービスの現在の稼働状況です。障害の履歴や購読については、完全なステータスページをご覧ください。",
-      "allOperational": "すべてのシステムは正常に稼働しています",
-      "operational": "正常稼働中",
       "viewFull": "完全なステータスページを見る",
-      "components": {
-        "app": "学習アプリとチューター",
-        "tutors": "AIチューターの応答",
-        "billing": "請求と決済",
-        "auth": "サインインとアカウント",
-        "comms": "メールと通知"
+      "lastUpdated": "最終更新",
+      "unavailableTitle": "ライブステータスは一時的に利用できません",
+      "unavailableBody": "現在ステータスサービスに接続できないため、システムの現在の状態を表示できません。",
+      "componentsHeading": "コンポーネント",
+      "incidentsHeading": "進行中のインシデント",
+      "maintenanceHeading": "予定されたメンテナンス",
+      "overall": {
+        "operational": "すべてのシステムは正常に稼働しています",
+        "degraded_performance": "パフォーマンス低下",
+        "partial_outage": "一部障害",
+        "major_outage": "重大な障害",
+        "under_maintenance": "メンテナンス中"
+      },
+      "componentStatus": {
+        "operational": "正常稼働中",
+        "degraded_performance": "パフォーマンス低下",
+        "partial_outage": "一部障害",
+        "major_outage": "重大な障害",
+        "under_maintenance": "メンテナンス中"
+      },
+      "lifecycle": {
+        "investigating": "調査中",
+        "identified": "原因特定",
+        "monitoring": "監視中",
+        "resolved": "解決済み"
+      },
+      "impact": {
+        "none": "影響なし",
+        "minor": "軽微な影響",
+        "major": "大きな影響",
+        "critical": "重大な影響"
       }
     },
     "notFound": {

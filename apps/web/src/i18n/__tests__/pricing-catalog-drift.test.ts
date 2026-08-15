@@ -74,11 +74,11 @@ describe("marketing.pricing tiers match PLAN_CATALOG", () => {
     expect(enterprise.price).not.toMatch(/\d/);
   });
 
-  it("paid tiers advertise the catalog trial (30 days, card required)", () => {
-    expect(PLAN_CATALOG.pro.trialDays).toBe(30);
-    expect(PLAN_CATALOG.premium.trialDays).toBe(30);
-    expect(PLAN_CATALOG.pro.requiresPaymentMethodForTrial).toBe(true);
-    expect(PLAN_CATALOG.premium.requiresPaymentMethodForTrial).toBe(true);
+  it("paid tiers advertise the catalog trial (14 days, no card required)", () => {
+    expect(PLAN_CATALOG.pro.trialDays).toBe(14);
+    expect(PLAN_CATALOG.premium.trialDays).toBe(14);
+    expect(PLAN_CATALOG.pro.requiresPaymentMethodForTrial).toBe(false);
+    expect(PLAN_CATALOG.premium.requiresPaymentMethodForTrial).toBe(false);
     // Free never needs a card — the catalog agrees.
     expect(PLAN_CATALOG.free.requiresPaymentMethodForTrial).toBe(false);
     expect(PLAN_CATALOG.free.trialDays).toBe(0);

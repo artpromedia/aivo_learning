@@ -101,6 +101,7 @@ BFF's `aivo_session` format exactly.
 |---|---|---|
 | `auth-rbac.spec.ts` | all | 401 unauthenticated · 403 wrong role |
 | `ui/learner-signin-journey.ui.spec.ts` | real-browser sign-in | learner tile+PIN login → authenticated home; wrong-PIN alert; adult form fails closed (no identity-svc ⇒ no session); signed-out redirect |
+| `ui/a11y-marketing.ui.spec.ts` | public marketing pages (WS13) | axe-core WCAG A/AA scan of `/`, `/pricing`, `/accessibility`, `/trust`, `/security`; skip-to-content + keyboard-only primary nav; visible focus ring; reduced-motion rendering; 320px reflow; 200%/400% zoom-equivalent reflow |
 | `iep-ingestion.spec.ts` | S1 IEP ingestion | review-ready extraction + items; learner 403 |
 | `brain.spec.ts` | S2 AivoBrain | master-brain stats; admin-only |
 | `learner-surfaces.spec.ts` | S5 work surfaces | surface config + capture |

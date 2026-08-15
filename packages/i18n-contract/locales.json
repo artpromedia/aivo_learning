@@ -491,7 +491,8 @@
     "Questions",
     "Actions",
     "{start} – {end}",
-    "{learner} — {requirement}"
+    "{learner} — {requirement}",
+    "Virtual Brain"
   ],
   "tutorNames": [
     "Nova",

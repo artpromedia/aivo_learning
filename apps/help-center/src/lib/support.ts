@@ -19,6 +19,7 @@ import {
   dbInsertSupportRequestWithAttachments,
 } from "./db/repos";
 import {
+  CLAIMED_RETENTION_MS,
   fileAssociateAttachments,
   getAttachment,
   listAttachmentsForRequest,
@@ -150,12 +151,16 @@ export async function createSupportRequest(
     createdAt: ctx.now,
   };
 
+  // Claimed attachments follow the published 90-day support-data retention,
+  // anchored at claim time (support requests have no terminal state transition
+  // in this app — see WS8).
+  const retentionIso = new Date(new Date(ctx.now).getTime() + CLAIMED_RETENTION_MS).toISOString();
   let attachments: AttachmentSummary[] = [];
   if (hasDb()) {
     // Real transaction: request insert + attachment claims commit together or
     // roll back together.
     try {
-      const rows = await dbInsertSupportRequestWithAttachments(record, attachmentIds, ctx.now);
+      const rows = await dbInsertSupportRequestWithAttachments(record, attachmentIds, ctx.now, retentionIso);
       attachments = rows.map(toSummary);
     } catch (err) {
       console.error("[support] transactional insert failed", (err as Error).message);

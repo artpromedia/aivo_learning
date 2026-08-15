@@ -54,6 +54,7 @@ import {
   internalSpeechBuddySafetySchema,
   internalBillingAlertSchema,
   internalNewsletterConfirmSchema,
+  internalStatusNotificationSchema,
   listInAppNotificationsSchema,
   markInAppNotificationsReadSchema,
   publicContactSchema,
@@ -2344,6 +2345,88 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       } catch (err: any) {
         logger.error({ err, to, kind }, "Failed to send billing alert");
         return reply.code(500).send({ error: "Failed to send billing alert" });
+      }
+    },
+  );
+
+  // ───────── STATUS-PAGE SUBSCRIBER NOTIFICATION (internal) ─────────
+  // Called by status-page-svc when an incident is opened or resolved, or when
+  // maintenance is scheduled, once per email subscriber. Same internal-key
+  // auth as the other /internal/* endpoints. The payload carries only
+  // status-page facts (title, impact, window, public URL) — no learner data.
+  app.post(
+    "/api/comms/internal/status-notification",
+    { schema: internalStatusNotificationSchema },
+    async (request, reply) => {
+      // Shared-secret check accepting EITHER env name (INTERNAL_SERVICE_TOKEN /
+      // INTERNAL_SERVICE_KEY) — the strict KEY-only comparison silently 401'd
+      // every dispatch from a sender configured with only the TOKEN name.
+      if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+        return reply.status(401).send({ error: "Unauthorized" });
+      }
+      const { to, kind, title, impact, componentIds, scheduledStart, scheduledEnd, statusPageUrl } =
+        (request.body as any) || {};
+      if (!to || !kind || !title) {
+        return reply.code(400).send({ error: "to, kind and title required" });
+      }
+      const KINDS: Record<string, string> = {
+        incident_created: "Incident",
+        incident_resolved: "Incident resolved",
+        maintenance_scheduled: "Scheduled maintenance",
+      };
+      const kindLabel = KINDS[kind];
+      if (!kindLabel) {
+        return reply.code(400).send({ error: `kind must be one of ${Object.keys(KINDS).join(", ")}` });
+      }
+      const subject = `[AIVO Status] ${kindLabel}: ${title}`;
+      const lines = [
+        `${kindLabel}: ${title}`,
+        ...(impact ? [`Impact: ${impact}`] : []),
+        ...(Array.isArray(componentIds) && componentIds.length > 0
+          ? [`Affected components: ${componentIds.join(", ")}`]
+          : []),
+        ...(scheduledStart ? [`Window: ${scheduledStart} → ${scheduledEnd || "TBD"}`] : []),
+        ``,
+        `Current status: ${statusPageUrl || "https://help.aivolearning.com/status"}`,
+        ``,
+        `You are receiving this because this address is subscribed to AIVO status updates.`,
+      ];
+      const text = lines.join("\n");
+      const html = `<pre style="font-family:ui-monospace,monospace;font-size:13px;line-height:1.5">${text.replace(/[<>&]/g, (c) => (({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }) as any)[c])}</pre>`;
+
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        logger.warn({ to, kind }, "Status notification (email not configured, logged to stdout)");
+        return { status: "logged_only", to, subject };
+      }
+      try {
+        const result = await sendEmail({
+          to,
+          subject,
+          htmlBody: html,
+          textBody: text,
+          tag: "status_notification",
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "status_notification", kind, to, status: result.status },
+        });
+        return { status: result.status, messageId: result.messageId, to };
+      } catch (err: any) {
+        logger.error({ err, to, kind }, "Failed to send status notification");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "status_notification", kind, to, error: err.message },
+        });
+        return reply.code(500).send({ error: "Failed to send status notification" });
       }
     },
   );

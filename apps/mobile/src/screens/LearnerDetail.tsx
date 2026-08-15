@@ -451,7 +451,7 @@ function Brain({
    *  visually highlighted (web highlightChangeId parity). */
   highlightChangeId?: string | null;
 }) {
-  const { setScreen } = useApp();
+  const { role, detail, setScreen, navigate } = useApp();
   const t = useTranslations("mobile.pages.learnerDetail");
   const tb = useTranslations("mobile.pages.brainCloneWatch");
   if (!brain) return null;
@@ -500,6 +500,29 @@ function Brain({
         </Card>
       )}
       <GradientButton label={t("watchBrain", { name })} onPress={() => setScreen("brain-clone-watch")} />
+      {/* Web parity (LearnerTabs → /parent/learners/[id]/brain-profile): the
+          parent's entry into the Virtual Brain Control Center — the governed
+          profile rows + field-level corrections (review requests, never edits). */}
+      {role === "parent" && detail?.kind === "learner" ? (
+        <Pressable
+          onPress={() =>
+            navigate("brain-profile", {
+              detail,
+              intent: navIntent({
+                canonicalPath: `/parent/learners/${detail.id}/brain-profile`,
+                role: "parent",
+                screen: "brain-profile",
+                params: { learnerId: detail.id },
+                parentDestination: "learner-detail",
+              }),
+            })
+          }
+          accessibilityRole="button"
+          style={s.brainProfileLink}
+        >
+          <Text style={s.brainProfileLinkText}>{tb("reviewCorrect")}</Text>
+        </Pressable>
+      ) : null}
       <View style={s.brainGrid}>
         <View style={[s.brainCol, { backgroundColor: C.successWash, borderColor: C.successBorder }]}>
           <Text style={[s.brainHead, { color: C.teal }]}>✦ {t("superpowers")}</Text>
@@ -777,6 +800,8 @@ const s = StyleSheet.create({
   feedbackText: { fontSize: 13, color: C.ink2, marginTop: 2, fontFamily: FONT.adultRegular },
   brainGrid: { flexDirection: "row", gap: 12 },
   brainItemHighlight: { backgroundColor: C.warnWash, borderRadius: 6, paddingHorizontal: 4 },
+  brainProfileLink: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  brainProfileLinkText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.primaryDeep },
   brainCol: { flex: 1, borderWidth: 1, borderRadius: RADIUS.md, padding: 13 },
   brainHead: { fontWeight: "800", fontSize: 13, marginBottom: 7 },
   brainItem: { fontSize: 12.5, color: C.ink2, fontWeight: "600", marginBottom: 4 },

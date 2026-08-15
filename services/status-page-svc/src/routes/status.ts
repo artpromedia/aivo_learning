@@ -9,6 +9,7 @@ import {
   uptimeSchema,
 } from "./schemas.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
+import { getStatusRepo } from "../statuspage/repository.js";
 
 const logger = createLogger("status-page-svc:status");
 
@@ -250,8 +251,25 @@ export function registerStatusRoutes(app: FastifyInstance) {
     },
   );
 
+  // Public incident list — the SAME repository rows the /api/statuspage
+  // routes manage (WS5: one status store). Internal-only fields (createdBy,
+  // autoCreated, affectedTenants) are omitted from the public read; the
+  // response schema also strips them defensively (additionalProperties:false).
   app.get("/api/status/incidents", { schema: listIncidentsSchema }, async () => {
-    return { incidents: [], total: 0 };
+    const incidents = (await getStatusRepo().listIncidents())
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((i) => ({
+        id: i.id,
+        title: i.title,
+        lifecycle: i.lifecycle,
+        impact: i.impact,
+        affectedComponentIds: i.affectedComponentIds,
+        postmortemUrl: i.postmortemUrl,
+        createdAt: i.createdAt,
+        updatedAt: i.updatedAt,
+        resolvedAt: i.resolvedAt,
+      }));
+    return { incidents, total: incidents.length };
   });
 
   app.post(
@@ -276,12 +294,18 @@ export function registerStatusRoutes(app: FastifyInstance) {
     },
   );
 
+  // Honest uptime: this service does not persist health-check history yet, so
+  // there is no measurement to report. Every value is null with an explicit
+  // reason — a fabricated 99.9x% here would be indistinguishable from a real
+  // SLO figure to anyone reading the page.
   app.get("/api/status/uptime", { schema: uptimeSchema }, async () => {
     return {
       period: "30d",
+      collected: false,
+      reason: "not-collected",
       uptime: {
-        overall: 99.95,
-        byService: SERVICES.map((s) => ({ name: s.name, uptime: 99.9 + Math.random() * 0.1 })),
+        overall: null,
+        byService: SERVICES.map((s) => ({ name: s.name, uptime: null, reason: "not-collected" })),
       },
     };
   });

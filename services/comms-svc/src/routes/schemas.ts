@@ -354,6 +354,10 @@ export const internalNewsletterConfirmSchema = internalSchema(
   "internalSendNewsletterConfirm",
   "Internal: send a newsletter subscription confirmation email",
 );
+export const internalStatusNotificationSchema = internalSchema(
+  "internalSendStatusNotification",
+  "Internal: notify a status-page subscriber (incident opened/resolved, maintenance scheduled)",
+);
 
 // ── in-app notifications (parent dashboard) ─────────────────────────────────
 

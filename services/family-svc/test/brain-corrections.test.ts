@@ -202,6 +202,41 @@ test("brain corrections: append-only review requests, never a profile edit", { s
       payload: { fieldPath: "comfort.math", correctedValue: "just below grade" },
     });
     assert.equal(noProfile.statusCode, 404, noProfile.body);
+
+    // 8. Cross-tenant: a parent from ANOTHER tenant — even one whose token
+    // claims the child's own id as sub — is refused on read and write. A
+    // relationship row alone must never bridge tenants (CM-22).
+    const [otherTenant] = await db
+      .insert(tenants)
+      .values({ name: `Other District ${stamp}`, slug: `other-${stamp}` } as any)
+      .returning();
+    const [otherParent] = await db
+      .insert(users)
+      .values({ tenantId: otherTenant.id, name: "OtherParent", role: "PARENT", email: `other-${stamp}@test.local` } as any)
+      .returning();
+    const crossTenantToken = await signJWT(
+      { sub: otherParent.id, role: "PARENT", tenantId: otherTenant.id, email: otherParent.email },
+      "10m",
+    );
+    const crossRead = await app.inject({
+      method: "GET",
+      url: `/api/family/learners/${learner.id}/brain/corrections`,
+      headers: { authorization: `Bearer ${crossTenantToken}` },
+    });
+    assert.ok(
+      crossRead.statusCode === 403 || crossRead.statusCode === 404,
+      `cross-tenant read must be refused, got ${crossRead.statusCode}: ${crossRead.body}`,
+    );
+    const crossWrite = await app.inject({
+      method: "POST",
+      url: `/api/family/learners/${learner.id}/brain/corrections`,
+      headers: { authorization: `Bearer ${crossTenantToken}`, "content-type": "application/json" },
+      payload: { fieldPath: "motivators", correctedValue: "injected cross-tenant value" },
+    });
+    assert.ok(
+      crossWrite.statusCode === 403 || crossWrite.statusCode === 404,
+      `cross-tenant write must be refused, got ${crossWrite.statusCode}: ${crossWrite.body}`,
+    );
   } finally {
     await teardown();
   }

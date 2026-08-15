@@ -19,8 +19,15 @@ logger = logging.getLogger("brain-svc.next-grade")
 _CURRICULUM_SVC_URL = os.environ.get("CURRICULUM_SVC_URL", "http://localhost:3013")
 
 # Pacing subjects → catalogue subjects. The web app paces "reading"; the
-# CCSS catalogue names the strand "ela".
-_SUBJECT_ALIASES = {"reading": "ela", "english": "ela", "writing": "ela"}
+# CCSS catalogue names the strand "ela". Sage's umbrella tutor domain
+# "Reading & Writing" (learning-svc sessions) lands on the same strand.
+_SUBJECT_ALIASES = {
+    "reading": "ela",
+    "english": "ela",
+    "writing": "ela",
+    "reading & writing": "ela",
+    "reading and writing": "ela",
+}
 
 #: How many opening domains become preview units, and caps per unit so the
 #: bridge focus stays lesson-sized.

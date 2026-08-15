@@ -105,7 +105,7 @@ export function AttachmentUploader({
           setAnnounce(t("attachedAnnounce", { name: file.name }));
           update((prev) =>
             prev.map((c) =>
-              c.key === chipKey ? { ...c, state: { phase: "attached", attachmentId: json.attachmentId!, scanStatus: json.scanStatus ?? "unscanned" } } : c,
+              c.key === chipKey ? { ...c, state: { phase: "attached", attachmentId: json.attachmentId!, scanStatus: json.scanStatus ?? "pending_scan" } } : c,
             ),
           );
         } else {
@@ -257,7 +257,8 @@ export function AttachmentUploader({
                     <span className="inline-flex items-center gap-1 text-[12.5px] font-bold text-[#15803D]">
                       <CheckCircle2 className="size-3.5" aria-hidden /> {t("attached")}
                     </span>
-                    {chip.state.scanStatus === "unscanned" ? (
+                    {/* pending_scan = quarantined until a clean verdict ("unscanned" = legacy server copy) */}
+                    {chip.state.scanStatus === "pending_scan" || chip.state.scanStatus === "unscanned" ? (
                       <span className="inline-flex items-center gap-1 rounded-pill bg-[#FFF8EE] px-2 py-0.5 text-[11.5px] font-bold text-[#B45309]" title={t("unscannedTitle")}>
                         <ShieldAlert className="size-3" aria-hidden /> {t("unscanned")}
                       </span>

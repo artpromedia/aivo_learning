@@ -1,5 +1,15 @@
 # PORT-NOTES — IEP Ingestion (S1)
 
+> **WS7 update (2026-08):** the document intake moved to the canonical
+> assessment-svc pipeline (`services/assessment-svc/src/routes/iep-documents.ts`
+> — real multipart, mandatory malware scan, object storage, deterministic
+> extraction + hardened OCR contract, review rows in `packages/db`
+> `iep_ingestions`/`iep_ingestion_items` with a real `source_document_id` FK).
+> The web-local module below now performs ONLY the finalize-time draft
+> persistence (`persistDraftFromAccepted`); the base64/JSON intake, hand-rolled
+> PDF extraction, and unauthenticated OCR call described in the historical
+> notes are gone. The sections below are kept as the port's provenance record.
+
 Builds `design_handoff_aivo_lms/designs/IepIngestion.dc.html` (upload → extracting → review → done)
 on the existing in-app backend, against the Living-IEP tables.
 

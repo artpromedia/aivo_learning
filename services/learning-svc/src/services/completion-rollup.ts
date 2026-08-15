@@ -86,22 +86,31 @@ export function resolveSessionCorrectness(
 /**
  * Brand tutor domain (lesson_sessions.subject) → the subject vocabulary the
  * family-svc mastery/engagement reads expect (loadMastery KNOWN_SUBJECTS).
+ * Historical sessions carry the pre-rename domains, current sessions the
+ * renamed ones — both vocabularies must fold to the same family token.
  */
 const DOMAIN_TO_FAMILY_SUBJECT: Record<string, string> = {
   Mathematics: "math",
   "English Language Arts": "ela",
+  "Reading & Writing": "ela",
   Science: "science",
   "History & Social Studies": "history",
+  "Social Studies": "history",
   "Coding & Computational Thinking": "coding",
   "Speech & Language Therapy": "speech",
+  Speech: "speech",
   "Social-Emotional Learning": "sel",
   "Geography & World Cultures": "geography",
   "Music & Rhythm": "music",
   "Physical Education & Health": "pe",
+  "Physical Education": "pe",
   "World Languages": "languages",
   "STEM & Engineering": "stem",
+  Engineering: "stem",
   "Life Skills & Executive Function": "life_skills",
+  "Executive Function & Life Skills": "life_skills",
   "Creative Arts & Expression": "creative",
+  Art: "creative",
 };
 
 export function familySubjectKey(subject: string): string {

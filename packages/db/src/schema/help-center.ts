@@ -207,13 +207,18 @@ export const helpSupportRequests = pgTable(
 );
 
 /**
- * Support-request attachments (Finding B / D-06). Bytes live in object
- * storage under `storage_key` — never in this row. `request_id` is null until
- * the owning support request is created (association happens transactionally
- * with the request insert); unassociated rows expire at `expires_at` and are
- * swept, deleting their stored object. `scan_status` is the honest malware
- * verdict: clean | unscanned (no scanner configured / scanner failure) —
- * infected uploads are rejected before any row exists.
+ * Support-request attachments (Finding B / D-06; scan lifecycle hardened by
+ * WS8). Bytes live in object storage under `storage_key` — never in this row.
+ * `request_id` is null until the owning support request is created
+ * (association happens transactionally with the request insert); unassociated
+ * rows expire at `expires_at` (24h orphan TTL), and association swaps that for
+ * the 90-day retention expiry — expired rows of either kind are swept together
+ * with their stored object. `scan_status` is the quarantine lifecycle:
+ * pending_scan (no verdict yet — bytes stored but NEVER downloadable) | clean
+ * | infected (rescan verdict; object destroyed) | scan_failed (rescan attempt
+ * cap reached). Legacy rows may carry 'unscanned' — read as pending_scan.
+ * Infected uploads at upload time are rejected before any row exists;
+ * `scan_attempts`/`last_scan_at` drive the async rescan retry.
  */
 export const helpSupportAttachments = pgTable(
   "help_support_attachments",
@@ -225,6 +230,8 @@ export const helpSupportAttachments = pgTable(
     sha256: varchar("sha256", { length: 64 }).notNull(),
     storageKey: varchar("storage_key", { length: 512 }).notNull(),
     scanStatus: varchar("scan_status", { length: 16 }).notNull().default("unscanned"),
+    scanAttempts: integer("scan_attempts").notNull().default(0),
+    lastScanAt: timestamp("last_scan_at", { withTimezone: true }),
     requestId: varchar("request_id", { length: 32 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
@@ -232,5 +239,6 @@ export const helpSupportAttachments = pgTable(
   (t) => [
     index("help_support_attachments_request_idx").on(t.requestId),
     index("help_support_attachments_expires_idx").on(t.expiresAt),
+    index("help_support_attachments_scan_status_idx").on(t.scanStatus),
   ],
 );

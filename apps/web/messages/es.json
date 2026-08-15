@@ -80,13 +80,13 @@
     },
     "empty": {
       "addLearner": "Añadir un estudiante",
-      "noLearnersBody": "Añade a tu primer estudiante y AIVO creará su Brain Clone personalizado.",
+      "noLearnersBody": "Añade a tu primer estudiante y AIVO creará su Virtual Brain personalizado.",
       "noLearnersTitle": "Aún no hay estudiantes",
       "noMessagesBody": "Cuando tu equipo de cuidado se ponga en contacto, lo verás aquí.",
       "noMessagesTitle": "Aún no hay mensajes"
     },
     "footer": {
-      "compliance": "COPPA · FERPA · SOC 2",
+      "compliance": "Estado de privacidad y garantías, en lenguaje claro, en el Centro de confianza",
       "rights": "© {year} AIVO Learning. Aventuras personalizadas para cada niño."
     },
     "mastery": {
@@ -236,7 +236,7 @@
       "subtitle": "Únete a AIVO Learning y comienza hoy el proceso de aprendizaje de tu familia.",
       "title": "Crea tu cuenta",
       "planStarting": "Empezando: {plan}",
-      "planPaidSummary": "Prueba gratis de 30 días — se requiere tarjeta y no se te cobrará hasta que termine la prueba. Después, {price}/estudiante/mes.",
+      "planPaidSummary": "Prueba gratis de 14 días — sin tarjeta. Después, {price}/estudiante/mes.",
       "planFreeSummary": "Gratis para siempre — sin tarjeta, nunca. 2 tutores (Sage y Nova) y 60 minutos de aprendizaje por semana.",
       "planChangeNote": "Lo confirmarás o cambiarás durante la configuración."
     },
@@ -385,7 +385,7 @@
       "howWeProtect": "Cómo la protegemos →",
       "cta": "Añadir estudiante y continuar",
       "doneTitle": "¡{name} ha sido agregado! 🎉",
-      "doneBody": "Ahora, elige el plan que encaja con tu familia: empieza con Free o inicia una prueba gratis de 30 días. Después, una evaluación breve y tranquila crea un plan inicial a su medida.",
+      "doneBody": "Ahora, elige el plan que encaja con tu familia: empieza con Free o inicia una prueba gratis de 14 días. Después, una evaluación breve y tranquila crea un plan inicial a su medida.",
       "later": "Lo haré más tarde",
       "createError": "No se pudo añadir al estudiante; inténtalo de nuevo.",
       "creating": "Añadiendo…",
@@ -415,7 +415,7 @@
         },
         "sensory": {
           "infoLead": "Aquí no hay respuestas incorrectas.",
-          "info": "Usamos esto para ajustar con cuidado los sonidos, los colores y el ritmo del Cerebro Virtual de tu hijo. Siempre podrás cambiarlo más adelante.",
+          "info": "Usamos esto para ajustar con cuidado los sonidos, los colores y el ritmo del Virtual Brain de tu hijo. Siempre podrás cambiarlo más adelante.",
           "eyebrow": "Sección 3: Perfil sensorial",
           "q": "¿Qué estímulos sensoriales pueden resultar abrumadores?",
           "q2": "¿Cómo reacciona ante cambios inesperados en la rutina?",
@@ -686,8 +686,8 @@
     "baseline": {
       "coachTag": "Aprenderé qué es lo mejor para ti",
       "correct": "¡Bien! ¡Correcto! ⭐",
-      "cta": "Crear mi Cerebro Virtual",
-      "doneBody": "Ganaste {count} estrellas ⭐ Aprendí muchísimo sobre cómo te gusta aprender. ¡Ahora creemos tu Cerebro Virtual!",
+      "cta": "Crear mi Virtual Brain",
+      "doneBody": "Ganaste {count} estrellas ⭐ Aprendí muchísimo sobre cómo te gusta aprender. ¡Ahora creemos tu Virtual Brain!",
       "doneTitle": "¡Buen descubrimiento!",
       "options": {
         "afraid": "Asustado",
@@ -739,14 +739,14 @@
     },
     "brainReview": {
       "addContext": "Añadir contexto",
-      "approve": "Aprobar y crear el Cerebro Virtual",
-      "approveError": "No pudimos crear el Cerebro Virtual ahora mismo. Inténtalo de nuevo.",
-      "approving": "Creando el Cerebro Virtual…",
+      "approve": "Aprobar y crear el Virtual Brain",
+      "approveError": "No pudimos crear el Virtual Brain ahora mismo. Inténtalo de nuevo.",
+      "approving": "Creando el Virtual Brain…",
       "cancel": "Cancelar",
       "changesError": "No pudimos enviar tu solicitud en este momento. Inténtalo de nuevo.",
       "changesRequested": "Cambios solicitados: AIVO revisará este perfil antes de aplicarlo.",
-      "consentBody": "Necesitamos tu permiso para crear el Cerebro Virtual de {name} y ofrecer tutoría personalizada con IA. AIVO cumple con COPPA y FERPA. Solo usamos los datos de {name} para mejorar su experiencia de aprendizaje. Nunca vendemos datos.",
-      "consentLabel": "Soy el padre, la madre o el tutor legal de {name}. Doy mi consentimiento para la creación de este Cerebro Virtual y acepto la Política de Privacidad y los Términos de Servicio de AIVO.",
+      "consentBody": "Necesitamos tu permiso para crear el Virtual Brain de {name} y ofrecer tutoría personalizada con IA. AIVO cumple con COPPA y FERPA. Solo usamos los datos de {name} para mejorar su experiencia de aprendizaje. Nunca vendemos datos.",
+      "consentLabel": "Soy el padre, la madre o el tutor legal de {name}. Doy mi consentimiento para la creación de este Virtual Brain y acepto la Política de Privacidad y los Términos de Servicio de AIVO.",
       "consentTitle": "Consentimiento parental",
       "contextError": "No pudimos enviar tu contexto en este momento. Inténtalo de nuevo.",
       "contextPlaceholder": "¿Acertamos o nos equivocamos en algo? P. ej.: «En realidad le encanta la música alta y animada».",
@@ -775,7 +775,7 @@
       "stepper": {
         "assessment": "Evaluación parental",
         "baseline": "Nivel inicial (descubrimiento)",
-        "build": "Crear el Cerebro Virtual",
+        "build": "Crear el Virtual Brain",
         "consent": "Consentimiento",
         "ready": "Listo",
         "review": "Revisión parental"
@@ -784,7 +784,7 @@
       "suggestedGuide": "Guía sugerido",
       "superpowers": "Superpoderes",
       "supportAreas": "Áreas de apoyo",
-      "title": "Conoce el Cerebro Virtual de {name}"
+      "title": "Conoce el Virtual Brain de {name}"
     },
     "brainBuild": {
       "continue": "Continuar a la configuración del PIN"
@@ -818,13 +818,13 @@
     "plan": {
       "eyebrow": "Elige tu plan",
       "title": "Elige el plan que encaja",
-      "subtitle": "Empieza con Free o inicia una prueba gratis de 30 días de un plan de pago. Nada empieza hasta que confirmes tu elección.",
+      "subtitle": "Empieza con Free o inicia una prueba gratis de 14 días de un plan de pago. Nada empieza hasta que confirmes tu elección.",
       "fallbackNotice": "No se pudieron cargar los precios en vivo — mostramos el catálogo de planes integrado.",
       "fromSignup": "Elegido al registrarte",
       "mostPopular": "El más popular",
       "perLearnerMonth": "/estudiante/mes",
       "freeForever": "Gratis para siempre",
-      "trialBadge": "Prueba gratis de 30 días",
+      "trialBadge": "Prueba gratis de 14 días",
       "cardRequiredNote": "Se requiere tarjeta — hoy no se cobra nada",
       "noCardNote": "Sin tarjeta — nunca",
       "learnerLimitOne": "1 perfil de estudiante",
@@ -833,8 +833,8 @@
       "learnerPerLearnerPaid": "Cada hijo que añadas tiene su propia suscripción a este precio",
       "weeklyMinutes": "{minutes} minutos de aprendizaje por semana (compartidos)",
       "unlimitedTime": "Tiempo de aprendizaje ilimitado",
-      "freeTutors": "2 tutores: Sage (lengua y literatura en inglés) y Nova (matemáticas)",
-      "proSubjects": "Lengua y literatura en inglés y matemáticas ilimitadas, más 2 asignaturas que eliges",
+      "freeTutors": "2 tutores: Sage (lectura y escritura) y Nova (matemáticas)",
+      "proSubjects": "Lectura, escritura y matemáticas ilimitadas, más 2 asignaturas que eliges",
       "premiumSubjects": "Las 16 asignaturas con los 14 tutores de IA",
       "enterpriseBody": "Para escuelas y distritos — plazas patrocinadas facturadas por contrato.",
       "enterpriseCta": "Contactar con ventas",
@@ -845,7 +845,7 @@
       "freeDoneTitle": "Ya tienes AIVO Free",
       "freeDoneBody": "Esto es lo que incluye hoy — puedes mejorar el plan cuando quieras desde Ajustes → Facturación.",
       "freeDoneCta": "Continuar a la evaluación",
-      "trialTitle": "Empieza tu prueba gratis de 30 días de {plan}",
+      "trialTitle": "Empieza tu prueba gratis de 14 días de {plan}",
       "trialLength": "Tu prueba gratis dura {days} días.",
       "trialIncludes": "Todo lo que aparece en la tarjeta de {plan} está incluido desde el primer día.",
       "trialCard": "Se requiere tarjeta ahora — hoy NO se te cobrará nada.",
@@ -859,7 +859,10 @@
       "unavailableBody": "No pudimos iniciar el paso de pago, así que no se recogió ninguna tarjeta ni se cobró nada. Puedes intentarlo de nuevo, o continuar con Free por ahora y mejorar más tarde desde Ajustes → Facturación.",
       "continueFreeInstead": "Continuar con Free por ahora",
       "retry": "Intentar de nuevo",
-      "canceledNotice": "El pago se canceló — no se cobró tu tarjeta. Elige un plan cuando quieras."
+      "canceledNotice": "El pago se canceló — no se cobró tu tarjeta. Elige un plan cuando quieras.",
+      "trialNoCard": "No se requiere tarjeta ahora: tú decides si continuar al final de la prueba.",
+      "trialBillingNoCard": "No se factura nada a menos que agregues un método de pago después de que la prueba termine el {date}.",
+      "consentLabelNoCard": "Entiendo que mi prueba gratuita comienza ahora y no se cobra nada a menos que agregue un método de pago para continuar después del {date}."
     },
     "school": {
       "title": "¿A qué escuela va {name}?",
@@ -1332,7 +1335,7 @@
         "baselineSub": "Un calentamiento rápido le muestra a {tutor} por dónde empezar. Sin notas — solo para conocerte.",
         "entitlementTitle": "Este tutor te está esperando",
         "entitlementSub": "Pide a un adulto que desbloquee a {tutor} en el plan de tu familia.",
-        "weeklyLimitTitle": "¡Hiciste TODO tu aprendizaje de esta semana!",
+        "weeklyLimitTitle": "¡Hiciste todo tu aprendizaje de esta semana!",
         "weeklyLimitSub": "Tu cerebro también crece mientras descansas.",
         "emptyCurriculumTitle": "Estamos planeando tus lecciones"
       },
@@ -2116,7 +2119,7 @@
             "yours": {
               "name": "Tuyo",
               "desc": "Etiquetas de procedencia y la promesa final",
-              "caption": "Un gemelo digital de cómo aprende mejor {name}. Tuyo para verlo, tuyo para corregirlo."
+              "caption": "Un perfil gobernado de cómo aprende mejor {name}. Tuyo para verlo, tuyo para corregirlo."
             }
           }
         }
@@ -2520,8 +2523,18 @@
       "subjectMusic": "Música",
       "subjectArt": "Arte",
       "subjectEngineering": "Ingeniería",
-      "subjectPhysicalEducation": "Educación física y salud",
-      "subjectWorldLanguages": "Idiomas del mundo"
+      "subjectPhysicalEducation": "Educación física",
+      "subjectWorldLanguages": "Idiomas del mundo",
+      "receiptTitle": "Último recibo de adaptación",
+      "receiptConfidence_high_confidence": "Confianza alta",
+      "receiptConfidence_early_signal": "Señal temprana",
+      "receiptConfidence_needs_more_evidence": "Necesita más evidencia",
+      "receiptFreshness_fresh": "Evidencia: reciente",
+      "receiptFreshness_aging": "Evidencia: antigua, verificando de nuevo",
+      "receiptFreshness_insufficient": "Evidencia: aún insuficiente",
+      "receiptPins": "Basado en la revisión de perfil {profile} · motor {model} · objetivo {target}",
+      "receiptPinUnknown": "sin registrar",
+      "receiptDispute": "¿Algo no cuadra? Revisa y corrige el perfil"
     },
     "reports": {
       "active": "Activo",
@@ -3178,8 +3191,6 @@
         "pdf": "PDF",
         "perMo": "/mes",
         "planChanged": "Plan actualizado: los cambios están activos.",
-        "planDesc": "Hasta 4 estudiantes · todas las materias · acceso completo al equipo de apoyo.",
-        "planName": "Plan Familiar",
         "reactivate": "Reactivar plan",
         "reactivatedToast": "Bienvenido de nuevo: tu plan está activo otra vez.",
         "reasons": [
@@ -4685,10 +4696,10 @@
       "ctaSecondary": "Ver demo",
       "trust": "Pensado para la visibilidad de los adultos, experiencias más tranquilas para el alumnado y próximos pasos claros.",
       "compliance": [
-        "COMPATIBLE CON COPPA",
-        "COMPATIBLE CON FERPA",
-        "ALINEADO CON SOC 2",
-        "WCAG 2.2 AA"
+        "Prácticas COPPA",
+        "Prácticas FERPA",
+        "SOC 2 en curso",
+        "Objetivo WCAG 2.2 AA"
       ],
       "complianceNote": "Diseñado para la privacidad, la accesibilidad y un uso responsable de los datos del alumnado.",
       "chat": {
@@ -4704,7 +4715,7 @@
         "progressTitle": "Progreso de Jordan",
         "onTrack": "Por buen camino",
         "progressNote": "4 de 6 objetivos logrados esta semana. ¡Gran concentración en comprensión lectora!",
-        "bubble": "Soy AIVO, tu Cerebro Virtual. Me adapto a tu mejor forma de aprender."
+        "bubble": "Soy AIVO, tu Virtual Brain. Me adapto a tu mejor forma de aprender."
       }
     },
     "watchDemo": {
@@ -4725,7 +4736,7 @@
         "focus": "AIVO Focus",
         "pricing": "Precios",
         "aiTutors": "Tutores IA",
-        "brainClone": "Cerebro Virtual",
+        "brainClone": "Virtual Brain",
         "functioningLevels": "Niveles de funcionamiento",
         "forFamilies": "Para familias",
         "forSchools": "Para escuelas",
@@ -4747,12 +4758,14 @@
         "trust": "Centro de confianza",
         "helpCenter": "Centro de ayuda",
         "aivoPad": "AIVO Pad"
-      }
+      },
+      "assurance": "Estado de privacidad y garantías, en lenguaje claro:",
+      "assuranceLink": "Centro de confianza"
     },
     "finalCta": {
       "title": "¿List@ para una forma más amable de aprender?",
       "body": "Dale a tu hij@ la alegría de un entorno de aprendizaje tranquilo, creado para su mente hermosa y única.",
-      "cta": "Comienza tu prueba gratuita de 30 días",
+      "cta": "Comienza tu prueba gratuita de 14 días",
       "subtext": "Empieza gratis — sin tarjeta de crédito"
     },
     "appDownload": {
@@ -4772,7 +4785,7 @@
         {
           "emoji": "🌀",
           "title": "Ritmo adaptativo",
-          "body": "La IA percibe la energía y la frustración del niño, bajando el ritmo o cambiando de táctica antes de que llegue el colapso."
+          "body": "Las lecciones se aceleran, se ralentizan o cambian de enfoque según señales observables: los resultados de la práctica, los patrones de respuesta y las pausas que elige el estudiante. AIVO nunca adivina las emociones."
         },
         {
           "emoji": "🛡️",
@@ -4818,24 +4831,6 @@
         }
       ]
     },
-    "testimonials": {
-      "title": "Historias de alegría",
-      "sub": "Escucha a las familias y educadores que han encontrado un camino más sereno.",
-      "items": [
-        {
-          "initial": "S",
-          "name": "Sarah J.",
-          "role": "Madre de un alumno de 3.º",
-          "quote": "Por primera vez, mi hijo autista pide hacer mates. La mascota Nube le propone pequeños ejercicios de respiración cuando se frustra. Ha cambiado por completo nuestras tardes."
-        },
-        {
-          "initial": "M",
-          "name": "Sr. Davis",
-          "role": "Docente de educación especial",
-          "quote": "La forma en que AIVO desglosa las tareas de lectura complejas mientras elimina el ruido visual es extraordinaria. Es la herramienta edtech más neuroafirmativa que he visto en mis 15 años enseñando."
-        }
-      ]
-    },
     "newsletter": {
       "badge": "El rincón de la calma",
       "title": "Ideas amables para grandes mentes pequeñas",
@@ -4854,19 +4849,19 @@
     },
     "homeMeta": {
       "title": "AIVO Learning — Aprendizaje con IA adaptativo para K-12 neurodivergente",
-      "description": "AIVO crea un Cerebro Virtual privado para cada alumno y 14 tutores de IA que se adaptan en tiempo real, con progreso alineado al IEP para familias, docentes y escuelas. Empieza gratis.",
+      "description": "AIVO crea un Virtual Brain privado para cada alumno y 14 tutores de IA que se adaptan en tiempo real, con progreso alineado al IEP para familias, docentes y escuelas. Empieza gratis.",
       "keywords": "aprendizaje adaptativo, educación neurodivergente, tutor de IA, software de educación especial, seguimiento de objetivos IEP, COPPA, FERPA, WCAG 2.2 AA, plataforma de aprendizaje K-12"
     },
     "how": {
       "meta": {
         "title": "Cómo funciona AIVO — Aprendizaje con IA adaptativo para K-12 neurodivergente",
-        "description": "Descubre cómo AIVO convierte una breve evaluación en un Cerebro Virtual privado, adapta 14 tutores de IA en tiempo real y mantiene alineados a familias, docentes y distritos con un progreso listo para el IEP, de forma privada y segura.",
-        "keywords": "plataforma de aprendizaje adaptativo, educación neurodivergente, tutor de IA, Cerebro Virtual, seguimiento de objetivos IEP, software de educación especial, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
+        "description": "Descubre cómo AIVO convierte una breve evaluación en un Virtual Brain privado, adapta 14 tutores de IA en tiempo real y mantiene alineados a familias, docentes y distritos con un progreso listo para el IEP, de forma privada y segura.",
+        "keywords": "plataforma de aprendizaje adaptativo, educación neurodivergente, tutor de IA, Virtual Brain, seguimiento de objetivos IEP, software de educación especial, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "Cómo funciona",
       "hero": {
         "eyebrow": "Cómo funciona",
-        "title": "Una evaluación. Un Cerebro Virtual. Una experiencia de aprendizaje que se adapta a cada niño.",
+        "title": "Una evaluación. Un Virtual Brain. Una experiencia de aprendizaje que se adapta a cada niño.",
         "sub": "AIVO crea un modelo privado de cómo aprende cada alumno y luego deja que 14 tutores de IA enseñen a partir de él, adaptando el ritmo, la modalidad y la carga sensorial en tiempo real, con un progreso alineado al IEP que todos pueden ver.",
         "ctaPrimary": "Prueba gratis",
         "ctaPrimaryHref": "/signup",
@@ -4874,10 +4869,10 @@
         "ctaSecondaryHref": "/contact",
         "trust": "Sin tarjeta de crédito para empezar · Cancela cuando quieras · Privacidad infantil por diseño",
         "chips": [
-          "Alineado con COPPA",
-          "Alineado con FERPA",
-          "WCAG 2.2 AA",
-          "SOC 2 (en curso)",
+          "Prácticas COPPA",
+          "Prácticas FERPA",
+          "Objetivo WCAG 2.2 AA",
+          "SOC 2 en curso",
           "Sin entrenamiento de modelos de terceros"
         ],
         "flow": [
@@ -4886,7 +4881,7 @@
             "note": "Un adulto prepara el terreno"
           },
           {
-            "label": "Cerebro Virtual",
+            "label": "Virtual Brain",
             "note": "Un perfil de alumno vivo"
           },
           {
@@ -4902,7 +4897,7 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Qué es AIVO y cómo funciona?",
-        "a": "AIVO es una plataforma de aprendizaje con IA adaptativo creada para el alumnado neurodivergente de K-12. Un padre, madre o docente completa una evaluación breve y serena. AIVO la utiliza para crear un Cerebro Virtual —un modelo vivo de cómo aprende mejor un niño— y 14 tutores por materia adaptan su ritmo, ejemplos y presentación sensorial a ese perfil en tiempo real. El progreso se asigna a objetivos de tipo IEP y se comparte con familias, docentes y escuelas. Los datos del alumnado nunca se utilizan para entrenar modelos de IA de terceros.",
+        "a": "AIVO es una plataforma de aprendizaje con IA adaptativo creada para el alumnado neurodivergente de K-12. Un padre, madre o docente completa una evaluación breve y serena. AIVO la utiliza para crear un Virtual Brain —un modelo vivo de cómo aprende mejor un niño— y 14 tutores por materia adaptan su ritmo, ejemplos y presentación sensorial a ese perfil en tiempo real. El progreso se asigna a objetivos de tipo IEP y se comparte con familias, docentes y escuelas. Los datos del alumnado nunca se utilizan para entrenar modelos de IA de terceros.",
         "facts": [
           "Creado para el alumnado neurodivergente de K-12",
           "14 tutores por materia más un Cloud Coach",
@@ -4940,14 +4935,14 @@
             "outcome": "Una imagen inicial del alumno"
           },
           {
-            "title": "AIVO crea un Cerebro Virtual",
+            "title": "AIVO crea un Virtual Brain",
             "body": "AIVO convierte la evaluación y un suave descubrimiento de referencia en un perfil vivo de cómo aprende mejor el niño: ritmo, modalidades preferidas y comodidad sensorial.",
-            "detail": "El Cerebro Virtual se actualiza a medida que el alumno trabaja, ajustando la dificultad, el ritmo, la modalidad y la presentación sensorial. Permanece privado para el alumno y sus tutores legales.",
+            "detail": "El Virtual Brain se actualiza a medida que el alumno trabaja, ajustando la dificultad, el ritmo, la modalidad y la presentación sensorial. Permanece privado para el alumno y sus tutores legales.",
             "outcome": "Un modelo de alumno vivo y privado"
           },
           {
             "title": "El niño aprende con un tutor",
-            "body": "El Cloud Coach y 14 tutores por materia enseñan a partir del Cerebro Virtual, adaptando ejemplos, ritmo y pausas en tiempo real, sin cronómetros ni presión.",
+            "body": "El Cloud Coach y 14 tutores por materia enseñan a partir del Virtual Brain, adaptando ejemplos, ritmo y pausas en tiempo real, sin cronómetros ni presión.",
             "detail": "Los modos sensorialmente amables reducen el ruido visual y el movimiento, mientras que la supervisión humana, el filtrado de contenido y la minimización de prompts mantienen la experiencia segura.",
             "outcome": "Enseñanza personalizada en tiempo real"
           },
@@ -4964,7 +4959,7 @@
         "sub": "Los componentes que hay detrás de cada sesión adaptativa.",
         "items": [
           {
-            "title": "El Cerebro Virtual",
+            "title": "El Virtual Brain",
             "body": "Un modelo por alumno que capta cómo aprende un niño y ajusta cada sesión a ello."
           },
           {
@@ -4999,7 +4994,7 @@
           },
           {
             "title": "Usados para personalizar",
-            "body": "Esas señales impulsan el Cerebro Virtual del alumno y la adaptación en tiempo real de los tutores."
+            "body": "Esas señales impulsan el Virtual Brain del alumno y la adaptación en tiempo real de los tutores."
           },
           {
             "title": "Mantenidos privados",
@@ -5022,7 +5017,7 @@
           },
           {
             "title": "Seguridad",
-            "body": "Cifrado en tránsito y en reposo, MFA y acceso basado en roles, y un programa SOC 2 en curso."
+            "body": "Cifrado en tránsito, almacenamiento cifrado de documentos, MFA y acceso basado en roles, y un programa SOC 2 en curso."
           },
           {
             "title": "SSO y gestión de listas",
@@ -5030,7 +5025,7 @@
           },
           {
             "title": "Accesibilidad",
-            "body": "Un objetivo WCAG 2.2 AA en toda la plataforma, con documentación VPAT disponible a petición."
+            "body": "Un objetivo WCAG 2.2 AA en toda la plataforma, con las combinaciones de tecnología de asistencia probadas publicadas en la página de accesibilidad."
           },
           {
             "title": "Controles de administración",
@@ -5085,12 +5080,12 @@
         "sub": "Respuestas rápidas a lo que más preguntan familias, educadores y equipos de TI.",
         "items": [
           {
-            "q": "¿Qué es un Cerebro Virtual?",
-            "a": "Un Cerebro Virtual es el modelo por alumno de AIVO sobre cómo aprende mejor un niño: su ritmo, sus modalidades preferidas y su comodidad sensorial. Se construye a partir de una breve evaluación y una suave línea de base, se actualiza a medida que el alumno trabaja y permanece privado para el alumno y sus tutores legales."
+            "q": "¿Qué es un Virtual Brain?",
+            "a": "Un Virtual Brain es el modelo por alumno de AIVO sobre cómo aprende mejor un niño: su ritmo, sus modalidades preferidas y su comodidad sensorial. Se construye a partir de una breve evaluación y una suave línea de base, se actualiza a medida que el alumno trabaja y permanece privado para el alumno y sus tutores legales."
           },
           {
             "q": "¿Cómo personaliza AIVO el aprendizaje?",
-            "a": "Los 14 tutores por materia de AIVO enseñan a partir del Cerebro Virtual, ajustando la dificultad, el ritmo, los ejemplos, la modalidad y la presentación sensorial en tiempo real. No hay cronómetros ni presión de tiempo, y los modos sensorialmente amables reducen el ruido visual y el movimiento."
+            "a": "Los 14 tutores por materia de AIVO enseñan a partir del Virtual Brain, ajustando la dificultad, el ritmo, los ejemplos, la modalidad y la presentación sensorial en tiempo real. No hay cronómetros ni presión de tiempo, y los modos sensorialmente amables reducen el ruido visual y el movimiento."
           },
           {
             "q": "¿Es AIVO adecuado para el alumnado neurodivergente?",
@@ -5147,7 +5142,7 @@
     "pricing": {
       "meta": {
         "title": "Precios de AIVO — Planes Free, Pro, Premium y Enterprise",
-        "description": "Precios sencillos de AIVO: empieza gratis con 2 tutores y 60 min/semana — sin tarjeta, nunca. AIVO Pro cuesta $39.99/estudiante/mes y Premium $59.99/estudiante/mes, ambos con prueba gratis de 30 días (se requiere tarjeta; no se cobra hasta que termina la prueba). Planes Enterprise a medida para escuelas y distritos.",
+        "description": "Precios sencillos de AIVO: empieza gratis con 2 tutores y 60 min/semana — sin tarjeta, nunca. AIVO Pro cuesta $39.99/estudiante/mes y Premium $59.99/estudiante/mes, ambos con una prueba gratis de 14 días sin tarjeta. Planes Enterprise a medida para escuelas y distritos.",
         "keywords": "precios de AIVO, precios de software de educación especial, coste de app de aprendizaje, plan gratis, AIVO Pro, AIVO Premium, precios para escuelas y distritos"
       },
       "breadcrumb": "Precios",
@@ -5156,17 +5151,17 @@
       "hero": {
         "eyebrow": "Precios",
         "title": "Planes sencillos para familias y escuelas",
-        "sub": "Empieza con Free — sin tarjeta, nunca. Los planes de pago incluyen una prueba gratis de 30 días: se requiere tarjeta, pero no se te cobrará hasta que termine la prueba. Cambia o cancela cuando quieras."
+        "sub": "Empieza con Free — sin tarjeta, nunca. Los planes de pago incluyen una prueba gratis de 14 días sin tarjeta. Cambia o cancela cuando quieras."
       },
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Cuánto cuesta AIVO?",
-        "a": "AIVO Free es $0 para siempre: 2 tutores — Sage (Lengua y Literatura) y Nova (Matemáticas) — y 60 minutos semanales combinados de aprendizaje, sin tarjeta de crédito nunca. AIVO Pro cuesta $39.99 por estudiante al mes con ELA y Matemáticas ilimitadas más 2 materias adicionales a tu elección. AIVO Premium cuesta $59.99 por estudiante al mes con las 16 materias y los 14 tutores de IA. Todos los planes son por estudiante: cada estudiante tiene su propia suscripción y puedes añadir tantos estudiantes como quieras. Pro y Premium comienzan con una prueba gratuita de 30 días — se requiere una tarjeta desde el inicio pero no se cobra hasta que termina la prueba, y el plan pasa a ser de pago al finalizar la prueba salvo que canceles antes. Escuelas y distritos reciben precios Enterprise personalizados.",
+        "a": "AIVO Free es $0 para siempre: 2 tutores — Sage (Lectura y Escritura) y Nova (Matemáticas) — y 60 minutos semanales combinados de aprendizaje, sin tarjeta de crédito nunca. AIVO Pro cuesta $39.99 por estudiante al mes con Lectura, Escritura y Matemáticas ilimitadas más 2 materias adicionales a tu elección. AIVO Premium cuesta $59.99 por estudiante al mes con las 16 materias y los 14 tutores de IA. Todos los planes son por estudiante: cada estudiante tiene su propia suscripción y puedes añadir tantos estudiantes como quieras. Pro y Premium comienzan con una prueba gratis de 14 días sin tarjeta; al terminar la prueba, decides si añades un método de pago para continuar. Escuelas y distritos reciben precios Enterprise personalizados.",
         "facts": [
           "Free: 2 tutores (Sage y Nova), 60 min/semana — sin tarjeta, nunca",
-          "Pro: $39.99/estudiante/mes — lengua y matemáticas ilimitadas, más 2 asignaturas que eliges",
+          "Pro: $39.99/estudiante/mes — lectura, escritura y matemáticas ilimitadas, más 2 asignaturas que eliges",
           "Premium: $59.99/estudiante/mes — las 16 asignaturas, los 14 tutores de IA",
-          "Prueba gratis de 30 días en los planes de pago — se requiere tarjeta; no se cobra hasta que termina la prueba",
+          "Prueba gratis de 14 días en los planes de pago — sin tarjeta",
           "Enterprise: precios a medida para escuelas y distritos"
         ]
       },
@@ -5180,7 +5175,7 @@
           "per": "",
           "features": [
             "1 perfil de estudiante",
-            "2 tutores: Sage (lengua y literatura en inglés) y Nova (matemáticas)",
+            "2 tutores: Sage (lectura y escritura) y Nova (matemáticas)",
             "60 minutos de aprendizaje por semana (compartidos)",
             "Panel de progreso",
             "Sin tarjeta de crédito — nunca"
@@ -5195,13 +5190,13 @@
           "price": "$39.99",
           "per": "/estudiante/mes",
           "features": [
-            "Hasta 3 estudiantes",
-            "Lengua y literatura en inglés y matemáticas ilimitadas",
+            "Estudiantes ilimitados — cada uno se factura por estudiante",
+            "Lectura, escritura y matemáticas ilimitadas",
             "2 asignaturas adicionales que tú eliges",
-            "Prueba gratis de 30 días — se requiere tarjeta; no se cobra hasta que termina la prueba",
+            "Prueba gratis de 14 días — sin tarjeta",
             "Cancela cuando quieras"
           ],
-          "cta": "Probar 30 días gratis",
+          "cta": "Empieza la prueba gratis de 14 días",
           "featured": true
         },
         {
@@ -5211,13 +5206,13 @@
           "price": "$59.99",
           "per": "/estudiante/mes",
           "features": [
-            "Hasta 5 estudiantes",
+            "Estudiantes ilimitados — cada uno se factura por estudiante",
             "Las 16 asignaturas — los 14 tutores de IA",
             "Habla y aprendizaje socioemocional incluidos",
-            "Prueba gratis de 30 días — se requiere tarjeta; no se cobra hasta que termina la prueba",
+            "Prueba gratis de 14 días — sin tarjeta",
             "Cancela cuando quieras"
           ],
-          "cta": "Probar 30 días gratis",
+          "cta": "Empieza la prueba gratis de 14 días",
           "featured": false
         },
         {
@@ -5263,7 +5258,7 @@
         "sub": "Lo esencial nunca es un extra de pago.",
         "items": [
           "Tutores de IA para cada asignatura incluida",
-          "Un Cerebro Virtual privado por estudiante",
+          "Un Virtual Brain privado por estudiante",
           "Espacio de Calma adaptado a lo sensorial",
           "Paneles de progreso en lenguaje claro",
           "Privacidad alineada con COPPA, sin anuncios",
@@ -5275,12 +5270,12 @@
         "sub": "Los detalles prácticos, por adelantado.",
         "items": [
           {
-            "q": "¿Cómo funciona la prueba gratis de 30 días?",
-            "a": "AIVO Pro y AIVO Premium incluyen una prueba gratis de 30 días. Se requiere una tarjeta para empezar la prueba, pero no se cobra durante los 30 días. Al terminar la prueba, el plan se convierte automáticamente en una suscripción de pago salvo que canceles antes. El plan Free nunca necesita tarjeta."
+            "q": "¿Cómo funciona la prueba gratis de 14 días?",
+            "a": "AIVO Pro y AIVO Premium incluyen una prueba gratis de 14 días sin tarjeta. Al terminar la prueba, decides si añades un método de pago para continuar; nada se convierte en una suscripción de pago por sí solo. El plan Free nunca necesita tarjeta."
           },
           {
             "q": "¿Necesito una tarjeta de crédito?",
-            "a": "Para Free no — AIVO Free no necesita tarjeta, nunca. Las pruebas de los planes de pago sí requieren una tarjeta desde el inicio, pero no se te cobrará hasta que termine la prueba, y puedes cancelar antes en Ajustes → Facturación."
+            "a": "Para Free no — AIVO Free no necesita tarjeta, nunca. Los planes de pago incluyen una prueba gratis de 14 días sin tarjeta; al terminar la prueba decides si añades un método de pago para continuar, y puedes cancelar en cualquier momento desde Ajustes → Facturación."
           },
           {
             "q": "¿Puedo cambiar o cancelar mi plan?",
@@ -5300,10 +5295,10 @@
           }
         ]
       },
-      "disclaimer": "Prueba gratis de 30 días en los planes de pago — se requiere tarjeta y no se te cobrará hasta que termine la prueba. El plan Free no necesita tarjeta.",
+      "disclaimer": "Prueba gratis de 14 días en los planes de pago — sin tarjeta. El plan Free tampoco necesita tarjeta.",
       "finalCta": {
         "title": "Encuentra el plan que encaja con tu estudiante",
-        "body": "Empieza con Free en minutos — sin tarjeta — o prueba Pro o Premium gratis durante 30 días. Escuelas y distritos: hablad con nuestro equipo.",
+        "body": "Empieza con Free en minutos — sin tarjeta — o prueba Pro o Premium gratis durante 14 días. Escuelas y distritos: hablad con nuestro equipo.",
         "primary": "Empezar gratis",
         "primaryHref": "/signup?plan=free",
         "secondary": "Hablar con nuestro equipo",
@@ -5313,14 +5308,14 @@
     "tutorsPage": {
       "meta": {
         "title": "Conoce a los tutores IA de AIVO — 14 guías de materia adaptativos para K-12",
-        "description": "Explora los 14 tutores de IA de AIVO, desde Nova para mates hasta Sage para lectura. Cada uno enseña a partir del Cerebro Virtual de tu hijo, adaptando el ritmo, los ejemplos y la carga sensorial, con un progreso alineado al IEP.",
+        "description": "Explora los 14 tutores de IA de AIVO, desde Nova para mates hasta Sage para lectura. Cada uno enseña a partir del Virtual Brain de tu hijo, adaptando el ritmo, los ejemplos y la carga sensorial, con un progreso alineado al IEP.",
         "keywords": "tutores de IA, tutoría adaptativa, tutor de matemáticas, tutor de lectura, tutor de ciencias, educación especial, aprendizaje neurodivergente, tutoría K-12"
       },
       "breadcrumb": "Tutores IA",
       "hero": {
         "eyebrow": "Tutores IA",
         "title": "Catorce tutores pacientes. Uno para cada materia.",
-        "sub": "Cada tutor de AIVO domina su área y enseña a partir del Cerebro Virtual de tu hijo, adaptando ejemplos, ritmo y carga sensorial en tiempo real. Sin prisas, siempre con amabilidad.",
+        "sub": "Cada tutor de AIVO domina su área y enseña a partir del Virtual Brain de tu hijo, adaptando ejemplos, ritmo y carga sensorial en tiempo real. Sin prisas, siempre con amabilidad.",
         "ctaPrimary": "Prueba gratis",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Cómo funciona AIVO",
@@ -5330,11 +5325,11 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Qué son los tutores IA de AIVO?",
-        "a": "Los tutores de IA de AIVO son 14 especialistas por materia —que abarcan matemáticas, lectura, ciencias, historia, programación, lenguaje, aprendizaje socioemocional y más— además de un Cloud Coach. Cada tutor enseña a partir del Cerebro Virtual de un alumno, adaptando el ritmo, los ejemplos, la modalidad y la presentación sensorial en tiempo real. Los tutores comparten un único perfil de alumno privado, de modo que el apoyo se mantiene coherente entre materias y el progreso se asigna a objetivos de tipo IEP.",
+        "a": "Los tutores de IA de AIVO son 14 especialistas que cubren 16 materias — matemáticas, lectura, escritura, ciencias, estudios sociales, programación, habla, aprendizaje socioemocional, geografía, música, educación física, lenguas del mundo, ingeniería, función ejecutiva, habilidades para la vida y arte — además de un Cloud Coach. Cada tutor enseña a partir del Virtual Brain del estudiante, adaptando el ritmo, los ejemplos, la modalidad y la presentación sensorial en tiempo real. Los tutores comparten un único perfil privado del estudiante, de modo que el apoyo se mantiene coherente entre materias y el progreso se corresponde con objetivos de tipo IEP.",
         "facts": [
           "14 tutores por materia, más un Cloud Coach",
           "Adaptan el ritmo, los ejemplos y la carga sensorial en vivo",
-          "Comparten un único Cerebro Virtual privado",
+          "Comparten un único Virtual Brain privado",
           "Sin cronómetros ni presión de tiempo",
           "Progreso alineado al IEP para los adultos"
         ]
@@ -5344,7 +5339,7 @@
         "sub": "Un equipo, una comprensión compartida de tu alumno.",
         "items": [
           {
-            "title": "Enseñan a partir del Cerebro Virtual",
+            "title": "Enseñan a partir del Virtual Brain",
             "body": "Cada tutor lee el mismo modelo de alumno privado, de modo que una fortaleza en una materia informa el apoyo en otra."
           },
           {
@@ -5371,11 +5366,11 @@
         "items": [
           {
             "q": "¿Cuántos tutores IA tiene AIVO?",
-            "a": "AIVO tiene 14 tutores por materia —que abarcan matemáticas, inglés y lectura, ciencias, historia, programación, lenguaje, aprendizaje socioemocional, geografía, música, educación física y salud, lenguas del mundo, STEM, habilidades para la vida y artes creativas— además de un Cloud Coach que guía la experiencia general."
+            "a": "AIVO tiene 14 tutores por materia que cubren 16 materias — matemáticas, lectura, escritura, ciencias, estudios sociales, programación, habla, aprendizaje socioemocional, geografía, música, educación física, lenguas del mundo, ingeniería, función ejecutiva, habilidades para la vida y arte — además de un Cloud Coach que guía la experiencia general."
           },
           {
             "q": "¿Puede mi hijo trabajar con más de un tutor?",
-            "a": "Sí. Los alumnos pueden moverse entre cualquiera de los tutores y, como todos enseñan a partir del mismo Cerebro Virtual, el apoyo se mantiene coherente entre materias."
+            "a": "Sí. Los alumnos pueden moverse entre cualquiera de los tutores y, como todos enseñan a partir del mismo Virtual Brain, el apoyo se mantiene coherente entre materias."
           },
           {
             "q": "¿Los tutores IA sustituyen a los docentes?",
@@ -5410,7 +5405,7 @@
       "exampleChild": "Alumno",
       "focusTitle": "Áreas de enfoque",
       "teamTitle": "Conoce al resto del equipo",
-      "teamSub": "Los {count} tutores comparten el Cerebro Virtual privado de tu alumno.",
+      "teamSub": "Los {count} tutores comparten el Virtual Brain privado de tu alumno.",
       "metaTitle": "{name} — El tutor IA de {subject} de AIVO para K-12",
       "metaDescription": "{summary} Creado para el alumnado neurodivergente de K-12, con un progreso alineado al IEP.",
       "ctaTitle": "Empieza a aprender con {name}",
@@ -5423,7 +5418,7 @@
     "families": {
       "meta": {
         "title": "AIVO para familias — Apoyo de aprendizaje adaptativo para niños neurodivergentes",
-        "description": "Descubre cómo AIVO ayuda a tu hijo a aprender con un Cerebro Virtual privado, 14 tutores de IA pacientes, un espacio sereno y un progreso alineado al IEP que puedes seguir. Comienza una prueba gratuita de 30 días.",
+        "description": "Descubre cómo AIVO ayuda a tu hijo a aprender con un Virtual Brain privado, 14 tutores de IA pacientes, un espacio sereno y un progreso alineado al IEP que puedes seguir. Comienza una prueba gratis de 14 días.",
         "keywords": "app de aprendizaje para niños neurodivergentes, ayuda con los deberes, educación especial en casa, seguimiento de IEP para padres, aprendizaje autismo TDAH, K-12"
       },
       "breadcrumb": "Para familias",
@@ -5435,7 +5430,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Ver cómo funciona",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Empieza gratis — sin tarjeta · Prueba de 30 días en planes de pago · Diseñado para la privacidad infantil",
+        "trust": "Empieza gratis — sin tarjeta · Prueba de 14 días en planes de pago · Diseñado para la privacidad infantil",
         "highlights": [
           {
             "value": "14",
@@ -5454,7 +5449,7 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Cómo ayuda AIVO a mi hijo?",
-        "a": "AIVO crea un Cerebro Virtual privado —un modelo de cómo aprende mejor tu hijo— y 14 tutores de IA pacientes enseñan a partir de él, adaptando el ritmo, los ejemplos y la carga sensorial en tiempo real. No hay cronómetros ni presión, un Espacio de calma está siempre a un toque de distancia, y sigues el progreso real en lenguaje claro, alineado con los objetivos del IEP de tu hijo. Los datos de tu hijo nunca se venden ni se utilizan para entrenar modelos de IA externos.",
+        "a": "AIVO crea un Virtual Brain privado —un modelo de cómo aprende mejor tu hijo— y 14 tutores de IA pacientes enseñan a partir de él, adaptando el ritmo, los ejemplos y la carga sensorial en tiempo real. No hay cronómetros ni presión, un Espacio de calma está siempre a un toque de distancia, y sigues el progreso real en lenguaje claro, alineado con los objetivos del IEP de tu hijo. Los datos de tu hijo nunca se venden ni se utilizan para entrenar modelos de IA externos.",
         "facts": [
           "Un espacio sereno y con pocas distracciones, sin presión de tiempo",
           "Los tutores se adaptan al ritmo y a los intereses de tu hijo",
@@ -5549,7 +5544,7 @@
           },
           {
             "q": "¿Cuánto cuesta?",
-            "a": "Las familias pueden empezar gratis con 2 tutores y 60 minutos a la semana — sin tarjeta de crédito. AIVO Pro cuesta $39.99/estudiante/mes y Premium $59.99/estudiante/mes, ambos con prueba gratis de 30 días (se requiere tarjeta; no se cobra hasta que termina la prueba) — consulta la página de precios."
+            "a": "Las familias pueden empezar gratis con 2 tutores y 60 minutos a la semana — sin tarjeta de crédito. AIVO Pro cuesta $39.99/estudiante/mes y Premium $59.99/estudiante/mes, ambos con una prueba gratis de 14 días sin tarjeta — consulta la página de precios."
           },
           {
             "q": "¿En qué se diferencia de una app de aprendizaje normal?",
@@ -5559,7 +5554,7 @@
       },
       "cta": {
         "title": "Empieza gratis para tu familia",
-        "body": "Una forma más amable de aprender para tu hijo — empieza gratis sin tarjeta, o prueba un plan de pago gratis durante 30 días.",
+        "body": "Una forma más amable de aprender para tu hijo — empieza gratis sin tarjeta, o prueba un plan de pago gratis durante 14 días.",
         "primary": "Prueba gratis",
         "primaryHref": "/signup",
         "secondary": "Ver precios",
@@ -5600,7 +5595,7 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Cómo funciona AIVO para escuelas y distritos?",
-        "a": "AIVO le da a cada estudiante un Cerebro Virtual privado y 14 tutores adaptativos que personalizan el aprendizaje y se asignan a objetivos de IEP, mientras que los administradores obtienen aprovisionamiento centralizado, SSO y gestión de listas de clase, paneles basados en roles e informes de progreso. AIVO opera como funcionario escolar según FERPA, se alinea con COPPA y ofrece un Acuerdo de Distrito y un Anexo de Procesamiento de Datos. Los datos del alumnado nunca se venden ni se utilizan para entrenar modelos de IA de terceros.",
+        "a": "AIVO le da a cada estudiante un Virtual Brain privado y 14 tutores adaptativos que personalizan el aprendizaje y se asignan a objetivos de IEP, mientras que los administradores obtienen aprovisionamiento centralizado, SSO y gestión de listas de clase, paneles basados en roles e informes de progreso. AIVO opera como funcionario escolar según FERPA, se alinea con COPPA y ofrece un Acuerdo de Distrito y un Anexo de Procesamiento de Datos. Los datos del alumnado nunca se venden ni se utilizan para entrenar modelos de IA de terceros.",
         "facts": [
           "Aprendizaje personalizado y alineado al IEP para cada estudiante",
           "SSO y gestión de listas de clase para los sistemas de identidad del distrito",
@@ -5651,7 +5646,7 @@
           },
           {
             "title": "Seguridad",
-            "body": "Cifrado en tránsito y en reposo, MFA y acceso basado en roles, y un programa SOC 2 en curso."
+            "body": "Cifrado en tránsito, almacenamiento cifrado de documentos, MFA y acceso basado en roles, SOC 2 en curso."
           },
           {
             "title": "SSO y gestión de listas",
@@ -5659,7 +5654,7 @@
           },
           {
             "title": "Accesibilidad",
-            "body": "Un objetivo WCAG 2.2 AA en toda la plataforma, con VPAT disponible a petición."
+            "body": "Un objetivo WCAG 2.2 AA en toda la plataforma, con las combinaciones de tecnología de asistencia probadas publicadas en la página de accesibilidad."
           },
           {
             "title": "Gobernanza de datos",
@@ -5703,7 +5698,7 @@
           },
           {
             "q": "¿Es AIVO accesible?",
-            "a": "AIVO tiene como objetivo WCAG 2.2 AA en toda la plataforma y puede proporcionar documentación VPAT a petición."
+            "a": "AIVO tiene como objetivo WCAG 2.2 AA en toda la plataforma; los resultados de pruebas con tecnologías de asistencia se publican, y un ACR se publicará después de una auditoría externa planificada."
           },
           {
             "q": "¿Cómo se implementa AIVO en un distrito?",
@@ -5759,7 +5754,7 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Cómo funciona AIVO para todo un distrito?",
-        "a": "AIVO le da a cada estudiante del distrito un Cerebro Virtual privado y 14 tutores adaptativos que personalizan el aprendizaje y se asignan a objetivos de IEP, mientras que un equipo central aprovisiona escuelas, administradores y plazas desde una sola consola. Se conecta con la identidad y la gestión de listas del distrito, ofrece paneles basados en roles e informes entre escuelas, y se rige por un Acuerdo de Distrito y un DPA, con alineación con COPPA y FERPA y sin entrenamiento de modelos de terceros con datos del alumnado.",
+        "a": "AIVO le da a cada estudiante del distrito un Virtual Brain privado y 14 tutores adaptativos que personalizan el aprendizaje y se asignan a objetivos de IEP, mientras que un equipo central aprovisiona escuelas, administradores y plazas desde una sola consola. Se conecta con la identidad y la gestión de listas del distrito, ofrece paneles basados en roles e informes entre escuelas, y se rige por un Acuerdo de Distrito y un DPA, con alineación con COPPA y FERPA y sin entrenamiento de modelos de terceros con datos del alumnado.",
         "facts": [
           "Aprovisionamiento central en cada escuela",
           "SSO y gestión automatizada de listas de clase",
@@ -5810,7 +5805,7 @@
           },
           {
             "title": "Seguridad",
-            "body": "Cifrado en tránsito y en reposo, MFA y acceso basado en roles, y un programa SOC 2 en curso."
+            "body": "Cifrado en tránsito, almacenamiento cifrado de documentos, MFA y acceso basado en roles, SOC 2 en curso."
           },
           {
             "title": "SSO y gestión de listas",
@@ -5818,7 +5813,7 @@
           },
           {
             "title": "Accesibilidad",
-            "body": "Un objetivo WCAG 2.2 AA en toda la plataforma, con VPAT disponible a petición."
+            "body": "Un objetivo WCAG 2.2 AA en toda la plataforma, con las combinaciones de tecnología de asistencia probadas publicadas en la página de accesibilidad."
           },
           {
             "title": "Gobernanza de datos",
@@ -5870,7 +5865,7 @@
           },
           {
             "q": "¿Es AIVO accesible?",
-            "a": "AIVO tiene como objetivo WCAG 2.2 AA en toda la plataforma y puede proporcionar documentación VPAT a petición."
+            "a": "AIVO tiene como objetivo WCAG 2.2 AA en toda la plataforma; los resultados de pruebas con tecnologías de asistencia se publican, y un ACR se publicará después de una auditoría externa planificada."
           }
         ]
       },
@@ -5886,7 +5881,7 @@
     "specialEducation": {
       "meta": {
         "title": "AIVO para educación especial — Aprendizaje neuroafirmativo y alineado al IEP",
-        "description": "AIVO está creado para la educación especial: un Cerebro Virtual privado por alumno, tutores adaptativos conscientes de lo sensorial, objetivos y seguimiento del progreso alineados al IEP, y evidencia lista para las reuniones de IEP.",
+        "description": "AIVO está creado para la educación especial: un Virtual Brain privado por alumno, tutores adaptativos conscientes de lo sensorial, objetivos y seguimiento del progreso alineados al IEP, y evidencia lista para las reuniones de IEP.",
         "keywords": "software de educación especial, seguimiento de objetivos IEP, aprendizaje neurodivergente, adaptaciones, seguimiento del progreso, aprendizaje autismo TDAH dislexia"
       },
       "breadcrumb": "Educación especial",
@@ -5918,7 +5913,7 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Cómo apoya AIVO la educación especial?",
-        "a": "AIVO crea un Cerebro Virtual privado para cada alumno y adapta el ritmo, los ejemplos, la modalidad y la carga sensorial en tiempo real en todos los niveles de funcionamiento. El aprendizaje se asigna a objetivos de tipo IEP con seguimiento del progreso, de modo que los gestores de caso y los docentes disponen de evidencia medible para las revisiones. Admite adaptaciones como la conversión de texto a voz y la reducción de la carga visual, funciona con supervisión humana y nunca utiliza los datos del alumnado para entrenar modelos de IA de terceros.",
+        "a": "AIVO crea un Virtual Brain privado para cada alumno y adapta el ritmo, los ejemplos, la modalidad y la carga sensorial en tiempo real en todos los niveles de funcionamiento. El aprendizaje se asigna a objetivos de tipo IEP con seguimiento del progreso, de modo que los gestores de caso y los docentes disponen de evidencia medible para las revisiones. Admite adaptaciones como la conversión de texto a voz y la reducción de la carga visual, funciona con supervisión humana y nunca utiliza los datos del alumnado para entrenar modelos de IA de terceros.",
         "facts": [
           "Diseñado para todos los niveles de funcionamiento",
           "Objetivos alineados al IEP con seguimiento del progreso",
@@ -6021,7 +6016,7 @@
           },
           {
             "q": "¿Cuánto cuesta?",
-            "a": "Las familias pueden empezar con una prueba gratuita de 30 días. Los precios para escuelas y distritos se adaptan al tamaño y a las necesidades: consulta los precios o habla con nuestro equipo."
+            "a": "Las familias pueden empezar con una prueba gratis de 14 días, sin tarjeta. Los precios para escuelas y distritos se adaptan al tamaño y a las necesidades: consulta los precios o habla con nuestro equipo."
           }
         ]
       },
@@ -6188,14 +6183,14 @@
     "features": {
       "meta": {
         "title": "Funciones de AIVO — La plataforma de aprendizaje adaptativo para K-12 neurodivergente",
-        "description": "Explora la plataforma de AIVO: un Cerebro Virtual privado por alumno, 14 tutores de IA adaptativos, diseño consciente de lo sensorial, objetivos alineados al IEP, paneles de información e IA con supervisión humana.",
+        "description": "Explora la plataforma de AIVO: un Virtual Brain privado por alumno, 14 tutores de IA adaptativos, diseño consciente de lo sensorial, objetivos alineados al IEP, paneles de información e IA con supervisión humana.",
         "keywords": "funciones de aprendizaje adaptativo, plataforma de tutores de IA, seguimiento de objetivos IEP, aprendizaje sensorialmente amable, plataforma de educación especial, K-12 neurodivergente"
       },
       "breadcrumb": "Funciones",
       "hero": {
         "eyebrow": "Plataforma",
         "title": "Todo lo que tu alumno necesita, en un solo lugar sereno",
-        "sub": "AIVO combina un Cerebro Virtual privado con tutores adaptativos, diseño consciente de lo sensorial y un progreso alineado al IEP: una plataforma completa creada para cómo aprenden realmente los niños neurodivergentes.",
+        "sub": "AIVO combina un Virtual Brain privado con tutores adaptativos, diseño consciente de lo sensorial y un progreso alineado al IEP: una plataforma completa creada para cómo aprenden realmente los niños neurodivergentes.",
         "ctaPrimary": "Prueba gratis",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Cómo funciona AIVO",
@@ -6209,7 +6204,7 @@
           },
           {
             "value": "1",
-            "label": "Cerebro Virtual privado por alumno"
+            "label": "Virtual Brain privado por alumno"
           },
           {
             "value": "IEP",
@@ -6220,9 +6215,9 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Qué es la plataforma AIVO?",
-        "a": "AIVO es una plataforma de aprendizaje con IA adaptativo para el alumnado neurodivergente de K-12. Crea un Cerebro Virtual privado para cada niño y luego deja que 14 tutores por materia enseñen a partir de él, adaptando el ritmo, los ejemplos, la modalidad y la carga sensorial en tiempo real. El aprendizaje se asigna a objetivos de tipo IEP con paneles en lenguaje claro para familias y educadores, y la IA funciona con supervisión humana y sin entrenamiento de modelos de terceros.",
+        "a": "AIVO es una plataforma de aprendizaje con IA adaptativo para el alumnado neurodivergente de K-12. Crea un Virtual Brain privado para cada niño y luego deja que 14 tutores por materia enseñen a partir de él, adaptando el ritmo, los ejemplos, la modalidad y la carga sensorial en tiempo real. El aprendizaje se asigna a objetivos de tipo IEP con paneles en lenguaje claro para familias y educadores, y la IA funciona con supervisión humana y sin entrenamiento de modelos de terceros.",
         "facts": [
-          "Un Cerebro Virtual privado por alumno",
+          "Un Virtual Brain privado por alumno",
           "14 tutores adaptativos por materia",
           "Consciente de lo sensorial, con pocas distracciones por defecto",
           "Objetivos y paneles alineados al IEP",
@@ -6234,7 +6229,7 @@
         "sub": "Los componentes que hay detrás de cada sesión adaptativa.",
         "items": [
           {
-            "title": "El Cerebro Virtual",
+            "title": "El Virtual Brain",
             "body": "Un modelo por alumno que capta cómo aprende un niño y ajusta cada sesión a ello."
           },
           {
@@ -6303,7 +6298,7 @@
         "items": [
           {
             "q": "¿Qué materias cubre AIVO?",
-            "a": "AIVO tiene 14 tutores por materia que abarcan matemáticas, lectura, ciencias, historia, programación, lenguaje, aprendizaje socioemocional, geografía, música, educación física y salud, lenguas del mundo, STEM, habilidades para la vida y artes creativas."
+            "a": "AIVO tiene 14 tutores por materia que cubren 16 materias: matemáticas, lectura, escritura, ciencias, estudios sociales, programación, habla, aprendizaje socioemocional, geografía, música, educación física, lenguas del mundo, ingeniería, función ejecutiva, habilidades para la vida y arte."
           },
           {
             "q": "¿Para quién es AIVO?",
@@ -6319,11 +6314,11 @@
           },
           {
             "q": "¿Es AIVO accesible?",
-            "a": "AIVO tiene como objetivo WCAG 2.2 AA en toda la plataforma, con modos sensorialmente amables y documentación VPAT disponible a petición."
+            "a": "AIVO tiene como objetivo WCAG 2.2 AA en toda la plataforma, con modos sensorialmente amables; publicamos los resultados de pruebas con tecnologías de asistencia, y un ACR se publicará después de una auditoría externa planificada."
           },
           {
             "q": "¿Cuánto cuesta?",
-            "a": "Las familias pueden empezar gratis sin tarjeta, o probar un plan de pago gratis durante 30 días (se requiere tarjeta; no se cobra hasta que termina la prueba). Los precios para escuelas y distritos son a medida — consulta la página de precios."
+            "a": "Las familias pueden empezar gratis sin tarjeta, o probar un plan de pago gratis durante 14 días sin tarjeta. Los precios para escuelas y distritos son a medida — consulta la página de precios."
           }
         ]
       },
@@ -6489,21 +6484,21 @@
     },
     "virtualBrain": {
       "meta": {
-        "title": "El Cerebro Virtual — Cómo AIVO personaliza cada sesión",
-        "description": "El Cerebro Virtual es el modelo privado y por alumno de AIVO sobre cómo aprende mejor un niño. Descubre cómo se construye, cómo adapta el ritmo y la carga sensorial en tiempo real, y cómo se mantiene privado.",
-        "keywords": "Cerebro Virtual, modelo de aprendizaje adaptativo, IA de aprendizaje personalizado, perfil de alumno, personalización neurodivergente, privacidad"
+        "title": "El Virtual Brain — Cómo AIVO personaliza cada sesión",
+        "description": "El Virtual Brain es el modelo privado y por alumno de AIVO sobre cómo aprende mejor un niño. Descubre cómo se construye, cómo adapta el ritmo y la carga sensorial en tiempo real, y cómo se mantiene privado.",
+        "keywords": "Virtual Brain, modelo de aprendizaje adaptativo, IA de aprendizaje personalizado, perfil de alumno, personalización neurodivergente, privacidad"
       },
-      "breadcrumb": "El Cerebro Virtual",
+      "breadcrumb": "El Virtual Brain",
       "hero": {
-        "eyebrow": "El Cerebro Virtual",
+        "eyebrow": "El Virtual Brain",
         "title": "Un modelo privado de cómo aprende mejor tu hijo",
-        "sub": "El Cerebro Virtual es el corazón de AIVO: un perfil vivo del ritmo, las modalidades y la comodidad sensorial de cada alumno, a partir del cual enseña cada tutor y que permanece privado para el alumno y sus tutores legales.",
+        "sub": "El Virtual Brain es el corazón de AIVO: un perfil vivo del ritmo, las modalidades y la comodidad sensorial de cada alumno, a partir del cual enseña cada tutor y que permanece privado para el alumno y sus tutores legales.",
         "ctaPrimary": "Prueba gratis",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Cómo funciona AIVO",
         "ctaSecondaryHref": "/how-it-works",
         "trust": "Privado por diseño · Se actualiza a medida que el alumno trabaja · Sin entrenamiento de modelos de terceros",
-        "panelTitle": "Qué capta el Cerebro Virtual",
+        "panelTitle": "Qué capta el Virtual Brain",
         "highlights": [
           {
             "value": "Ritmo",
@@ -6521,8 +6516,8 @@
       },
       "answer": {
         "eyebrow": "En resumen",
-        "q": "¿Qué es el Cerebro Virtual?",
-        "a": "El Cerebro Virtual es el modelo privado y por alumno de AIVO sobre cómo aprende mejor un niño: su ritmo, sus modalidades preferidas y su comodidad sensorial. Se construye a partir de una breve evaluación y una suave línea de base, se actualiza de forma continua a medida que el alumno trabaja, y es el perfil a partir del cual enseña cada uno de los 14 tutores de AIVO. Ajusta la dificultad, el ritmo, la modalidad y la presentación sensorial en tiempo real, y los datos del alumnado nunca se venden ni se utilizan para entrenar modelos de IA de terceros.",
+        "q": "¿Qué es el Virtual Brain?",
+        "a": "El Virtual Brain es el modelo privado y por alumno de AIVO sobre cómo aprende mejor un niño: su ritmo, sus modalidades preferidas y su comodidad sensorial. Se construye a partir de una breve evaluación y una suave línea de base, se actualiza de forma continua a medida que el alumno trabaja, y es el perfil a partir del cual enseña cada uno de los 14 tutores de AIVO. Ajusta la dificultad, el ritmo, la modalidad y la presentación sensorial en tiempo real, y los datos del alumnado nunca se venden ni se utilizan para entrenar modelos de IA de terceros.",
         "facts": [
           "Un modelo vivo y por alumno",
           "Creado a partir de evaluación + línea de base",
@@ -6532,7 +6527,7 @@
         ]
       },
       "features": {
-        "title": "Cómo funciona el Cerebro Virtual",
+        "title": "Cómo funciona el Virtual Brain",
         "sub": "Del primer hola a un perfil que crece con tu hijo.",
         "items": [
           {
@@ -6600,15 +6595,15 @@
         ]
       },
       "faq": {
-        "title": "Preguntas sobre el Cerebro Virtual",
+        "title": "Preguntas sobre el Virtual Brain",
         "sub": "Lo que más preguntan las familias y los educadores.",
         "items": [
           {
-            "q": "¿Es el Cerebro Virtual lo mismo que un \"Brain‑Clone\"?",
-            "a": "Sí. Es posible que lo veas mencionado como Brain‑Clone en nuestros documentos legales: es el mismo concepto, el modelo adaptativo, personalizado y por alumno de AIVO. En nuestro producto y marketing lo llamamos el Cerebro Virtual."
+            "q": "¿El Virtual Brain es lo mismo que un \"Brain Clone\"?",
+            "a": "Sí. Brain Clone fue un nombre anterior que quizá veas en materiales antiguos. El nombre del producto es Virtual Brain: el perfil gobernado por aprendiz de AIVO que tu familia revisa, corrige, exporta y puede eliminar."
           },
           {
-            "q": "¿Qué datos utiliza el Cerebro Virtual?",
+            "q": "¿Qué datos utiliza el Virtual Brain?",
             "a": "Utiliza las respuestas de la evaluación y las señales de aprendizaje para modelar el ritmo, las preferencias de modalidad y la comodidad sensorial. Solo recopila lo necesario para personalizar, con una minimización reforzada en las pantallas dirigidas a los niños."
           },
           {
@@ -6617,20 +6612,20 @@
           },
           {
             "q": "¿Es privado?",
-            "a": "Sí. El Cerebro Virtual permanece privado para el alumno y sus tutores legales, está cifrado, nunca se vende y nunca se utiliza para entrenar modelos de IA de terceros."
+            "a": "Sí. El Virtual Brain permanece privado para el alumno y sus tutores legales, está cifrado, nunca se vende y nunca se utiliza para entrenar modelos de IA de terceros."
           },
           {
             "q": "¿Puedo eliminarlo?",
-            "a": "Sí. Las familias y las escuelas pueden acceder, exportar o eliminar los datos del alumno, incluido el Cerebro Virtual, en cualquier momento."
+            "a": "Sí. Las familias y las escuelas pueden acceder, exportar o eliminar los datos del alumno, incluido el Virtual Brain, en cualquier momento."
           },
           {
             "q": "¿Qué tutores lo usan?",
-            "a": "Los 14 tutores de IA enseñan a partir del mismo Cerebro Virtual, de modo que el apoyo se mantiene coherente en todas las materias."
+            "a": "Los 14 tutores de IA enseñan a partir del mismo Virtual Brain, de modo que el apoyo se mantiene coherente en todas las materias."
           }
         ]
       },
       "cta": {
-        "title": "Crea el Cerebro Virtual de tu hijo",
+        "title": "Crea el Virtual Brain de tu hijo",
         "body": "Empieza gratis y descubre cómo AIVO personaliza el aprendizaje desde la primera sesión.",
         "primary": "Prueba gratis",
         "primaryHref": "/signup",
@@ -6673,7 +6668,7 @@
       "answer": {
         "eyebrow": "En resumen",
         "q": "¿Qué son los niveles de funcionamiento en AIVO?",
-        "a": "Los niveles de funcionamiento son la forma en que AIVO adapta la experiencia a las necesidades de cada alumno en lugar de asumir un único valor por defecto. El Cerebro Virtual sitúa a cada alumno en un espectro —desde el poco verbal hasta el estándar— y adapta la dificultad, el ritmo, la modalidad y la carga sensorial en consecuencia. Los niveles son un punto de partida, no una etiqueta: el Cerebro Virtual sigue ajustándose a medida que el alumno crece, y todo se asigna a objetivos de tipo IEP.",
+        "a": "Los niveles de funcionamiento son la forma en que AIVO adapta la experiencia a las necesidades de cada alumno en lugar de asumir un único valor por defecto. El Virtual Brain sitúa a cada alumno en un espectro —desde el poco verbal hasta el estándar— y adapta la dificultad, el ritmo, la modalidad y la carga sensorial en consecuencia. Los niveles son un punto de partida, no una etiqueta: el Virtual Brain sigue ajustándose a medida que el alumno crece, y todo se asigna a objetivos de tipo IEP.",
         "facts": [
           "Se adapta desde el poco verbal hasta el estándar",
           "Ajusta la dificultad, el ritmo y la modalidad",
@@ -6760,7 +6755,7 @@
           },
           {
             "q": "¿Es un nivel de funcionamiento una etiqueta permanente?",
-            "a": "No. Un nivel es un punto de partida, no una etiqueta. El Cerebro Virtual sigue ajustándose a medida que el alumno crece, de modo que la experiencia se mueve con él."
+            "a": "No. Un nivel es un punto de partida, no una etiqueta. El Virtual Brain sigue ajustándose a medida que el alumno crece, de modo que la experiencia se mueve con él."
           },
           {
             "q": "¿Cómo apoya AIVO a los alumnos poco verbales?",
@@ -6776,7 +6771,7 @@
           },
           {
             "q": "¿Puede cambiar el nivel con el tiempo?",
-            "a": "Sí. A medida que el alumno crece, el Cerebro Virtual actualiza el nivel y los apoyos en consecuencia."
+            "a": "Sí. A medida que el alumno crece, el Virtual Brain actualiza el nivel y los apoyos en consecuencia."
           }
         ]
       },
@@ -6800,15 +6795,15 @@
         "hero": {
           "eyebrow": "Nuestra misión",
           "title": "Ningún alumno se queda atrás",
-          "sub": "AIVO Learning nació de una convicción sencilla: cada estudiante merece una experiencia de aprendizaje que se adapte a él, y no al revés. Creamos un Cerebro Virtual privado para cada alumno, de modo que ningún niño se quede atrás, sin importar sus diferencias de aprendizaje, sus discapacidades o su nivel de funcionamiento."
+          "sub": "AIVO Learning nació de una convicción sencilla: cada estudiante merece una experiencia de aprendizaje que se adapte a él, y no al revés. Creamos un Virtual Brain privado para cada alumno, de modo que ningún niño se quede atrás, sin importar sus diferencias de aprendizaje, sus discapacidades o su nivel de funcionamiento."
         },
         "answer": {
           "eyebrow": "En resumen",
           "q": "¿Qué es AIVO Learning?",
-          "a": "AIVO Learning es una plataforma de aprendizaje adaptativo con IA creada para el alumnado neurodivergente de K-12. Crea un Cerebro Virtual privado —un modelo de cómo aprende mejor cada estudiante— y lo combina con tutores de IA pacientes y paneles claros para familias y educadores. AIVO está dirigida por un equipo de líderes de la sanidad, la educación, los negocios y el servicio público, y está diseñada para ser inclusiva, medible en su eficacia y alegre, de modo que ningún alumno se quede atrás.",
+          "a": "AIVO Learning es una plataforma de aprendizaje adaptativo con IA creada para el alumnado neurodivergente de K-12. Crea un Virtual Brain privado —un modelo de cómo aprende mejor cada estudiante— y lo combina con tutores de IA pacientes y paneles claros para familias y educadores. AIVO está dirigida por un equipo de líderes de la sanidad, la educación, los negocios y el servicio público, y está diseñada para ser inclusiva, medible en su eficacia y alegre, de modo que ningún alumno se quede atrás.",
           "facts": [
             "Fundada para que ningún alumno se quede atrás",
-            "Un Cerebro Virtual privado para cada estudiante",
+            "Un Virtual Brain privado para cada estudiante",
             "Creada para todos los niveles de funcionamiento y los IEP",
             "Dirigida por veteranos de la sanidad, la educación y la tecnología",
             "Inclusiva, medible y alegre por diseño"
@@ -6821,7 +6816,7 @@
             {
               "emoji": "🧬",
               "title": "Verdaderamente personalizado",
-              "body": "Cada interacción se adapta al Cerebro Virtual del alumno, un perfil único de cómo aprende mejor cada estudiante."
+              "body": "Cada interacción se adapta al Virtual Brain del alumno, un perfil único de cómo aprende mejor cada estudiante."
             },
             {
               "emoji": "♿",
@@ -6975,7 +6970,7 @@
                 "location": "Remoto"
               },
               {
-                "title": "Ingeniero de IA/ML — Cerebro Virtual",
+                "title": "Ingeniero de IA/ML — Virtual Brain",
                 "type": "Tiempo completo",
                 "location": "Remoto"
               },
@@ -7145,7 +7140,7 @@
           {
             "emoji": "🧠",
             "tag": "Investigación",
-            "title": "Qué modela realmente un \"Cerebro Virtual\"",
+            "title": "Qué modela realmente un \"Virtual Brain\"",
             "excerpt": "Las señales detrás del perfil vivo de un alumno, y los límites que establecemos.",
             "date": "Nov 2025",
             "read": 9
@@ -7154,7 +7149,7 @@
       }
     },
     "legal": {
-      "footer": "AIVO está diseñado con prácticas de datos del alumnado alineadas con COPPA, FERPA y SOC 2. ¿Tienes preguntas? privacy@aivolearning.com.",
+      "footer": "AIVO está diseñado para prácticas de datos del alumnado basadas en el consentimiento y controladas por el distrito. Nuestro examen SOC 2 Tipo II está en curso. ¿Tienes preguntas? privacy@aivolearning.com.",
       "updated": "Última actualización: enero de 2026 · Este resumen se ofrece con fines de diseño y no constituye asesoramiento legal.",
       "privacy": {
         "title": "Política de privacidad",
@@ -7166,7 +7161,7 @@
           },
           {
             "heading": "Cómo lo usamos",
-            "body": "Únicamente para ofrecer y mejorar la experiencia de cada alumno: construir el Cerebro Virtual, adaptar las lecciones y mostrar el progreso a los adultos autorizados."
+            "body": "Únicamente para ofrecer y mejorar la experiencia de cada alumno: construir el Virtual Brain, adaptar las lecciones y mostrar el progreso a los adultos autorizados."
           },
           {
             "heading": "Privacidad infantil (COPPA)",
@@ -7232,7 +7227,7 @@
         "sections": [
           {
             "heading": "Los niños son lo primero",
-            "body": "AIVO está diseñado para alumnos, incluidos los menores de 13 años. Recopilamos lo mínimo necesario para personalizar el aprendizaje, y un padre o tutor debe dar su consentimiento verificable antes de crear el Cerebro Virtual de un niño."
+            "body": "AIVO está diseñado para alumnos, incluidos los menores de 13 años. Recopilamos lo mínimo necesario para personalizar el aprendizaje, y un padre o tutor debe dar su consentimiento verificable antes de crear el Virtual Brain de un niño."
           },
           {
             "heading": "Control parental",
@@ -7286,7 +7281,7 @@
         "sections": [
           {
             "heading": "Certificaciones",
-            "body": "AIVO se alinea con los controles SOC 2 Tipo II y cumple con COPPA y FERPA. Los informes están disponibles para los distritos bajo acuerdo de confidencialidad a través del Centro de confianza."
+            "body": "Nuestro examen SOC 2 Tipo II está en curso (informe previsto para el cuarto trimestre de 2026). Nuestras prácticas COPPA y FERPA, el registro de subprocesadores y nuestro DPA están publicados en el Centro de confianza."
           },
           {
             "heading": "Subprocesadores",
@@ -7322,9 +7317,9 @@
         }
       },
       "sage": {
-        "subject": "Lengua y Lectura",
+        "subject": "Lectura y Escritura",
         "tagline": "Comprensión que crece sin agobios.",
-        "summary": "Sage es el tutor de lectura y lengua de AIVO. Reduce el desorden visual, lee en voz alta y desarrolla la comprensión y la escritura a un ritmo cómodo.",
+        "summary": "Sage es el tutor de lectura y escritura de AIVO. Reduce el desorden visual, lee en voz alta y desarrolla la comprensión y la escritura a un ritmo cómodo.",
         "adapts": [
           "Reduce el desorden visual y ofrece apoyo de lectura en voz alta",
           "Ajusta la complejidad del texto al nivel del alumno",
@@ -7362,9 +7357,9 @@
         }
       },
       "chrono": {
-        "subject": "Historia",
+        "subject": "Estudios Sociales",
         "tagline": "El pasado, cobrando vida a través de la narración.",
-        "summary": "Chrono es el tutor de historia de AIVO. Da vida a los acontecimientos con relatos, líneas de tiempo y relaciones de causa y efecto que anclan las fechas en su significado.",
+        "summary": "Chrono es el tutor de estudios sociales de AIVO. Da vida a los acontecimientos con relatos, líneas de tiempo y relaciones de causa y efecto que anclan las fechas en su significado.",
         "adapts": [
           "Plantea los acontecimientos como relatos con una causa y un efecto claros",
           "Usa líneas de tiempo visuales para ordenar cuándo ocurrió cada cosa",
@@ -7482,9 +7477,9 @@
         }
       },
       "vigor": {
-        "subject": "Educación Física y Salud",
+        "subject": "Educación Física",
         "tagline": "Movimiento y hábitos saludables, animados con suavidad.",
-        "summary": "Vigor es el tutor de educación física y salud de AIVO. Fomenta el movimiento y las rutinas saludables con indicaciones suaves y alcanzables.",
+        "summary": "Vigor es el tutor de educación física de AIVO. Fomenta el movimiento y las rutinas saludables con indicaciones suaves y alcanzables.",
         "adapts": [
           "Sugiere pausas de movimiento a la medida de la energía del alumno",
           "Mantiene las actividades sin presión e inclusivas",
@@ -7502,7 +7497,7 @@
         }
       },
       "lingua": {
-        "subject": "Idiomas",
+        "subject": "Idiomas del Mundo",
         "tagline": "Palabras nuevas, con calidez y repetición.",
         "summary": "Lingua es el tutor de idiomas del mundo de AIVO. Introduce nuevas lenguas con calidez, repetición y apoyo visual.",
         "adapts": [
@@ -7522,9 +7517,9 @@
         }
       },
       "forge": {
-        "subject": "STEM",
+        "subject": "Ingeniería",
         "tagline": "Diseñar, construir, experimentar.",
-        "summary": "Forge es el tutor de STEM e ingeniería de AIVO. Guía al alumno a través de retos de diseño que premian la creatividad y la perseverancia.",
+        "summary": "Forge es el tutor de ingeniería de AIVO. Guía al alumno a través de retos de diseño que premian la creatividad y la perseverancia.",
         "adapts": [
           "Plantea el aprendizaje como retos de construir y probar",
           "Normaliza la iteración: cada intento enseña algo",
@@ -7542,9 +7537,9 @@
         }
       },
       "compass": {
-        "subject": "Habilidades para la Vida",
+        "subject": "Función Ejecutiva y Habilidades para la Vida",
         "tagline": "Autonomía y rutinas del día a día.",
-        "summary": "Compass es el tutor de habilidades para la vida de AIVO. Fomenta la autonomía y las rutinas de función ejecutiva que perduran más allá de la pantalla.",
+        "summary": "Compass es el tutor de función ejecutiva y habilidades para la vida de AIVO. Fomenta la autonomía y las rutinas de función ejecutiva que perduran más allá de la pantalla.",
         "adapts": [
           "Divide las rutinas en pasos visuales y marcables",
           "Desarrolla la planificación y la gestión del tiempo de forma gradual",
@@ -7562,9 +7557,9 @@
         }
       },
       "muse": {
-        "subject": "Artes Creativas",
+        "subject": "Arte",
         "tagline": "Imaginación, en libertad.",
-        "summary": "Muse es el tutor de artes creativas de AIVO. Despierta la imaginación a través del arte y la expresión personal, sin respuestas incorrectas.",
+        "summary": "Muse es el tutor de arte de AIVO. Despierta la imaginación a través del arte y la expresión personal, sin respuestas incorrectas.",
         "adapts": [
           "Ofrece propuestas abiertas, sin ninguna presión por hacerlo «bien»",
           "Anima al estilo personal y a la libre elección",
@@ -7597,7 +7592,7 @@
         "desc": "Elimina el desorden visual y lee en voz alta para mejorar la comprensión.",
         "emoji": "📚",
         "name": "Sage",
-        "subject": "Inglés y lectura"
+        "subject": "Lectura y Escritura"
       },
       {
         "bg": "#FEF7E6",
@@ -7613,7 +7608,7 @@
         "desc": "Da vida al pasado a través de historias y líneas de tiempo.",
         "emoji": "🏛️",
         "name": "Chrono",
-        "subject": "Historia"
+        "subject": "Estudios Sociales"
       },
       {
         "bg": "#E6FAFE",
@@ -7661,7 +7656,7 @@
         "desc": "Anima al movimiento y a los hábitos saludables con indicaciones suaves.",
         "emoji": "🏃",
         "name": "Vigor",
-        "subject": "Educación física y salud"
+        "subject": "Educación Física"
       },
       {
         "bg": "#E6F6FE",
@@ -7669,7 +7664,7 @@
         "desc": "Presenta palabras nuevas con cercanía y repetición.",
         "emoji": "🌐",
         "name": "Lingua",
-        "subject": "Idiomas"
+        "subject": "Idiomas del Mundo"
       },
       {
         "bg": "#FEECEB",
@@ -7677,7 +7672,7 @@
         "desc": "Diseña, construye y experimenta a través de retos de ingeniería.",
         "emoji": "⚙️",
         "name": "Forge",
-        "subject": "STEM"
+        "subject": "Ingeniería"
       },
       {
         "bg": "#FEF1E7",
@@ -7685,7 +7680,7 @@
         "desc": "Fomenta la autonomía y las rutinas de funciones ejecutivas.",
         "emoji": "🧭",
         "name": "Compass",
-        "subject": "Habilidades para la vida"
+        "subject": "Función Ejecutiva y Habilidades para la Vida"
       },
       {
         "bg": "#F5ECFE",
@@ -7693,7 +7688,7 @@
         "desc": "Despierta la imaginación a través del arte y la expresión personal.",
         "emoji": "🎨",
         "name": "Muse",
-        "subject": "Artes creativas"
+        "subject": "Arte"
       }
     ],
     "aivoPad": {
@@ -13360,7 +13355,7 @@
         "yes": "Sí",
         "no": "No",
         "unsure": "No estoy seguro",
-        "meetBrain": "Conoce el Cerebro Virtual de {who}",
+        "meetBrain": "Conoce el Virtual Brain de {who}",
         "brainSub": "Creado a partir de tus respuestas: AIVO sigue aprendiendo y se adapta sobre la marcha.",
         "profileError": "Aún no pudimos crear el perfil. Inténtalo de nuevo.",
         "superpowers": "Superpoderes",
@@ -13370,7 +13365,7 @@
         "consentText": "Soy el padre, la madre o el tutor legal de {who} y doy mi consentimiento.",
         "approvalError": "No se pudo registrar la aprobación: inténtalo de nuevo.",
         "creating": "Creando…",
-        "approveCreate": "Aprobar y crear el Cerebro Virtual",
+        "approveCreate": "Aprobar y crear el Virtual Brain",
         "createPin": "Crea un PIN para {who}",
         "pinSub": "Un PIN de 4 dígitos mantiene seguro el espacio de aprendizaje de {who}. Lo usará para empezar cada sesión.",
         "pinError": "No se pudo guardar el PIN: inténtalo de nuevo.",
@@ -13631,19 +13626,19 @@
         "asking": "Preguntando…",
         "askGrownUp": "Pídeselo a un adulto",
         "subjectNova": "Matemáticas",
-        "subjectSage": "Lengua y Literatura",
+        "subjectSage": "Lectura y Escritura",
         "subjectSpark": "Ciencias",
-        "subjectChrono": "Historia y Estudios Sociales",
+        "subjectChrono": "Estudios Sociales",
         "subjectPixel": "Programación y Pensamiento Computacional",
-        "subjectEcho": "Terapia del Habla y el Lenguaje",
+        "subjectEcho": "Habla",
         "subjectHarmony": "Aprendizaje Socioemocional",
         "subjectAtlas": "Geografía y Culturas del Mundo",
         "subjectCadence": "Música y Ritmo",
-        "subjectVigor": "Educación Física y Salud",
+        "subjectVigor": "Educación Física",
         "subjectLingua": "Idiomas del Mundo",
-        "subjectForge": "STEM e Ingeniería",
-        "subjectCompass": "Habilidades para la Vida y Función Ejecutiva",
-        "subjectMuse": "Artes Creativas y Expresión",
+        "subjectForge": "Ingeniería",
+        "subjectCompass": "Función Ejecutiva y Habilidades para la Vida",
+        "subjectMuse": "Arte",
         "surfaceNova": "Recta numérica",
         "surfaceSage": "Une palabras",
         "surfaceSpark": "Ciclo de vida",
@@ -13673,7 +13668,7 @@
         "subjectMath": "Matemáticas",
         "subjectEla": "Lectura y Escritura",
         "subjectScience": "Ciencias",
-        "subjectHistory": "Historia",
+        "subjectHistory": "Estudios Sociales",
         "subjectCoding": "Programación",
         "subjectSpeech": "Habla",
         "levelNew": "Emergente",
@@ -15134,7 +15129,7 @@
       "modSubtitle": "Cambia lo que se enseña o evalúa. Requiere la aprobación del equipo.",
       "stateNote": "El tiempo extendido (1.5×), el entorno de grupo reducido y el texto a voz están aprobados para la evaluación estatal. La lectura en voz alta de los textos de comprensión lectora no está permitida según la política estatal.",
       "stateTitle": "Adaptaciones para las pruebas estatales",
-      "subtitle": "Cambia cómo {name} accede al contenido, no lo que aprende. Se aplica en vivo a su Brain Clone.",
+      "subtitle": "Cambia cómo {name} accede al contenido, no lo que aprende.",
       "title": "Adaptaciones",
       "add": "Agregar adaptación",
       "addDetail": "Agregado por el docente",
@@ -15953,7 +15948,7 @@
       "exportTrace": "Exportar rastro (auditoría)",
       "flag": "Marcar esta decisión",
       "heroBody": "Un rastro transparente de la última adaptación: las señales, la regla y la acción. Diseñado para educadores escépticos y para el cumplimiento de la transparencia de la IA.",
-      "heroTitle": "¿Por qué el Brain Clone eligió esto?",
+      "heroTitle": "¿Por qué el Virtual Brain eligió esto?",
       "humanReviewable": "Revisable por humanos",
       "override": "Anular y enseñar"
     }
@@ -16181,7 +16176,7 @@
     "disclosureVal": "Al estudiante + padre/madre",
     "dwellLabel": "Velocidad de permanencia / escaneo",
     "dwellVal": "Ajustable 0,5–4 s",
-    "engineBody": "AIVO transforma su interfaz a lo largo de cinco niveles de funcionamiento, desde acceso completo por AAC/conmutador hasta independiente. Estos son los controles del motor; los valores predeterminados del estudiante provienen del Brain Clone.",
+    "engineBody": "AIVO transforma su interfaz a lo largo de cinco niveles de funcionamiento, desde acceso completo por AAC/conmutador hasta independiente. Estos son los controles del motor; los valores predeterminados del estudiante provienen del Virtual Brain.",
     "engineTitle": "El motor de niveles de funcionamiento",
     "escalationBody": "El lenguaje de autolesión, abuso o crisis activa una transferencia humana inmediata y una alerta al tutor + consejero.",
     "escalationCta": "Ver política de escalamiento",
@@ -16240,7 +16235,7 @@
     "trainingData": "Datos de entrenamiento",
     "trainingDataVal": "Sin PII de menores",
     "transparencyTitle": "Transparencia del modelo",
-    "trustCenterBody": "Informe SOC 2 Tipo II, resumen de pruebas de penetración, lista de subprocesadores, DPA y garantías de residencia de datos, disponibles para los distritos bajo acuerdo de confidencialidad.",
+    "trustCenterBody": "Nuestro examen SOC 2 Tipo II está en curso (informe previsto para el cuarto trimestre de 2026). Las prácticas de seguridad actuales, el registro de subprocesadores y nuestro DPA están publicados en el Centro de confianza y se facilitan a los distritos bajo acuerdo de confidencialidad cuando corresponde.",
     "trustCenterCta": "Abrir el Centro de Confianza",
     "trustCenterTitle": "Centro de Confianza",
     "verify": {
@@ -16248,8 +16243,8 @@
       "cta": "Verificar cadena",
       "ok": "Cadena de auditoría verificada: sin manipulaciones."
     },
-    "vpatCta": "Descargar VPAT",
-    "wcagBody": "VPAT publicado disponible para los distritos. Auditado en cada versión; se verifican el movimiento, el contraste y las rutas de teclado.",
+    "vpatCta": "Ver evidencia de accesibilidad",
+    "wcagBody": "Las combinaciones de tecnología de asistencia probadas se publican con fechas y limitaciones conocidas. Un ACR se publicará después de una auditoría externa planificada, y no antes.",
     "wcagTitle": "Conformidad con WCAG 2.2 AA"
   },
   "tutors": {
@@ -16268,20 +16263,20 @@
     "spark": "Spark",
     "subjects": {
       "coding": "Programación",
-      "creative": "Artes creativas",
-      "ela": "ELA",
+      "creative": "Arte",
+      "ela": "Lectura y escritura",
       "geography": "Geografía",
-      "history": "Historia",
-      "languages": "Idiomas",
-      "life_skills": "Habilidades para la vida",
-      "lifeSkills": "Habilidades para la vida",
+      "history": "Estudios sociales",
+      "languages": "Idiomas del mundo",
+      "life_skills": "Función ejecutiva y habilidades para la vida",
+      "lifeSkills": "Función ejecutiva y habilidades para la vida",
       "math": "Matemáticas",
       "music": "Música",
-      "pe": "Ed. Física/Salud",
+      "pe": "Educación física",
       "science": "Ciencias",
       "sel": "SEL",
       "speech": "Habla",
-      "stem": "STEM"
+      "stem": "Ingeniería"
     },
     "vigor": "Vigor"
   },

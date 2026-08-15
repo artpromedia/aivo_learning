@@ -1,6 +1,6 @@
 # Delete Your AIVO Account and Data
 
-**Version:** 1.0 · **Last updated:** [Date]
+**Version:** 1.1 · **Last updated:** August 15, 2026
 
 This page explains how to request deletion of your **AIVO** account and the data associated with it. AIVO is the AI‑powered adaptive learning platform operated by **Aivo AI Learning Technologies Inc.** ("AIVO," "we," "us"), published on Google Play and the App Store as **AIVO Learning**. These steps apply to accounts created in the AIVO mobile apps and at aivolearning.com.
 

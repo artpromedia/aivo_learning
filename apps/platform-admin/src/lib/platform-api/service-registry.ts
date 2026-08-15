@@ -28,6 +28,10 @@ const SERVICE_ENV: Record<string, string> = {
   // restore controls, and SANITISED decision-trace reads. tutor-svc strips
   // rationale/action payloads server-side; no learner content crosses here.
   tutor: "TUTOR_SVC_URL",
+  // Public status page operations (WS5): status-page-svc's component /
+  // incident / maintenance store — the single status source the public page
+  // renders. Mutations are PLATFORM_ADMIN-gated by the service itself.
+  status: "STATUS_PAGE_SVC_URL",
 };
 
 export function isAllowedService(svc: string): boolean {

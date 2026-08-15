@@ -72,12 +72,12 @@
       "saveFailed": "Couldn’t save changes. Please fix the highlighted fields and try again."
     },
     "footer": {
-      "compliance": "COPPA · FERPA · SOC 2",
+      "compliance": "Privacy and assurance status, in plain language, in the Trust Center",
       "rights": "© {year} AIVO Learning. Personalized adventures for every child."
     },
     "empty": {
       "noLearnersTitle": "No learners yet",
-      "noLearnersBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
+      "noLearnersBody": "Add your first learner and AIVO will build their personalized Virtual Brain.",
       "addLearner": "Add a learner",
       "noMessagesTitle": "No messages yet",
       "noMessagesBody": "When your care team reaches out, you’ll see it here."
@@ -271,7 +271,7 @@
       "districtAdminRole": "District admin",
       "districtAdminRoleSub": "For district-level administrators.",
       "planStarting": "Starting: {plan}",
-      "planPaidSummary": "30-day free trial — card required, you won’t be charged until the trial ends. Then {price}/learner/month.",
+      "planPaidSummary": "14-day free trial — no card required. Then {price}/learner/month.",
       "planFreeSummary": "Free forever — no card, ever. 2 tutors (Sage & Nova) and 60 minutes of learning per week.",
       "planChangeNote": "You’ll confirm or change this during setup."
     },
@@ -421,7 +421,7 @@
       "creating": "Adding…",
       "createError": "Couldn’t add the learner — please try again.",
       "doneTitle": "{name} is added! 🎉",
-      "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 30-day free trial. Then a short, calm assessment builds a just-right starting plan.",
+      "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 14-day free trial. Then a short, calm assessment builds a just-right starting plan.",
       "later": "I’ll do this later",
       "choosePlan": "Choose your plan",
       "limitReached": "This account's contract seat limit has been reached, so we couldn’t add {name}. Seats come from your school or district’s contract — one seat per learner.",
@@ -852,13 +852,13 @@
     "plan": {
       "eyebrow": "Choose your plan",
       "title": "Pick the plan that fits",
-      "subtitle": "Start on Free, or begin a 30-day free trial of a paid plan. Nothing starts until you confirm your choice.",
+      "subtitle": "Start on Free, or begin a 14-day free trial of a paid plan. Nothing starts until you confirm your choice.",
       "fallbackNotice": "Live pricing couldn’t be loaded — showing the built-in plan catalog.",
       "fromSignup": "Chosen at signup",
       "mostPopular": "Most popular",
       "perLearnerMonth": "/learner/mo",
       "freeForever": "Free forever",
-      "trialBadge": "30-day free trial",
+      "trialBadge": "14-day free trial",
       "cardRequiredNote": "Card required — not charged today",
       "noCardNote": "No card required — ever",
       "learnerLimitOne": "1 learner profile",
@@ -867,8 +867,8 @@
       "learnerPerLearnerPaid": "Each child you add gets their own subscription at this price",
       "weeklyMinutes": "{minutes} minutes of learning per week (pooled)",
       "unlimitedTime": "Unlimited learning time",
-      "freeTutors": "2 tutors: Sage (English Language Arts) and Nova (Math)",
-      "proSubjects": "Unlimited English Language Arts & Math, plus 2 subjects you choose",
+      "freeTutors": "2 tutors: Sage (Reading & Writing) and Nova (Math)",
+      "proSubjects": "Unlimited Reading, Writing & Math, plus 2 subjects you choose",
       "premiumSubjects": "All 16 subjects with all 14 AI tutors",
       "enterpriseBody": "For schools and districts — sponsored seats billed by contract.",
       "enterpriseCta": "Contact sales",
@@ -879,7 +879,7 @@
       "freeDoneTitle": "You’re all set on AIVO Free",
       "freeDoneBody": "Here’s what’s included today — you can upgrade anytime from Settings → Billing.",
       "freeDoneCta": "Continue to assessment",
-      "trialTitle": "Start your 30-day free trial of {plan}",
+      "trialTitle": "Start your 14-day free trial of {plan}",
       "trialLength": "Your free trial runs for {days} days.",
       "trialIncludes": "Everything listed on the {plan} card is included from day one.",
       "trialCard": "Card required now — you will NOT be charged today.",
@@ -893,7 +893,10 @@
       "unavailableBody": "We couldn’t start the payment step, so no card was collected and nothing was charged. You can try again, or continue on Free for now and upgrade later from Settings → Billing.",
       "continueFreeInstead": "Continue on Free for now",
       "retry": "Try again",
-      "canceledNotice": "Checkout was cancelled — your card was not charged. Pick a plan whenever you’re ready."
+      "canceledNotice": "Checkout was cancelled — your card was not charged. Pick a plan whenever you’re ready.",
+      "trialNoCard": "No card required now — you choose whether to continue at the end of your trial.",
+      "trialBillingNoCard": "Nothing is billed unless you add a payment method after your trial ends on {date}.",
+      "consentLabelNoCard": "I understand my free trial starts now and nothing is charged unless I add a payment method to continue after {date}."
     },
     "school": {
       "title": "Where does {name} go to school?",
@@ -1084,7 +1087,7 @@
       "manageLearners": "Manage learners",
       "errorTitle": "We couldn’t load {learner}’s dashboard",
       "emptyTitle": "No learners yet",
-      "emptyBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
+      "emptyBody": "Add your first learner and AIVO will build their personalized Virtual Brain.",
       "addFirstLearner": "Add a learner",
       "primary": {
         "baseline": {
@@ -1439,7 +1442,7 @@
         "progress": "Progress",
         "gradebook": "Gradebook",
         "homework": "Homework",
-        "brain": "Brain Clone",
+        "brain": "Virtual Brain",
         "team": "Team",
         "readiness": "Readiness",
         "work": "Work",
@@ -1520,15 +1523,15 @@
         "aiGenerated": "AI-generated",
         "assessmentOk": "Assessment ✓",
         "iepOk": "IEP ✓",
-        "approved": "Brain clone approved",
+        "approved": "Virtual Brain approved",
         "inReview": "In review",
-        "inReviewNote": "{name}’s Brain Clone is back in review and won’t teach until you approve the regenerated profile.",
+        "inReviewNote": "{name}’s Virtual Brain is back in review and won’t teach until you approve the regenerated profile.",
         "reviewAdjust": "Review & adjust",
         "regenerate": "Regenerate",
         "regenTitle": "Regenerate {name}’s brain profile?",
         "regenBody": "This rebuilds the model from your latest assessment and IEP. The clone returns to review before it’s applied.",
         "regenNow": "Regenerate now",
-        "regenToast": "Brain Clone returned to review — approve it to resume teaching.",
+        "regenToast": "Virtual Brain returned to review — approve it to resume teaching.",
         "regenError": "We couldn’t regenerate the profile right now. Please try again.",
         "cancel": "Cancel",
         "learningProfile": "Learning profile",
@@ -1656,7 +1659,7 @@
             "yours": {
               "name": "Yours",
               "desc": "Provenance chips and the closing promise",
-              "caption": "A digital twin of how {name} learns best. Yours to see, yours to correct."
+              "caption": "A governed profile of how {name} learns best. Yours to see, yours to correct."
             }
           }
         }
@@ -1997,10 +2000,8 @@
         "openCenter": "Open full privacy center"
       },
       "billing": {
-        "planName": "Family Plan",
         "active": "Active",
         "pastDue": "Past due",
-        "planDesc": "Up to 4 learners · all subjects · full care-team access.",
         "perMo": "/mo",
         "nextBilling": "Next billing {date}",
         "managePlan": "Manage plan",
@@ -2032,7 +2033,7 @@
         "colDesc": "Description",
         "colAmount": "Amount",
         "colStatus": "Status",
-        "invoiceDesc": "Family Plan · monthly",
+        "invoiceDesc": "Monthly subscription",
         "paid": "Paid",
         "open": "Open",
         "failed": "Failed",
@@ -2051,7 +2052,7 @@
         "keepPlan": "Keep my plan",
         "confirmCancel": "Confirm cancellation",
         "cancelledTitle": "Your subscription is cancelled",
-        "cancelledBody": "{learner} keeps full access until {date}. After that, the Family Plan won’t renew and billing stops. You can reactivate anytime before then.",
+        "cancelledBody": "{learner} keeps full access until {date}. After that, the plan won't renew and billing stops. You can reactivate anytime before then.",
         "reactivate": "Reactivate plan",
         "cancelledToast": "Subscription cancelled",
         "reactivatedToast": "Welcome back — your plan is active again.",
@@ -2261,8 +2262,18 @@
       "subjectMusic": "Music",
       "subjectArt": "Art",
       "subjectEngineering": "Engineering",
-      "subjectPhysicalEducation": "PE & Health",
-      "subjectWorldLanguages": "World Languages"
+      "subjectPhysicalEducation": "Physical Education",
+      "subjectWorldLanguages": "World Languages",
+      "receiptTitle": "Latest adaptation receipt",
+      "receiptConfidence_high_confidence": "High confidence",
+      "receiptConfidence_early_signal": "Early signal",
+      "receiptConfidence_needs_more_evidence": "Needs more evidence",
+      "receiptFreshness_fresh": "Evidence: fresh",
+      "receiptFreshness_aging": "Evidence: aging, re-checking",
+      "receiptFreshness_insufficient": "Evidence: not enough yet",
+      "receiptPins": "Based on profile revision {profile} · engine {model} · target {target}",
+      "receiptPinUnknown": "not recorded",
+      "receiptDispute": "This doesn't look right? Review and correct the profile"
     },
     "calendar": {
       "title": "Calendar",
@@ -2803,7 +2814,7 @@
       "finishAssessment": "Finish {learner}’s assessment so AIVO can build their first calm, just-right lessons.",
       "startAssessment": "Start assessment",
       "empty": "No learners yet",
-      "emptyBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
+      "emptyBody": "Add your first learner and AIVO will build their personalized Virtual Brain.",
       "errorTitle": "We couldn’t load learners"
     },
     "lessonSummary": {
@@ -4206,20 +4217,20 @@
     "muse": "Muse",
     "subjects": {
       "math": "Math",
-      "ela": "ELA",
+      "ela": "Reading & Writing",
       "science": "Science",
-      "history": "History",
+      "history": "Social Studies",
       "coding": "Coding",
       "speech": "Speech",
       "sel": "SEL",
       "geography": "Geography",
       "music": "Music",
-      "pe": "PE/Health",
-      "languages": "Languages",
-      "stem": "STEM",
-      "lifeSkills": "Life Skills",
-      "life_skills": "Life Skills",
-      "creative": "Creative Arts"
+      "pe": "Physical Education",
+      "languages": "World Languages",
+      "stem": "Engineering",
+      "lifeSkills": "Executive Function & Life Skills",
+      "life_skills": "Executive Function & Life Skills",
+      "creative": "Art"
     }
   },
   "teacher": {
@@ -8306,10 +8317,10 @@
       "ctaSecondary": "Watch Demo",
       "trust": "Built for adult visibility, calmer learner experiences, and clear next steps.",
       "compliance": [
-        "COPPA-AWARE",
-        "FERPA-AWARE",
-        "SOC 2 ALIGNED",
-        "WCAG 2.2 AA"
+        "COPPA practices",
+        "FERPA practices",
+        "SOC 2 in progress",
+        "WCAG 2.2 AA target"
       ],
       "complianceNote": "Designed for privacy, accessibility, and responsible student-data practices.",
       "chat": {
@@ -8345,7 +8356,7 @@
         {
           "emoji": "🌀",
           "title": "Adaptive Pacing",
-          "body": "The AI reads the child’s energy and frustration levels, slowing down or changing tactics before meltdowns occur."
+          "body": "Lessons speed up, slow down, or change approach based on observable signals: practice results, response patterns, and the breaks a learner chooses. AIVO never guesses emotions."
         },
         {
           "emoji": "🛡️",
@@ -8360,7 +8371,7 @@
       "body": "Our AI tutors, like AIVO Coach, don’t just know the curriculum. They learn how your child learns. They never get frustrated, they never rush, and they celebrate every tiny victory.",
       "features": [
         "Explains concepts in multiple ways until it clicks",
-        "Suggests sensory breaks when frustration builds",
+        "Offers sensory breaks the learner can choose at any time",
         "Connects math and reading to special interests (like trains or dinosaurs!)"
       ],
       "cta": "Meet all our AI characters",
@@ -8391,28 +8402,10 @@
         }
       ]
     },
-    "testimonials": {
-      "title": "Stories of joy",
-      "sub": "Hear from the families and educators who have found a calmer path forward.",
-      "items": [
-        {
-          "initial": "S",
-          "name": "Sarah J.",
-          "role": "Parent of a 3rd grader",
-          "quote": "For the first time, my autistic son actually asks to do his math. The Cloud mascot gives him little breathing exercises when he gets frustrated. It’s completely changed our evenings."
-        },
-        {
-          "initial": "M",
-          "name": "Mr. Davis",
-          "role": "Special Education Teacher",
-          "quote": "The way AIVO breaks down complex reading assignments while stripping away visual clutter is remarkable. It’s the most neuro-affirming edtech tool I’ve seen in my 15 years of teaching."
-        }
-      ]
-    },
     "finalCta": {
       "title": "Ready for a gentler way to learn?",
       "body": "Give your child the joy of a calm learning environment built for their beautiful, unique mind.",
-      "cta": "Start your free 30-day trial",
+      "cta": "Start your free 14-day trial",
       "subtext": "Start free — no credit card"
     },
     "appDownload": {
@@ -8467,7 +8460,9 @@
         "aivoPad": "AIVO Pad"
       },
       "rights": "© 2026 AIVO Learning. All rights reserved.",
-      "builtWith": "Built with care for every mind. ❤️"
+      "builtWith": "Built with care for every mind. ❤️",
+      "assurance": "Privacy and assurance status, in plain language:",
+      "assuranceLink": "Trust Center"
     },
     "tutors14": [
       {
@@ -8480,7 +8475,7 @@
       },
       {
         "name": "Sage",
-        "subject": "English & Reading",
+        "subject": "Reading & Writing",
         "emoji": "📚",
         "color": "#10B981",
         "bg": "#E6F7F4",
@@ -8496,7 +8491,7 @@
       },
       {
         "name": "Chrono",
-        "subject": "History",
+        "subject": "Social Studies",
         "emoji": "🏛️",
         "color": "#6366F1",
         "bg": "#EEF0FF",
@@ -8544,7 +8539,7 @@
       },
       {
         "name": "Vigor",
-        "subject": "PE & Health",
+        "subject": "Physical Education",
         "emoji": "🏃",
         "color": "#22C55E",
         "bg": "#E9FAEF",
@@ -8552,7 +8547,7 @@
       },
       {
         "name": "Lingua",
-        "subject": "Languages",
+        "subject": "World Languages",
         "emoji": "🌐",
         "color": "#0EA5E9",
         "bg": "#E6F6FE",
@@ -8560,7 +8555,7 @@
       },
       {
         "name": "Forge",
-        "subject": "STEM",
+        "subject": "Engineering",
         "emoji": "⚙️",
         "color": "#EF4444",
         "bg": "#FEECEB",
@@ -8568,7 +8563,7 @@
       },
       {
         "name": "Compass",
-        "subject": "Life Skills",
+        "subject": "Executive Function & Life Skills",
         "emoji": "🧭",
         "color": "#F97316",
         "bg": "#FEF1E7",
@@ -8576,7 +8571,7 @@
       },
       {
         "name": "Muse",
-        "subject": "Creative Arts",
+        "subject": "Art",
         "emoji": "🎨",
         "color": "#A855F7",
         "bg": "#F5ECFE",
@@ -8587,7 +8582,7 @@
       "meta": {
         "title": "How AIVO Works — Adaptive AI Learning for Neurodiverse K–12",
         "description": "See how AIVO turns one short assessment into a private Virtual Brain, adapts 14 AI tutors in real time, and keeps families, teachers, and districts aligned with IEP-ready progress — privately and securely.",
-        "keywords": "adaptive learning platform, neurodiverse education, AI tutor, Virtual Brain, IEP goal tracking, special education software, COPPA, FERPA, WCAG 2.2 AA, SOC 2"
+        "keywords": "adaptive learning platform, neurodiverse education, AI tutor, Virtual Brain, IEP goal tracking, special education software, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "How it works",
       "hero": {
@@ -8600,10 +8595,10 @@
         "ctaSecondaryHref": "/contact",
         "trust": "No credit card to start · Cancel anytime · Children's privacy by design",
         "chips": [
-          "COPPA-aligned",
-          "FERPA-aligned",
-          "WCAG 2.2 AA",
-          "SOC 2 (in progress)",
+          "COPPA practices",
+          "FERPA practices",
+          "WCAG 2.2 AA target",
+          "SOC 2 in progress",
           "No third-party model training"
         ],
         "flow": [
@@ -8748,7 +8743,7 @@
           },
           {
             "title": "Security",
-            "body": "Encryption in transit and at rest, MFA and role-based access, and a SOC 2 program in progress."
+            "body": "Encryption in transit, encrypted document storage, MFA and role-based access, and a SOC 2 program in progress."
           },
           {
             "title": "SSO & rostering",
@@ -8756,7 +8751,7 @@
           },
           {
             "title": "Accessibility",
-            "body": "A WCAG 2.2 AA target across the platform, with VPAT documentation available on request."
+            "body": "A WCAG 2.2 AA target across the platform, with tested assistive-technology results published and an ACR to follow a planned external audit."
           },
           {
             "title": "Admin controls",
@@ -8827,7 +8822,7 @@
             "a": "No. AIVO does not use personally identifiable learner data — including chats, assessments, or learning data — to train, fine-tune, or improve any third-party AI foundation model, and learner data is never sold or rented."
           },
           {
-            "q": "Is AIVO COPPA and FERPA compliant?",
+            "q": "How does AIVO approach COPPA and FERPA?",
             "a": "AIVO is built to align with COPPA and FERPA. For institutions, AIVO acts as a school official under FERPA and offers a District Agreement and Data Processing Addendum. See the Privacy Policy and Trust Center for details."
           },
           {
@@ -8873,7 +8868,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What are AIVO's AI tutors?",
-        "a": "AIVO's AI tutors are 14 subject specialists — covering math, reading, science, history, coding, speech, social-emotional learning, and more — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
+        "a": "AIVO's AI tutors are 14 subject specialists covering 16 subjects — math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
         "facts": [
           "14 subject tutors, plus a Cloud Coach",
           "Adapt pace, examples, and sensory load live",
@@ -8914,7 +8909,7 @@
         "items": [
           {
             "q": "How many AI tutors does AIVO have?",
-            "a": "AIVO has 14 subject tutors — covering mathematics, English and reading, science, history, coding, speech, social-emotional learning, geography, music, PE and health, world languages, STEM, life skills, and creative arts — plus a Cloud Coach that guides the overall experience."
+            "a": "AIVO has 14 subject tutors covering 16 subjects — mathematics, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach that guides the overall experience."
           },
           {
             "q": "Can my child work with more than one tutor?",
@@ -8966,7 +8961,7 @@
     "families": {
       "meta": {
         "title": "AIVO for Families — Adaptive Learning Support for Neurodiverse Kids",
-        "description": "See how AIVO helps your child learn with a private Virtual Brain, 14 patient AI tutors, a calm space, and IEP-aligned progress you can follow. Start a 30-day free trial.",
+        "description": "See how AIVO helps your child learn with a private Virtual Brain, 14 patient AI tutors, a calm space, and IEP-aligned progress you can follow. Start a 14-day free trial.",
         "keywords": "learning app for neurodiverse kids, homework help, special education at home, IEP tracking for parents, autism ADHD learning, K-12"
       },
       "breadcrumb": "For families",
@@ -8978,7 +8973,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "See how it works",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Start free — no card · 30-day trial on paid plans · Built for children’s privacy",
+        "trust": "Start free — no card · 14-day trial on paid plans · Built for children’s privacy",
         "highlights": [
           {
             "value": "14",
@@ -9092,7 +9087,7 @@
           },
           {
             "q": "How much does it cost?",
-            "a": "Families can start free with 2 tutors and 60 minutes a week — no credit card. AIVO Pro is $39.99/learner/month and Premium is $59.99/learner/month, each with a 30-day free trial (card required, not charged until the trial ends) — see the pricing page for details."
+            "a": "Families can start free with 2 tutors and 60 minutes a week — no credit card. AIVO Pro is $39.99/learner/month and Premium is $59.99/learner/month, each with a 14-day free trial and no card required — see the pricing page for details."
           },
           {
             "q": "How is this different from a regular learning app?",
@@ -9102,7 +9097,7 @@
       },
       "cta": {
         "title": "Start free for your family",
-        "body": "A gentler way to learn for your child — start free with no card, or try a paid plan free for 30 days.",
+        "body": "A gentler way to learn for your child — start free with no card, or try a paid plan free for 14 days.",
         "primary": "Start free",
         "primaryHref": "/signup",
         "secondary": "See pricing",
@@ -9113,7 +9108,7 @@
       "meta": {
         "title": "AIVO for Schools & Districts — Special Education Software at Scale",
         "description": "AIVO helps districts deliver IEP-aligned, neuro-affirming learning at scale — with SSO and rostering, role-based admin, COPPA/FERPA alignment, and a SOC 2 program in progress.",
-        "keywords": "special education software, district edtech, IEP software, FERPA compliant learning platform, SSO rostering, MTSS, K-12 districts"
+        "keywords": "special education software, district edtech, IEP software, FERPA-aware learning platform, SSO rostering, MTSS, K-12 districts"
       },
       "breadcrumb": "For schools",
       "hero": {
@@ -9194,7 +9189,7 @@
           },
           {
             "title": "Security",
-            "body": "Encryption in transit and at rest, MFA and role-based access, SOC 2 in progress."
+            "body": "Encryption in transit, encrypted document storage, MFA and role-based access, SOC 2 in progress."
           },
           {
             "title": "SSO & rostering",
@@ -9202,7 +9197,7 @@
           },
           {
             "title": "Accessibility",
-            "body": "A WCAG 2.2 AA target across the platform, with VPAT available on request."
+            "body": "A WCAG 2.2 AA target across the platform, with tested assistive-technology combinations published on the accessibility page."
           },
           {
             "title": "Data governance",
@@ -9233,7 +9228,7 @@
         "sub": "What administrators and IT teams ask most.",
         "items": [
           {
-            "q": "Is AIVO FERPA and COPPA compliant?",
+            "q": "How does AIVO approach FERPA and COPPA?",
             "a": "AIVO is built to align with FERPA and COPPA. It operates as a 'school official' under FERPA and offers a District Agreement and Data Processing Addendum with the addenda many states require."
           },
           {
@@ -9246,7 +9241,7 @@
           },
           {
             "q": "Is AIVO accessible?",
-            "a": "AIVO targets WCAG 2.2 AA across the platform and can provide VPAT documentation on request."
+            "a": "AIVO targets WCAG 2.2 AA across the platform and publishes tested assistive-technology combinations with dates and known limitations. A formal ACR will follow a planned external audit."
           },
           {
             "q": "How is AIVO deployed across a district?",
@@ -9353,7 +9348,7 @@
           },
           {
             "title": "Security",
-            "body": "Encryption in transit and at rest, MFA and role-based access, SOC 2 in progress."
+            "body": "Encryption in transit, encrypted document storage, MFA and role-based access, SOC 2 in progress."
           },
           {
             "title": "SSO & rostering",
@@ -9361,7 +9356,7 @@
           },
           {
             "title": "Accessibility",
-            "body": "A WCAG 2.2 AA target across the platform, with VPAT available on request."
+            "body": "A WCAG 2.2 AA target across the platform, with tested assistive-technology combinations published on the accessibility page."
           },
           {
             "title": "Data governance",
@@ -9413,7 +9408,7 @@
           },
           {
             "q": "Is AIVO accessible?",
-            "a": "AIVO targets WCAG 2.2 AA across the platform and can provide VPAT documentation on request."
+            "a": "AIVO targets WCAG 2.2 AA across the platform and publishes tested assistive-technology combinations with dates and known limitations. A formal ACR will follow a planned external audit."
           }
         ]
       },
@@ -9564,7 +9559,7 @@
           },
           {
             "q": "How much does it cost?",
-            "a": "Families can start with a 30-day free trial. School and district pricing is tailored to size and needs — see pricing or talk to our team."
+            "a": "Families can start with a 14-day free trial, no card required. School and district pricing is tailored to size and needs — see pricing or talk to our team."
           }
         ]
       },
@@ -9846,7 +9841,7 @@
         "items": [
           {
             "q": "What subjects does AIVO cover?",
-            "a": "AIVO has 14 subject tutors covering math, reading, science, history, coding, speech, social-emotional learning, geography, music, PE and health, world languages, STEM, life skills, and creative arts."
+            "a": "AIVO has 14 subject tutors covering 16 subjects: math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art."
           },
           {
             "q": "Who is AIVO for?",
@@ -9862,11 +9857,11 @@
           },
           {
             "q": "Is AIVO accessible?",
-            "a": "AIVO targets WCAG 2.2 AA across the platform, with sensory-friendly modes and VPAT documentation available on request."
+            "a": "AIVO targets WCAG 2.2 AA across the platform, with sensory-friendly modes and published assistive-technology test results."
           },
           {
             "q": "How much does it cost?",
-            "a": "Families can start free with no card, or try a paid plan free for 30 days (card required, not charged until the trial ends). School and district pricing is tailored — see the pricing page."
+            "a": "Families can start free with no card, or try a paid plan free for 14 days with no card required. School and district pricing is tailored — see the pricing page."
           }
         ]
       },
@@ -10147,8 +10142,8 @@
         "sub": "What families and educators ask most.",
         "items": [
           {
-            "q": "Is the Virtual Brain the same as a \"Brain‑Clone\"?",
-            "a": "Yes. You may see it referred to as a Brain‑Clone in our legal documents — it's the same concept: AIVO's personalized, per-learner adaptive model. Our product and marketing call it the Virtual Brain."
+            "q": "Is the Virtual Brain the same as a \"Brain Clone\"?",
+            "a": "Yes — Brain Clone was an earlier name you may still see in older materials. The product name is Virtual Brain: AIVO's governed, per-learner profile that your family reviews, corrects, exports, and can delete."
           },
           {
             "q": "What data does the Virtual Brain use?",
@@ -10335,7 +10330,7 @@
     "pricing": {
       "meta": {
         "title": "AIVO Pricing — Free, Pro, Premium & Enterprise Plans",
-        "description": "Simple AIVO pricing: start free with 2 tutors and 60 min/week — no card, ever. AIVO Pro is $39.99/learner/mo and Premium is $59.99/learner/mo, each with a 30-day free trial (card required, not charged until the trial ends). Custom Enterprise plans for schools and districts.",
+        "description": "Simple AIVO pricing: start free with 2 tutors and 60 min/week — no card, ever. AIVO Pro is $39.99/learner/mo and Premium is $59.99/learner/mo, each with a 14-day free trial and no card required. Custom Enterprise plans for schools and districts.",
         "keywords": "AIVO pricing, special education software pricing, learning app cost, free plan, AIVO Pro, AIVO Premium, school district pricing"
       },
       "breadcrumb": "Pricing",
@@ -10344,17 +10339,17 @@
       "hero": {
         "eyebrow": "Pricing",
         "title": "Simple plans for families and schools",
-        "sub": "Start on Free — no card, ever. Paid plans include a 30-day free trial: a card is required, but you won’t be charged until the trial ends. Change or cancel anytime."
+        "sub": "Start on Free — no card, ever. Paid plans include a 14-day free trial with no card required. Change or cancel anytime."
       },
       "answer": {
         "eyebrow": "In short",
         "q": "How much does AIVO cost?",
-        "a": "AIVO Free is $0 forever: 2 tutors — Sage (English Language Arts) and Nova (Math) — and 60 pooled minutes of learning per week, with no credit card ever. AIVO Pro is $39.99 per learner per month with unlimited core ELA + Math plus 2 additional subjects you choose. AIVO Premium is $59.99 per learner per month with all 16 subjects and all 14 AI tutors. Every plan is per learner: each learner has their own subscription, and you can add as many learners as you like. Pro and Premium start with a 30-day free trial — a card is required up front but is not charged until the trial ends, and the plan converts to paid at trial end unless you cancel first. Schools and districts get custom Enterprise pricing.",
+        "a": "AIVO Free is $0 forever: 2 tutors — Sage (Reading & Writing) and Nova (Math) — and 60 pooled minutes of learning per week, with no credit card ever. AIVO Pro is $39.99 per learner per month with unlimited core Reading, Writing + Math plus 2 additional subjects you choose. AIVO Premium is $59.99 per learner per month with all 16 subjects and all 14 AI tutors. Every plan is per learner: each learner has their own subscription, and you can add as many learners as you like. Pro and Premium start with a 14-day free trial with no card required; at the end of the trial you choose whether to add a payment method and continue. Schools and districts get custom Enterprise pricing.",
         "facts": [
           "Free: 2 tutors (Sage & Nova), 60 min/week — no card, ever",
-          "Pro: $39.99/learner/mo — unlimited ELA + Math, plus 2 subjects you choose",
+          "Pro: $39.99/learner/mo — unlimited Reading, Writing + Math, plus 2 subjects you choose",
           "Premium: $59.99/learner/mo — all 16 subjects, all 14 AI tutors",
-          "30-day free trial on paid plans — card required, not charged until the trial ends",
+          "14-day free trial on paid plans — no card required",
           "Enterprise: custom pricing for schools and districts"
         ]
       },
@@ -10368,7 +10363,7 @@
           "per": "",
           "features": [
             "1 learner profile",
-            "2 tutors: Sage (English Language Arts) and Nova (Math)",
+            "2 tutors: Sage (Reading & Writing) and Nova (Math)",
             "60 minutes of learning per week (pooled)",
             "Progress dashboard",
             "No credit card — ever"
@@ -10383,13 +10378,13 @@
           "price": "$39.99",
           "per": "/learner/mo",
           "features": [
-            "Up to 3 learners",
-            "Unlimited English Language Arts & Math",
+            "Unlimited learners — each billed per learner",
+            "Unlimited Reading, Writing & Math",
             "2 additional subjects you choose",
-            "30-day free trial — card required, not charged until the trial ends",
+            "14-day free trial — no card required",
             "Cancel anytime"
           ],
-          "cta": "Start 30-day free trial",
+          "cta": "Start 14-day free trial",
           "featured": true
         },
         {
@@ -10399,13 +10394,13 @@
           "price": "$59.99",
           "per": "/learner/mo",
           "features": [
-            "Up to 5 learners",
+            "Unlimited learners — each billed per learner",
             "All 16 subjects — all 14 AI tutors",
             "Speech & social-emotional learning included",
-            "30-day free trial — card required, not charged until the trial ends",
+            "14-day free trial — no card required",
             "Cancel anytime"
           ],
-          "cta": "Start 30-day free trial",
+          "cta": "Start 14-day free trial",
           "featured": false
         },
         {
@@ -10463,12 +10458,12 @@
         "sub": "The practical details, up front.",
         "items": [
           {
-            "q": "How does the 30-day free trial work?",
-            "a": "AIVO Pro and AIVO Premium include a 30-day free trial. A card is required to start the trial, but it is not charged during the 30 days. When the trial ends, the plan converts to a paid subscription automatically unless you cancel first. The Free plan never needs a card."
+            "q": "How does the 14-day free trial work?",
+            "a": "AIVO Pro and AIVO Premium include a 14-day free trial with no card required. At the end of the trial you choose whether to add a payment method and continue; nothing converts unless you cancel first. The Free plan never needs a card."
           },
           {
             "q": "Do I need a credit card?",
-            "a": "Not for Free — AIVO Free needs no card, ever. Paid-plan trials do require a card up front, but you won’t be charged until the trial ends, and you can cancel anytime before then from Settings → Billing."
+            "a": "Never. AIVO Free needs no card, ever, and paid-plan trials start without a card too. At the end of the 14-day trial you choose whether to add a payment method and continue — nothing is charged unless you do."
           },
           {
             "q": "Can I change or cancel my plan?",
@@ -10484,14 +10479,14 @@
           },
           {
             "q": "Will my price change unexpectedly?",
-            "a": "Your plan price is shown before you subscribe and again before your trial converts to paid. We’ll always tell you in advance of any change, and you can cancel anytime."
+            "a": "Your plan price is shown before you subscribe and again before you choose to continue after your trial. We'll always tell you in advance of any change, and you can cancel anytime."
           }
         ]
       },
-      "disclaimer": "30-day free trial on paid plans — card required, you won’t be charged until the trial ends. Free plan needs no card.",
+      "disclaimer": "14-day free trial on paid plans — no card required. Free plan needs no card either.",
       "finalCta": {
         "title": "Find the plan that fits your learner",
-        "body": "Start on Free in minutes — no card — or try Pro or Premium free for 30 days. Schools and districts: talk to our team.",
+        "body": "Start on Free in minutes — no card — or try Pro or Premium free for 14 days, also with no card. Schools and districts: talk to our team.",
         "primary": "Start free",
         "primaryHref": "/signup?plan=free",
         "secondary": "Talk to our team",
@@ -10864,7 +10859,7 @@
       }
     },
     "legal": {
-      "footer": "AIVO is designed for COPPA-aware, FERPA-aware, and SOC 2-aligned student-data practices. Questions? privacy@aivolearning.com.",
+      "footer": "AIVO is designed for consent-first, district-controlled student-data practices. A SOC 2 Type II examination is in progress. Questions? privacy@aivolearning.com.",
       "updated": "Last updated: January 2026 · This summary is provided for design purposes and is not legal advice.",
       "privacy": {
         "title": "Privacy Policy",
@@ -10996,7 +10991,7 @@
         "sections": [
           {
             "heading": "Certifications",
-            "body": "AIVO aligns to SOC 2 Type II controls and complies with COPPA and FERPA. Reports are available to districts under NDA via the Trust Center."
+            "body": "A SOC 2 Type II examination is in progress (report expected Q4 2026). Our COPPA and FERPA practices, the subprocessor register, and our DPA are published in the Trust Center."
           },
           {
             "heading": "Subprocessors",
@@ -11031,9 +11026,9 @@
         }
       },
       "sage": {
-        "subject": "English & Reading",
+        "subject": "Reading & Writing",
         "tagline": "Comprehension that grows without the overwhelm.",
-        "summary": "Sage is AIVO's reading and language-arts tutor. It strips visual clutter, reads aloud, and grows comprehension and writing at a comfortable pace.",
+        "summary": "Sage is AIVO's reading and writing tutor. It strips visual clutter, reads aloud, and grows comprehension and writing at a comfortable pace.",
         "adapts": [
           "Reduces visual clutter and offers read-aloud support",
           "Adjusts text complexity to the learner's level",
@@ -11071,9 +11066,9 @@
         }
       },
       "chrono": {
-        "subject": "History",
+        "subject": "Social Studies",
         "tagline": "The past, brought to life through story.",
-        "summary": "Chrono is AIVO's history tutor. It brings events to life with stories, timelines, and cause-and-effect that anchor dates in meaning.",
+        "summary": "Chrono is AIVO's social studies tutor. It brings events to life with stories, timelines, and cause-and-effect that anchor dates in meaning.",
         "adapts": [
           "Frames events as stories with clear cause and effect",
           "Uses visual timelines to organize when things happened",
@@ -11191,9 +11186,9 @@
         }
       },
       "vigor": {
-        "subject": "PE & Health",
+        "subject": "Physical Education",
         "tagline": "Movement and healthy habits, gently encouraged.",
-        "summary": "Vigor is AIVO's PE and health tutor. It encourages movement and healthy routines with gentle, achievable cues.",
+        "summary": "Vigor is AIVO's physical education tutor. It encourages movement and healthy routines with gentle, achievable cues.",
         "adapts": [
           "Suggests movement breaks sized to the learner's energy",
           "Keeps activities pressure-free and inclusive",
@@ -11211,7 +11206,7 @@
         }
       },
       "lingua": {
-        "subject": "Languages",
+        "subject": "World Languages",
         "tagline": "New words, with warmth and repetition.",
         "summary": "Lingua is AIVO's world-languages tutor. It introduces new languages with warmth, repetition, and visual support.",
         "adapts": [
@@ -11231,9 +11226,9 @@
         }
       },
       "forge": {
-        "subject": "STEM",
+        "subject": "Engineering",
         "tagline": "Design, build, tinker.",
-        "summary": "Forge is AIVO's STEM and engineering tutor. It guides learners through design challenges that reward creativity and persistence.",
+        "summary": "Forge is AIVO's engineering tutor. It guides learners through design challenges that reward creativity and persistence.",
         "adapts": [
           "Frames learning as build-and-test challenges",
           "Normalizes iteration — every attempt teaches something",
@@ -11251,9 +11246,9 @@
         }
       },
       "compass": {
-        "subject": "Life Skills",
+        "subject": "Executive Function & Life Skills",
         "tagline": "Independence and everyday routines.",
-        "summary": "Compass is AIVO's life-skills tutor. It grows independence and executive-function routines that carry beyond the screen.",
+        "summary": "Compass is AIVO's executive-function and life-skills tutor. It grows independence and executive-function routines that carry beyond the screen.",
         "adapts": [
           "Breaks routines into visual, checkable steps",
           "Builds planning and time-management gradually",
@@ -11271,9 +11266,9 @@
         }
       },
       "muse": {
-        "subject": "Creative Arts",
+        "subject": "Art",
         "tagline": "Imagination, set free.",
-        "summary": "Muse is AIVO's creative-arts tutor. It sparks imagination through art and self-expression, with no wrong answers.",
+        "summary": "Muse is AIVO's art tutor. It sparks imagination through art and self-expression, with no wrong answers.",
         "adapts": [
           "Offers open-ended prompts with zero pressure to be 'good'",
           "Encourages personal style and choice",
@@ -12499,7 +12494,7 @@
               "items": [
                 {
                   "icon": "💳",
-                  "title": "Family Plan",
+                  "title": "AIVO Pro",
                   "sub": "$39.99/learner/mo · active"
                 },
                 {
@@ -14381,19 +14376,19 @@
         "asking": "Asking…",
         "askGrownUp": "Ask a grown-up",
         "subjectNova": "Mathematics",
-        "subjectSage": "English Language Arts",
+        "subjectSage": "Reading & Writing",
         "subjectSpark": "Science",
-        "subjectChrono": "History & Social Studies",
+        "subjectChrono": "Social Studies",
         "subjectPixel": "Coding & Computational Thinking",
-        "subjectEcho": "Speech & Language Therapy",
+        "subjectEcho": "Speech",
         "subjectHarmony": "Social-Emotional Learning",
         "subjectAtlas": "Geography & World Cultures",
         "subjectCadence": "Music & Rhythm",
-        "subjectVigor": "Physical Education & Health",
+        "subjectVigor": "Physical Education",
         "subjectLingua": "World Languages",
-        "subjectForge": "STEM & Engineering",
-        "subjectCompass": "Life Skills & Executive Function",
-        "subjectMuse": "Creative Arts & Expression",
+        "subjectForge": "Engineering",
+        "subjectCompass": "Executive Function & Life Skills",
+        "subjectMuse": "Art",
         "surfaceNova": "Number line",
         "surfaceSage": "Word match",
         "surfaceSpark": "Life cycle",
@@ -14423,7 +14418,7 @@
         "subjectMath": "Math",
         "subjectEla": "Reading & Writing",
         "subjectScience": "Science",
-        "subjectHistory": "History",
+        "subjectHistory": "Social Studies",
         "subjectCoding": "Coding",
         "subjectSpeech": "Speech",
         "levelNew": "Emerging",
@@ -15742,7 +15737,7 @@
       "goalTag": "Goal"
     },
     "trace": {
-      "heroTitle": "Why did the Brain Clone choose this?",
+      "heroTitle": "Why did the Virtual Brain choose this?",
       "heroBody": "A transparent trace of the last adaptation — the signals, the rule, and the action. Built for skeptical educators and AI-transparency compliance.",
       "humanReviewable": "Human-reviewable",
       "decisionAt": "Decision · {time}",
@@ -15781,7 +15776,7 @@
     "statusActive": "Active",
     "statusAvailable": "Available",
     "specsTitle": "Standards & interoperability specs",
-    "specsSub": "Certified against the specs districts require in procurement.",
+    "specsSub": "Built to the interoperability specs districts require in procurement.",
     "subgroupsTitle": "Outcomes by subgroup",
     "subgroupsSub": "Equity lens — growth by IEP status, EL, and FRL. Feeds Title I / IDEA reporting.",
     "subgroupMeta": "{growth} growth · {n} learners",
@@ -15880,16 +15875,16 @@
     "ftc": "FTC / state AI law",
     "ftcVal": "Aligned",
     "engineTitle": "The functioning-level engine",
-    "engineBody": "AIVO morphs its interface across five functioning levels — from full AAC/switch-access to independent. These are the engine controls; learner defaults come from the Brain Clone.",
+    "engineBody": "AIVO morphs its interface across five functioning levels — from full AAC/switch-access to independent. These are the engine controls; learner defaults come from the Virtual Brain.",
     "accessTitle": "Access methods",
     "symbolsTitle": "Symbol & AAC libraries",
     "dwellLabel": "Dwell / scan speed",
     "dwellVal": "Adjustable 0.5–4s",
     "switchLabel": "Switch inputs",
     "switchVal": "1–2 switch · auto-scan",
-    "wcagTitle": "WCAG 2.2 AA conformance",
-    "wcagBody": "Published VPAT available to districts. Audited each release; motion, contrast, and keyboard paths verified.",
-    "vpatCta": "Download VPAT",
+    "wcagTitle": "WCAG 2.2 AA target",
+    "wcagBody": "Tested assistive-technology combinations are published with dates and known limitations. An ACR will be published after a planned external audit, and not before.",
+    "vpatCta": "See accessibility evidence",
     "statusOn": "On",
     "statusAvailable": "Available",
     "search": "Search by actor, learner, action…",
@@ -15901,12 +15896,12 @@
     "colResult": "Result",
     "retention": "Immutable, tamper-evident, retained 7 years. Every access to a child's record is logged for FERPA.",
     "trustCenterTitle": "Trust Center",
-    "trustCenterBody": "SOC 2 Type II report, penetration-test summary, subprocessor list, DPA, and data-residency assurances — available to districts under NDA.",
+    "trustCenterBody": "Our SOC 2 Type II examination is in progress (report expected Q4 2026). Current security practices, the subprocessor register, and our DPA are available to districts, under NDA where applicable.",
     "trustCenterCta": "Open Trust Center",
     "toast": {
       "saved": "Guardrail updated",
       "escalation": "Escalation policy opened",
-      "vpat": "VPAT download started",
+      "vpat": "Accessibility evidence opened",
       "auditExported": "Audit log exported (CSV)",
       "trustCenter": "Trust Center opened",
       "reviewCleared": "Review cleared",

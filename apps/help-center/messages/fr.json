@@ -230,15 +230,38 @@
     "status": {
       "title": "État du système",
       "description": "État actuel des services AIVO. Pour l'historique des incidents et les abonnements, consultez la page d'état complète.",
-      "allOperational": "Tous les systèmes sont opérationnels",
-      "operational": "Opérationnel",
       "viewFull": "Voir la page d'état complète",
-      "components": {
-        "app": "Application d'apprentissage et tuteurs",
-        "tutors": "Réponses des tuteurs IA",
-        "billing": "Facturation et paiement",
-        "auth": "Connexion et comptes",
-        "comms": "E-mails et notifications"
+      "lastUpdated": "Dernière mise à jour",
+      "unavailableTitle": "Le statut en direct est temporairement indisponible",
+      "unavailableBody": "Impossible de joindre le service de statut pour le moment ; l'état actuel des systèmes ne peut pas être affiché ici.",
+      "componentsHeading": "Composants",
+      "incidentsHeading": "Incidents en cours",
+      "maintenanceHeading": "Maintenance planifiée",
+      "overall": {
+        "operational": "Tous les systèmes sont opérationnels",
+        "degraded_performance": "Performances dégradées",
+        "partial_outage": "Panne partielle",
+        "major_outage": "Panne majeure",
+        "under_maintenance": "Maintenance en cours"
+      },
+      "componentStatus": {
+        "operational": "Opérationnel",
+        "degraded_performance": "Performances dégradées",
+        "partial_outage": "Panne partielle",
+        "major_outage": "Panne majeure",
+        "under_maintenance": "En maintenance"
+      },
+      "lifecycle": {
+        "investigating": "Investigation en cours",
+        "identified": "Cause identifiée",
+        "monitoring": "Surveillance",
+        "resolved": "Résolu"
+      },
+      "impact": {
+        "none": "Aucun impact",
+        "minor": "Impact mineur",
+        "major": "Impact majeur",
+        "critical": "Impact critique"
       }
     },
     "notFound": {

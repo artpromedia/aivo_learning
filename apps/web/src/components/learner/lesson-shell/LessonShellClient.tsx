@@ -408,7 +408,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
         {/* Curriculum transparency: reads the run's persisted provenance. */}
-        {view.sessionId && <WhyLessonChip sessionId={view.sessionId} />}
+        {view.sessionId && <WhyLessonChip sessionId={view.sessionId} learnerId={learnerId} />}
         {step.isCheck && step.noHintPenalty && (
           <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-[10.5px] font-extrabold text-amber-700">
             {t("noHintPenaltyBadge")}

@@ -63,9 +63,11 @@ describe("attachment storage round-trip", () => {
     expect(createHash("sha256").update(back).digest("hex")).toBe(rec.sha256);
   });
 
-  it("records honest scan status when no scanner is configured", async () => {
+  it("records honest quarantine status when no scanner is configured", async () => {
     const rec = await upload();
-    expect(rec.scanStatus).toBe("unscanned");
+    // WS8: never "unscanned" — no verdict means pending_scan (quarantined,
+    // not downloadable until a rescan says clean).
+    expect(rec.scanStatus).toBe("pending_scan");
   });
 
   it("generates safe non-user-controlled keys", async () => {
@@ -94,7 +96,7 @@ describe("submit claims attachments transactionally", () => {
     // Durable truth on a FRESH read — this is what the success page renders.
     const rec = await getRequestForConfirmation(result.requestId);
     expect(rec?.attachments?.length).toBe(2);
-    expect(rec?.attachments?.every((x) => x.scanStatus === "unscanned")).toBe(true);
+    expect(rec?.attachments?.every((x) => x.scanStatus === "pending_scan")).toBe(true);
   });
 
   it("fails the WHOLE submit when an id is not associable — never silently drops a file", async () => {

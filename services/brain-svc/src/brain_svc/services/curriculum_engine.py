@@ -34,6 +34,9 @@ _CATALOGUE_SUBJECT = {
     "english language arts": "ela",
     "language arts": "ela",
     "reading": "ela",
+    # Sage's umbrella tutor domain — learning-svc sessions send this label.
+    "reading & writing": "ela",
+    "reading and writing": "ela",
 }
 
 

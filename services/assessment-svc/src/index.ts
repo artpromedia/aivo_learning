@@ -21,6 +21,9 @@ import { registerTeacherAssessmentRoutes } from "./routes/teacher-assessment.js"
 import { registerTherapistAssessmentRoutes } from "./routes/therapist-assessment.js";
 import { registerAssessmentRoutes } from "./routes/assessments.js";
 import { registerIepRoutes } from "./routes/iep.js";
+import { registerIepDocumentRoutes } from "./routes/iep-documents.js";
+import { registerAssessmentGovernanceRoutes } from "./routes/governance.js";
+import { runIepDocumentRetentionOnce } from "./jobs/iep-document-retention.js";
 import { registerIepEvaluationRoutes } from "./routes/iep-evaluations.js";
 import { registerIepAuthoringRoutes } from "./routes/iep-authoring.js";
 import { registerIepCollabRoutes } from "./routes/iep-collab.js";
@@ -114,6 +117,8 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerTherapistAssessmentRoutes(app);
   await registerAssessmentRoutes(app);
   await registerIepRoutes(app);
+  await registerIepDocumentRoutes(app);
+  registerAssessmentGovernanceRoutes(app);
   await registerIepEvaluationRoutes(app);
   await registerIepAuthoringRoutes(app);
   await registerIepCollabRoutes(app);
@@ -191,6 +196,32 @@ async function start() {
       },
     });
     app.addHook("onClose", async () => outboxHandle.stop());
+  }
+
+  // IEP source-document retention (WS7): hourly, fleet-safe via the shared
+  // advisory-lock scheduler — transient_delete documents purge once their
+  // review is finalized, retain_30d documents purge past retain_until,
+  // legal_hold rows are skipped. Same startSafeCron pattern as the outbox.
+  if (process.env.NODE_ENV !== "test") {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const dbAny = db as any;
+    const retentionHandle = startSafeCron({
+      jobName: "iep-document-retention",
+      periodMs: 60 * 60 * 1000,
+      tickIntervalMs: 5 * 60 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const stats = await runIepDocumentRetentionOnce(db);
+        return {
+          status: stats.errors > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.deleted,
+          failed: stats.errors,
+        };
+      },
+    });
+    app.addHook("onClose", async () => retentionHandle.stop());
   }
 
   await app.listen({ port: PORT, host: "0.0.0.0" });

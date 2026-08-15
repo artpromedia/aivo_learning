@@ -95,7 +95,7 @@ export default async function PricingPage() {
       {/* HERO */}
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_70%_at_50%_0%,#EEE7FC_0%,transparent_60%)]">
         <div className="mx-auto max-w-[900px] px-6 pb-10 pt-10 text-center">
-          <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
+          <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#6B6383]">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
             <span className="text-[#5B5470]">{t("breadcrumb")}</span>
           </nav>
@@ -122,8 +122,8 @@ export default async function PricingPage() {
                   )}
                   <span className={`grid size-11 place-items-center rounded-2xl ${tier.featured ? "bg-gradient-primary text-white" : "bg-[#F3EEFE] text-primary"}`}><Icon className="size-[22px]" aria-hidden /></span>
                   <div className="mt-4 font-heading text-[22px] font-bold text-[#1C1733]">{tier.name}</div>
-                  <div className="text-sm text-[#8A82A0]">{tier.for}</div>
-                  <div className="mt-4 font-heading text-[40px] font-bold leading-none text-[#1C1733]">{tier.price}<span className="text-base font-semibold text-[#8A82A0]">{tier.per}</span></div>
+                  <div className="text-sm text-[#6B6383]">{tier.for}</div>
+                  <div className="mt-4 font-heading text-[40px] font-bold leading-none text-[#1C1733]">{tier.price}<span className="text-base font-semibold text-[#6B6383]">{tier.per}</span></div>
                   <div className="my-5 h-px bg-[#EFEAF8]" />
                   <ul className="mb-7 flex flex-1 flex-col gap-2.5">
                     {tier.features.map((f) => (
@@ -137,7 +137,7 @@ export default async function PricingPage() {
               );
             })}
           </div>
-          <p className="mt-7 text-center text-sm text-[#A8A2BC]">{t("disclaimer")}</p>
+          <p className="mt-7 text-center text-sm text-[#6B6383]">{t("disclaimer")}</p>
 
           {/* ADD-ON — deliberately separate from the plan tiers (a full-width
               card below the columns, never a 4th column). AIVO Focus is an
@@ -151,11 +151,11 @@ export default async function PricingPage() {
                     <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-primary text-white"><Target className="size-[22px]" aria-hidden /></span>
                     <div>
                       <div className="font-heading text-[22px] font-bold text-[#1C1733]">{addon.name}</div>
-                      <div className="text-sm font-semibold text-[#8A82A0]">{addon.tagline}</div>
+                      <div className="text-sm font-semibold text-[#6B6383]">{addon.tagline}</div>
                     </div>
                   </div>
                   <p className="mt-4 text-[14.5px] leading-relaxed text-[#5B5470]">{addon.description}</p>
-                  <div className="mt-5 font-heading text-[34px] font-bold leading-none text-[#1C1733]">{addon.price}<span className="text-base font-semibold text-[#8A82A0]">{addon.per}</span></div>
+                  <div className="mt-5 font-heading text-[34px] font-bold leading-none text-[#1C1733]">{addon.price}<span className="text-base font-semibold text-[#6B6383]">{addon.per}</span></div>
                   <div className="mt-6 flex flex-wrap items-center gap-4">
                     <Link href="/signup" className="inline-flex items-center gap-2 rounded-input bg-gradient-primary px-6 py-3 font-heading text-[15px] font-semibold text-white shadow-purple transition hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{addon.cta} <ArrowRight className="size-4" aria-hidden /></Link>
                     <Link href="/focus" className="inline-flex items-center gap-1.5 font-heading text-[14.5px] font-semibold text-primary hover:text-primary-dark">{addon.learnMore} <ArrowRight className="size-4" aria-hidden /></Link>

@@ -230,15 +230,38 @@
     "status": {
       "title": "Systemstatus",
       "description": "Aktueller Status der AIVO-Dienste. Für den Vorfallverlauf und Abonnements besuchen Sie die vollständige Statusseite.",
-      "allOperational": "Alle Systeme betriebsbereit",
-      "operational": "Betriebsbereit",
       "viewFull": "Vollständige Statusseite anzeigen",
-      "components": {
-        "app": "Lern-App & Tutoren",
-        "tutors": "KI-Tutor-Antworten",
-        "billing": "Abrechnung & Bezahlung",
-        "auth": "Anmeldung & Konten",
-        "comms": "E-Mail & Benachrichtigungen"
+      "lastUpdated": "Zuletzt aktualisiert",
+      "unavailableTitle": "Live-Status vorübergehend nicht verfügbar",
+      "unavailableBody": "Der Statusdienst ist derzeit nicht erreichbar, daher kann der aktuelle Systemzustand hier nicht angezeigt werden.",
+      "componentsHeading": "Komponenten",
+      "incidentsHeading": "Aktive Vorfälle",
+      "maintenanceHeading": "Geplante Wartung",
+      "overall": {
+        "operational": "Alle Systeme betriebsbereit",
+        "degraded_performance": "Eingeschränkte Leistung",
+        "partial_outage": "Teilausfall",
+        "major_outage": "Größerer Ausfall",
+        "under_maintenance": "Wartung läuft"
+      },
+      "componentStatus": {
+        "operational": "Betriebsbereit",
+        "degraded_performance": "Eingeschränkte Leistung",
+        "partial_outage": "Teilausfall",
+        "major_outage": "Größerer Ausfall",
+        "under_maintenance": "In Wartung"
+      },
+      "lifecycle": {
+        "investigating": "Untersuchung läuft",
+        "identified": "Ursache identifiziert",
+        "monitoring": "Beobachtung",
+        "resolved": "Behoben"
+      },
+      "impact": {
+        "none": "Keine Auswirkung",
+        "minor": "Geringe Auswirkung",
+        "major": "Große Auswirkung",
+        "critical": "Kritische Auswirkung"
       }
     },
     "notFound": {

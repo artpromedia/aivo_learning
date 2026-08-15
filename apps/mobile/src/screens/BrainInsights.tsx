@@ -6,11 +6,22 @@ import type {
   MainBrainFinding,
   MasteryEvidenceRow,
 } from "@/lib/api/main-brain";
+import {
+  listAdaptationExplainability,
+  type AdaptationExplainabilityEvent,
+} from "@/lib/api/adaptive-learning";
+import { getAdaptationExplanation, type AdaptationExplanation } from "@/lib/api/explanations";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
+import { navIntent } from "@mobile/routeParity";
+import {
+  confidenceLabelKey,
+  freshnessLabelKey,
+  latestExplainabilitySessionId,
+} from "@mobile/lib/brainProfileControl";
 
 /**
  * Main Brain insights for one learner (design handoff MB-11 — the mobile
@@ -21,6 +32,15 @@ import { Card, Tag } from "@mobile/components/ui";
  * only: no findings ≠ "no concerns"; a metric the shell didn't capture
  * renders as a dash, never zero; provenance (model + policy versions) is
  * always visible.
+ *
+ * Latest adaptation receipt (design AIVO-TR-005, adult register — the mobile
+ * twin of the web AdaptationReceipt): the most recent session that recorded a
+ * decision renders the shared AdaptationExplanation contract — the adult
+ * explanation with closed-library reason codes, text-label confidence,
+ * evidence freshness, uncertainty when recorded, and the pins to the exact
+ * persisted revisions. Quiet on absence: no decision row means no receipt,
+ * never a guess. Parents get the "this doesn't look right" pathway into the
+ * governed correction flow (a review request, never a direct edit).
  */
 
 const SEVERITY_TONE: Record<MainBrainFinding["severity"], "ok" | "warn" | "info"> = {
@@ -103,6 +123,89 @@ function EvidenceRow({ row }: { row: MasteryEvidenceRow }) {
   );
 }
 
+/**
+ * The latest session's adaptation receipt (AIVO-TR-005 adult register).
+ * Renders ONLY from a persisted decision row; while loading, on error, or
+ * with no decision it renders nothing — an honest quiet surface, exactly
+ * like the web card.
+ */
+function AdaptationReceiptCard({ learnerId }: { learnerId: string }) {
+  const tr = useTranslations("parent.adaptationExplainability");
+  const { role, navigate } = useApp();
+
+  const events = useData<AdaptationExplainabilityEvent[]>(
+    () => listAdaptationExplainability(learnerId),
+    [learnerId],
+    [],
+  );
+  const latestSessionId =
+    events.status === "success" ? latestExplainabilitySessionId(events.data ?? []) : null;
+
+  const [receipt, setReceipt] = React.useState<AdaptationExplanation | null>(null);
+  React.useEffect(() => {
+    let alive = true;
+    setReceipt(null);
+    if (learnerId && latestSessionId) {
+      void getAdaptationExplanation(learnerId, latestSessionId).then((r) => {
+        if (!alive) return;
+        if (r.status === "success" && r.data) setReceipt(r.data);
+      });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [learnerId, latestSessionId]);
+
+  if (!receipt) return null;
+  const confidenceKey = confidenceLabelKey(receipt.confidence);
+  const freshnessKey = freshnessLabelKey(receipt.freshness);
+
+  // "This doesn't look right" routes into the governed correction flow — the
+  // parent-only Virtual Brain Control Center (a review request, never an edit).
+  const openBrainProfile = () =>
+    navigate("brain-profile", {
+      detail: { kind: "learner", id: learnerId, title: "" },
+      intent: navIntent({
+        canonicalPath: `/parent/learners/${learnerId}/brain-profile`,
+        role: "parent",
+        screen: "brain-profile",
+        params: { learnerId },
+        parentDestination: "brain",
+      }),
+    });
+
+  return (
+    <Card style={st.section}>
+      <Text style={st.sectionTitle}>{tr("receiptTitle")}</Text>
+      <Text style={st.receiptBody}>{receipt.adultExplanation}</Text>
+      <View style={st.receiptChips}>
+        {receipt.reasonCodes.map((code) => (
+          <View key={code} style={st.reasonChip}>
+            <Text style={st.reasonChipText}>{code}</Text>
+          </View>
+        ))}
+        {confidenceKey ? <Tag label={tr(confidenceKey)} tone="info" /> : null}
+        {freshnessKey ? (
+          <Tag label={tr(freshnessKey)} tone={receipt.freshness === "fresh" ? "ok" : "warn"} />
+        ) : null}
+      </View>
+      {receipt.uncertainty ? <Text style={st.receiptUncertainty}>{receipt.uncertainty}</Text> : null}
+      <Text style={st.receiptPins}>
+        {tr("receiptPins", {
+          profile: receipt.profileRevision ?? tr("receiptPinUnknown"),
+          model: receipt.modelVersion ?? tr("receiptPinUnknown"),
+          target: receipt.curriculumTarget ?? tr("receiptPinUnknown"),
+        })}
+      </Text>
+      {role === "parent" ? (
+        <Pressable onPress={openBrainProfile} accessibilityRole="button" style={st.dispute}>
+          <Text style={st.disputeText}>{tr("receiptDispute")}</Text>
+        </Pressable>
+      ) : null}
+    </Card>
+  );
+}
+
 export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded?: boolean }) {
   void tablet;
   const t = useTranslations("mobile.pages.brainInsights");
@@ -179,6 +282,9 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
           rows.map((r) => <EvidenceRow key={r.id} row={r} />)
         )}
       </Card>
+
+      {/* Latest adaptation receipt — quiet on absence, never a guess. */}
+      <AdaptationReceiptCard learnerId={learnerId} />
     </View>
   );
 
@@ -212,4 +318,12 @@ const st = StyleSheet.create({
   skill: { flex: 1, fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
   evidenceGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   cell: { fontFamily: FONT.adult, fontSize: 11.5, color: C.muted },
+  receiptBody: { fontFamily: FONT.adult, fontSize: 14, color: C.ink, lineHeight: 20 },
+  receiptChips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
+  reasonChip: { backgroundColor: C.primaryWash, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 3 },
+  reasonChipText: { fontSize: 10.5, fontWeight: "700", color: C.primaryDeep, fontVariant: ["tabular-nums"] },
+  receiptUncertainty: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted, lineHeight: 18 },
+  receiptPins: { fontFamily: FONT.adult, fontSize: 10.5, color: C.muted, opacity: 0.8 },
+  dispute: { alignSelf: "flex-start", paddingVertical: 6 },
+  disputeText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primaryDeep },
 });

@@ -18,6 +18,7 @@ import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
+import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import {
   AacQuickWords,
   AgentOfferSheet,
@@ -248,6 +249,13 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       </View>
       {/* Honest reduced-protection note when platform protection degraded. */}
       <FocusDegradedBanner />
+      {/* Curriculum transparency ("Why this lesson?"): reads the run's REAL
+          persisted provenance + the session's adaptation decision when one is
+          recorded. Renders nothing until the read answers, and never for
+          Pre-Symbolic functioning — the chip gates itself (web parity). */}
+      {session.sessionId && learnerId ? (
+        <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} />
+      ) : null}
     </View>
   );
 

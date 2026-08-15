@@ -1,10 +1,17 @@
 "use client";
 
 /**
- * IEP Ingestion flow (S1) — builds IepIngestion.dc.html against the real backend.
- * Phases: upload → extracting → review (per-item accept/edit/reject) → done (draft created).
- * Nothing auto-finalizes; "Create draft IEP" is gated on every item being decided. Wired to
- * @/lib/api (createIepIngestion / decideIngestionItem / finalizeIepIngestion). All strings i18n.
+ * IEP Ingestion flow (S1, WS7) — builds IepIngestion.dc.html against the
+ * canonical assessment-svc document pipeline. The chosen file (.pdf, .txt, or
+ * an image scan) uploads as REAL multipart through the BFF — no base64, no
+ * client-side text reading. Server-side the upload is validated, malware-
+ * scanned (fail-closed in production: infected ⇒ rejected, scanner down ⇒
+ * upload held), stored, and deterministically extracted; scanned documents go
+ * through the hardened OCR contract. Phases: upload → extracting → review
+ * (per-item accept/edit/reject) → done (draft created). Nothing
+ * auto-finalizes. Pipeline-state copy (scan held / infected / OCR
+ * unavailable) comes verbatim from the server's honest error/extraction
+ * messages, surfaced in the existing toast + banner slots.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -48,12 +55,21 @@ export function IepIngestionFlow({ learnerId, backHref }: { learnerId: string; b
   const [denied, setDenied] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
-  async function submit(text: string, fileName: string) {
-    if (!text.trim()) { toast(t("errors.empty"), { tone: "error" }); return; }
+  async function submit(source: api.IepUploadSource, fileName: string) {
+    if (!source.file && !source.text?.trim()) { toast(t("errors.empty"), { tone: "error" }); return; }
     setPhase("extracting");
-    const r = await api.createIepIngestion(learnerId, fileName, text);
-    if (r.status === "success" && r.data) { setIng(r.data); setSourceText(r.data.sourceText); setPhase("review"); return; }
+    const r = await api.createIepIngestion(learnerId, fileName, source);
+    if (r.status === "success" && r.data) {
+      if (r.data.ingestion) { setIng(r.data.ingestion); setSourceText(r.data.ingestion.sourceText); setPhase("review"); return; }
+      // Stored + scanned, but not reviewable yet (OCR unavailable / no
+      // readable text) — surface the server's honest state verbatim.
+      toast(r.data.extractionMessage ?? t("errors.extract"), { tone: "error" });
+      setPhase("upload");
+      return;
+    }
     if (r.error?.code === "FORBIDDEN" || r.error?.code === "UNAUTHENTICATED") { setDenied(true); setPhase("upload"); return; }
+    // av_infected / av_unavailable (upload held) / validation rejections carry
+    // the server's honest message.
     toast(r.error?.message ?? t("errors.extract"), { tone: "error" });
     setPhase("upload");
   }
@@ -130,20 +146,22 @@ function Steps({ idx, labels }: { idx: number; labels: string[] }) {
   );
 }
 
-function UploadPhase({ onSubmit }: { onSubmit: (text: string, fileName: string) => void }) {
+function UploadPhase({ onSubmit }: { onSubmit: (source: api.IepUploadSource, fileName: string) => void }) {
   const t = useTranslations("iep.ingestion");
   const [pasting, setPasting] = React.useState(false);
   const [text, setText] = React.useState("");
   const fileRef = React.useRef<HTMLInputElement>(null);
 
-  async function onFile(file: File | undefined) {
+  function onFile(file: File | undefined) {
     if (!file) return;
-    onSubmit(await file.text(), file.name);
+    // The FILE goes up as multipart — the server validates, scans, stores,
+    // and extracts. The client never reads or re-encodes the bytes.
+    onSubmit({ file }, file.name);
   }
 
   return (
     <div className="mx-auto mt-6 max-w-[660px]">
-      <input ref={fileRef} type="file" accept=".txt,.md,.text,text/plain" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} aria-label={t("upload.choose")} />
+      <input ref={fileRef} type="file" accept=".pdf,.txt,image/*" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} aria-label={t("upload.choose")} />
       <button
         type="button"
         onClick={() => fileRef.current?.click()}
@@ -162,7 +180,7 @@ function UploadPhase({ onSubmit }: { onSubmit: (text: string, fileName: string) 
         <div className="mt-3">
           <label htmlFor="iep-paste" className="sr-only">{t("upload.pasteToggle")}</label>
           <textarea id="iep-paste" rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("upload.pastePlaceholder")} className="w-full rounded-[14px] border border-default bg-card p-3.5 text-[13.5px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-          <button type="button" onClick={() => onSubmit(text, "Pasted IEP.txt")} className="mt-2.5 inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("upload.extract")} <ArrowRight className="size-4" aria-hidden /></button>
+          <button type="button" onClick={() => onSubmit({ text }, "Pasted IEP.txt")} className="mt-2.5 inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("upload.extract")} <ArrowRight className="size-4" aria-hidden /></button>
         </div>
       )}
 

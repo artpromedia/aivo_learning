@@ -21,8 +21,9 @@
  * renders NOTHING. Parents never see an error here.
  */
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Compass } from "lucide-react";
+import { Compass, MessageCircleQuestion } from "lucide-react";
 import { useResult } from "@/lib/api/useResult";
 import {
   getProgressToGradeLevel,
@@ -31,6 +32,7 @@ import {
   type ProgressToGradeLevel,
   type SubjectProgress,
 } from "@/lib/api/adaptive-learning";
+import { getAdaptationExplanation, type AdaptationExplanation } from "@/lib/api/explanations";
 
 /** Canonical subject key → translation key (labels live in i18n). */
 const SUBJECT_KEY: Record<string, string> = {
@@ -103,6 +105,64 @@ function SubjectRow({ subject }: { subject: SubjectProgress }) {
   );
 }
 
+/**
+ * The session adaptation receipt (design AIVO-TR-005, adult register): the
+ * latest persisted decision rendered from the shared AdaptationExplanation
+ * contract — the adult explanation with provenance, closed-library reason
+ * codes, text-label confidence, evidence freshness, uncertainty, and the pins
+ * to the exact persisted profile/curriculum/model revisions. Includes the
+ * "this doesn't look right" pathway into the governed correction flow
+ * (a review request, never a direct edit).
+ */
+function AdaptationReceipt({ learnerId, explanation }: { learnerId: string; explanation: AdaptationExplanation }) {
+  const t = useTranslations("parent.adaptationExplainability");
+  return (
+    <div
+      className="mt-4 rounded-[14px] border border-primary/25 bg-primary/[0.04] p-4"
+      data-claim-decision-id={process.env.NODE_ENV !== "production" ? explanation.decisionId : undefined}
+    >
+      <div className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wide text-primary-dark">
+        {t("receiptTitle")}
+      </div>
+      <p className="text-[13.5px] leading-relaxed text-ink-2">{explanation.adultExplanation}</p>
+
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        {explanation.reasonCodes.map((code: string) => (
+          <span key={code} className="rounded-full bg-[#F5F3FF] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[#5B21B6] ring-1 ring-[#DDD6FE]">
+            {code}
+          </span>
+        ))}
+        <span className="rounded-full bg-[#ECFEFF] px-2.5 py-0.5 text-[11px] font-bold text-[#155E75] ring-1 ring-[#A5F3FC]">
+          {t(`receiptConfidence_${explanation.confidence}`)}
+        </span>
+        <span className="rounded-full bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-bold text-[#92400E] ring-1 ring-[#FDE68A]">
+          {t(`receiptFreshness_${explanation.freshness}`)}
+        </span>
+      </div>
+
+      {explanation.uncertainty && (
+        <p className="mt-2 text-[12.5px] leading-relaxed text-muted">{explanation.uncertainty}</p>
+      )}
+
+      <p className="mt-2 text-[11.5px] text-muted-faint">
+        {t("receiptPins", {
+          profile: explanation.profileRevision ?? t("receiptPinUnknown"),
+          model: explanation.modelVersion ?? t("receiptPinUnknown"),
+          target: explanation.curriculumTarget ?? t("receiptPinUnknown"),
+        })}
+      </p>
+
+      <Link
+        href={`/parent/learners/${learnerId}/brain-profile`}
+        className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 text-[12.5px] font-extrabold text-primary hover:underline"
+      >
+        <MessageCircleQuestion className="size-4" aria-hidden />
+        {t("receiptDispute")}
+      </Link>
+    </div>
+  );
+}
+
 export function AdaptationExplainabilityCard({ learnerId }: { learnerId: string }) {
   const t = useTranslations("parent.adaptationExplainability");
 
@@ -115,6 +175,27 @@ export function AdaptationExplainabilityCard({ learnerId }: { learnerId: string 
     () => (learnerId ? getProgressToGradeLevel(learnerId) : new Promise<never>(() => {})),
     [learnerId],
   );
+
+  // The latest session with a decision gets the contract-shaped receipt.
+  // Quiet on absence: no decision row means no receipt, never a guess.
+  const [receipt, setReceipt] = React.useState<AdaptationExplanation | null>(null);
+  const latestSessionId =
+    events.status === "success"
+      ? (events.data ?? []).find((e) => e.lessonSessionId)?.lessonSessionId ?? null
+      : null;
+  React.useEffect(() => {
+    let alive = true;
+    setReceipt(null);
+    if (learnerId && latestSessionId) {
+      void getAdaptationExplanation(learnerId, latestSessionId).then((r) => {
+        if (!alive) return;
+        if (r.status === "success" && r.data) setReceipt(r.data);
+      });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [learnerId, latestSessionId]);
 
   // Quiet surface: nothing while loading and nothing on ANY error.
   if (events.status !== "success" || progress.status !== "success") return null;

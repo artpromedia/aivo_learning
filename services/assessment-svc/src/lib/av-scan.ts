@@ -7,15 +7,19 @@
  * streams the uploaded bytes to a `clamd` daemon over its INSTREAM protocol and
  * returns a clean / infected verdict.
  *
- * Deployment model (ops-friendly, zero-config-safe):
- *   - No `CLAMAV_HOST` set  → scanning is SKIPPED. The structural hardening
- *     still runs, so the service behaves exactly as before AV was introduced.
- *     This keeps environments without a clamd sidecar working.
- *   - `CLAMAV_HOST` set      → every upload is scanned. A FOUND verdict rejects
- *     the file (422). A scanner error/timeout FAILS CLOSED in production
- *     (`NODE_ENV=production`) or whenever `IEP_AV_REQUIRED=true` — we never
- *     store a file we couldn't verify. In dev without the flag, a scanner
- *     error is logged and the upload proceeds.
+ * Deployment model (WS7 hardening — fail closed wherever real users are):
+ *   - Production/staging (`NODE_ENV=production` — staging runs
+ *     NODE_ENV=production builds; the repo has no separate staging
+ *     discriminator, see apps/platform-admin/src/lib/serve-mode/parse.ts) or
+ *     `IEP_AV_REQUIRED=true`: scanning is REQUIRED. A FOUND verdict rejects
+ *     the file (422); a scanner error/timeout — AND a missing `CLAMAV_HOST`
+ *     — fail CLOSED (503 av_unavailable). The pre-WS7 hole where production
+ *     without CLAMAV_HOST silently skipped scanning is deliberately gone: an
+ *     unconfigured scanner in production now HOLDS uploads instead of waving
+ *     them through.
+ *   - Dev without the flag: no `CLAMAV_HOST` → scanning is skipped (the
+ *     structural hardening still runs); a scanner error is logged and the
+ *     upload proceeds.
  *
  * The INSTREAM wire format (clamd docs): send `zINSTREAM\0`, then for each
  * chunk a 4-byte big-endian length prefix followed by the chunk bytes, then a
@@ -157,10 +161,14 @@ export type AvGateResult =
   | { ok: false; status: number; error: string; code: string; verdict: AvScanVerdict };
 
 /** True when an unverifiable upload must be rejected rather than waved through:
- *  production with a scanner configured, or an explicit `IEP_AV_REQUIRED=true`. */
-export function avRequired(opts: AvScanOptions = {}): boolean {
+ *  production/staging (NODE_ENV=production covers both — staging runs
+ *  NODE_ENV=production builds) or an explicit `IEP_AV_REQUIRED=true`. WS7
+ *  closed the old hole: this no longer depends on CLAMAV_HOST being set, so a
+ *  production pod missing its scanner config HOLDS uploads (503) instead of
+ *  silently skipping the scan. */
+export function avRequired(_opts: AvScanOptions = {}): boolean {
   if (process.env.IEP_AV_REQUIRED === "true") return true;
-  return process.env.NODE_ENV === "production" && Boolean(resolveHost(opts));
+  return process.env.NODE_ENV === "production";
 }
 
 /**

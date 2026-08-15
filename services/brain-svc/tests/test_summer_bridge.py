@@ -67,6 +67,10 @@ def test_catalogue_subject_maps_pacing_names():
     assert catalogue_subject("reading") == "ela"
     assert catalogue_subject("math") == "math"
     assert catalogue_subject("ELA") == "ela"
+    # Sage's umbrella tutor domain (learning-svc sessions) lands on the
+    # same CCSS strand as its constituent subjects.
+    assert catalogue_subject("Reading & Writing") == "ela"
+    assert catalogue_subject("Reading and Writing") == "ela"
 
 
 def _skill(sid: str, label: str, source: str) -> dict:

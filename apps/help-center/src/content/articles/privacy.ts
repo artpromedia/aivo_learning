@@ -215,7 +215,7 @@ export const privacyArticles = [
     blocks: [
       p("AIVO uses layered security to protect accounts and data."),
       ul(
-        "Encryption in transit and at rest.",
+        "Encryption in transit, and encrypted storage for uploaded documents.",
         "Least-privilege, role-based access with audit logging.",
         "Monitoring and a defined incident-response process.",
       ),

@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { createAttachment, sweepExpiredAttachments } from "@/lib/attachments/service";
+import { createAttachment, runAttachmentMaintenance } from "@/lib/attachments/service";
 import { ATTACHMENT_REJECT_COPY } from "@/lib/attachments/validate";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { emitAudit } from "@/lib/audit";
@@ -31,9 +31,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Opportunistic orphan sweep — keeps expired unassociated uploads (and
-  // their stored objects) from accumulating without a separate scheduler.
-  void sweepExpiredAttachments();
+  // Opportunistic maintenance — sweeps expired uploads (orphans + past-retention
+  // claimed rows) and retries quarantined pending_scan rows, so the lifecycle
+  // advances even without the scheduled maintenance CronJob.
+  void runAttachmentMaintenance();
 
   let form: FormData;
   try {

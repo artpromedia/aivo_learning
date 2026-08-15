@@ -189,6 +189,14 @@ const SUBJECT_KEY_ALIASES: Record<string, string> = {
   ela: "reading",
   english: "reading",
   "english language arts": "reading",
+  // Sage's umbrella domain spans the reading AND writing curricula. Its
+  // placement/mastery key stays "reading" — the key every persisted
+  // delivery_levels / mastery row for this tutor already uses (the domain
+  // was previously "English Language Arts") — mirroring how Compass's
+  // umbrella collapses to "life-skills" below. Graph-level consumers that
+  // want BOTH curricula expand via `umbrellaSubjectKeys`.
+  "reading & writing": "reading",
+  "reading and writing": "reading",
   writing: "writing",
   science: "science",
   social: "social",
@@ -202,6 +210,10 @@ const SUBJECT_KEY_ALIASES: Record<string, string> = {
   "life skills": "life-skills",
   "life skills & executive function": "life-skills",
   "life skills and executive function": "life-skills",
+  // Compass's umbrella domain (renamed from "Life Skills & Executive
+  // Function") keeps the same historical placement/mastery key.
+  "executive function & life skills": "life-skills",
+  "executive function and life skills": "life-skills",
   "social studies": "social-studies",
   "history & social studies": "social-studies",
   "history and social studies": "social-studies",
@@ -242,6 +254,42 @@ export function canonicalSubjectKey(raw: string | null | undefined): string | nu
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   return slug.length > 0 ? slug : null;
+}
+
+/**
+ * Umbrella tutor domains that span TWO curriculum subjects: Sage teaches
+ * "Reading & Writing", Compass teaches "Executive Function & Life Skills".
+ * `canonicalSubjectKey` maps each umbrella to its single historical
+ * placement/mastery key (continuity with persisted `delivery_levels` and
+ * mastery rows), so consumers that want the umbrella's FULL curriculum —
+ * e.g. skill-graph sequencing — expand the raw label here instead. Keys of
+ * this map are the normalized umbrella labels; values are the canonical
+ * keys of the constituent subjects.
+ */
+const UMBRELLA_SUBJECT_CONSTITUENTS: Readonly<Record<string, readonly string[]>> = {
+  "reading & writing": ["reading", "writing"],
+  "executive function & life skills": ["executive-function", "life-skills"],
+  // The pre-rename Compass label, so historical records expand identically.
+  "life skills & executive function": ["life-skills", "executive-function"],
+};
+
+/**
+ * Canonical subject key(s) a raw subject label spans: the umbrella domains
+ * above expand to both constituent keys; every other label resolves to the
+ * single `canonicalSubjectKey`. Never empty for a non-empty label.
+ */
+export function umbrellaSubjectKeys(raw: string | null | undefined): readonly string[] {
+  if (raw == null) return [];
+  const lowered = String(raw)
+    .trim()
+    .toLowerCase()
+    .replace(/[_]+/g, " ")
+    .replace(/\s+and\s+/g, " & ")
+    .replace(/\s+/g, " ");
+  const umbrella = UMBRELLA_SUBJECT_CONSTITUENTS[lowered];
+  if (umbrella) return umbrella;
+  const key = canonicalSubjectKey(raw);
+  return key ? [key] : [];
 }
 
 /**

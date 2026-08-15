@@ -202,6 +202,11 @@ const REAL_INDICATORS = [
   // attachment save in apps/web/src/lib/api/index.ts) — a real dispatch, and
   // its path is route-checked below exactly like call<>() paths.
   /\bdownloadArtifact\s*\(/,
+  // assessmentRaw<T>(path) is the assessment-svc BFF dispatcher (real fetch in
+  // apps/web/src/lib/api/index.ts; multipart + native service error codes that
+  // the generic viaService envelope cannot carry). Its call-site paths are
+  // route-checked by check-backend-parity against services/assessment-svc.
+  new RegExp(`\\bassessmentRaw\\s*${GENERIC}`),
   new RegExp(`\\bunavailable\\s*${GENERIC}\\s*\\(`),
 ];
 

@@ -104,6 +104,9 @@ export const GATES = [
   // import, P0 stale com.aivo.pad.app bundle id. Self-tests its own
   // detection power against scripts/ci/__fixtures__/focus-truth on every run.
   { key: "audit:focus-truth",      findings: ".sweep/findings-focus-truth.json" },
+  // Public surfaces may state only registry-approved claims: no draft markers,
+  // no prohibited wordings, no SOC 2 drift, no expired claims, in any locale.
+  { key: "audit:public-claims",    findings: ".sweep/findings-check-public-claims.json" },
   // Mutation tests validate that the auditors still detect planted defects.
   // Their process exit is the evidence; they intentionally emit no findings file.
   { key: "audit:mutation",         exitCodeGate: true },

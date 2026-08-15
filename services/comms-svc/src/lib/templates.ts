@@ -593,7 +593,7 @@ function formatMoney(amountCents: unknown, currency: unknown): string {
 
 /** Free-plan tutor keys → parent-facing display names. */
 const FREE_TUTOR_DISPLAY_NAMES: Record<string, string> = {
-  sage: "Sage — English Language Arts",
+  sage: "Sage — Reading & Writing",
   nova: "Nova — Mathematics",
 };
 
@@ -724,7 +724,7 @@ function renderSubscriptionEnded(data: TemplateData) {
     } has ended. All of your learners' data and progress are safely preserved.`,
     notice: {
       tone: "neutral",
-      html: `Your account continues on the <b>AIVO Free</b> plan: <b>Sage — English Language Arts</b> and <b>Nova — Mathematics</b>, with 60 minutes of tutor time per week.`,
+      html: `Your account continues on the <b>AIVO Free</b> plan: <b>Sage — Reading & Writing</b> and <b>Nova — Mathematics</b>, with 60 minutes of tutor time per week.`,
     },
     cta: { href: escUrl(upgradeLink), label: "Upgrade anytime" },
     footerLines: ["Come back whenever you're ready — everything will be right where you left it."],
@@ -732,7 +732,7 @@ function renderSubscriptionEnded(data: TemplateData) {
   return {
     subject,
     html,
-    text: `Your AIVO ${planLabel} ${wasTrialing ? "trial" : "subscription"} has ended. All of your learners' data and progress are safely preserved, and your account continues on the AIVO Free plan (Sage — English Language Arts and Nova — Mathematics, 60 minutes of tutor time per week).\n\nUpgrade anytime: ${upgradeLink}`,
+    text: `Your AIVO ${planLabel} ${wasTrialing ? "trial" : "subscription"} has ended. All of your learners' data and progress are safely preserved, and your account continues on the AIVO Free plan (Sage — Reading & Writing and Nova — Mathematics, 60 minutes of tutor time per week).\n\nUpgrade anytime: ${upgradeLink}`,
   };
 }
 

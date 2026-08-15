@@ -430,7 +430,7 @@ const LIFECYCLE_SPECS: Record<string, LifecycleSpec> = {
       upgradeLink: p.upgradeLink,
     }),
     inAppBody: (p) =>
-      `Welcome to AIVO Free: Sage — English Language Arts and Nova — Mathematics, with ${Number(p.weeklyMinutes ?? 60)} minutes of tutor time per week (resets every ${p.weekResetDay ?? "Monday"}).`,
+      `Welcome to AIVO Free: Sage — Reading & Writing and Nova — Mathematics, with ${Number(p.weeklyMinutes ?? 60)} minutes of tutor time per week (resets every ${p.weekResetDay ?? "Monday"}).`,
     link: (p) => str(p.upgradeLink),
   },
   "parent.quota_reached": {

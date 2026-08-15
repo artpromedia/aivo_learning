@@ -78,7 +78,7 @@ export interface PlanCollaborationLimits {
  * value is stamped onto every `learner_plan_assignments` row so historical
  * assignments remain interpretable after a catalog change.
  */
-export const PLAN_CATALOG_VERSION = "2026-06-25.1";
+export const PLAN_CATALOG_VERSION = "2026-08-15.1";
 
 export interface PlanDefinition {
   id: PlanId;
@@ -181,8 +181,8 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     amountCents: 3999,
     billingInterval: "month",
     pricingModel: "per_learner",
-    trialDays: 30,
-    requiresPaymentMethodForTrial: true,
+    trialDays: 14,
+    requiresPaymentMethodForTrial: false,
     learnerLimit: null,
     coreSubjects: [...CORE_SUBJECT_IDS],
     selectableSubjectLimit: 2,
@@ -207,8 +207,8 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
     amountCents: 5999,
     billingInterval: "month",
     pricingModel: "per_learner",
-    trialDays: 30,
-    requiresPaymentMethodForTrial: true,
+    trialDays: 14,
+    requiresPaymentMethodForTrial: false,
     learnerLimit: null,
     coreSubjects: [...ALL_SUBJECT_IDS],
     selectableSubjectLimit: 0,

@@ -13,8 +13,6 @@ const LINK_MAP: Record<string, string> = {
 };
 const remap = (href: string) => LINK_MAP[href] ?? href;
 
-/** Hand-off docs ship with bracketed `[Date]` placeholders; stamp the publish month so the hero reads cleanly. */
-const PUBLISHED = "June 2026";
 const slug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 
@@ -66,7 +64,9 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
   for (const raw of lines) {
     const t = raw.trim();
     if (!title && /^#\s+/.test(t)) { title = t.replace(/^#\s+/, "").replace(/\*/g, ""); continue; }
-    if (!meta && /^\*\*(Version|Last updated|Effective)/i.test(t)) { meta = t.replace(/\*\*/g, "").replace(/\[Date\]/g, PUBLISHED); continue; }
+    // The meta line must carry a real date; drafts with placeholder dates are
+    // refused upstream by the publication gate (src/content/legal/publication.ts).
+    if (!meta && /^\*\*(Version|Last updated|Effective)/i.test(t)) { meta = t.replace(/\*\*/g, ""); continue; }
     body.push(raw);
   }
 

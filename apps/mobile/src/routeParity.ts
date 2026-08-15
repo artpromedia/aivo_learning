@@ -91,8 +91,12 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // /parent/learners/[id]/brain page via the shared api layer.
     "learners/[learnerId]/brain": { mobileScreen: "brain", component: "ParentBrain" },
     "learners/[learnerId]/brain-clone-watch": { mobileScreen: "brain-clone-watch", component: "BrainCloneWatch" },
-    // ?change highlights the named brain-profile change record (web parity).
-    "learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "brain", queryKeys: ["change"] },
+    // Virtual Brain Control Center (design AIVO-TR-004): the dedicated native
+    // twin of the web brain-profile page — governed profile rows with
+    // provenance, the real state line, revision timeline, and the field-level
+    // correction flow (review requests, never edits). ?change highlights the
+    // named brain-profile change record (web parity).
+    "learners/[learnerId]/brain-profile": { mobileScreen: "brain-profile", component: "ParentBrainProfile", queryKeys: ["change"] },
     // GEN-ED Curriculum hub (ADR 0013): deterministic entry into the
     // Curriculum tab of the learner profile — the same getCurriculumHub +
     // listCurriculumRequests reads as the web page (P-04).

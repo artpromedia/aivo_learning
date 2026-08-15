@@ -168,7 +168,7 @@ describe("scene copy is the comp's, verbatim", () => {
     expect(board).toContain("Nothing is used until you review and approve it.");
     expect(board).toContain("See something off? Correct it — the fix lands before the next lesson.");
     expect(board).toContain(
-      "A digital twin of how Zuri learns best. Yours to see, yours to correct.",
+      "A governed profile of how Zuri learns best. Yours to see, yours to correct.",
     );
   });
 

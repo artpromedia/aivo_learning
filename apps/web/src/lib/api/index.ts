@@ -4718,19 +4718,100 @@ export const createIepDraft = (input: CreateIepDraftInput) =>
   call<{ profileId: ID; learnerId: ID; status: "draft" }>(`/api/iep/create`, { method: "POST", body: JSON.stringify(input) });
 
 // ---------- IEP Ingestion (IepIngestion.dc.html) — import an existing IEP → review → DRAFT ----------
-// Staff (iep:write); never auto-finalizes. createIepIngestion runs extraction and returns review-ready.
-// The route accepts pasted `text` OR a base64 document (`fileBase64` + `mimeType`) — the optional
-// `file` arg carries the latter for native clients (photo/scan import); web callers pass text only.
-export const createIepIngestion = (learnerId: ID, fileName: string, text: string, file?: { fileBase64?: string; mimeType?: string }) =>
-  call<IepIngestion>(`/api/iep/ingestion`, {
-    method: "POST",
-    body: JSON.stringify({ learnerId, fileName, text: text || undefined, fileBase64: file?.fileBase64, mimeType: file?.mimeType }),
-  });
-export const getIepIngestion = (id: ID) => call<IepIngestion | null>(`/api/iep/ingestion/${encodeURIComponent(id)}`);
+// WS7: the document pipeline is canonical on assessment-svc, reached through the BFF
+// (`/api/bff/assessment/api/iep/...`). Uploads are REAL multipart (never base64-in-JSON):
+// validate → mandatory malware scan (fail-closed in prod: unavailable ⇒ 503 held, infected ⇒
+// 422) → object storage → deterministic extraction (OCR for images/scans via the hardened
+// provider contract) → review rows. Nothing auto-finalizes; finalize stays a web route because
+// the draft tables are web-local.
+
+/** Raw call against an assessment-svc route via the BFF. Handles BOTH error shapes:
+ * the BFF's { status:"error", error:{...} } envelope (unconfigured/unreachable) and
+ * assessment-svc's native { error, code } bodies. */
+async function assessmentRaw<T>(path: string, init?: RequestInit): Promise<Result<T>> {
+  try {
+    const res = await fetch(apiUrl(`/api/bff/assessment${path}`), {
+      ...init,
+      headers: { accept: "application/json", ...authHeaders(), ...init?.headers },
+    });
+    const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    if (res.ok) return { status: "success", data: body as T };
+    // BFF envelope (503 unconfigured / 502 unreachable) passes through as-is.
+    if (body && body.status === "error" && body.error) return body as unknown as Result<T>;
+    const err = (body ?? {}) as { error?: string; code?: string };
+    const code =
+      err.code?.toUpperCase() ??
+      (res.status === 401 ? "UNAUTHENTICATED" : res.status === 403 ? "FORBIDDEN" : res.status === 404 ? "NOT_FOUND" : `SVC_${res.status}`);
+    return { status: "error", error: { code, message: err.error ?? `Request failed (${res.status})`, ref: `AIVO-ASSESS-${res.status}` } };
+  } catch {
+    return { status: "error", error: { code: "NETWORK", message: "Network error", ref: "AIVO-NET" } };
+  }
+}
+
+export interface IepSourceDocumentInfo {
+  id: ID;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  sha256: string;
+  /** clean | pending_scan (dev without a scanner — downloads stay blocked) */
+  scanStatus: string;
+  /** complete | unavailable (OCR provider down) | skipped (no readable text) */
+  extractionStatus: string;
+  retentionMode: "transient_delete" | "retain_30d";
+}
+
+export interface IepDocumentUploadResult {
+  document: IepSourceDocumentInfo;
+  /** Review-ready state when extraction completed; null with an honest
+   * `extractionMessage` when OCR was unavailable / nothing was extractable. */
+  ingestion: IepIngestion | null;
+  extractionMessage?: string;
+}
+
+/** A file source for the multipart upload: a web File/Blob, or the React
+ * Native FormData file shape ({ uri, name, type } from expo-image-picker —
+ * no base64 anywhere). */
+export type IepUploadSource =
+  | { text: string; file?: undefined }
+  | { text?: undefined; file: Blob | { uri: string; name?: string; type?: string } };
+
+export const createIepIngestion = async (
+  learnerId: ID,
+  fileName: string,
+  source: IepUploadSource,
+  opts?: { retentionMode?: "transient_delete" | "retain_30d" },
+): Promise<Result<IepDocumentUploadResult>> => {
+  const form = new FormData();
+  form.append("learnerId", String(learnerId));
+  form.append("fileName", fileName);
+  form.append("retentionMode", opts?.retentionMode ?? "transient_delete");
+  if (source.file) {
+    if (typeof Blob !== "undefined" && source.file instanceof Blob) {
+      form.append("file", source.file, fileName);
+    } else {
+      const f = source.file as { uri: string; name?: string; type?: string };
+      // React Native FormData file part — Metro's fetch uploads the asset by uri.
+      form.append("file", { uri: f.uri, name: f.name ?? fileName, type: f.type ?? "application/octet-stream" } as unknown as Blob);
+    }
+  } else {
+    form.append("text", source.text ?? "");
+  }
+  // No content-type header: fetch sets the multipart boundary itself.
+  return assessmentRaw<IepDocumentUploadResult>(`/api/iep/documents`, { method: "POST", body: form as unknown as BodyInit });
+};
+
+export const getIepIngestion = (id: ID) =>
+  assessmentRaw<IepIngestion>(`/api/iep/ingestions/${encodeURIComponent(id)}`);
 /** Per-item human decision: accept / amend (edit+accept) / reject / reopen (pending). Returns refreshed state. */
 export const decideIngestionItem = (id: ID, itemId: ID, decision: "accepted" | "amended" | "rejected" | "pending", editedText?: string) =>
-  call<IepIngestion>(`/api/iep/ingestion/${encodeURIComponent(id)}/item/${encodeURIComponent(itemId)}`, { method: "POST", body: JSON.stringify({ decision, editedText }) });
-/** Promote the accepted items into a DRAFT IEP (status=draft; enters the team-agreement flow). */
+  assessmentRaw<IepIngestion>(
+    `/api/iep/ingestions/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}/decision`,
+    { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ decision, editedText }) },
+  );
+/** Promote the accepted items into a DRAFT IEP (status=draft; enters the team-agreement flow).
+ * Stays a WEB route: assessment-svc finalizes the review + returns the accepted payload, and the
+ * web server persists the draft into its local Living-IEP tables exactly as before. */
 export const finalizeIepIngestion = (id: ID) =>
   call<{ profileId: string; learnerId: string; importedCount: number }>(`/api/iep/ingestion/${encodeURIComponent(id)}/finalize`, { method: "POST", body: "{}" });
 // ---------- AIVO Brain console (AivoBrain.dc.html) — admin oversight, REAL backend ----------

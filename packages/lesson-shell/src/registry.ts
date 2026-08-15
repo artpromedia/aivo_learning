@@ -62,7 +62,7 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     scoringMode: "graded",
   },
   sage: {
-    slug: "sage", name: "Sage", emoji: "📚", subject: "Reading & ELA",
+    slug: "sage", name: "Sage", emoji: "📚", subject: "Reading & Writing",
     color: "#10B981", tint: "#ECFDF5", border: "#A7F3D0",
     promise: "Every word you learn is yours to keep.",
     purpose: "Reading, vocabulary and comprehension with leveled passages.",
@@ -84,7 +84,7 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     scoringMode: "graded",
   },
   chrono: {
-    slug: "chrono", name: "Chrono", emoji: "🏛️", subject: "History",
+    slug: "chrono", name: "Chrono", emoji: "🏛️", subject: "Social Studies",
     color: "#6366F1", tint: "#EEF2FF", border: "#C7D2FE",
     promise: "Stories from the past, told your way.",
     purpose: "Social studies through stories, timelines and sources.",
@@ -151,7 +151,7 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     scoringMode: "graded",
   },
   vigor: {
-    slug: "vigor", name: "Vigor", emoji: "🏃", subject: "PE & Health",
+    slug: "vigor", name: "Vigor", emoji: "🏃", subject: "Physical Education",
     color: "#22C55E", tint: "#F0FDF4", border: "#BBF7D0",
     promise: "Strong body, happy brain. Let's move!",
     purpose: "Movement breaks, motor skills and healthy habits.",
@@ -162,7 +162,7 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     scoringMode: "gentle",
   },
   lingua: {
-    slug: "lingua", name: "Lingua", emoji: "🌐", subject: "Languages",
+    slug: "lingua", name: "Lingua", emoji: "🌐", subject: "World Languages",
     color: "#0EA5E9", tint: "#F0F9FF", border: "#BAE6FD",
     promise: "New words open new doors. ¡Vamos!",
     purpose: "World languages with listen-say-match loops.",
@@ -173,7 +173,7 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     scoringMode: "graded",
   },
   forge: {
-    slug: "forge", name: "Forge", emoji: "⚙️", subject: "STEM projects",
+    slug: "forge", name: "Forge", emoji: "⚙️", subject: "Engineering",
     color: "#EF4444", tint: "#FEF2F2", border: "#FECACA",
     promise: "Build it. Test it. Make it better.",
     purpose: "Hands-on engineering challenges: design, test, iterate.",
@@ -184,7 +184,7 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     scoringMode: "gentle",
   },
   compass: {
-    slug: "compass", name: "Compass", emoji: "🧭", subject: "Life skills",
+    slug: "compass", name: "Compass", emoji: "🧭", subject: "Executive Function & Life Skills",
     color: "#F97316", tint: "#FFF7ED", border: "#FED7AA",
     promise: "Big things are just small steps in a row.",
     purpose: "Executive function: planning, routines, study skills, independence (test-prep packs live here).",
@@ -195,7 +195,7 @@ export const TUTOR_SHELLS: Record<TutorKey, TutorShellDefinition> = {
     scoringMode: "graded",
   },
   muse: {
-    slug: "muse", name: "Muse", emoji: "🎨", subject: "Creative arts",
+    slug: "muse", name: "Muse", emoji: "🎨", subject: "Art",
     color: "#A855F7", tint: "#FAF5FF", border: "#E9D5FF",
     promise: "There's no wrong way to make art.",
     purpose: "Open-ended creative projects with gentle structure.",

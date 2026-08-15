@@ -1,0 +1,18 @@
+{
+  "name": "@aivo/subprocessor-registry",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Source-of-truth vendor/subprocessor register. registry.json holds operator-approved records (legal name, service, data categories, subjects, regions, transfer mechanism, retention, learner/prompt content, model-training stance, contract status, review dates, attestations, activation) plus an append-only change history. The public Trust Center table renders only approved records; the public-claims gate fails the build when the published table drifts from this register. Records are entered and approved by authorized operators via code review - never inferred from environment variables - and per-vendor contract verification is tracked in docs/compliance/external-blockers.md.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc && node scripts/copy-data.mjs",
+    "prepare": "tsc && node scripts/copy-data.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

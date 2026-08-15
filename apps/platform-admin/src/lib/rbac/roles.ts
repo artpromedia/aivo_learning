@@ -72,6 +72,9 @@ export const ROLES: Record<PlatformRole, RoleMeta> = {
 export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLevel>>> = {
   super: {
     overview: "read", notifications: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage",
+    // Public status page ops (WS5): manage is super-only because
+    // status-page-svc itself only accepts PLATFORM_ADMIN writes.
+    "status-page": "manage",
     billing: "manage", padwaitlist: "manage", subscriptions: "manage", coupons: "manage", seats: "manage",
     "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
     // Tutor Agent Operations (design program Phase 5): same seats as
@@ -102,6 +105,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   },
   devops: {
     overview: "read", notifications: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
+    "status-page": "read",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
     "tutor-ops": "read",
     "model-readiness": "read",
@@ -128,7 +132,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     integrations: "read",
   },
   security: {
-    overview: "read", notifications: "read", security: "manage", audit: "manage", compliance: "manage",
+    overview: "read", notifications: "read", "status-page": "read", security: "manage", audit: "manage", compliance: "manage",
     impersonation: "manage", "ai-governance": "manage", "generation-health": "read", learners: "read",
     "tutor-ops": "manage",
     "model-readiness": "read",
@@ -143,14 +147,14 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "manage",
   },
   support: {
-    overview: "read", notifications: "read", support: "manage", impersonation: "manage", tenants: "read",
+    overview: "read", notifications: "read", "status-page": "read", support: "manage", impersonation: "manage", tenants: "read",
     learners: "read", exports: "read", "focus-ops": "read", integrations: "read",
   },
   // Read-only across the operational surfaces an engineer needs to debug with.
   // No manage anywhere: an engineer who needs to change production asks the
   // owning team, and that request leaves a trail.
   engineering: {
-    overview: "read", notifications: "read", "system-health": "read", jobs: "read", "feature-flags": "read",
+    overview: "read", notifications: "read", "system-health": "read", "status-page": "read", jobs: "read", "feature-flags": "read",
     "platform-config": "read", "ai-governance": "read", "generation-health": "read", audit: "read",
     "tutor-ops": "read",
     "model-readiness": "read",
@@ -247,7 +251,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   {
     label: "Platform ops",
     keys: [
-      "system-health", "jobs", "notifications", "feature-flags", "platform-config", "support", "content",
+      "system-health", "status-page", "jobs", "notifications", "feature-flags", "platform-config", "support", "content",
       "curriculum-mappings", "curriculum-ops", "impersonation", "emails", "integrations",
     ],
   },
@@ -273,6 +277,10 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   // Operator-personal feed: reachable by every platform role (like settings).
   notifications: Permission.PlatformRead,
   "system-health": Permission.PlatformRead,
+  // Public status page ops (WS5): SEEING the console is platform-read; every
+  // mutation is re-authorized by status-page-svc itself (PLATFORM_ADMIN-only
+  // writes via its own rbac).
+  "status-page": Permission.PlatformRead,
   jobs: Permission.JobsManage,
   emails: Permission.PlatformRead,
   tenants: Permission.TenantRead,

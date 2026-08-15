@@ -7,7 +7,7 @@ import { DEFAULT_TENANT_ID as T, type Actor } from "../../../core/rbac";
 import { _resetSubscribers } from "../../../events/bus";
 import { createIep, promoteToActive } from "../service";
 import { driveToActive } from "./lifecycle-helpers";
-import { createIngestion, decideItem, finalizeDraft } from "../ingestion";
+import { persistDraftFromAccepted } from "../ingestion";
 import {
   getDistrictIepSummary,
   getDistrictIepLearners,
@@ -86,13 +86,15 @@ describe("F-14 district compliance reads the LOCAL iep_* tables", () => {
     expect(iepLearners.find((r) => r.learnerId === "noah")!.status).toBe("active");
   });
 
-  it("an IN-REVIEW ingestion shows in evaluationsInProgress + evaluations list", async () => {
+  it("an IN-REVIEW ingestion row shows in evaluationsInProgress + evaluations list", async () => {
     const before = await getDistrictIepSummary(db, admin);
-    const ing = await createIngestion(db, teacher, {
-      learnerId: "zoe",
-      fileName: "zoe-prior-iep.txt",
-      text: "PRESENT LEVELS\nZoe reads at a grade-2 level with 60% accuracy on grade-4 text.\n\nGOALS\n1. By June 2027, Zoe will read grade-4 passages with 85% accuracy across 3 consecutive probes.\n\nSpeech therapy 30 min/week in the resource room.\n\nAccommodations: extended time, small-group testing.",
-    });
+    // WS7: NEW review rows live on assessment-svc; the LOCAL iep_ingestions
+    // table remains for pre-cutover rows, and compliance still renders them —
+    // pinned by inserting a legacy-shaped row directly.
+    const [ing] = await db.insert(s.iepIngestions).values({
+      tenantId: T, learnerId: "zoe", sourceFileName: "zoe-prior-iep.txt", status: "review",
+      overallConfidence: 80, createdBy: teacher.id,
+    }).returning();
     expect(ing).toBeTruthy();
 
     const after = await getDistrictIepSummary(db, admin);
@@ -106,24 +108,31 @@ describe("F-14 district compliance reads the LOCAL iep_* tables", () => {
     expect(ev!.gradeLevel).toBe("Grade 4");
   });
 
-  it("finalizing an ingestion creates a LOCAL draft profile counted by compliance", async () => {
-    const ing = await createIngestion(db, teacher, {
-      learnerId: "zoe",
-      fileName: "zoe-prior-iep.txt",
-      text: "GOALS\n1. By June 2027, Zoe will read grade-4 passages with 85% accuracy across 3 consecutive probes.",
-    });
-    expect(ing).toBeTruthy();
-    // Accept the extracted goal item, then promote to a draft profile.
-    const items = await db.select().from(s.iepIngestionItems).where(eq(s.iepIngestionItems.ingestionId, ing!.id));
-    expect(items.length).toBeGreaterThan(0);
-    await decideItem(db, teacher, ing!.id, items[0].id, { decision: "accepted" });
+  it("finalizing a review creates a LOCAL draft profile counted by compliance", async () => {
+    // WS7: the accepted items come back from assessment-svc's finalize; the
+    // web route persists them via persistDraftFromAccepted. A legacy local
+    // review row transitions to done the same way the old engine did.
+    const [ing] = await db.insert(s.iepIngestions).values({
+      tenantId: T, learnerId: "zoe", sourceFileName: "zoe-prior-iep.txt", status: "review",
+      overallConfidence: 80, createdBy: teacher.id,
+    }).returning();
 
     const beforeFinalize = await getDistrictIepSummary(db, admin);
-    const res = await finalizeDraft(db, teacher, ing!.id);
+    const res = await persistDraftFromAccepted(db, teacher, {
+      ingestionId: ing.id,
+      learnerId: "zoe",
+      sourceFileName: "zoe-prior-iep.txt",
+      acceptedItems: [
+        { kind: "goal", text: "By June 2027, Zoe will read grade-4 passages with 85% accuracy across 3 consecutive probes." },
+      ],
+    });
     expect(res).toBeTruthy();
+    await db.update(s.iepIngestions)
+      .set({ status: "done", draftProfileId: res!.profileId, completedAt: new Date() })
+      .where(eq(s.iepIngestions.id, ing.id));
 
     const after = await getDistrictIepSummary(db, admin);
-    // The finalized ingestion becomes a DRAFT profile (drafts +1) and leaves the review pipeline.
+    // The finalized review becomes a DRAFT profile (drafts +1) and leaves the review pipeline.
     expect(after.drafts).toBe(beforeFinalize.drafts + 1);
     expect(after.evaluationsInProgress).toBe(beforeFinalize.evaluationsInProgress - 1);
 

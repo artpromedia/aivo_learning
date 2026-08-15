@@ -230,15 +230,38 @@
     "status": {
       "title": "Status do Sistema",
       "description": "Status atual dos serviços da AIVO. Para o histórico de incidentes e assinaturas, consulte a página de status completa.",
-      "allOperational": "Todos os sistemas operacionais",
-      "operational": "Operacional",
       "viewFull": "Ver a página de status completa",
-      "components": {
-        "app": "App de aprendizagem e tutores",
-        "tutors": "Respostas dos tutores de IA",
-        "billing": "Faturamento e checkout",
-        "auth": "Login e contas",
-        "comms": "E-mail e notificações"
+      "lastUpdated": "Última atualização",
+      "unavailableTitle": "O status ao vivo está temporariamente indisponível",
+      "unavailableBody": "Não foi possível acessar o serviço de status no momento, então o estado atual dos sistemas não pode ser exibido aqui.",
+      "componentsHeading": "Componentes",
+      "incidentsHeading": "Incidentes ativos",
+      "maintenanceHeading": "Manutenção programada",
+      "overall": {
+        "operational": "Todos os sistemas operacionais",
+        "degraded_performance": "Desempenho degradado",
+        "partial_outage": "Interrupção parcial",
+        "major_outage": "Interrupção grave",
+        "under_maintenance": "Manutenção em andamento"
+      },
+      "componentStatus": {
+        "operational": "Operacional",
+        "degraded_performance": "Desempenho degradado",
+        "partial_outage": "Interrupção parcial",
+        "major_outage": "Interrupção grave",
+        "under_maintenance": "Em manutenção"
+      },
+      "lifecycle": {
+        "investigating": "Investigando",
+        "identified": "Identificado",
+        "monitoring": "Monitorando",
+        "resolved": "Resolvido"
+      },
+      "impact": {
+        "none": "Sem impacto",
+        "minor": "Impacto menor",
+        "major": "Impacto maior",
+        "critical": "Impacto crítico"
       }
     },
     "notFound": {

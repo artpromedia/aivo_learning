@@ -22,6 +22,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Compass } from "lucide-react";
 import * as api from "@/lib/api";
+import { getAdaptationExplanation, type AdaptationExplanation } from "@/lib/api/explanations";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "./identity";
 
@@ -63,9 +64,18 @@ export function pickWhyLessonSentence(session: {
   return { kind: "fallback" };
 }
 
-export function WhyLessonChip({ sessionId }: { sessionId: string }) {
+/**
+ * When the learner id is known, the chip also reads the session's persisted
+ * adaptation decision (the AdaptationExplanation contract) and leads with its
+ * learner-safe sentence — the decision-level "why", not just the curriculum
+ * source. The provenance sentence stays as the second line / fallback, so the
+ * chip never says less than it did before. Absence of a decision row renders
+ * the provenance-only chip — an honest fallback, never a guess.
+ */
+export function WhyLessonChip({ sessionId, learnerId }: { sessionId: string; learnerId?: string }) {
   const t = useTranslations("learner.whyLesson");
   const [open, setOpen] = React.useState(false);
+  const [explanation, setExplanation] = React.useState<AdaptationExplanation | null>(null);
   const [session, setSession] = React.useState<{
     functioningLevel?: string | null;
     curriculumSource?: string | null;
@@ -78,15 +88,22 @@ export function WhyLessonChip({ sessionId }: { sessionId: string }) {
     let alive = true;
     setLoaded(false);
     setSession(null);
+    setExplanation(null);
     void api.getLessonStageSession(sessionId).then((r) => {
       if (!alive) return;
       if (r.status === "success" && r.data) setSession(r.data);
       setLoaded(true);
     });
+    if (learnerId) {
+      void getAdaptationExplanation(learnerId, sessionId).then((r) => {
+        if (!alive) return;
+        if (r.status === "success" && r.data) setExplanation(r.data);
+      });
+    }
     return () => {
       alive = false;
     };
-  }, [sessionId]);
+  }, [sessionId, learnerId]);
 
   // Wait for the real read; a chip that answered before knowing would guess.
   if (!loaded) return null;
@@ -119,9 +136,19 @@ export function WhyLessonChip({ sessionId }: { sessionId: string }) {
         <div
           id={id}
           role="note"
+          // Machine-readable decision id is exposed in development/test builds
+          // only (public-claims rule); learner UI never shows raw identifiers.
+          data-claim-decision-id={process.env.NODE_ENV !== "production" ? explanation?.decisionId : undefined}
           className="absolute left-0 top-[calc(100%+6px)] z-20 w-72 rounded-[14px] bg-teal-950 px-3.5 py-3 text-[13px] font-semibold leading-relaxed text-teal-50 shadow-modal motion-safe:animate-pop-in"
         >
-          {text}
+          {explanation ? (
+            <>
+              <p>{explanation.learnerSafeExplanation}</p>
+              <p className="mt-2 text-[12px] font-medium text-teal-200/90">{text}</p>
+            </>
+          ) : (
+            text
+          )}
         </div>
       )}
     </div>

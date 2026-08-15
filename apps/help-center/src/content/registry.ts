@@ -5,10 +5,10 @@
  *
  * Plans (approved product policy — see docs/help-center-audit.md): four
  * customer-facing tiers — **Free, AIVO Pro, AIVO Premium, AIVO Enterprise**.
- * Paid self-serve plans (Pro, Premium) include a **30-day free trial that
- * REQUIRES a card up front**; the card is NOT charged during the trial, and
- * the plan auto-converts to paid at trial end unless cancelled. Free never
- * needs a card. Tutor access scales by tier: Free and Pro include a subset;
+ * Paid self-serve plans (Pro, Premium) include a **14-day free trial with no
+ * card required** (PLAN_CATALOG v2026-08-15.1); at trial end the family
+ * chooses whether to add a payment method and continue. Free never needs a
+ * card. Tutor access scales by tier: Free and Pro include a subset;
  * Premium and Enterprise include all 14 tutors.
  *
  * Prices, trial policy, weekly minutes, and tutor counts are snapshotted here
@@ -86,7 +86,7 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     features: [
       "Free to start — no credit card, ever",
       "A weekly usage allowance (60 pooled minutes)",
-      "2 tutors: Sage (English Language Arts) and Nova (Math)",
+      "2 tutors: Sage (Reading & Writing) and Nova (Math)",
       "The personalized Virtual Brain",
       "Upgrade anytime for more access",
     ],
@@ -98,16 +98,16 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     priceCents: 3999,
     tagline: "More learning time and your choice of additional subjects.",
     selfServe: true,
-    trialDays: 30,
-    trialCardRequired: true,
+    trialDays: 14,
+    trialCardRequired: false,
     tutorAccess: "selected",
     includesAllTutors: false,
     includedTutorCount: 2,
     weeklyUsageLimited: false,
     weeklyInstructionMinutes: null,
     features: [
-      "30-day free trial — card required, not charged until the trial ends",
-      "Unlimited core English Language Arts and Math",
+      "14-day free trial — no card required",
+      "Unlimited core Reading, Writing, and Math",
       "Choose 2 additional subjects (Pro additional-subject selection)",
       "Full Virtual Brain and parent dashboard",
       "Cancel anytime — cancel during the trial and you're never charged",
@@ -120,15 +120,15 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     priceCents: 5999,
     tagline: "Full access to all 14 tutors and subjects.",
     selfServe: true,
-    trialDays: 30,
-    trialCardRequired: true,
+    trialDays: 14,
+    trialCardRequired: false,
     tutorAccess: "all",
     includesAllTutors: true,
     includedTutorCount: 14,
     weeklyUsageLimited: false,
     weeklyInstructionMinutes: null,
     features: [
-      "30-day free trial — card required, not charged until the trial ends",
+      "14-day free trial — no card required",
       "All 14 AI tutors included (Premium tutor access)",
       "All subjects unlocked",
       "Full Virtual Brain, parent dashboard, and care-team invitations",
@@ -251,19 +251,19 @@ export interface TutorFacts {
 /** Snapshot of @aivo/brand TUTORS, validated by the tutor drift gate. */
 export const TUTOR_REGISTRY: readonly TutorFacts[] = [
   { key: "nova", name: "Nova", domain: "Mathematics", emoji: "🔢", colorVar: "var(--tutor-nova)" },
-  { key: "sage", name: "Sage", domain: "English Language Arts", emoji: "📚", colorVar: "var(--tutor-sage)" },
+  { key: "sage", name: "Sage", domain: "Reading & Writing", emoji: "📚", colorVar: "var(--tutor-sage)" },
   { key: "spark", name: "Spark", domain: "Science", emoji: "🔬", colorVar: "var(--tutor-spark)" },
-  { key: "chrono", name: "Chrono", domain: "History & Social Studies", emoji: "🏛️", colorVar: "var(--tutor-chrono)" },
+  { key: "chrono", name: "Chrono", domain: "Social Studies", emoji: "🏛️", colorVar: "var(--tutor-chrono)" },
   { key: "pixel", name: "Pixel", domain: "Coding & Computational Thinking", emoji: "💻", colorVar: "var(--tutor-pixel)" },
-  { key: "echo", name: "Echo", domain: "Speech & Language Therapy", emoji: "🗣️", colorVar: "var(--tutor-echo)" },
+  { key: "echo", name: "Echo", domain: "Speech", emoji: "🗣️", colorVar: "var(--tutor-echo)" },
   { key: "harmony", name: "Harmony", domain: "Social-Emotional Learning", emoji: "💜", colorVar: "var(--tutor-harmony)" },
   { key: "atlas", name: "Atlas", domain: "Geography & World Cultures", emoji: "🌍", colorVar: "var(--tutor-atlas)" },
   { key: "cadence", name: "Cadence", domain: "Music & Rhythm", emoji: "🎵", colorVar: "var(--tutor-cadence)" },
-  { key: "vigor", name: "Vigor", domain: "Physical Education & Health", emoji: "🏃", colorVar: "var(--tutor-vigor)" },
+  { key: "vigor", name: "Vigor", domain: "Physical Education", emoji: "🏃", colorVar: "var(--tutor-vigor)" },
   { key: "lingua", name: "Lingua", domain: "World Languages", emoji: "🌐", colorVar: "var(--tutor-lingua)" },
-  { key: "forge", name: "Forge", domain: "STEM & Engineering", emoji: "⚙️", colorVar: "var(--tutor-forge)" },
-  { key: "compass", name: "Compass", domain: "Life Skills & Executive Function", emoji: "🧭", colorVar: "var(--tutor-compass)" },
-  { key: "muse", name: "Muse", domain: "Creative Arts & Expression", emoji: "🎨", colorVar: "var(--tutor-muse)" },
+  { key: "forge", name: "Forge", domain: "Engineering", emoji: "⚙️", colorVar: "var(--tutor-forge)" },
+  { key: "compass", name: "Compass", domain: "Executive Function & Life Skills", emoji: "🧭", colorVar: "var(--tutor-compass)" },
+  { key: "muse", name: "Muse", domain: "Art", emoji: "🎨", colorVar: "var(--tutor-muse)" },
 ] as const;
 
 export const TUTOR_COUNT = TUTOR_REGISTRY.length; // 14

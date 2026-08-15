@@ -31,7 +31,7 @@ export const TUTORS = {
   },
   sage: {
     name: "Sage",
-    domain: "English Language Arts",
+    domain: "Reading & Writing",
     icon: "📚",
     color: "#10B981",
     tier: "core",
@@ -51,7 +51,7 @@ export const TUTORS = {
   },
   chrono: {
     name: "Chrono",
-    domain: "History & Social Studies",
+    domain: "Social Studies",
     icon: "🏛️",
     color: "#6366F1",
     tier: "core",
@@ -71,7 +71,7 @@ export const TUTORS = {
   },
   echo: {
     name: "Echo",
-    domain: "Speech & Language Therapy",
+    domain: "Speech",
     icon: "🗣️",
     color: "#EC4899",
     tier: "core",
@@ -111,7 +111,7 @@ export const TUTORS = {
   },
   vigor: {
     name: "Vigor",
-    domain: "Physical Education & Health",
+    domain: "Physical Education",
     icon: "🏃",
     color: "#22C55E",
     tier: "expansion",
@@ -133,7 +133,7 @@ export const TUTORS = {
   },
   forge: {
     name: "Forge",
-    domain: "STEM & Engineering",
+    domain: "Engineering",
     icon: "⚙️",
     color: "#EF4444",
     tier: "expansion",
@@ -143,7 +143,7 @@ export const TUTORS = {
   },
   compass: {
     name: "Compass",
-    domain: "Life Skills & Executive Function",
+    domain: "Executive Function & Life Skills",
     icon: "🧭",
     color: "#F97316",
     tier: "expansion",
@@ -153,7 +153,7 @@ export const TUTORS = {
   },
   muse: {
     name: "Muse",
-    domain: "Creative Arts & Expression",
+    domain: "Art",
     icon: "🎨",
     color: "#A855F7",
     tier: "expansion",

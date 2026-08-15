@@ -24,6 +24,7 @@ import {
   adaptiveExplainabilityEvents,
   adaptiveLessonPlans,
   adaptiveMasteryEvidence,
+  adaptiveNextActionDecisions,
   brainStates,
   learners,
   learnerProfiles,
@@ -42,6 +43,7 @@ import {
   type GradeBand,
 } from "@aivo/scoring";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { buildAdaptationExplanation } from "../services/adaptation-explanation.js";
 import { planAdaptiveLesson } from "../services/adaptive-lesson-planner.js";
 import type { ScaffoldLevels } from "../services/scaffold-fading.js";
 
@@ -124,6 +126,76 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       learnerId,
       events: rows.map((r: any) => ({ ...r, createdAt: toIso(r.createdAt) })),
     };
+  });
+
+  // ---- Contract-shaped explanation for one session's decision -------------
+  // Serves the shared AdaptationExplanation record (contracts V1.3): the
+  // closed 12-code reason library, learner-safe + adult copy, pins to the
+  // persisted profile/curriculum/model revisions, evidence freshness, and
+  // text-label confidence. 404 when no decision row exists — an honest
+  // absence, never a fabricated explanation.
+  app.get("/api/learning/learners/:learnerId/sessions/:sessionId/adaptation-explanation", {
+    schema: {
+      tags: ["Adaptive"],
+      operationId: "getAdaptationExplanation",
+      summary: "Why this lesson: the session's persisted decision mapped to the shared explanation contract",
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId, sessionId } = request.params as { learnerId: string; sessionId: string };
+    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    if (!access) return;
+
+    const [decision] = await db
+      .select()
+      .from(adaptiveNextActionDecisions)
+      .where(and(
+        eq(adaptiveNextActionDecisions.learnerId, learnerId),
+        eq(adaptiveNextActionDecisions.tenantId, access.tenantId),
+        eq(adaptiveNextActionDecisions.lessonSessionId, sessionId),
+      ))
+      .orderBy(desc(adaptiveNextActionDecisions.decidedAt))
+      .limit(1);
+
+    if (!decision) {
+      return reply.code(404).send({
+        error: "no_decision_recorded",
+        message: "No adaptation decision is recorded for this session, so there is no explanation to show.",
+      });
+    }
+
+    const events = await db
+      .select()
+      .from(adaptiveExplainabilityEvents)
+      .where(and(
+        eq(adaptiveExplainabilityEvents.learnerId, learnerId),
+        eq(adaptiveExplainabilityEvents.tenantId, access.tenantId),
+        eq(adaptiveExplainabilityEvents.lessonSessionId, sessionId),
+      ))
+      .orderBy(asc(adaptiveExplainabilityEvents.createdAt));
+
+    const [plan] = await db
+      .select({
+        targetStandard: adaptiveLessonPlans.targetStandard,
+        adaptationsApplied: adaptiveLessonPlans.adaptationsApplied,
+      })
+      .from(adaptiveLessonPlans)
+      .where(and(
+        eq(adaptiveLessonPlans.learnerId, learnerId),
+        eq(adaptiveLessonPlans.tenantId, access.tenantId),
+        eq(adaptiveLessonPlans.lessonSessionId, sessionId),
+      ))
+      .limit(1);
+
+    const explanation = buildAdaptationExplanation({
+      decision: decision as any,
+      events: events as any[],
+      plan: (plan as any) ?? null,
+    });
+    if (!explanation) {
+      return reply.code(404).send({ error: "no_decision_recorded" });
+    }
+    return { explanation };
   });
 
   // ---- Progress to grade level (per subject) -------------------------------
