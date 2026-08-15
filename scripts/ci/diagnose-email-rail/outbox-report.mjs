@@ -15,17 +15,75 @@
  */
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
+/**
+ * Find the `postgres` driver in whatever layout this image uses. pnpm deploy
+ * does NOT hoist transitive deps to the top-level node_modules, so normal
+ * resolution from /app can fail even though the driver is present in the
+ * virtual store — scan `.pnpm` (and, as a last resort, a bounded walk) before
+ * giving up, and print layout hints when nothing works so the next run of
+ * this playbook is informed.
+ */
 function resolvePostgres() {
-  const bases = ["/app/package.json", "/app/node_modules/@aivo/db/package.json"];
-  for (const b of bases) {
+  const roots = [...new Set([process.cwd(), "/app"])];
+  for (const r of roots) {
     try {
-      return createRequire(b).resolve("postgres");
+      return createRequire(path.join(r, "package.json")).resolve("postgres");
     } catch {
-      /* next candidate */
+      /* next strategy */
     }
   }
-  throw new Error(`cannot resolve the postgres driver from ${bases.join(" or ")}`);
+  for (const r of roots) {
+    const store = path.join(r, "node_modules", ".pnpm");
+    let entries = [];
+    try {
+      entries = fs.readdirSync(store);
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      if (!entry.startsWith("postgres@")) continue;
+      try {
+        return createRequire(path.join(store, entry, "node_modules", "_resolve_anchor.js")).resolve("postgres");
+      } catch {
+        /* keep scanning */
+      }
+    }
+  }
+  // Last resort: bounded breadth-first search for node_modules/postgres.
+  const queue = roots.slice();
+  let visited = 0;
+  while (queue.length > 0 && visited < 4000) {
+    const dir = queue.shift();
+    visited++;
+    const direct = path.join(dir, "node_modules", "postgres", "package.json");
+    if (fs.existsSync(direct)) {
+      return createRequire(path.join(dir, "node_modules", "_resolve_anchor.js")).resolve("postgres");
+    }
+    let children = [];
+    try {
+      children = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const c of children) {
+      if (c.isDirectory() && !c.isSymbolicLink() && c.name !== ".git" && c.name !== "dist") {
+        queue.push(path.join(dir, c.name));
+      }
+    }
+  }
+  const hint = (d) => {
+    try {
+      return fs.readdirSync(d).slice(0, 40).join(", ");
+    } catch (e) {
+      return `<unreadable: ${e.message}>`;
+    }
+  };
+  throw new Error(
+    `cannot locate the postgres driver.\n  layout hints:\n  cwd=${process.cwd()}\n  /app: ${hint("/app")}\n  /app/node_modules: ${hint("/app/node_modules")}`,
+  );
 }
 
 const mask = (e) =>
