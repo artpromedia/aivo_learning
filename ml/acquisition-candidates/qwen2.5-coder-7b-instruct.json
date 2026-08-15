@@ -1,0 +1,23 @@
+{
+  "specVersion": 1,
+  "candidateSlug": "qwen2.5-coder-7b-instruct",
+  "modelRef": "hf:Qwen/Qwen2.5-Coder-7B-Instruct",
+  "provider": "huggingface",
+  "revision": null,
+  "displayName": "Qwen2.5 Coder 7B Instruct (specialist: code)",
+  "architectureFamily": "qwen2_5_dense",
+  "modelType": "dense_causal_lm",
+  "parameterCountM": null,
+  "contextLength": null,
+  "tokenizerRef": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "candidate",
+  "metadataVerified": false,
+  "commerciallyBlockedDefault": false,
+  "notes": [
+    "Specialist candidate (code_task routing class); specialists are separately qualified and IEP task classes can never route to them (contract-enforced).",
+    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null — captured by acquisition tooling, never asserted here.",
+    "License posture UNVERIFIED: the upstream page claims Apache-2.0, but no license text has been captured or reviewed; terms fail closed until a human terms review over the captured text.",
+    "No digests exist for this candidate; digests are produced only by acquisition of an immutable 40-hex revision."
+  ]
+}

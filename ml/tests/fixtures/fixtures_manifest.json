@@ -1,0 +1,114 @@
+{
+  "generator": "ml/scripts/generate_tiny_fixture.py",
+  "generatorVersion": "1.0.0",
+  "seed": 20260815,
+  "fixtures": {
+    "tiny-llama31": {
+      "architectureFamily": "llama_3_1",
+      "files": [
+        {
+          "path": "tiny-llama31/LICENSE.txt",
+          "sha256": "d75ba71d8b267ca8a2c3216263e8b9ad7d1639d7f4a2ff4c41bcc60da9114adf",
+          "byteSize": 816
+        },
+        {
+          "path": "tiny-llama31/README.md",
+          "sha256": "c1b21f9eb55ee084b5a4324e128a4ddf475dbd7760b52eea4e6e3cf3825ebcb2",
+          "byteSize": 513
+        },
+        {
+          "path": "tiny-llama31/config.json",
+          "sha256": "f7e4b64ba0b241292f84d8e7438fda28508a317532dcb83f91e9ebf3372543c0",
+          "byteSize": 507
+        },
+        {
+          "path": "tiny-llama31/tokenizer_config.json",
+          "sha256": "f2ae79daaebcab2772a34f14596a320037697946906ba44c733851a796a51842",
+          "byteSize": 142
+        }
+      ],
+      "totalBytes": 1978,
+      "digest": "sha256:f7d26260b4ea7ccecbf6565200478ffdfcaa72e9de1a244e267f80891abee8ec"
+    },
+    "tiny-mistral7b": {
+      "architectureFamily": "mistral_7b",
+      "files": [
+        {
+          "path": "tiny-mistral7b/LICENSE.txt",
+          "sha256": "d75ba71d8b267ca8a2c3216263e8b9ad7d1639d7f4a2ff4c41bcc60da9114adf",
+          "byteSize": 816
+        },
+        {
+          "path": "tiny-mistral7b/README.md",
+          "sha256": "c07407083de4562ed8145af331c98778da0f3a5261f67de9dd74f37bd9dc98c1",
+          "byteSize": 518
+        },
+        {
+          "path": "tiny-mistral7b/config.json",
+          "sha256": "cb720e537fba7b148cdda5c1afa1b7c19d9950366850966657a1294fdea6285e",
+          "byteSize": 487
+        },
+        {
+          "path": "tiny-mistral7b/tokenizer_config.json",
+          "sha256": "f2ae79daaebcab2772a34f14596a320037697946906ba44c733851a796a51842",
+          "byteSize": 142
+        }
+      ],
+      "totalBytes": 1963,
+      "digest": "sha256:58369895a6663fd1f3f53dc20133ee545145d9b248197c31e4842ec534353b43"
+    },
+    "tiny-qwen2": {
+      "architectureFamily": "qwen2_5_dense",
+      "files": [
+        {
+          "path": "tiny-qwen2/LICENSE.txt",
+          "sha256": "d75ba71d8b267ca8a2c3216263e8b9ad7d1639d7f4a2ff4c41bcc60da9114adf",
+          "byteSize": 816
+        },
+        {
+          "path": "tiny-qwen2/README.md",
+          "sha256": "49c799f8cba63752502ed6dafbd7af0ff92b5c611d4275d81e224d3726242dfd",
+          "byteSize": 920
+        },
+        {
+          "path": "tiny-qwen2/config.json",
+          "sha256": "6300ecfc29ea74d75702607fa0d7f0f20a757f6c8ace9e460447647d2575ad5e",
+          "byteSize": 777
+        },
+        {
+          "path": "tiny-qwen2/generation_config.json",
+          "sha256": "d3ee2adcde55e4fbfa0aa70d9694f7a8f4c6cb3f8be6e04e96150de78ccb0b6e",
+          "byteSize": 195
+        },
+        {
+          "path": "tiny-qwen2/model.safetensors",
+          "sha256": "c7c010464ee7ba937758b38d5f4e953af25cd64ffba37b4df49e8b0ceedcfa70",
+          "byteSize": 151504
+        },
+        {
+          "path": "tiny-qwen2/model_card.md",
+          "sha256": "4792fc97253701157c0c43919223f406da66ec06c1dd0b6e66484b688f2f2569",
+          "byteSize": 773
+        },
+        {
+          "path": "tiny-qwen2/special_tokens_map.json",
+          "sha256": "bd8d93e3be4e026523c512761601d55f55aabd84b179b71ece49987da82c1829",
+          "byteSize": 121
+        },
+        {
+          "path": "tiny-qwen2/tokenizer.json",
+          "sha256": "67b126d84e49f02c37e356391f45b64da121c7581497fa540b8ff0d8760e175d",
+          "byteSize": 21123
+        },
+        {
+          "path": "tiny-qwen2/tokenizer_config.json",
+          "sha256": "8b663d4c7617de6c0f8dc698c722dcdf966af2f86d48862c1c4a33bc6ac0c83d",
+          "byteSize": 507
+        }
+      ],
+      "totalBytes": 176736,
+      "digest": "sha256:759263040f293fb3576db3042ebbbd4f59d22adb5d687e188648eeec0d467af6"
+    }
+  },
+  "totalBytes": 180677
+}

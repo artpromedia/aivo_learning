@@ -328,11 +328,16 @@ jobs:
   # (the completeness guard below scans services/* only). requirements.txt
   # pins the torch CPU wheel index (house DKT precedent), so this installs
   # CPU torch and the FULL suite runs — including the training-loop tests.
+  # requirements-adaptation.txt (transformers/safetensors/peft/accelerate,
+  # EduCore production Phase 4) installs so the Track A adapter and
+  # acquisition suites RUN here rather than importorskip-ing — the
+  # random-init/tokenizer/architecture refusal proofs are PR-blocking.
   ml-validate:
     uses: ./.github/workflows/reusable-python-validate.yml
     with:
       service: ml
       source-path: ml
+      extra-requirements: requirements-adaptation.txt
 
   # Model Training Operationalization — the DB-backed governance suites and
   # the reproducible end-to-end pipeline proof: approved manifest → runner

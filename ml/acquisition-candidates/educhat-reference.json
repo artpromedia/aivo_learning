@@ -1,0 +1,24 @@
+{
+  "specVersion": 1,
+  "candidateSlug": "educhat-reference",
+  "modelRef": "hf:ecnu-icalk/educhat",
+  "provider": "huggingface",
+  "revision": null,
+  "displayName": "EduChat (reference/benchmark only)",
+  "architectureFamily": null,
+  "modelType": "dense_causal_lm",
+  "parameterCountM": null,
+  "contextLength": null,
+  "tokenizerRef": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "candidate",
+  "metadataVerified": false,
+  "commerciallyBlockedDefault": true,
+  "notes": [
+    "REFERENCE CANDIDATE ONLY: registered for education-domain benchmarking comparison, commercially blocked BY DEFAULT (commerciallyBlockedDefault true) — lifting that requires a recorded commercial agreement reference, per contract.",
+    "Exact upstream repository path UNVERIFIED — the ecnu-icalk organization publishes multiple EduChat variants; the precise repo and variant must be resolved and pinned at registration, not assumed here.",
+    "architectureFamily is null: EduChat variants derive from base families that have no reviewed architecture adapter in ARCHITECTURE_FAMILIES; an unreviewed architecture cannot load, so this candidate cannot reach any trainable state as specified.",
+    "License posture UNVERIFIED and layered: EduChat's own terms AND its upstream base-model terms both apply; no conclusion is asserted here and terms fail closed.",
+    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null; no digests exist for this candidate."
+  ]
+}

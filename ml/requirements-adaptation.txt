@@ -1,0 +1,13 @@
+# Base-model adaptation dependencies (Track A acquisition + loading).
+# The acquisition gates themselves — policy, cache verification, receipts
+# and the local-dir provider — are stdlib-only and run without this file
+# installed; these packages are needed only to talk to the Hugging Face
+# hub and to load/parse real safetensors checkpoints.
+#
+# Installed in its OWN pip invocation, like requirements.txt (which pins
+# the CPU torch wheel index file-globally) — do not `-r` either file from
+# the other.
+transformers>=4.44
+safetensors>=0.4
+peft>=0.11
+accelerate>=0.30

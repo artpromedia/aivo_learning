@@ -281,3 +281,192 @@ def test_an_unknown_stage_is_refused():
     decision = evaluate_promotion(_signed(), "prod", KEYRING)
     assert not decision.allowed
     assert "unknown-stage:prod" in decision.blockers
+
+
+# ── Stage receipts (EduCore Production, Phases 9-10) ─────────────────
+
+
+from aivo_ml.receipts import (  # noqa: E402
+    STAGE_OUTCOMES,
+    TRAINING_STAGE_KINDS,
+    StageReceipt,
+    sign_stage_receipt,
+    validate_stage_chain,
+    validate_stage_receipt,
+    verify_stage_receipt,
+)
+
+CODE_SHA = "d" * 40
+
+
+def _stage(index=1, outcome="completed", **kwargs) -> StageReceipt:
+    base: dict = dict(  # noqa: C408
+        receipt_id=f"stage-receipt-{index}",
+        campaign_id="campaign-1",
+        stage_index=index,
+        stage_kind="continued_pretraining",
+        config_digest=DIGEST,
+        code_sha=CODE_SHA,
+        gpu_profile_id="cpu-proof",
+        precision="fp32",
+        token_count=1000,
+        step_count=10,
+        outcome=outcome,
+        started_at="2026-08-01T00:00:00Z",
+        finished_at="2026-08-01T01:00:00Z",
+        dataset_manifest_digests=[DIGEST],
+        output_artifact_digest=OTHER_DIGEST if outcome == "completed" else None,
+    )
+    base.update(kwargs)
+    return StageReceipt(**base)
+
+
+def test_training_stage_kinds_are_the_contract_twin():
+    # Restated exactly from educore-production.ts TRAINING_STAGE_KINDS.
+    assert TRAINING_STAGE_KINDS == (
+        "continued_pretraining",
+        "tutor_sft",
+        "tool_use_sft",
+        "accessibility_sft",
+        "safety_abstention_sft",
+        "preference_dpo",
+        "distillation",
+        "evaluation_export",
+        "quantization",
+        "bundle_export",
+    )
+    assert STAGE_OUTCOMES == ("completed", "failed", "cancelled")
+
+
+def test_stage_receipt_signs_verifies_and_round_trips():
+    receipt = sign_stage_receipt(_stage(), "campaign-runner", KEYRING,
+                                 signed_at="2026-08-01T01:05:00Z")
+    assert verify_stage_receipt(receipt, KEYRING) == []
+    reloaded = StageReceipt.from_dict(receipt.to_dict())
+    assert verify_stage_receipt(reloaded, KEYRING) == []
+    assert reloaded.digest() == receipt.digest()
+    assert receipt.to_dict()["receiptDigest"].startswith("sha256:")
+
+
+def test_stage_receipt_signing_fails_closed_without_a_key():
+    with pytest.raises(SigningUnavailable, match="unsigned stage receipt"):
+        sign_stage_receipt(_stage(), "campaign-runner", keyring=None)
+
+
+def test_stage_receipt_signing_refuses_a_malformed_receipt():
+    # A completed stage without an output digest is a malformed claim —
+    # signing it would launder it.
+    bad = _stage(output_artifact_digest=None)
+    with pytest.raises(SigningUnavailable, match="malformed stage receipt"):
+        sign_stage_receipt(bad, "campaign-runner", KEYRING)
+
+
+def test_stage_receipt_tampering_breaks_verification():
+    receipt = sign_stage_receipt(_stage(), "campaign-runner", KEYRING,
+                                 signed_at="2026-08-01T01:05:00Z")
+    receipt.token_count = 999_999_999  # a more impressive number
+    assert "payload-digest-mismatch" in verify_stage_receipt(receipt, KEYRING)
+
+
+def test_stage_receipt_output_present_iff_completed():
+    assert "completed-stage-without-outputArtifactDigest" in validate_stage_receipt(
+        _stage(output_artifact_digest=None)
+    )
+    assert "outputArtifactDigest-on-failed-stage" in validate_stage_receipt(
+        _stage(outcome="failed", failure_reason="oom",
+               output_artifact_digest=OTHER_DIGEST)
+    )
+
+
+def test_stage_receipt_failed_requires_a_reason():
+    assert "stage-failed-without-reason" in validate_stage_receipt(
+        _stage(outcome="failed")
+    )
+    assert validate_stage_receipt(_stage(outcome="failed", failure_reason="oom")) == []
+
+
+def test_stage_receipt_reports_every_problem_at_once():
+    receipt = _stage(
+        index=0,
+        stage_kind="mystery",
+        config_digest="not-a-digest",
+        code_sha="short",
+        gpu_profile_id="tpu-farm",
+        precision="int3",
+        token_count=-1,
+    )
+    issues = validate_stage_receipt(receipt)
+    assert len(issues) >= 7
+
+
+# ── The stage chain ──────────────────────────────────────────────────
+
+
+def _chain() -> list[StageReceipt]:
+    """A completable three-stage campaign: 1 → 2 → 3, digests linked."""
+    d1, d2, d3 = ("sha256:" + c * 64 for c in "123")
+    return [
+        _stage(index=1, output_artifact_digest=d1),
+        _stage(index=2, stage_kind="tutor_sft",
+               input_artifact_digest=d1, output_artifact_digest=d2),
+        _stage(index=3, stage_kind="bundle_export",
+               input_artifact_digest=d2, output_artifact_digest=d3),
+    ]
+
+
+def test_a_contiguous_completed_chain_validates():
+    # The first stage may omit its input; every later stage consumes the
+    # previous stage's exact output digest.
+    assert validate_stage_chain(_chain()) == []
+
+
+def test_an_empty_chain_is_not_a_campaign():
+    assert validate_stage_chain([]) == ["empty-stage-chain"]
+
+
+def test_a_gap_in_the_chain_is_reported():
+    chain = _chain()
+    del chain[1]  # stages 1 and 3, no 2 — stage 3 also loses its link
+    issues = validate_stage_chain(chain)
+    assert any("stage-chain-gap" in issue and "[2]" in issue for issue in issues)
+
+
+def test_a_chain_not_starting_at_one_is_reported():
+    chain = _chain()[1:]  # stages 2 and 3 only
+    issues = validate_stage_chain(chain)
+    assert any("stage-chain-gap" in issue for issue in issues)
+
+
+def test_an_input_output_digest_mismatch_is_reported():
+    chain = _chain()
+    chain[1].input_artifact_digest = "sha256:" + "9" * 64  # not stage 1's output
+    assert any(
+        "input-does-not-match-previous-output" in issue
+        for issue in validate_stage_chain(chain)
+    )
+
+
+def test_a_non_first_stage_must_name_its_input():
+    chain = _chain()
+    chain[2].input_artifact_digest = None
+    assert any(
+        "missing-inputArtifactDigest" in issue for issue in validate_stage_chain(chain)
+    )
+
+
+def test_a_failed_stage_blocks_a_completable_campaign_and_needs_a_reason():
+    chain = _chain()
+    chain[1].outcome = "failed"
+    chain[1].output_artifact_digest = None
+    issues = validate_stage_chain(chain)
+    # The failure blocks completion, the missing reason is its own issue,
+    # and stage 3's input no longer chains to anything.
+    assert any("not-completed:failed" in issue for issue in issues)
+    assert any("stage-failed-without-reason" in issue for issue in issues)
+    assert any("input-does-not-match-previous-output" in issue for issue in issues)
+
+
+def test_mixed_campaigns_cannot_chain():
+    chain = _chain()
+    chain[2].campaign_id = "campaign-2"
+    assert any("mixed-campaign-ids" in issue for issue in validate_stage_chain(chain))

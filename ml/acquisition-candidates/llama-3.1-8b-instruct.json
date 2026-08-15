@@ -1,0 +1,23 @@
+{
+  "specVersion": 1,
+  "candidateSlug": "llama-3.1-8b-instruct",
+  "modelRef": "hf:meta-llama/Llama-3.1-8B-Instruct",
+  "provider": "huggingface",
+  "revision": null,
+  "displayName": "Llama 3.1 8B Instruct",
+  "architectureFamily": "llama_3_1",
+  "modelType": "dense_causal_lm",
+  "parameterCountM": null,
+  "contextLength": null,
+  "tokenizerRef": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "candidate",
+  "metadataVerified": false,
+  "commerciallyBlockedDefault": false,
+  "notes": [
+    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null — captured by acquisition tooling, never asserted here.",
+    "License posture UNVERIFIED and CUSTOM: Llama models ship under a Meta community license, not an OSI license — legal review of the captured license text is REQUIRED (known obligations to check: naming/attribution requirements, acceptable use policy, scale-based terms). No conclusion is asserted here.",
+    "Repository access may be gated upstream; acquisition must not accept click-through terms on anyone's behalf.",
+    "No digests exist for this candidate; digests are produced only by acquisition of an immutable 40-hex revision."
+  ]
+}
