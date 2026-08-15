@@ -64,6 +64,36 @@ describe("learner PIN identity delegation", () => {
     });
   });
 
+  it("treats an internal service-key rejection as dependency unavailability, not a wrong PIN", async () => {
+    vi.stubEnv("IDENTITY_SVC_URL", "https://identity.example.test");
+    vi.stubEnv("INTERNAL_SERVICE_KEY", "stale-shared-secret");
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ error: "unauthorized" }), {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+    expect(await verifyLearnerPinRemote("learner-1", "1234")).toEqual({
+      status: "unreachable",
+    });
+  });
+
+  it("keeps a genuine learner credential rejection as invalid", async () => {
+    vi.stubEnv("IDENTITY_SVC_URL", "https://identity.example.test");
+    vi.stubEnv("INTERNAL_SERVICE_KEY", "shared-secret");
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ok: false, error: "invalid_pin" }), {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+    expect(await verifyLearnerPinRemote("learner-1", "0000")).toEqual({
+      status: "invalid",
+    });
+  });
+
   it("fails closed in production when no internal service credential is configured", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("IDENTITY_SVC_URL", "https://identity.example.test");
