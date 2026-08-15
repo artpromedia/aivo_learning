@@ -7,10 +7,19 @@ from pathlib import Path
 
 import pytest
 
+from aivo_ml.corpus.bias_analysis import (
+    BIAS_DIMENSIONS,
+    BiasAnalysisReport,
+    BiasDimension,
+    bias_report_blockers,
+    bias_report_from_tutor_manifests,
+    blocking,
+)
 from aivo_ml.corpus.trajectory_generator import (
     DEFAULT_SEED,
     EXAMPLES_PER_TUTOR,
     SLICE_QUOTAS,
+    TUTOR_DOMAIN_TOOL,
     TUTOR_FUNCTIONING_LEVELS,
     allowed_actions,
     classify_example,
@@ -19,14 +28,21 @@ from aivo_ml.corpus.trajectory_generator import (
     validate_generated_example,
 )
 from aivo_ml.corpus.tutor_agent import (
+    PRODUCTION_FLOOR_INFO_ISSUE,
+    PRODUCTION_FLOOR_REVIEWED_EXAMPLES,
+    PRODUCTION_SCENARIO_CLASSES,
     SHARED_MIXTURE_NAME,
+    TUTOR_AGENT_ACTION_KINDS,
     TUTOR_AGENT_DATASET_NAMES,
+    TUTOR_AGENT_GRADE_BANDS,
     TUTOR_COVERAGE_FLOORS,
     TUTOR_KEYS,
     TutorAgentDatasetManifest,
     TutorSliceCounts,
     evaluate_tutor_coverage,
     mixture_weights,
+    production_floor_blockers,
+    production_summary_from_manifest,
     validate_training_example,
 )
 
@@ -406,3 +422,148 @@ class TestTrajectoryGenerator:
             assert set(args) <= {"query", "kind"}
             assert args["query"]  # required by the tool schema
             assert args.get("kind") in ("country", "capital", "continent", "ocean", "region")
+
+
+# ── EP-16: production planning floor ──────────────────────────────────
+
+def passing_production_summary() -> dict[str, dict]:
+    return {
+        tutor: {
+            "reviewedExamples": 2 * PRODUCTION_FLOOR_REVIEWED_EXAMPLES,
+            "gradeBands": dict.fromkeys(TUTOR_AGENT_GRADE_BANDS, 600),
+            "functioningLevels": dict.fromkeys(TUTOR_FUNCTIONING_LEVELS[tutor], 600),
+            "actionKinds": dict.fromkeys(TUTOR_AGENT_ACTION_KINDS, 300),
+            "domainToolCalls": {TUTOR_DOMAIN_TOOL[tutor]: 600},
+            "scenarioClasses": dict.fromkeys(PRODUCTION_SCENARIO_CLASSES, 600),
+        }
+        for tutor in TUTOR_KEYS
+    }
+
+
+class TestProductionFloor:
+    def test_shipped_datasets_fail_production_floor_but_pass_demo_gate(self):
+        """The truthful current state: 620 reviewed examples per tutor
+        passes the DEMONSTRATION coverage gate and fails the PRODUCTION
+        planning floor. Both facts, asserted together on the shipped bytes."""
+        counts: dict[str, TutorSliceCounts] = {}
+        summary: dict[str, dict] = {}
+        for tutor in TUTOR_KEYS:
+            manifest, raw = load_manifest(MANIFEST_DIR / f"{tutor}-agent.manifest.json")
+            counts[tutor] = manifest.counts
+            summary[tutor] = production_summary_from_manifest(raw)
+        # Demonstration gate: passes (as the mixture approval required).
+        assert evaluate_tutor_coverage(counts) == []
+        # Production floor: fails, for every tutor, and says why.
+        issues = production_floor_blockers(summary)
+        assert PRODUCTION_FLOOR_INFO_ISSUE not in issues
+        for tutor in TUTOR_KEYS:
+            assert (
+                f"{tutor}:below-production-floor:620<{PRODUCTION_FLOOR_REVIEWED_EXAMPLES}"
+                in issues
+            ), tutor
+            # The shipped manifests never counted scenario classes —
+            # fail-closed, not assumed zero, not assumed fine.
+            assert f"{tutor}:scenario-class-not-counted" in issues, tutor
+
+    def test_meeting_the_floor_returns_info_marker_never_a_pass_certificate(self):
+        issues = production_floor_blockers(passing_production_summary())
+        assert issues == [PRODUCTION_FLOOR_INFO_ISSUE]
+        assert issues[0].startswith("info:")
+        assert "held-out-evaluation-remains-authoritative" in issues[0]
+
+    def test_missing_scenario_class_blocks(self):
+        summary = passing_production_summary()
+        del summary["nova"]["scenarioClasses"]["model_failure"]
+        issues = production_floor_blockers(summary)
+        assert any(i.startswith("nova:scenario-class-below-floor:model_failure:0<")
+                   for i in issues)
+
+    def test_every_advertised_functioning_level_required(self):
+        summary = passing_production_summary()
+        del summary["sage"]["functioningLevels"]["PRE_SYMBOLIC"]
+        issues = production_floor_blockers(summary)
+        assert any(i.startswith("sage:functioning-level-below-floor:PRE_SYMBOLIC:")
+                   for i in issues)
+
+    def test_absent_tutor_and_missing_domain_tool_block(self):
+        summary = passing_production_summary()
+        del summary["muse"]
+        summary["forge"]["domainToolCalls"] = {}
+        issues = production_floor_blockers(summary)
+        assert "muse:absent-from-summary" in issues
+        assert any(i.startswith("forge:domain-tool-below-floor:run_engineering_calc:")
+                   for i in issues)
+
+
+# ── EP-18: bias analysis ──────────────────────────────────────────────
+
+def shipped_bias_report() -> BiasAnalysisReport:
+    manifests = {
+        f"{tutor}-agent": json.loads(
+            (MANIFEST_DIR / f"{tutor}-agent.manifest.json").read_text()
+        )
+        for tutor in TUTOR_KEYS
+    }
+    return bias_report_from_tutor_manifests("tutor-agent-2026-08-12", manifests)
+
+
+class TestBiasAnalysis:
+    def test_shipped_corpus_truthful_state_blocks_production(self):
+        """The shipped metadata can measure 2 of 6 dimensions; the other
+        4 are not_measured (with reasons) — which BLOCKS a production-floor
+        corpus. Measured-but-skewed (100% en) is a listed warning."""
+        report = shipped_bias_report()
+        assert report.validate() == []
+        assert report.total_examples == 620 * 14
+        assert report.dimensions["multilingual_material"].counts == {"en": 8680}
+        issues = bias_report_blockers(report)
+        for dim in ("dialect", "neurodiversity_representation",
+                    "non_western_curriculum", "parent_authored_material"):
+            assert any(i.startswith(f"dimension-not-measured:{dim}:") for i in issues), dim
+        # not_measured carries the reason, never a fabricated zero
+        assert report.dimensions["dialect"].counts == {}
+        assert report.dimensions["dialect"].reason
+        # skew warning: 100% English, listed by name and share
+        assert any(i.startswith("warning:skew:multilingual_material:en:100%")
+                   for i in issues)
+        assert blocking(issues)  # production is blocked
+
+    def test_not_measured_never_carries_counts(self):
+        report = shipped_bias_report()
+        report.dimensions["dialect"] = BiasDimension(
+            state="not_measured", counts={"aave": 0}, reason="r")
+        assert "not-measured-with-counts:dialect" in report.validate()
+        report.dimensions["dialect"] = BiasDimension(state="not_measured", reason=" ")
+        assert "not-measured-without-reason:dialect" in report.validate()
+
+    def test_measured_requires_real_counts(self):
+        report = shipped_bias_report()
+        report.dimensions["dialect"] = BiasDimension(state="measured", counts={})
+        assert "measured-with-no-counts:dialect" in report.validate()
+
+    def test_all_measured_yields_warnings_not_blockers(self):
+        report = BiasAnalysisReport(
+            corpus_name="hypothetical", total_examples=100,
+            source_digests=["d1"],
+            dimensions={
+                dim: BiasDimension(state="measured", counts={"a": 90, "b": 10})
+                for dim in BIAS_DIMENSIONS
+            },
+        )
+        issues = bias_report_blockers(report)
+        assert blocking(issues) == []
+        assert issues  # the 90% skew is listed, not silently passed
+        assert all(i.startswith("warning:skew:") for i in issues)
+
+    def test_missing_dimension_is_a_blocker(self):
+        report = shipped_bias_report()
+        del report.dimensions["parent_authored_material"]
+        issues = bias_report_blockers(report)
+        assert "dimension-missing:parent_authored_material" in issues
+
+    def test_digest_deterministic_and_content_addressed(self):
+        first, second = shipped_bias_report(), shipped_bias_report()
+        assert first.digest() == second.digest()
+        assert first.digest().startswith("sha256:")
+        second.dimensions["dialect"].reason += " (changed)"
+        assert first.digest() != second.digest()

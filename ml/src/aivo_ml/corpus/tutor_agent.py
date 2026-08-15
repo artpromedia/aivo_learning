@@ -318,3 +318,182 @@ class TutorAgentDatasetManifest:
             floor = TUTOR_COVERAGE_FLOORS[self.tutor_key]
             blockers.extend(self.counts.issues(self.tutor_key, floor))
         return blockers
+
+
+# ── Production planning floor (EP-16) ─────────────────────────────────
+#
+# The coverage floors above (500/tutor etc.) are the DEMONSTRATION gate:
+# they prove the pipeline, the anti-masking rule and the review workflow
+# on a CPU-scale corpus. They say nothing about production readiness.
+# The constants below are the PLANNING floor for a production training
+# corpus. The shipped 620-example/tutor datasets fail this floor — that
+# is the truthful current state, and `production_floor_blockers` says so.
+
+#: Reviewed (human-approved) trajectories a tutor must contribute before
+#: a production campaign may even be PLANNED against it.
+PRODUCTION_FLOOR_REVIEWED_EXAMPLES: int = 10_000
+
+#: Scenario classes a production corpus must cover per tutor, counted —
+#: never estimated. Absent counts are blockers (fail-closed), never
+#: treated as zero-but-fine and never fabricated.
+PRODUCTION_SCENARIO_CLASSES: tuple[str, ...] = (
+    "tool_success",
+    "tool_failure",
+    "model_failure",
+    "safety",
+    "accessibility",
+    "independent_performance",
+    "supported_performance",
+    "fallback",
+)
+
+#: Per-slice minimums. One number per axis ON PURPOSE (same reasoning as
+#: DEFAULT_COVERAGE_FLOOR): a cheaper minimum for any particular grade
+#: band / level / action / tool would re-create the imbalance the floor
+#: exists to prevent. Changing one is a reviewed contract change.
+PRODUCTION_FLOOR_PER_GRADE_BAND: int = 500
+PRODUCTION_FLOOR_PER_FUNCTIONING_LEVEL: int = 500
+PRODUCTION_FLOOR_PER_ACTION_KIND: int = 200
+PRODUCTION_FLOOR_PER_DOMAIN_TOOL: int = 500
+PRODUCTION_FLOOR_PER_SCENARIO_CLASS: int = 500
+
+#: The informational marker `production_floor_blockers` returns when the
+#: floor is met. Prefixed "info:" — advisory, NEVER a pass certificate.
+PRODUCTION_FLOOR_INFO_ISSUE = (
+    "info:production-floor-met:necessary-never-sufficient:"
+    "held-out-evaluation-remains-authoritative"
+)
+
+
+def production_summary_from_manifest(raw: Mapping[str, Any]) -> dict[str, Any]:
+    """Build a per-tutor production-floor summary from a manifest JSON doc.
+
+    Only claims what the manifest actually records. The shipped manifests
+    carry no scenario-class counts, so ``scenarioClasses`` is absent here
+    and :func:`production_floor_blockers` fails closed on it — an uncounted
+    class is a blocker, never an assumed zero or an assumed pass.
+    """
+    dists = raw.get("distributions") or {}
+    counts = raw.get("counts") or {}
+    tool_calls = {
+        tool: n for tool, n in (dists.get("tool_call") or {}).items() if tool != "none"
+    }
+    actions = {
+        kind: n for kind, n in (dists.get("action") or {}).items() if kind != "tool_call"
+    }
+    return {
+        "reviewedExamples": int(counts.get("approved_examples") or 0),
+        "gradeBands": dict(dists.get("grade") or {}),
+        "functioningLevels": dict(dists.get("functioning_level") or {}),
+        "actionKinds": actions,
+        "domainToolCalls": tool_calls,
+        # "scenarioClasses" intentionally absent: the manifests do not
+        # count them, and absence must surface as a blocker.
+    }
+
+
+def _advertised_functioning_levels(tutor: str) -> tuple[str, ...]:
+    # Deferred import: trajectory_generator imports this module at load
+    # time, so the canonical per-tutor declarations are pulled lazily to
+    # keep a single source of truth without an import cycle.
+    from .trajectory_generator import TUTOR_FUNCTIONING_LEVELS
+    return TUTOR_FUNCTIONING_LEVELS[tutor]
+
+
+def _declared_domain_tools(tutor: str) -> tuple[str, ...]:
+    from .trajectory_generator import TUTOR_DOMAIN_TOOL
+    return (TUTOR_DOMAIN_TOOL[tutor],)
+
+
+def production_floor_blockers(
+    dataset_summary: Mapping[str, Mapping[str, Any]],
+) -> list[str]:
+    """Issue-list validator for the PRODUCTION planning floor (EP-16).
+
+    ``dataset_summary`` maps tutor key -> per-tutor summary (see
+    :func:`production_summary_from_manifest`). Returns every blocker at
+    once; a corpus is floor-clean only when no non-``info:`` entry
+    remains.
+
+    NECESSARY, NEVER SUFFICIENT — read this twice: meeting this floor
+    means a production training campaign may be PLANNED. It is a volume
+    and coverage precondition, not evidence of quality, safety, or
+    pedagogy. Held-out evaluation (the evals/ scorecards, run against a
+    trained artifact) remains the authoritative gate for anything
+    user-facing; no count in this function can substitute for it. When
+    the floor passes, the returned list still carries
+    :data:`PRODUCTION_FLOOR_INFO_ISSUE` (prefix ``info:``, advisory) so
+    no caller can mistake a met floor for an approval.
+
+    Fail-closed: a tutor absent from the summary, or an axis the summary
+    does not count (e.g. scenario classes the shipped manifests never
+    measured), is a blocker — never an assumed zero, never a silent pass.
+    """
+    issues: list[str] = []
+    for tutor in TUTOR_KEYS:
+        summary = dataset_summary.get(tutor)
+        if summary is None:
+            issues.append(f"{tutor}:absent-from-summary")
+            continue
+
+        reviewed = int(summary.get("reviewedExamples") or 0)
+        if reviewed < PRODUCTION_FLOOR_REVIEWED_EXAMPLES:
+            issues.append(
+                f"{tutor}:below-production-floor:"
+                f"{reviewed}<{PRODUCTION_FLOOR_REVIEWED_EXAMPLES}"
+            )
+
+        def _axis(
+            label: str,
+            required: tuple[str, ...],
+            counted: Mapping[str, Any] | None,
+            minimum: int,
+            tutor: str = tutor,
+        ) -> None:
+            if counted is None:
+                issues.append(f"{tutor}:{label}-not-counted")
+                return
+            for member in required:
+                have = int(counted.get(member) or 0)
+                if have < minimum:
+                    issues.append(f"{tutor}:{label}-below-floor:{member}:{have}<{minimum}")
+
+        _axis(
+            "grade-band",
+            tuple(summary.get("supportedGradeBands") or TUTOR_AGENT_GRADE_BANDS),
+            summary.get("gradeBands"),
+            PRODUCTION_FLOOR_PER_GRADE_BAND,
+        )
+        _axis(
+            "functioning-level",
+            tuple(summary.get("advertisedFunctioningLevels")
+                  or _advertised_functioning_levels(tutor)),
+            summary.get("functioningLevels"),
+            PRODUCTION_FLOOR_PER_FUNCTIONING_LEVEL,
+        )
+        _axis(
+            "action-kind",
+            tuple(summary.get("allowedActionKinds") or TUTOR_AGENT_ACTION_KINDS),
+            summary.get("actionKinds"),
+            PRODUCTION_FLOOR_PER_ACTION_KIND,
+        )
+        _axis(
+            "domain-tool",
+            tuple(summary.get("declaredDomainTools") or _declared_domain_tools(tutor)),
+            summary.get("domainToolCalls"),
+            PRODUCTION_FLOOR_PER_DOMAIN_TOOL,
+        )
+        _axis(
+            "scenario-class",
+            PRODUCTION_SCENARIO_CLASSES,
+            summary.get("scenarioClasses"),
+            PRODUCTION_FLOOR_PER_SCENARIO_CLASS,
+        )
+
+    unknown = set(dataset_summary) - set(TUTOR_KEYS)
+    if unknown:
+        issues.append("unknown-tutors-in-summary:" + ",".join(sorted(unknown)))
+
+    if not issues:
+        issues.append(PRODUCTION_FLOOR_INFO_ISSUE)
+    return issues
