@@ -425,6 +425,15 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         .set({ extractionStatus })
         .where(eq(iepSourceDocuments.id, doc.id));
 
+      // Honest client-facing copy for the non-review outcomes (the web/mobile
+      // UIs render these verbatim — the document IS stored, nothing is faked).
+      const extractionMessage =
+        extractionStatus === "unavailable"
+          ? "The document was stored safely, but text extraction (OCR) isn't available right now — try again later, or paste the document text instead."
+          : extractionStatus === "skipped"
+            ? "The document was stored, but it contains no readable text to extract — paste the document text to continue."
+            : undefined;
+
       return {
         document: {
           id: doc.id,
@@ -437,6 +446,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           retentionMode,
         },
         ingestion: ingestionContract,
+        ...(extractionMessage ? { extractionMessage } : {}),
       };
     },
   );

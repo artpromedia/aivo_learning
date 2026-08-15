@@ -75,12 +75,12 @@ describe("plan registry drift (vs @aivo/billing-entitlements PLAN_CATALOG)", () 
     });
   }
 
-  it("paid trials are 30 days and REQUIRE a card (canonical policy: collected up front, not charged until trial end)", () => {
+  it("paid trials are 14 days with NO card required (catalog v2026-08-15.1: the family chooses whether to continue at trial end)", () => {
     const paid = PLAN_REGISTRY.filter((p) => p.trialDays > 0);
     expect(paid.map((p) => p.id)).toEqual(["pro", "premium"]);
     for (const plan of paid) {
-      expect(plan.trialDays).toBe(30);
-      expect(plan.trialCardRequired).toBe(true);
+      expect(plan.trialDays).toBe(14);
+      expect(plan.trialCardRequired).toBe(false);
     }
     // Free never needs a card, in both the registry and the catalog.
     const free = PLAN_REGISTRY.find((p) => p.id === "free")!;

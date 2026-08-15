@@ -224,7 +224,7 @@ export const LEARNER_SUBJECTS = [
   },
   {
     slug: "physical-education",
-    name: "PE & Health",
+    name: "Physical Education",
     description: "Movement, fitness, and healthy habits.",
     iconKey: "run",
     brainSubject: null,
@@ -234,7 +234,7 @@ export const LEARNER_SUBJECTS = [
   },
   {
     slug: "engineering",
-    name: "STEM & Engineering",
+    name: "Engineering",
     description: "Design, build, and problem-solving.",
     iconKey: "gear",
     brainSubject: null,

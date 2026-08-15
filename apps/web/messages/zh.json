@@ -833,8 +833,8 @@
       "learnerPerLearnerPaid": "您每添加一个孩子，都会按此价格开通单独的订阅",
       "weeklyMinutes": "每周 {minutes} 分钟学习时间(共享)",
       "unlimitedTime": "学习时间不限",
-      "freeTutors": "2 位导师:Sage(英语语言艺术)和 Nova(数学)",
-      "proSubjects": "英语语言艺术与数学不限量,另有自选 2 门科目",
+      "freeTutors": "2 位导师:Sage(阅读与写作)和 Nova(数学)",
+      "proSubjects": "阅读、写作与数学不限量,另有自选 2 门科目",
       "premiumSubjects": "全部 16 门科目与全部 14 位 AI 导师",
       "enterpriseBody": "面向学校与学区——按合同计费的赞助席位。",
       "enterpriseCta": "联系销售",
@@ -3412,7 +3412,7 @@
       "subjectMusic": "音乐",
       "subjectArt": "美术",
       "subjectEngineering": "工程",
-      "subjectPhysicalEducation": "体育与健康",
+      "subjectPhysicalEducation": "体育",
       "subjectWorldLanguages": "世界语言"
     },
     "progress": {
@@ -5143,10 +5143,10 @@
       "answer": {
         "eyebrow": "简而言之",
         "q": "AIVO 需要多少钱?",
-        "a": "AIVO Free 永久免费（$0）：2 位辅导老师——Sage（英语语言艺术）和 Nova（数学）——每周 60 分钟共享学习时间，永远无需信用卡。AIVO Pro 每位学习者每月 $39.99，核心 ELA + 数学无限制，另加 2 门自选科目。AIVO Premium 每位学习者每月 $59.99，包含全部 16 门科目和全部 14 位 AI 辅导老师。所有方案都按学习者计费：每位学习者拥有自己的订阅，您可以随意添加任意数量的学习者。Pro 和 Premium 提供 14 天免费试用，无需绑定银行卡；试用结束时，由您决定是否添加付款方式并继续使用。学校和学区可获得定制的 Enterprise 价格。",
+        "a": "AIVO Free 永久免费（$0）：2 位辅导老师——Sage（阅读与写作）和 Nova（数学）——每周 60 分钟共享学习时间，永远无需信用卡。AIVO Pro 每位学习者每月 $39.99，核心阅读与写作 + 数学无限制，另加 2 门自选科目。AIVO Premium 每位学习者每月 $59.99，包含全部 16 门科目和全部 14 位 AI 辅导老师。所有方案都按学习者计费：每位学习者拥有自己的订阅，您可以随意添加任意数量的学习者。Pro 和 Premium 提供 14 天免费试用，无需绑定银行卡；试用结束时，由您决定是否添加付款方式并继续使用。学校和学区可获得定制的 Enterprise 价格。",
         "facts": [
           "Free:2 位导师(Sage 和 Nova)、每周 60 分钟——永远无需银行卡",
-          "Pro:$39.99/学习者/月——英语与数学不限量,另有自选 2 门科目",
+          "Pro:$39.99/学习者/月——阅读、写作与数学不限量,另有自选 2 门科目",
           "Premium:$59.99/学习者/月——全部 16 门科目、全部 14 位 AI 导师",
           "付费方案 14 天免费试用——无需绑定银行卡",
           "Enterprise:学校与学区定制报价"
@@ -5162,7 +5162,7 @@
           "per": "",
           "features": [
             "1 个学习者档案",
-            "2 位导师:Sage(英语语言艺术)和 Nova(数学)",
+            "2 位导师:Sage(阅读与写作)和 Nova(数学)",
             "每周 60 分钟学习时间(共享)",
             "进度仪表盘",
             "永远无需信用卡"
@@ -5178,7 +5178,7 @@
           "per": "/学习者/月",
           "features": [
             "学习者数量不限——每位学习者单独计费",
-            "英语语言艺术与数学不限量",
+            "阅读、写作与数学不限量",
             "自选 2 门附加科目",
             "14 天免费试用——无需绑定银行卡",
             "随时可取消"
@@ -7304,9 +7304,9 @@
         }
       },
       "sage": {
-        "subject": "英语与阅读",
+        "subject": "阅读与写作",
         "tagline": "理解力稳步提升，不带来任何压力。",
-        "summary": "Sage 是 AIVO 的阅读与语言艺术导师。它去除视觉杂乱、为你朗读，并以舒适的节奏培养理解力和写作能力。",
+        "summary": "Sage 是 AIVO 的阅读与写作导师。它去除视觉杂乱、为你朗读，并以舒适的节奏培养理解力和写作能力。",
         "adapts": [
           "减少视觉杂乱，并提供朗读支持",
           "把文本难度调整到学习者的水平",
@@ -7344,9 +7344,9 @@
         }
       },
       "chrono": {
-        "subject": "历史",
+        "subject": "社会研究",
         "tagline": "用故事，让过去重新鲜活起来。",
-        "summary": "Chrono 是 AIVO 的历史导师。它用故事、时间线和因果关系让历史事件鲜活起来，让日期有了意义可以依托。",
+        "summary": "Chrono 是 AIVO 的社会研究导师。它用故事、时间线和因果关系让历史事件鲜活起来，让日期有了意义可以依托。",
         "adapts": [
           "把事件构建成有清晰因果的故事",
           "用直观的时间线来梳理事情发生的先后",
@@ -7464,9 +7464,9 @@
         }
       },
       "vigor": {
-        "subject": "体育与健康",
+        "subject": "体育",
         "tagline": "温柔地鼓励运动和健康习惯。",
-        "summary": "Vigor 是 AIVO 的体育与健康导师。它用温和、可实现的提示，鼓励运动和健康的日常作息。",
+        "summary": "Vigor 是 AIVO 的体育导师。它用温和、可实现的提示，鼓励运动和健康的日常作息。",
         "adapts": [
           "建议与学习者精力相称的运动休息",
           "让活动毫无压力且人人可参与",
@@ -7484,7 +7484,7 @@
         }
       },
       "lingua": {
-        "subject": "语言",
+        "subject": "世界语言",
         "tagline": "学习新词，带着温暖与重复。",
         "summary": "Lingua 是 AIVO 的世界语言导师。它以温暖、重复和视觉支持，带你走进新的语言。",
         "adapts": [
@@ -7504,9 +7504,9 @@
         }
       },
       "forge": {
-        "subject": "STEM",
+        "subject": "工程",
         "tagline": "设计、搭建、动手捣鼓。",
-        "summary": "Forge 是 AIVO 的 STEM 与工程导师。它引导学习者完成设计挑战，奖励创造力与坚持。",
+        "summary": "Forge 是 AIVO 的工程导师。它引导学习者完成设计挑战，奖励创造力与坚持。",
         "adapts": [
           "把学习设计成搭建并测试的挑战",
           "把反复尝试视为常态——每一次尝试都有所收获",
@@ -7524,9 +7524,9 @@
         }
       },
       "compass": {
-        "subject": "生活技能",
+        "subject": "执行功能与生活技能",
         "tagline": "独立自主与日常作息。",
-        "summary": "Compass 是 AIVO 的生活技能导师。它培养独立能力和执行功能的日常习惯，让它们延续到屏幕之外。",
+        "summary": "Compass 是 AIVO 的执行功能与生活技能导师。它培养独立能力和执行功能的日常习惯，让它们延续到屏幕之外。",
         "adapts": [
           "把日常作息拆解成可视化、可勾选的步骤",
           "逐步建立规划和时间管理能力",
@@ -7544,9 +7544,9 @@
         }
       },
       "muse": {
-        "subject": "创意艺术",
+        "subject": "美术",
         "tagline": "让想象力，自由翱翔。",
-        "summary": "Muse 是 AIVO 的创意艺术导师。它通过艺术和自我表达点燃想象力，没有错误的答案。",
+        "summary": "Muse 是 AIVO 的美术导师。它通过艺术和自我表达点燃想象力，没有错误的答案。",
         "adapts": [
           "提供开放式的提示，毫无“画得好”的压力",
           "鼓励个人风格和自主选择",
@@ -7579,7 +7579,7 @@
         "desc": "减少视觉干扰并朗读内容，提升理解能力。",
         "emoji": "📚",
         "name": "Sage",
-        "subject": "英语与阅读"
+        "subject": "阅读与写作"
       },
       {
         "bg": "#FEF7E6",
@@ -7595,7 +7595,7 @@
         "desc": "通过故事和时间线让历史鲜活起来。",
         "emoji": "🏛️",
         "name": "Chrono",
-        "subject": "历史"
+        "subject": "社会研究"
       },
       {
         "bg": "#E6FAFE",
@@ -7643,7 +7643,7 @@
         "desc": "用温和的提示鼓励运动和健康习惯。",
         "emoji": "🏃",
         "name": "Vigor",
-        "subject": "体育与健康"
+        "subject": "体育"
       },
       {
         "bg": "#E6F6FE",
@@ -7651,7 +7651,7 @@
         "desc": "以温暖和重复的方式介绍新词汇。",
         "emoji": "🌐",
         "name": "Lingua",
-        "subject": "语言"
+        "subject": "世界语言"
       },
       {
         "bg": "#FEECEB",
@@ -7659,7 +7659,7 @@
         "desc": "在工程挑战中设计、搭建并动手探索。",
         "emoji": "⚙️",
         "name": "Forge",
-        "subject": "STEM"
+        "subject": "工程"
       },
       {
         "bg": "#FEF1E7",
@@ -7667,7 +7667,7 @@
         "desc": "培养独立性和执行功能的日常习惯。",
         "emoji": "🧭",
         "name": "Compass",
-        "subject": "生活技能"
+        "subject": "执行功能与生活技能"
       },
       {
         "bg": "#F5ECFE",
@@ -7675,7 +7675,7 @@
         "desc": "通过艺术和自我表达激发想象力。",
         "emoji": "🎨",
         "name": "Muse",
-        "subject": "创意艺术"
+        "subject": "美术"
       }
     ],
     "aivoPad": {
@@ -13613,19 +13613,19 @@
         "asking": "正在请求…",
         "askGrownUp": "问问大人",
         "subjectNova": "数学",
-        "subjectSage": "英语语言文学",
+        "subjectSage": "阅读与写作",
         "subjectSpark": "科学",
-        "subjectChrono": "历史与社会研究",
+        "subjectChrono": "社会研究",
         "subjectPixel": "编程与计算思维",
-        "subjectEcho": "言语与语言治疗",
+        "subjectEcho": "口语表达",
         "subjectHarmony": "社会情感学习",
         "subjectAtlas": "地理与世界文化",
         "subjectCadence": "音乐与节奏",
-        "subjectVigor": "体育与健康",
+        "subjectVigor": "体育",
         "subjectLingua": "世界语言",
-        "subjectForge": "STEM 与工程",
-        "subjectCompass": "生活技能与执行功能",
-        "subjectMuse": "创意艺术与表达",
+        "subjectForge": "工程",
+        "subjectCompass": "执行功能与生活技能",
+        "subjectMuse": "美术",
         "surfaceNova": "数轴",
         "surfaceSage": "词语配对",
         "surfaceSpark": "生命周期",
@@ -13655,7 +13655,7 @@
         "subjectMath": "数学",
         "subjectEla": "读写",
         "subjectScience": "科学",
-        "subjectHistory": "历史",
+        "subjectHistory": "社会研究",
         "subjectCoding": "编程",
         "subjectSpeech": "言语",
         "levelNew": "萌芽",
@@ -16250,20 +16250,20 @@
     "spark": "Spark",
     "subjects": {
       "coding": "编程",
-      "creative": "创意艺术",
-      "ela": "ELA",
+      "creative": "美术",
+      "ela": "阅读与写作",
       "geography": "地理",
-      "history": "历史",
-      "languages": "语言",
-      "life_skills": "生活技能",
-      "lifeSkills": "生活技能",
+      "history": "社会研究",
+      "languages": "世界语言",
+      "life_skills": "执行功能与生活技能",
+      "lifeSkills": "执行功能与生活技能",
       "math": "数学",
       "music": "音乐",
-      "pe": "体育/健康",
+      "pe": "体育",
       "science": "科学",
       "sel": "SEL",
       "speech": "言语",
-      "stem": "STEM"
+      "stem": "工程"
     },
     "vigor": "Vigor"
   },

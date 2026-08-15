@@ -833,8 +833,8 @@
       "learnerPerLearnerPaid": "Chaque enfant ajouté dispose de son propre abonnement à ce tarif",
       "weeklyMinutes": "{minutes} minutes d’apprentissage par semaine (mutualisées)",
       "unlimitedTime": "Temps d’apprentissage illimité",
-      "freeTutors": "2 tuteurs : Sage (langue et littérature anglaises) et Nova (maths)",
-      "proSubjects": "Langue et littérature anglaises et maths en illimité, plus 2 matières de votre choix",
+      "freeTutors": "2 tuteurs : Sage (lecture et écriture) et Nova (maths)",
+      "proSubjects": "Lecture, écriture et maths en illimité, plus 2 matières de votre choix",
       "premiumSubjects": "Les 16 matières avec les 14 tuteurs IA",
       "enterpriseBody": "Pour les écoles et les districts — places sponsorisées facturées par contrat.",
       "enterpriseCta": "Contacter les ventes",
@@ -2511,7 +2511,7 @@
       "subjectWriting": "Écriture",
       "subjectScience": "Sciences",
       "subjectSocial": "Apprentissage socio-émotionnel",
-      "subjectSpeech": "Orthophonie",
+      "subjectSpeech": "Expression orale",
       "subjectExecutiveFunction": "Fonctions exécutives",
       "subjectLifeSkills": "Compétences de vie",
       "subjectSocialStudies": "Sciences sociales",
@@ -2520,7 +2520,7 @@
       "subjectMusic": "Musique",
       "subjectArt": "Arts",
       "subjectEngineering": "Ingénierie",
-      "subjectPhysicalEducation": "EPS et santé",
+      "subjectPhysicalEducation": "Éducation physique",
       "subjectWorldLanguages": "Langues du monde"
     },
     "reports": {
@@ -5143,10 +5143,10 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Combien coûte AIVO ?",
-        "a": "AIVO Free est à 0 $ pour toujours : 2 tuteurs — Sage (langue et littérature anglaises) et Nova (maths) — et 60 minutes d’apprentissage mutualisées par semaine, sans jamais de carte bancaire. AIVO Pro coûte 39,99 $ par apprenant et par mois avec ELA + Maths en illimité plus 2 matières supplémentaires au choix. AIVO Premium coûte 59,99 $ par apprenant et par mois avec les 16 matières et les 14 tuteurs IA. Chaque formule est par apprenant : chaque apprenant a son propre abonnement, et vous pouvez ajouter autant d’apprenants que vous le souhaitez. Pro et Premium commencent par un essai gratuit de 14 jours, sans carte requise ; à la fin de l’essai, vous choisissez d’ajouter ou non un moyen de paiement pour continuer. Les écoles et les districts bénéficient d’une tarification Enterprise sur mesure.",
+        "a": "AIVO Free est à 0 $ pour toujours : 2 tuteurs — Sage (lecture et écriture) et Nova (maths) — et 60 minutes d’apprentissage mutualisées par semaine, sans jamais de carte bancaire. AIVO Pro coûte 39,99 $ par apprenant et par mois avec Lecture et Écriture + Maths en illimité plus 2 matières supplémentaires au choix. AIVO Premium coûte 59,99 $ par apprenant et par mois avec les 16 matières et les 14 tuteurs IA. Chaque formule est par apprenant : chaque apprenant a son propre abonnement, et vous pouvez ajouter autant d’apprenants que vous le souhaitez. Pro et Premium commencent par un essai gratuit de 14 jours, sans carte requise ; à la fin de l’essai, vous choisissez d’ajouter ou non un moyen de paiement pour continuer. Les écoles et les districts bénéficient d’une tarification Enterprise sur mesure.",
         "facts": [
           "Free : 2 tuteurs (Sage et Nova), 60 min/semaine — sans carte, jamais",
-          "Pro : 39,99 $/apprenant/mois — anglais et maths en illimité, plus 2 matières au choix",
+          "Pro : 39,99 $/apprenant/mois — lecture, écriture et maths en illimité, plus 2 matières au choix",
           "Premium : 59,99 $/apprenant/mois — les 16 matières, les 14 tuteurs IA",
           "Essai gratuit de 14 jours sur les forfaits payants — sans carte requise",
           "Enterprise : tarification sur mesure pour les écoles et les districts"
@@ -5162,7 +5162,7 @@
           "per": "",
           "features": [
             "1 profil d’apprenant",
-            "2 tuteurs : Sage (langue et littérature anglaises) et Nova (maths)",
+            "2 tuteurs : Sage (lecture et écriture) et Nova (maths)",
             "60 minutes d’apprentissage par semaine (mutualisées)",
             "Tableau de bord de progression",
             "Sans carte bancaire — jamais"
@@ -5178,7 +5178,7 @@
           "per": "/apprenant/mois",
           "features": [
             "Apprenants illimités — chacun facturé par apprenant",
-            "Langue et littérature anglaises et maths en illimité",
+            "Lecture, écriture et maths en illimité",
             "2 matières supplémentaires de votre choix",
             "Essai gratuit de 14 jours — sans carte requise",
             "Annulation à tout moment"
@@ -7304,9 +7304,9 @@
         }
       },
       "sage": {
-        "subject": "Anglais et lecture",
+        "subject": "Lecture et Écriture",
         "tagline": "Une compréhension qui grandit sans submerger.",
-        "summary": "Sage est le tuteur de lecture et de français d’AIVO. Il allège l’encombrement visuel, lit à voix haute et fait progresser la compréhension et l’écriture à un rythme confortable.",
+        "summary": "Sage est le tuteur de lecture et d’écriture d’AIVO. Il allège l’encombrement visuel, lit à voix haute et fait progresser la compréhension et l’écriture à un rythme confortable.",
         "adapts": [
           "Réduit l’encombrement visuel et propose une lecture à voix haute",
           "Ajuste la complexité du texte au niveau de l’apprenant",
@@ -7344,9 +7344,9 @@
         }
       },
       "chrono": {
-        "subject": "Histoire",
+        "subject": "Sciences Sociales",
         "tagline": "Le passé qui prend vie à travers le récit.",
-        "summary": "Chrono est le tuteur d’histoire d’AIVO. Il fait revivre les événements à travers des récits, des frises chronologiques et des liens de cause à effet qui ancrent les dates dans le sens.",
+        "summary": "Chrono est le tuteur de sciences sociales d’AIVO. Il fait revivre les événements à travers des récits, des frises chronologiques et des liens de cause à effet qui ancrent les dates dans le sens.",
         "adapts": [
           "Présente les événements comme des récits aux causes et effets clairs",
           "Utilise des frises chronologiques pour situer quand les choses se sont passées",
@@ -7464,9 +7464,9 @@
         }
       },
       "vigor": {
-        "subject": "EPS et santé",
+        "subject": "Éducation Physique",
         "tagline": "Le mouvement et les bonnes habitudes, encouragés en douceur.",
-        "summary": "Vigor est le tuteur d’EPS et de santé d’AIVO. Il encourage le mouvement et les routines saines avec des repères doux et accessibles.",
+        "summary": "Vigor est le tuteur d’éducation physique d’AIVO. Il encourage le mouvement et les routines saines avec des repères doux et accessibles.",
         "adapts": [
           "Propose des pauses mouvement à la mesure de l’énergie de l’apprenant",
           "Garde les activités sans pression et inclusives",
@@ -7484,7 +7484,7 @@
         }
       },
       "lingua": {
-        "subject": "Langues étrangères",
+        "subject": "Langues du Monde",
         "tagline": "De nouveaux mots, avec chaleur et répétition.",
         "summary": "Lingua est le tuteur de langues étrangères d’AIVO. Il fait découvrir de nouvelles langues avec chaleur, répétition et appui visuel.",
         "adapts": [
@@ -7504,9 +7504,9 @@
         }
       },
       "forge": {
-        "subject": "STIM",
+        "subject": "Ingénierie",
         "tagline": "Concevoir, construire, bricoler.",
-        "summary": "Forge est le tuteur STIM et d’ingénierie d’AIVO. Il guide les apprenants à travers des défis de conception qui récompensent la créativité et la persévérance.",
+        "summary": "Forge est le tuteur d’ingénierie d’AIVO. Il guide les apprenants à travers des défis de conception qui récompensent la créativité et la persévérance.",
         "adapts": [
           "Présente l’apprentissage comme des défis « construire et tester »",
           "Normalise l’itération — chaque tentative apprend quelque chose",
@@ -7524,9 +7524,9 @@
         }
       },
       "compass": {
-        "subject": "Compétences de vie",
+        "subject": "Fonctions Exécutives et Compétences de Vie",
         "tagline": "L’autonomie et les routines du quotidien.",
-        "summary": "Compass est le tuteur de compétences de vie d’AIVO. Il développe l’autonomie et les routines des fonctions exécutives qui se prolongent au-delà de l’écran.",
+        "summary": "Compass est le tuteur des fonctions exécutives et des compétences de vie d’AIVO. Il développe l’autonomie et les routines des fonctions exécutives qui se prolongent au-delà de l’écran.",
         "adapts": [
           "Décompose les routines en étapes visuelles et cochables",
           "Développe progressivement la planification et la gestion du temps",
@@ -7544,9 +7544,9 @@
         }
       },
       "muse": {
-        "subject": "Arts créatifs",
+        "subject": "Arts",
         "tagline": "L’imagination, libérée.",
-        "summary": "Muse est le tuteur d’arts créatifs d’AIVO. Il éveille l’imagination par l’art et l’expression de soi, sans aucune mauvaise réponse.",
+        "summary": "Muse est le tuteur d’art d’AIVO. Il éveille l’imagination par l’art et l’expression de soi, sans aucune mauvaise réponse.",
         "adapts": [
           "Propose des consignes ouvertes, sans aucune pression d’être « bon »",
           "Encourage le style personnel et le choix",
@@ -7579,7 +7579,7 @@
         "desc": "Élimine le superflu visuel et lit à voix haute pour développer la compréhension.",
         "emoji": "📚",
         "name": "Sage",
-        "subject": "Anglais et lecture"
+        "subject": "Lecture et Écriture"
       },
       {
         "bg": "#FEF7E6",
@@ -7595,7 +7595,7 @@
         "desc": "Fait revivre le passé à travers des récits et des frises chronologiques.",
         "emoji": "🏛️",
         "name": "Chrono",
-        "subject": "Histoire"
+        "subject": "Sciences Sociales"
       },
       {
         "bg": "#E6FAFE",
@@ -7643,7 +7643,7 @@
         "desc": "Encourage le mouvement et les habitudes saines avec des repères en douceur.",
         "emoji": "🏃",
         "name": "Vigor",
-        "subject": "EPS et santé"
+        "subject": "Éducation Physique"
       },
       {
         "bg": "#E6F6FE",
@@ -7651,7 +7651,7 @@
         "desc": "Introduit de nouveaux mots avec chaleur et répétition.",
         "emoji": "🌐",
         "name": "Lingua",
-        "subject": "Langues"
+        "subject": "Langues du Monde"
       },
       {
         "bg": "#FEECEB",
@@ -7659,7 +7659,7 @@
         "desc": "Conçoit, construit et bricole à travers des défis d'ingénierie.",
         "emoji": "⚙️",
         "name": "Forge",
-        "subject": "STEM"
+        "subject": "Ingénierie"
       },
       {
         "bg": "#FEF1E7",
@@ -7667,7 +7667,7 @@
         "desc": "Développe l'autonomie et les routines liées aux fonctions exécutives.",
         "emoji": "🧭",
         "name": "Compass",
-        "subject": "Compétences de vie"
+        "subject": "Fonctions Exécutives et Compétences de Vie"
       },
       {
         "bg": "#F5ECFE",
@@ -7675,7 +7675,7 @@
         "desc": "Éveille l'imagination par l'art et l'expression personnelle.",
         "emoji": "🎨",
         "name": "Muse",
-        "subject": "Arts créatifs"
+        "subject": "Arts"
       }
     ],
     "aivoPad": {
@@ -13613,19 +13613,19 @@
         "asking": "Demande en cours…",
         "askGrownUp": "Demande à un adulte",
         "subjectNova": "Mathématiques",
-        "subjectSage": "Langue et Littérature",
+        "subjectSage": "Lecture et Écriture",
         "subjectSpark": "Sciences",
-        "subjectChrono": "Histoire et Sciences Sociales",
+        "subjectChrono": "Sciences Sociales",
         "subjectPixel": "Programmation et Pensée Informatique",
-        "subjectEcho": "Orthophonie",
+        "subjectEcho": "Expression Orale",
         "subjectHarmony": "Apprentissage Socio-émotionnel",
         "subjectAtlas": "Géographie et Cultures du Monde",
         "subjectCadence": "Musique et Rythme",
-        "subjectVigor": "Éducation Physique et Santé",
+        "subjectVigor": "Éducation Physique",
         "subjectLingua": "Langues du Monde",
-        "subjectForge": "STIM et Ingénierie",
-        "subjectCompass": "Compétences de Vie et Fonctions Exécutives",
-        "subjectMuse": "Arts Créatifs et Expression",
+        "subjectForge": "Ingénierie",
+        "subjectCompass": "Fonctions Exécutives et Compétences de Vie",
+        "subjectMuse": "Arts",
         "surfaceNova": "Ligne numérique",
         "surfaceSage": "Associe les mots",
         "surfaceSpark": "Cycle de vie",
@@ -13655,7 +13655,7 @@
         "subjectMath": "Maths",
         "subjectEla": "Lecture et Écriture",
         "subjectScience": "Sciences",
-        "subjectHistory": "Histoire",
+        "subjectHistory": "Sciences Sociales",
         "subjectCoding": "Programmation",
         "subjectSpeech": "Langage",
         "levelNew": "Émergent",
@@ -16250,20 +16250,20 @@
     "spark": "Spark",
     "subjects": {
       "coding": "Programmation",
-      "creative": "Arts créatifs",
-      "ela": "ELA",
+      "creative": "Arts",
+      "ela": "Lecture et écriture",
       "geography": "Géographie",
-      "history": "Histoire",
-      "languages": "Langues",
-      "life_skills": "Compétences de vie",
-      "lifeSkills": "Compétences de vie",
+      "history": "Sciences sociales",
+      "languages": "Langues du monde",
+      "life_skills": "Fonctions exécutives et compétences de vie",
+      "lifeSkills": "Fonctions exécutives et compétences de vie",
       "math": "Mathématiques",
       "music": "Musique",
-      "pe": "EPS/Santé",
+      "pe": "Éducation physique",
       "science": "Sciences",
       "sel": "SEL",
       "speech": "Orthophonie",
-      "stem": "STEM"
+      "stem": "Ingénierie"
     },
     "vigor": "Vigor"
   },

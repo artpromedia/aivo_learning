@@ -833,8 +833,8 @@
       "learnerPerLearnerPaid": "추가하는 자녀마다 이 가격으로 별도의 구독이 적용됩니다",
       "weeklyMinutes": "주당 {minutes}분 학습 시간(공유)",
       "unlimitedTime": "학습 시간 무제한",
-      "freeTutors": "튜터 2명: Sage(영어)와 Nova(수학)",
-      "proSubjects": "영어·수학 무제한, 직접 고르는 2과목 추가",
+      "freeTutors": "튜터 2명: Sage(읽기와 쓰기)와 Nova(수학)",
+      "proSubjects": "읽기·쓰기·수학 무제한, 직접 고르는 2과목 추가",
       "premiumSubjects": "16개 과목 전체와 14명의 AI 튜터 모두",
       "enterpriseBody": "학교·교육청용 — 계약에 따라 청구되는 후원 좌석입니다.",
       "enterpriseCta": "영업팀 문의",
@@ -3412,7 +3412,7 @@
       "subjectMusic": "음악",
       "subjectArt": "미술",
       "subjectEngineering": "공학",
-      "subjectPhysicalEducation": "체육·보건",
+      "subjectPhysicalEducation": "체육",
       "subjectWorldLanguages": "세계 언어"
     },
     "progress": {
@@ -5143,10 +5143,10 @@
       "answer": {
         "eyebrow": "요약",
         "q": "AIVO 비용은 얼마인가요?",
-        "a": "AIVO Free는 영원히 $0입니다: 튜터 2명 — Sage(영어)와 Nova(수학) — 와 주당 60분의 공용 학습 시간을 신용카드 등록 없이 이용할 수 있습니다. AIVO Pro는 학습자 1인당 월 $39.99로 핵심 ELA + 수학 무제한에 선택 과목 2개가 추가됩니다. AIVO Premium은 학습자 1인당 월 $59.99로 16개 과목 전체와 14명의 AI 튜터를 모두 이용할 수 있습니다. 모든 플랜은 학습자 단위입니다: 학습자마다 자신만의 구독이 있으며, 원하는 만큼 학습자를 추가할 수 있습니다. Pro와 Premium은 카드 등록 없이 14일 무료 체험으로 시작하며, 체험이 끝나면 결제 수단을 추가해 계속할지 직접 선택합니다. 학교와 교육청은 맞춤형 Enterprise 가격을 이용할 수 있습니다.",
+        "a": "AIVO Free는 영원히 $0입니다: 튜터 2명 — Sage(읽기와 쓰기)와 Nova(수학) — 와 주당 60분의 공용 학습 시간을 신용카드 등록 없이 이용할 수 있습니다. AIVO Pro는 학습자 1인당 월 $39.99로 핵심 읽기·쓰기 + 수학 무제한에 선택 과목 2개가 추가됩니다. AIVO Premium은 학습자 1인당 월 $59.99로 16개 과목 전체와 14명의 AI 튜터를 모두 이용할 수 있습니다. 모든 플랜은 학습자 단위입니다: 학습자마다 자신만의 구독이 있으며, 원하는 만큼 학습자를 추가할 수 있습니다. Pro와 Premium은 카드 등록 없이 14일 무료 체험으로 시작하며, 체험이 끝나면 결제 수단을 추가해 계속할지 직접 선택합니다. 학교와 교육청은 맞춤형 Enterprise 가격을 이용할 수 있습니다.",
         "facts": [
           "Free: 튜터 2명(Sage와 Nova), 주 60분 — 카드 전혀 불필요",
-          "Pro: 학습자당 월 $39.99 — 영어·수학 무제한, 직접 고르는 2과목 추가",
+          "Pro: 학습자당 월 $39.99 — 읽기·쓰기·수학 무제한, 직접 고르는 2과목 추가",
           "Premium: 학습자당 월 $59.99 — 16개 과목 전체, 14명의 AI 튜터 모두",
           "유료 플랜 14일 무료 체험 — 카드 필요 없음",
           "Enterprise: 학교·교육청 맞춤 요금"
@@ -5162,7 +5162,7 @@
           "per": "",
           "features": [
             "학습자 프로필 1개",
-            "튜터 2명: Sage(영어)와 Nova(수학)",
+            "튜터 2명: Sage(읽기와 쓰기)와 Nova(수학)",
             "주당 60분 학습 시간(공유)",
             "진도 대시보드",
             "신용카드 전혀 필요 없음"
@@ -5178,7 +5178,7 @@
           "per": "/학습자/월",
           "features": [
             "학습자 무제한 — 각 학습자별로 개별 청구",
-            "영어와 수학 무제한",
+            "읽기·쓰기·수학 무제한",
             "직접 고르는 추가 2과목",
             "14일 무료 체험 — 카드 필요 없음",
             "언제든 해지 가능"
@@ -7304,9 +7304,9 @@
         }
       },
       "sage": {
-        "subject": "영어와 읽기",
+        "subject": "읽기와 쓰기",
         "tagline": "부담 없이 자라나는 이해력.",
-        "summary": "Sage는 AIVO의 읽기·국어 튜터입니다. 시각적 산만함을 덜어 내고, 소리 내어 읽어 주며, 편안한 속도로 이해력과 글쓰기를 키웁니다.",
+        "summary": "Sage는 AIVO의 읽기·쓰기 튜터입니다. 시각적 산만함을 덜어 내고, 소리 내어 읽어 주며, 편안한 속도로 이해력과 글쓰기를 키웁니다.",
         "adapts": [
           "시각적 산만함을 줄이고 소리 내어 읽기 지원을 제공합니다",
           "글의 난이도를 학습자의 수준에 맞춰 조정합니다",
@@ -7344,9 +7344,9 @@
         }
       },
       "chrono": {
-        "subject": "역사",
+        "subject": "사회",
         "tagline": "이야기로 생생하게 살아나는 과거.",
-        "summary": "Chrono는 AIVO의 역사 튜터입니다. 이야기와 연표, 원인과 결과로 사건을 생생하게 되살려, 연도가 의미 속에 자리 잡도록 돕습니다.",
+        "summary": "Chrono는 AIVO의 사회 튜터입니다. 이야기와 연표, 원인과 결과로 사건을 생생하게 되살려, 연도가 의미 속에 자리 잡도록 돕습니다.",
         "adapts": [
           "사건을 명확한 원인과 결과가 있는 이야기로 구성합니다",
           "시각적 연표를 사용해 사건이 일어난 시점을 정리합니다",
@@ -7464,9 +7464,9 @@
         }
       },
       "vigor": {
-        "subject": "체육과 보건",
+        "subject": "체육",
         "tagline": "움직임과 건강한 습관을, 부드럽게 북돋아 줍니다.",
-        "summary": "Vigor는 AIVO의 체육·보건 튜터입니다. 부드럽고 실천하기 쉬운 안내로 움직임과 건강한 생활 습관을 북돋아 줍니다.",
+        "summary": "Vigor는 AIVO의 체육 튜터입니다. 부드럽고 실천하기 쉬운 안내로 움직임과 건강한 생활 습관을 북돋아 줍니다.",
         "adapts": [
           "학습자의 에너지에 맞춰 움직임 휴식 시간을 제안합니다",
           "활동을 부담 없고 누구나 참여할 수 있게 유지합니다",
@@ -7484,7 +7484,7 @@
         }
       },
       "lingua": {
-        "subject": "외국어",
+        "subject": "세계 언어",
         "tagline": "따뜻함과 반복으로 익히는 새로운 말.",
         "summary": "Lingua는 AIVO의 세계 언어 튜터입니다. 따뜻함과 반복, 시각적 지원으로 새로운 언어를 소개합니다.",
         "adapts": [
@@ -7504,9 +7504,9 @@
         }
       },
       "forge": {
-        "subject": "STEM",
+        "subject": "공학",
         "tagline": "설계하고, 만들고, 탐구합니다.",
-        "summary": "Forge는 AIVO의 STEM·공학 튜터입니다. 창의력과 끈기에 보답하는 설계 과제를 통해 학습자를 이끕니다.",
+        "summary": "Forge는 AIVO의 공학 튜터입니다. 창의력과 끈기에 보답하는 설계 과제를 통해 학습자를 이끕니다.",
         "adapts": [
           "학습을 만들고 시험하는 도전 과제로 구성합니다",
           "반복을 자연스러운 것으로 받아들입니다 — 모든 시도가 무언가를 가르쳐 줍니다",
@@ -7524,9 +7524,9 @@
         }
       },
       "compass": {
-        "subject": "생활 기술",
+        "subject": "실행 기능과 생활 기술",
         "tagline": "자립과 일상의 루틴.",
-        "summary": "Compass는 AIVO의 생활 기술 튜터입니다. 화면 밖에서도 이어지는 자립심과 실행 기능 루틴을 키웁니다.",
+        "summary": "Compass는 AIVO의 실행 기능과 생활 기술 튜터입니다. 화면 밖에서도 이어지는 자립심과 실행 기능 루틴을 키웁니다.",
         "adapts": [
           "루틴을 눈으로 보고 확인할 수 있는 단계로 나눕니다",
           "계획과 시간 관리를 차근차근 길러 줍니다",
@@ -7544,9 +7544,9 @@
         }
       },
       "muse": {
-        "subject": "창의 예술",
+        "subject": "미술",
         "tagline": "상상력을 마음껏 펼치다.",
-        "summary": "Muse는 AIVO의 창의 예술 튜터입니다. 예술과 자기 표현을 통해 상상력을 불러일으키며, 틀린 답은 없습니다.",
+        "summary": "Muse는 AIVO의 미술 튜터입니다. 예술과 자기 표현을 통해 상상력을 불러일으키며, 틀린 답은 없습니다.",
         "adapts": [
           "'잘해야 한다'는 부담 없이 열린 질문을 제시합니다",
           "자신만의 개성과 선택을 북돋아 줍니다",
@@ -7579,7 +7579,7 @@
         "desc": "시각적 잡음을 줄이고 소리 내어 읽어 주며 이해력을 키워 줍니다.",
         "emoji": "📚",
         "name": "Sage",
-        "subject": "영어 및 읽기"
+        "subject": "읽기와 쓰기"
       },
       {
         "bg": "#FEF7E6",
@@ -7595,7 +7595,7 @@
         "desc": "이야기와 연대표를 통해 과거를 생생하게 되살립니다.",
         "emoji": "🏛️",
         "name": "Chrono",
-        "subject": "역사"
+        "subject": "사회"
       },
       {
         "bg": "#E6FAFE",
@@ -7643,7 +7643,7 @@
         "desc": "부드러운 신호로 움직임과 건강한 습관을 격려합니다.",
         "emoji": "🏃",
         "name": "Vigor",
-        "subject": "체육 및 건강"
+        "subject": "체육"
       },
       {
         "bg": "#E6F6FE",
@@ -7651,7 +7651,7 @@
         "desc": "따뜻함과 반복을 통해 새로운 단어를 소개합니다.",
         "emoji": "🌐",
         "name": "Lingua",
-        "subject": "언어"
+        "subject": "세계 언어"
       },
       {
         "bg": "#FEECEB",
@@ -7659,7 +7659,7 @@
         "desc": "공학 과제를 통해 설계하고, 만들고, 직접 다뤄 봅니다.",
         "emoji": "⚙️",
         "name": "Forge",
-        "subject": "STEM"
+        "subject": "공학"
       },
       {
         "bg": "#FEF1E7",
@@ -7667,7 +7667,7 @@
         "desc": "자립심과 실행 기능 루틴을 키워 줍니다.",
         "emoji": "🧭",
         "name": "Compass",
-        "subject": "생활 기술"
+        "subject": "실행 기능과 생활 기술"
       },
       {
         "bg": "#F5ECFE",
@@ -7675,7 +7675,7 @@
         "desc": "예술과 자기표현을 통해 상상력을 자극합니다.",
         "emoji": "🎨",
         "name": "Muse",
-        "subject": "창의 예술"
+        "subject": "미술"
       }
     ],
     "aivoPad": {
@@ -13613,19 +13613,19 @@
         "asking": "요청 중…",
         "askGrownUp": "보호자에게 요청하기",
         "subjectNova": "수학",
-        "subjectSage": "영어 언어와 문학",
+        "subjectSage": "읽기와 쓰기",
         "subjectSpark": "과학",
-        "subjectChrono": "역사와 사회",
+        "subjectChrono": "사회",
         "subjectPixel": "코딩과 컴퓨팅 사고",
-        "subjectEcho": "언어 치료",
+        "subjectEcho": "말하기",
         "subjectHarmony": "사회정서 학습",
         "subjectAtlas": "지리와 세계 문화",
         "subjectCadence": "음악과 리듬",
-        "subjectVigor": "체육과 건강",
+        "subjectVigor": "체육",
         "subjectLingua": "세계 언어",
-        "subjectForge": "STEM과 공학",
-        "subjectCompass": "생활 기술과 실행 기능",
-        "subjectMuse": "창의 예술과 표현",
+        "subjectForge": "공학",
+        "subjectCompass": "실행 기능과 생활 기술",
+        "subjectMuse": "미술",
         "surfaceNova": "수직선",
         "surfaceSage": "단어 맞추기",
         "surfaceSpark": "생애 주기",
@@ -13655,7 +13655,7 @@
         "subjectMath": "수학",
         "subjectEla": "읽기와 쓰기",
         "subjectScience": "과학",
-        "subjectHistory": "역사",
+        "subjectHistory": "사회",
         "subjectCoding": "코딩",
         "subjectSpeech": "말하기",
         "levelNew": "새싹",
@@ -16250,20 +16250,20 @@
     "spark": "Spark",
     "subjects": {
       "coding": "코딩",
-      "creative": "창작 예술",
-      "ela": "ELA",
+      "creative": "미술",
+      "ela": "읽기와 쓰기",
       "geography": "지리",
-      "history": "역사",
-      "languages": "언어",
-      "life_skills": "생활 기술",
-      "lifeSkills": "생활 기술",
+      "history": "사회",
+      "languages": "세계 언어",
+      "life_skills": "실행 기능과 생활 기술",
+      "lifeSkills": "실행 기능과 생활 기술",
       "math": "수학",
       "music": "음악",
-      "pe": "체육/보건",
+      "pe": "체육",
       "science": "과학",
       "sel": "SEL",
       "speech": "말하기",
-      "stem": "STEM"
+      "stem": "공학"
     },
     "vigor": "Vigor"
   },

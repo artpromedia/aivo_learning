@@ -25,7 +25,12 @@ export type OcrResult =
   | { ok: true; text: string }
   | { ok: false; reason: "not_configured" | "invalid_url" | "unavailable" };
 
-const OCR_TIMEOUT_MS = 30_000;
+/** 30s bound on the provider round-trip. OCR_TIMEOUT_MS can only LOWER it
+ * (test seam + latency-sensitive deploys) — never extend past 30s. */
+function ocrTimeoutMs(): number {
+  const raw = Number.parseInt(process.env.OCR_TIMEOUT_MS ?? "", 10);
+  return Number.isFinite(raw) && raw > 0 ? Math.min(raw, 30_000) : 30_000;
+}
 
 /** Validate the configured OCR endpoint against the allowlist. */
 export function ocrEndpoint(): { ok: true; url: string } | { ok: false; reason: "not_configured" | "invalid_url" } {
@@ -57,7 +62,7 @@ export async function ocrExtractText(
   if (!endpoint.ok) return { ok: false, reason: endpoint.reason };
   const token = process.env.INTERNAL_SERVICE_TOKEN;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), OCR_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), ocrTimeoutMs());
   try {
     const res = await fetchImpl(endpoint.url, {
       method: "POST",

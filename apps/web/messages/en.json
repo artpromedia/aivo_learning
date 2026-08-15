@@ -867,8 +867,8 @@
       "learnerPerLearnerPaid": "Each child you add gets their own subscription at this price",
       "weeklyMinutes": "{minutes} minutes of learning per week (pooled)",
       "unlimitedTime": "Unlimited learning time",
-      "freeTutors": "2 tutors: Sage (English Language Arts) and Nova (Math)",
-      "proSubjects": "Unlimited English Language Arts & Math, plus 2 subjects you choose",
+      "freeTutors": "2 tutors: Sage (Reading & Writing) and Nova (Math)",
+      "proSubjects": "Unlimited Reading, Writing & Math, plus 2 subjects you choose",
       "premiumSubjects": "All 16 subjects with all 14 AI tutors",
       "enterpriseBody": "For schools and districts — sponsored seats billed by contract.",
       "enterpriseCta": "Contact sales",
@@ -2262,7 +2262,7 @@
       "subjectMusic": "Music",
       "subjectArt": "Art",
       "subjectEngineering": "Engineering",
-      "subjectPhysicalEducation": "PE & Health",
+      "subjectPhysicalEducation": "Physical Education",
       "subjectWorldLanguages": "World Languages",
       "receiptTitle": "Latest adaptation receipt",
       "receiptConfidence_high_confidence": "High confidence",
@@ -4217,20 +4217,20 @@
     "muse": "Muse",
     "subjects": {
       "math": "Math",
-      "ela": "ELA",
+      "ela": "Reading & Writing",
       "science": "Science",
-      "history": "History",
+      "history": "Social Studies",
       "coding": "Coding",
       "speech": "Speech",
       "sel": "SEL",
       "geography": "Geography",
       "music": "Music",
-      "pe": "PE/Health",
-      "languages": "Languages",
-      "stem": "STEM",
-      "lifeSkills": "Life Skills",
-      "life_skills": "Life Skills",
-      "creative": "Creative Arts"
+      "pe": "Physical Education",
+      "languages": "World Languages",
+      "stem": "Engineering",
+      "lifeSkills": "Executive Function & Life Skills",
+      "life_skills": "Executive Function & Life Skills",
+      "creative": "Art"
     }
   },
   "teacher": {
@@ -8475,7 +8475,7 @@
       },
       {
         "name": "Sage",
-        "subject": "English & Reading",
+        "subject": "Reading & Writing",
         "emoji": "📚",
         "color": "#10B981",
         "bg": "#E6F7F4",
@@ -8491,7 +8491,7 @@
       },
       {
         "name": "Chrono",
-        "subject": "History",
+        "subject": "Social Studies",
         "emoji": "🏛️",
         "color": "#6366F1",
         "bg": "#EEF0FF",
@@ -8539,7 +8539,7 @@
       },
       {
         "name": "Vigor",
-        "subject": "PE & Health",
+        "subject": "Physical Education",
         "emoji": "🏃",
         "color": "#22C55E",
         "bg": "#E9FAEF",
@@ -8547,7 +8547,7 @@
       },
       {
         "name": "Lingua",
-        "subject": "Languages",
+        "subject": "World Languages",
         "emoji": "🌐",
         "color": "#0EA5E9",
         "bg": "#E6F6FE",
@@ -8555,7 +8555,7 @@
       },
       {
         "name": "Forge",
-        "subject": "STEM",
+        "subject": "Engineering",
         "emoji": "⚙️",
         "color": "#EF4444",
         "bg": "#FEECEB",
@@ -8563,7 +8563,7 @@
       },
       {
         "name": "Compass",
-        "subject": "Life Skills",
+        "subject": "Executive Function & Life Skills",
         "emoji": "🧭",
         "color": "#F97316",
         "bg": "#FEF1E7",
@@ -8571,7 +8571,7 @@
       },
       {
         "name": "Muse",
-        "subject": "Creative Arts",
+        "subject": "Art",
         "emoji": "🎨",
         "color": "#A855F7",
         "bg": "#F5ECFE",
@@ -10344,10 +10344,10 @@
       "answer": {
         "eyebrow": "In short",
         "q": "How much does AIVO cost?",
-        "a": "AIVO Free is $0 forever: 2 tutors — Sage (English Language Arts) and Nova (Math) — and 60 pooled minutes of learning per week, with no credit card ever. AIVO Pro is $39.99 per learner per month with unlimited core ELA + Math plus 2 additional subjects you choose. AIVO Premium is $59.99 per learner per month with all 16 subjects and all 14 AI tutors. Every plan is per learner: each learner has their own subscription, and you can add as many learners as you like. Pro and Premium start with a 14-day free trial with no card required; at the end of the trial you choose whether to add a payment method and continue. Schools and districts get custom Enterprise pricing.",
+        "a": "AIVO Free is $0 forever: 2 tutors — Sage (Reading & Writing) and Nova (Math) — and 60 pooled minutes of learning per week, with no credit card ever. AIVO Pro is $39.99 per learner per month with unlimited core Reading, Writing + Math plus 2 additional subjects you choose. AIVO Premium is $59.99 per learner per month with all 16 subjects and all 14 AI tutors. Every plan is per learner: each learner has their own subscription, and you can add as many learners as you like. Pro and Premium start with a 14-day free trial with no card required; at the end of the trial you choose whether to add a payment method and continue. Schools and districts get custom Enterprise pricing.",
         "facts": [
           "Free: 2 tutors (Sage & Nova), 60 min/week — no card, ever",
-          "Pro: $39.99/learner/mo — unlimited ELA + Math, plus 2 subjects you choose",
+          "Pro: $39.99/learner/mo — unlimited Reading, Writing + Math, plus 2 subjects you choose",
           "Premium: $59.99/learner/mo — all 16 subjects, all 14 AI tutors",
           "14-day free trial on paid plans — no card required",
           "Enterprise: custom pricing for schools and districts"
@@ -10363,7 +10363,7 @@
           "per": "",
           "features": [
             "1 learner profile",
-            "2 tutors: Sage (English Language Arts) and Nova (Math)",
+            "2 tutors: Sage (Reading & Writing) and Nova (Math)",
             "60 minutes of learning per week (pooled)",
             "Progress dashboard",
             "No credit card — ever"
@@ -10379,7 +10379,7 @@
           "per": "/learner/mo",
           "features": [
             "Unlimited learners — each billed per learner",
-            "Unlimited English Language Arts & Math",
+            "Unlimited Reading, Writing & Math",
             "2 additional subjects you choose",
             "14-day free trial — no card required",
             "Cancel anytime"
@@ -11026,9 +11026,9 @@
         }
       },
       "sage": {
-        "subject": "English & Reading",
+        "subject": "Reading & Writing",
         "tagline": "Comprehension that grows without the overwhelm.",
-        "summary": "Sage is AIVO's reading and language-arts tutor. It strips visual clutter, reads aloud, and grows comprehension and writing at a comfortable pace.",
+        "summary": "Sage is AIVO's reading and writing tutor. It strips visual clutter, reads aloud, and grows comprehension and writing at a comfortable pace.",
         "adapts": [
           "Reduces visual clutter and offers read-aloud support",
           "Adjusts text complexity to the learner's level",
@@ -11066,9 +11066,9 @@
         }
       },
       "chrono": {
-        "subject": "History",
+        "subject": "Social Studies",
         "tagline": "The past, brought to life through story.",
-        "summary": "Chrono is AIVO's history tutor. It brings events to life with stories, timelines, and cause-and-effect that anchor dates in meaning.",
+        "summary": "Chrono is AIVO's social studies tutor. It brings events to life with stories, timelines, and cause-and-effect that anchor dates in meaning.",
         "adapts": [
           "Frames events as stories with clear cause and effect",
           "Uses visual timelines to organize when things happened",
@@ -11186,9 +11186,9 @@
         }
       },
       "vigor": {
-        "subject": "PE & Health",
+        "subject": "Physical Education",
         "tagline": "Movement and healthy habits, gently encouraged.",
-        "summary": "Vigor is AIVO's PE and health tutor. It encourages movement and healthy routines with gentle, achievable cues.",
+        "summary": "Vigor is AIVO's physical education tutor. It encourages movement and healthy routines with gentle, achievable cues.",
         "adapts": [
           "Suggests movement breaks sized to the learner's energy",
           "Keeps activities pressure-free and inclusive",
@@ -11206,7 +11206,7 @@
         }
       },
       "lingua": {
-        "subject": "Languages",
+        "subject": "World Languages",
         "tagline": "New words, with warmth and repetition.",
         "summary": "Lingua is AIVO's world-languages tutor. It introduces new languages with warmth, repetition, and visual support.",
         "adapts": [
@@ -11226,9 +11226,9 @@
         }
       },
       "forge": {
-        "subject": "STEM",
+        "subject": "Engineering",
         "tagline": "Design, build, tinker.",
-        "summary": "Forge is AIVO's STEM and engineering tutor. It guides learners through design challenges that reward creativity and persistence.",
+        "summary": "Forge is AIVO's engineering tutor. It guides learners through design challenges that reward creativity and persistence.",
         "adapts": [
           "Frames learning as build-and-test challenges",
           "Normalizes iteration — every attempt teaches something",
@@ -11246,9 +11246,9 @@
         }
       },
       "compass": {
-        "subject": "Life Skills",
+        "subject": "Executive Function & Life Skills",
         "tagline": "Independence and everyday routines.",
-        "summary": "Compass is AIVO's life-skills tutor. It grows independence and executive-function routines that carry beyond the screen.",
+        "summary": "Compass is AIVO's executive-function and life-skills tutor. It grows independence and executive-function routines that carry beyond the screen.",
         "adapts": [
           "Breaks routines into visual, checkable steps",
           "Builds planning and time-management gradually",
@@ -11266,9 +11266,9 @@
         }
       },
       "muse": {
-        "subject": "Creative Arts",
+        "subject": "Art",
         "tagline": "Imagination, set free.",
-        "summary": "Muse is AIVO's creative-arts tutor. It sparks imagination through art and self-expression, with no wrong answers.",
+        "summary": "Muse is AIVO's art tutor. It sparks imagination through art and self-expression, with no wrong answers.",
         "adapts": [
           "Offers open-ended prompts with zero pressure to be 'good'",
           "Encourages personal style and choice",
@@ -14376,19 +14376,19 @@
         "asking": "Asking…",
         "askGrownUp": "Ask a grown-up",
         "subjectNova": "Mathematics",
-        "subjectSage": "English Language Arts",
+        "subjectSage": "Reading & Writing",
         "subjectSpark": "Science",
-        "subjectChrono": "History & Social Studies",
+        "subjectChrono": "Social Studies",
         "subjectPixel": "Coding & Computational Thinking",
-        "subjectEcho": "Speech & Language Therapy",
+        "subjectEcho": "Speech",
         "subjectHarmony": "Social-Emotional Learning",
         "subjectAtlas": "Geography & World Cultures",
         "subjectCadence": "Music & Rhythm",
-        "subjectVigor": "Physical Education & Health",
+        "subjectVigor": "Physical Education",
         "subjectLingua": "World Languages",
-        "subjectForge": "STEM & Engineering",
-        "subjectCompass": "Life Skills & Executive Function",
-        "subjectMuse": "Creative Arts & Expression",
+        "subjectForge": "Engineering",
+        "subjectCompass": "Executive Function & Life Skills",
+        "subjectMuse": "Art",
         "surfaceNova": "Number line",
         "surfaceSage": "Word match",
         "surfaceSpark": "Life cycle",
@@ -14418,7 +14418,7 @@
         "subjectMath": "Math",
         "subjectEla": "Reading & Writing",
         "subjectScience": "Science",
-        "subjectHistory": "History",
+        "subjectHistory": "Social Studies",
         "subjectCoding": "Coding",
         "subjectSpeech": "Speech",
         "levelNew": "Emerging",
