@@ -8,7 +8,7 @@
  * response is deliberately generic; the outbox report afterwards carries the
  * provider verdict.
  */
-const email = (process.argv[2] ?? "").trim();
+const email = (process.env.LIVE_SEND_EMAIL ?? process.argv[2] ?? "").trim();
 if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
   console.error("live-send: invalid or missing email argument");
   process.exit(1);

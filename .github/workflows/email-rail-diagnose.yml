@@ -85,7 +85,7 @@ jobs:
       - name: 2 — outbox state in the COMMS database
         run: |
           set -uo pipefail
-          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/comms-svc -- sh -c 'cd /app && node --input-type=module - "$1"' sh "${TEST_EMAIL}" \
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/comms-svc -- env "OUTBOX_FILTER_EMAIL=${TEST_EMAIL}" sh -c 'cd /app && node --input-type=module -' \
                  < scripts/ci/diagnose-email-rail/outbox-report.mjs 2>&1)" || true
           echo "${OUT}"
           {
@@ -98,7 +98,7 @@ jobs:
       - name: 3 — outbox state in the IDENTITY database (split-DB detection)
         run: |
           set -uo pipefail
-          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/identity-svc -- sh -c 'cd /app && node --input-type=module - "$1"' sh "${TEST_EMAIL}" \
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/identity-svc -- env "OUTBOX_FILTER_EMAIL=${TEST_EMAIL}" sh -c 'cd /app && node --input-type=module -' \
                  < scripts/ci/diagnose-email-rail/outbox-report.mjs 2>&1)" || true
           echo "${OUT}"
           {
@@ -126,29 +126,29 @@ jobs:
         if: ${{ inputs.test_email != '' }}
         run: |
           set -uo pipefail
-          echo "Triggering a real resend for the given address via identity-svc…"
-          kubectl -n "${NAMESPACE}" exec -i deploy/identity-svc -- sh -c 'node --input-type=module - "$1"' sh "${TEST_EMAIL}" \
+          echo "Triggering a real resend for the given address via identity-svc..."
+          kubectl -n "${NAMESPACE}" exec -i deploy/identity-svc -- env "LIVE_SEND_EMAIL=${TEST_EMAIL}" node --input-type=module - \
             < scripts/ci/diagnose-email-rail/live-send.mjs 2>&1 || true
-          echo "Waiting 75s for the drain worker (15s tick + provider round-trip + retry margin)…"
+          echo "Waiting 75s for the drain worker (15s tick + provider round-trip + retry margin)..."
           sleep 75
-          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/comms-svc -- sh -c 'cd /app && node --input-type=module - "$1"' sh "${TEST_EMAIL}" \
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/comms-svc -- env "OUTBOX_FILTER_EMAIL=${TEST_EMAIL}" sh -c 'cd /app && node --input-type=module -' \
                  < scripts/ci/diagnose-email-rail/outbox-report.mjs 2>&1)" || true
           echo "${OUT}"
-          {
-            echo '### 5. live test send — provider verdict (comms outbox, filtered)'
-            echo 'The newest row for the address IS the verdict: `status=sent` + `provider_message_id=YES` means Postmark accepted it (then check the inbox/junk); `dead_letter`/`failed` quotes the provider rejection in last_error; no new row means the send never reached the outbox (see probe in step 4).'
-            echo '```'
-            echo "${OUT}"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          cat >> "$GITHUB_STEP_SUMMARY" <<VERDICT
+          ### 5. live test send — provider verdict (comms outbox, filtered)
+          The newest row for the address IS the verdict: \`status=sent\` + \`provider_message_id=YES\` means Postmark accepted it (then check the inbox/junk); \`dead_letter\`/\`failed\` quotes the provider rejection in last_error; no new row means the send never reached the outbox (see probe in step 4).
+          \`\`\`
+          ${OUT}
+          \`\`\`
+          VERDICT
 
       - name: How to read this
         run: |
-          {
-            echo '### Interpretation'
-            echo '- **Step 1 unhealthy** → the failing sub-check names itself (db / emailOutbox / postmark, with the provider message inline).'
-            echo '- **Step 4 verdict not HEALTHY** → signups never reach comms: fix the internal key mismatch or COMMS_SVC_URL/NetworkPolicy it names.'
-            echo '- **Step 3 shows pending rows or a missing table while step 2 is clean** → identity and comms use different databases; identity-side durable rows are stranded (tracked as issue #43 follow-up).'
-            echo '- **Step 2/5 rows `sent` with `provider_message_id=YES`** → the platform delivered to Postmark; the remaining gap is inbox placement (junk/quarantine) or a Postmark suppression on the address.'
-            echo '- **Step 2/5 rows `dead_letter`/`failed`** → `last_error` quotes Postmark’s exact rejection (account approval, sender signature, inactive recipient, …).'
-          } >> "$GITHUB_STEP_SUMMARY"
+          cat >> "$GITHUB_STEP_SUMMARY" <<'INTERP'
+          ### Interpretation
+          - **Step 1 unhealthy** → the failing sub-check names itself (db / emailOutbox / postmark, with the provider message inline).
+          - **Step 4 verdict not HEALTHY** → signups never reach comms: fix the internal key mismatch or COMMS_SVC_URL/NetworkPolicy it names.
+          - **Step 3 shows pending rows or a missing table while step 2 is clean** → identity and comms use different databases; identity-side durable rows are stranded (tracked as issue #43 follow-up).
+          - **Step 2/5 rows `sent` with `provider_message_id=YES`** → the platform delivered to Postmark; the remaining gap is inbox placement (junk/quarantine) or a Postmark suppression on the address.
+          - **Step 2/5 rows `dead_letter`/`failed`** → `last_error` quotes Postmark's exact rejection (account approval, sender signature, inactive recipient, ...).
+          INTERP
