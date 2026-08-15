@@ -11,8 +11,19 @@
  */
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 
+/**
+ * INTERNAL_SERVICE_TOKEN is the canonical fleet-wide name. Keep KEY as a
+ * compatibility alias because older deployments and a few services still use
+ * it. Never inject the public development key in production-like environments:
+ * that turns a configuration error into a misleading upstream 401.
+ */
 function internalKey(): string {
-  return process.env.INTERNAL_SERVICE_KEY ?? "aivo-internal-dev-key";
+  const configured =
+    process.env.INTERNAL_SERVICE_TOKEN?.trim() || process.env.INTERNAL_SERVICE_KEY?.trim();
+  if (configured) return configured;
+  return process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging"
+    ? ""
+    : "aivo-internal-dev-key";
 }
 
 export type RemoteVerifyResult =
@@ -34,12 +45,14 @@ export async function verifyLearnerPinRemote(
 ): Promise<RemoteVerifyResult> {
   const base = serviceBaseUrl("identity");
   if (!base) return { status: "unconfigured" };
+  const key = internalKey();
+  if (!key) return { status: "unreachable" };
   const url = buildUpstreamUrl(base, ["api", "auth", "internal", "learner-pin-login"], "");
   let res: Response;
   try {
     res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-internal-key": internalKey() },
+      headers: { "content-type": "application/json", "x-internal-key": key },
       body: JSON.stringify({ learnerId, pin }),
     });
   } catch {
@@ -64,8 +77,11 @@ export async function verifyLearnerPinRemote(
     const body = (await res.json().catch(() => null)) as { retryAfterSeconds?: number } | null;
     return { status: "locked", retryAfterSeconds: body?.retryAfterSeconds };
   }
-  if (res.status === 503) return { status: "unconfigured" }; // identity has no internal key → fall back
-  return { status: "invalid" }; // 401 etc.
+  // Once the URL is configured, any 5xx/auth/misconfiguration response is an
+  // unavailable authoritative service — never reinterpret it as permission to
+  // consult the local store.
+  if (res.status >= 500) return { status: "unreachable" };
+  return { status: "invalid" }; // 401/403 etc. fail closed as invalid
 }
 
 /** Outcome of importing one legacy PIN hash into identity-svc (WS2 migration). */
@@ -94,12 +110,14 @@ export async function importLearnerPinRemote(
 ): Promise<PinImportResult> {
   const base = serviceBaseUrl("identity");
   if (!base) return { status: "unconfigured" };
+  const key = internalKey();
+  if (!key) return { status: "unreachable" };
   const url = buildUpstreamUrl(base, ["api", "auth", "internal", "learner-pin-import"], "");
   let res: Response;
   try {
     res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-internal-key": internalKey() },
+      headers: { "content-type": "application/json", "x-internal-key": key },
       body: JSON.stringify({ learnerId, pinHash }),
     });
   } catch {
@@ -111,7 +129,6 @@ export async function importLearnerPinRemote(
   }
   if (res.status === 404) return { status: "learner_not_found" };
   if (res.status === 400) return { status: "invalid_hash" };
-  if (res.status === 503) return { status: "unconfigured" };
   return { status: "unreachable" };
 }
 
@@ -127,7 +144,7 @@ export async function setLearnerPinRemote(
   actor: { id: string; role: string },
 ): Promise<{ ok: boolean; status: number }> {
   const base = serviceBaseUrl("identity");
-  if (!base) return { ok: false, status: 0 }; // unconfigured → caller falls back to local
+  if (!base) return { ok: false, status: 0 }; // unconfigured → caller may use local dev store
   const url = buildUpstreamUrl(base, ["api", "users", "learners", learnerId], "");
   try {
     const res = await fetch(url, {
