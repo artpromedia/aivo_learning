@@ -21,9 +21,8 @@ function internalKey(): string {
   const configured =
     process.env.INTERNAL_SERVICE_TOKEN?.trim() || process.env.INTERNAL_SERVICE_KEY?.trim();
   if (configured) return configured;
-  return process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging"
-    ? ""
-    : "aivo-internal-dev-key";
+  const runtimeEnv = String(process.env.NODE_ENV ?? "");
+  return runtimeEnv === "production" || runtimeEnv === "staging" ? "" : "aivo-internal-dev-key";
 }
 
 export type RemoteVerifyResult =
