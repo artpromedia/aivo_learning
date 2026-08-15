@@ -65,6 +65,31 @@ export function productionEnvSpecs(env: NodeJS.ProcessEnv = process.env): EnvVar
   return specs;
 }
 
+/**
+ * Production must never boot in a mode that accepts mail into an outbox but
+ * cannot drain it, or bypasses the durable outbox entirely. Both switches are
+ * useful for local migrations/debugging only; in production-like environments
+ * they turn successful API responses into silent transactional-email loss.
+ */
+export function assertEmailOutboxEnabledInProduction(
+  env: NodeJS.ProcessEnv = process.env,
+): void {
+  const productionLike = env.NODE_ENV === "production" || env.NODE_ENV === "staging";
+  if (!productionLike) return;
+  if (env.EMAIL_OUTBOX_WORKER_DISABLED === "1") {
+    throw new Error(
+      "comms-svc: EMAIL_OUTBOX_WORKER_DISABLED=1 is forbidden in production/staging; " +
+        "queued transactional mail would never drain.",
+    );
+  }
+  if (env.EMAIL_OUTBOX_DISABLED === "1") {
+    throw new Error(
+      "comms-svc: EMAIL_OUTBOX_DISABLED=1 is forbidden in production/staging; " +
+        "transactional delivery must remain durable.",
+    );
+  }
+}
+
 export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   const app = Fastify({ logger: false });
 
@@ -97,7 +122,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   // against the caller's token. No-op when the header is absent.
   registerActiveRoleHook(app);
 
-  registerHealthRoutes(app);
+  registerHealthRoutes(app, db);
   registerNotificationRoutes(app, db);
   registerNotificationTaskRoutes(app, db);
   registerBillingNotificationRoutes(app, db);
@@ -132,6 +157,7 @@ async function start() {
   }
   // Typed env contract — throws BootEnvError (fatal) in production/staging.
   assertBootEnv(bootEnvContract);
+  assertEmailOutboxEnabledInProduction();
 
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);
@@ -203,9 +229,10 @@ async function start() {
     run: () => runBrainChangeReminderForScheduler(db),
   });
 
-  // Durable email outbox drainer. One replica wins the advisory lock and
-  // drains a batch each tick; the rest no-op. EMAIL_OUTBOX_DISABLED=1 keeps
-  // the queue but skips the worker (useful while running ad-hoc migrations).
+  // Durable email outbox drainer. Every replica may drain concurrently: row
+  // reservation uses SELECT ... FOR UPDATE SKIP LOCKED, so no two workers can
+  // claim the same email. EMAIL_OUTBOX_WORKER_DISABLED=1 is local-only and the
+  // production boot guard above refuses it.
   let emailWorker: EmailWorkerHandle | null = null;
   if (process.env.EMAIL_OUTBOX_WORKER_DISABLED !== "1") {
     emailWorker = startEmailOutboxWorker(db, {
