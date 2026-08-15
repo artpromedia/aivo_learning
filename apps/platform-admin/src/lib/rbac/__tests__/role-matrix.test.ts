@@ -23,6 +23,11 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   // holds.
   notifications: { super: "R", devops: "R", finance: "R", sales: "R", marketing: "R", security: "R", support: "R", engineering: "R", care: "R" },
   "system-health": { super: "M", devops: "M", engineering: "R" },
+  // Public status page ops (WS5): manage is super-only because
+  // status-page-svc itself only accepts PLATFORM_ADMIN writes; the families
+  // that run (devops), audit (security), communicate (support) and debug
+  // (engineering) incidents read it.
+  "status-page": { super: "M", devops: "R", security: "R", support: "R", engineering: "R" },
   jobs: { super: "M", devops: "M", engineering: "R" },
   tenants: { super: "M", finance: "R", sales: "M", marketing: "R", support: "R", care: "R" },
   provision: { super: "M", sales: "M" },

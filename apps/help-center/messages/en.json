@@ -230,15 +230,38 @@
     "status": {
       "title": "System Status",
       "description": "Current status of AIVO services. For incident history and subscriptions, see the full status page.",
-      "allOperational": "All systems operational",
-      "operational": "Operational",
       "viewFull": "View the full status page",
-      "components": {
-        "app": "Learning app & tutors",
-        "tutors": "AI tutor responses",
-        "billing": "Billing & checkout",
-        "auth": "Sign-in & accounts",
-        "comms": "Email & notifications"
+      "lastUpdated": "Last updated",
+      "unavailableTitle": "Live status is temporarily unavailable",
+      "unavailableBody": "We can't reach the status service right now, so current system health can't be shown here.",
+      "componentsHeading": "Components",
+      "incidentsHeading": "Active incidents",
+      "maintenanceHeading": "Scheduled maintenance",
+      "overall": {
+        "operational": "All systems operational",
+        "degraded_performance": "Degraded performance",
+        "partial_outage": "Partial outage",
+        "major_outage": "Major outage",
+        "under_maintenance": "Maintenance in progress"
+      },
+      "componentStatus": {
+        "operational": "Operational",
+        "degraded_performance": "Degraded performance",
+        "partial_outage": "Partial outage",
+        "major_outage": "Major outage",
+        "under_maintenance": "Under maintenance"
+      },
+      "lifecycle": {
+        "investigating": "Investigating",
+        "identified": "Identified",
+        "monitoring": "Monitoring",
+        "resolved": "Resolved"
+      },
+      "impact": {
+        "none": "No impact",
+        "minor": "Minor impact",
+        "major": "Major impact",
+        "critical": "Critical impact"
       }
     },
     "notFound": {

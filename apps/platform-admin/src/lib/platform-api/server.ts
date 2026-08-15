@@ -74,7 +74,7 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   };
 }
 
-export type SvcName = "admin" | "audit" | "billing" | "identity" | "model-serving" | "tutor";
+export type SvcName = "admin" | "audit" | "billing" | "identity" | "model-serving" | "tutor" | "status";
 
 /**
  * Outcome-preserving fetch: the overview needs to tell a refused read (403),
@@ -1426,4 +1426,47 @@ export const readModelReadinessSource = (): Promise<OverviewSourceResult<ModelRe
     source: "model-serving-svc \u00b7 readiness",
     adapt: adaptModelReadiness,
     sourceAsOf: (w) => (w as { observedAt?: string } | null)?.observedAt,
+  });
+
+// --- Public status page operations (WS5) -----------------------------------
+
+import {
+  adaptStatusComponents,
+  adaptStatusIncidents,
+  adaptStatusMaintenances,
+  type StatusComponentRow,
+  type StatusIncidentRow,
+  type StatusMaintenanceRow,
+} from "./status-page";
+
+export type { StatusComponentRow, StatusIncidentRow, StatusMaintenanceRow } from "./status-page";
+
+/**
+ * status-page-svc's component/incident/maintenance store \u2014 the SAME rows the
+ * public status page renders. Deliberately NO fixtures: an invented incident
+ * list is a lie about production, so an unreachable service renders as
+ * unavailable, never as demo rows.
+ */
+export const readStatusComponentsSource = (): Promise<OverviewSourceResult<StatusComponentRow[]>> =>
+  readSource({
+    svc: "status",
+    path: "/api/statuspage/components",
+    source: "status-page-svc \u00b7 components",
+    adapt: adaptStatusComponents,
+  });
+
+export const readStatusIncidentsSource = (): Promise<OverviewSourceResult<StatusIncidentRow[]>> =>
+  readSource({
+    svc: "status",
+    path: "/api/statuspage/incidents",
+    source: "status-page-svc \u00b7 incidents",
+    adapt: adaptStatusIncidents,
+  });
+
+export const readStatusMaintenancesSource = (): Promise<OverviewSourceResult<StatusMaintenanceRow[]>> =>
+  readSource({
+    svc: "status",
+    path: "/api/statuspage/maintenances",
+    source: "status-page-svc \u00b7 maintenances",
+    adapt: adaptStatusMaintenances,
   });

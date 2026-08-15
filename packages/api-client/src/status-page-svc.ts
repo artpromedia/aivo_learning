@@ -79,7 +79,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List active and recent incidents */
+        /** List active and recent incidents (public read of the status-page store) */
         get: operations["listIncidents"];
         put?: never;
         /** Open a new incident (admin only) */
@@ -97,7 +97,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Aggregate uptime over a fixed period */
+        /** Uptime over a fixed period (null until measurements are collected) */
         get: operations["getUptime"];
         put?: never;
         post?: never;
@@ -801,7 +801,18 @@ export interface operations {
                 content: {
                     "application/json": {
                         incidents: {
-                            [key: string]: unknown;
+                            id: string;
+                            title: string;
+                            lifecycle: string;
+                            impact: string;
+                            affectedComponentIds?: string[];
+                            postmortemUrl?: null | string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                            /** Format: date-time */
+                            resolvedAt?: null | string;
                         }[];
                         total: number;
                     } & {
@@ -896,11 +907,14 @@ export interface operations {
                 content: {
                     "application/json": {
                         period: string;
+                        collected: boolean;
+                        reason: string;
                         uptime: {
-                            overall?: number;
+                            overall?: null | number;
                             byService?: ({
                                 name?: string;
-                                uptime?: number;
+                                uptime?: null | number;
+                                reason?: string;
                             } & {
                                 [key: string]: unknown;
                             })[];

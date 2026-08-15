@@ -102,7 +102,9 @@ export default async function MarketingLayout({ children }: { children: React.Re
           ))}
         </div>
         <div className="border-t border-[#ECE7F6]">
-          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-6 py-5 text-[12px] text-[#8A82A0]">
+          {/* #6B6383 (not the lighter #8A82A0): 12px text needs WCAG AA 4.5:1 on
+              this near-white footer — asserted by the marketing axe scan. */}
+          <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-6 py-5 text-[12px] text-[#6B6383]">
             {/* Bare compliance acronyms read as certifications, so the footer routes to the
                 page that says exactly what is verified, contractual, and still underway. */}
             <span>

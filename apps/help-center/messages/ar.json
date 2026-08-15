@@ -230,15 +230,38 @@
     "status": {
       "title": "حالة النظام",
       "description": "الحالة الحالية لخدمات AIVO. للاطّلاع على سجلّ الأعطال والاشتراكات، راجع صفحة الحالة الكاملة.",
-      "allOperational": "جميع الأنظمة تعمل بشكل طبيعي",
-      "operational": "يعمل",
       "viewFull": "عرض صفحة الحالة الكاملة",
-      "components": {
-        "app": "تطبيق التعلّم والمعلّمون",
-        "tutors": "ردود معلّمي الذكاء الاصطناعي",
-        "billing": "الفوترة والدفع",
-        "auth": "تسجيل الدخول والحسابات",
-        "comms": "البريد الإلكتروني والإشعارات"
+      "lastUpdated": "آخر تحديث",
+      "unavailableTitle": "الحالة المباشرة غير متاحة مؤقتًا",
+      "unavailableBody": "يتعذر الوصول إلى خدمة الحالة حاليًا، لذا لا يمكن عرض حالة الأنظمة الحالية هنا.",
+      "componentsHeading": "المكوّنات",
+      "incidentsHeading": "الحوادث النشطة",
+      "maintenanceHeading": "الصيانة المجدولة",
+      "overall": {
+        "operational": "جميع الأنظمة تعمل بشكل طبيعي",
+        "degraded_performance": "أداء منخفض",
+        "partial_outage": "انقطاع جزئي",
+        "major_outage": "انقطاع كبير",
+        "under_maintenance": "الصيانة جارية"
+      },
+      "componentStatus": {
+        "operational": "يعمل",
+        "degraded_performance": "أداء منخفض",
+        "partial_outage": "انقطاع جزئي",
+        "major_outage": "انقطاع كبير",
+        "under_maintenance": "قيد الصيانة"
+      },
+      "lifecycle": {
+        "investigating": "قيد التحقيق",
+        "identified": "تم تحديد السبب",
+        "monitoring": "قيد المراقبة",
+        "resolved": "تم الحل"
+      },
+      "impact": {
+        "none": "لا تأثير",
+        "minor": "تأثير طفيف",
+        "major": "تأثير كبير",
+        "critical": "تأثير حرج"
       }
     },
     "notFound": {

@@ -14,6 +14,9 @@ export const bootEnvContract: BootEnvContract = {
   vars: [
     // Best-effort audit emission for status-page mutations — validated when set.
     { name: "AUDIT_SVC_URL", kind: "url", required: false },
+    // Public status page URL used in the RSS <link> and subscriber emails.
+    // Defaults to https://help.aivolearning.com/status when unset.
+    { name: "STATUS_PUBLIC_URL", kind: "url", required: false },
     { name: "PORT", kind: "integer", required: false },
     { name: "STATUS_PAGE_SVC_PORT", kind: "integer", required: false },
   ],

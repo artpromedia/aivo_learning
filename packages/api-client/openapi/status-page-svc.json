@@ -293,8 +293,8 @@
                           },
                           "postmortemUrl": {
                             "type": [
-                              "string",
-                              "null"
+                              "null",
+                              "string"
                             ]
                           },
                           "createdAt": {
@@ -307,8 +307,8 @@
                           },
                           "resolvedAt": {
                             "type": [
-                              "string",
-                              "null"
+                              "null",
+                              "string"
                             ],
                             "format": "date-time"
                           }
@@ -485,8 +485,8 @@
                       "properties": {
                         "overall": {
                           "type": [
-                            "number",
-                            "null"
+                            "null",
+                            "number"
                           ]
                         },
                         "byService": {
@@ -500,8 +500,8 @@
                               },
                               "uptime": {
                                 "type": [
-                                  "number",
-                                  "null"
+                                  "null",
+                                  "number"
                                 ]
                               },
                               "reason": {

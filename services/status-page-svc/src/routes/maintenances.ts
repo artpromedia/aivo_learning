@@ -12,6 +12,7 @@ import { getStatusRepo, OptimisticLockError, spId } from "../statuspage/reposito
 import type { Maintenance, MaintenanceState } from "../statuspage/types.js";
 import { requirePlatformAdmin } from "../statuspage/rbac.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
+import { notifyMaintenanceScheduled } from "../statuspage/notifier.js";
 
 const STATES: MaintenanceState[] = ["scheduled", "in_progress", "completed", "cancelled"];
 
@@ -50,6 +51,9 @@ export function registerMaintenanceRoutes(app: FastifyInstance): void {
       await emitStatusAudit(request, "STATUS_MAINTENANCE_SCHEDULED", maintenance.id, {
         start: maintenance.scheduledStart,
       });
+      // Fire-and-forget subscriber emails via comms-svc (skipped when
+      // COMMS_SVC_URL is unset; the notifier logs every failure).
+      void notifyMaintenanceScheduled(maintenance);
       return reply.code(201).send({ maintenance });
     },
   );

@@ -78,7 +78,7 @@ export function NewsletterForm({ source = "footer" }: { source?: string } = {}) 
       </div>
       {error && <FieldError>{t("invalid")}</FieldError>}
       {submitError && <FieldError>{submitError}</FieldError>}
-      <p className="mt-2 text-[12px] text-[#8A82A0]">{t("privacy")}</p>
+      <p className="mt-2 text-[12px] text-[#6B6383]">{t("privacy")}</p>
     </form>
   );
 }

@@ -80,7 +80,9 @@ export default async function MarketingLandingPage() {
     about: { "@id": `${SITE_URL}/#organization` },
     primaryImageOfPage: abs("/assets/aivo-logo-purple.png"),
   }];
-  const ECO_TINT = ["text-pink-500", "text-sky-500", "text-teal-600"];
+  // 600/700-weight accents: the 500s fail WCAG AA 4.5:1 for link text on white
+  // (asserted by the marketing axe scan in e2e/tests/ui/a11y-marketing.ui.spec.ts).
+  const ECO_TINT = ["text-pink-600", "text-sky-700", "text-teal-700"];
   const TILE_META = [
     { Icon: BookOpen, tint: "bg-[#F3EEFE]", fg: "text-primary" },
     { Icon: PenLine, tint: "bg-[#E6F7F4]", fg: "text-teal-600" },
@@ -110,7 +112,7 @@ export default async function MarketingLandingPage() {
               <WatchDemoButton />
             </div>
             <p className="mt-6 text-[12.5px] font-semibold text-[#6B6383]">{t("landing.heroSocial")}</p>
-            <p className="mt-5 flex items-start gap-2 text-[13px] text-[#8A82A0]"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("hero.trust")}</p>
+            <p className="mt-5 flex items-start gap-2 text-[13px] text-[#6B6383]"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("hero.trust")}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {compliance.map((c) => <span key={c} className="rounded-pill bg-[#F4F1FB] px-2.5 py-1 text-[10.5px] font-extrabold tracking-wide text-[#6B5E9E]">{c}</span>)}
             </div>
@@ -168,7 +170,7 @@ export default async function MarketingLandingPage() {
             </div>
           </div>
         </div>
-        <p className="relative mx-auto max-w-[1200px] px-6 pb-10 text-center text-[12.5px] text-[#8A82A0]">{t("hero.complianceNote")}</p>
+        <p className="relative mx-auto max-w-[1200px] px-6 pb-10 text-center text-[12.5px] text-[#6B6383]">{t("hero.complianceNote")}</p>
       </section>
 
       {/* STAT BAND */}
@@ -177,12 +179,16 @@ export default async function MarketingLandingPage() {
           {stats.map((s, i) => {
             const Icon = STAT_ICONS[i] ?? STAT_ICONS[0];
             return (
-              <div key={s.label} className="flex flex-col items-center gap-2 px-4 py-7 text-center">
-                <span className="grid size-9 place-items-center rounded-xl bg-white text-primary shadow-card"><Icon className="size-[18px]" aria-hidden /></span>
+              // A <dl> group wrapper may contain ONLY dt/dd (axe definition-list),
+              // so the decorative icon lives inside the <dd>, not beside it.
+              <div key={s.label} className="px-4 py-7 text-center">
                 <dt className="sr-only">{s.label}</dt>
-                <dd>
-                  <div className="font-heading text-[26px] font-bold leading-none text-primary">{s.value}</div>
-                  <div className="mt-1.5 text-[12.5px] leading-snug text-[#5B5470]">{s.label}</div>
+                <dd className="flex flex-col items-center gap-2">
+                  <span className="grid size-9 place-items-center rounded-xl bg-white text-primary shadow-card"><Icon className="size-[18px]" aria-hidden /></span>
+                  <div>
+                    <div className="font-heading text-[26px] font-bold leading-none text-primary">{s.value}</div>
+                    <div className="mt-1.5 text-[12.5px] leading-snug text-[#5B5470]">{s.label}</div>
+                  </div>
                 </dd>
               </div>
             );
@@ -205,7 +211,7 @@ export default async function MarketingLandingPage() {
               <div className="mt-5 space-y-2.5">
                 {([["Pace", "78%", "bg-primary"], ["Modality", "90%", "bg-teal-500"], ["Sensory", "64%", "bg-pink-500"]] as const).map(([label, w, c]) => (
                   <div key={label} className="flex items-center gap-3">
-                    <span className="w-16 shrink-0 text-[11.5px] font-bold text-[#8A82A0]">{label}</span>
+                    <span className="w-16 shrink-0 text-[11.5px] font-bold text-[#6B6383]">{label}</span>
                     <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#EFEAF8]"><span className={`block h-full rounded-full ${c}`} style={{ width: w }} /></span>
                   </div>
                 ))}
@@ -260,7 +266,7 @@ export default async function MarketingLandingPage() {
                 <li key={s.title} className="rounded-[20px] border border-subtle bg-white p-6 shadow-card">
                   <div className="flex items-center gap-3">
                     <span className="grid size-10 place-items-center rounded-xl bg-[#F3EEFE] text-primary"><Icon className="size-5" aria-hidden /></span>
-                    <span className="font-heading text-sm font-extrabold text-[#A8A2BC]">0{i + 1}</span>
+                    <span className="font-heading text-sm font-extrabold text-[#6B6383]">0{i + 1}</span>
                   </div>
                   <h3 className="mt-3 font-heading text-[16px] font-bold text-ink">{s.title}</h3>
                   <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{s.body}</p>
@@ -403,7 +409,7 @@ export default async function MarketingLandingPage() {
             <div className="rounded-[26px] border-8 border-black/60 bg-black/60">
               <div className="rounded-[18px] bg-white p-5 text-[#1C1733]">
                 <div className="font-heading text-[15px] font-bold">{t("aivoPad.hero.mock.greeting")}</div>
-                <div className="mt-1 text-[12px] text-[#8A82A0]">{t("aivoPad.hero.mock.step")}</div>
+                <div className="mt-1 text-[12px] text-[#6B6383]">{t("aivoPad.hero.mock.step")}</div>
                 <div className="mt-4 space-y-2">
                   {(["80%", "55%"] as const).map((w, i) => (
                     <div key={w} className="h-2 overflow-hidden rounded-full bg-[#EFEAF8]">
@@ -438,7 +444,8 @@ export default async function MarketingLandingPage() {
           <div className="rounded-[24px] bg-[#F4F1FB] p-8 text-center sm:p-10">
             <span className="inline-flex rounded-pill bg-teal-50 px-3 py-1.5 text-[12px] font-extrabold text-teal-700">✉️ {t("newsletter.badge")}</span>
             <h2 className="mt-3 font-heading text-[28px] font-bold text-ink">{t("newsletter.title")}</h2>
-            <p className="mx-auto mb-5 mt-2 max-w-md text-[15px] leading-relaxed text-muted">{t("newsletter.body")}</p>
+            {/* muted-strong: plain muted misses WCAG AA 4.5:1 on this tinted card. */}
+            <p className="mx-auto mb-5 mt-2 max-w-md text-[15px] leading-relaxed text-muted-strong">{t("newsletter.body")}</p>
             <div className="mx-auto max-w-md text-left"><NewsletterForm /></div>
           </div>
         </div>

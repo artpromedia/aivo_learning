@@ -230,15 +230,38 @@
     "status": {
       "title": "系统状态",
       "description": "AIVO 各项服务的当前状态。如需查看事件历史和订阅，请前往完整状态页面。",
-      "allOperational": "所有系统运行正常",
-      "operational": "运行正常",
       "viewFull": "查看完整状态页面",
-      "components": {
-        "app": "学习应用与导师",
-        "tutors": "AI 导师响应",
-        "billing": "账单与结账",
-        "auth": "登录与账户",
-        "comms": "邮件与通知"
+      "lastUpdated": "最后更新",
+      "unavailableTitle": "实时状态暂时不可用",
+      "unavailableBody": "当前无法连接状态服务，因此无法在此显示系统实时状态。",
+      "componentsHeading": "组件",
+      "incidentsHeading": "进行中的事件",
+      "maintenanceHeading": "计划维护",
+      "overall": {
+        "operational": "所有系统运行正常",
+        "degraded_performance": "性能下降",
+        "partial_outage": "部分中断",
+        "major_outage": "重大中断",
+        "under_maintenance": "维护进行中"
+      },
+      "componentStatus": {
+        "operational": "运行正常",
+        "degraded_performance": "性能下降",
+        "partial_outage": "部分中断",
+        "major_outage": "重大中断",
+        "under_maintenance": "维护中"
+      },
+      "lifecycle": {
+        "investigating": "调查中",
+        "identified": "已定位原因",
+        "monitoring": "监控中",
+        "resolved": "已解决"
+      },
+      "impact": {
+        "none": "无影响",
+        "minor": "轻微影响",
+        "major": "较大影响",
+        "critical": "严重影响"
       }
     },
     "notFound": {

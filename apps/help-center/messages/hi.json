@@ -230,15 +230,38 @@
     "status": {
       "title": "सिस्टम स्थिति",
       "description": "AIVO सेवाओं की वर्तमान स्थिति। घटना इतिहास और सदस्यताओं के लिए, पूरा स्थिति पृष्ठ देखें।",
-      "allOperational": "सभी सिस्टम चालू हैं",
-      "operational": "चालू",
       "viewFull": "पूरा स्थिति पृष्ठ देखें",
-      "components": {
-        "app": "लर्निंग ऐप और ट्यूटर",
-        "tutors": "AI ट्यूटर प्रतिक्रियाएँ",
-        "billing": "बिलिंग और चेकआउट",
-        "auth": "साइन-इन और खाते",
-        "comms": "ईमेल और सूचनाएँ"
+      "lastUpdated": "अंतिम अपडेट",
+      "unavailableTitle": "लाइव स्थिति अस्थायी रूप से अनुपलब्ध है",
+      "unavailableBody": "हम अभी स्थिति सेवा से संपर्क नहीं कर पा रहे हैं, इसलिए वर्तमान सिस्टम स्थिति यहाँ नहीं दिखाई जा सकती।",
+      "componentsHeading": "घटक",
+      "incidentsHeading": "सक्रिय घटनाएँ",
+      "maintenanceHeading": "नियोजित रखरखाव",
+      "overall": {
+        "operational": "सभी सिस्टम चालू हैं",
+        "degraded_performance": "प्रदर्शन में गिरावट",
+        "partial_outage": "आंशिक व्यवधान",
+        "major_outage": "बड़ा व्यवधान",
+        "under_maintenance": "रखरखाव जारी है"
+      },
+      "componentStatus": {
+        "operational": "चालू",
+        "degraded_performance": "प्रदर्शन में गिरावट",
+        "partial_outage": "आंशिक व्यवधान",
+        "major_outage": "बड़ा व्यवधान",
+        "under_maintenance": "रखरखाव में"
+      },
+      "lifecycle": {
+        "investigating": "जाँच जारी",
+        "identified": "कारण पहचाना गया",
+        "monitoring": "निगरानी",
+        "resolved": "समाधान हो गया"
+      },
+      "impact": {
+        "none": "कोई प्रभाव नहीं",
+        "minor": "मामूली प्रभाव",
+        "major": "बड़ा प्रभाव",
+        "critical": "गंभीर प्रभाव"
       }
     },
     "notFound": {

@@ -64,10 +64,30 @@ export const serviceStatusSchema = {
   },
 } as const;
 
+// Public incident row — the repository's StatusIncident minus internal-only
+// fields (createdBy, autoCreated, affectedTenants). additionalProperties:false
+// makes the serializer strip anything internal that leaks into the handler.
+const publicIncident = {
+  type: "object",
+  required: ["id", "title", "lifecycle", "impact", "createdAt", "updatedAt"],
+  additionalProperties: false,
+  properties: {
+    id: { type: "string" },
+    title: { type: "string" },
+    lifecycle: { type: "string" },
+    impact: { type: "string" },
+    affectedComponentIds: { type: "array", items: { type: "string" } },
+    postmortemUrl: { type: ["string", "null"] },
+    createdAt: { type: "string", format: "date-time" },
+    updatedAt: { type: "string", format: "date-time" },
+    resolvedAt: { type: ["string", "null"], format: "date-time" },
+  },
+} as const;
+
 export const listIncidentsSchema = {
   tags: ["Status"],
   operationId: "listIncidents",
-  summary: "List active and recent incidents",
+  summary: "List active and recent incidents (public read of the status-page store)",
   response: {
     200: {
       type: "object",
@@ -76,7 +96,7 @@ export const listIncidentsSchema = {
       properties: {
         incidents: {
           type: "array",
-          items: { type: "object", additionalProperties: true },
+          items: publicIncident,
         },
         total: { type: "integer" },
       },
@@ -119,22 +139,27 @@ export const createIncidentSchema = {
   },
 } as const;
 
+// Uptime honesty: no uptime history is persisted yet, so every value is null
+// with reason "not-collected". `type: ["number","null"]` matters — a plain
+// "number" schema would let the serializer coerce null into a fake 0.
 export const uptimeSchema = {
   tags: ["Status"],
   operationId: "getUptime",
-  summary: "Aggregate uptime over a fixed period",
+  summary: "Uptime over a fixed period (null until measurements are collected)",
   response: {
     200: {
       type: "object",
-      required: ["period", "uptime"],
+      required: ["period", "collected", "reason", "uptime"],
       additionalProperties: true,
       properties: {
         period: { type: "string" },
+        collected: { type: "boolean" },
+        reason: { type: "string" },
         uptime: {
           type: "object",
           additionalProperties: true,
           properties: {
-            overall: { type: "number" },
+            overall: { type: ["number", "null"] },
             byService: {
               type: "array",
               items: {
@@ -142,7 +167,8 @@ export const uptimeSchema = {
                 additionalProperties: true,
                 properties: {
                   name: { type: "string" },
-                  uptime: { type: "number" },
+                  uptime: { type: ["number", "null"] },
+                  reason: { type: "string" },
                 },
               },
             },

@@ -230,15 +230,38 @@
     "status": {
       "title": "시스템 상태",
       "description": "AIVO 서비스의 현재 상태입니다. 장애 이력과 구독은 전체 상태 페이지를 참고하세요.",
-      "allOperational": "모든 시스템 정상 작동 중",
-      "operational": "정상 작동",
       "viewFull": "전체 상태 페이지 보기",
-      "components": {
-        "app": "학습 앱 및 튜터",
-        "tutors": "AI 튜터 응답",
-        "billing": "결제 및 결제 처리",
-        "auth": "로그인 및 계정",
-        "comms": "이메일 및 알림"
+      "lastUpdated": "마지막 업데이트",
+      "unavailableTitle": "실시간 상태를 일시적으로 사용할 수 없습니다",
+      "unavailableBody": "현재 상태 서비스에 연결할 수 없어 시스템의 현재 상태를 표시할 수 없습니다.",
+      "componentsHeading": "구성 요소",
+      "incidentsHeading": "진행 중인 인시던트",
+      "maintenanceHeading": "예정된 유지 보수",
+      "overall": {
+        "operational": "모든 시스템 정상 작동 중",
+        "degraded_performance": "성능 저하",
+        "partial_outage": "부분 장애",
+        "major_outage": "주요 장애",
+        "under_maintenance": "유지 보수 진행 중"
+      },
+      "componentStatus": {
+        "operational": "정상 작동",
+        "degraded_performance": "성능 저하",
+        "partial_outage": "부분 장애",
+        "major_outage": "주요 장애",
+        "under_maintenance": "유지 보수 중"
+      },
+      "lifecycle": {
+        "investigating": "조사 중",
+        "identified": "원인 확인됨",
+        "monitoring": "모니터링 중",
+        "resolved": "해결됨"
+      },
+      "impact": {
+        "none": "영향 없음",
+        "minor": "경미한 영향",
+        "major": "큰 영향",
+        "critical": "심각한 영향"
       }
     },
     "notFound": {

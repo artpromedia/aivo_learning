@@ -32,12 +32,15 @@ describe("status-page-svc routes", () => {
     expect(typeof body.total).toBe("number");
   });
 
-  it("uptime reports an overall figure and per-service breakdown", async () => {
+  it("uptime is honest: null values with reason until measurements exist", async () => {
     const res = await app.inject({ method: "GET", url: "/api/status/uptime" });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(typeof body.uptime.overall).toBe("number");
+    expect(body.collected).toBe(false);
+    expect(body.reason).toBe("not-collected");
+    expect(body.uptime.overall).toBeNull();
     expect(Array.isArray(body.uptime.byService)).toBe(true);
+    expect(body.uptime.byService.every((s: any) => s.uptime === null)).toBe(true);
   });
 
   it("creating an incident requires admin (rejects anonymous)", async () => {

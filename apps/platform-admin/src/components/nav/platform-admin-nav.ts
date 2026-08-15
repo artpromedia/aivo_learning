@@ -4,7 +4,7 @@ import {
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
   TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, Layers,
   Radar, Library, RefreshCcw, GitCompare, Globe2, Scale, Database, FlaskConical,
-  ShieldCheck, Ship, Route, BellRing, Bot, type LucideIcon,
+  ShieldCheck, Ship, Route, BellRing, Bot, Megaphone, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -34,6 +34,9 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     items: [
       { navKey: "overview", label: "Overview", href: "/platform", icon: LayoutDashboard },
       { navKey: "system-health", label: "System health", href: "/platform/system-health", icon: Activity },
+      // Public status page operations (WS5): status-page-svc's component /
+      // incident / maintenance store — what families see on the status page.
+      { navKey: "status-page", label: "Status page", href: "/platform/status", icon: Megaphone },
       { navKey: "jobs", label: "Background jobs", href: "/platform/jobs", icon: ListChecks },
     ],
   },

@@ -25,6 +25,7 @@ import type {
 } from "../statuspage/types.js";
 import { requirePlatformAdmin } from "../statuspage/rbac.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
+import { notifyIncidentCreated, notifyIncidentResolved } from "../statuspage/notifier.js";
 
 const LIFECYCLE: IncidentLifecycle[] = ["investigating", "identified", "monitoring", "resolved"];
 const IMPACT_LADDER: IncidentImpact[] = ["none", "minor", "major", "critical"];
@@ -108,6 +109,9 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
         impact: incident.impact,
         components: incident.affectedComponentIds,
       });
+      // Fire-and-forget subscriber emails via comms-svc (skipped when
+      // COMMS_SVC_URL is unset; the notifier logs every failure).
+      void notifyIncidentCreated(incident);
       return reply.code(201).send({ incident });
     },
   );
@@ -159,6 +163,8 @@ export function registerStatusIncidentRoutes(app: FastifyInstance): void {
     await emitStatusAudit(request, "STATUS_INCIDENT_UPDATED", incident.id, {
       lifecycle: incident.lifecycle,
     });
+    // Subscribers hear about resolution (fire-and-forget, logged on failure).
+    if (restoreComponents) void notifyIncidentResolved(incident);
     return { incident, update };
   });
 

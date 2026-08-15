@@ -14,6 +14,7 @@ import { getStatusRepo, spId } from "../statuspage/repository.js";
 import type { Subscriber, SubscriberChannel } from "../statuspage/types.js";
 import { requirePlatformAdmin } from "../statuspage/rbac.js";
 import { emitStatusAudit } from "../statuspage/audit.js";
+import { statusPublicUrl } from "../statuspage/notifier.js";
 
 const CHANNELS: SubscriberChannel[] = ["email", "webhook", "rss"];
 
@@ -83,7 +84,7 @@ export function registerSubscriberRoutes(app: FastifyInstance): void {
       .join("");
     const xml =
       `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>` +
-      `<title>AIVO Status</title><link>https://status.aivo.example</link>` +
+      `<title>AIVO Status</title><link>${escapeXml(statusPublicUrl())}</link>` +
       `<description>AIVO platform incident feed</description>${items}</channel></rss>`;
     reply.header("content-type", "application/rss+xml; charset=utf-8");
     return xml;

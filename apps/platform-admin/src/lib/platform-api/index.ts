@@ -474,3 +474,43 @@ export const setContractCollaborationLimits = (
   },
 ): Promise<Result<ContractCollaborationLimits>> =>
   bffMutate("PUT", `admin/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`, body);
+
+// --- Public status page operations (WS5) -------------------------------------
+// status-page-svc mutations. The service itself re-authorizes every write
+// (PLATFORM_ADMIN via its rbac) and flips affected component statuses
+// server-side, so the console never fakes a transition client-side.
+export const setStatusComponentStatus = (id: string, status: string) =>
+  bffMutate<{ component: unknown }>("PATCH", `status/api/statuspage/components/${encodeURIComponent(id)}`, { status });
+
+export interface CreateStatusIncidentInput {
+  title: string;
+  impact: string;
+  affectedComponentIds: string[];
+  /** Initial "investigating" update body shown on the public feed. */
+  message?: string;
+}
+export const createStatusIncident = (input: CreateStatusIncidentInput) =>
+  bffMutate<{ incident: { id: string } }>("POST", "status/api/statuspage/incidents", input);
+
+/** Lifecycle transition (investigating → identified → monitoring → resolved);
+ *  appends a public update and, on resolve, restores affected components. */
+export const setStatusIncidentLifecycle = (id: string, lifecycle: string, message?: string) =>
+  bffMutate<{ incident: unknown; update: unknown }>(
+    "PATCH",
+    `status/api/statuspage/incidents/${encodeURIComponent(id)}`,
+    message ? { lifecycle, message } : { lifecycle },
+  );
+
+/** Post a standalone public update without changing the lifecycle. */
+export const postStatusIncidentUpdate = (id: string, body: string) =>
+  bffMutate<{ update: unknown }>("POST", `status/api/statuspage/incidents/${encodeURIComponent(id)}/updates`, { body });
+
+export interface ScheduleStatusMaintenanceInput {
+  title: string;
+  description?: string;
+  componentIds: string[];
+  scheduledStart: string;
+  scheduledEnd: string;
+}
+export const scheduleStatusMaintenance = (input: ScheduleStatusMaintenanceInput) =>
+  bffMutate<{ maintenance: { id: string } }>("POST", "status/api/statuspage/maintenances", input);
