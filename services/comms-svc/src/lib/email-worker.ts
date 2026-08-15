@@ -33,7 +33,12 @@ import {
   recoverStuckSending,
   type ReservedEmailRow,
 } from "./email-outbox.js";
-import { _sendEmailDirect, _sendTemplateEmailDirect, isConfigured } from "./postmark.js";
+import {
+  _sendEmailDirect,
+  _sendTemplateEmailDirect,
+  isConfigured,
+  type SendResult,
+} from "./postmark.js";
 import { renderKnownTemplate } from "./templates.js";
 
 const logger = createLogger("comms-svc:email-worker");
@@ -85,6 +90,19 @@ function isPermanentError(err: unknown): boolean {
   return false;
 }
 
+/**
+ * Defensive contract at the queue/provider boundary. The direct Postmark
+ * adapters throw on provider ErrorCode failures, but an injected adapter or a
+ * future provider implementation could still resolve with `failed`/`queued`.
+ * Only an explicit `sent` result may transition an outbox row to sent.
+ */
+function acceptedMessageId(result: SendResult): string {
+  if (result.status !== "sent" || !result.messageId) {
+    throw new Error(`Email provider did not accept the message (status=${result.status})`);
+  }
+  return result.messageId;
+}
+
 /** Injectable senders so tests can exercise the delivery routing without a
  * loader-level ESM mock (the same reason the worker accepts `drainOnce`). */
 export interface DeliverSenders {
@@ -110,7 +128,7 @@ export async function deliverOne(
     const model = (row.template_model ?? {}) as Record<string, unknown>;
     const rendered = renderKnownTemplate(alias, model);
     if (rendered) {
-      const r = await sendRaw({
+      const result = await sendRaw({
         to: row.to_email,
         subject: rendered.subject,
         htmlBody: rendered.html,
@@ -119,17 +137,17 @@ export async function deliverOne(
         replyTo: row.reply_to ?? undefined,
         metadata: (row.metadata ?? undefined) as Record<string, string> | undefined,
       });
-      return { messageId: r.messageId };
+      return { messageId: acceptedMessageId(result) };
     }
-    const r = await sendTemplate({
+    const result = await sendTemplate({
       to: row.to_email,
       templateAlias: alias,
       templateModel: model,
       tag: row.tag ?? undefined,
     });
-    return { messageId: r.messageId };
+    return { messageId: acceptedMessageId(result) };
   }
-  const r = await sendRaw({
+  const result = await sendRaw({
     to: row.to_email,
     subject: row.subject ?? "",
     htmlBody: row.html_body ?? undefined,
@@ -138,7 +156,7 @@ export async function deliverOne(
     replyTo: row.reply_to ?? undefined,
     metadata: (row.metadata ?? undefined) as Record<string, string> | undefined,
   });
-  return { messageId: r.messageId };
+  return { messageId: acceptedMessageId(result) };
 }
 
 export async function runEmailOutboxDrainOnce(
