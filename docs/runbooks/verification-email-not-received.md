@@ -158,6 +158,13 @@ common cases:
   delivers real mail. Create a dedicated Postmark Server (e.g. "Staging") and
   use its real Server API token instead.
 
+While a rotation is pending, the staging deploy may carry a scoped waiver
+(`allow-degraded-postmark: true` on the smoke-backend job in
+`deploy-staging.yml`, surfaced as `SMOKE_ALLOW_DEGRADED_POSTMARK=1`). It waives
+ONLY the `postmark` credential sub-check — db/outbox/worker failures still
+block, and every waived run prints a `WAIVED checks` block in the smoke summary.
+Remove the waiver as soon as the token is rotated; production never sets it.
+
 ### 6. Recover historical rows carefully
 
 Do not bulk-requeue until the root cause is corrected. First export the affected

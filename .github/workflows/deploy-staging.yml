@@ -541,5 +541,12 @@ jobs:
       # No public staging base-url — run smoke-all in-cluster against the
       # same-run release manifest (ClusterIP health endpoints).
       manifest-artifact: release-manifest
+      # TEMPORARY (owner-approved): the staging Postmark Server token is
+      # pending rotation, so waive ONLY the postmark credential sub-check of
+      # the comms deep email-rail health. db/outbox/worker failures still
+      # block. REMOVE this line once the token in the aivo-staging/comms
+      # secret is rotated — the gate then hard-requires an authenticated
+      # Postmark probe again (see docs/runbooks/verification-email-not-received.md §5).
+      allow-degraded-postmark: true
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}

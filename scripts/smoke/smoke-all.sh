@@ -94,6 +94,7 @@ mapfile -t CANDIDATES < <(jq -r '
 REQUIRED_FAIL=()
 PASSED=()
 ADVISORY=()
+WAIVED=()
 
 for name in "${CANDIDATES[@]}"; do
   [ -n "${COMPONENTS}" ] && [ -z "${WANT[${name}]:-}" ] && continue
@@ -146,8 +147,23 @@ for name in "${CANDIDATES[@]}"; do
       echo "PASS ${name} transactional-email rail -> ${deep_url} [200]"
     else
       detail="$(jq -c '.checks // .' "${deep_body}" 2>/dev/null || cat "${deep_body}" 2>/dev/null || true)"
-      REQUIRED_FAIL+=("${name}: transactional-email rail ${deep_url} returned ${deep_code} (want 200) ${detail}")
-      echo "FAIL ${name} transactional-email rail -> ${deep_url} [${deep_code}] ${detail}" >&2
+      # TEMPORARY waiver: SMOKE_ALLOW_DEGRADED_POSTMARK=1 (staging only, set by
+      # the deploy workflow while the provider token rotation is pending)
+      # excuses a failure of the `postmark` credential sub-check ONLY. Any
+      # other failing sub-check — db, emailOutbox/worker posture — still fails
+      # the gate, as does a payload we cannot classify (fail closed).
+      # NB: `.ok? == false` deliberately — jq's `//` treats false as absent, so
+      # `(.ok? // true) == false` would never match a failing check.
+      failing="$(jq -r '(.checks // .) | to_entries[]
+          | select((.value|type) == "object" and (.value.ok? == false))
+          | .key' "${deep_body}" 2>/dev/null | sort -u | xargs || true)"
+      if [ "${SMOKE_ALLOW_DEGRADED_POSTMARK:-0}" = "1" ] && [ "${failing}" = "postmark" ]; then
+        WAIVED+=("${name}: postmark credential sub-check WAIVED (SMOKE_ALLOW_DEGRADED_POSTMARK=1) ${detail}")
+        echo "WARN ${name} transactional-email rail degraded -> ${deep_url} [${deep_code}]: postmark credential check failing but WAIVED pending provider-token rotation. ${detail}" >&2
+      else
+        REQUIRED_FAIL+=("${name}: transactional-email rail ${deep_url} returned ${deep_code} (want 200) ${detail}")
+        echo "FAIL ${name} transactional-email rail -> ${deep_url} [${deep_code}] ${detail}" >&2
+      fi
     fi
     rm -f "${deep_body}"
   fi
@@ -157,6 +173,10 @@ echo
 echo "==================== smoke-all summary ===================="
 echo "health passed: ${PASSED[*]:-<none>}"
 [ "${#ADVISORY[@]}" -gt 0 ] && echo "advisory dependency checks logged: ${#ADVISORY[@]}"
+if [ "${#WAIVED[@]}" -gt 0 ]; then
+  echo "WAIVED checks (temporary — remove the waiver once resolved):" >&2
+  for w in "${WAIVED[@]}"; do echo "  - ${w}" >&2; done
+fi
 if [ "${#REQUIRED_FAIL[@]}" -gt 0 ]; then
   echo "REQUIRED health failures:" >&2
   for f in "${REQUIRED_FAIL[@]}"; do echo "  - ${f}" >&2; done
@@ -165,4 +185,8 @@ fi
 if [ "${#PASSED[@]}" -eq 0 ]; then
   die "no components were probed (check --components / --manifest filters)"
 fi
-echo "OK: all required health checks passed."
+if [ "${#WAIVED[@]}" -gt 0 ]; then
+  echo "OK: all required health checks passed (${#WAIVED[@]} waived — see above)."
+else
+  echo "OK: all required health checks passed."
+fi
