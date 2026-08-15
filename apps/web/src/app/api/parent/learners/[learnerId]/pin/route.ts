@@ -52,7 +52,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
 
     if (identityConfigured) {
       const session = await getServiceSession();
-      const token = session?.accessToken ?? (session ? await mintServiceToken(session) : null);
+      if (!session) {
+        return fail(
+          "PIN_SERVICE_UNAVAILABLE",
+          "The learner PIN service is temporarily unavailable. Please try again.",
+          503,
+        );
+      }
+
+      let token = session.accessToken ?? (await mintServiceToken(session));
       if (!token) {
         return fail(
           "PIN_SERVICE_UNAVAILABLE",
@@ -61,10 +69,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
         );
       }
 
-      const remote = await setLearnerPinRemote(learnerId, pin, token, {
+      let remote = await setLearnerPinRemote(learnerId, pin, token, {
         id: auth.actor.id,
         role: auth.actor.role,
       });
+
+      // Cookie sessions retain the original identity access token. If the parent
+      // reaches this step after that short-lived token expires, retry once with a
+      // freshly minted, user-scoped service token rather than turning a valid
+      // guardian operation into a permanent 503.
+      if (!remote.ok && remote.status === 401 && session.accessToken) {
+        const refreshed = await mintServiceToken(session);
+        if (refreshed && refreshed !== token) {
+          token = refreshed;
+          remote = await setLearnerPinRemote(learnerId, pin, token, {
+            id: auth.actor.id,
+            role: auth.actor.role,
+          });
+        }
+      }
 
       if (!remote.ok) {
         if (remote.status === 403 || remote.status === 404) {
