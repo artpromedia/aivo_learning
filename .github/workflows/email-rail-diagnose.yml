@@ -142,6 +142,20 @@ jobs:
           \`\`\`
           VERDICT
 
+      - name: 6 — Postmark delivery events (post-acceptance provider truth)
+        run: |
+          set -uo pipefail
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/comms-svc -- env "EVENTS_FILTER_EMAIL=${TEST_EMAIL}" node --input-type=module - \
+                 < scripts/ci/diagnose-email-rail/provider-events.mjs 2>&1)" || true
+          echo "${OUT}"
+          {
+            echo '### 6. Postmark delivery events'
+            echo 'What happened AFTER Postmark accepted: per-message delivery/bounce events with the receiving server response, plus any suppressions on the outbound stream. A Bounced event quoting SPF/DKIM/DMARC means the sending-domain DNS records are the fix.'
+            echo '```'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: How to read this
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'INTERP'
@@ -149,6 +163,7 @@ jobs:
           - **Step 1 unhealthy** → the failing sub-check names itself (db / emailOutbox / postmark, with the provider message inline).
           - **Step 4 verdict not HEALTHY** → signups never reach comms: fix the internal key mismatch or COMMS_SVC_URL/NetworkPolicy it names.
           - **Step 3 shows pending rows or a missing table while step 2 is clean** → identity and comms use different databases; identity-side durable rows are stranded (tracked as issue #43 follow-up).
-          - **Step 2/5 rows `sent` with `provider_message_id=YES`** → the platform delivered to Postmark; the remaining gap is inbox placement (junk/quarantine) or a Postmark suppression on the address.
+          - **Step 2/5 rows `sent` with `provider_message_id=YES`** → the platform delivered to Postmark; step 6 then shows what the receiving mailbox did with it.
           - **Step 2/5 rows `dead_letter`/`failed`** → `last_error` quotes Postmark's exact rejection (account approval, sender signature, inactive recipient, ...).
+          - **Step 6 Bounced/quarantine events naming SPF, DKIM or DMARC** → add the Postmark DKIM TXT + Return-Path CNAME for the sending domain and include `spf.mtasv.net` in its SPF record, then verify in Postmark (runbook §5).
           INTERP

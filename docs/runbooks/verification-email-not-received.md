@@ -157,6 +157,18 @@ is not authorized. Confirm the configured server, verified sender/domain, outbou
 message stream, suppressions, and recipient activity. For a row with a provider
 message ID, use that ID to trace the provider event.
 
+**Provider-accepted but nothing arrives anywhere (including the sending
+domain's own mailboxes):** check the domain's email authentication before
+anything else — this exact incident occurred with
+`v=spf1 ip4:<web-server> ~all` (no `include:spf.mtasv.net`), no Postmark DKIM
+record, and a published DMARC `p=quarantine`: every receiver was instructed to
+junk/drop the mail while Postmark truthfully reported acceptance. Fix: add the
+Postmark DKIM TXT + Return-Path CNAME shown under Sender Signatures for the
+domain, include `spf.mtasv.net` in the existing SPF record (one SPF record
+only — modify, don't add a second), then Verify in Postmark. The diagnosis
+workflow's step 6 prints the receiving servers' SMTP responses to confirm
+before/after.
+
 A deep-health `postmark` failure such as `Postmark credential probe returned
 HTTP 401/403 — <provider message>` includes Postmark's own explanation. Two
 common cases:
