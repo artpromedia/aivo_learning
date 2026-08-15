@@ -1,0 +1,406 @@
+#!/usr/bin/env node
+/**
+ * check-public-claims.mjs
+ *
+ * The public-claims release gate. Every compliance, capability, pricing, or
+ * scope statement on a public surface must trace to an approved record in
+ * packages/public-claims-registry/src/records.json. This gate fails the build
+ * on:
+ *
+ *   P0 — registry integrity: expired records, duplicate ids, structural
+ *        problems (renderable records without evidence, independent claims
+ *        without a validator)
+ *   P0 — draft markers in public content: [Date], [confirm], "confirm before
+ *        publishing", "template to populate", "state your RPO/RTO", bracketed
+ *        example values, internal drafting notes, TODO/FIXME/HACK
+ *   P0 — prohibited wordings: the union of every record's
+ *        prohibitedAlternatives (fabricated capability, retired terminology,
+ *        overclaimed certifications, contradicted pricing)
+ *   P0 — SOC 2 wording drift: any public line mentioning SOC 2 must either be
+ *        a registry-approved rendering (localizedText) or an explicit denial
+ *   P0 — emotion-inference / meltdown-prediction / diagnostic capability
+ *        claims stated positively
+ *   P0 — learner-count caps ("up to N learners") contradicting the
+ *        per-learner subscription rule, in any locale
+ *   P1 — trial-length drift (a 30-day trial claim while the plan catalog says
+ *        14) in any locale
+ *   P1 — "certified" / "audited" / "compliant" / "certification" used
+ *        affirmatively outside an approved rendering or denial
+ *   P1 — unavailable-report claims (a pen-test/VPAT/ACR/SOC 2 report described
+ *        as available when none exists)
+ *
+ * There is NO allowlist for defects. The only pass conditions are: the exact
+ * approved renderings in the registry, explicit denial phrasing, and
+ * structural exclusions (tests, build output, this gate, the registry that
+ * defines the vocabulary).
+ *
+ * Output: .sweep/findings-check-public-claims.json (deterministic, ran_at
+ * null) + human lines. Exit 1 on any P0/P1.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+
+const args = new Set(process.argv.slice(2));
+const JSON_OUT = args.has("--json");
+const QUIET = args.has("--quiet");
+
+const SCRIPT_NAME = "check-public-claims";
+const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
+const REGISTRY_FILE = path.join(ROOT, "packages/public-claims-registry/src/records.json");
+
+/* ------------------------------ Targets ------------------------------- */
+
+const TARGET_GLOBS = [
+  "apps/web/src/content/legal",
+  "apps/web/messages",
+  "apps/web/src/app/(marketing)",
+  "apps/web/src/components/marketing",
+  "apps/web/src/lib/seo.ts",
+  "apps/web/src/lib/app-stores.ts",
+  "apps/help-center/src/content",
+  "apps/help-center/messages",
+  "apps/mobile/store",
+  "packages/mobile-store-contract/src",
+];
+
+const TARGET_EXTS = new Set([".md", ".json", ".ts", ".tsx", ".html"]);
+
+// Structural exclusions only — never used to hide a real public-claim defect.
+const EXCLUDE_SUBSTRINGS = [
+  "/node_modules/",
+  "/dist/",
+  "/.next/",
+  "/__tests__/",
+  ".test.",
+  ".spec.",
+  "/publication.ts", // defines the draft-marker vocabulary for the runtime guard
+  "/assets/",
+];
+
+function listFiles(entry) {
+  const abs = path.join(ROOT, entry);
+  if (!fs.existsSync(abs)) return [];
+  const stat = fs.statSync(abs);
+  if (stat.isFile()) return [abs];
+  const out = [];
+  const walk = (dir) => {
+    for (const name of fs.readdirSync(dir)) {
+      const p = path.join(dir, name);
+      const s = fs.statSync(p);
+      if (s.isDirectory()) walk(p);
+      else if (TARGET_EXTS.has(path.extname(p))) out.push(p);
+    }
+  };
+  walk(abs);
+  return out;
+}
+
+/* ------------------------------ Registry ------------------------------ */
+
+const registry = JSON.parse(fs.readFileSync(REGISTRY_FILE, "utf8"));
+const records = registry.records;
+const NOW = Date.now();
+
+const findings = [];
+const rel = (p) => path.relative(ROOT, p);
+const add = (file, line, severity, message, evidence) =>
+  findings.push({ file, line, severity, message, evidence: evidence?.slice(0, 220) ?? "" });
+
+// -- Registry integrity (P0) --
+{
+  const regRel = rel(REGISTRY_FILE);
+  const seen = new Set();
+  for (const r of records) {
+    if (seen.has(r.claimId)) add(regRel, 1, "P0", `duplicate claimId ${r.claimId}`, r.claimId);
+    seen.add(r.claimId);
+    if (r.expiresAt && NOW >= Date.parse(r.expiresAt)) {
+      add(regRel, 1, "P0", `claim ${r.claimId} is EXPIRED (${r.expiresAt}) — re-verify or withdraw before building`, r.publicText);
+    }
+    const renderable = r.status === "verified" || r.status === "independently_verified";
+    if (renderable && (!r.evidenceRefs || r.evidenceRefs.length === 0)) {
+      add(regRel, 1, "P0", `renderable claim ${r.claimId} has no evidenceRefs`, r.publicText);
+    }
+    if (renderable && !r.verifiedAt) add(regRel, 1, "P0", `renderable claim ${r.claimId} has no verifiedAt`, "");
+    if (r.status === "independently_verified") {
+      if (!r.independentValidator) add(regRel, 1, "P0", `${r.claimId}: independently_verified without independentValidator`, "");
+      if (r.evidenceType !== "external_report") add(regRel, 1, "P0", `${r.claimId}: independently_verified without external_report evidence`, "");
+    }
+  }
+}
+
+/* ------------------------------ Vocab -------------------------------- */
+
+const DRAFT_MARKERS = [
+  [/\[Date\]/, "[Date] placeholder"],
+  [/\[confirm/i, "bracketed confirm placeholder"],
+  [/confirm before publishing/i, "confirm-before-publishing instruction"],
+  [/confirm\/adjust/i, "confirm/adjust instruction"],
+  [/template to populate/i, "template-to-populate instruction"],
+  [/populate and (keep|maintain)/i, "populate-and-maintain instruction"],
+  [/populate with the specific/i, "populate-with instruction"],
+  [/state your (committed )?(rpo|rto)/i, "state-your-RPO/RTO instruction"],
+  // `](` is a markdown link, not a placeholder.
+  [/\[(In progress|Planned|Available|If pursued|Timeline|Observation window|Cadence|Region(\(s\))?|Short.?lived|Browser|OS|Supports|Device|Platform|Tool)\b[^\]]*\](?!\()/, "bracketed status placeholder"],
+  [/\[\d+(?:[–-]\d+)?\]\s*(days?|months?|business days|years?|[hm]\b)/i, "bracketed numeric placeholder"],
+  [/RPO \[\d+h?\]|RTO \[\d+h?\]/i, "bracketed RPO/RTO placeholder"],
+  [/\[participates \/ does not/i, "unresolved participation placeholder"],
+  [/\b(TODO|FIXME|HACK)\b/, "TODO/FIXME/HACK marker"],
+];
+// Internal drafting notes are only meaningful in prose files.
+const PROSE_DRAFT_MARKERS = [
+  [/\*?\((Consider|Ensure|Maintain|Populate|Confirm)\b[^)]{0,160}\)\*?/, "internal drafting note"],
+];
+
+const DENIAL_RE =
+  /\b(do(es)? not|don['’]t|never|not claim|no completed|until (the )?(report|test|audit)|will not|won['’]t|must not|prohibited|barred|banned|is(n['’]t| not)|are not|without|not yet|no longer|we do not|does not exist|nothing on this page|nothing publicly|cannot|reject|unless we say so)\b/i;
+
+const EMOTION_CLAIMS = [
+  /reads? (the )?(child|learner|student)['’]?s? (energy|emotions?|frustration|mood)/i,
+  /(detects?|predicts?|prevents?|detecting|predicting|preventing) meltdowns?/i,
+  /before meltdowns? (occur|happen)/i,
+  /diagnos(es|e|ing) (frustration|autism|adhd|anxiety|learning disabilit)/i,
+  /knows? how your child (thinks|feels)/i,
+  /reads? emotions?/i,
+];
+
+const LEARNER_CAP_CLAIMS = [
+  /(up to|hasta|jusqu['’]à|bis zu|até)\s*\d+\s*(learners?|lernende|estudiantes|apprenants|alunos)/i,
+  /学習者は最大\d+人/,
+  /학습자 최대 \d+명/,
+  /最多 \d+ 位学习者/,
+  /حتى \d+ متعل/,
+  /अधिकतम \d+ शिक्षार्थी/,
+];
+
+const TRIAL_WORD_RE = /(trial|testzeitraum|testphase|essai|prueba|teste gratuito|teste grátis|トライアル|試用|试用|체험|परीक्षण|تجرب|النسخة التجريبية)/i;
+const THIRTY_DAY_RE = /\b30\s*[--]?\s*(day|days|tage?n?|jours?|días?|dias?|日間?|일)\b|30日間/i;
+
+// "audited" meaning "recorded in the audit log" is truthful product language;
+// only external-examination phrasings are certification claims.
+const CERT_WORD_RE = /\b(certified|certification|accredited|compliant)\b|\b(independently|externally|third[- ]party) audited\b|\baudited annually\b/i;
+const CERT_ALLOWED = [
+  /Compliance Notice/, // statutory notice titles
+  /compliance@aivolearning\.com/,
+  /how we comply with/i,
+  /PCI[- ]?DSS/i,
+  /PCI-compliant payment processor/i,
+  /certification of destruction/i, // return/destroy commitment to schools
+  /written certification/i, // destruction certification provided to schools on request
+  /certification \(school\)/i, // the school's own certification in deletion records
+];
+
+const REPORT_AVAILABLE_RE = /\b(available|erhältlich|disponible|disponível|利用可能)\b/i;
+const REPORT_SUBJECT_RE = /(penetration|pen[- ]test|VPAT|\bACR\b|SOC\s*2)/i;
+const FUTURE_RE = /\b(will be|after|once|when|planned|expected|upon completion|only after)\b/i;
+
+const SOC2_RE = /SOC\s*2/i;
+
+// Approved renderings across all records/locales (exempt a line from claim rules).
+const APPROVED_TEXTS = [];
+for (const r of records) {
+  if (r.status !== "verified" && r.status !== "independently_verified") continue;
+  if (r.publicText) APPROVED_TEXTS.push(r.publicText);
+  for (const texts of Object.values(r.localizedText ?? {})) APPROVED_TEXTS.push(...texts);
+}
+const SOC2_APPROVED = (() => {
+  const soc2 = records.find((r) => r.claimId === "soc2-status");
+  const out = [];
+  if (soc2) {
+    if (soc2.publicText) out.push(soc2.publicText);
+    for (const texts of Object.values(soc2.localizedText ?? {})) out.push(...texts);
+  }
+  return out;
+})();
+
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const normalize = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/‑/g, "-");
+
+const PROHIBITED = [];
+for (const r of records) {
+  for (const alt of r.prohibitedAlternatives ?? []) {
+    if (!alt) continue;
+    // Short all-caps acronyms (RPO, RTO) match case-sensitively on word
+    // boundaries so they cannot fire inside unrelated words ("interpolation").
+    const acronym = /^[A-Z0-9]{2,5}$/.test(alt);
+    const re = acronym
+      ? new RegExp(`\\b${escapeRe(alt)}\\b`)
+      : new RegExp(escapeRe(normalize(alt)).replace(/\s+/g, "\\s+"), "i");
+    PROHIBITED.push({ claimId: r.claimId, text: alt, re });
+  }
+}
+
+/* ------------------------------- Scan --------------------------------- */
+
+const files = TARGET_GLOBS.flatMap(listFiles).filter(
+  (f) => !EXCLUDE_SUBSTRINGS.some((s) => f.includes(s)),
+);
+
+// In locale message files, certification/report-availability rules apply only
+// to namespaces that render on public surfaces; in-product admin vocabulary
+// ("Indicator 13 — compliant transition IEPs", "audited read") is legitimate.
+// Every other rule (prohibited wordings, SOC 2, emotion claims, learner caps,
+// trial drift) applies to every namespace — an authenticated surface must not
+// overclaim either.
+const PUBLIC_MESSAGE_PREFIXES = ["marketing.", "trust.", "common.footer."];
+
+function messagePublicPaths(raw) {
+  // Returns the set of raw line numbers whose string value lives under a
+  // public namespace prefix.
+  const publicLines = new Set();
+  let doc;
+  try {
+    doc = JSON.parse(raw);
+  } catch {
+    return publicLines;
+  }
+  const lines = raw.split("\n");
+  // Track which lines belong to which top-level path by re-walking the raw
+  // text with a simple indentation-based key stack (2-space indented JSON).
+  const stack = [];
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(\s*)"([^"]+)":/);
+    if (!m) continue;
+    const depth = Math.max(0, m[1].length / 2 - 1);
+    stack.length = depth;
+    stack[depth] = m[2];
+    const p = stack.join(".") + ".";
+    if (PUBLIC_MESSAGE_PREFIXES.some((pre) => p.startsWith(pre) || pre.startsWith(p))) {
+      if (PUBLIC_MESSAGE_PREFIXES.some((pre) => p.startsWith(pre))) publicLines.add(i + 1);
+    }
+  }
+  return publicLines;
+}
+
+for (const file of files) {
+  const fileRel = rel(file);
+  const isProse = file.endsWith(".md") || file.endsWith(".html");
+  const isMessages = file.endsWith(".json") && file.includes(`${path.sep}messages${path.sep}`);
+  const raw = fs.readFileSync(file, "utf8");
+  const lines = raw.split("\n");
+  const publicLines = isMessages ? messagePublicPaths(raw) : null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const norm = normalize(line);
+    const lineNo = i + 1;
+    const inPublicScope = publicLines === null || publicLines.has(lineNo);
+
+    // Draft markers apply everywhere in public content.
+    for (const [re, label] of DRAFT_MARKERS) {
+      if (re.test(norm)) add(fileRel, lineNo, "P0", `draft marker in public content: ${label}`, line.trim());
+    }
+    if (isProse) {
+      for (const [re, label] of PROSE_DRAFT_MARKERS) {
+        if (re.test(norm)) add(fileRel, lineNo, "P0", `draft marker in public content: ${label}`, line.trim());
+      }
+    }
+
+    const approved = APPROVED_TEXTS.some((t) => t && norm.includes(normalize(t)));
+    const denial = DENIAL_RE.test(norm);
+
+    // Prohibited wordings from the registry.
+    if (!denial) {
+      for (const { claimId, text, re } of PROHIBITED) {
+        if (re.test(norm)) {
+          add(fileRel, lineNo, "P0", `prohibited wording for claim ${claimId}: "${text}"`, line.trim());
+        }
+      }
+    }
+
+    // SOC 2 wording must be registry-approved or an explicit denial.
+    if (SOC2_RE.test(norm) && !denial) {
+      const ok = SOC2_APPROVED.some((t) => t && norm.includes(normalize(t)));
+      if (!ok) add(fileRel, lineNo, "P0", "SOC 2 wording is not a registry-approved rendering", line.trim());
+    }
+
+    // Fabricated capability claims.
+    if (!denial) {
+      for (const re of EMOTION_CLAIMS) {
+        if (re.test(norm)) add(fileRel, lineNo, "P0", "emotion-inference / meltdown-prediction / diagnostic capability claim", line.trim());
+      }
+    }
+
+    // Learner caps contradict the per-learner rule.
+    for (const re of LEARNER_CAP_CLAIMS) {
+      if (re.test(norm)) add(fileRel, lineNo, "P0", "learner-count cap contradicts the per-learner subscription rule", line.trim());
+    }
+
+    // Trial-length drift.
+    if (THIRTY_DAY_RE.test(norm) && TRIAL_WORD_RE.test(norm)) {
+      add(fileRel, lineNo, "P1", "trial copy says 30 days; the plan catalog (v2026-08-15.1) says 14", line.trim());
+    }
+
+    // Affirmative certification language outside approved renderings.
+    // Pure code comments in ts/tsx are not rendered prose; every other rule
+    // still applies to them (TODO markers, prohibited wordings).
+    const isCodeComment = /\.(ts|tsx)$/.test(file) && /^\s*(\/\/|\/?\*)/.test(line);
+    if (
+      inPublicScope &&
+      CERT_WORD_RE.test(norm) &&
+      !denial &&
+      !approved &&
+      !isCodeComment &&
+      !CERT_ALLOWED.some((re) => re.test(norm))
+    ) {
+      add(fileRel, lineNo, "P1", "certification language (certified/audited/compliant) outside an approved claim rendering", line.trim());
+    }
+
+    // Reports described as available when none exists.
+    if (
+      inPublicScope &&
+      REPORT_AVAILABLE_RE.test(norm) &&
+      REPORT_SUBJECT_RE.test(norm) &&
+      !FUTURE_RE.test(norm) &&
+      !denial &&
+      !approved
+    ) {
+      add(fileRel, lineNo, "P1", "assurance report described as available; no such report exists", line.trim());
+    }
+  }
+}
+
+/* ------------------------------ Report -------------------------------- */
+
+const seen = new Set();
+const deduped = [];
+for (const f of findings) {
+  const key = `${f.file}:${f.line}:${f.severity}:${f.message}`;
+  if (seen.has(key)) continue;
+  seen.add(key);
+  deduped.push(f);
+}
+
+const summary = { total: deduped.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+for (const f of deduped) summary[f.severity.toLowerCase()]++;
+
+const report = {
+  script: SCRIPT_NAME,
+  ran_at: null,
+  findings: deduped.sort((a, b) => {
+    if (a.severity !== b.severity) return a.severity.localeCompare(b.severity);
+    if (a.file !== b.file) return a.file.localeCompare(b.file);
+    return a.line - b.line;
+  }),
+  summary,
+};
+
+fs.mkdirSync(path.dirname(FINDINGS_FILE), { recursive: true });
+fs.writeFileSync(FINDINGS_FILE, JSON.stringify(report, null, 2) + "\n", "utf8");
+
+if (JSON_OUT) {
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+} else {
+  if (!QUIET) console.log(`check-public-claims — ${files.length} public files, ${records.length} registry records`);
+  for (const f of report.findings) {
+    console.log(`[${f.severity}] ${f.file}:${f.line}  ${f.message}`);
+    if (f.evidence) console.log(`    > ${f.evidence}`);
+  }
+  const fail = summary.p0 + summary.p1 > 0;
+  console.log(`${fail ? "FAIL" : "PASS"} — ${summary.total} findings (P0:${summary.p0} P1:${summary.p1} P2:${summary.p2} P3:${summary.p3})`);
+}
+
+process.exit(summary.p0 + summary.p1 > 0 ? 1 : 0);

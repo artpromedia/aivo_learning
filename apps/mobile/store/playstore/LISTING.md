@@ -37,7 +37,7 @@ CONNECTED PROGRESS
 
 PRIVACY AND CONTROL
 
-AIVO uses a private per-learner profile to personalize instruction. Parents and authorized educators remain in control. AIVO does not sell learner data or use personally identifiable learner data to train third-party foundation models.
+AIVO adapts lessons using observable learning signals: practice results, chosen breaks, and supports your family approves. It never infers emotions or diagnoses. Parents review and correct everything AIVO knows, and can export or delete it anytime. AIVO does not sell learner data or use personally identifiable learner data to train third-party foundation models. Security and compliance status, including what is still in progress, is published at aivolearning.com/trust.
 
 Some features require an eligible subscription or organization-provided access. Available features vary by role, plan, and region.
 

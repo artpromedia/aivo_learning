@@ -1,0 +1,21 @@
+{
+  "name": "@aivo/public-claims-registry",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The governed registry of every public claim AIVO makes — canonical records for SOC 2, COPPA, FERPA, WCAG, ACR/VPAT, penetration testing, encryption, MFA, RBAC, backups, restore testing, DR, RPO/RTO, WAF/DDoS, subprocessors, model-training prohibition, AT support, research, efficacy, testimonials, app availability, tutor/subject counts, and pricing/trial rules. records.json is the single source of truth; public surfaces render only records the contract says may render, and scripts/check-public-claims.mjs fails the build on drift, expiry, or prohibited wording. Changing a record's status to independently_verified requires a real external artifact reference recorded by an authorized operator — never code alone.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc && node scripts/copy-data.mjs",
+    "prepare": "tsc && node scripts/copy-data.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/public-claims-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

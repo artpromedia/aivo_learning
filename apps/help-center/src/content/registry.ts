@@ -5,10 +5,10 @@
  *
  * Plans (approved product policy — see docs/help-center-audit.md): four
  * customer-facing tiers — **Free, AIVO Pro, AIVO Premium, AIVO Enterprise**.
- * Paid self-serve plans (Pro, Premium) include a **30-day free trial that
- * REQUIRES a card up front**; the card is NOT charged during the trial, and
- * the plan auto-converts to paid at trial end unless cancelled. Free never
- * needs a card. Tutor access scales by tier: Free and Pro include a subset;
+ * Paid self-serve plans (Pro, Premium) include a **14-day free trial with no
+ * card required** (PLAN_CATALOG v2026-08-15.1); at trial end the family
+ * chooses whether to add a payment method and continue. Free never needs a
+ * card. Tutor access scales by tier: Free and Pro include a subset;
  * Premium and Enterprise include all 14 tutors.
  *
  * Prices, trial policy, weekly minutes, and tutor counts are snapshotted here
@@ -98,15 +98,15 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     priceCents: 3999,
     tagline: "More learning time and your choice of additional subjects.",
     selfServe: true,
-    trialDays: 30,
-    trialCardRequired: true,
+    trialDays: 14,
+    trialCardRequired: false,
     tutorAccess: "selected",
     includesAllTutors: false,
     includedTutorCount: 2,
     weeklyUsageLimited: false,
     weeklyInstructionMinutes: null,
     features: [
-      "30-day free trial — card required, not charged until the trial ends",
+      "14-day free trial — no card required",
       "Unlimited core English Language Arts and Math",
       "Choose 2 additional subjects (Pro additional-subject selection)",
       "Full Virtual Brain and parent dashboard",
@@ -120,15 +120,15 @@ export const PLAN_REGISTRY: readonly PlanFacts[] = [
     priceCents: 5999,
     tagline: "Full access to all 14 tutors and subjects.",
     selfServe: true,
-    trialDays: 30,
-    trialCardRequired: true,
+    trialDays: 14,
+    trialCardRequired: false,
     tutorAccess: "all",
     includesAllTutors: true,
     includedTutorCount: 14,
     weeklyUsageLimited: false,
     weeklyInstructionMinutes: null,
     features: [
-      "30-day free trial — card required, not charged until the trial ends",
+      "14-day free trial — no card required",
       "All 14 AI tutors included (Premium tutor access)",
       "All subjects unlocked",
       "Full Virtual Brain, parent dashboard, and care-team invitations",

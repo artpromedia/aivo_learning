@@ -22,6 +22,6 @@ designed to the store's aspect ratio.
 
 ## Content notes
 - Screenshot order leads with the strongest value prop (adaptive tutor), then proof (progress),
-  then differentiator (Brain Clone), then accessibility, motivation, calm, care-team, IEP.
+  then differentiator (Virtual Brain), then accessibility, motivation, calm, care-team, IEP.
 - Captions are baked into each panel. Keep text ≥ store legibility minimums when exported.
 - App Privacy: declare COPPA/child-data handling; no third-party ad tracking.

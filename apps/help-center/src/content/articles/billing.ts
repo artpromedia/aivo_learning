@@ -14,7 +14,7 @@ function trialCell(p: (typeof PLAN_REGISTRY)[number]): string {
   if (p.id === "free") return "Free to use — no card";
   if (p.trialDays > 0) {
     return p.trialCardRequired
-      ? `${p.trialDays}-day free trial (card required, no charge until it ends)`
+      ? `${p.trialDays}-day free trial (no card required)`
       : `${p.trialDays}-day free trial`;
   }
   return "By contract";
@@ -76,7 +76,7 @@ export const billingArticles = [
   defineArticle({
     slug: "aivo-pro",
     title: "AIVO Pro",
-    summary: "More learning time and your choice of additional subjects, with a 30-day free trial (card required, not charged until it ends).",
+    summary: "More learning time and your choice of additional subjects, with a 14-day free trial and no card required.",
     categoryId: CAT,
     subcategoryId: "plans",
     audiences: ["parent", "public"],
@@ -116,7 +116,7 @@ export const billingArticles = [
   defineArticle({
     slug: "aivo-premium",
     title: "AIVO Premium",
-    summary: "Full access to all 14 tutors and every subject, with a 30-day free trial (card required, not charged until it ends).",
+    summary: "Full access to all 14 tutors and every subject, with a 14-day free trial and no card required.",
     categoryId: CAT,
     subcategoryId: "plans",
     audiences: ["parent", "public"],
@@ -229,7 +229,7 @@ export const billingArticles = [
   defineArticle({
     slug: "start-checkout",
     title: "Starting checkout",
-    summary: "Start on Free with no card, or begin a 30-day trial of Pro or Premium (card required, not charged today).",
+    summary: "Start on Free with no card, or begin a 14-day trial of Pro or Premium with no card required.",
     categoryId: CAT,
     subcategoryId: "checkout",
     audiences: ["parent", "public"],
@@ -237,11 +237,11 @@ export const billingArticles = [
     tags: ["checkout", "subscribe", "start", "buy", "free", "trial"],
     related: ["trial-policy", "payment-methods", "plans-and-entitlements"],
     blocks: [
-      p("You can start on **Free** with no credit card, or begin a **30-day free trial** of Pro or Premium — a card is required to start the trial, but it is **not charged** until the trial ends."),
+      p("You can start on **Free** with no credit card, or begin a **14-day free trial** of Pro or Premium — no card is required to start the trial."),
       steps(
         { title: "Choose a plan", text: "Pick Free, Pro, or Premium — see [plans and what's included](article:plans-and-entitlements)." },
         { title: "Add your learner(s)", text: "Confirm who you're setting up. You can mix plans across children." },
-        { title: "Start", text: "Free starts immediately with no card. Paid trials collect a card at secure checkout but don't charge it today — billing begins when the 30-day trial ends, unless you cancel first." },
+        { title: "Start", text: "Free starts immediately with no card. Paid trials start with no card required today — billing begins only if you add a payment method when the 14-day trial ends." },
       ),
       note("Read the [Trial policy](article:trial-policy) so you know exactly when billing begins and how to cancel before it does."),
     ],
@@ -250,12 +250,12 @@ export const billingArticles = [
   defineArticle({
     slug: "trial-policy",
     title: "Trial policy",
-    summary: "Paid plans include a 30-day free trial — card required up front, but you're not charged until the trial ends.",
+    summary: "Paid plans include a 14-day free trial — no card required.",
     categoryId: CAT,
     subcategoryId: "checkout",
     audiences: ["parent", "public"],
     productAreas: ["billing"],
-    tags: ["trial", "free trial", "30 day", "credit card", "card required", "when am i charged", "trial auto convert"],
+    tags: ["trial", "free trial", "14 day", "credit card", "no card", "when am i charged"],
     related: ["start-checkout", "cancellation", "free-plan"],
     blocks: [
       p(`AIVO's paid plans (${PRO.name} and ${PREMIUM.name}) include a **${PRO.trialDays}-day free trial**. A card is **required to start the trial**, but it is **not charged** during the ${PRO.trialDays} days — you can explore full features before any payment.`),
@@ -382,7 +382,7 @@ export const billingArticles = [
     blocks: [
       steps(
         { title: "Open billing", text: "From the dashboard, go to **Billing**." },
-        { title: "Choose a plan", text: "Pick Pro or Premium (or add a learner). Paid plans start with a 30-day free trial — card required, not charged until the trial ends." },
+        { title: "Choose a plan", text: "Pick Pro or Premium (or add a learner). Paid plans start with a 14-day free trial, no card required." },
         { title: "Confirm", text: "Access updates immediately." },
       ),
       note("If your learner asked you to unlock something, you'll see their request here. Learners can send one via [Asking a parent to upgrade](article:ask-a-parent-to-upgrade)."),
@@ -467,7 +467,7 @@ export const billingArticles = [
       p("If you were charged in error or have a billing concern, contact support and we'll help."),
       ul(
         "Have your invoice or receipt handy — see [Invoices and receipts](article:invoices-and-receipts).",
-        "The 30-day trial is designed so you can try paid plans before any charge — the card you provide isn't charged until the trial ends — see [Trial policy](article:trial-policy).",
+        "The 14-day trial is designed so you can try paid plans before any charge — no card is required to start — see [Trial policy](article:trial-policy).",
       ),
       note("Specific refund eligibility follows current AIVO policy and your local consumer protections. [Contact Support](contact) for your situation."),
     ],

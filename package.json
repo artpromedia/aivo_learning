@@ -45,6 +45,7 @@
     "check:mobile-web-parity": "node scripts/check-mobile-web-parity.mjs",
     "check:no-coming-soon": "node scripts/check-no-coming-soon.mjs",
     "source:hygiene": "node scripts/check-source-hygiene.mjs",
+    "audit:public-claims": "node scripts/check-public-claims.mjs",
     "backend:parity": "node scripts/check-backend-parity.mjs",
     "ux:parity": "node scripts/check-ux-parity.mjs",
     "prod:no-demo": "node scripts/check-prod-no-demo.mjs",

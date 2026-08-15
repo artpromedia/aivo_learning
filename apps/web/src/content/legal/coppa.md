@@ -162,7 +162,7 @@ We retain children's personal information only as long as **reasonably necessary
 <a id="13"></a>
 ## 13. Security Program for Children's Data
 
-We maintain a **written information‑security program** and protect children's personal information with administrative, technical, and physical safeguards appropriate to its sensitivity, including encryption in transit and at rest for sensitive data, access controls and least‑privilege access, multi‑factor authentication for administrative access, monitoring, vendor due diligence, and incident response. For more detail, see the **[Security page](/security)**.
+We maintain a **written information‑security program** and protect children's personal information with administrative, technical, and physical safeguards appropriate to its sensitivity, including encryption in transit and encrypted storage for uploaded documents, access controls and least‑privilege access, multi‑factor authentication for administrative access, monitoring, vendor due diligence, and incident response. For more detail, see the **[Security page](/security)**.
 
 ---
 

@@ -97,7 +97,7 @@ export const aiTutorsArticles = [
     subcategoryId: "how-it-works",
     audiences: ["parent", "public"],
     productAreas: ["virtual-brain"],
-    tags: ["virtual brain", "brain clone", "model", "personalization"],
+    tags: ["virtual brain", "governed learner profile", "model", "personalization"],
     related: ["how-lessons-adapt", "understanding-learner-profile", "what-data-aivo-collects"],
     blocks: [
       p("The **Virtual Brain** is AIVO's evolving understanding of a learner — their strengths, interests, goals, pace, and the supports that work for them. It's what lets every tutor pick up where the learner is and teach in a way that fits."),

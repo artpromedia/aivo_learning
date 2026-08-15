@@ -45,7 +45,7 @@ export const gettingStartedArticles = [
     tags: ["plan", "pricing", "free", "pro", "premium", "enterprise", "subscription"],
     related: ["plans-and-entitlements", "start-checkout", "trial-policy"],
     blocks: [
-      p("AIVO has four plans. You can start free with no card, try a paid plan free for 30 days (card required, not charged until the trial ends), and change anytime."),
+      p("AIVO has four plans. You can start free with no card, try a paid plan free for 14 days with no card required, and change anytime."),
       h2("Which plan is right for me?"),
       ul(
         "**AIVO Free** — start at no cost with a weekly usage allowance and a starter set of tutors.",

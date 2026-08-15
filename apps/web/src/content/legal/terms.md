@@ -135,7 +135,7 @@ Promotions, discounts, and referral credits are subject to additional posted ter
 <a id="7"></a>
 ## 7. Free Trials
 
-We may offer a free trial (for example, **30 days**). Unless stated otherwise at sign‑up, a trial does not require a credit card. If you provide a payment method for a trial that converts to a paid Subscription, **you authorize us to charge the applicable fee when the trial ends unless you cancel before then.** We may limit eligibility for, modify, or withdraw trials at any time, and limit one trial per person or household.
+We may offer a free trial (for example, **14 days**). Unless stated otherwise at sign‑up, a trial does not require a credit card. If you provide a payment method for a trial that converts to a paid Subscription, **you authorize us to charge the applicable fee when the trial ends unless you cancel before then.** We may limit eligibility for, modify, or withdraw trials at any time, and limit one trial per person or household.
 
 ---
 

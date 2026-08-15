@@ -1,0 +1,1273 @@
+{
+  "registryVersion": "2026-08-15.1",
+  "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+  "records": [
+    {
+      "claimId": "soc2-status",
+      "category": "security_assurance",
+      "audience": [
+        "districts",
+        "procurement",
+        "public"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center",
+        "seo_metadata"
+      ],
+      "status": "verified",
+      "publicText": "A SOC 2 Type II examination is in progress: the observation window is underway and the report is expected in Q4 2026. No completed SOC 2 report exists today.",
+      "prohibitedAlternatives": [
+        "SOC 2 certified",
+        "SOC 2 compliant",
+        "SOC 2 audited",
+        "SOC 2 aligned",
+        "SOC 2 attested",
+        "SOC 2 Type II report available",
+        "SOC 2準拠",
+        "SOC 2 인증"
+      ],
+      "owner": "trust-and-compliance",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "design-handoff-2026-08-15:trust-center",
+        "operator-attestation:soc2-engagement"
+      ],
+      "evidenceType": "design_approval",
+      "affirmation": "in_progress",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": "2027-01-15T00:00:00Z",
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "SOC 2 in progress",
+          "SOC 2 (in progress)",
+          "SOC 2 program in progress",
+          "SOC 2 Type II examination is in progress",
+          "SOC 2 Type II | In progress",
+          "A SOC 2 Type II examination is in progress"
+        ]
+      },
+      "disclosure": "Report expected Q4 2026; this claim expires and must be re-reviewed if the report has not been evaluated by then.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "coppa-practices",
+      "category": "privacy_compliance",
+      "audience": [
+        "families",
+        "districts",
+        "public"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center",
+        "app_store",
+        "play_store"
+      ],
+      "status": "verified",
+      "publicText": "Consent-first accounts for children under 13: AIVO obtains verifiable parental consent or school authorization before collecting a child's personal information, and does not claim COPPA safe-harbor certification.",
+      "prohibitedAlternatives": [
+        "COPPA certified",
+        "COPPA Safe Harbor certified",
+        "COPPA compliant certified"
+      ],
+      "owner": "trust-and-compliance",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:apps/web/src/content/legal/coppa.md",
+        "repo:services/family-svc/src/routes/consent.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "contractual",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "COPPA practices",
+          "COPPA-aware practices",
+          "consent-first accounts"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "ferpa-practices",
+      "category": "privacy_compliance",
+      "audience": [
+        "districts",
+        "educators",
+        "public"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center"
+      ],
+      "status": "verified",
+      "publicText": "AIVO acts as a school official under FERPA's school-official exception: district data stays district-controlled under district agreements, and AIVO does not re-disclose education records except as the school directs or FERPA permits.",
+      "prohibitedAlternatives": [
+        "FERPA certified",
+        "FERPA audited"
+      ],
+      "owner": "trust-and-compliance",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:apps/web/src/content/legal/ferpa.md"
+      ],
+      "evidenceType": "contract",
+      "affirmation": "contractual",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "FERPA practices",
+          "district data stays district-controlled"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "wcag-target",
+      "category": "accessibility",
+      "audience": [
+        "families",
+        "districts",
+        "procurement",
+        "public"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center",
+        "seo_metadata"
+      ],
+      "status": "verified",
+      "publicText": "AIVO targets WCAG 2.2 AA and publishes tested assistive-technology combinations with dates and known limitations. Conformance is measured by testing, not asserted.",
+      "prohibitedAlternatives": [
+        "WCAG 2.2 AA conformant",
+        "WCAG certified",
+        "fully accessible",
+        "WCAG 2.2 AA compliant"
+      ],
+      "owner": "accessibility",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:apps/web/src/content/legal/accessibility.md",
+        "repo:packages/accessibility-evidence/src/results.json"
+      ],
+      "evidenceType": "internal_test",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "WCAG 2.2 AA target",
+          "targets WCAG 2.2 AA",
+          "Accessibility target across the platform",
+          "WCAG 2.2 AA, as our target"
+        ]
+      },
+      "disclosure": "Internally tested; an external accessibility audit is planned.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "acr-vpat",
+      "category": "accessibility",
+      "audience": [
+        "districts",
+        "procurement"
+      ],
+      "surfaces": [
+        "legal_pages",
+        "trust_center",
+        "help_center"
+      ],
+      "status": "verified",
+      "publicText": "No Accessibility Conformance Report (ACR) is available today. An ACR will be published after a planned external accessibility audit, and not before.",
+      "prohibitedAlternatives": [
+        "VPAT available",
+        "ACR available",
+        "VPAT on request",
+        "current VPAT"
+      ],
+      "owner": "accessibility",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "design-handoff-2026-08-15:trust-center-accessibility"
+      ],
+      "evidenceType": "design_approval",
+      "affirmation": "planned",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2027-02-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "No ACR is available today",
+          "No Accessibility Conformance Report (ACR) is available today",
+          "A formal ACR will be published after the planned external audit"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "penetration-testing",
+      "category": "security_assurance",
+      "audience": [
+        "districts",
+        "procurement"
+      ],
+      "surfaces": [
+        "legal_pages",
+        "trust_center"
+      ],
+      "status": "verified",
+      "publicText": "An independent penetration test is planned. After it is complete, a summary will be available to schools and districts under NDA. Until then, AIVO does not claim independent security testing.",
+      "prohibitedAlternatives": [
+        "periodic third-party penetration testing",
+        "independently penetration tested",
+        "penetration-test summary available",
+        "pen test passed"
+      ],
+      "owner": "security",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "design-handoff-2026-08-15:copy-deck-evidence-dependent"
+      ],
+      "evidenceType": "design_approval",
+      "affirmation": "planned",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "An independent penetration test is planned",
+          "we do not claim independent security testing",
+          "Independent penetration test | Planned"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "encryption",
+      "category": "data_protection",
+      "audience": [
+        "public",
+        "districts"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center"
+      ],
+      "status": "verified",
+      "publicText": "Connections to AIVO services use TLS with insecure connections redirected, and uploaded learner documents and attachments are stored with AES-256 server-side encryption.",
+      "prohibitedAlternatives": [
+        "end-to-end encryption",
+        "military-grade encryption",
+        "encryption in transit and at rest"
+      ],
+      "owner": "security",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:infra/k8s/overlays/hetzner/web-ingress.yaml",
+        "repo:apps/help-center/src/lib/attachments/storage.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "Encryption in transit",
+          "encrypted document storage",
+          "AES-256 server-side encryption",
+          "TLS"
+        ]
+      },
+      "disclosure": "At-rest encryption is claimed for stored documents and attachments, where it is code-verifiable; do not claim blanket at-rest encryption for all data stores without infrastructure evidence.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "mfa",
+      "category": "security_assurance",
+      "audience": [
+        "public",
+        "districts"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center"
+      ],
+      "status": "verified",
+      "publicText": "AIVO supports time-based one-time-code multi-factor authentication, with step-up verification required for sensitive administrative actions.",
+      "prohibitedAlternatives": [
+        "MFA enforced for all users",
+        "hardware-key MFA"
+      ],
+      "owner": "security",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:services/identity-svc/src/services/mfa-totp.ts",
+        "repo:services/identity-svc/src/middleware/requireStepUp.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "multi-factor authentication",
+          "MFA and role-based access",
+          "one-time-code MFA"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "rbac",
+      "category": "security_assurance",
+      "audience": [
+        "public",
+        "districts"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center"
+      ],
+      "status": "verified",
+      "publicText": "Every application surface enforces role-based, relationship-scoped access: parents see their linked learners, teachers see assigned students, therapists see their caseload, and platform operators use purpose-limited, audited support paths.",
+      "prohibitedAlternatives": [],
+      "owner": "security",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:packages/security/src/permissions.ts",
+        "repo:scripts/check-rbac-audit.mjs",
+        "repo:scripts/check-caregiver-scope.mjs"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "role-based access",
+          "role-based, relationship-scoped access"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "backups",
+      "category": "availability",
+      "audience": [
+        "districts",
+        "public"
+      ],
+      "surfaces": [
+        "legal_pages",
+        "trust_center"
+      ],
+      "status": "verified",
+      "publicText": "Databases are backed up automatically.",
+      "prohibitedAlternatives": [
+        "guaranteed zero data loss"
+      ],
+      "owner": "platform-operations",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:infra/backup/pgbackrest.sh"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "Databases are backed up automatically",
+          "Backups with restore verification"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "restore-testing",
+      "category": "availability",
+      "audience": [
+        "districts",
+        "public"
+      ],
+      "surfaces": [
+        "legal_pages",
+        "trust_center"
+      ],
+      "status": "verified",
+      "publicText": "Restore jobs run on a schedule to verify that backups actually restore.",
+      "prohibitedAlternatives": [],
+      "owner": "platform-operations",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:infra/backup/restore-verify-cronjob.yaml",
+        "repo:infra/backup/verify-restore.sh"
+      ],
+      "evidenceType": "operational_record",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "restore jobs run on a schedule",
+          "verify that backups actually restore"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "disaster-recovery",
+      "category": "availability",
+      "audience": [
+        "districts",
+        "procurement"
+      ],
+      "surfaces": [
+        "trust_center"
+      ],
+      "status": "evidence_pending",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "disaster recovery tested",
+        "DR plan in place",
+        "regularly tested disaster recovery"
+      ],
+      "owner": "platform-operations",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "No public DR claim may render until a documented, exercised DR plan exists and an authorized operator records it here.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "rpo-rto",
+      "category": "availability",
+      "audience": [
+        "districts",
+        "procurement"
+      ],
+      "surfaces": [
+        "trust_center"
+      ],
+      "status": "evidence_pending",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "RPO",
+        "RTO",
+        "recovery point objective",
+        "recovery time objective"
+      ],
+      "owner": "platform-operations",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "No committed RPO/RTO targets exist. Publishing any requires operator-recorded, exercised evidence.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "waf-ddos",
+      "category": "security_assurance",
+      "audience": [
+        "districts",
+        "procurement"
+      ],
+      "surfaces": [
+        "trust_center"
+      ],
+      "status": "evidence_pending",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "WAF protected",
+        "DDoS protection guaranteed"
+      ],
+      "owner": "security",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "code_control",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Edge protection exists in infrastructure but has not been operator-confirmed for public claiming.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "subprocessors",
+      "category": "data_protection",
+      "audience": [
+        "districts",
+        "public"
+      ],
+      "surfaces": [
+        "legal_pages",
+        "trust_center",
+        "help_center"
+      ],
+      "status": "verified",
+      "publicText": "AIVO publishes its subprocessor register with data categories, regions, retention, and AI-training stance, and gives schools and districts 30 days' notice before adding or materially changing a subprocessor.",
+      "prohibitedAlternatives": [
+        "[Cloud hosting provider]",
+        "[Payment processor",
+        "[AI model provider"
+      ],
+      "owner": "trust-and-compliance",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:packages/subprocessor-registry/src/registry.json"
+      ],
+      "evidenceType": "design_approval",
+      "affirmation": "contractual",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "subprocessor register",
+          "30 days' notice",
+          "subprocessor list"
+        ]
+      },
+      "disclosure": "Vendor-contract verification for each register row is tracked in docs/compliance/external-blockers.md.",
+      "reportAvailability": "public",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "no-third-party-model-training",
+      "category": "ai_governance",
+      "audience": [
+        "families",
+        "districts",
+        "public"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center",
+        "app_store",
+        "play_store"
+      ],
+      "status": "verified",
+      "publicText": "Model providers are contractually prohibited from using learner data to train or improve their models, and AIVO never uses personally identifiable learner data to train third-party foundation models.",
+      "prohibitedAlternatives": [],
+      "owner": "ai-governance",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "subprocessor-register:anthropic",
+        "repo:apps/web/src/content/legal/privacy.md"
+      ],
+      "evidenceType": "contract",
+      "affirmation": "contractual",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "never train",
+          "training prohibited by contract",
+          "contractually prohibited from using learner data",
+          "contractually barred from training on learner data",
+          "Zero learner records used to train third-party models",
+          "do not use learner data to train or fine-tune any third-party foundation model",
+          "No third-party model training"
+        ]
+      },
+      "disclosure": "Cite the subprocessor register when making this claim.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "accessibility-at-support",
+      "category": "accessibility",
+      "audience": [
+        "families",
+        "districts",
+        "public"
+      ],
+      "surfaces": [
+        "legal_pages",
+        "trust_center",
+        "help_center"
+      ],
+      "status": "verified",
+      "publicText": "Tested assistive-technology combinations are published with results and dates: NVDA 2026.1 (Chrome 128, Windows 11) and JAWS 2026 (Edge 128, Windows 11) pass core journeys; VoiceOver (Safari, iOS 19) and 2-switch scanning (iPadOS 19) pass learner journeys; TalkBack (Android 16) is partial with one known issue; Dragon voice control is not yet tested.",
+      "prohibitedAlternatives": [
+        "supports all screen readers",
+        "works with every assistive technology"
+      ],
+      "owner": "accessibility",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:packages/accessibility-evidence/src/results.json"
+      ],
+      "evidenceType": "internal_test",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "Passes core journeys",
+          "Passes learner journeys",
+          "Not yet tested",
+          "tested assistive-technology combinations"
+        ]
+      },
+      "disclosure": "\"Supported\" may appear only next to a tested combination with a date.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "research-relationships",
+      "category": "research",
+      "audience": [
+        "public",
+        "districts"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center"
+      ],
+      "status": "verified",
+      "publicText": "AIVO's methodology draws on published, peer-reviewed learning-science research. AIVO does not claim institutional partnerships or endorsements, and will name a research relationship only when a formal agreement exists.",
+      "prohibitedAlternatives": [
+        "informed by research associated with institutions",
+        "research associated with institutions such as",
+        "Stanford University, the MIT Media Lab",
+        "research partnership with"
+      ],
+      "owner": "trust-and-compliance",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "design-handoff-2026-08-15:remediation-docs-audit"
+      ],
+      "evidenceType": "design_approval",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2027-02-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "draws on published, peer-reviewed learning-science research",
+          "draws on published learning-science research"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "efficacy-metrics",
+      "category": "research",
+      "audience": [
+        "public"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "app_store",
+        "play_store"
+      ],
+      "status": "withdrawn",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "students improve by",
+        "proven to improve outcomes",
+        "% improvement in",
+        "clinically proven"
+      ],
+      "owner": "trust-and-compliance",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "external_report",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2027-02-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "No efficacy study exists. Efficacy claims require an independent study recorded as external_report evidence.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "testimonials",
+      "category": "testimonials",
+      "audience": [
+        "public"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "app_store",
+        "play_store"
+      ],
+      "status": "withdrawn",
+      "publicText": "",
+      "prohibitedAlternatives": [
+        "my autistic son actually asks to do his math",
+        "It’s completely changed our evenings",
+        "five-star"
+      ],
+      "owner": "marketing",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2027-02-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Testimonials render only once real, consented quotes exist with documented provenance recorded here.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "app-availability",
+      "category": "app_availability",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "app_store",
+        "play_store"
+      ],
+      "status": "evidence_pending",
+      "publicText": "",
+      "prohibitedAlternatives": [],
+      "owner": "mobile",
+      "approvers": [],
+      "evidenceRefs": [],
+      "evidenceType": "operational_record",
+      "affirmation": "self_assessed",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": null,
+      "expiresAt": null,
+      "nextReviewAt": "2026-10-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {},
+      "disclosure": "Store badges render only when live store URLs are configured (NEXT_PUBLIC_APP_STORE_URL / NEXT_PUBLIC_PLAY_STORE_URL); the AppStoreBadges component returns null otherwise, and a unit test pins that.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "tutor-count",
+      "category": "product_scope",
+      "audience": [
+        "public",
+        "families",
+        "districts"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "help_center",
+        "app_store",
+        "play_store",
+        "seo_metadata",
+        "in_product"
+      ],
+      "status": "verified",
+      "publicText": "14 specialized tutors covering 16 subjects, coordinated by one AIVO Adaptive Intelligence Engine.",
+      "prohibitedAlternatives": [
+        "16 tutors",
+        "15 tutors",
+        "13 tutors"
+      ],
+      "owner": "product",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:packages/aivo-intelligence-contracts/src/vocabulary.ts",
+        "repo:scripts/check-tutor-agent-gates.mjs"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2027-02-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "14 specialized tutors",
+          "14 AI tutors",
+          "14 subject tutors",
+          "all 14 tutors",
+          "All 14 tutors"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "subject-count",
+      "category": "product_scope",
+      "audience": [
+        "public",
+        "families",
+        "districts"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "help_center",
+        "app_store",
+        "play_store",
+        "seo_metadata",
+        "in_product"
+      ],
+      "status": "verified",
+      "publicText": "16 subjects across 14 tutors: Sage teaches Reading and Writing, and Compass teaches Executive Function and Life Skills.",
+      "prohibitedAlternatives": [
+        "14 subjects",
+        "15 subjects",
+        "17 subjects"
+      ],
+      "owner": "product",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:packages/aivo-intelligence-contracts/src/vocabulary.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2027-02-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "16 subjects",
+          "all 16 subjects",
+          "All 16 subjects"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "pricing-trial",
+      "category": "pricing",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "help_center",
+        "app_store",
+        "play_store",
+        "in_product",
+        "seo_metadata"
+      ],
+      "status": "verified",
+      "publicText": "Free is $0 forever with no card. Pro is $39.99 per learner per month and Premium is $59.99 per learner per month, each with a 14-day free trial and no card required. Every subscription covers exactly one learner; families add any number of learners, each billed on their own plan. AIVO Focus is a $9.99 per learner per month add-on.",
+      "prohibitedAlternatives": [
+        "Up to 3 learners",
+        "Up to 5 learners",
+        "Up to 4 learners",
+        "30-day free trial",
+        "card required up front",
+        "a card is required to start the trial"
+      ],
+      "owner": "billing",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:packages/billing-entitlements/src/plans.ts",
+        "repo:packages/billing-entitlements/src/addons.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "14-day free trial",
+          "$39.99",
+          "$59.99",
+          "$9.99",
+          "per learner per month",
+          "/learner/month",
+          "every subscription covers a single learner",
+          "each billed per learner"
+        ]
+      },
+      "disclosure": "All pricing prose derives from PLAN_CATALOG v2026-08-15.1; the drift test pins it.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "model-disclosure",
+      "category": "ai_governance",
+      "audience": [
+        "public",
+        "districts",
+        "procurement"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center"
+      ],
+      "status": "verified",
+      "publicText": "The AIVO Adaptive Intelligence Engine (AIVO's proprietary decision layer) decides what to teach, how to adapt it, and which approved supports to use. Tutor dialogue and lesson text are generated through contracted model providers. AIVO does not operate a proprietary foundation model in production.",
+      "prohibitedAlternatives": [
+        "proprietary foundation model in production",
+        "every tutor runs on a deployed proprietary foundation model",
+        "separately trained foundation model for each learner",
+        "AIVO EduCore powers",
+        "powered by AIVO EduCore"
+      ],
+      "owner": "ai-governance",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:services/tutor-svc/src/agent/profiles.ts",
+        "repo:packages/aivo-intelligence-contracts/src/model-plane.ts",
+        "repo:ml/artifacts/aivo-educore-v0.1.0/scorecard.json"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "AIVO does not operate a proprietary foundation model in production",
+          "AIVO Adaptive Intelligence Engine decides what to teach"
+        ]
+      },
+      "disclosure": "AIVO EduCore may be described as serving only after: evaluation against the exact artifact, a passing scorecard, an approved deployment binding, production certification, nonzero controlled rollout, a monitored canary, a rollback path, and an approved updated public claim.",
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "no-emotion-inference",
+      "category": "ai_governance",
+      "audience": [
+        "public",
+        "families"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center",
+        "app_store",
+        "play_store",
+        "in_product"
+      ],
+      "status": "verified",
+      "publicText": "AIVO never infers emotions and never makes diagnoses. It adapts from observable learning signals: practice results, response patterns, chosen breaks, and supports adults approve.",
+      "prohibitedAlternatives": [
+        "reads the child’s energy and frustration levels",
+        "before meltdowns occur",
+        "detects meltdowns",
+        "prevents meltdowns",
+        "predicts meltdowns",
+        "reads emotions",
+        "knows how your child feels",
+        "diagnoses frustration"
+      ],
+      "owner": "ai-governance",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:apps/web/src/lib/brain-clone/language.ts",
+        "design-handoff-2026-08-15:copy-deck-prohibited"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "never infers emotions",
+          "never guesses emotions",
+          "AIVO never guesses emotions",
+          "observable learning signals"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    },
+    {
+      "claimId": "virtual-brain-governance",
+      "category": "ai_governance",
+      "audience": [
+        "families",
+        "public",
+        "districts"
+      ],
+      "surfaces": [
+        "marketing_web",
+        "legal_pages",
+        "trust_center",
+        "help_center",
+        "app_store",
+        "play_store",
+        "in_product"
+      ],
+      "status": "verified",
+      "publicText": "The Virtual Brain is a governed learner profile your family reviews, corrects, exports, and can delete. Every entry shows its source, contributor, and freshness, and parent corrections are reviewed rather than silently applied.",
+      "prohibitedAlternatives": [
+        "Brain Clone",
+        "digital twin",
+        "a living digital twin"
+      ],
+      "owner": "product",
+      "approvers": [
+        "design-handoff-2026-08-15"
+      ],
+      "evidenceRefs": [
+        "repo:services/family-svc/src/routes/brain-corrections.ts",
+        "repo:services/data-governance-svc/src/services/deletion-workflow.ts"
+      ],
+      "evidenceType": "code_control",
+      "affirmation": "internally_tested",
+      "independentValidator": null,
+      "effectiveAt": "2026-08-15",
+      "verifiedAt": "2026-08-15",
+      "expiresAt": null,
+      "nextReviewAt": "2026-11-15",
+      "locales": [
+        "en"
+      ],
+      "localizedText": {
+        "en": [
+          "Virtual Brain",
+          "governed learner profile",
+          "Governed Learner Profile"
+        ]
+      },
+      "disclosure": null,
+      "reportAvailability": "none",
+      "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
+    }
+  ]
+}

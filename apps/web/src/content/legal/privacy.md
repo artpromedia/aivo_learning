@@ -420,8 +420,8 @@ Minneapolis, MN 55413, USA
 | 26 | Payment token / card brand / last 4 | Checkout | U,P | Process payments; fraud prevention | N | K,O | Payment processor; accounting | As required by tax law |
 | 27 | Billing postal code / contact | Checkout | U | Tax; invoicing; fraud signals | N | K,O | Payment processor; accounting | [5–7]y |
 | 28 | Transaction / invoice history | Billing | A,P | Accounting; support; tax | N | K,O | Accounting | [5–7]y |
-| 29 | Support tickets & email content | Support | U,S | Provide support; improve | N* | F,K | Support/email vendors | [12–36]m |
-| 30 | Survey responses | Feedback | U,S | Improve service | N | C,F | Survey/email vendors | [12–36]m |
+| 29 | Support tickets & email content | Support | U,S | Provide support; improve | N* | F,K | Support/email vendors | Resolution plus a limited period |
+| 30 | Survey responses | Feedback | U,S | Improve service | N | C,F | Survey/email vendors | Limited period |
 | 31 | Marketing subscription status (adults) | Sign‑up forms | U | Outreach to parents/schools | N | C,F | Email/marketing vendors | Until unsubscribe + limited |
 | 32 | Collaborator (therapist/tutor) identity | Invitation | U,S | Enable authorized collaboration | N | K | Authorized parent/school | While access granted |
 | 33 | Eye‑gaze selection coordinates | Assistive input | L,A | Operate the interface for the learner | N** | K,C | None beyond operation; hosting | Not retained as biometric template (§5.5) |

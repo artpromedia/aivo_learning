@@ -22,9 +22,12 @@ function GooglePlayLogo(props: Readonly<React.SVGProps<SVGSVGElement>>) {
 
 /**
  * App Store + Google Play download buttons for the mobile app, styled for the dark
- * final-CTA band on the landing page. Store URLs live in src/lib/app-stores.ts.
+ * final-CTA band on the landing page. Store URLs live in src/lib/app-stores.ts and
+ * are null until an operator configures the live listing for the environment —
+ * a badge that 404s is a false availability claim, so nothing renders until then.
  */
 export async function AppStoreBadges() {
+  if (!APP_STORE_URL && !PLAY_STORE_URL) return null;
   const t = await getTranslations("marketing.appDownload");
   const badge =
     "inline-flex items-center gap-2.5 rounded-pill bg-[#14101F]/80 px-5 py-3 font-heading text-[15px] font-semibold text-white ring-1 ring-white/25 transition hover:bg-[#14101F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary";
@@ -32,12 +35,16 @@ export async function AppStoreBadges() {
     <div className="mt-8 border-t border-white/15 pt-6">
       <p className="text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-white/75">{t("label")}</p>
       <div className="mt-3.5 flex flex-wrap justify-center gap-3">
-        <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={badge}>
-          <AppleLogo className="size-5" /> {t("appStore")}
-        </a>
-        <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className={badge}>
-          <GooglePlayLogo className="size-[18px]" /> {t("playStore")}
-        </a>
+        {APP_STORE_URL ? (
+          <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className={badge}>
+            <AppleLogo className="size-5" /> {t("appStore")}
+          </a>
+        ) : null}
+        {PLAY_STORE_URL ? (
+          <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className={badge}>
+            <GooglePlayLogo className="size-[18px]" /> {t("playStore")}
+          </a>
+        ) : null}
       </div>
     </div>
   );
