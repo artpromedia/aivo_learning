@@ -5,9 +5,10 @@
 # Post-deploy health smoke test for every deployable AIVO service/webapp listed
 # in ci/components.json. The shallow health-endpoint check is REQUIRED (fail
 # closed): every probed component must return HTTP 200. Deep dependency checks
-# (DB / Redis / event-bus / object-store / email-sink / billing-read /
-# auth-read) are ADVISORY: they are parsed from the aggregated /health|/readyz
-# payload and logged, but do not by themselves fail the run.
+# exposed in health payloads are logged. The transactional-email rail is a
+# critical exception: comms-svc's explicit /api/comms/health readiness endpoint
+# is also REQUIRED in in-cluster smoke, because /health intentionally remains a
+# dependency-free Kubernetes liveness probe.
 #
 # Usage (pick one target mode):
 #   A) explicit base URL (same host serves all probed paths):
@@ -121,7 +122,6 @@ for name in "${CANDIDATES[@]}"; do
   fi
 
   # ADVISORY (best-effort): inspect aggregated dependency checks in the payload.
-  # We do NOT fail the run on these; they are logged for operator visibility.
   for dep in database db postgres redis cache event-bus eventBus events object-store objectStore s3 email email-sink billing auth; do
     dep_status="$(jq -r --arg d "${dep}" '
       (.checks[$d].status? // .dependencies[$d].status? // .details[$d].status? // empty)' \
@@ -132,6 +132,25 @@ for name in "${CANDIDATES[@]}"; do
     fi
   done
   rm -f "${body_file}"
+
+  # REQUIRED critical rail: /health for comms-svc intentionally proves only
+  # process liveness. In-cluster release certification must additionally prove
+  # authenticated Postmark access, the email_outbox migration/table, and that
+  # the drain worker has not been disabled. This is skipped for --base-url mode
+  # because the public app origin does not route the internal comms endpoint.
+  if [ "${name}" = "comms-svc" ] && [ -z "${BASE_URL}" ]; then
+    deep_url="http://${k8s}.${NAMESPACE}.svc.cluster.local:${port}/api/comms/health"
+    deep_body="$(mktemp)"
+    deep_code="$(curl -sS --max-time "${TIMEOUT}" -o "${deep_body}" -w '%{http_code}' "${deep_url}" || echo 000)"
+    if [ "${deep_code}" = "200" ]; then
+      echo "PASS ${name} transactional-email rail -> ${deep_url} [200]"
+    else
+      detail="$(jq -c '.checks // .' "${deep_body}" 2>/dev/null || cat "${deep_body}" 2>/dev/null || true)"
+      REQUIRED_FAIL+=("${name}: transactional-email rail ${deep_url} returned ${deep_code} (want 200) ${detail}")
+      echo "FAIL ${name} transactional-email rail -> ${deep_url} [${deep_code}] ${detail}" >&2
+    fi
+    rm -f "${deep_body}"
+  fi
 done
 
 echo
