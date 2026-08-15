@@ -11,30 +11,73 @@
  */
 const token = (process.env.POSTMARK_API_TOKEN ?? "").trim();
 if (!token) {
-  console.log("POSTMARK_API_TOKEN is not set in this pod - cannot query provider events.");
+  console.log(
+    "POSTMARK_API_TOKEN is not set in this pod - cannot query provider events.",
+  );
   process.exit(0);
 }
 const filter = (process.env.EVENTS_FILTER_EMAIL ?? "").trim();
 const mask = (e) =>
-  typeof e === "string" && e.includes("@") ? `${e.slice(0, 2)}***@${e.split("@").pop()}` : String(e);
+  typeof e === "string" && e.includes("@")
+    ? `${e.slice(0, 2)}***@${e.split("@").pop()}`
+    : String(e);
 const api = async (path) => {
   const res = await fetch(`https://api.postmarkapp.com${path}`, {
     headers: { Accept: "application/json", "X-Postmark-Server-Token": token },
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`Postmark API ${path.split("?")[0]} returned HTTP ${res.status}`);
+  if (!res.ok)
+    throw new Error(
+      `Postmark API ${path.split("?")[0]} returned HTTP ${res.status}`,
+    );
   return res.json();
 };
 
 try {
+  // WHICH server is this pod actually talking to? A valid token can belong to
+  // a different Postmark server than the one the operator verified the
+  // sending domain on — or to a Sandbox-type server that accepts mail with
+  // MessageIDs but never delivers. Print the identity so that mismatch is
+  // impossible to miss. The token itself is never printed; the fingerprint
+  // lets operators compare pods without revealing it.
+  const { createHash } = await import("node:crypto");
+  const fp = createHash("sha256").update(token).digest("hex").slice(0, 8);
+  const server = await api("/server");
+  console.log(`== server identity (pod ${process.env.HOSTNAME ?? "?"}) ==`);
+  console.log(
+    `  name="${server.Name}" id=${server.ID} deliveryType=${server.DeliveryType ?? "?"} tokenFingerprint=${fp}`,
+  );
+  if (String(server.DeliveryType).toLowerCase() === "sandbox") {
+    console.log(
+      "  !! SANDBOX server: it accepts messages and issues MessageIDs but NEVER delivers real mail.",
+    );
+  }
+
+  const unfiltered = await api(`/messages/outbound?count=8&offset=0`);
+  console.log(
+    `\n== latest outbound messages on THIS server, any recipient (${unfiltered.TotalCount ?? 0} total) ==`,
+  );
+  if ((unfiltered.Messages ?? []).length === 0)
+    console.log("  (none — this server has never sent anything)");
+  for (const m of (unfiltered.Messages ?? []).slice(0, 8)) {
+    const to = (m.Recipients ?? []).map(mask).join(",");
+    console.log(
+      `  ${m.ReceivedAt} to=${to} status=${m.Status} subject="${(m.Subject ?? "").slice(0, 60)}"`,
+    );
+  }
+
   const q = filter ? `&recipient=${encodeURIComponent(filter)}` : "";
   const list = await api(`/messages/outbound?count=8&offset=0${q}`);
   const messages = list.Messages ?? [];
-  console.log(`== latest outbound messages${filter ? ` to ${mask(filter)}` : ""} (${list.TotalCount ?? messages.length} total) ==`);
+  console.log(
+    `\n== latest outbound messages${filter ? ` to ${mask(filter)}` : ""} (${list.TotalCount ?? messages.length} total) ==`,
+  );
   if (messages.length === 0) console.log("  (none found)");
   for (const m of messages.slice(0, 8)) {
     const to = (m.Recipients ?? []).map(mask).join(",");
-    console.log(`  ${m.ReceivedAt} to=${to} status=${m.Status} subject="${(m.Subject ?? "").slice(0, 60)}"`);
+    console.log(
+      `  ${m.ReceivedAt} to=${to} status=${m.Status} subject="${(m.Subject ?? "").slice(0, 60)}"`,
+    );
   }
   console.log("\n== per-message delivery events (newest 5) ==");
   for (const m of messages.slice(0, 5)) {
@@ -44,15 +87,24 @@ try {
     for (const ev of d.MessageEvents ?? []) {
       const det = ev.Details ?? {};
       const note = det.DeliveryMessage || det.Summary || det.BounceID || "";
-      console.log(`    - ${ev.Type} @ ${ev.ReceivedAt}${det.DestinationServer ? ` via ${det.DestinationServer}` : ""}${note ? `: ${String(note).slice(0, 300)}` : ""}`);
+      console.log(
+        `    - ${ev.Type} @ ${ev.ReceivedAt}${det.DestinationServer ? ` via ${det.DestinationServer}` : ""}${note ? `: ${String(note).slice(0, 300)}` : ""}`,
+      );
     }
-    if ((d.MessageEvents ?? []).length === 0) console.log("    - (no events yet - still in transit or provider has not recorded delivery)");
+    if ((d.MessageEvents ?? []).length === 0)
+      console.log(
+        "    - (no events yet - still in transit or provider has not recorded delivery)",
+      );
   }
   const sup = await api(`/message-streams/outbound/suppressions/dump`);
   const suppressions = sup.Suppressions ?? [];
-  console.log(`\n== suppressions on the outbound stream: ${suppressions.length} ==`);
+  console.log(
+    `\n== suppressions on the outbound stream: ${suppressions.length} ==`,
+  );
   for (const s of suppressions.slice(0, 10)) {
-    console.log(`  ${mask(s.EmailAddress)} reason=${s.SuppressionReason} origin=${s.Origin} created=${s.CreatedAt}`);
+    console.log(
+      `  ${mask(s.EmailAddress)} reason=${s.SuppressionReason} origin=${s.Origin} created=${s.CreatedAt}`,
+    );
   }
 } catch (err) {
   console.log(`provider-events query failed: ${err?.message ?? err}`);
