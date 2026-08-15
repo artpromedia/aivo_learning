@@ -98,7 +98,7 @@ const sql = postgres(process.env.DATABASE_URL ?? "", {
   connect_timeout: 10,
 });
 
-const filterEmail = (process.argv[2] ?? "").trim().toLowerCase();
+const filterEmail = (process.env.OUTBOX_FILTER_EMAIL ?? process.argv[2] ?? "").trim().toLowerCase();
 
 try {
   const counts = await sql`
