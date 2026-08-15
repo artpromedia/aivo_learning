@@ -46,6 +46,13 @@ export function governanceSubscribers(): Subscriber[] {
     { name: "integration-svc", baseUrl: url("INTEGRATION_SVC_URL", "http://localhost:3015") },
     { name: "learning-svc", baseUrl: url("LEARNING_SVC_URL", "http://localhost:3012") },
     {
+      // IEP source documents + ingestion review rows (WS7). assessment-svc
+      // mounts the generic subscriber pair (src/routes/governance.ts) and
+      // deletes the stored source OBJECTS before the rows.
+      name: "assessment-svc",
+      baseUrl: url("ASSESSMENT_SVC_URL", "http://localhost:3012"),
+    },
+    {
       // Speech Buddy transcripts (data class `speech_transcripts`, see
       // services/catalog-store.ts). ai-svc keeps them in S3+KMS and exposes
       // internal DSAR routes instead of the generic subscriber pair — see
