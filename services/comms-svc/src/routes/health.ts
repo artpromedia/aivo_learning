@@ -45,10 +45,23 @@ export async function pingPostmark(
       signal: controller.signal,
     });
     if (!response.ok) {
+      // Surface Postmark's own explanation (InvalidAPIKey, pending approval, …)
+      // so the operator rotating the secret sees WHY inline instead of curling.
+      let providerMessage = "";
+      try {
+        const body = (await response.json()) as { Message?: string } | null;
+        if (body?.Message) providerMessage = ` — ${body.Message}`;
+      } catch {
+        // no JSON body — status alone will have to do
+      }
+      const sandboxHint =
+        trimmed.toUpperCase() === "POSTMARK_API_TEST"
+          ? " (POSTMARK_API_TEST is the sandbox token: it cannot pass this credential probe and never delivers real mail — configure a real Server API token)"
+          : "";
       return {
         ok: false,
         latencyMs: Date.now() - started,
-        error: `Postmark credential probe returned HTTP ${response.status}`,
+        error: `Postmark credential probe returned HTTP ${response.status}${providerMessage}${sandboxHint}`,
       };
     }
     return { ok: true, latencyMs: Date.now() - started };
