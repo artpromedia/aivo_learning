@@ -2,12 +2,19 @@
  * Centralized SEO / GEO helpers.
  *
  * SITE_URL is used as the metadataBase so canonical, OpenGraph, and JSON-LD
- * URLs resolve to absolute addresses. Override via NEXT_PUBLIC_SITE_URL.
+ * URLs resolve to absolute addresses. aivolearning.com (apex, no www) is the
+ * one canonical public host; www permanently redirects to it (middleware.ts).
+ *
+ * Override via NEXT_PUBLIC_WEB_SITE_URL. The web app deliberately does NOT
+ * read the shared NEXT_PUBLIC_SITE_URL variable: that name is owned by the
+ * help center (help.aivolearning.com) in the environment templates, and
+ * inheriting it here would point every canonical, hreflang, OG URL, sitemap,
+ * and JSON-LD @id at the wrong host.
  */
 import { getLocale } from "next-intl/server";
 import { locales, defaultLocale, hreflang, localePath, ogLocale } from "@/i18n/config";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://aivolearning.com").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_WEB_SITE_URL ?? "https://aivolearning.com").replace(/\/$/, "");
 export const SITE_NAME = "AIVO Learning";
 export const LEGAL_NAME = "Aivo AI Learning Technologies Inc.";
 

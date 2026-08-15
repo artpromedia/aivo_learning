@@ -17,18 +17,21 @@
   "hostRouting": {
     "app.aivolearning.com": "web-learner",
     "help.aivolearning.com": "web-help-center",
-    "admin.aivolearning.com": "web-platform-admin"
+    "admin.aivolearning.com": "web-platform-admin",
+    "aivolearning.com": "web-learner"
+  },
+  "hostRedirects": {
+    "_comment": "Hosts that MUST answer a permanent redirect (301/308) to the target, preserving path and query. aivolearning.com is the one canonical public host; the www variant is owned by apps/web middleware plus the edge. The smoke gate fails if a redirect host serves content, redirects non-permanently, or points anywhere but the target.",
+    "www.aivolearning.com": "https://aivolearning.com"
   },
   "hostRoutingExternal": {
-    "_comment": "Hosts served by the EXTERNAL *.aivolearning.com marketing site (a separate origin / Cloudflare wildcard), NOT by this repo's ingress or any component here. A 200 is EXPECTED and is NOT a routing gap. The smoke gate logs these informationally, but still FAILS if one of THIS repo's app markers (/api/health .marker) answers for the host — i.e. if a repo app ever wrongly claims a marketing host.",
-    "aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
+    "_comment": "Hosts believed served by an EXTERNAL *.aivolearning.com wildcard origin, NOT by this repo's ingress. A 200 is EXPECTED and is NOT a routing gap, but the smoke gate still FAILS if one of THIS repo's app markers answers for the host. NOTE (2026-08-15): the apex was moved OUT of this list because it verifiably answers with this repo's web app marker; teacher/parent/district still need the same operator verification.",
     "teacher.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
     "parent.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",
     "district.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)"
   },
   "hostRoutingGaps": {
     "_comment": "Hosts that MUST stay dark: they have NO deployable app in this repo AND are not served by the external marketing site. The host-routing smoke gate FAILS if any answers 200 — that would mean a real app is answering for a route we do not own. Verified 2026-07-09: these return 404/308, the expected safe state.",
-    "www.aivolearning.com": "web-marketing (no app in repo; 308 redirect today)",
     "author.aivolearning.com": "web-author (no app in repo)",
     "creator.aivolearning.com": "web-creator (no app in repo)",
     "docs.aivolearning.com": "web-dev-portal (no app in repo)"

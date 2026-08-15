@@ -75,9 +75,28 @@ function withAdminNoindex(res: NextResponse, pathname: string): NextResponse {
   return res;
 }
 
+/**
+ * aivolearning.com is the one canonical public host. The www variant must
+ * permanently redirect to the equivalent apex route (path + query preserved)
+ * so search engines consolidate on apex and no second copy of the site is
+ * indexed. The edge also 308s today; owning the redirect here keeps the
+ * behavior code-reviewed and testable instead of an unversioned edge rule.
+ */
+export const CANONICAL_PUBLIC_HOST = "aivolearning.com";
+const WWW_HOST = `www.${CANONICAL_PUBLIC_HOST}`;
+
 export function middleware(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
   const seg = pathname.split("/")[1] ?? "";
+
+  const host = (req.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  if (host === WWW_HOST) {
+    const url = req.nextUrl.clone();
+    url.host = CANONICAL_PUBLIC_HOST;
+    url.port = "";
+    url.protocol = "https:";
+    return withSecurityHeaders(NextResponse.redirect(url, 308));
+  }
 
   // Admin separation (§4): this customer-facing app must NEVER expose the
   // Platform Admin surface. Any /platform/** (or legacy /admin/platform/**)
