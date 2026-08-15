@@ -97,8 +97,16 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // lib/rbac/intel.ts, not in this coarse console map.
     "intel-overview": "manage", "intel-sources": "manage", "intel-sync": "manage",
     "intel-review": "manage", "intel-coverage": "manage", "intel-licenses": "manage",
-    "intel-datasets": "manage", "intel-campaigns": "manage", "intel-evals": "manage",
-    "intel-deployments": "manage", "intel-policy": "manage", "intel-alerts": "manage",
+    "intel-policy": "manage", "intel-alerts": "manage",
+    // Model Operations (EduCore Production spec 02): super is the design's
+    // Platform Administrator — manage all 13 consoles. Finer capabilities
+    // (candidate decisions, dataset approval, release approval, kill switch)
+    // live in lib/rbac/model-ops.ts.
+    "model-ops-overview": "manage", "model-ops-candidates": "manage", "model-ops-bakeoffs": "manage",
+    "model-ops-datasets": "manage", "model-ops-campaigns": "manage", "model-ops-evals": "manage",
+    "model-ops-artifacts": "manage", "model-ops-deployments": "manage", "model-ops-tutors": "manage",
+    "model-ops-routing": "manage", "model-ops-capacity": "manage", "model-ops-incidents": "manage",
+    "model-ops-audit": "manage",
   },
   devops: {
     overview: "read", notifications: "read", "system-health": "manage", jobs: "manage", "feature-flags": "manage",
@@ -109,13 +117,22 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // Intel consoles: Auditor seat — sees everything, mutates nothing.
     "intel-overview": "read", "intel-sources": "read", "intel-sync": "read",
     "intel-review": "read", "intel-coverage": "read", "intel-licenses": "read",
-    "intel-datasets": "read", "intel-campaigns": "read", "intel-evals": "read",
-    "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "read",
+    "intel-policy": "read", "intel-alerts": "read",
+    // Model Operations: devops carries the design's ML Platform Engineer seat
+    // (spec 02) — manage on campaigns + capacity, read everywhere else.
+    "model-ops-overview": "read", "model-ops-candidates": "read", "model-ops-bakeoffs": "read",
+    "model-ops-datasets": "read", "model-ops-campaigns": "manage", "model-ops-evals": "read",
+    "model-ops-artifacts": "read", "model-ops-deployments": "read", "model-ops-tutors": "read",
+    "model-ops-routing": "read", "model-ops-capacity": "manage", "model-ops-incidents": "read",
+    "model-ops-audit": "read",
   },
   finance: {
     overview: "read", notifications: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage",
     coupons: "manage", seats: "manage", "collaboration-limits": "manage", tenants: "read",
     compliance: "read", exports: "read", integrations: "read",
+    // Model Operations: the design's FinOps Reviewer seat (spec 02) — manage
+    // on cost guardrails (Capacity & Cost console), read on the overview.
+    "model-ops-overview": "read", "model-ops-capacity": "manage",
   },
   sales: {
     overview: "read", notifications: "read", tenants: "manage", billing: "read", padwaitlist: "read", subscriptions: "read",
@@ -139,12 +156,23 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // alerts/audit consoles; everything else is read.
     "intel-overview": "read", "intel-sources": "read", "intel-sync": "read",
     "intel-review": "read", "intel-coverage": "read", "intel-licenses": "manage",
-    "intel-datasets": "read", "intel-campaigns": "read", "intel-evals": "read",
-    "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "manage",
+    "intel-policy": "read", "intel-alerts": "manage",
+    // Model Operations: security carries the design's Legal & Compliance,
+    // Responsible AI and Security Reviewer seats (spec 02) — manage on
+    // candidate decisions, evaluations and incidents; read elsewhere. The
+    // audit console is immutable/read-only for everyone by contract.
+    "model-ops-overview": "read", "model-ops-candidates": "manage", "model-ops-bakeoffs": "read",
+    "model-ops-datasets": "read", "model-ops-campaigns": "read", "model-ops-evals": "manage",
+    "model-ops-artifacts": "read", "model-ops-deployments": "read", "model-ops-tutors": "read",
+    "model-ops-routing": "read", "model-ops-capacity": "read", "model-ops-incidents": "manage",
+    "model-ops-audit": "read",
   },
   support: {
     overview: "read", notifications: "read", support: "manage", impersonation: "manage", tenants: "read",
     learners: "read", exports: "read", "focus-ops": "read", integrations: "read",
+    // Model Operations: Support Operator seat (spec 02) — read on the
+    // overview, tutor readiness and incidents only.
+    "model-ops-overview": "read", "model-ops-tutors": "read", "model-ops-incidents": "read",
   },
   // Read-only across the operational surfaces an engineer needs to debug with.
   // No manage anywhere: an engineer who needs to change production asks the
@@ -158,8 +186,14 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // Intel consoles: Auditor seat — read everything, mutate nothing.
     "intel-overview": "read", "intel-sources": "read", "intel-sync": "read",
     "intel-review": "read", "intel-coverage": "read", "intel-licenses": "read",
-    "intel-datasets": "read", "intel-campaigns": "read", "intel-evals": "read",
-    "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "read",
+    "intel-policy": "read", "intel-alerts": "read",
+    // Model Operations: the design's Read-Only Auditor seat (spec 02) — read
+    // every console, mutate nothing.
+    "model-ops-overview": "read", "model-ops-candidates": "read", "model-ops-bakeoffs": "read",
+    "model-ops-datasets": "read", "model-ops-campaigns": "read", "model-ops-evals": "read",
+    "model-ops-artifacts": "read", "model-ops-deployments": "read", "model-ops-tutors": "read",
+    "model-ops-routing": "read", "model-ops-capacity": "read", "model-ops-incidents": "read",
+    "model-ops-audit": "read",
   },
   // Support minus impersonation. `impersonation` is absent on purpose and the
   // rbac test asserts it stays absent — this is the whole point of splitting
@@ -167,6 +201,9 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   care: {
     overview: "read", notifications: "read", support: "manage", tenants: "read", learners: "read",
     integrations: "read",
+    // Model Operations: same Support Operator visibility as `support` — read
+    // on the overview, tutor readiness and incidents only.
+    "model-ops-overview": "read", "model-ops-tutors": "read", "model-ops-incidents": "read",
   },
 };
 
@@ -256,8 +293,16 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
     label: "Intelligence Operations",
     keys: [
       "intel-overview", "intel-sources", "intel-sync", "intel-review", "intel-coverage",
-      "intel-licenses", "intel-datasets", "intel-campaigns", "intel-evals",
-      "intel-deployments", "intel-policy", "intel-alerts",
+      "intel-licenses", "intel-policy", "intel-alerts",
+    ],
+  },
+  {
+    label: "Model Operations",
+    keys: [
+      "model-ops-overview", "model-ops-candidates", "model-ops-bakeoffs", "model-ops-datasets",
+      "model-ops-campaigns", "model-ops-evals", "model-ops-artifacts", "model-ops-deployments",
+      "model-ops-tutors", "model-ops-routing", "model-ops-capacity", "model-ops-incidents",
+      "model-ops-audit",
     ],
   },
 ];
@@ -333,10 +378,26 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   "intel-review": Permission.PlatformRead,
   "intel-coverage": Permission.PlatformRead,
   "intel-licenses": Permission.PlatformRead,
-  "intel-datasets": Permission.PlatformRead,
-  "intel-campaigns": Permission.PlatformRead,
-  "intel-evals": Permission.PlatformRead,
-  "intel-deployments": Permission.PlatformRead,
   "intel-policy": Permission.PlatformRead,
   "intel-alerts": Permission.PlatformRead,
+  // Model Operations consoles (EduCore Production spec 02): SEEING any of
+  // them is platform-read — the same permission the four absorbed intel
+  // consoles carried, and one every granted family (incl. finance/support/
+  // care) actually holds. Every mutation is separately authorized server-side
+  // (model-serving-svc / tutor-svc routes are PLATFORM_ADMIN-gated, the
+  // destructive ones step-up-gated) and finer capabilities live in
+  // lib/rbac/model-ops.ts.
+  "model-ops-overview": Permission.PlatformRead,
+  "model-ops-candidates": Permission.PlatformRead,
+  "model-ops-bakeoffs": Permission.PlatformRead,
+  "model-ops-datasets": Permission.PlatformRead,
+  "model-ops-campaigns": Permission.PlatformRead,
+  "model-ops-evals": Permission.PlatformRead,
+  "model-ops-artifacts": Permission.PlatformRead,
+  "model-ops-deployments": Permission.PlatformRead,
+  "model-ops-tutors": Permission.PlatformRead,
+  "model-ops-routing": Permission.PlatformRead,
+  "model-ops-capacity": Permission.PlatformRead,
+  "model-ops-incidents": Permission.PlatformRead,
+  "model-ops-audit": Permission.PlatformRead,
 };

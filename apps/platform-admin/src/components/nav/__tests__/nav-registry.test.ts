@@ -18,17 +18,41 @@ const ALL_ITEMS = PLATFORM_NAV.flatMap((g) => g.items);
 const ROLES_ALL = Object.keys(ROLES) as PlatformRole[];
 
 describe("nav registry shape", () => {
-  it("uses the seven workflow groups, in triage order", () => {
+  it("uses the eight workflow groups, in triage order", () => {
     expect(PLATFORM_NAV.map((g) => g.label)).toEqual([
       "Command Center",
-      // Intelligence Operations (design handoff): the content-and-model
-      // pipeline consoles, between triage and revenue.
+      // Model Operations (EduCore Production spec 01): the full EduCore
+      // lifecycle, between Command Center and Intelligence Operations.
+      "Model Operations",
+      // Intelligence Operations (design handoff): the curriculum-side
+      // pipeline consoles (the model-plane four moved to Model Operations).
       "Intelligence Operations",
       "Customers & Revenue",
       "Learning & Content",
       "Platform Operations",
       "Trust & Governance",
       "Administration",
+    ]);
+  });
+
+  it("carries the 13 Model Operations consoles and none of the absorbed intel keys", () => {
+    const modelOps = PLATFORM_NAV.find((g) => g.label === "Model Operations")!;
+    expect(modelOps.items.map((i) => i.navKey)).toEqual([
+      "model-ops-overview", "model-ops-candidates", "model-ops-bakeoffs", "model-ops-datasets",
+      "model-ops-campaigns", "model-ops-evals", "model-ops-artifacts", "model-ops-deployments",
+      "model-ops-tutors", "model-ops-routing", "model-ops-capacity", "model-ops-incidents",
+      "model-ops-audit",
+    ]);
+    // The absorbed consoles no longer exist as intel navKeys anywhere.
+    const keys = ALL_ITEMS.map((it) => it.navKey);
+    for (const absorbed of ["intel-datasets", "intel-campaigns", "intel-evals", "intel-deployments"]) {
+      expect(keys, absorbed).not.toContain(absorbed);
+    }
+    // Intelligence Operations keeps its curriculum-side eight.
+    const intel = PLATFORM_NAV.find((g) => g.label === "Intelligence Operations")!;
+    expect(intel.items.map((i) => i.navKey)).toEqual([
+      "intel-overview", "intel-sources", "intel-sync", "intel-review",
+      "intel-coverage", "intel-licenses", "intel-policy", "intel-alerts",
     ]);
   });
 

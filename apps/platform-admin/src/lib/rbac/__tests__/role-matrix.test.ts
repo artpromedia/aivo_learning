@@ -88,12 +88,31 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   "intel-review": { super: "M", devops: "R", security: "R", engineering: "R" },
   "intel-coverage": { super: "M", devops: "R", security: "R", engineering: "R" },
   "intel-licenses": { super: "M", devops: "R", security: "M", engineering: "R" },
-  "intel-datasets": { super: "M", devops: "R", security: "R", engineering: "R" },
-  "intel-campaigns": { super: "M", devops: "R", security: "R", engineering: "R" },
-  "intel-evals": { super: "M", devops: "R", security: "R", engineering: "R" },
-  "intel-deployments": { super: "M", devops: "R", security: "R", engineering: "R" },
   "intel-policy": { super: "M", devops: "R", security: "R", engineering: "R" },
   "intel-alerts": { super: "M", devops: "R", security: "M", engineering: "R" },
+  // Model Operations (EduCore Production spec 02). Coarse console access:
+  // super is the Platform Administrator (manage all 13); devops is the ML
+  // Platform Engineer seat (manage campaigns + capacity, read the rest);
+  // security carries the Legal & Compliance / Responsible AI / Security
+  // Reviewer seats (manage candidates + evaluations + incidents, read the
+  // rest); finance is FinOps (manage cost guardrails on capacity, read the
+  // overview); engineering is the Read-Only Auditor (read everything);
+  // support/care are the Support Operator (read overview + tutors +
+  // incidents); sales/marketing have NO access. The finer capability table
+  // lives in lib/rbac/model-ops.ts with its own test.
+  "model-ops-overview": { super: "M", devops: "R", finance: "R", security: "R", support: "R", engineering: "R", care: "R" },
+  "model-ops-candidates": { super: "M", devops: "R", security: "M", engineering: "R" },
+  "model-ops-bakeoffs": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "model-ops-datasets": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "model-ops-campaigns": { super: "M", devops: "M", security: "R", engineering: "R" },
+  "model-ops-evals": { super: "M", devops: "R", security: "M", engineering: "R" },
+  "model-ops-artifacts": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "model-ops-deployments": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "model-ops-tutors": { super: "M", devops: "R", security: "R", support: "R", engineering: "R", care: "R" },
+  "model-ops-routing": { super: "M", devops: "R", security: "R", engineering: "R" },
+  "model-ops-capacity": { super: "M", devops: "M", finance: "M", security: "R", engineering: "R" },
+  "model-ops-incidents": { super: "M", devops: "R", security: "M", support: "R", engineering: "R", care: "R" },
+  "model-ops-audit": { super: "M", devops: "R", security: "R", engineering: "R" },
 };
 
 describe("nine platform role families (doc 03)", () => {

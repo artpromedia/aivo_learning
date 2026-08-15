@@ -4,7 +4,8 @@ import {
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
   TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, Layers,
   Radar, Library, RefreshCcw, GitCompare, Globe2, Scale, Database, FlaskConical,
-  ShieldCheck, Ship, Route, BellRing, Bot, type LucideIcon,
+  ShieldCheck, Ship, Route, BellRing, Bot, Boxes, PackageSearch, Trophy, Package,
+  UsersRound, Waypoints, Cpu, Siren, Fingerprint, type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -38,9 +39,35 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     ],
   },
   {
-    // Intelligence Operations (design handoff): operational control over the
-    // content-and-model pipeline — source sync → review → publication →
-    // rights → datasets → campaigns → evals → deployments → policy → alerts.
+    // Model Operations (EduCore Production design handoff, spec 01): the full
+    // AIVO EduCore lifecycle — foundation-candidate governance → bake-off →
+    // training data → campaigns → evaluation → artifacts → deployment ladder
+    // → tutor readiness → routing → capacity/cost → incidents → audit. It
+    // ABSORBS the four model-plane intel consoles (Training Data, Training
+    // Campaigns, Evaluations, Deployments); their old /platform/intel/*
+    // routes redirect here.
+    label: "Model Operations",
+    items: [
+      { navKey: "model-ops-overview", label: "Overview", href: "/platform/model-ops", icon: Boxes },
+      { navKey: "model-ops-candidates", label: "Foundation Candidates", href: "/platform/model-ops/candidates", icon: PackageSearch },
+      { navKey: "model-ops-bakeoffs", label: "Candidate Bake-Offs", href: "/platform/model-ops/bake-offs", icon: Trophy },
+      { navKey: "model-ops-datasets", label: "Training Data", href: "/platform/model-ops/datasets", icon: Database },
+      { navKey: "model-ops-campaigns", label: "Training Campaigns", href: "/platform/model-ops/campaigns", icon: FlaskConical },
+      { navKey: "model-ops-evals", label: "Evaluations", href: "/platform/model-ops/evaluations", icon: ShieldCheck },
+      { navKey: "model-ops-artifacts", label: "Model Artifacts", href: "/platform/model-ops/artifacts", icon: Package },
+      { navKey: "model-ops-deployments", label: "Deployments", href: "/platform/model-ops/deployments", icon: Ship },
+      { navKey: "model-ops-tutors", label: "Tutor Readiness", href: "/platform/model-ops/tutors", icon: UsersRound },
+      { navKey: "model-ops-routing", label: "Routing", href: "/platform/model-ops/routing", icon: Waypoints },
+      { navKey: "model-ops-capacity", label: "Capacity & Cost", href: "/platform/model-ops/capacity", icon: Cpu },
+      { navKey: "model-ops-incidents", label: "Incidents", href: "/platform/model-ops/incidents", icon: Siren },
+      { navKey: "model-ops-audit", label: "Audit & Governance", href: "/platform/model-ops/audit", icon: Fingerprint },
+    ],
+  },
+  {
+    // Intelligence Operations (design handoff): the CURRICULUM side of the
+    // pipeline — source sync → review → coverage → rights → policy → alerts.
+    // The model-plane consoles (datasets/campaigns/evals/deployments) moved
+    // to Model Operations above.
     label: "Intelligence Operations",
     items: [
       { navKey: "intel-overview", label: "Overview", href: "/platform/intel", icon: Radar },
@@ -49,10 +76,6 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "intel-review", label: "Curriculum Review", href: "/platform/intel/review", icon: GitCompare },
       { navKey: "intel-coverage", label: "Coverage", href: "/platform/intel/coverage", icon: Globe2 },
       { navKey: "intel-licenses", label: "Licenses", href: "/platform/intel/licenses", icon: Scale },
-      { navKey: "intel-datasets", label: "Training Data", href: "/platform/intel/datasets", icon: Database },
-      { navKey: "intel-campaigns", label: "Training Campaigns", href: "/platform/intel/campaigns", icon: FlaskConical },
-      { navKey: "intel-evals", label: "Evaluations", href: "/platform/intel/evals", icon: ShieldCheck },
-      { navKey: "intel-deployments", label: "Deployments", href: "/platform/intel/deployments", icon: Ship },
       { navKey: "intel-policy", label: "Adaptive Policy", href: "/platform/intel/policy", icon: Route },
       { navKey: "intel-alerts", label: "Alerts & Audit", href: "/platform/intel/alerts", icon: BellRing },
     ],

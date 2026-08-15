@@ -97,7 +97,12 @@ export function requiresCaption(capability: IntelCapability): string {
     .join(", ")}`;
 }
 
-/** The 12 intel console navKeys, in sidebar order. */
+/**
+ * The 8 intel console navKeys, in sidebar order. The four model-plane
+ * consoles (Training Data, Training Campaigns, Evaluations, Deployments)
+ * were ABSORBED into Model Operations (spec 01) — their navKeys are
+ * model-ops-* now and their old routes redirect.
+ */
 export const INTEL_NAV_KEYS = [
   "intel-overview",
   "intel-sources",
@@ -105,10 +110,6 @@ export const INTEL_NAV_KEYS = [
   "intel-review",
   "intel-coverage",
   "intel-licenses",
-  "intel-datasets",
-  "intel-campaigns",
-  "intel-evals",
-  "intel-deployments",
   "intel-policy",
   "intel-alerts",
 ] as const;
