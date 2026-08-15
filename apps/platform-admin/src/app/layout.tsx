@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
-import { Fredoka, Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 /**
- * Self-hosted AIVO Design System fonts. next/font/google rewrites these to
- * `/_next/static/media/*.woff2` so they load from the same origin as the app
- * \u2014 required to satisfy the `font-src 'self'` directive in the strict CSP
- * applied by `middleware.ts`.
+ * Self-hosted AIVO Design System fonts, vendored in ./fonts (latin-subset
+ * variable WOFF2 \u2014 see fonts/README.md). next/font/local serves them from
+ * `/_next/static/media/*.woff2` on the app's own origin \u2014 required by the
+ * `font-src 'self'` directive in the strict CSP applied by `middleware.ts` \u2014
+ * and, unlike next/font/google, never fetches from fonts.gstatic.com at
+ * build time (a network dependency that intermittently failed the Docker
+ * image build in CI).
  */
-const fredoka = Fredoka({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const fredoka = localFont({
+  src: "./fonts/fredoka.woff2",
+  weight: "300 700",
   variable: "--font-fredoka",
   display: "swap",
 });
 
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const nunito = localFont({
+  src: "./fonts/nunito.woff2",
+  weight: "200 1000",
   variable: "--font-nunito",
   display: "swap",
 });

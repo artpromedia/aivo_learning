@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fredoka, Nunito, JetBrains_Mono, Quicksand } from "next/font/google";
+import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ToastProvider } from "@/components/primitives/Toast";
@@ -18,28 +18,34 @@ import "./globals.css";
  * mismatch it caused is the gap this closes. The families are only ever
  * referenced through --font-display / --font-body-adult / --font-body-learner,
  * so a swap is a token change, not a code change.
+ *
+ * The families are vendored in ./fonts (latin-subset variable WOFF2 — see
+ * fonts/README.md) and served via next/font/local from this origin.
+ * next/font/google downloaded them from fonts.gstatic.com DURING `next build`,
+ * which made every Docker image build depend on Google Fonts availability and
+ * intermittently failed the release train in CI.
  */
-const fredoka = Fredoka({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const fredoka = localFont({
+  src: "./fonts/fredoka.woff2",
+  weight: "300 700",
   variable: "--font-fredoka",
   display: "swap",
 });
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const nunito = localFont({
+  src: "./fonts/nunito.woff2",
+  weight: "200 1000",
   variable: "--font-nunito",
   display: "swap",
 });
-const quicksand = Quicksand({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const quicksand = localFont({
+  src: "./fonts/quicksand.woff2",
+  weight: "300 700",
   variable: "--font-quicksand",
   display: "swap",
 });
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const jetbrains = localFont({
+  src: "./fonts/jetbrains-mono.woff2",
+  weight: "100 800",
   variable: "--font-jetbrains",
   display: "swap",
 });
