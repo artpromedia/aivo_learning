@@ -2,14 +2,17 @@ import * as React from "react";
 import fs from "node:fs/promises";
 import path from "node:path";
 import Link from "next/link";
-import { ArrowLeft, FileText } from "lucide-react";
+import { ArrowLeft, FileText, ShieldAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PageHero } from "./PageHero";
 import { parseLegalMarkdown } from "@/lib/legal-markdown";
+import {
+  findLegalContentViolations,
+  LEGAL_PUBLICATION,
+  type LegalKey,
+} from "@/content/legal/publication";
 
-export type LegalKey =
-  | "privacy" | "terms" | "cookie" | "coppa" | "ferpa" | "accessibility" | "security" | "trust"
-  | "delete-account";
+export type { LegalKey } from "@/content/legal/publication";
 
 /** Eyebrow category for each legal page. */
 const EYEBROW: Record<LegalKey, string> = {
@@ -34,10 +37,58 @@ const RELATED: { key: LegalKey; href: string; label: string }[] = [
   { key: "trust", href: "/trust", label: "Trust Center" },
 ];
 
-/** Shared renderer for the eight legal / compliance pages, driven by src/content/legal/<key>.md. */
+/** Honest notice rendered when a document is withheld instead of served as draft text. */
+function WithheldDocument({ pageKey, reason }: { pageKey: LegalKey; reason: string }) {
+  return (
+    <>
+      <PageHero eyebrow={EYEBROW[pageKey]} title="This document is being revised" sub="" align="left" />
+      <div className="mx-auto max-w-[800px] px-6 pb-20 pt-2">
+        <div className="flex items-start gap-3 rounded-[16px] border border-[#EAE4F7] bg-[#FBFAFE] p-6 text-[15px] leading-relaxed text-[#3A3553]">
+          <ShieldAlert className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+          <div>
+            <p className="mb-2">
+              We only publish documents on this page when every statement in them is accurate and
+              verifiable. This document is being revised to meet that bar, so we have taken it down
+              rather than show you something we cannot stand behind.
+            </p>
+            <p>
+              For questions in the meantime, contact{" "}
+              <a href="mailto:legal@aivolearning.com" className="font-semibold text-primary hover:underline">legal@aivolearning.com</a>{" "}
+              or{" "}
+              <a href="mailto:privacy@aivolearning.com" className="font-semibold text-primary hover:underline">privacy@aivolearning.com</a>.
+            </p>
+            {process.env.NODE_ENV !== "production" ? (
+              <p className="mt-3 text-[13px] text-[#8A82A0]" data-legal-withheld-reason={reason}>
+                Withheld ({reason}). This diagnostic line renders in development builds only.
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** Shared renderer for the public legal / compliance pages, driven by src/content/legal/<key>.md. */
 export async function LegalPage({ pageKey }: { pageKey: LegalKey }) {
   const tm = await getTranslations("marketing");
+
+  const publication = LEGAL_PUBLICATION[pageKey];
+  if (publication.status !== "published") {
+    return <WithheldDocument pageKey={pageKey} reason="publication status is draft" />;
+  }
+
   const md = await fs.readFile(path.join(process.cwd(), "src/content/legal", `${pageKey}.md`), "utf8");
+
+  // Defense in depth: the build gate (scripts/check-public-claims.mjs) fails CI on
+  // draft markers, and this request-time check withholds the page if a draft
+  // somehow reaches a deployed image anyway.
+  const violations = findLegalContentViolations(md);
+  if (violations.length > 0) {
+    console.error(`[legal] withheld ${pageKey}.md: ${violations.join("; ")}`);
+    return <WithheldDocument pageKey={pageKey} reason={violations.join("; ")} />;
+  }
+
   const { title, meta, toc, body } = parseLegalMarkdown(md);
 
   return (

@@ -1,6 +1,6 @@
 # AIVO FERPA Compliance Notice
 
-**Version:** 2.0 · **Last updated:** [Date]
+**Version:** 2.1 · **Last updated:** August 15, 2026
 
 Aivo AI Learning Technologies Inc. ("**AIVO**," "**we**," "**us**") provides an AI‑powered adaptive learning platform to schools and districts. This Notice explains, in detail, how we protect student education records in accordance with the **Family Educational Rights and Privacy Act ("FERPA"), 20 U.S.C. § 1232g, and its regulations, 34 CFR Part 99**; the **Individuals with Disabilities Education Act ("IDEA")**, 34 CFR §§ 300.610–300.626, where IEP information is involved; the **Protection of Pupil Rights Amendment ("PPRA")** where applicable; and applicable **state student‑privacy laws**.
 
@@ -40,7 +40,7 @@ Depending on configuration, AIVO may process:
 |---|---|
 | Roster / directory‑type information | Name, grade level, class assignment, teacher of record, school/district identifier |
 | Authentication information | Credentials or SSO identifiers (e.g., Clever, ClassLink, Google) |
-| Learning records (education records) | Assessments, lessons attempted, responses, hints, AI‑tutor interactions, progress, mastery signals, Brain‑Clone data |
+| Learning records (education records) | Assessments, lessons attempted, responses, hints, AI‑tutor interactions, progress, mastery signals, Virtual Brain data |
 | Special‑education indicators | Where the school provides them, IEP‑related indicators and accommodations used to personalize learning |
 
 AIVO processes this information **only** to provide the Services to the school and its students. We do **not** sell student data, use it for behavioral advertising, build non‑educational profiles, or use personally identifiable student data to train third‑party AI foundation models.

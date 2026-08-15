@@ -98,7 +98,12 @@ export default async function MarketingLayout({ children }: { children: React.Re
         </div>
         <div className="border-t border-[#ECE7F6]">
           <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-6 py-5 text-[12px] text-[#8A82A0]">
-            <span>{t("footer.rights")} · COPPA · FERPA · SOC 2</span>
+            {/* Bare compliance acronyms read as certifications, so the footer routes to the
+                page that says exactly what is verified, contractual, and still underway. */}
+            <span>
+              {t("footer.rights")} · {t("footer.assurance")}{" "}
+              <Link href="/trust" className="font-semibold text-primary hover:underline">{t("footer.assuranceLink")}</Link>
+            </span>
             <span>{t("footer.builtWith")}</span>
           </div>
         </div>

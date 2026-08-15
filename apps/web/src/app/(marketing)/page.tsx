@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations, getLocale } from "next-intl/server";
 import {
-  Sparkles, ShieldCheck, Check, ArrowRight, Star, BookOpen, PenLine, Calculator,
+  Sparkles, ShieldCheck, Check, ArrowRight, BookOpen, PenLine, Calculator,
   GraduationCap, ClipboardList, BrainCircuit, LineChart, Eye, Target, Lock, KeyRound,
   Accessibility, Users, Database,
 } from "lucide-react";
@@ -26,7 +26,6 @@ const PILLAR_TINTS = [
   "bg-[#F3EEFE] text-primary", "bg-[#E6F7F4] text-teal-600", "bg-[#FEF7E6] text-amber-600",
   "bg-[#FCE7F3] text-pink-600", "bg-[#E8F0FE] text-sky-600", "bg-[#EAF6EC] text-emerald-600",
 ];
-const AVATARS = ["/assets/avatar-ava.png", "/assets/avatar-jay.png", "/assets/avatar-maya.png", "/assets/avatar-noah.png"];
 
 /** A single "how it works" pillar tile (icon + title + body), keyed by pillar index. */
 function PillarTile({ i, item }: Readonly<{ i: number; item: { title: string; body: string } }>) {
@@ -63,7 +62,6 @@ export default async function MarketingLandingPage() {
 
   const safeCards = t.raw("safeSpace.cards") as { emoji: string; title: string; body: string }[];
   const ecoCards = t.raw("ecosystem.cards") as { emoji: string; title: string; body: string; href: string }[];
-  const testimonials = t.raw("testimonials.items") as { initial: string; name: string; role: string; quote: string }[];
   const features = t.raw("tutorsTeaser.features") as string[];
   const compliance = t.raw("hero.compliance") as string[];
   const tiles = t.raw("hero.chat.tiles") as string[];
@@ -111,16 +109,7 @@ export default async function MarketingLandingPage() {
               <Link href="/signup" className="inline-flex items-center gap-2 rounded-pill bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple transition hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("hero.ctaPrimary")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
               <WatchDemoButton />
             </div>
-            {/* social proof */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <div className="flex -space-x-2.5">
-                {AVATARS.map((a) => <img key={a} src={a} alt="" aria-hidden className="size-8 rounded-full border-2 border-white object-cover shadow-sm" />)}
-              </div>
-              <div>
-                <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((s) => <Star key={s} className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />)}</div>
-                <p className="text-[12.5px] font-semibold text-[#6B6383]">{t("landing.heroSocial")}</p>
-              </div>
-            </div>
+            <p className="mt-6 text-[12.5px] font-semibold text-[#6B6383]">{t("landing.heroSocial")}</p>
             <p className="mt-5 flex items-start gap-2 text-[13px] text-[#8A82A0]"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("hero.trust")}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {compliance.map((c) => <span key={c} className="rounded-pill bg-[#F4F1FB] px-2.5 py-1 text-[10.5px] font-extrabold tracking-wide text-[#6B5E9E]">{c}</span>)}
@@ -385,27 +374,9 @@ export default async function MarketingLandingPage() {
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className="bg-[#F4F1FB]">
-        <div className="mx-auto max-w-[1100px] px-6 py-16">
-          <div className="text-center">
-            <h2 className="font-heading text-[34px] font-bold text-ink">{t("testimonials.title")}</h2>
-            <p className="mx-auto mt-2 max-w-xl text-[16px] text-muted">{t("testimonials.sub")}</p>
-          </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {testimonials.map((x, i) => (
-              <div key={x.name} className="rounded-[20px] border border-default bg-white p-7 shadow-card">
-                <div className="mb-2 flex gap-1">{[0, 1, 2, 3, 4].map((s) => <Star key={s} className="size-4 fill-amber-400 text-amber-400" aria-hidden />)}</div>
-                <p className="text-[15px] leading-relaxed text-ink-2">“{x.quote}”</p>
-                <div className="mt-4 flex items-center gap-3">
-                  <span className={`grid size-10 place-items-center rounded-full font-extrabold text-white ${i === 0 ? "bg-pink-500" : "bg-teal-600"}`}>{x.initial}</span>
-                  <div><div className="text-[13.5px] font-extrabold text-ink">{x.name}</div><div className="text-xs text-muted">{x.role}</div></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Testimonials are intentionally absent: quotes render here only once real,
+          verifiable testimonials with documented consent exist in the public-claims
+          registry (claim category "testimonials", currently withdrawn). */}
 
       {/* AIVO PAD TEASER — dark band linking to /aivo-pad */}
       <section aria-labelledby="home-pad" className="bg-[#1C1733] text-white">

@@ -72,12 +72,12 @@
       "saveFailed": "Couldn’t save changes. Please fix the highlighted fields and try again."
     },
     "footer": {
-      "compliance": "COPPA · FERPA · SOC 2",
+      "compliance": "Privacy and assurance status, in plain language, in the Trust Center",
       "rights": "© {year} AIVO Learning. Personalized adventures for every child."
     },
     "empty": {
       "noLearnersTitle": "No learners yet",
-      "noLearnersBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
+      "noLearnersBody": "Add your first learner and AIVO will build their personalized Virtual Brain.",
       "addLearner": "Add a learner",
       "noMessagesTitle": "No messages yet",
       "noMessagesBody": "When your care team reaches out, you’ll see it here."
@@ -271,7 +271,7 @@
       "districtAdminRole": "District admin",
       "districtAdminRoleSub": "For district-level administrators.",
       "planStarting": "Starting: {plan}",
-      "planPaidSummary": "30-day free trial — card required, you won’t be charged until the trial ends. Then {price}/learner/month.",
+      "planPaidSummary": "14-day free trial — no card required. Then {price}/learner/month.",
       "planFreeSummary": "Free forever — no card, ever. 2 tutors (Sage & Nova) and 60 minutes of learning per week.",
       "planChangeNote": "You’ll confirm or change this during setup."
     },
@@ -421,7 +421,7 @@
       "creating": "Adding…",
       "createError": "Couldn’t add the learner — please try again.",
       "doneTitle": "{name} is added! 🎉",
-      "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 30-day free trial. Then a short, calm assessment builds a just-right starting plan.",
+      "doneBody": "Next, pick the plan that fits your family — start on Free or begin a 14-day free trial. Then a short, calm assessment builds a just-right starting plan.",
       "later": "I’ll do this later",
       "choosePlan": "Choose your plan",
       "limitReached": "This account's contract seat limit has been reached, so we couldn’t add {name}. Seats come from your school or district’s contract — one seat per learner.",
@@ -852,13 +852,13 @@
     "plan": {
       "eyebrow": "Choose your plan",
       "title": "Pick the plan that fits",
-      "subtitle": "Start on Free, or begin a 30-day free trial of a paid plan. Nothing starts until you confirm your choice.",
+      "subtitle": "Start on Free, or begin a 14-day free trial of a paid plan. Nothing starts until you confirm your choice.",
       "fallbackNotice": "Live pricing couldn’t be loaded — showing the built-in plan catalog.",
       "fromSignup": "Chosen at signup",
       "mostPopular": "Most popular",
       "perLearnerMonth": "/learner/mo",
       "freeForever": "Free forever",
-      "trialBadge": "30-day free trial",
+      "trialBadge": "14-day free trial",
       "cardRequiredNote": "Card required — not charged today",
       "noCardNote": "No card required — ever",
       "learnerLimitOne": "1 learner profile",
@@ -879,7 +879,7 @@
       "freeDoneTitle": "You’re all set on AIVO Free",
       "freeDoneBody": "Here’s what’s included today — you can upgrade anytime from Settings → Billing.",
       "freeDoneCta": "Continue to assessment",
-      "trialTitle": "Start your 30-day free trial of {plan}",
+      "trialTitle": "Start your 14-day free trial of {plan}",
       "trialLength": "Your free trial runs for {days} days.",
       "trialIncludes": "Everything listed on the {plan} card is included from day one.",
       "trialCard": "Card required now — you will NOT be charged today.",
@@ -1084,7 +1084,7 @@
       "manageLearners": "Manage learners",
       "errorTitle": "We couldn’t load {learner}’s dashboard",
       "emptyTitle": "No learners yet",
-      "emptyBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
+      "emptyBody": "Add your first learner and AIVO will build their personalized Virtual Brain.",
       "addFirstLearner": "Add a learner",
       "primary": {
         "baseline": {
@@ -1439,7 +1439,7 @@
         "progress": "Progress",
         "gradebook": "Gradebook",
         "homework": "Homework",
-        "brain": "Brain Clone",
+        "brain": "Virtual Brain",
         "team": "Team",
         "readiness": "Readiness",
         "work": "Work",
@@ -1520,15 +1520,15 @@
         "aiGenerated": "AI-generated",
         "assessmentOk": "Assessment ✓",
         "iepOk": "IEP ✓",
-        "approved": "Brain clone approved",
+        "approved": "Virtual Brain approved",
         "inReview": "In review",
-        "inReviewNote": "{name}’s Brain Clone is back in review and won’t teach until you approve the regenerated profile.",
+        "inReviewNote": "{name}’s Virtual Brain is back in review and won’t teach until you approve the regenerated profile.",
         "reviewAdjust": "Review & adjust",
         "regenerate": "Regenerate",
         "regenTitle": "Regenerate {name}’s brain profile?",
         "regenBody": "This rebuilds the model from your latest assessment and IEP. The clone returns to review before it’s applied.",
         "regenNow": "Regenerate now",
-        "regenToast": "Brain Clone returned to review — approve it to resume teaching.",
+        "regenToast": "Virtual Brain returned to review — approve it to resume teaching.",
         "regenError": "We couldn’t regenerate the profile right now. Please try again.",
         "cancel": "Cancel",
         "learningProfile": "Learning profile",
@@ -1997,10 +1997,8 @@
         "openCenter": "Open full privacy center"
       },
       "billing": {
-        "planName": "Family Plan",
         "active": "Active",
         "pastDue": "Past due",
-        "planDesc": "Up to 4 learners · all subjects · full care-team access.",
         "perMo": "/mo",
         "nextBilling": "Next billing {date}",
         "managePlan": "Manage plan",
@@ -2803,7 +2801,7 @@
       "finishAssessment": "Finish {learner}’s assessment so AIVO can build their first calm, just-right lessons.",
       "startAssessment": "Start assessment",
       "empty": "No learners yet",
-      "emptyBody": "Add your first learner and AIVO will build their personalized Brain Clone.",
+      "emptyBody": "Add your first learner and AIVO will build their personalized Virtual Brain.",
       "errorTitle": "We couldn’t load learners"
     },
     "lessonSummary": {
@@ -8306,10 +8304,10 @@
       "ctaSecondary": "Watch Demo",
       "trust": "Built for adult visibility, calmer learner experiences, and clear next steps.",
       "compliance": [
-        "COPPA-AWARE",
-        "FERPA-AWARE",
-        "SOC 2 ALIGNED",
-        "WCAG 2.2 AA"
+        "COPPA practices",
+        "FERPA practices",
+        "SOC 2 in progress",
+        "WCAG 2.2 AA target"
       ],
       "complianceNote": "Designed for privacy, accessibility, and responsible student-data practices.",
       "chat": {
@@ -8345,7 +8343,7 @@
         {
           "emoji": "🌀",
           "title": "Adaptive Pacing",
-          "body": "The AI reads the child’s energy and frustration levels, slowing down or changing tactics before meltdowns occur."
+          "body": "Lessons speed up, slow down, or change approach based on observable signals: practice results, response patterns, and the breaks a learner chooses. AIVO never guesses emotions."
         },
         {
           "emoji": "🛡️",
@@ -8388,24 +8386,6 @@
           "title": "For Schools",
           "body": "Provide scalable, aligned, and deeply effective support for your special education programs across the district.",
           "href": "/for-schools"
-        }
-      ]
-    },
-    "testimonials": {
-      "title": "Stories of joy",
-      "sub": "Hear from the families and educators who have found a calmer path forward.",
-      "items": [
-        {
-          "initial": "S",
-          "name": "Sarah J.",
-          "role": "Parent of a 3rd grader",
-          "quote": "For the first time, my autistic son actually asks to do his math. The Cloud mascot gives him little breathing exercises when he gets frustrated. It’s completely changed our evenings."
-        },
-        {
-          "initial": "M",
-          "name": "Mr. Davis",
-          "role": "Special Education Teacher",
-          "quote": "The way AIVO breaks down complex reading assignments while stripping away visual clutter is remarkable. It’s the most neuro-affirming edtech tool I’ve seen in my 15 years of teaching."
         }
       ]
     },
@@ -8467,7 +8447,9 @@
         "aivoPad": "AIVO Pad"
       },
       "rights": "© 2026 AIVO Learning. All rights reserved.",
-      "builtWith": "Built with care for every mind. ❤️"
+      "builtWith": "Built with care for every mind. ❤️",
+      "assurance": "Privacy and assurance status, in plain language:",
+      "assuranceLink": "Trust Center"
     },
     "tutors14": [
       {
@@ -8600,10 +8582,10 @@
         "ctaSecondaryHref": "/contact",
         "trust": "No credit card to start · Cancel anytime · Children's privacy by design",
         "chips": [
-          "COPPA-aligned",
-          "FERPA-aligned",
-          "WCAG 2.2 AA",
-          "SOC 2 (in progress)",
+          "COPPA practices",
+          "FERPA practices",
+          "WCAG 2.2 AA target",
+          "SOC 2 in progress",
           "No third-party model training"
         ],
         "flow": [
@@ -8748,7 +8730,7 @@
           },
           {
             "title": "Security",
-            "body": "Encryption in transit and at rest, MFA and role-based access, and a SOC 2 program in progress."
+            "body": "Encryption in transit, encrypted document storage, MFA and role-based access, and a SOC 2 program in progress."
           },
           {
             "title": "SSO & rostering",
@@ -8873,7 +8855,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What are AIVO's AI tutors?",
-        "a": "AIVO's AI tutors are 14 subject specialists — covering math, reading, science, history, coding, speech, social-emotional learning, and more — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
+        "a": "AIVO's AI tutors are 14 subject specialists covering 16 subjects — math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
         "facts": [
           "14 subject tutors, plus a Cloud Coach",
           "Adapt pace, examples, and sensory load live",
@@ -8914,7 +8896,7 @@
         "items": [
           {
             "q": "How many AI tutors does AIVO have?",
-            "a": "AIVO has 14 subject tutors — covering mathematics, English and reading, science, history, coding, speech, social-emotional learning, geography, music, PE and health, world languages, STEM, life skills, and creative arts — plus a Cloud Coach that guides the overall experience."
+            "a": "AIVO has 14 subject tutors covering 16 subjects — mathematics, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach that guides the overall experience."
           },
           {
             "q": "Can my child work with more than one tutor?",
@@ -9194,7 +9176,7 @@
           },
           {
             "title": "Security",
-            "body": "Encryption in transit and at rest, MFA and role-based access, SOC 2 in progress."
+            "body": "Encryption in transit, encrypted document storage, MFA and role-based access, SOC 2 in progress."
           },
           {
             "title": "SSO & rostering",
@@ -9353,7 +9335,7 @@
           },
           {
             "title": "Security",
-            "body": "Encryption in transit and at rest, MFA and role-based access, SOC 2 in progress."
+            "body": "Encryption in transit, encrypted document storage, MFA and role-based access, SOC 2 in progress."
           },
           {
             "title": "SSO & rostering",
@@ -9846,7 +9828,7 @@
         "items": [
           {
             "q": "What subjects does AIVO cover?",
-            "a": "AIVO has 14 subject tutors covering math, reading, science, history, coding, speech, social-emotional learning, geography, music, PE and health, world languages, STEM, life skills, and creative arts."
+            "a": "AIVO has 14 subject tutors covering 16 subjects: math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art."
           },
           {
             "q": "Who is AIVO for?",
@@ -10383,7 +10365,7 @@
           "price": "$39.99",
           "per": "/learner/mo",
           "features": [
-            "Up to 3 learners",
+            "Unlimited learners — each billed per learner",
             "Unlimited English Language Arts & Math",
             "2 additional subjects you choose",
             "30-day free trial — card required, not charged until the trial ends",
@@ -10399,7 +10381,7 @@
           "price": "$59.99",
           "per": "/learner/mo",
           "features": [
-            "Up to 5 learners",
+            "Unlimited learners — each billed per learner",
             "All 16 subjects — all 14 AI tutors",
             "Speech & social-emotional learning included",
             "30-day free trial — card required, not charged until the trial ends",
@@ -15742,7 +15724,7 @@
       "goalTag": "Goal"
     },
     "trace": {
-      "heroTitle": "Why did the Brain Clone choose this?",
+      "heroTitle": "Why did the Virtual Brain choose this?",
       "heroBody": "A transparent trace of the last adaptation — the signals, the rule, and the action. Built for skeptical educators and AI-transparency compliance.",
       "humanReviewable": "Human-reviewable",
       "decisionAt": "Decision · {time}",
@@ -15880,7 +15862,7 @@
     "ftc": "FTC / state AI law",
     "ftcVal": "Aligned",
     "engineTitle": "The functioning-level engine",
-    "engineBody": "AIVO morphs its interface across five functioning levels — from full AAC/switch-access to independent. These are the engine controls; learner defaults come from the Brain Clone.",
+    "engineBody": "AIVO morphs its interface across five functioning levels — from full AAC/switch-access to independent. These are the engine controls; learner defaults come from the Virtual Brain.",
     "accessTitle": "Access methods",
     "symbolsTitle": "Symbol & AAC libraries",
     "dwellLabel": "Dwell / scan speed",
@@ -15901,7 +15883,7 @@
     "colResult": "Result",
     "retention": "Immutable, tamper-evident, retained 7 years. Every access to a child's record is logged for FERPA.",
     "trustCenterTitle": "Trust Center",
-    "trustCenterBody": "SOC 2 Type II report, penetration-test summary, subprocessor list, DPA, and data-residency assurances — available to districts under NDA.",
+    "trustCenterBody": "Our SOC 2 Type II examination is in progress (report expected Q4 2026). Current security practices, the subprocessor register, and our DPA are available to districts, under NDA where applicable.",
     "trustCenterCta": "Open Trust Center",
     "toast": {
       "saved": "Guardrail updated",

@@ -1,6 +1,6 @@
 # AIVO Terms of Service
 
-**Version:** 2.0 · **Last updated:** [Date] · **Effective date:** [Date]
+**Version:** 2.1 · **Last updated:** August 15, 2026 · **Effective date:** August 15, 2026
 
 These Terms of Service (the "**Terms**") are a binding agreement between you and **Aivo AI Learning Technologies Inc.**, a Delaware corporation ("**AIVO**," "**we**," "**us**," or "**our**") governing your access to and use of the AIVO website at aivolearning.com, the learning application at app.aivolearning.com, our mobile and tablet applications, any AIVO hardware we make available, and the related features, content, and services we provide (collectively, the "**Services**").
 
@@ -34,7 +34,7 @@ By creating an account, clicking "I agree," or accessing or using the Services, 
 | **School Personnel** | A teacher, administrator, therapist, or other authorized staff member of a school/district. |
 | **Subscription** | A paid plan billed on a recurring basis. |
 | **User Content** | Content you submit, upload, or generate through the Services, including questionnaire responses, messages to AI tutors, uploaded materials, and learner inputs. |
-| **AI‑Enabled Features** | Features relying on machine‑learning models, including Brain‑Clone and AI tutors. |
+| **AI‑Enabled Features** | Features relying on machine‑learning models, including the Virtual Brain and AI tutors. |
 | **AIVO Content** | Content, curricula, lessons, software, models, and materials provided by AIVO. |
 
 ---
@@ -185,7 +185,7 @@ As between you and AIVO, **you (or your school) retain ownership of your User Co
 
 ### 11.2 License to operate the Services
 
-You grant AIVO a worldwide, non‑exclusive, royalty‑free, sublicensable‑only‑to‑our‑sub‑processors license to host, store, reproduce, process, adapt, and display User Content **solely to provide, secure, maintain, and improve the Services for you** — including to generate and update the relevant Learner's Brain‑Clone and to deliver AI‑tutor responses. This license **does not** permit AIVO to sell User Content or to use personally identifiable learner data to train third‑party foundation models. Our processing of personal information is governed by the **[Privacy Policy](/privacy-policy)**, **[COPPA Notice](/coppa-compliance)**, and **[FERPA Notice](/ferpa-compliance)**.
+You grant AIVO a worldwide, non‑exclusive, royalty‑free, sublicensable‑only‑to‑our‑sub‑processors license to host, store, reproduce, process, adapt, and display User Content **solely to provide, secure, maintain, and improve the Services for you** — including to generate and update the relevant Learner's Virtual Brain and to deliver AI‑tutor responses. This license **does not** permit AIVO to sell User Content or to use personally identifiable learner data to train third‑party foundation models. Our processing of personal information is governed by the **[Privacy Policy](/privacy-policy)**, **[COPPA Notice](/coppa-compliance)**, and **[FERPA Notice](/ferpa-compliance)**.
 
 ### 11.3 Your responsibilities and warranties
 
@@ -206,7 +206,7 @@ We are not a backup service. We handle retention and deletion as described in th
 
 You understand and agree that:
 
-- **AI outputs may be imperfect.** AI tutors and Brain‑Clone generate responses and recommendations that may sometimes be inaccurate, incomplete, outdated, or unsuitable for a particular learner. Adult supervision and professional judgment remain essential.
+- **AI outputs may be imperfect.** AI tutors and the Virtual Brain generate responses and recommendations that may sometimes be inaccurate, incomplete, outdated, or unsuitable for a particular learner. Adult supervision and professional judgment remain essential.
 - **No guaranteed outcomes.** We do not guarantee any particular educational result, score, skill gain, focus metric, or developmental outcome. Statistics, case studies, or testimonials describe past or representative experiences, not promised results.
 - **Not medical, clinical, diagnostic, or therapeutic services.** AIVO is an **educational tool**, not a medical device, and does **not** provide medical, psychological, diagnostic, behavioral‑health, special‑education evaluation, or therapeutic services or advice. Features that support IEP goals or adapt to a learner's profile are aids for parents and educators, not a substitute for evaluation, diagnosis, or treatment by qualified professionals. Always consult appropriate professionals regarding a learner's health, development, or special‑education needs, and do not disregard professional advice because of the Services.
 - **Human oversight.** AI‑Enabled Features support — they do not replace — the judgment of parents, teachers, and therapists, who retain control over a learner's program.
@@ -222,7 +222,7 @@ We may offer Beta Features "as is," without warranty, and may modify or disconti
 
 ### 13.1 AIVO's rights
 
-The Services and all AIVO Content — software, models, curricula, lessons, text, graphics, logos, designs, and the "AIVO," "Brain‑Clone," and related marks — are owned by AIVO or its licensors and protected by intellectual‑property laws. Except for the limited license in Section 9, no rights are granted to you.
+The Services and all AIVO Content — software, models, curricula, lessons, text, graphics, logos, designs, and the "AIVO," "Virtual Brain," and related marks — are owned by AIVO or its licensors and protected by intellectual‑property laws. Except for the limited license in Section 9, no rights are granted to you.
 
 ### 13.2 Feedback
 
@@ -398,7 +398,7 @@ Minneapolis, MN 55413, USA
 
 This Annex supplements Section 18 and applies if **25 or more** demands for arbitration of a similar nature are filed by or with the assistance of the same or coordinated counsel.
 
-1. **Staging / bellwether.** The demands will be administered in **batches** (for example, batches of [50]); a limited number of **bellwether** cases per batch are selected (each side selecting an equal number) and arbitrated first.
+1. **Staging / bellwether.** The demands will be administered in **batches**; a limited number of **bellwether** cases per batch are selected (each side selecting an equal number) and arbitrated first.
 2. **Tolling.** Filing and limitations deadlines for the remaining cases are **tolled** while bellwether cases proceed.
 3. **Mediation after bellwethers.** After the bellwether awards, the parties will engage in a **single mediation** to attempt global resolution of the remaining cases using the bellwether outcomes as a guide.
 4. **Fees in staged proceedings.** Arbitration administrative and arbitrator fees for cases not yet selected are **not** assessed until those cases are actually commenced under the batching process.
