@@ -64,3 +64,25 @@ test("pingEmailOutbox verifies the durable table when delivery is enabled", asyn
   assert.equal(result.ok, true);
   assert.equal(queries, 1);
 });
+
+test("pingPostmark surfaces Postmark's own message on a rejected credential", async () => {
+  const fetchStub = (async () =>
+    new Response(JSON.stringify({ ErrorCode: 10, Message: "InvalidAPIKey: this key is not valid" }), {
+      status: 403,
+    })) as typeof fetch;
+
+  const result = await pingPostmark("revoked-token", fetchStub);
+  assert.equal(result.ok, false);
+  assert.match(result.error ?? "", /HTTP 403/);
+  assert.match(result.error ?? "", /InvalidAPIKey/);
+});
+
+test("pingPostmark names the sandbox token explicitly so operators know it can never pass", async () => {
+  const fetchStub = (async () =>
+    new Response(JSON.stringify({ ErrorCode: 10, Message: "Test credentials" }), { status: 403 })) as typeof fetch;
+
+  const result = await pingPostmark("POSTMARK_API_TEST", fetchStub);
+  assert.equal(result.ok, false);
+  assert.match(result.error ?? "", /sandbox token/i);
+  assert.match(result.error ?? "", /never delivers real mail/i);
+});

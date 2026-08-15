@@ -147,6 +147,17 @@ is not authorized. Confirm the configured server, verified sender/domain, outbou
 message stream, suppressions, and recipient activity. For a row with a provider
 message ID, use that ID to trace the provider event.
 
+A deep-health `postmark` failure such as `Postmark credential probe returned
+HTTP 401/403 — <provider message>` includes Postmark's own explanation. Two
+common cases:
+
+- a revoked/wrong token → replace the secret (staging: the `aivo-staging/comms`
+  key in the cluster secret store; external-secrets refreshes within ~5 min,
+  then restart comms-svc);
+- the sandbox token `POSTMARK_API_TEST` → it can never pass the probe and never
+  delivers real mail. Create a dedicated Postmark Server (e.g. "Staging") and
+  use its real Server API token instead.
+
 ### 6. Recover historical rows carefully
 
 Do not bulk-requeue until the root cause is corrected. First export the affected
