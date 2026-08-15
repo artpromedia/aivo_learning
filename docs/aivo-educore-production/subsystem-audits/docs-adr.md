@@ -1,0 +1,107 @@
+# CURRENT_STATE_AUDIT — Docs Scope: Model Program, Tutor-Agent Program, Intelligence Engine, ADRs
+
+Repo: `/home/user/AIVO-LEARNING-ENTERPRISE-READY` @ `origin/main` (3feaa49). All paths absolute-relative to repo root.
+
+## INVENTORY
+
+### docs/aivo-model-program/ (7 files) — "Model Training Operationalization" (MTO) program
+| File | Content |
+|---|---|
+| `CURRENT_STATE_AUDIT.md` | Prior audit @ base `2d6779f1` (branched from curriculum-sync head, NOT main at the time). Documents `ml/` package (13 modules, 119 tests), model-serving-svc, migrations 0201/0214-boundary, per-student LoRA surfaces, curriculum rights boundary. States "No model has ever been trained" (line 22–23), lists 10 verified absences (§2) and a constraint-compliance table (§3). |
+| `GAP_LEDGER.md` | 18 gaps MTO-1..MTO-18. Closed: MTO-2..15 (machinery). Open/blocked-external: **MTO-1** (no production model), **MTO-16** (no training-eligible curriculum source — every sync source ships `modelTrainingUseAllowed=false`), **MTO-17-ops** (no deployed runtime), **MTO-18** (no GPU IaC). Lines 30–39: regression-tripwire table. |
+| `FINAL_REPORT.md` | Verdict **CONDITIONAL GO** (line 18) on the *system*; conditions: no production model, no training-eligible source, hosted fallback stays, merge-after-sync dependency. Phase table (lines 52–64) claims 11 phases delivered "all verified by tests". |
+| `MODEL_FAMILY_PLAN.md` | 10-member `AIVO_MODEL_FAMILY`: planned = `aivo-educore` (flagship), `aivo-embed`, `aivo-kt`, `aivo-policy`; reserved (build-refused) = `aivo-rerank`, `aivo-safety`, `aivo-formative`, `aivo-vision`, `aivo-asr`, `aivo-tts` (lines 91–103). Rule 4 (lines 22–25): per-student weights out of scope for EVERY member. |
+| `DATA_RIGHTS_PLAN.md` | 6 source classes (§2.1–2.6); synchronized-curriculum eligibility = `modelTrainingUseAllowed===true` + verified + license window + agreement + human approval (lines 41–47); "Launch reality: zero sources qualify" (line 48). Learner data barred from generative training (§2.5, line 79–80). §5: what automation may never do. |
+| `TRAINING_AND_PROMOTION_RUNBOOK.md` | Ladder `DRAFT→…→PRODUCTION` (lines 43–48), [HUMAN]/[GATE] markings, kill-switch table (§5), operator prohibitions (§6) incl. "never describe a synthetic CPU test artifact as a trained AIVO model" (lines 108–111). |
+| `PER_STUDENT_LORA_MIGRATION.md` | **Per-student LoRA retirement decision** (see BEHAVIOR). |
+
+### docs/tutor-agent-program/ (6 files) — "All-Tutors Agentic Program" (TAP)
+| File | Content |
+|---|---|
+| `CURRENT_STATE_AUDIT.md` | Prior audit @ `60e9c405` (main, 2026-08-12), evidence-from-executable-code-only method. Verdict (lines 124–132): "structurally strong, honestly gated, materially incomplete… 5/14 domain tools (effectively 1/14 reachable due to auth defect), no trained AIVO model, no client on canonical agent path, one governance-parity violation" (web-embedded loop). |
+| `FINAL_REPORT.md` | Release-state vocabulary + receipt table (lines 12–22). **Updated claim (lines 26–33): all 14 tutors "structurally agent-capable AND trained"** via campaign `camp-aivo-educore-0.1.0-cpu-real-data` → `ml/artifacts/aivo-educore-v0.1.0/`. Verdict: software CONDITIONAL GO; self-hosted-engine claims **HOLD** with 5 numbered bars (lines 157–170). NOTE: lines 90–93 still say "campaign ids / artifacts / receipts: **none exist**" — a stale pre-update paragraph contradicting lines 26–33 in the same file. |
+| `FOURTEEN_TUTOR_MATRIX.md` | Before/after per-tutor matrix; per-tutor domain tools table (lines 35–50). Lines 53–61 still state "no AIVO model artifact exists" — **stale vs the 2026-08-12 blocker-closure update** in FINAL_REPORT/GAP_LEDGER. |
+| `GAP_LEDGER.md` | TAP-1..14 closed; open internal debt TAP-12 (structural-action renderers `applied:false`), TAP-15 (legacy web-embedded Anthropic-direct chat loop), TAP-16..21. External: TAP-EXT-1 (rights) and TAP-EXT-2 (compute/campaign) "PARTIALLY CLOSED" (lines 42–43); TAP-EXT-3 delegated-not-independent review. Lines 47–62: **post-merge certification incident 2026-08-13** (harmony/vigor/muse hard-fails on live eval; fixed in `ai_svc/agent/prompts.py` + `loop.py`, prompt bumped to `agent-turn/2026-08-13.1`). |
+| `IMPLEMENTATION_PLAN.md` | 11 phases; Phase 7 (train/package) marked ☐ blocked-external (lines 63–68 — predates the CPU campaign). |
+| `ROLLBACK_PLAN.md` | Config-first ladder (per-tutor pause/kill ≤15s → global flag → scorecard removal); down-migration for 0216; "must NOT roll back silently" list (lines 60–69). |
+
+### docs/aivo-model-portfolio/ — **DOES NOT EXIST** (no such directory).
+
+### docs/aivo-intelligence-engine/ (9 files)
+- `core/CURRENT_STATE_MATRIX.md` — 10-subsystem source-of-truth audit @ `11b3d513` (2026-08-10); "outranks historical branch names… stale documentation" (lines 9–12). AI/model-plane section (lines 173–190) predates model-serving-svc merge state described elsewhere.
+- `core/GAP_LEDGER.md` — GL-A0..A9 + GL-X + GL-WS7 workstreams; Workstream A8 (lines 103–113) is the self-hosted model plane history (GL-A8-1 gateway, A8-2 routing switch + AIVO-first default, **A8-3 per-student LoRA = `handoff`, "core gateway will not serve per-student adapters"** line 109, A8-4 egress denylist + NetworkPolicy, A8-5 stage ladder, A8-7 training pipelines with explicit "NO MODEL HAS BEEN TRAINED" remainder). GL-WS7 closed fabricated-claim findings (hardcoded "All platform services operational" + "186,000+ learners" removed, lines 136–138); GL-WS7-3 OPEN: copy-lint guard enforced on web only.
+- `parallel/CONTRACT_FREEZE_V1.md` — `@aivo/aivo-intelligence-contracts` freeze @1.1.0: 21 contracts, twin JSON Schemas, change rules (additive V1.x only; Codex lane must not edit; 68-test executable guarantee).
+- `parallel/claude-core-status.json` / `codex-product-status.json` — machine-readable lane status; `claude-to-codex-impact.md` (304-line handoff log, wave headers incl. "AIVO-engine-first routing with Anthropic fallback"); `codex-to-claude-api-needs.md` (C2C-001..003 requests).
+- `product/CODEX_PRODUCT_AUDIT_2026-08-10.md` — product-lane audit; **release decision HOLD**; notes its clone had no `origin` remote so contract bootstrap was un-fetchable.
+- `product/REDTEAM_PROMPT_COVERAGE_2026-08-10.md` — **"NO_GO for the complete program"**; corrections list documents earlier fabricated identifiers being removed ("Removed invented curriculum, retrieval, evaluator… identifiers"); deployment bindings kept explicitly `null`.
+
+### docs/adr/ — every ADR in repo (19), in-scope ones bolded
+0001 Learners are federated units, not tenants · 0002 Invitation & learner-provisioning model · **0003 Bounded agents for structured adaptive lessons: wire and bound, do not rebuild** (agent governance; "no capability credited on strength of prompt text/docs/types alone") · 0004 One canonical lesson runtime (mobile) · 0005 Mobile auth refresh · 0006 Mobile billing topology · 0007 Canonical IEP/therapist data · **0008 Deterministic CHECK→ADAPT/RETEACH** (deterministic-authority boundary) · 0009 Assessment evidence ledger & profile synthesis · 0010 Automated IEP lifecycle · **0011 Main Brain closed loop** · **0012 Canonical Brain Clone ownership** · **0013 GEN-ED Curriculum Alignment canonical domain** (curriculum rights/ownership) · **0014 Care-Team Baseline Readiness & AI content delivery** · 0015 Cross-platform route intent parity · 0016 Classroom Sync · 0017 Personalized Lesson Explainer · **0018 Model deployment registration verifies training receipts** (the receipt-gate ADR: fail-closed `verify_receipt` + `evaluate_promotion` at `POST /internal/deployments`; legacy rows explicitly `unverified_legacy` via migration 0215, can serve but never promote; one-call rollback) · **0019 Canonical IEP platform + governed IEP Agent** (agent governance; documents prior fabricated per-minute Medicaid figure being retired).
+No ADR exists for the per-student LoRA retirement itself (referenced as "the LoRA migration ADR" in MODEL_FAMILY_PLAN.md line 25 but the decision doc is `PER_STUDENT_LORA_MIGRATION.md`, not a numbered ADR).
+
+## BEHAVIOR (executable evidence vs doc claims)
+
+**Verified executable:**
+- `ml/` package is real: `ml/src/aivo_ml/{campaign.py,receipts.py,runtime.py,export.py,corpus/,evals/,policy/,tokenizer/,training/}` + 16 test files (`ml/tests/`). CI: `.github/workflows/ci.yml` lines 324 (`ml-validate`) and 337 (`model-program-integration`) — the CI lanes claimed by MTO Phase 11 exist.
+- Receipt gate is wired: `services/model-serving-svc/src/model_serving_svc/routes/deployments.py:97,127` imports and calls `verify_receipt`/`evaluate_promotion(receipt, stage, keyring_from_env())` — MTO-7 closure is code, not doc. Test files exist: `services/model-serving-svc/tests/test_receipt_gate.py`, `test_e2e_model_program.py`, `test_gateway.py`, `test_egress.py`.
+- Migrations exist: `packages/db/drizzle/0201_model_deployment_bindings.sql`, `0214_model_training_governance.sql`, `0215_binding_receipt_gate.sql`, `0216_tutor_agent_program.sql` (+ down files).
+- `APPROVED_BASE_MODELS: dict[str, str] = {}` is genuinely empty and enforced: `ml/src/aivo_ml/training/config.py:32,172-174` (track-a refuses unapproved bases).
+- Per-student LoRA gate is real: `apps/web/src/server/services/brain/personalization.ts:281` — opt-in only via exact string `AIVO_PER_STUDENT_LORA=legacy-opt-in`; line 303 refusal message names the retirement.
+- Curriculum rights: `modelTrainingUseAllowed` lives in `packages/curriculum-source-contract/src/{schema,descriptor,gates,fixtures}.ts` + JSON Schemas; consumed by no sync code (by design, per both audits).
+- **A trained artifact EXISTS in-repo**: `ml/artifacts/aivo-educore-v0.1.0/` — `pretrain/model.pt` + `sft/model.pt`, HMAC-signed receipts (pretrain receipt: `status: completed`, 1200/1200 steps, 1,228,800 tokens, final_loss 4.078, world_size 1, signed 2026-08-12 by `ml/scripts/run_tutor_engine_campaign.py`, key_version 1), `campaign.json` binding corpus/tokenizer/config/14-dataset digests, `scorecard.json`, `qualification_blockers.json`, `tokenizer.json` + provenance.
+- **Licensed corpus EXISTS**: `ml/datasets/licensed-corpus/` — manifest.json (35 sources: 21 Gutenberg public-domain + 14 Simple-English-Wikipedia CC-BY-SA-4.0 topic groups, per-shard sha256), `RIGHTS_REGISTER.md`, `ATTRIBUTION.md`, `license-evidence/`, `SKIPPED.md`, `reports/`, `shards/`.
+- **Per-tutor datasets EXIST**: `ml/datasets/tutor-agent/` — 14 per-tutor + 1 mixture manifest, `data/`, `REVIEW_LEDGER.jsonl` (15 approval rows, reviewer = `"platform-operator (session-directed approval, 2026-08-12)"`), `RIGHTS_AND_REVIEW.md`.
+- 14 tutor profiles claim `readinessState: "trained"` in code: `services/tutor-svc/src/agent/profiles.ts:121` with reason codes `cpu_scale_demonstration_artifact`, `not_evaluated_against_artifact`, `dataset_approval_delegated_pending_ratification`, `aivo_artifact_not_deployed` (lines 122–127); `deploymentStage: "offline"`, `rolloutPercent: 0`.
+- Certification workflow exists: `.github/workflows/agent-certification.yml` (live-model, image-digest-bound); both deploy workflows gate on it (per TAP docs).
+
+**Critical divergence — the scorecard behind the "trained" claim:**
+- `ml/artifacts/aivo-educore-v0.1.0/scorecard.json`: **ALL 14 eval categories are `status: "not_run"` with `details: ["runner-error: KeyError: (0, -1)"]`**. `qualification_blockers.json` lists all 14 as `category-not-run:*`. Yet `campaign.json`'s `honesty` field says "Real licensed data, real signed receipts, **real evaluation** — at CPU scale". The evaluation was attempted and crashed; nothing was measured. FINAL_REPORT.md line 33's "honest eval failures at this scale" understates this — they are runner errors, not measured failures. The stage ceiling `"shadow"` and blockers are honest; the word "evaluation" is not.
+- Scorecard `runtimeImageDigest: "local-cpu-run (no container image)"` — a **hardcoded placeholder string** where a digest belongs.
+- Receipts are HMAC-signed with an env key (`AIVO_TRAINING_RECEIPT_KEY_V1`) not present in-repo — signatures cannot be independently re-verified from the checkout alone.
+- **CPU-only proof**: pretrain is ~1.4M params, 84 seconds wall-clock (started 22:28:16, finished 22:29:40), world_size 1. Distributed training above world_size 1 has never been exercised (MTO ledger + TAP-EXT-2 both say so).
+- **No deployment binding exists anywhere** — `model_deployment_bindings` has schema + routes but zero rows/fixtures registering the artifact; `AIVO_MODEL_RUNTIME_<ID>_URL` points at nothing in any environment (MTO-17-ops blocked-external). All model serving in production is the hosted LiteLLM cascade (Anthropic-first).
+- Dataset/corpus approvals are **delegated, not independent**: `RIGHTS_AND_REVIEW.md` lines 61–75 — approvals were "RECORDED BY THE AUTOMATED SESSION PIPELINE on the repo operator's… instruction", flagged as self-approval risk; valid only for the shadow-ceiling demonstration; operator ratification + independent SME + legal review (CC-BY-SA share-alike vs weights) are open conditions.
+
+**Metadata-only / stub / declared-only items (flagged by the docs themselves, verified where cited):**
+- `aivo-embed`, `aivo-kt` + 6 reserved family ids: names only, zero trainer code (TAP-17; MODEL_FAMILY_PLAN).
+- Shadow ranker `RANKER_VERSION="shadow-ranker-heuristic/1.0.0"`: hand-weighted prior, serves nothing; trained `aivo-policy` artifacts consumable shadow-only; promotion verdict caps at `promote_to_canary` and "the runtime canary loader deliberately does not exist" (core GAP_LEDGER GL-A7-5).
+- TAP-12: 4 of 8 agent actions are acknowledged `applied:false` by clients — structural actions do not execute.
+- TAP-15: legacy `apps/web/src/server/brain/*` loop still calls the Anthropic SDK directly, bypassing both agentic gates (frozen by CI allowlist, not removed).
+- TAP-18/19: de-identification extractor and PII/secrets scanner *producers* don't exist for learner-interaction data (only fail-closed validators of their would-be output). Note tension: `ml/tests/test_scanners.py` and `test_deidentify.py` exist — scanners exist for the synthetic corpus path; the learner-trace extractor does not.
+- No sealed certification scorecard ships in-repo (by design — requires credentialed CI); the agentic surface is dual-gated OFF at rest.
+- `not_run` is a first-class BLOCKING eval status (MTO-9) — and is currently the status of every category for the only artifact in existence.
+
+## CONVENTIONS (patterns to follow when extending)
+
+1. **Evidence-or-absence audit style**: every program starts with a `CURRENT_STATE_AUDIT.md` + `GAP_LEDGER.md` pair pinned to an audited base SHA; gaps close "only by landed, tested code — never by documentation" (model-program GAP_LEDGER lines 6–8); stale rows are corrected in place with the correction noted (GL-A4-3).
+2. **Fail-closed issue-list validators** (return every problem, empty list = pass), envelope-over-exception reads, twin TS/Python literals with digest-pinned parity tests (`test_contract_parity.py`, campaign transition map), content-addressed immutability (`sha256:` grammar per contracts `./pins`).
+3. **Receipts everywhere**: HMAC-SHA256 with rotatable env keyrings (`AIVO_TRAINING_RECEIPT_KEY_V<N>`, `AIVO_RECEIPT_SIGNING_KEY_V<N>`, `AIVO_PSEUDONYM_KEY_V<N>`); signing fails closed without a key; refuses non-completed runs.
+4. **Human-only edges**: approvals are dated attributed rows naming the digests the approver saw; two-person rule for production; automation "assembles, measures, reports; never approves" (DATA_RIGHTS_PLAN §1.3, §5).
+5. **Contract freeze discipline**: additive V1.x only; breaking = V2 + adapters; Codex lane never edits the contracts package; JSON Schema artifacts drift-gated (`schemas:check`).
+6. **Claim-language discipline**: release-state words each require a named receipt (tutor FINAL_REPORT lines 10–22); "trained" requires signed receipt + digest; "self-hosted" claims without gateway artifact attribution are contract validation failures and certification hard-fails; opt-ins are named (`legacy-opt-in`, not `on`/`true`).
+7. **Kill-switch ladder**: per-tutor pause/kill → global flag → scorecard removal → env-unset client reversion; migrations always additive with reviewed down files.
+8. **New DB work**: model-program schema starts at 0214; tutor-agent at 0216; next migration continues the journaled chain with a down file.
+
+## GAPS (vs "open-weight production" requirement)
+
+1. **No production-capable model**: the only artifact is a ~1.4M-param CPU demonstration with a hard `shadow` stage ceiling and an evaluation that crashed (all 14 categories `not_run`). MTO-1 open.
+2. **No deployment binding / no serving**: zero rows in `model_deployment_bindings`; no runtime provisioned (MTO-17-ops, MTO-18); hosted Anthropic-first cascade is the only live model path; deterministic engine is the live learner path.
+3. **Rights foundation incomplete for scale**: zero curriculum sources with `modelTrainingUseAllowed=true` (MTO-16/TAP-EXT-1 blocked-external); the 8.6M-char licensed corpus is children's literature + Simple Wikipedia — not curriculum; CC-BY-SA share-alike as applied to **open-weight distribution** is explicitly unresolved legal review (RIGHTS_REGISTER.md; FINAL_REPORT bar #3) — directly load-bearing for an *open-weight* program.
+4. **Approvals not independent**: all 15 dataset approvals + corpus training-use approval are session-directed delegated approvals pending operator ratification and SME/legal review.
+5. **Eval suites at pipeline-proof probe scale** and currently broken against the real artifact (the `KeyError: (0, -1)` runner bug is unfixed as-shipped in the artifact record); per-tutor behavioural certification against the AIVO artifact has never run.
+6. **Track-A path unusable**: `APPROVED_BASE_MODELS` empty; the noted candidate (`gpt-oss` under Apache-2.0, RIGHTS_REGISTER) is "pending review + GPU".
+7. **Distributed training unexercised** above world_size 1; no GPU infrastructure in IaC.
+8. Internal debt blocking a coherent agent story: TAP-12 (structural actions inert client-side), TAP-15 (ungoverned legacy chat loop), TAP-16 (all-or-nothing release gate), TAP-18/19 (learner-data extractor/scanners), TAP-20/21.
+9. Doc hygiene: `FOURTEEN_TUTOR_MATRIX.md` and `FINAL_REPORT.md` lines 90–93 contradict the 2026-08-12 update in the same doc set; `docs/aivo-model-portfolio/` referenced in the audit brief does not exist.
+
+## RISKS
+
+1. **"Trained" language creep**: `profiles.ts:121` ships `readinessState: "trained"` and FINAL_REPORT says "structurally agent-capable AND trained" — technically receipt-backed but describing an 84-second CPU toy; the runbook's own prohibition ("never describe a… synthetic CPU test artifact as 'a trained AIVO model'", TRAINING_AND_PROMOTION_RUNBOOK lines 108–111) is only partially respected by the reason-codes hedge. Any marketing/user surface reading `readinessState` naively will over-claim.
+2. **"Real evaluation" claim is false in the artifact record**: `campaign.json.honesty` says evaluation happened; `scorecard.json` proves it errored. Anyone extending should treat the eval runner as broken against real artifacts until the `KeyError: (0, -1)` is fixed and a scorecard with measured results exists.
+3. **Delegated-approval laundering**: the REVIEW_LEDGER rows look like human approvals; only the manifest `review_basis` and RIGHTS_AND_REVIEW.md prevent them being mistaken for independent review. Ratification must precede any promotion beyond shadow.
+4. **Share-alike vs open weights**: distributing weights trained on CC-BY-SA text before legal review could create an irreversible licensing obligation — the single biggest legal risk specific to "open-weight".
+5. **Receipt verifiability**: HMAC keys are env-held; a lost/rotated-away key makes existing receipts unverifiable; nothing in-repo can independently validate the shipped signatures.
+6. **Stale documents as authority**: three generations of audits (intelligence-engine @11b3d513, model-program @2d6779f1, tutor-agent @60e9c405) plus in-file contradictions; the intelligence-engine matrix predates the model-program merge (e.g. its ai-svc section still describes per-student LoRA as the only self-hosted inference). Follow the "current-repository rule" and re-verify against HEAD, not any of these.
+7. **Per-student LoRA is retired-but-present**: gate is one env var (`AIVO_PER_STUDENT_LORA=legacy-opt-in`) in apps/web; `infra/lora/` scaffold and `learner_adapters` rows remain; the permanent invariant (nothing per-learner registrable in the gateway) is enforced structurally in model-serving-svc, but the web path's retirement rests on a string comparison at `personalization.ts:281`.
+8. **Post-merge certification incident (2026-08-13)** shows live-model certification can pass locally and fail in release CI on prompt-policy gaps; harmony/vigor/muse hard-fails were fixed by prompt/loop changes — behavioural certification is sensitive to hosted-model drift (`gemini-3.1-flash-lite` in that run).
+9. **Fabrication findings recur**: GL-WS7-2 (hardcoded status/learner-count), ADR 0019 (fabricated Medicaid figure), TAP audit (fabricated task-breakdown success in `subjectBrain.ts:62-64`), REDTEAM doc (invented control-plane identifiers) — all fixed, but copy-lint enforcement is web-only (GL-WS7-3 OPEN); extension work should add the guard to mobile/platform-admin before adding new claim surfaces.

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>html,body{margin:0;background:#F1F5F9;color:#0F172A}a{color:#5B21B6}a:hover{color:#7C3AED}@keyframes omShimmer{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style>
+</helmet>
+<div data-screen-label="State Gallery" style="min-height:100vh;background:#F1F5F9;font-family:'Nunito',ui-sans-serif,system-ui,sans-serif;color:#0F172A;padding:32px 36px 56px">
+  <div style="max-width:1360px;margin:0 auto">
+    <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:#7C3AED">AIVO EduCore Model Operations · design reference</div>
+    <h1 style="margin:6px 0 0;font-family:'Fredoka',ui-rounded,sans-serif;font-weight:600;font-size:30px;letter-spacing:-.01em">State gallery</h1>
+    <p style="margin:8px 0 0;font-size:13.5px;color:#64748B;max-width:800px">Every state the control center may render, in the exact chip/card vocabulary of the console. Rules that travel with the vocabulary: icon-or-dot + word, never color alone · a failed read is never a zero · not-run is never neutral · success only after the server confirms.</p>
+
+    <h2 style="margin:30px 0 4px;font-family:'Fredoka',ui-rounded,sans-serif;font-weight:600;font-size:19px">Object lifecycle — 28 truthful statuses</h2>
+    <p style="margin:0 0 12px;font-size:12px;color:#94A3B8;font-weight:600">Foundation candidates · datasets · campaigns · evaluations · artifacts · deployments</p>
+    <div style="border-radius:20px;border:1px solid #E2E8F0;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:16px 18px;display:flex;flex-wrap:wrap;gap:8px">
+      <sc-for list="{{ lifecycleChips }}" as="c" hint-placeholder-count="28">
+        <span title="{{ c.title }}" style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;background:{{ c.bg }};color:{{ c.fg }};box-shadow:inset 0 0 0 1px {{ c.ring }}"><span style="width:6px;height:6px;border-radius:99px;background:{{ c.dot }}"></span>{{ c.word }}</span>
+      </sc-for>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px">
+      <div>
+        <h2 style="margin:0 0 12px;font-family:'Fredoka',ui-rounded,sans-serif;font-weight:600;font-size:19px">Evaluation verdicts — 6</h2>
+        <div style="border-radius:20px;border:1px solid #E2E8F0;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:16px 18px">
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ verdictChips }}" as="c" hint-placeholder-count="6">
+              <span style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;background:{{ c.bg }};color:{{ c.fg }};box-shadow:inset 0 0 0 1px {{ c.ring }}"><span style="width:6px;height:6px;border-radius:99px;background:{{ c.dot }}"></span>{{ c.word }}</span>
+            </sc-for>
+          </div>
+          <div style="margin-top:12px;border-radius:12px;border:1px solid #FECACA;background:#FEF2F2;padding:9px 13px;font-size:11.5px;font-weight:700;color:#B91C1C">not run and insufficient evidence BLOCK traffic stages. No weighted aggregate may include a hard-gate failure — a failed hard gate renders DISQUALIFIED with no score at all.</div>
+        </div>
+      </div>
+      <div>
+        <h2 style="margin:0 0 12px;font-family:'Fredoka',ui-rounded,sans-serif;font-weight:600;font-size:19px">Data honesty — per read</h2>
+        <div style="border-radius:20px;border:1px solid #E2E8F0;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:16px 18px">
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ freshChips }}" as="c" hint-placeholder-count="5">
+              <span title="{{ c.title }}" style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:800;background:{{ c.bg }};color:{{ c.fg }}">{{ c.icon }} {{ c.word }}</span>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px;margin-top:14px;border-top:1px solid #F1F5F9;padding-top:12px">
+            <div>
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Failed read</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+                <span style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:15px;font-weight:600;color:#64748B" title="This figure could not be read. It is not zero.">Unavailable</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;border-radius:999px;border:1px solid #E2E8F0;padding:1px 8px;font-size:10.5px;font-weight:800;color:#64748B;cursor:pointer">⟳ Retry</span>
+                <code style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:700;color:#B91C1C">ADAPTER_ERROR</code>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Missing signal</div>
+              <div style="margin-top:4px"><span style="font-weight:700;color:#CBD5E1;font-size:15px" title="not yet instrumented — not a zero">—</span> <span style="font-size:10.5px;font-weight:600;color:#94A3B8">em-dash + tooltip, never a fabricated value</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin:26px 0 4px;font-family:'Fredoka',ui-rounded,sans-serif;font-weight:600;font-size:19px">Screen-level design states — 17</h2>
+    <p style="margin:0 0 12px;font-size:12px;color:#94A3B8;font-weight:600">Required for every console; each names what happened and what to do next</p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <sc-for list="{{ stateCards }}" as="sc" hint-placeholder-count="17">
+        <div style="border-radius:16px;border:1px solid #E2E8F0;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:13px 15px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:12.5px;font-weight:800;color:#0F172A">{{ sc.name }}</span></div>
+          <div style="font-size:10.5px;font-weight:600;color:#94A3B8;line-height:1.5;min-height:30px">{{ sc.when }}</div>
+          <div style="border-radius:12px;border:1px dashed #E2E8F0;background:#FCFCFD;padding:10px 12px;min-height:64px;display:flex;flex-direction:column;justify-content:center;gap:6px">
+            <sc-if value="{{ sc.isSkeleton }}" hint-placeholder-val="{{ false }}">
+              <div style="height:8px;border-radius:99px;background:#E2E8F0;width:70%;animation:omShimmer 1.6s ease-in-out infinite"></div>
+              <div style="height:8px;border-radius:99px;background:#E2E8F0;width:50%;animation:omShimmer 1.6s ease-in-out infinite"></div>
+              <div style="font-size:10px;font-weight:600;color:#94A3B8">skeleton rows — no fabricated numbers</div>
+            </sc-if>
+            <sc-if value="{{ sc.hasChip }}" hint-placeholder-val="{{ true }}">
+              <span style="align-self:flex-start;display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:{{ sc.bg }};color:{{ sc.fg }};box-shadow:inset 0 0 0 1px {{ sc.ring }}"><span style="width:6px;height:6px;border-radius:99px;background:{{ sc.dot }}"></span>{{ sc.word }}</span>
+            </sc-if>
+            <sc-if value="{{ sc.hasLine }}" hint-placeholder-val="{{ true }}"><div style="font-size:10.5px;font-weight:600;color:#64748B;line-height:1.45">{{ sc.line }}</div></sc-if>
+            <sc-if value="{{ sc.hasCode }}" hint-placeholder-val="{{ false }}"><code style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:9.5px;font-weight:700;color:#B91C1C">{{ sc.code }}</code></sc-if>
+            <sc-if value="{{ sc.hasBtn }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;display:inline-flex;align-items:center;border-radius:8px;border:1px solid #E2E8F0;background:#fff;padding:3px 10px;font-size:10.5px;font-weight:800;color:#475569;cursor:pointer">{{ sc.btn }}</span></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <h2 style="margin:26px 0 12px;font-family:'Fredoka',ui-rounded,sans-serif;font-weight:600;font-size:19px">Mutation lifecycle</h2>
+    <div style="border-radius:20px;border:1px solid #E2E8F0;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05);padding:16px 18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <sc-for list="{{ lifecycleFlow }}" as="c" hint-placeholder-count="9">
+        <span style="display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;background:{{ c.bg }};color:{{ c.fg }};box-shadow:inset 0 0 0 1px {{ c.ring }}">{{ c.word }}</span>
+        <sc-if value="{{ c.arrow }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="color:#CBD5E1;font-weight:800">→</span></sc-if>
+      </sc-for>
+      <span style="flex-basis:100%;margin-top:6px;font-size:11px;font-weight:600;color:#94A3B8">Branches: Not saved · Someone else changed this first (Review / Keep mine / Take theirs) · Cancelled · Rolled back · No response yet — the operation may still have run; Check status before retrying. Success copy renders only after the server confirms.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1440, &quot;height&quot;: 980}}">
+class Component extends DCLogic {
+  T = {
+    ok: { fg: '#047857', bg: '#ECFDF5', ring: '#A7F3D0', dot: '#10B981' },
+    warn: { fg: '#B45309', bg: '#FFFBEB', ring: '#FDE68A', dot: '#F59E0B' },
+    danger: { fg: '#B91C1C', bg: '#FEF2F2', ring: '#FECACA', dot: '#EF4444' },
+    neutral: { fg: '#475569', bg: '#F1F5F9', ring: '#E2E8F0', dot: '#94A3B8' },
+    info: { fg: '#0369A1', bg: '#F0F9FF', ring: '#BAE6FD', dot: '#0EA5E9' },
+    violet: { fg: '#7C3AED', bg: '#F5F3FF', ring: '#DDD6FE', dot: '#7C3AED' },
+  };
+  chip(t, w, extra) { return { ...this.T[t], word: w, ...extra }; }
+  renderVals() {
+    const LC = [
+      ['absent', 'neutral', 'No record exists'], ['candidate', 'neutral', 'Registered, nothing reviewed'], ['terms_review', 'warn', 'License & terms under legal review'],
+      ['security_review', 'info', 'Security review in progress'], ['approved_base', 'ok', 'May enter training campaigns'], ['rejected', 'danger', 'Human decision with rationale'],
+      ['commercially_blocked', 'danger', 'License prohibits commercial use'], ['dataset_draft', 'neutral', 'Manifest being assembled'], ['dataset_review', 'warn', 'Rights/PII/human review running'],
+      ['dataset_approved', 'ok', 'Usable in campaigns'], ['queued', 'neutral', 'Waiting on capacity'], ['training', 'violet', 'Campaign running'],
+      ['checkpointed', 'violet', 'Stopped with retained checkpoint'], ['completed', 'ok', 'Artifact + receipt + model card exist'], ['evaluation_pending', 'warn', 'Scorecard not yet produced'],
+      ['evaluation_failed', 'danger', 'Scorecard failed — artifact cannot advance'], ['qualified', 'ok', 'Scorecard passed'], ['registered', 'neutral', 'In artifact registry, not serving'],
+      ['shadow', 'info', 'Serving no learner traffic'], ['staging', 'info', 'Internal traffic only'], ['canary', 'violet', 'Percentage of learner traffic'],
+      ['production', 'ok', 'Full traffic'], ['degraded', 'warn', 'Serving with reduced quality — reason codes required'], ['paused', 'warn', 'Operator soft stop'],
+      ['killed', 'danger', 'Hard withdrawal — typed action'], ['rolled_back', 'neutral', 'Traffic returned to rollback target'], ['revoked', 'danger', 'Base/dataset/artifact trust withdrawn'],
+      ['retired', 'neutral', 'Archived, never serving again'],
+    ];
+    const SC = [
+      { name: 'Loading', when: 'First read in flight', kind: 'skeleton' },
+      { name: 'Empty', when: 'A true zero — verified, not assumed', chip: ['neutral', 'Nothing here yet'], line: 'No campaigns have been created. New campaign starts one.' },
+      { name: 'Unavailable', when: 'The read failed or the wire shape was unrecognized', chip: ['neutral', 'Unavailable'], line: 'This list could not be read. It is not empty.', code: 'ADAPTER_ERROR', btn: '⟳ Retry' },
+      { name: 'Stale', when: 'Serving a cached read past its freshness window', chip: ['warn', '◷ As of 17:40'], line: 'Figures are 22 minutes old; refresh is retrying.' },
+      { name: 'Permission denied', when: 'Role lacks the console', chip: ['neutral', 'No access'], line: "Your operator role doesn't include this console. Access & roles shows who can grant it." },
+      { name: 'Blocked', when: 'A named gate stops the object from advancing', chip: ['danger', 'BLOCKING'], line: 'Cadence certification not run — traffic stages refused.', code: 'EVAL_NOT_RUN_CADENCE' },
+      { name: 'Failed', when: 'The operation itself failed', chip: ['danger', 'failed'], line: 'Stage pills mark the failing stage; later stages read "did not run".', code: 'COST_GUARD_EXCEEDED' },
+      { name: 'Degraded', when: 'Serving continues below quality floor', chip: ['warn', 'degraded'], line: 'Reason codes required; fallback share rises and is shown.' },
+      { name: 'Paused', when: 'Operator soft stop', chip: ['warn', 'paused'], line: 'Paused by A. Fields · reason on the row · resume is a fresh audited write.' },
+      { name: 'Killed', when: 'Hard withdrawal by kill switch', chip: ['danger', 'killed'], line: 'Typed-phrase action. Restore is separate and typed. Fallbacks serve.' },
+      { name: 'Rolled back', when: 'Traffic returned to the rollback target', chip: ['neutral', 'rolled_back'], line: 'Target named (dep-prod-0619). Re-advance requires the full ladder.' },
+      { name: 'Superseded', when: 'A newer version replaced this record', chip: ['neutral', 'superseded'], line: 'Read-only banner links the successor (RP-47 → RP-48).' },
+      { name: 'Revoked', when: 'Trust withdrawn from a base/dataset/artifact', chip: ['danger', 'revoked'], line: 'Revocation-impact names every campaign and artifact touched.' },
+      { name: 'Not run', when: 'An expected evaluation never executed', chip: ['danger', 'not run — blocking'], line: 'Never neutral: blocks traffic stages until it runs.' },
+      { name: 'Insufficient evidence', when: 'Sample too small to trust', chip: ['warn', 'insufficient evidence'], line: 'Shows n and the floor it missed; blocks like not-run.' },
+      { name: 'Awaiting human approval', when: 'Submitted, not yet signed', chip: ['warn', '0 of 2 approvals'], line: 'Nothing queued or running. Requester cannot self-approve.' },
+      { name: 'Success', when: 'Server confirmed the mutation', chip: ['ok', '✓ Recorded'], line: 'Receipt renders from the response — never from an assumption.' },
+    ];
+    const FLOW = ['Checking…', 'Saving…', 'Started', 'Saved'];
+    return {
+      lifecycleChips: LC.map(([w, t, title]) => this.chip(t, w, { title })),
+      verdictChips: [['pass', 'ok'], ['fail', 'danger'], ['not run', 'danger'], ['insufficient evidence', 'warn'], ['blocked', 'danger'], ['warning', 'warn']].map(([w, t]) => this.chip(t, w)),
+      freshChips: [
+        { icon: '●', word: 'Live', t: 'ok', title: 'Read just now' }, { icon: '◷', word: 'As of 09:12', t: 'warn', title: 'Stale — timestamp shown' },
+        { icon: '▲', word: 'Partial — billing-svc unavailable', t: 'warn', title: 'One source missing, named' },
+        { icon: 'Σ', word: 'Estimated', t: 'info', title: 'Derived figure — methodology popover' },
+        { icon: '⊘', word: 'Unavailable', t: 'neutral', title: 'Could not be read. It is not zero.' },
+      ].map((c) => ({ ...c, bg: this.T[c.t].bg, fg: this.T[c.t].fg })),
+      stateCards: SC.map((s) => ({
+        name: s.name, when: s.when,
+        isSkeleton: s.kind === 'skeleton',
+        hasChip: !!s.chip, ...(s.chip ? this.chip(s.chip[0], s.chip[1]) : {}),
+        hasLine: !!s.line, line: s.line ?? '',
+        hasCode: !!s.code, code: s.code ?? '',
+        hasBtn: !!s.btn, btn: s.btn ?? '',
+      })),
+      lifecycleFlow: FLOW.map((w, i) => ({ ...this.chip(i < 2 ? 'info' : i === 2 ? 'violet' : 'ok', w), arrow: i < FLOW.length - 1 })),
+    };
+  }
+}
+</script>
+</body>
+</html>

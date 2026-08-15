@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>html,body{margin:0;background:#E2E8F0}a{color:#5B21B6}a:hover{color:#7C3AED}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;background:#E2E8F0;font-family:'Nunito',ui-sans-serif,system-ui,sans-serif">
+<x-import component="IOSDevice" from="./ios-frame.jsx" title="" hint-size="390px,844px">
+  <div data-screen-label="Mobile Ops Read-only" style="height:100%;overflow-y:auto;background:#F1F5F9;font-family:'Nunito',ui-sans-serif,system-ui,sans-serif;color:#0F172A">
+    <div style="display:flex;align-items:center;gap:8px;background:#7F1D1D;color:#FECACA;padding:5px 14px;font-size:9.5px;font-weight:800;letter-spacing:.06em">AIVO INTERNAL · READ-ONLY<span style="margin-left:auto">SOC 2 · FERPA · COPPA</span></div>
+    <div style="padding:14px 16px 6px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#7C3AED,#5B21B6);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Fredoka',ui-rounded,sans-serif;font-weight:600;font-size:15px">A</span>
+        <div>
+          <div style="font-family:'Fredoka',ui-rounded,sans-serif;font-weight:600;font-size:17px;line-height:1">Model operations</div>
+          <div style="font-size:10.5px;font-weight:700;color:#94A3B8;margin-top:3px">On-call read view · updated 18:02 UTC · <span style="color:#047857">● Live</span></div>
+        </div>
+        <span style="margin-left:auto;display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:800;background:#fff;color:#334155;box-shadow:inset 0 0 0 1px #E2E8F0"><span style="width:6px;height:6px;border-radius:99px;background:#10B981"></span>Prod</span>
+      </div>
+    </div>
+
+    <div style="padding:8px 16px;display:flex;flex-direction:column;gap:10px">
+      <div style="border-radius:16px;border:1px solid #DDD6FE;background:linear-gradient(135deg,#F5F3FF,#fff 60%);padding:13px 14px">
+        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#7C3AED">Primary model</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:5px;flex-wrap:wrap">
+          <span style="font-family:'Fredoka',ui-rounded,sans-serif;font-weight:600;font-size:17px">AIVO EduCore</span>
+          <span style="font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;background:#ECFDF5;color:#047857;box-shadow:inset 0 0 0 1px #A7F3D0">v1.1.2 prod</span>
+          <span style="font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;background:#F5F3FF;color:#7C3AED;box-shadow:inset 0 0 0 1px #DDD6FE">v1.2.0 canary 10%</span>
+        </div>
+        <div style="display:flex;gap:14px;margin-top:9px;border-top:1px solid rgba(124,58,237,.12);padding-top:8px">
+          <div><div style="font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Self-hosted</div><div style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:14px;font-weight:600">96.0%</div></div>
+          <div><div style="font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Hosted fb</div><div style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:14px;font-weight:600">2.1%</div></div>
+          <div><div style="font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Determ.</div><div style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:14px;font-weight:600">1.9%</div></div>
+          <div><div style="font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">p95</div><div style="font-family:'Fredoka',ui-rounded,sans-serif;font-size:14px;font-weight:600">1.94s</div></div>
+        </div>
+      </div>
+
+      <div style="border-radius:16px;border:1px solid #FECACA;background:#fff;padding:12px 14px">
+        <div style="display:flex;align-items:center;gap:7px">
+          <span style="font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 7px;background:#FEF2F2;color:#B91C1C;box-shadow:inset 0 0 0 1px #FECACA">SEV-2 · OPEN</span>
+          <code style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:800;color:#334155">INC-341</code>
+          <span style="margin-left:auto;font-size:9.5px;font-weight:700;color:#94A3B8">22:18 UTC Aug 13</span>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:#0F172A;margin-top:6px;line-height:1.4">Canary fallback 3.8% &gt; 3% SLO — Echo-heavy</div>
+        <div style="font-size:11px;font-weight:600;color:#64748B;margin-top:4px;line-height:1.55">Traffic lowered 25% → 10% (rcpt-3411). Kill switch not engaged. Lessons continue on fallback — no learner error screens. Canary raises held.</div>
+        <div style="display:flex;gap:10px;margin-top:8px;font-size:10px;font-weight:700;color:#94A3B8"><span>12 tenants</span><span>412 sessions (live)</span><span>rollback: dep-prod-0619</span></div>
+      </div>
+
+      <div style="border-radius:16px;border:1px solid #E2E8F0;background:#fff;padding:12px 14px">
+        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#94A3B8;margin-bottom:7px">Release posture</div>
+        <sc-for list="{{ postureRows }}" as="p" hint-placeholder-count="6">
+          <div style="display:flex;align-items:center;gap:8px;border-top:1px solid #F8FAFC;padding:7px 0">
+            <span style="flex:1;font-size:11.5px;font-weight:700;color:#475569">{{ p.label }}</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:{{ p.bg }};color:{{ p.fg }};box-shadow:inset 0 0 0 1px {{ p.ring }}"><span style="width:5px;height:5px;border-radius:99px;background:{{ p.dot }}"></span>{{ p.word }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="border-radius:16px;border:1px solid #E2E8F0;background:#fff;padding:12px 14px">
+        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#94A3B8;margin-bottom:7px">Tutors — 12 of 14 production-ready</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px">
+          <sc-for list="{{ tutorChips }}" as="t" hint-placeholder-count="14">
+            <span title="{{ t.title }}" style="display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:10px;font-weight:800;background:{{ t.bg }};color:{{ t.fg }};box-shadow:inset 0 0 0 1px {{ t.ring }}">{{ t.emoji }} {{ t.name }}</span>
+          </sc-for>
+        </div>
+        <div style="margin-top:8px;font-size:10.5px;font-weight:700;color:#B91C1C">Cadence: cert not run (blocked) · Muse: warning</div>
+      </div>
+
+      <div style="border-radius:16px;border:1px solid #E2E8F0;background:#F8FAFC;padding:12px 14px;margin-bottom:16px">
+        <div style="display:flex;align-items:flex-start;gap:8px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex:none;margin-top:1px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span style="font-size:10.5px;font-weight:600;color:#64748B;line-height:1.55">This view is read-only by design. Kill switches, rollbacks, traffic changes and approvals require the desktop control plane with step-up verification — no high-risk action can originate from a phone.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 480, &quot;height&quot;: 940}}">
+class Component extends DCLogic {
+  T = {
+    ok: { fg: '#047857', bg: '#ECFDF5', ring: '#A7F3D0', dot: '#10B981' },
+    warn: { fg: '#B45309', bg: '#FFFBEB', ring: '#FDE68A', dot: '#F59E0B' },
+    danger: { fg: '#B91C1C', bg: '#FEF2F2', ring: '#FECACA', dot: '#EF4444' },
+    neutral: { fg: '#475569', bg: '#F1F5F9', ring: '#E2E8F0', dot: '#94A3B8' },
+    violet: { fg: '#7C3AED', bg: '#F5F3FF', ring: '#DDD6FE', dot: '#7C3AED' },
+  };
+  renderVals() {
+    const c = (t, extra) => ({ ...this.T[t], ...extra });
+    return {
+      postureRows: [
+        ['Foundation governance', 'ok', 'approved_base'], ['Training data', 'warn', '2 below floor'],
+        ['EduCore training', 'violet', 'training'], ['Evaluation', 'ok', 'qualified'],
+        ['Tutor certification', 'warn', '12 of 14'], ['IEP Agent cert', 'danger', 'pending'],
+        ['GPU inference', 'warn', 'constrained'], ['Canary', 'violet', '10% · hold'],
+        ['Production', 'ok', 'v1.1.2'], ['Hosted fallback', 'ok', 'armed'], ['Deterministic fallback', 'ok', 'armed'],
+      ].map(([label, t, word]) => c(t, { label, word })),
+      tutorChips: [
+        ['Nova', '🔢', 'ok'], ['Sage', '📚', 'ok'], ['Spark', '🔬', 'ok'], ['Chrono', '🏛️', 'ok'], ['Pixel', '💻', 'ok'],
+        ['Echo', '🗣️', 'violet'], ['Harmony', '💜', 'ok'], ['Atlas', '🌍', 'ok'], ['Cadence', '🎵', 'danger'],
+        ['Vigor', '🏃', 'ok'], ['Lingua', '🌐', 'ok'], ['Forge', '⚙️', 'ok'], ['Compass', '🧭', 'ok'], ['Muse', '🎨', 'warn'],
+      ].map(([name, emoji, t]) => c(t, { name, emoji, title: t === 'danger' ? 'blocked — cert not run' : t === 'warn' ? 'pass with warning' : t === 'violet' ? 'canary 10%' : 'production' })),
+    };
+  }
+}
+</script>
+</body>
+</html>
