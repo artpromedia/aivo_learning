@@ -207,6 +207,13 @@ jobs:
       - name: Rendered web-pod environment gate
         run: node scripts/ci/verify-rendered-web-env.mjs
 
+      # Rule 28/29 (EduCore production): weights live in object storage;
+      # Git carries metadata, digests, receipts and tiny test fixtures only.
+      # The 2026-08-12 CPU demonstration artifact is grandfathered by exact
+      # path; any NEW tracked weight file fails the build.
+      - name: No-weights-in-Git gate
+        run: node scripts/ci/check-no-large-weights.mjs
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

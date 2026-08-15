@@ -88,9 +88,16 @@ Coverage floors and the anti-masking mixture gate are executable
 (`ml/src/aivo_ml/corpus/tutor_agent.py`, 15 tests).
 
 **Training campaign ids / model artifacts / artifact digests / training
-receipts**: **none exist.** No campaign ran; no artifact was produced; no
-receipt was signed. All software claiming otherwise would be false, and the
-contracts now make such a claim a validation failure.
+receipts**: ~~none exist~~ — **STALE PARAGRAPH, corrected 2026-08-15**
+(EduCore production audit, docs/aivo-educore-production/GAP_LEDGER.md
+EP-42): this paragraph predates the 2026-08-12 update earlier in this
+same document and contradicted it. Current state: ONE toy-scale CPU
+campaign (`camp-aivo-educore-0.1.0-cpu-real-data`) produced
+`ml/artifacts/aivo-educore-v0.1.0/` with signed receipts — a pipeline
+demonstration hard-ceilinged at `shadow`, with ZERO measured evaluation
+categories (see that directory's `CORRECTION.md`). No production-scale
+campaign, artifact, or measured scorecard exists. The contracts still
+make an unbacked "trained" claim a validation failure.
 
 **Per-tutor scorecards**: certification machinery (per-tutor v2 scorecard,
 live-model, image-digest-bound) unchanged and extended: the eval corpus now

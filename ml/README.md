@@ -5,34 +5,46 @@ Track B pipelines the charter names: licensed corpus, deduplication and
 contamination controls, tokenizer, architecture configs, distributed
 pretraining with checkpointing and recovery, and distillation.
 
-## Status: no model has been trained
+## Status: one CPU-scale demonstration artifact; no production model
 
 This is the first thing to read, and it is deliberately at the top.
+(Corrected 2026-08-15 by the EduCore production audit — the previous
+version of this section predated the 2026-08-12 CPU campaign and
+understated the state; see docs/aivo-educore-production/GAP_LEDGER.md
+EP-40.)
 
-**Nothing in this repository has been trained.** There is no AIVO model
-artifact, no checkpoint, no scorecard derived from one. What exists is the
-pipeline — real, runnable, tested code — exercised on tiny CPU models and
-synthetic fixtures. Specifically:
+**No production-scale model has been trained.** What exists is the
+pipeline — real, runnable, tested code — plus ONE toy-scale proof
+artifact: `artifacts/aivo-educore-v0.1.0/` (~1.4 M parameters, trained
+2026-08-12 in 84 s on CPU from the real licensed corpus, track-b, signed
+receipts). It is a pipeline demonstration, hard-ceilinged at `shadow`,
+and its evaluation NEVER produced a measured verdict (all categories
+`not_run` — a runner crash the EduCore production program repairs; the
+artifact record's own "real evaluation" wording overstates and is
+corrected in `artifacts/aivo-educore-v0.1.0/CORRECTION.md`).
 
 | Claim | Status |
 | --- | --- |
-| Pipeline code exists and runs | **Yes** — 170 tests |
+| Pipeline code exists and runs | **Yes** — full suite on CPU (see CI `ml-validate` for the current count) |
 | Training loop learns on a real objective | **Yes** — on toy data, on CPU |
 | Recovery resumes rather than restarts | **Yes** — tested |
 | Distributed harness wired for `torchrun` | **Yes** — untested above world_size 1 |
-| A licensed corpus has been assembled | **No** |
-| A tokenizer has been trained on real corpus | **No** |
-| A model has been pretrained | **No** |
+| A licensed corpus has been assembled | **Yes** — 35 sources, ~8.6 M chars; approvals are DELEGATED pending independent review |
+| A tokenizer has been trained on real corpus | **Yes** — toy vocab (640), proof only |
+| A model has been pretrained | **Toy scale only** — the artifact above; never at production scale |
 | A model has been distilled | **No** |
-| Anything is servable by model-serving-svc | **No** |
+| Anything is servable by model-serving-svc | **Mechanically yes (pipeline proof); nothing is deployed and nothing qualifies** |
+| Any evaluation category measured against an artifact | **No** — repaired in this branch; a measured scorecard requires a real run |
+| Track A can load approved base weights | **Machinery lands in this branch; no base is approved, so nothing loads** |
 
 The hosted-provider exit (GL-A8-2) depends on trained models, so it stays
 open. The routing switch is in place to flip per model as they qualify;
-none qualify, because none exist.
+none qualify, because none exist at production scale.
 
-Running the pipeline at scale needs a licensed corpus, GPU capacity and
-weeks of wall-clock. That is a program, not a commit, and this package is
-the part of it that can be written and verified in advance.
+Running the pipeline at scale needs approved base models, ratified
+training data, GPU capacity and weeks of wall-clock. That is a program,
+not a commit (docs/aivo-educore-production/), and this package is the
+part of it that can be written and verified in advance.
 
 ## Why the gates are the interesting part
 

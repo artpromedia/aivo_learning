@@ -54,8 +54,13 @@
 All 14 tutors are uniformly at:
 **structurally agent-capable (wired) → training-data ready: NO (training_data_insufficient)**.
 
-No tutor is `trained`, `evaluated` (against an AIVO artifact), `shadow`,
-`canary`, or `production` on the self-hosted engine — no AIVO model
-artifact exists. Hosted-fallback serving remains the only model path and is
-attributable per turn. This is the honest ceiling of what software alone can
-deliver; see GAP_LEDGER for the external blockers.
+No tutor is `evaluated` (against an AIVO artifact), `shadow`, `canary`,
+or `production` on the self-hosted engine. (Correction 2026-08-15, EduCore
+production audit EP-42: "no AIVO model artifact exists" became stale on
+2026-08-12 — a toy-scale CPU demonstration artifact now exists at
+`ml/artifacts/aivo-educore-v0.1.0/`, shadow-ceilinged, zero measured
+evaluation categories; profiles carry `readinessState: "trained"` with
+reason codes naming it a CPU-scale demonstration. No production-scale
+artifact exists.) Hosted-fallback serving remains the only model path and
+is attributable per turn. This is the honest ceiling of what software
+alone can deliver; see GAP_LEDGER for the external blockers.
