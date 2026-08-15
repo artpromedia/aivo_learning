@@ -1,89 +1,176 @@
 # Runbook — "I signed up but never received the verification email"
 
 Symptom: signup succeeds, the user lands on `/verify-email?email=…` ("Check
-your inbox"), but no email arrives — for verification links, the same rail
-also carries password-reset links and MFA codes, so treat this as a
-platform-wide email outage until proven otherwise.
+your inbox"), but no email arrives. Verification links, password-reset links,
+MFA codes, invitations, subscription notices, and other transactional messages
+share the same delivery rail, so treat this as a platform-wide email outage until
+proven otherwise.
 
 ## How the rail works
 
-```
+```text
 identity-svc ──HTTP──▶ comms-svc /api/comms/internal/verify-email
-     │                        │
-     │ (dispatch fails:       │ sendEmail() → INSERT email_outbox (status=pending)
-     │  writes its own        │
-     │  pending outbox row)   ▼
-     └──────────▶ email_outbox table ◀── drain worker (inside comms-svc,
-                                          advisory-lock leader, 15s tick)
-                                          └──▶ Postmark API
+                              │
+                              │ sendEmail() → INSERT email_outbox (pending)
+                              ▼
+                       email_outbox table
+                              │
+                              │ workers reserve rows atomically with
+                              │ SELECT … FOR UPDATE SKIP LOCKED
+                              ▼
+                         Postmark API
+                              │
+                              └── provider webhooks reconcile bounce/complaint
 ```
 
-Everything durable funnels through the shared `email_outbox` table
-(`@aivo/db` → `packages/db/src/schema/comms.ts`); the drain worker inside
-comms-svc is the only thing that talks to Postmark.
+Every comms-svc replica may drain the queue. The atomic row reservation prevents
+duplicate claims; there is no process-wide advisory-lock leader. This is
+intentional: PostgreSQL advisory locks are session-scoped and are unsafe when
+lock and unlock calls can be issued through different pooled connections.
 
-## Checklist (in order of likelihood)
+> **Known follow-up:** issue #43 tracks consolidation of identity-svc and
+> comms-svc verification dispatch onto one canonical outbox row. Until that is
+> complete, a verification attempt can have both an identity-created template
+> row and a comms-created raw row. A `sent` row without a provider message ID is
+> not proof of provider acceptance.
 
-1. **Is comms-svc up?** In production it REFUSES TO BOOT when
-   `POSTMARK_API_TOKEN` is unset ("refusing to start comms-svc with email
-   fail-open"). A crash-looping comms-svc means no dispatch AND no drain
-   worker — signups still succeed (email is best-effort by design), so the
-   outage is silent except for identity-svc error logs
-   (`Failed to send verification email`).
+## Checklist
 
-2. **Is the Postmark sender verified?** The From address is
-   `FROM_EMAIL` (default `noreply@aivolearning.com`). Postmark rejects
-   sends until the sender signature / DKIM for the domain is confirmed
-   (API error 400/422 family). Check Postmark → Sender Signatures, and the
-   Activity feed for rejected messages.
+### 1. Check the transactional-email readiness endpoint
 
-3. **What does the outbox say?** This is the ground truth:
+From inside the cluster:
 
-   ```sql
-   SELECT status, count(*), max(updated_at)
-   FROM email_outbox
-   WHERE tag = 'verify_email'
-   GROUP BY status;
+```bash
+curl -fsS http://comms-svc.<namespace>.svc.cluster.local:3010/api/comms/health | jq
+```
 
-   -- The specific user:
-   SELECT status, attempt, last_error, next_retry_at, provider_message_id
-   FROM email_outbox
-   WHERE to_email = '<user email>'
-   ORDER BY created_at DESC LIMIT 5;
-   ```
+This deep endpoint must return HTTP 200 and report healthy checks for:
 
-   - `pending`/`failed` with rising `attempt` → read `last_error`
-     (Postmark auth? template? network egress?).
-   - `dead_letter` with `501 Template Not Found` → you're on a build
-     older than the local-first worker fix (deliverOne in
-     `services/comms-svc/src/lib/email-worker.ts`); deploy current main.
-   - `sent` with a `provider_message_id` → the platform delivered it;
-     check Postmark Activity for bounce/spam placement (Outlook/Hotmail
-     junk folders are the usual suspect), and the `bounced`/`complained`
-     statuses reconciled by the webhook.
-   - **No row at all** → identity-svc never reached the enqueue: check
-     `COMMS_SVC_URL`/identity logs, and that identity + comms share the
-     same `DATABASE_URL` Postgres.
+- the service database;
+- the `email_outbox` table;
+- the enabled durable outbox/worker posture; and
+- an authenticated Postmark server-token request.
 
-4. **Is the drain worker running?** `EMAIL_OUTBOX_WORKER_DISABLED=1`
-   parks the queue (rows accumulate as `pending`). One replica logs
-   `email-outbox drain tick`.
+`/health` and `/healthz` are deliberately shallow Kubernetes liveness probes.
+They only prove the process is running and must not be used to certify email
+delivery.
 
-5. **Internal auth between services.** comms 401s dispatches when
-   `INTERNAL_SERVICE_TOKEN`/`INTERNAL_SERVICE_KEY` differs between
-   identity-svc and comms-svc. identity logs
-   `comms-svc rejected verify-email dispatch: HTTP 401`; the durable row
-   still drains, so a 401 here delays nothing — but fix the key mismatch.
+### 2. Confirm production configuration
 
-6. **User-side.** Junk/spam folder (especially Outlook), or the resend
-   button on `/verify-email` (unauthenticated, enumeration-safe, and — since
-   the same fix — honest about failures instead of always showing "Resent").
+In production/staging, comms-svc refuses to boot when `POSTMARK_API_TOKEN` is
+missing or when either of these local-only switches is enabled:
 
-## Notes
+```text
+EMAIL_OUTBOX_WORKER_DISABLED=1
+EMAIL_OUTBOX_DISABLED=1
+```
 
-- Sign-in is NOT blocked on verification: the account works immediately;
-  `email_verified` gates only downstream features. Tell stuck users they
-  can sign in while the email rail is being fixed.
-- Every transactional template the platform enqueues is rendered locally
-  from `services/comms-svc/src/lib/templates.ts`. No Postmark server-side
-  templates are required, including for `template`-kind outbox rows.
+Also verify:
+
+- `FROM_EMAIL` is the intended sender;
+- the sender signature or domain is verified in Postmark;
+- identity-svc and comms-svc use the same `INTERNAL_SERVICE_TOKEN` or compatible
+  `INTERNAL_SERVICE_KEY`; and
+- identity-svc points to the correct `COMMS_SVC_URL`.
+
+### 3. Inspect the outbox
+
+```sql
+SELECT status, count(*), max(updated_at)
+FROM email_outbox
+GROUP BY status
+ORDER BY status;
+
+-- One recipient, newest first
+SELECT id,
+       dedupe_key,
+       send_kind,
+       template_alias,
+       tag,
+       status,
+       attempt,
+       max_attempts,
+       last_error,
+       next_retry_at,
+       provider_message_id,
+       created_at,
+       updated_at
+FROM email_outbox
+WHERE lower(to_email) = lower('<user email>')
+ORDER BY created_at DESC
+LIMIT 20;
+
+-- Rows that claim sent without provider proof. Investigate; see issue #43.
+SELECT id, to_email, send_kind, template_alias, tag, created_at, updated_at
+FROM email_outbox
+WHERE status = 'sent'
+  AND provider_message_id IS NULL
+ORDER BY updated_at DESC
+LIMIT 100;
+```
+
+Interpretation:
+
+- `pending` with no recent worker activity: worker disabled, service not running,
+  stranded old advisory lock from a pre-fix deployment, or the current build has
+  not been deployed.
+- `failed` with increasing `attempt`: transient network/provider error; inspect
+  `last_error` and `next_retry_at`.
+- `dead_letter`: permanent provider rejection or retry exhaustion. Correct the
+  sender/recipient/template/configuration problem before requeueing.
+- `sent` **with** `provider_message_id`: Postmark explicitly accepted the message.
+  Check provider Activity and webhook-reconciled `bounced`/`complained` states.
+- `sent` **without** `provider_message_id`: not authoritative provider proof;
+  investigate the duplicate verification-row behavior tracked in issue #43.
+- no row: the originating service never enqueued the message, is using the wrong
+  database, or failed before persistence.
+
+### 4. Inspect comms-svc logs and metrics
+
+Look for:
+
+- `email-outbox drain worker started` at boot;
+- `email-outbox drain tick` with nonzero reserved/sent/failed/dead-letter counts;
+- `Email enqueued to outbox` for the recipient;
+- Postmark authentication, sender-signature, inactive-recipient, or network errors;
+- repeated `email moved to dead_letter`; and
+- deep-health failures for `postmark` or `emailOutbox`.
+
+The worker now throws on every nonzero Postmark `ErrorCode` and requires an
+explicit `sent` provider result before it marks an outbox row sent. A resolved SDK
+promise is not, by itself, delivery success.
+
+### 5. Confirm the sender/domain and provider activity
+
+Postmark rejects messages when the server token is invalid or the sender/domain
+is not authorized. Confirm the configured server, verified sender/domain, outbound
+message stream, suppressions, and recipient activity. For a row with a provider
+message ID, use that ID to trace the provider event.
+
+### 6. Recover historical rows carefully
+
+Do not bulk-requeue until the root cause is corrected. First export the affected
+row IDs and classify them by status/error. Requeue only rows that were not
+provider-accepted and use `dedupe_key`/recipient/template data to avoid duplicates.
+Treat historical `sent` rows without a provider message ID as ambiguous until
+issue #43 is resolved.
+
+### 7. Run a controlled end-to-end test
+
+After deployment and configuration repair:
+
+1. Register a new controlled test parent.
+2. Verify exactly one intended message reaches the controlled inbox.
+3. Confirm the canonical outbox row transitions through `pending`/`sending` to
+   `sent` with a provider message ID.
+4. Open the verification link and confirm the user becomes verified.
+5. Exercise password reset and one additional transactional template, because all
+   messages share the same worker/provider rail.
+
+## User support note
+
+Sign-in is not blocked solely by email verification in the current product; the
+verification state gates downstream features. Do not tell users the outage is
+resolved merely because login succeeds. Use the resend flow only after the email
+rail is healthy, and avoid repeated resends that can create multiple valid links
+or duplicate rows while issue #43 remains open.
