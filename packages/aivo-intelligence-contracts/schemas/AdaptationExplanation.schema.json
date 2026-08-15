@@ -1,0 +1,219 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.3.0/AdaptationExplanation.schema.json",
+  "contractVersion": "1.3.0",
+  "$ref": "#/definitions/AdaptationExplanation",
+  "definitions": {
+    "AdaptationExplanation": {
+      "type": "object",
+      "properties": {
+        "decisionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "learnerId": {
+          "$ref": "#/definitions/AdaptationExplanation/properties/decisionId"
+        },
+        "sessionId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AdaptationExplanation/properties/decisionId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decisionType": {
+          "type": "string",
+          "enum": [
+            "lesson_selection",
+            "tutor_selection",
+            "difficulty_adjustment",
+            "support_applied",
+            "mid_lesson_change",
+            "next_step",
+            "session_fallback"
+          ]
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "PREREQ_BRIDGE",
+              "CURRICULUM_ASSIGN",
+              "MASTERY_GAP",
+              "RETRIEVAL_PRACTICE",
+              "RECENT_DIFFICULTY",
+              "A11Y_PREFERENCE",
+              "ACCOM_APPROVED",
+              "INTEREST_APPLIED",
+              "INDEP_SUPPORT_GAP",
+              "EVIDENCE_STALE",
+              "EVIDENCE_LOW",
+              "SERVICE_FALLBACK"
+            ]
+          },
+          "minItems": 1
+        },
+        "learnerSafeExplanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adultExplanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidenceChannels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "independent",
+              "supported"
+            ]
+          }
+        },
+        "curriculumTarget": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accessPlan": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "masteryOutcome": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high_confidence",
+            "early_signal",
+            "needs_more_evidence"
+          ]
+        },
+        "uncertainty": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "fresh",
+            "aging",
+            "insufficient"
+          ]
+        },
+        "profileRevision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "curriculumVersion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modelVersion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fallbackReason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "decisionId",
+        "learnerId",
+        "sessionId",
+        "decisionType",
+        "reasonCodes",
+        "learnerSafeExplanation",
+        "adultExplanation",
+        "evidenceRefs",
+        "evidenceChannels",
+        "curriculumTarget",
+        "accessPlan",
+        "masteryOutcome",
+        "confidence",
+        "uncertainty",
+        "freshness",
+        "profileRevision",
+        "curriculumVersion",
+        "modelVersion",
+        "fallbackReason",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

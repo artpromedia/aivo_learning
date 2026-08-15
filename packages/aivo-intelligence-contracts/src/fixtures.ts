@@ -37,6 +37,7 @@ import type {
   ApiErrorEnvelope,
   UnavailableStateEnvelope,
 } from "./envelopes.js";
+import type { AdaptationExplanation } from "./explanation.js";
 import type {
   BrainIdentity,
   CapabilityReadiness,
@@ -712,6 +713,36 @@ export const tutorAgentReadinessFixture: TutorAgentReadiness = {
   computedAt: "2026-07-14T10:00:00Z",
 };
 
+/**
+ * Adaptation explanation (V1.3): the prerequisite-bridge scenario from the
+ * approved design library. Learner copy is simple and safe; adult copy
+ * carries provenance and uncertainty; the pins reference persisted revisions.
+ */
+export const adaptationExplanationFixture: AdaptationExplanation = {
+  decisionId: "dec_01J8Z4WXK2",
+  learnerId: "lrn_maya",
+  sessionId: "ses_20260811_math",
+  decisionType: "lesson_selection",
+  reasonCodes: ["PREREQ_BRIDGE", "ACCOM_APPROVED", "INTEREST_APPLIED"],
+  learnerSafeExplanation:
+    "You're getting stronger at fractions! The matching pairs were tricky last time, so today starts with fraction strips, the kind you liked.",
+  adultExplanation:
+    "Maya missed 3 of 5 equivalent-fraction questions independently on Aug 11. Nova reteaches 3.NF.3 with visual models before retrying 4.NF.1; supported results stay separate from solo results.",
+  evidenceRefs: ["evt_practice_20260811_01", "obs_teacher_visual_models"],
+  evidenceChannels: ["independent", "supported"],
+  curriculumTarget: "4.NF.1",
+  accessPlan: "access-plan-v3",
+  masteryOutcome: "independent mastery of equivalent fractions",
+  confidence: "early_signal",
+  uncertainty: "Only nine independent samples exist for this skill, so the estimate can move quickly.",
+  freshness: "fresh",
+  profileRevision: "gpr_rev14",
+  curriculumVersion: "curr-2026.3",
+  modelVersion: "skill-sequencer/2",
+  fallbackReason: null,
+  createdAt: "2026-08-11T15:02:00Z",
+};
+
 /** Every fixture keyed by contract name, for table-driven compatibility tests. */
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
@@ -751,4 +782,5 @@ export const CONTRACT_FIXTURES = {
   PurposeGrant: purposeGrantFixture,
   ApiErrorEnvelope: apiErrorEnvelopeFixture,
   UnavailableStateEnvelope: unavailableStateEnvelopeFixture,
+  AdaptationExplanation: adaptationExplanationFixture,
 } as const;

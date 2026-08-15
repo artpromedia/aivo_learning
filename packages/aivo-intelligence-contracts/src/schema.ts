@@ -988,6 +988,56 @@ export const tutorAgentReadinessSchema = z
   })
   .strict();
 
+/* --------------------------- Explanations ------------------------------ */
+
+import {
+  EVIDENCE_FRESHNESS,
+  EXPLANATION_CONFIDENCE_LABELS,
+  EXPLANATION_DECISION_TYPES,
+  EXPLANATION_REASON_CODES,
+} from "./explanation.js";
+
+/**
+ * Adaptation explanation (V1.3): the one shared shape behind every "why"
+ * surface. Reason codes are the CLOSED 12-code library — unlike the legacy
+ * free-string `reasonCode` fields, an unknown code fails validation here.
+ * Fallback honesty is structural: session_fallback / SERVICE_FALLBACK
+ * without a fallbackReason is invalid.
+ */
+export const adaptationExplanationSchema = z
+  .object({
+    decisionId: id,
+    learnerId: id,
+    sessionId: id.nullable(),
+    decisionType: z.enum(EXPLANATION_DECISION_TYPES),
+    reasonCodes: z.array(z.enum(EXPLANATION_REASON_CODES)).min(1),
+    learnerSafeExplanation: z.string().min(1),
+    adultExplanation: z.string().min(1),
+    evidenceRefs: z.array(z.string().min(1)),
+    evidenceChannels: z.array(evidenceChannelSchema),
+    curriculumTarget: z.string().min(1).nullable(),
+    accessPlan: z.string().min(1).nullable(),
+    masteryOutcome: z.string().min(1).nullable(),
+    confidence: z.enum(EXPLANATION_CONFIDENCE_LABELS),
+    uncertainty: z.string().min(1).nullable(),
+    freshness: z.enum(EVIDENCE_FRESHNESS),
+    profileRevision: z.string().min(1).nullable(),
+    curriculumVersion: z.string().min(1).nullable(),
+    modelVersion: z.string().min(1).nullable(),
+    fallbackReason: z.string().min(1).nullable(),
+    createdAt: rfc3339,
+  })
+  .strict()
+  .superRefine((e, ctx) => {
+    const isFallback = e.decisionType === "session_fallback" || e.reasonCodes.includes("SERVICE_FALLBACK");
+    if (isFallback && e.fallbackReason === null) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "fallback decisions must state fallbackReason honestly" });
+    }
+    if (e.confidence !== "high_confidence" && e.uncertainty === null) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "non-high confidence requires an uncertainty statement" });
+    }
+  });
+
 /* ------------------------------ Registry ------------------------------- */
 
 /**
@@ -1033,6 +1083,7 @@ export const CONTRACT_SCHEMAS = {
   PurposeGrant: purposeGrantSchema,
   ApiErrorEnvelope: apiErrorEnvelopeSchema,
   UnavailableStateEnvelope: unavailableStateEnvelopeSchema,
+  AdaptationExplanation: adaptationExplanationSchema,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;
