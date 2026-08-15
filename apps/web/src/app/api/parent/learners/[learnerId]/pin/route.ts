@@ -15,9 +15,14 @@ export const dynamic = "force-dynamic";
 /**
  * POST /api/parent/learners/:learnerId/pin — set the learner's stage PIN.
  *
- * Guardian-only and scoped: the actor must guard the learner. The raw 4-digit PIN
- * is hashed (scrypt) before it ever touches the row, so the kid-safe gate can
- * verify it without the PIN being recoverable.
+ * Guardian-only and scoped: the actor must guard the learner. In every deployed
+ * environment where identity-svc is configured, its `learner_pin_credentials`
+ * table is the single authoritative store. A failed remote write MUST therefore
+ * fail the request; reporting success after writing only the web-local hash
+ * creates a PIN that production login will never accept.
+ *
+ * The local scrypt store remains available only when identity-svc is genuinely
+ * unconfigured (local/PGlite development).
  */
 export async function POST(req: Request, { params }: { params: Promise<{ learnerId: string }> }) {
   return guard(async () => {
@@ -33,48 +38,85 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     const [learner] = await db
       .select({ id: learners.id })
       .from(learners)
-      .where(and(
-        eq(learners.id, learnerId),
-        eq(learners.tenantId, auth.actor.tenantId),
-        arrayContains(learners.guardianIds, [auth.actor.id]),
-      ));
+      .where(
+        and(
+          eq(learners.id, learnerId),
+          eq(learners.tenantId, auth.actor.tenantId),
+          arrayContains(learners.guardianIds, [auth.actor.id]),
+        ),
+      );
     if (!learner) return fail("NOT_FOUND", "Learner not found", 404);
 
-    // Authoritative store: identity-svc's learner_pin_credentials. When
-    // IDENTITY_SVC_URL is configured, delegate the write there (guardian-scoped
-    // PUT /api/users/learners/:id) so there is one store of record. The
-    // in-process scrypt write is the fallback only when identity-svc is unset
-    // (local/PGlite dev) or briefly unreachable.
-    let storedRemotely = false;
-    if (serviceBaseUrl("identity")) {
+    const identityConfigured = Boolean(serviceBaseUrl("identity"));
+    let store: "identity" | "local";
+
+    if (identityConfigured) {
       const session = await getServiceSession();
-      const token = session?.accessToken ?? (session ? await mintServiceToken(session) : null);
-      if (token) {
-        const res = await setLearnerPinRemote(learnerId, pin, token, {
-          id: auth.actor.id,
-          role: auth.actor.role,
-        });
-        if (res.ok) {
-          storedRemotely = true;
-          // Record the store-agnostic marker so the per-device sign-in chooser
-          // surfaces this learner even though pin_hash stays NULL in this topology.
-          await db.update(learners).set({ stagePinSetAt: new Date(), updatedAt: new Date() }).where(eq(learners.id, learnerId));
+      if (!session) {
+        return fail(
+          "PIN_SERVICE_UNAVAILABLE",
+          "The learner PIN service is temporarily unavailable. Please try again.",
+          503,
+        );
+      }
+
+      let token = session.accessToken ?? (await mintServiceToken(session));
+      if (!token) {
+        return fail(
+          "PIN_SERVICE_UNAVAILABLE",
+          "The learner PIN service is temporarily unavailable. Please try again.",
+          503,
+        );
+      }
+
+      let remote = await setLearnerPinRemote(learnerId, pin, token, {
+        id: auth.actor.id,
+        role: auth.actor.role,
+      });
+
+      // Cookie sessions retain the original identity access token. If the parent
+      // reaches this step after that short-lived token expires, retry once with a
+      // freshly minted, user-scoped service token rather than turning a valid
+      // guardian operation into a permanent 503.
+      if (!remote.ok && remote.status === 401 && session.accessToken) {
+        const refreshed = await mintServiceToken(session);
+        if (refreshed && refreshed !== token) {
+          token = refreshed;
+          remote = await setLearnerPinRemote(learnerId, pin, token, {
+            id: auth.actor.id,
+            role: auth.actor.role,
+          });
         }
-        else if (res.status === 403 || res.status === 404) {
-          // identity-svc authoritatively refused (not this guardian's learner /
-          // unknown). Surface it rather than silently writing a local PIN that
-          // the authoritative login path would never consult.
+      }
+
+      if (!remote.ok) {
+        if (remote.status === 403 || remote.status === 404) {
+          // Preserve the scoped/not-found response rather than leaking whether
+          // another tenant owns the learner.
           return fail("NOT_FOUND", "Learner not found", 404);
         }
-        // Other failures (5xx/unreachable) fall through to the local write so a
-        // transient identity outage doesn't block onboarding.
+        return fail(
+          "PIN_SERVICE_UNAVAILABLE",
+          "The learner PIN could not be saved. Please try again.",
+          503,
+        );
       }
-    }
-    if (!storedRemotely) {
+
+      // Store-agnostic marker used by the profile chooser. pin_hash deliberately
+      // remains untouched: production verification is authoritative in identity.
+      await db
+        .update(learners)
+        .set({ stagePinSetAt: new Date(), updatedAt: new Date() })
+        .where(eq(learners.id, learnerId));
+      store = "identity";
+    } else {
+      // Local/PGlite development only. There is no remote identity store in this
+      // topology, so the local scrypt hash is the sole credential authority.
       await db
         .update(learners)
         .set({ pinHash: await hashPin(pin), stagePinSetAt: new Date(), updatedAt: new Date() })
         .where(eq(learners.id, learnerId));
+      store = "local";
     }
 
     await appendAudit(db, {
@@ -84,7 +126,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       action: "learner_pin_set",
       resource: `learner/${learnerId}/pin`,
       subjectId: learnerId,
-      details: { store: storedRemotely ? "identity" : "local" },
+      details: { store },
     });
 
     return ok({ saved: true });

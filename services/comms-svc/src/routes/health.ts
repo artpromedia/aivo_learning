@@ -1,5 +1,105 @@
 import { FastifyInstance } from "fastify";
-import { composeHealth, pingHttp } from "@aivo/observability";
+import { sql } from "drizzle-orm";
+import {
+  composeHealth,
+  pingDb,
+  type HealthCheckOutcome,
+} from "@aivo/observability";
+
+interface DbLike {
+  execute: (query: any) => Promise<unknown>;
+}
+
+/**
+ * Strict Postmark credential/readiness probe.
+ *
+ * The old health check used an unauthenticated HEAD request together with the
+ * generic `pingHttp()` helper, which intentionally treats every response below
+ * 500 as reachable. An invalid Postmark token therefore produced HTTP 401 yet
+ * the deployment was still reported healthy. This probe authenticates with the
+ * configured server token and requires a real 2xx response.
+ */
+export async function pingPostmark(
+  token = process.env.POSTMARK_API_TOKEN ?? "",
+  fetchImpl: typeof fetch = fetch,
+): Promise<HealthCheckOutcome> {
+  const started = Date.now();
+  const trimmed = token.trim();
+  if (!trimmed) {
+    return {
+      ok: false,
+      latencyMs: Date.now() - started,
+      error: "POSTMARK_API_TOKEN is not configured",
+    };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5_000);
+  try {
+    const response = await fetchImpl("https://api.postmarkapp.com/server", {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        "X-Postmark-Server-Token": trimmed,
+      },
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      return {
+        ok: false,
+        latencyMs: Date.now() - started,
+        error: `Postmark credential probe returned HTTP ${response.status}`,
+      };
+    }
+    return { ok: true, latencyMs: Date.now() - started };
+  } catch (error) {
+    return {
+      ok: false,
+      latencyMs: Date.now() - started,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * Verify that the durable delivery rail is enabled and its table is queryable.
+ * A live process with the worker disabled can enqueue mail forever while every
+ * shallow Kubernetes probe stays green, so this state is explicitly degraded.
+ */
+export async function pingEmailOutbox(
+  db: DbLike,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<HealthCheckOutcome> {
+  const started = Date.now();
+  if (env.EMAIL_OUTBOX_WORKER_DISABLED === "1") {
+    return {
+      ok: false,
+      latencyMs: Date.now() - started,
+      error: "EMAIL_OUTBOX_WORKER_DISABLED=1; queued mail cannot drain",
+    };
+  }
+  if (env.EMAIL_OUTBOX_DISABLED === "1") {
+    return {
+      ok: false,
+      latencyMs: Date.now() - started,
+      error: "EMAIL_OUTBOX_DISABLED=1; durable transactional delivery is bypassed",
+    };
+  }
+
+  try {
+    // This checks the migration/table contract, not just generic DB reachability.
+    await db.execute(sql`SELECT 1 FROM email_outbox LIMIT 1`);
+    return { ok: true, latencyMs: Date.now() - started };
+  } catch (error) {
+    return {
+      ok: false,
+      latencyMs: Date.now() - started,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
 
 /**
  * comms-svc health endpoints.
@@ -7,29 +107,28 @@ import { composeHealth, pingHttp } from "@aivo/observability";
  * `/health` + `/healthz` are SHALLOW liveness probes: a dependency-free 200
  * that reports only that the process is up. The shared Helm chart points the
  * k8s liveness/readiness/startup probes at `/health`, so it must NOT depend on
- * a third party — a Postmark blip (HEAD timeout -> 503) would otherwise mark
- * every replica NotReady at once, taking the whole service down and blocking
- * every rollout (atomic upgrades time out -> "context deadline exceeded").
+ * a third party — a Postmark blip must not evict every replica simultaneously.
  *
- * The DEEP downstream check (Postmark HEAD on https://api.postmarkapp.com/server)
- * stays on the explicit `/api/comms/health` endpoint for LB / monitoring that
- * wants to pull a replica whose email path is degraded.
+ * `/api/comms/health` is the deployment/operations readiness contract. It
+ * verifies Postgres, the email_outbox table + worker posture, and authenticated
+ * Postmark credentials, and returns 503 when the transactional rail is degraded.
  */
-export function registerHealthRoutes(app: FastifyInstance) {
-  // Shallow liveness — process-up only, never 503 on a downstream hiccup.
+export function registerHealthRoutes(app: FastifyInstance, db: DbLike) {
   const liveness = async (_req: any, reply: any) => {
     reply.code(200).send({ status: "healthy", service: "comms-svc" });
   };
   app.get("/health", liveness);
   app.get("/healthz", liveness);
 
-  // Deep readiness — includes the Postmark downstream probe; 503 when degraded.
   const readiness = async (_req: any, reply: any) => {
-    const downstream: Record<string, () => Promise<any>> = {};
-    if (process.env.POSTMARK_API_TOKEN || process.env.OONRUMAIL_API_KEY) {
-      downstream.postmark = () => pingHttp("https://api.postmarkapp.com/server");
-    }
-    const result = await composeHealth({ service: "comms-svc", downstream });
+    const result = await composeHealth({
+      service: "comms-svc",
+      db: () => pingDb(db),
+      downstream: {
+        emailOutbox: () => pingEmailOutbox(db),
+        postmark: () => pingPostmark(),
+      },
+    });
     reply.code(result.status === "healthy" ? 200 : 503).send(result);
   };
   app.get("/api/comms/health", readiness);

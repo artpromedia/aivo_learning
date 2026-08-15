@@ -124,6 +124,28 @@ export async function sendTemplateEmail(options: TemplateEmailOptions): Promise<
 // worker, (b) callers that explicitly bypass the queue (none right now),
 // and (c) tests that want to assert against the raw Postmark response.
 
+interface PostmarkResponseLike {
+  ErrorCode: number;
+  Message?: string;
+  MessageID: string;
+}
+
+/**
+ * The Postmark SDK can resolve a request with a non-zero ErrorCode. Returning a
+ * `failed` value from here is not sufficient for the outbox worker: it would
+ * otherwise stamp the row `sent` merely because the Promise resolved. Convert
+ * every provider rejection into a typed exception so the worker's retry /
+ * permanent-error logic remains authoritative.
+ */
+function assertPostmarkAccepted(result: PostmarkResponseLike): void {
+  if (result.ErrorCode === 0) return;
+  const error = new Error(
+    result.Message || `Postmark rejected the message with ErrorCode ${result.ErrorCode}`,
+  ) as Error & { code?: number };
+  error.code = result.ErrorCode;
+  throw error;
+}
+
 export async function _sendEmailDirect(options: EmailOptions): Promise<SendResult> {
   const pm = getClient();
 
@@ -141,11 +163,12 @@ export async function _sendEmailDirect(options: EmailOptions): Promise<SendResul
     Metadata: options.metadata,
   });
 
+  assertPostmarkAccepted(result);
   logger.info({ to: options.to, messageId: result.MessageID }, "Email sent (direct)");
 
   return {
     messageId: result.MessageID,
-    status: result.ErrorCode === 0 ? "sent" : "failed",
+    status: "sent",
   };
 }
 
@@ -163,6 +186,7 @@ export async function _sendTemplateEmailDirect(options: TemplateEmailOptions): P
     MessageStream: "outbound",
   });
 
+  assertPostmarkAccepted(result);
   logger.info(
     { to: options.to, template: options.templateAlias, messageId: result.MessageID },
     "Template email sent (direct)",
@@ -170,7 +194,7 @@ export async function _sendTemplateEmailDirect(options: TemplateEmailOptions): P
 
   return {
     messageId: result.MessageID,
-    status: result.ErrorCode === 0 ? "sent" : "failed",
+    status: "sent",
   };
 }
 
