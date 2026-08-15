@@ -111,11 +111,16 @@ async function createStripeCheckoutSession(args: {
   form.set("success_url", args.successUrl);
   form.set("cancel_url", args.cancelUrl);
   form.set("client_reference_id", args.clientReferenceId);
-  // Trial policy comes from the canonical catalog — the advertised free trial
-  // (card collected during Checkout but NOT charged until the trial converts;
-  // pause rather than silently lapse if the card vanishes at trial end).
+  // Trial policy comes from the canonical catalog (v2026-08-15.1: 14-day
+  // trial, no card required). Stripe's subscription-mode default is "always",
+  // so a no-card trial must set "if_required" explicitly; if a card is ever
+  // required again the catalog flag flips this back. Pause rather than
+  // silently lapse when no payment method exists at trial end.
   // Mirrors billing-svc's createPlanCheckoutSession.
-  if (args.requiresPaymentMethodForTrial) form.set("payment_method_collection", "always");
+  form.set(
+    "payment_method_collection",
+    args.trialDays > 0 && !args.requiresPaymentMethodForTrial ? "if_required" : "always",
+  );
   if (args.trialDays > 0) {
     form.set("subscription_data[trial_period_days]", String(args.trialDays));
     form.set("subscription_data[trial_settings][end_behavior][missing_payment_method]", "pause");

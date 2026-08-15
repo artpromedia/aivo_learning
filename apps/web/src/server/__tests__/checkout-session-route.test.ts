@@ -89,10 +89,11 @@ describe("F-34 BFF checkout session route", () => {
     expect(sentBody).toContain("mode=subscription");
     expect(String((calls[0].init?.headers as Record<string, string>)["authorization"])).toContain("sk_test_dummy");
 
-    // The advertised 30-day card-required trial (mirrors billing-svc): collect the
-    // card up front, don't charge until the trial ends, pause if the card vanishes.
-    expect(sentBody).toContain("subscription_data[trial_period_days]=30");
-    expect(sentBody).toContain("payment_method_collection=always");
+    // The advertised 14-day no-card trial (catalog v2026-08-15.1, mirrors
+    // billing-svc): no card collected up front; Stripe pauses at trial end if
+    // no payment method was added.
+    expect(sentBody).toContain("subscription_data[trial_period_days]=14");
+    expect(sentBody).toContain("payment_method_collection=if_required");
     expect(sentBody).toContain("subscription_data[trial_settings][end_behavior][missing_payment_method]=pause");
 
     // Canonical billing-svc attribution: tenant in client_reference_id + aivo_* metadata
