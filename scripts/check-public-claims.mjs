@@ -363,6 +363,51 @@ for (const file of files) {
   }
 }
 
+/* ------------------- Subprocessor table drift check ------------------- */
+// The public Trust Center table must equal the governed register: same rows,
+// same cells, same order, and an AI-training column never softer than the
+// record. A hand-edited table row that disagrees with the register is a P0.
+{
+  const SUBPROC_FILE = path.join(ROOT, "packages/subprocessor-registry/src/registry.json");
+  const TRUST_MD = path.join(ROOT, "apps/web/src/content/legal/trust.md");
+  if (fs.existsSync(SUBPROC_FILE) && fs.existsSync(TRUST_MD)) {
+    const reg = JSON.parse(fs.readFileSync(SUBPROC_FILE, "utf8"));
+    const approved = reg.records.filter((r) => r.approval?.status === "approved");
+    const aiLabel = (r) => (r.modelTrainingAllowed ? "Model training permitted" : r.promptContent ? "Training prohibited by contract" : "Not used for AI");
+
+    const mdLines = fs.readFileSync(TRUST_MD, "utf8").split("\n");
+    const start = mdLines.findIndex((l) => /^## Subprocessor register/i.test(l.trim()));
+    const tableRows = [];
+    if (start >= 0) {
+      for (let i = start + 1; i < mdLines.length; i++) {
+        const t = mdLines[i].trim();
+        if (/^##\s/.test(t) || /^<a id=/.test(t) && tableRows.length > 0) break;
+        if (t.startsWith("|") && !/^\|[\s:|-]+\|?$/.test(t) && !/^\|\s*Provider/i.test(t)) {
+          tableRows.push({ line: i + 1, cells: t.replace(/^\||\|$/g, "").split("|").map((c) => c.trim()) });
+        }
+      }
+    }
+    const trustRel = rel(TRUST_MD);
+    if (start < 0) {
+      add(trustRel, 1, "P0", "trust.md is missing the '## Subprocessor register' section backed by the governed register", "");
+    } else if (tableRows.length !== approved.length) {
+      add(trustRel, start + 1, "P0", `subprocessor table has ${tableRows.length} rows but the governed register approves ${approved.length}`, "");
+    } else {
+      const eq = (a, b) => normalize(a).toLowerCase() === normalize(b).toLowerCase();
+      approved.forEach((r, idx) => {
+        const row = tableRows[idx];
+        const expected = [r.legalName, r.service, r.dataCategories.join(", "), r.dataSubjects.join(", "), r.regions.join(", "), r.retention, aiLabel(r)];
+        expected.forEach((want, c) => {
+          const got = row.cells[c] ?? "";
+          if (!eq(got, want)) {
+            add(trustRel, row.line, "P0", `subprocessor table drift for ${r.id} column ${c + 1}: table says "${got}", register says "${want}"`, "");
+          }
+        });
+      });
+    }
+  }
+}
+
 /* ------------------------------ Report -------------------------------- */
 
 const seen = new Set();
