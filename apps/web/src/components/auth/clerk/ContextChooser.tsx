@@ -1,0 +1,171 @@
+"use client";
+
+/**
+ * Role & context chooser (design contract screen G). Fed EXCLUSIVELY by the
+ * server-authorized exchange contexts (the server page maps identity-svc's
+ * response before rendering — nothing here comes from client input). States:
+ * multi-role, parent-learners, teacher-schools, access-pending.
+ */
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Hourglass } from "lucide-react";
+import type { Role } from "@/lib/contracts/types";
+import { roleHome } from "@/lib/auth/roles";
+import { trackAuthEvent } from "@/lib/auth/analytics";
+import { Banner } from "./Banner";
+import { ContextOption, type ContextTint } from "./ContextOption";
+import { FocusHeading } from "./FocusHeading";
+import { StatusCard } from "./StatusCard";
+
+export interface ChooserWorkspace {
+  tenantId: string;
+  tenantName: string;
+  /** Already mapped to the web Role union by the SERVER page. */
+  role: Role;
+  current: boolean;
+}
+
+export interface ChooserLearner {
+  id: string;
+  name: string;
+}
+
+const ROLE_TINT: Partial<Record<Role, ContextTint>> = {
+  parent: "violet",
+  caregiver: "violet",
+  teacher: "teal",
+  therapist: "sky",
+};
+
+export function ContextChooser({
+  workspaces,
+  learners,
+  accessPending,
+  schools,
+}: {
+  workspaces: ChooserWorkspace[];
+  learners: ChooserLearner[];
+  accessPending: boolean;
+  schools: string[];
+}) {
+  const t = useTranslations("auth.context");
+  const tRoles = useTranslations("auth.roles");
+  const router = useRouter();
+  const [switching, setSwitching] = React.useState<string | null>(null);
+  const [switchError, setSwitchError] = React.useState(false);
+
+  if (accessPending) {
+    return (
+      <StatusCard
+        tone="info"
+        icon={<Hourglass className="size-8" aria-hidden />}
+        title={t("pendingTitle")}
+        body={t("pendingBody")}
+        primary={{ label: t("pendingCta"), onPress: () => router.push("/signout") }}
+      />
+    );
+  }
+
+  const roleLabel = (role: Role): string => {
+    switch (role) {
+      case "parent":
+      case "caregiver":
+      case "teacher":
+      case "therapist":
+      case "learner":
+        return tRoles(role);
+      default:
+        return t("adminRole");
+    }
+  };
+
+  const chooseWorkspace = async (ws: ChooserWorkspace) => {
+    if (switching) return;
+    setSwitchError(false);
+    trackAuthEvent("auth_role_context_selected", { roleType: ws.role });
+    if (ws.current) {
+      router.push(roleHome(ws.role));
+      return;
+    }
+    setSwitching(ws.tenantId);
+    try {
+      // Existing server-authorized re-scope: identity-svc validates the
+      // membership and the BFF swaps the cookie — nothing trusted from here.
+      const res = await fetch("/api/auth/switch-workspace", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tenantId: ws.tenantId }),
+      });
+      if (!res.ok) {
+        setSwitchError(true);
+        return;
+      }
+      const body = (await res.json()) as { data?: { role?: string } };
+      const role = (body.data?.role ?? ws.role) as Role;
+      router.push(roleHome(role));
+    } catch {
+      setSwitchError(true);
+    } finally {
+      setSwitching(null);
+    }
+  };
+
+  return (
+    <>
+      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+        {t("multiTitle")}
+      </FocusHeading>
+      <p className="mt-2 text-center text-[15px] text-muted">{t("multiSubtitle")}</p>
+
+      {switchError && (
+        <Banner tone="error" className="mt-4">
+          {t("switchError")}
+        </Banner>
+      )}
+
+      <div className="mt-6 space-y-3">
+        {workspaces.map((ws) => (
+          <ContextOption
+            key={`${ws.tenantId}:${ws.role}`}
+            initial={roleLabel(ws.role).slice(0, 1)}
+            name={roleLabel(ws.role)}
+            sub={
+              schools.length > 1 && (ws.role === "teacher" || ws.role === "therapist")
+                ? t("multiSchools", { name: ws.tenantName, count: schools.length })
+                : ws.tenantName
+            }
+            tint={ROLE_TINT[ws.role] ?? "amber"}
+            onPress={() => void chooseWorkspace(ws)}
+          />
+        ))}
+      </div>
+
+      {learners.length > 0 && (
+        <div className="mt-6">
+          <h2 className="mb-3 text-[13px] font-extrabold uppercase tracking-wide text-muted">
+            {t("learnersHeading")}
+          </h2>
+          <div className="space-y-3">
+            {learners.map((learner) => (
+              <ContextOption
+                key={learner.id}
+                initial={learner.name.slice(0, 1) || "?"}
+                name={learner.name}
+                sub={t("learnerSub")}
+                tint="amber"
+                onPress={() => {
+                  // No learner id in analytics — contract §7.
+                  trackAuthEvent("auth_learner_context_selected", {});
+                  router.push("/signin/learner");
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      <p className="mt-5 text-center text-[13px] text-muted-faint">{t("grantNote")}</p>
+    </>
+  );
+}

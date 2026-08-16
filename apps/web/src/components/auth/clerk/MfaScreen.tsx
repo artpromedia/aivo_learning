@@ -1,0 +1,202 @@
+"use client";
+
+/**
+ * Adult MFA second factor (design contract screen M): totp / sms / backup
+ * per the factors the in-flight Clerk sign-in actually supports. Success
+ * hands off to the context exchange; a sign-in without a pending second
+ * factor restarts cleanly.
+ */
+import * as React from "react";
+import { useSignIn } from "@clerk/nextjs/legacy";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/primitives/Button";
+import { Input, Label } from "@/components/primitives/Input";
+import { trackAuthEvent } from "@/lib/auth/analytics";
+import { Banner } from "./Banner";
+import { FocusHeading } from "./FocusHeading";
+import { OtpInput } from "./OtpInput";
+import { ExchangeRunner } from "./ExchangeRunner";
+import { mapOtpError, type OtpErrorKind } from "./clerk-errors";
+import { maskPhone, phoneTail } from "./mask";
+
+type MfaMethod = "totp" | "phone_code" | "backup_code";
+type SecondFactor = { strategy: string; phoneNumberId?: string; safeIdentifier?: string };
+
+export function MfaScreen() {
+  const t = useTranslations("auth.mfa");
+  const tCode = useTranslations("auth.code");
+  const { signIn, isLoaded, setActive } = useSignIn();
+  const [method, setMethod] = React.useState<MfaMethod | null>(null);
+  const [code, setCode] = React.useState("");
+  const [backup, setBackup] = React.useState("");
+  const [pending, setPending] = React.useState(false);
+  const [error, setError] = React.useState<OtpErrorKind | null>(null);
+  const [phase, setPhase] = React.useState<"enter" | "exchange">("enter");
+  const smsPreparedRef = React.useRef(false);
+
+  const needsSecond = isLoaded && signIn?.status === "needs_second_factor";
+  const factors: SecondFactor[] = React.useMemo(
+    () => (needsSecond ? ((signIn?.supportedSecondFactors ?? []) as SecondFactor[]) : []),
+    [needsSecond, signIn],
+  );
+  const has = React.useCallback(
+    (strategy: string) => factors.some((f) => f.strategy === strategy),
+    [factors],
+  );
+
+  // Default to the strongest available factor.
+  React.useEffect(() => {
+    if (!needsSecond || method !== null) return;
+    const initial: MfaMethod | null = has("totp") ? "totp" : has("phone_code") ? "phone_code" : has("backup_code") ? "backup_code" : null;
+    if (initial) {
+      setMethod(initial);
+      trackAuthEvent("auth_mfa_challenged", { method: initial === "phone_code" ? "sms" : initial });
+    }
+  }, [needsSecond, method, has]);
+
+  // SMS second factor needs an explicit prepare (sends the text) once.
+  React.useEffect(() => {
+    if (method !== "phone_code" || !signIn || smsPreparedRef.current) return;
+    smsPreparedRef.current = true;
+    const factor = factors.find(
+      (f): f is SecondFactor & { phoneNumberId: string } =>
+        f.strategy === "phone_code" && typeof f.phoneNumberId === "string",
+    );
+    signIn
+      .prepareSecondFactor({ strategy: "phone_code", ...(factor ? { phoneNumberId: factor.phoneNumberId } : {}) })
+      .catch(() => setError("service"));
+  }, [method, signIn, factors]);
+
+  if (phase === "exchange") return <ExchangeRunner />;
+
+  if (isLoaded && !needsSecond) {
+    return (
+      <div className="text-center">
+        <FocusHeading className="font-heading text-2xl font-bold text-ink">{tCode("restartTitle")}</FocusHeading>
+        <p className="mx-auto mt-3 max-w-sm text-[15px] text-muted">{tCode("restartBody")}</p>
+        <div className="mt-6">
+          <Button href="/signin" size="lg" shape="rounded" fullWidth>
+            {tCode("restartCta")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  if (!isLoaded) return null;
+
+  const attempt = async (submitted: string) => {
+    if (!signIn || !method || pending) return;
+    setError(null);
+    setPending(true);
+    try {
+      const res =
+        method === "backup_code"
+          ? await signIn.attemptSecondFactor({ strategy: "backup_code", code: submitted })
+          : method === "totp"
+            ? await signIn.attemptSecondFactor({ strategy: "totp", code: submitted })
+            : await signIn.attemptSecondFactor({ strategy: "phone_code", code: submitted });
+      if (res.status === "complete") {
+        trackAuthEvent("auth_mfa_verified", { method: method === "phone_code" ? "sms" : method });
+        await setActive({ session: res.createdSessionId });
+        setPhase("exchange");
+        return;
+      }
+      setError("service");
+    } catch (err) {
+      setError(mapOtpError(err));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  const smsFactor = factors.find((f) => f.strategy === "phone_code");
+  const smsMasked = smsFactor?.safeIdentifier ? maskPhone(smsFactor.safeIdentifier) : maskPhone(null);
+
+  return (
+    <>
+      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+        {t("title")}
+      </FocusHeading>
+      <p className="mt-2 text-center text-[15px] text-muted">
+        {method === "totp" ? (
+          t("totp")
+        ) : method === "phone_code" ? (
+          <>
+            <span aria-hidden>{t("sms", { maskedPhone: smsMasked })}</span>
+            <span className="sr-only">
+              {tCode("srPhone", { digits: phoneTail(smsFactor?.safeIdentifier) })}
+            </span>
+          </>
+        ) : (
+          t("backup")
+        )}
+      </p>
+
+      {error && (
+        <Banner tone="error" className="mt-4">
+          {error === "incorrect" ? t("incorrect") : error === "rate_limited" ? tCode("rate") : error === "offline" ? tCode("offline") : tCode("service")}
+        </Banner>
+      )}
+
+      <div className="mt-6">
+        {method === "backup_code" ? (
+          <>
+            <Label htmlFor="backup-code">{t("backupLabel")}</Label>
+            <Input
+              id="backup-code"
+              value={backup}
+              onChange={(e) => setBackup(e.target.value)}
+              autoComplete="off"
+              autoFocus
+              state={error === "incorrect" ? "error" : "default"}
+            />
+          </>
+        ) : (
+          <OtpInput
+            value={code}
+            onChange={(next) => {
+              setCode(next);
+              if (error === "incorrect") setError(null);
+            }}
+            onComplete={(full) => void attempt(full)}
+            disabled={pending}
+            error={error === "incorrect"}
+            label={t("inputLabel")}
+          />
+        )}
+      </div>
+
+      <div className="mt-6">
+        <Button
+          type="button"
+          size="lg"
+          shape="rounded"
+          fullWidth
+          loading={pending}
+          disabled={method === "backup_code" ? backup.trim().length < 4 : code.length < 6}
+          onClick={() => void attempt(method === "backup_code" ? backup.trim() : code)}
+        >
+          {t("cta")}
+        </Button>
+      </div>
+
+      <div className="mt-4 flex flex-col items-center gap-1 text-sm">
+        {method !== "totp" && has("totp") && (
+          <button type="button" onClick={() => { setMethod("totp"); setCode(""); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
+            {t("useTotp")}
+          </button>
+        )}
+        {method !== "phone_code" && has("phone_code") && (
+          <button type="button" onClick={() => { setMethod("phone_code"); setCode(""); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
+            {t("useSms")}
+          </button>
+        )}
+        {method !== "backup_code" && has("backup_code") && (
+          <button type="button" onClick={() => { setMethod("backup_code"); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
+            {t("useBackup")}
+          </button>
+        )}
+      </div>
+    </>
+  );
+}

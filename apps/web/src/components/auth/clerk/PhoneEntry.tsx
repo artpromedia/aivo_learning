@@ -1,0 +1,128 @@
+"use client";
+
+/**
+ * Phone entry (design contract screen C1): PhoneField with E.164 canonical
+ * value; states default / invalid / unsupported-region / rate-limited. The
+ * unknown-number path silently pivots to sign-up — same enumeration-safe
+ * contract as email.
+ */
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
+import { useTranslations } from "next-intl";
+import { Label } from "@/components/primitives/Input";
+import { Button } from "@/components/primitives/Button";
+import { trackAuthEvent } from "@/lib/auth/analytics";
+import { Banner } from "./Banner";
+import { FocusHeading } from "./FocusHeading";
+import { PhoneField } from "./PhoneField";
+import { mapIdentifierError, isIdentifierNotFound, type IdentifierErrorKind } from "./clerk-errors";
+import type { PhoneCodeFactor } from "@clerk/nextjs/types";
+
+export function PhoneEntry() {
+  const t = useTranslations("auth.phone");
+  const tCode = useTranslations("auth.code");
+  const router = useRouter();
+  const { signIn, isLoaded: signInLoaded } = useSignIn();
+  const { signUp, isLoaded: signUpLoaded } = useSignUp();
+  const [country, setCountry] = React.useState("US");
+  const [phone, setPhone] = React.useState("");
+  const [pending, setPending] = React.useState(false);
+  const [error, setError] = React.useState<IdentifierErrorKind | null>(null);
+
+  const ready = signInLoaded && signUpLoaded;
+  // E.164 minimum plausibility: + then 8–15 digits.
+  const plausible = /^\+\d{8,15}$/.test(phone);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!plausible) {
+      setError("invalid");
+      return;
+    }
+    if (!ready || !signIn || !signUp || pending) return;
+    setError(null);
+    setPending(true);
+    try {
+      const attempt = await signIn.create({ identifier: phone });
+      const factor = (attempt.supportedFirstFactors ?? []).find(
+        (f): f is PhoneCodeFactor => f.strategy === "phone_code",
+      );
+      if (!factor) {
+        setError("service");
+        return;
+      }
+      await signIn.prepareFirstFactor({ strategy: "phone_code", phoneNumberId: factor.phoneNumberId });
+      trackAuthEvent("auth_otp_requested", { channel: "sms", resend: false });
+      router.push("/signin/phone/verify");
+    } catch (err) {
+      if (isIdentifierNotFound(err)) {
+        try {
+          await signUp.create({ phoneNumber: phone });
+          await signUp.preparePhoneNumberVerification({ strategy: "phone_code" });
+          trackAuthEvent("auth_otp_requested", { channel: "sms", resend: false });
+          router.push("/signin/phone/verify");
+          return;
+        } catch (signUpErr) {
+          setError(mapIdentifierError(signUpErr));
+          return;
+        }
+      }
+      setError(mapIdentifierError(err));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <>
+      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+        {t("title")}
+      </FocusHeading>
+      <p className="mt-2 text-center text-[15px] text-muted">{t("rates")}</p>
+
+      {error && (
+        <Banner tone={error === "rate_limited" ? "warn" : "error"} className="mt-4">
+          {error === "invalid"
+            ? t("invalid")
+            : error === "unsupported_region"
+              ? t("unsupported")
+              : error === "rate_limited"
+                ? tCode("rate")
+                : error === "offline"
+                  ? tCode("offline")
+                  : tCode("service")}
+        </Banner>
+      )}
+
+      <form onSubmit={submit} className="mt-5">
+        <Label htmlFor="phone-input">{t("label")}</Label>
+        <PhoneField
+          country={country}
+          onCountryChange={setCountry}
+          value={phone}
+          onChange={(next) => {
+            setPhone(next);
+            if (error === "invalid") setError(null);
+          }}
+          label={t("label")}
+          searchLabel={t("searchCountries")}
+          listLabel={t("countryList")}
+          error={error === "invalid"}
+        />
+        <div className="mt-5">
+          <Button type="submit" size="lg" shape="rounded" fullWidth loading={pending} disabled={!ready}>
+            {t("cta")}
+          </Button>
+        </div>
+      </form>
+
+      <p className="mt-5 text-center">
+        <Link href="/signin" className="inline-flex min-h-[44px] items-center text-sm font-extrabold text-primary hover:underline">
+          {t("allOptions")}
+        </Link>
+      </p>
+    </>
+  );
+}

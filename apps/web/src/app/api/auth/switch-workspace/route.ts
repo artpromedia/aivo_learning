@@ -112,6 +112,10 @@ export async function POST(req: Request) {
     ...(session.email ? { email: session.email } : typeof claims.email === "string" ? { email: claims.email } : {}),
     ...(session.name ? { name: session.name } : typeof claims.name === "string" ? { name: claims.name } : {}),
     ...(permissions != null ? { permissions } : {}),
+    // Preserve the auth provider (ADR 0022 Phase 6): a Clerk-backed session
+    // stays Clerk-backed after a re-scope, so getSession keeps requiring the
+    // live Clerk session instead of silently downgrading to a 7-day cookie.
+    ...(session.provider ? { provider: session.provider } : {}),
   });
 
   // Best-effort audit on the SOURCE tenant chain (identity-svc audits the target

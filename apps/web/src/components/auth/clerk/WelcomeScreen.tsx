@@ -1,0 +1,119 @@
+"use client";
+
+/**
+ * Parent bootstrap landing (design contract screen E). The server has ALREADY
+ * assigned PARENT (no role UI); this screen collects the guardian attestation
+ * + terms consent, shows the plan-preserved banner and the child-data note,
+ * then continues into the EXISTING onboarding flow — it posts nothing new.
+ * States: default, plan-preserved, phone-only, consent-missing.
+ */
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/primitives/Button";
+import { Banner } from "./Banner";
+import { ConsentCheck } from "./ConsentCheck";
+import { FocusHeading } from "./FocusHeading";
+
+export function WelcomeScreen({
+  plan,
+  maskedEmail,
+  srEmailTail,
+}: {
+  plan?: string | null;
+  /** Masked verified email; null for a phone-only bootstrap. */
+  maskedEmail: string | null;
+  srEmailTail?: string;
+}) {
+  const t = useTranslations("auth.bootstrap");
+  const router = useRouter();
+  const [terms, setTerms] = React.useState(false);
+  const [guardian, setGuardian] = React.useState(false);
+  const [missing, setMissing] = React.useState(false);
+  const [pending, setPending] = React.useState(false);
+
+  const continueOn = () => {
+    if (!terms || !guardian) {
+      setMissing(true);
+      return;
+    }
+    setPending(true);
+    router.push("/onboarding");
+  };
+
+  return (
+    <>
+      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+        {t("title")}
+      </FocusHeading>
+      <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
+
+      <div className="mt-5 space-y-3">
+        {plan && <Banner tone="success">{t("planPreserved", { plan })}</Banner>}
+        {maskedEmail ? (
+          <div className="flex items-center gap-2.5 rounded-input border border-default bg-surface px-4 py-3">
+            <CheckCircle2 className="size-[18px] shrink-0 text-teal-600" aria-hidden />
+            <span className="text-sm font-bold text-ink">
+              <span aria-hidden>{t("verified", { identifier: maskedEmail })}</span>
+              {srEmailTail && <span className="sr-only">{t("srVerifiedEmail", { domain: srEmailTail })}</span>}
+            </span>
+          </div>
+        ) : (
+          <Banner tone="info">{t("phoneOnly")}</Banner>
+        )}
+      </div>
+
+      {missing && (
+        <Banner tone="error" className="mt-4">
+          {t("consentMissing")}
+        </Banner>
+      )}
+
+      <div className="mt-5 space-y-1">
+        <ConsentCheck
+          checked={terms}
+          onChange={(next) => {
+            setTerms(next);
+            if (next) setMissing(false);
+          }}
+          error={missing && !terms}
+        >
+          {t.rich("terms", {
+            termsLink: (chunks) => (
+              <Link href="/legal/terms" className="font-extrabold text-primary underline" target="_blank">
+                {chunks}
+              </Link>
+            ),
+            privacyLink: (chunks) => (
+              <Link href="/legal/privacy" className="font-extrabold text-primary underline" target="_blank">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </ConsentCheck>
+        <ConsentCheck
+          checked={guardian}
+          onChange={(next) => {
+            setGuardian(next);
+            if (next) setMissing(false);
+          }}
+          error={missing && !guardian}
+        >
+          {t("guardianAttest")}
+        </ConsentCheck>
+      </div>
+
+      <p className="mt-4 rounded-input bg-surface px-4 py-3 text-[13px] leading-snug text-muted">
+        {t("childDataNote")}
+      </p>
+
+      <div className="mt-6">
+        <Button type="button" size="lg" shape="rounded" fullWidth loading={pending} onClick={continueOn}>
+          {t("cta")}
+        </Button>
+      </div>
+    </>
+  );
+}

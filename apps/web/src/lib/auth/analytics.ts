@@ -1,0 +1,108 @@
+/**
+ * Privacy-safe auth analytics (design contract §7).
+ *
+ * Event names + payload fields are a CLOSED allowlist. The contract's payload
+ * ban — raw emails, phone numbers, OTPs, invitation tokens, child names,
+ * learner IDs — is enforced structurally: any key not on an event's allowlist
+ * is stripped before dispatch, and values are constrained to short primitives
+ * so an identifier can't ride through an allowed key. Identifiers are hashed
+ * tenant/role enums only.
+ *
+ * Dispatch is a DOM CustomEvent ("aivo:auth-analytics") so any collector the
+ * app wires later (or the e2e suite) can subscribe without this module ever
+ * owning a network call. On the server it is a no-op.
+ */
+
+export type AuthAnalyticsEvent =
+  | "auth_method_selected"
+  | "auth_otp_requested"
+  | "auth_otp_verified"
+  | "auth_otp_failed"
+  | "auth_social_started"
+  | "auth_social_completed"
+  | "auth_social_failed"
+  | "auth_sso_started"
+  | "auth_context_exchange_failed"
+  | "auth_invitation_completed"
+  | "auth_role_context_selected"
+  | "auth_learner_context_selected"
+  | "auth_recovery_method_selected"
+  | "auth_mfa_challenged"
+  | "auth_mfa_verified";
+
+/** Per-event payload allowlist — the ONLY keys that survive sanitization. */
+const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> = {
+  auth_method_selected: ["method"],
+  auth_otp_requested: ["channel", "resend"],
+  auth_otp_verified: ["channel"],
+  auth_otp_failed: ["channel", "reason"],
+  auth_social_started: ["provider"],
+  auth_social_completed: ["provider"],
+  auth_social_failed: ["provider", "reason"],
+  auth_sso_started: ["domainHash"],
+  auth_context_exchange_failed: ["retry_count"],
+  auth_invitation_completed: ["roleType", "outcome"],
+  auth_role_context_selected: ["roleType"],
+  auth_learner_context_selected: [],
+  auth_recovery_method_selected: ["method"],
+  auth_mfa_challenged: ["method"],
+  auth_mfa_verified: ["method"],
+};
+
+/**
+ * Value-level guard: even through an allowed key, only short enum-ish strings,
+ * small numbers, and booleans pass. An email, E.164 number, OTP, JWT, or UUID
+ * can't fit the shape (no "@", no digits-runs beyond 4, no long strings).
+ */
+function safeValue(key: string, value: unknown): string | number | boolean | null {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") {
+    return Number.isFinite(value) && Math.abs(value) <= 1000 ? value : null;
+  }
+  if (typeof value !== "string") return null;
+  // domainHash is a hex digest — allow a longer hex-only shape for it.
+  if (key === "domainHash") return /^[a-f0-9]{8,64}$/i.test(value) ? value : null;
+  if (value.length === 0 || value.length > 32) return null;
+  // Enum-ish tokens only: letters, digits (max short runs), _ , - , .
+  if (!/^[a-zA-Z][a-zA-Z0-9_.-]*$/.test(value)) return null;
+  if (/\d{5,}/.test(value)) return null;
+  return value;
+}
+
+export interface SanitizedAuthEvent {
+  event: AuthAnalyticsEvent;
+  payload: Record<string, string | number | boolean>;
+}
+
+/**
+ * Sanitize an arbitrary payload down to the event's allowlist. Exported so the
+ * unit tests can assert the banned keys (email, phone, otp, token, learnerId,
+ * childName, …) are stripped without going through the DOM.
+ */
+export function sanitizeAuthEvent(
+  event: AuthAnalyticsEvent,
+  payload: Record<string, unknown> = {},
+): SanitizedAuthEvent {
+  const allowed = EVENT_ALLOWED_KEYS[event] ?? [];
+  const clean: Record<string, string | number | boolean> = {};
+  for (const key of allowed) {
+    if (!(key in payload)) continue;
+    const value = safeValue(key, payload[key]);
+    if (value !== null) clean[key] = value;
+  }
+  return { event, payload: clean };
+}
+
+/** Fire an auth analytics event (browser only; server call is a no-op). */
+export function trackAuthEvent(
+  event: AuthAnalyticsEvent,
+  payload: Record<string, unknown> = {},
+): void {
+  const sanitized = sanitizeAuthEvent(event, payload);
+  if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") return;
+  try {
+    window.dispatchEvent(new CustomEvent("aivo:auth-analytics", { detail: sanitized }));
+  } catch {
+    /* analytics must never break an auth flow */
+  }
+}
