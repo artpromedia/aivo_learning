@@ -1,0 +1,129 @@
+"use client";
+
+/**
+ * Migrated-password sign-in (design contract screen P). Enumeration-safe: a
+ * wrong password and an unknown email surface the SAME no-match copy, and the
+ * recovery path is "email yourself a code instead" (→ /signin/email).
+ */
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSignIn } from "@clerk/nextjs/legacy";
+import { useTranslations } from "next-intl";
+import { Mail } from "lucide-react";
+import { Input, Label } from "@/components/primitives/Input";
+import { Button } from "@/components/primitives/Button";
+import { PasswordInput } from "@/components/auth/PasswordInput";
+import { trackAuthEvent } from "@/lib/auth/analytics";
+import { Banner } from "./Banner";
+import { FocusHeading } from "./FocusHeading";
+import { ExchangeRunner } from "./ExchangeRunner";
+import { isCredentialMismatch, mapIdentifierError } from "./clerk-errors";
+
+type PasswordError = "no_match" | "rate_limited" | "offline" | "service";
+
+export function PasswordScreen() {
+  const t = useTranslations("auth.password");
+  const tCode = useTranslations("auth.code");
+  const router = useRouter();
+  const { signIn, isLoaded, setActive } = useSignIn();
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [pending, setPending] = React.useState(false);
+  const [error, setError] = React.useState<PasswordError | null>(null);
+  const [phase, setPhase] = React.useState<"enter" | "exchange">("enter");
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isLoaded || !signIn || pending) return;
+    const identifier = email.trim();
+    if (!identifier || !password) {
+      setError("no_match");
+      return;
+    }
+    setError(null);
+    setPending(true);
+    try {
+      const res = await signIn.create({ identifier, password });
+      if (res.status === "complete") {
+        await setActive({ session: res.createdSessionId });
+        setPhase("exchange");
+        return;
+      }
+      if (res.status === "needs_second_factor") {
+        router.push("/signin/verify");
+        return;
+      }
+      setError("service");
+    } catch (err) {
+      if (isCredentialMismatch(err)) {
+        setError("no_match");
+      } else {
+        const mapped = mapIdentifierError(err);
+        setError(
+          mapped === "rate_limited" ? "rate_limited" : mapped === "offline" ? "offline" : "service",
+        );
+      }
+    } finally {
+      setPending(false);
+    }
+  };
+
+  if (phase === "exchange") return <ExchangeRunner />;
+
+  return (
+    <>
+      <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
+        {t("title")}
+      </FocusHeading>
+      <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
+
+      {error && (
+        <Banner tone={error === "rate_limited" ? "warn" : "error"} className="mt-4">
+          {error === "no_match"
+            ? t("noMatch")
+            : error === "rate_limited"
+              ? tCode("rate")
+              : error === "offline"
+                ? tCode("offline")
+                : tCode("service")}
+        </Banner>
+      )}
+
+      <form onSubmit={submit} className="mt-5">
+        <Label htmlFor="password-email">{t("emailLabel")}</Label>
+        <Input
+          id="password-email"
+          type="email"
+          autoComplete="email"
+          autoFocus
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          leftIcon={<Mail className="size-[18px]" aria-hidden />}
+          containerClassName="mb-4"
+        />
+        <Label htmlFor="password-password">{t("passwordLabel")}</Label>
+        <PasswordInput id="password-password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <div className="mt-5">
+          <Button type="submit" size="lg" shape="rounded" fullWidth loading={pending} disabled={!isLoaded}>
+            {t("cta")}
+          </Button>
+        </div>
+      </form>
+
+      <div className="mt-5 flex flex-col items-center gap-2 text-sm">
+        <Link
+          href="/signin/email"
+          onClick={() => trackAuthEvent("auth_recovery_method_selected", { method: "email_code" })}
+          className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline"
+        >
+          {t("emailCodeInstead")}
+        </Link>
+        <Link href="/signin" className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
+          {t("allOptions")}
+        </Link>
+      </div>
+    </>
+  );
+}

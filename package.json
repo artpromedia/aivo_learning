@@ -119,7 +119,8 @@
     "assessment:eval:verify": "node scripts/ci/verify-assessment-scorecard.mjs",
     "lesson:eval": "pnpm --filter @aivo/learning-svc lesson:eval",
     "lesson:eval:test": "pnpm --filter @aivo/learning-svc lesson:eval:test",
-    "assessment:eval": "cd services/ai-svc && python3 -m pytest tests/baseline_presentation_eval -q -rA"
+    "assessment:eval": "cd services/ai-svc && python3 -m pytest tests/baseline_presentation_eval -q -rA",
+    "auth:migrate:clerk": "pnpm --filter @aivo/identity-svc run auth:migrate:clerk --"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

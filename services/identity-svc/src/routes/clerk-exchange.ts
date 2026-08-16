@@ -1,0 +1,539 @@
+/**
+ * Clerk → AIVO token exchange (ADR 0022, Phase 4) + Clerk-authenticated
+ * invitation acceptance (Phase 8).
+ *
+ * POST /api/auth/clerk/exchange
+ *   Authorization: Bearer <Clerk session token>. No client-supplied Clerk user
+ *   id, role, or tenant is ever read. Verifies the Clerk token, resolves the
+ *   AIVO user through the fixed trust hierarchy, and mints the EXISTING AIVO
+ *   RS256 access-token contract — `sub` is the AIVO UUID, issuer and claim
+ *   names unchanged, so every downstream service keeps working untouched.
+ *   Lifetime = min(existing adult max, remaining Clerk session lifetime).
+ *   No adult refresh token is issued in Clerk mode: refresh = re-exchange.
+ *
+ * POST /api/auth/clerk/accept-invite
+ *   Explicit invitation acceptance for a Clerk-authenticated adult. The
+ *   invitation token stays single-use/server-validated; the invited role,
+ *   tenant, school, learner scope are read-only from the invite row; the
+ *   authenticated Clerk account must hold the invited email as a VERIFIED
+ *   address (a mismatched identity gets `identity_mismatch` — switch account,
+ *   never mutate the invitation).
+ *
+ * Every failure body is enumeration-safe: token problems are one generic 401;
+ * resolution collisions are one generic 409.
+ */
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import {
+  users,
+  tenants,
+  learners,
+  identityLinks,
+  tenantMemberships,
+  districtAdminInvites,
+  auditEvents,
+  appendAudit,
+} from "@aivo/db";
+import { eq, and, sql, isNull, inArray } from "drizzle-orm";
+import crypto from "crypto";
+import { isPlanId } from "@aivo/billing-entitlements";
+import { clerkEnabled, clerkConfig } from "../lib/clerk/config.js";
+import {
+  verifyClerkSessionToken,
+  aivoTokenTtlSeconds,
+  type VerifiedClerkToken,
+} from "../lib/clerk/verify.js";
+import { fetchClerkUserProfile } from "../lib/clerk/client.js";
+import {
+  resolveClerkIdentity,
+  syncContactMethods,
+  type ClerkResolutionDeps,
+} from "../services/clerk-account-resolution.js";
+import { buildWorkspaces } from "../lib/workspace-membership.js";
+import { buildAccessTokenClaims, mintAccessToken } from "./auth.js";
+import { signJWT } from "@aivo/security";
+import {
+  recordExchangeRequest,
+  recordExchangeSuccess,
+  recordExchangeFailure,
+  recordInvitationAcceptance,
+  type ExchangeFailureReason,
+} from "../lib/clerk-observability.js";
+import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
+
+/** Generic enumeration-safe bodies. */
+const UNAUTHORIZED = { error: "unauthorized" };
+const REVIEW = { error: "identity_review" };
+
+/**
+ * Per-subject sliding-window limiter. The global Redis-backed IP limiter
+ * (index.ts) still applies in front of this; this adds the Clerk-subject and
+ * AIVO-user dimensions the contract requires. Per-pod by design — the global
+ * limiter is the distributed backstop.
+ */
+const WINDOW_MS = 60_000;
+const SUBJECT_MAX = 30;
+const buckets = new Map<string, number[]>();
+function overLimit(key: string, max = SUBJECT_MAX): boolean {
+  const now = Date.now();
+  const hits = (buckets.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (hits.length >= max) {
+    buckets.set(key, hits);
+    return true;
+  }
+  hits.push(now);
+  buckets.set(key, hits);
+  if (buckets.size > 10_000) {
+    for (const [k, v] of buckets) {
+      if (v.every((t) => now - t >= WINDOW_MS)) buckets.delete(k);
+    }
+  }
+  return false;
+}
+/** Test hook. */
+export function _resetClerkExchangeLimiter(): void {
+  buckets.clear();
+}
+
+function bearerFrom(req: FastifyRequest): string | null {
+  const h = req.headers.authorization;
+  if (!h || Array.isArray(h)) return null;
+  const m = /^Bearer\s+(.+)$/i.exec(h.trim());
+  return m ? m[1]! : null;
+}
+
+async function refuse(
+  reply: FastifyReply,
+  status: number,
+  body: Record<string, unknown>,
+  reason: ExchangeFailureReason,
+) {
+  recordExchangeFailure(reason);
+  return reply.status(status).send(body);
+}
+
+type TenantRow = typeof tenants.$inferSelect;
+
+/**
+ * Tenant gating for a Clerk-authenticated adult. B2C family tenants follow the
+ * global AUTH_PROVIDER mode; B2B tenants additionally require their own
+ * tenants.auth_provider to be `dual` or `clerk` (existing district tenants
+ * default to `legacy` and keep their SSO/password doors until explicitly
+ * migrated). Suspension is enforced here regardless of Clerk account state.
+ */
+function tenantGate(tenant: TenantRow | null):
+  | { ok: true }
+  | { ok: false; status: number; error: string; reason: ExchangeFailureReason } {
+  if (!tenant) return { ok: true };
+  if (tenant.status === "suspended") {
+    return { ok: false, status: 403, error: "tenant_suspended", reason: "tenant_suspended" };
+  }
+  const isB2B = typeof tenant.type === "string" && tenant.type.startsWith("B2B");
+  if (isB2B && tenant.authProvider === "legacy") {
+    return { ok: false, status: 403, error: "tenant_legacy_only", reason: "tenant_legacy_only" };
+  }
+  return { ok: true };
+}
+
+async function loadTenant(db: any, tenantId: string | null): Promise<TenantRow | null> {
+  if (!tenantId) return null;
+  const [t] = await db.select().from(tenants).where(eq(tenants.id, tenantId)).limit(1);
+  return t ?? null;
+}
+
+/** Assemble the authorized-context summary returned by the exchange. */
+async function buildContexts(db: any, user: typeof users.$inferSelect, claims: any) {
+  const membershipRows = await db
+    .select({
+      tenantId: tenantMemberships.tenantId,
+      role: tenantMemberships.role,
+      status: tenantMemberships.status,
+    })
+    .from(tenantMemberships)
+    .where(and(eq(tenantMemberships.userId, user.id), eq(tenantMemberships.status, "active")));
+  const tenantIds = [
+    ...new Set([user.tenantId, ...membershipRows.map((m: { tenantId: string }) => m.tenantId)]),
+  ].filter(Boolean) as string[];
+  const tenantRows: TenantRow[] =
+    tenantIds.length > 0
+      ? await db.select().from(tenants).where(inArray(tenants.id, tenantIds))
+      : [];
+  const workspaces = buildWorkspaces({
+    homeTenantId: user.tenantId,
+    homeRole: user.role,
+    memberships: membershipRows,
+    tenants: tenantRows.map((t) => ({ id: t.id, name: t.name, type: t.type, status: t.status })),
+    currentTenantId: user.tenantId,
+  });
+  let learnerContexts: Array<{ id: string; name: string }> | undefined;
+  if (user.role === "PARENT" || (claims.availableRoles ?? []).includes("PARENT")) {
+    const rows = await db
+      .select({ id: learners.id, name: learners.name })
+      .from(learners)
+      .where(eq(learners.parentId, user.id));
+    learnerContexts = rows;
+  }
+  return {
+    workspaces,
+    learners: learnerContexts,
+    schools:
+      claims.availableSchoolIds ??
+      (claims.schoolId ? [claims.schoolId] : []),
+  };
+}
+
+async function verifyOr401(
+  req: FastifyRequest,
+  reply: FastifyReply,
+): Promise<VerifiedClerkToken | null> {
+  const raw = bearerFrom(req);
+  if (!raw) {
+    await refuse(reply, 401, UNAUTHORIZED, "token_invalid");
+    return null;
+  }
+  const verified = await verifyClerkSessionToken(raw);
+  if (!verified.ok) {
+    if (verified.reason === "clerk_unconfigured") {
+      await refuse(reply, 503, { error: "auth_provider_unavailable" }, "clerk_unconfigured");
+      return null;
+    }
+    // One generic 401 for every token failure — reason goes to metrics only.
+    await refuse(reply, 401, UNAUTHORIZED, verified.reason);
+    return null;
+  }
+  if (overLimit(`sub:${verified.token.subject}`)) {
+    await refuse(reply, 429, { error: "rate_limited" }, "rate_limited");
+    return null;
+  }
+  return verified.token;
+}
+
+export async function registerClerkExchangeRoutes(
+  app: FastifyInstance,
+  deps: ClerkResolutionDeps = { fetchProfile: fetchClerkUserProfile },
+) {
+  app.post(
+    "/api/auth/clerk/exchange",
+    {
+      config: {
+        // Route-scoped IP limit on top of the global limiter.
+        rateLimit: { max: 60, timeWindow: "1 minute" },
+      },
+      schema: {
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          // `plan` is the ONLY accepted body field: untrusted input echoed
+          // back after validation against the canonical catalog. Roles,
+          // tenants, and Clerk user ids are never read from the body.
+          properties: { plan: { type: "string", maxLength: 32 } },
+          additionalProperties: true,
+        },
+      },
+    },
+    async (req, reply) => {
+      recordExchangeRequest();
+      const started = Date.now();
+      if (!clerkEnabled()) {
+        return refuse(reply, 503, { error: "auth_provider_unavailable" }, "clerk_unconfigured");
+      }
+      const token = await verifyOr401(req, reply);
+      if (!token) return;
+      const db = (app as any).db;
+
+      const outcome = await resolveClerkIdentity(db, token, req as any, deps).catch(() => null);
+      if (!outcome) {
+        return refuse(reply, 500, { error: "exchange_failed" }, "internal_error");
+      }
+      if (!outcome.ok) {
+        return refuse(reply, outcome.status, { error: outcome.error }, outcome.reason);
+      }
+      const user = outcome.user;
+      if (overLimit(`user:${user.id}`, 60)) {
+        return refuse(reply, 429, { error: "rate_limited" }, "rate_limited");
+      }
+      if (user.deactivatedAt) {
+        return refuse(reply, 403, { error: "account_deactivated" }, "account_deactivated");
+      }
+      const tenant = await loadTenant(db, user.tenantId);
+      const gate = tenantGate(tenant);
+      if (!gate.ok) {
+        return refuse(reply, gate.status, { error: gate.error }, gate.reason);
+      }
+
+      const ttlSeconds = aivoTokenTtlSeconds(token.remainingSeconds);
+      const claims = await buildAccessTokenClaims(db, user as any);
+      const accessToken = await signJWT(claims, `${ttlSeconds}s`);
+      const contexts = await buildContexts(db, user, claims);
+
+      const rawPlan = (req.body as any)?.plan;
+      const plan = typeof rawPlan === "string" && isPlanId(rawPlan) ? rawPlan : null;
+
+      recordExchangeSuccess({
+        resolution: outcome.resolution,
+        aivoUserId: user.id,
+        durationMs: Date.now() - started,
+      });
+      // No refresh token, no cookies: the Clerk session is the only durable
+      // credential; clients refresh by re-exchanging a current Clerk token.
+      return reply.send({
+        accessToken,
+        expiresIn: ttlSeconds,
+        tokenType: "Bearer",
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          tenantId: user.tenantId,
+          ...(claims.schoolId ? { schoolId: claims.schoolId } : {}),
+        },
+        availableRoles: claims.availableRoles,
+        activeContext: {
+          tenantId: user.tenantId,
+          tenantType: tenant?.type ?? null,
+          role: user.role,
+          ...(claims.schoolId ? { schoolId: claims.schoolId } : {}),
+        },
+        contexts,
+        onboarding: {
+          state:
+            outcome.resolution === "bootstrap" || (contexts.learners?.length ?? 0) === 0
+              ? user.role === "PARENT"
+                ? "parent_onboarding"
+                : "active"
+              : "active",
+          emailVerified: !!user.emailVerified,
+          isNewUser: outcome.resolution === "bootstrap" || outcome.resolution === "invitation",
+          resolution: outcome.resolution,
+          ...(plan ? { plan } : {}),
+        },
+      });
+    },
+  );
+
+  app.post(
+    "/api/auth/clerk/accept-invite",
+    {
+      config: { rateLimit: { max: 20, timeWindow: "1 minute" } },
+      schema: {
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["token"],
+          properties: { token: { type: "string", minLength: 16, maxLength: 512 } },
+        },
+      },
+    },
+    async (req, reply) => {
+      if (!clerkEnabled()) {
+        return refuse(reply, 503, { error: "auth_provider_unavailable" }, "clerk_unconfigured");
+      }
+      const clerkToken = await verifyOr401(req, reply);
+      if (!clerkToken) return;
+      const db = (app as any).db;
+      const { token: inviteToken } = req.body as { token: string };
+
+      const tokenHash = crypto.createHash("sha256").update(inviteToken).digest("hex");
+      const [invite] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(eq(districtAdminInvites.tokenHash, tokenHash))
+        .limit(1);
+      if (!invite || invite.revokedAt) {
+        recordInvitationAcceptance("invalid");
+        return reply.status(400).send({ error: "invite_invalid" });
+      }
+      if (invite.acceptedAt) {
+        recordInvitationAcceptance("invalid");
+        return reply.status(409).send({ error: "invite_already_accepted" });
+      }
+      if (invite.expiresAt < new Date()) {
+        recordInvitationAcceptance("invalid");
+        return reply.status(410).send({ error: "invite_expired" });
+      }
+
+      // The authenticated Clerk account must hold the invited email VERIFIED.
+      let profile;
+      try {
+        profile = await deps.fetchProfile(clerkToken.subject);
+      } catch {
+        return refuse(reply, 502, { error: "identity_temporarily_unavailable" }, "clerk_api_error");
+      }
+      const inviteEmail = String(invite.email).toLowerCase();
+      if (!profile.verifiedEmails.includes(inviteEmail)) {
+        // Signed into the wrong account (or the email is unverified). The
+        // invitation is never mutated; the client offers switch-account or
+        // add-and-verify-email, then retries.
+        recordInvitationAcceptance("mismatch");
+        return reply.status(403).send({ error: "identity_mismatch" });
+      }
+
+      // Existing linked identity → join-organization semantics (move scope).
+      const [link] = await db
+        .select()
+        .from(identityLinks)
+        .where(
+          and(
+            eq(identityLinks.provider, "clerk"),
+            eq(identityLinks.issuer, clerkToken.issuer),
+            eq(identityLinks.externalId, clerkToken.subject),
+            eq(identityLinks.status, "active"),
+          ),
+        )
+        .limit(1);
+
+      const accepted = await db.transaction(async (tx: any) => {
+        const claimed = await tx
+          .update(districtAdminInvites)
+          .set({ acceptedAt: new Date() })
+          .where(
+            and(eq(districtAdminInvites.id, invite.id), isNull(districtAdminInvites.acceptedAt)),
+          )
+          .returning({ id: districtAdminInvites.id });
+        if (claimed.length === 0) return null;
+
+        let user: typeof users.$inferSelect;
+        if (link) {
+          const [existing] = await tx
+            .select()
+            .from(users)
+            .where(eq(users.id, link.userId))
+            .limit(1);
+          if (!existing || existing.deactivatedAt) throw new InviteAbort(403, "account_unavailable");
+          // Adopt the invited scope — role/tenant/school come exclusively
+          // from the invite row (server data), never the request.
+          const [updated] = await tx
+            .update(users)
+            .set({
+              tenantId: invite.tenantId,
+              role: invite.role,
+              schoolId: invite.schoolId ?? null,
+              updatedAt: new Date(),
+            })
+            .where(eq(users.id, existing.id))
+            .returning();
+          user = updated;
+        } else {
+          const [pending] = await tx
+            .select()
+            .from(users)
+            .where(and(sql`lower(${users.email}) = ${inviteEmail}`, isNull(users.deactivatedAt)))
+            .limit(1);
+          if (pending) {
+            // Pending-guardian / pre-provisioned activation.
+            const [updated] = await tx
+              .update(users)
+              .set({
+                tenantId: invite.tenantId,
+                role: invite.role,
+                schoolId: invite.schoolId ?? null,
+                emailVerified: true,
+                updatedAt: new Date(),
+              })
+              .where(eq(users.id, pending.id))
+              .returning();
+            user = updated;
+          } else {
+            const [created] = await tx
+              .insert(users)
+              .values({
+                tenantId: invite.tenantId,
+                email: inviteEmail,
+                name: invite.name || profile.firstName || inviteEmail.split("@")[0],
+                role: invite.role,
+                emailVerified: true,
+                schoolId: invite.schoolId ?? null,
+                provisionedBy: "clerk",
+              } as any)
+              .returning();
+            user = created;
+          }
+          const inserted = await tx
+            .insert(identityLinks)
+            .values({
+              userId: user.id,
+              tenantId: invite.tenantId,
+              provider: "clerk",
+              issuer: clerkToken.issuer,
+              externalId: clerkToken.subject,
+              email: inviteEmail,
+              emailVerified: true,
+              displayName: user.name,
+              status: "active",
+              migrationSource: "invitation",
+              lastUsedAt: new Date(),
+            })
+            .onConflictDoNothing()
+            .returning({ id: identityLinks.id });
+          if (inserted.length === 0) throw new InviteAbort(409, "identity_review");
+        }
+        await tx
+          .update(districtAdminInvites)
+          .set({ acceptedUserId: user.id })
+          .where(eq(districtAdminInvites.id, invite.id));
+        return user;
+      }).catch((e: unknown) => {
+        if (e instanceof InviteAbort) return e;
+        throw e;
+      });
+
+      if (accepted === null) {
+        recordInvitationAcceptance("invalid");
+        return reply.status(409).send({ error: "invite_already_accepted" });
+      }
+      if (accepted instanceof InviteAbort) {
+        recordInvitationAcceptance("invalid");
+        return reply.status(accepted.status).send({ error: accepted.code });
+      }
+      const user = accepted;
+
+      await syncContactMethods(db, user.id, profile).catch(() => {});
+      await appendAudit(db, "audit_events", auditEvents, {
+        tenantId: invite.tenantId,
+        userId: user.id,
+        eventType: "CLERK_INVITE_ACCEPTED",
+        resourceType: "invite",
+        resourceId: invite.id,
+        details: { role: invite.role, schoolId: invite.schoolId ?? null },
+        ipAddress:
+          String(req.headers["x-forwarded-for"] ?? "")
+            .split(",")[0]
+            ?.trim() ||
+          req.ip ||
+          null,
+        userAgent: (req.headers["user-agent"] as string) || null,
+      });
+      recordInvitationAcceptance("accepted");
+      recordDistrictInviteAccepted({
+        inviteId: invite.id,
+        tenantId: invite.tenantId,
+        role: invite.role,
+      });
+
+      const ttlSeconds = aivoTokenTtlSeconds(clerkToken.remainingSeconds);
+      const accessToken = await mintAccessToken(db, user as any, `${ttlSeconds}s`);
+      return reply.send({
+        ok: true,
+        accessToken,
+        expiresIn: ttlSeconds,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          tenantId: user.tenantId,
+          ...(user.schoolId ? { schoolId: user.schoolId } : {}),
+        },
+      });
+    },
+  );
+}
+
+class InviteAbort extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+  ) {
+    super(code);
+  }
+}

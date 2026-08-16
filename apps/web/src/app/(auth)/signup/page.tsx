@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
+import { authProviderMode } from "@/lib/auth/provider-mode";
 import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { isSignupPlanId, type SignupPlanId } from "@/lib/api/signupPlan";
@@ -11,6 +12,18 @@ export default async function SignupPage({
 }: {
   searchParams: Promise<{ returnTo?: string; plan?: string }>;
 }) {
+  // Clerk rollout (ADR 0022 Phase 6): public signup happens through the
+  // unified start — the same steps create the account. Legacy mode keeps
+  // this page fully working.
+  if (authProviderMode() !== "legacy") {
+    const { returnTo, plan } = await searchParams;
+    const qs = new URLSearchParams();
+    if (plan) qs.set("plan", plan);
+    if (returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//")) qs.set("returnTo", returnTo);
+    const query = qs.toString();
+    redirect(query ? `/signin?${query}` : "/signin");
+  }
+
   const user = await getCurrentUser();
   if (user) redirect(roleHome(user.role));
 

@@ -573,6 +573,10 @@ function checkFrontendSsoButtons(file, text) {
     // follows the returned redirect. The endpoint literal lives in sso.ts, so
     // recognize the helper call itself as real SSO wiring.
     /\bstartSso(?:ForEmail)?\s*\(/,
+    // Navigation into the dedicated SSO discovery surface counts as real
+    // wiring: /signin/sso (SsoScreen) calls startSsoForEmail → /api/auth/
+    // discover; a start-screen button that routes there is not a dead end.
+    /["'`]\/signin\/sso["'`]/,
   ];
   const hasReal = realSsoWiring.some((re) => re.test(text));
   if (hasReal) return;

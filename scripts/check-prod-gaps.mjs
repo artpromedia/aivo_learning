@@ -161,14 +161,37 @@ function pageForRoute(route) {
   return rel("apps/web/src/app", ...parts, "page.tsx");
 }
 
+// URL route → does a page.tsx exist for it, accounting for Next.js route
+// groups ("(app)", "(auth)") which organize files without appearing in URLs.
+const urlRouteIndex = (() => {
+  const routes = new Set();
+  const appRoot = rel("apps/web/src/app");
+  const walk = (dir, segs) => {
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      if (!e.isDirectory()) {
+        if (e.name === "page.tsx") routes.add("/" + segs.join("/"));
+        continue;
+      }
+      const isGroup = e.name.startsWith("(") && e.name.endsWith(")");
+      walk(path.join(dir, e.name), isGroup ? segs : [...segs, e.name]);
+    }
+  };
+  walk(appRoot, []);
+  return routes;
+})();
+const hasPageForRoute = (route) =>
+  fs.existsSync(pageForRoute(route)) || urlRouteIndex.has(route === "/" ? "/" : route.replace(/\/$/, ""));
+
 const navRouteSet = new Set();
 for (const { href, line, file } of navEntries) {
   navRouteSet.add(href);
   if (NAV_HREF_ALLOWLIST.has(href)) continue;
   // Learner-scoped registry routes carry a [learnerId] segment resolved at
   // render time; the page exists under the dynamic directory of that name.
-  const page = pageForRoute(href);
-  if (!fs.existsSync(page)) {
+  if (!hasPageForRoute(href)) {
+    const page = pageForRoute(href);
     add("P1", file, line, `nav href "${href}" has no matching page.tsx`, `expected ${fromRoot(page)}`);
   }
 }

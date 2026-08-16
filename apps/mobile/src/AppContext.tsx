@@ -99,6 +99,15 @@ interface AppState {
   verifyMfa: (mfaToken: string, code: string) => Promise<SignInResult>;
   /** Real learner PIN sign-in (identity-svc via BFF). Fails closed — no demo entry. */
   signInLearner: (parentId: string, learnerId: string, pin: string) => Promise<SignInResult>;
+  /**
+   * Final hand-off from the Clerk flow (ADR 0022): the exchange interstitial
+   * has ALREADY established + persisted the AIVO session via
+   * `exchangeClerkSession`; this flips the app into the signed-in state with
+   * the exact same nav/role/family bootstrapping as `signIn` — a Clerk session
+   * and a password session are indistinguishable from here on.
+   * `parentOnboarding` routes a brand-new parent into onboarding.
+   */
+  completeClerkSignIn: (user: AuthUser, opts?: { parentOnboarding?: boolean }) => void;
   logout: () => void;
   /** All roles the signed-in user may act as (ADR 0020 multi-role). One entry when single-role. */
   availableRoles: Role[];
@@ -461,6 +470,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return res;
   }, [resetNav]);
 
+  // Clerk-flow hand-off: identical post-auth bootstrapping to signIn — the
+  // family device memory (signed-out learner picker) and nav reset must not
+  // depend on WHICH provider authenticated the adult.
+  const completeClerkSignIn = React.useCallback(
+    (user: AuthUser, opts?: { parentOnboarding?: boolean }) => {
+      setCurrentUser(user);
+      setAuthRole(user.role);
+      resetNav();
+      if (user.role === "parent") {
+        void rememberDeviceFamily(user.userId);
+        // A brand-new parent (identity-svc onboarding.state="parent_onboarding")
+        // goes straight into adding their learner — same surface the invite
+        // acceptance path uses.
+        if (opts?.parentOnboarding) navigate("onboarding");
+      }
+    },
+    [resetNav, navigate],
+  );
+
   const signInLearner = React.useCallback(async (parentId: string, learnerId: string, pin: string) => {
     const res = await authPinLogin(parentId, learnerId, pin);
     if (res.ok) { setCurrentUser(res.user); setAuthRole("learner"); resetNav(); return res; }
@@ -505,8 +533,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles, resetNav, interceptNav]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, logout, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -1,0 +1,1064 @@
+/**
+ * Clerk → AIVO token-exchange tests (ADR 0022, Phase 13 — backend "exchange").
+ *
+ * Full-fidelity Clerk simulation without a Clerk account:
+ *  - session tokens are signed in-test with a local RSA key whose PUBLIC PEM
+ *    is exported into CLERK_JWT_KEY, so the route runs the REAL @clerk/backend
+ *    networkless verification path;
+ *  - the Backend API is replaced through the route's injectable deps
+ *    ({ fetchProfile }) with an in-memory fixture map.
+ *
+ * DB-backed; skips when DATABASE_URL is unset (mirrors the other
+ * identity-svc tests).
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import crypto, { generateKeyPairSync } from "node:crypto";
+import argon2 from "argon2";
+import { SignJWT, importPKCS8 } from "jose";
+import type { ClerkUserProfile } from "../src/lib/clerk/client.js";
+
+const SKIP = !process.env.DATABASE_URL;
+
+const ISSUER = "https://clerk.test.aivo";
+const AZP = "https://app.test.aivo";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+process.env.AUTH_PROVIDER = "dual";
+process.env.CLERK_SECRET_KEY = "sk_test_exchange_suite";
+process.env.CLERK_JWT_KEY = publicKey.export({ type: "spki", format: "pem" }) as string;
+process.env.CLERK_ISSUER = ISSUER;
+process.env.CLERK_AUTHORIZED_PARTIES = AZP;
+delete process.env.CLERK_AUDIENCE;
+delete process.env.CLERK_PARENT_SIGNUP_ENABLED;
+delete process.env.CLERK_MIGRATION_ENABLED;
+const PRIVATE_PEM = privateKey.export({ type: "pkcs8", format: "pem" }) as string;
+
+function stamp(): string {
+  return `${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+}
+
+function newSubject(): string {
+  return `user_2x${crypto.randomBytes(9).toString("hex")}`;
+}
+
+async function signSessionToken(
+  subject: string,
+  opts: { expiresInSeconds?: number; sid?: string } = {},
+): Promise<string> {
+  const now = Math.floor(Date.now() / 1000);
+  const { expiresInSeconds = 600, sid = `sess_2x${crypto.randomBytes(8).toString("hex")}` } = opts;
+  return new SignJWT({ sid, azp: AZP })
+    .setProtectedHeader({ alg: "RS256", typ: "JWT" })
+    .setSubject(subject)
+    .setIssuer(ISSUER)
+    .setIssuedAt(now - 5)
+    .setNotBefore(now - 5)
+    .setExpirationTime(now + expiresInSeconds)
+    .sign(await importPKCS8(PRIVATE_PEM, "RS256"));
+}
+
+/** In-memory Clerk Backend API: fetchProfile resolves from here or throws. */
+const profiles = new Map<string, ClerkUserProfile>();
+const fetchProfile = async (clerkUserId: string): Promise<ClerkUserProfile> => {
+  const profile = profiles.get(clerkUserId);
+  if (!profile) throw new Error("clerk backend api unavailable (test fixture missing)");
+  return profile;
+};
+
+function registerProfile(
+  clerkUserId: string,
+  over: Partial<ClerkUserProfile> = {},
+): ClerkUserProfile {
+  const emails = over.verifiedEmails ?? [];
+  const phones = over.verifiedPhones ?? [];
+  const profile: ClerkUserProfile = {
+    clerkUserId,
+    verifiedEmails: emails,
+    verifiedPhones: phones,
+    primaryEmail: emails[0] ?? null,
+    primaryPhone: phones[0] ?? null,
+    identifierIds: Object.fromEntries(
+      [...emails, ...phones].map((v, i) => [v, `idn_${i}_${clerkUserId.slice(-8)}`]),
+    ),
+    firstName: "Casey",
+    lastName: "Parent",
+    imageUrl: null,
+    externalId: null,
+    ...over,
+  };
+  profiles.set(clerkUserId, profile);
+  return profile;
+}
+
+async function bootstrap(opts: { withAuthRoutes?: boolean } = {}) {
+  const Fastify = (await import("fastify")).default;
+  const cookie = (await import("@fastify/cookie")).default;
+  const { createDb } = await import("@aivo/db");
+  const { registerClerkExchangeRoutes } = await import("../src/routes/clerk-exchange.js");
+  const { _resetClerkConfigCache } = await import("../src/lib/clerk/config.js");
+  _resetClerkConfigCache();
+  const db = createDb(process.env.DATABASE_URL!);
+  const app = Fastify();
+  await app.register(cookie);
+  (app as any).db = db;
+  await registerClerkExchangeRoutes(app, { fetchProfile });
+  if (opts.withAuthRoutes) {
+    const { registerAuthRoutes } = await import("../src/routes/auth.js");
+    await registerAuthRoutes(app);
+  }
+  await app.ready();
+  return { app, db };
+}
+
+async function teardown(app: any, db: any) {
+  const { closeDb } = await import("@aivo/db");
+  const { _resetClerkExchangeLimiter } = await import("../src/routes/clerk-exchange.js");
+  _resetClerkExchangeLimiter();
+  await app.close();
+  await closeDb(db);
+}
+
+/** Temporarily flip feature-flag env vars, resetting the config cache both ways. */
+async function withFlags(
+  flags: Record<string, string | undefined>,
+  fn: () => Promise<void>,
+): Promise<void> {
+  const { _resetClerkConfigCache } = await import("../src/lib/clerk/config.js");
+  const saved = new Map<string, string | undefined>();
+  for (const key of Object.keys(flags)) saved.set(key, process.env[key]);
+  try {
+    for (const [key, value] of Object.entries(flags)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    _resetClerkConfigCache();
+    await fn();
+  } finally {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    _resetClerkConfigCache();
+  }
+}
+
+async function seedTenant(db: any, over: Record<string, unknown> = {}) {
+  const { tenants } = await import("@aivo/db");
+  const [tenant] = await db
+    .insert(tenants)
+    .values({ name: `Clerk Exchange ${stamp()}`, type: "B2C_FAMILY", ...over } as any)
+    .returning();
+  return tenant;
+}
+
+async function seedUser(db: any, tenantId: string, over: Record<string, unknown> = {}) {
+  const { users } = await import("@aivo/db");
+  const [user] = await db
+    .insert(users)
+    .values({
+      tenantId,
+      email: `clerk-ex-${stamp()}@example.test`,
+      name: "Clerk Exchange Tester",
+      role: "PARENT",
+      emailVerified: true,
+      ...over,
+    } as any)
+    .returning();
+  return user;
+}
+
+async function seedLink(
+  db: any,
+  input: { userId: string; tenantId: string | null; subject: string; status?: string },
+) {
+  const { identityLinks } = await import("@aivo/db");
+  const [link] = await db
+    .insert(identityLinks)
+    .values({
+      userId: input.userId,
+      tenantId: input.tenantId,
+      provider: "clerk",
+      issuer: ISSUER,
+      externalId: input.subject,
+      status: input.status ?? "active",
+      migrationSource: "migration",
+      emailVerified: true,
+    } as any)
+    .returning();
+  return link;
+}
+
+/** FK-ordered cleanup for everything a test (or the route) created. */
+async function cleanup(db: any, ids: { userIds?: string[]; tenantIds?: string[] }) {
+  const { districtAdminInvites, sessions, users, tenants } = await import("@aivo/db");
+  const { inArray } = await import("drizzle-orm");
+  const userIds = (ids.userIds ?? []).filter(Boolean);
+  const tenantIds = (ids.tenantIds ?? []).filter(Boolean);
+  if (tenantIds.length > 0) {
+    await db.delete(districtAdminInvites).where(inArray(districtAdminInvites.tenantId, tenantIds));
+  }
+  if (userIds.length > 0) {
+    await db.delete(sessions).where(inArray(sessions.userId, userIds));
+    // identity_links / user_contact_methods / clerk_migration_ledger cascade.
+    await db.delete(users).where(inArray(users.id, userIds));
+  }
+  if (tenantIds.length > 0) {
+    await db.delete(tenants).where(inArray(tenants.id, tenantIds));
+  }
+}
+
+function decodeClaims(token: string): Record<string, unknown> {
+  return JSON.parse(Buffer.from(token.split(".")[1]!, "base64url").toString()) as Record<
+    string,
+    unknown
+  >;
+}
+
+async function exchange(app: any, clerkToken: string, body: Record<string, unknown> = {}) {
+  return app.inject({
+    method: "POST",
+    url: "/api/auth/clerk/exchange",
+    headers: { authorization: `Bearer ${clerkToken}` },
+    payload: body,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Linked path + claim parity with legacy login
+// ---------------------------------------------------------------------------
+
+test(
+  "linked identity: 200, sub is the AIVO UUID, claim keys match legacy login, no refresh credential",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap({ withAuthRoutes: true });
+    const password = "Str0ng-Passw0rd!42clerk";
+    const tenant = await seedTenant(db);
+    const user = await seedUser(db, tenant.id, {
+      passwordHash: await argon2.hash(password),
+      passwordChangedAt: new Date(),
+    });
+    const subject = newSubject();
+    await seedLink(db, { userId: user.id, tenantId: tenant.id, subject });
+    registerProfile(subject, { verifiedEmails: [user.email] });
+    try {
+      const res = await exchange(app, await signSessionToken(subject, { expiresInSeconds: 600 }));
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json() as any;
+
+      // The AIVO UUID stays the subject of AIVO JWTs — never the Clerk id.
+      const claims = decodeClaims(body.accessToken);
+      assert.equal(claims.sub, user.id);
+      assert.match(String(claims.sub), UUID_RE);
+      assert.ok(!String(claims.sub).startsWith("user_"));
+      assert.equal(claims.tenantId, tenant.id);
+      assert.equal(claims.role, "PARENT");
+      assert.ok(Array.isArray(claims.availableRoles) && (claims.availableRoles as string[]).includes("PARENT"));
+      assert.ok(Array.isArray(claims.permissions), "permissions claim present");
+
+      // Claim parity: the legacy password login mints the SAME claim shape.
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: user.email, password },
+      });
+      assert.equal(login.statusCode, 200, login.body);
+      const legacyClaims = decodeClaims((login.json() as any).accessToken);
+      assert.deepEqual(
+        Object.keys(claims).sort(),
+        Object.keys(legacyClaims).sort(),
+        "clerk-exchange claim KEY SET must equal the legacy login claim key set",
+      );
+
+      // TTL: capped by adult max AND by the remaining Clerk session lifetime.
+      assert.ok(body.expiresIn <= 900, "never above the adult max");
+      assert.ok(body.expiresIn <= 570, "never above remaining-30s");
+      assert.ok(body.expiresIn >= 540, "not visibly shorter than remaining-30s");
+      assert.equal(body.tokenType, "Bearer");
+
+      // Clerk mode issues NO durable AIVO credential: re-exchange is refresh.
+      assert.ok(!("refreshToken" in body), "no refresh token in a clerk exchange");
+      assert.equal(res.headers["set-cookie"], undefined, "no cookies on a clerk exchange");
+
+      assert.equal(body.user.id, user.id);
+      assert.equal(body.user.role, "PARENT");
+      assert.equal(body.activeContext.tenantId, tenant.id);
+      assert.ok(Array.isArray(body.contexts.workspaces));
+      assert.equal(body.onboarding.resolution, "linked");
+      assert.equal(body.onboarding.isNewUser, false);
+    } finally {
+      await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "clerk session lifetime caps the AIVO token: 90s remaining → 60s floor; 45s remaining → 401",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const tenant = await seedTenant(db);
+    const user = await seedUser(db, tenant.id);
+    const subject = newSubject();
+    await seedLink(db, { userId: user.id, tenantId: tenant.id, subject });
+    registerProfile(subject, { verifiedEmails: [user.email] });
+    try {
+      const short = await exchange(app, await signSessionToken(subject, { expiresInSeconds: 90 }));
+      assert.equal(short.statusCode, 200, short.body);
+      assert.ok((short.json() as any).expiresIn <= 60, "60s floor for a 90s clerk session");
+
+      const dying = await exchange(app, await signSessionToken(subject, { expiresInSeconds: 45 }));
+      assert.equal(dying.statusCode, 401, dying.body);
+      assert.deepEqual(dying.json(), { error: "unauthorized" });
+    } finally {
+      await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Ledger (pre-migrated) path
+// ---------------------------------------------------------------------------
+
+test(
+  "migration-ledger pre-link: exchange creates the identity link with migrationSource=migration",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { identityLinks, clerkMigrationLedger } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const user = await seedUser(db, tenant.id);
+    const subject = newSubject();
+    await db.insert(clerkMigrationLedger).values({
+      userId: user.id,
+      clerkUserId: subject,
+      issuer: ISSUER,
+      status: "created",
+    } as any);
+    registerProfile(subject, { verifiedEmails: [user.email] });
+    try {
+      const res = await exchange(app, await signSessionToken(subject));
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json() as any;
+      assert.equal(body.user.id, user.id);
+      assert.equal(body.onboarding.resolution, "ledger");
+
+      const [link] = await db
+        .select()
+        .from(identityLinks)
+        .where(
+          and(
+            eq(identityLinks.provider, "clerk"),
+            eq(identityLinks.issuer, ISSUER),
+            eq(identityLinks.externalId, subject),
+          ),
+        )
+        .limit(1);
+      assert.ok(link, "identity link created by the ledger path");
+      assert.equal(link.userId, user.id);
+      assert.equal(link.migrationSource, "migration");
+      assert.equal(link.status, "active");
+
+      // Second exchange rides the link (path 1).
+      const again = await exchange(app, await signSessionToken(subject));
+      assert.equal(again.statusCode, 200, again.body);
+      assert.equal((again.json() as any).onboarding.resolution, "linked");
+    } finally {
+      await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Invitation path
+// ---------------------------------------------------------------------------
+
+async function seedInvite(
+  db: any,
+  input: {
+    tenantId: string;
+    inviterId: string;
+    email: string;
+    role?: string;
+    expiresAt?: Date;
+    revokedAt?: Date | null;
+  },
+): Promise<{ invite: any; rawToken: string }> {
+  const { districtAdminInvites } = await import("@aivo/db");
+  const rawToken = crypto.randomBytes(24).toString("hex");
+  const [invite] = await db
+    .insert(districtAdminInvites)
+    .values({
+      tenantId: input.tenantId,
+      email: input.email,
+      name: "Invited Admin",
+      role: input.role ?? "DISTRICT_ADMIN",
+      invitedBy: input.inviterId,
+      tokenHash: crypto.createHash("sha256").update(rawToken).digest("hex"),
+      expiresAt: input.expiresAt ?? new Date(Date.now() + 24 * 60 * 60 * 1000),
+      revokedAt: input.revokedAt ?? null,
+    } as any)
+    .returning();
+  return { invite, rawToken };
+}
+
+test(
+  "invitation: exchange creates the invited user with the invite's role/tenant, single-use",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { districtAdminInvites, users, identityLinks } = await import("@aivo/db");
+    const { eq, and, sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+    const inviter = await seedUser(db, tenant.id, { role: "DISTRICT_ADMIN" });
+    const inviteEmail = `clerk-invitee-${stamp()}@example.test`;
+    const { invite } = await seedInvite(db, {
+      tenantId: tenant.id,
+      inviterId: inviter.id,
+      email: inviteEmail,
+    });
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [inviteEmail] });
+    let createdUserId: string | null = null;
+    try {
+      const res = await exchange(app, await signSessionToken(subject));
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json() as any;
+      createdUserId = body.user.id;
+      assert.equal(body.onboarding.resolution, "invitation");
+      assert.equal(body.onboarding.isNewUser, true);
+      // Scope comes exclusively from the invite row.
+      assert.equal(body.user.role, "DISTRICT_ADMIN");
+      assert.equal(body.user.tenantId, tenant.id);
+      const claims = decodeClaims(body.accessToken);
+      assert.equal(claims.role, "DISTRICT_ADMIN");
+      assert.equal(claims.tenantId, tenant.id);
+
+      const [inviteRow] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(eq(districtAdminInvites.id, invite.id))
+        .limit(1);
+      assert.ok(inviteRow.acceptedAt, "invite consumed");
+      assert.equal(inviteRow.acceptedUserId, createdUserId);
+
+      const [userRow] = await db.select().from(users).where(eq(users.id, createdUserId!)).limit(1);
+      assert.equal(userRow.role, "DISTRICT_ADMIN");
+      assert.equal(userRow.emailVerified, true);
+
+      // Second exchange resolves through the link — no second acceptance.
+      const again = await exchange(app, await signSessionToken(subject));
+      assert.equal(again.statusCode, 200, again.body);
+      assert.equal((again.json() as any).onboarding.resolution, "linked");
+      assert.equal((again.json() as any).user.id, createdUserId);
+      const linkCount = await db
+        .select()
+        .from(identityLinks)
+        .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)));
+      assert.equal(linkCount.length, 1);
+      const dupes = await db
+        .select()
+        .from(users)
+        .where(sql`lower(${users.email}) = ${inviteEmail}`);
+      assert.equal(dupes.length, 1, "exactly one invited user row");
+    } finally {
+      await cleanup(db, {
+        userIds: [inviter.id, ...(createdUserId ? [createdUserId] : [])],
+        tenantIds: [tenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "expired or revoked invitations create nothing (fall through to signup_disabled)",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { users } = await import("@aivo/db");
+    const { sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+    const inviter = await seedUser(db, tenant.id, { role: "DISTRICT_ADMIN" });
+    const expiredEmail = `clerk-expired-${stamp()}@example.test`;
+    const revokedEmail = `clerk-revoked-${stamp()}@example.test`;
+    await seedInvite(db, {
+      tenantId: tenant.id,
+      inviterId: inviter.id,
+      email: expiredEmail,
+      expiresAt: new Date(Date.now() - 60_000),
+    });
+    await seedInvite(db, {
+      tenantId: tenant.id,
+      inviterId: inviter.id,
+      email: revokedEmail,
+      revokedAt: new Date(),
+    });
+    const subjectA = newSubject();
+    const subjectB = newSubject();
+    registerProfile(subjectA, { verifiedEmails: [expiredEmail] });
+    registerProfile(subjectB, { verifiedEmails: [revokedEmail] });
+    try {
+      // Bootstrap off (default in this suite) → a dead invite grants nothing.
+      const expired = await exchange(app, await signSessionToken(subjectA));
+      assert.equal(expired.statusCode, 403, expired.body);
+      assert.deepEqual(expired.json(), { error: "signup_disabled" });
+      const revoked = await exchange(app, await signSessionToken(subjectB));
+      assert.equal(revoked.statusCode, 403, revoked.body);
+      assert.deepEqual(revoked.json(), { error: "signup_disabled" });
+
+      for (const email of [expiredEmail, revokedEmail]) {
+        const rows = await db.select().from(users).where(sql`lower(${users.email}) = ${email}`);
+        assert.equal(rows.length, 0, `no user may be created for ${email.split("@")[0]}`);
+      }
+    } finally {
+      await cleanup(db, { userIds: [inviter.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Verified-email migration matching
+// ---------------------------------------------------------------------------
+
+test(
+  "email match links a unique PARENT; a staff account matched by email is 409 identity_review",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { identityLinks } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const parent = await seedUser(db, tenant.id, { role: "PARENT" });
+    const teacher = await seedUser(db, tenant.id, { role: "TEACHER" });
+    const parentSubject = newSubject();
+    const teacherSubject = newSubject();
+    registerProfile(parentSubject, { verifiedEmails: [parent.email] });
+    registerProfile(teacherSubject, { verifiedEmails: [teacher.email] });
+    try {
+      await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
+        const linked = await exchange(app, await signSessionToken(parentSubject));
+        assert.equal(linked.statusCode, 200, linked.body);
+        const body = linked.json() as any;
+        assert.equal(body.user.id, parent.id);
+        assert.equal(body.onboarding.resolution, "email");
+        const [link] = await db
+          .select()
+          .from(identityLinks)
+          .where(
+            and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, parentSubject)),
+          )
+          .limit(1);
+        assert.ok(link);
+        assert.equal(link.userId, parent.id);
+        assert.equal(link.migrationSource, "login");
+
+        // Privileged roles NEVER auto-link by identifier match.
+        const staff = await exchange(app, await signSessionToken(teacherSubject));
+        assert.equal(staff.statusCode, 409, staff.body);
+        assert.deepEqual(staff.json(), { error: "identity_review" });
+        const staffLinks = await db
+          .select()
+          .from(identityLinks)
+          .where(
+            and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, teacherSubject)),
+          );
+        assert.equal(staffLinks.length, 0, "no link for the teacher");
+      });
+
+      // With the migration flag OFF the same parent-email match is inert.
+      const offSubject = newSubject();
+      const parent2 = await seedUser(db, tenant.id, { role: "PARENT" });
+      registerProfile(offSubject, { verifiedEmails: [parent2.email] });
+      try {
+        const off = await exchange(app, await signSessionToken(offSubject));
+        assert.equal(off.statusCode, 403, off.body);
+        assert.deepEqual(off.json(), { error: "signup_disabled" });
+      } finally {
+        await cleanup(db, { userIds: [parent2.id] });
+      }
+    } finally {
+      await cleanup(db, { userIds: [parent.id, teacher.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "ambiguous email (two AIVO users) → 409 identity_review + CLERK_IDENTITY_COLLISION audit",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { auditEvents, identityLinks } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const sharedEmail = `clerk-shared-${stamp()}@example.test`;
+    const userA = await seedUser(db, tenant.id, { email: sharedEmail });
+    const userB = await seedUser(db, tenant.id, { email: sharedEmail });
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [sharedEmail] });
+    try {
+      await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
+        const res = await exchange(app, await signSessionToken(subject));
+        assert.equal(res.statusCode, 409, res.body);
+        // Enumeration-safe: the generic body discloses nothing.
+        assert.deepEqual(res.json(), { error: "identity_review" });
+      });
+      const audits = await db
+        .select()
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.eventType, "CLERK_IDENTITY_COLLISION"),
+            eq(auditEvents.resourceId, subject),
+          ),
+        );
+      assert.ok(audits.length >= 1, "collision audit row exists");
+      assert.equal((audits[0].details as any).kind, "email");
+      const links = await db
+        .select()
+        .from(identityLinks)
+        .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)));
+      assert.equal(links.length, 0, "no link on a collision");
+    } finally {
+      await cleanup(db, { userIds: [userA.id, userB.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Public PARENT bootstrap
+// ---------------------------------------------------------------------------
+
+test(
+  "bootstrap: unknown identity becomes PARENT in a fresh B2C tenant; client input cannot set role",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { users, tenants, userContactMethods, auditEvents } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const subject = newSubject();
+    const email = `clerk-boot-${stamp()}@example.test`;
+    registerProfile(subject, {
+      verifiedEmails: [email],
+      verifiedPhones: ["+15550100199"],
+      firstName: "Boot",
+      lastName: "Strap",
+    });
+    let createdUserId: string | null = null;
+    let createdTenantId: string | null = null;
+    try {
+      await withFlags({ CLERK_PARENT_SIGNUP_ENABLED: "true" }, async () => {
+        // Hostile body: role/tenant must be ignored — they are never read.
+        const res = await exchange(app, await signSessionToken(subject), {
+          role: "PLATFORM_ADMIN",
+          tenantId: "11111111-1111-1111-1111-111111111111",
+        });
+        assert.equal(res.statusCode, 200, res.body);
+        const body = res.json() as any;
+        createdUserId = body.user.id;
+        createdTenantId = body.user.tenantId;
+        assert.equal(body.user.role, "PARENT", "public signup mints PARENT only");
+        assert.notEqual(body.user.tenantId, "11111111-1111-1111-1111-111111111111");
+        assert.equal(decodeClaims(body.accessToken).role, "PARENT");
+        assert.equal(body.onboarding.resolution, "bootstrap");
+        assert.equal(body.onboarding.state, "parent_onboarding");
+        assert.equal(body.onboarding.isNewUser, true);
+
+        const [userRow] = await db.select().from(users).where(eq(users.id, createdUserId!)).limit(1);
+        assert.equal(userRow.role, "PARENT");
+        assert.equal(userRow.provisionedBy, "clerk");
+        const [tenantRow] = await db
+          .select()
+          .from(tenants)
+          .where(eq(tenants.id, createdTenantId!))
+          .limit(1);
+        assert.equal(tenantRow.type, "B2C_FAMILY", "fresh family tenant, never a client-named one");
+
+        // Verified contact methods are projected.
+        const contacts = await db
+          .select()
+          .from(userContactMethods)
+          .where(eq(userContactMethods.userId, createdUserId!));
+        const values = contacts.map((c: any) => `${c.type}:${c.valueNormalized}`).sort();
+        assert.deepEqual(values, [`email:${email}`, "phone:+15550100199"]);
+
+        // REGISTER audit with source clerk.
+        const audits = await db
+          .select()
+          .from(auditEvents)
+          .where(
+            and(eq(auditEvents.eventType, "REGISTER"), eq(auditEvents.resourceId, createdUserId!)),
+          );
+        assert.equal(audits.length, 1);
+        assert.equal((audits[0].details as any).source, "clerk");
+        assert.equal((audits[0].details as any).role, "PARENT");
+      });
+
+      // Same unknown identity with signup disabled → hard refusal.
+      const other = newSubject();
+      registerProfile(other, { verifiedEmails: [`clerk-noboot-${stamp()}@example.test`] });
+      const refused = await exchange(app, await signSessionToken(other));
+      assert.equal(refused.statusCode, 403, refused.body);
+      assert.deepEqual(refused.json(), { error: "signup_disabled" });
+    } finally {
+      await cleanup(db, {
+        userIds: createdUserId ? [createdUserId] : [],
+        tenantIds: createdTenantId ? [createdTenantId] : [],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "concurrent first exchanges for one unknown identity bootstrap exactly ONE user",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { users, identityLinks } = await import("@aivo/db");
+    const { eq, and, sql } = await import("drizzle-orm");
+    const subject = newSubject();
+    const email = `clerk-race-${stamp()}@example.test`;
+    registerProfile(subject, { verifiedEmails: [email] });
+    let winnerUserId: string | null = null;
+    let winnerTenantId: string | null = null;
+    try {
+      await withFlags({ CLERK_PARENT_SIGNUP_ENABLED: "true" }, async () => {
+        const token = await signSessionToken(subject);
+        const responses = await Promise.all(
+          Array.from({ length: 5 }, () => exchange(app, token)),
+        );
+        for (const res of responses) {
+          assert.equal(res.statusCode, 200, res.body);
+        }
+        const userIds = new Set(responses.map((r) => (r.json() as any).user.id as string));
+        assert.equal(userIds.size, 1, "every winner and loser resolves the SAME user");
+
+        const links = await db
+          .select()
+          .from(identityLinks)
+          .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)));
+        assert.equal(links.length, 1, "exactly one identity link");
+        const rows = await db.select().from(users).where(sql`lower(${users.email}) = ${email}`);
+        assert.equal(rows.length, 1, "exactly one user row — losers rolled back");
+        winnerUserId = rows[0].id;
+        winnerTenantId = rows[0].tenantId;
+      });
+    } finally {
+      await cleanup(db, {
+        userIds: winnerUserId ? [winnerUserId] : [],
+        tenantIds: winnerTenantId ? [winnerTenantId] : [],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Gates: deactivation, tenant suspension, per-tenant legacy pinning
+// ---------------------------------------------------------------------------
+
+test(
+  "deactivated user / suspended tenant / legacy-pinned B2B are refused; legacy B2C is not",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const deactivatedTenant = await seedTenant(db);
+    const deactivated = await seedUser(db, deactivatedTenant.id, { deactivatedAt: new Date() });
+    const suspendedTenant = await seedTenant(db, { status: "suspended" });
+    const suspendedUser = await seedUser(db, suspendedTenant.id);
+    const b2bLegacyTenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "legacy" });
+    const b2bUser = await seedUser(db, b2bLegacyTenant.id, { role: "DISTRICT_ADMIN" });
+    const b2cLegacyTenant = await seedTenant(db, { authProvider: "legacy" });
+    const b2cUser = await seedUser(db, b2cLegacyTenant.id);
+    const cases: Array<{ user: any; tenant: any; status: number; error: string | null }> = [
+      { user: deactivated, tenant: deactivatedTenant, status: 403, error: "account_deactivated" },
+      { user: suspendedUser, tenant: suspendedTenant, status: 403, error: "tenant_suspended" },
+      { user: b2bUser, tenant: b2bLegacyTenant, status: 403, error: "tenant_legacy_only" },
+      // Global mode (dual) governs B2C: per-tenant "legacy" default is inert.
+      { user: b2cUser, tenant: b2cLegacyTenant, status: 200, error: null },
+    ];
+    try {
+      for (const c of cases) {
+        const subject = newSubject();
+        await seedLink(db, { userId: c.user.id, tenantId: c.tenant.id, subject });
+        registerProfile(subject, { verifiedEmails: [c.user.email] });
+        const res = await exchange(app, await signSessionToken(subject));
+        assert.equal(res.statusCode, c.status, `${c.error ?? "ok"}: ${res.body}`);
+        if (c.error) assert.deepEqual(res.json(), { error: c.error });
+      }
+    } finally {
+      await cleanup(db, {
+        userIds: [deactivated.id, suspendedUser.id, b2bUser.id, b2cUser.id],
+        tenantIds: [deactivatedTenant.id, suspendedTenant.id, b2bLegacyTenant.id, b2cLegacyTenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Rate limiting, provider-off, Clerk API outage
+// ---------------------------------------------------------------------------
+
+test(
+  "per-subject rate limit: the 31st exchange in a minute is 429",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { _resetClerkExchangeLimiter } = await import("../src/routes/clerk-exchange.js");
+    const tenant = await seedTenant(db);
+    const user = await seedUser(db, tenant.id);
+    const subject = newSubject();
+    await seedLink(db, { userId: user.id, tenantId: tenant.id, subject });
+    registerProfile(subject, { verifiedEmails: [user.email] });
+    try {
+      _resetClerkExchangeLimiter();
+      const token = await signSessionToken(subject);
+      const statuses: number[] = [];
+      for (let i = 0; i < 31; i++) {
+        const res = await exchange(app, token);
+        statuses.push(res.statusCode);
+        if (res.statusCode === 429) {
+          assert.deepEqual(res.json(), { error: "rate_limited" });
+        }
+      }
+      assert.ok(statuses.slice(0, 30).every((s) => s === 200), "first 30 pass");
+      assert.equal(statuses[30], 429, "31st is rate limited");
+      // The test hook clears the window and service resumes.
+      _resetClerkExchangeLimiter();
+      const after = await exchange(app, token);
+      assert.equal(after.statusCode, 200, after.body);
+    } finally {
+      await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+test("AUTH_PROVIDER=legacy: the exchange endpoint is offline (503)", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const subject = newSubject();
+  registerProfile(subject, { verifiedEmails: [`clerk-off-${stamp()}@example.test`] });
+  try {
+    const token = await signSessionToken(subject);
+    await withFlags({ AUTH_PROVIDER: "legacy" }, async () => {
+      const res = await exchange(app, token);
+      assert.equal(res.statusCode, 503, res.body);
+      assert.deepEqual(res.json(), { error: "auth_provider_unavailable" });
+    });
+  } finally {
+    await teardown(app, db);
+  }
+});
+
+test(
+  "Clerk Backend API outage during resolution → 502 identity_temporarily_unavailable",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    // No profile registered for this subject → fetchProfile throws, exactly
+    // like a Clerk API outage. Verified-token holders get a retryable 502,
+    // never a silent bootstrap.
+    const subject = newSubject();
+    try {
+      const res = await exchange(app, await signSessionToken(subject));
+      assert.equal(res.statusCode, 502, res.body);
+      assert.deepEqual(res.json(), { error: "identity_temporarily_unavailable" });
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------------------------------------------------------------------
+// POST /api/auth/clerk/accept-invite
+// ---------------------------------------------------------------------------
+
+async function acceptInvite(app: any, clerkToken: string, body: Record<string, unknown>) {
+  return app.inject({
+    method: "POST",
+    url: "/api/auth/clerk/accept-invite",
+    headers: { authorization: `Bearer ${clerkToken}` },
+    payload: body,
+  });
+}
+
+test(
+  "accept-invite: verified-email match accepts once; role comes from the invite only",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { districtAdminInvites, users } = await import("@aivo/db");
+    const { eq, sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+    const inviter = await seedUser(db, tenant.id, { role: "DISTRICT_ADMIN" });
+    const inviteEmail = `clerk-accept-${stamp()}@example.test`;
+    const { invite, rawToken } = await seedInvite(db, {
+      tenantId: tenant.id,
+      inviterId: inviter.id,
+      email: inviteEmail,
+      role: "SCHOOL_ADMIN",
+    });
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [inviteEmail] });
+    let acceptedUserId: string | null = null;
+    try {
+      // Hostile extra body fields are inert — scope is the invite row's.
+      const res = await acceptInvite(app, await signSessionToken(subject), {
+        token: rawToken,
+        role: "PLATFORM_ADMIN",
+        tenantId: "22222222-2222-2222-2222-222222222222",
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json() as any;
+      acceptedUserId = body.user.id;
+      assert.equal(body.ok, true);
+      assert.equal(body.user.role, "SCHOOL_ADMIN");
+      assert.equal(body.user.tenantId, tenant.id);
+      const claims = decodeClaims(body.accessToken);
+      assert.equal(claims.role, "SCHOOL_ADMIN");
+      assert.equal(claims.sub, acceptedUserId);
+      assert.match(String(claims.sub), UUID_RE);
+      assert.ok(body.expiresIn <= 900);
+      assert.ok(!("refreshToken" in body));
+
+      const [row] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(eq(districtAdminInvites.id, invite.id))
+        .limit(1);
+      assert.ok(row.acceptedAt);
+      assert.equal(row.acceptedUserId, acceptedUserId);
+
+      // Replay: the SAME invite token can never accept twice.
+      const replay = await acceptInvite(app, await signSessionToken(subject), { token: rawToken });
+      assert.equal(replay.statusCode, 409, replay.body);
+      assert.deepEqual(replay.json(), { error: "invite_already_accepted" });
+      const rows = await db
+        .select()
+        .from(users)
+        .where(sql`lower(${users.email}) = ${inviteEmail}`);
+      assert.equal(rows.length, 1);
+    } finally {
+      await cleanup(db, {
+        userIds: [inviter.id, ...(acceptedUserId ? [acceptedUserId] : [])],
+        tenantIds: [tenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "accept-invite: identity mismatch 403, unknown token 400, expired 410 — invite never mutated",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { districtAdminInvites, users } = await import("@aivo/db");
+    const { eq, sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+    const inviter = await seedUser(db, tenant.id, { role: "DISTRICT_ADMIN" });
+    const inviteEmail = `clerk-mismatch-${stamp()}@example.test`;
+    const { invite, rawToken } = await seedInvite(db, {
+      tenantId: tenant.id,
+      inviterId: inviter.id,
+      email: inviteEmail,
+    });
+    const { rawToken: expiredToken } = await seedInvite(db, {
+      tenantId: tenant.id,
+      inviterId: inviter.id,
+      email: `clerk-expired-inv-${stamp()}@example.test`,
+      expiresAt: new Date(Date.now() - 60_000),
+    });
+    // Signed into the WRONG Clerk account: verified email ≠ invited email.
+    const wrongSubject = newSubject();
+    registerProfile(wrongSubject, { verifiedEmails: [`clerk-other-${stamp()}@example.test`] });
+    try {
+      const mismatch = await acceptInvite(app, await signSessionToken(wrongSubject), {
+        token: rawToken,
+      });
+      assert.equal(mismatch.statusCode, 403, mismatch.body);
+      assert.deepEqual(mismatch.json(), { error: "identity_mismatch" });
+      const [row] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(eq(districtAdminInvites.id, invite.id))
+        .limit(1);
+      assert.equal(row.acceptedAt, null, "mismatch never consumes the invitation");
+
+      const unknown = await acceptInvite(app, await signSessionToken(wrongSubject), {
+        token: crypto.randomBytes(24).toString("hex"),
+      });
+      assert.equal(unknown.statusCode, 400, unknown.body);
+      assert.deepEqual(unknown.json(), { error: "invite_invalid" });
+
+      const expired = await acceptInvite(app, await signSessionToken(wrongSubject), {
+        token: expiredToken,
+      });
+      assert.equal(expired.statusCode, 410, expired.body);
+      assert.deepEqual(expired.json(), { error: "invite_expired" });
+
+      const rows = await db
+        .select()
+        .from(users)
+        .where(sql`lower(${users.email}) = ${inviteEmail}`);
+      assert.equal(rows.length, 0, "no user materialized by any refusal");
+    } finally {
+      await cleanup(db, { userIds: [inviter.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "accept-invite: concurrent double-accept has exactly one winner",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { users } = await import("@aivo/db");
+    const { sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+    const inviter = await seedUser(db, tenant.id, { role: "DISTRICT_ADMIN" });
+    const inviteEmail = `clerk-double-${stamp()}@example.test`;
+    const { rawToken } = await seedInvite(db, {
+      tenantId: tenant.id,
+      inviterId: inviter.id,
+      email: inviteEmail,
+    });
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [inviteEmail] });
+    let acceptedUserId: string | null = null;
+    try {
+      const token = await signSessionToken(subject);
+      const [a, b] = await Promise.all([
+        acceptInvite(app, token, { token: rawToken }),
+        acceptInvite(app, token, { token: rawToken }),
+      ]);
+      const statuses = [a.statusCode, b.statusCode].sort();
+      assert.deepEqual(statuses, [200, 409], `${a.body} | ${b.body}`);
+      const winner = a.statusCode === 200 ? a : b;
+      acceptedUserId = (winner.json() as any).user.id;
+      const rows = await db
+        .select()
+        .from(users)
+        .where(sql`lower(${users.email}) = ${inviteEmail}`);
+      assert.equal(rows.length, 1, "exactly one accepted user row");
+    } finally {
+      await cleanup(db, {
+        userIds: [inviter.id, ...(acceptedUserId ? [acceptedUserId] : [])],
+        tenantIds: [tenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);

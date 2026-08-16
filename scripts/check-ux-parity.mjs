@@ -115,7 +115,13 @@ function enumerateWebRoutes() {
     const pages = walk(roleDir, (_full, name) => name === "page.tsx");
     const map = new Map();
     for (const page of pages) {
-      const relDir = path.relative(roleDir, path.dirname(page)).split(path.sep).join("/");
+      const relDir = path
+        .relative(roleDir, path.dirname(page))
+        .split(path.sep)
+        // Next.js route groups — "(app)", "(auth)" — never appear in URLs,
+        // so parity keys must not contain them either.
+        .filter((seg) => !(seg.startsWith("(") && seg.endsWith(")")))
+        .join("/");
       const routeKey = relDir === "" ? "" : relDir;
       map.set(routeKey, page);
     }
@@ -158,8 +164,14 @@ function parseParity() {
 }
 
 // -- Step 3: collect imports in apps/mobile/App.tsx --------------------------
+// Pre-auth surfaces (learner PIN gate, reset-password, the signed-out invite
+// path) are hosted by the Login screen rather than the authenticated shell,
+// so Login.tsx counts as a routing root alongside App.tsx (same carve-out
+// check-mobile-web-parity.mjs makes).
 function parseAppTsx() {
-  const text = readFileSync(APP_TSX, "utf8");
+  const text = [APP_TSX, path.join(ROOT, "apps/mobile/src/screens/Login.tsx")]
+    .map((f) => readFileSync(f, "utf8"))
+    .join("\n");
   const imports = new Set(
     [...text.matchAll(/\bimport\s*\{\s*([^}]+)\s*\}\s*from\s*["'][^"']+\/screens\/[^"']+["']/g)]
       .flatMap((m) => m[1].split(",").map((s) => s.trim().split(/\s+as\s+/)[0]))

@@ -16,6 +16,18 @@ import type { BootEnvContract } from "@aivo/security";
  * senders fail closed (empty header → comms 401 → durable outbox row).
  * WEB_APP_URL is optional: link building falls back to the canonical site
  * origin in production (webOriginFor in routes/auth.ts).
+ *
+ * Also intentionally absent: AUTH_PROVIDER and the CLERK_* family (ADR 0022 —
+ * CLERK_SECRET_KEY, CLERK_JWT_KEY, CLERK_ISSUER, CLERK_AUTHORIZED_PARTIES,
+ * CLERK_AUDIENCE, CLERK_WEBHOOK_SIGNING_SECRET, CLERK_*_ENABLED). Their
+ * requiredness is MODE-DEPENDENT — none are needed while AUTH_PROVIDER=legacy
+ * (the shipped-dark default), and all of them become hard boot requirements in
+ * staging/production the moment the switch is non-legacy — which a static
+ * per-var contract cannot express. assertClerkBootConfig (lib/clerk/config.ts,
+ * called from buildApp) owns that conditional fail-closed contract, including
+ * rejecting AUTH_PROVIDER typos and sk_test_ keys in production. Deployment
+ * wiring: infra/helm/aivo-service/values-{staging,production}.yaml (env +
+ * externalSecrets) and the credential matrix rows ID-017..ID-023.
  */
 export const bootEnvContract: BootEnvContract = {
   service: "identity-svc",

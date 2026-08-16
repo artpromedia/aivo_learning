@@ -1,0 +1,56 @@
+"use client";
+
+import * as React from "react";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+/**
+ * Consent checkbox (design contract §4): 22px box, purple accent, label is
+ * the children (translated rich text). A real <input type="checkbox"> keeps
+ * native semantics; the drawn box is presentation.
+ */
+export function ConsentCheck({
+  checked,
+  onChange,
+  children,
+  error = false,
+  id,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  children: React.ReactNode;
+  error?: boolean;
+  id?: string;
+}) {
+  const autoId = React.useId();
+  const inputId = id ?? autoId;
+  return (
+    <label
+      htmlFor={inputId}
+      className="flex min-h-[44px] cursor-pointer items-start gap-3 py-1.5"
+    >
+      <span className="relative mt-0.5 inline-flex">
+        <input
+          id={inputId}
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          aria-invalid={error || undefined}
+          className="peer size-[22px] cursor-pointer appearance-none rounded-md border-[1.5px] border-default bg-card checked:border-primary checked:bg-primary"
+        />
+        <Check
+          className="pointer-events-none absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100"
+          aria-hidden
+        />
+      </span>
+      <span
+        className={cn(
+          "text-sm leading-snug",
+          error ? "font-bold text-red-700" : "text-slate-700",
+        )}
+      >
+        {children}
+      </span>
+    </label>
+  );
+}

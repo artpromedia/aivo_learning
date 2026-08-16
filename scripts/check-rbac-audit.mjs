@@ -116,6 +116,15 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/blog",                            // public blog read (GETs — won't be flagged anyway)
   "/api/auth/login",                      // login endpoint is by-definition pre-auth
   "/api/auth/token",                      // native token exchange is by-definition pre-auth
+  // Clerk adult-auth surfaces (ADR 0022) are pre-session by design: exchange /
+  // accept-invite authenticate via a verified Clerk Bearer token inside the
+  // handler (verifyClerkSessionToken / auth()), session bridges the verified
+  // Clerk session into aivo_session, and the webhook receiver verifies svix
+  // signatures before reading anything.
+  "/api/auth/clerk/exchange",
+  "/api/auth/clerk/accept-invite",
+  "/api/auth/clerk/session",
+  "/api/auth/clerk/webhooks",
   "/api/auth/register",                   // self-registration
   "/api/auth/forgot-password",            // password reset request
   "/api/auth/reset-password",             // password reset confirm

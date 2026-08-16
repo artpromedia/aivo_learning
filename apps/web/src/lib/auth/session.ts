@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role, User } from "@/lib/contracts/types";
 import { sealSession, openSession } from "./cookie-crypto";
+import { authProviderMode } from "./provider-mode";
 
 export const SESSION_COOKIE = "aivo_session";
 
@@ -57,6 +58,14 @@ export interface SessionData {
     permissions?: readonly string[];
   };
   impSessionId?: string;
+  /**
+   * Which upstream authenticated this session (ADR 0022 Phase 6). Absent or
+   * "legacy" = identity-svc password/SSO/PIN flows (unchanged behaviour —
+   * additive so the e2e cookie forge keeps working). "clerk" = minted by the
+   * Clerk exchange bridge; getSession then REQUIRES a live Clerk session and
+   * silently re-exchanges an expired embedded access token.
+   */
+  provider?: "legacy" | "clerk";
 }
 
 /**
@@ -65,7 +74,17 @@ export interface SessionData {
  * (F-01). httpOnly always; `secure` in production so it never rides plain HTTP
  * (F-51). Shared by the mock actions and the real login route.
  */
-export async function writeSession(data: SessionData): Promise<void> {
+export async function writeSession(
+  data: SessionData,
+  opts?: {
+    /**
+     * Cookie lifetime override. Clerk-backed sessions pass the identity token
+     * TTL + a short re-exchange grace (NOT the 7-day default) so the cookie
+     * can never outlive its token authority by more than minutes.
+     */
+    maxAgeSeconds?: number;
+  },
+): Promise<void> {
   const store = await cookies();
   const sealed = await sealSession(data);
   store.set(SESSION_COOKIE, sealed, {
@@ -73,7 +92,7 @@ export async function writeSession(data: SessionData): Promise<void> {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: opts?.maxAgeSeconds ?? 60 * 60 * 24 * 7,
   });
 }
 
@@ -87,9 +106,67 @@ export async function getSession(): Promise<SessionData | null> {
   const raw = store.get(SESSION_COOKIE)?.value;
   const parsed = await openSession<SessionData>(raw);
   if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
+    if (parsed.provider === "clerk") return verifyClerkBackedSession(parsed);
     return parsed;
   }
   return null;
+}
+
+/**
+ * A Clerk-backed cookie is only proof of auth while the Clerk session it was
+ * minted from is still alive (ADR 0022 §session-bridge). Signing out of Clerk
+ * (this tab, another tab, or an admin revocation) must kill the AIVO session
+ * too, so:
+ *   - live Clerk session + fresh access token → session is valid;
+ *   - live Clerk session + EXPIRED access token → ONE silent server-side
+ *     re-exchange (Clerk token → identity-svc exchange → rewritten cookie);
+ *   - no Clerk session / Clerk unavailable → null (fail closed).
+ * Under AUTH_PROVIDER=legacy the check is skipped entirely (emergency rollback:
+ * existing Clerk cookies keep working as plain sessions until they expire).
+ */
+async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionData | null> {
+  if (authProviderMode() === "legacy") return parsed;
+
+  let clerkUserId: string | null = null;
+  let getToken: (() => Promise<string | null>) | null = null;
+  try {
+    const { auth } = await import("@clerk/nextjs/server");
+    const state = await auth();
+    clerkUserId = state.userId;
+    getToken = state.getToken;
+  } catch {
+    // clerkMiddleware didn't run / Clerk unresolvable → the cookie cannot be
+    // re-anchored to a live Clerk session; treat as signed out.
+    return null;
+  }
+  if (!clerkUserId) return null;
+
+  const { isAccessTokenExpired } = await import("./clerk-session");
+  if (!parsed.accessToken || !isAccessTokenExpired(parsed.accessToken)) return parsed;
+
+  // Access token expired but Clerk is live: one re-exchange, then give up.
+  const baseUrl = process.env.IDENTITY_SVC_URL;
+  if (!baseUrl || !getToken) return null;
+  try {
+    const clerkToken = await getToken();
+    if (!clerkToken) return null;
+    const { exchangeClerkToken, sessionFromClerkExchange, clerkSessionMaxAgeSeconds } =
+      await import("./clerk-session");
+    const result = await exchangeClerkToken(baseUrl, clerkToken);
+    if (!result.ok) return null;
+    const refreshed = sessionFromClerkExchange(result.data);
+    try {
+      await writeSession(refreshed, {
+        maxAgeSeconds: clerkSessionMaxAgeSeconds(result.data.expiresIn),
+      });
+    } catch {
+      // Server components may not write cookies — the refreshed session still
+      // serves THIS request; the next route-handler/action call persists it.
+    }
+    return refreshed;
+  } catch {
+    return null;
+  }
 }
 
 export async function getCurrentUser(): Promise<User | null> {

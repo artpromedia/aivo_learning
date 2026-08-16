@@ -2,16 +2,16 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 221,
+    "routes": 237,
     "personas": {
-      "any_authenticated": 1,
+      "any_authenticated": 2,
       "caregiver": 15,
       "district_admin": 34,
       "internal": 1,
-      "learner": 15,
+      "learner": 17,
       "org_admin": 5,
       "parent": 49,
-      "public": 44,
+      "public": 57,
       "school_admin": 13,
       "staff": 17,
       "teacher": 16,
@@ -24,8 +24,8 @@
     "auditedNextLocalHandlers": 27,
     "perApp": {
       "web": {
-        "routes": 221,
-        "apis": 213,
+        "routes": 237,
+        "apis": 216,
         "controls": 609
       },
       "platform-admin": {
@@ -39,15 +39,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 77,
-        "registered": 77,
+        "screens": 78,
+        "registered": 78,
         "controls": 299
       }
     },
     "repo": {
-      "routes": 288,
-      "apis": 235,
-      "screens": 77,
+      "routes": 304,
+      "apis": 238,
+      "screens": 78,
       "controls": 1433
     }
   },
@@ -97,6 +97,12 @@
       "route": "/accessibility",
       "file": "apps/web/src/app/(marketing)/accessibility/page.tsx",
       "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/account/security",
+      "file": "apps/web/src/app/account/security/page.tsx",
+      "persona": "any_authenticated",
       "controls": []
     },
     {
@@ -2112,6 +2118,12 @@
       ]
     },
     {
+      "route": "/context",
+      "file": "apps/web/src/app/(auth)/context/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
       "route": "/cookie",
       "file": "apps/web/src/app/(marketing)/cookie/page.tsx",
       "persona": "public",
@@ -2306,7 +2318,7 @@
     },
     {
       "route": "/learner",
-      "file": "apps/web/src/app/learner/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/page.tsx",
       "persona": "learner",
       "controls": [
         {
@@ -2341,37 +2353,43 @@
     },
     {
       "route": "/learner/baseline",
-      "file": "apps/web/src/app/learner/baseline/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/baseline/page.tsx",
       "persona": "learner",
       "controls": []
     },
     {
       "route": "/learner/calm",
-      "file": "apps/web/src/app/learner/calm/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/calm/page.tsx",
       "persona": "learner",
       "controls": []
     },
     {
       "route": "/learner/classwork",
-      "file": "apps/web/src/app/learner/classwork/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/classwork/page.tsx",
       "persona": "learner",
       "controls": []
     },
     {
       "route": "/learner/classwork/[itemId]",
-      "file": "apps/web/src/app/learner/classwork/[itemId]/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/classwork/[itemId]/page.tsx",
+      "persona": "learner",
+      "controls": []
+    },
+    {
+      "route": "/learner/exit",
+      "file": "apps/web/src/app/learner/exit/page.tsx",
       "persona": "learner",
       "controls": []
     },
     {
       "route": "/learner/homework",
-      "file": "apps/web/src/app/learner/homework/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/homework/page.tsx",
       "persona": "learner",
       "controls": []
     },
     {
       "route": "/learner/homework/[assignmentId]",
-      "file": "apps/web/src/app/learner/homework/[assignmentId]/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/homework/[assignmentId]/page.tsx",
       "persona": "learner",
       "controls": [
         {
@@ -2398,8 +2416,14 @@
       ]
     },
     {
+      "route": "/learner/pin",
+      "file": "apps/web/src/app/learner/pin/page.tsx",
+      "persona": "learner",
+      "controls": []
+    },
+    {
       "route": "/learner/quizzes",
-      "file": "apps/web/src/app/learner/quizzes/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/quizzes/page.tsx",
       "persona": "learner",
       "controls": [
         {
@@ -2413,7 +2437,7 @@
     },
     {
       "route": "/learner/rewards",
-      "file": "apps/web/src/app/learner/rewards/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/rewards/page.tsx",
       "persona": "learner",
       "controls": [
         {
@@ -2427,7 +2451,7 @@
     },
     {
       "route": "/learner/settings",
-      "file": "apps/web/src/app/learner/settings/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/settings/page.tsx",
       "persona": "learner",
       "controls": [
         {
@@ -2462,7 +2486,7 @@
     },
     {
       "route": "/learner/special-needs",
-      "file": "apps/web/src/app/learner/special-needs/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/special-needs/page.tsx",
       "persona": "learner",
       "controls": [
         {
@@ -2490,7 +2514,7 @@
     },
     {
       "route": "/learner/stage/[tutorId]",
-      "file": "apps/web/src/app/learner/stage/[tutorId]/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/stage/[tutorId]/page.tsx",
       "persona": "learner",
       "controls": [
         {
@@ -2539,7 +2563,7 @@
     },
     {
       "route": "/learner/stages",
-      "file": "apps/web/src/app/learner/stages/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/stages/page.tsx",
       "persona": "learner",
       "controls": [
         {
@@ -2567,7 +2591,7 @@
     },
     {
       "route": "/learner/surfaces",
-      "file": "apps/web/src/app/learner/surfaces/page.tsx",
+      "file": "apps/web/src/app/learner/(app)/surfaces/page.tsx",
       "persona": "learner",
       "controls": [
         {
@@ -4890,14 +4914,80 @@
       "controls": []
     },
     {
+      "route": "/signin/callback/[provider]",
+      "file": "apps/web/src/app/(auth)/signin/callback/[provider]/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
       "route": "/signin/district",
       "file": "apps/web/src/app/(auth)/signin/district/page.tsx",
       "persona": "public",
       "controls": []
     },
     {
+      "route": "/signin/email",
+      "file": "apps/web/src/app/(auth)/signin/email/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/email/verify",
+      "file": "apps/web/src/app/(auth)/signin/email/verify/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
       "route": "/signin/learner",
       "file": "apps/web/src/app/(auth)/signin/learner/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/legacy",
+      "file": "apps/web/src/app/(auth)/signin/legacy/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/password",
+      "file": "apps/web/src/app/(auth)/signin/password/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/phone",
+      "file": "apps/web/src/app/(auth)/signin/phone/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/phone/verify",
+      "file": "apps/web/src/app/(auth)/signin/phone/verify/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/recovery",
+      "file": "apps/web/src/app/(auth)/signin/recovery/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/sso",
+      "file": "apps/web/src/app/(auth)/signin/sso/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signin/verify",
+      "file": "apps/web/src/app/(auth)/signin/verify/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/signout",
+      "file": "apps/web/src/app/(auth)/signout/page.tsx",
       "persona": "public",
       "controls": []
     },
@@ -5777,6 +5867,12 @@
     {
       "route": "/virtual-brain",
       "file": "apps/web/src/app/(marketing)/virtual-brain/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/welcome",
+      "file": "apps/web/src/app/(auth)/welcome/page.tsx",
       "persona": "public",
       "controls": []
     }
@@ -10998,6 +11094,12 @@
       {
         "screen": "ClassworkItem",
         "file": "apps/mobile/src/screens/ClassworkItem.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "ClerkAuth",
+        "file": "apps/mobile/src/screens/ClerkAuth.tsx",
         "registered": true,
         "controls": []
       },

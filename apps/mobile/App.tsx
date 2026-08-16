@@ -11,6 +11,15 @@ import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from "@
 import { Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold } from "@expo-google-fonts/nunito";
 
 import * as SecureStore from "expo-secure-store";
+// Clerk adult auth (ADR 0022): the provider mounts ONLY when the build's
+// EXPO_PUBLIC_AUTH_PROVIDER is not "legacy" AND a publishable key is present —
+// otherwise the tree (and every legacy flow under it) is byte-identical.
+// The token cache is Clerk's official expo-secure-store-backed cache; only the
+// PUBLISHABLE key ever appears in the app.
+import { ClerkProvider } from "@clerk/expo";
+import { tokenCache as clerkTokenCache } from "@clerk/expo/token-cache";
+import { clerkEnabled, clerkPublishableKey, pushSignInLinkHint } from "@mobile/authProvider";
+import { ClerkSessionBridge } from "@mobile/components/ClerkBridge";
 import { C } from "@mobile/theme";
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { LocaleProvider } from "@mobile/i18n";
@@ -510,6 +519,17 @@ function Shell() {
         setPendingResetToken(link.query.token);
         return;
       }
+      if (link.segments[0] === "signin") {
+        // aivo://signin (ADR 0022): the Login surface IS the sign-in screen,
+        // so the link never routes — only its context travels: ?plan is
+        // preserved into the exchange body, ?method=legacy opens the dual-mode
+        // fallback door. Signed-in users: a no-op, never a nav.
+        pushSignInLinkHint({
+          ...(link.query.plan ? { plan: link.query.plan } : {}),
+          ...(link.query.method === "legacy" ? { method: "legacy" as const } : {}),
+        });
+        return;
+      }
       const source: RouteIntentSource =
         sourceHint ?? (url && /^aivo:/i.test(url) ? "custom_scheme" : /^https?:/i.test(url ?? "") ? "universal_link" : "internal_link");
       if (!routePath(link, authRoleRef.current, source)) {
@@ -604,6 +624,22 @@ const getStoredLocale = () => SecureStore.getItemAsync(LOCALE_STORAGE_KEY);
 const setStoredLocale = (locale: SupportedLocale) =>
   SecureStore.setItemAsync(LOCALE_STORAGE_KEY, locale);
 
+/**
+ * Mounts ClerkProvider ONLY when this build actually runs the Clerk adult path
+ * (mode ≠ legacy AND a publishable pk_ key is configured). A legacy build gets
+ * the children verbatim — no Clerk code executes, no network is touched, and
+ * the learner PIN world is untouched in EVERY mode.
+ */
+function MaybeClerkProvider({ children }: { children: React.ReactNode }) {
+  const publishableKey = clerkPublishableKey();
+  if (!clerkEnabled() || !publishableKey) return <>{children}</>;
+  return (
+    <ClerkProvider publishableKey={publishableKey} tokenCache={clerkTokenCache}>
+      {children}
+    </ClerkProvider>
+  );
+}
+
 export default function App() {
   const [loaded] = useFonts({
     Fredoka_600SemiBold, Fredoka_700Bold,
@@ -614,7 +650,12 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <LocaleProvider getStoredLocale={getStoredLocale} setStoredLocale={setStoredLocale}>
+        <MaybeClerkProvider>
         <AppProvider>
+          {/* Registers the Clerk token source + sign-out into the auth layer.
+              A child of AppProvider on purpose: React flushes child effects
+              first, so the bridge is wired BEFORE restoreSession runs. */}
+          {clerkEnabled() ? <ClerkSessionBridge /> : null}
           <StatusBar style="dark" />
           <ErrorBoundary>
             {/* AIVO Focus ROOT DEVICE AGENT (Phase 7): mounted ABOVE the role
@@ -628,6 +669,7 @@ export default function App() {
             </FocusDeviceAgentProvider>
           </ErrorBoundary>
         </AppProvider>
+        </MaybeClerkProvider>
       </LocaleProvider>
     </SafeAreaProvider>
   );

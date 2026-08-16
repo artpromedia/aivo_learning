@@ -12,11 +12,22 @@
  * `ensureFreshToken()` / `refreshAccessToken()` silently swap a (nearly) expired access token
  * for a fresh one via POST /api/auth/refresh; a terminally rejected refresh clears the whole
  * session (fail closed), while a network blip keeps it for retry.
+ *
+ * ADR 0022: adults may instead authenticate through CLERK. Those sessions come from
+ * POST /api/auth/clerk/exchange (Clerk session token in → AIVO access token out), carry NO
+ * refresh token, and renew by re-exchanging a live Clerk token (see `exchangeClerkSession` +
+ * the `aivo.authProvider` key). Learners never touch Clerk — pinLogin is byte-identical.
  */
 import * as SecureStore from "expo-secure-store";
 import { apiUrl, setAuthHeaderProvider, type AuthHeaders } from "@/lib/api/wire/base";
 import type { Role } from "@mobile/shared";
 import { availableRolesFromToken, decodeJwtPayload } from "@mobile/jwt";
+import {
+  createClerkExchangeClient,
+  type ClerkExchangeOutcome,
+  type ClerkTerminalReason,
+  type ClerkTokenSource,
+} from "@mobile/clerkExchange";
 
 /**
  * identity-svc roles are UPPERCASE; the app's Role union is lowercase (same
@@ -33,6 +44,13 @@ const TOKEN_KEY = "aivo.accessToken";
 const REFRESH_TOKEN_KEY = "aivo.refreshToken";
 const USER_KEY = "aivo.user";
 const ACTIVE_ROLE_KEY = "aivo.activeRole";
+// How the CURRENT session was established: "legacy" (password/MFA/PIN/invite —
+// refreshable via /api/auth/refresh) or "clerk" (ADR 0022 — no refresh token
+// exists; a stale access token is renewed by RE-EXCHANGING a live Clerk
+// session token). Absent = legacy, so sessions from before this key shipped
+// keep refreshing exactly as they always did. The literal must stay in
+// lockstep with AUTH_STORAGE_KEYS.authProvider in src/clerkExchange.ts.
+const AUTH_PROVIDER_KEY = "aivo.authProvider";
 
 // The header the unified app sends so the server scopes a multi-role user to the
 // role they're currently acting as (ADR 0020). Mirrors @aivo/security
@@ -67,6 +85,15 @@ let refreshToken: string | null = null;
 // The role the user is currently acting as (one of availableRoles). Sent as the
 // active-role header so the server validates + scopes per request — no re-auth.
 let activeRole: Role | null = null;
+// In-memory mirror of AUTH_PROVIDER_KEY so the refresh hot path never needs an
+// async read. null when signed out.
+let sessionProvider: "legacy" | "clerk" | null = null;
+
+/** Persist which provider established the session (best-effort, memory wins). */
+async function recordSessionProvider(provider: "legacy" | "clerk"): Promise<void> {
+  sessionProvider = provider;
+  try { await SecureStore.setItemAsync(AUTH_PROVIDER_KEY, provider); } catch { /* keep in memory */ }
+}
 
 // Install the provider once at import: every api.* call carries the Bearer token
 // when signed in, plus the active-role hint when the user has switched role.
@@ -197,14 +224,120 @@ async function doRefresh(): Promise<RefreshOutcome> {
   return "refreshed";
 }
 
+// ── Clerk-established sessions (ADR 0022) ────────────────────────────────────
+//
+// Adults may authenticate through Clerk; the AIVO access token then comes from
+// POST /api/auth/clerk/exchange (Clerk session token in, AIVO token out) and
+// there is NO refresh token — the Clerk session is the durable credential, so
+// "refresh" = re-exchange. The exchange core (HTTP mapping, retry-once,
+// persistence, single-flight) lives in src/clerkExchange.ts with injected
+// fetch/store so it is unit-tested without this module's RN imports.
+
+const clerkExchangeClient = createClerkExchangeClient({
+  fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
+  store: {
+    getItem: (k) => SecureStore.getItemAsync(k),
+    setItem: (k, v) => SecureStore.setItemAsync(k, v),
+    deleteItem: (k) => SecureStore.deleteItemAsync(k),
+  },
+  // The web BFF passthrough for identity-svc's Clerk exchange (same transport
+  // as every other cookieless-native auth call). Read per-request, not at
+  // import time, so config loads first.
+  exchangeUrl: () => apiUrl("/api/auth/clerk/exchange"),
+});
+
+// Registered by the React layer (ClerkSessionBridge under ClerkProvider):
+// the ONLY way this module can read a Clerk session token, and the Clerk-side
+// sign-out to fire when the AIVO session ends. Both are null while the Clerk
+// tree is unmounted (legacy builds, or before ClerkProvider loads).
+let clerkTokenSource: ClerkTokenSource | null = null;
+let clerkSignOutCallback: (() => Promise<void>) | null = null;
+
+/** Register/clear the Clerk token source (React layer only). */
+export function setClerkTokenSource(fn: ClerkTokenSource | null): void {
+  clerkTokenSource = fn;
+}
+
+/** Register/clear the Clerk-side sign-out callback (React layer only). */
+export function setClerkSignOut(fn: (() => Promise<void>) | null): void {
+  clerkSignOutCallback = fn;
+}
+
+/** How exchangeClerkSession ended, with `user` narrowed to the app's shape. */
+export type ClerkSessionOutcome =
+  | { status: "ok"; user: AuthUser; parentOnboarding: boolean; isNewUser: boolean }
+  | { status: "no-clerk-session" }
+  | { status: "terminal"; reason: ClerkTerminalReason }
+  | { status: "collision" }
+  | { status: "rate-limited" }
+  | { status: "transient" };
+
+/**
+ * Exchange the live Clerk session for an AIVO session and install it under the
+ * SAME keys/memory every legacy sign-in path uses — so the rest of the app
+ * (header provider, role switch, restore) cannot tell the providers apart.
+ * Stores NO refresh token (and deletes any leftover legacy one). Concurrent
+ * callers — sign-in interstitial, foreground refresh, cold start — share ONE
+ * in-flight exchange (single-flight, same discipline as runRefresh).
+ */
+export async function exchangeClerkSession(
+  getClerkToken?: ClerkTokenSource,
+  opts?: { plan?: string },
+): Promise<ClerkSessionOutcome> {
+  const source = getClerkToken ?? clerkTokenSource;
+  if (!source) return { status: "no-clerk-session" };
+  const outcome: ClerkExchangeOutcome = await clerkExchangeClient.exchange(source, opts);
+  if (outcome.status !== "ok") return outcome;
+  // Install the in-memory session (the core already persisted SecureStore).
+  accessToken = outcome.accessToken;
+  refreshToken = null; // Clerk sessions never carry one
+  const user: AuthUser = {
+    userId: outcome.user.userId,
+    role: outcome.user.role as Role,
+    tenantId: outcome.user.tenantId,
+    name: outcome.user.name,
+    firstName: outcome.user.firstName,
+    availableRoles: (outcome.user.availableRoles ?? [outcome.user.role]) as Role[],
+  };
+  activeRole = user.role;
+  sessionProvider = "clerk";
+  return { status: "ok", user, parentOnboarding: outcome.parentOnboarding, isNewUser: outcome.isNewUser };
+}
+
+/**
+ * The Clerk twin of the legacy refresh path, collapsed onto RefreshOutcome
+ * semantics so ensureFreshToken treats both providers identically:
+ *   - ok → "refreshed"
+ *   - terminal / collision / no-clerk-session → the session can never recover
+ *     (account refused, identity under review, or Clerk itself holds no
+ *     session any more): clear EVERYTHING (signOut semantics) → "terminal".
+ *   - transient / rate-limited → keep the session for retry → "transient".
+ *   - no token source registered yet (cold start races the React tree, or a
+ *     legacy-mode build restoring a Clerk session) → "transient": NEVER fail
+ *     closed on a wiring race — the next foreground/401 retries once the
+ *     bridge has mounted.
+ */
+async function runClerkRefresh(): Promise<RefreshOutcome> {
+  if (!clerkTokenSource) return "transient";
+  const outcome = await exchangeClerkSession(clerkTokenSource);
+  if (outcome.status === "ok") return "refreshed";
+  if (outcome.status === "terminal" || outcome.status === "collision" || outcome.status === "no-clerk-session") {
+    await signOut();
+    return "terminal";
+  }
+  return "transient";
+}
+
 /**
  * Swap a (nearly) expired access token for a fresh one. Concurrent calls share
  * one in-flight request (single-flight). Returns true only when a new access
  * token was installed. Fail closed: a 401/403 from the server clears the whole
  * session before returning false; a network error returns false WITHOUT
  * clearing anything (transient — the session must survive for retry).
+ * Clerk-established sessions renew by re-exchange, never via /api/auth/refresh.
  */
 export async function refreshAccessToken(): Promise<boolean> {
+  if (sessionProvider === "clerk") return (await runClerkRefresh()) === "refreshed";
   return (await runRefresh()) === "refreshed";
 }
 
@@ -230,7 +363,10 @@ export async function ensureFreshToken(): Promise<FreshTokenStatus> {
   if (!accessToken) return "signed-out"; // no session at all
   if (!expiresWithin(accessToken, REFRESH_SKEW_MS)) return "fresh";
   const hardExpired = expiresWithin(accessToken, 0);
-  const outcome = await runRefresh();
+  // Clerk-established sessions converge on the SAME single-flight re-exchange
+  // (cold start + foreground + 401 recovery all land here) instead of the
+  // legacy refresh endpoint — there is no refresh token to present.
+  const outcome = sessionProvider === "clerk" ? await runClerkRefresh() : await runRefresh();
   if (outcome === "refreshed") return "refreshed";
   if (outcome === "terminal") return "signed-out"; // doRefresh already cleared everything
   if (outcome === "no-token" && hardExpired) {
@@ -264,14 +400,20 @@ async function storeRefreshToken(token: unknown): Promise<void> {
  */
 export async function restoreSession(): Promise<AuthUser | null> {
   try {
-    const [tok, refreshTok, userJson] = await Promise.all([
+    const [tok, refreshTok, userJson, provider] = await Promise.all([
       SecureStore.getItemAsync(TOKEN_KEY),
       SecureStore.getItemAsync(REFRESH_TOKEN_KEY),
       SecureStore.getItemAsync(USER_KEY),
+      SecureStore.getItemAsync(AUTH_PROVIDER_KEY),
     ]);
     if (!tok || !userJson) return null;
     accessToken = tok;
     refreshToken = refreshTok;
+    // Absent/unknown = legacy: sessions persisted before the provider key
+    // shipped keep refreshing through /api/auth/refresh unchanged. This is
+    // set BEFORE ensureFreshToken so a stale Clerk session re-exchanges
+    // instead of presenting a refresh token it never had.
+    sessionProvider = provider === "clerk" ? "clerk" : "legacy";
     // "signed-out" here means the refresh was terminally rejected (or the
     // token is dead with nothing to refresh with) and every credential has
     // already been cleared — report no session, fail closed. A transient
@@ -344,6 +486,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
   // The BFF only includes refreshToken for native-flagged logins; persist it
   // so silent refresh can outlive the 15m access token.
   await storeRefreshToken(body.data.refreshToken);
+  await recordSessionProvider("legacy");
   const available = decodeAvailableRoles(body.data.accessToken);
   activeRole = body.data.role; // start acting as the base role
   const profile = await fetchProfileName();
@@ -432,6 +575,7 @@ export async function verifyMfa(mfaToken: string, code: string): Promise<SignInR
   }
   accessToken = body.accessToken;
   await storeRefreshToken(body.refreshToken); // native-only field, see NATIVE_CLIENT_HEADER
+  await recordSessionProvider("legacy");
   const available = decodeAvailableRoles(body.accessToken);
   const role = roleFromIdentity(body.user.role);
   activeRole = role;
@@ -511,8 +655,14 @@ export async function pinLogin(parentId: string, learnerId: string, pin: string)
   }
   accessToken = body.accessToken;
   // Learner tokens live 2h; the refresh token lets the kid's session survive
-  // past that without re-entering the PIN (native-only field).
+  // past that without re-entering the PIN (native-only field). A learner
+  // session is ALWAYS legacy-provider: the PIN world never routes through the
+  // adult identity provider (ADR 0022), and this marker also OVERWRITES a
+  // stale adult marker when a signed-in parent hands the device to a learner
+  // (LearnerDetail PIN hand-off) — otherwise the learner token would be
+  // "renewed" through the parent's identity on the next refresh.
   await storeRefreshToken(body.refreshToken);
+  await recordSessionProvider("legacy");
   const user: AuthUser = { userId: body.user.learnerId ?? body.user.id, role: "learner", tenantId: body.user.tenantId };
   try {
     await Promise.all([
@@ -582,6 +732,7 @@ export async function acceptInviteWithPassword(token: string, password: string):
   }
   accessToken = body.accessToken;
   await storeRefreshToken(body.refreshToken); // native-only field, see NATIVE_CLIENT_HEADER
+  await recordSessionProvider("legacy");
   const available = decodeAvailableRoles(body.accessToken);
   const role = body.user.role.toLowerCase() as Role;
   activeRole = role;
@@ -607,19 +758,28 @@ export async function acceptInviteWithPassword(token: string, password: string):
 
 /** Clear the session tokens (access + refresh) from memory + secure storage.
  *  Also the fail-closed teardown for a terminally rejected refresh — nothing
- *  may survive that could rehydrate a dead session. */
+ *  may survive that could rehydrate a dead session. For a Clerk-established
+ *  session this ALSO ends the Clerk session (via the registered callback):
+ *  leaving Clerk signed in after an AIVO sign-out would silently re-establish
+ *  the session on the next exchange. */
 export async function signOut(): Promise<void> {
   accessToken = null;
   refreshToken = null;
   activeRole = null;
+  const wasClerk = sessionProvider === "clerk";
+  sessionProvider = null;
   try {
     await Promise.all([
       SecureStore.deleteItemAsync(TOKEN_KEY),
       SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY),
       SecureStore.deleteItemAsync(USER_KEY),
       SecureStore.deleteItemAsync(ACTIVE_ROLE_KEY),
+      SecureStore.deleteItemAsync(AUTH_PROVIDER_KEY),
     ]);
   } catch {
     /* ignore */
+  }
+  if (wasClerk && clerkSignOutCallback) {
+    try { await clerkSignOutCallback(); } catch { /* Clerk-side teardown is best-effort */ }
   }
 }

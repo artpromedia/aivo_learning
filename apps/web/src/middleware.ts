@@ -19,10 +19,34 @@
  * docs/phase3/SECURITY.md for the rationale and the nonce-based upgrade path.
  */
 import { NextResponse, type NextRequest } from "next/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 import { defaultLocale, isValidLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { isPlatformSurfaceRequest, isAdminPath } from "@/lib/admin-isolation";
+import { clerkWebEnabled } from "@/lib/auth/provider-mode";
+import {
+  AUTH_STATE_COOKIE,
+  AUTH_STATE_TTL_SECONDS,
+  authStateFromParams,
+  encodeAuthState,
+  hasPreservableAuthContext,
+} from "@/lib/auth/signed-return";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
+
+/**
+ * Clerk web integration (ADR 0022 Phase 6). The Clerk edge middleware and the
+ * Clerk CSP origins are composed in ONLY when the rollout switch is on AND the
+ * publishable key is configured — a legacy deployment's middleware is
+ * byte-identical in behavior to the pre-Clerk one.
+ */
+const CLERK_ENABLED = clerkWebEnabled();
+
+// Clerk origins (dev instances + the production custom domain + the Clerk CDN
+// + Cloudflare Turnstile bot protection). Applied per-directive below.
+const CLERK_SCRIPT = "https://*.clerk.accounts.dev https://clerk.aivolearning.com https://challenges.cloudflare.com";
+const CLERK_CONNECT = "https://*.clerk.accounts.dev https://clerk.aivolearning.com";
+const CLERK_FRAME = "https://challenges.cloudflare.com";
+const CLERK_IMG = "https://img.clerk.com";
 
 // Payment-gateway SDK origins (S6 international checkout): Stripe, Razorpay, Flutterwave. Required so
 // the hosted checkout JS/iframes load + call back. Mirrors aivolearning's CSP.
@@ -42,16 +66,18 @@ const DEV_UNSAFE_EVAL = process.env.NODE_ENV === "production" ? "" : " 'unsafe-e
 
 const CSP = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${DEV_UNSAFE_EVAL} ${PAY_SCRIPT}`,
+  `script-src 'self' 'unsafe-inline'${DEV_UNSAFE_EVAL} ${PAY_SCRIPT}${CLERK_ENABLED ? ` ${CLERK_SCRIPT}` : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${CLERK_ENABLED ? ` ${CLERK_IMG}` : ""}`,
   "font-src 'self'",
-  `connect-src 'self' ${PAY_CONNECT} ${SIBLING_CONNECT}`,
+  `connect-src 'self' ${PAY_CONNECT} ${SIBLING_CONNECT}${CLERK_ENABLED ? ` ${CLERK_CONNECT}` : ""}`,
   "frame-ancestors 'none'",
-  `frame-src 'self' ${PAY_FRAME}`,
+  `frame-src 'self' ${PAY_FRAME}${CLERK_ENABLED ? ` ${CLERK_FRAME}` : ""}`,
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
+  // Clerk's client runtime spins up blob: workers for session polling.
+  ...(CLERK_ENABLED ? ["worker-src 'self' blob:"] : []),
   "upgrade-insecure-requests",
 ].join("; ");
 
@@ -85,7 +111,7 @@ function withAdminNoindex(res: NextResponse, pathname: string): NextResponse {
 export const CANONICAL_PUBLIC_HOST = "aivolearning.com";
 const WWW_HOST = `www.${CANONICAL_PUBLIC_HOST}`;
 
-export function middleware(req: NextRequest): NextResponse {
+function coreMiddleware(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
   const seg = pathname.split("/")[1] ?? "";
 
@@ -132,6 +158,53 @@ export function middleware(req: NextRequest): NextResponse {
 
   return withAdminNoindex(withSecurityHeaders(NextResponse.next()), pathname);
 }
+
+/**
+ * Capture preserved auth context at /signin entry (design contract §3): the
+ * `returnTo`/`plan`/`invite`/`org`/`locale` query params are signed
+ * (HMAC-SHA256, same key resolution as the session cookie) into the httpOnly
+ * `aivo_auth_state` cookie so they survive OTP steps, social redirects, and
+ * MFA without ever being trusted from a raw URL again. Server components can't
+ * set cookies in the App Router, so entry capture lives here in the edge
+ * middleware. Consumed + cleared by /api/auth/clerk/session.
+ */
+async function withCapturedAuthState(req: NextRequest, res: NextResponse): Promise<NextResponse> {
+  const { pathname, searchParams } = req.nextUrl;
+  if (req.method !== "GET") return res;
+  // Honour locale-prefixed entries too ("/es/signin?plan=…" rewrites to /signin).
+  const seg = pathname.split("/")[1] ?? "";
+  const unprefixed = isValidLocale(seg) ? pathname.slice(seg.length + 1) || "/" : pathname;
+  if (unprefixed !== "/signin" && !unprefixed.startsWith("/signin/")) return res;
+  if (!hasPreservableAuthContext(searchParams)) return res;
+  try {
+    const sealed = await encodeAuthState(authStateFromParams(searchParams));
+    res.cookies.set(AUTH_STATE_COOKIE, sealed, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: AUTH_STATE_TTL_SECONDS,
+    });
+  } catch {
+    // Missing prod secret fails closed elsewhere; entry capture is best-effort.
+  }
+  return res;
+}
+
+/**
+ * Composition (ADR 0022 Phase 6): with Clerk on, clerkMiddleware wraps the
+ * EXACT existing logic — www redirect, platform 404, locale rewrite, and
+ * security headers are untouched — adding only Clerk's request context (which
+ * auth() reads downstream) and the signed auth-state entry capture. No route
+ * is protected here: page/route handlers keep enforcing their own auth, so
+ * marketing/legal/health/webhook/callback routes stay public. Without Clerk,
+ * the legacy middleware is exported unchanged.
+ */
+export const middleware = CLERK_ENABLED
+  ? clerkMiddleware(async (_auth, req) =>
+      withCapturedAuthState(req as NextRequest, coreMiddleware(req as NextRequest)),
+    )
+  : coreMiddleware;
 
 /**
  * Apply to everything except Next internals, static assets and /.well-known.

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { ClerkProvider } from "@clerk/nextjs";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ToastProvider } from "@/components/primitives/Toast";
 import { SITE_URL } from "@/lib/seo";
+import { clientAuthMode } from "@/lib/auth/provider-mode";
 import { dirForLocale, ogLocale } from "@/i18n/config";
 // Design tokens first: every variable globals.css and Tailwind read is defined
 // by @aivo/design-tokens, the same source apps/mobile compiles its theme from.
@@ -65,7 +67,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale = await getLocale();
   const messages = await getMessages();
 
-  return (
+  // Clerk adult-auth rollout (ADR 0022 Phase 6): the provider mounts ONLY when
+  // the public rollout switch is on AND the publishable key exists — otherwise
+  // the tree renders exactly as before (legacy flows, zero Clerk JS).
+  // `dynamic` keeps auth state request-bound instead of build-time-static.
+  const clerkOn =
+    clientAuthMode() !== "legacy" && Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+  const tree = (
     <html
       lang={locale}
       dir={dirForLocale(locale)}
@@ -84,4 +93,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </body>
     </html>
   );
+
+  return clerkOn ? <ClerkProvider dynamic>{tree}</ClerkProvider> : tree;
 }

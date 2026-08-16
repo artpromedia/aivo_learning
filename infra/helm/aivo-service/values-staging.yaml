@@ -91,6 +91,40 @@ env:
   WEBAUTHN_RP_ID: "staging.aivolearning.com"
   WEBAUTHN_ORIGINS: "https://app.staging.aivolearning.com,https://staging.aivolearning.com"
   WEBAUTHN_RP_NAME: "AIVO Learning (staging)"
+  # ── Clerk adult authentication (ADR 0022) — ID-017/ID-021/ID-023 ──────────
+  # Only identity-svc reads these; harmless for every other chart consumer
+  # (same pattern as AIVO_MASTERY_MODEL_ENABLED above). Secrets NEVER go here —
+  # CLERK_SECRET_KEY / CLERK_JWT_KEY / CLERK_WEBHOOK_SIGNING_SECRET live in the
+  # externalSecrets block below.
+  #
+  # ID-017 — rollout switch (legacy|dual|clerk). Ships DARK ("legacy"): every
+  # Clerk route in identity-svc refuses and none of the Clerk config below is
+  # required. Flip to "dual" ONLY by following docs/auth/clerk-cutover-runbook.md
+  # (staging is step 4 — after Vault is seeded and the dark deploy is healthy).
+  # With any non-legacy value identity-svc REFUSES TO BOOT unless the Clerk
+  # config is present and shaped correctly (assertClerkBootConfig, fail-closed);
+  # an AUTH_PROVIDER typo is always fatal here (NODE_ENV=staging is prod-like).
+  AUTH_PROVIDER: "legacy"
+  # ID-021 — staging Clerk instance identity. Staging has its OWN Clerk
+  # instance (never the production instance, never the shared dev pk_test
+  # instance): docs/auth/clerk-dashboard-configuration.md §2. CLERK_ISSUER is
+  # the `iss` of that instance's session tokens; authorized parties are the
+  # exact staging browser origins allowed to hold Clerk sessions (azp check).
+  CLERK_ISSUER: "https://clerk.staging.aivolearning.com"
+  CLERK_AUTHORIZED_PARTIES: "https://app.staging.aivolearning.com,https://staging.aivolearning.com"
+  # Optional `aud` enforcement — empty renders nothing (chart skips empty env).
+  CLERK_AUDIENCE: ""
+  # ID-023 — Clerk feature gates. All rollout-gated flags ship dark; each flip
+  # is a cutover-runbook step, never an ad-hoc edit:
+  #   PARENT_SIGNUP  → cutover step 5 (public parent bootstrap)
+  #   SMS            → docs/auth/clerk-sms-operations.md §2 (allowlist first)
+  #   MIGRATION      → cutover step 6 (verified email/phone resolution paths)
+  # SOCIAL ships true: social buttons only render once AUTH_PROVIDER≠legacy,
+  # and the OAuth apps are staging-scoped (ID-021 instance).
+  CLERK_PARENT_SIGNUP_ENABLED: "false"
+  CLERK_SMS_ENABLED: "false"
+  CLERK_SOCIAL_ENABLED: "true"
+  CLERK_MIGRATION_ENABLED: "false"
   # COMM-007 — staging sends from a sink-routed subdomain address (Postmark
   # sandbox server; SPF/DKIM on staging.aivolearning.com).
   FROM_EMAIL: "noreply@staging.aivolearning.com"
@@ -223,6 +257,21 @@ externalSecrets:
       remoteRef: { key: aivo-staging/identity, property: GOOGLE_CLIENT_ID }
     - secretKey: GOOGLE_CLIENT_SECRET
       remoteRef: { key: aivo-staging/identity, property: GOOGLE_CLIENT_SECRET }
+    # --- Clerk adult authentication (ADR 0022) — ID-018/019/022. The Vault
+    #     fields must EXIST before this revision deploys (empty string =
+    #     "Clerk not configured", which is valid while AUTH_PROVIDER=legacy);
+    #     seed them with the `vault kv patch` commands in
+    #     docs/auth/clerk-cutover-runbook.md step 1 — a MISSING field stalls
+    #     the whole ExternalSecret sync (fail-closed, nothing partial).
+    #     Staging values come from the DEDICATED staging Clerk instance:
+    #     sk_test_… secret key, that instance's PEM public key, its whsec_…
+    #     webhook signing secret. Never production (sk_live_) values here.
+    - secretKey: CLERK_SECRET_KEY
+      remoteRef: { key: aivo-staging/identity, property: CLERK_SECRET_KEY }
+    - secretKey: CLERK_JWT_KEY
+      remoteRef: { key: aivo-staging/identity, property: CLERK_JWT_KEY }
+    - secretKey: CLERK_WEBHOOK_SIGNING_SECRET
+      remoteRef: { key: aivo-staging/identity, property: CLERK_WEBHOOK_SIGNING_SECRET }
     # --- ai — AI-001/002, AISEC-001, STORE-010
     - secretKey: ANTHROPIC_API_KEY
       remoteRef: { key: aivo-staging/ai, property: ANTHROPIC_API_KEY }

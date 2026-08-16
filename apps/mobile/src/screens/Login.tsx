@@ -12,6 +12,8 @@ import { PinGate } from "@mobile/screens/PinGate";
 import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
 import { startSsoForEmail } from "@mobile/sso";
+import { clerkEnabled, consumeSignInLinkHint, onSignInLinkHint, authProviderMode, type SignInLinkHint } from "@mobile/authProvider";
+import { ClerkAdultAuth } from "@mobile/screens/ClerkAuth";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 const CLOUD = require("@assets/cloud-coach.png");
@@ -33,11 +35,37 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
 export function Login() {
   const { signInLearner, signIn, verifyMfa, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken } = useApp();
   const t = useTranslations("mobile.pages.login");
+  const ta = useTranslations("auth");
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
+  // ADR 0022 / contract H3: leaving the learner world back to the adult door
+  // shows the adult-release guard ("Grown-ups only") — parity with web
+  // /learner/exit. Cleared once the user interacts with the adult flow.
+  const [adultRelease, setAdultRelease] = React.useState(false);
+  const switchMode = (m: "adult" | "learner") => {
+    setAdultRelease(m === "adult" && mode === "learner");
+    setMode(m);
+  };
   const [role, setRole] = React.useState<Role>("parent");
   const [view, setView] = React.useState<"signin" | "pin" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
   const [inviteNotice, setInviteNotice] = React.useState<string | null>(null);
+
+  // ADR 0022: when the build runs Clerk (mode dual/clerk + publishable key),
+  // the ADULT path renders the Clerk flow; the learner picker + PIN world are
+  // untouched in every mode. `legacyDoor` is the dual-mode fallback opened by
+  // the aivo://signin?method=legacy deep link — never a visible affordance.
+  const clerkAdult = clerkEnabled();
+  const [legacyDoor, setLegacyDoor] = React.useState(false);
+  const [planHint, setPlanHint] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    const apply = (hint: SignInLinkHint) => {
+      if (hint.plan) setPlanHint(hint.plan);
+      if (hint.method === "legacy" && authProviderMode() === "dual") setLegacyDoor(true);
+    };
+    const pending = consumeSignInLinkHint();
+    if (pending) apply(pending);
+    return onSignInLinkHint(apply);
+  }, []);
 
   // A `reset-password` deep link (from the forgot-password email) opens the
   // choose-a-new-password surface with its single-use token.
@@ -167,6 +195,23 @@ export function Login() {
   // adds their learner through the real (authenticated) onboarding flow.
   if (view === "signup") return <Signup onDone={() => setView("signin")} onBack={() => setView("signin")} />;
 
+  // Clerk adult path (unified start → email/phone/social/password → exchange).
+  // The deep-link surfaces above (invite / reset / PIN) keep precedence; the
+  // learner toggle inside the Clerk start hands back to the picker below.
+  if (mode === "adult" && clerkAdult && !legacyDoor) {
+    return (
+      <View style={{ flex: 1 }}>
+        {adultRelease ? (
+          <View style={s.adultReleaseBanner} accessibilityRole="alert">
+            <Text style={s.adultReleaseTitle}>{ta("learner.adultOnly")}</Text>
+            <Text style={s.adultReleaseBody}>{ta("learner.exitBody")}</Text>
+          </View>
+        ) : null}
+        <ClerkAdultAuth plan={planHint} onLearner={() => switchMode("learner")} />
+      </View>
+    );
+  }
+
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.card}>
@@ -176,7 +221,7 @@ export function Login() {
           {(["adult", "learner"] as const).map((m) => {
             const active = mode === m;
             return (
-              <Pressable key={m} onPress={() => setMode(m)} style={{ flex: 1 }}>
+              <Pressable key={m} onPress={() => switchMode(m)} style={{ flex: 1 }}>
                 {active ? (
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.segActive}>
                     <Text style={s.segActiveText}>{m === "adult" ? t("adult") : t("learner")}</Text>
@@ -191,6 +236,12 @@ export function Login() {
 
         {mode === "adult" ? (
           <>
+            {adultRelease ? (
+              <View style={s.adultReleaseBanner} accessibilityRole="alert">
+                <Text style={s.adultReleaseTitle}>{ta("learner.adultOnly")}</Text>
+                <Text style={s.adultReleaseBody}>{ta("learner.exitBody")}</Text>
+              </View>
+            ) : null}
             <Text style={s.title}>{t("welcomeBack")}</Text>
             <Text style={s.subtitle}>{t("adultSubtitle")}</Text>
             {inviteNotice ? (
@@ -321,6 +372,10 @@ const s = StyleSheet.create({
   inviteLink: { alignItems: "center", paddingBottom: 10 },
   inviteNotice: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
   inviteNoticeText: { color: C.primary, fontWeight: "700", fontSize: 13, lineHeight: 18 },
+  // Adult-release guard (contract H3 — web /learner/exit parity).
+  adultReleaseBanner: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
+  adultReleaseTitle: { color: C.primary, fontFamily: FONT.heading, fontWeight: "700", fontSize: 16, marginBottom: 4 },
+  adultReleaseBody: { color: C.ink2, fontSize: 13, lineHeight: 18 },
   newAcctText: { fontSize: 14, color: C.slateMuted, fontWeight: "700" },
   secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
   secureText: { flex: 1, fontSize: 12, color: C.slateMutedLight, lineHeight: 17 },

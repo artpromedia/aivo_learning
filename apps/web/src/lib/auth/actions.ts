@@ -693,6 +693,15 @@ export async function signOutAction() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
   store.delete(IMPERSONATOR_COOKIE);
+  // Clerk-backed sessions (ADR 0022 Phase 6): the AIVO cookies are cleared
+  // above, but the Clerk browser session would silently re-mint one on the
+  // next exchange. Hand off to /signout, whose client screen ends the Clerk
+  // session (useClerk().signOut()) and then returns to /signin. Legacy mode
+  // behaves exactly as before.
+  const { authProviderMode } = await import("./provider-mode");
+  if (session?.provider === "clerk" && authProviderMode() !== "legacy") {
+    redirect("/signout");
+  }
   redirect("/signin");
 }
 

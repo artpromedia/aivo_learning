@@ -1597,6 +1597,13 @@
       "when": 1786250200000,
       "tag": "0227_iep_ingestions",
       "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1786872935650,
+      "tag": "0228_clerk_adult_authentication",
+      "breakpoints": true
     }
   ]
 }

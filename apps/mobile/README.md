@@ -73,3 +73,41 @@ updates" path. Native/SDK changes need a manual native build (they can't go OTA)
 See **[`DEPLOYMENT.md`](./DEPLOYMENT.md)** for the full flow, the versioning /
 version-tag model, and the one-time setup (`EXPO_TOKEN`, `eas init`,
 `EXPO_PUBLIC_API_URL`).
+
+## Clerk adult authentication (ADR 0022)
+
+Adults can authenticate through **Clerk**; learners keep the PIN flow
+byte-identical in every mode. Two build-time env vars control it (both read in
+`src/authProvider.ts`, both also declared per-profile in `eas.json`):
+
+| var | values | behavior |
+| --- | ------ | -------- |
+| `EXPO_PUBLIC_AUTH_PROVIDER` | `legacy` \| `dual` \| `clerk` | Anything else (typo/unset) = `legacy`. `dual`/`clerk` render the Clerk adult flow (`src/screens/ClerkAuth.tsx`); in `dual` the classic password card stays reachable via the `aivo://signin?method=legacy` deep-link door. |
+| `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | `pk_test_…` / `pk_live_…` | Clerk **publishable** key (public by design). Non-`pk_` values are refused and the app runs as legacy. The Clerk **secret** key (`sk_…`) must never appear anywhere in this app. |
+
+`eas.json` ships `legacy` + a `pk_test_placeholder` for development/preview;
+the **production** profile deliberately omits the key — the real `pk_live_…`
+comes from an EAS environment variable of the same name (dashboard-managed,
+never committed). Flipping production to `dual`/`clerk` is a reviewed
+`eas.json` change at rollout time.
+
+How a Clerk session works here (`src/auth.ts` + `src/clerkExchange.ts`):
+
+1. The Clerk flow (email/SMS code, social via `useSSO`, migrated password,
+   MFA) establishes a **Clerk** session; `@clerk/expo/token-cache` keeps the
+   client JWT in expo-secure-store.
+2. The exchange interstitial POSTs the Clerk token to
+   `/api/auth/clerk/exchange` (BFF passthrough). The AIVO access token + user
+   land under the SAME SecureStore keys every legacy path uses, plus
+   `aivo.authProvider = "clerk"`. **No refresh token is stored** — renewal is
+   re-exchange, and `ensureFreshToken()` routes there automatically (cold
+   start, foreground, 401 recovery all share one single-flight exchange).
+3. `signOut()` clears the AIVO session **and** ends the Clerk session through
+   the registered bridge callback (`src/components/ClerkBridge.tsx`).
+
+**Clerk Dashboard (native) setup:** register the OAuth redirect URL
+`aivo://sso-callback` under Native applications, with the iOS bundle id
+`com.aivolearning.aivo` and Android package `com.aivo.mobile` — the
+Google/Apple/Microsoft hand-off returns through `expo-auth-session` on that
+scheme. Deep links: `aivo://signin` (context only: `?plan`, `?method=legacy`)
+and `aivo://invite/<token>` (invitation acceptance).

@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 221 | 213 | 609 |
+| apps/web | 237 | 216 | 609 |
 | apps/platform-admin | 53 | 12 | 455 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 77 (77 registered) | — | 299 |
-| **Repo** | **288 + 77 screens** | **235** | **1433** |
+| apps/mobile | 78 (78 registered) | — | 299 |
+| **Repo** | **304 + 78 screens** | **238** | **1433** |
 
 ## apps/web
 
@@ -23,6 +23,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/about` | public | — |
 | `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc) |
 | `/accessibility` | public | — |
+| `/account/security` | any_authenticated | — |
 | `/admin` | org_admin | — |
 | `/admin/compliance/residency` | org_admin | evaluateResidencyAccess (next-local → web-bff)<br>getResidencyPolicy (next-local → web-bff)<br>setResidencyPolicy (next-local → web-bff) |
 | `/admin/compliance/transition` | org_admin | getTransitionCompliance (next-local → web-bff) |
@@ -98,6 +99,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/caregiver/sessions` | caregiver | getIEPForLearner (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>updateNotificationPreferences (service → services/comms-svc) |
 | `/caregiver/settings` | caregiver | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>getLearner (service → services/family-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateProfile (service → services/identity-svc) |
 | `/contact` | public | submitContactForm (next-local → web-bff) |
+| `/context` | public | — |
 | `/cookie` | public | — |
 | `/coppa` | public | — |
 | `/delete-account` | public | — |
@@ -123,8 +125,10 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/calm` | learner | — |
 | `/learner/classwork` | learner | — |
 | `/learner/classwork/[itemId]` | learner | — |
+| `/learner/exit` | learner | — |
 | `/learner/homework` | learner | — |
 | `/learner/homework/[assignmentId]` | learner | completeHomeworkSession (service → services/tutor-svc)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
+| `/learner/pin` | learner | — |
 | `/learner/quizzes` | learner | listQuizzesForLearner (service → services/family-svc) |
 | `/learner/rewards` | learner | getLearnerRewards (service → services/family-svc) |
 | `/learner/settings` | learner | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateProfile (service → services/identity-svc) |
@@ -203,8 +207,19 @@ this contract — drift means an unreviewed surface shipped.
 | `/reset-password` | public | — |
 | `/security` | public | — |
 | `/signin` | public | — |
+| `/signin/callback/[provider]` | public | — |
 | `/signin/district` | public | — |
+| `/signin/email` | public | — |
+| `/signin/email/verify` | public | — |
 | `/signin/learner` | public | — |
+| `/signin/legacy` | public | — |
+| `/signin/password` | public | — |
+| `/signin/phone` | public | — |
+| `/signin/phone/verify` | public | — |
+| `/signin/recovery` | public | — |
+| `/signin/sso` | public | — |
+| `/signin/verify` | public | — |
+| `/signout` | public | — |
 | `/signup` | public | — |
 | `/staff/me/caseload` | staff | — |
 | `/teacher` | teacher | getTeacherAttentionCount (service → services/family-svc)<br>inviteParent (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listSyllabusUploads (service → services/family-svc) |
@@ -240,6 +255,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/tutors/[slug]` | public | — |
 | `/verify-email` | public | — |
 | `/virtual-brain` | public | — |
+| `/welcome` | public | — |
 
 ## apps/platform-admin
 
@@ -368,6 +384,7 @@ this contract — drift means an unreviewed surface shipped.
 | ChangePassword | yes | changePassword (service → services/identity-svc) |
 | Classwork | yes | — |
 | ClassworkItem | yes | — |
+| ClerkAuth | yes | — |
 | Complete | yes | awardXp (service → services/engagement-svc) |
 | EditLearner | yes | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
 | Gradebook | yes | getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |

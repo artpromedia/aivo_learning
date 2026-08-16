@@ -18,6 +18,15 @@ export const tenants = pgTable("tenants", {
   // separately as 1 learner per parent).
   seatLimit: integer("seat_limit"),
   settings: jsonb("settings").default({}),
+  // Adult-authentication routing policy for this tenant (ADR 0022):
+  //   - "legacy": password/SSO via identity-svc only (default; all existing
+  //     district tenants stay here until explicitly migrated).
+  //   - "dual":  both legacy and Clerk sign-in accepted (pilot cohorts).
+  //   - "clerk": Clerk is the only adult sign-in; legacy password login is
+  //     refused (break-glass excepted). Learner PIN is unaffected in every
+  //     mode. Stored as varchar + CHECK so the set can grow without an enum
+  //     migration.
+  authProvider: varchar("auth_provider", { length: 16 }).default("legacy").notNull(),
   status: varchar("status", { length: 20 }).default("active"),
   suspendedAt: timestamp("suspended_at"),
   suspensionReason: text("suspension_reason"),

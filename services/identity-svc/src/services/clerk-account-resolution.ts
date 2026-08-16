@@ -1,0 +1,684 @@
+/**
+ * Clerk → AIVO account resolution (ADR 0022, Phase 4).
+ *
+ * Exact trust hierarchy — evaluated strictly in this order:
+ *   1. Existing identity_links row (provider='clerk', verified issuer, subject).
+ *   2. Explicit pre-migration link: clerk_migration_ledger row, or the Clerk
+ *      user's externalId carrying an AIVO UUID (set only by our migration CLI
+ *      through the Backend API).
+ *   3. A valid, unexpired, unrevoked AIVO invitation whose target email is
+ *      verified on the Clerk account (creates the invited user).
+ *   4. A UNIQUE verified-email match — PARENT only (the explicitly permitted
+ *      non-privileged migration path). Staff/admin roles are never auto-linked
+ *      by email; they arrive via ledger pre-links, invitations, SSO, or SCIM.
+ *   5. A UNIQUE verified-phone match — PARENT only, and only when AIVO
+ *      previously stored that verified number in user_contact_methods.
+ *   6. New public PARENT bootstrap (CLERK_PARENT_SIGNUP_ENABLED only).
+ *
+ * Collisions return a generic 409 identity-review result and write an audit
+ * event. Unverified identifiers never resolve anything. Race safety comes
+ * from the (provider, issuer, external_id) unique index + transactions: a
+ * concurrent first exchange loses the insert and adopts the winner's link.
+ */
+import {
+  users,
+  tenants,
+  identityLinks,
+  userContactMethods,
+  clerkMigrationLedger,
+  districtAdminInvites,
+  auditEvents,
+  appendAudit,
+} from "@aivo/db";
+import { eq, and, sql, isNull, inArray } from "drizzle-orm";
+import type { VerifiedClerkToken } from "../lib/clerk/verify.js";
+import { clerkConfig } from "../lib/clerk/config.js";
+import {
+  fetchClerkUserProfile,
+  type ClerkUserProfile,
+} from "../lib/clerk/client.js";
+import {
+  recordIdentityLinkCreated,
+  recordIdentityCollision,
+  recordBootstrapParent,
+  recordInvitationAcceptance,
+  type ExchangeResolution,
+  type ExchangeFailureReason,
+} from "../lib/clerk-observability.js";
+import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
+
+/** Roles an invitation may grant (mirrors /api/auth/accept-invite). */
+const INVITE_ACCEPT_ROLES = [
+  "DISTRICT_ADMIN",
+  "SCHOOL_ADMIN",
+  "TEACHER",
+  "PARENT",
+  "THERAPIST",
+  "CAREGIVER",
+  "SPED_LEAD",
+  "NONPROFIT_ADMIN",
+  "FOUNDATION_ADMIN",
+] as const;
+
+/**
+ * The only role the unique verified email/phone migration path may link.
+ * Everything else — platform, district, school, sponsor, teacher, therapist,
+ * caregiver — requires an invitation, SSO, SCIM, or a ledger pre-link.
+ */
+const IDENTIFIER_MATCH_ROLES = new Set(["PARENT"]);
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type UserRow = typeof users.$inferSelect;
+
+export type ClerkResolutionOutcome =
+  | { ok: true; user: UserRow; resolution: ExchangeResolution }
+  | { ok: false; status: number; error: string; reason: ExchangeFailureReason };
+
+/** Injectable Clerk Backend API surface (tests stub this; prod uses the real client). */
+export interface ClerkResolutionDeps {
+  fetchProfile: (clerkUserId: string) => Promise<ClerkUserProfile>;
+}
+
+const REVIEW_409 = {
+  ok: false as const,
+  status: 409,
+  // Deliberately generic: never discloses whether/which account exists.
+  error: "identity_review",
+  reason: "identity_review" as ExchangeFailureReason,
+};
+
+function auditContext(req?: { headers: Record<string, unknown>; ip?: string }) {
+  if (!req) return { ipAddress: null, userAgent: null };
+  return {
+    ipAddress:
+      String(req.headers["x-forwarded-for"] ?? "")
+        .split(",")[0]
+        ?.trim() ||
+      req.ip ||
+      null,
+    userAgent: (req.headers["user-agent"] as string) || null,
+  };
+}
+
+async function auditCollision(
+  db: any,
+  kind: "email" | "phone" | "link" | "invitation",
+  token: VerifiedClerkToken,
+  req?: { headers: Record<string, unknown>; ip?: string },
+): Promise<void> {
+  recordIdentityCollision(kind);
+  await appendAudit(db, "audit_events", auditEvents, {
+    tenantId: null,
+    userId: null,
+    eventType: "CLERK_IDENTITY_COLLISION",
+    resourceType: "identity_link",
+    resourceId: token.subject,
+    // No raw identifiers — the Clerk subject + kind is enough for review.
+    details: { kind, issuer: token.issuer },
+    ...auditContext(req),
+  });
+}
+
+async function loadUser(db: any, userId: string): Promise<UserRow | null> {
+  const [u] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  return u ?? null;
+}
+
+/**
+ * Create the clerk identity link, tolerating a concurrent winner. Returns the
+ * link's user id (ours or the winner's) — or null when the winner bound the
+ * same subject to a DIFFERENT user (caller treats as collision).
+ */
+async function createLinkIdempotent(
+  db: any,
+  input: {
+    userId: string;
+    tenantId: string | null;
+    token: VerifiedClerkToken;
+    email: string | null;
+    displayName: string | null;
+    source: "login" | "signup" | "migration" | "invitation";
+  },
+): Promise<{ userId: string; created: boolean } | null> {
+  const inserted = await db
+    .insert(identityLinks)
+    .values({
+      userId: input.userId,
+      tenantId: input.tenantId,
+      provider: "clerk",
+      issuer: input.token.issuer,
+      externalId: input.token.subject,
+      email: input.email,
+      emailVerified: input.email != null,
+      displayName: input.displayName,
+      status: "active",
+      migrationSource: input.source,
+      lastUsedAt: new Date(),
+      metadata: {},
+    })
+    .onConflictDoNothing()
+    .returning({ id: identityLinks.id, userId: identityLinks.userId });
+  if (inserted.length > 0) {
+    recordIdentityLinkCreated({ source: input.source, aivoUserId: input.userId });
+    return { userId: input.userId, created: true };
+  }
+  // Lost the race (or the user already holds a clerk link). Adopt the
+  // existing row only when it points at the same user we resolved.
+  const [existing] = await db
+    .select()
+    .from(identityLinks)
+    .where(
+      and(
+        eq(identityLinks.provider, "clerk"),
+        eq(identityLinks.issuer, input.token.issuer),
+        eq(identityLinks.externalId, input.token.subject),
+      ),
+    )
+    .limit(1);
+  if (existing && existing.status === "active") {
+    return { userId: existing.userId, created: false };
+  }
+  return null;
+}
+
+/** Upsert the verified contact-method projection for an adult. */
+export async function syncContactMethods(
+  db: any,
+  userId: string,
+  profile: ClerkUserProfile,
+): Promise<void> {
+  const rows: Array<{
+    type: "email" | "phone";
+    value: string;
+    isPrimary: boolean;
+  }> = [
+    ...profile.verifiedEmails.map((e) => ({
+      type: "email" as const,
+      value: e,
+      isPrimary: e === profile.primaryEmail,
+    })),
+    ...profile.verifiedPhones.map((p) => ({
+      type: "phone" as const,
+      value: p,
+      isPrimary: p === profile.primaryPhone,
+    })),
+  ];
+  for (const row of rows) {
+    await db
+      .insert(userContactMethods)
+      .values({
+        userId,
+        type: row.type,
+        valueNormalized: row.value,
+        verifiedAt: new Date(),
+        isPrimary: row.isPrimary,
+        clerkIdentifierId: profile.identifierIds[row.value] ?? null,
+        source: "clerk",
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: [
+          userContactMethods.userId,
+          userContactMethods.type,
+          userContactMethods.valueNormalized,
+        ],
+        set: {
+          verifiedAt: new Date(),
+          isPrimary: row.isPrimary,
+          clerkIdentifierId: profile.identifierIds[row.value] ?? null,
+          source: "clerk",
+          updatedAt: new Date(),
+        },
+      });
+  }
+}
+
+/**
+ * Sync the adult profile projection from Clerk (email/name/avatar/verified).
+ * Never touches role, tenant, permissions, learner, consent, or subscription
+ * data, and never clears an existing email when Clerk has none.
+ */
+export async function syncUserProjection(
+  db: any,
+  userId: string,
+  profile: ClerkUserProfile,
+): Promise<void> {
+  const set: Record<string, unknown> = { updatedAt: new Date() };
+  if (profile.primaryEmail) {
+    set.email = profile.primaryEmail;
+    set.emailVerified = true;
+  }
+  const name = [profile.firstName, profile.lastName].filter(Boolean).join(" ").trim();
+  if (name) set.name = name;
+  if (profile.imageUrl) set.avatarUrl = profile.imageUrl;
+  await db.update(users).set(set).where(eq(users.id, userId));
+  await syncContactMethods(db, userId, profile);
+}
+
+function displayNameFromProfile(profile: ClerkUserProfile): string {
+  const name = [profile.firstName, profile.lastName].filter(Boolean).join(" ").trim();
+  if (name) return name;
+  if (profile.primaryEmail) return profile.primaryEmail.split("@")[0] ?? "Parent";
+  return "Parent";
+}
+
+/** Distinct AIVO users holding any of the given verified emails. */
+async function usersByVerifiedEmails(db: any, emails: string[]): Promise<UserRow[]> {
+  if (emails.length === 0) return [];
+  const byColumn: UserRow[] = await db
+    .select()
+    .from(users)
+    .where(and(sql`lower(${users.email}) IN ${emails}`, isNull(users.deactivatedAt)));
+  const contactRows = await db
+    .select({ userId: userContactMethods.userId })
+    .from(userContactMethods)
+    .where(
+      and(
+        eq(userContactMethods.type, "email"),
+        inArray(userContactMethods.valueNormalized, emails),
+        sql`${userContactMethods.verifiedAt} IS NOT NULL`,
+      ),
+    );
+  const ids = new Set(byColumn.map((u) => u.id));
+  const extraIds = contactRows.map((r: { userId: string }) => r.userId).filter((id: string) => !ids.has(id));
+  const extra: UserRow[] =
+    extraIds.length > 0
+      ? await db
+          .select()
+          .from(users)
+          .where(and(inArray(users.id, extraIds), isNull(users.deactivatedAt)))
+      : [];
+  return [...byColumn, ...extra];
+}
+
+async function usersByVerifiedPhones(db: any, phones: string[]): Promise<UserRow[]> {
+  if (phones.length === 0) return [];
+  const contactRows = await db
+    .select({ userId: userContactMethods.userId })
+    .from(userContactMethods)
+    .where(
+      and(
+        eq(userContactMethods.type, "phone"),
+        inArray(userContactMethods.valueNormalized, phones),
+        sql`${userContactMethods.verifiedAt} IS NOT NULL`,
+      ),
+    );
+  const ids = [...new Set(contactRows.map((r: { userId: string }) => r.userId))] as string[];
+  if (ids.length === 0) return [];
+  return db
+    .select()
+    .from(users)
+    .where(and(inArray(users.id, ids), isNull(users.deactivatedAt)));
+}
+
+/**
+ * Resolve (or create) the AIVO user for a verified Clerk token. Pure with
+ * respect to authorization: every role/tenant decision is read from the AIVO
+ * database; nothing client-supplied reaches this function beyond the verified
+ * token itself.
+ */
+export async function resolveClerkIdentity(
+  db: any,
+  token: VerifiedClerkToken,
+  req?: { headers: Record<string, unknown>; ip?: string },
+  deps: ClerkResolutionDeps = { fetchProfile: fetchClerkUserProfile },
+): Promise<ClerkResolutionOutcome> {
+  // 1. Existing link.
+  const [link] = await db
+    .select()
+    .from(identityLinks)
+    .where(
+      and(
+        eq(identityLinks.provider, "clerk"),
+        eq(identityLinks.issuer, token.issuer),
+        eq(identityLinks.externalId, token.subject),
+      ),
+    )
+    .limit(1);
+  if (link) {
+    if (link.status !== "active") {
+      return {
+        ok: false,
+        status: 403,
+        error: "account_unavailable",
+        reason: "account_deactivated",
+      };
+    }
+    const user = await loadUser(db, link.userId);
+    if (!user) {
+      return { ok: false, status: 403, error: "account_unavailable", reason: "internal_error" };
+    }
+    // Fire-and-forget freshness marker; never blocks the hot path.
+    void db
+      .update(identityLinks)
+      .set({ lastUsedAt: new Date(), updatedAt: new Date() })
+      .where(eq(identityLinks.id, link.id))
+      .catch(() => {});
+    return { ok: true, user, resolution: "linked" };
+  }
+
+  // 2. Migration-ledger pre-link (row, or Clerk externalId = AIVO UUID).
+  const [ledger] = await db
+    .select()
+    .from(clerkMigrationLedger)
+    .where(eq(clerkMigrationLedger.clerkUserId, token.subject))
+    .limit(1);
+  if (ledger && (!ledger.issuer || ledger.issuer === token.issuer)) {
+    const user = await loadUser(db, ledger.userId);
+    if (user) {
+      const adopted = await createLinkIdempotent(db, {
+        userId: user.id,
+        tenantId: user.tenantId,
+        token,
+        email: user.email ? user.email.toLowerCase() : null,
+        displayName: user.name,
+        source: "migration",
+      });
+      if (!adopted) {
+        await auditCollision(db, "link", token, req);
+        return REVIEW_409;
+      }
+      const resolved = adopted.userId === user.id ? user : await loadUser(db, adopted.userId);
+      if (!resolved) {
+        return { ok: false, status: 403, error: "account_unavailable", reason: "internal_error" };
+      }
+      return { ok: true, user: resolved, resolution: "ledger" };
+    }
+  }
+
+  // Paths 3–6 need the Clerk-side verified identifier set.
+  let profile: ClerkUserProfile;
+  try {
+    profile = await deps.fetchProfile(token.subject);
+  } catch {
+    return {
+      ok: false,
+      status: 502,
+      error: "identity_temporarily_unavailable",
+      reason: "clerk_api_error",
+    };
+  }
+
+  // 2b. Migration external id (set exclusively by our migration CLI).
+  if (profile.externalId && UUID_RE.test(profile.externalId)) {
+    const user = await loadUser(db, profile.externalId);
+    if (user) {
+      const adopted = await createLinkIdempotent(db, {
+        userId: user.id,
+        tenantId: user.tenantId,
+        token,
+        email: profile.primaryEmail,
+        displayName: displayNameFromProfile(profile),
+        source: "migration",
+      });
+      if (!adopted) {
+        await auditCollision(db, "link", token, req);
+        return REVIEW_409;
+      }
+      const resolved = adopted.userId === user.id ? user : await loadUser(db, adopted.userId);
+      if (!resolved) {
+        return { ok: false, status: 403, error: "account_unavailable", reason: "internal_error" };
+      }
+      await syncContactMethods(db, resolved.id, profile).catch(() => {});
+      return { ok: true, user: resolved, resolution: "ledger" };
+    }
+  }
+
+  const cfg = clerkConfig();
+  const verifiedEmails = profile.verifiedEmails;
+
+  // 3. Invitation addressed to a Clerk-verified email → create the invited user.
+  if (verifiedEmails.length > 0) {
+    const invites = await db
+      .select()
+      .from(districtAdminInvites)
+      .where(
+        and(
+          sql`lower(${districtAdminInvites.email}) IN ${verifiedEmails}`,
+          isNull(districtAdminInvites.revokedAt),
+          isNull(districtAdminInvites.acceptedAt),
+          sql`${districtAdminInvites.expiresAt} > now()`,
+        ),
+      );
+    if (invites.length > 1) {
+      await auditCollision(db, "invitation", token, req);
+      recordInvitationAcceptance("invalid");
+      return REVIEW_409;
+    }
+    if (invites.length === 1) {
+      const invite = invites[0];
+      const inviteEmail = String(invite.email).toLowerCase();
+      const holders = await usersByVerifiedEmails(db, [inviteEmail]);
+      if (!(INVITE_ACCEPT_ROLES as readonly string[]).includes(invite.role)) {
+        await auditCollision(db, "invitation", token, req);
+        recordInvitationAcceptance("invalid");
+        return REVIEW_409;
+      }
+      if (holders.length === 0) {
+        // New invited adult: create under the invitation's scope — the role,
+        // tenant, school, learner scope are read-only from the invite row.
+        const created = await db.transaction(async (tx: any) => {
+          const claimed = await tx
+            .update(districtAdminInvites)
+            .set({ acceptedAt: new Date() })
+            .where(
+              and(eq(districtAdminInvites.id, invite.id), isNull(districtAdminInvites.acceptedAt)),
+            )
+            .returning({ id: districtAdminInvites.id });
+          if (claimed.length === 0) return null; // concurrent acceptance
+          const [user] = await tx
+            .insert(users)
+            .values({
+              tenantId: invite.tenantId,
+              email: inviteEmail,
+              name: invite.name || displayNameFromProfile(profile),
+              role: invite.role,
+              emailVerified: true,
+              schoolId: invite.schoolId ?? null,
+              provisionedBy: "clerk",
+            } as any)
+            .returning();
+          await tx
+            .update(districtAdminInvites)
+            .set({ acceptedUserId: user.id })
+            .where(eq(districtAdminInvites.id, invite.id));
+          return user as UserRow;
+        });
+        if (!created) {
+          recordInvitationAcceptance("invalid");
+          return REVIEW_409;
+        }
+        const adopted = await createLinkIdempotent(db, {
+          userId: created.id,
+          tenantId: created.tenantId,
+          token,
+          email: inviteEmail,
+          displayName: created.name,
+          source: "invitation",
+        });
+        if (!adopted) {
+          await auditCollision(db, "link", token, req);
+          return REVIEW_409;
+        }
+        await syncContactMethods(db, created.id, profile).catch(() => {});
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: created.tenantId,
+          userId: created.id,
+          eventType: "CLERK_INVITE_ACCEPTED",
+          resourceType: "invite",
+          resourceId: invite.id,
+          details: { role: invite.role, schoolId: invite.schoolId ?? null },
+          ...auditContext(req),
+        });
+        recordInvitationAcceptance("accepted");
+        recordDistrictInviteAccepted({
+          inviteId: invite.id,
+          tenantId: invite.tenantId,
+          role: invite.role,
+        });
+        return { ok: true, user: created, resolution: "invitation" };
+      }
+      // The invited email already belongs to an AIVO user (e.g. pending
+      // guardian). That activation carries scope changes, so it must go
+      // through the explicit accept-invite flow — fall through to path 4.
+    }
+  }
+
+  // 4. Unique verified-email match — PARENT only, migration flag required.
+  if (cfg.migrationEnabled && verifiedEmails.length > 0) {
+    const holders = await usersByVerifiedEmails(db, verifiedEmails);
+    const distinct = new Map(holders.map((u) => [u.id, u]));
+    if (distinct.size > 1) {
+      await auditCollision(db, "email", token, req);
+      return REVIEW_409;
+    }
+    if (distinct.size === 1) {
+      const user = [...distinct.values()][0]!;
+      if (!IDENTIFIER_MATCH_ROLES.has(user.role)) {
+        // Privileged/staff account matched by email alone — never auto-link.
+        await auditCollision(db, "email", token, req);
+        return REVIEW_409;
+      }
+      const adopted = await createLinkIdempotent(db, {
+        userId: user.id,
+        tenantId: user.tenantId,
+        token,
+        email: profile.primaryEmail,
+        displayName: displayNameFromProfile(profile),
+        source: "login",
+      });
+      if (!adopted) {
+        await auditCollision(db, "link", token, req);
+        return REVIEW_409;
+      }
+      await syncContactMethods(db, user.id, profile).catch(() => {});
+      return { ok: true, user, resolution: "email" };
+    }
+  }
+
+  // 5. Unique verified-phone match — PARENT only, prior AIVO-verified number.
+  if (cfg.migrationEnabled && profile.verifiedPhones.length > 0) {
+    const holders = await usersByVerifiedPhones(db, profile.verifiedPhones);
+    const distinct = new Map(holders.map((u) => [u.id, u]));
+    if (distinct.size > 1) {
+      await auditCollision(db, "phone", token, req);
+      return REVIEW_409;
+    }
+    if (distinct.size === 1) {
+      const user = [...distinct.values()][0]!;
+      if (!IDENTIFIER_MATCH_ROLES.has(user.role)) {
+        await auditCollision(db, "phone", token, req);
+        return REVIEW_409;
+      }
+      const adopted = await createLinkIdempotent(db, {
+        userId: user.id,
+        tenantId: user.tenantId,
+        token,
+        email: profile.primaryEmail,
+        displayName: displayNameFromProfile(profile),
+        source: "login",
+      });
+      if (!adopted) {
+        await auditCollision(db, "link", token, req);
+        return REVIEW_409;
+      }
+      await syncContactMethods(db, user.id, profile).catch(() => {});
+      return { ok: true, user, resolution: "phone" };
+    }
+  }
+
+  // 6. Public PARENT bootstrap.
+  if (!cfg.parentSignupEnabled) {
+    return { ok: false, status: 403, error: "signup_disabled", reason: "signup_disabled" };
+  }
+  const name = displayNameFromProfile(profile);
+  const bootstrapped = await db.transaction(async (tx: any) => {
+    // Same B2C family provisioning semantics as /api/auth/register — the
+    // canonical PARENT path. The role is fixed server-side; nothing the
+    // client sent can influence it. No learner, IEP, assessment, or
+    // subscription is created here — the existing onboarding workflows own
+    // those. Clerk authentication is NOT parental consent; the consent
+    // workflow is unchanged.
+    const [tenant] = await tx
+      .insert(tenants)
+      .values({ name: `${name}'s Family`, type: "B2C_FAMILY" })
+      .returning();
+    const [user] = await tx
+      .insert(users)
+      .values({
+        tenantId: tenant.id,
+        email: profile.primaryEmail,
+        name,
+        role: "PARENT",
+        emailVerified: profile.primaryEmail != null,
+        avatarUrl: profile.imageUrl,
+        provisionedBy: "clerk",
+      } as any)
+      .returning();
+    const inserted = await tx
+      .insert(identityLinks)
+      .values({
+        userId: user.id,
+        tenantId: tenant.id,
+        provider: "clerk",
+        issuer: token.issuer,
+        externalId: token.subject,
+        email: profile.primaryEmail,
+        emailVerified: profile.primaryEmail != null,
+        displayName: name,
+        status: "active",
+        migrationSource: "signup",
+        lastUsedAt: new Date(),
+      })
+      .onConflictDoNothing()
+      .returning({ id: identityLinks.id });
+    if (inserted.length === 0) {
+      // A concurrent bootstrap for the same Clerk identity won — roll our
+      // tenant/user back by aborting; the caller re-resolves via the link.
+      throw new BootstrapRace();
+    }
+    return { user: user as UserRow, tenantId: tenant.id as string };
+  }).catch((e: unknown) => {
+    if (e instanceof BootstrapRace) return null;
+    throw e;
+  });
+
+  if (!bootstrapped) {
+    // Adopt the concurrent winner's link.
+    const [winner] = await db
+      .select()
+      .from(identityLinks)
+      .where(
+        and(
+          eq(identityLinks.provider, "clerk"),
+          eq(identityLinks.issuer, token.issuer),
+          eq(identityLinks.externalId, token.subject),
+        ),
+      )
+      .limit(1);
+    const user = winner && winner.status === "active" ? await loadUser(db, winner.userId) : null;
+    if (!user) return REVIEW_409;
+    return { ok: true, user, resolution: "linked" };
+  }
+
+  recordIdentityLinkCreated({ source: "signup", aivoUserId: bootstrapped.user.id });
+  recordBootstrapParent(bootstrapped.user.id);
+  await syncContactMethods(db, bootstrapped.user.id, profile).catch(() => {});
+  await appendAudit(db, "audit_events", auditEvents, {
+    tenantId: bootstrapped.tenantId,
+    userId: bootstrapped.user.id,
+    eventType: "REGISTER",
+    resourceType: "user",
+    resourceId: bootstrapped.user.id,
+    details: { role: "PARENT", source: "clerk", tenantType: "B2C_FAMILY" },
+    ...auditContext(req),
+  });
+  return { ok: true, user: bootstrapped.user, resolution: "bootstrap" };
+}
+
+class BootstrapRace extends Error {
+  constructor() {
+    super("clerk bootstrap race");
+  }
+}

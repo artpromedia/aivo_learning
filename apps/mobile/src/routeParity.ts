@@ -63,6 +63,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode"] },
     stages: { mobileScreen: "tutors", component: "Tutors" },
     surfaces: { mobileScreen: "surfaces", component: "LearnerSurfaces" },
+    // Clerk auth migration (ADR 0022): the learner PIN gate and adult-release
+    // screens are pre-auth surfaces hosted by the Login screen on mobile
+    // (learner mode), mirroring web /learner/pin and /learner/exit.
+    pin: { mobileScreen: "login", component: "PinGate" },
+    exit: { mobileScreen: "login", component: "Login" },
   },
   parent: {
     "": { mobileScreen: "home", component: "ParentHome" },
@@ -241,6 +246,16 @@ export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileR
     therapist: { mobileScreen: "accept-invite", component: "AcceptInvite", queryKeys: ["token"] },
   },
   "welcome/[token]": {
+    parent: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    teacher: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    therapist: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+  },
+  // Clerk-era invitation links (ADR 0022): /invite/:token carries the token in
+  // the PATH. Intercepted pre-router exactly like accept-invite (linking.ts →
+  // pendingInviteToken); declared here for the parity audit + signed-in
+  // arrivals, landing on the same acceptance surface.
+  "invite/[token]": {
     parent: { mobileScreen: "accept-invite", component: "AcceptInvite" },
     caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite" },
     teacher: { mobileScreen: "accept-invite", component: "AcceptInvite" },

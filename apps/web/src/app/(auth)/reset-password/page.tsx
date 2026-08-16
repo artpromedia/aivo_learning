@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { authProviderMode } from "@/lib/auth/provider-mode";
 import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
 import { ResetPasswordView } from "@/components/auth/ResetPasswordView";
 
@@ -7,6 +9,9 @@ export default async function ResetPasswordPage({
 }: {
   searchParams: Promise<{ token?: string }>;
 }) {
+  // Clerk rollout (ADR 0022 Phase 6): password recovery is replaced by the
+  // unified start's code flows. Legacy mode keeps this page fully working.
+  if (authProviderMode() !== "legacy") redirect("/signin");
   const { token } = await searchParams;
   const t = await getTranslations("auth.adultPanel");
   return (

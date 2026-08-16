@@ -1,0 +1,218 @@
+#
+# ADR 0022 — Clerk adult-authentication alerts (Phases 1/14/15).
+#
+# Metric source of truth: services/identity-svc/src/lib/clerk-observability.ts
+# (counter/histogram names verbatim; labels are bounded enums only — no PII).
+# Operational docs: docs/auth/clerk-cutover-runbook.md,
+# docs/auth/clerk-rollback-runbook.md, docs/auth/clerk-sms-operations.md.
+#
+# Severity routing (same contract as aivo-slo-alerts.yaml):
+#
+#   page   → PagerDuty primary on-call (auth availability / possible forgery)
+#   ops    → Slack #aivo-ops (non-paging operational health)
+#   triage → Slack #aivo-ops cutover thread (cutover-window verification)
+#
+# Apply with:
+#   kubectl apply -f infra/prometheus/clerk-auth-alerts.yaml
+# Or load directly into a Prometheus instance via rule_files.
+#
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aivo-clerk-auth-alerts
+  namespace: aivo-monitoring
+  labels:
+    app.kubernetes.io/part-of: aivo
+    aivo.runbook: adr-0022-clerk-auth
+spec:
+  groups:
+    - name: clerk-exchange.slo
+      interval: 30s
+      rules:
+        - alert: ClerkExchangeErrorRateHigh
+          expr: |
+            (
+              sum(rate(clerk_exchange_failure_total{reason!~"token_expiring|rate_limited"}[10m]))
+              /
+              sum(rate(clerk_exchange_requests_total[10m]))
+            ) > 0.05
+          for: 10m
+          labels:
+            severity: page
+            team: identity
+          annotations:
+            summary: "Clerk exchange failure rate > 5 % for 10 minutes"
+            description: |
+              POST /api/auth/clerk/exchange is refusing more than 5 % of requests.
+              token_expiring (client refreshes its Clerk token and retries) and
+              rate_limited (deliberate abuse shedding) are excluded — everything
+              left is a real sign-in outage for Clerk-mode adults. Break down by
+              reason:
+                sum by (reason) (rate(clerk_exchange_failure_total[10m]))
+              clerk_unconfigured / issuer_mismatch / authorized_party_mismatch →
+              deployment config drift (compare CLERK_ISSUER / CLERK_AUTHORIZED_PARTIES
+              against docs/auth/clerk-dashboard-configuration.md).
+              token_invalid spikes → possible Clerk incident (status.clerk.com) or
+              key rotation without updating CLERK_JWT_KEY.
+              Rollback decision tree: docs/auth/clerk-rollback-runbook.md.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
+
+        - alert: ClerkIdentityCollisionSpike
+          expr: |
+            sum(increase(clerk_identity_collision_total[1h])) > 10
+          for: 5m
+          labels:
+            severity: ops
+            team: identity
+          annotations:
+            summary: "More than 10 Clerk identity collisions in the last hour"
+            description: |
+              The exchange is returning 409 identity_review at an unusual rate
+              (duplicate verified email/phone, privileged-role match, or
+              conflicting link — kind label). A handful per day is normal during
+              migration; a spike usually means the migration CLI ran against a
+              cohort with dirty identifier data, or someone is probing account
+              resolution. Triage with the collision-report loop in
+              docs/auth/clerk-migration-runbook.md §6; audit events
+              CLERK_IDENTITY_COLLISION carry the (redacted) detail.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-collisions"
+
+    - name: clerk-webhooks.slo
+      interval: 1m
+      rules:
+        - alert: ClerkWebhookSignatureFailures
+          expr: |
+            sum(increase(clerk_webhook_failure_total{reason="signature_invalid"}[10m])) > 5
+          for: 5m
+          labels:
+            severity: page
+            team: identity
+          annotations:
+            summary: "> 5 Clerk webhook signature failures in 10 minutes — possible forgery"
+            description: |
+              POST /api/auth/clerk/webhooks is rejecting deliveries whose svix
+              signature does not verify. Either CLERK_WEBHOOK_SIGNING_SECRET is
+              stale (rotated in the Clerk dashboard without updating Vault —
+              docs/auth/clerk-dashboard-configuration.md §8) or someone is
+              posting forged payloads at the endpoint. Signature-invalid events
+              are dropped before any processing, so state is safe — but page,
+              because a stale secret also silently stalls all profile sync.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-webhooks"
+
+        - alert: ClerkWebhookBacklogGrowing
+          expr: |
+            sum(rate(clerk_webhook_failure_total{reason=~"processing_error|payload_invalid"}[30m])) > 0
+          for: 30m
+          labels:
+            severity: ops
+            team: identity
+          annotations:
+            summary: "Clerk webhook processing failures sustained for 30 minutes"
+            description: |
+              Webhook deliveries have been failing continuously for 30 minutes.
+              Every failure leaves a status='failed' row in clerk_webhook_events,
+              so a sustained failure rate means the pending+failed backlog is
+              growing. Ground truth (run against the identity DB):
+                SELECT status, count(*) FROM clerk_webhook_events
+                WHERE received_at > now() - interval '1 hour' GROUP BY status;
+              First login never blocks on a webhook (exchange resolves live), so
+              this degrades profile-projection freshness, not sign-in. Clerk
+              retries failed deliveries with backoff; fix the processing error
+              and the ledger converges. NOTE: a DB-state backlog gauge is not
+              yet exported — this rate-based proxy is the alerting signal until
+              one exists (do not silently rely on the gauge name existing).
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-webhooks"
+
+    - name: clerk-abuse.slo
+      interval: 1m
+      rules:
+        - alert: ClerkSmsAbuseIndicator
+          expr: |
+            sum(increase(clerk_exchange_failure_total{reason="rate_limited"}[15m])) > 50
+          for: 10m
+          labels:
+            severity: ops
+            team: identity
+          annotations:
+            summary: "Exchange rate-limit refusals spiking — possible SMS pumping / credential probing"
+            description: |
+              More than 50 rate_limited exchange refusals in 15 minutes. The
+              exchange only sees post-authentication traffic, so this is an
+              INDICATOR, not a direct SMS-spend measure: SMS pumping shows up
+              first in the Clerk dashboard (Users → sign-in attempts, and the
+              SMS usage page). Follow docs/auth/clerk-sms-operations.md — check
+              per-country SMS volume, tighten the SMS country allowlist, and
+              rely on Clerk's abuse pause (surfaced to users as the contract's
+              "abuse-paused" state, copy token auth.sms.abuse). Never disable
+              the limiter to "fix" this alert.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-sms"
+
+        - alert: CrossTenantAuthzFailuresSpike
+          expr: |
+            sum(increase(http_requests_total{path=~"/api/auth/clerk/.*", status="403"}[15m])) > 20
+          for: 10m
+          labels:
+            severity: ops
+            team: identity
+          annotations:
+            summary: "> 20 403s on /api/auth/clerk/* in 15 minutes"
+            description: |
+              403 on the Clerk routes means an authenticated Clerk identity was
+              refused AIVO context: account_deactivated, tenant_suspended,
+              tenant_legacy_only, signup_disabled, or invite identity_mismatch.
+              A spike usually means (a) a tenant was flipped to 'clerk' before
+              its adults were migrated (tenant_legacy_only storm — see
+              docs/auth/clerk-cutover-runbook.md step 11 verification), or
+              (b) someone is replaying tokens across tenants. Break down:
+                sum by (path) (increase(http_requests_total{path=~"/api/auth/clerk/.*", status="403"}[15m]))
+              and correlate with clerk_exchange_failure_total reasons.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
+
+    - name: auth-cutover.watch
+      interval: 1m
+      rules:
+        - alert: LegacyAuthUsageAfterCutover
+          expr: |
+            sum(rate(legacy_auth_usage_total{surface="public"}[30m])) > 0
+          for: 30m
+          labels:
+            severity: triage
+            team: identity
+          annotations:
+            summary: "Legacy public password logins still occurring (cutover watch)"
+            description: |
+              legacy_auth_usage_total{surface="public"} is still increasing.
+              LABEL DISCIPLINE (recordLegacyAuthUsage): surface is a bounded
+              enum public|admin|district|sso. Only surface="public" is expected
+              to reach zero at cutover; admin/district/sso stay legacy until
+              their own steps (docs/auth/clerk-cutover-runbook.md steps 10–11),
+              so they are deliberately NOT in this expression. This alert is
+              ONLY meaningful while a cutover window is active: BEFORE the
+              public cutover step, keep it silenced in Alertmanager (matcher
+              alertname="LegacyAuthUsageAfterCutover", expiry = the planned
+              window start); AFTER the window, a firing alert means clients are
+              still hitting the legacy door — check web/mobile
+              AUTH_PROVIDER / NEXT_PUBLIC_AUTH_PROVIDER build values before
+              suspecting users.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-cutover"
+
+        - alert: MobileAuthRefreshFailuresElevated
+          expr: |
+            sum(increase(mobile_auth_refresh_failure_total[15m])) > 25
+          for: 10m
+          labels:
+            severity: ops
+            team: identity
+          annotations:
+            summary: "Mobile Clerk-exchange refresh failures elevated"
+            description: |
+              PENDING WIRING: mobile_auth_refresh_failure_total is the agreed
+              name for the mobile app's single-flight exchange-refresh failure
+              counter, but no server-side telemetry ingestion path for mobile
+              metrics exists yet — until one ships, this series is absent and
+              the alert is inert by design (absent series never fires). Do NOT
+              invent an ingestion path to light it up; when mobile telemetry
+              ingestion lands, this rule starts working unchanged. Meanwhile the
+              server-side proxy for the same failure mode is
+              clerk_exchange_failure_total broken down by reason.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-mobile-auth"

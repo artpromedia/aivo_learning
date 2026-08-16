@@ -89,6 +89,7 @@ export * from "./adaptive.js";
 export * from "./main-brain.js";
 export * from "./assessment-bank.js";
 export * from "./identity-links.js";
+export * from "./clerk-auth.js";
 export * from "./rate-limits.js";
 export * from "./reports.js";
 export * from "./status-page.js";
