@@ -286,6 +286,11 @@ externalSecrets:
       remoteRef: { key: aivo-prod/identity, property: AUTH_SECRET }
     - secretKey: COOKIE_SECRET
       remoteRef: { key: aivo-prod/identity, property: COOKIE_SECRET }
+    # ID-026 — surface-routing cookie HMAC. Seed Vault (vault-seed-paths.sh
+    # generates it) BEFORE this lands in the cluster or the identity ES wait
+    # will name it as the missing field.
+    - secretKey: SURFACE_COOKIE_SECRET
+      remoteRef: { key: aivo-prod/identity, property: SURFACE_COOKIE_SECRET }
     - secretKey: JWT_PRIVATE_KEY
       remoteRef: { key: aivo-prod/identity, property: JWT_PRIVATE_KEY }
     - secretKey: JWT_PUBLIC_KEY

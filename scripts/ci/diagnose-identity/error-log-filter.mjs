@@ -81,11 +81,11 @@ rl.on("line", (raw) => {
 });
 rl.on("close", () => {
   console.log(
-    `== identity-svc error-shaped log entries: ${matches.length} in window ==`,
+    `== ${process.env.DIAG_SERVICE ?? "service"} error-shaped log entries: ${matches.length} in window ==`,
   );
   if (matches.length === 0) {
     console.log(
-      "  (none — if the 5xx is recent, widen the window; if it never appears here, the error is upstream of identity-svc)",
+      "  (none — if the 5xx is recent, widen the window; if it never appears here, the error is upstream of this service)",
     );
   }
   for (const m of matches.slice(-MAX_PRINTED)) console.log(m);
