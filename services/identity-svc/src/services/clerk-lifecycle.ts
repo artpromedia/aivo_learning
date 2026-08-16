@@ -30,13 +30,21 @@ export interface ReconcileResult {
   failed: number;
 }
 
+/** Injectable Clerk revocation surface (tests stub this; prod uses the real client). */
+export interface ClerkLifecycleDeps {
+  revoke: (clerkUserId: string) => Promise<void>;
+}
+
 /**
  * One reconciliation pass: find deactivated AIVO users whose Clerk link is
  * still active, revoke + lock them in Clerk, then mark the link "suspended"
  * (metadata records when). Safe to run concurrently — the link-status update
  * is the idempotency latch.
  */
-export async function reconcileClerkDeactivations(db: any): Promise<ReconcileResult> {
+export async function reconcileClerkDeactivations(
+  db: any,
+  deps: ClerkLifecycleDeps = { revoke: revokeClerkUserAccess },
+): Promise<ReconcileResult> {
   if (!clerkEnabled()) return { scanned: 0, revoked: 0, failed: 0 };
   const rows = await db
     .select({
@@ -61,7 +69,7 @@ export async function reconcileClerkDeactivations(db: any): Promise<ReconcileRes
   let failed = 0;
   for (const row of rows) {
     try {
-      await revokeClerkUserAccess(row.clerkUserId);
+      await deps.revoke(row.clerkUserId);
       await db
         .update(identityLinks)
         .set({
