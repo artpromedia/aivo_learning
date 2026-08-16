@@ -45,6 +45,11 @@ export const IS_PROD = process.env.NODE_ENV === "production";
  *   - COOKIE_SECRET (or AUTH_SECRET) — F-27 platform-session signing; without a
  *     real key every MFA/login BFF route throws (the 2026-07-18 outage).
  *   - PLATFORM_SESSION_KEY — platform session token audience isolation (§10).
+ *   - JWT_PRIVATE_KEY — BFF re-mint of expired identity access tokens
+ *     (lib/auth/mint.ts). identity-svc tokens live 15m inside the 30m platform
+ *     session; without the signing key every backend call 401s from minute 15
+ *     of a session (surfaced as the coupons "Create failed (HTTP_401)"
+ *     incident), so a key-less pod half-works and must not become Ready.
  *   - CF_ACCESS_AUD — only when edge enforcement is on (CF_ACCESS_ENFORCE=true);
  *     enforcing Access without an audience would 404 every request.
  */
@@ -53,6 +58,7 @@ export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): st
   const missing: string[] = [];
   if (!hasValidPlatformSessionSecret(env)) missing.push("COOKIE_SECRET");
   if (!env.PLATFORM_SESSION_KEY) missing.push("PLATFORM_SESSION_KEY");
+  if (!env.JWT_PRIVATE_KEY) missing.push("JWT_PRIVATE_KEY");
   if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_AUD) missing.push("CF_ACCESS_AUD");
   return missing;
 }

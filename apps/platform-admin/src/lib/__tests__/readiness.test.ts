@@ -30,19 +30,33 @@ describe("missingRequiredSecrets", () => {
     expect(missingRequiredSecrets({ NODE_ENV: "development" } as unknown as NodeJS.ProcessEnv)).toEqual([]);
   });
 
-  it("in production, reports COOKIE_SECRET and PLATFORM_SESSION_KEY when absent", () => {
+  it("in production, reports COOKIE_SECRET, PLATFORM_SESSION_KEY and JWT_PRIVATE_KEY when absent", () => {
     const missing = missingRequiredSecrets({ NODE_ENV: "production" } as unknown as NodeJS.ProcessEnv);
     expect(missing).toContain("COOKIE_SECRET");
     expect(missing).toContain("PLATFORM_SESSION_KEY");
+    expect(missing).toContain("JWT_PRIVATE_KEY");
   });
 
-  it("in production with both present, is empty", () => {
+  it("in production with all present, is empty", () => {
+    const missing = missingRequiredSecrets({
+      NODE_ENV: "production",
+      COOKIE_SECRET: REAL,
+      PLATFORM_SESSION_KEY: "a-real-platform-session-key",
+      JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
+    } as unknown as NodeJS.ProcessEnv);
+    expect(missing).toEqual([]);
+  });
+
+  // The coupon-create HTTP_401 incident: identity access tokens live 15m
+  // inside the 30m platform session; a pod without the re-mint signing key
+  // half-works (first 15 minutes per login) and must never become Ready.
+  it("in production without JWT_PRIVATE_KEY, fails readiness naming the key", () => {
     const missing = missingRequiredSecrets({
       NODE_ENV: "production",
       COOKIE_SECRET: REAL,
       PLATFORM_SESSION_KEY: "a-real-platform-session-key",
     } as unknown as NodeJS.ProcessEnv);
-    expect(missing).toEqual([]);
+    expect(missing).toEqual(["JWT_PRIVATE_KEY"]);
   });
 
   it("requires CF_ACCESS_AUD ONLY when edge enforcement is on", () => {
@@ -50,6 +64,7 @@ describe("missingRequiredSecrets", () => {
       NODE_ENV: "production",
       COOKIE_SECRET: REAL,
       PLATFORM_SESSION_KEY: "a-real-platform-session-key",
+      JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
     } as unknown as NodeJS.ProcessEnv;
     // Enforcement off → AUD not required.
     expect(missingRequiredSecrets(base)).toEqual([]);

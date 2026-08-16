@@ -23,6 +23,19 @@ export const bootEnvContract: BootEnvContract = {
     // Guards /internal/jobs/:jobName/run-now — when unset the route skips
     // auth entirely, so production must always configure it.
     { name: "AIVO_INTERNAL_SECRET", kind: "secret" },
+    // Verifies every bearer JWT (requirePlatformAdmin, redeem, seats, …) via
+    // @aivo/security verifyJWT. Without it initKeys throws at REQUEST time in
+    // production-like envs and every authenticated call collapses to an opaque
+    // 401 while the pod reports healthy (how the coupon-create HTTP_401
+    // incident stayed invisible) — so the missing key must fail the BOOT.
+    // kind "string": a PEM is config, not secret material, and must not be
+    // subjected to placeholder/weak-secret heuristics.
+    {
+      name: "JWT_PUBLIC_KEY",
+      kind: "string",
+      validate: (v) =>
+        v.includes("BEGIN PUBLIC KEY") ? null : "JWT_PUBLIC_KEY must be a PEM (SPKI) public key",
+    },
     // Peer URLs — jobs degrade without them; validated when set.
     { name: "IDENTITY_SVC_URL", kind: "url", required: false },
     { name: "COMMS_SVC_URL", kind: "url", required: false },

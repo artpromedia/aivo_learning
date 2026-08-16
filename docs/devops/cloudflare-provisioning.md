@@ -28,7 +28,7 @@
 | `district.aivolearning.com` | district & school admin app (web-admin) | **ghost** | app **not built yet** |
 | `admin.aivolearning.com` | web-platform-admin | ✅ | **Cloudflare Access + host allowlist + NetworkPolicy** |
 | `help.aivolearning.com` | web-help-center | ✅ | |
-| `status.aivolearning.com` | status-page-svc | confirm | service exists |
+| `status.aivolearning.com` | 301 → help.aivolearning.com/status | ✅ | `infra/k8s/overlays/hetzner/status-ingress.yaml`; DNS: proxied CNAME `status` → `help.aivolearning.com` |
 | `api.aivolearning.com` | backend `/api/v1/*` | ✅ | rate-limited, CORS-scoped |
 | `ws.aivolearning.com` | realtime (messaging/notify) | ✅ | websocket |
 

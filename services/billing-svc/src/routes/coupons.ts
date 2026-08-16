@@ -1,14 +1,19 @@
 /**
  * Coupon engine — admin management + public validation + authenticated redemption.
  *
- * Admin endpoints (Bearer JWT, PLATFORM_ADMIN):
- *   GET    /api/billing/admin/coupons
- *   POST   /api/billing/admin/coupons
- *   POST   /api/billing/admin/coupons/bulk
- *   GET    /api/billing/admin/coupons/analytics
- *   GET    /api/billing/admin/coupons/:code
- *   GET    /api/billing/admin/coupons/:code/redemptions
- *   DELETE /api/billing/admin/coupons/:code
+ * Admin endpoints (Bearer JWT, platform-role RBAC — lib/platform-authz.ts):
+ * reads require `billing:read`, mutations require `billing:manage`. The
+ * PLATFORM_ADMIN wildcard covers both; Finance Operations' baseline carries
+ * both (doc 03's "finance manages coupons"); and a platform admin can grant
+ * or revoke coupon rights per-operator via an explicit token permission bag
+ * without touching this service.
+ *   GET    /api/billing/admin/coupons                    billing:read
+ *   POST   /api/billing/admin/coupons                    billing:manage
+ *   POST   /api/billing/admin/coupons/bulk               billing:manage
+ *   GET    /api/billing/admin/coupons/analytics          billing:read
+ *   GET    /api/billing/admin/coupons/:code              billing:read
+ *   GET    /api/billing/admin/coupons/:code/redemptions  billing:read
+ *   DELETE /api/billing/admin/coupons/:code              billing:manage
  *
  * Public endpoints (no auth required, IP rate-limited):
  *   POST   /api/billing/coupons/validate
@@ -33,7 +38,7 @@
 import type { FastifyInstance } from "fastify";
 import { randomInt } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { requirePlatformAdmin } from "./daily-jobs.js";
+import { requirePlatformPermission, Permission } from "../lib/platform-authz.js";
 import { verifyJWT } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { emitBillingAudit } from "../lib/audit.js";
@@ -306,7 +311,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
   // 0146_coupon_hardening.sql, applied by `db:migrate`).
 
   app.get("/api/billing/admin/coupons", { schema: listCouponsSchema }, async (req, reply) => {
-    const me = await requirePlatformAdmin(req, reply);
+    const me = await requirePlatformPermission(req, reply, Permission.BillingRead);
     if (!me) return;
     const result = (await db.execute(sql`
       SELECT ${COUPON_COLUMNS}
@@ -318,7 +323,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
   });
 
   app.post("/api/billing/admin/coupons", { schema: createCouponSchema }, async (req, reply) => {
-    const me = await requirePlatformAdmin(req, reply);
+    const me = await requirePlatformPermission(req, reply, Permission.BillingManage);
     if (!me) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     const code = typeof body.code === "string" ? body.code.trim() : "";
@@ -375,7 +380,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
     "/api/billing/admin/coupons/bulk",
     { schema: bulkCreateCouponsSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requirePlatformPermission(req, reply, Permission.BillingManage);
       if (!me) return;
       const body = (req.body ?? {}) as Record<string, unknown>;
 
@@ -469,7 +474,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
     "/api/billing/admin/coupons/analytics",
     { schema: couponAnalyticsSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requirePlatformPermission(req, reply, Permission.BillingRead);
       if (!me) return;
 
       const totalsRow = asRows(
@@ -550,7 +555,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
 
   // ── Admin: fetch a single coupon (detail + live redemption count) ──────────
   app.get("/api/billing/admin/coupons/:code", async (req, reply) => {
-    const me = await requirePlatformAdmin(req, reply);
+    const me = await requirePlatformPermission(req, reply, Permission.BillingRead);
     if (!me) return;
     const { code } = req.params as { code: string };
     const row = await lookupCoupon(db, code);
@@ -566,7 +571,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
     "/api/billing/admin/coupons/:code/redemptions",
     { schema: listCouponRedemptionsSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requirePlatformPermission(req, reply, Permission.BillingRead);
       if (!me) return;
       const { code } = req.params as { code: string };
       const result = (await db.execute(sql`
@@ -585,7 +590,7 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
     "/api/billing/admin/coupons/:code",
     { schema: deactivateCouponSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requirePlatformPermission(req, reply, Permission.BillingManage);
       if (!me) return;
       const params = req.params as { code: string };
       await db.execute(sql`

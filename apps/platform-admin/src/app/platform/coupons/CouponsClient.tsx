@@ -44,6 +44,17 @@ const statusTone = (s: LifecycleStatus): "ok" | "warn" | "danger" | "neutral" | 
 
 const fmtDate = (iso: string | null) => (iso ? iso.slice(0, 10) : "—");
 
+/** One error voice for the three coupon mutations. SESSION_EXPIRED and
+ *  HTTP_401 both mean the operator's backend auth lapsed mid-session — say
+ *  so and name the fix (re-login) instead of echoing an opaque code. */
+function mutationErrorText(r: { status: string; error?: string }, verb: string): string {
+  if (r.status !== "error") return `${verb} failed (unknown).`;
+  if (r.error === "NETWORK") return "Network error — please retry.";
+  if (r.error === "SESSION_EXPIRED" || r.error === "HTTP_401")
+    return "Your session has expired — sign in again, then retry.";
+  return `${verb} failed (${r.error}).`;
+}
+
 function grantSummary(c: CouponRow): string {
   if (c.couponType === "DISCOUNT") return `${c.discountPct}% off`;
   if (c.couponType === "SUBSCRIPTION") return `${c.grantsDurationDays ?? "—"} days`;
@@ -269,7 +280,7 @@ function NewCouponDialog({ onCancel, onCreated }: { onCancel: () => void; onCrea
               });
               setBusy(false);
               if (r.status === "success") onCreated();
-              else setErr(r.status === "error" && r.error === "NETWORK" ? "Network error — please retry." : `Create failed (${r.status === "error" ? r.error : "unknown"}).`);
+              else setErr(mutationErrorText(r, "Create"));
             }}
           >
             {busy ? "Creating…" : "Create coupon"}
@@ -395,7 +406,7 @@ function BulkGenerateDialog({ onCancel, onCreated }: { onCancel: () => void; onC
               });
               setBusy(false);
               if (r.status === "success" && Array.isArray(r.data.codes)) setGenerated(r.data.codes);
-              else setErr(r.status === "error" && r.error === "NETWORK" ? "Network error — please retry." : `Generation failed (${r.status === "error" ? r.error : "unknown"}).`);
+              else setErr(mutationErrorText(r, "Generation"));
             }}
           >
             {busy ? "Generating…" : "Generate"}
@@ -527,7 +538,7 @@ function CouponDrawer({
                     const r = await deactivateCoupon(coupon.code);
                     setBusy(false);
                     if (r.status === "success") onDisabled();
-                    else setErr(r.status === "error" && r.error === "NETWORK" ? "Network error — please retry." : `Disable failed (${r.status === "error" ? r.error : "unknown"}).`);
+                    else setErr(mutationErrorText(r, "Disable"));
                   }}
                 >
                   {busy ? "Disabling…" : "Confirm disable"}

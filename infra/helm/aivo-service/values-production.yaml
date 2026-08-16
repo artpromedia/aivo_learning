@@ -142,7 +142,9 @@ env:
   # provider (Postmark <-> SendGrid) is automatic failover. Flip to "sendgrid"
   # to make SendGrid primary once its key is in Vault and the domain is
   # authenticated in SendGrid.
-  EMAIL_PROVIDER_PRIMARY: "postmark"
+  # 2026-08-16: SendGrid primary — Postmark account suspended/blackholing after
+  # the Aug 10 token-abuse incident; revert only after Postmark is remediated.
+  EMAIL_PROVIDER_PRIMARY: "sendgrid"
   # AI-003 — pinned upstream (never a mutable proxy; unsafe_default resolved).
   OPENAI_API_BASE_URL: "https://api.openai.com/v1"
   # Object storage (MinIO in-cluster). NOTE: the real MinIO runs in namespace
@@ -169,6 +171,38 @@ env:
   INTEGRATION_OAUTH_CALLBACK_URL: "https://api.aivolearning.com/api/integrations/oauth/callback"
   INTEGRATION_OAUTH_COMPLETE_URL: "https://app.aivolearning.com/api/integrations/oauth/complete"
   INTEGRATION_OAUTH_REDIRECT_URIS: "https://api.aivolearning.com/api/integrations/oauth/callback"
+  # Public app origin. integration-svc's boot contract requires it in
+  # production-like envs (OAuth completion redirects, LTI return targets —
+  # services/integration-svc/src/boot-env.ts). Without it the next
+  # integration-svc pod restart crash-loops exactly as staging Deploy #486
+  # did. Same host the OAuth complete URL uses.
+  APP_URL: "https://app.aivolearning.com"
+  # --- Production anti-stub guards (prod Deploy #65 crash-loops) -------------
+  # Three services carry NODE_ENV=production-only fail-closed guards that
+  # staging can never exercise; the #65 fleet rollout was their first-ever
+  # execution on fresh pods, and all three refused to run with stub behavior.
+  # Each guard's demand is satisfied from credentials/buckets that already
+  # exist in this environment:
+  #
+  # ai-svc: the Speech Buddy child-safety judge must be the live LLM, never
+  # the deterministic stub (ai_svc/speech_buddy/llm_judge.py — judges via the
+  # anthropic/* chain; ANTHROPIC_API_KEY rides aivo-common-env below).
+  SPEECH_BUDDY_JUDGE_PROVIDER: "llm"
+  # speech-eval-svc: live ASR scoring only — placeholder scores are forbidden
+  # (src/index.ts start() guard). Whisper via the OPENAI_API_KEY this bundle
+  # already syncs from aivo-prod/ai.
+  SPEECH_EVAL_MODE: "live"
+  ASR_PROVIDER: "openai"
+  # reports-svc: report artifacts must land in durable object storage
+  # (lib/report-artifact-store.ts). The bucket is terraform-provisioned
+  # (modules/object-storage: ${env_prefix}-reports); same MinIO endpoint and
+  # single static KMS key (aivo-sse-1) the DGOV export storage uses above;
+  # credentials come from the SDK default chain (AWS_ACCESS_KEY_ID in
+  # aivo-common-env, per the object-storage module's own contract).
+  REPORTS_ARTIFACT_S3_BUCKET: "aivo-prod-reports"
+  REPORTS_ARTIFACT_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
+  REPORTS_ARTIFACT_S3_REGION: "us-east-1"
+  REPORTS_ARTIFACT_S3_KMS_KEY_ID: "aivo-sse-1"
   # BILL-007 — Apple StoreKit config (production App Store server).
   # APPLE_APP_APPLE_ID (numeric) comes from App Store Connect — the chart
   # skips empty env values, so this renders nothing until it is set.

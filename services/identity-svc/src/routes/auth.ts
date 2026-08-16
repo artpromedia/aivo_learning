@@ -3264,6 +3264,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const trimmed = String(code || "").trim();
       let success = false;
       let usedRecovery = false;
+      // Set when an email OTP matched; consumed only AFTER every fallible
+      // post-verify step succeeds (see below).
+      let consumableMfaCodeId: string | null = null;
 
       // 1. Recovery code (multi-char, alphanum-with-dashes).
       if (looksLikeRecoveryCode(trimmed)) {
@@ -3309,10 +3312,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }
         const expectedHash = hashOtpCode(trimmed);
         if (timingSafeEqualHex(mfaRecord.codeHash, expectedHash)) {
-          await db
-            .update(mfaCodes)
-            .set({ used: true, usedAt: new Date() })
-            .where(eq(mfaCodes.id, mfaRecord.id));
+          // Consumption is DEFERRED to the end of the handler. Consuming here
+          // turned any failure in the post-verify steps (session insert,
+          // admin-session bookkeeping, token mint) into a burned code: the
+          // first attempt 500'd AND invalidated the code, so the retry could
+          // only ever get "No active MFA code" — a lockout the operator can
+          // not self-serve out of.
+          consumableMfaCodeId = mfaRecord.id;
           success = true;
         } else {
           await db
@@ -3377,6 +3383,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       });
       if (isInternalRole(user.role)) {
         await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
+      }
+
+      // Every fallible post-verify step succeeded — consume the email OTP
+      // now so a mid-flight failure above leaves the code retryable.
+      if (consumableMfaCodeId) {
+        await db
+          .update(mfaCodes)
+          .set({ used: true, usedAt: new Date() })
+          .where(eq(mfaCodes.id, consumableMfaCodeId));
       }
 
       reply.setCookie("refreshToken", rawRefreshToken, {

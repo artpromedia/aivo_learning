@@ -1,0 +1,99 @@
+name: Diagnose — Identity Auth
+
+# On-demand, read-only diagnostics for 5xx responses from identity-svc's auth
+# endpoints (admin login / verify-mfa / refresh). Pulls the deployment's recent
+# logs and prints ONLY error-shaped entries (level>=error, err objects,
+# responses >= 500) with email addresses masked and authorization headers
+# redacted — the stack trace names the throwing line without kubectl access.
+#
+# Mutates nothing in the cluster.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Cluster to diagnose"
+        type: choice
+        options: [production, staging]
+        default: production
+      since:
+        description: "Log window (kubectl --since syntax, e.g. 30m, 3h)"
+        type: string
+        default: "3h"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnose-identity-auth-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NAMESPACE: ${{ inputs.environment == 'production' && 'aivo-prod' || 'aivo-staging' }}
+      # User input — consumed only via this env var and regex-validated before
+      # first use (never interpolated into run bodies).
+      SINCE: ${{ inputs.since }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Write kubeconfig
+        env:
+          KUBE_CONFIG: ${{ inputs.environment == 'production' && secrets.PRODUCTION_KUBE_CONFIG || secrets.STAGING_KUBE_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KUBE_CONFIG:-}" ]; then
+            echo "::error title=No kubeconfig::the ${NAMESPACE} kubeconfig secret is empty — cannot run in-cluster diagnostics."
+            exit 1
+          fi
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+
+      - name: Validate since input
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "${SINCE}" | grep -Eq '^[0-9]{1,3}[smh]$'; then
+            echo "::error title=Bad since::'${SINCE}' is not a valid kubectl --since duration (e.g. 30m, 3h)."
+            exit 1
+          fi
+
+      - name: 1 — identity-svc rollout and pod state
+        run: |
+          set -uo pipefail
+          {
+            echo "## Identity auth diagnosis (${NAMESPACE}, window ${SINCE})"
+            echo '### 1. rollout / pod state'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          OUT="$(kubectl -n "${NAMESPACE}" get deploy identity-svc -o wide 2>&1; kubectl -n "${NAMESPACE}" get pods -o wide 2>&1 | { grep identity-svc || echo "no identity-svc pods listed"; })"
+          echo "${OUT}"
+          {
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 2 — error-shaped log entries (masked)
+        run: |
+          set -uo pipefail
+          OUT="$(kubectl -n "${NAMESPACE}" logs deploy/identity-svc --all-containers --timestamps --since="${SINCE}" 2>&1 \
+                 | node scripts/ci/diagnose-identity/error-log-filter.mjs)" || true
+          echo "${OUT}"
+          {
+            echo '### 2. error-shaped log entries'
+            echo 'Each entry is one error-level log line or 5xx completion; the stack frames name the throwing file/line. Emails are masked; authorization values redacted.'
+            echo '```'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: How to read this
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'INTERP'
+          ### Interpretation
+          - **A stack trace on `POST /api/auth/verify-mfa`** — the frame after the route handler names the failing step (session insert, admin-session bookkeeping, token mint, cookie signing). Fix that dependency; since the burned-code fix, the submitted code survives such failures and a retry works.
+          - **`mfa: failed to start login challenge`** — identity could not hand the OTP email to comms-svc; run Diagnose — Email Rail for the delivery-side story.
+          - **No entries at all** — identity-svc never saw an error in the window: the 5xx came from an upstream hop (the admin app's own route or ingress), or the window is too narrow.
+          INTERP

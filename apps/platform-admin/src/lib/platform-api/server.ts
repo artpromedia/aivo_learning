@@ -55,6 +55,11 @@ const colorFor = (seed: string): string => {
 const monoOf = (name: string): string =>
   name.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase() || "··";
 
+// One loud line per process (mirrors the BFF route): a missing signing key is
+// a deployment defect that otherwise surfaces only as consoles quietly going
+// empty ~15 minutes into every session.
+let warnedMintUnavailable = false;
+
 /** Mint server-authoritative auth headers for a downstream call (or null if no session). */
 async function authHeaders(): Promise<Record<string, string> | null> {
   const session = await readPlatformSession();
@@ -63,14 +68,28 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   let bearer = session.accessToken;
   if (isJwtExpired(bearer)) {
     const minted = await mintPlatformServiceToken(session);
-    if (minted) bearer = minted;
+    if (!minted) {
+      // Re-mint impossible (no JWT_PRIVATE_KEY). Don't send a bearer the
+      // backend must reject — report "no session" so reads degrade honestly
+      // instead of as a wall of downstream 401s.
+      if (!warnedMintUnavailable) {
+        warnedMintUnavailable = true;
+        console.error(
+          "[platform-admin reads] access token expired and no JWT_PRIVATE_KEY is configured — " +
+            "server reads will degrade until the deployment delivers JWT_PRIVATE_KEY " +
+            "(see infra/k8s/web/platform-admin + external-secrets).",
+        );
+      }
+      return null;
+    }
+    bearer = minted;
   }
   return {
     accept: "application/json",
     "x-aivo-user": session.userId,
     "x-aivo-active-role": session.role,
     "x-aivo-surface": "platform-admin",
-    ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+    authorization: `Bearer ${bearer}`,
   };
 }
 
