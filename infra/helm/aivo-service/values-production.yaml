@@ -184,10 +184,19 @@ env:
   # Each guard's demand is satisfied from credentials/buckets that already
   # exist in this environment:
   #
-  # ai-svc: the Speech Buddy child-safety judge must be the live LLM, never
-  # the deterministic stub (ai_svc/speech_buddy/llm_judge.py — judges via the
-  # anthropic/* chain; ANTHROPIC_API_KEY rides aivo-common-env below).
+  # ai-svc: Speech Buddy constructs its provider chain at import
+  # (orchestrator_impl.py: stt → tts → safety judge → transcript store →
+  # planner) and EVERY link refuses stub/mock behavior in production, one
+  # guard at a time — Deploy #65 surfaced the judge, #66 the STT. The full
+  # set, satisfied from credentials this bundle already syncs:
+  #   judge → llm      (anthropic/* chain; ANTHROPIC_API_KEY)
+  #   stt   → whisper  (litellm transcription; OPENAI_API_KEY)
+  #   tts   → openai   (litellm speech; OPENAI_API_KEY)
+  #   transcript store → SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY (synced below)
+  #   planner → self-defaults to llm in production (no env needed)
   SPEECH_BUDDY_JUDGE_PROVIDER: "llm"
+  SPEECH_BUDDY_STT_PROVIDER: "whisper"
+  SPEECH_BUDDY_TTS_PROVIDER: "openai"
   # speech-eval-svc: live ASR scoring only — placeholder scores are forbidden
   # (src/index.ts start() guard). Whisper via the OPENAI_API_KEY this bundle
   # already syncs from aivo-prod/ai.
