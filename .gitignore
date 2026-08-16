@@ -32,6 +32,10 @@ next-env.d.ts
 # migration-cycle evidence reports (CI artifact, migrations.yml)
 cycle-evidence/
 
+# Clerk adult-user migration CLI reports (ADR 0022 — PII-minimized but still
+# operational data; never committed)
+migration-reports/
+
 # test / coverage
 coverage/
 # …but NOT Next.js route directories that are legitimately named "coverage"
