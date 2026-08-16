@@ -140,7 +140,9 @@ export const createSubscription = (input: {
 
 // --- Coupons & promotions -----------------------------------------------------
 // billing-svc owns the canonical `billing_coupons` store; every route below is
-// PLATFORM_ADMIN-gated + audited server-side (billing.coupon.* events). Bulk
+// RBAC-gated server-side (platform role + billing:read for reads,
+// billing:manage for mutations — grantable/revocable per-operator via the
+// token permission bag) + audited (billing.coupon.* events). Bulk
 // generation returns the plaintext codes ONCE in the response; the audit trail
 // records batch metadata only.
 export interface CouponInput {

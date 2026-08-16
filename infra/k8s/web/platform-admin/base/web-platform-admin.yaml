@@ -14,7 +14,9 @@
 # The runtime Secret web-platform-admin-secrets is delivered from Vault via the
 # ExternalSecret in infra/k8s/external-secrets/{staging,production}. Secrets the
 # app cannot run correctly without — PLATFORM_SESSION_KEY and COOKIE_SECRET (F-27
-# session signing) — are REQUIRED (optional:false): a pod must fail closed rather
+# session signing) plus JWT_PRIVATE_KEY (BFF re-mint of expired identity access
+# tokens; without it every backend call 401s from minute 15 of a session) — are
+# REQUIRED (optional:false): a pod must fail closed rather
 # than boot and then 500 every MFA/login request (the 2026-07-18 outage). Edge
 # secrets that only some overlays deliver (CF_ACCESS_AUD — production only, until
 # the Access app is provisioned) stay optional so staging does not CrashLoop.
@@ -105,6 +107,18 @@ spec:
             - name: JWT_PUBLIC_KEY
               valueFrom:
                 secretKeyRef: { name: web-platform-admin-secrets, key: JWT_PUBLIC_KEY, optional: true }
+            # BFF re-mint key (lib/auth/mint.ts). identity-svc access tokens
+            # live 15m but the platform session cookie lives 30m; past minute
+            # 15 the BFF must re-mint a service token from the validated
+            # session or EVERY console read degrades and every mutation dies
+            # as an opaque 401 (the coupons "Create failed (HTTP_401)"
+            # incident). apps/web gets this key via the shared aivo-common-env
+            # bundle; the platform plane's isolated secret must deliver it
+            # explicitly. REQUIRED — a pod without it half-works for 15
+            # minutes per login, which is worse than failing readiness.
+            - name: JWT_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef: { name: web-platform-admin-secrets, key: JWT_PRIVATE_KEY, optional: false }
             # F-27 platform-session signing (lib/auth/cookie-crypto.ts) reads
             # COOKIE_SECRET || AUTH_SECRET — NOT PLATFORM_SESSION_KEY. Without
             # this the MFA/login BFF routes throw in production ("COOKIE_SECRET

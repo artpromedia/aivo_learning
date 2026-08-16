@@ -125,6 +125,7 @@ describe("billing-svc boot env contract", () => {
       "STRIPE_WEBHOOK_SECRET is required but unset",
       "INTERNAL_SERVICE_KEY is required but unset",
       "AIVO_INTERNAL_SECRET is required but unset",
+      "JWT_PUBLIC_KEY is required but unset",
     ]);
   });
 
@@ -136,6 +137,7 @@ describe("billing-svc boot env contract", () => {
         STRIPE_WEBHOOK_SECRET: "whsec_a_realistic_signing_secret",
         INTERNAL_SERVICE_KEY: "an-actually-long-internal-key",
         AIVO_INTERNAL_SECRET: "another-long-internal-secret",
+        JWT_PUBLIC_KEY: "-----BEGIN PUBLIC KEY-----\nMIIBIjAN…\n-----END PUBLIC KEY-----",
         IDENTITY_SVC_URL: "not a url",
       } as NodeJS.ProcessEnv,
       nodeEnv: "production",
@@ -145,6 +147,26 @@ describe("billing-svc boot env contract", () => {
       "STRIPE_SECRET_KEY looks like a placeholder/default value — set a real secret",
       "IDENTITY_SVC_URL is not a valid URL",
     ]);
+  });
+
+  // Every authenticated billing route verifies bearer JWTs against this key;
+  // without it initKeys throws at request time and each admin call collapses
+  // to an opaque 401 while the pod reports healthy (the coupon-create
+  // HTTP_401 failure mode). The contract must catch it at BOOT instead.
+  it("rejects a JWT_PUBLIC_KEY that is not a PEM public key", () => {
+    const problems = assertBootEnv(bootEnvContract, {
+      env: {
+        DATABASE_URL: "postgres://billing:pw@db:5432/billing",
+        STRIPE_SECRET_KEY: "sk_live_4eC39HqLyjWDarjtT1zdp7dc",
+        STRIPE_WEBHOOK_SECRET: "whsec_a_realistic_signing_secret",
+        INTERNAL_SERVICE_KEY: "an-actually-long-internal-key",
+        AIVO_INTERNAL_SECRET: "another-long-internal-secret",
+        JWT_PUBLIC_KEY: "not-a-pem",
+      } as NodeJS.ProcessEnv,
+      nodeEnv: "production",
+      collect: true,
+    });
+    assert.deepEqual(problems, ["JWT_PUBLIC_KEY must be a PEM (SPKI) public key"]);
   });
 
   it("is quiet in test env with nothing configured", () => {
