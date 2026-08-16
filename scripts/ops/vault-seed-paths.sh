@@ -160,6 +160,57 @@ shape_ok() { # field value  -> 0 ok / 1 reject (reason printed, value not)
         ;;
       esac
       ;;
+    CLERK_SECRET_KEY)
+      if [ "${ENVIRONMENT}" = "production" ]; then
+        case "${value}" in sk_live_*) ;; *)
+          say "REJECT" "${field}" "(production requires sk_live_… — per-environment Clerk instances)"
+          return 1
+          ;;
+        esac
+      else
+        case "${value}" in sk_test_*) ;; *)
+          say "REJECT" "${field}" "(staging requires sk_test_… — live key refused)"
+          return 1
+          ;;
+        esac
+      fi
+      ;;
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)
+      if [ "${ENVIRONMENT}" = "production" ]; then
+        case "${value}" in pk_live_*) ;; *)
+          say "REJECT" "${field}" "(production requires pk_live_…)"
+          return 1
+          ;;
+        esac
+      else
+        case "${value}" in pk_test_*) ;; *)
+          say "REJECT" "${field}" "(staging requires pk_test_…)"
+          return 1
+          ;;
+        esac
+      fi
+      ;;
+    CLERK_WEBHOOK_SIGNING_SECRET)
+      case "${value}" in whsec_*) ;; *)
+        say "REJECT" "${field}" "(expected whsec_…)"
+        return 1
+        ;;
+      esac
+      ;;
+    CLERK_JWT_KEY)
+      case "${value}" in *"BEGIN PUBLIC KEY"*) ;; *)
+        say "REJECT" "${field}" "(expected a PEM public key — Clerk Dashboard → API keys → JWT public key)"
+        return 1
+        ;;
+      esac
+      ;;
+    CLERK_ISSUER)
+      case "${value}" in https://*) ;; *)
+        say "REJECT" "${field}" "(expected an https:// issuer URL)"
+        return 1
+        ;;
+      esac
+      ;;
     SENDGRID_API_KEY)
       case "${value}" in SG.*) ;; *)
         say "REJECT" "${field}" "(expected SG.…)"
@@ -336,14 +387,20 @@ seed_field identity GOOGLE_CLIENT_ID operator required
 seed_field identity GOOGLE_CLIENT_SECRET operator required
 seed_field identity SCIM_TOKEN operator prod-only
 seed_field identity GEOCODIO_API_KEY operator optional
-# Clerk adult auth (ADR 0022, ID-018/019/022). Optional while the rollout is
-# dark (AUTH_PROVIDER=legacy); identity-svc refuses to boot in Clerk mode
-# without them, so flipping the mode is what makes them load-bearing. One
-# Clerk instance PER environment — never share sk_ keys across envs
-# (docs/auth/clerk-dashboard-configuration.md).
+# Clerk adult auth (ADR 0022, ID-017/018/019/021/022). Optional while the
+# rollout is dark (AUTH_PROVIDER=legacy); identity-svc refuses to boot in
+# Clerk mode without them, so flipping the mode is what makes them
+# load-bearing. One Clerk instance PER environment — never share sk_ keys
+# across envs (docs/auth/clerk-dashboard-configuration.md). CLERK_ISSUER and
+# the publishable key ride the same identity document so aivo-common-env
+# delivers them to identity-svc AND web pods; the one-click seeding workflow
+# (.github/workflows/seed-clerk-vault.yml) derives the issuer from the
+# publishable key so it can never disagree with the real instance.
 seed_field identity CLERK_SECRET_KEY operator optional
 seed_field identity CLERK_JWT_KEY operator optional
 seed_field identity CLERK_WEBHOOK_SIGNING_SECRET operator optional
+seed_field identity CLERK_ISSUER operator optional
+seed_field identity NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY operator optional
 
 # --- ai (AI-001/002/004, AISEC-001, STORE-010) ----------------------------------
 ensure_doc ai

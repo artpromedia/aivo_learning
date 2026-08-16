@@ -1,0 +1,130 @@
+# =============================================================================
+# Seed Clerk secrets → Vault (ADR 0022 cutover step 2, one click)
+# -----------------------------------------------------------------------------
+# GitHub Actions secrets are write-only: nobody can read them back out. This
+# workflow is the sanctioned bridge — it consumes the Clerk keys INSIDE a
+# runner and writes them to the environment's Vault identity document via the
+# repo's own seeding script (scripts/ops/vault-seed-paths.sh), which never
+# echoes a value and refuses malformed/wrong-environment keys (sk_test_ in
+# production, etc.). External Secrets then delivers them to identity-svc and
+# the web pods (aivo-common-env) within its 5-minute refresh.
+#
+# Required GitHub ENVIRONMENT secrets (per environment — staging and
+# production use SEPARATE Clerk instances):
+#   VAULT_ADDR, VAULT_TOKEN                  (already used by infra workflows)
+#   CLERK_SECRET_KEY                         sk_test_… (staging) / sk_live_… (production)
+#   CLERK_JWT_KEY                            the instance's PEM public key
+#   CLERK_WEBHOOK_SIGNING_SECRET             whsec_…
+#   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY        pk_test_… / pk_live_…
+#
+# CLERK_ISSUER is DERIVED from the publishable key (its base64 payload is the
+# instance's Frontend API host), so the seeded issuer can never disagree with
+# the real instance.
+name: Seed Clerk secrets to Vault
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        type: choice
+        options: [staging, production]
+        required: true
+      mode:
+        description: "seed writes to Vault; check only reports FOUND/MISSING"
+        type: choice
+        options: [seed, check]
+        default: seed
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    name: "Seed Clerk → Vault (${{ inputs.environment }})"
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      TARGET_ENVIRONMENT: ${{ inputs.environment }}
+      SEED_MODE: ${{ inputs.mode }}
+      VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+      VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+      AIVO_SECRET_CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+      AIVO_SECRET_CLERK_JWT_KEY: ${{ secrets.CLERK_JWT_KEY }}
+      AIVO_SECRET_CLERK_WEBHOOK_SIGNING_SECRET: ${{ secrets.CLERK_WEBHOOK_SIGNING_SECRET }}
+      AIVO_SECRET_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+    steps:
+      - name: Preflight — required credentials (fail closed, names only)
+        run: |
+          set -euo pipefail
+          fail=0
+          [ -z "${VAULT_ADDR}" ] && { echo "::error title=Missing VAULT_ADDR::Environment secret required."; fail=1; }
+          [ -z "${VAULT_TOKEN}" ] && { echo "::error title=Missing VAULT_TOKEN::Environment secret required."; fail=1; }
+          [ -z "${AIVO_SECRET_CLERK_SECRET_KEY}" ] && { echo "::error title=Missing CLERK_SECRET_KEY::Add it as a GitHub secret in the '${TARGET_ENVIRONMENT}' environment."; fail=1; }
+          [ -z "${AIVO_SECRET_CLERK_JWT_KEY}" ] && { echo "::error title=Missing CLERK_JWT_KEY::Clerk Dashboard → API keys → JWT public key (full PEM)."; fail=1; }
+          [ -z "${AIVO_SECRET_CLERK_WEBHOOK_SIGNING_SECRET}" ] && { echo "::error title=Missing CLERK_WEBHOOK_SIGNING_SECRET::Create the webhook first (docs/auth/clerk-dashboard-configuration.md §7)."; fail=1; }
+          [ -z "${AIVO_SECRET_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}" ] && { echo "::error title=Missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY::pk_test_/pk_live_ key of the ${TARGET_ENVIRONMENT} instance."; fail=1; }
+          [ "${fail}" -eq 0 ] || exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - name: Install Vault CLI (pinned, checksum-verified)
+        run: |
+          set -euo pipefail
+          VAULT_VERSION="1.17.6"
+          curl -fsSLo /tmp/vault.zip "https://releases.hashicorp.com/vault/${VAULT_VERSION}/vault_${VAULT_VERSION}_linux_amd64.zip"
+          curl -fsSLo /tmp/vault.sums "https://releases.hashicorp.com/vault/${VAULT_VERSION}/vault_${VAULT_VERSION}_SHA256SUMS"
+          grep "vault_${VAULT_VERSION}_linux_amd64.zip" /tmp/vault.sums \
+            | sed 's|  .*|  /tmp/vault.zip|' | sha256sum -c -
+          sudo unzip -o /tmp/vault.zip -d /usr/local/bin >/dev/null
+          vault version
+
+      - name: Derive CLERK_ISSUER from the publishable key
+        run: |
+          set -euo pipefail
+          # pk_(test|live)_<base64("frontend-api-host$")> — decode the host so
+          # the seeded issuer can never disagree with the real instance.
+          host="$(python3 - <<'PY'
+          import base64, os, re, sys
+          pk = os.environ["AIVO_SECRET_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"].strip()
+          payload = re.sub(r"^pk_(test|live)_", "", pk)
+          payload += "=" * (-len(payload) % 4)
+          try:
+              host = base64.b64decode(payload).decode("ascii").rstrip("$")
+          except Exception:
+              sys.exit(1)
+          if not re.fullmatch(r"[A-Za-z0-9.-]+", host):
+              sys.exit(1)
+          print(host)
+          PY
+          )" || {
+            echo "::error title=Cannot derive issuer::NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY does not decode to a Frontend API host — is it a real pk_ key?"
+            exit 1
+          }
+          echo "AIVO_SECRET_CLERK_ISSUER=https://${host}" >> "${GITHUB_ENV}"
+          echo "Derived issuer host: ${host}"
+
+      - name: Seed (or check) the Vault identity document
+        run: |
+          set -euo pipefail
+          if [ "${SEED_MODE}" = "check" ]; then
+            bash scripts/ops/vault-seed-paths.sh "${TARGET_ENVIRONMENT}" --check
+          else
+            bash scripts/ops/vault-seed-paths.sh "${TARGET_ENVIRONMENT}"
+          fi
+
+      - name: Summary
+        run: |
+          set -euo pipefail
+          {
+            echo "## Clerk → Vault (${TARGET_ENVIRONMENT}, ${SEED_MODE})"
+            echo ""
+            echo "Fields handled (names only — values never leave the runner):"
+            echo '- CLERK_SECRET_KEY, CLERK_JWT_KEY, CLERK_WEBHOOK_SIGNING_SECRET'
+            echo '- CLERK_ISSUER (derived from the publishable key), NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY'
+            echo ""
+            echo "External Secrets refreshes aivo-common-env + identity-svc-secrets within 5 minutes."
+            echo "Next: flip AUTH_PROVIDER to dual for this environment (docs/auth/clerk-cutover-runbook.md §4)."
+          } >> "${GITHUB_STEP_SUMMARY}"
