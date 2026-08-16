@@ -231,6 +231,7 @@ export function planChecks(matrix, env, envVars = {}) {
       status: effectiveStatus(row.status, env),
       conditional: !!row.conditionalOn,
       conditionActive: rowConditionActive(row, envVars),
+      row,
     });
   }
   return checks;
@@ -1037,11 +1038,68 @@ Options:
 Environment:
   AIVO_PREFLIGHT_SKIP_LIVE=1   skip live probes — honored for --env development ONLY
   AIVO_PREFLIGHT_TIMEOUT_MS    per-probe timeout (default 15000)
+  AIVO_PREFLIGHT_REQUIRE_MIRROR=1  treat EVERY absent required row as MISSING,
+                               even Vault/ESO- and helm-values-managed rows that
+                               are deliberately not mirrored into GitHub
   AIVO_ALT_PAYMENTS=disabled   operator attestation that in/ke checkout is not
                                offered (relaxes BILL-006 — recorded in output)
 
 Exit: 0 = every required row present, well-shaped and live-verified.
       1 = failures; the failing ROW IDS are listed (names only, never values).`;
+
+/** Cache of the committed helm values file per environment (audit target for
+ * non-secret config rows that are provisioned as plain helm env values). */
+const helmValuesCache = new Map();
+function helmValuesHasKey(env, name) {
+  if (!helmValuesCache.has(env)) {
+    let text = "";
+    try {
+      text = readFileSync(`infra/helm/aivo-service/values-${env}.yaml`, "utf8");
+    } catch {
+      // running outside the repo root — helm rows fall back to "unmapped"
+    }
+    helmValuesCache.set(env, text);
+  }
+  return new RegExp(`^  ${name}: `, "m").test(helmValuesCache.get(env));
+}
+
+/**
+ * Where does this row's value canonically LIVE? The full audit runs against
+ * the GitHub Environment, but most runtime rows are deliberately NOT mirrored
+ * there: secrets flow Vault → external-secrets → cluster Secret, and
+ * non-secret config is committed in the helm values files. Reporting those as
+ * MISSING made every full audit permanently red without saying anything true
+ * about the platform, so an absent value is judged at its provisioning home:
+ *   - GitHub-owned rows (the matrix names a GitHub secret/environment for
+ *     this exact variable) still hard-fail when absent;
+ *   - helm-values rows are checked against the committed values-<env>.yaml;
+ *   - Vault/ESO/terraform rows report `cluster-managed` — their authoritative
+ *     checks are scripts/ops/vault-seed-paths.sh --check and the in-cluster
+ *     smoke/deep-health gates that run on every deploy.
+ * AIVO_PREFLIGHT_REQUIRE_MIRROR=1 restores the strict every-row-mirrored
+ * audit for orgs that do maintain a full GitHub mirror.
+ */
+function classifyAbsentRequired(row, name, env, envVars) {
+  if (envVars.AIVO_PREFLIGHT_REQUIRE_MIRROR === "1") return { level: "MISSING" };
+  const gh = `${row?.githubSecretName ?? ""} ${row?.githubEnvironment ?? ""}`;
+  if (gh.split(/[^A-Za-z0-9_]+/).includes(name)) return { level: "MISSING" };
+  const module_ = typeof row?.provisioning === "object" ? String(row.provisioning?.module ?? "") : "";
+  if (/infra\/helm\/[^ ]*values-/.test(module_)) {
+    return helmValuesHasKey(env, name)
+      ? { level: "helm-ok", reason: `committed in values-${env}.yaml (not mirrored to GitHub)` }
+      : { level: "helm-absent", reason: `not present in values-${env}.yaml — set when the feature is enabled` };
+  }
+  if (row?.k8sSecretName || /vault-seed-paths|terraform/.test(module_)) {
+    return { level: "cluster-managed", reason: "Vault/ESO/terraform-provisioned; validated in-cluster, not mirrored to GitHub" };
+  }
+  if (row?.secret === true) {
+    // Fail-closed: a SECRET whose matrix row documents no non-GitHub home
+    // (no k8sSecretName, no vault/terraform provisioning) has nowhere its
+    // absence could be excused to. Document the home or provision the mirror.
+    return { level: "MISSING" };
+  }
+  return { level: "unmapped", reason: "no GitHub mirror and no recorded provisioning home in the matrix" };
+}
 
 export async function runPreflight({ env, matrixPath = DEFAULT_MATRIX, envVars = process.env, only = null, probes = null }) {
   const matrix = JSON.parse(readFileSync(matrixPath, "utf8"));
@@ -1058,12 +1116,19 @@ export async function runPreflight({ env, matrixPath = DEFAULT_MATRIX, envVars =
   for (const check of checks) {
     const rowResult = { id: check.id, names: check.names, required: check.required, findings: [], probe: null };
 
-    // 1+2: presence + shape for every name the row declares.
+    // 1+2: presence + shape for every name the row declares. An absent value
+    // on a REQUIRED row is judged at the row's provisioning home — only rows
+    // GitHub actually owns can fail on absence here (see classifyAbsentRequired).
     for (const name of check.names) {
       const value = envVars[name];
       const present = typeof value === "string" && value.length > 0;
       if (!present) {
-        rowResult.findings.push({ name, level: check.required ? "MISSING" : "opt-absent" });
+        if (!check.required) {
+          rowResult.findings.push({ name, level: "opt-absent" });
+          continue;
+        }
+        const cls = classifyAbsentRequired(check.row, name, env, envVars);
+        rowResult.findings.push({ name, level: cls.level, ...(cls.reason ? { reason: cls.reason } : {}) });
         continue;
       }
       const issue = shapeIssue(name, value, env);
@@ -1173,7 +1238,9 @@ async function main() {
     console.log(`RESULT: FAIL — required credential rows failing for ${args.env}: ${out.failedRows.join(", ")}`);
     process.exit(1);
   }
-  console.log(`RESULT: PASS — every required credential row for ${args.env} is present, well-shaped and live-verified.`);
+  console.log(
+    `RESULT: PASS — every GitHub-owned required row for ${args.env} is present, well-shaped and live-verified; helm/cluster-managed rows are audited at their provisioning home (tokens above; AIVO_PREFLIGHT_REQUIRE_MIRROR=1 for the strict mirror audit).`,
+  );
 }
 
 const isDirectRun = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);

@@ -20,8 +20,14 @@
 #      lookup-self, provider models list for agent-eval).
 #
 # The deploy scope deliberately does not require copies of cluster runtime
-# secrets in GitHub. The full scope is available for environments that mirror
-# the complete runtime credential set into GitHub Environment secrets.
+# secrets in GitHub. The full scope audits every required row AT ITS
+# PROVISIONING HOME: rows the matrix assigns to GitHub hard-fail when absent
+# (and are live-probed when present); non-secret helm config is verified
+# against the committed values-<env>.yaml; Vault/ESO/terraform rows report
+# `cluster-managed` — their authoritative checks are vault-seed-paths.sh
+# --check and the in-cluster smoke/deep-health gates on every deploy. Set
+# AIVO_PREFLIGHT_REQUIRE_MIRROR=1 for the strict audit that expects the whole
+# runtime credential set mirrored into GitHub Environment secrets.
 #
 # Escape hatch: AIVO_PREFLIGHT_SKIP_LIVE=1 is honored ONLY when
 # ENVIRONMENT=development. staging/production runs ignore it (hard-fail
