@@ -27,6 +27,22 @@ import {
 
 const HOP_BY_HOP = new Set(["host", "connection", "content-length", "transfer-encoding"]);
 
+// One loud line per process, not one per request: a missing signing key is a
+// deployment defect (web-platform-admin-secrets must deliver JWT_PRIVATE_KEY),
+// and the operator-visible symptom — every mutation failing ~15 minutes into a
+// session — is otherwise untraceable to it.
+let warnedMintUnavailable = false;
+function warnMintUnavailable(): void {
+  if (warnedMintUnavailable) return;
+  warnedMintUnavailable = true;
+  console.error(
+    "[platform-admin bff] access token expired and no JWT_PRIVATE_KEY is configured — " +
+      "cannot re-mint, refusing the call with 401 session_expired. Operators will be " +
+      "forced to re-login every 15 minutes until the deployment delivers JWT_PRIVATE_KEY " +
+      "(see infra/k8s/web/platform-admin + external-secrets).",
+  );
+}
+
 async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; path: string[] }> }) {
   const { svc, path } = await ctx.params;
 
@@ -64,12 +80,26 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
   // passes — `mfa`/audience/issuer/role are stable) but every BFF→backend
   // call would 401. Re-mint a token from the validated session whenever the
   // stored one is missing or about to expire. Mirrors apps/web's BFF.
+  //
+  // When re-minting is IMPOSSIBLE (no JWT_PRIVATE_KEY in this deployment),
+  // fail fast with a typed session_expired instead of forwarding a token we
+  // already know the backend must reject: the downstream 401 renders in the
+  // console as an opaque "failed (HTTP_401)" that took an incident to trace,
+  // while session_expired tells the operator exactly what to do (re-login)
+  // and the process log names the missing key for the on-call.
   let bearer = session.accessToken;
   if (isJwtExpired(bearer)) {
     const minted = await mintPlatformServiceToken(session);
-    if (minted) bearer = minted;
+    if (!minted) {
+      warnMintUnavailable();
+      return NextResponse.json(
+        { error: "session_expired", code: "SESSION_EXPIRED" },
+        { status: 401 },
+      );
+    }
+    bearer = minted;
   }
-  if (bearer) headers.set("authorization", `Bearer ${bearer}`);
+  headers.set("authorization", `Bearer ${bearer}`);
   // Step-up token (high-risk ops). A client-presented token wins; otherwise, if
   // the session carries a live step-up grant (set by /api/auth/step-up), mint a
   // single-purpose token scoped to that grant and forward it. The downstream

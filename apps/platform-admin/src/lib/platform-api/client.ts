@@ -91,6 +91,13 @@ export async function bffMutate<T>(
       if (marker === "step_up_required") {
         return { status: "error", error: "step_up_required" };
       }
+      // The BFF refuses to proxy once the identity access token has expired
+      // and cannot be re-minted (401 { code: "SESSION_EXPIRED" }). Surface it
+      // as a typed marker so consoles can say "sign in again" instead of the
+      // opaque HTTP_401 that made the coupon-create failure untraceable.
+      if (marker === "session_expired") {
+        return { status: "error", error: "SESSION_EXPIRED" };
+      }
       if (res.status === 401) {
         return { status: "error", error: "HTTP_401" };
       }
