@@ -97,6 +97,42 @@ env:
   WEBAUTHN_RP_ID: "aivolearning.com"
   WEBAUTHN_ORIGINS: "https://app.aivolearning.com,https://aivolearning.com,https://teacher.aivolearning.com,https://parent.aivolearning.com"
   WEBAUTHN_RP_NAME: "AIVO Learning"
+  # ── Clerk adult authentication (ADR 0022) — ID-017/ID-021/ID-023 ──────────
+  # Only identity-svc reads these; harmless for every other chart consumer.
+  # Secrets NEVER go here — CLERK_SECRET_KEY / CLERK_JWT_KEY /
+  # CLERK_WEBHOOK_SIGNING_SECRET live in the externalSecrets block below.
+  #
+  # ID-017 — rollout switch (legacy|dual|clerk). Ships DARK ("legacy").
+  # PRODUCTION FLIPS ONLY through docs/auth/clerk-cutover-runbook.md (step 5+,
+  # after staging soak): "dual" opens the Clerk door for parents while legacy
+  # remains for everything else; "clerk" is the post-migration end state.
+  # With any non-legacy value identity-svc REFUSES TO BOOT unless the Clerk
+  # config is present and shaped correctly (assertClerkBootConfig: sk_live_
+  # enforced, CLERK_JWT_KEY + webhook secret required — fail-closed, never a
+  # silent fallback). Rollback = set back to "legacy" + rollout restart:
+  # docs/auth/clerk-rollback-runbook.md.
+  AUTH_PROVIDER: "legacy"
+  # ID-021 — production Clerk instance identity (its own instance; staging and
+  # dev instances are separate — docs/auth/clerk-dashboard-configuration.md §2).
+  # CLERK_ISSUER is the `iss` of production session tokens; authorized parties
+  # are the exact production browser origins allowed to hold Clerk sessions
+  # (azp check). Mobile native apps authenticate via the pk_live_ publishable
+  # key and carry no azp — origins here cover web surfaces only.
+  CLERK_ISSUER: "https://clerk.aivolearning.com"
+  CLERK_AUTHORIZED_PARTIES: "https://app.aivolearning.com,https://aivolearning.com,https://www.aivolearning.com"
+  # Optional `aud` enforcement — empty renders nothing (chart skips empty env).
+  CLERK_AUDIENCE: ""
+  # ID-023 — Clerk feature gates. All rollout-gated flags ship dark; each flip
+  # is a cutover-runbook step with entry criteria + abort triggers:
+  #   PARENT_SIGNUP  → cutover step 6 (selected new parents)
+  #   SMS            → docs/auth/clerk-sms-operations.md §2 (allowlist first)
+  #   MIGRATION      → cutover step 7 (verified email/phone resolution paths)
+  # SOCIAL ships true: social buttons only render once AUTH_PROVIDER≠legacy,
+  # and the OAuth apps are production-scoped (ID-021 instance).
+  CLERK_PARENT_SIGNUP_ENABLED: "false"
+  CLERK_SMS_ENABLED: "false"
+  CLERK_SOCIAL_ENABLED: "true"
+  CLERK_MIGRATION_ENABLED: "false"
   # COMM-007 — verified sending domain (SPF/DKIM/DMARC on aivolearning.com).
   FROM_EMAIL: "noreply@aivolearning.com"
   FROM_NAME: "AIVO Learning"
@@ -219,6 +255,22 @@ externalSecrets:
       remoteRef: { key: aivo-prod/identity, property: GOOGLE_CLIENT_SECRET }
     - secretKey: SCIM_TOKEN
       remoteRef: { key: aivo-prod/identity, property: SCIM_TOKEN }
+    # --- Clerk adult authentication (ADR 0022) — ID-018/019/022. The Vault
+    #     fields must EXIST before this revision deploys (empty string =
+    #     "Clerk not configured", which is valid while AUTH_PROVIDER=legacy);
+    #     seed them with the `vault kv patch` commands in
+    #     docs/auth/clerk-cutover-runbook.md step 1 — a MISSING field stalls
+    #     the whole ExternalSecret sync (fail-closed, nothing partial).
+    #     Production values come from the PRODUCTION Clerk instance only:
+    #     sk_live_… secret key (assertClerkBootConfig rejects sk_test_ in
+    #     production), that instance's PEM public key, its whsec_… webhook
+    #     signing secret.
+    - secretKey: CLERK_SECRET_KEY
+      remoteRef: { key: aivo-prod/identity, property: CLERK_SECRET_KEY }
+    - secretKey: CLERK_JWT_KEY
+      remoteRef: { key: aivo-prod/identity, property: CLERK_JWT_KEY }
+    - secretKey: CLERK_WEBHOOK_SIGNING_SECRET
+      remoteRef: { key: aivo-prod/identity, property: CLERK_WEBHOOK_SIGNING_SECRET }
     # --- ai — AI-001/002, AISEC-001, STORE-010
     - secretKey: ANTHROPIC_API_KEY
       remoteRef: { key: aivo-prod/ai, property: ANTHROPIC_API_KEY }
