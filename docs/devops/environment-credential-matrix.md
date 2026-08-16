@@ -165,6 +165,7 @@ low-quota keys and must not send learner data to production model accounts.
 | Variable(s) | Channel | Provision | Staging rule |
 |---|---|---|---|
 | `POSTMARK_API_TOKEN`, `POSTMARK_WEBHOOK_SECRET` | transactional email | Vault `secret/comms/*` | **Sandbox server / sink** — no real delivery |
+| `SENDGRID_API_KEY` (COMM-009) | second email sender — failover partner to Postmark, or primary via `EMAIL_PROVIDER_PRIMARY` | Vault `secret/comms/*` (field pre-seeded empty so the ESO remoteRef resolves) | key with `mail.send` scope; domain must be authenticated in SendGrid |
 | `MAILGUN_WEBHOOK_SIGNING_KEY` | alt email | Vault | Optional |
 | `FROM_EMAIL`/`FROM_NAME`/`SALES_EMAIL`/support routing | sender identity | ConfigMap | Verify SPF/DKIM/DMARC; staging sink address |
 | `TWILIO_ACCOUNT_SID`/`AUTH_TOKEN`/`FROM_NUMBER`, `SMS_PROVIDER` | SMS | Vault | `mock` in staging; no real SMS |

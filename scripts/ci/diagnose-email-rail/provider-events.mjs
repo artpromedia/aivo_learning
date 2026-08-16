@@ -10,9 +10,54 @@
  * masked in output; the token is read from env and never printed.
  */
 const token = (process.env.POSTMARK_API_TOKEN ?? "").trim();
+const sendgridKey = (process.env.SENDGRID_API_KEY ?? "").trim();
+const primary =
+  (process.env.EMAIL_PROVIDER_PRIMARY ?? "postmark").trim().toLowerCase() ===
+  "sendgrid"
+    ? "sendgrid"
+    : "postmark";
+const { createHash } = await import("node:crypto");
+const fp8 = (secret) =>
+  createHash("sha256").update(secret).digest("hex").slice(0, 8);
+
+// Which senders does THIS pod hold credentials for, and who goes first?
+// Outbox rows record who accepted them: a bare provider_message_id is a
+// Postmark MessageID, a "sendgrid:" prefix means SendGrid accepted it — and
+// sendgrid-accepted mail will NOT appear in the Postmark listings below.
+console.log(`== configured senders (primary=${primary}) ==`);
+console.log(
+  `  postmark: ${token ? `configured tokenFingerprint=${fp8(token)}` : "NOT configured"}`,
+);
+console.log(
+  `  sendgrid: ${sendgridKey ? `configured keyFingerprint=${fp8(sendgridKey)}` : "NOT configured"}`,
+);
+if (sendgridKey) {
+  try {
+    const res = await fetch("https://api.sendgrid.com/v3/scopes", {
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${sendgridKey}`,
+      },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) {
+      console.log(
+        `  sendgrid credential probe: HTTP ${res.status} — key is NOT usable`,
+      );
+    } else {
+      const scopes = (await res.json())?.scopes ?? [];
+      console.log(
+        `  sendgrid credential probe: OK, mail.send scope ${scopes.includes("mail.send") ? "present" : "MISSING — key cannot send mail"}`,
+      );
+    }
+  } catch (err) {
+    console.log(`  sendgrid credential probe failed: ${err?.message ?? err}`);
+  }
+}
+
 if (!token) {
   console.log(
-    "POSTMARK_API_TOKEN is not set in this pod - cannot query provider events.",
+    "\nPOSTMARK_API_TOKEN is not set in this pod - skipping the Postmark delivery-event queries.",
   );
   process.exit(0);
 }
@@ -40,12 +85,12 @@ try {
   // MessageIDs but never delivers. Print the identity so that mismatch is
   // impossible to miss. The token itself is never printed; the fingerprint
   // lets operators compare pods without revealing it.
-  const { createHash } = await import("node:crypto");
-  const fp = createHash("sha256").update(token).digest("hex").slice(0, 8);
   const server = await api("/server");
-  console.log(`== server identity (pod ${process.env.HOSTNAME ?? "?"}) ==`);
   console.log(
-    `  name="${server.Name}" id=${server.ID} deliveryType=${server.DeliveryType ?? "?"} tokenFingerprint=${fp}`,
+    `\n== Postmark server identity (pod ${process.env.HOSTNAME ?? "?"}) ==`,
+  );
+  console.log(
+    `  name="${server.Name}" id=${server.ID} deliveryType=${server.DeliveryType ?? "?"} tokenFingerprint=${fp8(token)}`,
   );
   if (String(server.DeliveryType).toLowerCase() === "sandbox") {
     console.log(

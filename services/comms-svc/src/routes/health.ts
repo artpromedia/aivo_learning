@@ -5,6 +5,8 @@ import {
   pingDb,
   type HealthCheckOutcome,
 } from "@aivo/observability";
+import { primaryEmailProvider } from "../lib/email-dispatch.js";
+import { isSendgridConfigured, pingSendgrid } from "../providers/sendgrid.js";
 
 interface DbLike {
   execute: (query: any) => Promise<unknown>;
@@ -124,7 +126,12 @@ export async function pingEmailOutbox(
  *
  * `/api/comms/health` is the deployment/operations readiness contract. It
  * verifies Postgres, the email_outbox table + worker posture, and authenticated
- * Postmark credentials, and returns 503 when the transactional rail is degraded.
+ * credentials for every RELEVANT email provider, and returns 503 when the
+ * transactional rail is degraded. A provider is relevant when its credential
+ * is configured or it is the declared EMAIL_PROVIDER_PRIMARY — so an
+ * environment that intentionally runs SendGrid-only is not permanently
+ * "degraded" over the absent Postmark token, and vice versa, while a
+ * configured-but-broken credential on either provider still fails loudly.
  */
 export function registerHealthRoutes(app: FastifyInstance, db: DbLike) {
   const liveness = async (_req: any, reply: any) => {
@@ -134,12 +141,17 @@ export function registerHealthRoutes(app: FastifyInstance, db: DbLike) {
   app.get("/healthz", liveness);
 
   const readiness = async (_req: any, reply: any) => {
+    const primary = primaryEmailProvider();
+    const postmarkRelevant =
+      !!(process.env.POSTMARK_API_TOKEN ?? "").trim() || primary === "postmark";
+    const sendgridRelevant = isSendgridConfigured() || primary === "sendgrid";
     const result = await composeHealth({
       service: "comms-svc",
       db: () => pingDb(db),
       downstream: {
         emailOutbox: () => pingEmailOutbox(db),
-        postmark: () => pingPostmark(),
+        ...(postmarkRelevant ? { postmark: () => pingPostmark() } : {}),
+        ...(sendgridRelevant ? { sendgrid: () => pingSendgrid() } : {}),
       },
     });
     reply.code(result.status === "healthy" ? 200 : 503).send(result);

@@ -160,6 +160,13 @@ shape_ok() { # field value  -> 0 ok / 1 reject (reason printed, value not)
         ;;
       esac
       ;;
+    SENDGRID_API_KEY)
+      case "${value}" in SG.*) ;; *)
+        say "REJECT" "${field}" "(expected SG.…)"
+        return 1
+        ;;
+      esac
+      ;;
     FCM_SERVICE_ACCOUNT_JSON)
       printf '%s' "${value}" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null || {
         say "REJECT" "${field}" "(not valid JSON)"
@@ -186,7 +193,12 @@ operator_value() { # field
 }
 
 # seed_field AREA FIELD SOURCE REQUIRED
-#   SOURCE: hex32 | b64 | operator
+#   SOURCE: hex32 | b64 | operator | operator-or-empty
+#     operator-or-empty: like operator, but when no value is supplied the field
+#     is still written as an EMPTY string. Use for fields referenced by a chart
+#     externalSecrets remoteRef where the app treats empty as "not configured":
+#     a remoteRef to a MISSING field stalls the whole ExternalSecret sync,
+#     while an empty field keeps the sync healthy until the real value lands.
 #   REQUIRED: required | optional | prod-only
 seed_field() {
   local area="$1" field="$2" source="$3" required="$4"
@@ -216,13 +228,16 @@ seed_field() {
   case "${source}" in
     hex32) value="$(gen_hex32)" ;;
     b64) value="$(gen_b64_32)" ;;
-    operator) value="$(operator_value "${field}")" ;;
+    operator | operator-or-empty) value="$(operator_value "${field}")" ;;
   esac
 
   if [ -z "${value}" ]; then
     if [ "${req}" = "required" ]; then
       say "MISSING" "${field}" "(${PREFIX}/${area}) — supply via AIVO_SECRET_${field}"
       FAIL=1
+    elif [ "${source}" = "operator-or-empty" ]; then
+      write_field "${area}" "${field}" ""
+      say "seeded-empty" "${field}" "(${PREFIX}/${area}) — field created so the ESO remoteRef resolves; app treats empty as not-configured"
     else
       say "skipped" "${field}" "(${PREFIX}/${area}) — optional, no value supplied"
     fi
@@ -349,9 +364,13 @@ seed_field billing MPESA_WEBHOOK_SECRET operator prod-only
 
 # --- comms (COMM-001..006, COMM-008) ----------------------------------------------
 ensure_doc comms
-put_doc_metadata comms "Comms/Lifecycle" "COMM-001,COMM-002,COMM-003,COMM-004,COMM-005,COMM-006,COMM-008"
+put_doc_metadata comms "Comms/Lifecycle" "COMM-001,COMM-002,COMM-003,COMM-004,COMM-005,COMM-006,COMM-008,COMM-009"
 seed_field comms POSTMARK_API_TOKEN operator required
 seed_field comms POSTMARK_WEBHOOK_SECRET hex32 required
+# COMM-009 — SendGrid (second transactional-email provider; failover partner
+# to Postmark). The chart's externalSecrets block references this field, so it
+# must exist even before an operator supplies the real SG. key.
+seed_field comms SENDGRID_API_KEY operator-or-empty optional
 seed_field comms MAILGUN_WEBHOOK_SIGNING_KEY operator optional
 seed_field comms TWILIO_ACCOUNT_SID operator prod-only
 seed_field comms TWILIO_AUTH_TOKEN operator prod-only

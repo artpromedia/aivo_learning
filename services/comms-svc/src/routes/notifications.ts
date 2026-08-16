@@ -1,6 +1,14 @@
 import { FastifyInstance } from "fastify";
 import { verifyJWT, matchesInternalServiceToken } from "@aivo/security";
-import { sendEmail, sendBatchEmails, isConfigured } from "../lib/postmark.js";
+import { sendEmail, sendBatchEmails, isConfigured as isPostmarkConfigured } from "../lib/postmark.js";
+// Route-level availability is provider-agnostic: any configured provider
+// (Postmark and/or SendGrid) keeps the email endpoints in service.
+import {
+  isEmailConfigured as isConfigured,
+  primaryEmailProvider,
+  configuredEmailProviders,
+} from "../lib/email-dispatch.js";
+import { isSendgridConfigured } from "../providers/sendgrid.js";
 import { getOutboxCounts } from "../lib/email-outbox.js";
 import { renderTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
 import { createLogger } from "@aivo/observability";
@@ -92,15 +100,24 @@ async function requireAdmin(req: any, reply: any) {
   }
 }
 
-// In production, POSTMARK_API_TOKEN is mandatory for the 16 /internal/*
-// email routes: silently returning {status:'dev_mode'} for MFA codes,
-// password-reset links, email verifications, and IEP notifications would
-// be a security and compliance fail-open. Throwing here forces a deploy
-// to fix the configuration before traffic is accepted.
+// In production, a working transactional-email provider is mandatory for the
+// 16 /internal/* email routes: silently returning {status:'dev_mode'} for MFA
+// codes, password-reset links, email verifications, and IEP notifications
+// would be a security and compliance fail-open. Throwing here forces a deploy
+// to fix the configuration before traffic is accepted. Additionally, a
+// declared EMAIL_PROVIDER_PRIMARY whose credential is missing is a
+// misconfiguration, not a silent fall-through to the other provider.
 function assertEmailConfiguredInProd(): void {
-  if (process.env.NODE_ENV === "production" && !isConfigured()) {
+  if (process.env.NODE_ENV !== "production") return;
+  if (!isConfigured()) {
     throw new Error(
-      "POSTMARK_API_TOKEN is required in production — refusing to start comms-svc with email fail-open",
+      "no transactional email provider configured — set POSTMARK_API_TOKEN and/or SENDGRID_API_KEY; refusing to start comms-svc with email fail-open",
+    );
+  }
+  const primary = primaryEmailProvider();
+  if (!configuredEmailProviders().includes(primary)) {
+    throw new Error(
+      `EMAIL_PROVIDER_PRIMARY=${primary} but that provider's credential is not configured — fix the secret or the setting`,
     );
   }
 }
@@ -2359,7 +2376,9 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         : "not_configured";
     const push = fcm === "connected" || apns === "connected" ? "connected" : "not_configured";
     return {
-      postmark: isConfigured() ? "connected" : "not_configured",
+      postmark: isPostmarkConfigured() ? "connected" : "not_configured",
+      sendgrid: isSendgridConfigured() ? "connected" : "not_configured",
+      emailPrimary: primaryEmailProvider(),
       push,
       pushDetail: { fcm, apns },
       sms: isSmsConfigured() ? "connected" : "not_configured",

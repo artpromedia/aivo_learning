@@ -18,10 +18,22 @@ identity-svc ──HTTP──▶ comms-svc /api/comms/internal/verify-email
                               │ workers reserve rows atomically with
                               │ SELECT … FOR UPDATE SKIP LOCKED
                               ▼
-                         Postmark API
-                              │
-                              └── provider webhooks reconcile bounce/complaint
+              provider chain (email-dispatch)
+              primary first — EMAIL_PROVIDER_PRIMARY,
+              default postmark — then automatic failover
+                    ┌─────────┴─────────┐
+                    ▼                   ▼
+               Postmark API        SendGrid API
+                    │
+                    └── Postmark webhooks reconcile bounce/complaint
 ```
+
+Which provider accepted a row is recorded in its `provider_message_id`:
+a bare id is a Postmark MessageID; a `sendgrid:<id>` prefix means SendGrid.
+Failover triggers only for errors a different provider could get right
+(network, 5xx, rate limit, auth/account problems). Message-level rejections
+(invalid recipient, oversize, malformed) dead-letter without failover — the
+same envelope would fail everywhere.
 
 Every comms-svc replica may drain the queue. The atomic row reservation prevents
 duplicate claims; there is no process-wide advisory-lock leader. This is
@@ -67,8 +79,10 @@ delivery.
 
 ### 2. Confirm production configuration
 
-In production/staging, comms-svc refuses to boot when `POSTMARK_API_TOKEN` is
-missing or when either of these local-only switches is enabled:
+In production, comms-svc refuses to boot when NO email provider is configured
+(neither `POSTMARK_API_TOKEN` nor `SENDGRID_API_KEY`), when the declared
+`EMAIL_PROVIDER_PRIMARY`'s credential is missing, or when either of these
+local-only switches is enabled:
 
 ```text
 EMAIL_OUTBOX_WORKER_DISABLED=1
@@ -78,7 +92,10 @@ EMAIL_OUTBOX_DISABLED=1
 Also verify:
 
 - `FROM_EMAIL` is the intended sender;
-- the sender signature or domain is verified in Postmark;
+- the sender domain is verified with EVERY configured provider — Postmark
+  Sender Signatures for Postmark, SendGrid Sender Authentication for SendGrid
+  (failover is useless if the fallback provider's mail gets junked for
+  missing DKIM alignment);
 - identity-svc and comms-svc use the same `INTERNAL_SERVICE_TOKEN` or compatible
   `INTERNAL_SERVICE_KEY`; and
 - identity-svc points to the correct `COMMS_SVC_URL`.
@@ -128,8 +145,11 @@ Interpretation:
   `last_error` and `next_retry_at`.
 - `dead_letter`: permanent provider rejection or retry exhaustion. Correct the
   sender/recipient/template/configuration problem before requeueing.
-- `sent` **with** `provider_message_id`: Postmark explicitly accepted the message.
-  Check provider Activity and webhook-reconciled `bounced`/`complained` states.
+- `sent` **with** `provider_message_id`: a provider explicitly accepted the
+  message — bare id = Postmark, `sendgrid:` prefix = SendGrid. Check that
+  provider's Activity and (for Postmark) webhook-reconciled
+  `bounced`/`complained` states. A SendGrid-accepted row will never appear in
+  Postmark Activity or the diagnosis workflow's Postmark listings.
 - `sent` **without** `provider_message_id`: not authoritative provider proof;
   investigate the duplicate verification-row behavior tracked in issue #43.
 - no row: the originating service never enqueued the message, is using the wrong
@@ -186,6 +206,27 @@ While a rotation is pending, the staging deploy may carry a scoped waiver
 ONLY the `postmark` credential sub-check — db/outbox/worker failures still
 block, and every waived run prints a `WAIVED checks` block in the smoke summary.
 Remove the waiver as soon as the token is rotated; production never sets it.
+
+**SendGrid (second provider, COMM-009).** `SENDGRID_API_KEY` lives in the same
+Vault doc (`aivo-<env>/comms`); the field is pre-seeded EMPTY by
+`scripts/ops/vault-seed-paths.sh` because the chart's externalSecrets remoteRef
+requires it to exist — an empty value simply means "not configured". To enable:
+
+1. Create a SendGrid API key with the **Mail Send** permission (`SG.` prefix).
+2. SendGrid → Settings → **Sender Authentication → Authenticate Your Domain**
+   for the sending domain, add the three CNAMEs it issues (two `s1`/`s2`
+   DKIM CNAMEs + one `em…` return-path CNAME), and Verify. Without this the
+   published DMARC policy junks SendGrid mail exactly like the incident above.
+3. Write the key into Vault: `vault kv patch secret/aivo-<env>/comms
+   SENDGRID_API_KEY=SG.…` (ESO refreshes within ~5 min; restart comms-svc).
+4. `/api/comms/health` then gains a `sendgrid` sub-check (auth + `mail.send`
+   scope). The Diagnose — Email Rail workflow's step 6 header shows both
+   providers' fingerprints and the SendGrid credential probe verdict.
+
+`EMAIL_PROVIDER_PRIMARY` (helm values, default `postmark`) picks who is tried
+first; the other configured provider is automatic failover. Flipping it to
+`sendgrid` is the supported way to route around a broken Postmark account
+without waiting for its fix.
 
 ### 6. Recover historical rows carefully
 

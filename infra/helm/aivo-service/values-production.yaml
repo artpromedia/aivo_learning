@@ -102,6 +102,11 @@ env:
   FROM_NAME: "AIVO Learning"
   SALES_EMAIL: "sales@aivolearning.com"
   SUPPORT_EMAIL: "support@aivolearning.com"
+  # COMM-009 — first-choice transactional-email sender; the other configured
+  # provider (Postmark <-> SendGrid) is automatic failover. Flip to "sendgrid"
+  # to make SendGrid primary once its key is in Vault and the domain is
+  # authenticated in SendGrid.
+  EMAIL_PROVIDER_PRIMARY: "postmark"
   # AI-003 — pinned upstream (never a mutable proxy; unsafe_default resolved).
   OPENAI_API_BASE_URL: "https://api.openai.com/v1"
   # Object storage (MinIO in-cluster). NOTE: the real MinIO runs in namespace
@@ -244,11 +249,17 @@ externalSecrets:
       remoteRef: { key: aivo-prod/billing, property: MPESA_CONSUMER_SECRET }
     - secretKey: MPESA_WEBHOOK_SECRET
       remoteRef: { key: aivo-prod/billing, property: MPESA_WEBHOOK_SECRET }
-    # --- comms — COMM-001/002/004/005/006
+    # --- comms — COMM-001/002/004/005/006/009
     - secretKey: POSTMARK_API_TOKEN
       remoteRef: { key: aivo-prod/comms, property: POSTMARK_API_TOKEN }
     - secretKey: POSTMARK_WEBHOOK_SECRET
       remoteRef: { key: aivo-prod/comms, property: POSTMARK_WEBHOOK_SECRET }
+    # COMM-009 — second email provider (failover / switchable primary). The
+    # Vault field must EXIST (empty string = "not configured" to the service);
+    # scripts/ops/vault-seed-paths.sh seeds it — a missing field stalls the
+    # whole comms-svc-secrets ESO sync.
+    - secretKey: SENDGRID_API_KEY
+      remoteRef: { key: aivo-prod/comms, property: SENDGRID_API_KEY }
     - secretKey: TWILIO_ACCOUNT_SID
       remoteRef: { key: aivo-prod/comms, property: TWILIO_ACCOUNT_SID }
     - secretKey: TWILIO_AUTH_TOKEN
