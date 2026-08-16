@@ -106,7 +106,9 @@ env:
   # provider (Postmark <-> SendGrid) is automatic failover. Flip to "sendgrid"
   # to make SendGrid primary once its key is in Vault and the domain is
   # authenticated in SendGrid.
-  EMAIL_PROVIDER_PRIMARY: "postmark"
+  # 2026-08-16: SendGrid primary — Postmark account suspended/blackholing after
+  # the Aug 10 token-abuse incident; revert only after Postmark is remediated.
+  EMAIL_PROVIDER_PRIMARY: "sendgrid"
   # AI-003 — pinned upstream (never a mutable proxy; unsafe_default resolved).
   OPENAI_API_BASE_URL: "https://api.openai.com/v1"
   # Object storage (MinIO in-cluster). NOTE: the real MinIO runs in namespace
