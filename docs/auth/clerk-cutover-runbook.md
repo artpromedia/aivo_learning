@@ -79,6 +79,14 @@ sum by (reason) (rate(clerk_webhook_failure_total[15m]))
    left untouched. Run it once with mode `check` afterwards to see
    FOUND/MISSING per field.
 
+   **Bastion path:** `scripts/ops/set-clerk-keys.sh <env>` prompts for and
+   writes the three core fields (`CLERK_SECRET_KEY`,
+   `CLERK_WEBHOOK_SIGNING_SECRET`, `CLERK_JWT_KEY`). It does **not** write
+   `CLERK_ISSUER` or `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, which the exchange
+   and the web sign-in need before any flip away from `legacy` — top those
+   up with the workflow above (already-present fields are skipped) or the
+   CLI below.
+
    **Manual CLI fallback:**
 
 ```bash

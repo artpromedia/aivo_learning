@@ -12,7 +12,7 @@
 # existing Vault doc. Run on the bastion (needs kubectl + vault + python3).
 #
 # Usage:
-#   VAULT_ADDR=... bash restore-staging-comms-vault.sh
+#   VAULT_ADDR=... bash restore-vault-doc-from-secret.sh
 # =============================================================================
 set -euo pipefail
 
