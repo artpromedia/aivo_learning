@@ -19,6 +19,11 @@ on:
         description: "Log window (kubectl --since syntax, e.g. 30m, 3h)"
         type: string
         default: "3h"
+      service:
+        description: "Deployment whose logs to inspect"
+        type: choice
+        options: [identity-svc, web-platform-admin, comms-svc]
+        default: identity-svc
 
 permissions:
   contents: read
@@ -36,6 +41,7 @@ jobs:
       # User input — consumed only via this env var and regex-validated before
       # first use (never interpolated into run bodies).
       SINCE: ${{ inputs.since }}
+      SERVICE: ${{ inputs.service }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,15 +66,15 @@ jobs:
             exit 1
           fi
 
-      - name: 1 — identity-svc rollout and pod state
+      - name: 1 — rollout and pod state
         run: |
           set -uo pipefail
           {
-            echo "## Identity auth diagnosis (${NAMESPACE}, window ${SINCE})"
+            echo "## Auth diagnosis — ${SERVICE} (${NAMESPACE}, window ${SINCE})"
             echo '### 1. rollout / pod state'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          OUT="$(kubectl -n "${NAMESPACE}" get deploy identity-svc -o wide 2>&1; kubectl -n "${NAMESPACE}" get pods -o wide 2>&1 | { grep identity-svc || echo "no identity-svc pods listed"; })"
+          OUT="$(kubectl -n "${NAMESPACE}" get deploy "${SERVICE}" -o wide 2>&1; kubectl -n "${NAMESPACE}" get pods -o wide 2>&1 | { grep "${SERVICE}" || echo "no ${SERVICE} pods listed"; })"
           echo "${OUT}"
           {
             echo "${OUT}"
@@ -78,8 +84,8 @@ jobs:
       - name: 2 — error-shaped log entries (masked)
         run: |
           set -uo pipefail
-          OUT="$(kubectl -n "${NAMESPACE}" logs deploy/identity-svc --all-containers --timestamps --since="${SINCE}" 2>&1 \
-                 | node scripts/ci/diagnose-identity/error-log-filter.mjs)" || true
+          OUT="$(kubectl -n "${NAMESPACE}" logs deploy/"${SERVICE}" --all-containers --timestamps --since="${SINCE}" 2>&1 \
+                 | env "DIAG_SERVICE=${SERVICE}" node scripts/ci/diagnose-identity/error-log-filter.mjs)" || true
           echo "${OUT}"
           {
             echo '### 2. error-shaped log entries'

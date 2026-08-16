@@ -299,6 +299,9 @@ ensure_doc identity
 put_doc_metadata identity "Identity" "ID-001,ID-002,ID-003,ID-009,ID-012,ID-013,ID-016,ID-018,ID-019,ID-022"
 seed_field identity AUTH_SECRET hex32 required
 seed_field identity COOKIE_SECRET hex32 required
+# ID-026 — signs the post-login surface-routing cookie; identity-svc skips
+# the cookie (logged) when absent, but provision it so routing works.
+seed_field identity SURFACE_COOKIE_SECRET hex32 required
 seed_field identity MFA_ENCRYPTION_KEY b64 required
 
 # JWT RS256 keypair — both-or-neither; a half-pair breaks every verifier.

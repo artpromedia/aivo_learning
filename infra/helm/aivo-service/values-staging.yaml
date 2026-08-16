@@ -247,6 +247,9 @@ externalSecrets:
       remoteRef: { key: aivo-staging/identity, property: AUTH_SECRET }
     - secretKey: COOKIE_SECRET
       remoteRef: { key: aivo-staging/identity, property: COOKIE_SECRET }
+    # ID-026 — surface-routing cookie HMAC (seed Vault first; see production note).
+    - secretKey: SURFACE_COOKIE_SECRET
+      remoteRef: { key: aivo-staging/identity, property: SURFACE_COOKIE_SECRET }
     - secretKey: JWT_PRIVATE_KEY
       remoteRef: { key: aivo-staging/identity, property: JWT_PRIVATE_KEY }
     - secretKey: JWT_PUBLIC_KEY
