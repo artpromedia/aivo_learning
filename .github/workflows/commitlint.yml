@@ -40,6 +40,19 @@ jobs:
             "Fix learner onboarding baseline flow"
             "docs+test(curriculum-sync): honest source/license status matrix; registry parity tests"
             "feat(adult+ranker): explicit adult capability state + policy-ranker promotion workflow"
+            # Pre-gate subjects riding in already-merged (but not yet on main)
+            # session branches; rewriting them would invalidate stacked work.
+            "fix(web,mobile): stop rendering per-learner plans as \"Up to 0 learners\""
+            "feat(platform-admin,admin-svc): durable per-operator notification read state"
+            "fix(deploy+ci): self-heal immutable-selector legacy Deployments; cap CI build concurrency"
+            "fix(i18n,web,mobile): localize canonical IEP copy; resolve learner names — greens design-system, mobile copy, i18n gates"
+            "feat(interop,e2e): Ed-Fi IDEA-event + service-delivery sources live; E2E seeds fully via real routes"
+            "feat(iep-svc,db): IDEA-event routes + timeline read model, screen read models, overlay resolver + fictional state pack, sped RLS, OpenAPI client"
+            "Refresh i18n matrix for the merged tree (12559 keys, all locales at parity)"
+            "Update dashboard-freshness E2E to the Spec 4 audience contract"
+            "feat(iep-svc,db): wave-3 integration follow-ups — transitions table, rights transfer, linked notices, unlinked observations, pack seeding + legal gate, saga re-trigger, evidence tools, exports"
+            "Land the remaining design-program items: structural agent actions, adult review reads/RBAC, mobile agent UI, 8 domain patterns, tutor-ops lifecycle backend"
+            "feat(data-rights+debt): licensed corpus acquisition, de-id extractor, PII/secrets scanners, TAP-15 gate parity, TAP-12 renderers"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0
