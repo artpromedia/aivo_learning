@@ -63,11 +63,18 @@ const ALLOW_MISSING_PARITY = new Set([
 
 // Components that are intentionally rendered by NAME-MATCH switches rather
 // than as a JSX element (e.g. when App.tsx dispatches by `screen` string).
-// We accept these as long as the component file exists. Empty on purpose:
-// the generic StandardPage fallback was deleted (App.tsx now defaults to the
-// signed-in role's home dashboard), so every parity component must be
-// mounted directly.
-const ALLOW_UNROUTED_COMPONENTS = new Set([]);
+// We accept these as long as the component file exists. Kept minimal on
+// purpose: the generic StandardPage fallback was deleted (App.tsx now
+// defaults to the signed-in role's home dashboard), so every parity
+// component must be mounted directly — the sole exception is the pre-auth
+// learner world, which the Login screen hosts before any session exists
+// (same carve-out check-mobile-web-parity.mjs makes for Login-hosted
+// surfaces).
+const ALLOW_UNROUTED_COMPONENTS = new Set([
+  // Learner PIN gate (web /learner/pin) — rendered by screens/Login.tsx in
+  // learner mode, never by the authenticated App.tsx shell (ADR 0022).
+  "PinGate",
+]);
 
 // Components that are exported under one name but rendered via a TAB switch
 // inside another component (parity allowed even if not directly in App.tsx).
@@ -122,7 +129,13 @@ function walkPages(dir) {
 }
 
 function webRouteKey(file, roleDir) {
-  const rel = path.relative(roleDir, path.dirname(file)).split(path.sep).join("/");
+  const rel = path
+    .relative(roleDir, path.dirname(file))
+    .split(path.sep)
+    // Next.js route groups — "(app)", "(auth)" — never appear in URLs, so
+    // parity keys must not contain them either.
+    .filter((seg) => !(seg.startsWith("(") && seg.endsWith(")")))
+    .join("/");
   return rel === "" ? "" : rel;
 }
 
