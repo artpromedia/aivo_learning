@@ -126,6 +126,12 @@ env:
   INTEGRATION_OAUTH_CALLBACK_URL: "https://api.staging.aivolearning.com/api/integrations/oauth/callback"
   INTEGRATION_OAUTH_COMPLETE_URL: "https://app.staging.aivolearning.com/api/integrations/oauth/complete"
   INTEGRATION_OAUTH_REDIRECT_URIS: "https://api.staging.aivolearning.com/api/integrations/oauth/callback"
+  # Public app origin. integration-svc's boot contract requires it in
+  # production-like envs (OAuth completion redirects, LTI return targets —
+  # services/integration-svc/src/boot-env.ts); the requirement lay dormant
+  # until a rebuilt image restarted the pod, then crash-looped staging
+  # Deploy #486's backend rollout. Same host the OAuth complete URL uses.
+  APP_URL: "https://app.staging.aivolearning.com"
   # BILL-007 — Apple StoreKit config (staging verifies against the sandbox).
   # APPLE_APP_APPLE_ID (numeric) comes from App Store Connect — the chart
   # skips empty env values, so this renders nothing until it is set.
