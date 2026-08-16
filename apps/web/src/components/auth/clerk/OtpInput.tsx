@@ -43,10 +43,10 @@ export function OtpInput({
   const activeIndex = Math.min(value.length, length - 1);
 
   return (
-    <div
-      className="relative"
-      onClick={() => inputRef.current?.focus()}
-    >
+    // No click handler needed: the real input stretches over the whole cell
+    // row (absolute inset-0 z-10), so pointer, keyboard, and screen-reader
+    // interaction all land on the one genuine form control.
+    <div className="relative">
       <input
         ref={inputRef}
         id={id}

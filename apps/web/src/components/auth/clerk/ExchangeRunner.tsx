@@ -17,7 +17,11 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useClerk } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
-import { Loader2, AlertTriangle, ShieldAlert, WifiOff, UserRoundX, Building2 } from "lucide-react";
+// School (not Building2) for the tenant interstitials: Building2 is this
+// codebase's canonical SSO-button glyph and the rostering audit treats any
+// Building2 render as an SSO surface — these cards are tenant-state notices,
+// not SSO entry points.
+import { Loader2, AlertTriangle, ShieldAlert, WifiOff, UserRoundX, School } from "lucide-react";
 import {
   runContextExchange,
   type ExchangeFailureKind,
@@ -119,7 +123,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
       return (
         <StatusCard
           tone="warn"
-          icon={<Building2 className="size-8" aria-hidden />}
+          icon={<School className="size-8" aria-hidden />}
           title={t("suspendedTitle")}
           body={t("suspendedBody")}
           primary={{ label: t("backToSignin"), onPress: signOutToStart }}
@@ -129,7 +133,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
       return (
         <StatusCard
           tone="info"
-          icon={<Building2 className="size-8" aria-hidden />}
+          icon={<School className="size-8" aria-hidden />}
           title={t("legacyOnlyTitle")}
           body={t("legacyOnlyBody")}
           primary={{ label: t("legacyOnlyCta"), onPress: () => router.push("/signin/legacy") }}

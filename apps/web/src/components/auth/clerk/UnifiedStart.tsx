@@ -137,7 +137,7 @@ export function UnifiedStart() {
 
       <div className="mt-5 rounded-input border border-teal-100 bg-teal-50 px-4 py-3.5 text-center">
         <Link
-          href="/signin/learner"
+          href="/learner/pin"
           onClick={() => trackAuthEvent("auth_method_selected", { method: "learner" })}
           className="inline-flex min-h-[44px] items-center font-heading text-[15px] font-bold text-teal-700 hover:underline"
         >

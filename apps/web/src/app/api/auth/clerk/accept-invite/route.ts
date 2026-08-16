@@ -66,6 +66,32 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return err("identity_temporarily_unavailable", 502);
   }
   const text = await upstream.text().catch(() => "");
+  // Best-effort audit mirror of a successful acceptance (identity-svc holds
+  // the authoritative CLERK_INVITE_ACCEPTED event + invitation state).
+  if (upstream.ok) {
+    try {
+      const data = JSON.parse(text) as {
+        user?: { id?: string; tenantId?: string; role?: string };
+      };
+      if (data.user?.id && data.user.tenantId) {
+        const { getDb } = await import("@/server/db/client");
+        const { appendAudit } = await import("@/server/core/audit");
+        await appendAudit(await getDb(), {
+          tenantId: data.user.tenantId,
+          actorId: data.user.id,
+          actorRole: data.user.role ?? "unknown",
+          action: "auth.clerk.invite_accept",
+          resource: `user/${data.user.id}`,
+          subjectId: data.user.id,
+          outcome: "OK",
+          // Never the invitation token — role/tenant scope only.
+          details: { role: data.user.role ?? "unknown" },
+        });
+      }
+    } catch {
+      /* audit append must never break acceptance */
+    }
+  }
   return new NextResponse(text.length > 0 ? text : JSON.stringify({}), {
     status: upstream.status,
     headers: { "content-type": "application/json" },

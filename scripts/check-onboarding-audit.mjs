@@ -364,7 +364,11 @@ function auditVerify() {
     for (const e of entries) {
       const full = path.join(dir, e.name);
       if (e.isDirectory()) {
-        if (e.name.includes("verify") && /email|verify/i.test(e.name)) {
+        // Only the verification-LINK landing surface counts (directories
+        // literally named "verify-email"): the Clerk OTP steps live under
+        // .../email/verify and .../signin/verify and are a different surface
+        // (codes verified by Clerk, not the identity-svc token endpoint).
+        if (e.name === "verify-email") {
           const pagePath = path.join(full, "page.tsx");
           if (fs.existsSync(pagePath)) {
             foundVerifyPage = relativize(pagePath);
@@ -644,7 +648,10 @@ function auditInvitations() {
   // the same view regardless of result is the partially_implemented case.
   const tokenPage = readRel("apps/web/src/app/invite/[token]/page.tsx");
   if (tokenPage) {
-    const hasRedirect = /redirect\(\s*[`"']\/signin/.test(tokenPage);
+    // Accept both a literal first argument and a short expression (ternary /
+    // helper) whose branches produce a /signin URL — the Clerk rollout wraps
+    // the redirect target in clerkWebEnabled() ? … : … .
+    const hasRedirect = /redirect\(\s*[\s\S]{0,200}?["'`]\/signin/.test(tokenPage);
     const callsGet = /getCurrentUser|requireUser/.test(tokenPage);
     if (!hasRedirect) {
       const ln = findLine(tokenPage, /AcceptInviteView|return\s*</) || 1;

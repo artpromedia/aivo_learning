@@ -42,6 +42,31 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "identity_temporarily_unavailable" }, { status: 502 });
   }
   const text = await upstream.text().catch(() => "");
+  // Best-effort audit mirror of a successful native exchange (identity-svc
+  // audits authoritatively; this preserves the web-side trail contract).
+  if (upstream.ok) {
+    try {
+      const data = JSON.parse(text) as {
+        user?: { id?: string; tenantId?: string; role?: string };
+      };
+      if (data.user?.id && data.user.tenantId) {
+        const { getDb } = await import("@/server/db/client");
+        const { appendAudit } = await import("@/server/core/audit");
+        await appendAudit(await getDb(), {
+          tenantId: data.user.tenantId,
+          actorId: data.user.id,
+          actorRole: data.user.role ?? "unknown",
+          action: "auth.clerk.exchange",
+          resource: `user/${data.user.id}`,
+          subjectId: data.user.id,
+          outcome: "OK",
+          details: { surface: "native" },
+        });
+      }
+    } catch {
+      /* audit append must never break the exchange */
+    }
+  }
   // Status + JSON verbatim; NEVER set cookies on this surface.
   return new NextResponse(text.length > 0 ? text : JSON.stringify({}), {
     status: upstream.status,

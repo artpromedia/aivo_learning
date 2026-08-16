@@ -40,7 +40,9 @@ export function WelcomeScreen({
       return;
     }
     setPending(true);
-    router.push("/onboarding");
+    // The parent home hosts the existing add-learner onboarding entry — no
+    // learner/tenant/subscription is created here (canonical flows own that).
+    router.push("/parent/home");
   };
 
   return (

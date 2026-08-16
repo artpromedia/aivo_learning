@@ -100,6 +100,27 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     maxAgeSeconds: clerkSessionMaxAgeSeconds(result.data.expiresIn),
   });
 
+  // Best-effort audit mirror (identity-svc audits the exchange
+  // authoritatively) — a DB hiccup must never break sign-in.
+  if (session.tenantId) {
+    try {
+      const { getDb } = await import("@/server/db/client");
+      const { appendAudit } = await import("@/server/core/audit");
+      await appendAudit(await getDb(), {
+        tenantId: session.tenantId,
+        actorId: session.userId,
+        actorRole: session.role,
+        action: "auth.clerk.session",
+        resource: `user/${session.userId}`,
+        subjectId: session.userId,
+        outcome: "OK",
+        details: { resolution: result.data.onboarding?.resolution ?? "linked" },
+      });
+    } catch {
+      /* audit append must never break sign-in */
+    }
+  }
+
   const { user, availableRoles, activeContext, contexts, onboarding } = result.data;
   return NextResponse.json({
     user,

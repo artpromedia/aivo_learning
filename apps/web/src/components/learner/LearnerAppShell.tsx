@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Menu, ShieldCheck, LogOut, Settings } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
-import { signOutAction } from "@/lib/auth/actions";
 import { Avatar } from "@/components/primitives/Avatar";
 import { Popover } from "@/components/primitives/Popover";
 
@@ -49,14 +48,14 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
             >
               <Settings className="size-4" aria-hidden /> Settings
             </Link>
-            <form action={signOutAction}>
-              <button
-                type="submit"
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold text-orange-700 hover:bg-surface"
-              >
-                <LogOut className="size-4" aria-hidden /> {tShell("signOut")}
-              </button>
-            </form>
+            {/* Contract H3: leaving learner mode goes through the adult
+                release screen (/learner/exit) — never a one-tap bypass. */}
+            <Link
+              href="/learner/exit"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold text-orange-700 hover:bg-surface"
+            >
+              <LogOut className="size-4" aria-hidden /> {tShell("signOut")}
+            </Link>
           </Popover>
         </div>
       </header>
