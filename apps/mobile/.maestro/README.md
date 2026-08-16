@@ -57,6 +57,26 @@ them; Maestro injects `MAESTRO_*`-prefixed shell variables into flows).
 | `MAESTRO_PRO_SUBJECT` | `parent-pro-subject-selection` | An eligible, currently **unselected** Pro subject name (e.g. `Science`). The flow toggles it on, saves, then reverts. |
 | `MAESTRO_INVITE_TOKEN` | `push-deeplink-open` | A seeded invitation token (identity or collaboration invite). |
 | `MAESTRO_FOREIGN_LEARNER_ID` / `MAESTRO_FOREIGN_LEARNER_NAME` | `cross-tenant-denial` | A learner id + display name seeded under a **different tenant** — the name is the leak marker that must never render. |
+| `MAESTRO_CLERK_EMAIL` / `MAESTRO_CLERK_OTP` | `clerk-adult-signin` | A Clerk **test-mode** address (`…+clerk_test@example.com`) and the instance's fixed test OTP (`424242`). See the Clerk section below. |
+
+## Clerk adult sign-in (tag: `clerk`)
+
+`clerk-adult-signin.yaml` is tagged `clerk` and must only run against a build
+whose profile sets `EXPO_PUBLIC_AUTH_PROVIDER=dual|clerk` **and** a `pk_test_…`
+publishable key for a Clerk instance with test mode enabled (ADR 0022 — never
+a production instance). Everywhere else, exclude it:
+
+```bash
+maestro test apps/mobile/.maestro --exclude-tags clerk -e …
+# On a Clerk-configured runner:
+maestro test apps/mobile/.maestro/flows/clerk-adult-signin.yaml \
+  -e MAESTRO_CLERK_EMAIL=jane+clerk_test@example.com -e MAESTRO_CLERK_OTP=424242
+```
+
+Clerk test mode short-circuits real email delivery for `+clerk_test`
+addresses and accepts the fixed code, so no mailbox automation is needed; the
+AIVO exchange (`/api/auth/clerk/exchange`) still runs for real against the
+seeded backend — the flow proves the whole chain into the signed-in shell.
 
 ## Flow inventory
 

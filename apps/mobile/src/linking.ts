@@ -67,6 +67,9 @@ export function parseDeepLink(url: string | null | undefined): DeepLink | null {
       const token = query.token || welcomeToken || "";
       if (token) return { kind: "accept-invite", token };
     }
+    // Clerk-era invitation links (ADR 0022): aivo://invite/:token — token in
+    // the PATH, same dedicated pre-auth surface as accept-invite.
+    if (segments[0] === "invite" && segments[1]) return { kind: "accept-invite", token: segments[1] };
     return segments.length > 0 ? { kind: "path", segments, query, fragment } : null;
   }
   let path = "";
@@ -109,6 +112,9 @@ export function parseDeepLink(url: string | null | undefined): DeepLink | null {
     const token = query.token || welcomeToken || "";
     if (token) return { kind: "accept-invite", token };
   }
+  // Clerk-era invitation links (ADR 0022): aivo://invite/:token and
+  // https://app.aivolearning.com/invite/:token — token in the PATH.
+  if (segments[0] === "invite" && segments[1]) return { kind: "accept-invite", token: segments[1] };
   if (segments.length > 0) return { kind: "path", segments, query, fragment };
   return null;
 }

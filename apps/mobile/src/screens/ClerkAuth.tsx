@@ -1,0 +1,1436 @@
+/**
+ * Clerk adult authentication flow (ADR 0022, design contract clerk-auth-ux.md).
+ *
+ * The unified start (A) replaces the pre-auth role picker: identity first, and
+ * AIVO assigns roles server-side AFTER the exchange — nothing here ever asserts
+ * a role or tenant. Learners never enter this flow (the "I'm a learner" button
+ * hands back to the existing picker + PIN world, byte-identical).
+ *
+ * Success is shown ONLY after BOTH Clerk verification AND the AIVO context
+ * exchange succeed (screen X): the exchange interstitial never claims success
+ * while pending, and an exchange failure keeps the Clerk session — only the
+ * exchange is retried.
+ *
+ * OAuth (Google/Apple/Microsoft) runs through Clerk's Expo SSO flow with an
+ * expo-auth-session redirect back into the app scheme. CLERK DASHBOARD SETUP:
+ * under "Native applications", register the redirect URL `aivo://sso-callback`
+ * (plus the iOS bundle id `com.aivolearning.aivo` and the Android package
+ * `com.aivo.mobile`) — without it the browser hand-off cannot return.
+ *
+ * Copy: namespace `auth.*` in the shared catalog (contract §5) — the same keys
+ * the web flow renders, so the two clients cannot drift.
+ */
+import * as React from "react";
+import {
+  ActivityIndicator,
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import * as WebBrowser from "expo-web-browser";
+import { makeRedirectUri } from "expo-auth-session";
+import Svg, { Path, Rect } from "react-native-svg";
+import {
+  isClerkAPIResponseError,
+  useAuth,
+  useSignIn,
+  useSignUp,
+  useSSO,
+} from "@clerk/expo";
+import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
+import { Icon } from "@mobile/icons";
+import { OtpInput } from "@mobile/components/auth/OtpInput";
+import { exchangeClerkSession, type ClerkSessionOutcome } from "@mobile/auth";
+import type { ClerkTokenSource } from "@mobile/clerkExchange";
+import { useApp } from "@mobile/AppContext";
+
+// Finishes any auth session the OS browser left half-open (no-op on native
+// cold paths, required for the web preview target).
+WebBrowser.maybeCompleteAuthSession();
+
+const LOGO = require("@assets/aivo-logo-purple.png");
+
+/** The OAuth return address registered in the Clerk Dashboard (see header). */
+const SSO_REDIRECT = () => makeRedirectUri({ scheme: "aivo", path: "sso-callback" });
+
+// ---------------------------------------------------------------------------
+// Small pure helpers
+// ---------------------------------------------------------------------------
+
+/** "jane.doe@gmail.com" → "j•••@gmail.com" for display; the SR label reads the
+ *  domain naturally instead of the bullets (§6). */
+function maskEmail(email: string): string {
+  const at = email.indexOf("@");
+  if (at <= 0) return email;
+  return `${email[0]}•••${email.slice(at)}`;
+}
+
+/** "+15551234567" → "+1 ••• ••• 4567". */
+function maskPhone(phone: string): string {
+  const tail = phone.replace(/[^0-9]/g, "").slice(-4);
+  return `••• ••• ${tail}`;
+}
+
+const EMAIL_RE = /.+@.+\..+/;
+/** E.164-ish: "+" then 8–15 digits. Display formatting never mutates this. */
+const PHONE_RE = /^\+[0-9]{8,15}$/;
+
+// ---------------------------------------------------------------------------
+// Provider marks (monochrome by design-token rule: raw brand hex is banned by
+// the token audit outside tokens.json, so the marks render single-colour).
+// ---------------------------------------------------------------------------
+
+function GoogleMark({ color, size = 18 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        fill={color}
+        d="M21.35 11.1H12v3.7h5.4c-.5 2.4-2.6 3.9-5.4 3.9a6 6 0 1 1 0-12c1.5 0 2.9.55 4 1.45l2.8-2.8A9.9 9.9 0 0 0 12 2a10 10 0 1 0 0 20c5.7 0 9.6-4 9.6-9.7 0-.4-.1-.8-.25-1.2Z"
+      />
+    </Svg>
+  );
+}
+
+function AppleMark({ color, size = 18 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        fill={color}
+        d="M16.36 12.94c-.02-2.04 1.67-3.02 1.75-3.07-.95-1.39-2.43-1.58-2.96-1.6-1.26-.13-2.45.74-3.09.74-.63 0-1.62-.72-2.66-.7-1.37.02-2.63.8-3.33 2.02-1.42 2.46-.36 6.1 1.02 8.1.67.98 1.48 2.08 2.54 2.04 1.02-.04 1.4-.66 2.63-.66 1.22 0 1.57.66 2.65.64 1.1-.02 1.79-1 2.46-1.98.77-1.13 1.09-2.23 1.11-2.29-.02-.01-2.13-.82-2.12-3.24ZM14.3 6.93c.56-.68.94-1.62.84-2.57-.81.03-1.79.54-2.37 1.22-.52.6-.98 1.57-.86 2.5.9.07 1.82-.46 2.39-1.15Z"
+      />
+    </Svg>
+  );
+}
+
+function MicrosoftMark({ color, size = 18 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Rect x="3" y="3" width="8.5" height="8.5" fill={color} />
+      <Rect x="12.5" y="3" width="8.5" height="8.5" fill={color} opacity={0.75} />
+      <Rect x="3" y="12.5" width="8.5" height="8.5" fill={color} opacity={0.75} />
+      <Rect x="12.5" y="12.5" width="8.5" height="8.5" fill={color} opacity={0.55} />
+    </Svg>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Shared scaffold
+// ---------------------------------------------------------------------------
+
+function ClerkCard({
+  title,
+  sub,
+  onBack,
+  backLabel,
+  children,
+}: {
+  title: string;
+  sub?: string;
+  onBack?: () => void;
+  backLabel?: string;
+  children: React.ReactNode;
+}) {
+  const t = useTranslations("auth");
+  // Secure footer copy is shared with the legacy auth screens (one catalog).
+  const tm = useTranslations("mobile.pages.authScreens");
+  return (
+    <ScrollView
+      contentContainerStyle={s.scroll}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={s.card}>
+        <Image source={LOGO} style={s.logo} />
+        <Text style={s.title} accessibilityRole="header">{title}</Text>
+        {sub ? <Text style={s.sub}>{sub}</Text> : null}
+        {children}
+        {onBack ? (
+          <Pressable onPress={onBack} style={s.back} hitSlop={8} accessibilityRole="button">
+            <Text style={s.backText}>{backLabel ?? t("code.restartCta")}</Text>
+          </Pressable>
+        ) : null}
+        <View style={s.secure}>
+          <Icon name="shield" size={14} color={C.primary} />
+          <Text style={s.secureText}>{tm("secureFooter")}</Text>
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+function Cta({ label, onPress, disabled, busy }: { label: string; onPress: () => void; disabled?: boolean; busy?: boolean }) {
+  return (
+    <Pressable
+      onPress={disabled || busy ? undefined : onPress}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled, busy: !!busy }}
+      style={[s.cta, (disabled || busy) && { opacity: 0.55 }, !disabled && !busy && shadowPurple(10)]}
+    >
+      <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+        {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.ctaText}>{label}</Text>}
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
+/** 30s resend countdown (§4 ResendButton): announces readiness politely. */
+function ResendRow({ onResend, busy }: { onResend: () => Promise<void>; busy: boolean }) {
+  const t = useTranslations("auth");
+  const [seconds, setSeconds] = React.useState(30);
+  React.useEffect(() => {
+    if (seconds <= 0) return;
+    const id = setInterval(() => setSeconds((v) => v - 1), 1000);
+    return () => clearInterval(id);
+  }, [seconds]);
+  const ready = seconds <= 0;
+  return (
+    <Pressable
+      style={s.linkRow}
+      hitSlop={8}
+      disabled={!ready || busy}
+      accessibilityRole="button"
+      accessibilityLiveRegion="polite"
+      accessibilityLabel={ready ? t("code.resendReady") : undefined}
+      onPress={() => {
+        setSeconds(30);
+        void onResend();
+      }}
+    >
+      <Text style={s.linkText}>
+        {ready ? (
+          <Text style={s.linkAccent}>{t("code.resend")}</Text>
+        ) : (
+          t("code.resendIn", { time: `0:${String(seconds).padStart(2, "0")}` })
+        )}
+      </Text>
+    </Pressable>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Flow state
+// ---------------------------------------------------------------------------
+
+type CodeFlow = "signin" | "signup";
+
+type Step =
+  | { id: "start" }
+  | { id: "email" }
+  | { id: "email-code"; identifier: string; flow: CodeFlow }
+  | { id: "phone" }
+  | { id: "sms-code"; identifier: string; flow: CodeFlow }
+  | { id: "password" }
+  | { id: "sso" }
+  | { id: "mfa" }
+  | { id: "exchange" };
+
+export interface ClerkAdultAuthProps {
+  /** Pre-selected plan from an aivo://signin?plan=… link — forwarded into the
+   *  exchange body so the choice survives authentication. */
+  plan?: string | null;
+  /** "I'm a learner" → the existing picker + PIN world (unchanged). */
+  onLearner: () => void;
+}
+
+/**
+ * The adult sign-in flow orchestrator. Mounted by Login when the build's
+ * auth-provider mode is not legacy; must live under ClerkProvider.
+ */
+export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
+  const t = useTranslations("auth");
+  // @clerk/expo 4.x exposes the "future" custom-flow resources: methods return
+  // `{ error }` instead of throwing, and a completed attempt is promoted to
+  // the active session via `finalize()`.
+  const { signIn } = useSignIn();
+  const { signUp } = useSignUp();
+  const { startSSOFlow } = useSSO();
+
+  const [step, setStep] = React.useState<Step>({ id: "start" });
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<string | null>(null);
+
+  // Warm the Android custom tab so the OAuth hand-off opens instantly.
+  React.useEffect(() => {
+    void WebBrowser.warmUpAsync().catch(() => {});
+    return () => {
+      void WebBrowser.coolDownAsync().catch(() => {});
+    };
+  }, []);
+
+  const go = React.useCallback((next: Step) => {
+    setError(null);
+    setNotice(null);
+    setStep(next);
+  }, []);
+
+  /** Honest, enumeration-safe copy for a returned Clerk error. */
+  const errorMessage = React.useCallback(
+    (error: { code?: string } | null): string => {
+      const code = error?.code ?? "";
+      if (code === "form_code_incorrect") return t("code.incorrect");
+      if (code === "verification_expired") return t("code.expired");
+      if (code === "too_many_requests") return t("code.rate");
+      if (code.includes("network")) return t("code.offline");
+      return t("code.service");
+    },
+    [t],
+  );
+
+  // ── Social (D) ────────────────────────────────────────────────────────────
+  const onSocial = React.useCallback(
+    async (provider: "google" | "apple" | "microsoft") => {
+      if (busy) return;
+      setBusy(true);
+      setError(null);
+      setNotice(null);
+      try {
+        const { createdSessionId, setActive, signIn: ssoSignIn, signUp: ssoSignUp, authSessionResult } =
+          await startSSOFlow({ strategy: `oauth_${provider}`, redirectUrl: SSO_REDIRECT() });
+        if (createdSessionId && setActive) {
+          await setActive({ session: createdSessionId });
+          go({ id: "exchange" });
+          return;
+        }
+        if (authSessionResult?.type === "cancel" || authSessionResult?.type === "dismiss") {
+          // Canceled is a DISTINCT state, not an error (contract A/D).
+          setNotice(t("social.canceledBody"));
+          return;
+        }
+        if (ssoSignIn?.status === "needs_second_factor") {
+          go({ id: "mfa" });
+          return;
+        }
+        if (ssoSignUp && ssoSignUp.unverifiedFields?.includes("email_address")) {
+          // Provider shared an unverified address (D.verify-email): confirm it
+          // with an email code through the SAME code screen.
+          await signUp.verifications.sendEmailCode();
+          go({ id: "email-code", identifier: ssoSignUp.emailAddress ?? "", flow: "signup" });
+          return;
+        }
+        setError(t("social.errorBody"));
+      } catch (e) {
+        setError(isClerkAPIResponseError(e) ? t("social.errorBody") : t("code.offline"));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, startSSOFlow, signUp, go, t],
+  );
+
+  // ── Email code (B1 → B2) ─────────────────────────────────────────────────
+  const startEmail = React.useCallback(
+    async (email: string) => {
+      if (busy) return;
+      setBusy(true);
+      setError(null);
+      const { error } = await signIn.emailCode.sendCode({ emailAddress: email });
+      if (!error) {
+        go({ id: "email-code", identifier: email, flow: "signin" });
+        setBusy(false);
+        return;
+      }
+      if (error.code === "form_identifier_not_found") {
+        // New address → sign-up. The next screen is IDENTICAL either way
+        // (enumeration-safe); AIVO assigns PARENT server-side at exchange.
+        const created = await signUp.create({ emailAddress: email });
+        if (!created.error) {
+          const sent = await signUp.verifications.sendEmailCode();
+          if (!sent.error) {
+            go({ id: "email-code", identifier: email, flow: "signup" });
+            setBusy(false);
+            return;
+          }
+          setError(errorMessage(sent.error));
+        } else {
+          setError(errorMessage(created.error));
+        }
+      } else {
+        setError(errorMessage(error));
+      }
+      setBusy(false);
+    },
+    [busy, signIn, signUp, go, errorMessage],
+  );
+
+  const verifyEmailCode = React.useCallback(
+    async (code: string, flow: CodeFlow) => {
+      if (busy) return;
+      setBusy(true);
+      setError(null);
+      if (flow === "signup") {
+        const { error } = await signUp.verifications.verifyEmailCode({ code });
+        if (error) {
+          setError(errorMessage(error));
+        } else if (signUp.status === "complete") {
+          const fin = await signUp.finalize();
+          if (fin.error) setError(errorMessage(fin.error));
+          else {
+            go({ id: "exchange" });
+            setBusy(false);
+            return;
+          }
+        } else {
+          setError(t("code.service"));
+        }
+      } else {
+        const { error } = await signIn.emailCode.verifyCode({ code });
+        if (error) {
+          setError(errorMessage(error));
+        } else if (signIn.status === "complete") {
+          const fin = await signIn.finalize();
+          if (fin.error) setError(errorMessage(fin.error));
+          else {
+            go({ id: "exchange" });
+            setBusy(false);
+            return;
+          }
+        } else if (signIn.status === "needs_second_factor") {
+          go({ id: "mfa" });
+          setBusy(false);
+          return;
+        } else {
+          setError(t("code.service"));
+        }
+      }
+      setBusy(false);
+    },
+    [busy, signIn, signUp, go, errorMessage, t],
+  );
+
+  const resendEmailCode = React.useCallback(
+    async (flow: CodeFlow) => {
+      setError(null);
+      const { error } =
+        flow === "signup" ? await signUp.verifications.sendEmailCode() : await signIn.emailCode.sendCode();
+      if (error) setError(errorMessage(error));
+    },
+    [signIn, signUp, errorMessage],
+  );
+
+  // ── Phone code (C1 → C2) ─────────────────────────────────────────────────
+  const startPhone = React.useCallback(
+    async (phone: string) => {
+      if (busy) return;
+      setBusy(true);
+      setError(null);
+      const { error } = await signIn.phoneCode.sendCode({ phoneNumber: phone });
+      if (!error) {
+        go({ id: "sms-code", identifier: phone, flow: "signin" });
+        setBusy(false);
+        return;
+      }
+      if (error.code === "form_identifier_not_found") {
+        const created = await signUp.create({ phoneNumber: phone });
+        if (!created.error) {
+          const sent = await signUp.verifications.sendPhoneCode();
+          if (!sent.error) {
+            go({ id: "sms-code", identifier: phone, flow: "signup" });
+            setBusy(false);
+            return;
+          }
+          setError(sent.error.code === "form_param_format_invalid" ? t("phone.invalid") : errorMessage(sent.error));
+        } else {
+          setError(created.error.code === "form_param_format_invalid" ? t("phone.invalid") : errorMessage(created.error));
+        }
+      } else if (error.code === "form_param_format_invalid") {
+        setError(t("phone.invalid"));
+      } else if (error.code === "too_many_requests") {
+        setError(t("sms.abuse"));
+      } else {
+        setError(errorMessage(error));
+      }
+      setBusy(false);
+    },
+    [busy, signIn, signUp, go, errorMessage, t],
+  );
+
+  const verifySmsCode = React.useCallback(
+    async (code: string, flow: CodeFlow) => {
+      if (busy) return;
+      setBusy(true);
+      setError(null);
+      if (flow === "signup") {
+        const { error } = await signUp.verifications.verifyPhoneCode({ code });
+        if (error) {
+          setError(errorMessage(error));
+        } else if (signUp.status === "complete") {
+          const fin = await signUp.finalize();
+          if (fin.error) setError(errorMessage(fin.error));
+          else {
+            go({ id: "exchange" });
+            setBusy(false);
+            return;
+          }
+        } else {
+          setError(t("code.service"));
+        }
+      } else {
+        const { error } = await signIn.phoneCode.verifyCode({ code });
+        if (error) {
+          setError(errorMessage(error));
+        } else if (signIn.status === "complete") {
+          const fin = await signIn.finalize();
+          if (fin.error) setError(errorMessage(fin.error));
+          else {
+            go({ id: "exchange" });
+            setBusy(false);
+            return;
+          }
+        } else if (signIn.status === "needs_second_factor") {
+          go({ id: "mfa" });
+          setBusy(false);
+          return;
+        } else {
+          setError(t("code.service"));
+        }
+      }
+      setBusy(false);
+    },
+    [busy, signIn, signUp, go, errorMessage, t],
+  );
+
+  const resendSmsCode = React.useCallback(
+    async (flow: CodeFlow) => {
+      setError(null);
+      const { error } =
+        flow === "signup" ? await signUp.verifications.sendPhoneCode() : await signIn.phoneCode.sendCode();
+      if (error) setError(errorMessage(error));
+    },
+    [signIn, signUp, errorMessage],
+  );
+
+  // ── Password (P — migrated accounts) ─────────────────────────────────────
+  const onPassword = React.useCallback(
+    async (identifier: string, password: string) => {
+      if (busy) return;
+      setBusy(true);
+      setError(null);
+      const { error } = await signIn.password({ identifier, password });
+      if (error) {
+        // ONE message for wrong-password AND unknown-account (enumeration-safe).
+        if (error.code === "form_password_incorrect" || error.code === "form_identifier_not_found") {
+          setError(t("password.noMatch"));
+        } else if (error.code === "too_many_requests") {
+          setError(t("code.rate"));
+        } else {
+          setError(errorMessage(error));
+        }
+      } else if (signIn.status === "complete") {
+        const fin = await signIn.finalize();
+        if (fin.error) setError(errorMessage(fin.error));
+        else {
+          go({ id: "exchange" });
+          setBusy(false);
+          return;
+        }
+      } else if (signIn.status === "needs_second_factor") {
+        go({ id: "mfa" });
+        setBusy(false);
+        return;
+      } else {
+        setError(t("code.service"));
+      }
+      setBusy(false);
+    },
+    [busy, signIn, go, errorMessage, t],
+  );
+
+  // ── Enterprise SSO (J) ───────────────────────────────────────────────────
+  const onEnterpriseSso = React.useCallback(
+    async (email: string) => {
+      if (busy) return;
+      setBusy(true);
+      setError(null);
+      try {
+        const { createdSessionId, setActive, authSessionResult } = await startSSOFlow({
+          strategy: "enterprise_sso",
+          identifier: email,
+          redirectUrl: SSO_REDIRECT(),
+        });
+        if (createdSessionId && setActive) {
+          await setActive({ session: createdSessionId });
+          go({ id: "exchange" });
+          return;
+        }
+        if (authSessionResult?.type === "cancel" || authSessionResult?.type === "dismiss") {
+          setNotice(t("social.canceledBody"));
+          return;
+        }
+        setError(t("ssoStart.domainUnknown"));
+      } catch (e) {
+        setError(isClerkAPIResponseError(e) ? t("ssoStart.domainUnknown") : t("code.offline"));
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, startSSOFlow, go, t],
+  );
+
+  // ── MFA (M) ──────────────────────────────────────────────────────────────
+  const onMfaVerify = React.useCallback(
+    async (strategy: "totp" | "phone_code" | "backup_code", code: string): Promise<string | null> => {
+      const { error } =
+        strategy === "totp"
+          ? await signIn.mfa.verifyTOTP({ code })
+          : strategy === "phone_code"
+            ? await signIn.mfa.verifyPhoneCode({ code })
+            : await signIn.mfa.verifyBackupCode({ code });
+      if (error) return errorMessage(error);
+      if (signIn.status === "complete") {
+        const fin = await signIn.finalize();
+        if (fin.error) return errorMessage(fin.error);
+        go({ id: "exchange" });
+        return null;
+      }
+      return t("code.service");
+    },
+    [signIn, go, errorMessage, t],
+  );
+
+  const onMfaPrepareSms = React.useCallback(async (): Promise<string | null> => {
+    const { error } = await signIn.mfa.sendPhoneCode();
+    return error ? errorMessage(error) : null;
+  }, [signIn, errorMessage]);
+
+  const backToStart = React.useCallback(() => go({ id: "start" }), [go]);
+
+  switch (step.id) {
+    case "email":
+      return (
+        <ClerkEmailEntry busy={busy} error={error} onSubmit={startEmail} onBack={backToStart} />
+      );
+    case "email-code":
+      return (
+        <ClerkEmailCode
+          masked={maskEmail(step.identifier)}
+          busy={busy}
+          error={error}
+          onVerify={(code) => void verifyEmailCode(code, step.flow)}
+          onResend={() => resendEmailCode(step.flow)}
+          onUseAnotherMethod={backToStart}
+          onBack={() => go({ id: "email" })}
+        />
+      );
+    case "phone":
+      return (
+        <ClerkPhoneEntry busy={busy} error={error} onSubmit={startPhone} onBack={backToStart} />
+      );
+    case "sms-code":
+      return (
+        <ClerkSmsCode
+          masked={maskPhone(step.identifier)}
+          busy={busy}
+          error={error}
+          onVerify={(code) => void verifySmsCode(code, step.flow)}
+          onResend={() => resendSmsCode(step.flow)}
+          onUseEmail={() => go({ id: "email" })}
+          onBack={() => go({ id: "phone" })}
+        />
+      );
+    case "password":
+      return (
+        <ClerkPassword
+          busy={busy}
+          error={error}
+          onSubmit={onPassword}
+          onEmailCodeInstead={(email) => (EMAIL_RE.test(email) ? void startEmail(email) : go({ id: "email" }))}
+          onBack={backToStart}
+        />
+      );
+    case "sso":
+      return <ClerkSsoEntry busy={busy} error={error} notice={notice} onSubmit={onEnterpriseSso} onBack={backToStart} />;
+    case "mfa":
+      return (
+        <ClerkMfa
+          factors={signIn.supportedSecondFactors}
+          onVerify={onMfaVerify}
+          onPrepareSms={onMfaPrepareSms}
+          onBack={backToStart}
+        />
+      );
+    case "exchange":
+      return <ClerkExchange plan={plan ?? undefined} onBackToStart={backToStart} />;
+    default:
+      return (
+        <ClerkStart
+          busy={busy}
+          error={error}
+          notice={notice}
+          plan={plan ?? undefined}
+          onSocial={(p) => void onSocial(p)}
+          onEmail={() => go({ id: "email" })}
+          onPhone={() => go({ id: "phone" })}
+          onPassword={() => go({ id: "password" })}
+          onSso={() => go({ id: "sso" })}
+          onLearner={onLearner}
+        />
+      );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// A · Unified start
+// ---------------------------------------------------------------------------
+
+export function ClerkStart({
+  busy,
+  error,
+  notice,
+  plan,
+  onSocial,
+  onEmail,
+  onPhone,
+  onPassword,
+  onSso,
+  onLearner,
+}: {
+  busy: boolean;
+  error: string | null;
+  notice: string | null;
+  plan?: string;
+  onSocial: (provider: "google" | "apple" | "microsoft") => void;
+  onEmail: () => void;
+  onPhone: () => void;
+  onPassword: () => void;
+  onSso: () => void;
+  onLearner: () => void;
+}) {
+  const t = useTranslations("auth");
+  // Platform-native ordering: Apple leads on iOS, Google leads on Android.
+  const providers: ("apple" | "google" | "microsoft")[] =
+    Platform.OS === "ios" ? ["apple", "google", "microsoft"] : ["google", "apple", "microsoft"];
+  const disabled = busy;
+  return (
+    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <View style={s.card}>
+        <Image source={LOGO} style={s.logo} />
+        <Text style={s.title} accessibilityRole="header">{t("start.title")}</Text>
+        <Text style={s.sub}>{t("start.subtitle")}</Text>
+        {plan ? (
+          <View style={s.planBanner}>
+            <Text style={s.planBannerText}>{t("start.planBanner", { plan })}</Text>
+          </View>
+        ) : null}
+        {notice ? (
+          <Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text>
+        ) : null}
+        {error ? (
+          <Text style={s.error} accessibilityRole="alert">{error}</Text>
+        ) : null}
+
+        {providers.map((p) => {
+          const label = t(`start.${p}`);
+          const dark = p === "apple";
+          return (
+            <Pressable
+              key={p}
+              onPress={() => onSocial(p)}
+              disabled={disabled}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              style={[s.provider, dark && s.providerDark, disabled && { opacity: 0.55 }]}
+            >
+              {p === "google" ? (
+                <GoogleMark color={dark ? "#fff" : C.slateInk} />
+              ) : p === "apple" ? (
+                <AppleMark color={dark ? "#fff" : C.slateInk} />
+              ) : (
+                <MicrosoftMark color={dark ? "#fff" : C.slateInk} />
+              )}
+              <Text style={[s.providerText, dark && s.providerTextDark]}>{label}</Text>
+            </Pressable>
+          );
+        })}
+
+        <View style={s.divider}>
+          <View style={s.line} />
+          <Text style={s.or}>{t("start.or")}</Text>
+          <View style={s.line} />
+        </View>
+
+        <Pressable onPress={onEmail} disabled={disabled} accessibilityRole="button" style={[s.methodPrimary, disabled && { opacity: 0.55 }]}>
+          <Icon name="mail" size={16} color="#fff" />
+          <Text style={s.methodPrimaryText}>{t("start.email")}</Text>
+        </Pressable>
+        <Pressable onPress={onPhone} disabled={disabled} accessibilityRole="button" style={[s.methodSecondary, disabled && { opacity: 0.55 }]}>
+          <Text style={s.methodSecondaryText}>{t("start.phone")}</Text>
+        </Pressable>
+
+        <View style={s.linkPairRow}>
+          <Pressable onPress={onPassword} hitSlop={8} accessibilityRole="button">
+            <Text style={s.linkAccent}>{t("start.password")}</Text>
+          </Pressable>
+          <Pressable onPress={onSso} hitSlop={8} accessibilityRole="button">
+            <Text style={s.linkAccent}>{t("start.sso")}</Text>
+          </Pressable>
+        </View>
+
+        <Pressable onPress={onLearner} accessibilityRole="button" style={s.learner}>
+          <Icon name="learners" size={16} color={C.primary} />
+          <Text style={s.learnerText}>{t("start.learner")}</Text>
+        </Pressable>
+        <Text style={s.terms}>{t("start.learnerHint")}</Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// B1 · Email entry
+// ---------------------------------------------------------------------------
+
+export function ClerkEmailEntry({
+  busy,
+  error,
+  onSubmit,
+  onBack,
+}: {
+  busy: boolean;
+  error: string | null;
+  onSubmit: (email: string) => void;
+  onBack: () => void;
+}) {
+  const t = useTranslations("auth");
+  const [email, setEmail] = React.useState("");
+  const valid = EMAIL_RE.test(email.trim());
+  return (
+    <ClerkCard title={t("email.title")} sub={t("email.help")} onBack={onBack} backLabel={t("code.restartCta")}>
+      <Text style={s.label}>{t("email.label")}</Text>
+      <TextInput
+        value={email}
+        onChangeText={setEmail}
+        editable={!busy}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoFocus
+        keyboardType="email-address"
+        textContentType="emailAddress"
+        autoComplete="email"
+        placeholder={t("email.placeholder")}
+        placeholderTextColor={C.slateMutedLight}
+        onSubmitEditing={() => valid && onSubmit(email.trim().toLowerCase())}
+        style={s.input}
+        accessibilityLabel={t("email.label")}
+      />
+      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+      <Cta label={t("email.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(email.trim().toLowerCase())} />
+    </ClerkCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// B2 · Email code
+// ---------------------------------------------------------------------------
+
+export function ClerkEmailCode({
+  masked,
+  busy,
+  error,
+  onVerify,
+  onResend,
+  onUseAnotherMethod,
+  onBack,
+}: {
+  masked: string;
+  busy: boolean;
+  error: string | null;
+  onVerify: (code: string) => void;
+  onResend: () => Promise<void>;
+  onUseAnotherMethod: () => void;
+  onBack: () => void;
+}) {
+  const t = useTranslations("auth");
+  const [code, setCode] = React.useState("");
+  React.useEffect(() => {
+    if (error) setCode("");
+  }, [error]);
+  return (
+    <ClerkCard
+      title={t("code.titleEmail")}
+      sub={`${t("code.sentEmail", { maskedEmail: masked })} ${t("code.expiresIn")}`}
+      onBack={onBack}
+      backLabel={t("code.changeEmail")}
+    >
+      <OtpInput
+        value={code}
+        onChange={setCode}
+        onComplete={onVerify}
+        disabled={busy}
+        error={!!error}
+        accessibilityLabel={t("code.inputLabel")}
+      />
+      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+      <Cta label={t("code.cta")} busy={busy} disabled={code.length !== 6} onPress={() => onVerify(code)} />
+      <ResendRow onResend={onResend} busy={busy} />
+      <Pressable style={s.linkRow} hitSlop={8} onPress={onUseAnotherMethod} accessibilityRole="button">
+        <Text style={s.linkAccent}>{t("code.anotherMethod")}</Text>
+      </Pressable>
+    </ClerkCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// C1 · Phone entry
+// ---------------------------------------------------------------------------
+
+export function ClerkPhoneEntry({
+  busy,
+  error,
+  onSubmit,
+  onBack,
+}: {
+  busy: boolean;
+  error: string | null;
+  onSubmit: (e164: string) => void;
+  onBack: () => void;
+}) {
+  const t = useTranslations("auth");
+  const [phone, setPhone] = React.useState("+1");
+  // Canonical E.164 digits; display formatting never mutates them (§4).
+  const canonical = phone.replace(/[^0-9+]/g, "");
+  const valid = PHONE_RE.test(canonical);
+  return (
+    <ClerkCard title={t("phone.title")} sub={t("phone.rates")} onBack={onBack} backLabel={t("code.restartCta")}>
+      <Text style={s.label}>{t("phone.label")}</Text>
+      <TextInput
+        value={phone}
+        onChangeText={setPhone}
+        editable={!busy}
+        autoFocus
+        keyboardType="phone-pad"
+        textContentType="telephoneNumber"
+        autoComplete="tel"
+        placeholder="+1 555 0123"
+        placeholderTextColor={C.slateMutedLight}
+        onSubmitEditing={() => valid && onSubmit(canonical)}
+        style={s.input}
+        accessibilityLabel={t("phone.label")}
+      />
+      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+      <Cta label={t("phone.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(canonical)} />
+    </ClerkCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// C2 · SMS code
+// ---------------------------------------------------------------------------
+
+export function ClerkSmsCode({
+  masked,
+  busy,
+  error,
+  onVerify,
+  onResend,
+  onUseEmail,
+  onBack,
+}: {
+  masked: string;
+  busy: boolean;
+  error: string | null;
+  onVerify: (code: string) => void;
+  onResend: () => Promise<void>;
+  onUseEmail: () => void;
+  onBack: () => void;
+}) {
+  const t = useTranslations("auth");
+  const [code, setCode] = React.useState("");
+  // Delayed-delivery help (C2.delayed-help): appears after 45s without a code.
+  const [delayed, setDelayed] = React.useState(false);
+  React.useEffect(() => {
+    const id = setTimeout(() => setDelayed(true), 45_000);
+    return () => clearTimeout(id);
+  }, []);
+  React.useEffect(() => {
+    if (error) setCode("");
+  }, [error]);
+  return (
+    <ClerkCard title={t("code.titleSms")} sub={t("code.sentSms", { maskedPhone: masked })} onBack={onBack} backLabel={t("code.changePhone")}>
+      <OtpInput
+        value={code}
+        onChange={setCode}
+        onComplete={onVerify}
+        disabled={busy}
+        error={!!error}
+        accessibilityLabel={t("code.inputLabel")}
+      />
+      {delayed && !error ? (
+        <Text style={s.helperCenter} accessibilityLiveRegion="polite">{t("sms.delayed")}</Text>
+      ) : null}
+      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+      <Cta label={t("code.cta")} busy={busy} disabled={code.length !== 6} onPress={() => onVerify(code)} />
+      <ResendRow onResend={onResend} busy={busy} />
+      <Pressable style={s.linkRow} hitSlop={8} onPress={onUseEmail} accessibilityRole="button">
+        <Text style={s.linkAccent}>{t("password.emailCodeInstead")}</Text>
+      </Pressable>
+    </ClerkCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// P · Password (migrated accounts)
+// ---------------------------------------------------------------------------
+
+export function ClerkPassword({
+  busy,
+  error,
+  onSubmit,
+  onEmailCodeInstead,
+  onBack,
+}: {
+  busy: boolean;
+  error: string | null;
+  onSubmit: (identifier: string, password: string) => void;
+  onEmailCodeInstead: (email: string) => void;
+  onBack: () => void;
+}) {
+  const t = useTranslations("auth");
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const ready = EMAIL_RE.test(email.trim()) && password.length > 0;
+  return (
+    <ClerkCard title={t("password.title")} sub={t("password.subtitle")} onBack={onBack} backLabel={t("code.restartCta")}>
+      <Text style={s.label}>{t("email.label")}</Text>
+      <TextInput
+        value={email}
+        onChangeText={setEmail}
+        editable={!busy}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        textContentType="emailAddress"
+        autoComplete="email"
+        placeholder={t("email.placeholder")}
+        placeholderTextColor={C.slateMutedLight}
+        style={s.input}
+        accessibilityLabel={t("email.label")}
+      />
+      <Text style={[s.label, { marginTop: 12 }]}>{t("password.passwordLabel")}</Text>
+      <TextInput
+        value={password}
+        onChangeText={setPassword}
+        editable={!busy}
+        secureTextEntry
+        textContentType="password"
+        autoComplete="password"
+        placeholder="••••••••"
+        placeholderTextColor={C.slateMutedLight}
+        onSubmitEditing={() => ready && onSubmit(email.trim().toLowerCase(), password)}
+        style={s.input}
+        accessibilityLabel={t("password.passwordLabel")}
+      />
+      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+      <Cta label={t("password.cta")} busy={busy} disabled={!ready} onPress={() => onSubmit(email.trim().toLowerCase(), password)} />
+      <Pressable style={s.linkRow} hitSlop={8} onPress={() => onEmailCodeInstead(email.trim().toLowerCase())} accessibilityRole="button">
+        <Text style={s.linkAccent}>{t("password.emailCodeInstead")}</Text>
+      </Pressable>
+    </ClerkCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// J · Enterprise SSO discovery
+// ---------------------------------------------------------------------------
+
+export function ClerkSsoEntry({
+  busy,
+  error,
+  notice,
+  onSubmit,
+  onBack,
+}: {
+  busy: boolean;
+  error: string | null;
+  notice: string | null;
+  onSubmit: (email: string) => void;
+  onBack: () => void;
+}) {
+  const t = useTranslations("auth");
+  const [email, setEmail] = React.useState("");
+  const valid = EMAIL_RE.test(email.trim());
+  return (
+    <ClerkCard title={t("ssoStart.title")} sub={t("ssoStart.subtitle")} onBack={onBack} backLabel={t("ssoStart.back")}>
+      <Text style={s.label}>{t("ssoStart.label")}</Text>
+      <TextInput
+        value={email}
+        onChangeText={setEmail}
+        editable={!busy}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoFocus
+        keyboardType="email-address"
+        textContentType="emailAddress"
+        autoComplete="email"
+        placeholder={t("ssoStart.placeholder")}
+        placeholderTextColor={C.slateMutedLight}
+        onSubmitEditing={() => valid && onSubmit(email.trim().toLowerCase())}
+        style={s.input}
+        accessibilityLabel={t("ssoStart.label")}
+      />
+      {notice ? <Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text> : null}
+      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+      <Cta label={t("ssoStart.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(email.trim().toLowerCase())} />
+    </ClerkCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// M · Adult MFA
+// ---------------------------------------------------------------------------
+
+/** Structural view of Clerk's second-factor descriptors — typed locally so
+ *  this file never imports from the nested @clerk/shared install. */
+export interface MfaFactorLike {
+  strategy: string;
+  /** phone_code factors carry the id to prepare + a masked display number. */
+  phoneNumberId?: string;
+  safeIdentifier?: string;
+}
+
+export function ClerkMfa({
+  factors,
+  onVerify,
+  onPrepareSms,
+  onBack,
+}: {
+  factors: readonly MfaFactorLike[] | null;
+  onVerify: (strategy: "totp" | "phone_code" | "backup_code", code: string) => Promise<string | null>;
+  onPrepareSms: () => Promise<string | null>;
+  onBack: () => void;
+}) {
+  const t = useTranslations("auth");
+  const totp = (factors ?? []).find((f) => f.strategy === "totp");
+  const phone = (factors ?? []).find((f) => f.strategy === "phone_code");
+  const backup = (factors ?? []).find((f) => f.strategy === "backup_code");
+  const [mode, setMode] = React.useState<"totp" | "phone_code" | "backup_code">(
+    totp ? "totp" : phone ? "phone_code" : "backup_code",
+  );
+  const [code, setCode] = React.useState("");
+  const [backupCode, setBackupCode] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const smsPrepared = React.useRef(false);
+
+  // An SMS second factor must be EXPLICITLY prepared (Clerk sends the text).
+  React.useEffect(() => {
+    if (mode !== "phone_code" || !phone || smsPrepared.current) return;
+    smsPrepared.current = true;
+    void onPrepareSms().then((message) => {
+      if (message) setError(message);
+    });
+  }, [mode, phone, onPrepareSms]);
+
+  const submit = React.useCallback(
+    async (candidate: string) => {
+      if (busy || !candidate) return;
+      setBusy(true);
+      setError(null);
+      const message = await onVerify(mode, candidate);
+      // Success advances the flow (this screen unmounts); failure is honest.
+      if (message !== null) {
+        setError(message);
+        setCode("");
+        setBackupCode("");
+        setBusy(false);
+      }
+    },
+    [busy, mode, onVerify],
+  );
+
+  const sub =
+    mode === "totp"
+      ? t("mfa.totp")
+      : mode === "phone_code"
+        ? t("mfa.sms", { maskedPhone: phone?.safeIdentifier ?? "" })
+        : t("mfa.backup");
+
+  return (
+    <ClerkCard title={t("mfa.title")} sub={sub} onBack={onBack}>
+      {mode === "backup_code" ? (
+        <TextInput
+          value={backupCode}
+          onChangeText={setBackupCode}
+          editable={!busy}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="off"
+          autoFocus
+          placeholder={t("mfa.backupLabel")}
+          placeholderTextColor={C.slateMutedLight}
+          onSubmitEditing={() => void submit(backupCode.trim())}
+          style={s.input}
+          accessibilityLabel={t("mfa.backupLabel")}
+        />
+      ) : (
+        <OtpInput
+          value={code}
+          onChange={setCode}
+          onComplete={(c) => void submit(c)}
+          disabled={busy}
+          error={!!error}
+          accessibilityLabel={t("code.inputLabel")}
+        />
+      )}
+      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+      <Cta
+        label={t("code.cta")}
+        busy={busy}
+        disabled={mode === "backup_code" ? backupCode.trim().length === 0 : code.length !== 6}
+        onPress={() => void submit(mode === "backup_code" ? backupCode.trim() : code)}
+      />
+      {mode !== "phone_code" && phone ? (
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("phone_code"); setError(null); }} accessibilityRole="button">
+          <Text style={s.linkAccent}>{t("mfa.useSms")}</Text>
+        </Pressable>
+      ) : null}
+      {mode !== "totp" && totp ? (
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("totp"); setError(null); }} accessibilityRole="button">
+          <Text style={s.linkAccent}>{t("mfa.useTotp")}</Text>
+        </Pressable>
+      ) : null}
+      {mode !== "backup_code" && backup ? (
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("backup_code"); setError(null); }} accessibilityRole="button">
+          <Text style={s.linkAccent}>{t("mfa.useBackup")}</Text>
+        </Pressable>
+      ) : null}
+    </ClerkCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// X · Context exchange interstitial
+// ---------------------------------------------------------------------------
+
+/** Reasons the exchange screen renders a terminal StatusCard for. */
+type ExchangeTerminal =
+  | "account_deactivated"
+  | "tenant_suspended"
+  | "tenant_legacy_only"
+  | "signup_disabled"
+  | "account_unavailable"
+  | "forbidden"
+  | "unauthorized";
+
+export function ClerkExchange({
+  plan,
+  onBackToStart,
+}: {
+  plan?: string;
+  onBackToStart: () => void;
+}) {
+  const t = useTranslations("auth");
+  const { getToken, signOut: clerkSignOut } = useAuth();
+  const { completeClerkSignIn } = useApp();
+  type Phase =
+    | { id: "loading" }
+    | { id: "failed"; kind: "transient" | "rate-limited" }
+    | { id: "terminal"; reason: ExchangeTerminal }
+    | { id: "collision" };
+  const [phase, setPhase] = React.useState<Phase>({ id: "loading" });
+  const attempts = React.useRef(0);
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const alive = React.useRef(true);
+  React.useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
+
+  const run = React.useCallback(async () => {
+    setPhase({ id: "loading" });
+    const source: ClerkTokenSource = (opts) =>
+      getToken(opts?.forceRefresh ? { skipCache: true } : undefined);
+    const outcome: ClerkSessionOutcome = await exchangeClerkSession(source, plan ? { plan } : undefined);
+    if (!alive.current) return;
+    if (outcome.status === "ok") {
+      // Hand off EXACTLY like the legacy sign-in paths do: the context flips
+      // authRole/currentUser, resets nav, and remembers the family device.
+      completeClerkSignIn(outcome.user, { parentOnboarding: outcome.parentOnboarding });
+      return;
+    }
+    if (outcome.status === "transient") {
+      // §8: exponential backoff ×2, max 3 auto-retries before manual.
+      if (attempts.current < 3) {
+        const delay = 2000 * 2 ** attempts.current;
+        attempts.current += 1;
+        timer.current = setTimeout(() => void run(), delay);
+        return;
+      }
+      setPhase({ id: "failed", kind: "transient" });
+      return;
+    }
+    if (outcome.status === "rate-limited") {
+      setPhase({ id: "failed", kind: "rate-limited" });
+      return;
+    }
+    if (outcome.status === "collision") {
+      setPhase({ id: "collision" });
+      return;
+    }
+    if (outcome.status === "no-clerk-session") {
+      onBackToStart();
+      return;
+    }
+    setPhase({ id: "terminal", reason: outcome.reason });
+  }, [getToken, plan, completeClerkSignIn, onBackToStart]);
+
+  React.useEffect(() => {
+    void run();
+    // Run once on mount; retries are explicit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (phase.id === "loading") {
+    return (
+      <View style={s.exchangeWrap}>
+        <ActivityIndicator size="large" color={C.primary} />
+        <Text style={s.exchangeTitle} accessibilityRole="header">{t("exchange.loadingTitle")}</Text>
+        <Text style={s.exchangeText} accessibilityLiveRegion="polite">{t("exchange.loading")}</Text>
+      </View>
+    );
+  }
+  if (phase.id === "failed") {
+    return (
+      <ClerkCard title={t("exchange.failedTitle")} sub={phase.kind === "rate-limited" ? t("code.rate") : t("exchange.failed")}>
+        {/* The Clerk session is KEPT — only the exchange is retried (§8). */}
+        <Cta
+          label={t("exchange.retry")}
+          onPress={() => {
+            attempts.current = 0;
+            void run();
+          }}
+        />
+        <Pressable
+          style={s.linkRow}
+          hitSlop={8}
+          accessibilityRole="button"
+          onPress={() => {
+            void clerkSignOut().catch(() => {}).then(onBackToStart);
+          }}
+        >
+          <Text style={s.linkAccent}>{t("exchange.backToSignin")}</Text>
+        </Pressable>
+      </ClerkCard>
+    );
+  }
+  // K · lifecycle interstitials: per-reason title + body (contract copy).
+  const terminalKey: Record<ExchangeTerminal, { title: string; body: string }> = {
+    account_deactivated: { title: "exchange.deactivatedTitle", body: "exchange.deactivatedBody" },
+    tenant_suspended: { title: "exchange.suspendedTitle", body: "exchange.suspendedBody" },
+    tenant_legacy_only: { title: "exchange.legacyOnlyTitle", body: "exchange.legacyOnlyBody" },
+    signup_disabled: { title: "exchange.signupDisabledTitle", body: "exchange.signupDisabledBody" },
+    account_unavailable: { title: "exchange.unavailableTitle", body: "exchange.unavailableBody" },
+    forbidden: { title: "exchange.unavailableTitle", body: "exchange.unavailableBody" },
+    unauthorized: { title: "exchange.expiredTitle", body: "exchange.expiredBody" },
+  };
+  const keys =
+    phase.id === "collision"
+      ? { title: "exchange.collisionTitle", body: "exchange.collisionBody" }
+      : terminalKey[phase.reason];
+  return (
+    <ClerkCard title={t(keys.title)} sub={t(keys.body)}>
+      <Cta
+        label={t("exchange.backToSignin")}
+        onPress={() => {
+          void clerkSignOut().catch(() => {}).then(onBackToStart);
+        }}
+      />
+    </ClerkCard>
+  );
+}
+
+const s = StyleSheet.create({
+  scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
+  card: { backgroundColor: "#fff", borderRadius: 28, padding: 24, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(12) },
+  logo: { width: 116, height: 34, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 25, color: C.slateInk, textAlign: "center" },
+  sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 18, lineHeight: 20, fontFamily: FONT.adultRegular },
+  planBanner: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
+  planBannerText: { color: C.primary, fontFamily: FONT.adultBold, fontSize: 13, lineHeight: 18 },
+  notice: { color: C.slateMuted, fontFamily: FONT.adultBold, fontSize: 13.5, marginBottom: 10, textAlign: "center" },
+  error: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 13.5, marginTop: 10, marginBottom: 4, textAlign: "center" },
+  // ≥48dp targets (§6); Android gets the full-round pill silhouette.
+  provider: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: C.slateBorder,
+    backgroundColor: "#fff",
+    borderRadius: Platform.OS === "android" ? 999 : RADIUS.lg,
+    marginBottom: 10,
+    paddingHorizontal: 16,
+  },
+  providerDark: { backgroundColor: "#000", borderColor: "#000" },
+  providerText: { fontFamily: FONT.adultBold, fontSize: 15, color: C.slateInk },
+  providerTextDark: { color: "#fff" },
+  divider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 12 },
+  line: { flex: 1, height: 1, backgroundColor: C.slateBorder },
+  or: { color: C.slateMutedLight, fontFamily: FONT.adultBold, fontSize: 13 },
+  methodPrimary: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    minHeight: 52,
+    backgroundColor: C.primary,
+    borderRadius: Platform.OS === "android" ? 999 : RADIUS.lg,
+    marginBottom: 10,
+    paddingHorizontal: 16,
+  },
+  methodPrimaryText: { fontFamily: FONT.adultBold, fontSize: 15, color: "#fff" },
+  methodSecondary: {
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: C.primaryBorderLight,
+    backgroundColor: C.primaryWash,
+    borderRadius: Platform.OS === "android" ? 999 : RADIUS.lg,
+    marginBottom: 6,
+    paddingHorizontal: 16,
+  },
+  methodSecondaryText: { fontFamily: FONT.adultBold, fontSize: 15, color: C.primary },
+  linkPairRow: { flexDirection: "row", justifyContent: "center", gap: 18, paddingVertical: 12, flexWrap: "wrap" },
+  learner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    minHeight: 52,
+    borderWidth: 1,
+    borderColor: C.primaryBorderLight,
+    borderRadius: RADIUS.lg,
+    marginTop: 6,
+  },
+  learnerText: { fontFamily: FONT.adultBold, fontSize: 15, color: C.primary },
+  terms: { fontSize: 11.5, color: C.slateMutedLight, textAlign: "center", marginTop: 12, lineHeight: 16, fontFamily: FONT.adultRegular },
+  label: { fontFamily: FONT.adultExtraBold, fontSize: 13, color: C.slateInk2, marginBottom: 8 },
+  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontFamily: FONT.adult },
+  helperCenter: { fontSize: 12.5, color: C.slateMuted, marginTop: 8, textAlign: "center", lineHeight: 17, fontFamily: FONT.adultRegular },
+  cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 16 },
+  ctaGrad: { height: 52, alignItems: "center", justifyContent: "center" },
+  ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  linkRow: { alignItems: "center", paddingVertical: 12 },
+  linkText: { fontSize: 13.5, color: C.slateMuted, fontFamily: FONT.adultBold },
+  linkAccent: { color: C.primary, fontFamily: FONT.adultExtraBold, fontSize: 13.5 },
+  back: { alignItems: "center", paddingVertical: 10 },
+  backText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.slateMuted },
+  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
+  secureText: { flex: 1, fontSize: 11.5, color: C.slateMuted, fontFamily: FONT.adult },
+  exchangeWrap: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 14 },
+  exchangeTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, color: C.slateInk, textAlign: "center" },
+  exchangeText: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", lineHeight: 21, fontFamily: FONT.adultBold, maxWidth: 320 },
+});

@@ -157,7 +157,8 @@
           "icon": "./assets/adaptive-icon.png",
           "color": "#7C3AED"
         }
-      ]
+      ],
+      "expo-web-browser"
     ],
     "extra": {
       "apiUrl": "https://app.aivolearning.com",

@@ -1,0 +1,49 @@
+# Clerk adult sign-in (ADR 0022): unified start → email code → AIVO exchange.
+#
+# RUNS ONLY where a Clerk TEST instance is configured (tag: clerk — excluded
+# elsewhere with `--exclude-tags clerk`, see the .maestro README). The build
+# under test must have EXPO_PUBLIC_AUTH_PROVIDER=dual|clerk and a pk_test_
+# publishable key pointing at a Clerk instance with test mode enabled:
+#   - MAESTRO_CLERK_EMAIL — a +clerk_test address (e.g. jane+clerk_test@example.com)
+#   - MAESTRO_CLERK_OTP   — the instance's fixed test-mode code (424242)
+# No real credentials, no real mailbox: Clerk test mode short-circuits email
+# delivery for +clerk_test addresses. The AIVO exchange still runs for real
+# against the seeded backend, so this proves the WHOLE chain: Clerk session →
+# /api/auth/clerk/exchange → signed-in adult shell.
+appId: com.aivo.mobile
+name: clerk-adult-signin
+tags:
+  - clerk
+  - login
+---
+- launchApp:
+    clearState: true
+# The splash auto-advances; when the build runs the Clerk adult path the
+# unified start renders instead of the legacy role-picker card.
+- extendedWaitUntil:
+    visible: "Sign in to Aivo Learning"
+    timeout: 20000
+# Provider buttons render above the email/phone methods (Apple-first on iOS,
+# Google-first on Android). This flow takes the email-code lane.
+- assertVisible: "Continue with email"
+- tapOn: "Continue with email"
+- extendedWaitUntil:
+    visible: "What's your email?"
+    timeout: 10000
+- tapOn: "name@example.com"
+- inputText: ${MAESTRO_CLERK_EMAIL}
+- hideKeyboard
+- tapOn: "Email me a code"
+# B2 · code entry — the OTP input autofocuses; test-mode code is fixed.
+- extendedWaitUntil:
+    visible: "Check your email"
+    timeout: 20000
+- inputText: ${MAESTRO_CLERK_OTP}
+# X · exchange interstitial must never claim success while pending; success is
+# the signed-in adult shell (start card gone, session chrome present).
+- extendedWaitUntil:
+    notVisible: "Sign in to Aivo Learning"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Sign out"
+    timeout: 30000

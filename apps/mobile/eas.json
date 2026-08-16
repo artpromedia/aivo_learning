@@ -12,7 +12,9 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "http://localhost:3000",
         "EXPO_PUBLIC_DISTRIBUTION": "direct",
-        "AIVO_FOCUS_IOS": "1"
+        "AIVO_FOCUS_IOS": "1",
+        "EXPO_PUBLIC_AUTH_PROVIDER": "legacy",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_placeholder"
       }
     },
     "preview": {
@@ -21,7 +23,9 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://staging.aivolearning.com",
-        "EXPO_PUBLIC_DISTRIBUTION": "play"
+        "EXPO_PUBLIC_DISTRIBUTION": "play",
+        "EXPO_PUBLIC_AUTH_PROVIDER": "legacy",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_placeholder"
       }
     },
     "production": {
@@ -30,7 +34,8 @@
       "distribution": "store",
       "env": {
         "EXPO_PUBLIC_API_URL": "https://app.aivolearning.com",
-        "EXPO_PUBLIC_DISTRIBUTION": "play"
+        "EXPO_PUBLIC_DISTRIBUTION": "play",
+        "EXPO_PUBLIC_AUTH_PROVIDER": "legacy"
       }
     }
   },

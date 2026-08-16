@@ -246,6 +246,16 @@ export const GLOBAL_ROUTE_PARITY: Record<string, Partial<Record<AppRole, MobileR
     teacher: { mobileScreen: "accept-invite", component: "AcceptInvite" },
     therapist: { mobileScreen: "accept-invite", component: "AcceptInvite" },
   },
+  // Clerk-era invitation links (ADR 0022): /invite/:token carries the token in
+  // the PATH. Intercepted pre-router exactly like accept-invite (linking.ts →
+  // pendingInviteToken); declared here for the parity audit + signed-in
+  // arrivals, landing on the same acceptance surface.
+  "invite/[token]": {
+    parent: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    caregiver: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    teacher: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+    therapist: { mobileScreen: "accept-invite", component: "AcceptInvite" },
+  },
   "reset-password": {
     learner: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },
     parent: { mobileScreen: "reset-password", component: "ResetPassword", queryKeys: ["token"] },

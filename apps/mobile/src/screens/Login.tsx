@@ -12,6 +12,8 @@ import { PinGate } from "@mobile/screens/PinGate";
 import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
 import { startSsoForEmail } from "@mobile/sso";
+import { clerkEnabled, consumeSignInLinkHint, onSignInLinkHint, authProviderMode, type SignInLinkHint } from "@mobile/authProvider";
+import { ClerkAdultAuth } from "@mobile/screens/ClerkAuth";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 const CLOUD = require("@assets/cloud-coach.png");
@@ -38,6 +40,23 @@ export function Login() {
   const [view, setView] = React.useState<"signin" | "pin" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
   const [inviteNotice, setInviteNotice] = React.useState<string | null>(null);
+
+  // ADR 0022: when the build runs Clerk (mode dual/clerk + publishable key),
+  // the ADULT path renders the Clerk flow; the learner picker + PIN world are
+  // untouched in every mode. `legacyDoor` is the dual-mode fallback opened by
+  // the aivo://signin?method=legacy deep link — never a visible affordance.
+  const clerkAdult = clerkEnabled();
+  const [legacyDoor, setLegacyDoor] = React.useState(false);
+  const [planHint, setPlanHint] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    const apply = (hint: SignInLinkHint) => {
+      if (hint.plan) setPlanHint(hint.plan);
+      if (hint.method === "legacy" && authProviderMode() === "dual") setLegacyDoor(true);
+    };
+    const pending = consumeSignInLinkHint();
+    if (pending) apply(pending);
+    return onSignInLinkHint(apply);
+  }, []);
 
   // A `reset-password` deep link (from the forgot-password email) opens the
   // choose-a-new-password surface with its single-use token.
@@ -166,6 +185,13 @@ export function Login() {
   // success returns to sign-in, where the verified parent signs in and then
   // adds their learner through the real (authenticated) onboarding flow.
   if (view === "signup") return <Signup onDone={() => setView("signin")} onBack={() => setView("signin")} />;
+
+  // Clerk adult path (unified start → email/phone/social/password → exchange).
+  // The deep-link surfaces above (invite / reset / PIN) keep precedence; the
+  // learner toggle inside the Clerk start hands back to the picker below.
+  if (mode === "adult" && clerkAdult && !legacyDoor) {
+    return <ClerkAdultAuth plan={planHint} onLearner={() => setMode("learner")} />;
+  }
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
