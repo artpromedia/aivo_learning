@@ -67,9 +67,19 @@ export async function _sendEmailViaSendgrid(
     ...(options.replyTo ? { reply_to: { email: options.replyTo } } : {}),
     ...(options.tag ? { categories: [options.tag.slice(0, 255)] } : {}),
     ...(options.metadata ? { custom_args: options.metadata } : {}),
+    // Tracking is OFF for SendGrid sends. Click tracking rewrites every link
+    // through the branded tracking domain (url####.aivolearning.com → CNAME
+    // sendgrid.net), which serves sendgrid.net's certificate — browsers throw
+    // ERR_CERT_COMMON_NAME_INVALID, and the apex's HSTS-with-subdomains
+    // policy removes the bypass button. On the rail that carries verification
+    // links, MFA codes, and password resets, a tracked link is a BROKEN link
+    // until SendGrid link-branding SSL is provisioned; recipients must land
+    // on the app origin directly. (The open-tracking pixel loads from the
+    // same broken domain, so it is disabled too rather than silently 4xx-ing
+    // in every client.)
     tracking_settings: {
-      click_tracking: { enable: true },
-      open_tracking: { enable: true },
+      click_tracking: { enable: false, enable_text: false },
+      open_tracking: { enable: false },
     },
   };
 
