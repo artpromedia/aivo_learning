@@ -110,7 +110,12 @@ env:
   # instance): docs/auth/clerk-dashboard-configuration.md §2. CLERK_ISSUER is
   # the `iss` of that instance's session tokens; authorized parties are the
   # exact staging browser origins allowed to hold Clerk sessions (azp check).
-  CLERK_ISSUER: "https://clerk.staging.aivolearning.com"
+  # Empty on purpose (chart skips empty env): the issuer arrives through
+  # aivo-common-env, seeded to Vault by the "Seed Clerk secrets to Vault"
+  # workflow, which DERIVES it from the instance's real publishable key — a
+  # hand-pinned URL here could silently disagree with the actual instance
+  # (custom domain vs *.clerk.accounts.dev) and reject every session token.
+  CLERK_ISSUER: ""
   CLERK_AUTHORIZED_PARTIES: "https://app.staging.aivolearning.com,https://staging.aivolearning.com"
   # Optional `aud` enforcement — empty renders nothing (chart skips empty env).
   CLERK_AUDIENCE: ""

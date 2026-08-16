@@ -118,7 +118,12 @@ env:
   # are the exact production browser origins allowed to hold Clerk sessions
   # (azp check). Mobile native apps authenticate via the pk_live_ publishable
   # key and carry no azp — origins here cover web surfaces only.
-  CLERK_ISSUER: "https://clerk.aivolearning.com"
+  # Empty on purpose (chart skips empty env): the issuer arrives through
+  # aivo-common-env, seeded to Vault by the "Seed Clerk secrets to Vault"
+  # workflow, which DERIVES it from the instance's real publishable key — a
+  # hand-pinned URL here could silently disagree with the actual instance
+  # (custom domain vs *.clerk.accounts.dev) and reject every session token.
+  CLERK_ISSUER: ""
   CLERK_AUTHORIZED_PARTIES: "https://app.aivolearning.com,https://aivolearning.com,https://www.aivolearning.com"
   # Optional `aud` enforcement — empty renders nothing (chart skips empty env).
   CLERK_AUDIENCE: ""
