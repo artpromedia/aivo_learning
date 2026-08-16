@@ -47,6 +47,10 @@ spec:
               value: "https://app.aivolearning.com/signin"
             - name: NEXT_PUBLIC_STATUS_URL
               value: "https://status.aivolearning.com"
+            # Live system status (/status): lib/status.ts reads ONLY this var —
+            # without it the page renders "temporarily unavailable" forever.
+            - name: STATUS_PAGE_SVC_URL
+              value: "http://status-page-svc.aivo-prod.svc.cluster.local:3000"
             # Optional integrations (uncomment + wire to secrets to enable):
             # - name: DATABASE_URL
             #   valueFrom: { secretKeyRef: { name: help-center-secrets, key: database-url } }
