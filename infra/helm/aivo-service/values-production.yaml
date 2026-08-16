@@ -152,6 +152,14 @@ env:
   # the deterministic stub (ai_svc/speech_buddy/llm_judge.py — judges via the
   # anthropic/* chain; ANTHROPIC_API_KEY rides aivo-common-env below).
   SPEECH_BUDDY_JUDGE_PROVIDER: "llm"
+  # ai-svc also guards STT and TTS the same way, and BOTH are checked at
+  # import time when routes/speech_buddy.py builds its orchestrator
+  # (stt.py get_default_stt, tts.py get_default_tts). Deploy #66's ai-svc
+  # pod crash-looped on the STT guard because only the judge provider was
+  # set here; TTS would have been the next crash. Whisper transcription and
+  # OpenAI TTS both ride the OPENAI_API_KEY already in aivo-common-env.
+  SPEECH_BUDDY_STT_PROVIDER: "whisper"
+  SPEECH_BUDDY_TTS_PROVIDER: "openai"
   # speech-eval-svc: live ASR scoring only — placeholder scores are forbidden
   # (src/index.ts start() guard). Whisper via the OPENAI_API_KEY this bundle
   # already syncs from aivo-prod/ai.
