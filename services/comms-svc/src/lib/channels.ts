@@ -11,7 +11,7 @@
  * The disabled path for a real-but-unconfigured channel is a typed
  * `channel_disabled` result with an audit trail — never a silent stub.
  */
-import { isConfigured as isEmailConfigured } from "./postmark.js";
+import { isEmailConfigured } from "./email-dispatch.js";
 import { isSmsConfigured } from "../providers/sms-router.js";
 
 export type ChannelId = "email" | "sms" | "push" | "in_app";
@@ -47,9 +47,10 @@ export const CHANNELS: Readonly<Record<ChannelId, ChannelDescriptor>> = Object.f
   email: {
     id: "email",
     mode: "real",
-    description: "Transactional email via Postmark.",
-    requires: ["POSTMARK_API_TOKEN", "POSTMARK_FROM_EMAIL"],
-    isConfigured: isEmailConfigured,
+    description:
+      "Transactional email via Postmark and/or SendGrid (EMAIL_PROVIDER_PRIMARY picks the first-choice sender; the other configured provider is automatic failover).",
+    requires: ["POSTMARK_API_TOKEN or SENDGRID_API_KEY", "FROM_EMAIL"],
+    isConfigured: () => isEmailConfigured(),
   },
   sms: {
     id: "sms",

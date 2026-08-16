@@ -97,6 +97,9 @@ env:
   FROM_NAME: "AIVO Learning (staging)"
   SALES_EMAIL: "sales@aivolearning.com"
   SUPPORT_EMAIL: "support@aivolearning.com"
+  # COMM-009 — first-choice transactional-email sender; the other configured
+  # provider (Postmark <-> SendGrid) is automatic failover.
+  EMAIL_PROVIDER_PRIMARY: "postmark"
   # AI-003 — pinned upstream (never a mutable proxy; unsafe_default resolved).
   OPENAI_API_BASE_URL: "https://api.openai.com/v1"
   # Object storage (MinIO in-cluster). NOTE: the real MinIO runs in namespace
@@ -219,11 +222,17 @@ externalSecrets:
       remoteRef: { key: aivo-staging/billing, property: STRIPE_WEBHOOK_SECRET }
     - secretKey: STRIPE_PUBLISHABLE_KEY
       remoteRef: { key: aivo-staging/billing, property: STRIPE_PUBLISHABLE_KEY }
-    # --- comms — COMM-001/002 (staging = Postmark sandbox server token)
+    # --- comms — COMM-001/002/009 (staging = Postmark sandbox server token)
     - secretKey: POSTMARK_API_TOKEN
       remoteRef: { key: aivo-staging/comms, property: POSTMARK_API_TOKEN }
     - secretKey: POSTMARK_WEBHOOK_SECRET
       remoteRef: { key: aivo-staging/comms, property: POSTMARK_WEBHOOK_SECRET }
+    # COMM-009 — second email provider (failover / switchable primary). The
+    # Vault field must EXIST (empty string = "not configured" to the service);
+    # scripts/ops/vault-seed-paths.sh seeds it — a missing field stalls the
+    # whole comms-svc-secrets ESO sync.
+    - secretKey: SENDGRID_API_KEY
+      remoteRef: { key: aivo-staging/comms, property: SENDGRID_API_KEY }
     # --- integration — ID-014
     - secretKey: LTI_SESSION_SECRET
       remoteRef: { key: aivo-staging/integration, property: LTI_SESSION_SECRET }

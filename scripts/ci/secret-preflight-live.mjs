@@ -187,6 +187,7 @@ export const ROW_PROBES = {
   "BILL-006": "altpay",
   "COMM-001": "postmark",
   "COMM-004": "twilio",
+  "COMM-009": "sendgrid",
   "COMM-005": "apns",
   "COMM-006": "fcm",
   "OBS-001": "sentry",
@@ -559,6 +560,18 @@ async function probePostmark(env) {
   if (res.status === 401) return fail("postmark rejected the token (401)");
   if (!res.ok) return fail(`postmark /server HTTP ${res.status}`);
   return pass("postmark GET /server");
+}
+
+async function probeSendgrid(env) {
+  const res = await fetchT("https://api.sendgrid.com/v3/scopes", {
+    headers: { Authorization: `Bearer ${env.SENDGRID_API_KEY}`, Accept: "application/json" },
+  });
+  if (res.status === 401) return fail("sendgrid rejected the key (401)");
+  if (!res.ok) return fail(`sendgrid /v3/scopes HTTP ${res.status}`);
+  const body = await res.json().catch(() => null);
+  if (!(body?.scopes || []).includes("mail.send"))
+    return fail("sendgrid key lacks the mail.send scope");
+  return pass("sendgrid GET /v3/scopes + mail.send scope");
 }
 
 async function probeTwilio(env) {
@@ -957,6 +970,7 @@ export async function buildProbeRegistry() {
     stripe: probeStripe,
     altpay: probeRazorpayMpesa,
     postmark: probePostmark,
+    sendgrid: probeSendgrid,
     twilio: probeTwilio,
     apns: probeApns,
     fcm: probeFcm,

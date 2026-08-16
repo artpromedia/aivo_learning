@@ -18,12 +18,15 @@
  * Each tick:
  *   1. Recover rows stuck in `sending` after a crashed worker.
  *   2. Atomically reserve a batch of due rows with SKIP LOCKED.
- *   3. Call the underlying Postmark API for each row.
- *   4. Stamp the provider message id, or schedule retry/dead-letter on failure.
+ *   3. Deliver each row through the configured provider chain
+ *      (email-dispatch.js: primary provider first, automatic failover to the
+ *      other configured provider on non-permanent errors).
+ *   4. Stamp the provider message id — bare ids are Postmark, "sendgrid:"-
+ *      prefixed ids are SendGrid — or schedule retry/dead-letter on failure.
  *
- * Postmark 4xx codes that indicate the message itself is the problem
+ * Provider errors that indicate the message itself is the problem
  * (bad address, blocked recipient, etc.) are treated as permanent — no
- * point retrying a malformed envelope.
+ * point retrying a malformed envelope, on this provider or any other.
  */
 import { createLogger } from "@aivo/observability";
 import {
@@ -33,12 +36,8 @@ import {
   recoverStuckSending,
   type ReservedEmailRow,
 } from "./email-outbox.js";
-import {
-  _sendEmailDirect,
-  _sendTemplateEmailDirect,
-  isConfigured,
-  type SendResult,
-} from "./postmark.js";
+import { _sendEmailDirect, _sendTemplateEmailDirect, type SendResult } from "./postmark.js";
+import { isEmailConfigured, isPermanentError, sendRawWithFailover } from "./email-dispatch.js";
 import { renderKnownTemplate } from "./templates.js";
 
 const logger = createLogger("comms-svc:email-worker");
@@ -65,32 +64,6 @@ interface DbLike {
 }
 
 /**
- * Postmark ErrorCodes we treat as permanent (no retry). See
- * https://postmarkapp.com/developer/api/overview#error-codes — the typical
- * "inactive recipient" / "invalid email" family is in the 400s.
- */
-const PERMANENT_POSTMARK_ERROR_CODES = new Set<number>([
-  300, // Invalid email request
-  400, // Invalid JSON
-  405, // Account is pending review
-  406, // Inactive recipient
-  409, // JSON error
-  412, // Account inactive
-  413, // Message too large
-  422, // Invalid template
-  501, // Template not found
-]);
-
-function isPermanentError(err: unknown): boolean {
-  if (!err || typeof err !== "object") return false;
-  const code = (err as { code?: unknown }).code;
-  if (typeof code === "number" && PERMANENT_POSTMARK_ERROR_CODES.has(code)) return true;
-  const status = (err as { statusCode?: unknown }).statusCode;
-  if (typeof status === "number" && status >= 400 && status < 500 && status !== 429) return true;
-  return false;
-}
-
-/**
  * Defensive contract at the queue/provider boundary. The direct Postmark
  * adapters throw on provider ErrorCode failures, but an injected adapter or a
  * future provider implementation could still resolve with `failed`/`queued`.
@@ -114,7 +87,7 @@ export async function deliverOne(
   row: ReservedEmailRow,
   senders: DeliverSenders = {},
 ): Promise<{ messageId: string }> {
-  const sendRaw = senders.sendRaw ?? _sendEmailDirect;
+  const sendRaw = senders.sendRaw ?? ((options: Parameters<typeof _sendEmailDirect>[0]) => sendRawWithFailover(options));
   const sendTemplate = senders.sendTemplate ?? _sendTemplateEmailDirect;
   if (row.send_kind === "template") {
     // Local-first: the platform's transactional templates live in this repo
@@ -171,7 +144,7 @@ export async function runEmailOutboxDrainOnce(
     recovered: 0,
   };
 
-  if (!isConfigured()) {
+  if (!isEmailConfigured()) {
     out.notConfigured = true;
     return out;
   }

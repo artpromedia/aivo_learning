@@ -26,12 +26,13 @@ export const contactSubmissions = pgTable("contact_submissions", {
 
 /**
  * Durable transactional-email outbox. comms-svc enqueues every send here
- * before the Postmark API is touched; a drain worker reserves rows with
+ * before any provider API is touched; a drain worker reserves rows with
  * SELECT ... FOR UPDATE SKIP LOCKED and updates them with the provider
  * outcome. status values:
  *   pending     - new row, will be picked up on next drain
  *   sending     - reserved by a worker (in-flight)
- *   sent        - successfully handed to Postmark; provider_message_id set
+ *   sent        - accepted by an email provider; provider_message_id set
+ *                 (bare id = Postmark MessageID; "sendgrid:<id>" = SendGrid)
  *   failed      - last attempt failed, will retry after next_retry_at
  *   dead_letter - exceeded max_attempts; requires manual intervention
  *   bounced     - reconciled via Postmark webhook
