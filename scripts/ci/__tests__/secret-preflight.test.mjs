@@ -350,3 +350,120 @@ test("runPreflight: --only style restriction via only[]", async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+/* --------------------- provisioning-home classification ------------------- */
+// The full audit runs against the GitHub Environment, but most runtime rows
+// deliberately live in Vault→ESO (secrets) or the committed helm values files
+// (non-secret config). An absent REQUIRED value is judged at its documented
+// provisioning home; only rows GitHub actually owns — plus secrets with NO
+// documented home at all (fail-closed) — can fail on absence.
+
+function homeAwareMatrix() {
+  return {
+    credentials: [
+      {
+        id: "HOME-K8S",
+        name: "VAULT_BACKED_SECRET",
+        requiredEnvironments: ["production"],
+        secret: true,
+        status: "missing",
+        k8sSecretName: "some-svc-secrets",
+      },
+      {
+        id: "HOME-GH",
+        name: "GH_OWNED_KEY",
+        requiredEnvironments: ["production"],
+        secret: true,
+        status: "missing",
+        githubSecretName: "GH_OWNED_KEY (repo + environments)",
+      },
+      {
+        id: "HOME-HELM",
+        name: "CORS_ORIGINS",
+        requiredEnvironments: ["production"],
+        secret: false,
+        status: "missing",
+        provisioning: { module: "infra/helm/aivo-service/values-{staging,production}.yaml env.CORS_ORIGINS" },
+      },
+      {
+        id: "HOME-HELM-GONE",
+        name: "ZZ_NOT_A_REAL_VALUES_KEY",
+        requiredEnvironments: ["production"],
+        secret: false,
+        status: "missing",
+        provisioning: { module: "infra/helm/aivo-service/values-{staging,production}.yaml env.ZZ_NOT_A_REAL_VALUES_KEY" },
+      },
+    ],
+  };
+}
+
+test("runPreflight: absent Vault/ESO-homed secret reports cluster-managed and does not fail", async () => {
+  const { dir, path } = writeFixture(homeAwareMatrix());
+  try {
+    const out = await runPreflight({ env: "production", matrixPath: path, envVars: {}, probes: stubProbes() });
+    assert.ok(!out.failedRows.includes("HOME-K8S"), "vault/ESO-homed row must not fail the GitHub-side audit");
+    const finding = out.results.find((r) => r.id === "HOME-K8S").findings[0];
+    assert.equal(finding.level, "cluster-managed");
+    assert.match(finding.reason, /validated in-cluster/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("runPreflight: absent GitHub-owned row still hard-fails", async () => {
+  const { dir, path } = writeFixture(homeAwareMatrix());
+  try {
+    const out = await runPreflight({ env: "production", matrixPath: path, envVars: {}, probes: stubProbes() });
+    assert.ok(out.failedRows.includes("HOME-GH"), "GitHub-owned row must stay fail-closed");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("runPreflight: helm-values config is audited against the committed values file", async () => {
+  // Uses the real committed infra/helm values file — that file IS the audit
+  // target for these rows (test runs from the repo root like CI does).
+  const { dir, path } = writeFixture(homeAwareMatrix());
+  try {
+    const out = await runPreflight({ env: "production", matrixPath: path, envVars: {}, probes: stubProbes() });
+    const helmOk = out.results.find((r) => r.id === "HOME-HELM").findings[0];
+    assert.equal(helmOk.level, "helm-ok");
+    assert.ok(!out.failedRows.includes("HOME-HELM"));
+    const helmGone = out.results.find((r) => r.id === "HOME-HELM-GONE").findings[0];
+    assert.equal(helmGone.level, "helm-absent");
+    assert.ok(!out.failedRows.includes("HOME-HELM-GONE"), "helm-absent is visible but non-failing");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("runPreflight: a secret with NO documented home stays fail-closed (fixture DB-001 contract)", async () => {
+  // fixtureMatrix()'s DB-001 has secret:true but neither githubSecretName nor
+  // k8sSecretName/provisioning — absence must still fail, which is exactly
+  // what the earlier tests assert. This test pins the reasoning.
+  const { dir, path } = writeFixture(fixtureMatrix());
+  try {
+    const out = await runPreflight({ env: "production", matrixPath: path, envVars: { AIVO_ALT_PAYMENTS: "disabled" }, probes: stubProbes() });
+    assert.ok(out.failedRows.includes("DB-001"));
+    assert.equal(out.results.find((r) => r.id === "DB-001").findings[0].level, "MISSING");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("runPreflight: AIVO_PREFLIGHT_REQUIRE_MIRROR=1 restores the strict mirror audit", async () => {
+  const { dir, path } = writeFixture(homeAwareMatrix());
+  try {
+    const out = await runPreflight({
+      env: "production",
+      matrixPath: path,
+      envVars: { AIVO_PREFLIGHT_REQUIRE_MIRROR: "1" },
+      probes: stubProbes(),
+    });
+    for (const id of ["HOME-K8S", "HOME-GH", "HOME-HELM", "HOME-HELM-GONE"]) {
+      assert.ok(out.failedRows.includes(id), `${id} must fail under the strict mirror audit`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
