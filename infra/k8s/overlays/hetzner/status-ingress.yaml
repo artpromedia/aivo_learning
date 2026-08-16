@@ -1,0 +1,41 @@
+# =============================================================================
+# AIVO Status Ingress — status.aivolearning.com
+# -----------------------------------------------------------------------------
+# The canonical public status page is help.aivolearning.com/status (help-center
+# UI over status-page-svc's public summary). This host exists because the
+# short URL is advertised (help-center NEXT_PUBLIC_STATUS_URL, incident
+# comms templates), so it permanently redirects to the canonical page.
+# Dedicated object: permanent-redirect applies ingress-wide, so it must not
+# share an Ingress with real backends. TLS via the Cloudflare origin
+# certificate ("Full" SSL — cert SANs don't include this host; Cloudflare
+# terminates public TLS, same posture as help.aivolearning.com today).
+# DNS: proxied CNAME status -> help.aivolearning.com in the Cloudflare zone.
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aivo-status-redirect-ingress
+  namespace: aivo-prod
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
+    nginx.ingress.kubernetes.io/permanent-redirect: "https://help.aivolearning.com/status"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - status.aivolearning.com
+      secretName: cloudflare-origin-tls
+  rules:
+    - host: status.aivolearning.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              # Never proxied to — the permanent-redirect annotation answers
+              # first — but Ingress requires a resolvable backend.
+              service:
+                name: web-help-center
+                port:
+                  number: 3100
