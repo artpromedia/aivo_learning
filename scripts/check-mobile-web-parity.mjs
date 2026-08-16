@@ -24,7 +24,13 @@ function walk(dir) {
 
 function webRouteKey(file, role) {
   const roleDir = path.join(appDir, role);
-  const rel = path.relative(roleDir, path.dirname(file)).split(path.sep).join("/");
+  const rel = path
+    .relative(roleDir, path.dirname(file))
+    .split(path.sep)
+    // Next.js route groups — "(app)", "(auth)" — never appear in URLs, so
+    // parity keys must not contain them either.
+    .filter((seg) => !(seg.startsWith("(") && seg.endsWith(")")))
+    .join("/");
   return rel === "" ? "" : rel;
 }
 

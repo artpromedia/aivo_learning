@@ -495,7 +495,13 @@ function walkPages(dir) {
 }
 
 function webRouteKey(file, roleDir) {
-  const rel = path.relative(roleDir, path.dirname(file)).split(path.sep).join("/");
+  const rel = path
+    .relative(roleDir, path.dirname(file))
+    .split(path.sep)
+    // Next.js route groups — "(app)", "(auth)" — organize files without ever
+    // appearing in the URL, so parity keys must not contain them either.
+    .filter((seg) => !(seg.startsWith("(") && seg.endsWith(")")))
+    .join("/");
   return rel === "" ? "" : rel;
 }
 

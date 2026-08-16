@@ -63,6 +63,11 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode"] },
     stages: { mobileScreen: "tutors", component: "Tutors" },
     surfaces: { mobileScreen: "surfaces", component: "LearnerSurfaces" },
+    // Clerk auth migration (ADR 0022): the learner PIN gate and adult-release
+    // screens are pre-auth surfaces hosted by the Login screen on mobile
+    // (learner mode), mirroring web /learner/pin and /learner/exit.
+    pin: { mobileScreen: "login", component: "PinGate" },
+    exit: { mobileScreen: "login", component: "Login" },
   },
   parent: {
     "": { mobileScreen: "home", component: "ParentHome" },
