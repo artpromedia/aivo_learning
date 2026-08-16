@@ -14,7 +14,7 @@
 # echoed, never in argv, never on disk (the PEM is public material).
 #
 # Usage (on the bastion):
-#   VAULT_ADDR=... bash set-clerk-keys.sh <staging|production> --jwt-key-file <pem>
+#   VAULT_ADDR=... bash set-clerk-keys.sh <staging|production> [--jwt-key-file <pem>]  (omit to paste the PEM interactively)
 # =============================================================================
 set -euo pipefail
 
@@ -65,12 +65,29 @@ vault token lookup >/dev/null 2>&1 || {
   exit 1
 }
 
-[ -r "${JWT_FILE}" ] || {
-  echo "ERROR: --jwt-key-file '${JWT_FILE}' is not readable" >&2
+JWT_PEM=""
+if [ -n "${JWT_FILE}" ]; then
+  [ -r "${JWT_FILE}" ] || {
+    echo "ERROR: --jwt-key-file '${JWT_FILE}' is not readable" >&2
+    exit 1
+  }
+  JWT_PEM="$(cat "${JWT_FILE}")"
+else
+  # Public material — visible paste is fine. Clerk Dashboard → API keys →
+  # Show JWT public key → PEM.
+  echo "Paste the Clerk JWT PUBLIC key PEM (visible), ending with the END PUBLIC KEY line:"
+  JWT_PEM=""
+  while IFS= read -r LINE; do
+    JWT_PEM="${JWT_PEM}${LINE}"$'\n'
+    case "${LINE}" in *"END PUBLIC KEY"*) break ;; esac
+  done
+fi
+printf %s "${JWT_PEM}" | grep -q "BEGIN PUBLIC KEY" || {
+  echo "ERROR: input does not look like a PEM public key (BEGIN PUBLIC KEY)" >&2
   exit 1
 }
-grep -q "BEGIN PUBLIC KEY" "${JWT_FILE}" || {
-  echo "ERROR: ${JWT_FILE} does not look like a PEM public key (BEGIN PUBLIC KEY)" >&2
+printf %s "${JWT_PEM}" | openssl pkey -pubin -noout 2>/dev/null || {
+  echo "ERROR: PEM failed openssl public-key parse" >&2
   exit 1
 }
 
@@ -97,11 +114,11 @@ printf '\n'
 
 echo "secret key  sha256 $(fingerprint "${SECRET_KEY}") length ${#SECRET_KEY}"
 echo "webhook     sha256 $(fingerprint "${WEBHOOK_SECRET}") length ${#WEBHOOK_SECRET}"
-echo "jwt pem     $(openssl dgst -sha256 -r "${JWT_FILE}" | cut -c1-12) ($(wc -l <"${JWT_FILE}" | tr -d ' ') lines)"
+echo "jwt pem     sha256 $(fingerprint "${JWT_PEM}") ($(printf %s "${JWT_PEM}" | wc -l | tr -d ' ') lines)"
 
 printf %s "${SECRET_KEY}" | vault kv patch "${DOC}" CLERK_SECRET_KEY=- >/dev/null
 printf %s "${WEBHOOK_SECRET}" | vault kv patch "${DOC}" CLERK_WEBHOOK_SIGNING_SECRET=- >/dev/null
-vault kv patch "${DOC}" CLERK_JWT_KEY=@"${JWT_FILE}" >/dev/null
+printf %s "${JWT_PEM}" | vault kv patch "${DOC}" CLERK_JWT_KEY=- >/dev/null
 
 BACK="$(vault kv get -field=CLERK_SECRET_KEY "${DOC}")"
 [ "${BACK}" = "${SECRET_KEY}" ] || {
