@@ -1,0 +1,124 @@
+/**
+ * Server-only Clerk session-token verifier (ADR 0022, Phase 3).
+ *
+ * Wraps the official @clerk/backend verifyToken — never hand-rolled signature
+ * code. Networkless verification with the configured instance public key
+ * (CLERK_JWT_KEY) is preferred; the secret-key/JWKS path is the fallback and
+ * the documented key-rotation strategy (rotate the instance key in the Clerk
+ * Dashboard, update CLERK_JWT_KEY from the new JWKS, roll pods; during the
+ * overlap the JWKS fallback keeps verification working).
+ *
+ * Verified here, in order: signature, exp/nbf (bounded skew), issuer, azp
+ * against CLERK_AUTHORIZED_PARTIES, aud when configured, and session-token
+ * shape (user subject + session id — machine/OAuth tokens are refused).
+ *
+ * Hard rules: never decode without verifying, never accept a user id from a
+ * request body, never read authorization from Clerk metadata, and never log
+ * the raw token.
+ */
+import { verifyToken } from "@clerk/backend";
+import { clerkConfig } from "./config.js";
+
+/** Bounded clock skew for exp/nbf/iat (ms). */
+const CLOCK_SKEW_MS = 5_000;
+/** Refuse to mint anything off a Clerk token this close to expiry (s). */
+export const MIN_REMAINING_SECONDS = 60;
+
+export interface VerifiedClerkToken {
+  /** Clerk user id (user_…). NEVER an AIVO identifier. */
+  subject: string;
+  /** Clerk session id (sess_…). */
+  sessionId: string;
+  /** Verified issuer — scopes the subject in identity_links. */
+  issuer: string;
+  /** Epoch seconds. */
+  expiresAt: number;
+  /** Seconds of validity remaining at verification time. */
+  remainingSeconds: number;
+  /** azp claim when present. */
+  authorizedParty: string | null;
+}
+
+export type ClerkVerifyFailure =
+  | "token_invalid"
+  | "token_expired"
+  | "token_expiring"
+  | "issuer_mismatch"
+  | "authorized_party_mismatch"
+  | "wrong_token_type"
+  | "clerk_unconfigured";
+
+export type ClerkVerifyResult =
+  | { ok: true; token: VerifiedClerkToken }
+  | { ok: false; reason: ClerkVerifyFailure };
+
+/**
+ * Verify a Clerk session token. Returns a discriminated result — the failure
+ * reason feeds metrics/audit but the HTTP surface stays enumeration-safe
+ * (a single 401 body for every token failure).
+ */
+export async function verifyClerkSessionToken(token: string): Promise<ClerkVerifyResult> {
+  let cfg;
+  try {
+    cfg = clerkConfig();
+  } catch {
+    return { ok: false, reason: "clerk_unconfigured" };
+  }
+  if (cfg.mode === "legacy") return { ok: false, reason: "clerk_unconfigured" };
+
+  let payload: Record<string, unknown>;
+  try {
+    payload = (await verifyToken(token, {
+      ...(cfg.jwtKey ? { jwtKey: cfg.jwtKey } : {}),
+      secretKey: cfg.secretKey,
+      authorizedParties: cfg.authorizedParties,
+      ...(cfg.audience ? { audience: cfg.audience } : {}),
+      clockSkewInMs: CLOCK_SKEW_MS,
+    })) as unknown as Record<string, unknown>;
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "";
+    if (/expired/i.test(msg)) return { ok: false, reason: "token_expired" };
+    if (/azp|authorized part/i.test(msg)) {
+      return { ok: false, reason: "authorized_party_mismatch" };
+    }
+    return { ok: false, reason: "token_invalid" };
+  }
+
+  // verifyToken with jwtKey cannot know which instance the key belongs to, so
+  // the issuer binding is enforced here explicitly.
+  const iss = typeof payload.iss === "string" ? payload.iss.replace(/\/+$/, "") : "";
+  if (!iss || iss !== cfg.issuer) return { ok: false, reason: "issuer_mismatch" };
+
+  const sub = typeof payload.sub === "string" ? payload.sub : "";
+  const sid = typeof payload.sid === "string" ? payload.sid : "";
+  // Session tokens carry a user subject and a session id. Anything else
+  // (machine tokens, oauth access tokens, api keys) is refused.
+  if (!sub.startsWith("user_") || !sid) return { ok: false, reason: "wrong_token_type" };
+
+  const exp = typeof payload.exp === "number" ? payload.exp : 0;
+  const remaining = Math.floor(exp - Date.now() / 1000);
+  if (remaining <= 0) return { ok: false, reason: "token_expired" };
+  if (remaining < MIN_REMAINING_SECONDS) return { ok: false, reason: "token_expiring" };
+
+  return {
+    ok: true,
+    token: {
+      subject: sub,
+      sessionId: sid,
+      issuer: iss,
+      expiresAt: exp,
+      remainingSeconds: remaining,
+      authorizedParty: typeof payload.azp === "string" ? payload.azp : null,
+    },
+  };
+}
+
+/**
+ * AIVO access-token TTL for a Clerk-authenticated adult: the existing adult
+ * maximum (15 min) capped by the remaining verified Clerk session lifetime
+ * minus a 30 s guard, never below 60 s (verify refuses earlier than that).
+ */
+export function aivoTokenTtlSeconds(remainingSeconds: number): number {
+  const ADULT_MAX_SECONDS = 15 * 60;
+  return Math.max(60, Math.min(ADULT_MAX_SECONDS, remainingSeconds - 30));
+}

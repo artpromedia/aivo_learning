@@ -71,6 +71,9 @@ import {
   getAvatarObjectFromS3,
 } from "./lib/avatar-storage.js";
 import { registerDistrictTenantScope } from "./hooks/require-district-admin.js";
+import { assertClerkBootConfig } from "./lib/clerk/config.js";
+import { registerClerkExchangeRoutes } from "./routes/clerk-exchange.js";
+import { registerClerkWebhookRoutes } from "./routes/clerk-webhooks.js";
 
 const logger = createLogger("identity-svc");
 const PORT = Number.parseInt(process.env.PORT || "3001", 10);
@@ -186,6 +189,9 @@ export async function buildApp() {
   // STEP_UP_AUTH is off — surface that at boot in production (throws when
   // ADMIN_ENTERPRISE_ENFORCE_PROD_GUARDS=1).
   assertAdminEnterpriseProdGuards(logger);
+  // Clerk adult auth (ADR 0022): fail closed in prod-like environments when
+  // AUTH_PROVIDER is dual/clerk but the Clerk configuration is absent/typo'd.
+  assertClerkBootConfig(logger);
 
   const dbUrl = process.env.DATABASE_URL || "";
   if (
@@ -391,6 +397,11 @@ export async function buildApp() {
 
   await registerHealthRoutes(app);
   await registerAuthRoutes(app);
+  // ADR 0022: Clerk → AIVO identity exchange + lifecycle webhooks. Inert
+  // (503) while AUTH_PROVIDER=legacy; learner PIN and every legacy route
+  // above are untouched by these registrations.
+  await registerClerkExchangeRoutes(app);
+  await registerClerkWebhookRoutes(app);
   await registerUserRoutes(app);
   await registerUserRoleRoutes(app);
   await registerAdminGrantRoutes(app);
@@ -483,6 +494,23 @@ async function start() {
       ledger: createDrizzleLedger(db as any),
       log: logger,
       run: () => runSessionHousekeepingOnce(db),
+    });
+    // ADR 0022: durable-by-state Clerk revocation for deactivated AIVO
+    // accounts. Every tick retries any deactivated user whose Clerk link is
+    // still active, so a Clerk API outage only delays convergence (the
+    // exchange refuses deactivated users regardless).
+    const { reconcileClerkDeactivations } = await import("./services/clerk-lifecycle.js");
+    startSafeCron({
+      jobName: "identity.clerk-deactivation-reconcile",
+      lock: createDrizzleAdvisoryLock(db as any),
+      ledger: createDrizzleLedger(db as any),
+      log: logger,
+      periodMs: 5 * 60_000,
+      tickIntervalMs: 60_000,
+      run: async () => {
+        const r = await reconcileClerkDeactivations(db);
+        return { status: "ok", sent: r.revoked, failed: r.failed, errors: r.failed };
+      },
     });
     // Global Curriculum Authority Synchronization worker: schedules due
     // connectors and executes claimable sync runs, fleet-safe under the

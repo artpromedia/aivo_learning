@@ -99,6 +99,8 @@ import {
   verifyLearnerPinByLearnerId,
   importLearnerPinCredential,
 } from "../services/learner-pin.js";
+import { clerkEnabled } from "../lib/clerk/config.js";
+import { recordLegacyAuthUsage } from "../lib/clerk-observability.js";
 
 async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
@@ -156,6 +158,27 @@ async function verifyPassword(hash: string, password: string): Promise<boolean> 
 
 function hashRefreshToken(token: string): string {
   return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+/**
+ * ADR 0022: true when this user's tenant has cut adult sign-in over to
+ * Clerk-only. Only meaningful while AUTH_PROVIDER != legacy — with Clerk off
+ * globally the tenant policy is inert so a stray column value can never lock
+ * anyone out. Platform staff bypass (break-glass parity with org-SSO).
+ */
+async function tenantRequiresClerkLogin(
+  db: any,
+  user: { tenantId: string | null; role: string },
+): Promise<boolean> {
+  if (!clerkEnabled()) return false;
+  if ((PLATFORM_ADMIN_ROLES as readonly string[]).includes(user.role)) return false;
+  if (!user.tenantId) return false;
+  const [tenant] = await db
+    .select({ authProvider: tenants.authProvider })
+    .from(tenants)
+    .where(eq(tenants.id, user.tenantId))
+    .limit(1);
+  return tenant?.authProvider === "clerk";
 }
 
 /**
@@ -596,7 +619,7 @@ type AccessTokenUser = {
   learnerId?: string | null;
 };
 
-async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
+export async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
   // School-scoped admins (SCHOOL_ADMIN, SPED_LEAD) get the FULL set of their
   // active assignments in `availableSchoolIds` (ADMIN-SCOPE-001). Legacy
   // `schoolId` continues to be the primary school so nothing on the wire
@@ -630,7 +653,7 @@ async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
   };
 }
 
-async function mintAccessToken(
+export async function mintAccessToken(
   db: any,
   user: AccessTokenUser,
   expiresIn: string = "15m",
@@ -819,6 +842,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           wrongSurface: "admin",
         });
       }
+
+      // ADR 0022 (per-tenant auth policy): a tenant cut over to Clerk-only
+      // adult sign-in refuses legacy password login. Platform staff are
+      // exempt (break-glass parity with org-SSO enforcement), and the
+      // credential is intentionally verified FIRST so this branch stays
+      // enumeration-safe. Legacy hashes are retained either way (rollback).
+      if (await tenantRequiresClerkLogin(db, user)) {
+        return reply.status(403).send({
+          error: "clerk_required",
+          message: "This account signs in with the new Aivo sign-in experience.",
+        });
+      }
+      recordLegacyAuthUsage("public");
 
       const mfaRequired = await mfaRequiredFor(db, user);
       if (mfaRequired) {
@@ -1246,6 +1282,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         await emitDistrictLoginFailure(user.id, user.tenantId || null, "deactivated");
         return reply.status(401).send({ error: genericError });
       }
+
+      // ADR 0022: district tenants cut over to Clerk refuse the legacy
+      // password door (existing tenants default to legacy so nothing changes
+      // until a tenant is explicitly migrated). Placed after credential
+      // verification for enumeration safety; platform staff exempt.
+      if (await tenantRequiresClerkLogin(db, user)) {
+        await emitDistrictLoginFailure(user.id, user.tenantId || null, "clerk_required");
+        return reply.status(403).send({ error: "clerk_required" });
+      }
+      recordLegacyAuthUsage("district");
 
       if (await mfaRequiredFor(db, user)) {
         if (!user.mfaEnabled) {
