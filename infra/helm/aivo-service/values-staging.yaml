@@ -132,6 +132,18 @@ env:
   # until a rebuilt image restarted the pod, then crash-looped staging
   # Deploy #486's backend rollout. Same host the OAuth complete URL uses.
   APP_URL: "https://app.staging.aivolearning.com"
+  # reports-svc durable artifact storage. The boot guard is NODE_ENV=
+  # production-only (staging pods skip it — how prod Deploy #65 met it
+  # first), but the terraform object-storage module provisions
+  # aivo-staging-reports for exactly this, and staging should exercise the
+  # same durable-storage path production runs rather than writing report
+  # bytes to the pod's tmpdir. Same MinIO endpoint + static KMS key as the
+  # DGOV export storage above; credentials via the SDK default chain
+  # (AWS_ACCESS_KEY_ID in aivo-common-env).
+  REPORTS_ARTIFACT_S3_BUCKET: "aivo-staging-reports"
+  REPORTS_ARTIFACT_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
+  REPORTS_ARTIFACT_S3_REGION: "us-east-1"
+  REPORTS_ARTIFACT_S3_KMS_KEY_ID: "aivo-sse-1"
   # BILL-007 — Apple StoreKit config (staging verifies against the sandbox).
   # APPLE_APP_APPLE_ID (numeric) comes from App Store Connect — the chart
   # skips empty env values, so this renders nothing until it is set.
