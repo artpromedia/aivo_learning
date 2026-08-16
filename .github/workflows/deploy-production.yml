@@ -426,6 +426,9 @@ jobs:
       # the production smoke — which marks it required — fails on connection-refused.
       platform_admin_image: ${{ needs.verify-promotion.outputs.admin }}
       platform_admin_overlay_path: infra/k8s/web/platform-admin/overlays/production
+      # Applied + waited on BEFORE any app rollout, so a Deployment can never
+      # demand a Secret key the cluster has not synced from Vault yet.
+      external_secrets_path: infra/k8s/external-secrets/production/externalsecrets.yaml
       # App-links identity — same GitHub Variables/Secrets as staging (the
       # Apple team and Play signing key are environment-independent). Secrets
       # travel via the secrets channel: the `secrets` context is illegal here.

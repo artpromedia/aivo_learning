@@ -47,6 +47,11 @@ on:
         type: string
         required: false
         default: ""
+      external_secrets_path:
+        description: "ExternalSecret manifests for this environment (applied + waited on before any app rollout; empty = skip)"
+        type: string
+        required: false
+        default: ""
       apple_team_id:
         description: "Apple Developer Team ID for the AASA route (public value; empty = skip ConfigMap update)"
         type: string
@@ -145,6 +150,37 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+
+      # Secret-contract sync (fail closed). The ExternalSecret manifests under
+      # infra/k8s/external-secrets/<env> are the git source of truth for which
+      # Vault fields each runtime Secret carries — but no pipeline applied
+      # them: a manifest edit adding a key (JWT_PRIVATE_KEY for platform-admin)
+      # merged while the in-cluster Secret stayed stale, and the next rollout
+      # wedged on `couldn't find key … in Secret` (staging Deploy #485).
+      # Apply them ahead of every app rollout and WAIT for each ExternalSecret
+      # to report Ready, so a Deployment can never demand a key its Secret has
+      # not synced. A missing Vault property surfaces HERE with the ES's own
+      # SecretSyncedError instead of as an opaque stuck rollout. Idempotent —
+      # unchanged manifests are a no-op. The brief settle sleep lets ESO's
+      # watch-driven reconcile pick up a spec change before Ready is checked;
+      # the 300s rollout gates downstream remain the hard backstop.
+      - name: Sync ExternalSecrets (apply + wait — fail closed)
+        if: ${{ inputs.external_secrets_path != '' }}
+        env:
+          ES_PATH: ${{ inputs.external_secrets_path }}
+        run: |
+          set -euo pipefail
+          kubectl apply -f "${ES_PATH}"
+          sleep 5
+          kubectl get -f "${ES_PATH}" -o json \
+            | jq -r 'if .kind == "List" then .items[] else . end
+                     | select(.kind == "ExternalSecret")
+                     | "\(.metadata.namespace) \(.metadata.name)"' \
+            | while read -r ns name; do
+                [ -z "${name}" ] && continue
+                echo "waiting for externalsecret ${ns}/${name} to sync…"
+                kubectl -n "${ns}" wait externalsecret "${name}" --for=condition=Ready --timeout=180s
+              done
 
       - name: Ensure dedicated web database secret
         if: ${{ inputs.web_learner_image != '' }}

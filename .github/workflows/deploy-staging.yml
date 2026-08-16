@@ -374,6 +374,9 @@ jobs:
       help_center_image: ${{ needs.resolve.outputs.help }}
       platform_admin_image: ${{ needs.resolve.outputs.admin }}
       platform_admin_overlay_path: infra/k8s/web/platform-admin/overlays/staging
+      # Applied + waited on BEFORE any app rollout, so a Deployment can never
+      # demand a Secret key the cluster has not synced from Vault yet.
+      external_secrets_path: infra/k8s/external-secrets/staging/externalsecrets.yaml
       # App-links identity (PUBLIC values — the .well-known routes serve them
       # verbatim). Repo Variables preferred; the `secrets` context is ILLEGAL
       # in a reusable call's `with:` block, so Secret-stored values travel
