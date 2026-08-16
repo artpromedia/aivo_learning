@@ -179,7 +179,18 @@ jobs:
             | while read -r ns name; do
                 [ -z "${name}" ] && continue
                 echo "waiting for externalsecret ${ns}/${name} to sync…"
-                kubectl -n "${ns}" wait externalsecret "${name}" --for=condition=Ready --timeout=180s
+                if ! kubectl -n "${ns}" wait externalsecret "${name}" --for=condition=Ready --timeout=180s; then
+                  # A bare timeout hides WHY (prod Deploy #64 attempt 2: the
+                  # operator saw "timed out" while the reason — a Vault field
+                  # missing from the doc — lived only in cluster events).
+                  # Print the ES's own status so the run log names the field.
+                  echo "::error title=ExternalSecret not Ready::${ns}/${name} failed to sync — status conditions:"
+                  kubectl -n "${ns}" get externalsecret "${name}" \
+                    -o jsonpath='{range .status.conditions[*]}{.type}={.status} reason={.reason} message={.message}{"\n"}{end}' || true
+                  kubectl -n "${ns}" get events --field-selector "involvedObject.name=${name}" \
+                    --sort-by=.lastTimestamp 2>/dev/null | tail -n 5 || true
+                  exit 1
+                fi
               done
 
       - name: Ensure dedicated web database secret
