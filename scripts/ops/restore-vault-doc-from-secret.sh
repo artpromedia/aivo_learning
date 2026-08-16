@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# restore-staging-comms-vault.sh — rebuild secret/aivo-staging/comms in Vault
+# restore-vault-doc-from-secret.sh — rebuild a Vault doc from a k8s secret
 # -----------------------------------------------------------------------------
 # The aivo-staging Vault tree is missing, but the values it used to hold are
 # still materialized in the cluster secret aivo-staging/comms-svc-external
@@ -16,9 +16,9 @@
 # =============================================================================
 set -euo pipefail
 
-DOC="secret/aivo-staging/comms"
-K8S_NS="aivo-staging"
-K8S_SECRET="comms-svc-external"
+DOC="secret/${3:?usage: restore-vault-doc-from-secret.sh <ns> <k8s-secret> <vault-doc-rel>}"
+K8S_NS="${1}"
+K8S_SECRET="${2}"
 
 : "${VAULT_ADDR:?VAULT_ADDR is required}"
 if [ -z "${VAULT_TOKEN:-}" ]; then
@@ -83,13 +83,14 @@ WROTE="$(vault kv get -format=json "${DOC}" |
 echo "OK: ${DOC} written with ${WROTE} fields."
 
 echo
-echo "Fields the staging ESO expects but the restored doc lacks:"
-MISSING="$(kubectl -n "${K8S_NS}" get externalsecret comms-svc \
+echo "Fields the ESO expects but the restored doc lacks:"
+ES_NAME="${K8S_SECRET%-external}"
+MISSING="$(kubectl -n "${K8S_NS}" get externalsecret "${ES_NAME}" \
   -o jsonpath='{range .spec.data[*]}{.remoteRef.property}{"\n"}{end}' | sort -u |
   grep -vxF -f <(printf '%s\n' "${FIELDS}") || true)"
 if [ -n "${MISSING}" ]; then
   printf '%s\n' "${MISSING}" | sed 's/^/  - /'
-  echo "Add them with set-sendgrid-key.sh (SENDGRID_API_KEY) or vault-seed-paths.sh."
+  echo "Add them with vault kv patch or vault-seed-paths.sh."
 else
   echo "  (none — sync should go green on next refresh)"
 fi
