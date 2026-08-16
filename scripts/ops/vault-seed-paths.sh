@@ -296,7 +296,7 @@ seed_field internal-auth AIVO_INTERNAL_SECRET hex32 required
 
 # --- identity (ID-001/002/003/009/012/013/016) ----------------------------------
 ensure_doc identity
-put_doc_metadata identity "Identity" "ID-001,ID-002,ID-003,ID-009,ID-012,ID-013,ID-016"
+put_doc_metadata identity "Identity" "ID-001,ID-002,ID-003,ID-009,ID-012,ID-013,ID-016,ID-018,ID-019,ID-022"
 seed_field identity AUTH_SECRET hex32 required
 seed_field identity COOKIE_SECRET hex32 required
 seed_field identity MFA_ENCRYPTION_KEY b64 required
@@ -333,6 +333,14 @@ seed_field identity GOOGLE_CLIENT_ID operator required
 seed_field identity GOOGLE_CLIENT_SECRET operator required
 seed_field identity SCIM_TOKEN operator prod-only
 seed_field identity GEOCODIO_API_KEY operator optional
+# Clerk adult auth (ADR 0022, ID-018/019/022). Optional while the rollout is
+# dark (AUTH_PROVIDER=legacy); identity-svc refuses to boot in Clerk mode
+# without them, so flipping the mode is what makes them load-bearing. One
+# Clerk instance PER environment — never share sk_ keys across envs
+# (docs/auth/clerk-dashboard-configuration.md).
+seed_field identity CLERK_SECRET_KEY operator optional
+seed_field identity CLERK_JWT_KEY operator optional
+seed_field identity CLERK_WEBHOOK_SIGNING_SECRET operator optional
 
 # --- ai (AI-001/002/004, AISEC-001, STORE-010) ----------------------------------
 ensure_doc ai
