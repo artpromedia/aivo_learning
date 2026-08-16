@@ -65,20 +65,39 @@ sum by (reason) (rate(clerk_webhook_failure_total[15m]))
 
 **Actions**
 1. Seed the Vault fields **before** deploying the chart revision that
-   references them (a missing field stalls the whole ExternalSecret sync):
+   references them (a missing field stalls the whole ExternalSecret sync).
+
+   **One-click path (preferred):** add the Clerk keys as GitHub
+   **environment** secrets on the target environment (`CLERK_SECRET_KEY`,
+   `CLERK_JWT_KEY` — the full PEM, `CLERK_WEBHOOK_SIGNING_SECRET`,
+   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`; `VAULT_ADDR`/`VAULT_TOKEN` already
+   exist there), then run **Actions → "Seed Clerk secrets to Vault"** with
+   that environment selected. The workflow derives `CLERK_ISSUER` from the
+   publishable key, validates every shape (a `sk_test_` key is refused for
+   production and vice versa), writes via `scripts/ops/vault-seed-paths.sh`
+   (never echoes a value), and is idempotent — fields already in Vault are
+   left untouched. Run it once with mode `check` afterwards to see
+   FOUND/MISSING per field.
+
+   **Manual CLI fallback:**
 
 ```bash
 # staging — real values from the STAGING instance (sk_test_…)
 vault kv patch secret/aivo-staging/identity \
-  CLERK_SECRET_KEY=- CLERK_JWT_KEY=- CLERK_WEBHOOK_SIGNING_SECRET=-
+  CLERK_SECRET_KEY=- CLERK_JWT_KEY=- CLERK_WEBHOOK_SIGNING_SECRET=- \
+  CLERK_ISSUER=- NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=-
 
 # production — real values from the PRODUCTION instance (sk_live_…)
 vault kv patch secret/aivo-prod/identity \
-  CLERK_SECRET_KEY=- CLERK_JWT_KEY=- CLERK_WEBHOOK_SIGNING_SECRET=-
+  CLERK_SECRET_KEY=- CLERK_JWT_KEY=- CLERK_WEBHOOK_SIGNING_SECRET=- \
+  CLERK_ISSUER=- NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=-
 ```
 
-  (Paste each value at its stdin prompt. While still pre-cutover it is valid
-  to seed empty strings to unblock the sync and fill real values later —
+  (Paste each value at its stdin prompt. `CLERK_ISSUER` is
+  `https://<Frontend API host>` of the instance; the values files
+  deliberately leave it empty so the Vault value — via `aivo-common-env` —
+  is authoritative. While still pre-cutover it is valid to seed empty
+  strings to unblock the sync and fill real values later —
   `AUTH_PROVIDER=legacy` requires nothing.)
 2. Deploy the release normally (CI pipeline). The values files already carry
    `AUTH_PROVIDER: "legacy"` + the Clerk env/secret wiring.
