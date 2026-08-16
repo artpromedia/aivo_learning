@@ -71,6 +71,13 @@ test("sendgrid adapter posts the v3 payload and returns the accepted message id"
   assert.deepEqual(payload.reply_to, { email: "support@aivolearning.com" });
   assert.deepEqual(payload.categories, ["verify_email"]);
   assert.deepEqual(payload.custom_args, { outboxId: "row-1" });
+  // Regression pin: tracked links rewrite through the branded tracking domain,
+  // whose certificate is sendgrid.net's — every auth link would be a browser
+  // TLS error. Transactional sends must go out untracked.
+  assert.deepEqual(payload.tracking_settings, {
+    click_tracking: { enable: false, enable_text: false },
+    open_tracking: { enable: false },
+  });
 });
 
 test("sendgrid adapter never sends an empty content array", async () => {
