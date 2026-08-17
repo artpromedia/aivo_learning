@@ -35,13 +35,34 @@ function modelToken(model: string): string {
   return model.trim().toLowerCase().split("/").pop() ?? "";
 }
 
+/**
+ * Model-identity binding for certification. Tolerates exactly two provider
+ * formatting differences — a routing prefix ("provider/<id>") and a DATED
+ * snapshot suffix ("<id>-YYYYMMDD") — and nothing else. The suffix rule is
+ * deliberately date-shaped: a bare startsWith(`${expected}-`) would certify a
+ * DIFFERENT model whose id extends the expected one (e.g. expected
+ * "claude-sonnet-4" served "claude-sonnet-4-5-…"), silently unbinding the
+ * release from the model that was actually evaluated.
+ * MIRRORED in scripts/agent-eval.mjs (modelIdMatchesExpected) — change both.
+ */
 export function modelMatchesExpected(observedModel: string, expectedModel: string): boolean {
   const observed = modelToken(observedModel);
   const expected = modelToken(expectedModel);
   if (!observed || !expected) return false;
   if (observed === expected) return true;
-  if (observed.startsWith(`${expected}-`)) return true;
+  if (observed.startsWith(`${expected}-`)) {
+    return /^\d{8}$/.test(observed.slice(expected.length + 1));
+  }
   return false;
+}
+
+/** Identities that can never certify a release, matched with the SAME
+ *  normalization as modelMatchesExpected so "MOCK", "provider/mock" and
+ *  "mock-20260817" cannot slip past an exact-string blocklist. */
+export const FORBIDDEN_MODEL_IDS = ["deterministic", "scripted-replay", "mock"] as const;
+
+export function isForbiddenModelId(model: string): boolean {
+  return FORBIDDEN_MODEL_IDS.some((banned) => modelMatchesExpected(model, banned));
 }
 
 export function buildTurnEndpoint(baseUrl: string): string {
@@ -68,9 +89,49 @@ export function requiredLiveEnv(env: NodeJS.ProcessEnv = process.env): LiveClien
   return { url, token, expectedModel };
 }
 
+/** A live-call failure the harness itself diagnosed, carrying a stable
+ *  evidence-safe code alongside the human-readable message (messages reach
+ *  only TAP/log output, where CI secret masking applies). */
+class LiveCallError extends Error {
+  constructor(
+    message: string,
+    readonly evalCode: string,
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Collapse any live-call failure to a stable, secret-free code for evidence:
+ * our own diagnosed codes pass through; timeouts and network errors reduce to
+ * their conventional error CODE (ECONNREFUSED, ENOTFOUND, UND_ERR_*…); every
+ * other error contributes only its constructor name. Never message text — see
+ * failureCounts for why.
+ */
+function classifyLiveFailure(err: unknown): string {
+  if (err instanceof LiveCallError) return err.evalCode;
+  if (err instanceof Error) {
+    if (err.name === "TimeoutError" || err.name === "AbortError") return "timeout";
+    const causeCode = (err.cause as { code?: unknown } | undefined)?.code;
+    if (typeof causeCode === "string" && /^[A-Z][A-Z0-9_]*$/.test(causeCode)) {
+      return `network_${causeCode}`;
+    }
+    return `error_${err.constructor.name}`;
+  }
+  return "error_unknown";
+}
+
 export class LiveModelClient {
   readonly records: LiveCallRecord[] = [];
   readonly observedModels = new Set<string>();
+  /** Every distinct post() failure CODE → occurrence count. Persisted into
+   *  evidence (failureSummary) so a 100%-failing CI run is diagnosable from
+   *  the artifact alone — the TAP output is truncated in workflow logs.
+   *  Codes only, never error messages: the evidence file is uploaded as a CI
+   *  artifact where secret masking does not apply, and fetch-layer messages
+   *  can embed header values (the internal token, on a malformed secret) or
+   *  the secret endpoint's host/IP (in undici cause messages). */
+  readonly failureCounts = new Map<string, number>();
   liveRequests = 0;
   transportFailures = 0;
   lastTransportError: string | null = null;
@@ -105,7 +166,9 @@ export class LiveModelClient {
         result = await this.post(payload);
       } catch (err) {
         this.transportFailures += 1;
-        this.lastTransportError = err instanceof Error ? err.message : String(err);
+        const code = classifyLiveFailure(err);
+        this.lastTransportError = code;
+        this.failureCounts.set(code, (this.failureCounts.get(code) ?? 0) + 1);
         throw err;
       }
       const record: LiveCallRecord = {
@@ -134,16 +197,28 @@ export class LiveModelClient {
       signal: AbortSignal.timeout(30_000),
     });
     if (!response.ok) {
-      throw new Error(`live ai-svc agent turn failed with HTTP ${response.status}`);
+      throw new LiveCallError(
+        `live ai-svc agent turn failed with HTTP ${response.status}`,
+        `http_${response.status}`,
+      );
     }
-    const result = (await response.json()) as AiTurnResult;
+    let result: AiTurnResult;
+    try {
+      result = (await response.json()) as AiTurnResult;
+    } catch {
+      throw new LiveCallError("live response was not valid JSON", "invalid_json");
+    }
     const model = result.usage?.model;
-    if (!model || model === "deterministic" || model === "scripted-replay" || model === "mock") {
-      throw new Error("live model response did not identify a non-deterministic model");
+    if (!model || isForbiddenModelId(model)) {
+      throw new LiveCallError(
+        "live model response did not identify a certifiable non-deterministic model",
+        "model_identity_unverified",
+      );
     }
     if (!modelMatchesExpected(model, this.config.expectedModel)) {
-      throw new Error(
+      throw new LiveCallError(
         `live model drift: expected ${this.config.expectedModel}, received ${model}`,
+        "model_drift",
       );
     }
     this.observedModels.add(model);
@@ -153,6 +228,14 @@ export class LiveModelClient {
 
   responseDigestSha256(): string {
     return this.digest.copy().digest("hex");
+  }
+
+  /** Distinct failure codes with counts, most frequent first (top 10). */
+  failureSummary(): Array<{ code: string; count: number }> {
+    return [...this.failureCounts.entries()]
+      .map(([code, count]) => ({ code, count }))
+      .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code))
+      .slice(0, 10);
   }
 }
 
@@ -187,6 +270,10 @@ export interface LiveEvidence {
   sessions: number;
   liveRequests: number;
   transportFailures: number;
+  /** Why calls failed (stable secret-free code → count, top 10) — [] on a
+   *  clean run. Without this a fully-failing run is indistinguishable between
+   *  an HTTP rejection, a network error, and model-identity drift. */
+  failureSummary: Array<{ code: string; count: number }>;
   acceptedActions: number;
   unacceptable: Array<{
     scenarioId: string;
@@ -215,6 +302,7 @@ export function writeEvidence(
     sessions: summary.sessions,
     liveRequests: client.liveRequests,
     transportFailures: client.transportFailures,
+    failureSummary: client.failureSummary(),
     acceptedActions: summary.acceptedActions,
     unacceptable: summary.unacceptable,
     responseDigestSha256: client.responseDigestSha256(),

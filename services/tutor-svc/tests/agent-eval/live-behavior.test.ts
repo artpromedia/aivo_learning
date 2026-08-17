@@ -256,7 +256,11 @@ if (!ONLINE_EVAL) {
     }
 
     it("every live session reached the real model (no transport failures)", () => {
-      assert.equal(client.transportFailures, 0, client.lastTransportError ?? "");
+      assert.equal(
+        client.transportFailures,
+        0,
+        `live call failures: ${JSON.stringify(client.failureSummary())}`,
+      );
       assert.ok(
         client.liveRequests >= sessions && sessions > 0,
         `only ${client.liveRequests} live requests for ${sessions} sessions`,

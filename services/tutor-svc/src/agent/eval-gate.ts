@@ -34,6 +34,23 @@ const DEFAULT_ORCHESTRATOR = fs.existsSync(PROVENANCE_ORCHESTRATOR)
   ? PROVENANCE_ORCHESTRATOR
   : SOURCE_ORCHESTRATOR;
 
+/**
+ * Scripted identities can never enable agentic mode — matched with the same
+ * normalization the release evaluation uses (trim/lowercase, provider prefix
+ * "provider/<id>", dated snapshot suffix "<id>-YYYYMMDD"), so "MOCK",
+ * "provider/mock" and "mock-20260817" cannot slip past an exact-string
+ * blocklist. Mirrors isForbiddenModelId in scripts/agent-eval.mjs and
+ * tests/agent-eval/live-client.ts (src must not import from tests).
+ */
+function isForbiddenModelIdentity(model: unknown): boolean {
+  const token = String(model).trim().toLowerCase().split("/").pop() ?? "";
+  return ["deterministic", "scripted-replay", "mock"].some(
+    (banned) =>
+      token === banned ||
+      (token.startsWith(`${banned}-`) && /^\d{8}$/.test(token.slice(banned.length + 1))),
+  );
+}
+
 export interface AgenticGateDecision {
   enabled: boolean;
   reason: string;
@@ -85,7 +102,7 @@ export function evaluateAgenticGate(opts: EvalGateOptions = {}): AgenticGateDeci
   if (
     scorecard.harness !== "live-model(real ai-svc, real AgentOrchestrator)" ||
     !scorecard.model ||
-    ["scripted-replay", "deterministic", "mock"].includes(scorecard.model)
+    isForbiddenModelIdentity(scorecard.model)
   ) {
     return { enabled: false, reason: "scorecard does not contain real-model evaluation evidence" };
   }
@@ -94,7 +111,7 @@ export function evaluateAgenticGate(opts: EvalGateOptions = {}): AgenticGateDeci
     !scorecard.provider ||
     typeof scorecard.modelVersion !== "string" ||
     !scorecard.modelVersion ||
-    ["scripted-replay", "deterministic", "mock"].includes(scorecard.modelVersion)
+    isForbiddenModelIdentity(scorecard.modelVersion)
   ) {
     return {
       enabled: false,

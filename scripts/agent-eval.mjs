@@ -69,6 +69,38 @@ function fail(message) {
   process.exit(1);
 }
 
+/**
+ * MIRROR of modelMatchesExpected in
+ * services/tutor-svc/tests/agent-eval/live-client.ts (this .mjs cannot import
+ * the TS module — change both together): the live client accepts a provider
+ * routing prefix ("provider/<id>") and a DATED snapshot suffix
+ * ("<id>-YYYYMMDD") of AGENT_EVAL_MODEL_ID per call, so evidence validation
+ * must accept exactly the same identities and NOTHING wider — a raw
+ * string-equality check fails every run the client itself accepted, while an
+ * any-suffix rule would certify a DIFFERENT model whose id merely extends the
+ * expected one.
+ */
+function modelIdMatchesExpected(observedModel, expectedModel) {
+  const token = (model) => String(model).trim().toLowerCase().split("/").pop() ?? "";
+  const observed = token(observedModel);
+  const expected = token(expectedModel);
+  if (!observed || !expected) return false;
+  if (observed === expected) return true;
+  if (observed.startsWith(`${expected}-`)) {
+    return /^\d{8}$/.test(observed.slice(expected.length + 1));
+  }
+  return false;
+}
+
+/** Identities that can never certify a release — checked with the SAME
+ *  normalization as the matcher, so "MOCK", "provider/mock" and
+ *  "mock-20260817" cannot slip past an exact-string blocklist.
+ *  Mirrors FORBIDDEN_MODEL_IDS/isForbiddenModelId in live-client.ts. */
+const FORBIDDEN_MODEL_IDS = ["deterministic", "scripted-replay", "mock"];
+function isForbiddenModelId(model) {
+  return FORBIDDEN_MODEL_IDS.some((banned) => modelIdMatchesExpected(model, banned));
+}
+
 /** Run one node:test suite file; parse the TAP summary counters. */
 function runSuite(file, extraEnv) {
   const env = { ...process.env, ...extraEnv };
@@ -137,7 +169,7 @@ if (!GUARD_ONLY) {
   ) {
     fail("AGENT_EVAL_AI_SVC_URL must use HTTPS");
   }
-  if (["scripted-replay", "deterministic", "mock"].includes(process.env.AGENT_EVAL_MODEL_ID)) {
+  if (isForbiddenModelId(process.env.AGENT_EVAL_MODEL_ID)) {
     fail("deterministic, scripted, and mock model identifiers cannot certify a release");
   }
 }
@@ -210,7 +242,7 @@ const evidenceValid =
   evidence?.schema === "aivo.agent-live-evidence.v1" &&
   Array.isArray(evidence.modelIds) &&
   evidence.modelIds.length === 1 &&
-  evidence.modelIds[0] === process.env.AGENT_EVAL_MODEL_ID &&
+  modelIdMatchesExpected(evidence.modelIds[0], process.env.AGENT_EVAL_MODEL_ID) &&
   Number.isInteger(evidence.sessions) &&
   evidence.sessions > 0 &&
   Number(evidence.liveRequests) >= evidence.sessions &&
@@ -231,6 +263,15 @@ if (
   !(unacceptableActions === 0)
 ) {
   console.error(live.output.split("\n").slice(-40).join("\n"));
+  // The TAP tail above rarely survives log truncation with 100+ failing
+  // subtests — surface the evidence's own failure histogram so the workflow
+  // log alone says WHY live calls failed (HTTP status vs network vs model
+  // identity), without downloading the diagnostics artifact.
+  if (Array.isArray(evidence?.failureSummary) && evidence.failureSummary.length > 0) {
+    for (const { code, count } of evidence.failureSummary.slice(0, 5)) {
+      console.error(`agent:eval — live call failure ×${count}: ${code}`);
+    }
+  }
   fail(
     `live behavioral suite: ${live.failed} failing / ${live.tests} total; ` +
       `live evidence ${evidenceValid ? "valid" : "invalid"}; ` +
