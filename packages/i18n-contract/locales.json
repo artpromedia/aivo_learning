@@ -192,6 +192,8 @@
     "Software",
     "Item",
     "(optional)",
+    "Passkey",
+    "Virtual Brain",
     "(minimum {amount})",
     "XP",
     "OK",
@@ -491,8 +493,7 @@
     "Questions",
     "Actions",
     "{start} – {end}",
-    "{learner} — {requirement}",
-    "Virtual Brain"
+    "{learner} — {requirement}"
   ],
   "tutorNames": [
     "Nova",

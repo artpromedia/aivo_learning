@@ -598,6 +598,13 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "Software",
   "Item",
   "(optional)",
+  // "Passkey" is the industry-standard German term (Apple/Google/Microsoft
+  // German UIs all ship it verbatim) — de auth.security.passkeyMethod.
+  "Passkey",
+  // Product feature brand (the Brain-Clone's public name) — kept verbatim in
+  // every locale. Was hand-added to the GENERATED locales.json without a
+  // source entry; restored here so regeneration cannot drop it again.
+  "Virtual Brain",
   "(minimum {amount})",
   // Verified identical after translation (added with the app-store/IAP merge):
   // universal gaming/UI acronyms, es/de homographs, a grade-band code, and a
