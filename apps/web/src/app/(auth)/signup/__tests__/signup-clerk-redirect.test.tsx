@@ -1,7 +1,8 @@
 /**
  * ADR 0022 Phase 6 route guard: with the Clerk rollout on (dual/clerk), the
- * legacy public /signup page redirects to the unified start — preserving the
- * plan + validated returnTo context — while legacy mode still renders it.
+ * legacy public /signup page redirects to the unified start's SIGNUP framing
+ * (?intent=signup — the explicit create-account door) — preserving the plan +
+ * validated returnTo context — while legacy mode still renders it.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
@@ -47,14 +48,18 @@ afterEach(() => {
 });
 
 describe("/signup under the Clerk rollout", () => {
-  it("redirects to /signin in clerk mode", async () => {
+  it("redirects to the signup-framed unified start in clerk mode", async () => {
     process.env.AUTH_PROVIDER = "clerk";
-    expect(await redirectTargetOf(() => SignupPage({ searchParams: params() }))).toBe("/signin");
+    expect(await redirectTargetOf(() => SignupPage({ searchParams: params() }))).toBe(
+      "/signin?intent=signup",
+    );
   });
 
   it("redirects in dual mode too (deterministic dual rule)", async () => {
     process.env.AUTH_PROVIDER = "dual";
-    expect(await redirectTargetOf(() => SignupPage({ searchParams: params() }))).toBe("/signin");
+    expect(await redirectTargetOf(() => SignupPage({ searchParams: params() }))).toBe(
+      "/signin?intent=signup",
+    );
   });
 
   it("preserves plan and a validated returnTo through the redirect", async () => {
@@ -62,7 +67,9 @@ describe("/signup under the Clerk rollout", () => {
     const target = await redirectTargetOf(() =>
       SignupPage({ searchParams: params({ plan: "pro", returnTo: "/parent/home" }) }),
     );
-    expect(target).toBe(`/signin?plan=pro&returnTo=${encodeURIComponent("/parent/home")}`);
+    expect(target).toBe(
+      `/signin?intent=signup&plan=pro&returnTo=${encodeURIComponent("/parent/home")}`,
+    );
   });
 
   it("drops an unsafe returnTo from the redirect", async () => {
@@ -70,7 +77,7 @@ describe("/signup under the Clerk rollout", () => {
     const target = await redirectTargetOf(() =>
       SignupPage({ searchParams: params({ returnTo: "https://evil.example/x" }) }),
     );
-    expect(target).toBe("/signin");
+    expect(target).toBe("/signin?intent=signup");
   });
 
   it("still renders the signup page in legacy mode", async () => {
