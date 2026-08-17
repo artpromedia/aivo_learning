@@ -24,6 +24,17 @@ patches:
     patch: "- { op: replace, path: /spec/replicas, value: 1 }"
   - target: { kind: Deployment, name: web-help-center }
     patch: "- { op: replace, path: /spec/replicas, value: 1 }"
+  # Clerk adult-auth rollout (ADR 0022, cutover step 3): staging runs DUAL —
+  # the Clerk unified start serves /signin, legacy stays at /signin/legacy.
+  # Production keeps the base's explicit "legacy" until the staging soak
+  # passes (docs/auth/clerk-cutover-runbook.md steps 4–5). The publishable
+  # key is NOT set here — it arrives via aivo-common-env from Vault
+  # (aivo-staging/identity), seeded by the "Seed Clerk secrets to Vault"
+  # workflow.
+  - target: { kind: ConfigMap, name: aivo-web-flags }
+    patch: |
+      - { op: replace, path: /data/AUTH_PROVIDER, value: "dual" }
+      - { op: replace, path: /data/NEXT_PUBLIC_AUTH_PROVIDER, value: "dual" }
 
 configMapGenerator:
   - name: web-env
