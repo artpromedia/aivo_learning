@@ -4,7 +4,7 @@
  * require BOTH the rollout switch and the publishable key.
  */
 import { describe, it, expect } from "vitest";
-import { authProviderMode, clientAuthMode, clerkWebEnabled, isClerkUiMode } from "../provider-mode";
+import { authProviderMode, clientAuthMode, clerkSmsEnabled, clerkWebEnabled, isClerkUiMode } from "../provider-mode";
 
 const env = (vars: Record<string, string | undefined>): NodeJS.ProcessEnv =>
   vars as NodeJS.ProcessEnv;
@@ -68,5 +68,17 @@ describe("isClerkUiMode", () => {
     expect(isClerkUiMode("legacy")).toBe(false);
     expect(isClerkUiMode("dual")).toBe(true);
     expect(isClerkUiMode("clerk")).toBe(true);
+  });
+});
+
+describe("clerkSmsEnabled", () => {
+  const env = (vars: Record<string, string | undefined>) => vars as NodeJS.ProcessEnv;
+  it("is an explicit opt-in — absent, empty, or anything but 'true' stays OFF", () => {
+    expect(clerkSmsEnabled(env({}))).toBe(false);
+    expect(clerkSmsEnabled(env({ CLERK_SMS_ENABLED: "" }))).toBe(false);
+    expect(clerkSmsEnabled(env({ CLERK_SMS_ENABLED: "false" }))).toBe(false);
+    expect(clerkSmsEnabled(env({ CLERK_SMS_ENABLED: "1" }))).toBe(false);
+    expect(clerkSmsEnabled(env({ CLERK_SMS_ENABLED: "true" }))).toBe(true);
+    expect(clerkSmsEnabled(env({ CLERK_SMS_ENABLED: " TRUE " }))).toBe(true);
   });
 });

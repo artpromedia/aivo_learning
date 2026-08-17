@@ -516,7 +516,11 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       const { error } = await signIn.password({ identifier, password });
       if (error) {
         // ONE message for wrong-password AND unknown-account (enumeration-safe).
-        if (error.code === "form_password_incorrect" || error.code === "form_identifier_not_found") {
+        if (error.code === "strategy_for_user_invalid" || error.code === "form_strategy_invalid") {
+          // Account exists but has no password credential (signed up via
+          // code/social; migration hasn't set one) — guide to the code flow.
+          setError(t("password.noPassword"));
+        } else if (error.code === "form_password_incorrect" || error.code === "form_identifier_not_found") {
           setError(t("password.noMatch"));
         } else if (error.code === "too_many_requests") {
           setError(t("code.rate"));

@@ -414,6 +414,7 @@
       "label": "Telefonnummer",
       "invalid": "Diese Nummer scheint unvollständig zu sein. Bitte mit Vorwahl eingeben und erneut versuchen.",
       "unsupported": "In diese Region können wir noch keine SMS senden. Fahren Sie stattdessen mit E-Mail oder einem Google-, Apple- oder Microsoft-Konto fort.",
+      "unavailable": "Die Anmeldung per SMS ist derzeit nicht verfügbar. Fahren Sie stattdessen mit E-Mail oder einem Google-, Apple- oder Microsoft-Konto fort.",
       "cta": "Code per SMS senden",
       "allOptions": "Alle Anmeldeoptionen",
       "searchCountries": "Länder suchen",
@@ -446,6 +447,8 @@
       "passwordLabel": "Passwort",
       "cta": "Anmelden",
       "noMatch": "Diese Kombination aus E-Mail und Passwort passt nicht zu unseren Unterlagen. Versuchen Sie es erneut oder lassen Sie sich stattdessen einen Code per E-Mail senden.",
+      "noPassword": "Dieses Konto meldet sich mit einem Code an, nicht mit einem Passwort. Lassen Sie sich stattdessen einen Code per E-Mail senden — das dauert nur wenige Sekunden.",
+      "serviceError": "Wir haben gerade Schwierigkeiten, Sie anzumelden. Ihr Konto ist sicher — bitte versuchen Sie es in ein paar Minuten erneut.",
       "emailCodeInstead": "Stattdessen Code per E-Mail erhalten",
       "allOptions": "Alle Anmeldeoptionen"
     },

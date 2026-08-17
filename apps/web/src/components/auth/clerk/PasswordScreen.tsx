@@ -18,9 +18,9 @@ import { trackAuthEvent } from "@/lib/auth/analytics";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
 import { ExchangeRunner } from "./ExchangeRunner";
-import { isCredentialMismatch, mapIdentifierError } from "./clerk-errors";
+import { clerkErrorCode, isCredentialMismatch, mapIdentifierError } from "./clerk-errors";
 
-type PasswordError = "no_match" | "rate_limited" | "offline" | "service";
+type PasswordError = "no_match" | "no_password" | "rate_limited" | "offline" | "service";
 
 export function PasswordScreen() {
   const t = useTranslations("auth.password");
@@ -56,7 +56,13 @@ export function PasswordScreen() {
       }
       setError("service");
     } catch (err) {
-      if (isCredentialMismatch(err)) {
+      const code = clerkErrorCode(err);
+      if (code === "strategy_for_user_invalid" || code === "form_strategy_invalid") {
+        // The account exists but has no password credential (signed up via
+        // code/social; migration hasn't set one). Guide to the code flow
+        // instead of surfacing a generic service error.
+        setError("no_password");
+      } else if (isCredentialMismatch(err)) {
         setError("no_match");
       } else {
         const mapped = mapIdentifierError(err);
@@ -79,14 +85,19 @@ export function PasswordScreen() {
       <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
 
       {error && (
-        <Banner tone={error === "rate_limited" ? "warn" : "error"} className="mt-4">
+        <Banner
+          tone={error === "no_password" ? "info" : error === "rate_limited" ? "warn" : "error"}
+          className="mt-4"
+        >
           {error === "no_match"
             ? t("noMatch")
-            : error === "rate_limited"
-              ? tCode("rate")
-              : error === "offline"
-                ? tCode("offline")
-                : tCode("service")}
+            : error === "no_password"
+              ? t("noPassword")
+              : error === "rate_limited"
+                ? tCode("rate")
+                : error === "offline"
+                  ? tCode("offline")
+                  : t("serviceError")}
         </Banner>
       )}
 

@@ -414,6 +414,7 @@
       "label": "전화번호",
       "invalid": "번호가 완전하지 않은 것 같아요. 지역 번호를 포함해 다시 시도해 주세요.",
       "unsupported": "이 지역으로는 아직 문자를 보낼 수 없어요. 이메일이나 Google, Apple, Microsoft 계정으로 계속하세요.",
+      "unavailable": "문자 메시지 로그인은 지금 사용할 수 없어요. 이메일이나 Google, Apple, Microsoft 계정으로 계속하세요.",
       "cta": "문자로 코드 받기",
       "allOptions": "모든 로그인 방법",
       "searchCountries": "국가 검색",
@@ -446,6 +447,8 @@
       "passwordLabel": "비밀번호",
       "cta": "로그인",
       "noMatch": "이메일과 비밀번호가 저희 기록과 일치하지 않아요. 다시 시도하거나 이메일로 코드를 받아 보세요.",
+      "noPassword": "이 계정은 비밀번호가 아닌 코드로 로그인해요. 대신 이메일로 코드를 받아보세요 — 몇 초면 돼요.",
+      "serviceError": "지금 로그인 처리에 문제가 있어요. 계정은 안전해요 — 몇 분 후에 다시 시도해 주세요.",
       "emailCodeInstead": "대신 이메일로 코드 받기",
       "allOptions": "모든 로그인 방법"
     },

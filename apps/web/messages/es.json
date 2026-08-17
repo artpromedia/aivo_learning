@@ -414,6 +414,7 @@
       "label": "Número de teléfono",
       "invalid": "Ese número no parece completo. Incluye tu código de área e inténtalo de nuevo.",
       "unsupported": "Aún no podemos enviar SMS a esta región. Continúa con correo o con una cuenta de Google, Apple o Microsoft.",
+      "unavailable": "El inicio de sesión por SMS no está disponible en este momento. Continúa con correo o con una cuenta de Google, Apple o Microsoft.",
       "cta": "Envíame un código por SMS",
       "allOptions": "Todas las opciones de inicio de sesión",
       "searchCountries": "Buscar países",
@@ -446,6 +447,8 @@
       "passwordLabel": "Contraseña",
       "cta": "Iniciar sesión",
       "noMatch": "Ese correo y esa contraseña no coinciden con nuestros registros. Inténtalo de nuevo o envíate un código por correo.",
+      "noPassword": "Esta cuenta inicia sesión con un código, no con contraseña. Envíate un código por correo — solo toma unos segundos.",
+      "serviceError": "Estamos teniendo problemas para iniciar tu sesión en este momento. Tu cuenta está segura — inténtalo de nuevo en unos minutos.",
       "emailCodeInstead": "Mejor envíame un código por correo",
       "allOptions": "Todas las opciones de inicio de sesión"
     },

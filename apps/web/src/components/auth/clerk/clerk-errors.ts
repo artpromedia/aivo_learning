@@ -28,6 +28,12 @@ function firstCode(err: unknown): string {
   return "";
 }
 
+/** First Clerk API error code ("" when not a Clerk API error) — for screens
+ * that need a code the shared maps deliberately don't special-case. */
+export function clerkErrorCode(err: unknown): string {
+  return firstCode(err);
+}
+
 function isOffline(): boolean {
   return typeof navigator !== "undefined" && navigator.onLine === false;
 }

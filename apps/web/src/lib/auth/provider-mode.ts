@@ -54,3 +54,14 @@ export function isClerkUiMode(mode: AuthProviderMode): boolean {
 export function clerkWebEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return authProviderMode(env) !== "legacy" && Boolean(env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 }
+
+/**
+ * SMS sign-in offered on the web? Explicit opt-in — the flag ships "false" in
+ * aivo-web-flags (mirrors the identity chart's CLERK_SMS_ENABLED; flipped per
+ * docs/auth/clerk-sms-operations.md once the Clerk instance actually has phone
+ * identification + SMS delivery configured). Absent → OFF: offering a phone
+ * flow the instance rejects strands users on an error they can't fix.
+ */
+export function clerkSmsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (env.CLERK_SMS_ENABLED ?? "").trim().toLowerCase() === "true";
+}
