@@ -13,6 +13,16 @@ labels:
       app.kubernetes.io/environment: production
     includeSelectors: false
 
+patches:
+  # Clerk adult-auth rollout (ADR 0022, cutover step 5 — executed 2026-08-17):
+  # production runs DUAL. The publishable key is NOT set here — it arrives via
+  # aivo-common-env from Vault (aivo-prod/identity). SMS stays off until the
+  # production instance has phone identification configured.
+  - target: { kind: ConfigMap, name: aivo-web-flags }
+    patch: |
+      - { op: replace, path: /data/AUTH_PROVIDER, value: "dual" }
+      - { op: replace, path: /data/NEXT_PUBLIC_AUTH_PROVIDER, value: "dual" }
+
 configMapGenerator:
   - name: web-env
     literals:

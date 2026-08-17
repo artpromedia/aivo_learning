@@ -111,7 +111,10 @@ env:
   # enforced, CLERK_JWT_KEY + webhook secret required — fail-closed, never a
   # silent fallback). Rollback = set back to "legacy" + rollout restart:
   # docs/auth/clerk-rollback-runbook.md.
-  AUTH_PROVIDER: "legacy"
+  # 2026-08-17: cutover step 5 executed — production runs DUAL (Clerk door
+  # open for parents, legacy for everything else). Vault carries the live
+  # sk_live_/JWT/webhook/issuer/publishable values (secret/aivo-prod/identity).
+  AUTH_PROVIDER: "dual"
   # ID-021 — production Clerk instance identity (its own instance; staging and
   # dev instances are separate — docs/auth/clerk-dashboard-configuration.md §2).
   # CLERK_ISSUER is the `iss` of production session tokens; authorized parties
@@ -134,7 +137,7 @@ env:
   #   MIGRATION      → cutover step 7 (verified email/phone resolution paths)
   # SOCIAL ships true: social buttons only render once AUTH_PROVIDER≠legacy,
   # and the OAuth apps are production-scoped (ID-021 instance).
-  CLERK_PARENT_SIGNUP_ENABLED: "false"
+  CLERK_PARENT_SIGNUP_ENABLED: "true"
   CLERK_SMS_ENABLED: "false"
   CLERK_SOCIAL_ENABLED: "true"
   CLERK_MIGRATION_ENABLED: "false"
