@@ -359,6 +359,8 @@
     "start": {
       "title": "Connectez-vous à Aivo Learning",
       "subtitle": "Nouveau ici ? Les mêmes étapes créent votre compte parent, enseignant ou aidant.",
+      "titleSignup": "Créez votre compte Aivo Learning",
+      "subtitleSignup": "Les parents et les aidants commencent ici — et les mêmes étapes vous connectent si vous avez déjà un compte.",
       "google": "Continuer avec Google",
       "apple": "Continuer avec Apple",
       "microsoft": "Continuer avec Microsoft",
@@ -369,6 +371,8 @@
       "sso": "Connexion école ou organisation",
       "learner": "Je suis élève",
       "learnerHint": "Les élèves choisissent leur image et utilisent leur code PIN — pas besoin d'e-mail.",
+      "createAccount": "Nouveau ici ? Créez un compte",
+      "haveAccount": "Vous avez déjà un compte ? Connectez-vous",
       "planBanner": "Forfait {plan} sélectionné — nous le garderons pour après votre connexion.",
       "inviteBanner": "Vous acceptez une invitation — connectez-vous avec l'e-mail invité pour continuer.",
       "providerError": "Cette connexion n'a pas abouti. Réessayez, ou continuez avec un e-mail ou un téléphone."

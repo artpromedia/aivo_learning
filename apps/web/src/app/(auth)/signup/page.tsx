@@ -13,15 +13,17 @@ export default async function SignupPage({
   searchParams: Promise<{ returnTo?: string; plan?: string }>;
 }) {
   // Clerk rollout (ADR 0022 Phase 6): public signup happens through the
-  // unified start — the same steps create the account. Legacy mode keeps
-  // this page fully working.
+  // unified start — the same steps create the account. The intent param
+  // keeps the door FRAMED as account creation ("Create your account"
+  // heading + toggle back to sign-in). Legacy mode keeps this page fully
+  // working.
   if (authProviderMode() !== "legacy") {
     const { returnTo, plan } = await searchParams;
     const qs = new URLSearchParams();
+    qs.set("intent", "signup");
     if (plan) qs.set("plan", plan);
     if (returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//")) qs.set("returnTo", returnTo);
-    const query = qs.toString();
-    redirect(query ? `/signin?${query}` : "/signin");
+    redirect(`/signin?${qs.toString()}`);
   }
 
   const user = await getCurrentUser();

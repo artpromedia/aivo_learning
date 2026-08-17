@@ -24,7 +24,7 @@ const OAUTH_STRATEGY: Record<SocialProvider, "oauth_google" | "oauth_apple" | "o
   microsoft: "oauth_microsoft",
 };
 
-export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean } = {}) {
+export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
   const t = useTranslations("auth.start");
   const params = useSearchParams();
   const { signIn, isLoaded } = useSignIn();
@@ -34,6 +34,17 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean } = {
   const plan = params.get("plan");
   const invite = params.get("invite");
   const errorParam = params.get("error");
+  // ?intent=signup reframes the SAME unified flow as account creation
+  // (/signup redirects here in Clerk modes). One flow, two doors — the
+  // enumeration-safe silent pivot means the steps really are identical.
+  const signupIntent = params.get("intent") === "signup";
+  const toggleHref = React.useMemo(() => {
+    const qs = new URLSearchParams(params.toString());
+    if (signupIntent) qs.delete("intent");
+    else qs.set("intent", "signup");
+    const s = qs.toString();
+    return s ? `/signin?${s}` : "/signin";
+  }, [params, signupIntent]);
 
   const startSocial = async (provider: SocialProvider) => {
     if (!isLoaded || !signIn) return;
@@ -65,9 +76,11 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean } = {
   return (
     <>
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
-        {t("title")}
+        {signupIntent ? t("titleSignup") : t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-[15px] leading-relaxed text-muted">{t("subtitle")}</p>
+      <p className="mt-2 text-center text-[15px] leading-relaxed text-muted">
+        {signupIntent ? t("subtitleSignup") : t("subtitle")}
+      </p>
 
       <div className="mt-5 space-y-3">
         {plan && <Banner tone="info">{t("planBanner", { plan })}</Banner>}
@@ -134,6 +147,13 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean } = {
         >
           <Building2 className="size-4" aria-hidden />
           {t("sso")}
+        </Link>
+        <Link
+          href={toggleHref}
+          onClick={methodLink(signupIntent ? "have_account" : "create_account")}
+          className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline"
+        >
+          {signupIntent ? t("haveAccount") : t("createAccount")}
         </Link>
       </div>
 

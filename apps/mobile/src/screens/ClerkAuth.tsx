@@ -82,6 +82,9 @@ function maskPhone(phone: string): string {
 const EMAIL_RE = /.+@.+\..+/;
 /** E.164-ish: "+" then 8–15 digits. Display formatting never mutates this. */
 const PHONE_RE = /^\+[0-9]{8,15}$/;
+/** Server refused the phone param itself — SMS not available on the instance. */
+const phoneParamRejected = (code: string | undefined) =>
+  code === "form_param_format_invalid" || code === "form_param_unknown";
 
 // ---------------------------------------------------------------------------
 // Provider marks (monochrome by design-token rule: raw brand hex is banned by
@@ -437,12 +440,16 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
             setBusy(false);
             return;
           }
-          setError(sent.error.code === "form_param_format_invalid" ? t("phone.invalid") : errorMessage(sent.error));
+          // The number passed the local PHONE_RE gate, so a server param
+          // rejection means the instance can't take SMS (identification
+          // off/unconfigured) — mirror the web's "unavailable" guidance
+          // instead of blaming the user's typing.
+          setError(phoneParamRejected(sent.error.code) ? t("phone.unavailable") : errorMessage(sent.error));
         } else {
-          setError(created.error.code === "form_param_format_invalid" ? t("phone.invalid") : errorMessage(created.error));
+          setError(phoneParamRejected(created.error.code) ? t("phone.unavailable") : errorMessage(created.error));
         }
-      } else if (error.code === "form_param_format_invalid") {
-        setError(t("phone.invalid"));
+      } else if (phoneParamRejected(error.code)) {
+        setError(t("phone.unavailable"));
       } else if (error.code === "too_many_requests") {
         setError(t("sms.abuse"));
       } else {
@@ -713,13 +720,18 @@ export function ClerkStart({
   const providers: ("apple" | "google" | "microsoft")[] =
     Platform.OS === "ios" ? ["apple", "google", "microsoft"] : ["google", "apple", "microsoft"];
   const disabled = busy;
+  // Same unified flow, two framings (mirrors web's /signin?intent=signup):
+  // the toggle only swaps the heading copy — the steps are identical.
+  const [signupIntent, setSignupIntent] = React.useState(false);
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.card}>
         <Image source={LOGO} style={s.logo} />
         <Image source={CLOUD} style={s.cloud} accessibilityElementsHidden importantForAccessibility="no" />
-        <Text style={s.title} accessibilityRole="header">{t("start.title")}</Text>
-        <Text style={s.sub}>{t("start.subtitle")}</Text>
+        <Text style={s.title} accessibilityRole="header">
+          {signupIntent ? t("start.titleSignup") : t("start.title")}
+        </Text>
+        <Text style={s.sub}>{signupIntent ? t("start.subtitleSignup") : t("start.subtitle")}</Text>
         {plan ? (
           <View style={s.planBanner}>
             <Text style={s.planBannerText}>{t("start.planBanner", { plan })}</Text>
@@ -778,6 +790,16 @@ export function ClerkStart({
             <Text style={s.linkAccent}>{t("start.sso")}</Text>
           </Pressable>
         </View>
+        <Pressable
+          onPress={() => setSignupIntent((v) => !v)}
+          hitSlop={8}
+          accessibilityRole="button"
+          style={s.intentToggle}
+        >
+          <Text style={s.linkAccent}>
+            {signupIntent ? t("start.haveAccount") : t("start.createAccount")}
+          </Text>
+        </Pressable>
 
         <Pressable onPress={onLearner} accessibilityRole="button" style={s.learner}>
           <Icon name="learners" size={16} color={C.primary} />
@@ -1362,6 +1384,7 @@ const s = StyleSheet.create({
   // Cloud-coach mascot on the start door only (matches Login's sizing) —
   // step screens stay focused per the design contract.
   cloud: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 6 },
+  intentToggle: { alignSelf: "center", marginTop: 10, minHeight: 44, justifyContent: "center" },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 25, color: C.slateInk, textAlign: "center" },
   sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 18, lineHeight: 20, fontFamily: FONT.adultRegular },
   planBanner: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },

@@ -359,6 +359,8 @@
     "start": {
       "title": "Inicia sesión en Aivo Learning",
       "subtitle": "¿Primera vez aquí? Los mismos pasos crean tu cuenta de padre, madre, docente o cuidador.",
+      "titleSignup": "Crea tu cuenta de Aivo Learning",
+      "subtitleSignup": "Madres, padres y cuidadores empiezan aquí — y los mismos pasos te permiten iniciar sesión si ya tienes una cuenta.",
       "google": "Continuar con Google",
       "apple": "Continuar con Apple",
       "microsoft": "Continuar con Microsoft",
@@ -369,6 +371,8 @@
       "sso": "Acceso para escuelas y organizaciones",
       "learner": "Soy estudiante",
       "learnerHint": "Los estudiantes eligen su foto y usan su PIN — sin necesidad de correo.",
+      "createAccount": "¿Primera vez? Crea una cuenta",
+      "haveAccount": "¿Ya tienes una cuenta? Inicia sesión",
       "planBanner": "Plan {plan} seleccionado — lo guardaremos para después de que inicies sesión.",
       "inviteBanner": "Estás aceptando una invitación — inicia sesión con el correo invitado para continuar.",
       "providerError": "Ese inicio de sesión no se completó. Inténtalo de nuevo o continúa con correo o teléfono."

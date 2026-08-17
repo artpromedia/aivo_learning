@@ -63,6 +63,13 @@ Removed: pre-auth Parent/Caregiver/Teacher/Therapist picker (`RoleSelect` on sig
 - `/account/security` — security center.
 - `/learner`, `/learner/pin`, `/learner/exit` — learner world; no Clerk UI, no adult identifiers rendered.
 - Legacy `/signup`, `/forgot-password`, `/reset-password` → 301 to `/signin` flows.
+  AMENDMENT (post-handoff, product): `/signup` redirects to
+  `/signin?intent=signup` — screen A gains a signup-INTENT framing (same
+  flow, same methods; only heading/subtitle swap to
+  `auth.start.titleSignup`/`subtitleSignup`) plus an always-visible toggle
+  link (`auth.start.createAccount` ⇄ `auth.start.haveAccount`) so "create
+  account" is an explicit affordance. Mobile mirrors the toggle with local
+  state on the start door.
 
 Mobile (Expo): same screen graph under `auth/` navigator; deep links `aivo://signin`, `aivo://invite/:token`, `aivo://learner`. Keyboard-avoiding: primary CTA pinned above keyboard.
 

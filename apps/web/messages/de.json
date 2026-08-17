@@ -359,6 +359,8 @@
     "start": {
       "title": "Bei Aivo Learning anmelden",
       "subtitle": "Neu hier? Mit denselben Schritten erstellen Sie Ihr Konto als Elternteil, Lehrkraft oder Betreuungsperson.",
+      "titleSignup": "Erstellen Sie Ihr Aivo-Learning-Konto",
+      "subtitleSignup": "Eltern und Betreuende starten hier — und mit denselben Schritten melden Sie sich an, wenn Sie bereits ein Konto haben.",
       "google": "Weiter mit Google",
       "apple": "Weiter mit Apple",
       "microsoft": "Weiter mit Microsoft",
@@ -369,6 +371,8 @@
       "sso": "Anmeldung für Schulen und Organisationen",
       "learner": "Ich bin Lernende:r",
       "learnerHint": "Lernende wählen ihr Bild und nutzen ihre PIN — ganz ohne E-Mail.",
+      "createAccount": "Neu hier? Konto erstellen",
+      "haveAccount": "Sie haben bereits ein Konto? Anmelden",
       "planBanner": "Tarif {plan} ausgewählt — wir merken ihn uns für nach der Anmeldung.",
       "inviteBanner": "Sie nehmen eine Einladung an — melden Sie sich mit der eingeladenen E-Mail-Adresse an, um fortzufahren.",
       "providerError": "Diese Anmeldung wurde nicht abgeschlossen. Versuchen Sie es erneut oder fahren Sie mit E-Mail oder Telefon fort."
