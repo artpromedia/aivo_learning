@@ -347,12 +347,14 @@
       },
       "totp": "Saisissez le code à 6 chiffres de votre application d'authentification.",
       "sms": "Nous avons envoyé par SMS un code de vérification pour adultes au {maskedPhone}.",
+      "emailSent": "Nous avons envoyé un code de vérification adulte à {maskedEmail}.",
       "backup": "Saisissez l'un de vos codes de secours. Chaque code ne fonctionne qu'une fois.",
       "inputLabel": "Code de vérification pour adultes à 6 chiffres",
       "backupLabel": "Code de secours",
       "cta": "Vérifier et continuer",
       "useTotp": "Utiliser mon application d'authentification",
       "useSms": "M'envoyer un code par SMS",
+      "useEmail": "Envoyez-moi un code par e-mail",
       "useBackup": "Utiliser un code de secours",
       "incorrect": "Ce code ne correspond pas. Vérifiez-le et réessayez."
     },
@@ -369,13 +371,15 @@
       "phone": "Continuer avec un téléphone",
       "password": "Utiliser un mot de passe",
       "sso": "Connexion école ou organisation",
+      "passkey": "Se connecter avec une clé d'accès",
       "learner": "Je suis élève",
       "learnerHint": "Les élèves choisissent leur image et utilisent leur code PIN — pas besoin d'e-mail.",
       "createAccount": "Nouveau ici ? Créez un compte",
       "haveAccount": "Vous avez déjà un compte ? Connectez-vous",
       "planBanner": "Forfait {plan} sélectionné — nous le garderons pour après votre connexion.",
       "inviteBanner": "Vous acceptez une invitation — connectez-vous avec l'e-mail invité pour continuer.",
-      "providerError": "Cette connexion n'a pas abouti. Réessayez, ou continuez avec un e-mail ou un téléphone."
+      "providerError": "Cette connexion n'a pas abouti. Réessayez, ou continuez avec un e-mail ou un téléphone.",
+      "passkeyError": "Cette clé d'accès n'a pas fonctionné. Réessayez ou continuez avec un e-mail."
     },
     "email": {
       "title": "Quelle est votre adresse e-mail ?",
@@ -586,7 +590,12 @@
       "connectProvider": "{provider, select, google {Connecter Google} apple {Connecter Apple} microsoft {Connecter Microsoft} other {Connecter}}",
       "learnerNote": "Vous cherchez les codes PIN des élèves ? Gérez-les depuis les réglages de votre élève — ils n'apparaissent jamais dans votre profil de connexion.",
       "srEmail": "e-mail se terminant par {domain}",
-      "srPhone": "numéro de téléphone se terminant par {digits}"
+      "srPhone": "numéro de téléphone se terminant par {digits}",
+      "passkeyMethod": "Clé d'accès",
+      "passkeyUnnamed": "Cet appareil",
+      "passkeyBadge": "Active",
+      "addPasskey": "Ajouter une clé d'accès",
+      "passkeyAdded": "Clé d'accès ajoutée — cet appareil peut désormais vous connecter en un geste."
     },
     "learner": {
       "who": "Qui apprend aujourd'hui ?",

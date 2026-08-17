@@ -308,7 +308,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
           setNotice(t("social.canceledBody"));
           return;
         }
-        if (ssoSignIn?.status === "needs_second_factor") {
+        if (ssoSignIn?.status === "needs_second_factor" || ssoSignIn?.status === "needs_client_trust") {
           go({ id: "mfa" });
           return;
         }
@@ -396,7 +396,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
             setBusy(false);
             return;
           }
-        } else if (signIn.status === "needs_second_factor") {
+        } else if (signIn.status === "needs_second_factor" || signIn.status === "needs_client_trust") {
           go({ id: "mfa" });
           setBusy(false);
           return;
@@ -492,7 +492,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
             setBusy(false);
             return;
           }
-        } else if (signIn.status === "needs_second_factor") {
+        } else if (signIn.status === "needs_second_factor" || signIn.status === "needs_client_trust") {
           go({ id: "mfa" });
           setBusy(false);
           return;
@@ -543,7 +543,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
           setBusy(false);
           return;
         }
-      } else if (signIn.status === "needs_second_factor") {
+      } else if (signIn.status === "needs_second_factor" || signIn.status === "needs_client_trust") {
         go({ id: "mfa" });
         setBusy(false);
         return;
@@ -588,13 +588,18 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
 
   // ── MFA (M) ──────────────────────────────────────────────────────────────
   const onMfaVerify = React.useCallback(
-    async (strategy: "totp" | "phone_code" | "backup_code", code: string): Promise<string | null> => {
+    async (
+      strategy: "totp" | "phone_code" | "email_code" | "backup_code",
+      code: string,
+    ): Promise<string | null> => {
       const { error } =
         strategy === "totp"
           ? await signIn.mfa.verifyTOTP({ code })
           : strategy === "phone_code"
             ? await signIn.mfa.verifyPhoneCode({ code })
-            : await signIn.mfa.verifyBackupCode({ code });
+            : strategy === "email_code"
+              ? await signIn.mfa.verifyEmailCode({ code })
+              : await signIn.mfa.verifyBackupCode({ code });
       if (error) return errorMessage(error);
       if (signIn.status === "complete") {
         const fin = await signIn.finalize();
@@ -609,6 +614,13 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
 
   const onMfaPrepareSms = React.useCallback(async (): Promise<string | null> => {
     const { error } = await signIn.mfa.sendPhoneCode();
+    return error ? errorMessage(error) : null;
+  }, [signIn, errorMessage]);
+
+  // Device Trust's default challenge factor (needs_client_trust) is an email
+  // code — same explicit-prepare pattern as SMS.
+  const onMfaPrepareEmail = React.useCallback(async (): Promise<string | null> => {
+    const { error } = await signIn.mfa.sendEmailCode();
     return error ? errorMessage(error) : null;
   }, [signIn, errorMessage]);
 
@@ -665,6 +677,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
           factors={signIn.supportedSecondFactors}
           onVerify={onMfaVerify}
           onPrepareSms={onMfaPrepareSms}
+          onPrepareEmail={onMfaPrepareEmail}
           onBack={backToStart}
         />
       );
@@ -1127,19 +1140,25 @@ export function ClerkMfa({
   factors,
   onVerify,
   onPrepareSms,
+  onPrepareEmail,
   onBack,
 }: {
   factors: readonly MfaFactorLike[] | null;
-  onVerify: (strategy: "totp" | "phone_code" | "backup_code", code: string) => Promise<string | null>;
+  onVerify: (
+    strategy: "totp" | "phone_code" | "email_code" | "backup_code",
+    code: string,
+  ) => Promise<string | null>;
   onPrepareSms: () => Promise<string | null>;
+  onPrepareEmail: () => Promise<string | null>;
   onBack: () => void;
 }) {
   const t = useTranslations("auth");
   const totp = (factors ?? []).find((f) => f.strategy === "totp");
   const phone = (factors ?? []).find((f) => f.strategy === "phone_code");
+  const email = (factors ?? []).find((f) => f.strategy === "email_code");
   const backup = (factors ?? []).find((f) => f.strategy === "backup_code");
-  const [mode, setMode] = React.useState<"totp" | "phone_code" | "backup_code">(
-    totp ? "totp" : phone ? "phone_code" : "backup_code",
+  const [mode, setMode] = React.useState<"totp" | "phone_code" | "email_code" | "backup_code">(
+    totp ? "totp" : phone ? "phone_code" : email ? "email_code" : "backup_code",
   );
   const [code, setCode] = React.useState("");
   const [backupCode, setBackupCode] = React.useState("");
@@ -1155,6 +1174,15 @@ export function ClerkMfa({
       if (message) setError(message);
     });
   }, [mode, phone, onPrepareSms]);
+
+  const emailPrepared = React.useRef(false);
+  React.useEffect(() => {
+    if (mode !== "email_code" || !email || emailPrepared.current) return;
+    emailPrepared.current = true;
+    void onPrepareEmail().then((message) => {
+      if (message) setError(message);
+    });
+  }, [mode, email, onPrepareEmail]);
 
   const submit = React.useCallback(
     async (candidate: string) => {
@@ -1178,7 +1206,9 @@ export function ClerkMfa({
       ? t("mfa.totp")
       : mode === "phone_code"
         ? t("mfa.sms", { maskedPhone: phone?.safeIdentifier ?? "" })
-        : t("mfa.backup");
+        : mode === "email_code"
+          ? t("mfa.emailSent", { maskedEmail: email?.safeIdentifier ?? "" })
+          : t("mfa.backup");
 
   return (
     <ClerkCard title={t("mfa.title")} sub={sub} onBack={onBack}>
@@ -1222,6 +1252,11 @@ export function ClerkMfa({
       {mode !== "totp" && totp ? (
         <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("totp"); setError(null); }} accessibilityRole="button">
           <Text style={s.linkAccent}>{t("mfa.useTotp")}</Text>
+        </Pressable>
+      ) : null}
+      {mode !== "email_code" && email ? (
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("email_code"); setCode(""); setError(null); }} accessibilityRole="button">
+          <Text style={s.linkAccent}>{t("mfa.useEmail")}</Text>
         </Pressable>
       ) : null}
       {mode !== "backup_code" && backup ? (

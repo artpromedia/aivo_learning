@@ -74,6 +74,7 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   signInCreate.mockReset();
+  push.mockReset();
 });
 
 afterEach(() => {
@@ -100,6 +101,14 @@ async function renderAndSubmit() {
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
 }
+
+describe("PasswordScreen device trust", () => {
+  it("routes needs_client_trust to the verify screen", async () => {
+    signInCreate.mockResolvedValue({ status: "needs_client_trust" });
+    await renderAndSubmit();
+    expect(push).toHaveBeenCalledWith("/signin/verify");
+  });
+});
 
 describe("PasswordScreen error mapping", () => {
   it("maps a password-less account to the guide-to-code banner", async () => {

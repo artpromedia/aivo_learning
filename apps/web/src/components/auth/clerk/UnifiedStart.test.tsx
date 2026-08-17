@@ -34,15 +34,22 @@ vi.mock("next-intl", async () => {
 });
 
 let search = "";
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(search),
+  useRouter: () => ({ push }),
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) =>
     React.createElement("a", { href }, children),
 }));
+const authenticateWithPasskey = vi.fn();
 vi.mock("@clerk/nextjs/legacy", () => ({
-  useSignIn: () => ({ isLoaded: true, signIn: { authenticateWithRedirect: vi.fn() } }),
+  useSignIn: () => ({
+    isLoaded: true,
+    signIn: { authenticateWithRedirect: vi.fn(), authenticateWithPasskey },
+    setActive: vi.fn(),
+  }),
 }));
 vi.mock("@/lib/auth/analytics", () => ({ trackAuthEvent: vi.fn() }));
 
@@ -93,5 +100,21 @@ describe("UnifiedStart intent framing", () => {
     expect(container.textContent).not.toContain("Continue with phone");
     render(React.createElement(UnifiedStart, { smsEnabled: true }));
     expect(container.textContent).toContain("Continue with phone");
+  });
+});
+
+describe("UnifiedStart passkey entry", () => {
+  it("offers passkey sign-in only when the browser supports WebAuthn", () => {
+    const w = window as unknown as { PublicKeyCredential?: unknown };
+    delete w.PublicKeyCredential;
+    render(React.createElement(UnifiedStart));
+    expect(container.textContent).not.toContain("Sign in with a passkey");
+    act(() => root.unmount());
+    container.remove();
+
+    w.PublicKeyCredential = class {};
+    render(React.createElement(UnifiedStart));
+    expect(container.textContent).toContain("Sign in with a passkey");
+    delete w.PublicKeyCredential;
   });
 });

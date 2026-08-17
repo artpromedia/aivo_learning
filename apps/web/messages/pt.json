@@ -347,12 +347,14 @@
       },
       "totp": "Digite o código de 6 dígitos do seu app autenticador.",
       "sms": "Enviamos por SMS um código de verificação para adultos para {maskedPhone}.",
+      "emailSent": "Enviamos um código de verificação para adultos para {maskedEmail}.",
       "backup": "Digite um dos seus códigos de backup. Cada código funciona uma única vez.",
       "inputLabel": "Código de verificação para adultos de 6 dígitos",
       "backupLabel": "Código de backup",
       "cta": "Verificar e continuar",
       "useTotp": "Usar meu app autenticador",
       "useSms": "Receber um código por SMS",
+      "useEmail": "Envie um código por e-mail",
       "useBackup": "Usar um código de backup",
       "incorrect": "Esse código não conferiu. Confira e tente novamente."
     },
@@ -369,13 +371,15 @@
       "phone": "Continuar com telefone",
       "password": "Usar uma senha",
       "sso": "Login de escola ou organização",
+      "passkey": "Entrar com uma chave de acesso",
       "learner": "Sou aluno",
       "learnerHint": "Os alunos escolhem sua imagem e usam seu PIN — sem precisar de e-mail.",
       "createAccount": "É novo por aqui? Crie uma conta",
       "haveAccount": "Já tem uma conta? Entre",
       "planBanner": "Plano {plan} selecionado — vamos guardá-lo para depois que você entrar.",
       "inviteBanner": "Você está aceitando um convite — entre com o e-mail convidado para continuar.",
-      "providerError": "Esse login não foi concluído. Tente novamente ou continue com e-mail ou telefone."
+      "providerError": "Esse login não foi concluído. Tente novamente ou continue com e-mail ou telefone.",
+      "passkeyError": "Essa chave de acesso não funcionou. Tente novamente ou continue com e-mail."
     },
     "email": {
       "title": "Qual é o seu e-mail?",
@@ -586,7 +590,12 @@
       "connectProvider": "{provider, select, google {Conectar Google} apple {Conectar Apple} microsoft {Conectar Microsoft} other {Conectar}}",
       "learnerNote": "Procurando os PINs dos alunos? Gerencie-os nas configurações do seu aluno — eles nunca aparecem no seu perfil de login.",
       "srEmail": "e-mail terminado em {domain}",
-      "srPhone": "número de telefone terminado em {digits}"
+      "srPhone": "número de telefone terminado em {digits}",
+      "passkeyMethod": "Chave de acesso",
+      "passkeyUnnamed": "Este dispositivo",
+      "passkeyBadge": "Ativa",
+      "addPasskey": "Adicionar chave de acesso",
+      "passkeyAdded": "Chave de acesso adicionada — este dispositivo já pode fazer seu login com um toque."
     },
     "learner": {
       "who": "Quem vai aprender hoje?",
