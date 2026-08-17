@@ -56,6 +56,7 @@ import { useApp } from "@mobile/AppContext";
 WebBrowser.maybeCompleteAuthSession();
 
 const LOGO = require("@assets/aivo-logo-purple.png");
+const CLOUD = require("@assets/cloud-coach.png");
 
 /** The OAuth return address registered in the Clerk Dashboard (see header). */
 const SSO_REDIRECT = () => makeRedirectUri({ scheme: "aivo", path: "sso-callback" });
@@ -716,6 +717,7 @@ export function ClerkStart({
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.card}>
         <Image source={LOGO} style={s.logo} />
+        <Image source={CLOUD} style={s.cloud} accessibilityElementsHidden importantForAccessibility="no" />
         <Text style={s.title} accessibilityRole="header">{t("start.title")}</Text>
         <Text style={s.sub}>{t("start.subtitle")}</Text>
         {plan ? (
@@ -1357,6 +1359,9 @@ const s = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
   card: { backgroundColor: "#fff", borderRadius: 28, padding: 24, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(12) },
   logo: { width: 116, height: 34, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
+  // Cloud-coach mascot on the start door only (matches Login's sizing) —
+  // step screens stay focused per the design contract.
+  cloud: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 6 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 25, color: C.slateInk, textAlign: "center" },
   sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 18, lineHeight: 20, fontFamily: FONT.adultRegular },
   planBanner: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },

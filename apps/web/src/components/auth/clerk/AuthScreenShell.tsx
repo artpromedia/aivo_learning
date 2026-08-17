@@ -1,16 +1,28 @@
 import * as React from "react";
+import { getTranslations } from "next-intl/server";
+import { AuthAside } from "@/components/auth/AuthShell";
 import { BrandHeader } from "./BrandHeader";
 import { AuthCard } from "./AuthCard";
 
 /**
- * Standard single-card Clerk auth screen: brand lockup over the 440px card.
- * Server-safe (no hooks) so pages can compose it directly.
+ * Standard Clerk auth screen: brand lockup over the 440px card, with the
+ * cloud-coach mascot aside on large screens — the same AuthAside the legacy
+ * flow renders, so the auth zone keeps its brand identity across the rollout
+ * (design-contract amendment: docs/design/clerk-auth-ux.md §7). The aside is
+ * decorative and lg-only; small screens keep the contract's single card.
+ * Server component (async for translations) — pages compose it directly.
  */
-export function AuthScreenShell({ children }: { children: React.ReactNode }) {
+export async function AuthScreenShell({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations("auth.adultPanel");
   return (
-    <div className="mx-auto w-full max-w-[440px]">
-      <BrandHeader />
-      <AuthCard>{children}</AuthCard>
+    <div className="mx-auto flex w-full max-w-[1040px] flex-col items-center gap-9 lg:flex-row lg:justify-center">
+      <div className="w-full max-w-[440px] lg:shrink-0">
+        <BrandHeader />
+        <AuthCard>{children}</AuthCard>
+      </div>
+      <aside className="hidden max-w-[480px] flex-1 lg:block">
+        <AuthAside heading={t("heading")} body={t("body")} trust={t("trust")} />
+      </aside>
     </div>
   );
 }
