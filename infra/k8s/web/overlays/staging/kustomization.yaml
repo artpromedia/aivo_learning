@@ -35,6 +35,10 @@ patches:
     patch: |
       - { op: replace, path: /data/AUTH_PROVIDER, value: "dual" }
       - { op: replace, path: /data/NEXT_PUBLIC_AUTH_PROVIDER, value: "dual" }
+      # SMS sign-in: the staging Clerk instance has phone identification +
+      # SMS verification enabled (operator-confirmed). Lockstep with the
+      # identity chart's CLERK_SMS_ENABLED in values-staging.yaml.
+      - { op: replace, path: /data/CLERK_SMS_ENABLED, value: "true" }
 
 configMapGenerator:
   - name: web-env
