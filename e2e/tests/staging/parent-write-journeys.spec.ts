@@ -105,7 +105,10 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
     }
     requireOrSkip(!PARENT_EMAIL, "staging parent credentials", "E2E_STAGING_PARENT_EMAIL/_PASSWORD");
     requireOrSkip(!LEARNER_ID, "a staging fixture learner", "E2E_STAGING_LEARNER_ID");
-    await page.goto("/signin");
+    // identity-svc credentials drive the LEGACY form; /signin/legacy is
+    // mode-safe (serves the form under dual/clerk, redirects to /signin —
+    // which serves it — under legacy). See ADR 0022 dual rule.
+    await page.goto("/signin/legacy");
     await page.locator('input[name="email"]').fill(PARENT_EMAIL!);
     await page.locator('input[name="password"]').fill(PARENT_PASSWORD!);
     await page.getByRole("button", { name: /sign in/i }).first().click();
