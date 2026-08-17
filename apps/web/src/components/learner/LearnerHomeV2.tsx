@@ -70,32 +70,14 @@ export function LearnerHomeV2({ userId, name }: { userId: string; name: string }
     [tr],
   );
 
-  // Lesson runs are page-critical; the learner read gates density so the
-  // composition doesn't pop in after first paint.
-  if (runs.status === "loading" || learner.status === "loading") {
-    return (
-      <div className="mx-auto max-w-[1200px] px-6 pb-10 pt-2 sm:px-8">
-        <HomeSkeleton label={th("loadingHome")} />
-      </div>
-    );
-  }
+  // Derived state — computed with safe defaults so the greeting header always
+  // renders regardless of the data-fetch outcome (the learner is already
+  // authenticated at this point, so their name must always be visible).
+  const isLoading = runs.status === "loading" || learner.status === "loading";
+  const isError = !isLoading && runs.status === "error";
+  const isReady = !isLoading && !isError;
 
-  // Mascot-friendly failure: warm copy + one retry, never an error code.
-  if (runs.status === "error") {
-    return (
-      <div className="mx-auto max-w-[1200px] px-6 pb-10 pt-2 sm:px-8">
-        <ErrorState
-          title={t("errorTitle")}
-          body={t("errorBody")}
-          retryLabel={t("errorRetry")}
-          helpLabel={t("errorHelp")}
-          onRetry={runs.reload}
-        />
-      </div>
-    );
-  }
-
-  const lessonRuns = runs.data ?? [];
+  const lessonRuns = isReady ? (runs.data ?? []) : [];
   const mission = resolveLearnerMission(lessonRuns);
   // Unknown level (failed read / learner not yet synced) falls back to full
   // density — the same composition the legacy home showed everyone.
@@ -136,7 +118,8 @@ export function LearnerHomeV2({ userId, name }: { userId: string; name: string }
     <>
       <div className="mx-auto grid max-w-[1200px] items-start gap-6 px-6 pb-4 pt-2 sm:px-8 lg:grid-cols-[1.5fr_1fr]">
         <div>
-          {/* Greeting header — kept from the legacy page. */}
+          {/* Greeting header — always rendered regardless of data-fetch state,
+              so the learner's name is visible immediately after sign-in. */}
           <div className="flex items-center justify-between gap-4">
             <div>
               <h1 className="font-heading text-[40px] font-bold text-ink">{t("greeting", { name })}</h1>
@@ -157,50 +140,68 @@ export function LearnerHomeV2({ userId, name }: { userId: string; name: string }
             />
           </div>
 
-          <MissionCard mission={mission} hitTarget={density.hitTarget} />
+          {/* Content below the greeting: skeleton while loading, mascot-friendly
+              error with retry when the lesson-runs fetch fails, or the full home
+              composition once data is ready. */}
+          {isLoading ? (
+            <HomeSkeleton label={th("loadingHome")} />
+          ) : isError ? (
+            // Mascot-friendly failure: warm copy + one retry, never an error code.
+            <ErrorState
+              title={t("errorTitle")}
+              body={t("errorBody")}
+              retryLabel={t("errorRetry")}
+              helpLabel={t("errorHelp")}
+              onRetry={runs.reload}
+            />
+          ) : (
+            <>
+              <MissionCard mission={mission} hitTarget={density.hitTarget} />
 
-          {/* Homework banner — ONLY when real homework exists (no empty banner). */}
-          {density.showSecondary && hwCount > 0 && (
-            <Link
-              href="/learner/homework"
-              style={{ minHeight: density.hitTarget }}
-              className="mb-3.5 flex items-center gap-4 rounded-[20px] border border-default bg-card px-[22px] py-[18px] shadow-card hover:border-primary-light"
-            >
-              <span className="text-[34px]" aria-hidden>📸</span>
-              <span className="flex-1">
-                <span className="block font-heading text-[19px] font-bold text-ink">{t("homeworkHelper")}</span>
-                {/* No dueAt on HomeworkAssignment — count only, never a due time. */}
-                <span className="block text-[13.5px] text-muted">{t("homework.waiting", { count: hwCount })}</span>
-              </span>
-              <span className="grid size-[42px] place-items-center rounded-full bg-teal-600">
-                <ArrowRight className="size-5 text-white" aria-hidden />
-              </span>
-            </Link>
-          )}
-
-          {density.showSecondary && (
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              {tiles.map((q) => (
+              {/* Homework banner — ONLY when real homework exists (no empty banner). */}
+              {density.showSecondary && hwCount > 0 && (
                 <Link
-                  key={q.href}
-                  href={q.href}
+                  href="/learner/homework"
                   style={{ minHeight: density.hitTarget }}
-                  className="flex items-center gap-3.5 rounded-[18px] border border-subtle bg-card p-[18px] shadow-card hover:border-primary-light"
+                  className="mb-3.5 flex items-center gap-4 rounded-[20px] border border-default bg-card px-[22px] py-[18px] shadow-card hover:border-primary-light"
                 >
-                  <span className="text-[30px]" aria-hidden>{q.emoji}</span>
-                  <span>
-                    <span className="block font-heading text-base font-semibold text-ink">{q.title}</span>
-                    <span className="block text-[12.5px] text-muted-faint">{q.sub}</span>
+                  <span className="text-[34px]" aria-hidden>📸</span>
+                  <span className="flex-1">
+                    <span className="block font-heading text-[19px] font-bold text-ink">{t("homeworkHelper")}</span>
+                    {/* No dueAt on HomeworkAssignment — count only, never a due time. */}
+                    <span className="block text-[13.5px] text-muted">{t("homework.waiting", { count: hwCount })}</span>
+                  </span>
+                  <span className="grid size-[42px] place-items-center rounded-full bg-teal-600">
+                    <ArrowRight className="size-5 text-white" aria-hidden />
                   </span>
                 </Link>
-              ))}
-            </div>
+              )}
+
+              {density.showSecondary && (
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                  {tiles.map((q) => (
+                    <Link
+                      key={q.href}
+                      href={q.href}
+                      style={{ minHeight: density.hitTarget }}
+                      className="flex items-center gap-3.5 rounded-[18px] border border-subtle bg-card p-[18px] shadow-card hover:border-primary-light"
+                    >
+                      <span className="text-[30px]" aria-hidden>{q.emoji}</span>
+                      <span>
+                        <span className="block font-heading text-base font-semibold text-ink">{q.title}</span>
+                        <span className="block text-[12.5px] text-muted-faint">{q.sub}</span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
 
         {/* L3 rail — REAL quest trail (replaces the decorative 🏔️). Omitted
             entirely when there is nothing true to show. */}
-        {showRail && (
+        {isReady && showRail && (
           <div className="rounded-3xl border border-subtle bg-card p-6 shadow-card">
             <div className="mb-4 flex items-center gap-2.5">
               <span className="text-primary" aria-hidden>✦</span>
@@ -251,7 +252,7 @@ export function LearnerHomeV2({ userId, name }: { userId: string; name: string }
         )}
       </div>
 
-      {density.showTertiary && (
+      {isReady && density.showTertiary && (
         <div className="mx-auto max-w-[1200px] px-6 pb-10 sm:px-8">
           <div className="flex items-center gap-3 rounded-[16px] border border-subtle bg-card px-5 py-3.5">
             <span className="grid size-[34px] shrink-0 place-items-center rounded-full bg-primary/10" aria-hidden>💜</span>
