@@ -414,6 +414,7 @@
       "label": "Numéro de téléphone",
       "invalid": "Ce numéro semble incomplet. Ajoutez votre indicatif régional et réessayez.",
       "unsupported": "Nous ne pouvons pas encore envoyer de SMS dans cette région. Continuez avec un e-mail ou un compte Google, Apple ou Microsoft.",
+      "unavailable": "La connexion par SMS n'est pas disponible pour le moment. Continuez avec un e-mail ou un compte Google, Apple ou Microsoft.",
       "cta": "M'envoyer un code par SMS",
       "allOptions": "Toutes les options de connexion",
       "searchCountries": "Rechercher un pays",
@@ -446,6 +447,8 @@
       "passwordLabel": "Mot de passe",
       "cta": "Se connecter",
       "noMatch": "Cet e-mail et ce mot de passe ne correspondent pas à nos enregistrements. Réessayez, ou recevez un code par e-mail à la place.",
+      "noPassword": "Ce compte se connecte avec un code, pas avec un mot de passe. Recevez un code par e-mail à la place — cela ne prend que quelques secondes.",
+      "serviceError": "Nous avons du mal à vous connecter pour le moment. Votre compte est en sécurité — réessayez dans quelques minutes.",
       "emailCodeInstead": "M'envoyer un code par e-mail à la place",
       "allOptions": "Toutes les options de connexion"
     },

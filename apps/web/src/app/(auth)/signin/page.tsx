@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
-import { clerkWebEnabled } from "@/lib/auth/provider-mode";
+import { clerkSmsEnabled, clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
 import { AuthAdultLearnerToggle } from "@/components/auth/AuthAdultLearnerToggle";
 import { SigninForm } from "@/components/auth/SigninForm";
@@ -51,7 +51,7 @@ export default async function SigninPage({
 
   return (
     <AuthScreenShell>
-      <UnifiedStart />
+      <UnifiedStart smsEnabled={clerkSmsEnabled()} />
     </AuthScreenShell>
   );
 }

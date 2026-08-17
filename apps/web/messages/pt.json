@@ -414,6 +414,7 @@
       "label": "Número de telefone",
       "invalid": "Esse número parece incompleto. Inclua o DDD e tente novamente.",
       "unsupported": "Ainda não conseguimos enviar SMS para essa região. Continue com e-mail ou com uma conta Google, Apple ou Microsoft.",
+      "unavailable": "O login por SMS não está disponível no momento. Continue com e-mail ou com uma conta Google, Apple ou Microsoft.",
       "cta": "Enviar um código por SMS",
       "allOptions": "Todas as opções de login",
       "searchCountries": "Pesquisar países",
@@ -446,6 +447,8 @@
       "passwordLabel": "Senha",
       "cta": "Entrar",
       "noMatch": "Esse e-mail e essa senha não conferem com nossos registros. Tente novamente ou receba um código por e-mail.",
+      "noPassword": "Esta conta entra com um código, não com senha. Envie um código para o seu e-mail — leva só alguns segundos.",
+      "serviceError": "Estamos com problemas para fazer seu login neste momento. Sua conta está segura — tente novamente em alguns minutos.",
       "emailCodeInstead": "Prefiro receber um código por e-mail",
       "allOptions": "Todas as opções de login"
     },

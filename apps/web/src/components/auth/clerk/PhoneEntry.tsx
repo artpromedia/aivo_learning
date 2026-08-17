@@ -17,8 +17,28 @@ import { trackAuthEvent } from "@/lib/auth/analytics";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
 import { PhoneField } from "./PhoneField";
-import { mapIdentifierError, isIdentifierNotFound, type IdentifierErrorKind } from "./clerk-errors";
+import {
+  clerkErrorCode,
+  mapIdentifierError,
+  isIdentifierNotFound,
+  type IdentifierErrorKind,
+} from "./clerk-errors";
 import type { PhoneCodeFactor } from "@clerk/nextjs/types";
+
+type PhoneEntryError = IdentifierErrorKind | "unavailable";
+
+/**
+ * Server-side rejections of a number OUR OWN plausibility check accepted mean
+ * the instance can't take it (phone identification off, SMS not configured) —
+ * not that the user typed it wrong. "That number doesn't look complete" would
+ * gaslight them, so surface the SMS-unavailable guidance instead.
+ */
+function mapPhoneEntryError(err: unknown, locallyPlausible: boolean): PhoneEntryError {
+  if (clerkErrorCode(err) === "form_param_unknown") return "unavailable";
+  const mapped = mapIdentifierError(err);
+  if (mapped === "invalid" && locallyPlausible) return "unavailable";
+  return mapped;
+}
 
 export function PhoneEntry() {
   const t = useTranslations("auth.phone");
@@ -29,7 +49,7 @@ export function PhoneEntry() {
   const [country, setCountry] = React.useState("US");
   const [phone, setPhone] = React.useState("");
   const [pending, setPending] = React.useState(false);
-  const [error, setError] = React.useState<IdentifierErrorKind | null>(null);
+  const [error, setError] = React.useState<PhoneEntryError | null>(null);
 
   const ready = signInLoaded && signUpLoaded;
   // E.164 minimum plausibility: + then 8–15 digits.
@@ -65,11 +85,11 @@ export function PhoneEntry() {
           router.push("/signin/phone/verify");
           return;
         } catch (signUpErr) {
-          setError(mapIdentifierError(signUpErr));
+          setError(mapPhoneEntryError(signUpErr, plausible));
           return;
         }
       }
-      setError(mapIdentifierError(err));
+      setError(mapPhoneEntryError(err, plausible));
     } finally {
       setPending(false);
     }
@@ -83,16 +103,21 @@ export function PhoneEntry() {
       <p className="mt-2 text-center text-[15px] text-muted">{t("rates")}</p>
 
       {error && (
-        <Banner tone={error === "rate_limited" ? "warn" : "error"} className="mt-4">
+        <Banner
+          tone={error === "unavailable" ? "info" : error === "rate_limited" ? "warn" : "error"}
+          className="mt-4"
+        >
           {error === "invalid"
             ? t("invalid")
             : error === "unsupported_region"
               ? t("unsupported")
-              : error === "rate_limited"
-                ? tCode("rate")
-                : error === "offline"
-                  ? tCode("offline")
-                  : tCode("service")}
+              : error === "unavailable"
+                ? t("unavailable")
+                : error === "rate_limited"
+                  ? tCode("rate")
+                  : error === "offline"
+                    ? tCode("offline")
+                    : tCode("service")}
         </Banner>
       )}
 

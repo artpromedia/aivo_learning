@@ -24,7 +24,7 @@ const OAUTH_STRATEGY: Record<SocialProvider, "oauth_google" | "oauth_apple" | "o
   microsoft: "oauth_microsoft",
 };
 
-export function UnifiedStart() {
+export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean } = {}) {
   const t = useTranslations("auth.start");
   const params = useSearchParams();
   const { signIn, isLoaded } = useSignIn();
@@ -106,14 +106,16 @@ export function UnifiedStart() {
           <Mail className="size-5 text-primary" aria-hidden />
           {t("email")}
         </Link>
-        <Link
-          href="/signin/phone"
-          onClick={methodLink("phone")}
-          className="flex min-h-[52px] w-full items-center justify-center gap-3 rounded-input border-[1.5px] border-default bg-card px-4 text-[15px] font-extrabold text-ink transition-colors hover:border-primary-light hover:bg-primary/5"
-        >
-          <Smartphone className="size-5 text-primary" aria-hidden />
-          {t("phone")}
-        </Link>
+        {smsEnabled && (
+          <Link
+            href="/signin/phone"
+            onClick={methodLink("phone")}
+            className="flex min-h-[52px] w-full items-center justify-center gap-3 rounded-input border-[1.5px] border-default bg-card px-4 text-[15px] font-extrabold text-ink transition-colors hover:border-primary-light hover:bg-primary/5"
+          >
+            <Smartphone className="size-5 text-primary" aria-hidden />
+            {t("phone")}
+          </Link>
+        )}
       </div>
 
       <div className="mt-5 flex flex-col items-center gap-2.5 text-sm">

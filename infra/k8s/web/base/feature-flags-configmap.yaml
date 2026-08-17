@@ -32,6 +32,21 @@ metadata:
   labels:
     app.kubernetes.io/part-of: aivo-web
 data:
+  # ── Clerk adult-auth rollout (ADR 0022) ──────────────────────────────────
+  # The web pods mirror identity-svc's AUTH_PROVIDER switch (provider-mode.ts):
+  # server routing reads AUTH_PROVIDER, the root layout's Clerk gate reads
+  # NEXT_PUBLIC_AUTH_PROVIDER (server-side, so this map IS its runtime source).
+  # Declared "legacy" here so production's OFF is an auditable decision; the
+  # staging overlay patches both to "dual" (docs/auth/clerk-cutover-runbook.md
+  # step 3). Any typo parses as legacy — the fail-safe direction.
+  AUTH_PROVIDER: "legacy"
+  NEXT_PUBLIC_AUTH_PROVIDER: "legacy"
+  # SMS sign-in surface (phone method row + /signin/phone). OFF until the
+  # Clerk instance has phone identification + SMS delivery configured per
+  # docs/auth/clerk-sms-operations.md — offering a phone flow the instance
+  # rejects strands users on an error they can't fix. Mirrors the identity
+  # chart's CLERK_SMS_ENABLED; keep the two in lockstep per environment.
+  CLERK_SMS_ENABLED: "false"
   # Server-authoritative IRT baseline (assessment-svc /api/baseline/*) is THE
   # production onboarding baseline. Mirrors aivo-enterprise-flags.
   AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true"

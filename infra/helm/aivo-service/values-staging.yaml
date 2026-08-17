@@ -97,14 +97,18 @@ env:
   # CLERK_SECRET_KEY / CLERK_JWT_KEY / CLERK_WEBHOOK_SIGNING_SECRET live in the
   # externalSecrets block below.
   #
-  # ID-017 — rollout switch (legacy|dual|clerk). Ships DARK ("legacy"): every
-  # Clerk route in identity-svc refuses and none of the Clerk config below is
-  # required. Flip to "dual" ONLY by following docs/auth/clerk-cutover-runbook.md
-  # (staging is step 4 — after Vault is seeded and the dark deploy is healthy).
-  # With any non-legacy value identity-svc REFUSES TO BOOT unless the Clerk
-  # config is present and shaped correctly (assertClerkBootConfig, fail-closed);
-  # an AUTH_PROVIDER typo is always fatal here (NODE_ENV=staging is prod-like).
-  AUTH_PROVIDER: "legacy"
+  # ID-017 — rollout switch (legacy|dual|clerk). Staging runs DUAL (cutover
+  # runbook step 3, active rollout): the Clerk exchange is live and legacy
+  # sign-in keeps working. PRECONDITION: all five Clerk fields seeded in
+  # Vault (aivo-staging/identity) — run "Seed Clerk secrets to Vault"
+  # (mode: check) to verify. With any non-legacy value identity-svc REFUSES
+  # TO BOOT unless the Clerk config is present and shaped correctly
+  # (assertClerkBootConfig, fail-closed); the helm --atomic rollout then
+  # keeps the previous (legacy) release live, so a mis-seeded flip fails the
+  # deploy, not the environment. An AUTH_PROVIDER typo is always fatal here
+  # (NODE_ENV=staging is prod-like). Production stays "legacy" until the
+  # staging soak passes.
+  AUTH_PROVIDER: "dual"
   # ID-021 — staging Clerk instance identity. Staging has its OWN Clerk
   # instance (never the production instance, never the shared dev pk_test
   # instance): docs/auth/clerk-dashboard-configuration.md §2. CLERK_ISSUER is
@@ -119,17 +123,18 @@ env:
   CLERK_AUTHORIZED_PARTIES: "https://app.staging.aivolearning.com,https://staging.aivolearning.com"
   # Optional `aud` enforcement — empty renders nothing (chart skips empty env).
   CLERK_AUDIENCE: ""
-  # ID-023 — Clerk feature gates. All rollout-gated flags ship dark; each flip
-  # is a cutover-runbook step, never an ad-hoc edit:
-  #   PARENT_SIGNUP  → cutover step 5 (public parent bootstrap)
-  #   SMS            → docs/auth/clerk-sms-operations.md §2 (allowlist first)
-  #   MIGRATION      → cutover step 6 (verified email/phone resolution paths)
-  # SOCIAL ships true: social buttons only render once AUTH_PROVIDER≠legacy,
-  # and the OAuth apps are staging-scoped (ID-021 instance).
-  CLERK_PARENT_SIGNUP_ENABLED: "false"
+  # ID-023 — Clerk feature gates. Staging (the rehearsal environment) runs
+  # with PARENT_SIGNUP and MIGRATION on so both the new-parent bootstrap and
+  # the verified-email resolution paths are exercised before production sees
+  # them. SMS stays dark until the staging instance has phone identification
+  # + delivery configured (docs/auth/clerk-sms-operations.md §2 — allowlist
+  # first); keep it in lockstep with CLERK_SMS_ENABLED in
+  # infra/k8s/web/base/feature-flags-configmap.yaml. SOCIAL ships true: the
+  # OAuth apps are staging-scoped (ID-021 instance).
+  CLERK_PARENT_SIGNUP_ENABLED: "true"
   CLERK_SMS_ENABLED: "false"
   CLERK_SOCIAL_ENABLED: "true"
-  CLERK_MIGRATION_ENABLED: "false"
+  CLERK_MIGRATION_ENABLED: "true"
   # COMM-007 — staging sends from a sink-routed subdomain address (Postmark
   # sandbox server; SPF/DKIM on staging.aivolearning.com).
   FROM_EMAIL: "noreply@staging.aivolearning.com"

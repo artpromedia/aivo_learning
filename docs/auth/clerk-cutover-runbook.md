@@ -156,16 +156,27 @@ never continue with partial schema.
 cutover channel created with the PromQL panel set pinned.
 
 **Actions**
-1. Flip staging server: edit
-   `infra/helm/aivo-service/values-staging.yaml` → `AUTH_PROVIDER: "dual"`,
-   plus `CLERK_PARENT_SIGNUP_ENABLED: "true"` (staging only), deploy
-   identity-svc.
-2. Rebuild staging web with GitHub `staging` Environment variables
-   `NEXT_PUBLIC_AUTH_PROVIDER=dual`,
-   `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=<staging pk_test_…>`.
+1. Flip staging server: `infra/helm/aivo-service/values-staging.yaml` →
+   `AUTH_PROVIDER: "dual"` plus `CLERK_PARENT_SIGNUP_ENABLED: "true"` and
+   `CLERK_MIGRATION_ENABLED: "true"` (staging only) — COMMITTED as of this
+   revision; the normal main deploy applies it. Boot fails closed (and the
+   `--atomic` rollout keeps the legacy release live) unless step 1's Vault
+   seeding is complete — verify first with **Actions → "Seed Clerk secrets
+   to Vault" → mode `check`**.
+2. Flip staging web: `infra/k8s/web/overlays/staging/kustomization.yaml`
+   patches `aivo-web-flags` to `AUTH_PROVIDER=dual` +
+   `NEXT_PUBLIC_AUTH_PROVIDER=dual` — also COMMITTED as of this revision.
+   The publishable key is NOT a repo value: it reaches the web pods at
+   runtime through `aivo-common-env` (Vault `aivo-<env>/identity`, seeded
+   in step 1). No web rebuild is needed — the mode and key are read
+   server-side at request time.
 3. Internal test adults (identity team) run the full matrix: email OTP,
    social ×3, parent bootstrap, invitation acceptance, MFA enrollment,
    recovery menu, exchange-failed retry (kill identity-svc pod mid-exchange).
+   Note: an account created through the code flow has NO password in Clerk
+   until the migration CLI sets one — `/signin/password` now says so and
+   points to the code flow (screen P `noPassword` state); SMS stays hidden
+   until `CLERK_SMS_ENABLED` flips per docs/auth/clerk-sms-operations.md.
 
 **Verification**
 - `sum by (resolution) (rate(clerk_exchange_success_total[30m]))` shows
