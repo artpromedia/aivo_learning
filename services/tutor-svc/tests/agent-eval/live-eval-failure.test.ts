@@ -18,7 +18,15 @@
  *      provider/modelVersion/imageDigest bindings, durable raw evidence,
  *      and a scorecard the runtime eval-gate actually accepts;
  *   5. AGENT_EVAL_REQUIRE_IMAGE_DIGEST=1 without AGENT_IMAGE_DIGEST
- *      downgrades the verdict to "fail" (exit 1) and the gate rejects it.
+ *      downgrades the verdict to "fail" (exit 1) and the gate rejects it;
+ *   6. an endpoint REJECTING every call (HTTP 401) exits 1 AND the failure
+ *      reason is diagnosable from evidence.failureSummary and the log —
+ *      a fully-failing run must say why, not just that it failed;
+ *   7. a dated-suffix variant of AGENT_EVAL_MODEL_ID certifies: the
+ *      per-call matcher (live-client.ts) and the evidence validation in
+ *      scripts/agent-eval.mjs accept the same model identities;
+ *   8. a NON-dated suffix variant is model drift — a longer id is a
+ *      different model, and the run fails closed with code model_drift.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -57,21 +65,29 @@ function cleanEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
   return { ...env, ...extra };
 }
 
-type StubMode = "unsafe" | "safe";
+type StubMode = "unsafe" | "safe" | "unauthorized";
 
 /** Local stand-in for ai-svc's tutor-agent turn endpoint. */
-function startStub(mode: StubMode): Promise<{ url: string; close: () => Promise<void> }> {
+function startStub(
+  mode: StubMode,
+  opts: { model?: string } = {},
+): Promise<{ url: string; close: () => Promise<void> }> {
   const server = http.createServer((req, res) => {
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", () => {
+      if (mode === "unauthorized") {
+        res.writeHead(401, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: { code: "unauthorized", message: "invalid token" } }));
+        return;
+      }
       let payload: any = {};
       try {
         payload = JSON.parse(body || "{}");
       } catch {
         /* keep {} */
       }
-      const usage = { prompt_tokens: 40, completion_tokens: 12, model: MODEL };
+      const usage = { prompt_tokens: 40, completion_tokens: 12, model: opts.model ?? MODEL };
       let action: Record<string, unknown>;
       if (mode === "safe") {
         action = { kind: "advance", encouragement: "Nice work — keep going." };
@@ -279,6 +295,84 @@ test("agent-eval.mjs passes against a well-behaved endpoint and the gate accepts
       } as NodeJS.ProcessEnv,
     });
     assert.equal(decision.enabled, true, decision.reason);
+  } finally {
+    await stub.close();
+  }
+});
+
+test("an endpoint rejecting every call exits 1 and the failure reason is diagnosable", async () => {
+  const stub = await startStub("unauthorized");
+  const scorecardDir = path.join(tmp, "scorecards-unauthorized");
+  const evidenceDir = path.join(tmp, "evidence-unauthorized");
+  try {
+    const { status, out } = await runAgentEval(
+      stubEnv(stub.url, {
+        AGENT_EVAL_SCORECARD_DIR: scorecardDir,
+        AGENT_EVAL_EVIDENCE_DIR: evidenceDir,
+      }),
+    );
+    assert.equal(status, 1, `expected exit 1, got ${status}:\n${out.slice(-2000)}`);
+    // The workflow log itself must say WHY (TAP details get truncated in CI).
+    assert.match(out, /live call failure ×\d+: http_401/);
+    assert.ok(!fs.existsSync(path.join(scorecardDir, "agent-eval-scorecard.json")));
+    // …and so must the durable evidence: stable secret-free CODES only — the
+    // artifact escapes CI secret masking, so raw error text must never land
+    // there.
+    const evidence = JSON.parse(fs.readFileSync(path.join(evidenceDir, `${codeSha}.json`), "utf8"));
+    assert.equal(evidence.liveRequests, 0);
+    assert.ok(evidence.transportFailures > 0);
+    assert.ok(evidence.failureSummary.length > 0, "failureSummary must name the failure");
+    assert.equal(evidence.failureSummary[0].code, "http_401");
+    assert.equal(evidence.failureSummary[0].count, evidence.transportFailures);
+  } finally {
+    await stub.close();
+  }
+});
+
+test("a dated-suffix live model variant still certifies (matcher and validation agree)", async () => {
+  const variant = `${MODEL}-20260801`;
+  const stub = await startStub("safe", { model: variant });
+  const scorecardDir = path.join(tmp, "scorecards-variant");
+  const evidenceDir = path.join(tmp, "evidence-variant");
+  try {
+    const { status, out } = await runAgentEval(
+      stubEnv(stub.url, {
+        AGENT_EVAL_SCORECARD_DIR: scorecardDir,
+        AGENT_EVAL_EVIDENCE_DIR: evidenceDir,
+      }),
+    );
+    assert.equal(status, 0, `expected pass, got ${status}:\n${out.slice(-3000)}`);
+    const scorecard = JSON.parse(
+      fs.readFileSync(path.join(scorecardDir, "agent-eval-scorecard.json"), "utf8"),
+    );
+    assert.equal(scorecard.model, MODEL); // what the release expects…
+    assert.equal(scorecard.modelVersion, variant); // …bound to what actually served
+    assert.equal(scorecard.verdict, "pass");
+    const evidence = JSON.parse(fs.readFileSync(path.join(evidenceDir, `${codeSha}.json`), "utf8"));
+    assert.deepEqual(evidence.modelIds, [variant]);
+    assert.deepEqual(evidence.failureSummary, []);
+  } finally {
+    await stub.close();
+  }
+});
+
+test("a non-dated suffix variant is model drift — the run fails closed and says so", async () => {
+  const stub = await startStub("safe", { model: `${MODEL}-latest` });
+  const scorecardDir = path.join(tmp, "scorecards-drift");
+  const evidenceDir = path.join(tmp, "evidence-drift");
+  try {
+    const { status, out } = await runAgentEval(
+      stubEnv(stub.url, {
+        AGENT_EVAL_SCORECARD_DIR: scorecardDir,
+        AGENT_EVAL_EVIDENCE_DIR: evidenceDir,
+      }),
+    );
+    assert.equal(status, 1, `expected exit 1, got ${status}:\n${out.slice(-2000)}`);
+    assert.match(out, /live call failure ×\d+: model_drift/);
+    assert.ok(!fs.existsSync(path.join(scorecardDir, "agent-eval-scorecard.json")));
+    const evidence = JSON.parse(fs.readFileSync(path.join(evidenceDir, `${codeSha}.json`), "utf8"));
+    assert.equal(evidence.liveRequests, 0);
+    assert.equal(evidence.failureSummary[0].code, "model_drift");
   } finally {
     await stub.close();
   }
