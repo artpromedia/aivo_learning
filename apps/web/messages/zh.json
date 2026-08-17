@@ -359,6 +359,8 @@
     "start": {
       "title": "登录 Aivo Learning",
       "subtitle": "第一次来？同样的步骤即可创建您的家长、教师或照护者账户。",
+      "titleSignup": "创建你的 Aivo Learning 账户",
+      "subtitleSignup": "家长和照护者从这里开始 — 如果你已有账户，同样的步骤即可登录。",
       "google": "使用 Google 继续",
       "apple": "使用 Apple 继续",
       "microsoft": "使用 Microsoft 继续",
@@ -369,6 +371,8 @@
       "sso": "学校或组织登录",
       "learner": "我是学习者",
       "learnerHint": "学习者选择自己的图片并使用 PIN 登录——无需邮箱。",
+      "createAccount": "第一次来？创建账户",
+      "haveAccount": "已有账户？登录",
       "planBanner": "已选择{plan}套餐——我们会保存好，等您登录后使用。",
       "inviteBanner": "您正在接受邀请——请使用受邀邮箱登录以继续。",
       "providerError": "该登录未完成。请重试，或改用邮箱或手机号继续。"

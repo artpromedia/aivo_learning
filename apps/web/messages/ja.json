@@ -359,6 +359,8 @@
     "start": {
       "title": "Aivo Learning にサインイン",
       "subtitle": "初めてですか？同じ手順で保護者・教師・ケア提供者のアカウントを作成できます。",
+      "titleSignup": "Aivo Learning アカウントを作成",
+      "subtitleSignup": "保護者・ケアギバーの方はこちらから。すでにアカウントをお持ちの場合も、同じ手順でサインインできます。",
       "google": "Google で続行",
       "apple": "Apple で続行",
       "microsoft": "Microsoft で続行",
@@ -369,6 +371,8 @@
       "sso": "学校・組織のサインイン",
       "learner": "学習者はこちら",
       "learnerHint": "学習者は自分の絵を選んで PIN を使います — メールは不要です。",
+      "createAccount": "初めての方はこちら — アカウントを作成",
+      "haveAccount": "すでにアカウントをお持ちですか？サインイン",
       "planBanner": "{plan} プランを選択済み — サインイン後のために保存しておきます。",
       "inviteBanner": "招待を受け入れようとしています — 続行するには、招待されたメールアドレスでサインインしてください。",
       "providerError": "サインインが完了しませんでした。もう一度お試しいただくか、メールまたは電話番号で続行してください。"

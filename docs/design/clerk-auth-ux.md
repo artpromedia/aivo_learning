@@ -63,6 +63,13 @@ Removed: pre-auth Parent/Caregiver/Teacher/Therapist picker (`RoleSelect` on sig
 - `/account/security` — security center.
 - `/learner`, `/learner/pin`, `/learner/exit` — learner world; no Clerk UI, no adult identifiers rendered.
 - Legacy `/signup`, `/forgot-password`, `/reset-password` → 301 to `/signin` flows.
+  AMENDMENT (post-handoff, product): `/signup` redirects to
+  `/signin?intent=signup` — screen A gains a signup-INTENT framing (same
+  flow, same methods; only heading/subtitle swap to
+  `auth.start.titleSignup`/`subtitleSignup`) plus an always-visible toggle
+  link (`auth.start.createAccount` ⇄ `auth.start.haveAccount`) so "create
+  account" is an explicit affordance. Mobile mirrors the toggle with local
+  state on the start door.
 
 Mobile (Expo): same screen graph under `auth/` navigator; deep links `aivo://signin`, `aivo://invite/:token`, `aivo://learner`. Keyboard-avoiding: primary CTA pinned above keyboard.
 
@@ -71,6 +78,7 @@ Mobile (Expo): same screen graph under `auth/` navigator; deep links `aivo://sig
 | Component | Props (typed) | Notes |
 |---|---|---|
 | `AuthCard` | `children` | 28px radius, purple-tinted shadow, 440px max |
+| `AuthScreenShell` | `children` | Brand lockup over the card; ≥lg adds the cloud-coach `AuthAside` (mascot + `auth.adultPanel` copy + trust chip — same panel as the legacy flow). AMENDMENT (post-handoff, product): the original handoff was single-card only; the mascot is part of the auth zone's brand identity and stays through the rollout. Mobile mirrors it on the start door only (`ClerkAuth` `s.cloud`, 110px, matching legacy `Login`); step screens stay focused. |
 | `BrandHeader` | `variant: purple\|white` | `aivo-logo-*.png` lockup, 58px |
 | `ProviderButton` | `provider, onPress, loading` | Google/Apple/Microsoft marks, 52px min height |
 | `OtpInput` | `length=6, value, onChange, onComplete, disabled, error` | ONE real input (`autocomplete="one-time-code"`, `inputmode="numeric"`), 6 visual cells `aria-hidden`; paste + OS autofill |

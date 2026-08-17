@@ -359,6 +359,8 @@
     "start": {
       "title": "Entre no Aivo Learning",
       "subtitle": "Primeira vez aqui? Os mesmos passos criam sua conta de responsável, professor ou cuidador.",
+      "titleSignup": "Crie sua conta Aivo Learning",
+      "subtitleSignup": "Pais e cuidadores começam aqui — e os mesmos passos fazem seu login se você já tiver uma conta.",
       "google": "Continuar com Google",
       "apple": "Continuar com Apple",
       "microsoft": "Continuar com Microsoft",
@@ -369,6 +371,8 @@
       "sso": "Login de escola ou organização",
       "learner": "Sou aluno",
       "learnerHint": "Os alunos escolhem sua imagem e usam seu PIN — sem precisar de e-mail.",
+      "createAccount": "É novo por aqui? Crie uma conta",
+      "haveAccount": "Já tem uma conta? Entre",
       "planBanner": "Plano {plan} selecionado — vamos guardá-lo para depois que você entrar.",
       "inviteBanner": "Você está aceitando um convite — entre com o e-mail convidado para continuar.",
       "providerError": "Esse login não foi concluído. Tente novamente ou continue com e-mail ou telefone."
