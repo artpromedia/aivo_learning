@@ -97,7 +97,17 @@ test.describe("exact-SHA staging journeys", () => {
   });
 
   test("adult sign-in surface serves the real form", async ({ page }) => {
+    // /signin is mode-dependent (ADR 0022 dual rule): a legacy deployment
+    // serves the password form directly; dual/clerk serve the unified start.
+    // Either way the door must be interactive…
     await page.goto("/signin");
+    const legacyEmailInput = page.locator('input[name="email"]');
+    const unifiedEmailMethod = page.getByRole("link", { name: /continue with email/i });
+    await expect(legacyEmailInput.or(unifiedEmailMethod).first()).toBeVisible();
+    // …and the password form itself must stay reachable in EVERY mode:
+    // /signin/legacy serves it under dual/clerk and redirects to /signin
+    // (which serves it) under legacy.
+    await page.goto("/signin/legacy");
     await expect(page.locator('input[name="email"]')).toBeVisible();
     await expect(page.locator('input[name="password"]')).toBeVisible();
   });
@@ -132,7 +142,10 @@ test.describe("exact-SHA staging journeys", () => {
       "E2E_STAGING_PARENT_EMAIL/_PASSWORD",
     );
 
-    await page.goto("/signin");
+    // The staging credentials are identity-svc credentials, so drive the
+    // LEGACY form: /signin/legacy serves it under dual/clerk and redirects
+    // to /signin (which serves it) under a legacy deployment.
+    await page.goto("/signin/legacy");
     await page.locator('input[name="email"]').fill(PARENT_EMAIL!);
     await page.locator('input[name="password"]').fill(PARENT_PASSWORD!);
     await page.getByRole("button", { name: /sign in/i }).first().click();
