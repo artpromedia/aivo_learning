@@ -41,6 +41,18 @@ async function settleRun(ms = 40) {
   });
 }
 
+/**
+ * Polls until `done` holds (bounded) — a fixed settleRun() races the loop's
+ * per-step macrotask yields on loaded 2-core CI runners (seen as "spy called
+ * 2 times, not 3"); polling on the component's OWN state cannot.
+ */
+async function settleUntil(done: () => boolean, deadlineMs = 5000) {
+  const start = Date.now();
+  while (!done() && Date.now() - start < deadlineMs) {
+    await settleRun(20);
+  }
+}
+
 function Controlled({
   step,
   initial = "add 2 + 2",
@@ -72,7 +84,7 @@ describe("CodeCalcRunner — stepped run loop", () => {
     h.render(<Controlled step={step} />);
     expect(stateOf(h.container)).toBe("idle");
     click(buttonByText(h.container, "Run"));
-    await settleRun();
+    await settleUntil(() => stateOf(h.container) === "passed");
     expect(step).toHaveBeenCalledTimes(3);
     expect(stateOf(h.container)).toBe("passed");
     expect(outputLines()).toEqual(["start: 2 + 2", "add: 4", "answer: 4"]);
