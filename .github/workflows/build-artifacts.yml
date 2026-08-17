@@ -21,7 +21,12 @@ name: Build & Publish Artifacts
 #
 # Fail-closed contract:
 #   - Every component image is Trivy-scanned for CRITICAL (ignore-unfixed). A
-#     fixable CRITICAL blocks that leg. No continue-on-error, no `|| true`.
+#     fixable CRITICAL blocks that leg. No continue-on-error, no `|| true` —
+#     with ONE sanctioned exception: the build+push step retries once after a
+#     backoff (GHCR secondary-rate-limit 403s under matrix bursts), so its
+#     FIRST attempt carries continue-on-error. A leg still fails when both
+#     attempts fail, its digest file is then never written, and the manifest
+#     job fails closed on the missing digest — nothing is swallowed.
 #   - matrix fail-fast is false so we surface ALL build failures in one run, but
 #     completeness is ENFORCED by the manifest job: build-release-manifest.mjs +
 #     verify-release-manifest.mjs fail if ANY required component digest is missing.
@@ -235,6 +240,12 @@ jobs:
       security-events: write # upload Trivy SARIF to the Security tab
     strategy:
       fail-fast: false
+      # 34 components pushing to GHCR at once trips GitHub's SECONDARY rate
+      # limiter (403 "secondary rate limit" / "denied" on login or push —
+      # seen on a7cc716 and 2f79c77). Throttle the burst; combined with the
+      # retry on the push step below, a run survives the limiter instead of
+      # failing a random subset of legs.
+      max-parallel: 10
       matrix:
         component: ${{ fromJson(needs.setup.outputs.matrix).component }}
     steps:
@@ -308,6 +319,33 @@ jobs:
       - name: Build + push (SBOM + provenance attestations)
         id: build
         uses: docker/build-push-action@v6
+        # GHCR's secondary rate limiter intermittently 403s a push (or the
+        # login) under matrix bursts; continue-on-error + the retry step below
+        # give it one backoff'd second chance before the leg fails for real.
+        continue-on-error: true
+        with:
+          context: .
+          file: ${{ matrix.component.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ steps.args.outputs.value }}
+          cache-from: type=gha,scope=${{ matrix.component.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component.name }}
+          sbom: true
+          provenance: mode=max
+
+      - name: Wait out the rate limiter before retrying
+        if: steps.build.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          echo "First build+push attempt failed — waiting 120s (GHCR secondary rate limit backoff) before the retry."
+          sleep 120
+
+      - name: Build + push (retry after backoff)
+        id: build-retry
+        if: steps.build.outcome == 'failure'
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: ${{ matrix.component.dockerfile }}
@@ -327,7 +365,7 @@ jobs:
       # blocking on CVEs with no available patch; a fixable CRITICAL fails the leg.
       - name: Scan image for CRITICAL vulnerabilities (blocking)
         env:
-          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.component.image }}@${{ steps.build.outputs.digest }}
+          IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.component.image }}@${{ steps.build.outcome == 'success' && steps.build.outputs.digest || steps.build-retry.outputs.digest }}
           # env-indirected: matrix values never expand inside the script.
           COMPONENT: ${{ matrix.component.name }}
         run: |
@@ -349,7 +387,7 @@ jobs:
         env:
           NAME: ${{ matrix.component.name }}
           KIND: ${{ matrix.component.kind }}
-          DIGEST: ${{ steps.build.outputs.digest }}
+          DIGEST: ${{ steps.build.outcome == 'success' && steps.build.outputs.digest || steps.build-retry.outputs.digest }}
         run: |
           set -euo pipefail
           if ! printf '%s' "${DIGEST}" | grep -Eq '^sha256:[0-9a-f]{64}$'; then
