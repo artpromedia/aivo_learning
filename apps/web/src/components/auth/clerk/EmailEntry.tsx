@@ -18,6 +18,7 @@ import { Button } from "@/components/primitives/Button";
 import { trackAuthEvent } from "@/lib/auth/analytics";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
+import { ExchangeRunner } from "./ExchangeRunner";
 import { mapIdentifierError, isIdentifierNotFound, type IdentifierErrorKind } from "./clerk-errors";
 import type { EmailCodeFactor } from "@clerk/nextjs/types";
 
@@ -25,13 +26,50 @@ export function EmailEntry() {
   const t = useTranslations("auth.email");
   const tCode = useTranslations("auth.code");
   const router = useRouter();
-  const { signIn, isLoaded: signInLoaded } = useSignIn();
+  const { signIn, isLoaded: signInLoaded, setActive } = useSignIn();
   const { signUp, isLoaded: signUpLoaded } = useSignUp();
   const [email, setEmail] = React.useState("");
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<IdentifierErrorKind | null>(null);
+  const [phase, setPhase] = React.useState<"enter" | "exchange">("enter");
+  const autofillStartedRef = React.useRef(false);
 
   const ready = signInLoaded && signUpLoaded;
+
+  // Passkey autofill (WebAuthn conditional UI): when the browser supports it,
+  // arm a background request so the email field's autofill sheet can offer
+  // saved passkeys. Resolves only if the user PICKS one; dismissals and
+  // unsupported browsers stay silent — the email flow is untouched.
+  React.useEffect(() => {
+    if (!signInLoaded || !signIn || autofillStartedRef.current) return;
+    const pkc = (
+      window as unknown as {
+        PublicKeyCredential?: { isConditionalMediationAvailable?: () => Promise<boolean> };
+      }
+    ).PublicKeyCredential;
+    if (!pkc?.isConditionalMediationAvailable) return;
+    autofillStartedRef.current = true;
+    let alive = true;
+    void (async () => {
+      try {
+        if (!(await pkc.isConditionalMediationAvailable!())) return;
+        const res = await signIn.authenticateWithPasskey({ flow: "autofill" });
+        if (!alive) return;
+        if (res.status === "complete") {
+          trackAuthEvent("auth_method_selected", { method: "passkey_autofill" });
+          await setActive({ session: res.createdSessionId });
+          setPhase("exchange");
+        } else if (res.status === "needs_second_factor" || res.status === "needs_client_trust") {
+          router.push("/signin/verify");
+        }
+      } catch {
+        // Cancelled/aborted/unsupported — silent by design.
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [signInLoaded, signIn, setActive, router]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,6 +110,8 @@ export function EmailEntry() {
     }
   };
 
+  if (phase === "exchange") return <ExchangeRunner />;
+
   return (
     <>
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
@@ -96,7 +136,7 @@ export function EmailEntry() {
         <Input
           id="email-entry"
           type="email"
-          autoComplete="email"
+          autoComplete="email webauthn"
           autoFocus
           required
           placeholder={t("placeholder")}

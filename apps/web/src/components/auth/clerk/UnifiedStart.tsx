@@ -9,14 +9,16 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSignIn } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
-import { Mail, Smartphone, KeyRound, Building2 } from "lucide-react";
+import { Mail, Smartphone, KeyRound, Building2, Fingerprint } from "lucide-react";
 import { trackAuthEvent } from "@/lib/auth/analytics";
 import { Banner } from "./Banner";
+import { ExchangeRunner } from "./ExchangeRunner";
 import { FocusHeading } from "./FocusHeading";
 import { ProviderButton, type SocialProvider } from "./ProviderButton";
+import { clerkErrorCode } from "./clerk-errors";
 
 const OAUTH_STRATEGY: Record<SocialProvider, "oauth_google" | "oauth_apple" | "oauth_microsoft"> = {
   google: "oauth_google",
@@ -27,9 +29,48 @@ const OAUTH_STRATEGY: Record<SocialProvider, "oauth_google" | "oauth_apple" | "o
 export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
   const t = useTranslations("auth.start");
   const params = useSearchParams();
-  const { signIn, isLoaded } = useSignIn();
+  const router = useRouter();
+  const { signIn, isLoaded, setActive } = useSignIn();
   const [pendingProvider, setPendingProvider] = React.useState<SocialProvider | null>(null);
   const [providerError, setProviderError] = React.useState(false);
+  const [passkeyError, setPasskeyError] = React.useState(false);
+  const [passkeyPending, setPasskeyPending] = React.useState(false);
+  const [phase, setPhase] = React.useState<"start" | "exchange">("start");
+  // WebAuthn support is a client capability — decide after mount so the
+  // server render (no window) never mismatches.
+  const [passkeySupported, setPasskeySupported] = React.useState(false);
+  React.useEffect(() => {
+    setPasskeySupported(typeof window !== "undefined" && "PublicKeyCredential" in window);
+  }, []);
+
+  const startPasskey = async () => {
+    if (!isLoaded || !signIn || passkeyPending) return;
+    setPasskeyError(false);
+    setProviderError(false);
+    setPasskeyPending(true);
+    trackAuthEvent("auth_method_selected", { method: "passkey" });
+    try {
+      const res = await signIn.authenticateWithPasskey({ flow: "discoverable" });
+      if (res.status === "complete") {
+        await setActive({ session: res.createdSessionId });
+        setPhase("exchange");
+        return;
+      }
+      if (res.status === "needs_second_factor" || res.status === "needs_client_trust") {
+        router.push("/signin/verify");
+        return;
+      }
+      setPasskeyError(true);
+    } catch (err) {
+      const code = clerkErrorCode(err);
+      // The user closing the browser's passkey sheet is not an error.
+      if (code !== "passkey_retrieval_cancelled" && code !== "passkey_operation_aborted") {
+        setPasskeyError(true);
+      }
+    } finally {
+      setPasskeyPending(false);
+    }
+  };
 
   const plan = params.get("plan");
   const invite = params.get("invite");
@@ -73,6 +114,8 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
 
   const methodLink = (method: string) => () => trackAuthEvent("auth_method_selected", { method });
 
+  if (phase === "exchange") return <ExchangeRunner plan={plan} />;
+
   return (
     <>
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
@@ -88,6 +131,7 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
         {(providerError || errorParam === "provider") && (
           <Banner tone="error">{t("providerError")}</Banner>
         )}
+        {passkeyError && <Banner tone="error">{t("passkeyError")}</Banner>}
       </div>
 
       <div className="mt-5 space-y-3">
@@ -132,6 +176,17 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
       </div>
 
       <div className="mt-5 flex flex-col items-center gap-2.5 text-sm">
+        {passkeySupported && (
+          <button
+            type="button"
+            onClick={() => void startPasskey()}
+            disabled={passkeyPending}
+            className="inline-flex min-h-[44px] items-center gap-1.5 font-extrabold text-primary hover:underline disabled:opacity-60"
+          >
+            <Fingerprint className="size-4" aria-hidden />
+            {t("passkey")}
+          </button>
+        )}
         <Link
           href="/signin/password"
           onClick={methodLink("password")}

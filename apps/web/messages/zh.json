@@ -347,12 +347,14 @@
       },
       "totp": "请输入身份验证器应用中的 6 位验证码。",
       "sms": "我们已向 {maskedPhone} 发送了一条成人验证码短信。",
+      "emailSent": "我们已将成人验证码发送至 {maskedEmail}。",
       "backup": "请输入您的一个备用验证码。每个验证码只能使用一次。",
       "inputLabel": "6 位成人验证码",
       "backupLabel": "备用验证码",
       "cta": "验证并继续",
       "useTotp": "改用身份验证器应用",
       "useSms": "改为向我的手机发送验证码",
+      "useEmail": "改为通过邮箱接收验证码",
       "useBackup": "改用备用验证码",
       "incorrect": "验证码不匹配。请检查后重试。"
     },
@@ -369,13 +371,15 @@
       "phone": "使用手机号继续",
       "password": "改用密码",
       "sso": "学校或组织登录",
+      "passkey": "使用通行密钥登录",
       "learner": "我是学习者",
       "learnerHint": "学习者选择自己的图片并使用 PIN 登录——无需邮箱。",
       "createAccount": "第一次来？创建账户",
       "haveAccount": "已有账户？登录",
       "planBanner": "已选择{plan}套餐——我们会保存好，等您登录后使用。",
       "inviteBanner": "您正在接受邀请——请使用受邀邮箱登录以继续。",
-      "providerError": "该登录未完成。请重试，或改用邮箱或手机号继续。"
+      "providerError": "该登录未完成。请重试，或改用邮箱或手机号继续。",
+      "passkeyError": "该通行密钥无法使用。请重试，或改用邮箱继续。"
     },
     "email": {
       "title": "您的邮箱是什么？",
@@ -586,7 +590,12 @@
       "connectProvider": "{provider, select, google {连接 Google} apple {连接 Apple} microsoft {连接 Microsoft} other {连接}}",
       "learnerNote": "在找学习者的 PIN 吗？请在学习者的设置中管理——它们绝不会出现在您的登录资料中。",
       "srEmail": "以 {domain} 结尾的邮箱",
-      "srPhone": "以 {digits} 结尾的手机号"
+      "srPhone": "以 {digits} 结尾的手机号",
+      "passkeyMethod": "通行密钥",
+      "passkeyUnnamed": "此设备",
+      "passkeyBadge": "已启用",
+      "addPasskey": "添加通行密钥",
+      "passkeyAdded": "已添加通行密钥 — 此设备现在可以一键登录。"
     },
     "learner": {
       "who": "今天谁来学习呀？",

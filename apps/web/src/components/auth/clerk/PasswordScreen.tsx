@@ -50,7 +50,9 @@ export function PasswordScreen() {
         setPhase("exchange");
         return;
       }
-      if (res.status === "needs_second_factor") {
+      if (res.status === "needs_second_factor" || res.status === "needs_client_trust") {
+        // needs_client_trust = Device Trust new-device challenge — resolved
+        // by the same second-factor verify screen (email code included).
         router.push("/signin/verify");
         return;
       }

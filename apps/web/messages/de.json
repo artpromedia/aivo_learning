@@ -347,12 +347,14 @@
       },
       "totp": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
       "sms": "Wir haben einen Bestätigungscode für Erwachsene per SMS an {maskedPhone} gesendet.",
+      "emailSent": "Wir haben einen Verifizierungscode für Erwachsene an {maskedEmail} gesendet.",
       "backup": "Geben Sie einen Ihrer Backup-Codes ein. Jeder Code funktioniert nur einmal.",
       "inputLabel": "6-stelliger Bestätigungscode für Erwachsene",
       "backupLabel": "Backup-Code",
       "cta": "Bestätigen und fortfahren",
       "useTotp": "Stattdessen meine Authenticator-App verwenden",
       "useSms": "Stattdessen einen Code per SMS erhalten",
+      "useEmail": "Code stattdessen per E-Mail senden",
       "useBackup": "Stattdessen einen Backup-Code verwenden",
       "incorrect": "Dieser Code hat nicht gepasst. Bitte prüfen und erneut versuchen."
     },
@@ -369,13 +371,15 @@
       "phone": "Weiter mit Telefon",
       "password": "Stattdessen Passwort verwenden",
       "sso": "Anmeldung für Schulen und Organisationen",
+      "passkey": "Mit einem Passkey anmelden",
       "learner": "Ich bin Lernende:r",
       "learnerHint": "Lernende wählen ihr Bild und nutzen ihre PIN — ganz ohne E-Mail.",
       "createAccount": "Neu hier? Konto erstellen",
       "haveAccount": "Sie haben bereits ein Konto? Anmelden",
       "planBanner": "Tarif {plan} ausgewählt — wir merken ihn uns für nach der Anmeldung.",
       "inviteBanner": "Sie nehmen eine Einladung an — melden Sie sich mit der eingeladenen E-Mail-Adresse an, um fortzufahren.",
-      "providerError": "Diese Anmeldung wurde nicht abgeschlossen. Versuchen Sie es erneut oder fahren Sie mit E-Mail oder Telefon fort."
+      "providerError": "Diese Anmeldung wurde nicht abgeschlossen. Versuchen Sie es erneut oder fahren Sie mit E-Mail oder Telefon fort.",
+      "passkeyError": "Dieser Passkey hat nicht funktioniert. Versuchen Sie es erneut oder fahren Sie mit E-Mail fort."
     },
     "email": {
       "title": "Wie lautet Ihre E-Mail-Adresse?",
@@ -586,7 +590,12 @@
       "connectProvider": "{provider, select, google {Google verknüpfen} apple {Apple verknüpfen} microsoft {Microsoft verknüpfen} other {Verknüpfen}}",
       "learnerNote": "Sie suchen die PINs der Lernenden? Verwalten Sie sie in den Einstellungen Ihres Kindes — in Ihrem Anmeldeprofil tauchen sie nie auf.",
       "srEmail": "E-Mail-Adresse endet auf {domain}",
-      "srPhone": "Telefonnummer endet auf {digits}"
+      "srPhone": "Telefonnummer endet auf {digits}",
+      "passkeyMethod": "Passkey",
+      "passkeyUnnamed": "Dieses Gerät",
+      "passkeyBadge": "Aktiv",
+      "addPasskey": "Passkey hinzufügen",
+      "passkeyAdded": "Passkey hinzugefügt — dieses Gerät kann Sie jetzt mit einem Fingertipp anmelden."
     },
     "learner": {
       "who": "Wer lernt heute?",

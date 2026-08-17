@@ -34,7 +34,7 @@ export function PhoneVerify() {
           await setActiveFromSignIn({ session: res.createdSessionId });
           return { kind: "exchange" };
         }
-        if (res.status === "needs_second_factor") return { kind: "mfa" };
+        if (res.status === "needs_second_factor" || res.status === "needs_client_trust") return { kind: "mfa" };
         return { kind: "error", error: "service" };
       }
       if (signUpPending && signUp) {

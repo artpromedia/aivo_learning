@@ -17,10 +17,15 @@ import { FocusHeading } from "./FocusHeading";
 import { OtpInput } from "./OtpInput";
 import { ExchangeRunner } from "./ExchangeRunner";
 import { mapOtpError, type OtpErrorKind } from "./clerk-errors";
-import { maskPhone, phoneTail } from "./mask";
+import { emailDomainTail, maskEmail, maskPhone, phoneTail } from "./mask";
 
-type MfaMethod = "totp" | "phone_code" | "backup_code";
-type SecondFactor = { strategy: string; phoneNumberId?: string; safeIdentifier?: string };
+type MfaMethod = "totp" | "phone_code" | "email_code" | "backup_code";
+type SecondFactor = {
+  strategy: string;
+  phoneNumberId?: string;
+  emailAddressId?: string;
+  safeIdentifier?: string;
+};
 
 export function MfaScreen() {
   const t = useTranslations("auth.mfa");
@@ -33,8 +38,13 @@ export function MfaScreen() {
   const [error, setError] = React.useState<OtpErrorKind | null>(null);
   const [phase, setPhase] = React.useState<"enter" | "exchange">("enter");
   const smsPreparedRef = React.useRef(false);
+  const emailPreparedRef = React.useRef(false);
 
-  const needsSecond = isLoaded && signIn?.status === "needs_second_factor";
+  // needs_client_trust = Device Trust new-device challenge; Clerk resolves it
+  // through the same second-factor machinery (email code included).
+  const needsSecond =
+    isLoaded &&
+    (signIn?.status === "needs_second_factor" || signIn?.status === "needs_client_trust");
   const factors: SecondFactor[] = React.useMemo(
     () => (needsSecond ? ((signIn?.supportedSecondFactors ?? []) as SecondFactor[]) : []),
     [needsSecond, signIn],
@@ -47,7 +57,15 @@ export function MfaScreen() {
   // Default to the strongest available factor.
   React.useEffect(() => {
     if (!needsSecond || method !== null) return;
-    const initial: MfaMethod | null = has("totp") ? "totp" : has("phone_code") ? "phone_code" : has("backup_code") ? "backup_code" : null;
+    const initial: MfaMethod | null = has("totp")
+      ? "totp"
+      : has("phone_code")
+        ? "phone_code"
+        : has("email_code")
+          ? "email_code"
+          : has("backup_code")
+            ? "backup_code"
+            : null;
     if (initial) {
       setMethod(initial);
       trackAuthEvent("auth_mfa_challenged", { method: initial === "phone_code" ? "sms" : initial });
@@ -64,6 +82,23 @@ export function MfaScreen() {
     );
     signIn
       .prepareSecondFactor({ strategy: "phone_code", ...(factor ? { phoneNumberId: factor.phoneNumberId } : {}) })
+      .catch(() => setError("service"));
+  }, [method, signIn, factors]);
+
+  // Email second factor (Device Trust's default challenge) — same one-shot
+  // prepare pattern as SMS.
+  React.useEffect(() => {
+    if (method !== "email_code" || !signIn || emailPreparedRef.current) return;
+    emailPreparedRef.current = true;
+    const factor = factors.find(
+      (f): f is SecondFactor & { emailAddressId: string } =>
+        f.strategy === "email_code" && typeof f.emailAddressId === "string",
+    );
+    signIn
+      .prepareSecondFactor({
+        strategy: "email_code",
+        ...(factor ? { emailAddressId: factor.emailAddressId } : {}),
+      } as Parameters<typeof signIn.prepareSecondFactor>[0])
       .catch(() => setError("service"));
   }, [method, signIn, factors]);
 
@@ -94,7 +129,9 @@ export function MfaScreen() {
           ? await signIn.attemptSecondFactor({ strategy: "backup_code", code: submitted })
           : method === "totp"
             ? await signIn.attemptSecondFactor({ strategy: "totp", code: submitted })
-            : await signIn.attemptSecondFactor({ strategy: "phone_code", code: submitted });
+            : method === "email_code"
+              ? await signIn.attemptSecondFactor({ strategy: "email_code", code: submitted })
+              : await signIn.attemptSecondFactor({ strategy: "phone_code", code: submitted });
       if (res.status === "complete") {
         trackAuthEvent("auth_mfa_verified", { method: method === "phone_code" ? "sms" : method });
         await setActive({ session: res.createdSessionId });
@@ -111,6 +148,8 @@ export function MfaScreen() {
 
   const smsFactor = factors.find((f) => f.strategy === "phone_code");
   const smsMasked = smsFactor?.safeIdentifier ? maskPhone(smsFactor.safeIdentifier) : maskPhone(null);
+  const emailFactor = factors.find((f) => f.strategy === "email_code");
+  const emailMasked = maskEmail(emailFactor?.safeIdentifier ?? null);
 
   return (
     <>
@@ -125,6 +164,13 @@ export function MfaScreen() {
             <span aria-hidden>{t("sms", { maskedPhone: smsMasked })}</span>
             <span className="sr-only">
               {tCode("srPhone", { digits: phoneTail(smsFactor?.safeIdentifier) })}
+            </span>
+          </>
+        ) : method === "email_code" ? (
+          <>
+            <span aria-hidden>{t("emailSent", { maskedEmail: emailMasked })}</span>
+            <span className="sr-only">
+              {tCode("srEmail", { domain: emailDomainTail(emailFactor?.safeIdentifier) })}
             </span>
           </>
         ) : (
@@ -189,6 +235,11 @@ export function MfaScreen() {
         {method !== "phone_code" && has("phone_code") && (
           <button type="button" onClick={() => { setMethod("phone_code"); setCode(""); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
             {t("useSms")}
+          </button>
+        )}
+        {method !== "email_code" && has("email_code") && (
+          <button type="button" onClick={() => { setMethod("email_code"); setCode(""); setError(null); }} className="min-h-[44px] font-extrabold text-primary hover:underline">
+            {t("useEmail")}
           </button>
         )}
         {method !== "backup_code" && has("backup_code") && (

@@ -381,12 +381,14 @@
       },
       "totp": "Enter the 6-digit code from your authenticator app.",
       "sms": "We texted an adult verification code to {maskedPhone}.",
+      "emailSent": "We emailed an adult verification code to {maskedEmail}.",
       "backup": "Enter one of your backup codes. Each code works once.",
       "inputLabel": "6-digit adult verification code",
       "backupLabel": "Backup code",
       "cta": "Verify and continue",
       "useTotp": "Use your authenticator app instead",
       "useSms": "Text a code to my phone instead",
+      "useEmail": "Email a code to me instead",
       "useBackup": "Use a backup code instead",
       "incorrect": "That code didn't match. Check it and try again."
     },
@@ -403,13 +405,15 @@
       "phone": "Continue with phone",
       "password": "Use a password instead",
       "sso": "School or organization sign-in",
+      "passkey": "Sign in with a passkey",
       "learner": "I'm a learner",
       "learnerHint": "Learners pick their picture and use their PIN — no email needed.",
       "createAccount": "New here? Create an account",
       "haveAccount": "Already have an account? Sign in",
       "planBanner": "{plan} plan selected — we'll save it for after you sign in.",
       "inviteBanner": "You're accepting an invitation — sign in with the invited email to continue.",
-      "providerError": "That sign-in didn't complete. Try again, or continue with email or phone."
+      "providerError": "That sign-in didn't complete. Try again, or continue with email or phone.",
+      "passkeyError": "That passkey didn't work. Try again, or continue with email."
     },
     "email": {
       "title": "What's your email?",
@@ -620,7 +624,12 @@
       "connectProvider": "{provider, select, google {Connect Google} apple {Connect Apple} microsoft {Connect Microsoft} other {Connect}}",
       "learnerNote": "Looking for learner PINs? Manage them from your learner's settings — they never appear in your sign-in profile.",
       "srEmail": "email ending in {domain}",
-      "srPhone": "phone number ending in {digits}"
+      "srPhone": "phone number ending in {digits}",
+      "passkeyMethod": "Passkey",
+      "passkeyUnnamed": "This device",
+      "passkeyBadge": "Active",
+      "addPasskey": "Add a passkey",
+      "passkeyAdded": "Passkey added — this device can now sign you in with one tap."
     },
     "learner": {
       "who": "Who's learning today?",

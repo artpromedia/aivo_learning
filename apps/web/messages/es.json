@@ -347,12 +347,14 @@
       },
       "totp": "Introduce el código de 6 dígitos de tu app de autenticación.",
       "sms": "Enviamos por SMS un código de verificación para adultos al {maskedPhone}.",
+      "emailSent": "Enviamos un código de verificación para adultos a {maskedEmail}.",
       "backup": "Introduce uno de tus códigos de respaldo. Cada código funciona una sola vez.",
       "inputLabel": "Código de verificación para adultos de 6 dígitos",
       "backupLabel": "Código de respaldo",
       "cta": "Verificar y continuar",
       "useTotp": "Usar mi app de autenticación",
       "useSms": "Enviarme un código por SMS",
+      "useEmail": "Envíame un código por correo",
       "useBackup": "Usar un código de respaldo",
       "incorrect": "Ese código no coincidió. Revísalo e inténtalo de nuevo."
     },
@@ -369,13 +371,15 @@
       "phone": "Continuar con teléfono",
       "password": "Usar una contraseña",
       "sso": "Acceso para escuelas y organizaciones",
+      "passkey": "Inicia sesión con una llave de acceso",
       "learner": "Soy estudiante",
       "learnerHint": "Los estudiantes eligen su foto y usan su PIN — sin necesidad de correo.",
       "createAccount": "¿Primera vez? Crea una cuenta",
       "haveAccount": "¿Ya tienes una cuenta? Inicia sesión",
       "planBanner": "Plan {plan} seleccionado — lo guardaremos para después de que inicies sesión.",
       "inviteBanner": "Estás aceptando una invitación — inicia sesión con el correo invitado para continuar.",
-      "providerError": "Ese inicio de sesión no se completó. Inténtalo de nuevo o continúa con correo o teléfono."
+      "providerError": "Ese inicio de sesión no se completó. Inténtalo de nuevo o continúa con correo o teléfono.",
+      "passkeyError": "Esa llave de acceso no funcionó. Inténtalo de nuevo o continúa con correo."
     },
     "email": {
       "title": "¿Cuál es tu correo?",
@@ -586,7 +590,12 @@
       "connectProvider": "{provider, select, google {Conectar Google} apple {Conectar Apple} microsoft {Conectar Microsoft} other {Conectar}}",
       "learnerNote": "¿Buscas los PIN de los estudiantes? Gestiónalos desde los ajustes de tu estudiante — nunca aparecen en tu perfil de inicio de sesión.",
       "srEmail": "correo que termina en {domain}",
-      "srPhone": "número de teléfono que termina en {digits}"
+      "srPhone": "número de teléfono que termina en {digits}",
+      "passkeyMethod": "Llave de acceso",
+      "passkeyUnnamed": "Este dispositivo",
+      "passkeyBadge": "Activa",
+      "addPasskey": "Añadir una llave de acceso",
+      "passkeyAdded": "Llave de acceso añadida — este dispositivo ya puede iniciar tu sesión con un toque."
     },
     "learner": {
       "who": "¿Quién va a aprender hoy?",

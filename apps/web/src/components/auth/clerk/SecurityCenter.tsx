@@ -10,7 +10,7 @@
 import * as React from "react";
 import { useUser } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
-import { Mail, Smartphone, ShieldCheck, KeyRound } from "lucide-react";
+import { Mail, Smartphone, ShieldCheck, KeyRound, Fingerprint } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
 import { Input, Label } from "@/components/primitives/Input";
 import { Banner } from "./Banner";
@@ -138,6 +138,27 @@ export function SecurityCenter() {
       setFlow({ kind: "none" });
     }, t("totpEnabled"));
 
+  const passkeySupported = typeof window !== "undefined" && "PublicKeyCredential" in window;
+
+  const addPasskey = async () => {
+    setError(null);
+    setNotice(null);
+    setPending(true);
+    try {
+      await user.createPasskey();
+      setNotice(t("passkeyAdded"));
+    } catch (err) {
+      // Closing the browser's passkey sheet is a choice, not a failure.
+      const code =
+        (err as { errors?: Array<{ code?: string }> })?.errors?.[0]?.code ?? "";
+      if (code !== "passkey_registration_cancelled" && code !== "passkey_operation_aborted") {
+        setError(t("actionFailed"));
+      }
+    } finally {
+      setPending(false);
+    }
+  };
+
   const connectProvider = (provider: SocialProvider) =>
     run(async () => {
       const account = await user.createExternalAccount({
@@ -254,6 +275,27 @@ export function SecurityCenter() {
           />
         ))}
 
+        {user.passkeys.map((pk) => (
+          <MethodRow
+            key={pk.id}
+            icon={<Fingerprint className="size-5" aria-hidden />}
+            name={t("passkeyMethod")}
+            value={pk.name || t("passkeyUnnamed")}
+            badges={[{ tone: "verified", label: t("passkeyBadge") }]}
+            actions={[
+              {
+                key: "remove",
+                label: t("remove"),
+                tone: "danger",
+                onPress: () =>
+                  void run(async () => {
+                    await pk.delete();
+                  }, t("methodRemoved")),
+              },
+            ]}
+          />
+        ))}
+
         <MethodRow
           icon={<ShieldCheck className="size-5" aria-hidden />}
           name={t("mfaMethod")}
@@ -285,6 +327,11 @@ export function SecurityCenter() {
           <Button type="button" variant="secondary" shape="rounded" onClick={startAddPhone}>
             {t("addPhone")}
           </Button>
+          {passkeySupported && (
+            <Button type="button" variant="secondary" shape="rounded" loading={pending} onClick={() => void addPasskey()}>
+              {t("addPasskey")}
+            </Button>
+          )}
         </div>
       )}
 
