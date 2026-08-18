@@ -19,6 +19,7 @@ tags:
     file: ../helpers/adult-sign-in.yaml
     env:
       ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # Deep-link straight at the foreign tenant's learner detail…

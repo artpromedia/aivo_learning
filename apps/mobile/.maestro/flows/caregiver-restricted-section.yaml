@@ -27,6 +27,7 @@ tags:
     file: ../helpers/adult-sign-in.yaml
     env:
       ROLE_LABEL: "Caregiver"
+      ROLE_ID: "auth-role-caregiver"
       EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
       PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
 - extendedWaitUntil:

@@ -23,6 +23,7 @@ export function OtpInput({
   error = false,
   accessibilityLabel,
   autoFocus = true,
+  testID = "otp-input",
 }: {
   length?: number;
   value: string;
@@ -33,6 +34,9 @@ export function OtpInput({
   /** e.g. the localized "6-digit adult verification code" (§6). */
   accessibilityLabel: string;
   autoFocus?: boolean;
+  /** Per-surface E2E id on the ONE real input; the old literal stays the
+   *  default so existing selectors keep working. */
+  testID?: string;
 }) {
   const inputRef = React.useRef<TextInput>(null);
   const lastCompleted = React.useRef<string | null>(null);
@@ -89,7 +93,7 @@ export function OtpInput({
         autoCorrect={false}
         style={s.hidden}
         accessibilityLabel={accessibilityLabel}
-        testID="otp-input"
+        testID={testID}
       />
     </View>
   );

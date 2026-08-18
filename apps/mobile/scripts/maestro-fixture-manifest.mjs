@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+/**
+ * Derives, from the Maestro YAML itself, which MAESTRO_* fixtures each flow
+ * needs — recursively following runFlow helpers — so the CI seed preflight can
+ * validate exactly the variables the SELECTED flows will read and can never
+ * drift from the flows (directive Phase 2.3: "prefer parsing selected flow
+ * files… so the preflight cannot silently drift from the YAML").
+ *
+ * A variable is "required by a flow" when ${MAESTRO_X} appears in the flow's
+ * own YAML, in any helper it runFlows (transitively), or in a helper's env
+ * VALUES (env keys the caller sets with a ${MAESTRO_*} value count against the
+ * CALLER; the helper's own internal ${EMAIL}-style params do not).
+ *
+ * Usage:
+ *   node scripts/maestro-fixture-manifest.mjs                 # human summary
+ *   node scripts/maestro-fixture-manifest.mjs --json          # machine output
+ *   node scripts/maestro-fixture-manifest.mjs --suite full    # union for suite
+ *   node scripts/maestro-fixture-manifest.mjs --suite auth --platform ios
+ *
+ * Suites (mirror .github/workflows/mobile-e2e.yml's tag selection):
+ *   auth     → flows tagged login or clerk
+ *   deeplink → flows tagged deeplink
+ *   full     → every flow
+ * Platforms drop flows whose tags exclude them:
+ *   ios      → drops tags android, android-only, deeplink (unsigned simulator
+ *              cannot verify universal links — documented workflow constraint)
+ *   android  → drops nothing today (kept explicit for future ios-only tags)
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import { join, dirname, resolve, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const FLOWS_DIR = join(ROOT, ".maestro", "flows");
+
+const VAR_RE = /\$\{(MAESTRO_[A-Z0-9_]+)\}/g;
+const RUNFLOW_FILE_RE = /file:\s*([^\s#]+\.ya?ml)/g;
+
+/** Tags from a flow's config document (first YAML doc, `tags:` list). */
+function tagsOf(text) {
+  const m = text.split(/^---$/m)[0].match(/^tags:\s*\n((?:\s+-\s+.+\n?)+)/m);
+  if (!m) return [];
+  return [...m[1].matchAll(/-\s+(\S+)/g)].map((x) => x[1]);
+}
+
+/** MAESTRO_* vars referenced by this file + everything it runFlows. */
+function varsOf(file, seen = new Set()) {
+  if (seen.has(file)) return new Set();
+  seen.add(file);
+  const text = readFileSync(file, "utf8");
+  const vars = new Set([...text.matchAll(VAR_RE)].map((m) => m[1]));
+  for (const m of text.matchAll(RUNFLOW_FILE_RE)) {
+    const target = resolve(dirname(file), m[1]);
+    for (const v of varsOf(target, seen)) vars.add(v);
+  }
+  return vars;
+}
+
+const IOS_EXCLUDED = new Set(["android", "android-only", "deeplink"]);
+function inSuite(tags, suite) {
+  if (suite === "full") return true;
+  if (suite === "auth") return tags.includes("login") || tags.includes("clerk");
+  if (suite === "deeplink") return tags.includes("deeplink");
+  throw new Error(`unknown suite: ${suite}`);
+}
+function onPlatform(tags, platform) {
+  if (platform === "ios") return !tags.some((t) => IOS_EXCLUDED.has(t));
+  return true; // android runs everything today
+}
+
+export function manifest({ suite = "full", platform = "android" } = {}) {
+  const flows = {};
+  for (const name of readdirSync(FLOWS_DIR).filter((f) => f.endsWith(".yaml")).sort()) {
+    const file = join(FLOWS_DIR, name);
+    const tags = tagsOf(readFileSync(file, "utf8"));
+    flows[name] = { tags, vars: [...varsOf(file)].sort() };
+  }
+  const selected = Object.entries(flows).filter(
+    ([, f]) => inSuite(f.tags, suite) && onPlatform(f.tags, platform),
+  );
+  const required = [...new Set(selected.flatMap(([, f]) => f.vars))].sort();
+  return { suite, platform, flows: Object.fromEntries(selected), required };
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const arg = (name, dflt) => {
+    const i = process.argv.indexOf(`--${name}`);
+    return i >= 0 ? process.argv[i + 1] : dflt;
+  };
+  const m = manifest({ suite: arg("suite", "full"), platform: arg("platform", "android") });
+  if (process.argv.includes("--json")) {
+    console.log(JSON.stringify(m, null, 2));
+  } else {
+    console.log(`suite=${m.suite} platform=${m.platform}: ${Object.keys(m.flows).length} flows`);
+    for (const [name, f] of Object.entries(m.flows)) {
+      console.log(`  ${name} [${f.tags.join(",")}] → ${f.vars.join(", ") || "(none)"}`);
+    }
+    console.log(`required (${m.required.length}): ${m.required.join(" ")}`);
+  }
+}

@@ -168,7 +168,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   }
   if (tablet) {
     return (
-      <View style={{ flex: 1, flexDirection: "row", backgroundColor: theme.bg }}>
+      <View style={{ flex: 1, flexDirection: "row", backgroundColor: theme.bg }} testID="auth-signed-in-shell">
         <NavRail role="learner" tier={theme} />
         <View style={{ flex: 1 }}>
           <NavGuardDialog />
@@ -191,7 +191,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   // a real non-scrolling footer slot (see TutorStage).
   const lessonMode = screen === "stage" || screen === "tutor";
   return (
-    <View style={{ flex: 1, backgroundColor: theme.bg }}>
+    <View style={{ flex: 1, backgroundColor: theme.bg }} testID="auth-signed-in-shell">
       <NavGuardDialog />
       {/* The ONE supportive intercept card for every guard-blocked target. */}
       <FocusBlockedCard />
@@ -236,10 +236,12 @@ const ROLE_LABEL: Record<string, string> = {
 function RoleSwitcher() {
   const { role, availableRoles, switchRole } = useApp();
   const [open, setOpen] = React.useState(false);
-  if (availableRoles.length <= 1) return <RoleBadge role={role} />;
+  // RoleBadge doesn't forward testID, so the single-role branch carries the
+  // shared auth-role-chip ID on a bare wrapper (one chip element either way).
+  if (availableRoles.length <= 1) return <View testID="auth-role-chip"><RoleBadge role={role} /></View>;
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Switch role" style={s.roleChip}>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Switch role" testID="auth-role-chip" style={s.roleChip}>
         <Text style={s.roleChipText}>{ROLE_LABEL[role] ?? role}</Text>
         <Text style={s.roleChipCaret}>⌄</Text>
       </Pressable>
@@ -405,14 +407,14 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "therapist" ? <TherapistHome /> :
     <ParentHome tablet={tablet} />;
   const header = (
-    <View style={s.adultBar}>
+    <View style={s.adultBar} testID="auth-signed-in-shell">
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
         <BackButton />
         <Text style={s.brand} numberOfLines={1}>AIVO Learning</Text>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <RoleSwitcher />
-        <Pressable onPress={logout} accessibilityRole="button" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
+        <Pressable onPress={logout} accessibilityRole="button" testID="auth-sign-out" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
       </View>
     </View>
   );

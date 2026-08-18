@@ -20,33 +20,50 @@ tags:
     clearState: true
 # The splash auto-advances; when the build runs the Clerk adult path the
 # unified start renders instead of the legacy role-picker card.
+# Screen identity by stable ID (spec §6); the title copy stays as this
+# screen's ONE canary.
 - extendedWaitUntil:
-    visible: "Sign in to Aivo Learning"
+    visible:
+      id: "auth-clerk-start-screen"
     timeout: 20000
+- assertVisible: "Sign in to Aivo Learning"
 # Provider buttons render above the email/phone methods (Apple-first on iOS,
 # Google-first on Android). This flow takes the email-code lane.
 - assertVisible: "Continue with email"
-- tapOn: "Continue with email"
+- tapOn:
+    id: "auth-clerk-email-method"
 - extendedWaitUntil:
-    visible: "What's your email?"
+    visible:
+      id: "auth-clerk-email-screen"
     timeout: 10000
-- tapOn: "name@example.com"
+- assertVisible: "What's your email?"
+- tapOn:
+    id: "auth-clerk-email-input"
 - inputText: ${MAESTRO_CLERK_EMAIL}
 # Submit with the keyboard's return key — the input wires onSubmitEditing to
 # the same submit as the CTA. The previous hideKeyboard + CTA tap died on
 # Maestro's iOS keyboard dismissal ("Couldn't hide the keyboard", nightly
 # #70) before the submit ever happened.
 - pressKey: Enter
-# B2 · code entry — the OTP input autofocuses; test-mode code is fixed.
+# B2 · code entry — focus the OTP input explicitly (autofocus is no longer
+# load-bearing, spec §7); test-mode code is fixed.
 - extendedWaitUntil:
-    visible: "Check your email"
+    visible:
+      id: "auth-clerk-code-screen"
     timeout: 20000
+- assertVisible: "Check your email"
+- tapOn:
+    id: "auth-clerk-code-input"
 - inputText: ${MAESTRO_CLERK_OTP}
-# X · exchange interstitial must never claim success while pending; success is
-# the signed-in adult shell (start card gone, session chrome present).
+# X · exchange interstitial must never claim success while pending; success
+# is ONLY the signed-in shell chrome (spec §8.10). No intermediate wait on
+# the exchange spinner: a sub-second exchange would already be gone and the
+# wait itself would be the flake (spec §7's F5 intent — a STALLED exchange is
+# diagnosable — is served by the per-phase IDs: on timeout the failure
+# hierarchy names auth-exchange-loading/-failed/-terminal explicitly).
 - extendedWaitUntil:
-    notVisible: "Sign in to Aivo Learning"
+    visible:
+      id: "auth-signed-in-shell"
     timeout: 30000
-- extendedWaitUntil:
-    visible: "Sign out"
-    timeout: 30000
+# Copy canary for the signed-in chrome.
+- assertVisible: "Sign out"

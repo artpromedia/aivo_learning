@@ -36,6 +36,11 @@ appId: com.aivo.mobile
 # The legacy card. This is the ONLY place the suite waits on it after a door
 # change, so a door that fails to open fails here — loudly, once, and with a
 # name that says which door — instead of eighteen flows blaming a role screen.
+# The wait is the screen's stable ID (spec §6: auth-legacy-screen); the copy
+# assert after it is the ONE "Welcome back" canary the suite keeps, so a
+# reworded title fails here with a copy-drift name, not as a hang.
 - extendedWaitUntil:
-    visible: "Welcome back"
+    visible:
+      id: "auth-legacy-screen"
     timeout: 20000
+- assertVisible: "Welcome back"

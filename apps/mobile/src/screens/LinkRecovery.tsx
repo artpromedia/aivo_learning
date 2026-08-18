@@ -34,12 +34,12 @@ export function LinkRecovery() {
     // Reached without an intent (stale restore): nothing to recover — the only
     // honest render is the way home.
     return (
-      <View>
+      <View testID="auth-link-recovery">
         <RecoveryCard
           kind="not-found"
           title={t("staleTitle")}
           body={t("staleBody")}
-          actions={[{ label: t("goHome"), onPress: goHome }]}
+          actions={[{ label: t("goHome"), onPress: goHome, testID: "auth-link-recovery-home" }]}
         />
       </View>
     );
@@ -68,7 +68,7 @@ export function LinkRecovery() {
 
   if (addressedRole && holdsRole) {
     return (
-      <View>
+      <View testID="auth-link-recovery">
         <RecoveryCard
           kind="wrong-role"
           title={t("wrongRoleTitle")}
@@ -76,7 +76,7 @@ export function LinkRecovery() {
           detailLine={intent.canonicalPath}
           actions={[
             { label: t("switchRole", { role: tr(addressedRole) }), onPress: retryAsRole },
-            { label: t("goHome"), onPress: goHome, kind: "secondary" },
+            { label: t("goHome"), onPress: goHome, kind: "secondary", testID: "auth-link-recovery-home" },
           ]}
         />
       </View>
@@ -85,13 +85,13 @@ export function LinkRecovery() {
 
   if (addressedRole && !holdsRole) {
     return (
-      <View>
+      <View testID="auth-link-recovery">
         <RecoveryCard
           kind="wrong-account"
           title={t("wrongAccountTitle")}
           body={t("wrongAccountBody", { role: tr(addressedRole) })}
           detailLine={intent.canonicalPath}
-          actions={[{ label: t("goHome"), onPress: goHome }]}
+          actions={[{ label: t("goHome"), onPress: goHome, testID: "auth-link-recovery-home" }]}
         />
       </View>
     );
@@ -100,7 +100,7 @@ export function LinkRecovery() {
   // Unsupported first-party path — including global routes this role has no
   // native mapping for. The web handoff keeps the exact canonical path.
   return (
-    <View>
+    <View testID="auth-link-recovery">
       <RecoveryCard
         kind="unsupported"
         title={t("unsupportedTitle")}
@@ -108,7 +108,7 @@ export function LinkRecovery() {
         detailLine={intent.canonicalPath}
         actions={[
           { label: t("openOnWeb"), onPress: openOnWeb },
-          { label: t("goHome"), onPress: goHome, kind: "secondary" },
+          { label: t("goHome"), onPress: goHome, kind: "secondary", testID: "auth-link-recovery-home" },
         ]}
       />
     </View>

@@ -54,6 +54,8 @@ const ICON_FOR: Record<RecoveryKind, string> = {
 export interface RecoveryAction {
   label: string;
   onPress: () => void;
+  /** Stable E2E selector for this action (spec §6, e.g. auth-link-recovery-home). */
+  testID?: string;
   kind?: "primary" | "secondary";
 }
 
@@ -92,6 +94,7 @@ export function RecoveryCard({
         {actions.map((a) => (
           <Pressable
             key={a.label}
+            testID={a.testID}
             onPress={a.onPress}
             accessibilityRole="button"
             style={a.kind === "secondary" ? s.ghostBtn : s.primaryBtn}

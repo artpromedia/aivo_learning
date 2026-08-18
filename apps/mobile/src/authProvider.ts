@@ -88,3 +88,19 @@ export function onSignInLinkHint(fn: (hint: SignInLinkHint) => void): () => void
     if (hintListener === fn) hintListener = null;
   };
 }
+
+/**
+ * Whether a sign-in link hint should open the LEGACY password door.
+ *
+ * The auth-mode contract (design spec §2.1): the legacy card is the default
+ * surface in `legacy` mode (no door needed), a deep-link-only fallback in
+ * `dual` mode, and DOES NOT EXIST in `clerk` mode — there the hint is inert
+ * and the Clerk start stays on screen. Kept as a pure function so the
+ * contract is unit-testable per mode without mounting Login.
+ */
+export function shouldOpenLegacyDoor(
+  hint: Pick<SignInLinkHint, "method">,
+  mode: AuthProviderMode = authProviderMode(),
+): boolean {
+  return hint.method === "legacy" && mode === "dual";
+}

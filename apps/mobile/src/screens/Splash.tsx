@@ -37,11 +37,11 @@ export function Splash({ onDone }: { onDone: () => void }) {
   const translateY = bob.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
 
   return (
-    <LinearGradient colors={[C.primaryDark, C.primaryDarker, C.primaryDarkest]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={s.fill}>
+    <LinearGradient colors={[C.primaryDark, C.primaryDarker, C.primaryDarkest]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={s.fill} testID="auth-splash">
       <View style={s.center}>
         <Image source={LOGO} style={s.logo} />
         <Animated.Image source={CLOUD} style={[s.cloud, { transform: [{ translateY }] }]} />
-        <Text style={s.title}>{t("preparing")}</Text>
+        <Text style={s.title} accessibilityLiveRegion="polite">{t("preparing")}</Text>
         <View style={s.dots}>
           {dots.map((d, i) => <Animated.View key={i} style={[s.dot, { opacity: d }]} />)}
         </View>

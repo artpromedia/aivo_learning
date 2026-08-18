@@ -29,25 +29,35 @@ appId: com.aivo.mobile
 # auth mode — see helpers/legacy-door.yaml.
 - runFlow:
     file: legacy-door.yaml
-- tapOn: ${ROLE_LABEL}
-- tapOn: "Enter your email address"
+# Interactions target stable IDs (spec §6/§7): copy rewording can no longer
+# strand a tap. ROLE_ID names the role tile (auth-role-parent|caregiver|
+# teacher|therapist); ROLE_LABEL survives purely for the copy canaries.
+- tapOn:
+    id: ${ROLE_ID}
+- tapOn:
+    id: "auth-email-input"
 - inputText: ${EMAIL}
 # Dismiss the e-mail keyboard BEFORE aiming at the password field. With the
 # keyboard up the field sits underneath it, and the tap — aimed via the
 # pre-keyboard hierarchy — lands on the keys instead: focus never moves and
 # the password types into the still-focused e-mail field (nightly
 # 2026-08-07: the failure hierarchy showed e-mail+password concatenated in
-# the e-mail input and the password field empty).
+# the e-mail input and the password field empty). Belt-and-braces alongside
+# the id tap; the field chain (§4.2) makes it non-load-bearing.
 - hideKeyboard
-- tapOn: "Your password"
+- tapOn:
+    id: "auth-password-input"
 - inputText: ${PASSWORD}
 # Dismiss the soft keyboard so the CTA is tappable on small screens.
 - hideKeyboard
-- tapOn: "Sign in as ${ROLE_LABEL}"
-# Signed in = the sign-in card is GONE. Waiting for "AIVO Learning" here was
-# a tautology: the sign-in card's own logo carries that accessibility text,
-# so a refused login still "passed" and only surfaced at the caller's first
-# role-home assertion. Each caller still asserts its role's real home.
+# Copy canary: the CTA label interpolates the selected role.
+- assertVisible: "Sign in as ${ROLE_LABEL}"
+- tapOn:
+    id: "auth-legacy-submit"
+# Signed in = the shell chrome is PRESENT (positive assertion replaces the
+# old notVisible proxy, which "passed" while an error banner sat on the
+# card). Each caller still asserts its role's real home copy after this.
 - extendedWaitUntil:
-    notVisible: "Sign in as ${ROLE_LABEL}"
+    visible:
+      id: "auth-signed-in-shell"
     timeout: 30000

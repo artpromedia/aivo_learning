@@ -61,7 +61,7 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
   };
 
   return (
-    <View style={s.wrap}>
+    <View style={s.wrap} testID="auth-invite-welcome">
       <View style={s.card}>
         <View style={s.secure}><Icon name="lock" size={13} color={C.slateMuted} /><Text style={s.secureText}>{t("secure")}</Text></View>
         <Text style={s.title}>{isGuardian ? t("titleGuardian") : t("titleStaff")}</Text>

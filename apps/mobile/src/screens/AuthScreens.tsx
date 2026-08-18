@@ -55,13 +55,13 @@ async function postAuth(
 const LOGO = require("@assets/aivo-logo-purple.png");
 
 /** Shared auth scaffold: logo, titled card, and a "Secure" footer — matches the sign-in card. */
-function AuthCard({ title, sub, onBack, backLabel, children }: {
-  title: string; sub: string; onBack: () => void; backLabel?: string; children: React.ReactNode;
+function AuthCard({ title, sub, onBack, backLabel, testID, children }: {
+  title: string; sub: string; onBack: () => void; backLabel?: string; testID?: string; children: React.ReactNode;
 }) {
   const t = useTranslations("mobile.pages.authScreens");
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <View style={s.card}>
+      <View style={s.card} testID={testID}>
         <Image source={LOGO} style={s.logo} />
         <Text style={s.title}>{title}</Text>
         <Text style={s.sub}>{sub}</Text>
@@ -76,9 +76,9 @@ function AuthCard({ title, sub, onBack, backLabel, children }: {
   );
 }
 
-function Cta({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+function Cta({ label, onPress, disabled, testID }: { label: string; onPress: () => void; disabled?: boolean; testID?: string }) {
   return (
-    <Pressable onPress={disabled ? undefined : onPress} accessibilityRole="button" style={[s.cta, disabled && { opacity: 0.45 }, !disabled && shadowPurple(10)]}>
+    <Pressable onPress={disabled ? undefined : onPress} accessibilityRole="button" testID={testID} style={[s.cta, disabled && { opacity: 0.45 }, !disabled && shadowPurple(10)]}>
       <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
         <Text style={s.ctaText}>{label}</Text>
       </LinearGradient>
@@ -184,10 +184,11 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
         : t("subOtpTotp");
 
   return (
-    <AuthCard title={t("verifyTitle")} sub={sub} onBack={onBack}>
+    <AuthCard title={t("verifyTitle")} sub={sub} onBack={onBack} testID="auth-legacy-mfa-screen">
       {mode === "recovery" ? (
         <TextInput
           ref={inputRef}
+          testID="auth-mfa-backup-input"
           value={recovery}
           onChangeText={setRecovery}
           placeholder={t("recoveryCodePlaceholder")}
@@ -211,23 +212,23 @@ export function MfaVerify({ method, onVerify, onResend, onBack }: {
               </View>
             ))}
           </Pressable>
-          <TextInput ref={inputRef} value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
+          <TextInput ref={inputRef} testID="auth-mfa-code-input" value={code} onChangeText={set} keyboardType="number-pad" maxLength={6}
             autoFocus editable={!busy} autoComplete="one-time-code" textContentType="oneTimeCode"
             style={s.hiddenInput} accessibilityLabel={t("verificationCodeA11y")} />
         </>
       )}
-      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
+      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
       {notice ? <Text style={s.mfaNotice} accessibilityLiveRegion="polite">{notice}</Text> : null}
       <Cta label={busy ? t("verifying") : t("verify")}
         onPress={() => void submit(mode === "recovery" ? recovery.trim() : code)}
-        disabled={busy || !ready} />
+        disabled={busy || !ready} testID="auth-mfa-submit" />
       <Pressable style={s.linkRow} hitSlop={8} onPress={toggleMode} disabled={busy} accessibilityRole="button">
         <Text style={s.linkText}>
           <Text style={s.linkAccent}>{mode === "recovery" ? t("useVerificationCodeInstead") : t("useRecoveryCodeInstead")}</Text>
         </Text>
       </Pressable>
       {onResend && mode === "otp" ? (
-        <Pressable style={s.linkRow} hitSlop={8} onPress={() => void resend()} disabled={busy}>
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => void resend()} disabled={busy} testID="auth-resend">
           <Text style={s.linkText}>{t("didntGetCode")}<Text style={s.linkAccent}>{t("resend")}</Text></Text>
         </Pressable>
       ) : null}
@@ -269,21 +270,21 @@ export function Signup({ onDone, onBack }: { onDone: () => void; onBack: () => v
 
   if (sent) {
     return (
-      <AuthCard title={t("checkEmailTitle")} sub={t("signupSentSub", { email: email.trim() })} onBack={onDone}>
+      <AuthCard title={t("checkEmailTitle")} sub={t("signupSentSub", { email: email.trim() })} onBack={onDone} testID="auth-signup-screen">
         <Cta label={t("backToSignIn")} onPress={onDone} />
       </AuthCard>
     );
   }
   return (
-    <AuthCard title={t("createAccountTitle")} sub={t("createAccountSub")} onBack={onBack}>
+    <AuthCard title={t("createAccountTitle")} sub={t("createAccountSub")} onBack={onBack} testID="auth-signup-screen">
       <Text style={s.label}>{t("nameLabel")}</Text>
       <TextInput value={name} onChangeText={setName} placeholder={t("namePlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
       <Text style={[s.label, { marginTop: 12 }]}>{t("emailLabel")}</Text>
       <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" style={s.input} />
       <Text style={[s.label, { marginTop: 12 }]}>{t("passwordLabel")}</Text>
       <TextInput value={pw} onChangeText={setPw} placeholder={t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })} placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
-      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
-      <Cta label={busy ? t("creatingAccount") : t("createAccount")} onPress={() => void submit()} disabled={!ready || busy} />
+      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
+      <Cta label={busy ? t("creatingAccount") : t("createAccount")} onPress={() => void submit()} disabled={!ready || busy} testID="auth-signup-submit" />
     </AuthCard>
   );
 }
@@ -310,18 +311,18 @@ export function ForgotPassword({ onBack }: { onBack: () => void }) {
 
   if (sent) {
     return (
-      <AuthCard title={t("checkEmailTitle")} sub={t("forgotSentSub")} onBack={onBack}>
+      <AuthCard title={t("checkEmailTitle")} sub={t("forgotSentSub")} onBack={onBack} testID="auth-forgot-screen">
         <Cta label={t("backToSignIn")} onPress={onBack} />
       </AuthCard>
     );
   }
   return (
-    <AuthCard title={t("forgotTitle")} sub={t("forgotSub")} onBack={onBack}>
+    <AuthCard title={t("forgotTitle")} sub={t("forgotSub")} onBack={onBack} testID="auth-forgot-screen">
       <Text style={s.label}>{t("emailLabel")}</Text>
       <TextInput value={email} onChangeText={setEmail} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight}
         autoCapitalize="none" keyboardType="email-address" style={s.input} />
-      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
-      <Cta label={busy ? t("sending") : t("sendResetLink")} onPress={() => void submit()} disabled={busy || !/.+@.+\..+/.test(email)} />
+      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
+      <Cta label={busy ? t("sending") : t("sendResetLink")} onPress={() => void submit()} disabled={busy || !/.+@.+\..+/.test(email)} testID="auth-forgot-submit" />
     </AuthCard>
   );
 }
@@ -355,15 +356,15 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
   };
 
   return (
-    <AuthCard title={t("resetTitle")} sub={t("resetSub", { min: PASSWORD_MIN_LENGTH })} onBack={onBack} backLabel={t("cancel")}>
+    <AuthCard title={t("resetTitle")} sub={t("resetSub", { min: PASSWORD_MIN_LENGTH })} onBack={onBack} backLabel={t("cancel")} testID="auth-reset-screen">
       <Text style={s.label}>{t("newPasswordLabel")}</Text>
       <TextInput value={pw} onChangeText={setPw} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
       <Text style={[s.hint, { color: strong ? C.teal : C.slateMutedLight }]}>{strong ? `✓ ${t("strongEnough")}` : t("atLeastMinChars", { min: PASSWORD_MIN_LENGTH })}</Text>
       <Text style={s.label}>{t("confirmPasswordLabel")}</Text>
       <TextInput value={confirm} onChangeText={setConfirm} placeholder="••••••••" placeholderTextColor={C.slateMutedLight} secureTextEntry style={s.input} />
       {confirm.length > 0 && !match ? <Text style={[s.hint, { color: C.pink }]}>{t("passwordsDontMatch")}</Text> : null}
-      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite">{error}</Text> : null}
-      <Cta label={busy ? t("resetting") : t("resetPassword")} onPress={() => void submit()} disabled={busy || !(strong && match)} />
+      {error ? <Text style={s.mfaError} accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
+      <Cta label={busy ? t("resetting") : t("resetPassword")} onPress={() => void submit()} disabled={busy || !(strong && match)} testID="auth-reset-submit" />
     </AuthCard>
   );
 }

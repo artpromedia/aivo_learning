@@ -23,7 +23,9 @@
 import * as React from "react";
 import {
   ActivityIndicator,
+  BackHandler,
   Image,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -133,26 +135,32 @@ function ClerkCard({
   sub,
   onBack,
   backLabel,
+  testID,
+  titleRole = "header",
   children,
 }: {
   title: string;
   sub?: string;
   onBack?: () => void;
   backLabel?: string;
+  /** E2E screen id (§6 matrix) on the card root View — never the ScrollView. */
+  testID?: string;
+  /** Exchange failed/terminal cards announce their title as an alert (§5). */
+  titleRole?: "header" | "alert";
   children: React.ReactNode;
 }) {
   const t = useTranslations("auth");
   // Secure footer copy is shared with the legacy auth screens (one catalog).
   const tm = useTranslations("mobile.pages.authScreens");
-  return (
+  const scroll = (
     <ScrollView
       contentContainerStyle={s.scroll}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={s.card}>
+      <View style={s.card} testID={testID}>
         <Image source={LOGO} style={s.logo} />
-        <Text style={s.title} accessibilityRole="header">{title}</Text>
+        <Text style={s.title} accessibilityRole={titleRole}>{title}</Text>
         {sub ? <Text style={s.sub}>{sub}</Text> : null}
         {children}
         {onBack ? (
@@ -167,14 +175,23 @@ function ClerkCard({
       </View>
     </ScrollView>
   );
+  // §4.1: iOS pads for the keyboard so the field + CTA stay reachable (no
+  // header above, so no vertical offset; zero delta while the keyboard is
+  // closed). Android relies on adjustResize — no wrapper, no double-compensate.
+  return Platform.OS === "ios" ? (
+    <KeyboardAvoidingView behavior="padding" style={s.kav}>{scroll}</KeyboardAvoidingView>
+  ) : (
+    scroll
+  );
 }
 
-function Cta({ label, onPress, disabled, busy }: { label: string; onPress: () => void; disabled?: boolean; busy?: boolean }) {
+function Cta({ label, onPress, disabled, busy, testID }: { label: string; onPress: () => void; disabled?: boolean; busy?: boolean; testID?: string }) {
   return (
     <Pressable
       onPress={disabled || busy ? undefined : onPress}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled, busy: !!busy }}
+      testID={testID}
       style={[s.cta, (disabled || busy) && { opacity: 0.55 }, !disabled && !busy && shadowPurple(10)]}
     >
       <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
@@ -202,6 +219,8 @@ function ResendRow({ onResend, busy }: { onResend: () => Promise<void>; busy: bo
       accessibilityRole="button"
       accessibilityLiveRegion="polite"
       accessibilityLabel={ready ? t("code.resendReady") : undefined}
+      // One component, one id (§6): every resend surface is auth-resend.
+      testID="auth-resend"
       onPress={() => {
         setSeconds(30);
         void onResend();
@@ -750,7 +769,7 @@ export function ClerkStart({
   const [signupIntent, setSignupIntent] = React.useState(false);
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <View style={s.card}>
+      <View style={s.card} testID="auth-clerk-start-screen">
         <Image source={LOGO} style={s.logo} />
         <Image source={CLOUD} style={s.cloud} accessibilityElementsHidden importantForAccessibility="no" />
         <Text style={s.title} accessibilityRole="header">
@@ -763,10 +782,10 @@ export function ClerkStart({
           </View>
         ) : null}
         {notice ? (
-          <Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text>
+          <Text style={s.notice} accessibilityLiveRegion="polite" testID="auth-notice-banner">{notice}</Text>
         ) : null}
         {error ? (
-          <Text style={s.error} accessibilityRole="alert">{error}</Text>
+          <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text>
         ) : null}
 
         {providers.map((p) => {
@@ -779,6 +798,7 @@ export function ClerkStart({
               disabled={disabled}
               accessibilityRole="button"
               accessibilityLabel={label}
+              testID={`auth-clerk-${p}`}
               style={[s.provider, dark && s.providerDark, disabled && { opacity: 0.55 }]}
             >
               {p === "google" ? (
@@ -799,19 +819,19 @@ export function ClerkStart({
           <View style={s.line} />
         </View>
 
-        <Pressable onPress={onEmail} disabled={disabled} accessibilityRole="button" style={[s.methodPrimary, disabled && { opacity: 0.55 }]}>
+        <Pressable onPress={onEmail} disabled={disabled} accessibilityRole="button" testID="auth-clerk-email-method" style={[s.methodPrimary, disabled && { opacity: 0.55 }]}>
           <Icon name="mail" size={16} color="#fff" />
           <Text style={s.methodPrimaryText}>{t("start.email")}</Text>
         </Pressable>
-        <Pressable onPress={onPhone} disabled={disabled} accessibilityRole="button" style={[s.methodSecondary, disabled && { opacity: 0.55 }]}>
+        <Pressable onPress={onPhone} disabled={disabled} accessibilityRole="button" testID="auth-clerk-phone-method" style={[s.methodSecondary, disabled && { opacity: 0.55 }]}>
           <Text style={s.methodSecondaryText}>{t("start.phone")}</Text>
         </Pressable>
 
         <View style={s.linkPairRow}>
-          <Pressable onPress={onPassword} hitSlop={8} accessibilityRole="button">
+          <Pressable onPress={onPassword} hitSlop={8} accessibilityRole="button" testID="auth-clerk-password-link">
             <Text style={s.linkAccent}>{t("start.password")}</Text>
           </Pressable>
-          <Pressable onPress={onSso} hitSlop={8} accessibilityRole="button">
+          <Pressable onPress={onSso} hitSlop={8} accessibilityRole="button" testID="auth-clerk-sso-link">
             <Text style={s.linkAccent}>{t("start.sso")}</Text>
           </Pressable>
         </View>
@@ -819,6 +839,7 @@ export function ClerkStart({
           onPress={() => setSignupIntent((v) => !v)}
           hitSlop={8}
           accessibilityRole="button"
+          testID="auth-clerk-intent-toggle"
           style={s.intentToggle}
         >
           <Text style={s.linkAccent}>
@@ -826,7 +847,7 @@ export function ClerkStart({
           </Text>
         </Pressable>
 
-        <Pressable onPress={onLearner} accessibilityRole="button" style={s.learner}>
+        <Pressable onPress={onLearner} accessibilityRole="button" testID="auth-learner-mode" style={s.learner}>
           <Icon name="learners" size={16} color={C.primary} />
           <Text style={s.learnerText}>{t("start.learner")}</Text>
         </Pressable>
@@ -855,7 +876,7 @@ export function ClerkEmailEntry({
   const [email, setEmail] = React.useState("");
   const valid = EMAIL_RE.test(email.trim());
   return (
-    <ClerkCard title={t("email.title")} sub={t("email.help")} onBack={onBack} backLabel={t("code.restartCta")}>
+    <ClerkCard title={t("email.title")} sub={t("email.help")} onBack={onBack} backLabel={t("code.restartCta")} testID="auth-clerk-email-screen">
       <Text style={s.label}>{t("email.label")}</Text>
       <TextInput
         value={email}
@@ -872,9 +893,10 @@ export function ClerkEmailEntry({
         onSubmitEditing={() => valid && onSubmit(email.trim().toLowerCase())}
         style={s.input}
         accessibilityLabel={t("email.label")}
+        testID="auth-clerk-email-input"
       />
-      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
-      <Cta label={t("email.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(email.trim().toLowerCase())} />
+      {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
+      <Cta label={t("email.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(email.trim().toLowerCase())} testID="auth-clerk-email-submit" />
     </ClerkCard>
   );
 }
@@ -911,6 +933,7 @@ export function ClerkEmailCode({
       sub={`${t("code.sentEmail", { maskedEmail: masked })} ${t("code.expiresIn")}`}
       onBack={onBack}
       backLabel={t("code.changeEmail")}
+      testID="auth-clerk-code-screen"
     >
       <OtpInput
         value={code}
@@ -919,11 +942,12 @@ export function ClerkEmailCode({
         disabled={busy}
         error={!!error}
         accessibilityLabel={t("code.inputLabel")}
+        testID="auth-clerk-code-input"
       />
-      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
-      <Cta label={t("code.cta")} busy={busy} disabled={code.length !== 6} onPress={() => onVerify(code)} />
+      {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
+      <Cta label={t("code.cta")} busy={busy} disabled={code.length !== 6} onPress={() => onVerify(code)} testID="auth-clerk-code-submit" />
       <ResendRow onResend={onResend} busy={busy} />
-      <Pressable style={s.linkRow} hitSlop={8} onPress={onUseAnotherMethod} accessibilityRole="button">
+      <Pressable style={s.linkRow} hitSlop={8} onPress={onUseAnotherMethod} accessibilityRole="button" testID="auth-another-method">
         <Text style={s.linkAccent}>{t("code.anotherMethod")}</Text>
       </Pressable>
     </ClerkCard>
@@ -951,7 +975,7 @@ export function ClerkPhoneEntry({
   const canonical = phone.replace(/[^0-9+]/g, "");
   const valid = PHONE_RE.test(canonical);
   return (
-    <ClerkCard title={t("phone.title")} sub={t("phone.rates")} onBack={onBack} backLabel={t("code.restartCta")}>
+    <ClerkCard title={t("phone.title")} sub={t("phone.rates")} onBack={onBack} backLabel={t("code.restartCta")} testID="auth-clerk-phone-screen">
       <Text style={s.label}>{t("phone.label")}</Text>
       <TextInput
         value={phone}
@@ -966,9 +990,10 @@ export function ClerkPhoneEntry({
         onSubmitEditing={() => valid && onSubmit(canonical)}
         style={s.input}
         accessibilityLabel={t("phone.label")}
+        testID="auth-clerk-phone-input"
       />
-      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
-      <Cta label={t("phone.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(canonical)} />
+      {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
+      <Cta label={t("phone.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(canonical)} testID="auth-clerk-phone-submit" />
     </ClerkCard>
   );
 }
@@ -1006,7 +1031,7 @@ export function ClerkSmsCode({
     if (error) setCode("");
   }, [error]);
   return (
-    <ClerkCard title={t("code.titleSms")} sub={t("code.sentSms", { maskedPhone: masked })} onBack={onBack} backLabel={t("code.changePhone")}>
+    <ClerkCard title={t("code.titleSms")} sub={t("code.sentSms", { maskedPhone: masked })} onBack={onBack} backLabel={t("code.changePhone")} testID="auth-clerk-sms-screen">
       <OtpInput
         value={code}
         onChange={setCode}
@@ -1014,14 +1039,15 @@ export function ClerkSmsCode({
         disabled={busy}
         error={!!error}
         accessibilityLabel={t("code.inputLabel")}
+        testID="auth-clerk-sms-input"
       />
       {delayed && !error ? (
         <Text style={s.helperCenter} accessibilityLiveRegion="polite">{t("sms.delayed")}</Text>
       ) : null}
-      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
-      <Cta label={t("code.cta")} busy={busy} disabled={code.length !== 6} onPress={() => onVerify(code)} />
+      {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
+      <Cta label={t("code.cta")} busy={busy} disabled={code.length !== 6} onPress={() => onVerify(code)} testID="auth-clerk-sms-submit" />
       <ResendRow onResend={onResend} busy={busy} />
-      <Pressable style={s.linkRow} hitSlop={8} onPress={onUseEmail} accessibilityRole="button">
+      <Pressable style={s.linkRow} hitSlop={8} onPress={onUseEmail} accessibilityRole="button" testID="auth-use-email-instead">
         <Text style={s.linkAccent}>{t("password.emailCodeInstead")}</Text>
       </Pressable>
     </ClerkCard>
@@ -1050,7 +1076,7 @@ export function ClerkPassword({
   const [password, setPassword] = React.useState("");
   const ready = EMAIL_RE.test(email.trim()) && password.length > 0;
   return (
-    <ClerkCard title={t("password.title")} sub={t("password.subtitle")} onBack={onBack} backLabel={t("code.restartCta")}>
+    <ClerkCard title={t("password.title")} sub={t("password.subtitle")} onBack={onBack} backLabel={t("code.restartCta")} testID="auth-clerk-password-screen">
       <Text style={s.label}>{t("email.label")}</Text>
       <TextInput
         value={email}
@@ -1065,6 +1091,7 @@ export function ClerkPassword({
         placeholderTextColor={C.slateMutedLight}
         style={s.input}
         accessibilityLabel={t("email.label")}
+        testID="auth-email-input"
       />
       <Text style={[s.label, { marginTop: 12 }]}>{t("password.passwordLabel")}</Text>
       <TextInput
@@ -1079,10 +1106,11 @@ export function ClerkPassword({
         onSubmitEditing={() => ready && onSubmit(email.trim().toLowerCase(), password)}
         style={s.input}
         accessibilityLabel={t("password.passwordLabel")}
+        testID="auth-password-input"
       />
-      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
-      <Cta label={t("password.cta")} busy={busy} disabled={!ready} onPress={() => onSubmit(email.trim().toLowerCase(), password)} />
-      <Pressable style={s.linkRow} hitSlop={8} onPress={() => onEmailCodeInstead(email.trim().toLowerCase())} accessibilityRole="button">
+      {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
+      <Cta label={t("password.cta")} busy={busy} disabled={!ready} onPress={() => onSubmit(email.trim().toLowerCase(), password)} testID="auth-clerk-password-submit" />
+      <Pressable style={s.linkRow} hitSlop={8} onPress={() => onEmailCodeInstead(email.trim().toLowerCase())} accessibilityRole="button" testID="auth-email-code-instead">
         <Text style={s.linkAccent}>{t("password.emailCodeInstead")}</Text>
       </Pressable>
     </ClerkCard>
@@ -1110,7 +1138,7 @@ export function ClerkSsoEntry({
   const [email, setEmail] = React.useState("");
   const valid = EMAIL_RE.test(email.trim());
   return (
-    <ClerkCard title={t("ssoStart.title")} sub={t("ssoStart.subtitle")} onBack={onBack} backLabel={t("ssoStart.back")}>
+    <ClerkCard title={t("ssoStart.title")} sub={t("ssoStart.subtitle")} onBack={onBack} backLabel={t("ssoStart.back")} testID="auth-clerk-sso-screen">
       <Text style={s.label}>{t("ssoStart.label")}</Text>
       <TextInput
         value={email}
@@ -1127,10 +1155,11 @@ export function ClerkSsoEntry({
         onSubmitEditing={() => valid && onSubmit(email.trim().toLowerCase())}
         style={s.input}
         accessibilityLabel={t("ssoStart.label")}
+        testID="auth-clerk-sso-input"
       />
-      {notice ? <Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text> : null}
-      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
-      <Cta label={t("ssoStart.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(email.trim().toLowerCase())} />
+      {notice ? <Text style={s.notice} accessibilityLiveRegion="polite" testID="auth-notice-banner">{notice}</Text> : null}
+      {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
+      <Cta label={t("ssoStart.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(email.trim().toLowerCase())} testID="auth-clerk-sso-submit" />
     </ClerkCard>
   );
 }
@@ -1223,7 +1252,7 @@ export function ClerkMfa({
           : t("mfa.backup");
 
   return (
-    <ClerkCard title={t("mfa.title")} sub={sub} onBack={onBack}>
+    <ClerkCard title={t("mfa.title")} sub={sub} onBack={onBack} testID="auth-mfa-screen">
       {mode === "backup_code" ? (
         <TextInput
           value={backupCode}
@@ -1238,6 +1267,7 @@ export function ClerkMfa({
           onSubmitEditing={() => void submit(backupCode.trim())}
           style={s.input}
           accessibilityLabel={t("mfa.backupLabel")}
+          testID="auth-mfa-backup-input"
         />
       ) : (
         <OtpInput
@@ -1247,32 +1277,34 @@ export function ClerkMfa({
           disabled={busy}
           error={!!error}
           accessibilityLabel={t("code.inputLabel")}
+          testID="auth-mfa-code-input"
         />
       )}
-      {error ? <Text style={s.error} accessibilityRole="alert">{error}</Text> : null}
+      {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
       <Cta
         label={t("code.cta")}
         busy={busy}
         disabled={mode === "backup_code" ? backupCode.trim().length === 0 : code.length !== 6}
         onPress={() => void submit(mode === "backup_code" ? backupCode.trim() : code)}
+        testID="auth-mfa-submit"
       />
       {mode !== "phone_code" && phone ? (
-        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("phone_code"); setError(null); }} accessibilityRole="button">
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("phone_code"); setError(null); }} accessibilityRole="button" testID="auth-mfa-use-sms">
           <Text style={s.linkAccent}>{t("mfa.useSms")}</Text>
         </Pressable>
       ) : null}
       {mode !== "totp" && totp ? (
-        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("totp"); setError(null); }} accessibilityRole="button">
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("totp"); setError(null); }} accessibilityRole="button" testID="auth-mfa-use-totp">
           <Text style={s.linkAccent}>{t("mfa.useTotp")}</Text>
         </Pressable>
       ) : null}
       {mode !== "email_code" && email ? (
-        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("email_code"); setCode(""); setError(null); }} accessibilityRole="button">
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("email_code"); setCode(""); setError(null); }} accessibilityRole="button" testID="auth-mfa-use-email">
           <Text style={s.linkAccent}>{t("mfa.useEmail")}</Text>
         </Pressable>
       ) : null}
       {mode !== "backup_code" && backup ? (
-        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("backup_code"); setError(null); }} accessibilityRole="button">
+        <Pressable style={s.linkRow} hitSlop={8} onPress={() => { setMode("backup_code"); setError(null); }} accessibilityRole="button" testID="auth-mfa-use-backup">
           <Text style={s.linkAccent}>{t("mfa.useBackup")}</Text>
         </Pressable>
       ) : null}
@@ -1365,37 +1397,61 @@ export function ClerkExchange({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The ONE exit from failed/terminal/collision: sign the Clerk session out
+  // and return to start (§8 — the exchange refusal never strands a session).
+  const exitToStart = React.useCallback(() => {
+    void clerkSignOut().catch(() => {}).then(onBackToStart);
+  }, [clerkSignOut, onBackToStart]);
+
+  // Hardware back (§4.6): ignored while loading — the single-flight exchange
+  // must not be re-entered — and on failed/terminal/collision it triggers the
+  // SAME handler as the on-screen exit. iOS's BackHandler stub never fires.
+  React.useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (phase.id !== "loading") exitToStart();
+      return true;
+    });
+    return () => sub.remove();
+  }, [phase.id, exitToStart]);
+
+  // Every phase renders inside the ONE state container (§6): Maestro cannot
+  // read props, so phase identity is its own id, never a prop or copy match.
   if (phase.id === "loading") {
     return (
-      <View style={s.exchangeWrap}>
-        <ActivityIndicator size="large" color={C.primary} />
-        <Text style={s.exchangeTitle} accessibilityRole="header">{t("exchange.loadingTitle")}</Text>
-        <Text style={s.exchangeText} accessibilityLiveRegion="polite">{t("exchange.loading")}</Text>
+      <View style={s.exchangeState} testID="auth-clerk-exchange-state">
+        {/* accessibilityViewIsModal (iOS): VO focus must not wander to a
+            stale card behind the hand-off (§5); Android ignores the prop. */}
+        <View style={s.exchangeWrap} testID="auth-exchange-loading" accessibilityViewIsModal>
+          <ActivityIndicator size="large" color={C.primary} />
+          <Text style={s.exchangeTitle} accessibilityRole="header">{t("exchange.loadingTitle")}</Text>
+          <Text style={s.exchangeText} accessibilityLiveRegion="polite">{t("exchange.loading")}</Text>
+        </View>
       </View>
     );
   }
   if (phase.id === "failed") {
     return (
-      <ClerkCard title={t("exchange.failedTitle")} sub={phase.kind === "rate-limited" ? t("code.rate") : t("exchange.failed")}>
-        {/* The Clerk session is KEPT — only the exchange is retried (§8). */}
-        <Cta
-          label={t("exchange.retry")}
-          onPress={() => {
-            attempts.current = 0;
-            void run();
-          }}
-        />
-        <Pressable
-          style={s.linkRow}
-          hitSlop={8}
-          accessibilityRole="button"
-          onPress={() => {
-            void clerkSignOut().catch(() => {}).then(onBackToStart);
-          }}
+      <View style={s.exchangeState} testID="auth-clerk-exchange-state">
+        <ClerkCard
+          title={t("exchange.failedTitle")}
+          sub={phase.kind === "rate-limited" ? t("code.rate") : t("exchange.failed")}
+          testID="auth-exchange-failed"
+          titleRole="alert"
         >
-          <Text style={s.linkAccent}>{t("exchange.backToSignin")}</Text>
-        </Pressable>
-      </ClerkCard>
+          {/* The Clerk session is KEPT — only the exchange is retried (§8). */}
+          <Cta
+            label={t("exchange.retry")}
+            onPress={() => {
+              attempts.current = 0;
+              void run();
+            }}
+            testID="auth-exchange-retry"
+          />
+          <Pressable style={s.linkRow} hitSlop={8} accessibilityRole="button" onPress={exitToStart}>
+            <Text style={s.linkAccent}>{t("exchange.backToSignin")}</Text>
+          </Pressable>
+        </ClerkCard>
+      </View>
     );
   }
   // K · lifecycle interstitials: per-reason title + body (contract copy).
@@ -1413,18 +1469,24 @@ export function ClerkExchange({
       ? { title: "exchange.collisionTitle", body: "exchange.collisionBody" }
       : terminalKey[phase.reason];
   return (
-    <ClerkCard title={t(keys.title)} sub={t(keys.body)}>
-      <Cta
-        label={t("exchange.backToSignin")}
-        onPress={() => {
-          void clerkSignOut().catch(() => {}).then(onBackToStart);
-        }}
-      />
-    </ClerkCard>
+    <View style={s.exchangeState} testID="auth-clerk-exchange-state">
+      <ClerkCard
+        title={t(keys.title)}
+        sub={t(keys.body)}
+        testID={phase.id === "collision" ? "auth-exchange-collision" : "auth-exchange-terminal"}
+        titleRole="alert"
+      >
+        <Cta label={t("exchange.backToSignin")} onPress={exitToStart} testID="auth-exchange-back-to-start" />
+      </ClerkCard>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
+  // Pass-through frames (identical constraints as the bare ScrollView): the
+  // iOS keyboard-padding wrapper and the exchange state container.
+  kav: { flex: 1 },
+  exchangeState: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
   card: { backgroundColor: "#fff", borderRadius: 28, padding: 24, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(12) },
   logo: { width: 116, height: 34, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },

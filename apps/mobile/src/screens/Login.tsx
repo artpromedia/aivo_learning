@@ -12,7 +12,7 @@ import { PinGate } from "@mobile/screens/PinGate";
 import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
 import { startSsoForEmail } from "@mobile/sso";
-import { clerkEnabled, consumeSignInLinkHint, onSignInLinkHint, authProviderMode, type SignInLinkHint } from "@mobile/authProvider";
+import { clerkEnabled, consumeSignInLinkHint, onSignInLinkHint, shouldOpenLegacyDoor, type SignInLinkHint } from "@mobile/authProvider";
 import { ClerkAdultAuth } from "@mobile/screens/ClerkAuth";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
@@ -60,7 +60,7 @@ export function Login() {
   React.useEffect(() => {
     const apply = (hint: SignInLinkHint) => {
       if (hint.plan) setPlanHint(hint.plan);
-      if (hint.method === "legacy" && authProviderMode() === "dual") setLegacyDoor(true);
+      if (shouldOpenLegacyDoor(hint)) setLegacyDoor(true);
     };
     const pending = consumeSignInLinkHint();
     if (pending) apply(pending);
@@ -95,6 +95,9 @@ export function Login() {
   }, [pendingInviteToken]);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  // Keyboard focus chain (§4.2): the email field's "next" hands focus here and
+  // the password field's "go" submits, so the flow never needs hideKeyboard.
+  const passwordRef = React.useRef<TextInput>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const label = t(role);
@@ -202,7 +205,7 @@ export function Login() {
     return (
       <View style={{ flex: 1 }}>
         {adultRelease ? (
-          <View style={s.adultReleaseBanner} accessibilityRole="alert">
+          <View style={s.adultReleaseBanner} accessibilityRole="alert" testID="auth-adult-release">
             <Text style={s.adultReleaseTitle}>{ta("learner.adultOnly")}</Text>
             <Text style={s.adultReleaseBody}>{ta("learner.exitBody")}</Text>
           </View>
@@ -214,14 +217,14 @@ export function Login() {
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-      <View style={s.card}>
+      <View style={s.card} testID={mode === "adult" ? "auth-legacy-screen" : undefined}>
         <Image source={LOGO} style={s.logo} />
 
         <View style={s.toggle}>
           {(["adult", "learner"] as const).map((m) => {
             const active = mode === m;
             return (
-              <Pressable key={m} onPress={() => switchMode(m)} style={{ flex: 1 }}>
+              <Pressable key={m} onPress={() => switchMode(m)} testID={`auth-mode-${m}`} accessibilityRole="tab" accessibilityState={{ selected: active }} style={{ flex: 1 }}>
                 {active ? (
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.segActive}>
                     <Text style={s.segActiveText}>{m === "adult" ? t("adult") : t("learner")}</Text>
@@ -237,7 +240,7 @@ export function Login() {
         {mode === "adult" ? (
           <>
             {adultRelease ? (
-              <View style={s.adultReleaseBanner} accessibilityRole="alert">
+              <View style={s.adultReleaseBanner} accessibilityRole="alert" testID="auth-adult-release">
                 <Text style={s.adultReleaseTitle}>{ta("learner.adultOnly")}</Text>
                 <Text style={s.adultReleaseBody}>{ta("learner.exitBody")}</Text>
               </View>
@@ -255,7 +258,7 @@ export function Login() {
               {ADULT_ROLES.map((r) => {
                 const active = role === r.role;
                 return (
-                  <Pressable key={r.role} onPress={() => setRole(r.role)} style={{ width: "48%", flexGrow: 1 }}>
+                  <Pressable key={r.role} onPress={() => setRole(r.role)} testID={`auth-role-${r.role}`} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={t(r.role)} style={{ width: "48%", flexGrow: 1 }}>
                     {active ? (
                       <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.roleActive}>
                         <View style={s.roleChipActive}><Icon name={r.icon} size={16} color="#fff" /></View>
@@ -273,23 +276,23 @@ export function Login() {
             </View>
 
             <Text style={s.fieldLabel}>{t("email")}</Text>
-            <TextInput value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <TextInput testID="auth-email-input" value={email} onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
             <Text style={s.helper}>{t("emailHelper")}</Text>
 
             <Text style={[s.fieldLabel, { marginTop: 12 }]}>{t("password")}</Text>
-            <TextInput value={password} onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" placeholder={t("passwordPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
-            <Pressable hitSlop={8} onPress={() => setView("forgot")}><Text style={s.forgot}>{t("forgotPassword")}</Text></Pressable>
+            <TextInput ref={passwordRef} testID="auth-password-input" value={password} onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" returnKeyType="go" onSubmitEditing={onSignIn} placeholder={t("passwordPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <Pressable hitSlop={8} onPress={() => setView("forgot")} testID="auth-legacy-forgot"><Text style={s.forgot}>{t("forgotPassword")}</Text></Pressable>
 
-            {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
-            <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" style={[s.cta, shadowPurple(12), submitting && { opacity: 0.7 }]}>
+            {error ? <Text style={s.error} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
+            <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" testID="auth-legacy-submit" style={[s.cta, shadowPurple(12), submitting && { opacity: 0.7 }]}>
               <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
                 <Text style={s.ctaText}>{submitting ? t("signingIn") : t("signInAs", { role: label })}</Text>
               </LinearGradient>
             </Pressable>
 
             <View style={s.divider}><View style={s.line} /><Text style={s.or}>{t("or")}</Text><View style={s.line} /></View>
-            <Pressable onPress={onSso} disabled={!email.trim()} accessibilityRole="button" style={[s.sso, !email.trim() && { opacity: 0.5 }]}><Text style={s.ssoText}>{t("ssoButton")}</Text></Pressable>
-            <Pressable onPress={() => setView("signup")} style={s.newAcct}>
+            <Pressable onPress={onSso} disabled={!email.trim()} accessibilityRole="button" testID="auth-legacy-sso" style={[s.sso, !email.trim() && { opacity: 0.5 }]}><Text style={s.ssoText}>{t("ssoButton")}</Text></Pressable>
+            <Pressable onPress={() => setView("signup")} testID="auth-legacy-signup" style={s.newAcct}>
               <Text style={s.newAcctText}>{t("newToAivo")}<Text style={{ color: C.primary, fontWeight: "800" }}>{t("createAccount")}</Text></Text>
             </Pressable>
             {/* Care-team invites are accepted from the emailed link AFTER signing
@@ -309,7 +312,7 @@ export function Login() {
             <Image source={CLOUD} style={s.cloud} />
             <View style={s.profileGrid}>
               {learners.map((l) => (
-                <Pressable key={l.id} onPress={() => { setSelectedLearner(l); setPinError(null); setView("pin"); }} accessibilityRole="button" style={s.profile}>
+                <Pressable key={l.id} onPress={() => { setSelectedLearner(l); setPinError(null); setView("pin"); }} testID={`auth-learner-profile-${l.id}`} accessibilityRole="button" accessibilityLabel={t("signInAs", { role: l.firstName })} style={s.profile}>
                   <View style={[s.profileAvatar, { backgroundColor: kidColor(l.firstName), alignItems: "center", justifyContent: "center" }]}>
                     <Text style={{ color: "#fff", fontWeight: "800", fontSize: 26 }}>{l.firstName[0]}</Text>
                   </View>
@@ -317,7 +320,7 @@ export function Login() {
                 </Pressable>
               ))}
               {familyLoaded && learners.length === 0 ? (
-                <Text style={s.subtitle}>{t("noProfiles")}</Text>
+                <Text style={s.subtitle} testID="auth-learner-empty">{t("noProfiles")}</Text>
               ) : null}
             </View>
           </>

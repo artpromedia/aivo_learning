@@ -56,21 +56,51 @@ on:
       - "apps/web/messages/**"
       - "apps/web/public/assets/**"
       - ".github/workflows/mobile-e2e.yml"
+  # Post-merge smoke (directive Phase 7): a direct merge to main that touches
+  # the mobile surface must EXECUTE device flows, not wait for the nightly —
+  # the door-selection fix shipped un-executed for a day because nothing ran
+  # on push. Scope: the auth-critical subset on both platforms (see
+  # seed-preflight's event policy below).
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - "apps/web/src/**"
+      - "apps/web/messages/**"
+      - "apps/web/public/assets/**"
+      - ".github/workflows/mobile-e2e.yml"
   workflow_dispatch:
     inputs:
       suite:
-        description: "Which flow set to run on Android"
+        description: "Which flow set to run"
         type: choice
-        options: [full, deeplink]
+        options: [full, deeplink, auth]
         default: full
+      platform:
+        description: "Which device platform(s) to run"
+        type: choice
+        options: [both, android, ios]
+        default: both
   # Nightly full suite: PR runs stay cheap (deeplink subset), but every flow —
   # journeys, RBAC negatives, offline resilience — must execute at least daily.
   schedule:
     - cron: "37 3 * * *"
 
+# Two races are controlled here (directive Phase 3, fallback option — the
+# platform jobs are ALSO serialized within a run via `needs`):
+#   • PRs keep their own per-ref group with cancellation (cheap deeplink
+#     subset, superseded pushes shouldn't queue).
+#   • Every OTHER event (nightly, main smoke, dispatch) shares ONE
+#     "staging-fixtures" group WITHOUT cancellation: those runs sign in with
+#     the same mutable staging identities, so two of them must never mutate
+#     the seed concurrently. GitHub queues one pending run per group; a
+#     superseded queued run is replaced, a RUNNING one is never killed.
+# Per-platform fixture namespaces (MAESTRO_<PLATFORM>_* secrets, mapped in
+# each job's env) remove the cross-PLATFORM race the moment those secrets are
+# provisioned; until then the android→ios serialization carries it.
 concurrency:
-  group: mobile-e2e-${{ github.ref }}
-  cancel-in-progress: true
+  group: mobile-e2e-${{ github.event_name == 'pull_request' && github.ref || 'staging-fixtures' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -95,52 +125,185 @@ jobs:
   #                   annotates the run + summary with the operator fix.
   seed-preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    # This job deliberately does NOT check out the repo (it only reads secrets
-    # and vars), so the workflow-level `working-directory: apps/mobile` would
-    # point at a path that does not exist and bash would fail to start.
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: .
     outputs:
-      seeded: ${{ steps.detect.outputs.seeded }}
+      # detect can OVERRIDE the plan to false (fork PR without secrets —
+      # skip with a loud "no evidence" note instead of a permanent red).
+      run_android: ${{ steps.detect.outputs.run_android || steps.plan.outputs.run_android }}
+      run_ios: ${{ steps.detect.outputs.run_ios || steps.plan.outputs.run_ios }}
+      suite: ${{ steps.plan.outputs.suite }}
+      android_tags: ${{ steps.plan.outputs.android_tags }}
+      ios_tags: ${{ steps.plan.outputs.ios_tags }}
     steps:
-      - name: Detect seed identities
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # NOTE on fixture namespaces (directive Phase 3, preferred option): the
+      # device jobs read MAESTRO_ANDROID_* / MAESTRO_IOS_* secrets FIRST and
+      # fall back to the shared MAESTRO_* names, so provisioning per-platform
+      # seed identities removes the cross-platform fixture race with no
+      # workflow change. This preflight validates the SHARED namespace (the
+      # fallback that always applies); when per-platform namespaces are
+      # provisioned, extend the env below with the same || fallbacks.
+      # Which platforms and which suite does THIS event owe? (directive
+      # Phase 7 matrix)
+      #   pull_request  → android, deeplink subset (blocking, cheap)
+      #   push to main  → both platforms, auth smoke (post-merge proof)
+      #   schedule      → both platforms, full suite
+      #   dispatch      → operator's choice of platform × suite
+      - name: Decide platform and suite for this event
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_SUITE: ${{ inputs.suite }}
+          IN_PLATFORM: ${{ inputs.platform }}
+        run: |
+          case "$EVENT" in
+            pull_request)      suite=deeplink; platform=android ;;
+            push)              suite=auth;     platform=both ;;
+            schedule)          suite=full;     platform=both ;;
+            workflow_dispatch) suite="${IN_SUITE:-full}"; platform="${IN_PLATFORM:-both}" ;;
+            *)                 suite=full;     platform=both ;;
+          esac
+          case "$suite" in
+            deeplink) android_tags="--include-tags deeplink" ;;
+            auth)     android_tags="--include-tags login,clerk" ;;
+            full)     android_tags="" ;;
+          esac
+          # iOS always excludes what the unsigned simulator cannot honestly
+          # run (universal links) + Android-only commands.
+          case "$suite" in
+            deeplink) ios_tags="--include-tags deeplink --exclude-tags android,android-only,deeplink" ;;
+            auth)     ios_tags="--include-tags login,clerk --exclude-tags android,android-only,deeplink" ;;
+            full)     ios_tags="--exclude-tags android,android-only,deeplink" ;;
+          esac
+          {
+            echo "suite=$suite"
+            echo "android_tags=$android_tags"
+            echo "ios_tags=$ios_tags"
+            echo "run_android=$([ "$platform" = ios ] && echo false || echo true)"
+            echo "run_ios=$([ "$platform" = android ] && echo false || echo true)"
+          } >> "$GITHUB_OUTPUT"
+          echo "Event $EVENT → platform=$platform suite=$suite" >> "$GITHUB_STEP_SUMMARY"
+
+      # The fixtures the SELECTED flows actually read, derived from the YAML
+      # itself (scripts/maestro-fixture-manifest.mjs follows runFlow helpers
+      # recursively), so this preflight cannot drift from the flows. Every
+      # required name is checked against the secrets/vars this run received.
+      #
+      # Policy (directive Phase 2.5 — missing fixtures are never a success):
+      #   fork PR       → SKIP device jobs, say loudly that no evidence exists
+      #                   (forks never receive secrets; a red gate would be
+      #                   permanent noise carrying no signal about the app).
+      #   anything else → FAIL this job, which blocks the device jobs: a
+      #                   same-repo run with missing fixtures is a broken
+      #                   provisioning state someone must fix, not skip.
+      - name: Validate required fixtures for the selected flows
         id: detect
         env:
+          IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          SUITE: ${{ steps.plan.outputs.suite }}
+          RUN_ANDROID: ${{ steps.plan.outputs.run_android }}
+          RUN_IOS: ${{ steps.plan.outputs.run_ios }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
           MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
+          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
+          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
+          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
+          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_INVITE_TOKEN }}
           MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_LEARNER_NAME }}
+          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_LEARNER_A_NAME }}
+          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_LEARNER_B_NAME }}
           MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
           MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_FOREIGN_LEARNER_NAME }}
+          MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
+          MAESTRO_CLERK_OTP: "424242"
+        working-directory: apps/mobile
         run: |
           missing=""
-          for v in MAESTRO_PARENT_EMAIL MAESTRO_PARENT_PASSWORD MAESTRO_LEARNER_PIN_D1 \
-                   MAESTRO_LEARNER_NAME MAESTRO_LEARNER_ID MAESTRO_QUIZ_ID; do
-            [ -n "$(eval "echo \$$v")" ] || missing="${missing} ${v}"
+          platforms=""
+          [ "$RUN_ANDROID" = "true" ] && platforms="$platforms android"
+          [ "$RUN_IOS" = "true" ] && platforms="$platforms ios"
+          for platform in $platforms; do
+            required=$(node scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$platform" --json \
+              | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).required.join(' ')))")
+            for v in $required; do
+              [ -n "$(eval "echo \$$v")" ] || missing="${missing} ${v}(${platform})"
+            done
           done
-          if [ -z "${missing}" ]; then
-            echo "seeded=true" >> "$GITHUB_OUTPUT"
-            echo "Seed identities present — Android E2E will execute." >> "$GITHUB_STEP_SUMMARY"
+          missing=$(echo "$missing" | tr ' ' '\n' | sort -u | tr '\n' ' ')
+          if [ -z "${missing// /}" ]; then
+            echo "All fixtures required by suite=$SUITE are provisioned." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          echo "seeded=false" >> "$GITHUB_OUTPUT"
-          echo "::warning title=Android E2E did not run::Seed identities are not provisioned (missing:${missing} ). The device flows were SKIPPED — this run proves nothing about the Android app. Provision them in Settings -> Secrets and variables -> Actions (full list in the header of .github/workflows/mobile-e2e.yml). Fork PRs never receive secrets."
-          {
-            echo "### ⏭️ Android E2E SKIPPED — seeds not provisioned"
-            echo
-            echo "The Maestro device flows **did not run**, so this run carries **no**"
-            echo "evidence about the Android app. Missing:${missing}"
-            echo
-            echo "Provision them in *Settings → Secrets and variables → Actions*"
-            echo "(full list in the header of \`.github/workflows/mobile-e2e.yml\`)."
-          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$IS_FORK_PR" = "true" ]; then
+            echo "::warning title=Device E2E did not run::Fork PRs never receive secrets. The device flows were SKIPPED — this run carries NO evidence about the app. Missing:${missing}"
+            {
+              echo "### ⏭️ Device E2E SKIPPED — fork PR without secrets"
+              echo
+              echo "The Maestro device flows **did not run** — no E2E evidence exists for this PR."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "run_android=false" >> "$GITHUB_OUTPUT"
+            echo "run_ios=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::error title=Fixtures missing::suite=$SUITE needs:${missing}. Same-repo runs FAIL on missing fixtures (never silently skip) — provision them in Settings → Secrets and variables → Actions."
+          exit 1
+
+      # SEMANTIC health, not just presence (directive Phase 2.7): the seeded
+      # identities must actually authenticate against staging, the invite
+      # token must still preview, the exchange endpoint must be alive. Only
+      # for runs about to do a full/auth pass with real fixtures — a fork PR
+      # never reaches here, and the deeplink PR subset would double sign-in
+      # traffic for little signal.
+      - name: Staging fixture health (semantic, read-only)
+        if: github.event_name != 'pull_request'
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
+          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
+          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
+          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
+          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_INVITE_TOKEN }}
+          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
+          MAESTRO_CLERK_OTP: "424242"
+        run: node scripts/e2e/staging-fixture-health.mjs
 
   android-e2e:
     needs: [seed-preflight]
-    # Skipped — NOT passed — when the seeds are absent; see seed-preflight.
-    if: needs.seed-preflight.outputs.seeded == 'true'
+    # Skipped — NOT passed — when the event's plan excludes android or a fork
+    # PR has no secrets; a same-repo run with missing fixtures FAILS in
+    # seed-preflight instead (see its policy comment).
+    if: needs.seed-preflight.outputs.run_android == 'true'
     runs-on: ubuntu-latest
     # 90 (was 60): the nightly runs EVERY flow, and the first green build on
     # main must also pay a cold Gradle cache. The PR deeplink subset finishes
@@ -159,7 +322,7 @@ jobs:
       # addresses on the dev instance.
       EXPO_PUBLIC_AUTH_PROVIDER: dual
       EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
-      MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
+      MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_ANDROID_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
       MAESTRO_CLERK_OTP: "424242"
     steps:
       - uses: actions/checkout@v4
@@ -230,8 +393,63 @@ jobs:
       - name: E2E coverage floor (appId + name + journey depth)
         run: node --experimental-strip-types --test src/__tests__/e2e-coverage.test.ts
 
+      # Maestro is installed and every selected flow syntax-checked BEFORE the
+      # ~25-minute native build (directive Phase 5.3): a malformed flow must
+      # fail in seconds, not after Gradle. The version is PINNED — a silent
+      # CLI upgrade changing command semantics mid-nightly is exactly the
+      # kind of drift this workflow exists to rule out.
+      - name: Install Maestro CLI (pinned)
+        working-directory: ${{ github.workspace }}
+        env:
+          MAESTRO_VERSION: "2.8.0"
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Maestro syntax check (all flows + helpers)
+        working-directory: ${{ github.workspace }}
+        run: |
+          fail=0
+          for f in apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml; do
+            out=$(maestro check-syntax "$f" 2>&1 | tail -1)
+            if [ "$out" != "OK" ]; then fail=1; echo "::error file=$f::maestro check-syntax failed: $out"; fi
+          done
+          exit $fail
+
+      # Toolchain manifest (directive Phase 5.2) — uploaded with the results
+      # so a future failure names its environment without a log dig.
+      - name: Record toolchain manifest
+        working-directory: ${{ github.workspace }}
+        run: |
+          {
+            echo "platform: android-e2e"
+            echo "maestro: $(maestro --version 2>/dev/null | tail -1)"
+            echo "node: $(node --version)"
+            echo "npm: $(npm --version)"
+            echo "pnpm: $(pnpm --version)"
+            echo "expo: $(cd apps/mobile && node -p "require('expo/package.json').version")"
+            echo "java: $(java -version 2>&1 | head -1)"
+            echo "gradle-wrapper: pinned by expo prebuild template"
+            echo "emulator: pixel_7 api-36 x86_64 google_apis"
+            echo "suite: ${{ needs.seed-preflight.outputs.suite }}"
+            echo "tags: ${{ needs.seed-preflight.outputs.android_tags }}"
+          } | tee "$RUNNER_TEMP/toolchain-android.txt"
+
       - name: Generate the native Android project (expo prebuild)
         run: npx expo prebuild --platform android --no-install
+
+      # Prove the packaging exclusion REACHED the generated project before
+      # Gradle spends 25 minutes discovering it didn't (directive Phase 1.5).
+      # expo-build-properties routes packagingOptions through
+      # gradle.properties; app/build.gradle applies those keys.
+      - name: Assert generated packaging exclusion (fail fast, actionable)
+        run: |
+          if ! grep -q 'android.packagingOptions.excludes=.*META-INF/versions/\*/OSGI-INF/MANIFEST.MF' android/gradle.properties; then
+            echo "::error title=Packaging exclusion missing::android/gradle.properties lacks the META-INF/versions/*/OSGI-INF/MANIFEST.MF exclude. app.json → expo-build-properties → android.packagingOptions.exclude was lost (plugin renamed the key or prebuild changed routing). :app:mergeReleaseJavaResource will fail on the okhttp/jspecify duplicate. Fix app.json or this assertion together."
+            grep -n "packagingOptions" android/gradle.properties || true
+            exit 1
+          fi
+          echo "Packaging exclusion present in android/gradle.properties."
 
       # Expo's generated gradle.properties caps the build JVM at
       # -Xmx2048m -XX:MaxMetaspaceSize=512m. With R8 minify + shrinkResources
@@ -291,24 +509,6 @@ jobs:
           du -h app/build/outputs/apk/release/app-release.apk
           df -h /
 
-      - name: Install Maestro CLI
-        working-directory: ${{ github.workspace }}
-        run: |
-          curl -Ls "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
-
-      - name: Decide flow scope
-        id: scope
-        working-directory: ${{ github.workspace }}
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ] || [ "${{ inputs.suite }}" = "deeplink" ]; then
-            # PR gate: the deep-link critical subset (all deeplink-tagged flows).
-            echo "tag_args=--include-tags deeplink" >> "$GITHUB_OUTPUT"
-          else
-            # Nightly / dispatch(full): every flow in .maestro/flows.
-            echo "tag_args=" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Android emulator — install APK and run Maestro flows
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -316,31 +516,31 @@ jobs:
           # Seed identities — mirrored into the flows' ${MAESTRO_*} placeholders
           # (Maestro injects MAESTRO_-prefixed environment variables).
           # Credentials/PINs/tokens are secrets; ids and display names are vars.
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
-          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
-          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
-          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
-          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
-          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
-          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
-          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
-          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
-          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
-          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_INVITE_TOKEN }}
-          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_LEARNER_NAME }}
-          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_LEARNER_A_NAME }}
-          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_LEARNER_B_NAME }}
-          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
-          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
-          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_QUIZ_ID }}
-          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ASSIGNMENT_ID }}
-          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_RESOURCE_SLUG }}
-          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_PRO_SUBJECT }}
-          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
-          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
-          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_FOREIGN_LEARNER_NAME }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_ANDROID_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_ANDROID_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
+          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_ANDROID_LEARNER_PIN_D1 || secrets.MAESTRO_LEARNER_PIN_D1 }}
+          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_ANDROID_LEARNER_PIN_D2 || secrets.MAESTRO_LEARNER_PIN_D2 }}
+          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_ANDROID_LEARNER_PIN_D3 || secrets.MAESTRO_LEARNER_PIN_D3 }}
+          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_ANDROID_LEARNER_PIN_D4 || secrets.MAESTRO_LEARNER_PIN_D4 }}
+          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
+          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_NAME || vars.MAESTRO_LEARNER_NAME }}
+          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_A_NAME || vars.MAESTRO_LEARNER_A_NAME }}
+          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_B_NAME || vars.MAESTRO_LEARNER_B_NAME }}
+          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_ANDROID_LEARNER_ID || vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_ANDROID_LEARNER2_ID || vars.MAESTRO_LEARNER2_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_ANDROID_QUIZ_ID || vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ANDROID_ASSIGNMENT_ID || vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_ANDROID_RESOURCE_SLUG || vars.MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_ANDROID_PRO_SUBJECT || vars.MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_ANDROID_CAREGIVER_UNGRANTED_SECTION || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_ANDROID_FOREIGN_LEARNER_ID || vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_ANDROID_FOREIGN_LEARNER_NAME || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
         with:
           # API 36 = Android 16, matching the app's compileSdk/targetSdk 36
           # (app.json expo-build-properties) so the flows exercise the
@@ -383,30 +583,55 @@ jobs:
             # self-contained on one line.
             PKG=$(node -p "require('./apps/mobile/app.json').expo.android.package"); if ! adb shell pm set-app-links --package "$PKG" 2 app.aivolearning.com || ! adb shell pm set-app-links-user-selection --user 0 --package "$PKG" true app.aivolearning.com; then echo "::warning::app-link approval failed — https universal-link flows may open Chrome instead of the app"; fi
             adb shell pm get-app-links "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
-            maestro test apps/mobile/.maestro ${{ steps.scope.outputs.tag_args }}
+            MRC=0; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" ${{ needs.seed-preflight.outputs.android_tags }} || MRC=$?
+            adb logcat -d -t 6000 > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true
+            exit $MRC
+
+      # Machine-readable results + toolchain manifest on EVERY run, pass or
+      # fail (directive Phase 6.2) — a green run with no evidence is not
+      # evidence.
+      - name: Upload run results (JUnit + toolchain manifest)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-android-results-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/maestro-android-report.xml
+            ${{ runner.temp }}/toolchain-android.txt
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload logcat (device-side diagnostics)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-android-logcat-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/logcat.txt
+          retention-days: 7
+          if-no-files-found: ignore
 
       # The debug output is NOT log-masked: Maestro embeds the full MAESTRO_*
       # env in every commands-*.json and logs typed passwords verbatim
       # ("Inputting text: …") in maestro.log — GitHub secret masking applies
       # to LOGS, never to artifact contents, so uploading unscrubbed output
       # hands the seeded E2E credentials to anyone with read access to
-      # Actions artifacts. Replace every secret VALUE before upload. Values
-      # under 4 chars (the single PIN digits) cannot be replaced safely — a
-      # lone digit substitution would corrupt the JSON — and a single digit
-      # identifies nothing on its own.
+      # Actions artifacts. Replace every secret VALUE with [scrubbed] before
+      # upload. Values under 4 chars (the single PIN digits) cannot be
+      # replaced safely — a lone digit substitution would corrupt the JSON —
+      # and a single digit identifies nothing on its own.
       - name: Scrub credentials from Maestro debug output
         if: failure()
         env:
           SCRUB_VALUES: |-
-            ${{ secrets.MAESTRO_PARENT_EMAIL }}
-            ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-            ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
-            ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
-            ${{ secrets.MAESTRO_TEACHER_EMAIL }}
-            ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
-            ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
-            ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
-            ${{ secrets.MAESTRO_INVITE_TOKEN }}
+            ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+            ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+            ${{ secrets.MAESTRO_ANDROID_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+            ${{ secrets.MAESTRO_ANDROID_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
+            ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+            ${{ secrets.MAESTRO_ANDROID_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
+            ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+            ${{ secrets.MAESTRO_ANDROID_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
+            ${{ secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
         run: |
           python3 - <<'EOF'
           import os, pathlib
@@ -500,7 +725,19 @@ jobs:
     #     documented local iOS run.
     #   • Push-notification taps and StoreKit purchases are not exercisable on
     #     a simulator; the flows already avoid depending on them.
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    #
+    # needs android-e2e + always(): SERIALIZED after Android (directive
+    # Phase 3 fallback — both platforms sign in with the same mutable staging
+    # identities until per-platform MAESTRO_IOS_* secrets exist), but iOS
+    # must still run when Android FAILS so both failure reports exist —
+    # always() + an explicit plan gate, never a bare `needs` (which would
+    # skip iOS on an Android red and destroy its evidence).
+    needs: [seed-preflight, android-e2e]
+    if: >-
+      always() &&
+      needs.seed-preflight.result == 'success' &&
+      needs.seed-preflight.outputs.run_ios == 'true' &&
+      github.event_name != 'pull_request'
     # Pinned image (was macos-latest): when the floating label rolled to a
     # newer image, its default clang broke the Pods `fmt` target — FMT_STRING's
     # consteval check ("call to consteval function ... is not a constant
@@ -516,7 +753,7 @@ jobs:
       # Clerk dual mode (ADR 0022) — same staging-instance wiring as android-e2e.
       EXPO_PUBLIC_AUTH_PROVIDER: dual
       EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
-      MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
+      MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_IOS_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
       MAESTRO_CLERK_OTP: "424242"
     steps:
       - uses: actions/checkout@v4
@@ -570,23 +807,61 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Install Maestro CLI
+      - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
+        env:
+          MAESTRO_VERSION: "2.8.0"
         run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Boot simulator and install the app
+      - name: Maestro syntax check (all flows + helpers)
+        working-directory: ${{ github.workspace }}
         run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
+          fail=0
+          for f in apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml; do
+            out=$(maestro check-syntax "$f" 2>&1 | tail -1)
+            if [ "$out" != "OK" ]; then fail=1; echo "::error file=$f::maestro check-syntax failed: $out"; fi
+          done
+          exit $fail
+
+      # Deterministic device selection (directive Phase 5.5): newest iPhone of
+      # the newest iOS runtime, by explicit sort — never "first device simctl
+      # happens to return". The choice is printed and recorded in the
+      # toolchain manifest so two runs are comparable.
+      - name: Boot simulator (deterministic pick) and install the app
+        run: |
+          PICK=$(xcrun simctl list devices available -j | python3 -c "
+          import json, re, sys
           devices = json.load(sys.stdin)['devices']
+          candidates = []
           for runtime, devs in devices.items():
-              if 'iOS' not in runtime: continue
+              m = re.search(r'iOS-(\d+)-(\d+)', runtime)
+              if not m: continue
+              ver = (int(m.group(1)), int(m.group(2)))
               for d in devs:
-                  if d.get('isAvailable') and d['name'].startswith('iPhone'):
-                      print(d['udid']); raise SystemExit
-          raise SystemExit('no available iPhone simulator')")
+                  if not d.get('isAvailable'): continue
+                  nm = re.fullmatch(r'iPhone (\d+)( Pro Max| Pro| Plus)?', d['name'])
+                  if not nm: continue
+                  rank = {None: 0, ' Plus': 1, ' Pro': 2, ' Pro Max': 3}[nm.group(2)]
+                  candidates.append((ver, int(nm.group(1)), rank, d['name'], runtime, d['udid']))
+          if not candidates: raise SystemExit('no available iPhone simulator')
+          best = max(candidates)
+          print(f'{best[5]}\t{best[3]}\t{best[4]}')")
+          UDID=$(printf '%s' "$PICK" | cut -f1)
+          NAME=$(printf '%s' "$PICK" | cut -f2)
+          RUNTIME=$(printf '%s' "$PICK" | cut -f3)
+          echo "Selected simulator: $NAME ($RUNTIME) $UDID"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          {
+            echo "platform: ios-e2e"
+            echo "maestro: $(maestro --version 2>/dev/null | tail -1)"
+            echo "node: $(node --version)"
+            echo "xcode: $(xcodebuild -version | tr '\n' ' ')"
+            echo "simulator: $NAME ($RUNTIME)"
+            echo "suite: ${{ needs.seed-preflight.outputs.suite }}"
+            echo "tags: ${{ needs.seed-preflight.outputs.ios_tags }}"
+          } | tee "$RUNNER_TEMP/toolchain-ios.txt"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
@@ -609,32 +884,60 @@ jobs:
       - name: Run Maestro flows (iOS-safe subset)
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
-          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
-          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
-          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
-          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
-          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
-          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
-          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
-          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
-          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
-          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_INVITE_TOKEN }}
-          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_LEARNER_NAME }}
-          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_LEARNER_A_NAME }}
-          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_LEARNER_B_NAME }}
-          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
-          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
-          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_QUIZ_ID }}
-          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ASSIGNMENT_ID }}
-          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_RESOURCE_SLUG }}
-          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_PRO_SUBJECT }}
-          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
-          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
-          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_FOREIGN_LEARNER_NAME }}
-        run: maestro test .maestro --exclude-tags android,android-only,deeplink
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_IOS_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_IOS_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_IOS_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_IOS_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_IOS_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_IOS_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
+          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_IOS_LEARNER_PIN_D1 || secrets.MAESTRO_LEARNER_PIN_D1 }}
+          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_IOS_LEARNER_PIN_D2 || secrets.MAESTRO_LEARNER_PIN_D2 }}
+          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_IOS_LEARNER_PIN_D3 || secrets.MAESTRO_LEARNER_PIN_D3 }}
+          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_IOS_LEARNER_PIN_D4 || secrets.MAESTRO_LEARNER_PIN_D4 }}
+          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_IOS_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
+          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_IOS_LEARNER_NAME || vars.MAESTRO_LEARNER_NAME }}
+          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_IOS_LEARNER_A_NAME || vars.MAESTRO_LEARNER_A_NAME }}
+          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_IOS_LEARNER_B_NAME || vars.MAESTRO_LEARNER_B_NAME }}
+          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_IOS_LEARNER_ID || vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_IOS_LEARNER2_ID || vars.MAESTRO_LEARNER2_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_IOS_QUIZ_ID || vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_IOS_ASSIGNMENT_ID || vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_IOS_RESOURCE_SLUG || vars.MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_IOS_PRO_SUBJECT || vars.MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_IOS_CAREGIVER_UNGRANTED_SECTION || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_ID || vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_NAME || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
+        run: |
+          MRC=0
+          maestro test .maestro --format junit --output "$RUNNER_TEMP/maestro-ios-report.xml" ${{ needs.seed-preflight.outputs.ios_tags }} || MRC=$?
+          if [ "$MRC" -ne 0 ]; then
+            # Simulator system+app log for the failure window (directive
+            # Phase 6.3) — best-effort, never masks the real exit code.
+            xcrun simctl spawn "$SIM_UDID" log show --style compact --last 45m > "$RUNNER_TEMP/simulator-log.txt" 2>/dev/null || true
+          fi
+          exit $MRC
+
+      - name: Upload run results (JUnit + toolchain manifest)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-ios-results-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/maestro-ios-report.xml
+            ${{ runner.temp }}/toolchain-ios.txt
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload simulator log (device-side diagnostics)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-ios-simlog-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/simulator-log.txt
+          retention-days: 7
+          if-no-files-found: ignore
 
       # The debug output is NOT log-masked: Maestro embeds the full MAESTRO_*
       # env in every commands-*.json and logs typed passwords verbatim
@@ -649,15 +952,15 @@ jobs:
         if: failure()
         env:
           SCRUB_VALUES: |-
-            ${{ secrets.MAESTRO_PARENT_EMAIL }}
-            ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-            ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
-            ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
-            ${{ secrets.MAESTRO_TEACHER_EMAIL }}
-            ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
-            ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
-            ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
-            ${{ secrets.MAESTRO_INVITE_TOKEN }}
+            ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+            ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+            ${{ secrets.MAESTRO_IOS_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
+            ${{ secrets.MAESTRO_IOS_CAREGIVER_PASSWORD || secrets.MAESTRO_CAREGIVER_PASSWORD }}
+            ${{ secrets.MAESTRO_IOS_TEACHER_EMAIL || secrets.MAESTRO_TEACHER_EMAIL }}
+            ${{ secrets.MAESTRO_IOS_TEACHER_PASSWORD || secrets.MAESTRO_TEACHER_PASSWORD }}
+            ${{ secrets.MAESTRO_IOS_THERAPIST_EMAIL || secrets.MAESTRO_THERAPIST_EMAIL }}
+            ${{ secrets.MAESTRO_IOS_THERAPIST_PASSWORD || secrets.MAESTRO_THERAPIST_PASSWORD }}
+            ${{ secrets.MAESTRO_IOS_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
         run: |
           python3 - <<'EOF'
           import os, pathlib
