@@ -26,7 +26,8 @@ import type { OtpErrorKind } from "./clerk-errors";
 export type VerifyOutcome =
   | { kind: "exchange" }
   | { kind: "mfa" }
-  | { kind: "error"; error: OtpErrorKind };
+  /** `blockedField` accompanies "incomplete": the Clerk field still required. */
+  | { kind: "error"; error: OtpErrorKind; blockedField?: string };
 
 const VERIFY_TIMEOUT_MS = 10_000;
 const SMS_DELAYED_HELP_MS = 45_000;
@@ -91,14 +92,11 @@ export function CodeVerifyScreen({
           } else {
             trackAuthEvent("auth_otp_failed", {
               channel,
-              reason:
-                outcome.error === "incorrect"
-                  ? "incorrect"
-                  : outcome.error === "expired"
-                    ? "expired"
-                    : outcome.error === "abuse_paused"
-                      ? "abuse"
-                      : "rate",
+              // Report the kind itself: the previous chain collapsed service,
+              // offline and incomplete into "rate", so a config failure looked
+              // like a rate limit in telemetry.
+              reason: outcome.error === "abuse_paused" ? "abuse" : outcome.error,
+              ...(outcome.blockedField ? { missing: outcome.blockedField } : {}),
             });
             setError(outcome.error);
             setPending(false);
@@ -160,7 +158,9 @@ export function CodeVerifyScreen({
                   ? tSms("abuse")
                   : error === "offline"
                     ? t("offline")
-                    : t("service")}
+                    : error === "incomplete"
+                      ? t("incomplete")
+                      : t("service")}
         </Banner>
       )}
 
@@ -178,7 +178,7 @@ export function CodeVerifyScreen({
             if (error === "incorrect") setError(null);
           }}
           onComplete={verify}
-          disabled={pending || error === "abuse_paused"}
+          disabled={pending || error === "abuse_paused" || error === "incomplete"}
           error={error === "incorrect" || error === "expired"}
           label={t("inputLabel")}
         />
@@ -191,7 +191,7 @@ export function CodeVerifyScreen({
           shape="rounded"
           fullWidth
           loading={pending}
-          disabled={code.length < 6 || error === "abuse_paused"}
+          disabled={code.length < 6 || error === "abuse_paused" || error === "incomplete"}
           onClick={() => verify(code)}
         >
           {t("cta")}
@@ -201,7 +201,7 @@ export function CodeVerifyScreen({
       <div className="mt-4 text-center">
         <ResendButton
           seconds={30}
-          disabled={error === "abuse_paused" || error === "rate_limited"}
+          disabled={error === "abuse_paused" || error === "rate_limited" || error === "incomplete"}
           onResend={async () => {
             setError(null);
             setCode("");

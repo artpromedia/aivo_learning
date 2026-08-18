@@ -402,6 +402,7 @@
       "rate": "Trop de tentatives. Pour votre sécurité, patientez environ 15 minutes — ou utilisez une autre méthode ci-dessous.",
       "offline": "Vous êtes hors ligne. Reconnectez-vous et réessayez — votre code fonctionne toujours.",
       "service": "Nous avons du mal à vérifier les codes pour le moment. Votre compte est en sécurité — réessayez dans quelques minutes.",
+      "incomplete": "Ce code était correct, mais nous n'avons pas pu finaliser la création de votre compte. Essayez une autre option ci-dessous ou contactez l'assistance : nous vous aiderons à vous connecter.",
       "inputLabel": "Code de vérification pour adultes à 6 chiffres",
       "cta": "Vérifier et continuer",
       "resend": "Renvoyer le code",

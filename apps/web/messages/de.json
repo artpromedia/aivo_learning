@@ -402,6 +402,7 @@
       "rate": "Zu viele Versuche. Warten Sie zu Ihrer Sicherheit etwa 15 Minuten — oder nutzen Sie unten eine andere Methode.",
       "offline": "Sie sind offline. Stellen Sie die Verbindung wieder her und versuchen Sie es erneut — Ihr Code ist weiterhin gültig.",
       "service": "Wir haben gerade Schwierigkeiten, Codes zu prüfen. Ihr Konto ist sicher — bitte versuchen Sie es in ein paar Minuten erneut.",
+      "incomplete": "Der Code war richtig, aber wir konnten die Einrichtung deines Kontos nicht abschließen. Probiere unten eine andere Option oder wende dich an den Support – wir helfen dir beim Anmelden.",
       "inputLabel": "6-stelliger Bestätigungscode für Erwachsene",
       "cta": "Bestätigen und fortfahren",
       "resend": "Code erneut senden",

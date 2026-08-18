@@ -9,7 +9,7 @@ import * as React from "react";
 import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
 import { CodeVerifyScreen, type VerifyOutcome } from "./CodeVerifyScreen";
-import { mapOtpError } from "./clerk-errors";
+import { mapOtpError, signUpBlockedField } from "./clerk-errors";
 import { maskPhone, phoneTail } from "./mask";
 import type { PhoneCodeFactor } from "@clerk/nextjs/types";
 
@@ -43,6 +43,11 @@ export function PhoneVerify() {
           await setActiveFromSignUp({ session: res.createdSessionId });
           return { kind: "exchange" };
         }
+        // The code verified, but the instance still demands a field this flow
+        // never collects (phone/username/password/legal). Say so honestly —
+        // "trouble checking codes" would be a lie the person cannot act on.
+        const blockedField = signUpBlockedField(res);
+        if (blockedField) return { kind: "error", error: "incomplete", blockedField };
         return { kind: "error", error: "service" };
       }
       return { kind: "error", error: "service" };

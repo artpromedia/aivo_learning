@@ -35,7 +35,8 @@ const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> = {
   auth_method_selected: ["method"],
   auth_otp_requested: ["channel", "resend"],
   auth_otp_verified: ["channel"],
-  auth_otp_failed: ["channel", "reason"],
+  // `missing`: the Clerk sign-up field still required (enum name, no PII).
+  auth_otp_failed: ["channel", "reason", "missing"],
   auth_social_started: ["provider"],
   auth_social_completed: ["provider"],
   auth_social_failed: ["provider", "reason"],

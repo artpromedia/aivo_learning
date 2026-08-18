@@ -402,6 +402,7 @@
       "rate": "Muitas tentativas. Para sua segurança, aguarde uns 15 minutos — ou use outro método abaixo.",
       "offline": "Você está offline. Reconecte-se e tente novamente — seu código continua valendo.",
       "service": "Estamos com dificuldade para verificar códigos agora. Sua conta está segura — tente novamente em alguns minutos.",
+      "incomplete": "Esse código estava correto, mas não conseguimos concluir a criação da sua conta. Tente outra opção abaixo ou fale com o suporte e vamos ajudar você a entrar.",
       "inputLabel": "Código de verificação para adultos de 6 dígitos",
       "cta": "Verificar e continuar",
       "resend": "Reenviar código",

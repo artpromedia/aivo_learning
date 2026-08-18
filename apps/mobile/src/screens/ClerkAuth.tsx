@@ -364,6 +364,18 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
     [busy, signIn, signUp, go, errorMessage],
   );
 
+  /**
+   * A verified code can still leave the sign-up at `missing_requirements`:
+   * the instance demands a field this passwordless parent flow never asks for
+   * (phone, username, password, legal acceptance). Reporting that as a code
+   * or service failure is a lie the person cannot act on — web parity, see
+   * signUpBlockedField in apps/web/.../clerk-errors.ts.
+   */
+  const signUpIsBlocked = React.useCallback(
+    () => signUp.status === "missing_requirements",
+    [signUp],
+  );
+
   const verifyEmailCode = React.useCallback(
     async (code: string, flow: CodeFlow) => {
       if (busy) return;
@@ -382,7 +394,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
             return;
           }
         } else {
-          setError(t("code.service"));
+          setError(signUpIsBlocked() ? t("code.incomplete") : t("code.service"));
         }
       } else {
         const { error } = await signIn.emailCode.verifyCode({ code });
@@ -478,7 +490,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
             return;
           }
         } else {
-          setError(t("code.service"));
+          setError(signUpIsBlocked() ? t("code.incomplete") : t("code.service"));
         }
       } else {
         const { error } = await signIn.phoneCode.verifyCode({ code });
