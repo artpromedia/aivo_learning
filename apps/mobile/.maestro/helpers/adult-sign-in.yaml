@@ -24,10 +24,11 @@ appId: com.aivo.mobile
       visible: "Open in .*AIVO.*"
     commands:
       - tapOn: "Cancel"
-# The splash auto-advances; wait for the sign-in card.
-- extendedWaitUntil:
-    visible: "Welcome back"
-    timeout: 20000
+# The splash auto-advances; open the legacy door and wait for the sign-in
+# card. The door is explicit because the adult surface depends on the build's
+# auth mode — see helpers/legacy-door.yaml.
+- runFlow:
+    file: legacy-door.yaml
 - tapOn: ${ROLE_LABEL}
 - tapOn: "Enter your email address"
 - inputText: ${EMAIL}
