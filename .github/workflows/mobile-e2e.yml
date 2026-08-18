@@ -259,9 +259,26 @@ jobs:
       # Expo template so it installs on an emulator with no keystore secrets.
       # JAVA_TOOL_OPTIONS is cleared: AGP misreads its "Picked up …" stderr
       # line as a prefab failure (runbook section: CXX1210).
+      #
+      # This build is a TEST FIXTURE for the x86_64 emulator two steps down —
+      # never a shipped artifact — so it drops work that only matters for a
+      # store binary (nightlies #69/#70, 2026-08-18, blew the 90-min job
+      # budget inside this step and the runner was reclaimed mid-build):
+      #   • x86_64 only: the other three ABIs cost the native-module
+      #     CMake/NDK matrix (nitro-modules per-ABI configure+build) and can
+      #     never be installed on this emulator. Same sources, same JS
+      #     bundle — behavior coverage is unchanged.
+      #   • lintVital* excluded: measured as the largest single time sinks
+      #     (…:lesson-lock:lintVitalAnalyzeRelease alone ~5 min; both dead
+      #     runs died inside a lintVital task). It exists to stop a BROKEN
+      #     RELEASE reaching a store; the store pipeline (eas build via
+      #     mobile.yml) still runs it — nothing shipped loses the check.
       - name: Build release APK
         working-directory: apps/mobile/android
-        run: env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon
+        run: >-
+          env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon
+          -PreactNativeArchitectures=x86_64
+          -x lintVitalRelease -x lintVitalReportRelease -x lintVitalAnalyzeRelease
 
       # The emulator step still ahead needs the freed space (system image +
       # AVD userdata); only the APK under app/build/outputs is consumed from
@@ -367,6 +384,52 @@ jobs:
             PKG=$(node -p "require('./apps/mobile/app.json').expo.android.package"); if ! adb shell pm set-app-links --package "$PKG" 2 app.aivolearning.com || ! adb shell pm set-app-links-user-selection --user 0 --package "$PKG" true app.aivolearning.com; then echo "::warning::app-link approval failed — https universal-link flows may open Chrome instead of the app"; fi
             adb shell pm get-app-links "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
             maestro test apps/mobile/.maestro ${{ steps.scope.outputs.tag_args }}
+
+      # The debug output is NOT log-masked: Maestro embeds the full MAESTRO_*
+      # env in every commands-*.json and logs typed passwords verbatim
+      # ("Inputting text: …") in maestro.log — GitHub secret masking applies
+      # to LOGS, never to artifact contents, so uploading unscrubbed output
+      # hands the seeded E2E credentials to anyone with read access to
+      # Actions artifacts. Replace every secret VALUE before upload. Values
+      # under 4 chars (the single PIN digits) cannot be replaced safely — a
+      # lone digit substitution would corrupt the JSON — and a single digit
+      # identifies nothing on its own.
+      - name: Scrub credentials from Maestro debug output
+        if: failure()
+        env:
+          SCRUB_VALUES: |-
+            ${{ secrets.MAESTRO_PARENT_EMAIL }}
+            ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+            ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+            ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
+            ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+            ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+            ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+            ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+            ${{ secrets.MAESTRO_INVITE_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import os, pathlib
+          values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          root = pathlib.Path.home() / ".maestro" / "tests"
+          scrubbed = files = 0
+          if root.is_dir():
+              for f in root.rglob("*"):
+                  if not f.is_file() or f.suffix in {".png", ".mp4"}:
+                      continue
+                  try:
+                      text = f.read_text(errors="surrogateescape")
+                  except OSError:
+                      continue
+                  out = text
+                  for v in values:
+                      out = out.replace(v, "[scrubbed]")
+                  if out != text:
+                      f.write_text(out, errors="surrogateescape")
+                      scrubbed += 1
+                  files += 1
+          print(f"scrubbed {scrubbed} of {files} files")
+          EOF
 
       # Maestro writes screenshots + view hierarchies for failed flows — the
       # only way to debug a device failure after the runner is gone.
@@ -572,6 +635,52 @@ jobs:
           MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
           MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_FOREIGN_LEARNER_NAME }}
         run: maestro test .maestro --exclude-tags android,android-only,deeplink
+
+      # The debug output is NOT log-masked: Maestro embeds the full MAESTRO_*
+      # env in every commands-*.json and logs typed passwords verbatim
+      # ("Inputting text: …") in maestro.log — GitHub secret masking applies
+      # to LOGS, never to artifact contents, so uploading unscrubbed output
+      # hands the seeded E2E credentials to anyone with read access to
+      # Actions artifacts. Replace every secret VALUE before upload. Values
+      # under 4 chars (the single PIN digits) cannot be replaced safely — a
+      # lone digit substitution would corrupt the JSON — and a single digit
+      # identifies nothing on its own.
+      - name: Scrub credentials from Maestro debug output
+        if: failure()
+        env:
+          SCRUB_VALUES: |-
+            ${{ secrets.MAESTRO_PARENT_EMAIL }}
+            ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+            ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+            ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
+            ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+            ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+            ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+            ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
+            ${{ secrets.MAESTRO_INVITE_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import os, pathlib
+          values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          root = pathlib.Path.home() / ".maestro" / "tests"
+          scrubbed = files = 0
+          if root.is_dir():
+              for f in root.rglob("*"):
+                  if not f.is_file() or f.suffix in {".png", ".mp4"}:
+                      continue
+                  try:
+                      text = f.read_text(errors="surrogateescape")
+                  except OSError:
+                      continue
+                  out = text
+                  for v in values:
+                      out = out.replace(v, "[scrubbed]")
+                  if out != text:
+                      f.write_text(out, errors="surrogateescape")
+                      scrubbed += 1
+                  files += 1
+          print(f"scrubbed {scrubbed} of {files} files")
+          EOF
 
       - name: Upload Maestro debug output
         if: failure()

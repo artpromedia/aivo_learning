@@ -32,8 +32,11 @@ tags:
     timeout: 10000
 - tapOn: "name@example.com"
 - inputText: ${MAESTRO_CLERK_EMAIL}
-- hideKeyboard
-- tapOn: "Email me a code"
+# Submit with the keyboard's return key — the input wires onSubmitEditing to
+# the same submit as the CTA. The previous hideKeyboard + CTA tap died on
+# Maestro's iOS keyboard dismissal ("Couldn't hide the keyboard", nightly
+# #70) before the submit ever happened.
+- pressKey: Enter
 # B2 · code entry — the OTP input autofocuses; test-mode code is fixed.
 - extendedWaitUntil:
     visible: "Check your email"
