@@ -203,7 +203,12 @@ export function Login() {
   // learner toggle inside the Clerk start hands back to the picker below.
   if (mode === "adult" && clerkAdult && !legacyDoor) {
     return (
-      <View style={{ flex: 1 }}>
+      // auth-signed-out-root: mode-independent anchor for the signed-out
+      // surface (this wrapper and the legacy ScrollView below carry the same
+      // id — exactly one renders at a time). E2E waits on it before opening
+      // deep links: a VIEW intent that arrives before the JS tree has mounted
+      // is dropped by the platform, never delivered to the Linking listener.
+      <View style={{ flex: 1 }} testID="auth-signed-out-root">
         {adultRelease ? (
           <View style={s.adultReleaseBanner} accessibilityRole="alert" testID="auth-adult-release">
             <Text style={s.adultReleaseTitle}>{ta("learner.adultOnly")}</Text>
@@ -216,7 +221,7 @@ export function Login() {
   }
 
   return (
-    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" testID="auth-signed-out-root">
       <View style={s.card} testID={mode === "adult" ? "auth-legacy-screen" : undefined}>
         <Image source={LOGO} style={s.logo} />
 

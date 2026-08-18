@@ -22,6 +22,21 @@
 # Preconditions: the app is RUNNING (launched by the caller) and signed out.
 appId: com.aivo.mobile
 ---
+# PROVE THE APP IS INTERACTIVE BEFORE OPENING THE LINK. launchApp returns
+# when the ACTIVITY is up, not when React has mounted — and a VIEW intent
+# that lands before App.tsx's Linking listener subscribes is dropped by the
+# platform, unrecoverable (getInitialURL only covers the LAUNCH intent).
+# That race killed all five legacy login flows in run #72: every one timed
+# out on auth-legacy-screen because the door link fired into an app whose JS
+# was still loading (clearState makes every launch a cold start on a
+# release build). auth-signed-out-root is the mode-independent signed-out
+# anchor (Login.tsx renders it around BOTH the Clerk start and the legacy
+# card), so this wait is correct in every auth mode; once it is visible the
+# mount effects that registered the listener have long since flushed.
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
 - openLink: "aivo://signin?method=legacy"
 # iOS only: SpringBoard confirms custom-scheme opens with `Open in "AIVO
 # Learning"?`. Confirm it — an unconfirmed dialog outlives the step and
