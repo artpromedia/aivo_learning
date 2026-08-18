@@ -12,6 +12,12 @@ tags:
       EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
       PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
 # Caregiver home greeting (static text on CaregiverHome).
+# Role identity by shell anchor, not home copy: the previous wait targeted
+# a greeting fragment ("Hi there") that depends on the profile read and the
+# account's name fields — a successful sign-in can still time out on it.
+# shell-body-<role> proves the server resolved THIS role and its shell
+# composition rendered.
 - extendedWaitUntil:
-    visible: "Hi there"
+    visible:
+      id: "shell-body-caregiver"
     timeout: 20000

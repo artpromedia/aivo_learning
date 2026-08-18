@@ -631,7 +631,9 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload logcat (device-side diagnostics)
-        if: failure()
+        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # per-flow debug evidence Maestro wrote before the kill.
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-android-logcat-${{ github.sha }}-${{ github.run_attempt }}
@@ -649,7 +651,9 @@ jobs:
       # replaced safely — a lone digit substitution would corrupt the JSON —
       # and a single digit identifies nothing on its own.
       - name: Scrub credentials from Maestro debug output
-        if: failure()
+        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # per-flow debug evidence Maestro wrote before the kill.
+        if: failure() || cancelled()
         env:
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
@@ -688,7 +692,9 @@ jobs:
       # Maestro writes screenshots + view hierarchies for failed flows — the
       # only way to debug a device failure after the runner is gone.
       - name: Upload Maestro debug output
-        if: failure()
+        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # per-flow debug evidence Maestro wrote before the kill.
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-android-debug-${{ github.sha }}
@@ -704,7 +710,9 @@ jobs:
       # readable without downloading anything. Input values are deliberately
       # excluded from the trail (Maestro logs typed text verbatim).
       - name: Surface Maestro failure evidence in the job log
-        if: failure()
+        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # per-flow debug evidence Maestro wrote before the kill.
+        if: failure() || cancelled()
         working-directory: ${{ github.workspace }}
         run: |
           ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
@@ -980,7 +988,9 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload simulator log (device-side diagnostics)
-        if: failure()
+        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # per-flow debug evidence Maestro wrote before the kill.
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-ios-simlog-${{ github.sha }}-${{ github.run_attempt }}
@@ -998,7 +1008,9 @@ jobs:
       # lone digit substitution would corrupt the JSON — and a single digit
       # identifies nothing on its own.
       - name: Scrub credentials from Maestro debug output
-        if: failure()
+        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # per-flow debug evidence Maestro wrote before the kill.
+        if: failure() || cancelled()
         env:
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
@@ -1035,7 +1047,9 @@ jobs:
           EOF
 
       - name: Upload Maestro debug output
-        if: failure()
+        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # per-flow debug evidence Maestro wrote before the kill.
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-ios-debug-${{ github.sha }}

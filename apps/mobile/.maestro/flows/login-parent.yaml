@@ -13,6 +13,12 @@ tags:
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # Parent home — static roster hint under the greeting.
+# Role identity by shell anchor, not home copy: the previous wait targeted
+# copy that only the roster TAB renders ("Tap a learner to see progress, goals, an…" is
+# not on the landing home), so a fully successful sign-in still timed out
+# (run #78, first executed device evidence). shell-body-<role> proves the
+# server resolved THIS role and its shell composition rendered.
 - extendedWaitUntil:
-    visible: "Tap a learner to see progress, goals, and their care team."
+    visible:
+      id: "shell-body-parent"
     timeout: 20000
