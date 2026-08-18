@@ -622,6 +622,12 @@
       "cta": "Continuer",
       "back": "Retour à la connexion",
       "domainUnknown": "Nous n'avons pas trouvé de connexion d'organisation pour ce domaine d'e-mail. Vérifiez l'adresse, ou continuez avec un e-mail ou un téléphone."
+    },
+    "webSignup": {
+      "title": "Créez votre compte sur le web",
+      "body": "Pour nous protéger des inscriptions automatisées, les nouveaux comptes se créent sur aivolearning.com. Créez le vôtre là-bas, puis revenez vous connecter ici.",
+      "cta": "Ouvrir aivolearning.com",
+      "back": "Retour à la connexion"
     }
   },
   "onboarding": {

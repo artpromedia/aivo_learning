@@ -96,6 +96,9 @@ export function CallbackScreen({ provider }: { provider: string }) {
         <p className="mx-auto mt-3 max-w-sm text-[15px] text-muted">
           {providerName ? t("privacy", { provider: providerName }) : t("connectingBody")}
         </p>
+        {/* The OAuth sign-up transfer runs while this state shows; Clerk
+            mounts its smart CAPTCHA here if the instance challenges it. */}
+        <div id="clerk-captcha" data-testid="clerk-captcha" className="empty:hidden mx-auto mt-4" />
       </div>
     );
   }

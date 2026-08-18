@@ -136,6 +136,9 @@ export function PhoneEntry() {
           listLabel={t("countryList")}
           error={error === "invalid"}
         />
+        {/* Clerk mounts its smart CAPTCHA here during signUp.create when the
+            instance has bot protection on; stays empty unless challenged. */}
+        <div id="clerk-captcha" data-testid="clerk-captcha" className="empty:hidden mt-3" />
         <div className="mt-5">
           <Button type="submit" size="lg" shape="rounded" fullWidth loading={pending} disabled={!ready}>
             {t("cta")}

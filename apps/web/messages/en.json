@@ -656,6 +656,12 @@
       "cta": "Continue",
       "back": "Back to sign-in",
       "domainUnknown": "We couldn't find an organization sign-in for that email domain. Check the address, or continue with email or phone instead."
+    },
+    "webSignup": {
+      "title": "Create your account on the web",
+      "body": "To protect against automated sign-ups, new accounts start at aivolearning.com. Create yours there, then come back and sign in here.",
+      "cta": "Open aivolearning.com",
+      "back": "Back to sign-in"
     }
   },
   "onboarding": {

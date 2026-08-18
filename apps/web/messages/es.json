@@ -622,6 +622,12 @@
       "cta": "Continuar",
       "back": "Volver al inicio de sesión",
       "domainUnknown": "No encontramos un acceso de organización para ese dominio de correo. Revisa la dirección o continúa con correo o teléfono."
+    },
+    "webSignup": {
+      "title": "Crea tu cuenta en la web",
+      "body": "Para protegernos de registros automatizados, las cuentas nuevas se crean en aivolearning.com. Crea la tuya allí y luego vuelve aquí para iniciar sesión.",
+      "cta": "Abrir aivolearning.com",
+      "back": "Volver a iniciar sesión"
     }
   },
   "onboarding": {

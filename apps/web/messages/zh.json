@@ -622,6 +622,12 @@
       "cta": "继续",
       "back": "返回登录",
       "domainUnknown": "我们没有找到该邮箱域名对应的组织登录。请检查地址，或改用邮箱或手机号继续。"
+    },
+    "webSignup": {
+      "title": "在网页上创建账户",
+      "body": "为防止自动注册，新账户需在 aivolearning.com 创建。请先在网页创建账户，然后回到这里登录。",
+      "cta": "打开 aivolearning.com",
+      "back": "返回登录"
     }
   },
   "onboarding": {

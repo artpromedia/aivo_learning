@@ -51,6 +51,7 @@ import { Icon } from "@mobile/icons";
 import { OtpInput } from "@mobile/components/auth/OtpInput";
 import { exchangeClerkSession, type ClerkSessionOutcome } from "@mobile/auth";
 import type { ClerkTokenSource } from "@mobile/clerkExchange";
+import { isCaptchaBlocked, webSignupUrl } from "@mobile/clerkErrors";
 import { useApp } from "@mobile/AppContext";
 
 // Finishes any auth session the OS browser left half-open (no-op on native
@@ -252,7 +253,11 @@ type Step =
   | { id: "password" }
   | { id: "sso" }
   | { id: "mfa" }
-  | { id: "exchange" };
+  | { id: "exchange" }
+  // Bot protection (smart CAPTCHA) cannot mount in a native app, so when the
+  // instance challenges a NEW account's signUp.create, registration finishes
+  // on the web and the user signs in here afterwards (see clerkErrors.ts).
+  | { id: "web-signup" };
 
 export interface ClerkAdultAuthProps {
   /** Pre-selected plan from an aivo://signin?plan=… link — forwarded into the
@@ -340,7 +345,13 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
         }
         setError(t("social.errorBody"));
       } catch (e) {
-        setError(isClerkAPIResponseError(e) ? t("social.errorBody") : t("code.offline"));
+        if (isClerkAPIResponseError(e) && e.errors.some((err) => isCaptchaBlocked(err))) {
+          // The provider round-trip succeeded but the instance's bot
+          // protection blocked the native sign-up transfer — web hand-off.
+          go({ id: "web-signup" });
+        } else {
+          setError(isClerkAPIResponseError(e) ? t("social.errorBody") : t("code.offline"));
+        }
       } finally {
         setBusy(false);
       }
@@ -372,6 +383,10 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
             return;
           }
           setError(errorMessage(sent.error));
+        } else if (isCaptchaBlocked(created.error)) {
+          // The instance's bot protection blocked a NATIVE sign-up (no DOM
+          // for the CAPTCHA widget). Not an outage — hand off to the web.
+          go({ id: "web-signup" });
         } else {
           setError(errorMessage(created.error));
         }
@@ -476,6 +491,9 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
           // off/unconfigured) — mirror the web's "unavailable" guidance
           // instead of blaming the user's typing.
           setError(phoneParamRejected(sent.error.code) ? t("phone.unavailable") : errorMessage(sent.error));
+        } else if (isCaptchaBlocked(created.error)) {
+          // Same native CAPTCHA wall as the email lane — web hand-off.
+          go({ id: "web-signup" });
         } else {
           setError(phoneParamRejected(created.error.code) ? t("phone.unavailable") : errorMessage(created.error));
         }
@@ -712,6 +730,8 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
           onBack={backToStart}
         />
       );
+    case "web-signup":
+      return <ClerkWebSignup onBack={backToStart} />;
     case "exchange":
       return <ClerkExchange plan={plan ?? undefined} onBackToStart={backToStart} />;
     default:
@@ -897,6 +917,34 @@ export function ClerkEmailEntry({
       />
       {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
       <Cta label={t("email.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(email.trim().toLowerCase())} testID="auth-clerk-email-submit" />
+    </ClerkCard>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// B1a · Web sign-up hand-off — the instance's bot protection (smart CAPTCHA)
+// cannot mount in a native app, so NEW accounts are created on the web and
+// signed in here afterwards. Reached only when signUp.create returns a
+// captcha_* code; existing accounts never see this screen.
+// ---------------------------------------------------------------------------
+
+export function ClerkWebSignup({ onBack }: { onBack: () => void }) {
+  const t = useTranslations("auth");
+  return (
+    <ClerkCard
+      title={t("webSignup.title")}
+      sub={t("webSignup.body")}
+      onBack={onBack}
+      backLabel={t("webSignup.back")}
+      testID="auth-clerk-web-signup-screen"
+    >
+      <Cta
+        label={t("webSignup.cta")}
+        busy={false}
+        disabled={false}
+        onPress={() => void WebBrowser.openBrowserAsync(webSignupUrl())}
+        testID="auth-web-signup-open"
+      />
     </ClerkCard>
   );
 }
