@@ -282,6 +282,12 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
   const { startSSOFlow } = useSSO();
 
   const [step, setStep] = React.useState<Step>({ id: "start" });
+  // Diagnostic only: the Clerk machine code behind the CURRENT banner. Never
+  // shown to anyone — it is rendered into a zero-size node so a failing E2E
+  // hierarchy names the exact code instead of leaving us to guess from copy
+  // (run #83: a wrong OTP produced the generic "trouble checking codes"
+  // banner, and nothing in the artifacts said which code Clerk returned).
+  const [errorCode, setErrorCode] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
@@ -311,6 +317,15 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       return t("code.service");
     },
     [t],
+  );
+
+  /** Set the banner AND remember the machine code for the diagnostic node. */
+  const showError = React.useCallback(
+    (error: { code?: string } | null): void => {
+      setErrorCode(error?.code ?? null);
+      showError((error));
+    },
+    [errorMessage],
   );
 
   // ── Social (D) ────────────────────────────────────────────────────────────
@@ -383,16 +398,16 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
             setBusy(false);
             return;
           }
-          setError(errorMessage(sent.error));
+          showError((sent.error));
         } else if (isCaptchaBlocked(created.error)) {
           // The instance's bot protection blocked a NATIVE sign-up (no DOM
           // for the CAPTCHA widget). Not an outage — hand off to the web.
           go({ id: "web-signup" });
         } else {
-          setError(errorMessage(created.error));
+          showError((created.error));
         }
       } else {
-        setError(errorMessage(error));
+        showError((error));
       }
       setBusy(false);
     },
@@ -419,10 +434,10 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       if (flow === "signup") {
         const { error } = await signUp.verifications.verifyEmailCode({ code });
         if (error) {
-          setError(errorMessage(error));
+          showError((error));
         } else if (signUp.status === "complete") {
           const fin = await signUp.finalize();
-          if (fin.error) setError(errorMessage(fin.error));
+          if (fin.error) showError((fin.error));
           else {
             go({ id: "exchange" });
             setBusy(false);
@@ -434,10 +449,10 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       } else {
         const { error } = await signIn.emailCode.verifyCode({ code });
         if (error) {
-          setError(errorMessage(error));
+          showError((error));
         } else if (signIn.status === "complete") {
           const fin = await signIn.finalize();
-          if (fin.error) setError(errorMessage(fin.error));
+          if (fin.error) showError((fin.error));
           else {
             go({ id: "exchange" });
             setBusy(false);
@@ -461,7 +476,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       setError(null);
       const { error } =
         flow === "signup" ? await signUp.verifications.sendEmailCode() : await signIn.emailCode.sendCode();
-      if (error) setError(errorMessage(error));
+      if (error) showError((error));
     },
     [signIn, signUp, errorMessage],
   );
@@ -503,7 +518,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       } else if (error.code === "too_many_requests") {
         setError(t("sms.abuse"));
       } else {
-        setError(errorMessage(error));
+        showError((error));
       }
       setBusy(false);
     },
@@ -518,10 +533,10 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       if (flow === "signup") {
         const { error } = await signUp.verifications.verifyPhoneCode({ code });
         if (error) {
-          setError(errorMessage(error));
+          showError((error));
         } else if (signUp.status === "complete") {
           const fin = await signUp.finalize();
-          if (fin.error) setError(errorMessage(fin.error));
+          if (fin.error) showError((fin.error));
           else {
             go({ id: "exchange" });
             setBusy(false);
@@ -533,10 +548,10 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       } else {
         const { error } = await signIn.phoneCode.verifyCode({ code });
         if (error) {
-          setError(errorMessage(error));
+          showError((error));
         } else if (signIn.status === "complete") {
           const fin = await signIn.finalize();
-          if (fin.error) setError(errorMessage(fin.error));
+          if (fin.error) showError((fin.error));
           else {
             go({ id: "exchange" });
             setBusy(false);
@@ -560,7 +575,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       setError(null);
       const { error } =
         flow === "signup" ? await signUp.verifications.sendPhoneCode() : await signIn.phoneCode.sendCode();
-      if (error) setError(errorMessage(error));
+      if (error) showError((error));
     },
     [signIn, signUp, errorMessage],
   );
@@ -583,11 +598,11 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
         } else if (error.code === "too_many_requests") {
           setError(t("code.rate"));
         } else {
-          setError(errorMessage(error));
+          showError((error));
         }
       } else if (signIn.status === "complete") {
         const fin = await signIn.finalize();
-        if (fin.error) setError(errorMessage(fin.error));
+        if (fin.error) showError((fin.error));
         else {
           go({ id: "exchange" });
           setBusy(false);
@@ -683,6 +698,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
   const view: Step =
     (step.id === "phone" || step.id === "sms-code") && !clerkSmsEnabled() ? { id: "start" } : step;
 
+  const stepView = ((): React.ReactElement => {
   switch (view.id) {
     case "email":
       return (
@@ -758,6 +774,16 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
         />
       );
   }
+  })();
+
+  return (
+    <>
+      {stepView}
+      {/* Zero-size, no copy, no PII: purely so a failure hierarchy names the
+          Clerk error code. */}
+      {errorCode ? <View testID={`auth-error-code-${errorCode}`} collapsable={false} /> : null}
+    </>
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -1532,6 +1558,13 @@ export function ClerkExchange({
       : terminalKey[phase.reason];
   return (
     <View style={s.exchangeState} testID="auth-clerk-exchange-state">
+      {/* Zero-size diagnostic: the terminal REASON, so a failing hierarchy
+          distinguishes "identity-svc refused the token" (unauthorized) from
+          a deactivated account or a suspended tenant. Run #83 reached this
+          state and only the shared "expired" copy was visible. */}
+      {phase.id !== "collision" ? (
+        <View testID={`auth-exchange-reason-${phase.reason}`} collapsable={false} />
+      ) : null}
       <ClerkCard
         title={t(keys.title)}
         sub={t(keys.body)}

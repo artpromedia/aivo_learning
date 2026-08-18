@@ -23,7 +23,21 @@ tags:
     visible:
       id: "auth-clerk-email-screen"
     timeout: 15000
-- tapOn: "Back to sign-in"
+# The e-mail field autofocuses, so the soft keyboard (and, on a fresh
+# emulator, Gboard's one-time clipboard tutorial — run #83's hierarchy shows
+# it covering the card) sits over the back link. Use the platform's own back
+# gesture on Android, which also exercises the app's BackHandler contract;
+# iOS keeps the link tap, where no such overlay exists.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Back to sign-in"
 - extendedWaitUntil:
     visible:
       id: "auth-clerk-start-screen"

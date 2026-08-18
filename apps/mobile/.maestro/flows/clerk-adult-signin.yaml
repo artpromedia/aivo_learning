@@ -50,11 +50,21 @@ tags:
     commands:
       - eraseText: 64
       - inputText: ${MAESTRO_CLERK_EMAIL}
-# Submit with the keyboard's return key — the input wires onSubmitEditing to
-# the same submit as the CTA. The previous hideKeyboard + CTA tap died on
-# Maestro's iOS keyboard dismissal ("Couldn't hide the keyboard", nightly
-# #70) before the submit ever happened.
-- pressKey: Enter
+# Submit: Android's return key fires onSubmitEditing (proved in run #83 —
+# the code screen appeared and the exchange ran). On iOS the same keypress
+# never submits: both #72 and #83 stalled on this screen. Tap the CTA there
+# instead — the iOS-only KeyboardAvoidingView keeps it above the keyboard.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Enter
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "auth-clerk-email-submit"
 # B2 · code entry — focus the OTP input explicitly (autofocus is no longer
 # load-bearing, spec §7); test-mode code is fixed.
 - extendedWaitUntil:
