@@ -26,9 +26,26 @@
 const BASE = (process.env.EXPO_PUBLIC_API_URL || "https://staging.aivolearning.com").replace(/\/$/, "");
 const NATIVE = { "x-aivo-client": "native", accept: "application/json" };
 
+/**
+ * Suite scoping: REQUIRED_FIXTURES (space-separated MAESTRO_* names, computed
+ * by seed-preflight from the fixture manifest for the SELECTED flows) decides
+ * which failures BLOCK. A check whose driving fixture is not required by this
+ * run still executes and still prints — a broken fixture must stay visible —
+ * but reports as ADVISORY and does not fail the run. First live execution
+ * proved why: the auth smoke was blocked by a dead INVITE token no auth flow
+ * reads. Unset/empty REQUIRED_FIXTURES = everything blocks (standalone use).
+ */
+const REQUIRED = new Set((process.env.REQUIRED_FIXTURES || "").split(/\s+/).filter(Boolean));
+const isRequired = (fixture) => REQUIRED.size === 0 || REQUIRED.has(fixture);
+
 const results = [];
-const record = (tier, name, ok, detail = "") =>
+const record = (tier, name, ok, detail = "", fixture = null) => {
+  if (!ok && tier !== "UNVERIFIED" && fixture && !isRequired(fixture)) {
+    results.push({ tier: "ADVISORY", name, ok: false, detail: `${detail} (fixture not needed by this suite — not blocking)` });
+    return;
+  }
   results.push({ tier, name, ok, detail });
+};
 
 async function post(path, body, headers = {}) {
   return fetch(`${BASE}${path}`, {
@@ -38,16 +55,16 @@ async function post(path, body, headers = {}) {
   });
 }
 
-async function signIn(role, email, password) {
+async function signIn(role, email, password, emailVar) {
   if (!email || !password) {
-    record("VERIFIED", `${role} authenticates`, false, "credentials not provided to this run");
+    record("VERIFIED", `${role} authenticates`, false, "credentials not provided to this run", emailVar);
     return null;
   }
   let res;
   try {
     res = await post("/api/auth/token", { email, password });
   } catch {
-    record("VERIFIED", `${role} authenticates`, false, "network error reaching staging");
+    record("VERIFIED", `${role} authenticates`, false, "network error reaching staging", emailVar);
     return null;
   }
   const body = await res.json().catch(() => null);
@@ -57,10 +74,10 @@ async function signIn(role, email, password) {
   }
   if (body?.status === "mfa_required") {
     // An MFA-armed seed account would hang every flow at the password step.
-    record("VERIFIED", `${role} authenticates`, false, "account unexpectedly requires MFA — flows cannot complete it");
+    record("VERIFIED", `${role} authenticates`, false, "account unexpectedly requires MFA — flows cannot complete it", emailVar);
     return null;
   }
-  record("VERIFIED", `${role} authenticates`, false, `HTTP ${res.status}`);
+  record("VERIFIED", `${role} authenticates`, false, `HTTP ${res.status}`, emailVar);
   return null;
 }
 
@@ -73,10 +90,10 @@ try {
 }
 
 // ── 2. Every adult seed authenticates ───────────────────────────────────────
-const parentToken = await signIn("parent", process.env.MAESTRO_PARENT_EMAIL, process.env.MAESTRO_PARENT_PASSWORD);
-await signIn("caregiver", process.env.MAESTRO_CAREGIVER_EMAIL, process.env.MAESTRO_CAREGIVER_PASSWORD);
-await signIn("teacher", process.env.MAESTRO_TEACHER_EMAIL, process.env.MAESTRO_TEACHER_PASSWORD);
-await signIn("therapist", process.env.MAESTRO_THERAPIST_EMAIL, process.env.MAESTRO_THERAPIST_PASSWORD);
+const parentToken = await signIn("parent", process.env.MAESTRO_PARENT_EMAIL, process.env.MAESTRO_PARENT_PASSWORD, "MAESTRO_PARENT_EMAIL");
+await signIn("caregiver", process.env.MAESTRO_CAREGIVER_EMAIL, process.env.MAESTRO_CAREGIVER_PASSWORD, "MAESTRO_CAREGIVER_EMAIL");
+await signIn("teacher", process.env.MAESTRO_TEACHER_EMAIL, process.env.MAESTRO_TEACHER_PASSWORD, "MAESTRO_TEACHER_EMAIL");
+await signIn("therapist", process.env.MAESTRO_THERAPIST_EMAIL, process.env.MAESTRO_THERAPIST_PASSWORD, "MAESTRO_THERAPIST_EMAIL");
 
 // ── 3. Parent session actually works (the app's own session probe) ──────────
 if (parentToken) {
@@ -97,9 +114,9 @@ if (invite) {
     const res = await fetch(`${BASE}/api/bff/identity/api/auth/invite/${encodeURIComponent(invite)}`, { headers: NATIVE });
     // 200 = previewable identity invite. 404/410 = consumed or expired — the
     // push-deeplink flow would render the wrong surface.
-    record("VERIFIED", "invite token previews", res.ok, `HTTP ${res.status}`);
+    record("VERIFIED", "invite token previews", res.ok, `HTTP ${res.status}`, "MAESTRO_INVITE_TOKEN");
   } catch {
-    record("VERIFIED", "invite token previews", false, "network error");
+    record("VERIFIED", "invite token previews", false, "network error", "MAESTRO_INVITE_TOKEN");
   }
 } else {
   record("UNVERIFIED", "invite token previews", true, "MAESTRO_INVITE_TOKEN not provided to this run");
@@ -118,15 +135,17 @@ try {
 const pins = ["MAESTRO_LEARNER_PIN_D1", "MAESTRO_LEARNER_PIN_D2", "MAESTRO_LEARNER_PIN_D3", "MAESTRO_LEARNER_PIN_D4"];
 const pinVals = pins.map((k) => process.env[k] ?? "");
 record("SHAPE", "learner PIN fixture", pinVals.every((v) => /^\d$/.test(v)),
-  pinVals.every((v) => /^\d$/.test(v)) ? "four single digits present" : "each PIN digit must be exactly one digit");
+  pinVals.every((v) => /^\d$/.test(v)) ? "four single digits present" : "each PIN digit must be exactly one digit",
+  "MAESTRO_LEARNER_PIN_D1");
 const clerkEmail = process.env.MAESTRO_CLERK_EMAIL ?? "";
 record("SHAPE", "clerk test-mode email", /\+clerk_test@/.test(clerkEmail),
-  /\+clerk_test@/.test(clerkEmail) ? "uses +clerk_test address (fixed-OTP test mode)" : "must be a +clerk_test@ address");
+  /\+clerk_test@/.test(clerkEmail) ? "uses +clerk_test address (fixed-OTP test mode)" : "must be a +clerk_test@ address",
+  "MAESTRO_CLERK_EMAIL");
 record("SHAPE", "clerk test-mode OTP", (process.env.MAESTRO_CLERK_OTP ?? "") === "424242",
-  "Clerk test instances accept only the fixed code");
+  "Clerk test instances accept only the fixed code", "MAESTRO_CLERK_OTP");
 for (const k of ["MAESTRO_LEARNER_ID", "MAESTRO_LEARNER2_ID", "MAESTRO_FOREIGN_LEARNER_ID"]) {
   const v = process.env[k] ?? "";
-  if (v) record("SHAPE", `${k} is a UUID`, /^[0-9a-f-]{32,36}$/i.test(v), "");
+  if (v) record("SHAPE", `${k} is a UUID`, /^[0-9a-f-]{32,36}$/i.test(v), "", k);
 }
 
 // ── 7. Deliberately unverified (each with its reason) ───────────────────────
@@ -146,8 +165,8 @@ for (const [name, why] of [
 // ── Report ──────────────────────────────────────────────────────────────────
 let failed = 0;
 for (const r of results) {
-  const mark = r.tier === "UNVERIFIED" ? "•" : r.ok ? "✓" : "✗";
-  if (r.tier !== "UNVERIFIED" && !r.ok) failed++;
+  const mark = r.tier === "UNVERIFIED" ? "•" : r.tier === "ADVISORY" ? "⚠" : r.ok ? "✓" : "✗";
+  if (r.tier !== "UNVERIFIED" && r.tier !== "ADVISORY" && !r.ok) failed++;
   console.log(`${mark} [${r.tier}] ${r.name}${r.detail ? ` — ${r.detail}` : ""}`);
 }
 console.log(failed
