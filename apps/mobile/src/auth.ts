@@ -234,7 +234,9 @@ async function doRefresh(): Promise<RefreshOutcome> {
 // fetch/store so it is unit-tested without this module's RN imports.
 
 const clerkExchangeClient = createClerkExchangeClient({
-  fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
+  // Deferred, not `fetchFn: fetch`: resolving the global per call keeps any
+  // later instrumentation of `fetch` in effect for the exchange transport.
+  fetchFn: (input, init) => fetch(input, init),
   store: {
     getItem: (k) => SecureStore.getItemAsync(k),
     setItem: (k, v) => SecureStore.setItemAsync(k, v),
