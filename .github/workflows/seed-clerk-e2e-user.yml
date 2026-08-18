@@ -1,0 +1,103 @@
+# =============================================================================
+# Seed the Clerk E2E test user (staging instance only, one click)
+# -----------------------------------------------------------------------------
+# clerk-adult-signin (Mobile E2E) signs in with the MAESTRO_CLERK_EMAIL
+# fixture. When that account does not exist, the app's enumeration-safe
+# fallback is signUp.create — which the instance's bot protection (smart
+# CAPTCHA, confirmed on the public /v1/environment of the staging instance)
+# rejects on NATIVE builds: React Native has no DOM to mount the Turnstile
+# widget, so the sign-up lane is structurally dead on devices. That produced
+# identical auth-clerk-code-screen timeouts on the Android emulator AND the
+# iOS simulator (Mobile E2E run #72, 2026-08-18).
+#
+# Provisioning the account flips the flow onto the SIGN-IN lane, which is not
+# CAPTCHA-gated — the device suite then passes without any Clerk dashboard
+# change. (Disabling bot protection in the dashboard remains the right call
+# for the sign-up lane's health, but this workflow removes it from the E2E's
+# critical path.)
+#
+# Idempotent: FOUND is success. Prints no secret values — statuses and Clerk
+# machine error codes only (Clerk error MESSAGES can echo input values, so
+# they never reach the log). Fail closed: refuses non-sk_test_ keys and
+# non-+clerk_test addresses.
+#
+# Secrets used:
+#   CLERK_SECRET_KEY     (GitHub environment: staging) sk_test_… only
+#   MAESTRO_CLERK_EMAIL  (repo secret) the same fixture mobile-e2e.yml uses
+name: Seed Clerk E2E test user
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  seed-user:
+    name: "Provision E2E sign-in account (staging)"
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+      MAESTRO_CLERK_EMAIL: ${{ secrets.MAESTRO_CLERK_EMAIL }}
+    steps:
+      - name: Provision (idempotent, fail closed, names only)
+        run: |
+          set -euo pipefail
+          case "${CLERK_SECRET_KEY}" in
+            sk_test_*) : ;;
+            "") echo "::error title=Missing CLERK_SECRET_KEY::Add it to the 'staging' GitHub environment (the Vault seeding workflow uses the same secret)."; exit 1 ;;
+            *) echo "::error title=Wrong instance::CLERK_SECRET_KEY is not an sk_test_ key — this workflow only ever touches the STAGING Clerk instance."; exit 1 ;;
+          esac
+          if [ -z "${MAESTRO_CLERK_EMAIL}" ]; then
+            echo "::error title=Missing MAESTRO_CLERK_EMAIL::Add the +clerk_test address as a repo Actions secret — it is the same fixture mobile-e2e.yml reads."
+            exit 1
+          fi
+          case "${MAESTRO_CLERK_EMAIL}" in
+            *+clerk_test@*) : ;;
+            *) echo "::error title=Not a test address::MAESTRO_CLERK_EMAIL must be a +clerk_test address (Clerk test mode) — refusing to provision a real mailbox."; exit 1 ;;
+          esac
+
+          api="https://api.clerk.com/v1"
+
+          # Existence check. Response bodies stay in files; only HTTP statuses
+          # and result counts are printed — the address value never reaches
+          # the log.
+          code=$(curl -sS -o "$RUNNER_TEMP/lookup.json" -w '%{http_code}' \
+            -H "Authorization: Bearer ${CLERK_SECRET_KEY}" \
+            --get --data-urlencode "email_address=${MAESTRO_CLERK_EMAIL}" \
+            "${api}/users")
+          if [ "${code}" != "200" ]; then
+            echo "::error title=Lookup failed::GET /users returned HTTP ${code}."
+            exit 1
+          fi
+          count=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$RUNNER_TEMP/lookup.json")
+          if [ "${count}" -ge 1 ]; then
+            echo "E2E Clerk user: FOUND — nothing to do (idempotent success). The device suite's sign-in lane is available."
+            exit 0
+          fi
+
+          # Create, passwordless. skip_password_requirement lets the account
+          # exist even while the instance still marks password as required —
+          # email code is an allowed first factor, which is all the E2E uses.
+          payload=$(python3 -c 'import json,os; print(json.dumps({"email_address": [os.environ["MAESTRO_CLERK_EMAIL"]], "skip_password_requirement": True}))')
+          code=$(curl -sS -o "$RUNNER_TEMP/create.json" -w '%{http_code}' \
+            -X POST -H "Authorization: Bearer ${CLERK_SECRET_KEY}" \
+            -H "Content-Type: application/json" \
+            --data "${payload}" "${api}/users")
+          if [ "${code}" = "200" ] || [ "${code}" = "201" ]; then
+            echo "E2E Clerk user: CREATED (passwordless). The device suite's sign-in lane is now available."
+            exit 0
+          fi
+          # Clerk error MESSAGES may echo the submitted address — surface the
+          # machine codes only.
+          python3 -c '
+          import json, sys
+          try:
+              errs = json.load(open(sys.argv[1])).get("errors", [])
+              codes = ",".join(e.get("code", "?") for e in errs) or "unknown"
+          except Exception:
+              codes = "unparseable"
+          print(f"::error title=Create failed::POST /users failed; Clerk error codes: {codes}")
+          ' "$RUNNER_TEMP/create.json"
+          exit 1
