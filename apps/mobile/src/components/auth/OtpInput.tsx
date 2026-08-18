@@ -56,7 +56,15 @@ export function OtpInput({
   };
 
   return (
-    <View>
+    // The testID lives on the CONTAINER, not on the real input: that input is
+    // deliberately 1x1 and fully transparent (it owns the value while the
+    // cells are a visual echo), so an automation tap on it finds nothing —
+    // run #82's clerk-adult-signin died exactly there, "Element not found:
+    // auth-clerk-code-input", after reaching the code screen. The cells row
+    // below hides itself from the accessibility tree (screen readers must see
+    // ONE input, not six), so the container is the only node that is both
+    // visible and addressable. Tapping it focuses the real input.
+    <View testID={testID}>
       <Pressable
         onPress={() => inputRef.current?.focus()}
         style={s.row}
@@ -93,7 +101,7 @@ export function OtpInput({
         autoCorrect={false}
         style={s.hidden}
         accessibilityLabel={accessibilityLabel}
-        testID={testID}
+        testID={`${testID}-field`}
       />
     </View>
   );

@@ -57,9 +57,34 @@ them; Maestro injects `MAESTRO_*`-prefixed shell variables into flows).
 | `MAESTRO_PRO_SUBJECT` | `parent-pro-subject-selection` | An eligible, currently **unselected** Pro subject name (e.g. `Science`). The flow toggles it on, saves, then reverts. |
 | `MAESTRO_INVITE_TOKEN` | `push-deeplink-open` | A seeded invitation token (identity or collaboration invite). |
 | `MAESTRO_FOREIGN_LEARNER_ID` / `MAESTRO_FOREIGN_LEARNER_NAME` | `cross-tenant-denial` | A learner id + display name seeded under a **different tenant** — the name is the leak marker that must never render. |
-| `MAESTRO_CLERK_EMAIL` / `MAESTRO_CLERK_OTP` | `clerk-adult-signin` | A Clerk **test-mode** address (`…+clerk_test@example.com`) and the instance's fixed test OTP (`424242`). See the Clerk section below. |
+| `MAESTRO_CLERK_EMAIL` / `MAESTRO_CLERK_OTP` | `clerk-adult-signin`, `clerk-email-wrong-code` | A Clerk **test-mode** address (`…+clerk_test@example.com`) and the instance's fixed test OTP (`424242`). See the Clerk section below. |
 
 ## Clerk adult sign-in (tag: `clerk`)
+
+The `clerk`-tagged flows cover the adult lanes end to end:
+
+| Flow | Covers | Needs staging fixtures? |
+|---|---|---|
+| `clerk-adult-signin` | Happy path: unified start → email → test OTP → AIVO exchange → signed-in shell | Yes (seeded Clerk account) |
+| `clerk-email-wrong-code` | An incorrect code fails honestly (app error banner, enumeration-safe copy) and stays recoverable | Yes (same account) |
+| `clerk-start-methods` | Which lanes the build advertises — and that phone/SMS stays **dark** without the flag | No |
+| `clerk-navigation-back` | Every lane is escapable back to the start screen (no dead ends) | No |
+| `clerk-password-escape` | Password lane's "email me a code instead" hatch | No |
+| `clerk-learner-toggle` | The ADR 0022 boundary: a learner reaches the PIN world from the Clerk start, untouched by Clerk | No |
+
+Four of the six need no staging fixtures at all, so they keep proving the
+auth surface even when seeded accounts rot.
+
+**Not device-automatable** (deliberately uncovered, asserted only as
+present on the start screen): social OAuth and enterprise SSO both hand off
+to an external browser/IdP, and passkeys need platform biometrics. MFA
+needs an enrolled second factor on the fixture account — worth adding once
+one is seeded.
+
+The seeded Clerk account is provisioned by the **Seed Clerk E2E test user**
+workflow; without it the sign-in lane falls through to sign-up, which the
+instance's bot protection blocks on native (see the web hand-off screen
+`auth-clerk-web-signup-screen`).
 
 `clerk-adult-signin.yaml` is tagged `clerk` and must only run against a build
 whose profile sets `EXPO_PUBLIC_AUTH_PROVIDER=dual|clerk` **and** a `pk_test_…`

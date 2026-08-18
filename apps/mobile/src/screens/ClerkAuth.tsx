@@ -52,6 +52,7 @@ import { OtpInput } from "@mobile/components/auth/OtpInput";
 import { exchangeClerkSession, type ClerkSessionOutcome } from "@mobile/auth";
 import type { ClerkTokenSource } from "@mobile/clerkExchange";
 import { isCaptchaBlocked, webSignupUrl } from "@mobile/clerkErrors";
+import { clerkSmsEnabled } from "@mobile/authProvider";
 import { useApp } from "@mobile/AppContext";
 
 // Finishes any auth session the OS browser left half-open (no-op on native
@@ -675,7 +676,14 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
 
   const backToStart = React.useCallback(() => go({ id: "start" }), [go]);
 
-  switch (step.id) {
+  // Defense in depth: with SMS dark the phone entry point is not rendered, so
+  // a phone/sms-code step can only come from stale state (a mid-session flag
+  // flip, or a restored step). Resolve it to the start screen rather than
+  // showing a lane this build does not offer.
+  const view: Step =
+    (step.id === "phone" || step.id === "sms-code") && !clerkSmsEnabled() ? { id: "start" } : step;
+
+  switch (view.id) {
     case "email":
       return (
         <ClerkEmailEntry busy={busy} error={error} onSubmit={startEmail} onBack={backToStart} />
@@ -683,11 +691,11 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
     case "email-code":
       return (
         <ClerkEmailCode
-          masked={maskEmail(step.identifier)}
+          masked={maskEmail(view.identifier)}
           busy={busy}
           error={error}
-          onVerify={(code) => void verifyEmailCode(code, step.flow)}
-          onResend={() => resendEmailCode(step.flow)}
+          onVerify={(code) => void verifyEmailCode(code, view.flow)}
+          onResend={() => resendEmailCode(view.flow)}
           onUseAnotherMethod={backToStart}
           onBack={() => go({ id: "email" })}
         />
@@ -699,11 +707,11 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
     case "sms-code":
       return (
         <ClerkSmsCode
-          masked={maskPhone(step.identifier)}
+          masked={maskPhone(view.identifier)}
           busy={busy}
           error={error}
-          onVerify={(code) => void verifySmsCode(code, step.flow)}
-          onResend={() => resendSmsCode(step.flow)}
+          onVerify={(code) => void verifySmsCode(code, view.flow)}
+          onResend={() => resendSmsCode(view.flow)}
           onUseEmail={() => go({ id: "email" })}
           onBack={() => go({ id: "phone" })}
         />
@@ -843,9 +851,15 @@ export function ClerkStart({
           <Icon name="mail" size={16} color="#fff" />
           <Text style={s.methodPrimaryText}>{t("start.email")}</Text>
         </Pressable>
-        <Pressable onPress={onPhone} disabled={disabled} accessibilityRole="button" testID="auth-clerk-phone-method" style={[s.methodSecondary, disabled && { opacity: 0.55 }]}>
-          <Text style={s.methodSecondaryText}>{t("start.phone")}</Text>
-        </Pressable>
+        {/* SMS ships DARK unless the build opts in: it is the one spend-bearing,
+            abuse-attractive factor (docs/auth/clerk-sms-operations.md), gated
+            on web by CLERK_SMS_ENABLED. Mobile honors the same gate so a
+            production build cannot offer a lane the org keeps closed. */}
+        {clerkSmsEnabled() ? (
+          <Pressable onPress={onPhone} disabled={disabled} accessibilityRole="button" testID="auth-clerk-phone-method" style={[s.methodSecondary, disabled && { opacity: 0.55 }]}>
+            <Text style={s.methodSecondaryText}>{t("start.phone")}</Text>
+          </Pressable>
+        ) : null}
 
         <View style={s.linkPairRow}>
           <Pressable onPress={onPassword} hitSlop={8} accessibilityRole="button" testID="auth-clerk-password-link">

@@ -1,0 +1,62 @@
+# Email code (B2) — an incorrect code fails HONESTLY and stays recoverable.
+#
+# The happy path is clerk-adult-signin; this is its counterweight. A wrong
+# code must produce the app's own error banner with the enumeration-safe
+# copy — never a silent hang, never a generic "service" message — and the
+# adult must still be able to leave the screen for another method.
+#
+# Requires the same seeded Clerk account as clerk-adult-signin
+# (MAESTRO_CLERK_EMAIL, provisioned by the "Seed Clerk E2E test user"
+# workflow); the wrong code itself is a literal that Clerk test mode always
+# rejects, since test instances accept ONLY the fixed code.
+appId: com.aivo.mobile
+name: clerk-email-wrong-code
+tags:
+  - clerk
+  - login
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-start-screen"
+    timeout: 20000
+- tapOn:
+    id: "auth-clerk-email-method"
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-email-screen"
+    timeout: 15000
+- tapOn:
+    id: "auth-clerk-email-input"
+- inputText: ${MAESTRO_CLERK_EMAIL}
+# Typing-race guard (run #72: iOS typeText displaced a character).
+- runFlow:
+    when:
+      notVisible: ${MAESTRO_CLERK_EMAIL}
+    commands:
+      - eraseText: 64
+      - inputText: ${MAESTRO_CLERK_EMAIL}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-code-screen"
+    timeout: 20000
+- assertVisible: "Check your email"
+- tapOn:
+    id: "auth-clerk-code-input"
+# Never the test-mode code: test instances reject everything else.
+- inputText: "111111"
+- extendedWaitUntil:
+    visible:
+      id: "auth-error-banner"
+    timeout: 20000
+- assertVisible: "That code didn't match. Check the newest email — older codes stop working."
+# Still recoverable: the adult can leave for another method rather than
+# being trapped on a screen that keeps rejecting them.
+- tapOn:
+    id: "auth-another-method"
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-start-screen"
+    timeout: 15000

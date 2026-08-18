@@ -19,8 +19,8 @@
  * refuses anything that doesn't look like a publishable key so a
  * copy-paste-the-wrong-key mistake disables Clerk instead of shipping it.
  *
- * Both env vars are read as static `process.env.EXPO_PUBLIC_*` member
- * expressions so babel-preset-expo can inline them at build time (a dynamic
+ * Every env var here is read as a static `process.env.EXPO_PUBLIC_*` member
+ * expression so babel-preset-expo can inline it at build time (a dynamic
  * lookup would silently read undefined on device).
  */
 
@@ -44,6 +44,26 @@ export function clerkPublishableKey(): string | null {
  *  plausible publishable key. Either missing → the app behaves as legacy. */
 export function clerkEnabled(): boolean {
   return authProviderMode() !== "legacy" && clerkPublishableKey() !== null;
+}
+
+/**
+ * Whether this build may OFFER phone/SMS sign-in.
+ *
+ * SMS is the one spend-bearing, abuse-attractive factor in the stack (SMS
+ * pumping — docs/auth/clerk-sms-operations.md), so it ships DARK and two
+ * gates must open deliberately, in order: the Clerk dashboard country
+ * allowlist first, this flag second. The web app has honored the gate since
+ * cutover via CLERK_SMS_ENABLED (lib/auth/provider-mode.ts); mobile offered
+ * the phone method unconditionally, which would have bypassed the gate
+ * entirely on a production build whose Clerk instance has phone enabled.
+ *
+ * Same parse semantics as the web flag: only the exact string "true" (after
+ * trim + lowercase) opens it; anything else — including "1" and an unset
+ * value — keeps SMS dark. Read as a static member expression so
+ * babel-preset-expo inlines it at build time.
+ */
+export function clerkSmsEnabled(): boolean {
+  return (process.env.EXPO_PUBLIC_CLERK_SMS_ENABLED ?? "").trim().toLowerCase() === "true";
 }
 
 // ---------------------------------------------------------------------------
