@@ -863,8 +863,19 @@ jobs:
           PLAN_SUITE: ${{ needs.seed-preflight.outputs.suite }}
           PLAN_TAGS: ${{ needs.seed-preflight.outputs.ios_tags }}
         run: |
-          PICK=$(xcrun simctl list devices available -j | python3 -c "
-          import json, re, sys
+          # Prefer the runtime whose MAJOR matches the SDK the app was built
+          # with (the pinned Xcode). The old pick took the globally newest
+          # runtime, which put an iOS-18-SDK build on the runner's bleeding-
+          # edge iOS 26.2 simulator — that runtime collapsed in BOTH of its
+          # device runs (#72: backboardd IOSurface kernel errors mid-suite;
+          # #76: DeviceUnreachable at setPermissions before any flow ran).
+          # Fall back to the newest installed runtime only when no SDK-major
+          # match exists, so the pick stays deterministic on every image.
+          SDK_MAJOR=$(xcodebuild -showsdks 2>/dev/null | sed -n 's/.*iphonesimulator\([0-9]*\).*/\1/p' | head -1)
+          echo "Build SDK major: ${SDK_MAJOR:-unknown}"
+          PICK=$(xcrun simctl list devices available -j | SDK_MAJOR="$SDK_MAJOR" python3 -c "
+          import json, os, re, sys
+          sdk = int(os.environ.get('SDK_MAJOR') or 0)
           devices = json.load(sys.stdin)['devices']
           candidates = []
           for runtime, devs in devices.items():
@@ -876,10 +887,10 @@ jobs:
                   nm = re.fullmatch(r'iPhone (\d+)( Pro Max| Pro| Plus)?', d['name'])
                   if not nm: continue
                   rank = {None: 0, ' Plus': 1, ' Pro': 2, ' Pro Max': 3}[nm.group(2)]
-                  candidates.append((ver, int(nm.group(1)), rank, d['name'], runtime, d['udid']))
+                  candidates.append(((1 if ver[0] == sdk else 0), ver, int(nm.group(1)), rank, d['name'], runtime, d['udid']))
           if not candidates: raise SystemExit('no available iPhone simulator')
           best = max(candidates)
-          print(f'{best[5]}\t{best[3]}\t{best[4]}')")
+          print(f'{best[6]}\t{best[4]}\t{best[5]}')")
           UDID=$(printf '%s' "$PICK" | cut -f1)
           NAME=$(printf '%s' "$PICK" | cut -f2)
           RUNTIME=$(printf '%s' "$PICK" | cut -f3)
