@@ -13,6 +13,12 @@ export type OtpErrorKind =
   | "rate_limited"
   | "abuse_paused"
   | "offline"
+  // The code was ACCEPTED but Clerk still holds the sign-up at
+  // `missing_requirements` — the instance demands a field this passwordless
+  // flow never collects. Never report it as a code/service failure: the code
+  // was right, and telling the person to "try again in a few minutes" sends
+  // them into a loop that cannot end.
+  | "incomplete"
   | "service";
 
 export type IdentifierErrorKind =
@@ -92,4 +98,25 @@ export function isIdentifierNotFound(err: unknown): boolean {
 export function isCredentialMismatch(err: unknown): boolean {
   const code = firstCode(err);
   return code === "form_password_incorrect" || code === "form_identifier_not_found";
+}
+
+/**
+ * Classify a sign-up resource that came back from an attempt* call.
+ *
+ * `SignUpStatus` is exactly `complete | missing_requirements | abandoned`.
+ * A verified code that yields `missing_requirements` means the INSTANCE still
+ * requires a field (phone number, username, password, legal acceptance…) that
+ * the passwordless parent flow deliberately never asks for — a configuration
+ * mismatch, not a transient outage. `missingFields[0]` names it so the failure
+ * is diagnosable from telemetry without any personal data leaving the client.
+ */
+export function signUpBlockedField(signUp: {
+  status: string | null;
+  missingFields?: readonly string[];
+  unverifiedFields?: readonly string[];
+}): string | null {
+  if (signUp.status !== "missing_requirements") return null;
+  const field = signUp.missingFields?.[0] ?? signUp.unverifiedFields?.[0] ?? "";
+  // Field names are Clerk enums (snake_case); keep the telemetry guard's shape.
+  return /^[a-zA-Z][a-zA-Z0-9_.-]{0,31}$/.test(field) ? field : "unknown";
 }

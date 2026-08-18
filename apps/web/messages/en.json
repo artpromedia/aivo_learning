@@ -436,6 +436,7 @@
       "rate": "Too many tries. For your security, wait about 15 minutes — or use another method below.",
       "offline": "You're offline. Reconnect and try again — your code still works.",
       "service": "We're having trouble checking codes right now. Your account is safe — please try again in a few minutes.",
+      "incomplete": "That code was correct, but we couldn't finish setting up your account. Try another option below, or contact support and we'll get you in.",
       "inputLabel": "6-digit adult verification code",
       "cta": "Verify and continue",
       "resend": "Resend code",
