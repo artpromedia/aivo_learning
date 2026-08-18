@@ -31,19 +31,14 @@ appId: com.aivo.mobile
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # Hand the device off: sign the parent out ON THIS DEVICE, landing back on
 # the sign-in card. (Settings lives behind the More sheet for every adult.)
-- tapOn: "More"
-- scrollUntilVisible:
-    element:
-      text: "Settings"
-    direction: DOWN
-    timeout: 10000
-- tapOn: "Settings"
-- scrollUntilVisible:
-    element:
-      text: "Sign out on this device"
-    direction: DOWN
-    timeout: 20000
-- tapOn: "Sign out on this device"
+# The shell header's sign-out IS "sign out on this device": Settings' button
+# of that name calls the same AppContext.logout (the per-session rows beside
+# it only revoke OTHER devices). Tapping the header by id replaces a four-step
+# text-driven detour through More → Settings that broke in run #82: this
+# account had accumulated a signed-in-device card per E2E run, and the text
+# tap landed among them while the app stayed signed in.
+- tapOn:
+    id: "auth-sign-out"
 # Sign-out lands back on the adult door the BUILD renders, so reopen the
 # legacy one explicitly (same reason as the launch above).
 - runFlow:
