@@ -57,7 +57,9 @@ on:
       - "apps/web/public/assets/**"
       - ".github/workflows/mobile-e2e.yml"
   # Post-merge smoke (directive Phase 7): a direct merge to main that touches
-  # the mobile surface must EXECUTE device flows, not wait for the nightly —
+  # the mobile surface must EXECUTE device flows, not wait for the nightly.
+  # (Path-filtered: an empty commit does NOT trigger this — re-trigger by
+  # touching this file or any mobile path.) —
   # the door-selection fix shipped un-executed for a day because nothing ran
   # on push. Scope: the auth-critical subset on both platforms (see
   # seed-preflight's event policy below).
