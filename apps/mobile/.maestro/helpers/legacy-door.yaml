@@ -48,6 +48,26 @@ appId: com.aivo.mobile
       visible: "Open in .*AIVO.*"
     commands:
       - tapOn: "Open"
+# One bounded retry: iOS delivers custom-scheme links through SpringBoard,
+# and run #83 caught a case where the link simply did not route — the app
+# sat on the Clerk start screen with no dialog pending, while sibling flows
+# in the same run went through the door fine. A dropped intent is not a
+# product failure, so try once more before failing; a door that is genuinely
+# broken still fails below, with the same name and hierarchy as before.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      notVisible:
+        id: "auth-legacy-screen"
+    commands:
+      - openLink: "aivo://signin?method=legacy"
+      - runFlow:
+          when:
+            platform: iOS
+            visible: "Open in .*AIVO.*"
+          commands:
+            - tapOn: "Open"
 # The legacy card. This is the ONLY place the suite waits on it after a door
 # change, so a door that fails to open fails here — loudly, once, and with a
 # name that says which door — instead of eighteen flows blaming a role screen.
