@@ -12,6 +12,12 @@ tags:
       EMAIL: ${MAESTRO_TEACHER_EMAIL}
       PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
 # Teacher home KPI strapline (static text on TeacherHome).
+# Role identity by shell anchor, not home copy: the previous wait targeted
+# copy that only the roster TAB renders ("Your students' progress at a glance.…" is
+# not on the landing home), so a fully successful sign-in still timed out
+# (run #78, first executed device evidence). shell-body-<role> proves the
+# server resolved THIS role and its shell composition rendered.
 - extendedWaitUntil:
-    visible: "Your students' progress at a glance."
+    visible:
+      id: "shell-body-teacher"
     timeout: 20000
