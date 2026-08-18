@@ -52,10 +52,17 @@ tags:
     commands:
       - tapOn:
           id: "auth-clerk-email-submit"
+# 45s, not 20s: run #84's iOS hierarchy caught this exact wait with the CTA
+# still reading "busy" and the address correctly entered — the submit HAD
+# fired and Clerk's request was still in flight. Development instances add a
+# dev-browser handshake before the code request, and iOS's URLSession is the
+# slower of the two platforms against Cloudflare-fronted hosts (run #72's
+# simlog: QUIC stalls and an NSURLError -1001). Waiting longer costs nothing
+# when the screen arrives early; a genuinely dead request still fails here.
 - extendedWaitUntil:
     visible:
       id: "auth-clerk-code-screen"
-    timeout: 20000
+    timeout: 45000
 - assertVisible: "Check your email"
 - tapOn:
     id: "auth-clerk-code-input"

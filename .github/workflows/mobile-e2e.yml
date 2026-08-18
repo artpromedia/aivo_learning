@@ -515,10 +515,34 @@ jobs:
       #     mobile.yml) still runs it — nothing shipped loses the check.
       - name: Build release APK
         working-directory: apps/mobile/android
-        run: >-
-          env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon
-          -PreactNativeArchitectures=x86_64
-          -x lintVitalRelease -x lintVitalReportRelease -x lintVitalAnalyzeRelease
+        run: |
+          set -uo pipefail
+          # Retry ONLY dependency-resolution flakes. Run #84 died in 40s with
+          # "Could not GET .../gson-2.x.jar. Received status code 429 from
+          # server: Too Many Requests" — Maven Central rate-limiting, the
+          # third registry flake of the day after codeload and GHCR. A real
+          # compile/lint/R8 failure has none of these signatures and fails on
+          # the first attempt, so the build stays a genuine gate.
+          BUILD_LOG="$RUNNER_TEMP/gradle-build.log"
+          for attempt in 1 2 3; do
+            rc=0
+            env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon \
+              -PreactNativeArchitectures=x86_64 \
+              -x lintVitalRelease -x lintVitalReportRelease -x lintVitalAnalyzeRelease \
+              2>&1 | tee "$BUILD_LOG" || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              exit 0
+            fi
+            if grep -qE "Too Many Requests|status code 4(29|03) from server|Could not (GET|download|resolve all artifacts)|Connection reset|Read timed out|Premature end of Content-Length" "$BUILD_LOG"; then
+              if [ "$attempt" -lt 3 ]; then
+                echo "::warning::dependency download failed (attempt ${attempt}/3) — backing off before retry"
+                sleep $((45 * attempt))
+                continue
+              fi
+              echo "::error title=Dependency mirror unavailable::Gradle could not download dependencies after 3 attempts — registry-side rate limiting or outage, NOT a code failure."
+            fi
+            exit "$rc"
+          done
 
       # The emulator step still ahead needs the freed space (system image +
       # AVD userdata); only the APK under app/build/outputs is consumed from
