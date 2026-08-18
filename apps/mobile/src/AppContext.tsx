@@ -457,7 +457,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       resetNav();
       // Remember the family on this device so the signed-out learner picker
       // can offer this parent's kids (each still PIN-verified server-side).
-      if (res.user.role === "parent") void rememberDeviceFamily(res.user.userId);
+      // AWAITED, not fire-and-forget: the write is the promise this device
+      // makes to the household, and a parent who signs in and straight back
+      // out must still leave the picker populated. Un-awaited, that write
+      // raced the sign-out and the picker came up empty (Mobile E2E run #83,
+      // iOS login-learner landed on auth-learner-empty).
+      if (res.user.role === "parent") await rememberDeviceFamily(res.user.userId);
     }
     return res;
   }, [resetNav]);
@@ -479,6 +484,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setAuthRole(user.role);
       resetNav();
       if (user.role === "parent") {
+        // Same contract as the legacy path — see signIn above. This callback
+        // is not async, so the write is chained rather than awaited; it still
+        // starts before any navigation runs.
         void rememberDeviceFamily(user.userId);
         // A brand-new parent (identity-svc onboarding.state="parent_onboarding")
         // goes straight into adding their learner — same surface the invite
