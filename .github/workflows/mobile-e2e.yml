@@ -606,7 +606,7 @@ jobs:
             # self-contained on one line.
             PKG=$(node -p "require('./apps/mobile/app.json').expo.android.package"); if ! adb shell pm set-app-links --package "$PKG" 2 app.aivolearning.com || ! adb shell pm set-app-links-user-selection --user 0 --package "$PKG" true app.aivolearning.com; then echo "::warning::app-link approval failed — https universal-link flows may open Chrome instead of the app"; fi
             adb shell pm get-app-links "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
-            MRC=0; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" $PLAN_TAGS || MRC=$?
+            read -ra TAG_ARGS <<< "$PLAN_TAGS"; MRC=0; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" "${TAG_ARGS[@]}" || MRC=$?
             adb logcat -d -t 6000 > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true
             exit $MRC
 
@@ -939,7 +939,11 @@ jobs:
           MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_NAME || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
         run: |
           MRC=0
-          maestro test .maestro --format junit --output "$RUNNER_TEMP/maestro-ios-report.xml" $PLAN_TAGS || MRC=$?
+          # Explicit split: PLAN_TAGS carries zero or more --include/--exclude
+          # arguments; an array keeps the word-splitting intentional (satisfies
+          # SC2086) and expands to nothing when empty.
+          read -ra TAG_ARGS <<< "$PLAN_TAGS"
+          maestro test .maestro --format junit --output "$RUNNER_TEMP/maestro-ios-report.xml" "${TAG_ARGS[@]}" || MRC=$?
           if [ "$MRC" -ne 0 ]; then
             # Simulator system+app log for the failure window (directive
             # Phase 6.3) — best-effort, never masks the real exit code.
