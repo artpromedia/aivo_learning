@@ -14,16 +14,22 @@
 #   PASSWORD   — account password (same rule)
 appId: com.aivo.mobile
 ---
-- tapOn: ${ROLE_LABEL}
-- tapOn: "Enter your email address"
+- tapOn:
+    id: ${ROLE_ID}
+- tapOn:
+    id: "auth-email-input"
 - inputText: ${EMAIL}
-- tapOn: "Your password"
+- tapOn:
+    id: "auth-password-input"
 - inputText: ${PASSWORD}
 # Dismiss the soft keyboard so the CTA is tappable on small screens.
 - hideKeyboard
-- tapOn: "Sign in as ${ROLE_LABEL}"
+- tapOn:
+    id: "auth-legacy-submit"
 # Adult shell header — present for every signed-in adult role, whatever screen
-# the held link lands on.
+# the held link lands on ("AIVO Learning" text was a tautology: the sign-in
+# card's logo carries the same accessibility text).
 - extendedWaitUntil:
-    visible: "AIVO Learning"
+    visible:
+      id: "auth-signed-in-shell"
     timeout: 30000

@@ -18,20 +18,22 @@ export function PinPad({ length = 4, onComplete }: { length?: number; onComplete
 
   return (
     <View style={{ alignItems: "center" }}>
-      <View style={s.dots}>
+      {/* Decorative progress dots: hidden as individual elements, announced as
+          one locale-neutral "entered / total" count on the container. */}
+      <View style={s.dots} importantForAccessibility="no-hide-descendants" accessibilityLabel={`${pin.length} / ${length}`}>
         {Array.from({ length }).map((_, i) => (
           <View key={i} style={[s.dot, i < pin.length && s.dotFilled]} />
         ))}
       </View>
       <View style={s.pad}>
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-          <Pressable key={d} onPress={() => press(d)} accessibilityRole="button" style={s.key}>
+          <Pressable key={d} onPress={() => press(d)} accessibilityRole="button" accessibilityLabel={d} testID={`auth-pin-key-${d}`} style={s.key}>
             <Text style={s.keyText}>{d}</Text>
           </Pressable>
         ))}
         <View style={s.key} />
-        <Pressable onPress={() => press("0")} accessibilityRole="button" style={s.key}><Text style={s.keyText}>0</Text></Pressable>
-        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t("delete")} style={[s.key, s.keyMuted]}>
+        <Pressable onPress={() => press("0")} accessibilityRole="button" accessibilityLabel="0" testID="auth-pin-key-0" style={s.key}><Text style={s.keyText}>0</Text></Pressable>
+        <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t("delete")} testID="auth-pin-backspace" style={[s.key, s.keyMuted]}>
           <Icon name="more" size={20} color={C.slateMuted} />
         </Pressable>
       </View>

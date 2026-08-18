@@ -22,6 +22,7 @@ tags:
     file: ../helpers/adult-sign-in.yaml
     env:
       ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # Same route, per-platform transport. Android exercises the REAL https app

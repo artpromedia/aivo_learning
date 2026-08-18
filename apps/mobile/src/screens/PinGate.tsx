@@ -11,9 +11,9 @@ const CLOUD = require("@assets/cloud-coach.png");
 export function PinGate({ name, bg, img, onUnlock, error, onExit }: { name: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void }) {
   const t = useTranslations("mobile.pages.pinGate");
   return (
-    <View style={s.wrap}>
+    <View style={s.wrap} testID="auth-pin-screen">
       <View style={s.top}>
-        <Pressable onPress={onExit} style={s.exit}><Text style={s.exitText}>←  {t("exitToParent")}</Text></Pressable>
+        <Pressable onPress={onExit} style={s.exit} testID="auth-pin-exit"><Text style={s.exitText}>←  {t("exitToParent")}</Text></Pressable>
         <View style={s.kidsafe}><Text style={s.kidsafeText}>🔒 {t("kidSafe")}</Text></View>
       </View>
       <View style={s.center}>
@@ -26,7 +26,7 @@ export function PinGate({ name, bg, img, onUnlock, error, onExit }: { name: stri
         <Text style={s.sub}>{t("sub")}</Text>
         <View style={{ height: 18 }} />
         <PinPad onComplete={onUnlock} />
-        {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+        {error ? <Text style={s.error} accessibilityLiveRegion="polite" testID="auth-pin-error">{error}</Text> : null}
         <Text style={s.forgot}>{t("forgot")}<Text style={{ color: C.primary }}>{t("askGrownUp")}</Text></Text>
       </View>
     </View>

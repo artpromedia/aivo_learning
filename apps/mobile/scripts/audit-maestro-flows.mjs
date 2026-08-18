@@ -140,6 +140,92 @@ for (const dir of FLOW_DIRS) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 4. AUTH-DOOR POLICY (directive Phase 1.2; design spec §2.1). The adult
+//    surface is chosen at runtime by EXPO_PUBLIC_AUTH_PROVIDER, so no flow may
+//    ASSUME the legacy card: it must open the door via helpers/legacy-door.yaml
+//    (directly or through a canonical sign-in helper) BEFORE waiting on the
+//    card. This is the failure class that turned one flag flip into eighteen
+//    red flows — the audit makes it structurally impossible to reintroduce.
+// ---------------------------------------------------------------------------
+{
+  const helpersDir = join(ROOT, ".maestro", "helpers");
+  const flowsDir = join(ROOT, ".maestro", "flows");
+  const read = (d, n) => readFileSync(join(d, n), "utf8");
+  // Policy checks look at COMMANDS, never comments: a comment that merely
+  // mentions legacy-door.yaml or "Welcome back" must not satisfy (or trip)
+  // a rule. audit-allow markers are read from the RAW text — they are
+  // deliberately comments.
+  const commandsOnly = (src) =>
+    src.split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
+
+  // (a) The door helper itself must exist and wait for the legacy card.
+  const doorPath = join(helpersDir, "legacy-door.yaml");
+  if (!existsSync(doorPath)) {
+    findings.push({ file: ".maestro/helpers/legacy-door.yaml", line: 1, kind: "door-policy",
+      detail: "helpers/legacy-door.yaml is missing — dual-mode builds cannot reach the legacy card" });
+  } else if (!commandsOnly(read(helpersDir, "legacy-door.yaml")).includes("aivo://signin?method=legacy")) {
+    findings.push({ file: ".maestro/helpers/legacy-door.yaml", line: 1, kind: "door-policy",
+      detail: "legacy-door.yaml no longer opens aivo://signin?method=legacy" });
+  }
+
+  // (b) The canonical adult + learner helpers must open the door before any
+  //     legacy-card wait ("Welcome back" or the auth-legacy-screen id).
+  for (const helper of ["adult-sign-in.yaml", "learner-sign-in.yaml"]) {
+    const src = existsSync(join(helpersDir, helper)) ? commandsOnly(read(helpersDir, helper)) : "";
+    if (src && !src.includes("legacy-door.yaml")) {
+      findings.push({ file: `.maestro/helpers/${helper}`, line: 1, kind: "door-policy",
+        detail: "canonical helper no longer routes through legacy-door.yaml" });
+    }
+  }
+
+  const legacyCardMark = (src) => {
+    const byCopy = src.indexOf("Welcome back");
+    const byId = src.indexOf("auth-legacy-screen");
+    if (byCopy < 0) return byId;
+    if (byId < 0) return byCopy;
+    return Math.min(byCopy, byId);
+  };
+
+  for (const name of readdirSync(flowsDir).filter((f) => f.endsWith(".yaml"))) {
+    const raw = read(flowsDir, name);
+    const src = commandsOnly(raw);
+    const file = `.maestro/flows/${name}`;
+    const isClerkFlow = /^tags:[\s\S]*?- clerk\b/m.test(raw.split(/^---$/m)[0] ?? "");
+
+    // (c) Clerk-only flows must never open the legacy door: in clerk mode the
+    //     door is inert (Login honors method=legacy only in dual), so a Clerk
+    //     flow invoking it would hang exactly like the failures this replaces.
+    if (isClerkFlow && src.includes("legacy-door.yaml")) {
+      findings.push({ file, line: 1, kind: "door-policy",
+        detail: "clerk-tagged flow invokes legacy-door.yaml — the door does not exist in clerk mode" });
+    }
+
+    // (d) A flow that waits on the legacy card must have opened the door
+    //     first — via the door helper or a canonical sign-in helper — unless
+    //     it documents an exception with `# audit-allow: legacy-card`.
+    const mark = legacyCardMark(src);
+    if (mark >= 0 && !raw.includes("audit-allow: legacy-card")) {
+      const before = src.slice(0, mark);
+      const opened = /legacy-door\.yaml|adult-sign-in(?:-in-place)?\.yaml|learner-sign-in\.yaml/.test(before);
+      if (!opened) {
+        findings.push({ file, line: src.slice(0, mark).split("\n").length, kind: "door-policy",
+          detail: "waits on the legacy card before opening the legacy door (mode-blind entry — the 18-flow failure class)" });
+      }
+    }
+
+    // (e) Legacy credentials imply the canonical helper: a flow reading a
+    //     MAESTRO_*_PASSWORD must go through adult-sign-in(-in-place) — or
+    //     document why not with `# audit-allow: direct-legacy-credentials`.
+    if (/MAESTRO_[A-Z]+_PASSWORD/.test(src)
+        && !/adult-sign-in(?:-in-place)?\.yaml/.test(src)
+        && !raw.includes("audit-allow: direct-legacy-credentials")) {
+      findings.push({ file, line: 1, kind: "door-policy",
+        detail: "uses MAESTRO_*_PASSWORD without the canonical adult sign-in helper (or a documented audit-allow)" });
+    }
+  }
+}
+
 if (process.argv.includes("--json")) {
   console.log(JSON.stringify({ findings, verified, unverifiable }, null, 2));
 } else if (findings.length) {
@@ -153,7 +239,7 @@ if (process.argv.includes("--json")) {
   console.log(
     `✓ Maestro flows consistent with the app: ${verified} asserted string(s) matched the ` +
       `English catalog, ${unverifiable} pattern assertion(s) not machine-checkable, ` +
-      "no hardcoded credentials, app ids aligned.",
+      "no hardcoded credentials, app ids aligned, auth-door policy holds.",
   );
 }
 

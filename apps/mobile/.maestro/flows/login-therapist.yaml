@@ -8,6 +8,7 @@ tags:
     file: ../helpers/adult-sign-in.yaml
     env:
       ROLE_LABEL: "Therapist"
+      ROLE_ID: "auth-role-therapist"
       EMAIL: ${MAESTRO_THERAPIST_EMAIL}
       PASSWORD: ${MAESTRO_THERAPIST_PASSWORD}
 # Therapist home caseload strapline (static text on TherapistHome).

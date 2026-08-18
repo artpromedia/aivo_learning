@@ -111,3 +111,129 @@ test("no flow hardcodes a credential", () => {
     );
   }
 });
+
+// ---------------------------------------------------------------------------
+// Stable-selector coverage (design spec §6/§7; directive Phase 1/4).
+//
+// The flows now interact through testIDs. Two silent failure modes exist:
+// a flow references an id no component renders (hangs on a device 25 minutes
+// after CI went green), or a flow needs a MAESTRO_* fixture the workflow
+// never passes (fails with a misleading on-screen symptom). Both are pinned
+// here, at unit-test speed, against the REAL sources of truth: the app
+// source for ids, the workflow env blocks for fixtures.
+// ---------------------------------------------------------------------------
+
+const APP_SRC_DIRS = [
+  fileURLToPath(new URL("../../src/", import.meta.url)),
+  fileURLToPath(new URL("../../", import.meta.url)), // App.tsx lives at the app root
+];
+const HELPERS = fileURLToPath(new URL("../../.maestro/helpers/", import.meta.url));
+
+function appSource(): string {
+  let out = "";
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (["node_modules", "__tests__", ".maestro", "android", "ios", "dist"].includes(entry.name)) continue;
+        walk(join(dir, entry.name));
+      } else if (/\.(tsx|ts)$/.test(entry.name)) {
+        out += readFileSync(join(dir, entry.name), "utf8");
+      }
+    }
+  };
+  // App root: only App.tsx (walking the whole root would re-read src/).
+  walk(APP_SRC_DIRS[0]);
+  out += readFileSync(join(APP_SRC_DIRS[1], "App.tsx"), "utf8");
+  return out;
+}
+
+function maestroIdSelectors(): Map<string, string[]> {
+  const ids = new Map<string, string[]>();
+  const dirs = [FLOWS, HELPERS];
+  for (const dir of dirs) {
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
+      const src = readFileSync(join(dir, file), "utf8");
+      for (const m of src.matchAll(/id:\s*"?([A-Za-z0-9_$-{}.]+)"?/g)) {
+        const id = m[1];
+        if (!ids.has(id)) ids.set(id, []);
+        ids.get(id)!.push(`${file}`);
+      }
+    }
+  }
+  return ids;
+}
+
+test("every id selector a flow uses exists as a testID in the app source", () => {
+  const src = appSource();
+
+  /** Does the app render this concrete id — as a literal testID, or via a
+   *  template whose static prefix matches (testID={`auth-mode-${…`)? */
+  const rendered = (id: string): boolean => {
+    if (src.includes(`"${id}"`) || src.includes(`\`${id}\``)) return true;
+    // Try progressively shorter dash-prefixes as template stems.
+    const parts = id.split("-");
+    for (let i = parts.length - 1; i >= 1; i--) {
+      const stem = parts.slice(0, i).join("-");
+      if (src.includes(`\`${stem}-\${`)) return true;
+    }
+    return false;
+  };
+
+  /** Every literal a yaml env block binds to VAR (e.g. ROLE_ID: "auth-role-parent"). */
+  const envBindings = (name: string): string[] => {
+    const out: string[] = [];
+    for (const dir of [FLOWS, HELPERS]) {
+      for (const file of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
+        const yaml = readFileSync(join(dir, file), "utf8");
+        for (const m of yaml.matchAll(new RegExp(`${name}:\\s*"([^"]+)"`, "g"))) out.push(m[1]);
+      }
+    }
+    return out;
+  };
+
+  const missing: string[] = [];
+  for (const [id, files] of maestroIdSelectors()) {
+    if (/^\$\{[A-Z0-9_]+\}$/.test(id)) {
+      // A pure-placeholder id (tapOn: id: ${ROLE_ID}) is legal only when
+      // every value any caller binds to it is itself a rendered id.
+      const name = id.slice(2, -1);
+      const bindings = envBindings(name);
+      if (bindings.length === 0) {
+        missing.push(`${id} (no env binding found) ← ${files.join(", ")}`);
+      } else {
+        for (const b of bindings) if (!rendered(b)) missing.push(`${id} → ${b} ← ${files.join(", ")}`);
+      }
+      continue;
+    }
+    if (id.includes("${")) {
+      // Seed-templated id (auth-pin-key-${…}): the static prefix must exist
+      // as a template testID stem — the concrete value is seed data.
+      const stem = id.slice(0, id.indexOf("${"));
+      if (!src.includes(`\`${stem}\${`)) {
+        missing.push(`${id} (template; expected \`${stem}\${…}\` testID) ← ${files.join(", ")}`);
+      }
+      continue;
+    }
+    if (!rendered(id)) missing.push(`${id} ← ${files.join(", ")}`);
+  }
+  assert.deepEqual(missing, [], `flows reference testIDs the app never renders:\n  ${missing.join("\n  ")}`);
+});
+
+test("every MAESTRO_* fixture the flows need is passed by the E2E workflow", () => {
+  const workflow = readFileSync(
+    fileURLToPath(new URL("../../../../.github/workflows/mobile-e2e.yml", import.meta.url)),
+    "utf8",
+  );
+  const needed = new Set<string>();
+  const collect = (dir: string) => {
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
+      const src = readFileSync(join(dir, file), "utf8");
+      for (const m of src.matchAll(/\$\{(MAESTRO_[A-Z0-9_]+)\}/g)) needed.add(m[1]);
+    }
+  };
+  collect(FLOWS);
+  collect(HELPERS);
+  const missing = [...needed].filter((v) => !workflow.includes(`${v}:`)).sort();
+  assert.deepEqual(missing, [],
+    `flows read fixtures the workflow never provides: ${missing.join(", ")} — add them to mobile-e2e.yml's env blocks AND the seed-preflight validation`);
+});

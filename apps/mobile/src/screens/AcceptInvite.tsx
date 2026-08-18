@@ -80,7 +80,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
   };
 
   return (
-    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} testID="auth-invite-accept">
       <View style={s.top}>
         <Text style={s.brand}>AIVO Learning</Text>
         <View style={s.secure}><Icon name="lock" size={13} color={C.slateMuted} /><Text style={s.secureText}>{t("secure")}</Text></View>

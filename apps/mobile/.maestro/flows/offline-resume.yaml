@@ -28,6 +28,7 @@ onFlowComplete:
     file: ../helpers/adult-sign-in.yaml
     env:
       ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # --- 1. Kill the app, go offline, relaunch WITHOUT clearing state. ---
@@ -35,8 +36,11 @@ onFlowComplete:
 - setAirplaneMode: enabled
 - launchApp
 # Session resumed from secure storage: the adult shell renders offline.
+# ("AIVO Learning" text was a tautology — the sign-in card's logo carries the
+# same accessibility text, so a bounced restore could still "pass" here.)
 - extendedWaitUntil:
-    visible: "AIVO Learning"
+    visible:
+      id: "auth-signed-in-shell"
     timeout: 30000
 # --- 2. A data read while offline surfaces the shared error state. ---
 - tapOn: "More"

@@ -31,6 +31,7 @@ tags:
     file: ../helpers/adult-sign-in-in-place.yaml
     env:
       ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # Post-auth recovery: the held link applies and lands on the learner profile —

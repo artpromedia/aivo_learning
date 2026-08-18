@@ -26,6 +26,7 @@ appId: com.aivo.mobile
     file: adult-sign-in.yaml
     env:
       ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # Hand the device off: sign the parent out ON THIS DEVICE, landing back on
@@ -49,16 +50,32 @@ appId: com.aivo.mobile
     file: legacy-door.yaml
 # Switch the sign-in card to the learner profile picker — now populated from
 # the family this device just remembered.
-- tapOn: "Learner"
+- tapOn:
+    id: "auth-mode-learner"
 - extendedWaitUntil:
     visible: "Choose your profile"
     timeout: 15000
-- tapOn: ${LEARNER_NAME}
+# The tile is addressed by the learner's server UUID (never the name — no
+# PII in identifiers); the greeting below keeps the NAME as the identity
+# canary, which is the check that actually proves the right child.
+- tapOn:
+    id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "auth-pin-screen"
+    timeout: 15000
 - assertVisible: "Enter your PIN"
-- tapOn: ${PIN_D1}
-- tapOn: ${PIN_D2}
-- tapOn: ${PIN_D3}
-- tapOn: ${PIN_D4}
+- assertVisible: "Hi ${LEARNER_NAME}!"
+# PIN keys by per-digit ID: a bare text tap on "1" could hit any stray "1"
+# on screen (badge counts, list indices) — the failure class spec §1-F6.
+- tapOn:
+    id: "auth-pin-key-${PIN_D1}"
+- tapOn:
+    id: "auth-pin-key-${PIN_D2}"
+- tapOn:
+    id: "auth-pin-key-${PIN_D3}"
+- tapOn:
+    id: "auth-pin-key-${PIN_D4}"
 # Learner home renders its static quick cards once the PIN session is granted.
 - extendedWaitUntil:
     visible: "Calm Space"
