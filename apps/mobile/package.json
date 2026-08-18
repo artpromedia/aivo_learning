@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "main": "index.js",
+  "expo": {
+    "autolinking": {
+      "exclude": ["@clerk/expo"]
+    }
+  },
   "scripts": {
     "postinstall": "patch-package",
     "start": "expo start",
