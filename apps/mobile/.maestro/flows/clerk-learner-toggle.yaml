@@ -1,0 +1,27 @@
+# Clerk start → learner PIN world (mode contract, ADR 0022).
+#
+# The single most important boundary in the auth design: Clerk authenticates
+# ADULTS ONLY. From the Clerk start screen a child must still reach the PIN
+# picker without any Clerk involvement. Proves the toggle is present and
+# lands on the learner surface.
+appId: com.aivo.mobile
+name: clerk-learner-toggle
+tags:
+  - clerk
+  - login
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-start-screen"
+    timeout: 20000
+- tapOn:
+    id: "auth-learner-mode"
+# The learner picker — no Clerk screen may survive the switch.
+- extendedWaitUntil:
+    visible: "Choose your profile"
+    timeout: 15000
+- assertVisible: "Tap your face to start learning!"
+- assertNotVisible:
+    id: "auth-clerk-start-screen"

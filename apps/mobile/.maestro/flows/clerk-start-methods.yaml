@@ -1,0 +1,46 @@
+# Clerk start screen — the method inventory the build actually offers (A).
+#
+# Pure UI, no network: this is the cheapest guard against auth-config drift.
+# It pins WHICH lanes a build advertises, and — critically — that the phone
+# lane stays DARK. SMS is the one spend-bearing, abuse-attractive factor
+# (docs/auth/clerk-sms-operations.md): the web app gates it on
+# CLERK_SMS_ENABLED and the app on EXPO_PUBLIC_CLERK_SMS_ENABLED. A build
+# that starts advertising phone without the flag is a spend regression, and
+# this flow is where it gets caught.
+appId: com.aivo.mobile
+name: clerk-start-methods
+tags:
+  - clerk
+  - login
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-start-screen"
+    timeout: 20000
+- assertVisible: "Sign in to Aivo Learning"
+# Social providers (D) — the buttons must exist even though the OAuth
+# round-trip itself is not device-automatable.
+- assertVisible:
+    id: "auth-clerk-google"
+- assertVisible:
+    id: "auth-clerk-apple"
+- assertVisible:
+    id: "auth-clerk-microsoft"
+# Email code (B) is the primary lane.
+- assertVisible:
+    id: "auth-clerk-email-method"
+- assertVisible: "Continue with email"
+# Password (P) and enterprise SSO stay reachable as links.
+- assertVisible:
+    id: "auth-clerk-password-link"
+- assertVisible:
+    id: "auth-clerk-sso-link"
+# Learners never touch Clerk — the toggle back to the PIN world is on-screen.
+- assertVisible:
+    id: "auth-learner-mode"
+# SMS dark: no phone entry point, no "Continue with phone" copy.
+- assertNotVisible:
+    id: "auth-clerk-phone-method"
+- assertNotVisible: "Continue with phone"

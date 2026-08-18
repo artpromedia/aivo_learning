@@ -1,0 +1,47 @@
+# Back-navigation contract across the Clerk lanes (spec §7 exitToStart).
+#
+# Every Clerk screen must be escapable without force-quitting the app: an
+# adult who mistypes an address, or opens the wrong lane, gets back to the
+# start screen. Pure UI — no identifier is submitted, so no network call and
+# no OTP spend.
+appId: com.aivo.mobile
+name: clerk-navigation-back
+tags:
+  - clerk
+  - login
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-start-screen"
+    timeout: 20000
+# Email lane → back to start.
+- tapOn:
+    id: "auth-clerk-email-method"
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-email-screen"
+    timeout: 15000
+- tapOn: "Back to sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-start-screen"
+    timeout: 15000
+# Enterprise SSO lane → back to start. (The IdP round-trip itself leaves the
+# app and is not device-automatable; reaching and leaving the screen is.)
+- tapOn:
+    id: "auth-clerk-sso-link"
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-sso-screen"
+    timeout: 15000
+- assertVisible: "School or organization sign-in"
+- assertVisible:
+    id: "auth-clerk-sso-input"
+# Both lanes share the same back affordance copy, so the escape is uniform.
+- tapOn: "Back to sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-start-screen"
+    timeout: 15000
