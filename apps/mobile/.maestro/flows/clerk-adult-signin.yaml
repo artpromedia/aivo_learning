@@ -40,6 +40,16 @@ tags:
 - tapOn:
     id: "auth-clerk-email-input"
 - inputText: ${MAESTRO_CLERK_EMAIL}
+# Typing-race guard: run #72's failure hierarchy showed this exact field
+# holding the address with a character displaced to the end (Maestro's iOS
+# typeText lands characters out of order at speed). If the field does not
+# show the exact address, erase and retype once.
+- runFlow:
+    when:
+      notVisible: ${MAESTRO_CLERK_EMAIL}
+    commands:
+      - eraseText: 64
+      - inputText: ${MAESTRO_CLERK_EMAIL}
 # Submit with the keyboard's return key — the input wires onSubmitEditing to
 # the same submit as the CTA. The previous hideKeyboard + CTA tap died on
 # Maestro's iOS keyboard dismissal ("Couldn't hide the keyboard", nightly
