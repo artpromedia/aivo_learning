@@ -18,8 +18,18 @@ async function main() {
     proxyUrl,
     outbox: new FileOpsAlertOutboxStore(outboxPath),
     autoFlushIntervalMs: 0,
-    attemptTimeoutMs: 1500,
-    logger: { warn: () => {}, info: () => {}, error: () => {}, fatal: () => {} } as any,
+    // Generous per-attempt timeout: turbo runs the whole monorepo's test
+    // tasks concurrently, and a starved CI runner can stretch even a
+    // localhost round-trip past 1-2s. An expired attempt aborts the drain
+    // (drained: 0) and flakes the restart e2e, so only a genuine hang
+    // should be able to trip this.
+    attemptTimeoutMs: 15_000,
+    logger: {
+      warn: () => {},
+      info: () => {},
+      error: () => {},
+      fatal: () => {},
+    } as any,
   });
 
   if (action === "queue") {

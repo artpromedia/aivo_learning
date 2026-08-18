@@ -16,7 +16,10 @@ interface RunResult {
   stderr: string;
 }
 
-function runWorker(action: "queue" | "drain", env: Record<string, string>): Promise<RunResult> {
+function runWorker(
+  action: "queue" | "drain",
+  env: Record<string, string>,
+): Promise<RunResult> {
   return new Promise((resolve, reject) => {
     const child = spawn("node", ["--import", "tsx", workerPath, action], {
       env: { ...process.env, ...env },
@@ -56,7 +59,9 @@ async function startMockReceiver(): Promise<Recorder> {
         } catch {
           /* ignore */
         }
-        res.writeHead(200, { "content-type": "application/json" }).end('{"ok":true}');
+        res
+          .writeHead(200, { "content-type": "application/json" })
+          .end('{"ok":true}');
       });
       return;
     }
@@ -84,12 +89,17 @@ describe("e2e: alert survives container restart (#208)", () => {
 
   before(async () => {
     recorder = await startMockReceiver();
-    outboxPath = join(tmpdir(), `aivo-ops-alerts-e2e-${process.pid}-${Date.now()}.jsonl`);
+    outboxPath = join(
+      tmpdir(),
+      `aivo-ops-alerts-e2e-${process.pid}-${Date.now()}.jsonl`,
+    );
     await fs.rm(outboxPath, { force: true });
   });
 
   after(async () => {
-    await new Promise<void>((resolve) => recorder.server.close(() => resolve()));
+    await new Promise<void>((resolve) =>
+      recorder.server.close(() => resolve()),
+    );
     await fs.rm(outboxPath, { force: true });
   });
 
@@ -101,9 +111,16 @@ describe("e2e: alert survives container restart (#208)", () => {
       OUTBOX_PATH: outboxPath,
       PROXY_URL: `http://127.0.0.1:${recorder.port}`,
     });
-    assert.equal(queueResult.status, 0, `queue worker failed: ${queueResult.stderr}`);
+    assert.equal(
+      queueResult.status,
+      0,
+      `queue worker failed: ${queueResult.stderr}`,
+    );
     const queuedFile = await fs.readFile(outboxPath, "utf8");
-    assert.ok(queuedFile.length > 0, "outbox file should not be empty after queue phase");
+    assert.ok(
+      queuedFile.length > 0,
+      "outbox file should not be empty after queue phase",
+    );
 
     // Phase 2: proxy comes back, fresh process drains the outbox (mimics restart).
     recorder.setShouldAccept(() => true);
@@ -111,9 +128,15 @@ describe("e2e: alert survives container restart (#208)", () => {
       OUTBOX_PATH: outboxPath,
       PROXY_URL: `http://127.0.0.1:${recorder.port}`,
     });
-    assert.equal(drainResult.status, 0, `drain worker failed: ${drainResult.stderr}`);
+    assert.equal(
+      drainResult.status,
+      0,
+      `drain worker failed: ${drainResult.stderr}`,
+    );
     if (drainResult.stdout.trim() === "") {
-      throw new Error(`drain worker produced no stdout. stderr=${drainResult.stderr}`);
+      throw new Error(
+        `drain worker produced no stdout. stderr=${drainResult.stderr}`,
+      );
     }
     // The worker may emit multiple lines (e.g. logger output then result JSON).
     // Pick the last non-empty line, which is the JSON result.
@@ -122,9 +145,21 @@ describe("e2e: alert survives container restart (#208)", () => {
       .split("\n")
       .filter((l) => l.length > 0);
     const parsed = JSON.parse(lines[lines.length - 1]);
-    assert.equal(parsed.drained, 1, "expected 1 envelope drained");
+    // On failure, distinguish the modes: remaining 1 = delivery failed
+    // (receiver count says whether the POST ever landed); remaining 0 =
+    // the outbox was already empty when the drain worker read it.
+    assert.equal(
+      parsed.drained,
+      1,
+      `expected 1 envelope drained, worker reported ${JSON.stringify(parsed)}; ` +
+        `mock receiver saw ${recorder.received.length} alert(s)`,
+    );
     assert.equal(parsed.remaining, 0);
-    assert.equal(recorder.received.length, 1, "mock receiver should have one alert");
+    assert.equal(
+      recorder.received.length,
+      1,
+      "mock receiver should have one alert",
+    );
     assert.equal(recorder.received[0].title, "e2e: queued before kill");
 
     const post = await fs.readFile(outboxPath, "utf8");
