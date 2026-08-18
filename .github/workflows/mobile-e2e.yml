@@ -606,9 +606,15 @@ jobs:
             # self-contained on one line.
             PKG=$(node -p "require('./apps/mobile/app.json').expo.android.package"); if ! adb shell pm set-app-links --package "$PKG" 2 app.aivolearning.com || ! adb shell pm set-app-links-user-selection --user 0 --package "$PKG" true app.aivolearning.com; then echo "::warning::app-link approval failed — https universal-link flows may open Chrome instead of the app"; fi
             adb shell pm get-app-links "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
-            read -ra TAG_ARGS <<< "$PLAN_TAGS"; MRC=0; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" "${TAG_ARGS[@]}" || MRC=$?
-            adb logcat -d -t 6000 > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true
-            exit $MRC
+            # The maestro run, the logcat capture, and the exit must share ONE
+            # line: each line runs in its own /usr/bin/sh, so an exit code held
+            # in a variable does not survive a line break — a separate
+            # `exit $MRC` would see MRC unset and exit 0, reporting success
+            # even when flows failed. That shell is POSIX sh (dash), not bash,
+            # so no arrays/herestrings here; `set -- $PLAN_TAGS` splits the
+            # zero-or-more tag arguments on purpose and yields nothing when
+            # the plan sets no tags.
+            MRC=0; set -- $PLAN_TAGS; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" "$@" || MRC=$?; adb logcat -d -t 6000 > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
       # Machine-readable results + toolchain manifest on EVERY run, pass or
       # fail (directive Phase 6.2) — a green run with no evidence is not
