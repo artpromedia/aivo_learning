@@ -622,6 +622,12 @@
       "cta": "Weiter",
       "back": "Zurück zur Anmeldung",
       "domainUnknown": "Für diese E-Mail-Domain haben wir keine Organisationsanmeldung gefunden. Prüfen Sie die Adresse oder fahren Sie stattdessen mit E-Mail oder Telefon fort."
+    },
+    "webSignup": {
+      "title": "Konto im Web erstellen",
+      "body": "Zum Schutz vor automatisierten Registrierungen werden neue Konten auf aivolearning.com erstellt. Lege dein Konto dort an und melde dich anschließend hier an.",
+      "cta": "aivolearning.com öffnen",
+      "back": "Zurück zur Anmeldung"
     }
   },
   "onboarding": {
