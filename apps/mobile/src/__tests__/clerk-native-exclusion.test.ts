@@ -5,69 +5,68 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 /**
- * @clerk/expo native autolinking exclusion (ADR 0022 mobile step).
+ * @clerk/expo ships JS-ONLY in this app (ADR 0022 mobile cutover, iOS 15+).
  *
- * While the store build ships AUTH_PROVIDER=legacy, @clerk/expo's native
- * module must NOT autolink: its ClerkKit SPM insertion crashes react-native's
- * spm.rb during `pod install` (nil target → "undefined method
- * `package_product_dependencies`"), and its Android SDK pulls okhttp 5.x
- * transitives that fail :app:mergeReleaseJavaResource on duplicate META-INF
- * entries — both without the package's config plugin registered. The JS
- * surface stays importable (its native loader is try/catch → null).
- *
- * WHEN MOBILE FLIPS TO CLERK (EXPO_PUBLIC_AUTH_PROVIDER != legacy): remove the
- * exclusion, register the @clerk/expo config plugin in app.config.ts (it owns
- * the iOS 17 deployment floor + Android packaging exclusions), and delete this
- * test's exclusion assertions.
+ * The sign-in screens are custom flows (useSignIn/useSignUp/useSSO + OS
+ * browser SSO) — no native Clerk views. The native module stays
+ * autolinking-EXCLUDED and the config plugin stays UNREGISTERED because:
+ *   - the plugin forces an iOS 17.0 deployment floor (ClerkKit requirement)
+ *     and we support iOS 15;
+ *   - with the module autolinked but the plugin absent, BOTH platforms fail
+ *     to build (iOS spm.rb nil-target crash; Android duplicate META-INF).
+ * The provider degrades cleanly: every ClerkExpoModule call site is
+ * null-guarded (its Expo Go path). If Clerk's native UI is ever wanted,
+ * remove the exclusion AND register the plugin together — accepting iOS 17.
  */
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(path.join(here, "../../package.json"), "utf8")) as {
   expo?: { autolinking?: { exclude?: string[] } };
-  dependencies?: Record<string, string>;
 };
-// Expo config may live in app.json or a config module — scan whichever exist.
-const appConfig = ["app.json", "app.config.ts", "app.config.js"]
-  .map((f) => {
-    try {
-      return readFileSync(path.join(here, "../..", f), "utf8");
-    } catch {
-      return "";
-    }
-  })
-  .join("\n");
+const app = JSON.parse(readFileSync(path.join(here, "../../app.json"), "utf8")) as {
+  expo: { plugins?: (string | [string, ...unknown[]])[] };
+};
+const eas = JSON.parse(readFileSync(path.join(here, "../../eas.json"), "utf8")) as {
+  build: Record<string, { env?: Record<string, string> }>;
+};
 
-test("@clerk/expo native module is excluded from autolinking while legacy ships", () => {
+const pluginRegistered = (app.expo.plugins ?? []).some(
+  (p) => p === "@clerk/expo" || (Array.isArray(p) && p[0] === "@clerk/expo"),
+);
+const excluded = pkg.expo?.autolinking?.exclude?.includes("@clerk/expo") ?? false;
+
+test("@clerk/expo runs JS-only: native excluded, plugin unregistered (iOS 15 floor)", () => {
+  assert.ok(excluded, "@clerk/expo must be autolinking-excluded (JS-only mode; iOS 15 support)");
   assert.ok(
-    pkg.expo?.autolinking?.exclude?.includes("@clerk/expo"),
-    "package.json must exclude @clerk/expo from expo autolinking (native build breaks; see header)",
+    !pluginRegistered,
+    "@clerk/expo config plugin must NOT be registered (it forces iOS 17); exclusion+plugin flip together",
   );
 });
 
-test("exclusion and config plugin are not active simultaneously", () => {
-  const excluded = pkg.expo?.autolinking?.exclude?.includes("@clerk/expo") ?? false;
-  const pluginRegistered = /["']@clerk\/expo["']/.test(appConfig);
-  assert.ok(
-    !(excluded && pluginRegistered),
-    "@clerk/expo is both autolinking-excluded and plugin-registered — pick one (cutover flips both together)",
-  );
-});
-
-test("legacy remains the default auth provider for store builds", () => {
-  const easJson = JSON.parse(readFileSync(path.join(here, "../../eas.json"), "utf8")) as {
-    build: Record<string, { env?: Record<string, string> }>;
-  };
-  const prodEnv = easJson.build.production?.env ?? {};
-  const provider = prodEnv.EXPO_PUBLIC_AUTH_PROVIDER ?? "legacy";
-  if (provider === "legacy") {
-    assert.ok(
-      pkg.expo?.autolinking?.exclude?.includes("@clerk/expo"),
-      "legacy store build requires the @clerk/expo autolinking exclusion",
+test("every clerk-mode EAS profile carries a shaped publishable key", () => {
+  for (const [name, profile] of Object.entries(eas.build)) {
+    const env = profile.env ?? {};
+    const mode = env.EXPO_PUBLIC_AUTH_PROVIDER ?? "legacy";
+    if (mode === "legacy") continue;
+    assert.match(
+      env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "",
+      /^pk_(test|live)_/,
+      `profile "${name}" is ${mode} but EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is not a pk_test_/pk_live_ key`,
     );
-  } else {
+  }
+});
+
+test("store production profile does not ship a placeholder key", () => {
+  const env = eas.build.production?.env ?? {};
+  if ((env.EXPO_PUBLIC_AUTH_PROVIDER ?? "legacy") !== "legacy") {
     assert.ok(
-      !pkg.expo?.autolinking?.exclude?.includes("@clerk/expo"),
-      "clerk-enabled store build must NOT exclude @clerk/expo native module",
+      !/PENDING|placeholder/i.test(env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? ""),
+      "production EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is still a placeholder — set the real pk_live_ key before building for the stores",
+    );
+    assert.match(
+      env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "",
+      /^pk_live_/,
+      "production must use a pk_live_ publishable key (pk_test_ keys point at the dev instance)",
     );
   }
 });

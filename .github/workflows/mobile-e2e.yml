@@ -154,6 +154,13 @@ jobs:
       # so the flows drive the app against the STAGING seed the MAESTRO_* vars
       # describe.
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+      # Clerk dual mode (ADR 0022): the staging-instance PUBLISHABLE key is
+      # public by design; the fixed test-mode OTP only works for +clerk_test
+      # addresses on the dev instance.
+      EXPO_PUBLIC_AUTH_PROVIDER: dual
+      EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
+      MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
+      MAESTRO_CLERK_OTP: "424242"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -443,6 +450,11 @@ jobs:
     timeout-minutes: 90
     env:
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+      # Clerk dual mode (ADR 0022) — same staging-instance wiring as android-e2e.
+      EXPO_PUBLIC_AUTH_PROVIDER: dual
+      EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
+      MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
+      MAESTRO_CLERK_OTP: "424242"
     steps:
       - uses: actions/checkout@v4
         with:
