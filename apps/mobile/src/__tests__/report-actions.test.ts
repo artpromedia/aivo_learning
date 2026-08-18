@@ -147,7 +147,7 @@ test("expo-file-system and expo-sharing are declared with SDK-54 ranges (native-
   // Expo SDK 54-compatible ranges. Both are AUTOLINKED NATIVE modules — adding
   // them requires a new native build before any OTA update relies on them
   // (reportFile.ts guards at runtime and falls back to text sharing).
-  assert.equal(pkg.dependencies["expo-file-system"], "~19.0.23");
+  assert.equal(pkg.dependencies["expo-file-system"], "~19.0.24");
   assert.equal(pkg.dependencies["expo-sharing"], "~14.0.8");
   const lock = JSON.parse(read("apps/mobile/package-lock.json")) as {
     packages: Record<string, { version?: string } | undefined>;
