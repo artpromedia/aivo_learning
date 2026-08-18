@@ -13,6 +13,16 @@ name: offline-resume
 tags:
   - android-only
   - resilience
+# This flow OWNS the emulator's airplane-mode state, so it restores it however
+# the flow ends — the suite runs 30+ flows against ONE long-lived emulator,
+# and a mid-flow failure used to strand the radio off: nightly #59 failed 12
+# downstream flows at sign-in with the app's own "Network error — check your
+# connection" while this flow's real failure hid in the noise. The in-flow
+# `setAirplaneMode: disabled` below still exists — it is a TEST STEP (the
+# reconnect-and-retry behavior under test); this hook is cleanup, and both
+# are idempotent.
+onFlowComplete:
+  - setAirplaneMode: disabled
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
