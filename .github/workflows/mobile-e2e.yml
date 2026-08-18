@@ -250,6 +250,15 @@ jobs:
             done
           done
           missing=$(echo "$missing" | tr ' ' '\n' | sort -u | tr '\n' ' ')
+          # Union of fixtures the SELECTED flows read — the semantic health
+          # check below scopes its BLOCKING failures to exactly these, so a
+          # broken fixture no selected flow touches is reported, not fatal.
+          all_required=""
+          for platform in $platforms; do
+            all_required="$all_required $(node scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$platform" --json \
+              | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).required.join(' ')))")"
+          done
+          echo "required_fixtures=$(echo "$all_required" | tr ' ' '\n' | sort -u | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           if [ -z "${missing// /}" ]; then
             echo "All fixtures required by suite=$SUITE are provisioned." >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -277,6 +286,11 @@ jobs:
       - name: Staging fixture health (semantic, read-only)
         if: github.event_name != 'pull_request'
         env:
+          # Scope blocking failures to the fixtures this suite actually reads
+          # (first live run, 2026-08-18: a dead INVITE token blocked the auth
+          # smoke, which reads no invite — the check was right about the
+          # fixture and wrong about the blast radius).
+          REQUIRED_FIXTURES: ${{ steps.detect.outputs.required_fixtures }}
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
