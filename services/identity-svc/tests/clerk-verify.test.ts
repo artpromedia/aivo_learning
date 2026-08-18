@@ -127,9 +127,19 @@ test("an azp outside CLERK_AUTHORIZED_PARTIES is refused as authorized_party_mis
   await expectFailure(token, "authorized_party_mismatch");
 });
 
-test("a missing azp is refused (parties are configured, so azp is mandatory)", async () => {
+test("a NATIVE token (no azp at all) is accepted — mobile has no browser origin", async () => {
+  // Clerk sets azp from the browser Origin, so Expo/React Native sessions
+  // carry no azp. @clerk/backend's own assert rejects an absent azp as soon
+  // as an allowlist exists, which refused every mobile exchange (401 twice →
+  // "Your session expired", Mobile E2E run #83). The claim guards against a
+  // token minted for one browser origin being replayed from another; a token
+  // with no origin has nothing to confuse and is still fully signature- and
+  // issuer-verified. azp lives inside the signed payload, so a browser token
+  // cannot be stripped down to take this path.
   const token = await signSessionToken({ azp: null });
-  await expectFailure(token, "authorized_party_mismatch");
+  const result = await verifyClerkSessionToken(token);
+  assert.equal(result.ok, true);
+  if (result.ok) assert.equal(result.token.authorizedParty, null);
 });
 
 test("a non-session subject (not user_…) is refused as wrong_token_type", async () => {

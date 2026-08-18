@@ -9,8 +9,24 @@
  * overlap the JWKS fallback keeps verification working).
  *
  * Verified here, in order: signature, exp/nbf (bounded skew), issuer, azp
- * against CLERK_AUTHORIZED_PARTIES, aud when configured, and session-token
- * shape (user subject + session id — machine/OAuth tokens are refused).
+ * against CLERK_AUTHORIZED_PARTIES *when the token carries one*, aud when
+ * configured, and session-token shape (user subject + session id —
+ * machine/OAuth tokens are refused).
+ *
+ * WHY azp is enforced HERE and not by passing authorizedParties to
+ * verifyToken: @clerk/backend's assertAuthorizedPartiesClaim rejects a token
+ * whose azp is ABSENT as soon as the allowlist is non-empty
+ * (`if (!azp || !authorizedParties.includes(azp)) throw`). Clerk sets azp
+ * from the browser Origin, so NATIVE sessions (Expo/React Native) carry no
+ * azp at all — which made every mobile exchange fail with 401 twice and
+ * strand the app on "Your session expired" (Mobile E2E run #83, Android
+ * reached the exchange and terminated there). The claim exists to stop a
+ * token minted for one browser origin being replayed from another; a token
+ * with no origin has nothing to confuse, is still fully signature/issuer
+ * verified, and travels as a Bearer credential rather than ambient cookie
+ * authority. So: azp present → it MUST be allowlisted (unchanged for web);
+ * azp absent → accept (native). azp is inside the signed payload, so it
+ * cannot be stripped by an attacker to take this path.
  *
  * Hard rules: never decode without verifying, never accept a user id from a
  * request body, never read authorization from Clerk metadata, and never log
@@ -71,7 +87,7 @@ export async function verifyClerkSessionToken(token: string): Promise<ClerkVerif
     payload = (await verifyToken(token, {
       ...(cfg.jwtKey ? { jwtKey: cfg.jwtKey } : {}),
       secretKey: cfg.secretKey,
-      authorizedParties: cfg.authorizedParties,
+      // authorizedParties is deliberately NOT delegated — see the note above.
       ...(cfg.audience ? { audience: cfg.audience } : {}),
       clockSkewInMs: CLOCK_SKEW_MS,
     })) as unknown as Record<string, unknown>;
@@ -88,6 +104,12 @@ export async function verifyClerkSessionToken(token: string): Promise<ClerkVerif
   // the issuer binding is enforced here explicitly.
   const iss = typeof payload.iss === "string" ? payload.iss.replace(/\/+$/, "") : "";
   if (!iss || iss !== cfg.issuer) return { ok: false, reason: "issuer_mismatch" };
+
+  // azp binding (browser tokens only — native sessions omit the claim).
+  const azp = typeof payload.azp === "string" ? payload.azp : "";
+  if (azp && cfg.authorizedParties.length > 0 && !cfg.authorizedParties.includes(azp)) {
+    return { ok: false, reason: "authorized_party_mismatch" };
+  }
 
   const sub = typeof payload.sub === "string" ? payload.sub : "";
   const sid = typeof payload.sid === "string" ? payload.sid : "";
