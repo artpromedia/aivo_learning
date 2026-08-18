@@ -434,6 +434,12 @@ jobs:
       # so a future failure names its environment without a log dig.
       - name: Record toolchain manifest
         working-directory: ${{ github.workspace }}
+        # Plan values arrive via env, never inline ${{ }} in the script —
+        # zizmor template-injection hygiene (expressions expanded into shell
+        # are code; env vars are data).
+        env:
+          PLAN_SUITE: ${{ needs.seed-preflight.outputs.suite }}
+          PLAN_TAGS: ${{ needs.seed-preflight.outputs.android_tags }}
         run: |
           {
             echo "platform: android-e2e"
@@ -445,8 +451,8 @@ jobs:
             echo "java: $(java -version 2>&1 | head -1)"
             echo "gradle-wrapper: pinned by expo prebuild template"
             echo "emulator: pixel_7 api-36 x86_64 google_apis"
-            echo "suite: ${{ needs.seed-preflight.outputs.suite }}"
-            echo "tags: ${{ needs.seed-preflight.outputs.android_tags }}"
+            echo "suite: $PLAN_SUITE"
+            echo "tags: $PLAN_TAGS"
           } | tee "$RUNNER_TEMP/toolchain-android.txt"
 
       - name: Generate the native Android project (expo prebuild)
@@ -526,6 +532,9 @@ jobs:
       - name: Android emulator — install APK and run Maestro flows
         uses: reactivecircus/android-emulator-runner@v2
         env:
+          # Word-split deliberately in the script line ($PLAN_TAGS carries
+          # zero or more --include/--exclude-tags arguments from the plan).
+          PLAN_TAGS: ${{ needs.seed-preflight.outputs.android_tags }}
           MAESTRO_CLI_NO_ANALYTICS: "1"
           # Seed identities — mirrored into the flows' ${MAESTRO_*} placeholders
           # (Maestro injects MAESTRO_-prefixed environment variables).
@@ -597,7 +606,7 @@ jobs:
             # self-contained on one line.
             PKG=$(node -p "require('./apps/mobile/app.json').expo.android.package"); if ! adb shell pm set-app-links --package "$PKG" 2 app.aivolearning.com || ! adb shell pm set-app-links-user-selection --user 0 --package "$PKG" true app.aivolearning.com; then echo "::warning::app-link approval failed — https universal-link flows may open Chrome instead of the app"; fi
             adb shell pm get-app-links "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
-            MRC=0; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" ${{ needs.seed-preflight.outputs.android_tags }} || MRC=$?
+            MRC=0; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" $PLAN_TAGS || MRC=$?
             adb logcat -d -t 6000 > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true
             exit $MRC
 
@@ -844,6 +853,9 @@ jobs:
       # happens to return". The choice is printed and recorded in the
       # toolchain manifest so two runs are comparable.
       - name: Boot simulator (deterministic pick) and install the app
+        env:
+          PLAN_SUITE: ${{ needs.seed-preflight.outputs.suite }}
+          PLAN_TAGS: ${{ needs.seed-preflight.outputs.ios_tags }}
         run: |
           PICK=$(xcrun simctl list devices available -j | python3 -c "
           import json, re, sys
@@ -873,8 +885,8 @@ jobs:
             echo "node: $(node --version)"
             echo "xcode: $(xcodebuild -version | tr '\n' ' ')"
             echo "simulator: $NAME ($RUNTIME)"
-            echo "suite: ${{ needs.seed-preflight.outputs.suite }}"
-            echo "tags: ${{ needs.seed-preflight.outputs.ios_tags }}"
+            echo "suite: $PLAN_SUITE"
+            echo "tags: $PLAN_TAGS"
           } | tee "$RUNNER_TEMP/toolchain-ios.txt"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
@@ -897,6 +909,8 @@ jobs:
 
       - name: Run Maestro flows (iOS-safe subset)
         env:
+          # Word-split deliberately ($PLAN_TAGS = the plan's tag arguments).
+          PLAN_TAGS: ${{ needs.seed-preflight.outputs.ios_tags }}
           MAESTRO_CLI_NO_ANALYTICS: "1"
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
@@ -925,7 +939,7 @@ jobs:
           MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_NAME || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
         run: |
           MRC=0
-          maestro test .maestro --format junit --output "$RUNNER_TEMP/maestro-ios-report.xml" ${{ needs.seed-preflight.outputs.ios_tags }} || MRC=$?
+          maestro test .maestro --format junit --output "$RUNNER_TEMP/maestro-ios-report.xml" $PLAN_TAGS || MRC=$?
           if [ "$MRC" -ne 0 ]; then
             # Simulator system+app log for the failure window (directive
             # Phase 6.3) — best-effort, never masks the real exit code.
