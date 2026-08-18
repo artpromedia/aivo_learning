@@ -43,9 +43,10 @@ appId: com.aivo.mobile
     direction: DOWN
     timeout: 20000
 - tapOn: "Sign out on this device"
-- extendedWaitUntil:
-    visible: "Welcome back"
-    timeout: 20000
+# Sign-out lands back on the adult door the BUILD renders, so reopen the
+# legacy one explicitly (same reason as the launch above).
+- runFlow:
+    file: legacy-door.yaml
 # Switch the sign-in card to the learner profile picker — now populated from
 # the family this device just remembered.
 - tapOn: "Learner"

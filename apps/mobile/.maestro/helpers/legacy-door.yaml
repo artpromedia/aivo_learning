@@ -1,0 +1,41 @@
+# Select the LEGACY email/password door, whatever auth mode the build runs.
+#
+# WHY THIS EXISTS
+# The adult sign-in surface is chosen at RUNTIME by EXPO_PUBLIC_AUTH_PROVIDER
+# (ADR 0022): `legacy` renders the classic "Welcome back" card, while `dual`
+# and `clerk` render the Clerk unified start. Every journey flow below signs in
+# with a SEEDED LEGACY ACCOUNT (MAESTRO_*_EMAIL / _PASSWORD), so it needs the
+# legacy card specifically — but it used to reach it by ASSUMING the build was
+# in legacy mode. The day staging flipped to `dual`, all eighteen flows failed
+# together on their first `"Welcome back" is visible`, and the suite reported a
+# platform-wide outage when nothing was actually broken.
+#
+# So the door is now chosen EXPLICITLY, in one place, by the deep link the app
+# implements for exactly this purpose (App.tsx → pushSignInLinkHint →
+# Login.tsx `legacyDoor`). The link is inert in `legacy` mode — the card is
+# already showing — so this helper is correct in every mode and the flows stop
+# caring which one CI builds. Do not replace it with a bare "Welcome back"
+# wait: that is the assumption this helper exists to delete.
+#
+# The Clerk door keeps its own dedicated coverage in flows/clerk-adult-signin.
+#
+# Preconditions: the app is RUNNING (launched by the caller) and signed out.
+appId: com.aivo.mobile
+---
+- openLink: "aivo://signin?method=legacy"
+# iOS only: SpringBoard confirms custom-scheme opens with `Open in "AIVO
+# Learning"?`. Confirm it — an unconfirmed dialog outlives the step and
+# occludes every later assertion (that is the same dialog the leftover-alert
+# guard in adult-sign-in.yaml cancels when a PREVIOUS flow left one behind).
+- runFlow:
+    when:
+      platform: iOS
+      visible: "Open in .*AIVO.*"
+    commands:
+      - tapOn: "Open"
+# The legacy card. This is the ONLY place the suite waits on it after a door
+# change, so a door that fails to open fails here — loudly, once, and with a
+# name that says which door — instead of eighteen flows blaming a role screen.
+- extendedWaitUntil:
+    visible: "Welcome back"
+    timeout: 20000

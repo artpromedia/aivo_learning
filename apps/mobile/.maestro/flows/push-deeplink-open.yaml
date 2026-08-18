@@ -18,9 +18,8 @@ tags:
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil:
-    visible: "Welcome back"
-    timeout: 20000
+- runFlow:
+    file: ../helpers/legacy-door.yaml
 # The push payload's link, delivered while the app is foregrounded.
 - openLink: "aivo://accept-invite?token=${MAESTRO_INVITE_TOKEN}"
 # Invitation surface: either the set-password Welcome screen or the
@@ -32,8 +31,7 @@ tags:
 # to a no-op. Relaunch clean and verify the app simply stays on sign-in.
 - launchApp:
     clearState: true
-- extendedWaitUntil:
-    visible: "Welcome back"
-    timeout: 20000
+- runFlow:
+    file: ../helpers/legacy-door.yaml
 - openLink: "aivo://accept-invite"
 - assertVisible: "Welcome back"

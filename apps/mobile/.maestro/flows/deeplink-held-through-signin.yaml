@@ -18,9 +18,8 @@ tags:
 ---
 - launchApp:
     clearState: true
-- extendedWaitUntil:
-    visible: "Welcome back"
-    timeout: 20000
+- runFlow:
+    file: ../helpers/legacy-door.yaml
 # The link arrives while signed out…
 - openLink:
     link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}"
