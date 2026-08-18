@@ -165,9 +165,23 @@ export interface ClerkExchangeClient {
   _resetInFlight(): void;
 }
 
+/**
+ * Injected transport, declared over the ONE call shape this client uses (a URL
+ * string plus an init) instead of `typeof fetch`.
+ *
+ * The ambient `fetch` is overload-merged from the React Native and DOM lib
+ * declarations, and the two disagree on whether `URL` is an acceptable input.
+ * Anything derived from that shape — `Parameters<typeof fetch>` above all —
+ * silently resolves to whichever overload happens to be declared last, so a
+ * dependency bump that reorders them breaks the build with an error that
+ * points at the call site rather than the cause. A contract we own does not
+ * move when the lib declarations do.
+ */
+export type ExchangeFetch = (input: string, init?: RequestInit) => Promise<Response>;
+
 export function createClerkExchangeClient(deps: {
   /** Injectable for tests; auth.ts passes the global fetch. */
-  fetchFn: typeof fetch;
+  fetchFn: ExchangeFetch;
   store: ClerkKeyValueStore;
   /** Thunk so the API base URL is read per-request, not at import time. */
   exchangeUrl: () => string;
