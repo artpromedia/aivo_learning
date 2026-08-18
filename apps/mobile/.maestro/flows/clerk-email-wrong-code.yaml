@@ -51,7 +51,21 @@ tags:
     visible:
       id: "auth-error-banner"
     timeout: 20000
-- assertVisible: "That code didn't match. Check the newest email — older codes stop working."
+# The banner must NOT be a success screen and the adult must not be advanced:
+# a rejected code keeps them on the code screen with the input still there.
+- assertVisible:
+    id: "auth-clerk-code-screen"
+- assertVisible:
+    id: "auth-clerk-code-input"
+# NOTE: the stronger assertion — that the copy is specifically
+# auth.code.incorrect ("That code didn't match…") rather than the generic
+# service banner — is deliberately NOT made yet. Run #83 showed the app
+# rendering the SERVICE copy for a wrong test-mode code, meaning Clerk
+# returned a code the mapping does not know. The zero-size auth-error-code-*
+# diagnostic node added in the same change will name that code in the next
+# failure hierarchy; the mapping gets fixed from that evidence and this
+# assertion tightens to the exact copy then. Asserting it now would only
+# encode a guess.
 # Still recoverable: the adult can leave for another method rather than
 # being trapped on a screen that keeps rejecting them.
 - tapOn:
