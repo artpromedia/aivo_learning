@@ -34,26 +34,34 @@ appId: com.aivo.mobile
 # teacher|therapist); ROLE_LABEL survives purely for the copy canaries.
 - tapOn:
     id: ${ROLE_ID}
+# Copy canary BEFORE any keyboard comes up: the CTA label interpolates the
+# selected role, and asserting it here keeps the canary independent of the
+# soft keyboard occluding the button later.
+- assertVisible: "Sign in as ${ROLE_LABEL}"
 - tapOn:
     id: "auth-email-input"
 - inputText: ${EMAIL}
-# Dismiss the e-mail keyboard BEFORE aiming at the password field. With the
-# keyboard up the field sits underneath it, and the tap — aimed via the
-# pre-keyboard hierarchy — lands on the keys instead: focus never moves and
-# the password types into the still-focused e-mail field (nightly
-# 2026-08-07: the failure hierarchy showed e-mail+password concatenated in
-# the e-mail input and the password field empty). Belt-and-braces alongside
-# the id tap; the field chain (§4.2) makes it non-load-bearing.
-- hideKeyboard
-- tapOn:
-    id: "auth-password-input"
+# Typing-race guard: Maestro's iOS typeText can land characters out of order
+# at speed — run #72's clerk flow hierarchy showed the address typed with a
+# character displaced to the end. If the field does not show the exact
+# address, erase and retype once. (Passwords cannot be verified this way —
+# secure fields never expose text.)
+- runFlow:
+    when:
+      notVisible: ${EMAIL}
+    commands:
+      - eraseText: 64
+      - inputText: ${EMAIL}
+# The return key walks the field chain (Login.tsx: e-mail returnKeyType
+# "next" focuses the password; password "go" submits). No hideKeyboard and
+# no password/CTA taps: Maestro's iOS keyboard dismissal is itself the flake
+# ("Couldn't hide the keyboard" killed login-teacher in run #72), and the
+# tap-around dance it protected (nightly 2026-08-07: e-mail+password
+# concatenated in the e-mail input) is obsolete once focus moves via the
+# keyboard instead of coordinates.
+- pressKey: Enter
 - inputText: ${PASSWORD}
-# Dismiss the soft keyboard so the CTA is tappable on small screens.
-- hideKeyboard
-# Copy canary: the CTA label interpolates the selected role.
-- assertVisible: "Sign in as ${ROLE_LABEL}"
-- tapOn:
-    id: "auth-legacy-submit"
+- pressKey: Enter
 # Signed in = the shell chrome is PRESENT (positive assertion replaces the
 # old notVisible proxy, which "passed" while an error banner sat on the
 # card). Each caller still asserts its role's real home copy after this.
