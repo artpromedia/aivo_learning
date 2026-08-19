@@ -26,6 +26,26 @@ const FAMILY_KEY = "aivo.deviceFamily";
  */
 const FAMILY_OUTCOME_KEY = "aivo.deviceFamily.outcome";
 
+/**
+ * In-memory mirror of both keys, the same shape auth.ts already uses for the
+ * access token and session provider ("best-effort, memory wins"). It exists
+ * because SecureStore is not guaranteed: auth.ts survives a failing keychain
+ * precisely BECAUSE it mirrors, and this module — the one place that did not —
+ * is the one that loses a child their profile picker when a write fails.
+ *
+ * Mobile E2E made that concrete. iOS reported auth-learner-empty-none on every
+ * run while Android, on the same commit, remembered fine: on iOS the marker
+ * write failed too, so not even the reason survived. The adult sign-in in the
+ * same flow kept working throughout — because its token was in memory.
+ *
+ * The mirror does not weaken anything. The picker was always device-local
+ * memory of a family, it grants no access by itself, and every profile tap
+ * still goes through server-side PIN verification. It simply means a keychain
+ * that refuses a write no longer silently costs the whole family.
+ */
+let memoryFamily: DeviceFamily | null = null;
+let memoryOutcome: FamilyMemoryOutcome = "none";
+
 export type FamilyMemoryOutcome =
   /** Roster read succeeded and had at least one learner. */
   | "ok"
@@ -57,11 +77,17 @@ export async function rememberDeviceFamily(parentId: string): Promise<void> {
       const res = await api.listLearnersForParent(parentId);
       if (res.status === "success") {
         const learners = (res.data as Learner[]).map((l) => ({ id: l.id, firstName: l.firstName }));
-        await SecureStore.setItemAsync(
-          FAMILY_KEY,
-          JSON.stringify({ parentId, learners } satisfies DeviceFamily),
-        );
+        const family: DeviceFamily = { parentId, learners };
+        // Memory FIRST, so a refusing keychain cannot cost the picker the
+        // family it just fetched — the roster read is the expensive part and
+        // it has already succeeded by this point.
+        memoryFamily = family;
         outcome = learners.length > 0 ? "ok" : "roster-empty";
+        try {
+          await SecureStore.setItemAsync(FAMILY_KEY, JSON.stringify(family));
+        } catch {
+          /* durability only: this session still has the family in memory */
+        }
         break;
       }
     } catch {
@@ -69,12 +95,11 @@ export async function rememberDeviceFamily(parentId: string): Promise<void> {
     }
     if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
   }
-  // Best-effort and last: losing the marker must never cost the family memory
-  // itself, which is already written above.
+  memoryOutcome = outcome;
   try {
     await SecureStore.setItemAsync(FAMILY_OUTCOME_KEY, outcome);
   } catch {
-    /* the picker falls back to "none" */
+    /* the marker is diagnostics; memory still knows why */
   }
 }
 
@@ -83,30 +108,35 @@ export async function loadDeviceFamilyOutcome(): Promise<FamilyMemoryOutcome> {
   try {
     const raw = await SecureStore.getItemAsync(FAMILY_OUTCOME_KEY);
     if (raw === "ok" || raw === "roster-empty" || raw === "roster-unavailable") return raw;
-    return "none";
   } catch {
-    return "none";
+    /* fall through to the mirror */
   }
+  return memoryOutcome;
 }
 
 /** The family remembered on this device, or null. */
 export async function loadDeviceFamily(): Promise<DeviceFamily | null> {
   try {
     const raw = await SecureStore.getItemAsync(FAMILY_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as DeviceFamily;
-    if (!parsed?.parentId || !Array.isArray(parsed.learners)) return null;
-    return parsed;
+    if (raw) {
+      const parsed = JSON.parse(raw) as DeviceFamily;
+      if (parsed?.parentId && Array.isArray(parsed.learners)) return parsed;
+    }
   } catch {
-    return null;
+    /* fall through to the mirror */
   }
+  // Stored copy absent or unreadable — this session may still know.
+  return memoryFamily;
 }
 
 /** Forget the remembered family (e.g. "not my family" on a shared device). */
 export async function clearDeviceFamily(): Promise<void> {
+  memoryFamily = null;
+  memoryOutcome = "none";
   try {
     await SecureStore.deleteItemAsync(FAMILY_KEY);
+    await SecureStore.deleteItemAsync(FAMILY_OUTCOME_KEY);
   } catch {
-    /* ignore */
+    /* memory is already cleared, which is what this session reads */
   }
 }

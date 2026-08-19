@@ -429,3 +429,47 @@ test("ClerkAuth: showError sets BOTH the diagnostic code and the banner text", (
   assert.match(decl, /setErrorCode\(/, "the machine code feeds the diagnostic node");
   assert.match(decl, /setError\(errorMessage\(/, "the banner gets the enumeration-safe copy");
 });
+
+// ---------------------------------------------------------------------------
+// familyDevice keeps an in-memory mirror, like auth.ts does for the token.
+//
+// SecureStore is not guaranteed. auth.ts survives a refusing keychain because
+// every write is `try { setItemAsync } catch { /* keep in memory */ }` with a
+// module-level mirror; familyDevice was the one module without one, and it is
+// the one that costs a child their profile picker when a write fails. Mobile
+// E2E showed iOS reporting auth-learner-empty-none on every run — not even the
+// REASON survived — while the adult sign-in in the same flow worked throughout,
+// because its token was in memory.
+//
+// Source-scan, not behavioural: the module imports expo-secure-store, so it
+// cannot be imported here (same reason the auth.ts checks above are scans).
+// The behavioural proof is an iOS run where the picker is no longer empty.
+// ---------------------------------------------------------------------------
+test("familyDevice mirrors the family in memory and falls back to it", () => {
+  const src = readFileSync(path.join(here, "..", "familyDevice.ts"), "utf8");
+
+  // The mirror exists and is module-level, not per-call.
+  assert.match(src, /^let memoryFamily: DeviceFamily \| null = null;$/m);
+  assert.match(src, /^let memoryOutcome: FamilyMemoryOutcome = "none";$/m);
+
+  // Memory is written BEFORE the durable write, so a throw cannot lose it.
+  const remember = src.slice(src.indexOf("export async function rememberDeviceFamily"));
+  const body = remember.slice(0, remember.indexOf("\n}\n"));
+  const memAt = body.indexOf("memoryFamily = family");
+  const storeAt = body.indexOf("SecureStore.setItemAsync(FAMILY_KEY");
+  assert.ok(memAt !== -1 && storeAt !== -1, "both writes present");
+  assert.ok(memAt < storeAt, "the mirror is set before the keychain write is attempted");
+  assert.match(body, /try \{\s*await SecureStore\.setItemAsync\(FAMILY_KEY/, "durable write is best-effort");
+
+  // Both readers fall back to the mirror rather than returning empty.
+  const load = src.slice(src.indexOf("export async function loadDeviceFamily("));
+  assert.match(load.slice(0, load.indexOf("\n}\n")), /return memoryFamily;/);
+  const outcome = src.slice(src.indexOf("export async function loadDeviceFamilyOutcome("));
+  assert.match(outcome.slice(0, outcome.indexOf("\n}\n")), /return memoryOutcome;/);
+
+  // Clearing forgets the mirror too — otherwise "not my family" would not.
+  const clear = src.slice(src.indexOf("export async function clearDeviceFamily("));
+  const clearBody = clear.slice(0, clear.indexOf("\n}\n"));
+  assert.match(clearBody, /memoryFamily = null;/);
+  assert.match(clearBody, /memoryOutcome = "none";/);
+});
