@@ -16,12 +16,21 @@ labels:
 patches:
   # Clerk adult-auth rollout (ADR 0022, cutover step 5 — executed 2026-08-17):
   # production runs DUAL. The publishable key is NOT set here — it arrives via
-  # aivo-common-env from Vault (aivo-prod/identity). SMS stays off until the
-  # production instance has phone identification configured.
+  # aivo-common-env from Vault (aivo-prod/identity).
+  #
+  # SMS: ON. The precondition this comment used to wait on is met — the
+  # production Clerk instance has phone identification enabled as a first
+  # factor. This flag decides only whether AIVO SURFACES the phone lane; what
+  # Clerk will actually DELIVER is the dashboard country allowlist, which is
+  # the primary anti-pumping defense and must be set (US + CA at launch)
+  # BEFORE this reaches production traffic — docs/auth/clerk-sms-operations.md
+  # §2. Keep this in lockstep with CLERK_SMS_ENABLED in the identity chart's
+  # values-production.yaml.
   - target: { kind: ConfigMap, name: aivo-web-flags }
     patch: |
       - { op: replace, path: /data/AUTH_PROVIDER, value: "dual" }
       - { op: replace, path: /data/NEXT_PUBLIC_AUTH_PROVIDER, value: "dual" }
+      - { op: replace, path: /data/CLERK_SMS_ENABLED, value: "true" }
 
 configMapGenerator:
   - name: web-env

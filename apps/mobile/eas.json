@@ -36,6 +36,7 @@
         "EXPO_PUBLIC_API_URL": "https://app.aivolearning.com",
         "EXPO_PUBLIC_DISTRIBUTION": "play",
         "EXPO_PUBLIC_AUTH_PROVIDER": "dual",
+        "EXPO_PUBLIC_CLERK_SMS_ENABLED": "true",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuYWl2b2xlYXJuaW5nLmNvbSQ"
       }
     }
