@@ -970,7 +970,10 @@ jobs:
           # — after the first flow had already given up. The simulator itself
           # was healthy (SDK-matched iOS 18.6 runtime, app launched, flows ran
           # 5.5 min), so this is a patience problem, not a stability one.
-          MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
+          # 180s carried runs #87/#90/#91; #93 still lost the whole suite to
+          # IOSDriverTimeoutException with ZERO flows executed, so patience is
+          # necessary and not sufficient — hence the bounded retry below.
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
           MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_IOS_CAREGIVER_EMAIL || secrets.MAESTRO_CAREGIVER_EMAIL }}
@@ -997,12 +1000,44 @@ jobs:
           MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_ID || vars.MAESTRO_FOREIGN_LEARNER_ID }}
           MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_NAME || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
         run: |
-          MRC=0
           # Explicit split: PLAN_TAGS carries zero or more --include/--exclude
           # arguments; an array keeps the word-splitting intentional (satisfies
           # SC2086) and expands to nothing when empty.
           read -ra TAG_ARGS <<< "$PLAN_TAGS"
-          maestro test .maestro --format junit --output "$RUNNER_TEMP/maestro-ios-report.xml" "${TAG_ARGS[@]}" || MRC=$?
+          LOG="$RUNNER_TEMP/maestro-ios.log"
+          MRC=0
+          for attempt in 1 2; do
+            MRC=0
+            maestro test .maestro --format junit \
+              --output "$RUNNER_TEMP/maestro-ios-report.xml" "${TAG_ARGS[@]}" \
+              > "$LOG" 2>&1 || MRC=$?
+            # The run's own output still belongs in the job log, pass or fail.
+            cat "$LOG"
+            if [ "$MRC" -eq 0 ]; then
+              break
+            fi
+            # ONE bounded retry, and ONLY for the XCUITest driver never coming
+            # up. Run #93 lost the entire iOS suite to
+            # IOSDriverTimeoutException after the simulator had booted clean —
+            # zero flows ran, so there was no product signal in the job at all,
+            # just a 30 MB simulator log. That is infrastructure, not a
+            # regression, and it is worth one reboot.
+            #
+            # The second condition is what keeps this honest: if ANY flow
+            # produced a verdict, this was a real run and its result stands.
+            # A genuine test failure therefore still fails on attempt 1, with
+            # no retry and no masking.
+            if [ "$attempt" -eq 1 ] \
+               && grep -q "IOSDriverTimeoutException" "$LOG" \
+               && ! grep -qE "\[Passed\]|\[Failed\]" "$LOG"; then
+              echo "::warning title=XCUITest driver did not start::No flow executed; rebooting the simulator and retrying once."
+              xcrun simctl shutdown "$SIM_UDID" >/dev/null 2>&1 || true
+              xcrun simctl boot "$SIM_UDID" >/dev/null 2>&1 || true
+              xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null 2>&1 || true
+              continue
+            fi
+            break
+          done
           if [ "$MRC" -ne 0 ]; then
             # Simulator system+app log for the failure window (directive
             # Phase 6.3) — best-effort, never masks the real exit code.
