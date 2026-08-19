@@ -786,15 +786,15 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
   return (
     <>
       {stepView}
-      {/* Zero-size, no copy, no PII: purely so a failure hierarchy names the
-          Clerk error code. */}
+      {/* 1x1, no copy, no PII: purely so a failure hierarchy names the Clerk
+          error code (it is how run #90's showError recursion was found).
+          testID ONLY — the accessibilityLabel that used to sit here existed
+          because the hierarchy digest printed copy and not identifiers, which
+          is no longer true, and it made this machine code look like
+          user-visible text to the localization audit. That audit was RIGHT to
+          fail: a11y labels are copy, and copy belongs in a message key. */}
       {errorCode ? (
-        <View
-          testID={`auth-error-code-${errorCode}`}
-          accessibilityLabel={`auth-error-code-${errorCode}`}
-          style={s.diagnosticPixel}
-          collapsable={false}
-        />
+        <View testID={`auth-error-code-${errorCode}`} style={s.diagnosticPixel} collapsable={false} />
       ) : null}
     </>
   );
