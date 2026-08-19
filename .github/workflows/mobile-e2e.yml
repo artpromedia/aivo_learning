@@ -1006,6 +1006,35 @@ jobs:
               xargs -0 sed -i '' "s/^appId: ${ANDROID_PACKAGE}\$/appId: ${IOS_BUNDLE_ID}/"
           fi
 
+      # FALSIFICATION EXPERIMENT, not a tuning knob. Every iOS-only failure
+      # left in this suite is one shape: a request to a Cloudflare-fronted
+      # host (Clerk's Frontend API on clerk.accounts.dev, the staging edge)
+      # that hangs past every deadline — the send-code CTA still 'busy' at 45s
+      # AND 90s — while the Android job, with the SAME Azure egress hitting
+      # the SAME endpoints, sails through. The one asymmetry is the HTTP
+      # stack: Android's OkHttp speaks h2 over TCP; iOS URLSession upgrades
+      # to HTTP/3 over UDP when the server advertises it, and QUIC from these
+      # runners stalls (run #72's simlog: QUIC stalls, NSURLError -1001).
+      #
+      # `block return` (never `drop`) on outbound UDP 443 makes every h3
+      # attempt fail INSTANTLY, so URLSession falls back to h2/TCP at once
+      # instead of waiting out a half-dead QUIC handshake. This changes the
+      # RUNNER, not the app — real devices on real networks keep h3 — and it
+      # covers clerk.accounts.dev, which no dashboard toggle of ours can.
+      # If the Clerk flows STILL stall with QUIC unreachable, QUIC is
+      # exonerated and the next suspect is server-side treatment of
+      # datacenter clients; the log line below says which world a run was in.
+      - name: Force h2/TCP for HTTPS egress (QUIC falsification)
+        run: |
+          printf 'block return out quick proto udp from any to any port 443\n' > /tmp/pf-quic.conf
+          sudo pfctl -f /tmp/pf-quic.conf 2>/dev/null || true
+          sudo pfctl -E 2>/dev/null || true
+          if sudo pfctl -s rules 2>/dev/null | grep -q "udp from any to any port = 443"; then
+            echo "UDP/443 egress: BLOCKED — h3 unreachable, URLSession falls back to h2/TCP"
+          else
+            echo "::warning title=QUIC block not applied::pfctl refused the rule — this run does NOT test the h3 hypothesis."
+          fi
+
       - name: Run Maestro flows (iOS-safe subset)
         env:
           # Word-split deliberately ($PLAN_TAGS = the plan's tag arguments).
