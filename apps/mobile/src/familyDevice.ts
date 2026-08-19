@@ -25,13 +25,28 @@ export interface DeviceFamily {
 /** Remember this device's family after a parent sign-in (best-effort: a
  *  failed learner fetch or storage write just leaves the picker empty). */
 export async function rememberDeviceFamily(parentId: string): Promise<void> {
-  try {
-    const res = await api.listLearnersForParent(parentId);
-    if (res.status !== "success") return;
-    const learners = (res.data as Learner[]).map((l) => ({ id: l.id, firstName: l.firstName }));
-    await SecureStore.setItemAsync(FAMILY_KEY, JSON.stringify({ parentId, learners } satisfies DeviceFamily));
-  } catch {
-    /* picker falls back to its ask-a-grown-up state */
+  // The roster read gates the write, so a single blip used to cost the whole
+  // family memory SILENTLY: the parent signs in, the fetch fails, and the
+  // next learner sees "ask a grown-up" with nothing to explain it. Retry
+  // twice before giving up — this read happens once per parent sign-in, so
+  // the cost of patience is nil and the cost of losing it is a child locked
+  // out of their own device. (Mobile E2E: iOS reached auth-learner-empty
+  // this way while Android, on the same build, remembered fine.)
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const res = await api.listLearnersForParent(parentId);
+      if (res.status === "success") {
+        const learners = (res.data as Learner[]).map((l) => ({ id: l.id, firstName: l.firstName }));
+        await SecureStore.setItemAsync(
+          FAMILY_KEY,
+          JSON.stringify({ parentId, learners } satisfies DeviceFamily),
+        );
+        return;
+      }
+    } catch {
+      /* fall through to the retry / ask-a-grown-up state */
+    }
+    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
   }
 }
 

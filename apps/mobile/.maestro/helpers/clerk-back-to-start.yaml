@@ -1,0 +1,25 @@
+# Leave any Clerk lane and land back on the unified start screen.
+#
+# Both the e-mail and SSO screens autofocus their input, so the soft keyboard
+# covers the card's back link. On Android the first Back press only dismisses
+# that keyboard — run #87 caught the SSO leg tapping into Gboard's toolbar
+# ("Sticker Keyboard", "GIF Keyboard") instead of the link. Dismiss first,
+# then tap the link ONLY if it is still on screen: on builds where Back also
+# pops the screen, the tap would otherwise chase an element that no longer
+# exists. iOS has no such overlay and no Back key, so it taps directly.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - pressKey: Back
+- runFlow:
+    when:
+      visible: "Back to sign-in"
+    commands:
+      - tapOn: "Back to sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-start-screen"
+    timeout: 15000

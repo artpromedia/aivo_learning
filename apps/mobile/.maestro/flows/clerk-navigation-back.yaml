@@ -23,30 +23,8 @@ tags:
     visible:
       id: "auth-clerk-email-screen"
     timeout: 15000
-# The e-mail field autofocuses, so the soft keyboard (and, on a fresh
-# emulator, Gboard's one-time clipboard tutorial — run #83's hierarchy shows
-# it covering the card) sits over the back link. Use the platform's own back
-# gesture on Android, which also exercises the app's BackHandler contract;
-# iOS keeps the link tap, where no such overlay exists.
 - runFlow:
-    when:
-      platform: Android
-    commands:
-      # The first Back press closes the soft keyboard — standard Android
-      # behavior, and run #86 proved it: after one press the app was still on
-      # auth-clerk-email-screen with the link visible but previously covered.
-      # Dismiss, then tap the link that is now reachable.
-      - pressKey: Back
-      - tapOn: "Back to sign-in"
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn: "Back to sign-in"
-- extendedWaitUntil:
-    visible:
-      id: "auth-clerk-start-screen"
-    timeout: 15000
+    file: ../helpers/clerk-back-to-start.yaml
 # Enterprise SSO lane → back to start. (The IdP round-trip itself leaves the
 # app and is not device-automatable; reaching and leaving the screen is.)
 - tapOn:
@@ -58,9 +36,5 @@ tags:
 - assertVisible: "School or organization sign-in"
 - assertVisible:
     id: "auth-clerk-sso-input"
-# Both lanes share the same back affordance copy, so the escape is uniform.
-- tapOn: "Back to sign-in"
-- extendedWaitUntil:
-    visible:
-      id: "auth-clerk-start-screen"
-    timeout: 15000
+- runFlow:
+    file: ../helpers/clerk-back-to-start.yaml

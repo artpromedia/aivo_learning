@@ -1595,7 +1595,11 @@ const s = StyleSheet.create({
   // accessibility dump, so the terminal card's reason stayed invisible). It
   // carries no copy and no PII — just the machine code — and an
   // accessibilityLabel is what actually makes it a node.
-  diagnosticPixel: { width: 1, height: 1, opacity: 0 },
+  // 1x1 and transparent-by-default — but NOT opacity:0, which drops the view
+  // out of Android's accessibility tree and cost run #87 the very reason it
+  // was added to report (auth-exchange-terminal appeared, the reason node did
+  // not). A 1x1 node is invisible to a human at any opacity.
+  diagnosticPixel: { width: 1, height: 1 },
   // Pass-through frames (identical constraints as the bare ScrollView): the
   // iOS keyboard-padding wrapper and the exchange state container.
   kav: { flex: 1 },

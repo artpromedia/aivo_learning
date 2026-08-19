@@ -75,10 +75,14 @@ tags:
     timeout: 3000
 # Never the test-mode code: test instances reject everything else.
 - inputText: "111111"
+# 45s: run #87 proved the six digits DO land now (the hierarchy showed
+# "1, 1, 1, 1, 1, 1") and auth-clerk-code-submit was still "busy" when the
+# 20s deadline passed — the verify call, like the code request before it, is
+# simply slow against a development instance.
 - extendedWaitUntil:
     visible:
       id: "auth-error-banner"
-    timeout: 20000
+    timeout: 45000
 # The banner must NOT be a success screen and the adult must not be advanced:
 # a rejected code keeps them on the code screen with the input still there.
 - assertVisible:
