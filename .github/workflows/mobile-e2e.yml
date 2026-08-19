@@ -1053,7 +1053,13 @@ jobs:
           sudo pfctl -f /tmp/pf-quic.conf 2>/dev/null || true
           sudo pfctl -E 2>/dev/null || true
           if sudo pfctl -s rules 2>/dev/null | grep -q "udp from any to any port = 443"; then
-            echo "UDP/443 egress: BLOCKED — h3 unreachable, URLSession falls back to h2/TCP"
+            # Deliberately NOT claiming fallback: run #105 proved the app's
+            # QUIC-only connections to the Clerk host sit in nw's "waiting"
+            # state under this block instead of falling back to TCP. The block
+            # stays because it keeps the environment deterministic (QUIC can
+            # never half-work), but it cannot force h2 — only the SERVER not
+            # advertising h3 can do that.
+            echo "UDP/443 egress: BLOCKED at the packet filter"
           else
             echo "::warning title=QUIC block not applied::pfctl refused the rule — this run does NOT test the h3 hypothesis."
           fi
@@ -1287,14 +1293,27 @@ jobs:
           # can download. Print just the lines that matter: Clerk-host
           # traffic and URLSession failures. Tokens are scrubbed (the dev
           # instance carries __clerk_db_jwt in query strings).
-          echo "::group::simulator network errors (clerk hosts + NSURLError)"
+          # Two channels, not one mixed tail: #105's single tail-60 was 90%
+          # contactsd/SpringBoard NSOSStatusErrorDomain noise, and the seven
+          # lines that decided the whole investigation (every app connection
+          # to the Clerk host was quic-connection; no tcp sibling ever
+          # appeared) only just fit. The transport word in each connection
+          # line — quic-connection vs tcp-connection — IS the finding.
+          echo "::group::app connections to the Clerk host (transport + lifecycle)"
           SIMLOG="$RUNNER_TEMP/simulator-log.txt"
           if [ -f "$SIMLOG" ]; then
-            grep -aE "accounts\.dev|NSURLError|finished with error|Code=-10[0-9]{2}" "$SIMLOG" \
+            grep -a "accounts\.dev" "$SIMLOG" | grep -av "NSOSStatusErrorDomain" \
               | sed -E 's/eyJ[A-Za-z0-9_-]{16,}[A-Za-z0-9_.-]*/[jwt]/g; s/__clerk_db_jwt=[^&" ]*/__clerk_db_jwt=[scrubbed]/g' \
-              | tail -60 || true
+              | tail -40 || true
           else
             echo "no simulator log captured (flows passed, or capture failed)"
+          fi
+          echo "::endgroup::"
+          echo "::group::URLSession failures (any host)"
+          if [ -f "$SIMLOG" ]; then
+            grep -aE "NSURLError|finished with error" "$SIMLOG" | grep -av "NSOSStatusErrorDomain" \
+              | sed -E 's/eyJ[A-Za-z0-9_-]{16,}[A-Za-z0-9_.-]*/[jwt]/g; s/__clerk_db_jwt=[^&" ]*/__clerk_db_jwt=[scrubbed]/g' \
+              | tail -25 || true
           fi
           echo "::endgroup::"
           # A failed flow that produced NO screen hierarchy never reached an
