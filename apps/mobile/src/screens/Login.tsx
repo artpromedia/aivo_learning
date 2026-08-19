@@ -7,7 +7,12 @@ import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 import { previewInvite, resendMfa, type InvitePreview, type MfaMethod } from "@mobile/auth";
-import { loadDeviceFamily, type DeviceFamily } from "@mobile/familyDevice";
+import {
+  loadDeviceFamily,
+  loadDeviceFamilyOutcome,
+  type DeviceFamily,
+  type FamilyMemoryOutcome,
+} from "@mobile/familyDevice";
 import { PinGate } from "@mobile/screens/PinGate";
 import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
@@ -108,9 +113,13 @@ export function Login() {
   // server-side PIN check. No remembered family → ask a grown-up to sign in.
   const [family, setFamily] = React.useState<DeviceFamily | null>(null);
   const [familyLoaded, setFamilyLoaded] = React.useState(false);
+  // Diagnostics only — never gates rendering, so a missing marker costs
+  // nothing but the explanation.
+  const [familyOutcome, setFamilyOutcome] = React.useState<FamilyMemoryOutcome>("none");
   React.useEffect(() => {
     let alive = true;
     loadDeviceFamily().then((f) => { if (alive) { setFamily(f); setFamilyLoaded(true); } });
+    void loadDeviceFamilyOutcome().then((o) => { if (alive) setFamilyOutcome(o); });
     return () => { alive = false; };
   }, [mode]);
   const learners = family?.learners ?? [];
@@ -325,7 +334,14 @@ export function Login() {
                 </Pressable>
               ))}
               {familyLoaded && learners.length === 0 ? (
-                <Text style={s.subtitle} testID="auth-learner-empty">{t("noProfiles")}</Text>
+                // The id carries WHY, so a failing hierarchy separates "the
+                // roster call never succeeded" from "this parent has no
+                // learners" from "nobody has signed in here" — three
+                // different bugs behind one sentence of copy. It rides this
+                // already-visible Text (never a hidden node) and the reason
+                // is a machine code, so nothing a screen reader announces
+                // changes.
+                <Text style={s.subtitle} testID={`auth-learner-empty-${familyOutcome}`}>{t("noProfiles")}</Text>
               ) : null}
             </View>
           </>
