@@ -769,6 +769,43 @@ jobs:
               walk(d)
           '
           echo "::endgroup::"
+          # A failed flow that produced NO screen hierarchy never reached an
+          # assertion at all — the app or the device died under it. Run #95's
+          # login-parent failed in 12 s with no hierarchy, wedged between the
+          # emulator's own "Failed to find ColorBuffer: 66" and a VkInstance
+          # teardown; calling that a product regression would have been wrong,
+          # and the only way to tell was reading adjacent emulator noise. Say
+          # it outright instead.
+          echo "::group::failed flows with no assertion evidence (device, not app)"
+          REPORT=$(find "$RUNNER_TEMP" -maxdepth 1 -name 'maestro-*-report.xml' -type f | head -1)
+          python3 - "${REPORT:-}" "$ROOT" <<'PY'
+          import os, sys, xml.etree.ElementTree as ET
+          report, root = (sys.argv[1] if len(sys.argv) > 1 else ""), (sys.argv[2] if len(sys.argv) > 2 else "")
+          if not report or not os.path.isfile(report):
+              print("  no JUnit report to read")
+              raise SystemExit
+          try:
+              cases = list(ET.parse(report).iter("testcase"))
+          except Exception as exc:
+              print("  unreadable JUnit report:", exc)
+              raise SystemExit
+          failed = [c for c in cases if c.find("failure") is not None or c.find("error") is not None]
+          if not failed:
+              print("  none — every flow that ran produced a verdict")
+          for case in failed:
+              name = case.get("name") or "(unnamed)"
+              d = os.path.join(root, name)
+              seen = os.path.isdir(d) and any(
+                  "screen-hierarchy" in dirpath for dirpath, _, _ in os.walk(d)
+              )
+              verdict = (
+                  "assertion evidence present — read the hierarchy above"
+                  if seen
+                  else "NO hierarchy: never reached an assertion (device/environment, not the app)"
+              )
+              print(f"  {name}: {verdict}")
+          PY
+          echo "::endgroup::"
 
   ios-e2e:
     # Scheduled/dispatch only — never PR-blocking. A SIMULATOR build needs no
@@ -1167,5 +1204,42 @@ jobs:
                       walk(c, depth + 1)
               walk(d)
           '
+          echo "::endgroup::"
+          # A failed flow that produced NO screen hierarchy never reached an
+          # assertion at all — the app or the device died under it. Run #95's
+          # login-parent failed in 12 s with no hierarchy, wedged between the
+          # emulator's own "Failed to find ColorBuffer: 66" and a VkInstance
+          # teardown; calling that a product regression would have been wrong,
+          # and the only way to tell was reading adjacent emulator noise. Say
+          # it outright instead.
+          echo "::group::failed flows with no assertion evidence (device, not app)"
+          REPORT=$(find "$RUNNER_TEMP" -maxdepth 1 -name 'maestro-*-report.xml' -type f | head -1)
+          python3 - "${REPORT:-}" "$ROOT" <<'PY'
+          import os, sys, xml.etree.ElementTree as ET
+          report, root = (sys.argv[1] if len(sys.argv) > 1 else ""), (sys.argv[2] if len(sys.argv) > 2 else "")
+          if not report or not os.path.isfile(report):
+              print("  no JUnit report to read")
+              raise SystemExit
+          try:
+              cases = list(ET.parse(report).iter("testcase"))
+          except Exception as exc:
+              print("  unreadable JUnit report:", exc)
+              raise SystemExit
+          failed = [c for c in cases if c.find("failure") is not None or c.find("error") is not None]
+          if not failed:
+              print("  none — every flow that ran produced a verdict")
+          for case in failed:
+              name = case.get("name") or "(unnamed)"
+              d = os.path.join(root, name)
+              seen = os.path.isdir(d) and any(
+                  "screen-hierarchy" in dirpath for dirpath, _, _ in os.walk(d)
+              )
+              verdict = (
+                  "assertion evidence present — read the hierarchy above"
+                  if seen
+                  else "NO hierarchy: never reached an assertion (device/environment, not the app)"
+              )
+              print(f"  {name}: {verdict}")
+          PY
           echo "::endgroup::"
 
