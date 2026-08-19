@@ -19,7 +19,15 @@
 #
 # CLERK_ISSUER is DERIVED from the publishable key (its base64 payload is the
 # instance's Frontend API host), so the seeded issuer can never disagree with
-# the real instance.
+# the real instance. The keys are then CROSS-CHECKED against Clerk itself
+# (scripts/ops/clerk_verify_instance.py) before anything is written: the
+# instance's Frontend API JWKS and its Backend API JWKS must match, and the
+# seeded PEM must be one of those keys. That catches the three seeding faults
+# identity-svc cannot — a secret key from another instance, a revoked secret
+# key, and a stale JWT key after rotation — each of which otherwise surfaces
+# only as a generic "session expired" or "we couldn't load your account
+# details" screen with no cause on it. Run with mode=check any time; it writes
+# nothing.
 name: Seed Clerk secrets to Vault
 
 on:
@@ -106,6 +114,17 @@ jobs:
           echo "AIVO_SECRET_CLERK_ISSUER=https://${host}" >> "${GITHUB_ENV}"
           echo "Derived issuer host: ${host}"
 
+      - name: Verify all three keys describe ONE live Clerk instance
+        run: |
+          set -euo pipefail
+          # Runs in BOTH modes and BEFORE the write, so a cross-instance or
+          # stale key is caught here rather than as a mystery sign-in failure
+          # weeks later. Nothing secret is printed — see the script header for
+          # the three failure classes this catches and why identity-svc cannot
+          # catch them itself (networkless verification defers the secret key
+          # until after a token has already verified).
+          python3 scripts/ops/clerk_verify_instance.py
+
       - name: Seed (or check) the Vault identity document
         run: |
           set -euo pipefail
@@ -124,6 +143,9 @@ jobs:
             echo "Fields handled (names only — values never leave the runner):"
             echo '- CLERK_SECRET_KEY, CLERK_JWT_KEY, CLERK_WEBHOOK_SIGNING_SECRET'
             echo '- CLERK_ISSUER (derived from the publishable key), NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY'
+            echo ""
+            echo "Instance consistency: VERIFIED against Clerk (Frontend API JWKS ≡ Backend API"
+            echo "JWKS, and the seeded JWT key is one of them) — this job fails closed otherwise."
             echo ""
             echo "External Secrets refreshes aivo-common-env + identity-svc-secrets within 5 minutes."
             echo "Next: flip AUTH_PROVIDER to dual for this environment (docs/auth/clerk-cutover-runbook.md §4)."

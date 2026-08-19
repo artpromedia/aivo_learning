@@ -588,7 +588,36 @@ export async function resolveClerkIdentity(
     }
   }
 
-  // 6. Public PARENT bootstrap.
+  // 6. Public PARENT bootstrap — for an identity AIVO has NEVER seen.
+  //
+  // Paths 4 and 5 are both gated on CLERK_MIGRATION_ENABLED. Production runs
+  // that flag OFF with PARENT_SIGNUP ON (values-production.yaml: existing
+  // adults keep the legacy door, new parents may sign up through Clerk), so
+  // neither path runs there — and without this guard a KNOWN adult's first
+  // Clerk sign-in fell straight through to the bootstrap below and inserted a
+  // SECOND users row for an address AIVO already had. Nothing in the database
+  // stops that: users.email carries only a NON-unique lower(email) index
+  // (0183_normalize_user_emails). The adult was then "signed in" — 200,
+  // resolution bootstrap — to an empty family holding none of their learners,
+  // subscription, or district membership, and the duplicate had to be merged
+  // by hand. /api/auth/register has refused a known address since day one
+  // ("Email already registered"); this is the same rule for the Clerk door.
+  //
+  // So the migration flag gates AUTO-LINKING, never collision DETECTION: an
+  // identifier AIVO already holds is a review (the generic 409, with the
+  // audit row an operator needs), not a signup. Deliberately ahead of the
+  // parentSignupEnabled check so a known adult gets the SAME answer in both
+  // migration postures — with the flag on, paths 4/5 have already answered
+  // for every holder, so this lookup only ever runs when it is load-bearing.
+  if (!cfg.migrationEnabled) {
+    const knownByEmail = await usersByVerifiedEmails(db, verifiedEmails);
+    const knownByPhone =
+      knownByEmail.length > 0 ? [] : await usersByVerifiedPhones(db, profile.verifiedPhones);
+    if (knownByEmail.length > 0 || knownByPhone.length > 0) {
+      await auditCollision(db, knownByEmail.length > 0 ? "email" : "phone", token, req);
+      return REVIEW_409;
+    }
+  }
   if (!cfg.parentSignupEnabled) {
     return { ok: false, status: 403, error: "signup_disabled", reason: "signup_disabled" };
   }

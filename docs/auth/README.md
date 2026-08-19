@@ -13,6 +13,7 @@ migration.
 | [clerk-migration-communication-plan.md](./clerk-migration-communication-plan.md) | User-facing comms waves around migration/cutover (the CLI itself never sends anything) |
 | [clerk-cutover-runbook.md](./clerk-cutover-runbook.md) | The 12-step staged cutover, entry criteria / verification / abort triggers per step |
 | [clerk-rollback-runbook.md](./clerk-rollback-runbook.md) | Getting back to legacy in minutes, per-tenant reverts, what is guaranteed untouched |
+| [clerk-exchange-triage.md](./clerk-exchange-triage.md) | Adult verified by Clerk but stopped by AIVO: reading the failure screen back to a cause, the bridge's fault envelopes, the instance-consistency check |
 | [clerk-sms-operations.md](./clerk-sms-operations.md) | SMS country allowlist, spend/abuse monitoring, cost estimation |
 | [clerk-enterprise-sso-transition.md](./clerk-enterprise-sso-transition.md) | Why SAML/OIDC/SCIM stay on AIVO, per-tenant policy, the future Directory Sync path |
 
