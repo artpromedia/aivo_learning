@@ -606,6 +606,13 @@ jobs:
           api-level: 36
           arch: x86_64
           target: google_apis
+          # 4G, not the AVD default 2G: run #103's login-parent died mid-flow
+          # with ActivityTaskManager's "app died, no saved state" and NO Java
+          # or native crash in the log — the shape of a low-memory kill. A
+          # release RN app on a cold emulator is heaviest on its very first
+          # launch (dex/JIT, font and asset caches), which is why the first
+          # flow keeps being the one that eats it.
+          ram-size: 4096M
           disable-animations: true
           emulator-options: -no-snapshot -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
           script: |
@@ -632,6 +639,22 @@ jobs:
             # self-contained on one line.
             PKG=$(node -p "require('./apps/mobile/app.json').expo.android.package"); if ! adb shell pm set-app-links --package "$PKG" 2 app.aivolearning.com || ! adb shell pm set-app-links-user-selection --user 0 --package "$PKG" true app.aivolearning.com; then echo "::warning::app-link approval failed — https universal-link flows may open Chrome instead of the app"; fi
             adb shell pm get-app-links "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
+            # Warm-up launch OUTSIDE any graded flow. The first launch of a
+            # fresh release install pays one-time costs (dexopt/JIT, font and
+            # asset caches) under the emulator's coldest moment, and that slot
+            # has now eaten three different first-flow failures (#95 emulator
+            # graphics, #101 an input race, #103 the process killed). Pay
+            # those costs here, then force-stop; every flow still launches the
+            # app itself (launchApp clearState) — nothing about the product is
+            # pre-arranged, only the platform caches are no longer cold.
+            adb shell monkey -p "$(node -p "require('./apps/mobile/app.json').expo.android.package")" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+            sleep 15
+            adb shell am force-stop "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
+            # 16M logcat ring: the old post-run dump kept only the last 6000
+            # lines, which is ~2 minutes of a 15-minute suite — #103's
+            # first-flow death at ~18:54Z was already gone from an 19:05Z
+            # dump, so the kill could only be inferred from a later one.
+            adb logcat -G 16M || true
             # The maestro run, the logcat capture, and the exit must share ONE
             # line: each line runs in its own /usr/bin/sh, so an exit code held
             # in a variable does not survive a line break — a separate
@@ -640,7 +663,7 @@ jobs:
             # so no arrays/herestrings here; `set -- $PLAN_TAGS` splits the
             # zero-or-more tag arguments on purpose and yields nothing when
             # the plan sets no tags.
-            MRC=0; set -- $PLAN_TAGS; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" "$@" || MRC=$?; adb logcat -d -t 6000 > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+            MRC=0; set -- $PLAN_TAGS; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" "$@" || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
       # Machine-readable results + toolchain manifest on EVERY run, pass or
       # fail (directive Phase 6.2) — a green run with no evidence is not
