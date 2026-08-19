@@ -62,6 +62,29 @@ appId: com.aivo.mobile
 - pressKey: Enter
 - inputText: ${PASSWORD}
 - pressKey: Enter
+# One bounded credential retype — the password twin of the email guard above,
+# and it exists on direct evidence: run #101's login-parent hierarchy shows
+# the address correct, 24 dots in the password field, and 'Invalid
+# credentials' from the server — while the SAME credentials succeeded in four
+# sibling flows and in login-learner's embedded parent sign-in minutes later
+# in the same run. A transient refusal of a fixture password is a typing race
+# in the one field we cannot read back (it renders dots), so recovery is
+# erase-and-retype, not re-reading. This also DISAMBIGUATES: a second
+# 'Invalid credentials' after a clean retype is server-side truth (bad
+# fixture, lockout), and the flow still fails with that banner in the
+# hierarchy — a genuinely wrong password is never masked.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible:
+        id: "auth-error-banner"
+    commands:
+      - tapOn:
+          id: "auth-password-input"
+      - eraseText: 64
+      - inputText: ${PASSWORD}
+      - pressKey: Enter
 # Signed in = the shell chrome is PRESENT (positive assertion replaces the
 # old notVisible proxy, which "passed" while an error banner sat on the
 # card). Each caller still asserts its role's real home copy after this.
