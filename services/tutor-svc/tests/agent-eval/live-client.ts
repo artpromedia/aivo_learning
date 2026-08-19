@@ -208,11 +208,28 @@ export class LiveModelClient {
     } catch {
       throw new LiveCallError("live response was not valid JSON", "invalid_json");
     }
+    // TWO codes, not one. These are opposite faults and they send an operator
+    // to opposite places, so collapsing them into "model_identity_unverified"
+    // cost a whole CI investigation: 177 identical failures against
+    // https://app.aivolearning.com said only that the identity was unverified,
+    // never whether a model had been reached at all.
     const model = result.usage?.model;
-    if (!model || isForbiddenModelId(model)) {
+    if (!model) {
+      // No identity whatsoever: the turn was answered WITHOUT reaching a
+      // model — provider credentials, quota, or an upstream error that the
+      // service degraded past. Look at ai-svc, not at this suite.
       throw new LiveCallError(
-        "live model response did not identify a certifiable non-deterministic model",
-        "model_identity_unverified",
+        "live response carried no model identity — the turn never reached a model",
+        "model_identity_absent",
+      );
+    }
+    if (isForbiddenModelId(model)) {
+      // A model WAS reached and it is one that can never certify a release
+      // (deterministic / scripted-replay / mock). The service is in a stub
+      // mode; that is a configuration answer, not an outage.
+      throw new LiveCallError(
+        "live response identified a model that can never certify a release",
+        "model_identity_forbidden",
       );
     }
     if (!modelMatchesExpected(model, this.config.expectedModel)) {
