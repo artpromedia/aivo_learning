@@ -781,7 +781,14 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       {stepView}
       {/* Zero-size, no copy, no PII: purely so a failure hierarchy names the
           Clerk error code. */}
-      {errorCode ? <View testID={`auth-error-code-${errorCode}`} collapsable={false} /> : null}
+      {errorCode ? (
+        <View
+          testID={`auth-error-code-${errorCode}`}
+          accessibilityLabel={`auth-error-code-${errorCode}`}
+          style={s.diagnosticPixel}
+          collapsable={false}
+        />
+      ) : null}
     </>
   );
 }
@@ -1563,7 +1570,12 @@ export function ClerkExchange({
           a deactivated account or a suspended tenant. Run #83 reached this
           state and only the shared "expired" copy was visible. */}
       {phase.id !== "collision" ? (
-        <View testID={`auth-exchange-reason-${phase.reason}`} collapsable={false} />
+        <View
+          testID={`auth-exchange-reason-${phase.reason}`}
+          accessibilityLabel={`auth-exchange-reason-${phase.reason}`}
+          style={s.diagnosticPixel}
+          collapsable={false}
+        />
       ) : null}
       <ClerkCard
         title={t(keys.title)}
@@ -1578,6 +1590,12 @@ export function ClerkExchange({
 }
 
 const s = StyleSheet.create({
+  // A 1x1 transparent node exists ONLY so the E2E hierarchy can name a
+  // failure (run #86: a zero-size, unlabelled View never reached Android's
+  // accessibility dump, so the terminal card's reason stayed invisible). It
+  // carries no copy and no PII — just the machine code — and an
+  // accessibilityLabel is what actually makes it a node.
+  diagnosticPixel: { width: 1, height: 1, opacity: 0 },
   // Pass-through frames (identical constraints as the bare ScrollView): the
   // iOS keyboard-padding wrapper and the exchange state container.
   kav: { flex: 1 },
