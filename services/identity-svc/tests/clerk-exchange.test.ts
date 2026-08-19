@@ -1222,3 +1222,109 @@ test(
     }
   },
 );
+
+// ---------------------------------------------------------------------------
+// The bootstrap race, deterministically.
+//
+// CI caught this and a local Postgres cannot: "concurrent first exchanges for
+// one unknown identity bootstrap exactly ONE user" went 409 instead of 200
+// because a LOSER of the race saw the WINNER's freshly bootstrapped user
+// through the known-adult guard and called its own signup a collision. The
+// window is between path 1's link lookup and that guard — microseconds against
+// a local socket, wide enough on a containerised service. Hammering the DB
+// test 12 times reproduced nothing either way, so repetition proves nothing
+// here; this drives the interleaving directly instead, with a stub database
+// that answers "no link" the first time and "the winner's link" the second.
+// No DATABASE_URL needed — it runs everywhere, every time.
+// ---------------------------------------------------------------------------
+test("a loser of the bootstrap race adopts the winner's link, never a collision", async () => {
+  const { users, identityLinks } = await import("@aivo/db");
+  const { resolveClerkIdentity } = await import("../src/services/clerk-account-resolution.js");
+  const { _resetClerkConfigCache } = await import("../src/lib/clerk/config.js");
+
+  const email = "race-loser@example.test";
+  const winnerUser = { id: "11111111-2222-4333-8444-555555555555", tenantId: "t-1", role: "PARENT" };
+  let linkLookups = 0;
+
+  /** Minimal drizzle-shaped stub: every builder step returns the same thenable,
+   *  and the rows are chosen by which TABLE `.from()` was handed. */
+  const rowsFor = (table: unknown): unknown[] => {
+    if (table === identityLinks) {
+      linkLookups += 1;
+      // 1st: path 1 sees nothing (the winner has not committed yet).
+      // 2nd: the guard's re-check sees the winner's link.
+      return linkLookups === 1
+        ? []
+        : [{ id: "link-1", userId: winnerUser.id, status: "active" }];
+    }
+    if (table === users) return [winnerUser];
+    return [];
+  };
+  const db: any = {
+    select(_projection?: unknown) {
+      let table: unknown;
+      const chain: any = {
+        from(t: unknown) {
+          table = t;
+          return chain;
+        },
+        where() {
+          return chain;
+        },
+        limit() {
+          return chain;
+        },
+        then(resolve: (v: unknown[]) => unknown, reject?: (e: unknown) => unknown) {
+          try {
+            return Promise.resolve(rowsFor(table)).then(resolve, reject);
+          } catch (e) {
+            return Promise.reject(e);
+          }
+        },
+      };
+      return chain;
+    },
+  };
+
+  const savedMigration = process.env.CLERK_MIGRATION_ENABLED;
+  delete process.env.CLERK_MIGRATION_ENABLED; // production posture: OFF
+  _resetClerkConfigCache();
+  try {
+    const outcome = await resolveClerkIdentity(
+      db,
+      {
+        subject: newSubject(),
+        sessionId: "sess_race",
+        issuer: ISSUER,
+        expiresAt: Math.floor(Date.now() / 1000) + 600,
+        remainingSeconds: 600,
+        authorizedParty: null,
+      },
+      undefined,
+      {
+        fetchProfile: async () => ({
+          clerkUserId: "user_race",
+          verifiedEmails: [email],
+          verifiedPhones: [],
+          primaryEmail: email,
+          primaryPhone: null,
+          identifierIds: {},
+          firstName: "Race",
+          lastName: "Loser",
+          imageUrl: null,
+          externalId: null,
+        }),
+      },
+    );
+    assert.equal(outcome.ok, true, JSON.stringify(outcome));
+    if (outcome.ok) {
+      assert.equal(outcome.user.id, winnerUser.id, "the loser resolves the WINNER's user");
+      assert.equal(outcome.resolution, "linked", "adopted, not reviewed and not bootstrapped");
+    }
+    assert.equal(linkLookups, 2, "the guard re-checked for a concurrent winner");
+  } finally {
+    if (savedMigration === undefined) delete process.env.CLERK_MIGRATION_ENABLED;
+    else process.env.CLERK_MIGRATION_ENABLED = savedMigration;
+    _resetClerkConfigCache();
+  }
+});
