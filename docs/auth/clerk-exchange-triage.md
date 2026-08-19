@@ -85,6 +85,25 @@ identity-svc itself issued**:
   `bridge_failed`) or in the browser. This is the case a `failure_total` query
   alone will tell you nothing about.
 
+## 4a. "Your session expired" for a session that plainly is not
+
+That copy is the `unauthorized` terminal state and nothing else: identity-svc
+answered 401 twice, once after a forced Clerk token refresh. It means the token
+itself was refused — signature, issuer, shape, or **freshness**.
+
+Freshness is the one that bites. A Clerk session token lives **60 seconds**
+(`exp - iat == 60` on a freshly minted token — measure it, do not assume), and
+`MIN_REMAINING_SECONDS` in `verify.ts` refuses anything with less than that
+much left. Set anywhere near 60 it refuses EVERY token, because `remaining` is
+already 59 by the time a real request lands — a total, silent outage of the
+Clerk door that looks exactly like an expired session. It is 5 s for that
+reason; if you ever raise it, raise it against a measured token lifetime.
+
+The other 401 causes are `issuer_mismatch` (the app's instance is not
+`CLERK_ISSUER` — §3's check names it), `token_invalid` (a stale `CLERK_JWT_KEY`
+after a dashboard rotation — also §3), and `wrong_token_type`. All of them land
+in `clerk_exchange_failure_total{reason}`.
+
 ## 5. "Let's double-check your account" for someone who plainly has one
 
 A verified email or phone that AIVO already holds is a **collision**, not a

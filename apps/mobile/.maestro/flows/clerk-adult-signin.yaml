@@ -95,6 +95,15 @@ tags:
 # wait itself would be the flake (spec §7's F5 intent — a STALLED exchange is
 # diagnosable — is served by the per-phase IDs: on timeout the failure
 # hierarchy names auth-exchange-loading/-failed/-terminal explicitly).
+#
+# READING A FAILURE HERE: the terminal card names its own verdict twice over.
+# Its copy is reason-specific ("Your session expired" = identity-svc refused
+# the token; "This account is deactivated"; "Your school's workspace is
+# paused"; "Sign-ups are paused"; "Let's double-check your account"), and its
+# button id carries the machine code — auth-exchange-back-to-start-<reason>.
+# That is how run #87's verdict was read: the hierarchy held the expired copy,
+# i.e. 401, which turned out to be identity-svc refusing every Clerk token as
+# token_expiring (Clerk session tokens live 60s; the guard demanded 60).
 - extendedWaitUntil:
     visible:
       id: "auth-signed-in-shell"

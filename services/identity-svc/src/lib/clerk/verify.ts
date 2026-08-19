@@ -37,8 +37,25 @@ import { clerkConfig } from "./config.js";
 
 /** Bounded clock skew for exp/nbf/iat (ms). */
 const CLOCK_SKEW_MS = 5_000;
-/** Refuse to mint anything off a Clerk token this close to expiry (s). */
-export const MIN_REMAINING_SECONDS = 60;
+/**
+ * Refuse a Clerk token this close to expiry (s) — a proof that will die
+ * mid-request is no proof at all.
+ *
+ * MEASURED, NOT ASSUMED. This was 60, which silently closed the Clerk door
+ * everywhere: a Clerk SESSION TOKEN lives exactly 60 seconds (verified against
+ * a live instance — `exp - iat == 60` on a freshly minted token), so
+ * `remaining` is 59 or less the instant any real request arrives, and EVERY
+ * exchange was refused `token_expiring` → 401. On mobile that surfaced as the
+ * terminal "Your session expired" card (Mobile E2E run #87 reached exactly
+ * that hierarchy); on web as the same expired state after the one token
+ * refresh. The old value confused the 60-second BEARER PROOF with the Clerk
+ * SESSION behind it, which lasts days.
+ *
+ * 5 s is the real requirement: enough that the token cannot expire between
+ * this check and the mint a few milliseconds later, small enough that a
+ * normal-latency request always passes.
+ */
+export const MIN_REMAINING_SECONDS = 5;
 
 export interface VerifiedClerkToken {
   /** Clerk user id (user_…). NEVER an AIVO identifier. */
@@ -137,10 +154,25 @@ export async function verifyClerkSessionToken(token: string): Promise<ClerkVerif
 
 /**
  * AIVO access-token TTL for a Clerk-authenticated adult: the existing adult
- * maximum (15 min) capped by the remaining verified Clerk session lifetime
- * minus a 30 s guard, never below 60 s (verify refuses earlier than that).
+ * maximum (15 min), unchanged from the legacy password path.
+ *
+ * This used to be capped by the verified token's REMAINING lifetime
+ * (`min(900, remaining - 30)`, floored at 60). That read the wrong clock. A
+ * Clerk session token is a 60-second bearer proof of a session that lasts
+ * days; its residual life says nothing about how long the person stays signed
+ * in. With the real 60-second lifetime the cap collapsed to its 60 s floor, so
+ * every adult would have held a 60-second AIVO token — a web cookie good for
+ * six minutes and a mobile app re-exchanging every minute.
+ *
+ * What the verification actually establishes is "this Clerk session was alive
+ * within the last minute", and that is exactly what a short-lived AIVO adult
+ * token is for. The Clerk session's own lifetime is still enforced, just not
+ * from this claim: web `getSession` re-verifies against a LIVE Clerk session
+ * on every read, mobile refreshes by re-exchanging (no adult refresh token is
+ * issued in Clerk mode), and revocation propagates through the webhook +
+ * reconciliation path.
  */
-export function aivoTokenTtlSeconds(remainingSeconds: number): number {
+export function aivoTokenTtlSeconds(): number {
   const ADULT_MAX_SECONDS = 15 * 60;
-  return Math.max(60, Math.min(ADULT_MAX_SECONDS, remainingSeconds - 30));
+  return ADULT_MAX_SECONDS;
 }
