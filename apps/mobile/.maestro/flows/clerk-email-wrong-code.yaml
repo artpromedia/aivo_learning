@@ -59,10 +59,35 @@ tags:
 # slower of the two platforms against Cloudflare-fronted hosts (run #72's
 # simlog: QUIC stalls and an NSURLError -1001). Waiting longer costs nothing
 # when the screen arrives early; a genuinely dead request still fails here.
-- extendedWaitUntil:
-    visible:
-      id: "auth-clerk-code-screen"
-    timeout: 45000
+# Split by platform, because the two platforms are not waiting on the same
+# thing. Android reaches this screen in seconds. iOS has never reached it —
+# runs #87/#90/#91/#94 all failed here, and #94's hierarchy (the first iOS job
+# to capture one) shows exactly why: the address is correctly entered and the
+# CTA reads "busy". The tap registered and Clerk's send-code request was still
+# in flight at 45s. So this is not a tap, a keyboard, or a typing race; it is
+# latency, and 45s was simply the wrong number for iOS.
+#
+# 90s is a falsifiable experiment, not a hope: if iOS passes, the request was
+# merely slow; if it still fails with the CTA busy, the request never
+# completes at all and the fault is the network path (iOS URLSession/QUIC
+# against Cloudflare-fronted hosts — the h3-off lever), not this suite.
+# Waiting longer costs nothing when the screen arrives early.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "auth-clerk-code-screen"
+          timeout: 45000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "auth-clerk-code-screen"
+          timeout: 90000
 - assertVisible: "Check your email"
 - tapOn:
     id: "auth-clerk-code-input"
