@@ -272,10 +272,10 @@ test(
         "clerk-exchange claim KEY SET must equal the legacy login claim key set",
       );
 
-      // TTL: capped by adult max AND by the remaining Clerk session lifetime.
-      assert.ok(body.expiresIn <= 900, "never above the adult max");
-      assert.ok(body.expiresIn <= 570, "never above remaining-30s");
-      assert.ok(body.expiresIn >= 540, "not visibly shorter than remaining-30s");
+      // TTL: the adult maximum, same as the legacy password path. NOT the
+      // verified Clerk token's residual life — that is a 60-second bearer
+      // proof, not the session (see aivoTokenTtlSeconds).
+      assert.equal(body.expiresIn, 900, "the adult max, independent of the proof");
       assert.equal(body.tokenType, "Bearer");
 
       // Clerk mode issues NO durable AIVO credential: re-exchange is refresh.
@@ -295,8 +295,15 @@ test(
   },
 );
 
+// A Clerk SESSION TOKEN lives 60 seconds — measured against a live instance,
+// where a freshly minted token carries `exp - iat == 60`. The exchange must
+// work across that whole window, and hand back the normal 15-minute adult
+// token: the proof's freshness is not the session's lifetime. The service
+// once required 60 s of REMAINING life and capped the AIVO token by what was
+// left, which refused every real token (401, "Your session expired") and
+// would have issued 60-second sessions to anyone who slipped through.
 test(
-  "clerk session lifetime caps the AIVO token: 90s remaining → 60s floor; 45s remaining → 401",
+  "a real 60s Clerk token exchanges through its whole life for a full adult token",
   { skip: SKIP },
   async () => {
     const { app, db } = await bootstrap();
@@ -306,11 +313,18 @@ test(
     await seedLink(db, { userId: user.id, tenantId: tenant.id, subject });
     registerProfile(subject, { verifiedEmails: [user.email] });
     try {
-      const short = await exchange(app, await signSessionToken(subject, { expiresInSeconds: 90 }));
-      assert.equal(short.statusCode, 200, short.body);
-      assert.ok((short.json() as any).expiresIn <= 60, "60s floor for a 90s clerk session");
+      // Freshly minted, exactly as Clerk issues it.
+      const fresh = await exchange(app, await signSessionToken(subject, { expiresInSeconds: 60 }));
+      assert.equal(fresh.statusCode, 200, fresh.body);
+      assert.equal((fresh.json() as any).expiresIn, 15 * 60, "full adult TTL, not the proof's");
 
-      const dying = await exchange(app, await signSessionToken(subject, { expiresInSeconds: 45 }));
+      // Most of the minute already spent — a handed-on token, a slow device.
+      const aging = await exchange(app, await signSessionToken(subject, { expiresInSeconds: 8 }));
+      assert.equal(aging.statusCode, 200, aging.body);
+      assert.equal((aging.json() as any).expiresIn, 15 * 60);
+
+      // About to die mid-request: still refused, generically.
+      const dying = await exchange(app, await signSessionToken(subject, { expiresInSeconds: 3 }));
       assert.equal(dying.statusCode, 401, dying.body);
       assert.deepEqual(dying.json(), { error: "unauthorized" });
     } finally {

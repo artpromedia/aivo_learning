@@ -1563,42 +1563,41 @@ export function ClerkExchange({
     phase.id === "collision"
       ? { title: "exchange.collisionTitle", body: "exchange.collisionBody" }
       : terminalKey[phase.reason];
+  // The terminal REASON rides an element that is unquestionably ON SCREEN.
+  // Two runs were spent trying to report it from a dedicated 1x1 node —
+  // #86's was zero-size and unlabelled, #87's carried opacity:0 — and Android
+  // drops both out of the accessibility dump, so the hierarchy showed
+  // auth-exchange-terminal with no reason beside it and the verdict stayed
+  // unknown. A real button has real bounds and its resource-id is always
+  // dumped. No flow taps this id, and putting the code in the testID (not the
+  // accessibilityLabel) keeps what a screen reader announces unchanged.
+  const reasonTag = phase.id === "collision" ? "collision" : phase.reason;
   return (
     <View style={s.exchangeState} testID="auth-clerk-exchange-state">
-      {/* Zero-size diagnostic: the terminal REASON, so a failing hierarchy
-          distinguishes "identity-svc refused the token" (unauthorized) from
-          a deactivated account or a suspended tenant. Run #83 reached this
-          state and only the shared "expired" copy was visible. */}
-      {phase.id !== "collision" ? (
-        <View
-          testID={`auth-exchange-reason-${phase.reason}`}
-          accessibilityLabel={`auth-exchange-reason-${phase.reason}`}
-          style={s.diagnosticPixel}
-          collapsable={false}
-        />
-      ) : null}
       <ClerkCard
         title={t(keys.title)}
         sub={t(keys.body)}
         testID={phase.id === "collision" ? "auth-exchange-collision" : "auth-exchange-terminal"}
         titleRole="alert"
       >
-        <Cta label={t("exchange.backToSignin")} onPress={exitToStart} testID="auth-exchange-back-to-start" />
+        <Cta
+          label={t("exchange.backToSignin")}
+          onPress={exitToStart}
+          testID={`auth-exchange-back-to-start-${reasonTag}`}
+        />
       </ClerkCard>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  // A 1x1 transparent node exists ONLY so the E2E hierarchy can name a
-  // failure (run #86: a zero-size, unlabelled View never reached Android's
-  // accessibility dump, so the terminal card's reason stayed invisible). It
-  // carries no copy and no PII — just the machine code — and an
-  // accessibilityLabel is what actually makes it a node.
-  // 1x1 and transparent-by-default — but NOT opacity:0, which drops the view
-  // out of Android's accessibility tree and cost run #87 the very reason it
-  // was added to report (auth-exchange-terminal appeared, the reason node did
-  // not). A 1x1 node is invisible to a human at any opacity.
+  // The last remaining 1x1 diagnostic (the Clerk error CODE, which has no
+  // on-screen element of its own to ride). 1x1 and unstyled — never
+  // opacity:0, and never zero-size: Android drops both out of the
+  // accessibility dump, which is how two runs reported nothing. It carries no
+  // copy and no PII, just the machine code, and the accessibilityLabel is
+  // what actually makes it a node. Prefer an existing visible element over
+  // adding another of these — see the terminal card's back-to-start button.
   diagnosticPixel: { width: 1, height: 1 },
   // Pass-through frames (identical constraints as the bare ScrollView): the
   // iOS keyboard-padding wrapper and the exchange state container.

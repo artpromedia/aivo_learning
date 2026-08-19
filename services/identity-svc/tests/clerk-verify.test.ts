@@ -108,10 +108,34 @@ test("an expired token is refused as token_expired", async () => {
   await expectFailure(token, "token_expired");
 });
 
-test("a token with <60s remaining is refused as token_expiring (never mint off a dying session)", async () => {
-  const token = await signSessionToken({ expiresInSeconds: 45 });
+// THE REGRESSION THAT CLOSED THE DOOR. A Clerk session token lives exactly
+// 60 seconds — measured against a live instance, not assumed: a freshly minted
+// token carries `exp - iat == 60`. MIN_REMAINING_SECONDS used to BE 60, so
+// `remaining` was 59 or less by the time any real request landed and every
+// exchange was refused token_expiring → 401. Mobile E2E run #87 reached the
+// terminal "Your session expired" card on exactly this. The threshold must
+// stay well under a real token's lifetime.
+test("a token with a REAL Clerk lifetime (60s) is accepted — this is every exchange", async () => {
+  const token = await signSessionToken({ expiresInSeconds: 60 });
+  const result = await verifyClerkSessionToken(token);
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.ok(
+    MIN_REMAINING_SECONDS < 60,
+    `MIN_REMAINING_SECONDS must be under Clerk's 60s token lifetime, got ${MIN_REMAINING_SECONDS}`,
+  );
+});
+
+// Most of that 60 seconds may already be gone — a token handed on from an
+// earlier screen, a slow device, a retried request — and it must still work.
+test("a 60s token with only 8s left is still accepted", async () => {
+  const token = await signSessionToken({ expiresInSeconds: 8 });
+  const result = await verifyClerkSessionToken(token);
+  assert.equal(result.ok, true, JSON.stringify(result));
+});
+
+test("a token about to expire mid-request is refused as token_expiring", async () => {
+  const token = await signSessionToken({ expiresInSeconds: 3 });
   await expectFailure(token, "token_expiring");
-  assert.equal(MIN_REMAINING_SECONDS, 60);
 });
 
 test("a token from a different Clerk instance is refused as issuer_mismatch", async () => {
@@ -211,19 +235,12 @@ test("legacy mode refuses verification outright (clerk_unconfigured)", async () 
   }
 });
 
-test("aivoTokenTtlSeconds: min(900, remaining-30), floored at 60", () => {
-  // Above the adult max: capped at 900 exactly.
-  assert.equal(aivoTokenTtlSeconds(3600), 900);
-  assert.equal(aivoTokenTtlSeconds(931), 900);
-  assert.equal(aivoTokenTtlSeconds(930), 900); // 930-30 == 900 — boundary
-  assert.equal(aivoTokenTtlSeconds(929), 899); // guard band wins below 930
-  assert.equal(aivoTokenTtlSeconds(901), 871);
-  assert.equal(aivoTokenTtlSeconds(900), 870);
-  // Mid-range: always remaining-30.
-  assert.equal(aivoTokenTtlSeconds(300), 270);
-  assert.equal(aivoTokenTtlSeconds(91), 61);
-  // Floor: never below 60 (verify refuses anything under 60 remaining anyway).
-  assert.equal(aivoTokenTtlSeconds(90), 60);
-  assert.equal(aivoTokenTtlSeconds(89), 60);
-  assert.equal(aivoTokenTtlSeconds(60), 60);
+// The AIVO adult token is 15 minutes, exactly as on the legacy password path.
+// It used to be capped by the verified Clerk token's REMAINING life, which
+// read the wrong clock: a 60-second bearer proof of a multi-day session
+// collapsed the cap to its 60 s floor, so every adult would have carried a
+// 60-second token — a six-minute web cookie, a mobile app re-exchanging every
+// minute. Freshness of the PROOF is not lifetime of the SESSION.
+test("aivoTokenTtlSeconds: the adult maximum, never the proof's residual life", () => {
+  assert.equal(aivoTokenTtlSeconds(), 15 * 60);
 });

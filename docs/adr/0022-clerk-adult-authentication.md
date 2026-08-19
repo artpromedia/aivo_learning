@@ -28,7 +28,7 @@ identity-svc  POST /api/auth/clerk/exchange           [identity exchange]
       │  4. load roles/tenant/school/permissions from AIVO DB only
       │  5. mint EXISTING RS256 contract — sub = AIVO UUID, iss unchanged
       ▼
-AIVO access token (≤15 min, capped by remaining Clerk session lifetime)
+AIVO access token (15 min, the same adult maximum as legacy)
       ▼
 Downstream services — verifyJWT unchanged; no service learns about Clerk.
 ```
@@ -52,7 +52,14 @@ Non-negotiables enforced in code:
 ### Token flow and lifetimes
 
 - The client (web BFF or mobile) presents a **Clerk session token** to the exchange. The exchange verifies it networklessly with the instance public key (`CLERK_JWT_KEY`), checking signature, `iss` (`CLERK_ISSUER`), `exp`/`nbf` with bounded clock skew, `azp` against `CLERK_AUTHORIZED_PARTIES`, and `aud` when `CLERK_AUDIENCE` is set.
-- The minted AIVO token TTL = `min(15 min, remaining Clerk session lifetime − 30 s guard)`. If the Clerk token has < 60 s remaining the exchange refuses (`clerk_token_expiring`) and the client refreshes its Clerk token first.
+- The minted AIVO token TTL = 15 min, the existing adult maximum, unchanged from the legacy
+  password path. It is deliberately NOT capped by the presented Clerk token's remaining life:
+  a Clerk session token is a **60-second bearer proof** (measured — `exp - iat == 60`) of a
+  session that lasts days, so capping by it made every AIVO token 60 s. The exchange refuses
+  only a proof that would die mid-request (`token_expiring`, under 5 s remaining). The Clerk
+  session's own lifetime is enforced by re-verification, not by this claim: web `getSession`
+  requires a LIVE Clerk session on every read, mobile refreshes by re-exchanging, and
+  revocation propagates through the webhook + reconciliation path.
 - **No adult AIVO refresh token is issued in Clerk mode.** Refresh = repeat the exchange with a current Clerk token (single-flight on mobile). The 7-day `aivo_session` cookie is demoted to a short-lived server-side context cache: when it carries `provider: "clerk"`, every server read re-requires a live Clerk session before trusting it.
 - Learner tokens, legacy sessions, SSO-minted tokens are unchanged.
 

@@ -8,7 +8,8 @@
  *   AIVO user through the fixed trust hierarchy, and mints the EXISTING AIVO
  *   RS256 access-token contract — `sub` is the AIVO UUID, issuer and claim
  *   names unchanged, so every downstream service keeps working untouched.
- *   Lifetime = min(existing adult max, remaining Clerk session lifetime).
+ *   Lifetime = the existing adult max (15 min) — see aivoTokenTtlSeconds for
+ *   why the presented token's residual life is NOT the cap.
  *   No adult refresh token is issued in Clerk mode: refresh = re-exchange.
  *
  * POST /api/auth/clerk/accept-invite
@@ -260,7 +261,7 @@ export async function registerClerkExchangeRoutes(
         return refuse(reply, gate.status, { error: gate.error }, gate.reason);
       }
 
-      const ttlSeconds = aivoTokenTtlSeconds(token.remainingSeconds);
+      const ttlSeconds = aivoTokenTtlSeconds();
       const claims = await buildAccessTokenClaims(db, user as any);
       const accessToken = await signJWT(claims, `${ttlSeconds}s`);
       const contexts = await buildContexts(db, user, claims);
@@ -510,7 +511,7 @@ export async function registerClerkExchangeRoutes(
         role: invite.role,
       });
 
-      const ttlSeconds = aivoTokenTtlSeconds(clerkToken.remainingSeconds);
+      const ttlSeconds = aivoTokenTtlSeconds();
       const accessToken = await mintAccessToken(db, user as any, `${ttlSeconds}s`);
       return reply.send({
         ok: true,
