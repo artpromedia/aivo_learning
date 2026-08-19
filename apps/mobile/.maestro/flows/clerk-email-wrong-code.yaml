@@ -66,6 +66,13 @@ tags:
 - assertVisible: "Check your email"
 - tapOn:
     id: "auth-clerk-code-input"
+# Let focus settle before typing — the tap lands on the OTP container, which
+# focuses the real (1x1, transparent) input behind the cells. Run #86 caught
+# this field holding a single "1" after a six-digit inputText: five
+# keystrokes went nowhere, no submit fired, and the flow then failed waiting
+# for a banner that could never appear.
+- waitForAnimationToEnd:
+    timeout: 3000
 # Never the test-mode code: test instances reject everything else.
 - inputText: "111111"
 - extendedWaitUntil:

@@ -81,6 +81,13 @@ tags:
 - assertVisible: "Check your email"
 - tapOn:
     id: "auth-clerk-code-input"
+# Let focus settle before typing. The tap lands on the OTP container, which
+# focuses the real (1x1, transparent) input behind the cells; typing into it
+# the same instant is racy — run #86's hierarchy caught a code field holding
+# a single "1" after a six-digit inputText, so five keystrokes went nowhere
+# and no submit ever fired.
+- waitForAnimationToEnd:
+    timeout: 3000
 - inputText: ${MAESTRO_CLERK_OTP}
 # X · exchange interstitial must never claim success while pending; success
 # is ONLY the signed-in shell chrome (spec §8.10). No intermediate wait on

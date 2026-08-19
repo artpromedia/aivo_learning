@@ -32,7 +32,12 @@ tags:
     when:
       platform: Android
     commands:
+      # The first Back press closes the soft keyboard — standard Android
+      # behavior, and run #86 proved it: after one press the app was still on
+      # auth-clerk-email-screen with the link visible but previously covered.
+      # Dismiss, then tap the link that is now reachable.
       - pressKey: Back
+      - tapOn: "Back to sign-in"
 - runFlow:
     when:
       platform: iOS
