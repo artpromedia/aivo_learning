@@ -65,7 +65,29 @@ appId: com.aivo.mobile
 # Signed in = the shell chrome is PRESENT (positive assertion replaces the
 # old notVisible proxy, which "passed" while an error banner sat on the
 # card). Each caller still asserts its role's real home copy after this.
-- extendedWaitUntil:
-    visible:
-      id: "auth-signed-in-shell"
-    timeout: 30000
+#
+# iOS waits longer, on direct evidence: run #100's login-therapist failed this
+# exact wait at 30s — and the failure hierarchy, captured moments later, shows
+# the fully rendered shell (#auth-signed-in-shell, #shell-body-therapist,
+# 'Sign out #auth-sign-out'). The sign-in had SUCCEEDED; it crossed the line
+# just after the deadline. Same latency class as everything else iOS does
+# against the staging edge, and the four sibling logins passed the same run at
+# ~1m — this is the marginal case, not the norm. A login that genuinely fails
+# still fails here identically; waiting longer costs nothing when the shell
+# arrives early.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "auth-signed-in-shell"
+          timeout: 30000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "auth-signed-in-shell"
+          timeout: 60000
