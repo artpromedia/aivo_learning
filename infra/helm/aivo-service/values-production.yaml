@@ -138,7 +138,14 @@ env:
   # SOCIAL ships true: social buttons only render once AUTH_PROVIDER≠legacy,
   # and the OAuth apps are production-scoped (ID-021 instance).
   CLERK_PARENT_SIGNUP_ENABLED: "true"
-  CLERK_SMS_ENABLED: "false"
+  # SMS: ON (2026-08-19). This flag decides only whether AIVO surfaces the
+  # phone lane; the Clerk dashboard COUNTRY ALLOWLIST decides what Clerk will
+  # actually deliver and is the primary SMS-pumping defense — set it (US + CA
+  # at launch) before this reaches production traffic, per
+  # docs/auth/clerk-sms-operations.md §2. Keep in lockstep with the web flag
+  # patched in infra/k8s/web/overlays/production. Contracting the allowlist,
+  # or flipping this back to "false", is the documented partial rollback (§4).
+  CLERK_SMS_ENABLED: "true"
   CLERK_SOCIAL_ENABLED: "true"
   CLERK_MIGRATION_ENABLED: "false"
   # COMM-007 — verified sending domain (SPF/DKIM/DMARC on aivolearning.com).

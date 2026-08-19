@@ -1,12 +1,18 @@
 # Clerk start screen — the method inventory the build actually offers (A).
 #
 # Pure UI, no network: this is the cheapest guard against auth-config drift.
-# It pins WHICH lanes a build advertises, and — critically — that the phone
-# lane stays DARK. SMS is the one spend-bearing, abuse-attractive factor
-# (docs/auth/clerk-sms-operations.md): the web app gates it on
-# CLERK_SMS_ENABLED and the app on EXPO_PUBLIC_CLERK_SMS_ENABLED. A build
-# that starts advertising phone without the flag is a spend regression, and
-# this flow is where it gets caught.
+# It pins WHICH lanes a build advertises and that the gate itself works.
+#
+# READ THIS BEFORE "FIXING" THE PHONE ASSERTION: it does NOT say phone is off
+# in production — as of 2026-08-19 production ships SMS ON
+# (EXPO_PUBLIC_CLERK_SMS_ENABLED=true in eas.json). The E2E build
+# deliberately leaves that variable UNSET, so what this flow proves is that
+# an un-flagged build offers no phone lane. SMS is the one spend-bearing,
+# abuse-attractive factor (docs/auth/clerk-sms-operations.md), so a build
+# that advertises it without the flag is a spend regression — this is where
+# that gets caught. To cover the phone lane itself, set the variable in
+# mobile-e2e.yml, flip this to assertVisible, and seed a real number the
+# instance's country allowlist will accept.
 appId: com.aivo.mobile
 name: clerk-start-methods
 tags:

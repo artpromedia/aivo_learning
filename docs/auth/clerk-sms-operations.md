@@ -13,6 +13,18 @@ SMS OTP is the single spend-bearing, abuse-attractive factor in the stack.
 It ships **dark** and both gates must be opened deliberately, in this order:
 allowlist first, server flag second.
 
+**Posture — production: SERVER FLAG ON (2026-08-19).** `CLERK_SMS_ENABLED`
+is `"true"` in `infra/helm/aivo-service/values-production.yaml`, the web
+overlay patch, and the mobile `production` EAS profile. That opens the AIVO
+surfaces only. The dashboard **country allowlist is the gate that decides
+what Clerk will actually send** and must be set to the launch list (US + CA,
+§2) before production traffic reaches this — with the allowlist unset, every
+route on earth is deliverable and §1's pumping economics apply in full.
+Staging remains a rehearsal gap: its Clerk instance still has phone
+identification disabled, so the staging flag is on against an instance that
+cannot deliver. Enable phone on that instance to rehearse the lane before
+trusting it in production.
+
 ---
 
 ## 1. How SMS is billed and why pumping matters
