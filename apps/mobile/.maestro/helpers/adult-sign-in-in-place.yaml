@@ -26,6 +26,24 @@ appId: com.aivo.mobile
 - hideKeyboard
 - tapOn:
     id: "auth-legacy-submit"
+# One bounded credential retype — same guard and same evidence as
+# adult-sign-in.yaml (run #101: a transient 'Invalid credentials' for a
+# fixture password that four sibling sign-ins accepted minutes later). A
+# second refusal after a clean retype still fails, banner in the hierarchy.
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible:
+        id: "auth-error-banner"
+    commands:
+      - tapOn:
+          id: "auth-password-input"
+      - eraseText: 64
+      - inputText: ${PASSWORD}
+      - hideKeyboard
+      - tapOn:
+          id: "auth-legacy-submit"
 # Adult shell header — present for every signed-in adult role, whatever screen
 # the held link lands on ("AIVO Learning" text was a tautology: the sign-in
 # card's logo carries the same accessibility text).
