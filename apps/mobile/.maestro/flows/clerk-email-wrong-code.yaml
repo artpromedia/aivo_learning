@@ -31,11 +31,19 @@ tags:
     id: "auth-clerk-email-input"
 - inputText: ${MAESTRO_CLERK_EMAIL}
 # Typing-race guard (run #72: iOS typeText displaced a character).
+# Let the field COMMIT before judging it. Run #96's iOS hierarchy caught this
+# guard appending a SECOND copy of the address —
+# 'e2e+clerk_test@aivolearning.come2e+clerk_test@a' — because it ran while the
+# first inputText was still landing: the address genuinely was not visible yet,
+# so the "fix" doubled it and every later step worked on a corrupted address.
+- waitForAnimationToEnd:
+    timeout: 3000
 - runFlow:
     when:
       notVisible: ${MAESTRO_CLERK_EMAIL}
     commands:
-      - eraseText: 64
+      # 128, not 64: a doubled address is longer than the field's own value.
+      - eraseText: 128
       - inputText: ${MAESTRO_CLERK_EMAIL}
 # Submit: Android's return key fires onSubmitEditing (proved in run #83 —
 # the code screen appeared and the exchange ran). On iOS the same keypress
