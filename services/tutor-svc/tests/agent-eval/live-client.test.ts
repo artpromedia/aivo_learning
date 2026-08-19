@@ -48,3 +48,19 @@ test("isForbiddenModelId catches normalized and dated variants of banned identif
   assert.equal(isForbiddenModelId("mockingbird-v2"), false);
   assert.equal(isForbiddenModelId("claude-sonnet-4-5"), false);
 });
+
+// The boundary between the two identity codes: an EMPTY id is "absent", never
+// "forbidden". Both are refusals, but they point at different systems — no
+// model reached (ai-svc provider/quota) versus a stub model reached
+// (configuration) — so the empty case must not be swallowed by the blocklist.
+test("an empty model id is not 'forbidden' — it is the absent case", () => {
+  assert.equal(isForbiddenModelId(""), false);
+  assert.equal(isForbiddenModelId("   "), false);
+});
+
+test("stub identities stay forbidden however they are dressed up", () => {
+  for (const id of ["mock", "provider/mock", "mock-20260817", "deterministic", "scripted-replay"]) {
+    assert.equal(isForbiddenModelId(id), true, id);
+  }
+  assert.equal(isForbiddenModelId("claude-sonnet-4-5"), false);
+});
