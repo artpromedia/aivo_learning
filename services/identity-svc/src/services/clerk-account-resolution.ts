@@ -614,6 +614,29 @@ export async function resolveClerkIdentity(
     const knownByPhone =
       knownByEmail.length > 0 ? [] : await usersByVerifiedPhones(db, profile.verifiedPhones);
     if (knownByEmail.length > 0 || knownByPhone.length > 0) {
+      // ...unless the account we just found is one WE created moments ago. A
+      // concurrent first exchange for this same Clerk identity commits its
+      // bootstrap between the link lookup at the top of this function and this
+      // one, so the loser sees the winner's brand-new user and would call its
+      // own signup a collision — a spurious identity_review, plus an audit row
+      // implicating nobody, for a person who simply tapped twice. Path 1 found
+      // no link, so a link for THIS subject existing now can only be that
+      // winner: adopt it, exactly as the bootstrap race below does.
+      const [winner] = await db
+        .select()
+        .from(identityLinks)
+        .where(
+          and(
+            eq(identityLinks.provider, "clerk"),
+            eq(identityLinks.issuer, token.issuer),
+            eq(identityLinks.externalId, token.subject),
+          ),
+        )
+        .limit(1);
+      if (winner && winner.status === "active") {
+        const adopted = await loadUser(db, winner.userId);
+        if (adopted) return { ok: true, user: adopted, resolution: "linked" };
+      }
       await auditCollision(db, knownByEmail.length > 0 ? "email" : "phone", token, req);
       return REVIEW_409;
     }
