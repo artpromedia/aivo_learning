@@ -1279,6 +1279,24 @@ jobs:
               walk(d)
           '
           echo "::endgroup::"
+          # iOS ONLY: distill the simulator log's network errors inline. The
+          # QUIC falsification (#103) proved the Clerk send-code hang is
+          # transport-independent — same 'busy' CTA with h3 verified
+          # unreachable — which leaves the SERVER'S answer as the open
+          # question, and that answer is in the 2.3 GB simulator log nobody
+          # can download. Print just the lines that matter: Clerk-host
+          # traffic and URLSession failures. Tokens are scrubbed (the dev
+          # instance carries __clerk_db_jwt in query strings).
+          echo "::group::simulator network errors (clerk hosts + NSURLError)"
+          SIMLOG="$RUNNER_TEMP/simulator-log.txt"
+          if [ -f "$SIMLOG" ]; then
+            grep -aE "accounts\.dev|NSURLError|finished with error|Code=-10[0-9]{2}" "$SIMLOG" \
+              | sed -E 's/eyJ[A-Za-z0-9_-]{16,}[A-Za-z0-9_.-]*/[jwt]/g; s/__clerk_db_jwt=[^&" ]*/__clerk_db_jwt=[scrubbed]/g' \
+              | tail -60 || true
+          else
+            echo "no simulator log captured (flows passed, or capture failed)"
+          fi
+          echo "::endgroup::"
           # A failed flow that produced NO screen hierarchy never reached an
           # assertion at all — the app or the device died under it. Run #95's
           # login-parent failed in 12 s with no hierarchy, wedged between the
