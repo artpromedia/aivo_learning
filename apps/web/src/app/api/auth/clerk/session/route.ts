@@ -18,6 +18,25 @@
  * §8: identity is verified, only context failed) — the error envelope is
  * returned verbatim so the UI shows the exchange-failed state and retries the
  * exchange only.
+ *
+ * EVERY exit is a JSON envelope, including the unexpected ones. The client
+ * state machine reads `{error}` off the body; an uncaught throw here would
+ * hand it Next's HTML error page instead, which parses to null and collapses
+ * every distinct operator fault into one indistinguishable "we couldn't load
+ * your account details" card — with nothing in the response to tell them
+ * apart. So the handler catches, names the failing hop, and logs it:
+ *   identity_unconfigured        IDENTITY_SVC_URL is not set on this deployment
+ *   identity_unreachable         this pod could not reach identity-svc at all
+ *   identity_temporarily_unavailable  identity-svc's OWN 502 — it could not
+ *                                reach the Clerk Backend API (bad/foreign
+ *                                secret key, or blocked egress)
+ *   session_write_failed         the exchange SUCCEEDED and sealing the
+ *                                aivo_session cookie threw (in production
+ *                                cookie-crypto refuses a missing or
+ *                                placeholder COOKIE_SECRET/AUTH_SECRET)
+ *   bridge_failed                anything else this route threw
+ * None of these disclose anything about an account: they name infrastructure,
+ * which is exactly what a 5xx already admits.
  */
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
@@ -42,6 +61,21 @@ function err(error: string, status: number): NextResponse {
   return NextResponse.json({ error }, { status });
 }
 
+function message(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
+/**
+ * An infrastructure fault: same JSON envelope the client already understands,
+ * plus one greppable server-side line so the pod log names the failing hop.
+ * `detail` is operator text only (config/dependency state) — never a token,
+ * an identifier, or anything about the account.
+ */
+function fault(error: string, status: number, detail: string): NextResponse {
+  console.error(`[clerk-session] ${error}: ${detail}`);
+  return err(error, status);
+}
+
 /** Read + clear the signed auth-state cookie; invalid/expired states are just absent. */
 async function consumeAuthState(): Promise<AuthReturnState | null> {
   const store = await cookies();
@@ -52,12 +86,22 @@ async function consumeAuthState(): Promise<AuthReturnState | null> {
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  try {
+    return await handle(req);
+  } catch (e) {
+    // Backstop so the contract above holds for real: the client only ever
+    // parses JSON off this route, never an HTML error page.
+    return fault("bridge_failed", 500, message(e));
+  }
+}
+
+async function handle(req: NextRequest): Promise<NextResponse> {
   if (authProviderMode() === "legacy") {
     // Rollback posture: the bridge simply doesn't exist under legacy.
     return err("auth_provider_unavailable", 503);
   }
   const baseUrl = process.env.IDENTITY_SVC_URL;
-  if (!baseUrl) return err("identity_temporarily_unavailable", 502);
+  if (!baseUrl) return fault("identity_unconfigured", 502, "IDENTITY_SVC_URL is not set");
 
   let clerkUserId: string | null = null;
   let getToken: (() => Promise<string | null>) | null = null;
@@ -90,15 +134,27 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   const result = await exchangeClerkToken(baseUrl, clerkToken, plan ? { plan } : {});
   if (!result.ok) {
-    if (result.status === 0) return err("identity_temporarily_unavailable", 502);
+    if (result.status === 0) return fault("identity_unreachable", 502, "exchange call failed");
+    if (result.status >= 500) {
+      // identity-svc answered, and said something is wrong on ITS side. Name
+      // it in the log; the body stays exactly what identity-svc sent.
+      console.error(`[clerk-session] identity-svc ${result.status} ${result.error}`);
+    }
     // Verbatim envelope — the client state machine maps these to contract states.
     return err(result.error, result.status);
   }
 
   const session = sessionFromClerkExchange(result.data);
-  await writeSession(session, {
-    maxAgeSeconds: clerkSessionMaxAgeSeconds(result.data.expiresIn),
-  });
+  try {
+    await writeSession(session, {
+      maxAgeSeconds: clerkSessionMaxAgeSeconds(result.data.expiresIn),
+    });
+  } catch (e) {
+    // The exchange succeeded — identity is verified and the AIVO account
+    // resolved — so this is OUR deployment, not the user and not Clerk. Say
+    // so plainly rather than letting the throw become an HTML 500.
+    return fault("session_write_failed", 500, message(e));
+  }
 
   // Best-effort audit mirror (identity-svc audits the exchange
   // authoritatively) — a DB hiccup must never break sign-in.

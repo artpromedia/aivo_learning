@@ -573,17 +573,33 @@ test(
         assert.equal(staffLinks.length, 0, "no link for the teacher");
       });
 
-      // With the migration flag OFF the same parent-email match is inert.
+      // With the migration flag OFF the LINK is still inert — but the adult
+      // is not therefore unknown. The flag gates auto-linking, not collision
+      // detection, so a known address is reviewed (409) rather than falling
+      // through to the public bootstrap that would fork a shadow account.
       const offSubject = newSubject();
       const parent2 = await seedUser(db, tenant.id, { role: "PARENT" });
       registerProfile(offSubject, { verifiedEmails: [parent2.email] });
       try {
         const off = await exchange(app, await signSessionToken(offSubject));
-        assert.equal(off.statusCode, 403, off.body);
-        assert.deepEqual(off.json(), { error: "signup_disabled" });
+        assert.equal(off.statusCode, 409, off.body);
+        assert.deepEqual(off.json(), { error: "identity_review" });
+        const offLinks = await db
+          .select()
+          .from(identityLinks)
+          .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, offSubject)));
+        assert.equal(offLinks.length, 0, "migration off links nothing");
       } finally {
         await cleanup(db, { userIds: [parent2.id] });
       }
+
+      // ...and the signup gate itself is untouched: an address AIVO has never
+      // seen still gets the signup refusal, not the collision answer.
+      const strangerSubject = newSubject();
+      registerProfile(strangerSubject, { verifiedEmails: [`clerk-stranger-${stamp()}@example.test`] });
+      const stranger = await exchange(app, await signSessionToken(strangerSubject));
+      assert.equal(stranger.statusCode, 403, stranger.body);
+      assert.deepEqual(stranger.json(), { error: "signup_disabled" });
     } finally {
       await cleanup(db, { userIds: [parent.id, teacher.id], tenantIds: [tenant.id] });
       await teardown(app, db);
@@ -714,6 +730,136 @@ test(
         userIds: createdUserId ? [createdUserId] : [],
         tenantIds: createdTenantId ? [createdTenantId] : [],
       });
+      await teardown(app, db);
+    }
+  },
+);
+
+// The PRODUCTION posture (infra/helm/aivo-service/values-production.yaml):
+// CLERK_PARENT_SIGNUP_ENABLED=true with CLERK_MIGRATION_ENABLED=false — new
+// parents may sign up through Clerk, existing adults are NOT auto-linked by
+// verified identifier. That combination used to walk an existing adult's very
+// first Clerk sign-in straight past paths 4/5 (both flag-gated) into the
+// public bootstrap, which happily inserted a SECOND users row for the same
+// address: users.email carries only a non-unique lower(email) index
+// (0183_normalize_user_emails), so nothing in the database stopped it. The
+// adult was then "signed in" — 200, resolution bootstrap — to an empty family
+// with none of their learners, subscription, or district membership, and the
+// duplicate had to be merged by hand afterwards. Bootstrap is for identities
+// AIVO has never seen; an identifier AIVO already knows is a collision to
+// review, whatever the migration flag says.
+test(
+  "production posture (signup ON, migration OFF): a known adult's email never forks a shadow account",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { users, identityLinks, auditEvents } = await import("@aivo/db");
+    const { eq, and, sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const email = `clerk-known-${stamp()}@example.test`;
+    const existing = await seedUser(db, tenant.id, { email });
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [email] });
+    let strays: string[] = [];
+    try {
+      await withFlags(
+        { CLERK_PARENT_SIGNUP_ENABLED: "true", CLERK_MIGRATION_ENABLED: "false" },
+        async () => {
+          const res = await exchange(app, await signSessionToken(subject));
+          // Generic, enumeration-safe: identical to every other collision.
+          assert.equal(res.statusCode, 409, res.body);
+          assert.deepEqual(res.json(), { error: "identity_review" });
+        },
+      );
+
+      // The decisive assertion: exactly ONE user still holds that address.
+      const holders = await db
+        .select({ id: users.id, tenantId: users.tenantId })
+        .from(users)
+        .where(sql`lower(${users.email}) = ${email}`);
+      strays = holders.map((u: { id: string }) => u.id).filter((id: string) => id !== existing.id);
+      assert.deepEqual(
+        holders.map((u: { id: string }) => u.id),
+        [existing.id],
+        "no shadow account was created for an address AIVO already knows",
+      );
+
+      // Nothing was linked, and the collision is on the audit trail for review.
+      const links = await db
+        .select()
+        .from(identityLinks)
+        .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)));
+      assert.equal(links.length, 0, "no identity link on a collision");
+      const audits = await db
+        .select()
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.eventType, "CLERK_IDENTITY_COLLISION"),
+            eq(auditEvents.resourceId, subject),
+          ),
+        );
+      assert.ok(audits.length >= 1, "collision audit row exists");
+      assert.equal((audits[0].details as any).kind, "email");
+    } finally {
+      // Sweep any shadow rows the run created so a red test cannot poison the
+      // next one (their tenants are unknown here; the users go first).
+      if (strays.length > 0) {
+        const { inArray } = await import("drizzle-orm");
+        await db.delete(users).where(inArray(users.id, strays));
+      }
+      await cleanup(db, { userIds: [existing.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+// Same posture, phone-only Clerk account (the SMS lane AIVO just opened): a
+// verified number already recorded in user_contact_methods is just as much a
+// known adult as a known email, and path 5 is behind the same flag.
+test(
+  "production posture (migration OFF): a known adult's verified phone never forks a shadow account",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { users, userContactMethods, identityLinks } = await import("@aivo/db");
+    const { eq, and, sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const phone = `+1555${String(Date.now()).slice(-7)}`;
+    const existing = await seedUser(db, tenant.id);
+    await db.insert(userContactMethods).values({
+      userId: existing.id,
+      type: "phone",
+      valueNormalized: phone,
+      verifiedAt: new Date(),
+      isPrimary: true,
+      source: "legacy",
+    } as any);
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [], verifiedPhones: [phone] });
+    const countUsers = async (): Promise<number> => {
+      const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
+      return row.n;
+    };
+    const before = await countUsers();
+    try {
+      await withFlags(
+        { CLERK_PARENT_SIGNUP_ENABLED: "true", CLERK_MIGRATION_ENABLED: "false" },
+        async () => {
+          const res = await exchange(app, await signSessionToken(subject));
+          assert.equal(res.statusCode, 409, res.body);
+          assert.deepEqual(res.json(), { error: "identity_review" });
+        },
+      );
+      assert.equal(await countUsers(), before, "the refusal created no user at all");
+      const links = await db
+        .select()
+        .from(identityLinks)
+        .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)));
+      assert.equal(links.length, 0, "no identity link on a phone collision");
+    } finally {
+      await db.delete(userContactMethods).where(eq(userContactMethods.userId, existing.id));
+      await cleanup(db, { userIds: [existing.id], tenantIds: [tenant.id] });
       await teardown(app, db);
     }
   },
