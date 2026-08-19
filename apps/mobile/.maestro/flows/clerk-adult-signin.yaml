@@ -104,9 +104,33 @@ tags:
 # That is how run #87's verdict was read: the hierarchy held the expired copy,
 # i.e. 401, which turned out to be identity-svc refusing every Clerk token as
 # token_expiring (Clerk session tokens live 60s; the guard demanded 60).
+#
+# SUCCESS = AUTHENTICATED, not a particular screen. auth-signed-in-root is the
+# mirror of auth-signed-out-root and wraps every authenticated surface, so this
+# wait holds whichever destination the account's onboarding state selects.
+# Waiting on auth-signed-in-shell (the shell CHROME) failed run #91 while the
+# exchange had actually SUCCEEDED: the seeded account comes back
+# onboarding.state="parent_onboarding", so completeClerkSignIn routes it into
+# the add-learner wizard and the chrome never renders. That is the product
+# behaving correctly, and the flow was asserting a fixture's onboarding state.
 - extendedWaitUntil:
     visible:
-      id: "auth-signed-in-shell"
+      id: "auth-signed-in-root"
     timeout: 30000
-# Copy canary for the signed-in chrome.
-- assertVisible: "Sign out"
+# ...and the auth surface is genuinely behind us — no half-signed-in state.
+- assertNotVisible:
+    id: "auth-signed-out-root"
+# Copy canary per destination: the shell keeps "Sign out"; a brand-new parent
+# lands on the wizard's first question. Whichever rendered, name it.
+- runFlow:
+    when:
+      visible:
+        id: "auth-signed-in-shell"
+    commands:
+      - assertVisible: "Sign out"
+- runFlow:
+    when:
+      notVisible:
+        id: "auth-signed-in-shell"
+    commands:
+      - assertVisible: "Who are we supporting?"

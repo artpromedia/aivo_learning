@@ -604,7 +604,17 @@ function Shell() {
     );
   }
   return (
-    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
+    // auth-signed-in-root: the mirror of Login.tsx's auth-signed-out-root and
+    // the ONE anchor that means "this device is authenticated", whatever the
+    // exchange routed to. auth-signed-in-shell names the shell CHROME, which a
+    // brand-new parent never sees: identity-svc answers
+    // onboarding.state="parent_onboarding" and completeClerkSignIn navigates
+    // straight to the add-learner wizard. Mobile E2E run #91 caught exactly
+    // that — the Clerk exchange had SUCCEEDED and the hierarchy showed "Step 1
+    // of 8: Add learner", while the flow was still waiting on chrome that was
+    // never going to render. A success assertion must not encode which
+    // destination a fixture's onboarding state happens to select.
+    <SafeAreaView edges={["top"]} testID="auth-signed-in-root" style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
       {authRole === "learner"
         ? (
           <NavBadgeProvider>
