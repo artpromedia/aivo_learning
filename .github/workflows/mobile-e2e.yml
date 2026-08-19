@@ -762,6 +762,17 @@ jobs:
               def walk(n, depth=0):
                   a = n.get("attributes", {})
                   t = a.get("text") or a.get("accessibilityText") or a.get("hintText") or ""
+                  # IDENTIFIERS TOO, not just copy. Android surfaces a testID as
+                  # accessibilityText so it landed in this digest by luck; iOS
+                  # maps it to accessibilityIdentifier/resource-id, which this
+                  # printed nothing for — so every id-carrying diagnostic
+                  # (auth-learner-empty-<outcome>, auth-exchange-back-to-start-
+                  # <reason>, auth-error-code-<code>) was invisible on the one
+                  # platform still being diagnosed. Run #96 lost the learner
+                  # verdict exactly that way.
+                  ident = a.get("resource-id") or a.get("accessibilityIdentifier") or ""
+                  if ident and not ident.startswith("com."):
+                      t = f"{t} #{ident}" if t else f"#{ident}"
                   if t:
                       print("  " * depth + repr(t)[:110])
                   for c in n.get("children", []):
@@ -1198,6 +1209,17 @@ jobs:
               def walk(n, depth=0):
                   a = n.get("attributes", {})
                   t = a.get("text") or a.get("accessibilityText") or a.get("hintText") or ""
+                  # IDENTIFIERS TOO, not just copy. Android surfaces a testID as
+                  # accessibilityText so it landed in this digest by luck; iOS
+                  # maps it to accessibilityIdentifier/resource-id, which this
+                  # printed nothing for — so every id-carrying diagnostic
+                  # (auth-learner-empty-<outcome>, auth-exchange-back-to-start-
+                  # <reason>, auth-error-code-<code>) was invisible on the one
+                  # platform still being diagnosed. Run #96 lost the learner
+                  # verdict exactly that way.
+                  ident = a.get("resource-id") or a.get("accessibilityIdentifier") or ""
+                  if ident and not ident.startswith("com."):
+                      t = f"{t} #{ident}" if t else f"#{ident}"
                   if t:
                       print("  " * depth + repr(t)[:110])
                   for c in n.get("children", []):

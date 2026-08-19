@@ -42,12 +42,22 @@ appId: com.aivo.mobile
 # Learning"?`. Confirm it — an unconfirmed dialog outlives the step and
 # occludes every later assertion (that is the same dialog the leftover-alert
 # guard in adult-sign-in.yaml cancels when a PREVIOUS flow left one behind).
+# SpringBoard presents that dialog a beat AFTER openLink returns, and this
+# check used to run immediately: run #96's login-therapist failed with
+# 'Open in "AIVO Learning"?' still on screen, Cancel/Open unpressed, because
+# both the first check and the retry's check looked before it existed. Settle
+# first — iOS only, so Android pays nothing.
 - runFlow:
     when:
       platform: iOS
-      visible: "Open in .*AIVO.*"
     commands:
-      - tapOn: "Open"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - runFlow:
+          when:
+            visible: "Open in .*AIVO.*"
+          commands:
+            - tapOn: "Open"
 # One bounded retry: iOS delivers custom-scheme links through SpringBoard,
 # and run #83 caught a case where the link simply did not route — the app
 # sat on the Clerk start screen with no dialog pending, while sibling flows
@@ -65,9 +75,14 @@ appId: com.aivo.mobile
       - runFlow:
           when:
             platform: iOS
-            visible: "Open in .*AIVO.*"
           commands:
-            - tapOn: "Open"
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - runFlow:
+                when:
+                  visible: "Open in .*AIVO.*"
+                commands:
+                  - tapOn: "Open"
 # The legacy card. This is the ONLY place the suite waits on it after a door
 # change, so a door that fails to open fails here — loudly, once, and with a
 # name that says which door — instead of eighteen flows blaming a role screen.
