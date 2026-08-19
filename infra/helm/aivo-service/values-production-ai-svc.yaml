@@ -31,9 +31,23 @@ envFrom:
 # name from .env.production.example; update if the actual bucket differs.
 env:
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-prod-speech-buddy-transcripts"
-  # Keep this aligned with the AGENT_EVAL_MODEL_ID GitHub secret. After
-  # Anthropic credits are restored, remove this override and reset that secret.
-  AIVO_AGENT_MODELS_DECISION: "gemini/gemini-3.1-flash-lite"
+  # AGENT MODEL TIERS: none pinned here on purpose. The decision tier follows
+  # ai-svc's own default chain (agent/tiering.py MODEL_TIERS), which is
+  # Anthropic-primary with Gemini behind it:
+  #     anthropic/claude-haiku-4-5 → gemini/gemini-3.1-flash-lite
+  #
+  # This file used to override it to "gemini/gemini-3.1-flash-lite" while
+  # Anthropic credits were exhausted. That override was a SINGLE-MODEL chain,
+  # so it did not just change the primary — it deleted the fallback, and when
+  # the one model stopped answering the agent turn had nowhere to go. Live
+  # agent-eval recorded the result on every branch push for 15+ hours:
+  # modelIds [], liveRequests 0, 177 turns answered without ever reaching a
+  # model. Restoring the default restores both the provider order and the
+  # fallback.
+  #
+  # If a tier must be pinned again, pin a CHAIN, never one model, and keep
+  # AGENT_EVAL_MODEL_ID (GitHub secret) equal to its first entry — otherwise
+  # the live gate reports model_drift instead of certifying the release.
 
 # Sealed post-image agent-certification scorecard (docs/quality/
 # agent-certification.md). deploy-production.yml's publish-scorecard-secret
