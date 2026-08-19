@@ -323,7 +323,14 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
   const showError = React.useCallback(
     (error: { code?: string } | null): void => {
       setErrorCode(error?.code ?? null);
-      showError((error));
+      // setError, NOT showError: calling this back into itself is unbounded
+      // recursion, and it cost run #90's clerk-email-wrong-code on both
+      // platforms. setErrorCode above still ran, so the failure hierarchy
+      // showed auth-error-code-api_response_error with the CTA stuck on
+      // "busy" and no banner at all — the RangeError escaped the async
+      // handler before its setBusy(false) could run, stranding the user on a
+      // spinner after ANY Clerk error, on every screen.
+      setError(errorMessage(error));
     },
     [errorMessage],
   );

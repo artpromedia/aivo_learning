@@ -368,3 +368,64 @@ test("ClerkProvider mounts gated on mode + publishable key, with the official se
   assert.doesNotMatch(appSrc, /sk_(live|test)/);
   assert.doesNotMatch(authSrc, /sk_(live|test)/);
 });
+
+// ---------------------------------------------------------------------------
+// ClerkAuth screen — no useCallback may call ITSELF.
+//
+// showError once read `showError(error)` in its own body: unbounded recursion,
+// so the RangeError escaped whichever async auth handler had called it and
+// took that handler's `setBusy(false)` with it. Every Clerk error on every
+// screen therefore left the CTA spinning forever with no banner — the exact
+// hierarchy Mobile E2E run #90 captured for clerk-email-wrong-code on BOTH
+// platforms (auth-error-code-api_response_error present, CTA "busy", no
+// auth-error-banner), because the setErrorCode above it still ran.
+//
+// The screen imports React Native, so this is the source-scan idiom used
+// above rather than a render test. It is deliberately general: any
+// self-calling callback in this file is the same bug.
+// ---------------------------------------------------------------------------
+test("ClerkAuth: no useCallback in the screen calls itself synchronously", () => {
+  const src = readFileSync(path.join(here, "..", "screens", "ClerkAuth.tsx"), "utf8");
+  const decl = /const (\w+) = React\.useCallback\(/g;
+  const offenders: string[] = [];
+  for (let m = decl.exec(src); m !== null; m = decl.exec(src)) {
+    const name = m[1]!;
+    // Paren-match the useCallback CALL, not the first `{` after it: several
+    // of these have brace-less arrow bodies (`() => signUp.status === ...`),
+    // and a brace scan walks straight past them into the next declaration.
+    const open = m.index + m[0].length - 1;
+    let depth = 0;
+    let close = -1;
+    for (let j = open; j < src.length; j += 1) {
+      if (src[j] === "(") depth += 1;
+      else if (src[j] === ")") {
+        depth -= 1;
+        if (depth === 0) {
+          close = j;
+          break;
+        }
+      }
+    }
+    assert.notEqual(close, -1, `unbalanced useCallback for ${name}`);
+    const body = src.slice(open, close + 1);
+    // Scheduling yourself is fine — the exchange's `run` re-arms itself
+    // through setTimeout for its bounded backoff, which has a base case.
+    // Calling yourself outright has none, so it is always unbounded.
+    const selfCall = new RegExp(`(?<![.\\w])${name}\\s*\\(`);
+    const synchronous = body
+      .split("\n")
+      .some((line) => selfCall.test(line) && !/set(Timeout|Interval)\(/.test(line));
+    if (synchronous) offenders.push(name);
+  }
+  assert.deepEqual(offenders, [], `self-calling callback(s): ${offenders.join(", ")}`);
+  // Sanity: the scan actually walked the file (guards against a silent no-op).
+  assert.ok(/const showError = React\.useCallback\(/.test(src));
+});
+
+test("ClerkAuth: showError sets BOTH the diagnostic code and the banner text", () => {
+  const src = readFileSync(path.join(here, "..", "screens", "ClerkAuth.tsx"), "utf8");
+  const body = src.slice(src.indexOf("const showError = React.useCallback("));
+  const decl = body.slice(0, body.indexOf("// ── Social"));
+  assert.match(decl, /setErrorCode\(/, "the machine code feeds the diagnostic node");
+  assert.match(decl, /setError\(errorMessage\(/, "the banner gets the enumeration-safe copy");
+});

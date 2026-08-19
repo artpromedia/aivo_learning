@@ -1090,3 +1090,47 @@ jobs:
           path: ~/.maestro/tests
           retention-days: 7
           if-no-files-found: ignore
+
+      - name: Surface Maestro failure evidence in the job log
+        # The iOS twin of the Android step. Its absence is why every iOS
+        # failure so far has been read by inference: the job log carries a
+        # 30 MB simulator log and no hierarchy at all, so run #90's
+        # clerk-adult-signin ("auth-clerk-code-screen is visible" is false)
+        # could not be told apart from a CTA that never fired. Android dumped
+        # the same class of failure with the answer in it — the code screen,
+        # six digits, the CTA reading "busy" and auth-error-code-…. Same
+        # digest, same scrubbed source, after the upload.
+        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # per-flow debug evidence Maestro wrote before the kill.
+        if: failure() || cancelled()
+        working-directory: ${{ github.workspace }}
+        run: |
+          ROOT=$(find "$HOME/.maestro/tests" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort | tail -1)
+          if [ -z "$ROOT" ]; then echo "no maestro debug output"; exit 0; fi
+          LOG=$(find "$ROOT" -maxdepth 1 -name 'maestro.log' -type f | head -1)
+          if [ -n "$LOG" ]; then
+            echo "::group::maestro.log command trail (inputs excluded)"
+            grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
+            echo "::endgroup::"
+          fi
+          echo "::group::screen hierarchies at failure (text digest)"
+          find "$ROOT" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
+          import json, sys
+          for path in sys.argv[1:]:
+              print("=== " + path.split("/.maestro/tests/", 1)[-1])
+              try:
+                  d = json.load(open(path))
+              except Exception as exc:
+                  print("  unreadable:", exc)
+                  continue
+              def walk(n, depth=0):
+                  a = n.get("attributes", {})
+                  t = a.get("text") or a.get("accessibilityText") or a.get("hintText") or ""
+                  if t:
+                      print("  " * depth + repr(t)[:110])
+                  for c in n.get("children", []):
+                      walk(c, depth + 1)
+              walk(d)
+          '
+          echo "::endgroup::"
+
