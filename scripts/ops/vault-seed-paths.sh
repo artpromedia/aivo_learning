@@ -161,6 +161,16 @@ shape_ok() { # field value  -> 0 ok / 1 reject (reason printed, value not)
       esac
       ;;
     CLERK_SECRET_KEY)
+      # Clerk key TYPE no longer identifies the environment: the dedicated
+      # staging instance is a Clerk "production"-type instance on
+      # clerk.staging.<domain> (custom domains are impossible on dev
+      # instances), so its keys are sk_live_/pk_live_ — same PREFIX as the
+      # real production instance. Staging therefore accepts either type, and
+      # the guard that actually protects against cross-environment
+      # contamination is the ISSUER-HOST check on the publishable key below:
+      # the production instance's keys are refused in staging BY HOST, which
+      # is the property that distinguishes the instances now that the prefix
+      # cannot. Production remains strictly sk_live_.
       if [ "${ENVIRONMENT}" = "production" ]; then
         case "${value}" in sk_live_*) ;; *)
           say "REJECT" "${field}" "(production requires sk_live_… — per-environment Clerk instances)"
@@ -168,8 +178,8 @@ shape_ok() { # field value  -> 0 ok / 1 reject (reason printed, value not)
           ;;
         esac
       else
-        case "${value}" in sk_test_*) ;; *)
-          say "REJECT" "${field}" "(staging requires sk_test_… — live key refused)"
+        case "${value}" in sk_test_*|sk_live_*) ;; *)
+          say "REJECT" "${field}" "(expected a Clerk secret key: sk_test_… or sk_live_…)"
           return 1
           ;;
         esac
@@ -183,10 +193,30 @@ shape_ok() { # field value  -> 0 ok / 1 reject (reason printed, value not)
           ;;
         esac
       else
-        case "${value}" in pk_test_*) ;; *)
-          say "REJECT" "${field}" "(staging requires pk_test_…)"
+        case "${value}" in pk_test_*|pk_live_*) ;; *)
+          say "REJECT" "${field}" "(expected a Clerk publishable key: pk_test_… or pk_live_…)"
           return 1
           ;;
+        esac
+        # The real cross-environment guard: decode the Frontend API host baked
+        # into the key. The PRODUCTION instance's key in staging is the
+        # contamination this function exists to stop, and the host is the only
+        # thing that still distinguishes the instances (see CLERK_SECRET_KEY).
+        # Clerk strips base64 padding from the key; base64 -d refuses
+        # unpadded input, so restore it before decoding.
+        local payload host
+        payload=$(printf '%s' "${value}" | sed -E 's/^pk_(test|live)_//')
+        case $(( ${#payload} % 4 )) in 2) payload="${payload}==" ;; 3) payload="${payload}=" ;; esac
+        host=$(printf '%s' "${payload}" | base64 -d 2>/dev/null | tr -d '$') || host=""
+        case "${host}" in
+          "")
+            say "REJECT" "${field}" "(publishable key does not decode to a Frontend API host)"
+            return 1
+            ;;
+          clerk.aivolearning.com)
+            say "REJECT" "${field}" "(this is the PRODUCTION instance's key — staging must use the staging instance)"
+            return 1
+            ;;
         esac
       fi
       ;;
