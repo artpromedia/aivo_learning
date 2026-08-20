@@ -74,6 +74,48 @@ minimal than assumed — treat every row below as a delta):
 
 Submit the form — Play re-reviews it with the next release submission.
 
+### 2b.1 Wizard answer key (exact clicks, recorded as entered 2026-08-20)
+
+**Step 2 — Data collection and security**: master toggle **Yes** (the
+rejected form said No — the root cause); Families-commitment badge **Yes**
+(optional, truthful, good trust signal); encrypted in transit **Yes**;
+deletion request **Yes** + `https://app.aivolearning.com/delete-account`.
+Account-creation methods: **Username and password** (email+password,
+invite-accept), **Username and other authentication** (email/SMS OTP;
+learner PIN), **Username, password, and other authentication** (password +
+TOTP/email MFA), **OAuth** (Google/Apple/Microsoft via Clerk). Account
+deletion URL: same delete-account URL; partial-data deletion **Yes**
+(Privacy center consent revocation + per-learner erasure requests).
+
+**Step 3 — Data types (13 boxes, by console section)**:
+
+| Console section | Check |
+|---|---|
+| Personal info | Name · Email address · User IDs · Phone number |
+| Financial info | Purchase history (only — payments ride Play Billing) |
+| Health and fitness | Health info |
+| Photos and videos | Photos |
+| Files and docs | Files and docs (IEP document import) |
+| Messages | Other in-app messages (care-team messaging) |
+| App activity | App interactions · Other user-generated content (tutor/homework conversations, assessment responses) |
+| App info and performance | Crash logs |
+| Device or other IDs | Device or other IDs |
+
+Deliberately UNCHECKED, with rationale: **Address / Location** — the
+teacher-entered school ZIP/region (learner provisioning, curriculum
+resolution) is institutional metadata about the school, not a user mailing
+address or device location; no location API or permission exists in the
+manifest. **Installed apps** — never read (Focus manages only AIVO itself).
+Race/ethnicity, political/religious beliefs, sexual orientation, audio,
+contacts, calendar, browsing history, SMS/call logs: no source exists.
+
+**Step 4 — handling**: every type Collected, NOT shared, not ephemeral.
+Required: Name, Email, User IDs, App interactions, Other user-generated
+content, Crash logs. Optional: Phone, Photos, Files and docs, Health info,
+Messages, Purchase history, Device/other IDs. Purposes: Account management
++ App functionality for the identity types; App functionality (+
+Personalization for App interactions / UGC) for the rest.
+
 ### 2c. Candidates for rejection row 1 (check each against the citation)
 
 - **User Data policy (most likely — same-day pair with the form row).** If

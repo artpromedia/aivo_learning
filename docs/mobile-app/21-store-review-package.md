@@ -130,7 +130,9 @@ real (see §4) so "users can request deletion" is answered YES.
 | Personal info → User IDs | Yes | Account identifiers (AIVO user UUID, Clerk user id). Collected, not shared; purposes: account management + app functionality |
 | Photos and videos → Photos | Yes | Homework photo upload |
 | Health and fitness → Health info | Yes | Therapy/clinical records, functioning profile (same wording decision as Apple) |
-| Messages → Other in-app messages | Yes | Care-team messaging, tutor conversations |
+| Messages → Other in-app messages | Yes | Care-team messaging |
+| Files and docs | Yes | IEP document import (teacher/therapist `IepImport`) |
+| App activity → Other user-generated content | Yes | Tutor/homework conversations, quiz + assessment responses |
 | App activity → App interactions | Yes | Learning progress/mastery. **Focus delta:** Focus session records (type, tier, timestamps, outcome) — AIVO sessions only |
 | App activity → Installed apps | No | **Focus does not change this**: pinning/lock-task manage the AIVO app itself; the device's app list is never read or transmitted (`docs/focus/privacy.md` §5) |
 | App info and performance → Crash logs | Yes | First-party, anonymous crash reports (`/api/client-errors`; no third-party SDK). Purpose "App functionality"; collected, NOT shared, not linked to identity; ephemeral processing = No (server logs retain them) |
