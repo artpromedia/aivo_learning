@@ -12,7 +12,12 @@
 # Required GitHub ENVIRONMENT secrets (per environment — staging and
 # production use SEPARATE Clerk instances):
 #   VAULT_ADDR, VAULT_TOKEN                  (already used by infra workflows)
-#   CLERK_SECRET_KEY                         sk_test_… (staging) / sk_live_… (production)
+#   CLERK_SECRET_KEY                         sk_live_… (production) / staging takes
+#                                            sk_test_ (shared dev instance) OR sk_live_
+#                                            (the dedicated custom-domain staging
+#                                            instance — production-TYPE keys; the guard
+#                                            refuses the PRODUCTION instance's keys in
+#                                            staging by Frontend-API host, not prefix)
 #   CLERK_JWT_KEY                            the instance's PEM public key
 #   CLERK_WEBHOOK_SIGNING_SECRET             whsec_…
 #   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY        pk_test_… / pk_live_…

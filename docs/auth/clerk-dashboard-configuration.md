@@ -50,7 +50,7 @@ approved in this document.
 | Environment | Instance | Keys | Issuer (`CLERK_ISSUER`) | Who may hold keys |
 |---|---|---|---|---|
 | development | Shared **dev** instance (Clerk "development" type) | `pk_test_…` / `sk_test_…` | `https://<slug>.clerk.accounts.dev` | any engineer |
-| staging | **Dedicated staging instance** (Clerk "production" type on the staging domain) | its own `pk_test_…` / `sk_test_…` | `https://clerk.staging.aivolearning.com` | SRE + identity team |
+| staging | **Dedicated staging instance** (Clerk "production" type on the staging domain — a custom domain is impossible on a dev instance) | its own `pk_live_…` / `sk_live_…` (production-TYPE keys of the STAGING instance; the seeding guard tells the two apart by the Frontend API host in the key, and refuses the production instance's keys in staging) | `https://clerk.staging.aivolearning.com` | SRE + identity team |
 | production | **Production instance** | `pk_live_…` / `sk_live_…` | `https://clerk.aivolearning.com` | SRE via Vault only |
 
 Rules:
