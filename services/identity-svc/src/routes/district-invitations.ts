@@ -67,8 +67,20 @@ function requireUrl(name: string, devDefault: string): string {
 }
 const COMMS_SVC_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3003");
 
-function hashInviteToken(raw: string): string {
+export function hashInviteToken(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");
+}
+
+/**
+ * Mint a fresh district_admin_invites token: 32 random bytes, base64url on the
+ * wire, sha256-hex at rest. This is the SINGLE generator shared by the resend
+ * flow below and the staging fixture route in test-helpers.ts — the raw token
+ * goes only to the recipient (or the fixture caller) and is NEVER persisted
+ * or logged; only tokenHash is stored.
+ */
+export function mintInviteToken(): { rawToken: string; tokenHash: string } {
+  const rawToken = crypto.randomBytes(32).toString("base64url");
+  return { rawToken, tokenHash: hashInviteToken(rawToken) };
 }
 
 /** Derived lifecycle status for an invite row (never stored — always computed). */
@@ -380,8 +392,7 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
       if (!(await enforceInviteRateLimit(db, reply, req.user.sub, tid))) return;
 
       // Rotate the token so the previous email link is dead, and extend the TTL.
-      const rawToken = crypto.randomBytes(32).toString("base64url");
-      const tokenHash = hashInviteToken(rawToken);
+      const { rawToken, tokenHash } = mintInviteToken();
       const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
       await db
         .update(districtAdminInvites)

@@ -22,11 +22,18 @@ import {
   iepEvaluations,
   parentInAppNotifications,
   webLearnerProfiles,
+  districtAdminInvites,
 } from "@aivo/db";
 import { eq, and, sql } from "drizzle-orm";
 import argon2 from "argon2";
 import crypto from "node:crypto";
 import { signJWT, hashOtpCode } from "@aivo/security";
+import { mintInviteToken } from "./district-invitations.js";
+import {
+  FIXTURE_AUTH_HEADER,
+  fixtureAuthConfigured,
+  fixtureAuthHeaderValid,
+} from "../lib/fixture-auth.js";
 import {
   getTestLastMfaCodeByEmailSchema,
   testSeedDistrictAdminSchema,
@@ -1024,4 +1031,185 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       return result.payload;
     },
   );
+
+  // -----------------------------------------------------------------------
+  // Staging fixture-control surface: /api/__test__/mint-invite and
+  // /api/__test__/seed-account.
+  //
+  // STRICTER GUARD than the helpers above (which they do NOT change): these
+  // two routes are only registered when FIXTURE_AUTH_TOKEN is a non-empty
+  // string (on top of IDENTITY_TEST_MODE=1 + non-production, already enforced
+  // by the early return at the top of registerTestHelperRoutes), and every
+  // request must carry the exact token in the x-fixture-auth header. A
+  // missing/wrong header answers 404 {error:"Not found"} — byte-identical to
+  // the routes not being registered at all. See ../lib/fixture-auth.ts.
+  // -----------------------------------------------------------------------
+  if (!fixtureAuthConfigured()) {
+    app.log.warn(
+      "IDENTITY_TEST_MODE=1 but FIXTURE_AUTH_TOKEN is not set: fixture routes " +
+        "/api/__test__/mint-invite and /api/__test__/seed-account stay dark. " +
+        "Set FIXTURE_AUTH_TOKEN (any non-empty secret) to enable them.",
+    );
+    return;
+  }
+
+  /** Per-request re-check (defense-in-depth, same spirit as testModeEnabled):
+   *  env flags AND the timing-safe x-fixture-auth header comparison. */
+  function fixtureRequestAllowed(req: { headers: Record<string, unknown> }): boolean {
+    return (
+      testModeEnabled() &&
+      fixtureAuthConfigured() &&
+      fixtureAuthHeaderValid(req.headers[FIXTURE_AUTH_HEADER])
+    );
+  }
+
+  const FIXTURE_DISTRICT_TENANT_NAME = "E2E Fixture District";
+  const FIXTURE_INVITER_EMAIL = "fixture-inviter@e2e.test";
+  const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  /** Deterministic staging tenant the fixture routes hang rows off — the same
+   *  lookup-by-name-or-create pattern the seed-parent helper uses. */
+  async function ensureFixtureDistrictTenant(db: any) {
+    let [tenant] = await db
+      .select()
+      .from(tenants)
+      .where(eq(tenants.name, FIXTURE_DISTRICT_TENANT_NAME))
+      .limit(1);
+    if (!tenant) {
+      [tenant] = await db
+        .insert(tenants)
+        .values({ name: FIXTURE_DISTRICT_TENANT_NAME, type: "B2B_DISTRICT" as any } as any)
+        .returning();
+    }
+    return tenant;
+  }
+
+  /** district_admin_invites.invited_by is a NOT NULL FK to users, so minted
+   *  invites need a real inviter row. Deterministic synthetic DISTRICT_ADMIN
+   *  with NO passwordHash — it can never sign in. */
+  async function ensureFixtureInviter(db: any, tenantId: string) {
+    let [inviter] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, FIXTURE_INVITER_EMAIL))
+      .limit(1);
+    if (!inviter) {
+      [inviter] = await db
+        .insert(users)
+        .values({
+          email: FIXTURE_INVITER_EMAIL,
+          name: "E2E Fixture Inviter",
+          role: "DISTRICT_ADMIN" as any,
+          tenantId,
+          mfaEnabled: false,
+        } as any)
+        .returning();
+    }
+    return inviter;
+  }
+
+  // Mint a NEW-ACCOUNT (identity) invitation equivalent to what a
+  // DISTRICT_ADMIN creates via the staff-invite console: same
+  // district_admin_invites row, same token generation + sha256 hashing
+  // (mintInviteToken, shared with district-invitations.ts), so
+  // GET /api/auth/invite/:token previews it and accept-invite works.
+  // The raw token appears ONLY in this response — never in logs or the DB.
+  app.post<{ Body: { email: string; ttlMinutes?: number } }>(
+    "/api/__test__/mint-invite",
+    async (req, reply) => {
+      if (!fixtureRequestAllowed(req)) return reply.status(404).send({ error: "Not found" });
+      const db = (app as any).db;
+      const { email, ttlMinutes } = req.body ?? ({} as any);
+      if (typeof email !== "string" || !EMAIL_SHAPE.test(email)) {
+        return reply.status(400).send({ error: "valid email required" });
+      }
+      if (
+        ttlMinutes !== undefined &&
+        (typeof ttlMinutes !== "number" || !Number.isFinite(ttlMinutes) || ttlMinutes <= 0)
+      ) {
+        return reply.status(400).send({ error: "ttlMinutes must be a positive number" });
+      }
+      const ttl = Math.min(60, Math.max(1, Math.floor(ttlMinutes ?? 30)));
+
+      const tenant = await ensureFixtureDistrictTenant(db);
+      const inviter = await ensureFixtureInviter(db, tenant.id);
+
+      const { rawToken, tokenHash } = mintInviteToken();
+      const expiresAt = new Date(Date.now() + ttl * 60 * 1000);
+      const [invite] = await db
+        .insert(districtAdminInvites)
+        .values({
+          tenantId: tenant.id,
+          email: email.toLowerCase(),
+          name: "E2E Invitee",
+          role: "TEACHER",
+          schoolId: null,
+          invitedBy: inviter.id,
+          tokenHash,
+          expiresAt,
+        } as any)
+        .returning();
+
+      return reply.status(201).send({
+        token: rawToken,
+        publicRef: invite.id,
+        expiresAt,
+        kind: "identity" as const,
+      });
+    },
+  );
+
+  // Idempotent CAREGIVER/THERAPIST account seed that can sign in via the
+  // native email/password path. Modeled on seed-parent above, but never
+  // repurposes an account that exists under a different role (409) — role
+  // fixtures must not silently mutate each other.
+  app.post<{
+    Body: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string };
+  }>("/api/__test__/seed-account", async (req, reply) => {
+    if (!fixtureRequestAllowed(req)) return reply.status(404).send({ error: "Not found" });
+    const db = (app as any).db;
+    const { email, password, role, name } = req.body ?? ({} as any);
+    if (typeof email !== "string" || !EMAIL_SHAPE.test(email)) {
+      return reply.status(400).send({ error: "valid email required" });
+    }
+    if (typeof password !== "string" || password.length === 0) {
+      return reply.status(400).send({ error: "password required" });
+    }
+    if (role !== "CAREGIVER" && role !== "THERAPIST") {
+      return reply.status(400).send({ error: "role must be CAREGIVER or THERAPIST" });
+    }
+    const lcEmail = email.toLowerCase();
+
+    const [existing] = await db.select().from(users).where(eq(users.email, lcEmail)).limit(1);
+    if (existing && existing.role !== role) {
+      return reply
+        .status(409)
+        .send({ error: `email already exists with role ${existing.role}` });
+    }
+
+    const passwordHash = await argon2.hash(password);
+    if (existing) {
+      // Same role: refresh the credential so the caller's password always
+      // signs in, and reactivate — same reset semantics as seed-parent.
+      await db
+        .update(users)
+        .set({ passwordHash, mfaEnabled: false, deactivatedAt: null })
+        .where(eq(users.id, existing.id));
+      return reply.status(200).send({ userId: existing.id, created: false });
+    }
+
+    const tenant = await ensureFixtureDistrictTenant(db);
+    const [user] = await db
+      .insert(users)
+      .values({
+        email: lcEmail,
+        name: name ?? `E2E ${role === "CAREGIVER" ? "Caregiver" : "Therapist"}`,
+        passwordHash,
+        role: role as any,
+        tenantId: tenant.id,
+        mfaEnabled: false,
+      } as any)
+      .returning();
+    return reply.status(201).send({ userId: user.id, created: true });
+  });
 }
