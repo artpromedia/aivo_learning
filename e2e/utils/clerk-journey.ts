@@ -1,0 +1,584 @@
+import { expect, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
+
+/**
+ * WS-6 — shared helpers for the Clerk adult-auth journey matrix
+ * (tests/staging/clerk-adult-journeys.spec.ts).
+ *
+ * Three concerns live here so the 18 journeys stay declarative:
+ *
+ *   1. FIXTURE CLIENT — the identity-svc WS-6 seams
+ *      (services/identity-svc/src/routes/test-helpers.ts), reached the same
+ *      way the deterministic fixture controller reaches every fixture route
+ *      (scripts/ops/staging-fixture-controller.mts): through the deployed
+ *      BFF at `{E2E_BASE_URL}/api/bff/identity/api/__test__/…` with the
+ *      `x-fixture-auth` shared secret. The token comes from
+ *      E2E_FIXTURE_AUTH_TOKEN (falling back to FIXTURE_AUTH_TOKEN, the name
+ *      the controller itself reads). A 404 from these routes means the
+ *      deployment's IDENTITY_TEST_MODE/FIXTURE_AUTH_TOKEN posture is dark —
+ *      surfaced with the controller's own `staging-test-mode:` phrasing, never
+ *      a silent pass.
+ *
+ *   2. SIGN-IN DRIVERS — real-browser walks of the unified Clerk surfaces
+ *      (/signin → email / phone / password), using Clerk TEST MODE
+ *      identifiers only: addresses containing `+clerk_test` and
+ *      `+1…55501…`-style numbers short-circuit delivery on a development
+ *      instance and accept the fixed OTP 424242. The OTP drivers are gated on
+ *      E2E_CLERK_TEST_MODE=1 and refuse non-test identifiers outright, so a
+ *      misconfigured run can never spray codes at a real inbox.
+ *
+ *   3. THE ASSERTION PACK — `assertClerkJourney` pins the invariants every
+ *      flow in the WS-6 matrix converges on: Clerk authenticated, exchange
+ *      status, "AIVO JWT sub is the existing AIVO UUID", role/tenant FROM
+ *      AIVO (the /api/auth/clerk/session response body — identity-svc is the
+ *      only authority; nothing here ever reads a role off the client), family
+ *      data present, no duplicate user/tenant rows, and the audit event where
+ *      the journey defines one. Every failure message names the journey and
+ *      the invariant so a red staging run reads as a verdict, not a stack.
+ */
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Environment
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Shared secret for the /api/__test__ fixture routes (x-fixture-auth). */
+export const FIXTURE_AUTH_TOKEN =
+  process.env.E2E_FIXTURE_AUTH_TOKEN ?? process.env.FIXTURE_AUTH_TOKEN;
+
+/** Clerk development-instance test mode (fixed OTP, no real delivery). */
+export const CLERK_TEST_MODE = process.env.E2E_CLERK_TEST_MODE === "1";
+
+/** The fixed one-time code every +clerk_test identifier verifies with. */
+export const CLERK_TEST_OTP = "424242";
+
+const FIXTURE_HEADER = "x-fixture-auth";
+const IDENTITY_FIXTURES = "/api/bff/identity/api/__test__";
+
+/** Mirrors the controller's honest-failure class for a dark fixture route. */
+const FIXTURES_DARK =
+  "staging-test-mode: identity-svc is not exposing /api/__test__ fixture routes — " +
+  "enable IDENTITY_TEST_MODE=1 and FIXTURE_AUTH_TOKEN in infra/helm/aivo-service/values-staging.yaml";
+
+function fixtureHeaders(): Record<string, string> {
+  if (!FIXTURE_AUTH_TOKEN) {
+    throw new Error(
+      "fixture-auth: E2E_FIXTURE_AUTH_TOKEN not provided — staging fixture routes stay dark without it",
+    );
+  }
+  return { [FIXTURE_HEADER]: FIXTURE_AUTH_TOKEN, "content-type": "application/json" };
+}
+
+async function fixturePost<T>(
+  api: APIRequestContext,
+  route: string,
+  data: Record<string, unknown>,
+): Promise<T> {
+  const res = await api.post(`${IDENTITY_FIXTURES}/${route}`, {
+    headers: fixtureHeaders(),
+    data,
+  });
+  if (res.status() === 404) throw new Error(FIXTURES_DARK);
+  if (res.status() >= 400) {
+    throw new Error(`fixture ${route} answered ${res.status()}: ${await res.text()}`);
+  }
+  return (await res.json()) as T;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Fixture client — POST clerk-cohort / GET clerk-state (+ mint-invite)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type ClerkCohortKind =
+  | "pre_clerk_parent"
+  | "ledger_prelink"
+  | "identity_link"
+  | "duplicate_email"
+  | "duplicate_phone"
+  | "staff"
+  | "deactivate"
+  | "suspend_tenant"
+  | "pin_tenant";
+
+export interface CohortSeedResult {
+  userId?: string;
+  tenantId?: string;
+  userIds?: string[];
+}
+
+/** Seed one WS-6 cohort precondition. Idempotent per the route's contract. */
+export function seedCohort(
+  api: APIRequestContext,
+  body: { kind: ClerkCohortKind } & Record<string, unknown>,
+): Promise<CohortSeedResult> {
+  return fixturePost<CohortSeedResult>(api, "clerk-cohort", body);
+}
+
+export interface ClerkStateResult {
+  usersByEmail?: Array<{ userId: string; role: string; tenantId: string | null; deactivated: boolean }>;
+  tenantCount?: number;
+  tenants?: Array<{ id: string; status: string | null; authProvider: string | null }>;
+  links?: Array<{ userId: string; status: string; migrationSource: string | null }>;
+  auditEvents?: string[];
+}
+
+/** Read-side journey assertions: users/tenants by email, links/audit by subject. */
+export async function clerkState(
+  api: APIRequestContext,
+  query: { email?: string; subject?: string },
+): Promise<ClerkStateResult> {
+  const params = new URLSearchParams();
+  if (query.email) params.set("email", query.email);
+  if (query.subject) params.set("subject", query.subject);
+  const res = await api.get(`${IDENTITY_FIXTURES}/clerk-state?${params.toString()}`, {
+    headers: fixtureHeaders(),
+  });
+  if (res.status() === 404) throw new Error(FIXTURES_DARK);
+  if (res.status() >= 400) {
+    throw new Error(`fixture clerk-state answered ${res.status()}: ${await res.text()}`);
+  }
+  return (await res.json()) as ClerkStateResult;
+}
+
+export type MintableInviteRole = "TEACHER" | "CAREGIVER" | "THERAPIST";
+
+/** Mint a district-console-equivalent new-account invitation (raw token in the response ONLY). */
+export function mintInvite(
+  api: APIRequestContext,
+  input: { email: string; role: MintableInviteRole; ttlMinutes?: number },
+): Promise<{ token: string; publicRef?: string; expiresAt: string; kind: "identity" }> {
+  return fixturePost(api, "mint-invite", input);
+}
+
+/**
+ * Reactivation seam: /api/__test__/seed-parent resets deactivatedAt to null
+ * for an existing PARENT fixture (same tenant — the `E2E Family <email>`
+ * name both routes derive). The deactivated-account journey restores its
+ * fixture through this in `finally` so the suite is re-runnable.
+ */
+export async function reactivateParent(
+  api: APIRequestContext,
+  input: { email: string; password: string },
+): Promise<void> {
+  const res = await api.post("/api/bff/identity/api/__test__/seed-parent", {
+    headers: { "content-type": "application/json" },
+    data: input,
+  });
+  if (res.status() === 404) throw new Error(FIXTURES_DARK);
+  if (res.status() >= 400) {
+    throw new Error(`fixture seed-parent answered ${res.status()}: ${await res.text()}`);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Exchange capture — the /api/auth/clerk/session seam
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface ExchangeSessionBody {
+  user?: { id: string; email: string | null; name: string | null; role: string; tenantId: string | null };
+  availableRoles?: string[];
+  contexts?: { workspaces?: unknown[]; learners?: Array<{ id: string; name: string }>; schools?: string[] };
+  onboarding?: { state: string; isNewUser: boolean; resolution: string };
+  error?: string;
+}
+
+export interface ExchangeCapture {
+  status: number;
+  body: ExchangeSessionBody | null;
+}
+
+const EXCHANGE_PATH = "/api/auth/clerk/session";
+
+/**
+ * Run `act` (which triggers the browser's context exchange) and resolve with
+ * the first TERMINAL POST /api/auth/clerk/session response. The client state
+ * machine auto-retries 429/5xx (and retries a single 401 after a token
+ * refresh), so transient statuses are skipped rather than reported — the
+ * capture reflects the verdict the UI acted on, not a hiccup en route.
+ */
+export async function captureExchange(
+  page: Page,
+  act: () => Promise<void>,
+  timeoutMs = 120_000,
+): Promise<ExchangeCapture> {
+  const terminal = new Promise<ExchangeCapture>((resolve, reject) => {
+    let attempts = 0;
+    const timer = setTimeout(() => {
+      page.off("response", onResponse);
+      reject(new Error(`no terminal POST ${EXCHANGE_PATH} response within ${timeoutMs}ms`));
+    }, timeoutMs);
+    const onResponse = (resp: import("@playwright/test").Response) => {
+      if (!resp.url().includes(EXCHANGE_PATH) || resp.request().method() !== "POST") return;
+      attempts += 1;
+      const status = resp.status();
+      const retryable = status === 429 || status >= 500 || (status === 401 && attempts === 1);
+      if (retryable && attempts < 5) return; // the client will retry — wait for its verdict
+      clearTimeout(timer);
+      page.off("response", onResponse);
+      void resp
+        .json()
+        .catch(() => null)
+        .then((body) => resolve({ status, body: body as ExchangeSessionBody | null }));
+    };
+    page.on("response", onResponse);
+  });
+  await act();
+  return terminal;
+}
+
+/**
+ * Hold the FIRST exchange request while `prepare` runs, then release it.
+ * This is the deterministic-subject seam: after Clerk verification the
+ * browser owns a session token naming the REAL issuer + subject, and the
+ * exchange has not landed yet — so `prepare` can read those claims
+ * (clerkTokenClaims) and seed subject-keyed fixtures (ledger_prelink,
+ * identity_link) that the very first resolution then honours. Returns a
+ * promise that rejects with `prepare`'s failure so a broken seed fails the
+ * test with the fixture error, never a downstream mystery.
+ */
+export function holdExchange(
+  page: Page,
+  prepare: (page: Page) => Promise<void>,
+): { released: Promise<void> } {
+  let resolveReleased!: () => void;
+  let rejectReleased!: (err: unknown) => void;
+  const released = new Promise<void>((res, rej) => {
+    resolveReleased = res;
+    rejectReleased = rej;
+  });
+  let held = false;
+  void page.route(`**${EXCHANGE_PATH}`, async (route) => {
+    if (held) return route.continue();
+    held = true;
+    try {
+      await prepare(page);
+      resolveReleased();
+    } catch (err) {
+      rejectReleased(err);
+    } finally {
+      // Always release: a failed prepare still lets the flow terminate so the
+      // test fails on the seeding error instead of a hung exchange.
+      await route.continue();
+      await page.unroute(`**${EXCHANGE_PATH}`).catch(() => {});
+    }
+  });
+  return { released };
+}
+
+/**
+ * The browser's current Clerk session token claims — {iss, sub} — read from
+ * the page's own Clerk client. Deterministic: on a Clerk development instance
+ * the same +clerk_test identifier always resolves to the same Clerk user, so
+ * `sub` is stable run over run. Retries around navigation (the exchange
+ * routes onward the moment it succeeds).
+ */
+export async function clerkTokenClaims(page: Page): Promise<{ iss: string; sub: string }> {
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await page.evaluate(async () => {
+        const g = globalThis as unknown as {
+          Clerk?: { session?: { getToken(): Promise<string | null> } };
+          atob(s: string): string;
+        };
+        for (let i = 0; i < 50; i++) {
+          const token = await g.Clerk?.session?.getToken?.().catch(() => null);
+          if (token) {
+            const payload = JSON.parse(
+              g.atob(token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/")),
+            ) as { iss?: unknown; sub?: unknown };
+            return { iss: String(payload.iss), sub: String(payload.sub) };
+          }
+          await new Promise((r) => setTimeout(r, 200));
+        }
+        throw new Error("no Clerk session token available in the page");
+      });
+    } catch (err) {
+      lastErr = err; // execution context destroyed by navigation — retry
+      await page.waitForTimeout(500);
+    }
+  }
+  throw new Error(`could not read Clerk token claims from the page: ${String(lastErr)}`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sign-in drivers (Clerk TEST MODE only)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function requireTestModeIdentifier(kind: "email" | "phone", identifier: string): void {
+  if (!CLERK_TEST_MODE) {
+    throw new Error(
+      `signInWithClerk*: E2E_CLERK_TEST_MODE=1 is required to drive Clerk OTP flows — ` +
+        `refusing to send a real ${kind} verification`,
+    );
+  }
+  const isTest =
+    kind === "email" ? identifier.includes("+clerk_test") : /^\+\d*55501\d\d$/.test(identifier);
+  if (!isTest) {
+    throw new Error(
+      `signInWithClerk*: "${identifier}" is not a Clerk test-mode ${kind} ` +
+        `(${kind === "email" ? "+clerk_test address" : "…55501XX number"}) — refusing to drive it`,
+    );
+  }
+}
+
+/** Submit the 6-digit test code on the shared verify screen. `fill` completes the
+ *  OTP input which auto-verifies; the explicit CTA click is a belt-and-braces
+ *  fallback and is swallowed when auto-verify already made it busy. */
+async function submitTestOtp(page: Page, inputTestId: string): Promise<void> {
+  const codeInput = page.getByTestId(inputTestId);
+  await codeInput.waitFor({ state: "visible", timeout: 45_000 });
+  await codeInput.fill(CLERK_TEST_OTP);
+  const submit = page.getByTestId("auth-clerk-code-submit");
+  if (await submit.isEnabled().catch(() => false)) {
+    await submit.click({ timeout: 2_000 }).catch(() => {});
+  }
+}
+
+/**
+ * /signin → "Continue with email" → address → test OTP. Enumeration-safe by
+ * product design: a known address prepares a sign-in code, an unknown one
+ * silently pivots to sign-up — either way the SAME verify screen and the SAME
+ * exchange run, which is exactly what the JIT-link and bootstrap journeys
+ * need. Resolves with the terminal exchange verdict.
+ */
+export async function signInWithClerkEmailCode(page: Page, email: string): Promise<ExchangeCapture> {
+  requireTestModeIdentifier("email", email);
+  await page.goto("/signin");
+  await page.getByTestId("auth-clerk-email-method").click();
+  await page.waitForURL(/\/signin\/email/);
+  await page.locator("#email-entry").fill(email);
+  return captureExchange(page, async () => {
+    await page.locator('button[type="submit"]').first().click();
+    await submitTestOtp(page, "auth-clerk-code-input");
+  });
+}
+
+/**
+ * /signin → phone method → test number → test SMS OTP. `phone` must be an
+ * E.164 Clerk test number (+1XXX55501XX); the national digits are typed into
+ * the country-aware field (US default).
+ */
+export async function signInWithClerkSmsCode(page: Page, phone: string): Promise<ExchangeCapture> {
+  requireTestModeIdentifier("phone", phone);
+  await page.goto("/signin");
+  await page.getByTestId("auth-clerk-phone-method").click();
+  await page.waitForURL(/\/signin\/phone/);
+  const national = phone.startsWith("+1") ? phone.slice(2) : phone.replace(/^\+/, "");
+  await page.locator("#phone-input").fill(national);
+  return captureExchange(page, async () => {
+    await page.getByTestId("auth-clerk-phone-submit").click();
+    await submitTestOtp(page, "auth-clerk-sms-input");
+  });
+}
+
+/**
+ * /signin → password link → email + password → submit. Drives the
+ * migrated-credential lane (design contract screen P): the password is
+ * verified by CLERK (imported hash), then the exchange resolves the AIVO
+ * account. No test-mode gate — no OTP is sent — but the credentials must be a
+ * provisioned migrated identity (E2E_CLERK_MIGRATED_EMAIL/_PASSWORD).
+ */
+export async function signInWithClerkPassword(
+  page: Page,
+  email: string,
+  password: string,
+): Promise<ExchangeCapture> {
+  await page.goto("/signin");
+  await page.getByTestId("auth-clerk-password-link").click();
+  await page.waitForURL(/\/signin\/password/);
+  await page.locator("#password-email").fill(email);
+  await page.locator("#password-password").fill(password);
+  return captureExchange(page, async () => {
+    await page.locator('button[type="submit"]').first().click();
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// The per-flow assertion pack
+// ─────────────────────────────────────────────────────────────────────────────
+
+const AIVO_SESSION_COOKIE = "aivo_session";
+/** Clerk client/session cookie prefixes: `__session` (production instances),
+ *  `__client`/`__client_uat` and `__clerk_db_jwt` (development instances). */
+const CLERK_COOKIE_PREFIX = /^(__session|__client|__clerk)/;
+
+export interface ClerkJourneyExpectation {
+  /** Human name used in every failure message, e.g. "J2 pre-Clerk parent email-OTP JIT link". */
+  journey: string;
+  page: Page;
+  context: BrowserContext;
+  /** Request context for the fixture read-side (clerk-state). */
+  api: APIRequestContext;
+  exchange: ExchangeCapture;
+  /** Expected exchange HTTP status (default 200). */
+  status?: number;
+  /** Expected error envelope code for a refusal (403/409 journeys). */
+  error?: string;
+  /** The seeded AIVO UUID the exchange MUST resolve to (body.user.id). */
+  expectedUuid?: string;
+  /** Role/tenant the AIVO side must declare (from the exchange body — never the client). */
+  expectedRole?: string;
+  expectedTenant?: string;
+  /** Allowed resolution values (first run vs. idempotent re-run may differ — see spec). */
+  resolutionOneOf?: string[];
+  /** Family/school data: learner name that must appear in body.contexts.learners AND on the page. */
+  familyLearnerName?: string;
+  /** Or: the landing surface the journey must reach (asserted against page.url()). */
+  landing?: RegExp;
+  /** Duplicate-row guard: clerk-state usersByEmail/tenantCount for this email. */
+  email?: string;
+  expectedUsers?: number;
+  expectedTenants?: number;
+  /** Link invariant: clerk-state links for this subject (count + every row → expectedUuid). */
+  subject?: string;
+  expectedLinks?: number;
+  /** Audit invariant: clerk-state auditEvents (by subject) must include this event type. */
+  auditEvent?: string;
+  /** Whether an aivo_session cookie must exist (default: status === 200). */
+  sessionCookie?: boolean;
+}
+
+/**
+ * The WS-6 invariant pack. Each check names the journey + invariant on
+ * failure, so a red certification run reads as a verdict:
+ *   (a) Clerk authenticated — a Clerk client/session cookie exists;
+ *   (b) exchange verdict — status (and error envelope for refusals);
+ *   (c) same AIVO UUID — body.user.id === the seeded UUID;
+ *   (d) role + tenant FROM AIVO — body.user.role/tenantId (server authority);
+ *   (e) family/school data present — seeded learner in body + on the page,
+ *       or the promised landing surface;
+ *   (f) no duplicate user/tenant — clerk-state counts for the email;
+ *   (g) audit — the expected event type recorded against the Clerk subject;
+ *   (+) session-cookie posture matches the verdict (present on 200, absent on
+ *       refusals — a refused exchange must never leave a usable session).
+ */
+export async function assertClerkJourney(opts: ClerkJourneyExpectation): Promise<void> {
+  const { journey, exchange } = opts;
+  const tag = (invariant: string) => `[${journey}] ${invariant}`;
+
+  // (a) Clerk authenticated — the identity leg completed in the real browser.
+  const cookies = await opts.context.cookies();
+  expect(
+    cookies.some((c) => CLERK_COOKIE_PREFIX.test(c.name) && c.value.length > 0),
+    tag("Clerk client/session cookie must exist after Clerk verification"),
+  ).toBe(true);
+
+  // (b) Exchange verdict.
+  const wantStatus = opts.status ?? 200;
+  expect(
+    exchange.status,
+    tag(`exchange must answer ${wantStatus} (got ${exchange.status}: ${JSON.stringify(exchange.body)})`),
+  ).toBe(wantStatus);
+  if (opts.error !== undefined) {
+    expect(
+      exchange.body?.error,
+      tag(`exchange refusal must carry the "${opts.error}" envelope`),
+    ).toBe(opts.error);
+  }
+
+  if (wantStatus === 200) {
+    // (c) Same AIVO UUID — the linchpin: the session subject is the EXISTING
+    // AIVO account, not a shadow row.
+    if (opts.expectedUuid !== undefined) {
+      expect(
+        exchange.body?.user?.id,
+        tag("exchange body.user.id must be the seeded AIVO UUID (no shadow account)"),
+      ).toBe(opts.expectedUuid);
+    }
+    // (d) Role + tenant from AIVO.
+    if (opts.expectedRole !== undefined) {
+      expect(
+        exchange.body?.user?.role,
+        tag("exchange body.user.role must come from AIVO (identity-svc authority)"),
+      ).toBe(opts.expectedRole);
+    }
+    if (opts.expectedTenant !== undefined) {
+      expect(
+        exchange.body?.user?.tenantId,
+        tag("exchange body.user.tenantId must be the seeded AIVO tenant"),
+      ).toBe(opts.expectedTenant);
+    }
+    if (opts.resolutionOneOf !== undefined) {
+      expect(
+        opts.resolutionOneOf,
+        tag(
+          `exchange onboarding.resolution must be one of ${opts.resolutionOneOf.join("/")} ` +
+            `(got ${String(exchange.body?.onboarding?.resolution)})`,
+        ),
+      ).toContain(exchange.body?.onboarding?.resolution);
+    }
+  }
+
+  // (e) Family/school data present.
+  if (opts.familyLearnerName !== undefined) {
+    const names = (exchange.body?.contexts?.learners ?? []).map((l) => l.name);
+    expect(
+      names,
+      tag(`exchange contexts.learners must carry the seeded learner "${opts.familyLearnerName}"`),
+    ).toContain(opts.familyLearnerName);
+    await expect(
+      opts.page.getByText(opts.familyLearnerName).first(),
+      tag(`the signed-in surface must show the seeded learner "${opts.familyLearnerName}"`),
+    ).toBeVisible({ timeout: 30_000 });
+  }
+  if (opts.landing !== undefined) {
+    await expect(opts.page, tag(`journey must land on ${opts.landing}`)).toHaveURL(opts.landing, {
+      timeout: 30_000,
+    });
+  }
+
+  // (f) No duplicate user/tenant rows.
+  if (opts.email !== undefined) {
+    const state = await clerkState(opts.api, { email: opts.email });
+    if (opts.expectedUsers !== undefined) {
+      expect(
+        state.usersByEmail?.length ?? 0,
+        tag(`clerk-state usersByEmail for ${opts.email} must be exactly ${opts.expectedUsers} (no shadow user)`),
+      ).toBe(opts.expectedUsers);
+    }
+    if (opts.expectedTenants !== undefined) {
+      expect(
+        state.tenantCount ?? 0,
+        tag(`clerk-state tenantCount for ${opts.email} must be exactly ${opts.expectedTenants} (no shadow tenant)`),
+      ).toBe(opts.expectedTenants);
+    }
+  }
+
+  // Link + (g) audit invariants, keyed by the Clerk subject.
+  if (opts.subject !== undefined) {
+    const state = await clerkState(opts.api, { subject: opts.subject });
+    if (opts.expectedLinks !== undefined) {
+      expect(
+        state.links?.length ?? 0,
+        tag(`clerk-state links for subject ${opts.subject} must be exactly ${opts.expectedLinks}`),
+      ).toBe(opts.expectedLinks);
+      if (opts.expectedLinks > 0 && opts.expectedUuid !== undefined) {
+        for (const link of state.links ?? []) {
+          expect(
+            link.userId,
+            tag("every identity link for this subject must point at the seeded AIVO UUID"),
+          ).toBe(opts.expectedUuid);
+        }
+      }
+    }
+    if (opts.auditEvent !== undefined) {
+      expect(
+        state.auditEvents ?? [],
+        tag(`audit trail for subject ${opts.subject} must record ${opts.auditEvent}`),
+      ).toContain(opts.auditEvent);
+    }
+  }
+
+  // Session-cookie posture must match the verdict.
+  const wantCookie = opts.sessionCookie ?? wantStatus === 200;
+  const hasSession = (await opts.context.cookies()).some(
+    (c) => c.name === AIVO_SESSION_COOKIE && c.value.length > 0,
+  );
+  expect(
+    hasSession,
+    tag(
+      wantCookie
+        ? "a successful exchange must mint the aivo_session cookie"
+        : "a refused exchange must NOT leave an aivo_session cookie granting access",
+    ),
+  ).toBe(wantCookie);
+}

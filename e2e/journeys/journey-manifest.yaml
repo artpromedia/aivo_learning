@@ -31,7 +31,11 @@
 # PE-01 (web handoff): mobileScreen is null with that reason recorded.
 
 manifestVersion: 1
-revision: r2026-08-20.1
+# r2026-08-20.2: WS-6 Clerk adult-auth rollout journeys added (clerk-* section
+# at the end of this file). No fixture-alias change — the WS-6 journeys seed
+# their own cohorts through identity-svc /api/__test__/clerk-cohort, so
+# fixtureRevision (and schema.ts FIXTURE_ALIASES) are untouched.
+revision: r2026-08-20.2
 # Must match e2e/fixtures/required-state.yaml `revision` (the closure
 # aggregator rejects evidence produced against any other fixture revision).
 fixtureRevision: r2026-08-20.1
@@ -842,3 +846,322 @@ journeys:
     requiredTestIds: []
     evidence:
       webPlaywrightSpec: e2e/tests/plane/plane-shell.plane.spec.ts
+
+  # ── Clerk adult-auth rollout (WS-6, ADR 0022) ──────────────────────────────
+  # The 18-journey matrix lives in e2e/tests/staging/clerk-adult-journeys
+  # .spec.ts (staging-chromium lane; every journey self-skips without
+  # E2E_BASE_URL and certification mode turns gated skips red). These entries
+  # carry NO fixtureAliases: their cohorts are seeded through the WS-6
+  # identity-svc seams (POST /api/__test__/clerk-cohort, x-fixture-auth
+  # gated), not the controller's alias plane, and asserted through
+  # GET /api/__test__/clerk-state.
+
+  - id: clerk-parent-password-migration
+    role: parent
+    feature: authentication
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /signin/password
+    mobileScreen: ClerkPassword
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+      - /api/auth/login
+    expectedStates:
+      success: the imported-password parent signs in via Clerk and the exchange resolves the SAME AIVO UUID with role and tenant from identity-svc
+      empty: an account with no password credential is guided to the email-code lane, never a generic failure
+      wrongRole: not applicable — the unified start carries no role picker (roles come from AIVO after auth)
+      forbidden: a clerk-pinned tenant refuses the legacy password door even with the CORRECT password (right password, wrong door — org named, no session), while a legacy-pinned tenant keeps its password door working
+      notFound: a wrong password or unknown email yields the SAME no-match copy (enumeration-safe)
+      offlineOrServerError: exchange failure keeps the Clerk session and retries the exchange only, never claiming success early
+    backCancelBehavior: back from the password screen returns to the unified start with no credential retained
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-clerk-password-link
+      - auth-legacy-clerk-required
+      - auth-legacy-continue-org
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+
+  - id: clerk-parent-email-otp-link
+    role: parent
+    feature: authentication
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /signin/email
+    mobileScreen: ClerkEmailCode
+    entrySource: direct-url
+    requiredPlatforms: [web, android]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+    expectedStates:
+      success: the pre-Clerk parent verifies an email code and gate 4 links just-in-time onto the SAME AIVO UUID with exactly one identity link and no duplicate user or tenant row
+      empty: an unsupported-hash account (a digest Clerk could not import) recovers passwordless through the same code lane onto the same UUID
+      wrongRole: staff and privileged accounts are NEVER identifier-matched — they land on identity review, not a JIT link
+      forbidden: a deactivated account with an existing link is refused (403) with the deactivated interstitial and no session cookie
+      notFound: an unknown address silently pivots to sign-up with identical copy (no account-existence oracle)
+      offlineOrServerError: a failed exchange keeps the verified Clerk session and retries the exchange only
+    backCancelBehavior: back from the code screen returns to the email entry with the address preserved
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-clerk-email-method
+      - auth-clerk-code-input
+      - auth-clerk-code-submit
+      - auth-exchange-loading
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/clerk-adult-signin.yaml
+
+  # Social OAuth: the Google/Apple/Microsoft consent leg leaves the app for
+  # provider-owned UI — not automatable from a certification browser or a
+  # device lab, the same deviation clerk-start-methods.yaml records for the
+  # mobile lane ("the buttons must exist even though the OAuth round-trip
+  # itself is not device-automatable"). Both lanes therefore pin the CERTIFIED
+  # PROVIDER INVENTORY (spec J3 on web, clerk-start-methods on Android); the
+  # post-consent contract (verified identifier → the same gate-4 JIT link) is
+  # executed by clerk-parent-email-otp-link on the shared resolution code path.
+  - id: clerk-parent-social-oauth
+    role: parent
+    feature: authentication
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /signin
+    mobileScreen: ClerkStart
+    entrySource: direct-url
+    requiredPlatforms: [web, android]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+    expectedStates:
+      success: the certified provider buttons (Google, Apple, Microsoft) render on the unified start and a completed consent returns through the callback into the same context exchange
+      empty: a provider withdrawn by capability policy is absent from the list — never greyed out
+      wrongRole: not applicable — providers carry no role; roles come from AIVO after the exchange
+      forbidden: a provider identity colliding with existing accounts lands on identity review, never a silent merge
+      notFound: a cancelled consent sheet returns to the start with a neutral notice, not an error
+      offlineOrServerError: a provider outage surfaces the honest outage banner instead of a silently shorter list
+    backCancelBehavior: dismissing the provider sheet returns to the unified start with no state consumed
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-clerk-google
+      - auth-clerk-apple
+      - auth-clerk-microsoft
+    evidence:
+      webPlaywrightSpec:
+        debt: "provider: the social OAuth consent round-trip runs on Google/Apple/Microsoft-owned UI a certification browser must not script; the certified provider inventory render IS executed (clerk-adult-journeys.spec.ts J3) and the post-consent exchange contract is executed by clerk-parent-email-otp-link on the shared resolution path"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/clerk-start-methods.yaml
+
+  # Also carries the mobile/web same-UUID parity proof (spec J17): exactly one
+  # identity link per Clerk subject, pointing at the seeded AIVO UUID — the
+  # invariant the Maestro exchange (clerk-adult-signin.yaml) converges on; the
+  # unique (issuer, subject) index makes a divergent second link impossible.
+  - id: clerk-ledger-reconciliation
+    role: parent
+    feature: authentication
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /signin/email
+    mobileScreen: ClerkEmailCode
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+    expectedStates:
+      success: a Clerk identity pre-linked by the migration ledger resolves to the ledgered AIVO UUID (resolution ledger on first exchange, linked with migration provenance thereafter)
+      empty: a ledger row pointing at a missing user falls through to the ordinary gates, never a broken session
+      wrongRole: the ledger adoption binds only the ledgered user — no role escalation is reachable from a ledger row
+      forbidden: a ledger subject already bound to a DIFFERENT user is a collision (identity review), never an overwrite
+      notFound: an unledgered subject continues to invitation/identifier/bootstrap gates in order
+      offlineOrServerError: exchange failure keeps the Clerk session and retries the exchange only
+    backCancelBehavior: back from the code screen returns to the email entry with the address preserved
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-clerk-code-input
+      - auth-exchange-loading
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+
+  - id: clerk-new-parent-bootstrap
+    role: parent
+    feature: onboarding
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /welcome
+    mobileScreen: ClerkStart
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+    expectedStates:
+      success: an identity AIVO has never seen bootstraps exactly ONE user and ONE tenant (resolution bootstrap, isNewUser true) and lands on /welcome
+      empty: the fresh family starts with zero learners and the welcome flow owns learner creation, never a blank home
+      wrongRole: bootstrap only ever creates a PARENT — staff roles arrive exclusively by invitation or SSO pre-link
+      forbidden: with public parent signup disabled the exchange refuses signup_disabled and creates nothing
+      notFound: not applicable — bootstrap is the terminal resolution gate (asserted by the gate order)
+      offlineOrServerError: a failed exchange creates no rows and retries the exchange only
+    backCancelBehavior: leaving /welcome keeps the bootstrapped account intact and resumable at next sign-in
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-exchange-loading
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+
+  - id: clerk-invited-staff-onboarding
+    role: teacher
+    feature: invitations
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /invite/[token]
+    mobileScreen: AcceptInvite
+    entrySource: invitation-link
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+      - /api/auth/clerk/accept-invite
+    expectedStates:
+      success: the invited teacher, caregiver, or therapist signs in with the invited address and receives EXACTLY the role the invite row carries (sender-set, server-validated), with one account and one identity link
+      empty: not applicable — a token either resolves or fails (asserted by the states below)
+      wrongRole: signing in with a different address than the invited one yields identity_mismatch offering switch-account, never a silent reassignment
+      forbidden: a revoked or expired invitation fails closed without creating an account
+      notFound: a malformed token renders the invite error surface, never a crash
+      offlineOrServerError: acceptance failure is retryable and never reports the seat as granted
+    backCancelBehavior: abandoning before accept leaves the invitation unconsumed inside its TTL
+    requiredAuditEvent: CLERK_INVITE_ACCEPTED
+    requiredTestIds:
+      - auth-invite-accept
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+
+  # District/school staff SSO: the enterprise IdP round-trip is provider-owned
+  # (org IdP UI + secrets) and not automatable — the same deviation class as
+  # social OAuth above. The executed lane is the CONTROLLED PRE-LINK: staff
+  # accounts never JIT-link (gate 4 refuses privileged roles by design), so an
+  # ACTIVE identity link resolving to the staff UUID + staff role is exactly
+  # the post-IdP contract; spec J10 drives it with the real browser identity
+  # and pins the SSO discovery door render.
+  - id: clerk-district-staff-sso
+    role: district-admin
+    feature: authentication
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /signin/sso
+    mobileScreen: null
+    approvedSurfaceDifference: PE-01 web handoff
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+    expectedStates:
+      success: a pre-linked staff identity resolves to the staff UUID with the staff role from AIVO, and the SSO discovery door renders for the IdP leg
+      empty: an org with no SSO connection is guided from the discovery door, never a dead end
+      wrongRole: a staff email is never identifier-matched — without a link it lands on identity review, not a parent JIT link
+      forbidden: a legacy-pinned B2B tenant refuses the Clerk exchange (tenant_legacy_only) and hands off to the legacy door
+      notFound: an unknown org domain on the discovery door fails with a neutral notice (no org enumeration)
+      offlineOrServerError: exchange failure keeps the Clerk session and retries the exchange only
+    backCancelBehavior: back from the SSO discovery door returns to the unified start
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-clerk-sso-link
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+
+  - id: clerk-identity-collision-review
+    role: parent
+    feature: authentication
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /signin/review
+    mobileScreen: ClerkIdentityReview
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+      - /api/auth/clerk/review
+    expectedStates:
+      success: a duplicate verified email or phone lands on the identity review surface — nothing created, nothing merged, the Clerk session kept — and the one-tap request returns an IR-XXXX-XXXX reference
+      empty: not applicable — the review surface always renders its badges and actions (asserted non-blank)
+      wrongRole: a privileged-role identifier match is indistinguishable from a duplicate (same 409, same surface — no oracle)
+      forbidden: no session cookie is ever minted while the collision stands and no shadow user or tenant row appears
+      notFound: the review copy discloses no account existence, role, tenant, or count by design
+      offlineOrServerError: a failed review request is retryable and the reference derives only from the audit event id
+    backCancelBehavior: switching method signs the Clerk session out and returns to the unified start with nothing consumed
+    requiredAuditEvent: CLERK_IDENTITY_COLLISION
+    requiredTestIds:
+      - auth-identity-review
+      - auth-identity-review-request
+      - auth-identity-review-switch
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+
+  - id: clerk-lifecycle-interstitials
+    role: parent
+    feature: authentication
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /signin
+    mobileScreen: ClerkExchange
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+    expectedStates:
+      success: not applicable — the only success here is an honest terminal interstitial (asserted by the states below)
+      empty: every lifecycle card states that nothing was deleted and that the learner PIN world is untouched
+      wrongRole: the interstitials disclose tenant state only AFTER verified identity, never to an anonymous caller
+      forbidden: a deactivated account exchanges to 403 with the deactivated card and NO session cookie; a suspended tenant shows the paused-workspace card naming the administrator who can act (notify-admin)
+      notFound: a legacy-only tenant is redirected to the authorized legacy door, presented as a redirect rather than an error
+      offlineOrServerError: exchange infrastructure failure renders the retry card keeping the Clerk session, never a false lifecycle verdict
+    backCancelBehavior: back-to-sign-in from a lifecycle card signs the Clerk session out and returns to the unified start
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-lifecycle-card
+      - auth-lifecycle-notify-admin
+      - auth-exchange-failed
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+
+  - id: clerk-wrong-role-denial
+    role: parent
+    feature: authorization
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /admin/district/overview
+    mobileScreen: null
+    approvedSurfaceDifference: PE-01 web handoff
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads:
+      - /api/bff/identity/api/district/analytics/engagement
+    backendWrites: []
+    expectedStates:
+      success: not applicable — the only success is a clean refusal of the district surface (asserted by forbidden)
+      empty: not applicable — the denial envelope must render, never an empty analytics shell
+      wrongRole: this journey IS the wrong-role path — a Clerk-minted parent session requests a district-admin surface
+      forbidden: the district endpoint answers 401/403 to the parent session with an error envelope carrying no family or analytics data
+      notFound: the refusal is indistinguishable from not-found to the caller (no existence oracle)
+      offlineOrServerError: an unreachable identity service still never leaks a 2xx to the wrong role
+    backCancelBehavior: the refused parent stays on their own surface with their session intact
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
