@@ -24,6 +24,10 @@
  * Platforms drop flows whose tags exclude them:
  *   ios      → drops tags android, android-only, deeplink (unsigned simulator
  *              cannot verify universal links — documented workflow constraint)
+ *              and clerk-network (the runners' iOS stack reaches the Clerk
+ *              Frontend API over QUIC only, with no TCP fallback, so flows
+ *              needing live Clerk round-trips never complete there — see the
+ *              ios_tags plan in mobile-e2e.yml for evidence + re-enable)
  *   android  → drops nothing today (kept explicit for future ios-only tags)
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -56,7 +60,8 @@ function varsOf(file, seen = new Set()) {
   return vars;
 }
 
-const IOS_EXCLUDED = new Set(["android", "android-only", "deeplink"]);
+// Mirror of mobile-e2e.yml's ios_tags --exclude-tags list — keep in lockstep.
+const IOS_EXCLUDED = new Set(["android", "android-only", "deeplink", "clerk-network"]);
 function inSuite(tags, suite) {
   if (suite === "full") return true;
   if (suite === "auth") return tags.includes("login") || tags.includes("clerk");

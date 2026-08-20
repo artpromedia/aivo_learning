@@ -65,8 +65,8 @@ The `clerk`-tagged flows cover the adult lanes end to end:
 
 | Flow | Covers | Needs staging fixtures? |
 |---|---|---|
-| `clerk-adult-signin` | Happy path: unified start → email → test OTP → AIVO exchange → signed-in shell | Yes (seeded Clerk account) |
-| `clerk-email-wrong-code` | An incorrect code fails honestly (app error banner, enumeration-safe copy) and stays recoverable | Yes (same account) |
+| `clerk-adult-signin` | Happy path: unified start → email → test OTP → AIVO exchange → signed-in root | Yes (seeded Clerk account); also tagged `clerk-network` |
+| `clerk-email-wrong-code` | An incorrect code fails honestly (app error banner, enumeration-safe copy) and stays recoverable | Yes (same account); also tagged `clerk-network` |
 | `clerk-start-methods` | Which lanes the build advertises — and that phone/SMS stays **dark** without the flag | No |
 | `clerk-navigation-back` | Every lane is escapable back to the start screen (no dead ends) | No |
 | `clerk-password-escape` | Password lane's "email me a code instead" hatch | No |
@@ -74,6 +74,17 @@ The `clerk`-tagged flows cover the adult lanes end to end:
 
 Four of the six need no staging fixtures at all, so they keep proving the
 auth surface even when seeded accounts rot.
+
+The two fixture-backed flows also carry the **`clerk-network`** tag: they are
+the only flows that require live Clerk Frontend-API round-trips at run time
+(send-code, verify). CI excludes that tag **on iOS only** (the `ios_tags` plan
+in `.github/workflows/mobile-e2e.yml`): on the GitHub macOS runners, iOS
+URLSession opens QUIC-only (UDP/443) connections to the Clerk host that never
+fall back to TCP, so Clerk SDK initialization never completes — an environment
+constraint, not an app defect, accepted as a coverage tradeoff. Android
+executes both flows against the same instance and carries the full
+Clerk→exchange chain coverage; the other four `clerk`-tagged flows still run
+on iOS. The workflow comment holds the evidence and the re-enable condition.
 
 **Not device-automatable** (deliberately uncovered, asserted only as
 present on the start screen): social OAuth and enterprise SSO both hand off

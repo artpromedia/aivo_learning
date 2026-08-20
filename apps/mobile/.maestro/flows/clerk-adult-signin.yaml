@@ -12,8 +12,19 @@
 # /api/auth/clerk/exchange → signed-in adult shell.
 appId: com.aivo.mobile
 name: clerk-adult-signin
+# clerk-network: this flow requires LIVE Clerk Frontend-API round-trips
+# (send-code + verify) at run time. iOS CI excludes the tag — on the GitHub
+# macOS runners the simulator's URLSession opens QUIC-only connections to the
+# Clerk host that never fall back to TCP, so Clerk SDK init never completes
+# (evidence + re-enable condition: the ios_tags plan in
+# .github/workflows/mobile-e2e.yml). Android executes this flow green and
+# carries the full Clerk→exchange chain coverage.
+# NOTE: keep the tag list below comment-free — the tag parsers in
+# scripts/maestro-fixture-manifest.mjs and src/__tests__/e2e-coverage.test.ts
+# are line-anchored and stop at the first non-`- tag` line.
 tags:
   - clerk
+  - clerk-network
   - login
 ---
 - launchApp:

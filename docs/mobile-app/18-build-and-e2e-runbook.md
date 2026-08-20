@@ -158,6 +158,12 @@ emulators in CI.**
   the app. The deeplink-tagged flows are therefore excluded on iOS (they
   execute for real on Android); running them on iOS needs a signed build on a
   device farm. `android` / `android-only` tags are excluded as before.
+  `clerk-network` is excluded on iOS as well: the two flows that need live
+  Clerk Frontend-API round-trips never complete there because the runner's
+  iOS network stack opens QUIC-only (UDP/443) connections to the Clerk host
+  with no TCP fallback — Android executes both green and carries that
+  coverage. Evidence and the re-enable condition live on the `ios_tags` plan
+  in `mobile-e2e.yml`.
 
 The static gates still run first in that workflow (audit:e2e + the coverage
 floor cost seconds; a drifted assertion should fail there, not 25 minutes
