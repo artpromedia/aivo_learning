@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen, waitFor } from "@testing-library/react-native";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react-native";
 
 /**
  * Quiz take-surface intent contract (AIVO-DR-0021-C §04.1 / §09.4) — the
@@ -14,14 +14,35 @@ import { render, screen, waitFor } from "@testing-library/react-native";
 
 let mockIntent: unknown = null;
 
-jest.mock("@mobile/AppContext", () => ({
-  useApp: () => ({
-    scenario: "populated",
-    currentUser: { userId: "l-alpha", role: "learner" },
-  }),
-  useRouteIntent: (screenId: string) =>
-    mockIntent && (mockIntent as { screen: string }).screen === screenId ? mockIntent : null,
-}));
+jest.mock("@mobile/AppContext", () => {
+  const R = jest.requireActual("react") as typeof import("react");
+  // The REAL consumed-once ledger (routeCommand.ts) — the mock provider mirrors
+  // AppContext.useRouteCommand's shape exactly so these tests pin the actual
+  // address-vs-command contract, not a test-only approximation.
+  const { CommandLedger } = jest.requireActual("@mobile/routeCommand") as
+    typeof import("@mobile/routeCommand");
+  const ledger = new CommandLedger();
+  // NOTE: untyped on purpose — the hoisted factory may not reference imported
+  // type names (babel-plugin-jest-hoist), and this file is excluded from tsc.
+  const addressed = (screenId: string) =>
+    mockIntent && (mockIntent as { screen: string }).screen === screenId ? mockIntent : null;
+  return {
+    _testLedger: ledger,
+    useApp: () => ({
+      scenario: "populated",
+      currentUser: { userId: "l-alpha", role: "learner" },
+    }),
+    useRouteIntent: addressed,
+    useRouteCommand: (screenId: string) => {
+      const intent = addressed(screenId);
+      const fresh = ledger.isFresh(screenId, intent);
+      R.useEffect(() => {
+        if (intent && fresh) ledger.consume(screenId, intent);
+      });
+      return fresh ? intent : null;
+    },
+  };
+});
 
 jest.mock("@mobile/focus/useProtectedSession", () => ({
   useProtectedSession: () => ({ complete: jest.fn(async () => {}), exit: jest.fn(async () => {}) }),
@@ -65,8 +86,11 @@ const intentFor = (id: string) => ({
   receivedAt: "2026-08-20T00:00:00.000Z",
 });
 
+const { _testLedger } = jest.requireMock("@mobile/AppContext") as { _testLedger: { reset(): void } };
+
 afterEach(() => {
   mockIntent = null;
+  _testLedger.reset();
 });
 
 test("an intent with a quiz id opens the take view DIRECTLY — never the list", async () => {
@@ -96,4 +120,30 @@ test("no intent → the list view, never a phantom take view", async () => {
   await waitFor(() => expect(screen.getByTestId("quiz-list-root")).toBeTruthy(), WAIT);
   await waitFor(() => expect(screen.getByText("Fractions check")).toBeTruthy(), WAIT);
   expect(screen.queryByTestId("quiz-take-root")).toBeNull();
+});
+
+test("a delivery is a command ONCE: after leaving in-screen, only a fresh delivery re-opens the take view (§01.2 R1/R2)", async () => {
+  // Delivery #1 opens the take view (address seeds state; command is consumed).
+  mockIntent = intentFor("qz-9");
+  const view = render(<Quizzes />);
+  await waitFor(() => expect(screen.getByTestId("quiz-take-root")).toBeTruthy(), WAIT);
+
+  // The learner leaves the take view IN-SCREEN (back affordance → onDone).
+  fireEvent.press(screen.getByText(/←/));
+  await waitFor(() => expect(screen.getByTestId("quiz-list-root")).toBeTruthy(), WAIT);
+
+  // The SAME delivery is still the entry's address — a re-render (refresh,
+  // Back-restore of this entry's UI state) must NOT re-issue the command and
+  // yank the learner back into the take view.
+  view.rerender(<Quizzes />);
+  await waitFor(() => expect(screen.getByText("Fractions check")).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("quiz-take-root")).toBeNull();
+  expect(screen.getByTestId("quiz-list-root")).toBeTruthy();
+
+  // A GENUINE re-delivery of the same link (new receivedAt) is a fresh
+  // command: the take view re-opens for the linked quiz.
+  mockIntent = { ...intentFor("qz-9"), receivedAt: "2026-08-20T00:05:00.000Z" };
+  view.rerender(<Quizzes />);
+  await waitFor(() => expect(screen.getByTestId("quiz-take-root")).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("quiz-take-root").props.accessibilityValue).toEqual({ text: "qz-9" });
 });

@@ -16,18 +16,40 @@ import { render, screen, waitFor } from "@testing-library/react-native";
 let mockIntent: unknown = null;
 let mockAssignments: Array<Record<string, unknown>> = [];
 
-jest.mock("@mobile/AppContext", () => ({
-  useApp: () => ({
-    scenario: "populated",
-    goBack: jest.fn(() => true),
-    canGoBack: true,
-    navigate: jest.fn(),
-    registerNavGuard: () => () => {},
-  }),
-  useRouteIntent: (screenId: string) =>
-    mockIntent && (mockIntent as { screen: string }).screen === screenId ? mockIntent : null,
-  useSessionUserId: () => "l-alpha",
-}));
+jest.mock("@mobile/AppContext", () => {
+  const R = jest.requireActual("react") as typeof import("react");
+  // The REAL consumed-once ledger (routeCommand.ts) — the mock provider mirrors
+  // AppContext.useRouteCommand's shape exactly (address gated through the same
+  // ledger, consumed on commit), so the screen under test sees the real
+  // address-vs-command contract. Untyped on purpose — the hoisted factory may
+  // not reference imported type names (babel-plugin-jest-hoist), and this file
+  // is excluded from tsc.
+  const { CommandLedger } = jest.requireActual("@mobile/routeCommand") as
+    typeof import("@mobile/routeCommand");
+  const ledger = new CommandLedger();
+  const addressed = (screenId: string) =>
+    mockIntent && (mockIntent as { screen: string }).screen === screenId ? mockIntent : null;
+  return {
+    _testLedger: ledger,
+    useApp: () => ({
+      scenario: "populated",
+      goBack: jest.fn(() => true),
+      canGoBack: true,
+      navigate: jest.fn(),
+      registerNavGuard: () => () => {},
+    }),
+    useRouteIntent: addressed,
+    useRouteCommand: (screenId: string) => {
+      const intent = addressed(screenId);
+      const fresh = ledger.isFresh(screenId, intent);
+      R.useEffect(() => {
+        if (intent && fresh) ledger.consume(screenId, intent);
+      });
+      return fresh ? intent : null;
+    },
+    useSessionUserId: () => "l-alpha",
+  };
+});
 
 jest.mock("@mobile/focus/useProtectedSession", () => ({
   useProtectedSession: () => ({ complete: jest.fn(async () => {}), exit: jest.fn(async () => {}) }),
@@ -77,9 +99,12 @@ const assignment = (status: string) => ({
   createdAt: "2026-08-19T00:00:00.000Z",
 });
 
+const { _testLedger } = jest.requireMock("@mobile/AppContext") as { _testLedger: { reset(): void } };
+
 afterEach(() => {
   mockIntent = null;
   mockAssignments = [];
+  _testLedger.reset();
 });
 
 test("READY renders the session (problems + save-exit) under the assignment's root", async () => {

@@ -5,7 +5,7 @@ import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment } from "@mobile/shared";
 import type { HomeworkSessionStart } from "@/lib/contracts/types";
-import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
+import { useApp, useRouteIntent, useRouteCommand, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -42,12 +42,16 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
 
-  // Latched into state (handoff §01.2): the record address survives re-render
-  // and refresh from the screen's OWN state; a fresh intent re-addresses it.
+  // Address vs command (handoff §01.2): the ADDRESS seeds the initial record
+  // so a remount via Back re-renders the entry's assignment; the
+  // consumed-once COMMAND re-addresses a mounted session when a NEW delivery
+  // arrives. Re-renders and duplicate deliveries never re-issue it — the
+  // record survives in this screen's OWN state.
+  const command = useRouteCommand("homework-session");
   const [assignmentId, setAssignmentId] = React.useState(intent?.params.assignmentId ?? "");
   React.useEffect(() => {
-    if (intent?.params.assignmentId) setAssignmentId(intent.params.assignmentId);
-  }, [intent]);
+    if (command?.params.assignmentId) setAssignmentId(command.params.assignmentId);
+  }, [command]);
   const assignments = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
 
   const backToHomework = () => {

@@ -5,7 +5,7 @@ import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { LearnerQuizListItem, QuizForTaking, QuizSubmissionResult } from "@mobile/shared";
 import { masteryColor } from "@/lib/grade";
-import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { useApp, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
@@ -34,19 +34,21 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
   // Global /quiz/[id] route (ADR 0021 / P-03): the intent's quiz id opens the
   // take view DIRECTLY — the exact quiz the link named, validated server-side
   // by getQuizForTaking (not-assigned/unpublished resolve to honest states,
-  // never the first quiz on the list). A NEW intent for a different quiz
-  // re-enters the take view for that quiz (distinct history entries).
+  // never the first quiz on the list).
+  //
+  // Address vs command (handoff §01.2): the ADDRESS (useRouteIntent) seeds
+  // this screen's initial state, so a remount via Back re-renders the entry's
+  // quiz. The COMMAND (useRouteCommand) is consumed once per delivery: a NEW
+  // link while mounted re-enters the take view for its quiz; a re-render or
+  // duplicate delivery of the SAME one never re-issues the command — after
+  // the learner leaves the take view in-screen, only a fresh delivery
+  // re-opens it.
   const intent = useRouteIntent("quizzes");
-  const intentQuizId = intent?.params.id ?? null;
-  const [takingId, setTakingId] = React.useState<string | null>(intentQuizId);
-  const intentKey = intent ? `${intent.canonicalPath}|${intent.receivedAt}` : "";
-  const lastIntent = React.useRef(intentKey);
+  const command = useRouteCommand("quizzes");
+  const [takingId, setTakingId] = React.useState<string | null>(intent?.params.id ?? null);
   React.useEffect(() => {
-    if (intentKey && intentKey !== lastIntent.current) {
-      lastIntent.current = intentKey;
-      if (intentQuizId) setTakingId(intentQuizId);
-    }
-  }, [intentKey, intentQuizId]);
+    if (command?.params.id) setTakingId(command.params.id);
+  }, [command]);
   // Bumped after a submission so the returning list re-reads the learner's
   // submission state from the service (New flips to Done + score) — the chip
   // always reflects what family-svc graded, never a locally-invented result.

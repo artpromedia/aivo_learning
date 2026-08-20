@@ -21,7 +21,8 @@ import {
   type NavState,
 } from "@mobile/navigation/navState";
 import { contextualScreens, topLevelScreens } from "@mobile/navigation/destinations";
-import { routeIntentKey, type RouteIntent, type RouteIntentSource } from "@mobile/routeParity";
+import type { RouteIntent, RouteIntentSource } from "@mobile/routeParity";
+import { commandLedger } from "@mobile/routeCommand";
 import {
   savePendingLink,
   clearPendingLink,
@@ -640,38 +641,35 @@ export function useRouteIntent(screen: string): RouteIntent | null {
   return intent && intent.screen === screen ? intent : null;
 }
 
-// Consumed-command bookkeeping for useRouteCommand (handoff §01.2). Keys are
-// screen|intent-identity|receipt-time: the SAME delivery is honored once, a
-// genuinely re-delivered link (new receivedAt) issues a fresh command. Module
-// scope — the set is app-lifetime, sized by distinct deliveries, and reset on
-// process restart (which is exactly when re-issuing is correct again).
-const consumedCommands = new Set<string>();
-
-/** Test-only reset. */
+/** Test-only reset of the consumed-command ledger. */
 export function _resetConsumedCommands(): void {
-  consumedCommands.clear();
+  commandLedger.reset();
 }
 
 /**
  * The CONSUMED-ONCE variant of useRouteIntent (rule R1/R2, handoff §01.2) for
- * intents that trigger a side effect — auto-opening a run, popping a PIN gate,
- * starting a session. A screen gets its command exactly once per delivery:
- * re-render, refresh, and Back never re-apply a stale command.
+ * the intent's COMMAND aspect — open the take view, enter the requested tab,
+ * re-address a mounted session. A screen gets its command exactly once per
+ * delivery: re-render, refresh, and Back never re-apply a stale command; a
+ * genuine re-delivery (new receivedAt) issues a fresh one. Consumers:
+ * Quizzes, LearnerDetail, HomeworkSession (each seeds its OWN state from the
+ * command and keeps rendering from that state afterwards).
  *
  * Deliberate deviation from the handoff snippet: `useRouteIntent` keeps its
  * ADDRESS semantics (which record this entry shows) because intents travel
  * WITH history entries here — consuming addresses would blank the record when
  * Back restores an entry, the exact context loss ADR 0021 forbids. Only the
- * command aspect is single-use.
+ * command aspect is single-use. Ledger semantics live in routeCommand.ts,
+ * pinned by src/__tests__/route-command.test.ts.
  */
 export function useRouteCommand(screen: string): RouteIntent | null {
   const { intent } = useApp();
-  const key = intent ? `${screen}|${routeIntentKey(intent)}|${intent.receivedAt}` : "";
-  const fresh = !!intent && intent.screen === screen && !consumedCommands.has(key);
+  const addressed = intent && intent.screen === screen ? intent : null;
+  const fresh = commandLedger.isFresh(screen, addressed);
   React.useEffect(() => {
-    if (fresh && key) consumedCommands.add(key);
-  }, [fresh, key]);
-  return fresh ? intent : null;
+    if (addressed && fresh) commandLedger.consume(screen, addressed);
+  }, [addressed, fresh, screen]);
+  return fresh ? addressed : null;
 }
 
 /**

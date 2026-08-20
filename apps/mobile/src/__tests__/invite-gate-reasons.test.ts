@@ -75,3 +75,30 @@ test("account-mismatch and consumed recovery exist on the signed-in surface (§0
   assert.match(src, /auth-invite-unavailable-consumed/);
   assert.match(src, /switchAccount/);
 });
+
+test("web and mobile agree on reason → copy-key maps (one taxonomy, both platforms)", () => {
+  // Web's maps live in a client component the node runner can't import
+  // (react/next) — extract the object literals from source instead. Both
+  // platforms fixed the handoff's `${reason}Body` interpolation bug with
+  // EXPLICIT maps; this guard fails if either side drifts (or regresses to
+  // interpolation, which the extraction would no longer find).
+  const src = read("../web/src/components/invite/InviteUnavailable.tsx");
+  const extract = (name: string): Record<string, string> => {
+    const m = src.match(new RegExp(`const ${name}[^=]*=\\s*\\{([^}]*)\\}`));
+    assert.ok(m, `web InviteUnavailable must declare an explicit ${name} map`);
+    const entries: Record<string, string> = {};
+    for (const [, k, v] of m![1].matchAll(/(\w+):\s*"([^"]+)"/g)) entries[k] = v;
+    return entries;
+  };
+  const webTitle = extract("TITLE_KEY");
+  const webBody = extract("BODY_KEY");
+  assert.doesNotMatch(src, /\$\{\s*reason\s*\}(Body|Title)/, "reason keys are snake_case — interpolation builds nonexistent catalog keys");
+  for (const reason of Object.keys(UNAVAILABLE_TITLE)) {
+    assert.equal(webTitle[reason], UNAVAILABLE_TITLE[reason], `TITLE_KEY[${reason}] diverges between web and mobile`);
+    assert.equal(webBody[reason], UNAVAILABLE_BODY[reason], `BODY_KEY[${reason}] diverges between web and mobile`);
+  }
+  // Web additionally maps the two non-terminal reasons defensively; they must
+  // stay on the shared enumeration-safe surface.
+  assert.equal(webTitle.identity_valid, "unavailableTitle");
+  assert.equal(webTitle.collaboration, "unavailableTitle");
+});

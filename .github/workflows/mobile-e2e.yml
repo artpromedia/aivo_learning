@@ -492,6 +492,7 @@ jobs:
         run: |
           node --experimental-strip-types --test \
             src/__tests__/route-intent-lifecycle.test.ts \
+            src/__tests__/route-command.test.ts \
             src/__tests__/invite-gate-reasons.test.ts \
             src/__tests__/presentation.test.ts \
             src/__tests__/recovery-kind-parity.test.ts \

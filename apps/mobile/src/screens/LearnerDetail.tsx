@@ -5,7 +5,7 @@ import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun } from "@mobile/shared";
 import type { BrainCloneState, ParentGradebook } from "@/lib/api";
 import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clone";
-import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { useApp, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
@@ -56,28 +56,29 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   if (__DEV__ && intent?.learnerContext && id !== intent.learnerContext) {
     throw new Error("learner-detail identity mismatch: intent vs rendered learner");
   }
-  // Deterministic subview entry (ADR 0021 / P-04): the route's declared
-  // subview (curriculum / brain / homework / gradebook / #fragment alias)
-  // opens THAT tab. The requested tab re-applies when a NEW intent arrives
-  // (quiz-A → quiz-B style re-entry), then the user tabs freely.
-  const requestedTab: TabId | null =
-    intent?.subview && (TAB_IDS as readonly string[]).includes(intent.subview) ? (intent.subview as TabId) : null;
+  // Deterministic subview entry (ADR 0021 / P-04, address vs command per
+  // handoff §01.2): the ADDRESS seeds the initial tab, so a remount via Back
+  // restores the entry's requested subview; the consumed-once COMMAND
+  // re-applies it when a NEW delivery arrives (learner-A → learner-B style
+  // re-entry) — after that the user tabs freely and no re-render or duplicate
+  // delivery ever yanks the tab back.
+  const requestedTabOf = (i: typeof intent): TabId | null =>
+    i?.subview && (TAB_IDS as readonly string[]).includes(i.subview) ? (i.subview as TabId) : null;
+  const command = useRouteCommand("learner-detail");
   // A subview this screen cannot honor renders the named recovery state — a
   // silent default tab would make a broken link indistinguishable from a
   // working one (handoff §04.3).
   const unsupportedSubview =
     intent?.subview && !(TAB_IDS as readonly string[]).includes(intent.subview) ? intent.subview : null;
   const [subviewDismissed, setSubviewDismissed] = React.useState(false);
-  const [tab, setTab] = React.useState<TabId>(requestedTab ?? "overview");
-  const intentKey = intent ? `${intent.canonicalPath}|${intent.subview ?? ""}|${intent.receivedAt}` : "";
-  const lastAppliedIntent = React.useRef(intentKey);
+  const [tab, setTab] = React.useState<TabId>(requestedTabOf(intent) ?? "overview");
   React.useEffect(() => {
-    if (intentKey && intentKey !== lastAppliedIntent.current) {
-      lastAppliedIntent.current = intentKey;
-      setSubviewDismissed(false);
-      if (requestedTab) setTab(requestedTab);
-    }
-  }, [intentKey, requestedTab]);
+    if (!command) return;
+    setSubviewDismissed(false);
+    const requested = requestedTabOf(command);
+    if (requested) setTab(requested);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- requestedTabOf is render-stable
+  }, [command]);
   const roster = role === "teacher" || role === "therapist" ? "students" : "learners";
 
   const lr = useData<Learner | undefined>(() => (id ? api.getLearner(id) : Promise.resolve({ status: "success" as const, data: undefined })), [id], undefined);
