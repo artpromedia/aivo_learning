@@ -109,6 +109,7 @@ tracking").
 | User Content → Other User Content | Yes | Tutor/homework conversations, quiz + assessment responses, uploaded IEP documents, in-app messages |
 | Health & Fitness / sensitive → Health | Yes (decide wording with legal) | Therapy goals, clinical session records, special-needs/functioning profile (therapist + special-needs surfaces). If not declared under Health, declare under "Other Data Types" — do NOT omit |
 | Purchases → Purchase History | Yes | Subscription state (server-verified StoreKit/Play receipts; no card data in the app) |
+| Identifiers → User ID | Yes | Account identifiers (AIVO user UUID; Clerk user id linked via `external_id`) — any account-based app collects these; omitting them is a classic follow-up citation |
 | Identifiers → Device ID | Yes | APNs/FCM push token (app-scoped, deleted on sign-out) |
 | Usage Data → Product Interaction | Yes | Lesson/mastery/progress records powering the adaptive engine and parent reports. **Focus delta:** Focus session records (session type, protection tier, start/end timestamps, outcome) — AIVO sessions only, never third-party app usage (`docs/focus/privacy.md` §4) |
 | Diagnostics → Crash Data | Yes — **NOT linked to identity** | First-party crash reports (`crashReport.ts` → `/api/client-errors`): error name/message/stack, screen id, role label, platform/OS, OTA bundle id. Anonymous by construction (no user/tenant id, no auth header — test-enforced); declare under "Data not linked to you", never under tracking |
@@ -126,6 +127,7 @@ real (see §4) so "users can request deletion" is answered YES.
 | Play category | Collected | Notes |
 |---|---|---|
 | Personal info → Name, Email address, **Phone number** | Yes | Accounts (adult) + learner profile names; phone number from adult SMS sign-in (Clerk, production-enabled) — optional (email/password remain), adults only, never collected from child users |
+| Personal info → User IDs | Yes | Account identifiers (AIVO user UUID, Clerk user id). Collected, not shared; purposes: account management + app functionality |
 | Photos and videos → Photos | Yes | Homework photo upload |
 | Health and fitness → Health info | Yes | Therapy/clinical records, functioning profile (same wording decision as Apple) |
 | Messages → Other in-app messages | Yes | Care-team messaging, tutor conversations |
