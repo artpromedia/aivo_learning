@@ -1,0 +1,111 @@
+# Clerk adult-auth closure artifact — exact-SHA evidence and open gates
+
+> **Status: ROLLOUT NOT DECLARED COMPLETE.** This artifact exists to make that
+> statement precise: it pins what is proven, at which commit, and names the
+> owner of every gate still open. Per the final-gate rule, the rollout is
+> complete only when every eligible pre-Clerk adult is linked, explicitly
+> quarantined, or assigned an owner for collision resolution — and the
+> production migration flag flips only after the three gates in
+> `infra/helm/aivo-service/values-production.yaml` (ID-023 block) are green.
+
+## Evidence pin
+
+| Field | Value |
+|---|---|
+| Evidence commit | `05432f6f75c139e59f96558dbd92b38abbd0925e` |
+| Branch | `claude/phone-social-auth-t19bk7` (base: `main` @ `b3f0bd5b0ac8`) |
+| Date | 2026-08-20 |
+| Design contract | `design_handoff_adult_authentication` (built against main tree `cb69f3ff22d6`) + ADR 0022 + docs/design/clerk-auth-ux.md |
+
+## Deployed flags (committed state at the evidence commit)
+
+| Flag | Staging | Production | Gate for change |
+|---|---|---|---|
+| `AUTH_PROVIDER` | `dual` | `dual` | cutover runbook |
+| `CLERK_PARENT_SIGNUP_ENABLED` | `true` | `true` | executed (step 5, 2026-08-17) |
+| `CLERK_SMS_ENABLED` | `true` | `true` | executed (2026-08-19; country allowlist US+CA per clerk-sms-operations.md §2) |
+| `CLERK_SOCIAL_ENABLED` | `true` | `true` | shipped true |
+| `CLERK_MIGRATION_ENABLED` | `true` | **`false` — prepared, NOT applied** | the three gates below |
+| `CLERK_METHOD_CAPABILITIES` | unseeded (next seed-workflow run writes it) | unseeded | seed-clerk-vault.yml (mode=check re-verifies any time) |
+
+## Enabled methods (capability posture)
+
+Method surfacing is now certification-driven end to end
+(`docs/auth/clerk-method-capabilities.md`): the verifier certifies
+email_code / phone_code / password / passkey / google / apple / microsoft
+against the live instance's environment document, writes the manifest both
+start screens consume, and the no-secret pre-deploy gate
+(`scripts/ci/clerk-capability-gate.mjs`, wired into both deploy workflows)
+blocks any deploy whose committed flags would surface an unserved method —
+the spec/07 stranding posture (SMS flag on, no phone_code factor) can no
+longer reach users. Until the first manifest is seeded, surfaces run the
+documented flags-only posture; the two supplied failure screenshots
+(unclassified phone/social errors) can no longer occur as unclassified: every
+phone and social failure now maps to a named state with working next actions,
+or the method is absent.
+
+## Test evidence (all at the evidence commit, run in this environment)
+
+| Suite | Result |
+|---|---|
+| Web unit + component (vitest, incl. CSP postures, capability vectors, PhoneEntry regression incl. supportedFirstFactors-without-phone_code, UnifiedStart social matrix, CallbackScreen screen-D states, IdentityReview N1/N2, legacy-door action, analytics fuzz) | **2361+ passed / 0 failed** (283+ files) |
+| Web typecheck | clean |
+| identity-svc suite (node:test against live Postgres; incl. the 26-test exchange matrix: six-gate order, migration-ON email+phone JIT links, staff/admin refusals, existing-link-wins, non-active-link refusal, unverified-email-resolves-nothing, concurrent convergence, production-posture no-shadow-account; review-intake suite; observability/webhook-collapse suite; legacy clerk_required gate with org naming) | **533 passed / 0 failed** |
+| identity-svc typecheck | clean |
+| Mobile suite (incl. capability parity against the SHARED web vectors, social/phone mappers, review transport) | **725 passed / 0 failed**; typecheck clean; audit:e2e / audit:copy / audit:design green |
+| Ops verifier self-tests (stdlib unittest) | **13 passed** |
+| Pre-deploy capability gate self-tests | **10 passed** |
+| Release gate (`run-all-audits`) | **45/45 PASS** (rbac, audit-trail, i18n — 10 locales at exact 469-key auth parity, journey inventory, design tokens, public claims, mutation, selftest 18/18) |
+| WS-6 journey matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`) | 18 journeys enumerate under `staging-chromium`; green-skip without a target; **certification mode fails closed** (verified). Executes against deployed staging in `deploy-staging.yml`'s journey lane with the fixture token + Clerk test-mode env. |
+
+Defects found BY this evidence run and fixed within it: the review-intake
+idempotency query's untyped Date binding (500 on the primary path); two real
+analytics PII leaks (Clerk resource ids through every enum key; all-decimal
+strings through domainHash). All three are covered by now-green tests.
+
+## Cohort accounting, collision count, unresolved users
+
+The migration planner (`pnpm auth:migrate:clerk`, dry-run by default) emits
+the authoritative cohort report — totals by role/hash-scheme/planned-action,
+duplicate-identifier groups, collision ledger states — and the runbook's §4.4
+ledger SQL reconciles it post-apply. **No production dry-run report is
+committed at this SHA** (reports are vault-held per runbook §2), therefore:
+
+| Quantity | Value at this SHA | Source of truth when produced |
+|---|---|---|
+| Eligible pre-Clerk adults | *not yet counted in an auditable artifact* | `clerk-migration-plan-<runId>.json` totals |
+| Collisions (`review_duplicate_identifier` + `review_collision`) | *pending the same report* | plan report + `clerk_migration_ledger` |
+| Unresolved users | *pending* | runbook §4.4 queries |
+| Runtime collisions to date | `clerk_identity_collision_total{kind}` (Prometheus) + `CLERK_IDENTITY_COLLISION` audit rows | live metrics/audit |
+
+## Open gates — each with an owner
+
+1. **Production migration dry-run report** — run `pnpm auth:migrate:clerk`
+   (dry-run) against production, commit/vault `clerk-migration-plan-<runId>`
+   totals, and update the table above. *Owner: identity platform on-call.*
+2. **Collision review** — triage every duplicate group per runbook §6; each
+   ends linked, quarantined, or owner-assigned. The operator intake now
+   exists (`POST /api/auth/clerk/review` → `CLERK_IDENTITY_REVIEW_REQUESTED`
+   audit rows keyed to collision events, surfaced with the IR- reference).
+   The dedicated platform-admin review QUEUE UI remains unbuilt (flagged per
+   spec/08) — until it ships, operators work the audit stream directly; the
+   on-screen "one business day" promise stands only while that stream is
+   actively watched. *Owner: support engineering lead.*
+3. **Staging journey certification** — first full run of the 18-journey lane
+   against deployed staging with `E2E_REQUIRE_STAGING_CREDS=1`,
+   `E2E_FIXTURE_AUTH_TOKEN`, and `E2E_CLERK_TEST_MODE` provisioned; social
+   OAuth and IdP SSO legs remain owned, dated debt in the journey manifest
+   (owner `e2e-platform`, expires 2026-09-30). *Owner: e2e-platform.*
+4. **Capability manifest seeding** — run seed-clerk-vault.yml (mode=check
+   first) for staging and production so `CLERK_METHOD_CAPABILITIES` goes
+   live and stale-certification semantics take effect. *Owner: devops.*
+5. **`CLERK_MIGRATION_ENABLED=true` in production** — apply the prepared
+   one-line change ONLY after gates 1–3 are green (the values file documents
+   the exact change and its gates). *Owner: identity platform lead, with the
+   cutover runbook's step-6 entry criteria.*
+
+Until gate 5 executes, production keeps today's safe posture: gate 6 of the
+resolution hierarchy answers every known adult with the generic 409
+identity_review — never a duplicate bootstrap — and the safe-adoption screen
+(N1) turns that answer into a handled, human-backed path instead of a dead
+end.
