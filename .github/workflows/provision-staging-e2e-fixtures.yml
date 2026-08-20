@@ -166,6 +166,8 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # The ${...} below are JS template literals; node expands them, the shell must not.
+          # shellcheck disable=SC2016
           node -e '
             const m = require("./.artifacts/journey-fixture-manifest.json");
             const lines = [];
