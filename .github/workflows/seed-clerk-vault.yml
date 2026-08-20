@@ -142,8 +142,9 @@ jobs:
           # means absent" — apps/web/src/lib/auth/capabilities.ts).
           values="infra/helm/aivo-service/values-${TARGET_ENVIRONMENT}.yaml"
           flag() { grep -Po "^\s*$1:\s*\"?\K[A-Za-z0-9_-]+" "$values" | head -1 || true; }
-          export CLERK_SMS_ENABLED="$(flag CLERK_SMS_ENABLED)"
-          export CLERK_SOCIAL_ENABLED="$(flag CLERK_SOCIAL_ENABLED)"
+          CLERK_SMS_ENABLED="$(flag CLERK_SMS_ENABLED)"
+          CLERK_SOCIAL_ENABLED="$(flag CLERK_SOCIAL_ENABLED)"
+          export CLERK_SMS_ENABLED CLERK_SOCIAL_ENABLED
           echo "Committed flags: CLERK_SMS_ENABLED=${CLERK_SMS_ENABLED:-unset} CLERK_SOCIAL_ENABLED=${CLERK_SOCIAL_ENABLED:-unset}"
           python3 scripts/ops/clerk_verify_instance.py \
             --capabilities-out=clerk-method-capabilities.json
