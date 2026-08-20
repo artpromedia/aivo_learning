@@ -716,9 +716,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             action,
             failedV(
               "unimplemented-api: profile completion (submitted parent assessment + completed baseline) has no trusted " +
-                "fixture route — the baseline must stay journey-driven (finalizing it by hand breaks the resume journey) " +
-                "and identity-svc's seed routes (services/identity-svc/src/routes/test-helpers.ts) require " +
-                "IDENTITY_TEST_MODE=1 which staging never enables — learner exists+canonical but setupComplete=false",
+                "fixture route BY DESIGN — the baseline must stay journey-driven (finalizing it by hand breaks the " +
+                "resume journey) — complete Setup once through the product journey; the controller then reuses this " +
+                "learner as verified — learner exists+canonical but setupComplete=false",
             ),
             { learnerId: learner.id },
             expected,
@@ -1217,6 +1217,44 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
+  // ── resolvedEnv: non-secret env bridge for THIS run's verified state ───────
+  // CI adopts these over the static repo vars so the health gate and device
+  // flows describe the exact records this run converged — after provision the
+  // suite targets the canonical E2E Alpha/Beta learners, not whatever legacy
+  // ids the vars still carry. Runs after the --only exclusion pass, and only
+  // VERIFIED aliases contribute. Secret env names are structurally refused —
+  // leased tokens travel only through --secrets-out.
+  const resolvedEnv: Record<string, string> = {};
+  const putResolvedEnv = (alias: FixtureAlias, values: Record<string, string | undefined>) => {
+    if (entries.get(alias)?.verification.status !== "verified") return;
+    for (const [envName, value] of Object.entries(values)) {
+      if (!value || isSecretEnvName(envName)) continue;
+      resolvedEnv[envName] = value;
+    }
+  };
+  const rid = (alias: FixtureAlias, key: string): string | undefined => {
+    const v = entries.get(alias)?.resolvedIds[key];
+    return typeof v === "string" && v.length > 0 ? v : undefined;
+  };
+  putResolvedEnv("learner.alpha", {
+    MAESTRO_LEARNER_ID: rid("learner.alpha", "learnerId"),
+    MAESTRO_LEARNER_A_NAME: ALIAS_NAMES.alpha,
+    MAESTRO_LEARNER_NAME: ALIAS_NAMES.alpha,
+  });
+  putResolvedEnv("learner.beta", {
+    MAESTRO_LEARNER2_ID: rid("learner.beta", "learnerId"),
+    MAESTRO_LEARNER_B_NAME: ALIAS_NAMES.beta,
+  });
+  putResolvedEnv("learner.foreign", {
+    MAESTRO_FOREIGN_LEARNER_ID: rid("learner.foreign", "learnerId"),
+    MAESTRO_FOREIGN_LEARNER_NAME: ALIAS_NAMES.foreign,
+  });
+  putResolvedEnv("quiz.assigned_unsubmitted", { MAESTRO_QUIZ_ID: rid("quiz.assigned_unsubmitted", "quizId") });
+  putResolvedEnv("homework.ready", { MAESTRO_ASSIGNMENT_ID: rid("homework.ready", "assignmentId") });
+  putResolvedEnv("resource.article", { MAESTRO_RESOURCE_SLUG: rid("resource.article", "slug") ?? resourceSlug });
+  putResolvedEnv("caregiver.restricted", { MAESTRO_CAREGIVER_UNGRANTED_SECTION: withheldSection });
+  putResolvedEnv("billing.pro_upgrade_subject", { MAESTRO_PRO_SUBJECT: rid("billing.pro_upgrade_subject", "subject") });
+
   // ── manifest assembly ──────────────────────────────────────────────────────
   const ordered: FixtureEntry[] = [];
   for (const alias of FIXTURE_ALIASES) {
@@ -1244,6 +1282,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     owner,
     generatedAt: nowIso,
     entries: ordered,
+    ...(Object.keys(resolvedEnv).length > 0 ? { resolvedEnv } : {}),
     cleanup: cleanupStatus,
   };
 

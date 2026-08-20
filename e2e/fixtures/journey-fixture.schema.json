@@ -97,6 +97,14 @@
         }
       }
     },
+    "resolvedEnv": {
+      "type": "object",
+      "description": "Non-secret env bridge for the run's VERIFIED state: MAESTRO_* names → controller-resolved identities (ids, names, slugs). Secret-named env vars never appear here.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^MAESTRO_[A-Z0-9_]+$": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
     "cleanup": {
       "type": "object",
       "additionalProperties": false,

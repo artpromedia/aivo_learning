@@ -42,7 +42,7 @@ import {
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
 import { buildFixturesApi, writeSecretsOut } from "../ops/staging-fixture-controller.mts";
-import { assertValidManifest, ALIAS_ENV_BRIDGE } from "../../e2e/fixtures/schema.ts";
+import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(HERE, "../ops/staging-fixture-controller.mts");
@@ -654,6 +654,40 @@ test("provision with the fixtures capability converges every alias with the cont
     assert.ok(!result.serializedManifest.includes(raw), "raw leased token never appears in the manifest");
   }
   assert.match(entryOf(result.manifest, "invite.identity_new_account").fingerprints[identityEnvName], /^sha256:[0-9a-f]{12}$/);
+
+  // resolvedEnv: the manifest's non-secret env bridge — CI adopts it over the
+  // static repo vars so post-provision runs target the canonical records the
+  // controller actually converged (ids AND the canonical learner names).
+  const renv = result.manifest.resolvedEnv;
+  assert.ok(renv, "a fully-converged provision manifest carries resolvedEnv");
+  assert.equal(renv.MAESTRO_LEARNER_ID, alphaId);
+  assert.equal(renv.MAESTRO_LEARNER2_ID, betaId);
+  assert.equal(renv.MAESTRO_LEARNER_NAME, "E2E Alpha");
+  assert.equal(renv.MAESTRO_LEARNER_A_NAME, "E2E Alpha");
+  assert.equal(renv.MAESTRO_LEARNER_B_NAME, "E2E Beta");
+  assert.equal(renv.MAESTRO_FOREIGN_LEARNER_ID, entryOf(result.manifest, "learner.foreign").resolvedIds.learnerId);
+  assert.equal(renv.MAESTRO_FOREIGN_LEARNER_NAME, "E2E Foreign Learner");
+  assert.equal(renv.MAESTRO_QUIZ_ID, entryOf(result.manifest, "quiz.assigned_unsubmitted").resolvedIds.quizId);
+  assert.equal(renv.MAESTRO_ASSIGNMENT_ID, entryOf(result.manifest, "homework.ready").resolvedIds.assignmentId);
+  assert.ok(renv.MAESTRO_RESOURCE_SLUG, "resource slug resolved");
+  assert.ok(renv.MAESTRO_PRO_SUBJECT, "pro subject resolved");
+  assert.ok(renv.MAESTRO_CAREGIVER_UNGRANTED_SECTION, "withheld section resolved");
+  for (const key of Object.keys(renv)) {
+    assert.ok(!isSecretEnvName(key), `resolvedEnv must never carry a secret-named var (${key})`);
+    assert.match(key, /^MAESTRO_[A-Z0-9_]+$/);
+  }
+  for (const raw of Object.values(result.leasedSecrets)) {
+    assert.ok(!Object.values(renv).includes(raw), "no leased token value may appear in resolvedEnv");
+  }
+});
+
+test("resolvedEnv carries only VERIFIED aliases — a dark run resolves nothing content-bound", async () => {
+  const { api } = makeFakeApi(); // no fixtures capability, no FIXTURE_AUTH_TOKEN
+  const result = await runController(...opts("provision", api));
+  const renv = result.manifest.resolvedEnv ?? {};
+  for (const key of ["MAESTRO_QUIZ_ID", "MAESTRO_ASSIGNMENT_ID"]) {
+    assert.ok(!(key in renv), `${key} must be absent when its alias failed (got ${renv[key]})`);
+  }
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

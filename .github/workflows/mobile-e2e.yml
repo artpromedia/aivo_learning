@@ -147,11 +147,13 @@ jobs:
       planned_ios: ${{ steps.plan.outputs.run_ios }}
       android_flows: ${{ steps.plan.outputs.android_flows }}
       ios_flows: ${{ steps.plan.outputs.ios_flows }}
-      # Controller-resolved fixture ids (non-secret by the manifest contract).
-      # Device jobs prefer these over the static repo vars; empty when the
-      # controller did not resolve the alias (PR runs, bootstrap mode).
-      resolved_quiz_id: ${{ steps.adopt.outputs.resolved_quiz_id }}
-      resolved_assignment_id: ${{ steps.adopt.outputs.resolved_assignment_id }}
+      # Controller-resolved fixture env (non-secret by the manifest contract):
+      # a JSON map of MAESTRO_* name → value from the manifest's resolvedEnv —
+      # ids, learner NAMES, slug, subject/section. Device jobs prefer these
+      # over the static repo vars so post-provision runs target the canonical
+      # controller-managed records; empty when the controller resolved nothing
+      # (PR runs, bootstrap mode).
+      resolved_ids: ${{ steps.adopt.outputs.resolved_ids }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -365,16 +367,28 @@ jobs:
           fi
           MAN="$RUNNER_TEMP/journey-fixture-manifest.json"
           if [ -f "$MAN" ]; then
-            qid="$(node -e 'const m=require(process.argv[1]);const e=(m.entries||[]).find((x)=>x.alias==="quiz.assigned_unsubmitted");process.stdout.write((e&&e.resolvedIds&&e.resolvedIds.MAESTRO_QUIZ_ID)||"")' "$MAN")"
-            aid="$(node -e 'const m=require(process.argv[1]);const e=(m.entries||[]).find((x)=>x.alias==="homework.ready");process.stdout.write((e&&e.resolvedIds&&e.resolvedIds.MAESTRO_ASSIGNMENT_ID)||"")' "$MAN")"
-            if [ -n "$qid" ]; then
-              echo "RESOLVED_MAESTRO_QUIZ_ID=$qid" >> "$GITHUB_ENV"
-              echo "resolved_quiz_id=$qid" >> "$GITHUB_OUTPUT"
-            fi
-            if [ -n "$aid" ]; then
-              echo "RESOLVED_MAESTRO_ASSIGNMENT_ID=$aid" >> "$GITHUB_ENV"
-              echo "resolved_assignment_id=$aid" >> "$GITHUB_OUTPUT"
-            fi
+            # The manifest's resolvedEnv is the controller's non-secret env
+            # bridge (verified aliases only; secret names structurally refused
+            # at write time). Belt-and-braces: re-filter before adoption, then
+            # export RESOLVED_<NAME> for this job and one JSON map output for
+            # the device jobs. The ${...} below are JS template literals that
+            # node expands — the single quotes are intentional.
+            # shellcheck disable=SC2016
+            node -e '
+              const m = require(process.argv[1]);
+              const out = {};
+              for (const [k, v] of Object.entries(m.resolvedEnv ?? {})) {
+                if (!/^MAESTRO_[A-Z0-9_]+$/.test(k)) continue;
+                if (/TOKEN|PASSWORD|PIN|SECRET|OTP|EMAIL/.test(k)) continue;
+                if (typeof v !== "string" || !v || /[\r\n]/.test(v)) continue;
+                out[k] = v;
+              }
+              const fs = require("fs");
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, `resolved_ids=${JSON.stringify(out)}\n`);
+              const lines = Object.entries(out).map(([k, v]) => `RESOLVED_${k}=${v}`);
+              if (lines.length) fs.appendFileSync(process.env.GITHUB_ENV, lines.join("\n") + "\n");
+              console.log(`Controller-resolved fixture env adopted: ${Object.keys(out).join(", ") || "(none)"}`);
+            ' "$MAN"
           fi
 
       # The generated fixture manifest travels with the run (Prompt 2 #2):
@@ -426,14 +440,14 @@ jobs:
           # static repo config — the health verdict then describes exactly the
           # state the flows will use (empty in PR runs and bootstrap mode).
           MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
-          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
-          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
-          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_LEARNER_ID || vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ env.RESOLVED_MAESTRO_LEARNER2_ID || vars.MAESTRO_LEARNER2_ID }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_FOREIGN_LEARNER_ID || vars.MAESTRO_FOREIGN_LEARNER_ID }}
           MAESTRO_QUIZ_ID: ${{ env.RESOLVED_MAESTRO_QUIZ_ID || vars.MAESTRO_QUIZ_ID }}
           MAESTRO_ASSIGNMENT_ID: ${{ env.RESOLVED_MAESTRO_ASSIGNMENT_ID || vars.MAESTRO_ASSIGNMENT_ID }}
-          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_RESOURCE_SLUG }}
-          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_PRO_SUBJECT }}
-          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          MAESTRO_RESOURCE_SLUG: ${{ env.RESOLVED_MAESTRO_RESOURCE_SLUG || vars.MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ env.RESOLVED_MAESTRO_PRO_SUBJECT || vars.MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ env.RESOLVED_MAESTRO_CAREGIVER_UNGRANTED_SECTION || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
           MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
           MAESTRO_CLERK_OTP: "424242"
         run: node scripts/e2e/staging-fixture-health.mjs
@@ -751,18 +765,21 @@ jobs:
           MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_ANDROID_LEARNER_PIN_D3 || secrets.MAESTRO_LEARNER_PIN_D3 }}
           MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_ANDROID_LEARNER_PIN_D4 || secrets.MAESTRO_LEARNER_PIN_D4 }}
           MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
-          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_NAME || vars.MAESTRO_LEARNER_NAME }}
-          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_A_NAME || vars.MAESTRO_LEARNER_A_NAME }}
-          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_B_NAME || vars.MAESTRO_LEARNER_B_NAME }}
-          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_ANDROID_LEARNER_ID || vars.MAESTRO_LEARNER_ID }}
-          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_ANDROID_LEARNER2_ID || vars.MAESTRO_LEARNER2_ID }}
-          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_ANDROID_QUIZ_ID || needs.seed-preflight.outputs.resolved_quiz_id || vars.MAESTRO_QUIZ_ID }}
-          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ANDROID_ASSIGNMENT_ID || needs.seed-preflight.outputs.resolved_assignment_id || vars.MAESTRO_ASSIGNMENT_ID }}
-          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_ANDROID_RESOURCE_SLUG || vars.MAESTRO_RESOURCE_SLUG }}
-          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_ANDROID_PRO_SUBJECT || vars.MAESTRO_PRO_SUBJECT }}
-          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_ANDROID_CAREGIVER_UNGRANTED_SECTION || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
-          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_ANDROID_FOREIGN_LEARNER_ID || vars.MAESTRO_FOREIGN_LEARNER_ID }}
-          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_ANDROID_FOREIGN_LEARNER_NAME || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
+          # Precedence: platform-specific var (explicit operator override) →
+          # controller-resolved value from this run's manifest (resolved_ids
+          # JSON map) → shared repo var (bootstrap fallback).
+          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_NAME || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER_NAME'] || vars.MAESTRO_LEARNER_NAME }}
+          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_A_NAME || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER_A_NAME'] || vars.MAESTRO_LEARNER_A_NAME }}
+          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_B_NAME || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER_B_NAME'] || vars.MAESTRO_LEARNER_B_NAME }}
+          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_ANDROID_LEARNER_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER_ID'] || vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_ANDROID_LEARNER2_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER2_ID'] || vars.MAESTRO_LEARNER2_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_ANDROID_QUIZ_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_QUIZ_ID'] || vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ANDROID_ASSIGNMENT_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_ASSIGNMENT_ID'] || vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_ANDROID_RESOURCE_SLUG || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_RESOURCE_SLUG'] || vars.MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_ANDROID_PRO_SUBJECT || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_PRO_SUBJECT'] || vars.MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_ANDROID_CAREGIVER_UNGRANTED_SECTION || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_CAREGIVER_UNGRANTED_SECTION'] || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_ANDROID_FOREIGN_LEARNER_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_FOREIGN_LEARNER_ID'] || vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_ANDROID_FOREIGN_LEARNER_NAME || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_FOREIGN_LEARNER_NAME'] || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
         with:
           # API 36 = Android 16, matching the app's compileSdk/targetSdk 36
           # (app.json expo-build-properties) so the flows exercise the
@@ -1302,18 +1319,21 @@ jobs:
           MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_IOS_LEARNER_PIN_D3 || secrets.MAESTRO_LEARNER_PIN_D3 }}
           MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_IOS_LEARNER_PIN_D4 || secrets.MAESTRO_LEARNER_PIN_D4 }}
           MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_IOS_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
-          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_IOS_LEARNER_NAME || vars.MAESTRO_LEARNER_NAME }}
-          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_IOS_LEARNER_A_NAME || vars.MAESTRO_LEARNER_A_NAME }}
-          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_IOS_LEARNER_B_NAME || vars.MAESTRO_LEARNER_B_NAME }}
-          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_IOS_LEARNER_ID || vars.MAESTRO_LEARNER_ID }}
-          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_IOS_LEARNER2_ID || vars.MAESTRO_LEARNER2_ID }}
-          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_IOS_QUIZ_ID || needs.seed-preflight.outputs.resolved_quiz_id || vars.MAESTRO_QUIZ_ID }}
-          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_IOS_ASSIGNMENT_ID || needs.seed-preflight.outputs.resolved_assignment_id || vars.MAESTRO_ASSIGNMENT_ID }}
-          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_IOS_RESOURCE_SLUG || vars.MAESTRO_RESOURCE_SLUG }}
-          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_IOS_PRO_SUBJECT || vars.MAESTRO_PRO_SUBJECT }}
-          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_IOS_CAREGIVER_UNGRANTED_SECTION || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
-          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_ID || vars.MAESTRO_FOREIGN_LEARNER_ID }}
-          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_NAME || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
+          # Precedence: platform-specific var (explicit operator override) →
+          # controller-resolved value from this run's manifest (resolved_ids
+          # JSON map) → shared repo var (bootstrap fallback).
+          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_IOS_LEARNER_NAME || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER_NAME'] || vars.MAESTRO_LEARNER_NAME }}
+          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_IOS_LEARNER_A_NAME || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER_A_NAME'] || vars.MAESTRO_LEARNER_A_NAME }}
+          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_IOS_LEARNER_B_NAME || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER_B_NAME'] || vars.MAESTRO_LEARNER_B_NAME }}
+          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_IOS_LEARNER_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER_ID'] || vars.MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_IOS_LEARNER2_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_LEARNER2_ID'] || vars.MAESTRO_LEARNER2_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_IOS_QUIZ_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_QUIZ_ID'] || vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_IOS_ASSIGNMENT_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_ASSIGNMENT_ID'] || vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_IOS_RESOURCE_SLUG || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_RESOURCE_SLUG'] || vars.MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_IOS_PRO_SUBJECT || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_PRO_SUBJECT'] || vars.MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_IOS_CAREGIVER_UNGRANTED_SECTION || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_CAREGIVER_UNGRANTED_SECTION'] || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_ID || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_FOREIGN_LEARNER_ID'] || vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_IOS_FOREIGN_LEARNER_NAME || fromJSON(needs.seed-preflight.outputs.resolved_ids || '{}')['MAESTRO_FOREIGN_LEARNER_NAME'] || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
         run: |
           # Explicit split: PLAN_TAGS carries zero or more --include/--exclude
           # arguments; an array keeps the word-splitting intentional (satisfies

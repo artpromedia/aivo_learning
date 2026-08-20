@@ -150,6 +150,15 @@ export interface JourneyFixtureManifest {
   owner: string;
   generatedAt: string; // ISO-8601
   entries: FixtureEntry[];
+  /**
+   * Non-secret env bridge for the run's VERIFIED state: MAESTRO_* names →
+   * the identities the controller actually converged (ids, names, slugs,
+   * subject/section values). CI adopts these over static repo vars so the
+   * health gate and device flows describe the exact records this manifest
+   * verified. Secret-named env vars never appear here — leased tokens travel
+   * only through --secrets-out.
+   */
+  resolvedEnv?: Record<string, string>;
   cleanup: {
     status: "pending" | "reset" | "renewed" | "complete" | "not-required";
     detail?: string;
@@ -206,6 +215,13 @@ export function assertValidManifest(m: JourneyFixtureManifest): void {
       if (!/^sha256:[0-9a-f]{12}$/.test(v)) {
         errors.push(`${e.alias}.fingerprints.${k} must be sha256:<12 hex>, got a raw value?`);
       }
+    }
+  }
+  for (const [k, v] of Object.entries(m.resolvedEnv ?? {})) {
+    if (!/^MAESTRO_[A-Z0-9_]+$/.test(k)) errors.push(`resolvedEnv.${k} is not a MAESTRO_* env name`);
+    if (isSecretEnvName(k)) errors.push(`resolvedEnv.${k} is secret-named — secrets travel only via --secrets-out`);
+    if (typeof v !== "string" || v.length === 0 || v.length > 512 || /[\r\n]/.test(v)) {
+      errors.push(`resolvedEnv.${k} must be a non-empty single-line string`);
     }
   }
   if (errors.length) {
