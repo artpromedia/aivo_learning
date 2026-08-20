@@ -92,9 +92,29 @@ export default defineConfig({
       },
     },
     // Exact-SHA staging journeys (WS7). Read-only against a deployed target.
+    // The WS-6 Clerk matrix is deliberately NOT matched here: it needs
+    // prerequisites this lane does not provision (fixture token, Clerk test
+    // mode), and this lane's zero-skip certification assert would go red on
+    // the first deploy after merge. It runs as its own project below, behind
+    // its own provisioning-gated deploy step (closure artifact, gate 3).
     {
       name: "staging-chromium",
       testMatch: /tests[\\/]staging[\\/].*\.spec\.ts/,
+      testIgnore: /clerk-adult-journeys\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+        ...browserLaunch,
+      },
+    },
+    // WS-6 Clerk adult journey matrix (18 journeys, per-flow identity
+    // invariants). Certification-hard once its lane runs: the deploy step
+    // sets E2E_REQUIRE_STAGING_CREDS=1 only when the prerequisites are
+    // provisioned, so partial provisioning fails loud instead of skipping.
+    {
+      name: "staging-clerk-chromium",
+      testMatch: /tests[\\/]staging[\\/]clerk-adult-journeys\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},

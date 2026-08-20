@@ -403,6 +403,13 @@ jobs:
       - name: Gate self-test (pure logic)
         run: node --test scripts/ci/__tests__/clerk-capability-gate.test.mjs
       - name: Certify surfaced methods against the live instance
+        env:
+          # Optional host override (PRODUCTION_CLERK_FRONTEND_API repo variable): point the gate at
+          # the instance's REAL Frontend API host when the committed custom
+          # domain is not (yet) provisioned in DNS. With the default host
+          # NXDOMAIN and no override, the gate reports PENDING (exit 0) —
+          # certification then remains owned by seed-clerk-vault.yml.
+          CLERK_FRONTEND_API: ${{ vars.PRODUCTION_CLERK_FRONTEND_API }}
         run: node scripts/ci/clerk-capability-gate.mjs --environment production
 
   publish-scorecard-secret:

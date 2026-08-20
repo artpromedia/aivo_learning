@@ -286,7 +286,14 @@ operator_value() { # field
 #     externalSecrets remoteRef where the app treats empty as "not configured":
 #     a remoteRef to a MISSING field stalls the whole ExternalSecret sync,
 #     while an empty field keeps the sync healthy until the real value lands.
-#   REQUIRED: required | optional | prod-only
+#   REQUIRED: required | optional | prod-only | refresh-optional
+#     refresh-optional: like optional, but an operator-supplied value
+#     OVERWRITES an existing one. Credentials must never be silently
+#     clobbered (the present-early-return below protects them); a
+#     re-derivable artifact like the method-capability manifest goes STALE
+#     unless every verifier run can replace it — stale means the start
+#     screens withdraw every optional method (capabilities.ts), so a
+#     never-refreshable manifest would dark the methods it exists to certify.
 seed_field() {
   local area="$1" field="$2" source="$3" required="$4"
   local req="${required}"
@@ -297,8 +304,12 @@ seed_field() {
   local current
   current="$(get_field "${area}" "${field}")"
   if ! is_placeholder "${current}"; then
-    say "present" "${field}" "(${PREFIX}/${area})"
-    return 0
+    if [ "${req}" = "refresh-optional" ] && [ "${MODE}" = "seed" ]       && [ -n "$(operator_value "${field}")" ]; then
+      : # fall through — a freshly supplied value replaces the stored one
+    else
+      say "present" "${field}" "(${PREFIX}/${area})"
+      return 0
+    fi
   fi
 
   if [ "${MODE}" = "check" ]; then
@@ -450,7 +461,7 @@ seed_field identity NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY operator optional
 # the web pods as CLERK_METHOD_CAPABILITIES: the start screens' capability
 # contract withdraws any method the manifest does not certify ("uncertified
 # means absent"). A stale manifest (>7 days) is treated as uncertified.
-seed_field identity CLERK_METHOD_CAPABILITIES operator optional
+seed_field identity CLERK_METHOD_CAPABILITIES operator refresh-optional
 
 # --- ai (AI-001/002/004, AISEC-001, STORE-010) ----------------------------------
 ensure_doc ai

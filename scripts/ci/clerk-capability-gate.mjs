@@ -22,6 +22,7 @@
  * 2 = could not complete.
  */
 import { readFileSync } from "node:fs";
+import { lookup } from "node:dns/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,6 +32,15 @@ const REPO = resolve(HERE, "..", "..");
 export const FRONTEND_HOSTS = {
   staging: "clerk.staging.aivolearning.com",
   production: "clerk.aivolearning.com",
+};
+
+/** The per-environment repo VARIABLE that overrides the committed default —
+ *  set it when an environment's instance lives on a different Frontend API
+ *  host (e.g. a *.clerk.accounts.dev instance before the custom domain is
+ *  provisioned in DNS). */
+export const HOST_OVERRIDE_VARS = {
+  staging: "STAGING_CLERK_FRONTEND_API",
+  production: "PRODUCTION_CLERK_FRONTEND_API",
 };
 
 /** Minimal flag scrape from the committed helm values — no YAML dep. */
@@ -50,11 +60,15 @@ export function readCommittedFlags(valuesText) {
 export function methodVerdicts(envDoc) {
   const attrs = envDoc?.user_settings?.attributes ?? {};
   const social = envDoc?.user_settings?.social ?? {};
-  const firstFactor = (attr, verification) => {
+  // Clerk's live environment documents name the phone verification
+  // "phone_code" (verified against the production instance), while older
+  // payloads/docs say "sms_code" — accept ANY of the given names.
+  const firstFactor = (attr, verificationNames) => {
     if (!attr || typeof attr !== "object") return "unknown";
     const verifications = attr.verifications;
     const hasVerification =
-      verifications == null || (Array.isArray(verifications) && verifications.includes(verification));
+      verifications == null ||
+      (Array.isArray(verifications) && verificationNames.some((v) => verifications.includes(v)));
     return attr.enabled && attr.used_for_first_factor && hasVerification ? "ok" : "failed";
   };
   const provider = (name) => {
@@ -64,8 +78,8 @@ export function methodVerdicts(envDoc) {
     return entry.enabled && authenticatable && !entry.not_selectable ? "ok" : "failed";
   };
   return {
-    email_code: firstFactor(attrs.email_address, "email_code"),
-    phone_code: firstFactor(attrs.phone_number, "sms_code"),
+    email_code: firstFactor(attrs.email_address, ["email_code"]),
+    phone_code: firstFactor(attrs.phone_number, ["phone_code", "sms_code"]),
     password: attrs.password ? (attrs.password.enabled ? "ok" : "failed") : "unknown",
     google: provider("google"),
     apple: provider("apple"),
@@ -97,6 +111,21 @@ export function gateFailures(flags, verdicts) {
     }
   }
   return failures;
+}
+
+/** "unprovisioned" when the host does not exist in DNS at all — a domain
+ *  nobody has created is a provisioning gap (loud PENDING), not an outage
+ *  (fail closed). Everything else stays fail-closed. */
+async function hostResolves(host) {
+  try {
+    await lookup(host);
+    return true;
+  } catch (e) {
+    // Only a definitive NXDOMAIN reads as "unprovisioned". Transient resolver
+    // trouble (EAI_AGAIN etc.) falls through to the fetch, whose failure
+    // stays fail-closed (exit 2) rather than soft-skipping the gate.
+    return !(e && e.code === "ENOTFOUND");
+  }
 }
 
 async function fetchEnvironment(host) {
@@ -135,6 +164,10 @@ async function main() {
     return;
   }
 
+  const overrideVar = HOST_OVERRIDE_VARS[environment];
+  const overriddenHost = (process.env.CLERK_FRONTEND_API ?? "").trim().toLowerCase();
+  const gateHost = overriddenHost || host;
+
   const valuesPath = resolve(REPO, "infra", "helm", "aivo-service", `values-${environment}.yaml`);
   const flags = readCommittedFlags(readFileSync(valuesPath, "utf8"));
   console.log(
@@ -146,10 +179,25 @@ async function main() {
     return;
   }
 
-  const envDoc = await fetchEnvironment(host);
+  if (!(await hostResolves(gateHost))) {
+    // The DOCUMENTED custom domain is not in DNS yet (verified NXDOMAIN for
+    // staging at authoring time): that is a provisioning gap, not an outage.
+    // Wedging every deploy behind a domain nobody has created helps no one;
+    // the authenticated seed-workflow verifier (which derives the REAL host
+    // from the publishable key) remains the authoritative certification.
+    console.log(
+      `::warning title=Clerk capability gate PENDING::${gateHost} does not resolve in DNS — the ` +
+        `${environment} Clerk custom domain is not provisioned yet. Set the ${overrideVar} repo ` +
+        "variable to the instance's real Frontend API host (e.g. its *.clerk.accounts.dev domain) " +
+        "to make this gate enforcing. Method certification remains owned by seed-clerk-vault.yml.",
+    );
+    return;
+  }
+
+  const envDoc = await fetchEnvironment(gateHost);
   if (!envDoc) {
     console.error(
-      `::error title=Clerk instance unreachable::https://${host}/v1/environment did not answer after 3 attempts. ` +
+      `::error title=Clerk instance unreachable::https://${gateHost}/v1/environment did not answer after 3 attempts. ` +
         "The gate fails closed; for a known Clerk-side outage use AIVO_CLERK_GATE=skip (break-glass).",
     );
     process.exit(2);

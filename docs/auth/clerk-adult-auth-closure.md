@@ -56,7 +56,7 @@ or the method is absent.
 | Ops verifier self-tests (stdlib unittest) | **13 passed** |
 | Pre-deploy capability gate self-tests | **10 passed** |
 | Release gate (`run-all-audits`) | **45/45 PASS** (rbac, audit-trail, i18n — 10 locales at exact 469-key auth parity, journey inventory, design tokens, public claims, mutation, selftest 18/18) |
-| WS-6 journey matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`) | 18 journeys enumerate under `staging-chromium`; green-skip without a target; **certification mode fails closed** (verified). Executes against deployed staging in `deploy-staging.yml`'s journey lane with the fixture token + Clerk test-mode env. |
+| WS-6 journey matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`) | 18 journeys enumerate under their own `staging-clerk-chromium` project; green-skip without a target; **certification mode fails closed** (verified). Runs in `deploy-staging.yml`'s provisioning-gated Clerk step (gate 3 below) — PENDING until provisioned, certification-hard after. |
 
 Defects found BY this evidence run and fixed within it: the review-intake
 idempotency query's untyped Date binding (500 on the primary path); two real
@@ -91,14 +91,23 @@ committed at this SHA** (reports are vault-held per runbook §2), therefore:
    spec/08) — until it ships, operators work the audit stream directly; the
    on-screen "one business day" promise stands only while that stream is
    actively watched. *Owner: support engineering lead.*
-3. **Staging journey certification** — first full run of the 18-journey lane
-   against deployed staging with `E2E_REQUIRE_STAGING_CREDS=1`,
-   `E2E_FIXTURE_AUTH_TOKEN`, and `E2E_CLERK_TEST_MODE` provisioned; social
-   OAuth and IdP SSO legs remain owned, dated debt in the journey manifest
-   (owner `e2e-platform`, expires 2026-09-30). *Owner: e2e-platform.*
+3. **Staging journey certification** — the matrix ships as its own Playwright
+   project (`staging-clerk-chromium`) behind a provisioning-gated
+   deploy-staging step: set the `STAGING_FIXTURE_AUTH_TOKEN` secret and the
+   `STAGING_CLERK_TEST_MODE=1` repository variable (optionally
+   `E2E_CLERK_MIGRATED_EMAIL`/`_PASSWORD` and `STAGING_CLERK_SMS_JOURNEY=1`)
+   and the step flips from PENDING to certification-hard (all 18 must run,
+   zero skips). Until then the core journey lane remains the deploy gate.
+   The social-OAuth consent leg carries dated debt in the journey manifest
+   (owner `e2e-platform`, expires 2026-09-30); the IdP SSO round-trip is
+   documented as a deviation on the `clerk-district-staff-sso` manifest
+   entry, with the controlled pre-link lane executed. *Owner: e2e-platform.*
 4. **Capability manifest seeding** — run seed-clerk-vault.yml (mode=check
    first) for staging and production so `CLERK_METHOD_CAPABILITIES` goes
-   live and stale-certification semantics take effect. *Owner: devops.*
+   live and stale-certification semantics take effect. The field is
+   `refresh-optional` in the Vault seeder: every verifier run REPLACES the
+   stored manifest, so re-running the workflow after any Clerk dashboard
+   change is the freshness mechanism. *Owner: devops.*
 5. **`CLERK_MIGRATION_ENABLED=true` in production** — apply the prepared
    one-line change ONLY after gates 1–3 are green (the values file documents
    the exact change and its gates). *Owner: identity platform lead, with the

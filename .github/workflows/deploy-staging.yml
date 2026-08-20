@@ -350,6 +350,13 @@ jobs:
       - name: Gate self-test (pure logic)
         run: node --test scripts/ci/__tests__/clerk-capability-gate.test.mjs
       - name: Certify surfaced methods against the live instance
+        env:
+          # Optional host override (STAGING_CLERK_FRONTEND_API repo variable): point the gate at
+          # the instance's REAL Frontend API host when the committed custom
+          # domain is not (yet) provisioned in DNS. With the default host
+          # NXDOMAIN and no override, the gate reports PENDING (exit 0) —
+          # certification then remains owned by seed-clerk-vault.yml.
+          CLERK_FRONTEND_API: ${{ vars.STAGING_CLERK_FRONTEND_API }}
         run: node scripts/ci/clerk-capability-gate.mjs --environment staging
 
   publish-scorecard-secret:
@@ -483,6 +490,36 @@ jobs:
           MIN_JOURNEYS: "10"
         run: node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
 
+      # WS-6 Clerk adult journey matrix (18 journeys, per-flow identity
+      # invariants — e2e/tests/staging/clerk-adult-journeys.spec.ts). Runs
+      # certification-HARD once its prerequisites are provisioned (closure
+      # artifact gate 3, owner e2e-platform): the staging fixture token and
+      # Clerk test mode. Until they exist this step reports pending and exits
+      # 0 — the core journey lane above stays the deploy gate — and the moment
+      # they are provisioned the matrix runs with E2E_REQUIRE_STAGING_CREDS=1
+      # (partial provisioning fails loud) plus its own all-18 ran-count assert.
+      - name: Clerk adult journey matrix (certification-hard when provisioned)
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
+          E2E_EXPECT_SHA: ${{ needs.resolve.outputs.sha }}
+          E2E_FIXTURE_AUTH_TOKEN: ${{ secrets.STAGING_FIXTURE_AUTH_TOKEN }}
+          E2E_CLERK_TEST_MODE: ${{ vars.STAGING_CLERK_TEST_MODE }}
+          E2E_CLERK_MIGRATED_EMAIL: ${{ secrets.E2E_CLERK_MIGRATED_EMAIL }}
+          E2E_CLERK_MIGRATED_PASSWORD: ${{ secrets.E2E_CLERK_MIGRATED_PASSWORD }}
+          E2E_CLERK_SMS: ${{ vars.STAGING_CLERK_SMS_JOURNEY }}
+        run: |
+          set -euo pipefail
+          # Preserve the core lane's report before this run overwrites it.
+          cp journey-results.json journey-results.core.json || true
+          if [ -z "${E2E_FIXTURE_AUTH_TOKEN}" ] || [ "${E2E_CLERK_TEST_MODE}" != "1" ]; then
+            echo "::notice title=Clerk journey matrix pending provisioning::STAGING_FIXTURE_AUTH_TOKEN (secret) and STAGING_CLERK_TEST_MODE=1 (variable) are not configured, so the 18-journey Clerk matrix stays PENDING — not certified (docs/auth/clerk-adult-auth-closure.md, gate 3, owner e2e-platform)."
+            exit 0
+          fi
+          export E2E_REQUIRE_STAGING_CREDS=1
+          npx playwright test --project=staging-clerk-chromium
+          MIN_JOURNEYS=18 node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
+
       - name: Upload journey report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -491,6 +528,7 @@ jobs:
           path: |
             e2e/playwright-report
             e2e/journey-results.json
+            e2e/journey-results.core.json
           retention-days: 14
           if-no-files-found: ignore
 

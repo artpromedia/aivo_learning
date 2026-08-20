@@ -16,7 +16,7 @@ const FULL_DOC = {
   user_settings: {
     attributes: {
       email_address: { enabled: true, used_for_first_factor: true, verifications: ["email_code"] },
-      phone_number: { enabled: true, used_for_first_factor: true, verifications: ["sms_code"] },
+      phone_number: { enabled: true, used_for_first_factor: true, verifications: ["phone_code"] },
       password: { enabled: true },
     },
     social: {
@@ -68,6 +68,12 @@ test("verdicts mirror the ops verifier: factors + per-provider certification", (
   assert.equal(v.google, "ok");
   assert.equal(v.apple, "ok"); // authenticatable defaults true
   assert.equal(v.microsoft, "failed"); // disabled = not certified
+});
+
+test("the legacy sms_code verification name also certifies phone", () => {
+  const doc = structuredClone(FULL_DOC);
+  doc.user_settings.attributes.phone_number.verifications = ["sms_code"];
+  assert.equal(methodVerdicts(doc).phone_code, "ok");
 });
 
 test("an unreadable document certifies nothing", () => {

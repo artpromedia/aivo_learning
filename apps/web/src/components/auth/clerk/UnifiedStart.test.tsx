@@ -290,13 +290,13 @@ describe("UnifiedStart passkey entry", () => {
   it("offers passkey sign-in only when the browser supports WebAuthn", () => {
     const w = window as unknown as { PublicKeyCredential?: unknown };
     delete w.PublicKeyCredential;
-    render(React.createElement(UnifiedStart));
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
     expect(container.textContent).not.toContain("Sign in with a passkey");
     act(() => root.unmount());
     container.remove();
 
     w.PublicKeyCredential = class {};
-    render(React.createElement(UnifiedStart));
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
     expect(container.textContent).toContain("Sign in with a passkey");
     delete w.PublicKeyCredential;
   });

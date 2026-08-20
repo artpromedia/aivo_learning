@@ -31,8 +31,9 @@ export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 /** Clerk's avatar/image CDN. */
 export const CLERK_IMG_ORIGIN = "https://img.clerk.com";
 
-/** RFC 1123 hostname: labels of [a-z0-9-], dot-separated, no scheme/port/path. */
-const HOSTNAME_RE = /^[a-z0-9]([a-z0-9-]{0,62})?(\.[a-z0-9]([a-z0-9-]{0,62})?)+$/;
+/** RFC 1123 hostname: labels start AND end alphanumeric, dot-separated, no
+ *  scheme/port/path/wildcard. */
+const HOSTNAME_RE = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
 
 /**
  * Decode the Frontend API host out of a Clerk publishable key. Returns null

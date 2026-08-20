@@ -218,19 +218,25 @@ def method_verdicts(env_doc: dict) -> dict[str, str]:
     capability contract treats as uncertified (fail closed)."""
     verdicts: dict[str, str] = {}
 
-    def first_factor(attr: dict, verification: str) -> str:
+    def first_factor(attr: dict, verification_names: tuple[str, ...]) -> str:
         if not attr:
             return "unknown"
         enabled = bool(attr.get("enabled"))
         usable = bool(attr.get("used_for_first_factor"))
         verifications = attr.get("verifications")
+        # Clerk's live environment documents name the phone verification
+        # "phone_code" (verified against the production instance); older
+        # payloads say "sms_code" — accept any of the given names.
         has_verification = (
-            isinstance(verifications, list) and verification in verifications
+            isinstance(verifications, list)
+            and any(v in verifications for v in verification_names)
         ) or verifications is None
         return "ok" if (enabled and usable and has_verification) else "failed"
 
-    verdicts["email_code"] = first_factor(attribute(env_doc, "email_address"), "email_code")
-    verdicts["phone_code"] = first_factor(attribute(env_doc, "phone_number"), "sms_code")
+    verdicts["email_code"] = first_factor(attribute(env_doc, "email_address"), ("email_code",))
+    verdicts["phone_code"] = first_factor(
+        attribute(env_doc, "phone_number"), ("phone_code", "sms_code")
+    )
     pw = attribute(env_doc, "password")
     verdicts["password"] = "ok" if pw.get("enabled") else ("failed" if pw else "unknown")
     pk_attr = attribute(env_doc, "passkey")

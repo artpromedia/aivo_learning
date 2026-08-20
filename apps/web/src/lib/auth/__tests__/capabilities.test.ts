@@ -101,6 +101,7 @@ describe("capability invariants", () => {
   it("defaultAuthCapabilities hides every optional method (absent means hidden)", () => {
     const caps = defaultAuthCapabilities();
     expect(caps.methods.phone_code).not.toBe("available");
+    expect(caps.methods.passkey).not.toBe("available");
     expect(caps.methods.google).not.toBe("available");
     expect(caps.methods.apple).not.toBe("available");
     expect(caps.methods.microsoft).not.toBe("available");

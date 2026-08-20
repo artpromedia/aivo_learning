@@ -34,7 +34,7 @@ ENV_DOC_FULL = {
     "user_settings": {
         "attributes": {
             "email_address": {"enabled": True, "used_for_first_factor": True, "verifications": ["email_code"]},
-            "phone_number": {"enabled": True, "used_for_first_factor": True, "verifications": ["sms_code"]},
+            "phone_number": {"enabled": True, "used_for_first_factor": True, "verifications": ["phone_code"]},
             "password": {"enabled": True},
             "passkey": {"enabled": True},
         },
@@ -91,6 +91,11 @@ class MethodVerdictTests(unittest.TestCase):
         # Absent connections are NOT certified — never rendered.
         self.assertEqual(verdicts["google"], "failed")
         self.assertEqual(verdicts["apple"], "failed")
+
+    def test_legacy_sms_code_verification_name_also_certifies(self):
+        doc = json.loads(json.dumps(ENV_DOC_FULL))
+        doc["user_settings"]["attributes"]["phone_number"]["verifications"] = ["sms_code"]
+        self.assertEqual(cvi.method_verdicts(doc)["phone_code"], "ok")
 
     def test_unreadable_shapes_yield_unknown_not_ok(self):
         verdicts = cvi.method_verdicts({})

@@ -138,6 +138,20 @@ function parseManifest(raw: string | null): CapabilityManifest | "malformed" | n
   }
 }
 
+/**
+ * The operator signal spec/03 requires for stale_certification: one greppable
+ * server-log line per process per reason (never per request — the resolver
+ * runs on every page render). Client bundles no-op via the console guard.
+ */
+const warnedReasons = new Set<string>();
+function warnOperatorOnce(reason: string, message: string): void {
+  if (warnedReasons.has(reason)) return;
+  warnedReasons.add(reason);
+  if (typeof console !== "undefined" && typeof console.warn === "function") {
+    console.warn(`[auth-capabilities] ${message}`);
+  }
+}
+
 function manifestIsStale(
   manifest: CapabilityManifest,
   nowMs: number,
@@ -193,6 +207,14 @@ export function resolveAuthCapabilities(inputs: CapabilityInputs): AuthCapabilit
   const parsed = parseManifest(inputs.manifestJson);
   const stale =
     parsed === "malformed" || (parsed !== null && manifestIsStale(parsed, nowMs, maxAgeHours));
+  if (stale) {
+    warnOperatorOnce(
+      parsed === "malformed" ? "malformed" : "stale",
+      parsed === "malformed"
+        ? "CLERK_METHOD_CAPABILITIES is not a valid manifest — every optional auth method is withdrawn (stale_certification). Re-run seed-clerk-vault.yml."
+        : "CLERK_METHOD_CAPABILITIES is stale — every optional auth method is withdrawn (stale_certification). Re-run seed-clerk-vault.yml to re-certify.",
+    );
+  }
   const manifest = parsed !== null && parsed !== "malformed" && !stale ? parsed : null;
   const certifiedAt = manifest?.generatedAt ?? null;
 
@@ -235,9 +257,10 @@ export function methodAvailable(caps: AuthCapabilities, method: AuthMethodId): b
 
 /**
  * Conservative default for a start screen mounted WITHOUT a server snapshot:
- * the required baseline renders; every optional method defaults HIDDEN
- * (absent capability ⇒ absent method — the opposite of the old smsEnabled=true
- * prop default this replaces).
+ * the required baseline renders; every optional method — phone, the three
+ * providers, AND passkey — defaults HIDDEN (absent capability ⇒ absent
+ * method — the opposite of the old smsEnabled=true prop default this
+ * replaces). Real pages always pass a server snapshot.
  */
 export function defaultAuthCapabilities(): AuthCapabilities {
   return {
@@ -246,7 +269,7 @@ export function defaultAuthCapabilities(): AuthCapabilities {
       password: "available",
       enterprise_sso: "available",
       phone_code: "disabled_by_policy",
-      passkey: "available",
+      passkey: "disabled_by_policy",
       google: "disabled_by_policy",
       apple: "disabled_by_policy",
       microsoft: "disabled_by_policy",
