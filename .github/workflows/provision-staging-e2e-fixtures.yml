@@ -187,8 +187,8 @@ jobs:
             }
             lines.push("");
             const failed = m.entries.filter((e) => e.verification.status === "failed");
-            const unimpl = failed.filter((e) => String(e.verification.detail).startsWith("unimplemented-api:"));
-            lines.push(`**${m.entries.length - failed.length} verified / ${failed.length} failed** (${unimpl.length} pending a fixture-control API — see scripts/ops/staging-fixture-controller.md).`);
+            const dark = failed.filter((e) => /^(fixture-auth|staging-test-mode):/.test(String(e.verification.detail)));
+            lines.push(`**${m.entries.length - failed.length} verified / ${failed.length} failed** (${dark.length} blocked on dark fixture routes — docs/ops/staging-fixture-routes.md).`);
             require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
           '
 

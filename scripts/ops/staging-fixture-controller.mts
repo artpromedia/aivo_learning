@@ -17,19 +17,23 @@
  *   2. (THIS CLI) a trusted operations CLI that drives the SAME public/internal
  *      staging HTTP APIs the product itself uses (register/login/learners/PIN/
  *      invites/grants/billing/resources through the web BFF) — exactly like the
- *      existing provisioner (provision-staging-e2e-fixtures.mts). Where no such
- *      API exists the controller does NOT fake convergence: it fails that alias
- *      with a machine-readable `unimplemented-api:` reason naming the exact
- *      service route that must be exposed (see UNIMPLEMENTED_ROUTES in
- *      staging-fixture-controller-core.mts).
+ *      existing provisioner (provision-staging-e2e-fixtures.mts) — PLUS the
+ *      staging-only fixture routes (approach 1, now live): per-service
+ *      `/api/__test__/*` surfaces reached through the BFF
+ *      (`/api/bff/{identity|family|tutor|learning}/api/__test__/...`), gated by
+ *      `*_TEST_MODE=1` + `NODE_ENV !== "production"` + the shared-secret header
+ *      `x-fixture-auth: $FIXTURE_AUTH_TOKEN`. When that path is dark the
+ *      controller does NOT fake convergence — the affected aliases fail with a
+ *      machine-readable class: `fixture-auth:` (FIXTURE_AUTH_TOKEN not provided
+ *      to this run) or `staging-test-mode:` (the service answered 404 — its
+ *      test-mode flag is off in infra/helm/aivo-service/values-staging.yaml).
  *   3. (rejected) direct database access from CI. This CLI NEVER opens a DB
  *      connection, never reads STAGING_DATABASE_URL, never uses a kubeconfig.
  *
- * WHY 2 today: staging exposes no fixture-control API (the services' test
- * helper routes require *_TEST_MODE env flags that deployed staging never
- * sets), and 3 is structurally unacceptable (bypasses every product invariant,
- * RLS, and audit trail). 2 keeps every mutation on the product's own audited
- * write paths.
+ * WHY 2 (+ the __test__ routes) today: the fixture routes are narrowly scoped,
+ * header-authenticated, staging-only converge surfaces; everything else stays
+ * on the product's own audited write paths. 3 remains structurally
+ * unacceptable (bypasses every product invariant, RLS, and audit trail).
  *
  * PRODUCTION REJECTION: the base host and lease namespace are checked against
  * rejectedEnvironments in required-state.yaml INSIDE runController, before any
@@ -55,28 +59,40 @@
  *     --base https://staging.aivolearning.com \
  *     [--namespace <lease-namespace>] [--platform android|ios|web|shared] \
  *     [--manifest-out <path>] [--revision rYYYY-MM-DD.N] [--json] \
- *     [--audit-log <path>]
+ *     [--audit-log <path>] [--only <alias1,alias2,...>] [--secrets-out <path>]
  *
  *   Credentials via env: E2E_STAGING_PARENT_EMAIL / E2E_STAGING_PARENT_PASSWORD
- *   (MAESTRO_* fallbacks), MAESTRO_LEARNER_PIN_D1..D4, MAESTRO_TEACHER_*, …
+ *   (MAESTRO_* fallbacks), MAESTRO_LEARNER_PIN_D1..D4, MAESTRO_TEACHER_*, … and
+ *   FIXTURE_AUTH_TOKEN (shared secret for the staging /api/__test__ fixture
+ *   routes — absent, those aliases fail honestly with `fixture-auth:`).
+ *
+ *   --only restricts the verb to a subset of aliases (unknown names exit 2
+ *   with the valid list); device-lab jobs lease per-job invite tokens with
+ *   `renew --only invite.identity_new_account,invite.collaboration_existing_account
+ *   --secrets-out <path>`. --secrets-out writes the leased RAW tokens (env
+ *   format, file mode 600) under the env names ALIAS_ENV_BRIDGE assigns to the
+ *   invite aliases; the manifest itself only ever carries fingerprints.
  *
  * Runbook: scripts/ops/staging-fixture-controller.md
  * =============================================================================
  */
-import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, chmodSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   runController,
   VERBS,
   ProductionRejectionError,
+  FixtureRouteDarkError,
   defaultNamespace,
   type Verb,
   type ControllerApi,
   type Session,
   type InviteRecord,
   type GrantRecord,
+  type FixtureService,
 } from "./staging-fixture-controller-core.mts";
+import { FIXTURE_ALIASES, type FixtureAlias } from "../../e2e/fixtures/schema.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REQUIRED_STATE_PATH = path.resolve(HERE, "../../e2e/fixtures/required-state.yaml");
@@ -94,6 +110,8 @@ interface CliArgs {
   revision: string | null;
   json: boolean;
   auditLog: string | null;
+  only: FixtureAlias[] | null;
+  secretsOut: string | null;
 }
 
 function usage(): never {
@@ -116,8 +134,13 @@ function usage(): never {
       "  --revision <r>          fixture revision (default: required-state.yaml revision)",
       "  --json                  print the manifest JSON to stdout (logs go to stderr)",
       "  --audit-log <path>      JSONL audit log (default $GITHUB_WORKSPACE/journey-fixture-audit.jsonl)",
+      "  --only <a,b,...>        restrict the verb to these aliases (others are excluded, never mutated;",
+      "                          unknown names exit 2 with the valid list)",
+      "  --secrets-out <path>    write per-suite RAW tokens leased THIS run as NAME=value lines, file mode 600",
+      "                          (env names per e2e/fixtures/schema.ts ALIAS_ENV_BRIDGE; never printed, never in the manifest)",
       "",
-      "credentials come from env ONLY (E2E_STAGING_PARENT_EMAIL/PASSWORD, MAESTRO_LEARNER_PIN_D1..D4, ...).",
+      "credentials come from env ONLY (E2E_STAGING_PARENT_EMAIL/PASSWORD, MAESTRO_LEARNER_PIN_D1..D4, ...);",
+      "FIXTURE_AUTH_TOKEN unlocks the staging /api/__test__ fixture routes (absent = those aliases fail `fixture-auth:`).",
     ].join("\n"),
   );
   process.exit(2);
@@ -135,6 +158,20 @@ function parseArgs(argv: string[]): CliArgs {
   if (!base) usage();
   const platform = (get("--platform") ?? "shared") as CliArgs["platform"];
   if (!["android", "ios", "web", "shared"].includes(platform)) usage();
+  let only: FixtureAlias[] | null = null;
+  const onlyRaw = get("--only");
+  if (onlyRaw !== null) {
+    const names = onlyRaw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+    const unknown = names.filter((n) => !(FIXTURE_ALIASES as readonly string[]).includes(n));
+    if (names.length === 0 || unknown.length > 0) {
+      console.error(
+        `--only names unknown alias(es): ${unknown.join(", ") || "(none given)"}\n` +
+          `valid aliases:\n  ${FIXTURE_ALIASES.join("\n  ")}`,
+      );
+      process.exit(2);
+    }
+    only = names as FixtureAlias[];
+  }
   return {
     verb,
     base: base.replace(/\/+$/, ""),
@@ -144,7 +181,29 @@ function parseArgs(argv: string[]): CliArgs {
     revision: get("--revision"),
     json: rest.includes("--json"),
     auditLog: get("--audit-log"),
+    only,
+    secretsOut: get("--secrets-out"),
   };
+}
+
+/**
+ * Write the leased raw tokens as an env-format file (NAME=value per line),
+ * created/re-written with mode 600. Values NEVER go to stdout/stderr; a value
+ * containing a newline is refused rather than silently corrupting the format.
+ * Returns the number of names written.
+ */
+export function writeSecretsOut(filePath: string, leased: Record<string, string>): number {
+  const names = Object.keys(leased).sort();
+  for (const name of names) {
+    if (/[\r\n]/.test(leased[name])) {
+      throw new Error(`--secrets-out refused: leased value for ${name} contains a newline (env format would corrupt)`);
+    }
+  }
+  const resolved = path.resolve(filePath);
+  mkdirSync(path.dirname(resolved), { recursive: true });
+  writeFileSync(resolved, names.map((n) => `${n}=${leased[n]}\n`).join(""), { mode: 0o600 });
+  chmodSync(resolved, 0o600); // writeFileSync mode only applies on creation
+  return names.length;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -161,7 +220,114 @@ function cookieHeader(setCookies: string[]): string {
   return setCookies.map((c) => c.split(";")[0]).filter(Boolean).join("; ");
 }
 
-function buildLiveApi(base: string): ControllerApi {
+/**
+ * Live wiring for the staging fixture routes (ControllerApi.fixtures). Every
+ * /api/__test__ call goes through the staging BFF
+ * (`{base}/api/bff/{identity|family|tutor|learning}/api/__test__/...`) and
+ * sends `x-fixture-auth: <FIXTURE_AUTH_TOKEN>`. A 404 means the service's
+ * test mode is off (or the header is wrong) — surfaced as
+ * FixtureRouteDarkError so the alias fails with the `staging-test-mode:`
+ * class. `fetchImpl` is injectable so the unit tests can prove the exact
+ * routes/bodies/headers without a network.
+ */
+export function buildFixturesApi(
+  base: string,
+  fixtureAuthToken: string,
+  fetchImpl: typeof fetch = fetch,
+): NonNullable<ControllerApi["fixtures"]> {
+  const SVC_SEGMENT: Record<FixtureService, string> = {
+    "identity-svc": "identity",
+    "family-svc": "family",
+    "tutor-svc": "tutor",
+    "learning-svc": "learning",
+  };
+  async function testRoute<T>(
+    svc: FixtureService,
+    route: string,
+    body: unknown,
+    okStatuses: number[],
+  ): Promise<T> {
+    const res = await fetchImpl(`${base}/api/bff/${SVC_SEGMENT[svc]}/api/__test__/${route}`, {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        "x-fixture-auth": fixtureAuthToken,
+      },
+      body: JSON.stringify(body),
+      redirect: "manual",
+    });
+    if (res.status === 404) throw new FixtureRouteDarkError(svc);
+    const json = (await res.json().catch(() => null)) as (T & { error?: { code?: string; message?: string } }) | null;
+    if (!okStatuses.includes(res.status) || json === null) {
+      // Never echo request bodies here — they can carry credentials.
+      throw new Error(
+        `${svc} /api/__test__/${route} failed: HTTP ${res.status} ${json?.error?.code ?? ""} ${json?.error?.message ?? ""}`.trim(),
+      );
+    }
+    return json;
+  }
+  return {
+    async mintInvite(email, ttlMinutes) {
+      const j = await testRoute<{ token?: string; publicRef?: string; expiresAt?: string; kind?: string }>(
+        "identity-svc",
+        "mint-invite",
+        { email, ttlMinutes },
+        [201],
+      );
+      if (!j.token || !j.expiresAt || j.kind !== "identity") {
+        throw new Error("identity-svc /api/__test__/mint-invite answered 201 without the {token, expiresAt, kind:\"identity\"} contract");
+      }
+      return { token: j.token, publicRef: j.publicRef, expiresAt: j.expiresAt, kind: "identity" };
+    },
+    async previewInvite(token) {
+      // REAL product preview route — no fixture header, token in the path only.
+      const res = await fetchImpl(`${base}/api/auth/invite/${encodeURIComponent(token)}`, {
+        headers: { accept: "application/json" },
+        redirect: "manual",
+      });
+      return { ok: res.status === 200, detail: `HTTP ${res.status}` };
+    },
+    async seedAccount(input) {
+      const j = await testRoute<{ userId?: string; created?: boolean }>("identity-svc", "seed-account", input, [200, 201]);
+      if (!j.userId) throw new Error("identity-svc /api/__test__/seed-account answered without a userId");
+      return { userId: j.userId, created: j.created === true };
+    },
+    async quizFixture(input) {
+      const j = await testRoute<{ quizId?: string; linked?: boolean; published?: boolean; questionCount?: number; submissionsCleared?: boolean }>(
+        "family-svc",
+        "quiz-fixture",
+        input,
+        [200],
+      );
+      if (!j.quizId) throw new Error("family-svc /api/__test__/quiz-fixture answered without a quizId");
+      return {
+        quizId: j.quizId,
+        linked: j.linked === true,
+        published: j.published === true,
+        questionCount: j.questionCount ?? 0,
+        submissionsCleared: j.submissionsCleared === true,
+      };
+    },
+    async homeworkAssignment(input) {
+      const j = await testRoute<{ assignmentId?: string; status?: string; problemCount?: number }>(
+        "tutor-svc",
+        "homework-assignment",
+        input,
+        [201],
+      );
+      if (!j.assignmentId) throw new Error("tutor-svc /api/__test__/homework-assignment answered without an assignmentId");
+      return { assignmentId: j.assignmentId, status: j.status as "READY", problemCount: j.problemCount ?? 0 };
+    },
+    async lessonSession(input) {
+      const j = await testRoute<{ sessionId?: string; status?: string }>("learning-svc", "lesson-session", input, [201]);
+      if (!j.sessionId) throw new Error("learning-svc /api/__test__/lesson-session answered without a sessionId");
+      return { sessionId: j.sessionId, status: j.status as "CONTENT_READY" };
+    },
+  };
+}
+
+function buildLiveApi(base: string, env: Record<string, string | undefined>): ControllerApi {
   const NATIVE = { "x-aivo-client": "native", accept: "application/json" };
 
   async function req(
@@ -254,6 +420,17 @@ function buildLiveApi(base: string): ControllerApi {
         }
         return { id: env.data.id, firstName: env.data.firstName ?? input.firstName, gradeBand: input.gradeBand, setupComplete: false };
       },
+      async createCaregiverInvite(session, learnerId, email) {
+        // REAL parent product route — the raw token appears ONLY in this 201
+        // response and leaves the controller only fingerprinted or via
+        // --secrets-out (never the manifest, never a log line).
+        const r = await req("POST", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/invite/caregiver`, { email }, session);
+        const j = r.json as { id?: string; publicRef?: string; token?: string; expiresAt?: string; error?: string } | null;
+        if (r.status !== 201 || !j?.id || !j.token) {
+          throw new Error(`collaboration invite creation failed: HTTP ${r.status} ${j?.error ?? ""}`.trim());
+        }
+        return { id: j.id, publicRef: j.publicRef ?? "", token: j.token, expiresAt: j.expiresAt ?? "" };
+      },
     },
     pin: {
       async set(session, learnerId, pin) {
@@ -275,14 +452,6 @@ function buildLiveApi(base: string): ControllerApi {
       },
     },
     invites: {
-      async createCollab(session, learnerId, email) {
-        const r = await req("POST", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/invite/caregiver`, { email }, session);
-        const j = r.json as { id?: string; publicRef?: string; token?: string; expiresAt?: string; error?: string } | null;
-        if (r.status !== 201 || !j?.id || !j.token) {
-          throw new Error(`collaboration invite creation failed: HTTP ${r.status} ${j?.error ?? ""}`.trim());
-        }
-        return { id: j.id, publicRef: j.publicRef ?? "", token: j.token, expiresAt: j.expiresAt ?? "" };
-      },
       async list(session, learnerId) {
         const r = await req("GET", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/invitations`, undefined, session);
         const j = r.json as { invitations?: InviteRecord[] } | InviteRecord[] | null;
@@ -351,15 +520,12 @@ function buildLiveApi(base: string): ControllerApi {
         return r.status === 200;
       },
     },
-    // DELIBERATELY ABSENT capability groups — no reachable staging API exists
-    // in this repo for them, so the core emits the named `unimplemented-api:`
-    // failure instead of a stub (see UNIMPLEMENTED_ROUTES in the core module):
-    //   identityInvite    (identity-svc district-invitations — DISTRICT_ADMIN only)
-    //   quiz              (family-svc teacher-quizzes — needs teacher↔learner linkage + an unsubmit route)
-    //   homework          (homework-svc — no deterministic fixture ingestion)
-    //   lessonRun         (no lesson-run seeding route anywhere)
-    //   caregiverAccount  (register allowlist excludes CAREGIVER)
-    //   therapistAccount  (register allowlist excludes THERAPIST)
+    // The staging fixture routes (/api/__test__/* via the BFF) are wired ONLY
+    // when FIXTURE_AUTH_TOKEN is present — absent, the group stays out of the
+    // api object and core fails the dependent aliases with the honest
+    // `fixture-auth:` class (see FIXTURE_AUTH_MISSING_DETAIL in the core
+    // module). A wired route answering 404 fails with `staging-test-mode:`.
+    ...(env.FIXTURE_AUTH_TOKEN ? { fixtures: buildFixturesApi(base, env.FIXTURE_AUTH_TOKEN) } : {}),
   };
   return api;
 }
@@ -386,8 +552,9 @@ async function main(): Promise<void> {
       revision: args.revision ?? undefined,
       requiredStateText,
       env: process.env,
+      only: args.only ?? undefined,
     },
-    { api: buildLiveApi(args.base), log },
+    { api: buildLiveApi(args.base, process.env), log },
   );
 
   // Local audit record (append-only JSONL) — written even when the verb failed.
@@ -401,6 +568,12 @@ async function main(): Promise<void> {
     mkdirSync(path.dirname(path.resolve(args.manifestOut)), { recursive: true });
     writeFileSync(args.manifestOut, `${result.serializedManifest}\n`);
     log(`manifest written → ${args.manifestOut}`);
+  }
+  if (args.secretsOut) {
+    // Leased raw tokens (invite aliases) — written ONLY here, mode 600, and
+    // written even when the verb fails so consumers see exactly what leased.
+    const count = writeSecretsOut(args.secretsOut, result.leasedSecrets);
+    log(`secrets-out written → ${args.secretsOut} (${count} leased name(s), mode 600 — values never logged)`);
   }
   if (args.json) {
     console.log(result.serializedManifest);
@@ -417,17 +590,31 @@ async function main(): Promise<void> {
       `\n✗ ${args.verb} FAILED for ${result.blockingFailures.length} alias(es): ` +
         result.blockingFailures.map((f) => f.alias).join(", "),
     );
-    log("  (aliases marked `unimplemented-api:` need the named service route exposed — see the runbook)");
+    log(
+      "  (`fixture-auth:` = provide FIXTURE_AUTH_TOKEN to this run; `staging-test-mode:` = enable the named " +
+        "*_TEST_MODE flag + FIXTURE_AUTH_TOKEN in infra/helm/aivo-service/values-staging.yaml — see the runbook)",
+    );
     process.exit(1);
   }
   log(`\n✓ ${args.verb} converged (${result.failures.length} non-blocking failure(s) recorded honestly in the manifest)`);
 }
 
-main().catch((err: unknown) => {
-  if (err instanceof ProductionRejectionError) {
-    console.error(err.message);
-    process.exit(3);
+// Only run as a CLI when executed directly — the unit tests import
+// buildFixturesApi/writeSecretsOut from this module without triggering main.
+const runDirectly = (() => {
+  try {
+    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+  } catch {
+    return false;
   }
-  console.error(String(err instanceof Error ? (err.stack ?? err.message) : err));
-  process.exit(1);
-});
+})();
+if (runDirectly) {
+  main().catch((err: unknown) => {
+    if (err instanceof ProductionRejectionError) {
+      console.error(err.message);
+      process.exit(3);
+    }
+    console.error(String(err instanceof Error ? (err.stack ?? err.message) : err));
+    process.exit(1);
+  });
+}

@@ -13,13 +13,18 @@
  *   - manifest assembly + the secret self-scan.
  *
  * The HTTP layer is INJECTED (`ControllerDeps.api`): the CLI wires real
- * staging calls, the unit tests wire an in-memory fake. Capability groups the
- * live CLI cannot wire (because the platform exposes no trusted staging route
- * for them) are simply absent from the live `api` object — this module then
- * emits the honest, machine-readable `unimplemented-api:` failure naming the
- * exact service route that must be exposed. The same seam is where a future
- * staging-only fixture-control API (approach 1) plugs in without rewriting
- * the convergence logic.
+ * staging calls, the unit tests wire an in-memory fake. The staging fixture
+ * routes (`/api/__test__/*`, header-authenticated with FIXTURE_AUTH_TOKEN)
+ * arrive as the `fixtures` capability group; when the CLI cannot wire it the
+ * affected aliases fail honestly with one of two machine-readable classes:
+ *
+ *   - `fixture-auth:`      FIXTURE_AUTH_TOKEN was not provided to the run, or
+ *   - `staging-test-mode:` the service answered 404 — its *_TEST_MODE flag /
+ *                          FIXTURE_AUTH_TOKEN are not enabled in
+ *                          infra/helm/aivo-service/values-staging.yaml.
+ *
+ * Capability groups with NO trusted staging route (none remain today beyond
+ * profile completion) keep the older `unimplemented-api:` prefix.
  *
  * Nothing here prints or embeds a secret: credentials/PINs/tokens travel only
  * through the injected env record and leave as `sha256:<12 hex>` fingerprints.
@@ -298,10 +303,12 @@ export interface GrantRecord {
 }
 
 /**
- * Capability groups. A group the live CLI cannot honestly wire (no trusted
- * staging route exists in this repo) is ABSENT — core then emits the named
- * `unimplemented-api:` failure from UNIMPLEMENTED_ROUTES below. The unit tests
- * inject fakes for both present and absent groups to prove both behaviors.
+ * Capability groups. A group the live CLI cannot honestly wire is ABSENT —
+ * core then emits the honest machine-readable failure for the aliases that
+ * need it (`fixture-auth:` when FIXTURE_AUTH_TOKEN was not provided;
+ * `staging-test-mode:` when a wired route answers 404 because the service's
+ * *_TEST_MODE flag is off). The unit tests inject fakes for present, absent,
+ * and dark-route groups to prove all three behaviors.
  */
 export interface ControllerApi {
   family: {
@@ -319,6 +326,18 @@ export interface ControllerApi {
     canonicalLearnerIds(session: Session): Promise<Set<string>>;
     /** POST /api/parent/learners — create canonical learner. */
     createLearner(session: Session, input: { firstName: string; gradeBand: string }): Promise<LearnerRecord>;
+    /**
+     * POST /api/bff/family/api/access/learner/:learnerId/invite/caregiver —
+     * the REAL parent product route (parent session, not a __test__ route).
+     * The raw invitation token is returned ONLY in this 201 response; it
+     * leaves the controller solely as a fingerprint (manifest) or through
+     * --secrets-out (leased, 0600 env file).
+     */
+    createCaregiverInvite(
+      session: Session,
+      learnerId: string,
+      email: string,
+    ): Promise<{ id: string; publicRef: string; token: string; expiresAt: string }>;
   };
   pin?: {
     /** POST /api/parent/learners/:id/pin — trusted guardian transaction (never a sign-in). */
@@ -332,12 +351,7 @@ export interface ControllerApi {
     configured(session: Session, learnerId: string): Promise<boolean>;
   };
   invites?: {
-    /** POST /api/access/learner/:learnerId/invite/caregiver — raw token returned ONLY at creation. */
-    createCollab(
-      session: Session,
-      learnerId: string,
-      email: string,
-    ): Promise<{ id: string; publicRef: string; token: string; expiresAt: string }>;
+    /** GET /api/access/learner/:learnerId/invitations — pending-invite housekeeping reads. */
     list(session: Session, learnerId: string): Promise<InviteRecord[]>;
     /** DELETE /api/access/invitations/:id — revoke a pending invitation. */
     remove(session: Session, inviteId: string): Promise<void>;
@@ -362,71 +376,86 @@ export interface ControllerApi {
     /** Best-effort POST /api/audit — staging audit ingestion (session-scoped). */
     post(session: Session, event: { action: string; resource: string; subjectId: string }): Promise<boolean>;
   };
-  // ── Capability groups with NO reachable staging route today (absent live) ──
-  identityInvite?: {
-    /** Would mint a fresh new-account identity invitation. */
-    create(session: Session, email: string): Promise<{ token: string; expiresAt: string }>;
-    preview(token: string): Promise<{ ok: boolean; detail: string }>;
-  };
-  quiz?: {
-    status(session: Session, learnerId: string): Promise<{ id: string; published: boolean; assigned: boolean; submitted: boolean } | null>;
-    createAssigned(session: Session, learnerId: string): Promise<{ id: string }>;
-    /** Unsubmit/replace a submitted quiz. */
-    reset(session: Session, quizId: string): Promise<void>;
-  };
-  homework?: {
-    status(session: Session, learnerId: string): Promise<{ id: string; ready: boolean; problemCount: number; sessionOpen: boolean } | null>;
-    seed(session: Session, learnerId: string): Promise<{ id: string }>;
-    reset(session: Session, assignmentId: string): Promise<void>;
-  };
-  lessonRun?: {
-    status(session: Session, learnerId: string): Promise<{ id: string; state: string } | null>;
-    seed(session: Session, learnerId: string): Promise<{ id: string }>;
-    reset(session: Session, runId: string): Promise<void>;
-  };
-  caregiverAccount?: {
-    /** Would mint/converge a CAREGIVER-role account (register allowlist excludes it). */
-    ensure(email: string, password: string): Promise<{ userId: string; created: boolean }>;
-  };
-  therapistAccount?: {
-    ensure(email: string, password: string): Promise<{ userId: string; created: boolean }>;
+  // ── Staging fixture-control routes (/api/__test__/* via the BFF) ──────────
+  /**
+   * The staging fixture capability group. Every op maps 1:1 onto a service
+   * fixture route reached through the staging BFF
+   * (`{base}/api/bff/{identity|family|tutor|learning}/api/__test__/...`) and
+   * MUST send `x-fixture-auth: $FIXTURE_AUTH_TOKEN` — the routes answer 404
+   * when the service's *_TEST_MODE flag is off or the header is wrong (the
+   * live wiring surfaces that as FixtureRouteDarkError so the affected alias
+   * fails with the `staging-test-mode:` class). The live CLI wires this group
+   * ONLY when FIXTURE_AUTH_TOKEN is present in the env; absent, the dependent
+   * aliases fail with the `fixture-auth:` class instead of a silent pass.
+   */
+  fixtures?: {
+    /** identity-svc POST /api/__test__/mint-invite {email, ttlMinutes?} → 201; raw token ONLY in this response. */
+    mintInvite(email: string, ttlMinutes: number): Promise<{ token: string; publicRef?: string; expiresAt: string; kind: "identity" }>;
+    /** REAL product preview route GET /api/auth/invite/:token (no fixture header) — verifies the mint. */
+    previewInvite(token: string): Promise<{ ok: boolean; detail: string }>;
+    /** identity-svc POST /api/__test__/seed-account → 200/201 {userId, created}; 409 on role mismatch (thrown). */
+    seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string }): Promise<{ userId: string; created: boolean }>;
+    /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
+    quizFixture(input: { teacherEmail: string; learnerId: string; title?: string }): Promise<{ quizId: string; linked: boolean; published: boolean; questionCount: number; submissionsCleared: boolean }>;
+    /** tutor-svc POST /api/__test__/homework-assignment → 201 READY assignment with adapted problems. */
+    homeworkAssignment(input: { learnerId: string; subject?: string; problems?: number; replaceExisting?: boolean }): Promise<{ assignmentId: string; status: "READY"; problemCount: number }>;
+    /** learning-svc POST /api/__test__/lesson-session → 201 CONTENT_READY (not-started) session for the learner. */
+    lessonSession(input: { learnerId: string; subject?: string; tutorSku?: string; tenantId?: string }): Promise<{ sessionId: string; status: "CONTENT_READY" }>;
   };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Honest-failure classes for a dark fixture path (machine-readable prefixes)
+// ─────────────────────────────────────────────────────────────────────────────
+
 /**
- * The honest map: aliases (or steps) with NO reachable staging API from this
- * repo, each naming the exact service route that must be exposed before the
- * controller can converge it. Machine-readable prefix `unimplemented-api:` is
- * asserted by the unit tests and consumed by the closure aggregator.
+ * Emitted (per dependent alias) when the run has no FIXTURE_AUTH_TOKEN, so the
+ * staging fixture routes cannot be called at all. Machine-readable prefix
+ * `fixture-auth:` — asserted by the unit tests and printed verbatim in
+ * manifests/summaries. Never a silent pass.
  */
-export const UNIMPLEMENTED_ROUTES: Partial<Record<FixtureAlias, string>> = {
-  "quiz.assigned_unsubmitted":
-    "unimplemented-api: family-svc POST /api/family/teacher/quizzes requires a TEACHER actor linked to learner.alpha " +
-    "(cross-tenant linkage via POST /api/teacher/enroll has no trusted fixture path) and no unsubmit/reset route exists " +
-    "(services/family-svc/src/routes/teacher-quizzes.ts exposes POST /api/family/quizzes/:id/submit but no inverse) — " +
-    "expose a staging fixture-control route before this alias can converge",
-  "homework.ready":
-    "unimplemented-api: homework-svc has no deterministic assignment-ingestion fixture route — the live path is " +
-    "POST /api/homework-sessions/:id/upload + /extract (services/homework-svc/src/routes/uploads.ts), which is " +
-    "content-pipeline-dependent and non-deterministic — expose a fixture ingestion route returning a READY assignment",
-  "lesson_run.beta_not_started":
-    "unimplemented-api: no service exposes lesson-run seeding — lesson_runs rows are written only by the live lesson " +
-    "flow and read by services/family-svc/src/routes/parent-dashboard.ts — expose a learning-svc/family-svc fixture " +
-    "route that creates a NOT-STARTED run for a learner",
-  "invite.identity_new_account":
-    "unimplemented-api: new-account identity invitations are minted only by DISTRICT_ADMIN actors " +
-    "(services/identity-svc/src/routes/district-invitations.ts; previewed via GET /api/auth/invite/:token) — " +
-    "no B2C staging route mints one, so per-suite leasing needs a fixture-control mint route",
-  "caregiver.primary":
-    "unimplemented-api: self-serve registration excludes CAREGIVER (apps/web/src/app/api/auth/register/route.ts " +
-    "ALLOWED_ROLES); CAREGIVER-role accounts are only created via the district invite-accept flow " +
-    "(services/identity-svc/src/routes/auth.ts POST /api/auth/invite/:token/accept) whose mint requires DISTRICT_ADMIN — " +
-    "expose a staging fixture-control account mint before this alias can converge",
-  "therapist.primary":
-    "unimplemented-api: self-serve registration excludes THERAPIST (apps/web/src/app/api/auth/register/route.ts " +
-    "ALLOWED_ROLES); THERAPIST-role accounts are only created via the district invite-accept flow " +
-    "(services/identity-svc/src/routes/auth.ts) — expose a staging fixture-control account mint before this alias can converge",
-};
+export const FIXTURE_AUTH_MISSING_DETAIL =
+  "fixture-auth: FIXTURE_AUTH_TOKEN not provided — staging fixture routes stay dark without it " +
+  "(scripts/ops/staging-fixture-controller.md)";
+
+/** Services that expose /api/__test__ fixture routes, → their helm test-mode flag. */
+export const FIXTURE_SERVICES = {
+  "identity-svc": "IDENTITY_TEST_MODE",
+  "family-svc": "FAMILY_TEST_MODE",
+  "tutor-svc": "TUTOR_TEST_MODE",
+  "learning-svc": "LEARNING_TEST_MODE",
+} as const;
+export type FixtureService = keyof typeof FIXTURE_SERVICES;
+
+/**
+ * Detail for the second failure class: the token was provided but the service
+ * answered 404 — its /api/__test__ routes are not enabled on this deployment.
+ * Machine-readable prefix `staging-test-mode:`.
+ */
+export function stagingTestModeDetail(svc: FixtureService): string {
+  return (
+    `staging-test-mode: ${svc} is not exposing /api/__test__ fixture routes — ` +
+    `enable ${FIXTURE_SERVICES[svc]}=1 and FIXTURE_AUTH_TOKEN in infra/helm/aivo-service/values-staging.yaml`
+  );
+}
+
+/**
+ * Thrown by the live fixtures wiring when a /api/__test__ route answers 404
+ * (test mode off or wrong shared secret). The per-alias catch blocks surface
+ * `message` verbatim as the alias's failure detail.
+ */
+export class FixtureRouteDarkError extends Error {
+  readonly svc: FixtureService;
+  constructor(svc: FixtureService) {
+    super(stagingTestModeDetail(svc));
+    this.name = "FixtureRouteDarkError";
+    this.svc = svc;
+  }
+}
+
+function isRouteDark(err: unknown): err is FixtureRouteDarkError {
+  return err instanceof FixtureRouteDarkError || (err instanceof Error && err.name === "FixtureRouteDarkError");
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Controller options / result
@@ -444,6 +473,13 @@ export interface ControllerOptions {
   requiredStateText: string;
   /** Secret + config env (process.env in the CLI; a planted record in tests). */
   env: Record<string, string | undefined>;
+  /**
+   * Restrict the verb to these aliases (--only). Unselected aliases are
+   * excluded — reported `unverified` with an explicit reason, never mutated,
+   * never blocking. Unknown names throw before any API call (the CLI turns
+   * that into exit 2 with the valid list).
+   */
+  only?: readonly FixtureAlias[];
   now?: () => Date;
 }
 
@@ -472,6 +508,13 @@ export interface ControllerResult {
   failures: Array<{ alias: FixtureAlias; detail: string }>;
   /** Aliases whose failure blocks THIS verb (drives the exit code). */
   blockingFailures: Array<{ alias: FixtureAlias; detail: string }>;
+  /**
+   * Raw per-suite tokens leased THIS run, keyed by the env names
+   * ALIAS_ENV_BRIDGE assigns to the invite aliases (source of truth). These
+   * NEVER appear in the manifest, stdout, or logs — the CLI writes them only
+   * to the 0600 file named by --secrets-out.
+   */
+  leasedSecrets: Record<string, string>;
   audit: AuditEvent;
 }
 
@@ -542,6 +585,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const api = deps.api;
   const verb = opts.verb;
   const mutating = verb === "provision"; // account/learner creation only on provision
+
+  // --only: validate against the contract BEFORE any API call.
+  if (opts.only) {
+    const unknown = opts.only.filter((a) => !(FIXTURE_ALIASES as readonly string[]).includes(a));
+    if (unknown.length > 0) {
+      throw new Error(
+        `--only names unknown alias(es): ${unknown.join(", ")} — valid aliases: ${FIXTURE_ALIASES.join(", ")}`,
+      );
+    }
+  }
+  const only = opts.only && opts.only.length > 0 ? new Set<FixtureAlias>(opts.only) : null;
+  /** Is this alias selected for convergence on this run? */
+  const sel = (alias: FixtureAlias): boolean => !only || only.has(alias);
+
   const entries = new Map<FixtureAlias, FixtureEntry>();
   const put = (
     alias: FixtureAlias,
@@ -552,9 +609,34 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   ) => {
     entries.set(alias, { alias, resolvedIds, expectedState, fingerprints: {}, verification, action });
   };
-  const unimplemented = (alias: FixtureAlias) => {
-    put(alias, "reused", failedV(UNIMPLEMENTED_ROUTES[alias] ?? `unimplemented-api: no route known for ${alias}`));
+
+  // Raw per-suite tokens leased THIS run — env-name keyed per ALIAS_ENV_BRIDGE
+  // (the bridge is the source of truth for which env name each alias fills).
+  // Never serialized into the manifest; only --secrets-out receives them.
+  const leasedSecrets: Record<string, string> = {};
+  const leaseSecret = (alias: FixtureAlias, token: string) => {
+    for (const bridge of ALIAS_ENV_BRIDGE[alias] ?? []) {
+      if (bridge.secret) leasedSecrets[bridge.env] = token;
+    }
   };
+
+  // Honest failure when the fixtures capability group is absent: the env token
+  // is the reason live (the CLI wires the group whenever the token is set).
+  const fixturesDark = (alias: FixtureAlias) => {
+    put(
+      alias,
+      "reused",
+      failedV(
+        env.FIXTURE_AUTH_TOKEN
+          ? "fixture-auth: FIXTURE_AUTH_TOKEN is set but this entrypoint did not wire ControllerApi.fixtures — " +
+              "the live CLI wires the staging fixture routes whenever the token is present (scripts/ops/staging-fixture-controller.md)"
+          : FIXTURE_AUTH_MISSING_DETAIL,
+      ),
+    );
+  };
+  /** A 404 from a /api/__test__ route surfaces verbatim as `staging-test-mode:`; anything else gets the fallback. */
+  const darkOr = (err: unknown, fallback: string): string =>
+    isRouteDark(err) ? err.message : `${fallback}: ${err instanceof Error ? err.message : String(err)}`;
 
   // ── Credentials (env only — never argv, never printed) ─────────────────────
   const parentEmail = env.E2E_STAGING_PARENT_EMAIL ?? env.MAESTRO_PARENT_EMAIL ?? "";
@@ -578,7 +660,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("parent.primary", "reused", failedV("parent credentials not provided to this run (E2E_STAGING_PARENT_EMAIL/PASSWORD)"));
   } else {
     try {
-      if (mutating) {
+      if (mutating && sel("parent.primary")) {
         const reg = await api.family.register(parentEmail, parentPassword, "E2E Parent", "PARENT");
         parentAction = reg === "created" ? "created" : "reused";
         log(`[parent.primary] register: ${reg}`);
@@ -604,7 +686,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         const band = GRADE_BANDS[which];
         let learner = findCanonical(name);
         let action: FixtureEntry["action"] = "reused";
-        if (!learner && mutating) {
+        if (!learner && mutating && sel(alias)) {
           learner = await api.family.createLearner(session, { firstName: name, gradeBand: band });
           const after = await api.family.canonicalLearnerIds(session);
           if (!after.has(learner.id)) {
@@ -696,7 +778,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     try {
       let configured = await api.pin.configured(session, alphaId);
       let action: FixtureEntry["action"] = "reused";
-      if (!configured && mutating && pin) {
+      if (!configured && mutating && pin && sel("learner.pin")) {
         await api.pin.set(session, alphaId, pin);
         configured = await api.pin.configured(session, alphaId);
         action = "created";
@@ -724,7 +806,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
-      if (mutating) {
+      if (mutating && sel("learner.foreign")) {
         const reg = await api.family.register(foreignEmail, foreignPassword, "E2E Foreign", "PARENT");
         if (reg === "created") action = "created";
       }
@@ -732,7 +814,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const froster = await api.family.listLearners(fs);
       const fcanon = await api.family.canonicalLearnerIds(fs);
       let flearner = froster.find((l) => l.firstName === ALIAS_NAMES.foreign && fcanon.has(l.id));
-      if (!flearner && mutating) {
+      if (!flearner && mutating && sel("learner.foreign")) {
         flearner = await api.family.createLearner(fs, { firstName: ALIAS_NAMES.foreign, gradeBand: "g35" });
         action = "created";
       }
@@ -748,100 +830,96 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // ── content aliases with injectable capabilities ───────────────────────────
-  // quiz.assigned_unsubmitted
-  if (!api.quiz) {
-    unimplemented("quiz.assigned_unsubmitted");
+  // ── content aliases converged via the staging fixture routes ───────────────
+  // The /api/__test__ routes are converge-to-state WRITES (no read companion),
+  // so provision/reset call them and other verbs report honestly that they do
+  // not converge content fixtures — never a silent pass, never a fake read.
+  const contentConvergeVerb = verb === "provision" || verb === "reset";
+  const contentAction: FixtureEntry["action"] = verb === "reset" ? "reset" : "created";
+
+  // quiz.assigned_unsubmitted — family-svc POST /api/__test__/quiz-fixture
+  if (!api.fixtures) {
+    fixturesDark("quiz.assigned_unsubmitted");
+  } else if (!sel("quiz.assigned_unsubmitted")) {
+    /* excluded by --only — filled in by the exclusion pass below */
   } else if (!session || !alphaId) {
     put("quiz.assigned_unsubmitted", "reused", failedV("blocked: learner.alpha unresolved"));
+  } else if (!teacherEmail) {
+    put("quiz.assigned_unsubmitted", "reused", failedV("blocked: teacher email unavailable (MAESTRO_TEACHER_EMAIL or parent-derived) — the quiz fixture links a teacher"));
+  } else if (!contentConvergeVerb) {
+    put("quiz.assigned_unsubmitted", "reused", failedV(`fixture route POST /api/__test__/quiz-fixture is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
   } else {
     try {
-      let q = await api.quiz.status(session, alphaId);
-      let action: FixtureEntry["action"] = "reused";
-      if (!q && (verb === "provision")) {
-        q = { id: (await api.quiz.createAssigned(session, alphaId)).id, published: true, assigned: true, submitted: false };
-        action = "created";
-      }
-      if (q && q.submitted && (verb === "provision" || verb === "reset")) {
-        await api.quiz.reset(session, q.id);
-        q = { ...q, submitted: false };
-        action = "reset";
-      }
-      if (q && q.published && q.assigned && !q.submitted) {
-        put("quiz.assigned_unsubmitted", action, verified("quiz published+assigned+unsubmitted for learner.alpha"), { quizId: q.id }, { published: true, assigned: true, submitted: false });
-      } else if (!q) {
-        put("quiz.assigned_unsubmitted", "reused", failedV(`no assigned quiz exists and verb=${verb} does not create`));
+      const q = await api.fixtures.quizFixture({ teacherEmail, learnerId: alphaId });
+      if (q.published && q.linked && q.questionCount >= 1) {
+        put(
+          "quiz.assigned_unsubmitted",
+          contentAction,
+          verified(`quiz fixture converged: published, teacher-linked, ${q.questionCount} question(s), submissions cleared`),
+          { quizId: q.quizId },
+          { published: true, assigned: true, submitted: false, questionCount: q.questionCount },
+        );
       } else {
-        put("quiz.assigned_unsubmitted", action, failedV(`quiz state not converged (published=${q.published} assigned=${q.assigned} submitted=${q.submitted})`), { quizId: q.id });
+        put("quiz.assigned_unsubmitted", "reused", failedV(`quiz fixture route answered but did not converge (published=${q.published} linked=${q.linked} questions=${q.questionCount})`), { quizId: q.quizId });
       }
     } catch (err) {
-      put("quiz.assigned_unsubmitted", "reused", failedV(`quiz convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+      put("quiz.assigned_unsubmitted", "reused", failedV(darkOr(err, "quiz fixture convergence errored")));
     }
   }
 
-  // homework.ready
-  if (!api.homework) {
-    unimplemented("homework.ready");
+  // homework.ready — tutor-svc POST /api/__test__/homework-assignment
+  if (!api.fixtures) {
+    fixturesDark("homework.ready");
+  } else if (!sel("homework.ready")) {
+    /* excluded by --only */
   } else if (!session || !alphaId) {
     put("homework.ready", "reused", failedV("blocked: learner.alpha unresolved"));
+  } else if (!contentConvergeVerb) {
+    put("homework.ready", "reused", failedV(`fixture route POST /api/__test__/homework-assignment is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
   } else {
     try {
-      let hw = await api.homework.status(session, alphaId);
-      let action: FixtureEntry["action"] = "reused";
-      if (!hw && verb === "provision") {
-        hw = { id: (await api.homework.seed(session, alphaId)).id, ready: true, problemCount: 1, sessionOpen: false };
-        action = "created";
-      }
-      if (hw && hw.sessionOpen && (verb === "provision" || verb === "reset")) {
-        await api.homework.reset(session, hw.id);
-        hw = { ...hw, sessionOpen: false };
-        action = "reset";
-      }
-      if (hw && hw.ready && hw.problemCount >= 1 && !hw.sessionOpen) {
-        put("homework.ready", action, verified("assignment READY with ≥1 adapted problem; session resettable"), { assignmentId: hw.id }, { ready: true, problemCount: hw.problemCount });
-      } else if (!hw) {
-        put("homework.ready", "reused", failedV(`no READY assignment exists and verb=${verb} does not create`));
+      const hw = await api.fixtures.homeworkAssignment({ learnerId: alphaId, ...(verb === "reset" ? { replaceExisting: true } : {}) });
+      if (hw.status === "READY" && hw.problemCount >= 1) {
+        put("homework.ready", contentAction, verified(`assignment READY with ${hw.problemCount} adapted problem(s)`), { assignmentId: hw.assignmentId }, { ready: true, problemCount: hw.problemCount });
       } else {
-        put("homework.ready", action, failedV(`assignment not converged (ready=${hw.ready} problems=${hw.problemCount} sessionOpen=${hw.sessionOpen})`), { assignmentId: hw.id });
+        put("homework.ready", "reused", failedV(`homework fixture route answered but did not converge (status=${hw.status} problems=${hw.problemCount})`), { assignmentId: hw.assignmentId });
       }
     } catch (err) {
-      put("homework.ready", "reused", failedV(`homework convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+      put("homework.ready", "reused", failedV(darkOr(err, "homework fixture convergence errored")));
     }
   }
 
-  // lesson_run.beta_not_started
-  if (!api.lessonRun) {
-    unimplemented("lesson_run.beta_not_started");
+  // lesson_run.beta_not_started — learning-svc POST /api/__test__/lesson-session
+  if (!api.fixtures) {
+    fixturesDark("lesson_run.beta_not_started");
+  } else if (!sel("lesson_run.beta_not_started")) {
+    /* excluded by --only */
   } else if (!session || !betaId) {
     put("lesson_run.beta_not_started", "reused", failedV("blocked: learner.beta unresolved"));
+  } else if (!contentConvergeVerb) {
+    put("lesson_run.beta_not_started", "reused", failedV(`fixture route POST /api/__test__/lesson-session is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
   } else {
     try {
-      let run = await api.lessonRun.status(session, betaId);
-      let action: FixtureEntry["action"] = "reused";
-      if (!run && verb === "provision") {
-        run = { id: (await api.lessonRun.seed(session, betaId)).id, state: "not-started" };
-        action = "created";
-      }
-      if (run && run.state !== "not-started" && (verb === "provision" || verb === "reset")) {
-        await api.lessonRun.reset(session, run.id);
-        run = { ...run, state: "not-started" };
-        action = "reset";
-      }
-      if (run && run.state === "not-started") {
-        put("lesson_run.beta_not_started", action, verified("not-started lesson run addressed to learner.beta"), { runId: run.id, learnerId: betaId }, { state: "not-started" });
-      } else if (!run) {
-        put("lesson_run.beta_not_started", "reused", failedV(`no lesson run exists and verb=${verb} does not create`));
+      const run = await api.fixtures.lessonSession({ learnerId: betaId });
+      if (run.status === "CONTENT_READY") {
+        put("lesson_run.beta_not_started", contentAction, verified("CONTENT_READY (not-started) lesson session addressed to learner.beta"), { sessionId: run.sessionId, learnerId: betaId }, { state: "not-started", status: "CONTENT_READY" });
       } else {
-        put("lesson_run.beta_not_started", action, failedV(`lesson run state=${run.state}, expected not-started`), { runId: run.id });
+        put("lesson_run.beta_not_started", "reused", failedV(`lesson-session fixture answered status=${run.status}, expected CONTENT_READY`), { sessionId: run.sessionId });
       }
     } catch (err) {
-      put("lesson_run.beta_not_started", "reused", failedV(`lesson-run convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+      put("lesson_run.beta_not_started", "reused", failedV(darkOr(err, "lesson-session fixture convergence errored")));
     }
   }
 
   // ── invite.collaboration_existing_account (per-suite lease) ────────────────
+  // Minted through the REAL parent product route (family capability group):
+  // POST /api/bff/family/api/access/learner/:learnerId/invite/caregiver — the
+  // raw token appears ONLY in that 201 response, leaves the manifest as a
+  // fingerprint, and reaches consumers only through --secrets-out.
   if (!api.invites) {
-    put("invite.collaboration_existing_account", "reused", failedV("unimplemented-api: invites capability not wired (expected family-svc POST /api/access/learner/:learnerId/invite/caregiver via the BFF)"));
+    put("invite.collaboration_existing_account", "reused", failedV("unimplemented-api: invites list/revoke capability not wired (expected GET /api/access/learner/:learnerId/invitations + DELETE /api/access/invitations/:id via the BFF)"));
+  } else if (!sel("invite.collaboration_existing_account")) {
+    /* excluded by --only */
   } else if (!session || !alphaId) {
     put("invite.collaboration_existing_account", "reused", failedV("blocked: learner.alpha unresolved"));
   } else {
@@ -869,8 +947,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             /* stale-invite removal is best-effort */
           }
         }
-        const fresh = await api.invites!.createCollab(session!, alphaId, collabEmail);
+        const fresh = await api.family.createCaregiverInvite(session!, alphaId, collabEmail);
         mintedTokenFp = fingerprint(fresh.token);
+        leaseSecret("invite.collaboration_existing_account", fresh.token);
         inviteRef = fresh;
         action = "renewed";
       };
@@ -879,8 +958,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // Renew ALWAYS re-leases: consumed/expired/held tokens are replaced.
         await rotate();
       } else if (!inviteRef && (verb === "provision")) {
-        const fresh = await api.invites.createCollab(session, alphaId, collabEmail);
+        const fresh = await api.family.createCaregiverInvite(session, alphaId, collabEmail);
         mintedTokenFp = fingerprint(fresh.token);
+        leaseSecret("invite.collaboration_existing_account", fresh.token);
         inviteRef = fresh;
         action = "created";
       } else if (verb === "cleanup") {
@@ -915,23 +995,30 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // ── invite.identity_new_account (per-suite lease — unimplemented live) ─────
-  if (!api.identityInvite) {
-    unimplemented("invite.identity_new_account");
-  } else if (!session) {
-    put("invite.identity_new_account", "reused", failedV("blocked: parent.primary session unavailable"));
+  // ── invite.identity_new_account (per-suite lease via the fixture mint) ─────
+  // identity-svc POST /api/__test__/mint-invite, TTL from required-state.yaml
+  // leases.inviteTtlMinutes; verified through the REAL preview route
+  // GET /api/auth/invite/:token. The raw token is leased (--secrets-out) and
+  // fingerprinted — never serialized.
+  if (!api.fixtures) {
+    fixturesDark("invite.identity_new_account");
+  } else if (!sel("invite.identity_new_account")) {
+    /* excluded by --only */
+  } else if (!parentEmail) {
+    put("invite.identity_new_account", "reused", failedV("blocked: parent email unavailable to derive a fresh recipient (E2E_STAGING_PARENT_EMAIL)"));
   } else {
     try {
       if (verb === "provision" || verb === "renew") {
-        const minted = await api.identityInvite.create(session, deriveEmail(parentEmail, `new-${now.getTime()}`));
-        const preview = await api.identityInvite.preview(minted.token);
+        const minted = await api.fixtures.mintInvite(deriveEmail(parentEmail, `new-${now.getTime()}`), state.inviteTtlMinutes);
+        leaseSecret("invite.identity_new_account", minted.token);
+        const preview = await api.fixtures.previewInvite(minted.token);
         if (preview.ok) {
           const entry: FixtureEntry = {
             alias: "invite.identity_new_account",
-            resolvedIds: {},
-            expectedState: { lifecycle: "unconsumed", withinTtl: true },
+            resolvedIds: minted.publicRef ? { publicRef: minted.publicRef } : {},
+            expectedState: { lifecycle: "unconsumed", withinTtl: true, kind: minted.kind, ttlMinutes: state.inviteTtlMinutes },
             fingerprints: { MAESTRO_INVITE_TOKEN: fingerprint(minted.token) },
-            verification: verified("fresh new-account identity invitation minted; preview answers the identity-invite contract"),
+            verification: verified(`fresh new-account identity invitation minted (ttl ${state.inviteTtlMinutes}m); preview answers the identity-invite contract`),
             action: verb === "renew" ? "renewed" : "created",
           };
           entries.set("invite.identity_new_account", entry);
@@ -942,7 +1029,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         put("invite.identity_new_account", "reused", failedV("per-suite token: only provision/renew mint one — a stored token is never verified as reusable"));
       }
     } catch (err) {
-      put("invite.identity_new_account", "reused", failedV(`identity-invite convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+      put("invite.identity_new_account", "reused", failedV(darkOr(err, "identity-invite mint errored")));
     }
   }
 
@@ -966,38 +1053,35 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // ── caregiver.primary / therapist.primary (accounts) ───────────────────────
-  if (!api.caregiverAccount) {
-    unimplemented("caregiver.primary");
-  } else {
-    try {
-      const email = env.MAESTRO_CAREGIVER_EMAIL ?? deriveEmail(parentEmail, "e2e-caregiver");
-      const password = env.MAESTRO_CAREGIVER_PASSWORD ?? (parentPassword ? `${parentPassword}Cg5!` : "");
-      const res = mutating ? await api.caregiverAccount.ensure(email, password) : { userId: "", created: false };
-      const tok = await api.family.tokenSignIn(email, password);
-      if (tok.ok) {
-        put("caregiver.primary", res.created ? "created" : "reused", verified(`caregiver sign-in ok (${tok.detail})`), res.userId ? { userId: res.userId } : {}, { role: "CAREGIVER" });
-      } else {
-        put("caregiver.primary", "reused", failedV(`caregiver sign-in failed: ${tok.detail}`));
-      }
-    } catch (err) {
-      put("caregiver.primary", "reused", failedV(`caregiver convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+  // Seeded via identity-svc POST /api/__test__/seed-account (self-serve
+  // registration excludes these roles); verified with a native token sign-in.
+  for (const which of [
+    { alias: "caregiver.primary" as FixtureAlias, role: "CAREGIVER" as const, tag: "e2e-caregiver", name: "E2E Caregiver", emailEnv: "MAESTRO_CAREGIVER_EMAIL", passwordEnv: "MAESTRO_CAREGIVER_PASSWORD", suffix: "Cg5!" },
+    { alias: "therapist.primary" as FixtureAlias, role: "THERAPIST" as const, tag: "e2e-therapist", name: "E2E Therapist", emailEnv: "MAESTRO_THERAPIST_EMAIL", passwordEnv: "MAESTRO_THERAPIST_PASSWORD", suffix: "Th5!" },
+  ]) {
+    if (!api.fixtures) {
+      fixturesDark(which.alias);
+      continue;
     }
-  }
-  if (!api.therapistAccount) {
-    unimplemented("therapist.primary");
-  } else {
+    if (!sel(which.alias)) continue; // excluded by --only
     try {
-      const email = env.MAESTRO_THERAPIST_EMAIL ?? deriveEmail(parentEmail, "e2e-therapist");
-      const password = env.MAESTRO_THERAPIST_PASSWORD ?? (parentPassword ? `${parentPassword}Th5!` : "");
-      const res = mutating ? await api.therapistAccount.ensure(email, password) : { userId: "", created: false };
+      const email = env[which.emailEnv] ?? (parentEmail ? deriveEmail(parentEmail, which.tag) : "");
+      const password = env[which.passwordEnv] ?? (parentPassword ? `${parentPassword}${which.suffix}` : "");
+      if (!email || !password) {
+        put(which.alias, "reused", failedV(`${which.role.toLowerCase()} credentials unavailable (derive from parent secret or set ${which.emailEnv}/${which.passwordEnv})`));
+        continue;
+      }
+      const res = mutating
+        ? await api.fixtures.seedAccount({ email, password, role: which.role, name: which.name })
+        : { userId: "", created: false };
       const tok = await api.family.tokenSignIn(email, password);
       if (tok.ok) {
-        put("therapist.primary", res.created ? "created" : "reused", verified(`therapist sign-in ok (${tok.detail})`), res.userId ? { userId: res.userId } : {}, { role: "THERAPIST" });
+        put(which.alias, res.created ? "created" : "reused", verified(`${which.role.toLowerCase()} sign-in ok (${tok.detail})`), res.userId ? { userId: res.userId } : {}, { role: which.role });
       } else {
-        put("therapist.primary", "reused", failedV(`therapist sign-in failed: ${tok.detail}`));
+        put(which.alias, "reused", failedV(`${which.role.toLowerCase()} sign-in failed: ${tok.detail}`));
       }
     } catch (err) {
-      put("therapist.primary", "reused", failedV(`therapist convergence errored: ${err instanceof Error ? err.message : String(err)}`));
+      put(which.alias, "reused", failedV(darkOr(err, `${which.role.toLowerCase()} seed-account convergence errored`)));
     }
   }
 
@@ -1007,7 +1091,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
-      if (mutating) {
+      if (mutating && sel("teacher.primary")) {
         const reg = await api.family.register(teacherEmail, teacherPassword, "E2E Teacher", "TEACHER");
         if (reg === "created") action = "created";
       }
@@ -1046,7 +1130,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (!grant) {
         put("caregiver.restricted", "reused", failedV("no active caregiver grant on learner.alpha to restrict"));
       } else if (grant.permissions.includes(withheldSection)) {
-        if (verb === "provision" || verb === "reset") {
+        if ((verb === "provision" || verb === "reset") && sel("caregiver.restricted")) {
           await api.grants.patchPermissions(session, grant.id, grant.permissions.filter((p) => p !== withheldSection));
           put("caregiver.restricted", "repaired", verified(`grant now WITHHOLDS section "${withheldSection}"`), { grantId: grant.id, withheldSection }, { sectionWithheld: true });
         } else {
@@ -1087,7 +1171,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         const preferred = env.MAESTRO_PRO_SUBJECT;
         let action: FixtureEntry["action"] = "reused";
         const eligibleUnselected = () => sub.selectable.filter((s) => !sub.selected.includes(s));
-        if (preferred && sub.selected.includes(preferred) && (verb === "provision" || verb === "reset")) {
+        if (preferred && sub.selected.includes(preferred) && (verb === "provision" || verb === "reset") && sel("billing.pro_upgrade_subject")) {
           await api.billing.putSubjects(session, alphaId, sub.selected.filter((s) => s !== preferred));
           sub = await api.billing.subjects(session, alphaId);
           action = "reset";
@@ -1111,6 +1195,25 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (!bridge.secret) continue;
       const value = env[bridge.env];
       if (value) entry.fingerprints[bridge.env] = fingerprint(value);
+    }
+  }
+
+  // ── --only: unselected aliases are EXCLUDED, with an explicit reason ───────
+  // (unverified + reason, never a silent pass, never blocking — they were not
+  // required by this restricted run).
+  if (only) {
+    const reason = `excluded by --only (${verb} restricted to: ${[...only].join(", ")})`;
+    for (const alias of FIXTURE_ALIASES) {
+      if (!only.has(alias)) {
+        entries.set(alias, {
+          alias,
+          resolvedIds: {},
+          expectedState: {},
+          fingerprints: {},
+          verification: { status: "unverified", reason },
+          action: "reused",
+        });
+      }
     }
   }
 
@@ -1147,9 +1250,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   assertValidManifest(manifest);
 
   // SECRET SELF-CHECK: refuse to hand back a manifest that embeds any secret
-  // env value. This runs on the exact serialization the CLI would write.
+  // env value OR any raw token leased this run. This runs on the exact
+  // serialization the CLI would write.
   const serializedManifest = JSON.stringify(manifest, null, 2);
   const leaks = scanForSecretLeaks(serializedManifest, env);
+  for (const [name, value] of Object.entries(leasedSecrets)) {
+    if (value && value.length >= 4 && serializedManifest.includes(value)) leaks.push(`leased:${name}`);
+  }
   if (leaks.length > 0) {
     throw new Error(
       `SECRET LEAK REFUSAL: serialized manifest contains the value of secret env var(s) [${leaks.join(", ")}] — refusing to emit it`,
@@ -1190,5 +1297,5 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  return { manifest, serializedManifest, failures, blockingFailures, audit };
+  return { manifest, serializedManifest, failures, blockingFailures, leasedSecrets, audit };
 }

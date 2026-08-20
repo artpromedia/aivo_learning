@@ -11,25 +11,54 @@ It replaces manual repository-variable maintenance: instead of hand-curating
 node --experimental-strip-types scripts/ops/staging-fixture-controller.mts <verb> \
   --base https://staging.aivolearning.com \
   [--namespace <ns>] [--platform shared|android|ios|web] \
-  [--manifest-out <path>] [--revision rYYYY-MM-DD.N] [--json] [--audit-log <path>]
+  [--manifest-out <path>] [--revision rYYYY-MM-DD.N] [--json] [--audit-log <path>] \
+  [--only <alias1,alias2,...>] [--secrets-out <path>]
 ```
 
 Credentials come from **env only** (never argv — argv leaks into `ps`):
 `E2E_STAGING_PARENT_EMAIL` / `E2E_STAGING_PARENT_PASSWORD` (`MAESTRO_PARENT_*`
-fallbacks), `MAESTRO_LEARNER_PIN_D1..D4`, `MAESTRO_TEACHER_*`, etc. In CI, run
-it from the **Provision — Staging E2E fixtures** workflow (`workflow_dispatch`
-inputs `verb` + `platform`); the manifest uploads as artifact
-`journey-fixture-manifest-<run id>` and a no-secrets table lands in the step
-summary.
+fallbacks), `MAESTRO_LEARNER_PIN_D1..D4`, `MAESTRO_TEACHER_*`, etc. —
+**plus `FIXTURE_AUTH_TOKEN`**, the shared secret that unlocks the staging
+fixture routes (`/api/__test__/*` per service, reached through the BFF). When
+`FIXTURE_AUTH_TOKEN` is absent, the `fixtures` capability group is not wired
+and the aliases that need it fail honestly with the `fixture-auth:` class
+(below) — never a silent pass. In CI, run it from the **Provision — Staging
+E2E fixtures** workflow (`workflow_dispatch` inputs `verb` + `platform`); the
+manifest uploads as artifact `journey-fixture-manifest-<run id>` and a
+no-secrets table lands in the step summary.
+
+### `--only <alias1,alias2,...>`
+
+Restricts the verb to a subset of aliases. Unselected aliases are **excluded**
+(`unverified` with an explicit `excluded by --only` reason in the manifest),
+never mutated, and never counted as blocking. Unknown names exit **2** with
+the valid alias list. Device-lab jobs lease per-job invite tokens with:
+
+```
+node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+  --base <staging> \
+  --only invite.identity_new_account,invite.collaboration_existing_account \
+  --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
+```
+
+### `--secrets-out <path>`
+
+Leased raw invite tokens NEVER appear in the manifest (fingerprints only,
+`sha256:<12 hex>`) or on stdout/stderr. `--secrets-out` writes the tokens
+leased **this run** as an env-format file (`NAME=value` per line, file mode
+**600**), keyed by the env names `e2e/fixtures/schema.ts` `ALIAS_ENV_BRIDGE`
+assigns to the invite aliases (`MAESTRO_INVITE_TOKEN`,
+`MAESTRO_COLLAB_INVITE_TOKEN`). Consumers (`mobile-e2e.yml`) mask each value
+with `::add-mask::` before exporting it into the job.
 
 ## Verbs
 
 | verb | what it does | exit-code scope |
 | --- | --- | --- |
-| `provision` | Converge everything convergeable: parent register (409-tolerated) → verified login; learners **alpha + beta** created only when absent (canonical grade bands `g35`/`k2`, screened against the family-svc canonical feed); foreign-tenant family; learner PIN via the guardian PIN route; collaboration invite minted only when no unconsumed one is inside TTL; caregiver-grant restriction; billing/resource reads. | any failed alias fails the run |
-| `verify` | Read-only semantic health per the `verify:` blocks — **no mutations** (no registers, no creates). Learner-PIN verification is a **config read** (`POST /api/auth/learner-profiles`, 409 `PIN_REQUIRED` = unset) — **never a sign-in attempt** (identity-svc's brute-force guard counts every attempt). | any failed alias fails the run |
-| `reset` | Re-arm mutated content state: unsubmit/replace quiz, reset homework session, reset lesson run, deselect the Pro subject. Where no reset API exists the alias fails with the named reason (below). | content aliases only |
-| `renew` | Re-lease per-suite tokens: pending collaboration invitations are revoked and a **fresh** one is minted (token fingerprinted, never stored); the lease window is re-computed from now + `ttlMinutes`. | invite aliases only |
+| `provision` | Converge everything convergeable: parent register (409-tolerated) → verified login; learners **alpha + beta** created only when absent (canonical grade bands `g35`/`k2`, screened against the family-svc canonical feed); foreign-tenant family; learner PIN via the guardian PIN route; collaboration invite minted only when no unconsumed one is inside TTL; caregiver/therapist accounts, identity invite, quiz, homework, and lesson session via the **staging fixture routes** (needs `FIXTURE_AUTH_TOKEN`); caregiver-grant restriction; billing/resource reads. | any failed alias fails the run |
+| `verify` | Read-only semantic health per the `verify:` blocks — **no mutations** (no registers, no creates, no fixture-route POSTs — those are converge WRITES, so the content fixture aliases report honestly that `verify` cannot converge them). Learner-PIN verification is a **config read** (`POST /api/auth/learner-profiles`, 409 `PIN_REQUIRED` = unset) — **never a sign-in attempt** (identity-svc's brute-force guard counts every attempt). | any failed alias fails the run |
+| `reset` | Re-arm mutated content state: re-converge the quiz via `/api/__test__/quiz-fixture` (clears submissions), replace the homework assignment (`replaceExisting: true`), re-seed the lesson session, deselect the Pro subject. | content aliases only |
+| `renew` | Re-lease per-suite tokens: pending collaboration invitations are revoked and a **fresh** one is minted via the real parent product route; a fresh identity invite is minted via `/api/__test__/mint-invite` with `ttl = leases.inviteTtlMinutes`. Tokens are fingerprinted in the manifest and exported raw only via `--secrets-out`; the lease window is re-computed from now + `ttlMinutes`. | invite aliases only |
 | `cleanup` | Mark the lease complete and remove per-run artifacts (pending invitations this controller created). **Never deletes the durable family accounts or learners.** | artifact-removal errors only |
 
 ## Lease model
@@ -59,10 +88,10 @@ This check lives **inside** `runController` in
 deliberately **no flag** that skips it, and a `required-state.yaml` missing the
 rejection rules also refuses to run. The unit tests pin both axes.
 
-## What converges via real APIs today (approach 2)
+## What converges via real APIs today
 
-All through the product's own public staging surface (web BFF), same as the
-existing provisioner:
+Through the product's own public staging surface (web BFF), same as the
+existing provisioner — plus the staging fixture routes (next section):
 
 | alias | converge / verify APIs |
 | --- | --- |
@@ -70,70 +99,117 @@ existing provisioner:
 | `learner.alpha`, `learner.beta` | `GET/POST /api/parent/learners` + canonical screen via `GET /api/bff/family/api/family/activity-feed/:userId` (web-local ghost rows are never trusted). DOB: the create route carries no DOB, so the manifest records **explicit unknown-age semantics** (legal per the contract — never age 0 as data). Profile completion (`setupComplete`) is **verified but not convergeable** — see the honest list. |
 | `learner.foreign` | Same chain as the derived foreign family (`+e2e-foreign`), tenant distinctness asserted |
 | `learner.pin` | Converge `POST /api/parent/learners/:id/pin` (trusted guardian transaction); verify `POST /api/auth/learner-profiles` config read — **never** a PIN sign-in |
-| `invite.collaboration_existing_account` | `POST /api/bff/family/api/access/learner/:id/invite/caregiver` (raw token is returned only at creation and leaves the controller only as a `sha256:<12>` fingerprint); list/revoke via `/api/access/.../invitations` |
-| `caregiver.restricted` (policy half) | `PATCH /api/bff/family/api/access/grants/:id/permissions` + grants read — reachable, but blocked today by `caregiver.primary` (below) |
+| `invite.collaboration_existing_account` | `POST /api/bff/family/api/access/learner/:id/invite/caregiver` — the REAL parent product route, in the required `family` capability group (raw token is returned only at creation; the manifest gets a `sha256:<12>` fingerprint and `--secrets-out` gets the raw value); list/revoke via `/api/access/.../invitations` |
+| `caregiver.restricted` (policy half) | `PATCH /api/bff/family/api/access/grants/:id/permissions` + grants read — unblocks automatically once `caregiver.primary` converges (fixture seed below) |
 | `teacher.primary` | `POST /api/auth/register` role `TEACHER` + native token verify |
 | `resource.article` | `GET /api/parent/resources` slug resolution (content is code-shipped; read-only contract) |
 | `billing.catalog` | `GET /api/bff/billing/api/billing/plans` — asserts plan **ids** `free/pro/premium` (never copy) |
 | `billing.pro_upgrade_subject` | `GET /api/billing/learners/:id/subjects`; reset re-arms via `PUT` (deselect) |
 
-## Honest list: aliases that FAIL pending a fixture-control API
+## The `fixtures` capability group (staging fixture routes)
 
-These are emitted as verification `failed` with a machine-readable
-`unimplemented-api:` detail (never `unverified`, never silently ok), and they
-fail the verbs scoped to them. Each names the exact route to expose
-(`UNIMPLEMENTED_ROUTES` in `staging-fixture-controller-core.mts` is the source
-of truth):
+Six aliases converge through the staging-only fixture routes — per-service
+`/api/__test__/*` surfaces reached through the BFF
+(`{base}/api/bff/{identity|family|tutor|learning}/api/__test__/...`), each
+gated by the service's `*_TEST_MODE=1` flag + `NODE_ENV !== "production"` +
+the shared-secret header `x-fixture-auth: $FIXTURE_AUTH_TOKEN` (wrong/missing
+header or test mode off ⇒ 404, indistinguishable from a route that does not
+exist):
 
-| alias | why it cannot converge today | route that must be exposed |
+| alias | fixture route (all POST, all via the BFF) | contract |
 | --- | --- | --- |
-| `quiz.assigned_unsubmitted` | `POST /api/family/teacher/quizzes` needs a TEACHER actor linked to `learner.alpha` (cross-tenant `POST /api/teacher/enroll` has no trusted fixture path) and **no unsubmit route exists** (`services/family-svc/src/routes/teacher-quizzes.ts` has `POST /api/family/quizzes/:id/submit` only) | a staging fixture-control quiz seed + `POST /api/family/quizzes/:id/unsubmit` |
-| `homework.ready` | the live path is `POST /api/homework-sessions/:id/upload` + `/extract` (`services/homework-svc/src/routes/uploads.ts`) — content-pipeline-dependent, non-deterministic | a fixture ingestion route returning a READY assignment with ≥1 adapted problem |
-| `lesson_run.beta_not_started` | no service seeds lesson runs; `lesson_runs` rows are written only by the live lesson flow (read in `services/family-svc/src/routes/parent-dashboard.ts`) | a learning-svc/family-svc fixture route creating a NOT-STARTED run |
-| `invite.identity_new_account` | new-account identity invitations are minted only by DISTRICT_ADMIN actors (`services/identity-svc/src/routes/district-invitations.ts`; previewed via `GET /api/auth/invite/:token`) | a staging fixture-control mint for a fresh, TTL'd new-account invite |
-| `caregiver.primary` | self-serve registration excludes CAREGIVER (`apps/web/src/app/api/auth/register/route.ts` `ALLOWED_ROLES`); CAREGIVER accounts exist only via the district invite-accept flow | a fixture-control account mint (or extend the register allowlist for staging) |
-| `therapist.primary` | same as above for THERAPIST | same |
-| `caregiver.restricted` | blocked **by** `caregiver.primary` — the restriction PATCH itself is reachable | unblocks automatically once `caregiver.primary` converges |
-| `learner.alpha`/`beta` **setup completion** | completing the profile needs a submitted parent assessment + completed baseline; finalizing the baseline by hand breaks the resume journey, and identity-svc's seed routes (`services/identity-svc/src/routes/test-helpers.ts`) require `IDENTITY_TEST_MODE=1`, which deployed staging never sets | a trusted, transactional profile-completion fixture route |
+| `invite.identity_new_account` | identity-svc `/api/__test__/mint-invite` `{email, ttlMinutes}` | 201 `{token, publicRef?, expiresAt, kind:"identity"}` — token TTL = `leases.inviteTtlMinutes`; verified via the REAL preview `GET /api/auth/invite/:token` |
+| `caregiver.primary` | identity-svc `/api/__test__/seed-account` `{email, password, role:"CAREGIVER", name?}` | 200/201 `{userId, created}`; 409 on role mismatch; verified via native token sign-in |
+| `therapist.primary` | identity-svc `/api/__test__/seed-account` (role `THERAPIST`) | same |
+| `quiz.assigned_unsubmitted` | family-svc `/api/__test__/quiz-fixture` `{teacherEmail, learnerId}` | 200 `{quizId, linked, published, questionCount, submissionsCleared}` — published+teacher-linked, submissions cleared |
+| `homework.ready` | tutor-svc `/api/__test__/homework-assignment` `{learnerId, replaceExisting?}` | 201 `{assignmentId, status:"READY", problemCount}` (`reset` sends `replaceExisting: true`) |
+| `lesson_run.beta_not_started` | learning-svc `/api/__test__/lesson-session` `{learnerId}` | 201 `{sessionId, status:"CONTENT_READY"}` for `learner.beta` |
 
-The services' existing `/api/__test__/*` helpers are **not** the answer as-is:
-they are gated behind `*_TEST_MODE=1` + `NODE_ENV !== "production"` and expose
-MFA-code reads — the fixture-control API (approach 1) must be a separate,
-narrowly-scoped, authenticated, audit-logged surface.
+These routes are converge **writes** with no read companion, so `provision`
+and `reset` call them; `verify` stays read-only and reports honestly that it
+cannot converge content fixtures. Converging `caregiver.primary` also unblocks
+the chained `caregiver.restricted`.
+
+## Honest failure classes when the fixture path is dark
+
+When the fixture path is unavailable the six aliases above fail with a
+machine-readable class (never `unverified`, never silently ok), and they fail
+the verbs scoped to them:
+
+| class (detail prefix) | meaning | fix |
+| --- | --- | --- |
+| `fixture-auth: FIXTURE_AUTH_TOKEN not provided — staging fixture routes stay dark without it (scripts/ops/staging-fixture-controller.md)` | the run has no `FIXTURE_AUTH_TOKEN`, so the `fixtures` capability group was never wired | provide the `FIXTURE_AUTH_TOKEN` secret to the workflow/job |
+| `staging-test-mode: <svc> is not exposing /api/__test__ fixture routes — enable <SVC>_TEST_MODE=1 and FIXTURE_AUTH_TOKEN in infra/helm/aivo-service/values-staging.yaml` | the token was sent but the service answered **404** — its test-mode flag is off (or the shared secret does not match the service's) | enable the flags in staging helm values (next section) |
+
+Source of truth: `FIXTURE_AUTH_MISSING_DETAIL` / `stagingTestModeDetail()` in
+`staging-fixture-controller-core.mts` (asserted verbatim by the unit tests).
+
+Still honestly unimplemented (unchanged `unimplemented-api:` prefix):
+`learner.alpha`/`beta` **setup completion** — completing the profile needs a
+submitted parent assessment + completed baseline, and finalizing the baseline
+by hand breaks the resume journey; a trusted, transactional profile-completion
+fixture route remains future work.
+
+## Enabling the routes in staging
+
+The fixture routes ship dark. To light them up, set the per-service test-mode
+flags **and** the shared secret in
+`infra/helm/aivo-service/values-staging.yaml` (staging values only — the
+routes additionally refuse to register when `NODE_ENV === "production"`):
+
+- `IDENTITY_TEST_MODE: "1"` (identity-svc — mint-invite, seed-account)
+- `FAMILY_TEST_MODE: "1"` (family-svc — quiz-fixture)
+- `TUTOR_TEST_MODE: "1"` (tutor-svc — homework-assignment)
+- `LEARNING_TEST_MODE: "1"` (learning-svc — lesson-session)
+- `FIXTURE_AUTH_TOKEN: <shared secret>` on each of those services, matching
+  the CI secret of the same name
+
+Every controller call sends `x-fixture-auth: $FIXTURE_AUTH_TOKEN`; a service
+missing its flag or secret answers 404 and the controller reports the exact
+`staging-test-mode:` detail naming the flag to fix.
 
 ## Security posture — the safe-architecture ladder
 
-1. **Staging-only fixture-control API (preferred future).** Service-side,
-   authenticated, audit-logged converge routes compiled out of production
-   images. This CLI is built to migrate onto it: each capability group in
-   `ControllerApi` (core module) maps 1:1 onto such an API — when it exists,
-   only the deps builder in `staging-fixture-controller.mts` changes; the
-   convergence logic, manifest and unit tests carry over unchanged.
-2. **This CLI (current).** A trusted operations CLI driving the same public
-   staging HTTP APIs the product uses — every mutation stays on the product's
-   own audited, scoped write paths. Where no API exists it fails honestly (see
-   above), never stubs.
+1. **Staging-only fixture-control API (now live for six aliases).**
+   Service-side, header-authenticated (`x-fixture-auth`), staging-gated
+   (`*_TEST_MODE=1` + `NODE_ENV !== "production"`) converge routes — the
+   `fixtures` capability group above maps 1:1 onto them; the deps builder in
+   `staging-fixture-controller.mts` (`buildFixturesApi`) is the only live
+   wiring, and the convergence logic, manifest and unit tests are
+   transport-agnostic.
+2. **This CLI (everything else).** A trusted operations CLI driving the same
+   public staging HTTP APIs the product uses — every other mutation stays on
+   the product's own audited, scoped write paths. Where no API exists it fails
+   honestly (see above), never stubs.
 3. **Direct DB access from CI (rejected).** **Never happens in this CLI**: no
    DB connection, no `STAGING_DATABASE_URL`, no kubeconfig, no relay pod.
    (The separate `import-bank` workflow job keeps its tunnel for the frozen
    assessment bank — content import, not fixture mutation.)
 
 Secret hygiene: manifests carry `sha256:<12 hex>` fingerprints only; a
-self-check scans the serialized manifest for every secret env value and refuses
-to write on a hit (including adversarial API responses that echo a secret
-back). Audit: every invocation appends a JSONL line (timestamp, verb,
-namespace, aliases touched, outcome) to `--audit-log` (default
-`$GITHUB_WORKSPACE/journey-fixture-audit.jsonl`) and best-effort POSTs to the
-session-scoped web `/api/audit` ingestion route; there is no unauthenticated
-staging audit API, so the local log + the workflow step summary is the audit
-record when that POST is refused.
+self-check scans the serialized manifest for every secret env value **and
+every token leased this run** and refuses to write on a hit (including
+adversarial API responses that echo a secret back). Leased raw tokens exist
+outside process memory only in the `--secrets-out` file (mode 600) — never on
+stdout/stderr, never in the audit log. Audit: every invocation appends a JSONL
+line (timestamp, verb, namespace, aliases touched, outcome) to `--audit-log`
+(default `$GITHUB_WORKSPACE/journey-fixture-audit.jsonl`) and best-effort
+POSTs to the session-scoped web `/api/audit` ingestion route; there is no
+unauthenticated staging audit API, so the local log + the workflow step
+summary is the audit record when that POST is refused.
 
 ## Tests
 
 `scripts/__tests__/staging-fixture-controller.test.mjs` (node:test, no
 network — the HTTP layer is injected): idempotent re-provision creates no
 duplicates; missing `learner.beta` is repaired exactly once; a consumed
-collaboration invite is rotated on `renew`; a submitted quiz triggers the reset
-call (and the named failure without the capability); both production-rejection
-axes; manifest validity + planted-secret scan; structural round-trip against
+collaboration invite is rotated on `renew`; the fixtures capability converges
+all six routed aliases with the exact contract bodies (and `reset` re-arms
+quiz/homework); ops-absent yields the exact `fixture-auth:` class and a dark
+route the exact `staging-test-mode:` class; `--only` excludes unselected
+aliases without mutations (unknown alias exits 2 with the valid list);
+`--secrets-out` writes the env file with mode 600 while the manifest stays
+token-free; `buildFixturesApi` hits the exact BFF routes with the
+`x-fixture-auth` header (injected fetch); both production-rejection axes;
+manifest validity + planted-secret scan; structural round-trip against
 `journey-fixture.schema.json`. Runs under `pnpm release:gate:meta`.
