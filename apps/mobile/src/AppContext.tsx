@@ -420,7 +420,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (navGeneration.current !== generationAtStart) {
           // A newer route (launch intent, held link, user tap) won while the
           // read was in flight — restoring now would overwrite it (the
-          // cold-quiz-link → learner-home defect from run #111).
+          // cold-quiz-link → learner-home defect from E2E run 111).
           emitNavEvent("route_intent_dropped", { reason: "restore_superseded" });
           return;
         }

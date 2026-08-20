@@ -142,7 +142,7 @@ export function navigate(
   if (topLevel.has(screen)) {
     // Re-tapping the active destination pops it to its root — the standard
     // "tap the tab you're on to go back to the top" gesture. A seed-parent
-    // navigation (`preserveStack`) must NOT trigger that gesture: run #111's
+    // navigation (`preserveStack`) must NOT trigger that gesture: E2E run 111's
     // deeplink-back-restores-context failed exactly because the router
     // re-selected the active roster destination before every contextual link,
     // popping the prior learner's entry before pushing the next one.
