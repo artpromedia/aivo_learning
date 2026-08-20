@@ -39,15 +39,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 78,
-        "registered": 78,
+        "screens": 79,
+        "registered": 79,
         "controls": 299
       }
     },
     "repo": {
       "routes": 304,
       "apis": 238,
-      "screens": 78,
+      "screens": 79,
       "controls": 1433
     }
   },
@@ -11397,6 +11397,12 @@
       {
         "screen": "IepLivingCanonical",
         "file": "apps/mobile/src/screens/IepLivingCanonical.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "InviteGate",
+        "file": "apps/mobile/src/screens/InviteGate.tsx",
         "registered": true,
         "controls": []
       },

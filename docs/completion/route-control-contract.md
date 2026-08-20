@@ -12,8 +12,8 @@ this contract — drift means an unreviewed surface shipped.
 | apps/web | 237 | 216 | 609 |
 | apps/platform-admin | 53 | 12 | 455 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 78 (78 registered) | — | 299 |
-| **Repo** | **304 + 78 screens** | **238** | **1433** |
+| apps/mobile | 79 (79 registered) | — | 299 |
+| **Repo** | **304 + 79 screens** | **238** | **1433** |
 
 ## apps/web
 
@@ -395,6 +395,7 @@ this contract — drift means an unreviewed surface shipped.
 | IepImport | yes | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff) |
 | IepLiving | yes | activateIep (next-local → web-bff)<br>addIepAccommodation (next-local → web-bff)<br>addIepGoal (next-local → web-bff)<br>agreeProposal (next-local → web-bff)<br>amendIep (next-local → web-bff)<br>auditLog (next-local → web-bff)<br>captureIepSignature (next-local → web-bff)<br>editIepPlaafp (next-local → web-bff)<br>exportIep (next-local → web-bff)<br>generatePwn (next-local → web-bff)<br>getActivationGate (next-local → web-bff)<br>getIepGoalTimeline (next-local → web-bff)<br>getIepTeam (next-local → web-bff)<br>getLivingIep (next-local → web-bff)<br>listGoalBank (next-local → web-bff)<br>logIepGoalProgress (next-local → web-bff)<br>scheduleIepMeeting (next-local → web-bff)<br>toggleIepAccommodation (next-local → web-bff) |
 | IepLivingCanonical | yes | — |
+| InviteGate | yes | — |
 | LearnerBaseline | yes | — |
 | LearnerDetail | yes | getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getIEPForLearner (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>getLearnerProgress (service → services/learning-svc)<br>getMasteryMap (service → services/family-svc)<br>getParentGradebook (service → services/family-svc)<br>inviteParent (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>listLessonRuns (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
 | LearnerHome | yes | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |
