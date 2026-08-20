@@ -7,6 +7,7 @@ import {
   AUTH_STORAGE_KEYS,
   createClerkExchangeClient,
   mapIdentityRoleToMobile,
+  requestIdentityReview,
   type ClerkKeyValueStore,
 } from "../clerkExchange.ts";
 import { parseDeepLink } from "../linking.ts";
@@ -248,6 +249,106 @@ test("concurrent exchanges share ONE in-flight request (single-flight)", async (
   release({ status: 200, ok: true, json: async () => OK_BODY } as Response);
   assert.equal((await third).status, "ok");
   assert.equal(fetchCount, 2);
+});
+
+// ---------------------------------------------------------------------------
+// Identity-review intake (spec/08 N1) — same transport discipline as the
+// exchange: Bearer-only token travel, native marker, 401 refresh-once.
+// ---------------------------------------------------------------------------
+
+const REVIEW_URL = "https://app.test/api/auth/clerk/review";
+
+function reviewDeps(script: Parameters<typeof fakeFetch>[0]) {
+  const { fetchFn, calls } = fakeFetch(script);
+  return {
+    calls,
+    deps: { fetchFn: fetchFn as (input: string, init?: RequestInit) => Promise<Response>, reviewUrl: () => REVIEW_URL },
+  };
+}
+
+test("review intake: 200 returns the reference; token as Bearer, native marker, {surface} body", async () => {
+  const { calls, deps } = reviewDeps([{ status: 200, body: { reference: "IR-2041-7318" } }]);
+  const ref = await requestIdentityReview(async () => "clerk-token", "exchange", deps);
+  assert.equal(ref, "IR-2041-7318");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, REVIEW_URL);
+  assert.equal(calls[0].headers.Authorization, "Bearer clerk-token");
+  assert.equal(calls[0].headers["x-aivo-client"], "native");
+  assert.deepEqual(JSON.parse(calls[0].body), { surface: "exchange" });
+});
+
+test("review intake: 401 refreshes the Clerk token ONCE (skip-cache) and retries ONCE", async () => {
+  const { calls, deps } = reviewDeps([{ status: 401 }, { status: 200, body: { reference: "IR-1" } }]);
+  const seen: ({ forceRefresh?: boolean } | undefined)[] = [];
+  const ref = await requestIdentityReview(
+    async (opts) => {
+      seen.push(opts);
+      return opts?.forceRefresh ? "fresh" : "stale";
+    },
+    "exchange",
+    deps,
+  );
+  assert.equal(ref, "IR-1");
+  assert.equal(seen.length, 2);
+  assert.equal(seen[1]?.forceRefresh, true);
+  assert.equal(calls[1].headers.Authorization, "Bearer fresh");
+});
+
+test("review intake: every failure returns null (caller keeps the button for retry)", async () => {
+  // Second 401 — the Clerk session itself is the problem; no loop.
+  const a = reviewDeps([{ status: 401 }, { status: 401 }]);
+  assert.equal(await requestIdentityReview(async () => "t", "exchange", a.deps), null);
+  assert.equal(a.calls.length, 2);
+  // Server-side refusal / outage.
+  for (const status of [403, 429, 500, 502]) {
+    const { deps } = reviewDeps([{ status }]);
+    assert.equal(await requestIdentityReview(async () => "t", "exchange", deps), null, `status ${status}`);
+  }
+  // Network throw.
+  const b = reviewDeps([{ throw: true }]);
+  assert.equal(await requestIdentityReview(async () => "t", "exchange", b.deps), null);
+  // 200 without the contract shape.
+  const c = reviewDeps([{ status: 200, body: { reference: "" } }]);
+  assert.equal(await requestIdentityReview(async () => "t", "exchange", c.deps), null);
+  const d = reviewDeps([{ status: 200, body: {} }]);
+  assert.equal(await requestIdentityReview(async () => "t", "exchange", d.deps), null);
+});
+
+test("review intake: no Clerk token (null or throwing source) → null, no request fired", async () => {
+  const a = reviewDeps([]);
+  assert.equal(await requestIdentityReview(async () => null, "exchange", a.deps), null);
+  assert.equal(a.calls.length, 0);
+  const b = reviewDeps([]);
+  assert.equal(
+    await requestIdentityReview(
+      async () => {
+        throw new Error("clerk not loaded");
+      },
+      "exchange",
+      b.deps,
+    ),
+    null,
+  );
+  assert.equal(b.calls.length, 0);
+  // A 401 whose refreshed token comes back null stops without a second call.
+  const c = reviewDeps([{ status: 401 }]);
+  assert.equal(
+    await requestIdentityReview(async (opts) => (opts?.forceRefresh ? null : "stale"), "exchange", c.deps),
+    null,
+  );
+  assert.equal(c.calls.length, 1);
+});
+
+test("auth.ts wires the review intake over the SAME transport (apiUrl + fetch thunk)", () => {
+  const start = authSrc.indexOf("export async function requestClerkIdentityReview");
+  assert.notEqual(start, -1, "requestClerkIdentityReview missing from auth.ts");
+  // The function BODY only — stop at its closing brace, before the next
+  // declaration's docstring (which legitimately discusses signOut semantics).
+  const review = authSrc.slice(start, authSrc.indexOf("\n}\n", start));
+  assert.match(review, /requestIdentityReview\(/);
+  assert.match(review, /apiUrl\("\/api\/auth\/clerk\/review"\)/);
+  // The Clerk session is KEPT — the intake never signs anyone out.
+  assert.doesNotMatch(review, /signOut/);
 });
 
 // ---------------------------------------------------------------------------

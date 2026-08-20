@@ -24,6 +24,7 @@ import type { Role } from "@mobile/shared";
 import { availableRolesFromToken, decodeJwtPayload } from "@mobile/jwt";
 import {
   createClerkExchangeClient,
+  requestIdentityReview,
   type ClerkExchangeOutcome,
   type ClerkTerminalReason,
   type ClerkTokenSource,
@@ -308,6 +309,24 @@ export async function exchangeClerkSession(
   activeRole = user.role;
   sessionProvider = "clerk";
   return { status: "ok", user, parentOnboarding: outcome.parentOnboarding, isNewUser: outcome.isNewUser };
+}
+
+/**
+ * One-tap identity-review intake (spec/08 screen N1): forwards the live Clerk
+ * token to POST /api/auth/clerk/review over the SAME transport the exchange
+ * uses and returns the IR reference, or null on any failure (the screen keeps
+ * its button for retry). The Clerk session is KEPT — never a sign-out.
+ */
+export async function requestClerkIdentityReview(
+  getClerkToken?: ClerkTokenSource,
+  surface = "exchange",
+): Promise<string | null> {
+  const source = getClerkToken ?? clerkTokenSource;
+  if (!source) return null;
+  return requestIdentityReview(source, surface, {
+    fetchFn: (input, init) => fetch(input, init),
+    reviewUrl: () => apiUrl("/api/auth/clerk/review"),
+  });
 }
 
 /**

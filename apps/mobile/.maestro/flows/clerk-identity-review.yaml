@@ -1,0 +1,50 @@
+# Identity review (N1) — what a UI-only run CAN prove about the collision hold.
+#
+# The review screen sits behind a live exchange 409 (identity_review): the
+# server holds an ambiguous account match for a person to resolve. That state
+# is not reachable without network AND not reachable deterministically WITH
+# it — the seeded Clerk E2E account exchanges cleanly (clerk-adult-signin), and
+# manufacturing a collision would mean seeding a duplicate identity in the
+# shared instance, polluting every other clerk-live-network flow. So the
+# screen itself (testID auth-identity-review, its request button
+# auth-identity-review-request and switch action auth-identity-review-switch)
+# is covered at unit level (auth-capabilities / clerk-auth tests pin the
+# transport; the component is source-pinned), and THIS flow pins the two
+# things a device can honestly prove without network:
+#   1. a cold, cleared launch NEVER resurrects an exchange interstitial —
+#      the review hold lives behind a live Clerk session + server verdict,
+#      so no restored state may ever fake one; and
+#   2. the recovery baseline the review screen's "Sign in a different way"
+#      escape lands on (email / password / SSO — spec/03's required methods)
+#      is actually on the start door.
+# To automate the review screen itself: seed a colliding identity behind a
+# dedicated MAESTRO_CLERK_COLLISION_EMAIL fixture, tag the flow
+# clerk-live-network, and drive email sign-in to the exchange — the ids to
+# assert are the three above.
+appId: com.aivo.mobile
+name: clerk-identity-review
+tags:
+  - clerk
+  - login
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "auth-clerk-start-screen"
+    timeout: 20000
+# 1. No resurrected interstitial: the exchange state container (which hosts
+#    the review screen) must not exist on a cold cleared start.
+- assertNotVisible:
+    id: "auth-clerk-exchange-state"
+- assertNotVisible:
+    id: "auth-identity-review"
+# 2. The escape hatch's destination offers the required baseline (spec/03):
+#    email code, password and org SSO must all be one tap away.
+- assertVisible:
+    id: "auth-clerk-email-method"
+- assertVisible: "Continue with email"
+- assertVisible:
+    id: "auth-clerk-password-link"
+- assertVisible:
+    id: "auth-clerk-sso-link"

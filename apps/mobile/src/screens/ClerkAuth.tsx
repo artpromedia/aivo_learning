@@ -49,10 +49,10 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/the
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 import { OtpInput } from "@mobile/components/auth/OtpInput";
-import { exchangeClerkSession, type ClerkSessionOutcome } from "@mobile/auth";
+import { exchangeClerkSession, requestClerkIdentityReview, type ClerkSessionOutcome } from "@mobile/auth";
 import type { ClerkTokenSource } from "@mobile/clerkExchange";
-import { isCaptchaBlocked, webSignupUrl } from "@mobile/clerkErrors";
-import { clerkSmsEnabled } from "@mobile/authProvider";
+import { isCaptchaBlocked, mapPhoneSendError, mapSocialError, webSignupUrl } from "@mobile/clerkErrors";
+import { deviceAuthCapabilities, methodAvailable } from "@mobile/authCapabilities";
 import { useApp } from "@mobile/AppContext";
 
 // Finishes any auth session the OS browser left half-open (no-op on native
@@ -86,9 +86,6 @@ function maskPhone(phone: string): string {
 const EMAIL_RE = /.+@.+\..+/;
 /** E.164-ish: "+" then 8–15 digits. Display formatting never mutates this. */
 const PHONE_RE = /^\+[0-9]{8,15}$/;
-/** Server refused the phone param itself — SMS not available on the instance. */
-const phoneParamRejected = (code: string | undefined) =>
-  code === "form_param_format_invalid" || code === "form_param_unknown";
 
 // ---------------------------------------------------------------------------
 // Provider marks (monochrome by design-token rule: raw brand hex is banned by
@@ -373,7 +370,27 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
           // protection blocked the native sign-up transfer — web hand-off.
           go({ id: "web-signup" });
         } else {
-          setError(isClerkAPIResponseError(e) ? t("social.errorBody") : t("code.offline"));
+          // Sanitized machine-code mapping only (spec/06, web parity:
+          // clerk-errors.ts#mapSocialError). Native has no navigator.onLine,
+          // so the existing heuristic stands in: a non-Clerk-API throw from
+          // the browser hand-off is connectivity, not a provider verdict.
+          const kind = mapSocialError(
+            isClerkAPIResponseError(e) ? e : null,
+            !isClerkAPIResponseError(e),
+          );
+          if (kind === "canceled") {
+            // Canceled is a DISTINCT state, not an error (contract A/D).
+            setNotice(t("social.canceledBody"));
+          } else if (kind === "offline") {
+            setError(t("code.offline"));
+          } else if (kind === "rate_limited") {
+            setError(t("code.rate"));
+          } else {
+            // provider_disabled / credentials_missing / redirect_invalid /
+            // service — and popup_blocked, which expo-web-browser makes
+            // unreachable on native but the shared taxonomy still maps.
+            setError(t("social.errorBody"));
+          }
         }
       } finally {
         setBusy(false);
@@ -489,6 +506,57 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
   );
 
   // ── Phone code (C1 → C2) ─────────────────────────────────────────────────
+
+  /**
+   * Entry-stage phone failures (C1, spec/07): the send failed BEFORE any code
+   * existed, so every message speaks about the CHANNEL — the number, the
+   * region, the pause, connectivity — never about checking codes. Region,
+   * abuse-pause and rate-limit are DISTINCT states (web parity:
+   * PhoneEntry.tsx#mapPhoneEntryError); the typed number stays intact on
+   * every recoverable branch — the entry screen never unmounts on error.
+   */
+  const showPhoneSendError = React.useCallback(
+    (error: { code?: string } | null): void => {
+      setErrorCode(error?.code ?? null);
+      if ((error?.code ?? "").includes("network")) {
+        // Same connectivity heuristic as errorMessage — nothing was sent yet.
+        setError(t("phone.offline"));
+        return;
+      }
+      // locallyPlausible=true: the number passed the local PHONE_RE gate
+      // before submit, so a server param rejection means the instance can't
+      // take SMS (identification off/unconfigured) — never a typo.
+      switch (mapPhoneSendError(error, true)) {
+        case "unavailable":
+          setError(t("phone.unavailable"));
+          break;
+        case "unsupported_region":
+          setError(t("phone.unsupported"));
+          break;
+        case "rate_limited":
+          setError(t("code.rate"));
+          break;
+        case "abuse_paused":
+          setError(t("sms.abuse"));
+          break;
+        case "invalid":
+          setError(t("phone.invalid"));
+          break;
+        default:
+          setError(t("phone.sendFailed"));
+      }
+    },
+    [t],
+  );
+
+  // NOTE (spec/07 "No phone_code factor"): the web checks the sign-in
+  // resource's supportedFirstFactors BEFORE preparing the SMS factor and maps
+  // an absent phone_code factor to auth.phone.channelUnavailable. The
+  // @clerk/expo 4.x "future" resource used here sends in ONE call
+  // (signIn.phoneCode.sendCode) with no create/prepare split, so there is no
+  // pre-send factor list to inspect without abandoning the SDK usage pattern;
+  // the instance's refusal instead comes back as a param rejection, which
+  // showPhoneSendError maps to the same channel guidance (phone.unavailable).
   const startPhone = React.useCallback(
     async (phone: string) => {
       if (busy) return;
@@ -509,27 +577,19 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
             setBusy(false);
             return;
           }
-          // The number passed the local PHONE_RE gate, so a server param
-          // rejection means the instance can't take SMS (identification
-          // off/unconfigured) — mirror the web's "unavailable" guidance
-          // instead of blaming the user's typing.
-          setError(phoneParamRejected(sent.error.code) ? t("phone.unavailable") : errorMessage(sent.error));
+          showPhoneSendError(sent.error);
         } else if (isCaptchaBlocked(created.error)) {
           // Same native CAPTCHA wall as the email lane — web hand-off.
           go({ id: "web-signup" });
         } else {
-          setError(phoneParamRejected(created.error.code) ? t("phone.unavailable") : errorMessage(created.error));
+          showPhoneSendError(created.error);
         }
-      } else if (phoneParamRejected(error.code)) {
-        setError(t("phone.unavailable"));
-      } else if (error.code === "too_many_requests") {
-        setError(t("sms.abuse"));
       } else {
-        showError((error));
+        showPhoneSendError(error);
       }
       setBusy(false);
     },
-    [busy, signIn, signUp, go, errorMessage, t],
+    [busy, signIn, signUp, go, showPhoneSendError],
   );
 
   const verifySmsCode = React.useCallback(
@@ -698,12 +758,17 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
 
   const backToStart = React.useCallback(() => go({ id: "start" }), [go]);
 
-  // Defense in depth: with SMS dark the phone entry point is not rendered, so
-  // a phone/sms-code step can only come from stale state (a mid-session flag
-  // flip, or a restored step). Resolve it to the start screen rather than
-  // showing a lane this build does not offer.
+  // Defense in depth: with the phone capability withdrawn the entry point is
+  // not rendered, so a phone/sms-code step can only come from stale state (a
+  // mid-session flag flip, or a restored step). Resolve it to the start
+  // screen rather than showing a lane this build does not offer. Same gate
+  // ClerkStart renders by: the spec/03 capability (policy flag AND
+  // certification), not the bare SMS flag.
   const view: Step =
-    (step.id === "phone" || step.id === "sms-code") && !clerkSmsEnabled() ? { id: "start" } : step;
+    (step.id === "phone" || step.id === "sms-code") &&
+    !methodAvailable(deviceAuthCapabilities(), "phone_code")
+      ? { id: "start" }
+      : step;
 
   const stepView = ((): React.ReactElement => {
   switch (view.id) {
@@ -828,9 +893,16 @@ export function ClerkStart({
   onLearner: () => void;
 }) {
   const t = useTranslations("auth");
+  // Method rendering is CAPABILITY-DRIVEN (spec/03 via authCapabilities): a
+  // method renders only when its capability state is "available" — never a
+  // disabled/greyed-out button. Env-derived, so constant for the build.
+  const caps = React.useMemo(() => deviceAuthCapabilities(), []);
   // Platform-native ordering: Apple leads on iOS, Google leads on Android.
-  const providers: ("apple" | "google" | "microsoft")[] =
+  // The order is STABLE — a withdrawn provider shortens the list without
+  // reshuffling it, so muscle memory survives.
+  const providerOrder: ("apple" | "google" | "microsoft")[] =
     Platform.OS === "ios" ? ["apple", "google", "microsoft"] : ["google", "apple", "microsoft"];
+  const providers = providerOrder.filter((p) => methodAvailable(caps, p));
   const disabled = busy;
   // Same unified flow, two framings (mirrors web's /signin?intent=signup):
   // the toggle only swaps the heading copy — the steps are identical.
@@ -848,6 +920,14 @@ export function ClerkStart({
           <View style={s.planBanner}>
             <Text style={s.planBannerText}>{t("start.planBanner", { plan })}</Text>
           </View>
+        ) : null}
+        {caps.providerOutage ? (
+          // Social policy is ON but every provider is down (runtime outage,
+          // not policy): say so honestly instead of silently shortening the
+          // list (web parity: UnifiedStart's providerOutage banner).
+          <Text style={s.notice} accessibilityLiveRegion="polite" testID="auth-provider-outage-banner">
+            {t("start.providerOutage")}
+          </Text>
         ) : null}
         {notice ? (
           <Text style={s.notice} accessibilityLiveRegion="polite" testID="auth-notice-banner">{notice}</Text>
@@ -881,11 +961,15 @@ export function ClerkStart({
           );
         })}
 
-        <View style={s.divider}>
-          <View style={s.line} />
-          <Text style={s.or}>{t("start.or")}</Text>
-          <View style={s.line} />
-        </View>
+        {/* The divider separates providers from the code lanes — with no
+            provider rendered there is nothing to separate, so it collapses. */}
+        {providers.length > 0 ? (
+          <View style={s.divider}>
+            <View style={s.line} />
+            <Text style={s.or}>{t("start.or")}</Text>
+            <View style={s.line} />
+          </View>
+        ) : null}
 
         <Pressable onPress={onEmail} disabled={disabled} accessibilityRole="button" testID="auth-clerk-email-method" style={[s.methodPrimary, disabled && { opacity: 0.55 }]}>
           <Icon name="mail" size={16} color="#fff" />
@@ -893,9 +977,11 @@ export function ClerkStart({
         </Pressable>
         {/* SMS ships DARK unless the build opts in: it is the one spend-bearing,
             abuse-attractive factor (docs/auth/clerk-sms-operations.md), gated
-            on web by CLERK_SMS_ENABLED. Mobile honors the same gate so a
-            production build cannot offer a lane the org keeps closed. */}
-        {clerkSmsEnabled() ? (
+            on web by CLERK_SMS_ENABLED. The capability composes that same
+            policy flag with the instance-certification manifest (spec/03), so
+            a production build can neither offer a lane the org keeps closed
+            NOR one the Clerk instance was never certified for. */}
+        {methodAvailable(caps, "phone_code") ? (
           <Pressable onPress={onPhone} disabled={disabled} accessibilityRole="button" testID="auth-clerk-phone-method" style={[s.methodSecondary, disabled && { opacity: 0.55 }]}>
             <Text style={s.methodSecondaryText}>{t("start.phone")}</Text>
           </Pressable>
@@ -1556,6 +1642,16 @@ export function ClerkExchange({
       </View>
     );
   }
+  if (phase.id === "collision") {
+    // N1 · identity review (spec/08): the 409 is a HOLD, not a refusal — the
+    // Clerk session is kept, a person connects the account, and the learner's
+    // PIN world is untouched. Never the terminal-card treatment.
+    return (
+      <View style={s.exchangeState} testID="auth-clerk-exchange-state">
+        <ClerkIdentityReview onSwitchMethod={exitToStart} />
+      </View>
+    );
+  }
   // K · lifecycle interstitials: per-reason title + body (contract copy).
   const terminalKey: Record<ExchangeTerminal, { title: string; body: string }> = {
     account_deactivated: { title: "exchange.deactivatedTitle", body: "exchange.deactivatedBody" },
@@ -1566,10 +1662,7 @@ export function ClerkExchange({
     forbidden: { title: "exchange.unavailableTitle", body: "exchange.unavailableBody" },
     unauthorized: { title: "exchange.expiredTitle", body: "exchange.expiredBody" },
   };
-  const keys =
-    phase.id === "collision"
-      ? { title: "exchange.collisionTitle", body: "exchange.collisionBody" }
-      : terminalKey[phase.reason];
+  const keys = terminalKey[phase.reason];
   // The terminal REASON rides an element that is unquestionably ON SCREEN.
   // Two runs were spent trying to report it from a dedicated 1x1 node —
   // #86's was zero-size and unlabelled, #87's carried opacity:0 — and Android
@@ -1578,22 +1671,128 @@ export function ClerkExchange({
   // unknown. A real button has real bounds and its resource-id is always
   // dumped. No flow taps this id, and putting the code in the testID (not the
   // accessibilityLabel) keeps what a screen reader announces unchanged.
-  const reasonTag = phase.id === "collision" ? "collision" : phase.reason;
   return (
     <View style={s.exchangeState} testID="auth-clerk-exchange-state">
       <ClerkCard
         title={t(keys.title)}
         sub={t(keys.body)}
-        testID={phase.id === "collision" ? "auth-exchange-collision" : "auth-exchange-terminal"}
+        testID="auth-exchange-terminal"
         titleRole="alert"
       >
         <Cta
           label={t("exchange.backToSignin")}
           onPress={exitToStart}
-          testID={`auth-exchange-back-to-start-${reasonTag}`}
+          testID={`auth-exchange-back-to-start-${phase.reason}`}
         />
       </ClerkCard>
     </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// N1 · Identity review (spec/08 — the safe-adoption framing of the exchange's
+// 409 identity_review hold)
+// ---------------------------------------------------------------------------
+
+/**
+ * Web parity: apps/web/src/components/auth/clerk/IdentityReview.tsx
+ * (variant="adopt"). Every 409 collision — duplicate identifier,
+ * privileged-role match, unresolved Clerk-first identity — is
+ * indistinguishable BY DESIGN, and the copy stays enumeration-safe: no "we
+ * found an account", no role name, no tenant name, no count. The Clerk
+ * session is KEPT; nothing is created or mutated.
+ *
+ * "Request access review" POSTs /api/auth/clerk/review (one tap, no form —
+ * requestClerkIdentityReview over the exchange transport) and shows the
+ * IR-XXXX-XXXX reference for support calls. Failure keeps the button so the
+ * request can be retried; "Sign in a different way" is the ONE exit — the
+ * same sign-out-and-back-to-start action every exchange refusal uses.
+ */
+export function ClerkIdentityReview({ onSwitchMethod }: { onSwitchMethod: () => void }) {
+  const t = useTranslations("auth");
+  const { getToken } = useAuth();
+  const [phase, setPhase] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [reference, setReference] = React.useState<string | null>(null);
+
+  const sendRequest = React.useCallback(async () => {
+    if (phase === "sending" || phase === "sent") return;
+    setPhase("sending");
+    const source: ClerkTokenSource = (opts) =>
+      getToken(opts?.forceRefresh ? { skipCache: true } : undefined);
+    const ref = await requestClerkIdentityReview(source, "exchange");
+    if (ref) {
+      setReference(ref);
+      setPhase("sent");
+    } else {
+      setPhase("failed");
+    }
+  }, [phase, getToken]);
+
+  return (
+    <ClerkCard
+      title={t("review.adoptTitle")}
+      sub={t("review.adoptBody")}
+      testID="auth-identity-review"
+      titleRole="alert"
+    >
+      <View style={s.reviewBadgeRow}>
+        <View style={[s.reviewBadge, s.reviewBadgeTeal]}>
+          <Icon name="shield" size={14} color={C.teal} />
+          <Text style={[s.reviewBadgeText, { color: C.teal }]}>{t("review.badgeIdentity")}</Text>
+        </View>
+        <View style={[s.reviewBadge, s.reviewBadgeAmber]}>
+          <Text style={[s.reviewBadgeText, { color: C.warnInk }]}>{t("review.badgePending")}</Text>
+        </View>
+      </View>
+
+      <View style={s.reviewSteps}>
+        <Text style={s.reviewStepsTitle}>{t("review.nextTitle")}</Text>
+        {(["step1", "step2", "step3"] as const).map((key, i) => (
+          <Text key={key} style={s.reviewStep}>
+            {`${i + 1}. `}
+            {t(`review.${key}`)}
+          </Text>
+        ))}
+      </View>
+
+      {phase === "sent" ? (
+        <View style={s.reviewSent} accessibilityLiveRegion="polite">
+          <Text style={s.reviewSentText}>{t("review.requestSent")}</Text>
+          {reference ? (
+            <Text style={s.reviewReference} testID="auth-identity-review-reference">
+              {t("review.reference", { reference })}
+            </Text>
+          ) : null}
+          <Text style={s.reviewReferenceNote}>{t("review.referenceNote")}</Text>
+        </View>
+      ) : null}
+      {phase === "failed" ? (
+        <Text style={s.reviewFailed} accessibilityRole="alert">{t("review.requestFailed")}</Text>
+      ) : null}
+
+      {phase !== "sent" ? (
+        <Cta
+          label={t("review.requestCta")}
+          busy={phase === "sending"}
+          onPress={() => void sendRequest()}
+          testID="auth-identity-review-request"
+        />
+      ) : null}
+      <Pressable
+        style={s.linkRow}
+        hitSlop={8}
+        accessibilityRole="button"
+        onPress={onSwitchMethod}
+        testID="auth-identity-review-switch"
+      >
+        <Text style={s.linkAccent}>{t("review.switchMethod")}</Text>
+      </Pressable>
+
+      {/* The learner's world does not depend on any of this (teal note). */}
+      <View style={s.reviewLearnerNote}>
+        <Text style={s.reviewLearnerNoteText}>{t("learner.unaffected")}</Text>
+      </View>
+    </ClerkCard>
   );
 }
 
@@ -1697,4 +1896,25 @@ const s = StyleSheet.create({
   exchangeWrap: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 14 },
   exchangeTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, color: C.slateInk, textAlign: "center" },
   exchangeText: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", lineHeight: 21, fontFamily: FONT.adultBold, maxWidth: 320 },
+  // N1 · identity review (web parity: IdentityReview.tsx badges/steps/notes).
+  reviewBadgeRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" },
+  reviewBadge: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  reviewBadgeTeal: { backgroundColor: C.tealWash },
+  reviewBadgeAmber: { backgroundColor: C.warnWash },
+  reviewBadgeText: { fontFamily: FONT.adultExtraBold, fontSize: 12.5 },
+  reviewSteps: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 4 },
+  reviewStepsTitle: { fontFamily: FONT.adultExtraBold, fontSize: 13.5, color: C.slateInk, marginBottom: 6 },
+  reviewStep: { fontSize: 13, color: C.slateMuted, lineHeight: 19, fontFamily: FONT.adultRegular, marginTop: 2 },
+  reviewSent: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
+  reviewSentText: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.successInkDeep, lineHeight: 19 },
+  reviewReference: {
+    marginTop: 6,
+    fontSize: 13,
+    color: C.successInkDeep,
+    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
+  },
+  reviewReferenceNote: { marginTop: 6, fontSize: 12, color: C.slateMuted, lineHeight: 17, fontFamily: FONT.adultRegular },
+  reviewFailed: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12, fontFamily: FONT.adultBold, fontSize: 13.5, color: C.warnInk, lineHeight: 19 },
+  reviewLearnerNote: { backgroundColor: C.tealWash, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
+  reviewLearnerNoteText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.teal, lineHeight: 18 },
 });

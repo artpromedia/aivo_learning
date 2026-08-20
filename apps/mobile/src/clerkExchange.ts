@@ -334,3 +334,66 @@ export function createClerkExchangeClient(deps: {
     },
   };
 }
+
+// ---------------------------------------------------------------------------
+// Identity-review intake (design contract spec/08, screen N1)
+// ---------------------------------------------------------------------------
+
+/**
+ * Request a manual access review for the CURRENT Clerk identity — the one-tap
+ * intake behind the exchange's 409 identity_review collision. Same transport
+ * discipline as the exchange above: the Clerk token travels ONLY as the
+ * Bearer header (never logged, never echoed), the native marker rides along,
+ * and a 401 refreshes the token once (skip-cache) and retries once. The Clerk
+ * session is KEPT throughout — requesting a review never signs anyone out.
+ *
+ * Returns the IR-XXXX-XXXX reference identity-svc answers with (shown for
+ * support calls), or null on ANY failure — the caller keeps the button so the
+ * request can be retried (web parity: IdentityReview.tsx#requestReview).
+ */
+export async function requestIdentityReview(
+  getClerkToken: ClerkTokenSource,
+  surface: string,
+  deps: { fetchFn: ExchangeFetch; reviewUrl: () => string },
+): Promise<string | null> {
+  const attempt = async (token: string): Promise<Response | null> => {
+    try {
+      return await deps.fetchFn(deps.reviewUrl(), {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json",
+          Authorization: `Bearer ${token}`,
+          "x-aivo-client": "native",
+        },
+        body: JSON.stringify({ surface }),
+      });
+    } catch {
+      return null;
+    }
+  };
+
+  let token: string | null;
+  try {
+    token = await getClerkToken();
+  } catch {
+    token = null;
+  }
+  if (!token) return null;
+
+  let res = await attempt(token);
+  if (res?.status === 401) {
+    let fresh: string | null;
+    try {
+      fresh = await getClerkToken({ forceRefresh: true });
+    } catch {
+      fresh = null;
+    }
+    if (!fresh) return null;
+    res = await attempt(fresh);
+  }
+  if (!res || !res.ok) return null;
+
+  const body = (await res.json().catch(() => null)) as { reference?: string } | null;
+  return typeof body?.reference === "string" && body.reference ? body.reference : null;
+}

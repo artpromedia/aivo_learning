@@ -66,6 +66,19 @@ export function clerkSmsEnabled(): boolean {
   return (process.env.EXPO_PUBLIC_CLERK_SMS_ENABLED ?? "").trim().toLowerCase() === "true";
 }
 
+/**
+ * Whether this build may OFFER social (Google/Apple/Microsoft) sign-in.
+ *
+ * Mirrors the web's CLERK_SOCIAL_ENABLED (lib/auth/provider-mode.ts): unlike
+ * SMS this defaults ON — the providers shipped enabled at cutover, so only an
+ * explicit "false" (after trim + lowercase) darkens them; an absent flag must
+ * not withdraw a live method on upgrade. Read as a static member expression
+ * so babel-preset-expo inlines it at build time.
+ */
+export function clerkSocialEnabled(): boolean {
+  return (process.env.EXPO_PUBLIC_CLERK_SOCIAL_ENABLED ?? "true").trim().toLowerCase() !== "false";
+}
+
 // ---------------------------------------------------------------------------
 // aivo://signin link hints
 // ---------------------------------------------------------------------------
