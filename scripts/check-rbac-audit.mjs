@@ -133,6 +133,11 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/auth/clerk/exchange",
   "/api/auth/clerk/accept-invite",
   "/api/auth/clerk/session",
+  // review intake (spec/08): same class — verifies the Clerk Bearer token
+  // inside the handler (verifyClerkSessionToken on the service; auth() +
+  // server-minted token on the BFF bridge); pre-AIVO-session by design, since
+  // the whole point is that no AIVO session exists yet.
+  "/api/auth/clerk/review",
   "/api/auth/clerk/webhooks",
   "/api/auth/register",                   // self-registration
   "/api/auth/forgot-password",            // password reset request

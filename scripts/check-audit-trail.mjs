@@ -137,6 +137,10 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/auth/refresh",         // refresh-token exchange; audited by identity-svc internally
   "/api/auth/logout",          // logout invalidates session; no audit needed at this layer
   "/api/auth/forgot-password", // pre-auth flow
+  // Clerk review-intake BFF bridge: a pass-through — identity-svc appends the
+  // authoritative CLERK_IDENTITY_REVIEW_REQUESTED audit event (hash-chained,
+  // keyed on the collision event) for every accepted intake.
+  "/api/auth/clerk/review",
   "/api/auth/send-verification-email",
   // Anonymous crash-report intake ("Diagnostics NOT linked to identity"):
   // there is deliberately no actor to attribute, the structured log line IS
