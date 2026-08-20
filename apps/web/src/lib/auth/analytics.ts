@@ -28,10 +28,14 @@ export type AuthAnalyticsEvent =
   | "auth_learner_context_selected"
   | "auth_recovery_method_selected"
   | "auth_mfa_challenged"
-  | "auth_mfa_verified";
+  | "auth_mfa_verified"
+  // Entering the identity-review surface (spec/12). `surface` is a bounded
+  // enum ("exchange" | "review_route" | …) — NEVER the collision kind, which
+  // would imply account state the client must not learn.
+  | "auth_identity_review_entered";
 
 /** Per-event payload allowlist — the ONLY keys that survive sanitization. */
-const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> = {
+export const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> = {
   auth_method_selected: ["method"],
   auth_otp_requested: ["channel", "resend"],
   auth_otp_verified: ["channel"],
@@ -39,7 +43,10 @@ const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> = {
   auth_otp_failed: ["channel", "reason", "missing"],
   auth_social_started: ["provider"],
   auth_social_completed: ["provider"],
-  auth_social_failed: ["provider", "reason"],
+  // `stage`: which leg failed — "start" (authenticateWithRedirect never left)
+  // or "callback" (the return leg). Bounded enum; the provider + stage pair is
+  // the privacy-safe diagnostic the OAuth failure matrix (spec/06) requires.
+  auth_social_failed: ["provider", "reason", "stage"],
   auth_sso_started: ["domainHash"],
   auth_context_exchange_failed: ["retry_count"],
   auth_invitation_completed: ["roleType", "outcome"],
@@ -48,6 +55,7 @@ const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> = {
   auth_recovery_method_selected: ["method"],
   auth_mfa_challenged: ["method"],
   auth_mfa_verified: ["method"],
+  auth_identity_review_entered: ["surface"],
 };
 
 /**

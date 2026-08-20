@@ -26,6 +26,9 @@ export type IdentifierErrorKind =
   | "invalid"
   | "unsupported_region"
   | "rate_limited"
+  // Clerk paused delivery to this number BEFORE any code went out (spec/07):
+  // shares copy with the verify screen's abuse state, never a code error.
+  | "abuse_paused"
   | "offline"
   | "service";
 
@@ -84,9 +87,75 @@ export function mapIdentifierError(err: unknown): IdentifierErrorKind {
     case "too_many_requests":
     case "rate_limit_exceeded":
       return "rate_limited";
+    case "sms_verification_paused":
+    case "blocked":
+      return "abuse_paused";
     default:
       return "service";
   }
+}
+
+// ── Social OAuth failure taxonomy (design contract spec/06 + WS-D) ──────────
+
+/**
+ * The eight sanitized outcomes of an authenticateWithRedirect / redirect
+ * callback failure. Derived ONLY from Clerk machine codes (never message
+ * text, never the provider's raw response), so nothing provider-supplied can
+ * reach copy, analytics, or logs.
+ */
+export type SocialErrorKind =
+  | "provider_disabled" // provider not enabled on the instance / strategy refused
+  | "credentials_missing" // provider returned no usable credential material
+  | "redirect_invalid" // redirect/callback URL mismatch or expired attempt
+  | "popup_blocked"
+  | "canceled" // user dismissed/denied — NOT an error state (neutral copy)
+  | "offline"
+  | "rate_limited"
+  | "service";
+
+const SOCIAL_CODE_MAP: Record<string, SocialErrorKind> = {
+  // Instance/provider configuration refusals.
+  oauth_provider_not_enabled: "provider_disabled",
+  strategy_not_allowed: "provider_disabled",
+  sign_in_strategy_not_allowed: "provider_disabled",
+  sign_up_strategy_not_allowed: "provider_disabled",
+  oauth_unsupported_provider: "provider_disabled",
+  // The provider answered without the material Clerk needs.
+  oauth_missing_access_token: "credentials_missing",
+  oauth_missing_refresh_token: "credentials_missing",
+  oauth_token_exchange_error: "credentials_missing",
+  oauth_fetch_user_error: "credentials_missing",
+  external_account_missing_refresh_token: "credentials_missing",
+  // Return-leg integrity failures: mismatched/expired redirect state.
+  invalid_redirect_url: "redirect_invalid",
+  redirect_url_mismatch: "redirect_invalid",
+  oauth_redirect_uri_mismatch: "redirect_invalid",
+  authorization_invalid: "redirect_invalid",
+  oauth_state_mismatch: "redirect_invalid",
+  session_token_and_uat_claim_check_failed: "redirect_invalid",
+  // Browser/user outcomes.
+  popup_blocked: "popup_blocked",
+  popup_closed: "popup_blocked",
+  oauth_access_denied: "canceled",
+  access_denied: "canceled",
+  cancelled: "canceled",
+  // Throttling.
+  too_many_requests: "rate_limited",
+  rate_limit_exceeded: "rate_limited",
+};
+
+/**
+ * Map a social sign-in failure (either leg) to its sanitized kind. Offline is
+ * checked first so a captive portal reads as connectivity, not provider fault.
+ * Unmapped Clerk codes (including provider outages surfaced as oauth_*)
+ * collapse to "service" — the generic provider-unavailable treatment.
+ */
+export function mapSocialError(err: unknown): SocialErrorKind {
+  if (isOffline()) return "offline";
+  const code = firstCode(err);
+  const mapped = SOCIAL_CODE_MAP[code];
+  if (mapped) return mapped;
+  return "service";
 }
 
 /** True for the identifier-not-found code specifically (drives the silent sign-up pivot). */

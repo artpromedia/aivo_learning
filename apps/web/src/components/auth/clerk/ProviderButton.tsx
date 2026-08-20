@@ -46,18 +46,22 @@ export function ProviderButton({
   loading = false,
   disabled = false,
   children,
+  "data-testid": testId,
 }: {
   provider: SocialProvider;
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
   children: React.ReactNode;
+  /** Stable E2E id (spec/11) — same value as the native testID. */
+  "data-testid"?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onPress}
       disabled={disabled || loading}
+      data-testid={testId}
       className={cn(
         "flex min-h-[52px] w-full items-center justify-center gap-3 rounded-input border-[1.5px] border-default bg-card px-4",
         "text-[15px] font-extrabold text-ink transition-colors hover:border-primary-light hover:bg-primary/5",

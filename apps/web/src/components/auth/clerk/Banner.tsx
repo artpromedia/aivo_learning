@@ -27,15 +27,23 @@ export function Banner({
   tone,
   children,
   className,
+  "data-testid": testId,
 }: {
   tone: BannerTone;
   children: React.ReactNode;
   className?: string;
+  /**
+   * Stable E2E id (design contract spec/11): ONE shared id per screen —
+   * `auth-error-banner` for error/warn, `auth-notice-banner` for info/success.
+   * Journeys assert the banner's TEXT, never a per-state id.
+   */
+  "data-testid"?: string;
 }) {
   const Icon = toneIcon[tone];
   const alerting = tone === "error" || tone === "warn";
   return (
     <div
+      data-testid={testId ?? (alerting ? "auth-error-banner" : "auth-notice-banner")}
       role={alerting ? "alert" : "status"}
       className={cn(
         "flex items-start gap-2.5 rounded-input border px-4 py-3 text-left text-[13.5px] font-bold leading-snug",

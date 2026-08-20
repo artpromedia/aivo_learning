@@ -42,10 +42,11 @@ vi.mock("next/link", () => ({
 
 const signInCreate = vi.fn();
 const signUpCreate = vi.fn();
+const prepareFirstFactor = vi.fn();
 vi.mock("@clerk/nextjs/legacy", () => ({
   useSignIn: () => ({
     isLoaded: true,
-    signIn: { create: signInCreate, prepareFirstFactor: vi.fn() },
+    signIn: { create: signInCreate, prepareFirstFactor },
   }),
   useSignUp: () => ({
     isLoaded: true,
@@ -79,6 +80,7 @@ beforeEach(() => {
   root = createRoot(container);
   signInCreate.mockReset();
   signUpCreate.mockReset();
+  prepareFirstFactor.mockReset();
 });
 
 afterEach(() => {
@@ -131,5 +133,63 @@ describe("PhoneEntry error mapping", () => {
     signInCreate.mockRejectedValue(clerkApiError("sms_not_supported_for_region"));
     await renderAndSubmit("6124269213");
     expect(container.textContent).toContain("can't text this region yet");
+  });
+
+  // The previously missing regression (spec/07 "No phone_code factor"): a
+  // SUCCESSFUL signIn.create whose supportedFirstFactors carries no phone_code
+  // is the instance saying SMS does not exist here. It must render the
+  // channel-unavailable guidance — NEVER the "trouble checking codes" error,
+  // because no code was ever sent.
+  it("maps a successful create with no phone_code factor to sms-unavailable, not the code error", async () => {
+    signInCreate.mockResolvedValue({ supportedFirstFactors: [{ strategy: "email_code" }] });
+    await renderAndSubmit("6124269213");
+    expect(prepareFirstFactor).not.toHaveBeenCalled();
+    expect(container.textContent).toContain("Text-message sign-in isn't available right now");
+    expect(container.textContent).not.toContain("trouble checking codes");
+  });
+
+  it("treats null supportedFirstFactors the same as an empty factor list", async () => {
+    signInCreate.mockResolvedValue({ supportedFirstFactors: null });
+    await renderAndSubmit("6124269213");
+    expect(container.textContent).toContain("Text-message sign-in isn't available right now");
+    expect(container.textContent).not.toContain("trouble checking codes");
+  });
+
+  it("maps an abuse pause at send time to the abuse copy, never a code error", async () => {
+    signInCreate.mockRejectedValue(clerkApiError("sms_verification_paused"));
+    await renderAndSubmit("6124269213");
+    expect(container.textContent).toContain("paused codes to this number");
+    expect(container.textContent).not.toContain("trouble checking codes");
+  });
+
+  it("maps rate limiting distinctly and keeps the typed number in the field", async () => {
+    signInCreate.mockRejectedValue(clerkApiError("too_many_requests"));
+    await renderAndSubmit("6124269213");
+    expect(container.textContent).toContain("Too many tries");
+    const input = container.querySelector<HTMLInputElement>("#phone-input")!;
+    expect(input.value.replace(/\D/g, "")).toContain("6124269213");
+  });
+
+  it("renders offline as connectivity — never claiming a code was sent", async () => {
+    const spy = vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
+    try {
+      signInCreate.mockRejectedValue(new Error("network down"));
+      await renderAndSubmit("6124269213");
+      expect(container.textContent).toContain("You're offline");
+      expect(container.textContent).toContain("nothing has been sent yet");
+      expect(container.textContent).not.toContain("your code still works");
+      const input = container.querySelector<HTMLInputElement>("#phone-input")!;
+      expect(input.disabled).toBe(false);
+      expect(input.value.replace(/\D/g, "")).toContain("6124269213");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("maps an unmapped provider service error to send-failed copy, not the code-check error", async () => {
+    signInCreate.mockRejectedValue(clerkApiError("sms_delivery_failed"));
+    await renderAndSubmit("6124269213");
+    expect(container.textContent).toContain("couldn't send a code right now");
+    expect(container.textContent).not.toContain("trouble checking codes");
   });
 });

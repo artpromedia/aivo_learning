@@ -2,9 +2,14 @@
 
 /**
  * Phone entry (design contract screen C1): PhoneField with E.164 canonical
- * value; states default / invalid / unsupported-region / rate-limited. The
- * unknown-number path silently pivots to sign-up — same enumeration-safe
- * contract as email.
+ * value; states default / invalid / unsupported-region / abuse-paused /
+ * rate-limited / offline / sms-unavailable / send-failed. The unknown-number
+ * path silently pivots to sign-up — same enumeration-safe contract as email.
+ *
+ * Pre-code copy discipline (spec/07): NOTHING on this screen may claim a code
+ * exists or that we "couldn't check" one — no code has been sent yet. Every
+ * failure here speaks about the CHANNEL (sending, the number, connectivity),
+ * and the typed value survives every recoverable error.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -25,7 +30,17 @@ import {
 } from "./clerk-errors";
 import type { PhoneCodeFactor } from "@clerk/nextjs/types";
 
-type PhoneEntryError = IdentifierErrorKind | "unavailable";
+type PhoneEntryError =
+  | IdentifierErrorKind
+  | "unavailable"
+  /**
+   * signIn.create SUCCEEDED but the instance offers no phone_code factor for
+   * this identifier — phone identification is off or SMS is unconfigured
+   * (spec/07 "No phone_code factor"). Distinct from every error path: the
+   * request worked, the CHANNEL does not exist. Renders channel copy, never
+   * the code-checking error.
+   */
+  | "sms_unavailable";
 
 /**
  * Server-side rejections of a number OUR OWN plausibility check accepted mean
@@ -43,6 +58,7 @@ function mapPhoneEntryError(err: unknown, locallyPlausible: boolean): PhoneEntry
 export function PhoneEntry() {
   const t = useTranslations("auth.phone");
   const tCode = useTranslations("auth.code");
+  const tSms = useTranslations("auth.sms");
   const router = useRouter();
   const { signIn, isLoaded: signInLoaded } = useSignIn();
   const { signUp, isLoaded: signUpLoaded } = useSignUp();
@@ -70,7 +86,10 @@ export function PhoneEntry() {
         (f): f is PhoneCodeFactor => f.strategy === "phone_code",
       );
       if (!factor) {
-        setError("service");
+        // A successful create with no phone_code factor is the instance
+        // telling us SMS does not exist here. Never the code-checking error —
+        // no code was ever sent (spec/07 regression case).
+        setError("sms_unavailable");
         return;
       }
       await signIn.prepareFirstFactor({ strategy: "phone_code", phoneNumberId: factor.phoneNumberId });
@@ -95,6 +114,23 @@ export function PhoneEntry() {
     }
   };
 
+  const bannerCopy: Record<Exclude<PhoneEntryError, "not_found">, string> = {
+    invalid: t("invalid"),
+    unsupported_region: t("unsupported"),
+    unavailable: t("unavailable"),
+    sms_unavailable: t("channelUnavailable"),
+    abuse_paused: tSms("abuse"),
+    rate_limited: tCode("rate"),
+    offline: t("offline"),
+    service: t("sendFailed"),
+  };
+  const bannerTone = (kind: PhoneEntryError): "info" | "warn" | "error" =>
+    kind === "unavailable" || kind === "sms_unavailable"
+      ? "info"
+      : kind === "rate_limited" || kind === "abuse_paused" || kind === "offline"
+        ? "warn"
+        : "error";
+
   return (
     <>
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
@@ -102,22 +138,9 @@ export function PhoneEntry() {
       </FocusHeading>
       <p className="mt-2 text-center text-[15px] text-muted">{t("rates")}</p>
 
-      {error && (
-        <Banner
-          tone={error === "unavailable" ? "info" : error === "rate_limited" ? "warn" : "error"}
-          className="mt-4"
-        >
-          {error === "invalid"
-            ? t("invalid")
-            : error === "unsupported_region"
-              ? t("unsupported")
-              : error === "unavailable"
-                ? t("unavailable")
-                : error === "rate_limited"
-                  ? tCode("rate")
-                  : error === "offline"
-                    ? tCode("offline")
-                    : tCode("service")}
+      {error && error !== "not_found" && (
+        <Banner tone={bannerTone(error)} className="mt-4">
+          {bannerCopy[error]}
         </Banner>
       )}
 
@@ -140,7 +163,15 @@ export function PhoneEntry() {
             instance has bot protection on; stays empty unless challenged. */}
         <div id="clerk-captcha" data-testid="clerk-captcha" className="empty:hidden mt-3" />
         <div className="mt-5">
-          <Button type="submit" size="lg" shape="rounded" fullWidth loading={pending} disabled={!ready}>
+          <Button
+            type="submit"
+            size="lg"
+            shape="rounded"
+            fullWidth
+            loading={pending}
+            disabled={!ready}
+            data-testid="auth-clerk-phone-submit"
+          >
             {t("cta")}
           </Button>
         </div>

@@ -5,7 +5,14 @@
  * — providers, email, phone, password, SSO — with NO role picker (roles come
  * from AIVO after auth). "New here? The same steps create your account."
  * Learners branch to their own world. States: default, plan-context,
- * invitation-context, provider-error.
+ * invitation-context, provider-error, provider-outage, signup-intent.
+ *
+ * Method rendering is CAPABILITY-DRIVEN (spec/03 via lib/auth/capabilities):
+ * a method renders only when its capability state is "available" — there is
+ * no disabled/greyed-out method state anywhere, and the method list order is
+ * stable so muscle memory survives a withdrawn method. A provider that is
+ * down for everyone (capability temporarily_unavailable across the board)
+ * surfaces as the honest outage banner instead of a silent, shorter list.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -14,11 +21,16 @@ import { useSignIn } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
 import { Mail, Smartphone, KeyRound, Building2, Fingerprint } from "lucide-react";
 import { trackAuthEvent } from "@/lib/auth/analytics";
+import {
+  defaultAuthCapabilities,
+  methodAvailable,
+  type AuthCapabilities,
+} from "@/lib/auth/capabilities";
 import { Banner } from "./Banner";
 import { ExchangeRunner } from "./ExchangeRunner";
 import { FocusHeading } from "./FocusHeading";
 import { ProviderButton, type SocialProvider } from "./ProviderButton";
-import { clerkErrorCode } from "./clerk-errors";
+import { clerkErrorCode, mapSocialError, type SocialErrorKind } from "./clerk-errors";
 
 const OAUTH_STRATEGY: Record<SocialProvider, "oauth_google" | "oauth_apple" | "oauth_microsoft"> = {
   google: "oauth_google",
@@ -26,13 +38,27 @@ const OAUTH_STRATEGY: Record<SocialProvider, "oauth_google" | "oauth_apple" | "o
   microsoft: "oauth_microsoft",
 };
 
-export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
+const PROVIDER_ORDER: readonly SocialProvider[] = ["google", "apple", "microsoft"];
+const PROVIDER_NAMES: Record<SocialProvider, string> = {
+  google: "Google",
+  apple: "Apple",
+  microsoft: "Microsoft",
+};
+
+export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities }) {
   const t = useTranslations("auth.start");
+  const tSocial = useTranslations("auth.social");
+  const tCode = useTranslations("auth.code");
+  const tExchange = useTranslations("auth.exchange");
   const params = useSearchParams();
   const router = useRouter();
   const { signIn, isLoaded, setActive } = useSignIn();
+  const caps = capabilities ?? defaultAuthCapabilities();
   const [pendingProvider, setPendingProvider] = React.useState<SocialProvider | null>(null);
-  const [providerError, setProviderError] = React.useState(false);
+  const [socialFailure, setSocialFailure] = React.useState<{
+    provider: SocialProvider;
+    kind: SocialErrorKind;
+  } | null>(null);
   const [passkeyError, setPasskeyError] = React.useState(false);
   const [passkeyPending, setPasskeyPending] = React.useState(false);
   const [phase, setPhase] = React.useState<"start" | "exchange">("start");
@@ -46,7 +72,7 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
   const startPasskey = async () => {
     if (!isLoaded || !signIn || passkeyPending) return;
     setPasskeyError(false);
-    setProviderError(false);
+    setSocialFailure(null);
     setPasskeyPending(true);
     trackAuthEvent("auth_method_selected", { method: "passkey" });
     try {
@@ -89,7 +115,7 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
 
   const startSocial = async (provider: SocialProvider) => {
     if (!isLoaded || !signIn) return;
-    setProviderError(false);
+    setSocialFailure(null);
     setPendingProvider(provider);
     trackAuthEvent("auth_social_started", { provider });
     try {
@@ -105,10 +131,13 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
         redirectUrl: "/signin/callback/oauth",
         redirectUrlComplete: "/signin/callback/complete",
       });
-    } catch {
-      trackAuthEvent("auth_social_failed", { provider, reason: "start_failed" });
+    } catch (err) {
+      // Sanitized machine-code mapping only (spec/06): the raw provider/SDK
+      // response never reaches copy, analytics, or state.
+      const kind = mapSocialError(err);
+      trackAuthEvent("auth_social_failed", { provider, reason: kind, stage: "start" });
       setPendingProvider(null);
-      setProviderError(true);
+      setSocialFailure({ provider, kind });
     }
   };
 
@@ -116,8 +145,35 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
 
   if (phase === "exchange") return <ExchangeRunner plan={plan} />;
 
+  const visibleProviders = PROVIDER_ORDER.filter((p) => methodAvailable(caps, p));
+  const phoneVisible = methodAvailable(caps, "phone_code");
+
+  const socialFailureBanner = (): React.ReactNode => {
+    if (!socialFailure) return null;
+    const provider = PROVIDER_NAMES[socialFailure.provider];
+    switch (socialFailure.kind) {
+      case "canceled":
+        // Dismissing the provider sheet is not an error — neutral tone.
+        return <Banner tone="info">{tSocial("canceledBody")}</Banner>;
+      case "popup_blocked":
+        return <Banner tone="error">{tSocial("blocked", { provider })}</Banner>;
+      case "offline":
+        return <Banner tone="warn">{tExchange("offlineBody")}</Banner>;
+      case "rate_limited":
+        return <Banner tone="warn">{tCode("rate")}</Banner>;
+      case "provider_disabled":
+      case "credentials_missing":
+      case "redirect_invalid":
+      case "service":
+        return <Banner tone="error">{t("providerError")}</Banner>;
+    }
+  };
+
   return (
-    <>
+    <div data-testid="auth-clerk-start-screen">
+      {/* The web IS the sign-up surface — native's web-signup hand-off lands
+          here, so the signup framing carries the cross-platform id. */}
+      {signupIntent && <span data-testid="auth-web-signup-open" hidden />}
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {signupIntent ? t("titleSignup") : t("title")}
       </FocusHeading>
@@ -128,45 +184,54 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
       <div className="mt-5 space-y-3">
         {plan && <Banner tone="info">{t("planBanner", { plan })}</Banner>}
         {invite && <Banner tone="info">{t("inviteBanner")}</Banner>}
-        {(providerError || errorParam === "provider") && (
+        {caps.providerOutage && <Banner tone="warn">{t("providerOutage")}</Banner>}
+        {socialFailureBanner()}
+        {errorParam === "provider" && !socialFailure && (
           <Banner tone="error">{t("providerError")}</Banner>
         )}
         {passkeyError && <Banner tone="error">{t("passkeyError")}</Banner>}
       </div>
 
-      <div className="mt-5 space-y-3">
-        {(["google", "apple", "microsoft"] as const).map((provider) => (
-          <ProviderButton
-            key={provider}
-            provider={provider}
-            loading={pendingProvider === provider}
-            disabled={pendingProvider !== null && pendingProvider !== provider}
-            onPress={() => void startSocial(provider)}
-          >
-            {t(provider)}
-          </ProviderButton>
-        ))}
-      </div>
+      {visibleProviders.length > 0 && (
+        <>
+          <div className="mt-5 space-y-3">
+            {visibleProviders.map((provider) => (
+              <ProviderButton
+                key={provider}
+                provider={provider}
+                loading={pendingProvider === provider}
+                disabled={pendingProvider !== null && pendingProvider !== provider}
+                onPress={() => void startSocial(provider)}
+                data-testid={`auth-clerk-${provider}`}
+              >
+                {t(provider)}
+              </ProviderButton>
+            ))}
+          </div>
 
-      <div className="my-5 flex items-center gap-3.5" aria-hidden>
-        <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-[13px] font-bold text-muted-faint">{t("or")}</span>
-        <span className="h-px flex-1 bg-slate-200" />
-      </div>
+          <div className="my-5 flex items-center gap-3.5" aria-hidden>
+            <span className="h-px flex-1 bg-slate-200" />
+            <span className="text-[13px] font-bold text-muted-faint">{t("or")}</span>
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+        </>
+      )}
 
-      <div className="space-y-3">
+      <div className={visibleProviders.length > 0 ? "space-y-3" : "mt-5 space-y-3"}>
         <Link
           href="/signin/email"
           onClick={methodLink("email")}
+          data-testid="auth-clerk-email-method"
           className="flex min-h-[52px] w-full items-center justify-center gap-3 rounded-input border-[1.5px] border-default bg-card px-4 text-[15px] font-extrabold text-ink transition-colors hover:border-primary-light hover:bg-primary/5"
         >
           <Mail className="size-5 text-primary" aria-hidden />
           {t("email")}
         </Link>
-        {smsEnabled && (
+        {phoneVisible && (
           <Link
             href="/signin/phone"
             onClick={methodLink("phone")}
+            data-testid="auth-clerk-phone-method"
             className="flex min-h-[52px] w-full items-center justify-center gap-3 rounded-input border-[1.5px] border-default bg-card px-4 text-[15px] font-extrabold text-ink transition-colors hover:border-primary-light hover:bg-primary/5"
           >
             <Smartphone className="size-5 text-primary" aria-hidden />
@@ -176,7 +241,7 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
       </div>
 
       <div className="mt-5 flex flex-col items-center gap-2.5 text-sm">
-        {passkeySupported && (
+        {methodAvailable(caps, "passkey") && passkeySupported && (
           <button
             type="button"
             onClick={() => void startPasskey()}
@@ -190,6 +255,7 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
         <Link
           href="/signin/password"
           onClick={methodLink("password")}
+          data-testid="auth-clerk-password-link"
           className="inline-flex min-h-[44px] items-center gap-1.5 font-extrabold text-primary hover:underline"
         >
           <KeyRound className="size-4" aria-hidden />
@@ -198,6 +264,7 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
         <Link
           href="/signin/sso"
           onClick={methodLink("sso")}
+          data-testid="auth-clerk-sso-link"
           className="inline-flex min-h-[44px] items-center gap-1.5 font-extrabold text-primary hover:underline"
         >
           <Building2 className="size-4" aria-hidden />
@@ -206,6 +273,7 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
         <Link
           href={toggleHref}
           onClick={methodLink(signupIntent ? "have_account" : "create_account")}
+          data-testid="auth-clerk-intent-toggle"
           className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline"
         >
           {signupIntent ? t("haveAccount") : t("createAccount")}
@@ -216,12 +284,13 @@ export function UnifiedStart({ smsEnabled = true }: { smsEnabled?: boolean }) {
         <Link
           href="/learner/pin"
           onClick={() => trackAuthEvent("auth_method_selected", { method: "learner" })}
+          data-testid="auth-learner-mode"
           className="inline-flex min-h-[44px] items-center font-heading text-[15px] font-bold text-teal-700 hover:underline"
         >
           {t("learner")}
         </Link>
         <p className="mt-1 text-[13px] leading-snug text-slate-600">{t("learnerHint")}</p>
       </div>
-    </>
+    </div>
   );
 }

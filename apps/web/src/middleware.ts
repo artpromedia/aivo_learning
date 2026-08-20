@@ -23,6 +23,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 import { defaultLocale, isValidLocale, LOCALE_COOKIE } from "@/i18n/config";
 import { isPlatformSurfaceRequest, isAdminPath } from "@/lib/admin-isolation";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
+import { buildCsp, clerkCspOrigins } from "@/lib/auth/clerk-csp";
 import {
   AUTH_STATE_COOKIE,
   AUTH_STATE_TTL_SECONDS,
@@ -41,12 +42,12 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
  */
 const CLERK_ENABLED = clerkWebEnabled();
 
-// Clerk origins (dev instances + the production custom domain + the Clerk CDN
-// + Cloudflare Turnstile bot protection). Applied per-directive below.
-const CLERK_SCRIPT = "https://*.clerk.accounts.dev https://clerk.aivolearning.com https://challenges.cloudflare.com";
-const CLERK_CONNECT = "https://*.clerk.accounts.dev https://clerk.aivolearning.com";
-const CLERK_FRAME = "https://challenges.cloudflare.com";
-const CLERK_IMG = "https://img.clerk.com";
+// Clerk origins: the static allowlist (dev instances + the staging and
+// production custom domains + Turnstile + the Clerk CDN) plus the Frontend
+// API host DERIVED from the publishable key — validated against the issuer
+// and dropped, fail-closed, when the key is malformed. See
+// src/lib/auth/clerk-csp.ts for the derivation contract and its tests.
+const CLERK_ORIGINS = clerkCspOrigins();
 
 // Payment-gateway SDK origins (S6 international checkout): Stripe, Razorpay, Flutterwave. Required so
 // the hosted checkout JS/iframes load + call back. Mirrors aivolearning's CSP.
@@ -62,24 +63,15 @@ const PAY_FRAME = "https://api.razorpay.com https://checkout.razorpay.com https:
 // Next.js dev (webpack eval-source-maps + React Fast Refresh) evaluates strings as JS, which a strict
 // CSP blocks — breaking hydration so the whole UI goes static. Production builds never eval, so
 // 'unsafe-eval' is granted in development only.
-const DEV_UNSAFE_EVAL = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";
-
-const CSP = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${DEV_UNSAFE_EVAL} ${PAY_SCRIPT}${CLERK_ENABLED ? ` ${CLERK_SCRIPT}` : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${CLERK_ENABLED ? ` ${CLERK_IMG}` : ""}`,
-  "font-src 'self'",
-  `connect-src 'self' ${PAY_CONNECT} ${SIBLING_CONNECT}${CLERK_ENABLED ? ` ${CLERK_CONNECT}` : ""}`,
-  "frame-ancestors 'none'",
-  `frame-src 'self' ${PAY_FRAME}${CLERK_ENABLED ? ` ${CLERK_FRAME}` : ""}`,
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-  // Clerk's client runtime spins up blob: workers for session polling.
-  ...(CLERK_ENABLED ? ["worker-src 'self' blob:"] : []),
-  "upgrade-insecure-requests",
-].join("; ");
+const CSP = buildCsp({
+  clerkEnabled: CLERK_ENABLED,
+  dev: process.env.NODE_ENV !== "production",
+  clerk: CLERK_ORIGINS,
+  payScript: PAY_SCRIPT,
+  payConnect: PAY_CONNECT,
+  payFrame: PAY_FRAME,
+  siblingConnect: SIBLING_CONNECT,
+});
 
 function withSecurityHeaders(res: NextResponse): NextResponse {
   const h = res.headers;

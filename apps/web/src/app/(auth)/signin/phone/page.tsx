@@ -1,11 +1,18 @@
 import { redirect } from "next/navigation";
-import { clerkSmsEnabled, clerkWebEnabled } from "@/lib/auth/provider-mode";
+import { clerkWebEnabled, serverAuthCapabilities } from "@/lib/auth/provider-mode";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { PhoneEntry } from "@/components/auth/clerk/PhoneEntry";
 
-/** C1 — phone entry (Clerk SMS-code flow). */
+/**
+ * C1 — phone entry (Clerk SMS-code flow). Route-level capability gate
+ * (spec/03): any state other than "available" — policy off, uncertified,
+ * stale certification — redirects to the start screen, so a deep link can
+ * never reach a phone flow the environment does not certify.
+ */
 export default function SigninPhonePage() {
-  if (!clerkWebEnabled() || !clerkSmsEnabled()) redirect("/signin");
+  if (!clerkWebEnabled() || serverAuthCapabilities().methods.phone_code !== "available") {
+    redirect("/signin");
+  }
   return (
     <AuthScreenShell>
       <PhoneEntry />

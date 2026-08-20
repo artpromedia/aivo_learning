@@ -18,6 +18,8 @@
  * NEXT_PUBLIC_AUTH_PROVIDER. Both parse identically.
  */
 
+import { resolveAuthCapabilities, type AuthCapabilities } from "./capabilities";
+
 export type AuthProviderMode = "legacy" | "dual" | "clerk";
 
 function parseMode(raw: string | undefined): AuthProviderMode {
@@ -64,4 +66,36 @@ export function clerkWebEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
  */
 export function clerkSmsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return (env.CLERK_SMS_ENABLED ?? "").trim().toLowerCase() === "true";
+}
+
+/**
+ * Social (Google/Apple/Microsoft) sign-in offered on the web? Mirrors the
+ * identity chart's CLERK_SOCIAL_ENABLED. Unlike SMS this defaults ON — the
+ * providers shipped enabled at cutover, so only an explicit "false" darkens
+ * them (an absent flag must not withdraw a live method on upgrade).
+ */
+export function clerkSocialEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (env.CLERK_SOCIAL_ENABLED ?? "true").trim().toLowerCase() !== "false";
+}
+
+/**
+ * The environment's auth-method capability snapshot (spec/03) — the ONE
+ * server-side read both start-screen pages pass to their client components.
+ * Composes the policy flags above with the ops verifier's certification
+ * manifest (CLERK_METHOD_CAPABILITIES, written by
+ * scripts/ops/clerk_verify_instance.py --capabilities-out).
+ */
+export function serverAuthCapabilities(env: NodeJS.ProcessEnv = process.env): AuthCapabilities {
+  return resolveAuthCapabilities({
+    clerkUiEnabled: clerkWebEnabled(env),
+    smsFlag: clerkSmsEnabled(env),
+    socialFlag: clerkSocialEnabled(env),
+    manifestJson: env.CLERK_METHOD_CAPABILITIES ?? null,
+    maxAgeHours: parseMaxAgeHours(env.CLERK_CAPABILITIES_MAX_AGE_HOURS),
+  });
+}
+
+function parseMaxAgeHours(raw: string | undefined): number | undefined {
+  const parsed = Number.parseInt((raw ?? "").trim(), 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }

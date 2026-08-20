@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
-import { clerkSmsEnabled, clerkWebEnabled } from "@/lib/auth/provider-mode";
+import { clerkWebEnabled, serverAuthCapabilities } from "@/lib/auth/provider-mode";
 import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
 import { AuthAdultLearnerToggle } from "@/components/auth/AuthAdultLearnerToggle";
 import { SigninForm } from "@/components/auth/SigninForm";
@@ -51,7 +51,9 @@ export default async function SigninPage({
 
   return (
     <AuthScreenShell>
-      <UnifiedStart smsEnabled={clerkSmsEnabled()} />
+      {/* The ONE server-side capability read (spec/03): both start screens
+          consume the same semantic contract, so uncertified means absent. */}
+      <UnifiedStart capabilities={serverAuthCapabilities()} />
     </AuthScreenShell>
   );
 }

@@ -5,7 +5,9 @@
  *   • ?intent=signup swaps ONLY the framing (heading/subtitle/toggle) —
  *     same methods, no separate flow;
  *   • the toggle href preserves other query params (plan survives);
- *   • smsEnabled=false hides the phone method entirely.
+ *   • methods render ONLY from the capability snapshot (spec/03): uncertified
+ *     means absent — never a disabled control — and every provider failure
+ *     maps to a sanitized state with provider+stage analytics (spec/06).
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -40,20 +42,49 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 vi.mock("next/link", () => ({
-  default: ({ href, children }: { href: string; children: React.ReactNode }) =>
-    React.createElement("a", { href }, children),
+  // Spread every prop through — the capability tests assert data-testid.
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) =>
+    React.createElement("a", { href, ...rest }, children),
 }));
 const authenticateWithPasskey = vi.fn();
+const authenticateWithRedirect = vi.fn();
 vi.mock("@clerk/nextjs/legacy", () => ({
   useSignIn: () => ({
     isLoaded: true,
-    signIn: { authenticateWithRedirect: vi.fn(), authenticateWithPasskey },
+    signIn: { authenticateWithRedirect, authenticateWithPasskey },
     setActive: vi.fn(),
   }),
 }));
-vi.mock("@/lib/auth/analytics", () => ({ trackAuthEvent: vi.fn() }));
+const trackAuthEvent = vi.fn();
+vi.mock("@/lib/auth/analytics", () => ({
+  trackAuthEvent: (...args: unknown[]) => trackAuthEvent(...args),
+}));
 
 import { UnifiedStart } from "./UnifiedStart";
+import {
+  defaultAuthCapabilities,
+  resolveAuthCapabilities,
+  type AuthCapabilities,
+} from "@/lib/auth/capabilities";
+
+/** All-methods-on snapshot (the pre-manifest dev posture, SMS flag on). */
+function allOn(): AuthCapabilities {
+  return resolveAuthCapabilities({
+    clerkUiEnabled: true,
+    smsFlag: true,
+    socialFlag: true,
+    manifestJson: null,
+  });
+}
+
+class FakeClerkAPIResponseError extends Error {
+  static kind = "ClerkAPIResponseError";
+  errors: { code: string; message: string }[];
+  constructor(code: string) {
+    super(code);
+    this.errors = [{ code, message: code }];
+  }
+}
 
 let container: HTMLDivElement;
 let root: Root;
@@ -73,18 +104,20 @@ afterEach(() => {
 
 describe("UnifiedStart intent framing", () => {
   it("defaults to sign-in framing with a visible create-account toggle", () => {
-    render(React.createElement(UnifiedStart));
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
     expect(container.textContent).toContain("Sign in to Aivo Learning");
     expect(container.textContent).toContain("New here? Create an account");
     const toggle = [...container.querySelectorAll("a")].find((a) =>
       a.textContent?.includes("Create an account"),
     )!;
     expect(toggle.getAttribute("href")).toBe("/signin?intent=signup");
+    expect(container.querySelector('[data-testid="auth-clerk-start-screen"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="auth-web-signup-open"]')).toBeNull();
   });
 
   it("signup intent swaps the framing and toggles back, preserving params", () => {
     search = "intent=signup&plan=pro";
-    render(React.createElement(UnifiedStart));
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
     expect(container.textContent).toContain("Create your Aivo Learning account");
     expect(container.textContent).toContain("Already have an account? Sign in");
     const toggle = [...container.querySelectorAll("a")].find((a) =>
@@ -93,13 +126,163 @@ describe("UnifiedStart intent framing", () => {
     expect(toggle.getAttribute("href")).toBe("/signin?plan=pro");
     // Same methods in both framings — no separate signup flow.
     expect(container.textContent).toContain("Continue with email");
+    // The signup framing carries the cross-platform web-signup id (spec/11).
+    expect(container.querySelector('[data-testid="auth-web-signup-open"]')).not.toBeNull();
+  });
+});
+
+describe("UnifiedStart capability gating (spec/03)", () => {
+  it("hides the phone method when the phone_code capability is not available", () => {
+    const caps = allOn();
+    caps.methods.phone_code = "disabled_by_policy";
+    render(React.createElement(UnifiedStart, { capabilities: caps }));
+    expect(container.textContent).not.toContain("Continue with phone");
+    expect(container.querySelector('[data-testid="auth-clerk-phone-method"]')).toBeNull();
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    expect(container.querySelector('[data-testid="auth-clerk-phone-method"]')).not.toBeNull();
   });
 
-  it("hides the phone method when SMS is off", () => {
-    render(React.createElement(UnifiedStart, { smsEnabled: false }));
-    expect(container.textContent).not.toContain("Continue with phone");
-    render(React.createElement(UnifiedStart, { smsEnabled: true }));
+  it("renders only certified providers — never a disabled control", () => {
+    const caps = allOn();
+    caps.methods.apple = "not_configured_in_clerk";
+    caps.methods.microsoft = "temporarily_unavailable";
+    render(React.createElement(UnifiedStart, { capabilities: caps }));
+    expect(container.querySelector('[data-testid="auth-clerk-google"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-apple"]')).toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-microsoft"]')).toBeNull();
+    // No greyed-out remnants: every rendered button is enabled.
+    for (const btn of container.querySelectorAll("button")) {
+      expect(btn.disabled).toBe(false);
+    }
+  });
+
+  it("collapses the provider block AND its divider when no provider is certified", () => {
+    const caps = allOn();
+    caps.methods.google = "not_configured_in_clerk";
+    caps.methods.apple = "not_configured_in_clerk";
+    caps.methods.microsoft = "not_configured_in_clerk";
+    render(React.createElement(UnifiedStart, { capabilities: caps }));
+    expect(container.querySelector('[data-testid="auth-clerk-google"]')).toBeNull();
+    // The "or" divider goes with the provider block (not just the buttons).
+    const dividers = [...container.querySelectorAll("span")].filter((s) => s.textContent === "or");
+    expect(dividers).toHaveLength(0);
+    // Baseline methods keep the list working.
+    expect(container.textContent).toContain("Continue with email");
+    expect(container.textContent).toContain("Use a password instead");
+  });
+
+  it("shows the honest provider-outage banner when every provider is down at runtime", () => {
+    const caps = resolveAuthCapabilities({
+      clerkUiEnabled: true,
+      smsFlag: true,
+      socialFlag: true,
+      manifestJson: JSON.stringify({
+        schema: 1,
+        generatedAt: new Date().toISOString(),
+        methods: {
+          phone_code: "ok",
+          passkey: "ok",
+          google: "unavailable",
+          apple: "unavailable",
+          microsoft: "unavailable",
+        },
+      }),
+    });
+    render(React.createElement(UnifiedStart, { capabilities: caps }));
+    expect(container.textContent).toContain(
+      "Google, Apple and Microsoft sign-in are down right now",
+    );
+    // At least two working methods remain on screen (spec/15).
+    expect(container.textContent).toContain("Continue with email");
     expect(container.textContent).toContain("Continue with phone");
+  });
+
+  it("defaults every optional method hidden when mounted without a snapshot", () => {
+    render(React.createElement(UnifiedStart));
+    expect(container.querySelector('[data-testid="auth-clerk-google"]')).toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-phone-method"]')).toBeNull();
+    expect(container.textContent).toContain("Continue with email");
+    // Parity: the component default IS defaultAuthCapabilities().
+    expect(defaultAuthCapabilities().methods.google).toBe("disabled_by_policy");
+  });
+});
+
+describe("UnifiedStart social failure mapping (spec/06)", () => {
+  async function clickProvider(provider: string) {
+    const btn = container.querySelector<HTMLButtonElement>(`[data-testid="auth-clerk-${provider}"]`)!;
+    await act(async () => {
+      btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+  }
+
+  it("starts the redirect with the provider's exact strategy and records analytics", async () => {
+    authenticateWithRedirect.mockResolvedValue(undefined);
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    await clickProvider("google");
+    expect(authenticateWithRedirect).toHaveBeenCalledWith(
+      expect.objectContaining({ strategy: "oauth_google" }),
+    );
+    expect(trackAuthEvent).toHaveBeenCalledWith("auth_social_started", { provider: "google" });
+    expect(sessionStorage.getItem("aivo_oauth_provider")).toBe("google");
+  });
+
+  it("renders canceled neutrally — no error styling, no failure language", async () => {
+    authenticateWithRedirect.mockRejectedValue(new FakeClerkAPIResponseError("oauth_access_denied"));
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    await clickProvider("google");
+    expect(container.textContent).toContain("No problem — nothing was changed");
+    expect(container.querySelector('[role="alert"]')).toBeNull(); // info tone only
+    expect(trackAuthEvent).toHaveBeenCalledWith("auth_social_failed", {
+      provider: "google",
+      reason: "canceled",
+      stage: "start",
+    });
+  });
+
+  it("maps popup_blocked to the named fix, preserving the provider", async () => {
+    authenticateWithRedirect.mockRejectedValue(new FakeClerkAPIResponseError("popup_blocked"));
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    await clickProvider("apple");
+    expect(container.textContent).toContain("Allow pop-ups for aivolearning.com to use Apple");
+    expect(trackAuthEvent).toHaveBeenCalledWith("auth_social_failed", {
+      provider: "apple",
+      reason: "popup_blocked",
+      stage: "start",
+    });
+  });
+
+  it("maps rate limiting to the wait copy with alternatives", async () => {
+    authenticateWithRedirect.mockRejectedValue(new FakeClerkAPIResponseError("too_many_requests"));
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    await clickProvider("microsoft");
+    expect(container.textContent).toContain("Too many tries");
+    expect(trackAuthEvent).toHaveBeenCalledWith("auth_social_failed", {
+      provider: "microsoft",
+      reason: "rate_limited",
+      stage: "start",
+    });
+  });
+
+  it.each([
+    ["oauth_provider_not_enabled", "provider_disabled"],
+    ["oauth_missing_access_token", "credentials_missing"],
+    ["invalid_redirect_url", "redirect_invalid"],
+    ["totally_unknown_code", "service"],
+  ])("maps %s to the generic recovery without leaking the raw error", async (code, reason) => {
+    authenticateWithRedirect.mockRejectedValue(new FakeClerkAPIResponseError(code));
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    await clickProvider("google");
+    expect(container.textContent).toContain("That sign-in didn't complete");
+    // The Clerk machine code never reaches the user.
+    expect(container.textContent).not.toContain(code);
+    expect(trackAuthEvent).toHaveBeenCalledWith("auth_social_failed", {
+      provider: "google",
+      reason,
+      stage: "start",
+    });
+    act(() => root.unmount());
+    container.remove();
+    trackAuthEvent.mockClear();
   });
 });
 

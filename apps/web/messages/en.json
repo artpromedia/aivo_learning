@@ -413,7 +413,8 @@
       "planBanner": "{plan} plan selected — we'll save it for after you sign in.",
       "inviteBanner": "You're accepting an invitation — sign in with the invited email to continue.",
       "providerError": "That sign-in didn't complete. Try again, or continue with email or phone.",
-      "passkeyError": "That passkey didn't work. Try again, or continue with email."
+      "passkeyError": "That passkey didn't work. Try again, or continue with email.",
+      "providerOutage": "Google, Apple and Microsoft sign-in are down right now. Use a code instead — it takes a minute."
     },
     "email": {
       "title": "What's your email?",
@@ -461,11 +462,17 @@
       "cta": "Text me a code",
       "allOptions": "All sign-in options",
       "searchCountries": "Search countries",
-      "countryList": "Countries and calling codes"
+      "countryList": "Countries and calling codes",
+      "channelUnavailable": "Text-message sign-in isn't available right now. Continue with email or a Google, Apple, or Microsoft account.",
+      "offline": "You're offline. Reconnect and try again — nothing has been sent yet.",
+      "sendFailed": "We couldn't send a code right now. Your account is safe — try again in a few minutes, or continue with email."
     },
     "sms": {
       "delayed": "Still waiting? Codes can take a minute or two on some networks. You can resend, or switch to email.",
-      "abuse": "We've paused codes to this number for now to keep accounts safe. Use email instead, or contact support."
+      "abuse": "We've paused codes to this number for now to keep accounts safe. Use email instead, or contact support.",
+      "abuseTitle": "Text codes are paused for this number",
+      "useEmail": "Email me a code instead",
+      "abuseFootnote": "The pause lifts on its own. We can't lift it early — and we won't pretend we can."
     },
     "social": {
       "connecting": "Connecting to {provider}…",
@@ -481,7 +488,54 @@
       "unavailableBody": "The sign-in provider didn't answer. Try again in a moment, or continue with email or phone.",
       "errorTitle": "Something went wrong",
       "errorBody": "That sign-in didn't complete. Nothing was changed — head back and try again.",
-      "tryAgain": "Back to sign-in"
+      "tryAgain": "Back to sign-in",
+      "useEmailInstead": "Email me a code instead",
+      "backToOptions": "Back to all sign-in options",
+      "tryProviderAgain": "Try {provider} again",
+      "unavailableProviderTitle": "{provider} sign-in didn't come back",
+      "unavailableProviderBody": "{provider} couldn't finish signing you in. Nothing changed on your account. Try again, or use a code — it takes about a minute.",
+      "rateBody": "Too many tries. For your security, wait about 15 minutes — or use a code instead.",
+      "offlineTitle": "You're offline",
+      "offlineBody": "Reconnect to the internet and try again — nothing changed on your account."
+    },
+    "review": {
+      "title": "Let's finish this with a person",
+      "body": "You're signed in securely. We're being careful about which access we open, so a teammate takes a look and follows up — usually within about a day.",
+      "support": "Contact support",
+      "orgSignin": "School or organization sign-in",
+      "tryDifferent": "Try a different sign-in",
+      "reference": "Reference: {reference}",
+      "referenceNote": "Share this reference if you contact support — it's all they need.",
+      "adoptTitle": "We need a person to connect this",
+      "adoptBody": "You're signed in securely. Before we open a family workspace, someone on our team checks that we're connecting you to the right one — we won't guess, and we won't start you an empty one.",
+      "badgeIdentity": "Identity confirmed",
+      "badgePending": "Access pending",
+      "nextTitle": "What happens next",
+      "step1": "Send the request — one tap, nothing to fill in.",
+      "step2": "A teammate replies within one business day.",
+      "step3": "Nothing changes about your child's learning meanwhile.",
+      "requestCta": "Request access review",
+      "requestSent": "Request received. A teammate will follow up within one business day.",
+      "requestFailed": "We couldn't send that just now. Please try again in a moment — nothing was lost.",
+      "switchMethod": "Sign in a different way"
+    },
+    "legacy": {
+      "clerkRequiredTitle": "Your school now signs you in",
+      "clerkRequiredBody": "{org} moved to organization sign-in. Your password still belongs to you — it just isn't the way in here any more.",
+      "clerkRequiredBodyNoOrg": "Your organization moved to its own sign-in. Your password still belongs to you — it just isn't the way in here any more.",
+      "continueWithOrg": "Continue with {org}",
+      "continueGeneric": "Continue to organization sign-in",
+      "notMyOrg": "I don't recognise this organization",
+      "parentNote": "Signing in as a parent for your own child? That's a different account and still uses a code or password."
+    },
+    "lifecycle": {
+      "suspendedTitle": "{org}'s access is paused",
+      "suspendedBody": "Your sign-in worked. Your district's Aivo access is on hold, so we can't open your workspace right now. Your district administrator can restore it.",
+      "notifyAdmin": "Notify my administrator",
+      "retained": "Nothing has been deleted. Learner work, IEP records and progress are all still here."
+    },
+    "common": {
+      "contactSupport": "Contact support"
     },
     "password": {
       "title": "Sign in with your password",
@@ -506,7 +560,12 @@
       "backupBody": "Enter one of the backup codes you saved when you set up 2-step verification.",
       "supportTitle": "Contact support",
       "supportBody": "We'll help you recover access — we never ask for codes or passwords.",
-      "back": "Back to sign-in"
+      "back": "Back to sign-in",
+      "deviceTitle": "Sign in on a device you've used before",
+      "deviceBody": "A browser or app where you're still signed in can get you back in fastest.",
+      "nothingTitle": "Nothing on this list?",
+      "nothingBody": "Identity review is the way back: a person checks that it's really you and reconnects your access.",
+      "startReview": "Start identity review"
     },
     "exchange": {
       "loadingTitle": "Signing you in…",
@@ -532,7 +591,11 @@
       "unavailableTitle": "This account isn't available",
       "unavailableBody": "This sign-in is no longer linked to an active Aivo account. Contact support and we'll help you reconnect.",
       "offlineTitle": "You're offline",
-      "offlineBody": "Reconnect to the internet and try again — your sign-in is safe and nothing was lost."
+      "offlineBody": "Reconnect to the internet and try again — your sign-in is safe and nothing was lost.",
+      "statusIdentity": "Identity confirmed",
+      "statusAccess": "Family and school access — couldn't load",
+      "attemptCaption": "Attempt {attempt} of {max} — we retried {prior} {prior, plural, one {time} other {times}} for you already.",
+      "almostThere": "Almost there"
     },
     "bootstrap": {
       "title": "Welcome to Aivo Learning",
@@ -579,7 +642,9 @@
       "alreadyTitle": "Already accepted",
       "alreadyBody": "This invitation has already been used. If that was you, you're all set.",
       "continue": "Continue",
-      "done": "Done"
+      "done": "Done",
+      "addEmail": "Add and verify that email here",
+      "askResend": "Ask the sender to resend it"
     },
     "security": {
       "title": "Sign-in & security",
@@ -641,7 +706,8 @@
       "exitBody": "This hands the device back to a parent, guardian, or teacher. The learner's progress is saved.",
       "exitCta": "Switch to adult sign-in",
       "exitBack": "Back to learning",
-      "brandAlt": "Aivo Learning"
+      "brandAlt": "Aivo Learning",
+      "unaffected": "Your learner can keep working. Their PIN sign-in doesn't depend on any of this."
     },
     "signout": {
       "title": "Signing you out…",
