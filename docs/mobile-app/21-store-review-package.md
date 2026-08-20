@@ -22,7 +22,8 @@ placeholder or assetlinks serves an empty fingerprint list.
 ## 1. What the app is (for reviewer context fields)
 
 AIVO Learning is a K-12 adaptive learning platform. Adults (parent, teacher,
-therapist, caregiver) sign in with email + password; learners sign in by
+therapist, caregiver) sign in through Clerk (ADR 0022): email + password,
+email OTP, SMS OTP (phone), or Google/Apple/Microsoft SSO; learners sign in by
 picking their profile under a parent account and entering a 4–6 digit PIN
 (server-verified, `POST /api/auth/pin-login`). All learner data collection is
 parent-consented (`consent_records`, type `COPPA_PARENTAL`). Paid tiers (Pro,
@@ -40,13 +41,16 @@ reviewer-facing description.
 ### 2.1 Ground truth: what ships in the binary
 
 Complete runtime dependency list, `apps/mobile/package.json` (SDK 54 / RN
-0.81.5): `@expo-google-fonts/*` (fonts), `@expo/metro-runtime`, `expo`,
-`expo-asset`, `expo-build-properties`, `expo-file-system`, `expo-font`,
+0.81.5): `@clerk/expo` (adult auth — see the Clerk bullet below),
+`@expo-google-fonts/*` (fonts), `@expo/metro-runtime`, `expo`,
+`expo-asset`, `expo-auth-session`, `expo-build-properties`, `expo-constants`,
+`expo-crypto`, `expo-file-system`, `expo-font`,
 `expo-image-picker`, `expo-linear-gradient`, `expo-notifications`,
 `expo-secure-store`, `expo-sharing`, `expo-speech`, `expo-status-bar`,
-`expo-updates`, `react`, `react-dom`, `react-native`, `react-native-iap`,
-`react-native-nitro-modules`, `react-native-safe-area-context`,
-`react-native-svg`, `react-native-web`.
+`expo-updates`, `expo-web-browser`, `react`, `react-dom`, `react-native`,
+`react-native-iap`, `react-native-nitro-modules`,
+`react-native-safe-area-context`, `react-native-svg`, `react-native-web`,
+`zod`.
 
 Verified consequences:
 
@@ -61,6 +65,22 @@ Verified consequences:
   server-side (`apps/web/src/lib/client-errors.ts` is the shared contract).
   This IS crash-data collection and must be declared (rows below); it is NOT
   linked to identity by construction.
+- **Adult authentication runs through Clerk (ADR 0022)** — a THIRD-PARTY
+  service provider (production instance `clerk.aivolearning.com`), JS-only in
+  this app (`@clerk/expo` is autolinking-EXCLUDED; no native module, no new
+  permissions — `clerk-native-exclusion.test.ts`). Adults sign in by email
+  OTP, password, **SMS OTP (phone number — live in production builds:
+  `EXPO_PUBLIC_CLERK_SMS_ENABLED=true` in `eas.json`)**, or Google/Apple/
+  Microsoft SSO via the OS browser. Clerk processes email, phone number,
+  name, password digests and auth device metadata ON AIVO'S BEHALF (data
+  processor); AIVO mirrors a verified email/phone projection into
+  `user_contact_methods`. **Learners never touch Clerk** — the child PIN
+  flow is unchanged and collects no contact data. Store-form consequences:
+  BOTH consoles must now declare **phone number** collection (rows below),
+  and on Play, Clerk (and its SMS carrier) is a SERVICE PROVIDER processing
+  on the developer's behalf — that is "collection", NOT "sharing", under the
+  User Data policy's definitions, so "no data shared with third parties"
+  remains the correct answer.
 - **Camera / photo library**: `expo-image-picker` only, with the two purpose
   strings already in `apps/mobile/app.json` (homework photo upload).
 - **Push**: `expo-notifications`; the native APNs/FCM device token is
@@ -84,7 +104,7 @@ tracking").
 
 | Apple data type | Collected? | What / where it comes from |
 |---|---|---|
-| Contact Info → Name, Email Address | Yes | Adult account + learner display name (`users`, `learners` tables; sign-up + parent-managed learner creation) |
+| Contact Info → Name, Email Address, **Phone Number** | Yes | Adult account + learner display name (`users`, `learners` tables; sign-up + parent-managed learner creation). Phone number: adult SMS sign-in via Clerk (production-enabled), mirrored to `user_contact_methods` — adults only, never learners |
 | User Content → Photos or Videos | Yes | Homework photos via `expo-image-picker` (`Homework`/`HomeworkSession` screens) |
 | User Content → Other User Content | Yes | Tutor/homework conversations, quiz + assessment responses, uploaded IEP documents, in-app messages |
 | Health & Fitness / sensitive → Health | Yes (decide wording with legal) | Therapy goals, clinical session records, special-needs/functioning profile (therapist + special-needs surfaces). If not declared under Health, declare under "Other Data Types" — do NOT omit |
@@ -105,7 +125,7 @@ real (see §4) so "users can request deletion" is answered YES.
 
 | Play category | Collected | Notes |
 |---|---|---|
-| Personal info → Name, Email address | Yes | Accounts (adult) + learner profile names |
+| Personal info → Name, Email address, **Phone number** | Yes | Accounts (adult) + learner profile names; phone number from adult SMS sign-in (Clerk, production-enabled) — optional (email/password remain), adults only, never collected from child users |
 | Photos and videos → Photos | Yes | Homework photo upload |
 | Health and fitness → Health info | Yes | Therapy/clinical records, functioning profile (same wording decision as Apple) |
 | Messages → Other in-app messages | Yes | Care-team messaging, tutor conversations |
@@ -267,7 +287,10 @@ entitlement, no real learner data. Roles: `testparent@` / `testteacher@` /
 Suggested reviewer notes text (all routes are real; web paths shown — the
 mobile app mirrors them via `packages/nav-registry`):
 
-1. **Parent + Main Brain**: sign in as `testparent@aivolearning.com`. Home
+1. **Parent + Main Brain**: sign in as `testparent@aivolearning.com` with the
+   password on file (adult auth is Clerk-hosted now; the email + password
+   lane the review credentials use is still first-class — reviewers need no
+   OTP and no phone). Home
    `/parent/home` → learner "Alex Review". Main Brain: task centre + build
    watch (mobile screens `ParentBrain`, `BrainCloneWatch`; parent web
    progress `/parent/progress`). The brain visual explains the learner
