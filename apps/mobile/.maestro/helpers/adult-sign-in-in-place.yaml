@@ -19,17 +19,30 @@ appId: com.aivo.mobile
 - tapOn:
     id: "auth-email-input"
 - inputText: ${EMAIL}
-- tapOn:
-    id: "auth-password-input"
+# Typing-race guard — same as adult-sign-in.yaml (run #72's displaced
+# character): if the field does not show the exact address, erase and retype.
+- runFlow:
+    when:
+      notVisible: ${EMAIL}
+    commands:
+      - eraseText: 64
+      - inputText: ${EMAIL}
+# The return key walks the field chain (Login.tsx: e-mail returnKeyType
+# "next" focuses the password; password "go" submits) — the same mechanics as
+# adult-sign-in.yaml, on direct evidence: run #108's held-through-signin
+# hierarchy shows Gboard's features sheet OPEN and auth-password-input gone —
+# this helper's old coordinate tap on the password field landed on the IME
+# toolbar while the keyboard was up. No password tap, no hideKeyboard
+# (Maestro's keyboard dismissal is itself a documented flake), no CTA tap.
+- pressKey: Enter
 - inputText: ${PASSWORD}
-# Dismiss the soft keyboard so the CTA is tappable on small screens.
-- hideKeyboard
-- tapOn:
-    id: "auth-legacy-submit"
+- pressKey: Enter
 # One bounded credential retype — same guard and same evidence as
 # adult-sign-in.yaml (run #101: a transient 'Invalid credentials' for a
 # fixture password that four sibling sign-ins accepted minutes later). A
 # second refusal after a clean retype still fails, banner in the hierarchy.
+# (Tapping the password field HERE is safe: after a rejected submit the
+# keyboard is down and the banner is up — no IME toolbar to hit.)
 - waitForAnimationToEnd:
     timeout: 5000
 - runFlow:
@@ -41,9 +54,7 @@ appId: com.aivo.mobile
           id: "auth-password-input"
       - eraseText: 64
       - inputText: ${PASSWORD}
-      - hideKeyboard
-      - tapOn:
-          id: "auth-legacy-submit"
+      - pressKey: Enter
 # Adult shell header — present for every signed-in adult role, whatever screen
 # the held link lands on ("AIVO Learning" text was a tautology: the sign-in
 # card's logo carries the same accessibility text).

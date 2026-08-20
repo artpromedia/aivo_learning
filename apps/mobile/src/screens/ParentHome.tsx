@@ -551,7 +551,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
               >
                 <Card>
                   <View style={s.row}>
-                    <Avatar text={`${l.firstName[0]}${l.lastName[0]}`} size={46} />
+                    <Avatar text={`${l.firstName?.[0] ?? ""}${l.lastName?.[0] ?? ""}`} size={46} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                         <Text style={s.name} numberOfLines={1}>{l.firstName} {l.lastName}</Text>
