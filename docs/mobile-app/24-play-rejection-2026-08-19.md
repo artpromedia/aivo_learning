@@ -48,8 +48,11 @@ before resubmitting.
 **Confirmed citation (issue detail page, version code 214): "Data safety
 (Email address not declared)"** — Google's traffic analysis observed email
 transmitted off-device (the Clerk sign-in) while the live form does not
-declare even email. The form on file is therefore under-declared across the
-board, not merely missing the Clerk deltas: re-enter the COMPLETE form from
+declare even email. ROOT CAUSE CONFIRMED in the console (2026-08-20): the
+form's master toggle — "Does your app collect or share any of the required
+user data types?" — was answered **No**; the live form declared zero
+collection for an app that collects eleven data types. Re-enter the COMPLETE
+form from
 the derived matrix (`21-store-review-package.md` §2.3) in one pass — fixing
 only the named type invites rejection ping-pong (the next automated pass
 cites the next undeclared type, "User IDs" being the classic follow-up for
