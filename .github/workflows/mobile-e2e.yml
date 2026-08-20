@@ -178,10 +178,31 @@ jobs:
           esac
           # iOS always excludes what the unsigned simulator cannot honestly
           # run (universal links) + Android-only commands.
+          #
+          # clerk-network is excluded on iOS as an ENVIRONMENT constraint, not
+          # an app defect — a user-accepted coverage tradeoff (2026-08-20).
+          # The two flows carrying the tag need live Clerk Frontend-API
+          # round-trips, and on the GitHub macOS runners iOS URLSession learns
+          # h3 from Cloudflare's HTTPS DNS record and opens QUIC-only
+          # (UDP/443) connections to the Clerk host that never fall back to
+          # TCP, so Clerk SDK initialization (/v1/environment) never
+          # completes. Evidence: runs #94–#106; #105's simulator-log
+          # distillation shows 7/7 quic-connection and 0 tcp-connection for
+          # the Clerk host, and blocking UDP/443 at the packet filter parks
+          # the connections in "waiting" instead of forcing TCP. Android runs
+          # the same two flows green (11/11, three consecutive runs) and
+          # carries the full Clerk→exchange chain coverage; the other four
+          # clerk-tagged flows (no live round-trips) still run on iOS.
+          # RE-ENABLE by deleting the tag from these three lines once the
+          # Clerk host is reachable over TCP from the runners (a Clerk
+          # instance on a zone where h3 can be turned off, or an iOS/runner
+          # change that gives QUIC a TCP fallback). Keep the fixture
+          # manifest's IOS_EXCLUDED set (apps/mobile/scripts/
+          # maestro-fixture-manifest.mjs) in lockstep with this list.
           case "$suite" in
-            deeplink) ios_tags="--include-tags deeplink --exclude-tags android,android-only,deeplink" ;;
-            auth)     ios_tags="--include-tags login,clerk --exclude-tags android,android-only,deeplink" ;;
-            full)     ios_tags="--exclude-tags android,android-only,deeplink" ;;
+            deeplink) ios_tags="--include-tags deeplink --exclude-tags android,android-only,deeplink,clerk-network" ;;
+            auth)     ios_tags="--include-tags login,clerk --exclude-tags android,android-only,deeplink,clerk-network" ;;
+            full)     ios_tags="--exclude-tags android,android-only,deeplink,clerk-network" ;;
           esac
           {
             echo "suite=$suite"
