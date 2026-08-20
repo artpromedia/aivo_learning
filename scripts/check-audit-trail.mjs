@@ -111,7 +111,14 @@ const ALLOW_PATH_SUFFIXES = [
   "services/tutor-svc/src/routes/recommendationCandidates.ts",
   "services/tutor-svc/src/routes/surfaceSubmit.ts",
   // Test-mode-only fixtures (registration guarded; never run in prod).
+  // learning/tutor entries (2026-08-20): staging fixture-control seams —
+  // registration additionally requires FIXTURE_AUTH_TOKEN and every request
+  // the x-fixture-auth shared secret; mutations are recorded in the fixture
+  // controller's own audit log (scripts/ops/staging-fixture-controller.mts
+  // --audit-log), which is the durable record for this seam.
   "services/family-svc/src/routes/test-helpers.ts",
+  "services/learning-svc/src/routes/test-helpers.ts",
+  "services/tutor-svc/src/routes/test-helpers.ts",
   // apps/web brain tutoring turn — high-frequency learner interaction; the
   // durable mastery/progress change is audited in the progress service.
   "/api/brain/[learnerId]/turn/route.ts",

@@ -101,6 +101,15 @@ const ALLOW_PATH_SUFFIXES = [
   "services/admin-svc/src/routes/test-helpers.ts",
   "services/billing-svc/src/routes/test-helpers.ts",
   "services/identity-svc/src/routes/test-helpers.ts",
+  // Staging fixture-control seams (2026-08-20): same test-mode-only class,
+  // guarded even harder — registration requires <SVC>_TEST_MODE=1 AND
+  // NODE_ENV != production AND a FIXTURE_AUTH_TOKEN, and every request must
+  // present the x-fixture-auth shared secret (constant-time compare) or gets
+  // an anonymous 404. There is deliberately no req.user on these routes:
+  // the actor is the audited staging fixture controller, not a person.
+  "services/family-svc/src/routes/test-helpers.ts",
+  "services/learning-svc/src/routes/test-helpers.ts",
+  "services/tutor-svc/src/routes/test-helpers.ts",
 ];
 
 // Per-line evidence substrings to skip — for tightly-scoped false positives.
