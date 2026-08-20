@@ -1328,3 +1328,312 @@ test("a loser of the bootstrap race adopts the winner's link, never a collision"
     _resetClerkConfigCache();
   }
 });
+
+// ---------------------------------------------------------------------------
+// WS-4: the six-gate hierarchy, adversarially — phone auto-linking, privilege
+// boundaries on identifier matches, link precedence, non-active links,
+// unverified identifiers, and the known-parent first-exchange race.
+// ---------------------------------------------------------------------------
+
+function newPhone(): string {
+  return `+1555${String(crypto.randomInt(0, 10_000_000)).padStart(7, "0")}`;
+}
+
+/** A number AIVO itself verified earlier — exactly what path 5 requires. */
+async function seedVerifiedPhone(db: any, userId: string, phone: string) {
+  const { userContactMethods } = await import("@aivo/db");
+  await db.insert(userContactMethods).values({
+    userId,
+    type: "phone",
+    valueNormalized: phone,
+    verifiedAt: new Date(),
+    isPrimary: true,
+    source: "legacy",
+  } as any);
+}
+
+async function linksFor(db: any, subject: string) {
+  const { identityLinks } = await import("@aivo/db");
+  const { eq, and } = await import("drizzle-orm");
+  return db
+    .select()
+    .from(identityLinks)
+    .where(
+      and(
+        eq(identityLinks.provider, "clerk"),
+        eq(identityLinks.issuer, ISSUER),
+        eq(identityLinks.externalId, subject),
+      ),
+    );
+}
+
+async function collisionAuditsFor(db: any, subject: string) {
+  const { auditEvents } = await import("@aivo/db");
+  const { eq, and } = await import("drizzle-orm");
+  return db
+    .select()
+    .from(auditEvents)
+    .where(
+      and(
+        eq(auditEvents.eventType, "CLERK_IDENTITY_COLLISION"),
+        eq(auditEvents.resourceId, subject),
+      ),
+    );
+}
+
+test(
+  "migration ON: unique verified PHONE match links a PARENT (resolution phone)",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { userContactMethods } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const parent = await seedUser(db, tenant.id, { role: "PARENT" });
+    const phone = newPhone();
+    await seedVerifiedPhone(db, parent.id, phone);
+    const subject = newSubject();
+    // Phone-only Clerk account: no email in common with the AIVO row, so
+    // ONLY path 5 can answer.
+    registerProfile(subject, { verifiedEmails: [], verifiedPhones: [phone] });
+    try {
+      await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
+        const res = await exchange(app, await signSessionToken(subject));
+        assert.equal(res.statusCode, 200, res.body);
+        const body = res.json() as any;
+        assert.equal(body.user.id, parent.id);
+        assert.equal(body.onboarding.resolution, "phone");
+        assert.equal(decodeClaims(body.accessToken).sub, parent.id);
+        const links = await linksFor(db, subject);
+        assert.equal(links.length, 1, "exactly one identity link");
+        assert.equal(links[0].userId, parent.id);
+        assert.equal(links[0].migrationSource, "login");
+        assert.equal(links[0].status, "active");
+      });
+    } finally {
+      await db.delete(userContactMethods).where(eq(userContactMethods.userId, parent.id));
+      await cleanup(db, { userIds: [parent.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "migration ON: staff matched by verified PHONE is 409 identity_review + audit kind=phone",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { userContactMethods } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const teacher = await seedUser(db, tenant.id, { role: "TEACHER" });
+    const phone = newPhone();
+    await seedVerifiedPhone(db, teacher.id, phone);
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [], verifiedPhones: [phone] });
+    try {
+      await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
+        const res = await exchange(app, await signSessionToken(subject));
+        assert.equal(res.statusCode, 409, res.body);
+        // Enumeration-safe: identical to every other collision body.
+        assert.deepEqual(res.json(), { error: "identity_review" });
+      });
+      assert.equal((await linksFor(db, subject)).length, 0, "no link for the teacher");
+      const audits = await collisionAuditsFor(db, subject);
+      assert.ok(audits.length >= 1, "collision audit row exists");
+      const details = audits[0].details as Record<string, unknown>;
+      assert.equal(details.kind, "phone");
+      assert.ok(details.issuer, "issuer present for review triage");
+      assert.deepEqual(
+        Object.keys(details).sort(),
+        ["issuer", "kind"],
+        "kind + issuer ONLY — the audit row carries nothing else",
+      );
+      // The raw identifiers never reach the audit trail, anywhere in the row.
+      const serialized = JSON.stringify(audits[0]);
+      assert.ok(!serialized.includes(phone), "raw phone is never audited");
+      assert.ok(!serialized.includes(teacher.email), "raw email is never audited");
+    } finally {
+      await db.delete(userContactMethods).where(eq(userContactMethods.userId, teacher.id));
+      await cleanup(db, { userIds: [teacher.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "admin-role email match (DISTRICT_ADMIN) is 409 identity_review — an email is not evidence of privilege",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    // Clerk-enabled B2B tenant: if the code (wrongly) auto-linked, the tenant
+    // gate would NOT save the assertion — the 409 must come from resolution.
+    const tenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+    const admin = await seedUser(db, tenant.id, { role: "DISTRICT_ADMIN" });
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [admin.email] });
+    try {
+      await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
+        const res = await exchange(app, await signSessionToken(subject));
+        assert.equal(res.statusCode, 409, res.body);
+        assert.deepEqual(res.json(), { error: "identity_review" });
+      });
+      assert.equal((await linksFor(db, subject)).length, 0, "no link for the admin");
+      const audits = await collisionAuditsFor(db, subject);
+      assert.ok(audits.length >= 1, "collision audit row exists");
+      const details = audits[0].details as Record<string, unknown>;
+      assert.equal(details.kind, "email");
+      assert.ok(details.issuer, "issuer present");
+    } finally {
+      await cleanup(db, { userIds: [admin.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+test("existing link WINS over identifier matching", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const tenant = await seedTenant(db);
+  const userA = await seedUser(db, tenant.id, { role: "PARENT" });
+  const userB = await seedUser(db, tenant.id, { role: "PARENT" });
+  const subject = newSubject();
+  await seedLink(db, { userId: userA.id, tenantId: tenant.id, subject });
+  // Adversarial ordering: the profile's verified email belongs UNIQUELY to
+  // user B — bait for paths 4/5. The standing link (path 1) must answer first.
+  registerProfile(subject, { verifiedEmails: [userB.email] });
+  try {
+    await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
+      const res = await exchange(app, await signSessionToken(subject));
+      assert.equal(res.statusCode, 200, res.body);
+      const body = res.json() as any;
+      assert.equal(body.user.id, userA.id, "the LINK owner, not the email holder");
+      assert.equal(decodeClaims(body.accessToken).sub, userA.id);
+      assert.equal(body.onboarding.resolution, "linked");
+    });
+    const links = await linksFor(db, subject);
+    assert.equal(links.length, 1, "no second link minted");
+    assert.equal(links[0].userId, userA.id);
+    assert.equal((await collisionAuditsFor(db, subject)).length, 0, "no collision audit");
+  } finally {
+    await cleanup(db, { userIds: [userA.id, userB.id], tenantIds: [tenant.id] });
+    await teardown(app, db);
+  }
+});
+
+test(
+  "a non-active link refuses the exchange (account_unavailable), and does NOT fall through to identifier matching",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { users } = await import("@aivo/db");
+    const { sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const suspendedUser = await seedUser(db, tenant.id, { role: "PARENT" });
+    const holder = await seedUser(db, tenant.id, { role: "PARENT" });
+    const subject = newSubject();
+    await seedLink(db, { userId: suspendedUser.id, tenantId: tenant.id, subject, status: "suspended" });
+    // The SAME profile's email uniquely matches a DIFFERENT parent: if the
+    // refusal fell through, path 4 would happily 200 as that parent.
+    registerProfile(subject, { verifiedEmails: [holder.email] });
+    try {
+      // Both downstream doors deliberately open — neither may run.
+      await withFlags(
+        { CLERK_MIGRATION_ENABLED: "true", CLERK_PARENT_SIGNUP_ENABLED: "true" },
+        async () => {
+          const res = await exchange(app, await signSessionToken(subject));
+          assert.equal(res.statusCode, 403, res.body);
+          assert.deepEqual(res.json(), { error: "account_unavailable" });
+        },
+      );
+      const links = await linksFor(db, subject);
+      assert.equal(links.length, 1, "still just the suspended link");
+      assert.equal(links[0].status, "suspended");
+      assert.equal(links[0].userId, suspendedUser.id);
+      // No bootstrap either: nobody new holds the bait address.
+      const holders = await db
+        .select()
+        .from(users)
+        .where(sql`lower(${users.email}) = ${holder.email}`);
+      assert.deepEqual(
+        holders.map((u: { id: string }) => u.id),
+        [holder.id],
+        "no user was created or linked by the refusal",
+      );
+    } finally {
+      await cleanup(db, { userIds: [suspendedUser.id, holder.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);
+
+test("unverified email resolves NOTHING", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { users } = await import("@aivo/db");
+  const { sql } = await import("drizzle-orm");
+  const tenant = await seedTenant(db);
+  const parent = await seedUser(db, tenant.id, { role: "PARENT" });
+  const subject = newSubject();
+  // The injected profile mirrors profileFromClerkUser's verified-only
+  // contract: an address that is merely PRESENT on the Clerk account (here
+  // primaryEmail) but not in verifiedEmails must be invisible to resolution —
+  // even though an AIVO parent holds exactly that address.
+  registerProfile(subject, { verifiedEmails: [], verifiedPhones: [], primaryEmail: parent.email });
+  try {
+    await withFlags(
+      { CLERK_MIGRATION_ENABLED: "true", CLERK_PARENT_SIGNUP_ENABLED: undefined },
+      async () => {
+        const res = await exchange(app, await signSessionToken(subject));
+        assert.equal(res.statusCode, 403, res.body);
+        assert.deepEqual(res.json(), { error: "signup_disabled" }, "nothing matched at all");
+      },
+    );
+    assert.equal((await linksFor(db, subject)).length, 0, "nothing linked");
+    assert.equal(
+      (await collisionAuditsFor(db, subject)).length,
+      0,
+      "not even a collision — an unverified identifier is no evidence",
+    );
+    const holders = await db
+      .select()
+      .from(users)
+      .where(sql`lower(${users.email}) = ${parent.email}`);
+    assert.deepEqual(
+      holders.map((u: { id: string }) => u.id),
+      [parent.id],
+      "no user created",
+    );
+  } finally {
+    await cleanup(db, { userIds: [parent.id], tenantIds: [tenant.id] });
+    await teardown(app, db);
+  }
+});
+
+test(
+  "concurrent first exchanges for a KNOWN parent (migration ON) converge on ONE link",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { _resetClerkExchangeLimiter } = await import("../src/routes/clerk-exchange.js");
+    const tenant = await seedTenant(db);
+    const parent = await seedUser(db, tenant.id, { role: "PARENT" });
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [parent.email] });
+    try {
+      _resetClerkExchangeLimiter();
+      await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
+        const token = await signSessionToken(subject);
+        const [a, b] = await Promise.all([exchange(app, token), exchange(app, token)]);
+        assert.equal(a.statusCode, 200, a.body);
+        assert.equal(b.statusCode, 200, b.body);
+        assert.equal(decodeClaims((a.json() as any).accessToken).sub, parent.id);
+        assert.equal(decodeClaims((b.json() as any).accessToken).sub, parent.id);
+        const links = await linksFor(db, subject);
+        assert.equal(links.length, 1, "exactly one identity link for (issuer, subject)");
+        assert.equal(links[0].userId, parent.id);
+      });
+    } finally {
+      await cleanup(db, { userIds: [parent.id], tenantIds: [tenant.id] });
+      await teardown(app, db);
+    }
+  },
+);

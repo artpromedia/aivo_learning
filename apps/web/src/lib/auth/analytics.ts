@@ -69,9 +69,20 @@ function safeValue(key: string, value: unknown): string | number | boolean | nul
     return Number.isFinite(value) && Math.abs(value) <= 1000 ? value : null;
   }
   if (typeof value !== "string") return null;
-  // domainHash is a hex digest — allow a longer hex-only shape for it.
-  if (key === "domainHash") return /^[a-f0-9]{8,64}$/i.test(value) ? value : null;
+  // domainHash is a hex digest — allow a longer hex-only shape for it, but
+  // require at least one hex LETTER: an all-decimal string of this length is
+  // a phone number or OTP, not a digest (a uniform SHA-256 digest is
+  // all-decimal with probability ~(10/16)^64 — never in practice). Found by
+  // the fuzz harness: "16124269213" rode through before this guard.
+  if (key === "domainHash") {
+    return /^[a-f0-9]{8,64}$/i.test(value) && /[a-f]/i.test(value) ? value : null;
+  }
   if (value.length === 0 || value.length > 32) return null;
+  // Clerk resource ids (user_2abc…, sess_…, org_…) fit the enum shape below
+  // but ARE identifiers — reject the prefix_base62 pattern outright. No
+  // legitimate enum value in this codebase carries these prefixes. Found by
+  // the fuzz harness: a Clerk subject rode through every string key.
+  if (/^(user|sess|org|client|inv|item)_[a-zA-Z0-9]+$/.test(value)) return null;
   // Enum-ish tokens only: letters, digits (max short runs), _ , - , .
   if (!/^[a-zA-Z][a-zA-Z0-9_.-]*$/.test(value)) return null;
   if (/\d{5,}/.test(value)) return null;

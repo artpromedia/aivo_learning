@@ -26,7 +26,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, gte } from "drizzle-orm";
 import crypto from "crypto";
 import { clerkEnabled } from "../lib/clerk/config.js";
 import { verifyClerkSessionToken } from "../lib/clerk/verify.js";
@@ -160,9 +160,10 @@ export async function registerClerkReviewRoutes(app: FastifyInstance) {
           and(
             eq(auditEvents.eventType, REVIEW_REQUESTED_EVENT),
             eq(auditEvents.resourceId, subject),
-            ...(collision
-              ? [sql`${auditEvents.createdAt} >= ${collision.createdAt}`]
-              : []),
+            // Typed comparator — a raw-fragment Date param is untyped for the
+            // postgres.js driver and 500s the whole intake (found by the
+            // review-route test suite; keep this as gte()).
+            ...(collision ? [gte(auditEvents.createdAt, collision.createdAt)] : []),
           ),
         )
         .orderBy(desc(auditEvents.createdAt))

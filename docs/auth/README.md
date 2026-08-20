@@ -15,6 +15,8 @@ migration.
 | [clerk-rollback-runbook.md](./clerk-rollback-runbook.md) | Getting back to legacy in minutes, per-tenant reverts, what is guaranteed untouched |
 | [clerk-exchange-triage.md](./clerk-exchange-triage.md) | Adult verified by Clerk but stopped by AIVO: reading the failure screen back to a cause, the bridge's fault envelopes, the instance-consistency check |
 | [clerk-sms-operations.md](./clerk-sms-operations.md) | SMS country allowlist, spend/abuse monitoring, cost estimation |
+| [clerk-method-capabilities.md](./clerk-method-capabilities.md) | The "uncertified means absent" capability chain: verifier → manifest → start screens; the pre-deploy gate; why a failed optional method can never render |
+| [clerk-adult-auth-closure.md](./clerk-adult-auth-closure.md) | Exact-SHA migration + auth closure artifact: cohort counts, test evidence, collision state, deployed flags, enabled methods, open gates with owners |
 | [clerk-enterprise-sso-transition.md](./clerk-enterprise-sso-transition.md) | Why SAML/OIDC/SCIM stay on AIVO, per-tenant policy, the future Directory Sync path |
 
 Fixed references:

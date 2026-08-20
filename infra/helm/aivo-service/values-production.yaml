@@ -131,10 +131,11 @@ env:
   # Optional `aud` enforcement — empty renders nothing (chart skips empty env).
   CLERK_AUDIENCE: ""
   # ID-023 — Clerk feature gates. All rollout-gated flags ship dark; each flip
-  # is a cutover-runbook step with entry criteria + abort triggers:
-  #   PARENT_SIGNUP  → cutover step 6 (selected new parents)
+  # is a cutover-runbook step with entry criteria + abort triggers
+  # (docs/auth/clerk-cutover-runbook.md — step numbers per the current runbook):
+  #   PARENT_SIGNUP  → cutover step 5 (production dual, selected new parents)
   #   SMS            → docs/auth/clerk-sms-operations.md §2 (allowlist first)
-  #   MIGRATION      → cutover step 7 (verified email/phone resolution paths)
+  #   MIGRATION      → cutover step 6 (low-risk cohort migration)
   # SOCIAL ships true: social buttons only render once AUTH_PROVIDER≠legacy,
   # and the OAuth apps are production-scoped (ID-021 instance).
   CLERK_PARENT_SIGNUP_ENABLED: "true"
@@ -147,6 +148,21 @@ env:
   # or flipping this back to "false", is the documented partial rollback (§4).
   CLERK_SMS_ENABLED: "true"
   CLERK_SOCIAL_ENABLED: "true"
+  # MIGRATION: prepared, NOT applied (cutover step 6, runbook line ~262).
+  # The prepared change is exactly:  CLERK_MIGRATION_ENABLED: "true"
+  # Apply ONLY when every gate below is green, in one commit that flips this
+  # value and nothing else (docs/auth/clerk-adult-auth-closure.md tracks the
+  # gate state):
+  #   1. migration report committed/vaulted with cohort counts (clerk-migrate
+  #      dry-run, clerk-migration-plan-<runId>.json reviewed);
+  #   2. collision review complete — every review_duplicate_identifier /
+  #      review_collision row triaged per clerk-migration-runbook.md §6;
+  #   3. E2E gates green: identity-svc clerk-exchange suite (incl. the
+  #      migration-ON phone/email JIT-link + collision matrix) and the
+  #      staging clerk journeys (e2e/tests/staging/clerk-adult-journeys).
+  # Until then, gate 6 of the resolution hierarchy keeps every known adult on
+  # 409 identity_review (never a duplicate bootstrap) — flag OFF gates
+  # auto-LINKING, never collision DETECTION.
   CLERK_MIGRATION_ENABLED: "false"
   # COMM-007 — verified sending domain (SPF/DKIM/DMARC on aivolearning.com).
   FROM_EMAIL: "noreply@aivolearning.com"

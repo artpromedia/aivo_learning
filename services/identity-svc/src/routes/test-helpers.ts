@@ -23,8 +23,12 @@ import {
   parentInAppNotifications,
   webLearnerProfiles,
   districtAdminInvites,
+  identityLinks,
+  userContactMethods,
+  clerkMigrationLedger,
+  auditEvents,
 } from "@aivo/db";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import argon2 from "argon2";
 import crypto from "node:crypto";
 import { signJWT, hashOtpCode } from "@aivo/security";
@@ -1114,12 +1118,18 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
   // (mintInviteToken, shared with district-invitations.ts), so
   // GET /api/auth/invite/:token previews it and accept-invite works.
   // The raw token appears ONLY in this response — never in logs or the DB.
-  app.post<{ Body: { email: string; ttlMinutes?: number } }>(
+  // Roles the fixture may mint — the invite-acceptable professional set the
+  // WS-6 journey matrix drives (teacher / caregiver / therapist), matching
+  // clerk-account-resolution's INVITE_ACCEPT_ROLES subset a district console
+  // could really send.
+  const MINTABLE_INVITE_ROLES = new Set(["TEACHER", "CAREGIVER", "THERAPIST"]);
+
+  app.post<{ Body: { email: string; ttlMinutes?: number; role?: string } }>(
     "/api/__test__/mint-invite",
     async (req, reply) => {
       if (!fixtureRequestAllowed(req)) return reply.status(404).send({ error: "Not found" });
       const db = (app as any).db;
-      const { email, ttlMinutes } = req.body ?? ({} as any);
+      const { email, ttlMinutes, role } = req.body ?? ({} as any);
       if (typeof email !== "string" || !EMAIL_SHAPE.test(email)) {
         return reply.status(400).send({ error: "valid email required" });
       }
@@ -1128,6 +1138,11 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         (typeof ttlMinutes !== "number" || !Number.isFinite(ttlMinutes) || ttlMinutes <= 0)
       ) {
         return reply.status(400).send({ error: "ttlMinutes must be a positive number" });
+      }
+      if (role !== undefined && !MINTABLE_INVITE_ROLES.has(String(role))) {
+        return reply
+          .status(400)
+          .send({ error: "role must be TEACHER, CAREGIVER, or THERAPIST" });
       }
       const ttl = Math.min(60, Math.max(1, Math.floor(ttlMinutes ?? 30)));
 
@@ -1142,7 +1157,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
           tenantId: tenant.id,
           email: email.toLowerCase(),
           name: "E2E Invitee",
-          role: "TEACHER",
+          role: (role as string | undefined) ?? "TEACHER",
           schoolId: null,
           invitedBy: inviter.id,
           tokenHash,
@@ -1212,4 +1227,303 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       .returning();
     return reply.status(201).send({ userId: user.id, created: true });
   });
+
+  // -----------------------------------------------------------------------
+  // WS-6 Clerk journey seams (design contract spec/01 cohorts). Same
+  // fixtureRequestAllowed guard as mint-invite/seed-account; every route
+  // answers 404 without the exact x-fixture-auth header. These exist so the
+  // 18-journey matrix can SEED a cohort state and then ASSERT the invariants
+  // ("no duplicate user or tenant", "audit event exists", "same AIVO UUID")
+  // that the black-box browser run cannot see on its own.
+  // -----------------------------------------------------------------------
+
+  const E164_SHAPE = /^\+[1-9]\d{7,14}$/;
+
+  /** Seed one PARENT family (own B2C tenant + one learner) — the pre-Clerk
+   *  adult every JIT/collision journey starts from. Idempotent by email. */
+  async function seedParentFamily(
+    db: any,
+    input: { email: string; name?: string; passwordHash?: string | null },
+  ) {
+    const lcEmail = input.email.toLowerCase();
+    const [existing] = await db.select().from(users).where(eq(users.email, lcEmail)).limit(1);
+    if (existing) return existing;
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `E2E Family ${lcEmail}`, type: "B2C_FAMILY" as any } as any)
+      .returning();
+    const [user] = await db
+      .insert(users)
+      .values({
+        email: lcEmail,
+        name: input.name ?? "E2E Pre-Clerk Parent",
+        role: "PARENT" as any,
+        tenantId: tenant.id,
+        emailVerified: true,
+        mfaEnabled: false,
+        ...(input.passwordHash !== undefined ? { passwordHash: input.passwordHash } : {}),
+      } as any)
+      .returning();
+    await db
+      .insert(learners)
+      .values({
+        parentId: user.id,
+        tenantId: tenant.id,
+        name: "E2E Learner",
+        pinHash: await argon2.hash("0000"),
+      } as any)
+      .onConflictDoNothing();
+    return user;
+  }
+
+  async function verifiedContact(
+    db: any,
+    userId: string,
+    type: "email" | "phone",
+    value: string,
+  ) {
+    await db
+      .insert(userContactMethods)
+      .values({
+        userId,
+        type,
+        valueNormalized: value.toLowerCase(),
+        verifiedAt: new Date(),
+        isPrimary: true,
+        source: "e2e-fixture",
+        updatedAt: new Date(),
+      } as any)
+      .onConflictDoUpdate({
+        target: [userContactMethods.userId, userContactMethods.type, userContactMethods.valueNormalized],
+        set: { verifiedAt: new Date(), updatedAt: new Date() },
+      });
+  }
+
+  // Seed a cohort state (one POST per journey precondition). Body:
+  //   { kind, ...params } — kinds below. Responds with the ids a journey
+  // must later assert against (userId/tenantId), never a credential.
+  app.post<{ Body: Record<string, unknown> }>(
+    "/api/__test__/clerk-cohort",
+    async (req, reply) => {
+      if (!fixtureRequestAllowed(req)) return reply.status(404).send({ error: "Not found" });
+      const db = (app as any).db;
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const kind = String(body.kind ?? "");
+      const email = typeof body.email === "string" ? body.email.toLowerCase() : "";
+      const wantEmail = () => {
+        if (!EMAIL_SHAPE.test(email)) {
+          reply.status(400).send({ error: "valid email required" });
+          return false;
+        }
+        return true;
+      };
+
+      switch (kind) {
+        // Cohort 1/2/4 base: a pre-Clerk PARENT with family + verified email.
+        // password: plain (argon2-hashed here) → migrated-password journeys;
+        // unsupportedHash: true → the hash-scheme-recovery journey (a digest
+        // Clerk cannot import; the account must still recover via email OTP).
+        case "pre_clerk_parent": {
+          if (!wantEmail()) return;
+          const passwordHash =
+            typeof body.password === "string" && body.password
+              ? await argon2.hash(body.password)
+              : body.unsupportedHash === true
+                ? "$unsupported-scheme$v1$e2e-fixture"
+                : null;
+          const user = await seedParentFamily(db, { email, passwordHash });
+          await verifiedContact(db, user.id, "email", email);
+          if (typeof body.phone === "string" && E164_SHAPE.test(body.phone)) {
+            await verifiedContact(db, user.id, "phone", body.phone);
+          }
+          return reply.send({ userId: user.id, tenantId: user.tenantId });
+        }
+        // Cohort 5 (existing Clerk identity, controlled pre-link): the
+        // migration CLI's ledger row — gate 2 resolves it on first exchange.
+        case "ledger_prelink": {
+          if (!wantEmail()) return;
+          const subject = String(body.clerkUserId ?? "");
+          if (!subject.startsWith("user_")) {
+            return reply.status(400).send({ error: "clerkUserId (user_…) required" });
+          }
+          const user = await seedParentFamily(db, { email });
+          await db
+            .insert(clerkMigrationLedger)
+            .values({
+              userId: user.id,
+              clerkUserId: subject,
+              status: "created",
+              migrationRunId: "e2e-fixture",
+            } as any)
+            .onConflictDoNothing();
+          return reply.send({ userId: user.id, tenantId: user.tenantId });
+        }
+        // Gate-1 state: an ACTIVE (or overridden-status) identity link.
+        case "identity_link": {
+          if (!wantEmail()) return;
+          const subject = String(body.clerkUserId ?? "");
+          const issuer = String(body.issuer ?? "");
+          if (!subject.startsWith("user_") || !issuer.startsWith("https://")) {
+            return reply.status(400).send({ error: "clerkUserId and https issuer required" });
+          }
+          const user = await seedParentFamily(db, { email });
+          await db
+            .insert(identityLinks)
+            .values({
+              userId: user.id,
+              tenantId: user.tenantId,
+              provider: "clerk",
+              issuer,
+              externalId: subject,
+              email,
+              emailVerified: true,
+              status: typeof body.status === "string" ? body.status : "active",
+              migrationSource: "migration",
+              lastUsedAt: new Date(),
+            } as any)
+            .onConflictDoNothing();
+          return reply.send({ userId: user.id, tenantId: user.tenantId });
+        }
+        // Cohort 9: duplicate verified EMAIL across two distinct parents.
+        case "duplicate_email": {
+          if (!wantEmail()) return;
+          const first = await seedParentFamily(db, { email });
+          const twinEmail = `twin-${crypto.randomBytes(3).toString("hex")}-${email}`;
+          const twin = await seedParentFamily(db, { email: twinEmail });
+          await verifiedContact(db, first.id, "email", email);
+          await verifiedContact(db, twin.id, "email", email); // the collision
+          return reply.send({ userIds: [first.id, twin.id] });
+        }
+        // Cohort 9: duplicate verified PHONE (the shared family number).
+        case "duplicate_phone": {
+          const phone = String(body.phone ?? "");
+          if (!E164_SHAPE.test(phone)) {
+            return reply.status(400).send({ error: "E.164 phone required" });
+          }
+          const salt = crypto.randomBytes(3).toString("hex");
+          const first = await seedParentFamily(db, { email: `dupphone-a-${salt}@e2e.test` });
+          const twin = await seedParentFamily(db, { email: `dupphone-b-${salt}@e2e.test` });
+          await verifiedContact(db, first.id, "phone", phone);
+          await verifiedContact(db, twin.id, "phone", phone);
+          return reply.send({ userIds: [first.id, twin.id] });
+        }
+        // Cohort 10: staff/privileged holder of a verified email.
+        case "staff": {
+          if (!wantEmail()) return;
+          const role = String(body.role ?? "TEACHER");
+          if (!["TEACHER", "THERAPIST", "CAREGIVER", "DISTRICT_ADMIN", "SCHOOL_ADMIN"].includes(role)) {
+            return reply.status(400).send({ error: "unsupported staff role" });
+          }
+          const tenant = await ensureFixtureDistrictTenant(db);
+          const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          const user =
+            existing ??
+            (
+              await db
+                .insert(users)
+                .values({
+                  email,
+                  name: "E2E Staff",
+                  role: role as any,
+                  tenantId: tenant.id,
+                  emailVerified: true,
+                  mfaEnabled: false,
+                } as any)
+                .returning()
+            )[0];
+          await verifiedContact(db, user.id, "email", email);
+          return reply.send({ userId: user.id, tenantId: user.tenantId });
+        }
+        // Cohort 11 signals — each names the human who can undo it.
+        case "deactivate": {
+          if (!wantEmail()) return;
+          const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          if (!user) return reply.status(404).send({ error: "no such user" });
+          await db.update(users).set({ deactivatedAt: new Date() }).where(eq(users.id, user.id));
+          return reply.send({ userId: user.id });
+        }
+        case "suspend_tenant": {
+          if (!wantEmail()) return;
+          const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          if (!user?.tenantId) return reply.status(404).send({ error: "no such user/tenant" });
+          await db
+            .update(tenants)
+            .set({ status: body.restore === true ? "active" : "suspended" })
+            .where(eq(tenants.id, user.tenantId));
+          return reply.send({ tenantId: user.tenantId });
+        }
+        // Cohort 11 / WS-5: pin the tenant's own door policy.
+        case "pin_tenant": {
+          if (!wantEmail()) return;
+          const mode = String(body.authProvider ?? "");
+          if (!["legacy", "dual", "clerk"].includes(mode)) {
+            return reply.status(400).send({ error: "authProvider must be legacy|dual|clerk" });
+          }
+          const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          if (!user?.tenantId) return reply.status(404).send({ error: "no such user/tenant" });
+          await db
+            .update(tenants)
+            .set({ authProvider: mode })
+            .where(eq(tenants.id, user.tenantId));
+          return reply.send({ tenantId: user.tenantId });
+        }
+        default:
+          return reply.status(400).send({ error: "unknown cohort kind" });
+      }
+    },
+  );
+
+  // Read-side journey assertions. Query params: email= and/or subject=
+  // (Clerk user id). Answers counts + shapes ONLY — ids and enum values,
+  // never a credential and never another user's identifiers.
+  app.get<{ Querystring: { email?: string; subject?: string } }>(
+    "/api/__test__/clerk-state",
+    async (req, reply) => {
+      if (!fixtureRequestAllowed(req)) return reply.status(404).send({ error: "Not found" });
+      const db = (app as any).db;
+      const email = (req.query.email ?? "").toLowerCase();
+      const subject = req.query.subject ?? "";
+      const out: Record<string, unknown> = {};
+
+      if (email && EMAIL_SHAPE.test(email)) {
+        const holders = await db.select().from(users).where(eq(users.email, email));
+        out.usersByEmail = holders.map((u: any) => ({
+          userId: u.id,
+          role: u.role,
+          tenantId: u.tenantId,
+          deactivated: u.deactivatedAt != null,
+        }));
+        const tenantIds = [...new Set(holders.map((u: any) => u.tenantId).filter(Boolean))];
+        out.tenantCount = tenantIds.length;
+        if (tenantIds.length > 0) {
+          const rows = await db
+            .select({ id: tenants.id, status: tenants.status, authProvider: tenants.authProvider })
+            .from(tenants)
+            .where(inArray(tenants.id, tenantIds as string[]));
+          out.tenants = rows;
+        }
+      }
+
+      if (subject.startsWith("user_")) {
+        const links = await db
+          .select()
+          .from(identityLinks)
+          .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)));
+        out.links = links.map((l: any) => ({
+          userId: l.userId,
+          status: l.status,
+          migrationSource: l.migrationSource,
+        }));
+        const audits = await db
+          .select({ eventType: auditEvents.eventType, createdAt: auditEvents.createdAt })
+          .from(auditEvents)
+          .where(eq(auditEvents.resourceId, subject))
+          .orderBy(desc(auditEvents.createdAt))
+          .limit(20);
+        out.auditEvents = audits.map((a: any) => a.eventType);
+      }
+
+      return reply.send(out);
+    },
+  );
 }
