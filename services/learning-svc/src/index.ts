@@ -31,6 +31,7 @@ import { registerProgressRoutes } from "./routes/progress.js";
 import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
 import { registerSettlementRoutes } from "./routes/settlement.js";
+import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 
 const logger = createLogger("learning-svc");
 const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 10);
@@ -80,6 +81,9 @@ export async function buildApp() {
   registerLessonShellRoutes(app, db);
   registerAdaptiveRoutes(app, db);
   registerSettlementRoutes(app, db);
+  // Test-only fixture helpers (no-op unless LEARNING_TEST_MODE=1 with
+  // FIXTURE_AUTH_TOKEN set, outside production).
+  registerTestHelperRoutes(app, db);
 
   // Usage-ledger sweeper: expire overdue reservations and abandon stale
   // sessions so a closed laptop can't hold reserved minutes against a Free

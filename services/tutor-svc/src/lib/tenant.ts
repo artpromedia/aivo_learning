@@ -9,6 +9,7 @@ import {
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
+import { testHelpersEnabled } from "../routes/test-helpers.js";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
 if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
@@ -42,6 +43,15 @@ export function registerAuthHook(app: FastifyInstance): void {
       url.startsWith("/docs") ||
       url.startsWith("/json")
     ) {
+      return;
+    }
+
+    // Test-only fixture helpers (routes/test-helpers.ts) authenticate with
+    // the x-fixture-auth shared secret checked inside each handler, not a
+    // JWT. The exemption exists only while the gated module is registered
+    // (TUTOR_TEST_MODE=1 outside production with FIXTURE_AUTH_TOKEN set);
+    // otherwise /api/__test__/* stays behind the normal auth wall.
+    if (url.startsWith("/api/__test__/") && testHelpersEnabled()) {
       return;
     }
 

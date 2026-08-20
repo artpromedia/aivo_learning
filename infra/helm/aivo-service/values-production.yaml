@@ -251,6 +251,14 @@ env:
   # AIVO Focus add-on LIVE price id ($9.99/learner/mo — must match
   # ADDON_CATALOG in @aivo/billing-entitlements; Focus checkout 503s until set).
   STRIPE_PRICE_FOCUS: ""
+  # ── Fixture-control routes: NEVER in production ──────────────────────────
+  # The /api/__test__ fixture routes (docs/ops/staging-fixture-routes.md) are
+  # staging-only. Stated explicitly (the code also hard-refuses under
+  # NODE_ENV=production, and no FIXTURE_AUTH_TOKEN is provisioned here):
+  IDENTITY_TEST_MODE: "0"
+  FAMILY_TEST_MODE: "0"
+  TUTOR_TEST_MODE: "0"
+  LEARNING_TEST_MODE: "0"
 
 # External secrets for production — ENABLED (Sprint: secrets-infra). The
 # control plane (ESO + Vault + k8s-secret-store ClusterSecretStore + Stakater

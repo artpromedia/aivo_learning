@@ -1,0 +1,187 @@
+/**
+ * Test-only fixture routes for end-to-end and integration tests.
+ *
+ * Registered ONLY when ALL of the following hold (mirrors identity-svc /
+ * family-svc test helpers):
+ *   - `LEARNING_TEST_MODE=1`
+ *   - `NODE_ENV !== "production"`
+ *   - `FIXTURE_AUTH_TOKEN` is set (non-empty)
+ *
+ * On top of the env gate, EVERY request must present the shared secret in the
+ * `x-fixture-auth` header. The comparison is constant-time
+ * (crypto.timingSafeEqual over sha256 digests, so length never leaks) and any
+ * failure answers a plain 404 — an unauthenticated probe cannot distinguish
+ * "test mode off" from "wrong token".
+ *
+ * The startup logger surfaces a loud warning when this module registers, and
+ * the route handlers re-check the env gate on every request as
+ * defense-in-depth (flipping the flag at runtime instantly disables them).
+ * If LEARNING_TEST_MODE=1 but FIXTURE_AUTH_TOKEN is missing, nothing is
+ * registered and exactly one warning is logged (the token value itself is
+ * never logged anywhere).
+ */
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import crypto from "node:crypto";
+import { and, eq, sql } from "drizzle-orm";
+import { createDb, lessonSessions } from "@aivo/db";
+import { buildStagePlan } from "../services/stageplan-builder.js";
+
+type Db = ReturnType<typeof createDb>;
+
+/**
+ * Provenance marker stamped inside sessionData on every row this module
+ * inserts. Converge-deletes filter on it so they can NEVER touch a real
+ * (non-fixture) lesson session.
+ */
+export const FIXTURE_MARKER = "e2e";
+
+/**
+ * Deterministic stand-in for the AI-generated lesson prose. Fed through the
+ * same `buildStagePlan` the real CONTENT_READY path uses (sessions.ts), so the
+ * persisted sessionData.stagePlan has exactly the shape the Tutor Stage
+ * runtime and parent co-view read — beats, surfaces, accessibility — without
+ * calling any model.
+ */
+const FIXTURE_LESSON_CONTENT = [
+  "Welcome! Today we practice adding two-digit numbers using place value.",
+  "First, split each number into tens and ones. Add the tens together, then add the ones together, then combine the two sums.",
+  "Try one: 24 + 35. Tens: 20 + 30 = 50. Ones: 4 + 5 = 9. Combined: 59.",
+].join("\n\n");
+
+function testModeEnabled(): boolean {
+  return (
+    process.env.LEARNING_TEST_MODE === "1" &&
+    process.env.NODE_ENV !== "production" &&
+    !!process.env.FIXTURE_AUTH_TOKEN
+  );
+}
+
+/** Constant-time check of `x-fixture-auth` against FIXTURE_AUTH_TOKEN. */
+function fixtureAuthOk(request: FastifyRequest): boolean {
+  const expected = process.env.FIXTURE_AUTH_TOKEN;
+  const presented = request.headers["x-fixture-auth"];
+  if (!expected || typeof presented !== "string" || presented.length === 0) return false;
+  // Hashing both sides first makes the buffers equal-length, so
+  // timingSafeEqual never throws and the comparison leaks nothing.
+  const presentedDigest = crypto.createHash("sha256").update(presented).digest();
+  const expectedDigest = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(presentedDigest, expectedDigest);
+}
+
+/** Per-request gate: env still enabled AND header matches, else a flat 404. */
+function fixtureGuard(request: FastifyRequest, reply: FastifyReply): boolean {
+  if (!testModeEnabled() || !fixtureAuthOk(request)) {
+    void reply.status(404).send({ error: "Not found" });
+    return false;
+  }
+  return true;
+}
+
+export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
+  if (process.env.LEARNING_TEST_MODE !== "1" || process.env.NODE_ENV === "production") return;
+  if (!process.env.FIXTURE_AUTH_TOKEN) {
+    // ONE warning, nothing registered. Never log the token (there is none,
+    // and no code path here ever prints it when there is one).
+    app.log.warn(
+      "LEARNING_TEST_MODE=1 but FIXTURE_AUTH_TOKEN is unset — /api/__test__/* helper routes NOT registered.",
+    );
+    return;
+  }
+
+  app.log.warn(
+    "LEARNING_TEST_MODE=1: registering /api/__test__/* helper routes (x-fixture-auth gated). NEVER enable in production.",
+  );
+
+  // Liveness probe for the e2e harness: 200 + this exact body means learning
+  // test mode is on AND the caller holds the fixture token; anything else 404s.
+  app.get("/api/__test__/health", async (request, reply) => {
+    if (!fixtureGuard(request, reply)) return;
+    return { ok: true, mode: "test", service: "learning-svc" };
+  });
+
+  // Converge to "this learner has exactly ONE not-started lesson visible to
+  // the parent": delete previous fixture rows, insert one CONTENT_READY
+  // lesson session. family-svc's loadLessonRuns (engagement.ts) maps the row
+  // to status "ready" (CONTENT_READY is neither COMPLETED nor
+  // IN_PROGRESS/CONTENT_GENERATING), tutorSku ADDON_TUTOR_MATH → tutor
+  // "nova" via SKU_TO_TUTOR, and subject "math" normalizes to itself.
+  app.post<{
+    Body: { learnerId?: string; subject?: string; tutorSku?: string; tenantId?: string };
+  }>("/api/__test__/lesson-session", async (request, reply) => {
+    if (!fixtureGuard(request, reply)) return;
+
+    const body = request.body ?? {};
+    const learnerId = body.learnerId;
+    if (!learnerId || typeof learnerId !== "string") {
+      return reply.status(400).send({ error: "learnerId required" });
+    }
+    const subject = body.subject || "math";
+    const tutorSku = body.tutorSku || "ADDON_TUTOR_MATH";
+
+    // 1. Resolve tenantId: explicit body value, else inherit from any
+    //    existing lesson session of this learner.
+    let tenantId = body.tenantId;
+    if (!tenantId) {
+      const [existing] = await db
+        .select({ tenantId: lessonSessions.tenantId })
+        .from(lessonSessions)
+        .where(eq(lessonSessions.learnerId, learnerId))
+        .limit(1);
+      tenantId = existing?.tenantId;
+    }
+    if (!tenantId) {
+      return reply.status(422).send({
+        error: "tenantId unresolvable",
+        detail:
+          "This learner has no existing lesson sessions to infer a tenant from — pass tenantId in the request body.",
+      });
+    }
+
+    try {
+      // 2. Converge, don't accumulate: drop ONLY prior fixture-marked
+      //    CONTENT_READY rows for this learner (real sessions are untouched).
+      await db
+        .delete(lessonSessions)
+        .where(
+          and(
+            eq(lessonSessions.learnerId, learnerId),
+            eq(lessonSessions.status, "CONTENT_READY"),
+            sql`${lessonSessions.sessionData} ->> 'fixture' = ${FIXTURE_MARKER}`,
+          ),
+        );
+
+      // 3. Insert ONE not-started lesson. sessionData mirrors what the real
+      //    generation path persists at CONTENT_READY (sessions.ts):
+      //    { stagePlan } built by buildStagePlan — plus the fixture marker.
+      const stagePlan = buildStagePlan(FIXTURE_LESSON_CONTENT, {
+        subject,
+        topic: `E2E fixture lesson (${subject})`,
+      });
+      const [session] = await db
+        .insert(lessonSessions)
+        .values({
+          tenantId,
+          learnerId,
+          tutorSku,
+          subject,
+          status: "CONTENT_READY",
+          contentType: "LESSON",
+          sessionData: { stagePlan, fixture: FIXTURE_MARKER },
+        })
+        .returning();
+
+      return reply.status(201).send({ sessionId: session.id, status: "CONTENT_READY" });
+    } catch (err) {
+      // FK violations (unknown learner/tenant id) are caller errors, not 500s.
+      const code = (err as { code?: string }).code;
+      if (code === "23503") {
+        return reply.status(422).send({
+          error: "invalid reference",
+          detail: "learnerId and tenantId must reference existing learners/tenants rows.",
+        });
+      }
+      app.log.error({ err: err instanceof Error ? err.message : String(err) }, "lesson-session fixture failed");
+      return reply.status(500).send({ error: "fixture seed failed" });
+    }
+  });
+}

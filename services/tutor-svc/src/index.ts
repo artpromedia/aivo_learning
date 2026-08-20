@@ -25,6 +25,7 @@ import { registerAgentAvailabilityRoute } from "./routes/agentAvailability.js";
 import { registerTutorSurfaceRoutes } from "./routes/tutorSurface.js";
 import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
+import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
 import { registerRaiGateway } from "./lib/rai-gateway.js";
 import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
@@ -104,6 +105,10 @@ export async function buildApp() {
   registerTutorSurfaceSubmitRoute(app, db);
   registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app, db);
+  // Test-only fixture helpers (no-op unless TUTOR_TEST_MODE=1 outside
+  // production AND FIXTURE_AUTH_TOKEN is set; every request additionally
+  // requires the x-fixture-auth header — see routes/test-helpers.ts).
+  registerTestHelperRoutes(app, db);
 
   // Consumer side of the care-team revocation fan-out: drop a revoked user's
   // live channels (e.g. speech-buddy sockets) the moment family-svc publishes.

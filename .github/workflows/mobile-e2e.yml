@@ -147,6 +147,11 @@ jobs:
       planned_ios: ${{ steps.plan.outputs.run_ios }}
       android_flows: ${{ steps.plan.outputs.android_flows }}
       ios_flows: ${{ steps.plan.outputs.ios_flows }}
+      # Controller-resolved fixture ids (non-secret by the manifest contract).
+      # Device jobs prefer these over the static repo vars; empty when the
+      # controller did not resolve the alias (PR runs, bootstrap mode).
+      resolved_quiz_id: ${{ steps.adopt.outputs.resolved_quiz_id }}
+      resolved_assignment_id: ${{ steps.adopt.outputs.resolved_assignment_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -319,6 +324,10 @@ jobs:
           MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
           MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          # Staging fixture-route shared secret (docs/ops/staging-fixture-routes.md).
+          # Absent = bootstrap mode: the /api/__test__ capability group stays dark
+          # and the controller reports those aliases honestly as fixture-auth.
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
         run: |
           set +e
@@ -327,11 +336,45 @@ jobs:
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}" \
             --platform shared \
             --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \
-            --audit-log "$RUNNER_TEMP/journey-fixture-audit.jsonl"
+            --audit-log "$RUNNER_TEMP/journey-fixture-audit.jsonl" \
+            --secrets-out "$RUNNER_TEMP/journey-fixture-secrets.env"
           rc=$?
           set -e
           if [ "$rc" -ne 0 ]; then
             echo "::warning title=Fixture renew incomplete::controller renew exited $rc — the semantic health gate below is the arbiter; see the uploaded manifest for per-alias state."
+          fi
+
+      # Leased secrets (invite tokens) never touch the manifest or any artifact:
+      # they live in the 0600 secrets file for THIS job only. Values are masked
+      # before export so no later step can leak them into logs. Resolved
+      # non-secret ids (quiz/assignment) flow to the health step via GITHUB_ENV
+      # and to the device jobs via job outputs, superseding the static repo vars.
+      - name: Adopt leased fixture state (masked)
+        id: adopt
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          SEC="$RUNNER_TEMP/journey-fixture-secrets.env"
+          if [ -f "$SEC" ]; then
+            while IFS='=' read -r k v; do
+              { [ -n "$k" ] && [ -n "$v" ]; } || continue
+              echo "::add-mask::$v"
+              echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
+            done < "$SEC"
+            echo "Leased fixture secrets adopted (values masked)."
+          fi
+          MAN="$RUNNER_TEMP/journey-fixture-manifest.json"
+          if [ -f "$MAN" ]; then
+            qid="$(node -e 'const m=require(process.argv[1]);const e=(m.entries||[]).find((x)=>x.alias==="quiz.assigned_unsubmitted");process.stdout.write((e&&e.resolvedIds&&e.resolvedIds.MAESTRO_QUIZ_ID)||"")' "$MAN")"
+            aid="$(node -e 'const m=require(process.argv[1]);const e=(m.entries||[]).find((x)=>x.alias==="homework.ready");process.stdout.write((e&&e.resolvedIds&&e.resolvedIds.MAESTRO_ASSIGNMENT_ID)||"")' "$MAN")"
+            if [ -n "$qid" ]; then
+              echo "RESOLVED_MAESTRO_QUIZ_ID=$qid" >> "$GITHUB_ENV"
+              echo "resolved_quiz_id=$qid" >> "$GITHUB_OUTPUT"
+            fi
+            if [ -n "$aid" ]; then
+              echo "RESOLVED_MAESTRO_ASSIGNMENT_ID=$aid" >> "$GITHUB_ENV"
+              echo "resolved_assignment_id=$aid" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
       # The generated fixture manifest travels with the run (Prompt 2 #2):
@@ -379,12 +422,15 @@ jobs:
           MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
           MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
           MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
-          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_INVITE_TOKEN }}
+          # Leased/resolved values from this run's controller pass supersede the
+          # static repo config — the health verdict then describes exactly the
+          # state the flows will use (empty in PR runs and bootstrap mode).
+          MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
           MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
           MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
           MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
-          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_QUIZ_ID }}
-          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_QUIZ_ID: ${{ env.RESOLVED_MAESTRO_QUIZ_ID || vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ env.RESOLVED_MAESTRO_ASSIGNMENT_ID || vars.MAESTRO_ASSIGNMENT_ID }}
           MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_RESOURCE_SLUG }}
           MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_PRO_SUBJECT }}
           MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
@@ -644,6 +690,44 @@ jobs:
           du -h app/build/outputs/apk/release/app-release.apk
           df -h /
 
+      # Lease THIS job's invite tokens right before the flows run (the 30-min
+      # invite TTL must not be spent on the Gradle build). Tokens never cross
+      # job boundaries: each platform job mints its own, masked, job-local
+      # lease. Bootstrap mode (FIXTURE_AUTH_TOKEN not configured) skips the
+      # lease loudly and the flows fall back to the static secret.
+      - name: Lease run-scoped invite tokens (masked, job-local)
+        if: github.event_name != 'pull_request'
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::notice title=Invite lease skipped::FIXTURE_AUTH_TOKEN is not configured — flows use the static MAESTRO_INVITE_TOKEN secret (bootstrap mode; docs/ops/staging-fixture-routes.md)."
+            exit 0
+          fi
+          set +e
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android" \
+            --platform android \
+            --only invite.identity_new_account,invite.collaboration_existing_account \
+            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
+            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
+            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
+          rc=$?
+          set -e
+          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
+          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
+            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
+            exit 1
+          fi
+          while IFS='=' read -r k v; do
+            { [ -n "$k" ] && [ -n "$v" ]; } || continue
+            echo "::add-mask::$v"
+            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
+          done < "$SEC"
+
       - name: Android emulator — install APK and run Maestro flows
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -666,14 +750,14 @@ jobs:
           MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_ANDROID_LEARNER_PIN_D2 || secrets.MAESTRO_LEARNER_PIN_D2 }}
           MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_ANDROID_LEARNER_PIN_D3 || secrets.MAESTRO_LEARNER_PIN_D3 }}
           MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_ANDROID_LEARNER_PIN_D4 || secrets.MAESTRO_LEARNER_PIN_D4 }}
-          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
+          MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
           MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_NAME || vars.MAESTRO_LEARNER_NAME }}
           MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_A_NAME || vars.MAESTRO_LEARNER_A_NAME }}
           MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_B_NAME || vars.MAESTRO_LEARNER_B_NAME }}
           MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_ANDROID_LEARNER_ID || vars.MAESTRO_LEARNER_ID }}
           MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_ANDROID_LEARNER2_ID || vars.MAESTRO_LEARNER2_ID }}
-          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_ANDROID_QUIZ_ID || vars.MAESTRO_QUIZ_ID }}
-          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ANDROID_ASSIGNMENT_ID || vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_ANDROID_QUIZ_ID || needs.seed-preflight.outputs.resolved_quiz_id || vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ANDROID_ASSIGNMENT_ID || needs.seed-preflight.outputs.resolved_assignment_id || vars.MAESTRO_ASSIGNMENT_ID }}
           MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_ANDROID_RESOURCE_SLUG || vars.MAESTRO_RESOURCE_SLUG }}
           MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_ANDROID_PRO_SUBJECT || vars.MAESTRO_PRO_SUBJECT }}
           MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_ANDROID_CAREGIVER_UNGRANTED_SECTION || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
@@ -1154,6 +1238,41 @@ jobs:
             echo "::warning title=QUIC block not applied::pfctl refused the rule — this run does NOT test the h3 hypothesis."
           fi
 
+      # Same job-local invite-token lease as android-e2e (30-min TTL is minted
+      # after the build so it covers the flows; tokens never cross jobs).
+      - name: Lease run-scoped invite tokens (masked, job-local)
+        if: github.event_name != 'pull_request'
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::notice title=Invite lease skipped::FIXTURE_AUTH_TOKEN is not configured — flows use the static MAESTRO_INVITE_TOKEN secret (bootstrap mode; docs/ops/staging-fixture-routes.md)."
+            exit 0
+          fi
+          set +e
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios" \
+            --platform ios \
+            --only invite.identity_new_account,invite.collaboration_existing_account \
+            --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
+            --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
+            --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"
+          rc=$?
+          set -e
+          SEC="$RUNNER_TEMP/invite-lease-secrets.env"
+          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
+            echo "::error title=Invite lease failed::controller lease exited $rc without a secrets file — invite flows would fail with misleading symptoms, so this job stops here (honest cause, not a mid-flow mystery)."
+            exit 1
+          fi
+          while IFS='=' read -r k v; do
+            { [ -n "$k" ] && [ -n "$v" ]; } || continue
+            echo "::add-mask::$v"
+            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
+          done < "$SEC"
+
       - name: Run Maestro flows (iOS-safe subset)
         env:
           # Word-split deliberately ($PLAN_TAGS = the plan's tag arguments).
@@ -1182,14 +1301,14 @@ jobs:
           MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_IOS_LEARNER_PIN_D2 || secrets.MAESTRO_LEARNER_PIN_D2 }}
           MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_IOS_LEARNER_PIN_D3 || secrets.MAESTRO_LEARNER_PIN_D3 }}
           MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_IOS_LEARNER_PIN_D4 || secrets.MAESTRO_LEARNER_PIN_D4 }}
-          MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_IOS_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
+          MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_IOS_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
           MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_IOS_LEARNER_NAME || vars.MAESTRO_LEARNER_NAME }}
           MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_IOS_LEARNER_A_NAME || vars.MAESTRO_LEARNER_A_NAME }}
           MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_IOS_LEARNER_B_NAME || vars.MAESTRO_LEARNER_B_NAME }}
           MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_IOS_LEARNER_ID || vars.MAESTRO_LEARNER_ID }}
           MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_IOS_LEARNER2_ID || vars.MAESTRO_LEARNER2_ID }}
-          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_IOS_QUIZ_ID || vars.MAESTRO_QUIZ_ID }}
-          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_IOS_ASSIGNMENT_ID || vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_IOS_QUIZ_ID || needs.seed-preflight.outputs.resolved_quiz_id || vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_IOS_ASSIGNMENT_ID || needs.seed-preflight.outputs.resolved_assignment_id || vars.MAESTRO_ASSIGNMENT_ID }}
           MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_IOS_RESOURCE_SLUG || vars.MAESTRO_RESOURCE_SLUG }}
           MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_IOS_PRO_SUBJECT || vars.MAESTRO_PRO_SUBJECT }}
           MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_IOS_CAREGIVER_UNGRANTED_SECTION || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}

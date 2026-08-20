@@ -49,6 +49,21 @@ export function registerAuthHook(app: FastifyInstance): void {
       return;
     }
 
+    // Test-only fixture routes (routes/test-helpers.ts): they enforce their
+    // own constant-time x-fixture-auth secret and re-check this exact env
+    // gate per request, so the JWT/service-token requirement is skipped for
+    // them ONLY while test mode is fully enabled. In production this branch
+    // can never match (NODE_ENV guard), and when test mode is off the routes
+    // are not registered at all.
+    if (
+      url.startsWith("/api/__test__/") &&
+      process.env.LEARNING_TEST_MODE === "1" &&
+      process.env.NODE_ENV !== "production" &&
+      !!process.env.FIXTURE_AUTH_TOKEN
+    ) {
+      return;
+    }
+
     const auth = await extractAuth(req);
     if (auth?.sub) {
       // ADR 0020 — x-aivo-active-role is a hint, never a grant. Reject (and

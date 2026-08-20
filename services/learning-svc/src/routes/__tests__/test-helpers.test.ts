@@ -1,0 +1,382 @@
+/**
+ * /api/__test__/* fixture helpers (DB-backed).
+ *
+ * Pins the contract the e2e harness relies on:
+ *   1. POST /api/__test__/lesson-session inserts ONE CONTENT_READY lesson
+ *      session whose sessionData mirrors the real generation path
+ *      (stagePlan built by buildStagePlan + fixture marker) — the exact row
+ *      family-svc's loadLessonRuns surfaces to the parent as status "ready";
+ *   2. calling it again CONVERGES (exactly one fixture row, no accumulation)
+ *      and never touches non-fixture rows;
+ *   3. tenantId falls back to an existing lesson session's tenant, and a
+ *      learner with no resolvable tenant gets a 422 asking for tenantId;
+ *   4. every request without the correct x-fixture-auth header is a flat 404
+ *      (auth-hook skip + constant-time route guard);
+ *   5. with LEARNING_TEST_MODE=1 but FIXTURE_AUTH_TOKEN unset, NOTHING is
+ *      registered and exactly one warning is logged.
+ *
+ * Skipped when DATABASE_URL is unset (CI's billing-integration job provides
+ * the real Postgres, same as the other DB-backed suites here).
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+const SKIP = !process.env.DATABASE_URL;
+
+const TOKEN = "e2e-fixture-token-for-tests";
+
+/** Minimal pino-compatible logger capturing warn() calls. */
+function stubLogger() {
+  const warns: string[] = [];
+  const logger: Record<string, unknown> = {
+    info() {},
+    error() {},
+    debug() {},
+    fatal() {},
+    trace() {},
+    silent() {},
+    level: "info",
+    warn(...args: unknown[]) {
+      warns.push(args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" "));
+    },
+  };
+  logger.child = () => logger;
+  return { logger, warns };
+}
+
+type Env = Record<string, string | undefined>;
+
+function setEnv(env: Env) {
+  for (const [k, v] of Object.entries(env)) {
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
+}
+
+/**
+ * Build a minimal app carrying exactly what the real service mounts around
+ * these routes: the global auth hook (whose /api/__test__/ skip is part of
+ * the contract under test) + the test-helper routes.
+ */
+async function makeApp(env: Env, { withAuthHook = true } = {}) {
+  setEnv({ NODE_ENV: "test", ...env });
+  const { default: Fastify } = await import("fastify");
+  const { registerAuthHook } = await import("../../lib/tenant.js");
+  const { registerTestHelperRoutes } = await import("../test-helpers.js");
+  const { createDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  const { logger, warns } = stubLogger();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const app = Fastify({ loggerInstance: logger as any });
+  if (withAuthHook) registerAuthHook(app);
+  registerTestHelperRoutes(app, db);
+  await app.ready();
+  return { app, db, warns };
+}
+
+async function closeAll(app: { close(): Promise<unknown> }, db: unknown) {
+  const { closeDb } = await import("@aivo/db");
+  await app.close();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  await closeDb(db as any);
+}
+
+/** Seed tenant + parent + learner (FK closure for lesson_sessions). */
+async function seedLearner(db: unknown): Promise<{ tenantId: string; learnerId: string }> {
+  const { tenants, users, learners } = await import("@aivo/db");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const d = db as any;
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [t] = await d
+    .insert(tenants)
+    .values({ name: `fixture-${stamp}`, type: "B2C_FAMILY" })
+    .returning();
+  const [parent] = await d
+    .insert(users)
+    .values({
+      tenantId: t.id,
+      name: "Fixture Parent",
+      role: "PARENT",
+      email: `fixture-p-${stamp}@test.local`,
+    })
+    .returning();
+  const [child] = await d
+    .insert(users)
+    .values({
+      tenantId: t.id,
+      name: "Fixture Learner",
+      role: "LEARNER",
+      email: `fixture-l-${stamp}@test.local`,
+    })
+    .returning();
+  const [l] = await d
+    .insert(learners)
+    .values({ tenantId: t.id, userId: child.id, parentId: parent.id, name: "Fixture Learner" })
+    .returning();
+  return { tenantId: t.id as string, learnerId: l.id as string };
+}
+
+async function fixtureRows(db: unknown, learnerId: string) {
+  const { lessonSessions } = await import("@aivo/db");
+  const { and, eq, sql } = await import("drizzle-orm");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (db as any)
+    .select()
+    .from(lessonSessions)
+    .where(
+      and(
+        eq(lessonSessions.learnerId, learnerId),
+        eq(lessonSessions.status, "CONTENT_READY"),
+        sql`${lessonSessions.sessionData} ->> 'fixture' = 'e2e'`,
+      ),
+    );
+}
+
+const ENABLED: Env = { LEARNING_TEST_MODE: "1", FIXTURE_AUTH_TOKEN: TOKEN };
+const AUTH = { "x-fixture-auth": TOKEN };
+
+test("health: 200 with the correct header; 404 without / with a wrong one", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  try {
+    const ok = await app.inject({ method: "GET", url: "/api/__test__/health", headers: AUTH });
+    assert.equal(ok.statusCode, 200);
+    assert.deepEqual(ok.json(), { ok: true, mode: "test", service: "learning-svc" });
+
+    const missing = await app.inject({ method: "GET", url: "/api/__test__/health" });
+    assert.equal(missing.statusCode, 404);
+    assert.deepEqual(missing.json(), { error: "Not found" });
+
+    const wrong = await app.inject({
+      method: "GET",
+      url: "/api/__test__/health",
+      headers: { "x-fixture-auth": "wrong-token" },
+    });
+    assert.equal(wrong.statusCode, 404);
+    assert.deepEqual(wrong.json(), { error: "Not found" });
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
+test("lesson-session: 404 without the correct header (never leaks existence)", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  try {
+    for (const headers of [undefined, { "x-fixture-auth": "nope" }]) {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/__test__/lesson-session",
+        headers,
+        payload: { learnerId: "11111111-1111-1111-1111-111111111111" },
+      });
+      assert.equal(res.statusCode, 404);
+      assert.deepEqual(res.json(), { error: "Not found" });
+    }
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
+test("lesson-session: inserts one CONTENT_READY row with the real sessionData shape", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  try {
+    const { tenantId, learnerId } = await seedLearner(db);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/__test__/lesson-session",
+      headers: AUTH,
+      payload: { learnerId, tenantId },
+    });
+    assert.equal(res.statusCode, 201);
+    const body = res.json() as { sessionId: string; status: string };
+    assert.equal(body.status, "CONTENT_READY");
+    assert.ok(body.sessionId, "sessionId returned");
+
+    const rows = await fixtureRows(db, learnerId);
+    assert.equal(rows.length, 1);
+    const row = rows[0];
+    assert.equal(row.id, body.sessionId);
+    assert.equal(row.tenantId, tenantId);
+    assert.equal(row.status, "CONTENT_READY");
+    assert.equal(row.contentType, "LESSON");
+    assert.equal(row.subject, "math"); // default
+    assert.equal(row.tutorSku, "ADDON_TUTOR_MATH"); // default
+
+    // sessionData mirrors sessions.ts's CONTENT_READY write: a stagePlan of
+    // the buildStagePlan shape, plus the fixture provenance marker.
+    const sessionData = row.sessionData as {
+      fixture: string;
+      stagePlan: {
+        title: string;
+        objective: string;
+        beats: Array<{ id: string; type: string; narration: string; surface: { type: string } }>;
+        generatedFrom: string;
+      };
+    };
+    assert.equal(sessionData.fixture, "e2e");
+    assert.equal(sessionData.stagePlan.generatedFrom, "lesson_content");
+    assert.ok(sessionData.stagePlan.title.length > 0);
+    assert.ok(sessionData.stagePlan.objective.length > 0);
+    assert.ok(sessionData.stagePlan.beats.length >= 2, "teach beats + closing check");
+    for (const beat of sessionData.stagePlan.beats) {
+      assert.ok(beat.id && beat.narration && beat.surface?.type, "beat is renderable");
+    }
+
+    // Downstream contract (family-svc engagement.ts loadLessonRuns): this row
+    // must surface to the parent as a not-started ("ready") run.
+    //   lessonRunStatus: COMPLETED→completed, IN_PROGRESS/CONTENT_GENERATING→
+    //   in_progress, everything else→ready.
+    assert.ok(!["COMPLETED", "IN_PROGRESS", "CONTENT_GENERATING"].includes(row.status));
+    //   SKU_TO_TUTOR maps ADDON_TUTOR_MATH → "nova" (a known tutor, no fallback).
+    assert.equal(row.tutorSku, "ADDON_TUTOR_MATH");
+    //   subject "math" normalizes to "math" (lowercase passthrough).
+    assert.equal(row.subject.toLowerCase(), "math");
+    //   startedAt is NOT NULL (orderBy + ISO mapping in loadLessonRuns).
+    assert.ok(row.startedAt instanceof Date);
+    assert.equal(row.completedAt, null);
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
+test("lesson-session: converges — second call leaves exactly one fixture row", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  try {
+    const { tenantId, learnerId } = await seedLearner(db);
+
+    const first = await app.inject({
+      method: "POST",
+      url: "/api/__test__/lesson-session",
+      headers: AUTH,
+      payload: { learnerId, tenantId },
+    });
+    assert.equal(first.statusCode, 201);
+    const second = await app.inject({
+      method: "POST",
+      url: "/api/__test__/lesson-session",
+      headers: AUTH,
+      payload: { learnerId, tenantId, subject: "science", tutorSku: "ADDON_TUTOR_SCIENCE" },
+    });
+    assert.equal(second.statusCode, 201);
+
+    const rows = await fixtureRows(db, learnerId);
+    assert.equal(rows.length, 1, "exactly one fixture row after two calls");
+    assert.equal(rows[0].id, (second.json() as { sessionId: string }).sessionId);
+    assert.equal(rows[0].subject, "science");
+    assert.equal(rows[0].tutorSku, "ADDON_TUTOR_SCIENCE");
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
+test("lesson-session: tenantId falls back to an existing session's tenant; non-fixture rows survive", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  const { lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  try {
+    const { tenantId, learnerId } = await seedLearner(db);
+    // A REAL (non-fixture) completed session carries the tenant to inherit.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [real] = await (db as any)
+      .insert(lessonSessions)
+      .values({
+        tenantId,
+        learnerId,
+        tutorSku: "ADDON_TUTOR_MATH",
+        subject: "math",
+        status: "COMPLETED",
+        contentType: "LESSON",
+        sessionData: { stagePlan: { beats: [] } },
+        completedAt: new Date(),
+      })
+      .returning();
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/__test__/lesson-session",
+      headers: AUTH,
+      payload: { learnerId }, // no tenantId — must be inferred
+    });
+    assert.equal(res.statusCode, 201);
+
+    const rows = await fixtureRows(db, learnerId);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].tenantId, tenantId, "tenant inherited from the existing session");
+
+    // Converge-delete must not have touched the real session.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const all = await (db as any)
+      .select()
+      .from(lessonSessions)
+      .where(eq(lessonSessions.learnerId, learnerId));
+    assert.equal(all.length, 2, "real COMPLETED row + one fixture row");
+    assert.ok(all.some((r: { id: string }) => r.id === real.id), "non-fixture row untouched");
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
+test("lesson-session: 422 when no tenant is resolvable; 400 without learnerId", { skip: SKIP }, async () => {
+  const { app, db } = await makeApp(ENABLED);
+  try {
+    const { learnerId } = await seedLearner(db); // no sessions yet
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/__test__/lesson-session",
+      headers: AUTH,
+      payload: { learnerId },
+    });
+    assert.equal(res.statusCode, 422);
+    const body = res.json() as { detail?: string };
+    assert.match(body.detail ?? "", /tenantId/, "detail asks for tenantId");
+
+    const noLearner = await app.inject({
+      method: "POST",
+      url: "/api/__test__/lesson-session",
+      headers: AUTH,
+      payload: {},
+    });
+    assert.equal(noLearner.statusCode, 400);
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
+test("registration: FIXTURE_AUTH_TOKEN unset → nothing registered, exactly one warn", { skip: SKIP }, async () => {
+  // No auth hook here so a 404 proves "route absent", not "hook rejected".
+  const { app, db, warns } = await makeApp(
+    { LEARNING_TEST_MODE: "1", FIXTURE_AUTH_TOKEN: undefined },
+    { withAuthHook: false },
+  );
+  try {
+    const res = await app.inject({ method: "GET", url: "/api/__test__/health" });
+    assert.equal(res.statusCode, 404, "health route not registered");
+    const post = await app.inject({
+      method: "POST",
+      url: "/api/__test__/lesson-session",
+      payload: { learnerId: "11111111-1111-1111-1111-111111111111" },
+    });
+    assert.equal(post.statusCode, 404, "lesson-session route not registered");
+
+    assert.equal(warns.length, 1, "exactly one warning logged");
+    assert.match(warns[0], /FIXTURE_AUTH_TOKEN is unset/);
+  } finally {
+    setEnv({ FIXTURE_AUTH_TOKEN: TOKEN }); // restore for any following test
+    await closeAll(app, db);
+  }
+});
+
+test("registration: LEARNING_TEST_MODE off → nothing registered, no warn", { skip: SKIP }, async () => {
+  const { app, db, warns } = await makeApp(
+    { LEARNING_TEST_MODE: undefined, FIXTURE_AUTH_TOKEN: TOKEN },
+    { withAuthHook: false },
+  );
+  try {
+    const res = await app.inject({ method: "GET", url: "/api/__test__/health" });
+    assert.equal(res.statusCode, 404);
+    assert.equal(warns.length, 0);
+  } finally {
+    setEnv({ LEARNING_TEST_MODE: "1" });
+    await closeAll(app, db);
+  }
+});

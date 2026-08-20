@@ -11,15 +11,26 @@
  * (point it at the owner role), seeding uses that connection so it bypasses RLS
  * (owner is not FORCE'd); otherwise it falls back to the service db (fine for a
  * local superuser test DB).
+ *
+ * Also hosts POST /api/__test__/quiz-fixture — a quiz-assignment converge with
+ * a destructive "unsubmit" step, so it carries an extra gate on top of the
+ * FAMILY_TEST_MODE one: FIXTURE_AUTH_TOKEN must be set and presented on every
+ * request via the x-fixture-auth header (else an anonymous 404).
  */
+import { createHash, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { eq, and } from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 import {
   createDb,
   tenants,
   users,
   learners,
   learnerPlanAssignments,
+  learnerTeachers,
+  teacherQuizzes,
+  quizQuestions,
+  quizSubmissions,
+  quizResponses,
 } from "@aivo/db";
 import { PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
 
@@ -33,6 +44,21 @@ const DEFAULTS = {
   learnerName: "E2E Journey Learner",
   planId: "premium",
 };
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Constant-time fixture-auth check: both sides are hashed to fixed-length
+ * sha256 digests first so `timingSafeEqual` never throws on length mismatch
+ * and the comparison leaks nothing about the token. The token value itself is
+ * never logged.
+ */
+function fixtureAuthOk(presented: unknown, token: string): boolean {
+  if (typeof presented !== "string" || presented.length === 0) return false;
+  const a = createHash("sha256").update(presented).digest();
+  const b = createHash("sha256").update(token).digest();
+  return timingSafeEqual(a, b);
+}
 
 export function registerTestHelperRoutes(app: FastifyInstance): void {
   if (process.env.FAMILY_TEST_MODE !== "1" || process.env.NODE_ENV === "production") {
@@ -122,6 +148,173 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
     } catch (err: any) {
       app.log.error({ err: err?.message }, "seed-team-fixture failed");
       return reply.code(500).send({ error: err?.message ?? "seed failed" });
+    }
+  });
+
+  // ── Quiz fixture converge (extra guard: FIXTURE_AUTH_TOKEN) ─────────────
+  // Unlike seed-team-fixture, this route also performs a destructive
+  // "unsubmit" (deletes quiz submissions), so it carries a second gate: it is
+  // only registered when FIXTURE_AUTH_TOKEN is set, and every request must
+  // present the token via the x-fixture-auth header.
+  const fixtureToken = process.env.FIXTURE_AUTH_TOKEN;
+  if (!fixtureToken) {
+    app.log.warn(
+      "FAMILY_TEST_MODE=1 but FIXTURE_AUTH_TOKEN is unset — /api/__test__/quiz-fixture not registered",
+    );
+    return;
+  }
+
+  /**
+   * Idempotently converge to: "this learner sees this quiz as assigned and
+   * unsubmitted" — the state the learner list read (teacher-quizzes.ts
+   * GET /api/family/learner/quizzes) surfaces as one unsubmitted row:
+   *   1. teacher resolved by email,
+   *   2. ACCEPTED learner_teachers link (learnerId, teacherUserId),
+   *   3. a published quiz authored by that teacher with >= 2 questions,
+   *   4. NO quiz_submissions rows for (quizId, learnerId) — the deliberate
+   *      "unsubmit inverse" that exists only behind this test gate.
+   */
+  app.post("/api/__test__/quiz-fixture", async (request, reply) => {
+    if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
+      return reply.code(404).send({ error: "Not found" });
+    }
+
+    const body = (request.body ?? {}) as {
+      teacherEmail?: string;
+      learnerId?: string;
+      title?: string;
+    };
+    const teacherEmail = (body.teacherEmail ?? "").trim().toLowerCase();
+    const learnerId = (body.learnerId ?? "").trim();
+    const title = body.title?.trim() || "E2E Fixture Quiz";
+    if (!teacherEmail) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "teacher_email_required" });
+    }
+    if (!UUID_RE.test(learnerId)) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_id_must_be_uuid" });
+    }
+
+    try {
+      // 1. Resolve the teacher by email.
+      const [teacher] = await db.select().from(users).where(eq(users.email, teacherEmail)).limit(1);
+      if (!teacher) {
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "teacher_not_found" });
+      }
+      if (!teacher.tenantId) {
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "teacher_has_no_tenant" });
+      }
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+      if (!learner) {
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_not_found" });
+      }
+
+      // 2. Ensure an ACCEPTED learner_teachers link — the relationship the
+      //    learner quiz list resolves visibility through.
+      const [link] = await db
+        .select()
+        .from(learnerTeachers)
+        .where(
+          and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.teacherUserId, teacher.id)),
+        )
+        .limit(1);
+      if (!link) {
+        await db.insert(learnerTeachers).values({
+          tenantId: learner.tenantId,
+          learnerId,
+          teacherEmail: teacher.email ?? teacherEmail,
+          teacherUserId: teacher.id,
+          invitedBy: teacher.id,
+          status: "ACCEPTED",
+          acceptedAt: new Date(),
+        } as any);
+      } else if (link.status !== "ACCEPTED") {
+        await db
+          .update(learnerTeachers)
+          .set({ status: "ACCEPTED", acceptedAt: new Date() } as any)
+          .where(eq(learnerTeachers.id, link.id));
+      }
+
+      // 3. Ensure a published quiz by this teacher with this title, carrying
+      //    at least 2 questions (deterministic ones are created if missing).
+      let [quiz] = await db
+        .select()
+        .from(teacherQuizzes)
+        .where(and(eq(teacherQuizzes.teacherUserId, teacher.id), eq(teacherQuizzes.title, title)))
+        .limit(1);
+      if (!quiz) {
+        [quiz] = await db
+          .insert(teacherQuizzes)
+          .values({
+            tenantId: teacher.tenantId,
+            teacherUserId: teacher.id,
+            title,
+            status: "published",
+          } as any)
+          .returning();
+      } else if (quiz.status !== "published") {
+        [quiz] = await db
+          .update(teacherQuizzes)
+          .set({ status: "published", updatedAt: new Date() } as any)
+          .where(eq(teacherQuizzes.id, quiz.id))
+          .returning();
+      }
+
+      const existing = await db
+        .select({ prompt: quizQuestions.prompt })
+        .from(quizQuestions)
+        .where(eq(quizQuestions.quizId, quiz.id));
+      const prompts = new Set(existing.map((q) => q.prompt));
+      // Shapes mirror the question validation in teacher-quizzes.ts: a valid
+      // type, a prompt, a correctAnswer, options only for multiple_choice.
+      const fixtureQuestions = [
+        {
+          type: "multiple_choice",
+          prompt: "Fixture: what is 2 + 2?",
+          options: ["3", "4", "5"],
+          correctAnswer: "4",
+          sortOrder: 0,
+        },
+        {
+          type: "true_false",
+          prompt: "Fixture: 10 is greater than 5.",
+          options: [] as string[],
+          correctAnswer: "true",
+          sortOrder: 1,
+        },
+      ];
+      let questionCount = existing.length;
+      for (const q of fixtureQuestions) {
+        if (prompts.has(q.prompt)) continue;
+        await db
+          .insert(quizQuestions)
+          .values({ tenantId: quiz.tenantId, quizId: quiz.id, points: 1, ...q } as any);
+        questionCount += 1;
+      }
+
+      // 4. Unsubmit inverse: clear this learner's submissions (and their
+      //    graded responses) for the quiz so it lists as unsubmitted.
+      const subs = await db
+        .select({ id: quizSubmissions.id })
+        .from(quizSubmissions)
+        .where(and(eq(quizSubmissions.quizId, quiz.id), eq(quizSubmissions.learnerId, learnerId)));
+      if (subs.length) {
+        await db.delete(quizResponses).where(inArray(quizResponses.submissionId, subs.map((s) => s.id)));
+        await db
+          .delete(quizSubmissions)
+          .where(and(eq(quizSubmissions.quizId, quiz.id), eq(quizSubmissions.learnerId, learnerId)));
+      }
+
+      return reply.code(200).send({
+        quizId: quiz.id,
+        title: quiz.title,
+        linked: true,
+        published: true,
+        questionCount,
+        submissionsCleared: subs.length,
+      });
+    } catch (err: any) {
+      app.log.error({ err: err?.message }, "quiz-fixture failed");
+      return reply.code(500).send({ error: err?.message ?? "quiz fixture failed" });
     }
   });
 }

@@ -214,6 +214,16 @@ env:
   # AIVO Focus add-on TEST price id ($9.99/learner/mo — must match
   # ADDON_CATALOG in @aivo/billing-entitlements; Focus checkout 503s until set).
   STRIPE_PRICE_FOCUS: ""
+  # ── Staging fixture-control routes (docs/ops/staging-fixture-routes.md) ──
+  # Registers /api/__test__/* fixture routes in the four services the Mobile
+  # E2E fixture controller converges through. Triple-gated: these flags,
+  # NODE_ENV !== "production" (hard refusal in code), and the x-fixture-auth
+  # shared secret (FIXTURE_AUTH_TOKEN via externalSecrets below — routes stay
+  # dark without it). NEVER set these in values-production.yaml.
+  IDENTITY_TEST_MODE: "1"
+  FAMILY_TEST_MODE: "1"
+  TUTOR_TEST_MODE: "1"
+  LEARNING_TEST_MODE: "1"
 
 # External secrets for staging — ENABLED (Sprint: secrets-infra). The control
 # plane (ESO + Vault + k8s-secret-store ClusterSecretStore + Stakater
@@ -253,6 +263,12 @@ externalSecrets:
       remoteRef: { key: aivo-staging/internal-auth, property: INTERNAL_AI_TOKEN }
     - secretKey: AIVO_INTERNAL_SECRET
       remoteRef: { key: aivo-staging/internal-auth, property: AIVO_INTERNAL_SECRET }
+    # Fixture-control shared secret (x-fixture-auth) for the staging-only
+    # /api/__test__ routes. Seed Vault FIRST (scripts/ops/vault-seed-paths.sh
+    # staging adds it to aivo-staging/internal-auth) — a missing property
+    # fails the WHOLE ExternalSecret sync by design.
+    - secretKey: FIXTURE_AUTH_TOKEN
+      remoteRef: { key: aivo-staging/internal-auth, property: FIXTURE_AUTH_TOKEN }
     # --- identity — ID-001/002/003/009/012
     - secretKey: AUTH_SECRET
       remoteRef: { key: aivo-staging/identity, property: AUTH_SECRET }

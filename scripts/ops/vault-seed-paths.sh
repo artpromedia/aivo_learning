@@ -374,6 +374,13 @@ else
 fi
 seed_field internal-auth INTERNAL_AI_TOKEN hex32 required
 seed_field internal-auth AIVO_INTERNAL_SECRET hex32 required
+# Shared secret for the staging /api/__test__ fixture-control routes
+# (docs/ops/staging-fixture-routes.md). STAGING-ONLY by construction:
+# values-production.yaml neither sets the *_TEST_MODE flags nor references
+# this field, so it is not seeded (and never check-required) for production.
+if [ "${ENVIRONMENT}" = "staging" ]; then
+  seed_field internal-auth FIXTURE_AUTH_TOKEN hex32 required
+fi
 
 # --- identity (ID-001/002/003/009/012/013/016) ----------------------------------
 ensure_doc identity

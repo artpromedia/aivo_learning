@@ -128,6 +128,9 @@ jobs:
           # credentials reach the controller via env only (never argv).
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+          # Staging fixture-route shared secret (docs/ops/staging-fixture-routes.md);
+          # absent = those aliases report honestly as fixture-auth failures.
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           # Optional (empty when unset): lets the controller converge/verify the
           # learner PIN via the guardian PIN route + the config-read contract.
           MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}

@@ -113,6 +113,10 @@ services:
       # SEED_DATABASE_URL uses the owner role so seeding bypasses the app_runtime
       # RLS policies the service itself runs under.
       FAMILY_TEST_MODE: "1"
+      # Fixture-control routes (/api/__test__/quiz-fixture …) additionally
+      # require this shared secret via the x-fixture-auth header — fixed dev
+      # value for the ephemeral compose stack only; staging uses Vault.
+      FIXTURE_AUTH_TOKEN: "e2e-fixture-auth-dev"
       SEED_DATABASE_URL: postgresql://aivo:aivo@postgres:5432/aivo_e2e
       # GEN-ED curriculum uploads: malware scanning is opt-in. Empty default
       # keeps the bare Sprint 12 harness unchanged (scanStatus honestly
@@ -161,6 +165,10 @@ services:
       # seed-platform-admin, last-mfa-code, …) consumed by e2e/lib/fixtures.ts.
       # Gated to NODE_ENV != production in the handlers — never set in a deploy.
       IDENTITY_TEST_MODE: "1"
+      # Fixture-control routes (/api/__test__/mint-invite, seed-account)
+      # additionally require this shared secret via the x-fixture-auth header —
+      # fixed dev value for the ephemeral compose stack only; staging uses Vault.
+      FIXTURE_AUTH_TOKEN: "e2e-fixture-auth-dev"
       # Sprint 1 pilot orchestration: identity-svc → billing-svc (provision) and
       # → comms-svc (first-admin invite). Internal keys default to the shared dev
       # key on both sides; the billing call uses INTERNAL_SERVICE_TOKEN above.
