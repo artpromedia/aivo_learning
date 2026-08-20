@@ -329,6 +329,29 @@ jobs:
   # only after the scorecard verified above; the chart injects
   # AGENT_SCORECARD_PATH + AGENT_IMAGE_DIGEST (each service's own digest from
   # .Values.image.digest) so boot verification can compare.
+  # ---------------------------------------------------------------------------
+  # clerk-capability-gate: no-secret pre-deploy check (spec/03 + spec/07) that
+  # every auth method the committed flags would SURFACE is actually served by
+  # the environment's Clerk instance (public /v1/environment document on the
+  # committed custom domain — the deploy pipeline still holds no Clerk
+  # credential; the authenticated key checks stay in seed-clerk-vault.yml).
+  # Blocks the stranding posture: CLERK_SMS_ENABLED=true against an instance
+  # with phone identification off. Break-glass: AIVO_CLERK_GATE=skip.
+  # ---------------------------------------------------------------------------
+  clerk-capability-gate:
+    needs: resolve
+    if: ${{ needs.resolve.outputs.deployable == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Gate self-test (pure logic)
+        run: node --test scripts/ci/__tests__/clerk-capability-gate.test.mjs
+      - name: Certify surfaced methods against the live instance
+        run: node scripts/ci/clerk-capability-gate.mjs --environment staging
+
   publish-scorecard-secret:
     needs: [resolve, preflight, verify-certification]
     runs-on: ubuntu-latest
@@ -364,7 +387,7 @@ jobs:
           echo "Sealed scorecard Secret published to aivo-staging." >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    needs: [resolve, preflight, verify-certification]
+    needs: [resolve, preflight, verify-certification, clerk-capability-gate]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: staging

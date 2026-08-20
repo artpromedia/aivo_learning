@@ -99,15 +99,37 @@ export function InviteAccept({
       // context chooser) once the cookie reflects the new grant.
       return <ExchangeRunner />;
     case "mismatch":
+      // Screen F: the single most common staff-onboarding failure — invited
+      // at one address, signed in with another. The invitation is NEVER
+      // mutated, reassigned, or expired early here; recovery is switch to the
+      // invited account, or add-and-verify that address on THIS account (the
+      // person types it themselves in the security centre — the raw invited
+      // address never reaches this client).
       return (
-        <StatusCard
-          tone="warn"
-          icon={<ShieldAlert className="size-8" aria-hidden />}
-          title={t("mismatchTitle")}
-          body={t("mismatchBody")}
-          primary={{ label: t("switchAccount"), onPress: switchAccount }}
-          secondary={{ label: t("notNow"), onPress: () => router.push("/") }}
-        />
+        <div data-testid="auth-invite-mismatch">
+          <StatusCard
+            tone="warn"
+            icon={<ShieldAlert className="size-8" aria-hidden />}
+            title={t("mismatchTitle")}
+            body={t("mismatchBody")}
+            primary={{ label: t("switchAccount"), onPress: switchAccount }}
+            secondary={{
+              label: t("addEmail"),
+              onPress: () => router.push("/account/security"),
+            }}
+          >
+            <span data-testid="auth-invite-switch-account" hidden />
+            <span data-testid="auth-invite-add-email" hidden />
+            <p className="mt-4">
+              <a
+                href="/contact?topic=invitation"
+                className="inline-flex min-h-[44px] items-center justify-center text-sm font-extrabold text-primary hover:underline"
+              >
+                {t("askResend")}
+              </a>
+            </p>
+          </StatusCard>
+        </div>
       );
     case "expired":
       return (
@@ -182,6 +204,7 @@ export function InviteAccept({
               fullWidth
               loading={state.name === "accepting"}
               onClick={() => void accept()}
+              data-testid="auth-invite-accept"
             >
               {t("accept")}
             </Button>

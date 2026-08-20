@@ -73,6 +73,7 @@ import {
 import { registerDistrictTenantScope } from "./hooks/require-district-admin.js";
 import { assertClerkBootConfig } from "./lib/clerk/config.js";
 import { registerClerkExchangeRoutes } from "./routes/clerk-exchange.js";
+import { registerClerkReviewRoutes } from "./routes/clerk-review.js";
 import { registerClerkWebhookRoutes } from "./routes/clerk-webhooks.js";
 
 const logger = createLogger("identity-svc");
@@ -401,6 +402,7 @@ export async function buildApp() {
   // (503) while AUTH_PROVIDER=legacy; learner PIN and every legacy route
   // above are untouched by these registrations.
   await registerClerkExchangeRoutes(app);
+  await registerClerkReviewRoutes(app);
   await registerClerkWebhookRoutes(app);
   await registerUserRoutes(app);
   await registerUserRoleRoutes(app);

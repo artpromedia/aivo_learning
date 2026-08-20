@@ -179,16 +179,20 @@ function hashRefreshToken(token: string): string {
 async function tenantRequiresClerkLogin(
   db: any,
   user: { tenantId: string | null; role: string },
-): Promise<boolean> {
+): Promise<false | { org: string | null }> {
   if (!clerkEnabled()) return false;
   if ((PLATFORM_ADMIN_ROLES as readonly string[]).includes(user.role)) return false;
   if (!user.tenantId) return false;
   const [tenant] = await db
-    .select({ authProvider: tenants.authProvider })
+    .select({ authProvider: tenants.authProvider, name: tenants.name })
     .from(tenants)
     .where(eq(tenants.id, user.tenantId))
     .limit(1);
-  return tenant?.authProvider === "clerk";
+  if (tenant?.authProvider !== "clerk") return false;
+  // The tenant's display name for the "right password, wrong door" screen —
+  // disclosed strictly AFTER the successful credential check above the call
+  // sites, so naming it reveals nothing the caller hasn't already proven.
+  return { org: typeof tenant.name === "string" && tenant.name ? tenant.name : null };
 }
 
 /**
@@ -858,10 +862,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // exempt (break-glass parity with org-SSO enforcement), and the
       // credential is intentionally verified FIRST so this branch stays
       // enumeration-safe. Legacy hashes are retained either way (rollback).
-      if (await tenantRequiresClerkLogin(db, user)) {
+      const clerkDoor = await tenantRequiresClerkLogin(db, user);
+      if (clerkDoor) {
         return reply.status(403).send({
           error: "clerk_required",
           message: "This account signs in with the new Aivo sign-in experience.",
+          ...(clerkDoor.org ? { org: clerkDoor.org } : {}),
         });
       }
       recordLegacyAuthUsage("public");
@@ -1297,9 +1303,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // password door (existing tenants default to legacy so nothing changes
       // until a tenant is explicitly migrated). Placed after credential
       // verification for enumeration safety; platform staff exempt.
-      if (await tenantRequiresClerkLogin(db, user)) {
+      const clerkDoorDistrict = await tenantRequiresClerkLogin(db, user);
+      if (clerkDoorDistrict) {
         await emitDistrictLoginFailure(user.id, user.tenantId || null, "clerk_required");
-        return reply.status(403).send({ error: "clerk_required" });
+        return reply
+          .status(403)
+          .send({
+            error: "clerk_required",
+            ...(clerkDoorDistrict.org ? { org: clerkDoorDistrict.org } : {}),
+          });
       }
       recordLegacyAuthUsage("district");
 

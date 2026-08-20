@@ -119,14 +119,26 @@ export async function signInWithRole(
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const returnTo = safeReturnTo(formData);
+  // Which door hosted the form (WS-5): under the Clerk rollout the password
+  // form lives at /signin/legacy while /signin serves the Clerk start — a
+  // failed legacy sign-in must return to the LEGACY door, never dump the
+  // person on the Clerk start screen with the error silently discarded. The
+  // field only picks the error-display page; nothing security-relevant reads
+  // it.
+  const door = String(formData.get("door") ?? "") === "legacy" ? "/signin/legacy" : "/signin";
+  const failTo = (error: string) => {
+    const qs = new URLSearchParams({ error, role: fallbackRole });
+    if (returnTo) qs.set("returnTo", returnTo);
+    return `${door}?${qs.toString()}`;
+  };
 
   if (!email || !password) {
-    redirect(`/signin?error=missing_credentials&role=${encodeURIComponent(fallbackRole)}`);
+    redirect(failTo("missing_credentials"));
   }
 
   const baseUrl = process.env.IDENTITY_SVC_URL;
   if (!baseUrl) {
-    redirect(`/signin?error=identity_unconfigured&role=${encodeURIComponent(fallbackRole)}`);
+    redirect(failTo("identity_unconfigured"));
   }
 
   const result = await loginWithIdentity(
@@ -142,7 +154,37 @@ export async function signInWithRole(
       // form — deliberately NOT writing any session cookie here (fail closed).
       return { mfaPending: true, mfaToken: result.mfaToken, mfaMethod: result.mfaMethod };
     }
-    redirect(`/signin?error=login_failed&role=${encodeURIComponent(fallbackRole)}`);
+    if (result.status === 403 && result.error === "clerk_required") {
+      // Right password, wrong door (ADR 0022, spec/05): the credential was
+      // VERIFIED server-side and no legacy session was issued — the tenant
+      // now signs in through Clerk. The tenant's display name (disclosed only
+      // after the successful credential check, so it reveals nothing) rides a
+      // sealed, short-lived cookie — the raw email and the org NEVER enter
+      // the URL. Signed return/invite/plan context stays in aivo_auth_state,
+      // untouched by this hop.
+      try {
+        const { sealSession } = await import("./cookie-crypto");
+        const sealed = await sealSession({
+          notice: "clerk_required",
+          org: typeof result.org === "string" ? result.org.slice(0, 120) : null,
+          at: Date.now(),
+        });
+        const { LEGACY_NOTICE_COOKIE } = await import("./legacy-notice");
+        (await cookies()).set(LEGACY_NOTICE_COOKIE, sealed, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "lax",
+          path: "/",
+          maxAge: 300,
+        });
+      } catch {
+        /* the notice renders org-less if sealing is unavailable */
+      }
+      const qs = new URLSearchParams({ notice: "clerk_required" });
+      if (returnTo) qs.set("returnTo", returnTo);
+      redirect(`/signin/legacy?${qs.toString()}`);
+    }
+    redirect(failTo("login_failed"));
   }
   await writeSession({
     userId: result.userId,

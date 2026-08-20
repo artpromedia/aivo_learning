@@ -20,6 +20,7 @@ export function OtpInput({
   error = false,
   label,
   id = "otp-input",
+  "data-testid": testId,
 }: {
   length?: number;
   value: string;
@@ -30,6 +31,8 @@ export function OtpInput({
   /** Localized accessible label, e.g. "6-digit adult verification code". */
   label: string;
   id?: string;
+  /** Stable E2E id (spec/11) on the ONE real input. */
+  "data-testid"?: string;
 }) {
   const [focused, setFocused] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -50,6 +53,7 @@ export function OtpInput({
       <input
         ref={inputRef}
         id={id}
+        data-testid={testId}
         type="text"
         value={value}
         onChange={(e) => handleChange(e.target.value)}

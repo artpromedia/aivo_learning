@@ -119,7 +119,10 @@ jobs:
           echo "AIVO_SECRET_CLERK_ISSUER=https://${host}" >> "${GITHUB_ENV}"
           echo "Derived issuer host: ${host}"
 
-      - name: Verify all three keys describe ONE live Clerk instance
+      - name: Verifier self-test (pure logic, no network)
+        run: python3 -m unittest discover -s scripts/ops/tests -v
+
+      - name: Verify keys AND method capabilities against the live instance
         run: |
           set -euo pipefail
           # Runs in BOTH modes and BEFORE the write, so a cross-instance or
@@ -128,7 +131,30 @@ jobs:
           # the three failure classes this catches and why identity-svc cannot
           # catch them itself (networkless verification defers the secret key
           # until after a token has already verified).
-          python3 scripts/ops/clerk_verify_instance.py
+          #
+          # The capability pass (spec/03 + spec/07) additionally certifies the
+          # enabled auth methods, provider connections, callback config, CSP
+          # compatibility and country policy — cross-checked against THIS
+          # environment's committed surfacing flags, so CLERK_SMS_ENABLED=true
+          # against an instance with no phone_code factor fails HERE, not in a
+          # stranded user's evening. The manifest it writes is what the
+          # start screens consume as CLERK_METHOD_CAPABILITIES ("uncertified
+          # means absent" — apps/web/src/lib/auth/capabilities.ts).
+          values="infra/helm/aivo-service/values-${TARGET_ENVIRONMENT}.yaml"
+          flag() { grep -Po "^\s*$1:\s*\"?\K[A-Za-z0-9_-]+" "$values" | head -1 || true; }
+          export CLERK_SMS_ENABLED="$(flag CLERK_SMS_ENABLED)"
+          export CLERK_SOCIAL_ENABLED="$(flag CLERK_SOCIAL_ENABLED)"
+          echo "Committed flags: CLERK_SMS_ENABLED=${CLERK_SMS_ENABLED:-unset} CLERK_SOCIAL_ENABLED=${CLERK_SOCIAL_ENABLED:-unset}"
+          python3 scripts/ops/clerk_verify_instance.py \
+            --capabilities-out=clerk-method-capabilities.json
+          echo "AIVO_SECRET_CLERK_METHOD_CAPABILITIES=$(python3 -c 'import json;print(json.dumps(json.load(open("clerk-method-capabilities.json")),separators=(",",":")))')" >> "${GITHUB_ENV}"
+
+      - name: Upload the capability manifest (names/status only — no secrets)
+        uses: actions/upload-artifact@v4
+        with:
+          name: clerk-method-capabilities-${{ inputs.environment }}
+          path: clerk-method-capabilities.json
+          retention-days: 90
 
       - name: Seed (or check) the Vault identity document
         run: |
@@ -151,6 +177,11 @@ jobs:
             echo ""
             echo "Instance consistency: VERIFIED against Clerk (Frontend API JWKS ≡ Backend API"
             echo "JWKS, and the seeded JWT key is one of them) — this job fails closed otherwise."
+            echo ""
+            echo "Method capabilities: VERIFIED (email/phone/password/passkey/Google/Apple/"
+            echo "Microsoft certified against the live instance; manifest uploaded as the"
+            echo "clerk-method-capabilities artifact and seeded to Vault as CLERK_METHOD_CAPABILITIES"
+            echo "for the start screens' capability contract)."
             echo ""
             echo "External Secrets refreshes aivo-common-env + identity-svc-secrets within 5 minutes."
             echo "Next: flip AUTH_PROVIDER to dual for this environment (docs/auth/clerk-cutover-runbook.md §4)."

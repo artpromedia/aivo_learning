@@ -6,6 +6,7 @@
  * pivoted sign-up (new address) — with identical UI either way.
  */
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
 import { CodeVerifyScreen, type VerifyOutcome } from "./CodeVerifyScreen";
@@ -13,10 +14,33 @@ import { mapOtpError, signUpBlockedField } from "./clerk-errors";
 import { maskEmail, emailDomainTail } from "./mask";
 import type { EmailCodeFactor } from "@clerk/nextjs/types";
 
+const OAUTH_PROVIDER_NAMES: Record<string, string> = {
+  google: "Google",
+  apple: "Apple",
+  microsoft: "Microsoft",
+};
+
 export function EmailVerify() {
   const t = useTranslations("auth.code");
+  const tSocial = useTranslations("auth.social");
+  const params = useSearchParams();
   const { signIn, isLoaded: signInLoaded, setActive: setActiveFromSignIn } = useSignIn();
   const { signUp, isLoaded: signUpLoaded, setActive: setActiveFromSignUp } = useSignUp();
+  // Screen D's verify-email leg (spec/06 "provider email unverified"): the
+  // provider shared an address it has NOT verified, so the address resolves
+  // NOTHING until this code proves it. Name the provider from the in-flight
+  // session note; degrade to nothing rather than guessing.
+  const fromOauth = params.get("from") === "oauth";
+  const [oauthProvider, setOauthProvider] = React.useState<string>("");
+  React.useEffect(() => {
+    if (!fromOauth) return;
+    try {
+      const stored = sessionStorage.getItem("aivo_oauth_provider");
+      if (stored && OAUTH_PROVIDER_NAMES[stored]) setOauthProvider(OAUTH_PROVIDER_NAMES[stored]);
+    } catch {
+      /* no note — banner stays generic-less (absent) */
+    }
+  }, [fromOauth]);
 
   if (!signInLoaded || !signUpLoaded) return null;
 
@@ -80,6 +104,11 @@ export function EmailVerify() {
       onVerify={onVerify}
       onResend={onResend}
       changeHref="/signin/email"
+      notice={
+        fromOauth && oauthProvider && masked
+          ? tSocial("verify", { provider: oauthProvider, maskedEmail: masked })
+          : null
+      }
     />
   );
 }

@@ -132,6 +132,7 @@ test(
         assert.equal(res.statusCode, 403, res.body);
         const body = res.json() as any;
         assert.equal(body.error, "clerk_required");
+        assert.equal(body.org, tenant.name, "org named only after the credential check");
         assert.ok(!("accessToken" in body), "no token alongside the refusal");
         assert.equal(res.headers["set-cookie"], undefined, "no session cookie either");
       });
@@ -179,7 +180,9 @@ test(
           payload: { email: user.email, password: PASSWORD },
         });
         assert.equal(res.statusCode, 403, res.body);
-        assert.deepEqual(res.json(), { error: "clerk_required" });
+        // WS-5: post-credential-check the response names the org for the
+        // "right password, wrong door" screen — and nothing else.
+        assert.deepEqual(res.json(), { error: "clerk_required", org: tenant.name });
       });
 
       const audits = await db

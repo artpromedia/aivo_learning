@@ -80,6 +80,12 @@ export interface IdentityLoginErr {
   mfaPending?: false;
   status: number;
   error: string;
+  /**
+   * Tenant display name accompanying 403 `clerk_required` ONLY — disclosed
+   * by identity-svc strictly AFTER a successful credential check (spec/05:
+   * naming the tenant then reveals nothing the caller hasn't proven).
+   */
+  org?: string;
 }
 /**
  * The account requires a second factor. NOT an error and NOT a session: the
@@ -152,13 +158,19 @@ export async function loginWithIdentity(
         accessToken?: string;
         refreshToken?: string;
         error?: string;
+        org?: string;
         mfaPending?: boolean;
         mfaToken?: string;
         mfaMethod?: string;
       }
     | null;
   if (!res.ok || !body) {
-    return { ok: false, status: res.status, error: body?.error ?? "Login failed" };
+    return {
+      ok: false,
+      status: res.status,
+      error: body?.error ?? "Login failed",
+      ...(typeof body?.org === "string" ? { org: body.org } : {}),
+    };
   }
   if (body.mfaPending) {
     // Credentials were correct but a second factor stands between us and a

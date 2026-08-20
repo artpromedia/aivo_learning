@@ -14,6 +14,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
 import { trackAuthEvent } from "@/lib/auth/analytics";
 import { Banner } from "./Banner";
@@ -21,6 +22,7 @@ import { FocusHeading } from "./FocusHeading";
 import { OtpInput } from "./OtpInput";
 import { ResendButton } from "./ResendButton";
 import { ExchangeRunner } from "./ExchangeRunner";
+import { StatusCard } from "./StatusCard";
 import type { OtpErrorKind } from "./clerk-errors";
 
 export type VerifyOutcome =
@@ -39,6 +41,7 @@ export function CodeVerifyScreen({
   onVerify,
   onResend,
   changeHref,
+  notice,
 }: {
   channel: "email" | "sms";
   /** Masked identifier for display; null = no in-flight attempt (restart). */
@@ -48,9 +51,12 @@ export function CodeVerifyScreen({
   onVerify: (code: string) => Promise<VerifyOutcome>;
   onResend: () => Promise<void>;
   changeHref: string;
+  /** Contextual status line (e.g. the OAuth verify-email transfer note). */
+  notice?: string | null;
 }) {
   const t = useTranslations("auth.code");
   const tSms = useTranslations("auth.sms");
+  const tCommon = useTranslations("auth.common");
   const router = useRouter();
   const [code, setCode] = React.useState("");
   const [pending, setPending] = React.useState(false);
@@ -116,6 +122,34 @@ export function CodeVerifyScreen({
     return <ExchangeRunner />;
   }
 
+  if (channel === "sms" && error === "abuse_paused") {
+    // C2 — abuse paused (spec/07): a dedicated, honest, non-punitive state.
+    // Email stays one tap away and NOTHING promises an unpause.
+    return (
+      <div data-testid="auth-clerk-sms-screen">
+        <StatusCard
+          tone="warn"
+          icon={<AlertTriangle className="size-8" aria-hidden />}
+          title={tSms("abuseTitle")}
+          body={tSms("abuse")}
+          primary={{
+            label: tSms("useEmail"),
+            onPress: () => router.push("/signin/email"),
+          }}
+          secondary={{
+            label: tCommon("contactSupport"),
+            onPress: () => router.push("/contact"),
+          }}
+        >
+          <span data-testid="auth-use-email-instead" hidden />
+          <p className="mx-auto mt-4 max-w-sm text-[13px] leading-snug text-muted">
+            {tSms("abuseFootnote")}
+          </p>
+        </StatusCard>
+      </div>
+    );
+  }
+
   if (masked === null) {
     // Refresh/deep-link without an in-flight attempt: restart cleanly.
     return (
@@ -132,7 +166,7 @@ export function CodeVerifyScreen({
   }
 
   return (
-    <>
+    <div data-testid={channel === "email" ? "auth-clerk-code-screen" : "auth-clerk-sms-screen"}>
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {channel === "email" ? t("titleEmail") : t("titleSms")}
       </FocusHeading>
@@ -145,6 +179,12 @@ export function CodeVerifyScreen({
         {srIdentifier && <span className="sr-only">{srIdentifier}</span>}
       </p>
       <p className="mt-1 text-center text-[13px] text-muted-faint">{t("expiresIn")}</p>
+
+      {notice && !error && (
+        <Banner tone="info" className="mt-4">
+          {notice}
+        </Banner>
+      )}
 
       {error && (
         <Banner tone={error === "incorrect" || error === "expired" ? "error" : "warn"} className="mt-4">
@@ -181,6 +221,7 @@ export function CodeVerifyScreen({
           disabled={pending || error === "abuse_paused" || error === "incomplete"}
           error={error === "incorrect" || error === "expired"}
           label={t("inputLabel")}
+          data-testid={channel === "email" ? "auth-clerk-code-input" : "auth-clerk-sms-input"}
         />
       </div>
 
@@ -193,12 +234,13 @@ export function CodeVerifyScreen({
           loading={pending}
           disabled={code.length < 6 || error === "abuse_paused" || error === "incomplete"}
           onClick={() => verify(code)}
+          data-testid="auth-clerk-code-submit"
         >
           {t("cta")}
         </Button>
       </div>
 
-      <div className="mt-4 text-center">
+      <div className="mt-4 text-center" data-testid="auth-resend">
         <ResendButton
           seconds={30}
           disabled={error === "abuse_paused" || error === "rate_limited" || error === "incomplete"}
@@ -224,10 +266,16 @@ export function CodeVerifyScreen({
         <Link href={changeHref} className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
           {channel === "email" ? t("changeEmail") : t("changePhone")}
         </Link>
-        <Link href="/signin" className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline">
+        {/* N3 entry: "Use another method" goes to the recovery MENU, not the
+            bare start — every certified door plus identity review, one place. */}
+        <Link
+          href="/signin/recovery"
+          data-testid="auth-another-method"
+          className="inline-flex min-h-[44px] items-center font-extrabold text-primary hover:underline"
+        >
           {t("anotherMethod")}
         </Link>
       </div>
-    </>
+    </div>
   );
 }

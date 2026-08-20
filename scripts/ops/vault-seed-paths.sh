@@ -241,6 +241,12 @@ shape_ok() { # field value  -> 0 ok / 1 reject (reason printed, value not)
         ;;
       esac
       ;;
+    CLERK_METHOD_CAPABILITIES)
+      printf '%s' "${value}" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("schema")==1 and isinstance(d.get("methods"),dict) and d.get("generatedAt")' 2>/dev/null || {
+        say "REJECT" "${field}" "(expected the verifier manifest JSON: {schema:1, generatedAt, methods})"
+        return 1
+      }
+      ;;
     SENDGRID_API_KEY)
       case "${value}" in SG.*) ;; *)
         say "REJECT" "${field}" "(expected SG.…)"
@@ -438,6 +444,13 @@ seed_field identity CLERK_JWT_KEY operator optional
 seed_field identity CLERK_WEBHOOK_SIGNING_SECRET operator optional
 seed_field identity CLERK_ISSUER operator optional
 seed_field identity NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY operator optional
+# Method-capability manifest (spec/03) — produced by clerk_verify_instance.py
+# --capabilities-out in the seeding workflow. Not a secret (names/status only)
+# but it rides the same identity document so aivo-common-env delivers it to
+# the web pods as CLERK_METHOD_CAPABILITIES: the start screens' capability
+# contract withdraws any method the manifest does not certify ("uncertified
+# means absent"). A stale manifest (>7 days) is treated as uncertified.
+seed_field identity CLERK_METHOD_CAPABILITIES operator optional
 
 # --- ai (AI-001/002/004, AISEC-001, STORE-010) ----------------------------------
 ensure_doc ai

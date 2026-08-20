@@ -24,7 +24,19 @@ const ROLES: { id: AdultRole; icon: LucideIcon }[] = [
   { id: "therapist", icon: Brain },
 ];
 
-export function SigninForm({ returnTo }: { returnTo?: string }) {
+export function SigninForm({
+  returnTo,
+  door,
+}: {
+  returnTo?: string;
+  /**
+   * Which door hosts this form (WS-5): "legacy" when rendered at
+   * /signin/legacy, so a failed sign-in returns to the legacy door instead
+   * of the Clerk start screen. Display-routing only — nothing
+   * security-relevant reads it.
+   */
+  door?: "legacy";
+}) {
   const t = useTranslations("auth");
   const params = useSearchParams();
   const errorCode = params.get("error");
@@ -74,6 +86,7 @@ export function SigninForm({ returnTo }: { returnTo?: string }) {
 
       <form action={signInAction} className="mt-5">
         <input type="hidden" name="role" value={role} />
+        {door ? <input type="hidden" name="door" value={door} /> : null}
         {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
 
         <Label>{t("signin.roleLabel")}</Label>
