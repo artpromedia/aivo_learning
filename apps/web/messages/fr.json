@@ -379,7 +379,8 @@
       "planBanner": "Forfait {plan} sélectionné — nous le garderons pour après votre connexion.",
       "inviteBanner": "Vous acceptez une invitation — connectez-vous avec l'e-mail invité pour continuer.",
       "providerError": "Cette connexion n'a pas abouti. Réessayez, ou continuez avec un e-mail ou un téléphone.",
-      "passkeyError": "Cette clé d'accès n'a pas fonctionné. Réessayez ou continuez avec un e-mail."
+      "passkeyError": "Cette clé d'accès n'a pas fonctionné. Réessayez ou continuez avec un e-mail.",
+      "providerOutage": "La connexion via Google, Apple et Microsoft est en panne pour le moment. Utilisez plutôt un code — cela prend une minute."
     },
     "email": {
       "title": "Quelle est votre adresse e-mail ?",
@@ -427,11 +428,17 @@
       "cta": "M'envoyer un code par SMS",
       "allOptions": "Toutes les options de connexion",
       "searchCountries": "Rechercher un pays",
-      "countryList": "Pays et indicatifs téléphoniques"
+      "countryList": "Pays et indicatifs téléphoniques",
+      "channelUnavailable": "La connexion par SMS n'est pas disponible pour le moment. Continuez avec un e-mail ou un compte Google, Apple ou Microsoft.",
+      "offline": "Vous êtes hors ligne. Reconnectez-vous et réessayez — rien n'a encore été envoyé.",
+      "sendFailed": "Impossible d'envoyer un code pour le moment. Votre compte est en sécurité — réessayez dans quelques minutes, ou continuez avec un e-mail."
     },
     "sms": {
       "delayed": "Toujours rien ? Les codes peuvent prendre une minute ou deux sur certains réseaux. Vous pouvez renvoyer le code ou passer à l'e-mail.",
-      "abuse": "Nous avons suspendu pour l'instant l'envoi de codes vers ce numéro afin de protéger les comptes. Utilisez l'e-mail ou contactez l'assistance."
+      "abuse": "Nous avons suspendu pour l'instant l'envoi de codes vers ce numéro afin de protéger les comptes. Utilisez l'e-mail ou contactez l'assistance.",
+      "abuseTitle": "Les codes SMS sont suspendus pour ce numéro",
+      "useEmail": "M'envoyer un code par e-mail",
+      "abuseFootnote": "La suspension se lève d'elle-même. Nous ne pouvons pas la lever plus tôt — et nous ne prétendrons pas le contraire."
     },
     "social": {
       "connecting": "Connexion à {provider}…",
@@ -447,7 +454,54 @@
       "unavailableBody": "Le service de connexion n'a pas répondu. Réessayez dans un instant, ou continuez avec un e-mail ou un téléphone.",
       "errorTitle": "Un problème est survenu",
       "errorBody": "Cette connexion n'a pas abouti. Rien n'a été modifié — revenez en arrière et réessayez.",
-      "tryAgain": "Retour à la connexion"
+      "tryAgain": "Retour à la connexion",
+      "useEmailInstead": "M'envoyer un code par e-mail",
+      "backToOptions": "Retour à toutes les options de connexion",
+      "tryProviderAgain": "Réessayer avec {provider}",
+      "unavailableProviderTitle": "La connexion {provider} n'a pas abouti",
+      "unavailableProviderBody": "{provider} n'a pas pu terminer votre connexion. Rien n'a changé sur votre compte. Réessayez, ou utilisez un code — cela prend environ une minute.",
+      "rateBody": "Trop de tentatives. Pour votre sécurité, patientez environ 15 minutes — ou utilisez plutôt un code.",
+      "offlineTitle": "Vous êtes hors ligne",
+      "offlineBody": "Reconnectez-vous à Internet et réessayez — rien n'a changé sur votre compte."
+    },
+    "review": {
+      "title": "Terminons cela avec une vraie personne",
+      "body": "Vous êtes connecté en toute sécurité. Nous faisons attention aux accès que nous ouvrons : un membre de l'équipe vérifie et vous répond — généralement sous un jour environ.",
+      "support": "Contacter l'assistance",
+      "orgSignin": "Connexion école ou organisation",
+      "tryDifferent": "Essayer une autre connexion",
+      "reference": "Référence : {reference}",
+      "referenceNote": "Communiquez cette référence si vous contactez l'assistance — c'est tout ce qu'il leur faut.",
+      "adoptTitle": "Il nous faut une personne pour relier cela",
+      "adoptBody": "Vous êtes connecté en toute sécurité. Avant d'ouvrir un espace famille, un membre de notre équipe vérifie que nous vous relions au bon — nous ne devinerons pas, et nous ne vous en créerons pas un vide.",
+      "badgeIdentity": "Identité confirmée",
+      "badgePending": "Accès en attente",
+      "nextTitle": "Ce qui se passe ensuite",
+      "step1": "Envoyez la demande — un geste, rien à remplir.",
+      "step2": "Un membre de l'équipe répond sous un jour ouvré.",
+      "step3": "En attendant, rien ne change pour l'apprentissage de votre enfant.",
+      "requestCta": "Demander un examen de l'accès",
+      "requestSent": "Demande reçue. Un membre de l'équipe vous répondra sous un jour ouvré.",
+      "requestFailed": "Impossible d'envoyer la demande à l'instant. Réessayez dans un moment — rien n'a été perdu.",
+      "switchMethod": "Se connecter autrement"
+    },
+    "legacy": {
+      "clerkRequiredTitle": "Votre école gère désormais votre connexion",
+      "clerkRequiredBody": "{org} est passé à la connexion d'organisation. Votre mot de passe vous appartient toujours — il n'est simplement plus la porte d'entrée ici.",
+      "clerkRequiredBodyNoOrg": "Votre organisation est passée à sa propre connexion. Votre mot de passe vous appartient toujours — il n'est simplement plus la porte d'entrée ici.",
+      "continueWithOrg": "Continuer avec {org}",
+      "continueGeneric": "Aller à la connexion de l'organisation",
+      "notMyOrg": "Je ne reconnais pas cette organisation",
+      "parentNote": "Vous vous connectez en tant que parent pour votre propre enfant ? C'est un autre compte, qui utilise toujours un code ou un mot de passe."
+    },
+    "lifecycle": {
+      "suspendedTitle": "L'accès de {org} est en pause",
+      "suspendedBody": "Votre connexion a fonctionné. L'accès Aivo de votre district est suspendu, nous ne pouvons donc pas ouvrir votre espace de travail pour le moment. L'administrateur de votre district peut le rétablir.",
+      "notifyAdmin": "Prévenir mon administrateur",
+      "retained": "Rien n'a été supprimé. Les travaux des élèves, les dossiers IEP et les progrès sont toujours là."
+    },
+    "common": {
+      "contactSupport": "Contacter l'assistance"
     },
     "password": {
       "title": "Connectez-vous avec votre mot de passe",
@@ -472,7 +526,12 @@
       "backupBody": "Saisissez l'un des codes de secours que vous avez enregistrés en configurant la vérification en deux étapes.",
       "supportTitle": "Contacter l'assistance",
       "supportBody": "Nous vous aiderons à récupérer l'accès — nous ne demandons jamais de codes ni de mots de passe.",
-      "back": "Retour à la connexion"
+      "back": "Retour à la connexion",
+      "deviceTitle": "Connectez-vous sur un appareil déjà utilisé",
+      "deviceBody": "Un navigateur ou une appli où vous êtes encore connecté est le moyen le plus rapide de revenir.",
+      "nothingTitle": "Rien dans cette liste ?",
+      "nothingBody": "La vérification d'identité est le chemin du retour : une personne s'assure que c'est bien vous et rétablit votre accès.",
+      "startReview": "Lancer la vérification d'identité"
     },
     "exchange": {
       "loadingTitle": "Connexion en cours…",
@@ -498,7 +557,11 @@
       "unavailableTitle": "Ce compte n'est pas disponible",
       "unavailableBody": "Cette connexion n'est plus liée à un compte Aivo actif. Contactez l'assistance et nous vous aiderons à vous reconnecter.",
       "offlineTitle": "Vous êtes hors ligne",
-      "offlineBody": "Reconnectez-vous à Internet et réessayez — votre connexion est en sécurité et rien n'a été perdu."
+      "offlineBody": "Reconnectez-vous à Internet et réessayez — votre connexion est en sécurité et rien n'a été perdu.",
+      "statusIdentity": "Identité confirmée",
+      "statusAccess": "Accès famille et école — chargement impossible",
+      "attemptCaption": "Tentative {attempt} sur {max} — nous avons déjà réessayé {prior} {prior, plural, one {fois} other {fois}} pour vous.",
+      "almostThere": "Presque terminé"
     },
     "bootstrap": {
       "title": "Bienvenue sur Aivo Learning",
@@ -545,7 +608,9 @@
       "alreadyTitle": "Déjà acceptée",
       "alreadyBody": "Cette invitation a déjà été utilisée. Si c'était vous, tout est prêt.",
       "continue": "Continuer",
-      "done": "Terminé"
+      "done": "Terminé",
+      "addEmail": "Ajouter et vérifier cet e-mail ici",
+      "askResend": "Demander à l'expéditeur de la renvoyer"
     },
     "security": {
       "title": "Connexion et sécurité",
@@ -607,7 +672,8 @@
       "exitBody": "Ceci rend l'appareil à un parent, un tuteur ou un enseignant. Les progrès de l'élève sont enregistrés.",
       "exitCta": "Passer à la connexion adulte",
       "exitBack": "Retour à l'apprentissage",
-      "brandAlt": "Logo Aivo Learning"
+      "brandAlt": "Logo Aivo Learning",
+      "unaffected": "Votre élève peut continuer à travailler. Sa connexion par PIN ne dépend en rien de tout cela."
     },
     "signout": {
       "title": "Déconnexion en cours…",

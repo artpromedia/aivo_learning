@@ -379,7 +379,8 @@
       "planBanner": "Plan {plan} seleccionado — lo guardaremos para después de que inicies sesión.",
       "inviteBanner": "Estás aceptando una invitación — inicia sesión con el correo invitado para continuar.",
       "providerError": "Ese inicio de sesión no se completó. Inténtalo de nuevo o continúa con correo o teléfono.",
-      "passkeyError": "Esa llave de acceso no funcionó. Inténtalo de nuevo o continúa con correo."
+      "passkeyError": "Esa llave de acceso no funcionó. Inténtalo de nuevo o continúa con correo.",
+      "providerOutage": "El inicio de sesión con Google, Apple y Microsoft no funciona en este momento. Usa un código — solo toma un minuto."
     },
     "email": {
       "title": "¿Cuál es tu correo?",
@@ -427,11 +428,17 @@
       "cta": "Envíame un código por SMS",
       "allOptions": "Todas las opciones de inicio de sesión",
       "searchCountries": "Buscar países",
-      "countryList": "Países y prefijos telefónicos"
+      "countryList": "Países y prefijos telefónicos",
+      "channelUnavailable": "El inicio de sesión por SMS no está disponible en este momento. Continúa con correo o con una cuenta de Google, Apple o Microsoft.",
+      "offline": "Estás sin conexión. Vuelve a conectarte e inténtalo de nuevo — aún no se ha enviado nada.",
+      "sendFailed": "No pudimos enviar un código en este momento. Tu cuenta está segura — inténtalo de nuevo en unos minutos o continúa con correo."
     },
     "sms": {
       "delayed": "¿Sigues esperando? Los códigos pueden tardar uno o dos minutos en algunas redes. Puedes reenviarlo o cambiar a correo.",
-      "abuse": "Hemos pausado por ahora los códigos a este número para proteger las cuentas. Usa el correo o contacta con soporte."
+      "abuse": "Hemos pausado por ahora los códigos a este número para proteger las cuentas. Usa el correo o contacta con soporte.",
+      "abuseTitle": "Códigos por SMS en pausa para este número",
+      "useEmail": "Envíame un código por correo",
+      "abuseFootnote": "La pausa se levanta sola. No podemos quitarla antes — y no vamos a fingir que sí."
     },
     "social": {
       "connecting": "Conectando con {provider}…",
@@ -447,7 +454,54 @@
       "unavailableBody": "El proveedor de inicio de sesión no respondió. Inténtalo de nuevo en un momento o continúa con correo o teléfono.",
       "errorTitle": "Algo salió mal",
       "errorBody": "Ese inicio de sesión no se completó. No se cambió nada — vuelve atrás e inténtalo de nuevo.",
-      "tryAgain": "Volver al inicio de sesión"
+      "tryAgain": "Volver al inicio de sesión",
+      "useEmailInstead": "Envíame un código por correo",
+      "backToOptions": "Volver a todas las opciones de inicio de sesión",
+      "tryProviderAgain": "Probar de nuevo con {provider}",
+      "unavailableProviderTitle": "El inicio de sesión con {provider} no se completó",
+      "unavailableProviderBody": "{provider} no pudo completar tu inicio de sesión. Nada cambió en tu cuenta. Inténtalo de nuevo o usa un código — toma alrededor de un minuto.",
+      "rateBody": "Demasiados intentos. Por tu seguridad, espera unos 15 minutos — o usa un código.",
+      "offlineTitle": "Estás sin conexión",
+      "offlineBody": "Vuelve a conectarte a internet e inténtalo de nuevo — nada cambió en tu cuenta."
+    },
+    "review": {
+      "title": "Terminemos esto con una persona",
+      "body": "Has iniciado sesión de forma segura. Somos cuidadosos con el acceso que abrimos, así que alguien del equipo lo revisa y te responde — normalmente en un día aproximadamente.",
+      "support": "Contactar con soporte",
+      "orgSignin": "Acceso para escuelas y organizaciones",
+      "tryDifferent": "Probar otro inicio de sesión",
+      "reference": "Referencia: {reference}",
+      "referenceNote": "Comparte esta referencia si contactas con soporte — es todo lo que necesitan.",
+      "adoptTitle": "Necesitamos que una persona conecte esto",
+      "adoptBody": "Has iniciado sesión de forma segura. Antes de abrir un espacio familiar, alguien de nuestro equipo comprueba que te conectamos al correcto — no vamos a adivinar, ni a crearte uno vacío.",
+      "badgeIdentity": "Identidad confirmada",
+      "badgePending": "Acceso pendiente",
+      "nextTitle": "Qué pasa a continuación",
+      "step1": "Envía la solicitud — un toque, nada que rellenar.",
+      "step2": "Alguien del equipo responde en un día hábil.",
+      "step3": "Mientras tanto, nada cambia en el aprendizaje de tu hijo o hija.",
+      "requestCta": "Solicitar revisión de acceso",
+      "requestSent": "Solicitud recibida. Alguien del equipo te responderá en un día hábil.",
+      "requestFailed": "No pudimos enviarla en este momento. Inténtalo de nuevo en un momento — no se perdió nada.",
+      "switchMethod": "Iniciar sesión de otra forma"
+    },
+    "legacy": {
+      "clerkRequiredTitle": "Ahora inicias sesión con tu escuela",
+      "clerkRequiredBody": "{org} pasó al inicio de sesión de organización. Tu contraseña sigue siendo tuya — solo que ya no es la puerta de entrada aquí.",
+      "clerkRequiredBodyNoOrg": "Tu organización pasó a su propio inicio de sesión. Tu contraseña sigue siendo tuya — solo que ya no es la puerta de entrada aquí.",
+      "continueWithOrg": "Continuar con {org}",
+      "continueGeneric": "Ir al acceso de la organización",
+      "notMyOrg": "No reconozco esta organización",
+      "parentNote": "¿Entras como padre o madre por tu propio hijo o hija? Esa cuenta es distinta y sigue usando un código o contraseña."
+    },
+    "lifecycle": {
+      "suspendedTitle": "El acceso de {org} está en pausa",
+      "suspendedBody": "Tu inicio de sesión funcionó. El acceso de tu distrito a Aivo está en espera, así que ahora mismo no podemos abrir tu espacio de trabajo. El administrador de tu distrito puede restaurarlo.",
+      "notifyAdmin": "Avisar a mi administrador",
+      "retained": "No se ha borrado nada. El trabajo de los estudiantes, los registros IEP y el progreso siguen aquí."
+    },
+    "common": {
+      "contactSupport": "Contactar con soporte"
     },
     "password": {
       "title": "Inicia sesión con tu contraseña",
@@ -472,7 +526,12 @@
       "backupBody": "Introduce uno de los códigos de respaldo que guardaste al configurar la verificación en dos pasos.",
       "supportTitle": "Contactar con soporte",
       "supportBody": "Te ayudaremos a recuperar el acceso — nunca te pedimos códigos ni contraseñas.",
-      "back": "Volver al inicio de sesión"
+      "back": "Volver al inicio de sesión",
+      "deviceTitle": "Inicia sesión en un dispositivo que ya usaste",
+      "deviceBody": "Un navegador o una app donde aún tengas la sesión iniciada es la forma más rápida de volver a entrar.",
+      "nothingTitle": "¿Nada de esta lista?",
+      "nothingBody": "La revisión de identidad es el camino de vuelta: una persona comprueba que realmente eres tú y reconecta tu acceso.",
+      "startReview": "Iniciar revisión de identidad"
     },
     "exchange": {
       "loadingTitle": "Iniciando tu sesión…",
@@ -498,7 +557,11 @@
       "unavailableTitle": "Esta cuenta no está disponible",
       "unavailableBody": "Este inicio de sesión ya no está vinculado a una cuenta de Aivo activa. Contacta con soporte y te ayudaremos a reconectarla.",
       "offlineTitle": "Estás sin conexión",
-      "offlineBody": "Vuelve a conectarte a internet e inténtalo de nuevo — tu inicio de sesión está seguro y no se perdió nada."
+      "offlineBody": "Vuelve a conectarte a internet e inténtalo de nuevo — tu inicio de sesión está seguro y no se perdió nada.",
+      "statusIdentity": "Identidad confirmada",
+      "statusAccess": "Acceso de familia y escuela — no se pudo cargar",
+      "attemptCaption": "Intento {attempt} de {max} — ya lo reintentamos {prior} {prior, plural, one {vez} other {veces}} por ti.",
+      "almostThere": "Ya casi está"
     },
     "bootstrap": {
       "title": "Te damos la bienvenida a Aivo Learning",
@@ -545,7 +608,9 @@
       "alreadyTitle": "Ya fue aceptada",
       "alreadyBody": "Esta invitación ya se usó. Si fuiste tú, todo está listo.",
       "continue": "Continuar",
-      "done": "Listo"
+      "done": "Listo",
+      "addEmail": "Añade y verifica ese correo aquí",
+      "askResend": "Pide a quien la envió que la reenvíe"
     },
     "security": {
       "title": "Inicio de sesión y seguridad",
@@ -607,7 +672,8 @@
       "exitBody": "Esto devuelve el dispositivo a un padre, madre, tutor o docente. El progreso del estudiante queda guardado.",
       "exitCta": "Cambiar al acceso para adultos",
       "exitBack": "Volver a aprender",
-      "brandAlt": "Logotipo de Aivo Learning"
+      "brandAlt": "Logotipo de Aivo Learning",
+      "unaffected": "Tu estudiante puede seguir trabajando. Su acceso con PIN no depende de nada de esto."
     },
     "signout": {
       "title": "Cerrando tu sesión…",

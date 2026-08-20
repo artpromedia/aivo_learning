@@ -379,7 +379,8 @@
       "planBanner": "{plan} 플랜 선택됨 — 로그인 후를 위해 저장해 둘게요.",
       "inviteBanner": "초대를 수락하는 중이에요 — 계속하려면 초대받은 이메일로 로그인하세요.",
       "providerError": "로그인이 완료되지 않았어요. 다시 시도하거나 이메일 또는 전화번호로 계속하세요.",
-      "passkeyError": "해당 패스키를 사용할 수 없어요. 다시 시도하거나 이메일로 계속하세요."
+      "passkeyError": "해당 패스키를 사용할 수 없어요. 다시 시도하거나 이메일로 계속하세요.",
+      "providerOutage": "Google, Apple, Microsoft 로그인이 지금 중단된 상태예요. 대신 코드를 사용하세요 — 1분이면 돼요."
     },
     "email": {
       "title": "이메일 주소가 무엇인가요?",
@@ -427,11 +428,17 @@
       "cta": "문자로 코드 받기",
       "allOptions": "모든 로그인 방법",
       "searchCountries": "국가 검색",
-      "countryList": "국가 및 국가 번호"
+      "countryList": "국가 및 국가 번호",
+      "channelUnavailable": "문자 메시지 로그인은 지금 사용할 수 없어요. 이메일이나 Google, Apple, Microsoft 계정으로 계속하세요.",
+      "offline": "오프라인 상태예요. 다시 연결한 뒤 시도해 주세요 — 아직 아무것도 전송되지 않았어요.",
+      "sendFailed": "지금은 코드를 보내지 못했어요. 계정은 안전해요 — 몇 분 뒤에 다시 시도하거나 이메일로 계속하세요."
     },
     "sms": {
       "delayed": "아직 안 왔나요? 일부 통신망에서는 코드가 1~2분 걸릴 수 있어요. 다시 보내거나 이메일로 바꿀 수 있어요.",
-      "abuse": "계정을 안전하게 지키기 위해 이 번호로의 코드 전송을 잠시 중단했어요. 이메일을 사용하거나 지원팀에 문의하세요."
+      "abuse": "계정을 안전하게 지키기 위해 이 번호로의 코드 전송을 잠시 중단했어요. 이메일을 사용하거나 지원팀에 문의하세요.",
+      "abuseTitle": "이 번호로의 문자 코드가 잠시 중단됐어요",
+      "useEmail": "대신 이메일로 코드 받기",
+      "abuseFootnote": "이 중단은 저절로 풀려요. 저희가 앞당겨 풀 수는 없고 — 할 수 있는 척도 하지 않을게요."
     },
     "social": {
       "connecting": "{provider}에 연결하는 중…",
@@ -447,7 +454,54 @@
       "unavailableBody": "로그인 제공 서비스가 응답하지 않았어요. 잠시 후 다시 시도하거나 이메일 또는 전화번호로 계속하세요.",
       "errorTitle": "문제가 발생했어요",
       "errorBody": "로그인이 완료되지 않았어요. 아무것도 바뀌지 않았으니 돌아가서 다시 시도해 주세요.",
-      "tryAgain": "로그인으로 돌아가기"
+      "tryAgain": "로그인으로 돌아가기",
+      "useEmailInstead": "대신 이메일로 코드 받기",
+      "backToOptions": "모든 로그인 방법으로 돌아가기",
+      "tryProviderAgain": "{provider}로 다시 시도하기",
+      "unavailableProviderTitle": "{provider} 로그인이 돌아오지 않았어요",
+      "unavailableProviderBody": "{provider}가 로그인을 끝맺지 못했어요. 계정에는 아무 변화가 없어요. 다시 시도하거나 코드를 사용하세요 — 1분 정도면 돼요.",
+      "rateBody": "시도가 너무 많았어요. 안전을 위해 15분 정도 기다려 주세요 — 아니면 대신 코드를 사용하세요.",
+      "offlineTitle": "오프라인 상태예요",
+      "offlineBody": "인터넷에 다시 연결한 뒤 시도해 주세요 — 계정에는 아무 변화가 없어요."
+    },
+    "review": {
+      "title": "마지막은 사람이 함께 마무리할게요",
+      "body": "로그인은 안전하게 완료됐어요. 어떤 접근을 열지 신중하게 살피고 있어서, 팀원이 확인한 뒤 연락드려요 — 보통 하루 안에 답을 드려요.",
+      "support": "지원팀에 문의하기",
+      "orgSignin": "학교 또는 기관 로그인",
+      "tryDifferent": "다른 로그인 시도하기",
+      "reference": "참조 번호: {reference}",
+      "referenceNote": "지원팀에 문의할 때 이 참조 번호를 알려 주세요 — 그것만 있으면 돼요.",
+      "adoptTitle": "연결은 사람이 확인한 뒤 진행해요",
+      "adoptBody": "로그인은 안전하게 완료됐어요. 가족 작업 공간을 열기 전에, 저희 팀원이 올바른 공간에 연결되는지 확인해요 — 짐작으로 연결하지 않고, 빈 공간을 새로 만들어 드리지도 않아요.",
+      "badgeIdentity": "본인 확인 완료",
+      "badgePending": "접근 대기 중",
+      "nextTitle": "다음에 일어나는 일",
+      "step1": "요청을 보내세요 — 탭 한 번이면 되고, 적을 것도 없어요.",
+      "step2": "팀원이 영업일 기준 하루 안에 답해 드려요.",
+      "step3": "그동안 자녀의 학습은 아무것도 바뀌지 않아요.",
+      "requestCta": "접근 검토 요청하기",
+      "requestSent": "요청을 받았어요. 팀원이 영업일 기준 하루 안에 연락드릴게요.",
+      "requestFailed": "지금은 보내지 못했어요. 잠시 후 다시 시도해 주세요 — 잃은 것은 없어요.",
+      "switchMethod": "다른 방법으로 로그인하기"
+    },
+    "legacy": {
+      "clerkRequiredTitle": "이제 학교를 통해 로그인해요",
+      "clerkRequiredBody": "{org}이(가) 기관 로그인으로 전환했어요. 비밀번호는 여전히 회원님의 것이에요 — 다만 이제 여기의 입구가 아닐 뿐이에요.",
+      "clerkRequiredBodyNoOrg": "소속 기관이 자체 로그인으로 전환했어요. 비밀번호는 여전히 회원님의 것이에요 — 다만 이제 여기의 입구가 아닐 뿐이에요.",
+      "continueWithOrg": "{org}(으)로 계속하기",
+      "continueGeneric": "기관 로그인으로 계속하기",
+      "notMyOrg": "모르는 기관이에요",
+      "parentNote": "부모로서 자녀를 위해 로그인하시나요? 그건 별도의 계정이고, 여전히 코드나 비밀번호를 사용해요."
+    },
+    "lifecycle": {
+      "suspendedTitle": "{org}의 접근이 일시 중지됐어요",
+      "suspendedBody": "로그인은 됐어요. 소속 교육구의 Aivo 접근이 보류 상태라 지금은 작업 공간을 열 수 없어요. 교육구 관리자가 복구할 수 있어요.",
+      "notifyAdmin": "관리자에게 알리기",
+      "retained": "삭제된 것은 없어요. 학습자의 작업물, IEP 기록, 진도 모두 그대로 있어요."
+    },
+    "common": {
+      "contactSupport": "지원팀에 문의하기"
     },
     "password": {
       "title": "비밀번호로 로그인",
@@ -472,7 +526,12 @@
       "backupBody": "2단계 인증을 설정할 때 저장해 둔 백업 코드 중 하나를 입력하세요.",
       "supportTitle": "지원팀에 문의하기",
       "supportBody": "접근 권한을 되찾도록 도와드릴게요 — 저희는 절대 코드나 비밀번호를 묻지 않아요.",
-      "back": "로그인으로 돌아가기"
+      "back": "로그인으로 돌아가기",
+      "deviceTitle": "전에 쓰던 기기에서 로그인하기",
+      "deviceBody": "아직 로그인되어 있는 브라우저나 앱이 가장 빠른 복귀 방법이에요.",
+      "nothingTitle": "이 중에 해당하는 게 없나요?",
+      "nothingBody": "본인 확인 검토가 돌아오는 길이에요. 정말 본인인지 사람이 확인한 뒤 접근을 다시 연결해 드려요.",
+      "startReview": "본인 확인 검토 시작하기"
     },
     "exchange": {
       "loadingTitle": "로그인하는 중…",
@@ -498,7 +557,11 @@
       "unavailableTitle": "이 계정은 사용할 수 없어요",
       "unavailableBody": "이 로그인은 더 이상 활성 Aivo 계정에 연결되어 있지 않아요. 지원팀에 문의하시면 다시 연결하도록 도와드릴게요.",
       "offlineTitle": "오프라인 상태예요",
-      "offlineBody": "인터넷에 다시 연결한 뒤 시도해 주세요 — 로그인은 안전하고 잃은 것은 없어요."
+      "offlineBody": "인터넷에 다시 연결한 뒤 시도해 주세요 — 로그인은 안전하고 잃은 것은 없어요.",
+      "statusIdentity": "본인 확인 완료",
+      "statusAccess": "가족과 학교 접근 권한 — 불러오지 못했어요",
+      "attemptCaption": "{max}회 중 {attempt}번째 시도 — 이미 {prior, plural, one {#번} other {#번}} 다시 시도해 드렸어요.",
+      "almostThere": "거의 다 됐어요"
     },
     "bootstrap": {
       "title": "Aivo Learning에 오신 것을 환영해요",
@@ -545,7 +608,9 @@
       "alreadyTitle": "이미 수락되었어요",
       "alreadyBody": "이 초대는 이미 사용되었어요. 본인이 하신 거라면 준비 완료예요.",
       "continue": "계속하기",
-      "done": "완료"
+      "done": "완료",
+      "addEmail": "그 이메일을 여기에서 추가하고 인증하기",
+      "askResend": "보낸 분께 다시 보내 달라고 요청하기"
     },
     "security": {
       "title": "로그인 및 보안",
@@ -607,7 +672,8 @@
       "exitBody": "이렇게 하면 기기가 부모, 보호자 또는 선생님에게 돌아가요. 학습자의 진도는 저장되어 있어요.",
       "exitCta": "성인 로그인으로 전환",
       "exitBack": "학습으로 돌아가기",
-      "brandAlt": "Aivo Learning 로고"
+      "brandAlt": "Aivo Learning 로고",
+      "unaffected": "학습자는 계속 공부할 수 있어요. 학습자의 PIN 로그인은 이 일과 무관해요."
     },
     "signout": {
       "title": "로그아웃하는 중…",

@@ -379,7 +379,8 @@
       "planBanner": "已选择{plan}套餐——我们会保存好，等您登录后使用。",
       "inviteBanner": "您正在接受邀请——请使用受邀邮箱登录以继续。",
       "providerError": "该登录未完成。请重试，或改用邮箱或手机号继续。",
-      "passkeyError": "该通行密钥无法使用。请重试，或改用邮箱继续。"
+      "passkeyError": "该通行密钥无法使用。请重试，或改用邮箱继续。",
+      "providerOutage": "Google、Apple 和 Microsoft 登录目前暂时无法使用。请改用验证码——只需一分钟。"
     },
     "email": {
       "title": "您的邮箱是什么？",
@@ -427,11 +428,17 @@
       "cta": "发送验证码短信",
       "allOptions": "所有登录方式",
       "searchCountries": "搜索国家/地区",
-      "countryList": "国家/地区及区号"
+      "countryList": "国家/地区及区号",
+      "channelUnavailable": "短信登录暂时不可用。请改用邮箱，或使用 Google、Apple 或 Microsoft 账户继续。",
+      "offline": "您处于离线状态。请重新联网后再试——目前还没有发送任何内容。",
+      "sendFailed": "我们暂时无法发送验证码。您的账户是安全的——请几分钟后重试，或改用邮箱继续。"
     },
     "sms": {
       "delayed": "还在等待？在某些网络下，验证码可能需要一两分钟。您可以重新发送，或改用邮箱。",
-      "abuse": "为保护账户安全，我们已暂停向此号码发送验证码。请改用邮箱，或联系支持团队。"
+      "abuse": "为保护账户安全，我们已暂停向此号码发送验证码。请改用邮箱，或联系支持团队。",
+      "abuseTitle": "此号码的短信验证码已暂停",
+      "useEmail": "改为发送验证码到邮箱",
+      "abuseFootnote": "暂停会自行解除。我们无法提前解除——也不会假装可以。"
     },
     "social": {
       "connecting": "正在连接 {provider}…",
@@ -447,7 +454,54 @@
       "unavailableBody": "登录服务未响应。请稍后重试，或改用邮箱或手机号继续。",
       "errorTitle": "出了点问题",
       "errorBody": "该登录未完成。什么都没有更改——请返回并重试。",
-      "tryAgain": "返回登录"
+      "tryAgain": "返回登录",
+      "useEmailInstead": "改为发送验证码到邮箱",
+      "backToOptions": "返回所有登录方式",
+      "tryProviderAgain": "再次尝试 {provider}",
+      "unavailableProviderTitle": "{provider} 登录未能返回",
+      "unavailableProviderBody": "{provider} 未能完成您的登录。您的账户没有任何变化。请重试，或改用验证码——大约只需一分钟。",
+      "rateBody": "尝试次数过多。为了您的安全，请等待约 15 分钟——或改用验证码。",
+      "offlineTitle": "您处于离线状态",
+      "offlineBody": "请重新联网后再试——您的账户没有任何变化。"
+    },
+    "review": {
+      "title": "最后一步由真人来完成",
+      "body": "您已安全登录。我们对开放哪些访问权限很谨慎，因此会由团队成员核对并跟进——通常在一天左右内回复。",
+      "support": "联系支持团队",
+      "orgSignin": "学校或组织登录",
+      "tryDifferent": "尝试其他登录方式",
+      "reference": "参考编号：{reference}",
+      "referenceNote": "联系支持团队时提供此参考编号即可——他们只需要这个。",
+      "adoptTitle": "需要真人来完成关联",
+      "adoptBody": "您已安全登录。在开通家庭工作区之前，我们团队的成员会核实是否将您关联到正确的工作区——我们不会猜测，也不会给您新建一个空的工作区。",
+      "badgeIdentity": "身份已确认",
+      "badgePending": "访问权限待定",
+      "nextTitle": "接下来会怎样",
+      "step1": "发送请求——轻点一下，无需填写任何内容。",
+      "step2": "团队成员会在一个工作日内回复。",
+      "step3": "在此期间，孩子的学习不受任何影响。",
+      "requestCta": "申请访问权限审核",
+      "requestSent": "请求已收到。团队成员会在一个工作日内跟进。",
+      "requestFailed": "刚才没能发送成功。请稍后重试——没有丢失任何内容。",
+      "switchMethod": "换一种方式登录"
+    },
+    "legacy": {
+      "clerkRequiredTitle": "现在由您的学校为您登录",
+      "clerkRequiredBody": "{org} 已改用组织登录。您的密码仍然属于您——只是它不再是这里的入口。",
+      "clerkRequiredBodyNoOrg": "您的组织已改用自己的登录方式。您的密码仍然属于您——只是它不再是这里的入口。",
+      "continueWithOrg": "使用 {org} 继续",
+      "continueGeneric": "前往组织登录",
+      "notMyOrg": "我不认识这个组织",
+      "parentNote": "以家长身份为自己的孩子登录？那是另一个账户，仍然使用验证码或密码。"
+    },
+    "lifecycle": {
+      "suspendedTitle": "{org} 的访问已暂停",
+      "suspendedBody": "您的登录成功了。您所在学区的 Aivo 访问权限目前处于搁置状态，所以我们暂时无法打开您的工作区。学区管理员可以恢复它。",
+      "notifyAdmin": "通知我的管理员",
+      "retained": "没有删除任何内容。学习者的作品、IEP 记录和学习进度都还在。"
+    },
+    "common": {
+      "contactSupport": "联系支持团队"
     },
     "password": {
       "title": "使用密码登录",
@@ -472,7 +526,12 @@
       "backupBody": "输入您在设置两步验证时保存的备用验证码之一。",
       "supportTitle": "联系支持团队",
       "supportBody": "我们会帮您恢复访问权限——我们绝不会索要验证码或密码。",
-      "back": "返回登录"
+      "back": "返回登录",
+      "deviceTitle": "在用过的设备上登录",
+      "deviceBody": "仍保持登录状态的浏览器或应用，是最快的回归方式。",
+      "nothingTitle": "列表里没有适合的？",
+      "nothingBody": "身份审核是找回账户的途径：由真人确认确实是您本人，然后重新接通您的访问权限。",
+      "startReview": "开始身份审核"
     },
     "exchange": {
       "loadingTitle": "正在为您登录…",
@@ -498,7 +557,11 @@
       "unavailableTitle": "此账户不可用",
       "unavailableBody": "此登录已不再关联任何有效的 Aivo 账户。请联系支持团队，我们会帮您重新连接。",
       "offlineTitle": "您处于离线状态",
-      "offlineBody": "请重新联网后再试——您的登录是安全的，没有丢失任何内容。"
+      "offlineBody": "请重新联网后再试——您的登录是安全的，没有丢失任何内容。",
+      "statusIdentity": "身份已确认",
+      "statusAccess": "家庭和学校访问权限——加载失败",
+      "attemptCaption": "第 {attempt} 次尝试（共 {max} 次）——我们已经为您重试了 {prior, plural, one {# 次} other {# 次}}。",
+      "almostThere": "马上就好"
     },
     "bootstrap": {
       "title": "欢迎来到 Aivo Learning",
@@ -545,7 +608,9 @@
       "alreadyTitle": "已被接受",
       "alreadyBody": "这份邀请已被使用。如果是您本人，那就一切就绪了。",
       "continue": "继续",
-      "done": "完成"
+      "done": "完成",
+      "addEmail": "在这里添加并验证该邮箱",
+      "askResend": "请发件人重新发送邀请"
     },
     "security": {
       "title": "登录与安全",
@@ -607,7 +672,8 @@
       "exitBody": "这会把设备交还给家长、监护人或老师。学习者的进度已保存。",
       "exitCta": "切换到成人登录",
       "exitBack": "回去继续学习",
-      "brandAlt": "Aivo Learning 徽标"
+      "brandAlt": "Aivo Learning 徽标",
+      "unaffected": "您的学习者可以继续学习。他们的 PIN 登录不受这些影响。"
     },
     "signout": {
       "title": "正在为您退出…",

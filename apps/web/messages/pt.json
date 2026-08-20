@@ -379,7 +379,8 @@
       "planBanner": "Plano {plan} selecionado — vamos guardá-lo para depois que você entrar.",
       "inviteBanner": "Você está aceitando um convite — entre com o e-mail convidado para continuar.",
       "providerError": "Esse login não foi concluído. Tente novamente ou continue com e-mail ou telefone.",
-      "passkeyError": "Essa chave de acesso não funcionou. Tente novamente ou continue com e-mail."
+      "passkeyError": "Essa chave de acesso não funcionou. Tente novamente ou continue com e-mail.",
+      "providerOutage": "O login com Google, Apple e Microsoft está fora do ar no momento. Use um código — leva só um minuto."
     },
     "email": {
       "title": "Qual é o seu e-mail?",
@@ -427,11 +428,17 @@
       "cta": "Enviar um código por SMS",
       "allOptions": "Todas as opções de login",
       "searchCountries": "Pesquisar países",
-      "countryList": "Países e códigos de discagem"
+      "countryList": "Países e códigos de discagem",
+      "channelUnavailable": "O login por SMS não está disponível no momento. Continue com e-mail ou com uma conta Google, Apple ou Microsoft.",
+      "offline": "Você está offline. Reconecte-se e tente novamente — nada foi enviado ainda.",
+      "sendFailed": "Não conseguimos enviar um código agora. Sua conta está segura — tente novamente em alguns minutos ou continue com e-mail."
     },
     "sms": {
       "delayed": "Ainda esperando? Em algumas redes, os códigos podem levar um ou dois minutos. Você pode reenviar ou mudar para e-mail.",
-      "abuse": "Pausamos por enquanto os códigos para este número para manter as contas seguras. Use o e-mail ou fale com o suporte."
+      "abuse": "Pausamos por enquanto os códigos para este número para manter as contas seguras. Use o e-mail ou fale com o suporte.",
+      "abuseTitle": "Códigos por SMS pausados para este número",
+      "useEmail": "Receber um código por e-mail",
+      "abuseFootnote": "A pausa termina sozinha. Não podemos encerrá-la antes — e não vamos fingir que podemos."
     },
     "social": {
       "connecting": "Conectando ao {provider}…",
@@ -447,7 +454,54 @@
       "unavailableBody": "O provedor de login não respondeu. Tente novamente em instantes ou continue com e-mail ou telefone.",
       "errorTitle": "Algo deu errado",
       "errorBody": "Esse login não foi concluído. Nada foi alterado — volte e tente novamente.",
-      "tryAgain": "Voltar para o login"
+      "tryAgain": "Voltar para o login",
+      "useEmailInstead": "Receber um código por e-mail",
+      "backToOptions": "Voltar para todas as opções de login",
+      "tryProviderAgain": "Tentar o {provider} de novo",
+      "unavailableProviderTitle": "O login com o {provider} não voltou",
+      "unavailableProviderBody": "O {provider} não conseguiu concluir seu login. Nada mudou na sua conta. Tente novamente ou use um código — leva cerca de um minuto.",
+      "rateBody": "Tentativas demais. Para sua segurança, aguarde uns 15 minutos — ou use um código.",
+      "offlineTitle": "Você está offline",
+      "offlineBody": "Reconecte-se à internet e tente novamente — nada mudou na sua conta."
+    },
+    "review": {
+      "title": "Vamos terminar isso com uma pessoa",
+      "body": "Você está conectado com segurança. Temos cuidado com o acesso que abrimos, então alguém da equipe dá uma olhada e responde — geralmente em cerca de um dia.",
+      "support": "Falar com o suporte",
+      "orgSignin": "Login de escola ou organização",
+      "tryDifferent": "Tentar outro login",
+      "reference": "Referência: {reference}",
+      "referenceNote": "Informe esta referência se falar com o suporte — é tudo de que eles precisam.",
+      "adoptTitle": "Precisamos de uma pessoa para conectar isso",
+      "adoptBody": "Você está conectado com segurança. Antes de abrir um espaço da família, alguém da nossa equipe confere se estamos conectando você ao espaço certo — não vamos adivinhar, nem criar um vazio para você.",
+      "badgeIdentity": "Identidade confirmada",
+      "badgePending": "Acesso pendente",
+      "nextTitle": "O que acontece agora",
+      "step1": "Envie a solicitação — um toque, nada para preencher.",
+      "step2": "Alguém da equipe responde em até um dia útil.",
+      "step3": "Enquanto isso, nada muda no aprendizado do seu filho.",
+      "requestCta": "Solicitar revisão de acesso",
+      "requestSent": "Solicitação recebida. Alguém da equipe responderá em até um dia útil.",
+      "requestFailed": "Não conseguimos enviar agora. Tente novamente em instantes — nada foi perdido.",
+      "switchMethod": "Entrar de outro jeito"
+    },
+    "legacy": {
+      "clerkRequiredTitle": "Agora sua escola faz seu login",
+      "clerkRequiredBody": "{org} migrou para o login de organização. Sua senha continua sendo sua — ela só não é mais a porta de entrada aqui.",
+      "clerkRequiredBodyNoOrg": "Sua organização migrou para um login próprio. Sua senha continua sendo sua — ela só não é mais a porta de entrada aqui.",
+      "continueWithOrg": "Continuar com {org}",
+      "continueGeneric": "Ir para o login da organização",
+      "notMyOrg": "Não reconheço esta organização",
+      "parentNote": "Entrando como responsável pelo seu próprio filho? Essa é outra conta e continua usando código ou senha."
+    },
+    "lifecycle": {
+      "suspendedTitle": "O acesso de {org} está pausado",
+      "suspendedBody": "Seu login funcionou. O acesso do seu distrito ao Aivo está em espera, então não conseguimos abrir seu espaço de trabalho agora. O administrador do distrito pode restaurá-lo.",
+      "notifyAdmin": "Avisar meu administrador",
+      "retained": "Nada foi excluído. Os trabalhos dos alunos, os registros de IEP e o progresso continuam todos aqui."
+    },
+    "common": {
+      "contactSupport": "Falar com o suporte"
     },
     "password": {
       "title": "Entre com sua senha",
@@ -472,7 +526,12 @@
       "backupBody": "Digite um dos códigos de backup que você guardou ao configurar a verificação em duas etapas.",
       "supportTitle": "Falar com o suporte",
       "supportBody": "Vamos ajudar você a recuperar o acesso — nunca pedimos códigos nem senhas.",
-      "back": "Voltar para o login"
+      "back": "Voltar para o login",
+      "deviceTitle": "Entre por um dispositivo que você já usou",
+      "deviceBody": "Um navegador ou app onde você ainda está conectado é o caminho mais rápido de volta.",
+      "nothingTitle": "Nada desta lista serve?",
+      "nothingBody": "A revisão de identidade é o caminho de volta: uma pessoa confirma que é você mesmo e reconecta seu acesso.",
+      "startReview": "Iniciar revisão de identidade"
     },
     "exchange": {
       "loadingTitle": "Entrando…",
@@ -498,7 +557,11 @@
       "unavailableTitle": "Esta conta não está disponível",
       "unavailableBody": "Este login não está mais vinculado a uma conta Aivo ativa. Fale com o suporte e ajudaremos você a reconectar.",
       "offlineTitle": "Você está offline",
-      "offlineBody": "Reconecte-se à internet e tente novamente — seu login está seguro e nada foi perdido."
+      "offlineBody": "Reconecte-se à internet e tente novamente — seu login está seguro e nada foi perdido.",
+      "statusIdentity": "Identidade confirmada",
+      "statusAccess": "Acesso de família e escola — não carregou",
+      "attemptCaption": "Tentativa {attempt} de {max} — já tentamos de novo {prior} {prior, plural, one {vez} other {vezes}} por você.",
+      "almostThere": "Quase lá"
     },
     "bootstrap": {
       "title": "Boas-vindas ao Aivo Learning",
@@ -545,7 +608,9 @@
       "alreadyTitle": "Já aceito",
       "alreadyBody": "Este convite já foi usado. Se foi você, está tudo pronto.",
       "continue": "Continuar",
-      "done": "Concluído"
+      "done": "Concluído",
+      "addEmail": "Adicionar e verificar esse e-mail aqui",
+      "askResend": "Pedir para reenviarem o convite"
     },
     "security": {
       "title": "Login e segurança",
@@ -607,7 +672,8 @@
       "exitBody": "Isto devolve o dispositivo a um pai, mãe, responsável ou professor. O progresso do aluno fica salvo.",
       "exitCta": "Mudar para o login de adulto",
       "exitBack": "Voltar a aprender",
-      "brandAlt": "Logotipo do Aivo Learning"
+      "brandAlt": "Logotipo do Aivo Learning",
+      "unaffected": "Seu aluno pode continuar trabalhando. O login por PIN dele não depende de nada disso."
     },
     "signout": {
       "title": "Saindo…",
