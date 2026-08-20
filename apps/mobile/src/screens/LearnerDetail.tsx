@@ -110,7 +110,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
           return (
             <>
               <View style={s.head}>
-                <Avatar text={`${learner!.firstName[0]}${learner!.lastName[0]}`} size={54} />
+                <Avatar text={`${learner!.firstName?.[0] ?? ""}${learner!.lastName?.[0] ?? ""}`} size={54} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <Text style={s.name} numberOfLines={1}>{name}</Text>

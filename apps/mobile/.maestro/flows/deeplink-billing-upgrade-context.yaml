@@ -7,8 +7,10 @@
 # the round-trip is the primary CTA naming Premium — every non-busy branch of
 # the CTA label names the CHOSEN plan.
 #
-# Prerequisites (staging seed): the billing plan catalog names its premium
-# tier "Premium" (plan card names come from the server catalog), and
+# Prerequisites (staging seed): the billing plan catalog's premium tier is
+# named "Premium" or "AIVO Premium" (plan card names come from the server
+# catalog — run #108's hierarchy shows staging renamed every tier with the
+# "AIVO " prefix, so the assertions below tolerate it), and
 # MAESTRO_LEARNER_ID is on MAESTRO_PARENT_EMAIL's roster.
 appId: com.aivo.mobile
 name: deeplink-billing-upgrade-context
@@ -37,13 +39,13 @@ tags:
       text: "Choose a plan"
     direction: DOWN
     timeout: 20000
-- assertVisible: "Premium"
+- assertVisible: "(AIVO )?Premium"
 # The ?plan=premium context: the plan CTA names Premium as the selection —
 # "Switch to {plan}" (live subscription), "Start {plan} — continue to
 # checkout" / "Start {plan}" (free → paid), or "Keep {plan} Plan" (already
 # premium) — all from mobile.pages.billing.
 - scrollUntilVisible:
     element:
-      text: "(Switch to Premium|Start Premium.*|Keep Premium Plan)"
+      text: "(Switch to (AIVO )?Premium|Start (AIVO )?Premium.*|Keep (AIVO )?Premium Plan)"
     direction: DOWN
     timeout: 20000
