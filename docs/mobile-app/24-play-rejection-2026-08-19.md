@@ -45,14 +45,27 @@ before resubmitting.
 
 ### 2b. Fix the Data safety form (App content → Data safety)
 
-Re-enter the form from the updated derived matrix
-(`21-store-review-package.md` §2.3). The DELTAS vs. what was likely on file:
+**Confirmed citation (issue detail page, version code 214): "Data safety
+(Email address not declared)"** — Google's traffic analysis observed email
+transmitted off-device (the Clerk sign-in) while the live form does not
+declare even email. The form on file is therefore under-declared across the
+board, not merely missing the Clerk deltas: re-enter the COMPLETE form from
+the derived matrix (`21-store-review-package.md` §2.3) in one pass — fixing
+only the named type invites rejection ping-pong (the next automated pass
+cites the next undeclared type, "User IDs" being the classic follow-up for
+account-based apps; the matrix now carries that row too). Scroll the issue
+page's evidence table fully — it says "may also be found in other
+locations" and can list more rows than the first.
+
+What the form must declare (the citation proves the live form is far more
+minimal than assumed — treat every row below as a delta):
 
 | Section | Change |
 |---|---|
 | Personal info → **Phone number** | **Collected = YES** (new). Optional (email/password sign-in remains available). Purposes: Account management, App functionality. Not shared. Encrypted in transit. User can request deletion. |
 | App info and performance → **Crash logs** | **Collected = YES** (new). Purpose: App functionality (diagnostics). Not shared. Anonymous/not linked to identity. Ephemeral = No. |
-| Personal info → Name, Email | Unchanged (already declared) — verify the purposes include Account management now that auth is Clerk-hosted. |
+| Personal info → **Email address, Name** | **Collected = YES — this is the CONFIRMED citation: the live form declared neither.** Required (account-based). Purposes: Account management, App functionality. Not shared. Encrypted in transit. Deletable. |
+| Personal info → **User IDs** | **Collected = YES** (account identifiers: AIVO UUID, Clerk user id). Same answers as email. Declare proactively — the classic follow-up citation. |
 | "Is data shared with third parties?" | **Still NO.** Clerk (and its SMS carrier) processes auth data strictly on the developer's behalf under contract — Play's User Data policy treats service-provider transfers as *collection*, not *sharing*. Keep every "shared" answer as-is. |
 | Data deletion | Unchanged: in-app request flow + `https://app.aivolearning.com/delete-account`. |
 
