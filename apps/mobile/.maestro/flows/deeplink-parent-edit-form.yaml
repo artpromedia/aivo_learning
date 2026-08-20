@@ -12,6 +12,7 @@ name: deeplink-parent-edit-form
 tags:
   - parent
   - deeplink
+  - universal-link
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml

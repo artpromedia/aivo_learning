@@ -11,7 +11,7 @@
 # rejects, since test instances accept ONLY the fixed code.
 appId: com.aivo.mobile
 name: clerk-email-wrong-code
-# clerk-network: like clerk-adult-signin, this flow requires LIVE Clerk
+# clerk-live-network: like clerk-adult-signin, this flow requires LIVE Clerk
 # Frontend-API round-trips (send-code + a verify that must be REJECTED). iOS
 # CI excludes the tag — the runners' iOS network stack opens QUIC-only
 # connections to the Clerk host with no TCP fallback, so the requests never
@@ -22,7 +22,7 @@ name: clerk-email-wrong-code
 # are line-anchored and stop at the first non-`- tag` line.
 tags:
   - clerk
-  - clerk-network
+  - clerk-live-network
   - login
 ---
 - launchApp:

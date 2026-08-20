@@ -91,6 +91,8 @@ export function renderKnownTemplate(
       return renderContributionNudge(data);
     case "invite_expiry_warning":
       return renderInviteExpiryWarning(data);
+    case "invite_request_new":
+      return renderInviteRequestNew(data);
     case "brain_profile_ready":
       return renderBrainProfileReady(data);
     case "brain_profile_changed":
@@ -1106,6 +1108,37 @@ function renderInviteExpiryWarning(data: TemplateData) {
   };
 }
 
+// DDR-0001 (invite gate) — the holder of a stale/expired invite link asked
+// identity-svc's public request-new endpoint for a fresh one. The token was
+// ALREADY rotated server-side; this tells the INVITER so they can resend the
+// invitation from their console. Deliberately carries NO invite link or token
+// — the fresh link travels only through the inviter's own resend flow.
+function renderInviteRequestNew(data: TemplateData) {
+  const inviterName = (data.inviterName as string) || "there";
+  const inviteeEmail = (data.inviteeEmail as string) || "someone you invited";
+  const kind = (data.inviteKind as string) || "staff";
+  const inviteNoun = kind === "teacher_parent" ? "parent invitation" : "staff invitation";
+  const consoleUrl = (data.consoleUrl as string) || "";
+  const subject = `${inviteeEmail} asked for a new invitation link`;
+  const html = simpleArchetype({
+    subject,
+    heading: "A new invitation link was requested",
+    subheading: `Hi ${esc(inviterName)} — <b>${esc(inviteeEmail)}</b> tried to use the ${inviteNoun} you sent, but the link was no longer usable, so they asked for a fresh one.`,
+    bodyHtml: `<div style="text-align:center;">For security, the old link has been retired. Resend the invitation from your console and they'll receive a fresh link right away.</div>`,
+    ...(consoleUrl ? { cta: { href: escUrl(consoleUrl), label: "Open your console" } } : {}),
+    footerLines: [
+      "If you weren't expecting this, you can revoke the invitation from your console — no new link reaches them until you resend it.",
+    ],
+  });
+  return {
+    subject,
+    html,
+    text: `${inviteeEmail} tried to use the ${inviteNoun} you sent, but the link was no longer usable, so they asked for a fresh one. For security, the old link has been retired — resend the invitation from your console to issue a new link.${
+      consoleUrl ? ` Open your console: ${consoleUrl}` : ""
+    }\n\nIf you weren't expecting this, you can revoke the invitation instead — no new link reaches them until you resend it.`,
+  };
+}
+
 // Sprint C-13 — SCREEN 0: the drafted learning profile is ready for first
 // review. Warm, single CTA, no jargon. Copy intent per report §4.2:
 // "Maya finished her Discovery Adventure. AIVO has drafted her learning
@@ -1590,6 +1623,7 @@ export const AVAILABLE_TEMPLATES = [
   { id: "teacher_invite_parent", name: "Teacher → Parent Invite", channels: ["email"] },
   { id: "contribution_nudge", name: "Team Contribution Nudge", channels: ["email"] },
   { id: "invite_expiry_warning", name: "Invite Expiry Warning", channels: ["email"] },
+  { id: "invite_request_new", name: "Invite Link Requested (Inviter)", channels: ["email"] },
   { id: "brain_profile_ready", name: "Learning Profile Ready (Screen 0)", channels: ["email", "in_app"] },
   { id: "brain_profile_changed", name: "Learning Profile Changed", channels: ["email", "in_app"] },
   { id: "brain_changes_reminder", name: "Profile Change Review Reminder", channels: ["email"] },

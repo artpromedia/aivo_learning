@@ -29,7 +29,7 @@
  *
  * Usage:  node scripts/audit-maestro-flows.mjs [--json]
  */
-import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -137,6 +137,66 @@ for (const dir of FLOW_DIRS) {
       if (ok) verified++;
       else findings.push({ file, line: i + 1, kind: "copy-drift", detail: literal.slice(0, 80) });
     });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 3.5 ID EXISTENCE (AIVO-DR-0021-C §04.8). Every `id:` selector a flow anchors
+//     on must exist as a testID= occurrence somewhere in the app source — a
+//     renamed id breaks CI in seconds instead of a device run 25 minutes in.
+//     Dynamic ids (`billing-plan-${…}`-style templates and per-record ids
+//     produced from data) are matched by their static prefix.
+{
+  const SRC_ROOTS = [join(ROOT, "src"), join(ROOT, "App.tsx")];
+  const idHaystack = [];
+  const collect = (p) => {
+    if (!existsSync(p)) return;
+    const st = statSync(p);
+    if (st.isDirectory()) {
+      for (const entry of readdirSync(p)) {
+        if (entry === "__tests__" || entry === "node_modules") continue;
+        collect(join(p, entry));
+      }
+      return;
+    }
+    if (/\.(tsx?|jsx?)$/.test(p)) idHaystack.push(readFileSync(p, "utf8"));
+  };
+  for (const root of SRC_ROOTS) collect(root);
+  const srcText = idHaystack.join("\n");
+  // Static ids: testID="foo". Dynamic ids: testID={`foo-${bar}`} — record the
+  // template's static prefix so `learner-detail-tab-overview` matches
+  // testID={`learner-detail-tab-${tb.id}`}.
+  const staticIds = new Set([...srcText.matchAll(/testID\s*=\s*["']([^"']+)["']/g)].map((m) => m[1]));
+  // Conditional/computed testIDs — testID={cond ? "a" : "b"}, testID={`x-${y}`}:
+  // collect every string literal and template prefix inside the expression.
+  for (const expr of [...srcText.matchAll(/testID\s*=\s*\{([^}]*(?:\{[^}]*\}[^}]*)*)\}/g)].map((m) => m[1])) {
+    for (const lit of [...expr.matchAll(/["']([A-Za-z0-9_.:-]+)["']/g)].map((m) => m[1])) staticIds.add(lit);
+  }
+  const dynamicPrefixes = [...srcText.matchAll(/testID\s*=\s*\{[^}]*?`([^`$]*)\$\{/g)].map((m) => m[1]).filter(Boolean);
+  const idExists = (sel) => {
+    // Selectors may interpolate seed vars (billing-learner-${MAESTRO_LEARNER_ID}):
+    // compare on the static prefix before the first placeholder.
+    const probe = sel.split(/\$\{/)[0];
+    if (staticIds.has(sel) || staticIds.has(probe)) return true;
+    if ([...staticIds].some((id) => probe && id.startsWith(probe))) return true;
+    return dynamicPrefixes.some((pre) => probe.startsWith(pre) || pre.startsWith(probe));
+  };
+  for (const dir of FLOW_DIRS) {
+    if (!existsSync(dir)) continue;
+    for (const name of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
+      const file = relative(ROOT, join(dir, name));
+      const lines = readFileSync(join(dir, name), "utf8").split("\n");
+      lines.forEach((line, i) => {
+        if (line.trim().startsWith("#")) return;
+        const m = /^\s*id:\s*["']?([A-Za-z0-9_${}.:-]+)["']?\s*$/.exec(line);
+        if (!m) return;
+        const sel = m[1];
+        if (isPlaceholderOnly(sel)) return;
+        if (!idExists(sel)) {
+          findings.push({ file, line: i + 1, kind: "id-missing", detail: `id "${sel}" has no testID= in apps/mobile source` });
+        }
+      });
+    }
   }
 }
 

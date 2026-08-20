@@ -1,0 +1,34 @@
+# iOS custom-scheme twin: assignment-specific homework session.
+#
+# Custom-scheme delivery of the same route the universal-link flow covers on Android —
+# identical destination and record assertions, no domain verification involved, so it
+# runs on the iOS simulator (see deeplink-learner-quiz-cold-scheme for the rationale).
+appId: com.aivo.mobile
+name: deeplink-homework-assignment-scheme
+tags:
+  - learner
+  - deeplink
+  - custom-scheme
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- openLink: "aivo://learner/homework/${MAESTRO_ASSIGNMENT_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "homework-session-root"
+      text: "${MAESTRO_ASSIGNMENT_ID}"
+    timeout: 30000
+- assertVisible:
+    id: "homework-session-problems"
+- assertVisible:
+    id: "homework-session-save-exit"
+- assertNotVisible:
+    id: "homework-session-notfound"
+- assertNotVisible:
+    id: "homework-session-processing"

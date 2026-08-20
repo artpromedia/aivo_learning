@@ -1,0 +1,39 @@
+/**
+ * Invitation-gate reason taxonomy (AIVO-DR-0021-C §02.5 — web parity with the
+ * mobile invite gate). One closed union names every state the pre-auth invite
+ * surface can land in, so components render translated copy + stable testids
+ * (`invite-unavailable-<reason>`) instead of branching on raw HTTP statuses.
+ *
+ * The copy for each reason lives in the `mobile.pages.inviteGate.*` message
+ * namespace (shared with the mobile app — one taxonomy, both platforms).
+ */
+export type InviteReason =
+  | "identity_valid"
+  | "collaboration"
+  | "invalid"
+  | "unknown"
+  | "expired"
+  | "consumed"
+  | "revoked"
+  | "rate_limited"
+  | "offline"
+  | "server_error";
+
+/**
+ * Map an invite preview/accept HTTP response onto the reason taxonomy.
+ *
+ * `code` is the machine-readable error code from the response body when the
+ * service provides one — a 404 carrying `NOT_IDENTITY_INVITE` means "this
+ * token exists but is not an identity invite", which routes to the signed-in
+ * collaboration flow rather than a terminal state.
+ */
+export function inviteReasonFromPreview(status: number, code?: string | null): InviteReason {
+  if (status === 404 && code === "NOT_IDENTITY_INVITE") return "collaboration";
+  if (status === 404) return "unknown";
+  if (status === 409) return "consumed";
+  if (status === 410) return "expired";
+  if (status === 403) return "revoked";
+  if (status === 429) return "rate_limited";
+  if (status >= 500) return "server_error";
+  return "invalid";
+}

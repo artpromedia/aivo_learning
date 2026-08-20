@@ -42,9 +42,13 @@ export default function TakeQuizPage() {
   const resultById = new Map((result?.results ?? []).map((x) => [x.questionId, x]));
 
   return (
-    <div className="mx-auto max-w-[680px] px-5 py-8">
+    <div className="mx-auto max-w-[680px] px-5 py-8" data-testid="quiz-take-root" data-record={id}>
       {quiz.status === "loading" && <Loading label="Loading…" />}
-      {quiz.status === "error" && <ErrorState title="Quiz unavailable" onRetry={quiz.reload} retryLabel="Try again" />}
+      {quiz.status === "error" && (
+        <div data-testid="quiz-take-notfound">
+          <ErrorState title="Quiz unavailable" onRetry={quiz.reload} retryLabel="Try again" />
+        </div>
+      )}
       {quiz.status === "success" && data && (
         <>
           <h1 className="font-heading text-[28px] font-bold text-ink">{data.quiz.title}</h1>
@@ -101,7 +105,7 @@ export default function TakeQuizPage() {
           </div>
 
           {!result && questions.length > 0 && (
-            <button type="button" onClick={submit} disabled={submitting} className="mt-5 h-[52px] w-full rounded-[14px] bg-gradient-primary font-heading text-[16px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" data-testid="quiz-take-submit" onClick={submit} disabled={submitting} className="mt-5 h-[52px] w-full rounded-[14px] bg-gradient-primary font-heading text-[16px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {submitting ? "Submitting…" : "Submit quiz"}
             </button>
           )}

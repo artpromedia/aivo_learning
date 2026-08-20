@@ -12,7 +12,7 @@
 # /api/auth/clerk/exchange → signed-in adult shell.
 appId: com.aivo.mobile
 name: clerk-adult-signin
-# clerk-network: this flow requires LIVE Clerk Frontend-API round-trips
+# clerk-live-network: this flow requires LIVE Clerk Frontend-API round-trips
 # (send-code + verify) at run time. iOS CI excludes the tag — on the GitHub
 # macOS runners the simulator's URLSession opens QUIC-only connections to the
 # Clerk host that never fall back to TCP, so Clerk SDK init never completes
@@ -24,7 +24,7 @@ name: clerk-adult-signin
 # are line-anchored and stop at the first non-`- tag` line.
 tags:
   - clerk
-  - clerk-network
+  - clerk-live-network
   - login
 ---
 - launchApp:

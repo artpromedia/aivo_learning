@@ -4,10 +4,14 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { PendingInvite } from "@mobile/shared";
+import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useLearnerNames } from "@mobile/useLearnerNames";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
+import { displayName } from "@mobile/presentation";
+import { maskEmail } from "@mobile/screens/InviteGate";
+import { statusFromResultEnvelope } from "@mobile/recoveryFor";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -36,6 +40,7 @@ const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
  */
 export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; onAccept: (role: PendingInvite["role"], learner: { id: string; name: string }) => void; onCancel: () => void }) {
   const t = useTranslations("mobile.pages.acceptInvite");
+  const { currentUser, logout, setPendingInviteToken } = useApp();
   const r = useData<PendingInvite[]>(() => api.listPendingInvites(), [], []);
   const invites = r.data ?? [];
   // The learner's real name for the hand-off into the next surface. The invite
@@ -47,8 +52,24 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
 
   React.useEffect(() => { if (idx >= invites.length) setIdx(0); }, [invites.length, idx]);
 
+  // Account mismatch (DDR-0001 handoff §02.4): the invitation on screen was
+  // addressed to a different account than the one signed in. Rendered only on
+  // REAL data — family-svc disclosing the addressed email — never inferred.
+  const mismatchEmail =
+    v?.invitedEmail && currentUser?.email && v.invitedEmail.toLowerCase() !== currentUser.email.toLowerCase()
+      ? v.invitedEmail
+      : null;
+  // Keep the token held THROUGH sign-out so the gate reopens this invitation
+  // for the correct account. logout() clears the persisted holds; the
+  // in-memory re-hold below survives it and re-persists (AppContext wrapper).
+  const onSwitchAccount = () => {
+    logout();
+    if (token) setPendingInviteToken(token);
+  };
+
   const [busy, setBusy] = React.useState<"accept" | "decline" | null>(null);
   const [acceptErr, setAcceptErr] = React.useState<string | null>(null);
+  const [consumed, setConsumed] = React.useState(false);
   const onAcceptPress = async () => {
     if (!v || busy) return;
     setBusy("accept");
@@ -58,10 +79,16 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
     const res = await api.acceptInvite(token, { role: v.role, learnerId: v.learnerId });
     setBusy(null);
     if (res.status !== "success" || (res.data?.accepted.length ?? 0) === 0) {
+      // A 409 means the single-use invitation was already used — the honest
+      // empty state, never the generic error (§02.4).
+      if (statusFromResultEnvelope(res) === 409) {
+        setConsumed(true);
+        return;
+      }
       setAcceptErr(t("acceptFailed"));
       return;
     }
-    onAccept(v.role, { id: v.learnerId, name: nameFor(v.learnerId) ?? t("learnerFallback") });
+    onAccept(v.role, { id: v.learnerId, name: displayName({ firstName: nameFor(v.learnerId) }, t("learnerFallback")) });
   };
 
   // Decline is a real server mutation (family-svc flips the row to DECLINED and
@@ -99,17 +126,32 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
             <Text style={s.sub}>{t("errorSub")}</Text>
             <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>{t("backToSignIn")}</Text></Pressable>
           </>
-        ) : !v ? (
-          <>
+        ) : consumed || !v ? (
+          // Consumed single-use token and "nothing pending" share the same
+          // honest empty presentation; the id names WHICH it is so a device
+          // run classifies the state instead of guessing from copy.
+          <View style={{ alignSelf: "stretch", alignItems: "center" }} testID={consumed ? "auth-invite-unavailable-consumed" : "auth-invite-empty"}>
             <Text style={s.title}>{t("emptyTitle")}</Text>
             <Text style={s.sub}>{t("emptySub")}</Text>
             <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>{t("backToSignIn")}</Text></Pressable>
-          </>
+          </View>
         ) : (
           <>
             <View style={s.pill}><Icon name="students" size={13} color={C.teal} /><Text style={s.pillText}>{t("invitedAs", { role: t(ROLE_LABEL[v.role]) })}</Text></View>
             <Text style={s.title}>{t("joinTitle")}</Text>
             <Text style={s.sub}>{t("joinSub")}</Text>
+
+            {mismatchEmail ? (
+              <View style={s.mismatch} accessibilityLiveRegion="polite" testID="auth-invite-mismatch">
+                <Text style={s.mismatchTitle}>{t("mismatchTitle")}</Text>
+                <Text style={s.mismatchBody}>
+                  {t("mismatchBody", { maskedEmail: maskEmail(mismatchEmail) ?? "", currentEmail: currentUser?.email ?? "" })}
+                </Text>
+                <Pressable onPress={onSwitchAccount} accessibilityRole="button" style={s.mismatchBtn}>
+                  <Text style={s.mismatchBtnText}>{t("switchAccount")}</Text>
+                </Pressable>
+              </View>
+            ) : null}
 
             <View style={s.seeBox}>
               <Text style={s.seeHead}>{t("seeHead")}</Text>
@@ -186,6 +228,11 @@ const s = StyleSheet.create({
   decline: { alignItems: "center", padding: 14 },
   declineText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
   acceptErr: { color: C.dangerInk, fontSize: 13, textAlign: "center", marginBottom: 8 },
+  mismatch: { alignSelf: "stretch", backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, padding: 14, marginTop: 14 },
+  mismatchTitle: { fontWeight: "800", fontSize: 13.5, color: C.warnInk },
+  mismatchBody: { fontSize: 12.5, color: C.warnInk, marginTop: 4, lineHeight: 18 },
+  mismatchBtn: { alignSelf: "flex-start", marginTop: 10, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, paddingHorizontal: 12, minHeight: 44, justifyContent: "center" },
+  mismatchBtnText: { fontWeight: "800", fontSize: 13, color: C.warnInk },
   note: { flexDirection: "row", gap: 9, marginTop: 6, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
   noteText: { flex: 1, fontSize: 12, color: C.slateMuted, lineHeight: 17 },
   tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.pill, backgroundColor: "#fff", borderWidth: 1, borderColor: C.slateBorder },

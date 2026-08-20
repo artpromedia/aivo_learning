@@ -14,6 +14,7 @@ name: deeplink-learner-quiz-warm
 tags:
   - learner
   - deeplink
+  - universal-link
 ---
 - runFlow:
     file: ../helpers/learner-sign-in.yaml

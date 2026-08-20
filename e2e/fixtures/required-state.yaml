@@ -1,0 +1,190 @@
+# Canonical required staging state for deterministic E2E
+# (AIVO-DR-0021-C · Prompt 2). The staging fixture controller
+# (scripts/ops/staging-fixture-controller.mts) CONVERGES staging to this
+# document; the semantic health contracts VERIFY it before any device or
+# browser suite runs. Suites reference the logical aliases — never raw ids.
+#
+# Revision discipline: bump `revision` whenever an alias is added/removed or an
+# expected state changes. Manifests carry the revision they satisfied; the
+# closure aggregator rejects evidence produced against a stale revision.
+schemaVersion: 1
+revision: r2026-08-20.1
+environment: staging
+
+# The controller refuses to run against any of these (host OR namespace match).
+rejectedEnvironments:
+  hosts:
+    - aivolearning.com
+    - app.aivolearning.com
+    - api.aivolearning.com
+    - www.aivolearning.com
+  namespacePatterns:
+    - "^aivo-prod"
+    - "^prod"
+    - "production"
+
+leases:
+  # Separate leases preserve fixture isolation between platforms. Until
+  # per-platform staging identities exist (MAESTRO_ANDROID_* / MAESTRO_IOS_*
+  # secret namespaces), android→ios serialization in mobile-e2e.yml carries the
+  # isolation and both platforms lease from `shared`.
+  platforms: [android, ios, web, shared]
+  ttlMinutes: 120
+  # Single-use tokens are leased per-suite with a short TTL — never stored as
+  # long-lived repository secrets (run #110/#111's MAESTRO_INVITE_TOKEN rot).
+  inviteTtlMinutes: 30
+
+aliases:
+  parent.primary:
+    kind: account
+    role: PARENT
+    converge:
+      - authenticated parent exists (register 409 tolerated → verified sign-in)
+      - guards exactly the two learners below through the canonical family service
+      - no unexpected MFA arming (an MFA-armed seed hangs every password flow)
+    verify:
+      - POST /api/auth/token succeeds with the stored credentials (native transport)
+      - GET users/me resolves the session
+      - family roster lists learner.alpha AND learner.beta and nothing else unexpected
+
+  learner.alpha:
+    kind: learner
+    parent: parent.primary
+    converge:
+      - profile past incomplete Setup state (completed where the journey requires it)
+      - valid date-of-birth OR explicit unknown-age semantics (never age 0 as data)
+      - canonical grade representation (one of preK|k2|g35|g68|g912 — no double prefix)
+    verify:
+      - learner id belongs to parent.primary
+      - onboarding state satisfies the profile journeys (no Setup chip)
+
+  learner.beta:
+    kind: learner
+    parent: parent.primary
+    converge:
+      - same completeness contract as learner.alpha
+      - at least one NOT-STARTED lesson run assigned (see lesson_run.beta_not_started)
+    verify:
+      - learner id belongs to parent.primary
+      - distinct from learner.alpha
+
+  learner.pin:
+    kind: credential
+    subject: learner.alpha
+    converge:
+      - 4-digit PIN provisioned server-side IN THE SAME trusted fixture
+        transaction (never by probing sign-in — identity-svc's brute-force
+        guard counts every attempt)
+    verify:
+      - internal safe-state contract confirms a PIN is configured (config read,
+        NOT a sign-in attempt)
+
+  learner.foreign:
+    kind: learner
+    tenantIsolation: true
+    converge:
+      - learner exists under a DIFFERENT tenant (derived foreign family)
+    verify:
+      - tenant id differs from parent.primary's tenant
+      - parent.primary reading it yields a tenant-scoped denial with no leak marker
+
+  quiz.assigned_unsubmitted:
+    kind: content
+    subject: learner.alpha
+    converge:
+      - quiz PUBLISHED
+      - assigned to learner.alpha
+      - not submitted (reset/replace a submitted one — safe between runs)
+    verify:
+      - retrievable by the same API the mobile and web quiz take surfaces use
+      - status is published+assigned+unsubmitted for learner.alpha
+
+  homework.ready:
+    kind: content
+    subject: learner.alpha
+    converge:
+      - assignment exists, belongs to learner.alpha
+      - status READY (ingested), ≥1 valid adapted problem
+      - deterministic reset path (a finished session is reset or replaced)
+    verify:
+      - assignment readable by the session-start API
+      - a homework session can be opened (dry-run contract, not a full session)
+
+  lesson_run.beta_not_started:
+    kind: content
+    subject: learner.beta
+    converge:
+      - a NOT-STARTED lesson run for learner.beta
+      - visible on the parent homework tab (Start CTA renders)
+      - reset after completion or mutation
+    verify:
+      - run status is not-started and addressed to learner.beta
+      - eligible for the PIN handoff journey
+
+  invite.identity_new_account:
+    kind: token
+    lease: per-suite
+    converge:
+      - a FRESH new-account identity invitation generated immediately before the
+        consuming suite (never a permanently stored single-use token)
+    verify:
+      - preview answers 200 with the identity-invite surface contract
+      - lifecycle state is unconsumed and inside TTL
+
+  invite.collaboration_existing_account:
+    kind: token
+    lease: per-suite
+    converge:
+      - a FRESH collaboration invitation addressed to an existing account
+    verify:
+      - preview identifies it as a collaboration (non-identity) token
+      - lifecycle state is unconsumed and inside TTL
+
+  resource.article:
+    kind: content
+    converge:
+      - resource guide slug WITH a written article
+    verify:
+      - slug resolves through the resource read API
+
+  caregiver.primary:
+    kind: account
+    role: CAREGIVER
+    converge: [authenticated caregiver exists with the granted scope]
+    verify: [sign-in succeeds, scope grant present]
+
+  caregiver.restricted:
+    kind: policy
+    subject: caregiver.primary
+    converge:
+      - the caregiver grant WITHHOLDS one named section
+    verify:
+      - the withheld section is denied for caregiver.primary (policy read)
+
+  teacher.primary:
+    kind: account
+    role: TEACHER
+    converge: [authenticated teacher exists with the required role relationships]
+    verify: [sign-in succeeds]
+
+  therapist.primary:
+    kind: account
+    role: THERAPIST
+    converge: [authenticated therapist exists with authorized learner access]
+    verify: [sign-in succeeds]
+
+  billing.pro_upgrade_subject:
+    kind: entitlement
+    subject: learner.alpha
+    converge:
+      - an eligible, currently unselected Pro subject
+    verify:
+      - subject reads as eligible and unselected
+
+  billing.catalog:
+    kind: content
+    converge:
+      - plan catalog present (free/pro/premium; names may carry the staging
+        "AIVO " prefix — flows assert plan IDENTITY by id, not by copy)
+    verify:
+      - catalog read returns the three plan ids

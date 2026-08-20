@@ -44,7 +44,7 @@ export default async function LearnerProfileLayout({
   }
 
   return (
-    <div>
+    <div data-testid="learner-detail-root" data-record={learnerId}>
       <Link
         href="/parent/home"
         className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-muted"

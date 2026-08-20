@@ -30,10 +30,14 @@ export function PlanStoreCard({
   catalogPrice,
   perMonthLabel,
   tablet,
+  testID,
 }: {
   name: string;
   selected: boolean;
   onPress: () => void;
+  /** Stable E2E anchor (billing-plan-{planId}) — selection is asserted on
+   *  accessibilityState, never on the plan's display name (§04.5). */
+  testID?: string;
   features: string[];
   /** Localized "Current plan" tag, or null when this is not the active plan. */
   currentLabel: string | null;
@@ -56,6 +60,7 @@ export function PlanStoreCard({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
+      testID={testID}
       style={[s.plan, tablet && { flex: 1 }, selected && s.planActive]}
     >
       <View style={s.planHead}>

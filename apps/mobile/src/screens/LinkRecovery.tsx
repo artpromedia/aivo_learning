@@ -68,7 +68,7 @@ export function LinkRecovery() {
 
   if (addressedRole && holdsRole) {
     return (
-      <View testID="auth-link-recovery">
+      <View testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
         <RecoveryCard
           kind="wrong-role"
           title={t("wrongRoleTitle")}
@@ -85,7 +85,7 @@ export function LinkRecovery() {
 
   if (addressedRole && !holdsRole) {
     return (
-      <View testID="auth-link-recovery">
+      <View testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
         <RecoveryCard
           kind="wrong-account"
           title={t("wrongAccountTitle")}
@@ -100,7 +100,9 @@ export function LinkRecovery() {
   // Unsupported first-party path — including global routes this role has no
   // native mapping for. The web handoff keeps the exact canonical path.
   return (
-    <View testID="auth-link-recovery">
+    // The root carries the canonical path as its record attribute so a
+    // wrong-role assertion can prove WHICH link was recovered (§04.6).
+    <View testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
       <RecoveryCard
         kind="unsupported"
         title={t("unsupportedTitle")}

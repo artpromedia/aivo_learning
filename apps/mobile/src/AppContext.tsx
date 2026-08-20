@@ -21,33 +21,33 @@ import {
   type NavState,
 } from "@mobile/navigation/navState";
 import { contextualScreens, topLevelScreens } from "@mobile/navigation/destinations";
-import type { RouteIntent, RouteIntentSource } from "@mobile/routeParity";
+import { routeIntentKey, type RouteIntent, type RouteIntentSource } from "@mobile/routeParity";
+import {
+  savePendingLink,
+  clearPendingLink,
+  savePendingInviteToken,
+  clearPendingInviteToken,
+  type PendingDeepLink,
+} from "@mobile/pendingLink";
+import { emitNavEvent } from "@mobile/navTelemetry";
 // Type-only import (erased at runtime) — the guard decision logic itself
 // lives in src/focus/focusGuard.ts and registers through the interceptor.
 import type { FocusNavAttempt } from "@mobile/focus/focusGuard";
 
 export type { FocusNavAttempt } from "@mobile/focus/focusGuard";
 
-export type Scenario = "populated" | "empty" | "error";
-
 /**
  * A deep link that arrived before it could be routed (signed out, or awaiting
  * a role switch). The ENTIRE link context is held — segments, query, fragment,
  * source, receipt time — so the post-auth resolution builds the same
  * RouteIntent the link would have produced had the user been signed in
- * (ADR 0021; nothing is reduced to bare segments).
+ * (ADR 0021; nothing is reduced to bare segments). The canonical shape lives
+ * in pendingLink.ts, which also persists the hold across process death
+ * (rule R6): single-use, TTL-bounded, cleared on sign-out.
  */
-export interface PendingDeepLink {
-  segments: string[];
-  query: Record<string, string>;
-  fragment: string | null;
-  source: RouteIntentSource;
-  receivedAt: string;
-  /** The session role at hold time (null when signed out). The link is only
-   *  (re-)applied once the role DIFFERS — that's what makes the same pipeline
-   *  serve both post-auth recovery and the wrong-role "switch & retry". */
-  heldWhileRole: string | null;
-}
+export type { PendingDeepLink } from "@mobile/pendingLink";
+
+export type Scenario = "populated" | "empty" | "error";
 
 /**
  * Where the shell resumed from, per signed-in user AND role.
@@ -194,9 +194,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [nav, setNav] = React.useState<NavState>(() => initialNavState("home"));
   const [activeLearnerId, setActiveLearnerIdState] = React.useState<string | null>(null);
   const [scenario, setScenario] = React.useState<Scenario>("populated");
-  const [pendingInviteToken, setPendingInviteToken] = React.useState<string | null>(null);
+  const [pendingInviteToken, setPendingInviteTokenState] = React.useState<string | null>(null);
   const [pendingResetToken, setPendingResetToken] = React.useState<string | null>(null);
-  const [pendingDeepLink, setPendingDeepLink] = React.useState<PendingDeepLink | null>(null);
+  const [pendingDeepLink, setPendingDeepLinkState] = React.useState<PendingDeepLink | null>(null);
+
+  // Rule R6 (handoff §01.1): the pre-auth hold must survive process death.
+  // Both setters mirror the in-memory hold into SecureStore; the persisted
+  // copy is single-use + TTL-bounded (pendingLink.ts) and cleared on sign-out.
+  const setPendingDeepLink = React.useCallback((l: PendingDeepLink | null) => {
+    setPendingDeepLinkState(l);
+    if (l) void savePendingLink(l);
+    else void clearPendingLink();
+  }, []);
+  const setPendingInviteToken = React.useCallback((t: string | null) => {
+    setPendingInviteTokenState(t);
+    if (t) void savePendingInviteToken(t);
+    else void clearPendingInviteToken();
+  }, []);
 
   // ── Navigation ───────────────────────────────────────────────────────────
   // `screen`/`detail`/`stageTutor` are DERIVED from the stack's top entry, so a
@@ -241,6 +255,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Monotonic navigation generation (handoff §01.3 / Prompt 3 defect 1): every
+  // EXPLICIT navigation bumps it, and the async persisted-nav restore below
+  // only applies when the generation it captured is still current. That is the
+  // structural guarantee that a delayed SecureStore read can never overwrite a
+  // newer route — precedence is decided by data, not by effect ordering.
+  const navGeneration = React.useRef(0);
+
   const navigate = React.useCallback(
     (target: string, options: NavigateOptions = {}) => {
       // Routed intents (deep links, push taps) declare their source; plain
@@ -252,8 +273,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           : source === "universal_link" || source === "custom_scheme"
             ? ("deep_link" as const)
             : ("navigate" as const);
-      if (!interceptNav({ kind, targetScreen: target })) return;
-      setNav((prev) => navigateIn(prev, target, topLevel, options));
+      if (!interceptNav({ kind, targetScreen: target })) {
+        emitNavEvent("route_intent_parked", { reason: "focus_mode", screen: target });
+        return;
+      }
+      navGeneration.current += 1;
+      if (options.intent) {
+        emitNavEvent("route_intent_applied", { source: options.intent.source, screen: target });
+        const ageDays = (Date.now() - Date.parse(options.intent.receivedAt)) / 86_400_000;
+        if (Number.isFinite(ageDays) && ageDays > 30) {
+          emitNavEvent("route_intent_stale", { ageDays: Math.round(ageDays) });
+        }
+      }
+      setNav((prev) => {
+        const next = navigateIn(prev, target, topLevel, options);
+        if (next === prev && options.intent) emitNavEvent("route_intent_deduped", { screen: target });
+        return next;
+      });
     },
     [topLevel, interceptNav],
   );
@@ -263,6 +299,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setScreen = React.useCallback(
     (target: string) => {
       if (!interceptNav({ kind: "navigate", targetScreen: target })) return;
+      navGeneration.current += 1;
       setNav((prev) => {
         const top = currentEntry(prev);
         return navigateIn(prev, target, topLevel, { detail: top.detail, stageTutor: top.stageTutor });
@@ -310,6 +347,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const popNow = React.useCallback(() => {
+    navGeneration.current += 1;
     setNav((prev) => goBackIn(prev) ?? prev);
   }, []);
 
@@ -354,6 +392,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Restore the last route for this user+role, validated against what the role
   // may actually reach today.
+  //
+  // PRECEDENCE (handoff §01.3, R3): a persisted restore is rung P3. Rungs P1
+  // (launch intent) and P2 (held pre-auth link) apply through `navigate`,
+  // which bumps `navGeneration` — so if ANY explicit navigation landed while
+  // this SecureStore read was in flight, the read's result is stale and is
+  // DROPPED rather than merged. Role home (P4) is simply the initial state
+  // when neither an intent nor a restorable trail exists.
   const navRestored = React.useRef<string | null>(null);
   React.useEffect(() => {
     const userId = currentUser?.userId;
@@ -361,12 +406,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const key = navStateKey(userId, authRole);
     if (navRestored.current === key) return;
     navRestored.current = key;
+    const generationAtStart = navGeneration.current;
     let alive = true;
     void SecureStore.getItemAsync(key)
       .then((raw) => {
         const restored = deserializeNav(raw);
-        if (!alive || !restored) return;
+        if (!alive) return;
+        if (!restored) {
+          emitNavEvent("nav_source", { rung: "P4" });
+          return;
+        }
+        if (navGeneration.current !== generationAtStart) {
+          // A newer route (launch intent, held link, user tap) won while the
+          // read was in flight — restoring now would overwrite it (the
+          // cold-quiz-link → learner-home defect from run #111).
+          emitNavEvent("route_intent_dropped", { reason: "restore_superseded" });
+          return;
+        }
         setNav(pruneForRole(restored, topLevelScreens(authRole), contextualScreens(authRole)));
+        emitNavEvent("nav_source", { rung: "P3" });
       })
       .catch(() => {
         /* storage unavailable — start at home, which is always valid */
@@ -509,6 +567,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const logout = React.useCallback(() => {
     if (!interceptNav({ kind: "logout", targetScreen: null })) return;
     void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null);
+    // A held link must never apply to the next user (handoff §01.1): drop the
+    // in-memory route hold and both persisted holds. The in-memory INVITE
+    // token deliberately survives — the account-mismatch "Switch account"
+    // action re-holds it right before logout so the gate can reopen it for
+    // the correct account (§02.4); it never routes anywhere by itself.
+    setPendingDeepLinkState(null);
+    void clearPendingLink();
+    void clearPendingInviteToken();
   }, [resetNav, interceptNav]);
 
   const acceptPasswordInvite = React.useCallback(async (token: string, password: string) => {
@@ -537,7 +603,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (r === authRole) return;
     if (!interceptNav({ kind: "role_switch", targetScreen: null })) return;
     const ok = await authSetActiveRole(r, availableRoles);
-    if (ok) { setActiveLearnerIdState(null); setAuthRole(r); resetNav(); }
+    if (ok) {
+      setActiveLearnerIdState(null); setAuthRole(r); resetNav();
+      // Clear the PERSISTED holds on a role switch (handoff §01.1). The
+      // in-memory pendingDeepLink survives on purpose: the wrong-role
+      // "switch & retry" flow re-holds the link with `heldWhileRole` set and
+      // relies on the in-memory replay after this switch lands.
+      void clearPendingLink();
+      void clearPendingInviteToken();
+    }
   }, [authRole, availableRoles, resetNav, interceptNav]);
 
   const value = React.useMemo<AppState>(
@@ -564,6 +638,40 @@ export function useApp(): AppState {
 export function useRouteIntent(screen: string): RouteIntent | null {
   const { intent } = useApp();
   return intent && intent.screen === screen ? intent : null;
+}
+
+// Consumed-command bookkeeping for useRouteCommand (handoff §01.2). Keys are
+// screen|intent-identity|receipt-time: the SAME delivery is honored once, a
+// genuinely re-delivered link (new receivedAt) issues a fresh command. Module
+// scope — the set is app-lifetime, sized by distinct deliveries, and reset on
+// process restart (which is exactly when re-issuing is correct again).
+const consumedCommands = new Set<string>();
+
+/** Test-only reset. */
+export function _resetConsumedCommands(): void {
+  consumedCommands.clear();
+}
+
+/**
+ * The CONSUMED-ONCE variant of useRouteIntent (rule R1/R2, handoff §01.2) for
+ * intents that trigger a side effect — auto-opening a run, popping a PIN gate,
+ * starting a session. A screen gets its command exactly once per delivery:
+ * re-render, refresh, and Back never re-apply a stale command.
+ *
+ * Deliberate deviation from the handoff snippet: `useRouteIntent` keeps its
+ * ADDRESS semantics (which record this entry shows) because intents travel
+ * WITH history entries here — consuming addresses would blank the record when
+ * Back restores an entry, the exact context loss ADR 0021 forbids. Only the
+ * command aspect is single-use.
+ */
+export function useRouteCommand(screen: string): RouteIntent | null {
+  const { intent } = useApp();
+  const key = intent ? `${screen}|${routeIntentKey(intent)}|${intent.receivedAt}` : "";
+  const fresh = !!intent && intent.screen === screen && !consumedCommands.has(key);
+  React.useEffect(() => {
+    if (fresh && key) consumedCommands.add(key);
+  }, [fresh, key]);
+  return fresh ? intent : null;
 }
 
 /**

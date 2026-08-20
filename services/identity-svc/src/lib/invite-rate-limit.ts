@@ -52,6 +52,18 @@ export const DAY_MS = 24 * HOUR_MS;
 /** Scope prefixes — the `:h` / `:d` window suffix is appended per row. */
 export const ADMIN_INVITE_SCOPE = "district_invite";
 export const TENANT_INVITE_SCOPE = "district_invite_tenant";
+/**
+ * Public, token-keyed invite endpoints (DDR-0001 invite gate). Subjects are
+ * IP hashes (never raw IPs). Preview is UI-driven so it gets room to breathe;
+ * request-new triggers a server-side token rotation + an email to the
+ * inviter, so it is deliberately much stricter.
+ */
+export const INVITE_PREVIEW_SCOPE = "invite_preview";
+export const INVITE_REQUEST_NEW_SCOPE = "invite_request_new";
+export const INVITE_PREVIEW_HOUR_LIMIT = 30;
+export const INVITE_PREVIEW_DAY_LIMIT = 120;
+export const INVITE_REQUEST_NEW_HOUR_LIMIT = 5;
+export const INVITE_REQUEST_NEW_DAY_LIMIT = 20;
 
 /** Expired rows older than this are eligible for the opportunistic sweep. */
 const SWEEP_RETENTION_MS = 7 * DAY_MS;
@@ -306,6 +318,10 @@ async function maybeSweepExpired(db: DbExecutor, now: Date): Promise<void> {
 export async function resetInviteRateLimitsForTest(db?: DbExecutor): Promise<void> {
   if (!db) return;
   await db.execute(
-    sql`DELETE FROM invite_rate_limits WHERE scope LIKE ${ADMIN_INVITE_SCOPE + "%"} OR scope LIKE ${TENANT_INVITE_SCOPE + "%"}`,
+    sql`DELETE FROM invite_rate_limits
+        WHERE scope LIKE ${ADMIN_INVITE_SCOPE + "%"}
+           OR scope LIKE ${TENANT_INVITE_SCOPE + "%"}
+           OR scope LIKE ${INVITE_PREVIEW_SCOPE + "%"}
+           OR scope LIKE ${INVITE_REQUEST_NEW_SCOPE + "%"}`,
   );
 }

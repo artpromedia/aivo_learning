@@ -1,0 +1,844 @@
+# =============================================================================
+# Canonical journey contract for E2E closure (AIVO-DR-0021-C · Prompt 4).
+# =============================================================================
+# One executable inventory of the journeys the platform promises, with the
+# evidence that proves each one — or an EXPLICIT, expiring debt object where no
+# executable test exists yet. This manifest exists to surface that honest
+# state, not to hide it: the validator (scripts/ci/check-journey-manifest.mjs)
+# fails CI on unknown fixture aliases, phantom evidence paths, expired debt,
+# undeclared platform gaps, and P0 journeys carrying product (non
+# environment-bound) debt.
+#
+# Format: a DISCIPLINED YAML SUBSET (see scripts/ci/journey-manifest-lib.mjs):
+# 2-space block indentation, block/flow sequences of scalars, full-line
+# comments only, no anchors, no multi-line strings. This file is the ONE
+# canonical format — do not add a JSON mirror.
+#
+# Contract per journey entry:
+#   fixtureAliases   — ONLY aliases from e2e/fixtures/schema.ts FIXTURE_ALIASES
+#   evidence.*       — a repo-relative path that EXISTS, or {debt, expires, owner}
+#   requiredPlatforms— platforms this journey must be proven on; each needs
+#                      evidence or debt
+#   criticality P0   — debt only tolerated when the reason starts with
+#                      "device-lab:" or "provider:" (environment-bound)
+#
+# iOS lane reality (mobile-e2e.yml): the iOS simulator plan excludes tags
+# android, android-only, deeplink, clerk-network — so every deeplink-tagged
+# flow is Android-executed only. Those iOS gaps are recorded below as
+# environment-bound "device-lab:" debt, never silently dropped.
+#
+# Platform/district/school admin journeys are web-only by approved decision
+# PE-01 (web handoff): mobileScreen is null with that reason recorded.
+
+manifestVersion: 1
+revision: r2026-08-20.1
+# Must match e2e/fixtures/required-state.yaml `revision` (the closure
+# aggregator rejects evidence produced against any other fixture revision).
+fixtureRevision: r2026-08-20.1
+requiredRoles: [parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
+
+journeys:
+  # ── authentication & access ────────────────────────────────────────────────
+  - id: parent-sign-in
+    role: parent
+    feature: authentication
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /signin
+    mobileScreen: Login
+    entrySource: direct-url
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary]
+    backendReads:
+      - /api/parent/learners
+    backendWrites:
+      - /api/auth/login
+      - /api/auth/token
+    expectedStates:
+      success: signed-in parent lands on the parent home with the two-learner roster visible
+      empty: a parent with zero learners lands on onboarding learner creation, never a blank home
+      wrongRole: a learner session opening /signin is bounced to the learner surface, not the adult form
+      forbidden: bad credentials render the auth error banner with no session cookie set
+      notFound: not applicable — the sign-in surface is a fixed route (asserted absent)
+      offlineOrServerError: an unreachable identity service shows a retryable error, never a spinner-forever
+    backCancelBehavior: back from the password step returns to the method chooser with entered email preserved
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-email-input
+      - auth-password-input
+      - auth-error-banner
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/exact-sha-journeys.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/login-parent.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/login-parent.yaml
+
+  - id: learner-pin-access
+    role: learner
+    feature: authentication
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /signin/learner
+    mobileScreen: PinGate
+    entrySource: direct-url
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.alpha, learner.pin]
+    backendReads:
+      - /api/auth/learner-profiles
+    backendWrites:
+      - /api/auth/login
+    expectedStates:
+      success: tapping the learner tile and entering the server-verified PIN lands on the learner home
+      empty: no learner profiles on this device shows the add-a-learner handoff, not an empty tile row
+      wrongRole: an adult session reaching the PIN pad is offered the adult release, never a silent switch
+      forbidden: a wrong PIN shows the PIN error and counts against the brute-force guard without lockout leakage
+      notFound: a removed learner profile tile disappears after refresh, tapping stale state errors safely
+      offlineOrServerError: PIN verification failure from network shows retry, never grants offline access
+    backCancelBehavior: back from the PIN pad returns to the profile chooser without consuming a PIN attempt
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-pin-screen
+      - auth-pin-error
+      - auth-pin-exit
+    evidence:
+      webPlaywrightSpec: e2e/tests/ui/learner-signin-journey.ui.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/login-learner.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/login-learner.yaml
+
+  - id: two-learner-context-restoration
+    role: parent
+    feature: navigation
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /parent/learners/[learnerId]
+    mobileScreen: LearnerDetail
+    entrySource: deeplink
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.alpha, learner.beta]
+    backendReads:
+      - /api/parent/learners
+      - /api/parent/learners/[learnerId]
+    backendWrites: []
+    expectedStates:
+      success: switching learner A to learner B swaps every subview to B's data and back restores A's context
+      empty: a learner with no activity shows honest per-section empty states, never A's data under B's name
+      wrongRole: a learner session cannot reach the parent learner switcher
+      forbidden: a learner id outside the family renders the denial surface with no roster leak
+      notFound: an unknown learner id renders not-found with a route back to the roster
+      offlineOrServerError: switch failure keeps the previous learner context intact with a retry affordance
+    backCancelBehavior: hardware or browser back after a deep link restores the pre-link learner context, never a blank stack
+    requiredAuditEvent: null
+    requiredTestIds:
+      - learner-detail-root
+    evidence:
+      webPlaywrightSpec: e2e/tests/parent-pin-handoff.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-back-restores-context.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/parent-learner-switch.yaml
+
+  # ── learner content journeys ───────────────────────────────────────────────
+  - id: assigned-quiz-open-submit
+    role: learner
+    feature: assessment
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /quiz/[id]
+    mobileScreen: Quizzes
+    entrySource: deeplink
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.alpha, learner.pin, quiz.assigned_unsubmitted]
+    backendReads:
+      - /api/assessments/[learnerId]
+    backendWrites:
+      - /api/learn/surfaces/[learnerId]
+    expectedStates:
+      success: the assigned quiz opens DIRECTLY on the take surface and submit grades server-side
+      empty: no assigned quizzes shows the quiz list empty state with no phantom rows
+      wrongRole: a parent session following a quiz link is routed to the parent view of the assignment, not the take surface
+      forbidden: a quiz assigned to another learner fails closed with no question content leaked
+      notFound: an unknown quiz id renders quiz-take-notfound with a route back to the list
+      offlineOrServerError: a failed submit preserves answers locally and offers retry, never silent loss
+    backCancelBehavior: back from the take surface returns to the quiz list with answers preserved until submit
+    requiredAuditEvent: null
+    requiredTestIds:
+      - quiz-take-root
+      - quiz-take-submit
+      - quiz-take-notfound
+    evidence:
+      webPlaywrightSpec:
+        debt: "no executable web Playwright spec drives the /quiz/[id] take surface end-to-end (teacher-parity covers the authoring side only)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-learner-quiz-cold.yaml
+      # Custom-scheme twin — executes on the iOS simulator lane (no AASA
+      # needed); the https transport itself stays Android CI + device lab.
+      iosMaestroFlow: apps/mobile/.maestro/flows/deeplink-learner-quiz-cold-scheme.yaml
+
+  - id: homework-open-session-start
+    role: learner
+    feature: homework
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /learner/homework/[assignmentId]
+    mobileScreen: HomeworkSession
+    entrySource: deeplink
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.alpha, learner.pin, homework.ready]
+    backendReads:
+      - /api/lesson-shell/homework
+    backendWrites:
+      - /api/lesson-shell/homework/intake
+      - /api/lesson-shell/[sessionId]/answer
+    expectedStates:
+      success: the READY assignment opens with its adapted problems and a session starts through intake
+      empty: an assignment with zero adapted problems shows the honest not-ready state, never a fake session
+      wrongRole: a parent following the homework link sees the parent monitoring view, not the learner session
+      forbidden: another learner's assignment fails closed with no problem content leaked
+      notFound: an unknown assignment id renders not-found with a route back to the homework tab
+      offlineOrServerError: session-start failure is retryable and never marks the assignment started server-side
+    backCancelBehavior: save-and-exit persists the session server-side so a fresh open resumes the same run
+    requiredAuditEvent: null
+    requiredTestIds:
+      - homework-session-root
+      - homework-session-problems
+      - homework-session-save-exit
+    evidence:
+      webPlaywrightSpec: e2e/tests/homework-tutor-shell.e2e.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-homework-assignment.yaml
+      # Custom-scheme twin — executes on the iOS simulator lane.
+      iosMaestroFlow: apps/mobile/.maestro/flows/deeplink-homework-assignment-scheme.yaml
+
+  # ── invitations ────────────────────────────────────────────────────────────
+  - id: identity-invitation-acceptance
+    role: parent
+    feature: invitations
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /invite/[token]
+    mobileScreen: AcceptInvite
+    entrySource: invitation-link
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [invite.identity_new_account]
+    backendReads:
+      - /api/bff/[svc]
+    backendWrites:
+      - /api/auth/register
+    expectedStates:
+      success: a fresh unconsumed token previews the invitation and acceptance creates the new account
+      empty: not applicable — a token either resolves or fails (asserted by the states below)
+      wrongRole: a signed-in existing account opening a new-account token is offered sign-out-and-accept, never a silent merge
+      forbidden: a consumed or expired token fails closed with a human explanation and no account creation
+      notFound: a malformed token renders the invite-gate error, never a crash
+      offlineOrServerError: preview failure is retryable without consuming the single-use token
+    backCancelBehavior: cancel on the acceptance form leaves the token unconsumed and returns to the public entry
+    requiredAuditEvent: invitation.accepted
+    requiredTestIds:
+      - invite-gate
+      - auth-invite-accept
+    evidence:
+      webPlaywrightSpec:
+        debt: "no executable web Playwright spec drives /invite/[token] acceptance (tokens are leased per-suite; the web lane has no lease consumer yet)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/push-deeplink-open.yaml
+      # custom-scheme + push-routing tagged — executes on the iOS simulator lane.
+      iosMaestroFlow: apps/mobile/.maestro/flows/push-deeplink-open.yaml
+
+  - id: collaboration-invitation-acceptance
+    role: parent
+    feature: invitations
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /accept-invite
+    mobileScreen: WelcomeAccept
+    entrySource: invitation-link
+    requiredPlatforms: [web, android]
+    fixtureAliases: [parent.primary, invite.collaboration_existing_account]
+    backendReads:
+      - /api/bff/[svc]
+    backendWrites:
+      - /api/auth/login
+    expectedStates:
+      success: the existing-account holder signs in and acceptance joins them to the family with the granted role
+      empty: not applicable — a token either resolves or fails (asserted by the states below)
+      wrongRole: a token addressed to a different account fails closed after sign-in with no family data leaked
+      forbidden: a consumed or expired collaboration token fails closed with a human explanation
+      notFound: a malformed token renders the acceptance error surface, never a crash
+      offlineOrServerError: sign-in-then-accept failure is retryable without consuming the token
+    backCancelBehavior: abandoning at the sign-in step leaves the token unconsumed for a later attempt inside TTL
+    requiredAuditEvent: invitation.accepted
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec:
+        debt: "no executable web Playwright spec drives collaboration-token sign-in + acceptance (per-suite token lease consumer not built for the web lane)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow:
+        debt: "no Maestro flow consumes a collaboration (existing-account) invitation; push-deeplink-open covers the identity-token path only"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  # ── authorization boundaries ───────────────────────────────────────────────
+  - id: wrong-role-route-recovery
+    role: learner
+    feature: authorization
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /parent/home
+    mobileScreen: LearnerHome
+    entrySource: deeplink
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.alpha, learner.pin]
+    backendReads:
+      - /api/auth/learner-profiles
+    backendWrites: []
+    expectedStates:
+      success: a learner session hitting a parent route is recovered to the learner home with an honest notice
+      empty: not applicable — recovery always lands on the learner home (asserted non-blank)
+      wrongRole: this journey IS the wrong-role path — recovery must never render parent data mid-redirect
+      forbidden: parent APIs called with the learner session answer 401/403 with no payload leak
+      notFound: a wrong-role link to a nonexistent route still recovers to the learner home, not a 404 dead end
+      offlineOrServerError: recovery works offline from cached role state, never stranding the learner on a denial screen
+    backCancelBehavior: back after recovery stays inside the learner surface, never re-entering the parent stack
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/auth-rbac.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-wrong-role-recovery.yaml
+      iosMaestroFlow:
+        debt: "device-lab: universal-link-tagged flows need verified app links, which an unsigned simulator build cannot provide (mobile-e2e.yml ios plan --exclude-tags universal-link; custom-scheme twin not yet authored for this journey)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  - id: cross-tenant-denial
+    role: parent
+    feature: authorization
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /parent/learners/[learnerId]
+    mobileScreen: LearnerDetail
+    entrySource: deeplink
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.foreign]
+    backendReads:
+      - /api/parent/learners/[learnerId]
+    backendWrites: []
+    expectedStates:
+      success: not applicable — the only success here is a clean denial (asserted by forbidden)
+      empty: not applicable — the denial surface must render, never an empty learner shell
+      wrongRole: identical denial regardless of the caller's role — no role escalates across tenants
+      forbidden: a learner under a different tenant yields a tenant-scoped denial with no name or data leak marker
+      notFound: the denial is indistinguishable from not-found to the caller (no existence oracle)
+      offlineOrServerError: network failure renders the generic error, never a cached foreign record
+    backCancelBehavior: back from the denial surface returns to the caller's own roster
+    requiredAuditEvent: tenant.access.denied
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/cross-tenant.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/cross-tenant-denial.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/cross-tenant-denial.yaml
+
+  # ── parent surfaces ────────────────────────────────────────────────────────
+  - id: parent-learner-profile-subviews
+    role: parent
+    feature: family
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /parent/learners/[learnerId]
+    mobileScreen: EditLearner
+    entrySource: deeplink
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.alpha]
+    backendReads:
+      - /api/parent/learners/[learnerId]
+      - /api/progress/[learnerId]
+    backendWrites:
+      - /api/parent/learners/[learnerId]
+    expectedStates:
+      success: profile, edit, curriculum, homework and progress subviews all address the SAME learner identity
+      empty: a subview with no data renders its own empty state under the correct learner name
+      wrongRole: a learner session cannot open the parent profile editor
+      forbidden: another family's learner id fails closed on every subview
+      notFound: an unknown subview segment renders not-found inside the parent shell
+      offlineOrServerError: an unsaved edit is preserved on submit failure with an explicit retry
+    backCancelBehavior: cancel on the edit form discards no server state and returns to the profile view
+    requiredAuditEvent: null
+    requiredTestIds:
+      - learner-detail-root
+    evidence:
+      webPlaywrightSpec: e2e/tests/parent-pin-handoff.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-parent-edit-form.yaml
+      iosMaestroFlow:
+        debt: "device-lab: universal-link-tagged flows need verified app links, which an unsigned simulator build cannot provide (mobile-e2e.yml ios plan --exclude-tags universal-link; custom-scheme twin not yet authored for this journey)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  - id: billing-upgrade-context
+    role: parent
+    feature: billing
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /parent/billing/upgrade
+    mobileScreen: Billing
+    entrySource: deeplink
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, billing.catalog, billing.pro_upgrade_subject]
+    backendReads:
+      - /api/billing/subscription
+      - /api/billing/learners
+    backendWrites:
+      - /api/billing/checkout
+    expectedStates:
+      success: the upgrade surface opens with plan identity resolved by id and the carried context (subject, learner) intact
+      empty: an absent catalog renders the honest unavailable state, never a zero-price phantom plan
+      wrongRole: a learner session is denied the billing surface entirely
+      forbidden: managing another family's subscription fails closed
+      notFound: an unknown plan or subject in the link context falls back to the catalog with a notice
+      offlineOrServerError: checkout failure never double-charges and surfaces the provider error verbatim
+    backCancelBehavior: cancel from checkout returns to the plan chooser with the carried context still applied
+    requiredAuditEvent: null
+    requiredTestIds:
+      - billing-root
+    evidence:
+      webPlaywrightSpec: e2e/tests/billing-trial-free-plan.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-billing-upgrade-context.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/parent-pro-subject-selection.yaml
+
+  - id: care-team-invitation-access
+    role: parent
+    feature: care-team
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /parent/team
+    mobileScreen: CareTeam
+    entrySource: in-app-cta
+    requiredPlatforms: [web, android]
+    fixtureAliases: [parent.primary, learner.alpha]
+    backendReads:
+      - /api/team/learners
+    backendWrites:
+      - /api/team/learners/[learnerId]
+    expectedStates:
+      success: the parent invites a professional and the granted seat appears with its scoped access listed
+      empty: no team members shows the invite CTA and explains what a care team does
+      wrongRole: a learner session cannot open the care-team manager
+      forbidden: a seat holder exceeding the granted scope is denied per-section
+      notFound: a revoked member link renders gone with no residual data
+      offlineOrServerError: a failed invite send is retryable and never reports a seat as granted
+    backCancelBehavior: cancel on the invite form sends nothing and leaves the roster unchanged
+    requiredAuditEvent: care_team.grant.changed
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/team-seats.spec.ts
+      androidMaestroFlow:
+        debt: "no Maestro flow exercises the CareTeam screen (invite + scoped access); caregiver-journey covers the seat-holder side only"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  # ── professional roles ─────────────────────────────────────────────────────
+  - id: teacher-assignments-quizzes
+    role: teacher
+    feature: teaching
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /teacher/assignments
+    mobileScreen: TeacherAssignments
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [teacher.primary]
+    backendReads:
+      - /api/team/learners
+    backendWrites:
+      - /api/bff/[svc]
+    expectedStates:
+      success: the teacher sees their assignments and quizzes for rostered learners and can open each
+      empty: an empty roster or quiz list renders the honest localized empty state, never stub rows
+      wrongRole: a parent session cannot reach the teacher workspace
+      forbidden: learners outside the teacher's roster are invisible and direct ids fail closed
+      notFound: a deleted quiz id renders not-found with a route back to the list
+      offlineOrServerError: an unreachable family service renders the honest error state and create never fakes success
+    backCancelBehavior: back from a quiz detail returns to the list preserving filters
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/ui/teacher-parity.ui.spec.ts
+      androidMaestroFlow: apps/mobile/.maestro/flows/teacher-journey.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/teacher-journey.yaml
+
+  - id: therapist-authorized-learner-access
+    role: therapist
+    feature: therapy
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /therapist/clients/[learnerId]
+    mobileScreen: TherapistHome
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [therapist.primary]
+    backendReads:
+      - /api/therapist/session-notes
+      - /api/learn/slp/[learnerId]
+    backendWrites:
+      - /api/therapist/session-notes
+    expectedStates:
+      success: the therapist opens only learners they are authorized for and reads goals and session notes
+      empty: an empty caseload shows the honest empty state with the access-request path
+      wrongRole: a parent session cannot open the therapist workspace
+      forbidden: a learner without an authorization grant fails closed with no profile leak
+      notFound: an unknown learner id renders not-found inside the therapist shell
+      offlineOrServerError: note submission failure preserves the draft locally with retry
+    backCancelBehavior: back from a client detail returns to the caseload without losing an unsaved note draft
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec:
+        debt: "no executable web Playwright spec drives the therapist client workspace (session notes API is covered only incidentally elsewhere)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/therapist-journey.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/therapist-journey.yaml
+
+  - id: caregiver-restricted-section
+    role: caregiver
+    feature: caregiving
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /caregiver/reports
+    mobileScreen: CaregiverHome
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [caregiver.primary, caregiver.restricted]
+    backendReads:
+      - /api/learners
+    backendWrites: []
+    expectedStates:
+      success: granted sections render fully while the withheld section is absent from navigation
+      empty: a granted section with no data renders its empty state, clearly distinct from a denial
+      wrongRole: the caregiver cannot reach parent-only management surfaces at all
+      forbidden: direct navigation to the withheld section fails closed and explains the grant boundary
+      notFound: an unknown section renders not-found, distinct from the grant denial
+      offlineOrServerError: grant-check failure fails CLOSED — never renders the withheld section from cache
+    backCancelBehavior: back from the denial surface returns to the caregiver home
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec:
+        debt: "no executable web Playwright spec drives the caregiver restricted-section denial in a real browser"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/caregiver-restricted-section.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/caregiver-restricted-section.yaml
+
+  # ── longitudinal journeys ──────────────────────────────────────────────────
+  - id: iep-lifecycle
+    role: teacher
+    feature: iep
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /teacher/iep
+    mobileScreen: IepLiving
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android]
+    fixtureAliases: [teacher.primary, parent.primary, learner.alpha]
+    backendReads:
+      - /api/iep/[learnerId]
+      - /api/iep/tasks
+    backendWrites:
+      - /api/iep/create
+      - /api/iep/tasks/[taskId]
+    expectedStates:
+      success: readiness checklist, authoring, review and living-document states advance in order with policy applied
+      empty: a learner with no IEP shows the create path gated by the readiness checklist
+      wrongRole: a learner session is denied every IEP surface (relationship-scoped 403)
+      forbidden: an unauthorized staff member cannot read another caseload's IEP
+      notFound: an unknown IEP id renders not-found without leaking existence across tenants
+      offlineOrServerError: a failed lifecycle transition never leaves the document in a half-advanced state
+    backCancelBehavior: cancel during authoring preserves the draft server-side and returns to the task list
+    requiredAuditEvent: iep.lifecycle.transition
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/iep-lifecycle.spec.ts
+      androidMaestroFlow:
+        debt: "no Maestro flow exercises the mobile IEP vertical (IepLiving/ParentIepReview screens are jest-covered only)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  - id: baseline-handoff
+    role: parent
+    feature: onboarding
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /onboarding/baseline
+    mobileScreen: Baseline
+    entrySource: in-app-cta
+    requiredPlatforms: [web, android]
+    fixtureAliases: [parent.primary, learner.alpha]
+    backendReads:
+      - /api/learners/[learnerId]/baseline
+    backendWrites:
+      - /api/onboarding/baseline-config
+    expectedStates:
+      success: parent canonical submit flips readiness to ready and the learner-side session can start
+      empty: no contributor submissions yet renders the waiting state with who-is-missing detail
+      wrongRole: a learner cannot open the parent baseline configuration
+      forbidden: a contributor outside the invited set is denied the intake form
+      notFound: an unknown learner id in the handoff link renders not-found
+      offlineOrServerError: a mid-baseline outage resumes the same run on reconnect, never restarting from zero
+    backCancelBehavior: leaving mid-baseline persists the session so a fresh start resumes the same run
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/baseline-readiness.e2e.spec.ts
+      androidMaestroFlow:
+        debt: "no Maestro flow exercises the mobile baseline handoff (Baseline/LearnerBaseline screens are jest-covered only)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  - id: messages-notification-destinations
+    role: parent
+    feature: communication
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /parent/messages
+    mobileScreen: Messages
+    entrySource: push-notification
+    requiredPlatforms: [web, android]
+    fixtureAliases: [parent.primary]
+    backendReads:
+      - /api/iep/notifications
+    backendWrites:
+      - /api/iep/notifications/[notificationId]
+    expectedStates:
+      success: a notification tap lands on the exact referenced thread or destination, marked read server-side
+      empty: no messages renders the empty inbox state, and no notifications renders a quiet bell
+      wrongRole: a notification addressed to another role's surface re-routes to this role's equivalent view
+      forbidden: a thread outside the family fails closed with no participant leak
+      notFound: a notification referencing deleted content lands on an honest gone state, never a crash
+      offlineOrServerError: the inbox renders cached threads read-only with a stale indicator
+    backCancelBehavior: back from a thread returns to the inbox preserving scroll position
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec:
+        debt: "no executable web Playwright spec drives messages/notification destinations end-to-end"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow:
+        debt: "no Maestro flow drives a notification tap through to its destination (push-deeplink-open covers the invite deeplink only)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  - id: resource-detail
+    role: parent
+    feature: resources
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /parent/resources/[slug]
+    mobileScreen: ResourceDetail
+    entrySource: deeplink
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, resource.article]
+    backendReads:
+      - /api/parent/resources
+    backendWrites:
+      - /api/parent/resources/saved
+    expectedStates:
+      success: the resource slug resolves to the written article with its full body rendered
+      empty: a resource without an article body renders the summary-only state, never a blank page
+      wrongRole: role-gated resources are filtered from the list and fail closed on direct link
+      forbidden: not applicable beyond wrongRole — resources carry no per-family ACL (asserted)
+      notFound: an unknown slug renders not-found with a route back to the resource list
+      offlineOrServerError: a fetch failure offers retry and keeps the list navigable
+    backCancelBehavior: back from the article returns to the resource list preserving filters
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec:
+        debt: "no executable web Playwright spec drives the resource detail surface"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/deeplink-resource-slug.yaml
+      iosMaestroFlow:
+        debt: "device-lab: universal-link-tagged flows need verified app links, which an unsigned simulator build cannot provide (mobile-e2e.yml ios plan --exclude-tags universal-link; custom-scheme twin not yet authored for this journey)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  - id: session-review
+    role: parent
+    feature: sessions
+    criticality: P2
+    requiredEntitlement: null
+    webRoute: /parent/learners/[learnerId]/sessions
+    mobileScreen: SessionReview
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android]
+    fixtureAliases: [parent.primary, learner.alpha]
+    backendReads:
+      - /api/lesson-shell/summaries/[learnerId]
+    backendWrites: []
+    expectedStates:
+      success: completed sessions list with per-session summaries the parent can open
+      empty: no sessions yet renders the empty state explaining when sessions appear
+      wrongRole: a learner session cannot open the parent review surface
+      forbidden: another family's learner sessions fail closed
+      notFound: a purged session id renders gone without breaking the list
+      offlineOrServerError: summary fetch failure renders per-card errors with retry, list stays usable
+    backCancelBehavior: back from a session summary returns to the session list
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec:
+        debt: "no executable web Playwright spec drives the parent session-review surface"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow:
+        debt: "no Maestro flow exercises the SessionReview screen"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  - id: classroom-sync
+    role: teacher
+    feature: classroom-sync
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /teacher/classroom-sync
+    mobileScreen: TeacherClassroomSync
+    entrySource: in-app-cta
+    requiredPlatforms: [web, android]
+    fixtureAliases: [teacher.primary]
+    backendReads:
+      - /api/integrations/[id]
+    backendWrites:
+      - /api/integrations/[id]/sync
+    expectedStates:
+      success: a connected classroom provider syncs roster and classwork with a per-item result report
+      empty: no connected provider renders the connect CTA with the provider list
+      wrongRole: parents and learners cannot reach the sync console
+      forbidden: a provider connection owned by another staff account is not operable
+      notFound: a removed integration id renders gone with the connect path offered
+      offlineOrServerError: a failed sync is reported per-item and is safely re-runnable (idempotent)
+    backCancelBehavior: leaving mid-sync never leaves partial roster writes uncommitted server-side
+    requiredAuditEvent: integration.sync.completed
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/classroom-sync.spec.ts
+      androidMaestroFlow:
+        debt: "no Maestro flow exercises the TeacherClassroomSync screen"
+        expires: "2026-09-30"
+        owner: e2e-platform
+
+  - id: focus-mode-lesson-lock
+    role: learner
+    feature: focus
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /learner/stage/[tutorId]
+    mobileScreen: TutorStage
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: [parent.primary, learner.alpha, learner.pin]
+    backendReads:
+      - /api/learn/focus/session
+      - /api/devices/lock-sessions
+    backendWrites:
+      - /api/learn/focus/session
+    expectedStates:
+      success: with lesson lock armed the learner stays inside the lesson until completion or guardian release
+      empty: no active focus policy renders the stage without lock affordances
+      wrongRole: only a guardian surface can arm or release the lock — the learner cannot
+      forbidden: a lock release attempt without the guardian credential is denied and counted
+      notFound: a lock session referencing a deleted lesson resolves to a safe release, never a trapped state
+      offlineOrServerError: lock state fails SAFE offline — the lesson stays open but exit is never silently granted
+    backCancelBehavior: hardware back and home gestures inside an armed lock return to the lesson, not the launcher
+    requiredAuditEvent: device.lock_session.changed
+    requiredTestIds:
+      - lesson-start
+      - lesson-complete-done
+    evidence:
+      webPlaywrightSpec:
+        debt: "no executable web Playwright spec drives focus-mode or lesson-lock in a real browser (devices.spec.ts covers the fleet API only)"
+        expires: "2026-09-30"
+        owner: e2e-platform
+      androidMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-lock.yaml
+      iosMaestroFlow: apps/mobile/.maestro/flows/learner-lesson-lock.yaml
+
+  # ── admin (web-only by approved decision PE-01) ────────────────────────────
+  - id: district-admin-console
+    role: district-admin
+    feature: administration
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /admin/district/overview
+    mobileScreen: null
+    approvedSurfaceDifference: PE-01 web handoff
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads:
+      - /api/admin/learners
+    backendWrites:
+      - /api/admin/baseline-policies
+    expectedStates:
+      success: the district admin reaches overview, schools, staff and policy sections with district-scoped data
+      empty: a fresh district renders provisioning guidance, never blank tables
+      wrongRole: parents, learners and school-scoped staff cannot open district surfaces
+      forbidden: cross-district ids fail closed on every section
+      notFound: an unknown school or staff id renders not-found inside the admin shell
+      offlineOrServerError: admin reads degrade to honest error panels, never stale silent data
+    backCancelBehavior: browser back navigates the admin sections without losing table filter state
+    requiredAuditEvent: admin.console.accessed
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/ui/admin-journeys.ui.spec.ts
+
+  - id: school-admin-console
+    role: school-admin
+    feature: administration
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /admin/school
+    mobileScreen: null
+    approvedSurfaceDifference: PE-01 web handoff
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads:
+      - /api/admin/learners
+    backendWrites: []
+    expectedStates:
+      success: the school admin reaches classes, learners, staff and reports scoped to their school
+      empty: a school with no rostered learners renders import guidance
+      wrongRole: district-only sections are absent from the school admin's navigation and fail closed directly
+      forbidden: another school's ids fail closed on every section
+      notFound: an unknown class or learner id renders not-found inside the admin shell
+      offlineOrServerError: admin reads degrade to honest error panels, never stale silent data
+    backCancelBehavior: browser back navigates the admin sections without losing table filter state
+    requiredAuditEvent: admin.console.accessed
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/admin-rbac.spec.ts
+
+  - id: platform-admin-plane
+    role: platform-admin
+    feature: administration
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /plane/overview
+    mobileScreen: null
+    approvedSurfaceDifference: PE-01 web handoff
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads:
+      - /api/brain/fleet
+    backendWrites: []
+    expectedStates:
+      success: the platform operator reaches the plane shell and overview with live fleet signals
+      empty: a degraded signal source renders the explicit degraded panel, never fabricated metrics
+      wrongRole: every tenant-scoped role is denied the plane entirely
+      forbidden: tenant data drill-downs respect the operator's clearance and audit every access
+      notFound: an unknown plane section renders not-found inside the plane shell
+      offlineOrServerError: the plane renders per-panel degraded states and stays navigable
+    backCancelBehavior: browser back navigates plane sections without re-authenticating
+    requiredAuditEvent: admin.console.accessed
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/tests/plane/plane-shell.plane.spec.ts

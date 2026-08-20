@@ -517,7 +517,16 @@ export interface IdentityInvitePreview {
 
 export type IdentityInvitePreviewResult =
   | { ok: true; invite: IdentityInvitePreview }
-  | { ok: false; status: number; error: string };
+  | {
+      ok: false;
+      status: number;
+      error: string;
+      /** Machine-readable error code from the response body when identity-svc
+       *  provides one (e.g. `NOT_IDENTITY_INVITE` on a 404 for a token that
+       *  belongs to the family-svc collaboration flow — AIVO-DR-0021-C §02.5).
+       *  Null when the body carried no code. */
+      code: string | null;
+    };
 
 export async function previewIdentityInvite(
   baseUrl: string,
@@ -528,11 +537,18 @@ export async function previewIdentityInvite(
   try {
     res = await fetchImpl(`${baseUrl.replace(/\/+$/, "")}/api/auth/invite/${encodeURIComponent(token)}`);
   } catch {
-    return { ok: false, status: 502, error: "identity-svc unreachable" };
+    return { ok: false, status: 502, error: "identity-svc unreachable", code: null };
   }
-  const body = (await res.json().catch(() => null)) as { invite?: IdentityInvitePreview; error?: string } | null;
+  const body = (await res.json().catch(() => null)) as
+    | { invite?: IdentityInvitePreview; error?: string; code?: string }
+    | null;
   if (!res.ok || !body?.invite) {
-    return { ok: false, status: res.status, error: body?.error ?? "This invitation link is invalid." };
+    return {
+      ok: false,
+      status: res.status,
+      error: body?.error ?? "This invitation link is invalid.",
+      code: typeof body?.code === "string" && body.code ? body.code : null,
+    };
   }
   return { ok: true, invite: body.invite };
 }

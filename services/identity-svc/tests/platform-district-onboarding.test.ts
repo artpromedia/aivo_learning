@@ -138,7 +138,9 @@ test(
         url: "/api/auth/accept-invite",
         payload: { token: secondToken, password: "Str0ng-Passw0rd!42xz" },
       });
-      assert.equal(acceptRevoked.statusCode, 400);
+      // DDR-0001: revoked invites are a machine-readable 403 (was a generic 400).
+      assert.equal(acceptRevoked.statusCode, 403);
+      assert.equal((acceptRevoked.json() as any).code, "REVOKED");
 
       const audits = await db
         .select({ action: adminAuditLog.action })

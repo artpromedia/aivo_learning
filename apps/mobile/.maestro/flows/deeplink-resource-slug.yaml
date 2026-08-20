@@ -15,6 +15,7 @@ name: deeplink-resource-slug
 tags:
   - parent
   - deeplink
+  - universal-link
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml

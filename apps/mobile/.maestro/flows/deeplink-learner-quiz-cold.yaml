@@ -1,20 +1,27 @@
-# Deep link → quiz take surface, COLD start (E2E of ADR 0021 / P-03).
+# Deep link → quiz take surface, COLD start (ADR 0021 / P-03).
 #
 # The universal link https://app.aivolearning.com/quiz/<id> resolves through
-# GLOBAL_ROUTE_PARITY to the learner take surface, with the intent's quiz id
-# opening the take view DIRECTLY (Quizzes consumes intent.params.id) — never
-# the list with the id dropped. Cold here is real: the app is stopped, so the
-# link is delivered as the launch intent (Linking.getInitialURL) and the
-# session must first restore from expo-secure-store.
+# GLOBAL_ROUTE_PARITY to the learner take surface with the intent's quiz id opening
+# the take view DIRECTLY (Quizzes consumes intent.params.id) — never the list with the
+# id dropped. Cold is real: the app is stopped, so the link is delivered as the launch
+# intent (Linking.getInitialURL) and the session must first restore from
+# expo-secure-store.
 #
-# Prerequisites (staging seed): MAESTRO_QUIZ_ID is a PUBLISHED quiz assigned to
-# the MAESTRO_LEARNER_NAME learner and NOT yet submitted (the flow never taps
-# submit, so it stays re-runnable).
+# Assertions anchor on stable ids (quiz-take-root / quiz-take-submit), not on the
+# submit CTA's literal copy — run #111 failed on the double space in "Submit quiz  →".
+# quiz-take-root renders ONLY on the take view, so "direct-to-take, not the list" is
+# proven by the absence of quiz-list-root rather than by a copy regex.
+#
+# Prerequisites (staging seed): MAESTRO_QUIZ_ID is a PUBLISHED quiz assigned to the
+# MAESTRO_LEARNER_NAME learner and NOT yet submitted (the flow never taps submit, so it
+# stays re-runnable). A missing seed surfaces quiz-take-notfound, which fails this flow
+# as a FIXTURE failure — never silently.
 appId: com.aivo.mobile
 name: deeplink-learner-quiz-cold
 tags:
   - learner
   - deeplink
+  - universal-link
 ---
 - runFlow:
     file: ../helpers/learner-sign-in.yaml
@@ -29,13 +36,26 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/quiz/${MAESTRO_QUIZ_ID}"
     autoVerify: true
-# The take surface: the real submit CTA renders below the question list (the
-# answer key is stripped server-side; grading is submit-only).
+# The take surface for THIS quiz id (root carries the record on accessibilityValue).
+- extendedWaitUntil:
+    visible:
+      id: "quiz-take-root"
+    timeout: 40000
+- assertVisible:
+    id: "quiz-take-root"
+    text: "${MAESTRO_QUIZ_ID}"
+# The real submit affordance exists (grading is submit-only; the answer key is stripped
+# server-side). Id, not copy.
 - scrollUntilVisible:
     element:
-      text: "Submit quiz  →"
+      id: "quiz-take-submit"
     direction: DOWN
-    timeout: 40000
-- assertVisible: "Submit quiz  →"
-# Direct-to-take, not the list: the quiz-list heading must not be on screen.
-- assertNotVisible: "My quizzes"
+    timeout: 30000
+- assertVisible:
+    id: "quiz-take-submit"
+# Direct-to-take, not the list: the list root must not be on screen…
+- assertNotVisible:
+    id: "quiz-list-root"
+# …and the link must not have degraded into a recovery state.
+- assertNotVisible:
+    id: "quiz-take-notfound"

@@ -1,0 +1,150 @@
+{
+  "$schema": "./failure-classification.schema.json",
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-20T13:35:00Z",
+  "workflow": "Mobile E2E",
+  "classifiedRun": {
+    "runNumber": 111,
+    "runId": 32345557656,
+    "event": "pull_request",
+    "headSha": "f011639cbf4513dc9ad85f629b5d5735ba39d15e",
+    "mergeSha": "417e87e75e462880a3c8c15eb7863e1867f2a990",
+    "conclusion": "failure",
+    "suite": "deeplink",
+    "platform": "android",
+    "flowsExecuted": 13,
+    "flowsFailed": 5,
+    "evidence": {
+      "junit": "maestro-android-results-417e87e75e462880a3c8c15eb7863e1867f2a990-1 (sha256:739aa129dc0883aca72a6a7a01225bc1c3d125f32b20506c097f3f9a0903a830)",
+      "debug": "maestro-android-debug-417e87e75e462880a3c8c15eb7863e1867f2a990 (sha256:910d4e44f5cd5d979d9f3fe42a9fb432ae8913585a86c7644f205759a328195e)",
+      "logcat": "maestro-android-logcat-417e87e75e462880a3c8c15eb7863e1867f2a990-1 (sha256:3d00dfe9feac72c0e567f2f33975d4ab9caa8bfa85c5d30c05f1957cc0dda7ad)",
+      "localPath": "e2e-evidence/run-111/ (gitignored; screenshots retained locally only)"
+    },
+    "preflightGap": "seed-preflight step 'Staging fixture health (semantic, read-only)' was SKIPPED on this pull_request event, so every seed-dependent fixture entered device execution UNVERIFIED."
+  },
+  "newerRunsSameShaOrLater": [
+    {
+      "runNumber": 112,
+      "runId": 32345571071,
+      "event": "push",
+      "headSha": "2be87ba304761864c44d19ce522236a34785d4e2",
+      "conclusion": "success",
+      "suite": "auth",
+      "platforms": ["android", "ios"],
+      "note": "Green, but the push event maps to the auth suite only — none of the five failing deeplink flows executed. Run #111 therefore remains the newest execution of the deeplink suite; its five failures are live, not superseded."
+    }
+  ],
+  "priorContextRuns": [
+    {
+      "runNumber": 110,
+      "runId": 32329919883,
+      "event": "schedule",
+      "conclusion": "failure",
+      "classification": "fixture_defect",
+      "note": "Nightly blocked at seed-preflight: MAESTRO_INVITE_TOKEN semantic probe failed (HTTP 400 from invite preview — token revoked or deleted)."
+    }
+  ],
+  "classes": [
+    "product_defect",
+    "fixture_defect",
+    "backend_defect",
+    "test_contract_defect",
+    "device_lab_failure",
+    "ci_cancellation"
+  ],
+  "failures": [
+    {
+      "flow": "deeplink-learner-quiz-cold",
+      "junitFailure": "No visible element found: \"Submit quiz  →\"",
+      "terminalState": "Learner role home (signed-in shell: Homework Helper / Tutors / Quizzes / Rewards menu). The requested quiz take surface never rendered.",
+      "primaryClass": "product_defect",
+      "secondaryClasses": ["test_contract_defect"],
+      "reasoning": [
+        "The warm variant (deeplink-learner-quiz-warm) PASSED in the same run with the same MAESTRO_QUIZ_ID seed, so the quiz fixture itself was live and assigned. The cold path differs only in boot order: the link is delivered via Linking.getInitialURL while session restoration, persisted-navigation restoration and role resolution race it. The launch intent was overwritten and the shell fell back to role home — a boot-order product defect, not quiz-fixture rot.",
+        "Test-contract defect (secondary): the assertion anchors on the literal copy \"Submit quiz  →\" (double space) and cannot name the destination; the take view exposes no stable id, so the flow cannot distinguish 'landed on home' from 'copy changed'."
+      ],
+      "evidence": "e2e-evidence/run-111/debug/2026-08-20_081015/deeplink-learner-quiz-cold/screen-hierarchy/step-057-scrollUntilVisible-Submit_quiz_→.json",
+      "fixedBy": ["handoff §01 route-intent precedence (P1 over P3/P4)", "handoff §04.1 quiz-take-root/quiz-take-submit ids", "handoff §07 rewritten flow"]
+    },
+    {
+      "flow": "deeplink-back-restores-context",
+      "junitFailure": "Assertion is false: \"Overview\" is visible",
+      "terminalState": "Parent 'Your learners' roster after hardware Back — learner ONE's profile entry was destroyed, not restored.",
+      "primaryClass": "product_defect",
+      "secondaryClasses": ["fixture_defect", "test_contract_defect"],
+      "reasoning": [
+        "Product defect: the router seeds the contextual route's parent destination before every deep link; selecting the already-active top-level destination pops it to root, so the second link destroyed the first link's history entry and Back landed on the roster.",
+        "Fixture defect (secondary): both seeded learners render 'Setup' chips and 'Age …' placeholders — the seeds sit in incomplete Setup/unknown-age onboarding state, which the journey's profile assertions do not tolerate.",
+        "Test-contract defect (secondary): identity was asserted through a display-name regex and the bare copy 'Overview'; no per-entry record attribute proves WHICH intent was restored."
+      ],
+      "evidence": "e2e-evidence/run-111/debug/2026-08-20_081015/deeplink-back-restores-context/screen-hierarchy/step-0…-assertCondition-Overview.json",
+      "fixedBy": ["handoff §01.4 contextual entry must not reset the stack (R4)", "handoff §04.3 learner-detail-root record attribute", "fixture controller: learners past Setup with valid DOB/grade"]
+    },
+    {
+      "flow": "deeplink-homework-assignment",
+      "junitFailure": "Assertion is false: \"(Your problems|We couldn't find that homework)\" is visible",
+      "terminalState": "Generic error surface: 'Something went wrong / We couldn't load this. Please try again.'",
+      "primaryClass": "fixture_defect",
+      "secondaryClasses": ["product_defect", "test_contract_defect"],
+      "reasoning": [
+        "The seeded assignment read failed at the API layer (non-READY, missing, or foreign assignment — the seed-shaped precondition was UNVERIFIED because the semantic health step was skipped on pull_request events).",
+        "Product defect (secondary, and what makes the primary class unprovable from the device): the generic DataState erases the typed API envelope — 404 vs 409 vs 5xx vs non-ingested all render the same dead end with no retry semantics, no correlation id, no distinct testID, so a rotted seed is indistinguishable from a dropped link or a server fault.",
+        "Test-contract defect (secondary): the two-acceptable-surfaces copy wait '(Your problems|We couldn't find that homework)' can pass on a not-found state and cannot classify the failure."
+      ],
+      "evidence": "e2e-evidence/run-111/debug/2026-08-20_081015/deeplink-homework-assignment/screen-hierarchy/step-056-assertCondition-(Your_problemsWe_couldn'.json",
+      "fixedBy": ["handoff §03 recovery taxonomy + recoveryFor", "handoff §04.2 homework-session-{root,problems,processing,notfound,ingest-failed} ids", "fixture controller: homework.ready convergence + reset path"]
+    },
+    {
+      "flow": "push-deeplink-open",
+      "junitFailure": "Assertion is false: \"(Secure invitation|Create a password)\" is visible",
+      "terminalState": "Sign-in card with the banner 'You have a care-team invitation. Sign in with the email address it was sent to…' — no invitation gate surface exists for a non-identity/failed-preview token.",
+      "primaryClass": "test_contract_defect",
+      "secondaryClasses": ["fixture_defect", "product_defect"],
+      "reasoning": [
+        "Test-contract defect (DDR-0001): the app and the test disagree on the signed-out invitation surface. The app renders 'Secure invitation | Create a password' ONLY for a valid identity token; every failed preview collapses to the sign-in card with a collaboration banner. The flow asserted a surface the app never draws for this token class, so the flow could never pass and cannot separate a dead seed from an app defect.",
+        "Fixture defect (secondary): MAESTRO_INVITE_TOKEN answered HTTP 400 from the invite preview (no matching invite row — revoked or deleted single-use token stored as a long-lived repository variable). This also blocked nightly run #110 at seed-preflight.",
+        "Product defect (secondary): treating ALL failed previews as 'existing-account collaboration invite' is an invitation-state ambiguity — malformed/unknown/expired/consumed/revoked tokens are indistinguishable to the user."
+      ],
+      "evidence": "e2e-evidence/run-111/debug/2026-08-20_081015/push-deeplink-open/screen-hierarchy/step-014-assertCondition-(Secure_invitationCreate.json",
+      "fixedBy": ["handoff §02 InviteGate + previewInvite reason mapping", "fixture controller: invite tokens leased immediately before the consuming suite"]
+    },
+    {
+      "flow": "deeplink-multichild-pin-handoff",
+      "junitFailure": "No visible element found: \"Start\"",
+      "terminalState": "Learner TWO's profile homework pane shows 'No homework right now' — no not-started lesson run, so no Start CTA. Header renders 'Age 0 · Grade Grade 4 · 0-day streak'.",
+      "primaryClass": "fixture_defect",
+      "secondaryClasses": ["product_defect", "test_contract_defect"],
+      "reasoning": [
+        "Fixture defect: learner beta has no NOT-STARTED lesson run seeded, so the Start affordance the journey requires cannot render. The empty state shown is honest.",
+        "Product defect (secondary), visible in the same hierarchy: 'Age 0' rendered for an unknown age and 'Grade Grade 4' double-prefixed grade — the learner-metadata normalization defects, independent of the missing run.",
+        "Test-contract defect (secondary): the flow waited on the fully interpolated homework-note sentence, and PIN-gate identity is only provable through greeting copy — no record attribute binds the pane or gate to learner TWO."
+      ],
+      "evidence": "e2e-evidence/run-111/debug/2026-08-20_081015/deeplink-multichild-pin-handoff/screen-hierarchy/step-032-scrollUntilVisible-Start.json",
+      "fixedBy": ["fixture controller: lesson_run.beta_not_started convergence + reset", "handoff §05 presentation formatters (formatAge/formatGradeBand)", "handoff §04.3/§04.4 record attributes"]
+    }
+  ],
+  "passedMustNotRegress": [
+    {
+      "flow": "deeplink-held-through-signin",
+      "status": "SUCCESS",
+      "note": "PR #59 repair #1 — held link applied once post-auth. Protected: never re-recorded from an earlier run."
+    },
+    {
+      "flow": "deeplink-billing-upgrade-context",
+      "status": "SUCCESS",
+      "note": "PR #59 repair #2 — ?plan and ?learnerId consumed; CTA tolerates the staging 'AIVO ' catalog prefix. Protected."
+    }
+  ],
+  "deviceLabFailures": [],
+  "ciCancellations": [],
+  "backendDefects": [],
+  "summary": {
+    "product_defect": ["deeplink-learner-quiz-cold", "deeplink-back-restores-context"],
+    "fixture_defect": ["deeplink-homework-assignment", "deeplink-multichild-pin-handoff"],
+    "test_contract_defect": ["push-deeplink-open"],
+    "backend_defect": [],
+    "device_lab_failure": [],
+    "ci_cancellation": [],
+    "note": "Primary class per flow; every flow also carries secondary classes — see failures[]. All five are fixture-DEPENDENT states that a semantic preflight must detect before device execution (acceptance gate for the fixture control plane)."
+  }
+}

@@ -1472,7 +1472,8 @@
       "homeBody": "先生のクイズにちょうせんしよう",
       "sending": "そうしんちゅう…",
       "submitQuiz": "クイズをそうしん  →",
-      "answerPlaceholder": "きみのこたえ"
+      "answerPlaceholder": "きみのこたえ",
+      "submitError": "うまくいかなかったみたい。もう一度やってみよう。"
     },
     "lesson": {
       "stages": {
@@ -13789,7 +13790,10 @@
         "declining": "辞退しています…",
         "declineCta": "招待を辞退する",
         "note": "招待した家族があなたのアクセスを管理し、いつでも変更または削除できます。あなたが見られるのは家族が共有した内容のみです。",
-        "learnerFallback": "お子さま"
+        "learnerFallback": "お子さま",
+        "mismatchTitle": "この招待は別のアカウント宛てです",
+        "mismatchBody": "{maskedEmail} 宛てに送られましたが、現在 {currentEmail} でサインインしています。招待されたアカウントからのみ承認できます。",
+        "switchAccount": "アカウントを切り替える"
       },
       "therapistSessions": {
         "saveError": "メモを保存できませんでした。",
@@ -14378,7 +14382,9 @@
         "finishedTitle": "宿題を提出したよ！",
         "finishedBody": "{total}問中{done}問できたよ。",
         "leaveGuard": "宿題チャットはまだひらいています。今はなれると閉じてしまいます。",
-        "xp": "+{xp} XP"
+        "xp": "+{xp} XP",
+        "ingestFailedTitle": "この宿題を読み取れませんでした",
+        "ingestFailedBody": "アップロードを処理できませんでした。先生にもう一度送ってもらってね。"
       },
       "parentFocus": {
         "storePrice": "学習者 1 人あたり月額 {price}——お使いのアプリストアから請求されます",
@@ -14422,6 +14428,42 @@
         "explainerSkipNote": "スキップしても大丈夫 — すぐ始めたい学習者もいます",
         "notFoundTitle": "このセッションが見つかりませんでした",
         "notFoundBody": "削除されたか、リンクが古い可能性があります。"
+      },
+      "inviteGate": {
+        "secure": "安全な招待",
+        "probing": "招待を確認しています…",
+        "openingInvitation": "招待を開いています…",
+        "signInTitle": "サインインして招待を開く",
+        "signInBody": "この招待が送られたメールアドレスでサインインすると、すぐに開きます。",
+        "signInBodyAddressed": "この招待は {maskedEmail} 宛てです。そのメールアドレスでサインインすると、すぐに開きます。",
+        "signInCta": "サインインして続ける",
+        "returnToSignIn": "サインインに戻る",
+        "safetyNote": "招待は1回のみ有効で、自動的に期限切れになります。サインイン前に学習者の情報を表示することはありません。",
+        "unavailableTitle": "この招待は利用できません",
+        "unavailableBody": "リンクが不完全か、無効になっている可能性があります。新しい招待をリクエストしてください。招待した方にはこちらからお知らせします。",
+        "invalidBody": "リンクが不完全か、無効になっている可能性があります。新しい招待をリクエストしてください。招待した方にはこちらからお知らせします。",
+        "unknownBody": "リンクが不完全か、無効になっている可能性があります。新しい招待をリクエストしてください。招待した方にはこちらからお知らせします。",
+        "revokedBody": "この招待は、このアカウントではもう利用できません。",
+        "expiredTitle": "この招待は期限切れです",
+        "expiredBody": "安全のため、招待は72時間のみ有効です。新しい招待をリクエストしてください。招待した方にはこちらからお知らせします。",
+        "consumedTitle": "この招待はすでに使用されています",
+        "consumedBody": "1回のみ有効な招待は二度開けません。送信先のメールアドレスでサインインするか、新しい招待をリクエストしてください。",
+        "rateLimitedTitle": "試行回数が多すぎます",
+        "rateLimitedBody": "少し待ってから、もう一度お試しください。",
+        "offlineTitle": "AIVOに接続できません",
+        "offlineBody": "接続を確認してください。招待はそのままお待ちしています。",
+        "serverErrorTitle": "こちら側で問題が発生しました",
+        "serverErrorBody": "原因はこちらにあります。チームが自動的に把握していますので、もう一度お試しください。",
+        "retryAfter": "{seconds}秒後にもう一度お試しください",
+        "tryAgain": "もう一度試す",
+        "requestNew": "新しい招待をリクエスト",
+        "requesting": "リクエスト中…",
+        "requestSent": "リクエストを送信しました",
+        "requestFailed": "リクエストを送信できませんでした。接続を確認して、もう一度お試しください。",
+        "needHelp": "招待についてお困りですか？"
+      },
+      "focus": {
+        "resumeIntent": "タップしたものを開く"
       }
     },
     "roleName": {
@@ -14635,6 +14677,63 @@
         "confirmApple": "App Store に進む",
         "opening": "開いています…",
         "cancel": "キャンセル"
+      },
+      "learnerMeta": {
+        "age": "{age}歳",
+        "ageUnknown": "年齢未設定",
+        "streak": "{streak}日連続"
+      }
+    },
+    "recovery": {
+      "notFoundTitle": "その{recordKind}が見つかりません",
+      "notFoundBody": "移動されたか、リンクが古い可能性があります。",
+      "forbiddenTitle": "アクセス権がありません",
+      "forbiddenBody": "現在のサインインでは、この{recordKind}にアクセスできません。",
+      "expiredTitle": "このリンクは期限切れです",
+      "expiredBody": "安全のため、このリンクは一定期間のみ有効でした。",
+      "consumedTitle": "このリンクはすでに使用されています",
+      "consumedBody": "1回のみ有効なリンクは二度開けません。",
+      "revokedTitle": "アクセス権が変更されました",
+      "revokedBody": "これはこのアカウントではもう利用できません。",
+      "processingTitle": "まだ準備中です",
+      "processingBody": "現在準備しています。通常は1分もかかりません。",
+      "conflictTitle": "別の場所で変更がありました",
+      "conflictBody": "両方のバージョンを表示しています。残す方を選んでください。",
+      "rateLimitedTitle": "試行回数が多すぎます",
+      "rateLimitedBody": "少し待ってから、もう一度お試しください。",
+      "offlineTitle": "AIVOに接続できません",
+      "offlineBody": "接続を確認してください。この端末での作業は安全に保存されています。",
+      "upstreamUnavailableTitle": "AIVOの一部が利用できません",
+      "upstreamUnavailableBody": "利用しているサービスの一つが現在応答していません。",
+      "serverErrorTitle": "こちら側で問題が発生しました",
+      "serverErrorBody": "原因はこちらにあります。チームが自動的に把握しています。",
+      "invalidResponseTitle": "応答を読み取れませんでした",
+      "invalidResponseBody": "これを開くには、アプリの更新が必要かもしれません。",
+      "sessionExpiredTitle": "セッションが終了しました",
+      "sessionExpiredBody": "もう一度サインインして、続きから再開してください。",
+      "fixtureUnavailableTitle": "テストデータがありません: {fixture}",
+      "fixtureUnavailableBody": "このビルドはテスト環境に接続していて、この画面用のシードデータがありません。",
+      "supportRef": "サポート参照番号 {ref}",
+      "retry": "もう一度試す",
+      "goHome": "ホームへ",
+      "goBack": "戻る",
+      "updateApp": "AIVOを更新",
+      "openOnWeb": "ウェブで開く",
+      "contactSupport": "サポートに問い合わせる",
+      "signIn": "サインイン",
+      "requestNewLink": "新しいリンクをリクエスト",
+      "notifyMe": "準備できたら知らせて",
+      "keepMine": "自分の変更を残す",
+      "keepTheirs": "相手の変更を残す",
+      "recordKind": {
+        "homework": "宿題",
+        "quiz": "クイズ",
+        "learner": "学習者",
+        "assignment": "課題",
+        "article": "記事",
+        "session": "セッション",
+        "report": "レポート",
+        "invitation": "招待"
       }
     }
   },

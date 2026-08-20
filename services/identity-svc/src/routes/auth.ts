@@ -14,6 +14,7 @@ import {
   adminSessions,
   passwordHistory,
   districtAdminInvites,
+  teacherParentInvites,
   schools,
   adminAuditLog,
   tenantMemberships,
@@ -101,6 +102,15 @@ import {
 } from "../services/learner-pin.js";
 import { clerkEnabled } from "../lib/clerk/config.js";
 import { recordLegacyAuthUsage } from "../lib/clerk-observability.js";
+import {
+  checkEndpointRateLimit,
+  INVITE_PREVIEW_SCOPE,
+  INVITE_REQUEST_NEW_SCOPE,
+  INVITE_PREVIEW_HOUR_LIMIT,
+  INVITE_PREVIEW_DAY_LIMIT,
+  INVITE_REQUEST_NEW_HOUR_LIMIT,
+  INVITE_REQUEST_NEW_DAY_LIMIT,
+} from "../lib/invite-rate-limit.js";
 
 async function hashPassword(password: string): Promise<string> {
   return argon2.hash(password);
@@ -2259,7 +2269,46 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     return crypto.createHash("sha256").update(raw).digest("hex");
   }
 
-  type InviteLookup = { ok: true; invite: any } | { ok: false; status: number; error: string };
+  type InviteLookup =
+    | { ok: true; invite: any }
+    | { ok: false; status: number; error: string; code?: string };
+
+  /**
+   * ENUMERATION-SAFE not-found copy (AIVO-DR-0021-C §02 / DDR-0001): a token
+   * that belongs to a collaboration invite store and a token that matches
+   * nothing MUST produce byte-identical user-facing copy. The only difference
+   * is the machine-readable `code` ("NOT_IDENTITY_INVITE"), which tells the
+   * client which surface to draw — it reveals only what the token holder
+   * already proved by possessing the token. No failure body may carry
+   * learner/school/district fields.
+   */
+  const INVITE_NOT_FOUND_ERROR =
+    "We couldn't find that invitation. Check the link, or ask the person who invited you for a new one.";
+
+  /**
+   * Does this raw token belong to a NON-identity (collaboration) invite
+   * store? identity-svc's DB handle is the shared Postgres, so every
+   * family-svc token table is reachable: teacher_parent_invites (the primary
+   * teacher→parent flow) plus the care-team seat tables and the legacy
+   * collaboration_invites (which stores the raw token, not a hash). All the
+   * hashed stores share the same sha256-hex scheme as districtAdminInvites.
+   * Existence only — deliberately returns no row data.
+   */
+  async function collaborationTokenExists(db: any, token: string): Promise<boolean> {
+    const tokenHash = hashInviteToken(token);
+    const result = await db.execute(sql`
+      SELECT (
+        EXISTS (SELECT 1 FROM teacher_parent_invites WHERE token_hash = ${tokenHash})
+        OR EXISTS (SELECT 1 FROM learner_teachers WHERE token_hash = ${tokenHash})
+        OR EXISTS (SELECT 1 FROM learner_caregivers WHERE token_hash = ${tokenHash})
+        OR EXISTS (SELECT 1 FROM learner_therapists WHERE token_hash = ${tokenHash})
+        OR EXISTS (SELECT 1 FROM learner_parents WHERE token_hash = ${tokenHash})
+        OR EXISTS (SELECT 1 FROM collaboration_invites WHERE token = ${token})
+      ) AS is_collab
+    `);
+    const rows = Array.isArray(result) ? result : (result?.rows ?? []);
+    return Boolean(rows[0]?.is_collab);
+  }
 
   async function lookupValidInvite(db: any, token: string): Promise<InviteLookup> {
     const tokenHash = hashInviteToken(token);
@@ -2268,8 +2317,22 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       .from(districtAdminInvites)
       .where(eq(districtAdminInvites.tokenHash, tokenHash))
       .limit(1);
-    if (!invite || invite.revokedAt) {
-      return { ok: false, status: 400, error: "This invitation link is invalid." };
+    if (!invite) {
+      // Token classes are machine-readable (DDR-0001): a collaboration-store
+      // token gets the same copy as garbage plus a `code` so the invite gate
+      // can route the holder to the right surface instead of a dead end.
+      if (await collaborationTokenExists(db, token)) {
+        return { ok: false, status: 404, error: INVITE_NOT_FOUND_ERROR, code: "NOT_IDENTITY_INVITE" };
+      }
+      return { ok: false, status: 404, error: INVITE_NOT_FOUND_ERROR };
+    }
+    if (invite.revokedAt) {
+      return {
+        ok: false,
+        status: 403,
+        error: "This invitation is no longer active. Ask your administrator for a new one.",
+        code: "REVOKED",
+      };
     }
     if (invite.acceptedAt) {
       return {
@@ -2288,6 +2351,43 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     return { ok: true, invite };
   }
 
+  /** Send an invite-lookup failure without ever attaching invite details —
+   *  bodies carry only the generic copy and (when present) the status code. */
+  function sendInviteLookupFailure(
+    reply: any,
+    found: Extract<InviteLookup, { ok: false }>,
+  ): any {
+    return reply
+      .status(found.status)
+      .send({ error: found.error, ...(found.code ? { code: found.code } : {}) });
+  }
+
+  /** sha256 of the caller's IP — rate-limit subject for the public
+   *  token-keyed invite endpoints (never a raw IP; mirrors affiliation.ts). */
+  function inviteIpHashOf(req: any): string {
+    const ip =
+      req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || "unknown";
+    return crypto.createHash("sha256").update(String(ip)).digest("hex");
+  }
+
+  /** 429 + Retry-After using the service's durable endpoint limiter. Returns
+   *  true when the request may proceed. */
+  async function enforcePublicInviteRateLimit(
+    db: any,
+    req: any,
+    reply: any,
+    scope: string,
+    limits: { hourLimit: number; dayLimit: number },
+  ): Promise<boolean> {
+    const rl = await checkEndpointRateLimit(db, scope, inviteIpHashOf(req), limits);
+    if (rl.ok) return true;
+    reply
+      .code(429)
+      .header("Retry-After", String(Math.ceil(rl.retryAfterMs / 1000)))
+      .send({ error: "Too many requests. Try again later." });
+    return false;
+  }
+
   // GET preview — public, keyed solely by the token (no bearer).
   app.get(
     "/api/auth/invite/:token",
@@ -2304,8 +2404,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const { token } = req.params as { token: string };
       const db = (app as any).db;
+      // Durable per-IP-hash throttle before ANY token lookup — the preview is
+      // public and token-keyed, so unthrottled it doubles as an enumeration
+      // oracle.
+      if (
+        !(await enforcePublicInviteRateLimit(db, req, reply, INVITE_PREVIEW_SCOPE, {
+          hourLimit: INVITE_PREVIEW_HOUR_LIMIT,
+          dayLimit: INVITE_PREVIEW_DAY_LIMIT,
+        }))
+      ) {
+        return reply;
+      }
       const found = await lookupValidInvite(db, token);
-      if (!found.ok) return reply.status(found.status).send({ error: found.error });
+      if (!found.ok) return sendInviteLookupFailure(reply, found);
       const invite = found.invite;
 
       let schoolName: string | null = null;
@@ -2358,7 +2469,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const db = (app as any).db;
 
       const found = await lookupValidInvite(db, token);
-      if (!found.ok) return reply.status(found.status).send({ error: found.error });
+      if (!found.ok) return sendInviteLookupFailure(reply, found);
       const invite = found.invite;
 
       const role = String(invite.role || "").toUpperCase();
@@ -2531,6 +2642,199 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
   );
 
+  // --- INVITE REQUEST-NEW (DDR-0001 §02) ---------------------------
+  // A holder of a stale/expired invite link asks for a fresh one. The token
+  // is rotated SERVER-SIDE (new random token + hash, TTL reset) and the
+  // INVITER is notified through comms-svc so the fresh link travels only
+  // through their normal resend flow — the response NEVER carries the token,
+  // and every outcome (rotated, consumed, unknown) answers the same
+  // 202 {ok:true} so the endpoint cannot be used to enumerate tokens.
+
+  /** Both invite systems mint 72h tokens (district-invitations.ts and
+   *  family-svc's collaboration routes use INVITE_TTL_HOURS = 72). */
+  const INVITE_ROTATE_TTL_HOURS = 72;
+
+  /** Tell the inviter (via comms-svc's internal rail — same x-internal-key
+   *  pattern as verify-email/mfa-code above) that a fresh link was requested.
+   *  Best-effort: a comms outage must never change the public response. */
+  async function notifyInviterOfRequestNew(
+    req: any,
+    payload: {
+      to: string | null | undefined;
+      inviterName: string | null;
+      inviteeEmail: string;
+      inviteKind: "staff" | "teacher_parent";
+    },
+  ): Promise<boolean> {
+    if (!payload.to) return false;
+    const res = await fetch(`${COMMS_URL}/api/comms/internal/invite-request-new`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken() },
+      body: JSON.stringify({
+        to: payload.to,
+        inviterName: payload.inviterName ?? undefined,
+        inviteeEmail: payload.inviteeEmail,
+        inviteKind: payload.inviteKind,
+      }),
+    }).catch(() => null);
+    if (!res || !res.ok) {
+      req.log.warn(
+        { status: res?.status ?? null, inviteKind: payload.inviteKind },
+        "invite request-new: comms-svc notification failed",
+      );
+      return false;
+    }
+    return true;
+  }
+
+  /** Ledger entry for the rotation (mirrors the staff_invite.accepted append
+   *  above). The public caller is anonymous, so the invite row itself is the
+   *  acting principal: actorId is the invite id, actorEmail the invitee
+   *  address the token was issued to. */
+  async function appendRequestNewAudit(
+    db: any,
+    req: any,
+    entry: {
+      tenantId: string;
+      action: string;
+      resourceType: string;
+      inviteId: string;
+      inviteeEmail: string;
+      inviterNotified: boolean;
+    },
+  ): Promise<void> {
+    try {
+      await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        tenantId: entry.tenantId,
+        action: entry.action,
+        actorId: entry.inviteId,
+        actorEmail: entry.inviteeEmail,
+        actorRole: "INVITEE",
+        onBehalfOfId: null,
+        resourceType: entry.resourceType,
+        resourceId: entry.inviteId,
+        details: { rotated: true, inviterNotified: entry.inviterNotified },
+        ipAddress: req.ip ?? null,
+        userAgent: (req.headers["user-agent"] as string) ?? null,
+      });
+    } catch (err) {
+      req.log.warn({ err: String(err) }, "invite request-new audit append failed");
+    }
+  }
+
+  app.post(
+    "/api/auth/invite/request-new",
+    {
+      schema: {
+        tags: ["Auth"],
+        body: {
+          type: "object",
+          required: ["token"],
+          properties: { token: { type: "string", minLength: 16 } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { token } = req.body as { token: string };
+      const db = (app as any).db;
+      // Stricter than the preview limiter: every allowed call can rotate a
+      // token and email the inviter.
+      if (
+        !(await enforcePublicInviteRateLimit(db, req, reply, INVITE_REQUEST_NEW_SCOPE, {
+          hourLimit: INVITE_REQUEST_NEW_HOUR_LIMIT,
+          dayLimit: INVITE_REQUEST_NEW_DAY_LIMIT,
+        }))
+      ) {
+        return reply;
+      }
+
+      // Enumeration-safe generic response for EVERY outcome below; the new
+      // token is never in the body.
+      const respond = () => reply.code(202).send({ ok: true });
+
+      try {
+        const tokenHash = hashInviteToken(token);
+        const newRawToken = crypto.randomBytes(32).toString("base64url");
+        const newTokenHash = hashInviteToken(newRawToken);
+        const newExpiresAt = new Date(Date.now() + INVITE_ROTATE_TTL_HOURS * 3600 * 1000);
+
+        // Identity store first.
+        const [staffInvite] = await db
+          .select()
+          .from(districtAdminInvites)
+          .where(eq(districtAdminInvites.tokenHash, tokenHash))
+          .limit(1);
+        if (staffInvite) {
+          if (staffInvite.acceptedAt) return respond(); // consumed — nothing to rotate
+          await db
+            .update(districtAdminInvites)
+            .set({ tokenHash: newTokenHash, expiresAt: newExpiresAt })
+            .where(eq(districtAdminInvites.id, staffInvite.id));
+          const [inviter] = await db
+            .select({ email: users.email, name: users.name })
+            .from(users)
+            .where(eq(users.id, staffInvite.invitedBy))
+            .limit(1);
+          const inviterNotified = await notifyInviterOfRequestNew(req, {
+            to: inviter?.email,
+            inviterName: inviter?.name ?? null,
+            inviteeEmail: staffInvite.email,
+            inviteKind: "staff",
+          });
+          await appendRequestNewAudit(db, req, {
+            tenantId: staffInvite.tenantId,
+            action: "staff_invite.renew_requested",
+            resourceType: "district_admin_invite",
+            inviteId: staffInvite.id,
+            inviteeEmail: staffInvite.email,
+            inviterNotified,
+          });
+          return respond();
+        }
+
+        // Collaboration store second: teacher→parent invites carry the same
+        // sha256 tokenHash + expiresAt shape, and the teacher is the inviter.
+        const [tpInvite] = await db
+          .select()
+          .from(teacherParentInvites)
+          .where(eq(teacherParentInvites.tokenHash, tokenHash))
+          .limit(1);
+        if (tpInvite) {
+          if (tpInvite.acceptedAt) return respond(); // consumed — nothing to rotate
+          await db
+            .update(teacherParentInvites)
+            .set({ tokenHash: newTokenHash, expiresAt: newExpiresAt })
+            .where(eq(teacherParentInvites.id, tpInvite.id));
+          const [inviter] = await db
+            .select({ email: users.email, name: users.name })
+            .from(users)
+            .where(eq(users.id, tpInvite.teacherUserId))
+            .limit(1);
+          const inviterNotified = await notifyInviterOfRequestNew(req, {
+            to: inviter?.email,
+            inviterName: inviter?.name ?? null,
+            inviteeEmail: tpInvite.parentEmail,
+            inviteKind: "teacher_parent",
+          });
+          await appendRequestNewAudit(db, req, {
+            tenantId: tpInvite.tenantId,
+            action: "teacher_parent_invite.renew_requested",
+            resourceType: "teacher_parent_invite",
+            inviteId: tpInvite.id,
+            inviteeEmail: tpInvite.parentEmail,
+            inviterNotified,
+          });
+          return respond();
+        }
+        // Unknown token (including care-team stores with no rotation path
+        // here): enumeration-safe no-op.
+      } catch (err) {
+        req.log.error({ err: String(err) }, "invite request-new handler error");
+      }
+      return respond();
+    },
+  );
+
   // POST join-organization — authenticated. The self-serve onboarding funnel
   // gives every new staff signup its OWN freshly-provisioned tenant. When the
   // person was actually invited into an existing school/district, this lets
@@ -2563,7 +2867,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const { code, email } = req.body as { code: string; email?: string };
 
       const found = await lookupValidInvite(db, code);
-      if (!found.ok) return reply.status(found.status).send({ error: found.error });
+      if (!found.ok) return sendInviteLookupFailure(reply, found);
       const invite = found.invite;
 
       const role = String(invite.role || "").toUpperCase();

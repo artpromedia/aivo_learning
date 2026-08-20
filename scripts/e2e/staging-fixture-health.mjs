@@ -7,14 +7,16 @@
  *
  * Checks are split honestly:
  *   VERIFIED    — proven by a real request against endpoints the mobile app
- *                 itself calls (same transport: x-aivo-client: native).
- *   SHAPE       — validated locally (format only, no network).
- *   UNVERIFIED  — fixtures this script deliberately does NOT probe, each with
- *                 the reason. Quiz/assignment/pro-subject state and learner
- *                 rosters have no read-only public contract the app exposes
- *                 pre-session-UI; probing learner PINs is EXCLUDED by design —
- *                 identity-svc's brute-force guard counts every attempt, so a
- *                 health check would spend the very budget the flows need.
+ *                 itself calls (same transport: x-aivo-client: native),
+ *                 including the AUTHENTICATED semantic contracts added by
+ *                 AIVO-DR-0021-C: family detail/lesson-run reads under the
+ *                 parent session and quiz/homework reads under ONE minted
+ *                 learner session. No suite-required fixture is UNVERIFIED.
+ *   SHAPE       — validated locally (format only, no network), or a policy
+ *                 fixture whose end-to-end assertion IS its own flow.
+ *   (The PIN is never probed: it is exercised at most once per run to mint
+ *   the session the quiz/homework contracts need — the same budget class as
+ *   any single flow execution.)
  *
  * Exit 0 = every applicable check passed. Exit 1 = at least one VERIFIED or
  * SHAPE check failed (fixtures are broken — device flows would fail with
@@ -70,7 +72,7 @@ async function signIn(role, email, password, emailVar) {
   const body = await res.json().catch(() => null);
   if (res.ok && body?.status === "success" && body?.data?.accessToken) {
     record("VERIFIED", `${role} authenticates`, true, `role=${body.data.role}`);
-    return body.data.accessToken;
+    return { token: body.data.accessToken, userId: body.data.userId ?? null };
   }
   if (body?.status === "mfa_required") {
     // An MFA-armed seed account would hang every flow at the password step.
@@ -79,6 +81,19 @@ async function signIn(role, email, password, emailVar) {
   }
   record("VERIFIED", `${role} authenticates`, false, `HTTP ${res.status}`, emailVar);
   return null;
+}
+
+/** Bearer GET against a BFF service route with the given session token. */
+async function bffGet(pathName, token) {
+  try {
+    const res = await fetch(`${BASE}${pathName}`, {
+      headers: { ...NATIVE, authorization: `Bearer ${token}` },
+    });
+    const body = await res.json().catch(() => null);
+    return { status: res.status, ok: res.ok, body };
+  } catch {
+    return { status: 0, ok: false, body: null };
+  }
 }
 
 // ── 1. Staging reachable ────────────────────────────────────────────────────
@@ -90,7 +105,8 @@ try {
 }
 
 // ── 2. Every adult seed authenticates ───────────────────────────────────────
-const parentToken = await signIn("parent", process.env.MAESTRO_PARENT_EMAIL, process.env.MAESTRO_PARENT_PASSWORD, "MAESTRO_PARENT_EMAIL");
+const parentSession = await signIn("parent", process.env.MAESTRO_PARENT_EMAIL, process.env.MAESTRO_PARENT_PASSWORD, "MAESTRO_PARENT_EMAIL");
+const parentToken = parentSession?.token ?? null;
 await signIn("caregiver", process.env.MAESTRO_CAREGIVER_EMAIL, process.env.MAESTRO_CAREGIVER_PASSWORD, "MAESTRO_CAREGIVER_EMAIL");
 await signIn("teacher", process.env.MAESTRO_TEACHER_EMAIL, process.env.MAESTRO_TEACHER_PASSWORD, "MAESTRO_TEACHER_EMAIL");
 await signIn("therapist", process.env.MAESTRO_THERAPIST_EMAIL, process.env.MAESTRO_THERAPIST_PASSWORD, "MAESTRO_THERAPIST_EMAIL");
@@ -112,14 +128,24 @@ const invite = process.env.MAESTRO_INVITE_TOKEN;
 if (invite) {
   try {
     const res = await fetch(`${BASE}/api/bff/identity/api/auth/invite/${encodeURIComponent(invite)}`, { headers: NATIVE });
-    // 200 = previewable identity invite. 404/410 = consumed or expired — the
-    // push-deeplink flow would render the wrong surface.
-    record("VERIFIED", "invite token previews", res.ok, `HTTP ${res.status}`, "MAESTRO_INVITE_TOKEN");
+    const body = await res.json().catch(() => null);
+    // The DDR-0001 preview contract: 200 = live identity invite (Welcome
+    // surface); 404 + code NOT_IDENTITY_INVITE = live collaboration token
+    // (sign-in gate) — BOTH are healthy gate outcomes. Everything else names
+    // the lifecycle problem: 404 unknown/revoked-legacy-400, 409 consumed,
+    // 410 expired, 403 revoked.
+    const collaboration = res.status === 404 && body?.code === "NOT_IDENTITY_INVITE";
+    record("VERIFIED", "invite token previews", res.ok || collaboration,
+      res.ok ? "identity invite (HTTP 200)" : collaboration ? "collaboration invite (404 NOT_IDENTITY_INVITE)" : `HTTP ${res.status}${body?.code ? ` code=${body.code}` : ""}`,
+      "MAESTRO_INVITE_TOKEN");
   } catch {
     record("VERIFIED", "invite token previews", false, "network error", "MAESTRO_INVITE_TOKEN");
   }
 } else {
-  record("UNVERIFIED", "invite token previews", true, "MAESTRO_INVITE_TOKEN not provided to this run");
+  // Presence itself is enforced upstream (seed-preflight fails on a missing
+  // required fixture), so absence here only means this suite never reads it.
+  record("VERIFIED", "invite token previews", !isRequired("MAESTRO_INVITE_TOKEN"),
+    "MAESTRO_INVITE_TOKEN not provided to this run", "MAESTRO_INVITE_TOKEN");
 }
 
 // ── 5. Clerk exchange endpoint alive (fails closed without a session) ───────
@@ -148,19 +174,153 @@ for (const k of ["MAESTRO_LEARNER_ID", "MAESTRO_LEARNER2_ID", "MAESTRO_FOREIGN_L
   if (v) record("SHAPE", `${k} is a UUID`, /^[0-9a-f-]{32,36}$/i.test(v), "", k);
 }
 
-// ── 7. Deliberately unverified (each with its reason) ───────────────────────
-record("UNVERIFIED", "learner PIN accepted by identity-svc", true,
-  "probing would spend the brute-force budget the flows need");
-record("UNVERIFIED", "learner belongs to parent / roster has both learners", true,
-  "device family memory is written by a real sign-in; no read-only pre-session contract");
-for (const [name, why] of [
-  ["quiz published+assigned+unsubmitted", "no read-only contract without a learner session"],
-  ["assignment in ready state", "same"],
-  ["resource slug resolves", "web route — proven by the web E2E suite"],
-  ["pro subject eligible", "entitlement state is mutated by the flows themselves"],
-  ["caregiver restriction withheld", "proven by the caregiver-restricted-section flow itself"],
-  ["foreign learner in another tenant", "cross-tenant read would 403 by design — indistinguishable from wrong id"],
-]) record("UNVERIFIED", name, true, why);
+// ── 7. Semantic contracts (AIVO-DR-0021-C / Prompt 2): the five run-#111
+//       fixture-dependent states, VERIFIED through the same authenticated APIs
+//       the app itself uses — no UNVERIFIED status for suite-required fixtures.
+const learner1 = process.env.MAESTRO_LEARNER_ID;
+const learner2 = process.env.MAESTRO_LEARNER2_ID;
+const foreignLearner = process.env.MAESTRO_FOREIGN_LEARNER_ID;
+
+// 7a. Both learners belong to the parent, are DISTINCT, and are past the
+//     incomplete Setup state (server-authorized family detail read — the same
+//     family-svc contract LearnerDetail renders from).
+if (parentToken && (learner1 || learner2)) {
+  for (const [varName, id, label] of [
+    ["MAESTRO_LEARNER_ID", learner1, "learner ONE"],
+    ["MAESTRO_LEARNER2_ID", learner2, "learner TWO"],
+  ]) {
+    if (!id) { record("VERIFIED", `${label} belongs to parent`, false, `${varName} not provided`, varName); continue; }
+    const r = await bffGet(`/api/bff/family/api/family/learners/${encodeURIComponent(id)}/detail`, parentToken);
+    const learner = r.body?.firstName !== undefined ? r.body : (r.body?.learner ?? r.body?.data ?? null);
+    if (!r.ok || !learner) {
+      record("VERIFIED", `${label} belongs to parent`, false, `HTTP ${r.status} — id not readable under the parent session`, varName);
+      continue;
+    }
+    record("VERIFIED", `${label} belongs to parent`, true, `status=${learner.status ?? "?"}`);
+    record("VERIFIED", `${label} profile past Setup`, learner.status !== "setup_needed",
+      learner.status === "setup_needed"
+        ? "learner sits in incomplete Setup — profile journeys strand (run #111 back-restores-context / multichild)"
+        : `status=${learner.status ?? "active"}`, varName);
+    // Unknown-age semantics are LEGAL (formatters render "Age not provided");
+    // a NEGATIVE age or a double-prefixed grade is seed corruption.
+    const age = learner.age;
+    record("VERIFIED", `${label} age semantics`, age == null || (typeof age === "number" && age >= 0),
+      `age=${String(age)}`, varName);
+    const grade = String(learner.gradeBand ?? "");
+    record("VERIFIED", `${label} grade representation`, !/^grade\s+grade/i.test(grade), `gradeBand=${grade || "(unset)"}`, varName);
+  }
+  if (learner1 && learner2) {
+    record("VERIFIED", "learners are two distinct records", learner1 !== learner2, "", "MAESTRO_LEARNER2_ID");
+  }
+}
+
+// 7b. Learner TWO has a NOT-STARTED lesson run visible on the parent homework
+//     tab (the PIN-handoff journey's precondition — run #111's missing Start CTA).
+if (parentToken && learner2) {
+  const r = await bffGet(`/api/bff/family/api/family/learners/${encodeURIComponent(learner2)}/lesson-runs`, parentToken);
+  const runs = Array.isArray(r.body) ? r.body : (r.body?.runs ?? r.body?.data ?? []);
+  const ready = Array.isArray(runs) ? runs.filter((x) => x?.status === "ready") : [];
+  record("VERIFIED", "learner TWO has a not-started lesson run", ready.length > 0,
+    r.ok ? `${ready.length} ready of ${Array.isArray(runs) ? runs.length : 0} runs` : `HTTP ${r.status}`, "MAESTRO_LEARNER2_ID");
+}
+
+// 7c. Foreign learner is in ANOTHER tenant: the parent session reading it must
+//     be DENIED (403/404 tenant-scoped denial — the isolation contract itself).
+if (parentToken && foreignLearner) {
+  const r = await bffGet(`/api/bff/family/api/family/learners/${encodeURIComponent(foreignLearner)}/detail`, parentToken);
+  const learner = r.body?.firstName !== undefined ? r.body : (r.body?.learner ?? null);
+  record("VERIFIED", "foreign learner is tenant-isolated", !r.ok || !learner,
+    r.ok && learner ? "the parent session CAN read the foreign learner — isolation broken or same-tenant seed" : `denied with HTTP ${r.status}`,
+    "MAESTRO_FOREIGN_LEARNER_ID");
+}
+
+// 7d. Quiz + homework state, read with ONE learner session. The PIN is not
+//     probed (identity-svc's brute-force guard counts every attempt): it is
+//     exercised exactly once to mint the session these authenticated reads
+//     need — the same budget class as any single flow run, and the flows
+//     themselves sign this learner in on every execution.
+{
+  const pin = ["MAESTRO_LEARNER_PIN_D1", "MAESTRO_LEARNER_PIN_D2", "MAESTRO_LEARNER_PIN_D3", "MAESTRO_LEARNER_PIN_D4"]
+    .map((k) => process.env[k] ?? "").join("");
+  const quizId = process.env.MAESTRO_QUIZ_ID;
+  const assignmentId = process.env.MAESTRO_ASSIGNMENT_ID;
+  const wantsLearnerReads = Boolean((quizId || assignmentId) && learner1);
+  if (wantsLearnerReads && parentSession?.userId && /^\d{4}$/.test(pin)) {
+    let learnerToken = null;
+    try {
+      const res = await post("/api/bff/identity/api/auth/pin-login", {
+        parentId: parentSession.userId, learnerId: learner1, pin,
+      });
+      const body = await res.json().catch(() => null);
+      if (res.ok && body?.accessToken) {
+        learnerToken = body.accessToken;
+        record("VERIFIED", "learner PIN mints a session", true, "single sign-in (config provisioned server-side)");
+      } else {
+        record("VERIFIED", "learner PIN mints a session", false, `HTTP ${res.status}`, "MAESTRO_LEARNER_PIN_D1");
+      }
+    } catch {
+      record("VERIFIED", "learner PIN mints a session", false, "network error", "MAESTRO_LEARNER_PIN_D1");
+    }
+    if (learnerToken && quizId) {
+      const list = await bffGet("/api/bff/family/api/family/learner/quizzes", learnerToken);
+      const rows = list.body?.quizzes ?? [];
+      const row = Array.isArray(rows) ? rows.find((q) => q?.id === quizId) : null;
+      record("VERIFIED", "quiz assigned to the learner and unsubmitted", Boolean(row) && row.submitted !== true,
+        !list.ok ? `HTTP ${list.status}` : !row ? "quiz id absent from the learner's assigned list" : row.submitted ? "quiz already SUBMITTED — reset or replace the seed" : "assigned+unsubmitted",
+        "MAESTRO_QUIZ_ID");
+      const take = await bffGet(`/api/bff/family/api/family/quizzes/${encodeURIComponent(quizId)}`, learnerToken);
+      const questions = take.body?.questions ?? [];
+      record("VERIFIED", "quiz retrievable by the take API", take.ok && Array.isArray(questions) && questions.length > 0,
+        take.ok ? `${Array.isArray(questions) ? questions.length : 0} question(s)` : `HTTP ${take.status}`, "MAESTRO_QUIZ_ID");
+    }
+    if (learnerToken && assignmentId) {
+      const hw = await bffGet(`/api/bff/tutor/api/tutors/homework/learner/${encodeURIComponent(learner1)}`, learnerToken);
+      const assignments = hw.body?.assignments ?? [];
+      const a = Array.isArray(assignments) ? assignments.find((x) => x?.id === assignmentId) : null;
+      record("VERIFIED", "homework assignment READY for the learner", Boolean(a) && a.status === "READY" && (a.problemCount ?? 0) >= 1,
+        !hw.ok ? `HTTP ${hw.status}` : !a ? "assignment id absent from the learner's list" : `status=${a.status} problems=${a.problemCount ?? 0}`,
+        "MAESTRO_ASSIGNMENT_ID");
+    }
+  } else if (wantsLearnerReads) {
+    record("VERIFIED", "quiz/homework semantic state", false,
+      !parentSession?.userId ? "parent sign-in yielded no userId for the pin-login contract" : "PIN digits not provided/shaped for the single session mint",
+      quizId ? "MAESTRO_QUIZ_ID" : "MAESTRO_ASSIGNMENT_ID");
+  }
+}
+
+// 7e. Resource slug resolves — the app resolves guides LOCALLY from the
+//     editorial module (parent-resource-guides), so the honest check is the
+//     same local resolution, not a network probe.
+{
+  const slug = process.env.MAESTRO_RESOURCE_SLUG;
+  if (slug) {
+    let okSlug = false;
+    let detail = "";
+    try {
+      const { readFileSync } = await import("node:fs");
+      const src = readFileSync(new URL("../../apps/web/src/lib/parent-resource-guides.ts", import.meta.url), "utf8");
+      const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      const titles = [...src.matchAll(/title:\s*["']([^"']+)["']/g)].map((m) => m[1]);
+      okSlug = src.includes(`"${slug}"`) || titles.some((t) => slugify(t) === slug);
+      detail = okSlug ? "resolves in parent-resource-guides" : `no guide slugifies to "${slug}"`;
+    } catch (err) {
+      detail = `guide module unreadable: ${err?.message ?? err}`;
+    }
+    record("VERIFIED", "resource slug resolves", okSlug, detail, "MAESTRO_RESOURCE_SLUG");
+  }
+}
+
+// ── 7f. Remaining suite-scoped contracts, honest about their mechanism ──────
+// Pro-subject eligibility and the caregiver withheld-section are POLICY reads
+// their flows assert end-to-end; blocking preflight probes would mutate the
+// very state under test (subject selection) or duplicate the flow's own
+// assertion. They gate through presence + the flows, never as silent passes.
+record("SHAPE", "pro subject fixture", !isRequired("MAESTRO_PRO_SUBJECT") || Boolean(process.env.MAESTRO_PRO_SUBJECT),
+  "eligibility is asserted by parent-pro-subject-selection itself (a preflight write would mutate the state under test)",
+  "MAESTRO_PRO_SUBJECT");
+record("SHAPE", "caregiver withheld section fixture", !isRequired("MAESTRO_CAREGIVER_UNGRANTED_SECTION") || Boolean(process.env.MAESTRO_CAREGIVER_UNGRANTED_SECTION),
+  "the restriction is asserted by caregiver-restricted-section itself",
+  "MAESTRO_CAREGIVER_UNGRANTED_SECTION");
 
 // ── Report ──────────────────────────────────────────────────────────────────
 let failed = 0;

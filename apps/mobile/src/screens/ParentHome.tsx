@@ -13,6 +13,8 @@ import { useTranslations, type TFn } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
+import { initialsFor } from "@mobile/presentation";
+import { learnerMetaLine } from "@mobile/learnerMeta";
 import { LearnerSwitcher } from "@mobile/components/LearnerPicker";
 import {
   CompactEmptyState,
@@ -63,6 +65,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   const { currentUser, screen, setScreen, setDetail, navigate } = useApp();
   const t = useTranslations("mobile.pages.parentHome");
   const tp = useTranslations("parent.home");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const th = useTranslations("home.common");
   const tf = useTranslations("home.freshness");
   const tTutors = useTranslations("tutors");
@@ -551,13 +554,14 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
               >
                 <Card>
                   <View style={s.row}>
-                    <Avatar text={`${l.firstName?.[0] ?? ""}${l.lastName?.[0] ?? ""}`} size={46} />
+                    <Avatar text={initialsFor(l.firstName, l.lastName)} size={46} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                        <Text style={s.name} numberOfLines={1}>{l.firstName} {l.lastName}</Text>
+                        <Text style={s.name} numberOfLines={1}>{[l.firstName, l.lastName].filter((p) => p && p.trim()).join(" ")}</Text>
                         {l.hasIep ? <Tag label={t("iepTag")} tone="info" /> : null}
                       </View>
-                      <Text style={s.meta} numberOfLines={1}>{t("learnerMeta", { age: l.age, grade: l.gradeBand, streak: l.streakDays })}</Text>
+                      {/* Shared normalized meta (§05): never Age 0, never Grade Grade, never undefined. */}
+                      <Text style={s.meta} numberOfLines={1}>{learnerMetaLine(tMeta, l)}</Text>
                     </View>
                     {l.status === "active" ? <Tag label={t("active")} tone="ok" /> : l.status === "setup_needed" ? <Tag label={t("setup")} tone="warn" /> : null}
                     <Icon name="chevron" size={16} color={C.muted} />

@@ -15,9 +15,16 @@ on:
   schedule:
     - cron: "47 5 * * *"
 
+# Evidence-preserving concurrency (AIVO-DR-0021-C · Prompt 2, web workflow
+# reliability):
+#   • Branch/PR runs supersede each other per-ref (cheap, cancellable).
+#   • Main pushes, the nightly schedule, and any other protected event each
+#     get a UNIQUE group (run_id) — a later branch push or main merge can
+#     NEVER cancel a required main/scheduled/release-proof run and erase the
+#     release evidence it was producing.
 concurrency:
-  group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  group: e2e-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main')) && github.ref || format('protected-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
 
 # Least privilege: this workflow only reads the repo.
 permissions:
@@ -47,6 +54,14 @@ jobs:
       - name: Install E2E deps (standalone package)
         working-directory: e2e
         run: npm install --no-audit --no-fund
+
+      # The deterministic fixture manifest (journey-fixture.schema.json) is
+      # consumable by Playwright: staging-lane specs read it through
+      # e2e/utils/fixture-manifest.ts when JOURNEY_FIXTURE_MANIFEST points at a
+      # generated manifest. This hermetic lane (in-process PGlite) needs no
+      # staging fixtures, so the variable is simply absent here — the SAME
+      # suite consumes the SAME manifest on the staging lane
+      # (deploy-staging.yml journey evidence) without a separate contract.
 
       # Negative RBAC + cross-tenant isolation, run EXPLICITLY and first: these
       # are the suites that prove one tenant can never read another's data and
@@ -94,11 +109,34 @@ jobs:
         working-directory: e2e
         run: npx playwright test --project=ui-chromium
 
-      - name: Upload Playwright report
-        if: ${{ !cancelled() }}
+      # Evidence survives EVERY outcome, cancellation included (Prompt 2):
+      # partial reports/traces from an interrupted run are exactly what a
+      # cancellation post-mortem needs, and a report step is never skipped
+      # merely because a prior test step was cancelled.
+      - name: Upload Playwright report (evidence, always)
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: e2e/playwright-report
+          name: playwright-report-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            e2e/playwright-report
+            e2e/test-results
           retention-days: 14
           if-no-files-found: ignore
+
+      # Cancellation is INFRASTRUCTURE, not a product failure: name it so the
+      # closure aggregator (scripts/ci/e2e-closure.mjs) classifies the run as
+      # infrastructure_cancelled instead of red product evidence.
+      - name: Classify cancellation as infrastructure_cancelled
+        if: cancelled()
+        run: |
+          {
+            echo "## E2E verdict: infrastructure_cancelled"
+            echo ""
+            echo "This run was cancelled externally before completing — the partial"
+            echo "Playwright evidence was uploaded above. This is NOT a product"
+            echo "failure; a required (main/scheduled/release-proof) run is never"
+            echo "cancelled by branch activity under this workflow's concurrency"
+            echo "groups, so a cancelled required run means an operator or GitHub"
+            echo "infrastructure stopped it."
+          } >> "$GITHUB_STEP_SUMMARY"

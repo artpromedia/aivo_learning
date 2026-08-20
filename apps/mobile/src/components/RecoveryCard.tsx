@@ -31,7 +31,19 @@ export type RecoveryKind =
   | "app-too-old"
   | "offline-write"
   | "cross-device-conflict"
-  | "verify-delay";
+  | "verify-delay"
+  // added by AIVO-DR-0021-C §06 (handoff §03) — the typed-failure taxonomy that
+  // keeps a 403 distinguishable from a 404 from a 500 on every destination.
+  | "forbidden"
+  | "consumed"
+  | "processing"
+  | "conflict"
+  | "rate-limited"
+  | "upstream-unavailable"
+  | "server-error"
+  | "invalid-response"
+  | "session-expired"
+  | "fixture-unavailable"; // nonproduction builds only (see the guard below)
 
 const ICON_FOR: Record<RecoveryKind, string> = {
   "wrong-role": "care-team",
@@ -49,7 +61,23 @@ const ICON_FOR: Record<RecoveryKind, string> = {
   "offline-write": "refresh",
   "cross-device-conflict": "learners",
   "verify-delay": "shield",
+  forbidden: "lock",
+  consumed: "sessions",
+  processing: "sessions",
+  conflict: "learners",
+  "rate-limited": "shield",
+  "upstream-unavailable": "lock",
+  "server-error": "lock",
+  "invalid-response": "settings",
+  "session-expired": "sessions",
+  "fixture-unavailable": "resources",
 };
+
+// Role / live-region per kind (handoff §03.2): progress-shaped states announce
+// politely as status; authorization losses announce assertively. Everything
+// else keeps the alert role with polite delivery.
+const STATUS_KINDS = new Set<RecoveryKind>(["processing", "offline", "rate-limited", "fixture-unavailable"]);
+const ASSERTIVE_KINDS = new Set<RecoveryKind>(["forbidden", "revoked", "session-expired"]);
 
 export interface RecoveryAction {
   label: string;
@@ -64,6 +92,7 @@ export function RecoveryCard({
   title,
   body,
   detailLine,
+  supportRef,
   actions,
 }: {
   kind: RecoveryKind;
@@ -71,6 +100,12 @@ export function RecoveryCard({
   body: string;
   /** Optional context line (e.g. the canonical link path) — never sensitive data. */
   detailLine?: string | null;
+  /**
+   * Correlation id from the failed server call (x-correlation-id header of the
+   * typed API envelope) — shown selectable so support can find the trace.
+   * Populated for every state whose failure involved a server call; never PII.
+   */
+  supportRef?: string | null;
   actions: RecoveryAction[];
 }) {
   const headingRef = React.useRef<Text>(null);
@@ -79,9 +114,17 @@ export function RecoveryCard({
     const node = headingRef.current && findNodeHandle(headingRef.current);
     if (node) AccessibilityInfo.setAccessibilityFocus(node);
   }, [title]);
+  // Compiled out of store builds (handoff §03.4): a missing test seed cannot be
+  // a user-facing state. Emitted only on staging builds so the hierarchy digest
+  // names the fixture — a diagnostic, never a pass.
+  if (kind === "fixture-unavailable" && process.env.EXPO_PUBLIC_ENV === "production") {
+    return null;
+  }
   const danger = kind === "revoked" || kind === "wrong-account";
+  const role = STATUS_KINDS.has(kind) ? "summary" : "alert"; // native: summary ≈ status
+  const live = ASSERTIVE_KINDS.has(kind) ? "assertive" : ("polite" as const);
   return (
-    <View style={s.card} accessibilityRole="alert" testID={`recovery-${kind}`}>
+    <View style={s.card} accessibilityRole={role} accessibilityLiveRegion={live} testID={`recovery-${kind}`}>
       <View style={[s.bubble, danger && { backgroundColor: C.dangerWashWarm }]}>
         <Icon name={ICON_FOR[kind]} size={22} color={danger ? C.dangerInk : C.primary} />
       </View>
@@ -90,6 +133,11 @@ export function RecoveryCard({
       {/* Selectable (board 1j): the order ref / link path is support context
           the user may need to copy — never sensitive data. */}
       {detailLine ? <Text style={s.detail} numberOfLines={1} selectable>{detailLine}</Text> : null}
+      {supportRef ? (
+        <Text style={s.detail} numberOfLines={1} selectable testID="recovery-support-ref">
+          {supportRef}
+        </Text>
+      ) : null}
       <View style={s.actions}>
         {actions.map((a) => (
           <Pressable

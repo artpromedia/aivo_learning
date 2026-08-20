@@ -75,9 +75,16 @@ test("password-based invite acceptance (new staff/guardian onboarding) is wired"
   assert.match(auth, /\/api\/bff\/identity\/api\/auth\/accept-invite/);
   const welcome = read("apps/mobile/src/screens/WelcomeAccept.tsx");
   assert.match(welcome, /acceptPasswordInvite/);
+  // DDR-0001 (AIVO-DR-0021-C §02): a pending token always opens the
+  // Invitation GATE, which owns the probe and every outcome — Login itself
+  // never calls previewInvite any more (invite-gate-reasons.test.ts pins the
+  // full gate contract).
   const login = read("apps/mobile/src/screens/Login.tsx");
   assert.match(login, /WelcomeAccept/);
-  assert.match(login, /previewInvite/);
+  assert.match(login, /InviteGate/);
+  assert.doesNotMatch(login, /previewInvite/);
+  const gate = read("apps/mobile/src/screens/InviteGate.tsx");
+  assert.match(gate, /previewInvite/);
   // Guardian hand-off routes into onboarding (assessment) for the provisioned child.
   const ctx = read("apps/mobile/src/AppContext.tsx");
   assert.match(ctx, /onboarding\?\.learnerId/);

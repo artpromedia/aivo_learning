@@ -1,0 +1,77 @@
+/**
+ * Invitation-gate contract (DDR-0001, handoff §09.2). Run #111's
+ * push-deeplink-open failed because the app and the flow disagreed on the
+ * signed-out invitation surface — these cases pin the ONE coherent contract:
+ * every well-formed token opens the gate, the gate owns the probe, and every
+ * failure reason has a named branch.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { maskEmail, UNAVAILABLE_TITLE, UNAVAILABLE_BODY } from "../inviteGateModel.ts";
+
+// Paths are anchored to this test file so the suite runs identically from the
+// repo root and from apps/mobile.
+const read = (rel: string) => readFileSync(new URL(`../../${rel}`, import.meta.url), "utf8");
+
+test("every preview status maps to exactly one gate reason", () => {
+  const src = read("src/auth.ts");
+  for (const marker of ["NOT_IDENTITY_INVITE", "409", "410", "403", "429", "identity_valid", "collaboration", "offline", "server_error"]) {
+    assert.match(src, new RegExp(marker), `previewInvite must map ${marker}`);
+  }
+});
+
+test("gate renders a branch for every reason and nothing generic", () => {
+  const src = read("src/screens/InviteGate.tsx");
+  for (const id of ["auth-invite-gate", "auth-invite-gate-signin", "auth-invite-gate-probing", "auth-invite-unavailable-"]) {
+    assert.match(src, new RegExp(id.replace(/[-]/g, "\\-")));
+  }
+  assert.doesNotMatch(src, /Something went wrong/i, "the generic page is prohibited as a terminal state");
+  assert.doesNotMatch(src, /TODO|not implemented/i);
+});
+
+test("every unavailable reason resolves to a title key", () => {
+  for (const reason of ["invalid", "unknown", "expired", "consumed", "revoked", "rate_limited", "offline", "server_error"]) {
+    assert.ok(UNAVAILABLE_TITLE[reason], `UNAVAILABLE_TITLE missing ${reason}`);
+  }
+  // Enumeration safety: invalid and unknown draw the IDENTICAL surface.
+  assert.equal(UNAVAILABLE_TITLE.invalid, UNAVAILABLE_TITLE.unknown);
+});
+
+test("Login routes a pending token to the gate, never to a banner-only sign-in", () => {
+  const src = read("src/screens/Login.tsx");
+  assert.match(src, /InviteGate/);
+  assert.match(src, /setView\("gate"\)/);
+  assert.doesNotMatch(src, /previewInvite/, "the probe belongs to the gate now");
+});
+
+test("addressee is masked on a pre-auth surface", () => {
+  assert.equal(maskEmail("maria.gomez@example.com"), "m•••@example.com");
+  assert.equal(maskEmail(null), null);
+  assert.equal(maskEmail("not-an-email"), null);
+  assert.equal(maskEmail("ab@x.io"), "a••@x.io");
+});
+
+test("every gate copy key exists in the catalog", () => {
+  const en = JSON.parse(read("../web/messages/en.json"));
+  const gate = en.mobile.pages.inviteGate;
+  for (const k of ["secure", "probing", "signInTitle", "signInBody", "signInCta", "returnToSignIn",
+                   "unavailableTitle", "expiredTitle", "consumedTitle", "rateLimitedTitle",
+                   "offlineTitle", "serverErrorTitle", "requestNew", "requestFailed", "safetyNote"]) {
+    assert.ok(typeof gate?.[k] === "string" && gate[k].length > 0, `missing mobile.pages.inviteGate.${k}`);
+  }
+  // …and every reason body the gate can render (explicit map — snake_case
+  // reasons never interpolate into camelCase catalog keys).
+  for (const reason of Object.keys(UNAVAILABLE_TITLE)) {
+    const bodyKey = UNAVAILABLE_BODY[reason];
+    assert.ok(bodyKey, `UNAVAILABLE_BODY missing ${reason}`);
+    assert.ok(typeof gate?.[bodyKey] === "string" && gate[bodyKey].length > 0, `missing mobile.pages.inviteGate.${bodyKey}`);
+  }
+});
+
+test("account-mismatch and consumed recovery exist on the signed-in surface (§02.4)", () => {
+  const src = read("src/screens/AcceptInvite.tsx");
+  assert.match(src, /auth-invite-mismatch/);
+  assert.match(src, /auth-invite-unavailable-consumed/);
+  assert.match(src, /switchAccount/);
+});

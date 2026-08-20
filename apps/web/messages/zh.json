@@ -1472,7 +1472,8 @@
       "homeBody": "做老师布置的测验",
       "sending": "发送中…",
       "submitQuiz": "提交测验  →",
-      "answerPlaceholder": "你的答案"
+      "answerPlaceholder": "你的答案",
+      "submitError": "嗯，刚才没成功——再试一次吧。"
     },
     "lesson": {
       "stages": {
@@ -13789,7 +13790,10 @@
         "declining": "正在拒绝…",
         "declineCta": "拒绝邀请",
         "note": "邀请方家庭控制您的访问权限，可随时更改或撤销。您只能看到他们分享的内容。",
-        "learnerFallback": "你的孩子"
+        "learnerFallback": "你的孩子",
+        "mismatchTitle": "此邀请属于另一个账户",
+        "mismatchBody": "它发给了 {maskedEmail}，而您当前以 {currentEmail} 登录。只能使用受邀账户接受。",
+        "switchAccount": "切换账户"
       },
       "therapistSessions": {
         "saveError": "无法保存该笔记。",
@@ -14378,7 +14382,9 @@
         "finishedTitle": "作业已提交！",
         "finishedBody": "你完成了 {total} 道题中的 {done} 道。",
         "leaveGuard": "你的作业对话仍在进行——现在离开会关闭它。",
-        "xp": "+{xp} XP"
+        "xp": "+{xp} XP",
+        "ingestFailedTitle": "我们无法读取这份作业",
+        "ingestFailedBody": "上传没有处理成功。老师可以再发一次。"
       },
       "parentFocus": {
         "storePrice": "每位学习者每月 {price}——由您的应用商店收费",
@@ -14422,6 +14428,42 @@
         "explainerSkipNote": "跳过也很好 — 有些学习者更喜欢直接开始",
         "notFoundTitle": "找不到这节课",
         "notFoundBody": "它可能已被移除，或链接已过期。"
+      },
+      "inviteGate": {
+        "secure": "安全邀请",
+        "probing": "正在检查您的邀请…",
+        "openingInvitation": "正在打开您的邀请…",
+        "signInTitle": "登录以打开您的邀请",
+        "signInBody": "使用收到此邀请的邮箱登录，我们会立即为您打开。",
+        "signInBodyAddressed": "此邀请发给 {maskedEmail}。使用该邮箱登录，我们会立即为您打开。",
+        "signInCta": "登录以继续",
+        "returnToSignIn": "返回登录",
+        "safetyNote": "邀请仅限使用一次，并会自动过期。在您登录之前，我们绝不会显示学习者的信息。",
+        "unavailableTitle": "此邀请不可用",
+        "unavailableBody": "链接可能不完整或已失效。请索取新的邀请，我们会通知邀请您的人。",
+        "invalidBody": "链接可能不完整或已失效。请索取新的邀请，我们会通知邀请您的人。",
+        "unknownBody": "链接可能不完整或已失效。请索取新的邀请，我们会通知邀请您的人。",
+        "revokedBody": "此邀请已不再适用于您的账户。",
+        "expiredTitle": "此邀请已过期",
+        "expiredBody": "为了安全，邀请仅在 72 小时内有效。请索取新的邀请，我们会通知邀请您的人。",
+        "consumedTitle": "此邀请已被使用",
+        "consumedBody": "一次性邀请无法打开两次。请使用收到邀请的邮箱登录，或索取新的邀请。",
+        "rateLimitedTitle": "当前尝试次数过多",
+        "rateLimitedBody": "请稍候片刻，再试一次。",
+        "offlineTitle": "无法连接 AIVO",
+        "offlineBody": "请检查网络连接——您的邀请仍在等您。",
+        "serverErrorTitle": "我们这边出了点问题",
+        "serverErrorBody": "是我们的问题，不是您的。团队会自动收到这些错误——请再试一次。",
+        "retryAfter": "请在 {seconds} 秒后重试",
+        "tryAgain": "再试一次",
+        "requestNew": "索取新的邀请",
+        "requesting": "正在请求…",
+        "requestSent": "请求已发送",
+        "requestFailed": "我们无法发送该请求——请检查网络连接后重试。",
+        "needHelp": "邀请遇到问题需要帮助？"
+      },
+      "focus": {
+        "resumeIntent": "打开你点按的内容"
       }
     },
     "roleName": {
@@ -14635,6 +14677,63 @@
         "confirmApple": "前往 App Store",
         "opening": "正在打开…",
         "cancel": "取消"
+      },
+      "learnerMeta": {
+        "age": "{age}岁",
+        "ageUnknown": "未填写年龄",
+        "streak": "连续学习{streak}天"
+      }
+    },
+    "recovery": {
+      "notFoundTitle": "找不到该{recordKind}",
+      "notFoundBody": "它可能已被移动，或链接已过期。",
+      "forbiddenTitle": "你没有访问权限",
+      "forbiddenBody": "当前登录不包含对该{recordKind}的访问权限。",
+      "expiredTitle": "此链接已过期",
+      "expiredBody": "为了安全，此链接仅在有限时间内有效。",
+      "consumedTitle": "此链接已被使用",
+      "consumedBody": "一次性链接无法打开两次。",
+      "revokedTitle": "你的访问权限已变更",
+      "revokedBody": "此内容已不再适用于你的账户。",
+      "processingTitle": "仍在准备中",
+      "processingBody": "我们正在准备——通常不到一分钟。",
+      "conflictTitle": "此内容在其他地方有改动",
+      "conflictBody": "两个版本都已显示——选择要保留的那个。",
+      "rateLimitedTitle": "当前尝试次数过多",
+      "rateLimitedBody": "请稍候片刻，再试一次。",
+      "offlineTitle": "无法连接 AIVO",
+      "offlineBody": "请检查网络连接。你在此设备上的内容是安全的。",
+      "upstreamUnavailableTitle": "AIVO 的部分服务不可用",
+      "upstreamUnavailableBody": "我们依赖的一项服务暂时没有响应。",
+      "serverErrorTitle": "我们这边出了点问题",
+      "serverErrorBody": "是我们的问题，不是你的。团队会自动收到这些错误。",
+      "invalidResponseTitle": "我们无法读取返回的数据",
+      "invalidResponseBody": "可能需要更新应用才能打开此内容。",
+      "sessionExpiredTitle": "你的会话已结束",
+      "sessionExpiredBody": "重新登录即可从上次的地方继续。",
+      "fixtureUnavailableTitle": "缺少测试数据：{fixture}",
+      "fixtureUnavailableBody": "此构建指向测试环境，而该页面的种子数据不存在。",
+      "supportRef": "支持参考号 {ref}",
+      "retry": "再试一次",
+      "goHome": "回到主页",
+      "goBack": "返回",
+      "updateApp": "更新 AIVO",
+      "openOnWeb": "在网页中打开",
+      "contactSupport": "联系支持团队",
+      "signIn": "登录",
+      "requestNewLink": "索取新链接",
+      "notifyMe": "准备好后通知我",
+      "keepMine": "保留我的",
+      "keepTheirs": "保留对方的",
+      "recordKind": {
+        "homework": "作业",
+        "quiz": "测验",
+        "learner": "学习者",
+        "assignment": "任务",
+        "article": "文章",
+        "session": "课程",
+        "report": "报告",
+        "invitation": "邀请"
       }
     }
   },

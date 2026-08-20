@@ -11,7 +11,8 @@ import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
-import { RecoveryCard } from "@mobile/components/RecoveryCard";
+import { RecoveryCard, type RecoveryKind } from "@mobile/components/RecoveryCard";
+import { recoveryFor, statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 
@@ -36,30 +37,53 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   const { goBack, canGoBack, navigate } = useApp();
   const intent = useRouteIntent("homework-session");
   const t = useTranslations("mobile.pages.homeworkSession");
+  const tr = useTranslations("mobile.recovery");
   const { theme, a11y } = useLearnerProfile();
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
 
-  const assignmentId = intent?.params.assignmentId ?? "";
+  // Latched into state (handoff §01.2): the record address survives re-render
+  // and refresh from the screen's OWN state; a fresh intent re-addresses it.
+  const [assignmentId, setAssignmentId] = React.useState(intent?.params.assignmentId ?? "");
+  React.useEffect(() => {
+    if (intent?.params.assignmentId) setAssignmentId(intent.params.assignmentId);
+  }, [intent]);
   const assignments = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
 
   const backToHomework = () => {
     if (canGoBack) goBack();
     else navigate("homework");
   };
+  const safeLearnerHome = () => navigate("home");
+
+  // Every honest outcome of this destination renders under ONE root carrying
+  // the assignment id as its record (handoff §04.2): ready / processing /
+  // ingest-failed / not-found each expose a distinct id, so a device run can
+  // classify a failure (fixture vs application) from the hierarchy alone.
+  const wrap = (child: React.ReactNode) => (
+    <View testID="homework-session-root" accessibilityValue={{ text: assignmentId }}>
+      {child}
+    </View>
+  );
 
   if (!assignmentId) {
-    return (
-      <RecoveryCard
-        kind="not-found"
-        title={t("notFoundTitle")}
-        body={t("notFoundBody")}
-        actions={[{ label: t("backToHomework"), onPress: backToHomework }]}
-      />
+    // The intent carried no assignment id — never substitute a record.
+    return wrap(
+      <View testID="homework-session-notfound">
+        <RecoveryCard
+          kind="not-found"
+          title={t("notFoundTitle")}
+          body={t("notFoundBody")}
+          actions={[
+            { label: t("backToHomework"), onPress: backToHomework },
+            { label: tr("goHome"), onPress: safeLearnerHome, kind: "secondary" },
+          ]}
+        />
+      </View>,
     );
   }
 
-  return (
+  return wrap(
     <DataState<HomeworkAssignment[]> r={assignments} isEmpty={() => false}>
       {(list) => {
         const assignment = list.find((a) => a.id === assignmentId);
@@ -67,35 +91,51 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
           // Not this learner's assignment (or deleted): honest not-found —
           // NEVER substituted with the first assignment.
           return (
-            <RecoveryCard
-              kind="not-found"
-              title={t("notFoundTitle")}
-              body={t("notFoundBody")}
-              actions={[{ label: t("backToHomework"), onPress: backToHomework }]}
-            />
+            <View testID="homework-session-notfound">
+              <RecoveryCard
+                kind="not-found"
+                title={t("notFoundTitle")}
+                body={t("notFoundBody")}
+                actions={[
+                  { label: t("backToHomework"), onPress: backToHomework },
+                  { label: tr("goHome"), onPress: safeLearnerHome, kind: "secondary" },
+                ]}
+              />
+            </View>
           );
         }
         if (assignment.status === "PROCESSING") {
+          // Ingestion still running — a polite status, not an alert, and a
+          // seed-shaped signature the flows classify as FIXTURE (§03/§04.2).
           return (
-            <RecoveryCard
-              kind="offline"
-              title={t("processingTitle")}
-              body={t("processingBody")}
-              actions={[
-                { label: t("refresh"), onPress: assignments.reload },
-                { label: t("backToHomework"), onPress: backToHomework, kind: "secondary" },
-              ]}
-            />
+            <View testID="homework-session-processing">
+              <RecoveryCard
+                kind="processing"
+                title={t("processingTitle")}
+                body={t("processingBody")}
+                actions={[
+                  { label: t("refresh"), onPress: assignments.reload },
+                  { label: t("backToHomework"), onPress: backToHomework, kind: "secondary" },
+                ]}
+              />
+            </View>
           );
         }
         if (assignment.status === "FAILED") {
+          // The upload never processed — an APPLICATION/pipeline state, named
+          // distinctly from not-found and processing (§04.2).
           return (
-            <RecoveryCard
-              kind="expired"
-              title={t("failedTitle")}
-              body={t("failedBody")}
-              actions={[{ label: t("backToHomework"), onPress: backToHomework }]}
-            />
+            <View testID="homework-session-ingest-failed">
+              <RecoveryCard
+                kind="server-error"
+                title={t("ingestFailedTitle")}
+                body={t("ingestFailedBody")}
+                actions={[
+                  { label: t("backToHomework"), onPress: backToHomework },
+                  { label: tr("goHome"), onPress: safeLearnerHome, kind: "secondary" },
+                ]}
+              />
+            </View>
           );
         }
         return (
@@ -154,8 +194,9 @@ function SessionBody({
   onTutorHandoff: (tutorId: string) => Promise<boolean>;
 }) {
   const t = useTranslations("mobile.pages.homeworkSession");
+  const tr = useTranslations("mobile.recovery");
   const [session, setSession] = React.useState<HomeworkSessionStart | null>(null);
-  const [startError, setStartError] = React.useState<string | null>(null);
+  const [startError, setStartError] = React.useState<{ kind: RecoveryKind; message: string | null; ref: string | null } | null>(null);
   const [starting, setStarting] = React.useState(false);
   const [messages, setMessages] = React.useState<Msg[]>([]);
   const [draft, setDraft] = React.useState("");
@@ -196,9 +237,22 @@ function SessionBody({
     setStartError(null);
     const r = await api.startHomeworkSession(learnerId, assignment.id);
     setStarting(false);
-    if (r.status === "success" && r.data) setSession(r.data);
-    else setStartError(r.error?.message ?? t("startError"));
-  }, [learnerId, assignment.id, t]);
+    if (r.status === "success" && r.data) {
+      setSession(r.data);
+      return;
+    }
+    // Preserve the typed failure (Prompt 3 defect 3): a 403 renders forbidden
+    // recovery, a 404 not-found, a 5xx server-error with the correlation ref —
+    // never one generic dead end that erases the API envelope. RBAC holds:
+    // no other assignment is ever substituted.
+    const status = statusFromResultEnvelope(r);
+    const kind = recoveryFor({
+      status: status ?? undefined,
+      offline: r.error?.code === "SERVICE_UNREACHABLE" || r.error?.code === "NETWORK",
+      conflictKind: "conflict",
+    });
+    setStartError({ kind, message: r.error?.message ?? null, ref: r.error?.ref ?? null });
+  }, [learnerId, assignment.id]);
 
   React.useEffect(() => { void start(); }, [start]);
 
@@ -241,7 +295,7 @@ function SessionBody({
 
   return (
     <View style={tablet ? { maxWidth: 760 } : undefined}>
-      <Pressable onPress={exitSession} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: 44 }]}>
+      <Pressable onPress={exitSession} accessibilityRole="button" testID="homework-session-save-exit" style={[s.back, cardStyle, { minHeight: 44 }]}>
         <Text style={[s.backText, { color: theme.accent }]}>←  {t("saveExit")}</Text>
       </Pressable>
 
@@ -272,16 +326,30 @@ function SessionBody({
       {starting ? (
         <View style={[s.loading, cardStyle]}><ActivityIndicator color={C.primary} /><Text style={[s.loadingText, { color: theme.textMuted }]}>{t("starting")}</Text></View>
       ) : startError ? (
+        // Typed recovery (Prompt 3 defect 3): the mapped kind decides the
+        // surface; retry only where meaningful; the correlation ref rides the
+        // card for server failures. Session-expired/forbidden re-route rather
+        // than retry-loop.
         <RecoveryCard
-          kind="offline"
+          kind={startError.kind}
           title={t("startErrorTitle")}
-          body={startError}
-          actions={[{ label: t("retry"), onPress: () => void start() }, { label: t("backToHomework"), onPress: exitSession, kind: "secondary" }]}
+          body={startError.message ?? t("startError")}
+          supportRef={
+            (startError.kind === "server-error" || startError.kind === "upstream-unavailable") && startError.ref
+              ? tr("supportRef", { ref: startError.ref })
+              : null
+          }
+          actions={[
+            ...(startError.kind === "forbidden" || startError.kind === "not-found"
+              ? []
+              : [{ label: t("retry"), onPress: () => void start() }]),
+            { label: t("backToHomework"), onPress: exitSession, kind: "secondary" as const },
+          ]}
         />
       ) : session ? (
         <>
           <Text style={[s.section, { color: theme.text }]}>{t("problemsHead")}</Text>
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 10 }} testID="homework-session-problems">
             {problems.map((p, i) => {
               const done = doneSet.has(i);
               return (

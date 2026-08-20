@@ -1472,7 +1472,8 @@
       "homeBody": "Faça os questionários do seu professor",
       "sending": "Enviando…",
       "submitQuiz": "Enviar questionário  →",
-      "answerPlaceholder": "Sua resposta"
+      "answerPlaceholder": "Sua resposta",
+      "submitError": "Ops, isso não funcionou — vamos tentar de novo."
     },
     "lesson": {
       "stages": {
@@ -13789,7 +13790,10 @@
         "declining": "Recusando…",
         "declineCta": "Recusar convite",
         "note": "A família que convida controla seu acesso e pode alterá-lo ou removê-lo a qualquer momento. Você só verá o que eles compartilharem.",
-        "learnerFallback": "seu aluno"
+        "learnerFallback": "seu aluno",
+        "mismatchTitle": "Este convite é para outra conta",
+        "mismatchBody": "Ele foi enviado para {maskedEmail}, mas você está conectado como {currentEmail}. Só é possível aceitar com a conta convidada.",
+        "switchAccount": "Trocar de conta"
       },
       "therapistSessions": {
         "saveError": "Não foi possível salvar a nota.",
@@ -14378,7 +14382,9 @@
         "finishedTitle": "Lição entregue!",
         "finishedBody": "Você concluiu {done} de {total} exercícios.",
         "leaveGuard": "Seu chat da lição ainda está aberto — sair agora vai fechá-lo.",
-        "xp": "+{xp} XP"
+        "xp": "+{xp} XP",
+        "ingestFailedTitle": "Não conseguimos ler esta tarefa",
+        "ingestFailedBody": "O envio não foi processado. Seu professor pode mandar de novo."
       },
       "parentFocus": {
         "storePrice": "{price} por mês, por estudante — cobrado pela sua loja de apps",
@@ -14422,6 +14428,42 @@
         "explainerSkipNote": "Pular é uma escolha válida — alguns alunos preferem começar direto",
         "notFoundTitle": "Não encontramos esta sessão",
         "notFoundBody": "Ela pode ter sido removida, ou o link está desatualizado."
+      },
+      "inviteGate": {
+        "secure": "Convite seguro",
+        "probing": "Verificando seu convite…",
+        "openingInvitation": "Abrindo seu convite…",
+        "signInTitle": "Entre para abrir seu convite",
+        "signInBody": "Entre com o e-mail para o qual este convite foi enviado e vamos abri-lo na hora.",
+        "signInBodyAddressed": "Este convite é para {maskedEmail}. Entre com esse e-mail e vamos abri-lo na hora.",
+        "signInCta": "Entrar para continuar",
+        "returnToSignIn": "Voltar ao login",
+        "safetyNote": "Os convites são de uso único e expiram automaticamente. Nunca mostramos os dados do aluno antes de você entrar.",
+        "unavailableTitle": "Este convite não está disponível",
+        "unavailableBody": "O link pode estar incompleto ou não ser mais válido. Peça um novo convite e avisaremos quem convidou você.",
+        "invalidBody": "O link pode estar incompleto ou não ser mais válido. Peça um novo convite e avisaremos quem convidou você.",
+        "unknownBody": "O link pode estar incompleto ou não ser mais válido. Peça um novo convite e avisaremos quem convidou você.",
+        "revokedBody": "Este convite não está mais disponível para a sua conta.",
+        "expiredTitle": "Este convite expirou",
+        "expiredBody": "Por segurança, os convites só funcionam por 72 horas. Peça um novo e avisaremos quem convidou você.",
+        "consumedTitle": "Este convite já foi usado",
+        "consumedBody": "Convites de uso único não podem ser abertos duas vezes. Entre com o e-mail que o recebeu, ou peça um novo.",
+        "rateLimitedTitle": "Muitas tentativas agora",
+        "rateLimitedBody": "Aguarde um momento e tente novamente.",
+        "offlineTitle": "Não foi possível conectar ao AIVO",
+        "offlineBody": "Verifique sua conexão — seu convite continua esperando.",
+        "serverErrorTitle": "Algo deu errado do nosso lado",
+        "serverErrorBody": "A falha é nossa, não sua. A equipe vê esses erros automaticamente — tente novamente.",
+        "retryAfter": "Tente novamente em {seconds} segundos",
+        "tryAgain": "Tentar novamente",
+        "requestNew": "Pedir um novo convite",
+        "requesting": "Enviando pedido…",
+        "requestSent": "Pedido enviado",
+        "requestFailed": "Não foi possível enviar o pedido — verifique sua conexão e tente novamente.",
+        "needHelp": "Precisa de ajuda com um convite?"
+      },
+      "focus": {
+        "resumeIntent": "Abrir o que você tocou"
       }
     },
     "roleName": {
@@ -14635,6 +14677,63 @@
         "confirmApple": "Continuar para a App Store",
         "opening": "Abrindo…",
         "cancel": "Cancelar"
+      },
+      "learnerMeta": {
+        "age": "{age} anos",
+        "ageUnknown": "Idade não informada",
+        "streak": "sequência de {streak} dias"
+      }
+    },
+    "recovery": {
+      "notFoundTitle": "Não encontramos {recordKind}",
+      "notFoundBody": "Pode ter sido movido ou o link está desatualizado.",
+      "forbiddenTitle": "Você não tem acesso a isto",
+      "forbiddenBody": "Seu login não inclui acesso a {recordKind}.",
+      "expiredTitle": "Este link expirou",
+      "expiredBody": "Por segurança, este link só funcionou por tempo limitado.",
+      "consumedTitle": "Este link já foi usado",
+      "consumedBody": "Links de uso único não podem ser abertos duas vezes.",
+      "revokedTitle": "Seu acesso mudou",
+      "revokedBody": "Isto não está mais disponível para a sua conta.",
+      "processingTitle": "Ainda estamos preparando",
+      "processingBody": "Estamos preparando agora — normalmente leva menos de um minuto.",
+      "conflictTitle": "Isto foi alterado em outro lugar",
+      "conflictBody": "As duas versões estão sendo exibidas — escolha qual manter.",
+      "rateLimitedTitle": "Muitas tentativas agora",
+      "rateLimitedBody": "Aguarde um momento e tente novamente.",
+      "offlineTitle": "Não foi possível conectar ao AIVO",
+      "offlineBody": "Verifique sua conexão. Seu trabalho neste dispositivo está seguro.",
+      "upstreamUnavailableTitle": "Parte do AIVO está indisponível",
+      "upstreamUnavailableBody": "Um serviço do qual dependemos não está respondendo agora.",
+      "serverErrorTitle": "Algo deu errado do nosso lado",
+      "serverErrorBody": "A falha é nossa, não sua. A equipe vê esses erros automaticamente.",
+      "invalidResponseTitle": "Não conseguimos ler a resposta",
+      "invalidResponseBody": "O app pode precisar de uma atualização para abrir isto.",
+      "sessionExpiredTitle": "Sua sessão terminou",
+      "sessionExpiredBody": "Entre novamente para continuar de onde parou.",
+      "fixtureUnavailableTitle": "Dados de teste ausentes: {fixture}",
+      "fixtureUnavailableBody": "Esta versão aponta para um ambiente de teste e os dados de exemplo desta tela estão ausentes.",
+      "supportRef": "Referência de suporte {ref}",
+      "retry": "Tentar novamente",
+      "goHome": "Ir para o início",
+      "goBack": "Voltar",
+      "updateApp": "Atualizar o AIVO",
+      "openOnWeb": "Abrir na web",
+      "contactSupport": "Falar com o suporte",
+      "signIn": "Entrar",
+      "requestNewLink": "Pedir um novo link",
+      "notifyMe": "Avise-me quando estiver pronto",
+      "keepMine": "Manter a minha",
+      "keepTheirs": "Manter a outra",
+      "recordKind": {
+        "homework": "essa tarefa de casa",
+        "quiz": "esse questionário",
+        "learner": "esse perfil de aluno",
+        "assignment": "essa tarefa",
+        "article": "esse artigo",
+        "session": "essa sessão",
+        "report": "esse relatório",
+        "invitation": "esse convite"
       }
     }
   },

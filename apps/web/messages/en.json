@@ -3819,7 +3819,8 @@
       "homeBody": "Take quizzes from your teacher",
       "sending": "Sending…",
       "submitQuiz": "Submit quiz  →",
-      "answerPlaceholder": "Your answer"
+      "answerPlaceholder": "Your answer",
+      "submitError": "Hmm, that didn’t work — let’s try again."
     },
     "lesson": {
       "stages": {
@@ -14539,7 +14540,10 @@
         "declining": "Declining…",
         "declineCta": "Decline invitation",
         "note": "The inviting family controls your access and can change or remove it anytime. You'll only ever see what they share.",
-        "learnerFallback": "your learner"
+        "learnerFallback": "your learner",
+        "mismatchTitle": "This invitation is for a different account",
+        "mismatchBody": "It was sent to {maskedEmail}, but you're signed in as {currentEmail}. Accepting only works from the invited account.",
+        "switchAccount": "Switch account"
       },
       "therapistSessions": {
         "saveError": "The note could not be saved.",
@@ -15087,7 +15091,9 @@
         "finishedTitle": "Homework turned in!",
         "finishedBody": "You finished {done} of {total} problems.",
         "leaveGuard": "Your homework chat is still open — leaving now closes it.",
-        "xp": "+{xp} XP"
+        "xp": "+{xp} XP",
+        "ingestFailedTitle": "We couldn't read this homework",
+        "ingestFailedBody": "The upload didn't process. Your teacher can send it again."
       },
       "parentFocus": {
         "storePrice": "{price} per month, per learner — billed by your app store",
@@ -15131,6 +15137,42 @@
         "explainerSkipNote": "Skipping is a fine choice — some learners prefer to jump in",
         "notFoundTitle": "We couldn't find this session",
         "notFoundBody": "It may have been removed, or the link is out of date."
+      },
+      "inviteGate": {
+        "secure": "Secure invitation",
+        "probing": "Checking your invitation…",
+        "openingInvitation": "Opening your invitation…",
+        "signInTitle": "Sign in to open your invitation",
+        "signInBody": "Sign in with the email address this invitation was sent to and we'll open it right away.",
+        "signInBodyAddressed": "This invitation is for {maskedEmail}. Sign in with that email and we'll open it right away.",
+        "signInCta": "Sign in to continue",
+        "returnToSignIn": "Return to sign-in",
+        "safetyNote": "Invitations are single-use and expire automatically. We'll never show learner details before you're signed in.",
+        "unavailableTitle": "This invitation isn't available",
+        "unavailableBody": "The link may be incomplete or no longer valid. Ask for a new invitation and we'll let your inviter know.",
+        "invalidBody": "The link may be incomplete or no longer valid. Ask for a new invitation and we'll let your inviter know.",
+        "unknownBody": "The link may be incomplete or no longer valid. Ask for a new invitation and we'll let your inviter know.",
+        "revokedBody": "This invitation is no longer available for your account.",
+        "expiredTitle": "This invitation has expired",
+        "expiredBody": "For safety, invitations only work for 72 hours. Ask for a new one and we'll let your inviter know.",
+        "consumedTitle": "This invitation was already used",
+        "consumedBody": "Single-use invitations can't be opened twice. Sign in with the email it was sent to, or ask for a new one.",
+        "rateLimitedTitle": "Too many tries right now",
+        "rateLimitedBody": "Give it a moment, then try again.",
+        "offlineTitle": "Can't reach AIVO",
+        "offlineBody": "Check your connection — your invitation is still waiting.",
+        "serverErrorTitle": "Something broke on our side",
+        "serverErrorBody": "It's us, not you. The team sees these automatically — please try again.",
+        "retryAfter": "Try again in {seconds} seconds",
+        "tryAgain": "Try again",
+        "requestNew": "Request a new invitation",
+        "requesting": "Requesting…",
+        "requestSent": "Request sent",
+        "requestFailed": "We couldn't send that request — check your connection and try again.",
+        "needHelp": "Need help with an invitation?"
+      },
+      "focus": {
+        "resumeIntent": "Open what you tapped"
       }
     },
     "caregiverExtras": {
@@ -15302,6 +15344,63 @@
         "confirmApple": "Continue to the App Store",
         "opening": "Opening…",
         "cancel": "Cancel"
+      },
+      "learnerMeta": {
+        "age": "Age {age}",
+        "ageUnknown": "Age not provided",
+        "streak": "{streak}-day streak"
+      }
+    },
+    "recovery": {
+      "notFoundTitle": "We couldn't find that {recordKind}",
+      "notFoundBody": "It may have moved, or the link is out of date.",
+      "forbiddenTitle": "You don't have access to this",
+      "forbiddenBody": "Your sign-in doesn't include access to this {recordKind}.",
+      "expiredTitle": "This link has expired",
+      "expiredBody": "For safety, this link only worked for a limited time.",
+      "consumedTitle": "This link was already used",
+      "consumedBody": "Single-use links can't be opened twice.",
+      "revokedTitle": "Your access has changed",
+      "revokedBody": "This is no longer available for your account.",
+      "processingTitle": "Still getting this ready",
+      "processingBody": "We're preparing it now — usually under a minute.",
+      "conflictTitle": "This changed somewhere else",
+      "conflictBody": "Both versions are shown — pick the one to keep.",
+      "rateLimitedTitle": "Too many tries right now",
+      "rateLimitedBody": "Give it a moment, then try again.",
+      "offlineTitle": "Can't reach AIVO",
+      "offlineBody": "Check your connection. Your work on this device is safe.",
+      "upstreamUnavailableTitle": "Part of AIVO is unavailable",
+      "upstreamUnavailableBody": "A service we depend on isn't answering right now.",
+      "serverErrorTitle": "Something broke on our side",
+      "serverErrorBody": "It's us, not you. The team sees these automatically.",
+      "invalidResponseTitle": "We couldn't read the reply",
+      "invalidResponseBody": "The app may need an update to open this.",
+      "sessionExpiredTitle": "Your session ended",
+      "sessionExpiredBody": "Sign back in to pick up where you left off.",
+      "fixtureUnavailableTitle": "Test data missing: {fixture}",
+      "fixtureUnavailableBody": "This build points at a test environment and the seed for this screen is absent.",
+      "supportRef": "Support reference {ref}",
+      "retry": "Try again",
+      "goHome": "Go to home",
+      "goBack": "Go back",
+      "updateApp": "Update AIVO",
+      "openOnWeb": "Open on web",
+      "contactSupport": "Contact support",
+      "signIn": "Sign in",
+      "requestNewLink": "Request a new link",
+      "notifyMe": "Notify me when it's ready",
+      "keepMine": "Keep mine",
+      "keepTheirs": "Keep theirs",
+      "recordKind": {
+        "homework": "homework",
+        "quiz": "quiz",
+        "learner": "learner",
+        "assignment": "assignment",
+        "article": "article",
+        "session": "session",
+        "report": "report",
+        "invitation": "invitation"
       }
     }
   },

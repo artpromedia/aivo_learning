@@ -1,0 +1,45 @@
+# iOS custom-scheme twin: quiz take surface by id (destination coverage without AASA).
+#
+# WHY THIS EXISTS: the iOS plan used to exclude the whole `deeplink` tag, which hid
+# simulator-provable routing behind one genuinely device-bound constraint (an unsigned
+# simulator build cannot verify Associated Domains, so https universal links open
+# Safari). Custom-scheme delivery has no domain verification, so it runs everywhere —
+# and it exercises the SAME parser → resolver → destination pipeline. Only the transport
+# differs, and the transport is what stays device-lab.
+#
+# Same terminal assertions as deeplink-learner-quiz-cold; same seed.
+appId: com.aivo.mobile
+name: deeplink-learner-quiz-cold-scheme
+tags:
+  - learner
+  - deeplink
+  - custom-scheme
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- stopApp
+- openLink: "aivo://quiz/${MAESTRO_QUIZ_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "quiz-take-root"
+    timeout: 40000
+- assertVisible:
+    id: "quiz-take-root"
+    text: "${MAESTRO_QUIZ_ID}"
+- scrollUntilVisible:
+    element:
+      id: "quiz-take-submit"
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    id: "quiz-take-submit"
+- assertNotVisible:
+    id: "quiz-list-root"
+- assertNotVisible:
+    id: "quiz-take-notfound"

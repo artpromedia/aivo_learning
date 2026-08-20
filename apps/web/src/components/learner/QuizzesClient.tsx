@@ -27,7 +27,7 @@ export function QuizzesClient() {
   const quizzes = useResult(() => api.listQuizzesForLearner(), []);
 
   return (
-    <div className="mx-auto max-w-[900px] px-6 pb-16 pt-2 sm:px-8">
+    <div className="mx-auto max-w-[900px] px-6 pb-16 pt-2 sm:px-8" data-testid="quiz-list-root">
       <div className="mb-5 flex items-center gap-3.5">
         <Link href="/learner" className="flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary">
           <ChevronLeft className="size-4" aria-hidden /> {t("back")}

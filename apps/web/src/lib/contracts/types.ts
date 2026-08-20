@@ -809,6 +809,11 @@ export interface PendingInvite {
   role: "teacher" | "caregiver" | "therapist";
   learnerId: ID;
   invitedAt?: ISODate;
+  /** The address the invitation was sent to, when family-svc discloses it —
+   *  lets the accept surface render the account-mismatch panel (DDR-0001
+   *  handoff §02.4) instead of a generic failure. Optional: absent rows never
+   *  fabricate a mismatch. */
+  invitedEmail?: string;
 }
 
 // Derived teacher calendar event (family-svc GET /api/family/teacher/calendar):

@@ -6,7 +6,8 @@ import type { Role } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
-import { previewInvite, resendMfa, type InvitePreview, type MfaMethod } from "@mobile/auth";
+import { resendMfa, type InvitePreview, type MfaMethod } from "@mobile/auth";
+import { InviteGate } from "@mobile/screens/InviteGate";
 import {
   loadDeviceFamily,
   loadDeviceFamilyOutcome,
@@ -14,6 +15,7 @@ import {
   type FamilyMemoryOutcome,
 } from "@mobile/familyDevice";
 import { PinGate } from "@mobile/screens/PinGate";
+import { initialsFor } from "@mobile/presentation";
 import { WelcomeAccept } from "@mobile/screens/WelcomeAccept";
 import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screens/AuthScreens";
 import { startSsoForEmail } from "@mobile/sso";
@@ -51,8 +53,10 @@ export function Login() {
     setMode(m);
   };
   const [role, setRole] = React.useState<Role>("parent");
-  const [view, setView] = React.useState<"signin" | "pin" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
+  const [view, setView] = React.useState<"signin" | "pin" | "gate" | "welcome" | "mfa" | "forgot" | "reset" | "signup">("signin");
   const [invitePreview, setInvitePreview] = React.useState<InvitePreview | null>(null);
+  // Kept for the manual "How to accept an invitation?" helper only — the gate
+  // owns every token-driven outcome now (DDR-0001).
   const [inviteNotice, setInviteNotice] = React.useState<string | null>(null);
 
   // ADR 0022: when the build runs Clerk (mode dual/clerk + publishable key),
@@ -79,24 +83,15 @@ export function Login() {
   }, [pendingResetToken]);
 
   // An `accept-invite` deep link (email/push) lands an unauthenticated visitor
-  // here. Probe identity first: a recognised token (new staff/guardian account)
-  // → the set-password Welcome screen. Otherwise it's a collaboration invite
-  // for an EXISTING account: acceptance requires the invitee's real session
-  // (family-svc matches the verified email), so we keep the token pending,
-  // ask them to sign in, and the authenticated shell opens the invitation
-  // immediately after sign-in. Never a tokenless role entry.
+  // here. A pending token always opens the GATE; the gate owns the probe and
+  // every outcome (DDR-0001) — it distinguishes identity vs collaboration vs
+  // expired/consumed/revoked/unknown instead of collapsing all failures into a
+  // banner. It promotes an identity token to the Welcome surface itself; a
+  // collaboration token keeps the token held (P2) and asks for sign-in, and the
+  // authenticated shell opens the invitation immediately after sign-in.
+  // Never a tokenless role entry.
   React.useEffect(() => {
-    if (!pendingInviteToken) return;
-    let alive = true;
-    previewInvite(pendingInviteToken).then((r) => {
-      if (!alive) return;
-      if (r.ok) { setInvitePreview(r.invite); setView("welcome"); }
-      else {
-        setView("signin");
-        setInviteNotice(t("inviteNoticePreview"));
-      }
-    });
-    return () => { alive = false; };
+    if (pendingInviteToken) setView("gate");
   }, [pendingInviteToken]);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -179,7 +174,21 @@ export function Login() {
     if (!res.ok) setError(res.message);
   }, [email, submitting]);
 
-  if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
+  if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} learnerId={selectedLearner.id} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
+  if (view === "gate" && pendingInviteToken) {
+    return (
+      // auth-signed-out-root stays on the wrapper so the existing E2E "wait
+      // for mount before openLink" step keeps working (DDR-0001).
+      <View style={{ flex: 1 }} testID="auth-signed-out-root">
+        <InviteGate
+          token={pendingInviteToken}
+          onIdentityInvite={(invite) => { setInvitePreview(invite); setView("welcome"); }}
+          onSignIn={() => setView("signin")} // token stays held (P2)
+          onBack={() => { setPendingInviteToken(null); setView("signin"); }}
+        />
+      </View>
+    );
+  }
   if (view === "welcome" && pendingInviteToken) return <WelcomeAccept token={pendingInviteToken} invite={invitePreview} onBack={() => { setPendingInviteToken(null); setView("signin"); }} />;
   if (view === "mfa" && mfa) {
     return (
@@ -328,7 +337,7 @@ export function Login() {
               {learners.map((l) => (
                 <Pressable key={l.id} onPress={() => { setSelectedLearner(l); setPinError(null); setView("pin"); }} testID={`auth-learner-profile-${l.id}`} accessibilityRole="button" accessibilityLabel={t("signInAs", { role: l.firstName })} style={s.profile}>
                   <View style={[s.profileAvatar, { backgroundColor: kidColor(l.firstName), alignItems: "center", justifyContent: "center" }]}>
-                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 26 }}>{l.firstName[0]}</Text>
+                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 26 }}>{initialsFor(l.firstName)}</Text>
                   </View>
                   <Text style={s.profileName}>{l.firstName}</Text>
                 </Pressable>

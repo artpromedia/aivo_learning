@@ -212,7 +212,8 @@ test("join-organization: rejects an unknown code", { skip: SKIP }, async () => {
       headers: { authorization: `Bearer ${staff.accessToken}` },
       payload: { code: crypto.randomBytes(32).toString("base64url"), email },
     });
-    assert.equal(res.statusCode, 400);
+    // DDR-0001: unknown tokens are a machine-readable 404 (was a generic 400).
+    assert.equal(res.statusCode, 404);
   } finally {
     const { users, sessions, passwordHistory } = await import("@aivo/db");
     const { eq } = await import("drizzle-orm");

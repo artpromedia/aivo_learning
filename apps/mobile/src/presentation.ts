@@ -1,0 +1,67 @@
+/**
+ * Presentation rules for incomplete learner records (design spec AIVO-DR-0021-C §09,
+ * handoff §05). One module, used by both platforms: mobile imports it directly
+ * (`@mobile/presentation`), web through its existing alias to this file.
+ *
+ * Every function here is total: no throw, no "undefined" in output, no fabricated
+ * value. Absence renders as absence — a missing age is null (render nothing or the
+ * localized "Age not provided"), never `Age 0`; a grade never double-prefixes into
+ * `Grade Grade 4`.
+ */
+
+/** g35 · 3-5 · "Grade 4" · 4 → "Grades 3–5" / "Grade 4". Idempotent. */
+export function formatGradeBand(raw: string | number | null | undefined): string | null {
+  if (raw === null || raw === undefined) return null;
+  const s = String(raw).trim();
+  if (!s) return null;
+  const bare = s.replace(/^(grades?\s+)+/i, "").trim(); // strip existing prefix(es) — "Grade Grade 4" normalizes too
+  const gCode = bare.match(/^g(\d)(\d{1,2})$/i); // g35 · g68 · g912
+  if (gCode) return `Grades ${gCode[1]}–${gCode[2]}`;
+  const range = bare.match(/^(\d{1,2})\s*[-–]\s*(\d{1,2})$/); // 3-5
+  if (range) return `Grades ${range[1]}–${range[2]}`;
+  const single = bare.match(/^(\d{1,2})(st|nd|rd|th)?$/i); // 4 · 4th
+  if (single) return `Grade ${single[1]}`;
+  if (/^k$/i.test(bare)) return "Kindergarten";
+  if (/^k-?2$/i.test(bare)) return "Grades K–2";
+  if (/^pre-?k$/i.test(bare)) return "Pre-K";
+  return bare; // already human ("Transition", "Kindergarten")
+}
+
+/** age 0 / null / negative = UNKNOWN. Never rendered as an age. */
+export function formatAge(age: number | null | undefined): string | null {
+  return typeof age === "number" && Number.isFinite(age) && age > 0 ? String(age) : null;
+}
+
+/** Initials from present name parts only: single-name learner → one letter. */
+export function initialsFor(...parts: Array<string | null | undefined>): string {
+  return parts
+    .flatMap((p) => (p ?? "").trim().split(/\s+/))
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+}
+
+/** firstName wins; ids are never names. `fallback` is a localized stand-in. */
+export function displayName(
+  learner: { firstName?: string | null; lastName?: string | null } | null | undefined,
+  fallback: string,
+): string {
+  const first = (learner?.firstName ?? "").trim();
+  if (first) return first;
+  const last = (learner?.lastName ?? "").trim();
+  return last || fallback;
+}
+
+/** Distinguishes a real 0 from a failed read: null = render no chip at all. */
+export function formatStreak(days: number | null | undefined, readFailed: boolean): number | null {
+  if (readFailed) return null;
+  return typeof days === "number" && Number.isFinite(days) && days >= 0 ? days : null;
+}
+
+/** Guard for any interpolation reaching the UI. */
+export function safeText(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  const s = String(v);
+  return s === "undefined" || s === "null" || s === "NaN" ? "" : s;
+}

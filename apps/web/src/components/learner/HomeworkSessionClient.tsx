@@ -98,7 +98,11 @@ export function HomeworkSessionClient({
   };
 
   return (
-    <div className="mx-auto max-w-[760px] px-6 pb-16 pt-2 sm:px-8">
+    <div
+      className="mx-auto max-w-[760px] px-6 pb-16 pt-2 sm:px-8"
+      data-testid="homework-session-root"
+      data-record={assignmentId}
+    >
       <div className="mb-5 flex items-center justify-between">
         <Link href="/learner/homework" className="flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary">
           <ChevronLeft className="size-4" aria-hidden /> {t("title")}
@@ -137,7 +141,7 @@ export function HomeworkSessionClient({
             </div>
           </div>
 
-          <ol className="mb-6 flex flex-col gap-3">
+          <ol className="mb-6 flex flex-col gap-3" data-testid="homework-session-problems">
             {problems.map((p, i) => {
               const choices = problemChoices(p);
               return (
@@ -230,7 +234,12 @@ export function HomeworkSessionClient({
             </p>
           )}
           <div className="flex justify-center">
-            <Button onClick={() => void finish()} disabled={finishing} leftIcon={<CheckCircle2 className="size-5" aria-hidden />}>
+            <Button
+              data-testid="homework-session-save-exit"
+              onClick={() => void finish()}
+              disabled={finishing}
+              leftIcon={<CheckCircle2 className="size-5" aria-hidden />}
+            >
               {finishing
                 ? msg("session.finishing", "Saving…")
                 : msg("session.finish", "I'm all done!")}

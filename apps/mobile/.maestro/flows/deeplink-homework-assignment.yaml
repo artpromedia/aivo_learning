@@ -1,23 +1,27 @@
 # Deep link → assignment-specific homework session (ADR 0021).
 #
 # https://app.aivolearning.com/learner/homework/<assignmentId> maps to the
-# HomeworkSession screen consuming the assignmentId — never the generic intake
-# with the id dropped. The surface is honest about the assignment's state, so
-# the wait accepts EITHER homework-session-only rendering: the ready session
-# ("Your problems") or the named not-found state — the same two-acceptable-
-# surfaces pattern push-deeplink-open uses. Both alternates are copy that ONLY
-# the homework-session surface renders, so a silently dropped link (learner
-# home) still fails loudly.
+# HomeworkSession screen consuming the assignmentId — never the generic intake with the
+# id dropped. The session root carries the assignment id, so the flow asserts the
+# DESTINATION and the RECORD, not one of two acceptable copy strings (run #111's
+# "(Your problems|We couldn't find that homework)" wait could pass on a not-found state
+# and could not distinguish a rotted seed from a dropped link).
 #
-# Prerequisites (staging seed): MAESTRO_ASSIGNMENT_ID should be a READY
-# (ingested) homework assignment belonging to the MAESTRO_LEARNER_NAME learner;
-# if the seed lacks it, the honest not-found copy is asserted instead of a
-# hang.
+# Every honest outcome of the destination is enumerated below, and each is either the
+# pass condition or an explicit failure with a classification:
+#   • ready         → homework-session-problems  (PASS)
+#   • processing    → homework-session-processing (FIXTURE: seed not ingested)
+#   • not found     → homework-session-notfound   (FIXTURE: seed missing/foreign)
+#   • ingest failed → homework-session-ingest-failed (APPLICATION or pipeline)
+#
+# Prerequisites (staging seed): MAESTRO_ASSIGNMENT_ID is a READY (ingested) homework
+# assignment belonging to the MAESTRO_LEARNER_NAME learner.
 appId: com.aivo.mobile
 name: deeplink-homework-assignment
 tags:
   - learner
   - deeplink
+  - universal-link
 ---
 - runFlow:
     file: ../helpers/learner-sign-in.yaml
@@ -30,11 +34,21 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/learner/homework/${MAESTRO_ASSIGNMENT_ID}"
     autoVerify: true
-# Session problem list, or the honest not-found state — both are homework-
-# session copy (mobile.pages.homeworkSession.problemsHead / notFoundTitle).
+# The assignment-specific session screen opened, for THIS assignment.
 - extendedWaitUntil:
-    visible: "(Your problems|We couldn't find that homework)"
+    visible:
+      id: "homework-session-root"
+      text: "${MAESTRO_ASSIGNMENT_ID}"
     timeout: 30000
-# The matching affordance for whichever state rendered: the session header's
-# save-and-exit, or the not-found recovery CTA.
-- assertVisible: "(Save & exit|Back to homework)"
+# Ready session: the problem list and the save-and-exit affordance.
+- assertVisible:
+    id: "homework-session-problems"
+- assertVisible:
+    id: "homework-session-save-exit"
+# Seed-shaped states must NOT be what we landed on — a red here names the fixture.
+- assertNotVisible:
+    id: "homework-session-notfound"
+- assertNotVisible:
+    id: "homework-session-processing"
+- assertNotVisible:
+    id: "homework-session-ingest-failed"

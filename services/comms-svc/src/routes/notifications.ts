@@ -56,6 +56,7 @@ import {
   internalTeacherInviteParentSchema,
   internalContributionNudgeSchema,
   internalInviteExpiryWarningSchema,
+  internalInviteRequestNewSchema,
   internalBrainChangeReminderSchema,
   internalContributionAcknowledgedSchema,
   internalAdminAlertSchema,
@@ -1863,6 +1864,73 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           eventType: "NOTIFICATION_FAILED",
           tenantId: null,
           details: { channel: "email", template: "invite_expiry_warning", to, error: err.message },
+        });
+        return { status: "failed" };
+      }
+    },
+  );
+
+  // DDR-0001 (invite gate) — a stale-invite holder asked identity-svc's public
+  // POST /api/auth/invite/request-new for a fresh link. identity-svc has
+  // already rotated the token server-side and calls this to tell the INVITER;
+  // the email never carries a token or invite link — the fresh link travels
+  // only through the inviter's own resend flow.
+  app.post(
+    "/api/comms/internal/invite-request-new",
+    { schema: internalInviteRequestNewSchema },
+    async (request, reply) => {
+      // Shared-secret check accepting EITHER env name (INTERNAL_SERVICE_TOKEN /
+      // INTERNAL_SERVICE_KEY) — the strict KEY-only comparison silently 401'd
+      // every dispatch from a sender configured with only the TOKEN name.
+      if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
+        return reply.status(401).send({ error: "Unauthorized" });
+      }
+      const { to, inviterName, inviteeEmail, inviteKind } = (request.body as any) || {};
+      if (!to || !inviteeEmail) {
+        return reply.code(400).send({ error: "to and inviteeEmail required" });
+      }
+      const appUrl = (process.env.WEB_APP_URL || "http://localhost:3000").replace(/\/$/, "");
+      const consoleUrl = appUrl;
+      if (!isConfigured()) {
+        const blocked = emailProviderUnconfigured(reply);
+        if (blocked) return blocked;
+        logger.warn(
+          { to },
+          "Invite request-new notification requested but email not configured (dev mode)",
+        );
+        return { status: "dev_mode", consoleUrl };
+      }
+      const rendered = renderTemplate("invite_request_new", {
+        inviterName,
+        inviteeEmail,
+        inviteKind,
+        consoleUrl,
+      });
+      try {
+        const result = await sendEmail({
+          to,
+          subject: rendered.subject,
+          htmlBody: rendered.html,
+          textBody: rendered.text,
+          tag: "invite_request_new",
+        });
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_SENT",
+          tenantId: null,
+          resourceId: result.messageId ?? null,
+          details: { channel: "email", template: "invite_request_new", to, status: result.status },
+        });
+        return { status: result.status, messageId: result.messageId };
+      } catch (err: any) {
+        logger.error({ err, to }, "Failed to send invite request-new email");
+        await emitCommsAudit({
+          db,
+          request,
+          eventType: "NOTIFICATION_FAILED",
+          tenantId: null,
+          details: { channel: "email", template: "invite_request_new", to, error: err.message },
         });
         return { status: "failed" };
       }

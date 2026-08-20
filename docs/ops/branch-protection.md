@@ -1,0 +1,163 @@
+# Branch governance for `main` — required checks, ruleset, verification
+
+> **Status: governance contract, not a change record.** This document defines
+> what MUST be enforced on `main` and gives the exact operator commands to
+> enforce and verify it. **Running these commands is an operator action.**
+> Nothing in this repository — including this document, any CI job, or any
+> agent — changes branch protection by existing; this document never claims
+> protection *was* changed, only what enforcement must look like and how to
+> read it back.
+>
+> Canonical machine mirror: `scripts/ci/check-branch-protection.mjs`
+> (`REQUIRED_CHECKS`). Change that list and this document **in the same
+> commit** — `scripts/ci/e2e-closure.mjs` consumes the same list for the
+> same-SHA closure verdict.
+
+## 1. Required status checks
+
+Context strings below are the **exact check-run names** GitHub Actions
+produces for this repository (verified against the workflow files on
+2026-08-20): a job without a `name:` reports under its **job id**, and a job
+that `uses:` a reusable workflow reports each called job as
+`<caller-job> / <called-job>`.
+
+| # | Context (exact string) | Workflow (`name:`) | What it proves |
+|---|---|---|---|
+| 1 | `verify` | `.github/workflows/ci.yml` (CI) | Typecheck, lint, unit/contract/route tests, boundary + design gates, build |
+| 2 | `release-gate` | `.github/workflows/ci.yml` (CI) | Zero-tolerance auditor sweep (meta-tests first, every auditor blocks on P0–P3) |
+| 3 | `cross-platform-status` | `.github/workflows/ci.yml` (CI) | CI's gate job — asserts the Mobile workflow concluded green for the same head SHA |
+| 4 | `migration-cycle / migration-cycle` | `.github/workflows/migrations.yml` (Database Migrations), called from ci.yml's `migration-cycle` job via `workflow_call` | Full migration lifecycle (up → verify → reviewed down → up) against real Postgres |
+| 5 | `validate` | `.github/workflows/mobile.yml` (Mobile) | Mobile static validation: typecheck, contract + persona tests, parity auditors, Metro export |
+| 6 | `android-e2e` | `.github/workflows/mobile-e2e.yml` (Mobile E2E) | EXECUTED Android device E2E — Maestro flows against an installed APK on an emulator |
+| 7 | `api-e2e` | `.github/workflows/e2e.yml` (E2E (API + UI journeys)) | Web E2E: API journeys + real-browser UI login journeys |
+| 8 | `security-gate` | `.github/workflows/security.yml` (Security & Supply-Chain) | Fail-closed fan-in over gitleaks, dependency-review, trivy (fs+config), kube policy, actions security, SBOM |
+| 9 | `gitleaks` | `.github/workflows/security.yml` (Security & Supply-Chain) | Secret scan (job inside the security workflow) |
+| 10 | `scan` | `.github/workflows/gitleaks.yml` (gitleaks) | Standalone gitleaks workflow (runs on every push/PR without path filters) |
+
+### Deliberately NOT a PR-required context
+
+- `certify / certify` — the release certification produced by
+  `.github/workflows/build-artifacts.yml` (job `certify` calling
+  `agent-certification.yml`, whose job is also `certify`). It triggers on
+  **push to `main`** and `workflow_call`, never on `pull_request`, so
+  requiring it on PRs would make every PR unmergeable. Its enforcement lives
+  in the release path instead: `build-artifacts.yml`'s `manifest` job runs
+  only `if: needs.certify.result == 'success'`, and no deployable release
+  manifest exists without it (`scripts/ci/verify-release-manifest.mjs`).
+  The same-SHA closure aggregator (`scripts/ci/e2e-closure.mjs`) accepts its
+  result as a collected check when certifying a release SHA.
+
+### Known operational property — path-filtered workflows
+
+`mobile.yml` (`validate`) and `mobile-e2e.yml` (`android-e2e`) carry `paths:`
+filters. A PR that touches **none** of those paths produces **no** check run
+for those contexts, and GitHub then holds the PR at "Expected — waiting for
+status". That is the accepted fail-closed posture for this repository: the
+mobile path filters are broad (they include `apps/web/src/**`, the shared
+packages and the lockfile), so a PR that genuinely produces no mobile check is
+rare — and an operator confronted with one should re-trigger by touching a
+filtered path rather than removing the requirement. A job that *runs* and
+*skips* (e.g. `migration-cycle / migration-cycle` when no migration paths
+changed — the `if:` lives on ci.yml's always-triggered caller job) still
+reports a check run and satisfies the requirement.
+
+## 2. Ruleset the operator applies
+
+One repository ruleset on the default branch enforcing, exactly:
+
+- the ten required status checks above (strict / up-to-date-with-base policy),
+- pull requests required with **≥ 1 approving review** and stale-review
+  dismissal,
+- **no force pushes** (`non_fast_forward`),
+- no branch deletion.
+
+### Create (operator action)
+
+```bash
+# From a clone of the repository (owner/repo resolved by gh). REVIEW BEFORE RUNNING.
+gh api "repos/{owner}/{repo}/rulesets" -X POST --input - <<'JSON'
+{
+  "name": "main-governance-aivo-dr-0021c",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          { "context": "verify" },
+          { "context": "release-gate" },
+          { "context": "cross-platform-status" },
+          { "context": "migration-cycle / migration-cycle" },
+          { "context": "validate" },
+          { "context": "android-e2e" },
+          { "context": "api-e2e" },
+          { "context": "security-gate" },
+          { "context": "gitleaks" },
+          { "context": "scan" }
+        ]
+      }
+    }
+  ]
+}
+JSON
+```
+
+### Update (operator action)
+
+```bash
+# Find the ruleset id, then PUT the corrected document over it.
+gh api "repos/{owner}/{repo}/rulesets" --jq '.[] | {id, name, enforcement}'
+gh api "repos/{owner}/{repo}/rulesets/<RULESET_ID>" -X PUT --input ruleset.json
+```
+
+(`ruleset.json` is the same JSON body as the create command.)
+
+## 3. Readback + verification (the only accepted proof)
+
+A ruleset is **verified**, never assumed. The effective-rules endpoint is the
+authoritative readback (note: `GET /repos/{owner}/{repo}/rulesets` lists
+rulesets **without** their `rules` array — do not use the list response as
+proof):
+
+```bash
+# Effective rules on main (aggregates every active ruleset + legacy protection):
+gh api "repos/{owner}/{repo}/rules/branches/main" > ruleset-readback.json
+
+# Validate the readback against this document's contract:
+node scripts/ci/check-branch-protection.mjs --file ruleset-readback.json
+# or:
+gh api "repos/{owner}/{repo}/rules/branches/main" | node scripts/ci/check-branch-protection.mjs
+```
+
+`check-branch-protection.mjs` exits `1` listing every missing required
+context, a missing/insufficient PR-review rule, or a missing force-push
+block. `--print-expected` dumps the canonical expectation as JSON — that is
+the machine interface `scripts/ci/e2e-closure.mjs` mirrors.
+
+The same-SHA closure aggregator **requires** this readback: run it as
+
+```bash
+node scripts/ci/e2e-closure.mjs \
+  --sha <40-hex> \
+  --results <collected-results-dir> \
+  --branch-protection ruleset-readback.json
+```
+
+and it returns `NOT_READY` with the named reason
+`branch-protection-not-verified` whenever the readback is absent — an
+unverified ruleset is treated exactly like a failed check.

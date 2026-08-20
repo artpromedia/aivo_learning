@@ -59,6 +59,9 @@ function TabButton({
   return (
     <Pressable
       onPress={onPress}
+      // Stable E2E anchor per destination (nav-tab-home, nav-tab-learners, …):
+      // flows return to a tab by id, never by its localized label (§04).
+      testID={`nav-tab-${item.id.replace(/^__/, "")}`}
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
       // The count belongs in the accessible NAME: a screen-reader user gets

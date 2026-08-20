@@ -2,10 +2,63 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Lock, Check, X, ArrowRight, Shield, AlertTriangle } from "lucide-react";
 import * as api from "@/lib/api";
+import { inviteReasonFromPreview, type InviteReason } from "@/lib/invites/reason";
+import { trackInviteEvent } from "@/lib/invites/analytics";
 
 type Phase = "confirm" | "accepted" | "declined" | "empty" | "error";
+
+/**
+ * Pull the upstream HTTP status back out of the Result error envelope
+ * (`viaServiceWrite` encodes it as code `SVC_<status>` / ref `AIVO-SVC-<status>`
+ * or `AIVO-FAMILY-<status>`), so the terminal state can be reason-mapped
+ * (AIVO-DR-0021-C §02.5) instead of a generic "something went wrong".
+ */
+function statusFromResultError(err?: { code: string; ref?: string }): number | null {
+  if (!err) return null;
+  const fromCode = /^SVC_(\d{3})$/.exec(err.code);
+  if (fromCode) return Number(fromCode[1]);
+  const fromRef = /^AIVO-(?:SVC|FAMILY)-(\d{3})$/.exec(err.ref ?? "");
+  return fromRef ? Number(fromRef[1]) : null;
+}
+
+/** Reason for a failed accept/decline result — offline-aware. */
+function reasonFromResultError(err?: { code: string; ref?: string }): InviteReason {
+  if (err?.code === "SERVICE_UNREACHABLE" && typeof navigator !== "undefined" && !navigator.onLine) {
+    return "offline";
+  }
+  const status = statusFromResultError(err);
+  // No decodable status = the service never answered coherently → server_error.
+  return status == null ? "server_error" : inviteReasonFromPreview(status);
+}
+
+/** Reason-mapped copy for the error phase (mobile.pages.inviteGate.*). */
+const ERROR_TITLE_KEY: Record<InviteReason, string> = {
+  identity_valid: "unavailableTitle",
+  collaboration: "unavailableTitle",
+  invalid: "unavailableTitle",
+  unknown: "unavailableTitle",
+  revoked: "unavailableTitle",
+  expired: "expiredTitle",
+  consumed: "consumedTitle",
+  rate_limited: "rateLimitedTitle",
+  offline: "offlineTitle",
+  server_error: "serverErrorTitle",
+};
+const ERROR_BODY_KEY: Record<InviteReason, string> = {
+  identity_valid: "unavailableBody",
+  collaboration: "unavailableBody",
+  invalid: "invalidBody",
+  unknown: "unknownBody",
+  revoked: "revokedBody",
+  expired: "expiredBody",
+  consumed: "consumedBody",
+  rate_limited: "rateLimitedBody",
+  offline: "offlineBody",
+  server_error: "serverErrorBody",
+};
 
 /**
  * Real (non-demo) invitation accept/decline, reached from the email deep link
@@ -24,9 +77,18 @@ export function AcceptInviteClient({
   currentEmail: string;
   homeHref: string;
 }) {
+  const t = useTranslations("mobile.pages.inviteGate");
   const [phase, setPhase] = React.useState<Phase>("confirm");
   const [busy, setBusy] = React.useState(false);
   const [errMsg, setErrMsg] = React.useState<string | null>(null);
+  // Reason taxonomy for the error phase — set alongside every identified
+  // failure so the terminal state is never a bare "something went wrong".
+  const [errReason, setErrReason] = React.useState<InviteReason | null>(null);
+
+  React.useEffect(() => {
+    // §02.5: the collaboration branch of the invite gate was presented.
+    trackInviteEvent({ event: "invite_gate_shown", reason: "collaboration" });
+  }, []);
 
   const wrongAccount =
     !!inviteEmail && inviteEmail.toLowerCase() !== currentEmail.toLowerCase();
@@ -34,26 +96,48 @@ export function AcceptInviteClient({
   const onAccept = async () => {
     setBusy(true);
     setErrMsg(null);
+    setErrReason(null);
     const res = await api.acceptInvite(token ?? undefined);
     setBusy(false);
     if (res.status === "success") {
-      setPhase((res.data?.accepted.length ?? 0) > 0 ? "accepted" : "empty");
-    } else {
-      setErrMsg(res.error?.message ?? null);
-      setPhase("error");
+      const outcome = (res.data?.accepted.length ?? 0) > 0 ? "accepted" : "empty";
+      trackInviteEvent({ event: "invite_accept_result", outcome });
+      setPhase(outcome);
+      return;
     }
+    const reason = reasonFromResultError(res.error);
+    trackInviteEvent({ event: "invite_accept_result", outcome: reason });
+    if (reason === "consumed") {
+      // 409 on accept = the invite was already used — the empty/consumed
+      // presentation (handoff §02.4), not a generic error.
+      setPhase("empty");
+      return;
+    }
+    setErrMsg(res.error?.message ?? null);
+    setErrReason(reason);
+    setPhase("error");
   };
 
   const onDecline = async () => {
     setBusy(true);
     setErrMsg(null);
+    setErrReason(null);
     const res = await api.declineInvite(token ?? undefined);
     setBusy(false);
-    if (res.status === "success") setPhase("declined");
-    else {
-      setErrMsg(res.error?.message ?? null);
-      setPhase("error");
+    if (res.status === "success") {
+      trackInviteEvent({ event: "invite_accept_result", outcome: "declined" });
+      setPhase("declined");
+      return;
     }
+    const reason = reasonFromResultError(res.error);
+    trackInviteEvent({ event: "invite_accept_result", outcome: reason });
+    if (reason === "consumed") {
+      setPhase("empty");
+      return;
+    }
+    setErrMsg(res.error?.message ?? null);
+    setErrReason(reason);
+    setPhase("error");
   };
 
   return (
@@ -76,7 +160,10 @@ export function AcceptInviteClient({
               </p>
 
               {wrongAccount && (
-                <div className="mt-4 flex items-start gap-2.5 rounded-[14px] bg-amber-50 px-3.5 py-3 text-left">
+                <div
+                  data-testid="invite-mismatch"
+                  className="mt-4 flex items-start gap-2.5 rounded-[14px] bg-amber-50 px-3.5 py-3 text-left"
+                >
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
                   <p className="text-[13px] leading-relaxed text-amber-800">
                     This invitation was sent to <span className="font-extrabold">{inviteEmail}</span>, but
@@ -143,7 +230,7 @@ export function AcceptInviteClient({
           )}
 
           {phase === "empty" && (
-            <>
+            <div data-testid="invite-unavailable-consumed" aria-live="polite">
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
               </div>
@@ -155,27 +242,34 @@ export function AcceptInviteClient({
               <Link href={homeHref} className="mt-5 inline-block text-[14.5px] font-extrabold text-primary">
                 Go to dashboard
               </Link>
-            </>
+            </div>
           )}
 
           {phase === "error" && (
-            <>
+            <div
+              data-testid={errReason ? `invite-unavailable-${errReason}` : "invite-error"}
+              aria-live="polite"
+            >
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
                 <X className="size-[30px] text-error" aria-hidden />
               </div>
-              <h1 className="font-heading text-[23px] font-bold text-ink">Something went wrong</h1>
+              <h1 className="font-heading text-[23px] font-bold text-ink">
+                {errReason ? t(ERROR_TITLE_KEY[errReason]) : "Something went wrong"}
+              </h1>
               <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
-                {errMsg ??
-                  "We couldn't process your invitation. If you haven't verified your email address yet, please do that first and try again."}
+                {errReason
+                  ? t(ERROR_BODY_KEY[errReason])
+                  : (errMsg ??
+                    "We couldn't process your invitation. If you haven't verified your email address yet, please do that first and try again.")}
               </p>
               <button
                 type="button"
                 onClick={() => setPhase("confirm")}
                 className="mt-5 h-[50px] w-full rounded-[14px] bg-primary/10 text-[15px] font-extrabold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
-                Try again
+                {t("tryAgain")}
               </button>
-            </>
+            </div>
           )}
         </div>
       </main>

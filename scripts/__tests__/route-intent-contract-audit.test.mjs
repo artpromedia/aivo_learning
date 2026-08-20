@@ -185,13 +185,15 @@ test("FAILS when serializeNav stops writing persistence v2 (intent carriage regr
 });
 
 test("FAILS when two dynamic workflows collapse onto one screen with no distinguishing subview", () => {
-  // Dropping brain-profile's subview leaves it indistinguishable from the
+  // Dropping the homework tab's subview leaves it indistinguishable from the
   // base learners/[learnerId] row — the exact collapse the check exists for.
+  // (Was the brain-profile row until that route moved to its own dedicated
+  // screen; the mutation must target a row that still shares LearnerDetail.)
   const { code, stdout } = withMutation(
     "apps/mobile/src/routeParity.ts",
     (s) => s.replace(
-      '"learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "brain", queryKeys: ["change"] }',
-      '"learners/[learnerId]/brain-profile": { mobileScreen: "learner-detail", component: "LearnerDetail", queryKeys: ["change"] }',
+      '"learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "homework", queryKeys: ["run"] }',
+      '"learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail", queryKeys: ["run"] }',
     ),
     runAuditor,
   );

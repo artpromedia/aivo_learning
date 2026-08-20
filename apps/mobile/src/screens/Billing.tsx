@@ -756,7 +756,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const periodEnd = lp?.currentPeriodEnd ? new Date(lp.currentPeriodEnd).toDateString() : null;
 
   return (
-    <View>
+    <View testID="billing-root">
       <Pressable onPress={() => setScreen("settings")} style={s.back} accessibilityRole="button">
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
         <Text style={s.backText}>{t("settings")}</Text>
@@ -845,6 +845,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
               return (
                 <PlanStoreCard
                   key={p.id}
+                  testID={`billing-plan-${p.id}`}
                   name={p.name}
                   selected={isChosen}
                   // Selecting a different plan resets BOTH consent affordances:
@@ -1043,7 +1044,10 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       {showCta ? (
-        <View style={{ marginTop: 18 }}>
+        // billing-cta carries the CHOSEN plan id as its record value — the
+        // ?plan assertion is id + state, immune to catalog renames like the
+        // staging "AIVO " prefix (§04.5).
+        <View style={{ marginTop: 18 }} testID="billing-cta" accessibilityValue={{ text: chosen ?? "" }}>
           <GradientButton
             label={
               switching
@@ -1100,6 +1104,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
                 onPress={() => setLearnerSel(l.id)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: on }}
+                testID={`billing-learner-${l.id}`}
                 style={[s.learnerChip, on && s.learnerChipOn]}
               >
                 <Text style={[s.learnerChipText, on && s.learnerChipTextOn]}>{l.firstName}</Text>

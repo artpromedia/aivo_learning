@@ -102,3 +102,9 @@ migrations-audit/
 # Local object-storage fallback for syllabus/curriculum uploads (dev/test)
 /data/
 .next-degraded/
+
+# Downloaded CI evidence (JUnit, hierarchies, screenshots, logcat) pulled for
+# failure classification. Screenshots may show seeded learner names/emails —
+# never committed; the machine-readable classification report of record lives
+# at docs/e2e-closure/ instead.
+/e2e-evidence/

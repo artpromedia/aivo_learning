@@ -1,23 +1,16 @@
-# Deep link → billing with the upgrade CONTEXT applied (ADR 0021).
+# Deep link → billing with the upgrade CONTEXT applied (ADR 0021). MUST NOT REGRESS.
 #
-# https://app.aivolearning.com/parent/billing/upgrade?learnerId=…&plan=premium
-# maps to the Billing screen with BOTH query params consumed: ?plan preselects
-# the target plan (selected = intentPlan) and ?learnerId preselects which
-# learner the checkout is for. The visible proof that ?plan=premium survived
-# the round-trip is the primary CTA naming Premium — every non-busy branch of
-# the CTA label names the CHOSEN plan.
-#
-# Prerequisites (staging seed): the billing plan catalog's premium tier is
-# named "Premium" or "AIVO Premium" (plan card names come from the server
-# catalog — run #108's hierarchy shows staging renamed every tier with the
-# "AIVO " prefix, so the assertions below tolerate it), and
-# MAESTRO_LEARNER_ID is on MAESTRO_PARENT_EMAIL's roster.
+# ?plan preselects the target plan and ?learnerId preselects whose checkout it is. Run
+# #111 passed with copy assertions that tolerate the staging "AIVO " prefix; those are
+# KEPT verbatim and the id/state assertions are added alongside, so the flow can never
+# be broken by a future catalog rename.
 appId: com.aivo.mobile
 name: deeplink-billing-upgrade-context
 tags:
   - parent
   - billing
   - deeplink
+  - universal-link
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
@@ -29,23 +22,39 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/parent/billing/upgrade?learnerId=${MAESTRO_LEARNER_ID}&plan=premium"
     autoVerify: true
-# The billing surface (mobile.pages.billing.title)…
+# The billing surface (mobile.pages.billing.title) — kept from the passing flow.
 - extendedWaitUntil:
     visible: "Billing & Plan"
     timeout: 30000
-# …with the plan picker section and the Premium plan card.
+- assertVisible:
+    id: "billing-root"
+# The plan picker section and the Premium plan card.
 - scrollUntilVisible:
     element:
       text: "Choose a plan"
     direction: DOWN
     timeout: 20000
 - assertVisible: "(AIVO )?Premium"
-# The ?plan=premium context: the plan CTA names Premium as the selection —
-# "Switch to {plan}" (live subscription), "Start {plan} — continue to
-# checkout" / "Start {plan}" (free → paid), or "Keep {plan} Plan" (already
-# premium) — all from mobile.pages.billing.
+# ?plan=premium survived the round trip: the plan card is SELECTED (state, not copy)…
+- assertVisible:
+    id: "billing-plan-premium"
+    selected: true
+# …and the CTA carries the chosen plan as its record value.
+- scrollUntilVisible:
+    element:
+      id: "billing-cta"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: "billing-cta"
+    text: "premium"
+# The historical copy assertion, unchanged.
 - scrollUntilVisible:
     element:
       text: "(Switch to (AIVO )?Premium|Start (AIVO )?Premium.*|Keep (AIVO )?Premium Plan)"
     direction: DOWN
     timeout: 20000
+# ?learnerId=… preselected the right learner's plan management.
+- assertVisible:
+    id: "billing-learner-${MAESTRO_LEARNER_ID}"
+    selected: true

@@ -1,0 +1,57 @@
+# Held link survives a RELAUNCH during sign-in (rule R6 — persisted hold).
+#
+# The sibling flow (deeplink-held-through-signin) signs in IN PLACE because an in-memory
+# hold dies on relaunch. With the persisted, single-use, 15-minute hold from handoff
+# §01.1, the harder case is now provable: link arrives signed out → app is killed and
+# relaunched → the user signs in → the held link still applies, exactly once.
+#
+# This is NEW coverage for a real user path (tap link, phone locks, app is evicted, user
+# comes back and signs in). It must fail on the parent commit and pass on the fix.
+appId: com.aivo.mobile
+name: deeplink-held-through-relaunch
+tags:
+  - parent
+  - deeplink
+  - universal-link
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../helpers/legacy-door.yaml
+- assertVisible:
+    id: "auth-signed-out-root"
+- openLink:
+    link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}"
+    autoVerify: true
+- assertVisible:
+    id: "auth-signed-out-root"
+# Process death mid-hold: relaunch WITHOUT clearing state (the hold is in secure store,
+# the session is not).
+- stopApp
+- launchApp
+- runFlow:
+    file: ../helpers/legacy-door.yaml
+- assertVisible:
+    id: "auth-signed-out-root"
+- runFlow:
+    file: ../helpers/adult-sign-in-in-place.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# The link survived the relaunch and applied.
+- extendedWaitUntil:
+    visible:
+      id: "learner-detail-root"
+      text: "${MAESTRO_LEARNER_ID}"
+    timeout: 30000
+# Single-use: going home and re-entering must NOT re-apply the link.
+- tapOn:
+    id: "nav-tab-home"
+- extendedWaitUntil:
+    notVisible:
+      id: "learner-detail-root"
+    timeout: 15000
+- assertNotVisible:
+    id: "learner-detail-root"

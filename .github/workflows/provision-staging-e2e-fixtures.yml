@@ -26,6 +26,16 @@ on:
         description: Also import the approved v1 assessment bank into the staging platform DB (idempotent; needs STAGING_DATABASE_URL)
         type: boolean
         default: true
+      verb:
+        description: Fixture-controller verb (converge/verify per e2e/fixtures/required-state.yaml)
+        type: choice
+        default: provision
+        options: [provision, verify, reset, renew, cleanup]
+      platform:
+        description: Lease platform for the fixture controller
+        type: choice
+        default: shared
+        options: [shared, android, ios, web]
 
 permissions:
   contents: read
@@ -88,6 +98,104 @@ jobs:
             echo ""
             echo "Then re-run the journey-evidence job on the latest Deploy — Staging run."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # AIVO-DR-0021-C Prompt 2 — the idempotent fixture CONTROLLER. Converges /
+  # verifies the canonical required state (e2e/fixtures/required-state.yaml),
+  # emits the JourneyFixtureManifest as an artifact, and appends a no-secrets
+  # summary. Production hosts and prod-matching namespaces are rejected inside
+  # the controller itself (exit 3) — there is no input that overrides that.
+  # Aliases without a reachable staging API fail HONESTLY with a named
+  # `unimplemented-api:` reason (see scripts/ops/staging-fixture-controller.md),
+  # so a red run here can mean "route must be exposed", not "staging broken" —
+  # read the summary table.
+  fixture-controller:
+    name: Fixture controller — ${{ inputs.verb }} (${{ inputs.platform }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run the controller with the repo's own secrets
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          VERB: ${{ inputs.verb }}
+          PLATFORM: ${{ inputs.platform }}
+          # Same E2E_STAGING_* secrets the provision job already receives —
+          # credentials reach the controller via env only (never argv).
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+          # Optional (empty when unset): lets the controller converge/verify the
+          # learner PIN via the guardian PIN route + the config-read contract.
+          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
+          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
+          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
+          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${E2E_STAGING_PARENT_EMAIL}" ] || [ -z "${E2E_STAGING_PARENT_PASSWORD}" ]; then
+            echo "::error title=Secrets missing::E2E_STAGING_PARENT_EMAIL / E2E_STAGING_PARENT_PASSWORD are not set — set them first, then re-run."
+            exit 1
+          fi
+          mkdir -p .artifacts
+          rc=0
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts "${VERB}" \
+            --base "${BASE_URL}" \
+            --platform "${PLATFORM}" \
+            --manifest-out .artifacts/journey-fixture-manifest.json \
+            --audit-log .artifacts/journey-fixture-audit.jsonl || rc=$?
+          exit "${rc}"
+
+      # The manifest is secret-free by construction (fingerprints only) and the
+      # controller refuses to write one that embeds any secret env value, so
+      # both the summary and the artifact are safe to publish.
+      - name: Append no-secrets summary
+        if: always()
+        env:
+          VERB: ${{ inputs.verb }}
+        run: |
+          set -euo pipefail
+          if [ ! -f .artifacts/journey-fixture-manifest.json ]; then
+            {
+              echo "## Fixture controller — ${VERB}"
+              echo ""
+              echo "No manifest was produced (the controller refused to run — production rejection or a pre-flight failure). See the job log."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node -e '
+            const m = require("./.artifacts/journey-fixture-manifest.json");
+            const lines = [];
+            lines.push(`## Fixture controller — ${process.env.VERB}`);
+            lines.push("");
+            lines.push(`Revision \`${m.fixtureRevision}\` · environment \`${m.environment}\` · lease \`${m.lease.namespace}\` (${m.lease.platform}) expires \`${m.lease.expiresAt}\` · cleanup \`${m.cleanup.status}\``);
+            lines.push("");
+            lines.push("| alias | action | verification | detail |");
+            lines.push("| --- | --- | --- | --- |");
+            for (const e of m.entries) {
+              const mark = e.verification.status === "verified" ? "✅" : "❌";
+              const detail = String(e.verification.detail ?? e.verification.reason ?? "").replace(/\|/g, "\\|").slice(0, 180);
+              lines.push(`| \`${e.alias}\` | ${e.action} | ${mark} ${e.verification.status} | ${detail} |`);
+            }
+            lines.push("");
+            const failed = m.entries.filter((e) => e.verification.status === "failed");
+            const unimpl = failed.filter((e) => String(e.verification.detail).startsWith("unimplemented-api:"));
+            lines.push(`**${m.entries.length - failed.length} verified / ${failed.length} failed** (${unimpl.length} pending a fixture-control API — see scripts/ops/staging-fixture-controller.md).`);
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          '
+
+      - name: Upload the journey-fixture manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-fixture-manifest-${{ github.run_id }}
+          path: |
+            .artifacts/journey-fixture-manifest.json
+            .artifacts/journey-fixture-audit.jsonl
+          if-no-files-found: ignore
 
   import-bank:
     name: Import approved v1 bank into staging (idempotent)

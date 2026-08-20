@@ -50,7 +50,19 @@ export type RecoveryKind =
   | "app-too-old"
   | "offline-write"
   | "cross-device-conflict"
-  | "verify-delay";
+  | "verify-delay"
+  // added by AIVO-DR-0021-C §06 (handoff §03) — the typed-failure taxonomy that
+  // keeps a 403 distinguishable from a 404 from a 500 on every destination.
+  | "forbidden"
+  | "consumed"
+  | "processing"
+  | "conflict"
+  | "rate-limited"
+  | "upstream-unavailable"
+  | "server-error"
+  | "invalid-response"
+  | "session-expired"
+  | "fixture-unavailable"; // nonproduction builds only (mirrors mobile's guard)
 
 const ICON_FOR: Record<RecoveryKind, LucideIcon> = {
   "wrong-role": Users,
@@ -68,10 +80,28 @@ const ICON_FOR: Record<RecoveryKind, LucideIcon> = {
   "offline-write": CloudOff,
   "cross-device-conflict": GitMerge,
   "verify-delay": ShieldQuestion,
+  forbidden: Lock,
+  consumed: Clock,
+  processing: Hourglass,
+  conflict: GitMerge,
+  "rate-limited": ShieldQuestion,
+  "upstream-unavailable": CloudOff,
+  "server-error": CloudOff,
+  "invalid-response": Settings,
+  "session-expired": Clock,
+  "fixture-unavailable": PackageOpen,
 };
 
 /** Kinds whose icon chip renders in the danger wash (mirrors mobile). */
 const DANGER_KINDS = new Set<RecoveryKind>(["revoked", "wrong-account"]);
+
+/**
+ * Role / live-region per kind (handoff §03.2, mirrors mobile): progress-shaped
+ * states are polite `status` regions; authorization losses announce assertively;
+ * everything else stays an `alert` with polite delivery.
+ */
+const STATUS_KINDS = new Set<RecoveryKind>(["processing", "offline", "rate-limited", "fixture-unavailable"]);
+const ASSERTIVE_KINDS = new Set<RecoveryKind>(["forbidden", "revoked", "session-expired"]);
 
 export interface RecoveryStateAction {
   label: string;
@@ -87,21 +117,31 @@ export interface RecoveryStateProps {
   body: string;
   /** Optional context line (e.g. the canonical link path, an order ref) — selectable, never sensitive data. */
   detailLine?: string | null;
+  /**
+   * Correlation id from the failed server call (x-correlation-id) — rendered in
+   * the selectable detail line so support can find the trace. Never PII.
+   */
+  supportRef?: string | null;
   actions: RecoveryStateAction[];
   className?: string;
 }
 
-export function RecoveryState({ kind, title, body, detailLine, actions, className }: RecoveryStateProps) {
+export function RecoveryState({ kind, title, body, detailLine, supportRef, actions, className }: RecoveryStateProps) {
   const headingRef = React.useRef<HTMLHeadingElement>(null);
   React.useEffect(() => {
     // A11y contract (board 1b): focus lands on the heading when the card appears.
     headingRef.current?.focus();
   }, [title]);
+  // Compiled out of production: a missing test seed cannot be a user-facing state.
+  if (kind === "fixture-unavailable" && process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_E2E_FIXTURES) {
+    return null;
+  }
   const danger = DANGER_KINDS.has(kind);
   const Icon = ICON_FOR[kind];
   return (
     <div
-      role="alert"
+      role={STATUS_KINDS.has(kind) ? "status" : "alert"}
+      aria-live={ASSERTIVE_KINDS.has(kind) ? "assertive" : "polite"}
       data-testid={`recovery-${kind}`}
       className={cn(
         "bg-card rounded-card border border-subtle shadow-card px-8 py-10 text-center",
@@ -122,6 +162,14 @@ export function RecoveryState({ kind, title, body, detailLine, actions, classNam
       <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{body}</p>
       {detailLine ? (
         <p className="mx-auto mt-3 max-w-sm select-all truncate font-mono text-[11.5px] text-muted-faint">{detailLine}</p>
+      ) : null}
+      {supportRef ? (
+        <p
+          data-testid="recovery-support-ref"
+          className="mx-auto mt-1.5 max-w-sm select-all truncate font-mono text-[11.5px] text-muted-faint"
+        >
+          {supportRef}
+        </p>
       ) : null}
       <div className="mt-5 flex flex-wrap justify-center gap-2.5">
         {actions.map((a) =>

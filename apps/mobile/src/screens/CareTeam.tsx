@@ -11,6 +11,7 @@ import { Avatar, Tag, Card, GradientButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { RequirementChip, EvidenceStateBadge } from "@mobile/components/ReadinessKit";
+import { initialsFor } from "@mobile/presentation";
 import { consequencePreviewFor, entryForMember, isOrgSource } from "@/lib/readiness/model";
 import { orgLabelKeyFor, parseDueDateInput } from "@mobile/lib/readinessDisplay";
 
@@ -299,7 +300,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
                     return (
                       <Card key={m.id}>
                         <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
-                          <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={42} />
+                          <Avatar text={initialsFor(m.name)} size={42} />
                           <View style={{ flex: 1, minWidth: 0 }}>
                             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 2 }}>
                               <Tag label={m.teamRole} tone="info" />

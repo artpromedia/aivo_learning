@@ -168,6 +168,8 @@ export function LearnerPlanManager({
               return (
                 <div
                   key={planId}
+                  data-testid={`billing-plan-${planId}`}
+                  aria-selected={targetPlan === planId}
                   className={[
                     "rounded-xl border p-4",
                     targetPlan === planId ? "border-primary" : "border-default",
@@ -203,6 +205,11 @@ export function LearnerPlanManager({
                       onClick={() => checkout(planId)}
                       disabled={!agreed || checkoutBusy !== null}
                       variant={targetPlan === planId ? "primary" : "secondary"}
+                      // §04.7: the deep link's target plan is the selected plan,
+                      // and its checkout button is the surface's primary CTA.
+                      {...(targetPlan === planId
+                        ? { "data-testid": "billing-cta", "data-record": planId }
+                        : {})}
                     >
                       {checkoutBusy === planId
                         ? "Starting checkout…"

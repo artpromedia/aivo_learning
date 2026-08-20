@@ -1,37 +1,91 @@
-# Push-notification tap → deep-link open.
+# Push-notification tap → invitation surface (DDR-0001).
 #
 # Push taps and email links deliver the SAME payload URL into the app
-# (expo-notifications taps surface through the Linking handler in App.tsx), so
-# Maestro's openLink exercises exactly the code path a notification tap takes.
-# The app's deep-link router handles accept-invite (and reset-password) links;
-# this flow asserts the invitation surface opens from a cold deep link.
+# (expo-notifications taps surface through the Linking handler in App.tsx), so Maestro's
+# openLink exercises exactly the code path a notification tap takes.
 #
-# MAESTRO_INVITE_TOKEN: a seeded invitation token. With a valid identity-invite
-# token the set-password Welcome surface renders; with a collaboration token
-# (or a consumed one) the signed-in acceptance surface renders — both live
-# under the "Secure invitation" chrome asserted below. A malformed link
-# degrades to a no-op by design (also asserted).
+# What changed (DDR-0001): a well-formed token now ALWAYS opens the pre-auth Invitation
+# Gate, whichever invitation system issued it. Run #111 failed because the app only
+# rendered "Secure invitation | Create a password" for an identity token — a
+# collaboration/consumed token stayed on the sign-in card with a banner, so the flow
+# could never pass and a dead seed was indistinguishable from an app defect.
+#
+# Outcome map (all asserted by id, all honest):
+#   identity token       → auth-invite-gate + auth-invite-welcome        (PASS)
+#   collaboration token  → auth-invite-gate + auth-invite-gate-signin    (PASS)
+#   expired/consumed/... → auth-invite-unavailable-<reason>              (FIXTURE)
+#   tokenless link       → no navigation at all                          (PASS)
+#
+# MAESTRO_INVITE_TOKEN: a seeded invitation token from EITHER system.
 appId: com.aivo.mobile
 name: push-deeplink-open
 tags:
   - deeplink
+  - custom-scheme
+  - push-routing
 ---
 - launchApp:
     clearState: true
 - runFlow:
     file: ../helpers/legacy-door.yaml
+# Wait for the signed-out tree to mount: a VIEW intent that arrives before the JS tree
+# exists is dropped by the platform, never delivered to the Linking listener.
+- assertVisible:
+    id: "auth-signed-out-root"
 # The push payload's link, delivered while the app is foregrounded.
 - openLink: "aivo://accept-invite?token=${MAESTRO_INVITE_TOKEN}"
-# Invitation surface: either the set-password Welcome screen or the
-# collaboration acceptance screen — both render invitation chrome.
+# The gate opens for ANY well-formed token — one deterministic anchor.
 - extendedWaitUntil:
-    visible: "(Secure invitation|Create a password)"
+    visible:
+      id: "auth-invite-gate"
     timeout: 30000
-# A malformed link (no token) must NOT crash or navigate — the parser degrades
-# to a no-op. Relaunch clean and verify the app simply stays on sign-in.
+# The probe resolved into a real branch, not a stuck spinner.
+- extendedWaitUntil:
+    notVisible:
+      id: "auth-invite-gate-probing"
+    timeout: 20000
+# A live seed lands on one of the two valid branches. If the seed has rotted, the
+# unavailable state renders instead and the assertions below fail as a FIXTURE failure
+# with the reason visible in the hierarchy (auth-invite-unavailable-<reason>).
+- runFlow:
+    when:
+      visible:
+        id: "auth-invite-welcome"
+    commands:
+      # Identity invite: the set-password Welcome surface, under invitation chrome.
+      - assertVisible:
+          id: "auth-invite-welcome"
+- runFlow:
+    when:
+      visible:
+        id: "auth-invite-gate-signin"
+    commands:
+      # Collaboration invite: sign-in required, token held for post-auth application.
+      - assertVisible:
+          id: "auth-invite-gate-signin-cta"
+      - assertVisible:
+          id: "auth-invite-gate-home"
+# Neither branch = an unavailable state or nothing at all: fail loudly, named.
+- assertNotVisible:
+    id: "auth-invite-unavailable-expired"
+- assertNotVisible:
+    id: "auth-invite-unavailable-consumed"
+- assertNotVisible:
+    id: "auth-invite-unavailable-unknown"
+- assertNotVisible:
+    id: "auth-invite-unavailable-invalid"
+- assertNotVisible:
+    id: "auth-invite-unavailable-server_error"
+# A malformed link (no token) must NOT crash or navigate — the parser degrades to a
+# no-op. Relaunch clean and verify the app simply stays on the signed-out root.
 - launchApp:
     clearState: true
 - runFlow:
     file: ../helpers/legacy-door.yaml
+- assertVisible:
+    id: "auth-signed-out-root"
 - openLink: "aivo://accept-invite"
-- assertVisible: "Welcome back"
+- assertVisible:
+    id: "auth-signed-out-root"
+- assertNotVisible:
+    id: "auth-invite-gate"

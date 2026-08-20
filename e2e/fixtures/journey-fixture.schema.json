@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/e2e/journey-fixture.schema.json",
+  "title": "Journey fixture manifest",
+  "description": "Manifest emitted by the staging fixture controller and consumed by Android Maestro, iOS Maestro, web Playwright, and journey-evidence suites. Carries logical aliases resolved to concrete staging IDs plus non-secret fingerprints. A manifest never contains a password, PIN, session token, invitation token, or access token.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "fixtureRevision", "environment", "lease", "owner", "generatedAt", "entries", "cleanup"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "fixtureRevision": {
+      "type": "string",
+      "pattern": "^r\\d{4}-\\d{2}-\\d{2}\\.\\d+$",
+      "description": "Revision of required-state.yaml this manifest satisfies (e.g. r2026-08-20.1)."
+    },
+    "environment": {
+      "enum": ["staging", "local", "ci-ephemeral"],
+      "description": "production is intentionally not a member — the controller rejects production hosts and namespaces."
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "platform", "createdAt", "expiresAt"],
+      "properties": {
+        "namespace": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "platform": { "enum": ["android", "ios", "web", "shared"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "owner": {
+      "type": "string",
+      "description": "Owning workflow run (repo/runId/attempt) or `local:<operator>`."
+    },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alias", "resolvedIds", "expectedState", "fingerprints", "verification", "action"],
+        "properties": {
+          "alias": {
+            "enum": [
+              "parent.primary",
+              "learner.alpha",
+              "learner.beta",
+              "learner.foreign",
+              "quiz.assigned_unsubmitted",
+              "homework.ready",
+              "lesson_run.beta_not_started",
+              "invite.identity_new_account",
+              "invite.collaboration_existing_account",
+              "resource.article",
+              "caregiver.restricted",
+              "billing.pro_upgrade_subject",
+              "billing.catalog",
+              "teacher.primary",
+              "therapist.primary",
+              "caregiver.primary",
+              "learner.pin"
+            ]
+          },
+          "resolvedIds": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "maxLength": 512 },
+            "propertyNames": {
+              "not": { "pattern": "(?i)password|token|pin|secret|cookie|authorization" }
+            }
+          },
+          "expectedState": {
+            "type": "object",
+            "additionalProperties": { "type": ["string", "number", "boolean"] }
+          },
+          "fingerprints": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "pattern": "^sha256:[0-9a-f]{12}$" },
+            "description": "sha256:<first 12 hex> of secret values — drift detection without disclosure."
+          },
+          "verification": {
+            "type": "object",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "required": ["status", "detail"],
+                "properties": { "status": { "enum": ["verified", "failed"] }, "detail": { "type": "string" } }
+              },
+              {
+                "additionalProperties": false,
+                "required": ["status", "reason"],
+                "properties": { "status": { "const": "unverified" }, "reason": { "type": "string" } }
+              }
+            ]
+          },
+          "action": { "enum": ["reused", "created", "repaired", "reset", "renewed"] }
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["pending", "reset", "renewed", "complete", "not-required"] },
+        "detail": { "type": "string" }
+      }
+    }
+  }
+}

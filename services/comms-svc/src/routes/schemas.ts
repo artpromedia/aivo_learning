@@ -330,6 +330,10 @@ export const internalInviteExpiryWarningSchema = internalSchema(
   "internalSendInviteExpiryWarning",
   "Internal: send a teacher→parent invite expiry-warning email",
 );
+export const internalInviteRequestNewSchema = internalSchema(
+  "internalSendInviteRequestNew",
+  "Internal: notify an inviter that a fresh invite link was requested (token already rotated)",
+);
 export const internalBrainChangeReminderSchema = internalSchema(
   "internalSendBrainChangeReminder",
   "Internal: send a brain-profile structural-change review reminder email",

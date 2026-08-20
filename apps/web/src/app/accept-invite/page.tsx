@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { previewIdentityInvite } from "@/lib/auth/identity";
+import { inviteReasonFromPreview } from "@/lib/invites/reason";
 import { AcceptInviteClient } from "@/components/invite/AcceptInviteClient";
 import { WelcomeAcceptForm } from "@/components/invite/WelcomeAcceptForm";
 import { InviteUnavailable } from "@/components/invite/InviteUnavailable";
@@ -22,7 +23,10 @@ export const dynamic = "force-dynamic";
  *      verified email, so we bounce through sign-in first.
  *
  * We probe identity-svc first: a recognised token is case (1); otherwise we fall
- * back to the signed-in collaboration flow (2).
+ * back to the signed-in collaboration flow (2). Preview failures map through the
+ * shared invite-reason taxonomy (AIVO-DR-0021-C §02.5) so every terminal state
+ * renders the reason-mapped `InviteUnavailable` surface instead of leaking a
+ * raw HTTP status into the collaboration flow.
  */
 export default async function AcceptInvitePage({
   searchParams,
@@ -38,21 +42,35 @@ export default async function AcceptInvitePage({
     if (preview.ok) {
       const isGuardian = preview.invite.role.toUpperCase() === "PARENT";
       return (
-        <WelcomeAcceptForm
-          token={token}
-          email={preview.invite.email}
-          name={preview.invite.name}
-          role={preview.invite.role}
-          isGuardian={isGuardian}
-          orgName={preview.invite.districtName}
-          schoolName={preview.invite.schoolName}
-        />
+        <div className="contents" data-testid="invite-gate">
+          <WelcomeAcceptForm
+            token={token}
+            email={preview.invite.email}
+            name={preview.invite.name}
+            role={preview.invite.role}
+            isGuardian={isGuardian}
+            orgName={preview.invite.districtName}
+            schoolName={preview.invite.schoolName}
+          />
+        </div>
       );
     }
-    // A 410/409 means the identity invite existed but is expired/already used —
-    // surface that rather than misrouting into the collaboration flow.
-    if (preview.status === 410 || preview.status === 409) {
-      return <InviteUnavailable reason={preview.error} status={preview.status} />;
+    const reason = inviteReasonFromPreview(preview.status, preview.code);
+    // "collaboration" (404 + NOT_IDENTITY_INVITE) is the explicit "this token
+    // belongs to family-svc" signal → the signed-in flow below. "invalid" also
+    // falls through today: the current identity-svc answers 400 for ANY token
+    // it doesn't recognise — including every valid family-svc collaboration
+    // token — so treating it as terminal would break collaboration deep links.
+    // Once identity-svc ships the NOT_IDENTITY_INVITE contract, "invalid" can
+    // join the terminal set. Every other reason (unknown/expired/consumed/
+    // revoked/rate_limited/server_error) is terminal for the identity invite
+    // and renders the reason-mapped state instead of misrouting (§02.5).
+    if (reason !== "collaboration" && reason !== "invalid") {
+      return (
+        <div className="contents" data-testid="invite-gate">
+          <InviteUnavailable reason={reason} token={token} />
+        </div>
+      );
     }
   }
 
@@ -68,11 +86,13 @@ export default async function AcceptInvitePage({
   }
 
   return (
-    <AcceptInviteClient
-      token={token ?? null}
-      inviteEmail={email ?? null}
-      currentEmail={user.email}
-      homeHref={roleHome(user.role)}
-    />
+    <div className="contents" data-testid="invite-gate">
+      <AcceptInviteClient
+        token={token ?? null}
+        inviteEmail={email ?? null}
+        currentEmail={user.email}
+        homeHref={roleHome(user.role)}
+      />
+    </div>
   );
 }

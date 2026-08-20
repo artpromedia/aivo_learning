@@ -7,20 +7,26 @@ import { PinPad } from "@mobile/components/PinPad";
 const CLOUD = require("@assets/cloud-coach.png");
 
 /** Kid-safe PIN entry. The entered code is passed to onUnlock for real verification (identity-svc);
- *  errors (wrong/locked PIN) surface via the `error` prop. */
-export function PinGate({ name, bg, img, onUnlock, error, onExit }: { name: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void }) {
+ *  errors (wrong/locked PIN) surface via the `error` prop.
+ *
+ *  Identity discipline (handoff §04.4): the CALLER decides which learner this
+ *  gate belongs to and passes `learnerId`; the root carries it as the record
+ *  attribute so a flow can prove WHICH child's gate opened — a gate addressed
+ *  to a specific learner never falls back to roster order. `pin-gate-root` /
+ *  `pin-gate-title` are additive; the historical auth-pin-* ids stay. */
+export function PinGate({ name, learnerId, bg, img, onUnlock, error, onExit }: { name: string; learnerId: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void }) {
   const t = useTranslations("mobile.pages.pinGate");
   return (
-    <View style={s.wrap} testID="auth-pin-screen">
-      <View style={s.top}>
+    <View style={s.wrap} testID="pin-gate-root" accessibilityValue={{ text: learnerId }}>
+      <View style={s.top} testID="auth-pin-screen">
         <Pressable onPress={onExit} style={s.exit} testID="auth-pin-exit"><Text style={s.exitText}>←  {t("exitToParent")}</Text></Pressable>
         <View style={s.kidsafe}><Text style={s.kidsafeText}>🔒 {t("kidSafe")}</Text></View>
       </View>
       <View style={s.center}>
         <Image source={CLOUD} style={s.cloud} />
         <View style={s.hi}>
-          {img ? <Image source={img} style={s.avatarImg} /> : <View style={[s.avatar, { backgroundColor: bg }]}><Text style={s.avatarText}>{name[0]}</Text></View>}
-          <Text style={s.hiText}>{t("hi", { name })}</Text>
+          {img ? <Image source={img} style={s.avatarImg} /> : <View style={[s.avatar, { backgroundColor: bg }]}><Text style={s.avatarText}>{name[0] ?? ""}</Text></View>}
+          <Text style={s.hiText} testID="pin-gate-title" accessibilityRole="header">{t("hi", { name })}</Text>
         </View>
         <Text style={s.title}>{t("title")}</Text>
         <Text style={s.sub}>{t("sub")}</Text>

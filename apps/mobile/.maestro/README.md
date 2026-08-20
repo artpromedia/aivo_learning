@@ -65,8 +65,8 @@ The `clerk`-tagged flows cover the adult lanes end to end:
 
 | Flow | Covers | Needs staging fixtures? |
 |---|---|---|
-| `clerk-adult-signin` | Happy path: unified start → email → test OTP → AIVO exchange → signed-in root | Yes (seeded Clerk account); also tagged `clerk-network` |
-| `clerk-email-wrong-code` | An incorrect code fails honestly (app error banner, enumeration-safe copy) and stays recoverable | Yes (same account); also tagged `clerk-network` |
+| `clerk-adult-signin` | Happy path: unified start → email → test OTP → AIVO exchange → signed-in root | Yes (seeded Clerk account); also tagged `clerk-live-network` |
+| `clerk-email-wrong-code` | An incorrect code fails honestly (app error banner, enumeration-safe copy) and stays recoverable | Yes (same account); also tagged `clerk-live-network` |
 | `clerk-start-methods` | Which lanes the build advertises — and that phone/SMS stays **dark** without the flag | No |
 | `clerk-navigation-back` | Every lane is escapable back to the start screen (no dead ends) | No |
 | `clerk-password-escape` | Password lane's "email me a code instead" hatch | No |
@@ -75,7 +75,7 @@ The `clerk`-tagged flows cover the adult lanes end to end:
 Four of the six need no staging fixtures at all, so they keep proving the
 auth surface even when seeded accounts rot.
 
-The two fixture-backed flows also carry the **`clerk-network`** tag: they are
+The two fixture-backed flows also carry the **`clerk-live-network`** tag: they are
 the only flows that require live Clerk Frontend-API round-trips at run time
 (send-code, verify). CI excludes that tag **on iOS only** (the `ios_tags` plan
 in `.github/workflows/mobile-e2e.yml`): on the GitHub macOS runners, iOS

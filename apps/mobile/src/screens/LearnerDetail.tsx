@@ -11,9 +11,12 @@ import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card, EmojiTile, GradientButton } from "@mobile/components/ui";
+import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { CurriculumTab } from "@mobile/components/CurriculumTab";
 import { PinGate } from "@mobile/screens/PinGate";
 import { Icon } from "@mobile/icons";
+import { initialsFor } from "@mobile/presentation";
+import { learnerMetaLine } from "@mobile/learnerMeta";
 
 type TabId = "overview" | "goals" | "progress" | "curriculum" | "brain" | "team" | "homework" | "gradebook";
 const TAB_IDS: readonly TabId[] = ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"];
@@ -38,24 +41,40 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const { detail, role, activeLearnerId, setScreen, navigate } = useApp();
   const intent = useRouteIntent("learner-detail");
   const t = useTranslations("mobile.pages.learnerDetail");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
+  const tr = useTranslations("mobile.recovery");
   // An intent naming a learner is authoritative (deep link / subview route).
   // Otherwise: learner in context, else the guardian's active learner — so
   // arriving from a restored route or a bare link resolves to the learner the
   // rest of the app is showing. NEVER a hardcoded fallback identity: with no
   // learner at all, the honest pick-a-learner guard renders below.
   const id = intent?.learnerContext ?? detail?.id ?? activeLearnerId ?? "";
+  // Tripwire (handoff §04.4): a profile opened for a specific learner NEVER
+  // renders another learner. `id` derives from the intent first, so this can
+  // only fire if the resolution above drifts — fail loudly in dev, not by
+  // silently showing the wrong child (the learners[0] failure mode).
+  if (__DEV__ && intent?.learnerContext && id !== intent.learnerContext) {
+    throw new Error("learner-detail identity mismatch: intent vs rendered learner");
+  }
   // Deterministic subview entry (ADR 0021 / P-04): the route's declared
   // subview (curriculum / brain / homework / gradebook / #fragment alias)
   // opens THAT tab. The requested tab re-applies when a NEW intent arrives
   // (quiz-A → quiz-B style re-entry), then the user tabs freely.
   const requestedTab: TabId | null =
     intent?.subview && (TAB_IDS as readonly string[]).includes(intent.subview) ? (intent.subview as TabId) : null;
+  // A subview this screen cannot honor renders the named recovery state — a
+  // silent default tab would make a broken link indistinguishable from a
+  // working one (handoff §04.3).
+  const unsupportedSubview =
+    intent?.subview && !(TAB_IDS as readonly string[]).includes(intent.subview) ? intent.subview : null;
+  const [subviewDismissed, setSubviewDismissed] = React.useState(false);
   const [tab, setTab] = React.useState<TabId>(requestedTab ?? "overview");
   const intentKey = intent ? `${intent.canonicalPath}|${intent.subview ?? ""}|${intent.receivedAt}` : "";
   const lastAppliedIntent = React.useRef(intentKey);
   React.useEffect(() => {
     if (intentKey && intentKey !== lastAppliedIntent.current) {
       lastAppliedIntent.current = intentKey;
+      setSubviewDismissed(false);
       if (requestedTab) setTab(requestedTab);
     }
   }, [intentKey, requestedTab]);
@@ -98,7 +117,10 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   }
 
   return (
-    <View>
+    // learner-detail-root carries THIS learner's id as its record attribute —
+    // "the right child's profile re-rendered" is an id assertion, never a
+    // display-name regex (handoff §04.3).
+    <View testID="learner-detail-root" accessibilityValue={{ text: id }}>
       <Pressable onPress={() => setScreen(roster)} style={s.back} accessibilityRole="button">
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.muted} /></View>
         <Text style={s.backText}>{t("back")}</Text>
@@ -106,17 +128,19 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
 
       <DataState<Learner | undefined> r={lr} isEmpty={(d) => !d}>
         {(learner) => {
-          const name = `${learner!.firstName} ${learner!.lastName}`;
+          // Present name parts only — a single-name learner renders one name,
+          // never a trailing space or a literal "undefined" (§05).
+          const name = [learner!.firstName, learner!.lastName].filter((p) => p && p.trim()).join(" ");
           return (
             <>
               <View style={s.head}>
-                <Avatar text={`${learner!.firstName?.[0] ?? ""}${learner!.lastName?.[0] ?? ""}`} size={54} />
+                <Avatar text={initialsFor(learner!.firstName, learner!.lastName)} size={54} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <Text style={s.name} numberOfLines={1}>{name}</Text>
                     {learner!.status === "active" ? <Tag label={t("active")} tone="ok" /> : null}
                   </View>
-                  <Text style={s.meta}>{t("metaLine", { age: learner!.age, gradeBand: learner!.gradeBand, streak: learner!.streakDays })}</Text>
+                  <Text style={s.meta}>{learnerMetaLine(tMeta, learner!)}</Text>
                 </View>
               </View>
               {/* LearnerWork is routed for every adult role in App.tsx; "stages"
@@ -147,13 +171,35 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
 
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
                 {TABS.map((tb) => (
-                  <Pressable key={tb.id} onPress={() => setTab(tb.id)} style={[s.tab, tab === tb.id && s.tabActive]}>
+                  // learner-detail-tab-{subview}: the subview assertion is the
+                  // SELECTED state, not the tab's label copy (handoff §04.3).
+                  <Pressable
+                    key={tb.id}
+                    onPress={() => setTab(tb.id)}
+                    testID={`learner-detail-tab-${tb.id}`}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: tab === tb.id }}
+                    style={[s.tab, tab === tb.id && s.tabActive]}
+                  >
                     <Text style={[s.tabText, tab === tb.id && s.tabTextActive]}>{t(tb.label)}</Text>
                   </Pressable>
                 ))}
               </ScrollView>
 
               {(() => {
+                if (unsupportedSubview && !subviewDismissed) {
+                  return (
+                    <View testID="learner-detail-subview-unsupported">
+                      <RecoveryCard
+                        kind="not-found"
+                        title={tr("notFoundTitle", { recordKind: tr("recordKind.learner") })}
+                        body={tr("notFoundBody")}
+                        detailLine={intent?.canonicalPath ?? null}
+                        actions={[{ label: tr("goBack"), onPress: () => setSubviewDismissed(true) }]}
+                      />
+                    </View>
+                  );
+                }
                 const main =
                   tab === "overview" ? (tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />) :
                   tab === "goals" ? <Goals iep={iep.data} /> :
@@ -598,9 +644,21 @@ function HomeworkTab({
     <View style={{ gap: 14 }}>
       <Card>
         <Text style={s.cardHead}>{t("tabHomework")}</Text>
-        <Text style={s.cardSub}>{th("note", { name: learnerName })}</Text>
+        <Text style={s.cardSub} testID="learner-detail-homework-note">{th("note", { name: learnerName })}</Text>
         {runs.length === 0 ? (
-          <Text style={s.cardSub}>{th("empty")}</Text>
+          // Honest empty (Prompt 3 defect 5): when there is genuinely no run,
+          // say so — never fabricate a Start CTA — and offer a safe route to
+          // available work (the learner's work surface).
+          <View testID="learner-detail-homework-empty">
+            <Text style={s.cardSub}>{th("empty")}</Text>
+            <Pressable
+              onPress={() => navigate("learner-work")}
+              accessibilityRole="button"
+              style={[s.runCta, { alignSelf: "flex-start", marginTop: 8 }]}
+            >
+              <Text style={s.runCtaText}>{t("viewWork")}</Text>
+            </Pressable>
+          </View>
         ) : (
           runs.map((run, i) => {
             const highlighted = requestedRunId === run.id;
@@ -623,6 +681,7 @@ function HomeworkTab({
                     onPress={() => { setPinError(null); setPinFor(run); }}
                     accessibilityRole="button"
                     accessibilityLabel={`${cta(run.status)}: ${run.title}`}
+                    testID={run.status === "ready" ? "learner-detail-homework-start" : undefined}
                     style={s.runCta}
                   >
                     <Text style={s.runCtaText}>{cta(run.status)}</Text>
@@ -638,8 +697,11 @@ function HomeworkTab({
       <Modal visible={pinFor != null} animationType="slide" onRequestClose={() => setPinFor(null)}>
         <View style={{ flex: 1, backgroundColor: C.bg }}>
           {pinFor ? (
+            // The PIN gate is pinned to THIS pane's learnerId — a gate opened
+            // for a specific learner NEVER falls back to roster order (§04.4).
             <PinGate
               name={learnerName}
+              learnerId={learnerId}
               bg={C.primary}
               onUnlock={(pin) => void unlock(pinFor, pin)}
               error={pinError ?? undefined}
@@ -726,7 +788,7 @@ function Team({ team, name, onManage }: { team?: TeamMember[]; name: string; onM
         <Text style={s.cardSub}>{t("careTeamSub")}</Text>
         {(team ?? []).map((m, i) => (
           <View key={m.id} style={[s.teamRow, i < (team!.length - 1) && s.kvDivider]}>
-            <Avatar text={m.name.split(" ").map((w) => w[0]).slice(0, 2).join("")} size={38} />
+            <Avatar text={initialsFor(m.name)} size={38} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.teamName} numberOfLines={1}>{m.name}</Text>
               <Text style={s.teamEmail} numberOfLines={1}>{m.email}</Text>

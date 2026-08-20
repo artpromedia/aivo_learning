@@ -70,6 +70,16 @@ export interface NavigateOptions {
   stageTutor?: string | null;
   intent?: RouteIntent | null;
   mode?: NavMode;
+  /**
+   * Seed-parent semantics for contextual deep links (ADR 0021 R4, handoff
+   * §01.4): ensure `screen` is the active destination WITHOUT destroying the
+   * history it already holds. Re-tapping the active destination normally pops
+   * it to root — correct for a tab tap, catastrophic for a router that only
+   * wants "this destination exists under the entry I'm about to push". With
+   * `preserveStack`, navigating to the ACTIVE destination is a no-op and
+   * switching destinations never re-roots an existing stack.
+   */
+  preserveStack?: boolean;
 }
 
 const entry = (screen: string, o: NavigateOptions = {}): NavEntry => ({
@@ -131,8 +141,13 @@ export function navigate(
 
   if (topLevel.has(screen)) {
     // Re-tapping the active destination pops it to its root — the standard
-    // "tap the tab you're on to go back to the top" gesture.
+    // "tap the tab you're on to go back to the top" gesture. A seed-parent
+    // navigation (`preserveStack`) must NOT trigger that gesture: run #111's
+    // deeplink-back-restores-context failed exactly because the router
+    // re-selected the active roster destination before every contextual link,
+    // popping the prior learner's entry before pushing the next one.
     if (screen === active) {
+      if (options.preserveStack) return state;
       const root = state.stacks[screen][0];
       return { trail: state.trail, stacks: { ...state.stacks, [screen]: [root] } };
     }
@@ -143,8 +158,13 @@ export function navigate(
     const existing = state.stacks[screen];
     const stacks = existing ? state.stacks : { ...state.stacks, [screen]: [entry(screen, options)] };
     // An explicit context (e.g. a deep link naming a learner) re-roots the
-    // destination so it renders for THAT learner rather than a stale one.
-    if (existing && (options.detail !== undefined || options.stageTutor !== undefined || options.intent !== undefined)) {
+    // destination so it renders for THAT learner rather than a stale one —
+    // unless this is a preserve-stack seed, which only establishes presence.
+    if (
+      existing &&
+      !options.preserveStack &&
+      (options.detail !== undefined || options.stageTutor !== undefined || options.intent !== undefined)
+    ) {
       return { trail, stacks: { ...state.stacks, [screen]: [entry(screen, options)] } };
     }
     return { trail, stacks };

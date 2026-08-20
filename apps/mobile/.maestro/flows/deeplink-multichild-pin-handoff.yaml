@@ -1,24 +1,27 @@
-# Multi-child deep link → homework tab → PIN handoff pinned to the EXACT
-# learner (ADR 0021 / P-15 + the E2E-PAR-01 identity discipline).
+# Multi-child deep link → homework tab → PIN handoff pinned to the EXACT learner
+# (ADR 0021 / P-15 + the E2E-PAR-01 identity discipline).
 #
-# A parent of two opens learner TWO's homework link. Three identity checks, in
-# order: the profile that opens is learner two's (name in the header), the
-# homework pane's note is written about learner TWO (the {name} interpolation
-# in parent.learnerProfile.homework.note), and the Start CTA's PIN gate greets
-# learner TWO by name (mobile.pages.pinGate.hi) — never the first child on the
-# roster, which was precisely the old learners[0] failure mode.
+# A parent of two opens learner TWO's homework link. Three identity checks, in order,
+# each bound to a RECORD ATTRIBUTE rather than to interpolated copy (run #111 waited on
+# the whole "Homework is light and optional — …" sentence, which breaks on any copy edit
+# and cannot prove which child the pane belongs to):
+#   1. the profile that opens is learner TWO's        (learner-detail-root + id)
+#   2. the homework pane is learner TWO's             (learner-detail-tab-homework selected)
+#   3. the PIN gate is opened FOR learner TWO         (pin-gate-root + id)
+# The greeting copy is still asserted — from the catalog key, with the learner's name —
+# but identity no longer depends on it.
 #
-# Prerequisites (staging seed): MAESTRO_PARENT_EMAIL guards TWO learners —
-# MAESTRO_LEARNER_ID/MAESTRO_LEARNER_A_NAME and MAESTRO_LEARNER2_ID/
-# MAESTRO_LEARNER_B_NAME — and learner two has at least one NOT-STARTED lesson
-# run so a "Start" CTA renders. The flow stops at the PIN gate (no PIN is
-# entered), so the parent session is never handed off.
+# Prerequisites (staging seed): MAESTRO_PARENT_EMAIL guards TWO learners
+# (MAESTRO_LEARNER_ID / MAESTRO_LEARNER2_ID, names A/B) and learner two has at least one
+# NOT-STARTED lesson run so a Start CTA renders. The flow stops at the PIN gate (no PIN
+# is entered), so the parent session is never handed off.
 appId: com.aivo.mobile
 name: deeplink-multichild-pin-handoff
 tags:
   - parent
   - multi-learner
   - deeplink
+  - universal-link
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
@@ -30,24 +33,37 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER2_ID}/homework"
     autoVerify: true
-# Learner TWO's profile, homework tab pane: the note is interpolated with THIS
-# learner's name — a first-child mixup fails here, not at the PIN gate.
+# 1 — learner TWO's profile, by record.
 - extendedWaitUntil:
-    visible: "Homework is light and optional — short, calm practice that builds on what ${MAESTRO_LEARNER_B_NAME} did in class. No pressure."
+    visible:
+      id: "learner-detail-root"
+      text: "${MAESTRO_LEARNER2_ID}"
     timeout: 30000
+# 2 — the requested subview entered deterministically (not a hidden default tab).
+- assertVisible:
+    id: "learner-detail-tab-homework"
+    enabled: true
+- assertVisible:
+    id: "learner-detail-homework-note"
 # Start the not-started run (parent.learnerProfile.homework.start).
 - scrollUntilVisible:
     element:
-      text: "Start"
+      id: "learner-detail-homework-start"
     direction: DOWN
     timeout: 20000
 - tapOn:
-    text: "Start"
-    index: 0
-# The PIN gate greets EXACTLY learner two (mobile.pages.pinGate.hi)…
+    id: "learner-detail-homework-start"
+# 3 — the PIN gate belongs to learner TWO…
 - extendedWaitUntil:
-    visible: "Hi ${MAESTRO_LEARNER_B_NAME}!"
+    visible:
+      id: "pin-gate-root"
+      text: "${MAESTRO_LEARNER2_ID}"
     timeout: 20000
-- assertVisible: "Enter your PIN"
-# …and never the other child.
+- assertVisible:
+    id: "pin-gate-title"
+    text: "Hi ${MAESTRO_LEARNER_B_NAME}!"
+# …and never the other child (the old learners[0] failure mode).
+- assertNotVisible:
+    id: "pin-gate-root"
+    text: "${MAESTRO_LEARNER_ID}"
 - assertNotVisible: "Hi ${MAESTRO_LEARNER_A_NAME}!"

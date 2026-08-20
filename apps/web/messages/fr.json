@@ -1472,7 +1472,8 @@
       "homeBody": "Fais les quiz de ton prof",
       "sending": "Envoi…",
       "submitQuiz": "Envoyer le quiz  →",
-      "answerPlaceholder": "Ta réponse"
+      "answerPlaceholder": "Ta réponse",
+      "submitError": "Oups, ça n’a pas marché — réessayons."
     },
     "lesson": {
       "stages": {
@@ -13789,7 +13790,10 @@
         "declining": "Refus…",
         "declineCta": "Refuser l'invitation",
         "note": "La famille qui vous invite contrôle votre accès et peut le modifier ou le retirer à tout moment. Vous ne verrez que ce qu'elle partage.",
-        "learnerFallback": "votre apprenant"
+        "learnerFallback": "votre apprenant",
+        "mismatchTitle": "Cette invitation est destinée à un autre compte",
+        "mismatchBody": "Elle a été envoyée à {maskedEmail}, mais vous êtes connecté en tant que {currentEmail}. Elle ne peut être acceptée que depuis le compte invité.",
+        "switchAccount": "Changer de compte"
       },
       "therapistSessions": {
         "saveError": "La note n'a pas pu être enregistrée.",
@@ -14378,7 +14382,9 @@
         "finishedTitle": "Devoirs rendus !",
         "finishedBody": "Tu as terminé {done} exercices sur {total}.",
         "leaveGuard": "Ta discussion de devoirs est encore ouverte — partir maintenant la fermera.",
-        "xp": "+{xp} XP"
+        "xp": "+{xp} XP",
+        "ingestFailedTitle": "Nous n'avons pas pu lire ce devoir",
+        "ingestFailedBody": "L'envoi n'a pas été traité. Ton enseignant peut le renvoyer."
       },
       "parentFocus": {
         "storePrice": "{price} par mois et par apprenant — facturé par votre boutique d'applications",
@@ -14422,6 +14428,42 @@
         "explainerSkipNote": "Passer l'aperçu est un choix valable — certains élèves préfèrent se lancer directement",
         "notFoundTitle": "Session introuvable",
         "notFoundBody": "Elle a peut-être été supprimée, ou le lien n’est plus à jour."
+      },
+      "inviteGate": {
+        "secure": "Invitation sécurisée",
+        "probing": "Vérification de votre invitation…",
+        "openingInvitation": "Ouverture de votre invitation…",
+        "signInTitle": "Connectez-vous pour ouvrir votre invitation",
+        "signInBody": "Connectez-vous avec l'adresse e-mail à laquelle cette invitation a été envoyée et nous l'ouvrirons aussitôt.",
+        "signInBodyAddressed": "Cette invitation est destinée à {maskedEmail}. Connectez-vous avec cette adresse et nous l'ouvrirons aussitôt.",
+        "signInCta": "Se connecter pour continuer",
+        "returnToSignIn": "Retour à la connexion",
+        "safetyNote": "Les invitations sont à usage unique et expirent automatiquement. Nous ne montrons jamais les informations d'un apprenant avant votre connexion.",
+        "unavailableTitle": "Cette invitation n'est pas disponible",
+        "unavailableBody": "Le lien est peut-être incomplet ou n'est plus valide. Demandez une nouvelle invitation et nous préviendrons la personne qui vous a invité.",
+        "invalidBody": "Le lien est peut-être incomplet ou n'est plus valide. Demandez une nouvelle invitation et nous préviendrons la personne qui vous a invité.",
+        "unknownBody": "Le lien est peut-être incomplet ou n'est plus valide. Demandez une nouvelle invitation et nous préviendrons la personne qui vous a invité.",
+        "revokedBody": "Cette invitation n'est plus disponible pour votre compte.",
+        "expiredTitle": "Cette invitation a expiré",
+        "expiredBody": "Par sécurité, les invitations ne fonctionnent que 72 heures. Demandez-en une nouvelle et nous préviendrons la personne qui vous a invité.",
+        "consumedTitle": "Cette invitation a déjà été utilisée",
+        "consumedBody": "Les invitations à usage unique ne peuvent pas être ouvertes deux fois. Connectez-vous avec l'adresse e-mail destinataire, ou demandez-en une nouvelle.",
+        "rateLimitedTitle": "Trop de tentatives pour le moment",
+        "rateLimitedBody": "Patientez un instant, puis réessayez.",
+        "offlineTitle": "Impossible de joindre AIVO",
+        "offlineBody": "Vérifiez votre connexion — votre invitation vous attend toujours.",
+        "serverErrorTitle": "Un problème est survenu de notre côté",
+        "serverErrorBody": "C'est nous, pas vous. L'équipe voit ces erreurs automatiquement — veuillez réessayer.",
+        "retryAfter": "Réessayez dans {seconds} secondes",
+        "tryAgain": "Réessayer",
+        "requestNew": "Demander une nouvelle invitation",
+        "requesting": "Demande en cours…",
+        "requestSent": "Demande envoyée",
+        "requestFailed": "Nous n'avons pas pu envoyer la demande — vérifiez votre connexion et réessayez.",
+        "needHelp": "Besoin d'aide avec une invitation ?"
+      },
+      "focus": {
+        "resumeIntent": "Ouvrir ce que tu as touché"
       }
     },
     "roleName": {
@@ -14635,6 +14677,63 @@
         "confirmApple": "Continuer vers l'App Store",
         "opening": "Ouverture…",
         "cancel": "Annuler"
+      },
+      "learnerMeta": {
+        "age": "{age} ans",
+        "ageUnknown": "Âge non renseigné",
+        "streak": "série de {streak} jours"
+      }
+    },
+    "recovery": {
+      "notFoundTitle": "Impossible de trouver {recordKind}",
+      "notFoundBody": "L'élément a peut-être été déplacé, ou le lien n'est plus à jour.",
+      "forbiddenTitle": "Vous n'y avez pas accès",
+      "forbiddenBody": "Votre connexion ne donne pas accès à {recordKind}.",
+      "expiredTitle": "Ce lien a expiré",
+      "expiredBody": "Par sécurité, ce lien n'était valable que pour une durée limitée.",
+      "consumedTitle": "Ce lien a déjà été utilisé",
+      "consumedBody": "Les liens à usage unique ne peuvent pas être ouverts deux fois.",
+      "revokedTitle": "Votre accès a changé",
+      "revokedBody": "Ceci n'est plus disponible pour votre compte.",
+      "processingTitle": "Préparation encore en cours",
+      "processingBody": "Nous le préparons en ce moment — généralement moins d'une minute.",
+      "conflictTitle": "Ceci a été modifié ailleurs",
+      "conflictBody": "Les deux versions sont affichées — choisissez celle à conserver.",
+      "rateLimitedTitle": "Trop de tentatives pour le moment",
+      "rateLimitedBody": "Patientez un instant, puis réessayez.",
+      "offlineTitle": "Impossible de joindre AIVO",
+      "offlineBody": "Vérifiez votre connexion. Votre travail sur cet appareil est en sécurité.",
+      "upstreamUnavailableTitle": "Une partie d'AIVO est indisponible",
+      "upstreamUnavailableBody": "Un service dont nous dépendons ne répond pas pour le moment.",
+      "serverErrorTitle": "Un problème est survenu de notre côté",
+      "serverErrorBody": "C'est nous, pas vous. L'équipe voit ces erreurs automatiquement.",
+      "invalidResponseTitle": "Nous n'avons pas pu lire la réponse",
+      "invalidResponseBody": "L'appli a peut-être besoin d'une mise à jour pour ouvrir ceci.",
+      "sessionExpiredTitle": "Votre session a expiré",
+      "sessionExpiredBody": "Reconnectez-vous pour reprendre là où vous en étiez.",
+      "fixtureUnavailableTitle": "Données de test manquantes : {fixture}",
+      "fixtureUnavailableBody": "Cette version pointe vers un environnement de test et les données d'amorçage de cet écran sont absentes.",
+      "supportRef": "Référence d'assistance {ref}",
+      "retry": "Réessayer",
+      "goHome": "Aller à l'accueil",
+      "goBack": "Retour",
+      "updateApp": "Mettre à jour AIVO",
+      "openOnWeb": "Ouvrir sur le web",
+      "contactSupport": "Contacter l'assistance",
+      "signIn": "Se connecter",
+      "requestNewLink": "Demander un nouveau lien",
+      "notifyMe": "Me prévenir quand c'est prêt",
+      "keepMine": "Garder ma version",
+      "keepTheirs": "Garder l'autre version",
+      "recordKind": {
+        "homework": "ce devoir",
+        "quiz": "ce questionnaire",
+        "learner": "ce profil d'apprenant",
+        "assignment": "ce travail",
+        "article": "cet article",
+        "session": "cette séance",
+        "report": "ce rapport",
+        "invitation": "cette invitation"
       }
     }
   },

@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+// =============================================================================
+// check-branch-protection.mjs — verify the main-branch governance contract
+// (AIVO-DR-0021-C · Prompt 5, branch-governance validation).
+// -----------------------------------------------------------------------------
+// Canonical REQUIRED_CHECKS list for `main`. docs/ops/branch-protection.md is
+// the human mirror of this list — change BOTH in the same commit. The contexts
+// are the EXACT check-run names GitHub Actions produces for this repo's
+// workflows: an un-named job reports under its job id, and a job that `uses:`
+// a reusable workflow reports each called job as "<caller-job> / <called-job>".
+//
+// Input: the LIVE readback of the repository ruleset(s), e.g.
+//     gh api repos/{owner}/{repo}/rules/branches/main        (effective rules)
+//   or
+//     gh api repos/{owner}/{repo}/rulesets/<id>              (one ruleset)
+// passed via --file <path> or piped on stdin. This script only READS a
+// readback an operator produced — it never talks to GitHub and never claims
+// protection was changed.
+//
+// Exit 1 lists every missing required check / rule (one ::error line each).
+//
+// Modes:
+//   --file <path>       read the JSON from a file (default: stdin)
+//   --print-expected    dump the canonical expectation as JSON (consumed by
+//                       scripts/ci/e2e-closure.mjs) and exit 0
+// =============================================================================
+
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+/**
+ * The required status-check contexts for main, with their provenance.
+ * Context strings are check-run names — verified against the workflow files:
+ *   ci.yml (name: CI)                        jobs: verify, release-gate,
+ *                                            cross-platform-status,
+ *                                            migration-cycle (uses migrations.yml)
+ *   migrations.yml (name: Database Migrations) job: migration-cycle (workflow_call)
+ *   mobile.yml (name: Mobile)                job: validate
+ *   mobile-e2e.yml (name: Mobile E2E)        job: android-e2e
+ *   e2e.yml (name: E2E (API + UI journeys))  job: api-e2e
+ *   security.yml (name: Security & Supply-Chain) job: security-gate (fan-in incl. its gitleaks job)
+ *   gitleaks.yml (name: gitleaks)            job: scan
+ */
+export const REQUIRED_CHECKS = [
+  { context: "verify", workflow: ".github/workflows/ci.yml", why: "Main CI build/typecheck/test/gates" },
+  { context: "release-gate", workflow: ".github/workflows/ci.yml", why: "zero-tolerance auditor release gate" },
+  { context: "cross-platform-status", workflow: ".github/workflows/ci.yml", why: "CI gate job — asserts the Mobile workflow is green for the same SHA" },
+  { context: "migration-cycle / migration-cycle", workflow: ".github/workflows/migrations.yml", why: "full migration lifecycle gate (called from ci.yml via workflow_call)" },
+  { context: "validate", workflow: ".github/workflows/mobile.yml", why: "Mobile static validation (typecheck, contract + persona tests, parity auditors)" },
+  { context: "android-e2e", workflow: ".github/workflows/mobile-e2e.yml", why: "executed Android device E2E (Maestro against a real APK)" },
+  { context: "api-e2e", workflow: ".github/workflows/e2e.yml", why: "Web E2E — API + real-browser UI journeys" },
+  { context: "security-gate", workflow: ".github/workflows/security.yml", why: "Security & Supply-Chain fail-closed fan-in" },
+  { context: "gitleaks", workflow: ".github/workflows/security.yml", why: "secret scan inside Security & Supply-Chain" },
+  { context: "scan", workflow: ".github/workflows/gitleaks.yml", why: "standalone gitleaks workflow" },
+];
+
+export const REQUIRED_CONTEXTS = REQUIRED_CHECKS.map((c) => c.context);
+
+export const EXPECTED = {
+  branch: "main",
+  requiredChecks: REQUIRED_CHECKS,
+  pullRequest: { requiredApprovingReviewCount: 1 },
+  blockForcePushes: true,
+};
+
+/** Normalize any accepted readback shape into a flat array of rule objects. */
+export function flattenRules(input) {
+  if (Array.isArray(input)) {
+    const rules = [];
+    for (const item of input) {
+      if (item && typeof item === "object" && typeof item.type === "string") {
+        rules.push(item); // effective-rules shape (GET /rules/branches/main)
+      } else if (item && typeof item === "object" && Array.isArray(item.rules)) {
+        rules.push(...item.rules); // array of full ruleset objects
+      }
+    }
+    return rules;
+  }
+  if (input && typeof input === "object" && Array.isArray(input.rules)) {
+    return input.rules; // single ruleset object (GET /rulesets/<id>)
+  }
+  return [];
+}
+
+/**
+ * Verify a ruleset readback against EXPECTED.
+ * Returns { ok, missing: [{code, message}] }.
+ */
+export function verifyBranchProtection(input) {
+  const rules = flattenRules(input);
+  const missing = [];
+
+  if (rules.length === 0) {
+    missing.push({
+      code: "no-rules",
+      message:
+        "readback contains no rules — note that `gh api repos/{owner}/{repo}/rulesets` LISTS rulesets " +
+        "without their rules; fetch /rulesets/<id> or /rules/branches/main instead",
+    });
+    return { ok: false, missing };
+  }
+
+  const statusRules = rules.filter((r) => r.type === "required_status_checks");
+  const enforcedContexts = new Set(
+    statusRules.flatMap((r) => (r.parameters?.required_status_checks ?? []).map((c) => c.context)),
+  );
+  for (const check of REQUIRED_CHECKS) {
+    if (!enforcedContexts.has(check.context)) {
+      missing.push({
+        code: "missing-required-check",
+        message: `required status check not enforced on main: "${check.context}" (${check.workflow} — ${check.why})`,
+      });
+    }
+  }
+
+  const prRule = rules.find((r) => r.type === "pull_request");
+  if (!prRule) {
+    missing.push({ code: "missing-pr-rule", message: "no pull_request rule — merges to main do not require a reviewed PR" });
+  } else {
+    const count = prRule.parameters?.required_approving_review_count ?? 0;
+    if (count < EXPECTED.pullRequest.requiredApprovingReviewCount) {
+      missing.push({
+        code: "insufficient-reviews",
+        message: `pull_request rule requires ${count} approving review(s); the contract requires at least ${EXPECTED.pullRequest.requiredApprovingReviewCount}`,
+      });
+    }
+  }
+
+  if (!rules.some((r) => r.type === "non_fast_forward")) {
+    missing.push({ code: "force-push-allowed", message: "no non_fast_forward rule — force pushes to main are not blocked" });
+  }
+
+  return { ok: missing.length === 0, missing };
+}
+
+function main(argv) {
+  const args = argv.slice(2);
+
+  if (args.includes("--print-expected")) {
+    process.stdout.write(`${JSON.stringify(EXPECTED, null, 2)}\n`);
+    return 0;
+  }
+
+  const fileIdx = args.indexOf("--file");
+  let raw;
+  try {
+    raw =
+      fileIdx !== -1
+        ? fs.readFileSync(args[fileIdx + 1], "utf8")
+        : fs.readFileSync(0, "utf8"); // stdin
+  } catch (err) {
+    console.error(`::error::cannot read ruleset readback: ${err.message}`);
+    return 2;
+  }
+  if (!raw.trim()) {
+    console.error("::error::empty ruleset readback — pipe `gh api repos/{owner}/{repo}/rules/branches/main` in, or pass --file");
+    return 2;
+  }
+
+  let input;
+  try {
+    input = JSON.parse(raw);
+  } catch (err) {
+    console.error(`::error::ruleset readback is not valid JSON: ${err.message}`);
+    return 2;
+  }
+
+  const { ok, missing } = verifyBranchProtection(input);
+  if (!ok) {
+    for (const m of missing) console.error(`::error::${m.message}`);
+    console.error(
+      `\nFAIL: ${missing.length} branch-governance requirement(s) not enforced on main.\n` +
+        `      docs/ops/branch-protection.md carries the exact gh api commands (operator action).`,
+    );
+    return 1;
+  }
+  console.log(
+    `OK: all ${REQUIRED_CHECKS.length} required status checks, the PR-review requirement and the force-push block are enforced on main.`,
+  );
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  process.exit(main(process.argv));
+}

@@ -1,32 +1,38 @@
-# Deep link held THROUGH sign-in (ADR 0021 post-auth recovery).
+# Deep link held THROUGH sign-in (ADR 0021 post-auth recovery). MUST NOT REGRESS.
 #
-# A link that arrives while signed OUT must not be dropped: the shell holds the
-# ENTIRE link context (segments, query, fragment, source) in pendingDeepLink
-# and applies it once authentication lands. This flow delivers a parent
-# learner-profile link to the sign-in screen, signs in IN PLACE (the in-place
-# helper — relaunching would discard the held in-memory link, which is exactly
-# the regression this flow exists to catch), and asserts the session lands on
-# the linked learner's profile, not the parent home.
+# A link that arrives while signed OUT must not be dropped: the shell holds the ENTIRE
+# link context (segments, query, fragment, source) and applies it ONCE after auth. This
+# flow delivers a parent learner-profile link to the sign-in screen, signs in IN PLACE
+# (relaunching would discard an in-memory hold — the regression this flow exists to
+# catch), and asserts the session lands on the linked learner's profile.
 #
-# Prerequisites (staging seed): MAESTRO_LEARNER_ID is the learner named by
-# MAESTRO_LEARNER_A_NAME on MAESTRO_PARENT_EMAIL's roster.
+# Additive change only: the copy assertions that passed in run #111 are KEPT, and the
+# record-attribute assertion is added alongside them, so this flow proves the same thing
+# plus identity. With the persisted hold (handoff §01.1) the relaunch variant at the end
+# also becomes provable — it is a separate flow (deeplink-held-through-relaunch) so this
+# one keeps its exact historical meaning.
 appId: com.aivo.mobile
 name: deeplink-held-through-signin
 tags:
   - parent
   - deeplink
+  - universal-link
 ---
 - launchApp:
     clearState: true
 - runFlow:
     file: ../helpers/legacy-door.yaml
+- assertVisible:
+    id: "auth-signed-out-root"
 # The link arrives while signed out…
 - openLink:
     link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}"
     autoVerify: true
 # …and is HELD, not navigated: the app stays on the sign-in card.
 - assertVisible: "Welcome back"
-# Sign in without relaunching (a relaunch would clear the held link).
+- assertVisible:
+    id: "auth-signed-out-root"
+# Sign in without relaunching.
 - runFlow:
     file: ../helpers/adult-sign-in-in-place.yaml
     env:
@@ -34,11 +40,14 @@ tags:
       ROLE_ID: "auth-role-parent"
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
-# Post-auth recovery: the held link applies and lands on the learner profile —
-# the linked learner's name, the profile tabs, and the parent-only edit
-# affordance (mobile.pages.learnerDetail / parent.learnerProfile.edit copy).
+# Post-auth recovery: the held link applies and lands on the LINKED learner.
+- extendedWaitUntil:
+    visible:
+      id: "learner-detail-root"
+      text: "${MAESTRO_LEARNER_ID}"
+    timeout: 30000
 - extendedWaitUntil:
     visible: "${MAESTRO_LEARNER_A_NAME}.*"
-    timeout: 30000
+    timeout: 10000
 - assertVisible: "Overview"
 - assertVisible: "Edit profile"

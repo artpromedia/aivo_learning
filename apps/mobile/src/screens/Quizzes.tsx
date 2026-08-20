@@ -9,6 +9,8 @@ import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useData } from "@mobile/useData";
 import { DataState } from "@mobile/components/StateKit";
+import { RecoveryCard } from "@mobile/components/RecoveryCard";
+import { recoveryFor } from "@mobile/recoveryFor";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
@@ -66,7 +68,9 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
   }
 
   return (
-    <View>
+    // quiz-list-root renders ONLY on the list view — its absence proves a deep
+    // link landed direct-to-take (handoff §04.1).
+    <View testID="quiz-list-root">
       <BackToHome />
       <View style={s.coach}>
         <Text style={{ fontSize: 26 }}>☁️</Text>
@@ -144,6 +148,7 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
  *  learner from the LEARNER token and returns the real score. */
 function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone: (submitted: boolean) => void }) {
   const t = useTranslations("learner.quizzes");
+  const tr = useTranslations("mobile.recovery");
   const { theme, a11y } = useLearnerProfile();
   const { currentUser } = useApp();
   // Web parity (/quiz/[id] take surface): the take shape arrives with the
@@ -186,21 +191,37 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
     });
     setSubmitting(false);
     if (r.status === "success" && r.data) setResult(r.data);
-    else setError("Hmm, that didn't work — let's try again.");
+    else setError(t("submitError"));
   };
 
   const resultById = new Map((result?.results ?? []).map((x) => [x.questionId, x]));
 
   return (
-    <View>
+    // quiz-take-root renders ONLY on the take view, carrying THIS quiz id as
+    // its record attribute — "direct-to-take, for the linked quiz" is an id
+    // assertion, never a copy regex (handoff §04.1).
+    <View testID="quiz-take-root" accessibilityValue={{ text: id }}>
       <Pressable onPress={() => leave(!!result)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: 44 }]}>
         <Text style={[s.backText, { color: theme.accent }]}>←  {t("back")}</Text>
       </Pressable>
 
-      <DataState<QuizForTaking | undefined> r={quiz} isEmpty={(d) => !d}>
-        {(data) => (
+      <DataState<QuizForTaking | undefined> r={quiz} isEmpty={() => false}>
+        {(data) =>
+          !data ? (
+            // The linked quiz does not exist for this learner (not assigned,
+            // unpublished, or a rotted seed) — the named recovery state, and
+            // NEVER a substituted quiz from the list (RBAC discipline).
+            <View testID="quiz-take-notfound">
+              <RecoveryCard
+                kind={recoveryFor({ status: 404 })}
+                title={tr("notFoundTitle", { recordKind: tr("recordKind.quiz") })}
+                body={tr("notFoundBody")}
+                actions={[{ label: tr("goBack"), onPress: () => leave(false) }]}
+              />
+            </View>
+          ) : (
           <>
-            <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]}>{data!.quiz.title}</Text>
+            <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]}>{data.quiz.title}</Text>
             <Text style={[s.intro, { color: theme.textMuted }]}>
               {data!.quiz.description ? `${data!.quiz.description} · ` : ""}
               {t("questions", { count: data!.questions.length })}
@@ -296,12 +317,14 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
 
             {!result && data!.questions.length > 0 ? (
               submitting ? (
-                <View style={[s.primary, s.busy, shadowPurple(12)]}>
+                <View style={[s.primary, s.busy, shadowPurple(12)]} accessibilityState={{ busy: true }} testID="quiz-take-submit">
                   <ActivityIndicator color="#fff" />
                   <Text style={s.primaryText}>{`  ${t("sending")}`}</Text>
                 </View>
               ) : (
-                <Pressable onPress={() => submit(data!.questions)} accessibilityRole="button" style={[s.primary, shadowPurple(12)]}>
+                // quiz-take-submit: the real submit affordance, anchored by id —
+                // run #111 failed on this CTA's literal copy (double space).
+                <Pressable onPress={() => submit(data!.questions)} accessibilityRole="button" testID="quiz-take-submit" style={[s.primary, shadowPurple(12)]}>
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
                     <Text style={s.primaryText}>{t("submitQuiz")}</Text>
                   </LinearGradient>
@@ -309,7 +332,8 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
               )
             ) : null}
           </>
-        )}
+          )
+        }
       </DataState>
     </View>
   );

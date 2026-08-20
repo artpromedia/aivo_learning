@@ -22,6 +22,8 @@ import { clerkEnabled, clerkPublishableKey, pushSignInLinkHint } from "@mobile/a
 import { ClerkSessionBridge } from "@mobile/components/ClerkBridge";
 import { C } from "@mobile/theme";
 import { AppProvider, useApp } from "@mobile/AppContext";
+import { takePendingLink, takePendingInviteToken } from "@mobile/pendingLink";
+import { emitNavEvent } from "@mobile/navTelemetry";
 import { LocaleProvider } from "@mobile/i18n";
 import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
@@ -451,7 +453,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, interceptNav } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav } = useApp();
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
@@ -481,13 +483,21 @@ function Shell() {
       // Seed the parent destination first when a deep link opens a contextual
       // screen on a cold stack, so hardware Back lands on the natural parent
       // (roster, library, …) instead of closing the app.
+      //
+      // NON-DESTRUCTIVE seeding (ADR 0021 R4, handoff §01.4): the seed only
+      // ESTABLISHES the parent — it must never re-select the active top-level
+      // destination, because that gesture pops the destination to its root and
+      // destroys the prior link's history entry (run #111's
+      // deeplink-back-restores-context: learner B's link erased learner A).
+      // `preserveStack` makes the seed a no-op when the parent is already
+      // active and keeps an existing stack when switching to it.
       const topLevel = topLevelScreens(role as Parameters<typeof topLevelScreens>[0]);
       if (
         intent.parentDestination !== intent.screen &&
         topLevel.has(intent.parentDestination) &&
         !topLevel.has(intent.screen)
       ) {
-        navigate(intent.parentDestination);
+        navigate(intent.parentDestination, { preserveStack: true });
       }
       // One navigation carrying its own context: the pushed history entry owns
       // the intent (and the learner/tutor derived from it), so backing out of a
@@ -539,7 +549,10 @@ function Shell() {
       }
       const source: RouteIntentSource =
         sourceHint ?? (url && /^aivo:/i.test(url) ? "custom_scheme" : /^https?:/i.test(url ?? "") ? "universal_link" : "internal_link");
-      if (!routePath(link, authRoleRef.current, source)) {
+      if (routePath(link, authRoleRef.current, source)) {
+        // Rung P1 — the newest external intent wins over restores (§01.3).
+        emitNavEvent("nav_source", { rung: "P1" });
+      } else {
         // Signed out (or not yet booted): hold the ENTIRE link context — not
         // segments only — for after sign-in, so query/fragment/source survive
         // the authentication round-trip (ADR 0021).
@@ -567,16 +580,61 @@ function Shell() {
     return () => { sub.remove(); detach(); };
   }, [handleLink]);
 
+  // Rehydrate a persisted INVITE hold as soon as the shell mounts (rule R6):
+  // a relaunch mid-invite (process evicted between link tap and sign-in) must
+  // reopen the gate. Single-use read; the wrapped setter re-persists it so a
+  // second relaunch still works until the TTL expires.
+  const pendingInviteTokenRef = React.useRef(pendingInviteToken);
+  pendingInviteTokenRef.current = pendingInviteToken;
+  React.useEffect(() => {
+    let alive = true;
+    void takePendingInviteToken().then((token) => {
+      if (alive && token && !pendingInviteTokenRef.current) setPendingInviteToken(token);
+    });
+    return () => { alive = false; };
+  }, [setPendingInviteToken]);
+
   // Apply a link that arrived pre-auth (or is being retried across a role
   // switch) once the session role DIFFERS from the one it was held under —
   // that guard is what keeps a wrong-role retry from re-resolving under the
   // old role before the switch lands.
+  //
+  // Precedence (handoff §01.1/§01.3): a held INVITE token wins over a held
+  // route intent — single-use and security-bearing — so the route intent is
+  // dropped, never queued behind it. The in-memory hold is rung P2; when the
+  // process died mid-hold, the persisted single-use copy (pendingLink.ts) is
+  // read back exactly once per authenticated session.
+  const replayedPersistedFor = React.useRef<string | null>(null);
   React.useEffect(() => {
-    if (authRole && pendingDeepLink && pendingDeepLink.heldWhileRole !== authRole) {
+    if (!authRole) {
+      replayedPersistedFor.current = null;
+      return;
+    }
+    if (pendingDeepLink && pendingDeepLink.heldWhileRole !== authRole) {
       const held = pendingDeepLink;
       setPendingDeepLink(null);
+      if (pendingInviteTokenRef.current) {
+        emitNavEvent("route_intent_dropped", { reason: "invite_precedence" });
+        return;
+      }
+      emitNavEvent("nav_source", { rung: "P2" });
       routePath(held, authRole, held.source, held.receivedAt);
+      return;
     }
+    if (pendingDeepLink || replayedPersistedFor.current === authRole) return;
+    replayedPersistedFor.current = authRole;
+    let alive = true;
+    void takePendingLink().then((held) => {
+      if (!alive || !held) return;
+      if (pendingInviteTokenRef.current) {
+        emitNavEvent("route_intent_dropped", { reason: "invite_precedence" });
+        return;
+      }
+      if (held.heldWhileRole === authRole) return; // same-role hold: not a recovery
+      emitNavEvent("nav_source", { rung: "P2" });
+      routePath(held, authRole, held.source, held.receivedAt);
+    });
+    return () => { alive = false; };
   }, [authRole, pendingDeepLink, setPendingDeepLink, routePath]);
 
   // Register for push once signed in (best-effort, degrades if the native module

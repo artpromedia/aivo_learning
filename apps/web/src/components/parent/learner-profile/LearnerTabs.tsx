@@ -40,6 +40,7 @@ export function LearnerTabs({ learnerId }: { learnerId: string }) {
             href={href}
             role="tab"
             aria-selected={active}
+            data-testid={`learner-detail-tab-${seg || "overview"}`}
             className={cn(
               "shrink-0 rounded-[10px] px-4 py-2.5 text-[13.5px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
               active ? "bg-primary text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",

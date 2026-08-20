@@ -72,6 +72,10 @@ export interface AuthUser {
   name?: string;
   /** First token of `name`. Cached so screens render without an extra fetch. */
   firstName?: string;
+  /** The account's sign-in address — the credential that authenticated, or the
+   *  server-reported address. Used by the invitation account-mismatch check
+   *  (DDR-0001 §02.4); best-effort, absence never fabricates a mismatch. */
+  email?: string;
   /** All roles this user may act as (from the token's `availableRoles` claim). */
   availableRoles?: Role[];
 }
@@ -498,6 +502,9 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     tenantId: body.data.tenantId,
     name: profile?.name,
     firstName: profile?.firstName,
+    // The credential that just authenticated IS this account's address; the
+    // profile read's server-reported value wins when present.
+    email: profile?.email ?? email.trim(),
     availableRoles: available.length > 0 ? available : [body.data.role],
   };
   try { await SecureStore.setItemAsync(ACTIVE_ROLE_KEY, body.data.role); } catch { /* memory only */ }
@@ -517,17 +524,17 @@ export async function signIn(email: string, password: string): Promise<SignInRes
  * (via the BFF). Used to populate `AuthUser.firstName` for personalized
  * greetings; absence is non-fatal — the UI falls back to a generic salutation.
  */
-async function fetchProfileName(): Promise<{ name?: string; firstName?: string } | null> {
+async function fetchProfileName(): Promise<{ name?: string; firstName?: string; email?: string } | null> {
   if (!accessToken) return null;
   try {
     const res = await fetch(apiUrl("/api/bff/identity/api/users/me"), {
       headers: { accept: "application/json", Authorization: `Bearer ${accessToken}` },
     });
     if (!res.ok) return null;
-    const body = (await res.json().catch(() => null)) as { name?: string } | null;
-    if (!body?.name) return null;
-    const first = body.name.trim().split(/\s+/)[0];
-    return { name: body.name, firstName: first || undefined };
+    const body = (await res.json().catch(() => null)) as { name?: string; email?: string } | null;
+    if (!body?.name && !body?.email) return null;
+    const first = body.name ? body.name.trim().split(/\s+/)[0] : undefined;
+    return { name: body.name, firstName: first || undefined, email: body.email };
   } catch {
     return null;
   }
@@ -587,6 +594,7 @@ export async function verifyMfa(mfaToken: string, code: string): Promise<SignInR
     tenantId: body.user.tenantId,
     name: body.user.name,
     firstName: body.user.name ? body.user.name.trim().split(/\s+/)[0] : undefined,
+    email: body.user.email,
     availableRoles: available.length > 0 ? available : [role],
   };
   try {
@@ -684,24 +692,77 @@ export interface InvitePreview {
   schoolName: string | null;
   districtName: string | null;
 }
-export type PreviewResult = { ok: true; invite: InvitePreview } | { ok: false; status: number; message: string };
+
+/**
+ * Machine reason for the invitation gate (DDR-0001, handoff §02.1) — the UI
+ * never interprets prose. `unknown` and `invalid` are enumeration-safe
+ * (identical copy); the server's 404 `code:"NOT_IDENTITY_INVITE"` only tells
+ * the client which SURFACE to draw for a collaboration-system token.
+ */
+export type InviteReason =
+  | "identity_valid"      // recognized identity invite → set-password Welcome
+  | "collaboration"       // not an identity token → sign-in required, then acceptance
+  | "invalid"             // malformed/unparseable token
+  | "unknown"             // 404 — enumeration-safe, identical copy to invalid
+  | "expired"             // 410
+  | "consumed"            // 409
+  | "revoked"             // 403 with revoked marker
+  | "rate_limited"        // 429
+  | "offline"             // no network
+  | "server_error";       // 5xx / unreadable body
+
+export type PreviewResult =
+  | { ok: true; reason: "identity_valid"; invite: InvitePreview }
+  | { ok: false; reason: InviteReason; status: number; message: string; retryAfterSec?: number };
 
 /** Preview a password-based identity invite (staff or school/NGO-provisioned
  *  guardian) by token — via the BFF, no prior session needed. */
 export async function previewInvite(token: string): Promise<PreviewResult> {
+  if (!token || token.length < 8) {
+    return { ok: false, reason: "invalid", status: 0, message: "" };
+  }
   let res: Response;
   try {
     res = await fetch(apiUrl(`/api/bff/identity/api/auth/invite/${encodeURIComponent(token)}`), {
       headers: { accept: "application/json" },
     });
   } catch {
-    return { ok: false, status: 0, message: "Network error — check your connection." };
+    return { ok: false, reason: "offline", status: 0, message: "" };
   }
-  const body = (await res.json().catch(() => null)) as { invite?: InvitePreview; error?: string } | null;
-  if (!res.ok || !body?.invite) {
-    return { ok: false, status: res.status, message: body?.error ?? "This invitation link is invalid." };
+  if (res.ok) {
+    const body = (await res.json().catch(() => null)) as { invite?: InvitePreview } | null;
+    if (body?.invite) return { ok: true, reason: "identity_valid", invite: body.invite };
+    return { ok: false, reason: "server_error", status: res.status, message: "" };
   }
-  return { ok: true, invite: body.invite };
+  const retryAfterSec = Number(res.headers.get("Retry-After")) || undefined;
+  const body = (await res.json().catch(() => null)) as { error?: string; code?: string } | null;
+  const reason: InviteReason =
+    res.status === 404 ? (body?.code === "NOT_IDENTITY_INVITE" ? "collaboration" : "unknown")
+    : res.status === 409 ? "consumed"
+    : res.status === 410 ? "expired"
+    : res.status === 403 ? "revoked"
+    : res.status === 429 ? "rate_limited"
+    : res.status >= 500 ? "server_error"
+    : "invalid";
+  return { ok: false, reason, status: res.status, message: body?.error ?? "", retryAfterSec };
+}
+
+/**
+ * Ask the server to rotate + resend an invitation (handoff §02.2). A real
+ * mutation: it notifies the inviter and rotates the token server-side —
+ * enumeration-safe (unknown tokens still answer ok) and rate-limited there.
+ */
+export async function requestNewInvite(token: string): Promise<boolean> {
+  try {
+    const res = await fetch(apiUrl("/api/bff/identity/api/auth/invite/request-new"), {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 export type AcceptInviteResult =
@@ -744,6 +805,7 @@ export async function acceptInviteWithPassword(token: string, password: string):
     tenantId: body.user.tenantId,
     name: body.user.name,
     firstName: body.user.name ? body.user.name.trim().split(/\s+/)[0] : undefined,
+    email: body.user.email,
     availableRoles: available.length > 0 ? available : [role],
   };
   try {

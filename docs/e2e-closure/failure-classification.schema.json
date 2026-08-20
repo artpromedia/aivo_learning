@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivolearning.com/schemas/e2e/failure-classification.schema.json",
+  "title": "Mobile/Web E2E failure-classification report",
+  "description": "Machine-readable classification of a device/browser E2E run's failures. Every failure carries exactly one primary class and any number of secondary classes; a non-application class blocks on its owner and is never waved through as a pass.",
+  "type": "object",
+  "required": ["schemaVersion", "workflow", "classifiedRun", "classes", "failures", "summary"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "workflow": { "type": "string" },
+    "classifiedRun": {
+      "type": "object",
+      "required": ["runNumber", "runId", "headSha", "conclusion"],
+      "properties": {
+        "runNumber": { "type": "integer" },
+        "runId": { "type": "integer" },
+        "event": { "type": "string" },
+        "headSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "mergeSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "conclusion": { "type": "string" },
+        "suite": { "type": "string" },
+        "platform": { "type": "string" },
+        "flowsExecuted": { "type": "integer", "minimum": 0 },
+        "flowsFailed": { "type": "integer", "minimum": 0 },
+        "evidence": { "type": "object" },
+        "preflightGap": { "type": "string" }
+      }
+    },
+    "newerRunsSameShaOrLater": { "type": "array", "items": { "type": "object" } },
+    "priorContextRuns": { "type": "array", "items": { "type": "object" } },
+    "classes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "product_defect",
+          "fixture_defect",
+          "backend_defect",
+          "test_contract_defect",
+          "device_lab_failure",
+          "ci_cancellation"
+        ]
+      }
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["flow", "junitFailure", "terminalState", "primaryClass", "reasoning", "evidence"],
+        "properties": {
+          "flow": { "type": "string" },
+          "junitFailure": { "type": "string" },
+          "terminalState": { "type": "string" },
+          "primaryClass": {
+            "enum": [
+              "product_defect",
+              "fixture_defect",
+              "backend_defect",
+              "test_contract_defect",
+              "device_lab_failure",
+              "ci_cancellation"
+            ]
+          },
+          "secondaryClasses": { "type": "array", "items": { "type": "string" } },
+          "reasoning": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "evidence": { "type": "string" },
+          "fixedBy": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "passedMustNotRegress": { "type": "array", "items": { "type": "object" } },
+    "deviceLabFailures": { "type": "array" },
+    "ciCancellations": { "type": "array" },
+    "backendDefects": { "type": "array" },
+    "summary": { "type": "object" }
+  }
+}

@@ -22,12 +22,12 @@
  *   deeplink → flows tagged deeplink
  *   full     → every flow
  * Platforms drop flows whose tags exclude them:
- *   ios      → drops tags android, android-only, deeplink (unsigned simulator
- *              cannot verify universal links — documented workflow constraint)
- *              and clerk-network (the runners' iOS stack reaches the Clerk
- *              Frontend API over QUIC only, with no TCP fallback, so flows
- *              needing live Clerk round-trips never complete there — see the
- *              ios_tags plan in mobile-e2e.yml for evidence + re-enable)
+ *   ios      → drops android, android-only, universal-link (unsigned simulator
+ *              cannot verify Associated Domains — the custom-scheme twins carry
+ *              the destination coverage), real-device (AASA, notification
+ *              taps, biometrics) and clerk-live-network (the runners' iOS
+ *              stack reaches the Clerk Frontend API over QUIC only, with no
+ *              TCP fallback — see the ios_tags plan in mobile-e2e.yml)
  *   android  → drops nothing today (kept explicit for future ios-only tags)
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -61,8 +61,17 @@ function varsOf(file, seen = new Set()) {
 }
 
 // Mirror of mobile-e2e.yml's ios_tags --exclude-tags list — keep in lockstep.
-const IOS_EXCLUDED = new Set(["android", "android-only", "deeplink", "clerk-network"]);
+// AIVO-DR-0021-C §08: the blanket `deeplink` exclusion is retired. iOS now
+// excludes only what the simulator genuinely cannot run, each with its
+// re-enable condition documented in mobile-e2e.yml:
+//   universal-link      — unsigned simulator builds cannot verify Associated
+//                         Domains (custom-scheme twins carry the coverage)
+//   real-device         — AASA verification, notification taps, biometrics
+//   clerk-live-network  — QUIC-only Clerk connections on the macOS runners
+const IOS_EXCLUDED = new Set(["android", "android-only", "universal-link", "real-device", "clerk-live-network"]);
 function inSuite(tags, suite) {
+  // Comma-joined suites union their members (push runs auth,deeplink).
+  if (suite.includes(",")) return suite.split(",").some((s) => inSuite(tags, s.trim()));
   if (suite === "full") return true;
   if (suite === "auth") return tags.includes("login") || tags.includes("clerk");
   if (suite === "deeplink") return tags.includes("deeplink");

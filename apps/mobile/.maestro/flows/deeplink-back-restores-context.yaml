@@ -1,19 +1,19 @@
-# Back after stacked deep links restores the PRIOR link's context
-# (ADR 0021 — the intent travels WITH the history entry; extends the
-# android-back-navigation pattern to deep-linked entries).
+# Back after stacked deep links restores the PRIOR link's context (ADR 0021).
 #
-# Two different learner profiles are opened by consecutive links. Each link
-# pushes its own history entry carrying its own RouteIntent (distinct
-# routeIntentKey → distinct entries), so hardware back from learner TWO's
-# profile must land on learner ONE's profile with the FULL prior context — not
-# on home, not on a profile captioned with the wrong child.
+# Two different learner profiles are opened by consecutive links. Each link pushes its
+# own history entry carrying its own RouteIntent (distinct routeIntentKey → distinct
+# entries), so hardware back from learner TWO's profile must land on learner ONE's
+# profile with the FULL prior context.
+#
+# Identity is asserted on the ROOT'S RECORD ATTRIBUTE (learner-detail-root carries the
+# learnerId), not on a display-name regex: run #111's failure could not distinguish "the
+# right child re-rendered" from "a name happened to match". The Overview tab's selected
+# state proves the restored entry kept its subview.
 #
 # Android-only: `back` maps to the hardware key.
 #
 # Prerequisites (staging seed): MAESTRO_PARENT_EMAIL guards TWO learners —
-# MAESTRO_LEARNER_ID/MAESTRO_LEARNER_A_NAME and MAESTRO_LEARNER2_ID/
-# MAESTRO_LEARNER_B_NAME (distinct first names, as rendered in the profile
-# header).
+# MAESTRO_LEARNER_ID and MAESTRO_LEARNER2_ID.
 appId: com.aivo.mobile
 name: deeplink-back-restores-context
 tags:
@@ -21,6 +21,7 @@ tags:
   - navigation
   - android
   - deeplink
+  - universal-link
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
@@ -34,22 +35,32 @@ tags:
     link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}"
     autoVerify: true
 - extendedWaitUntil:
-    visible: "${MAESTRO_LEARNER_A_NAME}.*"
+    visible:
+      id: "learner-detail-root"
+      text: "${MAESTRO_LEARNER_ID}"
     timeout: 30000
-- assertVisible: "Overview"
 # ── Link 2: learner TWO's profile stacks on top ──────────────────────────────
 - openLink:
     link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER2_ID}"
     autoVerify: true
 - extendedWaitUntil:
-    visible: "${MAESTRO_LEARNER_B_NAME}.*"
+    visible:
+      id: "learner-detail-root"
+      text: "${MAESTRO_LEARNER2_ID}"
     timeout: 30000
-# ── Back pops to the PRIOR learner's profile, context intact ─────────────────
+# ── Back pops to the PRIOR entry, context intact ─────────────────────────────
 - back
 - extendedWaitUntil:
-    visible: "${MAESTRO_LEARNER_A_NAME}.*"
+    visible:
+      id: "learner-detail-root"
+      text: "${MAESTRO_LEARNER_ID}"
     timeout: 20000
-- assertVisible: "Overview"
-# The popped entry's learner is gone — showing both names at once would mean
-# the restored entry re-rendered with the WRONG child's context.
-- assertNotVisible: "${MAESTRO_LEARNER_B_NAME}.*"
+# The restored entry kept its subview (Overview selected), not a hidden default.
+- assertVisible:
+    id: "learner-detail-tab-overview"
+    enabled: true
+# The popped entry's learner is gone: two learner ids on screen at once would mean the
+# restored entry re-rendered with the WRONG child's context.
+- assertNotVisible:
+    id: "learner-detail-root"
+    text: "${MAESTRO_LEARNER2_ID}"

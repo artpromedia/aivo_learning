@@ -1,0 +1,139 @@
+// =============================================================================
+// check-branch-protection.test.mjs
+// -----------------------------------------------------------------------------
+// Offline regression tests for scripts/ci/check-branch-protection.mjs — the
+// branch-governance validator whose REQUIRED_CHECKS list is the machine mirror
+// of docs/ops/branch-protection.md (AIVO-DR-0021-C Prompt 5).
+//
+// Proves: a complete effective-rules readback passes; a readback missing a
+// required context / the PR-review rule / the force-push block fails LISTING
+// the gap; the rulesets LIST shape (no rules array) is rejected as unusable
+// proof; --print-expected emits the canonical JSON the closure aggregator
+// consumes; and the doc + script agree on every context string.
+//
+// Run: node --test scripts/__tests__/check-branch-protection.test.mjs
+// =============================================================================
+
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { REQUIRED_CONTEXTS } from "../ci/check-branch-protection.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "..", "..");
+const CHECKER = path.join(REPO_ROOT, "scripts", "ci", "check-branch-protection.mjs");
+const DOC = path.join(REPO_ROOT, "docs", "ops", "branch-protection.md");
+
+const SCRATCH = fs.mkdtempSync(path.join(os.tmpdir(), "branch-protection-"));
+after(() => {
+  try {
+    fs.rmSync(SCRATCH, { recursive: true, force: true });
+  } catch {
+    /* best effort */
+  }
+});
+
+let caseNo = 0;
+function run(inputJson, extraArgs = []) {
+  const file = path.join(SCRATCH, `case-${caseNo++}.json`);
+  fs.writeFileSync(file, JSON.stringify(inputJson, null, 2));
+  const res = spawnSync("node", [CHECKER, "--file", file, ...extraArgs], { encoding: "utf8" });
+  return { code: res.status, out: `${res.stdout}${res.stderr}` };
+}
+
+function completeRules() {
+  return [
+    { type: "deletion" },
+    { type: "non_fast_forward" },
+    { type: "pull_request", parameters: { required_approving_review_count: 1, dismiss_stale_reviews_on_push: true } },
+    {
+      type: "required_status_checks",
+      parameters: {
+        strict_required_status_checks_policy: true,
+        required_status_checks: REQUIRED_CONTEXTS.map((context) => ({ context })),
+      },
+    },
+  ];
+}
+
+test("a complete effective-rules readback passes (exit 0)", () => {
+  const { code, out } = run(completeRules());
+  assert.equal(code, 0, out);
+  assert.match(out, /OK: all 10 required status checks/);
+});
+
+test("a single-ruleset-object shape (GET /rulesets/<id>) also passes", () => {
+  const { code, out } = run({ id: 42, name: "main-governance", rules: completeRules() });
+  assert.equal(code, 0, out);
+});
+
+test("a missing required context fails listing exactly that context", () => {
+  const rules = completeRules();
+  const scRule = rules.find((r) => r.type === "required_status_checks");
+  scRule.parameters.required_status_checks = scRule.parameters.required_status_checks.filter(
+    (c) => c.context !== "android-e2e",
+  );
+  const { code, out } = run(rules);
+  assert.equal(code, 1, out);
+  assert.match(out, /required status check not enforced on main: "android-e2e"/);
+  // Nothing else is falsely reported missing.
+  assert.doesNotMatch(out, /"api-e2e"/);
+});
+
+test("a missing pull_request rule fails", () => {
+  const rules = completeRules().filter((r) => r.type !== "pull_request");
+  const { code, out } = run(rules);
+  assert.equal(code, 1, out);
+  assert.match(out, /no pull_request rule/);
+});
+
+test("zero required approving reviews fails", () => {
+  const rules = completeRules();
+  rules.find((r) => r.type === "pull_request").parameters.required_approving_review_count = 0;
+  const { code, out } = run(rules);
+  assert.equal(code, 1, out);
+  assert.match(out, /requires 0 approving review/);
+});
+
+test("a missing non_fast_forward rule (force pushes possible) fails", () => {
+  const rules = completeRules().filter((r) => r.type !== "non_fast_forward");
+  const { code, out } = run(rules);
+  assert.equal(code, 1, out);
+  assert.match(out, /force pushes to main are not blocked/);
+});
+
+test("the rulesets LIST shape (rules omitted by the API) is rejected as proof", () => {
+  const { code, out } = run([{ id: 42, name: "main-governance", enforcement: "active" }]);
+  assert.equal(code, 1, out);
+  assert.match(out, /readback contains no rules/);
+});
+
+test("--print-expected dumps the canonical machine contract", () => {
+  const res = spawnSync("node", [CHECKER, "--print-expected"], { encoding: "utf8" });
+  assert.equal(res.status, 0, res.stderr);
+  const expected = JSON.parse(res.stdout);
+  assert.equal(expected.branch, "main");
+  assert.equal(expected.requiredChecks.length, 10);
+  assert.deepEqual(
+    expected.requiredChecks.map((c) => c.context),
+    REQUIRED_CONTEXTS,
+  );
+  assert.equal(expected.pullRequest.requiredApprovingReviewCount, 1);
+  assert.equal(expected.blockForcePushes, true);
+});
+
+test("docs/ops/branch-protection.md names every required context (doc/script parity)", () => {
+  const doc = fs.readFileSync(DOC, "utf8");
+  for (const context of REQUIRED_CONTEXTS) {
+    assert.ok(doc.includes(`\`${context}\``), `doc is missing required context \`${context}\``);
+    assert.ok(
+      doc.includes(`{ "context": "${context}" }`),
+      `doc's gh api ruleset body is missing {"context": "${context}"}`,
+    );
+  }
+});

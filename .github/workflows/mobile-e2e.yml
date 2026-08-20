@@ -61,8 +61,9 @@ on:
   # (Path-filtered: an empty commit does NOT trigger this — re-trigger by
   # touching this file or any mobile path.) —
   # the door-selection fix shipped un-executed for a day because nothing ran
-  # on push. Scope: the auth-critical subset on both platforms (see
-  # seed-preflight's event policy below).
+  # on push. Scope: the auth-critical subset PLUS the deeplink journeys
+  # (handoff §08.5 — the closed journeys are re-proven on every merge that
+  # touches the mobile surface) on both platforms.
   push:
     branches: [main]
     paths:
@@ -139,6 +140,13 @@ jobs:
       suite: ${{ steps.plan.outputs.suite }}
       android_tags: ${{ steps.plan.outputs.android_tags }}
       ios_tags: ${{ steps.plan.outputs.ios_tags }}
+      # The plan's REQUIRED platforms (before any fork-PR override) + selected
+      # flow counts — the verdict job refuses green when a required platform
+      # did not execute or resolved to zero flows (Prompt 2 #4/#11/#12).
+      planned_android: ${{ steps.plan.outputs.run_android }}
+      planned_ios: ${{ steps.plan.outputs.run_ios }}
+      android_flows: ${{ steps.plan.outputs.android_flows }}
+      ios_flows: ${{ steps.plan.outputs.ios_flows }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -154,64 +162,54 @@ jobs:
       # Which platforms and which suite does THIS event owe? (directive
       # Phase 7 matrix)
       #   pull_request  → android, deeplink subset (blocking, cheap)
-      #   push to main  → both platforms, auth smoke (post-merge proof)
+      #   push to main  → both platforms, auth + deeplink (post-merge proof
+      #                   that the closed journeys stay closed — handoff §08.5)
       #   schedule      → both platforms, full suite
       #   dispatch      → operator's choice of platform × suite
+      #
+      # The matrix and the include/exclude tag calculations live in
+      # apps/mobile/scripts/e2e-plan.mjs and are UNIT-TESTED
+      # (src/__tests__/e2e-plan.test.ts) — the old inline shell simultaneously
+      # included AND excluded `deeplink` on iOS, so the iOS deeplink suite
+      # silently resolved to zero flows. Planning now FAILS on a zero-flow
+      # selection instead of reporting a suite that ran nothing as green.
+      #
+      # iOS tag taxonomy (each exclusion carries its re-enable condition):
+      # universal-link  — an UNSIGNED simulator build cannot verify Associated
+      #   Domains, so https app links open Safari instead of the app.
+      #   Custom-scheme twins (deeplink-*-scheme) give iOS the same
+      #   destination coverage; the https transport is covered on Android CI
+      #   (pm set-app-links approval) and in the device lab. RE-ENABLE when a
+      #   signed simulator/device build with a hosted AASA is available in CI.
+      # real-device     — AASA verification, real notification taps,
+      #   biometrics, store sheets. RE-ENABLE when a device farm is wired
+      #   into this workflow.
+      # clerk-live-network — an ENVIRONMENT constraint, not an app defect — a
+      #   user-accepted coverage tradeoff (2026-08-20). The two flows carrying
+      #   the tag need live Clerk Frontend-API round-trips, and on the GitHub
+      #   macOS runners iOS URLSession learns h3 from Cloudflare's HTTPS DNS
+      #   record and opens QUIC-only (UDP/443) connections to the Clerk host
+      #   that never fall back to TCP, so Clerk SDK initialization
+      #   (/v1/environment) never completes. Evidence: runs #94–#106; #105's
+      #   simulator-log distillation shows 7/7 quic-connection and 0
+      #   tcp-connection for the Clerk host, and blocking UDP/443 at the
+      #   packet filter parks the connections in "waiting" instead of forcing
+      #   TCP. Android runs the same two flows green and carries the full
+      #   Clerk→exchange chain coverage; the other four clerk-tagged flows
+      #   (no live round-trips) still run on iOS. RE-ENABLE once the Clerk
+      #   host is reachable over TCP from the runners. Keep the fixture
+      #   manifest's IOS_EXCLUDED set (apps/mobile/scripts/
+      #   maestro-fixture-manifest.mjs) in lockstep via e2e-plan.mjs.
       - name: Decide platform and suite for this event
         id: plan
+        working-directory: apps/mobile
         env:
           EVENT: ${{ github.event_name }}
           IN_SUITE: ${{ inputs.suite }}
           IN_PLATFORM: ${{ inputs.platform }}
         run: |
-          case "$EVENT" in
-            pull_request)      suite=deeplink; platform=android ;;
-            push)              suite=auth;     platform=both ;;
-            schedule)          suite=full;     platform=both ;;
-            workflow_dispatch) suite="${IN_SUITE:-full}"; platform="${IN_PLATFORM:-both}" ;;
-            *)                 suite=full;     platform=both ;;
-          esac
-          case "$suite" in
-            deeplink) android_tags="--include-tags deeplink" ;;
-            auth)     android_tags="--include-tags login,clerk" ;;
-            full)     android_tags="" ;;
-          esac
-          # iOS always excludes what the unsigned simulator cannot honestly
-          # run (universal links) + Android-only commands.
-          #
-          # clerk-network is excluded on iOS as an ENVIRONMENT constraint, not
-          # an app defect — a user-accepted coverage tradeoff (2026-08-20).
-          # The two flows carrying the tag need live Clerk Frontend-API
-          # round-trips, and on the GitHub macOS runners iOS URLSession learns
-          # h3 from Cloudflare's HTTPS DNS record and opens QUIC-only
-          # (UDP/443) connections to the Clerk host that never fall back to
-          # TCP, so Clerk SDK initialization (/v1/environment) never
-          # completes. Evidence: runs #94–#106; #105's simulator-log
-          # distillation shows 7/7 quic-connection and 0 tcp-connection for
-          # the Clerk host, and blocking UDP/443 at the packet filter parks
-          # the connections in "waiting" instead of forcing TCP. Android runs
-          # the same two flows green (11/11, three consecutive runs) and
-          # carries the full Clerk→exchange chain coverage; the other four
-          # clerk-tagged flows (no live round-trips) still run on iOS.
-          # RE-ENABLE by deleting the tag from these three lines once the
-          # Clerk host is reachable over TCP from the runners (a Clerk
-          # instance on a zone where h3 can be turned off, or an iOS/runner
-          # change that gives QUIC a TCP fallback). Keep the fixture
-          # manifest's IOS_EXCLUDED set (apps/mobile/scripts/
-          # maestro-fixture-manifest.mjs) in lockstep with this list.
-          case "$suite" in
-            deeplink) ios_tags="--include-tags deeplink --exclude-tags android,android-only,deeplink,clerk-network" ;;
-            auth)     ios_tags="--include-tags login,clerk --exclude-tags android,android-only,deeplink,clerk-network" ;;
-            full)     ios_tags="--exclude-tags android,android-only,deeplink,clerk-network" ;;
-          esac
-          {
-            echo "suite=$suite"
-            echo "android_tags=$android_tags"
-            echo "ios_tags=$ios_tags"
-            echo "run_android=$([ "$platform" = ios ] && echo false || echo true)"
-            echo "run_ios=$([ "$platform" = android ] && echo false || echo true)"
-          } >> "$GITHUB_OUTPUT"
-          echo "Event $EVENT → platform=$platform suite=$suite" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/e2e-plan.mjs --event "$EVENT" --suite "$IN_SUITE" --platform "$IN_PLATFORM" | tee -a "$GITHUB_OUTPUT"
+          echo "Event $EVENT planned (see outputs; zero-flow selections fail the plan)" >> "$GITHUB_STEP_SUMMARY"
 
       # The fixtures the SELECTED flows actually read, derived from the YAML
       # itself (scripts/maestro-fixture-manifest.mjs follows runFlow helpers
@@ -300,14 +298,68 @@ jobs:
           echo "::error title=Fixtures missing::suite=$SUITE needs:${missing}. Same-repo runs FAIL on missing fixtures (never silently skip) — provision them in Settings → Secrets and variables → Actions."
           exit 1
 
-      # SEMANTIC health, not just presence (directive Phase 2.7): the seeded
-      # identities must actually authenticate against staging, the invite
-      # token must still preview, the exchange endpoint must be alive. Only
-      # for runs about to do a full/auth pass with real fixtures — a fork PR
-      # never reaches here, and the deeplink PR subset would double sign-in
-      # traffic for little signal.
-      - name: Staging fixture health (semantic, read-only)
+      # Provision-or-renew BEFORE the semantic preflight (Prompt 2 correction
+      # #1): mutating verbs run only on the serialized non-PR lane (the
+      # staging-fixtures concurrency group guarantees no two of them touch the
+      # seed concurrently; PR runs never mutate staging). The controller's
+      # convergence is idempotent; the AUTHORITATIVE gate is the semantic
+      # health check after this step, so a renew hiccup is a loud warning, not
+      # a masked pass — and the generated journey-fixture manifest is uploaded
+      # for the device jobs + the closure aggregator either way.
+      - name: Renew fixtures (idempotent controller, serialized non-PR lane)
         if: github.event_name != 'pull_request'
+        env:
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
+          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
+          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
+          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+        run: |
+          set +e
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}" \
+            --platform shared \
+            --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \
+            --audit-log "$RUNNER_TEMP/journey-fixture-audit.jsonl"
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            echo "::warning title=Fixture renew incomplete::controller renew exited $rc — the semantic health gate below is the arbiter; see the uploaded manifest for per-alias state."
+          fi
+
+      # The generated fixture manifest travels with the run (Prompt 2 #2):
+      # device jobs and the same-SHA closure aggregator consume it by artifact.
+      - name: Upload journey-fixture manifest
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/journey-fixture-manifest.json
+            ${{ runner.temp }}/journey-fixture-audit.jsonl
+          retention-days: 30
+          if-no-files-found: warn
+
+      # SEMANTIC health, not just presence (directive Phase 2.7): the seeded
+      # identities must actually authenticate against staging, learners must
+      # belong to the parent and be past Setup, the quiz must be
+      # assigned+unsubmitted, the homework READY, learner TWO's not-started
+      # run present, the invite token previewable, the exchange endpoint
+      # alive. Runs for EVERY same-repo event — run #111's five
+      # fixture-dependent failures were exactly the states this check now
+      # detects BEFORE a 25-minute device build (a fork PR never reaches here:
+      # detect already skipped its device jobs).
+      - name: Staging fixture health (semantic, read-only)
+        if: >-
+          github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository
         env:
           # Scope blocking failures to the fixtures this suite actually reads
           # (first live run, 2026-08-18: a dead INVITE token blocked the auth
@@ -331,6 +383,11 @@ jobs:
           MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_LEARNER_ID }}
           MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
           MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
           MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
           MAESTRO_CLERK_OTP: "424242"
         run: node scripts/e2e/staging-fixture-health.mjs
@@ -425,10 +482,20 @@ jobs:
       # Static gates FIRST: copy drift / credential / appId audit and the
       # coverage floor cost seconds — a drifted assertion must fail here, not
       # 25 minutes later as an emulator timeout.
-      - name: E2E flow audit (copy drift, credentials, app id)
+      - name: E2E flow audit (copy drift, credentials, app id, transport tags)
         run: npm run audit:e2e
       - name: E2E coverage floor (appId + name + journey depth)
         run: node --experimental-strip-types --test src/__tests__/e2e-coverage.test.ts
+      # Handoff §08.4: the closure's regression suites run in seconds, before
+      # the ~25-minute native build — a logic regression fails HERE.
+      - name: Route-intent, invitation, presentation, plan and parity unit suites
+        run: |
+          node --experimental-strip-types --test \
+            src/__tests__/route-intent-lifecycle.test.ts \
+            src/__tests__/invite-gate-reasons.test.ts \
+            src/__tests__/presentation.test.ts \
+            src/__tests__/recovery-kind-parity.test.ts \
+            src/__tests__/e2e-plan.test.ts
 
       # Maestro is installed and every selected flow syntax-checked BEFORE the
       # ~25-minute native build (directive Phase 5.3): a malformed flow must
@@ -871,10 +938,11 @@ jobs:
     #   • https universal links cannot verify: an UNSIGNED simulator build has
     #     no team identifier, so apple-app-site-association validation for
     #     app.aivolearning.com can never attach — https links open Safari, not
-    #     the app. The deeplink-tagged flows (built on https openLink) are
-    #     therefore EXCLUDED here; they execute for real on the Android job.
-    #     Running them on iOS would need a signed build (Apple credentials) on
-    #     a device farm.
+    #     the app. Flows tagged `universal-link` are therefore EXCLUDED here;
+    #     they execute for real on the Android job (pm set-app-links) and in
+    #     the device lab. The `custom-scheme` deeplink twins DO run here —
+    #     aivo:// needs no domain verification and exercises the same
+    #     parser → resolver → destination pipeline (AIVO-DR-0021-C §08).
     #   • `back` (hardware key) and setAirplaneMode are Android-only Maestro
     #     commands → android / android-only tags are excluded, same as the
     #     documented local iOS run.
@@ -1375,3 +1443,75 @@ jobs:
           PY
           echo "::endgroup::"
 
+
+  # ── Honest aggregate (Prompt 2 corrections #11/#12) ────────────────────────
+  # ONE terminal status for the whole run, computed from what actually
+  # EXECUTED — never from what merely didn't fail. Distinguishes:
+  #   assertion_failed         — a device suite ran and produced a red verdict
+  #   infrastructure_cancelled — a required job was cancelled (re-run, not a
+  #                              product failure)
+  #   not_executed             — a required platform was skipped (fork PR
+  #                              without secrets, plan override) — NEVER green
+  #   passed                   — every planned platform executed green
+  # Branch protection requires THIS check ("mobile-e2e-verdict"), so a merge
+  # can only happen when every required platform genuinely executed.
+  mobile-e2e-verdict:
+    needs: [seed-preflight, android-e2e, ios-e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Compute the honest terminal status per platform
+        env:
+          PREFLIGHT: ${{ needs.seed-preflight.result }}
+          ANDROID: ${{ needs.android-e2e.result }}
+          IOS: ${{ needs.ios-e2e.result }}
+          PLANNED_ANDROID: ${{ needs.seed-preflight.outputs.planned_android }}
+          PLANNED_IOS: ${{ needs.seed-preflight.outputs.planned_ios }}
+          ANDROID_FLOWS: ${{ needs.seed-preflight.outputs.android_flows }}
+          IOS_FLOWS: ${{ needs.seed-preflight.outputs.ios_flows }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          fail=0
+          classify() { # $1 job-result  $2 planned  $3 label  $4 flows
+            local result="$1" planned="$2" label="$3" flows="$4" status
+            if [ "$planned" != "true" ]; then
+              status="not_required"
+            elif [ "$result" = "success" ]; then
+              if [ "${flows:-0}" -gt 0 ] 2>/dev/null; then status="passed"; else status="zero_flows"; fail=1; fi
+            elif [ "$result" = "cancelled" ]; then
+              status="infrastructure_cancelled"; fail=1
+            elif [ "$result" = "skipped" ]; then
+              status="not_executed"; fail=1
+            else
+              status="assertion_or_infra_failed"; fail=1
+            fi
+            echo "| $label | $result | ${flows:-—} | $status |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$label=$status"
+          }
+          {
+            echo "## Mobile E2E verdict"
+            echo ""
+            echo "| platform | job result | selected flows | terminal status |"
+            echo "|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$PREFLIGHT" != "success" ]; then
+            echo "| seed-preflight | $PREFLIGHT | — | fixture_or_plan_failed |" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=Mobile E2E verdict::seed-preflight did not succeed ($PREFLIGHT) — no device evidence exists for this run."
+            exit 1
+          fi
+          # iOS is planned for non-PR events only (its job gate); reflect that
+          # here so a PR run doesn't demand evidence the plan never owed.
+          ios_planned="$PLANNED_IOS"
+          [ "$EVENT" = "pull_request" ] && ios_planned=false
+          classify "$ANDROID" "$PLANNED_ANDROID" "android" "$ANDROID_FLOWS"
+          classify "$IOS" "$ios_planned" "ios" "$IOS_FLOWS"
+          if [ "$fail" -ne 0 ]; then
+            echo "::error title=Mobile E2E verdict::a required platform did not execute green — see the summary table. A skipped or cancelled required suite is never reported as passed."
+            exit 1
+          fi
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Every planned platform executed green with a nonzero flow selection." >> "$GITHUB_STEP_SUMMARY"

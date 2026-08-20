@@ -12,6 +12,7 @@ name: deeplink-parent-curriculum-tab
 tags:
   - parent
   - deeplink
+  - universal-link
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
