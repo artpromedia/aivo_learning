@@ -46,7 +46,7 @@ export function WelcomeScreen({
   };
 
   return (
-    <>
+    <div data-testid="auth-welcome">
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
@@ -116,6 +116,6 @@ export function WelcomeScreen({
           {t("cta")}
         </Button>
       </div>
-    </>
+    </div>
   );
 }

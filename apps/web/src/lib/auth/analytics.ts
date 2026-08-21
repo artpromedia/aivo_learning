@@ -101,10 +101,12 @@ function safeValue(key: string, value: unknown): string | number | boolean | nul
   }
   if (value.length === 0 || value.length > 32) return null;
   // Clerk resource ids (user_2abc…, sess_…, org_…) fit the enum shape below
-  // but ARE identifiers — reject the prefix_base62 pattern outright. No
-  // legitimate enum value in this codebase carries these prefixes. Found by
-  // the fuzz harness: a Clerk subject rode through every string key.
-  if (/^(user|sess|org|client|inv|item)_[a-zA-Z0-9]+$/.test(value)) return null;
+  // but ARE identifiers — reject the prefix_base62 pattern outright. Found by
+  // the fuzz harness: a Clerk subject rode through every string key. Bounded
+  // at 8+ id characters: real Clerk ids are 27+, while legitimate enum values
+  // like the contract's failure class "user_state" stay under it (found by
+  // the 11-state exchange harness when the class enum was silently stripped).
+  if (/^(user|sess|org|client|inv|item)_[a-zA-Z0-9]{8,}$/.test(value)) return null;
   // Enum-ish tokens only: letters, digits (max short runs), _ , - , .
   if (!/^[a-zA-Z][a-zA-Z0-9_.-]*$/.test(value)) return null;
   if (/\d{5,}/.test(value)) return null;

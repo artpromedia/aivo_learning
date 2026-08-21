@@ -17,6 +17,7 @@ import crypto, { generateKeyPairSync } from "node:crypto";
 import argon2 from "argon2";
 import { SignJWT, importPKCS8 } from "jose";
 import type { ClerkUserProfile } from "../src/lib/clerk/client.js";
+import { supportRefFromRequestId } from "../src/lib/support-ref.js";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -214,6 +215,25 @@ function decodeClaims(token: string): Record<string, unknown> {
     string,
     unknown
   >;
+}
+
+/** Crockford base32 (lib/support-ref.ts): no I/L/O/U. */
+const SUPPORT_REF_RE = /^AIVO-[0-9A-HJKMNP-TV-Z]{4}$/;
+
+/**
+ * Deterministic/terminal refusals (403/409/5xx) from the exchange route carry
+ * exactly the enumeration-safe error plus a log-only support ref (contract
+ * 03), and every refusal echoes the request id for correlation. 401/429 stay
+ * ref-free — a retry answers those, not support.
+ */
+function assertRefusal(res: any, status: number, error: string): Record<string, unknown> {
+  assert.equal(res.statusCode, status, res.body);
+  const body = res.json() as Record<string, unknown>;
+  assert.equal(body.error, error);
+  assert.match(String(body.ref), SUPPORT_REF_RE);
+  assert.deepEqual(Object.keys(body).sort(), ["error", "ref"], "error + ref, nothing else");
+  assert.ok(res.headers["x-request-id"], "request id echoed for correlation");
+  return body;
 }
 
 async function exchange(app: any, clerkToken: string, body: Record<string, unknown> = {}) {
@@ -521,11 +541,9 @@ test(
     try {
       // Bootstrap off (default in this suite) → a dead invite grants nothing.
       const expired = await exchange(app, await signSessionToken(subjectA));
-      assert.equal(expired.statusCode, 403, expired.body);
-      assert.deepEqual(expired.json(), { error: "signup_disabled" });
+      assertRefusal(expired, 403, "signup_disabled");
       const revoked = await exchange(app, await signSessionToken(subjectB));
-      assert.equal(revoked.statusCode, 403, revoked.body);
-      assert.deepEqual(revoked.json(), { error: "signup_disabled" });
+      assertRefusal(revoked, 403, "signup_disabled");
 
       for (const email of [expiredEmail, revokedEmail]) {
         const rows = await db.select().from(users).where(sql`lower(${users.email}) = ${email}`);
@@ -576,8 +594,7 @@ test(
 
         // Privileged roles NEVER auto-link by identifier match.
         const staff = await exchange(app, await signSessionToken(teacherSubject));
-        assert.equal(staff.statusCode, 409, staff.body);
-        assert.deepEqual(staff.json(), { error: "identity_review" });
+        assertRefusal(staff, 409, "identity_review");
         const staffLinks = await db
           .select()
           .from(identityLinks)
@@ -596,8 +613,7 @@ test(
       registerProfile(offSubject, { verifiedEmails: [parent2.email] });
       try {
         const off = await exchange(app, await signSessionToken(offSubject));
-        assert.equal(off.statusCode, 409, off.body);
-        assert.deepEqual(off.json(), { error: "identity_review" });
+        assertRefusal(off, 409, "identity_review");
         const offLinks = await db
           .select()
           .from(identityLinks)
@@ -612,8 +628,7 @@ test(
       const strangerSubject = newSubject();
       registerProfile(strangerSubject, { verifiedEmails: [`clerk-stranger-${stamp()}@example.test`] });
       const stranger = await exchange(app, await signSessionToken(strangerSubject));
-      assert.equal(stranger.statusCode, 403, stranger.body);
-      assert.deepEqual(stranger.json(), { error: "signup_disabled" });
+      assertRefusal(stranger, 403, "signup_disabled");
     } finally {
       await cleanup(db, { userIds: [parent.id, teacher.id], tenantIds: [tenant.id] });
       await teardown(app, db);
@@ -637,9 +652,9 @@ test(
     try {
       await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
         const res = await exchange(app, await signSessionToken(subject));
-        assert.equal(res.statusCode, 409, res.body);
-        // Enumeration-safe: the generic body discloses nothing.
-        assert.deepEqual(res.json(), { error: "identity_review" });
+        // Enumeration-safe: the generic body discloses nothing; the ref is
+        // resolvable only in server logs.
+        assertRefusal(res, 409, "identity_review");
       });
       const audits = await db
         .select()
@@ -737,8 +752,7 @@ test(
       const other = newSubject();
       registerProfile(other, { verifiedEmails: [`clerk-noboot-${stamp()}@example.test`] });
       const refused = await exchange(app, await signSessionToken(other));
-      assert.equal(refused.statusCode, 403, refused.body);
-      assert.deepEqual(refused.json(), { error: "signup_disabled" });
+      assertRefusal(refused, 403, "signup_disabled");
     } finally {
       await cleanup(db, {
         userIds: createdUserId ? [createdUserId] : [],
@@ -781,8 +795,7 @@ test(
         async () => {
           const res = await exchange(app, await signSessionToken(subject));
           // Generic, enumeration-safe: identical to every other collision.
-          assert.equal(res.statusCode, 409, res.body);
-          assert.deepEqual(res.json(), { error: "identity_review" });
+          assertRefusal(res, 409, "identity_review");
         },
       );
 
@@ -861,8 +874,7 @@ test(
         { CLERK_PARENT_SIGNUP_ENABLED: "true", CLERK_MIGRATION_ENABLED: "false" },
         async () => {
           const res = await exchange(app, await signSessionToken(subject));
-          assert.equal(res.statusCode, 409, res.body);
-          assert.deepEqual(res.json(), { error: "identity_review" });
+          assertRefusal(res, 409, "identity_review");
         },
       );
       assert.equal(await countUsers(), before, "the refusal created no user at all");
@@ -953,8 +965,8 @@ test(
         await seedLink(db, { userId: c.user.id, tenantId: c.tenant.id, subject });
         registerProfile(subject, { verifiedEmails: [c.user.email] });
         const res = await exchange(app, await signSessionToken(subject));
-        assert.equal(res.statusCode, c.status, `${c.error ?? "ok"}: ${res.body}`);
-        if (c.error) assert.deepEqual(res.json(), { error: c.error });
+        if (c.error) assertRefusal(res, c.status, c.error);
+        else assert.equal(res.statusCode, c.status, `ok: ${res.body}`);
       }
     } finally {
       await cleanup(db, {
@@ -989,7 +1001,10 @@ test(
         const res = await exchange(app, token);
         statuses.push(res.statusCode);
         if (res.statusCode === 429) {
+          // Retryable, so no support ref — but a truthful Retry-After bound.
           assert.deepEqual(res.json(), { error: "rate_limited" });
+          assert.equal(res.headers["retry-after"], "60");
+          assert.ok(res.headers["x-request-id"], "request id echoed on 429 too");
         }
       }
       assert.ok(statuses.slice(0, 30).every((s) => s === 200), "first 30 pass");
@@ -1013,8 +1028,7 @@ test("AUTH_PROVIDER=legacy: the exchange endpoint is offline (503)", { skip: SKI
     const token = await signSessionToken(subject);
     await withFlags({ AUTH_PROVIDER: "legacy" }, async () => {
       const res = await exchange(app, token);
-      assert.equal(res.statusCode, 503, res.body);
-      assert.deepEqual(res.json(), { error: "auth_provider_unavailable" });
+      assertRefusal(res, 503, "auth_provider_unavailable");
     });
   } finally {
     await teardown(app, db);
@@ -1032,8 +1046,7 @@ test(
     const subject = newSubject();
     try {
       const res = await exchange(app, await signSessionToken(subject));
-      assert.equal(res.statusCode, 502, res.body);
-      assert.deepEqual(res.json(), { error: "identity_temporarily_unavailable" });
+      assertRefusal(res, 502, "identity_temporarily_unavailable");
     } finally {
       await teardown(app, db);
     }
@@ -1434,9 +1447,8 @@ test(
     try {
       await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
         const res = await exchange(app, await signSessionToken(subject));
-        assert.equal(res.statusCode, 409, res.body);
         // Enumeration-safe: identical to every other collision body.
-        assert.deepEqual(res.json(), { error: "identity_review" });
+        assertRefusal(res, 409, "identity_review");
       });
       assert.equal((await linksFor(db, subject)).length, 0, "no link for the teacher");
       const audits = await collisionAuditsFor(db, subject);
@@ -1475,8 +1487,7 @@ test(
     try {
       await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
         const res = await exchange(app, await signSessionToken(subject));
-        assert.equal(res.statusCode, 409, res.body);
-        assert.deepEqual(res.json(), { error: "identity_review" });
+        assertRefusal(res, 409, "identity_review");
       });
       assert.equal((await linksFor(db, subject)).length, 0, "no link for the admin");
       const audits = await collisionAuditsFor(db, subject);
@@ -1541,8 +1552,7 @@ test(
         { CLERK_MIGRATION_ENABLED: "true", CLERK_PARENT_SIGNUP_ENABLED: "true" },
         async () => {
           const res = await exchange(app, await signSessionToken(subject));
-          assert.equal(res.statusCode, 403, res.body);
-          assert.deepEqual(res.json(), { error: "account_unavailable" });
+          assertRefusal(res, 403, "account_unavailable");
         },
       );
       const links = await linksFor(db, subject);
@@ -1583,8 +1593,7 @@ test("unverified email resolves NOTHING", { skip: SKIP }, async () => {
       { CLERK_MIGRATION_ENABLED: "true", CLERK_PARENT_SIGNUP_ENABLED: undefined },
       async () => {
         const res = await exchange(app, await signSessionToken(subject));
-        assert.equal(res.statusCode, 403, res.body);
-        assert.deepEqual(res.json(), { error: "signup_disabled" }, "nothing matched at all");
+        assertRefusal(res, 403, "signup_disabled"); // nothing matched at all
       },
     );
     assert.equal((await linksFor(db, subject)).length, 0, "nothing linked");
@@ -1637,3 +1646,232 @@ test(
     }
   },
 );
+
+// ---------------------------------------------------------------------------
+// Workstream 3/6 fault semantics, WITHOUT a database. These run everywhere —
+// no DATABASE_URL — through the full route (real networkless Clerk token
+// verification) against a drizzle-shaped stub db, the same seam the bootstrap
+// race test uses. They pin the contract the web bridge depends on: typed
+// fault codes, the deterministic flag, support refs, request-id adoption, and
+// the audit chain never converting a typed outcome into a 500.
+// ---------------------------------------------------------------------------
+
+function pgStubError(code: string): Error & { code: string } {
+  // Message carries the SQLSTATE only — never row data, per the payload ban.
+  return Object.assign(new Error(`stub pg error ${code}`), { code });
+}
+
+/**
+ * Minimal drizzle-shaped stub: every builder step returns one thenable chain;
+ * rows are chosen by which TABLE `.from()` was handed. `selectError` rejects
+ * every select instead; `transaction` (only appendAudit uses it on these
+ * paths) always throws — a broken audit chain by construction.
+ */
+function stubDb(
+  opts: { rowsFor?: (table: unknown) => unknown[]; selectError?: unknown } = {},
+) {
+  const calls = { transactions: 0 };
+  const db: any = {
+    select(_projection?: unknown) {
+      let table: unknown;
+      const chain: any = {
+        from(t: unknown) {
+          table = t;
+          return chain;
+        },
+        where() {
+          return chain;
+        },
+        limit() {
+          return chain;
+        },
+        then(resolve?: (v: unknown[]) => unknown, reject?: (e: unknown) => unknown) {
+          const p =
+            opts.selectError !== undefined
+              ? Promise.reject(opts.selectError)
+              : Promise.resolve((opts.rowsFor ?? (() => []))(table));
+          return p.then(resolve, reject);
+        },
+        catch(onRejected: (e: unknown) => unknown) {
+          return chain.then(undefined, onRejected);
+        },
+      };
+      return chain;
+    },
+    transaction: async (_fn: unknown) => {
+      calls.transactions += 1;
+      throw pgStubError("42P01"); // audit table gone
+    },
+  };
+  return { db, calls };
+}
+
+/** bootstrap() without createDb — plus the genReqId mirror (see below). */
+async function bootstrapStub(db: unknown) {
+  const Fastify = (await import("fastify")).default;
+  const cookie = (await import("@fastify/cookie")).default;
+  const { registerClerkExchangeRoutes } = await import("../src/routes/clerk-exchange.js");
+  const { _resetClerkConfigCache } = await import("../src/lib/clerk/config.js");
+  _resetClerkConfigCache();
+  const app = Fastify({
+    // Mirrors src/index.ts (workstream 6): adopt a shape-valid inbound
+    // x-request-id as req.id so the support ref hashes the same id on both
+    // tiers. The harness builds its own Fastify instance, so the adoption in
+    // src/index.ts itself is not executed here — this exercises everything
+    // downstream of it (echo header + ref derivation in refuse()).
+    genReqId: (req) => {
+      const h = req.headers["x-request-id"];
+      return typeof h === "string" && /^[A-Za-z0-9._-]{8,64}$/.test(h)
+        ? h
+        : crypto.randomUUID();
+    },
+  });
+  await app.register(cookie);
+  (app as any).db = db;
+  await registerClerkExchangeRoutes(app, { fetchProfile });
+  await app.ready();
+  return app;
+}
+
+async function teardownStub(app: any) {
+  const { _resetClerkExchangeLimiter } = await import("../src/routes/clerk-exchange.js");
+  _resetClerkExchangeLimiter();
+  await app.close();
+}
+
+test("classifyResolutionError: SQLSTATE/errno classes map to the bounded fault vocabulary", async () => {
+  const { classifyResolutionError } = await import("../src/routes/clerk-exchange.js");
+  assert.equal(classifyResolutionError(pgStubError("42P01")), "schema_missing");
+  assert.equal(classifyResolutionError(pgStubError("42703")), "schema_missing");
+  assert.equal(classifyResolutionError(pgStubError("42501")), "db_permission");
+  for (const code of ["08006", "57P03", "53300", "3D000", "28P01", "ECONNREFUSED", "ETIMEDOUT"]) {
+    assert.equal(classifyResolutionError(pgStubError(code)), "db_unavailable", code);
+  }
+  assert.equal(classifyResolutionError(new Error("plain throw")), "resolution_error");
+  assert.equal(classifyResolutionError(undefined), "resolution_error");
+  assert.equal(classifyResolutionError({ code: 42 }), "resolution_error", "non-string code");
+});
+
+test("resolution throw (42P01) → 500 exchange_failed, code schema_missing, deterministic, ref from the adopted x-request-id", async () => {
+  const { db } = stubDb({ selectError: pgStubError("42P01") });
+  const app = await bootstrapStub(db);
+  const subject = newSubject();
+  registerProfile(subject, { verifiedEmails: [`clerk-fault-${stamp()}@example.test`] });
+  try {
+    const requestId = "abc-12345-def";
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/auth/clerk/exchange",
+      headers: {
+        authorization: `Bearer ${await signSessionToken(subject)}`,
+        "x-request-id": requestId,
+      },
+      payload: {},
+    });
+    assert.equal(res.statusCode, 500, res.body);
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.error, "exchange_failed", "user body stays enumeration-safe");
+    assert.equal(body.code, "schema_missing");
+    assert.equal(body.deterministic, true, "the bridge must NOT auto-retry this");
+    assert.match(String(body.ref), SUPPORT_REF_RE);
+    // Correlation end-to-end: the inbound id is adopted, echoed, and the ref
+    // hashes exactly that id — one search resolves both tiers' logs.
+    assert.equal(res.headers["x-request-id"], requestId);
+    assert.equal(body.ref, supportRefFromRequestId(requestId));
+    assert.deepEqual(Object.keys(body).sort(), ["code", "deterministic", "error", "ref"]);
+  } finally {
+    await teardownStub(app);
+  }
+});
+
+test("resolution throw (ECONNREFUSED) → 500 db_unavailable, NOT deterministic", async () => {
+  const { db } = stubDb({ selectError: pgStubError("ECONNREFUSED") });
+  const app = await bootstrapStub(db);
+  const subject = newSubject();
+  try {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/auth/clerk/exchange",
+      headers: { authorization: `Bearer ${await signSessionToken(subject)}` },
+      payload: {},
+    });
+    assert.equal(res.statusCode, 500, res.body);
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.code, "db_unavailable");
+    assert.equal(body.deterministic, false, "transient — the bridge may retry");
+    assert.match(String(body.ref), SUPPORT_REF_RE);
+  } finally {
+    await teardownStub(app);
+  }
+});
+
+test("audit-append failure never breaks the typed outcome: known-adult collision still 409 with ref", async () => {
+  const { users, identityLinks } = await import("@aivo/db");
+  const knownParent = {
+    id: "33333333-4444-4333-8444-666666666666",
+    tenantId: "t-known",
+    role: "PARENT",
+  };
+  // Production posture (migration OFF, suite default): the known-adult guard
+  // finds the parent, no concurrent winner's link exists, and auditCollision
+  // hits the stub's ALWAYS-THROWING transaction (appendAudit's advisory-lock
+  // transaction) — the 409 must stand regardless.
+  const { db, calls } = stubDb({
+    rowsFor: (table: unknown) => {
+      if (table === users) return [knownParent];
+      if (table === identityLinks) return [];
+      return [];
+    },
+  });
+  const app = await bootstrapStub(db);
+  const subject = newSubject();
+  registerProfile(subject, { verifiedEmails: [`clerk-audit-fail-${stamp()}@example.test`] });
+  try {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/auth/clerk/exchange",
+      headers: { authorization: `Bearer ${await signSessionToken(subject)}` },
+      payload: {},
+    });
+    const body = assertRefusal(res, 409, "identity_review");
+    assert.ok(calls.transactions >= 1, "the audit append was attempted (and threw)");
+    // The ref hashes the request id refuse() echoed.
+    assert.equal(body.ref, supportRefFromRequestId(String(res.headers["x-request-id"])));
+  } finally {
+    await teardownStub(app);
+  }
+});
+
+test("per-subject limiter without a db: 31st exchange is 429 with retry-after 60 and NO ref", async () => {
+  const { _resetClerkExchangeLimiter } = await import("../src/routes/clerk-exchange.js");
+  const { db } = stubDb(); // every table empty → 403 signup_disabled
+  const app = await bootstrapStub(db);
+  const subject = newSubject();
+  registerProfile(subject, { verifiedEmails: [`clerk-429-${stamp()}@example.test`] });
+  try {
+    _resetClerkExchangeLimiter();
+    const token = await signSessionToken(subject);
+    for (let i = 0; i < 30; i++) {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/auth/clerk/exchange",
+        headers: { authorization: `Bearer ${token}` },
+        payload: {},
+      });
+      assertRefusal(res, 403, "signup_disabled");
+    }
+    const limited = await app.inject({
+      method: "POST",
+      url: "/api/auth/clerk/exchange",
+      headers: { authorization: `Bearer ${token}` },
+      payload: {},
+    });
+    assert.equal(limited.statusCode, 429, limited.body);
+    // Retryable → ref-free body; the truthful window bound in Retry-After.
+    assert.deepEqual(limited.json(), { error: "rate_limited" });
+    assert.equal(limited.headers["retry-after"], "60");
+    assert.ok(limited.headers["x-request-id"], "request id echoed on 429");
+  } finally {
+    await teardownStub(app);
+  }
+});
