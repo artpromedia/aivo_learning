@@ -241,7 +241,27 @@ export async function registerClerkExchangeRoutes(
       if (!token) return;
       const db = (app as any).db;
 
-      const outcome = await resolveClerkIdentity(db, token, req as any, deps).catch(() => null);
+      const outcome = await resolveClerkIdentity(db, token, req as any, deps).catch(
+        (err: unknown) => {
+          // Otherwise nothing anywhere names the cause: the body is deliberately
+          // opaque and refuse() only records reason="internal_error", so a
+          // resolution throw is unrecoverable from logs after the fact.
+          // Field-picked, never the raw error: a driver's `detail`/`where` can
+          // quote the offending row (email/phone), which this service must not log.
+          const e = err as Partial<Record<"name" | "message" | "code" | "table" | "constraint", unknown>>;
+          req.log.error(
+            {
+              name: e?.name,
+              message: e?.message,
+              code: e?.code,
+              table: e?.table,
+              constraint: e?.constraint,
+            },
+            "clerk-exchange: identity resolution threw",
+          );
+          return null;
+        },
+      );
       if (!outcome) {
         return refuse(reply, 500, { error: "exchange_failed" }, "internal_error");
       }
