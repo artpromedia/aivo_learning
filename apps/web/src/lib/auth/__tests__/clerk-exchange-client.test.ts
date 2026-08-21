@@ -36,6 +36,32 @@ const deps = (fetchImpl: typeof fetch, extra: Record<string, unknown> = {}) => (
   ...extra,
 });
 
+describe("default fetch binding (2026-08-21 outage class)", () => {
+  it("never invokes global fetch with a foreign `this` (Illegal invocation)", async () => {
+    // Native fetch brand-checks `this`: a method-style call (deps.fetchImpl(...))
+    // throws SYNCHRONOUSLY in Chromium before any request dispatches — which the
+    // runner then misreads as 4 silent network errors. Simulate the brand check
+    // and run WITHOUT injecting fetchImpl so the default binding is exercised.
+    const seen: unknown[] = [];
+    const original = globalThis.fetch;
+    function brandCheckedFetch(this: unknown, ...args: Parameters<typeof fetch>) {
+      if (this !== undefined && this !== globalThis) {
+        throw new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation");
+      }
+      seen.push(args[0]);
+      return Promise.resolve(response(200, okBody()) as unknown as Response);
+    }
+    globalThis.fetch = brandCheckedFetch as typeof fetch;
+    try {
+      const result = await runContextExchange({}, { sleep: async () => {}, isOnline: () => true, timeoutMs: 50 });
+      expect(seen).toEqual(["/api/auth/clerk/session"]);
+      expect(result.ok).toBe(true);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});
+
 describe("error mapping (terminal / user-state — never retried)", () => {
   it.each([
     [409, "identity_review", "collision", "identity_review", "user_state"],

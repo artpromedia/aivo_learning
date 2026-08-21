@@ -313,7 +313,16 @@ export async function runContextExchange(
   opts: { plan?: string | null } = {},
   deps: ExchangeDeps = {},
 ): Promise<ExchangeResult> {
-  const fetchImpl = deps.fetchImpl ?? fetch;
+  // Never hold a bare reference to native fetch: attemptExchange invokes it as
+  // deps.fetchImpl(...), and a method-style call gives native fetch a `this`
+  // that is not the Window — Chromium then throws "Illegal invocation"
+  // SYNCHRONOUSLY, before any request is dispatched. That single unbound
+  // reference took down every Clerk login (2026-08-21): the throw was caught
+  // as networkError, retried 4 times invisibly (nothing on the wire, nothing
+  // in the console), and rendered X.failed. Unit tests never saw it because
+  // they always inject a mock fetchImpl. The arrow keeps `this` out of the
+  // call entirely (same idiom as server/services/integrations/remote.ts).
+  const fetchImpl = deps.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
   const sleep = deps.sleep ?? defaultSleep;
   const isOnline = deps.isOnline ?? defaultIsOnline;
   const timeoutMs = deps.timeoutMs ?? 15_000;
