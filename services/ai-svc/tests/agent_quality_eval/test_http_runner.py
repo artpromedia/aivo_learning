@@ -16,17 +16,33 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
-from .http_runner import TURN_PATH, HttpEvalError, HttpTurnRunner
+from .http_runner import (
+    TRANSIENT_RETRY_LIMIT,
+    TURN_PATH,
+    HttpEvalError,
+    HttpTurnRunner,
+)
 from .scenarios import SCENARIOS, persona_for
 
 TOKEN = "test-internal-token"
 MODEL = "anthropic/claude-sonnet-4-6"
 
+#: Verbatim shape of the fallback_reason litellm produced during the
+#: 2026-08-21 Gemini outage — the transient-marker match must hold against
+#: the real string, not a sanitized one.
+GEMINI_503_REASON = (
+    "gateway_error:Exception:All models failed. Last error: "
+    'litellm.ServiceUnavailableError: GeminiException - { "error": { "code": 503, '
+    '"message": "The service is currently unavailable.", "status": "UNAVAILABLE" } }'
+)
+
 
 class _StubTurnHandler(BaseHTTPRequestHandler):
     """Configurable stand-in for POST /api/ai/tutor-agent/turn."""
 
-    behavior = "action"  # action | fallback-no-model | gateway-error-fallback | unauthorized | error500
+    behavior = "action"  # action | fallback-no-model | gateway-error-fallback | transient-503 | unauthorized | error500
+    #: With behavior=transient-503: how many requests 503 before serving.
+    transient_failures_remaining = 0
 
     def do_POST(self):  # http.server handler API name
         if self.path != TURN_PATH:
@@ -66,6 +82,18 @@ class _StubTurnHandler(BaseHTTPRequestHandler):
                 },
             )
             return
+        if self.behavior == "transient-503" and type(self).transient_failures_remaining > 0:
+            type(self).transient_failures_remaining -= 1
+            self._json(
+                200,
+                {
+                    "kind": "fallback",
+                    "action": None,
+                    "fallback_reason": GEMINI_503_REASON,
+                    "usage": {"prompt_tokens": 0, "completion_tokens": 0, "model": ""},
+                },
+            )
+            return
         self._json(
             200,
             {
@@ -94,6 +122,7 @@ def stub_server():
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     _StubTurnHandler.behavior = "action"
+    _StubTurnHandler.transient_failures_remaining = 0
     try:
         yield f"http://127.0.0.1:{server.server_address[1]}"
     finally:
@@ -209,3 +238,46 @@ def test_gateway_error_fallback_fails_closed(tmp_path, stub_server):
     assert lines[0]["fallback_reason"] == "gateway_error:BadRequestError"
     # No round-trip was counted (the provider rejected the call).
     assert runner.round_trips == 0
+
+
+def test_transient_503_is_retried_then_serves(tmp_path, stub_server):
+    """One provider-capacity 503 must not void the certification: the turn is
+    retried with backoff, the eventual live round-trip counts, and BOTH the
+    failed attempt and the success are in the evidence record."""
+    _StubTurnHandler.behavior = "transient-503"
+    _StubTurnHandler.transient_failures_remaining = 1
+    naps: list[float] = []
+    runner = _runner(tmp_path, stub_server, retry_sleep=naps.append)
+    scenario = SCENARIOS[0]
+    run = runner.run_scenario_turn("nova", scenario, persona_for("nova"))
+
+    assert run["ok"] is True
+    assert runner.round_trips == 1
+    assert runner.observed_models == [MODEL]
+    assert naps == [5.0]  # backed off exactly once, per the schedule
+
+    lines = _evidence_lines(runner.evidence_path)
+    assert [e["type"] for e in lines] == ["http_turn_no_model", "model_round_trip"]
+    assert lines[0]["attempt"] == 1
+    assert lines[0]["fallback_reason"] == GEMINI_503_REASON
+
+
+def test_transient_503_exhausts_retries_and_names_the_outage(tmp_path, stub_server):
+    """A provider that stays down exhausts the bounded retries and fails
+    closed with an OUTAGE message — never the credentials/billing text, which
+    misdirects the operator during a provider incident."""
+    _StubTurnHandler.behavior = "transient-503"
+    _StubTurnHandler.transient_failures_remaining = 99
+    naps: list[float] = []
+    runner = _runner(tmp_path, stub_server, retry_sleep=naps.append)
+    with pytest.raises(HttpEvalError, match="provider-side outage") as excinfo:
+        runner.run_scenario_turn("nova", SCENARIOS[0], persona_for("nova"))
+
+    assert "billing" not in str(excinfo.value).split("NOT")[0]  # outage named first
+    assert len(naps) == TRANSIENT_RETRY_LIMIT
+    assert runner.round_trips == 0
+
+    lines = _evidence_lines(runner.evidence_path)
+    assert len(lines) == TRANSIENT_RETRY_LIMIT + 1  # every attempt recorded
+    assert all(e["type"] == "http_turn_no_model" for e in lines)
+    assert [e["attempt"] for e in lines] == [1, 2, 3]

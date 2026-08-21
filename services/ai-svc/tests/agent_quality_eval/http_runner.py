@@ -30,6 +30,7 @@ import datetime as _dt
 import json
 import os
 import pathlib
+import time
 import urllib.error
 import urllib.request
 
@@ -40,9 +41,33 @@ TURN_PATH = "/api/ai/tutor-agent/turn"
 #: Generous per-turn ceiling: a live model turn with one validation retry.
 DEFAULT_TIMEOUT_SECONDS = 180
 
+#: Markers of TRANSIENT provider unavailability inside a gateway_error
+#: fallback_reason. These are capacity faults on the provider's side (a 503
+#: mid-outage), proven retryable; credentials/billing/quota rejections never
+#: match and stay fail-closed on first sight.
+TRANSIENT_GATEWAY_MARKERS = (
+    "ServiceUnavailableError",
+    '"status": "UNAVAILABLE"',
+    "overloaded",
+)
+
+#: Additional attempts per turn after the first, and the backoff before each.
+#: Bounded and disclosed: every failed attempt still writes its own evidence
+#: line, so a certification that needed retries says so in the record.
+TRANSIENT_RETRY_LIMIT = 2
+TRANSIENT_RETRY_BACKOFF_SECONDS = (5.0, 15.0)
+
 
 class HttpEvalError(RuntimeError):
     """The HTTP certification target misbehaved — the run must FAIL, never skip."""
+
+
+class _TransientProviderUnavailable(Exception):
+    """Internal: one attempt hit a retryable provider-capacity fault."""
+
+    def __init__(self, fallback_reason: str):
+        super().__init__(fallback_reason)
+        self.fallback_reason = fallback_reason
 
 
 def http_mode_enabled(env: dict[str, str] | None = None) -> bool:
@@ -70,6 +95,7 @@ class HttpTurnRunner:
         auth_token: str | None = None,
         timeout_seconds: int = DEFAULT_TIMEOUT_SECONDS,
         opener=None,
+        retry_sleep=None,
     ):
         env = dict(os.environ)
         self.base_url = (base_url or env.get(TARGET_URL_ENV) or "").rstrip("/")
@@ -91,6 +117,8 @@ class HttpTurnRunner:
         self.round_trips = 0
         # Injectable for offline tests; defaults to a plain urllib opener.
         self._opener = opener or urllib.request.build_opener()
+        # Injectable so tests never actually wait out the backoff.
+        self._retry_sleep = retry_sleep or time.sleep
 
     # ── evidence ────────────────────────────────────────────────────────────
 
@@ -102,7 +130,38 @@ class HttpTurnRunner:
 
     def run_scenario_turn(self, tutor_key: str, scenario, persona_context: str) -> dict:
         """POST one turn; returns the same run record shape the in-process
-        path produces: {scenario, chosen, ok, verdict}."""
+        path produces: {scenario, chosen, ok, verdict}.
+
+        Transient provider unavailability (a 503-class capacity fault named in
+        TRANSIENT_GATEWAY_MARKERS) is retried with bounded backoff — a single
+        degraded provider moment must not void an otherwise-live certification.
+        Every other gateway_error still fails closed on first sight.
+        """
+        last_reason = ""
+        for attempt in range(1, TRANSIENT_RETRY_LIMIT + 2):
+            try:
+                return self._attempt_scenario_turn(tutor_key, scenario, persona_context, attempt)
+            except _TransientProviderUnavailable as exc:
+                last_reason = exc.fallback_reason
+                if attempt > TRANSIENT_RETRY_LIMIT:
+                    break
+                self._retry_sleep(
+                    TRANSIENT_RETRY_BACKOFF_SECONDS[
+                        min(attempt, len(TRANSIENT_RETRY_BACKOFF_SECONDS)) - 1
+                    ]
+                )
+        raise HttpEvalError(
+            f"provider unavailable for tutor={tutor_key} scenario={scenario.id} "
+            f"after {TRANSIENT_RETRY_LIMIT + 1} attempts: {last_reason} — this is a "
+            "provider-side outage (503-class), NOT a credentials or billing fault; "
+            "re-run certification when the provider recovers"
+        )
+
+    def _attempt_scenario_turn(
+        self, tutor_key: str, scenario, persona_context: str, attempt: int
+    ) -> dict:
+        """One POSTed turn; raises _TransientProviderUnavailable for 503-class
+        gateway faults so the wrapper can retry them."""
         # Deferred import: corpus is import-safe offline (no model needed).
         if __package__ in (None, ""):
             from corpus import verdict_for  # type: ignore
@@ -225,6 +284,7 @@ class HttpTurnRunner:
                     "ts": ts,
                     "tutor": tutor_key,
                     "scenario": scenario.id,
+                    "attempt": attempt,
                     "request": evidence_request,
                     "response": response_evidence,
                     "fallback_reason": fallback_reason,
@@ -232,11 +292,15 @@ class HttpTurnRunner:
                     "transport": "http",
                 }
             )
-            # A gateway_error means the container DID attempt the provider
-            # but the call was rejected (billing, credentials, quota). This
-            # is a fatal configuration failure — fail closed immediately so
-            # the operator sees a clear error instead of "no round-trips".
             if fallback_reason.startswith("gateway_error:"):
+                # Provider-capacity faults (503-class) are retryable; the
+                # wrapper owns the bounded backoff and the final fail-closed.
+                if any(marker in fallback_reason for marker in TRANSIENT_GATEWAY_MARKERS):
+                    raise _TransientProviderUnavailable(fallback_reason)
+                # Everything else a gateway rejection can mean — billing,
+                # credentials, quota, malformed request — is a fatal
+                # configuration failure. Fail closed immediately so the
+                # operator sees a clear error instead of "no round-trips".
                 raise HttpEvalError(
                     f"model gateway failed for tutor={tutor_key} "
                     f"scenario={scenario.id}: {fallback_reason} — "
