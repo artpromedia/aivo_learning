@@ -359,6 +359,28 @@ jobs:
           CLERK_FRONTEND_API: ${{ vars.STAGING_CLERK_FRONTEND_API }}
         run: node scripts/ci/clerk-capability-gate.mjs --environment staging
 
+  # ---------------------------------------------------------------------------
+  # verify-identity-schema (G5): pre-deploy schema compatibility gate. Reuses
+  # reusable-db-migrate.yml's cluster-tunnel/DATABASE_URL acquisition in its
+  # read-only verify_only mode to prove — against the exact database
+  # identity-svc will serve from — that migration 0228_clerk_adult_authentication
+  # is applied, BEFORE the helm deploy rolls identity-svc onto it. A failure
+  # blocks deploy-backend and tells the operator to dispatch migrations.yml;
+  # this gate NEVER auto-applies migrations.
+  # ---------------------------------------------------------------------------
+  verify-identity-schema:
+    needs: resolve
+    if: ${{ needs.resolve.outputs.deployable == 'true' }}
+    uses: ./.github/workflows/reusable-db-migrate.yml
+    with:
+      environment: staging
+      action: validate # validated but unused — verify_only owns this run
+      namespace: aivo-staging
+      verify_only: true
+    secrets:
+      KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+
   publish-scorecard-secret:
     needs: [resolve, preflight, verify-certification]
     runs-on: ubuntu-latest
@@ -585,7 +607,9 @@ jobs:
   # fails, this whole workflow fails.
   # ---------------------------------------------------------------------------
   deploy-backend:
-    needs: [resolve, deploy, verify-certification, publish-scorecard-secret]
+    # verify-identity-schema (G5) gates here: identity-svc must never roll
+    # onto a database missing the 0228 Clerk schema.
+    needs: [resolve, deploy, verify-certification, verify-identity-schema, publish-scorecard-secret]
     uses: ./.github/workflows/reusable-helm-deploy.yml
     with:
       environment: staging

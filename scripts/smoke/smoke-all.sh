@@ -5,10 +5,15 @@
 # Post-deploy health smoke test for every deployable AIVO service/webapp listed
 # in ci/components.json. The shallow health-endpoint check is REQUIRED (fail
 # closed): every probed component must return HTTP 200. Deep dependency checks
-# exposed in health payloads are logged. The transactional-email rail is a
-# critical exception: comms-svc's explicit /api/comms/health readiness endpoint
-# is also REQUIRED in in-cluster smoke, because /health intentionally remains a
-# dependency-free Kubernetes liveness probe.
+# exposed in health payloads are logged. Critical exceptions where a deeper
+# readiness endpoint is also REQUIRED in in-cluster smoke (because the shallow
+# /health / /api/health intentionally remains a dependency-free liveness
+# probe):
+#   - comms-svc     /api/comms/health  (transactional-email rail)
+#   - web-learner   /api/ready         (Clerk auth wiring + session-exchange
+#                                       upstream readiness)
+#   - identity-svc  /ready             (DB reachable + Clerk 0228 schema
+#                                       objects present)
 #
 # Usage (pick one target mode):
 #   A) explicit base URL (same host serves all probed paths):
@@ -166,6 +171,37 @@ for name in "${CANDIDATES[@]}"; do
       fi
     fi
     rm -f "${deep_body}"
+  fi
+
+  # REQUIRED critical rails: same shape as the comms-svc exception above.
+  # web-learner's /api/health and identity-svc's /health intentionally prove
+  # only process liveness; in-cluster release certification must additionally
+  # prove deep readiness:
+  #   - web-learner  GET /api/ready — the app's auth wiring (Clerk keys, the
+  #     session-exchange upstream) is actually usable, not just the process up.
+  #   - identity-svc GET /ready — DB reachable AND the Clerk 0228 schema
+  #     objects are present (the schema gate behind the readinessProbe).
+  # Skipped for --base-url mode for the same reason as comms-svc: these are
+  # certified against the ClusterIP service, not the public origin.
+  if [ -z "${BASE_URL}" ]; then
+    ready_path=""; ready_label=""
+    case "${name}" in
+      web-learner)  ready_path="/api/ready"; ready_label="auth readiness" ;;
+      identity-svc) ready_path="/ready";     ready_label="clerk-schema readiness" ;;
+    esac
+    if [ -n "${ready_path}" ]; then
+      ready_url="http://${k8s}.${NAMESPACE}.svc.cluster.local:${port}${ready_path}"
+      ready_body="$(mktemp)"
+      ready_code="$(curl -sS --max-time "${TIMEOUT}" -o "${ready_body}" -w '%{http_code}' "${ready_url}" || echo 000)"
+      if [ "${ready_code}" = "200" ]; then
+        echo "PASS ${name} ${ready_label} -> ${ready_url} [200]"
+      else
+        detail="$(jq -c '.checks // .' "${ready_body}" 2>/dev/null || cat "${ready_body}" 2>/dev/null || true)"
+        REQUIRED_FAIL+=("${name}: ${ready_label} ${ready_url} returned ${ready_code} (want 200) ${detail}")
+        echo "FAIL ${name} ${ready_label} -> ${ready_url} [${ready_code}] ${detail}" >&2
+      fi
+      rm -f "${ready_body}"
+    fi
   fi
 done
 

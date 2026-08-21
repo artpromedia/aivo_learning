@@ -41,11 +41,29 @@ spec:
   tls:
     - hosts:
         - staging.aivolearning.com
+        # NOTE: the `cloudflare-origin-tls` origin certificate needs an
+        # app.staging.aivolearning.com SAN (reissue/replace the Secret in
+        # aivo-staging); until then Cloudflare "Full" (non-strict) tolerates
+        # the mismatch, same as the bootstrap note above.
+        - app.staging.aivolearning.com
         - help.staging.aivolearning.com
       secretName: cloudflare-origin-tls
   rules:
     # The learner/parent/teacher web app (single Next.js app, all personas).
     - host: staging.aivolearning.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-learner
+                port:
+                  number: 3000
+    # Canonical APP host, staging mirror of app.aivolearning.com: the Clerk
+    # session-exchange / auth surface certifies against this host before the
+    # production cutover. Same web-learner Service as the staging apex.
+    - host: app.staging.aivolearning.com
       http:
         paths:
           - path: /

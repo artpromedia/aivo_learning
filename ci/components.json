@@ -24,6 +24,23 @@
     "_comment": "Hosts that MUST answer a permanent redirect (301/308) to the target, preserving path and query. aivolearning.com is the one canonical public host; the www variant is owned by apps/web middleware plus the edge. The smoke gate fails if a redirect host serves content, redirects non-permanently, or points anywhere but the target.",
     "www.aivolearning.com": "https://aivolearning.com"
   },
+  "hostPathRedirects": {
+    "_comment": "Per-PATH permanent redirects on hosts that otherwise serve content. The apex serves web-learner's marketing surface, but every auth/persona entry path MUST 308 onto the canonical app host so Clerk session state lives on exactly ONE origin. Location must be <target><path>; the app middleware's query allowlist forwards attribution params (e.g. plan) and strips PII (e.g. email). The host-routing smoke gate fails on any non-308 status, a Location off <target>, or a dropped path.",
+    "aivolearning.com": {
+      "target": "https://app.aivolearning.com",
+      "status": 308,
+      "paths": [
+        "/signin",
+        "/signup",
+        "/welcome",
+        "/context",
+        "/invite/x-probe",
+        "/signout",
+        "/parent",
+        "/teacher"
+      ]
+    }
+  },
   "hostRoutingExternal": {
     "_comment": "Hosts believed served by an EXTERNAL *.aivolearning.com wildcard origin, NOT by this repo's ingress. A 200 is EXPECTED and is NOT a routing gap, but the smoke gate still FAILS if one of THIS repo's app markers answers for the host. NOTE (2026-08-15): the apex was moved OUT of this list because it verifiably answers with this repo's web app marker; teacher/parent/district still need the same operator verification.",
     "teacher.aivolearning.com": "external marketing site (*.aivolearning.com wildcard)",

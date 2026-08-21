@@ -41,6 +41,7 @@
 import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { isBridgeFaultReason, recordBridgeFault } from "@/lib/auth/fault-metrics";
 import { authProviderMode } from "@/lib/auth/provider-mode";
 import { writeSession } from "@/lib/auth/session";
 import { supportRefFromRequestId } from "@/lib/auth/support-ref";
@@ -107,6 +108,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
    */
   const fault = (error: string, status: number, detail: string): NextResponse => {
     console.error(`[clerk-session] ${error}: ${detail} (requestId=${requestId} ref=${ref})`);
+    // Deterministic faults also feed the per-pod counter behind
+    // /api/metrics/auth (identity_exchange_deterministic_fault_total) so the
+    // first occurrence pages instead of waiting for a log grep.
+    // identity_unreachable stays log-only: transient network state, not a
+    // deterministic operator fault.
+    if (isBridgeFaultReason(error)) recordBridgeFault(error);
     return err(error, status, { deterministic: true });
   };
 

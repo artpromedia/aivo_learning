@@ -22,6 +22,17 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: web-learner
+      annotations:
+        # Web-tier auth fault metrics (G2): /api/metrics/auth serves
+        # identity_exchange_deterministic_fault_total{reason} in Prometheus
+        # text format (bounded fault counts only — no auth required, nothing
+        # account-shaped in the payload). The counter is per-pod and resets
+        # on restart; the alert rule (IdentityBridgeDeterministicFault in
+        # infra/prometheus/clerk-auth-alerts.yaml) uses increase(), which is
+        # counter-reset-aware.
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/api/metrics/auth"
+        prometheus.io/port: "3000"
     spec:
       securityContext:
         runAsNonRoot: true

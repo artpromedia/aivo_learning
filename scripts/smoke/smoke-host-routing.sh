@@ -17,6 +17,12 @@
 #                      code never fails the gate; but the gate FAILS if one of
 #                      THIS repo's app markers answers there (a repo app wrongly
 #                      claiming a marketing host).
+#   .hostPathRedirects per-PATH canonical-host redirects: each listed path on
+#                      the host MUST answer the declared permanent status (308)
+#                      with Location = <target><path>. Also asserts the query
+#                      allowlist on the /signin hop (plan survives, email is
+#                      stripped) and that the Clerk session-exchange endpoint
+#                      answers 404 on non-canonical hosts.
 #
 # Identity check: each live host's health endpoint should return 200 and, where
 # the app exposes one, a deployment "marker" distinct from other hosts. We treat
@@ -195,6 +201,83 @@ if jq -e '.hostRedirects' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
       esac
     done
   done
+fi
+
+# --- canonical-host PATH redirects: auth/persona entry paths ------------------
+# The apex serves marketing content, but its auth/persona entry paths must 308
+# onto the canonical app host so Clerk session state lives on exactly ONE
+# origin. Each listed path must answer the declared permanent status with
+# Location = <target><path> — host swapped, path preserved.
+if jq -e '.hostPathRedirects' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
+  mapfile -t PATH_REDIRECT_HOSTS < <(jq -r '.hostPathRedirects | keys[] | select(. != "_comment")' "${COMPONENTS_JSON}")
+  for host in "${PATH_REDIRECT_HOSTS[@]}"; do
+    target="$(jq -r --arg h "${host}" '.hostPathRedirects[$h].target' "${COMPONENTS_JSON}")"
+    want_status="$(jq -r --arg h "${host}" '.hostPathRedirects[$h].status // 308' "${COMPONENTS_JSON}")"
+    target_host="${target#https://}"; target_host="${target_host%%/*}"
+    mapfile -t resolve_args < <(curl_for "${host}")
+
+    while IFS= read -r probe_path; do
+      hdr_file="$(mktemp)"
+      code="$(curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" \
+        -D "${hdr_file}" -o /dev/null -w '%{http_code}' "https://${host}${probe_path}" || echo 000)"
+      location="$(grep -i '^location:' "${hdr_file}" | tail -1 | sed 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r')"
+      rm -f "${hdr_file}"
+      if [ "${code}" != "${want_status}" ]; then
+        FAILURES+=("path redirect ${host}${probe_path}: expected ${want_status} to ${target}${probe_path}, got ${code}")
+        echo "FAIL path-redirect ${host}${probe_path} [${code}]" >&2
+      elif [[ "${location}" != "${target}${probe_path}" && "${location}" != "${target}${probe_path}?"* ]]; then
+        FAILURES+=("path redirect ${host}${probe_path}: Location '${location}' is not ${target}${probe_path} (Location host must be ${target_host} and the path preserved)")
+        echo "FAIL path-redirect ${host}${probe_path} -> ${location}" >&2
+      else
+        echo "PASS path-redirect ${host}${probe_path} -> ${location} [${code}]"
+      fi
+    done < <(jq -r --arg h "${host}" '.hostPathRedirects[$h].paths[]' "${COMPONENTS_JSON}")
+
+    # Query allowlist on the /signin hop: attribution params (plan) MUST
+    # survive onto the canonical host; PII params (email) MUST be stripped.
+    if jq -e --arg h "${host}" '.hostPathRedirects[$h].paths | index("/signin")' "${COMPONENTS_JSON}" >/dev/null 2>&1; then
+      hdr_file="$(mktemp)"
+      code="$(curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" \
+        -D "${hdr_file}" -o /dev/null -w '%{http_code}' "https://${host}/signin?plan=pro&email=x@y.z" || echo 000)"
+      location="$(grep -i '^location:' "${hdr_file}" | tail -1 | sed 's/^[Ll]ocation:[[:space:]]*//' | tr -d '\r')"
+      rm -f "${hdr_file}"
+      if [ "${code}" != "${want_status}" ]; then
+        FAILURES+=("query allowlist ${host}/signin: expected ${want_status}, got ${code}")
+        echo "FAIL query-allowlist ${host}/signin [${code}]" >&2
+      else
+        allowlist_ok=1
+        if [[ "${location}" != *"plan=pro"* ]]; then
+          FAILURES+=("query allowlist ${host}/signin: Location '${location}' dropped plan=pro — allowlisted params must survive the hop")
+          echo "FAIL query-allowlist ${host}/signin dropped plan=pro" >&2
+          allowlist_ok=0
+        fi
+        if [[ "${location}" == *"email="* ]]; then
+          FAILURES+=("query allowlist ${host}/signin: Location '${location}' still carries the email param — PII must be stripped by the allowlist")
+          echo "FAIL query-allowlist ${host}/signin leaked email param" >&2
+          allowlist_ok=0
+        fi
+        [ "${allowlist_ok}" = "1" ] && echo "PASS query-allowlist ${host}/signin (plan kept, email stripped) [${code}]"
+      fi
+    fi
+  done
+fi
+
+# --- session-exchange isolation ------------------------------------------------
+# The Clerk session-exchange endpoint must never answer on a non-canonical
+# host. The www edge redirect is a GET-shaped canonicalizer; a POST to the
+# exchange path there must fall through to a 404 — never a 2xx (a second live
+# exchange surface) and never a 3xx (bouncing credential-bearing POSTs across
+# hosts).
+SESSION_EXCHANGE_HOST="www.aivolearning.com"
+SESSION_EXCHANGE_PATH="/api/auth/clerk/session"
+mapfile -t resolve_args < <(curl_for "${SESSION_EXCHANGE_HOST}")
+code="$(curl -sS --max-time "${TIMEOUT}" "${resolve_args[@]}" \
+  -X POST -o /dev/null -w '%{http_code}' "https://${SESSION_EXCHANGE_HOST}${SESSION_EXCHANGE_PATH}" || echo 000)"
+if [ "${code}" = "404" ]; then
+  echo "PASS session-exchange isolation: POST ${SESSION_EXCHANGE_HOST}${SESSION_EXCHANGE_PATH} [404]"
+else
+  FAILURES+=("session-exchange isolation: POST https://${SESSION_EXCHANGE_HOST}${SESSION_EXCHANGE_PATH} returned ${code} (want 404 — the exchange endpoint must only answer on the canonical app host)")
+  echo "FAIL session-exchange isolation POST ${SESSION_EXCHANGE_HOST}${SESSION_EXCHANGE_PATH} [${code}]" >&2
 fi
 
 # --- routing gaps: these hosts must NOT be live with a backing app -----------

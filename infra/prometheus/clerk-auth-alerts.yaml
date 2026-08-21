@@ -278,3 +278,42 @@ spec:
               server-side proxy for the same failure mode is
               clerk_exchange_failure_total broken down by reason.
             runbook_url: "https://docs.aivolms.com/runbooks/clerk-mobile-auth"
+
+    - name: web-clerk-bridge.slo
+      interval: 30s
+      rules:
+        # Metric source: apps/web/src/lib/auth/fault-metrics.ts, scraped from
+        # web-learner pods at /api/metrics/auth (prometheus.io/* pod
+        # annotations in infra/k8s/web/base/web-learner.yaml). The counter is
+        # PER-POD and resets to zero whenever a pod restarts — increase() is
+        # counter-reset-aware, so restarts neither fire nor mask this rule.
+        - alert: IdentityBridgeDeterministicFault
+          expr: |
+            sum by (reason) (increase(identity_exchange_deterministic_fault_total[5m])) > 0
+          labels:
+            severity: page
+            team: identity
+          annotations:
+            summary: "Web session bridge deterministic fault ({{ $labels.reason }}) — affected Clerk sign-ins are failing"
+            description: |
+              The web tier's Clerk session bridge (apps/web POST
+              /api/auth/clerk/session) hit a deterministic operator fault
+              (fires on FIRST occurrence — no `for:` clause on purpose, same
+              contract as ClerkExchangeDeterministicFault):
+                identity_unconfigured → IDENTITY_SVC_URL is not set on this
+                                        web deployment (the rendered-env gate
+                                        scripts/ci/verify-rendered-web-env.mjs
+                                        pins it pre-merge; check for a drifted
+                                        in-cluster aivo-svc-urls ConfigMap).
+                session_write_failed  → the exchange SUCCEEDED but sealing the
+                                        aivo_session cookie threw (missing or
+                                        placeholder COOKIE_SECRET/AUTH_SECRET
+                                        in aivo-common-env).
+                bridge_failed         → the bridge route threw unexpectedly.
+              Every count has a matching web-learner log line of the form
+                [clerk-session] <error>: <detail> (requestId= ref=)
+              — grep the web-learner pods for `[clerk-session]` and match the
+              `ref` to the support reference on the user's fault card.
+              identity_unreachable is deliberately NOT counted here (transient
+              network state); it stays visible in the same log stream.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"

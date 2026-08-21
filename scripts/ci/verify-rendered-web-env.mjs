@@ -30,8 +30,16 @@ const REQUIRED_ENV = {
   AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE: "true",
   AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false",
   ASSESSMENT_SVC_URL: null,
+  // Clerk session bridge (ADR 0022): AUTH_PROVIDER must RESOLVE in the pod
+  // (aivo-web-flags) — an absent var silently parses as "legacy" and turns the
+  // bridge off; the VALUE is env-specific (base "legacy", staging overlay
+  // "dual"), so presence is what this gate pins, not a value.
+  AUTH_PROVIDER: null,
   BRAIN_SVC_URL: null,
   FAMILY_SVC_URL: null,
+  // Without IDENTITY_SVC_URL (aivo-svc-urls) POST /api/auth/clerk/session is a
+  // deterministic identity_unconfigured 502 for every Clerk sign-in.
+  IDENTITY_SVC_URL: null,
   LEARNING_SVC_URL: null,
 };
 
