@@ -4,6 +4,7 @@ import { eq, and, desc, gte } from "drizzle-orm";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, supportTickets, users, webCalendarEvents } from "@aivo/db";
 import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { gradeBandLabel } from "../lib/grade-display.js";
 import {
   getLearnersByLearnerIdReportsSchema,
   postLearnersByLearnerIdReportsRequestSchema,
@@ -229,7 +230,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     const age = lr.dateOfBirth ? Math.max(0, Math.floor((Date.now() - new Date(lr.dateOfBirth).getTime()) / (365.25 * 86_400_000))) : 0;
     return {
       id: lr.id, firstName: firstName || name, lastName: rest.join(" "), age,
-      gradeBand: lr.gradeLevel ? `Grade ${lr.gradeLevel}` : "",
+      gradeBand: gradeBandLabel(lr.gradeLevel),
       functioningLevel: FUNCTIONING_LEVEL_NUM[lr.functioningLevel ?? "STANDARD"] ?? 1,
       status: "active", streakDays: streak?.currentStreak ?? 0, hasIep: goals.length > 0,
       guardianIds: lr.parentId ? [lr.parentId] : [],

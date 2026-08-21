@@ -16,6 +16,7 @@ import { authenticateRequest, isUuid } from "../auth.js";
 import { storeSyllabus } from "../lib/syllabus-storage.js";
 import { extractSyllabusText, alignSyllabus, type SyllabusAlignmentEntry } from "../lib/syllabus-alignment.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { gradeBandLabel } from "../lib/grade-display.js";
 import { normalizeMasteryPct } from "../lib/mastery.js";
 import { getTeacherAttentionCountSchema, getTeacherSyllabusSchema, postTeacherSyllabusSchema } from "./schemas.js";
 
@@ -90,7 +91,7 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       out.push({
         id: learner.id, name, initials: initials(name),
         avatarColor: COLORS[name.length % COLORS.length],
-        focus: learner.gradeLevel ? `Grade ${learner.gradeLevel}` : "Learner",
+        focus: gradeBandLabel(learner.gradeLevel) || "Learner",
         hasIep: goals.length > 0, masteryPct: pct, masteryLevel: level(pct),
         lastActive: lastActiveAt ? lastActiveAt.slice(0, 10) : "—",
         lastActiveAt,
