@@ -181,6 +181,33 @@ export function recordClerkApiUnavailable(input: {
   });
 }
 
+const secretKeyCheck = createCounter("clerk_secret_key_check_total", ["outcome"]);
+
+/**
+ * Boot-time (advisory) proof of CLERK_SECRET_KEY against the live instance.
+ * key_rejected is the 2026-08-21 outage class caught BEFORE the first
+ * affected sign-in: networkless token verification means a dead secret key
+ * otherwise boots clean and strands every unlinked adult at the exchange.
+ * Never fatal, never gating readiness — alerting is the enforcement
+ * (ClerkSecretKeyRejected pages on first occurrence).
+ */
+export function recordSecretKeyCheck(outcome: string, status?: number): void {
+  secretKeyCheck.increment(1, { outcome });
+  if (outcome === "key_rejected") {
+    logger.error("clerk secret key check: Clerk REFUSED the configured key", {
+      outcome,
+      status,
+    });
+  } else if (outcome === "unreachable") {
+    logger.warn("clerk secret key check: api.clerk.com not reachable/answering", {
+      outcome,
+      status,
+    });
+  } else {
+    logger.info("clerk secret key check", { outcome });
+  }
+}
+
 export function recordIdentityLinkCreated(input: {
   source: string;
   aivoUserId: string;

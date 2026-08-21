@@ -1900,6 +1900,55 @@ test("edge/WAF 403 with no Clerk body stays TRANSIENT → 502 identity_temporari
   }
 });
 
+test("hot path: an ACTIVE identity link resolves without ever calling the Clerk Backend API", async () => {
+  // The property that kept linked adults signing in through the 2026-08-21
+  // outage (dead CLERK_SECRET_KEY): resolution path 1 is link → user, no
+  // profile fetch. A refactor that adds a Backend API call to the linked
+  // path would make every sign-in hostage to api.clerk.com — this pins it.
+  const { resolveClerkIdentity } = await import("../src/services/clerk-account-resolution.js");
+  const { users, identityLinks } = await import("@aivo/db");
+  const linkedUser = {
+    id: "55555555-6666-4777-8888-999999999999",
+    tenantId: "t-linked",
+    role: "PARENT",
+    deactivatedAt: null,
+  };
+  const subject = newSubject();
+  const link = { id: "il-hotpath", userId: linkedUser.id, status: "active" };
+  const { db } = stubDb({
+    rowsFor: (table: unknown) => {
+      if (table === identityLinks) return [link];
+      if (table === users) return [linkedUser];
+      return [];
+    },
+  });
+  // The fire-and-forget lastUsedAt freshness marker (never blocks the path).
+  db.update = () => ({ set: () => ({ where: () => Promise.resolve([]) }) });
+  let profileCalls = 0;
+  const outcome = await resolveClerkIdentity(
+    db,
+    {
+      subject,
+      sessionId: "sess_2xhotpath",
+      issuer: ISSUER,
+      expiresAt: Math.floor(Date.now() / 1000) + 60,
+      remainingSeconds: 60,
+      authorizedParty: null,
+    },
+    undefined,
+    {
+      fetchProfile: async () => {
+        profileCalls += 1;
+        throw new Error("Backend API must not be called on the linked hot path");
+      },
+    },
+  );
+  assert.equal(profileCalls, 0, "no Clerk Backend API call for a linked identity");
+  assert.ok(outcome.ok, JSON.stringify(outcome));
+  assert.equal(outcome.resolution, "linked");
+  assert.equal(outcome.user.id, linkedUser.id);
+});
+
 test("audit-append failure never breaks the typed outcome: known-adult collision still 409 with ref", async () => {
   const { users, identityLinks } = await import("@aivo/db");
   const knownParent = {

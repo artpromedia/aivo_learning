@@ -113,10 +113,10 @@ check**. It verifies, before touching Vault, that the publishable key, the
 secret key and the JWT key all describe one live instance
 (`scripts/ops/clerk_verify_instance.py`), and names which one disagrees. It
 prints no secret values. Reseed with the same workflow (mode: seed), or — when
-Actions is unavailable — the break-glass single-field path documented for
-staging in `scripts/ops/reseed-staging-clerk-key.ps1` (production: vault path
-`secret/aivo-prod/identity`, then force-sync the identity ExternalSecrets and
-restart identity-svc).
+Actions is unavailable — the break-glass single-field path
+`scripts/ops/reseed-clerk-key.ps1 -Environment production -Bastion <host>`
+(proves the key against the Backend API before writing, then force-syncs the
+identity ExternalSecrets and restarts identity-svc).
 
 The other cause is egress: identity-svc must be able to reach
 `https://api.clerk.com`.

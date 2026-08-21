@@ -89,6 +89,29 @@ spec:
               Triage: docs/auth/clerk-exchange-triage.md.
             runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
 
+        - alert: ClerkSecretKeyRejected
+          expr: |
+            sum(increase(clerk_secret_key_check_total{outcome="key_rejected"}[10m])) > 0
+          labels:
+            severity: page
+            team: identity
+          annotations:
+            summary: "identity-svc booted with a CLERK_SECRET_KEY that Clerk refuses"
+            description: |
+              The boot-time secret-key check (advisory GET api.clerk.com/v1/jwks
+              with the pod's own key — no user data) got Clerk's own refusal:
+              the key in Vault is revoked, mistyped, or belongs to another
+              instance. Session-token verification is networkless, so the pod
+              otherwise serves normally while every adult WITHOUT an identity
+              link is stuck at the exchange (the 2026-08-21 outage class,
+              caught here BEFORE the first affected sign-in). Fires on first
+              occurrence — no `for:` clause on purpose.
+              Fix: Actions → "Seed Clerk secrets to Vault" (mode: check names
+              the disagreeing key, mode: seed fixes it), or break-glass
+              scripts/ops/reseed-clerk-key.ps1. Triage:
+              docs/auth/clerk-exchange-triage.md §3.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
+
         - alert: ClerkBackendApiFailing
           expr: |
             sum(increase(clerk_exchange_failure_total{reason="clerk_api_error"}[10m])) > 3
