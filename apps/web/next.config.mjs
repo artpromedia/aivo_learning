@@ -16,6 +16,16 @@ const HELP_REDIRECTS_PERMANENT = process.env.HELP_REDIRECTS_PERMANENT === "true"
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // E2E CI only (set by .github/workflows/e2e.yml): the api suite drives
+  // `next dev` across the whole route surface in one process, whose webpack
+  // module cache is live-referenced and grew past the hosted runner's RAM
+  // (measured 9.7-10.7 GB RSS; runs 32448412367/32477913978 died as VM
+  // kills with zero failed tests). webpackMemoryOptimizations caps cache
+  // generations so dev-compile memory is reclaimed between routes. Gated so
+  // local `next dev` DX (warm recompiles) is untouched.
+  ...(process.env.E2E_WEBPACK_MEMORY_OPTIMIZATIONS === "1"
+    ? { experimental: { webpackMemoryOptimizations: true } }
+    : {}),
   // Emit a self-contained server bundle (.next/standalone) so the container/server deploy ships
   // just that + static assets instead of the whole monorepo + node_modules. See apps/web/Dockerfile.
   output: "standalone",
