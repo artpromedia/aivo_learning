@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { SkipLink } from "@/components/shell/Topbar";
+import { appHostUrl } from "@/lib/marketing-links";
 
 const FOOTER: Record<string, { key: string; href: string }[]> = {
   platform: [
@@ -68,8 +69,10 @@ export default async function MarketingLayout({ children }: { children: React.Re
           </nav>
           <div className="flex items-center gap-2 sm:gap-3">
             <LanguageSwitcher variant="ghost" />
-            <Link href="/signin" className="hidden text-sm font-bold text-[#5B5470] hover:text-primary sm:inline">{t("nav.login")}</Link>
-            <Link href="/signup" className="rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("nav.getStarted")}</Link>
+            {/* Auth lives on the app host only (contract 02/D3): absolute
+                links, not relative paths that would 308 through middleware. */}
+            <Link href={appHostUrl("/signin")} className="hidden text-sm font-bold text-[#5B5470] hover:text-primary sm:inline">{t("nav.login")}</Link>
+            <Link href={appHostUrl("/signup")} className="rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("nav.getStarted")}</Link>
           </div>
         </div>
       </header>

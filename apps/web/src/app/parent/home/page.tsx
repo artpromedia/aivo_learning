@@ -3,6 +3,7 @@ import { getSession, type SessionData } from "@/lib/auth/session";
 import { fetchIdentityMe } from "@/lib/auth/identity";
 import { mintServiceToken } from "@/lib/services/auth";
 import { ParentHomeV2 } from "@/components/parent/ParentHomeV2";
+import { ContextRestoredNote } from "@/components/auth/clerk/ContextRestoredNote";
 
 /**
  * Resolve the parent's display name for the greeting. Sessions minted since
@@ -32,5 +33,11 @@ export default async function ParentHomePage() {
   const firstName = await resolveFirstName(session);
   // Role Home Framework (design_handoff_home_experience): the recomposed
   // parent home is the only composition — the legacy KPI-grid home is gone.
-  return <ParentHomeV2 parentName={firstName} />;
+  return (
+    <>
+      {/* One-shot arrival note after a last-learner restore (contract 05). */}
+      <ContextRestoredNote adultUserId={session.userId} />
+      <ParentHomeV2 parentName={firstName} />
+    </>
+  );
 }

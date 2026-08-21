@@ -72,6 +72,8 @@ export default async function ContextPage() {
         learners={learners}
         accessPending={accessPending}
         schools={schools}
+        adultUserId={data.user.id}
+        activeTenantId={data.user.tenantId ?? null}
       />
     </AuthScreenShell>
   );

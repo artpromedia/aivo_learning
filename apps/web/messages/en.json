@@ -517,7 +517,8 @@
       "requestCta": "Request access review",
       "requestSent": "Request received. A teammate will follow up within one business day.",
       "requestFailed": "We couldn't send that just now. Please try again in a moment — nothing was lost.",
-      "switchMethod": "Sign in a different way"
+      "switchMethod": "Sign in a different way",
+      "cta": "Start the review"
     },
     "legacy": {
       "clerkRequiredTitle": "Your school now signs you in",
@@ -628,7 +629,8 @@
       "grantNote": "Only roles an administrator has granted appear here.",
       "lastUsed": "Last time",
       "restoredNote": "You're in {learnerName}'s space because you were here last. Not right?",
-      "switchLearner": "Switch learner"
+      "switchLearner": "Switch learner",
+      "dismiss": "Dismiss"
     },
     "invite": {
       "title": "You're invited",

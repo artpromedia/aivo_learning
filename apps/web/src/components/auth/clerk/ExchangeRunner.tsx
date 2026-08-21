@@ -45,13 +45,18 @@ import {
   Sparkles,
   Wrench,
   Clock3,
+  ShieldCheck,
 } from "lucide-react";
 import {
   runContextExchange,
   destinationClass,
   type ExchangeFailure,
   type ExchangeResult,
+  type ExchangeSessionPayload,
 } from "@/lib/auth/clerk-exchange-client";
+import { roleHome } from "@/lib/auth/roles";
+import { roleFromExchange } from "@/lib/auth/clerk-session";
+import { readContextMemory, writeRestoredNote } from "@/lib/auth/context-memory";
 import { trackAuthEvent } from "@/lib/auth/analytics";
 import { StatusCard } from "./StatusCard";
 import { FocusHeading } from "./FocusHeading";
@@ -68,17 +73,50 @@ const MAX_AUTO_RETRIES = 3;
 const STATUS_PAGE_URL =
   process.env.NEXT_PUBLIC_STATUS_PAGE_URL || "https://status.aivolearning.com";
 
+/**
+ * Last-learner device memory (contract 05): when the ONLY ambiguity is
+ * several learners under a single role/workspace/school AND this device
+ * remembers a learner the FRESH exchange still authorizes, skip the chooser
+ * and continue to the single role's home. Multi-ROLE is never auto-restored
+ * (roles change capability), and revocation wins instantly — a remembered
+ * learner missing from the fresh authorized set falls through to the chooser.
+ */
+function restoredDestination(
+  session: ExchangeSessionPayload,
+): { next: string; learner: { id: string; name: string } } | null {
+  const roles = session.availableRoles ?? [];
+  const workspaces = session.contexts?.workspaces ?? [];
+  const learners = session.contexts?.learners ?? [];
+  const schools = session.contexts?.schools ?? [];
+  const onlyMultiLearner =
+    roles.length === 1 && workspaces.length <= 1 && schools.length <= 1 && learners.length > 1;
+  if (!onlyMultiLearner) return null;
+  const memory = readContextMemory(session.user.id);
+  if (!memory) return null;
+  const learner = learners.find((l) => l.id === memory.learnerId);
+  if (!learner) return null;
+  return { next: roleHome(roleFromExchange(roles[0] ?? session.user.role)), learner };
+}
+
 export function ExchangeRunner({ plan }: { plan?: string | null }) {
   const t = useTranslations("auth.exchange");
   const tFault = useTranslations("auth.fault");
   const tLifecycle = useTranslations("auth.lifecycle");
   const tLearner = useTranslations("auth.learner");
+  const tReview = useTranslations("auth.review");
   const router = useRouter();
   const clerk = useClerk();
   const [phase, setPhase] = React.useState<Phase>({ name: "loading" });
   const [refCopied, setRefCopied] = React.useState(false);
+  // C14: the 409 review renders an ENTRY card first; the full review screen
+  // mounts only after the explicit "Start the review" step.
+  const [reviewEntered, setReviewEntered] = React.useState(false);
   const runningRef = React.useRef(false);
   const countdownRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+  // Retry-focus rule (C12): a manual retry suppresses the loading h1's focus
+  // grab and, if the retry fails again, focus lands back on the retry button.
+  const manualRetryRef = React.useRef(false);
+  const retryButtonRef = React.useRef<HTMLButtonElement | null>(null);
 
   const stopCountdown = React.useCallback(() => {
     if (countdownRef.current !== null) {
@@ -91,6 +129,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
     if (runningRef.current) return;
     runningRef.current = true;
     setRefCopied(false);
+    setReviewEntered(false);
     setPhase({ name: "loading" });
     let result: ExchangeResult;
     try {
@@ -122,13 +161,26 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
       stopCountdown();
     }
     if (result.ok) {
+      let next = result.next;
+      if (next === "/context") {
+        const restored = restoredDestination(result.session);
+        if (restored) {
+          // Memory is convenience, not authorization: this path only runs
+          // because the FRESH exchange still authorizes the remembered
+          // learner (05). Memory stays intact; the arrival note offers the
+          // way out.
+          writeRestoredNote({ learnerId: restored.learner.id, learnerName: restored.learner.name });
+          trackAuthEvent("auth_context_selected", { kind: "learner", method: "restored" });
+          next = restored.next;
+        }
+      }
       // Workstream 7: the exchange response (HTTP 200 from the bridge) is the
       // proof aivo_session was sealed — the bridge answers session_write_failed
       // otherwise. Navigate with REPLACE so back() never re-enters the
       // verification route, and refresh so protected server components read
       // the new cookie immediately.
-      trackAuthEvent("auth_history_scrubbed", { destination_class: destinationClass(result.next) });
-      router.replace(result.next);
+      trackAuthEvent("auth_history_scrubbed", { destination_class: destinationClass(next) });
+      router.replace(next);
       router.refresh();
       return;
     }
@@ -144,6 +196,21 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
     return stopCountdown;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** Manual retry from the failed/fault cards — tracked for the C12 focus rule. */
+  const manualRetry = React.useCallback(() => {
+    manualRetryRef.current = true;
+    void run();
+  }, [run]);
+
+  // C12: when a manual retry lands on another failed/fault card, focus goes
+  // back to the same retry button (its FocusHeading fired first; this parent
+  // effect runs after the card's mount effects, so the button wins).
+  React.useEffect(() => {
+    if (phase.name !== "failed" || !manualRetryRef.current) return;
+    manualRetryRef.current = false;
+    retryButtonRef.current?.focus();
+  }, [phase]);
 
   // Offline auto-resume (contract 01): the retry clock is paused while
   // offline; the browser's online event re-enters the exchange with nothing
@@ -165,7 +232,8 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
         data-testid="auth-exchange-loading"
       >
         <Loader2 className="mx-auto mb-5 size-10 animate-spin text-primary motion-reduce:hidden" aria-hidden />
-        <FocusHeading className="font-heading text-2xl font-bold text-ink">
+        {/* focus stays with the retry button through a manual-retry re-entry (C12). */}
+        <FocusHeading focus={!manualRetryRef.current} className="font-heading text-2xl font-bold text-ink">
           {t("loadingTitle")}
         </FocusHeading>
         <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">{t("loading")}</p>
@@ -236,17 +304,34 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
       );
     case "collision":
       // N1 — safe adoption: identity verified, link unresolved. The Clerk
-      // session is kept; nothing was created. The review screen owns it all.
-      return <IdentityReview variant="adopt" />;
+      // session is kept; nothing was created. C14: an entry card fronts the
+      // review — the assertive announcement lands on a single clear step
+      // before the full review screen takes over.
+      if (reviewEntered) return <IdentityReview variant="adopt" />;
+      return (
+        <div data-testid="auth-review-entry">
+          <StatusCard
+            tone="info"
+            announce="assertive"
+            icon={<ShieldCheck className="size-8" aria-hidden />}
+            title={tReview("title")}
+            body={tReview("body")}
+            primary={{ label: tReview("cta"), onPress: () => setReviewEntered(true) }}
+            secondary={{ label: t("signOut"), onPress: signOutToStart }}
+          />
+        </div>
+      );
     case "deactivated":
       return lifecycle(
         <StatusCard
           tone="error"
+          announce="assertive"
           icon={<UserRoundX className="size-8" aria-hidden />}
           title={t("deactivatedTitle")}
           body={t("deactivatedBody")}
           primary={{ label: t("backToSignin"), onPress: signOutToStart }}
         >
+          <span data-testid="auth-lifecycle-deactivated" hidden />
           {retainedNote}
           {learnerUnaffected}
           {failure.supportRef && (
@@ -262,6 +347,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
       return lifecycle(
         <StatusCard
           tone="warn"
+          announce="assertive"
           icon={<School className="size-8" aria-hidden />}
           title={t("suspendedTitle")}
           body={t("suspendedBody")}
@@ -271,6 +357,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
           }}
           secondary={{ label: t("signOut"), onPress: signOutToStart }}
         >
+          <span data-testid="auth-lifecycle-suspended" hidden />
           <span data-testid="auth-lifecycle-notify-admin" hidden />
           {retainedNote}
           {learnerUnaffected}
@@ -286,11 +373,14 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
       return lifecycle(
         <StatusCard
           tone="info"
+          announce="polite"
           icon={<School className="size-8" aria-hidden />}
           title={t("legacyOnlyTitle")}
           body={t("legacyOnlyBody")}
           primary={{ label: t("legacyOnlyCta"), onPress: () => router.push("/signin/legacy") }}
-        />,
+        >
+          <span data-testid="auth-legacy-door" hidden />
+        </StatusCard>,
       );
     case "signup_disabled":
       return lifecycle(
@@ -323,10 +413,12 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
         <div data-testid="auth-exchange-fault">
           <StatusCard
             tone="error"
+            announce="assertive"
+            primaryRef={retryButtonRef}
             icon={<Wrench className="size-8" aria-hidden />}
             title={tFault("title")}
             body={tFault("body")}
-            primary={{ label: tFault("primary"), onPress: () => void run() }}
+            primary={{ label: tFault("primary"), onPress: manualRetry }}
             secondary={{
               label: tFault("status"),
               onPress: () => window.open(STATUS_PAGE_URL, "_blank", "noopener"),
@@ -367,6 +459,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
         <div data-testid="auth-exchange-offline">
           <StatusCard
             tone="warn"
+            announce="polite"
             icon={<WifiOff className="size-8" aria-hidden />}
             title={t("offlineTitle")}
             body={t("offlineBody")}
@@ -402,10 +495,12 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
         <div data-testid="auth-exchange-failed">
           <StatusCard
             tone="warn"
+            announce="assertive"
+            primaryRef={retryButtonRef}
             icon={<AlertTriangle className="size-8" aria-hidden />}
             title={t("almostThere")}
             body={t("failed")}
-            primary={{ label: t("retry"), onPress: () => void run() }}
+            primary={{ label: t("retry"), onPress: manualRetry }}
             secondary={{ label: t("signOut"), onPress: signOutToStart }}
           >
             <div className="mx-auto mt-4 max-w-sm space-y-2 text-left">
