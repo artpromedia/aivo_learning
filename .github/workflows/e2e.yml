@@ -14,6 +14,9 @@ on:
   # Nightly full run so the suite stays proven even on quiet days.
   schedule:
     - cron: "47 5 * * *"
+  # Operator re-run lever: a protected run killed by runner infrastructure
+  # (VM loss, cancellation) can be re-executed without pushing a commit.
+  workflow_dispatch:
 
 # Evidence-preserving concurrency (AIVO-DR-0021-C · Prompt 2, web workflow
 # reliability):
@@ -72,9 +75,29 @@ jobs:
         working-directory: e2e
         run: npx playwright test tests/auth-rbac.spec.ts tests/admin-rbac.spec.ts tests/cross-tenant.spec.ts
 
-      - name: Run API E2E (boots next dev + asserts RBAC + shapes)
+      # SHARDED, deliberately: one `next dev` serving all 161 api tests
+      # accumulates a live-referenced module cache past what the hosted
+      # runner's RAM holds (measured locally: the dev server alone exceeds
+      # 5.5 GB RSS before the suite's end). Runs 32448412367 (cc88947) and
+      # 32477913978 (abbf3f6) both died at the same suite offset ~10.5 min in
+      # with "The runner has received a shutdown signal" / "The operation was
+      # canceled" and ZERO failed tests — VM memory exhaustion, not product
+      # failure. Each shard is a separate `npx playwright test` invocation, so
+      # it boots a FRESH dev server (reuseExistingServer is false under CI)
+      # compiling only its half of the route surface. The heap cap makes any
+      # future growth regression fail as a visible process OOM inside the
+      # step — red with evidence — instead of a silent VM kill.
+      - name: Run API E2E — shard 1/2 (boots next dev + asserts RBAC + shapes)
         working-directory: e2e
-        run: npx playwright test --project=api
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: npx playwright test --project=api --shard=1/2
+
+      - name: Run API E2E — shard 2/2 (fresh dev server)
+        working-directory: e2e
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: npx playwright test --project=api --shard=2/2
 
       # Canonical IEP legal-record lifecycle — REAL infrastructure (scratch
       # PostgreSQL 16 cluster + iep-svc spawned as an OS process). The spec
