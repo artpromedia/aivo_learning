@@ -164,12 +164,12 @@
       "passwordError": "パスワードが正しくないようです。もう一度お試しください。",
       "sso": "学校または学区の SSO で続行",
       "secure": "AIVO による安全なサインイン。情報は暗号化され、常に保護されています。",
+      "districtLink": "地区または学校のスタッフですか？ こちらからサインイン",
       "errors": {
         "login_failed": "サインインできませんでした。メールアドレスまたはパスワードを確認して、もう一度お試しください。",
         "missing_credentials": "メールアドレスとパスワードを入力してください。",
         "identity_unconfigured": "サインインは一時的にご利用いただけません。後ほどもう一度お試しください。"
-      },
-      "districtLink": "地区または学校のスタッフですか？ こちらからサインイン"
+      }
     },
     "roles": {
       "parent": "保護者",
@@ -177,6 +177,11 @@
       "teacher": "教師",
       "therapist": "セラピスト",
       "learner": "学習者"
+    },
+    "adultPanel": {
+      "heading": "学習者の成長を、私たちがサポートします。",
+      "body": "進捗の更新からきめ細やかなサポートまで、AIVO Learningは学習の歩み一つひとつを支えるためのツールとインサイトを提供します。",
+      "trust": "AIVOは全国の学区から信頼され、家庭のデータを安全に守っています。"
     },
     "profile": {
       "title": "プロフィールを選んでね",
@@ -192,27 +197,37 @@
       "unavailable": "今はサインインできません。しばらくしてからもう一度お試しください。",
       "addProfileNote": "新しいプロフィールはおとなが設定します。「プロフィールを追加」は先に保護者のサインインに進みます。"
     },
-    "pin": {
-      "createTitle": "{name} の PIN を作成",
-      "createSubtitle": "4 桁の PIN が {name} の学習スペースを守ります。",
-      "confirmTitle": "PIN を確認",
-      "confirmSubtitle": "確認のため、同じ 4 桁をもう一度入力してね。",
-      "mismatch": "一致しませんでした——もう一度試そう。",
-      "doneTitle": "{name}、準備完了！🎉",
-      "enterStage": "学習ステージに入る"
+    "admin": {
+      "badge": "管理者",
+      "spedBadge": "SPEDリーダー"
     },
-    "forgot": {
-      "error": "そのリセットメールを送信できませんでした。もう一度お試しください。",
-      "back": "サインインに戻る",
-      "email": "メールアドレス",
-      "emailHelp": "パスワードを再設定するためのリンクをメールでお送りします。",
-      "send": "リセットリンクを送信",
-      "sentBody": "入力されたメールアドレスに一致するアカウントがある場合、次の手順を記載したパスワード再設定リンクを送信しました。受信トレイと迷惑メールフォルダをご確認ください。",
-      "sentTitle": "メールをご確認ください",
-      "subtitle": "メールアドレスを入力すると、パスワードを再設定するためのリンクをお送りします。",
-      "title": "パスワードをお忘れですか？"
+    "district": {
+      "title": "AIVO for Districtsにサインイン",
+      "subtitle": "地区管理者、学校管理者、SPEDリーダー向け。",
+      "badge": "地区および学校のスタッフ",
+      "signin": "サインイン",
+      "orgSso": "地区のSSOで続行",
+      "useOrgTitle": "地区アカウントを使用",
+      "useOrgBody": "地区がシングルサインオンを設定している場合は、地区のIDプロバイダー経由で職場アカウントを使用してください。",
+      "panelHeading": "地区とともに拡張するツール。",
+      "panelBody": "学校、教室、学習者を一つの安全なダッシュボードから管理できます。K-12を運営する人々のために作られています。",
+      "backToFamilies": "家庭または学習者ですか？ 標準のサインインをご利用ください"
     },
     "signup": {
+      "title": "アカウントを作成",
+      "subtitle": "AIVO Learningに参加して、今日からご家族の学習の旅を始めましょう。",
+      "fullName": "氏名",
+      "fullNamePh": "氏名を入力してください",
+      "email": "メールアドレス",
+      "emailPh": "name@example.com",
+      "emailHelp": "最もよく確認するメールアドレスを使用してください。",
+      "password": "パスワード",
+      "iam": "私は…",
+      "parentRole": "保護者または養育者",
+      "parentRoleSub": "学習者をサポートします",
+      "create": "アカウントを作成",
+      "haveAccount": "すでにアカウントをお持ちですか？",
+      "signin": "サインイン",
       "incomplete": "名前、メールアドレス、パスワードを入力してください。",
       "error": "アカウントを作成できませんでした。もう一度お試しください。",
       "teacherRole": "教師",
@@ -221,24 +236,41 @@
       "schoolAdminRoleSub": "校長や学校のリーダー向け。",
       "districtAdminRole": "地区管理者",
       "districtAdminRoleSub": "地区レベルの管理者向け。",
-      "create": "アカウントを作成",
-      "email": "メールアドレス",
-      "emailHelp": "最もよく確認するメールアドレスを使用してください。",
-      "emailPh": "name@example.com",
-      "fullName": "氏名",
-      "fullNamePh": "氏名を入力してください",
-      "haveAccount": "すでにアカウントをお持ちですか？",
-      "iam": "私は…",
-      "parentRole": "保護者または養育者",
-      "parentRoleSub": "学習者をサポートします",
-      "password": "パスワード",
-      "signin": "サインイン",
-      "subtitle": "AIVO Learningに参加して、今日からご家族の学習の旅を始めましょう。",
-      "title": "アカウントを作成",
       "planStarting": "開始プラン:{plan}",
       "planPaidSummary": "14日間の無料トライアル——カード登録は不要です。その後は {price}/学習者/月です。",
       "planFreeSummary": "ずっと無料——カードは一切不要。2人のチューター(Sage と Nova)と週60分の学習時間付き。",
       "planChangeNote": "セットアップ中に確認・変更できます。"
+    },
+    "forgot": {
+      "title": "パスワードをお忘れですか？",
+      "subtitle": "メールアドレスを入力すると、パスワードを再設定するためのリンクをお送りします。",
+      "email": "メールアドレス",
+      "emailHelp": "パスワードを再設定するためのリンクをメールでお送りします。",
+      "send": "リセットリンクを送信",
+      "back": "サインインに戻る",
+      "sentTitle": "メールをご確認ください",
+      "sentBody": "入力されたメールアドレスに一致するアカウントがある場合、次の手順を記載したパスワード再設定リンクを送信しました。受信トレイと迷惑メールフォルダをご確認ください。",
+      "error": "そのリセットメールを送信できませんでした。もう一度お試しください。"
+    },
+    "denied": {
+      "title": "このエリアへのアクセス権がありません",
+      "body": "あなたは{role}としてサインインしています。このスペースは別の役割向けです — ご自身のダッシュボードに移動するか、適切なアカウントでサインインしてください。",
+      "goToDashboard": "自分のダッシュボードへ",
+      "switchAccount": "別のアカウントでサインイン"
+    },
+    "shell": {
+      "signedInAs": "{name}としてサインイン中",
+      "signOut": "サインアウト",
+      "openDesignSystem": "デザインシステム"
+    },
+    "pin": {
+      "createTitle": "{name} の PIN を作成",
+      "createSubtitle": "4 桁の PIN が {name} の学習スペースを守ります。",
+      "confirmTitle": "PIN を確認",
+      "confirmSubtitle": "確認のため、同じ 4 桁をもう一度入力してね。",
+      "mismatch": "一致しませんでした——もう一度試そう。",
+      "doneTitle": "{name}、準備完了！🎉",
+      "enterStage": "学習ステージに入る"
     },
     "verify": {
       "checkInboxTitle": "受信トレイをご確認ください",
@@ -279,38 +311,6 @@
       "breached": "このパスワードは既知のデータ漏えいで見つかっています。別のパスワードを選んでください。",
       "reused": "このパスワードは最近使用されています。使ったことのないパスワードを選んでください。",
       "missingDiversity": "小文字・大文字・数字・記号のうち少なくとも3種類を含めてください。"
-    },
-    "admin": {
-      "badge": "管理者",
-      "spedBadge": "SPEDリーダー"
-    },
-    "adultPanel": {
-      "body": "進捗の更新からきめ細やかなサポートまで、AIVO Learningは学習の歩み一つひとつを支えるためのツールとインサイトを提供します。",
-      "heading": "学習者の成長を、私たちがサポートします。",
-      "trust": "AIVOは全国の学区から信頼され、家庭のデータを安全に守っています。"
-    },
-    "denied": {
-      "body": "あなたは{role}としてサインインしています。このスペースは別の役割向けです — ご自身のダッシュボードに移動するか、適切なアカウントでサインインしてください。",
-      "goToDashboard": "自分のダッシュボードへ",
-      "switchAccount": "別のアカウントでサインイン",
-      "title": "このエリアへのアクセス権がありません"
-    },
-    "district": {
-      "backToFamilies": "家庭または学習者ですか？ 標準のサインインをご利用ください",
-      "badge": "地区および学校のスタッフ",
-      "orgSso": "地区のSSOで続行",
-      "panelBody": "学校、教室、学習者を一つの安全なダッシュボードから管理できます。K-12を運営する人々のために作られています。",
-      "panelHeading": "地区とともに拡張するツール。",
-      "signin": "サインイン",
-      "subtitle": "地区管理者、学校管理者、SPEDリーダー向け。",
-      "title": "AIVO for Districtsにサインイン",
-      "useOrgBody": "地区がシングルサインオンを設定している場合は、地区のIDプロバイダー経由で職場アカウントを使用してください。",
-      "useOrgTitle": "地区アカウントを使用"
-    },
-    "shell": {
-      "openDesignSystem": "デザインシステム",
-      "signedInAs": "{name}としてサインイン中",
-      "signOut": "サインアウト"
     },
     "mfa": {
       "title": "本人確認",
@@ -483,7 +483,8 @@
       "requestCta": "アクセスの確認を依頼する",
       "requestSent": "リクエストを受け付けました。チームの担当者が 1 営業日以内にご連絡します。",
       "requestFailed": "ただいま送信できませんでした。しばらくしてからもう一度お試しください — 何も失われていません。",
-      "switchMethod": "別の方法でサインインする"
+      "switchMethod": "別の方法でサインインする",
+      "cta": "確認を開始"
     },
     "legacy": {
       "clerkRequiredTitle": "サインインは学校経由に変わりました",
@@ -561,7 +562,11 @@
       "statusIdentity": "本人確認済み",
       "statusAccess": "ご家族と学校のアクセス — 読み込めませんでした",
       "attemptCaption": "試行 {attempt} / {max} — すでに {prior, plural, one {#回} other {#回}}、こちらで再試行しています。",
-      "almostThere": "もう少しです"
+      "almostThere": "もう少しです",
+      "rateTitle": "少しお待ちください",
+      "rateBody": "現在サインインが混み合っています。{seconds} 秒後に自動的に再試行します。",
+      "tryNow": "今すぐ再試行",
+      "offlineIntact": "やり直しは不要です — コードはすでに確認済みです。"
     },
     "bootstrap": {
       "title": "Aivo Learning へようこそ",
@@ -587,7 +592,11 @@
       "multiSchools": "{name} · {count, plural, one {# 校} other {# 校}}",
       "learnersHeading": "学習者",
       "learnerSub": "学習者のサインインへ進む",
-      "grantNote": "ここには管理者が付与した役割だけが表示されます。"
+      "grantNote": "ここには管理者が付与した役割だけが表示されます。",
+      "lastUsed": "前回",
+      "restoredNote": "前回ここをご利用だったため、{learnerName} さんのスペースにいます。違いますか？",
+      "switchLearner": "学習者を切り替える",
+      "dismiss": "閉じる"
     },
     "invite": {
       "title": "招待が届いています",
@@ -694,6 +703,15 @@
       "body": "自動登録防止のため、新しいアカウントは aivolearning.com で作成します。作成後、ここに戻ってサインインしてください。",
       "cta": "aivolearning.com を開く",
       "back": "サインインに戻る"
+    },
+    "fault": {
+      "title": "こちら側で問題が発生しました",
+      "body": "本人確認は完了しており、アカウントに変更はありません。サーバー側の設定の問題により最後のステップが止まりました。担当チームには自動的に通知済みです。",
+      "refLabel": "サポート参照番号",
+      "copyRef": "コピー",
+      "refCopied": "参照番号をコピーしました",
+      "primary": "もう一度試す",
+      "status": "システム状況を確認"
     }
   },
   "onboarding": {
