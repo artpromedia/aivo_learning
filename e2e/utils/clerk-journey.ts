@@ -4,7 +4,7 @@ import { expect, type APIRequestContext, type BrowserContext, type Page } from "
  * WS-6 — shared helpers for the Clerk adult-auth journey matrix
  * (tests/staging/clerk-adult-journeys.spec.ts).
  *
- * Three concerns live here so the 18 journeys stay declarative:
+ * Three concerns live here so the 19 journeys stay declarative:
  *
  *   1. FIXTURE CLIENT — the identity-svc WS-6 seams
  *      (services/identity-svc/src/routes/test-helpers.ts), reached the same

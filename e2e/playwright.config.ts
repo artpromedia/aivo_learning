@@ -97,10 +97,19 @@ export default defineConfig({
     // mode), and this lane's zero-skip certification assert would go red on
     // the first deploy after merge. It runs as its own project below, behind
     // its own provisioning-gated deploy step (closure artifact, gate 3).
+    // The exchange-contract specs (canonical-host, exchange-contract-live)
+    // are excluded for the same reason: canonical-host is gated on apex DNS
+    // (E2E_APEX_URL) that may not exist yet, and the adopted acceptance file
+    // carries certification-honest test.fixme rows Playwright reports as
+    // skipped — either would turn this lane's zero-skip gate red.
     {
       name: "staging-chromium",
       testMatch: /tests[\\/]staging[\\/].*\.spec\.ts/,
-      testIgnore: /clerk-adult-journeys\.spec\.ts/,
+      testIgnore: [
+        /clerk-adult-journeys\.spec\.ts/,
+        /canonical-host\.spec\.ts/,
+        /exchange-contract-live\.spec\.ts/,
+      ],
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},
@@ -108,13 +117,33 @@ export default defineConfig({
         ...browserLaunch,
       },
     },
-    // WS-6 Clerk adult journey matrix (18 journeys, per-flow identity
+    // WS-6 Clerk adult journey matrix (19 journeys, per-flow identity
     // invariants). Certification-hard once its lane runs: the deploy step
     // sets E2E_REQUIRE_STAGING_CREDS=1 only when the prerequisites are
     // provisioned, so partial provisioning fails loud instead of skipping.
     {
       name: "staging-clerk-chromium",
       testMatch: /tests[\\/]staging[\\/]clerk-adult-journeys\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+        ...browserLaunch,
+      },
+    },
+    // Exchange-contract acceptance rows the LIVE lane can assert (design
+    // handoff 10-acceptance-criteria): canonical-host apex 308 discipline
+    // (gated on E2E_APEX_URL until apex DNS exists — it self-reports PENDING,
+    // never a silent pass) and the adopted acceptance stubs
+    // (exchange-contract-live.spec.ts). Deliberately OUTSIDE both zero-skip
+    // ran-count gates: the adopted file keeps genuinely server-fault rows as
+    // test.fixme naming the hermetic suite that proves each one, and
+    // Playwright reports fixme as skipped. deploy-staging.yml runs this
+    // project in the staging-clerk lane step and gates on failures via the
+    // exit code.
+    {
+      name: "staging-contract-chromium",
+      testMatch: /tests[\\/]staging[\\/](canonical-host|exchange-contract-live)\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},

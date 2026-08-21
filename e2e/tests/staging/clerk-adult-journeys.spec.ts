@@ -126,6 +126,24 @@ async function expectStillSignedOut(page: Page, journey: string): Promise<void> 
   );
 }
 
+/**
+ * Exchange-contract C14 (screen specs 06): a 409 identity_review is fronted
+ * by an ENTRY card (auth-review-entry) so the assertive announcement lands on
+ * one clear step; the full review surface (auth-identity-review) mounts only
+ * after its explicit "Start the review" primary.
+ */
+async function enterIdentityReview(page: Page, journey: string): Promise<void> {
+  const entry = page.getByTestId("auth-review-entry");
+  await expect(entry, `[${journey}] the C14 review-entry card must front the 409`).toBeVisible({
+    timeout: 30_000,
+  });
+  await entry.getByRole("button").first().click();
+  await expect(
+    page.getByTestId("auth-identity-review"),
+    `[${journey}] the full review surface must mount after the entry step`,
+  ).toBeVisible();
+}
+
 test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
   requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
 
@@ -554,8 +572,9 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
     const exchange = await signInWithClerkEmailCode(page, email);
     const claims = await clerkTokenClaims(page);
 
-    // N1 safe adoption: identity verified, nothing created, review offered.
-    await expect(page.getByTestId("auth-identity-review"), `[${journey}] review surface`).toBeVisible();
+    // N1 safe adoption: identity verified, nothing created, review offered —
+    // fronted by the C14 entry card the exchange contract added.
+    await enterIdentityReview(page, journey);
     await page.getByTestId("auth-identity-review-request").click();
     await expect(
       page.getByTestId("auth-notice-banner"),
@@ -610,7 +629,7 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
     const exchange = await signInWithClerkSmsCode(page, TEST_PHONE);
     const claims = await clerkTokenClaims(page);
 
-    await expect(page.getByTestId("auth-identity-review"), `[${journey}] review surface`).toBeVisible();
+    await enterIdentityReview(page, journey);
 
     await assertClerkJourney({
       journey,
@@ -861,5 +880,62 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
     const text = await res.text();
     expect(text, `[${journey}] the refusal must not leak family data`).not.toContain("E2E Learner");
     expect(text, `[${journey}] the refusal must not leak analytics payloads`).not.toContain('"engagement"');
+  });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // J19 — staff/admin accounts NEVER auto-link by identifier match. Gate 4
+  // (unique verified-email JIT) is PARENT-only by design; a privileged holder
+  // of the matched address must land in the review lane, never be adopted.
+  // Live twin of the hermetic proof (services/identity-svc/tests/
+  // clerk-exchange.test.ts — "a staff account matched by email is 409
+  // identity_review"): a SCHOOL_ADMIN holding the verified address with NO
+  // identity link and NO ledger row (contrast J10, whose controlled pre-link
+  // is the ONLY lane staff may enter through) signs in via the real email-OTP
+  // surface. The exchange must answer 409 identity_review, render the C14
+  // review-entry card, adopt ZERO links, audit the collision, and mint no
+  // session. Re-runs are deterministic: the refusal never creates the link
+  // that could win gate 1 on a later pass.
+  // ───────────────────────────────────────────────────────────────────────────
+  test("J19 staff email match never auto-links → 409 review entry, no link, no session", async ({ page, context }) => {
+    requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
+    requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
+    const journey = "J19 staff no-auto-link";
+    const api = page.request;
+    const email = clerkTestEmail("j19-staff");
+
+    // Staff holder of the verified address — deliberately NO identity_link
+    // and NO ledger_prelink seam. The refusal fires at resolution gate 4,
+    // BEFORE the tenant door gate, so no pin_tenant is needed: the asserted
+    // 409/identity_review envelope itself proves the refusal was the staff
+    // no-auto-link rule and not tenant_legacy_only (which would be 403).
+    await seedCohort(api, { kind: "staff", email, role: "SCHOOL_ADMIN" });
+
+    const exchange = await signInWithClerkEmailCode(page, email);
+    const claims = await clerkTokenClaims(page);
+
+    // The refusal is recorded on-screen as the C14 review ENTRY card — the
+    // same enumeration-safe surface every identity_review renders.
+    await expect(
+      page.getByTestId("auth-review-entry"),
+      `[${journey}] the review-entry card must render on the staff refusal`,
+    ).toBeVisible({ timeout: 30_000 });
+
+    await assertClerkJourney({
+      journey,
+      page,
+      context,
+      api,
+      exchange,
+      status: 409,
+      error: "identity_review",
+      email,
+      expectedUsers: 1, // the staff row only — the refusal must not bootstrap a shadow parent
+      expectedTenants: 1,
+      subject: claims.sub,
+      expectedLinks: 0, // NEVER auto-linked — the invariant this journey exists for
+      auditEvent: "CLERK_IDENTITY_COLLISION",
+      sessionCookie: false,
+    });
+    await expectStillSignedOut(page, journey);
   });
 });
