@@ -52,6 +52,8 @@ pnpm auth:migrate:clerk -- [options]
 | `--apply` | off | Execute: create Clerk users (idempotent via `external_id` lookup), import supported password digests, write `identity_links` (`migration_source='migration'`) + ledger rows under this run's id. |
 | `--checkpoint=<runId>` | — | Resume a previous `--apply` run under the same run id (only `pending`/`created`/`failed` rows are picked up). Requires `--apply`. |
 | `--user=<aivoUuid>` | — | Single-user reconcile (§7). Errors if the UUID is not an adult (non-LEARNER) user. |
+| `--adopt-clerk-user=<clerkUserId>` | — | Only with `--user`: operator adoption (§7b) — link that AIVO user to an EXISTING Clerk user (`user_…`). Dry-run without `--apply` prints the masked plan and writes nothing anywhere. Requires `CLERK_SECRET_KEY`/`CLERK_ISSUER` in both modes (dry-run reads Clerk). Not combinable with `--checkpoint`/`--limit`/`--force`. |
+| `--privileged-evidence=<ref>` | — | Only with `--adopt-clerk-user`: ticket reference authorizing adoption of a non-PARENT AIVO user. Identifier verification still applies — evidence never substitutes for it. |
 | `--force` | off | Only with `--user`: re-run a user whose ledger row is already `linked` (the one sanctioned way to reopen a terminal row). |
 | `--out=<dir>` | `./migration-reports` | Report directory (gitignored). Reports carry **masked** identifiers only — still operational data: keep them in the ops vault, never in tickets. |
 | `--limit=<n>` | all eligible | Process at most n users — the pacing control for staged rollout (there is deliberately NO tenant/role filter: the planner is a convergent full-cohort pass; door exposure is controlled by `tenants.auth_provider`, not by which users are migrated). |
@@ -196,6 +198,35 @@ pnpm auth:migrate:clerk -- --user=<aivo-uuid> --apply --force
 This path uses the same trust rules and the same ledger row; it is the only
 sanctioned way to hand-link an account (no SQL inserts into
 `identity_links` — ever).
+
+## 7b. Operator adoption of an existing Clerk user
+
+For triage case §6.2 (an identifier already lives on a Clerk user the person
+confirmed they own — e.g. self-signup raced migration):
+
+```bash
+# dry-run: prints the masked plan, writes nothing (reads Clerk + DB only)
+pnpm auth:migrate:clerk -- --user=<aivo-uuid> --adopt-clerk-user=<user_…>
+
+# execute once the plan looks right
+pnpm auth:migrate:clerk -- --user=<aivo-uuid> --adopt-clerk-user=<user_…> --apply
+```
+
+With `--apply` the CLI, in order: verifies at least one **verified** Clerk
+email/phone matches the AIVO user's email or a verified
+`user_contact_methods` row; refuses if the subject is linked or ledgered to
+a different AIVO user, if the AIVO user holds a clerk link to a different
+subject, or if the Clerk `external_id` carries a different value; sets
+`external_id` to the AIVO UUID when empty; inserts the `identity_links` row
+(`migration_source='migration'`); claims the ledger row → `linked`
+atomically (a concurrent run loses and refuses); and appends audit event
+`CLERK_MIGRATION_ADOPTED`. Re-running the same pair exits 0 reporting
+already-linked.
+
+Non-PARENT roles refuse unless `--privileged-evidence=<ticket-ref>` is
+passed — and the identifier match is still required (mirrors the exchange's
+PARENT-only identifier-match rule). All output is masked; refusals are typed
+(`identifier_mismatch`, `subject_linked_to_other_user`, …) and exit 1.
 
 ## 8. Rollback-window policy (legacy hashes retained)
 

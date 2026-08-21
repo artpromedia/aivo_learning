@@ -27,6 +27,10 @@ import {
   csvEscape,
   planEntryCsvRow,
   PLAN_CSV_HEADERS,
+  planAdoption,
+  adoptionClerkView,
+  ADOPTION_IDENTIFIER_ROLES,
+  type AdoptionPlanInput,
   type AdultUserInput,
   type PlanContext,
   type LedgerStatus,
@@ -655,4 +659,327 @@ test("parseCliArgs: --user accepts and lowercases a UUID; --force allowed with i
   if ("error" in o) return;
   assert.equal(o.user, "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
   assert.equal(o.force, true);
+});
+
+// ---------------------------------------------------------------------------
+// Operator adoption: argument parsing
+// ---------------------------------------------------------------------------
+
+const AIVO_UUID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+
+test("parseCliArgs: adoption happy path (dry-run and apply)", () => {
+  const dry = parseCliArgs([`--user=${AIVO_UUID}`, "--adopt-clerk-user=user_2abcDEF123"]);
+  assert.equal("error" in dry, false);
+  if ("error" in dry) return;
+  assert.equal(dry.apply, false);
+  assert.equal(dry.user, AIVO_UUID);
+  assert.equal(dry.adoptClerkUser, "user_2abcDEF123");
+  assert.equal(dry.privilegedEvidence, null);
+
+  const apply = parseCliArgs([
+    `--user=${AIVO_UUID}`,
+    "--adopt-clerk-user=user_2abcDEF123",
+    "--privileged-evidence=SUP-4821",
+    "--apply",
+  ]);
+  assert.equal("error" in apply, false);
+  if ("error" in apply) return;
+  assert.equal(apply.apply, true);
+  assert.equal(apply.privilegedEvidence, "SUP-4821");
+});
+
+test("parseCliArgs: --adopt-clerk-user without --user is an argument error", () => {
+  assert.deepEqual(parseCliArgs(["--adopt-clerk-user=user_2abcDEF123"]), {
+    error: "--adopt-clerk-user requires --user=<aivoUuid>",
+  });
+});
+
+test("parseCliArgs: --adopt-clerk-user validates the Clerk user id shape", () => {
+  const err = { error: "--adopt-clerk-user must be a Clerk user id (user_[A-Za-z0-9]+)" };
+  assert.deepEqual(parseCliArgs([`--user=${AIVO_UUID}`, "--adopt-clerk-user=usr_2abc"]), err);
+  assert.deepEqual(parseCliArgs([`--user=${AIVO_UUID}`, "--adopt-clerk-user=user_"]), err);
+  assert.deepEqual(parseCliArgs([`--user=${AIVO_UUID}`, "--adopt-clerk-user=user_ab-cd"]), err);
+  assert.deepEqual(parseCliArgs([`--user=${AIVO_UUID}`, `--adopt-clerk-user=${AIVO_UUID}`]), err);
+  // Bounded to the ledger clerk_user_id column (64) — 60 id chars is too long.
+  assert.deepEqual(
+    parseCliArgs([`--user=${AIVO_UUID}`, `--adopt-clerk-user=user_${"a".repeat(60)}`]),
+    err,
+  );
+});
+
+test("parseCliArgs: --privileged-evidence requires --adopt-clerk-user and a sane shape", () => {
+  assert.deepEqual(parseCliArgs([`--user=${AIVO_UUID}`, "--privileged-evidence=SUP-1"]), {
+    error: "--privileged-evidence is only valid together with --adopt-clerk-user",
+  });
+  assert.deepEqual(
+    parseCliArgs([
+      `--user=${AIVO_UUID}`,
+      "--adopt-clerk-user=user_2abc",
+      "--privileged-evidence=has spaces",
+    ]),
+    { error: "--privileged-evidence must be a ticket reference (1-64 chars, [A-Za-z0-9._:/#-])" },
+  );
+  assert.deepEqual(
+    parseCliArgs([`--user=${AIVO_UUID}`, "--adopt-clerk-user=user_2abc", "--privileged-evidence="]),
+    { error: "--privileged-evidence must be a ticket reference (1-64 chars, [A-Za-z0-9._:/#-])" },
+  );
+});
+
+test("parseCliArgs: adoption refuses batch-mode flags", () => {
+  const err = {
+    error: "--adopt-clerk-user cannot be combined with --checkpoint, --limit, or --force",
+  };
+  assert.deepEqual(
+    parseCliArgs([`--user=${AIVO_UUID}`, "--adopt-clerk-user=user_2abc", "--limit=5"]),
+    err,
+  );
+  assert.deepEqual(
+    parseCliArgs([`--user=${AIVO_UUID}`, "--adopt-clerk-user=user_2abc", "--force"]),
+    err,
+  );
+  assert.deepEqual(
+    parseCliArgs([
+      `--user=${AIVO_UUID}`,
+      "--adopt-clerk-user=user_2abc",
+      "--apply",
+      "--checkpoint=run-1",
+    ]),
+    err,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Operator adoption: Clerk user projection
+// ---------------------------------------------------------------------------
+
+test("adoptionClerkView keeps only VERIFIED identifiers, normalized", () => {
+  const view = adoptionClerkView({
+    id: "user_2abc",
+    externalId: "  ",
+    emailAddresses: [
+      { emailAddress: "Ada@Example.ORG", verification: { status: "verified" } },
+      { emailAddress: "unverified@example.org", verification: { status: "unverified" } },
+      { emailAddress: "none@example.org", verification: null },
+    ],
+    phoneNumbers: [
+      { phoneNumber: "+1 (555) 010-0199", verification: { status: "verified" } },
+      { phoneNumber: "+15550100200", verification: { status: "failed" } },
+    ],
+  });
+  assert.deepEqual(view.verifiedEmails, ["ada@example.org"]);
+  assert.deepEqual(view.verifiedPhones, ["+15550100199"]);
+  // Whitespace-only externalId counts as unset.
+  assert.equal(view.externalId, null);
+  assert.equal(view.id, "user_2abc");
+});
+
+// ---------------------------------------------------------------------------
+// Operator adoption: decision logic
+// ---------------------------------------------------------------------------
+
+function adoptionInput(overrides?: {
+  aivoUser?: Partial<AdoptionPlanInput["aivoUser"]>;
+  clerkUser?: Partial<AdoptionPlanInput["clerkUser"]>;
+  conflicts?: Partial<AdoptionPlanInput["conflicts"]>;
+  privilegedEvidence?: string | null;
+  fixtureReason?: string | null;
+}): AdoptionPlanInput {
+  return {
+    aivoUser: {
+      id: AIVO_UUID,
+      role: "PARENT",
+      deactivated: false,
+      email: "Ada@Example.ORG",
+      verifiedEmails: [],
+      verifiedPhones: [],
+      clerkLinks: [],
+      ledger: null,
+      ...overrides?.aivoUser,
+    },
+    clerkUser: {
+      id: "user_2abc",
+      verifiedEmails: ["ada@example.org"],
+      verifiedPhones: [],
+      externalId: null,
+      ...overrides?.clerkUser,
+    },
+    conflicts: {
+      subjectLinkUserId: null,
+      subjectLedgerUserId: null,
+      ...overrides?.conflicts,
+    },
+    privilegedEvidence: overrides?.privilegedEvidence ?? null,
+    fixtureReason: overrides?.fixtureReason ?? null,
+  };
+}
+
+test("planAdoption: PARENT with verified email match adopts and sets externalId", () => {
+  const d = planAdoption(adoptionInput());
+  assert.deepEqual(d, {
+    ok: true,
+    action: "adopt",
+    needsExternalIdSet: true,
+    matchedBy: "email",
+    matchedMasked: "a***@example.org",
+    privileged: false,
+  });
+});
+
+test("planAdoption: externalId already carrying the AIVO uuid needs no Clerk write", () => {
+  const d = planAdoption(adoptionInput({ clerkUser: { externalId: AIVO_UUID } }));
+  assert.ok(d.ok && d.action === "adopt");
+  if (!(d.ok && d.action === "adopt")) return;
+  assert.equal(d.needsExternalIdSet, false);
+});
+
+test("planAdoption: externalId set to a DIFFERENT value refuses", () => {
+  const d = planAdoption(
+    adoptionInput({ clerkUser: { externalId: "11111111-2222-4333-8444-555555555555" } }),
+  );
+  assert.ok(!d.ok);
+  if (d.ok) return;
+  assert.equal(d.reason, "external_id_conflict");
+});
+
+test("planAdoption: verified phone via user_contact_methods matches across formatting", () => {
+  const d = planAdoption(
+    adoptionInput({
+      aivoUser: { email: null, verifiedPhones: ["+15550100199"] },
+      clerkUser: { verifiedEmails: [], verifiedPhones: ["+1 555 010 0199"] },
+    }),
+  );
+  assert.ok(d.ok && d.action === "adopt");
+  if (!(d.ok && d.action === "adopt")) return;
+  assert.equal(d.matchedBy, "phone");
+  assert.equal(d.matchedMasked, "***99");
+});
+
+test("planAdoption: no verified identifier overlap refuses (unverified never counts)", () => {
+  const d = planAdoption(adoptionInput({ clerkUser: { verifiedEmails: ["other@example.org"] } }));
+  assert.ok(!d.ok);
+  if (d.ok) return;
+  assert.equal(d.reason, "identifier_mismatch");
+  // Refusal detail never leaks a raw identifier.
+  assert.equal(d.detail.includes("example.org"), false);
+});
+
+test("planAdoption: contact-method email counts as an AIVO-side identifier", () => {
+  const d = planAdoption(
+    adoptionInput({
+      aivoUser: { email: "primary@example.org", verifiedEmails: ["Second@Example.org"] },
+      clerkUser: { verifiedEmails: ["second@example.org"] },
+    }),
+  );
+  assert.ok(d.ok && d.action === "adopt");
+});
+
+test("planAdoption: subject already linked to a DIFFERENT AIVO user refuses", () => {
+  const d = planAdoption(
+    adoptionInput({ conflicts: { subjectLinkUserId: "99999999-9999-4999-8999-999999999999" } }),
+  );
+  assert.ok(!d.ok);
+  if (d.ok) return;
+  assert.equal(d.reason, "subject_linked_to_other_user");
+});
+
+test("planAdoption: subject claimed in the ledger for a DIFFERENT user refuses", () => {
+  const d = planAdoption(
+    adoptionInput({ conflicts: { subjectLedgerUserId: "99999999-9999-4999-8999-999999999999" } }),
+  );
+  assert.ok(!d.ok);
+  if (d.ok) return;
+  assert.equal(d.reason, "subject_ledgered_to_other_user");
+});
+
+test("planAdoption: user holding an ACTIVE clerk link to another subject refuses", () => {
+  const d = planAdoption(
+    adoptionInput({
+      aivoUser: { clerkLinks: [{ externalId: "user_OTHER", status: "active" }] },
+    }),
+  );
+  assert.ok(!d.ok);
+  if (d.ok) return;
+  assert.equal(d.reason, "user_linked_to_other_subject");
+});
+
+test("planAdoption: a dormant (non-active) clerk link blocks adoption for manual repair", () => {
+  const d = planAdoption(
+    adoptionInput({
+      aivoUser: { clerkLinks: [{ externalId: "user_2abc", status: "unlinked" }] },
+    }),
+  );
+  assert.ok(!d.ok);
+  if (d.ok) return;
+  assert.equal(d.reason, "user_link_inactive");
+});
+
+test("planAdoption: user ledger already linked to a different Clerk user refuses", () => {
+  const d = planAdoption(
+    adoptionInput({
+      aivoUser: { ledger: { status: "linked", clerkUserId: "user_OTHER" } },
+    }),
+  );
+  assert.ok(!d.ok);
+  if (d.ok) return;
+  assert.equal(d.reason, "user_ledger_linked_elsewhere");
+});
+
+test("planAdoption: non-linked ledger states do not block adoption", () => {
+  for (const status of ["pending", "failed", "collision", "skipped"] as const) {
+    const d = planAdoption(
+      adoptionInput({ aivoUser: { ledger: { status, clerkUserId: "user_OTHER" } } }),
+    );
+    assert.ok(d.ok && d.action === "adopt", `status=${status}`);
+  }
+});
+
+test("planAdoption: same pair already linked is idempotent — even for privileged roles", () => {
+  const d = planAdoption(
+    adoptionInput({
+      aivoUser: {
+        role: "DISTRICT_ADMIN",
+        clerkLinks: [{ externalId: "user_2abc", status: "active" }],
+      },
+      conflicts: { subjectLinkUserId: AIVO_UUID },
+    }),
+  );
+  assert.deepEqual(d, { ok: true, action: "already_linked" });
+});
+
+test("planAdoption: only PARENT adopts on identifier evidence alone", () => {
+  assert.deepEqual([...ADOPTION_IDENTIFIER_ROLES], ["PARENT"]);
+  const d = planAdoption(adoptionInput({ aivoUser: { role: "TEACHER" } }));
+  assert.ok(!d.ok);
+  if (d.ok) return;
+  assert.equal(d.reason, "privileged_role_requires_evidence");
+  assert.ok(d.detail.includes("--privileged-evidence"));
+});
+
+test("planAdoption: privileged evidence authorizes but NEVER replaces the identifier check", () => {
+  const ok = planAdoption(
+    adoptionInput({ aivoUser: { role: "DISTRICT_ADMIN" }, privilegedEvidence: "SUP-4821" }),
+  );
+  assert.ok(ok.ok && ok.action === "adopt");
+  if (!(ok.ok && ok.action === "adopt")) return;
+  assert.equal(ok.privileged, true);
+
+  const mismatch = planAdoption(
+    adoptionInput({
+      aivoUser: { role: "DISTRICT_ADMIN" },
+      clerkUser: { verifiedEmails: ["other@example.org"] },
+      privilegedEvidence: "SUP-4821",
+    }),
+  );
+  assert.ok(!mismatch.ok);
+  if (mismatch.ok) return;
+  assert.equal(mismatch.reason, "identifier_mismatch");
+});
+
+test("planAdoption: learners, fixtures, and deactivated users always refuse", () => {
+  const learner = planAdoption(adoptionInput({ aivoUser: { role: "LEARNER" } }));
+  assert.ok(!learner.ok && learner.reason === "user_is_learner");
+  const fixture = planAdoption(adoptionInput({ fixtureReason: "email_domain:aivo.dev" }));
+  assert.ok(!fixture.ok && fixture.reason === "user_is_fixture");
+  const deactivated = planAdoption(adoptionInput({ aivoUser: { deactivated: true } }));
+  assert.ok(!deactivated.ok && deactivated.reason === "user_deactivated");
 });
