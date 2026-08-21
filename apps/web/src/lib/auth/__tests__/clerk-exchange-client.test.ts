@@ -108,6 +108,9 @@ describe("deterministic faults (X.fault — ZERO auto-retries)", () => {
     [502, { error: "identity_unconfigured", ref: "AIVO-QVAB" }, "identity_unconfigured"],
     [500, { error: "exchange_failed", code: "schema_missing", ref: "AIVO-QVAB" }, "exchange_failed"],
     [500, { error: "exchange_failed", code: "db_permission", ref: "AIVO-QVAB" }, "exchange_failed"],
+    // Revoked/foreign CLERK_SECRET_KEY — deterministic by CODE alone, so the
+    // fault card shows even if a proxy strips the boolean flag.
+    [500, { error: "exchange_failed", code: "clerk_key_invalid", ref: "AIVO-QVAB" }, "exchange_failed"],
     [500, { error: "exchange_failed", deterministic: true, ref: "AIVO-QVAB" }, "exchange_failed"],
   ] as const)("%s %o → fault, exactly one request", async (status, body, reason) => {
     const fetchMock = vi.fn().mockResolvedValue(response(status, body));

@@ -104,6 +104,38 @@ export async function fetchClerkUserProfile(clerkUserId: string): Promise<ClerkU
 }
 
 /**
+ * True when a Backend API throw means Clerk REFUSED THE SECRET KEY — revoked,
+ * mistyped, or belonging to another instance — as opposed to not answering.
+ *
+ * The distinction decides retry semantics: production verifies session tokens
+ * networkless (CLERK_JWT_KEY is mandatory there), so a dead secret key
+ * produces working sign-in screens and a profile fetch that fails on every
+ * exchange, forever, with no boot error. That is a deterministic operator
+ * fault (reseed the key), not a transient outage — retrying it lies to the
+ * person waiting.
+ *
+ * Shape, not instanceof: @clerk/backend's ClerkAPIResponseError carries a
+ * numeric HTTP `status` and an `errors` array parsed from Clerk's JSON body
+ * (empty when the body wasn't Clerk's — e.g. an edge/WAF HTML page). Rules:
+ *   - 401 → always the key: api.clerk.com only 401s a refused credential.
+ *   - 403 WITH a parsed Clerk error body → the key/permissions. A bare 403
+ *     (no parseable errors) is Cloudflare in front of api.clerk.com blocking
+ *     the caller BEFORE auth (the clerk_verify_instance.py lesson) — that is
+ *     egress trouble, kept transient.
+ *   - anything else (429, 5xx, no status = network throw) → transient.
+ */
+export function isClerkKeyRejection(err: unknown): boolean {
+  const e = err as { status?: unknown; errors?: unknown } | null;
+  if (!e || typeof e.status !== "number" || !Array.isArray(e.errors)) return false;
+  if (e.status === 401) return true;
+  return (
+    e.status === 403 &&
+    e.errors.length > 0 &&
+    typeof (e.errors[0] as { code?: unknown } | undefined)?.code === "string"
+  );
+}
+
+/**
  * Revoke every Clerk session for a user and lock the account. Used when an
  * AIVO account is deactivated. Throws on failure — callers own the durable
  * retry (state-driven reconciliation from identity_links.status).

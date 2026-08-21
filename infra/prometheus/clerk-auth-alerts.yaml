@@ -59,7 +59,7 @@ spec:
 
         - alert: ClerkExchangeDeterministicFault
           expr: |
-            sum by (code) (increase(clerk_exchange_fault_total{code=~"schema_missing|db_permission"}[5m])) > 0
+            sum by (code) (increase(clerk_exchange_fault_total{code=~"schema_missing|db_permission|clerk_key_invalid"}[5m])) > 0
           labels:
             severity: page
             team: identity
@@ -76,10 +76,47 @@ spec:
                                   /ready probe refuses readiness on the same gate.
                 db_permission   → the service's database role lost privileges on
                                   a required relation (42501).
+                clerk_key_invalid → Clerk's Backend API refused CLERK_SECRET_KEY
+                                  (revoked, mistyped, or another instance's).
+                                  Token verification is networkless, so sign-in
+                                  screens keep working while EVERY unlinked
+                                  adult's exchange dies here. Confirm with
+                                  Actions → "Seed Clerk secrets to Vault" →
+                                  mode: check, then reseed the key (triage §3).
               These do NOT heal between retries — users see the X.fault card
               with a support reference (hash of the request id; grep the
               identity-svc log for the `ref` field to find the full error).
               Triage: docs/auth/clerk-exchange-triage.md.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
+
+        - alert: ClerkBackendApiFailing
+          expr: |
+            sum(increase(clerk_exchange_failure_total{reason="clerk_api_error"}[10m])) > 3
+          for: 5m
+          labels:
+            severity: page
+            team: identity
+          annotations:
+            summary: "Exchanges failing on the Clerk Backend API (502 identity_temporarily_unavailable)"
+            description: |
+              identity-svc verified the Clerk token but the follow-up
+              api.clerk.com call keeps failing, so every adult WITHOUT an
+              identity link (new sign-ups, first Clerk sign-ins) is stuck on
+              the retry card — while linked adults sign in fine, which keeps
+              the aggregate error rate below ClerkExchangeErrorRateHigh's
+              threshold. This alert exists because that combination hid a
+              sign-up outage. Causes, most→least likely:
+                - CLERK_SECRET_KEY revoked/foreign (a Clerk 401/403 refusal is
+                  classified clerk_key_invalid and pages via
+                  ClerkExchangeDeterministicFault; anything Clerk didn't
+                  clearly refuse lands here) — Actions → "Seed Clerk secrets
+                  to Vault" → mode: check names the disagreeing key.
+                - identity-svc egress to https://api.clerk.com blocked.
+                - A real Clerk incident (status.clerk.com).
+              The identity-svc error log line
+              `clerk-exchange: clerk backend api unavailable` carries
+              status/clerkTraceId/code for each failure.
+              Triage: docs/auth/clerk-exchange-triage.md §3.
             runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
 
         - alert: ClerkExchangeResolutionThrowing

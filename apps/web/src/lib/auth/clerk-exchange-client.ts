@@ -154,7 +154,13 @@ const DETERMINISTIC_ERRORS: ReadonlySet<string> = new Set([
   "identity_unconfigured",
 ]);
 /** identity-svc operator codes that mark an exchange_failed as deterministic. */
-const DETERMINISTIC_CODES: ReadonlySet<string> = new Set(["schema_missing", "db_permission"]);
+const DETERMINISTIC_CODES: ReadonlySet<string> = new Set([
+  "schema_missing",
+  "db_permission",
+  // Clerk's Backend API refused the deployment's secret key (revoked/foreign)
+  // — reseeding it is an operator action; retrying cannot succeed meanwhile.
+  "clerk_key_invalid",
+]);
 
 interface MappedFailure {
   kind: ExchangeFailureKind;

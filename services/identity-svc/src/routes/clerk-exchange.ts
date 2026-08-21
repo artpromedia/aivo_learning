@@ -43,7 +43,7 @@ import {
   aivoTokenTtlSeconds,
   type VerifiedClerkToken,
 } from "../lib/clerk/verify.js";
-import { fetchClerkUserProfile } from "../lib/clerk/client.js";
+import { fetchClerkUserProfile, isClerkKeyRejection } from "../lib/clerk/client.js";
 import {
   resolveClerkIdentity,
   syncContactMethods,
@@ -60,6 +60,7 @@ import {
   recordResolutionThrow,
   recordAuditAppendFailure,
   recordInvitationAcceptance,
+  recordClerkApiUnavailable,
   type ExchangeFailureReason,
   type ExchangeFaultCode,
 } from "../lib/clerk-observability.js";
@@ -79,9 +80,13 @@ const REVIEW = { error: "identity_review" };
  *   schema_missing   42P01/42703 — migration 0228 objects absent on this DB
  *   db_permission    42501 — role lacks privileges on a required object
  *   db_unavailable   connection/pool/startup classes — genuinely transient
+ *   clerk_key_invalid Clerk's Backend API refused the SECRET KEY (401, or a
+ *                    403 with a parsed Clerk body) — revoked or foreign key;
+ *                    deterministic until an operator reseeds it
  *   resolution_error anything else this service threw
  */
 export function classifyResolutionError(err: unknown): ExchangeFaultCode {
+  if (isClerkKeyRejection(err)) return "clerk_key_invalid";
   const e = err as { code?: unknown; errno?: unknown };
   const code = typeof e?.code === "string" ? e.code : "";
   if (code === "42P01" || code === "42703") return "schema_missing";
@@ -109,6 +114,7 @@ export function classifyResolutionError(err: unknown): ExchangeFaultCode {
 const DETERMINISTIC_FAULTS: ReadonlySet<ExchangeFaultCode> = new Set([
   "schema_missing",
   "db_permission",
+  "clerk_key_invalid",
 ]);
 
 /**
@@ -451,7 +457,16 @@ export async function registerClerkExchangeRoutes(
       let profile;
       try {
         profile = await deps.fetchProfile(clerkToken.subject);
-      } catch {
+      } catch (e) {
+        // Same cause-naming as the exchange path: a revoked key and a Clerk
+        // outage answer the same 502 here, but the log line tells them apart
+        // (isClerkKeyRejection throws land in the exchange path's alert first
+        // — invite acceptance is never the only traffic).
+        recordClerkApiUnavailable({
+          err: e,
+          requestId: String(req.id),
+          ref: supportRefFromRequestId(String(req.id)),
+        });
         return refuse(reply, 502, { error: "identity_temporarily_unavailable" }, "clerk_api_error");
       }
       const inviteEmail = String(invite.email).toLowerCase();

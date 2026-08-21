@@ -35,6 +35,7 @@ import type { VerifiedClerkToken } from "../lib/clerk/verify.js";
 import { clerkConfig } from "../lib/clerk/config.js";
 import {
   fetchClerkUserProfile,
+  isClerkKeyRejection,
   type ClerkUserProfile,
 } from "../lib/clerk/client.js";
 import {
@@ -43,9 +44,11 @@ import {
   recordBootstrapParent,
   recordInvitationAcceptance,
   recordAuditAppendFailure,
+  recordClerkApiUnavailable,
   type ExchangeResolution,
   type ExchangeFailureReason,
 } from "../lib/clerk-observability.js";
+import { supportRefFromRequestId } from "../lib/support-ref.js";
 import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
 
 /** Roles an invitation may grant (mirrors /api/auth/accept-invite). */
@@ -327,7 +330,7 @@ async function usersByVerifiedPhones(db: any, phones: string[]): Promise<UserRow
 export async function resolveClerkIdentity(
   db: any,
   token: VerifiedClerkToken,
-  req?: { headers: Record<string, unknown>; ip?: string },
+  req?: { headers: Record<string, unknown>; ip?: string; id?: unknown },
   deps: ClerkResolutionDeps = { fetchProfile: fetchClerkUserProfile },
 ): Promise<ClerkResolutionOutcome> {
   // 1. Existing link.
@@ -397,7 +400,25 @@ export async function resolveClerkIdentity(
   let profile: ClerkUserProfile;
   try {
     profile = await deps.fetchProfile(token.subject);
-  } catch {
+  } catch (e) {
+    // Clerk refused the SECRET KEY itself (revoked / foreign instance): a
+    // deterministic operator fault, not an outage that heals between
+    // retries. Rethrow so the route's fault rails classify it
+    // clerk_key_invalid, mark the envelope deterministic (the client shows
+    // the X.fault card with the support ref instead of auto-retrying), and
+    // page on first occurrence. Production verifies tokens networkless, so
+    // this throw is the FIRST time a dead key is exercised — sign-in screens
+    // keep working while every unlinked adult's exchange dies here.
+    if (isClerkKeyRejection(e)) throw e;
+    // Genuinely transient (network, Clerk 5xx/429, edge 403): keep the typed
+    // 502 the bridge/client contract retries — but name the cause in the log
+    // instead of swallowing it (the catch used to be silent).
+    const requestId = req && req.id !== undefined ? String(req.id) : null;
+    recordClerkApiUnavailable({
+      err: e,
+      requestId,
+      ref: requestId ? supportRefFromRequestId(requestId) : null,
+    });
     return {
       ok: false,
       status: 502,
