@@ -111,7 +111,17 @@ def frontend_host(publishable_key: str) -> str:
 
 
 def get_json(url: str, bearer: str | None = None) -> tuple[int, object]:
-    req = urllib.request.Request(url, headers={"accept": "application/json"})
+    # Explicit UA: Cloudflare in front of api.clerk.com answers 403 to
+    # urllib's default "Python-urllib/x" from datacenter IPs (bastion, CI
+    # runners) BEFORE auth is evaluated — which this script would then
+    # misreport as a revoked key (observed 2026-08-21, staging reseed).
+    req = urllib.request.Request(
+        url,
+        headers={
+            "accept": "application/json",
+            "user-agent": "aivo-clerk-verify/1 (+https://aivolearning.com)",
+        },
+    )
     if bearer:
         req.add_header("authorization", f"Bearer {bearer}")
     try:
