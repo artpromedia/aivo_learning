@@ -128,13 +128,21 @@ env:
   # (custom domain vs *.clerk.accounts.dev) and reject every session token.
   CLERK_ISSUER: ""
   # Canonical-host contract (design 02, workstream 4): app.aivolearning.com is
-  # the ONLY origin allowed to hold adult Clerk sessions. The apex+www entries
-  # were what let stray apex auth pages half-work; the web middleware now 308s
-  # apex/www auth paths to the app host, and an apex-origin session token gets
-  # azp-refused here (one generic 401 → client restarts sign-in on the app
-  # host). Keep this list in lockstep with .env.production.example and
-  # docs/auth/clerk-dashboard-configuration.md §9.
-  CLERK_AUTHORIZED_PARTIES: "https://app.aivolearning.com"
+  # the canonical origin for adult Clerk sessions. The apex+www entries are
+  # what let stray apex auth pages half-work — the web middleware now 308s
+  # every apex/www auth path to the app host, so NO NEW Clerk session can be
+  # minted on apex/www after this release.
+  #
+  # TWO-PHASE REMOVAL (sequencing per the canonical-host review): apex+www
+  # stay listed for ONE release so existing apex-origin sessions keep
+  # exchanging while they naturally rotate onto the app host. The prepared
+  # phase-2 change is exactly:
+  #   CLERK_AUTHORIZED_PARTIES: "https://app.aivolearning.com"
+  # Apply it in the first release AFTER the 308 canonicalization has soaked
+  # in production (verify: zero auth_host_redirected events with fresh Clerk
+  # sessions on apex — smoke-host-routing.sh gates the 308s). Keep in
+  # lockstep with docs/auth/clerk-dashboard-configuration.md §9.
+  CLERK_AUTHORIZED_PARTIES: "https://app.aivolearning.com,https://aivolearning.com,https://www.aivolearning.com"
   # Optional `aud` enforcement — empty renders nothing (chart skips empty env).
   CLERK_AUDIENCE: ""
   # ID-023 — Clerk feature gates. All rollout-gated flags ship dark; each flip

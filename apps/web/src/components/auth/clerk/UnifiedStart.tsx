@@ -69,6 +69,25 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
     setPasskeySupported(typeof window !== "undefined" && "PublicKeyCredential" in window);
   }, []);
 
+  // Canonical-host analytics (contract 08 auth_host_redirected): the apex→app
+  // 308 happens server-side where no analytics bus exists, so the arrival leg
+  // reports it — referrer host names the hop source; only bounded enums ride.
+  React.useEffect(() => {
+    try {
+      const ref = document.referrer ? new URL(document.referrer) : null;
+      if (!ref || ref.host === window.location.host) return;
+      const from =
+        ref.hostname === "aivolearning.com"
+          ? "apex"
+          : ref.hostname === "www.aivolearning.com"
+            ? "www"
+            : null;
+      if (from) trackAuthEvent("auth_host_redirected", { from, path_class: "signin" });
+    } catch {
+      /* referrer parsing is best-effort */
+    }
+  }, []);
+
   const startPasskey = async () => {
     if (!isLoaded || !signIn || passkeyPending) return;
     setPasskeyError(false);

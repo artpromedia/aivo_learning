@@ -23,6 +23,7 @@ export type AuthAnalyticsEvent =
   | "auth_social_failed"
   | "auth_sso_started"
   | "auth_context_exchange_started"
+  | "auth_host_redirected"
   | "auth_context_exchange_succeeded"
   | "auth_context_exchange_failed"
   | "auth_exchange_fault_alerted"
@@ -53,7 +54,12 @@ export const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> =
   // the privacy-safe diagnostic the OAuth failure matrix (spec/06) requires.
   auth_social_failed: ["provider", "reason", "stage"],
   auth_sso_started: ["domainHash"],
-  auth_context_exchange_started: [],
+  // `surface` is the contract-08 enum web|mobile_web|android|ios (native
+  // surfaces report through the RN module's own emitter).
+  auth_context_exchange_started: ["surface"],
+  // Emitted on arrival at the app host when the referrer shows the apex/www
+  // 308 hop (the redirect itself is server-side and cannot reach this bus).
+  auth_host_redirected: ["from", "path_class"],
   // `resolution`/`destination_class`/`duration_bucket` are bounded enums
   // (contract 08); no identifier or URL ever rides them.
   auth_context_exchange_succeeded: ["resolution", "destination_class", "duration_bucket"],

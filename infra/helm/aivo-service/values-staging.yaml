@@ -120,10 +120,11 @@ env:
   # hand-pinned URL here could silently disagree with the actual instance
   # (custom domain vs *.clerk.accounts.dev) and reject every session token.
   CLERK_ISSUER: ""
-  # Canonical-host contract (design 02): app host only — staging rehearses
-  # production's azp posture. staging.aivolearning.com (apex) is marketing;
-  # its auth paths 308 to the app host in the web middleware.
-  CLERK_AUTHORIZED_PARTIES: "https://app.staging.aivolearning.com"
+  # Canonical-host contract (design 02): two-phase like production — the
+  # staging apex stays listed one release while the 308 canonicalization
+  # soaks, then the prepared phase-2 change tightens to the app host only:
+  #   CLERK_AUTHORIZED_PARTIES: "https://app.staging.aivolearning.com"
+  CLERK_AUTHORIZED_PARTIES: "https://app.staging.aivolearning.com,https://staging.aivolearning.com"
   # Optional `aud` enforcement — empty renders nothing (chart skips empty env).
   CLERK_AUDIENCE: ""
   # ID-023 — Clerk feature gates. Staging (the rehearsal environment) runs

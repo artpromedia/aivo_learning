@@ -247,6 +247,13 @@ export function destinationClass(next: string): "dashboard" | "chooser" | "welco
   return "dashboard";
 }
 
+/** Contract-08 surface enum for this module's two web surfaces. */
+function exchangeSurface(): "web" | "mobile_web" {
+  return typeof navigator !== "undefined" && /Mobi|Android/i.test(navigator.userAgent ?? "")
+    ? "mobile_web"
+    : "web";
+}
+
 function durationBucket(ms: number): "lt1s" | "lt3s" | "lt10s" | "gte10s" {
   if (ms < 1_000) return "lt1s";
   if (ms < 3_000) return "lt3s";
@@ -309,7 +316,7 @@ export async function runContextExchange(
   const maxRetryAfterSeconds = deps.maxRetryAfterSeconds ?? 120;
 
   const startedAt = Date.now();
-  trackAuthEvent("auth_context_exchange_started", {});
+  trackAuthEvent("auth_context_exchange_started", { surface: exchangeSurface() });
 
   let refreshed401 = false;
   let rateLimitRetried = false;
