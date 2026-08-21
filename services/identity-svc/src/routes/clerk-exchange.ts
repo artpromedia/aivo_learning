@@ -56,14 +56,60 @@ import {
   recordExchangeRequest,
   recordExchangeSuccess,
   recordExchangeFailure,
+  recordExchangeFault,
+  recordResolutionThrow,
+  recordAuditAppendFailure,
   recordInvitationAcceptance,
   type ExchangeFailureReason,
+  type ExchangeFaultCode,
 } from "../lib/clerk-observability.js";
 import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
+import { supportRefFromRequestId } from "../lib/support-ref.js";
 
 /** Generic enumeration-safe bodies. */
 const UNAUTHORIZED = { error: "unauthorized" };
 const REVIEW = { error: "identity_review" };
+
+/**
+ * Typed operator classification of a resolution throw (workstream 3/6): the
+ * user body stays the enumeration-safe {error:"exchange_failed"}, but the
+ * envelope carries a `code` naming the INFRASTRUCTURE class (never account
+ * state) so the web bridge can stop auto-retrying deterministic faults, plus
+ * a `ref` the user can read to support — resolvable only in server logs.
+ *   schema_missing   42P01/42703 — migration 0228 objects absent on this DB
+ *   db_permission    42501 — role lacks privileges on a required object
+ *   db_unavailable   connection/pool/startup classes — genuinely transient
+ *   resolution_error anything else this service threw
+ */
+export function classifyResolutionError(err: unknown): ExchangeFaultCode {
+  const e = err as { code?: unknown; errno?: unknown };
+  const code = typeof e?.code === "string" ? e.code : "";
+  if (code === "42P01" || code === "42703") return "schema_missing";
+  if (code === "42501") return "db_permission";
+  if (
+    code.startsWith("08") || // connection_exception family
+    code.startsWith("57P") || // admin shutdown / cannot_connect_now
+    code === "53300" || // too_many_connections
+    code === "3D000" || // invalid_catalog_name (database does not exist)
+    code === "28P01" ||
+    code === "28000" || // auth failed
+    code === "ECONNREFUSED" ||
+    code === "ECONNRESET" ||
+    code === "ENOTFOUND" ||
+    code === "ETIMEDOUT" ||
+    code === "EAI_AGAIN" ||
+    code === "CONNECT_TIMEOUT"
+  ) {
+    return "db_unavailable";
+  }
+  return "resolution_error";
+}
+
+/** Deterministic faults the client must NOT auto-retry (mirrored by the web bridge). */
+const DETERMINISTIC_FAULTS: ReadonlySet<ExchangeFaultCode> = new Set([
+  "schema_missing",
+  "db_permission",
+]);
 
 /**
  * Per-subject sliding-window limiter. The global Redis-backed IP limiter
@@ -109,7 +155,21 @@ async function refuse(
   reason: ExchangeFailureReason,
 ) {
   recordExchangeFailure(reason);
-  return reply.status(status).send(body);
+  // Deterministic and terminal refusals carry a support reference (contract
+  // 03): a short hash of the request id, resolvable ONLY in server logs —
+  // no PII by construction. Transient/credential refusals (401/429) don't;
+  // there is nothing for support to look up that a retry won't answer.
+  const withRef =
+    status === 403 || status === 409 || status >= 500
+      ? { ...body, ref: supportRefFromRequestId(String(reply.request.id)) }
+      : body;
+  reply.header("x-request-id", String(reply.request.id));
+  if (status === 429 && !reply.getHeader("retry-after")) {
+    // The per-subject sliding window is 60s; a full window always permits.
+    // Truthful upper bound — the client contract counts this down visibly.
+    reply.header("retry-after", "60");
+  }
+  return reply.status(status).send(withRef);
 }
 
 type TenantRow = typeof tenants.$inferSelect;
@@ -241,29 +301,43 @@ export async function registerClerkExchangeRoutes(
       if (!token) return;
       const db = (app as any).db;
 
+      let faultCode: ExchangeFaultCode | null = null;
       const outcome = await resolveClerkIdentity(db, token, req as any, deps).catch(
         (err: unknown) => {
           // Otherwise nothing anywhere names the cause: the body is deliberately
           // opaque and refuse() only records reason="internal_error", so a
-          // resolution throw is unrecoverable from logs after the fact.
-          // Field-picked, never the raw error: a driver's `detail`/`where` can
-          // quote the offending row (email/phone), which this service must not log.
-          const e = err as Partial<Record<"name" | "message" | "code" | "table" | "constraint", unknown>>;
-          req.log.error(
-            {
-              name: e?.name,
-              message: e?.message,
-              code: e?.code,
-              table: e?.table,
-              constraint: e?.constraint,
-            },
-            "clerk-exchange: identity resolution threw",
-          );
+          // resolution throw is unrecoverable from logs after the fact. NOTE:
+          // recordResolutionThrow, not req.log — this service registers Fastify
+          // with `logger: false`, so req.log is a silent no-op (the incident's
+          // cause vanished through exactly that hole).
+          faultCode = classifyResolutionError(err);
+          recordResolutionThrow({
+            err,
+            faultCode,
+            requestId: String(req.id),
+            ref: supportRefFromRequestId(String(req.id)),
+          });
           return null;
         },
       );
       if (!outcome) {
-        return refuse(reply, 500, { error: "exchange_failed" }, "internal_error");
+        // Typed operator code + correlation reference (workstream 3): the
+        // `code` names infrastructure only — which 5xx already admits — and
+        // lets the bridge/client refuse to auto-retry deterministic faults
+        // (a missing schema does not heal between backoffs). The user-facing
+        // `error` stays the enumeration-safe exchange_failed.
+        const code = faultCode ?? "resolution_error";
+        recordExchangeFault(code);
+        return refuse(
+          reply,
+          500,
+          {
+            error: "exchange_failed",
+            code,
+            deterministic: DETERMINISTIC_FAULTS.has(code),
+          },
+          "internal_error",
+        );
       }
       if (!outcome.ok) {
         return refuse(reply, outcome.status, { error: outcome.error }, outcome.reason);
@@ -509,6 +583,9 @@ export async function registerClerkExchangeRoutes(
       const user = accepted;
 
       await syncContactMethods(db, user.id, profile).catch(() => {});
+      // The invitation is claimed and the user updated — a lost audit mirror
+      // line must not fail the acceptance (recordAuditAppendFailure pages
+      // operators instead).
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: invite.tenantId,
         userId: user.id,
@@ -523,7 +600,7 @@ export async function registerClerkExchangeRoutes(
           req.ip ||
           null,
         userAgent: (req.headers["user-agent"] as string) || null,
-      });
+      }).catch((e: unknown) => recordAuditAppendFailure("invite_accept_route", e));
       recordInvitationAcceptance("accepted");
       recordDistrictInviteAccepted({
         inviteId: invite.id,

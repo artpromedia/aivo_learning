@@ -22,7 +22,12 @@ export type AuthAnalyticsEvent =
   | "auth_social_completed"
   | "auth_social_failed"
   | "auth_sso_started"
+  | "auth_context_exchange_started"
+  | "auth_context_exchange_succeeded"
   | "auth_context_exchange_failed"
+  | "auth_exchange_fault_alerted"
+  | "auth_history_scrubbed"
+  | "auth_context_selected"
   | "auth_invitation_completed"
   | "auth_role_context_selected"
   | "auth_learner_context_selected"
@@ -48,7 +53,18 @@ export const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> =
   // the privacy-safe diagnostic the OAuth failure matrix (spec/06) requires.
   auth_social_failed: ["provider", "reason", "stage"],
   auth_sso_started: ["domainHash"],
-  auth_context_exchange_failed: ["retry_count"],
+  auth_context_exchange_started: [],
+  // `resolution`/`destination_class`/`duration_bucket` are bounded enums
+  // (contract 08); no identifier or URL ever rides them.
+  auth_context_exchange_succeeded: ["resolution", "destination_class", "duration_bucket"],
+  // `reason` is the 11-state failure enum, `class` its
+  // transient/deterministic/terminal/user_state classification (contract 08).
+  auth_context_exchange_failed: ["reason", "class", "retry_count", "http_status"],
+  // Deterministic fault surfaced to the user (X.fault card rendered) —
+  // mirrors the server-side operator alert.
+  auth_exchange_fault_alerted: ["reason"],
+  auth_history_scrubbed: ["destination_class"],
+  auth_context_selected: ["kind", "method"],
   auth_invitation_completed: ["roleType", "outcome"],
   auth_role_context_selected: ["roleType"],
   auth_learner_context_selected: [],

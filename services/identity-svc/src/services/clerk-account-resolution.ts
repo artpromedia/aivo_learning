@@ -42,6 +42,7 @@ import {
   recordIdentityCollision,
   recordBootstrapParent,
   recordInvitationAcceptance,
+  recordAuditAppendFailure,
   type ExchangeResolution,
   type ExchangeFailureReason,
 } from "../lib/clerk-observability.js";
@@ -108,6 +109,11 @@ async function auditCollision(
   req?: { headers: Record<string, unknown>; ip?: string },
 ): Promise<void> {
   recordIdentityCollision(kind);
+  // The 409 the caller is about to send MUST stand even when the audit chain
+  // is unhappy: with migration OFF, EVERY known adult's sign-in traverses
+  // this — an uncaught audit throw here converted the contract's typed 409
+  // into the incident's opaque 500. The failure is loud (counter + error
+  // log), never user-facing.
   await appendAudit(db, "audit_events", auditEvents, {
     tenantId: null,
     userId: null,
@@ -117,7 +123,7 @@ async function auditCollision(
     // No raw identifiers — the Clerk subject + kind is enough for review.
     details: { kind, issuer: token.issuer },
     ...auditContext(req),
-  });
+  }).catch((e: unknown) => recordAuditAppendFailure("collision", e));
 }
 
 async function loadUser(db: any, userId: string): Promise<UserRow | null> {
@@ -502,6 +508,8 @@ export async function resolveClerkIdentity(
           return REVIEW_409;
         }
         await syncContactMethods(db, created.id, profile).catch(() => {});
+        // The invited user EXISTS now — failing their sign-in over a lost
+        // audit mirror line would strand the account it documents.
         await appendAudit(db, "audit_events", auditEvents, {
           tenantId: created.tenantId,
           userId: created.id,
@@ -510,7 +518,7 @@ export async function resolveClerkIdentity(
           resourceId: invite.id,
           details: { role: invite.role, schoolId: invite.schoolId ?? null },
           ...auditContext(req),
-        });
+        }).catch((e: unknown) => recordAuditAppendFailure("invite_accepted", e));
         recordInvitationAcceptance("accepted");
         recordDistrictInviteAccepted({
           inviteId: invite.id,
@@ -717,6 +725,9 @@ export async function resolveClerkIdentity(
   recordIdentityLinkCreated({ source: "signup", aivoUserId: bootstrapped.user.id });
   recordBootstrapParent(bootstrapped.user.id);
   await syncContactMethods(db, bootstrapped.user.id, profile).catch(() => {});
+  // The family/user/link are COMMITTED — a lost audit mirror line must not
+  // turn this bootstrap into a 500 (the account would exist with the adult
+  // stranded outside it).
   await appendAudit(db, "audit_events", auditEvents, {
     tenantId: bootstrapped.tenantId,
     userId: bootstrapped.user.id,
@@ -725,7 +736,7 @@ export async function resolveClerkIdentity(
     resourceId: bootstrapped.user.id,
     details: { role: "PARENT", source: "clerk", tenantType: "B2C_FAMILY" },
     ...auditContext(req),
-  });
+  }).catch((e: unknown) => recordAuditAppendFailure("bootstrap_register", e));
   return { ok: true, user: bootstrapped.user, resolution: "bootstrap" };
 }
 

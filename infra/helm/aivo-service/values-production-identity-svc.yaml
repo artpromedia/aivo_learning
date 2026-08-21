@@ -1,0 +1,16 @@
+# identity-svc production overrides (loaded by deploy-from-manifest.sh AFTER
+# values-production.yaml — service-specific keys win).
+#
+# Readiness targets /ready, NOT /health: /ready composes the liveness DB check
+# WITH the Clerk schema gate (services/identity-svc/src/routes/health.ts) — a
+# pod whose DATABASE_URL is missing migration 0228_clerk_adult_authentication's
+# objects refuses readiness, so `helm --wait` stalls the rollout with the
+# previous ReplicaSet still serving instead of shipping a build that answers
+# 500 exchange_failed to every adult exchange (the 2026-08 incident).
+# Liveness and startup stay on /health (deep-merged from values.yaml): a
+# missing migration must stall the rollout, never crash-loop the pods that
+# are still serving legacy sign-in.
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: http

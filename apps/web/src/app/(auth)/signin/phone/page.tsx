@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled, serverAuthCapabilities } from "@/lib/auth/provider-mode";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { PhoneEntry } from "@/components/auth/clerk/PhoneEntry";
@@ -9,10 +10,11 @@ import { PhoneEntry } from "@/components/auth/clerk/PhoneEntry";
  * stale certification — redirects to the start screen, so a deep link can
  * never reach a phone flow the environment does not certify.
  */
-export default function SigninPhonePage() {
+export default async function SigninPhonePage() {
   if (!clerkWebEnabled() || serverAuthCapabilities().methods.phone_code !== "available") {
     redirect("/signin");
   }
+  await redirectForwardIfSignedIn();
   return (
     <AuthScreenShell>
       <PhoneEntry />

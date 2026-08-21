@@ -39,12 +39,43 @@ fault it can hit, the body alone usually finishes the triage:
 | 503 `auth_provider_unavailable` | identity-svc is in `AUTH_PROVIDER=legacy` | the web app and identity-svc disagree about the rollout mode |
 | 500 `session_write_failed` | The exchange SUCCEEDED; sealing `aivo_session` threw | `COOKIE_SECRET` (or `AUTH_SECRET`) is missing/placeholder on the web deployment — cookie-crypto fails closed in production |
 | 500 `bridge_failed` | Anything else the bridge threw | the web pod log line `[clerk-session] bridge_failed: …` carries the message |
-| 500 `exchange_failed` | identity-svc's resolution threw (database) | identity-svc pod logs |
+| 500 `exchange_failed` + `code` | identity-svc's resolution threw — `code` names the class | see the operator-code table below |
 | 429 `rate_limited` | 30 exchanges/min for one Clerk subject, or 60/min per IP | usually a retry loop, not an attack |
 
 Every one of those also writes a `[clerk-session] …` line to the web pod's
 log, so `kubectl logs <web-pod> --since=15m | grep clerk-session` answers the
 same question without the browser.
+
+### 2b. Operator codes + the support reference (2026-08 incident hardening)
+
+A 500 `exchange_failed` envelope now carries two extra fields:
+
+- **`code`** — identity-svc's typed classification of the throw:
+
+  | code | meaning | fix |
+  |---|---|---|
+  | `schema_missing` | migration `0228_clerk_adult_authentication` objects absent on this `DATABASE_URL` (Postgres 42P01/42703) | dispatch **migrations.yml**; `/ready` refuses readiness on the same gate; verify with `pnpm --filter @aivo/identity-svc run verify:clerk-schema -- --require-clerk` |
+  | `db_permission` | service role lost privileges on a required relation (42501) | restore grants |
+  | `db_unavailable` | connection/pool/startup class — genuinely transient | check Postgres capacity/network |
+  | `resolution_error` | anything else | identity-svc error log (below) |
+
+  `schema_missing`/`db_permission` are marked `deterministic: true` — the
+  client shows the X.fault card immediately and never auto-retries them.
+
+- **`ref`** (e.g. `AIVO-K4F7`) — shown on the user's fault card with a Copy
+  button. It is a short hash of the request id, PII-free. To resolve it:
+  `kubectl logs <identity-pod> --since=1h | grep <ref>` — the matching
+  `clerk-exchange: identity resolution threw` line carries
+  `name/message/code/table/constraint/faultCode/request_id`. The SAME
+  x-request-id (and therefore the same ref) appears in the web pod's
+  `[clerk-session] …` lines, because the bridge forwards its request id to
+  identity-svc.
+
+Prometheus mirrors: `clerk_exchange_fault_total{code}` (alerts
+`ClerkExchangeDeterministicFault` — pages on first occurrence — and
+`ClerkExchangeResolutionThrowing`) and `clerk_audit_append_failure_total`
+(an audit-chain failure no longer converts a 409 into a 500, but it pages
+ops via `ClerkAuditAppendFailing`).
 
 ## 3. When it points at the Clerk Backend API
 

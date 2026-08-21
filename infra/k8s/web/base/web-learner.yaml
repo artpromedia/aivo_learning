@@ -79,8 +79,16 @@ spec:
                 secretKeyRef:
                   name: aivo-web-env
                   key: DATABASE_URL
+          # Readiness = the session-bridge boot contract (/api/ready): a pod
+          # missing its cookie secret, IDENTITY_SVC_URL, or Clerk publishable
+          # configuration NEVER takes auth traffic — `kubectl rollout status`
+          # then stalls the deploy with the previous ReplicaSet still serving
+          # (this is the "missing COOKIE_SECRET deployment refusal").
+          # Liveness stays on /api/health (DB reachability): a config hole
+          # must stall the rollout, not crash-loop pods that restart into the
+          # same hole.
           readinessProbe:
-            httpGet: { path: /api/health, port: http }
+            httpGet: { path: /api/ready, port: http }
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:

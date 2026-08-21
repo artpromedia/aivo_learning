@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "auth:migrate:clerk": "tsx scripts/clerk-migrate.ts",
+    "verify:clerk-schema": "tsx scripts/verify-clerk-schema.ts",
     "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && tsx --test --test-force-exit tests/*.test.ts"
   },
   "dependencies": {

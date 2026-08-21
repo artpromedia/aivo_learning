@@ -54,7 +54,19 @@ export interface ClerkExchangeSuccess {
 
 export type ClerkExchangeResult =
   | { ok: true; data: ClerkExchangeSuccess }
-  | { ok: false; status: number; error: string };
+  | {
+      ok: false;
+      status: number;
+      error: string;
+      /** identity-svc's typed operator code (e.g. schema_missing) — infrastructure only. */
+      code?: string;
+      /** identity-svc's support reference (short hash of the shared request id). */
+      ref?: string;
+      /** True when identity-svc marked the fault deterministic (never auto-retry). */
+      deterministic?: boolean;
+      /** Parsed Retry-After seconds on 429 responses. */
+      retryAfterSeconds?: number;
+    };
 
 /** identity-svc roles are UPPERCASE; the web Role union is lowercase. */
 export function roleFromExchange(raw: string): Role {
@@ -123,7 +135,7 @@ export function clerkSessionMaxAgeSeconds(expiresIn: number): number {
 export async function exchangeClerkToken(
   baseUrl: string,
   clerkToken: string,
-  body: { plan?: string } = {},
+  body: { plan?: string; requestId?: string } = {},
   fetchImpl: typeof fetch = fetch,
 ): Promise<ClerkExchangeResult> {
   let res: Response;
@@ -133,6 +145,10 @@ export async function exchangeClerkToken(
       headers: {
         authorization: `Bearer ${clerkToken}`,
         "content-type": "application/json",
+        // Correlation (workstream 6): the bridge's request id becomes
+        // identity-svc's req.id, so ONE id (and one support ref) resolves
+        // both tiers' logs for this exchange.
+        ...(body.requestId ? { "x-request-id": body.requestId } : {}),
       },
       body: JSON.stringify(body.plan ? { plan: body.plan } : {}),
       cache: "no-store",
@@ -147,11 +163,23 @@ export async function exchangeClerkToken(
     parsed = null;
   }
   if (!res.ok) {
-    const error =
-      typeof parsed === "object" && parsed !== null && typeof (parsed as { error?: unknown }).error === "string"
-        ? ((parsed as { error: string }).error)
-        : "exchange_failed";
-    return { ok: false, status: res.status, error };
+    const rec =
+      typeof parsed === "object" && parsed !== null ? (parsed as Record<string, unknown>) : {};
+    const error = typeof rec.error === "string" ? rec.error : "exchange_failed";
+    const retryAfterRaw = res.headers.get("retry-after");
+    const retryAfterSeconds =
+      retryAfterRaw !== null && /^\d+$/.test(retryAfterRaw.trim())
+        ? Number.parseInt(retryAfterRaw.trim(), 10)
+        : undefined;
+    return {
+      ok: false,
+      status: res.status,
+      error,
+      ...(typeof rec.code === "string" ? { code: rec.code } : {}),
+      ...(typeof rec.ref === "string" ? { ref: rec.ref } : {}),
+      ...(typeof rec.deterministic === "boolean" ? { deterministic: rec.deterministic } : {}),
+      ...(retryAfterSeconds !== undefined ? { retryAfterSeconds } : {}),
+    };
   }
   const data = parsed as ClerkExchangeSuccess | null;
   if (

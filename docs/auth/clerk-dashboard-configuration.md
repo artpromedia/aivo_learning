@@ -257,13 +257,17 @@ processing bug no manual replay is normally needed (dashboard → endpoint →
 browser origins allowed to hold a Clerk session (`azp` claim check in
 `verifyClerkSessionToken`):
 
-- staging: `https://app.staging.aivolearning.com,https://staging.aivolearning.com`
-- production: `https://app.aivolearning.com,https://aivolearning.com,https://www.aivolearning.com`
+- staging: `https://app.staging.aivolearning.com`
+- production: `https://app.aivolearning.com`
 
-Add an origin **only** when a new first-party surface actually mounts the
-Clerk UI; every extra entry widens token-replay exposure. Native mobile
-tokens carry no `azp` (verification allows absence); origins here are a
-web-surface control.
+Canonical-host contract (design 02, 2026-08): the app host is the ONLY
+origin allowed to hold adult Clerk sessions. The former apex/www entries are
+what let stray apex auth pages half-work — the web middleware now 308s all
+apex/www auth and role paths to the app host, so those origins never mount
+the Clerk UI again. Add an origin **only** when a new first-party surface
+actually mounts the Clerk UI; every extra entry widens token-replay
+exposure. Native mobile tokens carry no `azp` (verification allows absence);
+origins here are a web-surface control.
 
 ## 10. MFA
 
