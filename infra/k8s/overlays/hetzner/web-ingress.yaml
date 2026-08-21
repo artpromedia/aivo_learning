@@ -53,17 +53,30 @@ spec:
         - docs.aivolearning.com
       secretName: cloudflare-origin-tls
   rules:
-    # Marketing site — aivolearning.com + www
+    # Marketing/canonical public host — served by apps/web (web-learner).
+    # The legacy web-marketing deployment is gone (2026-08-21); the live object
+    # already routed apex -> web-learner + /api/branding -> identity-svc.
     - host: aivolearning.com
       http:
         paths:
+          - path: /api/branding
+            pathType: Prefix
+            backend:
+              service:
+                name: identity-svc
+                port:
+                  number: 3000
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: web-marketing
+                name: web-learner
                 port:
                   number: 3000
+    # www must reach apps/web so its middleware owns canonicalization:
+    # GET/HEAD -> one 308 to the apex; POST /api/auth/** -> 404 (session-
+    # exchange isolation — smoke gate). Cloudflare must NOT blanket-308 www
+    # (the legacy Pages custom domain did exactly that, all methods).
     - host: www.aivolearning.com
       http:
         paths:
@@ -71,7 +84,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: web-marketing
+                name: web-learner
                 port:
                   number: 3000
 
@@ -79,6 +92,19 @@ spec:
     - host: app.aivolearning.com
       http:
         paths:
+          # Clerk browser bridge (2026-08-19): /api/auth/* is fanned out to
+          # identity-svc on the live object, which shadowed this Next.js route
+          # and 404'd every browser exchange. The bridge MUST stay on
+          # web-learner; /api/auth/clerk/{exchange,webhooks,accept-invite}
+          # remain identity-svc. Live object patched the same day — keep this
+          # path ahead of any /api/auth rule when reconciling drift.
+          - path: /api/auth/clerk/session
+            pathType: Prefix
+            backend:
+              service:
+                name: web-learner
+                port:
+                  number: 3000
           - path: /
             pathType: Prefix
             backend:
