@@ -118,3 +118,33 @@ resolution hierarchy answers every known adult with the generic 409
 identity_review — never a duplicate bootstrap — and the safe-adoption screen
 (N1) turns that answer into a handled, human-backed path instead of a dead
 end.
+
+## 2026-08-21 amendment — session-exchange 500 incident branch
+
+The `claude/clerk-session-exchange-500-ctzltq` branch (incident evidence:
+`clerk-session-exchange-500-incident.md`; certification state:
+`clerk-exchange-contract-certification.md`) changes the gate landscape:
+
+- **Gate 2 gains its sanctioned completion tool**: the operator adoption
+  mode `pnpm auth:migrate:clerk -- --user=<uuid> --adopt-clerk-user=<user_…>`
+  (dry-run first, both-direction ownership checks, atomic ledger claim,
+  durable `CLERK_MIGRATION_ADOPTED` audit, `--privileged-evidence` required
+  for non-PARENT roles). Hand SQL remains forbidden.
+- **Gate 3's missing rehearsal host now exists in-repo**: the staging
+  ingress carries `app.staging.aivolearning.com` (origin cert needs the SAN)
+  and `CLERK_AUTHORIZED_PARTIES` staging values are staged for the two-phase
+  tighten alongside production.
+- **New standing protections independent of the gates**: deterministic
+  exchange faults are typed (`code`/`deterministic`/`ref`) end to end and
+  never auto-retried; readiness refuses pods missing the cookie secret
+  (web `/api/ready`) or the 0228 schema (identity `/ready`); both deploy
+  pipelines verify the schema against the target `DATABASE_URL` before helm;
+  first-occurrence Prometheus pages exist on both tiers; the exchange is
+  correlated browser→bridge→identity-svc by one x-request-id whose hash is
+  the user-visible support reference.
+- **Incident root-cause note for gate-1 planning**: at the incident SHA the
+  resolution throw's cause was unloggable (`logger:false` no-op) — the
+  dry-run report run should be preceded by
+  `pnpm --filter @aivo/identity-svc run verify:clerk-schema -- --require-clerk`
+  against the production `DATABASE_URL`, which now names any missing 0228
+  object directly.
