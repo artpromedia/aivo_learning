@@ -27,6 +27,12 @@ before being quoted as certification evidence — `/api/health` and
 | 0228 forward + rollback round trip against an isolated PG16 | executed 2026-08-21, transcript in `clerk-session-exchange-500-incident.md` |
 | cohort resolution matrix (linked/ledger/invite/JIT/collision/staff/bootstrap-race) | `services/identity-svc/tests/clerk-exchange.test.ts` (DB-gated; CI applies the full journal first) |
 
+Executed 2026-08-21 on this branch against an isolated PostgreSQL 16 with the
+full 229-migration journal applied: the complete identity-svc suite — 589
+tests, 0 failures, 0 skipped — including the 31-test Clerk exchange matrix
+with the new `{error, ref}` envelopes, fault codes, x-request-id adoption,
+and audit-failure→409 semantics. Not a typecheck-only claim.
+
 ## Deployment refusals (fail before users can)
 
 | refusal | mechanism |
