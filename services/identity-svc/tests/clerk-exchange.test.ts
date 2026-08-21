@@ -62,7 +62,11 @@ async function signSessionToken(
 
 /** In-memory Clerk Backend API: fetchProfile resolves from here or throws. */
 const profiles = new Map<string, ClerkUserProfile>();
+/** Subjects whose profile fetch throws a SPECIFIC error (Clerk-shaped stubs). */
+const profileErrors = new Map<string, unknown>();
 const fetchProfile = async (clerkUserId: string): Promise<ClerkUserProfile> => {
+  const err = profileErrors.get(clerkUserId);
+  if (err !== undefined) throw err;
   const profile = profiles.get(clerkUserId);
   if (!profile) throw new Error("clerk backend api unavailable (test fixture missing)");
   return profile;
@@ -1662,6 +1666,19 @@ function pgStubError(code: string): Error & { code: string } {
 }
 
 /**
+ * The shape @clerk/backend's ClerkAPIResponseError presents: numeric HTTP
+ * `status` plus an `errors` array parsed from Clerk's JSON body (empty when
+ * the body wasn't Clerk's — e.g. an edge/WAF HTML page; the SDK's network
+ * throw path yields no `status` at all).
+ */
+function clerkApiStubError(
+  status: number | undefined,
+  errors: Array<{ code?: unknown }>,
+): Error & { status: number | undefined; errors: Array<{ code?: unknown }> } {
+  return Object.assign(new Error("stub clerk api error"), { status, errors });
+}
+
+/**
  * Minimal drizzle-shaped stub: every builder step returns one thenable chain;
  * rows are chosen by which TABLE `.from()` was handed. `selectError` rejects
  * every select instead; `transaction` (only appendAudit uses it on these
@@ -1752,6 +1769,29 @@ test("classifyResolutionError: SQLSTATE/errno classes map to the bounded fault v
   assert.equal(classifyResolutionError({ code: 42 }), "resolution_error", "non-string code");
 });
 
+test("classifyResolutionError: Clerk Backend API refusals — the key's fault vs. everything else", async () => {
+  const { classifyResolutionError } = await import("../src/routes/clerk-exchange.js");
+  // 401 is always a refused credential — api.clerk.com never 401s pre-auth.
+  assert.equal(
+    classifyResolutionError(clerkApiStubError(401, [{ code: "authentication_invalid" }])),
+    "clerk_key_invalid",
+  );
+  assert.equal(classifyResolutionError(clerkApiStubError(401, [])), "clerk_key_invalid");
+  // 403 WITH a parsed Clerk error body → Clerk itself refused the key.
+  assert.equal(
+    classifyResolutionError(clerkApiStubError(403, [{ code: "authorization_invalid" }])),
+    "clerk_key_invalid",
+  );
+  // Bare 403 (no Clerk body) is an edge/WAF block BEFORE auth — not the key.
+  assert.equal(classifyResolutionError(clerkApiStubError(403, [])), "resolution_error");
+  // Clerk 5xx and the SDK's network throw path (no status) are not the key.
+  assert.equal(classifyResolutionError(clerkApiStubError(500, [{ code: "x" }])), "resolution_error");
+  assert.equal(
+    classifyResolutionError(clerkApiStubError(undefined, [{ code: "unexpected_error" }])),
+    "resolution_error",
+  );
+});
+
 test("resolution throw (42P01) → 500 exchange_failed, code schema_missing, deterministic, ref from the adopted x-request-id", async () => {
   const { db } = stubDb({ selectError: pgStubError("42P01") });
   const app = await bootstrapStub(db);
@@ -1803,6 +1843,110 @@ test("resolution throw (ECONNREFUSED) → 500 db_unavailable, NOT deterministic"
   } finally {
     await teardownStub(app);
   }
+});
+
+test("Clerk refused the secret key (Backend API 401) → 500 clerk_key_invalid, deterministic", async () => {
+  // The 2026-08 outage class: networkless token verification passes, then the
+  // profile fetch dies on a revoked/foreign CLERK_SECRET_KEY — for EVERY
+  // unlinked adult, on every method, while linked adults still sign in. The
+  // envelope must refuse auto-retry (the key does not heal between backoffs).
+  const { db } = stubDb(); // link/ledger lookups empty → the profile fetch runs
+  const app = await bootstrapStub(db);
+  const subject = newSubject();
+  profileErrors.set(subject, clerkApiStubError(401, [{ code: "authentication_invalid" }]));
+  try {
+    const requestId = "key-fault-12345";
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/auth/clerk/exchange",
+      headers: {
+        authorization: `Bearer ${await signSessionToken(subject)}`,
+        "x-request-id": requestId,
+      },
+      payload: {},
+    });
+    assert.equal(res.statusCode, 500, res.body);
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.error, "exchange_failed", "user body stays enumeration-safe");
+    assert.equal(body.code, "clerk_key_invalid");
+    assert.equal(body.deterministic, true, "the bridge must NOT auto-retry a dead key");
+    assert.equal(body.ref, supportRefFromRequestId(requestId));
+    assert.deepEqual(Object.keys(body).sort(), ["code", "deterministic", "error", "ref"]);
+  } finally {
+    profileErrors.delete(subject);
+    await teardownStub(app);
+  }
+});
+
+test("edge/WAF 403 with no Clerk body stays TRANSIENT → 502 identity_temporarily_unavailable", async () => {
+  // Cloudflare in front of api.clerk.com 403s some datacenter callers BEFORE
+  // auth (the clerk_verify_instance.py lesson) — that is egress trouble, not
+  // the key, and the retryable 502 contract must hold for it.
+  const { db } = stubDb();
+  const app = await bootstrapStub(db);
+  const subject = newSubject();
+  profileErrors.set(subject, clerkApiStubError(403, []));
+  try {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/auth/clerk/exchange",
+      headers: { authorization: `Bearer ${await signSessionToken(subject)}` },
+      payload: {},
+    });
+    assertRefusal(res, 502, "identity_temporarily_unavailable");
+  } finally {
+    profileErrors.delete(subject);
+    await teardownStub(app);
+  }
+});
+
+test("hot path: an ACTIVE identity link resolves without ever calling the Clerk Backend API", async () => {
+  // The property that kept linked adults signing in through the 2026-08-21
+  // outage (dead CLERK_SECRET_KEY): resolution path 1 is link → user, no
+  // profile fetch. A refactor that adds a Backend API call to the linked
+  // path would make every sign-in hostage to api.clerk.com — this pins it.
+  const { resolveClerkIdentity } = await import("../src/services/clerk-account-resolution.js");
+  const { users, identityLinks } = await import("@aivo/db");
+  const linkedUser = {
+    id: "55555555-6666-4777-8888-999999999999",
+    tenantId: "t-linked",
+    role: "PARENT",
+    deactivatedAt: null,
+  };
+  const subject = newSubject();
+  const link = { id: "il-hotpath", userId: linkedUser.id, status: "active" };
+  const { db } = stubDb({
+    rowsFor: (table: unknown) => {
+      if (table === identityLinks) return [link];
+      if (table === users) return [linkedUser];
+      return [];
+    },
+  });
+  // The fire-and-forget lastUsedAt freshness marker (never blocks the path).
+  db.update = () => ({ set: () => ({ where: () => Promise.resolve([]) }) });
+  let profileCalls = 0;
+  const outcome = await resolveClerkIdentity(
+    db,
+    {
+      subject,
+      sessionId: "sess_2xhotpath",
+      issuer: ISSUER,
+      expiresAt: Math.floor(Date.now() / 1000) + 60,
+      remainingSeconds: 60,
+      authorizedParty: null,
+    },
+    undefined,
+    {
+      fetchProfile: async () => {
+        profileCalls += 1;
+        throw new Error("Backend API must not be called on the linked hot path");
+      },
+    },
+  );
+  assert.equal(profileCalls, 0, "no Clerk Backend API call for a linked identity");
+  assert.ok(outcome.ok, JSON.stringify(outcome));
+  assert.equal(outcome.resolution, "linked");
+  assert.equal(outcome.user.id, linkedUser.id);
 });
 
 test("audit-append failure never breaks the typed outcome: known-adult collision still 409 with ref", async () => {

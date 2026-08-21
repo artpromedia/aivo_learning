@@ -233,6 +233,27 @@ export async function buildApp() {
     });
   }
 
+  // Secret-key boot check (2026-08-21 outage class): session tokens verify
+  // networkless in prod-like environments, so a revoked/foreign
+  // CLERK_SECRET_KEY otherwise boots clean and first surfaces as every
+  // unlinked adult stuck on the exchange retry card. Advisory by design —
+  // never fatal, never gating readiness (an api.clerk.com blip must not
+  // evict pods); recordSecretKeyCheck feeds the first-occurrence
+  // ClerkSecretKeyRejected page. Prod-like only (unit suites configure
+  // throwaway sk_test_ keys), with an off-switch for hermetic environments.
+  if (
+    clerkEnabled() &&
+    (process.env.NODE_ENV === "production" || process.env.NODE_ENV === "staging") &&
+    process.env.AIVO_CLERK_BOOT_KEY_CHECK !== "off"
+  ) {
+    void (async () => {
+      const { checkClerkSecretKey } = await import("./lib/clerk/client.js");
+      const { recordSecretKeyCheck } = await import("./lib/clerk-observability.js");
+      const result = await checkClerkSecretKey();
+      recordSecretKeyCheck(result.outcome, result.status);
+    })();
+  }
+
   // Durable single-use step-up jti ledger (replay protection). Must be
   // wired before any route can verify a step-up token: in production and
   // staging checkAndConsumeJti refuses to run without it (fail closed —

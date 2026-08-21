@@ -85,6 +85,7 @@ export type ExchangeFaultCode =
   | "schema_missing"
   | "db_permission"
   | "db_unavailable"
+  | "clerk_key_invalid"
   | "resolution_error";
 
 const exchangeFault = createCounter("clerk_exchange_fault_total", ["code"]);
@@ -131,7 +132,7 @@ export function recordResolutionThrow(input: {
   ref: string;
 }): void {
   const e = input.err as Partial<
-    Record<"name" | "message" | "code" | "table" | "constraint", unknown>
+    Record<"name" | "message" | "code" | "table" | "constraint" | "status" | "clerkTraceId", unknown>
   >;
   logger.error("clerk-exchange: identity resolution threw", {
     name: e?.name,
@@ -139,10 +140,72 @@ export function recordResolutionThrow(input: {
     code: e?.code,
     table: e?.table,
     constraint: e?.constraint,
+    // Clerk Backend API throws (faultCode clerk_key_invalid) carry the HTTP
+    // status and Clerk's own trace id — both PII-free, both what support
+    // needs when raising it with Clerk.
+    status: e?.status,
+    clerkTraceId: e?.clerkTraceId,
     faultCode: input.faultCode,
     request_id: input.requestId,
     ref: input.ref,
   });
+}
+
+/**
+ * The Clerk Backend API call failed in a way we treat as TRANSIENT (network,
+ * Clerk 5xx/429, an edge 403 with no Clerk body). The exchange answers the
+ * typed 502 identity_temporarily_unavailable — but that refusal used to be
+ * the only trace, with the underlying cause swallowed by the catch. Same
+ * discipline as recordResolutionThrow: one error line through the REAL
+ * logger (Fastify runs `logger: false` here), picked fields only.
+ */
+export function recordClerkApiUnavailable(input: {
+  err: unknown;
+  requestId: string | null;
+  ref: string | null;
+}): void {
+  const e = input.err as Partial<
+    Record<"name" | "message" | "code" | "status" | "clerkTraceId" | "errors", unknown>
+  >;
+  const firstError = Array.isArray(e?.errors)
+    ? (e.errors[0] as Partial<Record<"code", unknown>> | undefined)
+    : undefined;
+  logger.error("clerk-exchange: clerk backend api unavailable", {
+    name: e?.name,
+    message: e?.message,
+    code: typeof firstError?.code === "string" ? firstError.code : e?.code,
+    status: e?.status,
+    clerkTraceId: e?.clerkTraceId,
+    request_id: input.requestId,
+    ref: input.ref,
+  });
+}
+
+const secretKeyCheck = createCounter("clerk_secret_key_check_total", ["outcome"]);
+
+/**
+ * Boot-time (advisory) proof of CLERK_SECRET_KEY against the live instance.
+ * key_rejected is the 2026-08-21 outage class caught BEFORE the first
+ * affected sign-in: networkless token verification means a dead secret key
+ * otherwise boots clean and strands every unlinked adult at the exchange.
+ * Never fatal, never gating readiness — alerting is the enforcement
+ * (ClerkSecretKeyRejected pages on first occurrence).
+ */
+export function recordSecretKeyCheck(outcome: string, status?: number): void {
+  secretKeyCheck.increment(1, { outcome });
+  if (outcome === "key_rejected") {
+    logger.error("clerk secret key check: Clerk REFUSED the configured key", {
+      outcome,
+      status,
+    });
+  } else if (outcome === "unreachable") {
+    logger.warn("clerk secret key check: api.clerk.com not reachable/answering", {
+      outcome,
+      status,
+    });
+  } else {
+    logger.info("clerk secret key check", { outcome });
+  }
 }
 
 export function recordIdentityLinkCreated(input: {

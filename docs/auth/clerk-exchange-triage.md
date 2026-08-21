@@ -57,10 +57,12 @@ A 500 `exchange_failed` envelope now carries two extra fields:
   | `schema_missing` | migration `0228_clerk_adult_authentication` objects absent on this `DATABASE_URL` (Postgres 42P01/42703) | dispatch **migrations.yml**; `/ready` refuses readiness on the same gate; verify with `pnpm --filter @aivo/identity-svc run verify:clerk-schema -- --require-clerk` |
   | `db_permission` | service role lost privileges on a required relation (42501) | restore grants |
   | `db_unavailable` | connection/pool/startup class — genuinely transient | check Postgres capacity/network |
+  | `clerk_key_invalid` | Clerk's Backend API **refused `CLERK_SECRET_KEY`** (a 401, or a 403 with a parsed Clerk error body) — revoked, mistyped, or another instance's key | reseed the key — §3 |
   | `resolution_error` | anything else | identity-svc error log (below) |
 
-  `schema_missing`/`db_permission` are marked `deterministic: true` — the
-  client shows the X.fault card immediately and never auto-retries them.
+  `schema_missing`/`db_permission`/`clerk_key_invalid` are marked
+  `deterministic: true` — the client shows the X.fault card immediately and
+  never auto-retries them.
 
 - **`ref`** (e.g. `AIVO-K4F7`) — shown on the user's fault card with a Copy
   button. It is a short hash of the request id, PII-free. To resolve it:
@@ -79,19 +81,42 @@ ops via `ClerkAuditAppendFailing`).
 
 ## 3. When it points at the Clerk Backend API
 
-`identity_temporarily_unavailable` from identity-svc means token verification
-PASSED and the follow-up call to `api.clerk.com` failed. In production that
-combination is nearly always a **key that belongs to a different Clerk
-instance**, because production verifies networkless (`CLERK_JWT_KEY` is
-mandatory there), so the secret key is not exercised until this point — a
-mismatched key produces working sign-in screens and a broken exchange, forever,
-with no boot error.
+Both of these mean token verification PASSED and the follow-up call to
+`api.clerk.com` failed — the difference is whether Clerk *answered*:
+
+- **500 `exchange_failed` + `code: clerk_key_invalid`** (deterministic) —
+  Clerk answered and **refused the secret key** (401, or 403 with a parsed
+  Clerk error body): revoked, mistyped, or another instance's key. Pages on
+  first occurrence (`ClerkExchangeDeterministicFault`); the identity-svc log
+  line `clerk-exchange: identity resolution threw` carries
+  `status`/`clerkTraceId`.
+- **502 `identity_temporarily_unavailable`** — Clerk did not clearly refuse:
+  network failure, a Clerk 5xx/429, or an edge/WAF 403 with no Clerk body
+  (Cloudflare blocks some datacenter callers before auth — the
+  `clerk_verify_instance.py` User-Agent lesson). Sustained failures page via
+  `ClerkBackendApiFailing`; each one logs
+  `clerk-exchange: clerk backend api unavailable` with
+  `status`/`clerkTraceId`/`code`.
+
+In production the deterministic case is nearly always a **key that belongs to
+a different Clerk instance or was rotated in the dashboard without reseeding
+Vault**, because production verifies networkless (`CLERK_JWT_KEY` is mandatory
+there), so the secret key is not exercised until this point — a dead key
+produces working sign-in screens and a broken exchange, forever, with no boot
+error. Adults who already hold an identity link keep signing in (resolution
+path 1 needs no profile fetch), so **the aggregate error rate can stay low
+while every NEW sign-up and first-time Clerk sign-in is stuck** — do not let a
+quiet dashboard talk you out of the user report.
 
 Run **Actions → "Seed Clerk secrets to Vault" → environment: production, mode:
 check**. It verifies, before touching Vault, that the publishable key, the
 secret key and the JWT key all describe one live instance
 (`scripts/ops/clerk_verify_instance.py`), and names which one disagrees. It
-prints no secret values.
+prints no secret values. Reseed with the same workflow (mode: seed), or — when
+Actions is unavailable — the break-glass single-field path
+`scripts/ops/reseed-clerk-key.ps1 -Environment production -Bastion <host>`
+(proves the key against the Backend API before writing, then force-syncs the
+identity ExternalSecrets and restarts identity-svc).
 
 The other cause is egress: identity-svc must be able to reach
 `https://api.clerk.com`.
