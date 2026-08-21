@@ -16,6 +16,8 @@ before being quoted as certification evidence — `/api/health` and
 | contract item | proof |
 |---|---|
 | 11-state failure taxonomy, retry classes, deterministic 0-retry, Retry-After single retry, malformed-200, 401-refresh-once | `apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts` |
+| never-stranded render matrix: every state → navigation or typed card with focusable primary; fault card immediate with copyable ref and internal codes NEVER in the DOM; truthful attempt caption; replace-never-push + refresh; offline auto-resume; rate countdown; review entry card; per-state focus + live-region semantics | `apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx` (28 tests) |
+| auth-route session guard redirects forward per role | `apps/web/src/lib/auth/__tests__/route-guard.test.ts` |
 | reason/class enums closed under hostile server envelopes; allowlist agreement | `apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts` + `auth-analytics-fuzz.test.ts` |
 | support reference derivation identical both tiers (`AIVO-QVAB` vector) | `apps/web/src/lib/auth/__tests__/support-ref.test.ts`, `services/identity-svc/tests/support-ref.test.ts` |
 | session-bridge readiness contract (cookie seal round trip, IDENTITY_SVC_URL, publishable key, provider mode, manifest posture) | `apps/web/src/lib/auth/__tests__/readiness.test.ts` |
@@ -46,9 +48,16 @@ and audit-failure→409 semantics. Not a typecheck-only claim.
 
 ## Live staging certification — PROVISIONING-GATED (owner: e2e-platform)
 
-The 18-journey Clerk matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`)
-is wired into deploy-staging behind gates that are NOT yet provisioned, so it
-has never executed against a deployed staging SHA. Required to light it up:
+The Clerk journey matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`,
+now 19 journeys — J19 adds the live staff-no-auto-link refusal) is wired into
+deploy-staging behind gates that are NOT yet provisioned, so it has never
+executed against a deployed staging SHA. Two further live lanes ship with
+this branch under the `staging-contract-chromium` project:
+`canonical-host.spec.ts` (apex→app 308 hops + PII-free-URL fuzz, gated on
+`STAGING_APEX_URL` until apex DNS exists) and `exchange-contract-live.spec.ts`
+(the handoff's 10 acceptance describes — live rows implemented, mock-only
+rows kept as loud `fixme`s each naming the hermetic suite that proves them).
+Required to light the matrix up:
 
 1. `STAGING_FIXTURE_AUTH_TOKEN` (repo secret) — fixture/seed API token.
 2. `STAGING_CLERK_TEST_MODE=1` (repo variable) — Clerk test-mode codes

@@ -71,6 +71,9 @@ const HERMETIC = {
   allowlist: "apps/web/src/lib/auth/__tests__/auth-analytics-fuzz.test.ts",
   supportRef: "apps/web/src/lib/auth/__tests__/support-ref.test.ts",
   memory: "apps/web/src/lib/auth/__tests__/context-memory.test.ts",
+  // Render-level 16-row card matrix (testids, focus, live regions, no-retry
+  // fetch counts, history scrub) — landed in the same wave as this file.
+  matrix: "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
 } as const;
 
 /** States the live journey matrix ALSO proves end-to-end (real refusals). */
@@ -220,13 +223,13 @@ test.describe("review-and-lifecycle", () => {
   //       the notify-admin control), each with sessionCookie:false.
   test("tenant_legacy_only renders the legacy-door card with retained note", async () => {
     // No live journey drives a legacy-pinned tenant through a CLERK sign-in
-    // (J15/J16 prove the legacy DOOR policy, not this card), and no hermetic
-    // ExchangeRunner render suite exists yet — an honest gap, kept loud here.
-    // The state's class/mapping is proven in the hermetic machine suite.
+    // (J15/J16 prove the legacy DOOR policy, not this card). The card render
+    // (auth-legacy-door testid, primary action) IS proven hermetically in the
+    // 16-row matrix; what stays live-only is a legacy-pinned Clerk journey.
     test.fixme(
       true,
-      `render-level gap — state mapping hermetic in ${HERMETIC.machine}; ` +
-        `card render pending an ExchangeRunner state-render suite or a live legacy-pinned Clerk journey`,
+      `card render hermetic in ${HERMETIC.matrix} (auth-legacy-door row); ` +
+        `mapping in ${HERMETIC.machine}; live legacy-pinned Clerk journey pending a tenant seam`,
     );
   });
 });
@@ -245,14 +248,14 @@ test.describe("learner-memory", () => {
 
 test.describe("a11y-states", () => {
   test("focus -> heading, live regions, 44px targets, axe clean per state", async () => {
-    // The failure states cannot be induced live (see never-stranded), and no
-    // hermetic axe suite exists yet — an honest gap. Focus/live-region
-    // semantics are partially proven by the component suites
-    // (apps/web/src/components/auth/clerk/CallbackScreen.test.tsx,
-    // IdentityReview.test.tsx); the per-state axe pass remains open.
+    // The failure states cannot be induced live (see never-stranded). Focus
+    // + live-region semantics per state ARE proven hermetically in the
+    // 16-row matrix (h1 focus on entry, role=alert/status per 06); what
+    // remains open here is the per-state axe pass + 44px pixel measurement,
+    // which need a real browser against induced states.
     test.fixme(
       true,
-      "axe-per-state pending — needs a mocked-state harness; focus/live-region semantics partially in apps/web component tests",
+      `focus/live-region hermetic in ${HERMETIC.matrix}; axe-per-state + 44px measurement pending a live mocked-state harness`,
     );
   });
 });
