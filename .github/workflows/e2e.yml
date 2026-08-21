@@ -14,6 +14,9 @@ on:
   # Nightly full run so the suite stays proven even on quiet days.
   schedule:
     - cron: "47 5 * * *"
+  # Operator re-run lever: a protected run killed by runner infrastructure
+  # (VM loss, cancellation) can be re-executed without pushing a commit.
+  workflow_dispatch:
 
 # Evidence-preserving concurrency (AIVO-DR-0021-C · Prompt 2, web workflow
 # reliability):
@@ -72,9 +75,37 @@ jobs:
         working-directory: e2e
         run: npx playwright test tests/auth-rbac.spec.ts tests/admin-rbac.spec.ts tests/cross-tenant.spec.ts
 
-      - name: Run API E2E (boots next dev + asserts RBAC + shapes)
+      # SHARDED ×4, deliberately: one `next dev` serving all 161 api tests
+      # accumulates live-referenced compile memory (native/webpack — a 4 GB
+      # V8 heap cap does not bound it, and experimental
+      # webpackMemoryOptimizations measurably changed nothing) that peaks at
+      # ~10.7 GB RSS in the dev server alone. Runs 32448412367 (cc88947),
+      # 32477913978 (abbf3f6) and 32452527624 (pre-merge 22f2a3e) all died at
+      # the END of the suite with "The runner has received a shutdown
+      # signal" / "The operation was canceled" and ZERO failed tests — VM
+      # memory exhaustion, not product failure. Two shards were measured
+      # insufficient (the heavy half still peaks 9.7-10.2 GB: the tutor/
+      # parent-page files cluster in it). Four sequential shards, each a
+      # separate `npx playwright test` invocation booting a FRESH dev server
+      # (reuseExistingServer is false under CI), measured 1.8 / 3.3 / 4.9 /
+      # 6.0 GB dev-server peaks — and their sum runs FASTER than the single
+      # suite (less GC thrash). If a shard ever dies this way again, split
+      # further or move the heavy files into their own invocation.
+      - name: Run API E2E — shard 1/4 (boots next dev + asserts RBAC + shapes)
         working-directory: e2e
-        run: npx playwright test --project=api
+        run: npx playwright test --project=api --shard=1/4
+
+      - name: Run API E2E — shard 2/4 (fresh dev server)
+        working-directory: e2e
+        run: npx playwright test --project=api --shard=2/4
+
+      - name: Run API E2E — shard 3/4 (fresh dev server)
+        working-directory: e2e
+        run: npx playwright test --project=api --shard=3/4
+
+      - name: Run API E2E — shard 4/4 (fresh dev server)
+        working-directory: e2e
+        run: npx playwright test --project=api --shard=4/4
 
       # Canonical IEP legal-record lifecycle — REAL infrastructure (scratch
       # PostgreSQL 16 cluster + iep-svc spawned as an OS process). The spec
