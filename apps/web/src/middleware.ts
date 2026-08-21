@@ -103,12 +103,103 @@ function withAdminNoindex(res: NextResponse, pathname: string): NextResponse {
 export const CANONICAL_PUBLIC_HOST = "aivolearning.com";
 const WWW_HOST = `www.${CANONICAL_PUBLIC_HOST}`;
 
+/**
+ * Canonical AUTH + authenticated host (design contract 02, workstream 4):
+ * app.aivolearning.com owns all adult auth, callback, exchange, welcome,
+ * context, invitation and authenticated role routes; the apex (+www) is
+ * marketing only. Overridable for staging via NEXT_PUBLIC_APP_HOST.
+ */
+export const CANONICAL_APP_HOST =
+  process.env.NEXT_PUBLIC_APP_HOST || `app.${CANONICAL_PUBLIC_HOST}`;
+
+/** First path segments that belong to the app host (auth + role surfaces). */
+const APP_HOST_SEGMENTS = new Set([
+  "signin",
+  "signup",
+  "welcome",
+  "context",
+  "invite",
+  "signout",
+  "parent",
+  "caregiver",
+  "teacher",
+  "therapist",
+  "learner",
+  "account",
+]);
+
+/**
+ * Query params that survive the apex→app hop (contract 02). returnTo is
+ * carried only when it validates as a same-site absolute path; everything
+ * not on this list is STRIPPED — no identifier may ride a redirect URL.
+ */
+const APP_REDIRECT_QUERY_ALLOWLIST = ["returnTo", "plan", "invite", "invitation", "org", "locale"] as const;
+
+/**
+ * 308 an apex/www GET for an auth/protected path to the app host, preserving
+ * the (possibly locale-prefixed) path and allowlisted query params only.
+ * Returns null when the request is not subject to canonicalization: wrong
+ * host, non-GET (POSTs are never redirected — /api/auth/** exists only on
+ * the app host and a cross-host 308 on a credential POST is a downgrade
+ * path), or a marketing path. Exported for tests.
+ */
+export function authHostRedirect(req: NextRequest): NextResponse | null {
+  if (req.method !== "GET" && req.method !== "HEAD") return null;
+  const host = (req.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  if (host !== CANONICAL_PUBLIC_HOST && host !== WWW_HOST) return null;
+
+  const { pathname, searchParams } = req.nextUrl;
+  const seg = pathname.split("/")[1] ?? "";
+  // Honour locale-prefixed entries ("/es/signin" keeps its prefix across the hop).
+  const unprefixed = isValidLocale(seg) ? pathname.slice(seg.length + 1) || "/" : pathname;
+  const firstSeg = unprefixed.split("/")[1] ?? "";
+  if (!APP_HOST_SEGMENTS.has(firstSeg)) return null;
+
+  const url = req.nextUrl.clone();
+  url.host = CANONICAL_APP_HOST;
+  url.port = "";
+  url.protocol = "https:";
+  const carried = new URLSearchParams();
+  for (const key of APP_REDIRECT_QUERY_ALLOWLIST) {
+    const value = searchParams.get(key);
+    if (!value) continue;
+    if (key === "returnTo") {
+      // Same-site absolute path only — never a URL, never protocol-relative.
+      if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) continue;
+    }
+    // The contract's external spelling is "invitation"; the app's canonical
+    // param is "invite" — accept both on the hop, emit only "invite".
+    carried.set(key === "invitation" ? "invite" : key, value);
+  }
+  url.search = carried.toString() ? `?${carried.toString()}` : "";
+  const res = NextResponse.redirect(url, 308);
+  // Testability marker (E2E id auth-host-canonical) + analytics contract 08.
+  res.headers.set("x-auth-host-redirect", host === WWW_HOST ? "www" : "apex");
+  return withSecurityHeaders(res);
+}
+
 function coreMiddleware(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
   const seg = pathname.split("/")[1] ?? "";
 
+  // Auth/protected paths on the marketing hosts hop to the app host FIRST —
+  // one 308, before the www→apex rule could add a second marketing hop.
+  const appRedirect = authHostRedirect(req);
+  if (appRedirect) return appRedirect;
+
   const host = (req.headers.get("host") ?? "").toLowerCase().split(":")[0];
   if (host === WWW_HOST) {
+    // Never forward a credential POST across hosts (contract 02): the auth
+    // API exists only on the app host, and a method-preserving 308 on
+    // /api/auth/** would be a downgrade path. Marketing alias answers 404.
+    if (pathname.startsWith("/api/auth/")) {
+      return withSecurityHeaders(
+        new NextResponse(JSON.stringify({ error: "not_found" }), {
+          status: 404,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+    }
     const url = req.nextUrl.clone();
     url.host = CANONICAL_PUBLIC_HOST;
     url.port = "";

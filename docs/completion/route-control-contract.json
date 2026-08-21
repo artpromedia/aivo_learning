@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 238,
-        "apis": 217,
+        "apis": 219,
         "controls": 609
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 305,
-      "apis": 239,
+      "apis": 241,
       "screens": 79,
       "controls": 1433
     }
@@ -6887,6 +6887,12 @@
           ]
         },
         {
+          "route": "/api/metrics/auth",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
           "route": "/api/onboarding/baseline-config",
           "methods": [
             "GET"
@@ -7050,6 +7056,12 @@
           "route": "/api/progress/[learnerId]/trace/export",
           "methods": [
             "POST"
+          ]
+        },
+        {
+          "route": "/api/ready",
+          "methods": [
+            "GET"
           ]
         },
         {

@@ -193,6 +193,33 @@ jobs:
                 fi
               done
 
+      # Rendered-secret gate (G6): the ExternalSecret wait above proves Vault
+      # SYNCED, not that the session-signing material is non-empty — an empty
+      # string in the Vault doc syncs "Ready" and then every web pod refuses
+      # /api/ready (cookie-crypto rejects a missing/placeholder secret), so the
+      # rollout wedges 300s later with no explanation. Check the LENGTH of the
+      # synced fields here instead: the go-template extracts only the length of
+      # each (base64-encoded) value — the values themselves never reach this
+      # shell, the log, or any step output. Conditioned exactly like the ES
+      # sync step: it only runs for environments that sync aivo-common-env.
+      - name: Verify session-signing secret material (lengths only — fail closed)
+        if: ${{ inputs.external_secrets_path != '' }}
+        env:
+          NS: ${{ inputs.namespace }}
+        run: |
+          set -euo pipefail
+          lens="$(kubectl -n "${NS}" get secret aivo-common-env -o go-template='{{ if index .data "COOKIE_SECRET" }}{{ len (index .data "COOKIE_SECRET") }}{{ else }}0{{ end }} {{ if index .data "AUTH_SECRET" }}{{ len (index .data "AUTH_SECRET") }}{{ else }}0{{ end }}')"
+          cookie_len="${lens% *}"
+          auth_len="${lens#* }"
+          echo "aivo-common-env in ${NS}: COOKIE_SECRET length=${cookie_len}, AUTH_SECRET length=${auth_len} (base64 chars)"
+          # cookie-crypto reads COOKIE_SECRET || AUTH_SECRET — either one
+          # non-empty passes; both empty/missing means no web pod can seal a
+          # session cookie and the rollout below would wedge on /api/ready.
+          if [ "${cookie_len}" -eq 0 ] && [ "${auth_len}" -eq 0 ]; then
+            echo "::error title=Session-signing secret empty::aivo-common-env in ${NS} carries neither a non-empty COOKIE_SECRET nor AUTH_SECRET, so web-learner would refuse readiness on every pod. Seed COOKIE_SECRET/AUTH_SECRET in the ${NS}/identity Vault doc (seed workflow: seed-clerk-vault.yml → scripts/ops/vault-seed-paths.sh; layout: infra/vault/README.md), let ESO refresh aivo-common-env, then re-run this deploy."
+            exit 1
+          fi
+
       - name: Ensure dedicated web database secret
         if: ${{ inputs.web_learner_image != '' }}
         env:

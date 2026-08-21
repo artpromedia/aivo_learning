@@ -164,12 +164,12 @@
       "passwordError": "密码似乎不正确。请重试。",
       "sso": "使用学校或学区的 SSO 继续",
       "secure": "由 AIVO 提供的安全登录。您的信息已加密并始终受到保护。",
+      "districtLink": "学区或学校教职员？请在此登录",
       "errors": {
         "login_failed": "登录失败。请检查您的邮箱或密码后重试。",
         "missing_credentials": "请输入您的邮箱和密码。",
         "identity_unconfigured": "登录暂时不可用，请稍后再试。"
-      },
-      "districtLink": "学区或学校教职员？请在此登录"
+      }
     },
     "roles": {
       "parent": "家长",
@@ -177,6 +177,11 @@
       "teacher": "教师",
       "therapist": "治疗师",
       "learner": "学习者"
+    },
+    "adultPanel": {
+      "heading": "我们助力您的学员茁壮成长。",
+      "body": "从进度更新到个性化支持，AIVO Learning 为您提供工具和洞见，助力陪伴他们学习旅程的每一步。",
+      "trust": "全国各地的学区都信赖 AIVO，妥善守护家庭数据的安全。"
     },
     "profile": {
       "title": "选择你的资料",
@@ -192,27 +197,37 @@
       "unavailable": "暂时无法登录，请稍后再试。",
       "addProfileNote": "新档案由大人来创建——“添加档案”会先进入家长登录。"
     },
-    "pin": {
-      "createTitle": "为 {name} 创建 PIN",
-      "createSubtitle": "4 位 PIN 能保护 {name} 的学习空间安全。",
-      "confirmTitle": "确认 PIN",
-      "confirmSubtitle": "再次输入相同的 4 位数字以确认。",
-      "mismatch": "不一致——我们再试一次。",
-      "doneTitle": "{name} 准备好了！🎉",
-      "enterStage": "进入学习舞台"
+    "admin": {
+      "badge": "管理员",
+      "spedBadge": "SPED 负责人"
     },
-    "forgot": {
-      "error": "我们无法发送该重置邮件，请重试。",
-      "back": "返回登录",
-      "email": "电子邮箱",
-      "emailHelp": "我们会向您发送一封重置密码的邮件。",
-      "send": "发送重置链接",
-      "sentBody": "如果有账户与您输入的邮箱匹配，我们已发送一封含后续步骤的密码重置链接邮件。请务必检查您的收件箱和垃圾邮件文件夹。",
-      "sentTitle": "请查收邮件",
-      "subtitle": "输入您的电子邮箱地址，我们将向您发送重置密码的链接。",
-      "title": "忘记密码？"
+    "district": {
+      "title": "登录 AIVO for Districts",
+      "subtitle": "面向学区管理员、学校管理员和 SPED 负责人。",
+      "badge": "学区与学校教职员",
+      "signin": "登录",
+      "orgSso": "使用您的学区 SSO 继续",
+      "useOrgTitle": "使用您的学区账户",
+      "useOrgBody": "如果您的学区已配置单点登录，请通过学区的身份提供商使用您的工作账户。",
+      "panelHeading": "随您的学区一同扩展的工具。",
+      "panelBody": "在一个安全的仪表板中管理学校、班级和学员。专为运营 K–12 教育的人员打造。",
+      "backToFamilies": "家庭或学员？请使用标准登录"
     },
     "signup": {
+      "title": "创建您的账户",
+      "subtitle": "加入 AIVO Learning，今天就开启您家庭的学习旅程。",
+      "fullName": "全名",
+      "fullNamePh": "请输入您的全名",
+      "email": "电子邮箱",
+      "emailPh": "name@example.com",
+      "emailHelp": "请使用您最常查看的电子邮箱地址。",
+      "password": "密码",
+      "iam": "我是…",
+      "parentRole": "家长或照护者",
+      "parentRoleSub": "我将陪伴一名学员",
+      "create": "创建账户",
+      "haveAccount": "已经有账户了？",
+      "signin": "登录",
       "incomplete": "请填写您的姓名、邮箱和密码。",
       "error": "我们无法创建您的账户，请重试。",
       "teacherRole": "教师",
@@ -221,24 +236,41 @@
       "schoolAdminRoleSub": "面向校长和学校领导层。",
       "districtAdminRole": "学区管理员",
       "districtAdminRoleSub": "面向学区级管理员。",
-      "create": "创建账户",
-      "email": "电子邮箱",
-      "emailHelp": "请使用您最常查看的电子邮箱地址。",
-      "emailPh": "name@example.com",
-      "fullName": "全名",
-      "fullNamePh": "请输入您的全名",
-      "haveAccount": "已经有账户了？",
-      "iam": "我是…",
-      "parentRole": "家长或照护者",
-      "parentRoleSub": "我将陪伴一名学员",
-      "password": "密码",
-      "signin": "登录",
-      "subtitle": "加入 AIVO Learning，今天就开启您家庭的学习旅程。",
-      "title": "创建您的账户",
       "planStarting": "即将开始:{plan}",
       "planPaidSummary": "14 天免费试用——无需绑定银行卡。之后为 {price}/学习者/月。",
       "planFreeSummary": "永久免费——永远无需银行卡。含 2 位导师(Sage 和 Nova)和每周 60 分钟学习时间。",
       "planChangeNote": "您可以在设置过程中确认或更改。"
+    },
+    "forgot": {
+      "title": "忘记密码？",
+      "subtitle": "输入您的电子邮箱地址，我们将向您发送重置密码的链接。",
+      "email": "电子邮箱",
+      "emailHelp": "我们会向您发送一封重置密码的邮件。",
+      "send": "发送重置链接",
+      "back": "返回登录",
+      "sentTitle": "请查收邮件",
+      "sentBody": "如果有账户与您输入的邮箱匹配，我们已发送一封含后续步骤的密码重置链接邮件。请务必检查您的收件箱和垃圾邮件文件夹。",
+      "error": "我们无法发送该重置邮件，请重试。"
+    },
+    "denied": {
+      "title": "您无权访问此区域",
+      "body": "您当前以 {role} 身份登录。此空间面向其他角色 — 请前往您自己的仪表板，或使用正确的账户登录。",
+      "goToDashboard": "前往我的仪表板",
+      "switchAccount": "使用其他账户登录"
+    },
+    "shell": {
+      "signedInAs": "已登录为 {name}",
+      "signOut": "退出登录",
+      "openDesignSystem": "设计系统"
+    },
+    "pin": {
+      "createTitle": "为 {name} 创建 PIN",
+      "createSubtitle": "4 位 PIN 能保护 {name} 的学习空间安全。",
+      "confirmTitle": "确认 PIN",
+      "confirmSubtitle": "再次输入相同的 4 位数字以确认。",
+      "mismatch": "不一致——我们再试一次。",
+      "doneTitle": "{name} 准备好了！🎉",
+      "enterStage": "进入学习舞台"
     },
     "verify": {
       "checkInboxTitle": "请查收收件箱",
@@ -279,38 +311,6 @@
       "breached": "此密码曾出现在已知的数据泄露中。请选择其他密码。",
       "reused": "您最近使用过此密码。请选择一个未使用过的密码。",
       "missingDiversity": "请至少包含以下三类：小写字母、大写字母、数字和符号。"
-    },
-    "admin": {
-      "badge": "管理员",
-      "spedBadge": "SPED 负责人"
-    },
-    "adultPanel": {
-      "body": "从进度更新到个性化支持，AIVO Learning 为您提供工具和洞见，助力陪伴他们学习旅程的每一步。",
-      "heading": "我们助力您的学员茁壮成长。",
-      "trust": "全国各地的学区都信赖 AIVO，妥善守护家庭数据的安全。"
-    },
-    "denied": {
-      "body": "您当前以 {role} 身份登录。此空间面向其他角色 — 请前往您自己的仪表板，或使用正确的账户登录。",
-      "goToDashboard": "前往我的仪表板",
-      "switchAccount": "使用其他账户登录",
-      "title": "您无权访问此区域"
-    },
-    "district": {
-      "backToFamilies": "家庭或学员？请使用标准登录",
-      "badge": "学区与学校教职员",
-      "orgSso": "使用您的学区 SSO 继续",
-      "panelBody": "在一个安全的仪表板中管理学校、班级和学员。专为运营 K–12 教育的人员打造。",
-      "panelHeading": "随您的学区一同扩展的工具。",
-      "signin": "登录",
-      "subtitle": "面向学区管理员、学校管理员和 SPED 负责人。",
-      "title": "登录 AIVO for Districts",
-      "useOrgBody": "如果您的学区已配置单点登录，请通过学区的身份提供商使用您的工作账户。",
-      "useOrgTitle": "使用您的学区账户"
-    },
-    "shell": {
-      "openDesignSystem": "设计系统",
-      "signedInAs": "已登录为 {name}",
-      "signOut": "退出登录"
     },
     "mfa": {
       "title": "验证是你本人",
@@ -483,7 +483,8 @@
       "requestCta": "申请访问权限审核",
       "requestSent": "请求已收到。团队成员会在一个工作日内跟进。",
       "requestFailed": "刚才没能发送成功。请稍后重试——没有丢失任何内容。",
-      "switchMethod": "换一种方式登录"
+      "switchMethod": "换一种方式登录",
+      "cta": "开始核对"
     },
     "legacy": {
       "clerkRequiredTitle": "现在由您的学校为您登录",
@@ -561,7 +562,11 @@
       "statusIdentity": "身份已确认",
       "statusAccess": "家庭和学校访问权限——加载失败",
       "attemptCaption": "第 {attempt} 次尝试（共 {max} 次）——我们已经为您重试了 {prior, plural, one {# 次} other {# 次}}。",
-      "almostThere": "马上就好"
+      "almostThere": "马上就好",
+      "rateTitle": "请稍等片刻",
+      "rateBody": "当前登录人数较多。我们将在 {seconds} 秒后自动重试。",
+      "tryNow": "立即重试",
+      "offlineIntact": "无需重新操作——您的验证码已经生效。"
     },
     "bootstrap": {
       "title": "欢迎来到 Aivo Learning",
@@ -587,7 +592,11 @@
       "multiSchools": "{name} · {count, plural, one {# 所学校} other {# 所学校}}",
       "learnersHeading": "学习者",
       "learnerSub": "前往学习者登录",
-      "grantNote": "这里只显示管理员已授予的角色。"
+      "grantNote": "这里只显示管理员已授予的角色。",
+      "lastUsed": "上次使用",
+      "restoredNote": "因为您上次在 {learnerName} 的空间，本次已为您打开。不对吗？",
+      "switchLearner": "切换学习者",
+      "dismiss": "关闭"
     },
     "invite": {
       "title": "您收到了邀请",
@@ -694,6 +703,15 @@
       "body": "为防止自动注册，新账户需在 aivolearning.com 创建。请先在网页创建账户，然后回到这里登录。",
       "cta": "打开 aivolearning.com",
       "back": "返回登录"
+    },
+    "fault": {
+      "title": "我们这边出了点问题",
+      "body": "您的身份已验证，账户也完好无损——我们服务器上的一个配置问题中断了最后一步。我们的团队已自动收到警报。",
+      "refLabel": "支持参考编号",
+      "copyRef": "复制",
+      "refCopied": "已复制参考编号",
+      "primary": "再试一次",
+      "status": "查看系统状态"
     }
   },
   "onboarding": {

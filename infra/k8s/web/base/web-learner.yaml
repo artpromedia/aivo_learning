@@ -22,6 +22,17 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: web-learner
+      annotations:
+        # Web-tier auth fault metrics (G2): /api/metrics/auth serves
+        # identity_exchange_deterministic_fault_total{reason} in Prometheus
+        # text format (bounded fault counts only — no auth required, nothing
+        # account-shaped in the payload). The counter is per-pod and resets
+        # on restart; the alert rule (IdentityBridgeDeterministicFault in
+        # infra/prometheus/clerk-auth-alerts.yaml) uses increase(), which is
+        # counter-reset-aware.
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/api/metrics/auth"
+        prometheus.io/port: "3000"
     spec:
       securityContext:
         runAsNonRoot: true
@@ -79,8 +90,16 @@ spec:
                 secretKeyRef:
                   name: aivo-web-env
                   key: DATABASE_URL
+          # Readiness = the session-bridge boot contract (/api/ready): a pod
+          # missing its cookie secret, IDENTITY_SVC_URL, or Clerk publishable
+          # configuration NEVER takes auth traffic — `kubectl rollout status`
+          # then stalls the deploy with the previous ReplicaSet still serving
+          # (this is the "missing COOKIE_SECRET deployment refusal").
+          # Liveness stays on /api/health (DB reachability): a config hole
+          # must stall the rollout, not crash-loop pods that restart into the
+          # same hole.
           readinessProbe:
-            httpGet: { path: /api/health, port: http }
+            httpGet: { path: /api/ready, port: http }
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:

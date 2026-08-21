@@ -22,7 +22,13 @@ export type AuthAnalyticsEvent =
   | "auth_social_completed"
   | "auth_social_failed"
   | "auth_sso_started"
+  | "auth_context_exchange_started"
+  | "auth_host_redirected"
+  | "auth_context_exchange_succeeded"
   | "auth_context_exchange_failed"
+  | "auth_exchange_fault_alerted"
+  | "auth_history_scrubbed"
+  | "auth_context_selected"
   | "auth_invitation_completed"
   | "auth_role_context_selected"
   | "auth_learner_context_selected"
@@ -48,7 +54,23 @@ export const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> =
   // the privacy-safe diagnostic the OAuth failure matrix (spec/06) requires.
   auth_social_failed: ["provider", "reason", "stage"],
   auth_sso_started: ["domainHash"],
-  auth_context_exchange_failed: ["retry_count"],
+  // `surface` is the contract-08 enum web|mobile_web|android|ios (native
+  // surfaces report through the RN module's own emitter).
+  auth_context_exchange_started: ["surface"],
+  // Emitted on arrival at the app host when the referrer shows the apex/www
+  // 308 hop (the redirect itself is server-side and cannot reach this bus).
+  auth_host_redirected: ["from", "path_class"],
+  // `resolution`/`destination_class`/`duration_bucket` are bounded enums
+  // (contract 08); no identifier or URL ever rides them.
+  auth_context_exchange_succeeded: ["resolution", "destination_class", "duration_bucket"],
+  // `reason` is the 11-state failure enum, `class` its
+  // transient/deterministic/terminal/user_state classification (contract 08).
+  auth_context_exchange_failed: ["reason", "class", "retry_count", "http_status"],
+  // Deterministic fault surfaced to the user (X.fault card rendered) —
+  // mirrors the server-side operator alert.
+  auth_exchange_fault_alerted: ["reason"],
+  auth_history_scrubbed: ["destination_class"],
+  auth_context_selected: ["kind", "method"],
   auth_invitation_completed: ["roleType", "outcome"],
   auth_role_context_selected: ["roleType"],
   auth_learner_context_selected: [],
@@ -79,10 +101,12 @@ function safeValue(key: string, value: unknown): string | number | boolean | nul
   }
   if (value.length === 0 || value.length > 32) return null;
   // Clerk resource ids (user_2abc…, sess_…, org_…) fit the enum shape below
-  // but ARE identifiers — reject the prefix_base62 pattern outright. No
-  // legitimate enum value in this codebase carries these prefixes. Found by
-  // the fuzz harness: a Clerk subject rode through every string key.
-  if (/^(user|sess|org|client|inv|item)_[a-zA-Z0-9]+$/.test(value)) return null;
+  // but ARE identifiers — reject the prefix_base62 pattern outright. Found by
+  // the fuzz harness: a Clerk subject rode through every string key. Bounded
+  // at 8+ id characters: real Clerk ids are 27+, while legitimate enum values
+  // like the contract's failure class "user_state" stay under it (found by
+  // the 11-state exchange harness when the class enum was silently stripped).
+  if (/^(user|sess|org|client|inv|item)_[a-zA-Z0-9]{8,}$/.test(value)) return null;
   // Enum-ish tokens only: letters, digits (max short runs), _ , - , .
   if (!/^[a-zA-Z][a-zA-Z0-9_.-]*$/.test(value)) return null;
   if (/\d{5,}/.test(value)) return null;

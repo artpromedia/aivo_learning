@@ -164,12 +164,12 @@
       "passwordError": "비밀번호가 올바르지 않은 것 같아요. 다시 시도해 주세요.",
       "sso": "학교 또는 교육청 SSO로 계속하기",
       "secure": "AIVO가 제공하는 안전한 로그인. 정보는 암호화되어 항상 보호됩니다.",
+      "districtLink": "교육구 또는 학교 교직원이신가요? 여기에서 로그인하세요",
       "errors": {
         "login_failed": "로그인되지 않았습니다. 이메일 또는 비밀번호를 확인한 후 다시 시도하세요.",
         "missing_credentials": "이메일과 비밀번호를 입력하세요.",
         "identity_unconfigured": "로그인을 일시적으로 사용할 수 없습니다. 나중에 다시 시도하세요."
-      },
-      "districtLink": "교육구 또는 학교 교직원이신가요? 여기에서 로그인하세요"
+      }
     },
     "roles": {
       "parent": "부모",
@@ -177,6 +177,11 @@
       "teacher": "교사",
       "therapist": "치료사",
       "learner": "학습자"
+    },
+    "adultPanel": {
+      "heading": "학습자가 성장할 수 있도록 함께하겠습니다.",
+      "body": "진행 상황 업데이트부터 맞춤형 지원까지, AIVO Learning은 학습 여정의 모든 단계를 지원할 수 있는 도구와 통찰을 제공합니다.",
+      "trust": "AIVO는 가족의 데이터를 안전하게 보호하기 위해 전국의 학교 교육구로부터 신뢰받고 있습니다."
     },
     "profile": {
       "title": "프로필을 선택하세요",
@@ -192,27 +197,37 @@
       "unavailable": "지금은 로그인할 수 없습니다. 잠시 후 다시 시도하세요.",
       "addProfileNote": "새 프로필은 어른이 만들어요 — '프로필 추가'는 먼저 부모님 로그인으로 이동해요."
     },
-    "pin": {
-      "createTitle": "{name}의 PIN 만들기",
-      "createSubtitle": "4자리 PIN이 {name}의 학습 공간을 안전하게 지켜줘요.",
-      "confirmTitle": "PIN 확인",
-      "confirmSubtitle": "확인을 위해 같은 4자리를 다시 입력하세요.",
-      "mismatch": "일치하지 않아요 — 다시 해봐요.",
-      "doneTitle": "{name}, 준비 완료! 🎉",
-      "enterStage": "학습 무대로 들어가기"
+    "admin": {
+      "badge": "관리자",
+      "spedBadge": "SPED 담당자"
     },
-    "forgot": {
-      "error": "재설정 이메일을 보낼 수 없었습니다. 다시 시도하세요.",
-      "back": "로그인으로 돌아가기",
-      "email": "이메일",
-      "emailHelp": "비밀번호를 재설정할 수 있는 링크를 이메일로 보내드립니다.",
-      "send": "재설정 링크 보내기",
-      "sentBody": "입력하신 이메일과 일치하는 계정이 있으면 다음 단계가 포함된 비밀번호 재설정 링크를 보냈습니다. 받은 편지함과 스팸 폴더를 확인하세요.",
-      "sentTitle": "이메일을 확인하세요",
-      "subtitle": "이메일 주소를 입력하면 비밀번호를 재설정할 수 있는 링크를 보내드립니다.",
-      "title": "비밀번호를 잊으셨나요?"
+    "district": {
+      "title": "AIVO for Districts에 로그인",
+      "subtitle": "교육구 관리자, 학교 관리자, SPED 담당자를 위한 것입니다.",
+      "badge": "교육구 및 학교 교직원",
+      "signin": "로그인",
+      "orgSso": "교육구 SSO로 계속하기",
+      "useOrgTitle": "교육구 계정 사용",
+      "useOrgBody": "교육구에서 싱글 사인온을 구성한 경우, 교육구의 ID 공급자를 통해 업무 계정을 사용하세요.",
+      "panelHeading": "교육구 규모에 맞게 확장되는 도구입니다.",
+      "panelBody": "하나의 안전한 대시보드에서 학교, 교실, 학습자를 관리하세요. K-12를 운영하는 분들을 위해 만들어졌습니다.",
+      "backToFamilies": "가족 또는 학습자이신가요? 표준 로그인을 사용하세요"
     },
     "signup": {
+      "title": "계정 만들기",
+      "subtitle": "AIVO Learning에 가입하고 오늘 가족의 학습 여정을 시작하세요.",
+      "fullName": "전체 이름",
+      "fullNamePh": "전체 이름을 입력하세요",
+      "email": "이메일",
+      "emailPh": "name@example.com",
+      "emailHelp": "가장 자주 확인하는 이메일 주소를 사용하세요.",
+      "password": "비밀번호",
+      "iam": "저는…",
+      "parentRole": "부모 또는 보호자",
+      "parentRoleSub": "학습자를 지원하려고 합니다",
+      "create": "계정 만들기",
+      "haveAccount": "이미 계정이 있으신가요?",
+      "signin": "로그인",
       "incomplete": "이름, 이메일, 비밀번호를 입력하세요.",
       "error": "계정을 만들 수 없었습니다. 다시 시도하세요.",
       "teacherRole": "교사",
@@ -221,24 +236,41 @@
       "schoolAdminRoleSub": "교장 및 학교 리더십을 위한 것입니다.",
       "districtAdminRole": "교육구 관리자",
       "districtAdminRoleSub": "교육구 수준 관리자를 위한 것입니다.",
-      "create": "계정 만들기",
-      "email": "이메일",
-      "emailHelp": "가장 자주 확인하는 이메일 주소를 사용하세요.",
-      "emailPh": "name@example.com",
-      "fullName": "전체 이름",
-      "fullNamePh": "전체 이름을 입력하세요",
-      "haveAccount": "이미 계정이 있으신가요?",
-      "iam": "저는…",
-      "parentRole": "부모 또는 보호자",
-      "parentRoleSub": "학습자를 지원하려고 합니다",
-      "password": "비밀번호",
-      "signin": "로그인",
-      "subtitle": "AIVO Learning에 가입하고 오늘 가족의 학습 여정을 시작하세요.",
-      "title": "계정 만들기",
       "planStarting": "시작 플랜: {plan}",
       "planPaidSummary": "14일 무료 체험 — 카드가 필요 없습니다. 이후 {price}/학습자/월.",
       "planFreeSummary": "영원히 무료 — 카드 전혀 필요 없음. 튜터 2명(Sage와 Nova)과 주 60분 학습 시간 제공.",
       "planChangeNote": "설정 과정에서 확인하거나 변경할 수 있습니다."
+    },
+    "forgot": {
+      "title": "비밀번호를 잊으셨나요?",
+      "subtitle": "이메일 주소를 입력하면 비밀번호를 재설정할 수 있는 링크를 보내드립니다.",
+      "email": "이메일",
+      "emailHelp": "비밀번호를 재설정할 수 있는 링크를 이메일로 보내드립니다.",
+      "send": "재설정 링크 보내기",
+      "back": "로그인으로 돌아가기",
+      "sentTitle": "이메일을 확인하세요",
+      "sentBody": "입력하신 이메일과 일치하는 계정이 있으면 다음 단계가 포함된 비밀번호 재설정 링크를 보냈습니다. 받은 편지함과 스팸 폴더를 확인하세요.",
+      "error": "재설정 이메일을 보낼 수 없었습니다. 다시 시도하세요."
+    },
+    "denied": {
+      "title": "이 영역에 대한 액세스 권한이 없습니다",
+      "body": "{role}(으)로 로그인되어 있습니다. 이 공간은 다른 역할을 위한 곳입니다 — 본인 대시보드로 이동하거나 올바른 계정으로 로그인하세요.",
+      "goToDashboard": "내 대시보드로 이동",
+      "switchAccount": "다른 계정으로 로그인"
+    },
+    "shell": {
+      "signedInAs": "{name}(으)로 로그인됨",
+      "signOut": "로그아웃",
+      "openDesignSystem": "디자인 시스템"
+    },
+    "pin": {
+      "createTitle": "{name}의 PIN 만들기",
+      "createSubtitle": "4자리 PIN이 {name}의 학습 공간을 안전하게 지켜줘요.",
+      "confirmTitle": "PIN 확인",
+      "confirmSubtitle": "확인을 위해 같은 4자리를 다시 입력하세요.",
+      "mismatch": "일치하지 않아요 — 다시 해봐요.",
+      "doneTitle": "{name}, 준비 완료! 🎉",
+      "enterStage": "학습 무대로 들어가기"
     },
     "verify": {
       "checkInboxTitle": "받은 편지함을 확인하세요",
@@ -279,38 +311,6 @@
       "breached": "이 비밀번호는 알려진 데이터 유출에서 발견되었습니다. 다른 비밀번호를 선택하세요.",
       "reused": "최근에 사용한 비밀번호입니다. 이전에 사용하지 않은 비밀번호를 선택하세요.",
       "missingDiversity": "소문자, 대문자, 숫자, 기호 중 세 가지 이상을 포함하세요."
-    },
-    "admin": {
-      "badge": "관리자",
-      "spedBadge": "SPED 담당자"
-    },
-    "adultPanel": {
-      "body": "진행 상황 업데이트부터 맞춤형 지원까지, AIVO Learning은 학습 여정의 모든 단계를 지원할 수 있는 도구와 통찰을 제공합니다.",
-      "heading": "학습자가 성장할 수 있도록 함께하겠습니다.",
-      "trust": "AIVO는 가족의 데이터를 안전하게 보호하기 위해 전국의 학교 교육구로부터 신뢰받고 있습니다."
-    },
-    "denied": {
-      "body": "{role}(으)로 로그인되어 있습니다. 이 공간은 다른 역할을 위한 곳입니다 — 본인 대시보드로 이동하거나 올바른 계정으로 로그인하세요.",
-      "goToDashboard": "내 대시보드로 이동",
-      "switchAccount": "다른 계정으로 로그인",
-      "title": "이 영역에 대한 액세스 권한이 없습니다"
-    },
-    "district": {
-      "backToFamilies": "가족 또는 학습자이신가요? 표준 로그인을 사용하세요",
-      "badge": "교육구 및 학교 교직원",
-      "orgSso": "교육구 SSO로 계속하기",
-      "panelBody": "하나의 안전한 대시보드에서 학교, 교실, 학습자를 관리하세요. K-12를 운영하는 분들을 위해 만들어졌습니다.",
-      "panelHeading": "교육구 규모에 맞게 확장되는 도구입니다.",
-      "signin": "로그인",
-      "subtitle": "교육구 관리자, 학교 관리자, SPED 담당자를 위한 것입니다.",
-      "title": "AIVO for Districts에 로그인",
-      "useOrgBody": "교육구에서 싱글 사인온을 구성한 경우, 교육구의 ID 공급자를 통해 업무 계정을 사용하세요.",
-      "useOrgTitle": "교육구 계정 사용"
-    },
-    "shell": {
-      "openDesignSystem": "디자인 시스템",
-      "signedInAs": "{name}(으)로 로그인됨",
-      "signOut": "로그아웃"
     },
     "mfa": {
       "title": "본인 확인",
@@ -483,7 +483,8 @@
       "requestCta": "접근 검토 요청하기",
       "requestSent": "요청을 받았어요. 팀원이 영업일 기준 하루 안에 연락드릴게요.",
       "requestFailed": "지금은 보내지 못했어요. 잠시 후 다시 시도해 주세요 — 잃은 것은 없어요.",
-      "switchMethod": "다른 방법으로 로그인하기"
+      "switchMethod": "다른 방법으로 로그인하기",
+      "cta": "확인 시작"
     },
     "legacy": {
       "clerkRequiredTitle": "이제 학교를 통해 로그인해요",
@@ -561,7 +562,11 @@
       "statusIdentity": "본인 확인 완료",
       "statusAccess": "가족과 학교 접근 권한 — 불러오지 못했어요",
       "attemptCaption": "{max}회 중 {attempt}번째 시도 — 이미 {prior, plural, one {#번} other {#번}} 다시 시도해 드렸어요.",
-      "almostThere": "거의 다 됐어요"
+      "almostThere": "거의 다 됐어요",
+      "rateTitle": "잠시만 기다려 주세요",
+      "rateBody": "현재 로그인 요청이 평소보다 많습니다. {seconds}초 후에 자동으로 다시 시도합니다.",
+      "tryNow": "지금 다시 시도",
+      "offlineIntact": "다시 할 필요 없어요 — 코드는 이미 확인되었습니다."
     },
     "bootstrap": {
       "title": "Aivo Learning에 오신 것을 환영해요",
@@ -587,7 +592,11 @@
       "multiSchools": "{name} · {count, plural, one {학교 #곳} other {학교 #곳}}",
       "learnersHeading": "학습자",
       "learnerSub": "학습자 로그인으로 이동",
-      "grantNote": "관리자가 부여한 역할만 여기에 표시돼요."
+      "grantNote": "관리자가 부여한 역할만 여기에 표시돼요.",
+      "lastUsed": "지난번",
+      "restoredNote": "지난번에 사용하셨기 때문에 {learnerName}의 공간에 있습니다. 아닌가요?",
+      "switchLearner": "학습자 전환",
+      "dismiss": "닫기"
     },
     "invite": {
       "title": "초대장이 도착했어요",
@@ -694,6 +703,15 @@
       "body": "자동 가입 방지를 위해 새 계정은 aivolearning.com에서 만듭니다. 계정을 만든 뒤 여기로 돌아와 로그인하세요.",
       "cta": "aivolearning.com 열기",
       "back": "로그인으로 돌아가기"
+    },
+    "fault": {
+      "title": "저희 쪽에 문제가 발생했습니다",
+      "body": "본인 확인은 완료되었고 계정도 그대로입니다. 서버의 설정 문제로 마지막 단계가 중단되었습니다. 저희 팀에 자동으로 알림이 전송되었습니다.",
+      "refLabel": "지원 참조 번호",
+      "copyRef": "복사",
+      "refCopied": "참조 번호가 복사되었습니다",
+      "primary": "한 번 더 시도",
+      "status": "시스템 상태 확인"
     }
   },
   "onboarding": {

@@ -412,6 +412,29 @@ jobs:
           CLERK_FRONTEND_API: ${{ vars.PRODUCTION_CLERK_FRONTEND_API }}
         run: node scripts/ci/clerk-capability-gate.mjs --environment production
 
+  # ---------------------------------------------------------------------------
+  # verify-identity-schema (G5): pre-deploy schema compatibility gate. Reuses
+  # reusable-db-migrate.yml's cluster-tunnel/DATABASE_URL acquisition in its
+  # read-only verify_only mode to prove — against the exact database
+  # identity-svc will serve from — that migration 0228_clerk_adult_authentication
+  # is applied, BEFORE the helm deploy rolls identity-svc onto it. A failure
+  # blocks deploy-backend and tells the operator to dispatch migrations.yml;
+  # this gate NEVER auto-applies migrations. Binds the `production`
+  # Environment inside the reusable workflow, same as every other job that
+  # touches the production cluster.
+  # ---------------------------------------------------------------------------
+  verify-identity-schema:
+    needs: verify-promotion
+    uses: ./.github/workflows/reusable-db-migrate.yml
+    with:
+      environment: production
+      action: validate # validated but unused — verify_only owns this run
+      namespace: aivo-prod
+      verify_only: true
+    secrets:
+      KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+
   publish-scorecard-secret:
     needs: [verify-promotion, preflight, verify-certification]
     runs-on: ubuntu-latest
@@ -552,12 +575,15 @@ jobs:
     # the bound mobile store-release evidence; require_mobile=false records a
     # mandatory waiver reason instead (emergency non-store promotion) — the
     # job never silently passes.
+    # verify-identity-schema (G5) gates here too: identity-svc must never
+    # roll onto a database missing the 0228 Clerk schema.
     needs:
       [
         verify-promotion,
         deploy,
         verify-manifest,
         verify-certification,
+        verify-identity-schema,
         verify-mobile-evidence,
         publish-scorecard-secret,
       ]

@@ -699,6 +699,266 @@ export function splitName(name: string | null | undefined): {
 }
 
 // ---------------------------------------------------------------------------
+// Operator adoption (--user + --adopt-clerk-user): pure decision logic
+// ---------------------------------------------------------------------------
+
+/** Clerk user id shape (user_…); bounded to the ledger's clerk_user_id column. */
+export const CLERK_USER_ID_RE = /^user_[A-Za-z0-9]{1,59}$/;
+
+/** Ticket reference for --privileged-evidence: short, no spaces, never PII. */
+export const EVIDENCE_REF_RE = /^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,63}$/;
+
+/**
+ * Mirror of IDENTIFIER_MATCH_ROLES in src/services/clerk-account-resolution.ts:
+ * PARENT is the only role an identifier match alone may link. Every other role
+ * additionally requires --privileged-evidence=<ticket-ref> — and STILL the
+ * identifier match; evidence never substitutes for it.
+ */
+export const ADOPTION_IDENTIFIER_ROLES: ReadonlySet<string> = new Set(["PARENT"]);
+
+export interface AdoptionAivoUser {
+  id: string;
+  role: string;
+  deactivated: boolean;
+  /** Raw users.email column — normalization happens inside planAdoption. */
+  email: string | null;
+  /** VERIFIED user_contact_methods email projections (value_normalized). */
+  verifiedEmails: string[];
+  /** VERIFIED user_contact_methods phone projections (value_normalized). */
+  verifiedPhones: string[];
+  /** Every clerk identity_links row this user holds, any status. */
+  clerkLinks: Array<{ externalId: string; status: string }>;
+  /** This user's clerk_migration_ledger row, if any. */
+  ledger: { status: LedgerStatus; clerkUserId: string | null } | null;
+}
+
+export interface AdoptionClerkUser {
+  id: string;
+  /** VERIFIED emails only, lower-cased. */
+  verifiedEmails: string[];
+  /** VERIFIED phones only. */
+  verifiedPhones: string[];
+  externalId: string | null;
+}
+
+export interface AdoptionConflicts {
+  /** identity_links (provider clerk, external_id = subject) → user_id, any issuer/status. */
+  subjectLinkUserId: string | null;
+  /** clerk_migration_ledger.clerk_user_id = subject → user_id. */
+  subjectLedgerUserId: string | null;
+}
+
+export type AdoptionRefusalReason =
+  | "user_is_learner"
+  | "user_is_fixture"
+  | "user_deactivated"
+  | "privileged_role_requires_evidence"
+  | "identifier_mismatch"
+  | "subject_linked_to_other_user"
+  | "subject_ledgered_to_other_user"
+  | "user_linked_to_other_subject"
+  | "user_link_inactive"
+  | "user_ledger_linked_elsewhere"
+  | "external_id_conflict";
+
+export type AdoptionDecision =
+  | { ok: true; action: "already_linked" }
+  | {
+      ok: true;
+      action: "adopt";
+      /** Clerk externalId is empty → --apply writes the AIVO uuid into it. */
+      needsExternalIdSet: boolean;
+      matchedBy: "email" | "phone";
+      /** Masked identifier that satisfied verification — safe to print. */
+      matchedMasked: string;
+      /** Non-PARENT adoption authorized by --privileged-evidence. */
+      privileged: boolean;
+    }
+  | { ok: false; reason: AdoptionRefusalReason; detail: string };
+
+export interface AdoptionPlanInput {
+  aivoUser: AdoptionAivoUser;
+  clerkUser: AdoptionClerkUser;
+  conflicts: AdoptionConflicts;
+  privilegedEvidence: string | null;
+  /** fixtureExclusionReason(...) for the AIVO user, or null. */
+  fixtureReason: string | null;
+}
+
+/** Minimal structural view of a @clerk/backend User for adoption decisions. */
+export interface ClerkUserLike {
+  id: string;
+  externalId?: string | null;
+  emailAddresses?: Array<{
+    emailAddress: string;
+    verification?: { status?: string | null } | null;
+  }> | null;
+  phoneNumbers?: Array<{
+    phoneNumber: string;
+    verification?: { status?: string | null } | null;
+  }> | null;
+}
+
+/** Project a Clerk user down to VERIFIED identifiers + externalId, normalized. */
+export function adoptionClerkView(u: ClerkUserLike): AdoptionClerkUser {
+  const verifiedEmails: string[] = [];
+  for (const e of u.emailAddresses ?? []) {
+    if (e.verification?.status !== "verified") continue;
+    const norm = normalizeEmail(e.emailAddress);
+    if (norm !== "") verifiedEmails.push(norm);
+  }
+  const verifiedPhones: string[] = [];
+  for (const p of u.phoneNumbers ?? []) {
+    if (p.verification?.status !== "verified") continue;
+    const norm = normalizePhone(p.phoneNumber);
+    if (norm !== "") verifiedPhones.push(norm);
+  }
+  const externalId = (u.externalId ?? "").trim();
+  return {
+    id: u.id,
+    verifiedEmails,
+    verifiedPhones,
+    externalId: externalId === "" ? null : externalId,
+  };
+}
+
+/**
+ * Decide whether an operator adoption (--user + --adopt-clerk-user) may
+ * proceed. Pure; the CLI owns all reads and writes. Refusal details are
+ * operator-facing and NEVER carry raw identifiers.
+ */
+export function planAdoption(input: AdoptionPlanInput): AdoptionDecision {
+  const { aivoUser, clerkUser, conflicts, privilegedEvidence, fixtureReason } = input;
+  const subject = clerkUser.id;
+
+  if (aivoUser.role === "LEARNER") {
+    return {
+      ok: false,
+      reason: "user_is_learner",
+      detail: "LEARNER accounts are never migrated or adopted",
+    };
+  }
+  if (fixtureReason !== null) {
+    return {
+      ok: false,
+      reason: "user_is_fixture",
+      detail: `seed/test fixture (${fixtureReason}) — cannot be adopted`,
+    };
+  }
+  if (aivoUser.deactivated) {
+    return {
+      ok: false,
+      reason: "user_deactivated",
+      detail: "the AIVO user is deactivated — reactivate before adopting",
+    };
+  }
+
+  // Idempotency: the exact pair is already linked → exit 0, nothing to do.
+  const activeLink = aivoUser.clerkLinks.find((l) => l.status === "active") ?? null;
+  if (activeLink !== null && activeLink.externalId === subject) {
+    return { ok: true, action: "already_linked" };
+  }
+
+  const privileged = !ADOPTION_IDENTIFIER_ROLES.has(aivoUser.role);
+  if (privileged && (privilegedEvidence === null || privilegedEvidence === "")) {
+    return {
+      ok: false,
+      reason: "privileged_role_requires_evidence",
+      detail:
+        `role ${aivoUser.role} is outside the identifier-match allowlist ` +
+        `(PARENT) — adoption requires --privileged-evidence=<ticket-ref>`,
+    };
+  }
+
+  // Identifier verification: at least one VERIFIED Clerk email/phone must
+  // match the AIVO user's email or a verified contact-method row. Required
+  // for every adoption, privileged evidence or not.
+  const aivoEmails = new Set(
+    [normalizeEmail(aivoUser.email), ...aivoUser.verifiedEmails.map(normalizeEmail)].filter(
+      (v) => v !== "",
+    ),
+  );
+  const aivoPhones = new Set(aivoUser.verifiedPhones.map(normalizePhone).filter((v) => v !== ""));
+  const emailMatch = clerkUser.verifiedEmails.map(normalizeEmail).find((e) => aivoEmails.has(e));
+  const phoneMatch = clerkUser.verifiedPhones.map(normalizePhone).find((p) => aivoPhones.has(p));
+  if (emailMatch === undefined && phoneMatch === undefined) {
+    return {
+      ok: false,
+      reason: "identifier_mismatch",
+      detail:
+        "no VERIFIED email or phone on the Clerk user matches the AIVO " +
+        "user's email or a verified contact method",
+    };
+  }
+
+  // One Clerk subject ↔ at most one AIVO user, in both directions.
+  if (activeLink !== null) {
+    return {
+      ok: false,
+      reason: "user_linked_to_other_subject",
+      detail: "the AIVO user already holds an ACTIVE clerk link for a different Clerk subject",
+    };
+  }
+  if (aivoUser.clerkLinks.length > 0) {
+    // (user_id, provider) is unique — a dormant row blocks the insert.
+    return {
+      ok: false,
+      reason: "user_link_inactive",
+      detail:
+        "the AIVO user holds a non-active clerk identity link — resolve it " +
+        "manually before adoption",
+    };
+  }
+  if (conflicts.subjectLinkUserId !== null && conflicts.subjectLinkUserId !== aivoUser.id) {
+    return {
+      ok: false,
+      reason: "subject_linked_to_other_user",
+      detail: "identity_links already binds this Clerk subject to a DIFFERENT AIVO user",
+    };
+  }
+  if (conflicts.subjectLedgerUserId !== null && conflicts.subjectLedgerUserId !== aivoUser.id) {
+    return {
+      ok: false,
+      reason: "subject_ledgered_to_other_user",
+      detail: "clerk_migration_ledger already claims this Clerk subject for a DIFFERENT AIVO user",
+    };
+  }
+  if (
+    aivoUser.ledger !== null &&
+    aivoUser.ledger.status === "linked" &&
+    aivoUser.ledger.clerkUserId !== null &&
+    aivoUser.ledger.clerkUserId !== "" &&
+    aivoUser.ledger.clerkUserId !== subject
+  ) {
+    return {
+      ok: false,
+      reason: "user_ledger_linked_elsewhere",
+      detail: "the AIVO user's ledger row is already linked to a different Clerk user",
+    };
+  }
+
+  // Clerk externalId: empty → set it; equal → verified; anything else → refuse
+  // (a foreign value would let resolution path 2b bind this subject elsewhere).
+  if (clerkUser.externalId !== null && clerkUser.externalId !== aivoUser.id) {
+    return {
+      ok: false,
+      reason: "external_id_conflict",
+      detail: "the Clerk user's externalId is already set to a different value",
+    };
+  }
+
+  const matchedBy: "email" | "phone" = emailMatch !== undefined ? "email" : "phone";
+  return {
+    ok: true,
+    action: "adopt",
+    needsExternalIdSet: clerkUser.externalId === null,
+    matchedBy,
+    matchedMasked: matchedBy === "email" ? maskEmail(emailMatch) : maskPhone(phoneMatch),
+    privileged,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // CLI argument parsing
 // ---------------------------------------------------------------------------
 
@@ -706,6 +966,8 @@ export interface CliOptions {
   apply: boolean;
   checkpoint: string | null;
   user: string | null;
+  adoptClerkUser: string | null;
+  privilegedEvidence: string | null;
   out: string;
   limit: number | null;
   concurrency: number;
@@ -731,6 +993,13 @@ Options:
   --apply                          Execute the migration (default: dry-run report only)
   --checkpoint=<runId>             Resume a previous --apply run under the same run id
   --user=<aivoUuid>                Reconcile a single user (add --force to redo a linked user)
+  --adopt-clerk-user=<clerkUserId> With --user: operator adoption — link that AIVO user to an
+                                   EXISTING Clerk user (user_…). Dry-run without --apply prints
+                                   the masked plan and writes nothing. Requires a VERIFIED
+                                   identifier match; non-PARENT roles additionally require
+                                   --privileged-evidence.
+  --privileged-evidence=<ref>      Ticket reference authorizing adoption of a non-PARENT user
+                                   (identifier verification still applies)
   --out=<dir>                      Report directory (default: ${DEFAULT_OUT_DIR})
   --limit=<n>                      Process at most n users
   --concurrency=<n>                Parallel Clerk requests, 1..${MAX_CONCURRENCY} (default: ${DEFAULT_CONCURRENCY})
@@ -740,8 +1009,8 @@ Options:
 
 Environment:
   DATABASE_URL       required (all modes)
-  CLERK_SECRET_KEY   required for --apply
-  CLERK_ISSUER       required for --apply (recorded on identity_links)
+  CLERK_SECRET_KEY   required for --apply and --adopt-clerk-user (adoption dry-run READS Clerk)
+  CLERK_ISSUER       required for --apply and --adopt-clerk-user (recorded on identity_links)
 
 This tool NEVER sends emails or SMS. Comms are operated separately per
 docs/auth/clerk-migration-communication-plan.md.
@@ -752,6 +1021,8 @@ export function parseCliArgs(argv: ReadonlyArray<string>): CliOptions | { error:
     apply: false,
     checkpoint: null,
     user: null,
+    adoptClerkUser: null,
+    privilegedEvidence: null,
     out: DEFAULT_OUT_DIR,
     limit: null,
     concurrency: DEFAULT_CONCURRENCY,
@@ -774,6 +1045,20 @@ export function parseCliArgs(argv: ReadonlyArray<string>): CliOptions | { error:
       const v = arg.slice("--user=".length);
       if (!UUID_RE.test(v)) return { error: "--user must be an AIVO user UUID" };
       opts.user = v.toLowerCase();
+    } else if (arg.startsWith("--adopt-clerk-user=")) {
+      const v = arg.slice("--adopt-clerk-user=".length);
+      if (!CLERK_USER_ID_RE.test(v)) {
+        return { error: "--adopt-clerk-user must be a Clerk user id (user_[A-Za-z0-9]+)" };
+      }
+      opts.adoptClerkUser = v;
+    } else if (arg.startsWith("--privileged-evidence=")) {
+      const v = arg.slice("--privileged-evidence=".length);
+      if (!EVIDENCE_REF_RE.test(v)) {
+        return {
+          error: "--privileged-evidence must be a ticket reference (1-64 chars, [A-Za-z0-9._:/#-])",
+        };
+      }
+      opts.privilegedEvidence = v;
     } else if (arg.startsWith("--out=")) {
       const v = arg.slice("--out=".length);
       if (v === "") return { error: "--out requires a directory path" };
@@ -803,6 +1088,18 @@ export function parseCliArgs(argv: ReadonlyArray<string>): CliOptions | { error:
   }
   if (opts.checkpoint !== null && !opts.apply) {
     return { error: "--checkpoint requires --apply" };
+  }
+  if (opts.adoptClerkUser !== null && opts.user === null) {
+    return { error: "--adopt-clerk-user requires --user=<aivoUuid>" };
+  }
+  if (opts.privilegedEvidence !== null && opts.adoptClerkUser === null) {
+    return { error: "--privileged-evidence is only valid together with --adopt-clerk-user" };
+  }
+  if (
+    opts.adoptClerkUser !== null &&
+    (opts.checkpoint !== null || opts.limit !== null || opts.force)
+  ) {
+    return { error: "--adopt-clerk-user cannot be combined with --checkpoint, --limit, or --force" };
   }
   return opts;
 }

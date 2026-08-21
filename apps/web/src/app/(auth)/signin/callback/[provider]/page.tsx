@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { CallbackScreen } from "@/components/auth/clerk/CallbackScreen";
@@ -15,6 +16,10 @@ export default async function SigninCallbackPage({
   params: Promise<{ provider: string }>;
 }) {
   if (!clerkWebEnabled()) redirect("/signin");
+  // Session guard (history scrub, contract 03 gate 6): Back after a completed
+  // sign-in must not re-enter the callback leg. Mid-flow there is no AIVO
+  // session yet, so the first pass renders normally.
+  await redirectForwardIfSignedIn();
   const { provider } = await params;
   return (
     <AuthScreenShell>

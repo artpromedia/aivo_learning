@@ -38,15 +38,19 @@
  * None of these disclose anything about an account: they name infrastructure,
  * which is exactly what a 5xx already admits.
  */
+import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { isBridgeFaultReason, recordBridgeFault } from "@/lib/auth/fault-metrics";
 import { authProviderMode } from "@/lib/auth/provider-mode";
 import { writeSession } from "@/lib/auth/session";
+import { supportRefFromRequestId } from "@/lib/auth/support-ref";
 import {
   exchangeClerkToken,
   sessionFromClerkExchange,
   clerkSessionMaxAgeSeconds,
 } from "@/lib/auth/clerk-session";
+import { nextRouteForExchange } from "@/lib/auth/clerk-exchange-client";
 import {
   AUTH_STATE_COOKIE,
   decodeAuthState,
@@ -57,23 +61,21 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function err(error: string, status: number): NextResponse {
-  return NextResponse.json({ error }, { status });
+/**
+ * Correlation id for this exchange (workstream 6): one id threads browser →
+ * this bridge → identity-svc logs. An inbound x-request-id is honoured when
+ * shape-valid (so an edge/proxy id survives); anything else gets a fresh
+ * UUID. The SAME id is forwarded to identity-svc and echoed back to the
+ * browser, and the support reference shown on fault cards is a short hash of
+ * it — resolvable only in server logs, no PII by construction.
+ */
+function requestIdFrom(req: NextRequest): string {
+  const h = req.headers.get("x-request-id");
+  return h && /^[A-Za-z0-9._-]{8,64}$/.test(h) ? h : randomUUID();
 }
 
 function message(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
-}
-
-/**
- * An infrastructure fault: same JSON envelope the client already understands,
- * plus one greppable server-side line so the pod log names the failing hop.
- * `detail` is operator text only (config/dependency state) — never a token,
- * an identifier, or anything about the account.
- */
-function fault(error: string, status: number, detail: string): NextResponse {
-  console.error(`[clerk-session] ${error}: ${detail}`);
-  return err(error, status);
 }
 
 /** Read + clear the signed auth-state cookie; invalid/expired states are just absent. */
@@ -86,8 +88,37 @@ async function consumeAuthState(): Promise<AuthReturnState | null> {
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  const requestId = requestIdFrom(req);
+  const ref = supportRefFromRequestId(requestId);
+
+  /** Every exit carries the correlation id; error envelopes carry the ref. */
+  const respond = (body: Record<string, unknown>, status: number): NextResponse => {
+    const res = NextResponse.json(body, { status });
+    res.headers.set("x-request-id", requestId);
+    return res;
+  };
+  const err = (error: string, status: number, extra: Record<string, unknown> = {}): NextResponse =>
+    respond(status >= 403 ? { error, ref, ...extra } : { error, ...extra }, status);
+  /**
+   * An infrastructure fault: same JSON envelope the client already
+   * understands, plus one greppable server-side line (with the request id +
+   * ref) so the pod log names the failing hop. `detail` is operator text only
+   * (config/dependency state) — never a token, an identifier, or anything
+   * about the account.
+   */
+  const fault = (error: string, status: number, detail: string): NextResponse => {
+    console.error(`[clerk-session] ${error}: ${detail} (requestId=${requestId} ref=${ref})`);
+    // Deterministic faults also feed the per-pod counter behind
+    // /api/metrics/auth (identity_exchange_deterministic_fault_total) so the
+    // first occurrence pages instead of waiting for a log grep.
+    // identity_unreachable stays log-only: transient network state, not a
+    // deterministic operator fault.
+    if (isBridgeFaultReason(error)) recordBridgeFault(error);
+    return err(error, status, { deterministic: true });
+  };
+
   try {
-    return await handle(req);
+    return await handle(req, { requestId, respond, err, fault });
   } catch (e) {
     // Backstop so the contract above holds for real: the client only ever
     // parses JSON off this route, never an HTML error page.
@@ -95,7 +126,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
 }
 
-async function handle(req: NextRequest): Promise<NextResponse> {
+interface HandleCtx {
+  requestId: string;
+  respond: (body: Record<string, unknown>, status: number) => NextResponse;
+  err: (error: string, status: number, extra?: Record<string, unknown>) => NextResponse;
+  fault: (error: string, status: number, detail: string) => NextResponse;
+}
+
+async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
+  const { requestId, respond, err, fault } = ctx;
   if (authProviderMode() === "legacy") {
     // Rollback posture: the bridge simply doesn't exist under legacy.
     return err("auth_provider_unavailable", 503);
@@ -132,16 +171,35 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   }
   const plan = bodyPlan ?? state?.plan;
 
-  const result = await exchangeClerkToken(baseUrl, clerkToken, plan ? { plan } : {});
+  const result = await exchangeClerkToken(baseUrl, clerkToken, {
+    ...(plan ? { plan } : {}),
+    requestId,
+  });
   if (!result.ok) {
     if (result.status === 0) return fault("identity_unreachable", 502, "exchange call failed");
     if (result.status >= 500) {
       // identity-svc answered, and said something is wrong on ITS side. Name
       // it in the log; the body stays exactly what identity-svc sent.
-      console.error(`[clerk-session] identity-svc ${result.status} ${result.error}`);
+      console.error(
+        `[clerk-session] identity-svc ${result.status} ${result.error}` +
+          `${result.code ? ` code=${result.code}` : ""} (requestId=${requestId})`,
+      );
     }
-    // Verbatim envelope — the client state machine maps these to contract states.
-    return err(result.error, result.status);
+    // Verbatim envelope — the client state machine maps these to contract
+    // states. identity-svc's operator `code`/`deterministic` ride along so
+    // the client can refuse to auto-retry a fault that cannot heal (missing
+    // schema, revoked db grants), and Retry-After passes through for 429.
+    const extra: Record<string, unknown> = {};
+    if (result.code) extra.code = result.code;
+    if (typeof result.deterministic === "boolean") extra.deterministic = result.deterministic;
+    // In the body as well as the header: the client state machine reads the
+    // parsed envelope, not response headers.
+    if (result.retryAfterSeconds !== undefined) extra.retryAfterSeconds = result.retryAfterSeconds;
+    const res = err(result.error, result.status, extra);
+    if (result.retryAfterSeconds !== undefined) {
+      res.headers.set("retry-after", String(result.retryAfterSeconds));
+    }
+    return res;
   }
 
   const session = sessionFromClerkExchange(result.data);
@@ -178,7 +236,7 @@ async function handle(req: NextRequest): Promise<NextResponse> {
   }
 
   const { user, availableRoles, activeContext, contexts, onboarding } = result.data;
-  return NextResponse.json({
+  const payload = {
     user,
     availableRoles,
     activeContext,
@@ -191,5 +249,10 @@ async function handle(req: NextRequest): Promise<NextResponse> {
       plan: plan ?? null,
       invite: state?.invite ?? null,
     },
-  });
+  };
+  // Server-authorized destination (workstream 7): computed HERE from
+  // identity-svc's own data + the signature-verified state — never from a raw
+  // client URL. The client treats it as the routing verdict; a same-site
+  // validation on its side is defense-in-depth, not the authority.
+  return respond({ ...payload, next: nextRouteForExchange(payload) }, 200);
 }

@@ -15,6 +15,7 @@ import { WatchDemoButton } from "@/components/marketing/WatchDemoButton";
 import { AppStoreBadges } from "@/components/marketing/AppStoreBadges";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { localizedTutors } from "@/lib/tutors-i18n";
+import { appHostUrl } from "@/lib/marketing-links";
 import { SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema, localizedAlternates } from "@/lib/seo";
 import { ogLocale } from "@/i18n/config";
 
@@ -108,7 +109,7 @@ export default async function MarketingLandingPage() {
             </h1>
             <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#5B5470]">{t("hero.sub")}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/signup" className="inline-flex items-center gap-2 rounded-pill bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple transition hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("hero.ctaPrimary")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
+              <Link href={appHostUrl("/signup")} className="inline-flex items-center gap-2 rounded-pill bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple transition hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("hero.ctaPrimary")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
               <WatchDemoButton />
             </div>
             <p className="mt-6 text-[12.5px] font-semibold text-[#6B6383]">{t("landing.heroSocial")}</p>
@@ -430,7 +431,7 @@ export default async function MarketingLandingPage() {
           <h2 className="font-heading text-[36px] font-bold leading-tight text-white sm:text-[42px]">{t("finalCta.title")}</h2>
           <p className="mx-auto mt-3 max-w-xl text-[17px] leading-relaxed text-white/85">{t("finalCta.body")}</p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className="inline-flex items-center gap-2 rounded-pill bg-white px-7 py-3.5 font-heading text-[17px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary">{t("finalCta.cta")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
+            <Link href={appHostUrl("/signup")} className="inline-flex items-center gap-2 rounded-pill bg-white px-7 py-3.5 font-heading text-[17px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary">{t("finalCta.cta")} <ArrowRight className="size-[18px]" aria-hidden /></Link>
             <Link href="/contact" className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-white/40 px-7 py-3.5 font-heading text-[17px] font-semibold text-white hover:bg-white/10">{t("common.talkToTeam")}</Link>
           </div>
           <p className="mt-4 text-[13px] text-white/70">{t("finalCta.subtext")}</p>

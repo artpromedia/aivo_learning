@@ -7,6 +7,10 @@ import { FocusHeading } from "./FocusHeading";
 /**
  * Lifecycle/status interstitial (design contract §4, screen K + X.failed):
  * icon chip, focused h1, body copy, primary action, optional secondary.
+ *
+ * `announce` (C13) makes the card itself a live region so its arrival is
+ * spoken once: "assertive" (role=alert) for failure/terminal cards,
+ * "polite" (role=status) for informational waits — per the 06 screen table.
  */
 export function StatusCard({
   icon,
@@ -15,6 +19,8 @@ export function StatusCard({
   primary,
   secondary,
   tone = "info",
+  announce,
+  primaryRef,
   children,
 }: {
   icon: React.ReactNode;
@@ -23,6 +29,13 @@ export function StatusCard({
   primary?: { label: string; onPress: () => void; loading?: boolean };
   secondary?: { label: string; onPress: () => void };
   tone?: "info" | "warn" | "error";
+  announce?: "assertive" | "polite";
+  /**
+   * Captures the rendered primary <button> for callers that restore focus
+   * after a re-entry (retry-focus rule C12). The Button primitive doesn't
+   * forward refs, so the wrapper resolves the element itself.
+   */
+  primaryRef?: React.RefObject<HTMLButtonElement | null>;
   children?: React.ReactNode;
 }) {
   const chip =
@@ -32,7 +45,12 @@ export function StatusCard({
         ? "bg-amber-50 text-amber-600"
         : "bg-primary/10 text-primary";
   return (
-    <div className="text-center">
+    <div
+      className="text-center"
+      {...(announce
+        ? { role: announce === "assertive" ? "alert" : "status", "aria-live": announce }
+        : {})}
+    >
       <div className={`mx-auto mb-5 grid size-16 place-items-center rounded-input ${chip}`} aria-hidden>
         {icon}
       </div>
@@ -43,16 +61,23 @@ export function StatusCard({
       {children}
       <div className="mt-6 flex flex-col gap-3">
         {primary && (
-          <Button
-            type="button"
-            size="lg"
-            shape="rounded"
-            fullWidth
-            loading={primary.loading}
-            onClick={primary.onPress}
+          <span
+            className="contents"
+            ref={(node) => {
+              if (primaryRef) primaryRef.current = node?.querySelector("button") ?? null;
+            }}
           >
-            {primary.label}
-          </Button>
+            <Button
+              type="button"
+              size="lg"
+              shape="rounded"
+              fullWidth
+              loading={primary.loading}
+              onClick={primary.onPress}
+            >
+              {primary.label}
+            </Button>
+          </span>
         )}
         {secondary && (
           <Button type="button" variant="ghost" size="lg" shape="rounded" fullWidth onClick={secondary.onPress}>

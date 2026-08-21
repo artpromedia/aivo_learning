@@ -517,7 +517,8 @@
       "requestCta": "Request access review",
       "requestSent": "Request received. A teammate will follow up within one business day.",
       "requestFailed": "We couldn't send that just now. Please try again in a moment — nothing was lost.",
-      "switchMethod": "Sign in a different way"
+      "switchMethod": "Sign in a different way",
+      "cta": "Start the review"
     },
     "legacy": {
       "clerkRequiredTitle": "Your school now signs you in",
@@ -595,7 +596,11 @@
       "statusIdentity": "Identity confirmed",
       "statusAccess": "Family and school access — couldn't load",
       "attemptCaption": "Attempt {attempt} of {max} — we retried {prior} {prior, plural, one {time} other {times}} for you already.",
-      "almostThere": "Almost there"
+      "almostThere": "Almost there",
+      "rateTitle": "Let's give it a moment",
+      "rateBody": "We're getting more sign-ins than usual. We'll try again automatically in {seconds} seconds.",
+      "tryNow": "Try now",
+      "offlineIntact": "Nothing to redo — your code already worked."
     },
     "bootstrap": {
       "title": "Welcome to Aivo Learning",
@@ -621,7 +626,11 @@
       "multiSchools": "{name} · {count, plural, one {# school} other {# schools}}",
       "learnersHeading": "Learners",
       "learnerSub": "Continue to the learner sign-in",
-      "grantNote": "Only roles an administrator has granted appear here."
+      "grantNote": "Only roles an administrator has granted appear here.",
+      "lastUsed": "Last time",
+      "restoredNote": "You're in {learnerName}'s space because you were here last. Not right?",
+      "switchLearner": "Switch learner",
+      "dismiss": "Dismiss"
     },
     "invite": {
       "title": "You're invited",
@@ -728,6 +737,15 @@
       "body": "To protect against automated sign-ups, new accounts start at aivolearning.com. Create yours there, then come back and sign in here.",
       "cta": "Open aivolearning.com",
       "back": "Back to sign-in"
+    },
+    "fault": {
+      "title": "We hit a problem on our side",
+      "body": "Your identity is verified and your account is untouched — a setup issue on our servers stopped the last step. Our team has been alerted automatically.",
+      "refLabel": "Support reference",
+      "copyRef": "Copy",
+      "refCopied": "Reference copied",
+      "primary": "Try once more",
+      "status": "Check system status"
     }
   },
   "onboarding": {

@@ -74,6 +74,77 @@ export function recordExchangeFailure(reason: ExchangeFailureReason): void {
   logger.info("clerk exchange refused", { reason });
 }
 
+/**
+ * Operator classification of a resolution THROW (as opposed to a typed
+ * refusal): schema/permission classes are deterministic deploy faults that
+ * page on first occurrence (infra/prometheus/clerk-auth-alerts.yaml);
+ * db_unavailable is transient capacity/network. Bounded enum — never a raw
+ * error string.
+ */
+export type ExchangeFaultCode =
+  | "schema_missing"
+  | "db_permission"
+  | "db_unavailable"
+  | "resolution_error";
+
+const exchangeFault = createCounter("clerk_exchange_fault_total", ["code"]);
+
+export function recordExchangeFault(code: ExchangeFaultCode): void {
+  exchangeFault.increment(1, { code });
+  logger.error("clerk exchange fault", { code });
+}
+
+const auditAppendFailure = createCounter("clerk_audit_append_failure_total", ["context"]);
+
+/**
+ * An audit append on the resolution path failed. The typed outcome (409
+ * review, 200 link, …) must still stand — converting a lost audit line into
+ * a 500 strands the very user the audit was about (that conversion was a
+ * live 500 path in the incident's code: auditCollision awaited appendAudit
+ * uncaught on every known-adult sign-in while migration is OFF). Loud
+ * counter + error log so a broken audit chain pages operators instead of
+ * users.
+ */
+export function recordAuditAppendFailure(context: string, err: unknown): void {
+  auditAppendFailure.increment(1, { context });
+  const e = err as Partial<Record<"name" | "message" | "code", unknown>>;
+  logger.error("clerk auth: audit append failed", {
+    context,
+    name: e?.name,
+    message: e?.message,
+    code: e?.code,
+  });
+}
+
+/**
+ * The one log line naming WHY identity resolution threw. Lives here (the
+ * observability logger) because Fastify is registered with `logger: false` —
+ * `req.log` is a silent no-op in this service, which is exactly how the
+ * incident's cause vanished. Fields are picked, never the raw error: a
+ * driver's `detail`/`where` can quote the offending row (email/phone), which
+ * this service's payload ban forbids.
+ */
+export function recordResolutionThrow(input: {
+  err: unknown;
+  faultCode: ExchangeFaultCode;
+  requestId: string;
+  ref: string;
+}): void {
+  const e = input.err as Partial<
+    Record<"name" | "message" | "code" | "table" | "constraint", unknown>
+  >;
+  logger.error("clerk-exchange: identity resolution threw", {
+    name: e?.name,
+    message: e?.message,
+    code: e?.code,
+    table: e?.table,
+    constraint: e?.constraint,
+    faultCode: input.faultCode,
+    request_id: input.requestId,
+    ref: input.ref,
+  });
+}
+
 export function recordIdentityLinkCreated(input: {
   source: string;
   aivoUserId: string;

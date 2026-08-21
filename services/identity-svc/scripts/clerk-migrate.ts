@@ -34,6 +34,8 @@ import {
   userContactMethods,
   clerkMigrationLedger,
   webauthnCredentials,
+  auditEvents,
+  appendAudit,
   type Database,
 } from "@aivo/db";
 import {
@@ -58,6 +60,9 @@ import {
   backoffDelayMs,
   splitName,
   maskEmail,
+  normalizeEmail,
+  planAdoption,
+  adoptionClerkView,
   MAX_CLERK_ATTEMPTS,
   type ClerkSupportedScheme,
 } from "./clerk-migrate-lib.js";
@@ -703,6 +708,303 @@ async function runApply(
 }
 
 // ---------------------------------------------------------------------------
+// Operator adoption mode (--user + --adopt-clerk-user)
+// ---------------------------------------------------------------------------
+
+/**
+ * Atomic ledger claim for adoption: upsert the user's row to "linked" with
+ * this subject. The update arm's WHERE guard refuses to overwrite a row
+ * already linked to a DIFFERENT Clerk user, so two concurrent runs (or an
+ * adoption racing the batch pipeline) can never both proceed — the loser gets
+ * zero rows back.
+ */
+async function claimAdoptionLedger(
+  db: Database,
+  input: { userId: string; subject: string; issuer: string; runId: string; emailNormalized: string },
+): Promise<boolean> {
+  const now = new Date();
+  const claimed = await db
+    .insert(clerkMigrationLedger)
+    .values({
+      userId: input.userId,
+      clerkUserId: input.subject,
+      issuer: input.issuer,
+      status: "linked",
+      checkpoint: input.runId,
+      migrationRunId: input.runId,
+      attemptCount: 1,
+      emailNormalized: input.emailNormalized || null,
+      lastError: null,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: clerkMigrationLedger.userId,
+      set: {
+        status: "linked",
+        clerkUserId: input.subject,
+        issuer: input.issuer,
+        checkpoint: input.runId,
+        migrationRunId: input.runId,
+        attemptCount: sql`${clerkMigrationLedger.attemptCount} + 1`,
+        lastError: null,
+        updatedAt: now,
+      },
+      // NULL clerk_user_id happens when the batch pipeline adopted a
+      // pre-existing link into the ledger — converging it here is safe; the
+      // decision layer already refused any non-null different subject.
+      setWhere: sql`${clerkMigrationLedger.status} <> 'linked' OR ${clerkMigrationLedger.clerkUserId} = ${input.subject} OR ${clerkMigrationLedger.clerkUserId} IS NULL`,
+    })
+    .returning({ id: clerkMigrationLedger.id });
+  return claimed.length > 0;
+}
+
+async function runAdoption(db: Database, opts: CliOptions): Promise<void> {
+  const aivoUserId = opts.user!;
+  const subject = opts.adoptClerkUser!;
+  // Adoption needs Clerk in BOTH modes: the dry-run plan must reflect the real
+  // verified-identifier and externalId state (reads only — never writes).
+  const secretKey = process.env.CLERK_SECRET_KEY ?? "";
+  const issuer = (process.env.CLERK_ISSUER ?? "").trim().replace(/\/+$/, "");
+  if (secretKey === "" || !secretKey.startsWith("sk_")) {
+    console.error("error: --adopt-clerk-user requires CLERK_SECRET_KEY (sk_test_/sk_live_)");
+    process.exitCode = 2;
+    return;
+  }
+  if (issuer === "" || !issuer.startsWith("https://")) {
+    console.error("error: --adopt-clerk-user requires CLERK_ISSUER (https URL, recorded on identity_links)");
+    process.exitCode = 2;
+    return;
+  }
+  const clerk = createClerkClient({ secretKey });
+  const runId = `adopt-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+
+  const [userRow] = await db
+    .select({
+      id: users.id,
+      tenantId: users.tenantId,
+      role: users.role,
+      email: users.email,
+      name: users.name,
+      provisionedBy: users.provisionedBy,
+      deactivatedAt: users.deactivatedAt,
+    })
+    .from(users)
+    .where(eq(users.id, aivoUserId))
+    .limit(1);
+  if (userRow === undefined) {
+    console.error(`error: user ${aivoUserId} not found`);
+    process.exitCode = 2;
+    return;
+  }
+
+  const contacts = await db
+    .select({ type: userContactMethods.type, value: userContactMethods.valueNormalized })
+    .from(userContactMethods)
+    .where(and(eq(userContactMethods.userId, aivoUserId), isNotNull(userContactMethods.verifiedAt)));
+  const clerkLinks = await db
+    .select({ externalId: identityLinks.externalId, status: identityLinks.status })
+    .from(identityLinks)
+    .where(and(eq(identityLinks.userId, aivoUserId), eq(identityLinks.provider, "clerk")));
+  const [subjectLink] = await db
+    .select({ userId: identityLinks.userId })
+    .from(identityLinks)
+    .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)))
+    .limit(1);
+  const [subjectLedger] = await db
+    .select({ userId: clerkMigrationLedger.userId })
+    .from(clerkMigrationLedger)
+    .where(eq(clerkMigrationLedger.clerkUserId, subject))
+    .limit(1);
+  const [userLedger] = await db
+    .select({ status: clerkMigrationLedger.status, clerkUserId: clerkMigrationLedger.clerkUserId })
+    .from(clerkMigrationLedger)
+    .where(eq(clerkMigrationLedger.userId, aivoUserId))
+    .limit(1);
+
+  let clerkUser: User;
+  try {
+    clerkUser = await clerk.users.getUser(subject);
+  } catch (err) {
+    console.error(`error: could not fetch Clerk user — ${redactError(err)}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const decision = planAdoption({
+    aivoUser: {
+      id: userRow.id,
+      role: userRow.role,
+      deactivated: userRow.deactivatedAt !== null,
+      email: userRow.email,
+      verifiedEmails: contacts.filter((c) => c.type === "email").map((c) => c.value),
+      verifiedPhones: contacts.filter((c) => c.type === "phone").map((c) => c.value),
+      clerkLinks,
+      ledger: userLedger !== undefined
+        ? { status: userLedger.status as LedgerStatus, clerkUserId: userLedger.clerkUserId }
+        : null,
+    },
+    clerkUser: adoptionClerkView(clerkUser),
+    conflicts: {
+      subjectLinkUserId: subjectLink?.userId ?? null,
+      subjectLedgerUserId: subjectLedger?.userId ?? null,
+    },
+    privilegedEvidence: opts.privilegedEvidence,
+    fixtureReason: fixtureExclusionReason({
+      email: userRow.email,
+      provisionedBy: userRow.provisionedBy,
+    }),
+  });
+
+  const mode = opts.apply ? "apply" : "dry-run";
+  console.log(`\n=== operator adoption (${mode}) runId=${runId} ===`);
+  console.log(`aivo user:  ${userRow.id} (${userRow.role}) ${maskEmail(userRow.email)}`);
+  console.log(`clerk user: ${subject}`);
+  console.log(`issuer:     ${issuer}`);
+
+  if (!decision.ok) {
+    console.error(`adoption refused [${decision.reason}]: ${decision.detail}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  if (decision.action === "already_linked") {
+    if (opts.apply) {
+      // Converge the ledger onto the existing link (idempotent re-run).
+      const claimed = await claimAdoptionLedger(db, {
+        userId: userRow.id,
+        subject,
+        issuer,
+        runId,
+        emailNormalized: normalizeEmail(userRow.email),
+      });
+      if (!claimed) {
+        console.error(
+          "adoption refused [ledger_claim_lost]: the ledger row is linked to a different Clerk user",
+        );
+        process.exitCode = 1;
+        return;
+      }
+    }
+    console.log("already linked — nothing to do.");
+    return;
+  }
+
+  console.log(`identifier verified via ${decision.matchedBy}: ${decision.matchedMasked}`);
+  if (decision.privileged) {
+    console.log(`privileged adoption (${userRow.role}) authorized by evidence: ${opts.privilegedEvidence}`);
+  }
+  const steps = [
+    decision.needsExternalIdSet
+      ? `set Clerk externalId ← ${userRow.id}`
+      : "Clerk externalId already set to this user (no Clerk write)",
+    `insert identity_links (provider=clerk, issuer=${issuer}, migration_source=migration)`,
+    `upsert clerk_migration_ledger → linked (runId=${runId})`,
+    "append audit event CLERK_MIGRATION_ADOPTED",
+  ];
+  if (!opts.apply) {
+    for (const s of steps) console.log(`would: ${s}`);
+    console.log("\ndry-run: nothing written anywhere. Re-run with --apply to execute.");
+    return;
+  }
+
+  if (decision.needsExternalIdSet) {
+    try {
+      await clerk.users.updateUser(subject, { externalId: userRow.id });
+    } catch (err) {
+      console.error(`error: failed to set Clerk externalId — ${redactError(err)}`);
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`set Clerk externalId ← ${userRow.id}`);
+  }
+
+  // Insert-then-reselect (createLinkIdempotent pattern): a concurrent winner
+  // for either unique index surfaces here and refuses instead of overwriting.
+  const emailNormalized = normalizeEmail(userRow.email);
+  await db
+    .insert(identityLinks)
+    .values({
+      userId: userRow.id,
+      tenantId: userRow.tenantId,
+      provider: "clerk",
+      issuer,
+      externalId: subject,
+      status: "active",
+      migrationSource: "migration",
+      email: emailNormalized || null,
+      emailVerified: adoptionClerkView(clerkUser).verifiedEmails.includes(emailNormalized),
+      displayName: userRow.name || null,
+      metadata: { migrationRunId: runId, mode: "operator_adoption" },
+    })
+    .onConflictDoNothing();
+  const [linkRow] = await db
+    .select({ userId: identityLinks.userId, status: identityLinks.status })
+    .from(identityLinks)
+    .where(
+      and(
+        eq(identityLinks.provider, "clerk"),
+        eq(identityLinks.issuer, issuer),
+        eq(identityLinks.externalId, subject),
+      ),
+    )
+    .limit(1);
+  if (linkRow === undefined || linkRow.userId !== userRow.id || linkRow.status !== "active") {
+    console.error(
+      "adoption refused [link_conflict]: identity_links did not adopt cleanly — " +
+        "re-run the dry-run and inspect identity_links for this subject",
+    );
+    process.exitCode = 1;
+    return;
+  }
+  console.log("identity_links row in place (active, migration_source=migration)");
+
+  const claimed = await claimAdoptionLedger(db, {
+    userId: userRow.id,
+    subject,
+    issuer,
+    runId,
+    emailNormalized,
+  });
+  if (!claimed) {
+    console.error(
+      "adoption refused [ledger_claim_lost]: a concurrent run linked this user to a different Clerk user",
+    );
+    process.exitCode = 1;
+    return;
+  }
+  console.log("clerk_migration_ledger → linked");
+
+  try {
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: userRow.tenantId,
+      userId: userRow.id,
+      eventType: "CLERK_MIGRATION_ADOPTED",
+      resourceType: "identity_link",
+      resourceId: subject,
+      details: {
+        runId,
+        aivoUserId: userRow.id,
+        mode: "operator_adoption",
+        matchedBy: decision.matchedBy,
+        ...(decision.privileged ? { evidence: opts.privilegedEvidence } : {}),
+      },
+      ipAddress: null,
+      userAgent: null,
+    });
+  } catch (err) {
+    // The link and ledger are committed; a lost audit line must be chased, not
+    // silently accepted — fail the run so the operator investigates.
+    console.error(
+      `error: adoption committed but the audit append FAILED — ${redactError(err)}. ` +
+        "Verify audit_events before closing the ticket.",
+    );
+    process.exitCode = 1;
+    return;
+  }
+  console.log(`adoption complete: ${userRow.id} ↔ ${subject} (runId=${runId})`);
+}
+
+// ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
 
@@ -724,6 +1026,18 @@ async function main(): Promise<void> {
     console.error("error: DATABASE_URL is required\n");
     console.error(USAGE);
     process.exitCode = 2;
+    return;
+  }
+
+  // Operator adoption is its own single-user path: no plan reports, no
+  // population scan — dry-run prints the masked plan and writes nothing.
+  if (opts.adoptClerkUser !== null) {
+    const db = createDb(databaseUrl);
+    try {
+      await runAdoption(db, opts);
+    } finally {
+      await closeDb(db);
+    }
     return;
   }
 

@@ -19,10 +19,14 @@ on:
         description: "Log window (kubectl --since syntax, e.g. 30m, 3h)"
         type: string
         default: "3h"
+      # web-learner covers the learner app's Clerk auth surface (the
+      # /api/auth/clerk/session exchange route) — same Deployment name in the
+      # same namespace as the services, so the kubectl paths below apply
+      # unchanged.
       service:
         description: "Deployment whose logs to inspect"
         type: choice
-        options: [identity-svc, web-platform-admin, comms-svc]
+        options: [identity-svc, web-platform-admin, comms-svc, web-learner]
         default: identity-svc
 
 permissions:

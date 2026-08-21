@@ -164,12 +164,12 @@
       "passwordError": "Esa contraseña no parece correcta. Inténtalo de nuevo.",
       "sso": "Continuar con el SSO de tu escuela o distrito",
       "secure": "Inicio de sesión seguro con tecnología de AIVO. Tu información está cifrada y siempre protegida.",
+      "districtLink": "¿Personal del distrito o la escuela? Inicia sesión aquí",
       "errors": {
         "login_failed": "El inicio de sesión no funcionó. Comprueba tu correo o contraseña e inténtalo de nuevo.",
         "missing_credentials": "Introduce tu correo electrónico y contraseña.",
         "identity_unconfigured": "El inicio de sesión no está disponible temporalmente. Inténtalo de nuevo más tarde."
-      },
-      "districtLink": "¿Personal del distrito o la escuela? Inicia sesión aquí"
+      }
     },
     "roles": {
       "parent": "Padre/Madre",
@@ -177,6 +177,11 @@
       "teacher": "Docente",
       "therapist": "Terapeuta",
       "learner": "Estudiante"
+    },
+    "adultPanel": {
+      "heading": "Estamos aquí para ayudar a tu estudiante a prosperar.",
+      "body": "Desde las actualizaciones de progreso hasta el apoyo personalizado, AIVO Learning te ofrece las herramientas y la información para acompañar cada paso del proceso de aprendizaje.",
+      "trust": "Distritos escolares de todo el país confían en AIVO para mantener los datos de las familias seguros y protegidos."
     },
     "profile": {
       "title": "Elige tu perfil",
@@ -192,27 +197,37 @@
       "unavailable": "No podemos iniciar tu sesión ahora. Inténtalo de nuevo pronto.",
       "addProfileNote": "Los perfiles nuevos los configura un adulto: «Agregar perfil» lleva primero al inicio de sesión de padres."
     },
-    "pin": {
-      "createTitle": "Crea un PIN para {name}",
-      "createSubtitle": "Un PIN de 4 dígitos mantiene seguro el espacio de aprendizaje de {name}.",
-      "confirmTitle": "Confirma el PIN",
-      "confirmSubtitle": "Ingresa los mismos 4 dígitos otra vez para confirmar.",
-      "mismatch": "No coinciden — intentémoslo de nuevo.",
-      "doneTitle": "¡{name} ya está listo! 🎉",
-      "enterStage": "Entrar al escenario de aprendizaje"
+    "admin": {
+      "badge": "Administrador",
+      "spedBadge": "Responsable de SPED"
     },
-    "forgot": {
-      "error": "No pudimos enviar ese correo de restablecimiento. Inténtalo de nuevo.",
-      "back": "Volver al inicio de sesión",
-      "email": "Correo electrónico",
-      "emailHelp": "Te enviaremos por correo un enlace para restablecer tu contraseña.",
-      "send": "Enviar enlace de restablecimiento",
-      "sentBody": "Si hay una cuenta que coincide con el correo que introdujiste, te hemos enviado un enlace para restablecer la contraseña con los siguientes pasos. Revisa tu bandeja de entrada y la carpeta de spam.",
-      "sentTitle": "Revisa tu correo",
-      "subtitle": "Introduce tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.",
-      "title": "¿Olvidaste tu contraseña?"
+    "district": {
+      "title": "Inicia sesión en AIVO para distritos",
+      "subtitle": "Para administradores de distrito, administradores escolares y responsables de SPED.",
+      "badge": "Personal del distrito y la escuela",
+      "signin": "Iniciar sesión",
+      "orgSso": "Continuar con el SSO de tu distrito",
+      "useOrgTitle": "Usa tu cuenta del distrito",
+      "useOrgBody": "Si tu distrito ha configurado el inicio de sesión único, usa tu cuenta de trabajo a través del proveedor de identidad de tu distrito.",
+      "panelHeading": "Herramientas que crecen con tu distrito.",
+      "panelBody": "Gestiona escuelas, aulas y estudiantes desde un único panel seguro. Creado para quienes dirigen la educación K-12.",
+      "backToFamilies": "¿Familia o estudiante? Usa el inicio de sesión estándar"
     },
     "signup": {
+      "title": "Crea tu cuenta",
+      "subtitle": "Únete a AIVO Learning y comienza hoy el proceso de aprendizaje de tu familia.",
+      "fullName": "Nombre completo",
+      "fullNamePh": "Introduce tu nombre completo",
+      "email": "Correo electrónico",
+      "emailPh": "nombre@ejemplo.com",
+      "emailHelp": "Usa el correo electrónico que consultas con más frecuencia.",
+      "password": "Contraseña",
+      "iam": "Soy…",
+      "parentRole": "Padre/madre o cuidador",
+      "parentRoleSub": "Apoyaré a un estudiante",
+      "create": "Crear cuenta",
+      "haveAccount": "¿Ya tienes una cuenta?",
+      "signin": "Iniciar sesión",
       "incomplete": "Completa tu nombre, correo electrónico y una contraseña.",
       "error": "No pudimos crear tu cuenta. Inténtalo de nuevo.",
       "teacherRole": "Docente",
@@ -221,24 +236,41 @@
       "schoolAdminRoleSub": "Para directores y líderes escolares.",
       "districtAdminRole": "Administrador de distrito",
       "districtAdminRoleSub": "Para administradores a nivel de distrito.",
-      "create": "Crear cuenta",
-      "email": "Correo electrónico",
-      "emailHelp": "Usa el correo electrónico que consultas con más frecuencia.",
-      "emailPh": "nombre@ejemplo.com",
-      "fullName": "Nombre completo",
-      "fullNamePh": "Introduce tu nombre completo",
-      "haveAccount": "¿Ya tienes una cuenta?",
-      "iam": "Soy…",
-      "parentRole": "Padre/madre o cuidador",
-      "parentRoleSub": "Apoyaré a un estudiante",
-      "password": "Contraseña",
-      "signin": "Iniciar sesión",
-      "subtitle": "Únete a AIVO Learning y comienza hoy el proceso de aprendizaje de tu familia.",
-      "title": "Crea tu cuenta",
       "planStarting": "Empezando: {plan}",
       "planPaidSummary": "Prueba gratis de 14 días — sin tarjeta. Después, {price}/estudiante/mes.",
       "planFreeSummary": "Gratis para siempre — sin tarjeta, nunca. 2 tutores (Sage y Nova) y 60 minutos de aprendizaje por semana.",
       "planChangeNote": "Lo confirmarás o cambiarás durante la configuración."
+    },
+    "forgot": {
+      "title": "¿Olvidaste tu contraseña?",
+      "subtitle": "Introduce tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.",
+      "email": "Correo electrónico",
+      "emailHelp": "Te enviaremos por correo un enlace para restablecer tu contraseña.",
+      "send": "Enviar enlace de restablecimiento",
+      "back": "Volver al inicio de sesión",
+      "sentTitle": "Revisa tu correo",
+      "sentBody": "Si hay una cuenta que coincide con el correo que introdujiste, te hemos enviado un enlace para restablecer la contraseña con los siguientes pasos. Revisa tu bandeja de entrada y la carpeta de spam.",
+      "error": "No pudimos enviar ese correo de restablecimiento. Inténtalo de nuevo."
+    },
+    "denied": {
+      "title": "No tienes acceso a esta área",
+      "body": "Has iniciado sesión como {role}. Este espacio es para un rol distinto: ve a tu propio panel o inicia sesión con la cuenta correcta.",
+      "goToDashboard": "Ir a mi panel",
+      "switchAccount": "Iniciar sesión con otra cuenta"
+    },
+    "shell": {
+      "signedInAs": "Sesión iniciada como {name}",
+      "signOut": "Cerrar sesión",
+      "openDesignSystem": "Sistema de diseño"
+    },
+    "pin": {
+      "createTitle": "Crea un PIN para {name}",
+      "createSubtitle": "Un PIN de 4 dígitos mantiene seguro el espacio de aprendizaje de {name}.",
+      "confirmTitle": "Confirma el PIN",
+      "confirmSubtitle": "Ingresa los mismos 4 dígitos otra vez para confirmar.",
+      "mismatch": "No coinciden — intentémoslo de nuevo.",
+      "doneTitle": "¡{name} ya está listo! 🎉",
+      "enterStage": "Entrar al escenario de aprendizaje"
     },
     "verify": {
       "checkInboxTitle": "Revisa tu bandeja de entrada",
@@ -279,38 +311,6 @@
       "breached": "Esta contraseña apareció en una filtración de datos conocida. Elige una diferente.",
       "reused": "Has usado esta contraseña recientemente. Elige una que no hayas usado antes.",
       "missingDiversity": "Incluye al menos tres de: minúsculas, mayúsculas, números y símbolos."
-    },
-    "admin": {
-      "badge": "Administrador",
-      "spedBadge": "Responsable de SPED"
-    },
-    "adultPanel": {
-      "body": "Desde las actualizaciones de progreso hasta el apoyo personalizado, AIVO Learning te ofrece las herramientas y la información para acompañar cada paso del proceso de aprendizaje.",
-      "heading": "Estamos aquí para ayudar a tu estudiante a prosperar.",
-      "trust": "Distritos escolares de todo el país confían en AIVO para mantener los datos de las familias seguros y protegidos."
-    },
-    "denied": {
-      "body": "Has iniciado sesión como {role}. Este espacio es para un rol distinto: ve a tu propio panel o inicia sesión con la cuenta correcta.",
-      "goToDashboard": "Ir a mi panel",
-      "switchAccount": "Iniciar sesión con otra cuenta",
-      "title": "No tienes acceso a esta área"
-    },
-    "district": {
-      "backToFamilies": "¿Familia o estudiante? Usa el inicio de sesión estándar",
-      "badge": "Personal del distrito y la escuela",
-      "orgSso": "Continuar con el SSO de tu distrito",
-      "panelBody": "Gestiona escuelas, aulas y estudiantes desde un único panel seguro. Creado para quienes dirigen la educación K-12.",
-      "panelHeading": "Herramientas que crecen con tu distrito.",
-      "signin": "Iniciar sesión",
-      "subtitle": "Para administradores de distrito, administradores escolares y responsables de SPED.",
-      "title": "Inicia sesión en AIVO para distritos",
-      "useOrgBody": "Si tu distrito ha configurado el inicio de sesión único, usa tu cuenta de trabajo a través del proveedor de identidad de tu distrito.",
-      "useOrgTitle": "Usa tu cuenta del distrito"
-    },
-    "shell": {
-      "openDesignSystem": "Sistema de diseño",
-      "signedInAs": "Sesión iniciada como {name}",
-      "signOut": "Cerrar sesión"
     },
     "mfa": {
       "title": "Verifica que eres tú",
@@ -483,7 +483,8 @@
       "requestCta": "Solicitar revisión de acceso",
       "requestSent": "Solicitud recibida. Alguien del equipo te responderá en un día hábil.",
       "requestFailed": "No pudimos enviarla en este momento. Inténtalo de nuevo en un momento — no se perdió nada.",
-      "switchMethod": "Iniciar sesión de otra forma"
+      "switchMethod": "Iniciar sesión de otra forma",
+      "cta": "Iniciar la revisión"
     },
     "legacy": {
       "clerkRequiredTitle": "Ahora inicias sesión con tu escuela",
@@ -561,7 +562,11 @@
       "statusIdentity": "Identidad confirmada",
       "statusAccess": "Acceso de familia y escuela — no se pudo cargar",
       "attemptCaption": "Intento {attempt} de {max} — ya lo reintentamos {prior} {prior, plural, one {vez} other {veces}} por ti.",
-      "almostThere": "Ya casi está"
+      "almostThere": "Ya casi está",
+      "rateTitle": "Démosle un momento",
+      "rateBody": "Estamos recibiendo más inicios de sesión de lo habitual. Lo intentaremos de nuevo automáticamente en {seconds} segundos.",
+      "tryNow": "Intentar ahora",
+      "offlineIntact": "No hay nada que repetir — tu código ya funcionó."
     },
     "bootstrap": {
       "title": "Te damos la bienvenida a Aivo Learning",
@@ -587,7 +592,11 @@
       "multiSchools": "{name} · {count, plural, one {# escuela} other {# escuelas}}",
       "learnersHeading": "Estudiantes",
       "learnerSub": "Continuar al acceso para estudiantes",
-      "grantNote": "Aquí solo aparecen los roles que un administrador ha concedido."
+      "grantNote": "Aquí solo aparecen los roles que un administrador ha concedido.",
+      "lastUsed": "La última vez",
+      "restoredNote": "Estás en el espacio de {learnerName} porque estuviste aquí la última vez. ¿No es correcto?",
+      "switchLearner": "Cambiar de estudiante",
+      "dismiss": "Descartar"
     },
     "invite": {
       "title": "Tienes una invitación",
@@ -694,6 +703,15 @@
       "body": "Para protegernos de registros automatizados, las cuentas nuevas se crean en aivolearning.com. Crea la tuya allí y luego vuelve aquí para iniciar sesión.",
       "cta": "Abrir aivolearning.com",
       "back": "Volver a iniciar sesión"
+    },
+    "fault": {
+      "title": "Tuvimos un problema de nuestro lado",
+      "body": "Tu identidad está verificada y tu cuenta está intacta — un problema de configuración en nuestros servidores detuvo el último paso. Nuestro equipo ya fue alertado automáticamente.",
+      "refLabel": "Referencia de soporte",
+      "copyRef": "Copiar",
+      "refCopied": "Referencia copiada",
+      "primary": "Intentar una vez más",
+      "status": "Ver el estado del sistema"
     }
   },
   "onboarding": {

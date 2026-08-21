@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Check, ArrowRight, ChevronDown, Home, Users, Sparkles, Building2, Target } from "lucide-react";
 import { PLAN_CATALOG_VERSION, ADDON_CATALOG_VERSION, isPlanId, isSelfServePlan } from "@aivo/billing-entitlements";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { appHostUrl } from "@/lib/marketing-links";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema,
   breadcrumbSchema, faqSchema, pricingProductSchema,
@@ -35,8 +36,12 @@ interface AddOnCard { id: string; eyebrow: string; name: string; tagline: string
 function tierHref(tier: Tier): string {
   if (tier.contact) return "/contact";
   const plan = tier.plan ?? "";
-  if (isPlanId(plan) && (plan === "free" || isSelfServePlan(plan))) return `/signup?plan=${plan}`;
-  return "/signup";
+  // Signup lives on the app host only (contract 02/D3): absolute links, not
+  // relative paths that would 308 through the middleware.
+  if (isPlanId(plan) && (plan === "free" || isSelfServePlan(plan))) {
+    return appHostUrl(`/signup?plan=${plan}`);
+  }
+  return appHostUrl("/signup");
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -157,7 +162,7 @@ export default async function PricingPage() {
                   <p className="mt-4 text-[14.5px] leading-relaxed text-[#5B5470]">{addon.description}</p>
                   <div className="mt-5 font-heading text-[34px] font-bold leading-none text-[#1C1733]">{addon.price}<span className="text-base font-semibold text-[#6B6383]">{addon.per}</span></div>
                   <div className="mt-6 flex flex-wrap items-center gap-4">
-                    <Link href="/signup" className="inline-flex items-center gap-2 rounded-input bg-gradient-primary px-6 py-3 font-heading text-[15px] font-semibold text-white shadow-purple transition hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{addon.cta} <ArrowRight className="size-4" aria-hidden /></Link>
+                    <Link href={appHostUrl("/signup")} className="inline-flex items-center gap-2 rounded-input bg-gradient-primary px-6 py-3 font-heading text-[15px] font-semibold text-white shadow-purple transition hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{addon.cta} <ArrowRight className="size-4" aria-hidden /></Link>
                     <Link href="/focus" className="inline-flex items-center gap-1.5 font-heading text-[14.5px] font-semibold text-primary hover:text-primary-dark">{addon.learnMore} <ArrowRight className="size-4" aria-hidden /></Link>
                   </div>
                 </div>

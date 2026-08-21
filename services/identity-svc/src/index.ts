@@ -10,6 +10,7 @@ import fastifyStatic from "@fastify/static";
 import { promises as fsp } from "node:fs";
 import fs from "node:fs";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { createDb } from "@aivo/db";
@@ -71,7 +72,8 @@ import {
   getAvatarObjectFromS3,
 } from "./lib/avatar-storage.js";
 import { registerDistrictTenantScope } from "./hooks/require-district-admin.js";
-import { assertClerkBootConfig } from "./lib/clerk/config.js";
+import { assertClerkBootConfig, clerkEnabled } from "./lib/clerk/config.js";
+import { clerkSchemaGate } from "./lib/clerk/schema-readiness.js";
 import { registerClerkExchangeRoutes } from "./routes/clerk-exchange.js";
 import { registerClerkReviewRoutes } from "./routes/clerk-review.js";
 import { registerClerkWebhookRoutes } from "./routes/clerk-webhooks.js";
@@ -210,6 +212,27 @@ export async function buildApp() {
 
   const db = createDb(dbUrl);
 
+  // Clerk schema gate, boot edition (workstream 3): when the Clerk door is
+  // open, name any missing 0228_clerk_adult_authentication object in the
+  // boot log immediately — the /ready probe refuses readiness on the same
+  // report, so a rollout onto an unmigrated database stalls loudly instead
+  // of 500ing the first adult exchange. Deliberately non-fatal here: the
+  // legacy door must keep serving, and readiness (not a crash loop) is the
+  // enforcement point.
+  if (clerkEnabled() && dbUrl) {
+    void clerkSchemaGate(db).then((report) => {
+      if (report.ok) {
+        logger.info("clerk schema gate: all 0228_clerk_adult_authentication objects present");
+      } else {
+        logger.error(
+          { missing: report.missing },
+          "clerk schema gate: REQUIRED SCHEMA MISSING — /ready will refuse until " +
+            "migration 0228_clerk_adult_authentication is applied to this DATABASE_URL",
+        );
+      }
+    });
+  }
+
   // Durable single-use step-up jti ledger (replay protection). Must be
   // wired before any route can verify a step-up token: in production and
   // staging checkAndConsumeJti refuses to run without it (fail closed —
@@ -223,6 +246,17 @@ export async function buildApp() {
     // bucket and triggering 429 storms on the parent dashboard. Trust
     // X-Forwarded-For so request.ip resolves to the real client IP.
     trustProxy: true,
+    // Correlation (workstream 6): adopt the web bridge's x-request-id as
+    // req.id so one id threads browser → bridge → this service's logs, and
+    // the support reference (lib/support-ref.ts) hashes identically on both
+    // tiers. Shape-validated — an arbitrary header value must never reach
+    // logs — and anything else falls back to a fresh UUID.
+    genReqId: (req) => {
+      const h = req.headers["x-request-id"];
+      return typeof h === "string" && /^[A-Za-z0-9._-]{8,64}$/.test(h)
+        ? h
+        : randomUUID();
+    },
   });
 
   // Structured request logging + /metrics for Prometheus scrape (Supp A).

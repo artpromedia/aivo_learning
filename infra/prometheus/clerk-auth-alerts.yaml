@@ -57,6 +57,68 @@ spec:
               Rollback decision tree: docs/auth/clerk-rollback-runbook.md.
             runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
 
+        - alert: ClerkExchangeDeterministicFault
+          expr: |
+            sum by (code) (increase(clerk_exchange_fault_total{code=~"schema_missing|db_permission"}[5m])) > 0
+          labels:
+            severity: page
+            team: identity
+          annotations:
+            summary: "Deterministic Clerk exchange fault ({{ $labels.code }}) — every affected sign-in is 500ing"
+            description: |
+              identity-svc's Clerk identity resolution THREW with a
+              deterministic operator cause (design contract 08: fire on FIRST
+              occurrence, before any user retry — no `for:` clause on purpose).
+                schema_missing  → migration 0228_clerk_adult_authentication is
+                                  not applied to this environment's DATABASE_URL
+                                  (42P01/42703). Apply it via
+                                  `pnpm --filter @aivo/db run db:migrate`; the
+                                  /ready probe refuses readiness on the same gate.
+                db_permission   → the service's database role lost privileges on
+                                  a required relation (42501).
+              These do NOT heal between retries — users see the X.fault card
+              with a support reference (hash of the request id; grep the
+              identity-svc log for the `ref` field to find the full error).
+              Triage: docs/auth/clerk-exchange-triage.md.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
+
+        - alert: ClerkExchangeResolutionThrowing
+          expr: |
+            sum(increase(clerk_exchange_fault_total[10m])) > 3
+          for: 5m
+          labels:
+            severity: page
+            team: identity
+          annotations:
+            summary: "Clerk identity resolution is throwing (500 exchange_failed) — any code"
+            description: |
+              More than 3 resolution throws in 10 minutes, whatever the
+              classified code (db_unavailable / resolution_error included).
+              This is the exact signature of the production incident: the
+              browser finishes Clerk verification and POST
+              /api/auth/clerk/session answers 500 {"error":"exchange_failed"}.
+              Break down: sum by (code) (increase(clerk_exchange_fault_total[10m]))
+              and read the `clerk-exchange: identity resolution threw` error
+              log (fields: name/code/table/constraint/faultCode/ref).
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
+
+        - alert: ClerkAuditAppendFailing
+          expr: |
+            sum(increase(clerk_audit_append_failure_total[15m])) > 0
+          for: 5m
+          labels:
+            severity: ops
+            team: identity
+          annotations:
+            summary: "Audit appends on the Clerk resolution path are failing"
+            description: |
+              appendAudit threw while recording a collision / invite acceptance
+              / bootstrap. Sign-ins still complete (the typed outcome stands —
+              converting a lost audit line into a 500 was a live incident
+              path), but the audit trail is incomplete: fix the audit chain and
+              backfill from the context label + identity-svc error logs.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"
+
         - alert: ClerkIdentityCollisionSpike
           expr: |
             sum(increase(clerk_identity_collision_total[1h])) > 10
@@ -216,3 +278,42 @@ spec:
               server-side proxy for the same failure mode is
               clerk_exchange_failure_total broken down by reason.
             runbook_url: "https://docs.aivolms.com/runbooks/clerk-mobile-auth"
+
+    - name: web-clerk-bridge.slo
+      interval: 30s
+      rules:
+        # Metric source: apps/web/src/lib/auth/fault-metrics.ts, scraped from
+        # web-learner pods at /api/metrics/auth (prometheus.io/* pod
+        # annotations in infra/k8s/web/base/web-learner.yaml). The counter is
+        # PER-POD and resets to zero whenever a pod restarts — increase() is
+        # counter-reset-aware, so restarts neither fire nor mask this rule.
+        - alert: IdentityBridgeDeterministicFault
+          expr: |
+            sum by (reason) (increase(identity_exchange_deterministic_fault_total[5m])) > 0
+          labels:
+            severity: page
+            team: identity
+          annotations:
+            summary: "Web session bridge deterministic fault ({{ $labels.reason }}) — affected Clerk sign-ins are failing"
+            description: |
+              The web tier's Clerk session bridge (apps/web POST
+              /api/auth/clerk/session) hit a deterministic operator fault
+              (fires on FIRST occurrence — no `for:` clause on purpose, same
+              contract as ClerkExchangeDeterministicFault):
+                identity_unconfigured → IDENTITY_SVC_URL is not set on this
+                                        web deployment (the rendered-env gate
+                                        scripts/ci/verify-rendered-web-env.mjs
+                                        pins it pre-merge; check for a drifted
+                                        in-cluster aivo-svc-urls ConfigMap).
+                session_write_failed  → the exchange SUCCEEDED but sealing the
+                                        aivo_session cookie threw (missing or
+                                        placeholder COOKIE_SECRET/AUTH_SECRET
+                                        in aivo-common-env).
+                bridge_failed         → the bridge route threw unexpectedly.
+              Every count has a matching web-learner log line of the form
+                [clerk-session] <error>: <detail> (requestId= ref=)
+              — grep the web-learner pods for `[clerk-session]` and match the
+              `ref` to the support reference on the user's fault card.
+              identity_unreachable is deliberately NOT counted here (transient
+              network state); it stays visible in the same log stream.
+            runbook_url: "https://docs.aivolms.com/runbooks/clerk-exchange"

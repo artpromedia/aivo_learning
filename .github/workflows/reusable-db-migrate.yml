@@ -15,6 +15,10 @@ name: reusable-db-migrate
 #   - REFUSES a forceful schema push in production (e.g. prisma db push / --force
 #     / --accept-data-loss). Production schema changes must go through versioned
 #     migrations.
+#   - verify_only=true runs ONLY the identity-svc Clerk schema compatibility
+#     gate (verify:clerk-schema --require-clerk) over the same cluster tunnel —
+#     read-only, no backup, no journal backfill, no migration. Used by the
+#     deploy pipelines as pre-deploy gate G5; it never applies anything.
 
 on:
   workflow_call:
@@ -31,6 +35,11 @@ on:
         description: "Target Kubernetes namespace (aivo-staging | aivo-prod)"
         type: string
         required: true
+      verify_only:
+        description: "Run ONLY the identity-svc Clerk schema gate (verify:clerk-schema --require-clerk) — read-only; skips backup, backfill and migration. `action` is validated but otherwise ignored."
+        type: boolean
+        required: false
+        default: false
     secrets:
       KUBE_CONFIG:
         description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
@@ -114,7 +123,14 @@ jobs:
           cache: pnpm
 
       - name: Install @aivo/db workspace (lockfile-pinned)
+        if: ${{ !inputs.verify_only }}
         run: pnpm install --frozen-lockfile --filter @aivo/db...
+
+      # The verify-only gate runs an identity-svc tsx script, which needs the
+      # identity workspace (and its workspace deps, @aivo/db included).
+      - name: Install @aivo/identity-svc workspace (lockfile-pinned, verify_only)
+        if: ${{ inputs.verify_only }}
+        run: pnpm install --frozen-lockfile --filter @aivo/identity-svc...
 
       - name: Write kubeconfig (fail closed if empty)
         env:
@@ -142,6 +158,40 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: bash scripts/ops/db-cluster-tunnel.sh up
 
+      # Pre-deploy schema compatibility gate (G5, verify_only path). Proves —
+      # against the exact DATABASE_URL identity-svc will serve from — that
+      # every object of migration 0228_clerk_adult_authentication exists,
+      # BEFORE the deploy pipeline rolls identity-svc. Exit 1 = objects
+      # missing (each named on stderr), exit 2 = database unreachable; both
+      # fail this job and therefore the calling deploy. Read-only by design:
+      # this gate NEVER applies migrations — the operator dispatches
+      # migrations.yml and re-runs the deploy.
+      - name: Verify identity Clerk schema (read-only gate — fail closed)
+        if: ${{ inputs.verify_only }}
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          # DATABASE_URL arrives via GITHUB_ENV from the tunnel step above.
+          # Same prelude as identity-svc's own test script: @aivo/db must be
+          # built before its dist entry can be imported.
+          pnpm --filter @aivo/db run build:if-stale
+          if ! pnpm --filter @aivo/identity-svc run verify:clerk-schema -- --require-clerk; then
+            {
+              echo "### Identity schema gate (G5): FAILED — ${ENVIRONMENT}"
+              echo ""
+              echo "The database at this environment's DATABASE_URL is missing objects from"
+              echo "migration 0228_clerk_adult_authentication, or is unreachable (the step log"
+              echo "above names each missing object). Deploying identity-svc now would 500"
+              echo "every Clerk sign-in and its /ready gate would stall the rollout."
+              echo ""
+              echo "**Dispatch \`migrations.yml\` (environment=${ENVIRONMENT}, action=migrate) first,"
+              echo "then re-run this deploy.** This gate never auto-applies migrations."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "### Identity schema gate (G5): OK — ${ENVIRONMENT} carries all 0228_clerk_adult_authentication objects." >> "$GITHUB_STEP_SUMMARY"
+
       # One-time journal remediation for long-lived databases whose
       # drizzle bookkeeping fell behind the schema (staging: 5 rows vs 180
       # journal entries). backfill-journal proves per statement which
@@ -152,7 +202,7 @@ jobs:
       # entries (verified before commit). Both write a full classification
       # report into migrations-audit/ (picked up by the artifact upload).
       - name: Backfill drizzle journal (evidence-based, fail closed)
-        if: ${{ inputs.action == 'backfill-journal' || inputs.action == 'backfill-journal-heal' }}
+        if: ${{ !inputs.verify_only && (inputs.action == 'backfill-journal' || inputs.action == 'backfill-journal-heal') }}
         env:
           ACTION: ${{ inputs.action }}
           ENVIRONMENT: ${{ inputs.environment }}
@@ -189,7 +239,7 @@ jobs:
             --report "migrations-audit/${stamp}-${ENVIRONMENT}-${ACTION}.json"
 
       - name: Run migration preflight (fail closed)
-        if: ${{ inputs.action != 'backfill-journal' && inputs.action != 'backfill-journal-heal' }}
+        if: ${{ !inputs.verify_only && inputs.action != 'backfill-journal' && inputs.action != 'backfill-journal-heal' }}
         env:
           ENVIRONMENT: ${{ inputs.environment }}
           ACTION: ${{ inputs.action }}
@@ -235,8 +285,10 @@ jobs:
       # (if: always) so we capture the audit record, and it is a HARD ERROR when
       # no evidence file is present — a migration that ran without leaving a
       # durable audit record is a compliance gap, not a warning.
+      # verify_only is exempt: the read-only schema gate touches nothing and
+      # writes no migrations-audit/ file, so requiring one would always fail.
       - name: Upload migration-cycle evidence (missing evidence is an ERROR)
-        if: always()
+        if: ${{ always() && !inputs.verify_only }}
         uses: actions/upload-artifact@v4
         with:
           name: migration-audit-${{ inputs.environment }}-${{ inputs.action }}-${{ github.run_id }}
