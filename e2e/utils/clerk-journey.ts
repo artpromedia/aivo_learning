@@ -94,6 +94,7 @@ export type ClerkCohortKind =
   | "duplicate_email"
   | "duplicate_phone"
   | "staff"
+  | "platform_prelink"
   | "deactivate"
   | "suspend_tenant"
   | "pin_tenant";

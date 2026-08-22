@@ -19,7 +19,17 @@ import { clerkSchemaGate } from "../lib/clerk/schema-readiness.js";
  * stalls with the previous ReplicaSet still serving, instead of the new pods
  * crash-looping and taking legacy sign-in down with them. The response body
  * names the missing objects (table/column names only — never data).
+ *
+ * Every payload also carries `sha` — the build commit from GIT_SHA /
+ * AGENT_BUILD_SHA (docker/Dockerfile.service, supplied as GIT_COMMIT by the
+ * image workflow). Before this, "does production identity-svc serve the fix"
+ * was unanswerable from outside (red-team WS-R3): apps/web exposed its SHA at
+ * /api/health but identity-svc did not. A commit id discloses nothing an
+ * attacker can use that the public repo does not already show.
  */
+const buildSha = (): string | null =>
+  process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null;
+
 export async function registerHealthRoutes(app: FastifyInstance) {
   const dbCheckFor = (db: any) =>
     db
@@ -44,7 +54,7 @@ export async function registerHealthRoutes(app: FastifyInstance) {
       service: "identity-svc",
       db: dbCheckFor(db),
     });
-    reply.code(result.status === "healthy" ? 200 : 503).send(result);
+    reply.code(result.status === "healthy" ? 200 : 503).send({ ...result, sha: buildSha() });
   };
   app.get("/health", liveness);
   app.get("/healthz", liveness);
@@ -71,7 +81,7 @@ export async function registerHealthRoutes(app: FastifyInstance) {
             }
           : undefined,
     });
-    reply.code(result.status === "healthy" ? 200 : 503).send(result);
+    reply.code(result.status === "healthy" ? 200 : 503).send({ ...result, sha: buildSha() });
   };
   app.get("/ready", readiness);
   app.get("/api/auth/ready", readiness);

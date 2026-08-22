@@ -848,7 +848,7 @@ journeys:
       webPlaywrightSpec: e2e/tests/plane/plane-shell.plane.spec.ts
 
   # ── Clerk adult-auth rollout (WS-6, ADR 0022) ──────────────────────────────
-  # The 18-journey matrix lives in e2e/tests/staging/clerk-adult-journeys
+  # The 20-journey matrix lives in e2e/tests/staging/clerk-adult-journeys
   # .spec.ts (staging-chromium lane; every journey self-skips without
   # E2E_BASE_URL and certification mode turns gated skips red). These entries
   # carry NO fixtureAliases: their cohorts are seeded through the WS-6
@@ -1136,6 +1136,34 @@ journeys:
       - auth-lifecycle-card
       - auth-lifecycle-notify-admin
       - auth-exchange-failed
+    evidence:
+      webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+
+  - id: clerk-platform-surface-containment
+    role: platform-admin
+    feature: authentication
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /signin
+    mobileScreen: null
+    approvedSurfaceDifference: PE-01 web handoff — the control plane is desktop-only; mobile renders copy-only terminal state, never a deep link
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites:
+      - /api/auth/clerk/session
+    expectedStates:
+      success: not applicable — the only success is the controlled refusal (asserted by forbidden); a platform-plane identity never receives a customer session
+      empty: not applicable — the typed refusal envelope must render the handoff card, never an empty exchange shell
+      wrongRole: this journey IS the wrong-surface path — a pre-linked PLATFORM_ADMIN completes Clerk sign-in on the customer app
+      forbidden: the exchange answers 403 platform_surface_required with the control-plane door in `next`; no aivo_session cookie, no access token, and the browser renders the "Continue to the AIVO control plane" card instead of the pre-fix /admin → /signin redirect loop
+      notFound: the refusal discloses the door only to the verified platform identity itself (§17 carve-out); unauthenticated paths still see nothing
+      offlineOrServerError: the refusal is terminal and deterministic — zero auto-retries, the Clerk session is kept
+    backCancelBehavior: sign-out returns to the unified start; the CTA leaves for the isolated control plane, never a customer dashboard
+    requiredAuditEvent: null
+    requiredTestIds:
+      - auth-platform-handoff
     evidence:
       webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
 

@@ -66,6 +66,8 @@ export type ClerkExchangeResult =
       deterministic?: boolean;
       /** Parsed Retry-After seconds on 429 responses. */
       retryAfterSeconds?: number;
+      /** The supported door on a platform_surface_required refusal (WS-R1). */
+      next?: string;
     };
 
 /** identity-svc roles are UPPERCASE; the web Role union is lowercase. */
@@ -179,6 +181,7 @@ export async function exchangeClerkToken(
       ...(typeof rec.ref === "string" ? { ref: rec.ref } : {}),
       ...(typeof rec.deterministic === "boolean" ? { deterministic: rec.deterministic } : {}),
       ...(retryAfterSeconds !== undefined ? { retryAfterSeconds } : {}),
+      ...(typeof rec.next === "string" ? { next: rec.next } : {}),
     };
   }
   const data = parsed as ClerkExchangeSuccess | null;

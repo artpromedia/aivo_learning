@@ -193,6 +193,17 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
     const extra: Record<string, unknown> = {};
     if (result.code) extra.code = result.code;
     if (typeof result.deterministic === "boolean") extra.deterministic = result.deterministic;
+    // The platform refusal's typed contract carries the supported door
+    // (WS-R1). Relayed ONLY for that error and only when it is an https URL —
+    // the browser card still renders its own configured URL; this keeps the
+    // envelope truthful for API consumers and the certification journey.
+    if (
+      result.error === "platform_surface_required" &&
+      typeof result.next === "string" &&
+      /^https:\/\//.test(result.next)
+    ) {
+      extra.next = result.next;
+    }
     // In the body as well as the header: the client state machine reads the
     // parsed envelope, not response headers.
     if (result.retryAfterSeconds !== undefined) extra.retryAfterSeconds = result.retryAfterSeconds;

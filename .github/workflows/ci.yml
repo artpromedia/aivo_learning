@@ -215,6 +215,19 @@ jobs:
       - name: Unbound native fetch gate
         run: node scripts/ci/check-unbound-fetch.mjs
 
+      # identity_links rows are minted only by the sanctioned trust paths
+      # (verified-identifier match, conflict refusals, migration ledger,
+      # audit event). The runbook's "no SQL inserts — ever" rule was prose
+      # only; this makes it structural for the codebase side.
+      - name: identity_links sanctioned-writers gate
+        run: node scripts/ci/check-identity-links-writes.mjs
+
+      # The executable journey contract (e2e/journeys/journey-manifest.yaml)
+      # had a validator that no workflow invoked, so the manifest could
+      # silently drift from the specs and evidence it describes.
+      - name: Journey manifest gate
+        run: node scripts/ci/check-journey-manifest.mjs --quiet
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

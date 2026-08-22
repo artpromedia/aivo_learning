@@ -1434,6 +1434,46 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
           await verifiedContact(db, user.id, "email", email);
           return reply.send({ userId: user.id, tenantId: user.tenantId });
         }
+        // WS-R1 / J20: a PLATFORM-PLANE holder with the sanctioned ledger
+        // pre-link (gate 2), so the exchange RESOLVES the identity and the
+        // route's platform_surface_required refusal — not an unlinked 409 —
+        // is what the journey exercises. Mirrors ledger_prelink, but the user
+        // is a control-plane operator, never a parent family.
+        case "platform_prelink": {
+          if (!wantEmail()) return;
+          const subject = String(body.clerkUserId ?? "");
+          if (!subject.startsWith("user_")) {
+            return reply.status(400).send({ error: "clerkUserId (user_…) required" });
+          }
+          const tenant = await ensureFixtureDistrictTenant(db);
+          const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          const user =
+            existing ??
+            (
+              await db
+                .insert(users)
+                .values({
+                  email,
+                  name: "E2E Platform Operator",
+                  role: "PLATFORM_ADMIN" as any,
+                  tenantId: tenant.id,
+                  emailVerified: true,
+                  mfaEnabled: false,
+                } as any)
+                .returning()
+            )[0];
+          await verifiedContact(db, user.id, "email", email);
+          await db
+            .insert(clerkMigrationLedger)
+            .values({
+              userId: user.id,
+              clerkUserId: subject,
+              status: "created",
+              migrationRunId: "e2e-fixture",
+            } as any)
+            .onConflictDoNothing();
+          return reply.send({ userId: user.id, tenantId: user.tenantId });
+        }
         // Cohort 11 signals — each names the human who can undo it.
         case "deactivate": {
           if (!wantEmail()) return;

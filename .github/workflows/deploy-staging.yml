@@ -512,14 +512,14 @@ jobs:
           MIN_JOURNEYS: "10"
         run: node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
 
-      # WS-6 Clerk adult journey matrix (19 journeys, per-flow identity
+      # WS-6 Clerk adult journey matrix (20 journeys, per-flow identity
       # invariants — e2e/tests/staging/clerk-adult-journeys.spec.ts). Runs
       # certification-HARD once its prerequisites are provisioned (closure
       # artifact gate 3, owner e2e-platform): the staging fixture token and
       # Clerk test mode. Until they exist this step reports pending and exits
       # 0 — the core journey lane above stays the deploy gate — and the moment
       # they are provisioned the matrix runs with E2E_REQUIRE_STAGING_CREDS=1
-      # (partial provisioning fails loud) plus its own all-19 ran-count assert.
+      # (partial provisioning fails loud) plus its own all-20 ran-count assert.
       - name: Clerk adult journey matrix (certification-hard when provisioned)
         working-directory: e2e
         env:
@@ -542,7 +542,7 @@ jobs:
           # Preserve the core lane's report before this run overwrites it.
           cp journey-results.json journey-results.core.json || true
           if [ -z "${E2E_FIXTURE_AUTH_TOKEN}" ] || [ "${E2E_CLERK_TEST_MODE}" != "1" ]; then
-            echo "::notice title=Clerk journey matrix pending provisioning::STAGING_FIXTURE_AUTH_TOKEN (secret) and STAGING_CLERK_TEST_MODE=1 (variable) are not configured, so the 19-journey Clerk matrix stays PENDING — not certified (docs/auth/clerk-adult-auth-closure.md, gate 3, owner e2e-platform)."
+            echo "::notice title=Clerk journey matrix pending provisioning::STAGING_FIXTURE_AUTH_TOKEN (secret) and STAGING_CLERK_TEST_MODE=1 (variable) are not configured, so the 20-journey Clerk matrix stays PENDING — not certified (docs/auth/clerk-adult-auth-closure.md, gate 3, owner e2e-platform)."
             exit 0
           fi
           export E2E_REQUIRE_STAGING_CREDS=1
@@ -557,7 +557,7 @@ jobs:
           # via the exit code.
           npx playwright test --project=staging-contract-chromium
           npx playwright test --project=staging-clerk-chromium
-          MIN_JOURNEYS=19 node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
+          MIN_JOURNEYS=20 node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
 
       - name: Upload journey report
         if: ${{ !cancelled() }}

@@ -938,4 +938,74 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
     });
     await expectStillSignedOut(page, journey);
   });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // J20 · platform surface containment (red-team WS-R1; identity-svc
+  // clerk-exchange.ts platform gate): a PRE-LINKED PLATFORM_ADMIN — the one
+  // lane privileged accounts may legitimately hold a Clerk identity through
+  // (sanctioned ledger adoption) — completes Clerk sign-in on the CUSTOMER
+  // app. The exchange must answer the typed terminal
+  // 403 {error: platform_surface_required, next: <control-plane login>},
+  // mint NO aivo_session and NO access token, and the browser must render the
+  // controlled "Continue to the AIVO control plane" handoff card — never the
+  // pre-fix /admin → /signin redirect loop. The ledger link itself IS
+  // adopted (adoption is sanctioned; the CUSTOMER SESSION is what is
+  // refused), which also proves refusal-after-resolution, not a 409.
+  // Same deterministic-subject design as J5: hold the first exchange, read
+  // the browser's own {sub}, seed the platform pre-link, release.
+  // ───────────────────────────────────────────────────────────────────────────
+  test("J20 platform admin on the customer app → 403 platform_surface_required, no session, handoff card", async ({ page, context }) => {
+    requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
+    requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
+    const journey = "J20 platform surface handoff";
+    const api = page.request;
+    const email = clerkTestEmail("j20-platform");
+
+    let seededUserId: string | undefined;
+    let held: { released: Promise<void> } | null = null;
+    if (CLERK_SUBJECT) {
+      const seed = await seedCohort(api, { kind: "platform_prelink", email, clerkUserId: CLERK_SUBJECT });
+      seededUserId = seed.userId;
+    } else {
+      held = holdExchange(page, async () => {
+        const claims = await clerkTokenClaims(page);
+        const seed = await seedCohort(api, { kind: "platform_prelink", email, clerkUserId: claims.sub });
+        seededUserId = seed.userId;
+      });
+    }
+
+    const exchange = await signInWithClerkEmailCode(page, email);
+    if (held) await held.released; // surface a failed platform seed as ITS error
+    const claims = await clerkTokenClaims(page);
+
+    // The controlled terminal state: the handoff card, never a customer
+    // dashboard and never the redirect loop.
+    await expect(
+      page.getByTestId("auth-platform-handoff"),
+      `[${journey}] the control-plane handoff card must render on the refusal`,
+    ).toBeVisible({ timeout: 30_000 });
+
+    // The typed contract names the one supported door.
+    expect(
+      String((exchange.body as { next?: unknown } | null)?.next ?? ""),
+      `[${journey}] the refusal envelope must carry the control-plane door in \`next\``,
+    ).toMatch(/^https:\/\//);
+
+    await assertClerkJourney({
+      journey,
+      page,
+      context,
+      api,
+      exchange,
+      status: 403,
+      error: "platform_surface_required",
+      email,
+      expectedUsers: 1, // the operator row only — never a shadow parent
+      expectedUuid: seededUserId,
+      subject: claims.sub,
+      expectedLinks: 1, // sanctioned ledger adoption happened; the SESSION did not
+      sessionCookie: false,
+    });
+    await expectStillSignedOut(page, journey);
+  });
 });
