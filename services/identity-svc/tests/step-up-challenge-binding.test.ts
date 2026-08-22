@@ -123,7 +123,9 @@ test(
     const { app, db, mintAccessToken } = await bootstrap();
     const { tenant, user, base32Secret } = await seedTotpUser(db);
     try {
-      const bearer = await mintAccessToken(db, user);
+      // Round 9: the bearer carries the stable login-session id the
+      // challenge binds to.
+      const bearer = await mintAccessToken(db, user, "15m", { sid: crypto.randomUUID() });
       const challengeToken = await initiateTotp(app, bearer);
       const code = await totpCode(base32Secret);
 
@@ -148,7 +150,7 @@ test(
 
       // Truthful claims: TOTP completion says totp, never "pwd".
       const { verifyJWT } = await import("@aivo/security");
-      const claims = (await verifyJWT(winners[0].json.stepUpToken)) as any;
+      const claims = (await verifyJWT(winners[0].json.stepUpToken, { tokenUse: "exchange" })) as any;
       assert.equal(claims.factor, "totp");
       assert.deepEqual(claims.amr, ["otp", "mfa"]);
       assert.equal(claims.acr, "aal2");
@@ -201,7 +203,7 @@ test(
     try {
       const { regenerateRecoveryCodes } = await import("../src/services/mfa-recovery.js");
       const codes = await regenerateRecoveryCodes(db, user.id);
-      const bearer = await mintAccessToken(db, user);
+      const bearer = await mintAccessToken(db, user, "15m", { sid: crypto.randomUUID() });
       const challengeToken = await initiateTotp(app, bearer);
 
       const res = await app.inject({
@@ -212,7 +214,7 @@ test(
       });
       assert.equal(res.statusCode, 200, res.body);
       const { verifyJWT } = await import("@aivo/security");
-      const claims = (await verifyJWT((res.json() as any).stepUpToken)) as any;
+      const claims = (await verifyJWT((res.json() as any).stepUpToken, { tokenUse: "exchange" })) as any;
       assert.equal(claims.factor, "recovery", "token names the factor that actually completed");
       assert.deepEqual(claims.amr, ["mfa"], "no pwd, no otp — only what was proven");
       assert.equal(claims.acr, "aal2");
@@ -236,11 +238,11 @@ test(
       // is unreachable in tests); insert the OTP row BOUND to challenge A.
       const { issueStepUpChallenge } = await import("../src/services/step-up.js");
       const ctx = { sub: user.id, tenantId: tenant.id, role: user.role, email: user.email };
-      const bearer0 = await mintAccessToken(db, user);
-      // Round 8: challenges are bound to the sha256 of the exact bearer.
-      const bb = crypto.createHash("sha256").update(bearer0).digest("hex");
-      const a = await issueStepUpChallenge(ctx as any, "user:delete", "email", bb);
-      const b = await issueStepUpChallenge(ctx as any, "user:delete", "email", bb);
+      // Round 9: challenges bind to the bearer's stable sid.
+      const sid = crypto.randomUUID();
+      const bearer0 = await mintAccessToken(db, user, "15m", { sid });
+      const a = await issueStepUpChallenge(ctx as any, "user:delete", "email", sid);
+      const b = await issueStepUpChallenge(ctx as any, "user:delete", "email", sid);
       await db.insert(mfaCodes).values({
         userId: user.id,
         codeHash: hashOtpCode("445566"),
@@ -266,7 +268,7 @@ test(
         payload: { challengeToken: a.challengeToken, emailCode: "445566" },
       });
       assert.equal(ok.statusCode, 200, ok.body);
-      const claims = (await verifyJWT((ok.json() as any).stepUpToken)) as any;
+      const claims = (await verifyJWT((ok.json() as any).stepUpToken, { tokenUse: "exchange" })) as any;
       assert.equal(claims.factor, "email");
       assert.deepEqual(claims.amr, ["otp", "mfa"]);
       assert.equal(claims.acr, "aal2");

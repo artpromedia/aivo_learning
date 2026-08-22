@@ -6,6 +6,30 @@ export interface JWTPayload {
   sub: string;
   tenantId: string;
   role: string;
+  /**
+   * Explicit token family (ninth red-team round). Access tokens carry
+   * "access"; step-up grants carry "step_up". `verifyJWT` refuses any
+   * token whose `token_use` is present but not "access" unless the caller
+   * explicitly opts into exchange-token verification, so a StepUpJWT (or
+   * any other purpose-carrying artifact) can never be presented as an
+   * Authorization bearer. Absent only on pre-rollout access tokens and
+   * BFF re-mints from sessions established before the rollout.
+   */
+  token_use?: "access" | "step_up";
+  /**
+   * Stable login-session id (ninth red-team round): the sessions row id
+   * (or `clerk:<clerk session id>` for Clerk-backed sessions). Survives
+   * access-token refresh and BFF re-mints within the same login session;
+   * a different login session always carries a different sid. Step-up
+   * challenges and grants bind to it.
+   */
+  sid?: string;
+  /** Authentication method references established at login (RFC 8176-style). */
+  amr?: string[];
+  /** Assurance level established at login ("aal1"/"aal2"). */
+  acr?: string;
+  /** Epoch seconds when the primary authentication completed. */
+  auth_time?: number;
   permissions?: string[];
   /**
    * Every role the user may act as (ADR 0020 — single shell, multi-role):
@@ -169,7 +193,12 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
  */
 export interface StepUpChallengeJWT {
   sub: string;
-  tenantId: string;
+  /**
+   * Acting tenant of the DB-derived context, or null for tenant-less
+   * platform operators (ninth red-team round: an absent platform tenant
+   * is null end-to-end — never coerced to "").
+   */
+  tenantId?: string | null;
   role: string;
   purpose: "step-up-challenge";
   scope: StepUpScope;
@@ -186,12 +215,14 @@ export interface StepUpChallengeJWT {
    */
   jti?: string;
   /**
-   * Immutable auth-session binding (eighth red-team round): sha256 of the
-   * exact bearer token that initiated the challenge. Verification and
-   * every consumer require the SAME bearer, so a step-up proof can never
-   * be paired with a different session's bearer.
+   * Stable login-session binding (ninth red-team round, replacing the
+   * raw-bearer sha256 of round 8, which broke on legitimate token
+   * refresh): the `sid` of the access token that initiated the
+   * challenge. Verification requires the completing bearer to carry the
+   * SAME sid — a different login session can never complete it, while a
+   * refreshed/re-minted token of the same session can.
    */
-  bb?: string;
+  sid?: string;
 }
 
 /**
@@ -200,22 +231,41 @@ export interface StepUpChallengeJWT {
  */
 export interface StepUpJWT {
   sub: string;
-  tenantId: string;
-  role: string;
   purpose: "step-up";
+  /**
+   * Explicit token family (ninth red-team round). Always "step_up" on
+   * newly issued grants; validators REQUIRE it, and `verifyJWT`'s default
+   * access policy refuses the token as an Authorization bearer.
+   */
+  token_use?: "step_up";
   scope: StepUpScope;
   /** The factor that ACTUALLY completed the challenge — "recovery" when a
    *  recovery code was used as the fallback (seventh red-team round: the
    *  token must never claim a stronger factor than the one presented). */
   factor: "webauthn" | "totp" | "email" | "recovery";
+  /**
+   * NAMESPACED authorization context (ninth red-team round): the DB-derived
+   * tenant/role the step-up was completed in. Deliberately NOT the
+   * canonical access-token `tenantId`/`role` claim names, so a validator
+   * that reads those claims off a bearer finds nothing here — the token is
+   * structurally useless as an access token. `tenantId` is null for
+   * tenant-less platform operators.
+   */
+  stepUpCtx?: { tenantId: string | null; role: string };
   /** Unique token id used by `requireStepUp` to enforce single-use replay protection. */
   jti?: string;
   /**
-   * Immutable auth-session binding (eighth red-team round): sha256 of the
-   * bearer that completed the challenge. Consumers refuse the token under
-   * any other bearer.
+   * Stable login-session binding (ninth red-team round, replacing the
+   * raw-bearer sha256 of round 8): the `sid` of the session that completed
+   * the challenge. Consumers compare it against the sid of the CURRENT
+   * verified access token, so the grant survives a legitimate token
+   * refresh but never transfers to a different login session.
    */
-  bb?: string;
+  sid?: string;
+  /** Method references proven by THIS exchange (e.g. ["pop","mfa"]). */
+  amr?: string[];
+  /** Assurance level proven by this exchange ("aal2"). */
+  acr?: string;
 }
 
 let privateKey: jose.CryptoKey | Uint8Array;
@@ -295,11 +345,47 @@ export async function signJWT<T extends object = JWTPayload>(
     .sign(privateKey);
 }
 
-export async function verifyJWT<T = JWTPayload>(token: string): Promise<T> {
+export interface VerifyJWTOpts {
+  /**
+   * Which token family the caller expects (ninth red-team round).
+   *
+   * - `"access"` (the DEFAULT): the caller is an Authorization-bearer
+   *   validator. Tokens that carry ANY `purpose` claim (step-up grants,
+   *   MFA/step-up challenges, WebAuthn ceremonies, enroll tokens, OIDC
+   *   transaction tokens) or a `token_use` other than "access" are
+   *   REFUSED — a StepUpJWT presented as a bearer fails everywhere,
+   *   at the one chokepoint every service already goes through.
+   *   Tokens with neither claim (pre-rollout access tokens and BFF
+   *   re-mints from pre-rollout sessions) still verify; new access
+   *   tokens carry `token_use: "access"` explicitly.
+   * - `"exchange"`: the caller verifies a purpose-carrying exchange
+   *   artifact and checks `purpose`/`token_use` itself — the family
+   *   policy is skipped (signature/issuer checks still apply).
+   */
+  tokenUse?: "access" | "exchange";
+}
+
+export async function verifyJWT<T = JWTPayload>(
+  token: string,
+  opts: VerifyJWTOpts = {},
+): Promise<T> {
   if (!publicKey) await initKeys();
   const { payload } = await jose.jwtVerify(token, publicKey, {
     issuer: "aivo:identity-svc",
   });
+  if ((opts.tokenUse ?? "access") === "access") {
+    const p = payload as Record<string, unknown>;
+    if (p.purpose !== undefined) {
+      throw new Error(
+        `verifyJWT: token with purpose "${String(p.purpose)}" is not an access token`,
+      );
+    }
+    if (p.token_use !== undefined && p.token_use !== "access") {
+      throw new Error(
+        `verifyJWT: token_use "${String(p.token_use)}" is not an access token`,
+      );
+    }
+  }
   return payload as unknown as T;
 }
 

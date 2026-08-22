@@ -62,6 +62,9 @@ export async function signAccessToken(
 ): Promise<string> {
   const amr = opts.amr && opts.amr.length ? Array.from(new Set(opts.amr)) : [AMR_PWD];
   const acr = opts.acr ?? deriveAcr(amr);
-  const payload = { ...claims, amr, acr };
+  // token_use "access" (ninth red-team round): the explicit family marker
+  // every bearer validator's default policy keys on. Stamped LAST so no
+  // caller-supplied claim can override it.
+  const payload = { ...claims, amr, acr, token_use: "access" as const };
   return opts.expiresIn ? signJWT(payload, opts.expiresIn) : signJWT(payload);
 }

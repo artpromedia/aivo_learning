@@ -14,14 +14,14 @@ import { NextRequest } from "next/server";
 
 vi.mock("@/lib/auth/session", () => ({
   readPlatformSession: vi.fn(),
+  writePlatformSession: vi.fn(),
 }));
 vi.mock("@/lib/auth/mint", () => ({
   isJwtExpired: vi.fn(),
   mintPlatformServiceToken: vi.fn(),
-  mintStepUpToken: vi.fn(),
 }));
 
-import { readPlatformSession } from "@/lib/auth/session";
+import { readPlatformSession, writePlatformSession } from "@/lib/auth/session";
 import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { POST } from "../route";
 
@@ -105,5 +105,84 @@ describe("BFF proxy when the access token has expired", () => {
     expect(mintPlatformServiceToken).not.toHaveBeenCalled();
     const upstreamHeaders = fetchSpy.mock.calls[0][1]?.headers as Headers;
     expect(upstreamHeaders.get("authorization")).toBe("Bearer tok_expired");
+  });
+});
+
+/**
+ * Round 9 — the BFF forwards the EXACT identity-issued step-up grant held on
+ * the session, exactly once, and never manufactures one locally (the old
+ * mintStepUpToken fallback is gone; stepUpUntil is UI state, not a mint
+ * authority).
+ */
+describe("BFF step-up grant forwarding (round 9)", () => {
+  beforeEach(() => {
+    vi.mocked(isJwtExpired).mockReturnValue(false);
+  });
+
+  it("forwards the session-held identity grant once and clears it from the session", async () => {
+    vi.mocked(readPlatformSession).mockResolvedValue({
+      ...SESSION_FIXTURE,
+      stepUpUntil: Date.now() + 200_000,
+      stepUpScope: "config:update",
+      stepUpToken: "identity.grant.exact",
+    } as never);
+    const fetchSpy = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const [req, ctx] = couponCreateRequest();
+    const res = await POST(req, ctx);
+
+    expect(res.status).toBe(200);
+    const upstreamHeaders = fetchSpy.mock.calls[0][1]?.headers as Headers;
+    // The EXACT token identity-svc issued — never a local re-mint.
+    expect(upstreamHeaders.get("x-step-up-token")).toBe("identity.grant.exact");
+    // Cleared after its first forwarding attempt: the rewritten session no
+    // longer carries the grant (UI chip state survives).
+    expect(writePlatformSession).toHaveBeenCalledTimes(1);
+    const rewritten = vi.mocked(writePlatformSession).mock.calls[0][0] as Record<string, unknown>;
+    expect(rewritten.stepUpToken).toBeUndefined();
+    expect(rewritten.stepUpScope).toBe("config:update");
+  });
+
+  it("prefers a client-presented grant verbatim and leaves the session copy alone", async () => {
+    vi.mocked(readPlatformSession).mockResolvedValue({
+      ...SESSION_FIXTURE,
+      stepUpToken: "identity.grant.session",
+    } as never);
+    const fetchSpy = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const req = new NextRequest("http://admin.local/api/bff/billing/api/billing/admin/coupons", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-step-up-token": "identity.grant.client" },
+      body: JSON.stringify({ code: "100OFF" }),
+    });
+    const ctx = {
+      params: Promise.resolve({ svc: "billing", path: ["api", "billing", "admin", "coupons"] }),
+    };
+    const res = await POST(req, ctx);
+
+    expect(res.status).toBe(200);
+    const upstreamHeaders = fetchSpy.mock.calls[0][1]?.headers as Headers;
+    expect(upstreamHeaders.get("x-step-up-token")).toBe("identity.grant.client");
+    expect(writePlatformSession).not.toHaveBeenCalled();
+  });
+
+  it("forwards NO step-up header when the session holds no identity grant (live stepUpUntil alone mints nothing)", async () => {
+    vi.mocked(readPlatformSession).mockResolvedValue({
+      ...SESSION_FIXTURE,
+      stepUpUntil: Date.now() + 200_000,
+      stepUpScope: "config:update",
+    } as never);
+    const fetchSpy = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const [req, ctx] = couponCreateRequest();
+    const res = await POST(req, ctx);
+
+    expect(res.status).toBe(200);
+    const upstreamHeaders = fetchSpy.mock.calls[0][1]?.headers as Headers;
+    expect(upstreamHeaders.get("x-step-up-token")).toBeNull();
+    expect(writePlatformSession).not.toHaveBeenCalled();
   });
 });

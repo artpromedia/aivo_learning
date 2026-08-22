@@ -170,8 +170,13 @@ export function diffConfigValues(
 async function verifyStepUpToken(token: unknown, scope: string): Promise<boolean> {
   if (typeof token !== "string" || !token) return false;
   try {
-    const p = (await verifyJWT(token)) as unknown as { purpose?: string; scope?: string };
-    return p?.purpose === "step-up" && p?.scope === scope;
+    const p = (await verifyJWT(token, { tokenUse: "exchange" })) as unknown as {
+      purpose?: string;
+      token_use?: string;
+      scope?: string;
+    };
+    // Round 9: require the explicit step_up token family.
+    return p?.purpose === "step-up" && p?.token_use === "step_up" && p?.scope === scope;
   } catch {
     return false;
   }

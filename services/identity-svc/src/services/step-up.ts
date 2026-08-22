@@ -41,7 +41,10 @@ export type StepUpFactor = "webauthn" | "totp" | "email";
 
 export interface StepUpUserCtx {
   sub: string;
-  tenantId: string;
+  /** Acting tenant, or null for tenant-less platform operators (ninth
+   *  red-team round: an absent platform tenant stays null end-to-end —
+   *  never coerced to ""). */
+  tenantId: string | null;
   role: string;
   email?: string;
 }
@@ -107,8 +110,17 @@ export type StepUpContext = {
 export async function deriveStepUpContext(
   db: any,
   bearer: { sub: string; tenantId?: string | null },
+  /**
+   * `lock: true` (ninth red-team round) takes FOR UPDATE row locks on the
+   * user, the acting tenant, and the applicable membership row — used by
+   * the finalization transaction so a concurrent membership revocation or
+   * tenant suspension serializes against the consume-and-sign boundary
+   * instead of racing past a stale read.
+   */
+  opts: { lock?: boolean } = {},
 ): Promise<{ ok: true; ctx: StepUpContext } | { ok: false; reason: string }> {
-  const [u] = await db.select().from(users).where(eq(users.id, bearer.sub)).limit(1);
+  const userQuery = db.select().from(users).where(eq(users.id, bearer.sub)).limit(1);
+  const [u] = await (opts.lock ? userQuery.for("update") : userQuery);
   if (!u) return { ok: false, reason: "user-missing" };
   if (u.deactivatedAt) return { ok: false, reason: "deactivated" };
 
@@ -118,7 +130,7 @@ export async function deriveStepUpContext(
     if (u.tenantId && actingTenantId === u.tenantId) {
       role = u.role;
     } else {
-      const [m] = await db
+      const membershipQuery = db
         .select({ role: tenantMemberships.role, status: tenantMemberships.status })
         .from(tenantMemberships)
         .where(
@@ -128,14 +140,16 @@ export async function deriveStepUpContext(
           ),
         )
         .limit(1);
+      const [m] = await (opts.lock ? membershipQuery.for("update") : membershipQuery);
       if (!m || m.status !== "active") return { ok: false, reason: "membership-not-active" };
       role = m.role;
     }
-    const [t] = await db
+    const tenantQuery = db
       .select({ status: tenants.status })
       .from(tenants)
       .where(eq(tenants.id, actingTenantId))
       .limit(1);
+    const [t] = await (opts.lock ? tenantQuery.for("update") : tenantQuery);
     if (!t || (t.status && t.status !== "active")) {
       return { ok: false, reason: "tenant-not-active" };
     }
@@ -164,8 +178,14 @@ export async function issueStepUpChallenge(
   user: StepUpUserCtx,
   scope: StepUpScope,
   factor: StepUpFactor,
-  /** sha256 of the exact bearer that initiated the challenge (round 8). */
-  bearerBinding?: string,
+  /**
+   * Stable login-session id (`sid` claim) of the access token that
+   * initiated the challenge (ninth red-team round — replaces the round-8
+   * raw-bearer sha256, which broke on legitimate token refresh). Only the
+   * SAME login session — under any refreshed or re-minted bearer carrying
+   * this sid — may complete the challenge.
+   */
+  sessionId?: string,
 ): Promise<{ challengeToken: string; nonce: string; jti: string }> {
   const nonce = crypto.randomBytes(32).toString("base64url");
   // One-time challenge id (round 7): consumed atomically on successful
@@ -174,10 +194,11 @@ export async function issueStepUpChallenge(
   // row) to exactly this challenge and scope.
   const jti = crypto.randomBytes(16).toString("base64url");
   // Callers pass tenantId/role DERIVED FROM THE DATABASE (round 8:
-  // deriveStepUpContext), never raw bearer claims.
+  // deriveStepUpContext), never raw bearer claims. A tenant-less platform
+  // context carries tenantId null VERBATIM (round 9) — never "".
   const claims: StepUpChallengeJWT = {
     sub: user.sub,
-    tenantId: user.tenantId,
+    tenantId: user.tenantId ?? null,
     role: user.role,
     purpose: "step-up-challenge",
     scope,
@@ -185,7 +206,7 @@ export async function issueStepUpChallenge(
     nonce,
     authSurface: stepUpSurfaceForRole(user.role),
     jti,
-    ...(bearerBinding ? { bb: bearerBinding } : {}),
+    ...(sessionId ? { sid: sessionId } : {}),
   };
   const challengeToken = await signJWT<StepUpChallengeJWT>(claims, STEP_UP_CHALLENGE_TTL);
   return { challengeToken, nonce, jti };
@@ -195,7 +216,7 @@ export async function verifyStepUpChallengeToken(
   token: string,
   expected: { sub: string; scope: StepUpScope },
 ): Promise<StepUpChallengeJWT> {
-  const claims = await verifyJWT<StepUpChallengeJWT>(token);
+  const claims = await verifyJWT<StepUpChallengeJWT>(token, { tokenUse: "exchange" });
   if (claims.purpose !== "step-up-challenge") {
     throw new Error("Wrong token purpose");
   }
@@ -212,8 +233,9 @@ export async function issueStepUpToken(
   user: StepUpUserCtx,
   scope: StepUpScope,
   factor: StepUpFactor | "recovery",
-  /** sha256 of the bearer that completed the challenge (round 8). */
-  bearerBinding?: string,
+  /** Stable login-session id of the session that completed the challenge
+   *  (ninth red-team round — replaces the round-8 raw-bearer sha256). */
+  sessionId?: string,
 ): Promise<string> {
   // jti enables single-use replay protection in `requireStepUp`. The token's
   // 5-minute TTL still bounds the worst case if the cache is wiped (process
@@ -236,18 +258,26 @@ export async function issueStepUpToken(
   // StepUpJWT type.
   const amr =
     factor === "webauthn" ? ["pop", "mfa"] : factor === "recovery" ? ["mfa"] : ["otp", "mfa"];
-  const claims = {
+  // Ninth red-team round: the token declares its family EXPLICITLY
+  // (token_use "step_up" — validators require it, and verifyJWT's default
+  // access policy refuses it as an Authorization bearer), binds to the
+  // stable login session (sid), and carries its authorization context
+  // NAMESPACED under stepUpCtx — deliberately not the canonical
+  // tenantId/role access-token claim names, so the token is structurally
+  // useless to any bearer validator. A tenant-less platform context is
+  // null verbatim, never "".
+  const claims: StepUpJWT = {
     sub: user.sub,
-    tenantId: user.tenantId,
-    role: user.role,
     purpose: "step-up",
+    token_use: "step_up",
     scope,
     factor,
+    stepUpCtx: { tenantId: user.tenantId ?? null, role: user.role },
     jti,
-    ...(bearerBinding ? { bb: bearerBinding } : {}),
+    ...(sessionId ? { sid: sessionId } : {}),
     amr,
     acr: "aal2",
-  } as StepUpJWT;
+  };
   return signJWT<StepUpJWT>(claims, STEP_UP_TOKEN_TTL);
 }
 

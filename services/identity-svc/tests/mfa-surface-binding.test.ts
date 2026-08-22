@@ -135,7 +135,7 @@ test(
       assert.equal(mfaPending, true);
       assert.equal(mfaMethod, "totp");
       const { verifyJWT } = await import("@aivo/security");
-      const claims = (await verifyJWT(mfaToken)) as any;
+      const claims = (await verifyJWT(mfaToken, { tokenUse: "exchange" })) as any;
       assert.equal(claims.authSurface, "platform", "admin-login stamps its surface");
 
       // Public verify-mfa: typed refusal even with a VALID code — and no session.
@@ -275,7 +275,7 @@ test(
       const parentChallenge = (parentLogin.json() as any).mfaToken;
       const { verifyJWT } = await import("@aivo/security");
       assert.equal(
-        ((await verifyJWT(parentChallenge)) as any).authSurface,
+        ((await verifyJWT(parentChallenge, { tokenUse: "exchange" })) as any).authSurface,
         "customer-public",
         "public login stamps its surface",
       );
@@ -485,7 +485,7 @@ test(
         assert.ok(optBody.options?.challenge, "assertion options carry a challenge");
         const { verifyJWT } = await import("@aivo/security");
         assert.equal(
-          ((await verifyJWT(optBody.challengeToken)) as any).authSurface,
+          ((await verifyJWT(optBody.challengeToken, { tokenUse: "exchange" })) as any).authSurface,
           "platform",
           "the ceremony token carries the platform surface across the hop",
         );
@@ -555,7 +555,7 @@ test(
       const districtChallenge = (districtLogin.json() as any).mfaToken;
       const { verifyJWT } = await import("@aivo/security");
       assert.equal(
-        ((await verifyJWT(districtChallenge)) as any).authSurface,
+        ((await verifyJWT(districtChallenge, { tokenUse: "exchange" })) as any).authSurface,
         "customer-enterprise",
         "district-login stamps its surface",
       );

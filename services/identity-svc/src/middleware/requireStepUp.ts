@@ -90,10 +90,15 @@ export function requireRecentMfa(opts: RequireRecentMfaOptions = {}) {
 
     let claims: StepUpTokenClaims;
     try {
-      claims = await verifyJWT<StepUpTokenClaims>(token);
+      claims = await verifyJWT<StepUpTokenClaims>(token, { tokenUse: "exchange" });
     } catch {
       return challenge();
     }
+    // Round 9: only the step_up token family proves MFA recency here.
+    // Access tokens now carry amr too (session assurance context), and
+    // without this check a bearer token could double as its own
+    // recent-MFA proof.
+    if (claims.purpose !== "step-up" || claims.token_use !== "step_up") return challenge();
     if (claims.sub !== callerSub) return challenge();
 
     const nowSec = Math.floor(Date.now() / 1000);

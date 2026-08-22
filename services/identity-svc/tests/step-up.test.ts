@@ -7,7 +7,6 @@ import {
   selectFactor,
 } from "../src/services/step-up.js";
 import { requireStepUp, impersonationStepUpVerifier } from "../src/routes/step-up.js";
-import nodeCrypto from "node:crypto";
 import { verifyJWT, signJWT, type StepUpJWT, type StepUpChallengeJWT } from "@aivo/security";
 
 const USER = {
@@ -17,11 +16,15 @@ const USER = {
   email: "admin@aivo.test",
 };
 
+// Round 9: step-up artifacts bind to the STABLE login-session id (sid),
+// not to a hash of one short-lived bearer.
+const SID = "33333333-3333-3333-3333-333333333333";
+
 test("issueStepUpChallenge produces a verifiable challenge token bound to user+scope+factor", async () => {
   const { challengeToken, nonce } = await issueStepUpChallenge(USER, "user:delete", "totp");
   assert.ok(challengeToken && typeof challengeToken === "string");
   assert.match(nonce, /^[A-Za-z0-9_-]{40,}$/);
-  const claims = await verifyJWT<StepUpChallengeJWT>(challengeToken);
+  const claims = await verifyJWT<StepUpChallengeJWT>(challengeToken, { tokenUse: "exchange" });
   assert.equal(claims.purpose, "step-up-challenge");
   assert.equal(claims.sub, USER.sub);
   assert.equal(claims.scope, "user:delete");
@@ -48,13 +51,28 @@ test("verifyStepUpChallengeToken rejects scope mismatch", async () => {
   );
 });
 
-test("issueStepUpToken produces a 5-minute scoped step-up JWT", async () => {
-  const token = await issueStepUpToken(USER, "user:impersonate", "webauthn");
-  const claims = await verifyJWT<StepUpJWT>(token);
+test("issueStepUpToken produces a 5-minute scoped step-up JWT with the round-9 shape", async () => {
+  const token = await issueStepUpToken(USER, "user:impersonate", "webauthn", SID);
+  const claims = await verifyJWT<StepUpJWT>(token, { tokenUse: "exchange" });
   assert.equal(claims.purpose, "step-up");
+  // Explicit token family + namespaced context + stable session binding.
+  assert.equal(claims.token_use, "step_up");
   assert.equal(claims.scope, "user:impersonate");
   assert.equal(claims.factor, "webauthn");
   assert.equal(claims.sub, USER.sub);
+  assert.equal(claims.sid, SID);
+  assert.deepEqual(claims.stepUpCtx, { tenantId: USER.tenantId, role: USER.role });
+  // The canonical access-token context claims must NOT appear — a bearer
+  // validator reading tenantId/role finds nothing on a step-up grant.
+  assert.equal((claims as any).tenantId, undefined);
+  assert.equal((claims as any).role, undefined);
+});
+
+test("a StepUpJWT presented as an Authorization bearer fails access verification", async () => {
+  const token = await issueStepUpToken(USER, "user:impersonate", "webauthn", SID);
+  // The default (access) policy of the shared verifier refuses ANY
+  // purpose-carrying token — the chokepoint every service goes through.
+  await assert.rejects(verifyJWT(token), /not an access token/i);
 });
 
 test("requireStepUp is a no-op when ADMIN_ENTERPRISE_STEP_UP_AUTH=false", async () => {
@@ -111,9 +129,9 @@ test("requireStepUp accepts a valid step-up token with matching scope+sub", asyn
   process.env.ADMIN_ENTERPRISE_STEP_UP_AUTH = "1";
   try {
     const bearer = await bearerFor(USER.sub);
-    // Round 8: the token carries the bearer binding and the consumer
-    // enforces tenant/role context + the SAME bearer.
-    const stepUpToken = await issueStepUpToken(USER, "tenant:suspend", "totp", bbOf(bearer));
+    // Round 9: the token carries the stable sid and the consumer enforces
+    // tenant/role context + the SAME login session (any bearer of it).
+    const stepUpToken = await issueStepUpToken(USER, "tenant:suspend", "totp", SID);
     const handler = requireStepUp("tenant:suspend");
     let statusCalled = false;
     const reply = {
@@ -127,7 +145,7 @@ test("requireStepUp accepts a valid step-up token with matching scope+sub", asyn
     };
     const req: any = {
       headers: { "x-step-up-token": stepUpToken, authorization: `Bearer ${bearer}` },
-      user: { sub: USER.sub, tenantId: USER.tenantId, role: USER.role },
+      user: { sub: USER.sub, tenantId: USER.tenantId, role: USER.role, sid: SID },
     };
     await handler(req, reply);
     assert.equal(statusCalled, false, "valid token+scope+sub must pass through");
@@ -219,12 +237,8 @@ test("selectFactor returns null for missing user (smoke against fake db)", async
 
 // ── impersonationStepUpVerifier (the hardened verifyStepUp dep for /api/impersonation/start) ──
 
-const bearerFor = (sub: string) =>
-  signJWT({ sub, tenantId: USER.tenantId, role: USER.role } as any, "5m");
-
-// Round 8: step-up tokens are bound to sha256 of the exact bearer.
-const bbOf = (bearer: string) =>
-  nodeCrypto.createHash("sha256").update(bearer).digest("hex");
+const bearerFor = (sub: string, sid: string = SID) =>
+  signJWT({ sub, tenantId: USER.tenantId, role: USER.role, token_use: "access", sid } as any, "5m");
 
 test("impersonationStepUpVerifier (flag off) keeps header-presence behaviour", async () => {
   const verify = impersonationStepUpVerifier();
@@ -238,7 +252,7 @@ test("impersonationStepUpVerifier (flag on) accepts a valid user:impersonate tok
   try {
     const verify = impersonationStepUpVerifier();
     const bearer = await bearerFor(USER.sub);
-    const token = await issueStepUpToken(USER, "user:impersonate", "totp", bbOf(bearer));
+    const token = await issueStepUpToken(USER, "user:impersonate", "totp", SID);
     const headers = { "x-step-up-token": token, authorization: `Bearer ${bearer}` };
     assert.equal(await verify({ headers }), null, "first use of a valid token passes");
     assert.equal(await verify({ headers }), "STEP_UP_REQUIRED", "single-use jti blocks replay");

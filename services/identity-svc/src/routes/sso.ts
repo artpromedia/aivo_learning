@@ -335,6 +335,13 @@ export async function registerSsoRoutes(app: FastifyInstance) {
     // is the federation mechanism itself ("saml", a conventional
     // federation marker; not an RFC 8176 value), acr stays aal1, and a
     // subsequent step-up lifts the session to AAL2.
+    // Stable session id + persisted federated assurance (round 9): the
+    // sessions row records provider/amr/acr/authenticated_at, so every
+    // /api/auth/refresh re-mint keeps amr ["saml"] instead of silently
+    // downgrading to a context-free token, and the token's sid stays the
+    // sessions row id across the whole login session.
+    const sessionId = crypto.randomUUID();
+    const authTime = new Date();
     const accessToken = await signAccessToken(
       {
         sub: user.id,
@@ -342,6 +349,8 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         role: user.role,
         email: user.email,
         name: user.name,
+        sid: sessionId,
+        auth_time: Math.floor(authTime.getTime() / 1000),
       },
       { amr: ["saml"] },
     );
@@ -350,9 +359,14 @@ export async function registerSsoRoutes(app: FastifyInstance) {
     const ttlMs = refreshTtlMs(user.role);
     const hashedRT = hashRefreshToken(rawRefreshToken);
     await db.insert(sessions).values({
+      id: sessionId,
       userId: user.id,
       refreshToken: hashedRT,
       expiresAt: new Date(Date.now() + ttlMs),
+      provider: "saml",
+      amr: JSON.stringify(["saml"]),
+      acr: "aal1",
+      authenticatedAt: authTime,
     });
     if (isInternalRole(user.role)) {
       await recordAdminLogin(db, user.id, hashedRT, req.headers as any, clientIp(req));

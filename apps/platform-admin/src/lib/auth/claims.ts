@@ -32,10 +32,20 @@ export interface PlatformSession {
   /** Session assurance level; high-risk ops require aal2+. */
   assuranceLevel: AssuranceLevel;
   issuedAt: number;
-  /** Epoch ms when the current step-up grant expires (set by /api/auth/step-up). */
+  /** Epoch ms when the current step-up grant expires (set by /api/auth/step-up).
+   *  UI affordance only (topbar chip countdown) — never a mint authority. */
   stepUpUntil?: number;
-  /** Scope the active step-up grant was minted for (single-purpose). */
+  /** Scope the active step-up grant was issued for (single-purpose). */
   stepUpScope?: string;
+  /**
+   * The EXACT single-use step-up grant identity-svc returned from
+   * /api/auth/step-up/verify (round 9). Held so the BFF can forward it on
+   * ONE retried mutation when the client doesn't present it itself; the
+   * BFF clears it from the session on its first forwarding attempt. Never
+   * re-minted locally — identity-svc's token (jti/sid/factor-bound) is the
+   * only step-up grant that exists.
+   */
+  stepUpToken?: string;
   /** Snapshot of the acting admin while impersonating (audited cross-surface flow). */
   impersonator?: {
     userId: string;

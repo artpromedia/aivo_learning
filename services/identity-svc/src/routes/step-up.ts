@@ -71,13 +71,6 @@ function isValidScope(s: unknown): s is StepUpScope {
   return typeof s === "string" && (STEP_UP_SCOPES as readonly string[]).includes(s);
 }
 
-/** sha256 hex of the raw bearer token — the immutable session binding (round 8). */
-function bearerBindingOf(authorizationHeader: unknown): string {
-  const raw = String(authorizationHeader || "");
-  const token = raw.startsWith("Bearer ") ? raw.slice(7) : raw;
-  return crypto.createHash("sha256").update(token).digest("hex");
-}
-
 async function requireUserFromBearer(req: any, reply: any): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
@@ -85,11 +78,40 @@ async function requireUserFromBearer(req: any, reply: any): Promise<JWTPayload |
     return null;
   }
   try {
+    // Default access policy (round 9): a purpose-carrying token — a
+    // StepUpJWT included — is refused here, so no exchange artifact can
+    // open or complete a challenge as if it were a session bearer.
     return await verifyJWT(auth.slice(7));
   } catch {
     reply.status(401).send({ error: "Invalid token" });
     return null;
   }
+}
+
+/**
+ * TEST-ONLY finalization hooks (ninth red-team round), consulted only under
+ * the same predicate as the other test-only surfaces (IDENTITY_TEST_MODE=1
+ * outside production) — inert everywhere else.
+ *
+ *   - `afterProofVerified` runs between proof verification (phase 1) and
+ *     the finalization transaction (phase 2): the DB-backed suite revokes
+ *     the membership / suspends the tenant here, deterministically
+ *     reproducing the races the locked reauthorization refuses.
+ *   - `beforeSign` runs INSIDE the finalization transaction, after every
+ *     proof consumption and immediately before the StepUpJWT is signed:
+ *     the suite throws here to prove a signing failure rolls back every
+ *     consumed proof (challenge jti, ceremony/CAS, TOTP timestep,
+ *     recovery/OTP row) and the MFA-failure clear.
+ */
+export const stepUpFinalizeTestHook: {
+  afterProofVerified:
+    | null
+    | ((info: { userId: string; scope: string }) => void | Promise<void>);
+  beforeSign: null | ((info: { userId: string; scope: string }) => void | Promise<void>);
+} = { afterProofVerified: null, beforeSign: null };
+
+function finalizeHooksArmed(): boolean {
+  return process.env.IDENTITY_TEST_MODE === "1" && process.env.NODE_ENV !== "production";
 }
 
 /**
@@ -122,13 +144,16 @@ export function requireStepUp(scope: StepUpScope) {
 
     let claims: StepUpJWT;
     try {
-      claims = await verifyJWT<StepUpJWT>(token);
+      claims = await verifyJWT<StepUpJWT>(token, { tokenUse: "exchange" });
     } catch {
       return reply
         .status(403)
         .send({ error: "Step-up token invalid or expired", code: "STEP_UP_REQUIRED", scope });
     }
-    if (claims.purpose !== "step-up") {
+    // Explicit token family (round 9): both discriminators are required —
+    // purpose for pre-rollout consumers, token_use as the typed family
+    // marker. A token missing either is not a step-up grant.
+    if (claims.purpose !== "step-up" || claims.token_use !== "step_up") {
       return reply
         .status(403)
         .send({ error: "Wrong token purpose", code: "STEP_UP_REQUIRED", scope });
@@ -143,16 +168,26 @@ export function requireStepUp(scope: StepUpScope) {
         .status(403)
         .send({ error: "Step-up token scope mismatch", code: "STEP_UP_REQUIRED", scope });
     }
-    // Exact authorization context (round 8): the step-up proof authorizes
-    // ONLY the tenant/role context it was completed in, presented by the
-    // SAME bearer session that completed it.
-    if (claims.tenantId !== req.user?.tenantId || claims.role !== req.user?.role) {
+    // Exact authorization context (rounds 8–9): the step-up proof
+    // authorizes ONLY the namespaced tenant/role context it was completed
+    // in. Fail closed on a token without stepUpCtx; compare tenants with
+    // `?? null` so a tenant-less platform context (null) never aliases ""
+    // or undefined.
+    if (
+      !claims.stepUpCtx ||
+      (claims.stepUpCtx.tenantId ?? null) !== (req.user?.tenantId ?? null) ||
+      claims.stepUpCtx.role !== req.user?.role
+    ) {
       return reply
         .status(403)
         .send({ error: "Step-up token context mismatch", code: "STEP_UP_REQUIRED", scope });
     }
-    const presentedBb = bearerBindingOf(req.headers?.authorization);
-    if (!(claims as any).bb || (claims as any).bb !== presentedBb) {
+    // Stable session binding (round 9): the grant is valid only for the
+    // LOGIN SESSION that completed it — compared via the sid claim of the
+    // caller's CURRENT verified access token, so a legitimate token
+    // refresh keeps the grant while a different login session never
+    // inherits it. Fail closed when either side lacks a sid.
+    if (!claims.sid || !req.user?.sid || claims.sid !== req.user.sid) {
       return reply
         .status(403)
         .send({ error: "Step-up token session mismatch", code: "STEP_UP_REQUIRED", scope });
@@ -210,18 +245,26 @@ export function impersonationStepUpVerifier(scope: StepUpScope = "user:impersona
 
     let claims: StepUpJWT;
     try {
-      claims = await verifyJWT<StepUpJWT>(token);
+      claims = await verifyJWT<StepUpJWT>(token, { tokenUse: "exchange" });
     } catch {
       return "STEP_UP_REQUIRED";
     }
-    if (claims.purpose !== "step-up") return "STEP_UP_REQUIRED";
-    if (claims.sub !== bearerClaims.sub) return "STEP_UP_REQUIRED";
-    if (claims.scope !== scope) return "STEP_UP_REQUIRED";
-    // Exact authorization context + session binding (round 8).
-    if (claims.tenantId !== bearerClaims.tenantId || claims.role !== bearerClaims.role) {
+    if (claims.purpose !== "step-up" || claims.token_use !== "step_up") {
       return "STEP_UP_REQUIRED";
     }
-    if (!(claims as any).bb || (claims as any).bb !== bearerBindingOf(auth)) {
+    if (claims.sub !== bearerClaims.sub) return "STEP_UP_REQUIRED";
+    if (claims.scope !== scope) return "STEP_UP_REQUIRED";
+    // Exact namespaced authorization context (rounds 8–9), tenant compared
+    // with `?? null` so a tenant-less platform context never aliases "".
+    if (
+      !claims.stepUpCtx ||
+      (claims.stepUpCtx.tenantId ?? null) !== (bearerClaims.tenantId ?? null) ||
+      claims.stepUpCtx.role !== bearerClaims.role
+    ) {
+      return "STEP_UP_REQUIRED";
+    }
+    // Stable session binding (round 9): same login session as the bearer.
+    if (!claims.sid || !bearerClaims.sid || claims.sid !== bearerClaims.sid) {
       return "STEP_UP_REQUIRED";
     }
     if (!claims.jti) return "STEP_UP_REQUIRED";
@@ -303,9 +346,17 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const caller = await requireUserFromBearer(req, reply);
       if (!caller) return;
-      // Immutable auth-session binding (round 8): the challenge is bound
-      // to the sha256 of the EXACT bearer that initiates it.
-      const bearerBinding = bearerBindingOf(req.headers.authorization);
+      // Stable login-session binding (round 9): the challenge binds to the
+      // bearer's sid — the sessions-row identity that survives token
+      // refresh and BFF re-mints. Fail closed on a sid-less bearer
+      // (pre-rollout session): re-authenticating once is the acceptable
+      // cost of never re-introducing the raw-bearer hash this replaced.
+      const sessionId = typeof caller.sid === "string" && caller.sid ? caller.sid : null;
+      if (!sessionId) {
+        return reply
+          .status(403)
+          .send({ error: "Step-up context invalid", reason: "session-unbound" });
+      }
       const { scope, factor: requested } = req.body as {
         scope: string;
         factor?: "webauthn" | "totp" | "email";
@@ -345,10 +396,11 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         nonce,
         jti: challengeJti,
       } = await issueStepUpChallenge(
-        { sub: caller.sub, tenantId: ctx.tenantId ?? "", role: ctx.role, email: ctx.user.email },
+        // Tenant-less platform context stays null verbatim (round 9).
+        { sub: caller.sub, tenantId: ctx.tenantId ?? null, role: ctx.role, email: ctx.user.email },
         scope,
         factor,
-        bearerBinding,
+        sessionId,
       );
 
       if (factor === "webauthn") {
@@ -438,7 +490,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
 
       let claims;
       try {
-        claims = await verifyJWT(challengeToken);
+        claims = await verifyJWT(challengeToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(400).send({ error: "Challenge expired or invalid" });
       }
@@ -461,16 +513,19 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "Challenge surface mismatch" });
       }
 
-      // One-time challenge (round 7) + session binding (round 8): fail
-      // closed on a challenge without a jti or bearer binding — only
+      // One-time challenge (round 7) + stable session binding (round 9):
+      // fail closed on a challenge without a jti or sid — only
       // pre-rollout tokens lack them (5-minute TTL).
-      if (!challenge.jti || !challenge.bb) {
+      if (!challenge.jti || !challenge.sid) {
         return reply.status(400).send({ error: "Challenge expired or invalid" });
       }
-      // Immutable auth-session binding (round 8): only the EXACT bearer
-      // that initiated the challenge may complete it.
-      const verifyBearerBinding = bearerBindingOf(req.headers.authorization);
-      if (challenge.bb !== verifyBearerBinding) {
+      // Stable login-session binding (round 9): only the SAME login
+      // session that initiated the challenge may complete it — compared
+      // via the sid of the caller's CURRENT verified access token, so a
+      // refreshed or re-minted bearer of the same session completes fine
+      // while a different login session fails closed.
+      const verifySessionId = typeof caller.sid === "string" && caller.sid ? caller.sid : null;
+      if (!verifySessionId || challenge.sid !== verifySessionId) {
         return reply
           .status(403)
           .send({ error: "Step-up context changed. Re-authenticate." });
@@ -488,8 +543,10 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           .send({ error: "Step-up context changed. Re-authenticate.", reason: derivedCtx.reason });
       }
       const ctx = derivedCtx.ctx;
+      // Tenant comparison via `?? null` (round 9): a tenant-less platform
+      // context is null on both sides — "" never appears.
       if (
-        (challenge.tenantId || null) !== (ctx.tenantId || null) ||
+        (challenge.tenantId ?? null) !== (ctx.tenantId ?? null) ||
         challenge.role !== ctx.role ||
         (challenge.authSurface && challenge.authSurface !== ctx.surface)
       ) {
@@ -648,14 +705,32 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           locked: fail.locked,
         });
       }
-      // ── Phase 2: finalizeVerifiedStepUp (round 8) — ONE transaction ──
-      // Lock the user row, re-run the lifecycle + context authorization on
-      // LOCKED state, and only then consume the challenge jti and the
-      // factor proof (ceremony jti + credential CAS, global TOTP timestep,
-      // recovery code, email OTP row). Context refusals return BEFORE any
-      // consumption; arbiter-race refusals (guarded inserts matching zero
-      // rows / conflicts) are exactly the double-spends that must lose.
-      const outcome: any = await db.transaction(async (tx: any) => {
+      // Deterministic race hook (round 9): the DB-backed suite revokes the
+      // membership / suspends the tenant HERE — after proof verification,
+      // before the locked finalization — to prove the transaction refuses
+      // on locked state with zero proofs consumed.
+      if (stepUpFinalizeTestHook.afterProofVerified && finalizeHooksArmed()) {
+        await stepUpFinalizeTestHook.afterProofVerified({
+          userId: caller.sub,
+          scope: challenge.scope,
+        });
+      }
+
+      // ── Phase 2: finalizeVerifiedStepUp (rounds 8–9) — ONE transaction ──
+      // Lock the user row, the acting tenant row, and the applicable
+      // membership row (deriveStepUpContext with lock: true); re-run the
+      // lifecycle + context authorization on LOCKED state; consume the
+      // challenge jti and the factor proof (ceremony jti + credential CAS,
+      // global TOTP timestep, recovery code, email OTP row); clear the MFA
+      // failure counter; and SIGN the StepUpJWT — all inside the same
+      // transaction, so a signing failure (or any post-verification DB
+      // failure) throws and rolls every consumption back. Context refusals
+      // return BEFORE any write; arbiter-race refusals (guarded inserts
+      // matching zero rows / conflicts) are exactly the double-spends that
+      // must lose, and their earlier in-tx consumes deliberately stand.
+      let outcome: any;
+      try {
+        outcome = await db.transaction(async (tx: any) => {
         const [fresh] = await tx
           .select()
           .from(users)
@@ -663,10 +738,10 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           .limit(1)
           .for("update");
         if (!fresh || fresh.deactivatedAt) return { refused: "context" };
-        const lockedCtx = await deriveStepUpContext(tx, caller);
+        const lockedCtx = await deriveStepUpContext(tx, caller, { lock: true });
         if (!lockedCtx.ok) return { refused: "context" };
         if (
-          (challenge.tenantId || null) !== (lockedCtx.ctx.tenantId || null) ||
+          (challenge.tenantId ?? null) !== (lockedCtx.ctx.tenantId ?? null) ||
           challenge.role !== lockedCtx.ctx.role
         ) {
           return { refused: "context" };
@@ -745,8 +820,43 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           const burned = await consumeEmailOtpRow(tx, emailOtpRowId);
           if (!burned) return { refused: "factor-race" };
         }
-        return { minted: true };
+
+        // Every proof is consumed — clear the failure counter and SIGN
+        // inside the same transaction (round 9). An injected signing
+        // failure below throws, and drizzle rolls back every consumption
+        // above: the challenge, ceremony/CAS, timestep, recovery/OTP row
+        // and this clear all revert together.
+        await clearMfaFailures(tx, caller.sub);
+        if (stepUpFinalizeTestHook.beforeSign && finalizeHooksArmed()) {
+          await stepUpFinalizeTestHook.beforeSign({
+            userId: caller.sub,
+            scope: challenge.scope,
+          });
+        }
+        // Truthful assurance (rounds 7–9): the token carries the factor
+        // that ACTUALLY completed, the LOCKED DB-derived tenant/role
+        // context (namespaced), and the stable sid of the session that
+        // completed it.
+        const stepUpToken = await issueStepUpToken(
+          {
+            sub: caller.sub,
+            tenantId: lockedCtx.ctx.tenantId ?? null,
+            role: lockedCtx.ctx.role,
+            email: lockedCtx.ctx.user.email,
+          },
+          challenge.scope,
+          usedFactor,
+          verifySessionId,
+        );
+        return { minted: true, stepUpToken };
       });
+      } catch (err: any) {
+        // A throw inside the transaction (signing failure, post-
+        // verification DB failure) rolled back EVERY proof consumption —
+        // the challenge stays live and the caller may retry it.
+        app.log.error({ err: err?.message }, "step-up finalization failed; consumption rolled back");
+        return reply.status(500).send({ error: "Step-up finalization failed" });
+      }
 
       if (!outcome.minted) {
         if (outcome.refused === "context") {
@@ -760,17 +870,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "Challenge expired or invalid" });
       }
 
-      await clearMfaFailures(db, caller.sub);
-
-      // Truthful assurance (rounds 7–8): the token carries the factor that
-      // ACTUALLY completed, the DB-derived tenant/role context, and the
-      // bearer binding of the session that completed it.
-      const stepUpToken = await issueStepUpToken(
-        { sub: caller.sub, tenantId: ctx.tenantId ?? "", role: ctx.role, email: ctx.user.email },
-        challenge.scope,
-        usedFactor,
-        verifyBearerBinding,
-      );
+      const stepUpToken: string = outcome.stepUpToken;
 
       // Best-effort audit: consumption committed above; a failed audit
       // append must not strand a burned challenge without its token.
@@ -844,14 +944,14 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         // identical to the in-process `requireStepUp` no-op branch.
         return { valid: true, skipped: true };
       }
-      const { token, scope, callerSub, callerTenantId, callerRole, callerBearerSha256 } =
+      const { token, scope, callerSub, callerTenantId, callerRole, callerSid } =
         (req.body || {}) as {
           token?: string;
           scope?: string;
           callerSub?: string;
-          callerTenantId?: string;
+          callerTenantId?: string | null;
           callerRole?: string;
-          callerBearerSha256?: string;
+          callerSid?: string;
         };
       if (!token || !scope || !callerSub) {
         await emitVerifyInternal("failure", callerSub ?? null, {
@@ -862,12 +962,12 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
       }
       let claims: StepUpJWT;
       try {
-        claims = await verifyJWT<StepUpJWT>(token);
+        claims = await verifyJWT<StepUpJWT>(token, { tokenUse: "exchange" });
       } catch {
         await emitVerifyInternal("failure", callerSub, { reason: "invalid-or-expired", scope });
         return reply.status(403).send({ valid: false, reason: "invalid-or-expired" });
       }
-      if (claims.purpose !== "step-up") {
+      if (claims.purpose !== "step-up" || claims.token_use !== "step_up") {
         await emitVerifyInternal("failure", callerSub, { reason: "wrong-purpose", scope });
         return reply.status(403).send({ valid: false, reason: "wrong-purpose" });
       }
@@ -883,15 +983,21 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         });
         return reply.status(403).send({ valid: false, reason: "scope-mismatch" });
       }
-      // Exact authorization context + session binding (round 8): the token
-      // is valid only for the tenant/role context it was completed in and
-      // only under the SAME bearer that completed it. Callers supply their
-      // verified bearer's tenantId/role and sha256(bearer).
-      if (claims.tenantId !== callerTenantId || claims.role !== callerRole) {
+      // Exact namespaced authorization context + stable session binding
+      // (rounds 8–9): the token is valid only for the tenant/role context
+      // it was completed in and only for the LOGIN SESSION that completed
+      // it. Callers supply their verified bearer's tenantId/role/sid;
+      // tenants compare via `?? null` so a tenant-less platform context
+      // (null) never aliases "" or undefined.
+      if (
+        !claims.stepUpCtx ||
+        (claims.stepUpCtx.tenantId ?? null) !== (callerTenantId ?? null) ||
+        claims.stepUpCtx.role !== callerRole
+      ) {
         await emitVerifyInternal("failure", callerSub, { reason: "context-mismatch", scope });
         return reply.status(403).send({ valid: false, reason: "context-mismatch" });
       }
-      if (!(claims as any).bb || (claims as any).bb !== callerBearerSha256) {
+      if (!claims.sid || !callerSid || claims.sid !== callerSid) {
         await emitVerifyInternal("failure", callerSub, { reason: "session-mismatch", scope });
         return reply.status(403).send({ valid: false, reason: "session-mismatch" });
       }

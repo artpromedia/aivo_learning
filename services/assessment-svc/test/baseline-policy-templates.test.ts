@@ -531,6 +531,7 @@ test("step-up: tokens are SINGLE-USE — a replayed jti is refused, a jti-less t
         role: "DISTRICT_ADMIN",
         tenantId: "",
         purpose: "step-up",
+        token_use: "step_up",
         scope: "config:update",
         factor: "totp",
         ...(jti ? { jti } : {}),

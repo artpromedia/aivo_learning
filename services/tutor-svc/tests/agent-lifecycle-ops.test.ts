@@ -370,6 +370,7 @@ describe("step-up enforcement (ADMIN_ENTERPRISE_STEP_UP_AUTH=1)", () => {
         tenantId: "",
         role: "PLATFORM_ADMIN",
         purpose: "step-up",
+        token_use: "step_up",
         scope,
         factor: "totp",
         ...(jti ? { jti } : {}),

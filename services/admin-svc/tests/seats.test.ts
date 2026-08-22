@@ -19,7 +19,7 @@ async function bootstrap(db: unknown) {
   registerPlatformRoutes(app, db);
   await app.ready();
   const admin = await signJWT({ sub: "00000000-0000-0000-0000-0000000000a1", role: "PLATFORM_ADMIN", email: "admin@aivo.dev" } as any);
-  const stepUp = await signJWT({ sub: "00000000-0000-0000-0000-0000000000a1", purpose: "step-up", scope: "config:update" } as any);
+  const stepUp = await signJWT({ sub: "00000000-0000-0000-0000-0000000000a1", purpose: "step-up", token_use: "step_up", scope: "config:update" } as any);
   return { app, admin: `Bearer ${admin}`, stepUp };
 }
 

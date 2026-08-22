@@ -15,7 +15,7 @@ closed from the repo) · **build** (code change in this repo) · **decision**
 (explicit sign-off needed before the build lands) · **done at HEAD** (already
 in `9a6c1ba`).
 
-## Current state — definitive (after the eighth red-team round)
+## Current state — definitive (after the ninth red-team round)
 
 These statements describe THIS BRANCH's head and supersede anything below
 that reads differently (older sections are execution history):
@@ -78,18 +78,41 @@ that reads differently (older sections are execution history):
     what actually completed, including "recovery"; amr never claims
     "pwd", only the proven method + "mfa").
 11. **Step-up proofs are bound to their exact authorization context**
-    (eighth round): challenge and token carry sha256 of the exact bearer
-    session plus the DATABASE-derived tenant/role (deactivation,
+    (eighth round, session binding upgraded in the ninth): challenge and
+    token carry the DATABASE-derived tenant/role (deactivation,
     non-active tenants and revoked memberships refuse at initiate, at
     verify, and inside the final transactional boundary that locks the
     user before any consumption); every consumer — requireStepUp,
     impersonationStepUpVerifier, verify-internal — enforces
-    sub + tenantId + role + session binding against the authorizing
+    sub + tenant + role + session binding against the authorizing
     bearer. One TOTP code is one-time GLOBALLY
     (`totp:<user>:<factorVersion>:<step>` across login, step-up and
     enrollment confirm, single captured timestamp), passkey completions
     claim `pop` (never `hwk` under attestationType "none"), and
     federated SAML/OIDC sessions claim `saml`/`oidc` — never `pwd`.
+12. **Step-up binds to the STABLE login session, tokens declare their
+    family, and finalization is truly atomic** (ninth round): every
+    access token carries `sid` — the sessions row id (or
+    `clerk:<clerk session id>`), identical across `/api/auth/refresh`,
+    web/platform BFF re-mints and Clerk re-exchange, different for every
+    new login session — and challenges + StepUpJWTs bind to that sid
+    (the round-8 raw-bearer sha256, which broke on legitimate token
+    refresh, is gone). Access tokens carry `token_use: "access"` and
+    StepUpJWTs `token_use: "step_up"` with their context NAMESPACED
+    under `stepUpCtx` — the shared `verifyJWT` refuses any
+    purpose-carrying token as an Authorization bearer by DEFAULT, and
+    every step-up validator requires the explicit `step_up` family. A
+    tenant-less platform operator is `null` end-to-end (never `""`),
+    compared with `?? null` everywhere. The step-up finalization is ONE
+    transaction over LOCKED user + acting-tenant + membership rows that
+    consumes the proofs, clears MFA failures and SIGNS the grant — a
+    signing failure rolls every consumption back. The platform-admin
+    BFF forwards the EXACT identity-issued grant (returned by
+    `/api/auth/step-up/verify`, held once on the session, cleared on its
+    first forwarding attempt) — its parallel local step-up minter is
+    deleted. Sessions persist provider/amr/acr/authenticated_at/mfa_at,
+    so refresh and every BFF re-mint preserve federated (SAML/OIDC)
+    assurance instead of silently downgrading it.
 
 ## Execution status (this branch, 2026-08-22)
 
@@ -183,6 +206,17 @@ final race fix and record corrections:
 | P1 — finalizeVerifiedStepUp: the verify route now mirrors the login mint boundary — proofs are verified WITHOUT consumption (find-only recovery/email lookups, matched TOTP timestep, held WebAuthn ceremony/CAS parameters), then ONE transaction locks the user row, re-runs lifecycle + context + TOTP-freshness on locked state, and atomically consumes the challenge jti, ceremony jti + credential CAS, global TOTP timestep, recovery code, or email OTP row; the success audit is best-effort post-commit | **shipped here** | same commit |
 | P1 — TOTP one-time ACROSS flows: the per-rail `totp-login:`/`totp-step-up:` keys are replaced by ONE global key `totp:<userId>:<factorVersion>:<timestep>` (factorVersion = hash of the enrolled encrypted secret, so rotation opens a fresh space) consumed by login, step-up AND the enrollment-confirm door (which previously wrote no ledger entry); `matchTotpCode` captures ONE timestamp for both otpauth validation and timestep computation (clock-boundary regression test proves the returned step always equals the generation step); cross-flow tests prove a login-consumed code refuses at step-up and vice versa | **shipped here** | same commit |
 | P2 — honest method claims: passkey completions claim `["pop","mfa"]` (RFC 8176 proof-of-possession — registration uses attestationType "none", so `hwk` was unprovable), and the two federated sign-in flows (SAML ACS, OIDC RP) stamp `amr: ["saml"]`/`["oidc"]` instead of inheriting the password default — no AIVO token claims `pwd` without a verified password. The jti-less enable-flow challenge signer now issues a jti consumed at confirm-enable, and the round-7 review's ledger nits are closed (15-minute retention margin, per-table prune try/catch, precise commit-semantics comments) | **shipped here** | same commit |
+
+### Ninth red-team round (delta at `ab045b9`: stable session binding + token families + atomic finalization)
+
+| Gap | State | Commit |
+|---|---|---|
+| A — platform-admin step-up handoff repaired: the step-up exchange PARSES and RETAINS the exact `stepUpToken` identity-svc returns from `/api/auth/step-up/verify` (old code read only `verifyRes.ok` and DISCARDED it), returns that token to the client, and stamps it ONCE onto the session; the BFF forwards a client-presented grant verbatim, else forwards the session-held grant and CLEARS it on the first forwarding attempt; the parallel local `mintStepUpToken` (no factor/jti/sid — rejected by every round-8+ verifier) is DELETED, and `stepUpUntil` is UI chip state only, never a mint authority. Tests: exact-token retention/storage, refusal without a returned token, forward-once-and-clear, no-grant-no-header | **shipped here** | `fix(auth): round-9 …` |
+| B — stable session binding: every access token carries `sid` — the sessions row id for password/PIN/SAML/OIDC logins and refresh, `clerk:<clerk session id>` for Clerk exchanges (stable across re-exchange within one Clerk session), copied verbatim by the web and platform BFF re-mints from the stored identity token — and challenges + StepUpJWTs bind to `sid` instead of the round-8 raw-bearer sha256. Consumers compare the grant's sid against the CURRENT verified access token's sid: a refreshed/re-minted bearer of the same session keeps its grants, a different login session never inherits them. Tests: challenge initiated under the ORIGINAL bearer completes under a re-mint AFTER the original expired; different-sid bearer refuses; sid-less (pre-rollout) bearer cannot open a challenge; sid stability across consecutive refreshes | **shipped here** | same commit |
+| C — tenant-less platform context: `StepUpUserCtx.tenantId` is `string \| null`, the challenge/grant carry `null` VERBATIM (the `?? ""` coercions are gone), every comparison uses `?? null`, and a tenant-less PLATFORM_ADMIN E2E test drives initiate → TOTP verify → requireStepUp with `tenantId` null/absent on every leg | **shipped here** | same commit |
+| D — truly atomic finalization: `deriveStepUpContext(tx, …, {lock:true})` takes FOR UPDATE locks on the user, the acting tenant AND the applicable membership row inside the ONE finalization transaction, which re-authorizes lifecycle/context on locked state, consumes the challenge + factor proofs, clears MFA failures and SIGNS the StepUpJWT — a signing failure (or any post-verification DB failure) throws and rolls EVERY consumption back. Deterministic tests via `stepUpFinalizeTestHook` (IDENTITY_TEST_MODE-gated): membership revoked after proof verification refuses with zero consumption (restore → same proof completes), tenant suspended after proof verification ditto, injected signing failure → 500, zero ledger rows, same challenge + same TOTP code complete on retry | **shipped here** | same commit |
+| E — explicit token families: access tokens carry `token_use: "access"` (identity mints, BFF re-mints, fixtures), StepUpJWTs carry `token_use: "step_up"` with tenant/role NAMESPACED under `stepUpCtx` (the canonical access-token claim names no longer appear in grants); the shared `verifyJWT` is DEFAULT-STRICT — any token carrying a `purpose` claim (or a foreign `token_use`) is refused as an Authorization bearer at the one chokepoint every service's validator already goes through, with an explicit `{tokenUse: "exchange"}` opt-in for the enumerated challenge/grant verifiers; every step-up validator (identity requireStepUp/impersonation/verify-internal/org-sso + admin-svc ×4 + tutor + assessment + data-governance) requires `token_use === "step_up"`. Pre-rollout access tokens (no `purpose`, no `token_use`) still verify during their 15-minute life; the allowance is claim-absence only, so no exchange artifact ever passes | **shipped here** | same commit |
+| F — federated assurance persisted with the session: the sessions table gains `provider`/`amr`/`acr`/`authenticated_at`/`mfa_at` (migration 0229/0056, additive + idempotent), every login door records how the session authenticated (password `["pwd"]`, MFA doors `["pwd","otp"\|"pop","mfa"]` + `mfa_at`, PIN `["pin"]`, Google/OIDC/SAML federation markers, Clerk `["clerk"]`), `/api/auth/refresh` threads the stored context + sid into every re-mint, and both BFF re-mints copy sid/amr/acr/auth_time out of the stored identity token — a SAML/OIDC session keeps `amr: ["saml"]/["oidc"]` through refresh and post-expiry BFF mint instead of downgrading to a context-free token. Tests: SAML/OIDC rows through refresh (context + stable sid + original auth_time), password login → refresh sid continuity, pre-rollout row refreshes with sid and NO invented amr, web BFF re-mint claim carry-over | **shipped here** | same commit |
 
 Secret delivery (rounds 3–4): `INTERNAL_SERVICE_KEY` reaches
 `web-platform-admin-secrets` DECLARATIVELY — the staging and production
@@ -668,7 +702,7 @@ die immediately — gap E), with nothing deleted.
 
 ---
 
-## Validation record (eighth round — final branch head)
+## Validation record (ninth round — final branch head)
 
 Filled by the final validation pass; every total below was produced against
 the exact SHA named here, never copied from an earlier round.

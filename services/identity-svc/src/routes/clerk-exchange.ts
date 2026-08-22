@@ -385,7 +385,19 @@ export async function registerClerkExchangeRoutes(
       }
 
       const ttlSeconds = aivoTokenTtlSeconds();
-      const claims = await buildAccessTokenClaims(db, user as any);
+      // Stable session id (round 9): the Clerk SESSION id anchors the sid,
+      // so re-exchanging a fresh Clerk token within the SAME Clerk session
+      // keeps the same sid (step-up grants survive the re-mint) while a
+      // new Clerk login session gets a different one. Honest assurance:
+      // AIVO verified only the federation mechanism ("clerk", a
+      // conventional marker like "saml"/"oidc" — not an RFC 8176 value),
+      // so acr stays aal1 and a step-up lifts the session to AAL2.
+      const claims = await buildAccessTokenClaims(db, user as any, {
+        sid: `clerk:${token.sessionId}`,
+        amr: ["clerk"],
+        acr: "aal1",
+        authTime: Date.now(),
+      });
       const accessToken = await signJWT(claims, `${ttlSeconds}s`);
       const contexts = await buildContexts(db, user, claims);
 
@@ -659,7 +671,16 @@ export async function registerClerkExchangeRoutes(
       });
 
       const ttlSeconds = aivoTokenTtlSeconds();
-      const accessToken = await mintAccessToken(db, user as any, `${ttlSeconds}s`);
+      // Stable session id (round 9): acceptance is authenticated by the
+      // caller's Clerk session, so its sid anchors here too — the client's
+      // follow-up re-exchanges of the same Clerk session keep it. Same
+      // honest federation-marker assurance as the exchange door.
+      const accessToken = await mintAccessToken(db, user as any, `${ttlSeconds}s`, {
+        sid: `clerk:${clerkToken.sessionId}`,
+        amr: ["clerk"],
+        acr: "aal1",
+        authTime: Date.now(),
+      });
       return reply.send({
         ok: true,
         accessToken,

@@ -102,7 +102,7 @@ export async function verifyWebauthnChallengeToken(
   parentChallengeJti?: string;
   scope?: string;
 }> {
-  const payload = await verifyJWT<WebauthnChallengeJWT>(token);
+  const payload = await verifyJWT<WebauthnChallengeJWT>(token, { tokenUse: "exchange" });
   if (payload.purpose !== `webauthn-${expectedPurpose}`) {
     throw new Error("Invalid challenge purpose");
   }

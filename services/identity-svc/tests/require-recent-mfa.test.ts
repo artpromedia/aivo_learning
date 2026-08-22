@@ -58,7 +58,7 @@ test("issueStepUpToken mints an AAL2 token that isRecentMfa accepts", async () =
     "role:change",
     "webauthn",
   );
-  const claims = await verifyJWT<StepUpTokenClaims>(token);
+  const claims = await verifyJWT<StepUpTokenClaims>(token, { tokenUse: "exchange" });
   // Honest amr (round 8): a passkey completion claims pop+mfa —
   // proof-of-possession of a key (RFC 8176), never "pwd" (not proven
   // here) and never "hwk" (registration uses attestationType "none", so

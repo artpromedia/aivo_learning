@@ -655,7 +655,39 @@ type AccessTokenUser = {
   learnerId?: string | null;
 };
 
-export async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
+/**
+ * Session context threaded into minted access tokens (ninth red-team
+ * round): `sid` is the STABLE login-session id (the sessions row id, or
+ * `clerk:<clerk session id>`), identical across every refresh and BFF
+ * re-mint of the same login session; amr/acr/authTime preserve the
+ * assurance context the session was ESTABLISHED with, so a federated
+ * (SAML/OIDC) or MFA login never silently downgrades on refresh.
+ */
+export type AccessTokenSessionCtx = {
+  sid?: string | null;
+  amr?: string[] | null;
+  acr?: string | null;
+  /** Epoch ms when the primary authentication completed. */
+  authTime?: number | Date | null;
+};
+
+function sessionCtxClaims(ctx?: AccessTokenSessionCtx): Record<string, unknown> {
+  if (!ctx) return {};
+  const authTimeMs =
+    ctx.authTime instanceof Date ? ctx.authTime.getTime() : ctx.authTime ?? null;
+  return {
+    ...(ctx.sid ? { sid: ctx.sid } : {}),
+    ...(ctx.amr && ctx.amr.length ? { amr: ctx.amr } : {}),
+    ...(ctx.acr ? { acr: ctx.acr } : {}),
+    ...(authTimeMs ? { auth_time: Math.floor(authTimeMs / 1000) } : {}),
+  };
+}
+
+export async function buildAccessTokenClaims(
+  db: any,
+  user: AccessTokenUser,
+  sessionCtx?: AccessTokenSessionCtx,
+) {
   // School-scoped admins (SCHOOL_ADMIN, SPED_LEAD) get the FULL set of their
   // active assignments in `availableSchoolIds` (ADMIN-SCOPE-001). Legacy
   // `schoolId` continues to be the primary school so nothing on the wire
@@ -677,6 +709,10 @@ export async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
     sub: user.id,
     tenantId: user.tenantId,
     role: user.role,
+    // Explicit token family (ninth red-team round): bearer validators'
+    // default policy refuses any purpose-carrying token; this marks the
+    // genuine article.
+    token_use: "access" as const,
     availableRoles: await loadAvailableRoles(db, user.id, user.role),
     permissions: permissionsForCurrentRole(user.role),
     email: user.email || undefined,
@@ -686,6 +722,7 @@ export async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
       ? { availableSchoolIds }
       : {}),
     ...(user.learnerId ? { learnerId: user.learnerId } : {}),
+    ...sessionCtxClaims(sessionCtx),
   };
 }
 
@@ -693,8 +730,9 @@ export async function mintAccessToken(
   db: any,
   user: AccessTokenUser,
   expiresIn: string = "15m",
+  sessionCtx?: AccessTokenSessionCtx,
 ): Promise<string> {
-  return signJWT(await buildAccessTokenClaims(db, user), expiresIn);
+  return signJWT(await buildAccessTokenClaims(db, user, sessionCtx), expiresIn);
 }
 
 /**
@@ -809,13 +847,28 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // gates can require a verified address where it matters.
       await issueAndSendEmailVerification(db, user, req);
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9): the sessions row id is
+      // the token's `sid`, and the row records how the session
+      // authenticated so refresh preserves it.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
 
       reply.setCookie("refreshToken", rawRefreshToken, {
@@ -957,14 +1010,27 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         })
         .where(eq(users.id, user.id));
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9).
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs(user.role);
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       if (isInternalRole(user.role)) {
         await recordAdminLogin(
@@ -1092,15 +1158,28 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         })
         .where(eq(users.id, user.id));
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9).
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs(user.role);
       const hashedRT = hashRefreshToken(rawRefreshToken);
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashedRT,
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       if (isInternalRole(user.role)) {
         await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
@@ -1236,7 +1315,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         req.log.warn({ err }, "admin-sso-exchange: failed to record admin login");
       }
 
-      const accessToken = await mintAccessToken(db, user);
+      // No sessions row on this exchange door: each exchange is its own
+      // login session, so it gets a fresh stable sid (round 9).
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: crypto.randomUUID(),
+        authTime: new Date(),
+      });
       return {
         user: {
           id: user.id,
@@ -1422,15 +1506,28 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         })
         .where(eq(users.id, user.id));
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9).
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs(user.role);
       const hashedRT = hashRefreshToken(rawRefreshToken);
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashedRT,
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       if (isInternalRole(user.role)) {
         await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
@@ -1608,15 +1705,29 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }
       }
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9): Google sign-in is a
+      // federated OIDC login — no password was verified here.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["oidc"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs(user.role);
       const hashedRT = hashRefreshToken(rawRefreshToken);
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashedRT,
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "google",
+        amr: JSON.stringify(["oidc"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       if (isInternalRole(user.role)) {
         const clientIp =
@@ -1688,6 +1799,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
+      // Stable session id + auth context (round 9).
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
       const accessToken = await mintAccessToken(
         db,
         {
@@ -1696,6 +1810,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           learnerId: verified.learner.id,
         },
         "2h",
+        { sid: sessionId, amr: ["pin"], acr: "aal1", authTime },
       );
 
       // Establish a refresh session so the learner's PIN sign-in survives the
@@ -1704,9 +1819,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs("LEARNER");
       await db.insert(sessions).values({
+        id: sessionId,
         userId: verified.learnerUser.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "pin",
+        amr: JSON.stringify(["pin"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       reply.setCookie("refreshToken", rawRefreshToken, {
         httpOnly: true,
@@ -1962,6 +2082,27 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // learner row through the 1:1 users↔learners link and re-mint with the
       // same claims/TTL semantics as pin-login. A LEARNER user with no
       // learner row is a broken account — fail closed, never a claimless token.
+      // Stable sid + preserved auth context (round 9): every refreshed
+      // token carries the SAME sid (the sessions row id) as the login that
+      // established the session, plus the amr/acr/auth_time recorded at
+      // login — a SAML/OIDC/MFA session never downgrades on refresh.
+      // Pre-rollout rows have no stored context and mint exactly as before.
+      let storedAmr: string[] | null = null;
+      try {
+        const parsed = session.amr ? JSON.parse(session.amr) : null;
+        if (Array.isArray(parsed) && parsed.every((m: unknown) => typeof m === "string")) {
+          storedAmr = parsed;
+        }
+      } catch {
+        storedAmr = null;
+      }
+      const sessionCtx = {
+        sid: session.id as string,
+        amr: storedAmr,
+        acr: (session.acr as string | null) ?? null,
+        authTime: session.authenticatedAt ? new Date(session.authenticatedAt) : null,
+      };
+
       let accessToken: string;
       if (user.role === "LEARNER") {
         const [learnerRow] = await db
@@ -1976,9 +2117,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           db,
           { ...user, tenantId: user.tenantId ?? learnerRow.tenantId, learnerId: learnerRow.id },
           "2h",
+          sessionCtx,
         );
       } else {
-        accessToken = await mintAccessToken(db, user);
+        accessToken = await mintAccessToken(db, user, "15m", sessionCtx);
       }
 
       // NOTE: this handler re-uses the sessions row (no refresh-token
@@ -2728,13 +2870,27 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         req.log.warn({ err: String(err) }, "accept-invite audit append failed");
       }
 
-      // Auto-login: mint access token + refresh session like registration.
-      const accessToken = await mintAccessToken(db, user);
+      // Auto-login: mint access token + refresh session like registration
+      // (the acceptance verified a password), with the round-9 stable sid
+      // and recorded auth context.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
       const rawRefreshToken = crypto.randomUUID();
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       reply.setCookie("refreshToken", rawRefreshToken, {
         httpOnly: true,
@@ -3002,7 +3158,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const ctx = await requireUser(app, req, reply);
       if (!ctx) return;
-      const { user, db } = ctx;
+      const { user, db, payload } = ctx;
       const { code, email } = req.body as { code: string; email?: string };
 
       const found = await lookupValidInvite(db, code);
@@ -3099,13 +3255,31 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       }
 
       // Re-mint the access token (tenant + role claims changed) and refresh a
-      // session so the surface cookie and tokens reflect the move.
-      const accessToken = await mintAccessToken(db, updated);
+      // session so the surface cookie and tokens reflect the move. The new
+      // sessions row is a NEW login session (fresh sid); the assurance
+      // context carries over from the caller's verified bearer (round 9).
+      const bearerAmr = Array.isArray((payload as any)?.amr)
+        ? ((payload as any).amr as string[])
+        : null;
+      const sessionId = crypto.randomUUID();
+      const authTime = (payload as any)?.auth_time
+        ? new Date(Number((payload as any).auth_time) * 1000)
+        : new Date();
+      const accessToken = await mintAccessToken(db, updated, "15m", {
+        sid: sessionId,
+        amr: bearerAmr,
+        acr: ((payload as any)?.acr as string | undefined) ?? null,
+        authTime,
+      });
       const rawRefreshToken = crypto.randomUUID();
       await db.insert(sessions).values({
+        id: sessionId,
         userId: updated.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        amr: bearerAmr ? JSON.stringify(bearerAmr) : null,
+        acr: ((payload as any)?.acr as string | undefined) ?? null,
+        authenticatedAt: authTime,
       });
       reply.setCookie("refreshToken", rawRefreshToken, {
         httpOnly: true,
@@ -3382,14 +3556,28 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // there. The `schoolId` pin only applies in the home tenant, so it is
       // dropped when switching away — the claims builder re-derives school
       // scope (availableSchoolIds) for the new tenant.
-      const token = await mintAccessToken(db, {
-        id: user.id,
-        tenantId: targetTenantId,
-        role: targetRole,
-        email: user.email,
-        name: user.name,
-        schoolId: targetTenantId === user.tenantId ? user.schoolId : null,
-      });
+      const token = await mintAccessToken(
+        db,
+        {
+          id: user.id,
+          tenantId: targetTenantId,
+          role: targetRole,
+          email: user.email,
+          name: user.name,
+          schoolId: targetTenantId === user.tenantId ? user.schoolId : null,
+        },
+        "15m",
+        {
+          // Same login session, different tenant context (round 9): the
+          // stable sid and the login's assurance context carry over.
+          sid: ((payload as any)?.sid as string | undefined) ?? null,
+          amr: Array.isArray((payload as any)?.amr) ? ((payload as any).amr as string[]) : null,
+          acr: ((payload as any)?.acr as string | undefined) ?? null,
+          authTime: (payload as any)?.auth_time
+            ? new Date(Number((payload as any).auth_time) * 1000)
+            : null,
+        },
+      );
 
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: targetTenantId,
@@ -3711,6 +3899,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       tx: any,
       freshUser: any,
     ) => Promise<{ status: number; body: Record<string, unknown> } | null>;
+    /**
+     * How this session authenticated (round 9): recorded on the sessions
+     * row and stamped into the minted token (amr/acr/auth_time), so
+     * refresh preserves the assurance the login actually established.
+     * The completing door passes the factor that ACTUALLY verified.
+     */
+    assurance?: { provider: string; amr: string[]; acr: string; mfaAt: Date | null };
   }): Promise<
     | { refused: { status: number; body: Record<string, unknown>; reason: string } }
     | {
@@ -3830,14 +4025,34 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .set({ lastLoginAt: new Date(), lastLoginIp: clientIp })
         .where(eq(users.id, fresh.id));
 
-      const accessToken = await mintAccessToken(tx, fresh);
+      // Stable session id + auth context (round 9): pre-generated so the
+      // token's sid and the sessions row id are the same value, both
+      // written inside this transaction.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(tx, fresh, "15m", {
+        sid: sessionId,
+        amr: opts.assurance?.amr ?? null,
+        acr: opts.assurance?.acr ?? null,
+        authTime,
+      });
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs(fresh.role);
       const hashedRT = hashRefreshToken(rawRefreshToken);
       await tx.insert(sessions).values({
+        id: sessionId,
         userId: fresh.id,
         refreshToken: hashedRT,
         expiresAt: new Date(Date.now() + ttlMs),
+        ...(opts.assurance
+          ? {
+              provider: opts.assurance.provider,
+              amr: JSON.stringify(opts.assurance.amr),
+              acr: opts.assurance.acr,
+              authenticatedAt: authTime,
+              mfaAt: opts.assurance.mfaAt,
+            }
+          : {}),
       });
       if (isInternalRole(fresh.role)) {
         await recordAdminLogin(tx, fresh.id, hashedRT, req.headers, clientIp);
@@ -3878,7 +4093,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT<MfaChallengeJWT>(mfaToken);
+        payload = await verifyJWT<MfaChallengeJWT>(mfaToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(401).send({ error: "MFA session expired. Please login again." });
       }
@@ -4040,6 +4255,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         auditSurface: "verify-mfa",
         authSurface: payload.authSurface,
         userId: user.id,
+        // Honest session assurance (round 9): password verified at the
+        // login door plus the factor that ACTUALLY completed here —
+        // "otp" for TOTP/email codes; a recovery code contributes only
+        // "mfa" (no standard method value).
+        assurance: {
+          provider: "password",
+          amr: verifiedFactor === "recovery" ? ["pwd", "mfa"] : ["pwd", "otp", "mfa"],
+          acr: "aal2",
+          mfaAt: new Date(),
+        },
         consumeFactor: async (tx: any, freshUser: any) => {
           // Factor freshness (red-team round 6): the TOTP secret that just
           // verified must still be the enrolled factor on the LOCKED row —
@@ -4221,7 +4446,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT<MfaChallengeJWT>(mfaToken);
+        payload = await verifyJWT<MfaChallengeJWT>(mfaToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(401).send({ error: "MFA session expired. Please login again." });
       }
@@ -4415,7 +4640,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT<MfaChallengeJWT>(mfaToken);
+        payload = await verifyJWT<MfaChallengeJWT>(mfaToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(401).send({ error: "Session expired" });
       }
@@ -4697,7 +4922,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const { enrollToken, code } = req.body as any;
       let payload: any;
       try {
-        payload = await verifyJWT(enrollToken);
+        payload = await verifyJWT(enrollToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(400).send({ error: "Enrollment session expired" });
       }
@@ -5048,7 +5273,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       let payload: any;
       try {
-        payload = await verifyJWT<MfaChallengeJWT>(mfaToken);
+        payload = await verifyJWT<MfaChallengeJWT>(mfaToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(401).send({ error: "MFA session expired" });
       }
@@ -5224,6 +5449,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         auditSurface: "webauthn-login",
         authSurface: challenge.authSurface,
         userId: challenge.userId,
+        // Honest session assurance (round 9): password at the login door,
+        // then a WebAuthn assertion — proof-of-possession ("pop", RFC
+        // 8176), never "hwk" (registration uses attestationType "none").
+        assurance: {
+          provider: "password",
+          amr: ["pwd", "pop", "mfa"],
+          acr: "aal2",
+          mfaAt: new Date(),
+        },
         consumeFactor: async (tx: any, freshUser: any) => {
           // One-time ceremony (round 6): durably consume the token's jti
           // INSIDE the mint transaction. A replay of the same assertion

@@ -165,7 +165,8 @@ async function cleanup(db: any, userIds: string[], tenantIds: string[]) {
 
 async function bearerFor(db: any, user: any): Promise<string> {
   const { mintAccessToken } = await import("../src/routes/auth.js");
-  return mintAccessToken(db, user);
+  // Round 9: bearers carry the stable login-session id challenges bind to.
+  return mintAccessToken(db, user, "15m", { sid: crypto.randomUUID() });
 }
 
 async function initiateStepUp(app: any, token: string) {
@@ -283,7 +284,7 @@ test(
         // Truthful claims (round 7): passkey completion says webauthn and
         // never claims "pwd".
         const { verifyJWT } = await import("@aivo/security");
-        const claims = (await verifyJWT(winners[0].json.stepUpToken)) as any;
+        const claims = (await verifyJWT(winners[0].json.stepUpToken, { tokenUse: "exchange" })) as any;
         assert.equal(claims.factor, "webauthn");
         // pop, not hwk: attestationType "none" proves possession of a key,
         // not hardware protection (round 8).
@@ -383,7 +384,7 @@ test(
         });
         assert.equal(proper.statusCode, 200, proper.body);
         const { verifyJWT } = await import("@aivo/security");
-        const claims = (await verifyJWT((proper.json() as any).stepUpToken)) as any;
+        const claims = (await verifyJWT((proper.json() as any).stepUpToken, { tokenUse: "exchange" })) as any;
         assert.equal(claims.scope, "data:export", "the token carries A's scope, never B's");
       });
     } finally {

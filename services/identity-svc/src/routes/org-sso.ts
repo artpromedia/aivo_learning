@@ -415,12 +415,23 @@ async function orgSsoStepUpSatisfied(req: any): Promise<boolean> {
   if (!token) return false;
   let claims: StepUpJWT;
   try {
-    claims = await verifyJWT<StepUpJWT>(token);
+    claims = await verifyJWT<StepUpJWT>(token, { tokenUse: "exchange" });
   } catch {
     return false;
   }
+  // Round 9: explicit token family, namespaced context equality against
+  // the caller's verified bearer (tenant compared `?? null`), and the
+  // stable login-session binding.
   return (
-    claims.purpose === "step-up" && claims.scope === "org:sso" && claims.sub === req.user?.sub
+    claims.purpose === "step-up" &&
+    claims.token_use === "step_up" &&
+    claims.scope === "org:sso" &&
+    claims.sub === req.user?.sub &&
+    !!claims.stepUpCtx &&
+    (claims.stepUpCtx.tenantId ?? null) === (req.user?.tenantId ?? null) &&
+    claims.stepUpCtx.role === req.user?.role &&
+    !!claims.sid &&
+    claims.sid === req.user?.sid
   );
 }
 

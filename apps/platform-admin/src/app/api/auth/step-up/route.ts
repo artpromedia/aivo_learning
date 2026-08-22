@@ -3,7 +3,7 @@ import { readPlatformSession, writePlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims, type PlatformSession } from "@/lib/auth/claims";
 import { actorFromSession, can } from "@/lib/auth/rbac";
 import { highRiskOperation } from "@aivo/security/platform";
-import { mintStepUpToken, isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
+import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { buildHighRiskAuditEvent, emitPlatformAudit } from "@/lib/auth/audit";
 import { SESSION } from "@/lib/env";
 
@@ -125,7 +125,7 @@ export async function POST(req: NextRequest) {
   if (!body.code) {
     return NextResponse.json({ error: "code required" }, { status: 400 });
   }
-  return otpFlow(base, authz, requirement, session, method, body.code, body.action, auditBase);
+  return otpFlow(base, authz, requirement, session, method, body.code, auditBase);
 }
 
 async function passkeyInitiate(
@@ -191,7 +191,10 @@ async function passkeyVerify(
   if (!body.webauthnResponse || !body.webauthnChallengeToken || !body.idChallengeToken) {
     return NextResponse.json({ error: "missing_webauthn_payload" }, { status: 400 });
   }
-  let verified = false;
+  // Round 9: RETAIN the exact grant identity-svc returns. The old code
+  // read only verifyRes.ok, threw identity's jti/sid/factor-bound token
+  // away, and minted an unbound local one the backends rightly reject.
+  let stepUpToken: string | null = null;
   try {
     const verifyRes = await fetch(`${base}/api/auth/step-up/verify`, {
       method: "POST",
@@ -203,16 +206,21 @@ async function passkeyVerify(
       }),
       signal: AbortSignal.timeout(10000),
     });
-    verified = verifyRes.ok;
+    if (verifyRes.ok) {
+      const parsed = (await verifyRes.json().catch(() => ({}))) as { stepUpToken?: unknown };
+      if (typeof parsed.stepUpToken === "string" && parsed.stepUpToken) {
+        stepUpToken = parsed.stepUpToken;
+      }
+    }
   } catch {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
     return NextResponse.json({ error: "STEP_UP_SERVICE_UNREACHABLE" }, { status: 502 });
   }
-  if (!verified) {
+  if (!stepUpToken) {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "blocked" }));
     return NextResponse.json({ error: "step_up_failed" }, { status: 401 });
   }
-  return finaliseGrant(session, requirement, body.action, auditBase);
+  return finaliseGrant(session, requirement, auditBase, stepUpToken);
 }
 
 async function otpFlow(
@@ -222,10 +230,10 @@ async function otpFlow(
   session: PlatformSession,
   method: "totp" | "email",
   code: string,
-  action: string,
   auditBase: AuditBase,
 ): Promise<NextResponse> {
-  let verified = false;
+  // Round 9: RETAIN the exact grant identity-svc returns (see passkeyVerify).
+  let stepUpToken: string | null = null;
   try {
     const initRes = await fetch(`${base}/api/auth/step-up/initiate`, {
       method: "POST",
@@ -251,40 +259,49 @@ async function otpFlow(
       }),
       signal: AbortSignal.timeout(10000),
     });
-    verified = verifyRes.ok;
+    if (verifyRes.ok) {
+      const parsed = (await verifyRes.json().catch(() => ({}))) as { stepUpToken?: unknown };
+      if (typeof parsed.stepUpToken === "string" && parsed.stepUpToken) {
+        stepUpToken = parsed.stepUpToken;
+      }
+    }
   } catch {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
     return NextResponse.json({ error: "STEP_UP_SERVICE_UNREACHABLE" }, { status: 502 });
   }
-  if (!verified) {
+  if (!stepUpToken) {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "blocked" }));
     return NextResponse.json({ error: "step_up_failed" }, { status: 401 });
   }
-  return finaliseGrant(session, requirement, action, auditBase);
+  return finaliseGrant(session, requirement, auditBase, stepUpToken);
 }
 
 async function finaliseGrant(
   session: PlatformSession,
   requirement: Requirement,
-  action: string,
   auditBase: AuditBase,
+  /** The EXACT single-use grant identity-svc returned from verify (round 9). */
+  stepUpToken: string,
 ): Promise<NextResponse> {
-  const token = await mintStepUpToken(session.userId, requirement.scope, action);
-  if (!token) {
-    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
-    return NextResponse.json({ error: "STEP_UP_KEY_UNCONFIGURED" }, { status: 503 });
-  }
-
-  // Stamp the 5-minute, single-purpose grant onto the session cookie so the BFF
-  // can mint+forward a step-up token on the retried mutation (and the topbar
-  // chip can show the live grant). The client simply retries after elevation.
+  // Round 9: no local minting. The identity-issued grant — jti-bound,
+  // sid-bound to this login session, stamped with the factor that actually
+  // completed — is returned to the client for the retried mutation AND
+  // held once on the session so the BFF can forward it if the client
+  // doesn't present it; the BFF clears it on its first forwarding attempt.
+  // stepUpUntil/stepUpScope survive purely as UI state (topbar chip).
   const stepUpUntil = Date.now() + 300_000;
   await writePlatformSession({
     ...session,
     stepUpUntil,
     stepUpScope: requirement.scope,
+    stepUpToken,
   });
 
   await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "ok" }));
-  return NextResponse.json({ ok: true, token, scope: requirement.scope, expiresInSeconds: 300 });
+  return NextResponse.json({
+    ok: true,
+    token: stepUpToken,
+    scope: requirement.scope,
+    expiresInSeconds: 300,
+  });
 }

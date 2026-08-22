@@ -18,7 +18,6 @@
  * `billing.subscription.created`.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import nodeCrypto from "node:crypto";
 import { eq } from "drizzle-orm";
 import {
   verifyJWT,
@@ -40,13 +39,6 @@ const IS_PROD = process.env.NODE_ENV === "production";
 const IDENTITY_URL = process.env.IDENTITY_SVC_URL || (IS_PROD ? "" : "http://localhost:3001");
 const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
 
-
-/** sha256 hex of the raw bearer (round 8 step-up session binding). */
-function sha256OfBearer(authorizationHeader: unknown): string {
-  const raw = String(authorizationHeader || "");
-  const token = raw.startsWith("Bearer ") ? raw.slice(7) : raw;
-  return nodeCrypto.createHash("sha256").update(token).digest("hex");
-}
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
@@ -107,10 +99,11 @@ async function requireStepUp(
         token,
         scope: "config:update",
         callerSub: user.sub,
-        // Round 8: exact context + session binding.
-        callerTenantId: user.tenantId,
+        // Rounds 8-9: exact context + stable-session (sid) binding; a
+        // tenant-less platform caller sends null (compared ?? null).
+        callerTenantId: user.tenantId ?? null,
         callerRole: user.role,
-        callerBearerSha256: sha256OfBearer(req.headers.authorization),
+        callerSid: user.sid,
       }),
       signal: AbortSignal.timeout(5000),
     });

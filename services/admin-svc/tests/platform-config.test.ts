@@ -98,8 +98,8 @@ async function bootstrap() {
     role: "PLATFORM_ADMIN",
     email: operator.email,
   } as any);
-  const stepUp = await signJWT({ purpose: "step-up", scope: "config:update" } as any, "5m");
-  const wrongScopeStepUp = await signJWT({ purpose: "step-up", scope: "tenant:suspend" } as any, "5m");
+  const stepUp = await signJWT({ purpose: "step-up", token_use: "step_up", scope: "config:update" } as any, "5m");
+  const wrongScopeStepUp = await signJWT({ purpose: "step-up", token_use: "step_up", scope: "tenant:suspend" } as any, "5m");
   return {
     app,
     db,

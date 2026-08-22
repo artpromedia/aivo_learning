@@ -179,6 +179,7 @@ beforeAll(async () => {
     tenantId: TENANT,
     role: "DISTRICT_ADMIN",
     purpose: "step-up",
+        token_use: "step_up",
     scope: "data:export",
   } as any);
   stepUpWrongScope = await signJWT({
@@ -186,6 +187,7 @@ beforeAll(async () => {
     tenantId: TENANT,
     role: "DISTRICT_ADMIN",
     purpose: "step-up",
+        token_use: "step_up",
     scope: "config:update",
   } as any);
 });

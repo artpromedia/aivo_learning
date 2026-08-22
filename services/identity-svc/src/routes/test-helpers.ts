@@ -137,6 +137,10 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         role: user.role,
         email: user.email,
         name: user.name,
+        // Round 9: fixtures mint real-shaped access tokens — explicit
+        // family + a fresh stable sid so step-up flows work end-to-end.
+        token_use: "access",
+        sid: crypto.randomUUID(),
       });
 
       return {
@@ -348,6 +352,10 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         role: user.role,
         email: user.email,
         name: user.name,
+        // Round 9: fixtures mint real-shaped access tokens — explicit
+        // family + a fresh stable sid so step-up flows work end-to-end.
+        token_use: "access",
+        sid: crypto.randomUUID(),
       });
       return {
         id: user.id,
@@ -420,6 +428,9 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       role: user.role,
       email: user.email,
       name: user.name,
+      // Round 9: explicit family + fresh stable sid (see above).
+      token_use: "access",
+      sid: crypto.randomUUID(),
     });
     return {
       id: user.id,
@@ -477,6 +488,9 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         role: user.role,
         email: user.email,
         name: user.name,
+        // Round 9: explicit family + fresh stable sid (see above).
+        token_use: "access",
+        sid: crypto.randomUUID(),
       });
       return {
         id: user.id,
@@ -536,6 +550,9 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         role: user.role,
         email: user.email,
         name: user.name,
+        // Round 9: explicit family + fresh stable sid (see above).
+        token_use: "access",
+        sid: crypto.randomUUID(),
       });
       return { userId: user.id, tenantId: "", role: user.role, accessToken };
     },

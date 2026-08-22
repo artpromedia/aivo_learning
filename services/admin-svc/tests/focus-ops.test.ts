@@ -143,7 +143,7 @@ test("cross-tenant release requires a fresh focus:release step-up token", async 
 
   // A step-up token in the WRONG scope must also be refused.
   const { signJWT } = await import("@aivo/security");
-  const wrongScope = await signJWT({ sub: "u1", role: "PLATFORM_ADMIN", purpose: "step-up", scope: "tenant:suspend" } as any);
+  const wrongScope = await signJWT({ sub: "u1", role: "PLATFORM_ADMIN", purpose: "step-up", token_use: "step_up", scope: "tenant:suspend" } as any);
   const res = await app.inject({
     method: "POST",
     url: "/api/admin-svc/focus-ops/release",
@@ -157,7 +157,7 @@ test("cross-tenant release requires a fresh focus:release step-up token", async 
 test("quarantine validates reason + step-up before touching anything", async () => {
   const { app, token } = await bootstrap();
   const { signJWT } = await import("@aivo/security");
-  const grant = await signJWT({ sub: "u1", role: "PLATFORM_ADMIN", purpose: "step-up", scope: "focus:release" } as any);
+  const grant = await signJWT({ sub: "u1", role: "PLATFORM_ADMIN", purpose: "step-up", token_use: "step_up", scope: "focus:release" } as any);
   // Correct scope but no reason → 400 (audited mutations always carry one)…
   const noReason = await app.inject({
     method: "POST",

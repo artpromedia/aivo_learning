@@ -28,7 +28,6 @@ function stamp(): string {
   return `${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
 }
 
-const bbOf = (bearer: string) => crypto.createHash("sha256").update(bearer).digest("hex");
 
 async function bootstrap() {
   const Fastify = (await import("fastify")).default;
@@ -144,7 +143,7 @@ test(
     const other = await seedTotpUser(db, "PLATFORM_ADMIN");
     const { tenantMemberships } = await import("@aivo/db");
     try {
-      const bearerA = await mintAccessToken(db, user);
+      const bearerA = await mintAccessToken(db, user, "15m", { sid: crypto.randomUUID() });
       // An ACTIVE membership in tenant B so the tenant-B bearer itself is
       // a legitimate context — only the binding must refuse.
       await db.insert(tenantMemberships).values({
@@ -156,7 +155,7 @@ test(
       const bearerB = await mintAccessToken(db, {
         ...user,
         tenantId: other.tenant.id,
-      });
+      }, "15m", { sid: crypto.randomUUID() });
 
       const challengeToken = await initiateTotp(app, bearerA);
       const code = await totpCode(base32Secret);
@@ -187,7 +186,7 @@ test(
     const { users } = await import("@aivo/db");
     const { eq } = await import("drizzle-orm");
     try {
-      const bearer = await mintAccessToken(db, user);
+      const bearer = await mintAccessToken(db, user, "15m", { sid: crypto.randomUUID() });
       const challengeToken = await initiateTotp(app, bearer);
       const code = await totpCode(base32Secret);
 
@@ -224,7 +223,7 @@ test(
         role: "PLATFORM_ADMIN",
         status: "active",
       } as any);
-      const switchedBearer = await mintAccessToken(db, { ...user, tenantId: other.tenant.id });
+      const switchedBearer = await mintAccessToken(db, { ...user, tenantId: other.tenant.id }, "15m", { sid: crypto.randomUUID() });
       const challengeToken = await initiateTotp(app, switchedBearer);
       const code = await totpCode(base32Secret);
 
@@ -256,7 +255,7 @@ test(
     const { users, consumedStepUpJtis } = await import("@aivo/db");
     const { eq } = await import("drizzle-orm");
     try {
-      const bearer = await mintAccessToken(db, user);
+      const bearer = await mintAccessToken(db, user, "15m", { sid: crypto.randomUUID() });
       const challengeToken = await initiateTotp(app, bearer);
       const code = await totpCode(base32Secret);
 
@@ -304,7 +303,7 @@ test(
       });
       assert.equal(minted.statusCode, 200, minted.body);
 
-      const bearer = await mintAccessToken(db, user);
+      const bearer = await mintAccessToken(db, user, "15m", { sid: crypto.randomUUID() });
       const challengeToken = await initiateTotp(app, bearer);
       const crossFlow = await verifyTotp(app, bearer, challengeToken, code);
       assert.equal(crossFlow.statusCode, 400, crossFlow.body);

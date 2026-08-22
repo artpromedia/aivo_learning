@@ -285,16 +285,28 @@ async function bootstrapOrgSsoApp(db: unknown) {
   return app;
 }
 
-async function adminToken(sub = ADMIN_SUB, tenantId = TENANT) {
-  return signJWT({ sub, role: "DISTRICT_ADMIN", tenantId, email: "da@district.org" } as any);
-}
+// Round 9: bearers carry the stable login-session id; step-up grants carry
+// the explicit step_up family, the NAMESPACED context, and the same sid.
+const SID = "44444444-4444-4444-8444-444444444444";
 
-async function stepUpToken(scope: string, sub = ADMIN_SUB) {
+async function adminToken(sub = ADMIN_SUB, tenantId = TENANT) {
   return signJWT({
     sub,
-    tenantId: TENANT,
     role: "DISTRICT_ADMIN",
+    tenantId,
+    email: "da@district.org",
+    token_use: "access",
+    sid: SID,
+  } as any);
+}
+
+async function stepUpToken(scope: string, sub = ADMIN_SUB, tenantId = TENANT) {
+  return signJWT({
+    sub,
     purpose: "step-up",
+    token_use: "step_up",
+    stepUpCtx: { tenantId, role: "DISTRICT_ADMIN" },
+    sid: SID,
     scope,
     factor: "totp",
     jti: `jti-${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -554,6 +566,8 @@ test(
         role: "DISTRICT_ADMIN",
         tenantId: tenant.id,
         email: admin.email,
+        token_use: "access",
+        sid: SID,
       } as any);
       const auth = { authorization: `Bearer ${token}`, "content-type": "application/json" };
 
@@ -646,7 +660,7 @@ test(
           when: "now",
           graceDays: 0,
           reason: "cutover",
-          stepUpToken: await stepUpToken("org:sso", admin.id),
+          stepUpToken: await stepUpToken("org:sso", admin.id, tenant.id),
         },
       });
       assert.equal(enforce.statusCode, 409, enforce.body);

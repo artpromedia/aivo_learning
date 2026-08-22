@@ -421,8 +421,16 @@ async function hasVerifiedStepUp(request: FastifyRequest): Promise<boolean> {
   const token = request.headers["x-step-up-token"];
   if (typeof token !== "string" || token.length === 0) return false;
   try {
-    const payload = await verifyJWT<{ purpose?: string; scope?: string }>(token);
-    return payload?.purpose === "step-up" && payload?.scope === "data:export";
+    const payload = await verifyJWT<{ purpose?: string; token_use?: string; scope?: string }>(
+      token,
+      { tokenUse: "exchange" },
+    );
+    // Round 9: require the explicit step_up token family.
+    return (
+      payload?.purpose === "step-up" &&
+      payload?.token_use === "step_up" &&
+      payload?.scope === "data:export"
+    );
   } catch {
     return false;
   }

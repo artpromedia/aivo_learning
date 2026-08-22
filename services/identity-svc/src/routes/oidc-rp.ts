@@ -188,7 +188,7 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
       if (!rawTx) return reply.status(400).send({ error: "Missing SSO transaction" });
       let tx: OidcTxJWT;
       try {
-        tx = await verifyJWT<OidcTxJWT>(rawTx);
+        tx = await verifyJWT<OidcTxJWT>(rawTx, { tokenUse: "exchange" });
       } catch {
         return reply.status(400).send({ error: "Invalid or expired SSO transaction" });
       }
@@ -298,6 +298,13 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
       // mirroring the SAML ACS flow. Honest amr (round 8): AIVO never
       // verified a password — the claimed method is the federation
       // mechanism ("oidc", a conventional marker; not an RFC 8176 value).
+      // Stable session id + persisted federated assurance (round 9): the
+      // sessions row records provider/amr/acr/authenticated_at, so every
+      // /api/auth/refresh re-mint keeps amr ["oidc"] instead of silently
+      // downgrading, and the token's sid stays the sessions row id across
+      // the whole login session.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
       const accessToken = await signAccessToken(
         {
           sub: user.id,
@@ -305,6 +312,8 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
           role: user.role,
           email: user.email,
           name: user.name,
+          sid: sessionId,
+          auth_time: Math.floor(authTime.getTime() / 1000),
         },
         { amr: ["oidc"] },
       );
@@ -314,9 +323,14 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
       const ttlMs = refreshTtlMs(user.role);
       const hashedRT = hashRefreshToken(rawRefreshToken);
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashedRT,
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "oidc",
+        amr: JSON.stringify(["oidc"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       if (isInternalRole(user.role)) {
         await recordAdminLogin(db, user.id, hashedRT, req.headers as any, clientIp(req));
