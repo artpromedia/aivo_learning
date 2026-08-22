@@ -161,17 +161,22 @@ async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionDat
     return null;
   }
   if (!clerkUserId) return null;
+  // Exact binding (red-team round 3): a runtime that cannot name the live
+  // Clerk SESSION cannot anchor a cookie to it — no serving, no re-binding.
+  // Fail closed rather than fall back to subject-only comparison.
+  if (!clerkSessionId) return null;
 
-  // Identity binding (P1-2): the cookie must have been minted from THIS
-  // Clerk user and session. A missing binding (pre-upgrade cookie) or any
-  // mismatch is never served — it forces the re-exchange below, which minted
-  // fresh represents the CURRENT identity. Session id compares only when
-  // both sides know one, so a runtime that omits sessionId cannot spuriously
-  // sign everyone out.
+  // Identity binding (P1-2, tightened round 3): the cookie must have been
+  // minted from THIS Clerk user AND THIS Clerk session — exact, non-empty
+  // equality on both. A missing or partial binding (pre-upgrade cookie) or
+  // any mismatch is never served — it forces the re-exchange below, which
+  // mints fresh as the CURRENT identity.
   const boundToCurrentIdentity =
     !!parsed.clerk &&
+    !!parsed.clerk.subject &&
+    !!parsed.clerk.sessionId &&
     parsed.clerk.subject === clerkUserId &&
-    (!parsed.clerk.sessionId || !clerkSessionId || parsed.clerk.sessionId === clerkSessionId);
+    parsed.clerk.sessionId === clerkSessionId;
 
   const { isAccessTokenExpired } = await import("./clerk-session");
   if (
@@ -199,7 +204,9 @@ async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionDat
     if (isPlatformRole(result.data.user.role)) return null;
     const refreshed: SessionData = {
       ...sessionFromClerkExchange(result.data),
-      clerk: { subject: clerkUserId, sessionId: clerkSessionId ?? "" },
+      // clerkSessionId is non-empty here (checked above) — the binding is
+      // always exact and complete.
+      clerk: { subject: clerkUserId, sessionId: clerkSessionId },
     };
     try {
       await writeSession(refreshed, {

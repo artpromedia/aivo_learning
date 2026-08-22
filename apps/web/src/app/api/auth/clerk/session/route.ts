@@ -155,7 +155,10 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
   } catch {
     return err("unauthorized", 401);
   }
-  if (!clerkUserId || !getToken) return err("unauthorized", 401);
+  // Exact binding (red-team round 3): subject AND sessionId are both
+  // REQUIRED to mint — a runtime that cannot name the live Clerk session
+  // cannot produce a cookie anchored to it. Fail closed, never bind partially.
+  if (!clerkUserId || !clerkSessionId || !getToken) return err("unauthorized", 401);
 
   const clerkToken = await getToken().catch(() => null);
   if (!clerkToken) return err("unauthorized", 401);
@@ -230,10 +233,12 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
 
   const session = {
     ...sessionFromClerkExchange(result.data),
-    // Identity binding (red-team P1-2): the cookie names the EXACT Clerk
-    // user + session it was minted from; getSession refuses to serve it for
-    // any other live Clerk identity (account switch, rotation, revocation).
-    clerk: { subject: clerkUserId, sessionId: clerkSessionId ?? "" },
+    // Identity binding (red-team P1-2, exact since round 3): the cookie
+    // names the EXACT Clerk user + session it was minted from — both
+    // non-empty, guaranteed by the 401 above; getSession refuses to serve it
+    // for any other live Clerk identity (account switch, rotation,
+    // revocation).
+    clerk: { subject: clerkUserId, sessionId: clerkSessionId },
   };
   try {
     await writeSession(session, {

@@ -244,4 +244,22 @@ describe("identity binding (red-team P1-2): the cookie serves ONLY the Clerk ide
     await writeSession(clerkSession);
     expect(await getSession()).toBeNull();
   });
+
+  it("a runtime that cannot name the live Clerk session serves NOTHING — no fallback to subject-only (exact binding, round 3)", async () => {
+    authMock.mockResolvedValue(liveClerk({ sessionId: null }));
+    await writeSession(clerkSession); // fresh token, subject matches
+    expect(await getSession()).toBeNull();
+    // No re-exchange either: nothing can be re-bound without a session id.
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("a partially-bound cookie (empty sessionId) is never served as-is — one re-exchange makes the binding exact", async () => {
+    authMock.mockResolvedValue(liveClerk());
+    fetchMock.mockResolvedValue(exchangeBody("aivo-uuid-1"));
+    await writeSession({ ...clerkSession, clerk: { subject: "user_clerk1", sessionId: "" } });
+
+    const session = await getSession();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(session?.clerk).toEqual({ subject: "user_clerk1", sessionId: "sess_1" });
+  });
 });
