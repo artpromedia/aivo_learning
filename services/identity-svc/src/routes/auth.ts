@@ -75,7 +75,8 @@ import { initiateMfa, pickMfaMethod, type MfaMethod } from "../services/mfa-init
 import {
   regenerateRecoveryCodes,
   countActiveRecoveryCodes,
-  redeemRecoveryCode,
+  findRedeemableRecoveryCode,
+  consumeRecoveryCode,
 } from "../services/mfa-recovery.js";
 import {
   isMfaLocked,
@@ -685,6 +686,20 @@ export async function mintAccessToken(
 ): Promise<string> {
   return signJWT(await buildAccessTokenClaims(db, user), expiresIn);
 }
+
+/**
+ * TEST-ONLY mint-boundary hook (red-team round 5). The DB-backed suite sets
+ * `beforeFinalMint` to flip the user's role between factor verification and
+ * the locked final reauthorization, deterministically reproducing the race
+ * the mint boundary closes. Consulted ONLY under the same predicate that
+ * gates the test-only routes (IDENTITY_TEST_MODE=1 outside production) —
+ * inert everywhere else.
+ */
+export const mfaMintBoundaryTestHook: {
+  beforeFinalMint:
+    | null
+    | ((info: { door: "customer" | "platform"; userId: string }) => void | Promise<void>);
+} = { beforeFinalMint: null };
 
 export async function registerAuthRoutes(app: FastifyInstance) {
   app.get("/api/auth/public-key", { schema: getAuthPublicKeySchema }, async (_req, reply) => {
@@ -3648,6 +3663,151 @@ export async function registerAuthRoutes(app: FastifyInstance) {
    * challenges held by platform-role identities, so neither plane's
    * challenge is redeemable on the other.
    */
+  // ── Final mint boundary (red-team round 5) ─────────────────────────────
+  // The ONLY place a verified MFA factor (code or passkey) may become a
+  // session. Inside ONE transaction it reloads the user row FOR UPDATE,
+  // re-runs the door authorization against that locked row, and only then
+  // performs every side effect: factor consumption / authenticator counter
+  // update (consumeFactor), lockout clearing, last-login stamp,
+  // access-token mint, sessions insert and admin_sessions insert. A role or
+  // surface change after factor verification therefore refuses BEFORE any
+  // write — no token, no session rows, no cookies, no consumed factor — and
+  // a mid-mint failure rolls everything back so the factor stays
+  // redeemable. Callers must never mint from a user object loaded before
+  // factor verification; they receive the locked row back in `minted.user`.
+  const finalizeVerifiedMfaMint = async (opts: {
+    req: any;
+    db: any;
+    door: "customer" | "platform";
+    /** Door label stamped into the refusal audit (matches the door's
+     *  pre-verification check). */
+    auditSurface: string;
+    authSurface: AuthSurface | undefined;
+    userId: string;
+    /**
+     * Runs inside the transaction AFTER the locked reauthorization passes —
+     * consume the factor here (mark the code used, bump the passkey
+     * counter). Returning a response refuses the mint; its own guards
+     * refuse before it writes anything, so a refusal never leaves a
+     * half-consumed factor.
+     */
+    consumeFactor?: (
+      tx: any,
+      freshUser: any,
+    ) => Promise<{ status: number; body: Record<string, unknown> } | null>;
+  }): Promise<
+    | { refused: { status: number; body: Record<string, unknown>; reason: string } }
+    | {
+        minted: {
+          user: any;
+          accessToken: string;
+          rawRefreshToken: string;
+          ttlMs: number;
+          clientIp: string | null;
+        };
+      }
+  > => {
+    const { req, db, door, authSurface, userId } = opts;
+
+    // Deterministic race hook: the DB-backed suite flips the user's role
+    // here — after factor verification, before the locked reauthorization.
+    // Same test-mode predicate as the test-only routes; inert otherwise.
+    if (
+      mfaMintBoundaryTestHook.beforeFinalMint &&
+      process.env.IDENTITY_TEST_MODE === "1" &&
+      process.env.NODE_ENV !== "production"
+    ) {
+      await mfaMintBoundaryTestHook.beforeFinalMint({ door, userId });
+    }
+
+    const clientIp =
+      req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+
+    const outcome: any = await db.transaction(async (tx: any) => {
+      const [fresh] = await tx
+        .select()
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1)
+        .for("update");
+      if (!fresh) {
+        return {
+          refused: { status: 404, body: { error: "User not found" }, reason: "user_missing" },
+        };
+      }
+
+      // Final authorization on the LOCKED row. Refusals return before any
+      // write, so the (empty) transaction commit changes nothing.
+      if (door === "customer") {
+        if (authSurface === "platform" || isPlatformRole(fresh.role)) {
+          return {
+            refused: {
+              status: 403,
+              body: { error: "platform_surface_required", next: platformAdminLoginUrl() },
+              reason: "platform_surface",
+              tenantId: fresh.tenantId || null,
+            },
+          };
+        }
+      } else if (authSurface !== "platform" || !isPlatformRole(fresh.role)) {
+        return {
+          refused: { status: 403, body: { error: "wrong_surface" }, reason: "wrong_surface" },
+        };
+      }
+
+      if (opts.consumeFactor) {
+        const refusal = await opts.consumeFactor(tx, fresh);
+        if (refusal) {
+          return { refused: { ...refusal, reason: "factor_consumption" } };
+        }
+      }
+
+      await clearMfaFailures(tx, fresh.id);
+      await tx
+        .update(users)
+        .set({ lastLoginAt: new Date(), lastLoginIp: clientIp })
+        .where(eq(users.id, fresh.id));
+
+      const accessToken = await mintAccessToken(tx, fresh);
+      const rawRefreshToken = crypto.randomUUID();
+      const ttlMs = refreshTtlMs(fresh.role);
+      const hashedRT = hashRefreshToken(rawRefreshToken);
+      await tx.insert(sessions).values({
+        userId: fresh.id,
+        refreshToken: hashedRT,
+        expiresAt: new Date(Date.now() + ttlMs),
+      });
+      if (isInternalRole(fresh.role)) {
+        await recordAdminLogin(tx, fresh.id, hashedRT, req.headers, clientIp);
+      }
+      return { minted: { user: fresh, accessToken, rawRefreshToken, ttlMs, clientIp } };
+    });
+
+    // A wrong-plane completion attempt is audited exactly like the same
+    // door's pre-verification refusal (best-effort, post-rollback).
+    if (outcome.refused?.reason === "platform_surface") {
+      try {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: outcome.refused.tenantId ?? null,
+          userId,
+          eventType: "ADMIN_LOGIN_FAILURE",
+          resourceType: "user",
+          resourceId: userId,
+          details: {
+            reason: "platform_surface",
+            surface: opts.auditSurface,
+            boundary: "final-mint",
+          },
+          ipAddress: clientIp,
+          userAgent: (req.headers["user-agent"] as string) || null,
+        });
+      } catch {
+        // best-effort audit; the refusal itself must never depend on it
+      }
+    }
+    return outcome;
+  };
+
   const completeMfaLogin = async (req: any, reply: any, door: "customer" | "platform") => {
       const { mfaToken, code } = req.body as any;
       const db = (app as any).db;
@@ -3705,13 +3865,17 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const trimmed = String(code || "").trim();
       let success = false;
       let usedRecovery = false;
-      // Set when an email OTP matched; consumed only AFTER every fallible
-      // post-verify step succeeds (see below).
+      // Matched factors are only CONSUMED inside the final mint transaction
+      // (finalizeVerifiedMfaMint) — a refused or failed mint must leave the
+      // email OTP / recovery code redeemable (red-team round 5).
       let consumableMfaCodeId: string | null = null;
+      let consumableRecoveryCodeId: string | null = null;
 
-      // 1. Recovery code (multi-char, alphanum-with-dashes).
+      // 1. Recovery code (multi-char, alphanum-with-dashes) — verified
+      //    here, burned inside the mint transaction.
       if (looksLikeRecoveryCode(trimmed)) {
-        success = await redeemRecoveryCode(db, user.id, trimmed);
+        consumableRecoveryCodeId = await findRedeemableRecoveryCode(db, user.id, trimmed);
+        success = consumableRecoveryCodeId !== null;
         usedRecovery = success;
       }
       // 2. TOTP if user has an enrolled authenticator app.
@@ -3781,58 +3945,71 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .send({ error: "Invalid code", attemptsRemaining: Math.max(0, 5 - fail.attempts) });
       }
 
-      await clearMfaFailures(db, user.id);
+      // Factor verified. Every stateful step from here — factor
+      // consumption, lockout clearing, last-login stamp, token mint,
+      // session + admin-session inserts — happens behind the final mint
+      // boundary: one transaction, on the freshly LOCKED user row, after
+      // re-running the door authorization (red-team round 5).
+      const outcome = await finalizeVerifiedMfaMint({
+        req,
+        db,
+        door,
+        auditSurface: "verify-mfa",
+        authSurface: payload.authSurface,
+        userId: user.id,
+        consumeFactor: async (tx: any, freshUser: any) => {
+          if (consumableRecoveryCodeId) {
+            const burned = await consumeRecoveryCode(tx, consumableRecoveryCodeId);
+            if (!burned) {
+              // A concurrent redemption won the usedAt-IS-NULL guard.
+              return { status: 400, body: { error: "Invalid code" } };
+            }
+            const remaining = await countActiveRecoveryCodes(tx, freshUser.id);
+            // Atomic with the redemption: if this append fails, the whole
+            // mint rolls back and the code stays redeemable.
+            await appendAudit(tx, "audit_events", auditEvents, {
+              tenantId: freshUser.tenantId,
+              userId: freshUser.id,
+              eventType: "MFA_RECOVERY_USED",
+              resourceType: "user",
+              resourceId: freshUser.id,
+              details: { remainingRecoveryCodes: remaining },
+              ipAddress:
+                req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() ||
+                req.ip ||
+                null,
+              userAgent: (req.headers["user-agent"] as string) || null,
+            });
+          }
+          if (consumableMfaCodeId) {
+            const consumed = await tx
+              .update(mfaCodes)
+              .set({ used: true, usedAt: new Date() })
+              .where(and(eq(mfaCodes.id, consumableMfaCodeId), eq(mfaCodes.used, false)))
+              .returning({ id: mfaCodes.id });
+            if (consumed.length === 0) {
+              // A concurrent completion consumed this OTP first.
+              return { status: 400, body: { error: "No active MFA code. Please login again." } };
+            }
+          }
+          return null;
+        },
+      });
+
+      if ("refused" in outcome) {
+        return reply.status(outcome.refused.status).send(outcome.refused.body);
+      }
+
+      const { user: freshUser, accessToken, rawRefreshToken, ttlMs } = outcome.minted;
 
       if (usedRecovery) {
-        const remaining = await countActiveRecoveryCodes(db, user.id);
-        const clientIp =
-          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
-        await appendAudit(db, "audit_events", auditEvents, {
-          tenantId: user.tenantId,
-          userId: user.id,
-          eventType: "MFA_RECOVERY_USED",
-          resourceType: "user",
-          resourceId: user.id,
-          details: { remainingRecoveryCodes: remaining },
-          ipAddress: clientIp,
-          userAgent: (req.headers["user-agent"] as string) || null,
-        });
         // Best-effort notification email; never block login on comms failure.
+        const remaining = await countActiveRecoveryCodes(db, freshUser.id);
         fetch(`${COMMS_URL}/api/comms/internal/mfa-recovery-used`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken()},
-          body: JSON.stringify({ to: user.email, name: user.name, remaining }),
+          body: JSON.stringify({ to: freshUser.email, name: freshUser.name, remaining }),
         }).catch(() => null);
-      }
-
-      const clientIp =
-        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
-      await db
-        .update(users)
-        .set({ lastLoginAt: new Date(), lastLoginIp: clientIp })
-        .where(eq(users.id, user.id));
-
-      const accessToken = await mintAccessToken(db, user);
-
-      const rawRefreshToken = crypto.randomUUID();
-      const ttlMs = refreshTtlMs(user.role);
-      const hashedRT = hashRefreshToken(rawRefreshToken);
-      await db.insert(sessions).values({
-        userId: user.id,
-        refreshToken: hashedRT,
-        expiresAt: new Date(Date.now() + ttlMs),
-      });
-      if (isInternalRole(user.role)) {
-        await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
-      }
-
-      // Every fallible post-verify step succeeded — consume the email OTP
-      // now so a mid-flight failure above leaves the code retryable.
-      if (consumableMfaCodeId) {
-        await db
-          .update(mfaCodes)
-          .set({ used: true, usedAt: new Date() })
-          .where(eq(mfaCodes.id, consumableMfaCodeId));
       }
 
       reply.setCookie("refreshToken", rawRefreshToken, {
@@ -3842,19 +4019,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         path: "/",
         maxAge: Math.floor(ttlMs / 1000),
       });
-      await setSurfaceCookie(reply, user.role);
+      await setSurfaceCookie(reply, freshUser.role);
 
       return {
         user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          tenantId: user.tenantId,
+          id: freshUser.id,
+          email: freshUser.email,
+          name: freshUser.name,
+          role: freshUser.role,
+          tenantId: freshUser.tenantId,
         },
         accessToken,
         usedRecoveryCode: usedRecovery,
-        mustChangePassword: computeMustChangePassword(user),
+        mustChangePassword: computeMustChangePassword(freshUser),
         // Native (cookieless) callers also receive the raw refresh token in
         // the body — see isNativeClient. Absent for web.
         ...(isNativeClient(req) ? { refreshToken: rawRefreshToken } : {}),
@@ -4826,36 +5003,36 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "Authentication could not be verified" });
       }
 
-      await db
-        .update(webauthnCredentials)
-        .set({
-          counter: verification.authenticationInfo.newCounter,
-          lastUsedAt: new Date(),
-        })
-        .where(eq(webauthnCredentials.id, cred.id));
-      await clearMfaFailures(db, challenge.userId);
-
-      const [user] = await db.select().from(users).where(eq(users.id, challenge.userId)).limit(1);
-      if (!user) return reply.status(404).send({ error: "User not found" });
-
-      const clientIp =
-        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
-      await db
-        .update(users)
-        .set({ lastLoginAt: new Date(), lastLoginIp: clientIp })
-        .where(eq(users.id, user.id));
-      const accessToken = await mintAccessToken(db, user);
-      const rawRefreshToken = crypto.randomUUID();
-      const ttlMs = refreshTtlMs(user.role);
-      const hashedRT = hashRefreshToken(rawRefreshToken);
-      await db.insert(sessions).values({
-        userId: user.id,
-        refreshToken: hashedRT,
-        expiresAt: new Date(Date.now() + ttlMs),
+      // Signature verified. The authenticator counter update and every
+      // session write now happen behind the final mint boundary: one
+      // transaction, on the freshly LOCKED user row, after re-running the
+      // door authorization — the pre-verification `holder` row is never
+      // used to mint (red-team round 5).
+      const outcome = await finalizeVerifiedMfaMint({
+        req,
+        db,
+        door,
+        auditSurface: "webauthn-login",
+        authSurface: challenge.authSurface,
+        userId: challenge.userId,
+        consumeFactor: async (tx: any) => {
+          await tx
+            .update(webauthnCredentials)
+            .set({
+              counter: verification.authenticationInfo.newCounter,
+              lastUsedAt: new Date(),
+            })
+            .where(eq(webauthnCredentials.id, cred.id));
+          return null;
+        },
       });
-      if (isInternalRole(user.role)) {
-        await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
+
+      if ("refused" in outcome) {
+        return reply.status(outcome.refused.status).send(outcome.refused.body);
       }
+
+      const { user, accessToken, rawRefreshToken, ttlMs, clientIp } = outcome.minted;
+
       reply.setCookie("refreshToken", rawRefreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
