@@ -31,7 +31,9 @@ describe("loginWithIdentity", () => {
 
   it("returns token + tenant UUID on success", async () => {
     const r = await loginWithIdentity("http://id:3001/", "p@demo", "pw", fetchOk);
-    expect(r).toEqual({ ok: true, userId: "u1", role: "parent", tenantId: "11111111-1111-1111-1111-111111111111", accessToken: "jwt.abc.def" });
+    // rawRole: the UPPERCASE identity-svc role pre-mapping — the customer
+    // session writers key their platform-surface guard on it (red-team P1-1).
+    expect(r).toEqual({ ok: true, userId: "u1", role: "parent", rawRole: "PARENT", tenantId: "11111111-1111-1111-1111-111111111111", accessToken: "jwt.abc.def" });
   });
 
   it("normalizes email casing and whitespace before password login", async () => {
@@ -169,6 +171,7 @@ describe("verifyMfa", () => {
       ok: true,
       userId: "u1",
       role: "district_admin",
+      rawRole: "DISTRICT_ADMIN",
       tenantId: "22222222-2222-2222-2222-222222222222",
       accessToken: fakeToken,
       email: "da@district.k12.us",
@@ -312,6 +315,7 @@ describe("webauthnLoginVerify", () => {
       ok: true,
       userId: "u1",
       role: "district_admin",
+      rawRole: "DISTRICT_ADMIN",
       tenantId: "22222222-2222-2222-2222-222222222222",
       accessToken: fakeToken,
       email: "da@district.k12.us",
