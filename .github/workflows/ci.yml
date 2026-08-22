@@ -228,6 +228,15 @@ jobs:
       - name: Journey manifest gate
         run: node scripts/ci/check-journey-manifest.mjs --quiet
 
+      # Every REQUIRED secretKeyRef in the pipeline-owned web workloads must
+      # be delivered by the declarative ExternalSecrets in BOTH environments
+      # (red-team round 4, gap A): a Deployment gaining an optional:false key
+      # the ESO never creates would otherwise only be discovered as a pod
+      # that refuses to start on rollout. Manual kubectl patches are not a
+      # delivery path.
+      - name: ExternalSecret delivery gate (required secretKeyRefs)
+        run: node scripts/ci/check-eso-secret-delivery.mjs
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

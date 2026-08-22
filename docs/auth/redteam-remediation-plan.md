@@ -54,10 +54,14 @@ D1–D5:
 | P2 — distinct waiver certification marker: a staging run whose Clerk matrix was waived mints `staging-certified-with-clerk-waiver-<sha>` INSTEAD of the clean marker (journey-evidence exports `clerk_waived`; certify fails loud if the flag is missing). deploy-production promotes the waiver marker ONLY when dispatched with `accept_clerk_waiver=true` + a `clerk_waiver_ticket` (who approved, until when) — both recorded in the job summary alongside every image that promoted under the waiver | **shipped here** | `fix(release-gates): waived staging runs mint a distinct certification marker …` |
 | P2 — ADR 0022 reconciled to the shipped (stricter) policy: identifier-based migration is **PARENT only** (rules 4–5 amended 2026-08-22; CAREGIVER/TEACHER/THERAPIST reach Clerk via invitations or the ledger), a unique platform-identity match is documented as the typed 403 hand-off (not a 409 review), and this plan's §8 now carries the 9-step production migration sequence with per-step rollback. The migration CLI also ENFORCES the withdrawn adoption in code: the bulk planner excludes `PLATFORM_ADMIN_ROLES` at load (`platform_role_never_migrated` — no plan entry, ledger row, or Clerk API call), and `planAdoption` refuses them unconditionally (`platform_role_never_adopted` — `--privileged-evidence` does not apply) | **shipped here** | `fix(auth): the migration CLI never migrates or adopts a platform identity; ADR 0022 reconciled …` |
 
-Operator note (round 3): the `web-platform-admin-secrets` Secret in BOTH
-staging and production must gain `INTERNAL_SERVICE_KEY` (same value as
-identity-svc's) before the round-3 build rolls out — the platform-admin pod
-now refuses to start without it, and platform MFA completion depends on it.
+Secret delivery (rounds 3–4): `INTERNAL_SERVICE_KEY` reaches
+`web-platform-admin-secrets` DECLARATIVELY — the staging and production
+ExternalSecrets each carry a row sourcing `aivo-<env>/internal-auth`
+(the Vault field `vault-seed-paths.sh` already seeds), the platform-admin
+pod requires it (`optional:false` + `/api/ready` fails closed), and
+`scripts/ci/check-eso-secret-delivery.mjs` proves in CI that every required
+`secretKeyRef` under `infra/k8s/web` is ESO-delivered in BOTH environments.
+No manual kubectl step exists or is permitted.
 
 Remaining, all operator-gated (no further code closes them): WS-R0 recovery
 (promote, `mode: check`/reseed), the production customer-migration sequence

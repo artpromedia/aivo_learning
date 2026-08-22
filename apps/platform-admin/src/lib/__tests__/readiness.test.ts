@@ -30,11 +30,12 @@ describe("missingRequiredSecrets", () => {
     expect(missingRequiredSecrets({ NODE_ENV: "development" } as unknown as NodeJS.ProcessEnv)).toEqual([]);
   });
 
-  it("in production, reports COOKIE_SECRET, PLATFORM_SESSION_KEY and JWT_PRIVATE_KEY when absent", () => {
+  it("in production, reports COOKIE_SECRET, PLATFORM_SESSION_KEY, JWT_PRIVATE_KEY and INTERNAL_SERVICE_KEY when absent", () => {
     const missing = missingRequiredSecrets({ NODE_ENV: "production" } as unknown as NodeJS.ProcessEnv);
     expect(missing).toContain("COOKIE_SECRET");
     expect(missing).toContain("PLATFORM_SESSION_KEY");
     expect(missing).toContain("JWT_PRIVATE_KEY");
+    expect(missing).toContain("INTERNAL_SERVICE_KEY");
   });
 
   it("in production with all present, is empty", () => {
@@ -43,6 +44,7 @@ describe("missingRequiredSecrets", () => {
       COOKIE_SECRET: REAL,
       PLATFORM_SESSION_KEY: "a-real-platform-session-key",
       JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
+      INTERNAL_SERVICE_KEY: "a-real-shared-internal-secret",
     } as unknown as NodeJS.ProcessEnv);
     expect(missing).toEqual([]);
   });
@@ -55,8 +57,23 @@ describe("missingRequiredSecrets", () => {
       NODE_ENV: "production",
       COOKIE_SECRET: REAL,
       PLATFORM_SESSION_KEY: "a-real-platform-session-key",
+      INTERNAL_SERVICE_KEY: "a-real-shared-internal-secret",
     } as unknown as NodeJS.ProcessEnv);
     expect(missing).toEqual(["JWT_PRIVATE_KEY"]);
+  });
+
+  // Red-team round 4 (A/P0): the BFF presents INTERNAL_SERVICE_KEY to
+  // identity-svc's internal-key-gated platform MFA doors; without it every
+  // platform password login dead-ends at the MFA step, so the pod must
+  // never become Ready.
+  it("in production without INTERNAL_SERVICE_KEY, fails readiness naming the key", () => {
+    const missing = missingRequiredSecrets({
+      NODE_ENV: "production",
+      COOKIE_SECRET: REAL,
+      PLATFORM_SESSION_KEY: "a-real-platform-session-key",
+      JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
+    } as unknown as NodeJS.ProcessEnv);
+    expect(missing).toEqual(["INTERNAL_SERVICE_KEY"]);
   });
 
   it("requires CF_ACCESS_AUD ONLY when edge enforcement is on", () => {
@@ -65,6 +82,7 @@ describe("missingRequiredSecrets", () => {
       COOKIE_SECRET: REAL,
       PLATFORM_SESSION_KEY: "a-real-platform-session-key",
       JWT_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\nMIIB…\n-----END PRIVATE KEY-----",
+      INTERNAL_SERVICE_KEY: "a-real-shared-internal-secret",
     } as unknown as NodeJS.ProcessEnv;
     // Enforcement off → AUD not required.
     expect(missingRequiredSecrets(base)).toEqual([]);

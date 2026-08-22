@@ -141,9 +141,10 @@ spec:
           # (static JSON, no I/O), so 5s is ample once the server is listening.
           #
           # Readiness points at /api/ready (NOT /api/health): it 503s when a
-          # required runtime secret (COOKIE_SECRET / PLATFORM_SESSION_KEY, and
-          # CF_ACCESS_AUD when enforcement is on) is missing, so a mis-provisioned
-          # pod never joins the Service and never 500s live login/MFA traffic.
+          # required runtime secret (COOKIE_SECRET / PLATFORM_SESSION_KEY /
+          # JWT_PRIVATE_KEY / INTERNAL_SERVICE_KEY, and CF_ACCESS_AUD when
+          # enforcement is on) is missing, so a mis-provisioned pod never
+          # joins the Service and never 500s live login/MFA traffic.
           # Liveness/startup stay on the static /api/health so a missing-secret
           # pod is not restart-looped (a restart cannot supply the secret).
           readinessProbe:

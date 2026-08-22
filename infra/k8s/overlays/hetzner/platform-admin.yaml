@@ -24,17 +24,24 @@
 #   - infra/k8s/overlays/hetzner/platform-admin-ingress.yaml
 #   - infra/k8s/overlays/hetzner/platform-admin-networkpolicy.yaml
 #
-# The runtime Secret `web-platform-admin-secrets` (aivo-prod) is operator-managed
-# out-of-band (sealed-secrets / Vault). It is NOT defined here anymore — the
-# previous placeholder values (CF_ACCESS_AUD: REPLACE_ME, …) would have clobbered
-# the live secret on apply. Required keys the operator must provision:
-#   CF_ACCESS_AUD          Cloudflare Access application audience tag
-#   PLATFORM_SESSION_KEY   session-payload encryption key
-#   INTERNAL_SERVICE_KEY   shared internal secret (same value as identity-svc's)
-#                          — REQUIRED since red-team round 3: platform MFA
-#                          completes only on the internal-key-gated
-#                          /api/auth/admin/verify-mfa door
-#   JWT_PUBLIC_KEY         (optional) verify identity-svc tokens
-#   SENTRY_DSN             (optional) control-plane Sentry project
+# The runtime Secret `web-platform-admin-secrets` (aivo-prod) is DECLARATIVELY
+# managed by the ExternalSecret of the same name
+# (infra/k8s/external-secrets/production/externalsecrets.yaml) sourcing the
+# Vault docs aivo-prod/{platform-admin,identity,internal-auth,observability}.
+# It is NOT defined here anymore — the previous placeholder values
+# (CF_ACCESS_AUD: REPLACE_ME, …) would have clobbered the live secret on
+# apply. Keys delivered by the ExternalSecret:
+#   PLATFORM_SESSION_KEY   session-payload encryption key            (required)
+#   COOKIE_SECRET          F-27 session signing                      (required)
+#   JWT_PRIVATE_KEY        BFF re-mint signing key                   (required)
+#   INTERNAL_SERVICE_KEY   shared internal secret (aivo-prod/internal-auth)
+#                          — REQUIRED since red-team rounds 3–4: platform MFA
+#                          completes only on identity-svc's internal-key-gated
+#                          admin/verify-mfa + admin WebAuthn doors
+#   JWT_PUBLIC_KEY         verify identity-svc tokens                (optional)
+#   SENTRY_DSN             control-plane Sentry project              (optional)
+#   CF_ACCESS_AUD          re-add to the ExternalSecret only once the Access
+#                          app exists (see that file's comment)      (optional)
+# CI proves delivery statically: scripts/ci/check-eso-secret-delivery.mjs.
 #
 # Do not add Kubernetes resources back to this file. Applying it must be a no-op.
