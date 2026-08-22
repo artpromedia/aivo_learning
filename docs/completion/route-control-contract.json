@@ -4,13 +4,13 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 238,
+        "routes": 239,
         "apis": 219,
         "controls": 609
       },
       "platform-admin": {
         "routes": 53,
-        "apis": 12,
+        "apis": 14,
         "controls": 455
       },
       "help-center": {
@@ -25,8 +25,8 @@
       }
     },
     "repo": {
-      "routes": 305,
-      "apis": 241,
+      "routes": 306,
+      "apis": 243,
       "screens": 79,
       "controls": 1433
     }
@@ -4831,6 +4831,12 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/platform-handoff",
+          "file": "apps/web/src/app/platform-handoff/page.tsx",
+          "persona": "public",
+          "controls": []
         },
         {
           "route": "/pricing",
@@ -11237,6 +11243,20 @@
         {
           "route": "/api/auth/mfa/resend",
           "file": "apps/platform-admin/src/app/api/auth/mfa/resend/route.ts",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/auth/mfa/webauthn/options",
+          "file": "apps/platform-admin/src/app/api/auth/mfa/webauthn/options/route.ts",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/auth/mfa/webauthn/verify",
+          "file": "apps/platform-admin/src/app/api/auth/mfa/webauthn/verify/route.ts",
           "methods": [
             "POST"
           ]

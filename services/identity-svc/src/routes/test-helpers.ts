@@ -1434,17 +1434,19 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
           await verifiedContact(db, user.id, "email", email);
           return reply.send({ userId: user.id, tenantId: user.tenantId });
         }
-        // WS-R1 / J20: a PLATFORM-PLANE holder with the sanctioned ledger
-        // pre-link (gate 2), so the exchange RESOLVES the identity and the
-        // route's platform_surface_required refusal — not an unlinked 409 —
-        // is what the journey exercises. Mirrors ledger_prelink, but the user
-        // is a control-plane operator, never a parent family.
+        // Platform-operator cohort for the containment journeys. J20 (round 3)
+        // seeds it UNLINKED — a verified email only, NO clerkUserId, because
+        // platform staff never hold a customer Clerk identity — and asserts
+        // the wrong-surface RESOLUTION (403 platform_surface_required with
+        // zero links). J21 (district-door containment) uses the same cohort
+        // with a password. An optional clerkUserId still seeds a ledger
+        // pre-link for tests that need the linked shape; no certification
+        // journey does.
         case "platform_prelink": {
           if (!wantEmail()) return;
           const subject = String(body.clerkUserId ?? "");
-          // J21 (district-door containment) needs a password-holding platform
-          // operator and no Clerk identity at all; the ledger pre-link is
-          // only seeded when a clerkUserId is supplied (J20's shape).
+          // The ledger pre-link is only seeded when a clerkUserId is
+          // supplied; J20 and J21 supply none.
           if (subject && !subject.startsWith("user_")) {
             return reply.status(400).send({ error: "clerkUserId (user_…) required" });
           }

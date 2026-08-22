@@ -96,6 +96,12 @@ const SEGMENT_PERSONAS = {
   // Account security center (ADR 0022) — any signed-in adult manages their
   // own sign-in methods; learners never see it (adult-gated in the page).
   account: "any_authenticated",
+  // §17 control-plane hand-off interstitial (red-team WS-R1/round 3): shown
+  // to a credential-verified PLATFORM identity that knocked on a customer
+  // door — sessionless by design (the customer app never holds a platform
+  // session), so the surface itself is public; the door it names is only
+  // disclosed behind the sealed platform-surface notice.
+  "platform-handoff": "public",
 };
 function personaFor(fileAbs, routeSegments) {
   const rel = fromRoot(fileAbs);

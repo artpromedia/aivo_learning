@@ -411,7 +411,7 @@ test(
         });
         const { mfaToken } = login.json() as any;
 
-        // No key / wrong key → 401 before anything else.
+        // No key / wrong key → 401 before anything else, on BOTH doors.
         const noKey = await app.inject({
           method: "POST",
           url: "/api/auth/admin/mfa/webauthn/login/options",
@@ -425,6 +425,19 @@ test(
           payload: { mfaToken },
         });
         assert.equal(wrongKey.statusCode, 401, wrongKey.body);
+        const noKeyVerify = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/verify",
+          payload: { challengeToken: "anything", response: { id: "AAAA" } },
+        });
+        assert.equal(noKeyVerify.statusCode, 401, noKeyVerify.body);
+        const wrongKeyVerify = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/verify",
+          headers: { "x-internal-key": "not-the-shared-secret" },
+          payload: { challengeToken: "anything", response: { id: "AAAA" } },
+        });
+        assert.equal(wrongKeyVerify.statusCode, 401, wrongKeyVerify.body);
 
         // A CUSTOMER challenge never opens a ceremony on the platform door.
         const parentLogin = await app.inject({

@@ -148,6 +148,20 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   "/api/auth/google",                     // pre-auth Google SSO callback
   "/api/auth/pin-login",                  // pre-auth PIN sign-in (kids)
   "/api/auth/refresh",                    // refresh exchanges a refresh token, not bearer
+  // Pre-session MFA completion doors (red-team rounds 3–4): the short-lived
+  // challenge JWT in the BODY is the credential — the shared door cores
+  // (completeMfaLogin / resendMfaLoginCode / webauthnLogin*Core in
+  // identity-svc auth.ts) verifyJWT it (purpose "mfa") before any read or
+  // write, then enforce the customer/platform authSurface split. No session
+  // can exist yet by definition (these routes MINT it) — same class as
+  // /api/auth/refresh above. The registrations are thin two-door wrappers,
+  // so the in-core verifyJWT is invisible to this file-local scan. The
+  // /api/auth/admin/* variants are NOT listed: they carry the x-internal-key
+  // gate inline, which this auditor recognizes on its own.
+  "/api/auth/verify-mfa",                 // OTP/TOTP/recovery completion (customer door)
+  "/api/auth/mfa/resend",                 // email-code resend (customer door)
+  "/api/auth/mfa/webauthn/login/options", // passkey ceremony open (customer door)
+  "/api/auth/mfa/webauthn/login/verify",  // passkey ceremony completion (customer door)
   "/api/auth/logout",                     // logout invalidates session, pre-auth tolerant
   "/api/auth/send-verification-email",    // pre-auth email link sender
   "/api/auth/accept-invite",              // invite-token bearing pre-auth flow

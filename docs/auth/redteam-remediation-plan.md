@@ -487,8 +487,9 @@ Day 0 (operator):  R0.1 promote → R0.2 certify key → R0.4 comms
                    (R0.3 adoption WITHDRAWN, third round — platform staff
                     are never adopted into customer Clerk)
 Day 0–2 (build):   WS-R1 (D1 decided; R1.4+R1.3 → R1.1 → R1.2)   [shipped]
-Day 2+ (operator): R3.1 light the journey lane (full secret set) +
-                   INTERNAL_SERVICE_KEY into web-platform-admin-secrets
+Day 2+ (operator): R3.1 light the journey lane (full secret set);
+                   INTERNAL_SERVICE_KEY reaches web-platform-admin-secrets
+                   declaratively (Vault field + ESO — no manual step)
 Week 1 (build):    R3.2 J20/J21, R3.3–R3.6, WS-R4, round-3 gaps A–H [shipped]
 Week 2+ :          production migration sequence (§8, 9 steps) → D3 (CF Access)
 ```

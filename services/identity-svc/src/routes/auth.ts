@@ -3873,9 +3873,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
   };
 
-  app.post("/api/auth/verify-mfa", { schema: verifyMfaSchema }, async (req, reply) =>
-    completeMfaLogin(req, reply, "customer"),
-  );
+  app.post("/api/auth/verify-mfa", { schema: verifyMfaSchema }, async (req, reply) => {
+    // Pre-session door: the challenge JWT in the body is the credential —
+    // completeMfaLogin verifyJWT's it (purpose "mfa") before any read/write
+    // and audits refusals + recovery use.
+    return completeMfaLogin(req, reply, "customer");
+  });
 
   // Control-plane completion door: reachable only with the shared internal
   // service key (the platform BFF calls it server-side). The customer door
@@ -3995,9 +3998,11 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
   };
 
-  app.post("/api/auth/mfa/resend", { schema: resendMfaSchema }, async (req, reply) =>
-    resendMfaLoginCode(req, reply, "customer"),
-  );
+  app.post("/api/auth/mfa/resend", { schema: resendMfaSchema }, async (req, reply) => {
+    // Pre-session door: challenge JWT verified in-core; resends are audited
+    // (MFA_CODE_RESENT) and surface-gated before the pending code is touched.
+    return resendMfaLoginCode(req, reply, "customer");
+  });
 
   // Control-plane resend door — same internal-key gate as admin/verify-mfa.
   app.post("/api/auth/admin/mfa/resend", { schema: resendMfaSchema }, async (req, reply) => {
@@ -4859,6 +4864,24 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         maxAge: Math.floor(ttlMs / 1000),
       });
       await setSurfaceCookie(reply, user.role);
+
+      // A completed passkey login is a sign-in event like any other MFA
+      // completion — audited with the door it came through (rounds 3–4).
+      try {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: user.tenantId || null,
+          userId: user.id,
+          eventType: "MFA_WEBAUTHN_LOGIN",
+          resourceType: "user",
+          resourceId: user.id,
+          details: { door, credentialId: cred.credentialId },
+          ipAddress: clientIp,
+          userAgent: (req.headers["user-agent"] as string) || null,
+        });
+      } catch {
+        // best-effort audit; sign-in must not break on the append
+      }
+
       return {
         user: {
           id: user.id,
@@ -4889,12 +4912,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     },
   };
 
-  app.post("/api/auth/mfa/webauthn/login/options", { schema: webauthnOptionsSchema }, (req, reply) =>
-    webauthnLoginOptionsCore(req, reply, "customer"),
-  );
-  app.post("/api/auth/mfa/webauthn/login/verify", { schema: webauthnVerifySchema }, (req, reply) =>
-    webauthnLoginVerifyCore(req, reply, "customer"),
-  );
+  app.post("/api/auth/mfa/webauthn/login/options", { schema: webauthnOptionsSchema }, async (req, reply) => {
+    // Pre-session door: challenge JWT verified in-core before the ceremony opens.
+    return webauthnLoginOptionsCore(req, reply, "customer");
+  });
+  app.post("/api/auth/mfa/webauthn/login/verify", { schema: webauthnVerifySchema }, async (req, reply) => {
+    // Pre-session door: the signed ceremony token is verified in-core; the
+    // completed ceremony is audited (MFA_WEBAUTHN_LOGIN).
+    return webauthnLoginVerifyCore(req, reply, "customer");
+  });
 
   // Control-plane WebAuthn ceremony doors (red-team round 4, gap B): the
   // platform BFF completes a passkey second factor here — same internal-key
