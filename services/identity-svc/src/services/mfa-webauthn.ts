@@ -67,7 +67,7 @@ const CHALLENGE_TTL = "5m";
 export async function signWebauthnChallenge(opts: {
   userId: string;
   challenge: string;
-  purpose: "register" | "login";
+  purpose: "register" | "login" | "step-up";
   /** Carried over from the MFA challenge that opened the ceremony (red-team round 3). */
   authSurface?: AuthSurface;
 }): Promise<string> {
@@ -87,7 +87,7 @@ export async function signWebauthnChallenge(opts: {
 
 export async function verifyWebauthnChallengeToken(
   token: string,
-  expectedPurpose: "register" | "login",
+  expectedPurpose: "register" | "login" | "step-up",
 ): Promise<{ userId: string; challenge: string; authSurface?: AuthSurface; jti?: string }> {
   const payload = await verifyJWT<WebauthnChallengeJWT>(token);
   if (payload.purpose !== `webauthn-${expectedPurpose}`) {

@@ -69,7 +69,7 @@ export interface WebauthnChallengeJWT {
   tenantId: string;
   role: string;
   email?: string;
-  purpose: `webauthn-${"register" | "login"}`;
+  purpose: `webauthn-${"register" | "login" | "step-up"}`;
   challenge: string;
   /** Carried over from the MFA challenge that opened the ceremony. */
   authSurface?: AuthSurface;

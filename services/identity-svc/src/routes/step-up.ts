@@ -304,11 +304,16 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         });
         // Re-use the existing webauthn challenge envelope so we can call
         // verifyAuthenticationResponse with the same expectedChallenge format
-        // already battle-tested in the login flow.
+        // already battle-tested in the login flow — but with the step-up's
+        // OWN purpose (round-6 adversarial review): a "login"-purpose token
+        // minted here could be redeemed at the LOGIN verify door for a full
+        // session, converting a scoped possession proof into sign-in. The
+        // purposes now split the doors: the login door refuses step-up
+        // ceremonies and this door refuses login ceremonies.
         const webauthnChallengeToken = await signWebauthnChallenge({
           userId: caller.sub,
           challenge: options.challenge,
-          purpose: "login",
+          purpose: "step-up",
         });
         return { factor, challengeToken, webauthn: { options, webauthnChallengeToken } };
       }
@@ -391,12 +396,16 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         }
         let wac;
         try {
-          wac = await verifyWebauthnChallengeToken(webauthnChallengeToken, "login");
+          wac = await verifyWebauthnChallengeToken(webauthnChallengeToken, "step-up");
         } catch {
           return reply.status(400).send({ error: "WebAuthn challenge expired" });
         }
         if (wac.userId !== caller.sub) {
           return reply.status(400).send({ error: "WebAuthn challenge subject mismatch" });
+        }
+        // Fail closed on a ceremony token without a one-time id (round 6).
+        if (!wac.jti) {
+          return reply.status(400).send({ error: "WebAuthn challenge expired" });
         }
         const responseId =
           webauthnResponse?.id ||
@@ -430,13 +439,35 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           });
           ok = !!verification.verified;
           if (ok) {
-            await db
+            // One-time ceremony (round-6 adversarial review): consume the
+            // jti AFTER the signature verified (a failed submission leaves
+            // the ceremony retryable) and BEFORE any state change — a
+            // duplicate/concurrent replay of the same assertion loses here
+            // and never issues a second step-up token.
+            if (await checkAndConsumeJti(`webauthn-step-up:${wac.jti}`, caller.sub)) {
+              return reply.status(400).send({ error: "WebAuthn challenge expired" });
+            }
+            // Credential CAS, same shape as the login mint boundary: the
+            // update re-establishes owner + the exact counter the signature
+            // was verified against; zero rows (deleted, reassigned, or a
+            // concurrent assertion moved the counter) refuses.
+            const casUpdated = await db
               .update(webauthnCredentials)
               .set({
                 counter: verification.authenticationInfo.newCounter,
                 lastUsedAt: new Date(),
               })
-              .where(eq(webauthnCredentials.id, cred.id));
+              .where(
+                and(
+                  eq(webauthnCredentials.id, cred.id),
+                  eq(webauthnCredentials.userId, caller.sub),
+                  eq(webauthnCredentials.counter, Number(cred.counter || 0)),
+                ),
+              )
+              .returning({ id: webauthnCredentials.id });
+            if (casUpdated.length !== 1) {
+              return reply.status(400).send({ error: "WebAuthn challenge expired" });
+            }
           }
         } catch (err: any) {
           app.log.warn({ err: err.message }, "step-up webauthn verify failed");

@@ -1163,9 +1163,23 @@ test(
       assert.match((disabledTry.json() as any).error, /factor changed/i);
       await assertNothingMinted(db, user.id, disabledTry);
 
+      // Generic MFA disable (mfaEnabled=false, method/secret intact) → refuse.
+      await db.update(users).set({ mfaMethod: "totp" }).where(eq(users.id, user.id));
+      await armHook(async () => {
+        await db.update(users).set({ mfaEnabled: false }).where(eq(users.id, user.id));
+      });
+      const genericDisableTry = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: await totpCode(base32Secret) },
+      });
+      assert.equal(genericDisableTry.statusCode, 401, genericDisableTry.body);
+      assert.match((genericDisableTry.json() as any).error, /factor changed/i);
+      await assertNothingMinted(db, user.id, genericDisableTry);
+
       // Fully restored → the same factor completes.
       await disarmHook();
-      await db.update(users).set({ mfaMethod: "totp" }).where(eq(users.id, user.id));
+      await db.update(users).set({ mfaEnabled: true, mfaMethod: "totp" }).where(eq(users.id, user.id));
       const retry = await app.inject({
         method: "POST",
         url: "/api/auth/verify-mfa",

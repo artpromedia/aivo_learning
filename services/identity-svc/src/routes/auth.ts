@@ -3757,7 +3757,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return {
           refused: {
             status: 429,
-            body: { error: "Account temporarily locked" },
+            body: {
+              error: "Account temporarily locked",
+              retryAfterSeconds: await lockoutSecondsRemaining(tx, fresh.id),
+            },
             reason: "mfa_locked",
           },
         };
@@ -4018,6 +4021,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           // different encrypted secret).
           if (verifiedFactor === "totp") {
             if (
+              !freshUser.mfaEnabled ||
               !userMayUseTotp(freshUser) ||
               freshUser.totpSecretEncrypted !== user.totpSecretEncrypted
             ) {
@@ -5100,9 +5104,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           // INSIDE the mint transaction. A replay of the same assertion
           // conflicts on the primary key and refuses — the arbiter the
           // counter CAS below cannot be for authenticators that always
-          // report counter 0. A refused or rolled-back mint releases the
-          // jti with the transaction, preserving the round-5 contract
-          // that a refusal consumes nothing.
+          // report counter 0. Rollback semantics are precise: a THROWN
+          // mid-mint failure rolls the insert back (ceremony retryable),
+          // while a returned refusal COMMITS it — deliberate for the CAS
+          // refusal below, whose ceremony is doomed anyway (credential
+          // gone/reassigned/counter moved) and must never be retryable.
+          // Boundary refusals (lifecycle/surface) happen BEFORE this
+          // insert, so they still consume nothing.
           const consumedJti = await tx
             .insert(consumedStepUpJtis)
             .values({
@@ -5293,6 +5301,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         await db
           .delete(mfaCodes)
           .where(lt(mfaCodes.expiresAt, new Date(Date.now() - 60 * 60 * 1000)));
+        // The consumed-jti ledger now also grows with every passkey login
+        // (round 6) — prune expired rows here too; the expires index makes
+        // this cheap, and the step-up path's opportunistic prune alone
+        // doesn't cover deployments with little step-up traffic.
+        await db
+          .delete(consumedStepUpJtis)
+          .where(lt(consumedStepUpJtis.expiresAt, new Date()));
       } catch {}
     },
     60 * 60 * 1000,
