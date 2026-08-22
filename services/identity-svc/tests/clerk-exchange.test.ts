@@ -640,6 +640,89 @@ test(
   },
 );
 
+// ---------------------------------------------------------------------------
+// Wrong-surface resolution (red-team round 3, gap B): a platform operator on
+// the customer door is a HANDOFF, never a review and never a link
+// ---------------------------------------------------------------------------
+
+test(
+  "an UNLINKED platform identity gets the wrong-surface door in BOTH migration postures — never review, never a link",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { identityLinks, auditEvents } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const operator = await seedUser(db, tenant.id, { role: "PLATFORM_ADMIN" });
+    const support = await seedUser(db, tenant.id, { role: "SUPPORT" });
+    let twinId: string | null = null;
+
+    const assertWrongSurface = async (subject: string) => {
+      const res = await exchange(app, await signSessionToken(subject));
+      assert.equal(res.statusCode, 403, res.body);
+      const body = res.json() as Record<string, unknown>;
+      assert.equal(body.error, "platform_surface_required");
+      assert.equal(body.next, "https://admin.aivolearning.com/login");
+      assert.match(String(body.ref), SUPPORT_REF_RE);
+      assert.deepEqual(Object.keys(body).sort(), ["error", "next", "ref"]);
+      const links = await db
+        .select()
+        .from(identityLinks)
+        .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)));
+      assert.equal(links.length, 0, "wrong-surface resolution links NOTHING");
+      const audits = await db
+        .select()
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.eventType, "PLATFORM_SURFACE_REFUSED"),
+            eq(auditEvents.resourceId, subject),
+          ),
+        );
+      assert.ok(audits.length >= 1, "refusal audited as PLATFORM_SURFACE_REFUSED");
+    };
+
+    try {
+      // Migration ON: identifier paths 4/5 answer with the door, including
+      // for scoped staff roles.
+      await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
+        const s1 = newSubject();
+        registerProfile(s1, { verifiedEmails: [operator.email] });
+        await assertWrongSurface(s1);
+        const s2 = newSubject();
+        registerProfile(s2, { verifiedEmails: [support.email] });
+        await assertWrongSurface(s2);
+      });
+
+      // Migration OFF (the production posture): gate 6 answers with the same
+      // door for a UNIQUE platform holder…
+      await withFlags({ CLERK_MIGRATION_ENABLED: "false" }, async () => {
+        const s3 = newSubject();
+        registerProfile(s3, { verifiedEmails: [operator.email] });
+        await assertWrongSurface(s3);
+
+        // …while ambiguity (two holders of the identifier) stays the
+        // enumeration-safe generic review.
+        const twin = await seedUser(db, tenant.id, {
+          role: "PLATFORM_ADMIN",
+          email: operator.email,
+        });
+        twinId = twin.id;
+        const s4 = newSubject();
+        registerProfile(s4, { verifiedEmails: [operator.email] });
+        const amb = await exchange(app, await signSessionToken(s4));
+        assertRefusal(amb, 409, "identity_review");
+      });
+    } finally {
+      await cleanup(db, {
+        userIds: [operator.id, support.id, ...(twinId ? [twinId] : [])],
+        tenantIds: [tenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
 test(
   "ambiguous email (two AIVO users) → 409 identity_review + CLERK_IDENTITY_COLLISION audit",
   { skip: SKIP },

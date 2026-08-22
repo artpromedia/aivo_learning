@@ -347,7 +347,14 @@ export async function registerClerkExchangeRoutes(
         );
       }
       if (!outcome.ok) {
-        return refuse(reply, outcome.status, { error: outcome.error }, outcome.reason);
+        // The wrong-surface refusal names the one supported door (round 3,
+        // gap B) — same contract as the pre-linked gate below and the
+        // legacy district door.
+        const body: Record<string, unknown> =
+          outcome.error === "platform_surface_required"
+            ? { error: outcome.error, next: platformAdminLoginUrl() }
+            : { error: outcome.error };
+        return refuse(reply, outcome.status, body, outcome.reason);
       }
       const user = outcome.user;
       if (overLimit(`user:${user.id}`, 60)) {

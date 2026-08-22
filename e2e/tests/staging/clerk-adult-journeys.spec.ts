@@ -940,46 +940,32 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
   });
 
   // ───────────────────────────────────────────────────────────────────────────
-  // J20 · platform surface containment (red-team WS-R1; identity-svc
-  // clerk-exchange.ts platform gate): a PRE-LINKED PLATFORM_ADMIN — the one
-  // lane privileged accounts may legitimately hold a Clerk identity through
-  // (sanctioned ledger adoption) — completes Clerk sign-in on the CUSTOMER
+  // J20 · wrong-surface resolution (red-team round 3, gap B): an UNLINKED
+  // platform operator — no identity_links row, no ledger row, nothing but a
+  // verified email AIVO recognizes — completes Clerk sign-in on the CUSTOMER
   // app. The exchange must answer the typed terminal
   // 403 {error: platform_surface_required, next: <control-plane login>},
-  // mint NO aivo_session and NO access token, and the browser must render the
-  // controlled "Continue to the AIVO control plane" handoff card — never the
-  // pre-fix /admin → /signin redirect loop. The ledger link itself IS
-  // adopted (adoption is sanctioned; the CUSTOMER SESSION is what is
-  // refused), which also proves refusal-after-resolution, not a 409.
-  // Same deterministic-subject design as J5: hold the first exchange, read
-  // the browser's own {sub}, seed the platform pre-link, release.
+  // create ZERO identity links (platform staff never hold a customer Clerk
+  // link — round 3 withdrew the adoption lane), mint NO aivo_session and NO
+  // access token, and render the "Continue to the AIVO control plane" card —
+  // never the generic identity_review and never the pre-fix redirect loop.
   // ───────────────────────────────────────────────────────────────────────────
-  test("J20 platform admin on the customer app → 403 platform_surface_required, no session, handoff card", async ({ page, context }) => {
+  test("J20 unlinked platform admin on the customer app → 403 platform_surface_required, zero links, handoff card", async ({ page, context }) => {
     requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
     requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
-    const journey = "J20 platform surface handoff";
+    const journey = "J20 wrong-surface handoff";
     const api = page.request;
     const email = clerkTestEmail("j20-platform");
 
-    let seededUserId: string | undefined;
-    let held: { released: Promise<void> } | null = null;
-    if (CLERK_SUBJECT) {
-      const seed = await seedCohort(api, { kind: "platform_prelink", email, clerkUserId: CLERK_SUBJECT });
-      seededUserId = seed.userId;
-    } else {
-      held = holdExchange(page, async () => {
-        const claims = await clerkTokenClaims(page);
-        const seed = await seedCohort(api, { kind: "platform_prelink", email, clerkUserId: claims.sub });
-        seededUserId = seed.userId;
-      });
-    }
+    // Deliberately NO clerkUserId: the operator exists on the AIVO side with
+    // a verified email only. No pre-link, no ledger, no hold-and-seed dance.
+    await seedCohort(api, { kind: "platform_prelink", email });
 
     const exchange = await signInWithClerkEmailCode(page, email);
-    if (held) await held.released; // surface a failed platform seed as ITS error
     const claims = await clerkTokenClaims(page);
 
     // The controlled terminal state: the handoff card, never a customer
-    // dashboard and never the redirect loop.
+    // dashboard, never the review screen, never the redirect loop.
     await expect(
       page.getByTestId("auth-platform-handoff"),
       `[${journey}] the control-plane handoff card must render on the refusal`,
@@ -1001,9 +987,8 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       error: "platform_surface_required",
       email,
       expectedUsers: 1, // the operator row only — never a shadow parent
-      expectedUuid: seededUserId,
       subject: claims.sub,
-      expectedLinks: 1, // sanctioned ledger adoption happened; the SESSION did not
+      expectedLinks: 0, // the invariant this journey exists for (round 3)
       sessionCookie: false,
     });
     await expectStillSignedOut(page, journey);

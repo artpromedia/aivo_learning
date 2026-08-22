@@ -1156,7 +1156,7 @@ journeys:
     expectedStates:
       success: not applicable — the only success is the controlled refusal (asserted by forbidden); a platform-plane identity never receives a customer session
       empty: not applicable — the typed refusal envelope must render the handoff card, never an empty exchange shell
-      wrongRole: this journey IS the wrong-surface path — a pre-linked PLATFORM_ADMIN completes Clerk sign-in on the customer app
+      wrongRole: this journey IS the wrong-surface path — an UNLINKED platform operator (verified email only — platform staff never hold a customer Clerk link) completes Clerk sign-in on the customer app
       forbidden: the exchange answers 403 platform_surface_required with the control-plane door in `next`; no aivo_session cookie, no access token, and the browser renders the "Continue to the AIVO control plane" card instead of the pre-fix /admin → /signin redirect loop
       notFound: the refusal discloses the door only to the verified platform identity itself (§17 carve-out); unauthenticated paths still see nothing
       offlineOrServerError: the refusal is terminal and deterministic — zero auto-retries, the Clerk session is kept
