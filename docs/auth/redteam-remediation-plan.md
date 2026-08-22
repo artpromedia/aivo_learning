@@ -15,6 +15,38 @@ closed from the repo) · **build** (code change in this repo) · **decision**
 (explicit sign-off needed before the build lands) · **done at HEAD** (already
 in `9a6c1ba`).
 
+## Current state — definitive (after the fourth red-team round)
+
+These statements describe THIS BRANCH's head and supersede anything below
+that reads differently (older sections are execution history):
+
+1. **Clerk authenticates customer-facing adults only.** The platform
+   control plane authenticates through **AIVO Auth only**
+   (admin-login/admin-sso-exchange + AIVO MFA — code AND WebAuthn rails —
+   + the host-only `aivo_platform_session`); the platform-Clerk subsystem
+   remains deleted.
+2. **Platform staff are never adopted into customer Clerk** — enforced in
+   code: the migration planner excludes `PLATFORM_ADMIN_ROLES` at load and
+   `planAdoption` refuses them unconditionally (no evidence flag applies).
+3. **J20 is an UNLINKED platform operator** (verified email only, no
+   customer Clerk link) asserting `403 platform_surface_required` with
+   `expectedLinks: 0`; **the Clerk customer matrix contains exactly 21
+   journeys** and `MIN_JOURNEYS=21`.
+4. Every customer wrong-surface door answers the one typed contract
+   `{error: "platform_surface_required", next}`; MFA challenges are bound
+   to their `authSurface`, and platform MFA completes only on the
+   internal-key-gated admin doors.
+5. **A waived Clerk matrix is not production-promotable**: it mints only
+   `staging-certified-with-clerk-waiver-<sha>`, which deploy-production
+   refuses by default and admits solely via `accept_clerk_waiver=true` +
+   incident ticket + unexpired expiry + the `production` Environment
+   approval — all recorded.
+6. The two fourth-round release blockers are **closed on this branch**:
+   `INTERNAL_SERVICE_KEY` reaches `web-platform-admin-secrets`
+   declaratively (ExternalSecrets in both envs, `/api/ready` fail-closed,
+   CI delivery gate), and the platform WebAuthn MFA rail is complete
+   end-to-end (doors, BFF, UI, cryptographic ceremony test).
+
 ## Execution status (this branch, 2026-08-22)
 
 The build workstreams have been implemented on
@@ -25,7 +57,7 @@ D1–D5:
 |---|---|---|
 | WS-R1 containment (`platform_surface_required` gate, bridge/legacy hardening, handoff card + interstitial, roleHome split, i18n ×10, mobile terminal reason) | **shipped here** | `fix(auth): platform_surface_required …` |
 | WS-R4 unbound-fetch retirement (4 Node replicas + 8 mobile sites found by the new gate) + `check-unbound-fetch.mjs` CI gate | **shipped here** | `fix(core): retire every stored bare native fetch …` |
-| WS-R3 release gates: J20 journey (matrix now 20, `MIN_JOURNEYS=20`), `platform_prelink` fixture, refusal `next` relay, identity-svc health `sha`, `check-identity-links-writes.mjs` gate, journey-manifest validator wired, doc-count drift fixed | **shipped here** | `feat(release-gates): J20 …` |
+| WS-R3 release gates: J20 journey (initially a 20-journey matrix; round 3 reworked J20 to the UNLINKED platform operator and the matrix is now 21 with `MIN_JOURNEYS=21`), `platform_prelink` fixture, refusal `next` relay, identity-svc health `sha`, `check-identity-links-writes.mjs` gate, journey-manifest validator wired, doc-count drift fixed | **shipped here** | `feat(release-gates): J20 …` |
 | WS-R2 dedicated platform Clerk rail | **REVERTED (third red-team round)** — the revised verdict confirmed what ADR 0022 and the platform-separation spec already said: the control plane stays on AIVO authentication (admin-login/admin-sso-exchange + AIVO MFA + host-only `aivo_platform_session`). The exchange route, BFF bridge, `@clerk/clerk-react` mount, binding cookies, `PlatformSession` Clerk fields, helm/k8s flags, and the J22 lane were all removed | `revert(auth): remove the platform-Clerk subsystem …` |
 | WS-R0 recovery (promote, certify key, comms — the R0.3 admin adoption was WITHDRAWN in the third round) and R3.1 staging secret provisioning | **operator, pending** | — |
 
@@ -76,7 +108,9 @@ pod requires it (`optional:false` + `/api/ready` fails closed), and
 `secretKeyRef` under `infra/k8s/web` is ESO-delivered in BOTH environments.
 No manual kubectl step exists or is permitted.
 
-Remaining, all operator-gated (no further code closes them): WS-R0 recovery
+Remaining work (nothing here blocks the merge; the fourth-round release
+blockers — declarative `INTERNAL_SERVICE_KEY` delivery and the platform
+WebAuthn rail — are closed on this branch): WS-R0 recovery
 (promote, `mode: check`/reseed), the production customer-migration sequence
 (§8), R3.1 staging secret provisioning (or the recorded
 `STAGING_CLERK_MATRIX_WAIVER` until then, which mints only the
@@ -84,20 +118,20 @@ waiver-marked certification), and D3 (apply the Cloudflare Access
 terraform, flip `CF_ACCESS_ENFORCE`). There is deliberately NO platform
 Clerk instance to provision — see §4.
 
-Verification for the shipped work (after the third round): identity-svc
-**610/610** (DB-backed — includes the new wrong-surface resolution case,
-the google-door suite, the accept-invite platform-collision case, and the
-4-case MFA surface-binding suite), apps/web **2506/2506** full suite,
-platform-admin **244/244**, ops-alerts/audit/integration/problem-session
-suites green, `playwright --list` enumerates exactly **21** Clerk journeys
-(J20 reworked to the unlinked-platform seed with `expectedLinks: 0`; J21 =
-district-door containment), the journey-manifest validator is green, all
-three CI gates pass on the tree, and both deploy workflows parse with the
-round-3 marker logic.
+Verification totals live ONLY in the **Validation record** at the end of
+this document, reported against the exact tested SHA of the final branch
+head — interim per-round totals were removed as stale (fourth-round
+redirect, gap E).
 
 ---
 
-## 1. Findings triage — what we verified at `9a6c1ba`
+## 1. Findings triage — what we verified at `9a6c1ba` (HISTORICAL BASELINE)
+
+> Every verdict in this table describes the `9a6c1ba` baseline the plan was
+> written against — NOT the current branch. The behaviors flagged here
+> (409 for an unlinked platform admin, evidence-gated platform adoption,
+> prose-only SQL ban, …) have all since been replaced; see "Current state"
+> at the top.
 
 | # | Red-team finding | Verdict | Corrections that change the plan |
 |---|---|---|---|
@@ -184,7 +218,7 @@ and will not establish a control-plane session.
 
 ---
 
-## 3. WS-R1 — Emergency containment: `platform_surface_required` — **build** (+1 **decision**)
+## 3. WS-R1 — Emergency containment: `platform_surface_required` — **EXECUTED** (historical instruction record)
 
 Goal: a platform-plane identity can never be handed a customer session or a
 customer dashboard route. Close the confused-deputy boundary at the source
@@ -347,13 +381,13 @@ apply `infra/cloudflare/platform-admin-access.tf` and flip
 
 ---
 
-## 5. WS-R3 — Release-gate corrections — **operator + build**
+## 5. WS-R3 — Release-gate corrections — **EXECUTED** except R3.1 (historical instruction record)
 
 ### R3.1 Light the staging Clerk journey lane — **operator**
 
 Provision the repo secret `STAGING_FIXTURE_AUTH_TOKEN` and repo variable
 `STAGING_CLERK_TEST_MODE=1`. The step then flips from PENDING to
-certification-hard (`E2E_REQUIRE_STAGING_CREDS=1`, `MIN_JOURNEYS=19`, zero
+certification-hard (`E2E_REQUIRE_STAGING_CREDS=1`, `MIN_JOURNEYS=21`, zero
 skips). **Provision the whole set at once** or the step fails loud rather
 than skipping: J1 needs `E2E_CLERK_MIGRATED_EMAIL`/`_PASSWORD`, J12 needs
 `STAGING_CLERK_SMS_JOURNEY→E2E_CLERK_SMS=1` (or descope J12 explicitly
@@ -364,10 +398,13 @@ before lighting the lane).
 Extend `e2e/tests/staging/clerk-adult-journeys.spec.ts` and bump
 `MIN_JOURNEYS` (`deploy-staging.yml:560`):
 
-- **J20** — linked platform administrator signs in on the customer app:
-  assert no `aivo_session` cookie is set, the `platform_surface_required`
-  card renders with the control-plane CTA, and no customer dashboard route
-  is reachable. (Directly certifies WS-R1.)
+- **J20** — an UNLINKED platform operator (verified email only — platform
+  staff never hold a customer Clerk link) completes Clerk sign-in on the
+  customer app: `403 platform_surface_required` with the control-plane
+  handoff card, `expectedLinks: 0`, no `aivo_session` cookie, no customer
+  dashboard route reachable. (Shipped; the earlier pre-linked draft was
+  reworked in round 3 — a pre-linked seed hid the unlinked-resolution
+  defect.)
 - **J21** — a platform operator's VALID password credentials through the
   real customer district form: `403 platform_surface_required`, the
   handoff interstitial, and no `aivo_session` (shipped in the second
@@ -384,7 +421,7 @@ Extend `e2e/tests/staging/clerk-adult-journeys.spec.ts` and bump
 ### R3.3 Update stale certification records — **build**
 
 `docs/auth/clerk-adult-auth-closure.md` still says 18 journeys; the
-workflow, spec, and certification doc say 19. Reconcile (and again at 20/21).
+workflow, spec, and certification doc must agree. Reconciled — everything now says 21.
 
 ### R3.4 Make identity-svc's deployed build observable — **build**
 
@@ -409,7 +446,7 @@ journey-evidence job so the manifest cannot silently drift from the specs.
 
 ---
 
-## 6. WS-R4 — Retire the latent unbound-fetch replicas — **build, P2**
+## 6. WS-R4 — Retire the latent unbound-fetch replicas — **EXECUTED** (historical instruction record)
 
 The F1 shape (native `fetch` stored on an object, invoked method-style)
 survives in four Node-only sites — safe under undici today, a browser
@@ -535,3 +572,13 @@ die immediately — gap E), with nothing deleted.
   `.aivolearning.com` cookie, no customer-session reuse on the control
   plane, no email/phone auto-adoption for privileged roles — each re-checked
   and reaffirmed against the source at `9a6c1ba`.
+
+---
+
+## Validation record (fourth round — final branch head)
+
+Filled by the final validation pass; every total below was produced against
+the exact SHA named here, never copied from an earlier round.
+
+**Tested SHA:** _pending — recorded by the final docs-only commit after the
+full battery runs at the preceding code commit._
