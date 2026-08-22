@@ -40,24 +40,38 @@ const EXCLUDED_FILE_RE = /(\.test\.|\.spec\.|\.d\.ts$)/;
 
 /**
  * Hazard shapes, all requiring the stored value to END in bare `fetch`
- * (an arrow wrapper ends in `fetch(...args)` and never matches):
+ * (an arrow wrapper ends in `fetch(...args)` and never matches). Matched
+ * over the WHOLE FILE (\s crosses newlines), so a multiline property value
+ * cannot hide from the scan:
  *   1. object property:      `fetchImpl: options.fetchImpl ?? fetch,`
- *                            `fetchFn: fetch,`
- *   2. this-slot assignment: `this.fetchImpl = options.fetchImpl ?? fetch;`
- *   3. ctor parameter property / modifier class field (a this-slot):
+ *                            `fetchFn: fetch,` (multiline included)
+ *   2. shorthand property:   `{ fetch }` / `{ fetch, ... }` in a literal
+ *   3. member assignment:    `this.fetchImpl = ... ?? fetch;` and the
+ *                            non-this variant `deps.fetchImpl = fetch;`
+ *   4. ctor parameter property / modifier class field (a this-slot):
  *                            `private readonly fetchImpl: FetchFn = fetch,`
  *
  * Deliberately NOT a hazard, and not matched: a plain function-parameter
  * default (`fetchImpl: typeof fetch = fetch`) — the callee invokes it as a
  * bare local (`fetchImpl(...)`), so the receiver stays undefined→global.
- * Rule 3 therefore requires an access modifier or `readonly`, which is what
- * turns a constructor parameter into a stored this-slot.
+ * Rule 4 therefore requires an access modifier or `readonly`, which is what
+ * turns a constructor parameter into a stored this-slot. Shorthand matches
+ * on import/export and destructuring lines are excluded — those bind a
+ * local, they don't store a property. Shorthand detection is brace-adjacent
+ * (`{ fetch …` / `… fetch }`): a bare `fetch` passed as a positional CALL
+ * argument binds a parameter (safe), and a mid-list shorthand
+ * (`{ a, fetch, b }`) is the one known blind spot — the AST check this
+ * scanner approximates would close it.
  */
 const HAZARDS = [
-  /\b\w+\s*:\s*(?:[\w.$]+\s*(?:\?\?|\|\|)\s*)?fetch\s*[,}]/,
-  /\bthis\.[\w$]+\s*=\s*(?:[\w.$]+\s*(?:\?\?|\|\|)\s*)?fetch\s*;/,
-  /^\s*(?:(?:public|private|protected)\s+(?:readonly\s+)?|readonly\s+)[\w$]+\s*(?::\s*[^=]+)?=\s*(?:[\w.$]+\s*(?:\?\?|\|\|)\s*)?fetch\s*[,;)]/,
+  /\b\w+\s*:\s*(?:[\w.$]+\s*(?:\?\?|\|\|)\s*)?fetch\s*[,}]/g,
+  /\{\s*fetch\s*[,}]/g,
+  /,\s*fetch\s*\}/g,
+  /\b[\w$]+(?:\.[\w$]+)+\s*=\s*(?:[\w.$]+\s*(?:\?\?|\|\|)\s*)?fetch\s*;/g,
+  /^[ \t]*(?:(?:public|private|protected)\s+(?:readonly\s+)?|readonly\s+)[\w$]+\s*(?::\s*[^=\n]+)?=\s*(?:[\w.$]+\s*(?:\?\?|\|\|)\s*)?fetch\s*[,;)]/gm,
 ];
+/** Shorthand exclusions: binding forms, not property storage. */
+const SHORTHAND_BINDING_RE = /\b(import|export)\b|(?:const|let|var)\s*\{|\}\s*=/;
 
 function* walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -76,16 +90,34 @@ for (const root of SCAN_ROOTS) {
   const abs = path.join(repoRoot, root);
   if (!fs.existsSync(abs)) continue;
   for (const { full, rel } of walk(abs)) {
-    const lines = fs.readFileSync(full, "utf8").split("\n");
-    lines.forEach((line, i) => {
-      if (line.includes("unbound-fetch-ok")) return;
-      // Type positions (`typeof fetch`, `Parameters<typeof fetch>`) are not
-      // values; strip them before matching so annotations never flag.
-      const value = line.replace(/typeof\s+fetch/g, "typeof __fetch_t");
-      if (HAZARDS.some((re) => re.test(value))) {
-        offenders.push(`${rel}:${i + 1}: ${line.trim()}`);
+    const raw = fs.readFileSync(full, "utf8");
+    // Type positions (`typeof fetch`, `Parameters<typeof fetch>`) are not
+    // values; strip them before matching so annotations never flag.
+    const text = raw.replace(/typeof\s+fetch\b/g, "typeof __fetch_t");
+    const lineStarts = [0];
+    for (let i = 0; i < text.length; i++) if (text[i] === "\n") lineStarts.push(i + 1);
+    const lineOf = (offset) => {
+      let lo = 0;
+      let hi = lineStarts.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (lineStarts[mid] <= offset) lo = mid;
+        else hi = mid - 1;
       }
-    });
+      return lo; // 0-based line index
+    };
+    const lines = text.split("\n");
+    for (const [ruleIdx, re] of HAZARDS.entries()) {
+      re.lastIndex = 0;
+      for (let m; (m = re.exec(text)); ) {
+        const li = lineOf(m.index);
+        const line = lines[li] ?? "";
+        if (line.includes("unbound-fetch-ok")) continue;
+        const isShorthandRule = ruleIdx === 1 || ruleIdx === 2;
+        if (isShorthandRule && SHORTHAND_BINDING_RE.test(line)) continue;
+        offenders.push(`${rel}:${li + 1}: ${line.trim()}`);
+      }
+    }
   }
 }
 

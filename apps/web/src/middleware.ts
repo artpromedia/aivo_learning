@@ -126,6 +126,10 @@ const APP_HOST_SEGMENTS = new Set([
   "therapist",
   "learner",
   "account",
+  // The control-plane handoff interstitial (roleHome("platform_admin") and
+  // the legacy refusals land here) is an auth surface like /signin — an
+  // apex/www hit must 308 to the app host, not render off-canon (P2).
+  "platform-handoff",
 ]);
 
 /**
