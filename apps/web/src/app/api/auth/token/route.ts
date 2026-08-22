@@ -57,6 +57,24 @@ export async function POST(req: Request) {
         { status: 401 },
       );
     }
+    if (result.status === 403 && result.error === "platform_surface_required") {
+      // Typed wrong-surface contract (red-team round 3): identity-svc verified
+      // the credential and named the control plane. Relay the door for the
+      // native client to DISPLAY — the mobile app is a customer surface and
+      // must never mint anything for a platform identity.
+      return NextResponse.json(
+        {
+          status: "error",
+          error: {
+            code: "PLATFORM_SURFACE_REQUIRED",
+            message: "This account signs in on the AIVO admin console, not in this app.",
+            ref: "AIVO-AUTH",
+          },
+          ...(result.next ? { next: result.next } : {}),
+        },
+        { status: 403 },
+      );
+    }
     return NextResponse.json(
       { status: "error", error: { code: "LOGIN_FAILED", message: result.error, ref: "AIVO-AUTH" } },
       { status: result.status },

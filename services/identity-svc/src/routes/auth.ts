@@ -146,15 +146,6 @@ function buildSurfaceLoginUrl(
   return devPath;
 }
 
-function adminLoginUrl(req: { headers: Record<string, string | string[] | undefined> }): string {
-  return buildSurfaceLoginUrl(
-    req,
-    "WEB_ADMIN_LOGIN_URL",
-    "https://admin.aivolearning.com/login",
-    "/login",
-  );
-}
-
 function districtLoginUrl(req: { headers: Record<string, string | string[] | undefined> }): string {
   return buildSurfaceLoginUrl(
     req,
@@ -851,11 +842,29 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(401).send({ error: "Invalid credentials" });
       }
 
-      if ((PLATFORM_ADMIN_ROLES as readonly string[]).includes(user.role)) {
+      if (isPlatformRole(user.role)) {
+        // Typed contract, one shape on every customer door (red-team round 3):
+        // the credential was just verified, so naming the control plane
+        // discloses nothing the caller hasn't proven (§17 carve-out) — and no
+        // customer session, MFA challenge, or clerk policy hint ever follows.
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: user.tenantId || null,
+            userId: user.id,
+            eventType: "ADMIN_LOGIN_FAILURE",
+            resourceType: "user",
+            resourceId: user.id,
+            details: { email, reason: "platform_surface", surface: "public" },
+            ipAddress:
+              req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+        } catch {
+          // best-effort audit; the refusal itself must never depend on it
+        }
         return reply.status(403).send({
-          error: "Staff accounts must sign in at admin.aivolearning.com.",
-          redirectTo: adminLoginUrl(req),
-          wrongSurface: "admin",
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
         });
       }
 
@@ -1448,9 +1457,38 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .where(eq(users.googleId, googleUser.googleId))
         .limit(1);
 
+      // Same typed contract as every other customer door (red-team round 3).
+      // Google just verified the caller controls this address (§17), so the
+      // hand-off is disclosed — but the customer surface must never link a
+      // Google identity onto a platform account or start MFA for one.
+      const refusePlatformSurface = async (matched: any) => {
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: matched.tenantId || null,
+            userId: matched.id,
+            eventType: "ADMIN_LOGIN_FAILURE",
+            resourceType: "user",
+            resourceId: matched.id,
+            details: { email: googleUser.email, reason: "platform_surface", surface: "google" },
+            ipAddress:
+              req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+        } catch {
+          // best-effort audit; the refusal itself must never depend on it
+        }
+        return reply.status(403).send({
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
+        });
+      };
+
       let user;
       let isNewGoogleRegistration = false;
       if (existingByGoogleId) {
+        if (isPlatformRole(existingByGoogleId.role)) {
+          return refusePlatformSurface(existingByGoogleId);
+        }
         user = existingByGoogleId;
       } else {
         const [existingByEmail] = await db
@@ -1460,6 +1498,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .limit(1);
 
         if (existingByEmail) {
+          if (isPlatformRole(existingByEmail.role)) {
+            return refusePlatformSurface(existingByEmail);
+          }
           if (existingByEmail.googleId && existingByEmail.googleId !== googleUser.googleId) {
             return reply
               .status(409)
@@ -2516,10 +2557,31 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // Guard against a race where the account was created between invite
       // issuance and acceptance (e.g. SSO/SCIM just-in-time provisioning).
       const [existing] = await db
-        .select({ id: users.id, passwordHash: users.passwordHash, name: users.name })
+        .select({
+          id: users.id,
+          passwordHash: users.passwordHash,
+          name: users.name,
+          role: users.role,
+        })
         .from(users)
         .where(and(eq(users.tenantId, invite.tenantId), emailMatches(email)))
         .limit(1);
+
+      // Defense in depth: INVITE_ACCEPT_ROLES already keeps platform roles
+      // out of invites, but if the address collides with a platform-plane
+      // account, acceptance must answer the typed contract — never "sign in
+      // instead", which points a platform identity at a customer door. The
+      // invite is closed either way so it can't be replayed as a probe.
+      if (existing && isPlatformRole(existing.role)) {
+        await db
+          .update(districtAdminInvites)
+          .set({ acceptedAt: new Date(), acceptedUserId: existing.id })
+          .where(eq(districtAdminInvites.id, invite.id));
+        return reply.status(403).send({
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
+        });
+      }
 
       // §24/§12 — a guardian invite (role PARENT bound to a provisioned learner)
       // creates a PENDING parent user up front. Acceptance ACTIVATES that pending

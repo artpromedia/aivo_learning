@@ -52,7 +52,7 @@ const VALID_ROLES = new Set<Role>([
   // "platform_admin" is deliberately absent (WS-R1): the customer app never
   // mints a platform-plane session. A hand-crafted role=platform_admin POST
   // falls back to the public surface, which identity-svc refuses for staff
-  // ("Staff accounts must sign in at admin.aivolearning.com."). Platform
+  // with the typed 403 platform_surface_required contract. Platform
   // operators sign in on the isolated control plane only.
   "district_admin",
   "school_admin",
@@ -63,8 +63,8 @@ const VALID_ROLES = new Set<Role>([
  * Pick which identity-svc login endpoint to call based on the role the
  * sign-in form advertises.
  *
- * identity-svc rejects staff roles on the public `/api/auth/login` with a
- * 403 ("Staff accounts must sign in at admin.aivolearning.com."), so the
+ * identity-svc rejects staff roles on the public `/api/auth/login` with the
+ * typed 403 platform_surface_required contract, so the
  * district form must hit `/api/auth/district-login` instead. The "admin"
  * surface (`/api/auth/admin-login`) is never called from this customer app —
  * it belongs to apps/platform-admin (WS-R1).

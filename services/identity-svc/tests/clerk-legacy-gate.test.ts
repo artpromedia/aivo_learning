@@ -238,16 +238,23 @@ test(
         assert.ok(!("mfaPending" in body), "MFA never starts on the customer surface");
         assert.ok(!("accessToken" in body) && !("user" in body), "nothing minted");
 
-        // The consumer surface still bounces staff to the admin host — a
-        // SURFACE refusal, never the clerk policy.
+        // The consumer surface answers the SAME typed contract as the
+        // district door (red-team round 3: one shape on every customer
+        // door) — a SURFACE refusal, never the clerk policy.
         const consumer = await app.inject({
           method: "POST",
           url: "/api/auth/login",
           payload: { email: user.email, password: PASSWORD },
         });
         assert.equal(consumer.statusCode, 403, consumer.body);
-        assert.equal((consumer.json() as any).wrongSurface, "admin");
-        assert.notEqual((consumer.json() as any).error, "clerk_required");
+        const consumerBody = consumer.json() as any;
+        assert.equal(consumerBody.error, "platform_surface_required");
+        assert.equal(consumerBody.next, "https://admin.aivolearning.com/login");
+        assert.ok(!("mfaPending" in consumerBody), "MFA never starts on the customer surface");
+        assert.ok(
+          !("accessToken" in consumerBody) && !("user" in consumerBody),
+          "nothing minted",
+        );
       });
 
       // The refusal is audited with its own reason.

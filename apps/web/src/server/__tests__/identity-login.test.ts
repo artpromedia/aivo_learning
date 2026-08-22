@@ -147,6 +147,40 @@ describe("loginWithIdentity", () => {
     const r = await loginWithIdentity("http://id", "x", "y", f);
     expect(r).toEqual({ ok: false, status: 502, error: "identity-svc unreachable" });
   });
+  it("carries the control-plane door on the typed platform_surface_required refusal", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ error: "platform_surface_required", next: "https://admin.aivolearning.com/login" }),
+        { status: 403 },
+      ),
+    );
+    const r = await loginWithIdentity("http://id", "x", "y", f);
+    expect(r).toEqual({
+      ok: false,
+      status: 403,
+      error: "platform_surface_required",
+      next: "https://admin.aivolearning.com/login",
+    });
+  });
+  it("drops a non-https door and any door on other errors (nothing to relay)", async () => {
+    const insecure = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ error: "platform_surface_required", next: "http://evil.example/login" }),
+        { status: 403 },
+      ),
+    );
+    const r1 = await loginWithIdentity("http://id", "x", "y", insecure);
+    expect(r1).toEqual({ ok: false, status: 403, error: "platform_surface_required" });
+
+    const otherError = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ error: "clerk_required", next: "https://admin.aivolearning.com/login" }),
+        { status: 403 },
+      ),
+    );
+    const r2 = await loginWithIdentity("http://id", "x", "y", otherError);
+    expect(r2).toEqual({ ok: false, status: 403, error: "clerk_required" });
+  });
 });
 
 describe("verifyMfa", () => {

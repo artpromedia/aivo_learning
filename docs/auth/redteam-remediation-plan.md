@@ -41,6 +41,14 @@ D1–D5:
 | P2 — unbound-fetch scanner: whole-file scan (multiline), any-member assignment, brace-adjacent shorthand (verified against all five variant shapes); `/platform-handoff` joins the canonical app-host segments | **shipped here** | `fix(hardening): unbound-fetch scanner variants …` |
 | Journey numbering note: **J21** = legacy district-door containment (in the 21-journey cert matrix). J22 (control-plane Clerk sign-in) was removed with the platform-Clerk rail | — | — |
 
+### Third red-team round (revised verdict: remove the platform rail, close the remaining customer-door gaps)
+
+| Gap | State | Commit |
+|---|---|---|
+| Remove the platform-Clerk subsystem in full — control plane back to AIVO authentication only (see §4) | **shipped here** | `revert(auth): remove the platform-Clerk subsystem …` |
+| P1 — wrong-surface **resolution** for UNLINKED platform identities on customer Clerk: paths 4/5 and the flag-OFF gate answer `403 platform_surface_required` + `next` for a unique platform holder (never a review entry, never a link); genuine ambiguity stays 409. `PLATFORM_SURFACE_REFUSED` audit on every refusal. J20 reworked to an **unlinked** seed with `expectedLinks: 0` | **shipped here** | `fix(auth): wrong-surface resolution — an unlinked platform identity gets the door …` |
+| P1 — every customer wrong-surface door answers the one typed contract `{error: "platform_surface_required", next}`: public legacy login (was prose + `wrongSurface: "admin"`; also the mobile door via the BFF `/api/auth/token`, which now relays `next`), Google sign-in (was an unguarded mint + silent `googleId` link onto platform accounts), invite acceptance (was "sign in instead" on a platform-address collision). District, SAML/OIDC and Clerk doors were already typed (rounds 2–3). MFA completion doors follow with the authSurface binding (next gap) | **shipped here** | `fix(auth): one typed wrong-surface contract on every customer door` |
+
 Remaining, all operator-gated (no further code closes them): WS-R0 recovery
 (promote, `mode: check`/reseed), the production customer-migration sequence
 (§8), R3.1 staging secret provisioning (or the recorded

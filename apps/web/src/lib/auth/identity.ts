@@ -88,6 +88,13 @@ export interface IdentityLoginErr {
    * naming the tenant then reveals nothing the caller hasn't proven).
    */
   org?: string;
+  /**
+   * Control-plane door accompanying 403 `platform_surface_required` ONLY —
+   * the typed wrong-surface contract every customer door answers with for a
+   * credential-verified platform identity (red-team round 3). Web ignores it
+   * (it renders /platform-handoff); the mobile token route relays it.
+   */
+  next?: string;
 }
 /**
  * The account requires a second factor. NOT an error and NOT a session: the
@@ -118,10 +125,10 @@ function normalizeMfaMethod(raw: unknown): IdentityMfaMethod {
  * identity-svc strictly partitions login endpoints by audience: family/learner
  * roles use `/api/auth/login`, internal staff (PLATFORM_ADMIN, SALES, SUPPORT,
  * …) MUST use `/api/auth/admin-login`, and DISTRICT_ADMIN MUST use
- * `/api/auth/district-login`. Posting to the wrong surface returns a 403 with
- * "Staff accounts must sign in at admin.aivolearning.com." — even when the
- * request originates from admin.aivolearning.com — so the web app picks the
- * endpoint up front based on the requested role.
+ * `/api/auth/district-login`. A platform identity posting to a customer
+ * surface gets the typed 403 platform_surface_required contract — even when
+ * the request originates from admin.aivolearning.com — so the web app picks
+ * the endpoint up front based on the requested role.
  */
 export type LoginSurface = "public" | "admin" | "district";
 
@@ -161,6 +168,7 @@ export async function loginWithIdentity(
         refreshToken?: string;
         error?: string;
         org?: string;
+        next?: string;
         mfaPending?: boolean;
         mfaToken?: string;
         mfaMethod?: string;
@@ -172,6 +180,13 @@ export async function loginWithIdentity(
       status: res.status,
       error: body?.error ?? "Login failed",
       ...(typeof body?.org === "string" ? { org: body.org } : {}),
+      // Only the platform_surface_required contract carries a door, and only
+      // an absolute https one is ever relayed onward (mirrors the Clerk bridge).
+      ...(body?.error === "platform_surface_required" &&
+      typeof body?.next === "string" &&
+      /^https:\/\//.test(body.next)
+        ? { next: body.next }
+        : {}),
     };
   }
   if (body.mfaPending) {
