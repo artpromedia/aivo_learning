@@ -9,7 +9,7 @@
  * Challenge envelopes are short-lived signed JWTs so we don't need a
  * server-side challenge store.
  */
-import { signJWT, verifyJWT, type WebauthnChallengeJWT } from "@aivo/security";
+import { signJWT, verifyJWT, type AuthSurface, type WebauthnChallengeJWT } from "@aivo/security";
 
 const PROD_RP_ID = process.env.WEBAUTHN_RP_ID || "aivolearning.com";
 const PROD_RP_NAME = process.env.WEBAUTHN_RP_NAME || "AIVO Learning";
@@ -67,6 +67,8 @@ export async function signWebauthnChallenge(opts: {
   userId: string;
   challenge: string;
   purpose: "register" | "login";
+  /** Carried over from the MFA challenge that opened the ceremony (red-team round 3). */
+  authSurface?: AuthSurface;
 }): Promise<string> {
   const claims: WebauthnChallengeJWT = {
     sub: opts.userId,
@@ -74,6 +76,7 @@ export async function signWebauthnChallenge(opts: {
     role: "",
     challenge: opts.challenge,
     purpose: `webauthn-${opts.purpose}`,
+    ...(opts.authSurface ? { authSurface: opts.authSurface } : {}),
   };
   return signJWT<WebauthnChallengeJWT>(claims, CHALLENGE_TTL);
 }
@@ -81,7 +84,7 @@ export async function signWebauthnChallenge(opts: {
 export async function verifyWebauthnChallengeToken(
   token: string,
   expectedPurpose: "register" | "login",
-): Promise<{ userId: string; challenge: string }> {
+): Promise<{ userId: string; challenge: string; authSurface?: AuthSurface }> {
   const payload = await verifyJWT<WebauthnChallengeJWT>(token);
   if (payload.purpose !== `webauthn-${expectedPurpose}`) {
     throw new Error("Invalid challenge purpose");
@@ -89,5 +92,9 @@ export async function verifyWebauthnChallengeToken(
   if (typeof payload.challenge !== "string" || !payload.challenge) {
     throw new Error("Challenge missing");
   }
-  return { userId: payload.sub, challenge: payload.challenge };
+  return {
+    userId: payload.sub,
+    challenge: payload.challenge,
+    ...(payload.authSurface ? { authSurface: payload.authSurface } : {}),
+  };
 }

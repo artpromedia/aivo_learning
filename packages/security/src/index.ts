@@ -43,6 +43,14 @@ export interface JWTPayload {
   imp_sid?: string;
 }
 
+/**
+ * Which authentication surface issued a challenge (red-team round 3).
+ * Completion doors enforce it: the public customer doors refuse "platform"
+ * challenges, and the internal-key-gated platform door accepts ONLY them —
+ * a challenge minted on one plane can never be completed on the other.
+ */
+export type AuthSurface = "customer-public" | "customer-enterprise" | "platform";
+
 /** Short-lived MFA challenge token claims. */
 export interface MfaChallengeJWT {
   sub: string;
@@ -51,6 +59,8 @@ export interface MfaChallengeJWT {
   email?: string;
   purpose: "mfa";
   mfaMethod: "email" | "totp" | "webauthn";
+  /** Surface that issued this challenge; absent only on pre-rollout tokens. */
+  authSurface?: AuthSurface;
 }
 
 /** WebAuthn challenge token claims (registration or assertion). */
@@ -61,6 +71,8 @@ export interface WebauthnChallengeJWT {
   email?: string;
   purpose: `webauthn-${"register" | "login"}`;
   challenge: string;
+  /** Carried over from the MFA challenge that opened the ceremony. */
+  authSurface?: AuthSurface;
 }
 
 /**
@@ -136,6 +148,8 @@ export interface StepUpChallengeJWT {
   factor: "webauthn" | "totp" | "email";
   /** Random nonce; for WebAuthn it is also the assertion challenge. */
   nonce: string;
+  /** Surface of the caller when the challenge was issued (red-team round 3). */
+  authSurface?: AuthSurface;
 }
 
 /**

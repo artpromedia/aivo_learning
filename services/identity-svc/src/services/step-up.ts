@@ -17,6 +17,8 @@ import {
   timingSafeEqualHex,
   canonicalizeRecoveryCode,
   looksLikeRecoveryCode,
+  isPlatformRole,
+  type AuthSurface,
   type StepUpScope,
   type StepUpChallengeJWT,
   type StepUpJWT,
@@ -72,6 +74,17 @@ export async function selectFactor(db: any, userId: string): Promise<StepUpFacto
   return null;
 }
 
+/**
+ * Surface of a step-up caller, derived from the ROLE inside their verified
+ * bearer (red-team round 3). Stamped into the challenge and re-derived at
+ * verify so a challenge issued to one plane can't complete on the other.
+ */
+export function stepUpSurfaceForRole(role: string): AuthSurface {
+  if (isPlatformRole(role)) return "platform";
+  if (role === "DISTRICT_ADMIN") return "customer-enterprise";
+  return "customer-public";
+}
+
 export async function issueStepUpChallenge(
   user: StepUpUserCtx,
   scope: StepUpScope,
@@ -86,6 +99,7 @@ export async function issueStepUpChallenge(
     scope,
     factor,
     nonce,
+    authSurface: stepUpSurfaceForRole(user.role),
   };
   const challengeToken = await signJWT<StepUpChallengeJWT>(claims, STEP_UP_CHALLENGE_TTL);
   return { challengeToken, nonce };

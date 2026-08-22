@@ -43,6 +43,7 @@ import {
   timingSafeEqualHex,
   looksLikeRecoveryCode,
   type MfaChallengeJWT,
+  type AuthSurface,
 } from "@aivo/security";
 import { eq, and, sql, lt, isNull, inArray } from "drizzle-orm";
 import crypto from "crypto";
@@ -521,9 +522,21 @@ async function createAndSendMfaCode(
   return mfaRecord.id;
 }
 
+/**
+ * Which surface a challenge issued OUTSIDE a login door (e.g. the
+ * authenticated enable flow) belongs to, derived from the holder's role.
+ * Login doors never use this — each stamps its own surface explicitly.
+ */
+function surfaceForRole(role: string): AuthSurface {
+  if (isPlatformRole(role)) return "platform";
+  if (role === "DISTRICT_ADMIN") return "customer-enterprise";
+  return "customer-public";
+}
+
 async function signMfaToken(
   userId: string,
   email: string,
+  surface: AuthSurface,
   method: MfaMethod = "email",
 ): Promise<string> {
   const claims: MfaChallengeJWT = {
@@ -533,6 +546,7 @@ async function signMfaToken(
     email,
     purpose: "mfa",
     mfaMethod: method,
+    authSurface: surface,
   };
   return signJWT<MfaChallengeJWT>(claims, "15m");
 }
@@ -541,12 +555,16 @@ async function signMfaToken(
  * Common MFA challenge initiation used by every login flow. Picks the
  * strongest enrolled factor (passkey when STRONG_MFA, then TOTP, then email)
  * and only side-effects (sends an email OTP) when the method is "email".
+ * The issuing door names its surface; completion doors enforce it
+ * (red-team round 3 — a platform challenge never completes on a customer
+ * door, and vice versa).
  */
 async function startMfaForLogin(
   db: any,
   user: { id: string; email: string; name: string; mfaMethod: string | null },
+  surface: AuthSurface,
 ): Promise<{ mfaToken: string; mfaMethod: MfaMethod }> {
-  const { mfaToken, mfaMethod } = await initiateMfa(db, user);
+  const { mfaToken, mfaMethod } = await initiateMfa(db, user, surface);
   if (mfaMethod === "email") {
     await createAndSendMfaCode(db, user.id, user.email, user.name);
   }
@@ -894,7 +912,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             email: user.email!,
             name: user.name,
             mfaMethod: user.mfaMethod,
-          });
+          }, "customer-public");
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
           req.log.error({ err }, "mfa: failed to start login challenge");
@@ -1029,7 +1047,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             email: user.email!,
             name: user.name,
             mfaMethod: user.mfaMethod,
-          });
+          }, "platform");
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
           req.log.error({ err }, "mfa: failed to start login challenge");
@@ -1359,7 +1377,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             email: user.email!,
             name: user.name,
             mfaMethod: user.mfaMethod,
-          });
+          }, "customer-enterprise");
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
           req.log.error({ err }, "mfa: failed to start login challenge");
@@ -1555,7 +1573,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             email: user.email,
             name: user.name,
             mfaMethod: user.mfaMethod,
-          });
+          }, "customer-public");
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
           req.log.error({ err }, "mfa: failed to start login challenge");
@@ -3622,23 +3640,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
    *
    * Counts every wrong submission against the per-user lockout window
    * (5 fails / 10 min => 15 min lock). Successful redemption clears it.
+   *
+   * Shared by the two MFA login doors (red-team round 3): "customer" is the
+   * public door — it refuses a platform-stamped challenge OR a platform-role
+   * holder with the typed wrong-surface contract; "platform" is the internal-
+   * key-gated control-plane door — it completes ONLY platform-stamped
+   * challenges held by platform-role identities, so neither plane's
+   * challenge is redeemable on the other.
    */
-  app.post(
-    "/api/auth/verify-mfa",
-    {
-      schema: {
-        tags: ["Auth"],
-        body: {
-          type: "object",
-          required: ["mfaToken", "code"],
-          properties: {
-            mfaToken: { type: "string" },
-            code: { type: "string", minLength: 4, maxLength: 32 },
-          },
-        },
-      },
-    },
-    async (req, reply) => {
+  const completeMfaLogin = async (req: any, reply: any, door: "customer" | "platform") => {
       const { mfaToken, code } = req.body as any;
       const db = (app as any).db;
 
@@ -3660,6 +3670,37 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       const [user] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
       if (!user) return reply.status(404).send({ error: "User not found" });
+
+      if (door === "customer") {
+        // Both checks on purpose: the claim catches a platform-stamped
+        // challenge whatever the row now says, and the role catches
+        // pre-rollout tokens minted without the claim.
+        if (payload.authSurface === "platform" || isPlatformRole(user.role)) {
+          try {
+            await appendAudit(db, "audit_events", auditEvents, {
+              tenantId: user.tenantId || null,
+              userId: user.id,
+              eventType: "ADMIN_LOGIN_FAILURE",
+              resourceType: "user",
+              resourceId: user.id,
+              details: { reason: "platform_surface", surface: "verify-mfa" },
+              ipAddress:
+                req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+              userAgent: (req.headers["user-agent"] as string) || null,
+            });
+          } catch {
+            // best-effort audit; the refusal itself must never depend on it
+          }
+          return reply.status(403).send({
+            error: "platform_surface_required",
+            next: platformAdminLoginUrl(),
+          });
+        }
+      } else if (payload.authSurface !== "platform" || !isPlatformRole(user.role)) {
+        // The control-plane door never completes a customer challenge —
+        // and a platform challenge only for a (still) platform identity.
+        return reply.status(403).send({ error: "wrong_surface" });
+      }
 
       const trimmed = String(code || "").trim();
       let success = false;
@@ -3818,24 +3859,39 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         // the body — see isNativeClient. Absent for web.
         ...(isNativeClient(req) ? { refreshToken: rawRefreshToken } : {}),
       };
-    },
-  );
+  };
 
-  app.post(
-    "/api/auth/mfa/resend",
-    {
-      schema: {
-        tags: ["Auth"],
-        body: {
-          type: "object",
-          required: ["mfaToken"],
-          properties: {
-            mfaToken: { type: "string" },
-          },
-        },
+  const verifyMfaSchema = {
+    tags: ["Auth"],
+    body: {
+      type: "object",
+      required: ["mfaToken", "code"],
+      properties: {
+        mfaToken: { type: "string" },
+        code: { type: "string", minLength: 4, maxLength: 32 },
       },
     },
-    async (req, reply) => {
+  };
+
+  app.post("/api/auth/verify-mfa", { schema: verifyMfaSchema }, async (req, reply) =>
+    completeMfaLogin(req, reply, "customer"),
+  );
+
+  // Control-plane completion door: reachable only with the shared internal
+  // service key (the platform BFF calls it server-side). The customer door
+  // above refuses platform challenges, so this is the ONE place they redeem.
+  app.post("/api/auth/admin/verify-mfa", { schema: verifyMfaSchema }, async (req, reply) => {
+    const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+    if (internalServiceTokenCandidates().length === 0 || !timingSafeInternalKeyMatch(provided)) {
+      return reply.status(401).send({ error: "unauthorized" });
+    }
+    return completeMfaLogin(req, reply, "platform");
+  });
+
+  // Same two-door split as completeMfaLogin: the public resend refuses
+  // platform challenges; the internal-key-gated admin resend accepts only
+  // them (red-team round 3).
+  const resendMfaLoginCode = async (req: any, reply: any, door: "customer" | "platform") => {
       const { mfaToken } = req.body as any;
       const db = (app as any).db;
 
@@ -3852,6 +3908,23 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // a downgrade attack against WebAuthn / TOTP challenges.
       if (!challengeAllowsEmailResend(payload)) {
         return reply.status(400).send({ error: "Resend is only available for email codes." });
+      }
+
+      const [user] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
+      if (!user) return reply.status(404).send({ error: "User not found" });
+
+      // Surface gate BEFORE the pending code is touched: a wrong-door call
+      // must not burn the holder's active code (that would let anyone with
+      // a stolen challenge token deny the real completion).
+      if (door === "customer") {
+        if (payload.authSurface === "platform" || isPlatformRole(user.role)) {
+          return reply.status(403).send({
+            error: "platform_surface_required",
+            next: platformAdminLoginUrl(),
+          });
+        }
+      } else if (payload.authSurface !== "platform" || !isPlatformRole(user.role)) {
+        return reply.status(403).send({ error: "wrong_surface" });
       }
 
       const [existing] = await db
@@ -3871,9 +3944,6 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .set({ used: true, usedAt: new Date() })
           .where(eq(mfaCodes.id, existing.id));
       }
-
-      const [user] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
-      if (!user) return reply.status(404).send({ error: "User not found" });
 
       const code = generateMfaCode();
       await db.insert(mfaCodes).values({
@@ -3912,8 +3982,31 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       });
 
       return { success: true, resendsRemaining: 2 - (existing?.resends ?? 0) };
+  };
+
+  const resendMfaSchema = {
+    tags: ["Auth"],
+    body: {
+      type: "object",
+      required: ["mfaToken"],
+      properties: {
+        mfaToken: { type: "string" },
+      },
     },
+  };
+
+  app.post("/api/auth/mfa/resend", { schema: resendMfaSchema }, async (req, reply) =>
+    resendMfaLoginCode(req, reply, "customer"),
   );
+
+  // Control-plane resend door — same internal-key gate as admin/verify-mfa.
+  app.post("/api/auth/admin/mfa/resend", { schema: resendMfaSchema }, async (req, reply) => {
+    const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+    if (internalServiceTokenCandidates().length === 0 || !timingSafeInternalKeyMatch(provided)) {
+      return reply.status(401).send({ error: "unauthorized" });
+    }
+    return resendMfaLoginCode(req, reply, "platform");
+  });
 
   app.post(
     "/api/auth/mfa/enable",
@@ -3957,7 +4050,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .status(502)
           .send({ error: "Failed to send verification code. Please try again." });
       }
-      const mfaToken = await signMfaToken(user.id, user.email!);
+      const mfaToken = await signMfaToken(user.id, user.email!, surfaceForRole(user.role));
 
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: user.tenantId || null,
@@ -4599,6 +4692,20 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (await isMfaLocked(db, payload.sub))
         return reply.status(429).send({ error: "Account temporarily locked" });
 
+      // Customer door: a platform-plane challenge (or holder) never even
+      // opens a ceremony here (red-team round 3).
+      const [holder] = await db
+        .select({ role: users.role })
+        .from(users)
+        .where(eq(users.id, payload.sub))
+        .limit(1);
+      if (holder && (payload.authSurface === "platform" || isPlatformRole(holder.role))) {
+        return reply.status(403).send({
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
+        });
+      }
+
       const creds = await db
         .select({
           credentialId: webauthnCredentials.credentialId,
@@ -4621,6 +4728,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         userId: payload.sub,
         challenge: options.challenge,
         purpose: "login",
+        authSurface: payload.authSurface,
       });
       return { options, challengeToken };
     },
@@ -4641,7 +4749,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const { challengeToken, response } = req.body as any;
       const db = (app as any).db;
-      let challenge: { userId: string; challenge: string };
+      let challenge: { userId: string; challenge: string; authSurface?: AuthSurface };
       try {
         challenge = await verifyWebauthnChallengeToken(challengeToken, "login");
       } catch {
@@ -4650,6 +4758,20 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       if (await isMfaLocked(db, challenge.userId))
         return reply.status(429).send({ error: "Account temporarily locked" });
+
+      // Customer door: refuse a platform-plane ceremony BEFORE touching the
+      // credential (no counter bump, no session — red-team round 3).
+      const [holder] = await db
+        .select({ role: users.role })
+        .from(users)
+        .where(eq(users.id, challenge.userId))
+        .limit(1);
+      if (holder && (challenge.authSurface === "platform" || isPlatformRole(holder.role))) {
+        return reply.status(403).send({
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
+        });
+      }
 
       const responseId =
         response?.id ||

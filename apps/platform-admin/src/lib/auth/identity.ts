@@ -46,9 +46,9 @@ export async function platformLogin(input: IdentityLoginInput): Promise<Identity
   let res: Response;
   try {
     // /api/auth/admin-login is the staff-only login surface. The public
-    // /api/auth/login endpoint rejects every staff role with a 403 + "Staff
-    // accounts must sign in at admin.aivolearning.com." — even when the
-    // request originates from admin.aivolearning.com — so we MUST target the
+    // /api/auth/login endpoint refuses every platform role with the typed
+    // 403 platform_surface_required contract — even when the request
+    // originates from admin.aivolearning.com — so we MUST target the
     // admin endpoint here. Same {email, password} body and same success shape
     // ({ user: { id, email, name, role, tenantId }, accessToken }).
     res = await fetch(`${url}/api/auth/admin-login`, {
@@ -113,15 +113,19 @@ export type MfaVerifyResult =
 export async function platformVerifyMfa(challengeToken: string, code: string): Promise<MfaVerifyResult> {
   const url = baseUrl();
   if (!url) return { ok: false, status: 503, error: "IDENTITY_UNCONFIGURED" };
+  const internalKey = process.env.INTERNAL_SERVICE_KEY;
+  if (!internalKey) return { ok: false, status: 503, error: "IDENTITY_UNCONFIGURED" };
   let res: Response;
   try {
-    // identity-svc exposes /api/auth/verify-mfa (not /api/auth/mfa/verify) and
-    // expects `{ mfaToken, code }`. `challengeToken` here is the same opaque
-    // string returned by /api/auth/admin-login above and round-tripped via the
-    // MFA cookie set by the /api/auth/login route handler.
-    res = await fetch(`${url}/api/auth/verify-mfa`, {
+    // Red-team round 3: platform MFA completes ONLY on the internal-key-gated
+    // control-plane door. The public /api/auth/verify-mfa refuses platform-
+    // stamped challenges outright, so this BFF must present the shared
+    // x-internal-key (same secret the SSO callback already uses). Body is the
+    // same `{ mfaToken, code }`; `challengeToken` is the opaque string from
+    // /api/auth/admin-login, round-tripped via the MFA cookie.
+    res = await fetch(`${url}/api/auth/admin/verify-mfa`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-internal-key": internalKey },
       body: JSON.stringify({ mfaToken: challengeToken, code }),
       signal: AbortSignal.timeout(10000),
     });

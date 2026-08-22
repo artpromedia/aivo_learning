@@ -30,6 +30,10 @@
 # the live secret on apply. Required keys the operator must provision:
 #   CF_ACCESS_AUD          Cloudflare Access application audience tag
 #   PLATFORM_SESSION_KEY   session-payload encryption key
+#   INTERNAL_SERVICE_KEY   shared internal secret (same value as identity-svc's)
+#                          — REQUIRED since red-team round 3: platform MFA
+#                          completes only on the internal-key-gated
+#                          /api/auth/admin/verify-mfa door
 #   JWT_PUBLIC_KEY         (optional) verify identity-svc tokens
 #   SENTRY_DSN             (optional) control-plane Sentry project
 #

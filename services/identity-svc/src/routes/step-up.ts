@@ -37,6 +37,7 @@ import {
   verifyEmailOtpForUser,
   verifyRecoveryCodeForUser,
   checkAndConsumeJti,
+  stepUpSurfaceForRole,
 } from "../services/step-up.js";
 import { isMfaLocked, recordMfaFailure, clearMfaFailures } from "../services/mfa-lockout.js";
 import {
@@ -370,6 +371,14 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
       }
       if (!isValidScope(challenge.scope)) {
         return reply.status(400).send({ error: "Unknown scope" });
+      }
+      // Surface binding (red-team round 3): the challenge completes only on
+      // the plane it was issued for — re-derived from the caller's CURRENT
+      // verified role, so a role change between initiate and verify (or a
+      // cross-plane replay) fails closed. Pre-rollout challenges (no stamp)
+      // expire within their 5-minute TTL.
+      if (challenge.authSurface && challenge.authSurface !== stepUpSurfaceForRole(caller.role)) {
+        return reply.status(400).send({ error: "Challenge surface mismatch" });
       }
 
       let ok = false;

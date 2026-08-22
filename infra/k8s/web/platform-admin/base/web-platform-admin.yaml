@@ -127,6 +127,14 @@ spec:
             - name: COOKIE_SECRET
               valueFrom:
                 secretKeyRef: { name: web-platform-admin-secrets, key: COOKIE_SECRET, optional: false }
+            # Red-team round 3: platform MFA completes ONLY on identity-svc's
+            # internal-key-gated /api/auth/admin/verify-mfa (+ admin/mfa/resend)
+            # doors — the BFF presents this shared secret (same value as
+            # identity-svc's INTERNAL_SERVICE_KEY). REQUIRED: without it every
+            # platform password login dead-ends at the MFA step.
+            - name: INTERNAL_SERVICE_KEY
+              valueFrom:
+                secretKeyRef: { name: web-platform-admin-secrets, key: INTERNAL_SERVICE_KEY, optional: false }
           # timeoutSeconds > default 1s: the first /api/health after a Next.js
           # cold start returned headers slower than 1s and the startup probe
           # logged "context deadline exceeded". The handler itself is trivial
