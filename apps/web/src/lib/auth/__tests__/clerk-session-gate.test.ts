@@ -48,7 +48,33 @@ const clerkSession: SessionData = {
   email: "p@example.com",
   accessToken: FRESH_TOKEN,
   provider: "clerk",
+  // Identity binding (P1-2): the exact Clerk user + session this cookie was
+  // minted from. getSession serves it only for this live identity.
+  clerk: { subject: "user_clerk1", sessionId: "sess_1" },
 };
+
+/** Live Clerk context matching the bound cookie above. */
+const liveClerk = (over: Partial<{ userId: string | null; sessionId: string | null; token: string | null }> = {}) => ({
+  userId: over.userId === undefined ? "user_clerk1" : over.userId,
+  sessionId: over.sessionId === undefined ? "sess_1" : over.sessionId,
+  getToken: async () => (over.token === undefined ? "clerk-jwt" : over.token),
+});
+
+/** identity-svc exchange success envelope for the given AIVO user. */
+const exchangeBody = (id: string, role = "PARENT") => ({
+  ok: true,
+  status: 200,
+  json: async () => ({
+    accessToken: fakeJwt({ sub: id, exp: Math.floor(Date.now() / 1000) + 900 }),
+    expiresIn: 900,
+    tokenType: "Bearer",
+    user: { id, email: "x@example.com", name: "X", role, tenantId: "tenant-1" },
+    availableRoles: [role],
+    activeContext: { tenantId: "tenant-1", tenantType: "FAMILY", role },
+    contexts: { workspaces: [] },
+    onboarding: { state: "active", emailVerified: true, isNewUser: false, resolution: "link" },
+  }),
+});
 
 const fetchMock = vi.fn();
 
@@ -79,8 +105,8 @@ describe("legacy sessions are untouched", () => {
 });
 
 describe("clerk-backed sessions", () => {
-  it("returns the session when the Clerk session is live and the token fresh", async () => {
-    authMock.mockResolvedValue({ userId: "user_clerk1", getToken: async () => "clerk-jwt" });
+  it("returns the session when the Clerk session is live, the BINDING matches, and the token fresh", async () => {
+    authMock.mockResolvedValue(liveClerk());
     await writeSession(clerkSession);
     const session = await getSession();
     expect(session?.userId).toBe("aivo-uuid-1");
@@ -108,7 +134,7 @@ describe("clerk-backed sessions", () => {
   });
 
   it("re-exchanges ONCE when the embedded token is expired but Clerk is live", async () => {
-    authMock.mockResolvedValue({ userId: "user_clerk1", getToken: async () => "clerk-jwt" });
+    authMock.mockResolvedValue(liveClerk());
     const refreshedToken = fakeJwt({
       sub: "aivo-uuid-1",
       exp: Math.floor(Date.now() / 1000) + 900,
@@ -142,7 +168,7 @@ describe("clerk-backed sessions", () => {
   });
 
   it("returns null (no second attempt) when the re-exchange is refused", async () => {
-    authMock.mockResolvedValue({ userId: "user_clerk1", getToken: async () => "clerk-jwt" });
+    authMock.mockResolvedValue(liveClerk());
     fetchMock.mockResolvedValue({ ok: false, status: 403, json: async () => ({ error: "account_deactivated" }) });
     await writeSession({ ...clerkSession, accessToken: EXPIRED_TOKEN });
     expect(await getSession()).toBeNull();
@@ -150,9 +176,61 @@ describe("clerk-backed sessions", () => {
   });
 
   it("returns null when the expired session can't refresh because Clerk yields no token", async () => {
-    authMock.mockResolvedValue({ userId: "user_clerk1", getToken: async () => null });
+    authMock.mockResolvedValue(liveClerk({ token: null }));
     await writeSession({ ...clerkSession, accessToken: EXPIRED_TOKEN });
     expect(await getSession()).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("identity binding (red-team P1-2): the cookie serves ONLY the Clerk identity that minted it", () => {
+  it("account switch A→B: A's fresh cookie is never served — one re-exchange mints B's session, bound to B", async () => {
+    // Cookie bound to user_clerk1; the browser's live Clerk session is now
+    // user B. The unexpired AIVO token for A must not be reused.
+    authMock.mockResolvedValue(liveClerk({ userId: "user_clerk2", sessionId: "sess_9" }));
+    fetchMock.mockResolvedValue(exchangeBody("aivo-uuid-2"));
+    await writeSession(clerkSession); // A's cookie, FRESH token
+
+    const session = await getSession();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(session?.userId).toBe("aivo-uuid-2");
+    expect(session?.clerk).toEqual({ subject: "user_clerk2", sessionId: "sess_9" });
+  });
+
+  it("account switch A→B where B's exchange is refused: null — never A's identity", async () => {
+    authMock.mockResolvedValue(liveClerk({ userId: "user_clerk2", sessionId: "sess_9" }));
+    fetchMock.mockResolvedValue({ ok: false, status: 409, json: async () => ({ error: "identity_review" }) });
+    await writeSession(clerkSession);
+    expect(await getSession()).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("session rotation (same user, new sid): re-exchanged and re-bound, not served stale", async () => {
+    authMock.mockResolvedValue(liveClerk({ sessionId: "sess_2" }));
+    fetchMock.mockResolvedValue(exchangeBody("aivo-uuid-1"));
+    await writeSession(clerkSession);
+
+    const session = await getSession();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(session?.userId).toBe("aivo-uuid-1");
+    expect(session?.clerk).toEqual({ subject: "user_clerk1", sessionId: "sess_2" });
+  });
+
+  it("a pre-binding clerk cookie (no `clerk` field) is never served as-is — one re-exchange upgrades it", async () => {
+    authMock.mockResolvedValue(liveClerk());
+    fetchMock.mockResolvedValue(exchangeBody("aivo-uuid-1"));
+    const { clerk: _clerk, ...unbound } = clerkSession;
+    await writeSession(unbound); // legacy-shape cookie, FRESH token
+
+    const session = await getSession();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(session?.clerk).toEqual({ subject: "user_clerk1", sessionId: "sess_1" });
+  });
+
+  it("platform-plane identity on the current Clerk session: re-exchange result is refused → null", async () => {
+    authMock.mockResolvedValue(liveClerk({ userId: "user_clerk9", sessionId: "sess_9" }));
+    fetchMock.mockResolvedValue(exchangeBody("aivo-op-1", "PLATFORM_ADMIN"));
+    await writeSession(clerkSession);
+    expect(await getSession()).toBeNull();
   });
 });

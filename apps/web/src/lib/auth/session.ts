@@ -66,6 +66,16 @@ export interface SessionData {
    * silently re-exchanges an expired embedded access token.
    */
   provider?: "legacy" | "clerk";
+  /**
+   * The EXACT Clerk identity this session was minted from (red-team P1-2:
+   * identity binding between the two authorities). provider:"clerk" only.
+   * getSession refuses to serve the cookie when the live Clerk context's
+   * user or session differs — a browser that switched Clerk accounts must
+   * re-exchange as the CURRENT identity, never silently keep the prior one.
+   * Issuer is not stored: identity-svc pins a single issuer per deployment,
+   * so subject+session fully identify the minting identity here.
+   */
+  clerk?: { subject: string; sessionId: string };
 }
 
 /**
@@ -114,12 +124,17 @@ export async function getSession(): Promise<SessionData | null> {
 
 /**
  * A Clerk-backed cookie is only proof of auth while the Clerk session it was
- * minted from is still alive (ADR 0022 §session-bridge). Signing out of Clerk
- * (this tab, another tab, or an admin revocation) must kill the AIVO session
- * too, so:
- *   - live Clerk session + fresh access token → session is valid;
- *   - live Clerk session + EXPIRED access token → ONE silent server-side
- *     re-exchange (Clerk token → identity-svc exchange → rewritten cookie);
+ * minted from is still alive (ADR 0022 §session-bridge) AND still belongs to
+ * the SAME Clerk identity (red-team P1-2). Signing out of Clerk, switching
+ * Clerk accounts in another tab, session rotation, or an admin revocation
+ * must never let the prior AIVO identity keep serving, so:
+ *   - live Clerk session, SAME subject+session binding, fresh access token →
+ *     session is valid;
+ *   - live Clerk session with a DIFFERENT subject/session — or a cookie
+ *     minted before bindings existed — → the cookie is never served as-is:
+ *     ONE re-exchange as the CURRENT Clerk identity replaces it (Clerk user B
+ *     gets B's AIVO session, never A's);
+ *   - live Clerk session + EXPIRED access token → ONE silent re-exchange;
  *   - no Clerk session / Clerk unavailable → null (fail closed).
  * Under AUTH_PROVIDER=legacy the check is skipped entirely (emergency rollback:
  * existing Clerk cookies keep working as plain sessions until they expire).
@@ -128,11 +143,13 @@ async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionDat
   if (authProviderMode() === "legacy") return parsed;
 
   let clerkUserId: string | null = null;
+  let clerkSessionId: string | null = null;
   let getToken: (() => Promise<string | null>) | null = null;
   try {
     const { auth } = await import("@clerk/nextjs/server");
     const state = await auth();
     clerkUserId = state.userId;
+    clerkSessionId = (state as { sessionId?: string | null }).sessionId ?? null;
     getToken = state.getToken;
   } catch {
     // clerkMiddleware didn't run / Clerk unresolvable → the cookie cannot be
@@ -141,10 +158,28 @@ async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionDat
   }
   if (!clerkUserId) return null;
 
-  const { isAccessTokenExpired } = await import("./clerk-session");
-  if (!parsed.accessToken || !isAccessTokenExpired(parsed.accessToken)) return parsed;
+  // Identity binding (P1-2): the cookie must have been minted from THIS
+  // Clerk user and session. A missing binding (pre-upgrade cookie) or any
+  // mismatch is never served — it forces the re-exchange below, which minted
+  // fresh represents the CURRENT identity. Session id compares only when
+  // both sides know one, so a runtime that omits sessionId cannot spuriously
+  // sign everyone out.
+  const boundToCurrentIdentity =
+    !!parsed.clerk &&
+    parsed.clerk.subject === clerkUserId &&
+    (!parsed.clerk.sessionId || !clerkSessionId || parsed.clerk.sessionId === clerkSessionId);
 
-  // Access token expired but Clerk is live: one re-exchange, then give up.
+  const { isAccessTokenExpired } = await import("./clerk-session");
+  if (
+    boundToCurrentIdentity &&
+    parsed.accessToken &&
+    !isAccessTokenExpired(parsed.accessToken)
+  ) {
+    return parsed;
+  }
+
+  // Expired token, foreign/absent binding: one re-exchange as the CURRENT
+  // Clerk identity, then give up.
   const baseUrl = process.env.IDENTITY_SVC_URL;
   if (!baseUrl || !getToken) return null;
   try {
@@ -158,7 +193,10 @@ async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionDat
     // exchange refuses them upstream, and this mirrors it if that regresses.
     const { isPlatformRole } = await import("@aivo/security");
     if (isPlatformRole(result.data.user.role)) return null;
-    const refreshed = sessionFromClerkExchange(result.data);
+    const refreshed: SessionData = {
+      ...sessionFromClerkExchange(result.data),
+      clerk: { subject: clerkUserId, sessionId: clerkSessionId ?? "" },
+    };
     try {
       await writeSession(refreshed, {
         maxAgeSeconds: clerkSessionMaxAgeSeconds(result.data.expiresIn),

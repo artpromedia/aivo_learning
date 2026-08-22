@@ -144,11 +144,13 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
   if (!baseUrl) return fault("identity_unconfigured", 502, "IDENTITY_SVC_URL is not set");
 
   let clerkUserId: string | null = null;
+  let clerkSessionId: string | null = null;
   let getToken: (() => Promise<string | null>) | null = null;
   try {
     const { auth } = await import("@clerk/nextjs/server");
     const state = await auth();
     clerkUserId = state.userId;
+    clerkSessionId = (state as { sessionId?: string | null }).sessionId ?? null;
     getToken = state.getToken;
   } catch {
     return err("unauthorized", 401);
@@ -226,7 +228,13 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
     });
   }
 
-  const session = sessionFromClerkExchange(result.data);
+  const session = {
+    ...sessionFromClerkExchange(result.data),
+    // Identity binding (red-team P1-2): the cookie names the EXACT Clerk
+    // user + session it was minted from; getSession refuses to serve it for
+    // any other live Clerk identity (account switch, rotation, revocation).
+    clerk: { subject: clerkUserId, sessionId: clerkSessionId ?? "" },
+  };
   try {
     await writeSession(session, {
       maxAgeSeconds: clerkSessionMaxAgeSeconds(result.data.expiresIn),
