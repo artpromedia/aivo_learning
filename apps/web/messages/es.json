@@ -566,7 +566,16 @@
       "rateTitle": "Démosle un momento",
       "rateBody": "Estamos recibiendo más inicios de sesión de lo habitual. Lo intentaremos de nuevo automáticamente en {seconds} segundos.",
       "tryNow": "Intentar ahora",
-      "offlineIntact": "No hay nada que repetir — tu código ya funcionó."
+      "offlineIntact": "No hay nada que repetir — tu código ya funcionó.",
+      "platformTitle": "Este inicio de sesión pertenece al plano de control de AIVO",
+      "platformBody": "Tu cuenta es una cuenta de plataforma de AIVO, por lo que no puede abrir un panel de cliente aquí. Continúa al plano de control para iniciar sesión con tus credenciales de personal.",
+      "platformCta": "Continuar al plano de control de AIVO"
+    },
+    "platformHandoff": {
+      "title": "Continuar al plano de control de AIVO",
+      "body": "Las cuentas de plataforma no usan los paneles de cliente. Tu trabajo está en el plano de control de AIVO: continúa allí para iniciar sesión.",
+      "cta": "Continuar al plano de control",
+      "signOut": "Cerrar sesión"
     },
     "bootstrap": {
       "title": "Te damos la bienvenida a Aivo Learning",

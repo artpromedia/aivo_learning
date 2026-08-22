@@ -67,6 +67,9 @@ export type ClerkTerminalReason =
   | "tenant_suspended"
   | "tenant_legacy_only"
   | "signup_disabled"
+  // Platform-plane identity: the control plane is desktop-only — copy must
+  // direct the operator there, never deep-link it from mobile (WS-R1).
+  | "platform_surface_required"
   | "account_unavailable"
   | "forbidden";
 
@@ -269,6 +272,7 @@ export function createClerkExchangeClient(deps: {
         "tenant_suspended",
         "tenant_legacy_only",
         "signup_disabled",
+        "platform_surface_required",
         "account_unavailable",
       ];
       return {

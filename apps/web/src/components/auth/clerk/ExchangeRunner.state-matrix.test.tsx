@@ -303,6 +303,21 @@ const MATRIX: Array<{
     bodyText: ["This account isn't available", "Nothing has been deleted"],
   },
   {
+    reason: "platform_surface_required (platform-plane identity, controlled handoff)",
+    responses: [
+      {
+        status: 403,
+        body: { error: "platform_surface_required", ref: REF, next: "https://admin.aivolearning.com/login" },
+      },
+    ],
+    advanceMs: 0,
+    fetchCalls: 1, // terminal by design: no customer session exists to retry for
+    endTestId: "auth-platform-handoff",
+    role: "status",
+    primaryLabel: "Continue to the AIVO control plane",
+    bodyText: ["AIVO platform account"],
+  },
+  {
     reason: "unauthorized (401 persists past the single refresh retry)",
     responses: [{ status: 401, body: { error: "unauthorized" } }],
     advanceMs: 0,

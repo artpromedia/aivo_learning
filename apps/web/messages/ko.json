@@ -566,7 +566,16 @@
       "rateTitle": "잠시만 기다려 주세요",
       "rateBody": "현재 로그인 요청이 평소보다 많습니다. {seconds}초 후에 자동으로 다시 시도합니다.",
       "tryNow": "지금 다시 시도",
-      "offlineIntact": "다시 할 필요 없어요 — 코드는 이미 확인되었습니다."
+      "offlineIntact": "다시 할 필요 없어요 — 코드는 이미 확인되었습니다.",
+      "platformTitle": "이 로그인은 AIVO 컨트롤 플레인용입니다",
+      "platformBody": "이 계정은 AIVO 플랫폼 계정이므로 여기서 고객 대시보드를 열 수 없습니다. 컨트롤 플레인으로 이동하여 직원 자격 증명으로 로그인하세요.",
+      "platformCta": "AIVO 컨트롤 플레인으로 이동"
+    },
+    "platformHandoff": {
+      "title": "AIVO 컨트롤 플레인으로 이동",
+      "body": "플랫폼 계정은 고객 대시보드를 사용하지 않습니다. 작업은 AIVO 컨트롤 플레인에서 이루어집니다 — 그곳에서 로그인하세요.",
+      "cta": "컨트롤 플레인으로 이동",
+      "signOut": "로그아웃"
     },
     "bootstrap": {
       "title": "Aivo Learning에 오신 것을 환영해요",

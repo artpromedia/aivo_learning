@@ -41,6 +41,7 @@
 import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { isPlatformRole } from "@aivo/security";
 import { isBridgeFaultReason, recordBridgeFault } from "@/lib/auth/fault-metrics";
 import { authProviderMode } from "@/lib/auth/provider-mode";
 import { writeSession } from "@/lib/auth/session";
@@ -200,6 +201,18 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
       res.headers.set("retry-after", String(result.retryAfterSeconds));
     }
     return res;
+  }
+
+  // Belt-and-braces for the identity-svc platform gate (red-team WS-R1):
+  // this customer BFF must never seal a session — nor expose an access token
+  // — for a platform-plane identity, even if identity-svc regresses. Checked
+  // on the RAW identity-svc role: the web ROLE_MAP would fall a scoped staff
+  // role (SALES, SUPPORT, …) back to "parent", which is exactly the confused
+  // deputy this refuses. `next` mirrors identity-svc's own refusal envelope.
+  if (isPlatformRole(result.data.user.role)) {
+    return err("platform_surface_required", 403, {
+      next: process.env.NEXT_PUBLIC_PLATFORM_ADMIN_LOGIN_URL || "https://admin.aivolearning.com/login",
+    });
   }
 
   const session = sessionFromClerkExchange(result.data);

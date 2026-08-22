@@ -15,8 +15,8 @@ before being quoted as certification evidence — `/api/health` and
 
 | contract item | proof |
 |---|---|
-| 11-state failure taxonomy, retry classes, deterministic 0-retry, Retry-After single retry, malformed-200, 401-refresh-once | `apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts` |
-| never-stranded render matrix: every state → navigation or typed card with focusable primary; fault card immediate with copyable ref and internal codes NEVER in the DOM; truthful attempt caption; replace-never-push + refresh; offline auto-resume; rate countdown; review entry card; per-state focus + live-region semantics | `apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx` (28 tests) |
+| 12-state failure taxonomy (platform_surface_required added by red-team WS-R1), retry classes, deterministic 0-retry, Retry-After single retry, malformed-200, 401-refresh-once | `apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts` |
+| never-stranded render matrix: every state → navigation or typed card with focusable primary; fault card immediate with copyable ref and internal codes NEVER in the DOM; truthful attempt caption; replace-never-push + refresh; offline auto-resume; rate countdown; review entry card; per-state focus + live-region semantics | `apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx` (29 tests) |
 | auth-route session guard redirects forward per role | `apps/web/src/lib/auth/__tests__/route-guard.test.ts` |
 | reason/class enums closed under hostile server envelopes; allowlist agreement | `apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts` + `auth-analytics-fuzz.test.ts` |
 | support reference derivation identical both tiers (`AIVO-QVAB` vector) | `apps/web/src/lib/auth/__tests__/support-ref.test.ts`, `services/identity-svc/tests/support-ref.test.ts` |

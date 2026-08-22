@@ -154,6 +154,10 @@ async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionDat
       await import("./clerk-session");
     const result = await exchangeClerkToken(baseUrl, clerkToken);
     if (!result.ok) return null;
+    // Platform-plane identities never hold a customer session (WS-R1); the
+    // exchange refuses them upstream, and this mirrors it if that regresses.
+    const { isPlatformRole } = await import("@aivo/security");
+    if (isPlatformRole(result.data.user.role)) return null;
     const refreshed = sessionFromClerkExchange(result.data);
     try {
       await writeSession(refreshed, {

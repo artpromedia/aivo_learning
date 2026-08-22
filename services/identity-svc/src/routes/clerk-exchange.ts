@@ -51,7 +51,8 @@ import {
 } from "../services/clerk-account-resolution.js";
 import { buildWorkspaces } from "../lib/workspace-membership.js";
 import { buildAccessTokenClaims, mintAccessToken } from "./auth.js";
-import { signJWT } from "@aivo/security";
+import { signJWT, isPlatformRole } from "@aivo/security";
+import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import {
   recordExchangeRequest,
   recordExchangeSuccess,
@@ -355,6 +356,21 @@ export async function registerClerkExchangeRoutes(
       if (user.deactivatedAt) {
         return refuse(reply, 403, { error: "account_deactivated" }, "account_deactivated");
       }
+      if (isPlatformRole(user.role)) {
+        // Platform-plane identities never receive a customer session or token
+        // from this public exchange (§4 admin separation): the customer BFF is
+        // not authorized to host the control plane, so a platform-role token
+        // here would be a confused deputy. `next` names the supported door —
+        // disclosed only to the verified platform account itself, which is a
+        // §17 carve-out: this is not an external administrator, and nothing is
+        // revealed on any unauthenticated or customer-role path.
+        return refuse(
+          reply,
+          403,
+          { error: "platform_surface_required", next: platformAdminLoginUrl() },
+          "platform_surface_required",
+        );
+      }
       const tenant = await loadTenant(db, user.tenantId);
       const gate = tenantGate(tenant);
       if (!gate.ok) {
@@ -451,6 +467,18 @@ export async function registerClerkExchangeRoutes(
       if (invite.expiresAt < new Date()) {
         recordInvitationAcceptance("invalid");
         return reply.status(410).send({ error: "invite_expired" });
+      }
+      if (isPlatformRole(invite.role)) {
+        // No invitation path mints platform-plane roles today, and none may:
+        // control-plane operators are provisioned on the isolated platform
+        // surface, never through the public customer exchange. Checked BEFORE
+        // any mutation so a mis-seeded invite row cannot be claimed here.
+        return refuse(
+          reply,
+          403,
+          { error: "platform_surface_required", next: platformAdminLoginUrl() },
+          "platform_surface_required",
+        );
       }
 
       // The authenticated Clerk account must hold the invited email VERIFIED.

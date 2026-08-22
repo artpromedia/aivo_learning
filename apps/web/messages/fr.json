@@ -566,7 +566,16 @@
       "rateTitle": "Accordons-lui un instant",
       "rateBody": "Nous recevons plus de connexions que d'habitude. Nous réessaierons automatiquement dans {seconds} secondes.",
       "tryNow": "Essayer maintenant",
-      "offlineIntact": "Rien à refaire — votre code a déjà fonctionné."
+      "offlineIntact": "Rien à refaire — votre code a déjà fonctionné.",
+      "platformTitle": "Cette connexion relève du plan de contrôle AIVO",
+      "platformBody": "Votre compte est un compte plateforme AIVO ; il ne peut pas ouvrir de tableau de bord client ici. Poursuivez vers le plan de contrôle pour vous connecter avec vos identifiants internes.",
+      "platformCta": "Continuer vers le plan de contrôle AIVO"
+    },
+    "platformHandoff": {
+      "title": "Continuer vers le plan de contrôle AIVO",
+      "body": "Les comptes plateforme n'utilisent pas les tableaux de bord client. Votre travail se fait sur le plan de contrôle AIVO — poursuivez là-bas pour vous connecter.",
+      "cta": "Continuer vers le plan de contrôle",
+      "signOut": "Se déconnecter"
     },
     "bootstrap": {
       "title": "Bienvenue sur Aivo Learning",

@@ -5,6 +5,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { adminAuditLog, appendAudit, users } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import { requireStepUp } from "./step-up.js";
 
 const INTERNAL_STAFF_ROLES = [
@@ -38,7 +39,7 @@ function requireUrl(name: string, devDefault: string): string {
 }
 
 const COMMS_SVC_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3003");
-const LOGIN_URL = process.env.WEB_ADMIN_LOGIN_URL || "https://admin.aivolearning.com/login";
+const LOGIN_URL = platformAdminLoginUrl();
 
 function isManagedPlatformStaffRole(role: string): role is (typeof MANAGED_PLATFORM_STAFF_ROLES)[number] {
   return (MANAGED_PLATFORM_STAFF_ROLES as readonly string[]).includes(role);

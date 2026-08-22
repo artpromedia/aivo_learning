@@ -983,6 +983,58 @@ test(
 );
 
 // ---------------------------------------------------------------------------
+// Platform-plane containment (red-team WS-R1): the public exchange never
+// returns a customer session for a control-plane role
+// ---------------------------------------------------------------------------
+
+test(
+  "pre-linked PLATFORM_ADMIN and scoped staff get 403 platform_surface_required with the control-plane door; customer admins are unaffected",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const tenant = await seedTenant(db);
+    const platformAdmin = await seedUser(db, tenant.id, { role: "PLATFORM_ADMIN" });
+    // A scoped internal role must be refused identically — before this gate it
+    // would have been minted a token whose web mapping falls back to "parent".
+    const support = await seedUser(db, tenant.id, { role: "SUPPORT" });
+    const districtTenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "clerk" });
+    const districtAdmin = await seedUser(db, districtTenant.id, { role: "DISTRICT_ADMIN" });
+    const cases: Array<{ user: any; tenant: any; refused: boolean }> = [
+      { user: platformAdmin, tenant, refused: true },
+      { user: support, tenant, refused: true },
+      { user: districtAdmin, tenant: districtTenant, refused: false },
+    ];
+    try {
+      for (const c of cases) {
+        const subject = newSubject();
+        await seedLink(db, { userId: c.user.id, tenantId: c.tenant.id, subject });
+        registerProfile(subject, { verifiedEmails: [c.user.email] });
+        const res = await exchange(app, await signSessionToken(subject));
+        if (c.refused) {
+          assert.equal(res.statusCode, 403, res.body);
+          const body = res.json() as Record<string, unknown>;
+          assert.equal(body.error, "platform_surface_required");
+          // The typed terminal response points the verified operator at the
+          // one supported door; no token, no user projection, no cookie.
+          assert.equal(body.next, "https://admin.aivolearning.com/login");
+          assert.match(String(body.ref), SUPPORT_REF_RE);
+          assert.deepEqual(Object.keys(body).sort(), ["error", "next", "ref"]);
+          assert.ok(res.headers["x-request-id"], "request id echoed for correlation");
+        } else {
+          assert.equal(res.statusCode, 200, res.body);
+        }
+      }
+    } finally {
+      await cleanup(db, {
+        userIds: [platformAdmin.id, support.id, districtAdmin.id],
+        tenantIds: [tenant.id, districtTenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------------------------------------------------------------------
 // Rate limiting, provider-off, Clerk API outage
 // ---------------------------------------------------------------------------
 

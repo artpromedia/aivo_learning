@@ -566,7 +566,16 @@
       "rateTitle": "Geben wir dem einen Moment",
       "rateBody": "Wir erhalten gerade mehr Anmeldungen als üblich. Wir versuchen es in {seconds} Sekunden automatisch erneut.",
       "tryNow": "Jetzt versuchen",
-      "offlineIntact": "Nichts zu wiederholen — Ihr Code hat bereits funktioniert."
+      "offlineIntact": "Nichts zu wiederholen — Ihr Code hat bereits funktioniert.",
+      "platformTitle": "Diese Anmeldung gehört zur AIVO-Steuerungsebene",
+      "platformBody": "Ihr Konto ist ein AIVO-Plattformkonto und kann hier kein Kunden-Dashboard öffnen. Fahren Sie mit der Steuerungsebene fort und melden Sie sich dort mit Ihren Mitarbeiter-Zugangsdaten an.",
+      "platformCta": "Weiter zur AIVO-Steuerungsebene"
+    },
+    "platformHandoff": {
+      "title": "Weiter zur AIVO-Steuerungsebene",
+      "body": "Plattformkonten nutzen die Kunden-Dashboards nicht. Ihre Arbeit findet auf der AIVO-Steuerungsebene statt — melden Sie sich dort an.",
+      "cta": "Weiter zur Steuerungsebene",
+      "signOut": "Abmelden"
     },
     "bootstrap": {
       "title": "Willkommen bei Aivo Learning",

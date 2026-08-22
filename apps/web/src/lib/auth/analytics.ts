@@ -63,7 +63,7 @@ export const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> =
   // `resolution`/`destination_class`/`duration_bucket` are bounded enums
   // (contract 08); no identifier or URL ever rides them.
   auth_context_exchange_succeeded: ["resolution", "destination_class", "duration_bucket"],
-  // `reason` is the 11-state failure enum, `class` its
+  // `reason` is the 12-state failure enum, `class` its
   // transient/deterministic/terminal/user_state classification (contract 08).
   auth_context_exchange_failed: ["reason", "class", "retry_count", "http_status"],
   // Deterministic fault surfaced to the user (X.fault card rendered) —
@@ -105,7 +105,7 @@ function safeValue(key: string, value: unknown): string | number | boolean | nul
   // the fuzz harness: a Clerk subject rode through every string key. Bounded
   // at 8+ id characters: real Clerk ids are 27+, while legitimate enum values
   // like the contract's failure class "user_state" stay under it (found by
-  // the 11-state exchange harness when the class enum was silently stripped).
+  // the 12-state exchange harness when the class enum was silently stripped).
   if (/^(user|sess|org|client|inv|item)_[a-zA-Z0-9]{8,}$/.test(value)) return null;
   // Enum-ish tokens only: letters, digits (max short runs), _ , - , .
   if (!/^[a-zA-Z][a-zA-Z0-9_.-]*$/.test(value)) return null;
