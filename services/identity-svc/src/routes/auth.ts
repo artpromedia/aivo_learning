@@ -90,6 +90,7 @@ import {
   clearMfaFailures,
   lockoutSecondsRemaining,
 } from "../services/mfa-lockout.js";
+import { totpFactorVersion } from "../services/step-up.js";
 import {
   challengeAllowsEmailOtp,
   challengeAllowsEmailResend,
@@ -554,6 +555,9 @@ async function signMfaToken(
     purpose: "mfa",
     mfaMethod: method,
     authSurface: surface,
+    // Round 8 (universality): EVERY purpose-"mfa" token carries a one-time
+    // id — this enable-flow challenge is consumed at confirm-enable.
+    jti: crypto.randomUUID(),
   };
   return signJWT<MfaChallengeJWT>(claims, "15m");
 }
@@ -3694,9 +3698,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
      * Runs inside the transaction AFTER the locked reauthorization passes —
      * consume the factor here (mark the code used, bump the passkey
      * counter). Returning a response refuses the mint; its refusal guards
-     * are compare-and-set updates that match ZERO rows when they refuse
-     * (used=false / usedAt-IS-NULL), so a refusal has no effect — and the
-     * transaction discards any would-be partial state regardless.
+     * are compare-and-set arbiters that match ZERO rows / conflict when
+     * they refuse. Precise commit semantics: a RETURNED refusal COMMITS
+     * the transaction (drizzle rolls back only on throw), so earlier
+     * in-tx consumes — the challenge jti insert — stand on a lost
+     * double-spend race. That is deliberate: the arbiter refusals fire
+     * exactly when a concurrent duplicate already minted, and the losing
+     * duplicate's challenge SHOULD stay burned. A thrown mid-mint error
+     * still rolls everything back.
      */
     consumeFactor?: (
       tx: any,
@@ -4078,7 +4087,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             const consumedStep = await tx
               .insert(consumedStepUpJtis)
               .values({
-                jti: `totp-login:${freshUser.id}:${totpTimestep}`,
+                // GLOBAL replay key (round 8): one accept per code across
+                // ALL flows — login, step-up, enrollment confirm — with a
+                // factor-version segment so rotation opens a fresh space.
+                jti: `totp:${freshUser.id}:${totpFactorVersion(freshUser.totpSecretEncrypted)}:${totpTimestep}`,
                 userId: freshUser.id,
                 // Prune horizon past the widest window the validator
                 // accepts (±1 step of 30s).
@@ -4408,6 +4420,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(401).send({ error: "Session expired" });
       }
       if (payload.purpose !== "mfa") return reply.status(401).send({ error: "Invalid token" });
+      // Round 8 (universality): every purpose-"mfa" token is one-time. The
+      // enable challenge consumes its jti on success below; a token
+      // without one (pre-rollout, 15-minute TTL) fails closed here.
+      if (!payload.jti) {
+        return reply.status(401).send({ error: "Session expired" });
+      }
 
       const [mfaRecord] = await db
         .select()
@@ -4438,6 +4456,21 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .set({ attempts: sql`${mfaCodes.attempts} + 1` })
           .where(and(eq(mfaCodes.id, mfaRecord.id), sql`${mfaCodes.attempts} < 5`));
         return reply.status(400).send({ error: "Invalid code" });
+      }
+
+      // One-time enable challenge (round 8): the guarded insert is the
+      // arbiter — a replayed confirm with the same token refuses.
+      const consumedEnable = await db
+        .insert(consumedStepUpJtis)
+        .values({
+          jti: `mfa-challenge:${payload.jti}`,
+          userId: payload.sub,
+          expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+        })
+        .onConflictDoNothing()
+        .returning({ jti: consumedStepUpJtis.jti });
+      if (consumedEnable.length === 0) {
+        return reply.status(401).send({ error: "Session expired" });
       }
 
       await db
@@ -4671,13 +4704,33 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (payload.purpose !== "totp-enroll" || payload.sub !== user.id) {
         return reply.status(400).send({ error: "Invalid enrollment token" });
       }
-      if (!verifyTotpCode(payload.secret, code)) {
+      const enrollStep = matchTotpCode(payload.secret, code);
+      if (enrollStep === null) {
+        return reply.status(400).send({ error: "Invalid code — please try again" });
+      }
+      // Encrypt ONCE: the ciphertext is both the stored secret and the
+      // factor-version input for the global replay key below.
+      const enrolledSecretEncrypted = encryptSecret(payload.secret);
+      // GLOBAL replay key (round 8): the enrollment-confirm code occupies
+      // the same per-timestep space as login and step-up, so the code the
+      // user just typed to enroll can never be replayed to mint a session
+      // in the same window.
+      const consumedEnrollStep = await db
+        .insert(consumedStepUpJtis)
+        .values({
+          jti: `totp:${user.id}:${totpFactorVersion(enrolledSecretEncrypted)}:${enrollStep}`,
+          userId: user.id,
+          expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+        })
+        .onConflictDoNothing()
+        .returning({ jti: consumedStepUpJtis.jti });
+      if (consumedEnrollStep.length === 0) {
         return reply.status(400).send({ error: "Invalid code — please try again" });
       }
       await db
         .update(users)
         .set({
-          totpSecretEncrypted: encryptSecret(payload.secret),
+          totpSecretEncrypted: enrolledSecretEncrypted,
           mfaMethod: "totp",
           mfaEnabled: true,
         })
@@ -5386,15 +5439,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
   setInterval(
     async () => {
+      // Independent try/catch per table (round 8): a failing mfa-code
+      // prune must not skip the jti-ledger prune for that tick.
       try {
         const db = (app as any).db;
         await db
           .delete(mfaCodes)
           .where(lt(mfaCodes.expiresAt, new Date(Date.now() - 60 * 60 * 1000)));
-        // The consumed-jti ledger now also grows with every passkey login
-        // (round 6) — prune expired rows here too; the expires index makes
-        // this cheap, and the step-up path's opportunistic prune alone
-        // doesn't cover deployments with little step-up traffic.
+      } catch {}
+      try {
+        const db = (app as any).db;
+        // The consumed-jti ledger grows with every passkey login and MFA
+        // completion (rounds 6-8) — prune expired rows; the expires index
+        // makes this cheap.
         await db
           .delete(consumedStepUpJtis)
           .where(lt(consumedStepUpJtis.expiresAt, new Date()));

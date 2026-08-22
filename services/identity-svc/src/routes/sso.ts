@@ -329,16 +329,22 @@ export async function registerSsoRoutes(app: FastifyInstance) {
       userAgent: (req.headers["user-agent"] as string) || null,
     });
 
-    // SAML federated login is single-factor from AIVO's perspective; attach
-    // the assurance-context claims (amr=["pwd"], acr="aal1") via the shared
-    // helper. A subsequent step-up lifts the session to AAL2.
-    const accessToken = await signAccessToken({
-      sub: user.id,
-      tenantId: user.tenantId,
-      role: user.role,
-      email: user.email,
-      name: user.name,
-    });
+    // SAML federated login is single-factor from AIVO's perspective.
+    // Honest amr (round 8): AIVO never verified a password here — the
+    // upstream IdP authenticated by unknown means — so the method claimed
+    // is the federation mechanism itself ("saml", a conventional
+    // federation marker; not an RFC 8176 value), acr stays aal1, and a
+    // subsequent step-up lifts the session to AAL2.
+    const accessToken = await signAccessToken(
+      {
+        sub: user.id,
+        tenantId: user.tenantId,
+        role: user.role,
+        email: user.email,
+        name: user.name,
+      },
+      { amr: ["saml"] },
+    );
 
     const rawRefreshToken = crypto.randomUUID();
     const ttlMs = refreshTtlMs(user.role);

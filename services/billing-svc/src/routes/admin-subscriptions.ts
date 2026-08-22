@@ -18,6 +18,7 @@
  * `billing.subscription.created`.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import nodeCrypto from "node:crypto";
 import { eq } from "drizzle-orm";
 import {
   verifyJWT,
@@ -38,6 +39,14 @@ const log = createLogger("billing-svc.admin-subscriptions");
 const IS_PROD = process.env.NODE_ENV === "production";
 const IDENTITY_URL = process.env.IDENTITY_SVC_URL || (IS_PROD ? "" : "http://localhost:3001");
 const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+
+
+/** sha256 hex of the raw bearer (round 8 step-up session binding). */
+function sha256OfBearer(authorizationHeader: unknown): string {
+  const raw = String(authorizationHeader || "");
+  const token = raw.startsWith("Bearer ") ? raw.slice(7) : raw;
+  return nodeCrypto.createHash("sha256").update(token).digest("hex");
+}
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
@@ -94,7 +103,15 @@ async function requireStepUp(
     res = await fetch(`${IDENTITY_URL}/api/auth/step-up/verify-internal`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-internal-key": INTERNAL_KEY },
-      body: JSON.stringify({ token, scope: "config:update", callerSub: user.sub }),
+      body: JSON.stringify({
+        token,
+        scope: "config:update",
+        callerSub: user.sub,
+        // Round 8: exact context + session binding.
+        callerTenantId: user.tenantId,
+        callerRole: user.role,
+        callerBearerSha256: sha256OfBearer(req.headers.authorization),
+      }),
       signal: AbortSignal.timeout(5000),
     });
   } catch {

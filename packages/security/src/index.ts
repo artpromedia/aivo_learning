@@ -185,6 +185,13 @@ export interface StepUpChallengeJWT {
    * verification fails closed on a missing jti.
    */
   jti?: string;
+  /**
+   * Immutable auth-session binding (eighth red-team round): sha256 of the
+   * exact bearer token that initiated the challenge. Verification and
+   * every consumer require the SAME bearer, so a step-up proof can never
+   * be paired with a different session's bearer.
+   */
+  bb?: string;
 }
 
 /**
@@ -203,6 +210,12 @@ export interface StepUpJWT {
   factor: "webauthn" | "totp" | "email" | "recovery";
   /** Unique token id used by `requireStepUp` to enforce single-use replay protection. */
   jti?: string;
+  /**
+   * Immutable auth-session binding (eighth red-team round): sha256 of the
+   * bearer that completed the challenge. Consumers refuse the token under
+   * any other bearer.
+   */
+  bb?: string;
 }
 
 let privateKey: jose.CryptoKey | Uint8Array;

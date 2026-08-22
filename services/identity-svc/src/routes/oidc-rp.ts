@@ -295,14 +295,19 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
       // the web client exchanges the refresh cookie for an access token of
       // this shape. We mint it here so the `amr`/`acr` assurance convention
       // (federated single-factor => aal1) is established at the JIT site,
-      // mirroring the SAML ACS flow.
-      const accessToken = await signAccessToken({
-        sub: user.id,
-        tenantId: user.tenantId,
-        role: user.role,
-        email: user.email,
-        name: user.name,
-      });
+      // mirroring the SAML ACS flow. Honest amr (round 8): AIVO never
+      // verified a password — the claimed method is the federation
+      // mechanism ("oidc", a conventional marker; not an RFC 8176 value).
+      const accessToken = await signAccessToken(
+        {
+          sub: user.id,
+          tenantId: user.tenantId,
+          role: user.role,
+          email: user.email,
+          name: user.name,
+        },
+        { amr: ["oidc"] },
+      );
       void accessToken;
 
       const rawRefreshToken = crypto.randomUUID();

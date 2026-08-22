@@ -14,6 +14,7 @@
  * can verify the file the user just downloaded matches what we record.
  */
 import { FastifyInstance } from "fastify";
+import nodeCrypto from "node:crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import { evidenceBundles } from "@aivo/db";
@@ -41,6 +42,14 @@ import {
  * check accepting PLATFORM_ADMIN alone: narrower than doc-03 for roles, and
  * blind to narrowing — the exact gap lib/permissions.ts exists to close.)
  */
+
+/** sha256 hex of the raw bearer (round 8 step-up session binding). */
+function sha256OfBearer(authorizationHeader: unknown): string {
+  const raw = String(authorizationHeader || "");
+  const token = raw.startsWith("Bearer ") ? raw.slice(7) : raw;
+  return nodeCrypto.createHash("sha256").update(token).digest("hex");
+}
+
 async function requireComplianceManager(req: any, reply: any) {
   await requirePermission(req, reply, Permission.ComplianceManage);
 }
@@ -72,7 +81,16 @@ async function requireDataExportStepUp(req: any, reply: any) {
     res = await fetch(`${IDENTITY_URL}/api/auth/step-up/verify-internal`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-internal-key": INTERNAL_KEY },
-      body: JSON.stringify({ token, scope: "data:export", callerSub: req.user?.sub }),
+      body: JSON.stringify({
+        token,
+        scope: "data:export",
+        callerSub: req.user?.sub,
+        // Round 8: the step-up token is valid only for the exact
+        // tenant/role context and bearer session that completed it.
+        callerTenantId: req.user?.tenantId,
+        callerRole: req.user?.role,
+        callerBearerSha256: sha256OfBearer(req.headers.authorization),
+      }),
       signal: AbortSignal.timeout(5000),
     });
   } catch {

@@ -45,7 +45,11 @@ export function verifyTotpCode(base32Secret: string, code: string): boolean {
  * boolean let one code mint multiple sessions inside its ±1-step window).
  * Returns null when the code doesn't match.
  */
-export function matchTotpCode(base32Secret: string, code: string): number | null {
+export function matchTotpCode(
+  base32Secret: string,
+  code: string,
+  at: number = Date.now(),
+): number | null {
   if (!base32Secret || !/^\d{6}$/.test(String(code))) return null;
   const totp = new TOTP({
     issuer: TOTP_ISSUER,
@@ -54,9 +58,13 @@ export function matchTotpCode(base32Secret: string, code: string): number | null
     period: TOTP_PERIOD,
     secret: Secret.fromBase32(base32Secret),
   });
-  const delta = totp.validate({ token: code, window: 1 });
+  // ONE captured timestamp drives BOTH the otpauth validation and the
+  // matched-timestep computation (eighth red-team round): two Date.now()
+  // calls could straddle a 30s boundary and stamp the wrong step into the
+  // replay ledger.
+  const delta = totp.validate({ token: code, timestamp: at, window: 1 });
   if (delta === null) return null;
-  return Math.floor(Date.now() / (TOTP_PERIOD * 1000)) + delta;
+  return Math.floor(at / (TOTP_PERIOD * 1000)) + delta;
 }
 
 export function buildOtpauthUrl(accountLabel: string, base32Secret: string): string {

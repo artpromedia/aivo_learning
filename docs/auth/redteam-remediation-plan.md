@@ -15,7 +15,7 @@ closed from the repo) · **build** (code change in this repo) · **decision**
 (explicit sign-off needed before the build lands) · **done at HEAD** (already
 in `9a6c1ba`).
 
-## Current state — definitive (after the seventh red-team round)
+## Current state — definitive (after the eighth red-team round)
 
 These statements describe THIS BRANCH's head and supersede anything below
 that reads differently (older sections are execution history):
@@ -77,6 +77,19 @@ that reads differently (older sections are execution history):
     challenge's jti; and the StepUpJWT tells the truth (factor =
     what actually completed, including "recovery"; amr never claims
     "pwd", only the proven method + "mfa").
+11. **Step-up proofs are bound to their exact authorization context**
+    (eighth round): challenge and token carry sha256 of the exact bearer
+    session plus the DATABASE-derived tenant/role (deactivation,
+    non-active tenants and revoked memberships refuse at initiate, at
+    verify, and inside the final transactional boundary that locks the
+    user before any consumption); every consumer — requireStepUp,
+    impersonationStepUpVerifier, verify-internal — enforces
+    sub + tenantId + role + session binding against the authorizing
+    bearer. One TOTP code is one-time GLOBALLY
+    (`totp:<user>:<factorVersion>:<step>` across login, step-up and
+    enrollment confirm, single captured timestamp), passkey completions
+    claim `pop` (never `hwk` under attestationType "none"), and
+    federated SAML/OIDC sessions claim `saml`/`oidc` — never `pwd`.
 
 ## Execution status (this branch, 2026-08-22)
 
@@ -161,6 +174,15 @@ final race fix and record corrections:
 | P1 — TOTP/MFA-challenge replay closed: every newly issued MfaChallengeJWT and StepUpChallengeJWT carries a random jti (completion doors fail closed on missing ones AFTER the surface gates, so pre-rollout platform challenges keep the typed wrong-surface contract); the code door consumes `mfa-challenge:<jti>` inside the mint transaction, the WebAuthn rail consumes the SAME parent namespace via the ceremony's new `parentChallengeJti` (one challenge → at most one session across both rails); `matchTotpCode` returns the matched RFC-6238 timestep and the mint/verify paths insert `totp-login:`/`totp-step-up:<userId>:<timestep>` ledger keys — only the insert winner mints, ordered after the challenge consume so a replayed challenge never burns a fresh timestep. Concurrent tests: customer + platform login and TOTP step-up each yield exactly one session/token; sequential challenge replays refuse; a fresh challenge with a later timestep succeeds | **shipped here** | `fix(auth): every authentication proof is one-time …` |
 | P1 — step-up proof-to-scope binding: the ceremony token now names its exact parent (`parentChallengeJti` = the step-up challenge's jti), `scope`, and `authSurface`, and verify requires `wac.challenge === challenge.nonce` plus equality on all three — a passkey gesture obtained for scope A paired with scope B's challenge refuses with 400 and consumes NOTHING (regression test proves A's own completion still succeeds afterwards, counter untouched); step-up email OTP rows are bound to the challenge (`purpose = su:<jti-prefix>`), so one challenge's code never satisfies another; the parent challenge jti is consumed only after every linkage check and the factor itself passed | **shipped here** | same commit |
 | P2 — truthful assurance claims: StepUpJWT.factor vocabulary gains "recovery" and the token is issued with the factor that ACTUALLY completed (`usedFactor`), never the challenge's nominal factor; the hardcoded `amr: ["pwd","mfa"]` is gone — the token claims only what the exchange proved (passkey → `["hwk","mfa"]`, TOTP/email OTP → `["otp","mfa"]`, recovery → `["mfa"]`), never "pwd" (the base session may be Clerk social/OTP or SSO). JWT-decoding tests cover webauthn, totp, email and recovery completions | **shipped here** | same commit |
+
+### Eighth red-team round (delta at `9d50a2c`: exact authorization context + global one-time TOTP)
+
+| Gap | State | Commit |
+|---|---|---|
+| P1 — step-up bound to the exact authorization context: initiate and verify derive the caller's context from the DATABASE (`deriveStepUpContext`: deactivated accounts, non-active tenants, and non-active memberships refuse; the role comes from the home row or the ACTIVE membership row for a switched tenant — never bearer claims), the challenge and the issued StepUpJWT carry that derived tenant/role plus `bb` = sha256 of the exact bearer, and verify requires jti + bb + tenant + role + surface equality BEFORE any factor or challenge consumption. All three consumers (`requireStepUp`, `impersonationStepUpVerifier`, `verify-internal` — whose callers in admin-svc/billing-svc now send `callerTenantId`/`callerRole`/`callerBearerSha256`) enforce sub + tenantId + role + session binding against the authorizing bearer. Tests: cross-tenant bearer refusal (untouched proof then completes), same-surface role switch refusal + restore-complete, revoked membership refusal, deactivation-after-verification refusal with a ZERO-row consumption ledger assert | **shipped here** | `fix(auth): round-8 …` |
+| P1 — finalizeVerifiedStepUp: the verify route now mirrors the login mint boundary — proofs are verified WITHOUT consumption (find-only recovery/email lookups, matched TOTP timestep, held WebAuthn ceremony/CAS parameters), then ONE transaction locks the user row, re-runs lifecycle + context + TOTP-freshness on locked state, and atomically consumes the challenge jti, ceremony jti + credential CAS, global TOTP timestep, recovery code, or email OTP row; the success audit is best-effort post-commit | **shipped here** | same commit |
+| P1 — TOTP one-time ACROSS flows: the per-rail `totp-login:`/`totp-step-up:` keys are replaced by ONE global key `totp:<userId>:<factorVersion>:<timestep>` (factorVersion = hash of the enrolled encrypted secret, so rotation opens a fresh space) consumed by login, step-up AND the enrollment-confirm door (which previously wrote no ledger entry); `matchTotpCode` captures ONE timestamp for both otpauth validation and timestep computation (clock-boundary regression test proves the returned step always equals the generation step); cross-flow tests prove a login-consumed code refuses at step-up and vice versa | **shipped here** | same commit |
+| P2 — honest method claims: passkey completions claim `["pop","mfa"]` (RFC 8176 proof-of-possession — registration uses attestationType "none", so `hwk` was unprovable), and the two federated sign-in flows (SAML ACS, OIDC RP) stamp `amr: ["saml"]`/`["oidc"]` instead of inheriting the password default — no AIVO token claims `pwd` without a verified password. The jti-less enable-flow challenge signer now issues a jti consumed at confirm-enable, and the round-7 review's ledger nits are closed (15-minute retention margin, per-table prune try/catch, precise commit-semantics comments) | **shipped here** | same commit |
 
 Secret delivery (rounds 3–4): `INTERNAL_SERVICE_KEY` reaches
 `web-platform-admin-secrets` DECLARATIVELY — the staging and production
@@ -646,7 +668,7 @@ die immediately — gap E), with nothing deleted.
 
 ---
 
-## Validation record (seventh round — final branch head)
+## Validation record (eighth round — final branch head)
 
 Filled by the final validation pass; every total below was produced against
 the exact SHA named here, never copied from an earlier round.

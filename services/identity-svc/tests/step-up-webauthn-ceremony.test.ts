@@ -285,7 +285,9 @@ test(
         const { verifyJWT } = await import("@aivo/security");
         const claims = (await verifyJWT(winners[0].json.stepUpToken)) as any;
         assert.equal(claims.factor, "webauthn");
-        assert.deepEqual(claims.amr, ["hwk", "mfa"]);
+        // pop, not hwk: attestationType "none" proves possession of a key,
+        // not hardware protection (round 8).
+        assert.deepEqual(claims.amr, ["pop", "mfa"]);
         assert.equal(claims.acr, "aal2");
 
         // Same signed assertion under a FRESH step-up challenge: the

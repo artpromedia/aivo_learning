@@ -215,6 +215,7 @@ test(
       const claims = (await verifyJWT((res.json() as any).stepUpToken)) as any;
       assert.equal(claims.factor, "recovery", "token names the factor that actually completed");
       assert.deepEqual(claims.amr, ["mfa"], "no pwd, no otp — only what was proven");
+      assert.equal(claims.acr, "aal2");
     } finally {
       await cleanup(db, [user.id], [tenant.id]);
       await teardown(app, db);
@@ -235,15 +236,18 @@ test(
       // is unreachable in tests); insert the OTP row BOUND to challenge A.
       const { issueStepUpChallenge } = await import("../src/services/step-up.js");
       const ctx = { sub: user.id, tenantId: tenant.id, role: user.role, email: user.email };
-      const a = await issueStepUpChallenge(ctx as any, "user:delete", "email");
-      const b = await issueStepUpChallenge(ctx as any, "user:delete", "email");
+      const bearer0 = await mintAccessToken(db, user);
+      // Round 8: challenges are bound to the sha256 of the exact bearer.
+      const bb = crypto.createHash("sha256").update(bearer0).digest("hex");
+      const a = await issueStepUpChallenge(ctx as any, "user:delete", "email", bb);
+      const b = await issueStepUpChallenge(ctx as any, "user:delete", "email", bb);
       await db.insert(mfaCodes).values({
         userId: user.id,
         codeHash: hashOtpCode("445566"),
         purpose: `su:${a.jti.slice(0, 16)}`,
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
       } as any);
-      const bearer = await mintAccessToken(db, user);
+      const bearer = bearer0;
 
       // Challenge B's verify never accepts A's code (bound purpose).
       const cross = await app.inject({
@@ -265,6 +269,7 @@ test(
       const claims = (await verifyJWT((ok.json() as any).stepUpToken)) as any;
       assert.equal(claims.factor, "email");
       assert.deepEqual(claims.amr, ["otp", "mfa"]);
+      assert.equal(claims.acr, "aal2");
     } finally {
       await cleanup(db, [user.id], [tenant.id]);
       await teardown(app, db);

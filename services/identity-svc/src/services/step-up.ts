@@ -8,7 +8,7 @@
  * preHandler factory.
  */
 import crypto from "crypto";
-import { eq, lt } from "drizzle-orm";
+import { eq, and, lt } from "drizzle-orm";
 import {
   signJWT,
   verifyJWT,
@@ -28,6 +28,8 @@ import {
   mfaCodes,
   webauthnCredentials,
   consumedStepUpJtis,
+  tenants,
+  tenantMemberships,
 } from "@aivo/db";
 import { matchTotpCode } from "./mfa-totp.js";
 import { isMfaLocked, recordMfaFailure, clearMfaFailures } from "./mfa-lockout.js";
@@ -84,10 +86,86 @@ export function stepUpSurfaceForRole(role: string): AuthSurface {
   return "customer-public";
 }
 
+export type StepUpContext = {
+  /** The freshly loaded user row. */
+  user: any;
+  /** The tenant the bearer is acting in (validated active). */
+  tenantId: string | null;
+  /** The role derived SERVER-SIDE for that tenant context. */
+  role: string;
+  surface: AuthSurface;
+};
+
+/**
+ * Derive the caller's CURRENT authorization context from the database —
+ * never from bearer claims alone (eighth red-team round). Refuses when the
+ * account is deactivated, the acting tenant is not active, or a switched
+ * tenant context has no ACTIVE membership grant. The role is the home-row
+ * role for the home tenant, or the membership row's role for a switched
+ * tenant — bearer claims only SELECT the context, the database decides it.
+ */
+export async function deriveStepUpContext(
+  db: any,
+  bearer: { sub: string; tenantId?: string | null },
+): Promise<{ ok: true; ctx: StepUpContext } | { ok: false; reason: string }> {
+  const [u] = await db.select().from(users).where(eq(users.id, bearer.sub)).limit(1);
+  if (!u) return { ok: false, reason: "user-missing" };
+  if (u.deactivatedAt) return { ok: false, reason: "deactivated" };
+
+  const actingTenantId = bearer.tenantId || u.tenantId || null;
+  let role: string = u.role;
+  if (actingTenantId) {
+    if (u.tenantId && actingTenantId === u.tenantId) {
+      role = u.role;
+    } else {
+      const [m] = await db
+        .select({ role: tenantMemberships.role, status: tenantMemberships.status })
+        .from(tenantMemberships)
+        .where(
+          and(
+            eq(tenantMemberships.userId, u.id),
+            eq(tenantMemberships.tenantId, actingTenantId),
+          ),
+        )
+        .limit(1);
+      if (!m || m.status !== "active") return { ok: false, reason: "membership-not-active" };
+      role = m.role;
+    }
+    const [t] = await db
+      .select({ status: tenants.status })
+      .from(tenants)
+      .where(eq(tenants.id, actingTenantId))
+      .limit(1);
+    if (!t || (t.status && t.status !== "active")) {
+      return { ok: false, reason: "tenant-not-active" };
+    }
+  }
+  return {
+    ok: true,
+    ctx: { user: u, tenantId: actingTenantId, role, surface: stepUpSurfaceForRole(role) },
+  };
+}
+
+/**
+ * Version tag of the enrolled TOTP factor (eighth red-team round): part of
+ * the GLOBAL replay key `totp:<userId>:<factorVersion>:<timestep>`, so a
+ * secret rotation opens a fresh replay space and one code can never be
+ * accepted twice across ANY flow (login, step-up, enrollment confirm).
+ */
+export function totpFactorVersion(totpSecretEncrypted: string | null | undefined): string {
+  return crypto
+    .createHash("sha256")
+    .update(String(totpSecretEncrypted || ""))
+    .digest("hex")
+    .slice(0, 8);
+}
+
 export async function issueStepUpChallenge(
   user: StepUpUserCtx,
   scope: StepUpScope,
   factor: StepUpFactor,
+  /** sha256 of the exact bearer that initiated the challenge (round 8). */
+  bearerBinding?: string,
 ): Promise<{ challengeToken: string; nonce: string; jti: string }> {
   const nonce = crypto.randomBytes(32).toString("base64url");
   // One-time challenge id (round 7): consumed atomically on successful
@@ -95,6 +173,8 @@ export async function issueStepUpChallenge(
   // used to BIND the proof artifacts (WebAuthn ceremony token, email OTP
   // row) to exactly this challenge and scope.
   const jti = crypto.randomBytes(16).toString("base64url");
+  // Callers pass tenantId/role DERIVED FROM THE DATABASE (round 8:
+  // deriveStepUpContext), never raw bearer claims.
   const claims: StepUpChallengeJWT = {
     sub: user.sub,
     tenantId: user.tenantId,
@@ -105,6 +185,7 @@ export async function issueStepUpChallenge(
     nonce,
     authSurface: stepUpSurfaceForRole(user.role),
     jti,
+    ...(bearerBinding ? { bb: bearerBinding } : {}),
   };
   const challengeToken = await signJWT<StepUpChallengeJWT>(claims, STEP_UP_CHALLENGE_TTL);
   return { challengeToken, nonce, jti };
@@ -131,26 +212,30 @@ export async function issueStepUpToken(
   user: StepUpUserCtx,
   scope: StepUpScope,
   factor: StepUpFactor | "recovery",
+  /** sha256 of the bearer that completed the challenge (round 8). */
+  bearerBinding?: string,
 ): Promise<string> {
   // jti enables single-use replay protection in `requireStepUp`. The token's
   // 5-minute TTL still bounds the worst case if the cache is wiped (process
   // restart) but in steady state every token is consumed at most once.
   const jti = crypto.randomBytes(16).toString("base64url");
-  // Honest assurance claims (seventh red-team round): this token attests
-  // ONLY what this exchange proved — the factor that ACTUALLY completed
-  // the challenge (callers pass the used factor, so a recovery-code
-  // fallback is stamped "recovery", never the challenge's nominal factor)
-  // plus the fact that a second factor was verified ("mfa"). We never
-  // claim "pwd": the base session may have come from Clerk social/OTP or
-  // enterprise SSO, and password authentication is not re-derived here.
-  // RFC 8176 method values: passkey → hwk (proof-of-possession hardware/
-  // platform key), TOTP/email OTP → otp; a recovery code has no standard
-  // method value, so it contributes only "mfa". The `amr`/`acr` claims let
-  // `requireRecentMfa` (and downstream consumers) reason about assurance
-  // without re-deriving it. Cast keeps these additive claims local to
-  // identity-svc without widening the shared StepUpJWT type.
+  // Honest assurance claims (rounds 7–8): this token attests ONLY what
+  // this exchange proved — the factor that ACTUALLY completed the
+  // challenge (callers pass the used factor, so a recovery-code fallback
+  // is stamped "recovery", never the challenge's nominal factor) plus the
+  // fact that a second factor was verified ("mfa"). We never claim "pwd"
+  // (the base session may be Clerk social/OTP or enterprise SSO), and we
+  // never claim "hwk" for a passkey: registration uses
+  // attestationType "none", so nothing proves HARDWARE protection —
+  // RFC 8176 "pop" (proof-of-possession of a key) is exactly what a
+  // WebAuthn assertion demonstrates. TOTP/email OTP → "otp"; a recovery
+  // code has no standard method value, so it contributes only "mfa". The
+  // `amr`/`acr` claims let `requireRecentMfa` (and downstream consumers)
+  // reason about assurance without re-deriving it. Cast keeps these
+  // additive claims local to identity-svc without widening the shared
+  // StepUpJWT type.
   const amr =
-    factor === "webauthn" ? ["hwk", "mfa"] : factor === "recovery" ? ["mfa"] : ["otp", "mfa"];
+    factor === "webauthn" ? ["pop", "mfa"] : factor === "recovery" ? ["mfa"] : ["otp", "mfa"];
   const claims = {
     sub: user.sub,
     tenantId: user.tenantId,
@@ -159,6 +244,7 @@ export async function issueStepUpToken(
     scope,
     factor,
     jti,
+    ...(bearerBinding ? { bb: bearerBinding } : {}),
     amr,
     acr: "aal2",
   } as StepUpJWT;
@@ -180,7 +266,7 @@ export async function issueStepUpToken(
  * is strictly safer than silently accepting replayable tokens). The
  * in-memory fallback exists only for development/tests without a database.
  */
-const JTI_RETENTION_MS = 6 * 60 * 1000;
+const JTI_RETENTION_MS = 15 * 60 * 1000; // 3× the 5-min token TTL — cross-replica clock-skew margin (round 8)
 
 let replayStoreDb: unknown | null = null;
 
@@ -285,6 +371,50 @@ export async function matchTotpForUser(
  * Codes live in `mfa_codes` with a `purpose` discriminator so step-up codes
  * cannot be replayed against the regular login flow.
  */
+/**
+ * Phase 1 (round 8): find the live OTP row matching `code` WITHOUT
+ * consuming it, so the final step-up transaction can consume it AFTER the
+ * locked context reauthorization. Returns the row id or null.
+ */
+export async function findMatchingEmailOtp(
+  db: any,
+  userId: string,
+  code: string,
+  purpose = "step-up",
+): Promise<string | null> {
+  const trimmed = String(code).trim();
+  if (!/^\d{6}$/.test(trimmed)) return null;
+  const inputHash = hashOtpCode(trimmed);
+  const rows = await db
+    .select({
+      id: mfaCodes.id,
+      codeHash: mfaCodes.codeHash,
+      expiresAt: mfaCodes.expiresAt,
+      purpose: mfaCodes.purpose,
+    })
+    .from(mfaCodes)
+    .where(eq(mfaCodes.userId, userId));
+  const now = Date.now();
+  for (const row of rows) {
+    if (row.purpose !== purpose) continue;
+    if (!row.expiresAt || new Date(row.expiresAt).getTime() < now) continue;
+    if (timingSafeEqualHex(row.codeHash, inputHash)) return row.id;
+  }
+  return null;
+}
+
+/**
+ * Phase 2 (round 8): consume a matched OTP row. The DELETE is the
+ * concurrency arbiter — exactly one caller gets the row back.
+ */
+export async function consumeEmailOtpRow(db: any, rowId: string): Promise<boolean> {
+  const consumed = await db
+    .delete(mfaCodes)
+    .where(eq(mfaCodes.id, rowId))
+    .returning({ id: mfaCodes.id });
+  return consumed.length === 1;
+}
+
 export async function verifyEmailOtpForUser(
   db: any,
   userId: string,
