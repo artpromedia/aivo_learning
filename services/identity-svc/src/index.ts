@@ -75,6 +75,7 @@ import { registerDistrictTenantScope } from "./hooks/require-district-admin.js";
 import { assertClerkBootConfig, clerkEnabled } from "./lib/clerk/config.js";
 import { clerkSchemaGate } from "./lib/clerk/schema-readiness.js";
 import { registerClerkExchangeRoutes } from "./routes/clerk-exchange.js";
+import { registerPlatformClerkExchangeRoutes } from "./routes/platform-clerk-exchange.js";
 import { registerClerkReviewRoutes } from "./routes/clerk-review.js";
 import { registerClerkWebhookRoutes } from "./routes/clerk-webhooks.js";
 
@@ -457,6 +458,10 @@ export async function buildApp() {
   // (503) while AUTH_PROVIDER=legacy; learner PIN and every legacy route
   // above are untouched by these registrations.
   await registerClerkExchangeRoutes(app);
+  // WS-R2: the CONTROL-PLANE Clerk exchange — separate instance pinning,
+  // pre-linked platform roles only, MFA-forced. Dark (404) until
+  // PLATFORM_CLERK_ENABLED + CLERK_PLATFORM_* are provisioned.
+  await registerPlatformClerkExchangeRoutes(app);
   await registerClerkReviewRoutes(app);
   await registerClerkWebhookRoutes(app);
   await registerUserRoutes(app);

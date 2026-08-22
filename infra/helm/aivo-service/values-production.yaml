@@ -179,6 +179,14 @@ env:
   # 409 identity_review (never a duplicate bootstrap) — flag OFF gates
   # auto-LINKING, never collision DETECTION.
   CLERK_MIGRATION_ENABLED: "false"
+  # WS-R2 — CONTROL-PLANE Clerk exchange (identity-svc
+  # /api/auth/platform/clerk-exchange). DARK until the dedicated
+  # control-plane Clerk instance exists; the route answers 404 while off.
+  # To light it, set in ONE commit: PLATFORM_CLERK_ENABLED "true" plus
+  # CLERK_PLATFORM_ISSUER / CLERK_PLATFORM_JWT_KEY (Vault) /
+  # CLERK_PLATFORM_AUTHORIZED_PARTIES ("https://admin.aivolearning.com").
+  # Never reuse the customer instance's issuer or keys here.
+  PLATFORM_CLERK_ENABLED: "false"
   # COMM-007 — verified sending domain (SPF/DKIM/DMARC on aivolearning.com).
   FROM_EMAIL: "noreply@aivolearning.com"
   FROM_NAME: "AIVO Learning"

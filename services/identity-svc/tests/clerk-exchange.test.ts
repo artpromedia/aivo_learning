@@ -853,8 +853,8 @@ test(
   { skip: SKIP },
   async () => {
     const { app, db } = await bootstrap();
-    const { users, userContactMethods, identityLinks } = await import("@aivo/db");
-    const { eq, and, sql } = await import("drizzle-orm");
+    const { userContactMethods, identityLinks } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
     const tenant = await seedTenant(db);
     const phone = `+1555${String(Date.now()).slice(-7)}`;
     const existing = await seedUser(db, tenant.id);
@@ -868,11 +868,24 @@ test(
     } as any);
     const subject = newSubject();
     registerProfile(subject, { verifiedEmails: [], verifiedPhones: [phone] });
-    const countUsers = async (): Promise<number> => {
-      const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
-      return row.n;
-    };
-    const before = await countUsers();
+    // Scoped to THIS test's unique phone, never a global count(*): test files
+    // run as parallel processes against one database, so a table-wide count
+    // races with every other file's seeds (observed 1092 !== 1091 flake). A
+    // shadow fork is visible race-free as a second holder of the phone —
+    // bootstrap syncs the verified phone into user_contact_methods — plus the
+    // subject-scoped link assertion below (bootstrap creates user + link
+    // together, so a linkless shadow cannot exist on that path).
+    const phoneHolders = async (): Promise<Array<{ userId: string }>> =>
+      db
+        .select({ userId: userContactMethods.userId })
+        .from(userContactMethods)
+        .where(
+          and(
+            eq(userContactMethods.type, "phone"),
+            eq(userContactMethods.valueNormalized, phone),
+          ),
+        );
+    assert.equal((await phoneHolders()).length, 1, "seed: exactly one phone holder");
     try {
       await withFlags(
         { CLERK_PARENT_SIGNUP_ENABLED: "true", CLERK_MIGRATION_ENABLED: "false" },
@@ -881,7 +894,9 @@ test(
           assertRefusal(res, 409, "identity_review");
         },
       );
-      assert.equal(await countUsers(), before, "the refusal created no user at all");
+      const holders = await phoneHolders();
+      assert.equal(holders.length, 1, "the refusal created no user for this phone");
+      assert.equal(holders[0]!.userId, existing.id, "the one holder is still the known adult");
       const links = await db
         .select()
         .from(identityLinks)

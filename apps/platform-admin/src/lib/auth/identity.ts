@@ -106,6 +106,73 @@ export async function platformLogin(input: IdentityLoginInput): Promise<Identity
   };
 }
 
+/**
+ * WS-R2: dedicated CONTROL-PLANE Clerk exchange. Forwards the Clerk session
+ * token (from the admin host's own Clerk instance — never the customer app's)
+ * to identity-svc's platform exchange, which enforces instance pinning, the
+ * pre-existing privileged link, the platform role, and forced MFA. The
+ * response contract matches platformLogin exactly, so the MFA-challenge and
+ * session rails downstream are shared with the password path.
+ */
+export async function platformClerkExchange(clerkToken: string): Promise<IdentityLoginResult> {
+  const url = baseUrl();
+  if (!url) return { ok: false, status: 503, error: "IDENTITY_UNCONFIGURED" };
+  let res: Response;
+  try {
+    res = await fetch(`${url}/api/auth/platform/clerk-exchange`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${clerkToken}` },
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    return { ok: false, status: 502, error: "IDENTITY_UNREACHABLE" };
+  }
+  // 404 = the platform Clerk door is not provisioned (dark by default).
+  if (res.status === 404) return { ok: false, status: 404, error: "CLERK_NOT_ENABLED" };
+  if (res.status === 401) return { ok: false, status: 401, error: "INVALID_CREDENTIALS" };
+  if (res.status === 403) {
+    const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    // platform_link_required: Clerk verified the operator, but no sanctioned
+    // identity link exists — provisioning (CLI/SCIM), never sign-in, fixes it.
+    return {
+      ok: false,
+      status: 403,
+      error: body.error === "platform_link_required" ? "LINK_REQUIRED" : "ROLE_NOT_AUTHORIZED",
+    };
+  }
+  if (!res.ok) return { ok: false, status: res.status, error: "LOGIN_FAILED" };
+
+  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (data.mfaPending === true && typeof data.mfaToken === "string") {
+    return {
+      ok: true,
+      mfaPending: true,
+      challengeToken: data.mfaToken,
+      method: typeof data.mfaMethod === "string" ? data.mfaMethod : "email",
+    };
+  }
+  const accessToken = typeof data.accessToken === "string" ? data.accessToken : "";
+  const userObj = (data.user ?? {}) as Record<string, unknown>;
+  const claims = decodeJwt(accessToken) ?? {};
+  const role = normaliseRole(userObj.role ?? claims.role);
+  if (!accessToken || !role) return { ok: false, status: 500, error: "MALFORMED_LOGIN" };
+  if (!isPlatformRole(role)) return { ok: false, status: 403, error: "ROLE_NOT_AUTHORIZED" };
+  const permissions = Array.isArray(claims.permissions) ? (claims.permissions as string[]) : undefined;
+  const userIdRaw = userObj.id ?? claims.sub;
+  const tenantIdRaw = userObj.tenantId ?? claims.tenantId;
+  const nameRaw = userObj.name ?? claims.name;
+  return {
+    ok: true,
+    mfaPending: false,
+    userId: typeof userIdRaw === "string" ? userIdRaw : "",
+    role,
+    tenantId: typeof tenantIdRaw === "string" ? tenantIdRaw : null,
+    accessToken,
+    permissions,
+    name: typeof nameRaw === "string" ? nameRaw : undefined,
+  };
+}
+
 export type MfaVerifyResult =
   | { ok: true; userId: string; role: string; tenantId?: string | null; accessToken: string; permissions?: string[]; name?: string }
   | { ok: false; status: number; error: string };

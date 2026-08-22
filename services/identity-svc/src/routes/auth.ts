@@ -549,7 +549,7 @@ async function signMfaToken(
  * strongest enrolled factor (passkey when STRONG_MFA, then TOTP, then email)
  * and only side-effects (sends an email OTP) when the method is "email".
  */
-async function startMfaForLogin(
+export async function startMfaForLogin(
   db: any,
   user: { id: string; email: string; name: string; mfaMethod: string | null },
 ): Promise<{ mfaToken: string; mfaMethod: MfaMethod }> {
@@ -584,7 +584,7 @@ async function isTenantForcingMfa(db: any, tenantId: string | null | undefined):
   return !!(s?.overrides as any)?.forceMfa;
 }
 
-async function mfaRequiredFor(
+export async function mfaRequiredFor(
   db: any,
   user: { role: string; mfaEnabled?: boolean | null; tenantId?: string | null },
 ): Promise<boolean> {

@@ -15,6 +15,27 @@ closed from the repo) · **build** (code change in this repo) · **decision**
 (explicit sign-off needed before the build lands) · **done at HEAD** (already
 in `9a6c1ba`).
 
+## Execution status (this branch, 2026-08-22)
+
+The build workstreams have been implemented on
+`claude/redteam-feedback-plan-0i83xk` with the recommended defaults for
+D1–D5:
+
+| Workstream | State | Commit |
+|---|---|---|
+| WS-R1 containment (`platform_surface_required` gate, bridge/legacy hardening, handoff card + interstitial, roleHome split, i18n ×10, mobile terminal reason) | **shipped here** | `fix(auth): platform_surface_required …` |
+| WS-R4 unbound-fetch retirement (4 Node replicas + 8 mobile sites found by the new gate) + `check-unbound-fetch.mjs` CI gate | **shipped here** | `fix(core): retire every stored bare native fetch …` |
+| WS-R3 release gates: J20 journey (matrix now 20, `MIN_JOURNEYS=20`), `platform_prelink` fixture, refusal `next` relay, identity-svc health `sha`, `check-identity-links-writes.mjs` gate, journey-manifest validator wired, doc-count drift fixed | **shipped here** | `feat(release-gates): J20 …` |
+| WS-R2 dedicated platform Clerk rail: identity-svc `/api/auth/platform/clerk-exchange` (instance-pinned, pre-linked platform roles only, MFA-forced, no adoption, no Backend-API dependency) + platform-admin BFF bridge route on the shared MFA/session rails — **dark** behind `PLATFORM_CLERK_ENABLED` | **shipped here (dark)** | `feat(auth): dedicated control-plane Clerk exchange …` |
+| WS-R2 residual: dedicated control-plane Clerk **instance** provisioning, Clerk UI mount on the admin host, J21 browser journey, D3 (Cloudflare Access apply) | **operator + build, pending** | — |
+| WS-R0 recovery (promote, certify key, adopt admin, comms) and R3.1 staging secret provisioning | **operator, pending** | — |
+
+Verification for the shipped work: identity-svc 602/602 (DB-backed, plus 6
+new platform-exchange tests), apps/web 2493/2493 full suite, platform-admin
+244/244, ops-alerts/audit/integration/problem-session suites green,
+`playwright --list` enumerates exactly 20 Clerk journeys, all three new CI
+gates pass on the tree and were proven to catch seeded violations.
+
 ---
 
 ## 1. Findings triage — what we verified at `9a6c1ba`
