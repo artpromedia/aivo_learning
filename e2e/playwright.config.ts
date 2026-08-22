@@ -117,7 +117,7 @@ export default defineConfig({
         ...browserLaunch,
       },
     },
-    // WS-6 Clerk adult journey matrix (19 journeys, per-flow identity
+    // WS-6 Clerk adult journey matrix (21 journeys, per-flow identity
     // invariants). Certification-hard once its lane runs: the deploy step
     // sets E2E_REQUIRE_STAGING_CREDS=1 only when the prerequisites are
     // provisioned, so partial provisioning fails loud instead of skipping.
@@ -144,6 +144,21 @@ export default defineConfig({
     {
       name: "staging-contract-chromium",
       testMatch: /tests[\\/]staging[\\/](canonical-host|exchange-contract-live)\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+        ...browserLaunch,
+      },
+    },
+    // Control-plane Clerk rail (red-team P1-5 / plan J22). Deliberately
+    // OUTSIDE the customer certification matrix: it targets the ADMIN host
+    // (E2E_PLATFORM_BASE_URL) and stays gated until the dedicated
+    // control-plane Clerk instance is provisioned (E2E_PLATFORM_CLERK=1).
+    // The dark-posture rows run as soon as the admin host URL exists.
+    {
+      name: "staging-platform-chromium",
+      testMatch: /tests[\\/]staging[\\/]platform-clerk-login\.spec\.ts/,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},
