@@ -641,6 +641,34 @@ test(
           .where(eq(webauthnCredentials.credentialId, authenticator.credentialId))
           .limit(1);
         assert.equal(Number(afterRefusal.counter), 0, "no counter update on refusal");
+
+        // Restored role + a FRESH ceremony completes on the public door;
+        // the counter advances only with the mint.
+        await disarmHook();
+        await setRole(db, user.id, "PARENT");
+        const options2 = await app.inject({
+          method: "POST",
+          url: "/api/auth/mfa/webauthn/login/options",
+          payload: { mfaToken },
+        });
+        assert.equal(options2.statusCode, 200, options2.body);
+        const optBody2 = options2.json() as any;
+        const assertion2 = authenticator.signAssertion(optBody2.options.challenge, 6);
+        const done = await app.inject({
+          method: "POST",
+          url: "/api/auth/mfa/webauthn/login/verify",
+          payload: { challengeToken: optBody2.challengeToken, response: assertion2 },
+        });
+        assert.equal(done.statusCode, 200, done.body);
+        assert.equal((done.json() as any).user.role, "PARENT");
+        assert.ok((done.json() as any).accessToken);
+        const [afterSuccess] = await db
+          .select()
+          .from(webauthnCredentials)
+          .where(eq(webauthnCredentials.credentialId, authenticator.credentialId))
+          .limit(1);
+        assert.equal(Number(afterSuccess.counter), 6, "counter advanced with the mint");
+        assert.equal(await countSessions(db, user.id), 1, "one session on the clean retry");
       });
     } finally {
       await db

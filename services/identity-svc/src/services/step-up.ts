@@ -26,7 +26,6 @@ import {
 import {
   users,
   mfaCodes,
-  mfaRecoveryCodes,
   webauthnCredentials,
   consumedStepUpJtis,
 } from "@aivo/db";
@@ -291,39 +290,22 @@ export async function verifyEmailOtpForUser(
 
 /**
  * Verify a recovery code as a step-up factor (fallback when neither TOTP
- * nor passkey is available). Mirrors the login-time recovery flow: argon2
- * comparison, single-use, and emits caller's responsibility to log the
- * `MFA_RECOVERY_USED` audit event.
+ * nor passkey is available). Delegates to the shared verify-and-consume
+ * composition (fifth red-team round): a hand-rolled copy here consumed the
+ * code with an UNGUARDED update — two concurrent step-up verifies (or a
+ * step-up racing a login redemption) could both succeed on one code. The
+ * shared `consumeRecoveryCode` guards on `usedAt IS NULL` and checks the
+ * affected row, so exactly one consumer wins. Logging the
+ * `MFA_RECOVERY_USED` audit event remains the caller's responsibility.
  */
 export async function verifyRecoveryCodeForUser(
   db: any,
   userId: string,
   code: string,
 ): Promise<boolean> {
-  const canonical = canonicalizeRecoveryCode(code);
-  if (!looksLikeRecoveryCode(canonical)) return false;
-  const argon2 = await import("argon2");
-  const rows = await db
-    .select({
-      id: mfaRecoveryCodes.id,
-      codeHash: mfaRecoveryCodes.codeHash,
-      usedAt: mfaRecoveryCodes.usedAt,
-    })
-    .from(mfaRecoveryCodes)
-    .where(eq(mfaRecoveryCodes.userId, userId));
-  for (const row of rows) {
-    if (row.usedAt) continue;
-    try {
-      if (await argon2.verify(row.codeHash, canonical)) {
-        await db
-          .update(mfaRecoveryCodes)
-          .set({ usedAt: new Date() })
-          .where(eq(mfaRecoveryCodes.id, row.id));
-        return true;
-      }
-    } catch {}
-  }
-  return false;
+  if (!looksLikeRecoveryCode(canonicalizeRecoveryCode(code))) return false;
+  const { redeemRecoveryCode } = await import("./mfa-recovery.js");
+  return redeemRecoveryCode(db, userId, code);
 }
 
 export { isMfaLocked, recordMfaFailure, clearMfaFailures };

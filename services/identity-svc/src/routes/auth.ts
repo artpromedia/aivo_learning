@@ -3687,9 +3687,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     /**
      * Runs inside the transaction AFTER the locked reauthorization passes —
      * consume the factor here (mark the code used, bump the passkey
-     * counter). Returning a response refuses the mint; its own guards
-     * refuse before it writes anything, so a refusal never leaves a
-     * half-consumed factor.
+     * counter). Returning a response refuses the mint; its refusal guards
+     * are compare-and-set updates that match ZERO rows when they refuse
+     * (used=false / usedAt-IS-NULL), so a refusal has no effect — and the
+     * transaction discards any would-be partial state regardless.
      */
     consumeFactor?: (
       tx: any,
@@ -3784,7 +3785,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     });
 
     // A wrong-plane completion attempt is audited exactly like the same
-    // door's pre-verification refusal (best-effort, post-rollback).
+    // door's pre-verification refusal (best-effort, after the refused
+    // transaction returns — refusals return before any write, so that
+    // transaction commits empty).
     if (outcome.refused?.reason === "platform_surface") {
       try {
         await appendAudit(db, "audit_events", auditEvents, {

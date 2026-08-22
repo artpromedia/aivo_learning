@@ -106,8 +106,9 @@ env:
   # (assertClerkBootConfig, fail-closed); the helm --atomic rollout then
   # keeps the previous (legacy) release live, so a mis-seeded flip fails the
   # deploy, not the environment. An AUTH_PROVIDER typo is always fatal here
-  # (NODE_ENV=staging is prod-like). Production stays "legacy" until the
-  # staging soak passes.
+  # (NODE_ENV=staging is prod-like). Production is COMMITTED to "dual" as
+  # well (values-production.yaml, cutover step 5 executed) — no document or
+  # comment may assume it still runs "legacy" (fifth red-team round).
   AUTH_PROVIDER: "dual"
   # ID-021 — staging Clerk instance identity. Staging has its OWN Clerk
   # instance (never the production instance, never the shared dev pk_test
