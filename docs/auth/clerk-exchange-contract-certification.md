@@ -68,7 +68,9 @@ Required to light the matrix up:
 5. `app.staging.aivolearning.com` DNS + origin-cert SAN (ingress rule now
    exists in-repo) so the canonical host is rehearsed pre-production.
 
-Until provisioned, the lane self-reports PENDING (deploy-staging.yml) and the
+Until provisioned, the lane FAILS the staging deploy unless the
+`STAGING_CLERK_MATRIX_WAIVER` repository variable records an explicit,
+summary-published operator waiver (deploy-staging.yml; red-team P1-4) and the
 closure doc `clerk-adult-auth-closure.md` gate 3 remains open. The workstream-8
 browser scenarios map to journeys J1–J21 (see the spec header); "missing
 COOKIE_SECRET refusal" and "missing migration refusal" are deployment-refusal
