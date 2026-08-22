@@ -13,15 +13,18 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 const cookieStore = new Map<string, string>();
+// Swappable so a test can simulate a server-component context, where Next
+// throws on any cookie mutation.
+let cookieDelete: (k: string) => void = (k) => {
+  cookieStore.delete(k);
+};
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (k: string) => (cookieStore.has(k) ? { value: cookieStore.get(k)! } : undefined),
     set: (k: string, v: string) => {
       cookieStore.set(k, v);
     },
-    delete: (k: string) => {
-      cookieStore.delete(k);
-    },
+    delete: (k: string) => cookieDelete(k),
   }),
   headers: async () => ({ get: () => null }),
 }));
@@ -261,5 +264,58 @@ describe("identity binding (red-team P1-2): the cookie serves ONLY the Clerk ide
     const session = await getSession();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(session?.clerk).toEqual({ subject: "user_clerk1", sessionId: "sess_1" });
+  });
+});
+
+describe("failed verification clears the stale cookie (round 4, gap C)", () => {
+  it("re-exchange TRANSPORT failure: null, exactly one attempt, and the stale cookie is gone", async () => {
+    authMock.mockResolvedValue(liveClerk());
+    fetchMock.mockRejectedValue(new Error("ECONNRESET"));
+    await writeSession({ ...clerkSession, accessToken: EXPIRED_TOKEN });
+
+    expect(await getSession()).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(cookieStore.has("aivo_session")).toBe(false);
+  });
+
+  it("Clerk session gone: the dead cookie is cleared, not just ignored", async () => {
+    authMock.mockResolvedValue({ userId: null, getToken: async () => null });
+    await writeSession(clerkSession);
+    expect(await getSession()).toBeNull();
+    expect(cookieStore.has("aivo_session")).toBe(false);
+  });
+
+  it("re-exchange REFUSAL: cleared", async () => {
+    authMock.mockResolvedValue(liveClerk());
+    fetchMock.mockResolvedValue({ ok: false, status: 403, json: async () => ({ error: "account_deactivated" }) });
+    await writeSession({ ...clerkSession, accessToken: EXPIRED_TOKEN });
+    expect(await getSession()).toBeNull();
+    expect(cookieStore.has("aivo_session")).toBe(false);
+  });
+
+  it("rollback (AUTH_PROVIDER=legacy): the Clerk-backed cookie is cleared on first touch", async () => {
+    process.env.AUTH_PROVIDER = "legacy";
+    await writeSession(clerkSession);
+    expect(await getSession()).toBeNull();
+    expect(cookieStore.has("aivo_session")).toBe(false);
+    // A plain legacy cookie written afterwards is untouched.
+    await writeSession({ userId: "u-legacy-3", role: "parent" });
+    expect((await getSession())?.userId).toBe("u-legacy-3");
+  });
+
+  it("a context that cannot mutate cookies (server component) still fails closed without throwing", async () => {
+    authMock.mockResolvedValue({ userId: null, getToken: async () => null });
+    await writeSession(clerkSession);
+    const originalDelete = cookieDelete;
+    cookieDelete = () => {
+      throw new Error("Cookies can only be modified in a Server Action or Route Handler");
+    };
+    try {
+      expect(await getSession()).toBeNull();
+      // The cookie survives here — the NEXT mutable context clears it.
+      expect(cookieStore.has("aivo_session")).toBe(true);
+    } finally {
+      cookieDelete = originalDelete;
+    }
   });
 });

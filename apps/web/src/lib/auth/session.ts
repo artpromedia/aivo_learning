@@ -116,10 +116,27 @@ export async function getSession(): Promise<SessionData | null> {
   const raw = store.get(SESSION_COOKIE)?.value;
   const parsed = await openSession<SessionData>(raw);
   if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
-    if (parsed.provider === "clerk") return verifyClerkBackedSession(parsed);
+    if (parsed.provider === "clerk") {
+      const verified = await verifyClerkBackedSession(parsed);
+      // A Clerk-backed cookie that failed verification (Clerk gone, wrong
+      // identity, failed re-exchange, rollback) is DEAD — clear it wherever
+      // cookie mutation is allowed so it stops riding every request
+      // (red-team round 4, gap C). Null already fails closed either way.
+      if (!verified) await clearStaleSessionCookie(store);
+      return verified;
+    }
     return parsed;
   }
   return null;
+}
+
+async function clearStaleSessionCookie(store: Awaited<ReturnType<typeof cookies>>): Promise<void> {
+  try {
+    store.delete(SESSION_COOKIE);
+  } catch {
+    // Server components may not mutate cookies — this request still sees
+    // null (fail closed); the next route-handler/action call clears it.
+  }
 }
 
 /**
