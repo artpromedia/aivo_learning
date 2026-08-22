@@ -89,6 +89,7 @@ import {
 } from "./agentCore.ts";
 import { buildCapabilityReport } from "./capabilityReport.ts";
 import { evaluateFocusNavAttempt, type FocusNavAttempt } from "./focusGuard.ts";
+import { boundFetch } from "../lib/boundFetch";
 
 /* ------------------------------------------------------------------ */
 /* Context shapes                                                      */
@@ -279,7 +280,7 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
   const api = React.useMemo(
     () =>
       createFocusDeviceApi({
-        fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
+        fetchFn: boundFetch,
         apiBase: apiUrl(""),
         credentials: () => credsRef.current,
       }),
@@ -463,7 +464,7 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
     try {
       // Drain queued session ops first so the server's session echo is fresh.
       await outbox
-        .flush({ fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args), apiBase: apiUrl(""), authHeader: `Bearer ${c.enrollToken}` })
+        .flush({ fetchFn: boundFetch, apiBase: apiUrl(""), authHeader: `Bearer ${c.enrollToken}` })
         .catch(() => {});
       const report = await buildReport();
       setCapabilityReport(report);

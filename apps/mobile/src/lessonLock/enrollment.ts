@@ -19,6 +19,7 @@ import {
   type AutoEnrollOutcome,
   type EnrollOutcome,
 } from "./enrollmentCore";
+import { boundFetch } from "../lib/boundFetch";
 
 /** Stable pseudo-serial for platforms with no native identity (iOS/web dev). */
 function fallbackIdentity(): { serial: string; model?: string } {
@@ -32,7 +33,7 @@ function identity(): { serial: string; model?: string } {
 /** Redeem the provisioning QR's enrollment code, if one is waiting. */
 export async function autoEnroll(): Promise<AutoEnrollOutcome> {
   return autoEnrollFromProvisioning({
-    fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
+    fetchFn: boundFetch,
     defaultApiBase: apiUrl(""),
     identity: identity(),
     saveCredentials: saveDeviceCredentials,
@@ -45,7 +46,7 @@ export async function autoEnroll(): Promise<AutoEnrollOutcome> {
 /** Manual enrollment with a typed / deep-linked one-time code. */
 export async function enrollWithCode(code: string): Promise<EnrollOutcome> {
   return redeemEnrollmentCode(code, {
-    fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
+    fetchFn: boundFetch,
     apiBase: apiUrl(""),
     identity: identity(),
     saveCredentials: saveDeviceCredentials,

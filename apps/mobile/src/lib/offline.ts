@@ -33,6 +33,7 @@ import { secureKeyValueStore } from "./secureStorage";
 import { AssessmentSubmitOutbox } from "./assessmentSubmitOutbox";
 import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
 import { IepCanonicalCache } from "./iepCanonicalCache";
+import { boundFetch } from "./boundFetch";
 
 export const outbox = new OfflineOutbox(secureKeyValueStore);
 export const lessonCache = new LessonCache(secureKeyValueStore);
@@ -54,7 +55,7 @@ export async function flushAssessmentSubmits(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
     await assessmentSubmitOutbox.flush({
-      fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
+      fetchFn: boundFetch,
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
     });
@@ -69,7 +70,7 @@ export async function flushBrainCorrections(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
     await brainCorrectionOutbox.flush({
-      fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
+      fetchFn: boundFetch,
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
     });
@@ -84,7 +85,7 @@ export async function flushOutbox(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
     await outbox.flush({
-      fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
+      fetchFn: boundFetch,
       // apiUrl("") yields the configured API origin (EXPO_PUBLIC_API_URL).
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
