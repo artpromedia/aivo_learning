@@ -18,6 +18,12 @@
  * Each race test then clears the hook, restores the role and proves the
  * SAME factor still completes — the refusal consumed nothing.
  *
+ * Round 6 adds the remaining lifecycle/concurrency races at the same
+ * boundary: deactivation and workspace suspension after factor
+ * verification, WebAuthn credential deletion/reassignment/counter-CAS
+ * conflicts, one-time ceremony jti replay (two concurrent identical
+ * assertions → exactly one session), and TOTP rotation/disable freshness.
+ *
  * DB-backed; skips when DATABASE_URL is unset.
  */
 import { test } from "node:test";
@@ -123,11 +129,20 @@ async function disarmHook() {
   mfaMintBoundaryTestHook.beforeFinalMint = null;
 }
 
+/** Arms the hook to run an arbitrary mutation exactly once (round 6). */
+async function armHook(fn: () => Promise<void>) {
+  const { mfaMintBoundaryTestHook } = await import("../src/routes/auth.js");
+  mfaMintBoundaryTestHook.beforeFinalMint = async () => {
+    mfaMintBoundaryTestHook.beforeFinalMint = null;
+    await fn();
+  };
+}
+
 async function cleanup(db: any, userIds: string[], tenantIds: string[]) {
-  const { users, tenants, sessions, mfaCodes, adminSessions, mfaRecoveryCodes } = await import(
-    "@aivo/db"
-  );
+  const { users, tenants, sessions, mfaCodes, adminSessions, mfaRecoveryCodes, consumedStepUpJtis } =
+    await import("@aivo/db");
   const { inArray } = await import("drizzle-orm");
+  await db.delete(consumedStepUpJtis).where(inArray(consumedStepUpJtis.userId, userIds));
   await db.delete(mfaCodes).where(inArray(mfaCodes.userId, userIds));
   await db.delete(mfaRecoveryCodes).where(inArray(mfaRecoveryCodes.userId, userIds));
   // Successful internal-role completions also book an admin_sessions row
@@ -674,6 +689,491 @@ test(
       await db
         .delete(webauthnCredentials)
         .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+// ── Round 6: lifecycle reauthorization at the boundary ─────────────────────
+
+test(
+  "customer TOTP door: deactivation after factor verification refuses at the boundary with zero side effects",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user, base32Secret } = await seedTotpUser(db, "PARENT", "B2C_FAMILY");
+    const { users } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    try {
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: user.email, password: PASSWORD },
+      });
+      const { mfaToken } = login.json() as any;
+
+      await armHook(async () => {
+        await db.update(users).set({ deactivatedAt: new Date() }).where(eq(users.id, user.id));
+      });
+      const verify = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: await totpCode(base32Secret) },
+      });
+      assert.equal(verify.statusCode, 403, verify.body);
+      assert.match((verify.json() as any).error, /deactivated/i);
+      await assertNothingMinted(db, user.id, verify);
+
+      // Reactivated → the same factor completes.
+      await disarmHook();
+      await db.update(users).set({ deactivatedAt: null }).where(eq(users.id, user.id));
+      const retry = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: await totpCode(base32Secret) },
+      });
+      assert.equal(retry.statusCode, 200, retry.body);
+      assert.equal(await countSessions(db, user.id), 1);
+    } finally {
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "platform passkey door: deactivation between signature verification and mint refuses with no counter update",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user } = await seedTotpUser(db, "PLATFORM_ADMIN");
+    const authenticator = makeSoftwareAuthenticator();
+    const { webauthnCredentials, users } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    await db.insert(webauthnCredentials).values({
+      userId: user.id,
+      credentialId: authenticator.credentialId,
+      publicKey: authenticator.cosePublicKey,
+      counter: 0,
+    } as any);
+    try {
+      await withWebauthnEnv(async () => {
+        const login = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin-login",
+          payload: { email: user.email, password: PASSWORD },
+        });
+        const { mfaToken } = login.json() as any;
+        const options = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/options",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { mfaToken },
+        });
+        const optBody = options.json() as any;
+        const assertion = authenticator.signAssertion(optBody.options.challenge, 3);
+
+        await armHook(async () => {
+          await db.update(users).set({ deactivatedAt: new Date() }).where(eq(users.id, user.id));
+        });
+        const verify = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/verify",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { challengeToken: optBody.challengeToken, response: assertion },
+        });
+        assert.equal(verify.statusCode, 403, verify.body);
+        assert.match((verify.json() as any).error, /deactivated/i);
+        await assertNothingMinted(db, user.id, verify);
+        const [cred] = await db
+          .select()
+          .from(webauthnCredentials)
+          .where(eq(webauthnCredentials.credentialId, authenticator.credentialId))
+          .limit(1);
+        assert.equal(Number(cred.counter), 0, "no counter update for a deactivated account");
+        assert.equal(cred.lastUsedAt, null);
+      });
+    } finally {
+      await db
+        .delete(webauthnCredentials)
+        .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "customer TOTP door: workspace suspension after factor verification refuses at the boundary",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user, base32Secret } = await seedTotpUser(db, "PARENT", "B2C_FAMILY");
+    const { tenants } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    try {
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: user.email, password: PASSWORD },
+      });
+      const { mfaToken } = login.json() as any;
+
+      await armHook(async () => {
+        await db.update(tenants).set({ status: "suspended" }).where(eq(tenants.id, tenant.id));
+      });
+      const verify = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: await totpCode(base32Secret) },
+      });
+      assert.equal(verify.statusCode, 403, verify.body);
+      assert.equal((verify.json() as any).error, "Workspace is not active");
+      await assertNothingMinted(db, user.id, verify);
+
+      await disarmHook();
+      await db.update(tenants).set({ status: "active" }).where(eq(tenants.id, tenant.id));
+      const retry = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: await totpCode(base32Secret) },
+      });
+      assert.equal(retry.statusCode, 200, retry.body);
+    } finally {
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+// ── Round 6: WebAuthn credential CAS + one-time ceremony ───────────────────
+
+test(
+  "platform passkey door: credential deleted between verification and mint refuses",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user } = await seedTotpUser(db, "PLATFORM_ADMIN");
+    const authenticator = makeSoftwareAuthenticator();
+    const { webauthnCredentials } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    await db.insert(webauthnCredentials).values({
+      userId: user.id,
+      credentialId: authenticator.credentialId,
+      publicKey: authenticator.cosePublicKey,
+      counter: 0,
+    } as any);
+    try {
+      await withWebauthnEnv(async () => {
+        const login = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin-login",
+          payload: { email: user.email, password: PASSWORD },
+        });
+        const { mfaToken } = login.json() as any;
+        const options = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/options",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { mfaToken },
+        });
+        const optBody = options.json() as any;
+        const assertion = authenticator.signAssertion(optBody.options.challenge, 4);
+
+        await armHook(async () => {
+          await db
+            .delete(webauthnCredentials)
+            .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+        });
+        const verify = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/verify",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { challengeToken: optBody.challengeToken, response: assertion },
+        });
+        assert.equal(verify.statusCode, 400, verify.body);
+        await assertNothingMinted(db, user.id, verify);
+      });
+    } finally {
+      await db
+        .delete(webauthnCredentials)
+        .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "platform passkey door: credential reassigned to another user between verification and mint refuses",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user } = await seedTotpUser(db, "PLATFORM_ADMIN");
+    const other = await seedTotpUser(db, "PARENT", "B2C_FAMILY");
+    const authenticator = makeSoftwareAuthenticator();
+    const { webauthnCredentials } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    await db.insert(webauthnCredentials).values({
+      userId: user.id,
+      credentialId: authenticator.credentialId,
+      publicKey: authenticator.cosePublicKey,
+      counter: 0,
+    } as any);
+    try {
+      await withWebauthnEnv(async () => {
+        const login = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin-login",
+          payload: { email: user.email, password: PASSWORD },
+        });
+        const { mfaToken } = login.json() as any;
+        const options = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/options",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { mfaToken },
+        });
+        const optBody = options.json() as any;
+        const assertion = authenticator.signAssertion(optBody.options.challenge, 5);
+
+        await armHook(async () => {
+          await db
+            .update(webauthnCredentials)
+            .set({ userId: other.user.id })
+            .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+        });
+        const verify = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/verify",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { challengeToken: optBody.challengeToken, response: assertion },
+        });
+        assert.equal(verify.statusCode, 400, verify.body);
+        await assertNothingMinted(db, user.id, verify);
+        assert.equal(await countSessions(db, other.user.id), 0, "no session for the new owner");
+        const [cred] = await db
+          .select()
+          .from(webauthnCredentials)
+          .where(eq(webauthnCredentials.credentialId, authenticator.credentialId))
+          .limit(1);
+        assert.equal(Number(cred.counter), 0, "reassigned credential untouched");
+      });
+    } finally {
+      await db
+        .delete(webauthnCredentials)
+        .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+      await cleanup(db, [user.id, other.user.id], [tenant.id, other.tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "platform passkey door: two concurrent replays of the SAME counter-0 assertion mint exactly one session",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user } = await seedTotpUser(db, "PLATFORM_ADMIN");
+    const authenticator = makeSoftwareAuthenticator();
+    const { webauthnCredentials } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    await db.insert(webauthnCredentials).values({
+      userId: user.id,
+      credentialId: authenticator.credentialId,
+      publicKey: authenticator.cosePublicKey,
+      counter: 0,
+    } as any);
+    try {
+      await withWebauthnEnv(async () => {
+        const login = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin-login",
+          payload: { email: user.email, password: PASSWORD },
+        });
+        const { mfaToken } = login.json() as any;
+        const options = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/options",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { mfaToken },
+        });
+        const optBody = options.json() as any;
+        // Counter stays 0: a counter-less authenticator, where the CAS
+        // alone can never detect a replay — the one-time jti must.
+        const assertion = authenticator.signAssertion(optBody.options.challenge, 0);
+
+        const [a, b] = await Promise.all([
+          app.inject({
+            method: "POST",
+            url: "/api/auth/admin/mfa/webauthn/login/verify",
+            headers: { "x-internal-key": INTERNAL_KEY },
+            payload: { challengeToken: optBody.challengeToken, response: assertion },
+          }),
+          app.inject({
+            method: "POST",
+            url: "/api/auth/admin/mfa/webauthn/login/verify",
+            headers: { "x-internal-key": INTERNAL_KEY },
+            payload: { challengeToken: optBody.challengeToken, response: assertion },
+          }),
+        ]);
+        const statuses = [a.statusCode, b.statusCode].sort();
+        assert.deepEqual(statuses, [200, 400], `${a.body} | ${b.body}`);
+        assert.equal(await countSessions(db, user.id), 1, "exactly one session");
+        assert.equal(await countAdminSessions(db, user.id), 1, "exactly one admin session");
+
+        // A later sequential replay of the same assertion also refuses.
+        const replay = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/verify",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { challengeToken: optBody.challengeToken, response: assertion },
+        });
+        assert.equal(replay.statusCode, 400, replay.body);
+        assert.equal(await countSessions(db, user.id), 1, "still exactly one session");
+      });
+    } finally {
+      await db
+        .delete(webauthnCredentials)
+        .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "platform passkey door: counter moved by another successful assertion fails the CAS and refuses",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user } = await seedTotpUser(db, "PLATFORM_ADMIN");
+    const authenticator = makeSoftwareAuthenticator();
+    const { webauthnCredentials } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    await db.insert(webauthnCredentials).values({
+      userId: user.id,
+      credentialId: authenticator.credentialId,
+      publicKey: authenticator.cosePublicKey,
+      counter: 0,
+    } as any);
+    try {
+      await withWebauthnEnv(async () => {
+        const login = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin-login",
+          payload: { email: user.email, password: PASSWORD },
+        });
+        const { mfaToken } = login.json() as any;
+        const options = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/options",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { mfaToken },
+        });
+        const optBody = options.json() as any;
+        const assertion = authenticator.signAssertion(optBody.options.challenge, 9);
+
+        // Another assertion completes first (simulated at the row): the
+        // stored counter no longer equals the one this verification used.
+        await armHook(async () => {
+          await db
+            .update(webauthnCredentials)
+            .set({ counter: 12 })
+            .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+        });
+        const verify = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/verify",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { challengeToken: optBody.challengeToken, response: assertion },
+        });
+        assert.equal(verify.statusCode, 400, verify.body);
+        await assertNothingMinted(db, user.id, verify);
+        const [cred] = await db
+          .select()
+          .from(webauthnCredentials)
+          .where(eq(webauthnCredentials.credentialId, authenticator.credentialId))
+          .limit(1);
+        assert.equal(Number(cred.counter), 12, "the concurrent winner's counter stands");
+      });
+    } finally {
+      await db
+        .delete(webauthnCredentials)
+        .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+// ── Round 6: TOTP factor freshness ──────────────────────────────────────────
+
+test(
+  "customer TOTP door: secret rotation or method disable between verification and mint refuses",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user, base32Secret } = await seedTotpUser(db, "PARENT", "B2C_FAMILY");
+    const { users } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { encryptSecret } = await import("@aivo/security");
+    const { generateTotpSecret } = await import("../src/services/mfa-totp.js");
+    const originalEncrypted = user.totpSecretEncrypted;
+    try {
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: user.email, password: PASSWORD },
+      });
+      const { mfaToken } = login.json() as any;
+
+      // Rotated secret → refuse.
+      await armHook(async () => {
+        const rotated = generateTotpSecret("mint-boundary-rotated").base32Secret;
+        await db
+          .update(users)
+          .set({ totpSecretEncrypted: encryptSecret(rotated) })
+          .where(eq(users.id, user.id));
+      });
+      const rotatedTry = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: await totpCode(base32Secret) },
+      });
+      assert.equal(rotatedTry.statusCode, 401, rotatedTry.body);
+      assert.match((rotatedTry.json() as any).error, /factor changed/i);
+      await assertNothingMinted(db, user.id, rotatedTry);
+
+      // Method disabled (flipped to email) → refuse.
+      await db
+        .update(users)
+        .set({ totpSecretEncrypted: originalEncrypted })
+        .where(eq(users.id, user.id));
+      await armHook(async () => {
+        await db.update(users).set({ mfaMethod: "email" }).where(eq(users.id, user.id));
+      });
+      const disabledTry = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: await totpCode(base32Secret) },
+      });
+      assert.equal(disabledTry.statusCode, 401, disabledTry.body);
+      assert.match((disabledTry.json() as any).error, /factor changed/i);
+      await assertNothingMinted(db, user.id, disabledTry);
+
+      // Fully restored → the same factor completes.
+      await disarmHook();
+      await db.update(users).set({ mfaMethod: "totp" }).where(eq(users.id, user.id));
+      const retry = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: await totpCode(base32Secret) },
+      });
+      assert.equal(retry.statusCode, 200, retry.body);
+      assert.equal(await countSessions(db, user.id), 1);
+    } finally {
       await cleanup(db, [user.id], [tenant.id]);
       await teardown(app, db);
     }

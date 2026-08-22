@@ -73,6 +73,13 @@ export interface WebauthnChallengeJWT {
   challenge: string;
   /** Carried over from the MFA challenge that opened the ceremony. */
   authSurface?: AuthSurface;
+  /**
+   * One-time ceremony id (sixth red-team round): the login verify door
+   * durably consumes it inside the mint transaction, so the same signed
+   * assertion can never mint twice — the counter CAS alone cannot stop
+   * replays from authenticators that always report counter 0.
+   */
+  jti?: string;
 }
 
 /**

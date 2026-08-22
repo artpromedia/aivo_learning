@@ -20,6 +20,7 @@ import {
   tenantMemberships,
   districtSettings,
   emailOutbox,
+  consumedStepUpJtis,
 } from "@aivo/db";
 import {
   evaluatePassword,
@@ -3737,6 +3738,49 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         };
       }
 
+      // Lifecycle reauthorization on the LOCKED row (red-team round 6):
+      // every account-status condition the initiating login depended on is
+      // re-run before any factor consumption or write, so a deactivation,
+      // lockout, or workspace suspension landing after factor verification
+      // refuses with zero side effects. Deactivation first — the same
+      // order as the login doors.
+      if (fresh.deactivatedAt) {
+        return {
+          refused: {
+            status: 403,
+            body: { error: "Account has been deactivated. Contact support." },
+            reason: "deactivated",
+          },
+        };
+      }
+      if (await isMfaLocked(tx, fresh.id)) {
+        return {
+          refused: {
+            status: 429,
+            body: { error: "Account temporarily locked" },
+            reason: "mfa_locked",
+          },
+        };
+      }
+      if (fresh.tenantId) {
+        const [tenantRow] = await tx
+          .select({ status: tenants.status })
+          .from(tenants)
+          .where(eq(tenants.id, fresh.tenantId))
+          .limit(1);
+        // A vanished tenant row refuses too — a session must never outlive
+        // its workspace. Same non-active semantics as the tenant-switch gate.
+        if (!tenantRow || (tenantRow.status && tenantRow.status !== "active")) {
+          return {
+            refused: {
+              status: 403,
+              body: { error: "Workspace is not active" },
+              reason: "tenant_inactive",
+            },
+          };
+        }
+      }
+
       // Final authorization on the LOCKED row. Refusals return before any
       // write, so the (empty) transaction commit changes nothing.
       if (door === "customer") {
@@ -3873,6 +3917,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // email OTP / recovery code redeemable (red-team round 5).
       let consumableMfaCodeId: string | null = null;
       let consumableRecoveryCodeId: string | null = null;
+      // Which factor actually verified — the mint boundary re-checks the
+      // factor's freshness on the LOCKED row (red-team round 6).
+      let verifiedFactor: "recovery" | "totp" | "email" | null = null;
 
       // 1. Recovery code (multi-char, alphanum-with-dashes) — verified
       //    here, burned inside the mint transaction.
@@ -3880,6 +3927,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         consumableRecoveryCodeId = await findRedeemableRecoveryCode(db, user.id, trimmed);
         success = consumableRecoveryCodeId !== null;
         usedRecovery = success;
+        if (success) verifiedFactor = "recovery";
       }
       // 2. TOTP if user has an enrolled authenticator app.
       else if (userMayUseTotp(user) && /^\d{6}$/.test(trimmed)) {
@@ -3889,6 +3937,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         } catch {
           success = false;
         }
+        if (success) verifiedFactor = "totp";
       }
       // 3. Email OTP — only when this MFA challenge was issued for the email
       //    method. This prevents downgrade attacks where a user challenged for
@@ -3928,6 +3977,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           // not self-serve out of.
           consumableMfaCodeId = mfaRecord.id;
           success = true;
+          verifiedFactor = "email";
         } else {
           await db
             .update(mfaCodes)
@@ -3961,6 +4011,22 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         authSurface: payload.authSurface,
         userId: user.id,
         consumeFactor: async (tx: any, freshUser: any) => {
+          // Factor freshness (red-team round 6): the TOTP secret that just
+          // verified must still be the enrolled factor on the LOCKED row —
+          // a disable or rotation between verification and mint refuses
+          // (the row comparison catches both: method flipped away, or a
+          // different encrypted secret).
+          if (verifiedFactor === "totp") {
+            if (
+              !userMayUseTotp(freshUser) ||
+              freshUser.totpSecretEncrypted !== user.totpSecretEncrypted
+            ) {
+              return {
+                status: 401,
+                body: { error: "MFA factor changed. Please sign in again." },
+              };
+            }
+          }
           if (consumableRecoveryCodeId) {
             const burned = await consumeRecoveryCode(tx, consumableRecoveryCodeId);
             if (!burned) {
@@ -4932,10 +4998,21 @@ export async function registerAuthRoutes(app: FastifyInstance) {
   ) => {
       const { challengeToken, response } = req.body as any;
       const db = (app as any).db;
-      let challenge: { userId: string; challenge: string; authSurface?: AuthSurface };
+      let challenge: {
+        userId: string;
+        challenge: string;
+        authSurface?: AuthSurface;
+        jti?: string;
+      };
       try {
         challenge = await verifyWebauthnChallengeToken(challengeToken, "login");
       } catch {
+        return reply.status(400).send({ error: "Challenge expired or invalid" });
+      }
+      // Fail closed on a ceremony token without a one-time id (round 6):
+      // only in-flight tokens minted before this revision lack one, and
+      // their TTL is 5 minutes.
+      if (!challenge.jti) {
         return reply.status(400).send({ error: "Challenge expired or invalid" });
       }
 
@@ -5018,14 +5095,52 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         auditSurface: "webauthn-login",
         authSurface: challenge.authSurface,
         userId: challenge.userId,
-        consumeFactor: async (tx: any) => {
-          await tx
+        consumeFactor: async (tx: any, freshUser: any) => {
+          // One-time ceremony (round 6): durably consume the token's jti
+          // INSIDE the mint transaction. A replay of the same assertion
+          // conflicts on the primary key and refuses — the arbiter the
+          // counter CAS below cannot be for authenticators that always
+          // report counter 0. A refused or rolled-back mint releases the
+          // jti with the transaction, preserving the round-5 contract
+          // that a refusal consumes nothing.
+          const consumedJti = await tx
+            .insert(consumedStepUpJtis)
+            .values({
+              jti: `webauthn-login:${challenge.jti}`,
+              userId: freshUser.id,
+              // Prune horizon comfortably past the 5-minute ceremony TTL.
+              expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+            })
+            .onConflictDoNothing()
+            .returning({ jti: consumedStepUpJtis.jti });
+          if (consumedJti.length === 0) {
+            return { status: 400, body: { error: "Challenge expired or invalid" } };
+          }
+
+          // Credential CAS (round 6): one guarded UPDATE re-establishes,
+          // under the row lock it takes, that the credential still exists,
+          // still belongs to the LOCKED user, and still carries the exact
+          // counter the signature was verified against — a deletion,
+          // reassignment, or concurrent successful assertion makes this
+          // match zero rows and the mint refuses.
+          const expectedCounter = Number(cred.counter || 0);
+          const cas = await tx
             .update(webauthnCredentials)
             .set({
               counter: verification.authenticationInfo.newCounter,
               lastUsedAt: new Date(),
             })
-            .where(eq(webauthnCredentials.id, cred.id));
+            .where(
+              and(
+                eq(webauthnCredentials.id, cred.id),
+                eq(webauthnCredentials.userId, freshUser.id),
+                eq(webauthnCredentials.counter, expectedCounter),
+              ),
+            )
+            .returning({ id: webauthnCredentials.id });
+          if (cas.length !== 1) {
+            return { status: 400, body: { error: "Challenge expired or invalid" } };
+          }
           return null;
         },
       });
@@ -5181,5 +5296,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       } catch {}
     },
     60 * 60 * 1000,
-  );
+    // unref: this opportunistic prune must never hold the process open. In
+    // production the server keeps the loop alive anyway; in the test
+    // runner this un-unref'd interval was the leaked handle that forced
+    // --test-force-exit, which silently truncated suite execution
+    // (sixth red-team round).
+  ).unref();
 }

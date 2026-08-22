@@ -9,6 +9,7 @@
  * Challenge envelopes are short-lived signed JWTs so we don't need a
  * server-side challenge store.
  */
+import crypto from "node:crypto";
 import { signJWT, verifyJWT, type AuthSurface, type WebauthnChallengeJWT } from "@aivo/security";
 
 const PROD_RP_ID = process.env.WEBAUTHN_RP_ID || "aivolearning.com";
@@ -77,6 +78,9 @@ export async function signWebauthnChallenge(opts: {
     challenge: opts.challenge,
     purpose: `webauthn-${opts.purpose}`,
     ...(opts.authSurface ? { authSurface: opts.authSurface } : {}),
+    // One-time ceremony id (sixth red-team round): the login verify door
+    // durably consumes it inside the mint transaction.
+    jti: crypto.randomBytes(16).toString("base64url"),
   };
   return signJWT<WebauthnChallengeJWT>(claims, CHALLENGE_TTL);
 }
@@ -84,7 +88,7 @@ export async function signWebauthnChallenge(opts: {
 export async function verifyWebauthnChallengeToken(
   token: string,
   expectedPurpose: "register" | "login",
-): Promise<{ userId: string; challenge: string; authSurface?: AuthSurface }> {
+): Promise<{ userId: string; challenge: string; authSurface?: AuthSurface; jti?: string }> {
   const payload = await verifyJWT<WebauthnChallengeJWT>(token);
   if (payload.purpose !== `webauthn-${expectedPurpose}`) {
     throw new Error("Invalid challenge purpose");
@@ -96,5 +100,6 @@ export async function verifyWebauthnChallengeToken(
     userId: payload.sub,
     challenge: payload.challenge,
     ...(payload.authSurface ? { authSurface: payload.authSurface } : {}),
+    ...(typeof payload.jti === "string" && payload.jti ? { jti: payload.jti } : {}),
   };
 }

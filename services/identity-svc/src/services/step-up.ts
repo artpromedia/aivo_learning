@@ -280,9 +280,15 @@ export async function verifyEmailOtpForUser(
     if (row.purpose !== purpose) continue;
     if (!row.expiresAt || new Date(row.expiresAt).getTime() < now) continue;
     if (timingSafeEqualHex(row.codeHash, inputHash)) {
-      // single-use: consume by deleting
-      await db.delete(mfaCodes).where(eq(mfaCodes.id, row.id));
-      return true;
+      // Single-use: the DELETE itself is the arbiter (sixth red-team
+      // round). Exactly one concurrent verify of the same code gets the
+      // row back from RETURNING; every other racer sees zero rows and
+      // refuses — the old unchecked delete let both succeed.
+      const consumed = await db
+        .delete(mfaCodes)
+        .where(eq(mfaCodes.id, row.id))
+        .returning({ id: mfaCodes.id });
+      return consumed.length === 1;
     }
   }
   return false;

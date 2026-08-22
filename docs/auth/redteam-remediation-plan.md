@@ -15,7 +15,7 @@ closed from the repo) · **build** (code change in this repo) · **decision**
 (explicit sign-off needed before the build lands) · **done at HEAD** (already
 in `9a6c1ba`).
 
-## Current state — definitive (after the fifth red-team round)
+## Current state — definitive (after the sixth red-team round)
 
 These statements describe THIS BRANCH's head and supersede anything below
 that reads differently (older sections are execution history):
@@ -56,6 +56,16 @@ that reads differently (older sections are execution history):
    values + web overlays). No document claims production runs `legacy`;
    the only path to `legacy` is the reviewed flip-back in the rollback
    runbook §2.
+9. **The mint boundary also re-runs lifecycle and factor state** (sixth
+   round): deactivation, MFA lockout and workspace suspension refuse on
+   the locked row before any write; the WebAuthn credential is consumed
+   through a CAS (id + owner + expected counter, exactly one RETURNING
+   row) plus a durable one-time ceremony jti — two concurrent replays of
+   one assertion mint exactly one session; a rotated or disabled TOTP
+   factor refuses; the step-up email OTP consume is the guarded DELETE
+   itself. The identity test harness no longer force-exits (the leaked
+   prune interval is unref'd), so the full suite actually executes —
+   force-exit had been silently truncating runs.
 
 ## Execution status (this branch, 2026-08-22)
 
@@ -121,6 +131,16 @@ final race fix and record corrections:
 | P0 — final MFA mint-boundary authorization: `completeMfaLogin` AND `webauthnLoginVerifyCore` now finish through one `finalizeVerifiedMfaMint` boundary — the user row is reloaded `FOR UPDATE` inside a single transaction, the door authorization re-runs on that LOCKED row (platform door: platform challenge AND still `isPlatformRole`; customer door: customer challenge AND still not platform), and only then the factor is consumed (email-OTP `used=false` guard, recovery code via the two-phase find/consume split, WebAuthn counter) and the token/sessions/admin_sessions state is written. Nothing mints from the pre-verification user object; a failed recheck refuses BEFORE any write (typed contract on customer doors, `wrong_surface` on platform doors, `ADMIN_LOGIN_FAILURE` boundary audit); a mid-mint failure rolls the factor back. The deterministic `mfaMintBoundaryTestHook` (test-mode only) flips the role between verification and the locked recheck on all six rails; the suite asserts every refusal absence (token, sessions row, admin_sessions row, cookies, counter, OTP/recovery consumption) and that the SAME factor completes after restore | **shipped here** | `fix(identity): final MFA mint boundary — locked reauthorization + one-transaction side effects` |
 | Doc — committed production `AUTH_PROVIDER` is `dual`: the cutover runbook now opens with the committed state (both envs pin `dual`; a dark/`legacy` posture requires the reviewed rollback-runbook §2 flip-back), step 1/5 no longer claim the values files carry `legacy` or that a production flip is pending, §8 preflight verifies tenant policies instead of a false `legacy`-everywhere precondition, and the helm/ESO comments say real Clerk values must exist before rollout (dual fails closed at boot) | **shipped here** | `docs(auth): production migration sequence tells the committed dual truth …` |
 | Doc — ADR 0022 decision + authority table now say it outright: Clerk authenticates **customer-facing** adults; platform operators remain on AIVO Auth + AIVO MFA + approved enterprise SSO with sessions only in the host-only `aivo_platform_session` (new authority-table row, decision amended) | **shipped here** | same docs commit |
+
+### Sixth red-team round (delta at `33552cf`: final concurrency + lifecycle races)
+
+| Gap | State | Commit |
+|---|---|---|
+| P0 — lifecycle reauthorization at the boundary: after locking the fresh row and BEFORE any write, `finalizeVerifiedMfaMint` now refuses `deactivatedAt`, an active MFA lockout, and a non-active (or vanished) workspace — the same conditions the login doors gate on, re-run at mint time. Deterministic tests deactivate the user (code AND passkey rails) and suspend the tenant after factor verification; each refusal proves the full zero-side-effect set | **shipped here** | `fix(identity): round-6 mint-boundary races …` |
+| P0 — WebAuthn CAS + one-time ceremony: the credential is consumed by one guarded UPDATE (id + owner + expected pre-verification counter, exactly one RETURNING row — deletion, reassignment, or a concurrent assertion's counter move refuses), and the ceremony token carries a `jti` durably consumed INSIDE the mint transaction (a refused/rolled-back mint releases it; a committed mint retires it) — the arbiter counter-CAS cannot be for always-zero-counter authenticators. Tokens without a jti fail closed. Tests: deleted credential, reassigned credential, counter moved by another assertion, and two CONCURRENT replays of one counter-0 assertion → exactly one 200, one session, one admin session, plus a sequential replay refusal | **shipped here** | same commit |
+| P1 — step-up email OTP single-use: `verifyEmailOtpForUser`'s consume is now the guarded DELETE itself (RETURNING-checked) — two concurrent verifies of one code yield exactly one true, one false, one consumed row (proven by a concurrency test). The recovery-code flow (already guarded, round 5) is untouched | **shipped here** | same commit |
+| P1 — TOTP factor freshness: the boundary refuses when the LOCKED row's TOTP enrollment no longer matches the verified factor — method flipped away OR secret rotated — with the full zero-side-effect contract; restore-and-retry proven | **shipped here** | same commit |
+| Harness — the identity suite now actually runs in full: the un-unref'd hourly mfa-code prune interval in `registerAuthRoutes` was the leaked handle that forced `--test-force-exit`, and that flag silently TRUNCATED execution (measured: 30–49 of the planner file's 78 tests, exit 0, in both per-file and aggregate CI runs). The interval is `unref()`'d, the flag is removed from the test script (both CI call sites go through it), and the aggregate run exits cleanly with a deterministic full tally | **shipped here** | same commit |
 
 Secret delivery (rounds 3–4): `INTERNAL_SERVICE_KEY` reaches
 `web-platform-admin-secrets` DECLARATIVELY — the staging and production
@@ -606,7 +626,7 @@ die immediately — gap E), with nothing deleted.
 
 ---
 
-## Validation record (fifth round — final branch head)
+## Validation record (sixth round — final branch head)
 
 Filled by the final validation pass; every total below was produced against
 the exact SHA named here, never copied from an earlier round.
