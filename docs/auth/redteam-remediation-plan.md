@@ -420,8 +420,8 @@ Extend `e2e/tests/staging/clerk-adult-journeys.spec.ts` and bump
 
 ### R3.3 Update stale certification records — **build**
 
-`docs/auth/clerk-adult-auth-closure.md` still says 18 journeys; the
-workflow, spec, and certification doc must agree. Reconciled — everything now says 21.
+The closure, certification, workflow, and spec journey counts had drifted
+(18/19 at the baseline). Reconciled — everything now says 21.
 
 ### R3.4 Make identity-svc's deployed build observable — **build**
 
