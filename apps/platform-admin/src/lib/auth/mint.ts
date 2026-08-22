@@ -59,16 +59,6 @@ export function isJwtExpired(token: string | undefined): boolean {
  * falls through with no Authorization header and the backend cleanly 401s.
  */
 export async function mintPlatformServiceToken(session: PlatformSession): Promise<string | null> {
-  // Clerk-origin sessions never re-mint (red-team P1-3): Clerk is the
-  // durable credential on that rail, and this BFF cannot verify the live
-  // Clerk session server-side yet, so a re-mint could outlive a Clerk
-  // sign-out/revocation. Returning null surfaces the typed session_expired
-  // → the operator re-exchanges against the live Clerk session instead.
-  // (The original identity-svc token, validated at exchange time, keeps
-  // serving until its own 15-minute expiry — the cookie is capped to match.)
-  // Re-enable only behind a fresh host-side Clerk-binding validation once
-  // the control-plane Clerk UI is mounted.
-  if (session.provider === "clerk") return null;
   const key = await loadPrivateKey();
   if (!key) return null;
   const payload: Record<string, unknown> = {

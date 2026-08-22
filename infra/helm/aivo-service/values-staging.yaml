@@ -142,10 +142,6 @@ env:
   CLERK_SMS_ENABLED: "false"
   CLERK_SOCIAL_ENABLED: "true"
   CLERK_MIGRATION_ENABLED: "true"
-  # WS-R2 — CONTROL-PLANE Clerk exchange: dark (404) until the dedicated
-  # control-plane Clerk instance is provisioned for staging. See the
-  # values-production.yaml comment for the exact variables to set.
-  PLATFORM_CLERK_ENABLED: "false"
   # COMM-007 — staging sends from a sink-routed subdomain address (Postmark
   # sandbox server; SPF/DKIM on staging.aivolearning.com).
   FROM_EMAIL: "noreply@staging.aivolearning.com"

@@ -26,7 +26,7 @@ D1–D5:
 | WS-R1 containment (`platform_surface_required` gate, bridge/legacy hardening, handoff card + interstitial, roleHome split, i18n ×10, mobile terminal reason) | **shipped here** | `fix(auth): platform_surface_required …` |
 | WS-R4 unbound-fetch retirement (4 Node replicas + 8 mobile sites found by the new gate) + `check-unbound-fetch.mjs` CI gate | **shipped here** | `fix(core): retire every stored bare native fetch …` |
 | WS-R3 release gates: J20 journey (matrix now 20, `MIN_JOURNEYS=20`), `platform_prelink` fixture, refusal `next` relay, identity-svc health `sha`, `check-identity-links-writes.mjs` gate, journey-manifest validator wired, doc-count drift fixed | **shipped here** | `feat(release-gates): J20 …` |
-| WS-R2 dedicated platform Clerk rail: identity-svc `/api/auth/platform/clerk-exchange` (instance-pinned, pre-linked platform roles only, MFA-forced, no adoption, no Backend-API dependency) + platform-admin BFF bridge route on the shared MFA/session rails — **dark** behind `PLATFORM_CLERK_ENABLED` | **shipped here (dark)** | `feat(auth): dedicated control-plane Clerk exchange …` |
+| WS-R2 dedicated platform Clerk rail | **REVERTED (third red-team round)** — the revised verdict confirmed what ADR 0022 and the platform-separation spec already said: the control plane stays on AIVO authentication (admin-login/admin-sso-exchange + AIVO MFA + host-only `aivo_platform_session`). The exchange route, BFF bridge, `@clerk/clerk-react` mount, binding cookies, `PlatformSession` Clerk fields, helm/k8s flags, and the J22 lane were all removed | `revert(auth): remove the platform-Clerk subsystem …` |
 | WS-R0 recovery (promote, certify key, adopt admin, comms) and R3.1 staging secret provisioning | **operator, pending** | — |
 
 ### Second red-team round (close-out of the re-review's blocking gaps)
@@ -35,19 +35,19 @@ D1–D5:
 |---|---|---|
 | P1-1 — legacy district door minted a customer session for platform roles (`DISTRICT_ROLES` included PLATFORM_ADMIN; generic MFA completion wrote `aivo_session` unconditionally). Closed at identity-svc (district-login typed 403 + SAML carve-out removed + stored-role gate) AND at every apps/web session writer (raw-role keyed, sealed §17 notice → `/platform-handoff`). Browser journey **J21** (matrix now 21) submits valid platform credentials through the real district form | **shipped here** | `fix(auth): no customer session for platform roles on ANY legacy door` |
 | P1-2 — customer Clerk sessions now carry `clerk {subject, sessionId}`; `getSession` refuses any cookie whose binding differs from the live Clerk context (account switch → re-exchange as the CURRENT identity; rotation → re-bind; pre-binding cookies upgrade through one re-exchange) | **shipped here** | `fix(auth): bind customer Clerk sessions to the exact minting identity` |
-| P1-3 — the platform exchange's verified `{issuer, subject, sessionId}` now rides a sealed, challenge-hash-tied, read-once cookie into `aivo_platform_session` (`provider:"clerk"`); Clerk-origin platform sessions are capped to the 15-minute token life and `mintPlatformServiceToken` refuses to re-mint from them — nothing outlives the token validated at exchange time. Live host-side Clerk re-validation unlocks re-minting later | **shipped here** | `fix(auth): anchor platform Clerk sessions to the verified Clerk identity` |
+| P1-3 — platform-session Clerk anchoring | **REVERTED with the rail** — with no platform-Clerk authentication, there is no Clerk-origin platform session to anchor; the concern is moot by architecture (the control plane authenticates only through AIVO rails) | removed in the same revert |
 | P1-4 — the staging Clerk-matrix guard no longer exits 0: missing prerequisites FAIL journey-evidence (blocking `staging-certified-<SHA>`) unless `STAGING_CLERK_MATRIX_WAIVER` records an explicit reason, published in the job summary | **shipped here** | `fix(release-gates): staging Clerk matrix can no longer be skipped silently` |
-| P1-5 — the admin host's `/login` mounts a runtime-flag-gated Clerk surface (`@clerk/clerk-react`, client-only, Bearer→BFF; no middleware coupling); k8s base carries the dark `PLATFORM_CLERK_ENABLED`/`PLATFORM_CLERK_PUBLISHABLE_KEY`; new `staging-platform-chromium` lane with dark-posture rows + gated **J22** | **shipped here (dark)** | `feat(auth): reachable (flag-gated) Clerk UI on the control plane` |
+| P1-5 — control-plane Clerk UI mount | **REVERTED with the rail** — the "unreachable" finding is resolved by removing the rail, not completing it: no Clerk surface belongs on the admin host | removed in the same revert |
 | P2 — unbound-fetch scanner: whole-file scan (multiline), any-member assignment, brace-adjacent shorthand (verified against all five variant shapes); `/platform-handoff` joins the canonical app-host segments | **shipped here** | `fix(hardening): unbound-fetch scanner variants …` |
-| Journey numbering note: **J21** = legacy district-door containment (in the 21-journey cert matrix); **J22** = control-plane Clerk sign-in (separate `staging-platform-chromium` lane, provisioning-gated) | — | — |
+| Journey numbering note: **J21** = legacy district-door containment (in the 21-journey cert matrix). J22 (control-plane Clerk sign-in) was removed with the platform-Clerk rail | — | — |
 
 Remaining, all operator-gated (no further code closes them): WS-R0 recovery
-(promote, `mode: check`/reseed, privileged adoption), R3.1 staging secret
-provisioning (or the recorded `STAGING_CLERK_MATRIX_WAIVER` until then), the
-dedicated control-plane Clerk instance + the four platform Clerk variables
-(then J22, and the account-switch/sign-out browser journeys on the lit
-staging instance), and D3 (apply the Cloudflare Access terraform, flip
-`CF_ACCESS_ENFORCE`).
+(promote, `mode: check`/reseed), the production customer-migration sequence
+(§8), R3.1 staging secret provisioning (or the recorded
+`STAGING_CLERK_MATRIX_WAIVER` until then, which mints only the
+waiver-marked certification), and D3 (apply the Cloudflare Access
+terraform, flip `CF_ACCESS_ENFORCE`). There is deliberately NO platform
+Clerk instance to provision — see §4.
 
 Verification for the shipped work: identity-svc 602/602 (DB-backed, plus 6
 new platform-exchange tests), apps/web 2493/2493 full suite, platform-admin
@@ -120,34 +120,27 @@ public key, and webhook secret all describe one live instance
   `clerk_secret_key_check_total` outcome=ok on fresh pods, and (b) a fresh
   **unlinked-path** sign-in succeeding (linked users mask a dead key).
 
-### R0.3 Adopt the platform administrator's Clerk identity — **operator**
+### R0.3 Do NOT adopt platform staff into customer Clerk — **policy (third round)**
 
-Flag flips will not link a privileged account (verified: `IDENTIFIER_MATCH_ROLES`
-is PARENT-only regardless of `CLERK_MIGRATION_ENABLED`). The sanctioned path,
-from the production identity-svc ops shell:
+An earlier revision of this plan directed operators to adopt the platform
+administrator's Clerk identity with `--privileged-evidence`. That
+instruction is WITHDRAWN: `pnpm auth:migrate:clerk` migrates CUSTOMER-side
+adult identities only, and platform-plane operators must never hold a
+customer-Clerk `identity_links` row. A platform operator who mistakenly
+signs in through customer Clerk gets the wrong-surface resolution instead —
+`403 platform_surface_required`, control-plane door, zero links, zero
+tokens (third-round gap B). The `--privileged-evidence` rail remains for
+genuinely privileged CUSTOMER roles (e.g. district admins pre-linked ahead
+of tenant cutover), never for `PLATFORM_ADMIN_ROLES`.
 
-```bash
-pnpm auth:migrate:clerk -- --user=<AIVO_USER_UUID> \
-  --adopt-clerk-user=<CLERK_USER_ID> --privileged-evidence=<TICKET>      # dry-run
-# review masked plan, then re-run with --apply
-```
-
-The CLI enforces verified-identifier match, cross-link conflict refusals,
-ledger + `CLERK_MIGRATION_ADOPTED` audit event, and refuses non-PARENT roles
-without `--privileged-evidence` (`clerk-migrate-lib.ts:862–948`). No SQL into
-`identity_links` — ever (runbook §7b).
-
-Note: until WS-R1 lands, a successfully adopted platform admin who signs in
-on the **customer** app will hit the F2 redirect loop. R0.3 unblocks the
-*control-plane* work only in combination with R0.4.
-
-### R0.4 Interim access path — **operator/comms**
+### R0.4 The permanent platform access path — **operator/comms**
 
 Platform administrators use `https://admin.aivolearning.com/login`
 (identity-svc `/api/auth/admin-login`, forced MFA, host-only
-`aivo_platform_session`). This is the supported path today and remains the
-only one until WS-R2 ships. Communicate explicitly that the customer sign-in
-cannot and will not establish a control-plane session.
+`aivo_platform_session`) or the approved enterprise IdP via
+`admin-sso-exchange`. This is the supported path — permanently, by
+architecture (§4). Communicate explicitly that the customer sign-in cannot
+and will not establish a control-plane session.
 
 ---
 
@@ -272,53 +265,45 @@ fallback means R1.1 may also land first without stranding users.
 
 ---
 
-## 4. WS-R2 — Durable Clerk flow for platform administrators — **design → build**
+## 4. WS-R2 — RETIRED: the control plane stays on AIVO authentication
 
-Not started (verified: zero Clerk code in `apps/platform-admin`). This is a
-deliberate follow-on, **not** a blocker for WS-R0/R1 — the admin-login path
-stays fully supported meanwhile. Changing `roleHome` alone can never be the
-fix: the control plane requires a separate host-only session with a
-different audience.
+This workstream originally designed (and a later round built, dark) a
+dedicated Clerk rail for `apps/platform-admin`. The third red-team round
+reversed that direction, and the reversal is correct: ADR 0022 scopes Clerk
+to CUSTOMER adult authentication, and the platform-separation specification
+defines the control plane as an isolated AIVO-authenticated application —
+distinct host, cookie, audience, forced AIVO MFA, Cloudflare Access
+boundary. A second authentication authority on the control plane added
+ambiguity and accidental-enablement risk (and the platform CSP would have
+blocked Clerk's external origins anyway) without adding any capability the
+existing rails lack.
 
-Target flow, all inside `apps/platform-admin` (no shared customer cookie):
+The platform-Clerk subsystem was therefore REMOVED in full (exchange route,
+BFF bridge, UI mount, binding cookies, session fields, helm/k8s flags, J22
+lane). The control plane's two supported flows are, permanently:
 
 ```text
-Clerk session on the platform-admin host
-  → platform-admin BFF verifies the Clerk JWT (issuer + azp pinned to the
-    control-plane host)
-  → dedicated identity-svc exchange: POST /api/auth/platform/clerk-exchange
-  → enforce: platform role only; pre-existing privileged identity_links row
-    (never email/phone adoption — reuse the exchange's staff no-auto-link
-    rule); MFA/assurance policy (Clerk-side MFA claim or step-up via the
-    existing verify-mfa rail, target aal2 parity with admin-login)
-  → mint the platform-audience session exactly as /api/auth/admin-login does
-    today (same claims contract: audience aivo:platform-admin, issuer,
-    mfa:true, aal2)
-  → write host-only aivo_platform_session → /platform
+AIVO work email/password
+    → identity-svc /api/auth/admin-login
+    → identity-svc MFA (forced for every platform role)
+    → host-only, audience-pinned aivo_platform_session
+    → /platform
+
+Approved enterprise IdP
+    → platform-admin OIDC BFF validation
+    → identity-svc /api/auth/admin-sso-exchange (x-internal-key)
+    → platform role enforcement (no JIT provisioning)
+    → isolated platform session
 ```
 
-Design constraints carried over from the verified current state:
+A platform operator who mistakenly authenticates on ANY customer surface
+gets the typed `platform_surface_required` handoff — with no customer
+session, no token, and (for customer Clerk) no identity link created
+(wrong-surface resolution, third-round gap B).
 
-- Audience pinning is enforced in the sealed cookie + `validatePlatformClaims`,
-  not in the identity-svc JWT — keep that contract; if a platform-`aud` JWT
-  claim is added, add it *in addition*, not instead.
-- Separate Clerk instance (or at minimum separate JWT template + authorized
-  parties) for the control-plane host, so a customer-app Clerk token can
-  never pass the platform BFF's verification.
-- Keep the four independent cross-surface barriers intact: cookie name,
-  host-only scope, claim shape, distinct `COOKIE_SECRET` values (the last is
-  operational — add a deployment assertion that the two apps' cookie secrets
-  differ, since the sealing code is identical).
-- Cloudflare Access: apply `infra/cloudflare/platform-admin-access.tf` and
-  flip `CF_ACCESS_ENFORCE=true` (**operator**, own decision D3) — currently
-  written but unapplied, so today's enforced boundary is app-level only.
-- MFA: `MFA_FORCED_ROLES` already forces MFA for every platform role on
-  admin-login; the Clerk path must prove equivalent assurance before the
-  session is written, never after.
-
-Exit criteria: journey J21 (below) green; admin-login retained as the
-break-glass path; runbook `docs/runbooks/platform-admin-deployment.md`
-updated.
+Cloudflare Access (D3) remains the outstanding hardening for this plane:
+apply `infra/cloudflare/platform-admin-access.tf` and flip
+`CF_ACCESS_ENFORCE=true` per overlay.
 
 ---
 
@@ -343,8 +328,11 @@ Extend `e2e/tests/staging/clerk-adult-journeys.spec.ts` and bump
   assert no `aivo_session` cookie is set, the `platform_surface_required`
   card renders with the control-plane CTA, and no customer dashboard route
   is reachable. (Directly certifies WS-R1.)
-- **J21** (with WS-R2) — control-plane login → MFA → host-only
-  `aivo_platform_session` → `/platform`; customer cookie explicitly absent.
+- **J21** — a platform operator's VALID password credentials through the
+  real customer district form: `403 platform_surface_required`, the
+  handoff interstitial, and no `aivo_session` (shipped in the second
+  round; the earlier draft's J21 platform-Clerk journey was retired with
+  the rail).
 - The red-team's other required journeys are already present: real-Chromium
   default `fetch` with a server-side dispatch assertion (core lane +
   `9a6c1ba` regression test), linked parent (J1/J17), unlinked legacy parent
@@ -409,7 +397,7 @@ hazards (undefined receiver → global) and must not be churned.
 |---|---|---|
 | D1 | §17 carve-out: may a *verified* platform-plane identity be shown the control-plane handoff on the customer surface? | **Yes** — disclosure is to authenticated staff only; unauthenticated and customer-role paths keep the non-disclosing 404. Without it, WS-R1 ships with a generic terminal card (loop still dies) |
 | D2 | Should the boot-time Clerk key check gate readiness? | **No** — keep advisory (an api.clerk.com blip must not evict pods; the design comment is right). Rely on `ClerkSecretKeyRejected` first-occurrence page + the deterministic `clerk_key_invalid` fault + R0.2's certification workflow |
-| D3 | Apply the Cloudflare Access terraform and flip `CF_ACCESS_ENFORCE=true`? | **Yes, sequenced with WS-R2** — do not couple it to WS-R1; app-level auth remains the enforced boundary meanwhile |
+| D3 | Apply the Cloudflare Access terraform and flip `CF_ACCESS_ENFORCE=true`? | **Yes** — the outstanding hardening for the AIVO-authenticated control plane; app-level auth remains the enforced boundary meanwhile |
 | D4 | Force-revoke existing platform_admin customer sessions at WS-R1 deploy, or let them age out? | **Age out** — the window is ≤15 min and lands on the interstitial, not the loop. A revocation sweep is not worth the machinery |
 | D5 | Mobile copy for `platform_surface_required`? | **Yes, copy-only** — never deep-link the control plane from mobile |
 
@@ -422,7 +410,7 @@ Day 0 (operator):  R0.1 promote → R0.2 certify key → R0.3 adopt admin → R0
 Day 0–2 (build):   WS-R1 (D1 decided; R1.4+R1.3 → R1.1 → R1.2)
 Day 2+ (operator): R3.1 light the journey lane (full secret set)
 Week 1 (build):    R3.2 J20, R3.3–R3.6, WS-R4
-Week 2+ :          WS-R2 design review → build → J21 → D3 (CF Access)
+Week 2+ :          production migration sequence (§8) → D3 (CF Access)
 ```
 
 Acceptance, one line each:

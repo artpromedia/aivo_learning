@@ -151,21 +151,6 @@ export default defineConfig({
         ...browserLaunch,
       },
     },
-    // Control-plane Clerk rail (red-team P1-5 / plan J22). Deliberately
-    // OUTSIDE the customer certification matrix: it targets the ADMIN host
-    // (E2E_PLATFORM_BASE_URL) and stays gated until the dedicated
-    // control-plane Clerk instance is provisioned (E2E_PLATFORM_CLERK=1).
-    // The dark-posture rows run as soon as the admin host URL exists.
-    {
-      name: "staging-platform-chromium",
-      testMatch: /tests[\\/]staging[\\/]platform-clerk-login\.spec\.ts/,
-      use: {
-        ...devices["Desktop Chrome"],
-        extraHTTPHeaders: {},
-        screenshot: "only-on-failure",
-        ...browserLaunch,
-      },
-    },
   ],
   // With an external target there is nothing to boot — and booting would
   // shadow the deployment under test.

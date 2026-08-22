@@ -32,16 +32,6 @@ export interface PlatformSession {
   /** Session assurance level; high-risk ops require aal2+. */
   assuranceLevel: AssuranceLevel;
   issuedAt: number;
-  /**
-   * Which rail authenticated this session. Absent = password/SSO cookies
-   * minted before this field existed. "clerk" changes lifecycle: the session
-   * is anchored to the Clerk identity below, and the BFF never re-mints a
-   * service token from it after the identity-svc access token expires —
-   * renewal is a fresh Clerk re-exchange (red-team P1-3).
-   */
-  provider?: "password" | "sso" | "clerk";
-  /** For provider "clerk": the exact control-plane Clerk identity (verified by identity-svc) this session came from. */
-  clerk?: { issuer: string; subject: string; sessionId: string };
   /** Epoch ms when the current step-up grant expires (set by /api/auth/step-up). */
   stepUpUntil?: number;
   /** Scope the active step-up grant was minted for (single-purpose). */

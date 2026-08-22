@@ -18,7 +18,7 @@ migration.
 | [clerk-method-capabilities.md](./clerk-method-capabilities.md) | The "uncertified means absent" capability chain: verifier → manifest → start screens; the pre-deploy gate; why a failed optional method can never render |
 | [clerk-adult-auth-closure.md](./clerk-adult-auth-closure.md) | Exact-SHA migration + auth closure artifact: cohort counts, test evidence, collision state, deployed flags, enabled methods, open gates with owners |
 | [clerk-enterprise-sso-transition.md](./clerk-enterprise-sso-transition.md) | Why SAML/OIDC/SCIM stay on AIVO, per-tenant policy, the future Directory Sync path |
-| [redteam-remediation-plan.md](./redteam-remediation-plan.md) | Red-team findings triaged against `9a6c1ba` and the remediation workstreams: operator recovery order, `platform_surface_required` containment, dedicated platform-admin Clerk flow, release-gate corrections |
+| [redteam-remediation-plan.md](./redteam-remediation-plan.md) | Red-team findings triaged against `9a6c1ba` and the remediation workstreams: operator recovery order, `platform_surface_required` containment and wrong-surface handoffs, release-gate corrections (the platform control plane stays on AIVO authentication) |
 
 Fixed references:
 
