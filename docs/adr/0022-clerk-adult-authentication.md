@@ -14,7 +14,17 @@ Adult and learner authentication is owned end-to-end by `services/identity-svc` 
 
 ## Decision — target architecture
 
-Clerk becomes the **authentication** authority for adults only. AIVO keeps every **authorization** and identity-domain responsibility:
+Clerk becomes the **authentication** authority for **customer-facing adults
+only** — parents, caregivers, and customer-organization staff on the
+customer plane (amended 2026-08-22, fifth red-team round: "adults" always
+meant the customer surface; this spells it out). **Platform operators are
+explicitly out of Clerk's scope**: the internal control plane
+(`admin.aivolearning.com`) authenticates with AIVO Auth (password +
+AIVO-owned MFA — TOTP, email OTP, WebAuthn passkeys, recovery codes) or an
+approved enterprise SSO connection, and its sessions live exclusively in
+the host-only `aivo_platform_session` cookie — never a Clerk session,
+never the customer `aivo_session`. AIVO keeps every **authorization** and
+identity-domain responsibility:
 
 ```
 Browser/Mobile ── Clerk (email OTP · SMS OTP · Google/Apple/Microsoft ·
@@ -37,8 +47,9 @@ Downstream services — verifyJWT unchanged; no service learns about Clerk.
 
 | Concern | Authority |
 |---|---|
-| Adult credential verification, MFA at login, social providers, OTP delivery | **Clerk** |
-| Adult contact-method verification state | **Clerk** (AIVO stores a projection in `user_contact_methods`) |
+| **Customer-facing** adult credential verification, MFA at login, social providers, OTP delivery | **Clerk** |
+| Customer-facing adult contact-method verification state | **Clerk** (AIVO stores a projection in `user_contact_methods`) |
+| **Platform-operator (control-plane) authentication** — password + AIVO MFA (TOTP / email OTP / WebAuthn / recovery codes) or an approved enterprise SSO connection; sessions only in the host-only `aivo_platform_session` cookie | **AIVO** (never Clerk — fifth red-team round) |
 | Canonical user identity (UUID), roles, permissions, tenant/school/learner context, invitations, consent, entitlements, impersonation, step-up for privileged operations, learner PIN, SSO/SCIM (existing tenants) | **AIVO** |
 
 Non-negotiables enforced in code:
@@ -92,7 +103,11 @@ Webhooks (`user.created`, `user.updated`, `user.deleted`, session revocation eve
 
 Feature-flagged rollout via `AUTH_PROVIDER=legacy|dual|clerk` (service + web + mobile) and per-tenant `tenants.auth_provider`:
 
-1. Ship dark (`legacy`), run migrations, validate health.
+1. Ship dark (`legacy`), run migrations, validate health *(historical
+   stage — the committed manifests have since pinned `dual` for staging AND
+   production; see the cutover runbook's "Committed state" note. Production
+   is stated as `legacy` nowhere except behind the reviewed flip-back in
+   the rollback runbook §2)*.
 2. `dual`: Clerk UI serves the public `/signin` for parents; legacy remains for district/admin surfaces and non-migrated tenants; the exchange enforces tenant policy.
 3. Migrate existing adults with the resumable CLI (`pnpm auth:migrate:clerk`): CUSTOMER-side adults only — `PLATFORM_ADMIN_ROLES` identities are never migrated into customer Clerk (third red-team round: the control plane stays on AIVO authentication) — learners and `learner_pin_credentials` explicitly excluded, argon2id digests imported without plaintext, AIVO UUID stored as Clerk `external_id`, ledger checkpoints, dry-run by default.
 4. Enterprise tenants migrate individually; SSO/SCIM stay on the existing implementation throughout.

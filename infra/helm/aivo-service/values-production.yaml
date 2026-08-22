@@ -358,8 +358,11 @@ externalSecrets:
     - secretKey: SCIM_TOKEN
       remoteRef: { key: aivo-prod/identity, property: SCIM_TOKEN }
     # --- Clerk adult authentication (ADR 0022) — ID-018/019/022. The Vault
-    #     fields must EXIST before this revision deploys (empty string =
-    #     "Clerk not configured", which is valid while AUTH_PROVIDER=legacy);
+    #     fields must EXIST before this revision deploys — with REAL values:
+    #     this values file pins AUTH_PROVIDER=dual (fifth red-team round),
+    #     and identity-svc fails closed at boot on an empty/missing Clerk
+    #     config (an empty string is valid only under an explicit, reviewed
+    #     legacy override per the rollback runbook section 2);
     #     seed them with the `vault kv patch` commands in
     #     docs/auth/clerk-cutover-runbook.md step 1 — a MISSING field stalls
     #     the whole ExternalSecret sync (fail-closed, nothing partial).

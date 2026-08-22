@@ -15,7 +15,7 @@ closed from the repo) · **build** (code change in this repo) · **decision**
 (explicit sign-off needed before the build lands) · **done at HEAD** (already
 in `9a6c1ba`).
 
-## Current state — definitive (after the fourth red-team round)
+## Current state — definitive (after the fifth red-team round)
 
 These statements describe THIS BRANCH's head and supersede anything below
 that reads differently (older sections are execution history):
@@ -46,6 +46,16 @@ that reads differently (older sections are execution history):
    declaratively (ExternalSecrets in both envs, `/api/ready` fail-closed,
    CI delivery gate), and the platform WebAuthn MFA rail is complete
    end-to-end (doors, BFF, UI, cryptographic ceremony test).
+7. **Every MFA completion mints behind the final mint boundary** (fifth
+   round): both cores reload the user row `FOR UPDATE` inside one
+   transaction, re-run the door authorization on that locked row, and only
+   then consume the factor and write the token/session/admin-session state
+   — a role or surface change racing the completion refuses with zero side
+   effects (no token, no session rows, no cookies, no factor consumed).
+8. **Committed `AUTH_PROVIDER` is `dual` in BOTH environments** (helm
+   values + web overlays). No document claims production runs `legacy`;
+   the only path to `legacy` is the reviewed flip-back in the rollback
+   runbook §2.
 
 ## Execution status (this branch, 2026-08-22)
 
@@ -98,6 +108,19 @@ and this round adds only their deltas. The genuinely new work:
 | P1 — platform WebAuthn MFA complete: internal-key-gated `POST /api/auth/admin/mfa/webauthn/login/{options,verify}` (timing-safe key check; platform-stamped challenges + platform-role holders only; ceremony token carries `authSurface: platform` across the hop; same success contract as `admin/verify-mfa`); platform BFF routes `/api/auth/mfa/webauthn/{options,verify}` mint ONLY the host-only `aivo_platform_session`; `MfaForm` renders the server-issued factor (passkey ceremony via `@simplewebauthn/browser` `startAuthentication`, OTP for email/TOTP, email-only resend) with a recovery-code fallback in every mode. Proven by a full CRYPTOGRAPHIC software-authenticator ceremony test (P-256/COSE/DER, counter advance asserted) plus BFF cookie-surface and per-mode form render tests | **shipped here** | `feat(auth): complete the platform WebAuthn MFA rail …` |
 | P1 — waiver-marker delta: production waiver acceptance now also requires `clerk_waiver_expiry` (valid UTC `YYYY-MM-DD`; an expired date refuses with its own error — a lapsed approval never promotes), recorded in the job summary next to the ticket; and `scripts/ci/check-certification-marker-invariants.mjs` statically proves the marker invariants against the workflow sources (matrix success → clean marker; waiver → distinct marker only, flag exported before `exit 0`, every certify tag uses the one derived marker; missing prereqs without waiver → workflow fails; production refuses a waiver-only build without the input, ticket, and unexpired expiry). Wired into the ci.yml verify job; proven against three seeded regressions | **shipped here** | `fix(release-gates): waiver expiry input + static marker-invariant gate …` |
 | P1 — exact-binding delta: a Clerk-backed cookie that FAILS verification (Clerk gone, wrong identity, refused or transport-failed re-exchange, rollback) is now CLEARED wherever cookie mutation is allowed (route handlers/actions; server components stay fail-closed-null and the next mutable context clears it). Tests added for the transport-failure re-exchange and the clearing/immutable-context matrix; the `439c94d` exact-equality + mint-refusal behavior is unchanged | **shipped here** | `fix(auth): clear a Clerk-backed cookie that fails verification …` |
+
+### Fifth red-team round (delta at `ed0af5e`: final authorization race + final records)
+
+The accepted architecture was frozen again (customer-only Clerk, AIVO
+control plane, surface-bound MFA, declarative secret delivery, distinct
+waiver, exact binding, boundFetch) — this round adds no features, only the
+final race fix and record corrections:
+
+| Gap | State | Commit |
+|---|---|---|
+| P0 — final MFA mint-boundary authorization: `completeMfaLogin` AND `webauthnLoginVerifyCore` now finish through one `finalizeVerifiedMfaMint` boundary — the user row is reloaded `FOR UPDATE` inside a single transaction, the door authorization re-runs on that LOCKED row (platform door: platform challenge AND still `isPlatformRole`; customer door: customer challenge AND still not platform), and only then the factor is consumed (email-OTP `used=false` guard, recovery code via the two-phase find/consume split, WebAuthn counter) and the token/sessions/admin_sessions state is written. Nothing mints from the pre-verification user object; a failed recheck refuses BEFORE any write (typed contract on customer doors, `wrong_surface` on platform doors, `ADMIN_LOGIN_FAILURE` boundary audit); a mid-mint failure rolls the factor back. The deterministic `mfaMintBoundaryTestHook` (test-mode only) flips the role between verification and the locked recheck on all six rails; the suite asserts every refusal absence (token, sessions row, admin_sessions row, cookies, counter, OTP/recovery consumption) and that the SAME factor completes after restore | **shipped here** | `fix(identity): final MFA mint boundary — locked reauthorization + one-transaction side effects` |
+| Doc — committed production `AUTH_PROVIDER` is `dual`: the cutover runbook now opens with the committed state (both envs pin `dual`; a dark/`legacy` posture requires the reviewed rollback-runbook §2 flip-back), step 1/5 no longer claim the values files carry `legacy` or that a production flip is pending, §8 preflight verifies tenant policies instead of a false `legacy`-everywhere precondition, and the helm/ESO comments say real Clerk values must exist before rollout (dual fails closed at boot) | **shipped here** | `docs(auth): production migration sequence tells the committed dual truth …` |
+| Doc — ADR 0022 decision + authority table now say it outright: Clerk authenticates **customer-facing** adults; platform operators remain on AIVO Auth + AIVO MFA + approved enterprise SSO with sessions only in the host-only `aivo_platform_session` (new authority-table row, decision amended) | **shipped here** | same docs commit |
 
 Secret delivery (rounds 3–4): `INTERNAL_SERVICE_KEY` reaches
 `web-platform-admin-secrets` DECLARATIVELY — the staging and production
@@ -522,17 +545,24 @@ tenant policies back to `legacy` ends the exposure (Clerk-backed cookies
 die immediately — gap E), with nothing deleted.
 
 1. **Preflight** — production `/api/health` `sha` equals the promoted
-   `staging-certified-<sha>` digest (no waiver marker); `AUTH_PROVIDER` is
-   `legacy` everywhere; `CLERK_MIGRATION_ENABLED` unset/false;
+   `staging-certified-<sha>` digest (no waiver marker). The COMMITTED
+   production manifests pin `AUTH_PROVIDER=dual` (fifth red-team round:
+   `infra/helm/aivo-service/values-production.yaml` and the web production
+   overlay both carry `dual` — production is NOT `legacy`, and this
+   sequence must not assume it is; the only path back to `legacy` is the
+   reviewed flip-back in `docs/auth/clerk-rollback-runbook.md` §2). Verify
+   instead: every `tenants.auth_provider` is still `legacy` (per-tenant
+   policy closed), `CLERK_MIGRATION_ENABLED` unset/false,
    `web-platform-admin-secrets` carries `INTERNAL_SERVICE_KEY` (round 3)
    and the platform-admin pod is Ready.
 2. **Certify the production Clerk key** (R0.2) — run the key-certification
    workflow against the production instance; record the evidence; the
    deterministic `clerk_key_invalid` fault page stays wired.
-3. **Flip `AUTH_PROVIDER=dual`** on identity-svc + web with every
-   `tenants.auth_provider` still `legacy` — legacy logins byte-identical,
-   the exchange enforces per-tenant policy (still closed), typed
-   wrong-surface contracts spot-checked on the live doors.
+3. **Confirm the committed `dual` posture** on identity-svc + web (the
+   `dual` flip is already in the committed manifests — see step 1) with
+   every `tenants.auth_provider` still `legacy` — legacy logins
+   byte-identical, the exchange enforces per-tenant policy (still closed),
+   typed wrong-surface contracts spot-checked on the live doors.
 4. **Dry-run the migration CLI** (`pnpm auth:migrate:clerk`, dry-run
    default) — review ledger plan counts and confirm the plan contains ZERO
    `PLATFORM_ADMIN_ROLES` identities (customer-side adults only, per the
@@ -576,7 +606,7 @@ die immediately — gap E), with nothing deleted.
 
 ---
 
-## Validation record (fourth round — final branch head)
+## Validation record (fifth round — final branch head)
 
 Filled by the final validation pass; every total below was produced against
 the exact SHA named here, never copied from an earlier round.
