@@ -59,7 +59,9 @@ test("issueStepUpToken mints an AAL2 token that isRecentMfa accepts", async () =
     "webauthn",
   );
   const claims = await verifyJWT<StepUpTokenClaims>(token);
-  assert.deepEqual(claims.amr, ["pwd", "mfa"]);
+  // Honest amr (round 7): a passkey completion claims hwk+mfa — never
+  // "pwd", which this exchange does not prove.
+  assert.deepEqual(claims.amr, ["hwk", "mfa"]);
   assert.equal((claims as any).acr, "aal2");
   const nowSec = Math.floor(Date.now() / 1000);
   assert.equal(isRecentMfa(claims, 300, nowSec).ok, true);
