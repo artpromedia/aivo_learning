@@ -27,8 +27,27 @@ D1–D5:
 | WS-R4 unbound-fetch retirement (4 Node replicas + 8 mobile sites found by the new gate) + `check-unbound-fetch.mjs` CI gate | **shipped here** | `fix(core): retire every stored bare native fetch …` |
 | WS-R3 release gates: J20 journey (matrix now 20, `MIN_JOURNEYS=20`), `platform_prelink` fixture, refusal `next` relay, identity-svc health `sha`, `check-identity-links-writes.mjs` gate, journey-manifest validator wired, doc-count drift fixed | **shipped here** | `feat(release-gates): J20 …` |
 | WS-R2 dedicated platform Clerk rail: identity-svc `/api/auth/platform/clerk-exchange` (instance-pinned, pre-linked platform roles only, MFA-forced, no adoption, no Backend-API dependency) + platform-admin BFF bridge route on the shared MFA/session rails — **dark** behind `PLATFORM_CLERK_ENABLED` | **shipped here (dark)** | `feat(auth): dedicated control-plane Clerk exchange …` |
-| WS-R2 residual: dedicated control-plane Clerk **instance** provisioning, Clerk UI mount on the admin host, J21 browser journey, D3 (Cloudflare Access apply) | **operator + build, pending** | — |
 | WS-R0 recovery (promote, certify key, adopt admin, comms) and R3.1 staging secret provisioning | **operator, pending** | — |
+
+### Second red-team round (close-out of the re-review's blocking gaps)
+
+| Gap | State | Commit |
+|---|---|---|
+| P1-1 — legacy district door minted a customer session for platform roles (`DISTRICT_ROLES` included PLATFORM_ADMIN; generic MFA completion wrote `aivo_session` unconditionally). Closed at identity-svc (district-login typed 403 + SAML carve-out removed + stored-role gate) AND at every apps/web session writer (raw-role keyed, sealed §17 notice → `/platform-handoff`). Browser journey **J21** (matrix now 21) submits valid platform credentials through the real district form | **shipped here** | `fix(auth): no customer session for platform roles on ANY legacy door` |
+| P1-2 — customer Clerk sessions now carry `clerk {subject, sessionId}`; `getSession` refuses any cookie whose binding differs from the live Clerk context (account switch → re-exchange as the CURRENT identity; rotation → re-bind; pre-binding cookies upgrade through one re-exchange) | **shipped here** | `fix(auth): bind customer Clerk sessions to the exact minting identity` |
+| P1-3 — the platform exchange's verified `{issuer, subject, sessionId}` now rides a sealed, challenge-hash-tied, read-once cookie into `aivo_platform_session` (`provider:"clerk"`); Clerk-origin platform sessions are capped to the 15-minute token life and `mintPlatformServiceToken` refuses to re-mint from them — nothing outlives the token validated at exchange time. Live host-side Clerk re-validation unlocks re-minting later | **shipped here** | `fix(auth): anchor platform Clerk sessions to the verified Clerk identity` |
+| P1-4 — the staging Clerk-matrix guard no longer exits 0: missing prerequisites FAIL journey-evidence (blocking `staging-certified-<SHA>`) unless `STAGING_CLERK_MATRIX_WAIVER` records an explicit reason, published in the job summary | **shipped here** | `fix(release-gates): staging Clerk matrix can no longer be skipped silently` |
+| P1-5 — the admin host's `/login` mounts a runtime-flag-gated Clerk surface (`@clerk/clerk-react`, client-only, Bearer→BFF; no middleware coupling); k8s base carries the dark `PLATFORM_CLERK_ENABLED`/`PLATFORM_CLERK_PUBLISHABLE_KEY`; new `staging-platform-chromium` lane with dark-posture rows + gated **J22** | **shipped here (dark)** | `feat(auth): reachable (flag-gated) Clerk UI on the control plane` |
+| P2 — unbound-fetch scanner: whole-file scan (multiline), any-member assignment, brace-adjacent shorthand (verified against all five variant shapes); `/platform-handoff` joins the canonical app-host segments | **shipped here** | `fix(hardening): unbound-fetch scanner variants …` |
+| Journey numbering note: **J21** = legacy district-door containment (in the 21-journey cert matrix); **J22** = control-plane Clerk sign-in (separate `staging-platform-chromium` lane, provisioning-gated) | — | — |
+
+Remaining, all operator-gated (no further code closes them): WS-R0 recovery
+(promote, `mode: check`/reseed, privileged adoption), R3.1 staging secret
+provisioning (or the recorded `STAGING_CLERK_MATRIX_WAIVER` until then), the
+dedicated control-plane Clerk instance + the four platform Clerk variables
+(then J22, and the account-switch/sign-out browser journeys on the lit
+staging instance), and D3 (apply the Cloudflare Access terraform, flip
+`CF_ACCESS_ENFORCE`).
 
 Verification for the shipped work: identity-svc 602/602 (DB-backed, plus 6
 new platform-exchange tests), apps/web 2493/2493 full suite, platform-admin
