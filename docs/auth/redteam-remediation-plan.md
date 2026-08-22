@@ -27,7 +27,7 @@ D1–D5:
 | WS-R4 unbound-fetch retirement (4 Node replicas + 8 mobile sites found by the new gate) + `check-unbound-fetch.mjs` CI gate | **shipped here** | `fix(core): retire every stored bare native fetch …` |
 | WS-R3 release gates: J20 journey (matrix now 20, `MIN_JOURNEYS=20`), `platform_prelink` fixture, refusal `next` relay, identity-svc health `sha`, `check-identity-links-writes.mjs` gate, journey-manifest validator wired, doc-count drift fixed | **shipped here** | `feat(release-gates): J20 …` |
 | WS-R2 dedicated platform Clerk rail | **REVERTED (third red-team round)** — the revised verdict confirmed what ADR 0022 and the platform-separation spec already said: the control plane stays on AIVO authentication (admin-login/admin-sso-exchange + AIVO MFA + host-only `aivo_platform_session`). The exchange route, BFF bridge, `@clerk/clerk-react` mount, binding cookies, `PlatformSession` Clerk fields, helm/k8s flags, and the J22 lane were all removed | `revert(auth): remove the platform-Clerk subsystem …` |
-| WS-R0 recovery (promote, certify key, adopt admin, comms) and R3.1 staging secret provisioning | **operator, pending** | — |
+| WS-R0 recovery (promote, certify key, comms — the R0.3 admin adoption was WITHDRAWN in the third round) and R3.1 staging secret provisioning | **operator, pending** | — |
 
 ### Second red-team round (close-out of the re-review's blocking gaps)
 
@@ -52,6 +52,7 @@ D1–D5:
 | P2 — rollback fail-closed: under `AUTH_PROVIDER=legacy` a Clerk-backed `aivo_session` cookie is now INVALID (`verifyClerkBackedSession` returns null instead of serving it unverified until expiry) — matching ADR 0022's rollback contract ("Clerk-mode cookies are self-invalidating"). Plain legacy cookies are untouched; the person signs in again through the legacy door | **shipped here** | `fix(auth): rollback fail-closed …` |
 | P2 — exact Clerk binding: the bridge 401s when the runtime cannot name the live Clerk sessionId (subject AND sessionId both required to mint; the `?? ""` partial binding is gone), and `getSession` requires exact non-empty equality on BOTH fields — a runtime without a sessionId serves nothing (no subject-only fallback, no re-bind), a partial/empty binding is never served as-is (one re-exchange makes it exact), a failed re-exchange stays null | **shipped here** | `fix(auth): exact Clerk session binding …` |
 | P2 — distinct waiver certification marker: a staging run whose Clerk matrix was waived mints `staging-certified-with-clerk-waiver-<sha>` INSTEAD of the clean marker (journey-evidence exports `clerk_waived`; certify fails loud if the flag is missing). deploy-production promotes the waiver marker ONLY when dispatched with `accept_clerk_waiver=true` + a `clerk_waiver_ticket` (who approved, until when) — both recorded in the job summary alongside every image that promoted under the waiver | **shipped here** | `fix(release-gates): waived staging runs mint a distinct certification marker …` |
+| P2 — ADR 0022 reconciled to the shipped (stricter) policy: identifier-based migration is **PARENT only** (rules 4–5 amended 2026-08-22; CAREGIVER/TEACHER/THERAPIST reach Clerk via invitations or the ledger), a unique platform-identity match is documented as the typed 403 hand-off (not a 409 review), and this plan's §8 now carries the 9-step production migration sequence with per-step rollback. The migration CLI also ENFORCES the withdrawn adoption in code: the bulk planner excludes `PLATFORM_ADMIN_ROLES` at load (`platform_role_never_migrated` — no plan entry, ledger row, or Clerk API call), and `planAdoption` refuses them unconditionally (`platform_role_never_adopted` — `--privileged-evidence` does not apply) | **shipped here** | `fix(auth): the migration CLI never migrates or adopts a platform identity; ADR 0022 reconciled …` |
 
 Operator note (round 3): the `web-platform-admin-secrets` Secret in BOTH
 staging and production must gain `INTERNAL_SERVICE_KEY` (same value as
@@ -66,11 +67,16 @@ waiver-marked certification), and D3 (apply the Cloudflare Access
 terraform, flip `CF_ACCESS_ENFORCE`). There is deliberately NO platform
 Clerk instance to provision — see §4.
 
-Verification for the shipped work: identity-svc 602/602 (DB-backed, plus 6
-new platform-exchange tests), apps/web 2493/2493 full suite, platform-admin
-244/244, ops-alerts/audit/integration/problem-session suites green,
-`playwright --list` enumerates exactly 20 Clerk journeys, all three new CI
-gates pass on the tree and were proven to catch seeded violations.
+Verification for the shipped work (after the third round): identity-svc
+**610/610** (DB-backed — includes the new wrong-surface resolution case,
+the google-door suite, the accept-invite platform-collision case, and the
+4-case MFA surface-binding suite), apps/web **2506/2506** full suite,
+platform-admin **244/244**, ops-alerts/audit/integration/problem-session
+suites green, `playwright --list` enumerates exactly **21** Clerk journeys
+(J20 reworked to the unlinked-platform seed with `expectedLinks: 0`; J21 =
+district-door containment), the journey-manifest validator is green, all
+three CI gates pass on the tree, and both deploy workflows parse with the
+round-3 marker logic.
 
 ---
 
@@ -423,27 +429,81 @@ hazards (undefined receiver → global) and must not be churned.
 ## 8. Sequencing and acceptance
 
 ```text
-Day 0 (operator):  R0.1 promote → R0.2 certify key → R0.3 adopt admin → R0.4 comms
-Day 0–2 (build):   WS-R1 (D1 decided; R1.4+R1.3 → R1.1 → R1.2)
-Day 2+ (operator): R3.1 light the journey lane (full secret set)
-Week 1 (build):    R3.2 J20, R3.3–R3.6, WS-R4
-Week 2+ :          production migration sequence (§8) → D3 (CF Access)
+Day 0 (operator):  R0.1 promote → R0.2 certify key → R0.4 comms
+                   (R0.3 adoption WITHDRAWN, third round — platform staff
+                    are never adopted into customer Clerk)
+Day 0–2 (build):   WS-R1 (D1 decided; R1.4+R1.3 → R1.1 → R1.2)   [shipped]
+Day 2+ (operator): R3.1 light the journey lane (full secret set) +
+                   INTERNAL_SERVICE_KEY into web-platform-admin-secrets
+Week 1 (build):    R3.2 J20/J21, R3.3–R3.6, WS-R4, round-3 gaps A–H [shipped]
+Week 2+ :          production migration sequence (§8, 9 steps) → D3 (CF Access)
 ```
 
-Acceptance, one line each:
+Acceptance, one line each (updated after the third round):
 
 1. **R0** `GET /api/health` on production returns the promoted SHA; a fresh
-   unlinked-parent sign-in reaches the parent dashboard; the adopted platform
-   admin signs in at `admin.aivolearning.com` with MFA.
-2. **R1** A pre-linked PLATFORM_ADMIN completing Clerk sign-in on the
-   customer app receives 403 `platform_surface_required`, no `aivo_session`,
-   no access token, and sees the handoff card; district/school/sped logins
-   are byte-identical to before.
-3. **R3** `deploy-staging` journey-evidence runs 20+ journeys, zero skips,
-   as a hard gate for the staging-certified marker.
-4. **R2** A platform administrator authenticates with Clerk on the
-   control-plane host, satisfies MFA policy, and lands on `/platform` with a
-   host-only `aivo_platform_session`; the customer app plays no part.
+   unlinked-parent sign-in reaches the parent dashboard; the platform
+   admin signs in at `admin.aivolearning.com` with AIVO credentials + MFA
+   (completed through the internal-key-gated door — never customer Clerk).
+2. **R1/round 3** ANY platform identity — linked or UNLINKED — presenting on
+   ANY customer door (Clerk exchange, public login, district login,
+   SAML/OIDC, Google, invite acceptance, MFA/WebAuthn completion) receives
+   the one typed contract `403 {error: "platform_surface_required", next}`,
+   no `aivo_session`, no access token, no link/ledger write, and the audit
+   row; district/school/sped customer logins are byte-identical to before.
+3. **R3** `deploy-staging` journey-evidence runs all 21 journeys, zero
+   skips, as a hard gate for the `staging-certified-<sha>` marker; a waived
+   run mints only `staging-certified-with-clerk-waiver-<sha>`, which
+   production accepts solely via `accept_clerk_waiver=true` + a recorded
+   `clerk_waiver_ticket`.
+4. **Rollback** With `AUTH_PROVIDER=legacy`, every Clerk-backed
+   `aivo_session` is refused immediately (no un-revocable tail), plain
+   legacy sessions keep working, and the bridge answers 503.
+
+### Production customer-migration sequence (operator, 9 steps)
+
+Each step has a stop/rollback: at ANY point, `AUTH_PROVIDER=legacy` +
+tenant policies back to `legacy` ends the exposure (Clerk-backed cookies
+die immediately — gap E), with nothing deleted.
+
+1. **Preflight** — production `/api/health` `sha` equals the promoted
+   `staging-certified-<sha>` digest (no waiver marker); `AUTH_PROVIDER` is
+   `legacy` everywhere; `CLERK_MIGRATION_ENABLED` unset/false;
+   `web-platform-admin-secrets` carries `INTERNAL_SERVICE_KEY` (round 3)
+   and the platform-admin pod is Ready.
+2. **Certify the production Clerk key** (R0.2) — run the key-certification
+   workflow against the production instance; record the evidence; the
+   deterministic `clerk_key_invalid` fault page stays wired.
+3. **Flip `AUTH_PROVIDER=dual`** on identity-svc + web with every
+   `tenants.auth_provider` still `legacy` — legacy logins byte-identical,
+   the exchange enforces per-tenant policy (still closed), typed
+   wrong-surface contracts spot-checked on the live doors.
+4. **Dry-run the migration CLI** (`pnpm auth:migrate:clerk`, dry-run
+   default) — review ledger plan counts and confirm the plan contains ZERO
+   `PLATFORM_ADMIN_ROLES` identities (customer-side adults only, per the
+   amended ADR and the withdrawn R0.3 adoption).
+5. **Execute the CLI for the pilot cohort** (B2C family tenants first) —
+   argon2id digests imported without plaintext, ledger checkpoints
+   verified, `identity_links` spot-checked against the ledger.
+6. **Cut over the pilot tenants** (`tenants.auth_provider = 'clerk'`) —
+   run the production smoke of the journey matrix's invariants (parent
+   sign-in, wrong-surface refusals, J18-style isolation); watch the
+   exchange fault metrics and the `PLATFORM_SURFACE_REFUSED` /
+   `ADMIN_LOGIN_FAILURE(platform_surface)` audit streams (steady state:
+   zero).
+7. **Progressive tenant migration** — remaining B2C, then opted-in
+   district tenants individually (district staff arrive via invitations or
+   the ledger, never identifier match; SSO/SCIM tenants stay on their
+   existing rails throughout).
+8. **Open public parent bootstrap** (`CLERK_PARENT_SIGNUP_ENABLED=true`)
+   once support runbooks are live. `CLERK_MIGRATION_ENABLED` stays FALSE in
+   production — resolution remains links/ledger/invitations (+ the
+   PARENT-only identifier path only if that flag is ever deliberately
+   revisited).
+9. **Retirement review** — after the rollback window with zero unexplained
+   refusal-audit events: retire legacy password login per migrated tenant
+   (hashes retained per ADR), keep `dual` until the final tenant cutover,
+   then schedule the legacy-door retirement decision as its own change.
 
 ---
 
