@@ -4666,20 +4666,17 @@ export async function registerAuthRoutes(app: FastifyInstance) {
   );
 
   // ── WebAuthn login ─────────────────────────────────────────────────────────
+  // Same two-door split as completeMfaLogin (red-team rounds 3–4): the public
+  // doors refuse platform-plane ceremonies with the typed contract; the
+  // internal-key-gated admin doors open ONLY platform-stamped ceremonies for
+  // (still) platform-role holders. One shared core per hop so the planes
+  // can never drift.
 
-  app.post(
-    "/api/auth/mfa/webauthn/login/options",
-    {
-      schema: {
-        tags: ["MFA"],
-        body: {
-          type: "object",
-          required: ["mfaToken"],
-          properties: { mfaToken: { type: "string" } },
-        },
-      },
-    },
-    async (req, reply) => {
+  const webauthnLoginOptionsCore = async (
+    req: any,
+    reply: any,
+    door: "customer" | "platform",
+  ) => {
       const { mfaToken } = req.body as any;
       const db = (app as any).db;
       let payload: any;
@@ -4692,18 +4689,28 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (await isMfaLocked(db, payload.sub))
         return reply.status(429).send({ error: "Account temporarily locked" });
 
-      // Customer door: a platform-plane challenge (or holder) never even
-      // opens a ceremony here (red-team round 3).
       const [holder] = await db
         .select({ role: users.role })
         .from(users)
         .where(eq(users.id, payload.sub))
         .limit(1);
-      if (holder && (payload.authSurface === "platform" || isPlatformRole(holder.role))) {
-        return reply.status(403).send({
-          error: "platform_surface_required",
-          next: platformAdminLoginUrl(),
-        });
+      if (door === "customer") {
+        // Customer door: a platform-plane challenge (or holder) never even
+        // opens a ceremony here (red-team round 3).
+        if (holder && (payload.authSurface === "platform" || isPlatformRole(holder.role))) {
+          return reply.status(403).send({
+            error: "platform_surface_required",
+            next: platformAdminLoginUrl(),
+          });
+        }
+      } else if (
+        payload.authSurface !== "platform" ||
+        !holder ||
+        !isPlatformRole(holder.role)
+      ) {
+        // Platform door: only a platform-stamped challenge held by a (still)
+        // platform-role identity opens a ceremony.
+        return reply.status(403).send({ error: "wrong_surface" });
       }
 
       const creds = await db
@@ -4731,22 +4738,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         authSurface: payload.authSurface,
       });
       return { options, challengeToken };
-    },
-  );
+  };
 
-  app.post(
-    "/api/auth/mfa/webauthn/login/verify",
-    {
-      schema: {
-        tags: ["MFA"],
-        body: {
-          type: "object",
-          required: ["challengeToken", "response"],
-          properties: { challengeToken: { type: "string" }, response: { type: "object" } },
-        },
-      },
-    },
-    async (req, reply) => {
+  const webauthnLoginVerifyCore = async (
+    req: any,
+    reply: any,
+    door: "customer" | "platform",
+  ) => {
       const { challengeToken, response } = req.body as any;
       const db = (app as any).db;
       let challenge: { userId: string; challenge: string; authSurface?: AuthSurface };
@@ -4759,18 +4757,26 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (await isMfaLocked(db, challenge.userId))
         return reply.status(429).send({ error: "Account temporarily locked" });
 
-      // Customer door: refuse a platform-plane ceremony BEFORE touching the
-      // credential (no counter bump, no session — red-team round 3).
+      // Surface gate BEFORE touching the credential (no counter bump, no
+      // session — red-team rounds 3–4).
       const [holder] = await db
         .select({ role: users.role })
         .from(users)
         .where(eq(users.id, challenge.userId))
         .limit(1);
-      if (holder && (challenge.authSurface === "platform" || isPlatformRole(holder.role))) {
-        return reply.status(403).send({
-          error: "platform_surface_required",
-          next: platformAdminLoginUrl(),
-        });
+      if (door === "customer") {
+        if (holder && (challenge.authSurface === "platform" || isPlatformRole(holder.role))) {
+          return reply.status(403).send({
+            error: "platform_surface_required",
+            next: platformAdminLoginUrl(),
+          });
+        }
+      } else if (
+        challenge.authSurface !== "platform" ||
+        !holder ||
+        !isPlatformRole(holder.role)
+      ) {
+        return reply.status(403).send({ error: "wrong_surface" });
       }
 
       const responseId =
@@ -4864,6 +4870,57 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         accessToken,
         mustChangePassword: computeMustChangePassword(user),
       };
+  };
+
+  const webauthnOptionsSchema = {
+    tags: ["MFA"],
+    body: {
+      type: "object",
+      required: ["mfaToken"],
+      properties: { mfaToken: { type: "string" } },
+    },
+  };
+  const webauthnVerifySchema = {
+    tags: ["MFA"],
+    body: {
+      type: "object",
+      required: ["challengeToken", "response"],
+      properties: { challengeToken: { type: "string" }, response: { type: "object" } },
+    },
+  };
+
+  app.post("/api/auth/mfa/webauthn/login/options", { schema: webauthnOptionsSchema }, (req, reply) =>
+    webauthnLoginOptionsCore(req, reply, "customer"),
+  );
+  app.post("/api/auth/mfa/webauthn/login/verify", { schema: webauthnVerifySchema }, (req, reply) =>
+    webauthnLoginVerifyCore(req, reply, "customer"),
+  );
+
+  // Control-plane WebAuthn ceremony doors (red-team round 4, gap B): the
+  // platform BFF completes a passkey second factor here — same internal-key
+  // gate as admin/verify-mfa, same success contract, and only a
+  // platform-stamped challenge held by a platform-role identity ever opens
+  // or completes a ceremony.
+  app.post(
+    "/api/auth/admin/mfa/webauthn/login/options",
+    { schema: webauthnOptionsSchema },
+    async (req, reply) => {
+      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      if (internalServiceTokenCandidates().length === 0 || !timingSafeInternalKeyMatch(provided)) {
+        return reply.status(401).send({ error: "unauthorized" });
+      }
+      return webauthnLoginOptionsCore(req, reply, "platform");
+    },
+  );
+  app.post(
+    "/api/auth/admin/mfa/webauthn/login/verify",
+    { schema: webauthnVerifySchema },
+    async (req, reply) => {
+      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      if (internalServiceTokenCandidates().length === 0 || !timingSafeInternalKeyMatch(provided)) {
+        return reply.status(401).send({ error: "unauthorized" });
+      }
+      return webauthnLoginVerifyCore(req, reply, "platform");
     },
   );
 

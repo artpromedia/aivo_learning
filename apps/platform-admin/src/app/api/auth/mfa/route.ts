@@ -1,12 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { platformVerifyMfa } from "@/lib/auth/identity";
+import { buildVerifiedPlatformSession } from "@/lib/auth/mfa-complete";
 import { writePlatformSession } from "@/lib/auth/session";
-import { SESSION } from "@/lib/env";
-import type { PlatformSession } from "@/lib/auth/claims";
 
 const MFA_CHALLENGE_COOKIE = "aivo_platform_mfa_challenge";
+const MFA_METHOD_COOKIE = "aivo_platform_mfa_method";
 
+/**
+ * Code-based platform MFA completion: email OTP, TOTP, or a recovery code —
+ * identity-svc's internal-key-gated admin door accepts all three under the
+ * same `{ mfaToken, code }` body. The passkey factor completes through
+ * /api/auth/mfa/webauthn/* instead.
+ */
 export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as { code?: string };
   const store = await cookies();
@@ -26,20 +32,8 @@ export async function POST(req: NextRequest) {
   }
 
   store.delete(MFA_CHALLENGE_COOKIE);
+  store.delete(MFA_METHOD_COOKIE);
 
-  const session: PlatformSession = {
-    userId: result.userId,
-    role: result.role,
-    tenantId: result.tenantId ?? null,
-    accessToken: result.accessToken,
-    permissions: result.permissions,
-    name: result.name,
-    audience: SESSION.audience,
-    issuer: SESSION.issuer,
-    mfa: true,
-    assuranceLevel: "aal2",
-    issuedAt: Math.floor(Date.now() / 1000),
-  };
-  await writePlatformSession(session);
+  await writePlatformSession(buildVerifiedPlatformSession(result));
   return NextResponse.json({ next: "/platform" });
 }

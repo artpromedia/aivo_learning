@@ -308,6 +308,206 @@ test(
   },
 );
 
+// ── Platform WebAuthn ceremony (red-team round 4, gap B) ────────────────────
+//
+// A minimal SOFTWARE AUTHENTICATOR: P-256 keypair, COSE-encoded public key
+// stored as the credential, and a signed assertion over
+// authenticatorData || SHA-256(clientDataJSON) — enough for
+// @simplewebauthn/server's verifyAuthenticationResponse to accept the
+// ceremony cryptographically, so the test proves the WHOLE platform rail,
+// not just the gates.
+
+const RP_ID = "localhost";
+const ORIGIN = "https://admin.test";
+
+function coseFromEcJwk(jwk: { x?: string; y?: string }): Buffer {
+  const x = Buffer.from(jwk.x!, "base64url");
+  const y = Buffer.from(jwk.y!, "base64url");
+  // CBOR map {1:2 (kty EC2), 3:-7 (ES256), -1:1 (P-256), -2:x, -3:y}
+  return Buffer.concat([
+    Buffer.from([0xa5, 0x01, 0x02, 0x03, 0x26, 0x20, 0x01, 0x21, 0x58, 0x20]),
+    x,
+    Buffer.from([0x22, 0x58, 0x20]),
+    y,
+  ]);
+}
+
+function makeSoftwareAuthenticator() {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("ec", { namedCurve: "P-256" });
+  const jwk = publicKey.export({ format: "jwk" }) as { x?: string; y?: string };
+  const credentialId = crypto.randomBytes(32).toString("base64url");
+  const cosePublicKey = coseFromEcJwk(jwk).toString("base64");
+  function signAssertion(challengeB64url: string, counter: number) {
+    const clientDataJSON = Buffer.from(
+      JSON.stringify({
+        type: "webauthn.get",
+        challenge: challengeB64url,
+        origin: ORIGIN,
+        crossOrigin: false,
+      }),
+    );
+    const rpIdHash = crypto.createHash("sha256").update(RP_ID).digest();
+    const flags = Buffer.from([0x01]); // UP (requireUserVerification is false)
+    const counterBuf = Buffer.alloc(4);
+    counterBuf.writeUInt32BE(counter);
+    const authenticatorData = Buffer.concat([rpIdHash, flags, counterBuf]);
+    const clientDataHash = crypto.createHash("sha256").update(clientDataJSON).digest();
+    const signature = crypto
+      .createSign("SHA256")
+      .update(Buffer.concat([authenticatorData, clientDataHash]))
+      .sign(privateKey);
+    return {
+      id: credentialId,
+      rawId: credentialId,
+      type: "public-key",
+      clientExtensionResults: {},
+      response: {
+        clientDataJSON: clientDataJSON.toString("base64url"),
+        authenticatorData: authenticatorData.toString("base64url"),
+        signature: signature.toString("base64url"),
+      },
+    };
+  }
+  return { credentialId, cosePublicKey, signAssertion };
+}
+
+async function withWebauthnEnv(fn: () => Promise<void>): Promise<void> {
+  const priorRp = process.env.WEBAUTHN_RP_ID;
+  const priorOrigins = process.env.WEBAUTHN_ORIGINS;
+  try {
+    process.env.WEBAUTHN_RP_ID = RP_ID;
+    process.env.WEBAUTHN_ORIGINS = ORIGIN;
+    await fn();
+  } finally {
+    if (priorRp === undefined) delete process.env.WEBAUTHN_RP_ID;
+    else process.env.WEBAUTHN_RP_ID = priorRp;
+    if (priorOrigins === undefined) delete process.env.WEBAUTHN_ORIGINS;
+    else process.env.WEBAUTHN_ORIGINS = priorOrigins;
+  }
+}
+
+test(
+  "platform WebAuthn doors: internal-key-gated, platform-only, and the full passkey ceremony completes",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const platform = await seedTotpUser(db, "PLATFORM_ADMIN");
+    const parent = await seedTotpUser(db, "PARENT", "B2C_FAMILY");
+    const authenticator = makeSoftwareAuthenticator();
+    const { webauthnCredentials } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    await db.insert(webauthnCredentials).values({
+      userId: platform.user.id,
+      credentialId: authenticator.credentialId,
+      publicKey: authenticator.cosePublicKey,
+      counter: 0,
+    } as any);
+    try {
+      await withWebauthnEnv(async () => {
+        const login = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin-login",
+          payload: { email: platform.user.email, password: PASSWORD },
+        });
+        const { mfaToken } = login.json() as any;
+
+        // No key / wrong key → 401 before anything else.
+        const noKey = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/options",
+          payload: { mfaToken },
+        });
+        assert.equal(noKey.statusCode, 401, noKey.body);
+        const wrongKey = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/options",
+          headers: { "x-internal-key": "not-the-shared-secret" },
+          payload: { mfaToken },
+        });
+        assert.equal(wrongKey.statusCode, 401, wrongKey.body);
+
+        // A CUSTOMER challenge never opens a ceremony on the platform door.
+        const parentLogin = await app.inject({
+          method: "POST",
+          url: "/api/auth/login",
+          payload: { email: parent.user.email, password: PASSWORD },
+        });
+        const crossPlane = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/options",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { mfaToken: (parentLogin.json() as any).mfaToken },
+        });
+        assert.equal(crossPlane.statusCode, 403, crossPlane.body);
+        assert.equal((crossPlane.json() as any).error, "wrong_surface");
+
+        // A customer-stamped ceremony token never completes on the platform
+        // verify door either.
+        const { signWebauthnChallenge } = await import("../src/services/mfa-webauthn.js");
+        const customerCeremony = await signWebauthnChallenge({
+          userId: parent.user.id,
+          challenge: "dGVzdC1jaGFsbGVuZ2U",
+          purpose: "login",
+          authSurface: "customer-public",
+        });
+        const crossVerify = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/verify",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { challengeToken: customerCeremony, response: { id: "AAAA" } },
+        });
+        assert.equal(crossVerify.statusCode, 403, crossVerify.body);
+        assert.equal((crossVerify.json() as any).error, "wrong_surface");
+
+        // The real ceremony: options → sign the challenge → verify → the
+        // SAME platform success contract as admin/verify-mfa.
+        const options = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/options",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { mfaToken },
+        });
+        assert.equal(options.statusCode, 200, options.body);
+        const optBody = options.json() as any;
+        assert.ok(optBody.options?.challenge, "assertion options carry a challenge");
+        const { verifyJWT } = await import("@aivo/security");
+        assert.equal(
+          ((await verifyJWT(optBody.challengeToken)) as any).authSurface,
+          "platform",
+          "the ceremony token carries the platform surface across the hop",
+        );
+
+        const assertion = authenticator.signAssertion(optBody.options.challenge, 7);
+        const done = await app.inject({
+          method: "POST",
+          url: "/api/auth/admin/mfa/webauthn/login/verify",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { challengeToken: optBody.challengeToken, response: assertion },
+        });
+        assert.equal(done.statusCode, 200, done.body);
+        const body = done.json() as any;
+        assert.equal(body.user.role, "PLATFORM_ADMIN");
+        assert.ok(typeof body.accessToken === "string" && body.accessToken.length > 0);
+        assert.equal(await countSessions(db, platform.user.id), 1, "one session minted");
+
+        // Counter advanced — the ceremony really went through the credential.
+        const [cred] = await db
+          .select()
+          .from(webauthnCredentials)
+          .where(eq(webauthnCredentials.credentialId, authenticator.credentialId))
+          .limit(1);
+        assert.equal(Number(cred.counter), 7);
+      });
+    } finally {
+      await db
+        .delete(webauthnCredentials)
+        .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
+      await cleanup(db, [platform.user.id, parent.user.id], [platform.tenant.id, parent.tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
 test(
   "customer challenges still complete on the public door (both customer surfaces)",
   { skip: SKIP },

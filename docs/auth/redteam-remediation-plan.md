@@ -54,6 +54,17 @@ D1–D5:
 | P2 — distinct waiver certification marker: a staging run whose Clerk matrix was waived mints `staging-certified-with-clerk-waiver-<sha>` INSTEAD of the clean marker (journey-evidence exports `clerk_waived`; certify fails loud if the flag is missing). deploy-production promotes the waiver marker ONLY when dispatched with `accept_clerk_waiver=true` + a `clerk_waiver_ticket` (who approved, until when) — both recorded in the job summary alongside every image that promoted under the waiver | **shipped here** | `fix(release-gates): waived staging runs mint a distinct certification marker …` |
 | P2 — ADR 0022 reconciled to the shipped (stricter) policy: identifier-based migration is **PARENT only** (rules 4–5 amended 2026-08-22; CAREGIVER/TEACHER/THERAPIST reach Clerk via invitations or the ledger), a unique platform-identity match is documented as the typed 403 hand-off (not a 409 review), and this plan's §8 now carries the 9-step production migration sequence with per-step rollback. The migration CLI also ENFORCES the withdrawn adoption in code: the bulk planner excludes `PLATFORM_ADMIN_ROLES` at load (`platform_role_never_migrated` — no plan entry, ledger row, or Clerk API call), and `planAdoption` refuses them unconditionally (`platform_role_never_adopted` — `--privileged-evidence` does not apply) | **shipped here** | `fix(auth): the migration CLI never migrates or adopts a platform identity; ADR 0022 reconciled …` |
 
+### Fourth red-team round (redirect at `948999c`: no re-implementation, close A–E)
+
+Gaps C (exact binding) and D (distinct waiver marker) were already closed
+by `439c94d` and `33e5f4a` — commits AFTER the redirect's review head —
+and this round adds only their deltas. The genuinely new work:
+
+| Gap | State | Commit |
+|---|---|---|
+| P0 — `INTERNAL_SERVICE_KEY` delivered DECLARATIVELY: ExternalSecret rows in staging + production source `aivo-<env>/internal-auth`; `missingRequiredSecrets()` names the key so `/api/ready` fails closed; `scripts/ci/check-eso-secret-delivery.mjs` proves in CI that every required `secretKeyRef` under `infra/k8s/web` is ESO-delivered in both envs (proven against a seeded violation); credential matrix + provisioning runbook updated | **shipped here** | `fix(secrets): deliver INTERNAL_SERVICE_KEY to platform-admin declaratively …` |
+| P1 — platform WebAuthn MFA complete: internal-key-gated `POST /api/auth/admin/mfa/webauthn/login/{options,verify}` (timing-safe key check; platform-stamped challenges + platform-role holders only; ceremony token carries `authSurface: platform` across the hop; same success contract as `admin/verify-mfa`); platform BFF routes `/api/auth/mfa/webauthn/{options,verify}` mint ONLY the host-only `aivo_platform_session`; `MfaForm` renders the server-issued factor (passkey ceremony via `@simplewebauthn/browser` `startAuthentication`, OTP for email/TOTP, email-only resend) with a recovery-code fallback in every mode. Proven by a full CRYPTOGRAPHIC software-authenticator ceremony test (P-256/COSE/DER, counter advance asserted) plus BFF cookie-surface and per-mode form render tests | **shipped here** | `feat(auth): complete the platform WebAuthn MFA rail …` |
+
 Secret delivery (rounds 3–4): `INTERNAL_SERVICE_KEY` reaches
 `web-platform-admin-secrets` DECLARATIVELY — the staging and production
 ExternalSecrets each carry a row sourcing `aivo-<env>/internal-auth`
